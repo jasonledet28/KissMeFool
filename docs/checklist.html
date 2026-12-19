@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scribble: what's left, in order</title>
+<style>
+:root{--paper:#f3eee4;--card:#fcfaf4;--ink:#1a1a1a;--soft:#6b655b;--line:#d9d2c3;--pink:#ff4fa3;--gold:#dec36b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,'Times New Roman',serif}
+main{max-width:760px;margin:0 auto;padding:48px 24px 64px}
+h1{font-size:32px;line-height:1.2;margin:0 0 8px;font-weight:normal}
+.lede{color:var(--soft);margin:0 0 24px}
+.bar{height:8px;background:var(--line);border:2px solid var(--ink);margin:0 0 8px}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+.count{font-size:14px;color:var(--soft);margin:0 0 32px}
+section{background:var(--card);border:2px solid var(--ink);padding:24px;margin:0 0 24px}
+h2{font-size:20px;margin:0 0 8px;font-weight:normal;display:flex;gap:16px;align-items:baseline}
+h2 b{font-weight:normal;font-size:14px;border:2px solid var(--ink);padding:0 8px;white-space:nowrap}
+.why{color:var(--soft);font-size:14px;margin:0 0 16px}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line)}
+label{display:flex;gap:16px;padding:8px 0;cursor:pointer;align-items:flex-start}
+input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--ink);background:var(--card);cursor:pointer;position:relative;top:0}
+input:checked{background:var(--ink)}
+input:checked::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input:checked+span{color:var(--soft);text-decoration:line-through}
+span small{display:block;font-size:14px;color:var(--soft);text-decoration:none}
+.tag{font-size:12px;padding:0 8px;border:1px solid var(--ink);margin-left:8px;white-space:nowrap;text-decoration:none;display:inline-block}
+.you{background:var(--gold)}
+.calls{background:var(--paper)}
+.now{border-width:4px}
+.now h2 b{background:var(--pink);color:var(--ink)}
+.plain li{padding:8px 0}
+.eta{display:inline-block;font-size:14px;border:1px solid var(--ink);background:var(--gold);padding:0 8px;white-space:nowrap}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:520px){main{padding:32px 16px 48px}section{padding:16px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The Scribble: what's left, in order</h1>
+<p class="lede">Broad passes first: environment, rigged characters, animation. Gameplay is defined as we go; speed comes later. Items marked <span class="tag you">you</span> need Jason; the rest is the team's. Updated 19 December, 5:15 pm.</p>
+<div class="bar"><i id="fill"></i></div>
+<p class="count" id="count"></p>
+
+<section class="now">
+<h2><b>Now</b> What we are doing right now</h2>
+<p class="why">Two agents at work, as of 6:42 pm. <strong>Check back at 7:30 pm.</strong> Nothing needs you before then.</p>
+<ul class="plain">
+<li><strong>Movement upgrade.</strong> New walk (legs lift up and down in turn), blinking, talking mouths, faces, a real wave, pointing, and pop-ups like "!" and "zzz", from your asset kit. <span class="eta">about 7:15 pm</span></li>
+<li><strong>Parts for everyone else.</strong> 13 townspeople, 30 mice and 20 birds, using your three new sheets. <span class="eta">townspeople about 7:20 pm; mice and birds later tonight</span></li>
+<li><strong>Then the lead:</strong> merge, test, look at each character on screen, send a build. <span class="eta">build about 7:30 pm</span></li>
+<li><strong>In the game now:</strong> seven characters moving on their parts (rabbit, man with hat, cat, ghost, robot, princess, girl with flower).</li>
+<li><strong>Waiting on you:</strong> what the everyday objects sheet is for: dressing the street, or rooms to walk into.</li>
+</ul>
+</section>
+
+<section>
+<h2><b>1</b> Get the environment right</h2>
+<p class="why">Broad pass over the whole neighbourhood first. Polish and speed come later.</p>
+<ul>
+<li><label><input type="checkbox" data-id="s1" checked><span>Camera stays out of buildings, house fronts stop vanishing<small>Fixed today.</small></span></label></li>
+<li><label><input type="checkbox" data-id="d1" checked><span>Park and cemetery trees use the sheet types<small>In the build.</small></span></label></li>
+<li><label><input type="checkbox" data-id="d2" checked><span>Rowhouses beside Prospect Park West<small>In the build: 38 houses, fence moved behind them.</small></span></label></li>
+<li><label><input type="checkbox" data-id="s6" checked><span>Fill the blank paper zones<small>Done. Missing sidewalks on 3rd St and Carroll, the bare strip in front of house fronts, the pale strip under the park fence.</small></span></label></li>
+<li><label><input type="checkbox" data-id="d4" checked><span>Sheet signs at the right corners<small>Done. The cut signs replace the typed ones; signals move to the junctions.</small></span></label></li>
+<li><label><input type="checkbox" data-id="d3" checked><span>Place the 15 fences<small>Done: 471 panels, 10 types. Placement is a proposal for you to adjust.</small></span></label></li>
+<li><label><input type="checkbox" data-id="s4"><span>Walk the new build and note anything that looks wrong <span class="tag you">you</span></span></label></li>
+<li><label><input type="checkbox" data-id="d5"><span>Redraw the ONE WAY sign, or drop it <span class="tag you">you</span><small>The sheet's lettering reads "CNE AY".</small></span></label></li>
+<li><label><input type="checkbox" data-id="d6"><span>Street furniture restyle to the sheet</span></label></li>
+<li><label><input type="checkbox" data-id="d7"><span>Tree-pit guards<small>The sheet draws them from above, so the rail behind the trunk would have to be made up.</small></span></label></li>
+<li><label><input type="checkbox" data-id="s7"><span>Nicer camera angle when the scribble backs against a wall</span></label></li>
+</ul>
+</section>
+
+<section>
+<h2><b>2</b> Rig the characters</h2>
+<p class="why">Every character becomes movable parts with joints that connect.</p>
+<ul>
+<li><label><input type="checkbox" data-id="c1" checked><span>Rabbit cut into clean parts, mirrored pairs, joints that connect<small>Done today.</small></span></label></li>
+<li><label><input type="checkbox" data-id="c8" checked><span>Cut the next characters the same way<small>Done: all 18.</small></span></label></li>
+<li><label><input type="checkbox" data-id="c3" checked><span>Merge the character redraw<small>Done: 89 views re-traced, missing teardrop added.</small></span></label></li>
+<li><label><input type="checkbox" data-id="c9" checked><span>Check each assembled character <span class="tag you">you</span><small>Approved 6:19 pm, after three rounds of fixes. Plain hands, arms, legs and feet are now shared drawings.</small></span></label></li>
+<li><label><input type="checkbox" data-id="c6"><span>Layered part files, if you want cleaner joints <span class="tag you">you</span><small>Optional now. Named layers, clear background, about 1,024 px tall, limbs drawn past the joint.</small></span></label></li>
+</ul>
+</section>
+
+<section>
+<h2><b>3</b> Animate the characters</h2>
+<p class="why">Prove it on the rabbit in the game, then roll out to everyone rigged.</p>
+<ul>
+<li><label><input type="checkbox" data-id="c2" checked><span>Animation guide, rig design and rabbit prototype<small>Done today: idle, walk, talk, wave. Feet do not slide.</small></span></label></li>
+<li><label><input type="checkbox" data-id="c4" checked><span>Rigged rabbit walking in the game<small>Done: idle, walk, talk gesture, turn.</small></span></label></li>
+<li><label><input type="checkbox" data-id="c5"><span>Standing characters show the plain drawing, not a squeezed walk frame</span></label></li>
+<li><label><input type="checkbox" data-id="c10"><span>Roll the rig out to each character as its parts are approved</span></label></li>
+<li><label><input type="checkbox" data-id="c11"><span>Riders: bikes, boards and scooters with moving parts</span></label></li>
+</ul>
+</section>
+
+<section>
+<h2><b>4</b> Gameplay, as we go</h2>
+<p class="why">Defined while we build. Ready pieces go in when they are free.</p>
+<ul>
+<li><label><input type="checkbox" data-id="g1" checked><span>Merge the talk lines<small>Done: 397 lines across 58 characters, mice included.</small></span></label></li>
+<li><label><input type="checkbox" data-id="g2"><span>Update the mission write-ups to the current map</span></label></li>
+<li><label><input type="checkbox" data-id="g3"><span>More missions, each with its pink dot</span></label></li>
+<li><label><input type="checkbox" data-id="g5"><span>Bump reactions<small>117 approved lines are waiting.</small></span></label></li>
+<li><label><input type="checkbox" data-id="g6"><span>Sound</span></label></li>
+</ul>
+</section>
+
+<section>
+<h2><b>5</b> Later: speed and tidying</h2>
+<p class="why">Parked on purpose. Optimize after the broad passes.</p>
+<ul>
+<li><label><input type="checkbox" data-id="s5"><span>Real phone test <span class="tag you">you</span></span></label></li>
+<li><label><input type="checkbox" data-id="s8"><span>Lighten the load: pack building textures, draw trees in batches</span></label></li>
+<li><label><input type="checkbox" data-id="h1"><span>Proper version control with one build step</span></label></li>
+<li><label><input type="checkbox" data-id="h3"><span>Rewrite the status notes from the build</span></label></li>
+<li><label><input type="checkbox" data-id="h5"><span>Take out the debug jump before launch</span></label></li>
+</ul>
+</section>
+
+<section class="calls">
+<h2><b>?</b> Your calls, one line each</h2>
+<p class="why">Tick each as you answer it in chat.</p>
+<ul>
+<li><label><input type="checkbox" data-id="q3"><span>Should the scribble be bigger and easier to see?</span></label></li>
+<li><label><input type="checkbox" data-id="q4"><span>May we keep an approved list of small liberties with the sheets?<small>Mirroring a part, front parts walking sideways, street names on a blank sign.</small></span></label></li>
+<li><label><input type="checkbox" data-id="q5"><span>May we cut the eyes and mouth from a head so it can blink and talk?</span></label></li>
+<li><label><input type="checkbox" data-id="q6"><span>Walkers: keep today's brisk pace, or slow to a stroll?<small>The rabbit's legs are short. At today's pace it has to trot.</small></span></label></li>
+<li><label><input type="checkbox" data-id="q7"><span>Elbows and knees: stay stiff, or will you draw split limbs?</span></label></li>
+<li><label><input type="checkbox" data-id="q8"><span>How big should the tooth be next to the scribble?</span></label></li>
+<li><label><input type="checkbox" data-id="q11"><span>Bare winter tree in the park: keep or leafy only? And remove the 3D iron tree guard?</span></label></li>
+</ul>
+</section>
+
+<footer>Ticks are saved in this browser only.</footer>
+</main>
+<script>
+(function(){
+  var KEY='scribble-checklist-v3', boxes=[].slice.call(document.querySelectorAll('input[type=checkbox]')), saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+  boxes.forEach(function(b){if(b.dataset.id in saved)b.checked=!!saved[b.dataset.id]});
+  function draw(){
+    var work=boxes.filter(function(b){return b.dataset.id.charAt(0)!=='q'}), done=work.filter(function(b){return b.checked}).length;
+    document.getElementById('fill').style.width=(100*done/work.length)+'%';
+    document.getElementById('count').textContent=done+' of '+work.length+' tasks done';
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){
+    saved[b.dataset.id]=b.checked; try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){} draw();
+  })});
+  draw();
+})();
+</script>
+</body>
+</html>

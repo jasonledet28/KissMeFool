@@ -1,0 +1,1442 @@
+{
+ "source": {
+  "sheet": "/mnt/user-data/uploads/9f219bd0-image.png",
+  "size": [
+   1536,
+   1024
+  ]
+ },
+ "scale_note": "native sheet pixels (a head is about 90 px wide); the 3-view sheet (612c448b) draws a head about 115 px wide, so pieces from the two sheets do not mix 1:1",
+ "animation_use": {
+  "bent_arm": [
+   "arm_bent_1",
+   "arm_bent_2"
+  ],
+  "pointing_hand": [
+   "hand_point"
+  ],
+  "holding_hand": [
+   "hand_grip",
+   "hand_fist"
+  ],
+  "waving_hand": [
+   "hand_wave"
+  ],
+  "closed_eyes": [
+   "eyes_closed_arcs"
+  ],
+  "wink": [
+   "eyes_wink"
+  ]
+ },
+ "not_cut": [
+  "top row of 13 finished mice (reference only)",
+  "example assembly row (duplicates of the pieces above)",
+  "colour palette"
+ ],
+ "parts": {
+  "base_head": {
+   "file": "base/base_head.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 74,
+    "y": 287,
+    "w": 147,
+    "h": 103
+   },
+   "size": [
+    147,
+    103
+   ],
+   "use": "shared base piece"
+  },
+  "base_body": {
+   "file": "base/base_body.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 115,
+    "y": 391,
+    "w": 77,
+    "h": 87
+   },
+   "size": [
+    77,
+    87
+   ],
+   "use": "shared base piece"
+  },
+  "base_tail": {
+   "file": "base/base_tail.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 24,
+    "y": 448,
+    "w": 67,
+    "h": 87
+   },
+   "size": [
+    67,
+    87
+   ],
+   "use": "shared base piece"
+  },
+  "base_arm_left": {
+   "file": "base/base_arm_left.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 80,
+    "y": 392,
+    "w": 39,
+    "h": 49
+   },
+   "size": [
+    39,
+    49
+   ],
+   "use": "shared base piece"
+  },
+  "base_arm_right": {
+   "file": "base/base_arm_right.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 189,
+    "y": 392,
+    "w": 39,
+    "h": 49
+   },
+   "size": [
+    39,
+    49
+   ],
+   "use": "shared base piece"
+  },
+  "base_hand_left": {
+   "file": "base/base_hand_left.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 72,
+    "y": 441,
+    "w": 37,
+    "h": 37
+   },
+   "size": [
+    37,
+    37
+   ],
+   "use": "shared base piece"
+  },
+  "base_hand_right": {
+   "file": "base/base_hand_right.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 201,
+    "y": 442,
+    "w": 37,
+    "h": 36
+   },
+   "size": [
+    37,
+    36
+   ],
+   "use": "shared base piece"
+  },
+  "base_shoe_left": {
+   "file": "base/base_shoe_left.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 109,
+    "y": 531,
+    "w": 42,
+    "h": 27
+   },
+   "size": [
+    42,
+    27
+   ],
+   "use": "shared base piece"
+  },
+  "base_shoe_right": {
+   "file": "base/base_shoe_right.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 157,
+    "y": 531,
+    "w": 41,
+    "h": 27
+   },
+   "size": [
+    41,
+    27
+   ],
+   "use": "shared base piece"
+  },
+  "base_leg_left": {
+   "file": "base/base_leg_left.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 121,
+    "y": 484,
+    "w": 30,
+    "h": 47
+   },
+   "size": [
+    30,
+    47
+   ],
+   "use": "shared base piece"
+  },
+  "base_leg_right": {
+   "file": "base/base_leg_right.png",
+   "category": "base",
+   "sheet_box": {
+    "x": 157,
+    "y": 484,
+    "w": 30,
+    "h": 47
+   },
+   "size": [
+    30,
+    47
+   ],
+   "use": "shared base piece"
+  },
+  "head_front": {
+   "file": "heads/head_front.png",
+   "category": "heads",
+   "sheet_box": {
+    "x": 314,
+    "y": 313,
+    "w": 106,
+    "h": 80
+   },
+   "size": [
+    106,
+    80
+   ],
+   "use": "base head for a view"
+  },
+  "head_three_quarter": {
+   "file": "heads/head_three_quarter.png",
+   "category": "heads",
+   "sheet_box": {
+    "x": 424,
+    "y": 309,
+    "w": 100,
+    "h": 85
+   },
+   "size": [
+    100,
+    85
+   ],
+   "use": "base head for a view"
+  },
+  "head_back": {
+   "file": "heads/head_back.png",
+   "category": "heads",
+   "sheet_box": {
+    "x": 527,
+    "y": 314,
+    "w": 101,
+    "h": 79
+   },
+   "size": [
+    101,
+    79
+   ],
+   "use": "base head for a view"
+  },
+  "glasses": {
+   "file": "face_accessories/glasses.png",
+   "category": "face_accessories",
+   "sheet_box": {
+    "x": 329,
+    "y": 507,
+    "w": 90,
+    "h": 35
+   },
+   "size": [
+    90,
+    35
+   ],
+   "use": "optional, sits on the head"
+  },
+  "goggles": {
+   "file": "face_accessories/goggles.png",
+   "category": "face_accessories",
+   "sheet_box": {
+    "x": 431,
+    "y": 502,
+    "w": 91,
+    "h": 48
+   },
+   "size": [
+    91,
+    48
+   ],
+   "use": "optional, sits on the head"
+  },
+  "helmet_visor": {
+   "file": "face_accessories/helmet_visor.png",
+   "category": "face_accessories",
+   "sheet_box": {
+    "x": 536,
+    "y": 488,
+    "w": 83,
+    "h": 76
+   },
+   "size": [
+    83,
+    76
+   ],
+   "use": "optional, sits on the head"
+  },
+  "cap_side": {
+   "file": "head_accessories/cap_side.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 661,
+    "y": 306,
+    "w": 76,
+    "h": 50
+   },
+   "size": [
+    76,
+    50
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "cap_back": {
+   "file": "head_accessories/cap_back.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 740,
+    "y": 303,
+    "w": 70,
+    "h": 54
+   },
+   "size": [
+    70,
+    54
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "beanie_red": {
+   "file": "head_accessories/beanie_red.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 812,
+    "y": 296,
+    "w": 71,
+    "h": 63
+   },
+   "size": [
+    71,
+    63
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "hard_hat": {
+   "file": "head_accessories/hard_hat.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 885,
+    "y": 301,
+    "w": 74,
+    "h": 52
+   },
+   "size": [
+    74,
+    52
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "fedora": {
+   "file": "head_accessories/fedora.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 959,
+    "y": 299,
+    "w": 82,
+    "h": 54
+   },
+   "size": [
+    82,
+    54
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "sun_hat_flower": {
+   "file": "head_accessories/sun_hat_flower.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 645,
+    "y": 381,
+    "w": 114,
+    "h": 62
+   },
+   "size": [
+    114,
+    62
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "chef_hat": {
+   "file": "head_accessories/chef_hat.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 761,
+    "y": 377,
+    "w": 72,
+    "h": 63
+   },
+   "size": [
+    72,
+    63
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "crown": {
+   "file": "head_accessories/crown.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 836,
+    "y": 389,
+    "w": 51,
+    "h": 45
+   },
+   "size": [
+    51,
+    45
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "goggles_b": {
+   "file": "head_accessories/goggles_b.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 890,
+    "y": 387,
+    "w": 73,
+    "h": 45
+   },
+   "size": [
+    73,
+    45
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "space_helmet": {
+   "file": "head_accessories/space_helmet.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 964,
+    "y": 370,
+    "w": 78,
+    "h": 76
+   },
+   "size": [
+    78,
+    76
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "hood_yellow": {
+   "file": "head_accessories/hood_yellow.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 664,
+    "y": 454,
+    "w": 88,
+    "h": 96
+   },
+   "size": [
+    88,
+    96
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "flower_yellow": {
+   "file": "head_accessories/flower_yellow.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 767,
+    "y": 474,
+    "w": 48,
+    "h": 49
+   },
+   "size": [
+    48,
+    49
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "flower_orange": {
+   "file": "head_accessories/flower_orange.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 836,
+    "y": 474,
+    "w": 45,
+    "h": 43
+   },
+   "size": [
+    45,
+    43
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "hair_tuft_orange": {
+   "file": "head_accessories/hair_tuft_orange.png",
+   "category": "head_accessories",
+   "sheet_box": {
+    "x": 901,
+    "y": 462,
+    "w": 85,
+    "h": 67
+   },
+   "size": [
+    85,
+    67
+   ],
+   "use": "hat / accessory, sits on the head"
+  },
+  "overalls": {
+   "file": "torsos/overalls.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1064,
+    "y": 297,
+    "w": 63,
+    "h": 74
+   },
+   "size": [
+    63,
+    74
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "polka_dress": {
+   "file": "torsos/polka_dress.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1131,
+    "y": 298,
+    "w": 75,
+    "h": 74
+   },
+   "size": [
+    75,
+    74
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "green_sweater": {
+   "file": "torsos/green_sweater.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1205,
+    "y": 301,
+    "w": 77,
+    "h": 66
+   },
+   "size": [
+    77,
+    66
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "raincoat": {
+   "file": "torsos/raincoat.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1282,
+    "y": 293,
+    "w": 75,
+    "h": 75
+   },
+   "size": [
+    75,
+    75
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "king_cape": {
+   "file": "torsos/king_cape.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1350,
+    "y": 299,
+    "w": 105,
+    "h": 74
+   },
+   "size": [
+    105,
+    74
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "chef_coat": {
+   "file": "torsos/chef_coat.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1450,
+    "y": 295,
+    "w": 70,
+    "h": 72
+   },
+   "size": [
+    70,
+    72
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "striped_top": {
+   "file": "torsos/striped_top.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1064,
+    "y": 387,
+    "w": 74,
+    "h": 64
+   },
+   "size": [
+    74,
+    64
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "trench_coat": {
+   "file": "torsos/trench_coat.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1140,
+    "y": 384,
+    "w": 77,
+    "h": 68
+   },
+   "size": [
+    77,
+    68
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "skull_tee": {
+   "file": "torsos/skull_tee.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1219,
+    "y": 386,
+    "w": 71,
+    "h": 65
+   },
+   "size": [
+    71,
+    65
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "painter_apron": {
+   "file": "torsos/painter_apron.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1293,
+    "y": 385,
+    "w": 65,
+    "h": 69
+   },
+   "size": [
+    65,
+    69
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "lab_coat": {
+   "file": "torsos/lab_coat.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1364,
+    "y": 386,
+    "w": 74,
+    "h": 67
+   },
+   "size": [
+    74,
+    67
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "hi_vis_vest": {
+   "file": "torsos/hi_vis_vest.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1450,
+    "y": 388,
+    "w": 67,
+    "h": 63
+   },
+   "size": [
+    67,
+    63
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "green_collar_top": {
+   "file": "torsos/green_collar_top.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1061,
+    "y": 473,
+    "w": 78,
+    "h": 64
+   },
+   "size": [
+    78,
+    64
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "brown_jacket": {
+   "file": "torsos/brown_jacket.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1142,
+    "y": 468,
+    "w": 77,
+    "h": 71
+   },
+   "size": [
+    77,
+    71
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "jersey_23": {
+   "file": "torsos/jersey_23.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1224,
+    "y": 472,
+    "w": 65,
+    "h": 66
+   },
+   "size": [
+    65,
+    66
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "spacesuit": {
+   "file": "torsos/spacesuit.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1291,
+    "y": 466,
+    "w": 80,
+    "h": 73
+   },
+   "size": [
+    80,
+    73
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "explorer_jacket_pack": {
+   "file": "torsos/explorer_jacket_pack.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1374,
+    "y": 471,
+    "w": 70,
+    "h": 67
+   },
+   "size": [
+    70,
+    67
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "open_jacket": {
+   "file": "torsos/open_jacket.png",
+   "category": "torsos",
+   "sheet_box": {
+    "x": 1444,
+    "y": 474,
+    "w": 76,
+    "h": 54
+   },
+   "size": [
+    76,
+    54
+   ],
+   "use": "outfit, replaces the base body"
+  },
+  "arm_straight_1": {
+   "file": "arms/arm_straight_1.png",
+   "category": "arms",
+   "sheet_box": {
+    "x": 42,
+    "y": 643,
+    "w": 43,
+    "h": 68
+   },
+   "size": [
+    43,
+    68
+   ],
+   "use": "optional arm variant: swap for the rest arm (bent arms for holding, waving)"
+  },
+  "arm_straight_2": {
+   "file": "arms/arm_straight_2.png",
+   "category": "arms",
+   "sheet_box": {
+    "x": 99,
+    "y": 650,
+    "w": 42,
+    "h": 57
+   },
+   "size": [
+    42,
+    57
+   ],
+   "use": "optional arm variant: swap for the rest arm (bent arms for holding, waving)"
+  },
+  "arm_bent_1": {
+   "file": "arms/arm_bent_1.png",
+   "category": "arms",
+   "sheet_box": {
+    "x": 172,
+    "y": 640,
+    "w": 43,
+    "h": 68
+   },
+   "size": [
+    43,
+    68
+   ],
+   "use": "optional arm variant: swap for the rest arm (bent arms for holding, waving)"
+  },
+  "hand_loose": {
+   "file": "arms/hand_loose.png",
+   "category": "arms",
+   "sheet_box": {
+    "x": 223,
+    "y": 661,
+    "w": 38,
+    "h": 38
+   },
+   "size": [
+    38,
+    38
+   ],
+   "use": "optional arm variant: swap for the rest arm (bent arms for holding, waving)"
+  },
+  "arm_bent_2": {
+   "file": "arms/arm_bent_2.png",
+   "category": "arms",
+   "sheet_box": {
+    "x": 279,
+    "y": 642,
+    "w": 40,
+    "h": 57
+   },
+   "size": [
+    40,
+    57
+   ],
+   "use": "optional arm variant: swap for the rest arm (bent arms for holding, waving)"
+  },
+  "arm_straight_3": {
+   "file": "arms/arm_straight_3.png",
+   "category": "arms",
+   "sheet_box": {
+    "x": 326,
+    "y": 643,
+    "w": 42,
+    "h": 59
+   },
+   "size": [
+    42,
+    59
+   ],
+   "use": "optional arm variant: swap for the rest arm (bent arms for holding, waving)"
+  },
+  "hand_fist": {
+   "file": "hands/hand_fist.png",
+   "category": "hands",
+   "sheet_box": {
+    "x": 46,
+    "y": 775,
+    "w": 40,
+    "h": 38
+   },
+   "size": [
+    40,
+    38
+   ],
+   "use": "optional hand: swap for the rest hand"
+  },
+  "hand_closed_smile": {
+   "file": "hands/hand_closed_smile.png",
+   "category": "hands",
+   "sheet_box": {
+    "x": 106,
+    "y": 775,
+    "w": 40,
+    "h": 38
+   },
+   "size": [
+    40,
+    38
+   ],
+   "use": "optional hand: swap for the rest hand"
+  },
+  "hand_open": {
+   "file": "hands/hand_open.png",
+   "category": "hands",
+   "sheet_box": {
+    "x": 168,
+    "y": 775,
+    "w": 40,
+    "h": 38
+   },
+   "size": [
+    40,
+    38
+   ],
+   "use": "optional hand: swap for the rest hand"
+  },
+  "hand_point": {
+   "file": "hands/hand_point.png",
+   "category": "hands",
+   "sheet_box": {
+    "x": 223,
+    "y": 771,
+    "w": 41,
+    "h": 47
+   },
+   "size": [
+    41,
+    47
+   ],
+   "use": "optional hand: swap for the rest hand"
+  },
+  "hand_wave": {
+   "file": "hands/hand_wave.png",
+   "category": "hands",
+   "sheet_box": {
+    "x": 279,
+    "y": 775,
+    "w": 40,
+    "h": 38
+   },
+   "size": [
+    40,
+    38
+   ],
+   "use": "optional hand: swap for the rest hand"
+  },
+  "hand_grip": {
+   "file": "hands/hand_grip.png",
+   "category": "hands",
+   "sheet_box": {
+    "x": 331,
+    "y": 776,
+    "w": 38,
+    "h": 37
+   },
+   "size": [
+    38,
+    37
+   ],
+   "use": "optional hand: swap for the rest hand"
+  },
+  "book": {
+   "file": "props/book.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 414,
+    "y": 645,
+    "w": 72,
+    "h": 60
+   },
+   "size": [
+    72,
+    60
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "guitar": {
+   "file": "props/guitar.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 486,
+    "y": 632,
+    "w": 122,
+    "h": 104
+   },
+   "size": [
+    122,
+    104
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "skateboard": {
+   "file": "props/skateboard.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 595,
+    "y": 629,
+    "w": 87,
+    "h": 78
+   },
+   "size": [
+    87,
+    78
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "basketball": {
+   "file": "props/basketball.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 677,
+    "y": 652,
+    "w": 60,
+    "h": 60
+   },
+   "size": [
+    60,
+    60
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "magnifier": {
+   "file": "props/magnifier.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 408,
+    "y": 728,
+    "w": 57,
+    "h": 76
+   },
+   "size": [
+    57,
+    76
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "brush": {
+   "file": "props/brush.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 474,
+    "y": 739,
+    "w": 45,
+    "h": 65
+   },
+   "size": [
+    45,
+    65
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "flower_basket": {
+   "file": "props/flower_basket.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 529,
+    "y": 727,
+    "w": 80,
+    "h": 81
+   },
+   "size": [
+    80,
+    81
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "backpack": {
+   "file": "props/backpack.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 616,
+    "y": 728,
+    "w": 67,
+    "h": 75
+   },
+   "size": [
+    67,
+    75
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "flask": {
+   "file": "props/flask.png",
+   "category": "props",
+   "sheet_box": {
+    "x": 686,
+    "y": 734,
+    "w": 53,
+    "h": 65
+   },
+   "size": [
+    53,
+    65
+   ],
+   "use": "prop, attach to a hand or the body"
+  },
+  "shorts_blue": {
+   "file": "legs/shorts_blue.png",
+   "category": "legs",
+   "sheet_box": {
+    "x": 782,
+    "y": 657,
+    "w": 57,
+    "h": 56
+   },
+   "size": [
+    57,
+    56
+   ],
+   "use": "shorts / trousers pair (both legs in one drawing)"
+  },
+  "shorts_green": {
+   "file": "legs/shorts_green.png",
+   "category": "legs",
+   "sheet_box": {
+    "x": 855,
+    "y": 656,
+    "w": 56,
+    "h": 56
+   },
+   "size": [
+    56,
+    56
+   ],
+   "use": "shorts / trousers pair (both legs in one drawing)"
+  },
+  "shorts_brown": {
+   "file": "legs/shorts_brown.png",
+   "category": "legs",
+   "sheet_box": {
+    "x": 930,
+    "y": 658,
+    "w": 60,
+    "h": 51
+   },
+   "size": [
+    60,
+    51
+   ],
+   "use": "shorts / trousers pair (both legs in one drawing)"
+  },
+  "shorts_white": {
+   "file": "legs/shorts_white.png",
+   "category": "legs",
+   "sheet_box": {
+    "x": 1012,
+    "y": 660,
+    "w": 53,
+    "h": 54
+   },
+   "size": [
+    53,
+    54
+   ],
+   "use": "shorts / trousers pair (both legs in one drawing)"
+  },
+  "shorts_blue_small": {
+   "file": "legs/shorts_blue_small.png",
+   "category": "legs",
+   "sheet_box": {
+    "x": 1085,
+    "y": 660,
+    "w": 46,
+    "h": 44
+   },
+   "size": [
+    46,
+    44
+   ],
+   "use": "shorts / trousers pair (both legs in one drawing)"
+  },
+  "shoe_brown_l": {
+   "file": "shoes/shoe_brown_l.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 770,
+    "y": 754,
+    "w": 38,
+    "h": 36
+   },
+   "size": [
+    38,
+    36
+   ],
+   "use": "shoe"
+  },
+  "shoe_brown_r": {
+   "file": "shoes/shoe_brown_r.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 812,
+    "y": 754,
+    "w": 37,
+    "h": 36
+   },
+   "size": [
+    37,
+    36
+   ],
+   "use": "shoe"
+  },
+  "shoe_whitesock_l": {
+   "file": "shoes/shoe_whitesock_l.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 856,
+    "y": 753,
+    "w": 38,
+    "h": 37
+   },
+   "size": [
+    38,
+    37
+   ],
+   "use": "shoe"
+  },
+  "shoe_whitesock_r": {
+   "file": "shoes/shoe_whitesock_r.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 894,
+    "y": 753,
+    "w": 37,
+    "h": 37
+   },
+   "size": [
+    37,
+    37
+   ],
+   "use": "shoe"
+  },
+  "boot_tall_l": {
+   "file": "shoes/boot_tall_l.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 935,
+    "y": 743,
+    "w": 36,
+    "h": 47
+   },
+   "size": [
+    36,
+    47
+   ],
+   "use": "shoe"
+  },
+  "boot_tall_r": {
+   "file": "shoes/boot_tall_r.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 972,
+    "y": 743,
+    "w": 36,
+    "h": 46
+   },
+   "size": [
+    36,
+    46
+   ],
+   "use": "shoe"
+  },
+  "shoe_small_a_l": {
+   "file": "shoes/shoe_small_a_l.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 1011,
+    "y": 755,
+    "w": 33,
+    "h": 33
+   },
+   "size": [
+    33,
+    33
+   ],
+   "use": "shoe"
+  },
+  "shoe_small_a_r": {
+   "file": "shoes/shoe_small_a_r.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 1045,
+    "y": 755,
+    "w": 33,
+    "h": 33
+   },
+   "size": [
+    33,
+    33
+   ],
+   "use": "shoe"
+  },
+  "shoe_small_b_l": {
+   "file": "shoes/shoe_small_b_l.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 1080,
+    "y": 755,
+    "w": 31,
+    "h": 32
+   },
+   "size": [
+    31,
+    32
+   ],
+   "use": "shoe"
+  },
+  "shoe_small_b_r": {
+   "file": "shoes/shoe_small_b_r.png",
+   "category": "shoes",
+   "sheet_box": {
+    "x": 1111,
+    "y": 755,
+    "w": 31,
+    "h": 32
+   },
+   "size": [
+    31,
+    32
+   ],
+   "use": "shoe"
+  },
+  "eyes_dots": {
+   "file": "faces/eyes_dots.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 338,
+    "y": 424,
+    "w": 34,
+    "h": 12
+   },
+   "size": [
+    34,
+    12
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "eyes_closed_arcs": {
+   "file": "faces/eyes_closed_arcs.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 394,
+    "y": 424,
+    "w": 48,
+    "h": 12
+   },
+   "size": [
+    48,
+    12
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "eyes_dots_b": {
+   "file": "faces/eyes_dots_b.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 464,
+    "y": 424,
+    "w": 34,
+    "h": 12
+   },
+   "size": [
+    34,
+    12
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "eyes_small": {
+   "file": "faces/eyes_small.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 522,
+    "y": 424,
+    "w": 34,
+    "h": 12
+   },
+   "size": [
+    34,
+    12
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "eyes_wink": {
+   "file": "faces/eyes_wink.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 580,
+    "y": 422,
+    "w": 36,
+    "h": 16
+   },
+   "size": [
+    36,
+    16
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "whiskers_straight": {
+   "file": "faces/whiskers_straight.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 324,
+    "y": 456,
+    "w": 76,
+    "h": 28
+   },
+   "size": [
+    76,
+    28
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "whiskers_brows": {
+   "file": "faces/whiskers_brows.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 424,
+    "y": 456,
+    "w": 76,
+    "h": 24
+   },
+   "size": [
+    76,
+    24
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  },
+  "whiskers_with_smile": {
+   "file": "faces/whiskers_with_smile.png",
+   "category": "faces",
+   "sheet_box": {
+    "x": 530,
+    "y": 456,
+    "w": 90,
+    "h": 30
+   },
+   "size": [
+    90,
+    30
+   ],
+   "use": "optional face marks drawn over the head (the base head has its own open eyes; cover them only if the owner supplies a blank face)",
+   "note": "cut as dark strokes inside a fixed box; names are my reading of the sheet"
+  }
+ }
+}

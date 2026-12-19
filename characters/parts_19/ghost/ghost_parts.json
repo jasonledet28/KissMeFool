@@ -1,0 +1,218 @@
+{
+ "character": "ghost",
+ "one_piece": true,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "ghost: ONE PIECE. body is cut from the assembled drawing in the top row (x 976-1073, y 88-282). The parts row (x 976-1069, y 368-611) only holds three open fragments, kept as spares."
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes"
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "body",
+  "frag_dome",
+  "frag_wave",
+  "frag_skirt"
+ ],
+ "notes": [],
+ "parts": {
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 972,
+    "y": 84,
+    "w": 106,
+    "h": 203
+   },
+   "ink_bbox": {
+    "x0": 976,
+    "y0": 88,
+    "x1": 1073,
+    "y1": 282
+   },
+   "size": [
+    106,
+    203
+   ],
+   "parent": null,
+   "z": 0,
+   "joint_local": {
+    "x": 52.5,
+    "y": 195.0
+   },
+   "joint_sheet": {
+    "x": 1024.5,
+    "y": 279.0
+   },
+   "rest_joint_sheet": {
+    "x": 1024.5,
+    "y": 279.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round, except a 10 px break in the hem at the lower left, bridged with a straight paper edge",
+   "flip_x": false,
+   "note": "whole ghost, from the assembled drawing",
+   "attach_in_parent_local": null
+  },
+  "frag_dome": {
+   "file": "parts/frag_dome.png",
+   "kind": "other",
+   "sheet_box": {
+    "x": 980,
+    "y": 364,
+    "w": 81,
+    "h": 72
+   },
+   "ink_bbox": {
+    "x0": 984,
+    "y0": 368,
+    "x1": 1056,
+    "y1": 431
+   },
+   "size": [
+    81,
+    72
+   ],
+   "parent": null,
+   "z": 1,
+   "joint_local": {
+    "x": 40.0,
+    "y": 65.0
+   },
+   "joint_sheet": {
+    "x": 1020.0,
+    "y": 429.0
+   },
+   "rest_joint_sheet": {
+    "x": 1020.0,
+    "y": 429.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": true,
+   "open_end": "bottom",
+   "closed_end": "dome",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  },
+  "frag_wave": {
+   "file": "parts/frag_wave.png",
+   "kind": "other",
+   "sheet_box": {
+    "x": 988,
+    "y": 450,
+    "w": 69,
+    "h": 33
+   },
+   "ink_bbox": {
+    "x0": 992,
+    "y0": 454,
+    "x1": 1052,
+    "y1": 478
+   },
+   "size": [
+    69,
+    33
+   ],
+   "parent": null,
+   "z": 2,
+   "joint_local": {
+    "x": 34.0,
+    "y": 26.0
+   },
+   "joint_sheet": {
+    "x": 1022.0,
+    "y": 476.0
+   },
+   "rest_joint_sheet": {
+    "x": 1022.0,
+    "y": 476.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": true,
+   "open_end": "a single wavy line, nothing to fill",
+   "closed_end": "none",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  },
+  "frag_skirt": {
+   "file": "parts/frag_skirt.png",
+   "kind": "other",
+   "sheet_box": {
+    "x": 972,
+    "y": 490,
+    "w": 102,
+    "h": 126
+   },
+   "ink_bbox": {
+    "x0": 976,
+    "y0": 494,
+    "x1": 1069,
+    "y1": 611
+   },
+   "size": [
+    102,
+    126
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 50.5,
+    "y": 119.0
+   },
+   "joint_sheet": {
+    "x": 1022.5,
+    "y": 609.0
+   },
+   "rest_joint_sheet": {
+    "x": 1022.5,
+    "y": 609.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": true,
+   "open_end": "top (closed straight between the two side line tops); the hem also has a 10 px break at the lower left, bridged the same way",
+   "closed_end": "hem",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  }
+ },
+ "defects": [
+  "ONE-PIECE character: no limbs. body is the whole ghost cut from the assembled drawing in the top row. A 10 px break in its hem (lower left) is bridged with a straight paper edge.",
+  "The parts row only has three open fragments (dome, wavy line, skirt) whose widths do not match each other, so they cannot be reassembled: kept as spares (frag_*), not in the rig."
+ ]
+}

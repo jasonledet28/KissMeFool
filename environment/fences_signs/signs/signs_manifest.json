@@ -1,0 +1,244 @@
+[
+ {
+  "n": 1,
+  "name": "sign01_traffic_signal_post",
+  "sheet_box": [
+   24,
+   171,
+   216,
+   705
+  ],
+  "w": 193,
+  "h": 535,
+  "aspect": 0.361,
+  "foot_x_in_png": [
+   45,
+   151
+  ],
+  "ground_y_in_png": 534,
+  "holes_filled_px": 16883,
+  "png_bytes": 74122,
+  "what": "traffic signal, two-lens housing on a post with foot (glow rays drawn)",
+  "proposed_placement": "Street corners at the avenue/street crossings (7th Ave, 8th Ave and Prospect Park West at Carroll, Garfield, Montgomery, 1st, 2nd); near the crosswalks."
+ },
+ {
+  "n": 2,
+  "name": "sign02_traffic_signal_mast_arm",
+  "sheet_box": [
+   221,
+   193,
+   534,
+   705
+  ],
+  "w": 314,
+  "h": 513,
+  "aspect": 0.612,
+  "foot_x_in_png": [
+   212,
+   312
+  ],
+  "ground_y_in_png": 512,
+  "holes_filled_px": 19640,
+  "png_bytes": 104343,
+  "what": "traffic signal on a curved mast arm, tall pole with foot",
+  "proposed_placement": "Avenue crossings where a signal hangs over the road (8th Ave and Prospect Park West at the wider roadways). Pole on the kerb, arm reaches over the carriageway."
+ },
+ {
+  "n": 3,
+  "name": "sign03_pedestrian_signal",
+  "sheet_box": [
+   557,
+   188,
+   748,
+   705
+  ],
+  "w": 192,
+  "h": 518,
+  "aspect": 0.371,
+  "foot_x_in_png": [
+   1,
+   104
+  ],
+  "ground_y_in_png": 517,
+  "holes_filled_px": 14048,
+  "png_bytes": 82647,
+  "what": "pedestrian signal: walking-figure head over raised-hand head, on a post with foot",
+  "proposed_placement": "Beside each crosswalk next to the corner signals (pair with sign 1 or 2)."
+ },
+ {
+  "n": 4,
+  "name": "sign04_stop",
+  "sheet_box": [
+   758,
+   226,
+   937,
+   705
+  ],
+  "w": 180,
+  "h": 480,
+  "aspect": 0.375,
+  "foot_x_in_png": [
+   40,
+   142
+  ],
+  "ground_y_in_png": 479,
+  "holes_filled_px": 22408,
+  "png_bytes": 69620,
+  "what": "STOP, octagon on a post (rays drawn)",
+  "proposed_placement": "Corners where side streets meet avenues; stop-controlled street ends."
+ },
+ {
+  "n": 5,
+  "name": "sign05_yield",
+  "sheet_box": [
+   957,
+   291,
+   1139,
+   705
+  ],
+  "w": 183,
+  "h": 415,
+  "aspect": 0.441,
+  "foot_x_in_png": [
+   42,
+   144
+  ],
+  "ground_y_in_png": 414,
+  "holes_filled_px": 15087,
+  "png_bytes": 61902,
+  "what": "YIELD, down triangle on a post",
+  "proposed_placement": "Entrances to Prospect Park West / park paths and any unsignalled merge."
+ },
+ {
+  "n": 6,
+  "name": "sign06_one_way",
+  "sheet_box": [
+   1152,
+   319,
+   1362,
+   705
+  ],
+  "w": 211,
+  "h": 387,
+  "aspect": 0.545,
+  "foot_x_in_png": [
+   56,
+   158
+  ],
+  "ground_y_in_png": 386,
+  "holes_filled_px": 17153,
+  "png_bytes": 57751,
+  "what": "ONE WAY, rectangle with arrow on a post (sheet text garbled, see gap)",
+  "proposed_placement": "Side streets that carry one-way traffic; at the corner facing oncoming traffic."
+ },
+ {
+  "n": 7,
+  "name": "sign07_do_not_enter",
+  "sheet_box": [
+   1393,
+   260,
+   1566,
+   705
+  ],
+  "w": 174,
+  "h": 446,
+  "aspect": 0.39,
+  "foot_x_in_png": [
+   36,
+   139
+  ],
+  "ground_y_in_png": 445,
+  "holes_filled_px": 24404,
+  "png_bytes": 66114,
+  "what": "DO NOT ENTER, rectangle on a post",
+  "proposed_placement": "At the exit end of one-way streets."
+ },
+ {
+  "n": 8,
+  "name": "sign08_no_parking",
+  "sheet_box": [
+   1602,
+   259,
+   1767,
+   705
+  ],
+  "w": 166,
+  "h": 447,
+  "aspect": 0.371,
+  "foot_x_in_png": [
+   34,
+   134
+  ],
+  "ground_y_in_png": 446,
+  "holes_filled_px": 25465,
+  "png_bytes": 67996,
+  "what": "NO PARKING (circled P with slash), rectangle on a post",
+  "proposed_placement": "Along kerbs near hydrants, corners and the park gate."
+ },
+ {
+  "n": 9,
+  "name": "sign09_street_name_blades",
+  "sheet_box": [
+   1801,
+   171,
+   2068,
+   705
+  ],
+  "w": 268,
+  "h": 535,
+  "aspect": 0.501,
+  "foot_x_in_png": [
+   58,
+   166
+  ],
+  "ground_y_in_png": 534,
+  "holes_filled_px": 26480,
+  "png_bytes": 112375,
+  "what": "street name blades: two boards on one post (BEDFORD AV and N 7 ST on the sheet; names are style only)",
+  "proposed_placement": "Every street corner; use the BLANK variant 9b and draw the Park Slope names (Carroll St, Garfield Pl, Montgomery Pl, 1st St, 2nd St, 7th Ave, 8th Ave, Prospect Park W) onto the boards. The existing street-name boards in the game are the streets agent's area."
+ },
+ {
+  "n": 10,
+  "name": "sign10_bike_lane",
+  "sheet_box": [
+   2092,
+   289,
+   2256,
+   705
+  ],
+  "w": 165,
+  "h": 417,
+  "aspect": 0.396,
+  "foot_x_in_png": [
+   33,
+   131
+  ],
+  "ground_y_in_png": 416,
+  "holes_filled_px": 24623,
+  "png_bytes": 67575,
+  "what": "BIKE LANE, rectangle with bicycle icon on a post",
+  "proposed_placement": "Beside the marked bike lanes on the avenues."
+ },
+ {
+  "n": 11,
+  "name": "sign11_bus_stop",
+  "sheet_box": [
+   2299,
+   197,
+   2447,
+   705
+  ],
+  "w": 149,
+  "h": 509,
+  "aspect": 0.293,
+  "foot_x_in_png": [
+   29,
+   127
+  ],
+  "ground_y_in_png": 508,
+  "holes_filled_px": 21967,
+  "png_bytes": 74321,
+  "what": "BUS STOP, round bus icon over a BUS STOP board on a post",
+  "proposed_placement": "At the avenue bus stops on 7th and 8th Ave."
+ }
+]

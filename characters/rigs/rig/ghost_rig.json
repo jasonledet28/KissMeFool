@@ -1,0 +1,81 @@
+{
+ "id": "ghost",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 512,
+  "h": 1024
+ },
+ "ground_y": 153.0,
+ "height": 193.0,
+ "bounds": [
+  -53.0,
+  -45.0,
+  53.0,
+  158.0
+ ],
+ "leg_len": 0.0,
+ "float": true,
+ "parts": {
+  "body": {
+   "uv": [
+    0,
+    0,
+    106,
+    203
+   ],
+   "pivot": [
+    53.0,
+    45.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 0
+  }
+ },
+ "roles": {
+  "body": "body"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "body"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "body"
+   ]
+  },
+  "back": null
+ }
+}

@@ -1,0 +1,573 @@
+{
+ "character": "princess",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "princess parts: x 1502-1638, y 345-645"
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes",
+  "shared_parts": "Plain hands, arms, legs and feet use one drawing per look-alike group (see shared_from). Striped parts stay unique."
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "body",
+  "head",
+  "crown"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1570,
+    "y": 536,
+    "w": 30,
+    "h": 70
+   },
+   "ink_bbox": {
+    "x0": 1575,
+    "y0": 569,
+    "x1": 1593,
+    "y1": 634
+   },
+   "size": [
+    30,
+    70
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 14.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1584.0,
+    "y": 571.0
+   },
+   "rest_joint_sheet": {
+    "x": 1584.0,
+    "y": 544.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 55.0,
+    "y": 108.0
+   },
+   "mirror_of": null,
+   "shared_from": "man_with_hat"
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1540,
+    "y": 536,
+    "w": 30,
+    "h": 70
+   },
+   "ink_bbox": {
+    "x0": 1546,
+    "y0": 569,
+    "x1": 1564,
+    "y1": 634
+   },
+   "size": [
+    30,
+    70
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 14.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1555.0,
+    "y": 571.0
+   },
+   "rest_joint_sheet": {
+    "x": 1555.0,
+    "y": 544.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "mirror_of": "leg_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 26.0,
+    "y": 108.0
+   },
+   "shared_from": "man_with_hat"
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1573,
+    "y": 593,
+    "w": 25,
+    "h": 22
+   },
+   "ink_bbox": {
+    "x0": 1574,
+    "y0": 631,
+    "x1": 1592,
+    "y1": 645
+   },
+   "size": [
+    25,
+    22
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 11.5,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1582.5,
+    "y": 632.0
+   },
+   "rest_joint_sheet": {
+    "x": 1582.5,
+    "y": 604.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 11.5,
+    "y": 66.0
+   },
+   "mirror_of": null,
+   "shared_from": "cat"
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1542,
+    "y": 593,
+    "w": 25,
+    "h": 22
+   },
+   "ink_bbox": {
+    "x0": 1546,
+    "y0": 631,
+    "x1": 1564,
+    "y1": 645
+   },
+   "size": [
+    25,
+    22
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 12.5,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1555.5,
+    "y": 632.0
+   },
+   "rest_joint_sheet": {
+    "x": 1556.5,
+    "y": 604.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "foot_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 14.5,
+    "y": 66.0
+   },
+   "shared_from": "cat"
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1589,
+    "y": 490,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 1612,
+    "y0": 538,
+    "x1": 1637,
+    "y1": 562
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 19.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1625.0,
+    "y": 541.0
+   },
+   "rest_joint_sheet": {
+    "x": 1607.0,
+    "y": 518.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 14.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "mirror_of": null,
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 27.0,
+    "y": 55.0
+   },
+   "shared_from": "man_with_hat"
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1515,
+    "y": 490,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 1502,
+    "y0": 539,
+    "x1": 1527,
+    "y1": 563
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 16.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1514.0,
+    "y": 542.0
+   },
+   "rest_joint_sheet": {
+    "x": 1532.0,
+    "y": 518.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 14.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 11.0,
+    "y": 55.0
+   },
+   "mirror_of": "hand_right",
+   "shared_from": "man_with_hat"
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1580,
+    "y": 440,
+    "w": 41,
+    "h": 67
+   },
+   "ink_bbox": {
+    "x0": 1605,
+    "y0": 467,
+    "x1": 1635,
+    "y1": 523
+   },
+   "size": [
+    41,
+    67
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 10.5,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1612.5,
+    "y": 471.0
+   },
+   "rest_joint_sheet": {
+    "x": 1591.5,
+    "y": 471.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 14.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 62.5,
+    "y": 35.0
+   },
+   "mirror_of": null,
+   "shared_from": "striped_kid"
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1519,
+    "y": 440,
+    "w": 41,
+    "h": 67
+   },
+   "ink_bbox": {
+    "x0": 1503,
+    "y0": 468,
+    "x1": 1533,
+    "y1": 524
+   },
+   "size": [
+    41,
+    67
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 29.5,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1525.5,
+    "y": 472.0
+   },
+   "rest_joint_sheet": {
+    "x": 1547.5,
+    "y": 471.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 14.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "mirror_of": "arm_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 18.5,
+    "y": 35.0
+   },
+   "shared_from": "striped_kid"
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1529,
+    "y": 436,
+    "w": 82,
+    "h": 118
+   },
+   "ink_bbox": {
+    "x0": 1533,
+    "y0": 440,
+    "x1": 1606,
+    "y1": 549
+   },
+   "size": [
+    82,
+    118
+   ],
+   "parent": null,
+   "z": 8,
+   "joint_local": {
+    "x": 40.5,
+    "y": 110.0
+   },
+   "joint_sheet": {
+    "x": 1569.5,
+    "y": 546.0
+   },
+   "rest_joint_sheet": {
+    "x": 1569.5,
+    "y": 546.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 14.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 1527,
+    "y": 363,
+    "w": 80,
+    "h": 84
+   },
+   "ink_bbox": {
+    "x0": 1531,
+    "y0": 367,
+    "x1": 1602,
+    "y1": 442
+   },
+   "size": [
+    80,
+    84
+   ],
+   "parent": "body",
+   "z": 9,
+   "joint_local": {
+    "x": 39.5,
+    "y": 75.0
+   },
+   "joint_sheet": {
+    "x": 1566.5,
+    "y": 438.0
+   },
+   "rest_joint_sheet": {
+    "x": 1569.5,
+    "y": 455.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 3.0,
+    "dy": 31.0
+   },
+   "optional_spare": false,
+   "open_end": "top (hair parting is cut flat under the crown)",
+   "closed_end": "hair and face outlines",
+   "flip_x": false,
+   "note": "rest: hair ends hang 19 px over the dress shoulders so the chin meets the neckline, as in the assembled drawing",
+   "attach_in_parent_local": {
+    "x": 40.5,
+    "y": 19.0
+   }
+  },
+  "crown": {
+   "file": "parts/crown.png",
+   "kind": "hat",
+   "sheet_box": {
+    "x": 1538,
+    "y": 341,
+    "w": 58,
+    "h": 32
+   },
+   "ink_bbox": {
+    "x0": 1542,
+    "y0": 345,
+    "x1": 1591,
+    "y1": 368
+   },
+   "size": [
+    58,
+    32
+   ],
+   "parent": "head",
+   "z": 10,
+   "joint_local": {
+    "x": 28.5,
+    "y": 25.0
+   },
+   "joint_sheet": {
+    "x": 1566.5,
+    "y": 366.0
+   },
+   "rest_joint_sheet": {
+    "x": 1569.5,
+    "y": 383.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 3.0,
+    "dy": 31.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 39.5,
+    "y": 3.0
+   }
+  }
+ },
+ "defects": [
+  "Crown and hair are one connected drawing: cut along the crown base line; the hair parting is flat under the crown.",
+  "At rest the hair ends hang 19 px over the dress shoulders so the chin meets the neckline (as in the assembled drawing); the standard 10 px would leave a neck gap."
+ ]
+}

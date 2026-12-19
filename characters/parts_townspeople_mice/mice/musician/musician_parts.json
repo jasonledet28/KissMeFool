@@ -1,0 +1,702 @@
+{
+ "character": "musician",
+ "key": 39,
+ "game_name": "Musician",
+ "source": {
+  "sheet": "/mnt/user-data/uploads/612c448b-image.png",
+  "size": [
+   2172,
+   724
+  ],
+  "note": "owner's 3-view mouse parts sheet; parts cut at native size, pixels untouched"
+ },
+ "unit_scale": {
+  "standing_height_px": 237,
+  "note": "scale the whole rig by game_height / standing_height_px; pixels are untouched"
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "The sheet shows the pieces apart with their sideways positions kept. Rest = sheet position + rest_offset_from_sheet: head lowered until it overlaps the body top (about 12 px), legs raised until the body covers their tops (about 7 px), tail root tucked behind the body. Body stays where drawn.",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "z": "draw order, 0 = back",
+  "views": "front, side and back each have their own parts and draw_order",
+  "optional": "optional_parts: loose pieces on the sheet (single arms, hands, props) that are not in the rest pose; see note on each"
+ },
+ "views": {
+  "front": {
+   "parts": {
+    "body": {
+     "file": "parts/front_body.png",
+     "kind": "body",
+     "sheet_box": {
+      "x": 455,
+      "y": 521,
+      "w": 140,
+      "h": 100
+     },
+     "size": [
+      140,
+      100
+     ],
+     "parent": null,
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "ink_bbox": {
+      "x0": 457,
+      "y0": 524,
+      "x1": 592,
+      "y1": 617
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "open_end": "none",
+     "closed_end": "all round (the head covers the collar)",
+     "joint_local": {
+      "x": 69.5,
+      "y": 92.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 524.5,
+      "y": 613.0
+     },
+     "attach_in_parent_local": null
+    },
+    "head": {
+     "file": "parts/front_head.png",
+     "kind": "head",
+     "sheet_box": {
+      "x": 427,
+      "y": 416,
+      "w": 125,
+      "h": 105
+     },
+     "size": [
+      125,
+      105
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 18.0
+     },
+     "ink_bbox": {
+      "x0": 430,
+      "y0": 419,
+      "x1": 548,
+      "y1": 518
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "all round",
+     "fused": "ears, hat or hood are one drawing with the head",
+     "joint_local": {
+      "x": 62.0,
+      "y": 92.0
+     },
+     "z": 4,
+     "rest_joint_sheet": {
+      "x": 489.0,
+      "y": 526.0
+     },
+     "attach_in_parent_local": {
+      "x": 34.0,
+      "y": 5.0
+     }
+    },
+    "leg_left": {
+     "file": "parts/front_leg_left.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 469,
+      "y": 623,
+      "w": 36,
+      "h": 69
+     },
+     "size": [
+      36,
+      69
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -15.0
+     },
+     "ink_bbox": {
+      "x0": 472,
+      "y0": 625,
+      "x1": 501,
+      "y1": 688
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "closed_end": "all round",
+     "joint_local": {
+      "x": 17.5,
+      "y": 6.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 486.5,
+      "y": 614.0
+     },
+     "attach_in_parent_local": {
+      "x": 31.5,
+      "y": 93.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/front_leg_right.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 507,
+      "y": 623,
+      "w": 36,
+      "h": 68
+     },
+     "size": [
+      36,
+      68
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -15.0
+     },
+     "ink_bbox": {
+      "x0": 510,
+      "y0": 625,
+      "x1": 539,
+      "y1": 688
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "closed_end": "all round",
+     "joint_local": {
+      "x": 17.5,
+      "y": 6.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 524.5,
+      "y": 614.0
+     },
+     "attach_in_parent_local": {
+      "x": 69.5,
+      "y": 93.0
+     }
+    },
+    "tail": {
+     "file": "parts/front_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 429,
+      "y": 596,
+      "w": 43,
+      "h": 70
+     },
+     "size": [
+      43,
+      70
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 5.0,
+      "dy": -51.0
+     },
+     "ink_bbox": {
+      "x0": 432,
+      "y0": 598,
+      "x1": 468,
+      "y1": 662
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 36.0,
+      "y": 63.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 470.0,
+      "y": 608.0
+     },
+     "attach_in_parent_local": {
+      "x": 15.0,
+      "y": 87.0
+     }
+    }
+   },
+   "draw_order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "standing_height_px": 237,
+   "rigidity": "partly rigid: arms are part of the body drawing"
+  },
+  "side": {
+   "parts": {
+    "body": {
+     "file": "parts/side_body.png",
+     "kind": "body",
+     "sheet_box": {
+      "x": 589,
+      "y": 530,
+      "w": 87,
+      "h": 87
+     },
+     "size": [
+      87,
+      87
+     ],
+     "parent": null,
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "ink_bbox": {
+      "x0": 592,
+      "y0": 533,
+      "x1": 673,
+      "y1": 613
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "open_end": "none",
+     "closed_end": "all round (the head covers the collar)",
+     "joint_local": {
+      "x": 43.5,
+      "y": 79.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 632.5,
+      "y": 609.0
+     },
+     "attach_in_parent_local": null
+    },
+    "head": {
+     "file": "parts/side_head.png",
+     "kind": "head",
+     "sheet_box": {
+      "x": 564,
+      "y": 422,
+      "w": 108,
+      "h": 100
+     },
+     "size": [
+      108,
+      100
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 27.0
+     },
+     "ink_bbox": {
+      "x0": 567,
+      "y0": 425,
+      "x1": 668,
+      "y1": 518
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "all round",
+     "fused": "ears, hat or hood are one drawing with the head",
+     "joint_local": {
+      "x": 53.5,
+      "y": 86.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 617.5,
+      "y": 535.0
+     },
+     "attach_in_parent_local": {
+      "x": 28.5,
+      "y": 5.0
+     }
+    },
+    "leg_left": {
+     "file": "parts/side_leg_left.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 598,
+      "y": 626,
+      "w": 36,
+      "h": 67
+     },
+     "size": [
+      36,
+      67
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -22.0
+     },
+     "ink_bbox": {
+      "x0": 601,
+      "y0": 628,
+      "x1": 631,
+      "y1": 689
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "closed_end": "all round",
+     "joint_local": {
+      "x": 18.0,
+      "y": 6.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 616.0,
+      "y": 610.0
+     },
+     "attach_in_parent_local": {
+      "x": 27.0,
+      "y": 80.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/side_leg_right.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 636,
+      "y": 626,
+      "w": 35,
+      "h": 67
+     },
+     "size": [
+      35,
+      67
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -22.0
+     },
+     "ink_bbox": {
+      "x0": 638,
+      "y0": 628,
+      "x1": 667,
+      "y1": 690
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "closed_end": "all round",
+     "joint_local": {
+      "x": 16.5,
+      "y": 6.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 652.5,
+      "y": 610.0
+     },
+     "attach_in_parent_local": {
+      "x": 63.5,
+      "y": 80.0
+     }
+    }
+   },
+   "draw_order": [
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "standing_height_px": 217,
+   "rigidity": "partly rigid: arms are part of the body drawing"
+  },
+  "back": {
+   "parts": {
+    "body": {
+     "file": "parts/back_body.png",
+     "kind": "body",
+     "sheet_box": {
+      "x": 705,
+      "y": 529,
+      "w": 79,
+      "h": 98
+     },
+     "size": [
+      79,
+      98
+     ],
+     "parent": null,
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "ink_bbox": {
+      "x0": 708,
+      "y0": 531,
+      "x1": 781,
+      "y1": 624
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "open_end": "none",
+     "closed_end": "all round (the head covers the collar)",
+     "joint_local": {
+      "x": 39.5,
+      "y": 91.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 744.5,
+      "y": 620.0
+     },
+     "attach_in_parent_local": null
+    },
+    "head": {
+     "file": "parts/back_head.png",
+     "kind": "head",
+     "sheet_box": {
+      "x": 681,
+      "y": 422,
+      "w": 118,
+      "h": 99
+     },
+     "size": [
+      118,
+      99
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 26.0
+     },
+     "ink_bbox": {
+      "x0": 683,
+      "y0": 424,
+      "x1": 796,
+      "y1": 517
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "all round",
+     "fused": "ears, hat or hood are one drawing with the head",
+     "joint_local": {
+      "x": 58.5,
+      "y": 85.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 739.5,
+      "y": 533.0
+     },
+     "attach_in_parent_local": {
+      "x": 34.5,
+      "y": 4.0
+     }
+    },
+    "leg_left": {
+     "file": "parts/back_leg_left.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 712,
+      "y": 634,
+      "w": 34,
+      "h": 58
+     },
+     "size": [
+      34,
+      58
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -19.0
+     },
+     "ink_bbox": {
+      "x0": 715,
+      "y0": 636,
+      "x1": 743,
+      "y1": 688
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "closed_end": "all round",
+     "joint_local": {
+      "x": 17.0,
+      "y": 6.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 729.0,
+      "y": 621.0
+     },
+     "attach_in_parent_local": {
+      "x": 24.0,
+      "y": 92.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/back_leg_right.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 748,
+      "y": 634,
+      "w": 35,
+      "h": 58
+     },
+     "size": [
+      35,
+      58
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -19.0
+     },
+     "ink_bbox": {
+      "x0": 751,
+      "y0": 636,
+      "x1": 779,
+      "y1": 688
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "closed_end": "all round",
+     "joint_local": {
+      "x": 17.0,
+      "y": 6.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 765.0,
+      "y": 621.0
+     },
+     "attach_in_parent_local": {
+      "x": 60.0,
+      "y": 92.0
+     }
+    }
+   },
+   "draw_order": [
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "standing_height_px": 220,
+   "rigidity": "partly rigid: arms are part of the body drawing"
+  }
+ },
+ "optional_parts": {
+  "arm_1": {
+   "file": "parts/opt_arm_1.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 551,
+    "y": 563,
+    "w": 30,
+    "h": 39
+   },
+   "size": [
+    30,
+    39
+   ],
+   "optional_spare": true,
+   "note": "loose plain arm drawn between the views; not in the rest pose because every body drawing already has its sleeves/arms on it. Shoulder = top end. Mirror for the other side."
+  },
+  "arm_2": {
+   "file": "parts/opt_arm_2.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 678,
+    "y": 534,
+    "w": 26,
+    "h": 62
+   },
+   "size": [
+    26,
+    62
+   ],
+   "optional_spare": true,
+   "note": "loose plain arm drawn between the views; not in the rest pose because every body drawing already has its sleeves/arms on it. Shoulder = top end. Mirror for the other side."
+  },
+  "arm_3": {
+   "file": "parts/opt_arm_3.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 781,
+    "y": 536,
+    "w": 35,
+    "h": 52
+   },
+   "size": [
+    35,
+    52
+   ],
+   "optional_spare": true,
+   "note": "loose plain arm drawn between the views; not in the rest pose because every body drawing already has its sleeves/arms on it. Shoulder = top end. Mirror for the other side."
+  },
+  "hand_1": {
+   "file": "parts/opt_hand_1.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 676,
+    "y": 601,
+    "w": 33,
+    "h": 33
+   },
+   "size": [
+    33,
+    33
+   ],
+   "optional_spare": true,
+   "note": "loose round hand; hangs from the loose arm's lower end. Mirror for the other side."
+  },
+  "hand_2": {
+   "file": "parts/opt_hand_2.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 789,
+    "y": 592,
+    "w": 33,
+    "h": 34
+   },
+   "size": [
+    33,
+    34
+   ],
+   "optional_spare": true,
+   "note": "loose round hand; hangs from the loose arm's lower end. Mirror for the other side."
+  },
+  "prop_1": {
+   "file": "parts/opt_prop_1.png",
+   "kind": "prop",
+   "sheet_box": {
+    "x": 544,
+    "y": 603,
+    "w": 45,
+    "h": 34
+   },
+   "size": [
+    45,
+    34
+   ],
+   "optional_spare": true,
+   "note": "loose piece on the sheet (prop or accessory); attach to a hand or the body as the game drawing shows"
+  }
+ },
+ "defects": [],
+ "notes": []
+}

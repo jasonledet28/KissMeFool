@@ -1,0 +1,242 @@
+[
+ {
+  "n": 1,
+  "name": "fence01_iron_spear_picket_ball_posts",
+  "sheet_box": [
+   17,
+   83,
+   483,
+   263
+  ],
+  "w": 467,
+  "h": 181,
+  "aspect": 2.58,
+  "png_bytes": 74782,
+  "holes_filled_px": 21,
+  "opaque_pct": 39.2
+ },
+ {
+  "n": 2,
+  "name": "fence02_scrollwork_wrought_iron",
+  "sheet_box": [
+   517,
+   79,
+   982,
+   264
+  ],
+  "w": 466,
+  "h": 186,
+  "aspect": 2.505,
+  "png_bytes": 115049,
+  "holes_filled_px": 148,
+  "opaque_pct": 53.2
+ },
+ {
+  "n": 3,
+  "name": "fence03_stone_balustrade",
+  "sheet_box": [
+   1008,
+   53,
+   1499,
+   265
+  ],
+  "w": 492,
+  "h": 213,
+  "aspect": 2.31,
+  "png_bytes": 115203,
+  "holes_filled_px": 2799,
+  "opaque_pct": 71.5
+ },
+ {
+  "n": 4,
+  "name": "fence04_spear_picket_arched_gate",
+  "sheet_box": [
+   1522,
+   59,
+   1974,
+   264
+  ],
+  "w": 453,
+  "h": 206,
+  "aspect": 2.199,
+  "png_bytes": 94956,
+  "holes_filled_px": 0,
+  "opaque_pct": 43.7
+ },
+ {
+  "n": 5,
+  "name": "fence05_brick_piers_iron_rail",
+  "sheet_box": [
+   1995,
+   78,
+   2474,
+   264
+  ],
+  "w": 480,
+  "h": 187,
+  "aspect": 2.567,
+  "png_bytes": 86587,
+  "holes_filled_px": 526,
+  "opaque_pct": 72.1
+ },
+ {
+  "n": 6,
+  "name": "fence06_hoop_top_picket",
+  "sheet_box": [
+   19,
+   351,
+   482,
+   525
+  ],
+  "w": 464,
+  "h": 175,
+  "aspect": 2.651,
+  "png_bytes": 72996,
+  "holes_filled_px": 69,
+  "opaque_pct": 44.6
+ },
+ {
+  "n": 7,
+  "name": "fence07_diamond_lattice_iron",
+  "sheet_box": [
+   517,
+   347,
+   976,
+   525
+  ],
+  "w": 460,
+  "h": 179,
+  "aspect": 2.57,
+  "png_bytes": 106595,
+  "holes_filled_px": 56,
+  "opaque_pct": 49.1
+ },
+ {
+  "n": 8,
+  "name": "fence08_stone_planter_wall_shrubs",
+  "sheet_box": [
+   996,
+   342,
+   1496,
+   524
+  ],
+  "w": 501,
+  "h": 183,
+  "aspect": 2.738,
+  "png_bytes": 95717,
+  "holes_filled_px": 349,
+  "opaque_pct": 85.7
+ },
+ {
+  "n": 9,
+  "name": "fence09_iron_arch_gate_ball_posts",
+  "sheet_box": [
+   1518,
+   319,
+   1973,
+   524
+  ],
+  "w": 456,
+  "h": 206,
+  "aspect": 2.214,
+  "png_bytes": 95827,
+  "holes_filled_px": 148,
+  "opaque_pct": 46.3
+ },
+ {
+  "n": 10,
+  "name": "fence10_x_panel_iron_rail",
+  "sheet_box": [
+   2000,
+   350,
+   2480,
+   525
+  ],
+  "w": 481,
+  "h": 176,
+  "aspect": 2.733,
+  "png_bytes": 84569,
+  "holes_filled_px": 151,
+  "opaque_pct": 47.0
+ },
+ {
+  "n": 11,
+  "name": "fence11_wood_picket_cream",
+  "sheet_box": [
+   11,
+   615,
+   487,
+   784
+  ],
+  "w": 477,
+  "h": 170,
+  "aspect": 2.806,
+  "png_bytes": 81588,
+  "holes_filled_px": 96,
+  "opaque_pct": 86.5
+ },
+ {
+  "n": 12,
+  "name": "fence12_green_slat_panel",
+  "sheet_box": [
+   509,
+   622,
+   982,
+   785
+  ],
+  "w": 474,
+  "h": 164,
+  "aspect": 2.89,
+  "png_bytes": 60247,
+  "holes_filled_px": 3686,
+  "opaque_pct": 85.6
+ },
+ {
+  "n": 13,
+  "name": "fence13_iron_hoop_top_ivy",
+  "sheet_box": [
+   1004,
+   610,
+   1481,
+   786
+  ],
+  "w": 478,
+  "h": 177,
+  "aspect": 2.701,
+  "png_bytes": 110229,
+  "holes_filled_px": 39,
+  "opaque_pct": 52.8
+ },
+ {
+  "n": 14,
+  "name": "fence14_sandstone_wall_piers",
+  "sheet_box": [
+   1504,
+   624,
+   1975,
+   784
+  ],
+  "w": 472,
+  "h": 161,
+  "aspect": 2.932,
+  "png_bytes": 68417,
+  "holes_filled_px": 644,
+  "opaque_pct": 83.7
+ },
+ {
+  "n": 15,
+  "name": "fence15_iron_spear_hedge",
+  "sheet_box": [
+   1995,
+   596,
+   2484,
+   786
+  ],
+  "w": 490,
+  "h": 191,
+  "aspect": 2.565,
+  "png_bytes": 113115,
+  "holes_filled_px": 26,
+  "opaque_pct": 86.1
+ }
+]

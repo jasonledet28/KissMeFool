@@ -1,0 +1,632 @@
+{
+ "hand": [
+  [
+   {
+    "char": "alien",
+    "match": 1.0,
+    "size": [
+     28,
+     26
+    ]
+   },
+   {
+    "char": "astronaut",
+    "match": 0.87,
+    "size": [
+     30,
+     27
+    ]
+   },
+   {
+    "char": "bear",
+    "match": 0.91,
+    "size": [
+     28,
+     27
+    ]
+   },
+   {
+    "char": "cat",
+    "match": 0.86,
+    "size": [
+     26,
+     26
+    ]
+   },
+   {
+    "char": "cowboy",
+    "match": 0.87,
+    "size": [
+     27,
+     28
+    ]
+   },
+   {
+    "char": "curly_girl",
+    "match": 0.83,
+    "size": [
+     26,
+     27
+    ]
+   },
+   {
+    "char": "dog",
+    "match": 0.89,
+    "size": [
+     28,
+     26
+    ]
+   },
+   {
+    "char": "duck",
+    "match": 0.84,
+    "size": [
+     28,
+     28
+    ]
+   },
+   {
+    "char": "hoodie_kid",
+    "match": 0.92,
+    "size": [
+     27,
+     26
+    ]
+   },
+   {
+    "char": "man_with_hat",
+    "match": 0.87,
+    "size": [
+     27,
+     28
+    ]
+   },
+   {
+    "char": "mushroom",
+    "match": 0.96,
+    "size": [
+     28,
+     26
+    ]
+   },
+   {
+    "char": "princess",
+    "match": 0.84,
+    "size": [
+     26,
+     25
+    ]
+   },
+   {
+    "char": "skeleton",
+    "match": 0.9,
+    "size": [
+     27,
+     28
+    ]
+   },
+   {
+    "char": "star_head",
+    "match": 0.94,
+    "size": [
+     28,
+     26
+    ]
+   },
+   {
+    "char": "striped_kid",
+    "match": 0.83,
+    "size": [
+     26,
+     27
+    ]
+   },
+   {
+    "char": "rabbit",
+    "match": 0.88,
+    "size": [
+     26,
+     25
+    ]
+   }
+  ],
+  [
+   {
+    "char": "girl_with_flower",
+    "match": 1.0,
+    "size": [
+     27,
+     26
+    ]
+   }
+  ],
+  [
+   {
+    "char": "robot",
+    "match": 1.0,
+    "size": [
+     31,
+     25
+    ]
+   }
+  ]
+ ],
+ "foot": [
+  [
+   {
+    "char": "alien",
+    "match": 1.0,
+    "size": [
+     24,
+     17
+    ]
+   },
+   {
+    "char": "girl_with_flower",
+    "match": 0.89,
+    "size": [
+     23,
+     18
+    ]
+   },
+   {
+    "char": "man_with_hat",
+    "match": 0.81,
+    "size": [
+     27,
+     17
+    ]
+   },
+   {
+    "char": "star_head",
+    "match": 0.83,
+    "size": [
+     26,
+     16
+    ]
+   },
+   {
+    "char": "striped_kid",
+    "match": 0.92,
+    "size": [
+     24,
+     18
+    ]
+   }
+  ],
+  [
+   {
+    "char": "rabbit",
+    "match": 1.0,
+    "size": [
+     32,
+     18
+    ]
+   },
+   {
+    "char": "dog",
+    "match": 0.9,
+    "size": [
+     32,
+     16
+    ]
+   },
+   {
+    "char": "duck",
+    "match": 0.81,
+    "size": [
+     37,
+     19
+    ]
+   },
+   {
+    "char": "hoodie_kid",
+    "match": 0.83,
+    "size": [
+     29,
+     19
+    ]
+   },
+   {
+    "char": "mushroom",
+    "match": 0.81,
+    "size": [
+     31,
+     17
+    ]
+   }
+  ],
+  [
+   {
+    "char": "cat",
+    "match": 1.0,
+    "size": [
+     17,
+     14
+    ]
+   },
+   {
+    "char": "curly_girl",
+    "match": 0.82,
+    "size": [
+     17,
+     12
+    ]
+   },
+   {
+    "char": "princess",
+    "match": 0.84,
+    "size": [
+     18,
+     15
+    ]
+   }
+  ],
+  [
+   {
+    "char": "bear",
+    "match": 1.0,
+    "size": [
+     31,
+     20
+    ]
+   }
+  ],
+  [
+   {
+    "char": "astronaut",
+    "match": 1.0,
+    "size": [
+     44,
+     44
+    ]
+   }
+  ],
+  [
+   {
+    "char": "cowboy",
+    "match": 1.0,
+    "size": [
+     27,
+     13
+    ]
+   }
+  ],
+  [
+   {
+    "char": "robot",
+    "match": 1.0,
+    "size": [
+     39,
+     23
+    ]
+   }
+  ],
+  [
+   {
+    "char": "skeleton",
+    "match": 1.0,
+    "size": [
+     33,
+     18
+    ]
+   }
+  ]
+ ],
+ "arm": [
+  [
+   {
+    "char": "girl_with_flower",
+    "match": 1.0,
+    "size": [
+     32,
+     63
+    ]
+   },
+   {
+    "char": "bear",
+    "match": 0.86,
+    "size": [
+     33,
+     63
+    ]
+   },
+   {
+    "char": "cat",
+    "match": 0.83,
+    "size": [
+     31,
+     57
+    ]
+   },
+   {
+    "char": "curly_girl",
+    "match": 0.86,
+    "size": [
+     32,
+     57
+    ]
+   },
+   {
+    "char": "dog",
+    "match": 0.91,
+    "size": [
+     32,
+     59
+    ]
+   },
+   {
+    "char": "hoodie_kid",
+    "match": 0.86,
+    "size": [
+     29,
+     61
+    ]
+   },
+   {
+    "char": "man_with_hat",
+    "match": 0.86,
+    "size": [
+     31,
+     58
+    ]
+   },
+   {
+    "char": "mushroom",
+    "match": 0.88,
+    "size": [
+     34,
+     65
+    ]
+   },
+   {
+    "char": "princess",
+    "match": 0.83,
+    "size": [
+     31,
+     57
+    ]
+   },
+   {
+    "char": "robot",
+    "match": 0.83,
+    "size": [
+     31,
+     68
+    ]
+   },
+   {
+    "char": "star_head",
+    "match": 0.87,
+    "size": [
+     36,
+     65
+    ]
+   },
+   {
+    "char": "striped_kid",
+    "match": 0.9,
+    "size": [
+     32,
+     59
+    ]
+   },
+   {
+    "char": "rabbit",
+    "match": 0.85,
+    "size": [
+     31,
+     56
+    ]
+   }
+  ],
+  [
+   {
+    "char": "alien",
+    "match": 1.0,
+    "size": [
+     35,
+     68
+    ]
+   },
+   {
+    "char": "astronaut",
+    "match": 0.92,
+    "size": [
+     36,
+     69
+    ]
+   },
+   {
+    "char": "cowboy",
+    "match": 0.92,
+    "size": [
+     34,
+     70
+    ]
+   }
+  ],
+  [
+   {
+    "char": "duck",
+    "match": 1.0,
+    "size": [
+     31,
+     55
+    ]
+   }
+  ],
+  [
+   {
+    "char": "skeleton",
+    "match": 1.0,
+    "size": [
+     19,
+     38
+    ]
+   }
+  ]
+ ],
+ "leg": [
+  [
+   {
+    "char": "hoodie_kid",
+    "match": 1.0,
+    "size": [
+     22,
+     67
+    ]
+   },
+   {
+    "char": "alien",
+    "match": 0.84,
+    "size": [
+     20,
+     75
+    ]
+   },
+   {
+    "char": "dog",
+    "match": 0.81,
+    "size": [
+     19,
+     63
+    ]
+   },
+   {
+    "char": "man_with_hat",
+    "match": 0.9,
+    "size": [
+     22,
+     61
+    ]
+   },
+   {
+    "char": "mushroom",
+    "match": 0.87,
+    "size": [
+     20,
+     70
+    ]
+   },
+   {
+    "char": "princess",
+    "match": 0.85,
+    "size": [
+     19,
+     66
+    ]
+   },
+   {
+    "char": "robot",
+    "match": 0.84,
+    "size": [
+     21,
+     74
+    ]
+   },
+   {
+    "char": "star_head",
+    "match": 0.86,
+    "size": [
+     22,
+     77
+    ]
+   }
+  ],
+  [
+   {
+    "char": "girl_with_flower",
+    "match": 1.0,
+    "size": [
+     19,
+     78
+    ]
+   }
+  ],
+  [
+   {
+    "char": "bear",
+    "match": 1.0,
+    "size": [
+     27,
+     79
+    ]
+   },
+   {
+    "char": "cowboy",
+    "match": 0.85,
+    "size": [
+     26,
+     87
+    ]
+   }
+  ],
+  [
+   {
+    "char": "cat",
+    "match": 1.0,
+    "size": [
+     16,
+     54
+    ]
+   },
+   {
+    "char": "curly_girl",
+    "match": 0.87,
+    "size": [
+     17,
+     56
+    ]
+   },
+   {
+    "char": "rabbit",
+    "match": 0.8,
+    "size": [
+     20,
+     51
+    ]
+   }
+  ],
+  [
+   {
+    "char": "striped_kid",
+    "match": 1.0,
+    "size": [
+     20,
+     59
+    ]
+   }
+  ],
+  [
+   {
+    "char": "astronaut",
+    "match": 1.0,
+    "size": [
+     22,
+     22
+    ]
+   }
+  ],
+  [
+   {
+    "char": "duck",
+    "match": 1.0,
+    "size": [
+     20,
+     41
+    ]
+   }
+  ],
+  [
+   {
+    "char": "skeleton",
+    "match": 1.0,
+    "size": [
+     21,
+     50
+    ]
+   }
+  ]
+ ]
+}

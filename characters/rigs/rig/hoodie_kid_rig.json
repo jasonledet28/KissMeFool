@@ -1,0 +1,274 @@
+{
+ "id": "hoodie_kid",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 512,
+  "h": 1024
+ },
+ "ground_y": 75.0,
+ "height": 210.0,
+ "bounds": [
+  -59.0,
+  -140.0,
+  60.0,
+  80.0
+ ],
+ "leg_len": 78.0,
+ "ankle_len": 63.0,
+ "parts": {
+  "leg_right": {
+   "uv": [
+    412,
+    616,
+    30,
+    75
+   ],
+   "pivot": [
+    14.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    55.5,
+    80.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    412,
+    616,
+    30,
+    75
+   ],
+   "pivot": [
+    14.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    20.5,
+    80.0
+   ],
+   "z": 1,
+   "flip_x": true
+  },
+  "foot_right": {
+   "uv": [
+    357,
+    906,
+    45,
+    27
+   ],
+   "pivot": [
+    21.5,
+    7.0
+   ],
+   "parent": "leg_right",
+   "attach": [
+    16.5,
+    69.0
+   ],
+   "z": 2
+  },
+  "foot_left": {
+   "uv": [
+    357,
+    906,
+    45,
+    27
+   ],
+   "pivot": [
+    22.5,
+    7.0
+   ],
+   "parent": "leg_left",
+   "attach": [
+    12.5,
+    69.0
+   ],
+   "z": 3,
+   "flip_x": true
+  },
+  "hand_right": {
+   "uv": [
+    0,
+    906,
+    36,
+    36
+   ],
+   "pivot": [
+    19.0,
+    7.0
+   ],
+   "parent": "arm_right",
+   "attach": [
+    28.0,
+    57.0
+   ],
+   "z": 4
+  },
+  "hand_left": {
+   "uv": [
+    0,
+    906,
+    36,
+    36
+   ],
+   "pivot": [
+    16.0,
+    7.0
+   ],
+   "parent": "arm_left",
+   "attach": [
+    12.0,
+    57.0
+   ],
+   "z": 5,
+   "flip_x": true
+  },
+  "arm_right": {
+   "uv": [
+    309,
+    704,
+    41,
+    67
+   ],
+   "pivot": [
+    10.5,
+    7.0
+   ],
+   "parent": "body",
+   "attach": [
+    63.5,
+    11.0
+   ],
+   "z": 6
+  },
+  "arm_left": {
+   "uv": [
+    309,
+    704,
+    41,
+    67
+   ],
+   "pivot": [
+    29.5,
+    7.0
+   ],
+   "parent": "body",
+   "attach": [
+    12.5,
+    11.0
+   ],
+   "z": 7,
+   "flip_x": true
+  },
+  "head": {
+   "uv": [
+    140,
+    525,
+    84,
+    85
+   ],
+   "pivot": [
+    41.5,
+    76.0
+   ],
+   "parent": "body",
+   "attach": [
+    38.5,
+    19.0
+   ],
+   "z": 8
+  },
+  "body": {
+   "uv": [
+    376,
+    327,
+    77,
+    91
+   ],
+   "pivot": [
+    38.0,
+    83.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 9
+  }
+ },
+ "roles": {
+  "legR": "leg_right",
+  "legL": "leg_left",
+  "footR": "foot_right",
+  "footL": "foot_left",
+  "handR": "hand_right",
+  "handL": "hand_left",
+  "armR": "arm_right",
+  "armL": "arm_left",
+  "head": "head",
+  "body": "body"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "leg_right",
+    "leg_left",
+    "foot_right",
+    "foot_left",
+    "hand_right",
+    "hand_left",
+    "arm_right",
+    "arm_left",
+    "head",
+    "body"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "leg_right",
+    "leg_left",
+    "foot_right",
+    "foot_left",
+    "hand_right",
+    "hand_left",
+    "arm_right",
+    "arm_left",
+    "head",
+    "body"
+   ]
+  },
+  "back": null
+ }
+}

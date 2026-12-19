@@ -1,0 +1,525 @@
+{
+ "character": "alien",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "alien parts: x 1105-1230, y 748-1133 (the sheet column also holds the bear from x 1253). Head and body are ONE fused drawing."
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes",
+  "shared_parts": "Plain hands, arms, legs and feet use one drawing per look-alike group (see shared_from). Striped parts stay unique."
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "head",
+  "body"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1170,
+    "y": 918,
+    "w": 30,
+    "h": 70
+   },
+   "ink_bbox": {
+    "x0": 1175,
+    "y0": 1045,
+    "x1": 1194,
+    "y1": 1119
+   },
+   "size": [
+    30,
+    70
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 14.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1184.5,
+    "y": 1047.0
+   },
+   "rest_joint_sheet": {
+    "x": 1184.5,
+    "y": 927.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 53.5,
+    "y": 99.0
+   },
+   "mirror_of": null,
+   "shared_from": "man_with_hat"
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1139,
+    "y": 918,
+    "w": 30,
+    "h": 70
+   },
+   "ink_bbox": {
+    "x0": 1144,
+    "y0": 1045,
+    "x1": 1163,
+    "y1": 1119
+   },
+   "size": [
+    30,
+    70
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 14.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1153.5,
+    "y": 1047.0
+   },
+   "rest_joint_sheet": {
+    "x": 1153.5,
+    "y": 927.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "mirror_of": "leg_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 22.5,
+    "y": 99.0
+   },
+   "shared_from": "man_with_hat"
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1168,
+    "y": 975,
+    "w": 36,
+    "h": 25
+   },
+   "ink_bbox": {
+    "x0": 1174,
+    "y0": 1117,
+    "x1": 1197,
+    "y1": 1133
+   },
+   "size": [
+    36,
+    25
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 16.5,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1183.5,
+    "y": 1118.0
+   },
+   "rest_joint_sheet": {
+    "x": 1183.5,
+    "y": 996.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 12.5,
+    "y": 75.0
+   },
+   "mirror_of": null,
+   "shared_from": "star_head"
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1134,
+    "y": 975,
+    "w": 36,
+    "h": 25
+   },
+   "ink_bbox": {
+    "x0": 1142,
+    "y0": 1117,
+    "x1": 1165,
+    "y1": 1133
+   },
+   "size": [
+    36,
+    25
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 18.5,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1155.5,
+    "y": 1118.0
+   },
+   "rest_joint_sheet": {
+    "x": 1154.5,
+    "y": 996.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "foot_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 14.5,
+    "y": 75.0
+   },
+   "shared_from": "star_head"
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1186,
+    "y": 893,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 1203,
+    "y0": 1021,
+    "x1": 1230,
+    "y1": 1046
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 19.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1217.0,
+    "y": 1024.0
+   },
+   "rest_joint_sheet": {
+    "x": 1203.0,
+    "y": 902.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 29.0,
+    "y": 66.0
+   },
+   "mirror_of": null,
+   "shared_from": "man_with_hat"
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1118,
+    "y": 893,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 1106,
+    "y0": 1020,
+    "x1": 1133,
+    "y1": 1045
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 16.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1119.0,
+    "y": 1023.0
+   },
+   "rest_joint_sheet": {
+    "x": 1135.0,
+    "y": 902.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "mirror_of": "hand_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 13.0,
+    "y": 66.0
+   },
+   "shared_from": "man_with_hat"
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1176,
+    "y": 832,
+    "w": 43,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 1195,
+    "y0": 943,
+    "x1": 1229,
+    "y1": 1010
+   },
+   "size": [
+    43,
+    78
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 12.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1204.0,
+    "y": 947.0
+   },
+   "rest_joint_sheet": {
+    "x": 1187.0,
+    "y": 844.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (shoulder: the two side lines do not meet)",
+   "closed_end": "bottom (wrist end)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 56.0,
+    "y": 16.0
+   },
+   "mirror_of": null,
+   "shared_from": "cowboy"
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1120,
+    "y": 832,
+    "w": 43,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 1106,
+    "y0": 942,
+    "x1": 1140,
+    "y1": 1009
+   },
+   "size": [
+    43,
+    78
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 30.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1131.0,
+    "y": 946.0
+   },
+   "rest_joint_sheet": {
+    "x": 1151.0,
+    "y": 844.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (shoulder: the two side lines do not meet)",
+   "closed_end": "bottom (wrist end)",
+   "mirror_of": "arm_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 20.0,
+    "y": 16.0
+   },
+   "shared_from": "cowboy"
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 1130,
+    "y": 744,
+    "w": 77,
+    "h": 94
+   },
+   "ink_bbox": {
+    "x0": 1134,
+    "y0": 748,
+    "x1": 1202,
+    "y1": 833
+   },
+   "size": [
+    77,
+    94
+   ],
+   "parent": "body",
+   "z": 8,
+   "joint_local": {
+    "x": 38.0,
+    "y": 85.0
+   },
+   "joint_sheet": {
+    "x": 1168.0,
+    "y": 829.0
+   },
+   "rest_joint_sheet": {
+    "x": 1168.0,
+    "y": 829.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "bottom (neck runs into the shirt)",
+   "closed_end": "head outline",
+   "flip_x": false,
+   "note": "fused with the body on the sheet; cut at the collar line",
+   "attach_in_parent_local": {
+    "x": 37.0,
+    "y": 1.0
+   }
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1131,
+    "y": 828,
+    "w": 77,
+    "h": 109
+   },
+   "ink_bbox": {
+    "x0": 1135,
+    "y0": 832,
+    "x1": 1203,
+    "y1": 932
+   },
+   "size": [
+    77,
+    109
+   ],
+   "parent": null,
+   "z": 9,
+   "joint_local": {
+    "x": 38.0,
+    "y": 101.0
+   },
+   "joint_sheet": {
+    "x": 1169.0,
+    "y": 929.0
+   },
+   "rest_joint_sheet": {
+    "x": 1169.0,
+    "y": 929.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  }
+ },
+ "defects": [
+  "Head/neck and body are ONE fused drawing: cut at the collar line. The neck is open at the bottom, so the body draws OVER the head."
+ ]
+}
