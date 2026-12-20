@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """PLAYER SHOES: the player is a pair of the owner's walking shoes instead of the ink dot.
-Frames are his drawings (cut by cut_shoes.py, no redrawing). Usage: patch_player.py in.html out.html
-The walk follows his rule: each foot steps DOWN heel then toe, and steps UP heel then toe.
-  stance  u 0.00-0.10  heel strike: the flat shoe tipped toe-up about its heel, rolling down flat   (his flat frame, rotated: no toe-up drawing exists)
-          u 0.10-0.40  flat on the ground                                                          (sheet 3 frame 5)
-          u 0.40-0.62  heel rises, the shoe rolls onto its toe                                       (sheet 3 frames 4,3,2,1)
-  swing   u 0.62-1.00  toe leaves last; the shoe lifts, swings forward and levels out                 (sheet 2 frames 1,2,3,4)
-                       then tips toe-up again for the next heel strike                               (sheet 3 frame 5, rotated)
-The setup (sizes, frames, pivots, offsets) is in player_shoes.json. The two shoes are half a cycle apart. The shoes are a camera-facing side view (his only view), flipped to face the way they walk."""
+Frames are his drawings (cut by cut_shoes.py, no redrawing). The whole setup is player_shoes.json.
+Usage: patch_player.py in.html out.html
+His rule: each foot steps DOWN heel then toe, and steps UP heel then toe. One shoe's cycle (player_shoes.json cycleFrames):
+  heel steps down, toe up, rolling flat about the heel   sheet 1 frames 1-4 (peach fill matched to the cream)
+  flat on the ground                                     sheet 3 frame 5
+  heel rises, rolling onto the toe                       sheet 3 frames 4,3,2,1
+  toe leaves last; lifts, swings forward, levels out     sheet 2 frames 1-4
+  comes down heel first, toe up                          sheet 1 frame 1
+Leapfrog: a shoe on the ground stays put on the ground while the body walks on; the other lifts, passes it and lands `stride`
+shoe lengths ahead of it. The body walks one stride per step, so planted shoes never skate. The shoes stand side by side
+(a right and a left foot); each is a camera-facing side view (his only view), flipped to face the way they walk."""
 import base64, json, os, sys
 HERE=os.path.dirname(os.path.abspath(__file__)); FR=os.path.join(HERE,'frames')
-USED=['s3_f5','s3_f4','s3_f3','s3_f2','s3_f1','s2_f1','s2_f2','s2_f3','s2_f4','shadow','dashes']
+USED=['s1_f1','s1_f2','s1_f3','s1_f4','s3_f5','s3_f4','s3_f3','s3_f2','s3_f1','s2_f1','s2_f2','s2_f3','s2_f4','shadow','dashes','dashes_heel']
 def main(src,dst):
     s=open(src).read()
     M=json.load(open(os.path.join(FR,'meta.json')))
@@ -18,13 +21,15 @@ def main(src,dst):
     meta={n:{k:M[n][k] for k in ('w','h','front','heel','at') if k in M[n]} for n in USED}
     js=r'''
 // ---- PLAYER SHOES: the player is a pair of his walking shoes (fix_player/patch_player.py; frames cut from his sneaker sheets) ----
-// PLAYER_SHOES is the whole setup (fix_player/player_shoes.json): size, step, the frames of the cycle, pivots and offsets.
+// PLAYER_SHOES is the whole setup (fix_player/player_shoes.json): size, stride, the frames of the cycle, pivots and offsets.
 const SHOE_IMG=__IMG__, SHOE_META=__META__;
 const PLAYER_SHOES=__CFG__;
 const PS=PLAYER_SHOES, PSF=PS.frames;
 const SHOE_PU=PS.size/SHOE_META[PS.idleFrame].h;                     // units per pixel of the frames
 const SHOE_LPX=PSF[PS.idleFrame].toe[0]-PSF[PS.idleFrame].heel[0];   // heel to toe of the flat shoe, in px
-const SHOE_A=PS.stepAhead*SHOE_LPX, SHOE_LIFT=PS.lift*SHOE_META[PS.idleFrame].h, SHOE_TIP=PS.heelTipDeg*Math.PI/180;
+const SHOE_L=SHOE_LPX*SHOE_PU;                                       // ... in units
+const SHOE_STEP=PS.stride*SHOE_L, SHOE_CYCLE=2*SHOE_STEP;            // a foot lands one step ahead of the other; a cycle is two steps
+const SHOE_LIFT=PS.lift*SHOE_META[PS.idleFrame].h, SHOE_TIP=PS.heelTipDeg*Math.PI/180;
 const SHOE_TEX={};
 function shoeTex(n){
   let t=SHOE_TEX[n];
@@ -32,10 +37,11 @@ function shoeTex(n){
   return t;
 }
 const _shoePlane=new THREE.PlaneGeometry(1,1).translate(0.5,0.5,0);   // origin at the picture's bottom-left corner
-function shoeCard(order){
+function shoeCard(){
   const mat=new THREE.MeshBasicMaterial({map:shoeTex(PS.idleFrame),transparent:true,alphaTest:0.05,depthWrite:true,side:THREE.DoubleSide});
-  const m=new THREE.Mesh(_shoePlane,mat);m.renderOrder=order;m.frustumCulled=false;
-  const g=new THREE.Group();g.add(m);g.userData.card=m;return g;
+  const m=new THREE.Mesh(_shoePlane,mat);m.frustumCulled=false;
+  const pv=new THREE.Group();pv.add(m);                                  // the pivot: the toe front, or the heel (one shoe length back)
+  const g=new THREE.Group();g.add(pv);g.userData.card=m;g.userData.pv=pv;return g;
 }
 // a card shows picture n with its pixel (ax,ay) at the group's origin (the contact point); the group turns about that point
 function shoeShow(g,n,ax,ay){
@@ -44,68 +50,83 @@ function shoeShow(g,n,ax,ay){
   m.scale.set(M.w*SHOE_PU,M.h*SHOE_PU,1);
   m.position.set(-ax*SHOE_PU,-(M.h-ay)*SHOE_PU,0);
 }
-// the pose of one shoe at cycle point u (0..1): its drawing and pivot from PS.cycleFrames; where its toe front is (px, ahead of
-// its rest spot), lift (px) and tip (radians). On the ground it stays put while the body goes on, so it slides back; in the air it
-// goes forward, up and down. Heel strike: tipped toe-up about the heel ('down' rolls it flat, 'up' tips it ready to land).
+// one shoe at cycle point u (0..1): its drawing and pivot (PS.cycleFrames), how far its toe is ahead of the body along the way it
+// walks (units), lift (px), tip (radians) and the swing's progress t (0 on the ground).
+// On the ground the shoe goes back exactly as fast as the body goes on, so it stays put; in the air it passes the other shoe.
+const SHOE_R=PS.stance*SHOE_CYCLE/2;                                 // ahead of the body at heel strike, behind it at toe-off
 function shoePose(u){
   u=((u%1)+1)%1;
   let i=0,u0=0;while(i<PS.cycleFrames.length-1&&u>=PS.cycleFrames[i].until){u0=PS.cycleFrames[i].until;i++}
   const c=PS.cycleFrames[i], f=Math.min(1,Math.max(0,(u-u0)/Math.max(1e-6,c.until-u0)));
   const tip=c.tip==='down'?SHOE_TIP*(1-f):c.tip==='up'?SHOE_TIP*f:0;
-  let x,lift=0;
-  if(u<PS.stance)x=SHOE_A-2*SHOE_A*(u/PS.stance);
-  else{const t=(u-PS.stance)/(1-PS.stance), e=t*t*(3-2*t);x=-SHOE_A+2*SHOE_A*e;lift=SHOE_LIFT*Math.sin(Math.PI*t)}
-  return {n:c.frame,heel:c.pivot==='heel',x,lift,tip,dashes:!!c.dashes};
+  let a,lift=0,t=0;
+  if(u<PS.stance)a=SHOE_R-u*SHOE_CYCLE;
+  else{t=(u-PS.stance)/(1-PS.stance);const e=t*t*(3-2*t);a=-SHOE_R+2*SHOE_R*e;lift=SHOE_LIFT*Math.sin(Math.PI*t)}
+  return {n:c.frame,heel:c.pivot==='heel',a,lift,tip,t,dashes:c.dashes===true?'toe':(c.dashes||'')};
 }
-const shoeRig=new THREE.Group();player.add(shoeRig);
-// two shoes: the near one in front, the far one behind; each with his ground scribble and his step dashes
+for(const n in SHOE_IMG)shoeTex(n);                                  // load every picture now, so no frame is blank the first time it shows
+const shoeRoot=new THREE.Group();scene.add(shoeRoot);
+// two shoes side by side (near = the right foot, far = the left), each with his ground scribble and his two kinds of step dashes
 const SHOES=[PS.near,PS.far].map((o,i)=>{
-  const ord=i===0?3:(o.behind?2:4);
-  const card=shoeCard(ord), shadow=shoeCard(ord-2), dash=shoeCard(ord-1);
-  shoeShow(shadow,'shadow',0,0);shoeShow(dash,'dashes',0,0);dash.visible=false;
-  shoeRig.add(shadow,dash,card);
-  return {o,card,shadow,dash,off:i*0.5,dashX:0,dashT:0};
+  const card=shoeCard(), shadow=shoeCard(), dash=shoeCard(), hdash=shoeCard();
+  shoeShow(shadow,'shadow',0,0);shoeShow(dash,'dashes',0,0);shoeShow(hdash,'dashes_heel',0,0);dash.visible=false;hdash.visible=false;
+  shoeRoot.add(shadow,dash,hdash,card);
+  return {o,card,shadow,dash,hdash,off:i*0.5,dashT:0,hdashT:0,dashP:new THREE.Vector3(),hdashP:new THREE.Vector3(),dist:0};
 });
 let shoePh=0, shoeWalk=0, shoeFace=1, shoeYaw0=null;
 function shoesFrame(moved,dt,pxPerUnit){
   blob.visible=false;
-  player.position.y=P.y;                               // the shoes stand on the surface (the dot was raised by its own size)
   const sp=dt>0?moved/dt:0, walking=sp>0.2*WALK&&P.grounded;
   shoeWalk+=((walking?1:0)-shoeWalk)*Math.min(1,dt*(walking?10:6));
-  if(P.grounded)shoePh+=moved/PS.cycle;
+  if(P.grounded)shoePh+=(inp.B?-1:1)*moved/SHOE_CYCLE;               // one cycle per two steps walked: the feet keep pace with the ground
   // face the way it walks on the screen; when it walks straight on, the way it turns
   const yaw=P.yaw+lookYaw, rx=Math.cos(yaw), rz=-Math.sin(yaw);
-  if(moved>1e-5){
-    const vx=-Math.sin(P.yaw), vz=-Math.cos(P.yaw), side=(vx*rx+vz*rz)*(inp.B?-1:1);
-    if(Math.abs(side)>0.35)shoeFace=side>0?1:-1;
-  }
+  const hx=-Math.sin(P.yaw), hz=-Math.cos(P.yaw);                     // the way it walks
+  if(moved>1e-5){const side=(hx*rx+hz*rz)*(inp.B?-1:1);if(Math.abs(side)>0.35)shoeFace=side>0?1:-1}
   if(shoeYaw0!==null){const dy=P.yaw-shoeYaw0;if(Math.abs(dy)>0.4*dt)shoeFace=dy>0?-1:1}
   shoeYaw0=P.yaw;
-  // a card that turns about the vertical to face the camera, never tilting; drawn at least PS.minPx tall
-  shoeRig.rotation.y=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);
-  const k=Math.max(1,PS.minPx/(PS.size*pxPerUnit));
-  const bump=bumpT>0?0.08*Math.sin(Math.PI*bumpT/BUMP_T):0;   // after walking into a blocker: the same short squash the dot had
-  shoeRig.scale.set(shoeFace*k*(1+bump),k*(1-2*bump),k);
-  const ground=(P.grounded?0:surfaceY(P.x,P.z)-P.y)/k;          // the scribble shadow stays on the ground through a jump
-  const W=shoeWalk, SH=SHOE_META.shadow, DA=SHOE_META.dashes;
+  const k=Math.max(1,PS.minPx/(PS.size*pxPerUnit));                  // drawn at least PS.minPx tall
+  const bump=bumpT>0?0.08*Math.sin(Math.PI*bumpT/BUMP_T):0;          // after walking into a blocker: the same short squash the dot had
+  const gy=P.grounded?P.y:surfaceY(P.x,P.z), W=shoeWalk, face=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);
+  const lx=-hz, lz=hx;                                                 // to the right of the way it walks
+  // where each shoe is: a point on the ground beside the body, ahead or behind along the way it walks
   for(const S of SHOES){
-    const o=S.o;
-    let q=shoePose(shoePh+S.off);
-    if(W<0.5)q={n:PS.idleFrame,x:0,lift:0,tip:0};             // standing: both shoes flat
-    const F=PSF[q.n]||{dx:0,dy:0,toe:SHOE_META[q.n].front,heel:SHOE_META[q.n].heel};
-    const x=(o.x*SHOE_LPX+q.x*W)*SHOE_PU, y=(q.lift*W)*SHOE_PU+o.y*PS.size;
-    const s=o.scale||1;
-    if(q.heel){shoeShow(S.card,q.n,F.heel[0]-F.dx,F.heel[1]-F.dy);S.card.position.set(x-SHOE_LPX*SHOE_PU*s,y,o.z)}   // turns about the heel
-    else{shoeShow(S.card,q.n,F.toe[0]-F.dx,F.toe[1]-F.dy);S.card.position.set(x,y,o.z)}                            // stands on its toe front
-    S.card.scale.set(s,s,1);S.card.rotation.z=q.tip;
-    const lf=Math.min(1,q.lift*W/SHOE_LIFT), shr=1-PS.shadow.shrinkWhenLifted*lf;
+    const o=S.o;let q=shoePose(shoePh+S.off);
+    if(W<0.5)q={n:PS.idleFrame,a:0,lift:0,tip:0,t:0,heel:false,dashes:''};   // standing: both shoes flat, side by side
+    S.q=q;
+    const a=o.x*SHOE_L*(1-W)+q.a*W;
+    S.wx=P.x+hx*a+lx*o.side; S.wz=P.z+hz*a+lz*o.side;
+    S.dist=Math.hypot(cam.position.x-S.wx,cam.position.z-S.wz);
+  }
+  const near=SHOES[0].dist<=SHOES[1].dist?SHOES[0]:SHOES[1], dd=Math.abs(SHOES[0].dist-SHOES[1].dist);
+  const farK=Math.min(1,dd/0.06);                                      // the farther shoe: a bit smaller and a bit higher, so they read side by side
+  for(const S of SHOES){
+    const o=S.o, q=S.q, F=PSF[q.n]||{dx:0,dy:0,toe:SHOE_META[q.n].front,heel:SHOE_META[q.n].heel};
+    const far=S===near?0:farK;
+    const sc=k*(o.scale||1)*(1-(1-PS.farScale)*far)*(1+PS.liftScale*Math.sin(Math.PI*q.t)*W);
+    const g=S.card, pv=g.userData.pv;
+    g.position.set(S.wx,P.y+(q.lift*W*SHOE_PU+o.y*PS.size+PS.farLift*far*PS.size)*k,S.wz);   // the toe point, on the ground or lifted
+    g.rotation.set(0,face,0);
+    g.scale.set(shoeFace*sc*(1+bump),sc*(1-2*bump),sc);
+    if(q.heel){shoeShow(g,q.n,F.heel[0]-F.dx,F.heel[1]-F.dy);pv.position.set(-SHOE_L,0,0)}   // turns about its heel, a shoe length behind the toe point
+    else{shoeShow(g,q.n,F.toe[0]-F.dx,F.toe[1]-F.dy);pv.position.set(0,0,0)}                // stands on its toe front
+    pv.rotation.z=q.tip||0;
+    // shadow: his ground scribble under the shoe, on the ground, smaller while the shoe is up
+    const SH=SHOE_META.shadow, lf=Math.min(1,q.lift*W/SHOE_LIFT), shr=1-PS.shadow.shrinkWhenLifted*lf;
     S.shadow.visible=PS.shadow.show;
-    S.shadow.position.set(x+(SH.at[0]+PS.shadow.dx)*SHOE_PU*shr*s,ground+o.y*PS.size-(SH.at[1]+SH.h-PS.shadow.dy)*SHOE_PU*s,o.z-0.004);
-    S.shadow.scale.set(shr*s,s,1);
-    // his step dashes appear by the heel as the toe pushes off and stay a moment on the ground
-    if(PS.dashes.show&&W>0.5&&q.dashes&&S.dashT<=0){S.dashT=PS.dashes.seconds;S.dashX=x}
-    S.dashT-=dt;S.dash.visible=S.dashT>0;
-    if(S.dash.visible){S.dash.scale.set(s,s,1);S.dash.position.set(S.dashX+(DA.at[0]+PS.dashes.dx)*SHOE_PU*s,ground+o.y*PS.size-(DA.at[1]+DA.h-PS.dashes.dy)*SHOE_PU*s,o.z+0.002)}
+    S.shadow.position.set(S.wx,gy,S.wz);S.shadow.rotation.set(0,face,0);
+    S.shadow.scale.set(shoeFace*sc*shr,sc,sc);
+    S.shadow.userData.card.position.set((SH.at[0]+PS.shadow.dx)*SHOE_PU,-(SH.at[1]+SH.h-PS.shadow.dy)*SHOE_PU,-0.004);
+    // his dashes: by the heel as the toe pushes off (sheet 3 frame 1), behind the heel as it steps down (sheet 1 frame 1);
+    // each stays a moment on the ground where it appeared
+    if(PS.dashes.show&&W>0.5&&q.dashes==='toe'&&S.dashT<=0){S.dashT=PS.dashes.seconds;S.dashP.set(S.wx,gy,S.wz)}
+    if(PS.heelDashes.show&&W>0.5&&q.dashes==='heel'&&S.hdashT<=0){S.hdashT=PS.heelDashes.seconds;S.hdashP.set(S.wx,gy,S.wz)}
+    S.dashT-=dt;S.dash.visible=S.dashT>0;S.hdashT-=dt;S.hdash.visible=S.hdashT>0;
+    for(const [d,P0,M,C,heel] of [[S.dash,S.dashP,SHOE_META.dashes,PS.dashes,false],[S.hdash,S.hdashP,SHOE_META.dashes_heel,PS.heelDashes,true]]){
+      if(!d.visible)continue;
+      d.position.copy(P0);d.rotation.set(0,face,0);d.scale.set(shoeFace*sc,sc,sc);
+      d.userData.card.position.set((M.at[0]+C.dx)*SHOE_PU-(heel?SHOE_LPX*SHOE_PU:0),-(M.at[1]+M.h-C.dy)*SHOE_PU,0.002);
+    }
   }
 }
 '''
@@ -119,6 +140,9 @@ function shoesFrame(moved,dt,pxPerUnit){
     c='  animScribble(moved,dt,kBall);'
     assert s.count(c)==1
     s=s.replace(c,c+'\n  shoesFrame(moved,dt,pxPerUnit);   // PLAYER SHOES')
+    d='const skip=new Set([player,couple,...pieces,...signs]);'
+    assert s.count(d)==1
+    s=s.replace(d,'const skip=new Set([player,shoeRoot,couple,...pieces,...signs]);   // PLAYER SHOES: the shoes never fade')
     open(dst,'w').write(s)
     print('player shoes in:',dst)
 if __name__=='__main__': main(sys.argv[1],sys.argv[2])

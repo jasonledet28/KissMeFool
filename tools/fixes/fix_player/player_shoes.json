@@ -1,32 +1,48 @@
 {
- "_about": "Player shoes setup. Read by patch_player.py; the parts tool can edit and save this file. Units: size/near/far in game units or shoe lengths as noted; dx/dy/toe/heel in pixels of the frame picture (x right, y down).",
+ "_about": "Player shoes setup, read by fix_player/patch_player.py (the parts tool can edit and save it). Picture positions (toe, heel, dx, dy) are pixels of that frame, x right, y down from the top-left.",
  "size": 0.2,
  "minPx": 24,
- "cycle": 0.55,
+ "stride": 1.15,
  "stance": 0.62,
- "stepAhead": 0.28,
- "lift": 0.28,
+ "lift": 0.3,
+ "liftScale": 0.04,
  "heelTipDeg": 14,
+ "farScale": 0.9,
+ "farLift": 0.06,
  "idleFrame": "s3_f5",
  "near": {
+  "side": 0.045,
   "x": 0.0,
   "y": 0.0,
-  "z": 0.025,
   "scale": 1.0
  },
  "far": {
-  "x": 0.35,
+  "side": -0.045,
+  "x": 0.25,
   "y": 0.0,
-  "z": -0.025,
-  "scale": 1.0,
-  "behind": true
+  "scale": 1.0
  },
  "cycleFrames": [
   {
-   "frame": "s3_f5",
-   "until": 0.1,
+   "frame": "s1_f1",
+   "until": 0.035,
    "pivot": "heel",
-   "tip": "down"
+   "dashes": "heel"
+  },
+  {
+   "frame": "s1_f2",
+   "until": 0.07,
+   "pivot": "heel"
+  },
+  {
+   "frame": "s1_f3",
+   "until": 0.105,
+   "pivot": "heel"
+  },
+  {
+   "frame": "s1_f4",
+   "until": 0.14,
+   "pivot": "heel"
   },
   {
    "frame": "s3_f5",
@@ -52,7 +68,7 @@
    "frame": "s3_f1",
    "until": 0.62,
    "pivot": "toe",
-   "dashes": true
+   "dashes": "toe"
   },
   {
    "frame": "s2_f1",
@@ -75,13 +91,60 @@
    "pivot": "toe"
   },
   {
-   "frame": "s3_f5",
+   "frame": "s1_f1",
    "until": 1.0,
-   "pivot": "heel",
-   "tip": "up"
+   "pivot": "heel"
   }
  ],
  "frames": {
+  "s1_f1": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    225,
+    320
+   ],
+   "heel": [
+    46,
+    320
+   ]
+  },
+  "s1_f2": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    225,
+    294
+   ],
+   "heel": [
+    27,
+    294
+   ]
+  },
+  "s1_f3": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    229,
+    272
+   ],
+   "heel": [
+    25,
+    272
+   ]
+  },
+  "s1_f4": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    231,
+    261
+   ],
+   "heel": [
+    19,
+    261
+   ]
+  },
   "s3_f5": {
    "dx": 0,
    "dy": 0,
@@ -198,6 +261,12 @@
   "shrinkWhenLifted": 0.35
  },
  "dashes": {
+  "show": true,
+  "dx": 0,
+  "dy": 0,
+  "seconds": 0.22
+ },
+ "heelDashes": {
   "show": true,
   "dx": 0,
   "dy": 0,
