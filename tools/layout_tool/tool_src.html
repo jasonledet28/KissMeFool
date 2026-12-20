@@ -126,7 +126,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
   .pgrid{display:flex;gap:var(--s1);padding:0 0 0 4px}
   .pb{width:72px;height:88px;flex:none;touch-action:pan-x}
   #side{position:absolute;z-index:20;left:0;right:0;bottom:112px;max-height:42vh;border:0;border-top:3px solid var(--ink);box-shadow:0 -4px 0 rgba(42,33,24,.12);display:none}
-  #side.open{display:block}
+  #side.open.details{display:block}   /* narrow screens: selecting an item keeps the map free for moving; ··· > Details opens this */
   #sideClose{display:inline-flex;position:sticky;top:0;float:right;margin:-4px -4px 0 0;z-index:2}
   #search{width:140px}
   .steps{grid-template-columns:1fr}
@@ -162,7 +162,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
     <div id="zoomBox"><button class="btn" id="zIn" title="Zoom in">+</button><button class="btn" id="zOut" title="Zoom out">−</button><button class="btn" id="zFit" title="Show the whole town" style="font-size:13px">All</button></div>
     <div id="toast"></div>
     <div id="selBar" role="toolbar" aria-label="Selected item"><span class="mode" id="selMode">Move</span><span class="what" id="selWhat"></span><button id="selMore" aria-label="More choices" aria-haspopup="menu" aria-expanded="false">···</button></div>
-    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button></div>
+    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button><button role="menuitem" id="mInfo">Details (style, size, note)</button></div>
     <div id="swapSheet"><h3 id="swapTitle">Swap for…</h3><p>Pick what goes in its place. It keeps the same spot.</p><div id="swapGrid"></div></div>
     <div id="status"><span id="counts"></span><button id="warnBtn"></button><span class="sp"></span><span id="saved"></span></div>
   </main>
@@ -576,7 +576,7 @@ function showTip(t){const el=$('modeTip');el.textContent=t;el.style.display='blo
 
 // ---------------------------------------------------------------- selection and the side panel
 let selModeV='move';
-function select(h){const prev=sel&&(sel.it||sel.p);if(h&&h.t==='item'&&!h.it)h=null;if(h&&h.t==='pin'&&!h.p)h=null;sel=h&&h.t==='item'?{t:'item',it:h.it}:h&&h.t==='pin'?{t:'pin',p:h.p}:h&&h.t==='lot'?{t:'lot',i:h.i}:null;if((sel&&(sel.it||sel.p))!==prev)selModeV='move';panel();dirty()}
+function select(h){const prev=sel&&(sel.it||sel.p);if(h&&h.t==='item'&&!h.it)h=null;if(h&&h.t==='pin'&&!h.p)h=null;sel=h&&h.t==='item'?{t:'item',it:h.it}:h&&h.t==='pin'?{t:'pin',p:h.p}:h&&h.t==='lot'?{t:'lot',i:h.i}:null;if((sel&&(sel.it||sel.p))!==prev){selModeV='move';$('side').classList.remove('details')}panel();dirty()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function imgTag(k,alt){return ICON[k]?'<img src="'+ICON[k].uri+'" alt="'+esc(alt||'')+'">':''}
 const FACES=[['','as the game has it'],['n','facing north (up the map)'],['e','facing east'],['s','facing south'],['w','facing west']];
@@ -616,7 +616,7 @@ function panel(){
   }
   P.innerHTML=h;P.classList.toggle('open',!!sel);selBar();
   const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
-  on('sideClose','click',()=>select(null));
+  on('sideClose','click',()=>{if(P.classList.contains('details')&&sel){P.classList.remove('details')}else select(null)});
   if(sel&&sel.t==='item'){const it=sel.it;
     const vg=$('vgrid');if(vg)vg.addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b||b.dataset.v===it.v)return;snap();it.v=b.dataset.v;changed()});
     let s1=false;const setSz=v=>{if(!s1){snap();s1=true}it.size=clamp(Math.round(+v||100),10,500);$('szR').value=it.size;$('szN').value=it.size;snapWall(it);changedSoft()};
@@ -657,7 +657,8 @@ function selBar(){
 }
 function closeMenu(){$('selMenu').style.display='none';$('selMore').setAttribute('aria-expanded','false');$('swapSheet').style.display=selModeV==='swap'&&sel&&sel.t==='item'?'block':'none'}
 $('selMore').addEventListener('click',e=>{e.stopPropagation();const open=$('selMenu').style.display!=='flex';$('selMenu').style.display=open?'flex':'none';$('swapSheet').style.display=open?'none':(selModeV==='swap'?'block':'none');$('selMore').setAttribute('aria-expanded',String(open))});
-$('mMove').addEventListener('click',()=>{selModeV='move';closeMenu();selBar()});
+$('mMove').addEventListener('click',()=>{selModeV='move';$('side').classList.remove('details');closeMenu();selBar()});
+$('mInfo').addEventListener('click',()=>{closeMenu();$('side').classList.add('details');const P=$('side');if(P.scrollIntoView)P.scrollTop=0});
 $('mSwap').addEventListener('click',()=>{selModeV='swap';closeMenu();selBar()});
 $('mDel').addEventListener('click',()=>{closeMenu();selModeV='move';remove()});
 $('swapGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel||sel.t!=='item')return;const it=sel.it,o=swapChoices(it)[+b.dataset.i];if(!o||o.v===it.v)return;
