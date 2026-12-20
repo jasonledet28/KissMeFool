@@ -156,6 +156,7 @@ function alphaAt(f,x,y){const im=img(f);if(!im.complete||!im.naturalWidth)return
 // ---------------------------------------------------------------- edits
 const LS='scribble-parts:edits';
 let edits={};try{edits=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+for(const k in edits){const f=edits[k]&&edits[k].front;if(f&&f.animated_mouth){const o=f.animated_mouth;if(o.attach){f.__mouth=f.__mouth||{};if(!f.__mouth.attach)f.__mouth.attach=o.attach}delete f.animated_mouth}}
 const undo=[],redo=[];
 function snap(){undo.push(JSON.stringify(edits));if(undo.length>200)undo.shift();redo.length=0;updBtns()}
 // new parts: edits[key][view].__add[name] = {uri,w,h,pivot,attach,parent}; they join the view's parts and draw order
@@ -182,7 +183,7 @@ function syncNew(){
       V.parts[n]={img:k,flip:false,pivot:d.pivot,attach:d.attach,parent:d.parent,z:0,r:0,gw:d.w,gh:d.h,isNew:true};
       const pi=V.order.indexOf(d.parent);V.order.splice(pi<0?V.order.length:pi+1,0,n)}}}
 function store(){syncNew();try{localStorage.setItem(LS,JSON.stringify(edits));$('saved').textContent=dirtyCount()?'Kept in this browser · not saved yet':''}catch(e){}}
-function P(e,vn,pn){const b=e.views[vn].parts[pn],o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn]||{};
+function P(e,vn,pn){const b=e.views[vn].parts[pn],o=pn==='animated_mouth'?{}:(edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn]||{});
   return {attach:o.attach!==undefined?o.attach:b.attach,pivot:o.pivot||b.pivot,r:o.r!==undefined?o.r:b.r,parent:o.parent!==undefined?o.parent:b.parent,img:b.img,flip:o.flip!==undefined?!!o.flip:!!b.flip,anim:o.anim||'',isNew:!!b.isNew}}
 function setP(e,vn,pn,vals){if(pn===MOUTH){if(vals.attach)mouthMove(e,vals.attach);return}const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});const o=v[pn]=Object.assign(v[pn]||{},vals);
   const b=e.views[vn].parts[pn];
