@@ -11,4 +11,7 @@ python3 /tmp/map/fix_misc/patch_misc.py $N/m29.html $N/m30.html >/dev/null
 python3 /tmp/map/fix_graffiti/patch_graffiti.py $N/m30.html $N/m31.html >/dev/null
 python3 /tmp/map/fix_bubble/patch_bubble.py $N/m31.html $N/m32.html >/dev/null
 python3 /tmp/map/fix_bubble/patch_bubble2.py $N/m32.html $N/m33.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m33.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_lanes/patch_lanes.py $N/m33.html $N/m34.html >/dev/null
+python3 /tmp/map/fix_idle/patch_idle.py $N/m34.html $N/m35.html >/dev/null
+python3 /tmp/map/fix_type/patch_type.py $N/m35.html $N/m36.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m36.html "$1" /tmp/map/build_data_chars | tail -1

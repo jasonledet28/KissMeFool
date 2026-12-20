@@ -3858,9 +3858,9 @@ function walkPose(st,g,opt,view){
 // ---------- IDLE: a moving hold (breath, weight shifts, glances, blinks) ----------
 function IdleState(seed){
   this.r=rng(seed); this.t=0;
-  this.breathT=3.2+this.r()*0.8; this.breathPh=this.r()*TAU;
-  this.shift={from:0,to:0,t0:0,dur:0.7,next:2+this.r()*4};
-  this.look={from:0,to:0,t0:0,dur:0.35,next:1.5+this.r()*3};
+  this.breathT=4.4+this.r()*1.2; this.breathPh=this.r()*TAU;
+  this.shift={from:0,to:0,t0:0,dur:1.8,next:4+this.r()*6};
+  this.look={from:0,to:0,t0:0,dur:1.1,next:3+this.r()*4};
   this.blink={t0:-9,next:1+this.r()*3,double:false};
 }
 IdleState.prototype.blinkNow=function(){this.blink.t0=this.t;this.blink.double=false};
@@ -3869,16 +3869,16 @@ IdleState.prototype.pose=function(dt){
   const b=Math.sin(TAU*t/this.breathT+this.breathPh);
   const bLag=Math.sin(TAU*(t-0.25)/this.breathT+this.breathPh);
   o.body.y=-1.8*(b+1)*0.5; o.head.y=-1.0*(bLag+1)*0.5;   // ~2 sheet px: the smallest move that survives at game size
-  o.armL.r=2.2*(b+1)*0.5; o.armR.r=-2.2*(b+1)*0.5;          // arms ease outward on the in-breath
-  o.handL.r=0.8*bLag; o.handR.r=-0.8*bLag;
+  o.armL.r=0.9*(b+1)*0.5; o.armR.r=-0.9*(b+1)*0.5;          // arms ease outward on the in-breath
+  o.handL.r=0.3*bLag; o.handR.r=-0.3*bLag;
   const S=this.shift;                                          // weight shift every few seconds
-  if(t>S.next){S.from=lerp(S.from,S.to,smooth(clamp((t-S.t0)/S.dur,0,1)));S.to=(r()<0.5?-1:1)*(0.5+0.5*r());S.t0=t;S.next=t+4+r()*5}
+  if(t>S.next){S.from=lerp(S.from,S.to,smooth(clamp((t-S.t0)/S.dur,0,1)));S.to=(r()<0.5?-1:1)*(0.5+0.5*r());S.t0=t;S.next=t+7+r()*7}
   const w=lerp(S.from,S.to,smooth(clamp((t-S.t0)/S.dur,0,1)));
-  o.body.x=2.2*w; o.body.r=1.4*w; o.head.r=-0.9*w;
-  if(w>0){o.legL.y=-1.4*w;o.footL.r=-3*w}else{o.legR.y=1.4*w;o.footR.r=-3*w}
+  o.body.x=1.2*w; o.body.r=0.7*w; o.head.r=-0.45*w;
+  if(w>0){o.legL.y=-0.7*w;o.footL.r=-1.2*w}else{o.legR.y=0.7*w;o.footR.r=-1.2*w}
   const L=this.look;                                           // glance: the head tilts and holds
-  if(t>L.next){L.from=lerp(L.from,L.to,smooth(clamp((t-L.t0)/L.dur,0,1)));L.to=(r()<0.35?0:(r()<0.5?-1:1)*(2.5+2.5*r()));L.t0=t;L.next=t+1.5+r()*3.5}
-  o.head.r+=lerp(L.from,L.to,easeOut(clamp((t-L.t0)/L.dur,0,1)));
+  if(t>L.next){L.from=lerp(L.from,L.to,smooth(clamp((t-L.t0)/L.dur,0,1)));L.to=(r()<0.35?0:(r()<0.5?-1:1)*(1.5+1.5*r()));L.t0=t;L.next=t+3.5+r()*5}
+  o.head.r+=lerp(L.from,L.to,smooth(clamp((t-L.t0)/L.dur,0,1)));
   const B=this.blink;                                          // blink: the cut eye dots squash to a dash for ~0.14 s
   if(t>B.next){B.t0=t;B.double=r()<0.2;B.next=t+2.2+r()*3.8}
   const bk=u=>u<0||u>0.14?1:1-0.8*Math.sin(Math.PI*u/0.14);
@@ -3993,7 +3993,7 @@ Animator.prototype.update=function(dt,v_px,dist_px,talking,view){
   }
   // walk weight: a spring (no snap between idle and walk; on a stop it overshoots a little: the body's follow-through)
   const target=moving?1:0, k=moving?120:45, c=(moving?2:1.3)*Math.sqrt(k);
-  this.wWalkV+=(k*(target-this.wWalk)-c*this.wWalkV)*dt; this.wWalk=clamp(this.wWalk+this.wWalkV*dt,-0.12,1);
+  this.wWalkV+=(k*(target-this.wWalk)-c*this.wWalkV)*dt; this.wWalk=clamp(this.wWalk+this.wWalkV*dt,-0.03,1);
   if(talking&&this.wTalk===0)this.idle.blinkNow();      // blink before you speak
   this.wTalk=clamp(this.wTalk+(talking?dt:-dt)*4,0,1);
   const pose=this.idle.pose(dt);
@@ -4007,7 +4007,7 @@ Animator.prototype.update=function(dt,v_px,dist_px,talking,view){
   else if(this.wSide<=0)walk=walkPose(this.st,gw,o,'front');
   else{walk=walkPose(this.st,gw,o,'front');mixInto(walk,walkPose(this.st,gw,o,'side'),smooth(this.wSide))}
   mixInto(pose,walk,clamp(this.wWalk,0,1),ROLES.filter(k=>k!=='eyeL'&&k!=='eyeR'));   // breath and blinks stay under the walk
-  if(this.wWalk<0){const over=-this.wWalk;pose.body.r+=22*this.wSide*over;pose.head.r-=10*over;pose.armL.r-=40*over;pose.armR.r-=40*over}
+  if(this.wWalk<0){const over=-this.wWalk;pose.body.r+=22*this.wSide*over;pose.head.r-=10*over;pose.armL.r-=12*over;pose.armR.r-=12*over}
   if(this.wTalk>0){const tp=this.talk.pose(dt);mixInto(pose,tp,this.wTalk,['head','armL','armR','handL','handR','mouth','foreL','foreR'])}
   if(this.waveT>=0){const W=wavePose(this.waveT,this.waveSide);mixInto(pose,W.pose,W.w,['body','head','armL','armR','handL','handR']);
     this.waveT+=dt;if(this.waveT>2.8)this.waveT=-1}
@@ -4336,6 +4336,7 @@ function kitPlay(key,what){const p=people.find(q=>q.ch===key)||(typeof CEMETERY_
 // kids and teens ride the boards (6); couriers, gardeners, guards and other bike jobs ride the bikes (9); everyone else walks (18)
 const BOARD_CAST=[1,4,6,8,20,22], RIDE_CAST=[10,11,12,13,14,16,17,18,19], WALK_CAST=[0,2,3,5,7,9,15,21,23,24,25,26,27,28,29,30,31,32];
 // people: the characters that walk, one each, back and forth on the sidewalks; each cycles its four walk frames as it goes
+const LANE_OFF=0.42, LANE_GAP=0.7;   // how far right of the sidewalk's middle a walker keeps, and the gap it keeps behind the walker ahead
 const people=[];
 for(const i of WALK_CAST){
   const alongX=rnd()<0.5;
@@ -4412,7 +4413,11 @@ function updatePerson(p,dt){
   const talking=talkingWith(p.ch), moving=p.v>0&&!talking;
   if(!talking){
     const s0=p.s, wasIn=p.alongX&&inCrossBand(s0,p.fixed);
-    p.s+=p.dir*p.v*dt;
+    // LANES: a walker never passes through one ahead of it on the same side: it slows to that walker's pace and keeps a gap
+    let pv=p.v;
+    for(const q of people){if(q===p||q.alongX!==p.alongX||q.dir!==p.dir||Math.abs(q.fixed-p.fixed)>0.1)continue;
+      const g=(q.s-p.s)*p.dir; if(g>0&&g<LANE_GAP+0.3){pv=g<LANE_GAP?0:Math.min(pv,talkingWith(q.ch)?0:q.v)}}
+    p.s+=p.dir*pv*dt;
     if(p.alongX?(p.s<WX0+4||p.s>XE-4):(p.s<GZ0||p.s>GZ1))p.dir*=-1;
     // a person stays on its sidewalk, except that a walker on the street sidewalk may cross the avenue on a crossing band (see walkGap):
     // it waits before the band while a car or bike is on it, and otherwise turns back before any other roadway
@@ -4420,8 +4425,14 @@ function updatePerson(p,dt){
     if(p.alongX&&inCrossBand(wx,wz)){if(!wasIn&&crossBlocked(wx,wz))p.s=s0}
     else if(isRoad(wx,wz)){p.s=s0;p.dir*=-1}
   }
-  const x=p.alongX?p.s:p.fixed, z=p.alongX?p.fixed:p.s;
-  if(!talking&&blocked(x,z,0.3)){p.dir*=-1;p.s+=p.dir*0.5}
+  // LANES: each walker keeps to the right of its heading, so two coming toward each other pass side by side; it drifts across when it turns round
+  const lt=p.dir*LANE_OFF; p.lat=p.lat===undefined?lt:p.lat+(lt-p.lat)*Math.min(1,dt*2.5);
+  let x=p.alongX?p.s:p.fixed-p.lat, z=p.alongX?p.fixed+p.lat:p.s;
+  if(!talking&&blocked(x,z,0.3)){
+    const cx=p.alongX?p.s:p.fixed, cz=p.alongX?p.fixed:p.s;
+    if(!blocked(cx,cz,0.3)){x=cx;z=cz;p.lat=0}          // something stands in this lane (a tree, a post): step back to the middle of the sidewalk to get by
+    else{p.dir*=-1;p.s+=p.dir*0.5}
+  }
   p.m.position.set(x,surfaceY(x,z),z);
   faceCamera(p.m);
   p.col.x=x;p.col.z=z;
@@ -5079,24 +5090,43 @@ function pieceTaken(){
   showCount();
   countEl.classList.remove('flash');void countEl.offsetWidth;countEl.classList.add('flash');   // restart the flash
 }
+// TYPE-OUT: the line appears a letter at a time, about 32 a second, with a breath after commas and full stops
+const TYPE_CPS=32, TYPE_PAUSE={',':0.16,'.':0.3,'!':0.3,'?':0.3,';':0.2,':':0.2,'\n':0.25};
+let typeTxt='', typeN=0, typeTimer=null, typeDue=0;
+const typeShown=document.createElement('span'), typeRest=document.createElement('span'); typeRest.style.visibility='hidden';
+function typeDraw(){typeShown.textContent=typeTxt.slice(0,typeN);typeRest.textContent=typeTxt.slice(typeN)}
+function typeBusy(){return typeTimer!==null}
+function typeStop(){if(typeTimer!==null){clearTimeout(typeTimer);typeTimer=null}}
+function typeFinish(){typeStop();typeN=typeTxt.length;typeDraw()}
+function typeTick(){
+  typeTimer=null; const now=performance.now();
+  while(typeN<typeTxt.length&&now>=typeDue){const ch=typeTxt[typeN]; typeN++; typeDue+=1000*(1/TYPE_CPS+(TYPE_PAUSE[ch]||0))}   // by the clock, so a slow frame catches up
+  typeDraw();
+  if(typeN<typeTxt.length)typeTimer=setTimeout(typeTick,Math.max(8,typeDue-performance.now()));
+}
+function typeStart(text){
+  typeStop(); typeTxt=String(text||''); typeN=0;
+  bubbleTextEl.textContent=''; bubbleTextEl.appendChild(typeShown); bubbleTextEl.appendChild(typeRest); typeDraw();
+  typeDue=performance.now()+260; typeTimer=setTimeout(typeTick,260);   // after the bubble has popped open
+}
 function openTalk(t){
   if(!t||talk!==null)return;
   talk=t.key;
   if(t.key===QUEST.giver)questAsked=true;   // talking to the tooth's giver unlocks the pick-up
   inp.F=false;inp.B=false;inp.J=false;      // the scribble stops walking until the dialogue closes; turning and looking carry on
-  bubbleTextEl.textContent=questTalk(t.key)||talkLine(t.key);   // the bubble grows to hold the line (the giver's quest line first)
+  typeStart(questTalk(t.key)||talkLine(t.key));   // the line types out; the bubble is already the size of the whole line (the giver's quest line first)
   bubbleEl.classList.add('open');
   msgWas=msgEl.style.display;msgEl.style.display='none';
 }
 function closeTalk(){
   if(talk===null)return;
-  talk=null;bubbleEl.classList.remove('open');msgEl.style.display=msgWas;
+  typeStop();talk=null;bubbleEl.classList.remove('open');msgEl.style.display=msgWas;
 }
 // E talks to the nearest character. Space does too, except at the couple, where Space still sits with them.
 // While a dialogue is open, E, Space or Escape close it; the other keys still turn and look, but do not walk (step stops that).
 function talkKey(k,e){
   if(talk!==null){
-    if(k==='e'||k===' '||k==='escape'){if(!e.repeat)closeTalk();return true}
+    if(k==='e'||k===' '||k==='escape'){if(!e.repeat){if(typeBusy()&&k!=='escape')typeFinish();else closeTalk()}return true}
     return false;
   }
   if(e.repeat)return false;
@@ -5106,6 +5136,7 @@ function talkKey(k,e){
 }
 bubbleEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openTalk(talkNear)});
 document.getElementById('bubbleClose').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();closeTalk()});
+bubbleEl.addEventListener('pointerdown',()=>{if(talk!==null&&typeBusy())typeFinish()},true);   // a tap on the bubble while it types shows the whole line
 
 // once a frame: the nearest talker, the bubble above their head, and the prompt line
 function updateTalkUI(){
