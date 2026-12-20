@@ -90,11 +90,16 @@ function shoesFrame(moved,dt,pxPerUnit){
   const gy=P.grounded?P.y:surfaceY(P.x,P.z), W=shoeWalk, face=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);
   const lx=-hz, lz=hx;                                                 // to the right of the way it walks
   // where each shoe is: a point on the ground beside the body, ahead or behind along the way it walks
-  for(const S of SHOES){
+  // standing stagger: the shoe farther from the camera is set back, so the near shoe never pokes its toe into the far one's heel
+  // (works whichever side the camera is on and whichever way it faces)
+  const sd=SHOES.map(S=>Math.hypot(cam.position.x-(P.x+lx*S.o.side),cam.position.z-(P.z+lz*S.o.side)));
+  const stag=Math.max(Math.abs(PS.near.x||0),Math.abs(PS.far.x||0));
+  for(let j=0;j<2;j++){const S=SHOES[j];
     const o=S.o;let q=shoePose(shoePh+S.off);
     if(W<0.5)q={n:PS.idleFrame,a:0,lift:0,tip:0,t:0,heel:false,dashes:''};   // standing: both shoes flat, side by side
     S.q=q;
-    const a=o.x*SHOE_L*(1-W)+q.a*W;
+    const back=sd[j]>sd[1-j]?-stag:0;
+    const a=back*SHOE_L*(1-W)+q.a*W;
     S.wx=P.x+hx*a+lx*o.side; S.wz=P.z+hz*a+lz*o.side;
     S.dist=Math.hypot(cam.position.x-S.wx,cam.position.z-S.wz);
   }
@@ -143,6 +148,14 @@ function shoesFrame(moved,dt,pxPerUnit){
     d='const skip=new Set([player,couple,...pieces,...signs]);'
     assert s.count(d)==1
     s=s.replace(d,'const skip=new Set([player,shoeRoot,couple,...pieces,...signs]);   // PLAYER SHOES: the shoes never fade')
+    # camera: looking down stops where the shoes sit in the middle of the screen (owner: "we should only be able to look down to
+    # where shoes are in middle of screen"); the look offset is pulled back too, so dragging further down doesn't wind up
+    e='  const pit=REST_PITCH+lookPitch-close*0.25, cp=Math.cos(pit);   // and tilted down, so the scribble stays in view'
+    assert s.count(e)==1
+    s=s.replace(e,'''  let pit=REST_PITCH+lookPitch-close*0.25;   // and tilted down, so the player stays in view
+  const pitMin=Math.atan2(PS.size*0.5-h,d);   // PLAYER SHOES: no lower than looking straight at the shoes' middle
+  if(pit<pitMin){lookPitch+=pitMin-pit;pit=pitMin}
+  const cp=Math.cos(pit);''')
     open(dst,'w').write(s)
     print('player shoes in:',dst)
 if __name__=='__main__': main(sys.argv[1],sys.argv[2])

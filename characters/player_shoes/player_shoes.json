@@ -8,7 +8,7 @@
  "liftScale": 0.04,
  "heelTipDeg": 14,
  "farScale": 0.9,
- "farLift": 0.06,
+ "farLift": 0.1,
  "idleFrame": "s3_f5",
  "near": {
   "side": 0.045,
@@ -18,7 +18,7 @@
  },
  "far": {
   "side": -0.045,
-  "x": 0.25,
+  "x": 0.4,
   "y": 0.0,
   "scale": 1.0
  },
