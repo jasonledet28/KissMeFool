@@ -275,6 +275,7 @@ function draw(){if(!cur)return;const V=cur.views[vn];
 }
 function hit(sx,sy){const [x,y]=toRig(sx,sy),M=mats(cur,vn),V=cur.views[vn],O=orderOf(cur,vn);
   for(let i=O.length-1;i>=0;i--){const n=O[i],q=Object.assign({},V.parts[n],{flip:P(cur,vn,n).flip}),[w,h]=sizeOf(q.img),[u0,v]=ap(inv(M[n]),x,y);
+    if(V.parts[n].isMouth){const pad=8/(cam.s*(V.parts[n].sc||1));if(u0>=-pad&&v>=-pad&&u0<=w+pad&&v<=h+pad)return n;continue}   // the mouth is a thin line: its whole box picks it
     if(u0>=0&&v>=0&&u0<=w&&v<=h){const u=q.flip?w-u0:u0;if(alphaAt(q.img,u,v))return n}}
   return null}
 // ---------------------------------------------------------------- pointer
