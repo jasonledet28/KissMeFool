@@ -1,0 +1,14 @@
+rigged: 10 on kids bike, 11 on step-through bike, 12 on road bike, 13 on kids bike, 14 on step-through bike, 16 on road bike, 17 on kids bike, 18 on step-through bike, 19 on road bike, 1 on skateboard, 4 on skateboard with lightning, 6 on skateboard with checks, 8 on scooter, 20 on scooter with flag, 22 on scooter with basket
+NOT rigged (flat drawing): none
+     10 sits 17.8 px below the saddle underside (0.197 m below its top); pedal circle radius 0.060 m
+     11 sits 17.0 px below the saddle underside (0.203 m below its top); pedal circle radius 0.060 m
+     12 sits 45.5 px below the saddle underside (0.312 m below its top); pedal circle radius 0.060 m
+FAIL 13 ride_side side: feet where the pose claims {"pedal": 480}, worst 5.6 px (limit 4)
+     13 sits 0.0 px below the saddle underside (0.051 m below its top); pedal circle radius 0.060 m
+     14 sits 13.1 px below the saddle underside (0.171 m below its top); pedal circle radius 0.060 m
+     16 sits 41.5 px below the saddle underside (0.292 m below its top); pedal circle radius 0.060 m
+     17 sits 0.0 px below the saddle underside (0.065 m below its top); pedal circle radius 0.060 m
+     18 sits 22.3 px below the saddle underside (0.230 m below its top); pedal circle radius 0.060 m
+     19 sits 29.7 px below the saddle underside (0.254 m below its top); pedal circle radius 0.060 m
+SOME FAILED
+365 PASS, 1 FAIL (full log: test_results/check_riders.log)

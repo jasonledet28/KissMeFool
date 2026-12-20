@@ -17,7 +17,10 @@ python3 /tmp/map/fix_type/patch_type.py $N/m35.html $N/m36.html >/dev/null
 (cd /tmp/map/agent_art_buildings && python3 patch_art_buildings.py $N/m36.html $N/m37.html >/dev/null)
 python3 /tmp/map/agent_art_env/patch_art_env.py $N/m37.html $N/m38.html >/dev/null
 python3 /tmp/map/fix_lampsize/patch_lampsize.py $N/m38.html $N/m39.html >/dev/null
-(cd /tmp/map/agent_graffiti/round2 && python3 patch_graffiti_town.py $N/m39.html $N/m40.html --swap-first >/dev/null)
+(cd /tmp/map/agent_graffiti/round3 && python3 patch_graffiti_town.py $N/m39.html $N/m40.html --swap-first >/dev/null)
 (cd /tmp/map/agent_art_buildings/round2 && python3 patch_buildings_round2.py $N/m40.html $N/m41.html >/dev/null)
 python3 /tmp/map/fix_ui/patch_ui.py $N/m41.html $N/m42.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m42.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_scout/patch_scout.py $N/m42.html $N/m43.html >/dev/null
+(cd /tmp/map/agent_riders && python3 patch_riders.py $N/m43.html $N/m44.html >/dev/null)
+python3 /tmp/map/fix_street/patch_street.py $N/m44.html $N/m45.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m45.html "$1" /tmp/map/build_data_chars | tail -1

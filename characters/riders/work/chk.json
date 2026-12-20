@@ -1,0 +1,2094 @@
+{
+ "cast": [
+  {
+   "ch": 10,
+   "kind": "bike",
+   "veh": "kids bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.19746999999999995,
+   "short": 0,
+   "r": 0.06,
+   "P": 255.22864232541653,
+   "slideMax": 35,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 11,
+   "kind": "bike",
+   "veh": "step-through bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.190636815920398,
+   "short": 3.344031435922666,
+   "r": 0.06,
+   "P": 235.0018268176836,
+   "slideMax": 33,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 12,
+   "kind": "bike",
+   "veh": "road bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.18504978197674415,
+   "short": 37.79461254290601,
+   "r": 0.06,
+   "P": 287.49020632018807,
+   "slideMax": 37,
+   "knee": true,
+   "kit": true
+  },
+  {
+   "ch": 13,
+   "kind": "bike",
+   "veh": "kids bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.1019699074074074,
+   "short": 0,
+   "r": 0.06,
+   "P": 219.67265215318608,
+   "slideMax": 20,
+   "knee": true,
+   "kit": true
+  },
+  {
+   "ch": 14,
+   "kind": "bike",
+   "veh": "step-through bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.18199907700421938,
+   "short": 0,
+   "r": 0.06,
+   "P": 261.53978791275114,
+   "slideMax": 53,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 16,
+   "kind": "bike",
+   "veh": "road bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.18474531249999998,
+   "short": 14.027260781811805,
+   "r": 0.06,
+   "P": 287.9640044994376,
+   "slideMax": 68,
+   "knee": true,
+   "kit": true
+  },
+  {
+   "ch": 17,
+   "kind": "bike",
+   "veh": "kids bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.11875168918918917,
+   "short": 0,
+   "r": 0.06,
+   "P": 259.36473165388827,
+   "slideMax": 54,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 18,
+   "kind": "bike",
+   "veh": "step-through bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.19507629048582995,
+   "short": 5.974901403867975,
+   "r": 0.06,
+   "P": 244.0071004090453,
+   "slideMax": 36,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 19,
+   "kind": "bike",
+   "veh": "road bike",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": 0.18738284412955464,
+   "short": 9.86938047064254,
+   "r": 0.06,
+   "P": 254.02538968343245,
+   "slideMax": 55,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 1,
+   "kind": "board",
+   "veh": "skateboard",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": null,
+   "short": null,
+   "r": null,
+   "P": 233.67600141793693,
+   "slideMax": 32,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 4,
+   "kind": "board",
+   "veh": "skateboard with lightning",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": null,
+   "short": null,
+   "r": null,
+   "P": 216.2267522131081,
+   "slideMax": 35,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 6,
+   "kind": "board",
+   "veh": "skateboard with checks",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": null,
+   "short": null,
+   "r": null,
+   "P": 519.9873297434273,
+   "slideMax": 82,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 8,
+   "kind": "board",
+   "veh": "scooter",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": null,
+   "short": null,
+   "r": null,
+   "P": 242.57738471257107,
+   "slideMax": 43,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 20,
+   "kind": "board",
+   "veh": "scooter with flag",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": null,
+   "short": null,
+   "r": null,
+   "P": 220.90900876479625,
+   "slideMax": 26,
+   "knee": false,
+   "kit": true
+  },
+  {
+   "ch": 22,
+   "kind": "board",
+   "veh": "scooter with basket",
+   "rig": true,
+   "ready": true,
+   "inTable": true,
+   "sink": null,
+   "short": null,
+   "r": null,
+   "P": 210.2040816326531,
+   "slideMax": 27,
+   "knee": false,
+   "kit": true
+  }
+ ],
+ "rec": {
+  "10|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 4.221602562422152,
+   "hand": 13.50137246701666,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 13.633940241266416,
+   "hipLow": 9.850389945055088,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|ride_side": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "side": 239
+   },
+   "foot": 0.5824679235032607,
+   "hand": 13.872552012265624,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 9.546419147293351,
+   "hipLow": 11.103991041189316,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 35.051858040800994,
+   "hand": 0.29571828230692815,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 6.784680228805069,
+   "hipLow": 20.500950102802605,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 4.3034658986044825,
+   "hand": 3.85297424474259,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 2.061354018804412,
+   "hipLow": 1.339818293622252,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 4.3220627292571254e-14,
+   "hand": 4.0194366942304644e-14,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 4.117766269267857,
+   "hipLow": 4.74520988715998,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|ride_side": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "side": 239
+   },
+   "foot": 10.876791876705749,
+   "hand": 23.788428719748552,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 6.795861719751624,
+   "hipLow": 20.470493694810273,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|ride_side": {
+   "n": 240,
+   "views": {
+    "back": 1,
+    "side": 239
+   },
+   "foot": 5.687116766346677e-14,
+   "hand": 0.28209559128458,
+   "claims": {
+    "pedal": 478
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 5.165695498630068,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 4.027097220521033,
+   "hand": 0.4875720391385311,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 5.860302799783469,
+   "hipLow": 13.706646306138879,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|ride_side": {
+   "n": 240,
+   "views": {
+    "back": 1,
+    "side": 239
+   },
+   "foot": 8.672691652989757,
+   "hand": 7.881990025607494,
+   "claims": {
+    "pedal": 478
+   },
+   "hipX": 14.213423474709167,
+   "hipLow": 6.803355809368439,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|ride_side": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 5.767103501748892,
+   "hand": 0,
+   "claims": {
+    "deck": 422,
+    "ground": 20
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|ride_side": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 7.162314876932527,
+   "hand": 0,
+   "claims": {
+    "deck": 422,
+    "ground": 20
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|ride_side": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 24.289159557209558,
+   "hand": 0,
+   "claims": {
+    "deck": 422,
+    "ground": 20
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 5.956154252167124,
+   "hand": 9.784548580452318,
+   "claims": {
+    "deck": 434,
+    "ground": 16
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 8.999538387245991,
+   "hand": 15.069427422903638,
+   "claims": {
+    "deck": 411,
+    "ground": 24
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|ride_side": {
+   "n": 240,
+   "views": {
+    "side": 240
+   },
+   "foot": 3.805259697794156,
+   "hand": 9.265824965108397,
+   "claims": {
+    "deck": 428,
+    "ground": 16
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "10|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "back": 239
+   },
+   "foot": 3.1550504513916575,
+   "hand": 13.49301659141462,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 2.1539830443020804,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "back": 239
+   },
+   "foot": 7.944109290391274e-15,
+   "hand": 0.8625896772722988,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 7.19810092627047,
+   "hipLow": 3.9308887315696666,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "back": 239
+   },
+   "foot": 34.977302670778336,
+   "hand": 0.17044230171129465,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 6.784680228805044,
+   "hipLow": 19.97034844030376,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "front": 239
+   },
+   "foot": 10.752476656216372,
+   "hand": 38.16498381285818,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 2.0613540188044013,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "front": 239
+   },
+   "foot": 4.3220627292571254e-14,
+   "hand": 30.50594674045985,
+   "claims": {
+    "pedal": 413,
+    "ground": 11
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "front": 239
+   },
+   "foot": 10.849770964455361,
+   "hand": 48.87117194624456,
+   "claims": {
+    "pedal": 338,
+    "ground": 36
+   },
+   "hipX": 6.795861719751617,
+   "hipLow": 19.861992889343014,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "front": 239
+   },
+   "foot": 4.3944641265813476e-14,
+   "hand": 37.57611710020782,
+   "claims": {
+    "pedal": 263,
+    "ground": 61
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 3.796025200770835,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "back": 239
+   },
+   "foot": 3.1794718142297147,
+   "hand": 1.4210854715202004e-14,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 5.185126671903188,
+   "hipLow": 8.053552371302896,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "front": 239
+   },
+   "foot": 5.695433295429594e-14,
+   "hand": 26.8419395666561,
+   "claims": {
+    "pedal": 480
+   },
+   "hipX": 5.029164864049665,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|ride_zplus": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 3.1776437161565096e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 422,
+    "ground": 20
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|ride_zplus": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 4.263256414560601e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 422,
+    "ground": 20
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|ride_zplus": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 8.881784197001252e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 428,
+    "ground": 20
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "front": 239
+   },
+   "foot": 5.109013455272347,
+   "hand": 49.34775507071883,
+   "claims": {
+    "deck": 404,
+    "ground": 25
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "back": 233,
+    "front": 6
+   },
+   "foot": 2.842170943040401e-14,
+   "hand": 39.22580400139581,
+   "claims": {
+    "deck": 14
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|ride_zplus": {
+   "n": 240,
+   "views": {
+    "side": 1,
+    "back": 108,
+    "front": 131
+   },
+   "foot": 0.9675118017557496,
+   "hand": 39.645876739112246,
+   "claims": {
+    "ground": 17,
+    "deck": 221
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "10|ride_zminus": {
+   "n": 59,
+   "views": {
+    "back": 1,
+    "front": 58
+   },
+   "foot": 5.295664792922183,
+   "hand": 22.487763544905757,
+   "claims": {
+    "pedal": 116
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|ride_zminus": {
+   "n": 240,
+   "views": {
+    "back": 1,
+    "front": 239
+   },
+   "foot": 4.3220627292571254e-14,
+   "hand": 13.883937695420801,
+   "claims": {
+    "pedal": 478
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|ride_zminus": {
+   "n": 240,
+   "views": {
+    "back": 1,
+    "front": 239
+   },
+   "foot": 20.599589958738918,
+   "hand": 19.32215060140958,
+   "claims": {
+    "pedal": 478
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "back": 239
+   },
+   "foot": 7.764009982292142,
+   "hand": 37.61900094195169,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|ride_zminus": {
+   "n": 59,
+   "views": {
+    "front": 1,
+    "back": 58
+   },
+   "foot": 2.1316282072803006e-14,
+   "hand": 18.92966072751592,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "back": 239
+   },
+   "foot": 2.842170943040401e-14,
+   "hand": 25.73669275580221,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|ride_zminus": {
+   "n": 59,
+   "views": {
+    "front": 1,
+    "back": 58
+   },
+   "foot": 1.2809491335957509e-14,
+   "hand": 27.165509443743176,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|ride_zminus": {
+   "n": 240,
+   "views": {
+    "back": 1,
+    "front": 239
+   },
+   "foot": 0.3483391835010596,
+   "hand": 5.629121496142859,
+   "claims": {
+    "pedal": 478
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|ride_zminus": {
+   "n": 202,
+   "views": {
+    "front": 1,
+    "back": 201
+   },
+   "foot": 1.5888218580782548e-14,
+   "hand": 25.08374218595626,
+   "claims": {
+    "pedal": 2
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 3.1776437161565096e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 451,
+    "ground": 10
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 4.4938668397781776e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 451,
+    "ground": 10
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 240
+   },
+   "foot": 9.237055564881302e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 431,
+    "ground": 16
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "back": 239
+   },
+   "foot": 5.109013455272347,
+   "hand": 24.043127273130647,
+   "claims": {
+    "ground": 1,
+    "deck": 1
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "back": 239
+   },
+   "foot": 2.1316282072803006e-14,
+   "hand": 39.09301393962963,
+   "claims": {
+    "deck": 2
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|ride_zminus": {
+   "n": 240,
+   "views": {
+    "front": 1,
+    "back": 239
+   },
+   "foot": 7.944109290391274e-15,
+   "hand": 30.302316757201055,
+   "claims": {
+    "deck": 1
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "10|settle": {
+   "n": 212,
+   "views": {
+    "back": 93,
+    "front": 119
+   },
+   "foot": 11.679891293540559,
+   "hand": 35.71420062142643,
+   "claims": {
+    "pedal": 59,
+    "ground": 59
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|settle": {
+   "n": 360,
+   "views": {
+    "front": 120,
+    "side": 120,
+    "back": 120
+   },
+   "foot": 11.448378990816853,
+   "hand": 20.433171107400796,
+   "claims": {
+    "pedal": 213,
+    "ground": 83
+   },
+   "hipX": 9.549987011297763,
+   "hipLow": 11.103037636805771,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|settle": {
+   "n": 360,
+   "views": {
+    "front": 120,
+    "side": 120,
+    "back": 120
+   },
+   "foot": 35.04898277040846,
+   "hand": 49.00304775105784,
+   "claims": {
+    "pedal": 204,
+    "ground": 86
+   },
+   "hipX": 6.784680228805069,
+   "hipLow": 20.50034062852192,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|settle": {
+   "n": 360,
+   "views": {
+    "back": 120,
+    "side": 120,
+    "front": 120
+   },
+   "foot": 11.266086919106174,
+   "hand": 46.66453509445286,
+   "claims": {
+    "ground": 120,
+    "pedal": 120
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|settle": {
+   "n": 212,
+   "views": {
+    "front": 93,
+    "back": 119
+   },
+   "foot": 4.3220627292571254e-14,
+   "hand": 30.088702583109928,
+   "claims": {
+    "pedal": 107,
+    "ground": 21
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|settle": {
+   "n": 360,
+   "views": {
+    "back": 120,
+    "side": 120,
+    "front": 120
+   },
+   "foot": 10.860010172743628,
+   "hand": 36.95918766047388,
+   "claims": {
+    "pedal": 189,
+    "ground": 91
+   },
+   "hipX": 6.7958617197516205,
+   "hipLow": 20.462224334339453,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|settle": {
+   "n": 212,
+   "views": {
+    "front": 93,
+    "back": 119
+   },
+   "foot": 3.1776437161565096e-14,
+   "hand": 37.57611710020782,
+   "claims": {
+    "pedal": 107,
+    "ground": 21
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|settle": {
+   "n": 360,
+   "views": {
+    "front": 120,
+    "side": 120,
+    "back": 120
+   },
+   "foot": 5.068926795534953,
+   "hand": 39.70223472336934,
+   "claims": {
+    "pedal": 183,
+    "ground": 93
+   },
+   "hipX": 5.864725296573905,
+   "hipLow": 13.727950419861541,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|settle": {
+   "n": 307,
+   "views": {
+    "side": 68,
+    "front": 120,
+    "back": 119
+   },
+   "foot": 8.673049277843011,
+   "hand": 13.317219148818722,
+   "claims": {
+    "pedal": 154,
+    "ground": 68
+   },
+   "hipX": 14.20096698307244,
+   "hipLow": 6.718026719626158,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|settle": {
+   "n": 360,
+   "views": {
+    "front": 360
+   },
+   "foot": 1.5888218580782548e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 360,
+    "ground": 351
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|settle": {
+   "n": 360,
+   "views": {
+    "front": 360
+   },
+   "foot": 2.842170943040401e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 360,
+    "ground": 351
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|settle": {
+   "n": 360,
+   "views": {
+    "front": 360
+   },
+   "foot": 1.2912756794855227,
+   "hand": 0,
+   "claims": {
+    "deck": 360,
+    "ground": 351
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|settle": {
+   "n": 360,
+   "views": {
+    "back": 120,
+    "side": 120,
+    "front": 120
+   },
+   "foot": 5.109013455272347,
+   "hand": 24.043127273130647,
+   "claims": {
+    "deck": 240,
+    "ground": 232
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|settle": {
+   "n": 360,
+   "views": {
+    "back": 120,
+    "side": 120,
+    "front": 120
+   },
+   "foot": 4.272796518332129,
+   "hand": 11.212271809894235,
+   "claims": {
+    "deck": 240,
+    "ground": 232
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|settle": {
+   "n": 360,
+   "views": {
+    "back": 120,
+    "side": 120,
+    "front": 120
+   },
+   "foot": 0.9675118017557496,
+   "hand": 15.221115150098338,
+   "claims": {
+    "deck": 240,
+    "ground": 232
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "10|stop_side": {
+   "n": 0,
+   "views": {},
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 11.448378990816853,
+   "hand": 7.729990340572297,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 6.477906372289311,
+   "hand": 49.00304775105784,
+   "claims": {
+    "pedal": 15,
+    "ground": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 2.139016888732267e-14,
+   "hand": 14.366306214288013,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|stop_side": {
+   "n": 0,
+   "views": {},
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 2.7587831017212068,
+   "hand": 2.929642751054232e-14,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|stop_side": {
+   "n": 0,
+   "views": {},
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 1.7763568394002505e-14,
+   "hand": 3.206548892471895,
+   "claims": {
+    "pedal": 15,
+    "ground": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 2.3545105185057764,
+   "hand": 1.4210854715202004e-14,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|stop_side": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 1.4210854715202004e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|stop_side": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|stop_side": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 1.2912756794855227,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 1.3421192594537672,
+   "hand": 3.873936928664633,
+   "claims": {
+    "ground": 30,
+    "deck": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 4.272796518332129,
+   "hand": 9.300432849402444,
+   "claims": {
+    "ground": 30,
+    "deck": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|stop_side": {
+   "n": 30,
+   "views": {
+    "side": 30
+   },
+   "foot": 0.8377595555849204,
+   "hand": 1.4210854715202004e-14,
+   "claims": {
+    "ground": 30,
+    "deck": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "10|stop_zplus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|stop_zplus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|stop_zplus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 11.266086919106174,
+   "hand": 46.66453509445286,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 2.842170943040401e-14,
+   "hand": 19.78371911025577,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 2.864289338439558e-14,
+   "hand": 36.95918766047388,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 3.03543989777123e-14,
+   "hand": 37.57611710020782,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|stop_zplus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 1.464821375527116e-14,
+   "hand": 13.317219148818722,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 2.842170943040401e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 5.109013455272347,
+   "hand": 24.043127273130647,
+   "claims": {
+    "ground": 30,
+    "deck": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 1.2065501306394386,
+   "hand": 5.500241713680137,
+   "claims": {
+    "ground": 30,
+    "deck": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|stop_zplus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 0.9675118017557496,
+   "hand": 15.221115150098338,
+   "claims": {
+    "ground": 30,
+    "deck": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "10|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 11.679891293540559,
+   "hand": 35.71420062142643,
+   "claims": {
+    "pedal": 15,
+    "ground": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "11|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 7.255826036577732,
+   "hand": 20.433171107400796,
+   "claims": {
+    "ground": 15,
+    "pedal": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "12|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 4.417378561342936,
+   "hand": 28.62364601245147,
+   "claims": {
+    "pedal": 15,
+    "ground": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "13|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "14|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "16|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "17|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "18|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 5.068926795534953,
+   "hand": 39.70223472336934,
+   "claims": {
+    "pedal": 15,
+    "ground": 15
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "19|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "1|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "4|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "6|stop_zminus": {
+   "n": 30,
+   "views": {
+    "front": 30
+   },
+   "foot": 2.842170943040401e-14,
+   "hand": 0,
+   "claims": {
+    "deck": 30,
+    "ground": 30
+   },
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "8|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "20|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  },
+  "22|stop_zminus": {
+   "n": 30,
+   "views": {
+    "back": 30
+   },
+   "foot": 0,
+   "hand": 0,
+   "claims": {},
+   "hipX": 0,
+   "hipLow": 0,
+   "hipHigh": 0,
+   "nan": 0,
+   "flat": 0,
+   "short": 0
+  }
+ }
+}
