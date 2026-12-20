@@ -84,16 +84,20 @@ for tk,c in ED['chars'].items():
         for pn,o in v.items():
             if isinstance(o,dict) and o.get('anim'): anim.append(f"{c.get('name',tk)} ({vn}) {pn}: {o['anim']}")
 # animated mouths: the kit's mouth shapes and the paper patch hang where the tool put the mouth; the face kit animates them
-SHAPES=['smile','open','oh','sad','laugh','o']
+SHAPES=['smile','open','oh','sad','laugh','o','straight']
+STRAIGHT=json.load(open('/tmp/map/rigtool/kit/mouth_straight.png.json'))
 DONOR=R['RIGS']['2']['rig']                       # man with hat: the kit drawings and their offsets from the patch
 mouths=0
 def kit_uvs(at):
-    # a rig on this atlas that already has the shapes lends their boxes; otherwise the shapes are copied into this atlas
-    for group_,k_,e_,at_,vn_,rig_ in walk(R):
-        if at_==at and 'k_m_smile' in rig_['parts'] and 'k_pm' in rig_['parts']: return {n:rig_['parts']['k_m_'+n]['uv'] for n in SHAPES}|{'pm':rig_['parts']['k_pm']['uv']}
+    # each shape: a rig on this atlas that already has it lends its box; otherwise it is copied into this atlas (the straight mouth from its file)
     out={}
     for n in SHAPES+['pm']:
-        q=DONOR['parts']['k_m_'+n if n!='pm' else 'k_pm']; x,y,w,h=q['uv']; out[n]=place(at,ATL0['@ALL'].crop((x,y,x+w,y+h)))
+        nm='k_m_'+n if n!='pm' else 'k_pm'
+        for group_,k_,e_,at_,vn_,rig_ in walk(R):
+            if at_==at and nm in rig_['parts']: out[n]=rig_['parts'][nm]['uv']; break
+        else:
+            if n=='straight': out[n]=place(at,Image.open('/tmp/map/rigtool/kit/mouth_straight.png').convert('RGBA'))
+            else: q=DONOR['parts'][nm]; x,y,w,h=q['uv']; out[n]=place(at,ATL0['@ALL'].crop((x,y,x+w,y+h)))
     return out
 from parts_map import walk
 ATL0={k:v.copy() for k,v in A.items()}
@@ -110,18 +114,19 @@ for tk,c in ED['chars'].items():
     at='@BIRD' if group=='BIRD_RIGS' else e.get('atlas')
     if at not in KIT_UV: KIT_UV[at]=kit_uvs(at)
     U=KIT_UV[at]; att=m['attach']; par=m.get('parent') or 'head'; sz=(m.get('size') or 100)/100.0
-    own=all(('k_m_'+n) in P for n in SHAPES) and 'k_pm' in P
+    own=all(('k_m_'+n) in P for n in SHAPES if n!='straight') and 'k_pm' in P
     OS=P if own else DONOR['parts']; pm0=OS['k_pm']['attach']; SH=m.get('shapes') or {}
     for n in SHAPES+['pm']:
-        nm='k_m_'+n if n!='pm' else 'k_pm'; dq=DONOR['parts'][nm]
+        nm='k_m_'+n if n!='pm' else 'k_pm'
+        dq=DONOR['parts'][nm] if n!='straight' else dict(DONOR['parts']['k_m_smile'],pivot=STRAIGHT['pivot'])
         if n=='pm': a2=list(att)
         elif n in SH: a2=list(SH[n])                      # this shape's own spot for this character
-        else: o=OS[nm]['attach']; a2=[att[0]+(o[0]-pm0[0])*sz,att[1]+(o[1]-pm0[1])*sz]
+        else: o=OS['k_m_smile' if n=='straight' else nm]['attach']; a2=[att[0]+(o[0]-pm0[0])*sz,att[1]+(o[1]-pm0[1])*sz]
         v={'parent':par,'attach':a2}
         if nm not in P: v.update({'uv':U[n],'pivot':dq['pivot'],'z':0,'k':dq['k'],'nw':1})
         put(group,k,'front',nm,v)
     fs=F.get('fs',1.0)
-    face={'mouth':True,'mouths':DF['mouths'],'pm':[DF['pm'][0]*sz,DF['pm'][1]*sz],'ms':fs*0.88*sz}
+    face={'mouth':True,'rest':m.get('rest'),'mouths':DF['mouths']+['straight'],'pm':[DF['pm'][0]*sz,DF['pm'][1]*sz],'ms':fs*0.88*sz}
     if not J['kit'].get('face'): face.update({'fs':1.0,'eyes':False,'kinds':[]})
     put(group,k,'front','__face',{'o':face}); mouths+=1
 # every part (masters, mirrors and the views that share a box) takes its box's new place; a resized picture is re-anchored at its bottom
@@ -176,7 +181,7 @@ anchor='function rigSpriteHeight('
 assert s.count(anchor)==1; s=s.replace(anchor,code+anchor)
 # the rest turn in the rig's own maths
 km='if(mouth&&F.mouth){pose.k_pm.sx=F.pm[0];pose.k_pm.sy=F.pm[1];const q=pose[\'k_m_\'+mouth];q.sx=q.sy=F.fs*0.88}'
-assert s.count(km)==1; s=s.replace(km,km.replace('q.sx=q.sy=F.fs*0.88','q.sx=q.sy=F.ms||F.fs*0.88'))
+assert s.count(km)==1; s=s.replace(km,'if(!mouth&&F.mouth&&F.rest)mouth=F.rest;   // parts tool: the default mouth when nothing else shows\n    '+km.replace('q.sx=q.sy=F.fs*0.88','q.sx=q.sy=F.ms||F.fs*0.88'))
 a='    const a=q.r*D2R, c=Math.cos(a), s=Math.sin(a);'
 assert s.count(a)==1; s=s.replace(a,'    const a=(q.r+(p.rest_r||0))*D2R, c=Math.cos(a), s=Math.sin(a);   // parts tool: a part\'s rest turn')
 open(OUT,'w').write(s)

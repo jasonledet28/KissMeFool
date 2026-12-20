@@ -88,13 +88,16 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
             # each shape's default spot, as an offset from the mouth spot (the patch): its own rig's where it has the shapes, else the kit's
             src_=P if ('k_pm' in P and all('k_m_'+n in P for n in ['smile','open','oh','sad','laugh','o'])) else R['RIGS']['2']['rig']['parts']
             off={n:[round(src_['k_m_'+n]['attach'][0]-src_['k_pm']['attach'][0],2),round(src_['k_m_'+n]['attach'][1]-src_['k_pm']['attach'][1],2)] for n in ['smile','open','oh','sad','laugh','o']}
-            ent['mouth']={'on':bool(F.get('mouth')),'parent':par,'attach':att,'fs':F.get('fs',1.0),'off':off}
+            off['straight']=list(off['smile'])   # the owner's straight mouth sits where the smile does
+            ent['mouth']={'rest':F.get('rest'),'on':bool(F.get('mouth')),'parent':par,'attach':att,'fs':F.get('fs',1.0),'off':off}
         entries.append(ent)
 # the kit's mouth shapes (the same drawings on every character), from man with hat's rig, for the tool's preview
 _d=R['RIGS']['2']['rig']['parts']; MK={}
 for nm in ['smile','open','oh','sad','laugh','o']:
     q=_d['k_m_'+nm]; x,y,w,h=q['uv']; c=ATL['@ALL'].crop((x,y,x+w,y+h)); _b=io.BytesIO(); c.save(_b,'PNG')
     MK[nm]={'uri':'data:image/png;base64,'+base64.b64encode(_b.getvalue()).decode(),'w':w,'h':h,'pivot':q['pivot']}
+_sj=json.load(open('/tmp/map/rigtool/kit/mouth_straight.png.json'))
+MK['straight']={'uri':'data:image/png;base64,'+base64.b64encode(open('/tmp/map/rigtool/kit/mouth_straight.png','rb').read()).decode(),'w':_sj['w'],'h':_sj['h'],'pivot':_sj['pivot']}
 data={'mouthKit':MK,'entries':entries,'imgs':{f:v['uri'] for f,v in imgs.items()},'sizes':{f:[v['w'],v['h']] for f,v in imgs.items()},'resized':resized}
 txt=json.dumps(data,separators=(',',':')).replace('<','\\u003c')
 open(OUT,'w').write('const RT_DATA='+txt+';\n')

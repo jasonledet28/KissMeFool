@@ -165,7 +165,7 @@ function snap(){undo.push(JSON.stringify(edits));if(undo.length>200)undo.shift()
 // new parts: edits[key][view].__add[name] = {uri,w,h,pivot,attach,parent}; they join the view's parts and draw order
 const MOUTH='animated_mouth';let mouthShape='smile';
 for(const [nm,m] of Object.entries(RT_DATA.mouthKit)){RT_DATA.imgs['kit:'+nm]=m.uri;RT_DATA.sizes['kit:'+nm]=[m.w,m.h]}
-function mouthOf(e){const b=e.mouth;if(!b)return null;const o=edits[e.key]&&edits[e.key].front&&edits[e.key].front.__mouth||{};return {on:o.on!==undefined?o.on:b.on,size:o.size||100,base:b,spot:o.attach||b.attach,shapes:o.shapes||{}}}
+function mouthOf(e){const b=e.mouth;if(!b)return null;const o=edits[e.key]&&edits[e.key].front&&edits[e.key].front.__mouth||{};return {on:o.on!==undefined?o.on:b.on,size:o.size||100,base:b,spot:o.attach||b.attach,shapes:o.shapes||{},rest:o.rest!==undefined?o.rest:(b.rest||null)}}
 // where a shape sits: its own spot if moved for this character, else the mouth spot plus the shape's default offset (scaled with the mouth)
 function shapeAt(e,nm){const M=mouthOf(e);if(M.shapes[nm])return M.shapes[nm];const o=M.base.off[nm]||[0,0],k=M.size/100;return [r1(M.spot[0]+o[0]*k),r1(M.spot[1]+o[1]*k)]}
 let mouthMode='all';
@@ -173,7 +173,7 @@ function mouthMove(e,att){const M=mouthOf(e),c=shapeAt(e,mouthShape),dx=att[0]-c
   if(mouthMode==='all'){const sh={};for(const [n,p] of Object.entries(M.shapes))sh[n]=[r1(p[0]+dx),r1(p[1]+dy)];setMouth(e,{attach:[r1(M.spot[0]+dx),r1(M.spot[1]+dy)],shapes:sh})}
   else setMouth(e,{shapes:Object.assign({},M.shapes,{[mouthShape]:[r1(att[0]),r1(att[1])]})})}
 function setMouth(e,vals){const v=((edits[e.key]=edits[e.key]||{}).front=edits[e.key].front||{}),o=v.__mouth=Object.assign(v.__mouth||{},vals);
-  if(o.on===e.mouth.on)delete o.on;if(o.size===100)delete o.size;if(o.attach&&o.attach[0]===e.mouth.attach[0]&&o.attach[1]===e.mouth.attach[1])delete o.attach;if(o.shapes&&!Object.keys(o.shapes).length)delete o.shapes;if(!Object.keys(o).length)delete v.__mouth;
+  if(o.on===e.mouth.on)delete o.on;if(o.rest!==undefined&&o.rest===(e.mouth.rest||null))delete o.rest;if(o.size===100)delete o.size;if(o.attach&&o.attach[0]===e.mouth.attach[0]&&o.attach[1]===e.mouth.attach[1])delete o.attach;if(o.shapes&&!Object.keys(o.shapes).length)delete o.shapes;if(!Object.keys(o).length)delete v.__mouth;
   if(!Object.keys(v).length)delete edits[e.key].front;if(!Object.keys(edits[e.key]).length)delete edits[e.key];store()}
 function syncNew(){
   for(const e of E){const M=mouthOf(e),V=e.views.front;if(!M||!V)continue;delete V.parts[MOUTH];V.order=V.order.filter(x=>x!==MOUTH);
@@ -422,6 +422,8 @@ function mouthForm(F){const M=mouthOf(cur),q=P(cur,'front',MOUTH),a=q.attach||[0
    '<div class="fld"><label>Size</label><input type="number" step="5" min="30" max="300" id="mSz" value="'+M.size+'"><span class="note">%</span><span></span><input type="range" min="30" max="250" step="5" id="mSzR" value="'+M.size+'" aria-label="mouth size"></div>'+
    '<label style="display:block;font-size:13px;color:var(--ink2);margin:16px 0 8px">Shape (pick one to see it and place it)</label><div style="display:flex;flex-wrap:wrap;gap:8px">'+
    Object.keys(RT_DATA.mouthKit).map(nm=>'<button class="btn sm'+(nm===mouthShape?' on':'')+'" data-shape="'+nm+'" title="'+nm+(M.shapes[nm]?' (moved for this character)':'')+'"><img src="'+RT_DATA.mouthKit[nm].uri+'" alt="'+nm+'" style="height:18px">'+(M.shapes[nm]?'<span style="color:var(--rust)">●</span>':'')+'</button>').join('')+'</div>'+
+   '<label style="display:block;font-size:13px;color:var(--ink2);margin:16px 0 8px">Default mouth (what it shows when not talking or reacting)</label><div style="display:flex;flex-wrap:wrap;gap:8px" id="mRest">'+
+   '<button class="btn sm'+(!M.rest?' on':'')+'" data-rest="">Drawn mouth</button>'+Object.keys(RT_DATA.mouthKit).map(nm=>'<button class="btn sm'+(M.rest===nm?' on':'')+'" data-rest="'+nm+'" title="'+nm+'"><img src="'+RT_DATA.mouthKit[nm].uri+'" alt="'+nm+'" style="height:18px"></button>').join('')+'</div>'+
    '<div class="fld" style="margin-top:16px"><label>Dragging moves</label><div class="seg" id="mMode" style="grid-column:2/4"><button data-m="all"'+(mouthMode==='all'?' class="on"':'')+'>All shapes</button><button data-m="one"'+(mouthMode==='one'?' class="on"':'')+'>Only '+esc(mouthShape)+'</button></div></div>'+
    (M.shapes[mouthShape]?'<div class="acts" style="margin:0"><button class="btn sm" id="mResetS">Put '+esc(mouthShape)+' back at its default spot</button></div>':'')+
    '<p class="note" style="margin-top:16px">In the game a small paper patch covers the drawn mouth, and these shapes swap in by themselves: open and round while talking, a smile or a laugh when happy, an oh when surprised, a frown when sad. Position is on the '+esc(String(q.parent).replace(/_/g,' '))+' picture.</p>'+
@@ -432,6 +434,7 @@ function mouthForm(F){const M=mouthOf(cur),q=P(cur,'front',MOUTH),a=q.attach||[0
   $('mSz').onchange=()=>{s1=false;sz($('mSz').value);updBtns()};$('mSzR').oninput=()=>sz($('mSzR').value);$('mSzR').onchange=()=>{s1=false;updBtns()};
   F.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{mouthShape=b.dataset.shape;store();form();draw()});
   F.querySelectorAll('#mMode button').forEach(b=>b.onclick=()=>{mouthMode=b.dataset.m;form()});
+  F.querySelectorAll('#mRest button').forEach(b=>b.onclick=()=>{snap();const r=b.dataset.rest||null;setMouth(cur,{rest:r});if(r)mouthShape=r;updBtns();store();form();draw();toast(r?'At rest it shows the '+r+' mouth.':'At rest it shows its own drawn mouth.')});
   if($('mResetS'))$('mResetS').onclick=()=>{snap();const sh=Object.assign({},mouthOf(cur).shapes);delete sh[mouthShape];setMouth(cur,{shapes:sh});updBtns();form();draw()};
   $('mOff').onclick=()=>{snap();setMouth(cur,{on:false});sel=null;updBtns();list();form();draw()}}
 function bindReset(){const b=$('bResetC');if(b)b.onclick=()=>{if(!edits[cur.key])return toast('Nothing to reset on this character.');snap();delete edits[cur.key];store();updBtns();list();form();draw();toast('Back to the way the game has it.')}}
@@ -571,7 +574,7 @@ function afterUpdate(e,n,miss,auto){if(undo.length&&undo[undo.length-1]===JSON.s
 let DB=null,AS=null;
 try{if(window.claude&&claude.use){claude.use('db').then(d=>{DB=d}).catch(()=>{});claude.use('assets').then(a=>{AS=a}).catch(()=>{})}}catch(e){}
 function payload(images){const chars={};let added=0,notes=[],mouths=0;for(const k in edits){const e=BYKEY[k];if(!e)continue;chars[k]={name:e.name,rid:e.rid,views:JSON.parse(JSON.stringify(edits[k]))};
-    {const fv=chars[k].views.front;if(fv&&(fv.__mouth||fv[MOUTH])){const M=mouthOf(e),q=M.on?P(e,'front',MOUTH):null;fv.__mouth=M.on?{on:true,attach:M.spot,parent:q.parent,size:M.size,shapes:Object.fromEntries(Object.keys(RT_DATA.mouthKit).map(n=>[n,shapeAt(e,n)]))}:{on:false};delete fv[MOUTH];if(M.on&&!e.mouth.on)mouths++;if(fv.__order)fv.__order=fv.__order.filter(n=>n!==MOUTH)}}
+    {const fv=chars[k].views.front;if(fv&&(fv.__mouth||fv[MOUTH])){const M=mouthOf(e),q=M.on?P(e,'front',MOUTH):null;fv.__mouth=M.on?{on:true,rest:M.rest,attach:M.spot,parent:q.parent,size:M.size,shapes:Object.fromEntries(Object.keys(RT_DATA.mouthKit).map(n=>[n,shapeAt(e,n)]))}:{on:false};delete fv[MOUTH];if(M.on&&!e.mouth.on)mouths++;if(fv.__order)fv.__order=fv.__order.filter(n=>n!==MOUTH)}}
     for(const [vname,v] of Object.entries(edits[k])){if(v.__add)added+=Object.keys(v.__add).length;for(const [pn,o] of Object.entries(v))if(o&&o.anim)notes.push({character:e.name,view:vname,part:pn,anim:o.anim})}}
   return {what:'The Scribble character parts',format:1,made:new Date().toISOString(),chars,images,
     animation:notes,summary:{added,mouths,animNotes:notes.length,characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order'&&k!=='__add'&&k!=='__mouth'&&k!==MOUTH).length+(x.__mouth||x[MOUTH]?1:0)+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
