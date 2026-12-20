@@ -1,0 +1,12 @@
+#!/bin/sh
+# rebuild the template chain m24 -> m29 and the page. usage: chain.sh OUTDIR
+set -e
+N=/tmp/map/publish/next
+(cd /tmp/map/agent_rig_more && python3 -I tools/build_more.py >/dev/null 2>&1 || true; python3 patch_rig_more.py $N/m24.html $N/m25.html >/dev/null)
+(cd /tmp/map/agent_birds_game && python3 patch_birds.py $N/m25.html $N/m26.html >/dev/null)
+python3 /tmp/map/fix_ppf/patch_ppf.py $N/m26.html $N/m27.html >/dev/null
+(cd /tmp/map/agent_bird_behave && python3 patch_behave.py $N/m27.html $N/m28.html >/dev/null)
+(cd /tmp/map/fix_lights && python3 patch_lights.py $N/m28.html $N/m29.html >/dev/null)
+python3 /tmp/map/fix_misc/patch_misc.py $N/m29.html $N/m30.html >/dev/null
+python3 /tmp/map/fix_graffiti/patch_graffiti.py $N/m30.html $N/m31.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m31.html "$1" /tmp/map/build_data_chars | tail -1
