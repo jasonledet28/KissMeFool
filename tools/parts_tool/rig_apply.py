@@ -43,6 +43,27 @@ for kb,f in sorted(BEST.items(),key=lambda kv:kv[1]):
         if need>grow[at]:
             N=Image.new('RGBA',(At.width,base+need),(0,0,0,0)); N.paste(At,(0,0)); A[at]=At=N; grow[at]=need
         At.paste(im,(sx,base+sy)); newuv[kb]=[sx,base+sy,W2,H2]; shelf[at]=[sx+W2+2,sy,max(rh,H2)]; moved+=1
+def place(at,im):
+    global moved
+    At=A[at]; W2,H2=im.size; sx,sy,rh=shelf[at]
+    if sx+W2+2>At.width: sx=0; sy+=rh+2; rh=0
+    base=At.height-grow[at] if grow[at] else At.height
+    need=sy+H2+2
+    if need>grow[at]:
+        N=Image.new('RGBA',(At.width,base+need),(0,0,0,0)); N.paste(At,(0,0)); A[at]=At=N; grow[at]=need
+    At.paste(im,(sx,base+sy)); shelf[at]=[sx+W2+2,sy,max(rh,H2)]; return [sx,base+sy,W2,H2]
+added=0; anim=[]
+for tk,c in ED['chars'].items():
+    group,k=tk.split(':',1); G=R[group]; e=G[int(k)] if isinstance(G,list) else G[k]
+    at='@BIRD' if group=='BIRD_RIGS' else e.get('atlas')
+    for vn,v in c.get('views',{}).items():
+        for nm,d in (v.get('__add') or {}).items():
+            src_=d.get('file') or d.get('uri')
+            if not src_: warn.append(f'new part {nm} of {tk} has no picture here (fetch its asset first)'); continue
+            im=Image.open(src_ if d.get('file') else io.BytesIO(base64.b64decode(src_.split(',',1)[1]))).convert('RGBA')
+            put(group,k,vn,nm,{'uv':place(at,im),'pivot':d['pivot'],'parent':d['parent'],'attach':d['attach'],'z':0,'nw':1}); added+=1
+        for pn,o in v.items():
+            if isinstance(o,dict) and o.get('anim'): anim.append(f"{c.get('name',tk)} ({vn}) {pn}: {o['anim']}")
 # every part (masters, mirrors and the views that share a box) takes its box's new place; a resized picture is re-anchored at its bottom
 # centre unless the tool saved numbers for that part
 for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
@@ -62,11 +83,13 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
                         if c.get('parent')==pn and c.get('attach'): put(group,k,vn,cn,{'attach':[c['attach'][0]+dx,c['attach'][1]+dy]})
             for pn,o in T.get(vn,{}).items():
                 if pn=='__order': put(group,k,vn,'__order',{'o':o}); continue
-                if pn not in P: warn.append(f'no part {pn} in {tk} {vn}'); continue
+                if pn=='__add': continue
+                if pn not in P and pn not in (T.get(vn,{}).get('__add') or {}): warn.append(f'no part {pn} in {tk} {vn}'); continue
                 v={}
                 if 'pivot' in o: v['pivot']=o['pivot']
                 if 'attach' in o: v['attach']=o['attach']
                 if 'r' in o: v['rest_r']=o['r']
+                if 'parent' in o: v['parent']=o['parent']
                 put(group,k,vn,pn,v)
             if any(grow.values()): put(group,k,vn,'__atlas',{'h':A[at].height})
 # new atlases into the page
@@ -80,7 +103,10 @@ code=('// ---- character parts tool: the owner\'s saved part positions, pivots a
  '  for(const g in RIG_EDITS)for(const k in RIG_EDITS[g]){const e=SRC[g][k];if(!e)continue;const VW=e.views||{front:e.rig};\n'
  '    for(const vn in RIG_EDITS[g][k]){const J=VW[vn];if(!J)continue;const V=RIG_EDITS[g][k][vn];\n'
  '      if(V.__atlas)J.atlas.h=V.__atlas.h;\n'
- '      if(V.__order){const o=V.__order.o,full=J.views.front.order;let i=0;if(o.every(n=>full.includes(n)))J.views.front.order=full.map(n=>o.includes(n)?o[i++]:n)}\n'
+ '      for(const pn in V){if(pn!==\'__atlas\'&&pn!==\'__order\'&&!J.parts[pn])J.parts[pn]={z:0}}\n'
+ '      if(V.__order){const o=V.__order.o,full=J.views.front.order,lead=[],after={};let last=null;for(const n of full){if(n.startsWith(\'k_\')){if(last)(after[last]=after[last]||[]).push(n);else lead.push(n)}else last=n}\n'
+ '        const kept=full.filter(n=>!n.startsWith(\'k_\')&&!o.includes(n)), out=lead.slice();for(const n of o.concat(kept)){out.push(n);if(after[n])out.push(...after[n])}J.views.front.order=out}\n'
+ '      for(const pn in V){const q=V[pn];if(q&&q.nw&&!J.views.front.order.includes(pn)){const o=J.views.front.order,i=o.indexOf(q.parent);o.splice(i<0?o.length:i+1,0,pn)}}\n'
  '      for(const pn in V){if(pn===\'__atlas\'||pn===\'__order\'||!J.parts[pn])continue;Object.assign(J.parts[pn],V[pn])}}}})();\n')
 anchor='function rigSpriteHeight('
 assert s.count(anchor)==1; s=s.replace(anchor,code+anchor)
@@ -88,5 +114,6 @@ assert s.count(anchor)==1; s=s.replace(anchor,code+anchor)
 a='    const a=q.r*D2R, c=Math.cos(a), s=Math.sin(a);'
 assert s.count(a)==1; s=s.replace(a,'    const a=(q.r+(p.rest_r||0))*D2R, c=Math.cos(a), s=Math.sin(a);   // parts tool: a part\'s rest turn')
 open(OUT,'w').write(s)
-print(f'parts: {pasted} new pictures pasted in place, {moved} resized into new boxes, {same} unchanged; tool changes for {len(ED["chars"])} characters; atlases grown: {grow}')
+print(f'parts: {pasted} new pictures pasted in place, {moved} resized into new boxes, {same} unchanged, {added} new parts; tool changes for {len(ED["chars"])} characters; atlases grown: {grow}')
+for a in anim: print('ANIMATION NOTE',a)
 for w in warn[:10]: print('NOTE',w)

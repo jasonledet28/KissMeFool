@@ -55,6 +55,8 @@ header h1 small{font-weight:normal;font-style:italic;color:var(--ink2);font-size
 #plist button:hover{background:var(--card)}
 #plist button.on{border-color:var(--ink);background:var(--gold)}
 #plist button i{font-style:normal;color:var(--ink2);font-size:12px;margin-left:auto}
+#plist button.drop{border-color:var(--rust);border-style:dashed;background:#fff}
+#plist button[draggable=true]{cursor:grab}
 #plist button.chg:after{content:'●';color:var(--rust);font-size:10px;margin-left:4px}
 .fld{display:grid;grid-template-columns:64px 1fr 1fr;gap:var(--s1);align-items:center;margin-bottom:var(--s1)}
 .fld label{font-size:13px;color:var(--ink2)}
@@ -79,7 +81,7 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
 <body>
 <div id="home">
   <header><h1>The Scribble <small>· character parts</small></h1><span class="sp"></span><span id="saved"></span>
-    <button class="btn main" id="bSaveH">Save</button></header>
+    <button class="btn" id="bUpdAll">Update all parts</button><button class="btn" id="bSetH" title="Settings" aria-label="Settings">⚙</button><button class="btn main" id="bSaveH">Save</button></header>
   <div id="homeBody"></div>
 </div>
 <div id="ed">
@@ -88,7 +90,7 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
     <h1 id="edName" style="text-transform:capitalize">…</h1>
     <button class="btn sm" id="bUndo" title="Ctrl+Z">Undo</button><button class="btn sm" id="bRedo" title="Ctrl+Shift+Z">Redo</button>
     <span class="sp"></span>
-    <button class="btn" id="bUpdate">Update parts</button>
+    <button class="btn" id="bUpdate">Update parts</button><button class="btn" id="bSet" title="Settings" aria-label="Settings">⚙</button>
     <button class="btn main" id="bSave">Save</button>
   </header>
   <div id="edBody">
@@ -100,13 +102,28 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
       <div id="hint">Click a part to pick it, then drag. Drag empty space to pan; scroll to zoom.</div>
     </div>
     <aside id="side">
-      <h3>Parts</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Parts</h3><button class="btn sm" id="bAdd">+ Add part</button></div>
+      <p class="note" style="margin:0 0 8px">Drag a part onto another to hang it there.</p>
       <div id="plist"></div>
       <div id="pform"></div>
     </aside>
   </div>
 </div>
 <div id="toast"></div>
+<dialog id="dAdd"><h2>Add a part</h2>
+  <p>Pick the part's picture (a PNG with a see-through background), give it a name and choose what it hangs from. You can move it, turn it and set its pivot after.</p>
+  <div class="fld"><label for="aFile">Picture</label><input type="file" id="aFile" accept="image/png" style="grid-column:2/4"></div>
+  <div class="fld"><label for="aName">Name</label><input type="text" id="aName" placeholder="e.g. tail, hat, scarf_end" style="grid-column:2/4;height:32px;padding:0 8px;border:1.5px solid var(--ink);border-radius:6px"></div>
+  <div class="fld"><label for="aPar">Hangs from</label><select id="aPar" style="grid-column:2/4;height:32px;border:1.5px solid var(--ink);border-radius:6px;background:#fff"></select></div>
+  <p class="note" id="aMsg"></p>
+  <div class="acts"><button class="btn main" id="aOk">Add part</button><button class="btn" id="aCancel">Cancel</button></div>
+</dialog>
+<dialog id="dSet"><h2>Settings</h2>
+  <p><b>Where your part pictures come from</b><br><span class="note">Update parts takes each character's pictures from the KissMeFool folder.</span></p>
+  <div class="fld"><label for="sRoot">Folder</label><input type="text" id="sRoot" style="grid-column:2/4;height:32px;padding:0 8px;border:1.5px solid var(--ink);border-radius:6px"></div>
+  <p class="note" id="sDir"></p>
+  <div class="acts"><button class="btn" id="sPick">Choose the folder…</button><button class="btn" id="sForget">Forget the folder</button><button class="btn main" id="sClose">Done</button></div>
+</dialog>
 <dialog id="dUpd"><h2>Update parts</h2>
   <p id="dUpdText">Pick this character's part pictures from your folder. They are matched by file name.</p>
   <p class="note" id="dUpdPath"></p>
@@ -133,24 +150,33 @@ const LS='scribble-parts:edits';
 let edits={};try{edits=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
 const undo=[],redo=[];
 function snap(){undo.push(JSON.stringify(edits));if(undo.length>200)undo.shift();redo.length=0;updBtns()}
-function store(){try{localStorage.setItem(LS,JSON.stringify(edits));$('saved').textContent=dirtyCount()?'Kept in this browser · not saved yet':''}catch(e){}}
+// new parts: edits[key][view].__add[name] = {uri,w,h,pivot,attach,parent}; they join the view's parts and draw order
+function syncNew(){
+  for(const e of E)for(const [vname,V] of Object.entries(e.views)){
+    for(const n of Object.keys(V.parts))if(V.parts[n].isNew){delete V.parts[n];V.order=V.order.filter(x=>x!==n)}
+    const A=edits[e.key]&&edits[e.key][vname]&&edits[e.key][vname].__add;if(!A)continue;
+    for(const [n,d] of Object.entries(A)){const k='new:'+e.key+':'+vname+':'+n;RT_DATA.imgs[k]=d.uri;RT_DATA.sizes[k]=[d.w,d.h];if(IMG[k]&&IMG[k].src!==d.uri)delete IMG[k];
+      V.parts[n]={img:k,flip:false,pivot:d.pivot,attach:d.attach,parent:d.parent,z:0,r:0,gw:d.w,gh:d.h,isNew:true};
+      const pi=V.order.indexOf(d.parent);V.order.splice(pi<0?V.order.length:pi+1,0,n)}}}
+function store(){syncNew();try{localStorage.setItem(LS,JSON.stringify(edits));$('saved').textContent=dirtyCount()?'Kept in this browser · not saved yet':''}catch(e){}}
 function P(e,vn,pn){const b=e.views[vn].parts[pn],o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn]||{};
-  return {attach:o.attach!==undefined?o.attach:b.attach,pivot:o.pivot||b.pivot,r:o.r!==undefined?o.r:b.r,parent:b.parent,img:b.img,flip:b.flip}}
+  return {attach:o.attach!==undefined?o.attach:b.attach,pivot:o.pivot||b.pivot,r:o.r!==undefined?o.r:b.r,parent:o.parent!==undefined?o.parent:b.parent,img:b.img,flip:b.flip,anim:o.anim||'',isNew:!!b.isNew}}
 function setP(e,vn,pn,vals){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});const o=v[pn]=Object.assign(v[pn]||{},vals);
   const b=e.views[vn].parts[pn];
   for(const k of ['attach','pivot','r'])if(k in o&&JSON.stringify(rnd(o[k]))===JSON.stringify(rnd(b[k])))delete o[k];
+  if('parent' in o&&o.parent===b.parent)delete o.parent;if('anim' in o&&!String(o.anim).trim())delete o.anim;
   if(!Object.keys(o).length)delete v[pn];if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];
   store()}
 const rnd=v=>v==null?v:Array.isArray(v)?v.map(x=>Math.round(x*100)/100):Math.round(v*100)/100;
 function orderOf(e,vn){const b=e.views[vn].order,o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn].__order;return o&&o.length===b.length&&b.every(n=>o.includes(n))?o:b}
 function setOrder(e,vn,o){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});if(JSON.stringify(o)===JSON.stringify(e.views[vn].order))delete v.__order;else v.__order=o;
   if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];store()}
-function changed(e,vn,pn){return !!(edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn])}
+function changed(e,vn,pn){return !!(edits[e.key]&&edits[e.key][vn]&&(edits[e.key][vn][pn]||(edits[e.key][vn].__add&&edits[e.key][vn].__add[pn])))}
 function entryChanged(e){return !!edits[e.key]||Object.values(e.views).some(v=>Object.values(v.parts).some(p=>REPL[p.img]))}
 function dirtyCount(){return Object.keys(edits).length+Object.keys(REPL).length}
 // ---------------------------------------------------------------- the rig maths, as the game's PaperRig: local = T(attach) R T(-pivot)
 function mats(e,vn,extra){
-  const V=e.views[vn], M={}, depth=n=>{let d=0,p=V.parts[n].parent;while(p&&V.parts[p]){d++;p=V.parts[p].parent}return d};
+  const V=e.views[vn], M={}, par=n=>P(e,vn,n).parent, depth=n=>{let d=0,p=par(n);while(p&&V.parts[p]&&d<50){d++;p=par(p)}return d};
   const names=Object.keys(V.parts).sort((a,b)=>depth(a)-depth(b));
   for(const n of names){const q=P(e,vn,n),a=(q.r+((extra&&extra[n])||0))*D2R,c=Math.cos(a),s=Math.sin(a);
     const ax=q.attach?q.attach[0]:0, ay=q.attach?q.attach[1]:0, le=ax-(c*q.pivot[0]-s*q.pivot[1]), lf=ay-(s*q.pivot[0]+c*q.pivot[1]);
@@ -262,24 +288,39 @@ cv.addEventListener('wheel',ev=>{ev.preventDefault();const r=cv.getBoundingClien
 function movePivot(n,q,np){const a=q.r*D2R,c=Math.cos(a),s=Math.sin(a),dx=np[0]-q.pivot[0],dy=np[1]-q.pivot[1],a0=q.attach||[0,0];
   setP(cur,vn,n,{pivot:np,attach:[r1(a0[0]+c*dx-s*dy),r1(a0[1]+s*dx+c*dy)]})}
 // ---------------------------------------------------------------- side panel
-function depthOf(V,n){let d=0,p=V.parts[n].parent;while(p&&V.parts[p]){d++;p=V.parts[p].parent}return d}
+function parentOf(n){return P(cur,vn,n).parent}
+function isUnder(n,anc){let p=parentOf(n),d=0;while(p&&d<50){if(p===anc)return true;p=parentOf(p);d++}return false}
+let dragPart=null;
+// hang part n from a new parent and keep it where it is on screen: its new attach point is its pivot seen from the new parent
+function reparent(n,np){if(!np||n===np||isUnder(np,n))return;const M=mats(cur,vn),q=P(cur,vn,n),w=ap(M[n],q.pivot[0],q.pivot[1]),l=ap(inv(M[np]),w[0],w[1]);
+  snap();setP(cur,vn,n,{parent:np,attach:[r1(l[0]),r1(l[1])]});updBtns();sel=n;list();form();draw();toast(n.replace(/_/g,' ')+' now hangs from the '+np.replace(/_/g,' ')+'.')}
 function list(){const L=$('plist');L.innerHTML='';if(!cur)return;const V=cur.views[vn];
-  const kids={};for(const n in V.parts){const p=V.parts[n].parent&&V.parts[V.parts[n].parent]?V.parts[n].parent:'';(kids[p]=kids[p]||[]).push(n)}
+  const kids={};for(const n in V.parts){const pp=parentOf(n),p=pp&&V.parts[pp]?pp:'';(kids[p]=kids[p]||[]).push(n)}
   const walk=(p,d)=>{for(const n of (kids[p]||[])){const b=document.createElement('button');b.style.paddingLeft=(8+d*16)+'px';b.textContent=n.replace(/_/g,' ');
       if(n===sel)b.classList.add('on');if(changed(cur,vn,n)||REPL[V.parts[n].img])b.classList.add('chg');
-      if(V.parts[n].flip){const i=document.createElement('i');i.textContent='mirrored';b.appendChild(i)}
+      const tag=V.parts[n].isNew?'new':V.parts[n].flip?'mirrored':'';if(tag){const i=document.createElement('i');i.textContent=tag;b.appendChild(i)}
+      b.draggable=!!parentOf(n);b.dataset.n=n;
+      b.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/plain',n);ev.dataTransfer.effectAllowed='move';dragPart=n});
+      b.addEventListener('dragend',()=>{dragPart=null;L.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
+      b.addEventListener('dragover',ev=>{if(dragPart&&dragPart!==n&&!isUnder(n,dragPart)){ev.preventDefault();b.classList.add('drop')}});
+      b.addEventListener('dragleave',()=>b.classList.remove('drop'));
+      b.addEventListener('drop',ev=>{ev.preventDefault();b.classList.remove('drop');const m=dragPart||ev.dataTransfer.getData('text/plain');if(m&&m!==n&&!isUnder(n,m))reparent(m,n)});
       b.onclick=()=>{sel=n;list();form();draw()};L.appendChild(b);walk(n,d+1)}};
   walk('',0)}
 function form(live){const F=$('pform');if(!cur||!sel){if(!live)F.innerHTML='<p class="note">Pick a part on the character or in the list.<br><br><b>Move</b> drags the part where it hangs on its parent. <b>Rotate</b> turns it about its pivot (hold Shift for 15° steps). <b>Pivot</b> moves the point it turns about, and the part stays put.</p><div class="acts"><button class="btn sm" id="bResetC">Reset this character</button></div>',bindReset();return}
   const q=P(cur,vn,sel),a=q.attach||[0,0];
   if(live&&$('fAx')){$('fAx').value=a[0];$('fAy').value=a[1];$('fR').value=q.r;$('fRs').value=q.r;$('fPx').value=q.pivot[0];$('fPy').value=q.pivot[1];return}
-  F.innerHTML='<h3 style="text-transform:capitalize">'+sel.replace(/_/g,' ')+'</h3>'+
+  const V=cur.views[vn],par=q.parent,opts=Object.keys(V.parts).filter(n=>n!==sel&&!isUnder(n,sel));
+  F.innerHTML=(q.isNew?'<div class="fld"><label for="fName">Name</label><input type="text" id="fName" style="grid-column:2/4;height:32px;padding:0 8px;border:1.5px solid var(--ink);border-radius:6px" value="'+esc(sel)+'"></div>':'<h3 style="text-transform:capitalize">'+sel.replace(/_/g,' ')+'</h3>')+
+   (par?'<div class="fld"><label for="fPar">Hangs from</label><select id="fPar" style="grid-column:2/4;height:32px;border:1.5px solid var(--ink);border-radius:6px;background:#fff">'+opts.map(n=>'<option value="'+esc(n)+'"'+(n===par?' selected':'')+'>'+esc(n.replace(/_/g,' '))+'</option>').join('')+'</select></div>':'')+
    '<div class="fld"><label>Position</label><input type="number" step="0.5" id="fAx" aria-label="x"><input type="number" step="0.5" id="fAy" aria-label="y"></div>'+
    '<div class="fld"><label>Rotation</label><input type="number" step="1" id="fR" aria-label="degrees"><span class="note">degrees</span><span></span><input type="range" min="-180" max="180" step="1" id="fRs" aria-label="rotation"></div>'+
    '<div class="fld"><label>Pivot</label><input type="number" step="0.5" id="fPx" aria-label="pivot x"><input type="number" step="0.5" id="fPy" aria-label="pivot y"></div>'+
    '<div class="fld"><label>Layer</label><div style="grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap">'+(q.parent?'<div class="seg" id="lay"><button data-l="behind">Behind '+esc(q.parent.replace(/_/g,' '))+'</button><button data-l="front">In front</button></div>':'')+'<button class="btn sm" id="bBack1" title="One layer back">Back</button><button class="btn sm" id="bFwd1" title="One layer forward">Forward</button></div></div>'+
    '<p class="note">'+(q.parent?'Position is where its pivot sits on the '+q.parent.replace(/_/g,' ')+' picture, in that picture\'s pixels.':'This is the root part: the whole character hangs from it.')+' Arrow keys nudge the part (Shift: 5 px).</p>'+
-   '<div class="acts"><button class="btn sm" id="bSwing">Test the pivot</button><button class="btn sm" id="bResetP">Reset part</button><button class="btn sm" id="bResetC">Reset character</button></div>';
+   '<label for="fAnim" style="display:block;font-size:13px;color:var(--ink2);margin:16px 0 4px">How it should move (Claude reads this when you save)</label>'+
+   '<textarea id="fAnim" rows="3" style="width:100%;padding:8px;border:1.5px solid var(--ink);border-radius:6px;font:inherit;font-size:14px;resize:vertical" placeholder="e.g. swings side to side when walking, bounces twice when happy, stays still when talking"></textarea>'+
+   '<div class="acts"><button class="btn sm" id="bSwing">Test the pivot</button><button class="btn sm" id="bResetP">Reset part</button>'+(q.isNew?'<button class="btn sm" id="bDelP">Delete part</button>':'')+'<button class="btn sm" id="bResetC">Reset character</button></div>';
   form(true);
   const num=(id,fn)=>{$(id).addEventListener('change',()=>{snap();fn(+$(id).value);updBtns();list();draw()})};
   num('fAx',v=>setP(cur,vn,sel,{attach:[v,(P(cur,vn,sel).attach||[0,0])[1]]}));
@@ -291,6 +332,13 @@ function form(live){const F=$('pform');if(!cur||!sel){if(!live)F.innerHTML='<p c
   num('fPx',v=>{const q=P(cur,vn,sel);movePivot(sel,q,[v,q.pivot[1]])});
   num('fPy',v=>{const q=P(cur,vn,sel);movePivot(sel,q,[q.pivot[0],v])});
   layerUI();
+  $('fAnim').value=q.anim||'';let animSnap=false;
+  $('fAnim').addEventListener('focus',()=>{animSnap=false});
+  $('fAnim').addEventListener('input',()=>{if(!animSnap){snap();animSnap=true}setP(cur,vn,sel,{anim:$('fAnim').value});updBtns()});
+  $('fAnim').addEventListener('change',()=>list());
+  if($('fPar'))$('fPar').addEventListener('change',()=>reparent(sel,$('fPar').value));
+  if($('fName'))$('fName').addEventListener('change',()=>renamePart(sel,$('fName').value));
+  if($('bDelP'))$('bDelP').onclick=()=>deletePart(sel);
   $('bSwing').onclick=()=>{const n=sel,t0=performance.now();const step=t=>{const u=(t-t0)/1600;if(u>=1||!cur){swing=null;draw();return}swing={n,a:28*Math.sin(u*Math.PI*4)*Math.sin(u*Math.PI)};draw();requestAnimationFrame(step)};requestAnimationFrame(step)};
   $('bResetP').onclick=()=>{snap();const v=edits[cur.key]&&edits[cur.key][vn];if(v){delete v[sel];setP(cur,vn,sel,{})}updBtns();list();form();draw()};
   bindReset()}
@@ -301,6 +349,35 @@ function layerUI(){const q=P(cur,vn,sel),O=orderOf(cur,vn),i=O.indexOf(sel);
   const step=d=>{const O2=orderOf(cur,vn).slice(),j=O2.indexOf(sel),k=j+d;if(k<0||k>=O2.length)return;snap();[O2[j],O2[k]]=[O2[k],O2[j]];setOrder(cur,vn,O2);updBtns();list();layerUI();draw()};
   $('bBack1').onclick=()=>step(-1);$('bFwd1').onclick=()=>step(1)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanName=t=>String(t||'').trim().toLowerCase().replace(/\.png$/,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+function viewEd(){return ((edits[cur.key]=edits[cur.key]||{})[vn]=edits[cur.key][vn]||{})}
+$('bAdd').onclick=()=>{if(!cur)return;const V=cur.views[vn],s0=$('aPar');s0.innerHTML='';
+  for(const n of Object.keys(V.parts)){const o=document.createElement('option');o.value=n;o.textContent=n.replace(/_/g,' ');if(n===(sel||Object.keys(V.parts).find(x=>!parentOf(x))))o.selected=true;s0.appendChild(o)}
+  $('aFile').value='';$('aName').value='';$('aMsg').textContent='';$('dAdd').showModal()};
+$('aFile').onchange=()=>{const f=$('aFile').files[0];if(f&&!$('aName').value)$('aName').value=cleanName(f.name)};
+$('aCancel').onclick=()=>$('dAdd').close();
+$('aOk').onclick=async()=>{const f=$('aFile').files[0],nm=cleanName($('aName').value),par=$('aPar').value,V=cur.views[vn];
+  if(!f){$('aMsg').textContent='Pick a picture first.';return}
+  if(!nm){$('aMsg').textContent='Give the part a name.';return}
+  if(V.parts[nm]){$('aMsg').textContent='This character already has a part called '+nm+'.';return}
+  const uri=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+  let wh;try{wh=await readSize(uri)}catch(e){$('aMsg').textContent='That picture could not be read.';return}
+  const [w,h]=wh,pq=P(cur,vn,par),[pw,ph]=sizeOf(pq.img);
+  snap();const v=viewEd();(v.__add=v.__add||{})[nm]={uri,w,h,pivot:[r1(w/2),r1(h/2)],attach:[r1(pw/2),r1(ph/2)],parent:par};
+  const O=orderOf(cur,vn).filter(n=>n!==nm);store();if(v.__order){const pi=O.indexOf(par);O.splice(pi+1,0,nm);setOrder(cur,vn,O)}
+  $('dAdd').close();sel=nm;setMode('move');updBtns();list();form();draw();toast('Added '+nm.replace(/_/g,' ')+'. Drag it into place, then set its pivot.')};
+function renamePart(old,raw){const nm=cleanName(raw),V=cur.views[vn],v=viewEd();
+  if(!nm||nm===old){form();return}if(V.parts[nm]){toast('There is already a part called '+nm+'.',true);form();return}
+  snap();const A=v.__add;A[nm]=A[old];delete A[old];if(v[old]){v[nm]=v[old];delete v[old]}
+  for(const d of Object.values(A))if(d.parent===old)d.parent=nm;
+  for(const [k,o] of Object.entries(v))if(k!=='__add'&&k!=='__order'&&o&&o.parent===old)o.parent=nm;
+  for(const n of Object.keys(V.parts))if(!V.parts[n].isNew&&V.parts[n].parent===old)setP(cur,vn,n,{parent:nm});
+  if(v.__order)v.__order=v.__order.map(n=>n===old?nm:n);
+  sel=nm;store();updBtns();list();form();draw()}
+function deletePart(n){const V=cur.views[vn];if(Object.keys(V.parts).some(k=>parentOf(k)===n)){toast('Move the parts that hang from '+n.replace(/_/g,' ')+' to another part first.',true);return}
+  snap();const v=viewEd();delete v.__add[n];if(!Object.keys(v.__add).length)delete v.__add;delete v[n];if(v.__order)v.__order=v.__order.filter(x=>x!==n);
+  if(!Object.keys(v).length){delete edits[cur.key][vn];if(!Object.keys(edits[cur.key]).length)delete edits[cur.key]}
+  sel=null;store();updBtns();list();form();draw();toast('Deleted.')}
 function bindReset(){const b=$('bResetC');if(b)b.onclick=()=>{if(!edits[cur.key])return toast('Nothing to reset on this character.');snap();delete edits[cur.key];store();updBtns();list();form();draw();toast('Back to the way the game has it.')}}
 // ---------------------------------------------------------------- keys, undo
 document.addEventListener('keydown',ev=>{if(!cur||ev.target.tagName==='INPUT')return;
@@ -322,7 +399,7 @@ $('bBack').onclick=closeEd;
 addEventListener('resize',()=>{if(cur)resize()});
 let toastT=0;function toast(m,bad){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',bad?7000:4500)}
 // ---------------------------------------------------------------- Update parts: the newest pictures from the owner's folder
-function filesOf(e){const s=new Set();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))s.add(p.img);return [...s]}
+function filesOf(e){/* the character's picture files */const s=new Set();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))s.add(p.img);return [...s]}
 function b64ToBlob(uri){const [h,b]=uri.split(',');const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}
 function readSize(uri){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([im.naturalWidth,im.naturalHeight]);im.onerror=no;im.src=uri})}
 async function takePicture(e,f,uri){const [w,h]=await readSize(uri),[ow,oh]=sizeOf(f);
@@ -335,14 +412,47 @@ async function takePicture(e,f,uri){const [w,h]=await readSize(uri),[ow,oh]=size
     const q=P(e,vname,n);setP(e,vname,n,{pivot:[q.pivot[0]+dx,q.pivot[1]+dy]});
     for(const [cn,c] of Object.entries(V.parts))if(c.parent===n){const cq=P(e,vname,cn);if(cq.attach)setP(e,vname,cn,{attach:[cq.attach[0]+(p.flip?dx:dx),cq.attach[1]+dy]})}}
   return true}
+window.__setDesk=d=>{DESK=d};   // test hook
 let DESK=null;try{if(window.claude&&claude.use)claude.use('desktop').then(d=>{DESK=d}).catch(()=>{})}catch(e){}
-$('bUpdate').onclick=async()=>{if(!cur)return;const e=cur,files=filesOf(e);
-  if(DESK&&DESK.fs){let n=0,miss=0;snap();
-    for(const f of files){try{const b=await DESK.fs.readFile(ROOT+f,'base64');if(await takePicture(e,f,'data:image/png;base64,'+b))n++}catch(err){miss++}}
-    afterUpdate(e,n,miss);return}
-  $('dUpdText').textContent='Choose '+e.name+'\'s parts folder (or the KissMeFool folder: only this character\'s pictures are taken). Or pick the pictures themselves from that folder.';
-  $('dUpdPath').textContent='Folder: KissMeFool/characters/'+files[0].replace(/\/[^/]+$/,'/');
-  $('dUpd').showModal()};
+// ---- where the pictures come from: the KissMeFool folder. The desktop app reads it by its path; a browser remembers the folder you
+// pick once (Chrome and Edge), then reads it by itself on every Update parts
+const SET_KEY='scribble-parts:settings';
+let SET={root:'~/Desktop/The Scribble/KissMeFool'};try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(e){}
+function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
+const idb=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('scribble-parts',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{const t=r.result.transaction('kv',mode),st=t.objectStore('kv'),q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)};r.onerror=()=>no(r.error)});
+const idbGet=k=>idb('readonly',st=>st.get(k)).catch(()=>null), idbSet=(k,v)=>idb('readwrite',st=>st.put(v,k)), idbDel=k=>idb('readwrite',st=>st.delete(k));
+async function charsDir(h){try{return await h.getDirectoryHandle('characters')}catch(e){return h.name==='characters'?h:null}}
+async function readRel(dir,rel){let d=dir;const seg=rel.split('/');for(const x of seg.slice(0,-1))d=await d.getDirectoryHandle(x);const f=await (await d.getFileHandle(seg[seg.length-1])).getFile();
+  return await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)})}
+// a reader for the pictures, or null when this browser cannot read a folder by itself
+async function source(ask){
+  if(DESK&&DESK.fs){const root=SET.root.replace(/\/+$/,'')+'/characters/';return {name:'your folder',read:async rel=>'data:image/png;base64,'+await DESK.fs.readFile(root+rel,'base64')}}
+  if(!window.showDirectoryPicker)return null;
+  let h=await idbGet('dir');
+  if(h){let p=await h.queryPermission({mode:'read'});if(p!=='granted')p=await h.requestPermission({mode:'read'});if(p!=='granted')h=null}
+  if(!h&&ask){h=await window.showDirectoryPicker({id:'kissmefool',mode:'read'});await idbSet('dir',h)}
+  if(!h)return null;const c=await charsDir(h);if(!c){toast('That folder has no characters folder in it. Pick the KissMeFool folder in Settings.',true);return null}
+  return {name:h.name,read:rel=>readRel(c,rel)}}
+async function pullChar(e,src){let n=0,miss=0;for(const f of filesOf(e)){if(f.startsWith('new:'))continue;try{if(await takePicture(e,f,await src.read(f)))n++}catch(err){miss++}}return [n,miss]}
+async function updateFrom(list){let src=null;
+  try{src=await source(true)}catch(err){src=null;if(err&&err.name==='AbortError')return}
+  if(!src){if(list.length===1)fallbackDialog(list[0]);else toast('This browser cannot read your folder by itself. Install the tool as an app from the Claude desktop app, or update one character at a time.',true);return}
+  snap();let n=0,miss=0;for(const e of list){const [a,b]=await pullChar(e,src);n+=a;miss+=b}
+  if(cur)afterUpdate(cur,n,miss,true);else{if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();refreshCards();toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+' from '+src.name+'. Press Save to send them to the game.'):'Everything is already up to date.')}}
+function fallbackDialog(e){const files=filesOf(e).filter(f=>!f.startsWith('new:'));
+  $('dUpdText').textContent='This browser cannot read your folder by itself, so choose '+e.name+'\'s parts folder (or the KissMeFool folder: only this character\'s pictures are taken). Installing the tool as an app from the Claude desktop app makes this automatic.';
+  $('dUpdPath').textContent='Folder: KissMeFool/characters/'+files[0].replace(/\/[^/]+$/,'/');$('dUpd').showModal()}
+$('bUpdate').onclick=()=>{if(cur)updateFrom([cur])};
+$('bUpdAll').onclick=()=>updateFrom(E);
+// settings
+$('bSet').onclick=$('bSetH').onclick=async()=>{$('sRoot').value=SET.root;const h=await idbGet('dir');
+  $('sDir').textContent=DESK&&DESK.fs?'You are in the desktop app: pictures come from the folder above.':!window.showDirectoryPicker?'This browser cannot remember a folder. Install the tool as an app from the Claude desktop app to make Update parts automatic.':h?'This browser reads from the folder “'+h.name+'”.':'No folder chosen yet: the first Update parts asks for it once.';
+  $('sPick').style.display=window.showDirectoryPicker&&!(DESK&&DESK.fs)?'':'none';$('sForget').style.display=h?'':'none';$('dSet').showModal()};
+$('sRoot').onchange=()=>{SET.root=$('sRoot').value.trim()||SET.root;saveSet()};
+$('sPick').onclick=async()=>{try{const h=await window.showDirectoryPicker({id:'kissmefool',mode:'read'});if(!(await charsDir(h))){toast('That folder has no characters folder in it.',true);return}await idbSet('dir',h);$('sDir').textContent='This browser reads from the folder “'+h.name+'”.';$('sForget').style.display=''}catch(e){if(e.name!=='AbortError')toast('This page cannot open a folder picker here: '+e.message,true)}};
+$('sForget').onclick=async()=>{await idbDel('dir');$('sDir').textContent='No folder chosen yet: the first Update parts asks for it once.';$('sForget').style.display='none'};
+$('sClose').onclick=()=>$('dSet').close();
 $('dUpdClose').onclick=()=>$('dUpd').close();
 $('dUpdPick').onclick=()=>$('fPick').click();$('dUpdDir').onclick=()=>$('fDir').click();
 $('fDir').onchange=ev=>takeFiles(ev,true);$('fPick').onchange=ev=>takeFiles(ev,false);
@@ -356,29 +466,32 @@ async function takeFiles(ev,dir){const e=cur,files=filesOf(e),byName={};for(cons
     const uri=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});
     for(const f of hits)if(await takePicture(e,f,uri))n++}
   ev.target.value='';$('dUpd').close();afterUpdate(e,n,skip)}
-function afterUpdate(e,n,miss){if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();updBtns();list();form();draw();
-  toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+'.'+(miss?' '+miss+' did not match a part.':'')+' Press Save to send them to the game.'):(miss?'None of those matched this character\'s parts.':'Already up to date.'),!n&&miss)}
+function afterUpdate(e,n,miss,auto){if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();updBtns();list();form();draw();
+  toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+'.'+(miss?' '+miss+(auto?' could not be read from your folder.':' did not match a part.'):'')+' Press Save to send them to the game.'):(miss?'None of those matched this character\'s parts.':'Already up to date.'),!n&&miss)}
 // ---------------------------------------------------------------- Save
 let DB=null,AS=null;
 try{if(window.claude&&claude.use){claude.use('db').then(d=>{DB=d}).catch(()=>{});claude.use('assets').then(a=>{AS=a}).catch(()=>{})}}catch(e){}
-function payload(images){const chars={};for(const k in edits){const e=BYKEY[k];if(!e)continue;chars[k]={name:e.name,rid:e.rid,views:edits[k]}}
+function payload(images){const chars={};let added=0,notes=[];for(const k in edits){const e=BYKEY[k];if(!e)continue;chars[k]={name:e.name,rid:e.rid,views:JSON.parse(JSON.stringify(edits[k]))};
+    for(const [vname,v] of Object.entries(edits[k])){if(v.__add)added+=Object.keys(v.__add).length;for(const [pn,o] of Object.entries(v))if(o&&o.anim)notes.push({character:e.name,view:vname,part:pn,anim:o.anim})}}
   return {what:'The Scribble character parts',format:1,made:new Date().toISOString(),chars,images,
-    summary:{characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order').length+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
+    animation:notes,summary:{added,animNotes:notes.length,characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order'&&k!=='__add').length+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
 async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disabled=true);
   try{
     const images={};
     for(const f in REPL){if(AS){const r=await AS.upload(b64ToBlob(REPL[f].uri));images[f]={asset:r.id||r.opaque_id||r,url:r.url||'',w:REPL[f].w,h:REPL[f].h}}else images[f]={w:REPL[f].w,h:REPL[f].h,uri:REPL[f].uri}}
     const L=payload(images),s=L.summary;
+    for(const c of Object.values(L.chars))for(const v of Object.values(c.views))if(v.__add)for(const d of Object.values(v.__add)){
+      if(AS){const r=await AS.upload(b64ToBlob(d.uri));d.asset=r.id||r.opaque_id||r;d.url=r.url||'';delete d.uri}}
     if(!DB){const blob=new Blob([JSON.stringify(L)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scribble-parts.json';a.click();
       toast('Saved as a file (scribble-parts.json). Give it to Claude and it goes in the game.');return}
     await DB.doc('rigedits/latest').set({data:JSON.stringify(L),summary:s,savedAt:L.made});
-    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.pictures?' and '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+'. Tell Claude “put my parts in the game” and it goes in.');
+    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.added?', '+s.added+' new part'+(s.added===1?'':'s'):'')+(s.pictures?', '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+(s.animNotes?', '+s.animNotes+' animation note'+(s.animNotes===1?'':'s')+' for Claude to build':'')+'. Tell Claude “put my parts in the game” and it goes in.');
     $('saved').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   }catch(err){toast('Could not save: '+(err&&err.message||err),true)}
   finally{btns.forEach(b=>b.disabled=false)}}
 $('bSave').onclick=save;$('bSaveH').onclick=save;
 // ---------------------------------------------------------------- start
-buildHome();updBtns();store();
+syncNew();buildHome();updBtns();store();
 {const k=decodeURIComponent(location.hash.slice(1));if(BYKEY[k])openEd(BYKEY[k])}
 window.RT={mats,P,edits:()=>edits,openEd,hit,setMode,payload,REPL,cam:()=>cam,sel:()=>sel};
 </script>
