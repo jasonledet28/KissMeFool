@@ -90,6 +90,7 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
                 if 'attach' in o: v['attach']=o['attach']
                 if 'r' in o: v['rest_r']=o['r']
                 if 'parent' in o: v['parent']=o['parent']
+                if 'flip' in o: v['flip_x']=bool(o['flip'])
                 put(group,k,vn,pn,v)
             if any(grow.values()): put(group,k,vn,'__atlas',{'h':A[at].height})
 # new atlases into the page

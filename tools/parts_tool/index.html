@@ -16,6 +16,7 @@ button{cursor:pointer}
 .btn:hover{background:#fff}.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .btn:disabled{opacity:.4;cursor:default;box-shadow:none;transform:none}
 .btn.main{background:var(--rust);color:#fff}.btn.main:hover{background:#b14b25}
+.btn.on{background:var(--gold)}
 .btn.sm{height:32px;padding:0 var(--s1);font-size:13px}
 .seg{display:inline-flex;border:var(--bw) solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
 .seg button{height:36px;border:0;padding:0 var(--s2);background:var(--card)}
@@ -162,11 +163,11 @@ function syncNew(){
       const pi=V.order.indexOf(d.parent);V.order.splice(pi<0?V.order.length:pi+1,0,n)}}}
 function store(){syncNew();try{localStorage.setItem(LS,JSON.stringify(edits));$('saved').textContent=dirtyCount()?'Kept in this browser · not saved yet':''}catch(e){}}
 function P(e,vn,pn){const b=e.views[vn].parts[pn],o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn]||{};
-  return {attach:o.attach!==undefined?o.attach:b.attach,pivot:o.pivot||b.pivot,r:o.r!==undefined?o.r:b.r,parent:o.parent!==undefined?o.parent:b.parent,img:b.img,flip:b.flip,anim:o.anim||'',isNew:!!b.isNew}}
+  return {attach:o.attach!==undefined?o.attach:b.attach,pivot:o.pivot||b.pivot,r:o.r!==undefined?o.r:b.r,parent:o.parent!==undefined?o.parent:b.parent,img:b.img,flip:o.flip!==undefined?!!o.flip:!!b.flip,anim:o.anim||'',isNew:!!b.isNew}}
 function setP(e,vn,pn,vals){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});const o=v[pn]=Object.assign(v[pn]||{},vals);
   const b=e.views[vn].parts[pn];
   for(const k of ['attach','pivot','r'])if(k in o&&JSON.stringify(rnd(o[k]))===JSON.stringify(rnd(b[k])))delete o[k];
-  if('parent' in o&&o.parent===b.parent)delete o.parent;if('anim' in o&&!String(o.anim).trim())delete o.anim;
+  if('parent' in o&&o.parent===b.parent)delete o.parent;if('flip' in o&&!!o.flip===!!b.flip)delete o.flip;if('anim' in o&&!String(o.anim).trim())delete o.anim;
   if(!Object.keys(o).length)delete v[pn];if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];
   store()}
 const rnd=v=>v==null?v:Array.isArray(v)?v.map(x=>Math.round(x*100)/100):Math.round(v*100)/100;
@@ -193,7 +194,7 @@ function bounds(e,vn,M){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const V=e.views[vn];
   y1=Math.max(y1,V.ground);return [x0,y0,x1,y1]}
 function drawChar(g,e,vn,T,M,dimExcept){
   const V=e.views[vn];
-  for(const n of orderOf(e,vn)){const q=V.parts[n],im=img(q.img);if(!im.complete||!im.naturalWidth)continue;const [w,h]=sizeOf(q.img);
+  for(const n of orderOf(e,vn)){const q=Object.assign({},V.parts[n],{flip:P(e,vn,n).flip}),im=img(q.img);if(!im.complete||!im.naturalWidth)continue;const [w,h]=sizeOf(q.img);
     const X=mul(T,M[n]);g.setTransform(X[0],X[1],X[2],X[3],X[4],X[5]);if(q.flip){g.translate(w,0);g.scale(-1,1)}
     g.globalAlpha=dimExcept&&dimExcept!==n?0.55:1;g.drawImage(im,0,0,w,h)}
   g.globalAlpha=1;g.setTransform(1,0,0,1,0,0)}
@@ -252,7 +253,7 @@ function draw(){if(!cur)return;const V=cur.views[vn];
   }
 }
 function hit(sx,sy){const [x,y]=toRig(sx,sy),M=mats(cur,vn),V=cur.views[vn],O=orderOf(cur,vn);
-  for(let i=O.length-1;i>=0;i--){const n=O[i],q=V.parts[n],[w,h]=sizeOf(q.img),[u0,v]=ap(inv(M[n]),x,y);
+  for(let i=O.length-1;i>=0;i--){const n=O[i],q=Object.assign({},V.parts[n],{flip:P(cur,vn,n).flip}),[w,h]=sizeOf(q.img),[u0,v]=ap(inv(M[n]),x,y);
     if(u0>=0&&v>=0&&u0<=w&&v<=h){const u=q.flip?w-u0:u0;if(alphaAt(q.img,u,v))return n}}
   return null}
 // ---------------------------------------------------------------- pointer
@@ -322,7 +323,7 @@ function form(live){const F=$('pform');if(!cur||!sel){if(!live)F.innerHTML='<p c
    '<p class="note">'+(q.parent?'Position is where its pivot sits on the '+q.parent.replace(/_/g,' ')+' picture, in that picture\'s pixels.':'This is the root part: the whole character hangs from it.')+' Arrow keys nudge the part (Shift: 5 px).</p>'+
    '<label for="fAnim" style="display:block;font-size:13px;color:var(--ink2);margin:16px 0 4px">How it should move (Claude reads this when you save)</label>'+
    '<textarea id="fAnim" rows="3" style="width:100%;padding:8px;border:1.5px solid var(--ink);border-radius:6px;font:inherit;font-size:14px;resize:vertical" placeholder="e.g. swings side to side when walking, bounces twice when happy, stays still when talking"></textarea>'+
-   '<div class="acts"><button class="btn sm" id="bSwing">Test the pivot</button><button class="btn sm" id="bResetP">Reset part</button>'+(q.isNew?'<button class="btn sm" id="bDelP">Delete part</button>':'')+'<button class="btn sm" id="bResetC">Reset character</button></div>';
+   '<div class="acts"><button class="btn sm'+(q.flip?' on':'')+'" id="bFlip" aria-pressed="'+q.flip+'" title="F">Flip horizontal'+(q.flip?' ✓':'')+'</button><button class="btn sm" id="bSwing">Test the pivot</button><button class="btn sm" id="bResetP">Reset part</button>'+(q.isNew?'<button class="btn sm" id="bDelP">Delete part</button>':'')+'<button class="btn sm" id="bResetC">Reset character</button></div>';
   form(true);
   const num=(id,fn)=>{$(id).addEventListener('change',()=>{snap();fn(+$(id).value);updBtns();list();draw()})};
   num('fAx',v=>setP(cur,vn,sel,{attach:[v,(P(cur,vn,sel).attach||[0,0])[1]]}));
@@ -341,6 +342,7 @@ function form(live){const F=$('pform');if(!cur||!sel){if(!live)F.innerHTML='<p c
   if($('fPar'))$('fPar').addEventListener('change',()=>reparent(sel,$('fPar').value));
   if($('fName'))$('fName').addEventListener('change',()=>renamePart(sel,$('fName').value));
   if($('bDelP'))$('bDelP').onclick=()=>deletePart(sel);
+  $('bFlip').onclick=()=>flipPart(sel);
   $('bSwing').onclick=()=>{const n=sel,t0=performance.now();const step=t=>{const u=(t-t0)/1600;if(u>=1||!cur){swing=null;draw();return}swing={n,a:28*Math.sin(u*Math.PI*4)*Math.sin(u*Math.PI)};draw();requestAnimationFrame(step)};requestAnimationFrame(step)};
   $('bResetP').onclick=()=>{snap();const v=edits[cur.key]&&edits[cur.key][vn];if(v){delete v[sel];setP(cur,vn,sel,{})}updBtns();list();form();draw()};
   bindReset()}
@@ -380,6 +382,10 @@ function deletePart(n){const V=cur.views[vn];if(Object.keys(V.parts).some(k=>par
   snap();const v=viewEd();delete v.__add[n];if(!Object.keys(v.__add).length)delete v.__add;delete v[n];if(v.__order)v.__order=v.__order.filter(x=>x!==n);
   if(!Object.keys(v).length){delete edits[cur.key][vn];if(!Object.keys(edits[cur.key]).length)delete edits[cur.key]}
   sel=null;store();updBtns();list();form();draw();toast('Deleted.')}
+function flipPart(n){const q=P(cur,vn,n),[w]=sizeOf(q.img),V=cur.views[vn];snap();
+  setP(cur,vn,n,{flip:!q.flip,pivot:[r1(w-q.pivot[0]),q.pivot[1]]});
+  for(const c of Object.keys(V.parts))if(parentOf(c)===n){const cq=P(cur,vn,c);if(cq.attach)setP(cur,vn,c,{attach:[r1(w-cq.attach[0]),cq.attach[1]]})}
+  updBtns();list();form();draw();toast(P(cur,vn,n).flip?'Flipped.':'Back the way it is drawn.')}
 function bindReset(){const b=$('bResetC');if(b)b.onclick=()=>{if(!edits[cur.key])return toast('Nothing to reset on this character.');snap();delete edits[cur.key];store();updBtns();list();form();draw();toast('Back to the way the game has it.')}}
 // ---------------------------------------------------------------- keys, undo
 document.addEventListener('keydown',ev=>{if(!cur||ev.target.tagName==='INPUT')return;
@@ -388,6 +394,7 @@ document.addEventListener('keydown',ev=>{if(!cur||ev.target.tagName==='INPUT')re
     snap();const q=P(cur,vn,sel),M=mats(cur,vn),A=q.parent&&M[q.parent]?M[q.parent]:[1,0,0,1,0,0],Ai=inv(A),a0=q.attach||[0,0];
     setP(cur,vn,sel,{attach:[r1(a0[0]+Ai[0]*d[0]+Ai[2]*d[1]),r1(a0[1]+Ai[1]*d[0]+Ai[3]*d[1])]});form(true);list();draw();updBtns()}
   if(ev.key==='Escape'){sel=null;list();form();draw()}
+  if(ev.key==='f'&&sel){flipPart(sel);return}
   if(ev.key==='m')setMode('move');if(ev.key==='r')setMode('rotate');if(ev.key==='p')setMode('pivot')});
 function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(edits));edits=JSON.parse(undo.pop());store();updBtns();list();form();draw()}
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(edits));edits=JSON.parse(redo.pop());store();updBtns();list();form();draw()}
