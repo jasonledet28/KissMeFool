@@ -109,6 +109,7 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
     <aside id="side">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Parts</h3><button class="btn sm" id="bAdd">+ Add part</button></div>
       <p class="note" style="margin:0 0 8px">Drag a part onto another to hang it there.</p>
+      <label id="mouthRow" style="display:none;align-items:center;gap:8px;margin:0 0 12px;padding:8px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);cursor:pointer"><input type="checkbox" id="mOn" style="width:20px;height:20px;accent-color:var(--rust)"><span><b>Animated mouth</b><br><span class="note">Talks, smiles, laughs and gasps in the game</span></span></label>
       <div id="plist"></div>
       <div id="pform"></div>
     </aside>
@@ -157,7 +158,16 @@ let edits={};try{edits=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
 const undo=[],redo=[];
 function snap(){undo.push(JSON.stringify(edits));if(undo.length>200)undo.shift();redo.length=0;updBtns()}
 // new parts: edits[key][view].__add[name] = {uri,w,h,pivot,attach,parent}; they join the view's parts and draw order
+const MOUTH='animated_mouth';let mouthShape='smile';
+for(const [nm,m] of Object.entries(RT_DATA.mouthKit)){RT_DATA.imgs['kit:'+nm]=m.uri;RT_DATA.sizes['kit:'+nm]=[m.w,m.h]}
+function mouthOf(e){const b=e.mouth;if(!b)return null;const o=edits[e.key]&&edits[e.key].front&&edits[e.key].front.__mouth||{};return {on:o.on!==undefined?o.on:b.on,size:o.size||100,base:b}}
+function setMouth(e,vals){const v=((edits[e.key]=edits[e.key]||{}).front=edits[e.key].front||{}),o=v.__mouth=Object.assign(v.__mouth||{},vals);
+  if(o.on===e.mouth.on)delete o.on;if(o.size===100)delete o.size;if(!Object.keys(o).length)delete v.__mouth;
+  if(!Object.keys(v).length)delete edits[e.key].front;if(!Object.keys(edits[e.key]).length)delete edits[e.key];store()}
 function syncNew(){
+  for(const e of E){const M=mouthOf(e),V=e.views.front;if(!M||!V)continue;delete V.parts[MOUTH];V.order=V.order.filter(x=>x!==MOUTH);
+    if(M.on){const k=RT_DATA.mouthKit[mouthShape];V.parts[MOUTH]={img:'kit:'+mouthShape,flip:false,pivot:k.pivot,attach:M.base.attach,parent:M.base.parent,z:0,r:0,gw:k.w,gh:k.h,isMouth:true,sc:(M.base.fs||1)*0.88*M.size/100};
+      const pi=V.order.indexOf(M.base.parent);V.order.push(MOUTH)}}
   for(const e of E)for(const [vname,V] of Object.entries(e.views)){
     for(const n of Object.keys(V.parts))if(V.parts[n].isNew){delete V.parts[n];V.order=V.order.filter(x=>x!==n)}
     const A=edits[e.key]&&edits[e.key][vname]&&edits[e.key][vname].__add;if(!A)continue;
@@ -174,7 +184,7 @@ function setP(e,vn,pn,vals){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e
   if(!Object.keys(o).length)delete v[pn];if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];
   store()}
 const rnd=v=>v==null?v:Array.isArray(v)?v.map(x=>Math.round(x*100)/100):Math.round(v*100)/100;
-function orderOf(e,vn){const b=e.views[vn].order,o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn].__order;return o&&o.length===b.length&&b.every(n=>o.includes(n))?o:b}
+function orderOf(e,vn){const b=e.views[vn].order,o0=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn].__order,o=o0&&b.includes(MOUTH)&&!o0.includes(MOUTH)?o0.concat([MOUTH]):o0;return o&&o.length===b.length&&b.every(n=>o.includes(n))?o:b}
 function setOrder(e,vn,o){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});if(JSON.stringify(o)===JSON.stringify(e.views[vn].order))delete v.__order;else v.__order=o;
   if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];store()}
 function changed(e,vn,pn){return !!(edits[e.key]&&edits[e.key][vn]&&(edits[e.key][vn][pn]||(edits[e.key][vn].__add&&edits[e.key][vn].__add[pn])))}
@@ -184,7 +194,7 @@ function dirtyCount(){return Object.keys(edits).length+Object.keys(REPL).length}
 function mats(e,vn,extra){
   const V=e.views[vn], M={}, par=n=>P(e,vn,n).parent, depth=n=>{let d=0,p=par(n);while(p&&V.parts[p]&&d<50){d++;p=par(p)}return d};
   const names=Object.keys(V.parts).sort((a,b)=>depth(a)-depth(b));
-  for(const n of names){const q=P(e,vn,n),a=(q.r+((extra&&extra[n])||0))*D2R,c=Math.cos(a),s=Math.sin(a);
+  for(const n of names){const q=P(e,vn,n),k=V.parts[n].sc||1,a=(q.r+((extra&&extra[n])||0))*D2R,c=Math.cos(a)*k,s=Math.sin(a)*k;
     const ax=q.attach?q.attach[0]:0, ay=q.attach?q.attach[1]:0, le=ax-(c*q.pivot[0]-s*q.pivot[1]), lf=ay-(s*q.pivot[0]+c*q.pivot[1]);
     const L=[c,s,-s,c,le,lf], A=q.parent&&M[q.parent];
     M[n]=A?mul(A,L):L}
@@ -195,9 +205,9 @@ const ap=(M,x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]];
 function bounds(e,vn,M){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const V=e.views[vn];
   for(const n of V.order){const [w,h]=sizeOf(V.parts[n].img);for(const [u,v] of [[0,0],[w,0],[w,h],[0,h]]){const [x,y]=ap(M[n],u,v);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
   y1=Math.max(y1,V.ground);return [x0,y0,x1,y1]}
-function drawChar(g,e,vn,T,M,dimExcept){
+function drawChar(g,e,vn,T,M,dimExcept,thumbOnly){
   const V=e.views[vn];
-  for(const n of orderOf(e,vn)){const q=Object.assign({},V.parts[n],{flip:P(e,vn,n).flip}),im=img(q.img);if(!im.complete||!im.naturalWidth)continue;const [w,h]=sizeOf(q.img);
+  for(const n of orderOf(e,vn)){if(thumbOnly&&V.parts[n].isMouth)continue;const q=Object.assign({},V.parts[n],{flip:P(e,vn,n).flip}),im=img(q.img);if(!im.complete||!im.naturalWidth)continue;const [w,h]=sizeOf(q.img);
     const X=mul(T,M[n]);g.setTransform(X[0],X[1],X[2],X[3],X[4],X[5]);if(q.flip){g.translate(w,0);g.scale(-1,1)}
     g.globalAlpha=dimExcept&&dimExcept!==n?0.55:1;g.drawImage(im,0,0,w,h)}
   g.globalAlpha=1;g.setTransform(1,0,0,1,0,0)}
@@ -205,7 +215,7 @@ function drawChar(g,e,vn,T,M,dimExcept){
 function thumb(cv,e){const dpr=Math.min(2,devicePixelRatio||1),W=120,H=152;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');
   const M=mats(e,'front'),[x0,y0,x1,y1]=bounds(e,'front',M),s=Math.min((W-16)/(x1-x0),(H-16)/(y1-y0))*dpr,ox=(W*dpr-(x1-x0)*s)/2-x0*s,oy=(H*dpr-8*dpr)-y1*s;
   g.clearRect(0,0,cv.width,cv.height);g.strokeStyle='rgba(42,33,24,.25)';g.lineWidth=dpr;g.beginPath();g.moveTo(8*dpr,oy+e.views.front.ground*s);g.lineTo(cv.width-8*dpr,oy+e.views.front.ground*s);g.stroke();
-  drawChar(g,e,'front',[s,0,0,s,ox,oy],M)}
+  drawChar(g,e,'front',[s,0,0,s,ox,oy],M,null,true)}
 const cards={};
 function buildHome(){const H=$('homeBody');H.innerHTML='';let grp=null,gridEl=null;
   const groups={};for(const e of E)(groups[e.group]=groups[e.group]||[]).push(e);
@@ -302,10 +312,11 @@ let dragPart=null;
 function reparent(n,np){if(!np||n===np||isUnder(np,n))return;const M=mats(cur,vn),q=P(cur,vn,n),w=ap(M[n],q.pivot[0],q.pivot[1]),l=ap(inv(M[np]),w[0],w[1]);
   snap();setP(cur,vn,n,{parent:np,attach:[r1(l[0]),r1(l[1])]});updBtns();sel=n;list();form();draw();toast(n.replace(/_/g,' ')+' now hangs from the '+np.replace(/_/g,' ')+'.')}
 function list(){const L=$('plist');L.innerHTML='';if(!cur)return;const V=cur.views[vn];
+  {const M=mouthOf(cur),row=$('mouthRow');row.style.display=M&&vn==='front'?'flex':'none';if(M)$('mOn').checked=M.on}
   const kids={};for(const n in V.parts){const pp=parentOf(n),p=pp&&V.parts[pp]?pp:'';(kids[p]=kids[p]||[]).push(n)}
   const walk=(p,d)=>{for(const n of (kids[p]||[])){const b=document.createElement('button');b.style.paddingLeft=(8+d*16)+'px';b.textContent=n.replace(/_/g,' ');
       if(n===sel)b.classList.add('on');if(changed(cur,vn,n)||REPL[V.parts[n].img])b.classList.add('chg');
-      const tag=V.parts[n].isNew?'new':V.parts[n].flip?'mirrored':'';if(tag){const i=document.createElement('i');i.textContent=tag;b.appendChild(i)}
+      const tag=V.parts[n].isMouth?'mouth':V.parts[n].isNew?'new':P(cur,vn,n).flip?'mirrored':'';if(tag){const i=document.createElement('i');i.textContent=tag;b.appendChild(i)}
       b.draggable=!!parentOf(n);b.dataset.n=n;
       b.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/plain',n);ev.dataTransfer.effectAllowed='move';dragPart=n});
       b.addEventListener('dragend',()=>{dragPart=null;L.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
@@ -314,7 +325,7 @@ function list(){const L=$('plist');L.innerHTML='';if(!cur)return;const V=cur.vie
       b.addEventListener('drop',ev=>{ev.preventDefault();b.classList.remove('drop');const m=dragPart||ev.dataTransfer.getData('text/plain');if(m&&m!==n&&!isUnder(n,m))reparent(m,n)});
       b.onclick=()=>{sel=n;list();form();draw()};L.appendChild(b);walk(n,d+1)}};
   walk('',0)}
-function form(live){const F=$('pform');if(!cur||!sel){if(!live)F.innerHTML='<p class="note">Pick a part on the character or in the list.<br><br><b>Move</b> drags the part where it hangs on its parent. <b>Rotate</b> turns it about its pivot (hold Shift for 15° steps). <b>Pivot</b> moves the point it turns about, and the part stays put.</p><div class="acts"><button class="btn sm" id="bResetC">Reset this character</button></div>',bindReset();return}
+function form(live){const F=$('pform');if(cur&&sel===MOUTH&&vn==='front'&&cur.views.front.parts[MOUTH]){if(live&&$('fAx')){const a=P(cur,'front',MOUTH).attach||[0,0];$('fAx').value=a[0];$('fAy').value=a[1];return}mouthForm(F);return}if(!cur||!sel){if(!live)F.innerHTML='<p class="note">Pick a part on the character or in the list.<br><br><b>Move</b> drags the part where it hangs on its parent. <b>Rotate</b> turns it about its pivot (hold Shift for 15° steps). <b>Pivot</b> moves the point it turns about, and the part stays put.</p><div class="acts"><button class="btn sm" id="bResetC">Reset this character</button></div>',bindReset();return}
   const q=P(cur,vn,sel),a=q.attach||[0,0];
   if(live&&$('fAx')){$('fAx').value=a[0];$('fAy').value=a[1];$('fR').value=q.r;$('fRs').value=q.r;$('fPx').value=q.pivot[0];$('fPy').value=q.pivot[1];return}
   const V=cur.views[vn],par=q.parent,opts=Object.keys(V.parts).filter(n=>n!==sel&&!isUnder(n,sel));
@@ -390,6 +401,23 @@ function flipPart(n){const q=P(cur,vn,n),[w]=sizeOf(q.img),V=cur.views[vn];snap(
   setP(cur,vn,n,{flip:!q.flip,pivot:[r1(w-q.pivot[0]),q.pivot[1]]});
   for(const c of Object.keys(V.parts))if(parentOf(c)===n){const cq=P(cur,vn,c);if(cq.attach)setP(cur,vn,c,{attach:[r1(w-cq.attach[0]),cq.attach[1]]})}
   updBtns();list();form();draw();toast(P(cur,vn,n).flip?'Flipped.':'Back the way it is drawn.')}
+$('mOn').addEventListener('change',()=>{if(!cur||!cur.mouth)return;snap();const on=$('mOn').checked;setMouth(cur,{on});
+  if(on){sel=MOUTH;setMode('move');toast('Drag the mouth onto the face. In the game it covers the drawn mouth and animates by itself.')}else{if(sel===MOUTH)sel=null;toast('No animated mouth: the drawn mouth stays.')}
+  updBtns();list();form();draw()});
+function mouthForm(F){const M=mouthOf(cur),q=P(cur,'front',MOUTH),a=q.attach||[0,0];
+  F.innerHTML='<h3>Animated mouth</h3>'+
+   '<div class="fld"><label>Position</label><input type="number" step="0.5" id="fAx" aria-label="x" value="'+a[0]+'"><input type="number" step="0.5" id="fAy" aria-label="y" value="'+a[1]+'"></div>'+
+   '<div class="fld"><label>Size</label><input type="number" step="5" min="30" max="300" id="mSz" value="'+M.size+'"><span class="note">%</span><span></span><input type="range" min="30" max="250" step="5" id="mSzR" value="'+M.size+'" aria-label="mouth size"></div>'+
+   '<label style="display:block;font-size:13px;color:var(--ink2);margin:16px 0 8px">Preview a mouth shape</label><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+   Object.keys(RT_DATA.mouthKit).map(nm=>'<button class="btn sm'+(nm===mouthShape?' on':'')+'" data-shape="'+nm+'" title="'+nm+'"><img src="'+RT_DATA.mouthKit[nm].uri+'" alt="'+nm+'" style="height:18px"></button>').join('')+'</div>'+
+   '<p class="note" style="margin-top:16px">In the game a small paper patch covers the drawn mouth, and these shapes swap in by themselves: open and round while talking, a smile or a laugh when happy, an oh when surprised, a frown when sad. Position is on the '+esc(String(q.parent).replace(/_/g,' '))+' picture.</p>'+
+   '<div class="acts"><button class="btn sm" id="mOff">Turn the animated mouth off</button></div>';
+  const posSet=(i,v)=>{snap();const p=(P(cur,'front',MOUTH).attach||[0,0]).slice();p[i]=v;setP(cur,'front',MOUTH,{attach:p});updBtns();draw()};
+  $('fAx').onchange=()=>posSet(0,+$('fAx').value);$('fAy').onchange=()=>posSet(1,+$('fAy').value);
+  let s1=false;const sz=v=>{if(!s1){snap();s1=true}v=Math.max(30,Math.min(300,Math.round(+v||100)));setMouth(cur,{size:v});$('mSz').value=v;$('mSzR').value=v;draw()};
+  $('mSz').onchange=()=>{s1=false;sz($('mSz').value);updBtns()};$('mSzR').oninput=()=>sz($('mSzR').value);$('mSzR').onchange=()=>{s1=false;updBtns()};
+  F.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{mouthShape=b.dataset.shape;store();form();draw()});
+  $('mOff').onclick=()=>{snap();setMouth(cur,{on:false});sel=null;updBtns();list();form();draw()}}
 function bindReset(){const b=$('bResetC');if(b)b.onclick=()=>{if(!edits[cur.key])return toast('Nothing to reset on this character.');snap();delete edits[cur.key];store();updBtns();list();form();draw();toast('Back to the way the game has it.')}}
 // ---------------------------------------------------------------- keys, undo
 document.addEventListener('keydown',ev=>{if(!cur||ev.target.tagName==='INPUT')return;
@@ -510,10 +538,11 @@ function afterUpdate(e,n,miss,auto){if(undo.length&&undo[undo.length-1]===JSON.s
 // ---------------------------------------------------------------- Save
 let DB=null,AS=null;
 try{if(window.claude&&claude.use){claude.use('db').then(d=>{DB=d}).catch(()=>{});claude.use('assets').then(a=>{AS=a}).catch(()=>{})}}catch(e){}
-function payload(images){const chars={};let added=0,notes=[];for(const k in edits){const e=BYKEY[k];if(!e)continue;chars[k]={name:e.name,rid:e.rid,views:JSON.parse(JSON.stringify(edits[k]))};
+function payload(images){const chars={};let added=0,notes=[],mouths=0;for(const k in edits){const e=BYKEY[k];if(!e)continue;chars[k]={name:e.name,rid:e.rid,views:JSON.parse(JSON.stringify(edits[k]))};
+    {const fv=chars[k].views.front;if(fv&&(fv.__mouth||fv[MOUTH])){const M=mouthOf(e),q=M.on?P(e,'front',MOUTH):null;fv.__mouth=M.on?{on:true,attach:q.attach,parent:q.parent,size:M.size}:{on:false};delete fv[MOUTH];if(M.on&&!e.mouth.on)mouths++;if(fv.__order)fv.__order=fv.__order.filter(n=>n!==MOUTH)}}
     for(const [vname,v] of Object.entries(edits[k])){if(v.__add)added+=Object.keys(v.__add).length;for(const [pn,o] of Object.entries(v))if(o&&o.anim)notes.push({character:e.name,view:vname,part:pn,anim:o.anim})}}
   return {what:'The Scribble character parts',format:1,made:new Date().toISOString(),chars,images,
-    animation:notes,summary:{added,animNotes:notes.length,characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order'&&k!=='__add').length+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
+    animation:notes,summary:{added,mouths,animNotes:notes.length,characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order'&&k!=='__add'&&k!=='__mouth'&&k!==MOUTH).length+(x.__mouth||x[MOUTH]?1:0)+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
 async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disabled=true);
   try{
     const images={};
@@ -524,7 +553,7 @@ async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disa
     if(!DB){const blob=new Blob([JSON.stringify(L)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scribble-parts.json';a.click();
       toast('Saved as a file (scribble-parts.json). Give it to Claude and it goes in the game.');return}
     await DB.doc('rigedits/latest').set({data:JSON.stringify(L),summary:s,savedAt:L.made});
-    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.added?', '+s.added+' new part'+(s.added===1?'':'s'):'')+(s.pictures?', '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+(s.animNotes?', '+s.animNotes+' animation note'+(s.animNotes===1?'':'s')+' for Claude to build':'')+'. Tell Claude “put my parts in the game” and it goes in.');
+    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.added?', '+s.added+' new part'+(s.added===1?'':'s'):'')+(s.mouths?', '+s.mouths+' new animated mouth'+(s.mouths===1?'':'s'):'')+(s.pictures?', '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+(s.animNotes?', '+s.animNotes+' animation note'+(s.animNotes===1?'':'s')+' for Claude to build':'')+'. Tell Claude “put my parts in the game” and it goes in.');
     $('saved').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   }catch(err){toast('Could not save: '+(err&&err.message||err),true)}
   finally{btns.forEach(b=>b.disabled=false)}}

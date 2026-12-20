@@ -83,6 +83,44 @@ for tk,c in ED['chars'].items():
             put(group,k,vn,nm,{'uv':place(at,im),'pivot':d['pivot'],'parent':d['parent'],'attach':d['attach'],'z':0,'nw':1}); added+=1
         for pn,o in v.items():
             if isinstance(o,dict) and o.get('anim'): anim.append(f"{c.get('name',tk)} ({vn}) {pn}: {o['anim']}")
+# animated mouths: the kit's mouth shapes and the paper patch hang where the tool put the mouth; the face kit animates them
+SHAPES=['smile','open','oh','sad','laugh','o']
+DONOR=R['RIGS']['2']['rig']                       # man with hat: the kit drawings and their offsets from the patch
+mouths=0
+def kit_uvs(at):
+    # a rig on this atlas that already has the shapes lends their boxes; otherwise the shapes are copied into this atlas
+    for group_,k_,e_,at_,vn_,rig_ in walk(R):
+        if at_==at and 'k_m_smile' in rig_['parts'] and 'k_pm' in rig_['parts']: return {n:rig_['parts']['k_m_'+n]['uv'] for n in SHAPES}|{'pm':rig_['parts']['k_pm']['uv']}
+    out={}
+    for n in SHAPES+['pm']:
+        q=DONOR['parts']['k_m_'+n if n!='pm' else 'k_pm']; x,y,w,h=q['uv']; out[n]=place(at,ATL0['@ALL'].crop((x,y,x+w,y+h)))
+    return out
+from parts_map import walk
+ATL0={k:v.copy() for k,v in A.items()}
+KIT_UV={}
+for tk,c in ED['chars'].items():
+    m=c.get('views',{}).get('front',{}).get('__mouth')
+    if not m: continue
+    group,k=tk.split(':',1); G=R[group]; e=G[int(k)] if isinstance(G,list) else G[k]
+    J=(e.get('views') or {}).get('front') or e.get('rig')
+    if not J or 'kit' not in J: warn.append(f'{tk} has no face kit: mouth not applied'); continue
+    F=J['kit'].get('face') or {}; P=J['parts']; DF=DONOR['kit']['face']
+    if not m.get('on'):
+        put(group,k,'front','__face',{'o':{'mouth':False}}); continue
+    at='@BIRD' if group=='BIRD_RIGS' else e.get('atlas')
+    if at not in KIT_UV: KIT_UV[at]=kit_uvs(at)
+    U=KIT_UV[at]; att=m['attach']; par=m.get('parent') or 'head'; sz=(m.get('size') or 100)/100.0
+    pm0=DONOR['parts']['k_pm']['attach']
+    for n in SHAPES+['pm']:
+        nm='k_m_'+n if n!='pm' else 'k_pm'; dq=DONOR['parts'][nm]
+        off=[dq['attach'][0]-pm0[0],dq['attach'][1]-pm0[1]]
+        v={'parent':par,'attach':[att[0]+off[0]*sz,att[1]+off[1]*sz]}
+        if nm not in P: v.update({'uv':U[n],'pivot':dq['pivot'],'z':0,'k':dq['k'],'nw':1})
+        put(group,k,'front',nm,v)
+    fs=F.get('fs',1.0)
+    face={'mouth':True,'mouths':DF['mouths'],'pm':[DF['pm'][0]*sz,DF['pm'][1]*sz],'ms':fs*0.88*sz}
+    if not J['kit'].get('face'): face.update({'fs':1.0,'eyes':False,'kinds':[]})
+    put(group,k,'front','__face',{'o':face}); mouths+=1
 # every part (masters, mirrors and the views that share a box) takes its box's new place; a resized picture is re-anchored at its bottom
 # centre unless the tool saved numbers for that part
 for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
@@ -104,7 +142,7 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
                         if c.get('parent')==pn and c.get('attach'): put(group,k,vn,cn,{'attach':[c['attach'][0]-ox,c['attach'][1]-oy]})
             for pn,o in T.get(vn,{}).items():
                 if pn=='__order': put(group,k,vn,'__order',{'o':o}); continue
-                if pn=='__add': continue
+                if pn in ('__add','__mouth'): continue
                 if pn not in P and pn not in (T.get(vn,{}).get('__add') or {}): warn.append(f'no part {pn} in {tk} {vn}'); continue
                 v={}
                 if 'pivot' in o: v['pivot']=o['pivot']
@@ -125,17 +163,21 @@ code=('// ---- character parts tool: the owner\'s saved part positions, pivots a
  '  for(const g in RIG_EDITS)for(const k in RIG_EDITS[g]){const e=SRC[g][k];if(!e)continue;const VW=e.views||{front:e.rig};\n'
  '    for(const vn in RIG_EDITS[g][k]){const J=VW[vn];if(!J)continue;const V=RIG_EDITS[g][k][vn];\n'
  '      if(V.__atlas)J.atlas.h=V.__atlas.h;\n'
- '      for(const pn in V){if(pn!==\'__atlas\'&&pn!==\'__order\'&&!J.parts[pn])J.parts[pn]={z:0}}\n'
+ '      if(V.__face){if(J.kit)J.kit.face=Object.assign(J.kit.face||{},V.__face.o)}\n'
+ '      for(const pn in V){if(pn!==\'__atlas\'&&pn!==\'__order\'&&pn!==\'__face\'&&!J.parts[pn])J.parts[pn]={z:0}}\n'
  '      if(V.__order){const o=V.__order.o,full=J.views.front.order,lead=[],after={};let last=null;for(const n of full){if(n.startsWith(\'k_\')){if(last)(after[last]=after[last]||[]).push(n);else lead.push(n)}else last=n}\n'
  '        const kept=full.filter(n=>!n.startsWith(\'k_\')&&!o.includes(n)), out=lead.slice();for(const n of o.concat(kept)){out.push(n);if(after[n])out.push(...after[n])}J.views.front.order=out}\n'
  '      for(const pn in V){const q=V[pn];if(q&&q.nw&&!J.views.front.order.includes(pn)){const o=J.views.front.order,i=o.indexOf(q.parent);o.splice(i<0?o.length:i+1,0,pn)}}\n'
- '      for(const pn in V){if(pn===\'__atlas\'||pn===\'__order\'||!J.parts[pn])continue;Object.assign(J.parts[pn],V[pn])}}}})();\n')
+ '      for(const pn in V){if(pn===\'__atlas\'||pn===\'__order\'||pn===\'__face\'||!J.parts[pn])continue;Object.assign(J.parts[pn],V[pn])}}}})();\n')
 anchor='function rigSpriteHeight('
 assert s.count(anchor)==1; s=s.replace(anchor,code+anchor)
 # the rest turn in the rig's own maths
+km='if(mouth&&F.mouth){pose.k_pm.sx=F.pm[0];pose.k_pm.sy=F.pm[1];const q=pose[\'k_m_\'+mouth];q.sx=q.sy=F.fs*0.88}'
+assert s.count(km)==1; s=s.replace(km,km.replace('q.sx=q.sy=F.fs*0.88','q.sx=q.sy=F.ms||F.fs*0.88'))
 a='    const a=q.r*D2R, c=Math.cos(a), s=Math.sin(a);'
 assert s.count(a)==1; s=s.replace(a,'    const a=(q.r+(p.rest_r||0))*D2R, c=Math.cos(a), s=Math.sin(a);   // parts tool: a part\'s rest turn')
 open(OUT,'w').write(s)
 print(f'parts: {pasted} new pictures pasted in place, {moved} put in new boxes ({split} where characters shared a drawing), {same} unchanged, {added} new parts; tool changes for {len(ED["chars"])} characters; atlases grown: {grow}')
 for a in anim: print('ANIMATION NOTE',a)
+print(f'animated mouths turned on or moved: {mouths}')
 for w in warn[:10]: print('NOTE',w)

@@ -75,8 +75,24 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
             order=[n for n in rig['views']['front']['order'] if n in parts]
             views[vn]={'ground':rig['ground_y'],'order':order,'parts':parts,'bounds':rig.get('bounds')}
         rid=(VW.get('front') or {}).get('id','?')
-        entries.append({'key':f"{group}:{k}",'group':LABEL[group],'name':nice(rid),'rid':rid,'views':views})
-data={'entries':entries,'imgs':{f:v['uri'] for f,v in imgs.items()},'sizes':{f:[v['w'],v['h']] for f,v in imgs.items()},'resized':resized}
+        ent={'key':f"{group}:{k}",'group':LABEL[group],'name':nice(rid),'rid':rid,'views':views}
+        # the animated mouth: characters with the face kit can have one. Where it sits: its own spot if it has one, else below the eyes
+        J=VW.get('front')
+        if J and J.get('kit') and 'front' in views:
+            F=J['kit'].get('face') or {}; P=J['parts']; head=(J.get('roles') or {}).get('head') or next(n for n,q in P.items() if not q.get('parent'))
+            if 'k_pm' in P: par,att=P['k_pm']['parent'],list(P['k_pm']['attach'])
+            elif 'k_peL' in P and 'k_peR' in P:
+                L,Rr=P['k_peL']['attach'],P['k_peR']['attach']; par=P['k_peL']['parent']; d=abs(Rr[0]-L[0]); att=[round((L[0]+Rr[0])/2,1),round((L[1]+Rr[1])/2+max(8,0.75*d),1)]
+            else:
+                par=head; w,h=P[head]['uv'][2:]; att=[round(w/2,1),round(h*0.62,1)]
+            ent['mouth']={'on':bool(F.get('mouth')),'parent':par,'attach':att,'fs':F.get('fs',1.0)}
+        entries.append(ent)
+# the kit's mouth shapes (the same drawings on every character), from man with hat's rig, for the tool's preview
+_d=R['RIGS']['2']['rig']['parts']; MK={}
+for nm in ['smile','open','oh','sad','laugh','o']:
+    q=_d['k_m_'+nm]; x,y,w,h=q['uv']; c=ATL['@ALL'].crop((x,y,x+w,y+h)); _b=io.BytesIO(); c.save(_b,'PNG')
+    MK[nm]={'uri':'data:image/png;base64,'+base64.b64encode(_b.getvalue()).decode(),'w':w,'h':h,'pivot':q['pivot']}
+data={'mouthKit':MK,'entries':entries,'imgs':{f:v['uri'] for f,v in imgs.items()},'sizes':{f:[v['w'],v['h']] for f,v in imgs.items()},'resized':resized}
 txt=json.dumps(data,separators=(',',':')).replace('<','\\u003c')
 open(OUT,'w').write('const RT_DATA='+txt+';\n')
 json.dump({'resized':resized,'entries':len(entries),'imgs':len(imgs)},open(OUT+'.info.json','w'),indent=1)
