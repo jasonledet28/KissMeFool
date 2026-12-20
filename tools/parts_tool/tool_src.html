@@ -507,10 +507,26 @@ async function source(ask){
   if(!h)return null;const c=await charsDir(h);if(!c){toast('That folder has no characters folder in it. Pick the KissMeFool folder in Settings.',true);return null}
   return {name:h.name,read:rel=>readRel(c,rel)}}
 async function pullChar(e,src){let n=0,miss=0;for(const [own,key,fl] of ownOf(e)){try{let u=await src.read(own);if(fl)u=await mirrorUri(u);if(await takePicture(e,key,u))n++}catch(err){miss++}}return [n,miss]}
+// the shared mouths: Update parts also checks the kit's mouth drawings. A changed one is shown here scaled the kit's way (the game's own
+// copy is made exactly, line weight and all, when the parts go in)
+const MOUTH_RULE={smile:[0.5,'c'],open:[0.5,'t'],oh:[0.5,'c'],sad:[0.5,'c'],laugh:[0.5,'t'],o:[0.31,'c'],straight:[0,'c']};
+let KIT_REPL={};
+function applyKitMouth(nm,m){RT_DATA.mouthKit[nm]=m;RT_DATA.imgs['kit:'+nm]=m.uri;RT_DATA.sizes['kit:'+nm]=[m.w,m.h];delete IMG['kit:'+nm];delete ALPHA['kit:'+nm]}
+async function kitCell(nm,raw){const im=await loadImg(raw),W=im.naturalWidth,H=im.naturalHeight,I=inkOf(im);let x0=W,y0=H,x1=0,y1=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(I.a[y*W+x]){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+  let [sc,an]=MOUTH_RULE[nm]||[0.5,'c'];if(nm==='straight')sc=20/Math.max(1,x1-x0+1);
+  let cw=Math.ceil(W*sc)+6,ch=Math.ceil(H*sc)+6,ox=3,oy=3,px=(an==='c'?W/2:W/2)*sc+3,py=(an==='c'?H/2:4)*sc+3;
+  if(nm==='straight'){cw=Math.ceil((x1-x0+1)*sc)+6;ch=Math.ceil((y1-y0+1)*sc)+6;ox=3-x0*sc;oy=3-y0*sc;px=cw/2;py=ch/2}
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,ox,oy,W*sc,H*sc);
+  return {uri:c.toDataURL('image/png'),w:cw,h:ch,pivot:[px,py]}}
+async function pullMouths(src){let n=0;for(const [nm,r] of Object.entries(RT_DATA.mouthRaw||{})){try{const raw=await src.read(r.file.replace(/^kit\//,'kit/'));
+    const was=KIT_REPL[nm]?KIT_REPL[nm].raw:r.uri;if(raw===was)continue;const m=await kitCell(nm,raw);KIT_REPL[nm]={raw,m};applyKitMouth(nm,m);n++}catch(e){}}
+  if(n){try{idbSet('kitrepl',JSON.stringify(KIT_REPL))}catch(e){}store()}return n}
 async function updateFrom(list){let src=null;
   try{src=await source(true)}catch(err){src=null;if(err&&err.name==='AbortError')return}
   if(!src){if(list.length===1)fallbackDialog(list[0]);else toast('This browser cannot read your folder by itself. Install the tool as an app from the Claude desktop app, or update one character at a time.',true);return}
   snap();let n=0,miss=0;for(const e of list){const [a,b]=await pullChar(e,src);n+=a;miss+=b}
+  const km=await pullMouths(src);if(km)setTimeout(()=>toast('Also updated '+km+' shared mouth'+(km>1?'s':'')+' from the kit folder. Press Save to send them to the game.'),4600);
   if(cur)afterUpdate(cur,n,miss,true);else{if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();refreshCards();toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+' from '+src.name+'. Press Save to send them to the game.'):'Everything is already up to date.')}}
 function fallbackDialog(e){const files=ownOf(e).map(x=>x[0]);
   $('dUpdPath').textContent='This time: choose KissMeFool/characters/'+files[0].replace(/\/[^/]+$/,'/')+' (or the whole KissMeFool folder).';
@@ -578,7 +594,7 @@ function payload(images){const chars={};let added=0,notes=[],mouths=0;for(const 
     {const fv=chars[k].views.front;if(fv&&(fv.__mouth||fv[MOUTH])){const M=mouthOf(e),q=M.on?P(e,'front',MOUTH):null;fv.__mouth=M.on?{on:true,rest:M.rest,attach:M.spot,parent:q.parent,size:M.size,shapes:Object.fromEntries(Object.keys(RT_DATA.mouthKit).map(n=>[n,shapeAt(e,n)]))}:{on:false};delete fv[MOUTH];if(M.on&&!e.mouth.on)mouths++;if(fv.__order)fv.__order=fv.__order.filter(n=>n!==MOUTH)}}
     for(const [vname,v] of Object.entries(edits[k])){if(v.__add)added+=Object.keys(v.__add).length;for(const [pn,o] of Object.entries(v))if(o&&o.anim)notes.push({character:e.name,view:vname,part:pn,anim:o.anim})}}
   return {what:'The Scribble character parts',format:1,made:new Date().toISOString(),chars,images,
-    animation:notes,summary:{added,mouths,animNotes:notes.length,characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order'&&k!=='__add'&&k!=='__mouth'&&k!==MOUTH).length+(x.__mouth||x[MOUTH]?1:0)+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
+    kitMouths:Object.keys(KIT_REPL),animation:notes,summary:{added,mouths,kitMouths:Object.keys(KIT_REPL).length,animNotes:notes.length,characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order'&&k!=='__add'&&k!=='__mouth'&&k!==MOUTH).length+(x.__mouth||x[MOUTH]?1:0)+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
 async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disabled=true);
   try{
     const images={};
@@ -589,13 +605,14 @@ async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disa
     if(!DB){const blob=new Blob([JSON.stringify(L)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scribble-parts.json';a.click();
       toast('Saved as a file (scribble-parts.json). Give it to Claude and it goes in the game.');return}
     await DB.doc('rigedits/latest').set({data:JSON.stringify(L),summary:s,savedAt:L.made});
-    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.added?', '+s.added+' new part'+(s.added===1?'':'s'):'')+(s.mouths?', '+s.mouths+' new animated mouth'+(s.mouths===1?'':'s'):'')+(s.pictures?', '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+(s.animNotes?', '+s.animNotes+' animation note'+(s.animNotes===1?'':'s')+' for Claude to build':'')+'. Tell Claude “put my parts in the game” and it goes in.');
+    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.added?', '+s.added+' new part'+(s.added===1?'':'s'):'')+(s.mouths?', '+s.mouths+' new animated mouth'+(s.mouths===1?'':'s'):'')+(s.kitMouths?', '+s.kitMouths+' shared mouth'+(s.kitMouths===1?'':'s')+' updated':'')+(s.pictures?', '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+(s.animNotes?', '+s.animNotes+' animation note'+(s.animNotes===1?'':'s')+' for Claude to build':'')+'. Tell Claude “put my parts in the game” and it goes in.');
     $('saved').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   }catch(err){toast('Could not save: '+(err&&err.message||err),true)}
   finally{btns.forEach(b=>b.disabled=false)}}
 $('bSave').onclick=save;$('bSaveH').onclick=save;
 // ---------------------------------------------------------------- start
 syncNew();buildHome();updBtns();store();
+idbGet('kitrepl').then(t=>{if(!t)return;try{KIT_REPL=JSON.parse(t)}catch(e){return}for(const [nm,r] of Object.entries(KIT_REPL)){if(RT_DATA.mouthRaw&&RT_DATA.mouthRaw[nm]&&RT_DATA.mouthRaw[nm].uri===r.raw){delete KIT_REPL[nm];continue}applyKitMouth(nm,r.m)}store();if(cur)draw()}).catch(()=>{});
 // pictures pulled earlier come back (unless this build of the tool already has them)
 idbGet('repl').then(t=>{if(!t)return;let o={};try{o=JSON.parse(t)}catch(e){return}let n=0;for(const [f,r] of Object.entries(o)){if(!RT_DATA.imgs[f]||RT_DATA.imgs[f]===r.uri)continue;REPL[f]=r;delete IMG[f];delete ALPHA[f];n++}keepRepl();if(n){refreshCards();if(cur)draw()}}).catch(()=>{});
 {const k=decodeURIComponent(location.hash.slice(1));if(BYKEY[k])openEd(BYKEY[k])}

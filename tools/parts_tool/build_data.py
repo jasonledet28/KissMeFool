@@ -96,9 +96,15 @@ _d=R['RIGS']['2']['rig']['parts']; MK={}
 for nm in ['smile','open','oh','sad','laugh','o']:
     q=_d['k_m_'+nm]; x,y,w,h=q['uv']; c=ATL['@ALL'].crop((x,y,x+w,y+h)); _b=io.BytesIO(); c.save(_b,'PNG')
     MK[nm]={'uri':'data:image/png;base64,'+base64.b64encode(_b.getvalue()).decode(),'w':w,'h':h,'pivot':q['pivot']}
-_sj=json.load(open('/tmp/map/rigtool/kit/mouth_straight.png.json'))
-MK['straight']={'uri':'data:image/png;base64,'+base64.b64encode(open('/tmp/map/rigtool/kit/mouth_straight.png','rb').read()).decode(),'w':_sj['w'],'h':_sj['h'],'pivot':_sj['pivot']}
-data={'mouthKit':MK,'entries':entries,'imgs':{f:v['uri'] for f,v in imgs.items()},'sizes':{f:[v['w'],v['h']] for f,v in imgs.items()},'resized':resized}
+# the kit's mouths made from the owner's own files (kit/lib), exactly as the kit builder makes them; the raw files too, so Update parts can tell a change
+from kit_mouths import make_mouth,MOUTH_FILES
+MRAW={}
+for nm,(fk,_a) in MOUTH_FILES.items():
+    if not os.path.exists(os.path.join(PD,fk)): continue
+    c,pv=make_mouth(nm,PD); _b=io.BytesIO(); c.save(_b,'PNG')
+    MK[nm]={'uri':'data:image/png;base64,'+base64.b64encode(_b.getvalue()).decode(),'w':c.width,'h':c.height,'pivot':pv}
+    MRAW[nm]={'file':fk,'uri':'data:image/png;base64,'+base64.b64encode(open(os.path.join(PD,fk),'rb').read()).decode()}
+data={'mouthKit':MK,'mouthRaw':MRAW,'entries':entries,'imgs':{f:v['uri'] for f,v in imgs.items()},'sizes':{f:[v['w'],v['h']] for f,v in imgs.items()},'resized':resized}
 txt=json.dumps(data,separators=(',',':')).replace('<','\\u003c')
 open(OUT,'w').write('const RT_DATA='+txt+';\n')
 json.dump({'resized':resized,'entries':len(entries),'imgs':len(imgs)},open(OUT+'.info.json','w'),indent=1)

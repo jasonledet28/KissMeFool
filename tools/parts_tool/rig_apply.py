@@ -85,7 +85,26 @@ for tk,c in ED['chars'].items():
             if isinstance(o,dict) and o.get('anim'): anim.append(f"{c.get('name',tk)} ({vn}) {pn}: {o['anim']}")
 # animated mouths: the kit's mouth shapes and the paper patch hang where the tool put the mouth; the face kit animates them
 SHAPES=['smile','open','oh','sad','laugh','o','straight']
-STRAIGHT=json.load(open('/tmp/map/rigtool/kit/mouth_straight.png.json'))
+sys.path.insert(0,'/tmp/map/rigtool'); from kit_mouths import make_mouth,MOUTH_FILES
+from parts_map import walk
+CELL={n:make_mouth(n,PD) for n,(f_,a_) in MOUTH_FILES.items() if os.path.exists(os.path.join(PD,f_))}
+KITNEW={}
+STRAIGHT={'pivot':CELL['straight'][1]} if 'straight' in CELL else {'pivot':[12.5,5]}
+# the owner's newest mouth drawings into every atlas box that holds a kit mouth (a new size gets a new box, and its pivot follows)
+kitn=0
+for at_ in A:
+    for n,(cimg,cpv) in CELL.items():
+        boxes={}
+        for g_,k_,e_,a_,vn_,rig_ in walk(R):
+            q=rig_['parts'].get('k_m_'+n)
+            if a_==at_ and q: boxes.setdefault(tuple(q['uv']),[]).append((g_,k_,vn_))
+        for uv_,users in boxes.items():
+            x,y,w,h=uv_
+            if cimg.size==(w,h):
+                if A[at_].crop((x,y,x+w,y+h)).tobytes()!=cimg.tobytes(): A[at_].paste((0,0,0,0),(x,y,x+w,y+h)); A[at_].paste(cimg,(x,y)); kitn+=1
+            else:
+                nu=place(at_,cimg); kitn+=1; KITNEW[(at_,uv_)]=nu
+                for g_,k_,vn_ in users: put(g_,k_,vn_,'k_m_'+n,{'uv':nu,'pivot':cpv})
 DONOR=R['RIGS']['2']['rig']                       # man with hat: the kit drawings and their offsets from the patch
 mouths=0
 def kit_uvs(at):
@@ -94,9 +113,9 @@ def kit_uvs(at):
     for n in SHAPES+['pm']:
         nm='k_m_'+n if n!='pm' else 'k_pm'
         for group_,k_,e_,at_,vn_,rig_ in walk(R):
-            if at_==at and nm in rig_['parts']: out[n]=rig_['parts'][nm]['uv']; break
+            if at_==at and nm in rig_['parts']: out[n]=KITNEW.get((at,tuple(rig_['parts'][nm]['uv'])),rig_['parts'][nm]['uv']); break
         else:
-            if n=='straight': out[n]=place(at,Image.open('/tmp/map/rigtool/kit/mouth_straight.png').convert('RGBA'))
+            if n in CELL: out[n]=place(at,CELL[n][0])
             else: q=DONOR['parts'][nm]; x,y,w,h=q['uv']; out[n]=place(at,ATL0['@ALL'].crop((x,y,x+w,y+h)))
     return out
 from parts_map import walk
@@ -119,6 +138,7 @@ for tk,c in ED['chars'].items():
     for n in SHAPES+['pm']:
         nm='k_m_'+n if n!='pm' else 'k_pm'
         dq=DONOR['parts'][nm] if n!='straight' else dict(DONOR['parts']['k_m_smile'],pivot=STRAIGHT['pivot'])
+        if n in CELL and n!='pm': dq=dict(dq,pivot=CELL[n][1])
         if n=='pm': a2=list(att)
         elif n in SH: a2=list(SH[n])                      # this shape's own spot for this character
         else: o=OS['k_m_smile' if n=='straight' else nm]['attach']; a2=[att[0]+(o[0]-pm0[0])*sz,att[1]+(o[1]-pm0[1])*sz]
@@ -187,5 +207,5 @@ assert s.count(a)==1; s=s.replace(a,'    const a=(q.r+(p.rest_r||0))*D2R, c=Math
 open(OUT,'w').write(s)
 print(f'parts: {pasted} new pictures pasted in place, {moved} put in new boxes ({split} where characters shared a drawing), {same} unchanged, {added} new parts; tool changes for {len(ED["chars"])} characters; atlases grown: {grow}')
 for a in anim: print('ANIMATION NOTE',a)
-print(f'animated mouths turned on or moved: {mouths}')
+print(f'animated mouths turned on or moved: {mouths}; kit mouth boxes refreshed: {kitn}')
 for w in warn[:10]: print('NOTE',w)
