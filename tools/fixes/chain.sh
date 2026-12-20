@@ -15,4 +15,5 @@ python3 /tmp/map/fix_lanes/patch_lanes.py $N/m33.html $N/m34.html >/dev/null
 python3 /tmp/map/fix_idle/patch_idle.py $N/m34.html $N/m35.html >/dev/null
 python3 /tmp/map/fix_type/patch_type.py $N/m35.html $N/m36.html >/dev/null
 (cd /tmp/map/agent_art_buildings && python3 patch_art_buildings.py $N/m36.html $N/m37.html >/dev/null)
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m37.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/agent_art_env/patch_art_env.py $N/m37.html $N/m38.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m38.html "$1" /tmp/map/build_data_chars | tail -1

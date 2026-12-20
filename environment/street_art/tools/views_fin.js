@@ -1,0 +1,12 @@
+const V=[]; const add=(name,t,o={})=>{if(t)V.push(Object.assign({name,t:[t[0]!==undefined?t[0]:t.x,t[1]!==undefined?t[1]:t.z],D:4,h:1.2,look:0.8,fov:40},o))};
+add('cem_stones',[CEM_X0+20,CEM_Z+26],{D:6,h:1.4,look:0.6,side:[0,-1]});
+add('cem_mauso',[CEM_X0+10,CEM_Z+9],{D:6,h:1.4,look:1.2,side:[0,-1]});
+add('cem_stones_east',[CEM_X0+20,CEM_Z+26],{D:6,h:1.4,look:0.6,side:[1,0]});
+add('cem_fence',[CEM_X0+20,CEM_Z],{D:5,h:1.2,look:0.6,side:[0,-1]});
+add('cem_gate',[CEM_CX,CEM_Z],{D:12,h:1.6,look:2.5,side:[0,-1],fov:55});
+add('tree_cem_17',SHEET_TREES.filter(t=>t.z>CEM_Z&&t.x<PARK_XW)[17],{D:9,h:1.6,look:2.6,fov:55,side:[0,-1]});
+add('hoop_side',[BBX0,0],{D:7,h:1.5,look:1.8,side:[0.1,1]});
+add('hoop_back',[BBX1,0],{D:7,h:1.5,look:1.8,side:[1,0.2]});
+add('ball',[BBC.cx-2.6,2.2],{D:1.6,h:0.5,look:0.1,side:[0,1]});
+add('park_lamp_fence',[PARK_X0,-20],{D:5,h:1.2,look:0.6,side:[1,0]});
+return V;

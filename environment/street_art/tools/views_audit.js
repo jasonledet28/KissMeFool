@@ -1,0 +1,27 @@
+const V=[]; const add=(name,t,o={})=>{if(t)V.push(Object.assign({name,t:[t[0]!==undefined?t[0]:t.x,t[1]!==undefined?t[1]:t.z],D:4,h:1.2,look:0.8,fov:40},o))};
+const tall={D:7,h:1.6,look:1.9}, low={D:2.6,h:0.8,look:0.4};
+for(const t of Object.keys(FI)){const L=FI[t]; const o=/lamp|subway/.test(t)?tall:/kiosk|vent|rack|mail|news|free|crown|meter|bike|barr/.test(t)?{D:3.2,h:1.0,look:0.6}:low; add('furn_'+t,L[0],o); }
+TREE_TYPES.forEach((T,k)=>{const i=treeType.indexOf(k); if(i>=0){add('tree_street_'+k,treeSpots[i],{D:9,h:1.6,look:2.6,fov:50}); add('treebase_street_'+k,treeSpots[i],{D:3,h:0.9,look:0.5});}});
+const pk=SHEET_TREES.filter(t=>t.x>PARK_XW); const cm=SHEET_TREES.filter(t=>t.z>CEM_Z&&t.x<PARK_XW);
+[0,3,11].forEach(i=>add('tree_park_'+i,pk[i],{D:11,h:1.6,look:3.5,fov:55,side:[1,0]}));
+[0,5,17].forEach(i=>add('tree_cem_'+i,cm[i],{D:9,h:1.6,look:2.6,fov:55,side:[0,-1]}));
+for(const k of Object.keys(ENV_SIGN_I)) add('sign_'+k,ENV_SIGN_I[k][Math.min(2,ENV_SIGN_I[k].length-1)],{D:5,h:1.4,look:1.5});
+add('sign_s09',ENV_BLADES[4],{D:5,h:1.4,look:1.5});
+add('cem_fence',[CEM_X0+20,CEM_Z],{D:5,h:1.2,look:0.6,side:[0,-1]});
+add('cem_gate',[CEM_CX,CEM_Z],{D:12,h:1.6,look:2.5,side:[0,-1],fov:55});
+add('cem_stones',[CEM_X0+20,CEM_Z+26],{D:6,h:1.4,look:0.6,side:[0,-1]});
+add('cem_mauso',[CEM_X0+10,CEM_Z+9],{D:6,h:1.4,look:1.2,side:[0,-1]});
+add('ppw_fence',[PARK_X0,-20],{D:5,h:1.2,look:0.6,side:[1,0]});
+add('court_hoop',[BBX0,0],{D:7,h:1.5,look:1.8,side:[0.6,0.8]});
+add('court_ball',[BBC.cx-2.6,2.2],{D:2,h:0.6,look:0.1,side:[0,1]});
+add('playground',[94+PARK_DX,-16],{D:13,h:3,look:0.3,side:[0,1],fov:55});
+add('ballfield',[100+PARK_DX,60],{D:14,h:4,look:0,side:[0,1],fov:60});
+add('arch',[ARCH.x,ARCH.z],{D:40,h:3,look:8,side:[0,1],fov:55});
+add('label_park',[112+PARK_DX,0],{D:16,h:2,look:5,side:[-1,0],fov:50});
+add('fence_row',[lots[40].x,lots[40].z+lots[40].nz*(lots[40].dep/2+1.1)],{D:5,h:1.2,look:0.6});
+add('school_fence',[SCH_CX,SZ[3]-RD_HALF_S-SWALK_W-0.1],{D:6,h:1.4,look:0.8});
+add('church_fence',[CH_CX+4,CH_Z1+1.1],{D:6,h:1.4,look:0.8});
+add('junction_8_mont',[AVE[1],SZ[2]],{D:17,h:4.5,look:0,side:[-1,0],fov:55});
+add('junction_ppw_1st',[AVE[2],SZ[3]],{D:17,h:4.5,look:0,side:[-1,0],fov:55});
+add('street_garfield',[AVE[0]+40,SZ[1]],{D:0.1,h:1.5,look:1.5,side:[-1,0],fov:60,ax:-14});
+return V;
