@@ -29,4 +29,5 @@ python3 /tmp/map/fix_oneleg/patch_oneleg.py $N/m46.html $N/m47.html >/dev/null
 python3 /tmp/map/fix_cem/patch_cem.py $N/m48.html $N/m49.html >/dev/null
 python3 /tmp/map/rigtool/rig_apply.py $N/m49.html $N/m50.html /tmp/map/rigtool/parts /tmp/map/rigtool/edits.json
 python3 /tmp/map/fix_cross/patch_cross.py $N/m50.html $N/m51.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m51.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_player/patch_player.py $N/m51.html $N/m52.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m52.html "$1" /tmp/map/build_data_chars | tail -1
