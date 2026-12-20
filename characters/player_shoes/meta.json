@@ -1,0 +1,174 @@
+{
+ "s2_f1": {
+  "w": 217,
+  "h": 319,
+  "front": [
+   212,
+   317
+  ],
+  "heel": [
+   57,
+   317
+  ],
+  "bottom": 317,
+  "sheet": "9acb82e4-image.png",
+  "frame": 1
+ },
+ "s2_f2": {
+  "w": 224,
+  "h": 304,
+  "front": [
+   219,
+   301
+  ],
+  "heel": [
+   51,
+   301
+  ],
+  "bottom": 301,
+  "sheet": "9acb82e4-image.png",
+  "frame": 2
+ },
+ "s2_f3": {
+  "w": 228,
+  "h": 282,
+  "front": [
+   223,
+   279
+  ],
+  "heel": [
+   46,
+   279
+  ],
+  "bottom": 279,
+  "sheet": "9acb82e4-image.png",
+  "frame": 3
+ },
+ "s2_f4": {
+  "w": 232,
+  "h": 272,
+  "front": [
+   226,
+   269
+  ],
+  "heel": [
+   29,
+   269
+  ],
+  "bottom": 269,
+  "sheet": "9acb82e4-image.png",
+  "frame": 4
+ },
+ "s2_f5": {
+  "w": 237,
+  "h": 264,
+  "front": [
+   232,
+   261
+  ],
+  "heel": [
+   14,
+   261
+  ],
+  "bottom": 261,
+  "sheet": "9acb82e4-image.png",
+  "frame": 5
+ },
+ "s3_f1": {
+  "w": 222,
+  "h": 338,
+  "front": [
+   182,
+   335
+  ],
+  "heel": [
+   79,
+   335
+  ],
+  "bottom": 335,
+  "sheet": "7f3fd2ac-image.png",
+  "frame": 1
+ },
+ "s3_f2": {
+  "w": 231,
+  "h": 315,
+  "front": [
+   203,
+   313
+  ],
+  "heel": [
+   108,
+   313
+  ],
+  "bottom": 313,
+  "sheet": "7f3fd2ac-image.png",
+  "frame": 2
+ },
+ "s3_f3": {
+  "w": 240,
+  "h": 290,
+  "front": [
+   220,
+   287
+  ],
+  "heel": [
+   89,
+   287
+  ],
+  "bottom": 287,
+  "sheet": "7f3fd2ac-image.png",
+  "frame": 3
+ },
+ "s3_f4": {
+  "w": 235,
+  "h": 272,
+  "front": [
+   230,
+   269
+  ],
+  "heel": [
+   64,
+   269
+  ],
+  "bottom": 269,
+  "sheet": "7f3fd2ac-image.png",
+  "frame": 4
+ },
+ "s3_f5": {
+  "w": 244,
+  "h": 263,
+  "front": [
+   238,
+   260
+  ],
+  "heel": [
+   27,
+   260
+  ],
+  "bottom": 260,
+  "sheet": "7f3fd2ac-image.png",
+  "frame": 5
+ },
+ "shadow": {
+  "w": 260,
+  "h": 30,
+  "ref": "s3_f5",
+  "at": [
+   -245,
+   -25
+  ]
+ },
+ "dashes": {
+  "w": 143,
+  "h": 88,
+  "ref": "s3_f1",
+  "at": [
+   -193,
+   -81
+  ]
+ },
+ "_scale": {
+  "s2": 0.6259168704156479,
+  "s3": 0.6052009456264775
+ }
+}
