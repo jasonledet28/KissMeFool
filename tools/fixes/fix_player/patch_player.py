@@ -90,17 +90,22 @@ function shoesFrame(moved,dt,pxPerUnit){
   const gy=P.grounded?P.y:surfaceY(P.x,P.z), W=shoeWalk, face=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);
   const lx=-hz, lz=hx;                                                 // to the right of the way it walks
   // where each shoe is: a point on the ground beside the body, ahead or behind along the way it walks
-  // standing stagger: the shoe farther from the camera is set back, so the near shoe never pokes its toe into the far one's heel
-  // (works whichever side the camera is on and whichever way it faces)
-  const sd=SHOES.map(S=>Math.hypot(cam.position.x-(P.x+lx*S.o.side),cam.position.z-(P.z+lz*S.o.side)));
-  const stag=Math.max(Math.abs(PS.near.x||0),Math.abs(PS.far.x||0));
+  // standing: laid out by the camera, so it lands on the same view whichever side you look from (owner: "the view it lands on on
+  // either side is this view"): the near shoe in front and leading, the other a little further from the camera and set back behind it.
+  // Walking: each shoe at its own spot in the world (the leapfrog stride). The two blend as the walk starts and stops.
+  let cfx=P.x-cam.position.x, cfz=P.z-cam.position.z; {const l=Math.hypot(cfx,cfz)||1;cfx/=l;cfz/=l}
+  const crx=-cfz, crz=cfx;                                            // the screen's right, on the ground
+  const stag=Math.max(Math.abs(PS.near.x||0),Math.abs(PS.far.x||0))*SHOE_L, dep=Math.abs(PS.near.side||0)+Math.abs(PS.far.side||0);
+  // which foot stands nearer the camera while standing: the one on the camera's side of the way it walks
+  const nearFoot=(lx*cfx+lz*cfz)<0?0:1;                               // near = right foot when the camera is on its right
   for(let j=0;j<2;j++){const S=SHOES[j];
     const o=S.o;let q=shoePose(shoePh+S.off);
-    if(W<0.5)q={n:PS.idleFrame,a:0,lift:0,tip:0,t:0,heel:false,dashes:''};   // standing: both shoes flat, side by side
+    if(W<0.5)q={n:PS.idleFrame,a:0,lift:0,tip:0,t:0,heel:false,dashes:''};   // standing: both shoes flat
     S.q=q;
-    const back=sd[j]>sd[1-j]?-stag:0;
-    const a=back*SHOE_L*(1-W)+q.a*W;
-    S.wx=P.x+hx*a+lx*o.side; S.wz=P.z+hz*a+lz*o.side;
+    const wx=P.x+hx*q.a+lx*o.side, wz=P.z+hz*q.a+lz*o.side;           // walking spot
+    const isNear=j===nearFoot, back=isNear?0:-stag, dd=isNear?-dep/2:dep/2;
+    const sx=P.x+cfx*dd+crx*shoeFace*back, sz=P.z+cfz*dd+crz*shoeFace*back;   // standing spot
+    S.wx=sx+(wx-sx)*W; S.wz=sz+(wz-sz)*W;
     S.dist=Math.hypot(cam.position.x-S.wx,cam.position.z-S.wz);
   }
   const near=SHOES[0].dist<=SHOES[1].dist?SHOES[0]:SHOES[1], dd=Math.abs(SHOES[0].dist-SHOES[1].dist);
