@@ -125,7 +125,7 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
   <div class="acts"><button class="btn main" id="aOk">Add part</button><button class="btn" id="aCancel">Cancel</button></div>
 </dialog>
 <dialog id="dSet"><h2>Settings</h2>
-  <p><b>Where your part pictures come from</b><br><span class="note">Update parts takes each character's pictures from the KissMeFool folder.</span></p>
+  <p><b>Where your part pictures come from</b><br><span class="note">Pick your KissMeFool folder (the one with the characters folder inside). Update parts then takes every character's pictures from it.</span></p>
   <div class="fld"><label>Folder</label><div id="sRoot" style="grid-column:2/4;padding:6px 8px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;word-break:break-all;min-height:32px"></div></div>
   <input type="file" id="fDirSet" webkitdirectory multiple style="display:none">
   <p class="note" id="sDir"></p>
@@ -541,7 +541,15 @@ let PICKED=null;
 $('fDirSet').onchange=ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;
   const rel0=fs[0].webkitRelativePath||fs[0].name,top=rel0.split('/')[0],m=new Map();
   for(const f of fs){const r=(f.webkitRelativePath||f.name).split('/').slice(1).join('/');m.set(top==='characters'?'characters/'+r:r,f)}
-  if(![...m.keys()].some(k=>k.startsWith('characters/'))){toast('That folder has no characters folder in it. Pick the KissMeFool folder.',true);return}
+  if(![...m.keys()].some(k=>k.startsWith('characters/'))){
+    // a folder inside KissMeFool: in the app its full path shows where KissMeFool is
+    const pth=fs[0].path||'',at=pth.indexOf('/characters/');
+    if(at>0){SET.root=pth.slice(0,at);saveSet();PICKED=null;$('sRoot').textContent=SET.root;$('sDir').textContent='Pictures come from '+SET.root+'.';toast('Using '+SET.root.split('/').pop()+' (the folder that holds '+top+').');if(cur)updateFrom([cur]);return}
+    // a character's own parts folder: update that character from it
+    if(cur){const own=ownOf(cur),byName={};for(const [o,k,fl] of own)byName[o.split('/').pop()]=[k,fl];let n=0,hit=0;snap();
+      (async()=>{for(const f of fs){const t=byName[f.name];if(!t)continue;hit++;let u=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});if(t[1])u=await mirrorUri(u);if(await takePicture(cur,t[0],u))n++}
+        $('dSet').close();afterUpdate(cur,n,0);if(hit)toast((n?'Updated '+n+' picture'+(n>1?'s':''):'Already up to date')+' for '+cur.name+' from that folder. To update every character by itself, pick the KissMeFool folder in Settings.');else toast('None of those pictures belong to '+cur.name+'. Pick the KissMeFool folder.',true)})();return}
+    toast('Pick the KissMeFool folder (the one with the characters folder inside).',true);return}
   PICKED={name:top,files:m};
   if(fs[0].path){const abs=fs[0].path.slice(0,fs[0].path.length-rel0.length)+top;SET.root=top==='characters'?abs.replace(/\/characters$/,''):abs;saveSet()}
   $('sRoot').textContent=fs[0].path?SET.root:top;$('sDir').textContent='Pictures come from the folder “'+top+'”.';toast('Using the folder '+top+'.')};
