@@ -762,7 +762,11 @@ function readLayout(L){
   st.pins=(L.pins||[]).filter(p=>p&&P(p.at)).map((p,i)=>({n:p.n||i+1,x:+p.at[0],z:+p.at[1],text:String(p.text||'')}));
   return {st,skipped,build:L.build};
 }
-function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+// Saving a file: inside Claude the page asks through the downloads capability; opened as a plain file, it uses a normal link
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function download(name,blob){
+  if(DL){DL.save({filename:name,data:blob}).catch(e=>{const c=e&&e.code;if(c!=='declined')toast(c==='rate_limited'?'One moment, then try again.':'This view cannot save files. Use Copy instead.')});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 let lastExport='';
 $('bExport').onclick=()=>{const L=makeLayout();lastExport=JSON.stringify(L,null,1);download('scribble-layout.json',new Blob([lastExport],{type:'application/json'}));$('expText').value=lastExport;
   const s=L.summary;$('expMsg').innerHTML='The file <b>scribble-layout.json</b> has been downloaded: moved '+s.moved+', added '+s.added+', removed '+s.removed+', changed '+s.changed+', notes '+s.notes+', pins '+s.pins+'. It holds only what you changed. Send the file, or copy this text and paste it into a message.';open_('mExport')};
