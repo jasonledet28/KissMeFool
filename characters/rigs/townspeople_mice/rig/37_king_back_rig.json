@@ -1,0 +1,145 @@
+{
+ "id": "37_king_back",
+ "spec": 1,
+ "atlas": {
+  "file": "more_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 24.0,
+ "height": 247.0,
+ "bounds": [
+  -73.0,
+  -226.0,
+  71.0,
+  27.0
+ ],
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "leg_len": 23.0,
+ "ankle_len": 23.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1380,
+    731,
+    28,
+    70
+   ],
+   "pivot": [
+    21.0,
+    64.0
+   ],
+   "parent": "body",
+   "attach": [
+    17.0,
+    127.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    240,
+    914,
+    47,
+    35
+   ],
+   "pivot": [
+    24.0,
+    9.0
+   ],
+   "parent": "body",
+   "attach": [
+    56.0,
+    137.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    1740,
+    914,
+    33,
+    33
+   ],
+   "pivot": [
+    15.0,
+    10.0
+   ],
+   "parent": "body",
+   "attach": [
+    88.0,
+    140.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    598,
+    0,
+    140,
+    142
+   ],
+   "pivot": [
+    69.0,
+    136.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1906,
+    0,
+    134,
+    113
+   ],
+   "pivot": [
+    66.0,
+    99.0
+   ],
+   "parent": "body",
+   "attach": [
+    64.0,
+    9.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "tail": "tail",
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

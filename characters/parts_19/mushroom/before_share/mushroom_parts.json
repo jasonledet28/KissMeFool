@@ -1,0 +1,513 @@
+{
+ "character": "mushroom",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "mushroom parts: x 1415-1536, y 761-1115. Cap and stem are ONE fused drawing."
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes"
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "body",
+  "head"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1478,
+    "y": 1024,
+    "w": 28,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 1482,
+    "y0": 1028,
+    "x1": 1501,
+    "y1": 1097
+   },
+   "size": [
+    28,
+    78
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 13.0,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 1491.0,
+    "y": 1030.0
+   },
+   "rest_joint_sheet": {
+    "x": 1491.0,
+    "y": 895.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -140.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 52.0,
+    "y": 79.0
+   }
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1448,
+    "y": 1024,
+    "w": 28,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 1452,
+    "y0": 1028,
+    "x1": 1471,
+    "y1": 1097
+   },
+   "size": [
+    28,
+    78
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 14.0,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 1462.0,
+    "y": 1030.0
+   },
+   "rest_joint_sheet": {
+    "x": 1452.0,
+    "y": 895.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -10.0,
+    "dy": -140.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "leg_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 13.0,
+    "y": 79.0
+   }
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1477,
+    "y": 1094,
+    "w": 40,
+    "h": 26
+   },
+   "ink_bbox": {
+    "x0": 1481,
+    "y0": 1098,
+    "x1": 1512,
+    "y1": 1115
+   },
+   "size": [
+    40,
+    26
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 17.5,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 1494.5,
+    "y": 1099.0
+   },
+   "rest_joint_sheet": {
+    "x": 1494.5,
+    "y": 959.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -145.0
+   },
+   "optional_spare": false,
+   "open_end": "top (gap where the leg enters)",
+   "closed_end": "sole and sides",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 16.5,
+    "y": 70.0
+   }
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1438,
+    "y": 1095,
+    "w": 40,
+    "h": 26
+   },
+   "ink_bbox": {
+    "x0": 1442,
+    "y0": 1099,
+    "x1": 1473,
+    "y1": 1116
+   },
+   "size": [
+    40,
+    26
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 21.5,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 1459.5,
+    "y": 1100.0
+   },
+   "rest_joint_sheet": {
+    "x": 1448.5,
+    "y": 959.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -11.0,
+    "dy": -146.0
+   },
+   "optional_spare": false,
+   "open_end": "top (gap where the leg enters)",
+   "closed_end": "sole and sides",
+   "mirror_of": "foot_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 10.5,
+    "y": 70.0
+   }
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1504,
+    "y": 1000,
+    "w": 37,
+    "h": 35
+   },
+   "ink_bbox": {
+    "x0": 1508,
+    "y0": 1004,
+    "x1": 1536,
+    "y1": 1030
+   },
+   "size": [
+    37,
+    35
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 19.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1523.0,
+    "y": 1007.0
+   },
+   "rest_joint_sheet": {
+    "x": 1503.0,
+    "y": 888.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -20.0,
+    "dy": -123.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 30.0,
+    "y": 64.0
+   }
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1411,
+    "y": 1000,
+    "w": 37,
+    "h": 35
+   },
+   "ink_bbox": {
+    "x0": 1415,
+    "y0": 1004,
+    "x1": 1443,
+    "y1": 1030
+   },
+   "size": [
+    37,
+    35
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 17.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1428.0,
+    "y": 1007.0
+   },
+   "rest_joint_sheet": {
+    "x": 1440.0,
+    "y": 888.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 12.0,
+    "dy": -123.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "mirror_of": "hand_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 11.0,
+    "y": 64.0
+   }
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1495,
+    "y": 920,
+    "w": 42,
+    "h": 74
+   },
+   "ink_bbox": {
+    "x0": 1499,
+    "y0": 924,
+    "x1": 1532,
+    "y1": 989
+   },
+   "size": [
+    42,
+    74
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 12.0,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1507.0,
+    "y": 928.0
+   },
+   "rest_joint_sheet": {
+    "x": 1485.0,
+    "y": 832.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -22.0,
+    "dy": -100.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 46.0,
+    "y": 16.0
+   }
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1414,
+    "y": 920,
+    "w": 42,
+    "h": 74
+   },
+   "ink_bbox": {
+    "x0": 1418,
+    "y0": 924,
+    "x1": 1451,
+    "y1": 989
+   },
+   "size": [
+    42,
+    74
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 29.0,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1443.0,
+    "y": 928.0
+   },
+   "rest_joint_sheet": {
+    "x": 1458.0,
+    "y": 832.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 15.0,
+    "dy": -100.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "mirror_of": "arm_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 19.0,
+    "y": 16.0
+   }
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1439,
+    "y": 816,
+    "w": 66,
+    "h": 89
+   },
+   "ink_bbox": {
+    "x0": 1443,
+    "y0": 820,
+    "x1": 1500,
+    "y1": 900
+   },
+   "size": [
+    66,
+    89
+   ],
+   "parent": null,
+   "z": 8,
+   "joint_local": {
+    "x": 32.5,
+    "y": 81.0
+   },
+   "joint_sheet": {
+    "x": 1471.5,
+    "y": 897.0
+   },
+   "rest_joint_sheet": {
+    "x": 1471.5,
+    "y": 897.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (stem goes up under the cap)",
+   "closed_end": "bottom and sides",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 1417,
+    "y": 757,
+    "w": 109,
+    "h": 67
+   },
+   "ink_bbox": {
+    "x0": 1421,
+    "y0": 761,
+    "x1": 1521,
+    "y1": 819
+   },
+   "size": [
+    109,
+    67
+   ],
+   "parent": "body",
+   "z": 9,
+   "joint_local": {
+    "x": 54.0,
+    "y": 58.0
+   },
+   "joint_sheet": {
+    "x": 1471.0,
+    "y": 815.0
+   },
+   "rest_joint_sheet": {
+    "x": 1471.0,
+    "y": 815.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round (cap)",
+   "flip_x": false,
+   "note": "the cap; fused with the stem on the sheet, cut under the cap line",
+   "attach_in_parent_local": {
+    "x": 32.0,
+    "y": -1.0
+   }
+  }
+ },
+ "defects": [
+  "Cap and stem are ONE fused drawing: cut under the cap line; stem top is open and goes under the cap.",
+  "Feet have a gap in the top line where the leg enters (filled, soft edge)."
+ ]
+}

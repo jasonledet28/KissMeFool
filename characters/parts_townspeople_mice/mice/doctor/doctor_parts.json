@@ -2,38 +2,51 @@
  "character": "doctor",
  "key": 45,
  "game_name": "Doctor",
- "build": "MODULAR first pass: pieces from the owner's modular mouse sheet, placed by rule; not tuned per mouse",
+ "status": "arms fixed",
+ "build": "split rig: head, body, legs; arms fixed",
  "source": {
-  "sheet": "/mnt/user-data/uploads/9f219bd0-image.png",
-  "library": "/tmp/map/agent_parts3/mice_shared/manifest.json"
+  "sheet": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+  "region": [
+   795,
+   39,
+   913,
+   262
+  ],
+  "note": "the mouse's own game front drawing, colour, native size, pixels untouched"
  },
  "unit_scale": {
-  "standing_height_px": 200,
-  "note": "sheet_box here is the rest position in a local frame (body top-left = 0,0); pieces are native size, untouched"
+  "standing_height_px": 175,
+  "note": "scale the whole rig by game_height / standing_height_px"
  },
  "conventions": {
+  "rest_pose": "every part rests exactly where it is drawn (rest_offset 0)",
   "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
   "z": "draw order, 0 = back",
-  "optional": "arm, hand and face variants are in mice_shared (see manifest animation_use)"
+  "walk": "each leg (with its shoe) lifts straight up under the body; the body covers the leg top",
+  "derived": "hidden strips: body continues about 6 px up behind the chin, each leg about 5 px up behind the hem, filled with the part's nearest flat colour; the ground shadow under the feet is cut off"
  },
  "views": {
   "front": {
    "parts": {
-    "body": {
-     "file": "parts/body.png",
-     "kind": "body",
-     "parent": null,
-     "shared_from": "mice_shared/torsos/lab_coat.png",
-     "library_name": "lab_coat",
-     "size": [
-      74,
-      67
-     ],
+    "leg_left": {
+     "file": "parts/front_leg_left.png",
+     "kind": "leg",
+     "parent": "body",
      "sheet_box": {
-      "x": 0,
-      "y": 0,
-      "w": 74,
-      "h": 67
+      "x": 845,
+      "y": 234,
+      "w": 25,
+      "h": 19
+     },
+     "size": [
+      25,
+      19
+     ],
+     "ink_bbox": {
+      "x0": 847,
+      "y0": 242,
+      "x1": 867,
+      "y1": 250
      },
      "rest_offset_from_sheet": {
       "dx": 0.0,
@@ -41,33 +54,163 @@
      },
      "flip_x": false,
      "optional_spare": false,
-     "note": "outfit piece; arms/sleeves on it are part of the drawing",
+     "fused": "shoe is one drawing with the leg",
+     "open_end": "top: straight cut at the hem / crotch row, hidden under the body",
      "joint_local": {
-      "x": 36.5,
-      "y": 61.0
+      "x": 12.0,
+      "y": 8.0
      },
-     "z": 4,
+     "z": 1,
      "rest_joint_sheet": {
-      "x": 36.5,
-      "y": 61.0
+      "x": 857.0,
+      "y": 242.0
+     },
+     "attach_in_parent_local": {
+      "x": 34.0,
+      "y": 90.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/front_leg_right.png",
+     "kind": "leg",
+     "parent": "body",
+     "sheet_box": {
+      "x": 873,
+      "y": 234,
+      "w": 27,
+      "h": 19
+     },
+     "size": [
+      27,
+      19
+     ],
+     "ink_bbox": {
+      "x0": 875,
+      "y0": 242,
+      "x1": 897,
+      "y1": 250
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "open_end": "top: straight cut at the hem / crotch row, hidden under the body",
+     "joint_local": {
+      "x": 13.0,
+      "y": 14.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 886.0,
+      "y": 248.0
+     },
+     "attach_in_parent_local": {
+      "x": 63.0,
+      "y": 96.0
+     }
+    },
+    "tail": {
+     "file": "parts/front_tail.png",
+     "kind": "tail",
+     "parent": "body",
+     "sheet_box": {
+      "x": 797,
+      "y": 169,
+      "w": 43,
+      "h": 66
+     },
+     "size": [
+      43,
+      66
+     ],
+     "ink_bbox": {
+      "x0": 799,
+      "y0": 171,
+      "x1": 837,
+      "y1": 232
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "the tail line as drawn; root where it meets the body",
+     "joint_local": {
+      "x": 38.6,
+      "y": 60.3
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 835.6,
+      "y": 229.3
+     },
+     "attach_in_parent_local": {
+      "x": 12.6,
+      "y": 77.3
+     }
+    },
+    "body": {
+     "file": "parts/front_body.png",
+     "kind": "body",
+     "parent": null,
+     "sheet_box": {
+      "x": 823,
+      "y": 152,
+      "w": 85,
+      "h": 93
+     },
+     "size": [
+      85,
+      93
+     ],
+     "ink_bbox": {
+      "x0": 825,
+      "y0": 160,
+      "x1": 905,
+      "y1": 242
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "arms, hands and any prop are part of the body drawing (arms fixed)",
+     "open_end": "top: hidden under the head",
+     "joint_local": {
+      "x": 42.0,
+      "y": 87.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 865.0,
+      "y": 239.0
      },
      "attach_in_parent_local": null
     },
     "head": {
-     "file": "parts/head.png",
+     "file": "parts/front_head.png",
      "kind": "head",
      "parent": "body",
-     "shared_from": "mice_shared/heads/head_front.png",
-     "library_name": "head_front",
-     "size": [
-      106,
-      80
-     ],
      "sheet_box": {
-      "x": -16,
-      "y": -66,
-      "w": 106,
-      "h": 80
+      "x": 799,
+      "y": 74,
+      "w": 114,
+      "h": 95
+     },
+     "size": [
+      114,
+      95
+     ],
+     "ink_bbox": {
+      "x0": 801,
+      "y0": 76,
+      "x1": 912,
+      "y1": 166
      },
      "rest_offset_from_sheet": {
       "dx": 0.0,
@@ -75,187 +218,75 @@
      },
      "flip_x": false,
      "optional_spare": false,
-     "fused": "ears are one drawing with the head",
+     "fused": "ears, hat, whiskers are part of the head drawing",
+     "closed_end": "chin line",
      "joint_local": {
-      "x": 52.0,
-      "y": 69.0
+      "x": 70.0,
+      "y": 85.0
+     },
+     "z": 4,
+     "rest_joint_sheet": {
+      "x": 869.0,
+      "y": 159.0
+     },
+     "attach_in_parent_local": {
+      "x": 46.0,
+      "y": 7.0
+     }
+    },
+    "ticks": {
+     "file": "parts/front_ticks.png",
+     "kind": "mark",
+     "parent": "head",
+     "sheet_box": {
+      "x": 824,
+      "y": 41,
+      "w": 59,
+      "h": 29
+     },
+     "size": [
+      59,
+      29
+     ],
+     "ink_bbox": {
+      "x0": 826,
+      "y0": 43,
+      "x1": 880,
+      "y1": 67
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "excitement ticks above the head, separate marks in the game drawing",
+     "joint_local": {
+      "x": 29.0,
+      "y": 23.0
      },
      "z": 5,
      "rest_joint_sheet": {
-      "x": 36.0,
-      "y": 3.0
+      "x": 853.0,
+      "y": 64.0
      },
      "attach_in_parent_local": {
-      "x": 36.0,
-      "y": 3.0
-     }
-    },
-    "legs": {
-     "file": "parts/legs.png",
-     "kind": "legs",
-     "parent": "body",
-     "shared_from": "mice_shared/legs/shorts_white.png",
-     "library_name": "shorts_white",
-     "size": [
-      53,
-      54
-     ],
-     "sheet_box": {
-      "x": 10,
-      "y": 53,
-      "w": 53,
-      "h": 54
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "fused": "both legs are one drawing on the modular sheet",
-     "joint_local": {
-      "x": 26.5,
-      "y": 5.0
-     },
-     "z": 1,
-     "rest_joint_sheet": {
-      "x": 36.5,
-      "y": 58.0
-     },
-     "attach_in_parent_local": {
-      "x": 36.5,
-      "y": 58.0
-     }
-    },
-    "shoe_left": {
-     "file": "parts/shoe_left.png",
-     "kind": "foot",
-     "parent": "legs",
-     "shared_from": "mice_shared/shoes/shoe_brown_l.png",
-     "library_name": "shoe_brown_l",
-     "size": [
-      38,
-      36
-     ],
-     "sheet_box": {
-      "x": 4,
-      "y": 98,
-      "w": 38,
-      "h": 36
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 18.5,
-      "y": 5.0
-     },
-     "z": 2,
-     "rest_joint_sheet": {
-      "x": 22.5,
-      "y": 103.0
-     },
-     "attach_in_parent_local": {
-      "x": 12.5,
-      "y": 50.0
-     }
-    },
-    "shoe_right": {
-     "file": "parts/shoe_right.png",
-     "kind": "foot",
-     "parent": "legs",
-     "shared_from": "mice_shared/shoes/shoe_brown_r.png",
-     "library_name": "shoe_brown_r",
-     "size": [
-      37,
-      36
-     ],
-     "sheet_box": {
-      "x": 33,
-      "y": 98,
-      "w": 37,
-      "h": 36
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 18.0,
-      "y": 5.0
-     },
-     "z": 3,
-     "rest_joint_sheet": {
-      "x": 51.0,
-      "y": 103.0
-     },
-     "attach_in_parent_local": {
-      "x": 41.0,
-      "y": 50.0
-     }
-    },
-    "tail": {
-     "file": "parts/tail.png",
-     "kind": "tail",
-     "parent": "body",
-     "shared_from": "mice_shared/base/base_tail.png",
-     "library_name": "base_tail",
-     "size": [
-      67,
-      87
-     ],
-     "sheet_box": {
-      "x": -50,
-      "y": -24,
-      "w": 67,
-      "h": 87
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "note": "root = lower right end, tucked behind the body",
-     "joint_local": {
-      "x": 61.0,
-      "y": 81.0
-     },
-     "z": 0,
-     "rest_joint_sheet": {
-      "x": 11.0,
-      "y": 57.0
-     },
-     "attach_in_parent_local": {
-      "x": 11.0,
-      "y": 57.0
+      "x": 54.0,
+      "y": -10.0
      }
     }
    },
    "draw_order": [
     "tail",
-    "legs",
-    "shoe_left",
-    "shoe_right",
+    "leg_left",
+    "leg_right",
     "body",
-    "head"
-   ],
-   "rigidity": "arms are part of the outfit drawing"
+    "head",
+    "ticks"
+   ]
   }
  },
- "missing_pieces": [
-  "head mirror (doctor's headband with reflector)",
-  "stethoscope / clipboard"
- ],
- "mismatch_with_game_drawing": [
-  "lab coat is the scientist's on the modular sheet; the game draws the same white coat on both"
- ],
  "defects": [
-  "front view only: the modular sheet has no side or back outfits (it has three-quarter and back heads only)"
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
  ]
 }

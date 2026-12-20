@@ -1,0 +1,485 @@
+{
+ "character": "artist",
+ "key": 53,
+ "game_name": "Artist",
+ "build": "MODULAR first pass: pieces from the owner's modular mouse sheet, placed by rule; not tuned per mouse",
+ "source": {
+  "sheet": "/mnt/user-data/uploads/9f219bd0-image.png",
+  "library": "/tmp/map/agent_parts3/mice_shared/manifest.json"
+ },
+ "unit_scale": {
+  "standing_height_px": 219,
+  "note": "sheet_box here is the rest position in a local frame (body top-left = 0,0); pieces are native size, untouched"
+ },
+ "conventions": {
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "z": "draw order, 0 = back",
+  "optional": "arm, hand and face variants are in mice_shared (see manifest animation_use)"
+ },
+ "views": {
+  "front": {
+   "parts": {
+    "body": {
+     "file": "parts/body.png",
+     "kind": "body",
+     "parent": null,
+     "shared_from": "mice_shared/torsos/painter_apron.png",
+     "library_name": "painter_apron",
+     "size": [
+      65,
+      69
+     ],
+     "sheet_box": {
+      "x": 0,
+      "y": 0,
+      "w": 65,
+      "h": 69
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "outfit piece",
+     "joint_local": {
+      "x": 32.0,
+      "y": 63.0
+     },
+     "z": 6,
+     "rest_joint_sheet": {
+      "x": 32.0,
+      "y": 63.0
+     },
+     "attach_in_parent_local": null
+    },
+    "head": {
+     "file": "parts/head.png",
+     "kind": "head",
+     "parent": "body",
+     "shared_from": "mice_shared/heads/head_front.png",
+     "library_name": "head_front",
+     "size": [
+      106,
+      80
+     ],
+     "sheet_box": {
+      "x": -20,
+      "y": -66,
+      "w": 106,
+      "h": 80
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "ears are one drawing with the head",
+     "joint_local": {
+      "x": 52.0,
+      "y": 69.0
+     },
+     "z": 9,
+     "rest_joint_sheet": {
+      "x": 32.0,
+      "y": 3.0
+     },
+     "attach_in_parent_local": {
+      "x": 32.0,
+      "y": 3.0
+     }
+    },
+    "hat": {
+     "file": "parts/hat.png",
+     "kind": "hat",
+     "parent": "head",
+     "shared_from": "mice_shared/head_accessories/cap_side.png",
+     "library_name": "cap_side",
+     "size": [
+      76,
+      50
+     ],
+     "sheet_box": {
+      "x": -6,
+      "y": -83,
+      "w": 76,
+      "h": 50
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "placed by eye from the game drawing (first pass)",
+     "joint_local": {
+      "x": 37.5,
+      "y": 43.0
+     },
+     "z": 10,
+     "rest_joint_sheet": {
+      "x": 31.5,
+      "y": -40.0
+     },
+     "attach_in_parent_local": {
+      "x": 51.5,
+      "y": 26.0
+     }
+    },
+    "legs": {
+     "file": "parts/legs.png",
+     "kind": "legs",
+     "parent": "body",
+     "shared_from": "mice_shared/legs/shorts_white.png",
+     "library_name": "shorts_white",
+     "size": [
+      53,
+      54
+     ],
+     "sheet_box": {
+      "x": 6,
+      "y": 55,
+      "w": 53,
+      "h": 54
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "both legs are one drawing on the modular sheet",
+     "joint_local": {
+      "x": 26.5,
+      "y": 5.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 32.5,
+      "y": 60.0
+     },
+     "attach_in_parent_local": {
+      "x": 32.5,
+      "y": 60.0
+     }
+    },
+    "shoe_left": {
+     "file": "parts/shoe_left.png",
+     "kind": "foot",
+     "parent": "legs",
+     "shared_from": "mice_shared/shoes/shoe_brown_l.png",
+     "library_name": "shoe_brown_l",
+     "size": [
+      38,
+      36
+     ],
+     "sheet_box": {
+      "x": 0,
+      "y": 100,
+      "w": 38,
+      "h": 36
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "joint_local": {
+      "x": 18.5,
+      "y": 5.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 18.5,
+      "y": 105.0
+     },
+     "attach_in_parent_local": {
+      "x": 12.5,
+      "y": 50.0
+     }
+    },
+    "shoe_right": {
+     "file": "parts/shoe_right.png",
+     "kind": "foot",
+     "parent": "legs",
+     "shared_from": "mice_shared/shoes/shoe_brown_r.png",
+     "library_name": "shoe_brown_r",
+     "size": [
+      37,
+      36
+     ],
+     "sheet_box": {
+      "x": 29,
+      "y": 100,
+      "w": 37,
+      "h": 36
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "joint_local": {
+      "x": 18.0,
+      "y": 5.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 47.0,
+      "y": 105.0
+     },
+     "attach_in_parent_local": {
+      "x": 41.0,
+      "y": 50.0
+     }
+    },
+    "arm_left": {
+     "file": "parts/arm_left.png",
+     "kind": "arm",
+     "parent": "body",
+     "shared_from": "mice_shared/base/base_arm_left.png",
+     "library_name": "base_arm_left",
+     "size": [
+      39,
+      49
+     ],
+     "sheet_box": {
+      "x": -29,
+      "y": 3,
+      "w": 39,
+      "h": 49
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "joint_local": {
+      "x": 19.5,
+      "y": 5.0
+     },
+     "z": 4,
+     "rest_joint_sheet": {
+      "x": -9.5,
+      "y": 8.0
+     },
+     "attach_in_parent_local": {
+      "x": -9.5,
+      "y": 8.0
+     }
+    },
+    "hand_left": {
+     "file": "parts/hand_left.png",
+     "kind": "hand",
+     "parent": "arm_left",
+     "shared_from": "mice_shared/base/base_hand_left.png",
+     "library_name": "base_hand_left",
+     "size": [
+      37,
+      37
+     ],
+     "sheet_box": {
+      "x": -40,
+      "y": 41,
+      "w": 37,
+      "h": 37
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "joint_local": {
+      "x": 18.0,
+      "y": 5.0
+     },
+     "z": 7,
+     "rest_joint_sheet": {
+      "x": -22.0,
+      "y": 46.0
+     },
+     "attach_in_parent_local": {
+      "x": 7.0,
+      "y": 43.0
+     }
+    },
+    "arm_right": {
+     "file": "parts/arm_right.png",
+     "kind": "arm",
+     "parent": "body",
+     "shared_from": "mice_shared/base/base_arm_right.png",
+     "library_name": "base_arm_right",
+     "size": [
+      39,
+      49
+     ],
+     "sheet_box": {
+      "x": 55,
+      "y": 3,
+      "w": 39,
+      "h": 49
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "joint_local": {
+      "x": 19.0,
+      "y": 5.0
+     },
+     "z": 5,
+     "rest_joint_sheet": {
+      "x": 74.0,
+      "y": 8.0
+     },
+     "attach_in_parent_local": {
+      "x": 74.0,
+      "y": 8.0
+     }
+    },
+    "hand_right": {
+     "file": "parts/hand_right.png",
+     "kind": "hand",
+     "parent": "arm_right",
+     "shared_from": "mice_shared/base/base_hand_right.png",
+     "library_name": "base_hand_right",
+     "size": [
+      37,
+      36
+     ],
+     "sheet_box": {
+      "x": 69,
+      "y": 41,
+      "w": 37,
+      "h": 36
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "joint_local": {
+      "x": 18.0,
+      "y": 5.0
+     },
+     "z": 8,
+     "rest_joint_sheet": {
+      "x": 87.0,
+      "y": 46.0
+     },
+     "attach_in_parent_local": {
+      "x": 32.0,
+      "y": 43.0
+     }
+    },
+    "tail": {
+     "file": "parts/tail.png",
+     "kind": "tail",
+     "parent": "body",
+     "shared_from": "mice_shared/base/base_tail.png",
+     "library_name": "base_tail",
+     "size": [
+      67,
+      87
+     ],
+     "sheet_box": {
+      "x": -50,
+      "y": -22,
+      "w": 67,
+      "h": 87
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 61.0,
+      "y": 81.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 11.0,
+      "y": 59.0
+     },
+     "attach_in_parent_local": {
+      "x": 11.0,
+      "y": 59.0
+     }
+    },
+    "prop": {
+     "file": "parts/prop.png",
+     "kind": "prop",
+     "parent": "hand_right",
+     "shared_from": "mice_shared/props/brush.png",
+     "library_name": "brush",
+     "size": [
+      45,
+      65
+     ],
+     "sheet_box": {
+      "x": 56,
+      "y": 19,
+      "w": 45,
+      "h": 65
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "held at screen-right hand; placed by eye (first pass)",
+     "joint_local": {
+      "x": 22.0,
+      "y": 59.0
+     },
+     "z": 11,
+     "rest_joint_sheet": {
+      "x": 78.0,
+      "y": 78.0
+     },
+     "attach_in_parent_local": {
+      "x": 9.0,
+      "y": 37.0
+     }
+    }
+   },
+   "draw_order": [
+    "tail",
+    "legs",
+    "shoe_left",
+    "shoe_right",
+    "arm_left",
+    "arm_right",
+    "body",
+    "hand_left",
+    "hand_right",
+    "head",
+    "hat",
+    "prop"
+   ],
+   "rigidity": "movable"
+  }
+ },
+ "missing_pieces": [
+  "red cap (the sheet's artist wears the orange cap)",
+  "striped shirt under the apron"
+ ],
+ "mismatch_with_game_drawing": [
+  "cap colour: game red, sheet orange"
+ ],
+ "defects": [
+  "front view only: the modular sheet has no side or back outfits (it has three-quarter and back heads only)"
+ ]
+}

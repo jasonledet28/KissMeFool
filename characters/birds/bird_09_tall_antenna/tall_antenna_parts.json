@@ -1,0 +1,243 @@
+{
+ "character": "tall_antenna",
+ "bird_index": 9,
+ "game_name": "bird 9",
+ "view": "side",
+ "status": "full",
+ "standing_height_px": 235.0,
+ "source": "/mnt/user-data/uploads/4fcce747-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "head": "bob",
+  "wing": true,
+  "peck": true,
+  "fly": "wing_flap"
+ },
+ "one_piece": false,
+ "facing": "front",
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG (for flip_x parts: of the flipped image)",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched",
+  "game_scale": "today's bird plane is 0.6 world units for a 256 px cell; the sheet's tallest bird (bird 0, 244 px) should stand as tall as today's bird 0 sprite, so 1 sheet px = 0.00234 world units for all 20 (keeps their relative sizes as drawn)"
+ },
+ "world_height": 0.5508,
+ "motion": {
+  "leg_lift_px": 9,
+  "head_peck_deg": 12,
+  "head_bob_px": 3,
+  "wing_raise_deg": {
+   "wing_left": 28,
+   "wing_right": -28
+  },
+  "whole_bird_peck": null,
+  "note": "angles are clockwise-positive in image space (y down), about joint_local; these are the values of the pose test"
+ },
+ "draw_order": [
+  "leg_left",
+  "leg_right",
+  "head",
+  "antennae",
+  "body",
+  "wing_left",
+  "wing_right"
+ ],
+ "notes": [
+  "neck is an open cut at the base",
+  "wing arcs as drawn, not mirrored"
+ ],
+ "parts": {
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 974,
+    "y": 211,
+    "w": 28,
+    "h": 55
+   },
+   "size": [
+    28,
+    55
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 15.5,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "leg_right": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 997,
+    "y": 211,
+    "w": 28,
+    "h": 55
+   },
+   "size": [
+    28,
+    55
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 11.5,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": "leg_left",
+   "note": "the leg_left drawing mirrored (flip_x); sheet_box is its rest position; joint_local is in the flipped image"
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 974,
+    "y": 54,
+    "w": 50,
+    "h": 112
+   },
+   "size": [
+    50,
+    112
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 26.0,
+    "y": 103.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "head and long neck in one piece"
+  },
+  "antennae": {
+   "file": "parts/antennae.png",
+   "kind": "accessory",
+   "sheet_box": {
+    "x": 970,
+    "y": 28,
+    "w": 58,
+    "h": 35
+   },
+   "size": [
+    58,
+    35
+   ],
+   "parent": "head",
+   "z": 3,
+   "joint_local": {
+    "x": 30.0,
+    "y": 31.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 971,
+    "y": 154,
+    "w": 57,
+    "h": 69
+   },
+   "size": [
+    57,
+    69
+   ],
+   "parent": null,
+   "z": 4,
+   "joint_local": {
+    "x": 28.0,
+    "y": 64.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "wing_left": {
+   "file": "parts/wing_left.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 971,
+    "y": 163,
+    "w": 24,
+    "h": 40
+   },
+   "size": [
+    24,
+    40
+   ],
+   "parent": "body",
+   "z": 5,
+   "joint_local": {
+    "x": 13.0,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "wing_right": {
+   "file": "parts/wing_right.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 1007,
+    "y": 165,
+    "w": 21,
+    "h": 34
+   },
+   "size": [
+    21,
+    34
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 7.0,
+    "y": 4.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "id": "39_musician_side",
+ "spec": 1,
+ "atlas": {
+  "file": "more_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 58.0,
+ "height": 215.0,
+ "bounds": [
+  -68.5,
+  -160.0,
+  43.5,
+  61.0
+ ],
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "leg_len": 58.0,
+ "ankle_len": 58.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1286,
+    731,
+    43,
+    70
+   ],
+   "pivot": [
+    36.0,
+    63.0
+   ],
+   "parent": "body",
+   "attach": [
+    17.0,
+    70.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    744,
+    734,
+    36,
+    67
+   ],
+   "pivot": [
+    18.0,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    27.0,
+    79.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    572,
+    737,
+    35,
+    67
+   ],
+   "pivot": [
+    16.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    63.5,
+    79.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    1266,
+    640,
+    87,
+    87
+   ],
+   "pivot": [
+    43.5,
+    79.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    258,
+    266,
+    108,
+    100
+   ],
+   "pivot": [
+    53.5,
+    86.0
+   ],
+   "parent": "body",
+   "attach": [
+    28.5,
+    5.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "tail": "tail",
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

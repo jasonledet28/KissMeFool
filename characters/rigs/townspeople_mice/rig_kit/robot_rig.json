@@ -1,0 +1,519 @@
+{
+ "id": "robot",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas_kit.png",
+  "w": 1024,
+  "h": 1024
+ },
+ "ground_y": 87.0,
+ "height": 250.0,
+ "bounds": [
+  -64.5,
+  -167.0,
+  65.5,
+  92.0
+ ],
+ "leg_len": 91.0,
+ "ankle_len": 70.0,
+ "parts": {
+  "leg_right": {
+   "uv": [
+    428,
+    525,
+    31,
+    84
+   ],
+   "pivot": [
+    14.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    62.5,
+    80.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    428,
+    525,
+    31,
+    84
+   ],
+   "pivot": [
+    15.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    16.5,
+    80.0
+   ],
+   "z": 1,
+   "flip_x": true
+  },
+  "foot_right": {
+   "uv": [
+    185,
+    906,
+    48,
+    31
+   ],
+   "pivot": [
+    23.0,
+    5.0
+   ],
+   "parent": "leg_right",
+   "attach": [
+    17.0,
+    76.0
+   ],
+   "z": 2
+  },
+  "foot_left": {
+   "uv": [
+    185,
+    906,
+    48,
+    31
+   ],
+   "pivot": [
+    24.0,
+    5.0
+   ],
+   "parent": "leg_left",
+   "attach": [
+    13.0,
+    76.0
+   ],
+   "z": 3,
+   "flip_x": true
+  },
+  "hand_right": {
+   "uv": [
+    80,
+    906,
+    39,
+    34
+   ],
+   "pivot": [
+    19.0,
+    7.0
+   ],
+   "parent": "arm_right",
+   "attach": [
+    26.0,
+    67.0
+   ],
+   "z": 4
+  },
+  "hand_left": {
+   "uv": [
+    80,
+    906,
+    39,
+    34
+   ],
+   "pivot": [
+    19.0,
+    7.0
+   ],
+   "parent": "arm_left",
+   "attach": [
+    12.0,
+    67.0
+   ],
+   "z": 5,
+   "flip_x": true
+  },
+  "arm_right": {
+   "uv": [
+    369,
+    616,
+    39,
+    77
+   ],
+   "pivot": [
+    11.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    70.5,
+    12.0
+   ],
+   "z": 6
+  },
+  "arm_left": {
+   "uv": [
+    369,
+    616,
+    39,
+    77
+   ],
+   "pivot": [
+    26.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    8.5,
+    12.0
+   ],
+   "z": 7,
+   "flip_x": true
+  },
+  "head": {
+   "uv": [
+    193,
+    704,
+    78,
+    72
+   ],
+   "pivot": [
+    38.5,
+    63.0
+   ],
+   "parent": "body",
+   "attach": [
+    38.5,
+    10.0
+   ],
+   "z": 8
+  },
+  "body": {
+   "uv": [
+    292,
+    327,
+    80,
+    92
+   ],
+   "pivot": [
+    39.5,
+    84.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 9
+  },
+  "antenna": {
+   "uv": [
+    453,
+    850,
+    49,
+    38
+   ],
+   "pivot": [
+    24.0,
+    31.0
+   ],
+   "parent": "head",
+   "attach": [
+    39.0,
+    1.0
+   ],
+   "z": 10
+  },
+  "k_em_exclaim": {
+   "uv": [
+    618,
+    0,
+    31,
+    61
+   ],
+   "pivot": [
+    15.5,
+    30.25
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 11,
+   "k": 0.9
+  },
+  "k_em_question": {
+   "uv": [
+    653,
+    0,
+    38,
+    58
+   ],
+   "pivot": [
+    18.75,
+    29.0
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 12,
+   "k": 0.9
+  },
+  "k_em_heart": {
+   "uv": [
+    624,
+    86,
+    47,
+    44
+   ],
+   "pivot": [
+    23.5,
+    22.0
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 13,
+   "k": 0.9
+  },
+  "k_em_star": {
+   "uv": [
+    695,
+    0,
+    55,
+    54
+   ],
+   "pivot": [
+    27.5,
+    26.75
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 14,
+   "k": 0.9
+  },
+  "k_em_zzz": {
+   "uv": [
+    675,
+    86,
+    57,
+    40
+   ],
+   "pivot": [
+    28.25,
+    19.75
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 15,
+   "k": 0.9
+  },
+  "k_em_drops": {
+   "uv": [
+    817,
+    0,
+    50,
+    53
+   ],
+   "pivot": [
+    25.0,
+    26.5
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 16,
+   "k": 0.9
+  },
+  "k_em_burst": {
+   "uv": [
+    791,
+    86,
+    54,
+    36
+   ],
+   "pivot": [
+    27.0,
+    18.0
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 17,
+   "k": 0.9
+  },
+  "k_em_puff": {
+   "uv": [
+    754,
+    0,
+    59,
+    54
+   ],
+   "pivot": [
+    29.25,
+    27.0
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 18,
+   "k": 0.9
+  },
+  "k_em_swoosh": {
+   "uv": [
+    736,
+    86,
+    51,
+    38
+   ],
+   "pivot": [
+    25.5,
+    19.0
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 19,
+   "k": 0.9
+  },
+  "k_em_speed_lines": {
+   "uv": [
+    849,
+    86,
+    38,
+    33
+   ],
+   "pivot": [
+    19.0,
+    16.25
+   ],
+   "parent": "head",
+   "attach": [
+    93.0,
+    -34.0
+   ],
+   "z": 20,
+   "k": 0.9
+  }
+ },
+ "roles": {
+  "legR": "leg_right",
+  "legL": "leg_left",
+  "footR": "foot_right",
+  "footL": "foot_left",
+  "handR": "hand_right",
+  "handL": "hand_left",
+  "armR": "arm_right",
+  "armL": "arm_left",
+  "head": "head",
+  "body": "body"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "leg_right",
+    "leg_left",
+    "foot_right",
+    "foot_left",
+    "hand_right",
+    "hand_left",
+    "arm_right",
+    "arm_left",
+    "head",
+    "body",
+    "antenna",
+    "k_em_exclaim",
+    "k_em_question",
+    "k_em_heart",
+    "k_em_star",
+    "k_em_zzz",
+    "k_em_drops",
+    "k_em_burst",
+    "k_em_puff",
+    "k_em_swoosh",
+    "k_em_speed_lines"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "leg_right",
+    "leg_left",
+    "foot_right",
+    "foot_left",
+    "hand_right",
+    "hand_left",
+    "arm_right",
+    "arm_left",
+    "head",
+    "body",
+    "antenna",
+    "k_em_exclaim",
+    "k_em_question",
+    "k_em_heart",
+    "k_em_star",
+    "k_em_zzz",
+    "k_em_drops",
+    "k_em_burst",
+    "k_em_puff",
+    "k_em_swoosh",
+    "k_em_speed_lines"
+   ]
+  },
+  "back": null
+ },
+ "kit": {
+  "emotes": [
+   "exclaim",
+   "question",
+   "heart",
+   "star",
+   "zzz",
+   "drops",
+   "burst",
+   "puff",
+   "swoosh",
+   "speed_lines"
+  ],
+  "em_hide": 70.0
+ }
+}

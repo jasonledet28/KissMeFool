@@ -11,7 +11,7 @@
   "note": "owner's 3-view mouse parts sheet; parts cut at native size, pixels untouched"
  },
  "unit_scale": {
-  "standing_height_px": 211,
+  "standing_height_px": 208,
   "note": "scale the whole rig by game_height / standing_height_px; pixels are untouched"
  },
  "conventions": {
@@ -123,7 +123,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -17.0
+      "dy": -19.0
      },
      "ink_bbox": {
       "x0": 1317,
@@ -142,11 +142,11 @@
      "z": 1,
      "rest_joint_sheet": {
       "x": 1332.5,
-      "y": 265.0
+      "y": 263.0
      },
      "attach_in_parent_local": {
       "x": 29.5,
-      "y": 88.0
+      "y": 86.0
      }
     },
     "leg_right": {
@@ -165,7 +165,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -16.0
+      "dy": -19.0
      },
      "ink_bbox": {
       "x0": 1357,
@@ -184,11 +184,11 @@
      "z": 2,
      "rest_joint_sheet": {
       "x": 1372.5,
-      "y": 265.0
+      "y": 262.0
      },
      "attach_in_parent_local": {
       "x": 69.5,
-      "y": 88.0
+      "y": 85.0
      }
     },
     "tail": {
@@ -206,8 +206,8 @@
      ],
      "parent": "body",
      "rest_offset_from_sheet": {
-      "dx": 7.0,
-      "dy": -31.0
+      "dx": 14.0,
+      "dy": -35.0
      },
      "ink_bbox": {
       "x0": 1275,
@@ -225,12 +225,12 @@
      },
      "z": 0,
      "rest_joint_sheet": {
-      "x": 1318.0,
-      "y": 259.0
+      "x": 1325.0,
+      "y": 255.0
      },
      "attach_in_parent_local": {
-      "x": 15.0,
-      "y": 82.0
+      "x": 22.0,
+      "y": 78.0
      }
     }
    },
@@ -241,8 +241,9 @@
     "body",
     "head"
    ],
-   "standing_height_px": 211,
-   "rigidity": "partly rigid: arms are part of the body drawing"
+   "standing_height_px": 208,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   },
   "side": {
    "parts": {
@@ -278,7 +279,7 @@
       "x": 43.0,
       "y": 88.0
      },
-     "z": 2,
+     "z": 3,
      "rest_joint_sheet": {
       "x": 1475.0,
       "y": 265.0
@@ -317,7 +318,7 @@
       "x": 54.0,
       "y": 82.0
      },
-     "z": 3,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 1477.0,
       "y": 182.0
@@ -343,7 +344,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -16.0
+      "dy": -18.0
      },
      "ink_bbox": {
       "x0": 1442,
@@ -359,14 +360,14 @@
       "x": 17.5,
       "y": 6.0
      },
-     "z": 0,
+     "z": 1,
      "rest_joint_sheet": {
       "x": 1456.5,
-      "y": 266.0
+      "y": 264.0
      },
      "attach_in_parent_local": {
       "x": 24.5,
-      "y": 89.0
+      "y": 87.0
      }
     },
     "leg_right": {
@@ -385,7 +386,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -17.0
+      "dy": -19.0
      },
      "ink_bbox": {
       "x0": 1479,
@@ -401,25 +402,70 @@
       "x": 18.5,
       "y": 7.0
      },
-     "z": 1,
+     "z": 2,
      "rest_joint_sheet": {
       "x": 1494.5,
-      "y": 266.0
+      "y": 264.0
      },
      "attach_in_parent_local": {
       "x": 62.5,
-      "y": 89.0
+      "y": 87.0
+     }
+    },
+    "tail": {
+     "file": "parts/side_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 1272,
+      "y": 229,
+      "w": 46,
+      "h": 68
+     },
+     "size": [
+      46,
+      68
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 140.0,
+      "dy": -34.0
+     },
+     "ink_bbox": {
+      "x0": 1275,
+      "y0": 232,
+      "x1": 1314,
+      "y1": 293
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "derived": "the sheet draws the tail once (front view); the same drawing is reused here",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 39.0,
+      "y": 61.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1451.0,
+      "y": 256.0
+     },
+     "attach_in_parent_local": {
+      "x": 19.0,
+      "y": 79.0
      }
     }
    },
    "draw_order": [
+    "tail",
     "leg_left",
     "leg_right",
     "body",
     "head"
    ],
-   "standing_height_px": 205,
-   "rigidity": "partly rigid: arms are part of the body drawing"
+   "standing_height_px": 203,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   },
   "back": {
    "parts": {
@@ -455,7 +501,7 @@
       "x": 43.0,
       "y": 87.0
      },
-     "z": 2,
+     "z": 3,
      "rest_joint_sheet": {
       "x": 1600.0,
       "y": 263.0
@@ -494,7 +540,7 @@
       "x": 62.5,
       "y": 78.0
      },
-     "z": 3,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 1598.5,
       "y": 180.0
@@ -520,7 +566,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -17.0
+      "dy": -19.0
      },
      "ink_bbox": {
       "x0": 1568,
@@ -536,14 +582,14 @@
       "x": 17.0,
       "y": 6.0
      },
-     "z": 0,
+     "z": 1,
      "rest_joint_sheet": {
       "x": 1582.0,
-      "y": 264.0
+      "y": 262.0
      },
      "attach_in_parent_local": {
       "x": 25.0,
-      "y": 88.0
+      "y": 86.0
      }
     },
     "leg_right": {
@@ -562,7 +608,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -17.0
+      "dy": -19.0
      },
      "ink_bbox": {
       "x0": 1604,
@@ -578,25 +624,70 @@
       "x": 17.0,
       "y": 6.0
      },
-     "z": 1,
+     "z": 2,
      "rest_joint_sheet": {
       "x": 1618.0,
-      "y": 264.0
+      "y": 262.0
      },
      "attach_in_parent_local": {
       "x": 61.0,
-      "y": 88.0
+      "y": 86.0
+     }
+    },
+    "tail": {
+     "file": "parts/back_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 1272,
+      "y": 229,
+      "w": 46,
+      "h": 68
+     },
+     "size": [
+      46,
+      68
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 264.0,
+      "dy": -36.0
+     },
+     "ink_bbox": {
+      "x0": 1275,
+      "y0": 232,
+      "x1": 1314,
+      "y1": 293
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "derived": "the sheet draws the tail once (front view); the same drawing is reused here",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 39.0,
+      "y": 61.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1575.0,
+      "y": 254.0
+     },
+     "attach_in_parent_local": {
+      "x": 18.0,
+      "y": 78.0
      }
     }
    },
    "draw_order": [
+    "tail",
     "leg_left",
     "leg_right",
     "body",
     "head"
    ],
-   "standing_height_px": 200,
-   "rigidity": "partly rigid: arms are part of the body drawing"
+   "standing_height_px": 198,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   }
  },
  "optional_parts": {

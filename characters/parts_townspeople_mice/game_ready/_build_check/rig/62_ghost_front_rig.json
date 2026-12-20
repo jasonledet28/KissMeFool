@@ -1,0 +1,101 @@
+{
+ "id": "62_ghost_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 117.0,
+ "height": 189.0,
+ "bounds": [
+  -62.5,
+  -74.0,
+  62.5,
+  119.0
+ ],
+ "leg_len": 0.0,
+ "float": true,
+ "parts": {
+  "body": {
+   "uv": [
+    363,
+    0,
+    125,
+    152
+   ],
+   "pivot": [
+    62.5,
+    33.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 0
+  },
+  "ticks": {
+   "uv": [
+    0,
+    972,
+    56,
+    32
+   ],
+   "pivot": [
+    28.0,
+    7.0
+   ],
+   "parent": "body",
+   "attach": [
+    45.0,
+    -34.0
+   ],
+   "z": 1
+  }
+ },
+ "roles": {
+  "body": "body"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "body",
+    "ticks"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "body",
+    "ticks"
+   ]
+  },
+  "back": null
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "id": "45_doctor_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 12.0,
+ "height": 208.0,
+ "bounds": [
+  -68.0,
+  -198.0,
+  48.0,
+  14.0
+ ],
+ "leg_len": 9.0,
+ "ankle_len": 9.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    369,
+    838,
+    43,
+    66
+   ],
+   "pivot": [
+    38.5,
+    60.5
+   ],
+   "parent": "body",
+   "attach": [
+    12.5,
+    77.5
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    1602,
+    972,
+    25,
+    19
+   ],
+   "pivot": [
+    12.0,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    34.0,
+    90.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    1631,
+    972,
+    27,
+    19
+   ],
+   "pivot": [
+    13.0,
+    14.0
+   ],
+   "parent": "body",
+   "attach": [
+    63.0,
+    96.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    1206,
+    557,
+    85,
+    93
+   ],
+   "pivot": [
+    42.0,
+    87.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    0,
+    557,
+    114,
+    95
+   ],
+   "pivot": [
+    70.0,
+    85.0
+   ],
+   "parent": "body",
+   "attach": [
+    46.0,
+    7.0
+   ],
+   "z": 4
+  },
+  "ticks": {
+   "uv": [
+    1100,
+    972,
+    59,
+    29
+   ],
+   "pivot": [
+    29.0,
+    23.0
+   ],
+   "parent": "head",
+   "attach": [
+    54.0,
+    -10.0
+   ],
+   "z": 5
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ]
+  },
+  "back": null
+ }
+}

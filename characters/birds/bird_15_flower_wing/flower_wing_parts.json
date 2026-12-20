@@ -1,0 +1,186 @@
+{
+ "character": "flower_wing",
+ "bird_index": 15,
+ "game_name": "bird 15",
+ "view": "side",
+ "status": "full",
+ "standing_height_px": 156.0,
+ "source": "/mnt/user-data/uploads/4fcce747-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "head": "bob",
+  "wing": true,
+  "peck": true,
+  "fly": "wing_flap"
+ },
+ "one_piece": false,
+ "facing": "left",
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG (for flip_x parts: of the flipped image)",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched",
+  "game_scale": "today's bird plane is 0.6 world units for a 256 px cell; the sheet's tallest bird (bird 0, 244 px) should stand as tall as today's bird 0 sprite, so 1 sheet px = 0.00234 world units for all 20 (keeps their relative sizes as drawn)"
+ },
+ "world_height": 0.3656,
+ "motion": {
+  "leg_lift_px": 9,
+  "head_peck_deg": -12,
+  "head_bob_px": 3,
+  "wing_raise_deg": {
+   "wing": 28
+  },
+  "whole_bird_peck": null,
+  "note": "angles are clockwise-positive in image space (y down), about joint_local; these are the values of the pose test"
+ },
+ "draw_order": [
+  "leg_left",
+  "leg_right",
+  "head",
+  "body",
+  "wing"
+ ],
+ "notes": [
+  "the movable 'wing' is the closed chest patch; the flowered wing cannot be separated without drawing its hidden edge"
+ ],
+ "parts": {
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1602,
+    "y": 215,
+    "w": 29,
+    "h": 51
+   },
+   "size": [
+    29,
+    51
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 16.0,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "leg_right": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1626,
+    "y": 215,
+    "w": 29,
+    "h": 51
+   },
+   "size": [
+    29,
+    51
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 12.0,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": "leg_left",
+   "note": "the leg_left drawing mirrored (flip_x); sheet_box is its rest position; joint_local is in the flipped image"
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 1579,
+    "y": 106,
+    "w": 85,
+    "h": 59
+   },
+   "size": [
+    85,
+    59
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 61.0,
+    "y": 50.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "head with the beak and the back tuft"
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1587,
+    "y": 153,
+    "w": 84,
+    "h": 74
+   },
+   "size": [
+    84,
+    74
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 41.0,
+    "y": 69.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "wing": {
+   "file": "parts/wing.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 1587,
+    "y": 153,
+    "w": 33,
+    "h": 50
+   },
+   "size": [
+    33,
+    50
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 17.0,
+    "y": 12.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "the closed patch at the chest; the flowered wing and tail feathers are one drawing with the body"
+  }
+ }
+}

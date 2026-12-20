@@ -1,0 +1,122 @@
+{
+ "id": "37_king_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 4.0,
+ "height": 223.0,
+ "bounds": [
+  -92.0,
+  -222.0,
+  83.0,
+  7.0
+ ],
+ "leg_len": 0.0,
+ "float": true,
+ "parts": {
+  "tail": {
+   "uv": [
+    1767,
+    750,
+    28,
+    70
+   ],
+   "pivot": [
+    21.0,
+    64.0
+   ],
+   "parent": "body",
+   "attach": [
+    11.0,
+    114.0
+   ],
+   "z": 0
+  },
+  "body": {
+   "uv": [
+    1033,
+    0,
+    165,
+    130
+   ],
+   "pivot": [
+    82.0,
+    123.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 1
+  },
+  "head": {
+   "uv": [
+    1391,
+    0,
+    130,
+    118
+   ],
+   "pivot": [
+    64.0,
+    104.0
+   ],
+   "parent": "body",
+   "attach": [
+    68.0,
+    5.0
+   ],
+   "z": 2
+  }
+ },
+ "roles": {
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

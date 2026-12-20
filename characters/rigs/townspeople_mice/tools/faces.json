@@ -1,0 +1,12 @@
+{
+ "_note": "name: [left-eye blobs, right-eye blobs, mouth blobs or null]; indices into the head's interior ink blobs (rig/faces_survey.png). Not listed = no face swap: curly_boy (star glasses), one_eye (one ring eye), fish_head (profile, ring eye), house_head (windows), dinosaur (profile, speck eye).",
+ "flower_cloud_girl": [[0], [1], null],
+ "robot_tv": [[0], [1], [2]],
+ "cap_boy": [[0], [1], null],
+ "flower_face": [[1], [0], null],
+ "cloud_cry": [[0], [1], null],
+ "broccoli_head": [[0], [1], null],
+ "monster_horns": [[0], [1], null],
+ "planet_head": [[0], [1], null],
+ "hand_head": [[0], [1], null]
+}

@@ -11,7 +11,7 @@
   "note": "owner's 3-view mouse parts sheet; parts cut at native size, pixels untouched"
  },
  "unit_scale": {
-  "standing_height_px": 194,
+  "standing_height_px": 191,
   "note": "scale the whole rig by game_height / standing_height_px; pixels are untouched"
  },
  "conventions": {
@@ -58,7 +58,7 @@
       "x": 40.5,
       "y": 58.0
      },
-     "z": 2,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 896.5,
       "y": 234.0
@@ -97,7 +97,7 @@
       "x": 59.0,
       "y": 78.0
      },
-     "z": 3,
+     "z": 5,
      "rest_joint_sheet": {
       "x": 890.0,
       "y": 180.0
@@ -107,18 +107,18 @@
       "y": 4.0
      }
     },
-    "legs": {
-     "file": "parts/front_legs.png",
-     "kind": "legs",
+    "shorts": {
+     "file": "parts/front_shorts.png",
+     "kind": "lower",
      "sheet_box": {
-      "x": 869,
-      "y": 254,
-      "w": 71,
-      "h": 71
+      "x": 872,
+      "y": 250,
+      "w": 64,
+      "h": 42
      },
      "size": [
-      71,
-      71
+      64,
+      42
      ],
      "parent": "body",
      "rest_offset_from_sheet": {
@@ -126,27 +126,113 @@
       "dy": -25.0
      },
      "ink_bbox": {
-      "x0": 872,
+      "x0": 875,
       "y0": 256,
+      "x1": 933,
+      "y1": 290
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "open_end": "bottom: straight cut at the shorts hem",
+     "note": "shorts stay with the body",
+     "joint_local": {
+      "x": 32.0,
+      "y": 36.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 904.0,
+      "y": 261.0
+     },
+     "attach_in_parent_local": {
+      "x": 48.0,
+      "y": 85.0
+     }
+    },
+    "leg_left": {
+     "file": "parts/front_leg_left.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 869,
+      "y": 281,
+      "w": 34,
+      "h": 44
+     },
+     "size": [
+      34,
+      44
+     ],
+     "parent": "shorts",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -28.0
+     },
+     "ink_bbox": {
+      "x0": 872,
+      "y0": 286,
+      "x1": 901,
+      "y1": 321
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe",
+     "open_end": "top: straight cut under the shorts hem",
+     "derived": "split from the one-piece legs drawing with a straight cut so it can lift",
+     "joint_local": {
+      "x": 17.5,
+      "y": 9.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 886.5,
+      "y": 262.0
+     },
+     "attach_in_parent_local": {
+      "x": 14.5,
+      "y": 37.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/front_leg_right.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 897,
+      "y": 281,
+      "w": 43,
+      "h": 44
+     },
+     "size": [
+      43,
+      44
+     ],
+     "parent": "shorts",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -28.0
+     },
+     "ink_bbox": {
+      "x0": 898,
+      "y0": 286,
       "x1": 936,
       "y1": 322
      },
      "flip_x": false,
      "optional_spare": false,
-     "fused": "both legs, shorts and shoes are one drawing on the sheet",
-     "closed_end": "all round",
+     "fused": "shoe",
+     "open_end": "top: straight cut under the shorts hem",
+     "derived": "split from the one-piece legs drawing with a straight cut so it can lift",
      "joint_local": {
-      "x": 35.0,
-      "y": 6.0
+      "x": 20.0,
+      "y": 9.0
      },
-     "z": 1,
+     "z": 2,
      "rest_joint_sheet": {
-      "x": 904.0,
-      "y": 235.0
+      "x": 917.0,
+      "y": 262.0
      },
      "attach_in_parent_local": {
-      "x": 48.0,
-      "y": 59.0
+      "x": 45.0,
+      "y": 37.0
      }
     },
     "tail": {
@@ -164,8 +250,8 @@
      ],
      "parent": "body",
      "rest_offset_from_sheet": {
-      "dx": 7.0,
-      "dy": -66.0
+      "dx": 2.0,
+      "dy": -70.0
      },
      "ink_bbox": {
       "x0": 836,
@@ -183,23 +269,26 @@
      },
      "z": 0,
      "rest_joint_sheet": {
-      "x": 872.0,
-      "y": 229.0
+      "x": 867.0,
+      "y": 225.0
      },
      "attach_in_parent_local": {
-      "x": 16.0,
-      "y": 53.0
+      "x": 11.0,
+      "y": 49.0
      }
     }
    },
    "draw_order": [
     "tail",
-    "legs",
+    "leg_left",
+    "leg_right",
+    "shorts",
     "body",
     "head"
    ],
-   "standing_height_px": 194,
-   "rigidity": "partly rigid: arms are part of the body drawing; legs fused"
+   "standing_height_px": 191,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   },
   "side": {
    "parts": {
@@ -235,7 +324,7 @@
       "x": 42.5,
       "y": 77.0
      },
-     "z": 2,
+     "z": 3,
      "rest_joint_sheet": {
       "x": 1049.5,
       "y": 254.0
@@ -274,7 +363,7 @@
       "x": 57.5,
       "y": 83.0
      },
-     "z": 3,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 1030.5,
       "y": 182.0
@@ -300,7 +389,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -19.0
+      "dy": -20.0
      },
      "ink_bbox": {
       "x0": 1017,
@@ -316,14 +405,14 @@
       "x": 16.5,
       "y": 6.0
      },
-     "z": 0,
+     "z": 1,
      "rest_joint_sheet": {
       "x": 1031.5,
-      "y": 255.0
+      "y": 254.0
      },
      "attach_in_parent_local": {
       "x": 24.5,
-      "y": 78.0
+      "y": 77.0
      }
     },
     "leg_right": {
@@ -342,7 +431,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -19.0
+      "dy": -21.0
      },
      "ink_bbox": {
       "x0": 1054,
@@ -358,25 +447,70 @@
       "x": 16.5,
       "y": 6.0
      },
-     "z": 1,
+     "z": 2,
      "rest_joint_sheet": {
       "x": 1068.5,
-      "y": 255.0
+      "y": 253.0
      },
      "attach_in_parent_local": {
       "x": 61.5,
-      "y": 78.0
+      "y": 76.0
+     }
+    },
+    "tail": {
+     "file": "parts/side_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 834,
+      "y": 231,
+      "w": 38,
+      "h": 71
+     },
+     "size": [
+      38,
+      71
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 159.0,
+      "dy": -50.0
+     },
+     "ink_bbox": {
+      "x0": 836,
+      "y0": 234,
+      "x1": 868,
+      "y1": 298
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "derived": "the sheet draws the tail once (front view); the same drawing is reused here",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 31.0,
+      "y": 64.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1024.0,
+      "y": 245.0
+     },
+     "attach_in_parent_local": {
+      "x": 17.0,
+      "y": 68.0
      }
     }
    },
    "draw_order": [
+    "tail",
     "leg_left",
     "leg_right",
     "body",
     "head"
    ],
-   "standing_height_px": 202,
-   "rigidity": "partly rigid: arms are part of the body drawing"
+   "standing_height_px": 201,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   },
   "back": {
    "parts": {
@@ -412,7 +546,7 @@
       "x": 44.0,
       "y": 78.0
      },
-     "z": 2,
+     "z": 3,
      "rest_joint_sheet": {
       "x": 1195.0,
       "y": 246.0
@@ -451,7 +585,7 @@
       "x": 60.5,
       "y": 72.0
      },
-     "z": 3,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 1175.5,
       "y": 172.0
@@ -477,7 +611,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -19.0
+      "dy": -20.0
      },
      "ink_bbox": {
       "x0": 1162,
@@ -493,14 +627,14 @@
       "x": 17.5,
       "y": 6.0
      },
-     "z": 0,
+     "z": 1,
      "rest_joint_sheet": {
       "x": 1176.5,
-      "y": 247.0
+      "y": 246.0
      },
      "attach_in_parent_local": {
       "x": 25.5,
-      "y": 79.0
+      "y": 78.0
      }
     },
     "leg_right": {
@@ -519,7 +653,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -19.0
+      "dy": -20.0
      },
      "ink_bbox": {
       "x0": 1199,
@@ -535,25 +669,70 @@
       "x": 17.5,
       "y": 6.0
      },
-     "z": 1,
+     "z": 2,
      "rest_joint_sheet": {
       "x": 1213.5,
-      "y": 247.0
+      "y": 246.0
      },
      "attach_in_parent_local": {
       "x": 62.5,
-      "y": 79.0
+      "y": 78.0
+     }
+    },
+    "tail": {
+     "file": "parts/back_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 834,
+      "y": 231,
+      "w": 38,
+      "h": 71
+     },
+     "size": [
+      38,
+      71
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 300.0,
+      "dy": -58.0
+     },
+     "ink_bbox": {
+      "x0": 836,
+      "y0": 234,
+      "x1": 868,
+      "y1": 298
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "derived": "the sheet draws the tail once (front view); the same drawing is reused here",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 31.0,
+      "y": 64.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1165.0,
+      "y": 237.0
+     },
+     "attach_in_parent_local": {
+      "x": 14.0,
+      "y": 69.0
      }
     }
    },
    "draw_order": [
+    "tail",
     "leg_left",
     "leg_right",
     "body",
     "head"
    ],
-   "standing_height_px": 198,
-   "rigidity": "partly rigid: arms are part of the body drawing"
+   "standing_height_px": 197,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   }
  },
  "optional_parts": {
@@ -593,6 +772,22 @@
    "file": "parts/opt_prop_1.png",
    "kind": "prop",
    "sheet_box": {
+    "x": 869,
+    "y": 254,
+    "w": 71,
+    "h": 71
+   },
+   "size": [
+    71,
+    71
+   ],
+   "optional_spare": true,
+   "note": "loose piece on the sheet (prop or accessory); attach to a hand or the body as the game drawing shows"
+  },
+  "prop_2": {
+   "file": "parts/opt_prop_2.png",
+   "kind": "prop",
+   "sheet_box": {
     "x": 940,
     "y": 171,
     "w": 70,
@@ -605,8 +800,8 @@
    "optional_spare": true,
    "note": "loose piece on the sheet (prop or accessory); attach to a hand or the body as the game drawing shows"
   },
-  "prop_2": {
-   "file": "parts/opt_prop_2.png",
+  "prop_3": {
+   "file": "parts/opt_prop_3.png",
    "kind": "prop",
    "sheet_box": {
     "x": 949,
@@ -621,8 +816,8 @@
    "optional_spare": true,
    "note": "loose piece on the sheet (prop or accessory); attach to a hand or the body as the game drawing shows"
   },
-  "prop_3": {
-   "file": "parts/opt_prop_3.png",
+  "prop_4": {
+   "file": "parts/opt_prop_4.png",
    "kind": "prop",
    "sheet_box": {
     "x": 1085,
@@ -638,8 +833,6 @@
    "note": "loose piece on the sheet (prop or accessory); attach to a hand or the body as the game drawing shows"
   }
  },
- "defects": [
-  "front view: both legs are one piece on the sheet (shorts joined): they move together"
- ],
+ "defects": [],
  "notes": []
 }

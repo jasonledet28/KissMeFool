@@ -2,38 +2,51 @@
  "character": "artist",
  "key": 53,
  "game_name": "Artist",
- "build": "MODULAR first pass: pieces from the owner's modular mouse sheet, placed by rule; not tuned per mouse",
+ "status": "arms fixed",
+ "build": "split rig: head, body, legs; arms fixed",
  "source": {
-  "sheet": "/mnt/user-data/uploads/9f219bd0-image.png",
-  "library": "/tmp/map/agent_parts3/mice_shared/manifest.json"
+  "sheet": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+  "region": [
+   1607,
+   316,
+   1742,
+   532
+  ],
+  "note": "the mouse's own game front drawing, colour, native size, pixels untouched"
  },
  "unit_scale": {
-  "standing_height_px": 219,
-  "note": "sheet_box here is the rest position in a local frame (body top-left = 0,0); pieces are native size, untouched"
+  "standing_height_px": 173,
+  "note": "scale the whole rig by game_height / standing_height_px"
  },
  "conventions": {
+  "rest_pose": "every part rests exactly where it is drawn (rest_offset 0)",
   "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
   "z": "draw order, 0 = back",
-  "optional": "arm, hand and face variants are in mice_shared (see manifest animation_use)"
+  "walk": "each leg (with its shoe) lifts straight up under the body; the body covers the leg top",
+  "derived": "hidden strips: body continues about 6 px up behind the chin, each leg about 5 px up behind the hem, filled with the part's nearest flat colour; the ground shadow under the feet is cut off"
  },
  "views": {
   "front": {
    "parts": {
-    "body": {
-     "file": "parts/body.png",
-     "kind": "body",
-     "parent": null,
-     "shared_from": "mice_shared/torsos/painter_apron.png",
-     "library_name": "painter_apron",
-     "size": [
-      65,
-      69
-     ],
+    "leg_left": {
+     "file": "parts/front_leg_left.png",
+     "kind": "leg",
+     "parent": "body",
      "sheet_box": {
-      "x": 0,
-      "y": 0,
-      "w": 65,
-      "h": 69
+      "x": 1661,
+      "y": 506,
+      "w": 23,
+      "h": 18
+     },
+     "size": [
+      23,
+      18
+     ],
+     "ink_bbox": {
+      "x0": 1663,
+      "y0": 514,
+      "x1": 1681,
+      "y1": 521
      },
      "rest_offset_from_sheet": {
       "dx": 0.0,
@@ -41,33 +54,163 @@
      },
      "flip_x": false,
      "optional_spare": false,
-     "note": "outfit piece",
+     "fused": "shoe is one drawing with the leg",
+     "open_end": "top: straight cut at the hem / crotch row, hidden under the body",
      "joint_local": {
-      "x": 32.0,
-      "y": 63.0
+      "x": 11.0,
+      "y": 14.0
      },
-     "z": 6,
+     "z": 1,
      "rest_joint_sheet": {
-      "x": 32.0,
-      "y": 63.0
+      "x": 1672.0,
+      "y": 520.0
+     },
+     "attach_in_parent_local": {
+      "x": 26.0,
+      "y": 93.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/front_leg_right.png",
+     "kind": "leg",
+     "parent": "body",
+     "sheet_box": {
+      "x": 1692,
+      "y": 506,
+      "w": 24,
+      "h": 18
+     },
+     "size": [
+      24,
+      18
+     ],
+     "ink_bbox": {
+      "x0": 1694,
+      "y0": 514,
+      "x1": 1713,
+      "y1": 521
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "open_end": "top: straight cut at the hem / crotch row, hidden under the body",
+     "joint_local": {
+      "x": 11.5,
+      "y": 14.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 1703.5,
+      "y": 520.0
+     },
+     "attach_in_parent_local": {
+      "x": 57.5,
+      "y": 93.0
+     }
+    },
+    "tail": {
+     "file": "parts/front_tail.png",
+     "kind": "tail",
+     "parent": "body",
+     "sheet_box": {
+      "x": 1612,
+      "y": 446,
+      "w": 42,
+      "h": 62
+     },
+     "size": [
+      42,
+      62
+     ],
+     "ink_bbox": {
+      "x0": 1614,
+      "y0": 448,
+      "x1": 1651,
+      "y1": 505
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "the tail line as drawn; root where it meets the body",
+     "joint_local": {
+      "x": 37.8,
+      "y": 56.6
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1649.8,
+      "y": 502.6
+     },
+     "attach_in_parent_local": {
+      "x": 3.8,
+      "y": 75.6
+     }
+    },
+    "body": {
+     "file": "parts/front_body.png",
+     "kind": "body",
+     "parent": null,
+     "sheet_box": {
+      "x": 1646,
+      "y": 427,
+      "w": 96,
+      "h": 89
+     },
+     "size": [
+      96,
+      89
+     ],
+     "ink_bbox": {
+      "x0": 1648,
+      "y0": 433,
+      "x1": 1740,
+      "y1": 513
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "arms, hands and any prop are part of the body drawing (arms fixed)",
+     "open_end": "top: hidden under the head",
+     "joint_local": {
+      "x": 48.0,
+      "y": 83.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 1694.0,
+      "y": 510.0
      },
      "attach_in_parent_local": null
     },
     "head": {
-     "file": "parts/head.png",
+     "file": "parts/front_head.png",
      "kind": "head",
      "parent": "body",
-     "shared_from": "mice_shared/heads/head_front.png",
-     "library_name": "head_front",
-     "size": [
-      106,
-      80
-     ],
      "sheet_box": {
-      "x": -20,
-      "y": -66,
-      "w": 106,
-      "h": 80
+      "x": 1610,
+      "y": 347,
+      "w": 129,
+      "h": 95
+     },
+     "size": [
+      129,
+      95
+     ],
+     "ink_bbox": {
+      "x0": 1612,
+      "y0": 349,
+      "x1": 1736,
+      "y1": 439
      },
      "rest_offset_from_sheet": {
       "dx": 0.0,
@@ -75,254 +218,41 @@
      },
      "flip_x": false,
      "optional_spare": false,
-     "fused": "ears are one drawing with the head",
+     "fused": "ears, hat, whiskers are part of the head drawing",
+     "closed_end": "chin line",
      "joint_local": {
-      "x": 52.0,
-      "y": 69.0
-     },
-     "z": 9,
-     "rest_joint_sheet": {
-      "x": 32.0,
-      "y": 3.0
-     },
-     "attach_in_parent_local": {
-      "x": 32.0,
-      "y": 3.0
-     }
-    },
-    "hat": {
-     "file": "parts/hat.png",
-     "kind": "hat",
-     "parent": "head",
-     "shared_from": "mice_shared/head_accessories/cap_side.png",
-     "library_name": "cap_side",
-     "size": [
-      76,
-      50
-     ],
-     "sheet_box": {
-      "x": -6,
-      "y": -83,
-      "w": 76,
-      "h": 50
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "note": "placed by eye from the game drawing (first pass)",
-     "joint_local": {
-      "x": 37.5,
-      "y": 43.0
-     },
-     "z": 10,
-     "rest_joint_sheet": {
-      "x": 31.5,
-      "y": -40.0
-     },
-     "attach_in_parent_local": {
-      "x": 51.5,
-      "y": 26.0
-     }
-    },
-    "legs": {
-     "file": "parts/legs.png",
-     "kind": "legs",
-     "parent": "body",
-     "shared_from": "mice_shared/legs/shorts_white.png",
-     "library_name": "shorts_white",
-     "size": [
-      53,
-      54
-     ],
-     "sheet_box": {
-      "x": 6,
-      "y": 55,
-      "w": 53,
-      "h": 54
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "fused": "both legs are one drawing on the modular sheet",
-     "joint_local": {
-      "x": 26.5,
-      "y": 5.0
-     },
-     "z": 1,
-     "rest_joint_sheet": {
-      "x": 32.5,
-      "y": 60.0
-     },
-     "attach_in_parent_local": {
-      "x": 32.5,
-      "y": 60.0
-     }
-    },
-    "shoe_left": {
-     "file": "parts/shoe_left.png",
-     "kind": "foot",
-     "parent": "legs",
-     "shared_from": "mice_shared/shoes/shoe_brown_l.png",
-     "library_name": "shoe_brown_l",
-     "size": [
-      38,
-      36
-     ],
-     "sheet_box": {
-      "x": 0,
-      "y": 100,
-      "w": 38,
-      "h": 36
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 18.5,
-      "y": 5.0
-     },
-     "z": 2,
-     "rest_joint_sheet": {
-      "x": 18.5,
-      "y": 105.0
-     },
-     "attach_in_parent_local": {
-      "x": 12.5,
-      "y": 50.0
-     }
-    },
-    "shoe_right": {
-     "file": "parts/shoe_right.png",
-     "kind": "foot",
-     "parent": "legs",
-     "shared_from": "mice_shared/shoes/shoe_brown_r.png",
-     "library_name": "shoe_brown_r",
-     "size": [
-      37,
-      36
-     ],
-     "sheet_box": {
-      "x": 29,
-      "y": 100,
-      "w": 37,
-      "h": 36
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 18.0,
-      "y": 5.0
-     },
-     "z": 3,
-     "rest_joint_sheet": {
-      "x": 47.0,
-      "y": 105.0
-     },
-     "attach_in_parent_local": {
-      "x": 41.0,
-      "y": 50.0
-     }
-    },
-    "arm_left": {
-     "file": "parts/arm_left.png",
-     "kind": "arm",
-     "parent": "body",
-     "shared_from": "mice_shared/base/base_arm_left.png",
-     "library_name": "base_arm_left",
-     "size": [
-      39,
-      49
-     ],
-     "sheet_box": {
-      "x": -29,
-      "y": 3,
-      "w": 39,
-      "h": 49
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 19.5,
-      "y": 5.0
+      "x": 75.5,
+      "y": 85.0
      },
      "z": 4,
      "rest_joint_sheet": {
-      "x": -9.5,
-      "y": 8.0
+      "x": 1685.5,
+      "y": 432.0
      },
      "attach_in_parent_local": {
-      "x": -9.5,
-      "y": 8.0
-     }
-    },
-    "hand_left": {
-     "file": "parts/hand_left.png",
-     "kind": "hand",
-     "parent": "arm_left",
-     "shared_from": "mice_shared/base/base_hand_left.png",
-     "library_name": "base_hand_left",
-     "size": [
-      37,
-      37
-     ],
-     "sheet_box": {
-      "x": -40,
-      "y": 41,
-      "w": 37,
-      "h": 37
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 18.0,
+      "x": 39.5,
       "y": 5.0
-     },
-     "z": 7,
-     "rest_joint_sheet": {
-      "x": -22.0,
-      "y": 46.0
-     },
-     "attach_in_parent_local": {
-      "x": 7.0,
-      "y": 43.0
      }
     },
-    "arm_right": {
-     "file": "parts/arm_right.png",
-     "kind": "arm",
-     "parent": "body",
-     "shared_from": "mice_shared/base/base_arm_right.png",
-     "library_name": "base_arm_right",
+    "ticks": {
+     "file": "parts/front_ticks.png",
+     "kind": "mark",
+     "parent": "head",
+     "sheet_box": {
+      "x": 1610,
+      "y": 318,
+      "w": 39,
+      "h": 31
+     },
      "size": [
       39,
-      49
+      31
      ],
-     "sheet_box": {
-      "x": 55,
-      "y": 3,
-      "w": 39,
-      "h": 49
+     "ink_bbox": {
+      "x0": 1612,
+      "y0": 320,
+      "x1": 1646,
+      "y1": 346
      },
      "rest_offset_from_sheet": {
       "dx": 0.0,
@@ -330,156 +260,33 @@
      },
      "flip_x": false,
      "optional_spare": false,
+     "note": "excitement ticks above the head, separate marks in the game drawing",
      "joint_local": {
       "x": 19.0,
-      "y": 5.0
+      "y": 25.0
      },
      "z": 5,
      "rest_joint_sheet": {
-      "x": 74.0,
-      "y": 8.0
+      "x": 1629.0,
+      "y": 343.0
      },
      "attach_in_parent_local": {
-      "x": 74.0,
-      "y": 8.0
-     }
-    },
-    "hand_right": {
-     "file": "parts/hand_right.png",
-     "kind": "hand",
-     "parent": "arm_right",
-     "shared_from": "mice_shared/base/base_hand_right.png",
-     "library_name": "base_hand_right",
-     "size": [
-      37,
-      36
-     ],
-     "sheet_box": {
-      "x": 69,
-      "y": 41,
-      "w": 37,
-      "h": 36
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "joint_local": {
-      "x": 18.0,
-      "y": 5.0
-     },
-     "z": 8,
-     "rest_joint_sheet": {
-      "x": 87.0,
-      "y": 46.0
-     },
-     "attach_in_parent_local": {
-      "x": 32.0,
-      "y": 43.0
-     }
-    },
-    "tail": {
-     "file": "parts/tail.png",
-     "kind": "tail",
-     "parent": "body",
-     "shared_from": "mice_shared/base/base_tail.png",
-     "library_name": "base_tail",
-     "size": [
-      67,
-      87
-     ],
-     "sheet_box": {
-      "x": -50,
-      "y": -22,
-      "w": 67,
-      "h": 87
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "note": "root = lower right end, tucked behind the body",
-     "joint_local": {
-      "x": 61.0,
-      "y": 81.0
-     },
-     "z": 0,
-     "rest_joint_sheet": {
-      "x": 11.0,
-      "y": 59.0
-     },
-     "attach_in_parent_local": {
-      "x": 11.0,
-      "y": 59.0
-     }
-    },
-    "prop": {
-     "file": "parts/prop.png",
-     "kind": "prop",
-     "parent": "hand_right",
-     "shared_from": "mice_shared/props/brush.png",
-     "library_name": "brush",
-     "size": [
-      45,
-      65
-     ],
-     "sheet_box": {
-      "x": 56,
-      "y": 19,
-      "w": 45,
-      "h": 65
-     },
-     "rest_offset_from_sheet": {
-      "dx": 0.0,
-      "dy": 0.0
-     },
-     "flip_x": false,
-     "optional_spare": false,
-     "note": "held at screen-right hand; placed by eye (first pass)",
-     "joint_local": {
-      "x": 22.0,
-      "y": 59.0
-     },
-     "z": 11,
-     "rest_joint_sheet": {
-      "x": 78.0,
-      "y": 78.0
-     },
-     "attach_in_parent_local": {
-      "x": 9.0,
-      "y": 37.0
+      "x": 19.0,
+      "y": -4.0
      }
     }
    },
    "draw_order": [
     "tail",
-    "legs",
-    "shoe_left",
-    "shoe_right",
-    "arm_left",
-    "arm_right",
+    "leg_left",
+    "leg_right",
     "body",
-    "hand_left",
-    "hand_right",
     "head",
-    "hat",
-    "prop"
-   ],
-   "rigidity": "movable"
+    "ticks"
+   ]
   }
  },
- "missing_pieces": [
-  "red cap (the sheet's artist wears the orange cap)",
-  "striped shirt under the apron"
- ],
- "mismatch_with_game_drawing": [
-  "cap colour: game red, sheet orange"
- ],
  "defects": [
-  "front view only: the modular sheet has no side or back outfits (it has three-quarter and back heads only)"
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
  ]
 }

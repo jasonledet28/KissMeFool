@@ -1,0 +1,292 @@
+{
+ "character": "police_officer",
+ "key": 47,
+ "game_name": "Police Officer",
+ "status": "arms fixed",
+ "build": "split rig: head, body, legs; arms fixed",
+ "source": {
+  "sheet": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+  "region": [
+   1570,
+   38,
+   1698,
+   262
+  ],
+  "note": "the mouse's own game front drawing, colour, native size, pixels untouched"
+ },
+ "unit_scale": {
+  "standing_height_px": 180,
+  "note": "scale the whole rig by game_height / standing_height_px"
+ },
+ "conventions": {
+  "rest_pose": "every part rests exactly where it is drawn (rest_offset 0)",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "z": "draw order, 0 = back",
+  "walk": "each leg (with its shoe) lifts straight up under the body; the body covers the leg top",
+  "derived": "hidden strips: body continues about 6 px up behind the chin, each leg about 5 px up behind the hem, filled with the part's nearest flat colour; the ground shadow under the feet is cut off"
+ },
+ "views": {
+  "front": {
+   "parts": {
+    "leg_left": {
+     "file": "parts/front_leg_left.png",
+     "kind": "leg",
+     "parent": "body",
+     "sheet_box": {
+      "x": 1618,
+      "y": 224,
+      "w": 31,
+      "h": 30
+     },
+     "size": [
+      31,
+      30
+     ],
+     "ink_bbox": {
+      "x0": 1620,
+      "y0": 232,
+      "x1": 1646,
+      "y1": 251
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "open_end": "top: straight cut at the hem / crotch row, hidden under the body",
+     "joint_local": {
+      "x": 15.0,
+      "y": 14.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 1633.0,
+      "y": 238.0
+     },
+     "attach_in_parent_local": {
+      "x": 28.0,
+      "y": 79.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/front_leg_right.png",
+     "kind": "leg",
+     "parent": "body",
+     "sheet_box": {
+      "x": 1652,
+      "y": 224,
+      "w": 30,
+      "h": 30
+     },
+     "size": [
+      30,
+      30
+     ],
+     "ink_bbox": {
+      "x0": 1654,
+      "y0": 232,
+      "x1": 1679,
+      "y1": 251
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe is one drawing with the leg",
+     "open_end": "top: straight cut at the hem / crotch row, hidden under the body",
+     "joint_local": {
+      "x": 14.5,
+      "y": 14.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 1666.5,
+      "y": 238.0
+     },
+     "attach_in_parent_local": {
+      "x": 61.5,
+      "y": 79.0
+     }
+    },
+    "tail": {
+     "file": "parts/front_tail.png",
+     "kind": "tail",
+     "parent": "body",
+     "sheet_box": {
+      "x": 1573,
+      "y": 172,
+      "w": 50,
+      "h": 66
+     },
+     "size": [
+      50,
+      66
+     ],
+     "ink_bbox": {
+      "x0": 1575,
+      "y0": 174,
+      "x1": 1620,
+      "y1": 235
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "the tail line as drawn; root where it meets the body",
+     "joint_local": {
+      "x": 45.0,
+      "y": 58.8
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1618.0,
+      "y": 230.8
+     },
+     "attach_in_parent_local": {
+      "x": 13.0,
+      "y": 71.8
+     }
+    },
+    "body": {
+     "file": "parts/front_body.png",
+     "kind": "body",
+     "parent": null,
+     "sheet_box": {
+      "x": 1605,
+      "y": 159,
+      "w": 85,
+      "h": 75
+     },
+     "size": [
+      85,
+      75
+     ],
+     "ink_bbox": {
+      "x0": 1607,
+      "y0": 161,
+      "x1": 1687,
+      "y1": 231
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "arms, hands and any prop are part of the body drawing (arms fixed)",
+     "open_end": "top: hidden under the head",
+     "joint_local": {
+      "x": 42.0,
+      "y": 69.0
+     },
+     "z": 3,
+     "rest_joint_sheet": {
+      "x": 1647.0,
+      "y": 228.0
+     },
+     "attach_in_parent_local": null
+    },
+    "head": {
+     "file": "parts/front_head.png",
+     "kind": "head",
+     "parent": "body",
+     "sheet_box": {
+      "x": 1573,
+      "y": 70,
+      "w": 125,
+      "h": 111
+     },
+     "size": [
+      125,
+      111
+     ],
+     "ink_bbox": {
+      "x0": 1575,
+      "y0": 72,
+      "x1": 1696,
+      "y1": 178
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "ears, hat, whiskers are part of the head drawing",
+     "closed_end": "chin line",
+     "joint_local": {
+      "x": 74.5,
+      "y": 90.0
+     },
+     "z": 4,
+     "rest_joint_sheet": {
+      "x": 1647.5,
+      "y": 160.0
+     },
+     "attach_in_parent_local": {
+      "x": 42.5,
+      "y": 1.0
+     }
+    },
+    "ticks": {
+     "file": "parts/front_ticks.png",
+     "kind": "mark",
+     "parent": "head",
+     "sheet_box": {
+      "x": 1580,
+      "y": 40,
+      "w": 57,
+      "h": 36
+     },
+     "size": [
+      57,
+      36
+     ],
+     "ink_bbox": {
+      "x0": 1582,
+      "y0": 42,
+      "x1": 1634,
+      "y1": 73
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "excitement ticks above the head, separate marks in the game drawing",
+     "joint_local": {
+      "x": 28.0,
+      "y": 30.0
+     },
+     "z": 5,
+     "rest_joint_sheet": {
+      "x": 1608.0,
+      "y": 70.0
+     },
+     "attach_in_parent_local": {
+      "x": 35.0,
+      "y": 0.0
+     }
+    }
+   },
+   "draw_order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ]
+  }
+ },
+ "defects": [
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
+ ]
+}

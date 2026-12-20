@@ -1,0 +1,184 @@
+{
+ "id": "47_police_officer_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 24.0,
+ "height": 210.0,
+ "bounds": [
+  -74.0,
+  -188.0,
+  51.0,
+  26.0
+ ],
+ "leg_len": 14.0,
+ "ankle_len": 14.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    520,
+    838,
+    50,
+    66
+   ],
+   "pivot": [
+    45.0,
+    59.0
+   ],
+   "parent": "body",
+   "attach": [
+    13.0,
+    72.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    750,
+    972,
+    31,
+    30
+   ],
+   "pivot": [
+    15.0,
+    14.0
+   ],
+   "parent": "body",
+   "attach": [
+    28.0,
+    79.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    785,
+    972,
+    30,
+    30
+   ],
+   "pivot": [
+    14.5,
+    14.0
+   ],
+   "parent": "body",
+   "attach": [
+    61.5,
+    79.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    1107,
+    750,
+    85,
+    75
+   ],
+   "pivot": [
+    42.0,
+    69.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    138,
+    231,
+    125,
+    111
+   ],
+   "pivot": [
+    74.5,
+    90.0
+   ],
+   "parent": "body",
+   "attach": [
+    42.5,
+    1.0
+   ],
+   "z": 4
+  },
+  "ticks": {
+   "uv": [
+    1500,
+    910,
+    57,
+    36
+   ],
+   "pivot": [
+    28.0,
+    30.0
+   ],
+   "parent": "head",
+   "attach": [
+    35.0,
+    0.0
+   ],
+   "z": 5
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ]
+  },
+  "back": null
+ }
+}

@@ -1,0 +1,561 @@
+{
+ "character": "girl_with_flower",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "girl with flower parts: x 601-743, y 753-1138. Head and dress top are ONE fused drawing on the sheet."
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes"
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "body",
+  "head"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 674,
+    "y": 1043,
+    "w": 28,
+    "h": 86
+   },
+   "ink_bbox": {
+    "x0": 678,
+    "y0": 1047,
+    "x1": 697,
+    "y1": 1124
+   },
+   "size": [
+    28,
+    86
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 13.0,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 687.0,
+    "y": 1049.0
+   },
+   "rest_joint_sheet": {
+    "x": 687.0,
+    "y": 983.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -113.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 59.0,
+    "y": 81.0
+   }
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 644,
+    "y": 1043,
+    "w": 28,
+    "h": 86
+   },
+   "ink_bbox": {
+    "x0": 648,
+    "y0": 1047,
+    "x1": 667,
+    "y1": 1124
+   },
+   "size": [
+    28,
+    86
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 14.0,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 658.0,
+    "y": 1049.0
+   },
+   "rest_joint_sheet": {
+    "x": 658.0,
+    "y": 983.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -113.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "mirror_of": "leg_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 30.0,
+    "y": 81.0
+   }
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 672,
+    "y": 1117,
+    "w": 33,
+    "h": 26
+   },
+   "ink_bbox": {
+    "x0": 676,
+    "y0": 1121,
+    "x1": 700,
+    "y1": 1138
+   },
+   "size": [
+    33,
+    26
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 14.0,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 686.0,
+    "y": 1122.0
+   },
+   "rest_joint_sheet": {
+    "x": 686.0,
+    "y": 1055.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -114.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 12.0,
+    "y": 78.0
+   }
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 640,
+    "y": 1117,
+    "w": 33,
+    "h": 26
+   },
+   "ink_bbox": {
+    "x0": 644,
+    "y0": 1121,
+    "x1": 668,
+    "y1": 1138
+   },
+   "size": [
+    33,
+    26
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 18.0,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 658.0,
+    "y": 1122.0
+   },
+   "rest_joint_sheet": {
+    "x": 659.0,
+    "y": 1055.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 1.0,
+    "dy": -114.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "foot_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 15.0,
+    "y": 78.0
+   }
+  },
+  "skirt": {
+   "file": "parts/skirt.png",
+   "kind": "lower",
+   "sheet_box": {
+    "x": 628,
+    "y": 940,
+    "w": 90,
+    "h": 91
+   },
+   "ink_bbox": {
+    "x0": 632,
+    "y0": 944,
+    "x1": 713,
+    "y1": 1026
+   },
+   "size": [
+    90,
+    91
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 44.5,
+    "y": 84.0
+   },
+   "joint_sheet": {
+    "x": 672.5,
+    "y": 1024.0
+   },
+   "rest_joint_sheet": {
+    "x": 672.5,
+    "y": 986.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -25.0
+   },
+   "optional_spare": true,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 42.5,
+    "y": 157.0
+   },
+   "rest_note": "not used: the owner showed the flower top as the whole dress, legs straight from its hem"
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 713,
+    "y": 1008,
+    "w": 35,
+    "h": 34
+   },
+   "ink_bbox": {
+    "x0": 717,
+    "y0": 1012,
+    "x1": 743,
+    "y1": 1037
+   },
+   "size": [
+    35,
+    34
+   ],
+   "parent": "arm_right",
+   "z": 5,
+   "joint_local": {
+    "x": 18.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 731.0,
+    "y": 1015.0
+   },
+   "rest_joint_sheet": {
+    "x": 708.0,
+    "y": 899.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -23.0,
+    "dy": -102.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 28.0,
+    "y": 62.0
+   }
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 597,
+    "y": 1008,
+    "w": 35,
+    "h": 34
+   },
+   "ink_bbox": {
+    "x0": 601,
+    "y0": 1012,
+    "x1": 627,
+    "y1": 1037
+   },
+   "size": [
+    35,
+    34
+   ],
+   "parent": "arm_left",
+   "z": 6,
+   "joint_local": {
+    "x": 16.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 613.0,
+    "y": 1015.0
+   },
+   "rest_joint_sheet": {
+    "x": 637.0,
+    "y": 899.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 24.0,
+    "dy": -102.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "mirror_of": "hand_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 12.0,
+    "y": 62.0
+   }
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 704,
+    "y": 931,
+    "w": 41,
+    "h": 72
+   },
+   "ink_bbox": {
+    "x0": 708,
+    "y0": 935,
+    "x1": 740,
+    "y1": 998
+   },
+   "size": [
+    41,
+    72
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 11.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 715.5,
+    "y": 939.0
+   },
+   "rest_joint_sheet": {
+    "x": 691.5,
+    "y": 845.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -24.0,
+    "dy": -85.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 61.5,
+    "y": 16.0
+   }
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 600,
+    "y": 931,
+    "w": 41,
+    "h": 72
+   },
+   "ink_bbox": {
+    "x0": 604,
+    "y0": 935,
+    "x1": 636,
+    "y1": 998
+   },
+   "size": [
+    41,
+    72
+   ],
+   "parent": "body",
+   "z": 8,
+   "joint_local": {
+    "x": 28.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 628.5,
+    "y": 939.0
+   },
+   "rest_joint_sheet": {
+    "x": 653.5,
+    "y": 845.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 25.0,
+    "dy": -85.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "mirror_of": "arm_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 23.5,
+    "y": 16.0
+   }
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 630,
+    "y": 829,
+    "w": 86,
+    "h": 104
+   },
+   "ink_bbox": {
+    "x0": 634,
+    "y0": 833,
+    "x1": 711,
+    "y1": 928
+   },
+   "size": [
+    86,
+    104
+   ],
+   "parent": null,
+   "z": 9,
+   "joint_local": {
+    "x": 42.5,
+    "y": 96.0
+   },
+   "joint_sheet": {
+    "x": 672.5,
+    "y": 925.0
+   },
+   "rest_joint_sheet": {
+    "x": 672.5,
+    "y": 925.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 13.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "note": "shoulder corners are the inner hair strand lines (shared with the head)",
+   "attach_in_parent_local": null
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 629,
+    "y": 749,
+    "w": 88,
+    "h": 102
+   },
+   "ink_bbox": {
+    "x0": 633,
+    "y0": 753,
+    "x1": 712,
+    "y1": 846
+   },
+   "size": [
+    88,
+    102
+   ],
+   "parent": "body",
+   "z": 10,
+   "joint_local": {
+    "x": 43.5,
+    "y": 93.0
+   },
+   "joint_sheet": {
+    "x": 672.5,
+    "y": 842.0
+   },
+   "rest_joint_sheet": {
+    "x": 672.5,
+    "y": 842.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 13.0
+   },
+   "optional_spare": false,
+   "open_end": "none (the neck is closed by the collar line, which the head keeps as well)",
+   "closed_end": "hair, face, collar line",
+   "flip_x": false,
+   "note": "fused with the dress on the sheet; cut along the collar line and the inner hair strands, which both parts keep",
+   "attach_in_parent_local": {
+    "x": 42.5,
+    "y": 13.0
+   }
+  }
+ },
+ "defects": [
+  "Head and dress top are ONE fused drawing: cut along the collar line and the inner hair strands; both parts keep those shared lines. Head is kept exactly where drawn (no extra chin overlap).",
+  "Dress is two drawings (top + skirt); skirt tucks 22 px under the top."
+ ]
+}

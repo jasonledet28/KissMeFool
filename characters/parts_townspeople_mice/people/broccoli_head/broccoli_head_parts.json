@@ -17,7 +17,7 @@
    722
   ],
   "view": "front",
-  "note": ""
+  "note": "sheet C (a944e945), front view"
  },
  "unit_scale": {
   "standing_height_px": 233,
@@ -271,15 +271,15 @@
    "kind": "hand",
    "sheet_box": {
     "x": 868,
-    "y": 643,
+    "y": 652,
     "w": 30,
     "h": 30
    },
    "ink_bbox": {
     "x0": 871,
-    "y0": 647,
+    "y0": 656,
     "x1": 893,
-    "y1": 669
+    "y1": 678
    },
    "size": [
     30,
@@ -293,11 +293,11 @@
    },
    "joint_sheet": {
     "x": 884.0,
-    "y": 650.0
+    "y": 659.0
    },
    "rest_joint_sheet": {
     "x": 884.0,
-    "y": 650.0
+    "y": 659.0
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
@@ -313,24 +313,24 @@
    "derived": "shared drawing from the approved set (man_with_hat/hand_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 23.0,
-    "y": 48.0
+    "x": 24.0,
+    "y": 57.0
    }
   },
   "hand_left": {
    "file": "parts/hand_left.png",
    "kind": "hand",
    "sheet_box": {
-    "x": 791,
-    "y": 643,
+    "x": 792,
+    "y": 652,
     "w": 30,
     "h": 30
    },
    "ink_bbox": {
-    "x0": 795,
-    "y0": 647,
-    "x1": 817,
-    "y1": 669
+    "x0": 796,
+    "y0": 656,
+    "x1": 818,
+    "y1": 678
    },
    "size": [
     30,
@@ -343,12 +343,12 @@
     "y": 7.0
    },
    "joint_sheet": {
-    "x": 804.0,
-    "y": 650.0
+    "x": 805.0,
+    "y": 659.0
    },
    "rest_joint_sheet": {
-    "x": 804.0,
-    "y": 650.0
+    "x": 805.0,
+    "y": 659.0
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
@@ -364,41 +364,41 @@
    "derived": "shared drawing from the approved set (man_with_hat/hand_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 10.0,
-    "y": 48.0
+    "x": 11.0,
+    "y": 57.0
    }
   },
   "arm_right": {
    "file": "parts/arm_right.png",
    "kind": "arm",
    "sheet_box": {
-    "x": 861,
+    "x": 860,
     "y": 602,
-    "w": 34,
-    "h": 56
+    "w": 36,
+    "h": 66
    },
    "ink_bbox": {
-    "x0": 864,
+    "x0": 863,
     "y0": 605,
-    "x1": 890,
-    "y1": 654
+    "x1": 891,
+    "y1": 663
    },
    "size": [
-    34,
-    56
+    36,
+    66
    ],
    "parent": "body",
    "z": 6,
    "joint_local": {
-    "x": 9.0,
+    "x": 10.5,
     "y": 6.0
    },
    "joint_sheet": {
-    "x": 870.0,
+    "x": 870.5,
     "y": 608.0
    },
    "rest_joint_sheet": {
-    "x": 870.0,
+    "x": 870.5,
     "y": 608.0
    },
    "rest_offset_from_sheet": {
@@ -409,13 +409,13 @@
    "open_end": "none",
    "closed_end": "both ends (closed capsule)",
    "flip_x": false,
-   "shared_from": "striped_kid",
+   "shared_from": "cowboy",
    "shared_part": "arm_right",
    "shared_scale": 0.84,
-   "derived": "shared drawing from the approved set (striped_kid/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
+   "derived": "shared drawing from the approved set (cowboy/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 62.0,
+    "x": 62.5,
     "y": 19.0
    }
   },
@@ -425,31 +425,31 @@
    "sheet_box": {
     "x": 794,
     "y": 602,
-    "w": 34,
-    "h": 56
+    "w": 36,
+    "h": 66
    },
    "ink_bbox": {
     "x0": 798,
     "y0": 605,
-    "x1": 824,
-    "y1": 654
+    "x1": 826,
+    "y1": 663
    },
    "size": [
-    34,
-    56
+    36,
+    66
    ],
    "parent": "body",
    "z": 7,
    "joint_local": {
-    "x": 24.0,
+    "x": 24.5,
     "y": 6.0
    },
    "joint_sheet": {
-    "x": 818.0,
+    "x": 818.5,
     "y": 608.0
    },
    "rest_joint_sheet": {
-    "x": 818.0,
+    "x": 818.5,
     "y": 608.0
    },
    "rest_offset_from_sheet": {
@@ -460,13 +460,13 @@
    "open_end": "none",
    "closed_end": "both ends (closed capsule)",
    "flip_x": true,
-   "shared_from": "striped_kid",
+   "shared_from": "cowboy",
    "shared_part": "arm_right",
    "shared_scale": 0.84,
-   "derived": "shared drawing from the approved set (striped_kid/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
+   "derived": "shared drawing from the approved set (cowboy/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 10.0,
+    "x": 10.5,
     "y": 19.0
    }
   },
@@ -481,7 +481,7 @@
    },
    "ink_bbox": {
     "x0": 811,
-    "y0": 592,
+    "y0": 593,
     "x1": 877,
     "y1": 663
    },

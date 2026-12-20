@@ -1,0 +1,2183 @@
+{
+ "source": "/mnt/user-data/uploads/11664685-image.png",
+ "paper": [
+  250,
+  245,
+  236
+ ],
+ "note": "native kit pixels; pivot in px of each piece (arms: shoulder end, hands: wrist, others: centre)",
+ "items": [
+  {
+   "name": "arm_straight_a",
+   "group": "arms",
+   "file": "arms/arm_straight_a.png",
+   "size": [
+    63,
+    139
+   ],
+   "pivot": [
+    46.0,
+    15.0
+   ],
+   "kit_xy": [
+    111,
+    106
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    30.0,
+    109.0
+   ],
+   "ball_radius": 25.6,
+   "tube_half_width": 15.3,
+   "wrist": [
+    33.9,
+    82.7
+   ],
+   "length": 68.7
+  },
+  {
+   "name": "tube_straight_a",
+   "group": "arms",
+   "file": "arms/tube_straight_a.png",
+   "size": [
+    49,
+    92
+   ],
+   "pivot": [
+    32.0,
+    15.0
+   ],
+   "wrist": [
+    19.9,
+    82.7
+   ],
+   "tube_half_width": 15.3,
+   "length": 68.7,
+   "kit_xy": [
+    125,
+    106
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_straight_b",
+   "group": "arms",
+   "file": "arms/arm_straight_b.png",
+   "size": [
+    65,
+    138
+   ],
+   "pivot": [
+    17.0,
+    14.0
+   ],
+   "kit_xy": [
+    240,
+    106
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    34.0,
+    108.0
+   ],
+   "ball_radius": 25.8,
+   "tube_half_width": 15.0,
+   "wrist": [
+    29.0,
+    81.7
+   ],
+   "length": 68.7
+  },
+  {
+   "name": "tube_straight_b",
+   "group": "arms",
+   "file": "arms/tube_straight_b.png",
+   "size": [
+    48,
+    92
+   ],
+   "pivot": [
+    16.0,
+    14.0
+   ],
+   "wrist": [
+    28.0,
+    81.7
+   ],
+   "tube_half_width": 15.0,
+   "length": 68.7,
+   "kit_xy": [
+    241,
+    106
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_bent_a",
+   "group": "arms",
+   "file": "arms/arm_bent_a.png",
+   "size": [
+    82,
+    136
+   ],
+   "pivot": [
+    58.0,
+    15.0
+   ],
+   "kit_xy": [
+    433,
+    108
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    53.0,
+    108.0
+   ],
+   "ball_radius": 24.1,
+   "tube_half_width": 15.6,
+   "wrist": [
+    37.1,
+    88.6
+   ],
+   "length": 76.5,
+   "elbow": [
+    16.0,
+    63.0
+   ]
+  },
+  {
+   "name": "tube_bent_a",
+   "group": "arms",
+   "file": "arms/tube_bent_a.png",
+   "size": [
+    75,
+    106
+   ],
+   "pivot": [
+    57.0,
+    15.0
+   ],
+   "wrist": [
+    36.1,
+    88.6
+   ],
+   "elbow": [
+    15.0,
+    63.0
+   ],
+   "tube_half_width": 15.6,
+   "length": 76.5,
+   "kit_xy": [
+    434,
+    108
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_bent_b",
+   "group": "arms",
+   "file": "arms/arm_bent_b.png",
+   "size": [
+    79,
+    135
+   ],
+   "pivot": [
+    21.0,
+    15.0
+   ],
+   "kit_xy": [
+    565,
+    107
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    28.0,
+    107.0
+   ],
+   "ball_radius": 24.2,
+   "tube_half_width": 16.2,
+   "wrist": [
+    42.5,
+    86.5
+   ],
+   "length": 74.6,
+   "elbow": [
+    62.0,
+    58.0
+   ]
+  },
+  {
+   "name": "tube_bent_b",
+   "group": "arms",
+   "file": "arms/tube_bent_b.png",
+   "size": [
+    75,
+    104
+   ],
+   "pivot": [
+    18.0,
+    15.0
+   ],
+   "wrist": [
+    39.5,
+    86.5
+   ],
+   "elbow": [
+    59.0,
+    58.0
+   ],
+   "tube_half_width": 16.2,
+   "length": 74.6,
+   "kit_xy": [
+    568,
+    107
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_raised_a",
+   "group": "arms",
+   "file": "arms/arm_raised_a.png",
+   "size": [
+    98,
+    128
+   ],
+   "pivot": [
+    79.0,
+    111.0
+   ],
+   "kit_xy": [
+    747,
+    107
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    29.0,
+    28.0
+   ],
+   "ball_radius": 24.5,
+   "tube_half_width": 15.7,
+   "wrist": [
+    41.9,
+    50.0
+   ],
+   "length": 71.4
+  },
+  {
+   "name": "tube_raised_a",
+   "group": "arms",
+   "file": "arms/tube_raised_a.png",
+   "size": [
+    73,
+    90
+   ],
+   "pivot": [
+    55.0,
+    74.0
+   ],
+   "wrist": [
+    17.9,
+    13.0
+   ],
+   "tube_half_width": 15.7,
+   "length": 71.4,
+   "kit_xy": [
+    771,
+    144
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_raised_b",
+   "group": "arms",
+   "file": "arms/arm_raised_b.png",
+   "size": [
+    92,
+    129
+   ],
+   "pivot": [
+    18.0,
+    113.0
+   ],
+   "kit_xy": [
+    868,
+    105
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    63.0,
+    28.0
+   ],
+   "ball_radius": 24.4,
+   "tube_half_width": 15.6,
+   "wrist": [
+    51.3,
+    50.5
+   ],
+   "length": 70.8
+  },
+  {
+   "name": "tube_raised_b",
+   "group": "arms",
+   "file": "arms/tube_raised_b.png",
+   "size": [
+    70,
+    90
+   ],
+   "pivot": [
+    18.0,
+    74.0
+   ],
+   "wrist": [
+    51.3,
+    11.5
+   ],
+   "tube_half_width": 15.6,
+   "length": 70.8,
+   "kit_xy": [
+    868,
+    144
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_extended_ball",
+   "group": "arms",
+   "file": "arms/arm_extended_ball.png",
+   "size": [
+    145,
+    62
+   ],
+   "pivot": [
+    15.0,
+    37.0
+   ],
+   "kit_xy": [
+    1053,
+    120
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included",
+   "ball_centre": [
+    112.0,
+    32.0
+   ],
+   "ball_radius": 26.6,
+   "tube_half_width": 16.0,
+   "wrist": [
+    84.4,
+    32.0
+   ],
+   "length": 69.6
+  },
+  {
+   "name": "tube_extended_ball",
+   "group": "arms",
+   "file": "arms/tube_extended_ball.png",
+   "size": [
+    92,
+    45
+   ],
+   "pivot": [
+    15.0,
+    25.0
+   ],
+   "wrist": [
+    84.4,
+    20.0
+   ],
+   "tube_half_width": 16.0,
+   "length": 69.6,
+   "kit_xy": [
+    1053,
+    132
+   ],
+   "filled": true,
+   "note": "the arm without its ball hand; wrist = where a hand option attaches"
+  },
+  {
+   "name": "arm_extended_point",
+   "group": "arms",
+   "file": "arms/arm_extended_point.png",
+   "size": [
+    167,
+    61
+   ],
+   "pivot": [
+    15.0,
+    34.0
+   ],
+   "kit_xy": [
+    1221,
+    124
+   ],
+   "filled": true,
+   "note": "whole drawing, hand included"
+  },
+  {
+   "name": "hand_open",
+   "group": "hands",
+   "file": "hands/hand_open.png",
+   "size": [
+    85,
+    94
+   ],
+   "pivot": [
+    42.5,
+    87.4
+   ],
+   "kit_xy": [
+    1457,
+    114
+   ],
+   "filled": true
+  },
+  {
+   "name": "hand_fist",
+   "group": "hands",
+   "file": "hands/hand_fist.png",
+   "size": [
+    76,
+    74
+   ],
+   "pivot": [
+    38.0,
+    70.3
+   ],
+   "kit_xy": [
+    1562,
+    132
+   ],
+   "filled": true
+  },
+  {
+   "name": "hand_thumbs_up",
+   "group": "hands",
+   "file": "hands/hand_thumbs_up.png",
+   "size": [
+    69,
+    93
+   ],
+   "pivot": [
+    29.0,
+    88.3
+   ],
+   "kit_xy": [
+    1671,
+    116
+   ],
+   "filled": true
+  },
+  {
+   "name": "hand_point",
+   "group": "hands",
+   "file": "hands/hand_point.png",
+   "size": [
+    89,
+    72
+   ],
+   "pivot": [
+    17.8,
+    49.0
+   ],
+   "kit_xy": [
+    1768,
+    139
+   ],
+   "filled": true
+  },
+  {
+   "name": "hand_peace",
+   "group": "hands",
+   "file": "hands/hand_peace.png",
+   "size": [
+    68,
+    102
+   ],
+   "pivot": [
+    34.0,
+    96.9
+   ],
+   "kit_xy": [
+    1880,
+    107
+   ],
+   "filled": true
+  },
+  {
+   "name": "hand_mitten",
+   "group": "hands",
+   "file": "hands/hand_mitten.png",
+   "size": [
+    73,
+    70
+   ],
+   "pivot": [
+    8.8,
+    42.0
+   ],
+   "kit_xy": [
+    1963,
+    140
+   ],
+   "filled": true
+  },
+  {
+   "name": "hand_wave",
+   "group": "hands",
+   "file": "hands/hand_wave.png",
+   "size": [
+    74,
+    84
+   ],
+   "pivot": [
+    31.1,
+    79.8
+   ],
+   "kit_xy": [
+    2045,
+    120
+   ],
+   "filled": true,
+   "note": "the waving hand alone"
+  },
+  {
+   "name": "wave_lines_top",
+   "group": "hands",
+   "file": "hands/wave_lines_top.png",
+   "size": [
+    48,
+    45
+   ],
+   "pivot": [
+    24.0,
+    22.5
+   ],
+   "kit_xy": [
+    2085,
+    90
+   ],
+   "filled": false,
+   "note": "motion lines of the waving hand (upper)"
+  },
+  {
+   "name": "wave_lines_bottom",
+   "group": "hands",
+   "file": "hands/wave_lines_bottom.png",
+   "size": [
+    42,
+    43
+   ],
+   "pivot": [
+    21.0,
+    21.5
+   ],
+   "kit_xy": [
+    2036,
+    196
+   ],
+   "filled": false,
+   "note": "motion lines of the waving hand (lower)"
+  },
+  {
+   "name": "face_neutral",
+   "group": "faces",
+   "file": "faces/face_neutral.png",
+   "size": [
+    122,
+    124
+   ],
+   "pivot": [
+    61.0,
+    62.0
+   ],
+   "kit_xy": [
+    63,
+    341
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "neutral_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/neutral_eyeL.png",
+   "size": [
+    18,
+    17
+   ],
+   "pivot": [
+    9.0,
+    8.5
+   ],
+   "kit_xy": [
+    97,
+    392
+   ],
+   "filled": false,
+   "in_face": [
+    -18.0,
+    -2.5
+   ],
+   "face_centre": [
+    124.0,
+    403.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "neutral_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/neutral_eyeR.png",
+   "size": [
+    17,
+    17
+   ],
+   "pivot": [
+    8.5,
+    8.5
+   ],
+   "kit_xy": [
+    135,
+    392
+   ],
+   "filled": false,
+   "in_face": [
+    19.5,
+    -2.5
+   ],
+   "face_centre": [
+    124.0,
+    403.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "face_smile",
+   "group": "faces",
+   "file": "faces/face_smile.png",
+   "size": [
+    122,
+    124
+   ],
+   "pivot": [
+    61.0,
+    62.0
+   ],
+   "kit_xy": [
+    205,
+    342
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "smile_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/smile_eyeL.png",
+   "size": [
+    17,
+    18
+   ],
+   "pivot": [
+    8.5,
+    9.0
+   ],
+   "kit_xy": [
+    238,
+    388
+   ],
+   "filled": false,
+   "in_face": [
+    -19.5,
+    -7.0
+   ],
+   "face_centre": [
+    266.0,
+    404.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "smile_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/smile_eyeR.png",
+   "size": [
+    17,
+    18
+   ],
+   "pivot": [
+    8.5,
+    9.0
+   ],
+   "kit_xy": [
+    277,
+    388
+   ],
+   "filled": false,
+   "in_face": [
+    19.5,
+    -7.0
+   ],
+   "face_centre": [
+    266.0,
+    404.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "smile_mouth",
+   "group": "face_parts",
+   "file": "face_parts/smile_mouth.png",
+   "size": [
+    42,
+    23
+   ],
+   "pivot": [
+    21.0,
+    11.5
+   ],
+   "kit_xy": [
+    245,
+    418
+   ],
+   "filled": false,
+   "in_face": [
+    0.0,
+    25.5
+   ],
+   "face_centre": [
+    266.0,
+    404.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "face_happy_closed",
+   "group": "faces",
+   "file": "faces/face_happy_closed.png",
+   "size": [
+    126,
+    126
+   ],
+   "pivot": [
+    63.0,
+    63.0
+   ],
+   "kit_xy": [
+    342,
+    340
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "happy_closed_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/happy_closed_eyeL.png",
+   "size": [
+    33,
+    22
+   ],
+   "pivot": [
+    16.5,
+    11.0
+   ],
+   "kit_xy": [
+    367,
+    381
+   ],
+   "filled": false,
+   "in_face": [
+    -21.5,
+    -11.0
+   ],
+   "face_centre": [
+    405.0,
+    403.0
+   ],
+   "face_radius": 60.0
+  },
+  {
+   "name": "happy_closed_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/happy_closed_eyeR.png",
+   "size": [
+    32,
+    21
+   ],
+   "pivot": [
+    16.0,
+    10.5
+   ],
+   "kit_xy": [
+    411,
+    381
+   ],
+   "filled": false,
+   "in_face": [
+    22.0,
+    -11.5
+   ],
+   "face_centre": [
+    405.0,
+    403.0
+   ],
+   "face_radius": 60.0
+  },
+  {
+   "name": "face_calm_closed",
+   "group": "faces",
+   "file": "faces/face_calm_closed.png",
+   "size": [
+    124,
+    127
+   ],
+   "pivot": [
+    62.0,
+    63.5
+   ],
+   "kit_xy": [
+    482,
+    341
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "calm_closed_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/calm_closed_eyeL.png",
+   "size": [
+    32,
+    22
+   ],
+   "pivot": [
+    16.0,
+    11.0
+   ],
+   "kit_xy": [
+    507,
+    393
+   ],
+   "filled": false,
+   "in_face": [
+    -21.0,
+    -0.5
+   ],
+   "face_centre": [
+    544.0,
+    404.5
+   ],
+   "face_radius": 59.0
+  },
+  {
+   "name": "calm_closed_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/calm_closed_eyeR.png",
+   "size": [
+    31,
+    23
+   ],
+   "pivot": [
+    15.5,
+    11.5
+   ],
+   "kit_xy": [
+    550,
+    392
+   ],
+   "filled": false,
+   "in_face": [
+    21.5,
+    -1.0
+   ],
+   "face_centre": [
+    544.0,
+    404.5
+   ],
+   "face_radius": 59.0
+  },
+  {
+   "name": "face_surprised",
+   "group": "faces",
+   "file": "faces/face_surprised.png",
+   "size": [
+    122,
+    128
+   ],
+   "pivot": [
+    61.0,
+    64.0
+   ],
+   "kit_xy": [
+    618,
+    338
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "surprised_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/surprised_eyeL.png",
+   "size": [
+    17,
+    17
+   ],
+   "pivot": [
+    8.5,
+    8.5
+   ],
+   "kit_xy": [
+    652,
+    380
+   ],
+   "filled": false,
+   "in_face": [
+    -18.5,
+    -13.5
+   ],
+   "face_centre": [
+    679.0,
+    402.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "surprised_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/surprised_eyeR.png",
+   "size": [
+    17,
+    18
+   ],
+   "pivot": [
+    8.5,
+    9.0
+   ],
+   "kit_xy": [
+    692,
+    379
+   ],
+   "filled": false,
+   "in_face": [
+    21.5,
+    -14.0
+   ],
+   "face_centre": [
+    679.0,
+    402.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "surprised_mouth",
+   "group": "face_parts",
+   "file": "face_parts/surprised_mouth.png",
+   "size": [
+    26,
+    29
+   ],
+   "pivot": [
+    13.0,
+    14.5
+   ],
+   "kit_xy": [
+    668,
+    408
+   ],
+   "filled": false,
+   "in_face": [
+    2.0,
+    20.5
+   ],
+   "face_centre": [
+    679.0,
+    402.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "face_open_happy",
+   "group": "faces",
+   "file": "faces/face_open_happy.png",
+   "size": [
+    124,
+    131
+   ],
+   "pivot": [
+    62.0,
+    65.5
+   ],
+   "kit_xy": [
+    753,
+    336
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "open_happy_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/open_happy_eyeL.png",
+   "size": [
+    18,
+    18
+   ],
+   "pivot": [
+    9.0,
+    9.0
+   ],
+   "kit_xy": [
+    788,
+    375
+   ],
+   "filled": false,
+   "in_face": [
+    -18.0,
+    -17.5
+   ],
+   "face_centre": [
+    815.0,
+    401.5
+   ],
+   "face_radius": 59.0
+  },
+  {
+   "name": "open_happy_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/open_happy_eyeR.png",
+   "size": [
+    17,
+    17
+   ],
+   "pivot": [
+    8.5,
+    8.5
+   ],
+   "kit_xy": [
+    825,
+    376
+   ],
+   "filled": false,
+   "in_face": [
+    18.5,
+    -17.0
+   ],
+   "face_centre": [
+    815.0,
+    401.5
+   ],
+   "face_radius": 59.0
+  },
+  {
+   "name": "open_happy_mouth",
+   "group": "face_parts",
+   "file": "face_parts/open_happy_mouth.png",
+   "size": [
+    47,
+    37
+   ],
+   "pivot": [
+    23.5,
+    18.5
+   ],
+   "kit_xy": [
+    792,
+    407
+   ],
+   "filled": false,
+   "in_face": [
+    0.5,
+    24.0
+   ],
+   "face_centre": [
+    815.0,
+    401.5
+   ],
+   "face_radius": 59.0
+  },
+  {
+   "name": "face_shocked",
+   "group": "faces",
+   "file": "faces/face_shocked.png",
+   "size": [
+    128,
+    133
+   ],
+   "pivot": [
+    64.0,
+    66.5
+   ],
+   "kit_xy": [
+    892,
+    333
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "shocked_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/shocked_eyeL.png",
+   "size": [
+    17,
+    19
+   ],
+   "pivot": [
+    8.5,
+    9.5
+   ],
+   "kit_xy": [
+    928,
+    370
+   ],
+   "filled": false,
+   "in_face": [
+    -19.5,
+    -20.0
+   ],
+   "face_centre": [
+    956.0,
+    399.5
+   ],
+   "face_radius": 61.0
+  },
+  {
+   "name": "shocked_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/shocked_eyeR.png",
+   "size": [
+    18,
+    19
+   ],
+   "pivot": [
+    9.0,
+    9.5
+   ],
+   "kit_xy": [
+    969,
+    370
+   ],
+   "filled": false,
+   "in_face": [
+    22.0,
+    -20.0
+   ],
+   "face_centre": [
+    956.0,
+    399.5
+   ],
+   "face_radius": 61.0
+  },
+  {
+   "name": "shocked_mouth",
+   "group": "face_parts",
+   "file": "face_parts/shocked_mouth.png",
+   "size": [
+    26,
+    30
+   ],
+   "pivot": [
+    13.0,
+    15.0
+   ],
+   "kit_xy": [
+    943,
+    403
+   ],
+   "filled": false,
+   "in_face": [
+    0.0,
+    18.5
+   ],
+   "face_centre": [
+    956.0,
+    399.5
+   ],
+   "face_radius": 61.0
+  },
+  {
+   "name": "face_singing",
+   "group": "faces",
+   "file": "faces/face_singing.png",
+   "size": [
+    123,
+    130
+   ],
+   "pivot": [
+    61.5,
+    65.0
+   ],
+   "kit_xy": [
+    1033,
+    336
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "singing_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/singing_eyeL.png",
+   "size": [
+    30,
+    21
+   ],
+   "pivot": [
+    15.0,
+    10.5
+   ],
+   "kit_xy": [
+    1059,
+    371
+   ],
+   "filled": false,
+   "in_face": [
+    -20.5,
+    -19.5
+   ],
+   "face_centre": [
+    1094.5,
+    401.0
+   ],
+   "face_radius": 58.5
+  },
+  {
+   "name": "singing_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/singing_eyeR.png",
+   "size": [
+    30,
+    21
+   ],
+   "pivot": [
+    15.0,
+    10.5
+   ],
+   "kit_xy": [
+    1100,
+    370
+   ],
+   "filled": false,
+   "in_face": [
+    20.5,
+    -20.5
+   ],
+   "face_centre": [
+    1094.5,
+    401.0
+   ],
+   "face_radius": 58.5
+  },
+  {
+   "name": "singing_mouth",
+   "group": "face_parts",
+   "file": "face_parts/singing_mouth.png",
+   "size": [
+    25,
+    28
+   ],
+   "pivot": [
+    12.5,
+    14.0
+   ],
+   "kit_xy": [
+    1082,
+    404
+   ],
+   "filled": false,
+   "in_face": [
+    0.0,
+    17.0
+   ],
+   "face_centre": [
+    1094.5,
+    401.0
+   ],
+   "face_radius": 58.5
+  },
+  {
+   "name": "face_laughing",
+   "group": "faces",
+   "file": "faces/face_laughing.png",
+   "size": [
+    122,
+    128
+   ],
+   "pivot": [
+    61.0,
+    64.0
+   ],
+   "kit_xy": [
+    1170,
+    334
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "laughing_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/laughing_eyeL.png",
+   "size": [
+    25,
+    28
+   ],
+   "pivot": [
+    12.5,
+    14.0
+   ],
+   "kit_xy": [
+    1199,
+    371
+   ],
+   "filled": false,
+   "in_face": [
+    -19.5,
+    -13.0
+   ],
+   "face_centre": [
+    1231.0,
+    398.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "laughing_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/laughing_eyeR.png",
+   "size": [
+    26,
+    28
+   ],
+   "pivot": [
+    13.0,
+    14.0
+   ],
+   "kit_xy": [
+    1239,
+    370
+   ],
+   "filled": false,
+   "in_face": [
+    21.0,
+    -14.0
+   ],
+   "face_centre": [
+    1231.0,
+    398.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "laughing_mouth",
+   "group": "face_parts",
+   "file": "face_parts/laughing_mouth.png",
+   "size": [
+    40,
+    31
+   ],
+   "pivot": [
+    20.0,
+    15.5
+   ],
+   "kit_xy": [
+    1211,
+    406
+   ],
+   "filled": false,
+   "in_face": [
+    0.0,
+    23.5
+   ],
+   "face_centre": [
+    1231.0,
+    398.0
+   ],
+   "face_radius": 58.0
+  },
+  {
+   "name": "face_sad",
+   "group": "faces",
+   "file": "faces/face_sad.png",
+   "size": [
+    123,
+    128
+   ],
+   "pivot": [
+    61.5,
+    64.0
+   ],
+   "kit_xy": [
+    1303,
+    336
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "sad_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/sad_eyeL.png",
+   "size": [
+    17,
+    18
+   ],
+   "pivot": [
+    8.5,
+    9.0
+   ],
+   "kit_xy": [
+    1336,
+    380
+   ],
+   "filled": false,
+   "in_face": [
+    -20.0,
+    -11.0
+   ],
+   "face_centre": [
+    1364.5,
+    400.0
+   ],
+   "face_radius": 58.5
+  },
+  {
+   "name": "sad_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/sad_eyeR.png",
+   "size": [
+    17,
+    18
+   ],
+   "pivot": [
+    8.5,
+    9.0
+   ],
+   "kit_xy": [
+    1376,
+    380
+   ],
+   "filled": false,
+   "in_face": [
+    20.0,
+    -11.0
+   ],
+   "face_centre": [
+    1364.5,
+    400.0
+   ],
+   "face_radius": 58.5
+  },
+  {
+   "name": "sad_mouth",
+   "group": "face_parts",
+   "file": "face_parts/sad_mouth.png",
+   "size": [
+    42,
+    21
+   ],
+   "pivot": [
+    21.0,
+    10.5
+   ],
+   "kit_xy": [
+    1343,
+    414
+   ],
+   "filled": false,
+   "in_face": [
+    -0.5,
+    24.5
+   ],
+   "face_centre": [
+    1364.5,
+    400.0
+   ],
+   "face_radius": 58.5
+  },
+  {
+   "name": "face_scared",
+   "group": "faces",
+   "file": "faces/face_scared.png",
+   "size": [
+    127,
+    128
+   ],
+   "pivot": [
+    63.5,
+    64.0
+   ],
+   "kit_xy": [
+    1438,
+    337
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "scared_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/scared_eyeL.png",
+   "size": [
+    25,
+    37
+   ],
+   "pivot": [
+    12.5,
+    18.5
+   ],
+   "kit_xy": [
+    1465,
+    363
+   ],
+   "filled": false,
+   "in_face": [
+    -24.0,
+    -19.5
+   ],
+   "face_centre": [
+    1501.5,
+    401.0
+   ],
+   "face_radius": 60.5
+  },
+  {
+   "name": "scared_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/scared_eyeR.png",
+   "size": [
+    24,
+    38
+   ],
+   "pivot": [
+    12.0,
+    19.0
+   ],
+   "kit_xy": [
+    1515,
+    362
+   ],
+   "filled": false,
+   "in_face": [
+    25.5,
+    -20.0
+   ],
+   "face_centre": [
+    1501.5,
+    401.0
+   ],
+   "face_radius": 60.5
+  },
+  {
+   "name": "scared_mouth",
+   "group": "face_parts",
+   "file": "face_parts/scared_mouth.png",
+   "size": [
+    45,
+    28
+   ],
+   "pivot": [
+    22.5,
+    14.0
+   ],
+   "kit_xy": [
+    1480,
+    411
+   ],
+   "filled": false,
+   "in_face": [
+    1.0,
+    24.0
+   ],
+   "face_centre": [
+    1501.5,
+    401.0
+   ],
+   "face_radius": 60.5
+  },
+  {
+   "name": "face_angry",
+   "group": "faces",
+   "file": "faces/face_angry.png",
+   "size": [
+    128,
+    131
+   ],
+   "pivot": [
+    64.0,
+    65.5
+   ],
+   "kit_xy": [
+    1578,
+    336
+   ],
+   "filled": false,
+   "note": "whole face, for reference"
+  },
+  {
+   "name": "angry_eyeL",
+   "group": "face_parts",
+   "file": "face_parts/angry_eyeL.png",
+   "size": [
+    24,
+    22
+   ],
+   "pivot": [
+    12.0,
+    11.0
+   ],
+   "kit_xy": [
+    1608,
+    377
+   ],
+   "filled": false,
+   "in_face": [
+    -22.0,
+    -13.5
+   ],
+   "face_centre": [
+    1642.0,
+    401.5
+   ],
+   "face_radius": 61.0
+  },
+  {
+   "name": "angry_eyeR",
+   "group": "face_parts",
+   "file": "face_parts/angry_eyeR.png",
+   "size": [
+    24,
+    22
+   ],
+   "pivot": [
+    12.0,
+    11.0
+   ],
+   "kit_xy": [
+    1652,
+    376
+   ],
+   "filled": false,
+   "in_face": [
+    22.0,
+    -14.5
+   ],
+   "face_centre": [
+    1642.0,
+    401.5
+   ],
+   "face_radius": 61.0
+  },
+  {
+   "name": "angry_mouth",
+   "group": "face_parts",
+   "file": "face_parts/angry_mouth.png",
+   "size": [
+    38,
+    11
+   ],
+   "pivot": [
+    19.0,
+    5.5
+   ],
+   "kit_xy": [
+    1624,
+    412
+   ],
+   "filled": false,
+   "in_face": [
+    1.0,
+    16.0
+   ],
+   "face_centre": [
+    1642.0,
+    401.5
+   ],
+   "face_radius": 61.0
+  },
+  {
+   "name": "mouth_smile",
+   "group": "mouths",
+   "file": "mouths/mouth_smile.png",
+   "size": [
+    58,
+    29
+   ],
+   "pivot": [
+    29.0,
+    14.5
+   ],
+   "kit_xy": [
+    1777,
+    393
+   ],
+   "filled": false
+  },
+  {
+   "name": "mouth_open_d",
+   "group": "mouths",
+   "file": "mouths/mouth_open_d.png",
+   "size": [
+    73,
+    63
+   ],
+   "pivot": [
+    36.5,
+    31.5
+   ],
+   "kit_xy": [
+    1866,
+    377
+   ],
+   "filled": false
+  },
+  {
+   "name": "mouth_big_o",
+   "group": "mouths",
+   "file": "mouths/mouth_big_o.png",
+   "size": [
+    65,
+    65
+   ],
+   "pivot": [
+    32.5,
+    32.5
+   ],
+   "kit_xy": [
+    1965,
+    370
+   ],
+   "filled": false
+  },
+  {
+   "name": "mouth_small_o",
+   "group": "mouths",
+   "file": "mouths/mouth_small_o.png",
+   "size": [
+    33,
+    33
+   ],
+   "pivot": [
+    16.5,
+    16.5
+   ],
+   "kit_xy": [
+    2060,
+    389
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_dot_L",
+   "group": "eyes",
+   "file": "eyes/eye_dot_L.png",
+   "size": [
+    20,
+    21
+   ],
+   "pivot": [
+    10.0,
+    10.5
+   ],
+   "kit_xy": [
+    76,
+    612
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_dot_R",
+   "group": "eyes",
+   "file": "eyes/eye_dot_R.png",
+   "size": [
+    20,
+    19
+   ],
+   "pivot": [
+    10.0,
+    9.5
+   ],
+   "kit_xy": [
+    119,
+    613
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_happy_arc_L",
+   "group": "eyes",
+   "file": "eyes/eye_happy_arc_L.png",
+   "size": [
+    39,
+    26
+   ],
+   "pivot": [
+    19.5,
+    13.0
+   ],
+   "kit_xy": [
+    190,
+    609
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_happy_arc_R",
+   "group": "eyes",
+   "file": "eyes/eye_happy_arc_R.png",
+   "size": [
+    37,
+    25
+   ],
+   "pivot": [
+    18.5,
+    12.5
+   ],
+   "kit_xy": [
+    242,
+    611
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_closed_arc_L",
+   "group": "eyes",
+   "file": "eyes/eye_closed_arc_L.png",
+   "size": [
+    33,
+    22
+   ],
+   "pivot": [
+    16.5,
+    11.0
+   ],
+   "kit_xy": [
+    323,
+    619
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_closed_arc_R",
+   "group": "eyes",
+   "file": "eyes/eye_closed_arc_R.png",
+   "size": [
+    33,
+    21
+   ],
+   "pivot": [
+    16.5,
+    10.5
+   ],
+   "kit_xy": [
+    368,
+    619
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_squint_L",
+   "group": "eyes",
+   "file": "eyes/eye_squint_L.png",
+   "size": [
+    32,
+    42
+   ],
+   "pivot": [
+    16.0,
+    21.0
+   ],
+   "kit_xy": [
+    454,
+    602
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_squint_R",
+   "group": "eyes",
+   "file": "eyes/eye_squint_R.png",
+   "size": [
+    32,
+    43
+   ],
+   "pivot": [
+    16.0,
+    21.5
+   ],
+   "kit_xy": [
+    503,
+    601
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_bar_L",
+   "group": "eyes",
+   "file": "eyes/eye_bar_L.png",
+   "size": [
+    12,
+    41
+   ],
+   "pivot": [
+    6.0,
+    20.5
+   ],
+   "kit_xy": [
+    594,
+    602
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_bar_R",
+   "group": "eyes",
+   "file": "eyes/eye_bar_R.png",
+   "size": [
+    11,
+    41
+   ],
+   "pivot": [
+    5.5,
+    20.5
+   ],
+   "kit_xy": [
+    623,
+    602
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_angry_L",
+   "group": "eyes",
+   "file": "eyes/eye_angry_L.png",
+   "size": [
+    30,
+    33
+   ],
+   "pivot": [
+    15.0,
+    16.5
+   ],
+   "kit_xy": [
+    692,
+    603
+   ],
+   "filled": false
+  },
+  {
+   "name": "eye_angry_R",
+   "group": "eyes",
+   "file": "eyes/eye_angry_R.png",
+   "size": [
+    32,
+    35
+   ],
+   "pivot": [
+    16.0,
+    17.5
+   ],
+   "kit_xy": [
+    737,
+    601
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_burst",
+   "group": "extras",
+   "file": "extras/extra_burst.png",
+   "size": [
+    96,
+    60
+   ],
+   "pivot": [
+    48.0,
+    30.0
+   ],
+   "kit_xy": [
+    850,
+    593
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_swoosh",
+   "group": "extras",
+   "file": "extras/extra_swoosh.png",
+   "size": [
+    90,
+    64
+   ],
+   "pivot": [
+    45.0,
+    32.0
+   ],
+   "kit_xy": [
+    991,
+    598
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_speed_lines",
+   "group": "extras",
+   "file": "extras/extra_speed_lines.png",
+   "size": [
+    64,
+    53
+   ],
+   "pivot": [
+    32.0,
+    26.5
+   ],
+   "kit_xy": [
+    1140,
+    603
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_drops",
+   "group": "extras",
+   "file": "extras/extra_drops.png",
+   "size": [
+    88,
+    94
+   ],
+   "pivot": [
+    44.0,
+    47.0
+   ],
+   "kit_xy": [
+    1262,
+    576
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_puff",
+   "group": "extras",
+   "file": "extras/extra_puff.png",
+   "size": [
+    105,
+    96
+   ],
+   "pivot": [
+    52.5,
+    48.0
+   ],
+   "kit_xy": [
+    1389,
+    578
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_zzz",
+   "group": "extras",
+   "file": "extras/extra_zzz.png",
+   "size": [
+    101,
+    67
+   ],
+   "pivot": [
+    50.5,
+    33.5
+   ],
+   "kit_xy": [
+    1532,
+    586
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_heart",
+   "group": "extras",
+   "file": "extras/extra_heart.png",
+   "size": [
+    82,
+    76
+   ],
+   "pivot": [
+    41.0,
+    38.0
+   ],
+   "kit_xy": [
+    1675,
+    584
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_star",
+   "group": "extras",
+   "file": "extras/extra_star.png",
+   "size": [
+    98,
+    95
+   ],
+   "pivot": [
+    49.0,
+    47.5
+   ],
+   "kit_xy": [
+    1789,
+    568
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_exclaim",
+   "group": "extras",
+   "file": "extras/extra_exclaim.png",
+   "size": [
+    50,
+    109
+   ],
+   "pivot": [
+    25.0,
+    54.5
+   ],
+   "kit_xy": [
+    1923,
+    562
+   ],
+   "filled": false
+  },
+  {
+   "name": "extra_question",
+   "group": "extras",
+   "file": "extras/extra_question.png",
+   "size": [
+    63,
+    104
+   ],
+   "pivot": [
+    31.5,
+    52.0
+   ],
+   "kit_xy": [
+    2004,
+    567
+   ],
+   "filled": false
+  }
+ ]
+}

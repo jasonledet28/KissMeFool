@@ -1,0 +1,1350 @@
+{
+ "source": "/mnt/user-data/uploads/4fcce747-image.png",
+ "note": "pieces as drawn on the sheet (alpha from the sheet; ink and paper set to the rig colours). Pivots are defaults by group, not fitted to a bird.",
+ "parts": [
+  {
+   "group": "bodies",
+   "name": "pill",
+   "file": "bodies__pill.png",
+   "sheet_box": {
+    "x": 31,
+    "y": 344,
+    "w": 50,
+    "h": 87
+   },
+   "size": [
+    50,
+    87
+   ],
+   "pivot": {
+    "x": 25.0,
+    "y": 87.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "scallop_ball",
+   "file": "bodies__scallop_ball.png",
+   "sheet_box": {
+    "x": 116,
+    "y": 354,
+    "w": 78,
+    "h": 77
+   },
+   "size": [
+    78,
+    77
+   ],
+   "pivot": {
+    "x": 39.0,
+    "y": 77.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "teardrop",
+   "file": "bodies__teardrop.png",
+   "sheet_box": {
+    "x": 220,
+    "y": 344,
+    "w": 55,
+    "h": 85
+   },
+   "size": [
+    55,
+    85
+   ],
+   "pivot": {
+    "x": 27.5,
+    "y": 85.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "block",
+   "file": "bodies__block.png",
+   "sheet_box": {
+    "x": 305,
+    "y": 343,
+    "w": 54,
+    "h": 84
+   },
+   "size": [
+    54,
+    84
+   ],
+   "pivot": {
+    "x": 27.0,
+    "y": 84.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "goose_neck",
+   "file": "bodies__goose_neck.png",
+   "sheet_box": {
+    "x": 393,
+    "y": 312,
+    "w": 56,
+    "h": 114
+   },
+   "size": [
+    56,
+    114
+   ],
+   "pivot": {
+    "x": 28.0,
+    "y": 114.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "egg",
+   "file": "bodies__egg.png",
+   "sheet_box": {
+    "x": 471,
+    "y": 344,
+    "w": 58,
+    "h": 84
+   },
+   "size": [
+    58,
+    84
+   ],
+   "pivot": {
+    "x": 29.0,
+    "y": 84.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "oval",
+   "file": "bodies__oval.png",
+   "sheet_box": {
+    "x": 556,
+    "y": 342,
+    "w": 56,
+    "h": 83
+   },
+   "size": [
+    56,
+    83
+   ],
+   "pivot": {
+    "x": 28.0,
+    "y": 83.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "bean",
+   "file": "bodies__bean.png",
+   "sheet_box": {
+    "x": 643,
+    "y": 324,
+    "w": 71,
+    "h": 106
+   },
+   "size": [
+    71,
+    106
+   ],
+   "pivot": {
+    "x": 35.5,
+    "y": 106.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "circle",
+   "file": "bodies__circle.png",
+   "sheet_box": {
+    "x": 741,
+    "y": 348,
+    "w": 73,
+    "h": 72
+   },
+   "size": [
+    73,
+    72
+   ],
+   "pivot": {
+    "x": 36.5,
+    "y": 72.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "rounded_square",
+   "file": "bodies__rounded_square.png",
+   "sheet_box": {
+    "x": 845,
+    "y": 351,
+    "w": 65,
+    "h": 65
+   },
+   "size": [
+    65,
+    65
+   ],
+   "pivot": {
+    "x": 32.5,
+    "y": 65.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "bodies",
+   "name": "dot_triangle",
+   "file": "bodies__dot_triangle.png",
+   "sheet_box": {
+    "x": 937,
+    "y": 340,
+    "w": 69,
+    "h": 78
+   },
+   "size": [
+    69,
+    78
+   ],
+   "pivot": {
+    "x": 34.5,
+    "y": 78.0
+   },
+   "pivot_meaning": "bottom centre (where the legs join)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_beak_right",
+   "file": "heads__round_beak_right.png",
+   "sheet_box": {
+    "x": 1064,
+    "y": 358,
+    "w": 75,
+    "h": 48
+   },
+   "size": [
+    75,
+    48
+   ],
+   "pivot": {
+    "x": 37.5,
+    "y": 48.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_two_points",
+   "file": "heads__round_two_points.png",
+   "sheet_box": {
+    "x": 1161,
+    "y": 361,
+    "w": 77,
+    "h": 44
+   },
+   "size": [
+    77,
+    44
+   ],
+   "pivot": {
+    "x": 38.5,
+    "y": 44.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "toucan",
+   "file": "heads__toucan.png",
+   "sheet_box": {
+    "x": 1262,
+    "y": 355,
+    "w": 98,
+    "h": 66
+   },
+   "size": [
+    98,
+    66
+   ],
+   "pivot": {
+    "x": 49.0,
+    "y": 66.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "small_beak",
+   "file": "heads__small_beak.png",
+   "sheet_box": {
+    "x": 1385,
+    "y": 358,
+    "w": 42,
+    "h": 32
+   },
+   "size": [
+    42,
+    32
+   ],
+   "pivot": {
+    "x": 21.0,
+    "y": 32.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_on_neck",
+   "file": "heads__round_on_neck.png",
+   "sheet_box": {
+    "x": 1454,
+    "y": 343,
+    "w": 71,
+    "h": 76
+   },
+   "size": [
+    71,
+    76
+   ],
+   "pivot": {
+    "x": 35.5,
+    "y": 76.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "long_beak_left",
+   "file": "heads__long_beak_left.png",
+   "sheet_box": {
+    "x": 1542,
+    "y": 349,
+    "w": 68,
+    "h": 63
+   },
+   "size": [
+    68,
+    63
+   ],
+   "pivot": {
+    "x": 34.0,
+    "y": 63.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_beak_right_big",
+   "file": "heads__round_beak_right_big.png",
+   "sheet_box": {
+    "x": 1632,
+    "y": 345,
+    "w": 77,
+    "h": 62
+   },
+   "size": [
+    77,
+    62
+   ],
+   "pivot": {
+    "x": 38.5,
+    "y": 62.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "spike_crest",
+   "file": "heads__spike_crest.png",
+   "sheet_box": {
+    "x": 1734,
+    "y": 318,
+    "w": 67,
+    "h": 97
+   },
+   "size": [
+    67,
+    97
+   ],
+   "pivot": {
+    "x": 33.5,
+    "y": 97.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_beak_right_2",
+   "file": "heads__round_beak_right_2.png",
+   "sheet_box": {
+    "x": 1810,
+    "y": 360,
+    "w": 73,
+    "h": 47
+   },
+   "size": [
+    73,
+    47
+   ],
+   "pivot": {
+    "x": 36.5,
+    "y": 47.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_two_points_neck",
+   "file": "heads__round_two_points_neck.png",
+   "sheet_box": {
+    "x": 1900,
+    "y": 358,
+    "w": 78,
+    "h": 52
+   },
+   "size": [
+    78,
+    52
+   ],
+   "pivot": {
+    "x": 39.0,
+    "y": 52.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "round_beak_left_neck",
+   "file": "heads__round_beak_left_neck.png",
+   "sheet_box": {
+    "x": 2000,
+    "y": 357,
+    "w": 72,
+    "h": 57
+   },
+   "size": [
+    72,
+    57
+   ],
+   "pivot": {
+    "x": 36.0,
+    "y": 57.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "heads",
+   "name": "antenna_capsule",
+   "file": "heads__antenna_capsule.png",
+   "sheet_box": {
+    "x": 2095,
+    "y": 326,
+    "w": 53,
+    "h": 84
+   },
+   "size": [
+    53,
+    84
+   ],
+   "pivot": {
+    "x": 26.5,
+    "y": 84.0
+   },
+   "pivot_meaning": "bottom centre (neck)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "eyes",
+   "name": "dots",
+   "file": "eyes__dots.png",
+   "sheet_box": {
+    "x": 41,
+    "y": 519,
+    "w": 37,
+    "h": 12
+   },
+   "size": [
+    37,
+    12
+   ],
+   "pivot": {
+    "x": 18.5,
+    "y": 6.0
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "bars",
+   "file": "eyes__bars.png",
+   "sheet_box": {
+    "x": 131,
+    "y": 515,
+    "w": 27,
+    "h": 18
+   },
+   "size": [
+    27,
+    18
+   ],
+   "pivot": {
+    "x": 13.5,
+    "y": 9.0
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "closed_arcs",
+   "file": "eyes__closed_arcs.png",
+   "sheet_box": {
+    "x": 206,
+    "y": 517,
+    "w": 50,
+    "h": 16
+   },
+   "size": [
+    50,
+    16
+   ],
+   "pivot": {
+    "x": 25.0,
+    "y": 8.0
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "closed_m",
+   "file": "eyes__closed_m.png",
+   "sheet_box": {
+    "x": 296,
+    "y": 515,
+    "w": 47,
+    "h": 16
+   },
+   "size": [
+    47,
+    16
+   ],
+   "pivot": {
+    "x": 23.5,
+    "y": 8.0
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "glasses",
+   "file": "eyes__glasses.png",
+   "sheet_box": {
+    "x": 381,
+    "y": 503,
+    "w": 73,
+    "h": 37
+   },
+   "size": [
+    73,
+    37
+   ],
+   "pivot": {
+    "x": 36.5,
+    "y": 18.5
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "glasses_dark",
+   "file": "eyes__glasses_dark.png",
+   "sheet_box": {
+    "x": 490,
+    "y": 494,
+    "w": 80,
+    "h": 46
+   },
+   "size": [
+    80,
+    46
+   ],
+   "pivot": {
+    "x": 40.0,
+    "y": 23.0
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "happy_smile",
+   "file": "eyes__happy_smile.png",
+   "sheet_box": {
+    "x": 609,
+    "y": 509,
+    "w": 50,
+    "h": 22
+   },
+   "size": [
+    50,
+    22
+   ],
+   "pivot": {
+    "x": 25.0,
+    "y": 11.0
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "happy_smile_2",
+   "file": "eyes__happy_smile_2.png",
+   "sheet_box": {
+    "x": 700,
+    "y": 508,
+    "w": 47,
+    "h": 21
+   },
+   "size": [
+    47,
+    21
+   ],
+   "pivot": {
+    "x": 23.5,
+    "y": 10.5
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "eyes",
+   "name": "closed_wave",
+   "file": "eyes__closed_wave.png",
+   "sheet_box": {
+    "x": 785,
+    "y": 505,
+    "w": 56,
+    "h": 19
+   },
+   "size": [
+    56,
+    19
+   ],
+   "pivot": {
+    "x": 28.0,
+    "y": 9.5
+   },
+   "pivot_meaning": "centre",
+   "use": "blink / expression swap for the eyes"
+  },
+  {
+   "group": "accessories",
+   "name": "cap",
+   "file": "accessories__cap.png",
+   "sheet_box": {
+    "x": 930,
+    "y": 502,
+    "w": 91,
+    "h": 49
+   },
+   "size": [
+    91,
+    49
+   ],
+   "pivot": {
+    "x": 45.5,
+    "y": 49.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "aviator_goggles",
+   "file": "accessories__aviator_goggles.png",
+   "sheet_box": {
+    "x": 1077,
+    "y": 493,
+    "w": 119,
+    "h": 70
+   },
+   "size": [
+    119,
+    70
+   ],
+   "pivot": {
+    "x": 59.5,
+    "y": 70.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "scarf",
+   "file": "accessories__scarf.png",
+   "sheet_box": {
+    "x": 1246,
+    "y": 494,
+    "w": 107,
+    "h": 73
+   },
+   "size": [
+    107,
+    73
+   ],
+   "pivot": {
+    "x": 53.5,
+    "y": 73.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "crown",
+   "file": "accessories__crown.png",
+   "sheet_box": {
+    "x": 1396,
+    "y": 487,
+    "w": 70,
+    "h": 57
+   },
+   "size": [
+    70,
+    57
+   ],
+   "pivot": {
+    "x": 35.0,
+    "y": 57.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "antennae_head",
+   "file": "accessories__antennae_head.png",
+   "sheet_box": {
+    "x": 1514,
+    "y": 485,
+    "w": 53,
+    "h": 62
+   },
+   "size": [
+    53,
+    62
+   ],
+   "pivot": {
+    "x": 26.5,
+    "y": 62.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "tuft_dots",
+   "file": "accessories__tuft_dots.png",
+   "sheet_box": {
+    "x": 1622,
+    "y": 497,
+    "w": 47,
+    "h": 45
+   },
+   "size": [
+    47,
+    45
+   ],
+   "pivot": {
+    "x": 23.5,
+    "y": 45.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "tuft_dots_2",
+   "file": "accessories__tuft_dots_2.png",
+   "sheet_box": {
+    "x": 1728,
+    "y": 487,
+    "w": 49,
+    "h": 55
+   },
+   "size": [
+    49,
+    55
+   ],
+   "pivot": {
+    "x": 24.5,
+    "y": 55.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "broccoli_top",
+   "file": "accessories__broccoli_top.png",
+   "sheet_box": {
+    "x": 1851,
+    "y": 456,
+    "w": 118,
+    "h": 108
+   },
+   "size": [
+    118,
+    108
+   ],
+   "pivot": {
+    "x": 59.0,
+    "y": 108.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "accessories",
+   "name": "fan_crest",
+   "file": "accessories__fan_crest.png",
+   "sheet_box": {
+    "x": 2003,
+    "y": 466,
+    "w": 130,
+    "h": 83
+   },
+   "size": [
+    130,
+    83
+   ],
+   "pivot": {
+    "x": 65.0,
+    "y": 83.0
+   },
+   "pivot_meaning": "bottom centre (sits on the head)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "wings",
+   "name": "leaf_arc",
+   "file": "wings__leaf_arc.png",
+   "sheet_box": {
+    "x": 31,
+    "y": 627,
+    "w": 73,
+    "h": 66
+   },
+   "size": [
+    73,
+    66
+   ],
+   "pivot": {
+    "x": 18.2,
+    "y": 19.8
+   },
+   "pivot_meaning": "near the blunt root end (a guess: set per bird)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "wings",
+   "name": "feathered",
+   "file": "wings__feathered.png",
+   "sheet_box": {
+    "x": 129,
+    "y": 623,
+    "w": 79,
+    "h": 66
+   },
+   "size": [
+    79,
+    66
+   ],
+   "pivot": {
+    "x": 19.8,
+    "y": 19.8
+   },
+   "pivot_meaning": "near the blunt root end (a guess: set per bird)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "wings",
+   "name": "small_leaf",
+   "file": "wings__small_leaf.png",
+   "sheet_box": {
+    "x": 236,
+    "y": 624,
+    "w": 52,
+    "h": 56
+   },
+   "size": [
+    52,
+    56
+   ],
+   "pivot": {
+    "x": 13.0,
+    "y": 16.8
+   },
+   "pivot_meaning": "near the blunt root end (a guess: set per bird)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "wings",
+   "name": "small_feathered",
+   "file": "wings__small_feathered.png",
+   "sheet_box": {
+    "x": 312,
+    "y": 622,
+    "w": 44,
+    "h": 63
+   },
+   "size": [
+    44,
+    63
+   ],
+   "pivot": {
+    "x": 11.0,
+    "y": 18.9
+   },
+   "pivot_meaning": "near the blunt root end (a guess: set per bird)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "wings",
+   "name": "feathered_2",
+   "file": "wings__feathered_2.png",
+   "sheet_box": {
+    "x": 378,
+    "y": 620,
+    "w": 80,
+    "h": 69
+   },
+   "size": [
+    80,
+    69
+   ],
+   "pivot": {
+    "x": 20.0,
+    "y": 20.7
+   },
+   "pivot_meaning": "near the blunt root end (a guess: set per bird)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "patterns",
+   "name": "stripes",
+   "file": "patterns__stripes.png",
+   "sheet_box": {
+    "x": 539,
+    "y": 617,
+    "w": 63,
+    "h": 73
+   },
+   "size": [
+    63,
+    73
+   ],
+   "pivot": {
+    "x": 31.5,
+    "y": 36.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "patterns",
+   "name": "spots",
+   "file": "patterns__spots.png",
+   "sheet_box": {
+    "x": 633,
+    "y": 614,
+    "w": 67,
+    "h": 70
+   },
+   "size": [
+    67,
+    70
+   ],
+   "pivot": {
+    "x": 33.5,
+    "y": 35.0
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "patterns",
+   "name": "scallop_dots",
+   "file": "patterns__scallop_dots.png",
+   "sheet_box": {
+    "x": 724,
+    "y": 616,
+    "w": 79,
+    "h": 70
+   },
+   "size": [
+    79,
+    70
+   ],
+   "pivot": {
+    "x": 39.5,
+    "y": 35.0
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "patterns",
+   "name": "dotted_triangle",
+   "file": "patterns__dotted_triangle.png",
+   "sheet_box": {
+    "x": 826,
+    "y": 604,
+    "w": 73,
+    "h": 81
+   },
+   "size": [
+    73,
+    81
+   ],
+   "pivot": {
+    "x": 36.5,
+    "y": 40.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "patterns",
+   "name": "flower",
+   "file": "patterns__flower.png",
+   "sheet_box": {
+    "x": 920,
+    "y": 611,
+    "w": 70,
+    "h": 69
+   },
+   "size": [
+    70,
+    69
+   ],
+   "pivot": {
+    "x": 35.0,
+    "y": 34.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "legs",
+   "name": "leg_1",
+   "file": "legs__leg_1.png",
+   "sheet_box": {
+    "x": 1071,
+    "y": 628,
+    "w": 50,
+    "h": 61
+   },
+   "size": [
+    50,
+    61
+   ],
+   "pivot": {
+    "x": 25.0,
+    "y": 0.0
+   },
+   "pivot_meaning": "top centre (hip)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "legs",
+   "name": "leg_2",
+   "file": "legs__leg_2.png",
+   "sheet_box": {
+    "x": 1144,
+    "y": 627,
+    "w": 51,
+    "h": 62
+   },
+   "size": [
+    51,
+    62
+   ],
+   "pivot": {
+    "x": 25.5,
+    "y": 0.0
+   },
+   "pivot_meaning": "top centre (hip)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "legs",
+   "name": "leg_3",
+   "file": "legs__leg_3.png",
+   "sheet_box": {
+    "x": 1220,
+    "y": 626,
+    "w": 51,
+    "h": 63
+   },
+   "size": [
+    51,
+    63
+   ],
+   "pivot": {
+    "x": 25.5,
+    "y": 0.0
+   },
+   "pivot_meaning": "top centre (hip)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "legs",
+   "name": "leg_4",
+   "file": "legs__leg_4.png",
+   "sheet_box": {
+    "x": 1295,
+    "y": 624,
+    "w": 51,
+    "h": 65
+   },
+   "size": [
+    51,
+    65
+   ],
+   "pivot": {
+    "x": 25.5,
+    "y": 0.0
+   },
+   "pivot_meaning": "top centre (hip)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "legs",
+   "name": "leg_5",
+   "file": "legs__leg_5.png",
+   "sheet_box": {
+    "x": 1370,
+    "y": 621,
+    "w": 51,
+    "h": 68
+   },
+   "size": [
+    51,
+    68
+   ],
+   "pivot": {
+    "x": 25.5,
+    "y": 0.0
+   },
+   "pivot_meaning": "top centre (hip)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "legs",
+   "name": "leg_6",
+   "file": "legs__leg_6.png",
+   "sheet_box": {
+    "x": 1447,
+    "y": 619,
+    "w": 51,
+    "h": 70
+   },
+   "size": [
+    51,
+    70
+   ],
+   "pivot": {
+    "x": 25.5,
+    "y": 0.0
+   },
+   "pivot_meaning": "top centre (hip)",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "scarf",
+   "file": "extras__scarf.png",
+   "sheet_box": {
+    "x": 1583,
+    "y": 616,
+    "w": 90,
+    "h": 73
+   },
+   "size": [
+    90,
+    73
+   ],
+   "pivot": {
+    "x": 45.0,
+    "y": 36.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "flower",
+   "file": "extras__flower.png",
+   "sheet_box": {
+    "x": 1696,
+    "y": 613,
+    "w": 67,
+    "h": 67
+   },
+   "size": [
+    67,
+    67
+   ],
+   "pivot": {
+    "x": 33.5,
+    "y": 33.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "feather",
+   "file": "extras__feather.png",
+   "sheet_box": {
+    "x": 1789,
+    "y": 615,
+    "w": 52,
+    "h": 66
+   },
+   "size": [
+    52,
+    66
+   ],
+   "pivot": {
+    "x": 26.0,
+    "y": 33.0
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "egg",
+   "file": "extras__egg.png",
+   "sheet_box": {
+    "x": 1866,
+    "y": 612,
+    "w": 55,
+    "h": 73
+   },
+   "size": [
+    55,
+    73
+   ],
+   "pivot": {
+    "x": 27.5,
+    "y": 36.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "wing",
+   "file": "extras__wing.png",
+   "sheet_box": {
+    "x": 1943,
+    "y": 619,
+    "w": 72,
+    "h": 63
+   },
+   "size": [
+    72,
+    63
+   ],
+   "pivot": {
+    "x": 36.0,
+    "y": 31.5
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "tuft",
+   "file": "extras__tuft.png",
+   "sheet_box": {
+    "x": 2037,
+    "y": 634,
+    "w": 38,
+    "h": 26
+   },
+   "size": [
+    38,
+    26
+   ],
+   "pivot": {
+    "x": 19.0,
+    "y": 13.0
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  },
+  {
+   "group": "extras",
+   "name": "ticks",
+   "file": "extras__ticks.png",
+   "sheet_box": {
+    "x": 2098,
+    "y": 622,
+    "w": 47,
+    "h": 46
+   },
+   "size": [
+    47,
+    46
+   ],
+   "pivot": {
+    "x": 23.5,
+    "y": 23.0
+   },
+   "pivot_meaning": "centre",
+   "use": "spare / alternative drawing"
+  }
+ ]
+}

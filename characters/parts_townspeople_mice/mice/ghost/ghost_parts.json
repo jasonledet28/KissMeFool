@@ -1,0 +1,120 @@
+{
+ "character": "ghost",
+ "key": 62,
+ "game_name": "Ghost",
+ "status": "one piece",
+ "build": "one piece",
+ "source": {
+  "sheet": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+  "region": [
+   2151,
+   592,
+   2276,
+   793
+  ],
+  "note": "the mouse's own game front drawing, colour, native size, pixels untouched"
+ },
+ "unit_scale": {
+  "standing_height_px": 148,
+  "note": "scale the whole rig by game_height / standing_height_px"
+ },
+ "conventions": {
+  "rest_pose": "every part rests exactly where it is drawn (rest_offset 0)",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "z": "draw order, 0 = back",
+  "walk": "each leg (with its shoe) lifts straight up under the body; the body covers the leg top",
+  "derived": "hidden strips: body continues about 6 px up behind the chin, each leg about 5 px up behind the hem, filled with the part's nearest flat colour; the ground shadow under the feet is cut off"
+ },
+ "views": {
+  "front": {
+   "parts": {
+    "body": {
+     "file": "parts/front_body.png",
+     "kind": "body",
+     "parent": null,
+     "sheet_box": {
+      "x": 2151,
+      "y": 635,
+      "w": 125,
+      "h": 152
+     },
+     "size": [
+      125,
+      152
+     ],
+     "ink_bbox": {
+      "x0": 2153,
+      "y0": 637,
+      "x1": 2275,
+      "y1": 784
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "one piece, like Boo",
+     "joint_local": {
+      "x": 63.0,
+      "y": 146.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 2214.0,
+      "y": 781.0
+     },
+     "attach_in_parent_local": null
+    },
+    "ticks": {
+     "file": "parts/front_ticks.png",
+     "kind": "mark",
+     "parent": "body",
+     "sheet_box": {
+      "x": 2168,
+      "y": 594,
+      "w": 56,
+      "h": 32
+     },
+     "size": [
+      56,
+      32
+     ],
+     "ink_bbox": {
+      "x0": 2170,
+      "y0": 596,
+      "x1": 2221,
+      "y1": 623
+     },
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": 0.0
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "note": "excitement ticks above the head, separate marks in the game drawing",
+     "joint_local": {
+      "x": 27.5,
+      "y": 26.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 2195.5,
+      "y": 620.0
+     },
+     "attach_in_parent_local": {
+      "x": 44.5,
+      "y": -15.0
+     }
+    }
+   },
+   "draw_order": [
+    "body",
+    "ticks"
+   ]
+  }
+ },
+ "defects": [
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
+ ]
+}

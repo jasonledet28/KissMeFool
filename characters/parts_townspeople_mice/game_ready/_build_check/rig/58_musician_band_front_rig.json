@@ -1,0 +1,184 @@
+{
+ "id": "58_musician_band_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 22.0,
+ "height": 191.0,
+ "bounds": [
+  -71.0,
+  -171.0,
+  41.0,
+  24.0
+ ],
+ "leg_len": 18.0,
+ "ankle_len": 18.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1625,
+    838,
+    48,
+    60
+   ],
+   "pivot": [
+    43.0,
+    53.0
+   ],
+   "parent": "body",
+   "attach": [
+    14.0,
+    67.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    1310,
+    972,
+    28,
+    28
+   ],
+   "pivot": [
+    13.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    27.5,
+    68.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    1342,
+    972,
+    26,
+    28
+   ],
+   "pivot": [
+    12.5,
+    14.0
+   ],
+   "parent": "body",
+   "attach": [
+    55.5,
+    74.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    1846,
+    750,
+    83,
+    70
+   ],
+   "pivot": [
+    42.0,
+    64.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1357,
+    455,
+    105,
+    96
+   ],
+   "pivot": [
+    62.0,
+    75.0
+   ],
+   "parent": "body",
+   "attach": [
+    39.0,
+    1.0
+   ],
+   "z": 4
+  },
+  "ticks": {
+   "uv": [
+    221,
+    972,
+    55,
+    31
+   ],
+   "pivot": [
+    27.0,
+    25.0
+   ],
+   "parent": "head",
+   "attach": [
+    44.0,
+    -8.0
+   ],
+   "z": 5
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ]
+  },
+  "back": null
+ }
+}

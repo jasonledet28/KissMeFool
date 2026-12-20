@@ -1,0 +1,558 @@
+{
+ "character": "man_with_hat",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "man with hat parts: x 440-579, y 350-648"
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes"
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "body",
+  "head",
+  "hat"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 512,
+    "y": 566,
+    "w": 30,
+    "h": 70
+   },
+   "ink_bbox": {
+    "x0": 516,
+    "y0": 570,
+    "x1": 537,
+    "y1": 631
+   },
+   "size": [
+    30,
+    70
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 14.5,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 526.5,
+    "y": 572.0
+   },
+   "rest_joint_sheet": {
+    "x": 526.5,
+    "y": 540.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -33.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 51.5,
+    "y": 94.0
+   }
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 478,
+    "y": 566,
+    "w": 30,
+    "h": 70
+   },
+   "ink_bbox": {
+    "x0": 482,
+    "y0": 570,
+    "x1": 503,
+    "y1": 631
+   },
+   "size": [
+    30,
+    70
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 14.5,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 492.5,
+    "y": 572.0
+   },
+   "rest_joint_sheet": {
+    "x": 493.5,
+    "y": 540.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 1.0,
+    "dy": -33.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "mirror_of": "leg_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 18.5,
+    "y": 94.0
+   }
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 512,
+    "y": 628,
+    "w": 35,
+    "h": 25
+   },
+   "ink_bbox": {
+    "x0": 516,
+    "y0": 632,
+    "x1": 542,
+    "y1": 648
+   },
+   "size": [
+    35,
+    25
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 15.0,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 527.0,
+    "y": 633.0
+   },
+   "rest_joint_sheet": {
+    "x": 527.0,
+    "y": 596.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -38.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 15.0,
+    "y": 62.0
+   }
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 474,
+    "y": 626,
+    "w": 35,
+    "h": 25
+   },
+   "ink_bbox": {
+    "x0": 478,
+    "y0": 630,
+    "x1": 504,
+    "y1": 646
+   },
+   "size": [
+    35,
+    25
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 19.0,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 493.0,
+    "y": 631.0
+   },
+   "rest_joint_sheet": {
+    "x": 493.0,
+    "y": 596.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -36.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "foot_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 14.0,
+    "y": 62.0
+   }
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 548,
+    "y": 532,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 552,
+    "y0": 536,
+    "x1": 579,
+    "y1": 563
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 19.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 567.0,
+    "y": 539.0
+   },
+   "rest_joint_sheet": {
+    "x": 547.0,
+    "y": 520.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -20.0,
+    "dy": -32.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round (wrist closed)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 27.0,
+    "y": 57.0
+   }
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 436,
+    "y": 533,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 440,
+    "y0": 537,
+    "x1": 467,
+    "y1": 564
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 16.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 452.0,
+    "y": 540.0
+   },
+   "rest_joint_sheet": {
+    "x": 473.0,
+    "y": 520.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 21.0,
+    "dy": -33.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round (wrist closed)",
+   "mirror_of": "hand_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 11.0,
+    "y": 57.0
+   }
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 542,
+    "y": 463,
+    "w": 39,
+    "h": 67
+   },
+   "ink_bbox": {
+    "x0": 546,
+    "y0": 467,
+    "x1": 576,
+    "y1": 525
+   },
+   "size": [
+    39,
+    67
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 11.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 553.5,
+    "y": 471.0
+   },
+   "rest_joint_sheet": {
+    "x": 531.5,
+    "y": 471.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -22.0,
+    "dy": -13.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 56.5,
+    "y": 25.0
+   }
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 438,
+    "y": 463,
+    "w": 39,
+    "h": 67
+   },
+   "ink_bbox": {
+    "x0": 442,
+    "y0": 467,
+    "x1": 472,
+    "y1": 525
+   },
+   "size": [
+    39,
+    67
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 26.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 464.5,
+    "y": 471.0
+   },
+   "rest_joint_sheet": {
+    "x": 488.5,
+    "y": 471.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 24.0,
+    "dy": -13.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "mirror_of": "arm_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 13.5,
+    "y": 25.0
+   }
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 475,
+    "y": 446,
+    "w": 71,
+    "h": 104
+   },
+   "ink_bbox": {
+    "x0": 479,
+    "y0": 450,
+    "x1": 541,
+    "y1": 545
+   },
+   "size": [
+    71,
+    104
+   ],
+   "parent": null,
+   "z": 8,
+   "joint_local": {
+    "x": 35.0,
+    "y": 96.0
+   },
+   "joint_sheet": {
+    "x": 510.0,
+    "y": 542.0
+   },
+   "rest_joint_sheet": {
+    "x": 510.0,
+    "y": 542.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": null
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 479,
+    "y": 381,
+    "w": 64,
+    "h": 63
+   },
+   "ink_bbox": {
+    "x0": 483,
+    "y0": 385,
+    "x1": 538,
+    "y1": 439
+   },
+   "size": [
+    64,
+    63
+   ],
+   "parent": "body",
+   "z": 9,
+   "joint_local": {
+    "x": 31.5,
+    "y": 54.0
+   },
+   "joint_sheet": {
+    "x": 510.5,
+    "y": 435.0
+   },
+   "rest_joint_sheet": {
+    "x": 509.5,
+    "y": 456.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -1.0,
+    "dy": 21.0
+   },
+   "optional_spare": false,
+   "open_end": "top (under the hat brim) and bottom (chin)",
+   "closed_end": "sides only",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 34.5,
+    "y": 10.0
+   }
+  },
+  "hat": {
+   "file": "parts/hat.png",
+   "kind": "hat",
+   "sheet_box": {
+    "x": 474,
+    "y": 346,
+    "w": 77,
+    "h": 46
+   },
+   "ink_bbox": {
+    "x0": 478,
+    "y0": 350,
+    "x1": 546,
+    "y1": 387
+   },
+   "size": [
+    77,
+    46
+   ],
+   "parent": "head",
+   "z": 10,
+   "joint_local": {
+    "x": 38.0,
+    "y": 39.0
+   },
+   "joint_sheet": {
+    "x": 512.0,
+    "y": 385.0
+   },
+   "rest_joint_sheet": {
+    "x": 511.0,
+    "y": 409.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -1.0,
+    "dy": 24.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round (crown, band, brim)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 33.0,
+    "y": 7.0
+   }
+  }
+ },
+ "defects": [
+  "Hat and head are one connected drawing: cut along the underside of the brim. Head top is open (flat) under the hat; chin is open."
+ ]
+}

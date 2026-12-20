@@ -3,7 +3,7 @@
 import sys, json; sys.path.insert(0,'/tmp/map/agent_parts3/tools')
 from src import *; from lib3 import *
 SC=0.84   # sheet C px per rig-sheet px (same factor the game uses for sheet C, scale_C.json Kc=0.8419)
-def limbs(leg_x,s=SC,arm='striped_kid',leg='curly_girl',foot='star_head',shoulder=3,inset=3,foot_dx=2,arm_kw=None,hem=7,fo=None):
+def limbs(leg_x,s=SC,arm='cowboy',leg='curly_girl',foot='star_head',shoulder=3,inset=3,foot_dx=2,arm_kw=None,hem=7,fo=None):
     P={}
     for side,fl in (('right',False),('left',True)):
         kw=dict(arm_kw or {})
@@ -50,12 +50,12 @@ C_[30]=lambda: person(30,'house_head','Hearth',dict(head=HEAD([],boxes=[(1640,45
     drawn_limbs=DROP([(1645,666,1740,725)])),leg_x=(1672,1692),erase_thin=[(1652,608,1668,660),(1694,608,1712,660)],erase_seed=(1680,640),notes=[ARMFUSE])
 C_[31]=lambda: person(31,'hand_head','Wave',dict(head=HEAD([(1968,550)],open_end='bottom (wrist runs into the dress): straight cut'),body=BODY([(1968,600)]),drawn_limbs=DROP([(1930,662,2020,725)])),leg_x=(1959,1979),arm_kw=DR,
     seals=[[(1952,588),(1984,588)]])
-C_[32]=lambda: person(32,'dinosaur','Rex',dict(head=HEAD([(2250,545)],boxes=[(2205,505,2312,582)]),body=BODY([(2250,620)],fused='back spines and tail are one line with the body: fused'),drawn_limbs=DROP([(2225,662,2320,725)])),leg_x=(2254,2273),arm_kw=DR,
-    erase=[(2260,596,2277,642),(2314,500,2332,600)],rigidity='partly rigid (tail and back spines fused to the body)',notes=['the drawing is a side profile; the single arm drawn on the chest (two short lines) is removed and the shared arms hang at the shoulders'])
+C_[32]=lambda: person(32,'dinosaur','Rex',dict(head=HEAD([(2250,545)],boxes=[(2205,505,2312,582)]),body=BODY([(2250,620)],fused='back spines are one line with the body: fused'),tail=dict(kind='tail',parent='body',seeds=[(2306,648),(2308,647),(2304,649)],tuck='body',tuck_dir='none',open_end='root: shares the body outline',closed_end='tip'),drawn_limbs=DROP([(2225,662,2320,725)])),leg_x=(2254,2273),arm_kw=DR,order=['tail']+ORDER,
+    erase=[(2260,596,2277,642),(2314,500,2332,600)],rigidity='movable (back spines fused to the body)',notes=['the drawing is a side profile; the single arm drawn on the chest (two short lines) is removed and the shared arms hang at the shoulders'])
 C_[6]=lambda: person(6,'curly_boy','Milo',dict(head=HEAD([],boxes=[(775,130,925,300)]),body=BODY([(850,350),(820,480),(880,480),(814,400),(885,400)]),
     drawn_limbs=DROP([(784,330,806,460),(889,330,916,460),(780,520,930,650)])),leg_x=(832,870),leg='man_with_hat',sheet_=A,region=(770,125,922,665),line_w=5,
-    s=1.4,shoulder=6,inset=5,hem=10,foot_dx=3,seals=[[(809,382),(809,322)],[(887,380),(886,322)]],erase=[(770,643,945,665),(770,300,781,665)],
-    notes=['arms: the drawn arms (which go behind the shorts, no hands drawn) are removed with their own outer line; the shared arm and hand hang at the shoulder','legs: the drawn legs have no feet; shared legs and feet replace them','sheet A is drawn taller and thinner than the rig sheet: shared limbs are resampled x1.4 (matches the drawn leg width and line weight), so the rig stands shorter than the sheet-A drawing, like the approved rigs do'],
+    s=2.0,shoulder=8,inset=7,hem=14,foot_dx=4,seals=[[(809,382),(809,322)],[(887,380),(886,322)]],erase=[(770,643,945,665),(770,300,781,665)],
+    notes=['arms: the drawn arms (which go behind the shorts, no hands drawn) are removed with their own outer line; the shared arm and hand hang at the shoulder','legs: the drawn legs have no feet; shared legs and feet replace them','sheet A is drawn about 2x the rig sheet (head 150 px wide against 56-77): shared limbs are resampled x2.0, so arms reach mid-shorts and the rig stands as tall as the drawing; sheet A lines are thinner than the resampled limb lines'],
     defects=['body sides under the arms are not drawn on sheet A: the body edge there is the arm\'s inner line; the shoulder is an open cut (paper only) covered by the shared arm'])
 if __name__=='__main__':
-    for k in (sys.argv[1:] or C_): C_[int(k)]()
+    for k in (sys.argv[1:] or [k for k in C_ if k!=23]): C_[int(k)]()   # 23 Petal was rebuilt by hand by the main session: never rebuilt here

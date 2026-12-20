@@ -1,0 +1,185 @@
+{
+ "character": "bowtie_bird",
+ "bird_index": 16,
+ "game_name": "bird 16",
+ "view": "side",
+ "status": "head fused",
+ "standing_height_px": 151.0,
+ "source": "/mnt/user-data/uploads/4fcce747-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "head": "fused",
+  "wing": true,
+  "peck": true,
+  "fly": "wing_flap"
+ },
+ "one_piece": false,
+ "facing": "front",
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG (for flip_x parts: of the flipped image)",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched",
+  "game_scale": "today's bird plane is 0.6 world units for a 256 px cell; the sheet's tallest bird (bird 0, 244 px) should stand as tall as today's bird 0 sprite, so 1 sheet px = 0.00234 world units for all 20 (keeps their relative sizes as drawn)"
+ },
+ "world_height": 0.3539,
+ "motion": {
+  "leg_lift_px": 9,
+  "head_peck_deg": null,
+  "head_bob_px": null,
+  "wing_raise_deg": {
+   "wing_left": 28,
+   "wing_right": -28
+  },
+  "whole_bird_peck": "tip the whole rig about the feet",
+  "note": "angles are clockwise-positive in image space (y down), about joint_local; these are the values of the pose test"
+ },
+ "draw_order": [
+  "leg_left",
+  "leg_right",
+  "wing_left",
+  "wing_right",
+  "body"
+ ],
+ "notes": [
+  "the grey smudge inside the leg post on the sheet is set to paper"
+ ],
+ "parts": {
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1706,
+    "y": 220,
+    "w": 34,
+    "h": 46
+   },
+   "size": [
+    34,
+    46
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 18.5,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "leg_right": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1735,
+    "y": 220,
+    "w": 34,
+    "h": 46
+   },
+   "size": [
+    34,
+    46
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 14.5,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": "leg_left",
+   "note": "the leg_left drawing mirrored (flip_x); sheet_box is its rest position; joint_local is in the flipped image"
+  },
+  "wing_left": {
+   "file": "parts/wing_left.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 1677,
+    "y": 154,
+    "w": 23,
+    "h": 50
+   },
+   "size": [
+    23,
+    50
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 16.0,
+    "y": 12.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "wing_right": {
+   "file": "parts/wing_right.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 1772,
+    "y": 155,
+    "w": 23,
+    "h": 47
+   },
+   "size": [
+    23,
+    47
+   ],
+   "parent": "body",
+   "z": 3,
+   "joint_local": {
+    "x": 8.0,
+    "y": 11.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1680,
+    "y": 112,
+    "w": 112,
+    "h": 120
+   },
+   "size": [
+    112,
+    120
+   ],
+   "parent": null,
+   "z": 4,
+   "joint_local": {
+    "x": 57.0,
+    "y": 115.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  }
+ }
+}

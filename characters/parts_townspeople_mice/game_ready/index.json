@@ -1,0 +1,1026 @@
+[
+ {
+  "cast_key": 27,
+  "name": "broccoli_head",
+  "game_name": "Brock",
+  "view": "front",
+  "json": "27_broccoli_head/broccoli_head_front_parts.json",
+  "pose": "27_broccoli_head/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 233.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 22,
+  "name": "cap_boy",
+  "game_name": "Cass",
+  "view": "front",
+  "json": "22_cap_boy/cap_boy_front_parts.json",
+  "pose": "22_cap_boy/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 210.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 25,
+  "name": "cloud_cry",
+  "game_name": "Drizzle",
+  "view": "front",
+  "json": "25_cloud_cry/cloud_cry_front_parts.json",
+  "pose": "25_cloud_cry/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 221.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 6,
+  "name": "curly_boy",
+  "game_name": "Milo",
+  "view": "front",
+  "json": "06_curly_boy/curly_boy_front_parts.json",
+  "pose": "06_curly_boy/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 513.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 32,
+  "name": "dinosaur",
+  "game_name": "Rex",
+  "view": "front",
+  "json": "32_dinosaur/dinosaur_front_parts.json",
+  "pose": "32_dinosaur/pose_front.png",
+  "parts": 11,
+  "standing_height_px": 205.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 26,
+  "name": "fish_head",
+  "game_name": "Finn",
+  "view": "front",
+  "json": "26_fish_head/fish_head_front_parts.json",
+  "pose": "26_fish_head/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 217.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 20,
+  "name": "flower_cloud_girl",
+  "game_name": "Juno",
+  "view": "front",
+  "json": "20_flower_cloud_girl/flower_cloud_girl_front_parts.json",
+  "pose": "20_flower_cloud_girl/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 198.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 23,
+  "name": "flower_face",
+  "game_name": "Petal",
+  "view": "front",
+  "json": "23_flower_face/flower_face_front_parts.json",
+  "pose": "23_flower_face/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 209.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 31,
+  "name": "hand_head",
+  "game_name": "Wave",
+  "view": "front",
+  "json": "31_hand_head/hand_head_front_parts.json",
+  "pose": "31_hand_head/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 237.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 30,
+  "name": "house_head",
+  "game_name": "Hearth",
+  "view": "front",
+  "json": "30_house_head/house_head_front_parts.json",
+  "pose": "30_house_head/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 263.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 28,
+  "name": "monster_horns",
+  "game_name": "Grumble",
+  "view": "front",
+  "json": "28_monster_horns/monster_horns_front_parts.json",
+  "pose": "28_monster_horns/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 222.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 24,
+  "name": "one_eye",
+  "game_name": "Blink",
+  "view": "front",
+  "json": "24_one_eye/one_eye_front_parts.json",
+  "pose": "24_one_eye/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 219.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 29,
+  "name": "planet_head",
+  "game_name": "Halo",
+  "view": "front",
+  "json": "29_planet_head/planet_head_front_parts.json",
+  "pose": "29_planet_head/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 201.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 21,
+  "name": "robot_tv",
+  "game_name": "Screen",
+  "view": "front",
+  "json": "21_robot_tv/robot_tv_front_parts.json",
+  "pose": "21_robot_tv/pose_front.png",
+  "parts": 10,
+  "standing_height_px": 241.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "swing",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 53,
+  "name": "artist",
+  "game_name": "Artist",
+  "view": "front",
+  "json": "53_artist/artist_front_parts.json",
+  "pose": "53_artist/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 202.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 61,
+  "name": "astronaut",
+  "game_name": "Astronaut",
+  "view": "front",
+  "json": "61_astronaut/astronaut_front_parts.json",
+  "pose": "61_astronaut/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 187.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 41,
+  "name": "athlete",
+  "game_name": "Athlete",
+  "view": "front",
+  "json": "41_athlete/athlete_front_parts.json",
+  "pose": "41_athlete/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 203.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 41,
+  "name": "athlete",
+  "game_name": "Athlete",
+  "view": "side",
+  "json": "41_athlete/athlete_side_parts.json",
+  "pose": "41_athlete/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 203.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 41,
+  "name": "athlete",
+  "game_name": "Athlete",
+  "view": "back",
+  "json": "41_athlete/athlete_back_parts.json",
+  "pose": "41_athlete/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 201.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 51,
+  "name": "barista",
+  "game_name": "Barista",
+  "view": "front",
+  "json": "51_barista/barista_front_parts.json",
+  "pose": "51_barista/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 199.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 35,
+  "name": "bookworm",
+  "game_name": "Bookworm",
+  "view": "front",
+  "json": "35_bookworm/bookworm_front_parts.json",
+  "pose": "35_bookworm/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 189.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 35,
+  "name": "bookworm",
+  "game_name": "Bookworm",
+  "view": "side",
+  "json": "35_bookworm/bookworm_side_parts.json",
+  "pose": "35_bookworm/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 200.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 35,
+  "name": "bookworm",
+  "game_name": "Bookworm",
+  "view": "back",
+  "json": "35_bookworm/bookworm_back_parts.json",
+  "pose": "35_bookworm/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 197.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 38,
+  "name": "chef",
+  "game_name": "Chef",
+  "view": "front",
+  "json": "38_chef/chef_front_parts.json",
+  "pose": "38_chef/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 243.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 38,
+  "name": "chef",
+  "game_name": "Chef",
+  "view": "side",
+  "json": "38_chef/chef_side_parts.json",
+  "pose": "38_chef/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 225.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 38,
+  "name": "chef",
+  "game_name": "Chef",
+  "view": "back",
+  "json": "38_chef/chef_back_parts.json",
+  "pose": "38_chef/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 226.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 59,
+  "name": "chef_restaurant",
+  "game_name": "Chef (Restaurant)",
+  "view": "front",
+  "json": "59_chef_restaurant/chef_restaurant_front_parts.json",
+  "pose": "59_chef_restaurant/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 178.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 49,
+  "name": "construction_worker",
+  "game_name": "Construction Worker",
+  "view": "front",
+  "json": "49_construction_worker/construction_worker_front_parts.json",
+  "pose": "49_construction_worker/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 208.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 42,
+  "name": "dj",
+  "game_name": "DJ",
+  "view": "front",
+  "json": "42_dj/dj_front_parts.json",
+  "pose": "42_dj/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 223.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 42,
+  "name": "dj",
+  "game_name": "DJ",
+  "view": "side",
+  "json": "42_dj/dj_side_parts.json",
+  "pose": "42_dj/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 217.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 42,
+  "name": "dj",
+  "game_name": "DJ",
+  "view": "back",
+  "json": "42_dj/dj_back_parts.json",
+  "pose": "42_dj/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 222.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 45,
+  "name": "doctor",
+  "game_name": "Doctor",
+  "view": "front",
+  "json": "45_doctor/doctor_front_parts.json",
+  "pose": "45_doctor/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 208.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 40,
+  "name": "explorer",
+  "game_name": "Explorer",
+  "view": "front",
+  "json": "40_explorer/explorer_front_parts.json",
+  "pose": "40_explorer/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 224.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 40,
+  "name": "explorer",
+  "game_name": "Explorer",
+  "view": "side",
+  "json": "40_explorer/explorer_side_parts.json",
+  "pose": "40_explorer/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 221.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 40,
+  "name": "explorer",
+  "game_name": "Explorer",
+  "view": "back",
+  "json": "40_explorer/explorer_back_parts.json",
+  "pose": "40_explorer/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 226.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 48,
+  "name": "firefighter",
+  "game_name": "Firefighter",
+  "view": "front",
+  "json": "48_firefighter/firefighter_front_parts.json",
+  "pose": "48_firefighter/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 212.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 34,
+  "name": "flower_girl",
+  "game_name": "Flower Girl",
+  "view": "front",
+  "json": "34_flower_girl/flower_girl_front_parts.json",
+  "pose": "34_flower_girl/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 215.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 34,
+  "name": "flower_girl",
+  "game_name": "Flower Girl",
+  "view": "side",
+  "json": "34_flower_girl/flower_girl_side_parts.json",
+  "pose": "34_flower_girl/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 203.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 34,
+  "name": "flower_girl",
+  "game_name": "Flower Girl",
+  "view": "back",
+  "json": "34_flower_girl/flower_girl_back_parts.json",
+  "pose": "34_flower_girl/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 209.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 56,
+  "name": "gardener",
+  "game_name": "Gardener",
+  "view": "front",
+  "json": "56_gardener/gardener_front_parts.json",
+  "pose": "56_gardener/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 190.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 62,
+  "name": "ghost",
+  "game_name": "Ghost",
+  "view": "front",
+  "json": "62_ghost/ghost_front_parts.json",
+  "pose": "62_ghost/pose_front.png",
+  "parts": 2,
+  "standing_height_px": 189.0,
+  "anim": {
+   "walk": "none",
+   "arms": "fixed",
+   "tail": false,
+   "one_piece": true
+  }
+ },
+ {
+  "cast_key": 36,
+  "name": "hoodie_kid",
+  "game_name": "Hoodie Kid",
+  "view": "front",
+  "json": "36_hoodie_kid/hoodie_kid_front_parts.json",
+  "pose": "36_hoodie_kid/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 207.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 36,
+  "name": "hoodie_kid",
+  "game_name": "Hoodie Kid",
+  "view": "side",
+  "json": "36_hoodie_kid/hoodie_kid_side_parts.json",
+  "pose": "36_hoodie_kid/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 201.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 36,
+  "name": "hoodie_kid",
+  "game_name": "Hoodie Kid",
+  "view": "back",
+  "json": "36_hoodie_kid/hoodie_kid_back_parts.json",
+  "pose": "36_hoodie_kid/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 198.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 37,
+  "name": "king",
+  "game_name": "King",
+  "view": "front",
+  "json": "37_king/king_front_parts.json",
+  "pose": "37_king/pose_front.png",
+  "parts": 3,
+  "standing_height_px": 223.0,
+  "anim": {
+   "walk": "none",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 37,
+  "name": "king",
+  "game_name": "King",
+  "view": "side",
+  "json": "37_king/king_side_parts.json",
+  "pose": "37_king/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 218.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 37,
+  "name": "king",
+  "game_name": "King",
+  "view": "back",
+  "json": "37_king/king_back_parts.json",
+  "pose": "37_king/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 247.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 52,
+  "name": "librarian",
+  "game_name": "Librarian",
+  "view": "front",
+  "json": "52_librarian/librarian_front_parts.json",
+  "pose": "52_librarian/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 204.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 57,
+  "name": "mail_carrier",
+  "game_name": "Mail Carrier",
+  "view": "front",
+  "json": "57_mail_carrier/mail_carrier_front_parts.json",
+  "pose": "57_mail_carrier/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 187.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 39,
+  "name": "musician",
+  "game_name": "Musician",
+  "view": "front",
+  "json": "39_musician/musician_front_parts.json",
+  "pose": "39_musician/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 237.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 39,
+  "name": "musician",
+  "game_name": "Musician",
+  "view": "side",
+  "json": "39_musician/musician_side_parts.json",
+  "pose": "39_musician/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 215.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 39,
+  "name": "musician",
+  "game_name": "Musician",
+  "view": "back",
+  "json": "39_musician/musician_back_parts.json",
+  "pose": "39_musician/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 218.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 58,
+  "name": "musician_band",
+  "game_name": "Musician (Band)",
+  "view": "front",
+  "json": "58_musician_band/musician_band_front_parts.json",
+  "pose": "58_musician_band/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 191.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 46,
+  "name": "nurse",
+  "game_name": "Nurse",
+  "view": "front",
+  "json": "46_nurse/nurse_front_parts.json",
+  "pose": "46_nurse/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 210.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 33,
+  "name": "overalls_kid",
+  "game_name": "Overalls Kid",
+  "view": "front",
+  "json": "33_overalls_kid/overalls_kid_front_parts.json",
+  "pose": "33_overalls_kid/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 205.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 33,
+  "name": "overalls_kid",
+  "game_name": "Overalls Kid",
+  "view": "side",
+  "json": "33_overalls_kid/overalls_kid_side_parts.json",
+  "pose": "33_overalls_kid/pose_side.png",
+  "parts": 5,
+  "standing_height_px": 200.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 33,
+  "name": "overalls_kid",
+  "game_name": "Overalls Kid",
+  "view": "back",
+  "json": "33_overalls_kid/overalls_kid_back_parts.json",
+  "pose": "33_overalls_kid/pose_back.png",
+  "parts": 5,
+  "standing_height_px": 206.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 60,
+  "name": "park_ranger",
+  "game_name": "Park Ranger",
+  "view": "front",
+  "json": "60_park_ranger/park_ranger_front_parts.json",
+  "pose": "60_park_ranger/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 189.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 47,
+  "name": "police_officer",
+  "game_name": "Police Officer",
+  "view": "front",
+  "json": "47_police_officer/police_officer_front_parts.json",
+  "pose": "47_police_officer/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 210.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 55,
+  "name": "scientist",
+  "game_name": "Scientist",
+  "view": "front",
+  "json": "55_scientist/scientist_front_parts.json",
+  "pose": "55_scientist/pose_front.png",
+  "parts": 5,
+  "standing_height_px": 187.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": false,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 54,
+  "name": "skater",
+  "game_name": "Skater",
+  "view": "front",
+  "json": "54_skater/skater_front_parts.json",
+  "pose": "54_skater/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 200.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 50,
+  "name": "store_owner",
+  "game_name": "Store Owner",
+  "view": "front",
+  "json": "50_store_owner/store_owner_front_parts.json",
+  "pose": "50_store_owner/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 201.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 43,
+  "name": "student",
+  "game_name": "Student",
+  "view": "front",
+  "json": "43_student/student_front_parts.json",
+  "pose": "43_student/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 208.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ },
+ {
+  "cast_key": 44,
+  "name": "teacher",
+  "game_name": "Teacher",
+  "view": "front",
+  "json": "44_teacher/teacher_front_parts.json",
+  "pose": "44_teacher/pose_front.png",
+  "parts": 6,
+  "standing_height_px": 206.0,
+  "anim": {
+   "walk": "leg_lift",
+   "arms": "fixed",
+   "tail": true,
+   "one_piece": false
+  }
+ }
+]

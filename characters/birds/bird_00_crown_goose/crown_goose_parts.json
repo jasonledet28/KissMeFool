@@ -1,0 +1,214 @@
+{
+ "character": "crown_goose",
+ "bird_index": 0,
+ "game_name": "bird 0",
+ "view": "side",
+ "status": "full",
+ "standing_height_px": 241.0,
+ "source": "/mnt/user-data/uploads/4fcce747-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "head": "bob",
+  "wing": true,
+  "peck": true,
+  "fly": "wing_flap"
+ },
+ "one_piece": false,
+ "facing": "right",
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG (for flip_x parts: of the flipped image)",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched",
+  "game_scale": "today's bird plane is 0.6 world units for a 256 px cell; the sheet's tallest bird (bird 0, 244 px) should stand as tall as today's bird 0 sprite, so 1 sheet px = 0.00234 world units for all 20 (keeps their relative sizes as drawn)"
+ },
+ "world_height": 0.5648,
+ "motion": {
+  "leg_lift_px": 9,
+  "head_peck_deg": 20,
+  "head_bob_px": 3,
+  "wing_raise_deg": {
+   "wing": 28
+  },
+  "whole_bird_peck": null,
+  "note": "angles are clockwise-positive in image space (y down), about joint_local; these are the values of the pose test"
+ },
+ "draw_order": [
+  "leg_left",
+  "leg_right",
+  "head",
+  "antennae",
+  "body",
+  "wing"
+ ],
+ "notes": [
+  "the wing's upper edge is the bird's back line (copied to the wing; the body keeps it)",
+  "wing: two short open cuts (paper only) where the wing line does not reach the back line"
+ ],
+ "parts": {
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 63,
+    "y": 216,
+    "w": 27,
+    "h": 52
+   },
+   "size": [
+    27,
+    52
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 15.0,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "leg_right": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 85,
+    "y": 216,
+    "w": 27,
+    "h": 52
+   },
+   "size": [
+    27,
+    52
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 11.0,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": "leg_left",
+   "note": "the leg_left drawing mirrored (flip_x); sheet_box is its rest position; joint_local is in the flipped image"
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 82,
+    "y": 49,
+    "w": 70,
+    "h": 119
+   },
+   "size": [
+    70,
+    119
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 6.0,
+    "y": 108.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "neck and head in one piece; pivot = back corner of the neck base, tip toward the beak to peck"
+  },
+  "antennae": {
+   "file": "parts/antennae.png",
+   "kind": "accessory",
+   "sheet_box": {
+    "x": 71,
+    "y": 24,
+    "w": 52,
+    "h": 33
+   },
+   "size": [
+    52,
+    33
+   ],
+   "parent": "head",
+   "z": 3,
+   "joint_local": {
+    "x": 29.0,
+    "y": 30.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 39,
+    "y": 152,
+    "w": 87,
+    "h": 76
+   },
+   "size": [
+    87,
+    76
+   ],
+   "parent": null,
+   "z": 4,
+   "joint_local": {
+    "x": 48.0,
+    "y": 71.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "wing": {
+   "file": "parts/wing.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 54,
+    "y": 152,
+    "w": 46,
+    "h": 51
+   },
+   "size": [
+    46,
+    51
+   ],
+   "parent": "body",
+   "z": 5,
+   "joint_local": {
+    "x": 40.0,
+    "y": 17.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  }
+ }
+}

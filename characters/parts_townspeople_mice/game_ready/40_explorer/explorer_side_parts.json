@@ -1,0 +1,171 @@
+{
+ "character": "explorer",
+ "cast_key": 40,
+ "game_name": "Explorer",
+ "view": "side",
+ "standing_height_px": 221.0,
+ "source": "/mnt/user-data/uploads/612c448b-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "one_piece": false,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "tail",
+  "leg_left",
+  "leg_right",
+  "body",
+  "head"
+ ],
+ "notes": [],
+ "parts": {
+  "tail": {
+   "file": "parts/side_tail.png",
+   "kind": "tail",
+   "sheet_box": {
+    "x": 834,
+    "y": 604,
+    "w": 41,
+    "h": 70
+   },
+   "size": [
+    41,
+    70
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 34.0,
+    "y": 63.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 138.0,
+    "dy": -60.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "root = lower right end, tucked behind the body",
+   "derived": "the sheet draws the tail once (front view); the same drawing is reused here"
+  },
+  "leg_left": {
+   "file": "parts/side_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1015,
+    "y": 630,
+    "w": 36,
+    "h": 67
+   },
+   "size": [
+    36,
+    67
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 17.0,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -21.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "leg_right": {
+   "file": "parts/side_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1053,
+    "y": 630,
+    "w": 36,
+    "h": 67
+   },
+   "size": [
+    36,
+    67
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 17.0,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -21.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "body": {
+   "file": "parts/side_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 992,
+    "y": 530,
+    "w": 101,
+    "h": 93
+   },
+   "size": [
+    101,
+    93
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 49.5,
+    "y": 86.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "head": {
+   "file": "parts/side_head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 967,
+    "y": 423,
+    "w": 124,
+    "h": 100
+   },
+   "size": [
+    124,
+    100
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 62.0,
+    "y": 86.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 26.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "ears, hat or hood are one drawing with the head"
+  }
+ }
+}

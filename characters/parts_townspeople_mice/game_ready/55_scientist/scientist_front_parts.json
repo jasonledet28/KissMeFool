@@ -1,0 +1,173 @@
+{
+ "character": "scientist",
+ "cast_key": 55,
+ "game_name": "Scientist",
+ "view": "front",
+ "standing_height_px": 187.0,
+ "source": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": false,
+  "one_piece": false
+ },
+ "one_piece": false,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "leg_left",
+  "leg_right",
+  "body",
+  "head",
+  "ticks"
+ ],
+ "notes": [
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
+ ],
+ "parts": {
+  "leg_left": {
+   "file": "parts/front_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 18,
+    "y": 769,
+    "w": 22,
+    "h": 15
+   },
+   "size": [
+    22,
+    15
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 10.5,
+    "y": 14.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "leg_right": {
+   "file": "parts/front_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 45,
+    "y": 769,
+    "w": 24,
+    "h": 15
+   },
+   "size": [
+    24,
+    15
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 11.5,
+    "y": 14.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "body": {
+   "file": "parts/front_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 0,
+    "y": 695,
+    "w": 78,
+    "h": 84
+   },
+   "size": [
+    78,
+    84
+   ],
+   "parent": null,
+   "z": 2,
+   "joint_local": {
+    "x": 37.5,
+    "y": 78.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "arms, hands and any prop are part of the body drawing (arms fixed)"
+  },
+  "head": {
+   "file": "parts/front_head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 0,
+    "y": 625,
+    "w": 88,
+    "h": 89
+   },
+   "size": [
+    88,
+    89
+   ],
+   "parent": "body",
+   "z": 3,
+   "joint_local": {
+    "x": 40.5,
+    "y": 75.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "ears, hat, whiskers are part of the head drawing"
+  },
+  "ticks": {
+   "file": "parts/front_ticks.png",
+   "kind": "mark",
+   "sheet_box": {
+    "x": 40,
+    "y": 593,
+    "w": 48,
+    "h": 27
+   },
+   "size": [
+    48,
+    27
+   ],
+   "parent": "head",
+   "z": 4,
+   "joint_local": {
+    "x": 23.5,
+    "y": 21.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "excitement ticks above the head, separate marks in the game drawing"
+  }
+ }
+}

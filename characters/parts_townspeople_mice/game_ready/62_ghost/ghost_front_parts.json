@@ -1,0 +1,86 @@
+{
+ "character": "ghost",
+ "cast_key": 62,
+ "game_name": "Ghost",
+ "view": "front",
+ "standing_height_px": 189.0,
+ "source": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+ "anim": {
+  "walk": "none",
+  "arms": "fixed",
+  "tail": false,
+  "one_piece": true
+ },
+ "one_piece": true,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "body",
+  "ticks"
+ ],
+ "notes": [
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
+ ],
+ "parts": {
+  "body": {
+   "file": "parts/front_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 2151,
+    "y": 635,
+    "w": 125,
+    "h": 152
+   },
+   "size": [
+    125,
+    152
+   ],
+   "parent": null,
+   "z": 0,
+   "joint_local": {
+    "x": 63.0,
+    "y": 146.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "one piece, like Boo"
+  },
+  "ticks": {
+   "file": "parts/front_ticks.png",
+   "kind": "mark",
+   "sheet_box": {
+    "x": 2168,
+    "y": 594,
+    "w": 56,
+    "h": 32
+   },
+   "size": [
+    56,
+    32
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 27.5,
+    "y": 26.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "excitement ticks above the head, separate marks in the game drawing"
+  }
+ }
+}

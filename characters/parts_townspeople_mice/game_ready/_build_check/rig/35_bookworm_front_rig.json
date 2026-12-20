@@ -1,0 +1,184 @@
+{
+ "id": "35_bookworm_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 60.0,
+ "height": 189.0,
+ "bounds": [
+  -65.5,
+  -132.0,
+  52.5,
+  63.0
+ ],
+ "leg_len": 32.0,
+ "ankle_len": 32.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1631,
+    750,
+    38,
+    71
+   ],
+   "pivot": [
+    31.0,
+    64.0
+   ],
+   "parent": "body",
+   "attach": [
+    11.0,
+    49.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    1090,
+    910,
+    34,
+    44
+   ],
+   "pivot": [
+    17.5,
+    9.0
+   ],
+   "parent": "shorts",
+   "attach": [
+    14.5,
+    37.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    1128,
+    910,
+    43,
+    44
+   ],
+   "pivot": [
+    20.0,
+    9.0
+   ],
+   "parent": "shorts",
+   "attach": [
+    45.0,
+    37.0
+   ],
+   "z": 2
+  },
+  "shorts": {
+   "uv": [
+    1175,
+    910,
+    64,
+    42
+   ],
+   "pivot": [
+    32.0,
+    36.0
+   ],
+   "parent": "body",
+   "attach": [
+    48.0,
+    85.0
+   ],
+   "z": 3
+  },
+  "body": {
+   "uv": [
+    574,
+    838,
+    82,
+    65
+   ],
+   "pivot": [
+    40.5,
+    58.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 4
+  },
+  "head": {
+   "uv": [
+    1400,
+    557,
+    118,
+    92
+   ],
+   "pivot": [
+    59.0,
+    78.0
+   ],
+   "parent": "body",
+   "attach": [
+    34.0,
+    4.0
+   ],
+   "z": 5
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "shorts",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "shorts",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

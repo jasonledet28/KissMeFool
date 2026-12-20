@@ -42,11 +42,13 @@ def build(cfg):
         seed=cfg['erase_seed']; c0=core&ink; sil0=fill_holes(c0)
         n0,l0=cv2.connectedComponents((sil0&~c0).astype(np.uint8),connectivity=4); cell=l0==l0[int(seed[1]-Y0),int(seed[0]-X0)]
         gk=cell.copy()
-        for _ in range(cfg.get('thin_t',4)): gk=(cv2.dilate(gk.astype(np.uint8),np.ones((3,3),np.uint8))>0)&(ink|cell)
+        for _ in range(cfg.get('thin_t',7)): gk=(cv2.dilate(gk.astype(np.uint8),np.ones((3,3),np.uint8))>0)&(ink|cell)
         for b in cfg['erase_thin']:
             m=np.zeros((H,W),bool); m[max(0,b[1]-Y0):b[3]-Y0+1,max(0,b[0]-X0):b[2]-X0+1]=True
             e=ink&m&gk&~(cv2.dilate((~sil0).astype(np.uint8),E(2*cfg.get('keep_outline',4)+1))>0); erased|=e; ink&=~e
     core=core&ink
+    if erased.any():                    # the erased stroke's pale fringe goes too (paper), but never the fringe of a line that stays
+        erased=(cv2.dilate(erased.astype(np.uint8),np.ones((7,7),np.uint8))>0)&~(cv2.dilate(core.astype(np.uint8),np.ones((3,3),np.uint8))>0)
     specs=cfg['parts']
     sealm=np.zeros((H,W),np.uint8)
     for s in cfg.get('seals',[]):
@@ -198,6 +200,20 @@ def build(cfg):
         o[rim,3]=(np.clip((TS+20-gg[rim].astype(float))/(TS+20-T+1),0.2,1)*255).astype(np.uint8)
         cutedge=edge&~ik
         o[cutedge,3]=150
+        solid=fill_holes(ik|masks[k][sl]|uu)          # a neighbour's line pixels at my rim (they would show as pale specks) are not mine
+        drop=mm&~solid; o[drop,3]=0; mm=mm&solid
+        tt=mm|uu; er=cv2.erode(tt.astype(np.uint8),np.ones((3,3),np.uint8))>0; e2=tt&~er&~ik
+        o[e2,3]=np.minimum(o[e2,3],150)
+        lone=e2&~(cv2.dilate((tt&~e2).astype(np.uint8),np.ones((3,3),np.uint8))>0); o[lone,3]=0
+        al=o[...,3]>0; light=al&~ik; l8=light.astype(np.uint8)       # thin pale slivers sticking out past the outline (specks) are dropped
+        thin=light&~(cv2.morphologyEx(l8,cv2.MORPH_OPEN,np.ones((4,4),np.uint8))>0)
+        rimz=cv2.dilate((~al).astype(np.uint8),np.ones((7,7),np.uint8))>0
+        sp_=thin&rimz&~fill_holes(ik)
+        o[sp_,3]=0
+        al=o[...,3]>0                                   # pinholes and slits inside a line (pixels no rule gave to the part) get the sheet's own pixels back
+        cl=cv2.morphologyEx(al.astype(np.uint8),cv2.MORPH_CLOSE,E(5))>0
+        add=cl&~al&ink[sl]; o[add,:3]=rgb[sl][add] if colour else INKCOL; o[add,3]=255
+        if not colour: o[add,3]=(np.clip((TS+20-gg[add].astype(float))/(TS+20-T+1),0.35,1)*255).astype(np.uint8)
         own[k]=(m[sl],)
         return o,(x0+X0,y0+Y0)
     for k in names: imgs[k],boxes[k]=cut(k)

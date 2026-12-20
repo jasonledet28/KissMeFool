@@ -1,0 +1,186 @@
+{
+ "character": "toucan",
+ "bird_index": 7,
+ "game_name": "bird 7",
+ "view": "side",
+ "status": "full",
+ "standing_height_px": 180.0,
+ "source": "/mnt/user-data/uploads/4fcce747-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "head": "bob",
+  "wing": true,
+  "peck": true,
+  "fly": "wing_flap"
+ },
+ "one_piece": false,
+ "facing": "right",
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG (for flip_x parts: of the flipped image)",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched",
+  "game_scale": "today's bird plane is 0.6 world units for a 256 px cell; the sheet's tallest bird (bird 0, 244 px) should stand as tall as today's bird 0 sprite, so 1 sheet px = 0.00234 world units for all 20 (keeps their relative sizes as drawn)"
+ },
+ "world_height": 0.4219,
+ "motion": {
+  "leg_lift_px": 9,
+  "head_peck_deg": 12,
+  "head_bob_px": 3,
+  "wing_raise_deg": {
+   "wing": -28
+  },
+  "whole_bird_peck": null,
+  "note": "angles are clockwise-positive in image space (y down), about joint_local; these are the values of the pose test"
+ },
+ "draw_order": [
+  "leg_left",
+  "leg_right",
+  "head",
+  "body",
+  "wing"
+ ],
+ "notes": [
+  "head and body are one outline: open cut under the beak",
+  "the wing is the area between the wing line and the back line, so it carries the tail tip; its lower edge by the tail is an open cut"
+ ],
+ "parts": {
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 758,
+    "y": 220,
+    "w": 32,
+    "h": 46
+   },
+   "size": [
+    32,
+    46
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 17.5,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "leg_right": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 785,
+    "y": 220,
+    "w": 32,
+    "h": 46
+   },
+   "size": [
+    32,
+    46
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 13.5,
+    "y": 10.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": "leg_left",
+   "note": "the leg_left drawing mirrored (flip_x); sheet_box is its rest position; joint_local is in the flipped image"
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 746,
+    "y": 82,
+    "w": 104,
+    "h": 68
+   },
+   "size": [
+    104,
+    68
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 8.0,
+    "y": 58.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "head and beak; pivot = back of the neck"
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 745,
+    "y": 138,
+    "w": 99,
+    "h": 94
+   },
+   "size": [
+    99,
+    94
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 42.0,
+    "y": 89.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "wing": {
+   "file": "parts/wing.png",
+   "kind": "wing",
+   "sheet_box": {
+    "x": 781,
+    "y": 156,
+    "w": 63,
+    "h": 71
+   },
+   "size": [
+    63,
+    71
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 9.0,
+    "y": 7.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  }
+ }
+}

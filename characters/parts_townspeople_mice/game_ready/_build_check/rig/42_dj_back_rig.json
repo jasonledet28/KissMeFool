@@ -1,0 +1,164 @@
+{
+ "id": "42_dj_back",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 52.0,
+ "height": 222.0,
+ "bounds": [
+  -78.0,
+  -173.0,
+  66.0,
+  55.0
+ ],
+ "leg_len": 53.0,
+ "ankle_len": 53.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1288,
+    750,
+    43,
+    73
+   ],
+   "pivot": [
+    36.0,
+    67.0
+   ],
+   "parent": "body",
+   "attach": [
+    13.0,
+    74.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    1205,
+    838,
+    37,
+    62
+   ],
+   "pivot": [
+    18.0,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    27.0,
+    82.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    1246,
+    838,
+    35,
+    62
+   ],
+   "pivot": [
+    16.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    64.5,
+    82.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    312,
+    656,
+    92,
+    90
+   ],
+   "pivot": [
+    46.0,
+    83.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    414,
+    231,
+    144,
+    109
+   ],
+   "pivot": [
+    72.0,
+    95.0
+   ],
+   "parent": "body",
+   "attach": [
+    40.0,
+    5.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

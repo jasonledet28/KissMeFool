@@ -1,0 +1,170 @@
+{
+ "character": "flower_girl",
+ "cast_key": 34,
+ "game_name": "Flower Girl",
+ "view": "front",
+ "standing_height_px": 215.0,
+ "source": "/mnt/user-data/uploads/612c448b-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "one_piece": false,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "tail",
+  "leg_left",
+  "leg_right",
+  "body",
+  "head"
+ ],
+ "notes": [],
+ "parts": {
+  "tail": {
+   "file": "parts/front_tail.png",
+   "kind": "tail",
+   "sheet_box": {
+    "x": 429,
+    "y": 230,
+    "w": 45,
+    "h": 71
+   },
+   "size": [
+    45,
+    71
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 38.0,
+    "y": 64.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 3.0,
+    "dy": -35.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "root = lower right end, tucked behind the body"
+  },
+  "leg_left": {
+   "file": "parts/front_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 471,
+    "y": 275,
+    "w": 34,
+    "h": 49
+   },
+   "size": [
+    34,
+    49
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 16.5,
+    "y": 7.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -15.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "leg_right": {
+   "file": "parts/front_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 509,
+    "y": 275,
+    "w": 33,
+    "h": 49
+   },
+   "size": [
+    33,
+    49
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 16.0,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -14.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "body": {
+   "file": "parts/front_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 461,
+    "y": 176,
+    "w": 90,
+    "h": 99
+   },
+   "size": [
+    90,
+    99
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 44.5,
+    "y": 92.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "head": {
+   "file": "parts/front_head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 431,
+    "y": 63,
+    "w": 119,
+    "h": 106
+   },
+   "size": [
+    119,
+    106
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 59.0,
+    "y": 92.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 26.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "ears, hat or hood are one drawing with the head"
+  }
+ }
+}

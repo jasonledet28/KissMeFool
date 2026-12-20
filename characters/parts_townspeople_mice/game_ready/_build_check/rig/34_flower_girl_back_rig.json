@@ -1,0 +1,164 @@
+{
+ "id": "34_flower_girl_back",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 38.0,
+ "height": 209.0,
+ "bounds": [
+  -72.5,
+  -174.0,
+  56.5,
+  41.0
+ ],
+ "leg_len": 39.0,
+ "ankle_len": 39.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1673,
+    750,
+    45,
+    71
+   ],
+   "pivot": [
+    38.0,
+    64.0
+   ],
+   "parent": "body",
+   "attach": [
+    9.0,
+    78.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    858,
+    910,
+    33,
+    49
+   ],
+   "pivot": [
+    16.5,
+    7.0
+   ],
+   "parent": "body",
+   "attach": [
+    26.5,
+    86.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    895,
+    910,
+    32,
+    49
+   ],
+   "pivot": [
+    15.5,
+    7.0
+   ],
+   "parent": "body",
+   "attach": [
+    60.5,
+    86.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    118,
+    557,
+    87,
+    95
+   ],
+   "pivot": [
+    43.5,
+    87.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1436,
+    231,
+    116,
+    105
+   ],
+   "pivot": [
+    57.0,
+    91.0
+   ],
+   "parent": "body",
+   "attach": [
+    41.0,
+    4.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

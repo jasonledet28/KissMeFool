@@ -1,0 +1,145 @@
+{
+ "id": "41_athlete_side",
+ "spec": 1,
+ "atlas": {
+  "file": "more_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 58.0,
+ "height": 203.0,
+ "bounds": [
+  -60.0,
+  -148.0,
+  52.0,
+  61.0
+ ],
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "leg_len": 58.0,
+ "ankle_len": 58.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1110,
+    731,
+    41,
+    71
+   ],
+   "pivot": [
+    35.0,
+    65.0
+   ],
+   "parent": "body",
+   "attach": [
+    11.0,
+    68.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    532,
+    737,
+    36,
+    67
+   ],
+   "pivot": [
+    17.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    19.5,
+    77.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    916,
+    733,
+    37,
+    67
+   ],
+   "pivot": [
+    18.0,
+    7.0
+   ],
+   "parent": "body",
+   "attach": [
+    57.0,
+    76.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    288,
+    569,
+    72,
+    85
+   ],
+   "pivot": [
+    36.0,
+    77.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1374,
+    545,
+    109,
+    90
+   ],
+   "pivot": [
+    53.5,
+    76.0
+   ],
+   "parent": "body",
+   "attach": [
+    32.5,
+    5.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "tail": "tail",
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

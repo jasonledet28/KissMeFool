@@ -1,0 +1,164 @@
+{
+ "id": "33_overalls_kid_side",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 48.0,
+ "height": 200.0,
+ "bounds": [
+  -65.0,
+  -155.0,
+  50.0,
+  51.0
+ ],
+ "leg_len": 49.0,
+ "ankle_len": 49.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    473,
+    838,
+    43,
+    66
+   ],
+   "pivot": [
+    36.0,
+    60.0
+   ],
+   "parent": "body",
+   "attach": [
+    14.0,
+    66.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    77,
+    910,
+    34,
+    58
+   ],
+   "pivot": [
+    17.0,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    15.0,
+    74.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    115,
+    910,
+    35,
+    58
+   ],
+   "pivot": [
+    17.5,
+    6.0
+   ],
+   "parent": "body",
+   "attach": [
+    50.5,
+    74.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    274,
+    750,
+    62,
+    83
+   ],
+   "pivot": [
+    30.0,
+    75.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    999,
+    455,
+    115,
+    97
+   ],
+   "pivot": [
+    57.5,
+    84.0
+   ],
+   "parent": "body",
+   "attach": [
+    22.5,
+    4.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

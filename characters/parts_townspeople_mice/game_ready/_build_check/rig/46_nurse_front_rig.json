@@ -1,0 +1,184 @@
+{
+ "id": "46_nurse_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 4.0,
+ "height": 210.0,
+ "bounds": [
+  -67.0,
+  -208.0,
+  51.0,
+  6.0
+ ],
+ "leg_len": 21.0,
+ "ankle_len": 21.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1060,
+    838,
+    45,
+    63
+   ],
+   "pivot": [
+    41.5,
+    55.5
+   ],
+   "parent": "body",
+   "attach": [
+    9.5,
+    73.5
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    280,
+    972,
+    36,
+    31
+   ],
+   "pivot": [
+    17.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    20.5,
+    75.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    320,
+    972,
+    40,
+    31
+   ],
+   "pivot": [
+    19.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    55.5,
+    75.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    382,
+    455,
+    69,
+    98
+   ],
+   "pivot": [
+    34.0,
+    92.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1823,
+    231,
+    118,
+    104
+   ],
+   "pivot": [
+    69.0,
+    87.0
+   ],
+   "parent": "body",
+   "attach": [
+    36.0,
+    6.0
+   ],
+   "z": 4
+  },
+  "ticks": {
+   "uv": [
+    1673,
+    910,
+    59,
+    35
+   ],
+   "pivot": [
+    29.0,
+    29.0
+   ],
+   "parent": "head",
+   "attach": [
+    40.0,
+    -6.0
+   ],
+   "z": 5
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ]
+  },
+  "back": null
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "id": "60_park_ranger_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 24.0,
+ "height": 189.0,
+ "bounds": [
+  -85.0,
+  -167.0,
+  42.0,
+  26.0
+ ],
+ "leg_len": 20.0,
+ "ankle_len": 20.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    154,
+    910,
+    45,
+    58
+   ],
+   "pivot": [
+    41.0,
+    51.0
+   ],
+   "parent": "body",
+   "attach": [
+    10.0,
+    70.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    685,
+    972,
+    28,
+    30
+   ],
+   "pivot": [
+    13.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    23.5,
+    71.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    717,
+    972,
+    29,
+    30
+   ],
+   "pivot": [
+    14.0,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    53.0,
+    71.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    1335,
+    750,
+    81,
+    73
+   ],
+   "pivot": [
+    40.0,
+    67.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1522,
+    557,
+    115,
+    92
+   ],
+   "pivot": [
+    68.5,
+    78.0
+   ],
+   "parent": "body",
+   "attach": [
+    35.5,
+    7.0
+   ],
+   "z": 4
+  },
+  "ticks": {
+   "uv": [
+    1796,
+    910,
+    56,
+    34
+   ],
+   "pivot": [
+    27.5,
+    28.0
+   ],
+   "parent": "head",
+   "attach": [
+    15.5,
+    -1.0
+   ],
+   "z": 5
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks"
+   ]
+  },
+  "back": null
+ }
+}

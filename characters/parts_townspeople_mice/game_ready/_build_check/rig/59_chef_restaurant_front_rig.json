@@ -1,0 +1,164 @@
+{
+ "id": "59_chef_restaurant_front",
+ "spec": 1,
+ "atlas": {
+  "file": "all_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 11.0,
+ "height": 178.0,
+ "bounds": [
+  -58.5,
+  -169.0,
+  32.5,
+  13.0
+ ],
+ "leg_len": 7.0,
+ "ankle_len": 7.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    322,
+    910,
+    38,
+    55
+   ],
+   "pivot": [
+    33.5,
+    49.5
+   ],
+   "parent": "body",
+   "attach": [
+    7.5,
+    65.5
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    1836,
+    972,
+    20,
+    17
+   ],
+   "pivot": [
+    9.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    22.5,
+    76.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    1860,
+    972,
+    21,
+    17
+   ],
+   "pivot": [
+    10.0,
+    14.0
+   ],
+   "parent": "body",
+   "attach": [
+    47.0,
+    82.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    928,
+    750,
+    65,
+    78
+   ],
+   "pivot": [
+    32.5,
+    72.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1296,
+    0,
+    91,
+    121
+   ],
+   "pivot": [
+    59.5,
+    102.0
+   ],
+   "parent": "body",
+   "attach": [
+    33.5,
+    5.0
+   ],
+   "z": 4
+  }
+ },
+ "roles": {
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "limits": {
+  "arm": [
+   -170,
+   60
+  ],
+  "hand": [
+   -35,
+   35
+  ],
+  "leg": [
+   -35,
+   35
+  ],
+  "foot": [
+   -25,
+   25
+  ],
+  "head": [
+   -10,
+   10
+  ],
+  "body": [
+   -8,
+   8
+  ]
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head"
+   ]
+  },
+  "back": null
+ }
+}

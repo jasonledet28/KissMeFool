@@ -122,8 +122,8 @@
      ],
      "parent": "body",
      "rest_offset_from_sheet": {
-      "dx": 16.0,
-      "dy": 0.0
+      "dx": 11.0,
+      "dy": -4.0
      },
      "ink_bbox": {
       "x0": 1701,
@@ -141,12 +141,12 @@
      },
      "z": 0,
      "rest_joint_sheet": {
-      "x": 1736.0,
-      "y": 295.0
+      "x": 1731.0,
+      "y": 291.0
      },
      "attach_in_parent_local": {
-      "x": 16.0,
-      "y": 118.0
+      "x": 11.0,
+      "y": 114.0
      }
     }
    },
@@ -156,7 +156,8 @@
     "head"
    ],
    "standing_height_px": 224,
-   "rigidity": "partly rigid: arms are part of the body drawing; legs fused"
+   "rigidity": "partly rigid: arms are part of the body drawing; legs fused",
+   "status": "arms fixed"
   },
   "side": {
    "parts": {
@@ -192,7 +193,7 @@
       "x": 56.0,
       "y": 100.0
      },
-     "z": 2,
+     "z": 3,
      "rest_joint_sheet": {
       "x": 1945.0,
       "y": 279.0
@@ -231,7 +232,7 @@
       "x": 62.0,
       "y": 90.0
      },
-     "z": 3,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 1934.0,
       "y": 184.0
@@ -257,7 +258,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -10.0
+      "dy": -11.0
      },
      "ink_bbox": {
       "x0": 1913,
@@ -273,14 +274,14 @@
       "x": 17.5,
       "y": 7.0
      },
-     "z": 0,
+     "z": 1,
      "rest_joint_sheet": {
       "x": 1927.5,
-      "y": 280.0
+      "y": 279.0
      },
      "attach_in_parent_local": {
       "x": 38.5,
-      "y": 101.0
+      "y": 100.0
      }
     },
     "leg_right": {
@@ -299,7 +300,7 @@
      "parent": "body",
      "rest_offset_from_sheet": {
       "dx": 0.0,
-      "dy": -10.0
+      "dy": -11.0
      },
      "ink_bbox": {
       "x0": 1952,
@@ -315,25 +316,70 @@
       "x": 16.5,
       "y": 6.0
      },
-     "z": 1,
+     "z": 2,
      "rest_joint_sheet": {
       "x": 1966.5,
-      "y": 280.0
+      "y": 279.0
      },
      "attach_in_parent_local": {
       "x": 77.5,
-      "y": 101.0
+      "y": 100.0
+     }
+    },
+    "tail": {
+     "file": "parts/side_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 1699,
+      "y": 231,
+      "w": 28,
+      "h": 70
+     },
+     "size": [
+      28,
+      70
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 178.0,
+      "dy": -25.0
+     },
+     "ink_bbox": {
+      "x0": 1701,
+      "y0": 233,
+      "x1": 1723,
+      "y1": 298
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "derived": "the sheet draws the tail once (front view); the same drawing is reused here",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 21.0,
+      "y": 64.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 1898.0,
+      "y": 270.0
+     },
+     "attach_in_parent_local": {
+      "x": 9.0,
+      "y": 91.0
      }
     }
    },
    "draw_order": [
+    "tail",
     "leg_left",
     "leg_right",
     "body",
     "head"
    ],
-   "standing_height_px": 220,
-   "rigidity": "partly rigid: arms are part of the body drawing"
+   "standing_height_px": 219,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   },
   "back": {
    "parts": {
@@ -342,13 +388,13 @@
      "kind": "body",
      "sheet_box": {
       "x": 2008,
-      "y": 167,
+      "y": 163,
       "w": 140,
-      "h": 162
+      "h": 142
      },
      "size": [
       140,
-      162
+      142
      ],
      "parent": null,
      "rest_offset_from_sheet": {
@@ -359,20 +405,20 @@
       "x0": 2010,
       "y0": 170,
       "x1": 2144,
-      "y1": 325
+      "y1": 303
      },
      "flip_x": false,
      "optional_spare": false,
-     "open_end": "none",
-     "closed_end": "all round (the head covers the collar)",
+     "open_end": "bottom: straight cut just under the hem where the shoes were joined",
+     "closed_end": "the rest",
      "joint_local": {
       "x": 69.0,
-      "y": 154.0
+      "y": 136.0
      },
-     "z": 0,
+     "z": 3,
      "rest_joint_sheet": {
       "x": 2077.0,
-      "y": 321.0
+      "y": 299.0
      },
      "attach_in_parent_local": null
     },
@@ -408,23 +454,156 @@
       "x": 66.0,
       "y": 99.0
      },
-     "z": 1,
+     "z": 4,
      "rest_joint_sheet": {
       "x": 2072.0,
       "y": 172.0
      },
      "attach_in_parent_local": {
       "x": 64.0,
-      "y": 5.0
+      "y": 9.0
+     }
+    },
+    "leg_left": {
+     "file": "parts/back_leg_left.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 2040,
+      "y": 294,
+      "w": 47,
+      "h": 35
+     },
+     "size": [
+      47,
+      35
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -3.0
+     },
+     "ink_bbox": {
+      "x0": 2043,
+      "y0": 299,
+      "x1": 2085,
+      "y1": 325
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe (the leg is hidden by the cloak)",
+     "open_end": "top: straight cut under the hem",
+     "derived": "split from the body drawing with a straight cut so it can lift",
+     "joint_local": {
+      "x": 24.0,
+      "y": 9.0
+     },
+     "z": 1,
+     "rest_joint_sheet": {
+      "x": 2064.0,
+      "y": 300.0
+     },
+     "attach_in_parent_local": {
+      "x": 56.0,
+      "y": 137.0
+     }
+    },
+    "leg_right": {
+     "file": "parts/back_leg_right.png",
+     "kind": "leg",
+     "sheet_box": {
+      "x": 2081,
+      "y": 296,
+      "w": 33,
+      "h": 33
+     },
+     "size": [
+      33,
+      33
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 0.0,
+      "dy": -3.0
+     },
+     "ink_bbox": {
+      "x0": 2082,
+      "y0": 302,
+      "x1": 2110,
+      "y1": 325
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "fused": "shoe (the leg is hidden by the cloak)",
+     "open_end": "top: straight cut under the hem",
+     "derived": "split from the body drawing with a straight cut so it can lift",
+     "joint_local": {
+      "x": 15.0,
+      "y": 10.0
+     },
+     "z": 2,
+     "rest_joint_sheet": {
+      "x": 2096.0,
+      "y": 303.0
+     },
+     "attach_in_parent_local": {
+      "x": 88.0,
+      "y": 140.0
+     }
+    },
+    "tail": {
+     "file": "parts/back_tail.png",
+     "kind": "tail",
+     "sheet_box": {
+      "x": 1699,
+      "y": 231,
+      "w": 28,
+      "h": 70
+     },
+     "size": [
+      28,
+      70
+     ],
+     "parent": "body",
+     "rest_offset_from_sheet": {
+      "dx": 305.0,
+      "dy": -5.0
+     },
+     "ink_bbox": {
+      "x0": 1701,
+      "y0": 233,
+      "x1": 1723,
+      "y1": 298
+     },
+     "flip_x": false,
+     "optional_spare": false,
+     "closed_end": "line only",
+     "derived": "the sheet draws the tail once (front view); the same drawing is reused here",
+     "note": "root = lower right end, tucked behind the body",
+     "joint_local": {
+      "x": 21.0,
+      "y": 64.0
+     },
+     "z": 0,
+     "rest_joint_sheet": {
+      "x": 2025.0,
+      "y": 290.0
+     },
+     "attach_in_parent_local": {
+      "x": 17.0,
+      "y": 127.0
      }
     }
    },
    "draw_order": [
+    "tail",
+    "leg_left",
+    "leg_right",
     "body",
     "head"
    ],
-   "standing_height_px": 251,
-   "rigidity": "partly rigid: arms are part of the body drawing; legs fused"
+   "standing_height_px": 248,
+   "rigidity": "partly rigid: arms are part of the body drawing",
+   "status": "arms fixed"
   }
  },
  "optional_parts": {
@@ -526,8 +705,8 @@
   }
  },
  "defects": [
-  "front view: legs are joined to the body drawing on the sheet (one piece): fused",
-  "back view: legs are joined to the body drawing on the sheet (one piece): fused"
+  "front view: the cloak reaches the ground in the sheet drawing and in the game drawing, so no legs or shoes are drawn; nothing to lift",
+  "the side head has a yellow hood that the front and back heads do not (used as drawn)"
  ],
  "notes": []
 }

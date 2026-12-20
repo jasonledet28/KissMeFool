@@ -1,0 +1,391 @@
+{
+ "id": "57_mail_carrier_front",
+ "spec": 1,
+ "atlas": {
+  "file": "more_atlas.png",
+  "w": 2048,
+  "h": 1024
+ },
+ "ground_y": 12.0,
+ "height": 158.0,
+ "bounds": [
+  -60.0,
+  -177.0,
+  34.0,
+  14.0
+ ],
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "leg_len": 8.0,
+ "ankle_len": 8.0,
+ "parts": {
+  "tail": {
+   "uv": [
+    1674,
+    810,
+    36,
+    58
+   ],
+   "pivot": [
+    32.0,
+    52.0
+   ],
+   "parent": "body",
+   "attach": [
+    7.0,
+    68.0
+   ],
+   "z": 0
+  },
+  "leg_left": {
+   "uv": [
+    1240,
+    954,
+    20,
+    18
+   ],
+   "pivot": [
+    9.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    22.5,
+    79.0
+   ],
+   "z": 1
+  },
+  "leg_right": {
+   "uv": [
+    28,
+    954,
+    22,
+    18
+   ],
+   "pivot": [
+    10.5,
+    8.0
+   ],
+   "parent": "body",
+   "attach": [
+    47.5,
+    79.0
+   ],
+   "z": 2
+  },
+  "body": {
+   "uv": [
+    614,
+    652,
+    69,
+    81
+   ],
+   "pivot": [
+    35.0,
+    75.0
+   ],
+   "parent": null,
+   "attach": null,
+   "z": 3
+  },
+  "head": {
+   "uv": [
+    1128,
+    344,
+    94,
+    98
+   ],
+   "pivot": [
+    56.5,
+    77.0
+   ],
+   "parent": "body",
+   "attach": [
+    31.5,
+    4.0
+   ],
+   "z": 4
+  },
+  "ticks": {
+   "uv": [
+    1060,
+    920,
+    52,
+    31
+   ],
+   "pivot": [
+    25.5,
+    25.0
+   ],
+   "parent": "head",
+   "attach": [
+    42.5,
+    -4.0
+   ],
+   "z": 5
+  },
+  "k_em_exclaim": {
+   "uv": [
+    316,
+    744,
+    31,
+    61
+   ],
+   "pivot": [
+    15.5,
+    30.25
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 6,
+   "k": 0.9
+  },
+  "k_em_question": {
+   "uv": [
+    1830,
+    809,
+    38,
+    58
+   ],
+   "pivot": [
+    18.75,
+    29.0
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 7,
+   "k": 0.9
+  },
+  "k_em_heart": {
+   "uv": [
+    1044,
+    872,
+    47,
+    44
+   ],
+   "pivot": [
+    23.5,
+    22.0
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 8,
+   "k": 0.9
+  },
+  "k_em_star": {
+   "uv": [
+    468,
+    871,
+    55,
+    54
+   ],
+   "pivot": [
+    27.5,
+    26.75
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 9,
+   "k": 0.9
+  },
+  "k_em_zzz": {
+   "uv": [
+    1678,
+    872,
+    57,
+    40
+   ],
+   "pivot": [
+    28.25,
+    19.75
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 10,
+   "k": 0.9
+  },
+  "k_em_drops": {
+   "uv": [
+    1142,
+    871,
+    50,
+    53
+   ],
+   "pivot": [
+    25.0,
+    26.5
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 11,
+   "k": 0.9
+  },
+  "k_em_burst": {
+   "uv": [
+    180,
+    874,
+    54,
+    36
+   ],
+   "pivot": [
+    27.0,
+    18.0
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 12,
+   "k": 0.9
+  },
+  "k_em_puff": {
+   "uv": [
+    404,
+    871,
+    59,
+    54
+   ],
+   "pivot": [
+    29.25,
+    27.0
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 13,
+   "k": 0.9
+  },
+  "k_em_swoosh": {
+   "uv": [
+    1954,
+    873,
+    51,
+    38
+   ],
+   "pivot": [
+    25.5,
+    19.0
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 14,
+   "k": 0.9
+  },
+  "k_em_speed_lines": {
+   "uv": [
+    1554,
+    915,
+    38,
+    33
+   ],
+   "pivot": [
+    19.0,
+    16.25
+   ],
+   "parent": "head",
+   "attach": [
+    113.2,
+    22.0
+   ],
+   "z": 15,
+   "k": 0.9
+  }
+ },
+ "roles": {
+  "tail": "tail",
+  "legL": "leg_left",
+  "legR": "leg_right",
+  "body": "body",
+  "head": "head"
+ },
+ "views": {
+  "front": {
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks",
+    "k_em_exclaim",
+    "k_em_question",
+    "k_em_heart",
+    "k_em_star",
+    "k_em_zzz",
+    "k_em_drops",
+    "k_em_burst",
+    "k_em_puff",
+    "k_em_swoosh",
+    "k_em_speed_lines"
+   ],
+   "mirror": false
+  },
+  "side": {
+   "from_view": "front",
+   "mode": "paper_doll",
+   "order": [
+    "tail",
+    "leg_left",
+    "leg_right",
+    "body",
+    "head",
+    "ticks",
+    "k_em_exclaim",
+    "k_em_question",
+    "k_em_heart",
+    "k_em_star",
+    "k_em_zzz",
+    "k_em_drops",
+    "k_em_burst",
+    "k_em_puff",
+    "k_em_swoosh",
+    "k_em_speed_lines"
+   ]
+  },
+  "back": null
+ },
+ "kit": {
+  "emotes": [
+   "exclaim",
+   "question",
+   "heart",
+   "star",
+   "zzz",
+   "drops",
+   "burst",
+   "puff",
+   "swoosh",
+   "speed_lines"
+  ],
+  "em_hide": 27.0,
+  "em_s": 1.2
+ }
+}

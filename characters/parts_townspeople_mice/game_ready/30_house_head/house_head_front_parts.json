@@ -1,0 +1,324 @@
+{
+ "character": "house_head",
+ "cast_key": 30,
+ "game_name": "Hearth",
+ "view": "front",
+ "standing_height_px": 263.0,
+ "source": "/mnt/user-data/uploads/a944e945-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "swing",
+  "tail": false,
+  "one_piece": false
+ },
+ "one_piece": false,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "body",
+  "head"
+ ],
+ "notes": [
+  "the arms are drawn inside the body outline as thin inner lines: those thin lines (the limb's own) are removed with paper, the thick body outline is kept as drawn, and the shared arm and hand hang at the shoulder"
+ ],
+ "parts": {
+  "leg_right": {
+   "file": "parts/front_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1682,
+    "y": 659,
+    "w": 22,
+    "h": 54
+   },
+   "size": [
+    22,
+    54
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 10.5,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "shared_from": "curly_girl",
+   "derived": "shared drawing from the approved set (curly_girl/leg_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "leg_left": {
+   "file": "parts/front_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1662,
+    "y": 659,
+    "w": 22,
+    "h": 54
+   },
+   "size": [
+    22,
+    54
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 10.5,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": null,
+   "shared_from": "curly_girl",
+   "derived": "shared drawing from the approved set (curly_girl/leg_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "foot_right": {
+   "file": "parts/front_foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1680,
+    "y": 703,
+    "w": 30,
+    "h": 21
+   },
+   "size": [
+    30,
+    21
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 13.5,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "shared_from": "star_head",
+   "derived": "shared drawing from the approved set (star_head/foot_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "foot_left": {
+   "file": "parts/front_foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1656,
+    "y": 703,
+    "w": 30,
+    "h": 21
+   },
+   "size": [
+    30,
+    21
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 15.5,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": null,
+   "shared_from": "star_head",
+   "derived": "shared drawing from the approved set (star_head/foot_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "hand_right": {
+   "file": "parts/front_hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1702,
+    "y": 643,
+    "w": 30,
+    "h": 30
+   },
+   "size": [
+    30,
+    30
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 16.0,
+    "y": 7.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "shared_from": "man_with_hat",
+   "derived": "shared drawing from the approved set (man_with_hat/hand_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "hand_left": {
+   "file": "parts/front_hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1636,
+    "y": 643,
+    "w": 30,
+    "h": 30
+   },
+   "size": [
+    30,
+    30
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 13.0,
+    "y": 7.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": null,
+   "shared_from": "man_with_hat",
+   "derived": "shared drawing from the approved set (man_with_hat/hand_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "arm_right": {
+   "file": "parts/front_arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1694,
+    "y": 593,
+    "w": 36,
+    "h": 66
+   },
+   "size": [
+    36,
+    66
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 10.5,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "shared_from": "cowboy",
+   "derived": "shared drawing from the approved set (cowboy/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "arm_left": {
+   "file": "parts/front_arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1638,
+    "y": 593,
+    "w": 36,
+    "h": 66
+   },
+   "size": [
+    36,
+    66
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 24.5,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": true,
+   "mirror_of": null,
+   "shared_from": "cowboy",
+   "derived": "shared drawing from the approved set (cowboy/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)"
+  },
+  "body": {
+   "file": "parts/front_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1647,
+    "y": 580,
+    "w": 74,
+    "h": 94
+   },
+   "size": [
+    74,
+    94
+   ],
+   "parent": null,
+   "z": 8,
+   "joint_local": {
+    "x": 36.5,
+    "y": 87.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "head": {
+   "file": "parts/front_head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 1638,
+    "y": 454,
+    "w": 99,
+    "h": 144
+   },
+   "size": [
+    99,
+    144
+   ],
+   "parent": "body",
+   "z": 9,
+   "joint_local": {
+    "x": 45.5,
+    "y": 141.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 8.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  }
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "character": "police_officer",
+ "cast_key": 47,
+ "game_name": "Police Officer",
+ "view": "front",
+ "standing_height_px": 210.0,
+ "source": "/tmp/map/cemetery/ref/mice_more_sheet.png",
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "one_piece": false,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "tail",
+  "leg_left",
+  "leg_right",
+  "body",
+  "head",
+  "ticks"
+ ],
+ "notes": [
+  "front view only (side and back drawings exist on the game sheet and can be split the same way)"
+ ],
+ "parts": {
+  "tail": {
+   "file": "parts/front_tail.png",
+   "kind": "tail",
+   "sheet_box": {
+    "x": 1573,
+    "y": 172,
+    "w": 50,
+    "h": 66
+   },
+   "size": [
+    50,
+    66
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 45.0,
+    "y": 59.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "the tail line as drawn; root where it meets the body"
+  },
+  "leg_left": {
+   "file": "parts/front_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1618,
+    "y": 224,
+    "w": 31,
+    "h": 30
+   },
+   "size": [
+    31,
+    30
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 15.0,
+    "y": 14.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "leg_right": {
+   "file": "parts/front_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1652,
+    "y": 224,
+    "w": 30,
+    "h": 30
+   },
+   "size": [
+    30,
+    30
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 14.5,
+    "y": 14.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "body": {
+   "file": "parts/front_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 1605,
+    "y": 159,
+    "w": 85,
+    "h": 75
+   },
+   "size": [
+    85,
+    75
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 42.0,
+    "y": 69.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "arms, hands and any prop are part of the body drawing (arms fixed)"
+  },
+  "head": {
+   "file": "parts/front_head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 1573,
+    "y": 70,
+    "w": 125,
+    "h": 111
+   },
+   "size": [
+    125,
+    111
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 74.5,
+    "y": 90.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "ears, hat, whiskers are part of the head drawing"
+  },
+  "ticks": {
+   "file": "parts/front_ticks.png",
+   "kind": "mark",
+   "sheet_box": {
+    "x": 1580,
+    "y": 40,
+    "w": 57,
+    "h": 36
+   },
+   "size": [
+    57,
+    36
+   ],
+   "parent": "head",
+   "z": 5,
+   "joint_local": {
+    "x": 28.0,
+    "y": 30.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "excitement ticks above the head, separate marks in the game drawing"
+  }
+ }
+}

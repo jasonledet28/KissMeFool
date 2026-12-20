@@ -1,0 +1,658 @@
+{
+ "character": "astronaut",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "astronaut parts: x 230-396, y 745-1137. The top drawing (y 745-916) is an ASSEMBLED helmet + torso + arms + hands in one piece."
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes",
+  "knees": "Legs split at the drawn knee; the upper leg draws over the lower one with its end line cleared, overlapped 16 px."
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "lower_leg_right",
+  "lower_leg_left",
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "body",
+  "head",
+  "body_alt_fused"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 316,
+    "y": 1032,
+    "w": 38,
+    "h": 27
+   },
+   "ink_bbox": {
+    "x0": 320,
+    "y0": 1036,
+    "x1": 349,
+    "y1": 1096
+   },
+   "size": [
+    38,
+    27
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 19.5,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 335.5,
+    "y": 1038.0
+   },
+   "rest_joint_sheet": {
+    "x": 334.5,
+    "y": 999.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -1.0,
+    "dy": -41.0
+   },
+   "optional_spare": false,
+   "open_end": "both",
+   "closed_end": "top and bottom lines",
+   "mirror_of": "leg_left",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 58.5,
+    "y": 70.0
+   }
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 275,
+    "y": 1032,
+    "w": 38,
+    "h": 27
+   },
+   "ink_bbox": {
+    "x0": 279,
+    "y0": 1036,
+    "x1": 308,
+    "y1": 1096
+   },
+   "size": [
+    38,
+    27
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 17.5,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 292.5,
+    "y": 1038.0
+   },
+   "rest_joint_sheet": {
+    "x": 292.5,
+    "y": 999.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -41.0
+   },
+   "optional_spare": false,
+   "open_end": "both",
+   "closed_end": "top and bottom lines",
+   "flip_x": false,
+   "note": "upper and lower leg are one drawing with a knee notch; not split",
+   "attach_in_parent_local": {
+    "x": 16.5,
+    "y": 70.0
+   }
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 314,
+    "y": 1090,
+    "w": 52,
+    "h": 53
+   },
+   "ink_bbox": {
+    "x0": 318,
+    "y0": 1094,
+    "x1": 361,
+    "y1": 1138
+   },
+   "size": [
+    52,
+    53
+   ],
+   "parent": "lower_leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 20.5,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 334.5,
+    "y": 1095.0
+   },
+   "rest_joint_sheet": {
+    "x": 333.5,
+    "y": 1054.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -1.0,
+    "dy": -59.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "foot_left",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 18.5,
+    "y": 61.0
+   }
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 263,
+    "y": 1089,
+    "w": 52,
+    "h": 53
+   },
+   "ink_bbox": {
+    "x0": 267,
+    "y0": 1093,
+    "x1": 310,
+    "y1": 1137
+   },
+   "size": [
+    52,
+    53
+   ],
+   "parent": "lower_leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 30.5,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 293.5,
+    "y": 1094.0
+   },
+   "rest_joint_sheet": {
+    "x": 293.5,
+    "y": 1054.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -58.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 18.5,
+    "y": 61.0
+   }
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 362,
+    "y": 1007,
+    "w": 38,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 366,
+    "y0": 1011,
+    "x1": 395,
+    "y1": 1038
+   },
+   "size": [
+    38,
+    36
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 19.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 381.0,
+    "y": 1014.0
+   },
+   "rest_joint_sheet": {
+    "x": 354.0,
+    "y": 996.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -27.0,
+    "dy": -18.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "mirror_of": "hand_left",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 30.0,
+    "y": 68.0
+   }
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 226,
+    "y": 1006,
+    "w": 38,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 230,
+    "y0": 1010,
+    "x1": 259,
+    "y1": 1037
+   },
+   "size": [
+    38,
+    36
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 18.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 244.0,
+    "y": 1013.0
+   },
+   "rest_joint_sheet": {
+    "x": 273.0,
+    "y": 996.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 29.0,
+    "dy": -17.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist: outline is open there)",
+   "closed_end": "fingers",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 13.0,
+    "y": 68.0
+   }
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 354,
+    "y": 928,
+    "w": 44,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 358,
+    "y0": 932,
+    "x1": 393,
+    "y1": 1001
+   },
+   "size": [
+    44,
+    78
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 13.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 367.5,
+    "y": 936.0
+   },
+   "rest_joint_sheet": {
+    "x": 337.5,
+    "y": 936.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -30.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "mirror_of": "arm_left",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 61.5,
+    "y": 7.0
+   }
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 228,
+    "y": 928,
+    "w": 44,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 232,
+    "y0": 932,
+    "x1": 267,
+    "y1": 1001
+   },
+   "size": [
+    44,
+    78
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 29.5,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 257.5,
+    "y": 936.0
+   },
+   "rest_joint_sheet": {
+    "x": 289.5,
+    "y": 936.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 32.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "both ends (closed capsule)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 13.5,
+    "y": 7.0
+   }
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 276,
+    "y": 929,
+    "w": 76,
+    "h": 80
+   },
+   "ink_bbox": {
+    "x0": 280,
+    "y0": 933,
+    "x1": 347,
+    "y1": 1004
+   },
+   "size": [
+    76,
+    80
+   ],
+   "parent": null,
+   "z": 8,
+   "joint_local": {
+    "x": 37.5,
+    "y": 72.0
+   },
+   "joint_sheet": {
+    "x": 313.5,
+    "y": 1001.0
+   },
+   "rest_joint_sheet": {
+    "x": 313.5,
+    "y": 1001.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "note": "the separate torso box on the parts row; its chest panel is a rougher redraw than the one on the assembled drawing",
+   "attach_in_parent_local": null
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 264,
+    "y": 741,
+    "w": 97,
+    "h": 89
+   },
+   "ink_bbox": {
+    "x0": 268,
+    "y0": 745,
+    "x1": 356,
+    "y1": 825
+   },
+   "size": [
+    97,
+    89
+   ],
+   "parent": "body",
+   "z": 9,
+   "joint_local": {
+    "x": 48.0,
+    "y": 80.0
+   },
+   "joint_sheet": {
+    "x": 312.0,
+    "y": 821.0
+   },
+   "rest_joint_sheet": {
+    "x": 314.0,
+    "y": 939.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 2.0,
+    "dy": 118.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "note": "helmet, cut from the assembled upper body just above the collar ring",
+   "attach_in_parent_local": {
+    "x": 38.0,
+    "y": 10.0
+   }
+  },
+  "body_alt_fused": {
+   "file": "parts/body_alt_fused.png",
+   "kind": "other",
+   "sheet_box": {
+    "x": 256,
+    "y": 822,
+    "w": 115,
+    "h": 99
+   },
+   "ink_bbox": {
+    "x0": 260,
+    "y0": 826,
+    "x1": 366,
+    "y1": 916
+   },
+   "size": [
+    115,
+    99
+   ],
+   "parent": null,
+   "z": 10,
+   "joint_local": {
+    "x": 57.0,
+    "y": 92.0
+   },
+   "joint_sheet": {
+    "x": 313.0,
+    "y": 914.0
+   },
+   "rest_joint_sheet": {
+    "x": 313.0,
+    "y": 914.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": true,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "note": "the clean torso, but drawn with both arms and hands attached (not separable): spare / reference only",
+   "attach_in_parent_local": null
+  },
+  "lower_leg_left": {
+   "file": "parts/lower_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 275,
+    "y": 1059,
+    "w": 38,
+    "h": 42
+   },
+   "ink_bbox": {
+    "x0": 279,
+    "y0": 1036,
+    "x1": 308,
+    "y1": 1096
+   },
+   "size": [
+    38,
+    42
+   ],
+   "parent": "leg_left",
+   "z": 1,
+   "joint_local": {
+    "x": 17.5,
+    "y": 8
+   },
+   "joint_sheet": {
+    "x": 292.5,
+    "y": 1038.0
+   },
+   "rest_joint_sheet": {
+    "x": 292.5,
+    "y": 999.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -57.0
+   },
+   "optional_spare": false,
+   "open_end": "top",
+   "closed_end": "bottom",
+   "flip_x": false,
+   "note": "upper and lower leg are one drawing with a knee notch; not split",
+   "attach_in_parent_local": {
+    "x": 16.5,
+    "y": 70.0
+   }
+  },
+  "lower_leg_right": {
+   "file": "parts/lower_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 316,
+    "y": 1059,
+    "w": 38,
+    "h": 42
+   },
+   "ink_bbox": {
+    "x0": 320,
+    "y0": 1036,
+    "x1": 349,
+    "y1": 1096
+   },
+   "size": [
+    38,
+    42
+   ],
+   "parent": "leg_right",
+   "z": 0,
+   "joint_local": {
+    "x": 19.5,
+    "y": 8
+   },
+   "joint_sheet": {
+    "x": 335.5,
+    "y": 1038.0
+   },
+   "rest_joint_sheet": {
+    "x": 334.5,
+    "y": 999.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -1.0,
+    "dy": -57.0
+   },
+   "optional_spare": false,
+   "open_end": "top",
+   "closed_end": "bottom",
+   "mirror_of": "lower_leg_left",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 58.5,
+    "y": 70.0
+   }
+  }
+ },
+ "defects": [
+  "The sheet draws helmet + torso + arms + hands ASSEMBLED as one piece. Helmet is cut from it above the collar ring. The torso there cannot be separated from its arms (kept as spare body_alt_fused).",
+  "body is the separate torso box from the parts row: its chest panel is a rougher, smudged redraw (dots and marks differ from the assembled one). Owner may want to redraw or pick.",
+  "Legs: upper/lower leg are one drawing with a knee notch, not split. Boots split off at their top line."
+ ]
+}

@@ -3,7 +3,7 @@
  "key": 32,
  "game_name": "Rex",
  "one_piece": false,
- "rigidity": "partly rigid (tail and back spines fused to the body)",
+ "rigidity": "movable (back spines fused to the body)",
  "source": {
   "sheet": "/mnt/user-data/uploads/a944e945-image.png",
   "size": [
@@ -17,7 +17,7 @@
    722
   ],
   "view": "front",
-  "note": ""
+  "note": "sheet C (a944e945), front view"
  },
  "unit_scale": {
   "standing_height_px": 205,
@@ -48,6 +48,7 @@
   236
  ],
  "draw_order": [
+  "tail",
   "leg_right",
   "leg_left",
   "foot_right",
@@ -64,6 +65,54 @@
  ],
  "defects": [],
  "parts": {
+  "tail": {
+   "file": "parts/tail.png",
+   "kind": "tail",
+   "sheet_box": {
+    "x": 2292,
+    "y": 635,
+    "w": 27,
+    "h": 29
+   },
+   "ink_bbox": {
+    "x0": 2295,
+    "y0": 638,
+    "x1": 2315,
+    "y1": 660
+   },
+   "size": [
+    27,
+    29
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 6.5,
+    "y": 10.5
+   },
+   "joint_sheet": {
+    "x": 2298.5,
+    "y": 645.5
+   },
+   "rest_joint_sheet": {
+    "x": 2298.5,
+    "y": 645.5
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "root: shares the body outline",
+   "closed_end": "tip",
+   "flip_x": false,
+   "source": "cut from the front drawing as drawn",
+   "derived_paper": "even paper added under the neighbour (body), hidden at rest",
+   "attach_in_parent_local": {
+    "x": 70.5,
+    "y": 71.5
+   }
+  },
   "leg_right": {
    "file": "parts/leg_right.png",
    "kind": "leg",
@@ -84,7 +133,7 @@
     54
    ],
    "parent": "body",
-   "z": 0,
+   "z": 1,
    "joint_local": {
     "x": 10.5,
     "y": 6.0
@@ -135,7 +184,7 @@
     54
    ],
    "parent": "body",
-   "z": 1,
+   "z": 2,
    "joint_local": {
     "x": 10.5,
     "y": 6.0
@@ -186,7 +235,7 @@
     21
    ],
    "parent": "leg_right",
-   "z": 2,
+   "z": 3,
    "joint_local": {
     "x": 13.5,
     "y": 6.0
@@ -237,7 +286,7 @@
     21
    ],
    "parent": "leg_left",
-   "z": 3,
+   "z": 4,
    "joint_local": {
     "x": 15.5,
     "y": 6.0
@@ -273,33 +322,33 @@
    "kind": "hand",
    "sheet_box": {
     "x": 2300,
-    "y": 628,
+    "y": 637,
     "w": 30,
     "h": 30
    },
    "ink_bbox": {
     "x0": 2303,
-    "y0": 632,
+    "y0": 641,
     "x1": 2325,
-    "y1": 654
+    "y1": 663
    },
    "size": [
     30,
     30
    ],
    "parent": "arm_right",
-   "z": 4,
+   "z": 5,
    "joint_local": {
     "x": 16.0,
     "y": 7.0
    },
    "joint_sheet": {
     "x": 2316.0,
-    "y": 635.0
+    "y": 644.0
    },
    "rest_joint_sheet": {
     "x": 2316.0,
-    "y": 635.0
+    "y": 644.0
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
@@ -315,8 +364,8 @@
    "derived": "shared drawing from the approved set (man_with_hat/hand_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 23.0,
-    "y": 48.0
+    "x": 24.0,
+    "y": 57.0
    }
   },
   "hand_left": {
@@ -324,33 +373,33 @@
    "kind": "hand",
    "sheet_box": {
     "x": 2214,
-    "y": 628,
+    "y": 637,
     "w": 30,
     "h": 30
    },
    "ink_bbox": {
     "x0": 2218,
-    "y0": 632,
+    "y0": 641,
     "x1": 2240,
-    "y1": 654
+    "y1": 663
    },
    "size": [
     30,
     30
    ],
    "parent": "arm_left",
-   "z": 5,
+   "z": 6,
    "joint_local": {
     "x": 13.0,
     "y": 7.0
    },
    "joint_sheet": {
     "x": 2227.0,
-    "y": 635.0
+    "y": 644.0
    },
    "rest_joint_sheet": {
     "x": 2227.0,
-    "y": 635.0
+    "y": 644.0
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
@@ -366,41 +415,41 @@
    "derived": "shared drawing from the approved set (man_with_hat/hand_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 10.0,
-    "y": 48.0
+    "x": 11.0,
+    "y": 57.0
    }
   },
   "arm_right": {
    "file": "parts/arm_right.png",
    "kind": "arm",
    "sheet_box": {
-    "x": 2293,
+    "x": 2292,
     "y": 587,
-    "w": 34,
-    "h": 56
+    "w": 36,
+    "h": 66
    },
    "ink_bbox": {
-    "x0": 2296,
+    "x0": 2295,
     "y0": 590,
-    "x1": 2322,
-    "y1": 639
+    "x1": 2323,
+    "y1": 648
    },
    "size": [
-    34,
-    56
+    36,
+    66
    ],
    "parent": "body",
-   "z": 6,
+   "z": 7,
    "joint_local": {
-    "x": 9.0,
+    "x": 10.5,
     "y": 6.0
    },
    "joint_sheet": {
-    "x": 2302.0,
+    "x": 2302.5,
     "y": 593.0
    },
    "rest_joint_sheet": {
-    "x": 2302.0,
+    "x": 2302.5,
     "y": 593.0
    },
    "rest_offset_from_sheet": {
@@ -411,13 +460,13 @@
    "open_end": "none",
    "closed_end": "both ends (closed capsule)",
    "flip_x": false,
-   "shared_from": "striped_kid",
+   "shared_from": "cowboy",
    "shared_part": "arm_right",
    "shared_scale": 0.84,
-   "derived": "shared drawing from the approved set (striped_kid/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
+   "derived": "shared drawing from the approved set (cowboy/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 74.0,
+    "x": 74.5,
     "y": 19.0
    }
   },
@@ -425,33 +474,33 @@
    "file": "parts/arm_left.png",
    "kind": "arm",
    "sheet_box": {
-    "x": 2217,
+    "x": 2216,
     "y": 587,
-    "w": 34,
-    "h": 56
+    "w": 36,
+    "h": 66
    },
    "ink_bbox": {
-    "x0": 2221,
+    "x0": 2220,
     "y0": 590,
-    "x1": 2247,
-    "y1": 639
+    "x1": 2248,
+    "y1": 648
    },
    "size": [
-    34,
-    56
+    36,
+    66
    ],
    "parent": "body",
-   "z": 7,
+   "z": 8,
    "joint_local": {
-    "x": 24.0,
+    "x": 24.5,
     "y": 6.0
    },
    "joint_sheet": {
-    "x": 2241.0,
+    "x": 2240.5,
     "y": 593.0
    },
    "rest_joint_sheet": {
-    "x": 2241.0,
+    "x": 2240.5,
     "y": 593.0
    },
    "rest_offset_from_sheet": {
@@ -462,13 +511,13 @@
    "open_end": "none",
    "closed_end": "both ends (closed capsule)",
    "flip_x": true,
-   "shared_from": "striped_kid",
+   "shared_from": "cowboy",
    "shared_part": "arm_right",
    "shared_scale": 0.84,
-   "derived": "shared drawing from the approved set (striped_kid/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
+   "derived": "shared drawing from the approved set (cowboy/arm_right), uniformly resampled x0.840 to this sheet's pixel scale; sheet_box is its rest position (it is not on this sheet)",
    "source": "shared (approved rig sheet)",
    "attach_in_parent_local": {
-    "x": 13.0,
+    "x": 12.5,
     "y": 19.0
    }
   },
@@ -478,31 +527,31 @@
    "sheet_box": {
     "x": 2228,
     "y": 574,
-    "w": 91,
+    "w": 85,
     "h": 98
    },
    "ink_bbox": {
     "x0": 2231,
-    "y0": 577,
-    "x1": 2315,
+    "y0": 578,
+    "x1": 2309,
     "y1": 668
    },
    "size": [
-    91,
+    85,
     98
    ],
    "parent": null,
-   "z": 8,
+   "z": 9,
    "joint_local": {
-    "x": 45.0,
+    "x": 42.0,
     "y": 91.0
    },
    "joint_sheet": {
-    "x": 2273.0,
+    "x": 2270.0,
     "y": 665.0
    },
    "rest_joint_sheet": {
-    "x": 2273.0,
+    "x": 2270.0,
     "y": 665.0
    },
    "rest_offset_from_sheet": {
@@ -515,7 +564,7 @@
    "flip_x": false,
    "source": "cut from the front drawing as drawn",
    "derived_paper": "even paper added under the neighbour (head), hidden at rest",
-   "fused": "back spines and tail are one line with the body: fused",
+   "fused": "back spines are one line with the body: fused",
    "attach_in_parent_local": null
   },
   "head": {
@@ -538,7 +587,7 @@
     88
    ],
    "parent": "body",
-   "z": 9,
+   "z": 10,
    "joint_local": {
     "x": 66.2,
     "y": 81.1
@@ -553,7 +602,7 @@
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
-    "dy": 0.0
+    "dy": 8.0
    },
    "optional_spare": false,
    "open_end": "none",

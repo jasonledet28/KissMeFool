@@ -1,0 +1,171 @@
+{
+ "character": "musician",
+ "cast_key": 39,
+ "game_name": "Musician",
+ "view": "back",
+ "standing_height_px": 218.0,
+ "source": "/mnt/user-data/uploads/612c448b-image.png",
+ "anim": {
+  "walk": "leg_lift",
+  "arms": "fixed",
+  "tail": true,
+  "one_piece": false
+ },
+ "one_piece": false,
+ "conventions": {
+  "rest_pose": "every part sits at sheet_box + rest_offset_from_sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "z": "draw order, 0 = back",
+  "scale": "scale the rig by game_height / standing_height_px; pixels are native and untouched"
+ },
+ "draw_order": [
+  "tail",
+  "leg_left",
+  "leg_right",
+  "body",
+  "head"
+ ],
+ "notes": [],
+ "parts": {
+  "tail": {
+   "file": "parts/back_tail.png",
+   "kind": "tail",
+   "sheet_box": {
+    "x": 429,
+    "y": 596,
+    "w": 43,
+    "h": 70
+   },
+   "size": [
+    43,
+    70
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 36.0,
+    "y": 63.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 257.0,
+    "dy": -48.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "note": "root = lower right end, tucked behind the body",
+   "derived": "the sheet draws the tail once (front view); the same drawing is reused here"
+  },
+  "leg_left": {
+   "file": "parts/back_leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 712,
+    "y": 634,
+    "w": 34,
+    "h": 58
+   },
+   "size": [
+    34,
+    58
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 17.0,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -20.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "leg_right": {
+   "file": "parts/back_leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 748,
+    "y": 634,
+    "w": 35,
+    "h": 58
+   },
+   "size": [
+    35,
+    58
+   ],
+   "parent": "body",
+   "z": 2,
+   "joint_local": {
+    "x": 17.0,
+    "y": 6.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -20.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "shoe is one drawing with the leg"
+  },
+  "body": {
+   "file": "parts/back_body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 705,
+    "y": 529,
+    "w": 79,
+    "h": 98
+   },
+   "size": [
+    79,
+    98
+   ],
+   "parent": null,
+   "z": 3,
+   "joint_local": {
+    "x": 39.5,
+    "y": 91.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null
+  },
+  "head": {
+   "file": "parts/back_head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 681,
+    "y": 422,
+    "w": 118,
+    "h": 99
+   },
+   "size": [
+    118,
+    99
+   ],
+   "parent": "body",
+   "z": 4,
+   "joint_local": {
+    "x": 58.5,
+    "y": 85.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 26.0
+   },
+   "optional_spare": false,
+   "flip_x": false,
+   "mirror_of": null,
+   "fused": "ears, hat or hood are one drawing with the head"
+  }
+ }
+}

@@ -1,0 +1,613 @@
+{
+ "character": "cowboy",
+ "one_piece": false,
+ "source": {
+  "sheet": "/tmp/map/rig/sheet_original.png",
+  "size": [
+   1938,
+   1290
+  ],
+  "note": "cowboy parts: x 948-1075, y 745-1134. Hat, head and poncho are ONE fused drawing."
+ },
+ "conventions": {
+  "left_right": "screen-left / screen-right as seen on the sheet",
+  "joint_local": "pivot in part-local pixels, origin = top-left of the part PNG",
+  "rest_pose": "Rest overlaps aimed for: chin into body 10 px, hem over leg top 7 px, leg end into foot 4 px, arm end into hand 8 px. Draw order puts every closed end over the open end it meets.",
+  "attach_in_parent_local": "rest pivot position in the parent PNG local pixels (parent unrotated)",
+  "z": "draw order, 0 = back",
+  "transforms": "part_origin = parent_origin + attach_in_parent_local - joint_local, then rotate about joint",
+  "mirrored_pairs": "Each pair is one drawing used twice: the side without mirror_of is the master cut from the sheet; the other has mirror_of and flip_x true. The mirrored PNG is written out as well.",
+  "open_end": "which end of the part is an open cut (paper closed with a straight soft edge, meant to be hidden under a neighbour); closed_end = where the drawn outline closes"
+ },
+ "ink_colour_rgb": [
+  23,
+  21,
+  19
+ ],
+ "paper_colour_rgb": [
+  250,
+  245,
+  236
+ ],
+ "draw_order": [
+  "leg_right",
+  "leg_left",
+  "foot_right",
+  "foot_left",
+  "hand_right",
+  "hand_left",
+  "arm_right",
+  "arm_left",
+  "head",
+  "body",
+  "belt",
+  "hat"
+ ],
+ "notes": [],
+ "parts": {
+  "leg_right": {
+   "file": "parts/leg_right.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 1014,
+    "y": 1033,
+    "w": 34,
+    "h": 95
+   },
+   "ink_bbox": {
+    "x0": 1018,
+    "y0": 1037,
+    "x1": 1043,
+    "y1": 1123
+   },
+   "size": [
+    34,
+    95
+   ],
+   "parent": "body",
+   "z": 0,
+   "joint_local": {
+    "x": 16.0,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 1030.0,
+    "y": 1039.0
+   },
+   "rest_joint_sheet": {
+    "x": 1030.0,
+    "y": 913.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -128.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 58.0,
+    "y": 89.0
+   }
+  },
+  "leg_left": {
+   "file": "parts/leg_left.png",
+   "kind": "leg",
+   "sheet_box": {
+    "x": 980,
+    "y": 1033,
+    "w": 34,
+    "h": 95
+   },
+   "ink_bbox": {
+    "x0": 984,
+    "y0": 1037,
+    "x1": 1009,
+    "y1": 1123
+   },
+   "size": [
+    34,
+    95
+   ],
+   "parent": "body",
+   "z": 1,
+   "joint_local": {
+    "x": 17.0,
+    "y": 6.0
+   },
+   "joint_sheet": {
+    "x": 997.0,
+    "y": 1039.0
+   },
+   "rest_joint_sheet": {
+    "x": 993.0,
+    "y": 913.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -4.0,
+    "dy": -128.0
+   },
+   "optional_spare": false,
+   "open_end": "none (cut from the foot at their shared line)",
+   "closed_end": "top and bottom lines",
+   "mirror_of": "leg_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 21.0,
+    "y": 89.0
+   }
+  },
+  "foot_right": {
+   "file": "parts/foot_right.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 1015,
+    "y": 1117,
+    "w": 35,
+    "h": 22
+   },
+   "ink_bbox": {
+    "x0": 1019,
+    "y0": 1121,
+    "x1": 1045,
+    "y1": 1134
+   },
+   "size": [
+    35,
+    22
+   ],
+   "parent": "leg_right",
+   "z": 2,
+   "joint_local": {
+    "x": 16.5,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 1031.5,
+    "y": 1122.0
+   },
+   "rest_joint_sheet": {
+    "x": 1031.5,
+    "y": 994.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": -130.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 17.5,
+    "y": 87.0
+   }
+  },
+  "foot_left": {
+   "file": "parts/foot_left.png",
+   "kind": "foot",
+   "sheet_box": {
+    "x": 977,
+    "y": 1119,
+    "w": 35,
+    "h": 22
+   },
+   "ink_bbox": {
+    "x0": 981,
+    "y0": 1123,
+    "x1": 1007,
+    "y1": 1136
+   },
+   "size": [
+    35,
+    22
+   ],
+   "parent": "leg_left",
+   "z": 3,
+   "joint_local": {
+    "x": 17.5,
+    "y": 5.0
+   },
+   "joint_sheet": {
+    "x": 994.5,
+    "y": 1124.0
+   },
+   "rest_joint_sheet": {
+    "x": 991.5,
+    "y": 994.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -3.0,
+    "dy": -132.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "mirror_of": "foot_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 15.5,
+    "y": 87.0
+   }
+  },
+  "hand_right": {
+   "file": "parts/hand_right.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 1030,
+    "y": 889,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 1048,
+    "y0": 1010,
+    "x1": 1074,
+    "y1": 1035
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_right",
+   "z": 4,
+   "joint_local": {
+    "x": 19.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 1054.0,
+    "y": 1013.0
+   },
+   "rest_joint_sheet": {
+    "x": 1049.0,
+    "y": 900.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist)",
+   "closed_end": "fingers",
+   "mirror_of": null,
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 29.0,
+    "y": 68.0
+   },
+   "borrowed_from": "man_with_hat"
+  },
+  "hand_left": {
+   "file": "parts/hand_left.png",
+   "kind": "hand",
+   "sheet_box": {
+    "x": 958,
+    "y": 889,
+    "w": 36,
+    "h": 36
+   },
+   "ink_bbox": {
+    "x0": 948,
+    "y0": 1009,
+    "x1": 974,
+    "y1": 1034
+   },
+   "size": [
+    36,
+    36
+   ],
+   "parent": "arm_left",
+   "z": 5,
+   "joint_local": {
+    "x": 16.0,
+    "y": 7.0
+   },
+   "joint_sheet": {
+    "x": 968.0,
+    "y": 1012.0
+   },
+   "rest_joint_sheet": {
+    "x": 974.0,
+    "y": 900.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (wrist)",
+   "closed_end": "fingers",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 13.0,
+    "y": 68.0
+   },
+   "borrowed_from": "man_with_hat",
+   "mirror_of": "hand_right"
+  },
+  "arm_right": {
+   "file": "parts/arm_right.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 1036,
+    "y": 927,
+    "w": 43,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 1040,
+    "y0": 931,
+    "x1": 1074,
+    "y1": 1000
+   },
+   "size": [
+    43,
+    78
+   ],
+   "parent": "body",
+   "z": 6,
+   "joint_local": {
+    "x": 13.0,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 1049.0,
+    "y": 935.0
+   },
+   "rest_joint_sheet": {
+    "x": 1033.0,
+    "y": 840.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -16.0,
+    "dy": -99.0
+   },
+   "optional_spare": false,
+   "open_end": "top (shoulder: the two side lines do not meet)",
+   "closed_end": "bottom (wrist end)",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 61.0,
+    "y": 16.0
+   }
+  },
+  "arm_left": {
+   "file": "parts/arm_left.png",
+   "kind": "arm",
+   "sheet_box": {
+    "x": 944,
+    "y": 926,
+    "w": 43,
+    "h": 78
+   },
+   "ink_bbox": {
+    "x0": 948,
+    "y0": 930,
+    "x1": 982,
+    "y1": 999
+   },
+   "size": [
+    43,
+    78
+   ],
+   "parent": "body",
+   "z": 7,
+   "joint_local": {
+    "x": 29.0,
+    "y": 8.0
+   },
+   "joint_sheet": {
+    "x": 973.0,
+    "y": 934.0
+   },
+   "rest_joint_sheet": {
+    "x": 990.0,
+    "y": 840.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 17.0,
+    "dy": -98.0
+   },
+   "optional_spare": false,
+   "open_end": "top (shoulder: the two side lines do not meet)",
+   "closed_end": "bottom (wrist end)",
+   "mirror_of": "arm_right",
+   "flip_x": true,
+   "attach_in_parent_local": {
+    "x": 18.0,
+    "y": 16.0
+   }
+  },
+  "head": {
+   "file": "parts/head.png",
+   "kind": "head",
+   "sheet_box": {
+    "x": 979,
+    "y": 786,
+    "w": 65,
+    "h": 46
+   },
+   "ink_bbox": {
+    "x0": 983,
+    "y0": 790,
+    "x1": 1039,
+    "y1": 827
+   },
+   "size": [
+    65,
+    46
+   ],
+   "parent": "body",
+   "z": 8,
+   "joint_local": {
+    "x": 32.0,
+    "y": 37.0
+   },
+   "joint_sheet": {
+    "x": 1011.0,
+    "y": 823.0
+   },
+   "rest_joint_sheet": {
+    "x": 1011.0,
+    "y": 823.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "top (under the hat brim) and bottom (jaw runs into the bandana)",
+   "closed_end": "sides only",
+   "flip_x": false,
+   "note": "fused on the sheet; cut under the brim and above the bandana",
+   "attach_in_parent_local": {
+    "x": 39.0,
+    "y": -1.0
+   }
+  },
+  "body": {
+   "file": "parts/body.png",
+   "kind": "body",
+   "sheet_box": {
+    "x": 972,
+    "y": 824,
+    "w": 80,
+    "h": 99
+   },
+   "ink_bbox": {
+    "x0": 976,
+    "y0": 828,
+    "x1": 1047,
+    "y1": 918
+   },
+   "size": [
+    80,
+    99
+   ],
+   "parent": null,
+   "z": 9,
+   "joint_local": {
+    "x": 39.5,
+    "y": 91.0
+   },
+   "joint_sheet": {
+    "x": 1011.5,
+    "y": 915.0
+   },
+   "rest_joint_sheet": {
+    "x": 1011.5,
+    "y": 915.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "note": "a 1 px break in the bandana top line is bridged for the fill; the right shoulder line is too faint on the sheet for 18 px (y 852-870) and is closed with a straight paper edge",
+   "attach_in_parent_local": null
+  },
+  "belt": {
+   "file": "parts/belt.png",
+   "kind": "belt",
+   "sheet_box": {
+    "x": 977,
+    "y": 976,
+    "w": 72,
+    "h": 29
+   },
+   "ink_bbox": {
+    "x0": 981,
+    "y0": 980,
+    "x1": 1044,
+    "y1": 1000
+   },
+   "size": [
+    72,
+    29
+   ],
+   "parent": "body",
+   "z": 10,
+   "joint_local": {
+    "x": 35.5,
+    "y": 22.0
+   },
+   "joint_sheet": {
+    "x": 1012.5,
+    "y": 998.0
+   },
+   "rest_joint_sheet": {
+    "x": 1011.5,
+    "y": 924.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": -1.0,
+    "dy": -74.0
+   },
+   "optional_spare": false,
+   "open_end": "left and right strap ends",
+   "closed_end": "top and bottom lines, buckle",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 39.5,
+    "y": 100.0
+   }
+  },
+  "hat": {
+   "file": "parts/hat.png",
+   "kind": "hat",
+   "sheet_box": {
+    "x": 956,
+    "y": 741,
+    "w": 110,
+    "h": 53
+   },
+   "ink_bbox": {
+    "x0": 960,
+    "y0": 745,
+    "x1": 1061,
+    "y1": 789
+   },
+   "size": [
+    110,
+    53
+   ],
+   "parent": "head",
+   "z": 11,
+   "joint_local": {
+    "x": 54.5,
+    "y": 46.0
+   },
+   "joint_sheet": {
+    "x": 1010.5,
+    "y": 787.0
+   },
+   "rest_joint_sheet": {
+    "x": 1010.5,
+    "y": 787.0
+   },
+   "rest_offset_from_sheet": {
+    "dx": 0.0,
+    "dy": 0.0
+   },
+   "optional_spare": false,
+   "open_end": "none",
+   "closed_end": "all round",
+   "flip_x": false,
+   "attach_in_parent_local": {
+    "x": 31.5,
+    "y": 1.0
+   }
+  }
+ },
+ "defects": [
+  "Hat, head and poncho are ONE fused drawing: cut under the brim and above the bandana. Head is open top and bottom, so hat and body both draw OVER it.",
+  "Right shoulder line of the poncho is too faint for 18 px: closed with a straight paper edge (no ink there). A 1 px break in the bandana top line is bridged.",
+  "Both hands are rough and open at the wrist; the right one is in two loose pieces, so the left is the master. Arms are open at the shoulder.",
+  "Belt is a separate part laid across the poncho hem (its strap ends are open)."
+ ]
+}
