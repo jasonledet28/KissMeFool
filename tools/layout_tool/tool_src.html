@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Scribble · Layout tool</title>
+<style>
+:root{--paper:#f3eee4;--paper2:#ebe3d4;--card:#fbf8f1;--ink:#2a2118;--ink2:#5b4d3e;--rust:#c4572e;--gold:#e2a72e;--green:#5f7f45;--red:#c0392b;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--bw:2px;--r:8px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:15px;overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+button{cursor:pointer}
+#app{display:grid;height:100%;grid-template-columns:232px 1fr 304px;grid-template-rows:auto auto 1fr;grid-template-areas:"top top top" "pal chips side" "pal map side"}
+#top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);padding:var(--s1) var(--s2);border-bottom:var(--bw) solid var(--ink);background:var(--paper2)}
+#top h1{font-size:19px;margin:0 var(--s1) 0 0;font-weight:bold;white-space:nowrap}
+#top h1 small{font-weight:normal;color:var(--ink2);font-size:14px;font-style:italic}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.btn:hover{background:#fff}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none;transform:none}
+.btn.main{background:var(--rust);color:#fff}
+.btn.main:hover{background:#b14b25}
+.btn.on{background:var(--gold)}
+.btn svg{width:18px;height:18px;flex:none}
+.seg{display:inline-flex;border:var(--bw) solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
+.seg button{height:32px;border:0;padding:0 12px;background:var(--card)}
+.seg button+button{border-left:var(--bw) solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.sp{flex:1}
+#search{height:36px;width:168px;padding:0 12px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:#fff}
+#findInfo{font-size:13px;color:var(--ink2)}
+#chips{grid-area:chips;display:flex;flex-wrap:wrap;gap:var(--s1);padding:var(--s1) var(--s2);overflow-x:auto;border-bottom:1px solid #d8cdb8;scrollbar-width:thin}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border:var(--bw) solid var(--ink);border-radius:16px;background:var(--card);font-size:13px;white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+.chip b{font-weight:normal;color:var(--ink2)}
+.chip.off{opacity:.45;background:transparent;text-decoration:line-through}
+#pal{grid-area:pal;overflow-y:auto;border-right:var(--bw) solid var(--ink);background:var(--paper2);padding:var(--s2) var(--s1) var(--s4) var(--s2)}
+#pal h2,#side h2{font-size:16px;margin:0 0 var(--s1)}
+#pal .hint{font-size:13px;color:var(--ink2);margin:0 0 var(--s2);line-height:1.35}
+details.grp{margin-bottom:var(--s1);border-bottom:1px dashed #c9bba3;padding-bottom:var(--s1)}
+details.grp summary{cursor:pointer;font-weight:bold;font-size:14px;padding:4px 0;list-style:none;display:flex;align-items:center;gap:6px}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary:before{content:'▸';display:inline-block;width:12px;transition:transform .15s}
+details.grp[open] summary:before{transform:rotate(90deg)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);padding:var(--s1) 0}
+.pb{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:72px;padding:4px 2px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pb:hover{background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.pb img{max-width:56px;max-height:46px;pointer-events:none;-webkit-user-drag:none}
+.pb span{font-size:10.5px;line-height:1.1;text-align:center;color:var(--ink2);pointer-events:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-100%);display:none;filter:drop-shadow(2px 3px 0 rgba(42,33,24,.35))}
+#ghost img{max-width:72px;max-height:72px}
+#mapWrap{grid-area:map;position:relative;overflow:hidden;background:#e9e2d3}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#map.pinmode{cursor:crosshair}
+#map.dragging{cursor:grabbing}
+#zoomBox{position:absolute;right:var(--s2);bottom:64px;display:flex;flex-direction:column;gap:var(--s1)}
+#zoomBox .btn{width:40px;height:40px;justify-content:center;padding:0;font-size:20px}
+#status{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;min-height:40px;padding:var(--s1) var(--s2);background:rgba(243,238,228,.94);border-top:var(--bw) solid var(--ink);font-size:13px}
+#warnBtn{display:none;height:28px;padding:0 10px;border:var(--bw) solid var(--red);color:var(--red);background:#fff;border-radius:14px;font-size:13px}
+#saved{color:var(--green)}
+#modeTip{position:absolute;top:var(--s2);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);border-radius:var(--r);font-size:14px;display:none;pointer-events:none;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:max-content;max-width:min(560px,90%);background:var(--card);border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:var(--r);padding:12px var(--s2);font-size:14px;line-height:1.4;display:none;z-index:5}
+#toast.bad{border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
+#side{grid-area:side;overflow-y:auto;border-left:var(--bw) solid var(--ink);background:var(--paper2);padding:var(--s2) var(--s2) var(--s4)}
+#sideClose{display:none}
+.card{background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r);padding:var(--s2);margin-bottom:var(--s2)}
+.hero{display:flex;gap:var(--s2);align-items:center}
+.hero .pic{width:72px;height:72px;flex:none;display:flex;align-items:flex-end;justify-content:center;background:var(--paper);border:1.5px solid #cdbfa6;border-radius:var(--r);padding:4px}
+.hero .pic img{max-width:64px;max-height:64px}
+.hero h3{margin:0 0 4px;font-size:17px}
+.hero p{margin:0;font-size:13px;color:var(--ink2);line-height:1.35}
+label.f{display:block;font-size:13px;font-weight:bold;margin:var(--s2) 0 var(--s1)}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1);max-height:216px;overflow-y:auto;padding:2px}
+.vb{height:56px;border:1.5px solid #bcae95;border-radius:6px;background:var(--paper);display:flex;align-items:flex-end;justify-content:center;padding:2px}
+.vb img{max-width:44px;max-height:48px;pointer-events:none}
+.vb.on{border:3px solid var(--rust);background:#fff}
+.row{display:flex;gap:var(--s1);align-items:center}
+input[type=range]{flex:1;accent-color:var(--rust)}
+input[type=number]{width:64px;height:32px;padding:0 6px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+select{height:32px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;padding:0 6px;width:100%}
+textarea{width:100%;min-height:72px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;padding:var(--s1);resize:vertical;line-height:1.35}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.warn{border:var(--bw) solid var(--red);background:#fbe9e5;color:#7d1f14;border-radius:var(--r);padding:12px;font-size:13.5px;line-height:1.4;margin-top:var(--s2)}
+.muted{color:var(--ink2);font-size:13px;line-height:1.4}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px var(--s2);font-size:14px}
+.sum b{text-align:right}
+.pinlist{list-style:none;margin:0;padding:0}
+.pinlist li{display:flex;gap:var(--s1);align-items:flex-start;padding:6px 0;border-bottom:1px dashed #d3c6ae;cursor:pointer;font-size:13.5px}
+.pinlist li i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--rust);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--ink)}
+kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+.modal{position:fixed;inset:0;background:rgba(42,33,24,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:var(--s2)}
+.modal.open{display:flex}
+.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);max-width:760px;width:100%;max-height:calc(100% - 32px);overflow:auto;padding:var(--s3) var(--s4)}
+.sheet h2{margin:0 0 var(--s2);font-size:22px}
+.sheet p{line-height:1.45;margin:0 0 var(--s2)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2);margin:0 0 var(--s3)}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:var(--bw) solid var(--ink);border-radius:var(--r);padding:12px;font-size:14px;line-height:1.4}
+.step i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);border:var(--bw) solid var(--ink);font-style:normal;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.sheet textarea{min-height:240px;font-family:Menlo,Consolas,monospace;font-size:12px}
+.mact{display:flex;gap:var(--s1);flex-wrap:wrap;justify-content:flex-end;margin-top:var(--s2)}
+@media (max-width:980px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr 112px;grid-template-areas:"top" "chips" "map" "pal"}
+  #top h1{width:100%;margin:0}
+  #chips{flex-wrap:nowrap}
+  .btn.sec .lbl{display:none}
+  #pal{border-right:0;border-top:var(--bw) solid var(--ink);padding:var(--s1);display:flex;gap:var(--s2);overflow-x:auto;overflow-y:hidden;align-items:stretch}
+  #pal>h2,#pal>.hint{display:none}
+  details.grp{flex:none;border:0;margin:0;padding:0;display:flex}
+  details.grp summary{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;padding:0 4px}
+  details.grp summary:before{display:none}
+  .pgrid{display:flex;gap:var(--s1);padding:0 0 0 4px}
+  .pb{width:72px;height:88px;flex:none;touch-action:pan-x}
+  #side{position:absolute;z-index:20;left:0;right:0;bottom:112px;max-height:42vh;border:0;border-top:3px solid var(--ink);box-shadow:0 -4px 0 rgba(42,33,24,.12);display:none}
+  #side.open{display:block}
+  #sideClose{display:inline-flex;position:sticky;top:0;float:right;margin:-4px -4px 0 0;z-index:2}
+  #search{width:140px}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:560px){ .btn .lbl{display:none} #search{width:110px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <h1>The Scribble <small>· layout tool</small></h1>
+    <button class="btn sec" id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="lbl">Undo</span></button>
+    <button class="btn sec" id="bRedo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg><span class="lbl">Redo</span></button>
+    <div class="seg" title="What is drawn under the items"><button id="bgTrue" class="on">True layout</button><button id="bgMine">My drawing</button></div>
+    <button class="btn" id="bPin" title="Click the map to drop a numbered note pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">Note pin</span></button>
+    <input id="search" type="search" placeholder="Find… (e.g. hydrant)" autocomplete="off">
+    <span id="findInfo"></span>
+    <span class="sp"></span>
+    <button class="btn main" id="bExport" title="Download your changes as a file to hand back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Export layout</span></button>
+    <button class="btn sec" id="bImport" title="Load a layout file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span class="lbl">Import layout</span></button>
+    <button class="btn sec" id="bPng" title="Download a picture of the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 7"/></svg><span class="lbl">Export picture</span></button>
+    <button class="btn sec" id="bReset" title="Put everything back the way the current game has it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button>
+    <button class="btn" id="bHelp" title="How to use">?</button>
+  </header>
+  <nav id="chips" aria-label="Show or hide kinds"></nav>
+  <aside id="pal">
+    <h2>Add things</h2>
+    <p class="hint">Drag a picture onto the map, or click it to drop one in the middle of the view.</p>
+  </aside>
+  <main id="mapWrap">
+    <canvas id="map"></canvas>
+    <div id="modeTip"></div>
+    <div id="zoomBox"><button class="btn" id="zIn" title="Zoom in">+</button><button class="btn" id="zOut" title="Zoom out">−</button><button class="btn" id="zFit" title="Show the whole town" style="font-size:13px">All</button></div>
+    <div id="toast"></div>
+    <div id="status"><span id="counts"></span><button id="warnBtn"></button><span class="sp"></span><span id="saved"></span></div>
+  </main>
+  <aside id="side"></aside>
+</div>
+<div id="ghost"><img alt=""></div>
+
+<div class="modal" id="mHelp"><div class="sheet">
+  <h2>How to use the layout tool</h2>
+  <p>This is your town from above. Move things to where you want them, then press <b>Export layout</b> and hand back the file. Nothing here changes the game by itself: the file is the template.</p>
+  <div class="steps">
+    <div class="step"><i>1</i><div><b>Move</b>: drag any lamp, tree, sign, person or sticker. Drag empty map to pan; scroll or pinch to zoom.</div></div>
+    <div class="step"><i>2</i><div><b>Add</b>: drag a picture from the left onto the map (or click it). <b>Remove</b>: select it, then press <kbd>Delete</kbd> or the Delete button.</div></div>
+    <div class="step"><i>3</i><div><b>Change</b>: the panel on the right picks another style, size or facing, and takes a note for that item.</div></div>
+    <div class="step"><i>4</i><div><b>Sidewalks</b> light up green while you drag. Drop something in a road or inside a building and it gets a red outline and a note (it still lets you).</div></div>
+    <div class="step"><i>5</i><div><b>Note pin</b>: click it, then click the map to leave a numbered note anywhere (“put a bench here”).</div></div>
+    <div class="step"><i>6</i><div><b>Undo</b> with <kbd>Ctrl Z</kbd>, nudge with the arrow keys, <kbd>Ctrl D</kbd> duplicates. Your work saves in this browser as you go.</div></div>
+  </div>
+  <div class="mact"><button class="btn main" id="mClose">Got it, show me the town</button></div>
+</div></div>
+
+<div class="modal" id="mExport"><div class="sheet">
+  <h2>Your layout</h2>
+  <p id="expMsg"></p>
+  <textarea id="expText" readonly></textarea>
+  <div class="mact"><button class="btn" id="expDl">Download again</button><button class="btn main" id="expCopy">Copy</button><button class="btn" id="expClose">Close</button></div>
+</div></div>
+
+<div class="modal" id="mImport"><div class="sheet">
+  <h2>Import a layout</h2>
+  <p>Choose a layout file, or paste the text of one. It replaces what is on the map now (you can Undo).</p>
+  <p><input type="file" id="impFile" accept=".json,application/json,text/plain"></p>
+  <textarea id="impText" placeholder="…or paste the layout text here"></textarea>
+  <div id="impErr" class="warn" style="display:none"></div>
+  <div class="mact"><button class="btn" id="impCancel">Cancel</button><button class="btn main" id="impGo">Load it</button></div>
+</div></div>
+
+<div class="modal" id="mConfirm"><div class="sheet" style="max-width:480px">
+  <h2 id="cfTitle">Are you sure?</h2><p id="cfText"></p>
+  <div class="mact"><button class="btn" id="cfNo">Keep my changes</button><button class="btn main" id="cfYes">Yes, reset</button></div>
+</div></div>
+
+<script>const DATA=/*LAYOUT_DATA*/null;</script>
+<script>
+'use strict';
+const K=DATA.K, ICON=DATA.icons, LOTS=DATA.lots, WALLS=DATA.walls;
+const $=id=>document.getElementById(id);
+const R3=v=>Math.round(v*1000)/1000;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+// ---------------------------------------------------------------- names, in plain words
+const STREET_NAME={Carroll:'Carroll St',Garfield:'Garfield Pl',Montgomery:'Montgomery Pl','1st':'1st St','2nd':'2nd St','3rd':'3rd St'};
+const STREETS=K.STREETS.map(s=>STREET_NAME[s]||s), AVES=['7th Ave','8th Ave','Prospect Park West'];
+const FNAME={lampA:'hook lamp',lampB:'globe lamp',lampC:'twin globe lamp',hydrant:'fire hydrant',trash:'litter bin',recycle:'recycling bin',wheeled:'green wheelie bin',wheeledB:'brown wheelie bin',wire:'wire basket bin',
+  mailUS:'blue mailbox',mailArch:'green mailbox',news:'newspaper box',free:'free paper box',crown:'crown box',meter:'parking meter',kiosk:'parking pay station',rack:'bike rack',bike:'parked bike',cone:'traffic cone',barr:'barricade',vent:'steam vent pipe',subway:'subway entrance'};
+const SNAME={s01:'traffic light',s02:'traffic light on an arm',s03:'walk signal',s04:'STOP sign',s05:'YIELD sign',s07:'DO NOT ENTER sign',s08:'NO PARKING sign',s09:'street name sign',s10:'BIKE LANE sign',s11:'BUS STOP sign'};
+const FGROUP={lampA:'lamps',lampB:'lamps',lampC:'lamps',hydrant:'hydrants',trash:'bins',recycle:'bins',wheeled:'bins',wheeledB:'bins',wire:'bins',mailUS:'boxes',mailArch:'boxes',news:'boxes',free:'boxes',crown:'boxes',
+  meter:'meters',kiosk:'meters',rack:'racks',bike:'racks',cone:'works',barr:'works',vent:'works',subway:'subway'};
+const GROUPS=[['trees','Trees','#6f8f4e'],['lamps','Lamps','#e2a72e'],['hydrants','Hydrants','#c4572e'],['bins','Bins','#5f8a7a'],['boxes','Mail & news boxes','#3f6aa0'],['meters','Meters & pay stations','#7a8c8c'],
+  ['racks','Bikes & racks','#8a7f70'],['works','Cones, barriers & vents','#e07b39'],['subway','Subway entrance','#2f7d4f'],['signs','Signs & signals','#b33a3a'],['fences','Fences','#7b5a3a'],['art','Murals & stickers','#9b59b6'],
+  ['special','Special buildings','#c99a5b'],['people','People','#2a2118'],['birds','Birds','#4a90a4'],['start','Scribble start','#c4572e'],['pins','Note pins','#c4572e'],['bldg','Buildings (locked)','#cdbfa6']];
+const CHIP={boxes:'Mail & news',meters:'Meters',works:'Cones & vents',subway:'Subway',signs:'Signs',art:'Murals & stickers',special:'Special buildings',start:'Start',pins:'Pins',bldg:'Buildings'};
+const GCOL=Object.fromEntries(GROUPS.map(g=>[g[0],g[2]])), GNAME=Object.fromEntries(GROUPS.map(g=>[g[0],g[1]]));
+const SPECIAL_NAME={school:'school',church:'church',fdny:'firehouse',factory:'factory'};
+const num=s=>parseInt(String(s).replace(/\D/g,''))||0;
+const keysOf=p=>Object.keys(ICON).filter(k=>k.startsWith(p)).map(k=>k.slice(p.length)).sort((a,b)=>num(a)-num(b)||a.localeCompare(b));
+const CH_KEYS=keysOf('c:'), BIRD_KEYS=keysOf('b:'), G_KEYS=keysOf('g:'), M_KEYS=keysOf('m:'), FE_KEYS=keysOf('fe:'), T_KEYS=keysOf('t:'), S_KEYS=keysOf('s:');
+const chName=v=>DATA.names[+v.slice(1)]||('character '+v.slice(1));
+const birdName=v=>DATA.bird_names[v]||('bird '+v.slice(1));
+const gName=v=>(DATA.sticker_names[v]||('sticker '+v.slice(1)));
+
+// what an item is: its group, a name, its picture, how tall to draw it (game units), where it belongs
+function info(it){
+  const s=it.src, v=it.v;
+  if(s==='furn')return {g:FGROUP[v]||'works',name:FNAME[v]||v,icon:'f:'+v,h:(K.FURN_H[v]||1),zone:'walk'};
+  if(s==='sign')return {g:'signs',name:SNAME[v]||v,icon:'s:'+v,h:(ICON['s:'+v]||{}).th||2,zone:'walk'};
+  if(s==='tree'||s==='ptree'){const k=+v.slice(1);return {g:'trees',name:(K.TREE_NAMES[k]||'tree')+(s==='ptree'?' (park tree)':' (street tree)'),icon:'t:'+k,h:((ICON['t:'+k]||{}).th||4)*0.9,zone:s==='ptree'?'open':'walk'}}
+  if(s==='walker')return {g:'people',name:chName(v)+' (walks)',icon:'c:'+v.slice(1),h:1.7,zone:'walk'};
+  if(s==='boarder')return {g:'people',name:chName(v)+' (board or scooter)',icon:'c:'+v.slice(1),h:1.7,zone:'walk'};
+  if(s==='biker')return {g:'people',name:chName(v)+' (bike)',icon:'c:'+v.slice(1),h:1.7,zone:'ride'};
+  if(s==='bird')return {g:'birds',name:birdName(v)+' (home spot)',icon:'b:'+v.slice(1),h:1,zone:'any'};
+  if(s==='start')return {g:'start',name:'Scribble start',icon:'start',h:1.6,zone:'walk'};
+  if(s==='mural')return {g:'art',name:'wall painting '+v.slice(1),icon:'m:'+v.slice(1),h:0,zone:'wall'};
+  if(s==='graf')return {g:'art',name:'sticker: '+gName(v),icon:'g:'+v.slice(1),h:0,zone:it.on?'any':'wall'};
+  if(s==='special')return {g:'special',name:SPECIAL_NAME[v]||v,icon:'x:'+v,h:0,zone:'any'};
+  if(s==='fence')return {g:'fences',name:'fence (style '+num(v)+')',icon:'fe:'+v,h:0,zone:'any'};
+  return {g:'works',name:String(v),icon:null,h:1,zone:'any'};
+}
+function variants(it){
+  const s=it.src;
+  if(s==='furn'){const g=FGROUP[it.v];return Object.keys(FGROUP).filter(k=>FGROUP[k]===g).map(k=>[k,FNAME[k],'f:'+k])}
+  if(s==='sign')return S_KEYS.map(k=>[k,SNAME[k]||k,'s:'+k]);
+  if(s==='tree'||s==='ptree')return T_KEYS.map(k=>['t'+k,K.TREE_NAMES[+k],'t:'+k]);
+  if(s==='walker'||s==='boarder'||s==='biker')return CH_KEYS.map(k=>['c'+k,chName('c'+k),'c:'+k]);
+  if(s==='bird')return BIRD_KEYS.map(k=>['b'+k,birdName('b'+k),'b:'+k]);
+  if(s==='graf')return G_KEYS.map(k=>['g'+k,gName('g'+k),'g:'+k]);
+  if(s==='mural')return M_KEYS.map(k=>['m'+k,'wall painting '+k,'m:'+k]);
+  if(s==='fence')return FE_KEYS.map(k=>[k,'style '+num(k),'fe:'+k]);
+  return [];
+}
+
+// ---------------------------------------------------------------- pictures
+const IMG={};
+function pic(k){if(!k||!ICON[k])return null;let im=IMG[k];if(!im){im=new Image();im.onload=()=>dirty();im.src=ICON[k].uri;IMG[k]=im}return im.complete&&im.naturalWidth?im:null}
+ICON.start={uri:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M32 4l7.6 17.4L58 23l-14 12.6L48 54 32 44.4 16 54l4-18.4L6 23l18.4-1.6z" fill="#e2a72e" stroke="#2a2118" stroke-width="4" stroke-linejoin="round"/><path d="M22 34c4-6 8 4 12-2s6 2 8-2" fill="none" stroke="#2a2118" stroke-width="3" stroke-linecap="round"/></svg>'),w:64,h:64};
+const iconKey=it=>info(it).icon;
+
+// ---------------------------------------------------------------- the starting items: the game as it is now
+const BASE=[];
+for(const it of DATA.items)BASE.push(Object.assign({},it));
+DATA.fences.forEach((f,i)=>BASE.push({id:'fence:'+i,src:'fence',v:f[0],x:R3((f[1]+f[3])/2),z:R3((f[2]+f[4])/2),hx:R3((f[3]-f[1])/2),hz:R3((f[4]-f[2])/2)}));
+for(const b of BASE){if(b.size==null)b.size=100;b.face=b.face||'';b.note=b.note||''}
+const BASEBY=Object.fromEntries(BASE.map(b=>[b.id,b]));
+const FIELDS=['x','z','v','size','face','note','wall','hx','hz'];
+
+// ---------------------------------------------------------------- state = the base plus changes; undo keeps change sets
+let items=[], pins=[], seq=1, sel=null;           // sel: {t:'item',it} | {t:'pin',p} | {t:'lot',i}
+function emptyState(){return {ov:{},del:[],add:[],pins:[],seq:1}}
+function build(st){
+  const del=new Set(st.del||[]);items=[];
+  for(const b of BASE){if(del.has(b.id))continue;const o=Object.assign({},b);if(st.ov&&st.ov[b.id])Object.assign(o,st.ov[b.id]);items.push(o)}
+  for(const a of st.add||[])items.push(Object.assign({size:100,face:'',note:''},a));
+  pins=(st.pins||[]).map(p=>Object.assign({},p));seq=st.seq||1;
+  if(sel&&sel.t==='item'){const f=items.find(i=>i.id===sel.it.id);sel=f?{t:'item',it:f}:null}
+  if(sel&&sel.t==='pin'){const f=pins.find(p=>p.n===sel.p.n);sel=f?{t:'pin',p:f}:null}
+}
+const same=(a,b,f)=>(f==='x'||f==='z'||f==='hx'||f==='hz')?Math.abs((a||0)-(b||0))<0.0005:f==='wall'?(a==null?null:a)===(b==null?null:b):a===b;
+function clean(it){const o={};for(const k in it)if(it[k]!==undefined&&k[0]!=='_')o[k]=it[k];return o}
+function state(){
+  const st={ov:{},del:[],add:[],pins:pins.map(p=>({n:p.n,x:p.x,z:p.z,text:p.text||''})),seq};
+  const have=new Set();
+  for(const it of items){
+    const b=BASEBY[it.id];
+    if(!b){st.add.push(clean(it));continue}
+    have.add(it.id);const d={};
+    for(const f of FIELDS)if(!same(it[f],b[f],f))d[f]=it[f]===undefined?null:it[f];
+    if(Object.keys(d).length)st.ov[it.id]=d;
+  }
+  for(const b of BASE)if(!have.has(b.id))st.del.push(b.id);
+  return st;
+}
+let undoS=[], redoS=[];
+function snap(){undoS.push(JSON.stringify(state()));if(undoS.length>300)undoS.shift();redoS=[];updButtons()}
+function undo(){if(!undoS.length)return;redoS.push(JSON.stringify(state()));build(JSON.parse(undoS.pop()));changed()}
+function redo(){if(!redoS.length)return;undoS.push(JSON.stringify(state()));build(JSON.parse(redoS.pop()));changed()}
+function updButtons(){$('bUndo').disabled=!undoS.length;$('bRedo').disabled=!redoS.length}
+
+// ---------------------------------------------------------------- where things are: roads, sidewalks, buildings
+const GZ_A=K.GZ0-K.RD_HALF_S, GZ_B=K.GZ1+K.RD_HALF_S;
+function zoneAt(x,z){
+  for(let i=0;i<K.SZ.length;i++)if(Math.abs(z-K.SZ[i])<=K.RD_HALF_S&&x>=K.WX0&&x<=K.XE)return {t:'road',name:STREETS[i]};
+  for(let j=0;j<K.AVE.length;j++)if(Math.abs(x-K.AVE[j])<=K.RD_HALF_A&&z>=GZ_A&&z<=GZ_B)return {t:'road',name:AVES[j]};
+  for(const L of LOTS)if(Math.abs(x-L[0])<L[2]/2-0.05&&Math.abs(z-L[1])<L[3]/2-0.05)return {t:'building',name:L[6]==='fdny'?'the firehouse':L[6]==='factory'?'the factory':'a building'};
+  if(x>K.SCH[0]&&x<K.SCH[1]&&z>K.SCH[2]&&z<K.SCH[3])return {t:'building',name:'the school'};
+  if(x>K.CH[0]&&x<K.CH[1]&&z>K.CH[2]&&z<K.CH[3])return {t:'building',name:'the church'};
+  const inGrid=x>=K.WX0&&x<=K.PARK_X0&&z>=GZ_A-K.SWALK_W&&z<=GZ_B+K.SWALK_W;
+  if(inGrid){
+    for(let i=0;i<K.SZ.length;i++)if(Math.abs(z-K.SZ[i])<=K.RD_HALF_S+K.SWALK_W)return {t:'walk',name:STREETS[i]};
+    for(let j=0;j<K.AVE.length;j++)if(Math.abs(x-K.AVE[j])<=K.RD_HALF_A+K.SWALK_W)return {t:'walk',name:AVES[j]};
+    if(x<=K.WX0+K.SWALK_W)return {t:'walk',name:'the west edge'};
+  }
+  if(x>=K.CEM_X0&&x<=K.CEM_X1&&z>=K.CEM_Z&&z<=K.CEM_Z+66)return {t:'cemetery',name:'Green-Wood Cemetery'};
+  if(x>=K.PARK_XW&&x<=K.PARK_X1&&z>=K.PARK_Z0&&z<=K.PARK_Z1)return {t:'park',name:'Prospect Park'};
+  if(inGrid)return {t:'ground',name:'back yards and lots'};
+  return {t:'outside',name:'outside the town'};
+}
+function near(x,z){
+  // in plain words: which side of which street, between which corners
+  const zn=zoneAt(x,z);
+  const between=(arr,names,v,lo,hi)=>{let j=-1;arr.forEach((a,i)=>{if(a<=v)j=i});return j<0?lo+' '+names[0]:j>=arr.length-1?hi+' '+names[arr.length-1]:'between '+names[j]+' and '+names[j+1]};
+  let si=0,ai=0;K.SZ.forEach((v,i)=>{if(Math.abs(v-z)<Math.abs(K.SZ[si]-z))si=i});K.AVE.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(K.AVE[ai]-x))ai=i});
+  const onStreet=Math.abs(z-K.SZ[si])<=K.RD_HALF_S+K.SWALK_W, onAve=Math.abs(x-K.AVE[ai])<=K.RD_HALF_A+K.SWALK_W;
+  if(zn.t==='walk'||zn.t==='road'){
+    if(onStreet&&onAve)return (zn.t==='road'?'in the crossing':'on the corner')+' of '+AVES[ai]+' and '+STREETS[si];
+    if(onStreet)return (zn.t==='road'?'in '+STREETS[si]:(z<K.SZ[si]?'north':'south')+' side of '+STREETS[si])+', '+between(K.AVE,AVES,x,'west of','east of');
+    if(onAve)return (zn.t==='road'?'in '+AVES[ai]:(x<K.AVE[ai]?'west':'east')+' side of '+AVES[ai])+', '+between(K.SZ,STREETS,z,'north of','south of');
+    return zn.name+' sidewalk';
+  }
+  if(zn.t==='park'||zn.t==='cemetery')return zn.name;
+  return cap(zn.name)+', near '+AVES[ai]+' and '+STREETS[si];
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// a problem worth a red outline: only for things he moved or added
+function moved(it){const b=BASEBY[it.id];return !b||!same(it.x,b.x,'x')||!same(it.z,b.z,'z')}
+function problem(it){
+  if(!moved(it))return null;
+  const I=info(it);
+  if(I.zone==='wall')return it.wall==null?'not on a wall. Wall art needs a wall: drag it close to the side of a building and it will stick.':null;
+  if(I.zone==='any')return null;
+  const zn=zoneAt(it.x,it.z);
+  if(zn.t==='road'&&I.zone!=='ride')return 'in the road ('+zn.name+'). It stays where you put it, but it probably belongs on the sidewalk.';
+  if(zn.t==='building')return 'inside '+zn.name+'. It stays where you put it, but nobody will see it in there.';
+  return null;
+}
+const whereOf=it=>info(it).zone==='wall'?(it.wall!=null&&WALLS[it.wall]?'on the '+WALLS[it.wall].name:'not on a wall'):near(it.x,it.z);
+
+// ---------------------------------------------------------------- two backgrounds: true layout (game units) or his drawing (lined up road by road)
+let bg='true';
+const DS=3.6;
+const lerpK=(Kp,v,a,b)=>{let i=0;while(i<Kp.length-2&&v>Kp[i+1][a])i++;const p=Kp[i],q=Kp[i+1];return p[b]+(v-p[a])*(q[b]-p[b])/(q[a]-p[a])};
+const toV=(x,z)=>bg==='true'?[x,z]:[lerpK(K.HUD_KX,x,0,1)/DS,lerpK(K.HUD_KZ,z,0,1)/DS];
+const fromV=(u,v)=>bg==='true'?[u,v]:[lerpK(K.HUD_KX,u*DS,1,0),lerpK(K.HUD_KZ,v*DS,1,0)];
+const TOWN=[K.WX0-6,-156,K.PARK_X1+4,K.CEM_Z+70];
+
+// ---------------------------------------------------------------- canvas and camera
+const cv=$('map'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1, cam={x:0,y:0,z:2};
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);dirty()}
+function fit(){const a=toV(TOWN[0],TOWN[1]),b=toV(TOWN[2],TOWN[3]);const pad=24,sb=44;cam.z=Math.min((W-pad*2)/(b[0]-a[0]),(H-pad*2-sb)/(b[1]-a[1]));cam.x=(a[0]+b[0])/2;cam.y=(a[1]+b[1])/2+sb/2/cam.z;dirty()}
+const S2W=(sx,sy)=>fromV((sx-W/2)/cam.z+cam.x,(sy-H/2)/cam.z+cam.y);
+const W2S=(x,z)=>{const v=toV(x,z);return [(v[0]-cam.x)*cam.z+W/2,(v[1]-cam.y)*cam.z+H/2]};
+function zoomAt(sx,sy,f){const before=[(sx-W/2)/cam.z+cam.x,(sy-H/2)/cam.z+cam.y];cam.z=clamp(cam.z*f,0.6,80);cam.x=before[0]-(sx-W/2)/cam.z;cam.y=before[1]-(sy-H/2)/cam.z;dirty()}
+let need=false;function dirty(){if(!need){need=true;requestAnimationFrame(draw)}}
+
+// ---------------------------------------------------------------- drawing
+const hidden=new Set();
+let query='', found=[], foundI=-1, dragging=null, pinMode=false;
+const MAP_IMG=new Image();MAP_IMG.onload=()=>dirty();MAP_IMG.src=DATA.map.uri;
+function rectV(x0,z0,x1,z1){const a=toV(x0,z0),b=toV(x1,z1);return [a[0],a[1],b[0]-a[0],b[1]-a[1]]}
+function fillR(g,x0,z0,x1,z1,col){const r=rectV(x0,z0,x1,z1);g.fillStyle=col;g.fillRect(r[0],r[1],r[2],r[3])}
+const SHADE={};function shade(h){if(SHADE[h])return SHADE[h];const n=parseInt(h.slice(1),16);const r=Math.round((n>>16)*.75+243*.25),g2=Math.round((n>>8&255)*.75+238*.25),b=Math.round((n&255)*.75+228*.25);return SHADE[h]='rgb('+r+','+g2+','+b+')'}
+function drawGround(g,z){
+  // g carries the view transform; z = screen px per view unit (for line widths and text)
+  if(bg==='mine'){
+    const a=toV(TOWN[0],TOWN[1]),b=toV(TOWN[2],TOWN[3]);g.fillStyle='#f3eee4';g.fillRect(a[0]-60,a[1]-60,b[0]-a[0]+120,b[1]-a[1]+120);
+    if(MAP_IMG.complete&&MAP_IMG.naturalWidth){g.imageSmoothingQuality='high';g.drawImage(MAP_IMG,0,0,DATA.map.w/DS,DATA.map.h/DS)}
+    return;
+  }
+  g.fillStyle='#f3eee4';g.fillRect(TOWN[0]-60,TOWN[1]-60,TOWN[2]-TOWN[0]+120,TOWN[3]-TOWN[1]+120);
+  fillR(g,K.PARK_XW,K.PARK_Z0,K.PARK_X1,K.PARK_Z1,'#e3cf86');
+  fillR(g,K.WX0,GZ_A-K.SWALK_W,K.PARK_X0,GZ_B+K.SWALK_W,'#e2d7c3');
+  const cols=[[K.WX0+K.SWALK_W,K.AVE[0]-K.RD_HALF_A-K.SWALK_W],[K.AVE[0]+K.RD_HALF_A+K.SWALK_W,K.AVE[1]-K.RD_HALF_A-K.SWALK_W],[K.AVE[1]+K.RD_HALF_A+K.SWALK_W,K.AVE[2]-K.RD_HALF_A-K.SWALK_W],[K.AVE[2]+K.RD_HALF_A+K.SWALK_W,K.PARK_X0]];
+  for(let s=0;s<K.SZ.length-1;s++)for(const [x0,x1] of cols)fillR(g,x0,K.SZ[s]+K.RD_HALF_S+K.SWALK_W,x1,K.SZ[s+1]-K.RD_HALF_S-K.SWALK_W,'#efe9dc');
+  fillR(g,K.CEM_X0,K.CEM_Z,K.CEM_X1,K.CEM_Z+66,'#d8d9c2');
+  const road='#a9a194';
+  K.SZ.forEach(s=>fillR(g,K.WX0,s-K.RD_HALF_S,K.XE,s+K.RD_HALF_S,road));
+  K.AVE.forEach(a=>fillR(g,a-K.RD_HALF_A,GZ_A,a+K.RD_HALF_A,GZ_B,road));
+  g.strokeStyle='rgba(255,250,235,.75)';g.lineWidth=Math.max(0.12,1.2/z);g.setLineDash([2,2]);g.beginPath();
+  K.SZ.forEach(s=>{g.moveTo(K.WX0,s);g.lineTo(K.XE,s)});K.AVE.forEach(x=>{g.moveTo(x,GZ_A);g.lineTo(x,GZ_B)});g.stroke();g.setLineDash([]);
+  g.lineWidth=Math.max(0.08,1.2/z);g.strokeStyle='#2a2118';
+  for(const L of LOTS){const x0=L[0]-L[2]/2,z0=L[1]-L[3]/2;g.fillStyle=shade('#'+L[5]);g.fillRect(x0,z0,L[2],L[3]);g.strokeRect(x0,z0,L[2],L[3])}
+  // the cemetery's iron fence edge and the park edge, in ink
+  g.strokeRect(K.CEM_X0,K.CEM_Z,K.CEM_X1-K.CEM_X0,66);
+  if(z>1.2){
+    g.fillStyle='rgba(42,33,24,.78)';g.font='bold '+(13/z)+'px Georgia';g.textAlign='center';g.textBaseline='middle';
+    K.SZ.forEach((s,i)=>{for(const x of [(K.AVE[0]+K.AVE[1])/2,(K.AVE[1]+K.AVE[2])/2])g.fillText(STREETS[i],x,s)});
+    K.AVE.forEach((a,j)=>{for(let s=0;s<K.SZ.length-1;s+=2){g.save();g.translate(a,(K.SZ[s]+K.SZ[s+1])/2);g.rotate(-Math.PI/2);g.fillText(AVES[j],0,0);g.restore()}});
+    g.font='italic '+(16/z)+'px Georgia';g.fillText('Prospect Park',(K.PARK_X0+K.PARK_X1)/2,-120);g.fillText('Green-Wood Cemetery',(K.CEM_X0+K.CEM_X1)/2,K.CEM_Z+33);
+    g.textBaseline='alphabetic';
+  }
+}
+function drawZones(g,z,kind){
+  // while dragging: where the dragged thing belongs, lit up green
+  if(kind==='wall'){
+    g.lineCap='round';g.strokeStyle='rgba(95,127,69,.9)';g.lineWidth=Math.max(0.5,6/z);g.beginPath();
+    for(const w of WALLS){const a=w.axis===0?toV(w.a0,w.c):toV(w.c,w.a0),b=w.axis===0?toV(w.a1,w.c):toV(w.c,w.a1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}
+    g.stroke();return;
+  }
+  const c='rgba(80,160,60,.36)',yA=GZ_A-K.SWALK_W,yB=GZ_B+K.SWALK_W;
+  K.SZ.forEach(s=>{fillR(g,K.WX0,s-K.RD_HALF_S-K.SWALK_W,K.PARK_X0,s-K.RD_HALF_S,c);fillR(g,K.WX0,s+K.RD_HALF_S,K.PARK_X0,s+K.RD_HALF_S+K.SWALK_W,c)});
+  K.AVE.forEach(a=>{fillR(g,a-K.RD_HALF_A-K.SWALK_W,yA,a-K.RD_HALF_A,yB,c);fillR(g,a+K.RD_HALF_A,yA,a+K.RD_HALF_A+K.SWALK_W,yB,c)});
+  fillR(g,K.WX0,yA,K.WX0+K.SWALK_W,yB,c);
+  if(kind==='open'){fillR(g,K.PARK_X0,K.PARK_Z0,K.PARK_X1,K.PARK_Z1,'rgba(80,160,60,.22)');fillR(g,K.CEM_X0,K.CEM_Z,K.CEM_X1,K.CEM_Z+66,'rgba(80,160,60,.22)')}
+}
+const ICON_MODE_Z=2.6;  // zoomed out further than this (screen px per game unit), the small things are coloured dots
+function geom(it){
+  // the box an item takes on screen: {x,y,w,h, ax,ay = its spot}
+  const I=info(it), p=W2S(it.x,it.z), sc=(it.size||100)/100;
+  if(it.src==='fence'){const hx=it.hx||0,hz=it.hz||0,tq=it.face==='turn',ex=tq?hz:hx,ez=tq?hx:hz,a=W2S(it.x-ex,it.z-ez),b=W2S(it.x+ex,it.z+ez);return {line:[a,b],x:Math.min(a[0],b[0])-6,y:Math.min(a[1],b[1])-6,w:Math.abs(b[0]-a[0])+12,h:Math.abs(b[1]-a[1])+12,ax:p[0],ay:p[1]}}
+  if(it.src==='special'){const b=BASEBY[it.id]||it,dx=it.x-b.x,dz=it.z-b.z;let r;
+    if(it.rect)r=[it.rect[0]+dx,it.rect[2]+dz,it.rect[1]+dx,it.rect[3]+dz];else{const L=LOTS[it.lot]||[it.x,it.z,10,10];r=[it.x-L[2]/2,it.z-L[3]/2,it.x+L[2]/2,it.z+L[3]/2]}
+    const a=W2S(r[0],r[1]),c=W2S(r[2],r[3]);return {rect:[a[0],a[1],c[0]-a[0],c[1]-a[1]],x:a[0],y:a[1],w:c[0]-a[0],h:c[1]-a[1],ax:p[0],ay:p[1]}}
+  const ic=ICON[iconKey(it)]||{w:1,h:1};
+  if(it.src==='mural'||it.src==='graf'){
+    const wpx=clamp((it.w||2)*cam.z*sc,it.src==='mural'?28:14,it.src==='mural'?420:160), hpx=wpx*ic.h/ic.w;
+    return {x:p[0]-wpx/2,y:p[1]-hpx/2,w:wpx,h:hpx,ax:p[0],ay:p[1],mid:1};
+  }
+  if(cam.z<ICON_MODE_Z&&it.src!=='start'){const r=4.5;return {dot:r,x:p[0]-r-2,y:p[1]-r-2,w:r*2+4,h:r*2+4,ax:p[0],ay:p[1]}}
+  const hpx=clamp(I.h*cam.z*sc,it.src==='start'?30:it.src==='tree'||it.src==='ptree'?18:16,it.src==='start'?60:160), wpx=hpx*ic.w/ic.h;
+  return {x:p[0]-wpx/2,y:p[1]-hpx,w:wpx,h:hpx,ax:p[0],ay:p[1]};
+}
+function visible(it){return !hidden.has(info(it).g)}
+function matches(it){if(!query)return true;const I=info(it);return (I.name+' '+GNAME[I.g]+' '+it.id+' '+it.v+' '+(it.note||'')).toLowerCase().includes(query)}
+const order=it=>it.src==='special'?-1e6+it.z:it.src==='fence'?-5e5+it.z:it.src==='mural'||it.src==='graf'?-2e5+it.z:it.z;
+let drawList=[];
+function draw(){need=false;ctx.setTransform(1,0,0,1,0,0);paint(ctx,DPR,true)}
+function paint(g,dpr,live){
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#e9e2d3';g.fillRect(0,0,W,H);
+  g.save();g.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(W/2-cam.x*cam.z),dpr*(H/2-cam.y*cam.z));
+  drawGround(g,cam.z);
+  if(live&&dragging&&dragging.kind)drawZones(g,cam.z,dragging.kind);
+  g.restore();g.setTransform(dpr,0,0,dpr,0,0);
+  // removed things: faint red crosses where the game has them
+  const have=new Set(items.map(i=>i.id));
+  g.globalAlpha=0.45;g.strokeStyle='#c0392b';g.lineWidth=2;g.beginPath();
+  for(const b of BASE){if(have.has(b.id)||!visible(b))continue;const p=W2S(b.x,b.z);g.moveTo(p[0]-5,p[1]-5);g.lineTo(p[0]+5,p[1]+5);g.moveTo(p[0]+5,p[1]-5);g.lineTo(p[0]-5,p[1]+5)}
+  g.stroke();g.globalAlpha=1;
+  // moved things: a dashed line back to where the game has them
+  g.setLineDash([4,4]);g.strokeStyle='rgba(196,87,46,.95)';g.lineWidth=1.5;
+  for(const it of items){const b=BASEBY[it.id];if(!b||!visible(it)||!moved(it))continue;const a=W2S(b.x,b.z),c=W2S(it.x,it.z);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke();g.beginPath();g.arc(a[0],a[1],3,0,7);g.stroke()}
+  g.setLineDash([]);
+  const list=items.filter(visible).sort((a,b)=>order(a)-order(b));
+  if(live)drawList=list;
+  const selIt=live&&sel&&sel.t==='item'?sel.it:null;
+  for(const it of list)if(it!==selIt)drawItem(g,it,false,live);
+  if(selIt&&visible(selIt))drawItem(g,selIt,true,live);
+  if(!hidden.has('pins'))for(const p of pins)drawPin(g,p,live&&sel&&sel.t==='pin'&&sel.p===p,live);
+  if(live&&sel&&sel.t==='lot'){const L=LOTS[sel.i];const a=W2S(L[0]-L[2]/2,L[1]-L[3]/2),b=W2S(L[0]+L[2]/2,L[1]+L[3]/2);g.strokeStyle='#e2a72e';g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);g.setLineDash([])}
+}
+function drawItem(g,it,isSel,live){
+  const G=geom(it), I=info(it), bad=problem(it), dim=query&&!matches(it);
+  if(live)it._g=G;
+  g.globalAlpha=dim?0.18:1;
+  if(G.line){
+    g.lineCap='round';g.strokeStyle='#2a2118';g.lineWidth=isSel?7:5;g.beginPath();g.moveTo(G.line[0][0],G.line[0][1]);g.lineTo(G.line[1][0],G.line[1][1]);g.stroke();
+    g.strokeStyle=isSel?'#e2a72e':'#a98457';g.lineWidth=isSel?4:2.5;g.stroke();
+  }else if(G.rect){
+    const r=G.rect;g.fillStyle='rgba(226,167,46,.3)';g.fillRect(r[0],r[1],r[2],r[3]);g.strokeStyle=isSel?'#c4572e':'#2a2118';g.lineWidth=isSel?4:2.5;g.strokeRect(r[0],r[1],r[2],r[3]);
+    const im=pic(I.icon);if(im){const s=Math.min(Math.abs(r[2])*0.9/im.width,Math.abs(r[3])*0.9/im.height,180/im.width);const w=im.width*s,h=im.height*s;g.drawImage(im,r[0]+r[2]/2-w/2,r[1]+r[3]/2-h/2,w,h)}
+  }else if(G.dot){
+    g.fillStyle=GCOL[I.g]||'#888';g.strokeStyle='#2a2118';g.lineWidth=1.5;g.beginPath();g.arc(G.ax,G.ay,G.dot,0,7);g.fill();g.stroke();
+  }else{
+    const im=pic(iconKey(it));
+    if(!G.mid){g.fillStyle='rgba(42,33,24,.22)';g.beginPath();g.ellipse(G.ax,G.ay,Math.max(4,G.w*0.32),Math.max(2,G.w*0.1),0,0,7);g.fill()}
+    else{g.fillStyle='rgba(255,255,255,.6)';g.fillRect(G.x,G.y,G.w,G.h);g.strokeStyle='#2a2118';g.lineWidth=1;g.strokeRect(G.x,G.y,G.w,G.h)}
+    if(im)g.drawImage(im,G.x,G.y,G.w,G.h);else{g.fillStyle=GCOL[I.g];g.fillRect(G.x,G.y,G.w,G.h)}
+    if(!G.mid){g.fillStyle='#2a2118';g.beginPath();g.arc(G.ax,G.ay,1.8,0,7);g.fill()}
+    if(it.src==='start'){g.font='bold 12px Georgia';g.textAlign='center';g.fillStyle='#2a2118';g.fillText('start',G.ax,G.ay+14)}
+  }
+  if(bad){g.strokeStyle='#c0392b';g.lineWidth=3;g.strokeRect(G.x-4,G.y-4,G.w+8,G.h+8)}
+  if(isSel){g.strokeStyle='#c4572e';g.lineWidth=2.5;g.setLineDash([5,3]);g.strokeRect(G.x-7,G.y-7,G.w+14,G.h+14);g.setLineDash([])}
+  if(query&&matches(it)&&!G.line&&!G.rect){g.strokeStyle='#e2a72e';g.lineWidth=3;g.beginPath();g.arc(G.ax,G.mid||G.dot?G.ay:G.ay-G.h/2,Math.max(G.w,G.h)/2+8,0,7);g.stroke()}
+  g.globalAlpha=1;
+}
+function drawPin(g,p,isSel,live){
+  const [x,y]=W2S(p.x,p.z);if(live)p._s=[x,y];
+  g.fillStyle=isSel?'#e2a72e':'#c4572e';g.strokeStyle='#2a2118';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(x,y);g.lineTo(x-8,y-17);g.arc(x,y-25,13,Math.PI*0.7,Math.PI*0.3);g.closePath();g.fill();g.stroke();
+  g.fillStyle=isSel?'#2a2118':'#fff';g.font='bold 13px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(String(p.n),x,y-25);g.textBaseline='alphabetic';
+}
+
+// ---------------------------------------------------------------- picking what is under the pointer
+function hit(sx,sy){
+  if(!hidden.has('pins'))for(let i=pins.length-1;i>=0;i--){const p=pins[i],s=p._s||W2S(p.x,p.z);if(Math.hypot(sx-s[0],sy-(s[1]-24))<17)return {t:'pin',p}}
+  const selIt=sel&&sel.t==='item'?sel.it:null;
+  const list=selIt&&visible(selIt)?[...drawList,selIt]:drawList;
+  for(let i=list.length-1;i>=0;i--){const it=list[i];const G=it._g||geom(it);
+    if(G.line){const [a,b]=G.line,dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=clamp(((sx-a[0])*dx+(sy-a[1])*dy)/L2,0,1);if(Math.hypot(a[0]+t*dx-sx,a[1]+t*dy-sy)<8)return {t:'item',it};continue}
+    const pad=Math.max(0,(18-Math.min(G.w,G.h))/2);
+    if(sx>=G.x-pad&&sx<=G.x+G.w+pad&&sy>=G.y-pad&&sy<=G.y+G.h+pad)return {t:'item',it};
+  }
+  if(!hidden.has('bldg')){const [x,z]=S2W(sx,sy);for(let i=0;i<LOTS.length;i++){const L=LOTS[i];if(Math.abs(x-L[0])<L[2]/2&&Math.abs(z-L[1])<L[3]/2)return {t:'lot',i}}}
+  return null;
+}
+
+// ---------------------------------------------------------------- wall art sticks to the nearest blank wall
+function snapWall(it){
+  if((it.src!=='graf'&&it.src!=='mural')||it.on)return;
+  let best=null,bd=1e9;
+  WALLS.forEach((w,i)=>{const a=w.axis===0?it.x:it.z,c=w.axis===0?it.z:it.x,d=Math.hypot(clamp(a,w.a0,w.a1)-a,c-w.c);if(d<bd){bd=d;best=i}});
+  if(best!=null&&bd<4){const w=WALLS[best],half=Math.min((it.w||2)*(it.size||100)/200,(w.a1-w.a0)/2),lo=w.a0+half,hi=Math.max(lo,w.a1-half);
+    if(w.axis===0){it.x=R3(clamp(it.x,lo,hi));it.z=w.c}else{it.z=R3(clamp(it.z,lo,hi));it.x=w.c}
+    it.wall=best}
+  else it.wall=null;
+}
+
+// ---------------------------------------------------------------- pointer: select, drag, pan, pinch, pins (mouse, pen and touch alike)
+const ptrs=new Map();let gesture=null;
+function pos(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const [sx,sy]=pos(e);ptrs.set(e.pointerId,{x:sx,y:sy});
+  if(ptrs.size===2){if(gesture&&(gesture.t==='drag'||gesture.t==='dragpin')&&gesture.started)endDrag();
+    const [a,b]=[...ptrs.values()];gesture={t:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
+  if(ptrs.size>2)return;
+  if(pinMode){const [x,z]=S2W(sx,sy);snap();const n=pins.reduce((m,p)=>Math.max(m,p.n),0)+1;const p={n,x:R3(x),z:R3(z),text:''};pins.push(p);sel={t:'pin',p};setPinMode(false);changed();gesture=null;setTimeout(()=>{const t=$('pinText');if(t)t.focus()},30);return}
+  const h=hit(sx,sy);
+  if(h&&h.t==='item'){select(h);const [x,z]=S2W(sx,sy);gesture={t:'drag',it:h.it,ox:h.it.x-x,oz:h.it.z-z,sx,sy,started:false};return}
+  if(h&&h.t==='pin'){select(h);const [x,z]=S2W(sx,sy);gesture={t:'dragpin',p:h.p,ox:h.p.x-x,oz:h.p.z-z,sx,sy,started:false};return}
+  gesture={t:'pan',sx,sy,cx:cam.x,cy:cam.y,moved:false,h};
+});
+cv.addEventListener('pointermove',e=>{
+  const [sx,sy]=pos(e);
+  if(!ptrs.has(e.pointerId)){hover(sx,sy);return}
+  ptrs.set(e.pointerId,{x:sx,y:sy});
+  if(!gesture)return;
+  if(gesture.t==='pinch'){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    cam.x-=(mx-gesture.mx)/cam.z;cam.y-=(my-gesture.my)/cam.z;zoomAt(mx,my,d/(gesture.d||d));gesture.d=d;gesture.mx=mx;gesture.my=my;return}
+  if(gesture.t==='pan'){if(Math.hypot(sx-gesture.sx,sy-gesture.sy)>3)gesture.moved=true;if(gesture.moved){cam.x=gesture.cx-(sx-gesture.sx)/cam.z;cam.y=gesture.cy-(sy-gesture.sy)/cam.z;cv.classList.add('dragging');dirty()}return}
+  if(!gesture.started){if(Math.hypot(sx-gesture.sx,sy-gesture.sy)<4)return;gesture.started=true;snap();
+    if(gesture.t==='drag'){const z=info(gesture.it).zone;dragging={kind:z==='wall'||z==='walk'||z==='open'?z:null}}cv.classList.add('dragging')}
+  const [x,z]=S2W(sx,sy);
+  if(gesture.t==='drag'){const it=gesture.it;it.x=R3(x+gesture.ox);it.z=R3(z+gesture.oz);snapWall(it);showTip(whereOf(it))}
+  else{gesture.p.x=R3(x+gesture.ox);gesture.p.z=R3(z+gesture.oz);showTip(near(gesture.p.x,gesture.p.z))}
+  dirty();
+});
+function endDrag(){const it=gesture&&gesture.it;dragging=null;$('modeTip').style.display='none';cv.classList.remove('dragging');if(it){const b=problem(it);if(b)toast('This '+info(it).name+' is '+b,true)}changed()}
+function up(e){
+  ptrs.delete(e.pointerId);
+  if(!gesture)return;
+  if(gesture.t==='pinch'){if(ptrs.size<2)gesture=null;return}
+  if(gesture.t==='pan'){cv.classList.remove('dragging');if(!gesture.moved)select(gesture.h&&gesture.h.t==='lot'?gesture.h:null)}
+  else if(gesture.started)endDrag();
+  gesture=null;
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const [sx,sy]=pos(e);const d=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(sx,sy,Math.exp(-d*0.0015))},{passive:false});
+function hover(sx,sy){if(gesture)return;const h=hit(sx,sy);cv.style.cursor=pinMode?'crosshair':h&&(h.t==='item'||h.t==='pin')?'move':''}
+function showTip(t){const el=$('modeTip');el.textContent=t;el.style.display='block'}
+
+// ---------------------------------------------------------------- selection and the side panel
+function select(h){if(h&&h.t==='item'&&!h.it)h=null;if(h&&h.t==='pin'&&!h.p)h=null;sel=h&&h.t==='item'?{t:'item',it:h.it}:h&&h.t==='pin'?{t:'pin',p:h.p}:h&&h.t==='lot'?{t:'lot',i:h.i}:null;panel();dirty()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function imgTag(k,alt){return ICON[k]?'<img src="'+ICON[k].uri+'" alt="'+esc(alt||'')+'">':''}
+const FACES=[['','as the game has it'],['n','facing north (up the map)'],['e','facing east'],['s','facing south'],['w','facing west']];
+function panel(){
+  const P=$('side');let h='<button class="btn" id="sideClose" title="Close">✕</button>';
+  if(sel&&sel.t==='item'){
+    const it=sel.it,I=info(it),b=BASEBY[it.id],vs=variants(it),bad=problem(it);
+    h+='<div class="card"><div class="hero"><div class="pic">'+imgTag(iconKey(it),I.name)+'</div><div><h3>'+esc(cap(I.name))+'</h3><p>'+esc(GNAME[I.g])+(b?'':' · <b>new</b>')+'<br>'+esc(cap(whereOf(it)))+'</p></div></div>';
+    if(bad)h+='<div class="warn" id="warnBox"><b>Heads up:</b> it is '+esc(bad)+'</div>';
+    if(it.src==='special')h+='<p class="muted" style="margin-top:16px">A special building can be dragged to show where you want it. That is passed on as a note: the building is not moved automatically.</p>';
+    if(it.src==='fence')h+='<p class="muted" style="margin-top:16px">Fence changes are passed on as notes for whoever builds the game.</p>';
+    if(vs.length>1)h+='<label class="f">Style</label><div class="vgrid" id="vgrid">'+vs.map(([k,n,ik])=>'<button class="vb'+(k===it.v?' on':'')+'" data-v="'+k+'" title="'+esc(n)+'">'+imgTag(ik,n)+'</button>').join('')+'</div>';
+    if(it.src!=='special'&&it.src!=='start'){
+      h+='<label class="f" for="szR">Size</label><div class="row"><input type="range" id="szR" min="25" max="300" step="5" value="'+(it.size||100)+'"><input type="number" id="szN" min="10" max="500" value="'+(it.size||100)+'"><span>%</span></div>';
+      h+='<label class="f" for="faceS">'+(it.src==='fence'?'Direction':'Facing')+'</label><select id="faceS">'+(it.src==='fence'?[['','as the game has it'],['turn','turned a quarter turn']]:FACES).map(([k,n])=>'<option value="'+k+'"'+(k===(it.face||'')?' selected':'')+'>'+n+'</option>').join('')+'</select>';
+    }
+    h+='<label class="f" for="noteT">Note for this item</label><textarea id="noteT" placeholder="e.g. make this one a bit taller">'+esc(it.note||'')+'</textarea>';
+    h+='<div class="acts"><button class="btn" id="aDup" title="Ctrl+D">Duplicate</button><button class="btn" id="aDel" title="Delete key">Delete</button>'+(b&&(moved(it)||it.v!==b.v||it.size!==b.size||it.face!==b.face)?'<button class="btn" id="aBack" title="Back to where and how the game has it">Put back</button>':'')+'</div>';
+    h+='<p class="muted" style="margin-top:16px">Nudge with the arrow keys (hold Shift for bigger steps).'+(b?' Game id: '+esc(it.id):'')+'</p></div>';
+  }else if(sel&&sel.t==='pin'){
+    const p=sel.p;
+    h+='<div class="card"><div class="hero"><div class="pic" style="align-items:center;font-size:28px;font-weight:bold;color:#c4572e">'+p.n+'</div><div><h3>Note pin '+p.n+'</h3><p>'+esc(near(p.x,p.z))+'</p></div></div>';
+    h+='<label class="f" for="pinText">What should happen here?</label><textarea id="pinText" placeholder="e.g. put a bench here, facing the park">'+esc(p.text||'')+'</textarea>';
+    h+='<div class="acts"><button class="btn" id="pDel">Delete pin</button></div></div>';
+  }else if(sel&&sel.t==='lot'){
+    const L=LOTS[sel.i];
+    h+='<div class="card"><div class="hero"><div class="pic" style="background:'+shade('#'+L[5])+'"></div><div><h3>'+esc({row:'Rowhouse',flat:'Block of flats',shop:'Shop building',elev:'Elevator building'}[L[4]]||'Building')+'</h3><p>'+esc(near(L[0],L[1]))+'</p></div></div>';
+    h+='<p class="muted" style="margin-top:16px">Ordinary buildings are locked: they are here so you can see where things fit. To ask for a change, drop a <b>Note pin</b> on it.</p></div>';
+  }else{
+    const st=summary();
+    h+='<div class="card"><h2>Your changes</h2><div class="sum"><span>Moved</span><b>'+st.moved+'</b><span>Added</span><b>'+st.added+'</b><span>Removed</span><b>'+st.removed+'</b><span>New style, size or facing</span><b>'+st.changed+'</b><span>Notes on items</span><b>'+st.notes+'</b><span>Note pins</span><b>'+pins.length+'</b></div>';
+    h+='<p class="muted" style="margin-top:16px">Click anything on the map to move or change it. When you are happy, press <b>Export layout</b> and send the file.</p></div>';
+    if(pins.length)h+='<div class="card"><h2>Note pins</h2><ul class="pinlist">'+pins.map(p=>'<li data-n="'+p.n+'"><i>'+p.n+'</i><span>'+esc(p.text||'(no text yet)')+'</span></li>').join('')+'</ul></div>';
+    const ws=items.filter(problem);
+    if(ws.length)h+='<div class="card"><h2>To check ('+ws.length+')</h2><ul class="pinlist">'+ws.map(it=>'<li data-id="'+esc(it.id)+'"><i style="background:#c0392b">!</i><span>'+esc(cap(info(it).name))+' is '+esc(problem(it).split('.')[0])+'</span></li>').join('')+'</ul></div>';
+    h+='<div class="card"><h2>Keys</h2><p class="muted"><kbd>Ctrl Z</kbd> undo · <kbd>Ctrl Shift Z</kbd> redo<br><kbd>Delete</kbd> remove · <kbd>Ctrl D</kbd> duplicate<br>arrow keys nudge · <kbd>Esc</kbd> deselect<br>scroll or pinch to zoom · drag the map to pan</p></div>';
+  }
+  P.innerHTML=h;P.classList.toggle('open',!!sel);
+  const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
+  on('sideClose','click',()=>select(null));
+  if(sel&&sel.t==='item'){const it=sel.it;
+    const vg=$('vgrid');if(vg)vg.addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b||b.dataset.v===it.v)return;snap();it.v=b.dataset.v;changed()});
+    let s1=false;const setSz=v=>{if(!s1){snap();s1=true}it.size=clamp(Math.round(+v||100),10,500);$('szR').value=it.size;$('szN').value=it.size;snapWall(it);changedSoft()};
+    on('szR','input',e=>setSz(e.target.value));on('szN','change',e=>{setSz(e.target.value);s1=false});on('szR','change',()=>{s1=false;changed(true)});
+    on('faceS','change',e=>{snap();it.face=e.target.value;changed()});
+    let s2=false;on('noteT','input',e=>{if(!s2){snap();s2=true}it.note=e.target.value;changedSoft()});on('noteT','change',()=>{s2=false;counts()});
+    on('aDup','click',duplicate);on('aDel','click',remove);
+    on('aBack','click',()=>{const b=BASEBY[it.id];snap();for(const f of FIELDS)if(f!=='note')it[f]=b[f];changed()});
+  }
+  if(sel&&sel.t==='pin'){const p=sel.p;let s3=false;on('pinText','input',e=>{if(!s3){snap();s3=true}p.text=e.target.value;changedSoft()});on('pinText','change',()=>{s3=false});on('pDel','click',remove)}
+  P.querySelectorAll('.pinlist li').forEach(li=>li.addEventListener('click',()=>{
+    if(li.dataset.n){const p=pins.find(q=>q.n===+li.dataset.n);if(p){centreOn(p.x,p.z);select({t:'pin',p})}}
+    else{const it=items.find(i=>i.id===li.dataset.id);if(it){centreOn(it.x,it.z);select({t:'item',it})}}}));
+}
+function centreOn(x,z,zz){const v=toV(x,z);if(zz||cam.z<6)cam.z=Math.max(cam.z,zz||8);cam.x=v[0];cam.y=v[1];dirty()}
+
+// ---------------------------------------------------------------- editing
+function addItem(o){snap();const it=Object.assign({id:'new:'+(seq++),size:100,face:'',note:''},o);snapWall(it);items.push(it);sel={t:'item',it};changed();const b=problem(it);if(b)toast('This '+info(it).name+' is '+b,true);return it}
+function duplicate(){if(!sel||sel.t!=='item')return;const s=sel.it;
+  if(s.src==='special'||s.src==='start'){toast('There is only one '+info(s).name+': it can be moved but not copied.');return}
+  const o=clean(s);delete o.id;delete o.rect;delete o.lot;
+  const art=s.src==='mural'||s.src==='graf', step=art?(s.w||2)*(s.size||100)/100+0.3:1.2, onAve=K.AVE.some(a=>Math.abs(s.x-a)<=K.RD_HALF_A+K.SWALK_W)&&!K.SZ.some(q=>Math.abs(s.z-q)<=K.RD_HALF_S+K.SWALK_W);
+  const alongX=art&&s.wall!=null?WALLS[s.wall].axis===0:s.src==='fence'?false:!onAve;
+  if(alongX)o.x=R3(s.x+step);else o.z=R3(s.z+step);
+  addItem(o)}
+function remove(){
+  if(sel&&sel.t==='pin'){snap();const p=sel.p;pins=pins.filter(q=>q!==p);sel=null;changed();return}
+  if(!sel||sel.t!=='item')return;const it=sel.it;
+  if(it.src==='start'){toast('The Scribble has to start somewhere: drag the star to move the start instead.');return}
+  snap();items=items.filter(i=>i!==it);sel=null;changed();toast('Removed the '+info(it).name+'. Undo brings it back.');
+}
+function nudge(dx,dz){const o=sel&&sel.t==='item'?sel.it:sel&&sel.t==='pin'?sel.p:null;if(!o)return;
+  const now=Date.now();if(!nudge.t||now-nudge.t>800)snap();nudge.t=now;
+  o.x=R3(o.x+dx);o.z=R3(o.z+dz);if(sel.t==='item')snapWall(o);changedSoft();clearTimeout(nudge.h);nudge.h=setTimeout(()=>changed(),400)}
+
+// ---------------------------------------------------------------- after every change
+let saveT=0;
+function changedSoft(){dirty();counts();queueSave()}
+function changed(noPanel){updButtons();if(!noPanel)panel();dirty();counts();queueSave();if(query)runFind(false)}
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(save,250)}
+const KEY='scribble-layout:'+DATA.build.sha256;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()));$('saved').textContent='✓ Saved in this browser'}catch(e){$('saved').textContent='Could not save in this browser: use Export layout to keep your work'}}
+function summary(){
+  const st=state();let mv=0,ch=0,nt=0;
+  for(const id in st.ov){const d=st.ov[id];if('x' in d||'z' in d||'hx' in d||'hz' in d)mv++;if('v' in d||'size' in d||'face' in d)ch++;if('note' in d&&d.note)nt++}
+  return {moved:mv,added:st.add.length,removed:st.del.length,changed:ch,notes:nt};
+}
+function counts(){
+  const s=summary();$('counts').innerHTML='Moved <b>'+s.moved+'</b> · Added <b>'+s.added+'</b> · Removed <b>'+s.removed+'</b> · Changed <b>'+s.changed+'</b> · Pins <b>'+pins.length+'</b>';
+  const n=items.filter(problem).length,wb=$('warnBtn');wb.style.display=n?'inline-block':'none';wb.textContent='⚠ '+n+' to check';
+  const c={};for(const it of items){const g=info(it).g;c[g]=(c[g]||0)+1}c.pins=pins.length;c.bldg=LOTS.length;
+  document.querySelectorAll('.chip[data-g]').forEach(ch=>{ch.querySelector('b').textContent=c[ch.dataset.g]||0});
+}
+let warnI=0;$('warnBtn').onclick=()=>{const ws=items.filter(problem);if(!ws.length)return;const it=ws[warnI++%ws.length];centreOn(it.x,it.z);select({t:'item',it})};
+let toastT=0;function toast(msg,bad){const t=$('toast');t.textContent=msg;t.classList.toggle('bad',!!bad);t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',bad?6000:3500)}
+function setPinMode(on){pinMode=on;$('bPin').classList.toggle('on',on);cv.classList.toggle('pinmode',on);if(on)showTip('Click the map to drop a note pin (Esc to cancel)');else $('modeTip').style.display='none'}
+
+// ---------------------------------------------------------------- filter chips
+function chips(){
+  const C=$('chips');C.innerHTML='';
+  for(const [g,n,c] of GROUPS){const b=document.createElement('button');b.className='chip';b.dataset.g=g;b.innerHTML='<i style="background:'+c+'"></i>'+esc(CHIP[g]||n)+' <b>0</b>';b.title='Show or hide: '+n.toLowerCase();
+    b.onclick=()=>{if(hidden.has(g))hidden.delete(g);else hidden.add(g);b.classList.toggle('off',hidden.has(g));if(sel&&sel.t==='item'&&hidden.has(info(sel.it).g))select(null);if(query)runFind(false);dirty()};C.appendChild(b)}
+  const all=document.createElement('button');all.className='chip';all.textContent='Show all';all.onclick=()=>{hidden.clear();C.querySelectorAll('.chip').forEach(x=>x.classList.remove('off'));dirty()};C.appendChild(all);
+  const none=document.createElement('button');none.className='chip';none.textContent='Hide all';none.onclick=()=>{GROUPS.forEach(g=>hidden.add(g[0]));C.querySelectorAll('.chip[data-g]').forEach(x=>x.classList.add('off'));select(null);dirty()};C.appendChild(none);
+}
+
+// ---------------------------------------------------------------- the palette: his own drawings are the buttons
+const muralOf=k=>DATA.items.find(i=>i.id==='mural:'+k)||{w:8,h:6};
+const PAL=[
+  ['Trees',true,T_KEYS.map(k=>({src:'tree',v:'t'+k,ik:'t:'+k,n:K.TREE_NAMES[+k]}))],
+  ['Lamps',true,['lampA','lampB','lampC'].map(k=>({src:'furn',v:k,ik:'f:'+k,n:FNAME[k]}))],
+  ['Street things',true,['hydrant','trash','recycle','wheeled','wheeledB','wire','mailUS','mailArch','news','free','crown','meter','kiosk','rack','bike','cone','barr','vent','subway'].map(k=>({src:'furn',v:k,ik:'f:'+k,n:FNAME[k]}))],
+  ['Signs & signals',true,S_KEYS.map(k=>({src:'sign',v:k,ik:'s:'+k,n:SNAME[k]||k}))],
+  ['Fences',false,FE_KEYS.map(k=>({src:'fence',v:k,ik:'fe:'+k,n:'fence '+num(k),hx:1.5,hz:0}))],
+  ['Wall paintings',false,M_KEYS.map(k=>({src:'mural',v:'m'+k,ik:'m:'+k,n:'painting '+k,w:muralOf(k).w,h:muralOf(k).h}))],
+  ['Stickers',false,G_KEYS.map(k=>({src:'graf',v:'g'+k,ik:'g:'+k,n:gName('g'+k),w:1.6,h:R3(1.6/((ICON['g:'+k]||{}).asp||1)),hgt:2}))],
+  ['People',false,CH_KEYS.map(k=>({src:'walker',v:'c'+k,ik:'c:'+k,n:chName('c'+k)}))],
+  ['Birds',false,BIRD_KEYS.map(k=>({src:'bird',v:'b'+k,ik:'b:'+k,n:birdName('b'+k)}))],
+];
+function spec(o){const it={src:o.src,v:o.v};for(const k of ['hx','hz','w','h','hgt'])if(o[k]!=null)it[k]=o[k];return it}
+function palette(){
+  const P=$('pal');
+  PAL.forEach(([title,open,list])=>{const d=document.createElement('details');d.className='grp';d.open=open;d.innerHTML='<summary>'+esc(title)+'</summary>';const gr=document.createElement('div');gr.className='pgrid';
+    list.forEach(o=>{const b=document.createElement('button');b.className='pb';b.title='Add a '+o.n;b.dataset.add=o.src+':'+o.v;b.innerHTML=imgTag(o.ik,o.n)+'<span>'+esc(o.n)+'</span>';palDrag(b,o);gr.appendChild(b)});d.appendChild(gr);P.appendChild(d)});
+}
+function palDrag(b,o){
+  let st=null;
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false};if(e.pointerType==='mouse'||e.pointerType==='pen'){try{b.setPointerCapture(e.pointerId)}catch(_){}}});
+  b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
+    if(!st.drag&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>6){st.drag=true;try{b.setPointerCapture(e.pointerId)}catch(_){}
+      const gh=$('ghost');gh.querySelector('img').src=ICON[o.ik].uri;gh.style.display='block';const z=info(spec(o)).zone;dragging={kind:z==='wall'||z==='walk'||z==='open'?z:null};dirty()}
+    if(st.drag){const gh=$('ghost');gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
+      const r=cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const [x,z]=S2W(e.clientX-r.left,e.clientY-r.top);showTip(near(x,z))}else $('modeTip').style.display='none'}});
+  const fin=(e,cancel)=>{if(!st||e.pointerId!==st.id)return;const was=st;st=null;$('ghost').style.display='none';$('modeTip').style.display='none';dragging=null;dirty();if(cancel)return;
+    const r=cv.getBoundingClientRect();
+    if(was.drag){if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom-40){const [x,z]=S2W(e.clientX-r.left,e.clientY-r.top);addItem(Object.assign(spec(o),{x:R3(x),z:R3(z)}))}}
+    else{const [x,z]=S2W(W/2,H/2);addItem(Object.assign(spec(o),{x:R3(x),z:R3(z)}));toast('Added a '+o.n+' in the middle of the view. Drag it to where you want it.')}};
+  b.addEventListener('pointerup',e=>fin(e,false));b.addEventListener('pointercancel',e=>fin(e,true));
+}
+
+// ---------------------------------------------------------------- find
+function runFind(jump){
+  query=$('search').value.trim().toLowerCase();
+  found=query?items.filter(it=>visible(it)&&matches(it)):[];
+  $('findInfo').textContent=query?(found.length?found.length+' found'+(found.length>1?' · Enter for the next':''):'nothing found'):'';
+  if(jump&&found.length){foundI=(foundI+1)%found.length;const it=found[foundI];centreOn(it.x,it.z);select({t:'item',it})}
+  dirty();
+}
+$('search').addEventListener('input',()=>{foundI=-1;runFind(false)});
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runFind(true)}if(e.key==='Escape'){$('search').value='';runFind(false);$('search').blur()}});
+
+// ---------------------------------------------------------------- export and import: only what changed, in plain words
+const kindWord=it=>{const I=info(it);return I.g==='trees'?'tree':I.g==='people'?'person':I.g==='birds'?'bird home':I.g==='art'?(it.src==='mural'?'wall painting':'sticker'):I.g==='signs'?'sign':I.g==='fences'?'fence':I.g==='special'?'special building':I.g==='start'?'scribble start':(FNAME[it.v]||it.v)};
+const XZ=(x,z)=>[R3(x),R3(z)];
+function wallRec(i){if(i==null||!WALLS[i])return null;const w=WALLS[i];return {index:i,name:w.name,axis:w.axis,sign:w.sign,c:w.c,a0:w.a0,a1:w.a1}}
+const ends=it=>{const tq=it.face==='turn',ex=tq?it.hz:it.hx,ez=tq?it.hx:it.hz;return [XZ(it.x-ex,it.z-ez),XZ(it.x+ex,it.z+ez)]};
+function makeLayout(){
+  const st=state(), out={what:'The Scribble layout changes',format:1,build:{name:DATA.build.name,template:DATA.build.template,sha256:DATA.build.sha256},made:new Date().toISOString(),
+    units:'game units (1 unit = 1.4 m); x grows to the east, z grows to the south',summary:{},moved:[],added:[],removed:[],changed:[],notes:[],pins:[]};
+  const byId=Object.fromEntries(items.map(i=>[i.id,i]));
+  for(const id in st.ov){const d=st.ov[id],it=byId[id],b=BASEBY[id];
+    const head={id,src:b.src,kind:kindWord(it),variant:it.v};
+    if('x' in d||'z' in d||'hx' in d||'hz' in d){const m=Object.assign({},head,{from:XZ(b.x,b.z),to:XZ(it.x,it.z),where:whereOf(it)});
+      if(it.src==='graf'||it.src==='mural')m.wall=wallRec(it.wall);if(it.src==='graf')Object.assign(m,{hgt:it.hgt,w:it.w,h:it.h});
+      if(it.src==='fence')m.ends=ends(it);
+      const p=problem(it);if(p)m.warning=p.split('.')[0];out.moved.push(m)}
+    if('v' in d||'size' in d||'face' in d){const c=Object.assign({},head,{at:XZ(it.x,it.z),was:{}});if('v' in d)c.was.variant=b.v;if('size' in d){c.size=it.size;c.was.size=b.size}if('face' in d){c.facing=it.face||'as the game has it';c.was.facing=b.face||'as the game has it'}
+      if(it.src==='fence'&&'face' in d)c.ends=ends(it);out.changed.push(c)}
+    if('note' in d&&it.note)out.notes.push({id,kind:kindWord(it),variant:it.v,at:XZ(it.x,it.z),where:whereOf(it),text:it.note});
+  }
+  for(const a of st.add){const it=byId[a.id];const o={id:a.id,src:a.src,kind:kindWord(it),variant:a.v,at:XZ(a.x,a.z),where:whereOf(it)};
+    if(a.size&&a.size!==100)o.size=a.size;if(a.face)o.facing=a.face;if(a.note)o.note=a.note;
+    if(a.src==='graf'||a.src==='mural'){o.wall=wallRec(a.wall);o.w=a.w;o.h=a.h;if(a.hgt!=null)o.hgt=a.hgt}
+    if(a.src==='fence'){o.ends=ends(a);o.hx=a.hx;o.hz=a.hz}
+    const p=problem(it);if(p)o.warning=p.split('.')[0];out.added.push(o)}
+  for(const id of st.del){const b=BASEBY[id];out.removed.push({id,src:b.src,kind:kindWord(b),variant:b.v,at:XZ(b.x,b.z),where:near(b.x,b.z)})}
+  out.pins=pins.map(p=>({n:p.n,at:XZ(p.x,p.z),where:near(p.x,p.z),text:p.text||''}));
+  out.summary={moved:out.moved.length,added:out.added.length,removed:out.removed.length,changed:out.changed.length,notes:out.notes.length,pins:out.pins.length};
+  return out;
+}
+function readLayout(L){
+  // a layout file back into the tool's change set
+  if(!L||typeof L!=='object')throw new Error('That does not look like a layout file.');
+  if(!['moved','added','removed','changed','pins','notes'].some(k=>Array.isArray(L[k])))throw new Error('That file has no moved, added, removed or pins lists, so it is not a layout file from this tool.');
+  const st=emptyState(),skipped=[],ov=id=>st.ov[id]||(st.ov[id]={});
+  const P=a=>Array.isArray(a)&&a.length>=2&&isFinite(a[0])&&isFinite(a[1]);
+  for(const m of L.moved||[]){const t=m.to||m.at;if(!BASEBY[m.id]||!P(t)){skipped.push(m.id);continue}const o=ov(m.id);o.x=+t[0];o.z=+t[1];
+    if(m.wall&&m.wall.index!=null)o.wall=m.wall.index;else if(m.wall===null)o.wall=null;
+    if(m.ends&&BASEBY[m.id].src==='fence'){o.hx=R3((m.ends[1][0]-m.ends[0][0])/2);o.hz=R3((m.ends[1][1]-m.ends[0][1])/2)}}
+  for(const c of L.changed||[]){if(!BASEBY[c.id]){skipped.push(c.id);continue}const o=ov(c.id);if(c.was&&'variant' in c.was)o.v=c.variant;if(c.size!=null)o.size=+c.size;
+    if(c.facing!=null){o.face=c.facing==='as the game has it'?'':c.facing;const b=BASEBY[c.id];if(b.src==='fence'&&o.face==='turn'&&o.hx!=null){const t=o.hx;o.hx=o.hz;o.hz=t}}}
+  for(const n of L.notes||[]){if(!BASEBY[n.id]){skipped.push(n.id);continue}ov(n.id).note=String(n.text||'')}
+  for(const r of L.removed||[]){if(BASEBY[r.id])st.del.push(r.id);else skipped.push(r.id)}
+  let mx=0;
+  for(const a of L.added||[]){if(!a||!P(a.at)){skipped.push(a&&a.id);continue}
+    const it={id:a.id||('new:'+(mx+1)),src:a.src,v:a.variant,x:+a.at[0],z:+a.at[1],size:a.size||100,face:a.facing||'',note:a.note||''};
+    if(a.wall&&a.wall.index!=null)it.wall=a.wall.index;if(a.w!=null)it.w=a.w;if(a.h!=null)it.h=a.h;if(a.hgt!=null)it.hgt=a.hgt;
+    if(a.src==='fence'){it.hx=a.hx!=null?a.hx:R3((a.ends[1][0]-a.ends[0][0])/2);it.hz=a.hz!=null?a.hz:R3((a.ends[1][1]-a.ends[0][1])/2)}
+    const n=num(String(it.id).split(':')[1]);if(n>mx)mx=n;st.add.push(it)}
+  st.seq=mx+1;
+  st.pins=(L.pins||[]).filter(p=>p&&P(p.at)).map((p,i)=>({n:p.n||i+1,x:+p.at[0],z:+p.at[1],text:String(p.text||'')}));
+  return {st,skipped,build:L.build};
+}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+let lastExport='';
+$('bExport').onclick=()=>{const L=makeLayout();lastExport=JSON.stringify(L,null,1);download('scribble-layout.json',new Blob([lastExport],{type:'application/json'}));$('expText').value=lastExport;
+  const s=L.summary;$('expMsg').innerHTML='The file <b>scribble-layout.json</b> has been downloaded: moved '+s.moved+', added '+s.added+', removed '+s.removed+', changed '+s.changed+', notes '+s.notes+', pins '+s.pins+'. It holds only what you changed. Send the file, or copy this text and paste it into a message.';open_('mExport')};
+$('expDl').onclick=()=>download('scribble-layout.json',new Blob([lastExport],{type:'application/json'}));
+$('expCopy').onclick=async()=>{const t=$('expText');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{t.focus();t.select();ok=document.execCommand('copy')}catch(_){}}$('expCopy').textContent=ok?'Copied ✓':'Select the text and copy it';setTimeout(()=>$('expCopy').textContent='Copy',2000)};
+$('expClose').onclick=()=>close_('mExport');
+$('bImport').onclick=()=>{$('impText').value='';$('impErr').style.display='none';$('impFile').value='';open_('mImport')};
+$('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('impText').value=r.result};r.readAsText(f)};
+$('impCancel').onclick=()=>close_('mImport');
+$('impGo').onclick=()=>{let L;const err=m=>{$('impErr').textContent=m;$('impErr').style.display='block'};
+  try{L=JSON.parse($('impText').value)}catch(e){return err('That text could not be read as a layout file. Copy all of it, from the first { to the last }.')}
+  let r;try{r=readLayout(L)}catch(e){return err(e.message)}
+  snap();sel=null;build(r.st);changed();close_('mImport');
+  let msg='Layout loaded.';if(r.build&&r.build.sha256&&r.build.sha256!==DATA.build.sha256)msg+=' It was made on another version of the game ('+(r.build.name||'?')+'), so a few things may sit slightly differently.';
+  if(r.skipped.length)msg+=' '+r.skipped.length+' item(s) were not found in this version and were left out.';toast(msg)};
+$('bReset').onclick=()=>{$('cfTitle').textContent='Start again from the current game?';$('cfText').textContent='Everything goes back to where the game has it now, and your pins are cleared. You can still Undo straight after.';open_('mConfirm')};
+$('cfNo').onclick=()=>close_('mConfirm');
+$('cfYes').onclick=()=>{snap();sel=null;build(emptyState());changed();close_('mConfirm');toast('Back to the current game. Undo brings your changes back.')};
+function open_(id){$(id).classList.add('open')}
+function close_(id){$(id).classList.remove('open')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m&&m.id!=='mHelp')close_(m.id)}));
+
+// ---------------------------------------------------------------- picture export: the whole town, big
+function picture(){
+  const keep={cam:Object.assign({},cam),W,H};
+  const a=toV(TOWN[0],TOWN[1]),b=toV(TOWN[2],TOWN[3]),Z=5,head=72;
+  W=Math.round((b[0]-a[0])*Z);H=Math.round((b[1]-a[1])*Z);cam={x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,z:Z};
+  const c=document.createElement('canvas');c.width=W;c.height=H+head;const g=c.getContext('2d');
+  g.fillStyle='#f3eee4';g.fillRect(0,0,c.width,c.height);
+  g.save();g.translate(0,head);g.beginPath();g.rect(0,0,W,H);g.clip();
+  // paint() sets its own transform: shift it down by the title band
+  const tr=g.setTransform.bind(g);g.setTransform=(p,q,r,s,t,u)=>tr(p,q,r,s,t,u+head);
+  paint(g,1,false);g.setTransform=tr;g.restore();
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#2a2118';g.fillRect(0,head-4,c.width,4);g.font='bold 30px Georgia';g.textBaseline='middle';g.textAlign='left';g.fillText('The Scribble · layout',24,head/2-2);
+  const s=summary();g.font='18px Georgia';g.textAlign='right';g.fillText('moved '+s.moved+' · added '+s.added+' · removed '+s.removed+' · changed '+s.changed+' · pins '+pins.length+' · '+DATA.build.name+' · '+new Date().toLocaleDateString(),c.width-24,head/2-2);
+  cam=keep.cam;W=keep.W;H=keep.H;dirty();
+  return c;
+}
+$('bPng').onclick=()=>{const c=picture();c.toBlob(bl=>{download('scribble-layout.png',bl);toast('Picture downloaded: scribble-layout.png')},'image/png')};
+
+// ---------------------------------------------------------------- keys
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(document.querySelector('.modal.open')){if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>close_(m.id));return}
+  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+  if(mod&&k==='y'){e.preventDefault();redo();return}
+  if(mod&&k==='d'){e.preventDefault();duplicate();return}
+  if(e.key==='Delete'||e.key==='Backspace'){if(sel&&sel.t!=='lot'){e.preventDefault();remove()}return}
+  if(e.key==='Escape'){if(pinMode)setPinMode(false);else select(null);return}
+  const st=e.shiftKey?2:0.25,arrows={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]};
+  if(arrows[e.key]&&sel&&sel.t!=='lot'){e.preventDefault();nudge(...arrows[e.key]);return}
+  if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.25);if(e.key==='-')zoomAt(W/2,H/2,0.8);
+});
+
+// ---------------------------------------------------------------- buttons
+$('bUndo').onclick=undo;$('bRedo').onclick=redo;
+$('bPin').onclick=()=>setPinMode(!pinMode);
+$('zIn').onclick=()=>zoomAt(W/2,H/2,1.4);$('zOut').onclick=()=>zoomAt(W/2,H/2,1/1.4);$('zFit').onclick=fit;
+function setBg(m){if(m===bg)return;const c=S2W(W/2,H/2);bg=m;$('bgTrue').classList.toggle('on',m==='true');$('bgMine').classList.toggle('on',m==='mine');const v=toV(c[0],c[1]);cam.x=v[0];cam.y=v[1];dirty()}
+$('bgTrue').onclick=()=>setBg('true');$('bgMine').onclick=()=>setBg('mine');
+$('bHelp').onclick=()=>open_('mHelp');
+$('mClose').onclick=()=>{close_('mHelp');try{localStorage.setItem('scribble-layout:seen-help','1')}catch(e){}};
+window.addEventListener('resize',resize);
+
+// ---------------------------------------------------------------- start
+chips();palette();
+build(emptyState());
+try{const s=localStorage.getItem(KEY);if(s){build(JSON.parse(s));setTimeout(()=>toast('Picked up where you left off. Reset starts again from the current game.'),400)}}catch(e){}
+resize();fit();panel();counts();updButtons();
+try{if(!localStorage.getItem('scribble-layout:seen-help'))open_('mHelp')}catch(e){open_('mHelp')}
+window.LT={state,build,makeLayout,readLayout,items:()=>items,pins:()=>pins,W2S,S2W,cam:()=>cam,sel:()=>sel,summary,zoneAt,select,centreOn,fit,picture,setBg,problem};
+</script>
+</body>
+</html>
