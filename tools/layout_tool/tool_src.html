@@ -145,7 +145,8 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
     <input id="search" type="search" placeholder="Find… (e.g. hydrant)" autocomplete="off">
     <span id="findInfo"></span>
     <span class="sp"></span>
-    <button class="btn main" id="bExport" title="Download your changes as a file to hand back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Export layout</span></button>
+    <button class="btn main" id="bSave" title="Save your changes where Claude can pick them up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg><span class="lbl">Save</span></button>
+    <button class="btn" id="bExport" title="Download your changes as a file to hand back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Export layout</span></button>
     <button class="btn sec" id="bImport" title="Load a layout file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span class="lbl">Import layout</span></button>
     <button class="btn sec" id="bPng" title="Download a picture of the map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 7"/></svg><span class="lbl">Export picture</span></button>
     <button class="btn sec" id="bReset" title="Put everything back the way the current game has it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button>
@@ -162,7 +163,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
     <div id="zoomBox"><button class="btn" id="zIn" title="Zoom in">+</button><button class="btn" id="zOut" title="Zoom out">−</button><button class="btn" id="zFit" title="Show the whole town" style="font-size:13px">All</button></div>
     <div id="toast"></div>
     <div id="selBar" role="toolbar" aria-label="Selected item"><span class="mode" id="selMode">Move</span><span class="what" id="selWhat"></span><button id="selMore" aria-label="More choices" aria-haspopup="menu" aria-expanded="false">···</button></div>
-    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button><button role="menuitem" id="mInfo">Details (style, size, note)</button></div>
+    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mDup">Duplicate</button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button><button role="menuitem" id="mInfo">Details (style, size, note)</button></div>
     <div id="swapSheet"><h3 id="swapTitle">Swap for…</h3><p>Pick what goes in its place. It keeps the same spot.</p><div id="swapGrid"></div></div>
     <div id="status"><span id="counts"></span><button id="warnBtn"></button><span class="sp"></span><span id="saved"></span></div>
   </main>
@@ -649,6 +650,7 @@ function selBar(){
   $('mSwap').classList.toggle('on',selModeV==='swap');$('mSwap').querySelector('.ck').textContent=selModeV==='swap'?'✓':'';
   $('mMove').classList.toggle('on',selModeV==='move');$('mMove').querySelector('.ck').textContent=selModeV==='move'?'✓':'';
   $('mDel').style.display=isItem&&it.src==='start'?'none':'';
+  $('mDup').style.display=isItem&&it.src!=='start'&&it.src!=='special'?'':'none';
   sheet.style.display=selModeV==='swap'?'block':'none';
   if(selModeV==='swap'){
     $('swapTitle').textContent='Swap the '+info(it).name+' for…';
@@ -661,6 +663,7 @@ $('mMove').addEventListener('click',()=>{selModeV='move';$('side').classList.rem
 $('mInfo').addEventListener('click',()=>{closeMenu();$('side').classList.add('details');const P=$('side');if(P.scrollIntoView)P.scrollTop=0});
 $('mSwap').addEventListener('click',()=>{selModeV='swap';closeMenu();selBar()});
 $('mDel').addEventListener('click',()=>{closeMenu();selModeV='move';remove()});
+$('mDup').addEventListener('click',()=>{closeMenu();selModeV='move';duplicate();selBar()});
 $('swapGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel||sel.t!=='item')return;const it=sel.it,o=swapChoices(it)[+b.dataset.i];if(!o||o.v===it.v)return;
   snap();it.v=o.v;for(const k of ['w','h','hgt'])if(o[k]!=null)it[k]=o[k];snapWall(it);changed();toast('Swapped for the '+o.n+'.')});
 document.addEventListener('pointerdown',e=>{if($('selMenu').style.display==='flex'&&!e.target.closest('#selMenu')&&!e.target.closest('#selMore'))closeMenu()},true);
@@ -818,6 +821,17 @@ function download(name,blob){
   if(DL){DL.save({filename:name,data:blob}).catch(e=>{const c=e&&e.code;if(c!=='declined')toast(c==='rate_limited'?'One moment, then try again.':'This view cannot save files. Use Copy instead.')});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 let lastExport='';
+// SAVE: one press puts the layout where Claude can read it (the page's own database); outside Claude it falls back to a download
+let DB=null;try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d}).catch(()=>{})}catch(e){}
+$('bSave').onclick=async()=>{
+  const L=makeLayout(),txt=JSON.stringify(L),s=L.summary,b=$('bSave');
+  const what='moved '+s.moved+', added '+s.added+', removed '+s.removed+', changed '+s.changed+', notes '+s.notes+', pins '+s.pins;
+  if(!DB){download('scribble-layout.json',new Blob([JSON.stringify(L,null,1)],{type:'application/json'}));toast('Saved as a file (scribble-layout.json): '+what+'. Send it to Claude.');return}
+  b.disabled=true;const lbl=b.querySelector('.lbl');lbl.textContent='Saving…';
+  try{await DB.doc('layouts/latest').set({layout:txt,summary:s,savedAt:new Date().toISOString()});
+    toast('Saved and ready ('+what+'). Tell Claude: apply my layout.');$('saved').textContent='✓ Saved for Claude '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+  catch(e){toast('Could not save just now. Try again, or use Export layout.',true)}
+  finally{b.disabled=false;lbl.textContent='Save'}};
 $('bExport').onclick=()=>{const L=makeLayout();lastExport=JSON.stringify(L,null,1);download('scribble-layout.json',new Blob([lastExport],{type:'application/json'}));$('expText').value=lastExport;
   const s=L.summary;$('expMsg').innerHTML='The file <b>scribble-layout.json</b> has been downloaded: moved '+s.moved+', added '+s.added+', removed '+s.removed+', changed '+s.changed+', notes '+s.notes+', pins '+s.pins+'. It holds only what you changed. Send the file, or copy this text and paste it into a message.';open_('mExport')};
 $('expDl').onclick=()=>download('scribble-layout.json',new Blob([lastExport],{type:'application/json'}));
