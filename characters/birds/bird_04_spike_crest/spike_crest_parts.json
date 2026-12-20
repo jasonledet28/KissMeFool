@@ -123,7 +123,7 @@
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
-    "dy": 0.0
+    "dy": 5.0
    },
    "optional_spare": false,
    "flip_x": false,
@@ -151,7 +151,7 @@
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
-    "dy": 0.0
+    "dy": 5.0
    },
    "optional_spare": false,
    "flip_x": false,
@@ -178,7 +178,7 @@
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
-    "dy": 0.0
+    "dy": 5.0
    },
    "optional_spare": false,
    "flip_x": false,
@@ -205,7 +205,7 @@
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
-    "dy": 0.0
+    "dy": 5.0
    },
    "optional_spare": false,
    "flip_x": false,
