@@ -39,11 +39,11 @@ canvas{display:block;touch-action:none}
 #bubble.open #tkIdle{display:none}
 @keyframes bubbleBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes bubblePop{0%{transform:translate(-50%,-100%) scale(.4)}100%{transform:translate(-50%,-100%) scale(1)}}
-#bubble.open{animation:bubblePop .32s cubic-bezier(.2,1.4,.4,1);white-space:normal;width:min(400px,80vw);font-size:18px;line-height:1.5;letter-spacing:0;padding:16px 20px 26px;cursor:default}
+#bubble.open{animation:bubblePop .32s cubic-bezier(.2,1.4,.4,1);white-space:normal;width:min(480px,86vw);font-size:22px;line-height:1.5;letter-spacing:0;padding:19px 24px 31px;cursor:default}
 #bubbleText{display:none;margin:0 0 10px;white-space:pre-line}
 #bubble.open #bubbleLabel{display:none}
 #bubble.open #bubbleText{display:block}
-#bubbleClose{display:none;margin:0 0 0 auto;font:15px Georgia,serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:14px;padding:4px 14px;cursor:pointer;touch-action:none;user-select:none}
+#bubbleClose{display:none;margin:0 0 0 auto;font:18px Georgia,serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:17px;padding:5px 17px;cursor:pointer;touch-action:none;user-select:none}
 #bubble.open #bubbleClose{display:block}
 </style></head><body>
 <div id="msg"><div class="card"><p id="txt"></p><span id="hint"></span></div></div>
@@ -4915,7 +4915,7 @@ function sizeBubble(){
 }
 
 const msgEl=document.getElementById('msg');
-const POP_T=0.4, BUMP_T=0.22, TALK_R=3, HEAD_H=1.35;   // pickup pop and bump squash (seconds), talk range (units), a bubble's height above a walker's feet (a person is 1.2 units tall)
+const POP_T=0.4, BUMP_T=0.22, TALK_R=3, HEAD_H=1.18;   /* was 1.35: the bubble's tail now touches the top of the head (owner 20 Dec) */   // pickup pop and bump squash (seconds), talk range (units), a bubble's height above a walker's feet (a person is 1.2 units tall)
 let bumpT=0, bumpMsgT=0, bumpHeld=false;   // squash left after a bump, prompt time left after a bump, and whether the scribble is still pressed against a blocker
 let talk=null;      // the key of the character in the open dialogue (0 to 62, or 'couple'), or null
 let talkNear=null;  // the nearest talker within TALK_R, or null
