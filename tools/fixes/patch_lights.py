@@ -69,11 +69,11 @@ s=s.replace(A,NEW)
 B="const ENV_SIGN_I={};"
 assert s.count(B)==1
 s=s.replace(B,"// LIGHTS: signal lamps. Red is the game's rust orange, green the planter green, the yellow phase the grass gold; all colours already in the game.\n"
-"const SIG_LAMP_URI="+json.dumps(out)+";\nconst SIG_LAMPS=[], SIG_COL={R:0xda9364,G:0xa5aa4d,Y:0xdec36b};\n"
+"const SIG_LAMP_URI="+json.dumps(out)+";\nconst SIG_LAMPS=[], SIG_COL={R:0xda9364,G:0xa5aa4d,Y:0xdec36b}, SIG_DIM={R:0x6b4530,G:0x4d5024};\n"
 "function sigLampsUpdate(){const a=sigState(SIM.t).av;   // every signal shows the avenue's phase: the cards turn to face the camera, so they have no side of their own\n"
 "  for(const L of SIG_LAMPS){\n"
-"    if(L.ped){const walk=sigState(SIM.t).st==='G', lit=L.top?walk:!walk; L.mesh.visible=L.ready; L.mat.color.setHex(lit?(L.top?SIG_COL.G:SIG_COL.R):0x6f5d48); continue}   // the person green while the avenue's cars are held, the hand red the rest of the time\n"
-"    const on=L.ready&&(L.top?a==='R':a!=='R'); L.mesh.visible=on; if(on)L.mat.color.setHex(L.top?SIG_COL.R:SIG_COL[a])}}\n"+B)
+"    if(L.ped){const walk=sigState(SIM.t).st==='G', lit=L.top?walk:!walk; L.mesh.visible=L.ready; L.mat.color.setHex(L.top?(lit?SIG_COL.G:SIG_DIM.G):(lit?SIG_COL.R:SIG_DIM.R)); continue}   // the person green while the avenue's cars are held, the hand red the rest of the time\n"
+"    const lit=L.top?a==='R':a!=='R'; L.mesh.visible=L.ready; L.mat.color.setHex(L.top?(lit?SIG_COL.R:SIG_DIM.R):(lit?SIG_COL[a]:SIG_DIM.G))}}   // an unlit lamp is a darker shade of its own colour (owner 20 Dec)\n"+B)
 C="  SIM.t+=dt;"
 assert s.count(C)==1
 s=s.replace(C,C+"sigLampsUpdate();")

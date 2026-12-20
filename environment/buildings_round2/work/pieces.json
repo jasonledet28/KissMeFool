@@ -1,0 +1,51 @@
+{
+ "sch_front": {
+  "w": 1272,
+  "h": 404,
+  "src_w": 1018,
+  "src_h": 323,
+  "wall_l": 18,
+  "wall_r": 982,
+  "wall_top": 221
+ },
+ "sch_rear": {
+  "w": 1309,
+  "h": 281,
+  "src_w": 1047,
+  "src_h": 225,
+  "wall_l": 18,
+  "wall_r": 1033,
+  "wall_top": 221
+ },
+ "sch_side": {
+  "w": 635,
+  "h": 281,
+  "src_w": 508,
+  "src_h": 225,
+  "wall_l": 18,
+  "wall_r": 494,
+  "wall_top": 221
+ },
+ "ch_front": {
+  "w": 602,
+  "h": 642,
+  "src_w": 301,
+  "src_h": 321,
+  "wall_l": 42,
+  "wall_r": 278,
+  "eave": 171,
+  "peak": 266
+ },
+ "ch_side": {
+  "w": 1264,
+  "h": 216,
+  "src_w": 1011,
+  "src_h": 173
+ },
+ "ch_clere": {
+  "w": 1264,
+  "h": 215,
+  "src_w": 1011,
+  "src_h": 172
+ }
+}
