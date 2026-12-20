@@ -54,6 +54,20 @@ details.grp[open] summary:before{transform:rotate(90deg)}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 #map.pinmode{cursor:crosshair}
 #map.dragging{cursor:grabbing}
+#selBar{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);display:none;align-items:center;gap:var(--s1);background:var(--card);border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:999px;padding:var(--s1) var(--s1) var(--s1) var(--s2);z-index:6;font-size:14px;white-space:nowrap}
+#selBar .mode{font-weight:bold}#selBar .what{color:#6b5a48}
+#selMore{width:40px;height:40px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--paper);font-size:22px;line-height:1;cursor:pointer;padding:0 0 6px}
+#selMore[aria-expanded="true"]{background:var(--ink);color:var(--paper)}
+#selMenu{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);display:none;flex-direction:column;min-width:200px;background:var(--card);border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:var(--r);z-index:9;overflow:hidden}
+#selMenu button{display:flex;align-items:center;gap:var(--s2);padding:12px var(--s2);border:0;border-bottom:1px solid rgba(42,33,24,.2);background:none;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+#selMenu button:last-child{border-bottom:0}#selMenu button:hover{background:rgba(196,87,46,.1)}#selMenu button.on{font-weight:bold}#selMenu button .ck{margin-left:auto}
+#selMenu button.danger{color:#a8361f}
+#swapSheet{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);display:none;width:min(560px,92%);max-height:60%;overflow:auto;background:var(--card);border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:var(--r);padding:var(--s2);z-index:7}
+#swapSheet h3{margin:0 0 var(--s1);font-size:16px}#swapSheet p{margin:0 0 var(--s2);font-size:13px;color:#6b5a48}
+#swapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:var(--s1)}
+#swapGrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:var(--s1);border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--paper);cursor:pointer;font:inherit;font-size:11px}
+#swapGrid button.on{outline:3px solid #c4572e;outline-offset:-1px}#swapGrid img{width:48px;height:48px;object-fit:contain}
+#swapGrid span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #zoomBox{position:absolute;right:var(--s2);bottom:64px;display:flex;flex-direction:column;gap:var(--s1)}
 #zoomBox .btn{width:40px;height:40px;justify-content:center;padding:0;font-size:20px}
 #status{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;min-height:40px;padding:var(--s1) var(--s2);background:rgba(243,238,228,.94);border-top:var(--bw) solid var(--ink);font-size:13px}
@@ -147,6 +161,9 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
     <div id="modeTip"></div>
     <div id="zoomBox"><button class="btn" id="zIn" title="Zoom in">+</button><button class="btn" id="zOut" title="Zoom out">−</button><button class="btn" id="zFit" title="Show the whole town" style="font-size:13px">All</button></div>
     <div id="toast"></div>
+    <div id="selBar" role="toolbar" aria-label="Selected item"><span class="mode" id="selMode">Move</span><span class="what" id="selWhat"></span><button id="selMore" aria-label="More choices" aria-haspopup="menu" aria-expanded="false">···</button></div>
+    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button></div>
+    <div id="swapSheet"><h3 id="swapTitle">Swap for…</h3><p>Pick what goes in its place. It keeps the same spot.</p><div id="swapGrid"></div></div>
     <div id="status"><span id="counts"></span><button id="warnBtn"></button><span class="sp"></span><span id="saved"></span></div>
   </main>
   <aside id="side"></aside>
@@ -558,7 +575,8 @@ function hover(sx,sy){if(gesture)return;const h=hit(sx,sy);cv.style.cursor=pinMo
 function showTip(t){const el=$('modeTip');el.textContent=t;el.style.display='block'}
 
 // ---------------------------------------------------------------- selection and the side panel
-function select(h){if(h&&h.t==='item'&&!h.it)h=null;if(h&&h.t==='pin'&&!h.p)h=null;sel=h&&h.t==='item'?{t:'item',it:h.it}:h&&h.t==='pin'?{t:'pin',p:h.p}:h&&h.t==='lot'?{t:'lot',i:h.i}:null;panel();dirty()}
+let selModeV='move';
+function select(h){const prev=sel&&(sel.it||sel.p);if(h&&h.t==='item'&&!h.it)h=null;if(h&&h.t==='pin'&&!h.p)h=null;sel=h&&h.t==='item'?{t:'item',it:h.it}:h&&h.t==='pin'?{t:'pin',p:h.p}:h&&h.t==='lot'?{t:'lot',i:h.i}:null;if((sel&&(sel.it||sel.p))!==prev)selModeV='move';panel();dirty()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function imgTag(k,alt){return ICON[k]?'<img src="'+ICON[k].uri+'" alt="'+esc(alt||'')+'">':''}
 const FACES=[['','as the game has it'],['n','facing north (up the map)'],['e','facing east'],['s','facing south'],['w','facing west']];
@@ -596,7 +614,7 @@ function panel(){
     if(ws.length)h+='<div class="card"><h2>To check ('+ws.length+')</h2><ul class="pinlist">'+ws.map(it=>'<li data-id="'+esc(it.id)+'"><i style="background:#c0392b">!</i><span>'+esc(cap(info(it).name))+' is '+esc(problem(it).split('.')[0])+'</span></li>').join('')+'</ul></div>';
     h+='<div class="card"><h2>Keys</h2><p class="muted"><kbd>Ctrl Z</kbd> undo · <kbd>Ctrl Shift Z</kbd> redo<br><kbd>Delete</kbd> remove · <kbd>Ctrl D</kbd> duplicate<br>arrow keys nudge · <kbd>Esc</kbd> deselect<br>scroll or pinch to zoom · drag the map to pan</p></div>';
   }
-  P.innerHTML=h;P.classList.toggle('open',!!sel);
+  P.innerHTML=h;P.classList.toggle('open',!!sel);selBar();
   const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
   on('sideClose','click',()=>select(null));
   if(sel&&sel.t==='item'){const it=sel.it;
@@ -613,6 +631,38 @@ function panel(){
     if(li.dataset.n){const p=pins.find(q=>q.n===+li.dataset.n);if(p){centreOn(p.x,p.z);select({t:'pin',p})}}
     else{const it=items.find(i=>i.id===li.dataset.id);if(it){centreOn(it.x,it.z);select({t:'item',it})}}}));
 }
+// ---------------------------------------------------------------- the bar under a selected item: Move by default; ··· opens Swap, Delete, Move
+function swapChoices(it){
+  const same=o=>o.src===it.src||((it.src==='walker'||it.src==='boarder'||it.src==='biker')&&o.src==='walker')||(it.src==='ptree'&&o.src==='tree');
+  if(it.src==='furn'){const out=[];PAL.forEach(([,,l])=>l.forEach(o=>{if(o.src==='furn'&&((o.v.startsWith('lamp'))===(it.v.startsWith('lamp'))))out.push(o)}));return out}
+  for(const [,,l] of PAL)if(l.some(same))return l.filter(same);
+  return []}
+function selBar(){
+  const bar=$('selBar'),menu=$('selMenu'),sheet=$('swapSheet'),isItem=sel&&sel.t==='item',isPin=sel&&sel.t==='pin';
+  if(!isItem&&!isPin){bar.style.display=menu.style.display=sheet.style.display='none';$('selMore').setAttribute('aria-expanded','false');return}
+  const it=isItem?sel.it:null, canSwap=isItem&&swapChoices(it).length>1&&it.src!=='special'&&it.src!=='start';
+  if(selModeV==='swap'&&!canSwap)selModeV='move';
+  bar.style.display='flex';
+  $('selMode').textContent=selModeV==='swap'?'Swap':'Move';
+  $('selWhat').textContent=selModeV==='swap'?'· pick a replacement':'· drag '+(isItem?'the '+info(it).name:'the pin')+' to place it';
+  $('mSwap').style.display=canSwap?'':'none';
+  $('mSwap').classList.toggle('on',selModeV==='swap');$('mSwap').querySelector('.ck').textContent=selModeV==='swap'?'✓':'';
+  $('mMove').classList.toggle('on',selModeV==='move');$('mMove').querySelector('.ck').textContent=selModeV==='move'?'✓':'';
+  $('mDel').style.display=isItem&&it.src==='start'?'none':'';
+  sheet.style.display=selModeV==='swap'?'block':'none';
+  if(selModeV==='swap'){
+    $('swapTitle').textContent='Swap the '+info(it).name+' for…';
+    $('swapGrid').innerHTML=swapChoices(it).map((o,i)=>'<button data-i="'+i+'" class="'+(o.v===it.v?'on':'')+'" title="'+esc(o.n)+'">'+imgTag(o.ik,o.n)+'<span>'+esc(cap(o.n))+'</span></button>').join('');
+  }
+}
+function closeMenu(){$('selMenu').style.display='none';$('selMore').setAttribute('aria-expanded','false');$('swapSheet').style.display=selModeV==='swap'&&sel&&sel.t==='item'?'block':'none'}
+$('selMore').addEventListener('click',e=>{e.stopPropagation();const open=$('selMenu').style.display!=='flex';$('selMenu').style.display=open?'flex':'none';$('swapSheet').style.display=open?'none':(selModeV==='swap'?'block':'none');$('selMore').setAttribute('aria-expanded',String(open))});
+$('mMove').addEventListener('click',()=>{selModeV='move';closeMenu();selBar()});
+$('mSwap').addEventListener('click',()=>{selModeV='swap';closeMenu();selBar()});
+$('mDel').addEventListener('click',()=>{closeMenu();selModeV='move';remove()});
+$('swapGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel||sel.t!=='item')return;const it=sel.it,o=swapChoices(it)[+b.dataset.i];if(!o||o.v===it.v)return;
+  snap();it.v=o.v;for(const k of ['w','h','hgt'])if(o[k]!=null)it[k]=o[k];snapWall(it);changed();toast('Swapped for the '+o.n+'.')});
+document.addEventListener('pointerdown',e=>{if($('selMenu').style.display==='flex'&&!e.target.closest('#selMenu')&&!e.target.closest('#selMore'))closeMenu()},true);
 function centreOn(x,z,zz){const v=toV(x,z);if(zz||cam.z<6)cam.z=Math.max(cam.z,zz||8);cam.x=v[0];cam.y=v[1];dirty()}
 
 // ---------------------------------------------------------------- editing
@@ -762,7 +812,10 @@ function readLayout(L){
   st.pins=(L.pins||[]).filter(p=>p&&P(p.at)).map((p,i)=>({n:p.n||i+1,x:+p.at[0],z:+p.at[1],text:String(p.text||'')}));
   return {st,skipped,build:L.build};
 }
-function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function download(name,blob){
+  if(DL){DL.save({filename:name,data:blob}).catch(e=>{const c=e&&e.code;if(c!=='declined')toast(c==='rate_limited'?'One moment, then try again.':'This view cannot save files. Use Copy instead.')});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 let lastExport='';
 $('bExport').onclick=()=>{const L=makeLayout();lastExport=JSON.stringify(L,null,1);download('scribble-layout.json',new Blob([lastExport],{type:'application/json'}));$('expText').value=lastExport;
   const s=L.summary;$('expMsg').innerHTML='The file <b>scribble-layout.json</b> has been downloaded: moved '+s.moved+', added '+s.added+', removed '+s.removed+', changed '+s.changed+', notes '+s.notes+', pins '+s.pins+'. It holds only what you changed. Send the file, or copy this text and paste it into a message.';open_('mExport')};
