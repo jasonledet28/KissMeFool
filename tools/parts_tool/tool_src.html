@@ -470,12 +470,13 @@ async function lineUp(oldUri,newUri){const A=inkOf(await loadImg(oldUri)),B=inkO
     for(let y=y0;y<y1;y++){const ra=y*A.w,rb=(y-oy)*B.w-ox;for(let x=x0;x<x1;x++)inter+=A.a[ra+x]&B.a[rb+x]}
     const sc=inter/(A.n+B.n-inter||1);if(!best||sc>best[0])best=[sc,ox,oy]}
   return best&&best[0]>0.5?[best[1],best[2]]:[(A.w-B.w)/2,A.h-B.h]}
+function keepRepl(){try{idbSet('repl',JSON.stringify(REPL)).catch(()=>{})}catch(e){}}
 async function takePicture(e,f,uri){const [w,h]=await readSize(uri),[ow,oh]=sizeOf(f);
   if(!REPL[f]&&uri===RT_DATA.imgs[f])return false;
   if(REPL[f]&&REPL[f].uri===uri)return false;
   const oldUri=REPL[f]?REPL[f].uri:RT_DATA.imgs[f];
   let off=[0,0];if(w!==ow||h!==oh){try{off=await lineUp(oldUri,uri)}catch(err){off=[(ow-w)/2,oh-h]}}
-  REPL[f]={uri,w,h};delete IMG[f];delete ALPHA[f];
+  REPL[f]={uri,w,h};delete IMG[f];delete ALPHA[f];keepRepl();
   // a new size: the drawing stays where it was (its pivot and its children's attach points shift with it)
   if(w!==ow||h!==oh)for(const [vname,V] of Object.entries(e.views))for(const [n,p] of Object.entries(V.parts))if(p.img===f){
     const q=P(e,vname,n),ox=q.flip?ow-off[0]-w:off[0],oy=off[1];setP(e,vname,n,{pivot:[r1(q.pivot[0]-ox),r1(q.pivot[1]-oy)]});
@@ -587,6 +588,8 @@ async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disa
 $('bSave').onclick=save;$('bSaveH').onclick=save;
 // ---------------------------------------------------------------- start
 syncNew();buildHome();updBtns();store();
+// pictures pulled earlier come back (unless this build of the tool already has them)
+idbGet('repl').then(t=>{if(!t)return;let o={};try{o=JSON.parse(t)}catch(e){return}let n=0;for(const [f,r] of Object.entries(o)){if(!RT_DATA.imgs[f]||RT_DATA.imgs[f]===r.uri)continue;REPL[f]=r;delete IMG[f];delete ALPHA[f];n++}keepRepl();if(n){refreshCards();if(cur)draw()}}).catch(()=>{});
 {const k=decodeURIComponent(location.hash.slice(1));if(BYKEY[k])openEd(BYKEY[k])}
 window.RT={mats,P,edits:()=>edits,openEd,hit,setMode,payload,REPL,cam:()=>cam,sel:()=>sel};
 </script>
