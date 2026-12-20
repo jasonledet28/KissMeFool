@@ -112,6 +112,8 @@ def main():
             elif src == 'graf': A['graf']['size'][n] = s / 100.0; say('sticker %s size %s%%' % (i, s))
             elif src == 'mural': A['mural']['size'][n] = s / 100.0; say('wall painting %s size %s%%' % (i, s))
             else: note(c.get('kind', src), '%s: make it %s%% of its size (the game has one size per kind here).' % (i, s))
+        if c.get('flip') is not None and bool(c['flip']) != bool(was.get('flip')):
+            note(c.get('kind', src), '%s: %s%s.' % (i, 'flip it horizontally (mirror image)' if c['flip'] else 'un-flip it (back to the way it is drawn)', where(c)))
         if c.get('facing') is not None and c['facing'] != 'as the game has it':
             note(c.get('kind', src), '%s: facing %s%s (cards turn to the camera in the game).' % (i, {'n': 'north', 'e': 'east', 's': 'south', 'w': 'west', 'turn': 'turned a quarter turn'}.get(c['facing'], c['facing']), where(c)) + (' Ends: %s.' % c['ends'] if c.get('ends') else ''))
 

@@ -163,7 +163,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
     <div id="zoomBox"><button class="btn" id="zIn" title="Zoom in">+</button><button class="btn" id="zOut" title="Zoom out">−</button><button class="btn" id="zFit" title="Show the whole town" style="font-size:13px">All</button></div>
     <div id="toast"></div>
     <div id="selBar" role="toolbar" aria-label="Selected item"><span class="mode" id="selMode">Move</span><span class="what" id="selWhat"></span><button id="selMore" aria-label="More choices" aria-haspopup="menu" aria-expanded="false">···</button></div>
-    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mDup">Duplicate</button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button><button role="menuitem" id="mInfo">Details (style, size, note)</button></div>
+    <div id="selMenu" role="menu"><button role="menuitem" id="mSwap">Swap<span class="ck"></span></button><button role="menuitem" id="mRot">Rotate<span class="ck"></span></button><button role="menuitem" id="mFlip">Flip horizontal<span class="ck"></span></button><button role="menuitem" id="mDup">Duplicate</button><button role="menuitem" id="mDel" class="danger">Delete</button><button role="menuitem" id="mMove">Move<span class="ck"></span></button><button role="menuitem" id="mInfo">Details (style, size, note)</button></div>
     <div id="swapSheet"><h3 id="swapTitle">Swap for…</h3><p>Pick what goes in its place. It keeps the same spot.</p><div id="swapGrid"></div></div>
     <div id="status"><span id="counts"></span><button id="warnBtn"></button><span class="sp"></span><span id="saved"></span></div>
   </main>
@@ -177,7 +177,7 @@ kbd{font-family:inherit;font-size:12px;border:1px solid var(--ink2);border-botto
   <div class="steps">
     <div class="step"><i>1</i><div><b>Move</b>: drag any lamp, tree, sign, person or sticker. Drag empty map to pan; scroll or pinch to zoom.</div></div>
     <div class="step"><i>2</i><div><b>Add</b>: drag a picture from the left onto the map (or click it). <b>Remove</b>: select it, then press <kbd>Delete</kbd> or the Delete button.</div></div>
-    <div class="step"><i>3</i><div><b>Change</b>: the panel on the right picks another style, size or facing, and takes a note for that item.</div></div>
+    <div class="step"><i>3</i><div><b>Change</b>: the panel on the right picks another style, size or facing, and takes a note for that item. The ··· menu has Swap, Rotate (a quarter turn per tap) and Flip horizontal.</div></div>
     <div class="step"><i>4</i><div><b>Sidewalks</b> light up green while you drag. Drop something in a road or inside a building and it gets a red outline and a note (it still lets you).</div></div>
     <div class="step"><i>5</i><div><b>Note pin</b>: click it, then click the map to leave a numbered note anywhere (“put a bench here”).</div></div>
     <div class="step"><i>6</i><div><b>Undo</b> with <kbd>Ctrl Z</kbd>, nudge with the arrow keys, <kbd>Ctrl D</kbd> duplicates. Your work saves in this browser as you go.</div></div>
@@ -277,7 +277,7 @@ for(const it of DATA.items)BASE.push(Object.assign({},it));
 DATA.fences.forEach((f,i)=>BASE.push({id:'fence:'+i,src:'fence',v:f[0],x:R3((f[1]+f[3])/2),z:R3((f[2]+f[4])/2),hx:R3((f[3]-f[1])/2),hz:R3((f[4]-f[2])/2)}));
 for(const b of BASE){if(b.size==null)b.size=100;b.face=b.face||'';b.note=b.note||''}
 const BASEBY=Object.fromEntries(BASE.map(b=>[b.id,b]));
-const FIELDS=['x','z','v','size','face','note','wall','hx','hz'];
+const FIELDS=['x','z','v','size','face','note','wall','hx','hz','flip'];
 
 // ---------------------------------------------------------------- state = the base plus changes; undo keeps change sets
 let items=[], pins=[], seq=1, sel=null;           // sel: {t:'item',it} | {t:'pin',p} | {t:'lot',i}
@@ -290,7 +290,7 @@ function build(st){
   if(sel&&sel.t==='item'){const f=items.find(i=>i.id===sel.it.id);sel=f?{t:'item',it:f}:null}
   if(sel&&sel.t==='pin'){const f=pins.find(p=>p.n===sel.p.n);sel=f?{t:'pin',p:f}:null}
 }
-const same=(a,b,f)=>(f==='x'||f==='z'||f==='hx'||f==='hz')?Math.abs((a||0)-(b||0))<0.0005:f==='wall'?(a==null?null:a)===(b==null?null:b):a===b;
+const same=(a,b,f)=>f==='flip'?!!a===!!b:(f==='x'||f==='z'||f==='hx'||f==='hz')?Math.abs((a||0)-(b||0))<0.0005:f==='wall'?(a==null?null:a)===(b==null?null:b):a===b;
 function clean(it){const o={};for(const k in it)if(it[k]!==undefined&&k[0]!=='_')o[k]=it[k];return o}
 function state(){
   const st={ov:{},del:[],add:[],pins:pins.map(p=>({n:p.n,x:p.x,z:p.z,text:p.text||''})),seq};
@@ -482,15 +482,18 @@ function drawItem(g,it,isSel,live){
     g.strokeStyle=isSel?'#e2a72e':'#a98457';g.lineWidth=isSel?4:2.5;g.stroke();
   }else if(G.rect){
     const r=G.rect;g.fillStyle='rgba(226,167,46,.3)';g.fillRect(r[0],r[1],r[2],r[3]);g.strokeStyle=isSel?'#c4572e':'#2a2118';g.lineWidth=isSel?4:2.5;g.strokeRect(r[0],r[1],r[2],r[3]);
-    const im=pic(I.icon);if(im){const s=Math.min(Math.abs(r[2])*0.9/im.width,Math.abs(r[3])*0.9/im.height,180/im.width);const w=im.width*s,h=im.height*s;g.drawImage(im,r[0]+r[2]/2-w/2,r[1]+r[3]/2-h/2,w,h)}
+    const im=pic(I.icon);if(im){const s=Math.min(Math.abs(r[2])*0.9/im.width,Math.abs(r[3])*0.9/im.height,180/im.width);const w=im.width*s,h=im.height*s,x0=r[0]+r[2]/2-w/2,y0=r[1]+r[3]/2-h/2;if(it.flip){g.save();g.translate(x0+w,y0);g.scale(-1,1);g.drawImage(im,0,0,w,h);g.restore()}else g.drawImage(im,x0,y0,w,h)}
   }else if(G.dot){
     g.fillStyle=GCOL[I.g]||'#888';g.strokeStyle='#2a2118';g.lineWidth=1.5;g.beginPath();g.arc(G.ax,G.ay,G.dot,0,7);g.fill();g.stroke();
   }else{
     const im=pic(iconKey(it));
     if(!G.mid){g.fillStyle='rgba(42,33,24,.22)';g.beginPath();g.ellipse(G.ax,G.ay,Math.max(4,G.w*0.32),Math.max(2,G.w*0.1),0,0,7);g.fill()}
     else{g.fillStyle='rgba(255,255,255,.6)';g.fillRect(G.x,G.y,G.w,G.h);g.strokeStyle='#2a2118';g.lineWidth=1;g.strokeRect(G.x,G.y,G.w,G.h)}
-    if(im)g.drawImage(im,G.x,G.y,G.w,G.h);else{g.fillStyle=GCOL[I.g];g.fillRect(G.x,G.y,G.w,G.h)}
+    if(im){if(it.flip){g.save();g.translate(G.x+G.w,G.y);g.scale(-1,1);g.drawImage(im,0,0,G.w,G.h);g.restore()}else g.drawImage(im,G.x,G.y,G.w,G.h)}else{g.fillStyle=GCOL[I.g];g.fillRect(G.x,G.y,G.w,G.h)}
     if(!G.mid){g.fillStyle='#2a2118';g.beginPath();g.arc(G.ax,G.ay,1.8,0,7);g.fill()}
+    if(it.face&&it.src!=='fence'){const d={n:[0,-1],e:[1,0],s:[0,1],w:[-1,0]}[it.face];if(d){const L=Math.max(14,G.w*0.55),ex=G.ax+d[0]*L,ey=G.ay+d[1]*L,px=-d[1],py=d[0];
+      g.strokeStyle='#c4572e';g.fillStyle='#c4572e';g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.moveTo(G.ax,G.ay);g.lineTo(ex,ey);g.stroke();
+      g.beginPath();g.moveTo(ex+d[0]*6,ey+d[1]*6);g.lineTo(ex+px*5,ey+py*5);g.lineTo(ex-px*5,ey-py*5);g.closePath();g.fill()}}
     if(it.src==='start'){g.font='bold 12px Georgia';g.textAlign='center';g.fillStyle='#2a2118';g.fillText('start',G.ax,G.ay+14)}
   }
   if(bad){g.strokeStyle='#c0392b';g.lineWidth=3;g.strokeRect(G.x-4,G.y-4,G.w+8,G.h+8)}
@@ -651,6 +654,9 @@ function selBar(){
   $('mMove').classList.toggle('on',selModeV==='move');$('mMove').querySelector('.ck').textContent=selModeV==='move'?'✓':'';
   $('mDel').style.display=isItem&&it.src==='start'?'none':'';
   $('mDup').style.display=isItem&&it.src!=='start'&&it.src!=='special'?'':'none';
+  menuLabels();
+  $('mRot').style.display=isItem&&it.src!=='start'&&it.src!=='special'?'':'none';
+  $('mFlip').style.display=isItem&&it.src!=='start'&&it.src!=='special'&&it.src!=='fence'?'':'none';if(isItem)$('mFlip').querySelector('.ck').textContent=it.flip?'✓':'';
   sheet.style.display=selModeV==='swap'?'block':'none';
   if(selModeV==='swap'){
     $('swapTitle').textContent='Swap the '+info(it).name+' for…';
@@ -663,6 +669,10 @@ $('mMove').addEventListener('click',()=>{selModeV='move';$('side').classList.rem
 $('mInfo').addEventListener('click',()=>{closeMenu();$('side').classList.add('details');const P=$('side');if(P.scrollIntoView)P.scrollTop=0});
 $('mSwap').addEventListener('click',()=>{selModeV='swap';closeMenu();selBar()});
 $('mDel').addEventListener('click',()=>{closeMenu();selModeV='move';remove()});
+$('mRot').addEventListener('click',e=>{e.stopPropagation();if(!sel||sel.t!=='item')return;const it=sel.it;snap();
+  if(it.src==='fence')it.face=it.face==='turn'?'':'turn';else{const R=['','n','e','s','w'];it.face=R[(R.indexOf(it.face||'')+1)%R.length]}
+  changed();menuLabels();const F=Object.fromEntries(FACES);toast(it.src==='fence'?(it.face?'Turned a quarter turn.':'Back the way the game has it.'):'Now '+F[it.face||'']+'.')});
+$('mFlip').addEventListener('click',()=>{closeMenu();if(!sel||sel.t!=='item')return;const it=sel.it;snap();if(it.flip)delete it.flip;else it.flip=true;changed();toast(it.flip?'Flipped.':'Back to the way it was drawn.')});
 $('mDup').addEventListener('click',()=>{closeMenu();selModeV='move';duplicate();selBar()});
 $('swapGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel||sel.t!=='item')return;const it=sel.it,o=swapChoices(it)[+b.dataset.i];if(!o||o.v===it.v)return;
   snap();it.v=o.v;for(const k of ['w','h','hgt'])if(o[k]!=null)it[k]=o[k];snapWall(it);changed();toast('Swapped for the '+o.n+'.')});
@@ -694,10 +704,10 @@ function changedSoft(){dirty();counts();queueSave()}
 function changed(noPanel){updButtons();if(!noPanel)panel();dirty();counts();queueSave();if(query)runFind(false)}
 function queueSave(){clearTimeout(saveT);saveT=setTimeout(save,250)}
 const KEY='scribble-layout:'+DATA.build.sha256;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state()));$('saved').textContent='✓ Saved in this browser'}catch(e){$('saved').textContent='Could not save in this browser: use Export layout to keep your work'}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(state(),{t:Date.now()})));$('saved').textContent='✓ Saved in this browser'}catch(e){$('saved').textContent='Could not save in this browser: use Export layout to keep your work'}}
 function summary(){
   const st=state();let mv=0,ch=0,nt=0;
-  for(const id in st.ov){const d=st.ov[id];if('x' in d||'z' in d||'hx' in d||'hz' in d)mv++;if('v' in d||'size' in d||'face' in d)ch++;if('note' in d&&d.note)nt++}
+  for(const id in st.ov){const d=st.ov[id];if('x' in d||'z' in d||'hx' in d||'hz' in d)mv++;if('v' in d||'size' in d||'face' in d||'flip' in d)ch++;if('note' in d&&d.note)nt++}
   return {moved:mv,added:st.add.length,removed:st.del.length,changed:ch,notes:nt};
 }
 function counts(){
@@ -769,6 +779,9 @@ const kindWord=it=>{const I=info(it);return I.g==='trees'?'tree':I.g==='people'?
 const XZ=(x,z)=>[R3(x),R3(z)];
 function wallRec(i){if(i==null||!WALLS[i])return null;const w=WALLS[i];return {index:i,name:w.name,axis:w.axis,sign:w.sign,c:w.c,a0:w.a0,a1:w.a1}}
 const ends=it=>{const tq=it.face==='turn',ex=tq?it.hz:it.hx,ez=tq?it.hx:it.hz;return [XZ(it.x-ex,it.z-ez),XZ(it.x+ex,it.z+ez)]};
+function menuLabels(){if(!sel||sel.t!=='item')return;const it=sel.it,F=Object.fromEntries(FACES);
+  $('mRot').querySelector('.ck').textContent=it.src==='fence'?(it.face==='turn'?'turned':''):(it.face?({n:'N',e:'E',s:'S',w:'W'})[it.face]:'');
+  $('mFlip').querySelector('.ck').textContent=it.flip?'✓':''}
 function makeLayout(){
   const st=state(), out={what:'The Scribble layout changes',format:1,build:{name:DATA.build.name,template:DATA.build.template,sha256:DATA.build.sha256},made:new Date().toISOString(),
     units:'game units (1 unit = 1.4 m); x grows to the east, z grows to the south',summary:{},moved:[],added:[],removed:[],changed:[],notes:[],pins:[]};
@@ -779,12 +792,12 @@ function makeLayout(){
       if(it.src==='graf'||it.src==='mural')m.wall=wallRec(it.wall);if(it.src==='graf')Object.assign(m,{hgt:it.hgt,w:it.w,h:it.h});
       if(it.src==='fence')m.ends=ends(it);
       const p=problem(it);if(p)m.warning=p.split('.')[0];out.moved.push(m)}
-    if('v' in d||'size' in d||'face' in d){const c=Object.assign({},head,{at:XZ(it.x,it.z),was:{}});if('v' in d)c.was.variant=b.v;if('size' in d){c.size=it.size;c.was.size=b.size}if('face' in d){c.facing=it.face||'as the game has it';c.was.facing=b.face||'as the game has it'}
+    if('v' in d||'size' in d||'face' in d||'flip' in d){const c=Object.assign({},head,{at:XZ(it.x,it.z),was:{}});if('flip' in d){c.flip=!!it.flip;c.was.flip=!!b.flip}if('v' in d)c.was.variant=b.v;if('size' in d){c.size=it.size;c.was.size=b.size}if('face' in d){c.facing=it.face||'as the game has it';c.was.facing=b.face||'as the game has it'}
       if(it.src==='fence'&&'face' in d)c.ends=ends(it);out.changed.push(c)}
     if('note' in d&&it.note)out.notes.push({id,kind:kindWord(it),variant:it.v,at:XZ(it.x,it.z),where:whereOf(it),text:it.note});
   }
   for(const a of st.add){const it=byId[a.id];const o={id:a.id,src:a.src,kind:kindWord(it),variant:a.v,at:XZ(a.x,a.z),where:whereOf(it)};
-    if(a.size&&a.size!==100)o.size=a.size;if(a.face)o.facing=a.face;if(a.note)o.note=a.note;
+    if(a.size&&a.size!==100)o.size=a.size;if(a.face)o.facing=a.face;if(a.flip)o.flip=true;if(a.note)o.note=a.note;
     if(a.src==='graf'||a.src==='mural'){o.wall=wallRec(a.wall);o.w=a.w;o.h=a.h;if(a.hgt!=null)o.hgt=a.hgt}
     if(a.src==='fence'){o.ends=ends(a);o.hx=a.hx;o.hz=a.hz}
     const p=problem(it);if(p)o.warning=p.split('.')[0];out.added.push(o)}
@@ -802,13 +815,13 @@ function readLayout(L){
   for(const m of L.moved||[]){const t=m.to||m.at;if(!BASEBY[m.id]||!P(t)){skipped.push(m.id);continue}const o=ov(m.id);o.x=+t[0];o.z=+t[1];
     if(m.wall&&m.wall.index!=null)o.wall=m.wall.index;else if(m.wall===null)o.wall=null;
     if(m.ends&&BASEBY[m.id].src==='fence'){o.hx=R3((m.ends[1][0]-m.ends[0][0])/2);o.hz=R3((m.ends[1][1]-m.ends[0][1])/2)}}
-  for(const c of L.changed||[]){if(!BASEBY[c.id]){skipped.push(c.id);continue}const o=ov(c.id);if(c.was&&'variant' in c.was)o.v=c.variant;if(c.size!=null)o.size=+c.size;
+  for(const c of L.changed||[]){if(!BASEBY[c.id]){skipped.push(c.id);continue}const o=ov(c.id);if(c.was&&'variant' in c.was)o.v=c.variant;if(c.size!=null)o.size=+c.size;if(c.flip!=null)o.flip=c.flip?true:null;
     if(c.facing!=null){o.face=c.facing==='as the game has it'?'':c.facing;const b=BASEBY[c.id];if(b.src==='fence'&&o.face==='turn'&&o.hx!=null){const t=o.hx;o.hx=o.hz;o.hz=t}}}
   for(const n of L.notes||[]){if(!BASEBY[n.id]){skipped.push(n.id);continue}ov(n.id).note=String(n.text||'')}
   for(const r of L.removed||[]){if(BASEBY[r.id])st.del.push(r.id);else skipped.push(r.id)}
   let mx=0;
   for(const a of L.added||[]){if(!a||!P(a.at)){skipped.push(a&&a.id);continue}
-    const it={id:a.id||('new:'+(mx+1)),src:a.src,v:a.variant,x:+a.at[0],z:+a.at[1],size:a.size||100,face:a.facing||'',note:a.note||''};
+    const it={id:a.id||('new:'+(mx+1)),src:a.src,v:a.variant,x:+a.at[0],z:+a.at[1],size:a.size||100,face:a.facing||'',note:a.note||''};if(a.flip)it.flip=true;
     if(a.wall&&a.wall.index!=null)it.wall=a.wall.index;if(a.w!=null)it.w=a.w;if(a.h!=null)it.h=a.h;if(a.hgt!=null)it.hgt=a.hgt;
     if(a.src==='fence'){it.hx=a.hx!=null?a.hx:R3((a.ends[1][0]-a.ends[0][0])/2);it.hz=a.hz!=null?a.hz:R3((a.ends[1][1]-a.ends[0][1])/2)}
     const n=num(String(it.id).split(':')[1]);if(n>mx)mx=n;st.add.push(it)}
@@ -899,7 +912,10 @@ window.addEventListener('resize',resize);
 // ---------------------------------------------------------------- start
 chips();palette();
 build(emptyState());
-try{const s=localStorage.getItem(KEY);if(s){build(JSON.parse(s));setTimeout(()=>toast('Picked up where you left off. Reset starts again from the current game.'),400)}}catch(e){}
+try{let s=localStorage.getItem(KEY),carried=false;
+  if(!s){let best=null,bt=-1;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('scribble-layout:')&&k!==KEY&&k!=='scribble-layout:seen-help'){const v=localStorage.getItem(k);let t=0;try{t=JSON.parse(v).t||0}catch(e){}if(best===null||t>bt){best=v;bt=t}}}
+    if(best){const o=JSON.parse(best);for(const id in o.ov)if(!BASEBY[id])delete o.ov[id];o.del=(o.del||[]).filter(id=>BASEBY[id]);s=JSON.stringify(o);carried=true}}
+  if(s){build(JSON.parse(s));if(carried)save();setTimeout(()=>toast(carried?'The game was updated. Your changes came with you.':'Picked up where you left off. Reset starts again from the current game.'),400)}}catch(e){}
 resize();fit();panel();counts();updButtons();
 try{if(!localStorage.getItem('scribble-layout:seen-help'))open_('mHelp')}catch(e){open_('mHelp')}
 window.LT={state,build,makeLayout,readLayout,items:()=>items,pins:()=>pins,W2S,S2W,cam:()=>cam,sel:()=>sel,summary,zoneAt,select,centreOn,fit,picture,setBg,problem};

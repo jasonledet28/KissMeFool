@@ -999,6 +999,7 @@ const EDGE_LOTS=[], EDGE_PLOTS=[], EDGE_STATS={row:0,shop:0,back:0};
   edge('row', xW,PARK_XW,zN, 0, 1, AVE[1]-12,AVE[1]+12, {name:'garden',ground:'grass',fence:'f01'});     // north of Carroll: a garden plot facing the end of 8th Avenue
   edge('row', xW,(AVE[1]+RD_HALF_A+SWALK_W),zS, 0,-1, midB-15,midB+15,     {name:'skate', ground:'pave', fence:'f07'});     // south of 3rd: the skate plot, mid-block
   edge('shop',zN,zS,xW,        1, 0, SZ[2]-10,SZ[2]+10,   {name:'spare', ground:'pave', fence:'f06'});     // west of 7th: a spare plot facing the end of Montgomery Place
+  run('row',AVE[1]+RD_HALF_A+SWALK_W,(AVE[1]+AVE[2])/2-0.3,zS,0,-1);   // owner: the cemetery is half as wide; the brownstones carry on to its fence
   for(const L of EDGE_LOTS){
     const y0=H(L.x,L.z); let g=Infinity;
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[0,1],[-1,0],[1,0]]) g=Math.min(g,H(L.x+u*L.w/2,L.z+v*L.d/2));
@@ -1498,7 +1499,7 @@ const envRect=(kind,x0,x1,z0,z1,lift,step)=>{
   groundLifts.push({x0,x1,z0,z1,lift});
 };
 const ENV_YARD_LIFT=0.05;                                   // yards sit at the park's grass height, so the PPW back yards meet the park level
-const ENV_CEM_X0=AVE[1]+RD_HALF_A+SWALK_W, ENV_CEM_X1=AVE[2]-RD_HALF_A-SWALK_W, ENV_CEM_CX=(ENV_CEM_X0+ENV_CEM_X1)/2, ENV_CEM_Z=GZ1+12;
+const ENV_CEM_X0=(AVE[1]+AVE[2])/2, ENV_CEM_X1=AVE[2]-RD_HALF_A-SWALK_W, ENV_CEM_CX=(ENV_CEM_X0+ENV_CEM_X1)/2, ENV_CEM_Z=GZ1+12;
 const ENV_SCH_DOOR_X=SCH_X0+10+(SCH_X1-SCH_X0-10)/2;       // the school's entrance (the classroom block's centre)
 let ENV_SCH_GX0=SCH_X0, ENV_SCH_GX1=SCH_X1;                 // the school yard: the gap the school leaves in its block's rows
 {
@@ -2144,7 +2145,7 @@ const PPF_W=1.71, PPF_H=PPF_W*254/462, PPF_X=PARK_X0+0.02, PPF_XW=PARK_XW+0.02, 
 
 // ---- Green-Wood Cemetery, south of 2nd Street. Its gate sits on the north edge, facing the street.
 // Stones, paths, trees and two mausoleums are stand-ins for the real grounds.
-const CEM_Z=GZ1+12, CEM_X0=AVE[1]+RD_HALF_A+SWALK_W, CEM_X1=AVE[2]-RD_HALF_A-SWALK_W, CEM_CX=(CEM_X0+CEM_X1)/2;   // from the 8th Ave sidewalk to the Prospect Park West sidewalk
+const CEM_Z=GZ1+12, CEM_X0=(AVE[1]+AVE[2])/2,   /* owner: half its old width, the east half */ CEM_X1=AVE[2]-RD_HALF_A-SWALK_W, CEM_CX=(CEM_X0+CEM_X1)/2;   // from the 8th Ave sidewalk to the Prospect Park West sidewalk
 // ---- cemetery fence: the sheet's type 1 (iron spear fence with ball finials), drawn in the game's ink lines at the sheet's own
 // proportions (189 px = 0.64 units; pickets every 42 px and 8 px wide; rails 115 and 29 px above the base; spear tips reach 155 px).
 // Solid, as the fence before it was, with openings where the paths reach the fence: the arch on the north, two on each side, one on the south.
@@ -2250,8 +2251,8 @@ const cemObs=[];
     stones.push({x:x+(rnd()-0.5)*0.8,z:z+(rnd()-0.5)*0.6,d:Math.min(9,Math.floor(rnd()*10))});
   }
   // the mausoleum places: fixed, 2.4 units clear of each path and of the boundary fence; no random draws
-  const MAUSO_SPOT=[[CEM_X0+10,CEM_Z+9],[CEM_X0+30,CEM_Z+29],[CEM_X0+14,CEM_Z+50],[CEM_X0+46,CEM_Z+10],[CEM_X0+40,CEM_Z+48],
-    [CEM_CX+12,CEM_Z+9],[CEM_CX+30,CEM_Z+33],[CEM_CX+14,CEM_Z+52],[CEM_X1-10,CEM_Z+26],[CEM_X1-22,CEM_Z+10]];
+  const MAUSO_SPOT=[[CEM_CX-22.6,CEM_Z+9],[CEM_CX-12.6,CEM_Z+29],[CEM_CX-20.6,CEM_Z+50],[CEM_CX-4.7,CEM_Z+10],[CEM_CX-7.7,CEM_Z+48],
+    [CEM_CX+6,CEM_Z+9],[CEM_CX+15,CEM_Z+33],[CEM_CX+7,CEM_Z+52],[CEM_CX+22.6,CEM_Z+26],[CEM_CX+16.6,CEM_Z+10]];   // half width: the old places, half as far from the centre walk
   const stoneAt=stones.filter(S=>!MAUSO_SPOT.some(M=>Math.abs(S.x-M[0])<1.4&&Math.abs(S.z-M[1])<2.2));   // no stone in front of or behind a mausoleum
   // a card material that turns about the vertical axis to face the camera, as the trees' cards do. The turn is done in the vertex
   // shader, so there is no per-frame work. A card shows only once its sheet pixels have loaded.
@@ -2281,7 +2282,7 @@ const cemObs=[];
   // trees: as before, but a tree whose crown (reach 1.15 times its scale from the trunk) would come within 1 unit of a mausoleum's
   // footprint (the 0.95 box) is redrawn from the same rnd(). A redraw uses extra draws, so every later rnd() user shifts.
   const cemTreeHits=(x,z,s)=>MAUSO_SPOT.some(([mx,mz])=>{const dx=Math.max(Math.abs(x-mx)-0.95,0),dz=Math.max(Math.abs(z-mz)-0.95,0);return Math.hypot(dx,dz)<1.15*s+1.0;});
-  for(let i=0;i<60;i++){
+  for(let i=0;i<30;i++){   // half width, half the trees
     let x=CEM_X0+2+rnd()*(CEM_X1-CEM_X0-4), z=CEM_Z+4+rnd()*60;
     if(Math.abs(x-CEM_CX)<2.5)continue;
     let s=1.8+rnd()*0.4, tries=0, hit=cemTreeHits(x,z,s);
