@@ -1,0 +1,58 @@
+{
+ "1": {
+  "file": "graffiti.webp",
+  "size": [
+   1400,
+   994
+  ],
+  "bytes": 226094
+ },
+ "2": {
+  "file": "paint2.webp",
+  "size": [
+   1400,
+   1014
+  ],
+  "bytes": 257946
+ },
+ "3": {
+  "file": "paint3.webp",
+  "size": [
+   1400,
+   1007
+  ],
+  "bytes": 205516
+ },
+ "4": {
+  "file": "paint4.webp",
+  "size": [
+   1400,
+   1007
+  ],
+  "bytes": 254034
+ },
+ "5": {
+  "file": "paint5.webp",
+  "size": [
+   1400,
+   1022
+  ],
+  "bytes": 210310
+ },
+ "6": {
+  "file": "paint6.webp",
+  "size": [
+   1400,
+   1007
+  ],
+  "bytes": 249576
+ },
+ "7": {
+  "file": "paint7.webp",
+  "size": [
+   1400,
+   1007
+  ],
+  "bytes": 210230
+ }
+}
