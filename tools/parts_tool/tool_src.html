@@ -127,11 +127,7 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
 <dialog id="dSet"><h2>Settings</h2>
   <p><b>Where your part pictures come from</b><br><span class="note">Update parts takes each character's pictures from the KissMeFool folder.</span></p>
   <div class="fld"><label>Folder</label><div id="sRoot" style="grid-column:2/4;padding:6px 8px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;word-break:break-all;min-height:32px"></div></div>
-  <div id="fb" style="display:none;border:1.5px solid var(--ink);border-radius:8px;background:#fff;margin:0 0 16px">
-    <div style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #d8cdb8"><button class="btn sm" id="fbUp" title="Up one folder">↑ Up</button><span id="fbPath" class="note" style="word-break:break-all"></span></div>
-    <div id="fbList" style="max-height:260px;overflow-y:auto;padding:4px"></div>
-    <div style="display:flex;align-items:center;gap:8px;padding:8px;border-top:1px solid #d8cdb8"><button class="btn main sm" id="fbUse">Use this folder</button><button class="btn sm" id="fbCancel">Cancel</button><span id="fbMsg" class="note"></span></div>
-  </div>
+  <input type="file" id="fDirSet" webkitdirectory multiple style="display:none">
   <p class="note" id="sDir"></p>
   <div class="acts"><button class="btn" id="sPick">Choose the folder…</button><button class="btn" id="sForget">Forget the folder</button><button class="btn main" id="sClose">Done</button></div>
 </dialog>
@@ -500,6 +496,8 @@ async function readRel(dir,rel){let d=dir;const seg=rel.split('/');for(const x o
   return await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)})}
 // a reader for the pictures, or null when this browser cannot read a folder by itself
 async function source(ask){
+  {const h0=await idbGet('dir');if(h0){try{let p=await h0.queryPermission({mode:'read'});if(p!=='granted')p=await h0.requestPermission({mode:'read'});if(p==='granted'){const c=await charsDir(h0);if(c)return {name:h0.name,read:rel=>readRel(c,rel)}}}catch(e){}}}
+  if(PICKED)return {name:PICKED.name,read:rel=>{const f=PICKED.files.get('characters/'+rel);if(!f)throw new Error('ENOENT');return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)})}};
   if(DESK&&DESK.fs){const root=SET.root.replace(/\/+$/,'')+'/characters/';return {name:'your folder',read:async rel=>'data:image/png;base64,'+await DESK.fs.readFile(root+rel,'base64')}}
   if(!window.showDirectoryPicker)return null;
   let h=await idbGet('dir');
@@ -532,27 +530,21 @@ $('bFinder').onclick=()=>{if(cur)showInFinder(cur)};
 $('bUpdate').onclick=()=>{if(cur)updateFrom([cur])};
 $('bUpdAll').onclick=()=>updateFrom(E);
 // settings
-$('bSet').onclick=$('bSetH').onclick=async()=>{$('sRoot').textContent=SET.root;$('fb').style.display='none';const h=await idbGet('dir');
+$('bSet').onclick=$('bSetH').onclick=async()=>{$('sRoot').textContent=SET.root;const h=await idbGet('dir');
   $('sDir').textContent=DESK&&DESK.fs?'You are in the desktop app: pictures come from the folder above.':!window.showDirectoryPicker?'This browser cannot remember a folder. Install the tool as an app from the Claude desktop app to make Update parts automatic.':h?'This browser reads from the folder “'+h.name+'”.':'No folder chosen yet: the first Update parts asks for it once.';
-  $('sPick').style.display=(DESK&&DESK.fs)||window.showDirectoryPicker?'':'none';if(DESK&&DESK.fs)$('sRoot').textContent=SET.root;else $('sRoot').textContent=h?h.name:'(not chosen yet)';$('sForget').style.display=h?'':'none';$('dSet').showModal()};
-// a folder browser for the desktop app (it can list folders but has no system picker)
-let fbAt='~';
-async function fbShow(path){const L=$('fbList');L.innerHTML='';$('fbMsg').textContent='';fbAt=path;$('fbPath').textContent=path;$('fbUp').disabled=path==='~'||path==='/';
-  let ents=[];try{ents=await DESK.fs.readdir(path)}catch(e){$('fbMsg').textContent='Cannot open this folder ('+(e.message||e).split(':')[0]+').';return}
-  ents=ents.filter(x=>x.isDirectory&&!x.name.startsWith('.')).sort((a,b)=>a.name.localeCompare(b.name));
-  if(!ents.length){L.innerHTML='<p class="note" style="padding:8px">No folders in here.</p>'}
-  for(const x of ents){const b=document.createElement('button');b.style.cssText='display:flex;align-items:center;gap:8px;width:100%;height:36px;border:0;background:none;text-align:left;padding:0 8px;border-radius:6px;cursor:pointer';
-    b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
-    const t=document.createElement('span');t.textContent=x.name;b.appendChild(t);if(x.name==='KissMeFool')b.style.fontWeight='bold';
-    b.onmouseenter=()=>b.style.background='var(--paper)';b.onmouseleave=()=>b.style.background='none';
-    b.onclick=()=>fbShow((path==='/'?'':path.replace(/\/+$/,''))+'/'+x.name);L.appendChild(b)}}
-$('fbUp').onclick=()=>{const p=fbAt.replace(/\/+$/,'');const i=p.lastIndexOf('/');fbShow(i<=0?(p.startsWith('~')?'~':'/'):p.slice(0,i))};
-$('fbCancel').onclick=()=>{$('fb').style.display='none'};
-$('fbUse').onclick=async()=>{const ok=await DESK.fs.exists(fbAt.replace(/\/+$/,'')+'/characters').catch(()=>false)||/\/characters$/.test(fbAt);
-  if(!ok){$('fbMsg').textContent='This folder has no characters folder in it. Pick the KissMeFool folder.';return}
-  SET.root=fbAt.replace(/\/characters$/,'');saveSet();$('sRoot').textContent=SET.root;$('fb').style.display='none';toast('Pictures now come from '+SET.root+'.')};
-$('sPick').onclick=async()=>{if(DESK&&DESK.fs){$('fb').style.display='';const st=SET.root.replace(/\/[^/]+$/,'')||'~';fbShow(await DESK.fs.exists(st).catch(()=>false)?st:'~');return}
-  try{const h=await window.showDirectoryPicker({id:'kissmefool',mode:'read'});if(!(await charsDir(h))){toast('That folder has no characters folder in it.',true);return}await idbSet('dir',h);$('sDir').textContent='This browser reads from the folder “'+h.name+'”.';$('sForget').style.display=''}catch(e){if(e.name!=='AbortError')toast('This page cannot open a folder picker here: '+e.message,true)}};
+  $('sPick').style.display='';$('sRoot').textContent=h?h.name:PICKED?PICKED.name:DESK&&DESK.fs?SET.root:'(not chosen yet)';$('sForget').style.display=h?'':'none';$('dSet').showModal()};
+// the folder is picked in Finder. A browser that can keep a folder remembers it; otherwise the folder's files are kept for this
+// session, and in the app the folder's own path is kept for next time
+let PICKED=null;
+$('fDirSet').onchange=ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;
+  const rel0=fs[0].webkitRelativePath||fs[0].name,top=rel0.split('/')[0],m=new Map();
+  for(const f of fs){const r=(f.webkitRelativePath||f.name).split('/').slice(1).join('/');m.set(top==='characters'?'characters/'+r:r,f)}
+  if(![...m.keys()].some(k=>k.startsWith('characters/'))){toast('That folder has no characters folder in it. Pick the KissMeFool folder.',true);return}
+  PICKED={name:top,files:m};
+  if(fs[0].path){const abs=fs[0].path.slice(0,fs[0].path.length-rel0.length)+top;SET.root=top==='characters'?abs.replace(/\/characters$/,''):abs;saveSet()}
+  $('sRoot').textContent=fs[0].path?SET.root:top;$('sDir').textContent='Pictures come from the folder “'+top+'”.';toast('Using the folder '+top+'.')};
+$('sPick').onclick=async()=>{if(!window.showDirectoryPicker){$('fDirSet').click();return}
+  try{const h=await window.showDirectoryPicker({id:'kissmefool',mode:'read'});if(!(await charsDir(h))){toast('That folder has no characters folder in it.',true);return}await idbSet('dir',h);$('sRoot').textContent=h.name;$('sDir').textContent='Pictures come from the folder “'+h.name+'”.';$('sForget').style.display=''}catch(e){if(e.name==='AbortError')return;$('fDirSet').click()}};
 $('sForget').onclick=async()=>{await idbDel('dir');$('sDir').textContent='No folder chosen yet: the first Update parts asks for it once.';$('sForget').style.display='none'};
 $('sClose').onclick=()=>$('dSet').close();
 $('dUpdClose').onclick=()=>$('dUpd').close();
