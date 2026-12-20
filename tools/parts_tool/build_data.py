@@ -85,7 +85,10 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
                 L,Rr=P['k_peL']['attach'],P['k_peR']['attach']; par=P['k_peL']['parent']; d=abs(Rr[0]-L[0]); att=[round((L[0]+Rr[0])/2,1),round((L[1]+Rr[1])/2+max(8,0.75*d),1)]
             else:
                 par=head; w,h=P[head]['uv'][2:]; att=[round(w/2,1),round(h*0.62,1)]
-            ent['mouth']={'on':bool(F.get('mouth')),'parent':par,'attach':att,'fs':F.get('fs',1.0)}
+            # each shape's default spot, as an offset from the mouth spot (the patch): its own rig's where it has the shapes, else the kit's
+            src_=P if ('k_pm' in P and all('k_m_'+n in P for n in ['smile','open','oh','sad','laugh','o'])) else R['RIGS']['2']['rig']['parts']
+            off={n:[round(src_['k_m_'+n]['attach'][0]-src_['k_pm']['attach'][0],2),round(src_['k_m_'+n]['attach'][1]-src_['k_pm']['attach'][1],2)] for n in ['smile','open','oh','sad','laugh','o']}
+            ent['mouth']={'on':bool(F.get('mouth')),'parent':par,'attach':att,'fs':F.get('fs',1.0),'off':off}
         entries.append(ent)
 # the kit's mouth shapes (the same drawings on every character), from man with hat's rig, for the tool's preview
 _d=R['RIGS']['2']['rig']['parts']; MK={}

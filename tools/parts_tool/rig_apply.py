@@ -110,11 +110,14 @@ for tk,c in ED['chars'].items():
     at='@BIRD' if group=='BIRD_RIGS' else e.get('atlas')
     if at not in KIT_UV: KIT_UV[at]=kit_uvs(at)
     U=KIT_UV[at]; att=m['attach']; par=m.get('parent') or 'head'; sz=(m.get('size') or 100)/100.0
-    pm0=DONOR['parts']['k_pm']['attach']
+    own=all(('k_m_'+n) in P for n in SHAPES) and 'k_pm' in P
+    OS=P if own else DONOR['parts']; pm0=OS['k_pm']['attach']; SH=m.get('shapes') or {}
     for n in SHAPES+['pm']:
         nm='k_m_'+n if n!='pm' else 'k_pm'; dq=DONOR['parts'][nm]
-        off=[dq['attach'][0]-pm0[0],dq['attach'][1]-pm0[1]]
-        v={'parent':par,'attach':[att[0]+off[0]*sz,att[1]+off[1]*sz]}
+        if n=='pm': a2=list(att)
+        elif n in SH: a2=list(SH[n])                      # this shape's own spot for this character
+        else: o=OS[nm]['attach']; a2=[att[0]+(o[0]-pm0[0])*sz,att[1]+(o[1]-pm0[1])*sz]
+        v={'parent':par,'attach':a2}
         if nm not in P: v.update({'uv':U[n],'pivot':dq['pivot'],'z':0,'k':dq['k'],'nw':1})
         put(group,k,'front',nm,v)
     fs=F.get('fs',1.0)
