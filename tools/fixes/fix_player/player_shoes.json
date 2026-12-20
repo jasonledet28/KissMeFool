@@ -1,0 +1,206 @@
+{
+ "_about": "Player shoes setup. Read by patch_player.py; the parts tool can edit and save this file. Units: size/near/far in game units or shoe lengths as noted; dx/dy/toe/heel in pixels of the frame picture (x right, y down).",
+ "size": 0.2,
+ "minPx": 24,
+ "cycle": 0.55,
+ "stance": 0.62,
+ "stepAhead": 0.28,
+ "lift": 0.28,
+ "heelTipDeg": 14,
+ "idleFrame": "s3_f5",
+ "near": {
+  "x": 0.0,
+  "y": 0.0,
+  "z": 0.025,
+  "scale": 1.0
+ },
+ "far": {
+  "x": 0.35,
+  "y": 0.0,
+  "z": -0.025,
+  "scale": 1.0,
+  "behind": true
+ },
+ "cycleFrames": [
+  {
+   "frame": "s3_f5",
+   "until": 0.1,
+   "pivot": "heel",
+   "tip": "down"
+  },
+  {
+   "frame": "s3_f5",
+   "until": 0.4,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s3_f4",
+   "until": 0.46,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s3_f3",
+   "until": 0.52,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s3_f2",
+   "until": 0.57,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s3_f1",
+   "until": 0.62,
+   "pivot": "toe",
+   "dashes": true
+  },
+  {
+   "frame": "s2_f1",
+   "until": 0.696,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s2_f2",
+   "until": 0.757,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s2_f3",
+   "until": 0.818,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s2_f4",
+   "until": 0.871,
+   "pivot": "toe"
+  },
+  {
+   "frame": "s3_f5",
+   "until": 1.0,
+   "pivot": "heel",
+   "tip": "up"
+  }
+ ],
+ "frames": {
+  "s3_f5": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    238,
+    260
+   ],
+   "heel": [
+    27,
+    260
+   ]
+  },
+  "s3_f4": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    230,
+    269
+   ],
+   "heel": [
+    64,
+    269
+   ]
+  },
+  "s3_f3": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    220,
+    287
+   ],
+   "heel": [
+    89,
+    287
+   ]
+  },
+  "s3_f2": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    203,
+    313
+   ],
+   "heel": [
+    108,
+    313
+   ]
+  },
+  "s3_f1": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    182,
+    335
+   ],
+   "heel": [
+    79,
+    335
+   ]
+  },
+  "s2_f1": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    212,
+    317
+   ],
+   "heel": [
+    57,
+    317
+   ]
+  },
+  "s2_f2": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    219,
+    301
+   ],
+   "heel": [
+    51,
+    301
+   ]
+  },
+  "s2_f3": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    223,
+    279
+   ],
+   "heel": [
+    46,
+    279
+   ]
+  },
+  "s2_f4": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    226,
+    269
+   ],
+   "heel": [
+    29,
+    269
+   ]
+  }
+ },
+ "shadow": {
+  "show": true,
+  "dx": 0,
+  "dy": 0,
+  "shrinkWhenLifted": 0.35
+ },
+ "dashes": {
+  "show": true,
+  "dx": 0,
+  "dy": 0,
+  "seconds": 0.22
+ }
+}
