@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Scribble · Character parts</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<style>
+:root{--paper:#f3eee4;--paper2:#ebe3d4;--card:#fbf8f1;--ink:#2a2118;--ink2:#5b4d3e;--rust:#c4572e;--gold:#e2a72e;--green:#5f7f45;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--bw:2px;--r:8px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:15px}
+button,input,select{font-family:inherit;font-size:14px;color:var(--ink)}
+button{cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:var(--s1);height:40px;padding:0 var(--s2);border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.btn:hover{background:#fff}.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none;transform:none}
+.btn.main{background:var(--rust);color:#fff}.btn.main:hover{background:#b14b25}
+.btn.sm{height:32px;padding:0 var(--s1);font-size:13px}
+.seg{display:inline-flex;border:var(--bw) solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
+.seg button{height:36px;border:0;padding:0 var(--s2);background:var(--card)}
+.seg button+button{border-left:var(--bw) solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.sp{flex:1}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);padding:var(--s1) var(--s2);border-bottom:var(--bw) solid var(--ink);background:var(--paper2);min-height:64px}
+header h1{font-size:20px;margin:0 var(--s2) 0 0}
+header h1 small{font-weight:normal;font-style:italic;color:var(--ink2);font-size:14px}
+#saved{font-size:13px;color:var(--ink2)}
+/* grid */
+#home{position:absolute;inset:0;display:flex;flex-direction:column}
+#homeBody{flex:1;overflow-y:auto;padding:var(--s3) var(--s3) var(--s6)}
+#homeBody h2{font-size:17px;margin:var(--s3) 0 var(--s2);display:flex;align-items:baseline;gap:var(--s1)}
+#homeBody h2:first-child{margin-top:0}
+#homeBody h2 span{font-weight:normal;font-size:13px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:var(--s2)}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s1) var(--s1) var(--s2);border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);cursor:pointer;min-width:0}
+.card:hover{background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.card canvas{width:120px;height:152px;display:block}
+.card span{font-size:13px;text-align:center;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+.card b{position:absolute;top:var(--s1);right:var(--s1);font-size:11px;font-weight:normal;background:var(--gold);border:1.5px solid var(--ink);border-radius:12px;padding:1px 8px}
+/* editor */
+#ed{position:absolute;inset:0;display:none;flex-direction:column}
+#edBody{flex:1;display:grid;grid-template-columns:1fr 320px;min-height:0}
+#stageWrap{position:relative;overflow:hidden;background:#e9e2d3}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#modeBar{position:absolute;left:var(--s2);top:var(--s2);display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
+#viewBar{position:absolute;right:var(--s2);top:var(--s2)}
+#zoomBar{position:absolute;right:var(--s2);bottom:var(--s2);display:flex;flex-direction:column;gap:var(--s1)}
+#zoomBar .btn{width:40px;justify-content:center;padding:0}
+#hint{position:absolute;left:50%;bottom:var(--s2);transform:translateX(-50%);background:var(--card);border:var(--bw) solid var(--ink);border-radius:20px;padding:var(--s1) var(--s2);font-size:13px;box-shadow:2px 2px 0 var(--ink);max-width:calc(100% - 140px);text-align:center}
+#side{border-left:var(--bw) solid var(--ink);background:var(--paper2);overflow-y:auto;padding:var(--s2)}
+#side h3{font-size:15px;margin:0 0 var(--s1)}
+#plist{display:flex;flex-direction:column;gap:2px;margin-bottom:var(--s3)}
+#plist button{display:flex;align-items:center;gap:var(--s1);height:32px;border:1.5px solid transparent;border-radius:6px;background:none;text-align:left;padding:0 var(--s1)}
+#plist button:hover{background:var(--card)}
+#plist button.on{border-color:var(--ink);background:var(--gold)}
+#plist button i{font-style:normal;color:var(--ink2);font-size:12px;margin-left:auto}
+#plist button.chg:after{content:'●';color:var(--rust);font-size:10px;margin-left:4px}
+.fld{display:grid;grid-template-columns:64px 1fr 1fr;gap:var(--s1);align-items:center;margin-bottom:var(--s1)}
+.fld label{font-size:13px;color:var(--ink2)}
+.fld input[type=number]{height:32px;width:100%;padding:0 var(--s1);border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+.fld input[type=range]{grid-column:2/4;accent-color:var(--rust)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s2) 0}
+.note{font-size:13px;color:var(--ink2);line-height:1.4}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:var(--s1) var(--s2);border-radius:var(--r);font-size:14px;display:none;z-index:40;max-width:90vw;text-align:center}
+#toast.bad{background:#8e2a17}
+dialog{border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--card);box-shadow:4px 4px 0 var(--ink);max-width:min(520px,92vw);padding:var(--s3)}
+dialog::backdrop{background:rgba(42,33,24,.35)}
+dialog h2{margin:0 0 var(--s2);font-size:18px}
+dialog p{line-height:1.45;margin:0 0 var(--s2)}
+@media (max-width:760px){
+  #edBody{grid-template-columns:1fr;grid-template-rows:1fr 40%}
+  #side{border-left:0;border-top:var(--bw) solid var(--ink)}
+  #hint{display:none}
+  header h1 small{display:none}
+}
+</style>
+</head>
+<body>
+<div id="home">
+  <header><h1>The Scribble <small>· character parts</small></h1><span class="sp"></span><span id="saved"></span>
+    <button class="btn main" id="bSaveH">Save</button></header>
+  <div id="homeBody"></div>
+</div>
+<div id="ed">
+  <header>
+    <button class="btn" id="bBack">← All characters</button>
+    <h1 id="edName" style="text-transform:capitalize">…</h1>
+    <button class="btn sm" id="bUndo" title="Ctrl+Z">Undo</button><button class="btn sm" id="bRedo" title="Ctrl+Shift+Z">Redo</button>
+    <span class="sp"></span>
+    <button class="btn" id="bUpdate">Update parts</button>
+    <button class="btn main" id="bSave">Save</button>
+  </header>
+  <div id="edBody">
+    <div id="stageWrap">
+      <canvas id="stage"></canvas>
+      <div id="modeBar"><div class="seg" id="modes"><button data-m="move" class="on">Move</button><button data-m="rotate">Rotate</button><button data-m="pivot">Pivot</button></div></div>
+      <div id="viewBar"><div class="seg" id="views"></div></div>
+      <div id="zoomBar"><button class="btn" id="zIn">+</button><button class="btn" id="zOut">−</button><button class="btn" id="zFit" style="font-size:12px">Fit</button></div>
+      <div id="hint">Click a part to pick it, then drag. Drag empty space to pan; scroll to zoom.</div>
+    </div>
+    <aside id="side">
+      <h3>Parts</h3>
+      <div id="plist"></div>
+      <div id="pform"></div>
+    </aside>
+  </div>
+</div>
+<div id="toast"></div>
+<dialog id="dUpd"><h2>Update parts</h2>
+  <p id="dUpdText">Pick this character's part pictures from your folder. They are matched by file name.</p>
+  <p class="note" id="dUpdPath"></p>
+  <div class="acts"><button class="btn main" id="dUpdDir">Choose the folder…</button><button class="btn" id="dUpdPick">Choose pictures…</button><button class="btn" id="dUpdClose">Cancel</button></div>
+  <input type="file" id="fPick" accept="image/png" multiple style="display:none"><input type="file" id="fDir" webkitdirectory multiple style="display:none">
+</dialog>
+<script>
+/*RT_DATA*/
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), D2R=Math.PI/180;
+const E=RT_DATA.entries, BYKEY=Object.fromEntries(E.map(e=>[e.key,e]));
+const ROOT='~/Desktop/The Scribble/KissMeFool/characters/';
+// ---------------------------------------------------------------- pictures
+const IMG={}, ALPHA={}, REPL={};          // REPL[file] = {uri,w,h}: a newer picture brought in with Update parts
+function sizeOf(f){return REPL[f]?[REPL[f].w,REPL[f].h]:RT_DATA.sizes[f]}
+function img(f){let im=IMG[f];if(!im){im=IMG[f]=new Image();im.onload=()=>{delete ALPHA[f];redrawSoon()};im.src=REPL[f]?REPL[f].uri:RT_DATA.imgs[f]}return im}
+function alphaAt(f,x,y){const im=img(f);if(!im.complete||!im.naturalWidth)return true;
+  let a=ALPHA[f];if(!a){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);a=ALPHA[f]={w:c.width,h:c.height,d:g.getImageData(0,0,c.width,c.height).data}}
+  const ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=a.w||iy>=a.h)return false;return a.d[(iy*a.w+ix)*4+3]>20}
+// ---------------------------------------------------------------- edits
+const LS='scribble-parts:edits';
+let edits={};try{edits=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const undo=[],redo=[];
+function snap(){undo.push(JSON.stringify(edits));if(undo.length>200)undo.shift();redo.length=0;updBtns()}
+function store(){try{localStorage.setItem(LS,JSON.stringify(edits));$('saved').textContent=dirtyCount()?'Kept in this browser · not saved yet':''}catch(e){}}
+function P(e,vn,pn){const b=e.views[vn].parts[pn],o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn]||{};
+  return {attach:o.attach!==undefined?o.attach:b.attach,pivot:o.pivot||b.pivot,r:o.r!==undefined?o.r:b.r,parent:b.parent,img:b.img,flip:b.flip}}
+function setP(e,vn,pn,vals){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});const o=v[pn]=Object.assign(v[pn]||{},vals);
+  const b=e.views[vn].parts[pn];
+  for(const k of ['attach','pivot','r'])if(k in o&&JSON.stringify(rnd(o[k]))===JSON.stringify(rnd(b[k])))delete o[k];
+  if(!Object.keys(o).length)delete v[pn];if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];
+  store()}
+const rnd=v=>v==null?v:Array.isArray(v)?v.map(x=>Math.round(x*100)/100):Math.round(v*100)/100;
+function orderOf(e,vn){const b=e.views[vn].order,o=edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn].__order;return o&&o.length===b.length&&b.every(n=>o.includes(n))?o:b}
+function setOrder(e,vn,o){const v=((edits[e.key]=edits[e.key]||{})[vn]=edits[e.key][vn]||{});if(JSON.stringify(o)===JSON.stringify(e.views[vn].order))delete v.__order;else v.__order=o;
+  if(!Object.keys(v).length)delete edits[e.key][vn];if(!Object.keys(edits[e.key]).length)delete edits[e.key];store()}
+function changed(e,vn,pn){return !!(edits[e.key]&&edits[e.key][vn]&&edits[e.key][vn][pn])}
+function entryChanged(e){return !!edits[e.key]||Object.values(e.views).some(v=>Object.values(v.parts).some(p=>REPL[p.img]))}
+function dirtyCount(){return Object.keys(edits).length+Object.keys(REPL).length}
+// ---------------------------------------------------------------- the rig maths, as the game's PaperRig: local = T(attach) R T(-pivot)
+function mats(e,vn,extra){
+  const V=e.views[vn], M={}, depth=n=>{let d=0,p=V.parts[n].parent;while(p&&V.parts[p]){d++;p=V.parts[p].parent}return d};
+  const names=Object.keys(V.parts).sort((a,b)=>depth(a)-depth(b));
+  for(const n of names){const q=P(e,vn,n),a=(q.r+((extra&&extra[n])||0))*D2R,c=Math.cos(a),s=Math.sin(a);
+    const ax=q.attach?q.attach[0]:0, ay=q.attach?q.attach[1]:0, le=ax-(c*q.pivot[0]-s*q.pivot[1]), lf=ay-(s*q.pivot[0]+c*q.pivot[1]);
+    const L=[c,s,-s,c,le,lf], A=q.parent&&M[q.parent];
+    M[n]=A?mul(A,L):L}
+  return M}
+const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+const inv=M=>{const d=M[0]*M[3]-M[1]*M[2];return [M[3]/d,-M[1]/d,-M[2]/d,M[0]/d,(M[2]*M[5]-M[3]*M[4])/d,(M[1]*M[4]-M[0]*M[5])/d]};
+const ap=(M,x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]];
+function bounds(e,vn,M){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const V=e.views[vn];
+  for(const n of V.order){const [w,h]=sizeOf(V.parts[n].img);for(const [u,v] of [[0,0],[w,0],[w,h],[0,h]]){const [x,y]=ap(M[n],u,v);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
+  y1=Math.max(y1,V.ground);return [x0,y0,x1,y1]}
+function drawChar(g,e,vn,T,M,dimExcept){
+  const V=e.views[vn];
+  for(const n of orderOf(e,vn)){const q=V.parts[n],im=img(q.img);if(!im.complete||!im.naturalWidth)continue;const [w,h]=sizeOf(q.img);
+    const X=mul(T,M[n]);g.setTransform(X[0],X[1],X[2],X[3],X[4],X[5]);if(q.flip){g.translate(w,0);g.scale(-1,1)}
+    g.globalAlpha=dimExcept&&dimExcept!==n?0.55:1;g.drawImage(im,0,0,w,h)}
+  g.globalAlpha=1;g.setTransform(1,0,0,1,0,0)}
+// ---------------------------------------------------------------- the grid
+function thumb(cv,e){const dpr=Math.min(2,devicePixelRatio||1),W=120,H=152;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');
+  const M=mats(e,'front'),[x0,y0,x1,y1]=bounds(e,'front',M),s=Math.min((W-16)/(x1-x0),(H-16)/(y1-y0))*dpr,ox=(W*dpr-(x1-x0)*s)/2-x0*s,oy=(H*dpr-8*dpr)-y1*s;
+  g.clearRect(0,0,cv.width,cv.height);g.strokeStyle='rgba(42,33,24,.25)';g.lineWidth=dpr;g.beginPath();g.moveTo(8*dpr,oy+e.views.front.ground*s);g.lineTo(cv.width-8*dpr,oy+e.views.front.ground*s);g.stroke();
+  drawChar(g,e,'front',[s,0,0,s,ox,oy],M)}
+const cards={};
+function buildHome(){const H=$('homeBody');H.innerHTML='';let grp=null,gridEl=null;
+  const groups={};for(const e of E)(groups[e.group]=groups[e.group]||[]).push(e);
+  for(const [name,list] of Object.entries(groups)){
+    const h=document.createElement('h2');h.textContent=name+' ';const sp=document.createElement('span');sp.textContent=list.length;h.appendChild(sp);H.appendChild(h);
+    gridEl=document.createElement('div');gridEl.className='grid';H.appendChild(gridEl);
+    for(const e of list){const c=document.createElement('div');c.className='card';c.tabIndex=0;c.setAttribute('role','button');
+      const cv=document.createElement('canvas');const nm=document.createElement('span');nm.textContent=e.name;nm.title=e.rid;const b=document.createElement('b');b.textContent='changed';
+      c.append(cv,nm,b);gridEl.appendChild(c);cards[e.key]={c,cv,b};
+      c.onclick=()=>openEd(e);c.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openEd(e)}}}}
+  refreshCards()}
+function refreshCards(){for(const e of E){const C=cards[e.key];if(!C)continue;thumb(C.cv,e);C.b.style.display=entryChanged(e)?'':'none'}}
+let thumbT=0;function refreshCardsSoon(){clearTimeout(thumbT);thumbT=setTimeout(refreshCards,300)}
+// ---------------------------------------------------------------- the editor
+let cur=null,vn='front',sel=null,mode='move',cam={s:1,x:0,y:0},swing=null;
+const cv=$('stage'),g=cv.getContext('2d');let W=0,H=0,dpr=1;
+function openEd(e){cur=e;vn='front';sel=null;$('home').style.display='none';$('ed').style.display='flex';$('edName').textContent=e.name;
+  const vb=$('views');vb.innerHTML='';const vs=Object.keys(e.views);
+  if(vs.length>1)for(const v of vs){const b=document.createElement('button');b.textContent=v[0].toUpperCase()+v.slice(1);b.dataset.v=v;if(v===vn)b.classList.add('on');
+    b.onclick=()=>{vn=v;sel=null;vb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));fit();list();form();draw()};vb.appendChild(b)}
+  $('viewBar').style.display=vs.length>1?'':'none';
+  resize();fit();list();form();draw();history.replaceState(null,'','#'+encodeURIComponent(e.key))}
+function closeEd(){cur=null;$('ed').style.display='none';$('home').style.display='flex';refreshCards();history.replaceState(null,'','#')}
+function resize(){const r=$('stageWrap').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;draw()}
+function fit(){if(!cur)return;const M=mats(cur,vn),[x0,y0,x1,y1]=bounds(cur,vn,M);const s=Math.min((W-120)/(x1-x0),(H-140)/(y1-y0));cam.s=Math.max(0.3,Math.min(8,s));cam.x=(x0+x1)/2;cam.y=(y0+y1)/2;draw()}
+const T=()=>[cam.s*dpr,0,0,cam.s*dpr,(W/2-cam.x*cam.s)*dpr,(H/2-cam.y*cam.s)*dpr];
+const toRig=(sx,sy)=>[(sx-W/2)/cam.s+cam.x,(sy-H/2)/cam.s+cam.y];
+let drawQ=0;function redrawSoon(){if(drawQ)return;drawQ=requestAnimationFrame(()=>{drawQ=0;if(cur)draw();else refreshCardsSoon()})}
+function draw(){if(!cur)return;const V=cur.views[vn];
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#efe9dd';g.fillRect(0,0,cv.width,cv.height);
+  const t=T();
+  // ground line and the origin (the root pivot: the hip)
+  g.strokeStyle='rgba(42,33,24,.35)';g.lineWidth=1.5*dpr;g.setLineDash([8*dpr,6*dpr]);g.beginPath();const gy=t[3]*V.ground+t[5];g.moveTo(0,gy);g.lineTo(cv.width,gy);g.stroke();g.setLineDash([]);
+  const M=mats(cur,vn,swing?{[swing.n]:swing.a}:null);
+  drawChar(g,cur,vn,t,M,sel&&mode!=='move'?null:null);
+  if(sel&&V.parts[sel]){const q=P(cur,vn,sel),[w,h]=sizeOf(q.img),X=mul(t,M[sel]);
+    // outline of the part
+    g.strokeStyle='#c4572e';g.lineWidth=2*dpr;g.setLineDash([5*dpr,4*dpr]);g.beginPath();
+    [[0,0],[w,0],[w,h],[0,h]].forEach(([u,v],i)=>{const [x,y]=ap(X,u,v);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke();g.setLineDash([]);
+    // where it hangs from its parent
+    if(q.parent&&M[q.parent]){const [ax,ay]=ap(X,q.pivot[0],q.pivot[1]);const PX=mul(t,M[q.parent]),pq=P(cur,vn,q.parent),[px,py]=ap(PX,pq.pivot[0],pq.pivot[1]);
+      g.strokeStyle='rgba(42,33,24,.5)';g.lineWidth=1.5*dpr;g.beginPath();g.moveTo(px,py);g.lineTo(ax,ay);g.stroke()}
+    // pivot: a ring with a cross
+    const [cx,cy]=ap(X,q.pivot[0],q.pivot[1]),R=(mode==='pivot'?9:7)*dpr;
+    g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='#c4572e';g.lineWidth=2.5*dpr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.stroke();
+    g.beginPath();g.moveTo(cx-R*1.6,cy);g.lineTo(cx+R*1.6,cy);g.moveTo(cx,cy-R*1.6);g.lineTo(cx,cy+R*1.6);g.stroke();
+    if(mode==='rotate'){g.strokeStyle='rgba(196,87,46,.5)';g.lineWidth=1.5*dpr;g.beginPath();g.arc(cx,cy,40*dpr,0,7);g.stroke()}
+  }
+}
+function hit(sx,sy){const [x,y]=toRig(sx,sy),M=mats(cur,vn),V=cur.views[vn],O=orderOf(cur,vn);
+  for(let i=O.length-1;i>=0;i--){const n=O[i],q=V.parts[n],[w,h]=sizeOf(q.img),[u0,v]=ap(inv(M[n]),x,y);
+    if(u0>=0&&v>=0&&u0<=w&&v<=h){const u=q.flip?w-u0:u0;if(alphaAt(q.img,u,v))return n}}
+  return null}
+// ---------------------------------------------------------------- pointer
+let drag=null;
+cv.addEventListener('pointerdown',ev=>{if(!cur)return;cv.setPointerCapture(ev.pointerId);const r=cv.getBoundingClientRect(),sx=ev.clientX-r.left,sy=ev.clientY-r.top;
+  // on the selected part's pivot ring in Pivot mode: drag the pivot
+  let n=null;
+  if(sel&&mode==='pivot'){const M=mats(cur,vn),q=P(cur,vn,sel),[px,py]=ap(M[sel],q.pivot[0],q.pivot[1]);const d=Math.hypot((px-cam.x)*cam.s+W/2-sx,(py-cam.y)*cam.s+H/2-sy);if(d<16)n=sel}
+  if(!n)n=hit(sx,sy);
+  if(n&&mode!=='move'&&sel&&n!==sel&&mode==='rotate'){n=sel}          // in Rotate, dragging anywhere turns the selected part
+  if(n){if(n!==sel){sel=n;list();form()}snap();const M=mats(cur,vn),q=P(cur,vn,n);
+    drag={kind:mode,n,sx,sy,q:JSON.parse(JSON.stringify(q)),M,start:toRig(sx,sy)};}
+  else if(sel&&mode==='rotate'){snap();const M=mats(cur,vn),q=P(cur,vn,sel);drag={kind:'rotate',n:sel,sx,sy,q:JSON.parse(JSON.stringify(q)),M,start:toRig(sx,sy)}}
+  else drag={kind:'pan',sx,sy,cx:cam.x,cy:cam.y,moved:false};
+  draw()});
+cv.addEventListener('pointermove',ev=>{if(!drag)return;const r=cv.getBoundingClientRect(),sx=ev.clientX-r.left,sy=ev.clientY-r.top;
+  if(drag.kind==='pan'){cam.x=drag.cx-(sx-drag.sx)/cam.s;cam.y=drag.cy-(sy-drag.sy)/cam.s;if(Math.abs(sx-drag.sx)+Math.abs(sy-drag.sy)>3)drag.moved=true;draw();return}
+  const [x,y]=toRig(sx,sy),dx=x-drag.start[0],dy=y-drag.start[1],q=drag.q,M=drag.M;
+  if(drag.kind==='move'){
+    // the move in the parent's own picture pixels
+    const A=q.parent&&M[q.parent]?M[q.parent]:[1,0,0,1,0,0],Ai=inv(A),lx=Ai[0]*dx+Ai[2]*dy,ly=Ai[1]*dx+Ai[3]*dy,a0=q.attach||[0,0];
+    setP(cur,vn,drag.n,{attach:[r1(a0[0]+lx),r1(a0[1]+ly)]})}
+  else if(drag.kind==='rotate'){const [px,py]=ap(M[drag.n],q.pivot[0],q.pivot[1]);
+    const a0=Math.atan2(drag.start[1]-py,drag.start[0]-px),a1=Math.atan2(y-py,x-px);let d=(a1-a0)/D2R;if(ev.shiftKey)d=Math.round(d/15)*15;
+    let r=q.r+d;r=((r+180)%360+360)%360-180;setP(cur,vn,drag.n,{r:r1(r)})}
+  else if(drag.kind==='pivot'){const Mi=inv(M[drag.n]),[u,v]=ap(Mi,x,y),[u0,v0]=ap(Mi,drag.start[0],drag.start[1]);movePivot(drag.n,q,[r1(q.pivot[0]+u-u0),r1(q.pivot[1]+v-v0)])}
+  form(true);draw()});
+const r1=v=>Math.round(v*10)/10;
+function endDrag(){if(drag&&drag.kind==='pan'&&!drag.moved){sel=null;list();form();draw()}
+  if(drag&&drag.kind!=='pan'){if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();updBtns();list()}drag=null}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('wheel',ev=>{ev.preventDefault();const r=cv.getBoundingClientRect(),sx=ev.clientX-r.left,sy=ev.clientY-r.top,[x,y]=toRig(sx,sy);
+  cam.s=Math.max(0.3,Math.min(12,cam.s*Math.exp(-ev.deltaY*0.0015)));cam.x=x-(sx-W/2)/cam.s;cam.y=y-(sy-H/2)/cam.s;draw()},{passive:false});
+// a new pivot keeps the part where it is: attach' = attach + R(r)(pivot' - pivot)
+function movePivot(n,q,np){const a=q.r*D2R,c=Math.cos(a),s=Math.sin(a),dx=np[0]-q.pivot[0],dy=np[1]-q.pivot[1],a0=q.attach||[0,0];
+  setP(cur,vn,n,{pivot:np,attach:[r1(a0[0]+c*dx-s*dy),r1(a0[1]+s*dx+c*dy)]})}
+// ---------------------------------------------------------------- side panel
+function depthOf(V,n){let d=0,p=V.parts[n].parent;while(p&&V.parts[p]){d++;p=V.parts[p].parent}return d}
+function list(){const L=$('plist');L.innerHTML='';if(!cur)return;const V=cur.views[vn];
+  const kids={};for(const n in V.parts){const p=V.parts[n].parent&&V.parts[V.parts[n].parent]?V.parts[n].parent:'';(kids[p]=kids[p]||[]).push(n)}
+  const walk=(p,d)=>{for(const n of (kids[p]||[])){const b=document.createElement('button');b.style.paddingLeft=(8+d*16)+'px';b.textContent=n.replace(/_/g,' ');
+      if(n===sel)b.classList.add('on');if(changed(cur,vn,n)||REPL[V.parts[n].img])b.classList.add('chg');
+      if(V.parts[n].flip){const i=document.createElement('i');i.textContent='mirrored';b.appendChild(i)}
+      b.onclick=()=>{sel=n;list();form();draw()};L.appendChild(b);walk(n,d+1)}};
+  walk('',0)}
+function form(live){const F=$('pform');if(!cur||!sel){if(!live)F.innerHTML='<p class="note">Pick a part on the character or in the list.<br><br><b>Move</b> drags the part where it hangs on its parent. <b>Rotate</b> turns it about its pivot (hold Shift for 15° steps). <b>Pivot</b> moves the point it turns about, and the part stays put.</p><div class="acts"><button class="btn sm" id="bResetC">Reset this character</button></div>',bindReset();return}
+  const q=P(cur,vn,sel),a=q.attach||[0,0];
+  if(live&&$('fAx')){$('fAx').value=a[0];$('fAy').value=a[1];$('fR').value=q.r;$('fRs').value=q.r;$('fPx').value=q.pivot[0];$('fPy').value=q.pivot[1];return}
+  F.innerHTML='<h3 style="text-transform:capitalize">'+sel.replace(/_/g,' ')+'</h3>'+
+   '<div class="fld"><label>Position</label><input type="number" step="0.5" id="fAx" aria-label="x"><input type="number" step="0.5" id="fAy" aria-label="y"></div>'+
+   '<div class="fld"><label>Rotation</label><input type="number" step="1" id="fR" aria-label="degrees"><span class="note">degrees</span><span></span><input type="range" min="-180" max="180" step="1" id="fRs" aria-label="rotation"></div>'+
+   '<div class="fld"><label>Pivot</label><input type="number" step="0.5" id="fPx" aria-label="pivot x"><input type="number" step="0.5" id="fPy" aria-label="pivot y"></div>'+
+   '<div class="fld"><label>Layer</label><div style="grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap">'+(q.parent?'<div class="seg" id="lay"><button data-l="behind">Behind '+esc(q.parent.replace(/_/g,' '))+'</button><button data-l="front">In front</button></div>':'')+'<button class="btn sm" id="bBack1" title="One layer back">Back</button><button class="btn sm" id="bFwd1" title="One layer forward">Forward</button></div></div>'+
+   '<p class="note">'+(q.parent?'Position is where its pivot sits on the '+q.parent.replace(/_/g,' ')+' picture, in that picture\'s pixels.':'This is the root part: the whole character hangs from it.')+' Arrow keys nudge the part (Shift: 5 px).</p>'+
+   '<div class="acts"><button class="btn sm" id="bSwing">Test the pivot</button><button class="btn sm" id="bResetP">Reset part</button><button class="btn sm" id="bResetC">Reset character</button></div>';
+  form(true);
+  const num=(id,fn)=>{$(id).addEventListener('change',()=>{snap();fn(+$(id).value);updBtns();list();draw()})};
+  num('fAx',v=>setP(cur,vn,sel,{attach:[v,(P(cur,vn,sel).attach||[0,0])[1]]}));
+  num('fAy',v=>setP(cur,vn,sel,{attach:[(P(cur,vn,sel).attach||[0,0])[0],v]}));
+  num('fR',v=>{setP(cur,vn,sel,{r:v});$('fRs').value=v});
+  $('fRs').addEventListener('pointerdown',()=>snap());
+  $('fRs').addEventListener('input',()=>{setP(cur,vn,sel,{r:+$('fRs').value});$('fR').value=$('fRs').value;draw()});
+  $('fRs').addEventListener('change',()=>{updBtns();list()});
+  num('fPx',v=>{const q=P(cur,vn,sel);movePivot(sel,q,[v,q.pivot[1]])});
+  num('fPy',v=>{const q=P(cur,vn,sel);movePivot(sel,q,[q.pivot[0],v])});
+  layerUI();
+  $('bSwing').onclick=()=>{const n=sel,t0=performance.now();const step=t=>{const u=(t-t0)/1600;if(u>=1||!cur){swing=null;draw();return}swing={n,a:28*Math.sin(u*Math.PI*4)*Math.sin(u*Math.PI)};draw();requestAnimationFrame(step)};requestAnimationFrame(step)};
+  $('bResetP').onclick=()=>{snap();const v=edits[cur.key]&&edits[cur.key][vn];if(v){delete v[sel];setP(cur,vn,sel,{})}updBtns();list();form();draw()};
+  bindReset()}
+function layerUI(){const q=P(cur,vn,sel),O=orderOf(cur,vn),i=O.indexOf(sel);
+  const L=$('lay');if(L){const front=O.indexOf(q.parent)<i;L.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',(b.dataset.l==='front')===front);
+    b.onclick=()=>{const O2=orderOf(cur,vn).filter(n=>n!==sel),pi=O2.indexOf(q.parent);if(pi<0)return;snap();O2.splice(b.dataset.l==='front'?pi+1:pi,0,sel);setOrder(cur,vn,O2);updBtns();list();layerUI();draw()}})}
+  $('bBack1').disabled=i<=0;$('bFwd1').disabled=i>=O.length-1;
+  const step=d=>{const O2=orderOf(cur,vn).slice(),j=O2.indexOf(sel),k=j+d;if(k<0||k>=O2.length)return;snap();[O2[j],O2[k]]=[O2[k],O2[j]];setOrder(cur,vn,O2);updBtns();list();layerUI();draw()};
+  $('bBack1').onclick=()=>step(-1);$('bFwd1').onclick=()=>step(1)}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bindReset(){const b=$('bResetC');if(b)b.onclick=()=>{if(!edits[cur.key])return toast('Nothing to reset on this character.');snap();delete edits[cur.key];store();updBtns();list();form();draw();toast('Back to the way the game has it.')}}
+// ---------------------------------------------------------------- keys, undo
+document.addEventListener('keydown',ev=>{if(!cur||ev.target.tagName==='INPUT')return;
+  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();ev.shiftKey?doRedo():doUndo();return}
+  if(sel&&ev.key.startsWith('Arrow')){ev.preventDefault();const st=ev.shiftKey?5:0.5,d={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[ev.key];
+    snap();const q=P(cur,vn,sel),M=mats(cur,vn),A=q.parent&&M[q.parent]?M[q.parent]:[1,0,0,1,0,0],Ai=inv(A),a0=q.attach||[0,0];
+    setP(cur,vn,sel,{attach:[r1(a0[0]+Ai[0]*d[0]+Ai[2]*d[1]),r1(a0[1]+Ai[1]*d[0]+Ai[3]*d[1])]});form(true);list();draw();updBtns()}
+  if(ev.key==='Escape'){sel=null;list();form();draw()}
+  if(ev.key==='m')setMode('move');if(ev.key==='r')setMode('rotate');if(ev.key==='p')setMode('pivot')});
+function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(edits));edits=JSON.parse(undo.pop());store();updBtns();list();form();draw()}
+function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(edits));edits=JSON.parse(redo.pop());store();updBtns();list();form();draw()}
+function updBtns(){$('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length}
+$('bUndo').onclick=doUndo;$('bRedo').onclick=doRedo;
+function setMode(m){mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('hint').textContent={move:'Move: drag a part to where it hangs on its parent.',rotate:'Rotate: drag to turn the picked part about its pivot. Shift snaps to 15°.',pivot:'Pivot: drag the ring to move the point the part turns about. The part stays put.'}[m];draw()}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('zIn').onclick=()=>{cam.s=Math.min(12,cam.s*1.25);draw()};$('zOut').onclick=()=>{cam.s=Math.max(0.3,cam.s/1.25);draw()};$('zFit').onclick=fit;
+$('bBack').onclick=closeEd;
+addEventListener('resize',()=>{if(cur)resize()});
+let toastT=0;function toast(m,bad){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',bad?7000:4500)}
+// ---------------------------------------------------------------- Update parts: the newest pictures from the owner's folder
+function filesOf(e){const s=new Set();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))s.add(p.img);return [...s]}
+function b64ToBlob(uri){const [h,b]=uri.split(',');const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}
+function readSize(uri){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([im.naturalWidth,im.naturalHeight]);im.onerror=no;im.src=uri})}
+async function takePicture(e,f,uri){const [w,h]=await readSize(uri),[ow,oh]=sizeOf(f);
+  if(!REPL[f]&&uri===RT_DATA.imgs[f])return false;
+  if(REPL[f]&&REPL[f].uri===uri)return false;
+  REPL[f]={uri,w,h};delete IMG[f];delete ALPHA[f];
+  // a new size: keep the picture's bottom centre where it was (its pivot and its children's attach points shift with it)
+  const dx=(w-ow)/2,dy=h-oh;
+  if(dx||dy)for(const [vname,V] of Object.entries(e.views))for(const [n,p] of Object.entries(V.parts))if(p.img===f){
+    const q=P(e,vname,n);setP(e,vname,n,{pivot:[q.pivot[0]+dx,q.pivot[1]+dy]});
+    for(const [cn,c] of Object.entries(V.parts))if(c.parent===n){const cq=P(e,vname,cn);if(cq.attach)setP(e,vname,cn,{attach:[cq.attach[0]+(p.flip?dx:dx),cq.attach[1]+dy]})}}
+  return true}
+let DESK=null;try{if(window.claude&&claude.use)claude.use('desktop').then(d=>{DESK=d}).catch(()=>{})}catch(e){}
+$('bUpdate').onclick=async()=>{if(!cur)return;const e=cur,files=filesOf(e);
+  if(DESK&&DESK.fs){let n=0,miss=0;snap();
+    for(const f of files){try{const b=await DESK.fs.readFile(ROOT+f,'base64');if(await takePicture(e,f,'data:image/png;base64,'+b))n++}catch(err){miss++}}
+    afterUpdate(e,n,miss);return}
+  $('dUpdText').textContent='Choose '+e.name+'\'s parts folder (or the KissMeFool folder: only this character\'s pictures are taken). Or pick the pictures themselves from that folder.';
+  $('dUpdPath').textContent='Folder: KissMeFool/characters/'+files[0].replace(/\/[^/]+$/,'/');
+  $('dUpd').showModal()};
+$('dUpdClose').onclick=()=>$('dUpd').close();
+$('dUpdPick').onclick=()=>$('fPick').click();$('dUpdDir').onclick=()=>$('fDir').click();
+$('fDir').onchange=ev=>takeFiles(ev,true);$('fPick').onchange=ev=>takeFiles(ev,false);
+async function takeFiles(ev,dir){const e=cur,files=filesOf(e),byName={};for(const f of files)(byName[f.split('/').pop()]=byName[f.split('/').pop()]||[]).push(f);
+  let n=0,skip=0;snap();
+  for(const file of ev.target.files){if(!/\.png$/i.test(file.name))continue;let hits=byName[file.name];
+    if(dir&&hits){const rp=file.webkitRelativePath||file.name,seg=rp.split('/');
+      // from a folder: the path must end the way the part's own path does (its folder and file), or be the parts folder itself
+      hits=hits.filter(f=>f.endsWith(rp)||rp.endsWith(f.split('/').slice(-3).join('/'))||(seg.length===2&&f.endsWith('/'+rp))||(seg.length===2&&f.split('/').slice(-3,-2)[0]===seg[0]));if(!hits.length)hits=null}
+    if(!hits){if(!dir||byName[file.name])skip++;continue}
+    const uri=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});
+    for(const f of hits)if(await takePicture(e,f,uri))n++}
+  ev.target.value='';$('dUpd').close();afterUpdate(e,n,skip)}
+function afterUpdate(e,n,miss){if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();updBtns();list();form();draw();
+  toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+'.'+(miss?' '+miss+' did not match a part.':'')+' Press Save to send them to the game.'):(miss?'None of those matched this character\'s parts.':'Already up to date.'),!n&&miss)}
+// ---------------------------------------------------------------- Save
+let DB=null,AS=null;
+try{if(window.claude&&claude.use){claude.use('db').then(d=>{DB=d}).catch(()=>{});claude.use('assets').then(a=>{AS=a}).catch(()=>{})}}catch(e){}
+function payload(images){const chars={};for(const k in edits){const e=BYKEY[k];if(!e)continue;chars[k]={name:e.name,rid:e.rid,views:edits[k]}}
+  return {what:'The Scribble character parts',format:1,made:new Date().toISOString(),chars,images,
+    summary:{characters:Object.keys(chars).length,parts:Object.values(edits).reduce((a,v)=>a+Object.values(v).reduce((b,x)=>b+Object.keys(x).filter(k=>k!=='__order').length+(x.__order?1:0),0),0),pictures:Object.keys(images).length}}}
+async function save(){const btns=[$('bSave'),$('bSaveH')];btns.forEach(b=>b.disabled=true);
+  try{
+    const images={};
+    for(const f in REPL){if(AS){const r=await AS.upload(b64ToBlob(REPL[f].uri));images[f]={asset:r.id||r.opaque_id||r,url:r.url||'',w:REPL[f].w,h:REPL[f].h}}else images[f]={w:REPL[f].w,h:REPL[f].h,uri:REPL[f].uri}}
+    const L=payload(images),s=L.summary;
+    if(!DB){const blob=new Blob([JSON.stringify(L)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scribble-parts.json';a.click();
+      toast('Saved as a file (scribble-parts.json). Give it to Claude and it goes in the game.');return}
+    await DB.doc('rigedits/latest').set({data:JSON.stringify(L),summary:s,savedAt:L.made});
+    toast('Saved ✓ '+s.parts+' part change'+(s.parts===1?'':'s')+(s.pictures?' and '+s.pictures+' new picture'+(s.pictures===1?'':'s'):'')+'. Tell Claude “put my parts in the game” and it goes in.');
+    $('saved').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  }catch(err){toast('Could not save: '+(err&&err.message||err),true)}
+  finally{btns.forEach(b=>b.disabled=false)}}
+$('bSave').onclick=save;$('bSaveH').onclick=save;
+// ---------------------------------------------------------------- start
+buildHome();updBtns();store();
+{const k=decodeURIComponent(location.hash.slice(1));if(BYKEY[k])openEd(BYKEY[k])}
+window.RT={mats,P,edits:()=>edits,openEd,hit,setMode,payload,REPL,cam:()=>cam,sel:()=>sel};
+</script>
+</body>
+</html>

@@ -224,8 +224,8 @@ const FGROUP={lampA:'lamps',lampB:'lamps',lampC:'lamps',hydrant:'hydrants',trash
   meter:'meters',kiosk:'meters',rack:'racks',bike:'racks',cone:'works',barr:'works',vent:'works',subway:'subway'};
 const GROUPS=[['trees','Trees','#6f8f4e'],['lamps','Lamps','#e2a72e'],['hydrants','Hydrants','#c4572e'],['bins','Bins','#5f8a7a'],['boxes','Mail & news boxes','#3f6aa0'],['meters','Meters & pay stations','#7a8c8c'],
   ['racks','Bikes & racks','#8a7f70'],['works','Cones, barriers & vents','#e07b39'],['subway','Subway entrance','#2f7d4f'],['signs','Signs & signals','#b33a3a'],['fences','Fences','#7b5a3a'],['art','Murals & stickers','#9b59b6'],
-  ['special','Special buildings','#c99a5b'],['people','People','#2a2118'],['birds','Birds','#4a90a4'],['start','Scribble start','#c4572e'],['pins','Note pins','#c4572e'],['bldg','Buildings (locked)','#cdbfa6']];
-const CHIP={boxes:'Mail & news',meters:'Meters',works:'Cones & vents',subway:'Subway',signs:'Signs',art:'Murals & stickers',special:'Special buildings',start:'Start',pins:'Pins',bldg:'Buildings'};
+  ['ground','Crosswalks & chalk','#8c8c8c'],['special','Special buildings','#c99a5b'],['people','People','#2a2118'],['birds','Birds','#4a90a4'],['start','Scribble start','#c4572e'],['pins','Note pins','#c4572e'],['bldg','Buildings (locked)','#cdbfa6']];
+const CHIP={boxes:'Mail & news',meters:'Meters',works:'Cones & vents',subway:'Subway',signs:'Signs',art:'Murals & stickers',ground:'Crosswalks & chalk',special:'Special buildings',start:'Start',pins:'Pins',bldg:'Buildings'};
 const GCOL=Object.fromEntries(GROUPS.map(g=>[g[0],g[2]])), GNAME=Object.fromEntries(GROUPS.map(g=>[g[0],g[1]]));
 const SPECIAL_NAME={school:'school',church:'church',fdny:'firehouse',factory:'factory'};
 const num=s=>parseInt(String(s).replace(/\D/g,''))||0;
@@ -234,6 +234,12 @@ const CH_KEYS=keysOf('c:'), BIRD_KEYS=keysOf('b:'), G_KEYS=keysOf('g:'), M_KEYS=
 const chName=v=>DATA.names[+v.slice(1)]||('character '+v.slice(1));
 const birdName=v=>DATA.bird_names[v]||('bird '+v.slice(1));
 const gName=v=>(DATA.sticker_names[v]||('sticker '+v.slice(1)));
+const K_KEYS=keysOf('k:'), kName=v=>((DATA.chalk_names||[])[+v.slice(1)]||('drawing '+v.slice(1))).replace(/_/g,' ');
+const CROSS_T={a:{span:2*K.RD_HALF_A,n:8,name:'crosswalk across an avenue'},s:{span:2*K.RD_HALF_S,n:5,name:'crosswalk across a street'}};
+function crossFix(it){if(it.src!=='cross')return;const T=CROSS_T[it.v]||CROSS_T.a;it.span=T.span;it.n=T.n;if(!it.len)it.len=1.8;
+  // a crosswalk snaps across the nearest road: its middle on the road's centre line
+  if(it.v==='a'){let b=null;for(const a of K.AVE)if(b===null||Math.abs(it.x-a)<Math.abs(it.x-b))b=a;if(b!==null&&Math.abs(it.x-b)<4)it.x=R3(b)}
+  else{let b=null;for(const q of K.SZ)if(b===null||Math.abs(it.z-q)<Math.abs(it.z-b))b=q;if(b!==null&&Math.abs(it.z-b)<4)it.z=R3(b)}}
 
 // what an item is: its group, a name, its picture, how tall to draw it (game units), where it belongs
 function info(it){
@@ -250,6 +256,8 @@ function info(it){
   if(s==='graf')return {g:'art',name:'sticker: '+gName(v),icon:'g:'+v.slice(1),h:0,zone:it.on?'any':'wall'};
   if(s==='special')return {g:'special',name:SPECIAL_NAME[v]||v,icon:'x:'+v,h:0,zone:'any'};
   if(s==='fence')return {g:'fences',name:'fence (style '+num(v)+')',icon:'fe:'+v,h:0,zone:'any'};
+  if(s==='chalk')return {g:'ground',name:'chalk: '+kName(v),icon:'k:'+v.slice(1),h:0,zone:'walk'};
+  if(s==='cross')return {g:'ground',name:(CROSS_T[v]||CROSS_T.a).name,icon:'cw:'+v,h:0,zone:'road'};
   return {g:'works',name:String(v),icon:null,h:1,zone:'any'};
 }
 function variants(it){
@@ -262,6 +270,8 @@ function variants(it){
   if(s==='graf')return G_KEYS.map(k=>['g'+k,gName('g'+k),'g:'+k]);
   if(s==='mural')return M_KEYS.map(k=>['m'+k,'wall painting '+k,'m:'+k]);
   if(s==='fence')return FE_KEYS.map(k=>[k,'style '+num(k),'fe:'+k]);
+  if(s==='chalk')return K_KEYS.map(k=>['k'+k,kName('k'+k),'k:'+k]);
+  if(s==='cross')return [['a',CROSS_T.a.name,'cw:a'],['s',CROSS_T.s.name,'cw:s']];
   return [];
 }
 
@@ -269,6 +279,8 @@ function variants(it){
 const IMG={};
 function pic(k){if(!k||!ICON[k])return null;let im=IMG[k];if(!im){im=new Image();im.onload=()=>dirty();im.src=ICON[k].uri;IMG[k]=im}return im.complete&&im.naturalWidth?im:null}
 ICON.start={uri:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M32 4l7.6 17.4L58 23l-14 12.6L48 54 32 44.4 16 54l4-18.4L6 23l18.4-1.6z" fill="#e2a72e" stroke="#2a2118" stroke-width="4" stroke-linejoin="round"/><path d="M22 34c4-6 8 4 12-2s6 2 8-2" fill="none" stroke="#2a2118" stroke-width="3" stroke-linecap="round"/></svg>'),w:64,h:64};
+{const bars=(vert)=>{let b='';for(let k=0;k<(vert?5:4);k++)b+=vert?'<rect x="'+(8+k*10)+'" y="10" width="6" height="44" fill="#fff" stroke="#2a2118" stroke-width="2.5"/>':'<rect x="10" y="'+(10+k*12)+'" width="44" height="7" fill="#fff" stroke="#2a2118" stroke-width="2.5"/>';return b};
+  for(const [k,vert] of [['a',true],['s',false]])ICON['cw:'+k]={uri:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="6" fill="#8d877d"/>'+bars(vert)+'</svg>'),w:64,h:64}}
 const iconKey=it=>info(it).icon;
 
 // ---------------------------------------------------------------- the starting items: the game as it is now
@@ -277,7 +289,7 @@ for(const it of DATA.items)BASE.push(Object.assign({},it));
 DATA.fences.forEach((f,i)=>BASE.push({id:'fence:'+i,src:'fence',v:f[0],x:R3((f[1]+f[3])/2),z:R3((f[2]+f[4])/2),hx:R3((f[3]-f[1])/2),hz:R3((f[4]-f[2])/2)}));
 for(const b of BASE){if(b.size==null)b.size=100;b.face=b.face||'';b.note=b.note||''}
 const BASEBY=Object.fromEntries(BASE.map(b=>[b.id,b]));
-const FIELDS=['x','z','v','size','face','note','wall','hx','hz','flip'];
+const FIELDS=['x','z','v','size','face','note','wall','hx','hz','flip','up'];
 
 // ---------------------------------------------------------------- state = the base plus changes; undo keeps change sets
 let items=[], pins=[], seq=1, sel=null;           // sel: {t:'item',it} | {t:'pin',p} | {t:'lot',i}
@@ -290,7 +302,7 @@ function build(st){
   if(sel&&sel.t==='item'){const f=items.find(i=>i.id===sel.it.id);sel=f?{t:'item',it:f}:null}
   if(sel&&sel.t==='pin'){const f=pins.find(p=>p.n===sel.p.n);sel=f?{t:'pin',p:f}:null}
 }
-const same=(a,b,f)=>f==='flip'?!!a===!!b:(f==='x'||f==='z'||f==='hx'||f==='hz')?Math.abs((a||0)-(b||0))<0.0005:f==='wall'?(a==null?null:a)===(b==null?null:b):a===b;
+const same=(a,b,f)=>f==='flip'?!!a===!!b:f==='up'?Math.abs((a||0)-(b||0))<0.0005:(f==='x'||f==='z'||f==='hx'||f==='hz')?Math.abs((a||0)-(b||0))<0.0005:f==='wall'?(a==null?null:a)===(b==null?null:b):a===b;
 function clean(it){const o={};for(const k in it)if(it[k]!==undefined&&k[0]!=='_')o[k]=it[k];return o}
 function state(){
   const st={ov:{},del:[],add:[],pins:pins.map(p=>({n:p.n,x:p.x,z:p.z,text:p.text||''})),seq};
@@ -354,6 +366,7 @@ function problem(it){
   if(I.zone==='wall')return it.wall==null?'not on a wall. Wall art needs a wall: drag it close to the side of a building and it will stick.':null;
   if(I.zone==='any')return null;
   const zn=zoneAt(it.x,it.z);
+  if(I.zone==='road')return zn.t==='road'?null:'not on a road. A crosswalk is painted across a road: drag it onto one and it lines up with it.';
   if(zn.t==='road'&&I.zone!=='ride')return 'in the road ('+zn.name+'). It stays where you put it, but it probably belongs on the sidewalk.';
   if(zn.t==='building')return 'inside '+zn.name+'. It stays where you put it, but nobody will see it in there.';
   return null;
@@ -436,6 +449,11 @@ function geom(it){
   if(it.src==='special'){const b=BASEBY[it.id]||it,dx=it.x-b.x,dz=it.z-b.z;let r;
     if(it.rect)r=[it.rect[0]+dx,it.rect[2]+dz,it.rect[1]+dx,it.rect[3]+dz];else{const L=LOTS[it.lot]||[it.x,it.z,10,10];r=[it.x-L[2]/2,it.z-L[3]/2,it.x+L[2]/2,it.z+L[3]/2]}
     const a=W2S(r[0],r[1]),c=W2S(r[2],r[3]);return {rect:[a[0],a[1],c[0]-a[0],c[1]-a[1]],x:a[0],y:a[1],w:c[0]-a[0],h:c[1]-a[1],ax:p[0],ay:p[1]}}
+  if(it.src==='chalk'){const w=(it.w||1)*sc,h=(it.h||1)*sc,ux=Math.cos(it.up||0),uz=Math.sin(it.up||0),rx=-uz,rz=ux,c=[];
+    for(const [a,b] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])c.push(W2S(it.x+a*w*rx+b*h*ux,it.z+a*w*rz+b*h*uz));
+    const xs=c.map(q=>q[0]),ys=c.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys);return {chalk:1,x:x0-2,y:y0-2,w:Math.max(...xs)-x0+4,h:Math.max(...ys)-y0+4,ax:p[0],ay:p[1],mid:1}}
+  if(it.src==='cross'){const T=CROSS_T[it.v]||CROSS_T.a,sp=it.span||T.span,ln=it.len||1.8,hx=it.v==='a'?sp/2:ln/2,hz=it.v==='a'?ln/2:sp/2,a=W2S(it.x-hx,it.z-hz),b=W2S(it.x+hx,it.z+hz);
+    return {cross:1,x:Math.min(a[0],b[0])-2,y:Math.min(a[1],b[1])-2,w:Math.abs(b[0]-a[0])+4,h:Math.abs(b[1]-a[1])+4,ax:p[0],ay:p[1],mid:1}}
   const ic=ICON[iconKey(it)]||{w:1,h:1};
   if(it.src==='mural'||it.src==='graf'){
     const wpx=clamp((it.w||2)*cam.z*sc,it.src==='mural'?28:14,it.src==='mural'?420:160), hpx=wpx*ic.h/ic.w;
@@ -447,7 +465,7 @@ function geom(it){
 }
 function visible(it){return !hidden.has(info(it).g)}
 function matches(it){if(!query)return true;const I=info(it);return (I.name+' '+GNAME[I.g]+' '+it.id+' '+it.v+' '+(it.note||'')).toLowerCase().includes(query)}
-const order=it=>it.src==='special'?-1e6+it.z:it.src==='fence'?-5e5+it.z:it.src==='mural'||it.src==='graf'?-2e5+it.z:it.z;
+const order=it=>it.src==='cross'?-2e6+it.z:it.src==='chalk'?-1.5e6+it.z:it.src==='special'?-1e6+it.z:it.src==='fence'?-5e5+it.z:it.src==='mural'||it.src==='graf'?-2e5+it.z:it.z;
 let drawList=[];
 function draw(){need=false;ctx.setTransform(1,0,0,1,0,0);paint(ctx,DPR,true)}
 function paint(g,dpr,live){
@@ -483,6 +501,19 @@ function drawItem(g,it,isSel,live){
   }else if(G.rect){
     const r=G.rect;g.fillStyle='rgba(226,167,46,.3)';g.fillRect(r[0],r[1],r[2],r[3]);g.strokeStyle=isSel?'#c4572e':'#2a2118';g.lineWidth=isSel?4:2.5;g.strokeRect(r[0],r[1],r[2],r[3]);
     const im=pic(I.icon);if(im){const s=Math.min(Math.abs(r[2])*0.9/im.width,Math.abs(r[3])*0.9/im.height,180/im.width);const w=im.width*s,h=im.height*s,x0=r[0]+r[2]/2-w/2,y0=r[1]+r[3]/2-h/2;if(it.flip){g.save();g.translate(x0+w,y0);g.scale(-1,1);g.drawImage(im,0,0,w,h);g.restore()}else g.drawImage(im,x0,y0,w,h)}
+  }else if(G.chalk){
+    const im=pic(iconKey(it)),sc=(it.size||100)/100,w=(it.w||1)*sc,h=(it.h||1)*sc,ux=Math.cos(it.up||0),uz=Math.sin(it.up||0),S0=W2S(it.x,it.z),Sr=W2S(it.x-uz,it.z+ux),Su=W2S(it.x+ux,it.z+uz);
+    const rx=Sr[0]-S0[0],ry=Sr[1]-S0[1],vx=Su[0]-S0[0],vy=Su[1]-S0[1];
+    if(im){const iw=im.width,ih=im.height;g.save();g.transform(rx*w/iw,ry*w/iw,-vx*h/ih,-vy*h/ih,S0[0]-0.5*w*rx+0.5*h*vx,S0[1]-0.5*w*ry+0.5*h*vy);g.globalAlpha*=0.9;g.drawImage(im,0,0,iw,ih);g.restore()}
+    if(isSel){g.strokeStyle='#c4572e';g.lineWidth=2.5;g.setLineDash([5,4]);g.beginPath();
+      [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].forEach(([a,b],i)=>{const q=[S0[0]+a*w*rx+b*h*vx,S0[1]+a*w*ry+b*h*vy];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.stroke();g.setLineDash([]);
+      const t=[S0[0]+0.62*h*vx,S0[1]+0.62*h*vy];g.fillStyle='#c4572e';g.beginPath();g.arc(t[0],t[1],4,0,7);g.fill()}
+  }else if(G.cross){
+    const T=CROSS_T[it.v]||CROSS_T.a,sp=it.span||T.span,ln=it.len||1.8,n=it.n||T.n,pp=(sp-0.6)/(n-1);
+    g.lineWidth=1;g.strokeStyle='#2a2118';g.fillStyle='#ffffff';
+    for(let k=0;k<n;k++){const o=-sp/2+0.3+k*pp,a=it.v==='a'?W2S(it.x+o-0.3,it.z-ln/2):W2S(it.x-ln/2,it.z+o-0.3),b=it.v==='a'?W2S(it.x+o+0.3,it.z+ln/2):W2S(it.x+ln/2,it.z+o+0.3);
+      const x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]),ww=Math.max(1.5,Math.abs(b[0]-a[0])),hh=Math.max(1.5,Math.abs(b[1]-a[1]));g.fillRect(x0,y0,ww,hh);if(cam.z>4)g.strokeRect(x0,y0,ww,hh)}
+    if(isSel){g.strokeStyle='#c4572e';g.lineWidth=2.5;g.setLineDash([5,4]);g.strokeRect(G.x,G.y,G.w,G.h);g.setLineDash([])}
   }else if(G.dot){
     g.fillStyle=GCOL[I.g]||'#888';g.strokeStyle='#2a2118';g.lineWidth=1.5;g.beginPath();g.arc(G.ax,G.ay,G.dot,0,7);g.fill();g.stroke();
   }else{
@@ -524,6 +555,7 @@ function hit(sx,sy){
 
 // ---------------------------------------------------------------- wall art sticks to the nearest blank wall
 function snapWall(it){
+  if(it.src==='cross')return crossFix(it);
   if((it.src!=='graf'&&it.src!=='mural')||it.on)return;
   let best=null,bd=1e9;
   WALLS.forEach((w,i)=>{const a=w.axis===0?it.x:it.z,c=w.axis===0?it.z:it.x,d=Math.hypot(clamp(a,w.a0,w.a1)-a,c-w.c);if(d<bd){bd=d;best=i}});
@@ -593,9 +625,10 @@ function panel(){
     if(it.src==='special')h+='<p class="muted" style="margin-top:16px">A special building can be dragged to show where you want it. That is passed on as a note: the building is not moved automatically.</p>';
     if(it.src==='fence')h+='<p class="muted" style="margin-top:16px">Fence changes are passed on as notes for whoever builds the game.</p>';
     if(vs.length>1)h+='<label class="f">Style</label><div class="vgrid" id="vgrid">'+vs.map(([k,n,ik])=>'<button class="vb'+(k===it.v?' on':'')+'" data-v="'+k+'" title="'+esc(n)+'">'+imgTag(ik,n)+'</button>').join('')+'</div>';
-    if(it.src!=='special'&&it.src!=='start'){
+    if(it.src!=='special'&&it.src!=='start'&&it.src!=='cross'){
       h+='<label class="f" for="szR">Size</label><div class="row"><input type="range" id="szR" min="25" max="300" step="5" value="'+(it.size||100)+'"><input type="number" id="szN" min="10" max="500" value="'+(it.size||100)+'"><span>%</span></div>';
-      h+='<label class="f" for="faceS">'+(it.src==='fence'?'Direction':'Facing')+'</label><select id="faceS">'+(it.src==='fence'?[['','as the game has it'],['turn','turned a quarter turn']]:FACES).map(([k,n])=>'<option value="'+k+'"'+(k===(it.face||'')?' selected':'')+'>'+n+'</option>').join('')+'</select>';
+      if(it.src==='chalk')h+='<label class="f" for="upN">Turn</label><div class="row"><input type="number" id="upN" step="5" style="width:96px" value="'+Math.round(((it.up||0)*180/Math.PI+450)%360)+'"> degrees (0 = reads from the south)</div>';
+      else if(it.src!=='cross')h+='<label class="f" for="faceS">'+(it.src==='fence'?'Direction':'Facing')+'</label><select id="faceS">'+(it.src==='fence'?[['','as the game has it'],['turn','turned a quarter turn']]:FACES).map(([k,n])=>'<option value="'+k+'"'+(k===(it.face||'')?' selected':'')+'>'+n+'</option>').join('')+'</select>';
     }
     h+='<label class="f" for="noteT">Note for this item</label><textarea id="noteT" placeholder="e.g. make this one a bit taller">'+esc(it.note||'')+'</textarea>';
     h+='<div class="acts"><button class="btn" id="aDup" title="Ctrl+D">Duplicate</button><button class="btn" id="aDel" title="Delete key">Delete</button>'+(b&&(moved(it)||it.v!==b.v||it.size!==b.size||it.face!==b.face)?'<button class="btn" id="aBack" title="Back to where and how the game has it">Put back</button>':'')+'</div>';
@@ -626,6 +659,7 @@ function panel(){
     let s1=false;const setSz=v=>{if(!s1){snap();s1=true}it.size=clamp(Math.round(+v||100),10,500);$('szR').value=it.size;$('szN').value=it.size;snapWall(it);changedSoft()};
     on('szR','input',e=>setSz(e.target.value));on('szN','change',e=>{setSz(e.target.value);s1=false});on('szR','change',()=>{s1=false;changed(true)});
     on('faceS','change',e=>{snap();it.face=e.target.value;changed()});
+    on('upN','change',e=>{snap();it.up=Math.round(((+e.target.value||0)-90)*Math.PI/180*1e4)/1e4;changed()});
     let s2=false;on('noteT','input',e=>{if(!s2){snap();s2=true}it.note=e.target.value;changedSoft()});on('noteT','change',()=>{s2=false;counts()});
     on('aDup','click',duplicate);on('aDel','click',remove);
     on('aBack','click',()=>{const b=BASEBY[it.id];snap();for(const f of FIELDS)if(f!=='note')it[f]=b[f];changed()});
@@ -656,7 +690,7 @@ function selBar(){
   $('mDup').style.display=isItem&&it.src!=='start'&&it.src!=='special'?'':'none';
   menuLabels();
   $('mRot').style.display=isItem&&it.src!=='start'&&it.src!=='special'?'':'none';
-  $('mFlip').style.display=isItem&&it.src!=='start'&&it.src!=='special'&&it.src!=='fence'?'':'none';if(isItem)$('mFlip').querySelector('.ck').textContent=it.flip?'✓':'';
+  $('mFlip').style.display=isItem&&!['start','special','fence','chalk','cross'].includes(it.src)?'':'none';if(isItem)$('mFlip').querySelector('.ck').textContent=it.flip?'✓':'';
   sheet.style.display=selModeV==='swap'?'block':'none';
   if(selModeV==='swap'){
     $('swapTitle').textContent='Swap the '+info(it).name+' for…';
@@ -670,8 +704,10 @@ $('mInfo').addEventListener('click',()=>{closeMenu();$('side').classList.add('de
 $('mSwap').addEventListener('click',()=>{selModeV='swap';closeMenu();selBar()});
 $('mDel').addEventListener('click',()=>{closeMenu();selModeV='move';remove()});
 $('mRot').addEventListener('click',e=>{e.stopPropagation();if(!sel||sel.t!=='item')return;const it=sel.it;snap();
-  if(it.src==='fence')it.face=it.face==='turn'?'':'turn';else{const R=['','n','e','s','w'];it.face=R[(R.indexOf(it.face||'')+1)%R.length]}
-  changed();menuLabels();const F=Object.fromEntries(FACES);toast(it.src==='fence'?(it.face?'Turned a quarter turn.':'Back the way the game has it.'):'Now '+F[it.face||'']+'.')});
+  if(it.src==='chalk'){let u=(it.up||0)+Math.PI/2;if(u>Math.PI)u-=2*Math.PI;it.up=Math.round(u*1e4)/1e4}
+  else if(it.src==='cross'){it.v=it.v==='a'?'s':'a';crossFix(it)}
+  else if(it.src==='fence')it.face=it.face==='turn'?'':'turn';else{const R=['','n','e','s','w'];it.face=R[(R.indexOf(it.face||'')+1)%R.length]}
+  changed();menuLabels();const F=Object.fromEntries(FACES);toast(it.src==='chalk'?'Turned a quarter turn.':it.src==='cross'?'Now a '+CROSS_T[it.v].name+'.':it.src==='fence'?(it.face?'Turned a quarter turn.':'Back the way the game has it.'):'Now '+F[it.face||'']+'.')});
 $('mFlip').addEventListener('click',()=>{closeMenu();if(!sel||sel.t!=='item')return;const it=sel.it;snap();if(it.flip)delete it.flip;else it.flip=true;changed();toast(it.flip?'Flipped.':'Back to the way it was drawn.')});
 $('mDup').addEventListener('click',()=>{closeMenu();selModeV='move';duplicate();selBar()});
 $('swapGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel||sel.t!=='item')return;const it=sel.it,o=swapChoices(it)[+b.dataset.i];if(!o||o.v===it.v)return;
@@ -707,7 +743,7 @@ const KEY='scribble-layout:'+DATA.build.sha256;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(state(),{t:Date.now()})));$('saved').textContent='✓ Saved in this browser'}catch(e){$('saved').textContent='Could not save in this browser: use Export layout to keep your work'}}
 function summary(){
   const st=state();let mv=0,ch=0,nt=0;
-  for(const id in st.ov){const d=st.ov[id];if('x' in d||'z' in d||'hx' in d||'hz' in d)mv++;if('v' in d||'size' in d||'face' in d||'flip' in d)ch++;if('note' in d&&d.note)nt++}
+  for(const id in st.ov){const d=st.ov[id];if('x' in d||'z' in d||'hx' in d||'hz' in d)mv++;if('v' in d||'size' in d||'face' in d||'flip' in d||'up' in d)ch++;if('note' in d&&d.note)nt++}
   return {moved:mv,added:st.add.length,removed:st.del.length,changed:ch,notes:nt};
 }
 function counts(){
@@ -737,12 +773,13 @@ const PAL=[
   ['Street things',true,['hydrant','trash','recycle','wheeled','wheeledB','wire','mailUS','mailArch','news','free','crown','meter','kiosk','rack','bike','cone','barr','vent','subway'].map(k=>({src:'furn',v:k,ik:'f:'+k,n:FNAME[k]}))],
   ['Signs & signals',true,S_KEYS.map(k=>({src:'sign',v:k,ik:'s:'+k,n:SNAME[k]||k}))],
   ['Fences',false,FE_KEYS.map(k=>({src:'fence',v:k,ik:'fe:'+k,n:'fence '+num(k),hx:1.5,hz:0}))],
+  ['Crosswalks & chalk',false,[{src:'cross',v:'a',ik:'cw:a',n:'crosswalk across an avenue',len:1.8},{src:'cross',v:'s',ik:'cw:s',n:'crosswalk across a street',len:1.8}].concat(K_KEYS.map(k=>{const ic=ICON['k:'+k]||{asp:1};const w=R3(Math.min(1.6,1.3*Math.sqrt(ic.asp||1)));return {src:'chalk',v:'k'+k,ik:'k:'+k,n:kName('k'+k),w,h:R3(w/(ic.asp||1)),up:-Math.PI/2,lift:0.086}}))],
   ['Wall paintings',false,M_KEYS.map(k=>({src:'mural',v:'m'+k,ik:'m:'+k,n:'painting '+k,w:muralOf(k).w,h:muralOf(k).h}))],
   ['Stickers',false,G_KEYS.map(k=>({src:'graf',v:'g'+k,ik:'g:'+k,n:gName('g'+k),w:1.6,h:R3(1.6/((ICON['g:'+k]||{}).asp||1)),hgt:2}))],
   ['People',false,CH_KEYS.map(k=>({src:'walker',v:'c'+k,ik:'c:'+k,n:chName('c'+k)}))],
   ['Birds',false,BIRD_KEYS.map(k=>({src:'bird',v:'b'+k,ik:'b:'+k,n:birdName('b'+k)}))],
 ];
-function spec(o){const it={src:o.src,v:o.v};for(const k of ['hx','hz','w','h','hgt'])if(o[k]!=null)it[k]=o[k];return it}
+function spec(o){const it={src:o.src,v:o.v};for(const k of ['hx','hz','w','h','hgt','up','lift','len'])if(o[k]!=null)it[k]=o[k];if(it.src==='cross')crossFix(it);return it}
 function palette(){
   const P=$('pal');
   PAL.forEach(([title,open,list])=>{const d=document.createElement('details');d.className='grp';d.open=open;d.innerHTML='<summary>'+esc(title)+'</summary>';const gr=document.createElement('div');gr.className='pgrid';
@@ -775,12 +812,12 @@ $('search').addEventListener('input',()=>{foundI=-1;runFind(false)});
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runFind(true)}if(e.key==='Escape'){$('search').value='';runFind(false);$('search').blur()}});
 
 // ---------------------------------------------------------------- export and import: only what changed, in plain words
-const kindWord=it=>{const I=info(it);return I.g==='trees'?'tree':I.g==='people'?'person':I.g==='birds'?'bird home':I.g==='art'?(it.src==='mural'?'wall painting':'sticker'):I.g==='signs'?'sign':I.g==='fences'?'fence':I.g==='special'?'special building':I.g==='start'?'scribble start':(FNAME[it.v]||it.v)};
+const kindWord=it=>{const I=info(it);return it.src==='chalk'?'chalk drawing':it.src==='cross'?'crosswalk':I.g==='trees'?'tree':I.g==='people'?'person':I.g==='birds'?'bird home':I.g==='art'?(it.src==='mural'?'wall painting':'sticker'):I.g==='signs'?'sign':I.g==='fences'?'fence':I.g==='special'?'special building':I.g==='start'?'scribble start':(FNAME[it.v]||it.v)};
 const XZ=(x,z)=>[R3(x),R3(z)];
 function wallRec(i){if(i==null||!WALLS[i])return null;const w=WALLS[i];return {index:i,name:w.name,axis:w.axis,sign:w.sign,c:w.c,a0:w.a0,a1:w.a1}}
 const ends=it=>{const tq=it.face==='turn',ex=tq?it.hz:it.hx,ez=tq?it.hx:it.hz;return [XZ(it.x-ex,it.z-ez),XZ(it.x+ex,it.z+ez)]};
 function menuLabels(){if(!sel||sel.t!=='item')return;const it=sel.it,F=Object.fromEntries(FACES);
-  $('mRot').querySelector('.ck').textContent=it.src==='fence'?(it.face==='turn'?'turned':''):(it.face?({n:'N',e:'E',s:'S',w:'W'})[it.face]:'');
+  $('mRot').querySelector('.ck').textContent=it.src==='chalk'?Math.round(((it.up||0)*180/Math.PI+450)%360)+'°':it.src==='cross'?(it.v==='a'?'avenue':'street'):it.src==='fence'?(it.face==='turn'?'turned':''):(it.face?({n:'N',e:'E',s:'S',w:'W'})[it.face]:'');
   $('mFlip').querySelector('.ck').textContent=it.flip?'✓':''}
 function makeLayout(){
   const st=state(), out={what:'The Scribble layout changes',format:1,build:{name:DATA.build.name,template:DATA.build.template,sha256:DATA.build.sha256},made:new Date().toISOString(),
@@ -792,12 +829,13 @@ function makeLayout(){
       if(it.src==='graf'||it.src==='mural')m.wall=wallRec(it.wall);if(it.src==='graf')Object.assign(m,{hgt:it.hgt,w:it.w,h:it.h});
       if(it.src==='fence')m.ends=ends(it);
       const p=problem(it);if(p)m.warning=p.split('.')[0];out.moved.push(m)}
-    if('v' in d||'size' in d||'face' in d||'flip' in d){const c=Object.assign({},head,{at:XZ(it.x,it.z),was:{}});if('flip' in d){c.flip=!!it.flip;c.was.flip=!!b.flip}if('v' in d)c.was.variant=b.v;if('size' in d){c.size=it.size;c.was.size=b.size}if('face' in d){c.facing=it.face||'as the game has it';c.was.facing=b.face||'as the game has it'}
+    if('v' in d||'size' in d||'face' in d||'flip' in d||'up' in d){const c=Object.assign({},head,{at:XZ(it.x,it.z),was:{}});if('up' in d){c.up=it.up;c.was.up=b.up}if(it.src==='chalk'){c.w=it.w;c.h=it.h}if(it.src==='cross'){c.span=it.span;c.n=it.n;c.len=it.len}if('flip' in d){c.flip=!!it.flip;c.was.flip=!!b.flip}if('v' in d)c.was.variant=b.v;if('size' in d){c.size=it.size;c.was.size=b.size}if('face' in d){c.facing=it.face||'as the game has it';c.was.facing=b.face||'as the game has it'}
       if(it.src==='fence'&&'face' in d)c.ends=ends(it);out.changed.push(c)}
     if('note' in d&&it.note)out.notes.push({id,kind:kindWord(it),variant:it.v,at:XZ(it.x,it.z),where:whereOf(it),text:it.note});
   }
   for(const a of st.add){const it=byId[a.id];const o={id:a.id,src:a.src,kind:kindWord(it),variant:a.v,at:XZ(a.x,a.z),where:whereOf(it)};
-    if(a.size&&a.size!==100)o.size=a.size;if(a.face)o.facing=a.face;if(a.flip)o.flip=true;if(a.note)o.note=a.note;
+    if(a.size&&a.size!==100)o.size=a.size;if(a.face)o.facing=a.face;if(a.flip)o.flip=true;
+    if(a.src==='chalk'){o.up=a.up||0;o.w=a.w;o.h=a.h;o.lift=a.lift||0.086}if(a.src==='cross'){o.span=a.span;o.len=a.len;o.n=a.n}if(a.note)o.note=a.note;
     if(a.src==='graf'||a.src==='mural'){o.wall=wallRec(a.wall);o.w=a.w;o.h=a.h;if(a.hgt!=null)o.hgt=a.hgt}
     if(a.src==='fence'){o.ends=ends(a);o.hx=a.hx;o.hz=a.hz}
     const p=problem(it);if(p)o.warning=p.split('.')[0];out.added.push(o)}
@@ -815,13 +853,13 @@ function readLayout(L){
   for(const m of L.moved||[]){const t=m.to||m.at;if(!BASEBY[m.id]||!P(t)){skipped.push(m.id);continue}const o=ov(m.id);o.x=+t[0];o.z=+t[1];
     if(m.wall&&m.wall.index!=null)o.wall=m.wall.index;else if(m.wall===null)o.wall=null;
     if(m.ends&&BASEBY[m.id].src==='fence'){o.hx=R3((m.ends[1][0]-m.ends[0][0])/2);o.hz=R3((m.ends[1][1]-m.ends[0][1])/2)}}
-  for(const c of L.changed||[]){if(!BASEBY[c.id]){skipped.push(c.id);continue}const o=ov(c.id);if(c.was&&'variant' in c.was)o.v=c.variant;if(c.size!=null)o.size=+c.size;if(c.flip!=null)o.flip=c.flip?true:null;
+  for(const c of L.changed||[]){if(!BASEBY[c.id]){skipped.push(c.id);continue}const o=ov(c.id);if(c.was&&'variant' in c.was)o.v=c.variant;if(c.size!=null)o.size=+c.size;if(c.flip!=null)o.flip=c.flip?true:null;if(c.up!=null)o.up=c.up;
     if(c.facing!=null){o.face=c.facing==='as the game has it'?'':c.facing;const b=BASEBY[c.id];if(b.src==='fence'&&o.face==='turn'&&o.hx!=null){const t=o.hx;o.hx=o.hz;o.hz=t}}}
   for(const n of L.notes||[]){if(!BASEBY[n.id]){skipped.push(n.id);continue}ov(n.id).note=String(n.text||'')}
   for(const r of L.removed||[]){if(BASEBY[r.id])st.del.push(r.id);else skipped.push(r.id)}
   let mx=0;
   for(const a of L.added||[]){if(!a||!P(a.at)){skipped.push(a&&a.id);continue}
-    const it={id:a.id||('new:'+(mx+1)),src:a.src,v:a.variant,x:+a.at[0],z:+a.at[1],size:a.size||100,face:a.facing||'',note:a.note||''};if(a.flip)it.flip=true;
+    const it={id:a.id||('new:'+(mx+1)),src:a.src,v:a.variant,x:+a.at[0],z:+a.at[1],size:a.size||100,face:a.facing||'',note:a.note||''};if(a.flip)it.flip=true;for(const k of ['up','w','h','lift','span','len','n'])if(a[k]!=null)it[k]=a[k];
     if(a.wall&&a.wall.index!=null)it.wall=a.wall.index;if(a.w!=null)it.w=a.w;if(a.h!=null)it.h=a.h;if(a.hgt!=null)it.hgt=a.hgt;
     if(a.src==='fence'){it.hx=a.hx!=null?a.hx:R3((a.ends[1][0]-a.ends[0][0])/2);it.hz=a.hz!=null?a.hz:R3((a.ends[1][1]-a.ends[0][1])/2)}
     const n=num(String(it.id).split(':')[1]);if(n>mx)mx=n;st.add.push(it)}

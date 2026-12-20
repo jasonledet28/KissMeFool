@@ -113,6 +113,21 @@ def main():
         for k in ('c', 'a0', 'a1', 'ht'): w[k] = round(w[k], 3)
     D['walls'] = walls
 
+    # ---- chalk drawings (flat on the ground: placed by middle, up angle and size) and crosswalks
+    CK=D.pop('chalk',None)
+    if CK:
+        D['chalk_names']=CK['names']
+        for i,q in enumerate(CK['list']):
+            pi,cx,cz,up,w,h,lift=q
+            items.append({'id':'chalk:%d'%i,'src':'chalk','v':'k%d'%pi,'x':round(cx,3),'z':round(cz,3),'up':round(up,4),'w':w,'h':h,'lift':lift})
+        for pi,nm in enumerate(CK['names']):
+            f='/tmp/map/agent_graffiti/round4/pieces/%s.png'%nm
+            if os.path.exists(f):
+                im=Image.open(f).convert('RGBA'); s_=min(1,160/max(im.size)); im2=im.resize((max(1,round(im.width*s_)),max(1,round(im.height*s_))),Image.LANCZOS)
+                I['k:%d'%pi]={'uri':webp_uri(im2,85),'w':im2.width,'h':im2.height,'asp':im.width/im.height}
+    for c in D.pop('cross',None) or []:
+        items.append({'id':c['id'],'src':'cross','v':c['t'],'x':c['x'],'z':c['z'],'span':c['span'],'len':c['len'],'n':c['n']})
+
     # ---- special buildings
     sch, ch = K['SCH'], K['CH']
     items.append({'id': 'special:school', 'src': 'special', 'v': 'school', 'x': round((sch[0] + sch[1]) / 2, 3), 'z': round((sch[2] + sch[3]) / 2, 3), 'rect': [round(v, 3) for v in sch]})

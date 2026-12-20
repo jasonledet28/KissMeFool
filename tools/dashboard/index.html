@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Scribble</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
+<style>
+:root{--paper:#f3eee4;--card:#fbf8f1;--ink:#2a2118;--ink2:#5b4d3e;--rust:#c4572e;--gold:#e2a72e;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:var(--s8) var(--s3) var(--s8)}
+h1{font-size:40px;margin:0 0 var(--s1);letter-spacing:-.5px}
+.lede{margin:0 0 var(--s6);color:var(--ink2);font-size:17px;font-style:italic}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink2);margin:var(--s6) 0 var(--s2);font-weight:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:var(--s3)}
+a.card{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3);border:2px solid var(--ink);border-radius:8px;background:var(--card);box-shadow:4px 4px 0 var(--ink);color:inherit;text-decoration:none;min-height:176px}
+a.card:hover{background:#fff;transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+a.card:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+a.card:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+.ico{width:48px;height:48px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--gold);margin-bottom:var(--s1)}
+.ico svg{width:24px;height:24px}
+.card.main .ico{background:var(--rust);color:#fff}
+.card b{font-size:20px}
+.card span{color:var(--ink2);line-height:1.45;font-size:15px}
+.card em{margin-top:auto;padding-top:var(--s2);font-style:normal;font-size:14px;color:var(--rust)}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:var(--rust);color:#fff;box-shadow:2px 2px 0 var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+#inst{margin:-24px 0 48px}#inst small{color:var(--ink2);margin-left:8px}
+footer{margin-top:var(--s8);font-size:13px;color:var(--ink2);border-top:1px dashed #c9bba3;padding-top:var(--s2)}
+</style>
+</head>
+<body>
+<main>
+  <h1>The Scribble</h1>
+  <p class="lede">Everything for the game, in one place.</p>
+  <p id="inst" hidden><button class="btn" id="bInst"></button> <small id="instNote"></small></p>
+
+  <h2>Play</h2>
+  <div class="grid">
+    <a class="card main" href="https://claude.ai/artifact/PxarbA9RzTRnHCNAdQycNy" target="_blank" rel="noopener">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      <b>The game</b><span>Walk Park Slope as the scribble and say hello.</span><em>Open the game →</em></a>
+  </div>
+
+  <h2>Tools</h2>
+  <div class="grid">
+    <a class="card" href="https://claude.ai/artifact/B3qTPXLDRtDbAtBwUDFxox" target="_blank" rel="noopener">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+      <b>Layout tool</b><span>Drag lamps, trees, signs, people and stickers around the map. Save, then tell Claude “apply my layout”.</span><em>Open the layout tool →</em></a>
+    <a class="card" href="https://claude.ai/artifact/Y2fszPsDk8FsvapCJTDm86" target="_blank" rel="noopener">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11l4-2 4 2M9 21l3-6 3 6"/></svg></div>
+      <b>Character parts</b><span>Move, rotate and re-pivot every character's parts. Update parts pulls your newest pictures. Save, then tell Claude “put my parts in the game”.</span><em>Open character parts →</em></a>
+  </div>
+
+  <h2>Files</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/jasonledet28/KissMeFool" target="_blank" rel="noopener">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+      <b>Project files</b><span>The KissMeFool repository on GitHub: the game, the art and every tool.</span><em>Open on GitHub →</em></a>
+  </div>
+
+  <footer>Each card opens in a new tab. Bookmark this page to come back to it.</footer>
+</main>
+<script>
+// the app's own icon: a scribble on a paper tile, drawn here
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#f3eee4';g.beginPath();g.roundRect(8,8,240,240,48);g.fill();g.lineWidth=10;g.strokeStyle='#2a2118';g.stroke();
+  g.lineWidth=14;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(58,170);
+  g.bezierCurveTo(70,70,120,70,112,140);g.bezierCurveTo(104,200,160,200,150,120);g.bezierCurveTo(142,60,200,70,198,160);g.stroke();
+  g.fillStyle='#c4572e';g.beginPath();g.arc(198,186,14,0,7);g.fill();return c.toDataURL('image/png')}
+(async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use('desktop');if(!d)return;
+  if(d.app&&d.app.dock){d.app.dock.setIcon(drawIcon()).catch(()=>{});return}       // running as the app
+  const st=await d.install.state(),b=document.getElementById('bInst'),box=document.getElementById('inst');
+  const show=s=>{if(s==='available'){b.textContent='Install as app';document.getElementById('instNote').textContent='Puts The Scribble launch pad in your Dock as its own app.';box.hidden=false}
+    else if(s==='installed'&&d.install.open){b.textContent='Open the app';document.getElementById('instNote').textContent='';box.hidden=false}else box.hidden=true};
+  show(st);b.onclick=async()=>{const r=b.textContent==='Open the app'?await d.install.open():await d.install.request();if(r==='installed')show('installed')}}catch(e){}})();
+</script>
+</body>
+</html>

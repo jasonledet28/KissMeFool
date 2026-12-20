@@ -74,5 +74,8 @@ async (ARG) => {
       try { I['mouse'] = cut(im, Math.round(u0 * iw), Math.round((1 - v1) * ih), Math.max(8, Math.round((u1 - u0) * iw)), Math.max(8, Math.round((v1 - v0) * ih)), 80) } catch (e) { } }
     out.mice = { n: CEMETERY_MICE.length, x0: R(CEM_X0), x1: R(CEM_X1), z0: R(CEM_Z), z1: R(CEM_Z + 66) }; }
   add({ id: 'start', src: 'start', v: 'start', x: START.x, z: START.z });
+  // chalk drawings on the ground, and the crosswalks (when the game has them as a list)
+  if (globalThis.CHALK_DRAWINGS) out.chalk = { names: CHALK_DRAWINGS.names, list: CHALK_DRAWINGS.list.map(q => q.slice()) };
+  if (globalThis.CROSSWALKS) out.cross = CROSSWALKS.map(c => ({ id: c.id, t: c.t, x: R(c.x), z: R(c.z), span: c.span, len: c.len, n: c.n }));
   return out;
 }
