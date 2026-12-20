@@ -275,7 +275,7 @@ function draw(){if(!cur)return;const V=cur.views[vn];
 }
 function hit(sx,sy){const [x,y]=toRig(sx,sy),M=mats(cur,vn),V=cur.views[vn],O=orderOf(cur,vn);
   for(let i=O.length-1;i>=0;i--){const n=O[i],q=Object.assign({},V.parts[n],{flip:P(cur,vn,n).flip}),[w,h]=sizeOf(q.img),[u0,v]=ap(inv(M[n]),x,y);
-    if(V.parts[n].isMouth){const pad=8/(cam.s*(V.parts[n].sc||1));if(u0>=-pad&&v>=-pad&&u0<=w+pad&&v<=h+pad)return n;continue}   // the mouth is a thin line: its whole box picks it
+    if(V.parts[n].isMouth){const pad=12/(cam.s*(V.parts[n].sc||1));if(u0>=-pad&&v>=-pad&&u0<=w+pad&&v<=h+pad)return n;continue}   // the mouth is a thin line: its whole box picks it
     if(u0>=0&&v>=0&&u0<=w&&v<=h){const u=q.flip?w-u0:u0;if(alphaAt(q.img,u,v))return n}}
   return null}
 // ---------------------------------------------------------------- pointer
@@ -284,6 +284,8 @@ cv.addEventListener('pointerdown',ev=>{if(!cur)return;cv.setPointerCapture(ev.po
   // on the selected part's pivot ring in Pivot mode: drag the pivot
   let n=null;
   if(sel&&mode==='pivot'){const M=mats(cur,vn),q=P(cur,vn,sel),[px,py]=ap(M[sel],q.pivot[0],q.pivot[1]);const d=Math.hypot((px-cam.x)*cam.s+W/2-sx,(py-cam.y)*cam.s+H/2-sy);if(d<16)n=sel}
+  // the mouth, once picked, stays picked for any press near it (it is small and thin)
+  if(!n&&sel===MOUTH&&cur.views[vn].parts[MOUTH]){const M=mats(cur,vn),q=P(cur,vn,MOUTH),[w,h]=sizeOf(q.img),[cx,cy]=ap(M[MOUTH],w/2,h/2);if(Math.hypot((cx-cam.x)*cam.s+W/2-sx,(cy-cam.y)*cam.s+H/2-sy)<28)n=MOUTH}
   if(!n)n=hit(sx,sy);
   if(n&&mode!=='move'&&sel&&n!==sel&&mode==='rotate'){n=sel}          // in Rotate, dragging anywhere turns the selected part
   if(n){if(n!==sel){sel=n;list();form()}snap();const M=mats(cur,vn),q=P(cur,vn,n);
