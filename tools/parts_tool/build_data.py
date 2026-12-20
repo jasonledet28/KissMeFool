@@ -8,6 +8,13 @@ from PIL import Image
 R=json.load(open(sys.argv[1])); PD=sys.argv[2]; OUT=sys.argv[3]
 sys.path.insert(0,'/tmp/map/rigtool'); from parts_map import part_files
 PF,_=part_files(R,PD)
+from parts_map import find_offset
+import re
+TPL=sys.argv[4] if len(sys.argv)>4 else '/tmp/map/publish/next/m49.html'
+_t=open(TPL).read()
+ATL={k:Image.open(io.BytesIO(base64.b64decode(re.search(r'const '+v+r'="data:image/png;base64,([^"]+)"',_t).group(1)))).convert('RGBA') for k,v in {'@ALL':'RIG_ATLAS_ALL','@MORE':'RIG_ATLAS_MORE','@RABBIT':'RIG_ATLAS_RABBIT','@BIRD':'BIRD_RIG_ATLAS'}.items()}
+del _t
+OFF={}
 def src(group,e,rig,view,part):
     rid=rig['id']
     if group=='BIRD_RIGS': return f"birds/{rid}/parts/{part}.png"
@@ -36,23 +43,35 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
                 byuv.setdefault(tuple(p['uv']),[]).append(pn)
             for pn,p in P.items():
                 if pn.startswith('k_'): continue
-                f=PF.get((group,str(k),vn,pn))
-                if not f: print('NO PICTURE',group,k,vn,pn); continue
+                b=PF.get((group,str(k),vn,pn))
+                if not b: print('NO PICTURE',group,k,vn,pn); continue
+                f0,fl=b; f=f0+('#flip' if fl else '')
                 if f not in imgs:
-                    b=open(os.path.join(PD,f),'rb').read(); im=Image.open(io.BytesIO(b))
+                    b=open(os.path.join(PD,f0),'rb').read(); im=Image.open(io.BytesIO(b))
+                    if fl: im=im.transpose(Image.FLIP_LEFT_RIGHT); _b=io.BytesIO(); im.save(_b,'PNG'); b=_b.getvalue()
                     imgs[f]={'w':im.size[0],'h':im.size[1],'uri':'data:image/png;base64,'+base64.b64encode(b).decode()}
-                own=src(group,e,rig,vn,p.get('mirror_of') or pn)
-                if not os.path.exists(os.path.join(PD,own)): own=f
-                parts[pn]={'img':f,'own':own,'flip':bool(p.get('flip_x')),'pivot':list(p['pivot']),'attach':list(p['attach']) if p.get('attach') else None,
+                # its own file in the folder, and whether that file faces the other way from the box picture
+                own,ownFlip=src(group,e,rig,vn,pn),bool(p.get('flip_x'))
+                if not os.path.exists(os.path.join(PD,own)):
+                    m=p.get('mirror_of'); own,ownFlip=(src(group,e,rig,vn,m),bool(P.get(m,{}).get('flip_x'))) if m else (None,False)
+                    if not own or not os.path.exists(os.path.join(PD,own)): own,ownFlip=f0,fl
+                parts[pn]={'uv':p['uv'],'img':f,'own':own,'ownFlip':ownFlip,'flip':bool(p.get('flip_x')),'pivot':list(p['pivot']),'attach':list(p['attach']) if p.get('attach') else None,
                            'parent':p.get('parent'),'z':p.get('z',0),'r':p.get('rest_r',0),'gw':p['uv'][2],'gh':p['uv'][3]}
             # re-anchor parts whose latest picture is a different size (bottom centre kept)
+            at='@BIRD' if group=='BIRD_RIGS' else e.get('atlas')
             for pn,q in parts.items():
-                I=imgs[q['img']]; dx=(I['w']-q['gw'])/2; dy=I['h']-q['gh']
-                if dx or dy:
-                    q['pivot']=[q['pivot'][0]+dx,q['pivot'][1]+dy]
+                I=imgs[q['img']]
+                if (I['w'],I['h'])!=(q['gw'],q['gh']):
+                    kb=(at,tuple(q['uv']),q['img'])
+                    if kb not in OFF:
+                        x,y,w,h=q['uv']; _im=Image.open(os.path.join(PD,q['img'].split('#')[0])); _im=_im.transpose(Image.FLIP_LEFT_RIGHT) if q['img'].endswith('#flip') else _im; OFF[kb]=find_offset(ATL[at].crop((x,y,x+w,y+h)),_im)
+                    ox,oy,sc=OFF[kb]
+                    if q['flip']: ox=q['gw']-ox-I['w']          # a mirrored part counts from the other edge
+                    q['pivot']=[q['pivot'][0]-ox,q['pivot'][1]-oy]
                     for cn,c in parts.items():
-                        if c['parent']==pn and c['attach']: c['attach']=[c['attach'][0]+dx,c['attach'][1]+dy]
-                    resized.append(f"{group}:{k}:{vn}:{pn} {q['gw']}x{q['gh']}->{I['w']}x{I['h']}")
+                        if c['parent']==pn and c['attach']: c['attach']=[c['attach'][0]-ox,c['attach'][1]-oy]
+                    resized.append(f"{group}:{k}:{vn}:{pn} {q['gw']}x{q['gh']}->{I['w']}x{I['h']} lined up at {ox},{oy} ({round(float(sc),2)})")
+            for q in parts.values(): q.pop('uv',None)
             order=[n for n in rig['views']['front']['order'] if n in parts]
             views[vn]={'ground':rig['ground_y'],'order':order,'parts':parts,'bounds':rig.get('bounds')}
         rid=(VW.get('front') or {}).get('id','?')

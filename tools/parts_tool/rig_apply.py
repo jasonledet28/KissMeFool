@@ -30,19 +30,38 @@ def put(group,key,view,part,vals):
     edits.setdefault(group,{}).setdefault(str(key),{}).setdefault(view,{}).setdefault(part,{}).update(vals)
 sys.path.insert(0,'/tmp/map/rigtool'); from parts_map import part_files
 _,BEST=part_files(R,PD)
-for kb,f in sorted(BEST.items(),key=lambda kv:kv[1]):
-    at,uv=kb; im=Image.open(os.path.join(PD,f)).convert('RGBA'); x,y,w,h=uv; At=A[at]
-    if im.size==(w,h):
-        if At.crop((x,y,x+w,y+h)).tobytes()==im.tobytes(): same+=1; continue
-        At.paste((0,0,0,0),(x,y,x+w,y+h)); At.paste(im,(x,y)); pasted+=1
-    else:
-        W2,H2=im.size; sx,sy,rh=shelf[at]
-        if sx+W2+2>At.width: sx=0; sy+=rh+2; rh=0
-        base=At.height-grow[at] if grow[at] else At.height
-        need=sy+H2+2
-        if need>grow[at]:
-            N=Image.new('RGBA',(At.width,base+need),(0,0,0,0)); N.paste(At,(0,0)); A[at]=At=N; grow[at]=need
-        At.paste(im,(sx,base+sy)); newuv[kb]=[sx,base+sy,W2,H2]; shelf[at]=[sx+W2+2,sy,max(rh,H2)]; moved+=1
+boxoff={}
+# each box: the first character's picture fills it (pasted in place when the size is the same); another character whose own file is
+# a different drawing gets a box of its own, so every character shows its own pictures
+from parts_map import find_offset
+byBox={}
+for (at,uv,g,k),(f,fl) in sorted(BEST.items(),key=lambda kv:(kv[0][2],int(kv[0][3]),kv[1][0])): byBox.setdefault((at,uv),[]).append(((g,k),f,fl))
+def _place(at,im):
+    At=A[at]; W2,H2=im.size; sx,sy,rh=shelf[at]
+    if sx+W2+2>At.width: sx=0; sy+=rh+2; rh=0
+    base=At.height-grow[at] if grow[at] else At.height
+    need=sy+H2+2
+    if need>grow[at]:
+        N=Image.new('RGBA',(At.width,base+need),(0,0,0,0)); N.paste(At,(0,0)); A[at]=At=N; grow[at]=need
+    At.paste(im,(sx,base+sy)); shelf[at]=[sx+W2+2,sy,max(rh,H2)]; return [sx,base+sy,W2,H2]
+split=0
+for (at,uv),lst in byBox.items():
+    x,y,w,h=uv; old=A[at].crop((x,y,x+w,y+h)); placed=[]      # (image bytes, uv, offset)
+    for ck,f,fl in lst:
+        im=Image.open(os.path.join(PD,f)).convert('RGBA')
+        if fl: im=im.transpose(Image.FLIP_LEFT_RIGHT)   # a left twin's file is drawn facing the other way
+        bts=(im.size,im.tobytes()); hit=next((pl for pl in placed if pl[0]==bts),None)
+        if hit: nu,off=hit[1],hit[2]
+        elif not placed and im.size==(w,h):
+            if old.tobytes()==im.tobytes(): same+=1
+            else: A[at].paste((0,0,0,0),(x,y,x+w,y+h)); A[at].paste(im,(x,y)); pasted+=1
+            nu,off=None,(0,0)
+        else:
+            off=(0,0) if im.size==(w,h) else find_offset(old,im)[:2]
+            nu=_place(at,im); moved+=1
+            if placed: split+=1
+        placed.append((bts,nu,off))
+        if nu: newuv[(at,uv)+ck]=nu; boxoff[(at,uv)+ck]=off
 def place(at,im):
     global moved
     At=A[at]; W2,H2=im.size; sx,sy,rh=shelf[at]
@@ -76,11 +95,13 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
             if not rig: continue
             P=rig['parts']
             for pn,p in P.items():
-                nu=newuv.get((at,tuple(p['uv'])))
+                nu=newuv.get((at,tuple(p['uv']),group,str(k)))
                 if nu:
-                    dx=(nu[2]-p['uv'][2])/2; dy=nu[3]-p['uv'][3]; put(group,k,vn,pn,{'uv':nu,'pivot':[p['pivot'][0]+dx,p['pivot'][1]+dy]})
+                    ox,oy=boxoff[(at,tuple(p['uv']),group,str(k))]
+                    if p.get('flip_x'): ox=p['uv'][2]-ox-nu[2]          # a mirrored part counts from the other edge
+                    put(group,k,vn,pn,{'uv':nu,'pivot':[p['pivot'][0]-ox,p['pivot'][1]-oy]})
                     for cn,c in P.items():
-                        if c.get('parent')==pn and c.get('attach'): put(group,k,vn,cn,{'attach':[c['attach'][0]+dx,c['attach'][1]+dy]})
+                        if c.get('parent')==pn and c.get('attach'): put(group,k,vn,cn,{'attach':[c['attach'][0]-ox,c['attach'][1]-oy]})
             for pn,o in T.get(vn,{}).items():
                 if pn=='__order': put(group,k,vn,'__order',{'o':o}); continue
                 if pn=='__add': continue
@@ -115,6 +136,6 @@ assert s.count(anchor)==1; s=s.replace(anchor,code+anchor)
 a='    const a=q.r*D2R, c=Math.cos(a), s=Math.sin(a);'
 assert s.count(a)==1; s=s.replace(a,'    const a=(q.r+(p.rest_r||0))*D2R, c=Math.cos(a), s=Math.sin(a);   // parts tool: a part\'s rest turn')
 open(OUT,'w').write(s)
-print(f'parts: {pasted} new pictures pasted in place, {moved} resized into new boxes, {same} unchanged, {added} new parts; tool changes for {len(ED["chars"])} characters; atlases grown: {grow}')
+print(f'parts: {pasted} new pictures pasted in place, {moved} put in new boxes ({split} where characters shared a drawing), {same} unchanged, {added} new parts; tool changes for {len(ED["chars"])} characters; atlases grown: {grow}')
 for a in anim: print('ANIMATION NOTE',a)
 for w in warn[:10]: print('NOTE',w)

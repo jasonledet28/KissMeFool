@@ -413,18 +413,30 @@ addEventListener('resize',()=>{if(cur)resize()});
 let toastT=0;function toast(m,bad){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',bad?7000:4500)}
 // ---------------------------------------------------------------- Update parts: the newest pictures from the owner's folder
 function filesOf(e){/* the pictures this character shows */const s=new Set();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))s.add(p.img);return [...s]}
-function ownOf(e){/* [its own file in the folder, the picture key] */const m=new Map();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))if(!p.isNew&&!m.has(p.own||p.img))m.set(p.own||p.img,p.img);return [...m]}
+function ownOf(e){/* [its own file in the folder, the picture key, whether the file faces the other way] */const m=new Map();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))if(!p.isNew&&!m.has(p.own||p.img))m.set(p.own||p.img,[p.img,!!p.ownFlip]);return [...m].map(([o,[k,f]])=>[o,k,f])}
+async function mirrorUri(uri){const im=await loadImg(uri),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(im,0,0);return c.toDataURL('image/png')}
 function b64ToBlob(uri){const [h,b]=uri.split(',');const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}
 function readSize(uri){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([im.naturalWidth,im.naturalHeight]);im.onerror=no;im.src=uri})}
+// where a new picture's top-left sits in the old one (its ink lined up), as rig_apply.py does; bottom centre if nothing lines up
+function inkOf(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,a=new Uint8Array(c.width*c.height);let n=0;for(let i=0;i<a.length;i++){a[i]=d[i*4+3]>40?1:0;n+=a[i]}return {a,w:c.width,h:c.height,n}}
+function loadImg(uri){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=uri})}
+async function lineUp(oldUri,newUri){const A=inkOf(await loadImg(oldUri)),B=inkOf(await loadImg(newUri));let best=null;
+  for(let oy=Math.min(0,A.h-B.h)-4;oy<=Math.max(0,A.h-B.h)+4;oy++)for(let ox=Math.min(0,A.w-B.w)-4;ox<=Math.max(0,A.w-B.w)+4;ox++){
+    let inter=0;const y0=Math.max(0,oy),y1=Math.min(A.h,oy+B.h),x0=Math.max(0,ox),x1=Math.min(A.w,ox+B.w);
+    for(let y=y0;y<y1;y++){const ra=y*A.w,rb=(y-oy)*B.w-ox;for(let x=x0;x<x1;x++)inter+=A.a[ra+x]&B.a[rb+x]}
+    const sc=inter/(A.n+B.n-inter||1);if(!best||sc>best[0])best=[sc,ox,oy]}
+  return best&&best[0]>0.5?[best[1],best[2]]:[(A.w-B.w)/2,A.h-B.h]}
 async function takePicture(e,f,uri){const [w,h]=await readSize(uri),[ow,oh]=sizeOf(f);
   if(!REPL[f]&&uri===RT_DATA.imgs[f])return false;
   if(REPL[f]&&REPL[f].uri===uri)return false;
+  const oldUri=REPL[f]?REPL[f].uri:RT_DATA.imgs[f];
+  let off=[0,0];if(w!==ow||h!==oh){try{off=await lineUp(oldUri,uri)}catch(err){off=[(ow-w)/2,oh-h]}}
   REPL[f]={uri,w,h};delete IMG[f];delete ALPHA[f];
-  // a new size: keep the picture's bottom centre where it was (its pivot and its children's attach points shift with it)
-  const dx=(w-ow)/2,dy=h-oh;
-  if(dx||dy)for(const [vname,V] of Object.entries(e.views))for(const [n,p] of Object.entries(V.parts))if(p.img===f){
-    const q=P(e,vname,n);setP(e,vname,n,{pivot:[q.pivot[0]+dx,q.pivot[1]+dy]});
-    for(const [cn,c] of Object.entries(V.parts))if(c.parent===n){const cq=P(e,vname,cn);if(cq.attach)setP(e,vname,cn,{attach:[cq.attach[0]+(p.flip?dx:dx),cq.attach[1]+dy]})}}
+  // a new size: the drawing stays where it was (its pivot and its children's attach points shift with it)
+  if(w!==ow||h!==oh)for(const [vname,V] of Object.entries(e.views))for(const [n,p] of Object.entries(V.parts))if(p.img===f){
+    const q=P(e,vname,n),ox=q.flip?ow-off[0]-w:off[0],oy=off[1];setP(e,vname,n,{pivot:[r1(q.pivot[0]-ox),r1(q.pivot[1]-oy)]});
+    for(const cn of Object.keys(V.parts))if(P(e,vname,cn).parent===n){const cq=P(e,vname,cn);if(cq.attach)setP(e,vname,cn,{attach:[r1(cq.attach[0]-ox),r1(cq.attach[1]-oy)]})}}
   return true}
 window.__setDesk=d=>{DESK=d};   // test hook
 let DESK=null;try{if(window.claude&&claude.use)claude.use('desktop').then(d=>{DESK=d}).catch(()=>{})}catch(e){}
@@ -448,7 +460,7 @@ async function source(ask){
   if(!h&&ask){h=await window.showDirectoryPicker({id:'kissmefool',mode:'read'});await idbSet('dir',h)}
   if(!h)return null;const c=await charsDir(h);if(!c){toast('That folder has no characters folder in it. Pick the KissMeFool folder in Settings.',true);return null}
   return {name:h.name,read:rel=>readRel(c,rel)}}
-async function pullChar(e,src){let n=0,miss=0;for(const [own,key] of ownOf(e)){try{if(await takePicture(e,key,await src.read(own)))n++}catch(err){miss++}}return [n,miss]}
+async function pullChar(e,src){let n=0,miss=0;for(const [own,key,fl] of ownOf(e)){try{let u=await src.read(own);if(fl)u=await mirrorUri(u);if(await takePicture(e,key,u))n++}catch(err){miss++}}return [n,miss]}
 async function updateFrom(list){let src=null;
   try{src=await source(true)}catch(err){src=null;if(err&&err.name==='AbortError')return}
   if(!src){if(list.length===1)fallbackDialog(list[0]);else toast('This browser cannot read your folder by itself. Install the tool as an app from the Claude desktop app, or update one character at a time.',true);return}
@@ -483,7 +495,7 @@ $('sClose').onclick=()=>$('dSet').close();
 $('dUpdClose').onclick=()=>$('dUpd').close();
 $('dUpdPick').onclick=()=>$('fPick').click();$('dUpdDir').onclick=()=>$('fDir').click();
 $('fDir').onchange=ev=>takeFiles(ev,true);$('fPick').onchange=ev=>takeFiles(ev,false);
-async function takeFiles(ev,dir){const e=cur,pairs=ownOf(e),keyOf=Object.fromEntries(pairs),files=pairs.map(x=>x[0]),byName={};for(const f of files)(byName[f.split('/').pop()]=byName[f.split('/').pop()]||[]).push(f);
+async function takeFiles(ev,dir){const e=cur,pairs=ownOf(e),keyOf=Object.fromEntries(pairs.map(x=>[x[0],x[1]])),flipOf=Object.fromEntries(pairs.map(x=>[x[0],x[2]])),files=pairs.map(x=>x[0]),byName={};for(const f of files)(byName[f.split('/').pop()]=byName[f.split('/').pop()]||[]).push(f);
   let n=0,skip=0;snap();
   for(const file of ev.target.files){if(!/\.png$/i.test(file.name))continue;let hits=byName[file.name];
     if(dir&&hits){const rp=file.webkitRelativePath||file.name,seg=rp.split('/');
@@ -491,7 +503,7 @@ async function takeFiles(ev,dir){const e=cur,pairs=ownOf(e),keyOf=Object.fromEnt
       hits=hits.filter(f=>f.endsWith(rp)||rp.endsWith(f.split('/').slice(-3).join('/'))||(seg.length===2&&f.endsWith('/'+rp))||(seg.length===2&&f.split('/').slice(-3,-2)[0]===seg[0]));if(!hits.length)hits=null}
     if(!hits){if(!dir||byName[file.name])skip++;continue}
     const uri=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});
-    for(const f of hits)if(await takePicture(e,keyOf[f],uri))n++}
+    for(const f of hits)if(await takePicture(e,keyOf[f],flipOf[f]?await mirrorUri(uri):uri))n++}
   ev.target.value='';$('dUpd').close();afterUpdate(e,n,skip)}
 function afterUpdate(e,n,miss,auto){if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();updBtns();list();form();draw();
   toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+'.'+(miss?' '+miss+(auto?' could not be read from your folder.':' did not match a part.'):'')+' Press Save to send them to the game.'):(miss?'None of those matched this character\'s parts.':'Already up to date.'),!n&&miss)}
