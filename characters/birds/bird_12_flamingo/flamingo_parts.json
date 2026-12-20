@@ -50,19 +50,19 @@
    "file": "parts/leg_left.png",
    "kind": "leg",
    "sheet_box": {
-    "x": 1301,
+    "x": 1300.5,
     "y": 197,
-    "w": 33,
+    "w": 34,
     "h": 69
    },
    "size": [
-    33,
+    34,
     69
    ],
    "parent": "body",
    "z": 0,
    "joint_local": {
-    "x": 22.0,
+    "x": 22.5,
     "y": 10.0
    },
    "rest_offset_from_sheet": {

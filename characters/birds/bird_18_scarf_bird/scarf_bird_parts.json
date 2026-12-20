@@ -45,20 +45,20 @@
    "file": "parts/leg_left.png",
    "kind": "leg",
    "sheet_box": {
-    "x": 1945,
-    "y": 220,
-    "w": 32,
-    "h": 46
+    "x": 1947.5,
+    "y": 216,
+    "w": 27,
+    "h": 50
    },
    "size": [
-    32,
-    46
+    27,
+    50
    ],
    "parent": "body",
    "z": 0,
    "joint_local": {
-    "x": 17.5,
-    "y": 10.0
+    "x": 15.0,
+    "y": 14.0
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
@@ -72,20 +72,20 @@
    "file": "parts/leg_left.png",
    "kind": "leg",
    "sheet_box": {
-    "x": 1973,
-    "y": 220,
-    "w": 32,
-    "h": 46
+    "x": 1975.5,
+    "y": 216,
+    "w": 27,
+    "h": 50
    },
    "size": [
-    32,
-    46
+    27,
+    50
    ],
    "parent": "body",
    "z": 1,
    "joint_local": {
-    "x": 13.5,
-    "y": 10.0
+    "x": 11.0,
+    "y": 14.0
    },
    "rest_offset_from_sheet": {
     "dx": 0.0,
