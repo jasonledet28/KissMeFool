@@ -25,4 +25,5 @@ python3 /tmp/map/fix_scout/patch_scout.py $N/m42.html $N/m43.html >/dev/null
 python3 /tmp/map/fix_street/patch_street.py $N/m44.html $N/m45.html >/dev/null
 (cd /tmp/map/agent_art_buildings/round3 && python3 patch_buildings_round3.py $N/m45.html $N/m46.html >/dev/null)
 python3 /tmp/map/fix_oneleg/patch_oneleg.py $N/m46.html $N/m47.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m47.html "$1" /tmp/map/build_data_chars | tail -1
+(cd /tmp/map/agent_graffiti/round4 && python3 patch_chalk.py $N/m47.html $N/m48.html >/dev/null)
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m48.html "$1" /tmp/map/build_data_chars | tail -1
