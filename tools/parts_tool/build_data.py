@@ -41,7 +41,9 @@ for group in ['RIGS','RIGS_RIDERS','RIGS_MICE','BIRD_RIGS']:
                 if f not in imgs:
                     b=open(os.path.join(PD,f),'rb').read(); im=Image.open(io.BytesIO(b))
                     imgs[f]={'w':im.size[0],'h':im.size[1],'uri':'data:image/png;base64,'+base64.b64encode(b).decode()}
-                parts[pn]={'img':f,'flip':bool(p.get('flip_x')),'pivot':list(p['pivot']),'attach':list(p['attach']) if p.get('attach') else None,
+                own=src(group,e,rig,vn,p.get('mirror_of') or pn)
+                if not os.path.exists(os.path.join(PD,own)): own=f
+                parts[pn]={'img':f,'own':own,'flip':bool(p.get('flip_x')),'pivot':list(p['pivot']),'attach':list(p['attach']) if p.get('attach') else None,
                            'parent':p.get('parent'),'z':p.get('z',0),'r':p.get('rest_r',0),'gw':p['uv'][2],'gh':p['uv'][3]}
             # re-anchor parts whose latest picture is a different size (bottom centre kept)
             for pn,q in parts.items():

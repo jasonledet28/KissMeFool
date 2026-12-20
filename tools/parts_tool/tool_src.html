@@ -127,6 +127,7 @@ dialog p{line-height:1.45;margin:0 0 var(--s2)}
 <dialog id="dUpd"><h2>Update parts</h2>
   <p id="dUpdText">Pick this character's part pictures from your folder. They are matched by file name.</p>
   <p class="note" id="dUpdPath"></p>
+  <div class="acts" id="dUpdApp" style="display:none"><button class="btn main" id="dUpdInst">Install as app</button></div>
   <div class="acts"><button class="btn main" id="dUpdDir">Choose the folder…</button><button class="btn" id="dUpdPick">Choose pictures…</button><button class="btn" id="dUpdClose">Cancel</button></div>
   <input type="file" id="fPick" accept="image/png" multiple style="display:none"><input type="file" id="fDir" webkitdirectory multiple style="display:none">
 </dialog>
@@ -399,7 +400,8 @@ $('bBack').onclick=closeEd;
 addEventListener('resize',()=>{if(cur)resize()});
 let toastT=0;function toast(m,bad){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',bad?7000:4500)}
 // ---------------------------------------------------------------- Update parts: the newest pictures from the owner's folder
-function filesOf(e){/* the character's picture files */const s=new Set();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))s.add(p.img);return [...s]}
+function filesOf(e){/* the pictures this character shows */const s=new Set();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))s.add(p.img);return [...s]}
+function ownOf(e){/* [its own file in the folder, the picture key] */const m=new Map();for(const v of Object.values(e.views))for(const p of Object.values(v.parts))if(!p.isNew&&!m.has(p.own||p.img))m.set(p.own||p.img,p.img);return [...m]}
 function b64ToBlob(uri){const [h,b]=uri.split(',');const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}
 function readSize(uri){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([im.naturalWidth,im.naturalHeight]);im.onerror=no;im.src=uri})}
 async function takePicture(e,f,uri){const [w,h]=await readSize(uri),[ow,oh]=sizeOf(f);
@@ -434,15 +436,21 @@ async function source(ask){
   if(!h&&ask){h=await window.showDirectoryPicker({id:'kissmefool',mode:'read'});await idbSet('dir',h)}
   if(!h)return null;const c=await charsDir(h);if(!c){toast('That folder has no characters folder in it. Pick the KissMeFool folder in Settings.',true);return null}
   return {name:h.name,read:rel=>readRel(c,rel)}}
-async function pullChar(e,src){let n=0,miss=0;for(const f of filesOf(e)){if(f.startsWith('new:'))continue;try{if(await takePicture(e,f,await src.read(f)))n++}catch(err){miss++}}return [n,miss]}
+async function pullChar(e,src){let n=0,miss=0;for(const [own,key] of ownOf(e)){try{if(await takePicture(e,key,await src.read(own)))n++}catch(err){miss++}}return [n,miss]}
 async function updateFrom(list){let src=null;
   try{src=await source(true)}catch(err){src=null;if(err&&err.name==='AbortError')return}
   if(!src){if(list.length===1)fallbackDialog(list[0]);else toast('This browser cannot read your folder by itself. Install the tool as an app from the Claude desktop app, or update one character at a time.',true);return}
   snap();let n=0,miss=0;for(const e of list){const [a,b]=await pullChar(e,src);n+=a;miss+=b}
   if(cur)afterUpdate(cur,n,miss,true);else{if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();refreshCards();toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+' from '+src.name+'. Press Save to send them to the game.'):'Everything is already up to date.')}}
-function fallbackDialog(e){const files=filesOf(e).filter(f=>!f.startsWith('new:'));
-  $('dUpdText').textContent='This browser cannot read your folder by itself, so choose '+e.name+'\'s parts folder (or the KissMeFool folder: only this character\'s pictures are taken). Installing the tool as an app from the Claude desktop app makes this automatic.';
-  $('dUpdPath').textContent='Folder: KissMeFool/characters/'+files[0].replace(/\/[^/]+$/,'/');$('dUpd').showModal()}
+function fallbackDialog(e){const files=ownOf(e).map(x=>x[0]);
+  $('dUpdPath').textContent='This time: choose KissMeFool/characters/'+files[0].replace(/\/[^/]+$/,'/')+' (or the whole KissMeFool folder).';
+  $('dUpdApp').style.display='none';$('dUpdDir').classList.add('main');
+  $('dUpdText').textContent='A page in the browser is not allowed to open your Desktop folder on its own, so here you have to pick the folder each time.';
+  const st=DESK&&DESK.install?DESK.install.state():Promise.resolve('unavailable');
+  st.then(x=>{if(x==='available'||(x==='installed'&&DESK.install.open)){$('dUpdText').textContent='A page in the browser is not allowed to open your Desktop folder on its own. The app can: install it once and Update parts takes the pictures straight from your folder every time, with no picking.';
+      $('dUpdInst').textContent=x==='installed'?'Open the app':'Install as app';$('dUpdApp').style.display='';$('dUpdDir').classList.remove('main')}}).catch(()=>{});
+  $('dUpd').showModal()}
+$('dUpdInst').onclick=async()=>{try{const x=await DESK.install.state();const r=x==='installed'?await DESK.install.open():await DESK.install.request();if(r==='installed'||r==='opened'){$('dUpd').close();toast(r==='opened'?'Opened the app: press Update parts there.':'Installing. Open the app from your Dock, then press Update parts there.')}}catch(e){toast('Could not install here: '+(e.message||e),true)}};
 $('bUpdate').onclick=()=>{if(cur)updateFrom([cur])};
 $('bUpdAll').onclick=()=>updateFrom(E);
 // settings
@@ -456,7 +464,7 @@ $('sClose').onclick=()=>$('dSet').close();
 $('dUpdClose').onclick=()=>$('dUpd').close();
 $('dUpdPick').onclick=()=>$('fPick').click();$('dUpdDir').onclick=()=>$('fDir').click();
 $('fDir').onchange=ev=>takeFiles(ev,true);$('fPick').onchange=ev=>takeFiles(ev,false);
-async function takeFiles(ev,dir){const e=cur,files=filesOf(e),byName={};for(const f of files)(byName[f.split('/').pop()]=byName[f.split('/').pop()]||[]).push(f);
+async function takeFiles(ev,dir){const e=cur,pairs=ownOf(e),keyOf=Object.fromEntries(pairs),files=pairs.map(x=>x[0]),byName={};for(const f of files)(byName[f.split('/').pop()]=byName[f.split('/').pop()]||[]).push(f);
   let n=0,skip=0;snap();
   for(const file of ev.target.files){if(!/\.png$/i.test(file.name))continue;let hits=byName[file.name];
     if(dir&&hits){const rp=file.webkitRelativePath||file.name,seg=rp.split('/');
@@ -464,7 +472,7 @@ async function takeFiles(ev,dir){const e=cur,files=filesOf(e),byName={};for(cons
       hits=hits.filter(f=>f.endsWith(rp)||rp.endsWith(f.split('/').slice(-3).join('/'))||(seg.length===2&&f.endsWith('/'+rp))||(seg.length===2&&f.split('/').slice(-3,-2)[0]===seg[0]));if(!hits.length)hits=null}
     if(!hits){if(!dir||byName[file.name])skip++;continue}
     const uri=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});
-    for(const f of hits)if(await takePicture(e,f,uri))n++}
+    for(const f of hits)if(await takePicture(e,keyOf[f],uri))n++}
   ev.target.value='';$('dUpd').close();afterUpdate(e,n,skip)}
 function afterUpdate(e,n,miss,auto){if(undo.length&&undo[undo.length-1]===JSON.stringify(edits))undo.pop();updBtns();list();form();draw();
   toast(n?('Updated '+n+' part picture'+(n>1?'s':'')+'.'+(miss?' '+miss+(auto?' could not be read from your folder.':' did not match a part.'):'')+' Press Save to send them to the game.'):(miss?'None of those matched this character\'s parts.':'Already up to date.'),!n&&miss)}
