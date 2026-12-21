@@ -18,7 +18,7 @@ BLOCK=['mailUS','mailArch','news','free','kiosk','crown','wheeled','wheeledB']
 POLY={k:[[p[0],p[1]] for p in CON[k]['polys'][0]] for k in BLOCK}
 JS=r'''
 // ---- FURN ROCK (fix_furnrock): the rock treatment for his simpler street furniture ----
-const FURNROCK_LATHE=['cone','hydrant','vent','trash','recycle','meter'], FURNROCK_BLOCK=__BLOCK__, FURNROCK_POLY=__POLY__;
+const FURNROCK_LATHE=['cone','vent','trash','recycle','meter'], FURNROCK_BLOCK=__BLOCK__, FURNROCK_POLY=__POLY__;
 const FURNROCK=new Set([...FURNROCK_LATHE,...FURNROCK_BLOCK]);globalThis.FURNROCK=FURNROCK;
 (function furnRockBuild(){
   const img=new Image();
