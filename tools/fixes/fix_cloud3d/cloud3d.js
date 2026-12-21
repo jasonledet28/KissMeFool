@@ -51,17 +51,18 @@ function sneaker(parent){
   ex(sole,0.1,0xfbf8f1,0.009);
   const band=new THREE.Shape();band.moveTo(-0.1,0.02);band.lineTo(0.176,0.02);band.lineTo(0.176,0.029);band.lineTo(-0.1,0.029);band.closePath();
   {const g=new THREE.ExtrudeGeometry(band,{depth:0.122,bevelEnabled:false});g.translate(0,0,-0.061);g.rotateY(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x2a1c14}));parent.add(m)}
-  const up=new THREE.Shape();up.moveTo(-0.08,0.038);up.lineTo(0.11,0.038);up.quadraticCurveTo(0.15,0.045,0.135,0.07);up.quadraticCurveTo(0.1,0.1,0.03,0.105);
-  up.lineTo(-0.035,0.125);up.quadraticCurveTo(-0.072,0.13,-0.082,0.11);up.quadraticCurveTo(-0.092,0.07,-0.08,0.038);
+  const up=new THREE.Shape();up.moveTo(-0.08,0.038);up.lineTo(0.11,0.038);up.quadraticCurveTo(0.15,0.045,0.135,0.07);up.quadraticCurveTo(0.1,0.095,0.04,0.11);
+  up.lineTo(0.0,0.2);up.lineTo(-0.075,0.205);up.quadraticCurveTo(-0.092,0.12,-0.08,0.038);   // a high-top: the canvas comes up over the ankle, like his shoes
   ex(up,0.082,0xe9dcc0,0.012);
   {const cap=new THREE.SphereGeometry(0.052,20,14,0,Math.PI*2,0,Math.PI/2);cap.scale(1.05,0.75,0.9);const cg=part(cap,0xfbf8f1,parent,0,0.04,0.115);}
-  {const tg=new THREE.BoxGeometry(0.05,0.012,0.07);const t=part(tg,0xe9dcc0,parent,0,0.128,0.0);t.rotation.x=-0.45;}
-  for(let k=0;k<3;k++){const z=0.06-k*0.03,y=0.105+k*0.008;for(const sgn of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.0065,0.0065,0.062,6),new THREE.MeshBasicMaterial({color:0x2a1c14}));
-    l.position.set(0,y+0.008,z);l.rotation.set(Math.PI/2-0.45,0,sgn*0.9);parent.add(l)}}
+  {const tg=new THREE.BoxGeometry(0.05,0.012,0.06);const t=part(tg,0xe9dcc0,parent,0,0.205,0.0);t.rotation.x=-0.25;}
+  for(let k=0;k<4;k++){const t=k/3,y=0.105+t*0.085,z=0.042*(1-t)+0.02;const lg=new THREE.Group();lg.position.set(0,y,z);lg.rotation.x=-0.42;parent.add(lg);
+    for(const sgn of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.06,6),new THREE.MeshBasicMaterial({color:0x2a1c14}));l.rotation.z=Math.PI/2+sgn*0.5;lg.add(l)}}
+  {const r=new THREE.TorusGeometry(0.042,0.008,8,20);r.rotateX(Math.PI/2);const rm=new THREE.Mesh(r,new THREE.MeshBasicMaterial({color:0x2a1c14}));rm.scale.set(1,1,1.2);rm.position.set(0,0.2,-0.035);parent.add(rm)}
 }
 const legs=[],arms=[];
 [-0.1,0.1].forEach((x,i)=>{const hip=new THREE.Group();hip.position.set(x,0.6,0);body.add(hip);
-  part(new THREE.CylinderGeometry(0.05,0.05,0.46,16),CREAM,hip,0,-0.25,0);
+  part(new THREE.CylinderGeometry(0.045,0.045,0.42,16),CREAM,hip,0,-0.2,0);   /* the leg ends inside the high-top's collar */
   const foot=new THREE.Group();foot.position.set(0,-0.6,0);hip.add(foot);sneaker(foot);legs.push(hip)});
 // arms
 [-1,1].forEach(sg=>{const sh=new THREE.Group();sh.position.set(sg*0.24,1.26,0);body.add(sh);
@@ -69,12 +70,12 @@ const legs=[],arms=[];
   const hd=new THREE.Group();hd.position.set(0,-0.47,0);sh.add(hd);
   // a cartoon hand like his: a cuff at the wrist, a rounded palm, four short round fingers and a thumb
   {const cf=new THREE.CylinderGeometry(0.066,0.066,0.03,18);part(cf,CREAM,hd,0,0.005,0);}
-  const palm=new THREE.SphereGeometry(0.06,20,14);palm.scale(1.05,1.0,0.6);part(palm,CREAM,hd,0,-0.045,0);
-  for(const [fx,fl,a] of [[-0.036,0.045,0.18],[-0.012,0.055,0.05],[0.012,0.055,-0.05],[0.036,0.045,-0.18]]){
-    const f=new THREE.CylinderGeometry(0.0135,0.0135,fl,10);f.translate(0,-fl/2,0);const fg=part(f,CREAM,hd,fx,-0.085,0);fg.rotation.z=a;
-    const tip=new THREE.SphereGeometry(0.0135,10,8);tip.translate(0,-fl,0);part(tip,CREAM,fg,0,0,0)}
-  {const th=new THREE.CylinderGeometry(0.015,0.014,0.04,10);th.translate(0,-0.02,0);const tg=part(th,CREAM,hd,-sg*0.055,-0.04,0.012);tg.rotation.z=-sg*0.75;
-   const tip=new THREE.SphereGeometry(0.014,10,8);tip.translate(0,-0.04,0);part(tip,CREAM,tg,0,0,0)}
+  const palm=new THREE.SphereGeometry(0.064,20,14);palm.scale(1.1,0.95,0.62);part(palm,CREAM,hd,0,-0.045,0);
+  // three fat rounded fingers and a thumb, like the little hands in his drawing
+  for(const [fx,a2] of [[-0.03,0.22],[0,0],[0.03,-0.22]]){const f=new THREE.CylinderGeometry(0.02,0.019,0.035,12);f.translate(0,-0.0175,0);const fg=part(f,CREAM,hd,fx,-0.09,0);fg.rotation.z=a2;
+    const tip=new THREE.SphereGeometry(0.019,12,10);tip.translate(0,-0.035,0);part(tip,CREAM,fg,0,0,0)}
+  {const th=new THREE.CylinderGeometry(0.021,0.02,0.03,12);th.translate(0,-0.015,0);const tg=part(th,CREAM,hd,-sg*0.058,-0.045,0.01);tg.rotation.z=-sg*0.95;
+   const tip=new THREE.SphereGeometry(0.02,12,10);tip.translate(0,-0.03,0);part(tip,CREAM,tg,0,0,0)}
   arms.push(sh)});
 // shadow
 const sh=new THREE.Mesh(new THREE.CircleGeometry(0.42,40),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.12}));sh.rotation.x=-Math.PI/2;sh.position.y=0.004;ROOT.add(sh);
@@ -92,7 +93,7 @@ const board=new THREE.Group();ROOT.add(board);
 board.position.set(0.9,0,0.15);board.rotation.y=-0.6;
 
   // into the game: his size to match the town's people (about 1.65 tall), on the sidewalk near the start, facing the street
-  ROOT.scale.setScalar(0.84);
+  ROOT.scale.setScalar(0.68);   /* owner: "cloud guy too big in world" */
   let spot=null;for(let r=2.5;r<30&&!spot;r+=0.5)for(let a=0;a<16&&!spot;a++){const x=START.x+Math.cos(a/16*6.283)*r,z=START.z+Math.sin(a/16*6.283)*r;
     if(walkable(x,z)&&walkable(x+1.2,z)&&walkable(x-0.6,z))spot=[x,z]}
   if(!spot)spot=[START.x+3,START.z];

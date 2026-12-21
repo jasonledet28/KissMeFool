@@ -59,6 +59,7 @@ python3 /tmp/map/fix_m_phys/patch.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_m_clean/patch.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_grass/patch_grass.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_parkfields/patch_parkfields.py $N/m72.html $N/m72.html
+python3 /tmp/map/fix_ballchalk/patch_ballchalk.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_water/patch_water.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_swjoints/patch_swjoints.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_edgegrass/patch_edgegrass.py $N/m72.html $N/m72.html >/dev/null
@@ -71,5 +72,6 @@ python3 /tmp/map/fix_floatgraf/patch_floatgraf.py $N/m72.html $N/m72.html >/dev/
 python3 /tmp/map/fix_chalkshift/apply.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_talkwalk/patch_talkwalk.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_cloud3d/patch_cloud3d.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_poles3d/patch_poles3d.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/agent_chars/chars/build_chars.py $N/m72.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null
