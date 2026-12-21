@@ -16,10 +16,11 @@ s=s.replace(b,'let OCC_ON=false;   // SEE-THROUGH replaces the whole-object fade
 js=r'''
 // ---- SEE-THROUGH: what stands between the camera and the player is greyed out and see-through, around the player on screen ----
 const SEE={R:0.4,          // radius of the see-through circle, as a share of the screen height
-  near:99,                 // and anything this close to the camera, anywhere on screen: everything nearer than the player (one consistent look)
+  near:0.9,                // and anything this close to the camera, anywhere on screen (the camera inside a wall or a tree; the ground is never this close)
+  foot:24,                 // in the circle, only what is above the player's feet on screen (less this many pixels): the ground in front is never greyed
   margin:0.35,             // only what is at least this much nearer the camera than the player (units)
   grey:0.62,               // how far the colour goes to grey
-  U:{c:{value:new THREE.Vector2()},r:{value:100},d:{value:1},nf:{value:new THREE.Vector2(0.1,400)},on:{value:1}}};
+  U:{c:{value:new THREE.Vector2()},r:{value:100},d:{value:1},nf:{value:new THREE.Vector2(0.1,400)},on:{value:1},foot:{value:0}}};
 const _seeV=new THREE.Vector3();
 function seeMat(m){
   if(!m||m.userData.see||m.isShaderMaterial||m.isLineBasicMaterial||m.isPointsMaterial)return;
@@ -28,12 +29,12 @@ function seeMat(m){
   m.onBeforeCompile=function(sh,r){
     if(prev)prev.call(this,sh,r);
     if(sh.fragmentShader.indexOf('#include <dithering_fragment>')<0)return;
-    sh.uniforms.seeC=SEE.U.c;sh.uniforms.seeR=SEE.U.r;sh.uniforms.seeD=SEE.U.d;sh.uniforms.seeNF=SEE.U.nf;sh.uniforms.seeOn=SEE.U.on;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 seeC;uniform float seeR;uniform float seeD;uniform vec2 seeNF;uniform float seeOn;')
+    sh.uniforms.seeC=SEE.U.c;sh.uniforms.seeR=SEE.U.r;sh.uniforms.seeD=SEE.U.d;sh.uniforms.seeNF=SEE.U.nf;sh.uniforms.seeOn=SEE.U.on;sh.uniforms.seeFoot=SEE.U.foot;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 seeC;uniform float seeR;uniform float seeD;uniform vec2 seeNF;uniform float seeOn;uniform float seeFoot;')
       .replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+
       '  if(seeOn>0.5){float zn=gl_FragCoord.z*2.0-1.0;float vz=2.0*seeNF.x*seeNF.y/(seeNF.y+seeNF.x-zn*(seeNF.y-seeNF.x));\n'+
       '    float dd=distance(gl_FragCoord.xy,seeC);\n'+
-      '    if(vz<seeD&&(dd<seeR||vz<'+SEE.near.toFixed(2)+')){\n'+
+      '    if(vz<seeD&&((dd<seeR&&gl_FragCoord.y>seeFoot)||vz<'+SEE.near.toFixed(2)+')){\n'+
       '      if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<0.5)discard;\n'+
       '      float l=dot(gl_FragColor.rgb,vec3(0.299,0.587,0.114));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(l*0.5+0.42),'+SEE.grey.toFixed(2)+');}}');
   };
@@ -63,6 +64,7 @@ function seeFrame(dt){
   SEE.U.r.value=SEE.R*H;
   SEE.U.d.value=Math.max(0.05,cam.position.distanceTo(_seeV.set(P.x,P.y+0.1,P.z))-SEE.margin);
   SEE.U.nf.value.set(cam.near,cam.far);
+  _seeV.set(P.x,P.y-BALL_R,P.z).project(cam);SEE.U.foot.value=(_seeV.y+1)/2*H-SEE.foot*(H/innerHeight);
 }
 '''
 c='function initOcclusion(){'

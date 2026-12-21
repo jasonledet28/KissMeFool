@@ -35,4 +35,5 @@ python3 /tmp/map/fix_scale/patch_scale.py $N/m53.html $N/m54.html >/dev/null
 python3 /tmp/map/fix_flock/patch_flock.py $N/m54.html $N/m55.html >/dev/null
 python3 /tmp/map/fix_seethru/patch_seethru.py $N/m55.html $N/m56.html >/dev/null
 python3 /tmp/map/fix_jump/patch_jump.py $N/m56.html $N/m57.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m57.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_talk/patch_talk.py $N/m57.html $N/m58.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m58.html "$1" /tmp/map/build_data_chars | tail -1
