@@ -137,7 +137,7 @@ globalThis.MH=MH;
 addEventListener('pointerup',e=>{
   if(e.target!==renderer.domElement||dragMoved||(state!=='play'&&state!=='near')||!MISSIONS.tapHooks.length)return;
   const r=renderer.domElement.getBoundingClientRect();_mN.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_mRay.setFromCamera(_mN,cam);
-  for(const f of MISSIONS.tapHooks){try{if(f(_mRay,e)){e.stopImmediatePropagation();return}}catch(err){console.warn(err)}}
+  for(const f of MISSIONS.tapHooks){try{if(f(_mRay,e)){dragging=false;e.stopImmediatePropagation();return}}catch(err){console.warn(err)}}   // a consumed tap still ends the drag
 },true);
 let _mT=0;
 function missionsFrame(dt){
