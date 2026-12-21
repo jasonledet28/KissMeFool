@@ -67,12 +67,20 @@ function shoePose(u){
 }
 for(const n in SHOE_IMG)shoeTex(n);                                  // load every picture now, so no frame is blank the first time it shows
 const shoeRoot=new THREE.Group();scene.add(shoeRoot);
+// a soft round shadow picture, made once (the same kind as the cars' soft shadow)
+let _shoeBlobT=null;
+function shoeBlobTex(){if(_shoeBlobT)return _shoeBlobT;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');
+  const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(26,26,26,0.9)');gr.addColorStop(0.6,'rgba(26,26,26,0.45)');gr.addColorStop(1,'rgba(26,26,26,0)');
+  g.fillStyle=gr;g.fillRect(0,0,64,64);return _shoeBlobT=new THREE.CanvasTexture(cv)}
 // two shoes side by side (near = the right foot, far = the left), each with his ground scribble and his two kinds of step dashes
 const SHOES=[PS.near,PS.far].map((o,i)=>{
   const card=shoeCard(), shadow=shoeCard(), dash=shoeCard(), hdash=shoeCard();
   shoeShow(shadow,'shadow',0,0);shoeShow(dash,'dashes',0,0);shoeShow(hdash,'dashes_heel',0,0);dash.visible=false;hdash.visible=false;
   shoeRoot.add(shadow,dash,hdash,card);
-  return {o,card,shadow,dash,hdash,off:i*0.5,dashT:0,hdashT:0,dashP:new THREE.Vector3(),hdashP:new THREE.Vector3(),dist:0};
+  // a soft round shadow on the ground under a shoe in the air (owner: shadows under the shoes when they jump). DERIVED: the game's soft car shadow
+  const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:shoeBlobTex(),transparent:true,depthWrite:false,opacity:0}));
+  blob.renderOrder=1;blob.frustumCulled=false;scene.add(blob);
+  return {o,card,shadow,dash,hdash,blob,off:i*0.5,dashT:0,hdashT:0,dashP:new THREE.Vector3(),hdashP:new THREE.Vector3(),dist:0};
 });
 let shoePh=0, shoeWalk=0, shoeFace=1, shoeYaw0=null;
 function shoesFrame(moved,dt,pxPerUnit){
@@ -129,6 +137,9 @@ function shoesFrame(moved,dt,pxPerUnit){
     S.shadow.visible=PS.shadow.show;
     S.shadow.position.set(S.wx,gy,S.wz);S.shadow.rotation.set(0,face,0);
     S.shadow.scale.set(shoeFace*sc*shr,sc,sc);
+    {const up=air?Math.max(0,P.y-BALL_R-gy):q.lift*W*SHOE_PU*k, f=Math.min(1,up/0.9);   // the blob: darker and bigger near the ground, fainter higher up
+     S.blob.visible=up>0.02;S.blob.position.set(S.wx,gy+0.012,S.wz);S.blob.rotation.y=face;
+     S.blob.scale.set(SHOE_L*k*1.15*(1-0.35*f),1,SHOE_L*k*0.5*(1-0.35*f));S.blob.material.opacity=0.5*(1-0.6*f)}
     S.shadow.userData.card.position.set((SH.at[0]+PS.shadow.dx)*SHOE_PU,-(SH.at[1]+SH.h-PS.shadow.dy)*SHOE_PU,-0.004);
     // his dashes: by the heel as the toe pushes off (sheet 3 frame 1), behind the heel as it steps down (sheet 1 frame 1);
     // each stays a moment on the ground where it appeared
