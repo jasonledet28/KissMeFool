@@ -158,6 +158,11 @@ const P2=(()=>{
   ST.drawMap=()=>{
     if(['hire','test','hired'].includes(ST.stage))drawMapMark({x:PZ.x,z:PZ.z,label:ST.stage==='hire'?'Get hired':'Pizza',icon:'pizza'});
     if(D.on&&D.dest){hc.fillStyle='#f2d35c';hc.strokeStyle='#1a1a1a';hc.lineWidth=1.5*HS;hc.beginPath();hc.arc(hudX(D.dest.x),hudZ(D.dest.z),6*HS,0,TAU);hc.fill();hc.stroke()}
+    if(T.on){   // the lap, highlighted: the stretches still to ride in yellow with a dark edge, the ridden ones faded
+      const pts=[[PZ.x,PZ.z]].concat(LAP),seg=(i,col,w)=>{hc.strokeStyle=col;hc.lineWidth=w*HS;hc.lineCap='round';hc.lineJoin='round';hc.beginPath();hc.moveTo(hudX(pts[i][0]),hudZ(pts[i][1]));hc.lineTo(hudX(pts[i+1][0]),hudZ(pts[i+1][1]));hc.stroke()};
+      for(let i=0;i<pts.length-1;i++){if(i<T.k)seg(i,'rgba(242,211,92,.35)',6);else{seg(i,'#1a1a1a',10);seg(i,'#f2d35c',6)}}
+      // from where you are to the next corner
+      if(LAP[T.k]){hc.setLineDash([4*HS,4*HS]);hc.strokeStyle='#1a1a1a';hc.lineWidth=1.5*HS;hc.beginPath();hc.moveTo(hudX(P.x),hudZ(P.z));hc.lineTo(hudX(LAP[T.k][0]),hudZ(LAP[T.k][1]));hc.stroke();hc.setLineDash([])}}
     if(T.on&&LAP[T.k]){hc.fillStyle='#f2d35c';hc.strokeStyle='#1a1a1a';hc.lineWidth=1.5*HS;hc.beginPath();hc.arc(hudX(LAP[T.k][0]),hudZ(LAP[T.k][1]),5*HS,0,TAU);hc.fill();hc.stroke()}
   };
   ST.skipToJob=()=>{INTRO.skip();if(INTERIOR.on)leaveRoom();ST.coinsOn=true;ST.stage='hire';ST.running=false;save();showCoins();talked=false;
