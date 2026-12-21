@@ -1,5 +1,15 @@
 [
  {
+  "when": "Dec 21, 7:00 pm",
+  "items": [
+   "Phase 2, part 3: deliveries. Once you're hired, walk up to the pizza boss and he has an order: a pie for a rowhouse address (like 14 Garfield Pl) and a time to beat.",
+   "You hop on the scooter. The top of the screen shows the address, the time left and the tip you'd get right now. A yellow arrow and a yellow map dot mark the door.",
+   "On time pays $5 plus a $1 to $5 tip: the faster you are, the bigger the tip. Late pays just $1. The customer tells you which.",
+   "Ride back to the pizza place and the scooter parks itself by the door. Walk up to the boss again for the next order, as many times as you like.",
+   "Tasks shows how many deliveries you've done and how much you've earned. New test button: Pass the test (while you still need to get hired)."
+  ]
+ },
+ {
   "when": "Dec 21, 6:00 pm",
   "items": [
    "Phase 2, part 2: getting hired. The pizza place on 7th Ave (between Montgomery Pl and 1st St) is marked \"Get hired\" on your map, with a yellow arrow over the boss at the door. Tasks has a Pizza delivery row with Show on map.",
