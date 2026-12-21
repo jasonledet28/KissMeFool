@@ -48,6 +48,9 @@ function ballField3D(hx,hz,first,second,third,f){
 const SOCCER_FIELD={cx:118+PARK_DX*0, cz:-74, hl:15, hw:9};
 function soccerField(F){
   const {cx,cz,hl,hw}=F, L=PARK_LIFT+0.02;
+  // owner: "make the grass of the soccer field a little greener": the same grass, tinted greener, from touchline to touchline and a little beyond
+  {const gm=(typeof grassWorldMat==='function')?grassWorldMat():new THREE.MeshBasicMaterial({map:grassTex});gm.color.set(0xb9d98f);gm.polygonOffset=true;gm.polygonOffsetFactor=-1;gm.polygonOffsetUnits=-1;
+   parkShape([[cx-hw-1.5,cz-hl-1.5],[cx+hw+1.5,cz-hl-1.5],[cx+hw+1.5,cz+hl+1.5],[cx-hw-1.5,cz+hl+1.5]],gm)}
   const chalk=(pts,closed)=>{const d=densify(pts,closed,1),pos=[];for(let i=0;i<(closed?d.length:d.length-1);i++){const a=d[i],b=d[(i+1)%d.length];
       for(const o of [-0.05,0,0.05])pos.push(a[0]+o,H(a[0],a[1])+L,a[1],b[0]+o,H(b[0],b[1])+L,b[1])}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xfbf8f0})))};
@@ -109,4 +112,42 @@ balls=r'''// ---- KICK BALLS (fix_parkfields): the court's basketball (his drawi
 rep("/*MISSION_SLOT*/",balls+"/*MISSION_SLOT*/")
 # owner: "don't need this sign" (the Prospect Park sign over the basketball court)
 rep("sign('Prospect Park',112+PARK_DX,H(112+PARK_DX,0)+5,0);","/* the Prospect Park sign: removed (owner) */")
+# owner: "remove these random no meaning lines" — the ink foul lines and the outfield arc across the grass go
+rep("  parkLine([home,[hx+R*s,hz-R*s]],false);\n  parkLine([home,[hx-R*s,hz-R*s]],false);\n  const arc=[];for(let t=-Math.PI/4;t<=Math.PI/4+1e-6;t+=0.08)arc.push([hx+R*Math.sin(t),hz-R*Math.cos(t)]);\n  parkLine(arc,false);\n",
+    "  /* the foul lines and the outfield arc: removed (owner) */\n")
+# owner: "make the basketball court better, like it's been painted by street artists" — the court surface becomes a painted mural:
+# colour fields with wobbly ink edges, painted keys with stripes and dots, a sun in the centre circle, splats and drips, and three of
+# his graffiti sticker pieces painted big on the court once their sheet has loaded. DERIVED colour work around HIS sticker art.
+rep("scene.add(new THREE.Mesh(bbSurf,walkMat));",r"""const BB_PAINT=(()=>{const W=1024,H=Math.round(1024*BBC.hw/BBC.hl),c=document.createElement('canvas');c.width=W;c.height=H;const t=new THREE.CanvasTexture(c);t.anisotropy=8;
+  const X=x=>(x-BBX0)/(2*BBC.hl)*W, Z=z=>(z+BBC.hw)/(2*BBC.hw)*H, U=u=>u/(2*BBC.hl)*W;
+  let sd=77;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+  const wob=(g,pts)=>{g.beginPath();pts.forEach(([x,y],i)=>{const px=x+(rr()-0.5)*3,py=y+(rr()-0.5)*3;i?g.lineTo(px,py):g.moveTo(px,py)});g.closePath()};
+  const blob=(g,cx,cy,r,n,col)=>{const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rad=r*(0.75+rr()*0.45);pts.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*0.8])}g.fillStyle=col;wob(g,pts);g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=4;g.stroke()};
+  const draw=(img,rects)=>{const g=c.getContext('2d');sd=77;
+    g.fillStyle='#d9cbb0';g.fillRect(0,0,W,H);
+    // big colour fields across the court
+    const cols=['#4fa3a5','#e76f51','#f2c14e','#8e6fbf','#f29cc0','#7cbf7a'];
+    for(let i=0;i<7;i++){const x0=i*W/7-40,w=W/7+60;g.fillStyle=cols[i%cols.length];g.globalAlpha=0.55;wob(g,[[x0,0],[x0+w,0],[x0+w-80,H],[x0-80,H]]);g.fill();g.globalAlpha=1}
+    for(let i=0;i<10;i++)blob(g,rr()*W,rr()*H,30+rr()*50,12,cols[(i+2)%cols.length]);
+    // the keys: solid paint with stripes or dots, under the hoops
+    const kl=U(4.1),kw=Z(1.75)-Z(-1.75);
+    for(const [x,col,pat] of [[0,'#e76f51','stripes'],[W-kl,'#4fa3a5','dots']]){g.fillStyle=col;wob(g,[[x,H/2-kw/2],[x+kl,H/2-kw/2],[x+kl,H/2+kw/2],[x,H/2+kw/2]]);g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=5;g.stroke();
+      g.save();g.beginPath();g.rect(x,H/2-kw/2,kl,kw);g.clip();g.fillStyle='rgba(255,250,235,0.55)';
+      if(pat==='stripes')for(let k=-kw;k<kl+kw;k+=26){g.beginPath();g.moveTo(x+k,H/2-kw/2);g.lineTo(x+k+12,H/2-kw/2);g.lineTo(x+k+12-kw,H/2+kw/2);g.lineTo(x+k-kw,H/2+kw/2);g.fill()}
+      else for(let yy=H/2-kw/2+12;yy<H/2+kw/2;yy+=24)for(let xx=x+12;xx<x+kl;xx+=24){g.beginPath();g.arc(xx,yy,6,0,7);g.fill()}
+      g.restore()}
+    // a sun in the centre circle
+    {const cx=W/2,cy=H/2,r=U(1.29);g.fillStyle='#f2c14e';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=5;g.stroke();
+     for(let k=0;k<12;k++){const a=k*Math.PI/6;g.beginPath();g.moveTo(cx+Math.cos(a)*r*1.1,cy+Math.sin(a)*r*1.1);g.lineTo(cx+Math.cos(a)*r*1.5,cy+Math.sin(a)*r*1.5);g.lineWidth=7;g.stroke()}
+     g.fillStyle='#1a1a1a';g.beginPath();g.arc(cx-r*0.3,cy-r*0.15,r*0.09,0,7);g.arc(cx+r*0.3,cy-r*0.15,r*0.09,0,7);g.fill();g.lineWidth=5;g.beginPath();g.arc(cx,cy+r*0.05,r*0.4,0.15*Math.PI,0.85*Math.PI);g.stroke()}
+    // his sticker pieces, painted big on each half
+    if(img&&rects){for(const [pi,cx,cy,h,rot] of [[0,W*0.27,H*0.3,H*0.42,-0.15],[3,W*0.73,H*0.7,H*0.4,0.12],[1,W*0.3,H*0.76,H*0.34,0.2]]){const R=rects[pi];if(!R)continue;const w=h*R[2]/R[3];
+      g.save();g.translate(cx,cy);g.rotate(rot);g.globalAlpha=0.92;g.drawImage(img,R[0],R[1],R[2],R[3],-w/2,-h/2,w,h);g.restore();g.globalAlpha=1}}
+    // splats and drips
+    for(let i=0;i<40;i++){const x=rr()*W,y=rr()*H,r=3+rr()*9;g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(x,y,r,0,7);g.fill();if(rr()<0.4){g.fillRect(x-1.5,y,3,r*3)}}
+    t.needsUpdate=true};
+  draw(null,null);return {tex:t,draw,done:false};})();
+scene.add(new THREE.Mesh(bbSurf,new THREE.MeshBasicMaterial({map:BB_PAINT.tex})));   // PARK FIELDS: the street-art court""")
+# the sticker pieces arrive with their sheet: paint them on once it has loaded
+rep("/*MISSION_SLOT*/","MH.onStep(()=>{if(BB_PAINT.done)return;const m=globalThis.GRAFFITI_TOWN&&GRAFFITI_TOWN.mesh&&GRAFFITI_TOWN.mesh.material.map;const img=m&&m.image;if(img&&img.width&&globalThis.GRAFFITI_TOWN_R){BB_PAINT.draw(img,GRAFFITI_TOWN_R);BB_PAINT.done=true}});\n/*MISSION_SLOT*/")
 open(dst,'w').write(s);print('park fields in:',dst)

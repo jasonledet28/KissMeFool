@@ -217,8 +217,12 @@ open(dst,'w').write(s);print('pier in:',dst)
 #    The row opens at the foot of 7th Ave and of 8th Ave (the pier), each the width of the avenue and its sidewalks, and a paved walk
 #    runs from the 3rd St sidewalk to the sea wall in each opening.
 s=open(dst).read()
+a="const swRect=(x0,x1,z0,z1,openEnds)=>{"
+assert s.count(a)==1; s=s.replace(a,"const swRect=(x0,x1,z0,z1,openEnds,noJoints)=>{   // noJoints: a big paved area, plain (owner: \"lets remove these lines from large cement areas\")")
+a="  if(x1-x0>z1-z0){for(let x=Math.ceil(x0/1.07)*1.07;x<x1;x+=1.07)swLine(x,z0,x,z1)}"
+assert s.count(a)==1; s=s.replace(a,"  if(noJoints){}else if(x1-x0>z1-z0){for(let x=Math.ceil(x0/1.07)*1.07;x<x1;x+=1.07)swLine(x,z0,x,z1)}")
 OPEN=r'''const WATER_OPENINGS=[AVE[0],AVE[1]].map(x=>[x-RD_HALF_A-SWALK_W,x+RD_HALF_A+SWALK_W]);   // PIER: openings in the south row, down to the water
-for(const [a,b] of WATER_OPENINGS)swRect(a,b,SZ[5]+RD_HALF_S+SWALK_W,SHORE_Z-0.05);            // a paved walk from the 3rd St sidewalk to the sea wall
+for(const [a,b] of WATER_OPENINGS)swRect(a,b,SZ[5]+RD_HALF_S+SWALK_W,SHORE_Z-0.05,true,true);   // owner: no joint lines on these big paved areas            // a paved walk from the 3rd St sidewalk to the sea wall
 '''
 a="const swGeo"
 assert s.count(a)==1; s=s.replace(a,OPEN+a)
