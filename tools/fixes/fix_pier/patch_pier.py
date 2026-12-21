@@ -153,3 +153,17 @@ rep("  if(hudImg){g.imageSmoothingQuality='high';g.drawImage(hudImg,0,0,S,S);ret
     g.lineWidth=1.2*S/1024;for(let z=pz0+5*S/1024;z<ez1;z+=5*S/1024){const a=z<pz1?px0:ex0,b=z<pz1?px1:ex1;g.beginPath();g.moveTo(a,z);g.lineTo(b,z);g.stroke()}
     return c}""")
 open(dst,'w').write(s);print('pier in:',dst)
+
+# 6) Owner (20 Dec): "there needs to be opening to water here" — the brownstone row south of 3rd St walled the water off.
+#    The row opens at the foot of 7th Ave and of 8th Ave (the pier), each the width of the avenue and its sidewalks, and a paved walk
+#    runs from the 3rd St sidewalk to the sea wall in each opening.
+s=open(dst).read()
+OPEN=r'''const WATER_OPENINGS=[AVE[0],AVE[1]].map(x=>[x-RD_HALF_A-SWALK_W,x+RD_HALF_A+SWALK_W]);   // PIER: openings in the south row, down to the water
+for(const [a,b] of WATER_OPENINGS)swRect(a,b,SZ[5]+RD_HALF_S+SWALK_W,SHORE_Z-0.05);            // a paved walk from the 3rd St sidewalk to the sea wall
+'''
+a="const swGeo"
+assert s.count(a)==1; s=s.replace(a,OPEN+a)
+a="  for(const L of EDGE_LOTS){\n    const y0=H(L.x,L.z);"
+assert s.count(a)==1
+s=s.replace(a,"  for(let i=EDGE_LOTS.length-1;i>=0;i--){const L=EDGE_LOTS[i];if(L.nz===-1&&L.z>SZ[5]&&WATER_OPENINGS.some(([p,q])=>L.x+L.w/2>p+0.3&&L.x-L.w/2<q-0.3))EDGE_LOTS.splice(i,1)}   // PIER: the row opens to the water\n"+a)
+open(dst,'w').write(s);print('openings in')
