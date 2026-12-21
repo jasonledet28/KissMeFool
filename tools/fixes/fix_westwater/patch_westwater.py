@@ -37,6 +37,24 @@ r'''  /* WEST WATER: gravel and a bank of rocks between the fence and the water 
      C.setHex(tones[Math.floor(rr()*tones.length)]);rock.setColorAt(i,C)}
    for(const m of [ink,rock]){m.frustumCulled=false;m.userData.seeFlat=true;scene.add(m)}
   }
+  /* BIKE LANE (owner 23:31: "let's have a light green bike lane along this sidewalk"): light green paint beside the small sidewalk
+     inside the fence, west and north, with dashed white edges and a bike every 12 units. PLACEHOLDER art drawn here. */
+  {const LW=1.5, SW0=WEST_FENCE_X+1.4, NZ0=PARK_ZN-8+1.4;
+   const laneT=canvasTex(128,1024,(g,W,Hh)=>{g.fillStyle='#bfe0a3';g.fillRect(0,0,W,Hh);
+     for(let i=0;i<900;i++){g.fillStyle='rgba(60,90,40,'+(rr()*0.12).toFixed(2)+')';g.fillRect(rr()*W,rr()*Hh,2,2)}
+     g.fillStyle='#fbf8ee';for(let y=0;y<Hh;y+=64){g.fillRect(4,y,7,40);g.fillRect(W-11,y,7,40)}
+     g.save();g.translate(W/2,Hh/2);g.rotate(-Math.PI/2);g.strokeStyle='#fbf8ee';g.lineWidth=7;g.lineCap='round';g.lineJoin='round';
+     g.beginPath();g.arc(-30,10,20,0,7);g.stroke();g.beginPath();g.arc(30,10,20,0,7);g.stroke();
+     g.beginPath();g.moveTo(-30,10);g.lineTo(-8,-22);g.lineTo(22,-22);g.lineTo(30,10);g.moveTo(-8,-22);g.lineTo(4,10);g.lineTo(-30,10);g.moveTo(22,-22);g.lineTo(18,-34);g.lineTo(28,-34);g.moveTo(-8,-22);g.lineTo(-12,-32);g.lineTo(-2,-32);g.stroke();g.restore()},1,1);
+   const laneMat=new THREE.MeshBasicMaterial({map:laneT,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+   const strip=(x0,x1,z0,z1,alongZ)=>{const L=alongZ?z1-z0:x1-x0,n=Math.max(1,Math.ceil(L/2)),pos=[],uv=[],idx=[];
+     for(let i=0;i<=n;i++){const f=i/n;for(let k=0;k<2;k++){const x=alongZ?(k?x1:x0):x0+(x1-x0)*f,z=alongZ?z0+(z1-z0)*f:(k?z1:z0);pos.push(x,H(x,z)+SWALK_LIFT+0.012,z);uv.push(k,(alongZ?z:x)/12)}
+       if(i){const a=(i-1)*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+     const m=new THREE.Mesh(g,laneMat);m.userData.seeFlat=true;scene.add(m)};
+   strip(SW0,SW0+LW,NZ0+LW,PARK_Z1,true);
+   strip(SW0,PARK_XW,NZ0,NZ0+LW,false);
+  }
   PIER.ok=true;
 })();''')
 open(dst,'w').write(s);print('west water in:',dst)

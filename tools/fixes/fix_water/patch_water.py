@@ -32,12 +32,21 @@ r'''/* WATER (fix_water): one flowing, shimmering shader in place of the two dri
         float r=vn(q*0.22+vec2(t*0.11,t*0.05))+vn(q*0.37-vec2(t*0.08,-t*0.06));
         float rib=pow(1.0-abs(sin(r*3.14159)),10.0);
         col+=vec3(0.85,0.97,0.98)*rib*0.13;
-        float fd=clamp(1.0-vd/60.0,0.0,1.0);
-        vec2 g=p*vec2(1.6,2.6)+fl*1.5;vec2 cell=floor(g);float hh=h21(cell);
+        /* owner (23:31): "in water have shimmer specs of light": two layers of twinkling specks, bright, seen well into the distance */
+        float fd=clamp(1.0-vd/120.0,0.0,1.0);
+        vec2 g=p*vec2(0.8,1.5)+fl*1.5;vec2 cell=floor(g);float hh=h21(cell);
         vec2 off=vec2(h21(cell+1.7),h21(cell+3.1))-0.5;vec2 f=fract(g)-0.5-off*0.55;
-        float tw=pow(0.5+0.5*sin(t*(1.2+hh*2.2)+hh*40.0),8.0);
-        float sp=smoothstep(0.16,0.0,length(f*vec2(0.55,1.6)))*step(0.72,hh)*tw;
-        col+=vec3(1.0)*sp*0.8*fd;
+        float tw=pow(0.5+0.5*sin(t*(1.6+hh*2.6)+hh*40.0),6.0);
+        float sp=smoothstep(0.2,0.0,length(f*vec2(0.45,1.8)))*step(0.5,hh)*tw;
+        vec2 g2=p*vec2(3.4,5.6)-fl*2.0+vec2(t*0.05,0.0);vec2 cc2=floor(g2);float h2=h21(cc2+9.3);
+        vec2 f2=fract(g2)-0.5-(vec2(h21(cc2+4.4),h21(cc2+7.7))-0.5)*0.6;
+        float tw2=pow(0.5+0.5*sin(t*(2.4+h2*3.0)+h2*31.0),10.0);
+        float sp2=smoothstep(0.12,0.0,length(f2*vec2(0.6,1.5)))*step(0.6,h2)*tw2;
+        col+=vec3(1.0,0.99,0.93)*(sp*1.3+sp2*0.9)*fd;
+        /* specks that stay a few pixels big at any distance: a screen-sized grid, anchored to the moving water so they glint and drift */
+        vec2 sc=floor(gl_FragCoord.xy/vec2(5.0,3.0));float hs=h21(sc*0.37+floor(q*vec2(1.1,2.2))*1.7);
+        float tw3=step(0.82,fract(hs*13.7+t*(0.55+hs)));
+        col+=vec3(1.0,0.99,0.94)*step(0.975,hs)*tw3*0.75*clamp(1.0-vd/160.0,0.25,1.0);
         vec4 ink=texture2D(inkT,(q*0.85+p*0.15)/9.0+vec2(-t*0.012,cos(t*0.33)*0.015));
         col=mix(col,ink.rgb,ink.a*0.75);
         float fo=smoothstep(fN,fF,vd);
