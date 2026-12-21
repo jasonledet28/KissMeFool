@@ -1,5 +1,35 @@
 [
  {
+  "when": "Dec 20, 10:10 pm",
+  "items": [
+   "Track Mile: a running track on the park lawn; 4 laps is a mile, with a timer and your best time.",
+   "Marathon Training: three training runs round the blocks, checkpoint to checkpoint, each longer than the last.",
+   "Jump Rope Goal: 10, 25 and 50 jumps in a row earn bronze, silver and gold medals.",
+   "Skatepark: ramps in the skate lot on 3rd St; get air off the kicker and the quarter pipe and land 5.",
+   "Soccer: play the neighbourhood kids in the school's back yard; first to 3 wins.",
+   "Explore the Subway: go down the Carroll St entrance to a platform with a train, find 3 lost things, and come back up. (Track, ramps, field, ball, platform and train are placeholder art; the kids and the subway entrance are yours.)"
+  ]
+ },
+ {
+  "when": "Dec 20, 10:05 pm",
+  "items": [
+   "Jobs: wanted posters on lamp posts; tap one to take a job. Food Deliveries (pizza, deli, bodega to a marked door before the timer), Parking Meters (fill the red-flagged expired ones), Crossing Guard (a neighbour steps right in your footsteps across the street while cars wait), Keep Pigeons Away (guard a pizza for 40 seconds), Run an Airbnb (tidy your parlour before three guests, earn stars), Dog Walker (a dog on a leash to the park and home).",
+   "Art: Graffiti (paint your sticker pieces onto the board fences; three earn a group-show invite), Group Shows (hang work at the gallery; five shows earn a solo show), Sketchbook (sketch five spots, then trade the book to the painter mouse for a spray can).",
+   "(Posters, flags, arrows, pizza, messes, the dog, confetti and sketch pages are placeholder art; the people, birds, meters, shop fronts, fences and sticker pieces are yours.)"
+  ]
+ },
+ {
+  "when": "Dec 20, 10:00 pm",
+  "items": [
+   "Rides: tap a parked scooter, bike or skateboard (your drawings) to hop on and zoom; tap it or jump to get off. Ride 60 to finish each.",
+   "Wagon: a neighbour pulls you round the block in a little red wagon. (Placeholder wagon.)",
+   "Bedsheet Ghost: find a bedsheet on the sidewalk, wear it, and spook three neighbours. (Placeholder sheet.)",
+   "Fun Socks: tap the dresser in your treehouse to pick socks that peek out of your shoes. (Placeholder socks.)",
+   "Different Shoes: your wardrobe has your pair and three slots waiting for new shoe drawings. Lend Your Shoes is on hold.",
+   "Fixes: going in and out of doors no longer fails after a slow frame; mission markers bob."
+  ]
+ },
+ {
   "when": "Dec 20, 9:45 pm",
   "items": [
    "Missions you can start from TASKS: Missing Tooth, with markers leading to Iris, the tooth and back.",

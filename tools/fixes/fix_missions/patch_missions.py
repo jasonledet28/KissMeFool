@@ -99,7 +99,7 @@ const MH={
   // a billboard card drawn on a canvas (DERIVED art unless the drawing given is his): draw(ctx,W,H); w,h in units; it stands on its bottom edge
   card(draw,w,h,x,z,opts={}){const px=opts.px||128,W=Math.round(w*px),Hh=Math.round(h*px),c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');draw(g,W,Hh);
     const t=new THREE.CanvasTexture(c);t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h).translate(0,h/2,0),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:0.3,side:THREE.DoubleSide}));
-    m.position.set(x,(opts.y!==undefined?opts.y:surfaceY(x,z))+(opts.lift||0),z);m.userData.billboard=opts.billboard!==false;m.userData.seeFlat=true;(opts.parent||scene).add(m);MH._cards.push(m);m.userData.canvas=c;return m},
+    m.position.set(x,(opts.y!==undefined?opts.y:surfaceY(x,z))+(opts.lift||0),z);m.userData.billboard=opts.billboard!==false;m.userData.bob=!!opts.bob;m.userData.seeFlat=true;(opts.parent||scene).add(m);MH._cards.push(m);m.userData.canvas=c;return m},
   // a flat decal on the ground (drawn on a canvas), following the slope
   decal(draw,w,d,x,z,rot=0,opts={}){const px=opts.px||128,W=Math.round(w*px),Hh=Math.round(d*px),c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');draw(g,W,Hh);
     const t=new THREE.CanvasTexture(c);const geo=new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
@@ -150,5 +150,5 @@ function missionsFrame(dt){
 /*MISSION_SLOT*/
 '''
 rep("// ---- simulation ----\n",js+"// ---- simulation ----\n")
-rep("  treehouseFrame();   // TREEHOUSE","  treehouseFrame();   // TREEHOUSE\n  missionsFrame(Math.min(0.05,1/60));   // MISSIONS")
+rep("  treehouseFrame();   // TREEHOUSE","  treehouseFrame();   // TREEHOUSE\n  missionsFrame(Math.min(0.05,dt));   // MISSIONS: the real frame time")
 open(dst,'w').write(s);print('missions frame in:',dst)

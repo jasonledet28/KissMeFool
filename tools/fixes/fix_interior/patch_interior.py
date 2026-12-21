@@ -140,7 +140,7 @@ function iris(after){
   const t0=performance.now(), T1=450, T2=350;
   const frame=()=>{const t=performance.now()-t0;
     _tp.set(P.x,P.y+0.15,P.z).project(cam);const cx=(_tp.x+1)/2*100, cy=(1-_tp.y)/2*100;
-    let r;if(t<T1)r=150*(1-t/T1);else if(t<T1+120){r=0;if(after){after();after=null}}else r=150*Math.min(1,(t-T1-120)/T2);
+    let r;if(t<T1)r=150*(1-t/T1);else{if(after){after();after=null}r=t<T1+120?0:150*Math.min(1,(t-T1-120)/T2)}   // the swap runs on the first frame past T1, even after a long frame
     irisEl.style.display='block';irisEl.style.background='radial-gradient(circle at '+cx+'% '+cy+'%, transparent '+r+'vmax, #1a1a1a '+(r+0.4)+'vmax)';
     if(t<T1+120+T2)requestAnimationFrame(frame);else{irisEl.style.display='none';INTERIOR.busy=false}};
   requestAnimationFrame(frame);
