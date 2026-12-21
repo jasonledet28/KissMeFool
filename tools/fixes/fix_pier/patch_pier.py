@@ -19,7 +19,7 @@ const SHORE_Z=163, WATER_X1=(AVE[1]+AVE[2])/2-0.5, GROUND_Z1=220, WATER_DROP=1.0
 const waterY=x=>-x*0.05-WATER_DROP;                                   // the same slope as the ground (H's -x*0.05), a steady drop below the land
 // BEACH (owner 20 Dec: "let's make this a sand beach area you can walk in. the sand leaves foot prints"): west of the 7th Ave opening,
 // the sea wall gives way to sand that runs down into the water; its waterline curves out from the wall's end
-const BEACH_X1=-160, BEACH_Z0=146.6, BEACH_XMIN=-300;
+const BEACH_X1=AVE[0]+18.2, BEACH_Z0=146.6, BEACH_XMIN=-300;
 const beachW=x=>{const t=Math.min(1,Math.max(0,(BEACH_X1-x)/45)), sm=t*t*(3-2*t);return SHORE_Z+22*sm+1.6*Math.sin(x*0.13)*sm};   // the waterline's z
 const inBeach=(x,z)=>x<BEACH_X1&&z>BEACH_Z0-0.4&&z<beachW(x)+6;
 const sandY=(x,z)=>{const zw=beachW(x);if(z>zw)return waterY(x)-(z-zw)*0.18;const f=Math.min(1,Math.max(0,(z-(zw-9))/9)),sm=f*f*(3-2*f);return H(x,z)*(1-sm)+waterY(x)*sm};

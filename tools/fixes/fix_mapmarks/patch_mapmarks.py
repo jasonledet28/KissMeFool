@@ -5,7 +5,7 @@ src,dst=sys.argv[1],sys.argv[2]
 s=open(src).read()
 a="  hc.clearRect(0,0,S,S);hc.drawImage(hudBase,0,0);\n"
 assert s.count(a)==1
-s=s.replace(a,a+r"""  for(const mk of MAP_MARKS)drawMapMark(mk);   // MAP MARKS: places labelled on his map
+s=s.replace(a,a+r"""  for(const mk of MAP_MARKS.concat((typeof FI!=='undefined'&&FI.subway||[]).map(o=>({x:o.x,z:o.z,label:'Subway',icon:'subway'}))))drawMapMark(mk);   // MAP MARKS: places labelled on his map; owner: \"mark subways on the map\"
 """)
 js=r'''
 // ---- MAP MARKS (fix_mapmarks): labels on his map ----
@@ -18,7 +18,12 @@ function drawMapMark(mk){
   g.fillStyle='#fcfaf4';g.strokeStyle='#1a1a1a';g.lineWidth=2*k;g.beginPath();
   if(g.roundRect)g.roundRect(x0,y0,w,h,6*k);else g.rect(x0,y0,w,h);g.fill();g.stroke();
   const ix=x0+pad, iy=y0+3*k, s=14*k;
-  if(mk.icon==='tree'){   // the treehouse: a green crown, a trunk, and a little brown house in the branches
+  if(mk.icon==='subway'){   // the subway: a green entrance sign with white stairs going down
+    g.fillStyle='#3f6b4a';g.lineWidth=1.4*k;if(g.roundRect){g.beginPath();g.roundRect(ix,iy,s,s,3*k);g.fill();g.stroke()}else{g.fillRect(ix,iy,s,s);g.strokeRect(ix,iy,s,s)}
+    g.strokeStyle='#fcfaf4';g.lineWidth=1.6*k;g.beginPath();g.moveTo(ix+s*0.18,iy+s*0.28);
+    for(let q=0;q<3;q++){g.lineTo(ix+s*(0.18+0.21*(q+1)),iy+s*(0.28+0.21*q));g.lineTo(ix+s*(0.18+0.21*(q+1)),iy+s*(0.28+0.21*(q+1)))}
+    g.stroke();g.strokeStyle='#1a1a1a';
+  } else   if(mk.icon==='tree'){   // the treehouse: a green crown, a trunk, and a little brown house in the branches
     g.fillStyle='#7d9459';g.beginPath();g.arc(ix+s/2,iy+s*0.35,s*0.42,0,7);g.fill();g.lineWidth=1.4*k;g.stroke();
     g.fillStyle='#8a5a33';g.fillRect(ix+s*0.44,iy+s*0.55,s*0.12,s*0.45);g.strokeRect(ix+s*0.44,iy+s*0.55,s*0.12,s*0.45);
     g.fillStyle='#c98f5a';g.fillRect(ix+s*0.3,iy+s*0.3,s*0.4,s*0.3);g.strokeRect(ix+s*0.3,iy+s*0.3,s*0.4,s*0.3);
