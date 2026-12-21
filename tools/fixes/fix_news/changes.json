@@ -1,5 +1,89 @@
 [
  {
+  "when": "Dec 21, overnight",
+  "items": [
+   "Street furniture gets the rock treatment: cones, hydrants, trash and recycling cans, parking meters and the tall vent are now round 3D shapes, and mailboxes, newspaper and free-paper boxes, the kiosk, the crown box and the wheeled bins are solid boxes. All are shaded in three tones with a dark outline on the outer edge only, thick in some places and thin in others, and your drawings stay on their faces.",
+   "Cloud guy's pieces are merged so he costs far fewer draw calls (23 instead of 137).",
+   "Street lamps keep their old look for now: the round 3D version lost the post."
+  ]
+ },
+ {
+  "when": "Dec 21, 12:35 am",
+  "items": [
+   "Cloud guy has animations: he breathes, blinks, looks around and cries a tear that drips and falls. He strolls along the block and back with his legs lifting in turn, now and then rides his skateboard down the block and back, and when you come close he stops, turns to you and waves."
+  ]
+ },
+ {
+  "when": "Dec 21, 12:25 am",
+  "items": [
+   "Cloud guy is 30% smaller."
+  ]
+ },
+ {
+  "when": "Dec 21, 12:20 am",
+  "items": [
+   "Cloud guy is in the Sketch look: flat cream with thick-and-thin ink lines where his shapes fold, like your sneaker drawing.",
+   "Cloud guy's lines are now one solid line each that swells and thins smoothly, not scratchy; the paper grain stays on the cream."
+  ]
+ },
+ {
+  "when": "Dec 21, 12:15 am",
+  "items": [
+   "Sign posts are 3D now: every signal, walk signal, STOP, YIELD, DO NOT ENTER, NO PARKING, BIKE LANE and BUS STOP post, and the street-name posts, is round and shaded with an outline on the outer edge. Each post's shape, base and all, is taken from your drawing; the sign heads are still your drawings.",
+   "Ball fields: wide white chalk foul lines and batter's boxes in place of the thin black lines.",
+   "Cloud guy: smaller, to fit the town; Converse-style high-top sneakers with laces; chunkier three-finger hands."
+  ]
+ },
+ {
+  "when": "Dec 21, 12:00 am",
+  "items": [
+   "Style test: the cloud guy in 3D, rounded and softly shaded with an outline on the outer edge, like the rocks. He stands by the school yard with a skateboard, his head follows you, and he's tagged on the map. This is new art in your style.",
+   "Stoops are redone the rock way: solid shaded steps (light treads, darker risers and sides) with one outline around the outside that varies between thick and thin, instead of ink on every edge.",
+   "Talking: walking away while a bubble is up now closes the talk, and forward goes where you're looking."
+  ]
+ },
+ {
+  "when": "Dec 20, 11:50 pm",
+  "items": [
+   "The chalk drawings, the hopscotch included, moved with the shorter blocks; it had ended up under a fence. The jump-rope mice set up by the hopscotch, so they're back in the school yard.",
+   "Water: brighter twinkling specks of light, visible from far away.",
+   "A light green bike lane, with bike symbols, runs beside the small sidewalk inside the edge fence."
+  ]
+ },
+ {
+  "when": "Dec 20, 11:40 pm",
+  "items": [
+   "Floating graffiti fixed. When the blocks got shorter, many stickers and wall paintings were left hanging in the air. All 6 of your wall paintings and 42 stickers moved with their walls; 3 stickers whose walls were gone were taken out. The game now checks every piece when it loads and takes out any with no wall behind it.",
+   "Subway: the track is on the train's side of the platform, and walking into the EXIT TO STREET stairs takes you back up."
+  ]
+ },
+ {
+  "when": "Dec 20, 11:30 pm",
+  "items": [
+   "A wooden boardwalk runs along the shore from the bottom of 7th Ave to the pier at 8th Ave, and a second pier goes out at the foot of 7th Ave.",
+   "The buildings that were standing in the water are gone.",
+   "West edge: a small sidewalk runs along the inside of the fence. On the other side are rocks, then the water, which carries on north from the beach.",
+   "The wavy wobble over the whole picture (the 'line boil') is off, so straight lines are straight.",
+   "Characters no longer grey out when they walk between the camera and your shoes."
+  ]
+ },
+ {
+  "when": "Dec 20, 11:10 pm",
+  "items": [
+   "Water: it now flows. The wave strokes drift on a slow current, with soft swells, faint light ribbons and small sparkles that twinkle on and off.",
+   "Blocks are 4 buildings shorter along their long side. The park stays where it was.",
+   "Subway entrances are marked on the map.",
+   "The lines across the sidewalk squares are faint now. The curb and sidewalk edge lines stay dark.",
+   "North of Carroll St and west of 7th Ave, the edge row of buildings is gone. A strip of grass now runs along the edge of the map, with the black iron fence on its outer side."
+  ]
+ },
+ {
+  "when": "Dec 20, 10:55 pm",
+  "items": [
+   "Fences join on one post: where two fence panels meet there is now a single shared pole instead of two poles with a gap. This covers the black iron fences, the lattice fence, the brick-pillared fence, the stone balustrade by the church and the board fence."
+  ]
+ },
+ {
   "when": "Dec 20, 11:25 pm",
   "items": [
    "Your character updates are in: the part pictures from your KissMeFool folder (robot, princess, girl with flower, and the front views of the robot TV, flower face, one eye, cloud cry, fish head and broccoli head) and everything you saved in the parts tool (12 characters: pivots, positions, rest turns and mouths)."

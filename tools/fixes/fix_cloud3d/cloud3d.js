@@ -127,6 +127,33 @@ board.position.set(0.9,0,0.15);board.rotation.y=-0.6;
   const poseRide=on=>{guy.position.y=on?0.165:0;
     legs[0].position.x=on?-0.2:-0.1;legs[1].position.x=on?0.2:0.1;legs[0].rotation.z=on?0.12:0;legs[1].rotation.z=on?-0.12:0;
     body.rotation.y=on?0.3:0;if(on){board.position.set(0,0,0);board.rotation.y=0}else{board.position.copy(boardHome.p);board.rotation.y=boardHome.r}};
+  // SPEED (owner 21 Dec, overnight): his 137 pieces merged into one piece per moving part (body, head, each arm, each leg, the tear,
+  // the board), each in three kinds: shaded fill (colours carried per point), outline shell, flat ink. The eyes stay apart (they blink).
+  {const toonV=(()=>{const m=toon(0xffffff);m.vertexShader='attribute vec3 vcol;varying vec3 vc;'+m.vertexShader.replace('void main(){','void main(){vc=vcol;');
+     m.fragmentShader='varying vec3 vc;\n#define col vc\n'+m.fragmentShader.replace('uniform vec3 col;','');return m})();
+   const MOVERS=new Set([ROOT,guy,body,head,tear,board,...legs,...arms]);
+   const owner=o=>{let q=o.parent;while(q&&!MOVERS.has(q))q=q.parent;return q};
+   ROOT.updateMatrixWorld(true);const buckets=new Map(),drop=[];
+   ROOT.traverse(o=>{if(!o.isMesh||eyes.includes(o))return;const mt=o.material;
+     const kind=mt===outM?'out':(mt.isShaderMaterial?'toon':((mt.isMeshBasicMaterial&&!mt.transparent)?'flat':null));if(!kind)return;
+     const A=owner(o);if(!A)return;const k=A.uuid+kind;if(!buckets.has(k))buckets.set(k,{A,kind,list:[]});buckets.get(k).list.push(o);drop.push(o)});
+   const M=new THREE.Matrix4(),NM=new THREE.Matrix3(),v=new THREE.Vector3(),c=new THREE.Color();
+   for(const {A,kind,list} of buckets.values()){
+     const pos=[],nrm=[],col=[],idx=[];const inv=new THREE.Matrix4().copy(A.matrixWorld).invert();
+     for(const o of list){const g=o.geometry;M.multiplyMatrices(inv,o.matrixWorld);NM.getNormalMatrix(M);const base=pos.length/3;
+       if(g.index){for(let i=0;i<g.index.count;i++)idx.push(base+g.index.getX(i))}else{for(let i=0;i<g.attributes.position.count;i++)idx.push(base+i)}
+       const P=g.attributes.position,N=g.attributes.normal;
+       if(kind==='toon')c.copy(o.material.uniforms.col.value);else if(kind==='flat')c.copy(o.material.color);
+       for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);pos.push(v.x,v.y,v.z);
+         if(N){v.fromBufferAttribute(N,i).applyMatrix3(NM).normalize();nrm.push(v.x,v.y,v.z)}else nrm.push(0,0,1);
+         col.push(c.r,c.g,c.b)}}
+     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
+     geo.setIndex(idx);
+     if(kind==='toon')geo.setAttribute('vcol',new THREE.Float32BufferAttribute(col,3));if(kind==='flat')geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+     const mat=kind==='toon'?toonV:(kind==='out'?outM:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+     const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.userData.seeFlat=true;A.add(mesh)}
+   for(const o of drop)o.parent.remove(o);
+   let n=0;ROOT.traverse(o=>{if(o.isMesh)n++});ROOT.userData.pieces=n}
   return {root:ROOT,at,dbg:()=>({st,stT:+stT.toFixed(2),pL,pR,target,home}),frame(dt){t+=dt;
     const dx=P.x-at[0],dz=P.z-at[1],dP=Math.hypot(dx,dz);
     // the shoes come close: he stops what he's doing (gets off the board), turns to them and waves
