@@ -16,7 +16,21 @@ def rep(a,b):
     assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)
 js=r'''
 // ---- STOOP 3D (fix_stoop3d): option B, flat colour planes with ink edges, measured from his rowhouse drawings ----
-const STOOP3D={meas:__MEAS__, on:true, LW:4.6, D:FACE-0.1, n:0};
+const STOOP3D={meas:__MEAS__, on:true, LW:4.6, D:FACE-0.1, n:0, nOpen:0, grid:{},
+  open:L=>{const h=Math.abs(Math.floor(L.x*7.31+L.z*3.17))%9;return h===4}};
+// the height of a stoop step under (x,z), or null: lets the shoes stand on the steps (read by surfaceY once the stoops are built)
+function stoopField(x,z){
+  const set=STOOP3D.grid[Math.floor(x/6)+','+Math.floor(z/6)];if(!set)return null;
+  for(const r of set){const dx=x-r.x,dz=z-r.z, u=dx*r.Xx+dz*r.Xz, n=dx*r.nx+dz*r.nz-r.fo;
+    if(u<r.us||u>r.ue||n<0||n>r.D)continue;
+    const i=Math.min(r.R-1,Math.floor((r.D-n)/r.td));return r.y0+(i+1)*r.rh}
+  return null;
+}
+// a welcome mat for the doors that open (PLACEHOLDER, drawn here)
+STOOP3D.matGeo=new THREE.PlaneGeometry(0.9,0.3).rotateX(-Math.PI/2);
+STOOP3D.matMat=(()=>{const c=document.createElement('canvas');c.width=180;c.height=60;const g=c.getContext('2d');g.fillStyle='#b5493f';g.fillRect(0,0,180,60);
+  g.strokeStyle='#1a1a1a';g.lineWidth=5;g.strokeRect(3,3,174,54);g.fillStyle='#f3e3c3';g.font='bold 26px Georgia, serif';g.textAlign='center';g.fillText('HELLO',90,40);
+  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})})();
 globalThis.STOOP3D=STOOP3D;
 function stoopPoly(m){   // the region his drawn stoop covers on the card, in tile pixels: steps, cheek walls, and room for the knobs
   const S=m.bot-m.door, yk=m.door-0.75*S, B=m.bot+3;
@@ -77,9 +91,25 @@ function buildStoops3D(lots,T){
       for(const [p,q2] of [[b0,b1],[b1,b2],[b2,b3],[b3,b0],[a3,b3],[a2,b2],[a1,b1],[a2,a3],[a2,a1]])edge(p,q2);
       if(m.knob){const r=m.knob*k, c=W((ui+ut)/2,0.14,ytH+r*0.85);knobs.push([c,r])}   // the knob on the side wall's top, where he drew one
     }
-    // the stoop's whole footprint stops the shoes
-    const uc=(U(m.cbL)+U(m.cbR))/2, cc=W(uc,D/2,0), hw=(U(m.cbR)-U(m.cbL))/2;
-    solids.push({x:cc[0],z:cc[2],hx:Math.abs(Xx)*hw+Math.abs(L.nx)*D/2,hz:Math.abs(Xz)*hw+Math.abs(L.nz)*D/2});
+    // walking: the side walls stop the shoes; each step is a low block you jump onto (owner: "i should be able to jump up steps")
+    {const ox=L.x+L.nx*(L.dep/2+FACE/2), oz=L.z+L.nz*(L.dep/2+FACE/2);
+     for(let i=solids.length-1;i>=0;i--){const o=solids[i];if(o.hx!==undefined&&Math.abs(o.x-ox)<1e-6&&Math.abs(o.z-oz)<1e-6)solids.splice(i,1)}}   // the old flat areaway block
+    const sbox=(u0,u1,n0,n1,h)=>{const c=W((u0+u1)/2,(n0+n1)/2,0), hu=Math.abs(u1-u0)/2, hn=Math.abs(n1-n0)/2;
+      const o={x:c[0],z:c[2],hx:Math.abs(Xx)*hu+Math.abs(L.nx)*hn,hz:Math.abs(Xz)*hu+Math.abs(L.nz)*hn};if(h!==undefined){o.h=h;o.gy=y0}solids.push(o)};
+    sbox(U(m.cbL),us,0,D);sbox(ue,U(m.cbR),0,D);
+    for(let i=0;i<R;i++){const n1=D-i*td, n0=i<R-1?D-(i+1)*td:0;sbox(us,ue,n0,n1,(i+1)*rh)}
+    const rec={x:L.x,z:L.z,nx:L.nx,nz:L.nz,Xx,Xz,fo,us,ue,D,td,rh,R,y0};
+    const gk=(x,z)=>Math.floor(x/6)+','+Math.floor(z/6), cc0=W((us+ue)/2,D/2,0);
+    for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const k=gk(cc0[0]+dx*3,cc0[2]+dz*3);(STOOP3D.grid[k]=STOOP3D.grid[k]||new Set()).add(rec)}
+    // only some front doors open: one house in about nine, chosen by its place, with a welcome mat on the landing
+    if(globalThis.interiorAddDoor&&STOOP3D.open(L)){
+      const dc=W((us+ue)/2,0,0), landY=y0+R*rh;
+      const dm=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.7),new THREE.MeshBasicMaterial({visible:false}));
+      const dp=W((us+ue)/2,0.02,landY+0.85);dm.position.set(dp[0],dp[1],dp[2]);dm.rotation.y=Math.atan2(L.nx,L.nz);scene.add(dm);
+      const mat=new THREE.Mesh(STOOP3D.matGeo,STOOP3D.matMat);const mp=W((us+ue)/2,lnd*0.5,landY+0.012);mat.position.set(mp[0],mp[1],mp[2]);mat.rotation.y=Math.atan2(L.nx,L.nz);mat.userData.seeFlat=true;scene.add(mat);
+      interiorAddDoor({x:dc[0],z:dc[2],nx:L.nx,nz:L.nz,hw:Math.min(0.6,(ue-us)/2),depth:lnd+0.15,y:landY,room:'parlour',variant:STOOP3D.nOpen%4,mesh:dm,lot:L});
+      STOOP3D.nOpen++;
+    }
     STOOP3D.n++;
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
@@ -111,9 +141,11 @@ function buildStoops3D(lots,T){
     STOOP3D.knobs=knobs.length;
   }
   STOOP3D.mesh=mesh;STOOP3D.lines=lines;
+  globalThis.STOOP_FIELD=stoopField;   // from now on the steps can be stood on
 }
 '''.replace('__MEAS__',json.dumps(MEAS))
 rep("function bsLoad(cb){",js+"function bsLoad(cb){")
+rep("  if(onPier(x,z))return PIER.y;","  if(globalThis.STOOP_FIELD){const st=STOOP_FIELD(x,z);if(st!==null)return Math.max(st,H(x,z)+lift)}   // STOOP 3D: standing on a step\n  if(onPier(x,z))return PIER.y;")
 rep("const tex=new THREE.Texture(img); tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;",
     "const tex=new THREE.Texture(stoopErase(img,T)); tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;   // STOOP 3D: his drawn stoops painted out; the 3D ones stand in front")
 rep("    window.BS_READY=true;\n","    buildStoops3D(lots.concat(EDGE_LOTS),T);   // STOOP 3D\n    window.BS_READY=true;\n")

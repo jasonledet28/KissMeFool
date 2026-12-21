@@ -1,5 +1,14 @@
 [
  {
+  "when": "Dec 20, 9:05 pm",
+  "items": [
+   "Going into buildings: interiors are now their own separate space, not part of the map. About one house in nine has a door that opens, marked with a red HELLO mat on the top step. Jump up the stoop's steps (each step is a little jump), then walk into the door, or tap it, to go into a brownstone parlour. Walk into the OUT door to come back out onto the stoop.",
+   "The parlour has a fireplace, sofa, armchair, bookcase, a window onto the garden, stairs and a plant; the wallpaper colour changes from house to house. (Placeholder art.)",
+   "The treehouse room now uses the same system: home button or tap the treehouse to go in.",
+   "Dirt inside the tree guards: soil with crumbs, pebbles and a fallen leaf or two. (Placeholder art.)"
+  ]
+ },
+ {
   "when": "Dec 20, 8:50 pm",
   "items": [
    "Street furniture in 3D: newspaper and free boxes, mailboxes, trash and recycling, bins, hydrants, kiosk, meters, lamps, subway entrance, barriers, cones, bikes, racks and baskets. Your drawing is the front and back, the sides take its colours, with ink down the corners. Each one now faces its street instead of turning with the camera.",

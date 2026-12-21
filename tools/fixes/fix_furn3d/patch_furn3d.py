@@ -105,7 +105,17 @@ function furnFacing(x,z,ry){
   const gl=new THREE.InstancedMesh(inkRibbonGeo(gsegs),ink,pits.length);
   pits.forEach((p,i)=>{const y=padY(p);for(let j=0;j<4;j++){Q.setFromAxisAngle(Yax,j*Math.PI/2);M4.compose(new THREE.Vector3(p[0],y,p[1]),Q,one);pm.setMatrixAt(i*4+j,M4)}
     M4.compose(new THREE.Vector3(p[0],y,p[1]),new THREE.Quaternion(),one);gl.setMatrixAt(i,M4)});
-  for(const m of [pm,gl]){m.frustumCulled=false;m.userData.seeFlat=true;scene.add(m);FURN3D.meshes.push(m)}
+  // the dirt inside each guard (owner: "should be dirt in these by trees"; PLACEHOLDER, drawn here): soil with crumbs, pebbles and a leaf or two
+  const dirtT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#7b5b3d';g.fillRect(0,0,128,128);
+    let sd=4242;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+    for(let i=0;i<900;i++){g.fillStyle=rr()<0.6?'rgba(40,25,12,'+(0.2+rr()*0.35).toFixed(2)+')':'rgba(170,130,90,'+(0.2+rr()*0.3).toFixed(2)+')';g.fillRect(rr()*128,rr()*128,1.5+rr()*2,1.5+rr()*2)}
+    for(let i=0;i<10;i++){const x=rr()*128,y=rr()*128,r=2+rr()*3;g.fillStyle='#b9ab95';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=1.2;g.stroke()}
+    for(let i=0;i<3;i++){const x=10+rr()*108,y=10+rr()*108;g.fillStyle=['#c98f3a','#9aa45a','#b5643a'][i];g.beginPath();g.ellipse(x,y,7,3.5,rr()*3,0,7);g.fill();g.strokeStyle='#1a1a1a';g.lineWidth=1.2;g.stroke()}
+    return new THREE.CanvasTexture(c)})();
+  const dg=new THREE.PlaneGeometry(SIDE-0.04,SIDE-0.04).rotateX(-Math.PI/2);dg.boundingBox=noBox.clone();
+  const dmesh=new THREE.InstancedMesh(dg,new THREE.MeshBasicMaterial({map:dirtT,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),pits.length);
+  pits.forEach((p,i)=>{M4.compose(new THREE.Vector3(p[0],padY(p)+0.012,p[1]),new THREE.Quaternion().setFromAxisAngle(Yax,i*1.3),one);dmesh.setMatrixAt(i,M4)});
+  for(const m of [pm,gl,dmesh]){m.frustumCulled=false;m.userData.seeFlat=true;scene.add(m);FURN3D.meshes.push(m)}
   FURN3D.guards=pits.length;
 })();
 function furn3dFrame(){   // the furniture sheet's texture loads late: share it once it's there
