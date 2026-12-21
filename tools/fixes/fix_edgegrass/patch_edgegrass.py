@@ -1,7 +1,7 @@
 # Owner (20 Dec, 23:00, screenshot of the corner of 7th Ave and Carroll St): "open this area to a small grass area that runs edge of map"
 # The backdrop row of buildings north of Carroll Street and the row west of 7th Avenue are taken away. In their place a strip of grass,
 # 8 units (about 11 m) deep, runs along the map's north and west edges, from the corner to the park's grass. His black iron fence (f01)
-# stands along the strip's outer edge, so the town ends at a fence and grass, not at blank paper. The row south of 3rd St stays.
+# stands along the strip's outer edge (owner, 23:11: "there should be a small sidewalk running along the fence"), so the town ends at a fence and grass, not at blank paper. The row south of 3rd St stays.
 import sys
 src,dst=sys.argv[1],sys.argv[2]
 s=open(src).read()
@@ -17,7 +17,7 @@ rep("  edge('shop',zN,zS,xW,        1, 0, SZ[2]-10,SZ[2]+10,   {name:'spare', gr
     "  /* EDGE GRASS: no row west of 7th Ave (owner: open it to grass) */")
 rep("   envRect('pave',xW,PARK_XW,zN,PARK_ZN,SWALK_LIFT); envRect('pave',xW,ENV_CEM_X0,PARK_Z1,zS,SWALK_LIFT); envRect('pave',xW,WX0,zN,zS,SWALK_LIFT);",
     "   envRect('pave',xW,ENV_CEM_X0,PARK_Z1,zS,SWALK_LIFT);\n"
-    "   {const D=EDGE_GRASS_D; envRect('grass',WX0-D,PARK_XW,PARK_ZN-D,PARK_ZN,ENV_YARD_LIFT); envRect('grass',WX0-D,WX0,PARK_ZN,PARK_Z1,ENV_YARD_LIFT);}   /* EDGE GRASS: the strip */")
+    "   {const D=EDGE_GRASS_D; envRect('grass',WX0-D,PARK_XW,PARK_ZN-D,PARK_ZN,ENV_YARD_LIFT); envRect('grass',WX0-D,WX0,PARK_ZN,PARK_Z1,ENV_YARD_LIFT);\n    envRect('pave',WX0-D,PARK_XW,PARK_ZN-D,PARK_ZN-D+1.4,SWALK_LIFT); envRect('pave',WX0-D,WX0-D+1.4,PARK_ZN-D+1.4,PARK_Z1,SWALK_LIFT);}   /* EDGE GRASS: the strip, and a small sidewalk along the inside of the fence (owner, 23:11) */")
 rep("envFenceSpan('f03',xf,CH_Z0,xf,zf);}",
     "envFenceSpan('f03',xf,CH_Z0,xf,zf);}\n"
     "  {const D=EDGE_GRASS_D; envFenceSpan('f01',WX0-D,PARK_ZN-D,PARK_XW,PARK_ZN-D); envFenceSpan('f01',WX0-D,PARK_ZN-D,WX0-D,PARK_Z1);   /* EDGE GRASS: his iron fence along the outer edge */\n"
