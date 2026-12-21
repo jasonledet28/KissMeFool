@@ -45,4 +45,5 @@
     for(const y of [0.18,0.5])for(let k=0;k<3;k++)box(0.15,y+k*0.04,1.35,y+k*0.04+0.025,'#b57f4f',2);
     ink([[0.1,0.72],[1.4,0.72]],4)}),[1.7,0.375,-d/2+0.4],0);
   R.blocks.push([0.95,-d/2,2.45,-d/2+0.7]);R.rack=[1.7,-d/2+0.8];
+  R.api=api;if(globalThis.P2&&P2.decorate)P2.decorate(R);   // what you've bought for the place
   }},

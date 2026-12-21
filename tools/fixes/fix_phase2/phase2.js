@@ -84,7 +84,7 @@ const P2=(()=>{
     if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;if(ST.stage==='money')ST.stage='socks';homeScene()}}else homeT=0;
     if(!inHome()&&ST.running&&['home','socks'].includes(ST.stage)){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
-  ST.reset=()=>{if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
+  ST.reset=()=>{OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
   ST.skipHome=()=>{INTRO.skip();ST.reset();if(INTERIOR.on)ST.afterIntro();else{enterHome();setTimeout(()=>ST.afterIntro(),1400)}};
   // ================= PART 2: the pizza place and the scooter test =================
   // the pizza place: the shop on 7th Ave between Montgomery Pl and 1st St (an existing shop drawing); the boss stands at its door
@@ -176,6 +176,8 @@ const P2=(()=>{
   MISSIONS.stepHooks.push(dt=>partTwoFrame(dt));
   ST.drawMap=()=>{
     if(['hire','test','hired'].includes(ST.stage))drawMapMark({x:PZ.x,z:PZ.z,label:ST.stage==='hire'?'Get hired':'Pizza',icon:'pizza'});
+    if(ST.coinsOn&&SHOPS.bodega)drawMapMark({x:SHOPS.bodega.x,z:SHOPS.bodega.z,label:'Bodega',icon:'bag'});
+    if(ST.coinsOn&&SHOPS.electronics)drawMapMark({x:SHOPS.electronics.x,z:SHOPS.electronics.z,label:'Electronics',icon:'bag'});
     if(D.on&&D.dest){hc.fillStyle='#f2d35c';hc.strokeStyle='#1a1a1a';hc.lineWidth=1.5*HS;hc.beginPath();hc.arc(hudX(D.dest.x),hudZ(D.dest.z),6*HS,0,TAU);hc.fill();hc.stroke()}
     if(T.on){   // the lap, highlighted: the stretches still to ride in yellow with a dark edge, the ridden ones faded
       const pts=[[PZ.x,PZ.z]].concat(LAP),seg=(i,col,w)=>{hc.strokeStyle=col;hc.lineWidth=w*HS;hc.lineCap='round';hc.lineJoin='round';hc.beginPath();hc.moveTo(hudX(pts[i][0]),hudZ(pts[i][1]));hc.lineTo(hudX(pts[i+1][0]),hudZ(pts[i+1][1]));hc.stroke()};
@@ -240,13 +242,85 @@ const P2=(()=>{
   }
   MISSIONS.stepHooks.push(dt=>deliveryFrame(dt));
   ST.deliveryOn=()=>D.on;ST._D=D;
+  // ================= PART 4: the bodega and the electronics store =================
+  // shops on 7th Ave near the pizza place: the nearest bodega (an existing shop drawing), and the nearest other shop with a placeholder
+  // ELECTRONICS sign. Walk up to the door to open the counter.
+  const FACE=AVE[0]+RD_HALF_A+SWALK_W;
+  const SHOPS=(()=>{const L=lots.filter(l=>l.fc&&l.fc.shop&&Math.abs(l.x-PZ.lot.x)<1);   // the same 7th Ave row
+    const by=f=>L.filter(f).sort((a,b)=>Math.abs(a.z-PZ.z)-Math.abs(b.z-PZ.z))[0];
+    const bod=by(l=>l.fc.shop==='bodega'), ele=by(l=>!['bodega','pizza'].includes(l.fc.shop)&&Math.abs(l.z-PZ.z)>2);
+    return {bodega:bod&&{x:FACE-0.8,z:bod.z,lot:bod,name:'Bodega'},electronics:ele&&{x:FACE-0.8,z:ele.z,lot:ele,name:'Electronics'}}})();
+  ST.shops=SHOPS;
+  // the ELECTRONICS sign (placeholder drawing) over that shop's front
+  if(SHOPS.electronics){const c=document.createElement('canvas');c.width=512;c.height=112;const g=c.getContext('2d');
+    g.fillStyle='#2f4f6f';g.fillRect(4,4,504,104);g.strokeStyle='#1a1a1a';g.lineWidth=8;g.strokeRect(4,4,504,104);
+    g.fillStyle='#f2d35c';g.font='bold 64px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ELECTRONICS',256,60);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;const z=SHOPS.electronics.z,x=FACE-0.06;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(3.9,0.95),new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+    m.position.set(x-0.04,H(x,z)+3.25,z);   /* over the shop's own sign */m.rotation.y=-Math.PI/2;m.userData.seeFlat=true;scene.add(m);SHOPS.electronics.sign=m}
+  // things to buy (icons drawn like the tooth and candy, 64 x 64)
+  const drawSoda=x=>{x.strokeStyle=SK_INK;x.lineWidth=3.2;x.fillStyle='#c25b4a';x.beginPath();x.roundRect?x.roundRect(20,10,24,46,5):x.rect(20,10,24,46);x.fill();x.stroke();
+    x.fillStyle=SK_PAPER;x.fillRect(22,26,20,12);x.strokeRect(22,26,20,12);x.beginPath();x.moveTo(26,10);x.lineTo(38,10);x.stroke()};
+  const drawJerky=x=>{x.strokeStyle=SK_INK;x.lineWidth=3.2;x.fillStyle='#9b5a33';x.beginPath();x.moveTo(14,20);x.quadraticCurveTo(30,12,50,18);x.lineTo(46,46);x.quadraticCurveTo(28,52,16,44);x.closePath();x.fill();x.stroke();
+    x.beginPath();x.moveTo(22,28);x.lineTo(40,26);x.moveTo(22,36);x.lineTo(40,36);x.stroke()};
+  if(!INV_DEFS.find(d=>d.id==='soda'))INV_DEFS.push({id:'soda',name:'Soda',desc:'A cold can from the bodega.',draw:drawSoda});
+  if(!INV_DEFS.find(d=>d.id==='jerky'))INV_DEFS.push({id:'jerky',name:'Beef jerky',desc:'A stick of beef jerky from the bodega.',draw:drawJerky});
+  const SAVED_INV=MH.load('p2inv',{soda:0,jerky:0,candy:0});for(const k in SAVED_INV){inv[k]=Math.max(inv[k]||0,SAVED_INV[k])}renderInv();
+  const saveInv=()=>MH.save('p2inv',{soda:inv.soda||0,jerky:inv.jerky||0,candy:inv.candy||0});
+  const OWN=MH.load('p2own',{fridge:false});ST.own=OWN;
+  const FRIDGE_PRICE=40;
+  const STOCK={bodega:[{id:'soda',name:'Soda',price:2},{id:'jerky',name:'Beef jerky',price:3},{id:'candy',name:'Candy',price:1}],
+               electronics:[{id:'fridge',name:'Mini fridge',price:FRIDGE_PRICE,once:true,note:'Delivered to your treehouse'}]};
+  // the counter: a dark panel at the top, like the talk box
+  const shopEl=document.createElement('div');shopEl.id='p2Shop';
+  shopEl.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);display:none;width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:16px 24px 24px;border-radius:16px;background:rgba(26,26,26,.94);font:17px/1.4 Georgia,serif;z-index:21;color:#f5efe0';
+  document.body.appendChild(shopEl);for(const ev of ['pointerdown','pointerup','click'])shopEl.addEventListener(ev,e=>e.stopPropagation());
+  let shopOpen=null;
+  function iconOf(id){const d=INV_DEFS.find(q=>q.id===id);if(d){const c=invIcon(d);c.style.cssText='width:32px;height:32px;flex:none';return c}
+    const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.strokeStyle='#1a1a1a';x.lineWidth=3.2;x.fillStyle='#f5efe0';x.fillRect(16,6,32,52);x.strokeRect(16,6,32,52);x.beginPath();x.moveTo(16,24);x.lineTo(48,24);x.stroke();x.fillStyle='#1a1a1a';x.fillRect(40,12,3,8);x.fillRect(40,30,3,12);c.style.cssText='width:32px;height:32px;flex:none';return c}
+  function shopRender(){
+    const k=shopOpen;if(!k)return;shopEl.innerHTML='';
+    const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:16px';
+    head.innerHTML='<b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#f2d35c">'+SHOPS[k].name+'</b><span>You have $'+ST.coins+'</span>';shopEl.appendChild(head);
+    for(const it of STOCK[k]){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:16px;margin:8px 0';
+      row.appendChild(iconOf(it.id));const nm=document.createElement('span');nm.style.flex='1';nm.textContent=it.name+(it.note?' · '+it.note:'');row.appendChild(nm);
+      const owned=it.once&&OWN[it.id];const b=document.createElement('button');
+      b.style.cssText='min-width:88px;padding:8px 16px;border-radius:8px;border:2px solid #f5efe0;font:15px Georgia,serif;cursor:pointer;'+(owned||ST.coins<it.price?'background:#3a3a3a;color:#9a958a;cursor:default':'background:#f2d35c;color:#1a1a1a');
+      b.textContent=owned?'Owned':'$'+it.price;b.disabled=owned||ST.coins<it.price;b.onclick=()=>buy(k,it);row.appendChild(b);shopEl.appendChild(row)}
+    const close=document.createElement('button');close.textContent='Done';close.style.cssText='margin-top:16px;width:100%;padding:8px;border-radius:8px;border:2px solid #f5efe0;background:transparent;color:#f5efe0;font:15px Georgia,serif;cursor:pointer';
+    close.onclick=()=>{shopEl.style.display='none';shopOpen=null};shopEl.appendChild(close);
+  }
+  function buy(k,it){if(ST.coins<it.price)return;ST.addCoins(-it.price);
+    if(it.once){OWN[it.id]=true;MH.save('p2own',OWN);const R=INTERIOR.rooms&&INTERIOR.rooms.treehouse;if(R)ST.decorate(R);MH.toast('The mini fridge is in your treehouse!')}
+    else{invAdd(it.id);saveInv();MH.toast(it.name+'! In your bag.')}
+    shopRender()}
+  const near={bodega:false,electronics:false};
+  function shopFrame(){
+    if(!ST.coinsOn||INTERIOR.on)return;
+    for(const k of ['bodega','electronics']){const S=SHOPS[k];if(!S)continue;const d=Math.hypot(P.x-S.x,P.z-S.z);
+      if(d<1.8&&!near[k]&&!shopOpen&&!D.on&&!T.on){near[k]=true;shopOpen=k;shopRender();shopEl.style.display='block'}
+      if(d>3.5){near[k]=false;if(shopOpen===k){shopEl.style.display='none';shopOpen=null}}}
+  }
+  MISSIONS.stepHooks.push(()=>shopFrame());
+  // in the treehouse: the mini fridge, once bought (placeholder drawing), between the drawers and the window
+  ST.decorate=R=>{
+    if(!R||!R.api||R.fridge||!OWN.fridge)return;const {tex,card,INK}=R.api,{d}=R;
+    R.fridge=card(0.75,1.05,tex(0.75,1.05,o=>{const {g,box,X,Y}=o;box(0.04,0.02,0.71,1.0,'#eef0ea',5);box(0.04,0.66,0.71,0.7,'#cfd3cb',3);
+      g.fillStyle=INK;g.fillRect(X(0.6),Y(0.92),6,0.16*110);g.fillRect(X(0.6),Y(0.58),6,0.22*110);
+      g.fillStyle='#c25b4a';g.beginPath();g.arc(X(0.25),Y(0.45),7,0,7);g.fill();g.fillStyle='#f2d35c';g.beginPath();g.arc(X(0.36),Y(0.35),7,0,7);g.fill()}),[-0.75,0.525,-d/2+0.35],0);
+    R.blocks.push([-1.15,-d/2,-0.35,-d/2+0.7]);
+  };
   ST.tasksTop=panel=>{
     if(!['hire','test','hired'].includes(ST.stage))return;
     const g=document.createElement('h3');g.textContent='Jobs';panel.appendChild(g);
     const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='Pizza delivery';
     const sm=document.createElement('small');sm.textContent=ST.stage==='hired'?('Go to the pizza place on 7th Ave for an order · '+DEL_STATS.n+' delivered · $'+DEL_STATS.earned+' earned'):'Go to the pizza place on 7th Ave (marked on your map) and pass the scooter test';sp.appendChild(sm);r.appendChild(sp);
     const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=ST.stage==='hired'?'hired':'get hired';ch.style.background=ST.stage==='hired'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
-    const b=document.createElement('button');b.className='go';b.textContent='Show on map';b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};r.appendChild(b);panel.appendChild(r)};
+    const b=document.createElement('button');b.className='go';b.textContent='Show on map';b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};r.appendChild(b);panel.appendChild(r);
+    if(ST.coinsOn){const g2=document.createElement('h3');g2.textContent='Goals';panel.appendChild(g2);
+      const r2=document.createElement('div');r2.className='row';const s2=document.createElement('span');s2.textContent='Mini fridge for the treehouse';
+      const m2=document.createElement('small');m2.textContent=OWN.fridge?'In your treehouse':('$'+Math.min(ST.coins,FRIDGE_PRICE)+' of $'+FRIDGE_PRICE+' · the electronics store on 7th Ave');s2.appendChild(m2);r2.appendChild(s2);
+      const c2=document.createElement('span');c2.className='chip';c2.style.flex='none';c2.textContent=OWN.fridge?'done':'saving';c2.style.background=OWN.fridge?'#8fc9ea':'#fcfaf4';r2.appendChild(c2);panel.appendChild(r2)}};
   ST.testButtons=row=>{
     const mk=(t,f)=>{const b=document.createElement('button');b.className='go';b.textContent=t;b.style.marginRight='8px';b.onclick=()=>{tasksPanel.style.display='none';f()};row.insertBefore(b,row.lastChild)};
     if(!['hire','test','hired'].includes(ST.stage))mk('Skip to home',()=>ST.skipHome());

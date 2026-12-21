@@ -1,5 +1,15 @@
 [
  {
+  "when": "Dec 21, 8:30 pm",
+  "items": [
+   "Phase 2, part 4: shops. Once money has come up, the corner bodega and an electronics store on 7th Ave, a few doors from the pizza place, are marked on your map with a shopping bag.",
+   "Walk up to a shop's door and its counter opens at the top of the screen. The bodega sells soda ($2), beef jerky ($3) and candy ($1), and what you buy goes in your bag (the box next to your coins). The electronics store sells the mini fridge ($40).",
+   "Buy the mini fridge and it stands in your treehouse, between the drawers and the window.",
+   "Tasks has a new Goals section: Mini fridge for the treehouse, showing how much of the $40 you have.",
+   "Placeholder: there's no electronics-shop drawing yet, so it's an existing shop with an ELECTRONICS sign over the front; the soda, jerky and fridge are simple drawings."
+  ]
+ },
+ {
   "when": "Dec 21, 7:45 pm",
   "items": [
    "During the scooter test, orange traffic cones line both edges of the sidewalk all the way around the lap, so you can see where to go. They only appear during the test and don't count as bumps."
