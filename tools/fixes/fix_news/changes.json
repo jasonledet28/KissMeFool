@@ -1,5 +1,12 @@
 [
  {
+  "when": "Dec 21, 2:30 pm",
+  "items": [
+   "The opening is now a framed shot: it starts close on the hanging shoes, then slowly pulls back to the street with the wire across it, and the pigeon flies in once the shot is set. You can't turn or look around until the controls lesson starts. After the drop, the camera eases down to follow the shoes.",
+   "The pigeon now asks \"You promise?\" instead of \"Ready to get started?\", with a check button to answer."
+  ]
+ },
+ {
   "when": "Dec 21, 2:40 pm",
   "items": [
    "The pigeon's talk box moved to the top of the screen so it no longer covers the shoes. It's now a dark box with off-white text, a round arrow button instead of Next, and a check button on the last line of a conversation. Enter still works.",

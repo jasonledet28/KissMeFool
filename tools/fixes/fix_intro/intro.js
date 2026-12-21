@@ -151,23 +151,24 @@ const INTRO=(()=>{
 
   // ---- stages ----
   function clearAll(){hush();for(const g of I.gum)MH.remove(g.m);I.gum=[];if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
-    W.laces.forEach(l=>l.visible=false);cnt.style.display='none';I.hold=false;B.guide=false}
+    W.laces.forEach(l=>l.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;I.lockInput=false}
   function startHang(){
     clearAll();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;nestCard();
     B.guide=true;place(W.x+6,W.zc-14,W.y(W.zc)+3);   // off to the side, up high
-    I.hold=true;I.swing=0;P.x=W.x;P.z=W.zc;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=-0.32;inp.F=inp.B=inp.L=inp.R=inp.J=false;
+    I.hold=true;I.swing=0;P.x=W.x;P.z=W.zc;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=0;inp.F=inp.B=inp.L=inp.R=inp.J=false;
     W.laces.forEach(l=>l.visible=true);
-    setTimeout(()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),5,()=>{
+    I.lockInput=true;I.cam={mode:'intro',t:0,last:performance.now()};I.birdCalled=false;
+    I.callBird=()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),5,()=>{
       lines(["Hello! Funny place to find a pair of shoes.","You don't look my size... or style. JK.","I can help you down. But you need to pinky promise to help me when you are down."],
-        ()=>say("Ready to get started?",()=>{say("Great!",null,{noBtn:true});
-          flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})}))})},1200);
+        ()=>say("You promise?",()=>{say("Great!",null,{noBtn:true});
+          flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})},{check:true}))})};
   }
-  function drop(){hush();I.hold=false;W.laces.forEach(l=>l.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
+  function drop(){hush();I.hold=false;if(I.cam&&I.cam.mode==='intro')I.cam={mode:'blend',t:0,last:performance.now(),pos:cam.position.clone(),q:cam.quaternion.clone()};W.laces.forEach(l=>l.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
     const lz=W.zc+RD_HALF_S+0.9;setTimeout(()=>flyTo(W.x+1.6,lz,surfaceY(W.x+1.6,lz),4,()=>controls()),500)}
   // the controls: each line waits for the player to try it, or for Next
   function task(text,tryText,done,fn){say(text,fn,{tryText});I.task={done,fn,t:0}}
   function controls(){
-    I.stage='controls';save();B.guide=true;
+    I.stage='controls';save();B.guide=true;I.lockInput=false;
     const z0=W.zc, side=()=>Math.abs(P.z-z0)>RD_HALF_S+0.1;
     let walked=0,lx=P.x,lz=P.z,jumped=false,looked=false,mapped=false;
     I.watch=()=>{walked+=Math.hypot(P.x-lx,P.z-lz);lx=P.x;lz=P.z;if(!P.grounded&&P.vy>0)jumped=true;if(mapBox.classList.contains('big'))mapped=true};
@@ -264,8 +265,9 @@ const INTRO=(()=>{
   };
   // while hanging: the shoes sway under the knot; turning still works, walking and jumping do not
   I.holdStep=dt=>{
+    if(I.lockInput&&state==='play'){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=0;lookPitch=0}
     if(!I.hold||state!=='play')return false;
-    I.swing+=dt;const turn=(inp.L?1:0)-(inp.R?1:0);P.yaw+=turn*1.2*dt;
+    I.swing+=dt;P.yaw=-Math.PI/2;
     P.x=W.x+Math.sin(I.swing*1.3)*0.05;P.z=W.zc+Math.sin(I.swing*0.9)*0.04;P.y=W.y(W.zc)-0.95;P.vy=0;P.grounded=false;inp.J=false;
     return true;
   };
@@ -277,6 +279,27 @@ const INTRO=(()=>{
     B.guide=true;
     if(s.stage==='gum'){NEST.fixed=false;nestCard();layGum();showCnt(false);place(NEST.x,NEST.z,NEST.y+0.05);if(gumN()>=N_GUM)I.mark=MH.marker(NEST.x,NEST.z,1.9);return}
     NEST.fixed=true;nestCard();place(NEST.x,NEST.z,NEST.y+0.05);P.x=NEST.x+1.5;P.z=NEST.z+0.5;P.y=surfaceY(P.x,P.z)+BALL_R;follow();   // handoff or follow: pick up from the nest
+  };
+  // ---- the opening shot: close on the hanging shoes, then a slow pull back to the street under the wire; the pigeon flies in once it's framed ----
+  const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+  const _p=new THREE.Vector3(),_t=new THREE.Vector3();
+  I.camFrame=()=>{
+    const C=I.cam;if(!C||C.mode!=='intro'||state!=='play')return false;
+    const now=performance.now();C.t+=Math.min(0.05,(now-C.last)/1000);C.last=now;
+    const wy=W.y(W.zc), u=ease((C.t-1.8)/3.4);
+    const p0=[P.x-1.05,P.y+0.32,P.z+0.32], t0=[P.x,P.y+0.14,P.z];                 // close on the shoes
+    const p1=[W.x-2.9,wy+0.12,W.zc], t1=[W.x+12,wy-1.75,W.zc];                     // the street, the wire across it, the shoes below
+    _p.set(p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u,p0[2]+(p1[2]-p0[2])*u);
+    _t.set(t0[0]+(t1[0]-t0[0])*u,t0[1]+(t1[1]-t0[1])*u,t0[2]+(t1[2]-t0[2])*u);
+    cam.position.copy(_p);cam.lookAt(_t);
+    if(C.t>5.4&&!I.birdCalled&&I.callBird){I.birdCalled=true;I.callBird()}
+    return true;
+  };
+  I.camBlend=()=>{
+    const C=I.cam;if(!C||C.mode!=='blend')return;
+    const now=performance.now();C.t+=Math.min(0.05,(now-C.last)/1000);C.last=now;const u=ease(C.t/1.4);
+    if(u>=1){I.cam=null;return}
+    cam.position.lerpVectors(C.pos,cam.position.clone(),u);cam.quaternion.copy(C.q.clone().slerp(cam.quaternion,u));
   };
   I.restart=()=>{MH.save('intro',null);startHang()};
   I.skip=()=>{clearAll();I.stage='done';I.got=SPOTS.map((_,i)=>i);I.first=true;save();NEST.fixed=true;nestCard()};
