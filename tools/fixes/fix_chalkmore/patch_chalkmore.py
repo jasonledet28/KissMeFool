@@ -1,0 +1,46 @@
+# Owner (20 Dec): "can we add more chalk drawings" — about 45 more of his chalk drawings, placed on the sidewalks of every street and
+# avenue. His pixels only, same rules as the first set: never stretched (each keeps its sheet aspect), never recoloured, never mirrored.
+# Sizes follow the first set's size for the same drawing (or about a unit across for the ones not used before). Placed by a fixed
+# generator, clear of trees, street furniture, earlier chalk and the corners; turned so they read from the sidewalk.
+import sys
+src,dst=sys.argv[1],sys.argv[2]
+s=open(src).read()
+a="  const pos=[], uv=[], idx=[];\n  for(const [pi,cx,cz,up,w,h,lift] of CK_Q){"
+assert s.count(a)==1
+js=r'''  // ---- MORE CHALK (fix_chalkmore): more of his drawings along the sidewalks ----
+  {
+    let sd=777;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+    const size=pi=>{const q=CK_Q.find(e=>e[0]===pi);if(q)return [q[4],q[5]];const R=CK_R[pi],k=1.0/Math.max(R[2],R[3]);return [R[2]*k,R[3]*k]};
+    const clear=(x,z,r)=>{
+      for(const [tx,tz] of treeSpots)if(Math.hypot(tx-x,tz-z)<r+0.7)return false;
+      for(const t in FI)for(const o of FI[t])if(Math.hypot(o.x-x,o.z-z)<r+0.5)return false;
+      for(const q of CK_Q)if(Math.hypot(q[1]-x,q[2]-z)<r+Math.max(q[4],q[5])/2+0.4)return false;
+      return true};
+    const picks=[];for(let pi=1;pi<CK_R.length;pi++)picks.push(pi);   // every drawing but the hopscotch (its hot squares and the rope game use the first ones)
+    const SW=RD_HALF_S+SWALK_W/2, AW=RD_HALF_A+SWALK_W/2, ADD=[];
+    let n=0;
+    // street sidewalks: both sides of every street, in each block between the avenues
+    for(let k=0;k<SZ.length;k++)for(const sg of [-1,1])for(let j=0;j<AVE.length-1;j++){
+      const xa=AVE[j]+RD_HALF_A+3, xb=AVE[j+1]-RD_HALF_A-3;
+      for(let t=0;t<2;t++){
+        const pi=picks[(n*7+3)%picks.length];n++;
+        const [w,h]=size(pi), r=Math.max(w,h)/2, x=xa+(0.2+0.6*rr())*(xb-xa), z=SZ[k]+sg*(SW+(rr()-0.5)*0.3);
+        if(Math.max(w,h)>SWALK_W*0.85||!clear(x,z,r))continue;
+        const up=(sg>0?Math.PI/2:-Math.PI/2)+(rr()-0.5)*0.6;   // its top away from the curb, a little turned
+        const e=[pi,+x.toFixed(3),+z.toFixed(3),+up.toFixed(4),w,h,0.086];CK_Q.push(e);ADD.push(e);
+      }
+    }
+    // avenue sidewalks
+    for(let a=0;a<AVE.length-1;a++)for(const sg of [-1,1])for(let k=0;k<SZ.length-1;k++){
+      const za=SZ[k]+RD_HALF_S+3, zb=SZ[k+1]-RD_HALF_S-3;
+      const pi=picks[(n*7+3)%picks.length];n++;
+      const [w,h]=size(pi), r=Math.max(w,h)/2, x=AVE[a]+sg*(AW+(rr()-0.5)*0.3), z=za+(0.2+0.6*rr())*(zb-za);
+      if(Math.max(w,h)>SWALK_W*0.85||!clear(x,z,r))continue;
+      const up=(sg>0?0:Math.PI)+(rr()-0.5)*0.6;
+      const e=[pi,+x.toFixed(3),+z.toFixed(3),+up.toFixed(4),w,h,0.086];CK_Q.push(e);ADD.push(e);
+    }
+    globalThis.CHALK_MORE=ADD;
+  }
+'''
+s=s.replace(a,js+a)
+open(dst,'w').write(s);print('more chalk in:',dst)
