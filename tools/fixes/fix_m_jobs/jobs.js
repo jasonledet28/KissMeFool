@@ -44,7 +44,29 @@ function postersBuild(){
   });
 }
 MH.onTap((ray)=>{if(MISSIONS.active&&MISSIONS.active.id.startsWith('jobs.'))return false;
-  for(const m of posters){if(dist(m.position.x,m.position.z,P.x,P.z)>6)continue;if(MH.rayHits(m,ray)){missionStart(m.userData.job);MH.toast('You took the job: '+MISSIONS.byId[m.userData.job].title);return true}}return false});
+  for(const m of posters){if(dist(m.position.x,m.position.z,P.x,P.z)>6)continue;if(MH.rayHits(m,ray)){posterOpen(m);return true}}return false});
+// owner: "when i click on this it should fill the screen like the map with an x button" — the poster opens big, with the job's
+// details, a Take the job button and an X to close it
+const posterView=document.createElement('div');
+posterView.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(26,26,26,.35);z-index:28';
+posterView.innerHTML='<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:16px"><canvas width="540" height="720" style="width:min(64vh,82vw);height:auto;max-height:76vh"></canvas>'+
+  '<button class="take" style="font:bold 18px Georgia,serif;padding:8px 24px;border:3px solid #1a1a1a;border-radius:12px;background:#f2d35c;cursor:pointer">Take the job</button>'+
+  '<button class="x" title="Close" style="position:absolute;right:-16px;top:-16px;width:48px;height:48px;border:3px solid #1a1a1a;border-radius:50%;background:#fcfaf4;font:bold 22px Georgia,serif;cursor:pointer;line-height:40px;padding:0">✕</button></div>';
+document.body.appendChild(posterView);
+for(const ev of ['pointerdown','pointerup','click'])posterView.addEventListener(ev,e=>e.stopPropagation());
+let posterCur=null;
+function posterClose(){posterView.style.display='none';posterCur=null}
+function posterOpen(m){
+  posterCur=m;const id=m.userData.job,J=JOB_POSTERS.find(j=>j[0]===id),cv=posterView.querySelector('canvas'),g=cv.getContext('2d');
+  g.clearRect(0,0,cv.width,cv.height);paper(g,cv.width,cv.height,'WANTED',[J[1],...J[2]],J[3]);g.strokeStyle='#1a1a1a';g.lineWidth=10;g.strokeRect(6,6,cv.width-12,cv.height-12);
+  const M=MISSIONS.byId[id];g.fillStyle='#1a1a1a';g.font='22px Georgia, serif';g.textAlign='center';
+  const words=(M&&M.desc||'').split(' ');let line='',y=cv.height*0.69;for(const w of words){if(g.measureText(line+w).width>cv.width*0.7){g.fillText(line,cv.width/2,y);y+=28;line=''}line+=w+' '}g.fillText(line,cv.width/2,y);
+  posterView.style.display='flex';
+}
+posterView.querySelector('.x').onclick=()=>posterClose();
+posterView.addEventListener('click',e=>{if(e.target===posterView)posterClose()});
+posterView.querySelector('.take').onclick=()=>{const m=posterCur;posterClose();if(m){missionStart(m.userData.job);MH.toast('You took the job: '+MISSIONS.byId[m.userData.job].title)}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&posterView.style.display==='flex')posterClose()});
 
 // =================== jobs.delivery ===================
 const DEL={n:0,goal:3,stage:0,from:null,to:null,mk:null,box:null,t:0};

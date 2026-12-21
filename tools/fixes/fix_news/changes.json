@@ -1,5 +1,11 @@
 [
  {
+  "when": "Dec 20, 11:00 pm",
+  "items": [
+   "Tapping a wanted poster now opens it full screen, like the map, with the job's details, a Take the job button and an X to close."
+  ]
+ },
+ {
   "when": "Dec 20, 10:50 pm",
   "items": [
    "Ballfields: sand infields, 3D bases and home plate, a pitching mound, a dugout along each foul line and a chain-link backstop behind home.",
