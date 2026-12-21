@@ -48,5 +48,6 @@ python3 /tmp/map/fix_fence3d/patch_fence3d.py $N/m66.html $N/m67.html >/dev/null
 python3 /tmp/map/fix_mapmarks/patch_mapmarks.py $N/m67.html $N/m68.html >/dev/null
 python3 /tmp/map/fix_chalkmore/patch_chalkmore.py $N/m68.html $N/m69.html >/dev/null
 python3 /tmp/map/fix_ropestop/patch_ropestop.py $N/m69.html $N/m70.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m70.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_chalkmarks/patch_chalkmarks.py $N/m70.html $N/m71.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m71.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null
