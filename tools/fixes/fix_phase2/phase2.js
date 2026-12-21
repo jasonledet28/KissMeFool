@@ -127,7 +127,8 @@ const P2=(()=>{
     if(T.v){T.v.x=PZ.x-0.6;T.v.z=PZ.z+1.6;T.v.m.position.set(T.v.x,surfaceY(T.v.x,T.v.z),T.v.z)}   // the scooter parks by the door
     const U=ui();
     if(ok){ST.stage='hired';save();
-      U.lines(["Not bad! "+fmt(T.t+T.bumps*BUMP_COST)+". You're hired.","Come back any time. I'll have deliveries for you."],()=>MH.toast('You got the job! Come back to the boss for your first order.'),true,BOSS_NAME)}
+      D.offered=true;   // he finishes, then hands you the first order himself
+      U.lines(["Not bad! "+fmt(T.t+T.bumps*BUMP_COST)+". You're hired.","Come back any time. I'll have deliveries for you."],()=>{MH.toast('You got the job!');setTimeout(()=>{if(Math.hypot(P.x-PZ.x,P.z-PZ.z)<4)deliveryOffer()},600)},true,BOSS_NAME)}
     else{ST.stage='hire';save();talked=true;
       U.lines([why,"Come talk to me when you want to try again."],null,true,BOSS_NAME)}
   }
