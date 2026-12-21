@@ -156,6 +156,7 @@ js=r'''
   function sheetOn(){if(W.ride)dismount();W.sheet=true;MH.save('custom.sheetOn',true);ghost.visible=true}
   function sheetOff(quiet){W.sheet=false;MH.save('custom.sheetOn',false);ghost.visible=false;if(!quiet)MH.toast('You take off the sheet.')}
   if(W.sheet&&W.sheetFound)ghost.visible=true;else W.sheet=false;
+  globalThis.WARDROBE_SHEET={on:sheetOn,off:sheetOff};   // for the take-off / put-on list in Tasks
   const BOO=["Aaah! A ghost! ...oh. It's just shoes under a sheet.","Is that... a haunted laundry pile?","Boo to you too! Nice sheet.","I'm not scared. I am a little scared.","A ghost on my block? I'm calling my landlord.","Eek! Oh, hello. You startled me."];
   MH.onTalk(key=>{if(!W.sheet)return null;if(!spooked.has(key)){spooked.add(key);MH.save('custom.spooked',[...spooked])}
     const m=MISSIONS.active;if(m&&m.id==='custom.sheet'){MH.hud('Spook neighbours: '+Math.min(3,spooked.size)+' / 3 (tap someone to talk)');if(spooked.size>=3){sheetKeep=true;missionDone('custom.sheet','You spooked three neighbours. Keep the sheet on as long as you like.');sheetKeep=false}}
@@ -167,7 +168,7 @@ js=r'''
     if(ghost.visible){if(ghost.parent!==shoeRoot.parent)shoeRoot.parent.add(ghost);
       const f=camFace(P.x,P.z),gy=INTERIOR.on?INTERIOR.O.y:(P.grounded?P.y-BALL_R:playerGround(P.x,P.z));sheetT+=dt*(shoeWalk>0.5?9:2);
       const cx=(SHOES[0].wx+SHOES[1].wx)/2||P.x, cz=(SHOES[0].wz+SHOES[1].wz)/2||P.z;   // over the middle of the two shoes, a little toward the camera
-      ghost.position.set(cx+Math.sin(f)*0.14,(P.grounded?gy:P.y-BALL_R)+0.04+Math.abs(Math.sin(sheetT))*0.03,cz+Math.cos(f)*0.14);ghost.rotation.set(0,f,0);ghost.scale.x=shoeFace}
+      ghost.position.set(cx+Math.sin(f)*0.03,(P.grounded?gy:P.y-BALL_R)+0.17+Math.abs(Math.sin(sheetT))*0.03,cz+Math.cos(f)*0.03);/* owner: "should be higher than the shoes": the hem floats over them, the shoes show below */ghost.rotation.set(0,f,0);ghost.scale.x=shoeFace}
   });
   missionRegister({id:'custom.sheet',group:'Customization',title:'Bedsheet Ghost',desc:'Find a bedsheet, wear it, spook three neighbours',
     objective:'A bedsheet is lying on a sidewalk nearby: follow the arrow and walk over it.',
@@ -179,6 +180,7 @@ js=r'''
   const COLLAR=__COLLARS__;
   const SOCKS={none:null,stripes:['#c25b4a','#fbf8f0'],dots:['#4f6fa0','#f2d35c'],rainbow:['#c25b4a','#f3a65c','#f2d35c','#9fd18a','#8fc9ea','#c7a6e8'],checks:['#1a1a1a','#f29cc0']};
   const SOCK_NAMES={none:'No socks',stripes:'Red stripes',dots:'Blue with yellow dots',rainbow:'Rainbow',checks:'Pink checks'};
+  globalThis.WARDROBE_SOCK_NAMES=SOCK_NAMES;
   const sockTex={};
   function sockT(k){if(sockTex[k])return sockTex[k];const c=SOCKS[k];return sockTex[k]=canvasTex(96,48,(g,Wd,Hh)=>{   // DERIVED sock patterns
     g.fillStyle=c[0];g.fillRect(0,0,Wd,Hh);

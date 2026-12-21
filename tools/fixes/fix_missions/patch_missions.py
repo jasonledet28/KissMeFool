@@ -35,6 +35,7 @@ globalThis.MISSIONS=MISSIONS;
  ['hunt.butterfly','Scavenger Hunt','Butterfly Chalk','Run over the chalk butterflies and they fly away'],['hunt.pets','Scavenger Hunt','Missing Pets','Find missing cats and dogs'],
  ['art.graffiti','Art','Graffiti','Make art pieces to get into a group show'],['art.shows','Art','Group Shows','Five group shows earn a solo show'],['art.sketchbook','Art','Sketchbook','Fill a sketchbook to earn a spray can from the muralist']
 ].forEach(([id,group,title,desc])=>{const m={id,group,title,desc,planned:true,state:'idle'};MISSIONS.list.push(m);MISSIONS.byId[id]=m});
+function decorApplyHidden(){const d=globalThis.MF_DECOR;if(!d)return;const h=MH.load('decor.hidden',[]);for(const o of d.onShoes)o.mesh.visible=!h.includes(o.id)}
 function missionRegister(m){
   const old=MISSIONS.byId[m.id];m.state='idle';m.planned=false;if(!m.group&&old)m.group=old.group;
   if(old){const i=MISSIONS.list.indexOf(old);MISSIONS.list[i]=m}else MISSIONS.list.push(m);MISSIONS.byId[m.id]=m;
@@ -50,7 +51,7 @@ function missionStart(id){
 }
 function missionStop(){const m=MISSIONS.active;if(!m)return;try{m.stop&&m.stop(MH)}catch(e){}if(m.state==='active')m.state='idle';MISSIONS.active=null;missionHud(null);tasksRender()}
 function missionDone(id,msg){const m=MISSIONS.byId[id];if(!m)return;try{m.stop&&m.stop(MH)}catch(e){}m.state='done';MH.save('done.'+id,true);if(MISSIONS.active===m){MISSIONS.active=null;missionHud(null)}
-  MH.toast(msg||('Done: '+m.title));tasksRender()}
+  MH.toast(msg||('Done: '+m.title));missionCelebrate(m.title);tasksRender()}
 // ---- the HUD: title, objective, progress ----
 const missionCSS=document.createElement('style');missionCSS.textContent=`
 #mHud{position:fixed;top:16px;left:50%;transform:translateX(-50%);display:none;min-width:200px;max-width:min(440px,80vw);padding:8px 40px 8px 16px;border:2px solid #1a1a1a;border-radius:12px;background:rgba(252,250,244,.95);font:15px Georgia,serif;z-index:9;text-align:center}
@@ -76,6 +77,21 @@ function tasksRender(){
   if(tasksPanel.style.display!=='block')return;tasksPanel.innerHTML='';
   const h=document.createElement('h2');h.textContent='Missions (debug list)';tasksPanel.appendChild(h);
   const c=document.createElement('button');c.className='close';c.textContent='✕';c.onclick=()=>{tasksPanel.style.display='none'};tasksPanel.appendChild(c);
+  // owner: "make a take off and put on collectables in the task menu": what you've collected, each with Put on / Take off
+  {const rows=[];
+   const dec=globalThis.MF_DECOR, found=MH.load('decor.found',[]), hidden=MH.load('decor.hidden',[]), names={laces:'Rainbow laces',patch:'Smiley patch',sticker:'Star sticker',glitter:'Glitter',marker:'Marker doodle',pin:'Button pin'};
+   if(dec)for(const id of found){const on=!hidden.includes(id);rows.push([names[id]||id,on,()=>{const h=MH.load('decor.hidden',[]);const i=h.indexOf(id);if(i>=0)h.splice(i,1);else h.push(id);MH.save('decor.hidden',h);decorApplyHidden()}])}
+   const W=globalThis.WARDROBE;
+   if(W&&W.sheetFound&&globalThis.WARDROBE_SHEET)rows.push(['Bedsheet',!!W.sheet,()=>{if(W.sheet)WARDROBE_SHEET.off(true);else WARDROBE_SHEET.on()}]);
+   if(rows.length||(W&&globalThis.WARDROBE_SOCK_NAMES)){const g=document.createElement('h3');g.textContent='Your things';tasksPanel.appendChild(g);
+     for(const [name,on,flip] of rows){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=name;r.appendChild(sp);
+       const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=on?'wearing':'off';ch.style.background=on?'#9fd18a':'#fcfaf4';r.appendChild(ch);
+       const b=document.createElement('button');b.className='go';b.textContent=on?'Take off':'Put on';b.onclick=()=>{flip();tasksRender()};r.appendChild(b);tasksPanel.appendChild(r)}
+     if(W&&globalThis.WARDROBE_SOCK_NAMES){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='Socks';r.appendChild(sp);
+       const sel=document.createElement('select');sel.style.font='13px Georgia,serif';for(const k in WARDROBE_SOCK_NAMES){const o=document.createElement('option');o.value=k;o.textContent=WARDROBE_SOCK_NAMES[k];if(W.socks===k)o.selected=true;sel.appendChild(o)}
+       sel.onchange=()=>{W.socks=sel.value;MH.save('custom.socks',sel.value)};r.appendChild(sel);tasksPanel.appendChild(r)}
+     if(!found.length){const r=document.createElement('div');r.className='row';r.innerHTML='<span><small>Shoe decorations you find show up here.</small></span>';tasksPanel.appendChild(r)}}
+  }
   for(const gname of MISSION_GROUPS){const ms=MISSIONS.list.filter(m=>m.group===gname);if(!ms.length)continue;
     const g=document.createElement('h3');g.textContent=gname;tasksPanel.appendChild(g);
     for(const m of ms){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=m.title;
@@ -139,11 +155,60 @@ addEventListener('pointerup',e=>{
   const r=renderer.domElement.getBoundingClientRect();_mN.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_mRay.setFromCamera(_mN,cam);
   for(const f of MISSIONS.tapHooks){try{if(f(_mRay,e)){dragging=false;e.stopImmediatePropagation();return}}catch(err){console.warn(err)}}   // a consumed tap still ends the drag
 },true);
+// ---- review pass (owner: "take another pass across all missions and judge them for gameplay fun and quality") ----
+// 1) a compass under the mission box: it points to the current goal and says how many steps away it is. The goal is the mission's own
+//    MISSIONS.target if it sets one, else a goal read from the mission's state (gum, tags, butterflies, photo walls), else the nearest
+//    bobbing marker in the space you're in. Most goals start out of sight, so this is the main fix for "where do I go?".
+const mCompass=document.createElement('div');mCompass.id='mCompass';
+mCompass.innerHTML='<svg viewBox="-20 -20 40 40" width="40" height="40"><circle r="18" fill="#fcfaf4" stroke="#1a1a1a" stroke-width="2.5"/><path id="mCompArrow" d="M0,-13 L8,6 L0,2 L-8,6 Z" fill="#f2d35c" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round"/></svg><span></span>';
+mCompass.style.cssText='position:fixed;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:2px solid #1a1a1a;border-radius:24px;background:rgba(252,250,244,.95);font:14px Georgia,serif;z-index:9;pointer-events:none';
+document.body.appendChild(mCompass);
+const MISSION_GOALS={
+  'cleanup.gum':()=>{const G=globalThis.MCLEAN&&MCLEAN.GUM;if(!G||G.stuck)return null;return (G.blobs||[]).filter(b=>b.m&&b.m.parent&&b.m.visible).map(b=>[b.x,b.z])},
+  'cleanup.tag':()=>{const T=globalThis.MCLEAN&&MCLEAN.TAG;return T?(T.list||[]).filter(t=>t.m&&t.m.parent&&t.m.visible&&(t.k||0)<4).map(t=>[t.x,t.z]):null},
+  'hunt.butterfly':()=>{const B=globalThis.MCLEAN&&MCLEAN.BF;return B?(B.list||[]).filter(t=>t.m&&t.m.parent&&t.m.visible&&!t.gone&&!t.flying).map(t=>[t.x,t.z]):null},
+  'collect.photo':()=>{const W=globalThis.GRAFFITI_TOWN&&GRAFFITI_TOWN.walls;if(!W)return null;const b=new THREE.Box3(),c=new THREE.Vector3();
+    return W.map(w=>{b.setFromObject(w);b.getCenter(c);return [c.x,c.z]})},
+};
+function missionGoal(){
+  const m=MISSIONS.active;if(!m)return null;
+  if(MISSIONS.target)return MISSIONS.target;
+  let pts=null;const f=MISSION_GOALS[m.id];if(f)try{pts=f()}catch(e){}
+  if(!pts||!pts.length){const sc=INTERIOR.on?INTERIOR.scene:scene;pts=[];
+    for(const c of MH._cards){if(!c.userData.bob||!c.visible||!c.parent)continue;let o=c;while(o.parent)o=o.parent;if(o!==sc)continue;pts.push([c.position.x,c.position.z])}}
+  let best=null,bd=1e9;for(const [x,z] of pts){const d=Math.hypot(x-P.x,z-P.z);if(d<bd){bd=d;best=[x,z]}}
+  return best;
+}
+const _cDir=new THREE.Vector3();
+function missionCompass(){
+  const g=MISSIONS.active&&mHud.style.display!=='none'?missionGoal():null;
+  if(!g){mCompass.style.display='none';return}
+  const dx=g[0]-P.x,dz=g[1]-P.z,d=Math.hypot(dx,dz);
+  if(d<2){mCompass.style.display='none';return}
+  cam.getWorldDirection(_cDir);const fx=_cDir.x,fz=_cDir.z;
+  const ang=Math.atan2(fx*dz-fz*dx,fx*dx+fz*dz);
+  mCompass.querySelector('#mCompArrow').setAttribute('transform','rotate('+(ang*180/Math.PI).toFixed(1)+')');
+  mCompass.querySelector('span').textContent=Math.round(d)+' steps';
+  mCompass.style.top=(mHud.getBoundingClientRect().bottom+8)+'px';mCompass.style.display='flex';
+}
+// 2) finishing a mission is a moment: a stamp and a burst of chalk-coloured confetti
+const mCele=document.createElement('div');mCele.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:25;display:none;overflow:hidden';document.body.appendChild(mCele);
+const celeCSS=document.createElement('style');celeCSS.textContent='@keyframes mStamp{0%{transform:translate(-50%,-50%) scale(2.2) rotate(-8deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1) rotate(-8deg);opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes mFall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}';document.head.appendChild(celeCSS);
+function missionCelebrate(title){
+  mCele.innerHTML='';mCele.style.display='block';
+  const st=document.createElement('div');st.style.cssText='position:absolute;left:50%;top:42%;padding:12px 24px;border:4px solid #c25b4a;border-radius:12px;color:#c25b4a;background:rgba(252,250,244,.9);font:bold 28px Georgia,serif;text-align:center;animation:mStamp 2.4s ease-out forwards';
+  st.innerHTML='MISSION COMPLETE<div style="font-size:16px;color:#1a1a1a;margin-top:4px">'+String(title).replace(/</g,'&lt;')+'</div>';mCele.appendChild(st);
+  const cols=['#f29cc0','#8fc9ea','#f2d35c','#9fd18a','#f3a65c','#c7a6e8','#ffffff'];
+  for(let i=0;i<60;i++){const c=document.createElement('div');const w=6+Math.random()*8;c.style.cssText='position:absolute;top:0;left:'+(Math.random()*100)+'%;width:'+w+'px;height:'+(w*0.5)+'px;background:'+cols[i%cols.length]+';border:1.5px solid #1a1a1a;animation:mFall '+(1.6+Math.random()*1.4)+'s '+(Math.random()*0.5)+'s linear forwards';mCele.appendChild(c)}
+  clearTimeout(mCele._t);mCele._t=setTimeout(()=>{mCele.style.display='none';mCele.innerHTML=''},3200);
+}
 let _mT=0;
 function missionsFrame(dt){
+  missionCompass();
   _mT+=dt;
   for(const c of MH._cards){if(c.userData.billboard){c.quaternion.copy(cam.quaternion);c.rotation.set(0,Math.atan2(cam.position.x-c.position.x,cam.position.z-c.position.z),0)}
     if(c.userData.bob){if(c.userData.by===undefined)c.userData.by=c.position.y;c.position.y=c.userData.by+Math.sin(_mT*3)*0.08}}
+  if(globalThis.MF_DECOR&&(_mT%1)<dt)decorApplyHidden();
   for(const f of MISSIONS.stepHooks){try{f(dt,MH)}catch(e){console.warn(e)}}
   for(const m of MISSIONS.list){if(m.planned||!m.frame)continue;if(m.state==='active'||m.always)try{m.frame(dt,MH)}catch(e){console.warn('mission frame',m.id,e)}}
 }
