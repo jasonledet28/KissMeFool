@@ -6,6 +6,7 @@ def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:60]); s=s.replace(a,b)
 JS=open('/tmp/map/fix_intro/intro.js').read()
+JS="const MURAL_URI='"+open('/tmp/map/fix_mural/mural.uri').read()+"';\n"+JS
 rep("initOcclusion();\nreset();\nshowTitle();", JS+"\ninitOcclusion();\nreset();\nshowTitle();")
 rep("  bumpT=Math.max(0,bumpT-dt);bumpMsgT=Math.max(0,bumpMsgT-dt);\n",
     "  if(globalThis.INTRO&&INTRO.holdStep(dt))return;   /* INTRO: hanging from the wire */\n  bumpT=Math.max(0,bumpT-dt);bumpMsgT=Math.max(0,bumpMsgT-dt);\n")

@@ -8,28 +8,32 @@ const INTRO=(()=>{
   const save=()=>MH.save('intro',{stage:I.stage,got:I.got,first:I.first});
   const css=document.createElement('style');css.textContent=`
 #homeBtn{display:none!important}
-#introBox{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:none;width:min(480px,88vw);box-sizing:border-box;padding:16px 24px;border:2px solid #1a1a1a;border-radius:16px;background:rgba(252,250,244,.97);font:17px/1.45 Georgia,serif;z-index:20;color:#1a1a1a}
-#introBox b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;opacity:.7}
-#introBox .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-#introBox button{font:15px Georgia,serif;padding:8px 16px;border:2px solid #1a1a1a;border-radius:8px;background:#f2d35c;cursor:pointer;color:#1a1a1a}
-#introBox .try{font-size:14px;opacity:.7;margin-top:8px}
+#introBox{position:fixed;left:50%;top:16px;transform:translateX(-50%);display:none;width:min(520px,calc(100vw - 448px));min-width:300px;box-sizing:border-box;padding:16px 16px 16px 24px;border-radius:16px;background:rgba(26,26,26,.92);font:17px/1.45 Georgia,serif;z-index:20;color:#f5efe0}
+#introBox .in{display:flex;align-items:center;gap:16px}
+#introBox .tx{flex:1}
+#introBox b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;color:#f2d35c}
+#introBox button{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #f5efe0;background:#f2d35c;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+#introBox button svg{width:24px;height:24px}
+#introBox .try{font-size:14px;color:#f5efe0;opacity:.7;margin-top:8px}
+@media (max-width:760px){#introBox{top:88px;width:calc(100vw - 32px);min-width:0}}
 #gumCount{position:fixed;top:16px;left:16px;width:56px;height:56px;border-radius:50%;border:2px solid #1a1a1a;box-sizing:border-box;background:#f29cc0;display:none;align-items:center;justify-content:center;font:bold 15px Georgia,serif;color:#1a1a1a;z-index:9;pointer-events:none}
 #gumCount.flash{animation:gumFlash .5s ease-out}
 @keyframes gumFlash{0%{transform:scale(1.35)}100%{transform:scale(1)}}`;
   document.head.appendChild(css);
-  const box=document.createElement('div');box.id='introBox';box.innerHTML='<b>Pigeon</b><div class="t"></div><div class="try"></div><div class="row"><button>Next</button></div>';document.body.appendChild(box);
+  const box=document.createElement('div');box.id='introBox';box.innerHTML='<div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div><div class="try"></div></div><button aria-label="Next"></button></div>';document.body.appendChild(box);
   const boxT=box.querySelector('.t'), boxTry=box.querySelector('.try'), boxBtn=box.querySelector('button');
   for(const ev of ['pointerdown','pointerup','click'])box.addEventListener(ev,e=>e.stopPropagation());
   const cnt=document.createElement('div');cnt.id='gumCount';document.body.appendChild(cnt);
   const showCnt=flash=>{const n=I.got.length+(I.first?1:0);cnt.textContent=n+'/'+N_GUM;cnt.style.display='flex';if(flash){cnt.classList.remove('flash');void cnt.offsetWidth;cnt.classList.add('flash')}};
   const gumN=()=>I.got.length+(I.first?1:0);
 
+  const ICON_ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   // ---- the line box: one line at a time, typed out; Next (or Enter) moves on ----
   let typeT=null,full='',onNext=null;
   function say(text,next,opts={}){
     clearInterval(typeT);full=text;let n=0;boxT.textContent='';box.style.display='block';onNext=next||null;
     boxTry.textContent=opts.tryText||'';boxTry.style.display=opts.tryText?'block':'none';
-    boxBtn.textContent=opts.btn||'Next';boxBtn.style.display=opts.noBtn?'none':'inline-block';
+    boxBtn.innerHTML=opts.check?ICON_CHECK:ICON_ARROW;boxBtn.setAttribute('aria-label',opts.check?'Done':'Next');boxBtn.style.display=opts.noBtn?'none':'flex';
     typeT=setInterval(()=>{n+=1;boxT.textContent=full.slice(0,n);if(n>=full.length){clearInterval(typeT);typeT=null}},28);
   }
   function hush(){clearInterval(typeT);typeT=null;box.style.display='none';onNext=null;I.task=null}
@@ -38,7 +42,7 @@ const INTRO=(()=>{
   boxT.addEventListener('click',()=>{if(typeT){clearInterval(typeT);typeT=null;boxT.textContent=full}});
   addEventListener('keydown',e=>{if(e.key==='Enter'&&box.style.display==='block'){e.preventDefault();next()}});
   // a run of lines, each with Next, then fn
-  function lines(list,fn){const go=i=>{if(i>=list.length){if(fn)fn();return}say(list[i],()=>go(i+1))};go(0)}
+  function lines(list,fn,endCheck){const go=i=>{if(i>=list.length){if(fn)fn();return}say(list[i],()=>go(i+1),{check:endCheck&&i===list.length-1})};go(0)}
 
   // ---- the wire: two poles at the curbs and a sagging line across Montgomery Pl, between 7th and 8th Ave ----
   const W={};
@@ -86,6 +90,19 @@ const INTRO=(()=>{
   const NEST={};
   {const want=[-24,SZ[2]+RD_HALF_S+0.5];let best=null,bd=1e9;for(const [x,z] of treeSpots){const d=Math.hypot(x-want[0],z-want[1]);if(d<bd){bd=d;best=[x,z]}}
     NEST.x=best[0];NEST.z=best[1];NEST.y=surfaceY(NEST.x,NEST.z)+2.0;NEST.fixed=false;}
+  // ---- his pigeon mural ("Cheerful Pigeon Graffiti Crew", owner's art, straightened from his picture) on the wall behind the nest tree ----
+  {const tex=new THREE.TextureLoader().load(MURAL_URI);tex.anisotropy=4;
+    // find the wall: cast from the middle of the street toward the nest side, at a few points along the block, and take the nearest wall past the trees
+    const side=Math.sign(NEST.z-SZ[2])||1, meshes=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible&&!o.userData.billboard&&o.geometry&&o.geometry.attributes.position)meshes.push(o)});
+    const rc=new THREE.Raycaster(),hits=[];scene.updateMatrixWorld(true);
+    for(const dx of [-2.5,0,2.5]){rc.set(new THREE.Vector3(NEST.x+dx,surfaceY(NEST.x,SZ[2])+2.2,SZ[2]),new THREE.Vector3(0,0,side));rc.far=14;
+      let best=1e9;for(const m of meshes){try{const h=rc.intersectObject(m,false);for(const q of h)if(q.distance>RD_HALF_S+SWALK_W-0.4&&q.distance<best)best=q.distance}catch(e){}}if(best<1e9)hits.push(best)}
+    hits.sort((a,b)=>a-b);const d=hits.length?hits[Math.floor(hits.length/2)]:RD_HALF_S+SWALK_W;
+    const zw=SZ[2]+side*(d-0.07), w=7.2, h=w*620/960, y0=surfaceY(NEST.x,SZ[2]+side*(RD_HALF_S+SWALK_W-0.3))+0.25;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+    m.position.set(NEST.x+0.6,y0+h/2,zw);m.rotation.y=side>0?Math.PI:0;m.userData.seeFlat=true;m.renderOrder=1;scene.add(m);
+    const ink=new THREE.Mesh(new THREE.PlaneGeometry(w+0.12,h+0.12),new THREE.MeshBasicMaterial({color:0x1a1a1a}));ink.position.set(m.position.x,m.position.y,zw+side*0.01);ink.rotation.y=m.rotation.y;ink.userData.seeFlat=true;scene.add(ink);
+    I.mural={mesh:m,z:zw,d,hits};}
   const drawNest=fixed=>(g,W2,H2)=>{g.clearRect(0,0,W2,H2);g.lineCap='round';
     g.fillStyle='#9b6a37';g.strokeStyle=INK;g.lineWidth=4;g.beginPath();g.moveTo(W2*0.06,H2*0.3);g.quadraticCurveTo(W2*0.5,H2*1.05,W2*0.94,H2*0.3);g.closePath();g.fill();g.stroke();
     g.strokeStyle='#5e3d1f';g.lineWidth=2.5;const n=fixed?14:22;for(let i=0;i<n;i++){const x0=W2*(0.1+0.8*((i*37)%100)/100),y0=H2*(0.3+0.4*((i*53)%100)/100);
@@ -173,7 +190,7 @@ const INTRO=(()=>{
   function gotFirst(){
     MH.remove(I.firstGum.m);I.firstGum=null;MH.remove(I.mark);I.mark=null;I.first=true;showCnt(true);save();
     say("Great... only 24 to go.",()=>say("Look for pink gum on the sidewalks around here. When you have all 25, come find my nest. It's in a tree on this street, past 8th Avenue.",()=>{
-      I.stage='gum';save();layGum();flyTo(NEST.x,NEST.z,NEST.y+0.05,4)}));
+      I.stage='gum';save();layGum();flyTo(NEST.x,NEST.z,NEST.y+0.05,4)},{check:true}));
   }
   function gumFrame(){
     for(const g of I.gum){if(!g.m.parent||!P.grounded)continue;if(Math.hypot(P.x-g.x,P.z-g.z)<0.42){MH.remove(g.m);I.got.push(g.i);save();showCnt(true);
@@ -183,13 +200,13 @@ const INTRO=(()=>{
     const d=Math.hypot(P.x-NEST.x,P.z-NEST.z);
     if(d<3.2&&!I.atNest){I.atNest=true;
       if(gumN()>=N_GUM)handoff();
-      else say("Only "+gumN()+" so far. I need 25 to make it stick.",null,{btn:'OK'})}
+      else say("Only "+gumN()+" so far. I need 25 to make it stick.",null,{check:true})}
     if(d>4.5)I.atNest=false;
   }
   function handoff(){
     I.stage='handoff';save();if(I.mark){MH.remove(I.mark);I.mark=null}
     say("You got all 25! Pass them up.",()=>{cnt.style.display='none';NEST.fixed=true;nestCard();G.hop=0.9;
-      say("There. Sticky and sturdy. Thank you!",()=>say("Now I want to show you something. Follow me!",()=>follow()))});
+      say("There. Sticky and sturdy. Thank you!",()=>say("Now I want to show you something. Follow me!",()=>follow(),{check:true}))});
   }
   // follow: the pigeon flies east along Montgomery Pl, then into the park to the treehouse tree; it waits for you when you fall behind
   // a walkable route on a 1-unit grid (8 neighbours), then trimmed to the corners that need turning
@@ -226,7 +243,7 @@ const INTRO=(()=>{
       lines(["This is yours if you want it.","Haven't seen a kid in it for 475 days and 8 hours.","Go on up and have a look around."],()=>{
         I.stage='done';save();B.guide=false;I.ending=false;
         if(typeof enterHome==='function')enterHome();else goHome();
-        setTimeout(()=>MH.toast('Your treehouse. Tap Home on the map to come back any time.'),1200)})}
+        setTimeout(()=>MH.toast('Your treehouse. Tap Home on the map to come back any time.'),1200)},true)}
   }
   // ---- once a frame ----
   // the nest (and the pigeon sitting in it) stand just in front of the tree's crown drawing, as the tree cards are layered
