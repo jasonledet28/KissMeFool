@@ -32,4 +32,7 @@ python3 /tmp/map/fix_cross/patch_cross.py $N/m50.html $N/m51.html >/dev/null
 python3 /tmp/map/fix_player/patch_player.py $N/m51.html $N/m52.html >/dev/null
 python3 /tmp/map/fix_edge/patch_edge.py $N/m52.html $N/m53.html >/dev/null
 python3 /tmp/map/fix_scale/patch_scale.py $N/m53.html $N/m54.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m54.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_flock/patch_flock.py $N/m54.html $N/m55.html >/dev/null
+python3 /tmp/map/fix_seethru/patch_seethru.py $N/m55.html $N/m56.html >/dev/null
+python3 /tmp/map/fix_jump/patch_jump.py $N/m56.html $N/m57.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m57.html "$1" /tmp/map/build_data_chars | tail -1

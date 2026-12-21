@@ -13,7 +13,7 @@ shoe lengths ahead of it. The body walks one stride per step, so planted shoes n
 (a right and a left foot); each is a camera-facing side view (his only view), flipped to face the way they walk."""
 import base64, json, os, sys
 HERE=os.path.dirname(os.path.abspath(__file__)); FR=os.path.join(HERE,'frames')
-USED=['s1_f1','s1_f2','s1_f3','s1_f4','s3_f5','s3_f4','s3_f3','s3_f2','s3_f1','s2_f1','s2_f2','s2_f3','s2_f4','shadow','dashes','dashes_heel']
+USED=['s1_f1','s1_f2','s1_f3','s1_f4','s3_f5','s3_f4','s3_f3','s3_f2','s3_f1','s2_f1','s2_f2','s2_f3','s2_f4','jump','shadow','dashes','dashes_heel']
 def main(src,dst):
     s=open(src).read()
     M=json.load(open(os.path.join(FR,'meta.json')))
@@ -53,14 +53,15 @@ function shoeShow(g,n,ax,ay){
 // one shoe at cycle point u (0..1): its drawing and pivot (PS.cycleFrames), how far its toe is ahead of the body along the way it
 // walks (units), lift (px), tip (radians) and the swing's progress t (0 on the ground).
 // On the ground the shoe goes back exactly as fast as the body goes on, so it stays put; in the air it passes the other shoe.
-const SHOE_R=PS.stance*SHOE_CYCLE/2;                                 // ahead of the body at heel strike, behind it at toe-off
+const SHOE_SLIDE=1+(PS.plantSlide||0);   // owner: the planted shoe slides back a little while the other steps (1 = stays put on the ground)
+const SHOE_R=PS.stance*SHOE_CYCLE*SHOE_SLIDE/2;                                 // ahead of the body at heel strike, behind it at toe-off
 function shoePose(u){
   u=((u%1)+1)%1;
   let i=0,u0=0;while(i<PS.cycleFrames.length-1&&u>=PS.cycleFrames[i].until){u0=PS.cycleFrames[i].until;i++}
   const c=PS.cycleFrames[i], f=Math.min(1,Math.max(0,(u-u0)/Math.max(1e-6,c.until-u0)));
   const tip=c.tip==='down'?SHOE_TIP*(1-f):c.tip==='up'?SHOE_TIP*f:0;
   let a,lift=0,t=0;
-  if(u<PS.stance)a=SHOE_R-u*SHOE_CYCLE;
+  if(u<PS.stance)a=SHOE_R-u*SHOE_CYCLE*SHOE_SLIDE;
   else{t=(u-PS.stance)/(1-PS.stance);const e=t*t*(3-2*t);a=-SHOE_R+2*SHOE_R*e;lift=SHOE_LIFT*Math.sin(Math.PI*t)}
   return {n:c.frame,heel:c.pivot==='heel',a,lift,tip,t,dashes:c.dashes===true?'toe':(c.dashes||'')};
 }
@@ -98,14 +99,16 @@ function shoesFrame(moved,dt,pxPerUnit){
   const stag=Math.max(Math.abs(PS.near.x||0),Math.abs(PS.far.x||0))*SHOE_L, dep=Math.abs(PS.near.side||0)+Math.abs(PS.far.side||0);
   // which foot stands nearer the camera while standing: the one on the camera's side of the way it walks
   const nearFoot=(lx*cfx+lz*cfz)<0?0:1;                               // near = right foot when the camera is on its right
+  const air=!P.grounded;                                               // jumping: both shoes show his in-the-air drawing (owner's ShoeJump)
   for(let j=0;j<2;j++){const S=SHOES[j];
     const o=S.o;let q=shoePose(shoePh+S.off);
     if(W<0.5)q={n:PS.idleFrame,a:0,lift:0,tip:0,t:0,heel:false,dashes:''};   // standing: both shoes flat
+    if(air)q={n:PS.jumpFrame||'jump',a:0,lift:0,tip:0,t:0,heel:false,dashes:''};
     S.q=q;
     const wx=P.x+hx*q.a+lx*o.side, wz=P.z+hz*q.a+lz*o.side;           // walking spot
     const isNear=j===nearFoot, back=isNear?0:-stag, dd=isNear?-dep/2:dep/2;
     const sx=P.x+cfx*dd+crx*shoeFace*back, sz=P.z+cfz*dd+crz*shoeFace*back;   // standing spot
-    S.wx=sx+(wx-sx)*W; S.wz=sz+(wz-sz)*W;
+    const Wp=air?0:W; S.wx=sx+(wx-sx)*Wp; S.wz=sz+(wz-sz)*Wp;   // in the air: side by side, as when standing
     S.dist=Math.hypot(cam.position.x-S.wx,cam.position.z-S.wz);
   }
   const near=SHOES[0].dist<=SHOES[1].dist?SHOES[0]:SHOES[1], dd=Math.abs(SHOES[0].dist-SHOES[1].dist);
@@ -122,7 +125,7 @@ function shoesFrame(moved,dt,pxPerUnit){
     else{shoeShow(g,q.n,F.toe[0]-F.dx,F.toe[1]-F.dy);pv.position.set(0,0,0)}                // stands on its toe front
     pv.rotation.z=q.tip||0;
     // shadow: his ground scribble under the shoe, on the ground, smaller while the shoe is up
-    const SH=SHOE_META.shadow, lf=Math.min(1,q.lift*W/SHOE_LIFT), shr=1-PS.shadow.shrinkWhenLifted*lf;
+    const SH=SHOE_META.shadow, lf=air?Math.min(1,(P.y-gy)/0.6):Math.min(1,q.lift*W/SHOE_LIFT), shr=1-PS.shadow.shrinkWhenLifted*lf;
     S.shadow.visible=PS.shadow.show;
     S.shadow.position.set(S.wx,gy,S.wz);S.shadow.rotation.set(0,face,0);
     S.shadow.scale.set(shoeFace*sc*shr,sc,sc);

@@ -2,7 +2,7 @@
  "_about": "Player shoes setup, read by fix_player/patch_player.py (the parts tool can edit and save it). Picture positions (toe, heel, dx, dy) are pixels of that frame, x right, y down from the top-left.",
  "size": 0.2,
  "minPx": 24,
- "stride": 1.4,
+ "stride": 1.6,
  "stance": 0.62,
  "lift": 0.3,
  "liftScale": 0.04,
@@ -252,6 +252,18 @@
     29,
     269
    ]
+  },
+  "jump": {
+   "dx": 0,
+   "dy": 0,
+   "toe": [
+    130,
+    329
+   ],
+   "heel": [
+    130,
+    329
+   ]
   }
  },
  "shadow": {
@@ -271,5 +283,7 @@
   "dx": 0,
   "dy": 0,
   "seconds": 0.22
- }
+ },
+ "plantSlide": 0.2,
+ "jumpFrame": "jump"
 }
