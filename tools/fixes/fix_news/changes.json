@@ -1,5 +1,12 @@
 [
  {
+  "when": "Dec 20, 9:15 pm",
+  "items": [
+   "Brick-pillared fences in 3D: the pillars, their caps and the low brick wall with its coping are solid now, each face wearing your drawing; the iron sits in the middle of the wall, 3 pixels thick.",
+   "The plain black iron fences now have 3 pixels of thickness too."
+  ]
+ },
+ {
   "when": "Dec 20, 9:05 pm",
   "items": [
    "Going into buildings: interiors are now their own separate space, not part of the map. About one house in nine has a door that opens, marked with a red HELLO mat on the top step. Jump up the stoop's steps (each step is a little jump), then walk into the door, or tap it, to go into a brownstone parlour. Walk into the OUT door to come back out onto the stoop.",

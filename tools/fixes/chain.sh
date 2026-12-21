@@ -44,5 +44,6 @@ python3 /tmp/map/fix_interior/patch_interior.py $N/m62.html $N/m63.html >/dev/nu
 python3 /tmp/map/fix_pier/patch_pier.py $N/m63.html $N/m64.html >/dev/null
 python3 /tmp/map/fix_stoop3d/patch_stoop3d.py $N/m64.html $N/m65.html >/dev/null
 python3 /tmp/map/fix_furn3d/patch_furn3d.py $N/m65.html $N/m66.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m66.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_fence3d/patch_fence3d.py $N/m66.html $N/m67.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m67.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null
