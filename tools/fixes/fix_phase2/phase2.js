@@ -104,6 +104,24 @@ const P2=(()=>{
   const RIDE_MUL=2.4, LIMIT=Math.ceil(LAP_LEN/(WALK*RIDE_MUL)*1.35/5)*5, BUMP_COST=3, BUMP_MAX=3;
   ST.lap={len:LAP_LEN,limit:LIMIT};
   const T={on:false,t:0,k:0,bumps:0,mk:null,touching:new Set(),v:null};
+  // cones along both edges of the lap, so you can see the way (only while the test runs; for show, not something to bump)
+  const CONES=(()=>{
+    const pts=[[PZ.x-0.8,PZ.z]].concat(LAP),spots=[];
+    for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1],L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,nx=-uz,nz=ux;
+      for(let d=1.5;d<L-1.0;d+=4.5)for(const sd of [-0.95,0.95]){const x=x0+ux*d+nx*sd,z=z0+uz*d+nz*sd;if(!blocked(x,z,0.18))spots.push([x,z])}}
+    // a cone: orange, a white band, a dark base plate; three shades and a dark outer edge, like the rocks
+    const g=new THREE.ConeGeometry(0.11,0.34,14,3,true).translate(0,0.19,0),pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new THREE.Color();
+    for(let i=0;i<pos.count;i++){const y=pos.getY(i),x=pos.getX(i),z=pos.getZ(i),lit=(x*0.5+z*0.6)/Math.max(0.001,Math.hypot(x,z));
+      c.set(y>0.17&&y<0.25?(lit>0.2?'#ffffff':'#d9d4c7'):(lit>0.3?'#ff9d45':lit>-0.3?'#f07a1f':'#c85a10'));col.set([c.r,c.g,c.b],i*3)}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    const base=new THREE.BoxGeometry(0.26,0.03,0.26).translate(0,0.015,0);
+    const ink=new THREE.ConeGeometry(0.135,0.39,14,1,true).translate(0,0.18,0);
+    const n=spots.length,mk=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.visible=false;m.userData.seeFlat=true;scene.add(m);return m};
+    const mc=mk(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})),mb=mk(base,new THREE.MeshBasicMaterial({color:0x2a2a2a})),mi=mk(ink,new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide}));
+    const M=new THREE.Matrix4();spots.forEach(([x,z],i)=>{M.makeTranslation(x,surfaceY(x,z)-0.005,z);mc.setMatrixAt(i,M);mb.setMatrixAt(i,M);mi.setMatrixAt(i,M)});
+    return {show(on){mc.visible=mb.visible=mi.visible=on},n};
+  })();
+  ST.cones=CONES;
   const hud=document.createElement('div');hud.id='p2Timer';
   hud.style.cssText='position:fixed;left:50%;top:72px;transform:translateX(-50%);display:none;padding:8px 24px;border-radius:16px;background:rgba(26,26,26,.92);color:#f5efe0;font:bold 18px Georgia,serif;z-index:18;pointer-events:none;white-space:nowrap';
   document.body.appendChild(hud);
@@ -117,12 +135,12 @@ const P2=(()=>{
   function testStart(){
     const v=(globalThis.RIDES||[]).find(u=>u.kind==='scooter');if(!v||!globalThis.RIDE_API){MH.toast('No scooter found');return}
     v.x=P.x;v.z=P.z;RIDE_API.mount(v);WALK_MULS.ride=RIDE_MUL;T.v=v;
-    T.on=true;T.t=0;T.k=0;T.bumps=0;T.touching.clear();ST.blockJump=true;ST.stage='test';save();
+    T.on=true;T.t=0;T.k=0;T.bumps=0;T.touching.clear();ST.blockJump=true;ST.stage='test';save();CONES.show(true);
     if(T.mk)MH.remove(T.mk);T.mk=MH.marker(LAP[0][0],LAP[0][1]);hud.style.display='block';
     MH.toast('Go! Follow the arrows around the block.');
   }
   function testEnd(ok,why){
-    T.on=false;ST.blockJump=false;hud.style.display='none';if(T.mk){MH.remove(T.mk);T.mk=null}
+    T.on=false;ST.blockJump=false;hud.style.display='none';if(T.mk){MH.remove(T.mk);T.mk=null}CONES.show(false);
     if(globalThis.WARDROBE&&WARDROBE.ride&&globalThis.RIDE_API)RIDE_API.dismount();
     if(T.v){T.v.x=PZ.x-0.6;T.v.z=PZ.z+1.6;T.v.m.position.set(T.v.x,surfaceY(T.v.x,T.v.z),T.v.z)}   // the scooter parks by the door
     const U=ui();
