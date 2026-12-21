@@ -94,14 +94,14 @@ function furnFacing(x,z,ry){
   const G=T.gcard, gi=TREE_TYPES.indexOf(T), pits=[];
   for(let i=TREE_CARDS.length-1;i>=0;i--){const c=TREE_CARDS[i];if(c.kind==='gcard'){pits.push(c.pit);scene.remove(c.m);TREE_CARDS.splice(i,1)}}
   if(!pits.length)return;
-  const SIDE=1.3, gm=new THREE.MeshBasicMaterial({alphaTest:0.4,side:THREE.DoubleSide,transparent:false});
+  const SIDE=1.3*0.75, GH=G.h*0.75, gm=new THREE.MeshBasicMaterial({alphaTest:0.4,side:THREE.DoubleSide,transparent:false});
   {const im=new Image();im.onload=()=>{const W=im.width,Hh=im.height,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');
      const half=Math.floor(W*0.46);g.drawImage(im,0,0,half,Hh,0,0,half,Hh);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(im,0,0,half,Hh,0,0,half,Hh);g.restore();
      g.drawImage(im,0,0,4,Hh,half,0,W-2*half,Hh);   // the gap in the middle: a strip of plain rail from the panel's own edge
      const t=new THREE.CanvasTexture(c);t.anisotropy=4;gm.map=t;gm.needsUpdate=true};im.src=G.uri}
-  const pg=new THREE.PlaneGeometry(SIDE,G.h).translate(0,G.h/2,SIDE/2);pg.boundingBox=noBox.clone();
+  const pg=new THREE.PlaneGeometry(SIDE,GH).translate(0,GH/2,SIDE/2);pg.boundingBox=noBox.clone();
   const pm=new THREE.InstancedMesh(pg,gm,pits.length*4);
-  const glw=0.035, gsegs=[];for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]])gsegs.push([[sx*SIDE/2,0,sz*SIDE/2],[sx*SIDE/2,G.h*0.92,sz*SIDE/2],glw]);
+  const glw=0.035, gsegs=[];for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]])gsegs.push([[sx*SIDE/2,0,sz*SIDE/2],[sx*SIDE/2,GH*0.92,sz*SIDE/2],glw*0.8]);
   const gl=new THREE.InstancedMesh(inkRibbonGeo(gsegs),ink,pits.length);
   pits.forEach((p,i)=>{const y=padY(p);for(let j=0;j<4;j++){Q.setFromAxisAngle(Yax,j*Math.PI/2);M4.compose(new THREE.Vector3(p[0],y,p[1]),Q,one);pm.setMatrixAt(i*4+j,M4)}
     M4.compose(new THREE.Vector3(p[0],y,p[1]),new THREE.Quaternion(),one);gl.setMatrixAt(i,M4)});
