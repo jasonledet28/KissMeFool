@@ -100,21 +100,60 @@ const board=new THREE.Group();ROOT.add(board);
      const hub=flat(new THREE.CircleGeometry(0.016,16),INK,board,x,0.05,z+Math.sign(z)*0.0215);hub.rotation.y=z>0?0:Math.PI}}}
 board.position.set(0.9,0,0.15);board.rotation.y=-0.6;
 
-  // into the game: his size to match the town's people (about 1.65 tall), on the sidewalk near the start, facing the street
-  ROOT.scale.setScalar(0.476);   /* owner: "cloud guy too big in world", then "shrink him 30%" (0.68 x 0.7) */
+  // into the game: his size (owner: "too big", then "shrink him 30%"), on the sidewalk near the start
+  ROOT.scale.setScalar(0.476);
   let spot=null;for(let r=2.5;r<30&&!spot;r+=0.5)for(let a=0;a<16&&!spot;a++){const x=START.x+Math.cos(a/16*6.283)*r,z=START.z+Math.sin(a/16*6.283)*r;
     if(walkable(x,z)&&walkable(x+1.2,z)&&walkable(x-0.6,z))spot=[x,z]}
   if(!spot)spot=[START.x+3,START.z];
-  ROOT.position.set(spot[0],H(spot[0],spot[1])+SWALK_LIFT,spot[1]);
-  const nearZ=SZ.reduce((p,q)=>Math.abs(q-spot[1])<Math.abs(p-spot[1])?q:p);ROOT.rotation.y=nearZ>spot[1]?0:Math.PI;   // facing the nearest street
+  const home=[spot[0],spot[1]], at=[spot[0],spot[1]];
+  // ANIMATION (owner 21 Dec: "can you give him some animations"): a little routine of his own, and he reacts to the shoes.
+  // His patrol: along the sidewalk (along x), as far as it stays walkable each way, up to 7 units.
+  let pL=0,pR=0;for(let d=0.5;d<=7;d+=0.5){if(walkable(home[0]-d,home[1]))pL=d;else break}for(let d=0.5;d<=7;d+=0.5){if(walkable(home[0]+d,home[1]))pR=d;else break}
+  const nearZ=SZ.reduce((p,q)=>Math.abs(q-home[1])<Math.abs(p-home[1])?q:p), faceSt=nearZ>home[1]?0:Math.PI;   // facing the nearest street
+  ROOT.rotation.y=faceSt;
   ROOT.traverse(o=>{o.userData.seeFlat=true;o.frustumCulled=false});
   scene.add(ROOT);
-  solids.push({x:spot[0],z:spot[1],r:0.22,h:1.2});
-  let t=0;const _v=new THREE.Vector3();
-  return {root:ROOT,at:spot,frame(dt){t+=dt;
-    body.position.y=Math.sin(t*2)*0.008;head.rotation.z=Math.sin(t*1.3)*0.04;
-    const dx=P.x-ROOT.position.x,dz=P.z-ROOT.position.z,d=Math.hypot(dx,dz);
-    let want=0;if(d<6&&d>0.2){want=Math.atan2(dx,dz)-ROOT.rotation.y;want=Math.atan2(Math.sin(want),Math.cos(want));want=Math.max(-1.1,Math.min(1.1,want))}
-    head.rotation.y+=(want-head.rotation.y)*Math.min(1,dt*4);body.rotation.y+=(want*0.25-body.rotation.y)*Math.min(1,dt*3);}};
+  const sol={x:home[0],z:home[1],r:0.22,h:1.2};solids.push(sol);
+  const eyes=head.children.filter(o=>o.isMesh&&o.geometry.type==='CircleGeometry');
+  const tear0=tear.position.clone(), legY=legs.map(l=>l.position.y), armZ=[-0.26,0.26];
+  const boardHome={p:board.position.clone(),r:board.rotation.y};
+  let t=0,st='idle',stT=2+Math.random()*2,blinkT=2.5,tearT=4,target=null,dir=1,ph=0;
+  const angTo=(a,b)=>{let d=b-a;return Math.atan2(Math.sin(d),Math.cos(d))};
+  const pick=()=>{const r=Math.random();
+    if(r<0.45){st='idle';stT=2.5+Math.random()*3.5}
+    else if(r<0.8&&(pL+pR)>2){st='walk';const side=Math.random()<0.5?-1:1,lim=side<0?pL:pR;target=home[0]+side*Math.max(1,Math.random()*lim);if(Math.abs(target-at[0])<0.6)target=home[0]}
+    else if((pL+pR)>4){st='ride';dir=at[0]<home[0]?1:-1;target=home[0]+dir*(dir<0?pL:pR)*0.95}
+    else{st='idle';stT=3}};
+  const poseRide=on=>{guy.position.y=on?0.165:0;
+    legs[0].position.x=on?-0.2:-0.1;legs[1].position.x=on?0.2:0.1;legs[0].rotation.z=on?0.12:0;legs[1].rotation.z=on?-0.12:0;
+    body.rotation.y=on?0.3:0;if(on){board.position.set(0,0,0);board.rotation.y=0}else{board.position.copy(boardHome.p);board.rotation.y=boardHome.r}};
+  return {root:ROOT,at,dbg:()=>({st,stT:+stT.toFixed(2),pL,pR,target,home}),frame(dt){t+=dt;
+    const dx=P.x-at[0],dz=P.z-at[1],dP=Math.hypot(dx,dz);
+    // the shoes come close: he stops what he's doing (gets off the board), turns to them and waves
+    if(dP<2.6&&st!=='wave'){if(st==='ride')poseRide(false);st='wave';stT=2.6}
+    let moving=0;
+    if(st==='wave'){const want=Math.atan2(dx,dz);ROOT.rotation.y+=angTo(ROOT.rotation.y,want)*Math.min(1,dt*5);
+      arms[1].rotation.z=2.5+Math.sin(t*9)*0.35;arms[0].rotation.z=armZ[0];stT-=dt;if(stT<=0&&dP>3.2){arms[1].rotation.z=armZ[1];pick()}}
+    else if(st==='idle'){stT-=dt;ROOT.rotation.y+=angTo(ROOT.rotation.y,faceSt)*Math.min(1,dt*2);arms[1].rotation.z=armZ[1]+Math.sin(t*1.7)*0.04;arms[0].rotation.z=armZ[0]-Math.sin(t*1.7)*0.04;if(stT<=0)pick()}
+    else if(st==='walk'||st==='ride'){const d=target-at[0],sp=st==='ride'?1.9:0.75,want=Math.sign(d)>0?Math.PI/2:-Math.PI/2;
+      const face=st==='ride'?want-Math.PI/2:want;ROOT.rotation.y+=angTo(ROOT.rotation.y,face)*Math.min(1,dt*6);
+      if(st==='ride')poseRide(true);
+      if(Math.abs(d)<0.05){if(st==='ride'){if(Math.abs(at[0]-home[0])>0.5){target=home[0];}else{poseRide(false);st='idle';stT=2+Math.random()*2}}else pick()}
+      else{const step=Math.sign(d)*Math.min(Math.abs(d),sp*dt);at[0]+=step;moving=st==='walk'?1:0}}
+    // the walk: legs lift up and down in turn (owner's walk rule: no swinging), a little bob, arms swing a touch
+    ph+=dt*(moving?7.5:0);
+    legs.forEach((l,i)=>{l.position.y=legY[i]+(moving?Math.max(0,Math.sin(ph+i*Math.PI))*0.07:0);l.rotation.x=0});
+    if(st==='walk'){arms[0].rotation.x=Math.sin(ph)*0.25;arms[1].rotation.x=-Math.sin(ph)*0.25}else{arms[0].rotation.x*=0.9;arms[1].rotation.x*=0.9}
+    body.position.y=moving?Math.abs(Math.sin(ph))*0.025:Math.sin(t*2)*0.008;
+    // head: looks at the shoes when they're near, otherwise glances around now and then
+    let want=Math.sin(t*0.35)*0.5*Math.max(0,Math.sin(t*0.13));if(dP<6&&dP>0.2){want=angTo(ROOT.rotation.y,Math.atan2(dx,dz));want=Math.max(-1.1,Math.min(1.1,want))}
+    head.rotation.y+=(want-head.rotation.y)*Math.min(1,dt*4);head.rotation.z=Math.sin(t*1.3)*0.04;
+    // blink
+    blinkT-=dt;const bl=blinkT<0.12;eyes.forEach(e=>e.scale.y=bl?0.15:1);if(blinkT<0)blinkT=2.5+Math.random()*3;
+    // the tear: wells up, drips and falls, then a new one
+    tearT-=dt;if(tearT<1.2){const f=Math.max(0,(1.2-tearT)/1.2);tear.position.set(tear0.x,tear0.y-f*f*1.2,tear0.z+f*0.1);tear.scale.setScalar(1-f*0.4);if(tearT<0){tearT=4+Math.random()*4;tear.position.copy(tear0);tear.scale.setScalar(0.2)}}
+    else tear.scale.setScalar(Math.min(1,tear.scale.x+dt*0.8));
+    ROOT.position.set(at[0],H(at[0],at[1])+SWALK_LIFT,at[1]);sol.x=at[0];sol.z=at[1];
+  }};
 })();
 globalThis.CLOUD3D=CLOUD3D;
