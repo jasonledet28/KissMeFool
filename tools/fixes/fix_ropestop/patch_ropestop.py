@@ -11,4 +11,8 @@ rep("  else{const d=((1-ROPE.ph)%1);ROPE.ph=d<0.02||ROPE.ph<0.02?0:(ROPE.ph+Math
     "  else{const d=((1-ROPE.ph)%1);ROPE.ph=d<0.02||ROPE.ph<0.02?0:(ROPE.ph+Math.min(d,dt/ROPE.turn))%1}")
 rep("      else{ROPE.mode='over';ROPE.overT=3;ROPE.hit=ROPE.count}",
     "      else{ROPE.mode='over';ROPE.overT=3;ROPE.hit=ROPE.count;ROPE.hitPh=0.965;ROPE.ph=0.965}")
+# Owner (20 Dec): "speed up the jump rope 2 percent every 5 then max out at 50% faster" — every 5 jumps in a row the turn is 2% faster,
+# up to 1.5 times the starting speed; a new game starts at the normal speed again.
+rep("  if(ROPE.mode==='play')ROPE.ph=(ROPE.ph+dt/ROPE.turn)%1;",
+    "  if(ROPE.mode==='play'){const sp=Math.min(1.5,1+0.02*Math.floor((ROPE.count||0)/5));ROPE.speed=sp;ROPE.ph=(ROPE.ph+dt*sp/ROPE.turn)%1}   // ROPE SPEED")
 open(dst,'w').write(s);print('rope stop in:',dst)

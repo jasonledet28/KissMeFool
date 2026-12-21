@@ -1,5 +1,11 @@
 [
  {
+  "when": "Dec 20, 9:35 pm",
+  "items": [
+   "Jump rope speeds up: every 5 jumps in a row it turns 2% faster, up to 50% faster than the start."
+  ]
+ },
+ {
   "when": "Dec 20, 9:30 pm",
   "items": [
    "A TASKS button (top left, under Home) opens a debug list of every mission from your list, grouped the same way. Each shows 'planned' until it's built; built ones get a Start button, and a mission box at the top shows the goal while you play."
