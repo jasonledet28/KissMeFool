@@ -1,17 +1,30 @@
 [
- {"when":"Dec 20, 7:50 pm","items":[
-  "Your shoes have a home: a treehouse in a big tree on the west side of the park (a placeholder drawing until there's real art)",
-  "Shoes are 15% bigger",
-  "Jump rope by the hopscotch: tap the overalls kid or hoodie kid, say Yes to \"Wanna play?\", they count 3-2-1-Go, and the rope hitting your shoes is game over",
-  "The rope swings high and round, with a shadow under it; shoes cast a soft shadow when they jump",
-  "Hopscotch squares light up for 20 seconds when you land a jump on them",
-  "Whatever blocks your view turns grey and see-through, the whole object"
- ]},
- {"when":"Dec 20, 7:15 pm","items":[
-  "Talk by tapping a character or their bubble (Space is jump only); the view locks on them while you talk; walk away to end it; X closes the bubble",
-  "Jump over the street fences; the jump goes higher",
-  "Birds spend time alone, in twos and threes, and now and then in a big group",
-  "The camera keeps its distance instead of pulling in",
-  "People and mice are 20% bigger"
- ]}
+ {
+  "when": "Dec 20, 7:55 pm",
+  "items": [
+   "A home button under the map takes you straight to your treehouse",
+   "The start screen shows what changed in each new version"
+  ]
+ },
+ {
+  "when": "Dec 20, 7:50 pm",
+  "items": [
+   "Your shoes have a home: a treehouse in a big tree on the west side of the park (a placeholder drawing until there's real art)",
+   "Shoes are 15% bigger",
+   "Jump rope by the hopscotch: tap the overalls kid or hoodie kid, say Yes to \"Wanna play?\", they count 3-2-1-Go, and the rope hitting your shoes is game over",
+   "The rope swings high and round, with a shadow under it; shoes cast a soft shadow when they jump",
+   "Hopscotch squares light up for 20 seconds when you land a jump on them",
+   "Whatever blocks your view turns grey and see-through, the whole object"
+  ]
+ },
+ {
+  "when": "Dec 20, 7:15 pm",
+  "items": [
+   "Talk by tapping a character or their bubble (Space is jump only); the view locks on them while you talk; walk away to end it; X closes the bubble",
+   "Jump over the street fences; the jump goes higher",
+   "Birds spend time alone, in twos and threes, and now and then in a big group",
+   "The camera keeps its distance instead of pulling in",
+   "People and mice are 20% bigger"
+  ]
+ }
 ]

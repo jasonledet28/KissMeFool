@@ -91,4 +91,25 @@ s=s.replace(anchor,js+anchor)
 b='  ropeFrame(dt);   // JUMP ROPE'
 assert s.count(b)==1
 s=s.replace(b,b+'\n  treehouseFrame();   // TREEHOUSE')
+# owner: "let's add a home icon where we transport you to your treehouse": a round home button under the map, in the style of the
+# on-screen buttons (a dark disc with the house cut out); a tap or click puts the shoes at the foot of the treehouse ladder
+btn='<button id="homeBtn" aria-label="Go home to the treehouse"><svg viewBox="0 0 68 68"><defs><mask id="uiMH"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 33 L34 19 L50 33"/><path d="M23 31 L23 48 L45 48 L45 31"/></g><rect x="30" y="37" width="8" height="11" fill="#fff"/></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMH)"/></svg></button>'
+a='<div id="ui">'
+assert s.count(a)==1; s=s.replace(a,btn+a)
+c='#mapBox{position:fixed;top:16px;right:16px;width:132px;height:132px;pointer-events:auto}'
+assert s.count(c)==1
+s=s.replace(c,c+'#homeBtn{position:fixed;top:164px;right:54px;width:56px;height:56px;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;touch-action:none;user-select:none;z-index:4}#homeBtn svg{display:block;width:100%;height:100%;pointer-events:none}')
+go=r'''
+function goHome(){
+  const T=TREEHOUSE;if(!T.pit)return;
+  if(talk!==null)closeTalk();
+  if(typeof ROPE!=='undefined'&&ROPE.mode!=='idle'){ROPE.mode='idle';ROPE.hit=0}
+  inp.F=inp.B=inp.L=inp.R=false;inp.J=false;
+  P.x=T.pit[0]+1.8;P.z=T.pit[1];P.y=surfaceY(P.x,P.z)+BALL_R;P.vy=0;P.grounded=true;   // at the foot of the ladder, park side, looking at the tree
+  P.yaw=Math.PI/2;lookYaw=0;lookPitch=0.3;
+}
+document.getElementById('homeBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='title'||state==='end')return;goHome()});
+'''
+b="function treehouseFrame(){"
+assert s.count(b)==1; s=s.replace(b,go+b)
 open(dst,'w').write(s); print('treehouse in:',dst)
