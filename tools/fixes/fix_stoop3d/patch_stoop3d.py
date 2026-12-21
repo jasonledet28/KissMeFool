@@ -1,3 +1,6 @@
+# Owner (20 Dec, 23:39, of the jagged ink on every step): "this doesn't look as refined as your rocks" -> restyled like the rocks: solid
+#   shaded faces (light treads, darker risers and sides) and one clean outline only around the outside (a dark shell behind each solid);
+#   no ink on the inner edges. The first version (ink on every edge) is kept as patch_stoop3d_inkedges.py.
 # Owner (20 Dec): "let's start with stoops. let's do b" — option B: real 3D stoops made of flat colour planes with sketch ink lines on the edges,
 # built from his rowhouse drawings as reference.
 #  - stoop_meas.json: measured from each of his 16 rowhouse drawings (b01-b17; b09 has no stoop): the steps' span and top, the ground line,
@@ -50,7 +53,7 @@ function stoopErase(img,T){
 }
 function buildStoops3D(lots,T){
   if(!STOOP3D.on)return;
-  const pos=[],col=[],lpos=[],loth=[],lside=[],lw=[],knobs=[];
+  const pos=[],col=[],lpos=[],loth=[],lside=[],lw=[],knobs=[],shell=[];   // shell: the outline shells (rock style)
   const shade=(c,f)=>c.map(v=>Math.min(1,v/255*f));
   let sd=91;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
   for(const L of lots){
@@ -61,9 +64,21 @@ function buildStoops3D(lots,T){
     // local (u along the front, n out from the wall, y up) to world
     const W=(u,n,y)=>[L.x+Xx*u+L.nx*(fo+n), y, L.z+Xz*u+L.nz*(fo+n)];
     const U=px=>(px-t[4])*k, Y=py=>y0+(t[3]-py)*k;
-    const tread=m.tread, riser=shade(tread,0.9), side=shade(tread,0.8), top=shade(tread,1.0), front=shade(tread,0.94);
+    const tread=m.tread, riser=shade(tread,0.86), side=shade(tread,0.76), top=shade(tread,1.0), front=shade(tread,0.9), slope=shade(tread,0.96);
+    const SW=0.06;   // outline shell: how far it stands out from each solid (world units)
+    const hexShell=(P8)=>{   // a closed six-sided solid from 8 corners [a0..a3 at the wall, b0..b3 at the front], pushed out by SW from its middle
+      const c=[0,0,0];P8.forEach(p=>{c[0]+=p[0]/8;c[1]+=p[1]/8;c[2]+=p[2]/8});
+      const sw=SW*(0.55+rr()*0.9);   /* owner: "thick and thin lines like rock had": each solid its own line weight, each corner a little off */
+      const Q=P8.map(p=>{const u=(p[0]-c[0])*Xx+(p[2]-c[2])*Xz, n=(p[0]-c[0])*L.nx+(p[2]-c[2])*L.nz, dy=p[1]-c[1], j=()=>sw*(0.7+rr()*0.7);
+        const su=Math.sign(u)*j(), sn=Math.sign(n)*j(), sy=Math.sign(dy)*j();return [p[0]+Xx*su+L.nx*sn, p[1]+sy, p[2]+Xz*su+L.nz*sn]});
+      const [a0,a1,a2,a3,b0,b1,b2,b3]=Q, F=[[a0,a1,a2,a3],[b1,b0,b3,b2],[a1,b1,b2,a2],[b0,a0,a3,b3],[a3,a2,b2,b3],[a1,a0,b0,b1]];
+      for(let [p,q,r,t] of F){   // each face wound to face outward, so only the shell's far side draws (back faces)
+        const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]], e2=[r[0]-p[0],r[1]-p[1],r[2]-p[2]], nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+        const fc=[(p[0]+r[0])/2-c[0],(p[1]+r[1])/2-c[1],(p[2]+r[2])/2-c[2]];
+        if(nn[0]*fc[0]+nn[1]*fc[1]+nn[2]*fc[2]<0){const tmp=q;q=t;t=tmp}
+        for(const v of [p,q,r,p,r,t])shell.push(...v)}};
     const quad=(a,b,c,d,cl)=>{for(const p of [a,b,c,a,c,d]){pos.push(...p);col.push(...cl)}};
-    const edge=(a,b)=>{   // an ink line from a to b, cut into short pieces with a slight wobble
+    const edge=(a,b)=>{return;   // ROCK STYLE: no ink on the edges any more (kept for the old version)
       const len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]), n=Math.max(1,Math.round(len/0.5)), w=STOOP3D.LW*k, j=w*0.07;
       let p0=a;
       for(let i=1;i<=n;i++){const f=i/n;let p1=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
@@ -74,6 +89,7 @@ function buildStoops3D(lots,T){
     const box=(u0,u1,n0,n1,ya,yb)=>{   // a step: riser in front, tread on top; the back and the sides are hidden by the wall and the cheeks
       const A=W(u0,n1,ya),B=W(u1,n1,ya),C=W(u1,n1,yb),Dd=W(u0,n1,yb),E=W(u0,n0,yb),F=W(u1,n0,yb);
       quad(A,B,C,Dd,riser);quad(Dd,C,F,E,top);
+      hexShell([W(u0,n0,ya),W(u1,n0,ya),W(u1,n0,yb),W(u0,n0,yb),W(u0,n1,ya),W(u1,n1,ya),W(u1,n1,yb),W(u0,n1,yb)]);
       edge(Dd,C);edge(A,B);};
     const S=m.bot-m.door, R=Math.max(3,m.n+2), Hs=Y(m.door)-y0, rh=Hs/R, lnd=0.22, td=(D-lnd)/(R-1);
     const us=U(m.s), ue=U(m.e);
@@ -85,9 +101,10 @@ function buildStoops3D(lots,T){
       const a0=W(ui,0,base),a1=W(ut,0,base),a2=W(ut,0,ytH),a3=W(ui,0,ytH);       // at the wall
       const b0=W(ui,D,base),b1=W(uo,D,base),b2=W(uo,D,yeH),b3=W(ui,D,yeH);       // at the front
       quad(b0,b1,b2,b3,front);                                                    // front end
-      quad(a3,a2,b2,b3,top);                                                      // sloped top
+      quad(a3,a2,b2,b3,slope);                                                    // sloped top
       quad(a1,b1,b2,a2,side);                                                     // outer side
       quad(a0,b0,b3,a3,side);                                                     // inner side (above the steps)
+      hexShell(sg<0?[a1,a0,a3,a2,b1,b0,b3,b2]:[a0,a1,a2,a3,b0,b1,b2,b3]);   // ROCK STYLE: its outline shell
       for(const [p,q2] of [[b0,b1],[b1,b2],[b2,b3],[b3,b0],[a3,b3],[a2,b2],[a1,b1],[a2,a3],[a2,a1]])edge(p,q2);
       if(m.knob){const r=m.knob*k, c=W((ui+ut)/2,0.14,ytH+r*0.85);knobs.push([c,r])}   // the knob on the side wall's top, where he drew one
     }
@@ -132,11 +149,14 @@ function buildStoops3D(lots,T){
         #include <fog_fragment>
       }`,side:THREE.DoubleSide});
   const lines=new THREE.Mesh(lg,lm);lines.name='stoops3dInk';lines.frustumCulled=false;lines.userData.seeFlat=true;scene.add(lines);
+  {const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(shell,3));   // ROCK STYLE: the outline shells, dark, back faces only
+   const sm=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide}));sm.name='stoops3dOutline';sm.frustumCulled=false;scene.add(sm);STOOP3D.outline=sm}
   // the knobs: a cream ball each, with an ink rim as thick as his lines (a slightly larger black ball behind it)
   if(knobs.length){
-    const kg=new THREE.SphereGeometry(1,14,10), km=new THREE.MeshBasicMaterial({color:0xf8f1e2}), hm=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    const kg=new THREE.SphereGeometry(1,18,12).toNonIndexed();{const nn=kg.attributes.normal,cl=[];for(let i=0;i<nn.count;i++){const k2=0.8+0.2*Math.max(0,nn.getY(i))+0.06*nn.getX(i);cl.push(k2,k2,k2)}kg.setAttribute('color',new THREE.Float32BufferAttribute(cl,3))}
+    const km=new THREE.MeshBasicMaterial({color:0xf8f1e2,vertexColors:true}), hm=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});   // ROCK STYLE: the knob shaded, lighter on top
     const ki=new THREE.InstancedMesh(kg,km,knobs.length), hi=new THREE.InstancedMesh(kg,hm,knobs.length), M4=new THREE.Matrix4();
-    knobs.forEach(([c,r],i)=>{ki.setMatrixAt(i,M4.makeScale(r,r,r).setPosition(c[0],c[1],c[2]));const rr2=r+STOOP3D.LW/FC_S*0.55;hi.setMatrixAt(i,M4.makeScale(rr2,rr2,rr2).setPosition(c[0],c[1],c[2]))});
+    knobs.forEach(([c,r],i)=>{ki.setMatrixAt(i,M4.makeScale(r,r,r).setPosition(c[0],c[1],c[2]));const rr2=r+0.035;hi.setMatrixAt(i,M4.makeScale(rr2,rr2,rr2).setPosition(c[0],c[1],c[2]))});
     for(const m of [ki,hi]){m.frustumCulled=false;m.userData.seeFlat=true;scene.add(m)}
     STOOP3D.knobs=knobs.length;
   }
