@@ -101,7 +101,7 @@ const board=new THREE.Group();ROOT.add(board);
 board.position.set(0.9,0,0.15);board.rotation.y=-0.6;
 
   // into the game: his size to match the town's people (about 1.65 tall), on the sidewalk near the start, facing the street
-  ROOT.scale.setScalar(0.68);   /* owner: "cloud guy too big in world" */
+  ROOT.scale.setScalar(0.476);   /* owner: "cloud guy too big in world", then "shrink him 30%" (0.68 x 0.7) */
   let spot=null;for(let r=2.5;r<30&&!spot;r+=0.5)for(let a=0;a<16&&!spot;a++){const x=START.x+Math.cos(a/16*6.283)*r,z=START.z+Math.sin(a/16*6.283)*r;
     if(walkable(x,z)&&walkable(x+1.2,z)&&walkable(x-0.6,z))spot=[x,z]}
   if(!spot)spot=[START.x+3,START.z];
@@ -109,7 +109,7 @@ board.position.set(0.9,0,0.15);board.rotation.y=-0.6;
   const nearZ=SZ.reduce((p,q)=>Math.abs(q-spot[1])<Math.abs(p-spot[1])?q:p);ROOT.rotation.y=nearZ>spot[1]?0:Math.PI;   // facing the nearest street
   ROOT.traverse(o=>{o.userData.seeFlat=true;o.frustumCulled=false});
   scene.add(ROOT);
-  solids.push({x:spot[0],z:spot[1],r:0.3,h:1.7});
+  solids.push({x:spot[0],z:spot[1],r:0.22,h:1.2});
   let t=0;const _v=new THREE.Vector3();
   return {root:ROOT,at:spot,frame(dt){t+=dt;
     body.position.y=Math.sin(t*2)*0.008;head.rotation.z=Math.sin(t*1.3)*0.04;
