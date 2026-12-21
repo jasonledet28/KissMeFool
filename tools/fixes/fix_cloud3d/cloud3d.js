@@ -10,17 +10,19 @@ const INK=0x1f140c, CREAM=0xf8f4ea, CREAM2=0xefe6d2;
 // toon fill: lit from above-front, three soft bands, a little paper grain
 const SK={value:1};const FOGU=()=>({fogC:{value:new THREE.Color(scene.fog?scene.fog.color:0xffffff)},fN:{value:scene.fog?scene.fog.near:1e4},fF:{value:scene.fog?scene.fog.far:2e4}});   // 1: sketch (like his shoe drawing), 0: smooth shading
 const toon=(c)=>new THREE.ShaderMaterial({extensions:{derivatives:true},uniforms:Object.assign({col:{value:new THREE.Color(c)},sk:SK},FOGU()),
-  vertexShader:'varying vec3 n;varying vec3 vp;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vp=mv.xyz;gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'uniform vec3 col;uniform float sk;uniform vec3 fogC;uniform float fN,fF;varying vec3 n;varying vec3 vp;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+  vertexShader:'varying vec3 n;varying vec3 vp;varying vec3 op;void main(){n=normalize(normalMatrix*normal);op=position;vec4 mv=modelViewMatrix*vec4(position,1.0);vp=mv.xyz;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 col;uniform float sk;uniform vec3 fogC;uniform float fN,fF;varying vec3 n;varying vec3 vp;varying vec3 op;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}'+
   'void main(){vec3 N=normalize(n);float l=dot(N,normalize(vec3(-0.35,0.75,0.6)));'+
   'vec3 sm=l>0.38?col:(l>-0.15?col*vec3(0.95,0.93,0.9):col*vec3(0.86,0.82,0.77));'+
-  'float rim=abs(dot(N,normalize(-vp)));float fw=fwidth(rim);float pen=1.6+2.2*vn(gl_FragCoord.xy*0.03);'+
-  'float ink=1.0-smoothstep(fw*pen*0.6,fw*pen,rim);'+
-  'vec3 flat2=col*(l>-0.45?1.0:0.95);vec3 c=mix(sm,mix(flat2,vec3(0.16,0.1,0.06),ink),sk);'+
-  'c*=1.0-h(floor(gl_FragCoord.xy*0.5))*0.045;gl_FragColor=vec4(mix(c,fogC,smoothstep(fN,fF,-vp.z)),1.0);}'});
+  /* one solid pen line where the surface turns away: its width (in pixels) swells and thins smoothly along the shape */
+  'float rim=abs(dot(N,normalize(-vp)));float fw=max(fwidth(rim),1e-4);float px=(1.8+3.2*n3(op*9.0))*clamp(6.0/max(-vp.z,0.1),0.35,1.0);'+
+  'float ink=1.0-smoothstep((px-0.7)*fw,(px+0.7)*fw,rim);'+
+  'float grain=1.0-h(floor(gl_FragCoord.xy*0.5))*0.045;vec3 fill=mix(sm,col,sk)*grain;'+
+  'vec3 c=mix(fill,vec3(0.14,0.09,0.05),ink*sk);'+
+  'gl_FragColor=vec4(mix(c,fogC,smoothstep(fN,fF,-vp.z)),1.0);}'});
 // outline: the same shape pushed out along its normals, back faces only, in ink
 const outM=new THREE.ShaderMaterial({uniforms:Object.assign({w:{value:0.016},sk:SK},FOGU()),side:THREE.BackSide,
-  vertexShader:'uniform float w;uniform float sk;varying float vd;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){vec4 p=modelViewMatrix*vec4(position,1.0);vec3 nn=normalize(normalMatrix*normal);float ww=mix(w,w*(0.75+0.75*h(floor(position*18.0))),sk);p.xyz+=nn*ww*min(-p.z,12.0)*0.25;vd=-p.z;gl_Position=projectionMatrix*p;}',
+  vertexShader:'uniform float w;uniform float sk;varying float vd;float h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){vec4 p=modelViewMatrix*vec4(position,1.0);vec3 nn=normalize(normalMatrix*normal);float ww=mix(w,w*(0.55+1.1*n3(position*6.0)),sk);p.xyz+=nn*ww*min(-p.z,5.0)*0.25;vd=-p.z;gl_Position=projectionMatrix*p;}',
   fragmentShader:'uniform vec3 fogC;uniform float fN,fF;varying float vd;void main(){gl_FragColor=vec4(mix(vec3(0.14,0.09,0.05),fogC,smoothstep(fN,fF,vd)),1.0);}'});
 const part=(geo,c,parent,x=0,y=0,z=0,ink=true)=>{const g=new THREE.Group();const m=new THREE.Mesh(geo,toon(c));g.add(m);if(ink)g.add(new THREE.Mesh(geo,outM));g.position.set(x,y,z);parent.add(g);return g};
 const flat=(geo,c,parent,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);parent.add(m);return m};
