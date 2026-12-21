@@ -39,5 +39,7 @@ python3 /tmp/map/fix_talk/patch_talk.py $N/m57.html $N/m58.html >/dev/null
 python3 /tmp/map/fix_hop/patch_hop.py $N/m58.html $N/m59.html >/dev/null
 python3 /tmp/map/fix_rope/patch_rope.py $N/m59.html $N/m60.html >/dev/null
 python3 /tmp/map/fix_treehouse/patch_treehouse.py $N/m60.html $N/m61.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m61.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_riderback/patch_riderback.py $N/m61.html $N/m62.html >/dev/null
+python3 /tmp/map/fix_interior/patch_interior.py $N/m62.html $N/m63.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m63.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null

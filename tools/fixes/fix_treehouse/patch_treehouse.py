@@ -101,6 +101,7 @@ assert s.count(c)==1
 s=s.replace(c,c+'#homeBtn{position:fixed;top:16px;left:16px;width:56px;height:56px;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;touch-action:none;user-select:none;z-index:4}#homeBtn svg{display:block;width:100%;height:100%;pointer-events:none}')
 go=r'''
 function goHome(){
+  if(globalThis.homeAction)return homeAction();   // INTERIOR: home goes inside the treehouse when the interior is in the build
   const T=TREEHOUSE;if(!T.pit)return;
   if(talk!==null)closeTalk();
   if(typeof ROPE!=='undefined'&&ROPE.mode!=='idle'){ROPE.mode='idle';ROPE.hit=0}
