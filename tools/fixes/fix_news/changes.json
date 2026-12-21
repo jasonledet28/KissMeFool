@@ -1,5 +1,17 @@
 [
  {
+  "when": "Dec 21, 11:30 am",
+  "items": [
+   "First pass of the opening: a new game starts with the shoes hanging by their laces from a telephone wire over Montgomery Pl. A pigeon lands on the wire, talks to you (tap Next or press Enter), pecks the knot and drops you into the street.",
+   "The pigeon teaches the controls one at a time: walk to the sidewalk, jump, look around, open the map. Each step moves on when you do it, or with Next.",
+   "Then its problem: its nest won't stick together. It shows you a first piece of gum to step on, and asks for 25. A pink gum counter takes the home button's place in the top-left, and the gum shows as pink dots on the map.",
+   "With all 25, go to its nest in a tree on Montgomery Pl past 8th Ave. The pigeon fixes the nest, then flies ahead to the treehouse in the park, waiting if you fall behind. It offers you the treehouse, and you go inside to look around.",
+   "The home button is gone. Once the treehouse is yours, Home appears on the map: tap it with the map open to go home.",
+   "Your progress is saved. The Tasks list has a Story group to replay the opening or skip it.",
+   "Placeholder art: the wire, poles, laces and nest are simple drawn shapes, and the pigeon is one of the town's pigeons."
+  ]
+ },
+ {
   "when": "Dec 21, 10:10 am",
   "items": [
    "Fire hydrants are back to their drawn look."

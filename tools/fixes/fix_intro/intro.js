@@ -1,0 +1,272 @@
+
+// ======== FIRST-TIME GAMEPLAY (fix_intro): the shoes on the wire, the pigeon, 25 pieces of gum, the nest, the treehouse ========
+// Owner's plan (21 Dec 2026, doc "The Scribble: first-time gameplay"). PLACEHOLDER art throughout: the wire, poles, laces and nest
+// are simple drawn shapes; the pigeon is one of the town's pigeons.
+const INTRO=(()=>{
+  const I={stage:'none',got:[],first:false,gum:[],line:null,task:null,timers:[]};
+  const N_GUM=25, INK='#1a1a1a';
+  const save=()=>MH.save('intro',{stage:I.stage,got:I.got,first:I.first});
+  const css=document.createElement('style');css.textContent=`
+#homeBtn{display:none!important}
+#introBox{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:none;width:min(480px,88vw);box-sizing:border-box;padding:16px 24px;border:2px solid #1a1a1a;border-radius:16px;background:rgba(252,250,244,.97);font:17px/1.45 Georgia,serif;z-index:20;color:#1a1a1a}
+#introBox b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;opacity:.7}
+#introBox .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#introBox button{font:15px Georgia,serif;padding:8px 16px;border:2px solid #1a1a1a;border-radius:8px;background:#f2d35c;cursor:pointer;color:#1a1a1a}
+#introBox .try{font-size:14px;opacity:.7;margin-top:8px}
+#gumCount{position:fixed;top:16px;left:16px;width:56px;height:56px;border-radius:50%;border:2px solid #1a1a1a;box-sizing:border-box;background:#f29cc0;display:none;align-items:center;justify-content:center;font:bold 15px Georgia,serif;color:#1a1a1a;z-index:9;pointer-events:none}
+#gumCount.flash{animation:gumFlash .5s ease-out}
+@keyframes gumFlash{0%{transform:scale(1.35)}100%{transform:scale(1)}}`;
+  document.head.appendChild(css);
+  const box=document.createElement('div');box.id='introBox';box.innerHTML='<b>Pigeon</b><div class="t"></div><div class="try"></div><div class="row"><button>Next</button></div>';document.body.appendChild(box);
+  const boxT=box.querySelector('.t'), boxTry=box.querySelector('.try'), boxBtn=box.querySelector('button');
+  for(const ev of ['pointerdown','pointerup','click'])box.addEventListener(ev,e=>e.stopPropagation());
+  const cnt=document.createElement('div');cnt.id='gumCount';document.body.appendChild(cnt);
+  const showCnt=flash=>{const n=I.got.length+(I.first?1:0);cnt.textContent=n+'/'+N_GUM;cnt.style.display='flex';if(flash){cnt.classList.remove('flash');void cnt.offsetWidth;cnt.classList.add('flash')}};
+  const gumN=()=>I.got.length+(I.first?1:0);
+
+  // ---- the line box: one line at a time, typed out; Next (or Enter) moves on ----
+  let typeT=null,full='',onNext=null;
+  function say(text,next,opts={}){
+    clearInterval(typeT);full=text;let n=0;boxT.textContent='';box.style.display='block';onNext=next||null;
+    boxTry.textContent=opts.tryText||'';boxTry.style.display=opts.tryText?'block':'none';
+    boxBtn.textContent=opts.btn||'Next';boxBtn.style.display=opts.noBtn?'none':'inline-block';
+    typeT=setInterval(()=>{n+=1;boxT.textContent=full.slice(0,n);if(n>=full.length){clearInterval(typeT);typeT=null}},28);
+  }
+  function hush(){clearInterval(typeT);typeT=null;box.style.display='none';onNext=null;I.task=null}
+  function next(){if(typeT){clearInterval(typeT);typeT=null;boxT.textContent=full;return}const f=onNext;hush();if(f)f()}
+  boxBtn.addEventListener('click',next);
+  boxT.addEventListener('click',()=>{if(typeT){clearInterval(typeT);typeT=null;boxT.textContent=full}});
+  addEventListener('keydown',e=>{if(e.key==='Enter'&&box.style.display==='block'){e.preventDefault();next()}});
+  // a run of lines, each with Next, then fn
+  function lines(list,fn){const go=i=>{if(i>=list.length){if(fn)fn();return}say(list[i],()=>go(i+1))};go(0)}
+
+  // ---- the wire: two poles at the curbs and a sagging line across Montgomery Pl, between 7th and 8th Ave ----
+  const W={};
+  {const zc=SZ[2], zn=zc-(RD_HALF_S+0.35), zs=zc+(RD_HALF_S+0.35);
+    let x=-100;for(let k=0;k<40;k++){const cx=-100+(k%2?1:-1)*Math.ceil(k/2)*0.6;
+      const near=(px,pz)=>treeSpots.concat(lampSpots).some(([a,b])=>Math.hypot(a-px,b-pz)<1.3);if(!near(cx,zn)&&!near(cx,zs)){x=cx;break}}
+    W.x=x;W.zc=zc;W.zn=zn;W.zs=zs;W.top=4.6;
+    W.y=z=>{const t=(z-zn)/(zs-zn);return H(x,z)*0+Math.max(H(x,zn),H(x,zs))+W.top-0.55*4*t*(1-t)};   // sags 0.55 in the middle
+    const poleM=new THREE.MeshBasicMaterial({color:0x7a5638}), inkM=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    for(const z of [zn,zs]){const h=W.top+0.5, y0=surfaceY(x,z);
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,h,10).translate(0,h/2,0),poleM);p.position.set(x,y0,z);
+      const o=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,h+0.04,10).translate(0,h/2,0),inkM);o.position.copy(p.position);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.07),poleM);arm.position.set(x,Math.max(H(x,zn),H(x,zs))+W.top+0.02,z);
+      for(const m of [p,o,arm]){m.userData.seeFlat=true;scene.add(m)}}
+    const pts=[];for(let i=0;i<=24;i++){const z=zn+(zs-zn)*i/24;pts.push(new THREE.Vector3(x,W.y(z),z))}
+    const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,0.016,5),new THREE.MeshBasicMaterial({color:0x1a1a1a}));wire.userData.seeFlat=true;scene.add(wire);
+    // the laces: two pale strands from the knot on the wire down to the shoes; hidden once the shoes are free
+    const laceM=new THREE.MeshBasicMaterial({color:0xe9e1cc}),laceInk=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    W.laces=[];for(let i=0;i<2;i++){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,1,5).translate(0,-0.5,0),laceM));
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,1,5).translate(0,-0.5,0),laceInk));g.userData.seeFlat=true;g.visible=false;scene.add(g);W.laces.push(g)}
+    W.knot=new THREE.Vector3(x,W.y(zc),zc);
+  }
+  I.wire=W;
+
+  // ---- the pigeon: one of the town's pigeons, taken over by the story while it runs ----
+  const B=pigeons.find(b=>!b.bh)||pigeons[0];B.guide=false;
+  const G={x:0,z:0,y:0,fly:false,tx:null,speed:4,onArrive:null,face:null};
+  I.bird=G;
+  function flyTo(x,z,y,speed,fn){G.tx=[x,z,y];G.speed=speed||4;G.fly=true;G.onArrive=fn||null}
+  function place(x,z,y){G.x=x;G.z=z;G.y=y;G.tx=null;G.fly=false}
+  globalThis.guideBirdFrame=(b,dt)=>{
+    let hx=P.x-G.x,hz=P.z-G.z;
+    if(G.tx){const [tx,tz,ty]=G.tx,dx=tx-G.x,dz=tz-G.z,dy=ty-G.y,d=Math.hypot(dx,dz,dy);
+      if(d<0.05){G.x=tx;G.z=tz;G.y=ty;G.tx=null;G.fly=false;const f=G.onArrive;G.onArrive=null;if(f)f()}
+      else{const st=Math.min(d,G.speed*dt);G.x+=dx/d*st;G.z+=dz/d*st;G.y+=dy/d*st;if(Math.hypot(dx,dz)>0.01){hx=dx;hz=dz}}}
+    if(G.hop){G.hop-=dt;if(G.hop<0)G.hop=0}
+    const hopY=G.hop?Math.abs(Math.sin(G.hop*Math.PI*3.3))*0.12:0;
+    b.x=G.x;b.z=G.z;b.flee=G.fly?1:0;b.h=G.fly?1:0;
+    b.m.position.set(G.x,G.y+hopY,G.z);
+    const hl=Math.hypot(hx,hz)||1;faceCamera(b.m,hx/hl,hz/hl);
+    try{animPigeon(b,dt)}catch(e){}
+  };
+
+  // ---- the nest: a placeholder bowl of twigs in a street tree on Montgomery Pl, past 8th Ave ----
+  const NEST={};
+  {const want=[-24,SZ[2]+RD_HALF_S+0.5];let best=null,bd=1e9;for(const [x,z] of treeSpots){const d=Math.hypot(x-want[0],z-want[1]);if(d<bd){bd=d;best=[x,z]}}
+    NEST.x=best[0];NEST.z=best[1];NEST.y=surfaceY(NEST.x,NEST.z)+2.0;NEST.fixed=false;}
+  const drawNest=fixed=>(g,W2,H2)=>{g.clearRect(0,0,W2,H2);g.lineCap='round';
+    g.fillStyle='#9b6a37';g.strokeStyle=INK;g.lineWidth=4;g.beginPath();g.moveTo(W2*0.06,H2*0.3);g.quadraticCurveTo(W2*0.5,H2*1.05,W2*0.94,H2*0.3);g.closePath();g.fill();g.stroke();
+    g.strokeStyle='#5e3d1f';g.lineWidth=2.5;const n=fixed?14:22;for(let i=0;i<n;i++){const x0=W2*(0.1+0.8*((i*37)%100)/100),y0=H2*(0.3+0.4*((i*53)%100)/100);
+      g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+(fixed?18:30)*Math.cos(i*1.7),y0+(fixed?6:16)*Math.sin(i*2.3));g.stroke()}
+    if(!fixed){g.strokeStyle='#7a5638';for(let i=0;i<6;i++){g.beginPath();g.moveTo(W2*(0.2+i*0.12),H2*0.55);g.lineTo(W2*(0.15+i*0.13),H2*0.98);g.stroke()}}   // loose twigs falling out
+    else{g.fillStyle='#f29cc0';g.strokeStyle=INK;g.lineWidth=2;for(let i=0;i<9;i++){const x0=W2*(0.15+0.08*i),y0=H2*(0.42+0.2*((i*7)%3)/2);g.beginPath();g.arc(x0,y0,H2*0.06,0,7);g.fill();g.stroke()}}};
+  function nestCard(){if(NEST.m)MH.remove(NEST.m);NEST.m=MH.card(drawNest(NEST.fixed),1.3,0.6,NEST.x,NEST.z,{y:NEST.y,px:160})}
+
+  // ---- gum: the pink blobs from the gum cleanup task, stepped on to pick up; at ground level on the sidewalks near the wire and the nest ----
+  const drawGum=(g,W2,H2)=>{g.fillStyle='#f29cc0';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();
+    for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=(0.34+0.08*Math.sin(i*2.3))*W2;g.lineTo(W2/2+Math.cos(a)*r,H2/2+Math.sin(a)*r)}g.closePath();g.fill();g.stroke();
+    g.fillStyle='#fbd3e4';g.beginPath();g.ellipse(W2*0.42,H2*0.4,W2*0.1,W2*0.06,-0.5,0,7);g.fill()};
+  const SPOTS=(()=>{const rr=MH.rnd(2112),c=[];const zc=SZ[2];
+    for(let k=0;k<1400&&c.length<400;k++){let x,z;const r=rr();
+      if(r<0.62){x=-132+rr()*118;z=zc+(rr()<0.5?-1:1)*(RD_HALF_S+SWALK_W*(0.25+0.5*rr()))}
+      else{const a=rr()<0.5?0:1;x=AVE[a]+(rr()<0.5?-1:1)*(RD_HALF_A+SWALK_W*(0.25+0.5*rr()));z=zc-26+rr()*52}
+      if(isRoad(x,z)||x<edgeWestMin(z)+0.3)continue;
+      if(Math.abs(surfaceY(x,z)-H(x,z))>0.2)continue;   // at ground level: not on a stoop
+      if(blocked(x,z,0.35))continue;
+      if(treeSpots.some(([tx,tz])=>Math.hypot(tx-x,tz-z)<0.9))continue;
+      let busy=false;for(const t in FI)for(const o of FI[t])if(Math.hypot(o.x-x,o.z-z)<0.8){busy=true;break}if(busy)continue;
+      if(Math.hypot(x-W.x,z-zc)<5)continue;
+      c.push([x,z])}
+    const out=[];for(const p of c){if(out.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<4))continue;out.push(p);if(out.length>=N_GUM-1)break}
+    return out})();
+  I.spots=SPOTS;I.nest=NEST;
+  function layGum(){for(const g of I.gum)MH.remove(g.m);I.gum=[];
+    SPOTS.forEach(([x,z],i)=>{if(I.got.includes(i))return;I.gum.push({i,x,z,m:MH.decal(drawGum,0.45,0.45,x,z,(i*1.3)%6)})})}
+
+  // ---- stages ----
+  function clearAll(){hush();for(const g of I.gum)MH.remove(g.m);I.gum=[];if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
+    W.laces.forEach(l=>l.visible=false);cnt.style.display='none';I.hold=false;B.guide=false}
+  function startHang(){
+    clearAll();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;nestCard();
+    B.guide=true;place(W.x+6,W.zc-14,W.y(W.zc)+3);   // off to the side, up high
+    I.hold=true;I.swing=0;P.x=W.x;P.z=W.zc;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=-0.32;inp.F=inp.B=inp.L=inp.R=inp.J=false;
+    W.laces.forEach(l=>l.visible=true);
+    setTimeout(()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),5,()=>{
+      lines(["Hello! Funny place to find a pair of shoes.","You don't look my size... or style. JK.","I can help you down. But you need to pinky promise to help me when you are down."],
+        ()=>say("Ready to get started?",()=>{say("Great!",null,{noBtn:true});
+          flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})}))})},1200);
+  }
+  function drop(){hush();I.hold=false;W.laces.forEach(l=>l.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
+    const lz=W.zc+RD_HALF_S+0.9;setTimeout(()=>flyTo(W.x+1.6,lz,surfaceY(W.x+1.6,lz),4,()=>controls()),500)}
+  // the controls: each line waits for the player to try it, or for Next
+  function task(text,tryText,done,fn){say(text,fn,{tryText});I.task={done,fn,t:0}}
+  function controls(){
+    I.stage='controls';save();B.guide=true;
+    const z0=W.zc, side=()=>Math.abs(P.z-z0)>RD_HALF_S+0.1;
+    let walked=0,lx=P.x,lz=P.z,jumped=false,looked=false,mapped=false;
+    I.watch=()=>{walked+=Math.hypot(P.x-lx,P.z-lz);lx=P.x;lz=P.z;if(!P.grounded&&P.vy>0)jumped=true;if(mapBox.classList.contains('big'))mapped=true};
+    I.lookMark=()=>{looked=true};
+    task("Let's get you out of the street. Turn with the left and right arrows, and walk with the up arrow, or W A S D. On a phone, use the buttons at the bottom.","Walk over to the sidewalk.",()=>side()&&walked>1.5,()=>
+     task("Nice! Now jump. Press Space, or the jump button.","Try a jump.",()=>jumped,()=>
+      task("Drag the screen to look around.","Look around.",()=>looked,()=>
+       task("Tap the map in the corner to see where you are. Tap the X to close it.","Open the map.",()=>mapped&&!mapBox.classList.contains('big'),()=>{I.watch=null;problem()}))));
+  }
+  function problem(){
+    I.stage='problem';save();
+    lines(["Okay. Now about that pinky promise.","I'm not good at building. My nest won't stick together.","Chewed bubble gum sticks to anything. If you bring me 25 pieces, I can fix it."],()=>{
+      const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let gx=P.x+fx*1.6,gz=P.z+fz*1.6;
+      if(blocked(gx,gz,0.3)||isRoad(gx,gz)){gx=P.x;gz=P.z+(P.z>W.zc?0.9:-0.9)}
+      I.firstGum={x:gx,z:gz,m:MH.decal(drawGum,0.45,0.45,gx,gz,0.4)};I.mark=MH.marker(gx,gz);
+      I.stage='first';save();
+      say("Here is a piece of gum. Step on it to grab it.",null,{noBtn:true,tryText:'Step on the gum.'});
+    });
+  }
+  function gotFirst(){
+    MH.remove(I.firstGum.m);I.firstGum=null;MH.remove(I.mark);I.mark=null;I.first=true;showCnt(true);save();
+    say("Great... only 24 to go.",()=>say("Look for pink gum on the sidewalks around here. When you have all 25, come find my nest. It's in a tree on this street, past 8th Avenue.",()=>{
+      I.stage='gum';save();layGum();flyTo(NEST.x,NEST.z,NEST.y+0.05,4)}));
+  }
+  function gumFrame(){
+    for(const g of I.gum){if(!g.m.parent||!P.grounded)continue;if(Math.hypot(P.x-g.x,P.z-g.z)<0.42){MH.remove(g.m);I.got.push(g.i);save();showCnt(true);
+      if(gumN()>=N_GUM){MH.toast('All 25! Take them to the pigeon\'s nest.');I.mark=MH.marker(NEST.x,NEST.z,1.9)}
+      else MH.toast('Gum '+gumN()+' of '+N_GUM)}}
+    I.gum=I.gum.filter(g=>g.m.parent);
+    const d=Math.hypot(P.x-NEST.x,P.z-NEST.z);
+    if(d<3.2&&!I.atNest){I.atNest=true;
+      if(gumN()>=N_GUM)handoff();
+      else say("Only "+gumN()+" so far. I need 25 to make it stick.",null,{btn:'OK'})}
+    if(d>4.5)I.atNest=false;
+  }
+  function handoff(){
+    I.stage='handoff';save();if(I.mark){MH.remove(I.mark);I.mark=null}
+    say("You got all 25! Pass them up.",()=>{cnt.style.display='none';NEST.fixed=true;nestCard();G.hop=0.9;
+      say("There. Sticky and sturdy. Thank you!",()=>say("Now I want to show you something. Follow me!",()=>follow()))});
+  }
+  // follow: the pigeon flies east along Montgomery Pl, then into the park to the treehouse tree; it waits for you when you fall behind
+  // a walkable route on a 1-unit grid (8 neighbours), then trimmed to the corners that need turning
+  function route(ax,az,bx,bz){
+    const x0=Math.min(ax,bx)-12,z0=Math.min(az,bz)-12,x1=Math.max(ax,bx)+12,z1=Math.max(az,bz)+12,C=1,nx=Math.ceil((x1-x0)/C),nz=Math.ceil((z1-z0)/C);
+    const ok=new Uint8Array(nx*nz);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+i*C,z=z0+j*C;ok[i*nz+j]=(!blocked(x,z,BALL_R+0.15)&&!inWater(x,z)&&x>edgeWestMin(z)+0.3)?1:0}
+    const cell=(x,z)=>[Math.round((x-x0)/C),Math.round((z-z0)/C)];
+    const [si,sj]=cell(ax,az),[ti,tj]=cell(bx,bz);const prev=new Int32Array(nx*nz).fill(-1),q=[si*nz+sj];prev[si*nz+sj]=si*nz+sj;let found=false;
+    for(let h=0;h<q.length;h++){const c=q[h],i=Math.floor(c/nz),j=c%nz;if(i===ti&&j===tj){found=true;break}
+      for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=nx||b>=nz)continue;const n=a*nz+b;if(prev[n]!==-1||!ok[n])continue;
+        if(di&&dj&&(!ok[(i+di)*nz+j]||!ok[i*nz+j+dj]))continue;prev[n]=c;q.push(n)}}
+    if(!found)return [[bx,bz]];
+    let pts=[];for(let c=ti*nz+tj;;c=prev[c]){pts.push([x0+Math.floor(c/nz)*C,z0+(c%nz)*C]);if(c===prev[c])break}pts.reverse();
+    const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.4);for(let k=1;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;if(blocked(x,z,BALL_R+0.1))return false}return true};
+    const out=[pts[0]];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clear(pts[i],pts[j]))j--;out.push(pts[j]);i=j}
+    return out.slice(1);
+  }
+  I.route=route;
+  // follow: the pigeon flies a walkable route to the treehouse tree, a little faster than you walk; it waits for you when you fall behind
+  function follow(){
+    I.stage='follow';save();B.guide=true;
+    const T=TREEHOUSE,fx=T.pit[0]+1.8,fz=T.pit[1];
+    const path=route(P.x,P.z,fx,fz);
+    let k=0;I.path=path;
+    const leg=()=>{if(k>=path.length){I.followWait=true;return}const [x,z]=path[k];k++;flyTo(x,z,surfaceY(x,z)+2.2,1.8,leg)};
+    G.y=Math.max(G.y,surfaceY(G.x,G.z)+2.2);I.followWait=false;leg();
+  }
+  function followFrame(){
+    const d=Math.hypot(P.x-G.x,P.z-G.z);
+    if(G.tx){G.speed=d>7?0:1.8}   // waits in the air when you fall behind
+    const T=TREEHOUSE;
+    if(I.followWait&&Math.hypot(P.x-T.pit[0],P.z-T.pit[1])<5&&!I.ending){I.ending=true;
+      flyTo(T.pit[0]+0.9,T.pit[1]+0.9,surfaceY(T.pit[0],T.pit[1])+1.2,3);
+      lines(["This is yours if you want it.","Haven't seen a kid in it for 475 days and 8 hours.","Go on up and have a look around."],()=>{
+        I.stage='done';save();B.guide=false;I.ending=false;
+        if(typeof enterHome==='function')enterHome();else goHome();
+        setTimeout(()=>MH.toast('Your treehouse. Tap Home on the map to come back any time.'),1200)})}
+  }
+  // ---- once a frame ----
+  // the nest (and the pigeon sitting in it) stand just in front of the tree's crown drawing, as the tree cards are layered
+  function nestFront(){if(!NEST.m)return null;const ux=cam.position.x-NEST.x,uz=cam.position.z-NEST.z,ul=Math.hypot(ux,uz)||1,k=(typeof CARD_DEPTH!=='undefined'?CARD_DEPTH:0.3)+0.18;
+    const x=NEST.x+ux/ul*k,z=NEST.z+uz/ul*k;NEST.m.position.x=x;NEST.m.position.z=z;return [x,z]}
+  I.frame=dt=>{
+    {const f=nestFront();if(f&&(I.stage==='gum'||I.stage==='handoff')&&!G.tx&&Math.hypot(G.x-NEST.x,G.z-NEST.z)<0.8){G.x=f[0];G.z=f[1]}}
+    if(I.task&&I.task.done()){const f=I.task.fn;hush();f()}
+    if(I.watch)I.watch();
+    if(I.stage==='controls'||I.stage==='problem'||I.stage==='first'){   // the pigeon keeps close to you while it teaches
+      if(!G.tx){const d=Math.hypot(P.x-G.x,P.z-G.z);if(d>3.4){const a=Math.atan2(G.x-P.x,G.z-P.z),x=P.x+Math.sin(a)*1.8,z=P.z+Math.cos(a)*1.8;if(!blocked(x,z,0.2))flyTo(x,z,surfaceY(x,z),4)}}}
+    if(I.stage==='first'&&I.firstGum&&P.grounded&&Math.hypot(P.x-I.firstGum.x,P.z-I.firstGum.z)<0.45)gotFirst();
+    if(I.stage==='gum')gumFrame();
+    if(I.stage==='follow')followFrame();
+    if(I.hold){const k=W.knot;for(let i=0;i<2;i++){const l=W.laces[i];const sx=P.x+(i?0.08:-0.08),sy=P.y+0.32,sz=P.z;
+      l.position.copy(k);const dx=sx-k.x,dy=sy-k.y,dz=sz-k.z,len=Math.hypot(dx,dy,dz);l.scale.set(1,len,1);
+      l.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),new THREE.Vector3(dx/len,dy/len,dz/len))}}
+  };
+  // while hanging: the shoes sway under the knot; turning still works, walking and jumping do not
+  I.holdStep=dt=>{
+    if(!I.hold||state!=='play')return false;
+    I.swing+=dt;const turn=(inp.L?1:0)-(inp.R?1:0);P.yaw+=turn*1.2*dt;
+    P.x=W.x+Math.sin(I.swing*1.3)*0.05;P.z=W.zc+Math.sin(I.swing*0.9)*0.04;P.y=W.y(W.zc)-0.95;P.vy=0;P.grounded=false;inp.J=false;
+    return true;
+  };
+  I.onBegin=()=>{
+    const s=MH.load('intro',null);
+    if(!s||!s.stage||['none','hang','controls','problem','first'].includes(s.stage)){startHang();return}
+    clearAll();I.got=s.got||[];I.first=!!s.first;I.stage=s.stage;
+    if(s.stage==='done'){NEST.fixed=true;nestCard();return}
+    B.guide=true;
+    if(s.stage==='gum'){NEST.fixed=false;nestCard();layGum();showCnt(false);place(NEST.x,NEST.z,NEST.y+0.05);if(gumN()>=N_GUM)I.mark=MH.marker(NEST.x,NEST.z,1.9);return}
+    NEST.fixed=true;nestCard();place(NEST.x,NEST.z,NEST.y+0.05);P.x=NEST.x+1.5;P.z=NEST.z+0.5;P.y=surfaceY(P.x,P.z)+BALL_R;follow();   // handoff or follow: pick up from the nest
+  };
+  I.restart=()=>{MH.save('intro',null);startHang()};
+  I.skip=()=>{clearAll();I.stage='done';I.got=SPOTS.map((_,i)=>i);I.first=true;save();NEST.fixed=true;nestCard()};
+  I.homeKnown=()=>I.stage==='done';
+  I.lookDrag=()=>{if(I.lookMark)I.lookMark()};
+  I.drawMap=()=>{
+    if(['gum','first'].includes(I.stage)){hc.fillStyle='#ff4fa3';hc.strokeStyle=INK;hc.lineWidth=1.2*HS;
+      for(const g of I.gum){hc.beginPath();hc.arc(hudX(g.x),hudZ(g.z),3*HS,0,TAU);hc.fill();hc.stroke()}}
+    if(['gum','handoff','follow','first','problem','controls'].includes(I.stage)&&B.guide)drawMapMark({x:G.x,z:G.z,label:'Pigeon',icon:'pigeon'});
+  };
+  // the map: a tap on Home takes you home, once the treehouse is yours
+  hud.addEventListener('click',e=>{
+    if(!mapBox.classList.contains('big')||!I.homeKnown()||!TREEHOUSE.pit)return;
+    const r=hud.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*hud.width,py=(e.clientY-r.top)/r.height*hud.height;
+    if(Math.hypot(px-hudX(TREEHOUSE.pit[0]),py-hudZ(TREEHOUSE.pit[1]))<40*HS){mapBox.classList.remove('big');goHome();e.stopImmediatePropagation()}
+  },true);
+  // a drag on the world counts as looking around
+  addEventListener('pointermove',e=>{if(e.buttons&&e.target===renderer.domElement)I.lookDrag()});
+  addEventListener('wheel',()=>I.lookDrag(),{passive:true});
+  // the Tasks list (debug): replay the opening, or skip it
+  MISSION_GROUPS.unshift('Story');
+  missionRegister({id:'story.intro',group:'Story',title:'The Opening (replay)',desc:'Start again on the telephone wire',start(){missionStop();I.restart()}});
+  missionRegister({id:'story.skip',group:'Story',title:'Skip the Opening',desc:'Debug: the treehouse is yours, the gum is done',start(){missionStop();I.skip()}});
+  MISSIONS.stepHooks.push(dt=>I.frame(dt));
+  return I;
+})();
+globalThis.INTRO=INTRO;

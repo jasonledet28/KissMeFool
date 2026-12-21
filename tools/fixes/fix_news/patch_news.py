@@ -19,7 +19,7 @@ assert s.count(b)==1; s=s.replace(b,b+'<div id="news">'+inner+'</div>')
 # only the title card shows it; the title text describes the shoes now
 c="function showTitle(){state='title';show('The Scribble','You are a small dark mark on the blocks of Park Slope. Walk around and say hello."
 assert s.count(c)==1
-s=s.replace(c,"function showTitle(){state='title';show('The Scribble','You are a pair of walking shoes on the blocks of Park Slope. Walk around and say hello.")
+s=s.replace(c,"function showTitle(){state='title';show('The Scribble','A pair of shoes, hanging by their laces from a telephone wire over Park Slope.")
 d="function showTitle(){state='title';"
 s=s.replace(d,"function showTitle(){state='title';setTimeout(()=>{const n=document.getElementById('news');if(n)n.style.display='block'},0);",1)
 e="document.getElementById('msg').style.display='flex'}"
