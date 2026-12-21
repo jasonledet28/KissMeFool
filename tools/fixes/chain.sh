@@ -37,4 +37,5 @@ python3 /tmp/map/fix_seethru/patch_seethru.py $N/m55.html $N/m56.html >/dev/null
 python3 /tmp/map/fix_jump/patch_jump.py $N/m56.html $N/m57.html >/dev/null
 python3 /tmp/map/fix_talk/patch_talk.py $N/m57.html $N/m58.html >/dev/null
 python3 /tmp/map/fix_hop/patch_hop.py $N/m58.html $N/m59.html >/dev/null
-python3 /tmp/map/agent_chars/chars/build_chars.py $N/m59.html "$1" /tmp/map/build_data_chars | tail -1
+python3 /tmp/map/fix_rope/patch_rope.py $N/m59.html $N/m60.html >/dev/null
+python3 /tmp/map/agent_chars/chars/build_chars.py $N/m60.html "$1" /tmp/map/build_data_chars | tail -1
