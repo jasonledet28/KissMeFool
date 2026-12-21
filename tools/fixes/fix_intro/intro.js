@@ -98,6 +98,23 @@ const INTRO=(()=>{
   const drawGum=(g,W2,H2)=>{g.fillStyle='#f29cc0';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();
     for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=(0.34+0.08*Math.sin(i*2.3))*W2;g.lineTo(W2/2+Math.cos(a)*r,H2/2+Math.sin(a)*r)}g.closePath();g.fill();g.stroke();
     g.fillStyle='#fbd3e4';g.beginPath();g.ellipse(W2*0.42,H2*0.4,W2*0.1,W2*0.06,-0.5,0,7);g.fill()};
+  // the gum as a small lumpy mound (rock treatment): pink, three shades from the light, a dark outline on the outer edge only, thick and thin
+  const GUM_GEO=(()=>{
+    const g=new THREE.SphereGeometry(1,22,8,0,Math.PI*2,0,Math.PI/2),p=g.attributes.position,v=new THREE.Vector3();
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.atan2(v.z,v.x),r=1+0.14*Math.sin(a*3+0.7)+0.08*Math.sin(a*5+2.1);
+      p.setXYZ(i,v.x*r*0.21,v.y*0.095*(0.85+0.3*Math.sin(a*2+1.3)),v.z*r*0.18)}
+    g.computeVertexNormals();
+    const n=g.attributes.normal,col=new Float32Array(p.count*3),L=new THREE.Vector3(0.35,0.85,0.4).normalize(),c=new THREE.Color();
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(n,i);const d=v.dot(L);c.set(d>0.82?'#f8bdd8':d>0.45?'#f29cc0':'#d97ba6');col.set([c.r,c.g,c.b],i*3)}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    const o=g.clone(),q=o.attributes.position;
+    for(let i=0;i<q.count;i++){v.fromBufferAttribute(n,i);const x=q.getX(i),y=q.getY(i),z=q.getZ(i),a=Math.atan2(z,x),w=0.02*(0.6+0.8*(0.5+0.5*Math.sin(a*4+1.1)));
+      q.setXYZ(i,x+v.x*w,y+v.y*w*0.5,z+v.z*w)}
+    o.deleteAttribute('color');
+    return {fill:g,ink:o,fillM:new THREE.MeshBasicMaterial({vertexColors:true}),inkM:new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide})};
+  })();
+  function gumMound(x,z,rot){const G2=new THREE.Group();G2.add(new THREE.Mesh(GUM_GEO.fill,GUM_GEO.fillM));G2.add(new THREE.Mesh(GUM_GEO.ink,GUM_GEO.inkM));
+    const k=0.9+0.25*Math.abs(Math.sin(rot*7.1));G2.scale.set(k,k,k);G2.rotation.y=rot;G2.position.set(x,surfaceY(x,z)-0.005,z);G2.userData.seeFlat=true;scene.add(G2);return G2}
   const SPOTS=(()=>{const rr=MH.rnd(2112),c=[];const zc=SZ[2];
     for(let k=0;k<1400&&c.length<400;k++){let x,z;const r=rr();
       if(r<0.62){x=-132+rr()*118;z=zc+(rr()<0.5?-1:1)*(RD_HALF_S+SWALK_W*(0.25+0.5*rr()))}
@@ -113,7 +130,7 @@ const INTRO=(()=>{
     return out})();
   I.spots=SPOTS;I.nest=NEST;
   function layGum(){for(const g of I.gum)MH.remove(g.m);I.gum=[];
-    SPOTS.forEach(([x,z],i)=>{if(I.got.includes(i))return;I.gum.push({i,x,z,m:MH.decal(drawGum,0.45,0.45,x,z,(i*1.3)%6)})})}
+    SPOTS.forEach(([x,z],i)=>{if(I.got.includes(i))return;I.gum.push({i,x,z,m:gumMound(x,z,(i*1.3)%6)})})}
 
   // ---- stages ----
   function clearAll(){hush();for(const g of I.gum)MH.remove(g.m);I.gum=[];if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
@@ -148,7 +165,7 @@ const INTRO=(()=>{
     lines(["Okay. Now about that pinky promise.","I'm not good at building. My nest won't stick together.","Chewed bubble gum sticks to anything. If you bring me 25 pieces, I can fix it."],()=>{
       const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let gx=P.x+fx*1.6,gz=P.z+fz*1.6;
       if(blocked(gx,gz,0.3)||isRoad(gx,gz)){gx=P.x;gz=P.z+(P.z>W.zc?0.9:-0.9)}
-      I.firstGum={x:gx,z:gz,m:MH.decal(drawGum,0.45,0.45,gx,gz,0.4)};I.mark=MH.marker(gx,gz);
+      I.firstGum={x:gx,z:gz,m:gumMound(gx,gz,0.4)};I.mark=MH.marker(gx,gz);
       I.stage='first';save();
       say("Here is a piece of gum. Step on it to grab it.",null,{noBtn:true,tryText:'Step on the gum.'});
     });
