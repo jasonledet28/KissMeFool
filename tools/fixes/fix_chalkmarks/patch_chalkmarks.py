@@ -41,7 +41,7 @@ js=r'''  // ---- CHALK MARKS (fix_chalkmarks): loose chalk scribbles beside the 
     const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
     const MK=[];
     const ropeFree=(x,z,r)=>!(x+r>-110.6&&x-r<-104.6&&z+r>5.4&&z-r<8.3);
-    const free=(x,z,r)=>{for(const q of CK_Q)if(Math.hypot(q[1]-x,q[2]-z)<Math.max(q[4],q[5])/2+r*0.6)return false;for(const [tx,tz] of treeSpots)if(Math.hypot(tx-x,tz-z)<r+0.5)return false;
+    const free=(x,z,r)=>{if(globalThis.CHALK_ON_ROAD&&CHALK_ON_ROAD(x,z,r))return false;for(const q of CK_Q)if(Math.hypot(q[1]-x,q[2]-z)<Math.max(q[4],q[5])/2+r*0.6)return false;for(const [tx,tz] of treeSpots)if(Math.hypot(tx-x,tz-z)<r+0.5)return false;
       for(const m of MK)if(Math.hypot(m[1]-x,m[2]-z)<r+m[4]/2)return false;return ropeFree(x,z,r)};
     for(const q of CK_Q){
       const [pi,cx,cz,up,w,h]=q, ux=Math.cos(up),uz=Math.sin(up), rx=-uz, rz=ux, R=Math.max(w,h)/2, n=2+Math.floor(rr()*3);

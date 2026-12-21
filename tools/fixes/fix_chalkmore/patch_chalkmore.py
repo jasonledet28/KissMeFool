@@ -11,8 +11,15 @@ assert s.count(a)==1
 js=r'''  // ---- MORE CHALK (fix_chalkmore): more of his drawings along the sidewalks ----
   {
     let sd=777;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
-    const size=pi=>{const q=CK_Q.find(e=>e[0]===pi);if(q)return [q[4],q[5]];const R=CK_R[pi],k=1.0/Math.max(R[2],R[3]);return [R[2]*k,R[3]*k]};
+    const mix=()=>{const r=rr();return r<0.6?0.35+rr()*0.25:r<0.9?0.6+rr()*0.3:0.9+rr()*0.35};
+    const size0=pi=>{const q=CK_Q.find(e=>e[0]===pi);if(q)return [q[4],q[5]];const R=CK_R[pi],k=1.0/Math.max(R[2],R[3]);return [R[2]*k,R[3]*k]};
+    const size=pi=>{const [w,h]=size0(pi),m=mix();return [+(w*m).toFixed(3),+(h*m).toFixed(3)]};
+    // owner: "no chalk drawings in street" — nothing may reach a roadway, even a corner of it
+    const onRoad=(x,z,r)=>{for(const v of SZ)if(Math.abs(z-v)<RD_HALF_S+r+0.1&&x>WX0-1&&x<XE+1)return true;
+      for(const v of AVE)if(Math.abs(x-v)<RD_HALF_A+r+0.1&&z>GZ0-RD_HALF_S-1&&z<GZ1+RD_HALF_S+1)return true;return false};
+    globalThis.CHALK_ON_ROAD=onRoad;
     const clear=(x,z,r)=>{
+      if(onRoad(x,z,r))return false;
       for(const [tx,tz] of treeSpots)if(Math.hypot(tx-x,tz-z)<r+0.7)return false;
       for(const t in FI)for(const o of FI[t])if(Math.hypot(o.x-x,o.z-z)<r+0.5)return false;
       for(const q of CK_Q)if(Math.hypot(q[1]-x,q[2]-z)<r+Math.max(q[4],q[5])/2+0.4)return false;
@@ -49,13 +56,23 @@ js=r'''  // ---- MORE CHALK (fix_chalkmore): more of his drawings along the side
        const cols=Math.ceil(Math.sqrt(cnt*(x1-x0)/(zb-za))), rows=Math.ceil(cnt/cols);
        for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
          const pi=picks[(m*5+1)%picks.length];m++;
-         let [w,h]=size(pi);const k=1.25;w*=k;h*=k;const rad=Math.max(w,h)/2;
+         let [w,h]=size(pi);const k=1.15;w*=k;h*=k;const rad=Math.max(w,h)/2;
          const x=x0+(c+0.15+0.7*rr())*(x1-x0)/cols, z=za+(r+0.15+0.7*rr())*(zb-za)/rows;
          if(!ropeFree(x,z,rad)||!clear(x,z,rad*0.8))continue;
          const up=rr()*Math.PI*2;
          const e=[pi,+x.toFixed(3),+z.toFixed(3),+up.toFixed(4),+w.toFixed(3),+h.toFixed(3),0.086];CK_Q.push(e);ADD.push(e);
        }
      }
+    }
+    {const small=pi=>{const [w,h]=size0(pi),m=0.28+rr()*0.25;return [+(w*m).toFixed(3),+(h*m).toFixed(3)]};let q=0;
+     for(let k=0;k<SZ.length;k++)for(const sg of [-1,1])for(let j=0;j<AVE.length-1;j++){const xa=AVE[j]+RD_HALF_A+2, xb=AVE[j+1]-RD_HALF_A-2;
+       for(let t=0;t<4;t++){const pi=picks[(q*11+5)%picks.length];q++;const [w,h]=small(pi),r=Math.max(w,h)/2,x=xa+rr()*(xb-xa),z=SZ[k]+sg*(SW+(rr()-0.5)*1.2);
+         if(!clear(x,z,r))continue;const e=[pi,+x.toFixed(3),+z.toFixed(3),+((sg>0?Math.PI/2:-Math.PI/2)+(rr()-0.5)*1.4).toFixed(4),w,h,0.086];CK_Q.push(e);ADD.push(e)}}
+     const zf0=SZ[2]+RD_HALF_S+SWALK_W+FACE+0.4, zb1=SZ[3]-RD_HALF_S-SWALK_W-FACE-0.4, x0=ENV_SCH_GX0+0.8, x1=ENV_SCH_GX1-0.8;
+     for(let t=0;t<70;t++){const pi=picks[(q*11+5)%picks.length];q++;const [w,h]=small(pi),r=Math.max(w,h)/2,x=x0+rr()*(x1-x0);
+       const z=rr()<0.55?zf0+rr()*(SCH_Z0-0.8-zf0):SCH_Z1+0.8+rr()*(zb1-SCH_Z1-0.8);
+       if(x+r>-110.6&&x-r<-104.6&&z+r>5.4&&z-r<8.3)continue;if(!clear(x,z,r*0.6))continue;
+       const e=[pi,+x.toFixed(3),+z.toFixed(3),+(rr()*Math.PI*2).toFixed(4),w,h,0.086];CK_Q.push(e);ADD.push(e)}
     }
     globalThis.CHALK_MORE=ADD;
   }
