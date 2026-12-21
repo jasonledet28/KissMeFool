@@ -6,7 +6,7 @@
 #  - in its place: steps (risers and treads) and two cheek walls that slope from the door down to the sidewalk and splay out, so from the front
 #    the outline matches his drawing; colours are sampled from his drawing; every edge gets an ink line as thick as his lines on the card,
 #    with a slight hand wobble. No lighting: the faces are flat colour, sides a step darker.
-#  Not yet: the knobs (newel balls) on some of his stoops are painted out and not rebuilt.
+#  Knobs: rebuilt as cream balls with an ink rim on the 9 drawings that have them (b01 b04 b05 b06 b12 b14 b15 b16 b17).
 import sys,json,os
 src,dst=sys.argv[1],sys.argv[2]
 s=open(src).read()
@@ -36,7 +36,7 @@ function stoopErase(img,T){
 }
 function buildStoops3D(lots,T){
   if(!STOOP3D.on)return;
-  const pos=[],col=[],lpos=[],loth=[],lside=[],lw=[];
+  const pos=[],col=[],lpos=[],loth=[],lside=[],lw=[],knobs=[];
   const shade=(c,f)=>c.map(v=>Math.min(1,v/255*f));
   let sd=91;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
   for(const L of lots){
@@ -65,7 +65,7 @@ function buildStoops3D(lots,T){
     const us=U(m.s), ue=U(m.e);
     for(let i=0;i<R;i++)box(us,ue,0,D-i*td,i?base+i*rh:base,y0+(i+1)*rh);
     // the cheek walls: a sloped slab, half the stoop's height above the top step at the wall, wide and low at the front (his drawing's outline)
-    const ytH=Y(m.door-0.4*S), yeH=Y(m.ye);
+    const ytH=Y(m.door-0.55*S), yeH=Y(m.ye);
     for(const sg of [-1,1]){
       const ui=sg<0?us:ue, uo=U(sg<0?m.cbL:m.cbR), ut=ui+(uo-ui)*0.6;   // a slab that widens a little toward the sidewalk
       const a0=W(ui,0,base),a1=W(ut,0,base),a2=W(ut,0,ytH),a3=W(ui,0,ytH);       // at the wall
@@ -75,6 +75,7 @@ function buildStoops3D(lots,T){
       quad(a1,b1,b2,a2,side);                                                     // outer side
       quad(a0,b0,b3,a3,side);                                                     // inner side (above the steps)
       for(const [p,q2] of [[b0,b1],[b1,b2],[b2,b3],[b3,b0],[a3,b3],[a2,b2],[a1,b1],[a2,a3],[a2,a1]])edge(p,q2);
+      if(m.knob){const r=m.knob*k, c=W((ui+ut)/2,0.14,ytH+r*0.85);knobs.push([c,r])}   // the knob on the side wall's top, where he drew one
     }
     // the stoop's whole footprint stops the shoes
     const uc=(U(m.cbL)+U(m.cbR))/2, cc=W(uc,D/2,0), hw=(U(m.cbR)-U(m.cbL))/2;
@@ -101,6 +102,14 @@ function buildStoops3D(lots,T){
         #include <fog_fragment>
       }`,side:THREE.DoubleSide});
   const lines=new THREE.Mesh(lg,lm);lines.name='stoops3dInk';lines.frustumCulled=false;lines.userData.seeFlat=true;scene.add(lines);
+  // the knobs: a cream ball each, with an ink rim as thick as his lines (a slightly larger black ball behind it)
+  if(knobs.length){
+    const kg=new THREE.SphereGeometry(1,14,10), km=new THREE.MeshBasicMaterial({color:0xf8f1e2}), hm=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    const ki=new THREE.InstancedMesh(kg,km,knobs.length), hi=new THREE.InstancedMesh(kg,hm,knobs.length), M4=new THREE.Matrix4();
+    knobs.forEach(([c,r],i)=>{ki.setMatrixAt(i,M4.makeScale(r,r,r).setPosition(c[0],c[1],c[2]));const rr2=r+STOOP3D.LW/FC_S*0.55;hi.setMatrixAt(i,M4.makeScale(rr2,rr2,rr2).setPosition(c[0],c[1],c[2]))});
+    for(const m of [ki,hi]){m.frustumCulled=false;m.userData.seeFlat=true;scene.add(m)}
+    STOOP3D.knobs=knobs.length;
+  }
   STOOP3D.mesh=mesh;STOOP3D.lines=lines;
 }
 '''.replace('__MEAS__',json.dumps(MEAS))
