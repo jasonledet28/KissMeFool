@@ -121,6 +121,7 @@ const MH={
     while(out.length<n&&guard++<n*60){const onStreet=rr()<0.7;let x,z;
       if(onStreet){const k=Math.floor(rr()*SZ.length),sg=rr()<0.5?-1:1,j=Math.floor(rr()*(AVE.length-1));x=AVE[j]+RD_HALF_A+2+rr()*(AVE[j+1]-AVE[j]-2*RD_HALF_A-4);z=SZ[k]+sg*(RD_HALF_S+SWALK_W*(0.25+0.5*rr()))}
       else{const a=Math.floor(rr()*(AVE.length-1)),sg=rr()<0.5?-1:1,k=Math.floor(rr()*(SZ.length-1));x=AVE[a]+sg*(RD_HALF_A+SWALK_W*(0.25+0.5*rr()));z=SZ[k]+RD_HALF_S+2+rr()*(SZ[k+1]-SZ[k]-2*RD_HALF_S-4)}
+      if(x<edgeWestMin(z)+0.3||x>WX1-2.3||z<PARK_Z0+0.3||z>CEM_Z+65.7)continue;   // only where the shoes can walk
       if(treeSpots.some(([tx,tz])=>Math.hypot(tx-x,tz-z)<0.8))continue;
       let busy=false;for(const t in FI)for(const o of FI[t])if(Math.hypot(o.x-x,o.z-z)<0.7)busy=true;if(busy)continue;
       if(out.some(([ox,oz])=>Math.hypot(ox-x,oz-z)<3))continue;out.push([x,z])}
