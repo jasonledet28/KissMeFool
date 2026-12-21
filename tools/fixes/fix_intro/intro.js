@@ -31,7 +31,7 @@ const INTRO=(()=>{
   // ---- the line box: one line at a time, typed out; Next (or Enter) moves on ----
   let typeT=null,full='',onNext=null;
   function say(text,next,opts={}){
-    clearInterval(typeT);full=text;let n=0;boxT.textContent='';box.style.display='block';onNext=next||null;
+    clearInterval(typeT);full=text;let n=0;boxT.textContent='';box.style.display='block';onNext=next||null;box.querySelector('b').textContent=opts.name||'Pigeon';
     boxTry.textContent=opts.tryText||'';boxTry.style.display=opts.tryText?'block':'none';
     boxBtn.innerHTML=opts.check?ICON_CHECK:ICON_ARROW;boxBtn.setAttribute('aria-label',opts.check?'Done':'Next');boxBtn.style.display=opts.noBtn?'none':'flex';
     typeT=setInterval(()=>{n+=1;boxT.textContent=full.slice(0,n);if(n>=full.length){clearInterval(typeT);typeT=null}},28);
@@ -42,7 +42,7 @@ const INTRO=(()=>{
   boxT.addEventListener('click',()=>{if(typeT){clearInterval(typeT);typeT=null;boxT.textContent=full}});
   addEventListener('keydown',e=>{if(e.key==='Enter'&&box.style.display==='block'){e.preventDefault();next()}});
   // a run of lines, each with Next, then fn
-  function lines(list,fn,endCheck){const go=i=>{if(i>=list.length){if(fn)fn();return}say(list[i],()=>go(i+1),{check:endCheck&&i===list.length-1})};go(0)}
+  function lines(list,fn,endCheck,name){const go=i=>{if(i>=list.length){if(fn)fn();return}say(list[i],()=>go(i+1),{check:endCheck&&i===list.length-1,name})};go(0)}
 
   // ---- the wire: two poles at the curbs and a sagging line across Montgomery Pl, between 7th and 8th Ave ----
   const W={};
@@ -266,6 +266,7 @@ const INTRO=(()=>{
   // while hanging: the shoes sway under the knot; turning still works, walking and jumping do not
   I.holdStep=dt=>{
     if(I.lockInput&&state==='play'){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=0;lookPitch=0}
+    if(globalThis.P2&&P2.blockJump)inp.J=false;
     if(!I.hold||state!=='play')return false;
     I.swing+=dt;P.yaw=-Math.PI/2;
     P.x=W.x+Math.sin(I.swing*1.3)*0.05;P.z=W.zc+Math.sin(I.swing*0.9)*0.04;P.y=W.y(W.zc)-0.95;P.vy=0;P.grounded=false;inp.J=false;
@@ -307,6 +308,7 @@ const INTRO=(()=>{
   I.homeKnown=()=>I.stage==='done';
   I.lookDrag=()=>{if(I.lookMark)I.lookMark()};
   I.drawMap=()=>{
+    if(globalThis.P2&&P2.drawMap)P2.drawMap();
     if(['gum','first'].includes(I.stage)){hc.fillStyle='#ff4fa3';hc.strokeStyle=INK;hc.lineWidth=1.2*HS;
       for(const g of I.gum){hc.beginPath();hc.arc(hudX(g.x),hudZ(g.z),3*HS,0,TAU);hc.fill();hc.stroke()}}
     if(['gum','handoff','follow','first','problem','controls'].includes(I.stage)&&B.guide)drawMapMark({x:G.x,z:G.z,label:'Pigeon',icon:'pigeon'});

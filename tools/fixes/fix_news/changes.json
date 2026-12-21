@@ -1,5 +1,16 @@
 [
  {
+  "when": "Dec 21, 6:00 pm",
+  "items": [
+   "Phase 2, part 2: getting hired. The pizza place on 7th Ave (between Montgomery Pl and 1st St) is marked \"Get hired\" on your map, with a yellow arrow over the boss at the door. Tasks has a Pizza delivery row with Show on map.",
+   "Walk up to the boss and they tell you the deal: take the scooter once around the block and back to the door in under the time limit, without bumping into people or cars. Each bump costs 3 seconds, and three bumps fails the test.",
+   "During the test: you ride the electric scooter (faster than walking), a timer and bump count show at the top, and a yellow arrow and a map dot show the next corner. Make it back in time and you're hired. Fail and you can talk to the boss to try again.",
+   "The talk box now shows who's talking (Pigeon or Pizza boss).",
+   "Test button in the FTUE row: Skip to the job (puts you next to the boss with the treehouse scene done).",
+   "Placeholder: the boss is one of the town's existing characters (the man in the hat), taken off his walk to stand at the door."
+  ]
+ },
+ {
   "when": "Dec 21, 5:00 pm",
   "items": [
    "Phase 2, part 1: the treehouse is bare now: just a set of drawers, an empty shoe rack, the round window (with the pigeon on its sill) and a pale patch on the wall where a poster used to hang.",

@@ -60,7 +60,7 @@ const P2=(()=>{
   // ---- the scene at home ----
   const inHome=()=>INTERIOR.on&&INTERIOR.roomKey==='treehouse';
   function nearDrawers(){const R=INTERIOR.room;if(!R||!R.drawers)return false;return Math.hypot(P.x-(INTERIOR.O.x+R.drawers[0]),P.z-(INTERIOR.O.z+R.drawers[1]))<1.0}
-  function scene(){
+  function homeScene(){
     if(ST.running)return;ST.running=true;ST.stage='home';save();
     const U=ui();
     U.lines(["Here it is. Home sweet home.","Hmm. This place could use some clean up and decoration."],()=>{
@@ -76,25 +76,102 @@ const P2=(()=>{
             },true)})})}));
     });
   }
-  ST.afterIntro=()=>{if(inHome()&&['none','home','socks'].includes(ST.stage))scene()};
+  ST.afterIntro=()=>{if(inHome()&&['none','home','socks'].includes(ST.stage))homeScene()};
   // coming home later with the scene unfinished starts it again
   let homeT=0;
   MISSIONS.stepHooks.push(dt=>{
     layoutTopLeft();
-    if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;if(ST.stage==='money')ST.stage='socks';scene()}}else homeT=0;
+    if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;if(ST.stage==='money')ST.stage='socks';homeScene()}}else homeT=0;
     if(!inHome()&&ST.running&&['home','socks'].includes(ST.stage)){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
-  ST.reset=()=>{ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
+  ST.reset=()=>{if(T.on)testEnd(false,'');ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
   ST.skipHome=()=>{INTRO.skip();ST.reset();if(INTERIOR.on)ST.afterIntro();else{enterHome();setTimeout(()=>ST.afterIntro(),1400)}};
+  // ================= PART 2: the pizza place and the scooter test =================
+  // the pizza place: the shop on 7th Ave between Montgomery Pl and 1st St (an existing shop drawing); the boss stands at its door
+  const PZ=(()=>{let best=null;for(const L of lots){if(!L.fc||L.fc.shop!=='pizza')continue;const d=Math.abs(L.z-25.7)+Math.abs(L.x+130.5);if(!best||d<best.d)best={L,d}}
+    const L=best?best.L:{x:-130.5,z:25.7,nx:-1,nz:0};const face=AVE[0]+RD_HALF_A+SWALK_W;   // the shop fronts on 7th Ave
+    return {x:face-0.6,z:L.z,lot:L}})();
+  ST.pizza=PZ;
+  // the boss: one of the town's people, taken off their walk to stand at the door (placeholder: an existing character)
+  const BOSS=(()=>{const p=people[1]||people[0];const m=rigAttach(charSprite(p.ch,0),p.ch);m.visible=false;scene.add(m);return {m,ch:p.ch,orig:p,hx:-1,hz:0}})();
+  function bossShow(on){BOSS.m.visible=on;if(BOSS.orig&&BOSS.orig.m)BOSS.orig.m.visible=!on}
+  function bossFrame(dt){if(!BOSS.m.visible)return;BOSS.m.position.set(PZ.x,surfaceY(PZ.x,PZ.z),PZ.z);faceCamera(BOSS.m);
+    try{if(!rigUpdate(BOSS,dt,false,BOSS.hx,BOSS.hz))BOSS.m.material=charPose(BOSS.ch,0,0,false,false)}catch(e){}}
+  // the lap: once around the block on its sidewalks, and back to the door
+  const SWa=SW_OFF_A, SWs=SW_OFF_S;
+  const LAP=[[AVE[0]+SWa,SZ[3]-SWs],[AVE[1]-SWa,SZ[3]-SWs],[AVE[1]-SWa,SZ[2]+SWs],[AVE[0]+SWa,SZ[2]+SWs],[PZ.x-0.8,PZ.z]];
+  const LAP_LEN=(()=>{let d=0,x=PZ.x,z=PZ.z;for(const [a,b] of LAP){d+=Math.hypot(a-x,b-z);x=a;z=b}return d})();
+  const RIDE_MUL=2.4, LIMIT=Math.ceil(LAP_LEN/(WALK*RIDE_MUL)*1.35/5)*5, BUMP_COST=3, BUMP_MAX=3;
+  ST.lap={len:LAP_LEN,limit:LIMIT};
+  const T={on:false,t:0,k:0,bumps:0,mk:null,touching:new Set(),v:null};
+  const hud=document.createElement('div');hud.id='p2Timer';
+  hud.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);display:none;padding:8px 24px;border-radius:16px;background:rgba(26,26,26,.92);color:#f5efe0;font:bold 18px Georgia,serif;z-index:18;pointer-events:none;white-space:nowrap';
+  document.body.appendChild(hud);
+  const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  const BOSS_NAME='Pizza boss';
+  let talked=false;
+  function bossTalk(){
+    if(ST.running)return;ST.running=true;const U=ui();
+    U.lines(["You saw the flyer? Good. I need fast riders.","Prove you can ride. Take the scooter once around the block and back here, in under "+LIMIT+" seconds.","No bumping into anybody, people or cars. Every bump costs you "+BUMP_COST+" seconds, and three bumps and you're out.","Ready?"],()=>{ST.running=false;testStart()},true,BOSS_NAME);
+  }
+  function testStart(){
+    const v=(globalThis.RIDES||[]).find(u=>u.kind==='scooter');if(!v||!globalThis.RIDE_API){MH.toast('No scooter found');return}
+    v.x=P.x;v.z=P.z;RIDE_API.mount(v);WALK_MULS.ride=RIDE_MUL;T.v=v;
+    T.on=true;T.t=0;T.k=0;T.bumps=0;T.touching.clear();ST.blockJump=true;ST.stage='test';save();
+    if(T.mk)MH.remove(T.mk);T.mk=MH.marker(LAP[0][0],LAP[0][1]);hud.style.display='block';
+    MH.toast('Go! Follow the arrows around the block.');
+  }
+  function testEnd(ok,why){
+    T.on=false;ST.blockJump=false;hud.style.display='none';if(T.mk){MH.remove(T.mk);T.mk=null}
+    if(globalThis.WARDROBE&&WARDROBE.ride&&globalThis.RIDE_API)RIDE_API.dismount();
+    if(T.v){T.v.x=PZ.x-0.6;T.v.z=PZ.z+1.6;T.v.m.position.set(T.v.x,surfaceY(T.v.x,T.v.z),T.v.z)}   // the scooter parks by the door
+    const U=ui();
+    if(ok){ST.stage='hired';save();
+      U.lines(["Not bad! "+fmt(T.t+T.bumps*BUMP_COST)+". You're hired.","Come back any time. I'll have deliveries for you."],()=>MH.toast('You got the job! Deliveries come in the next build.'),true,BOSS_NAME)}
+    else{ST.stage='hire';save();talked=true;
+      U.lines([why,"Come talk to me when you want to try again."],null,true,BOSS_NAME)}
+  }
+  function testFrame(dt){
+    if(!T.on)return;
+    T.t+=dt;
+    if(!(globalThis.WARDROBE&&WARDROBE.ride)){testEnd(false,"You got off the scooter!");return}
+    // bumps: touching a person or a car (each touch counts once)
+    for(const o of movers){const h=hits(P.x,P.z,o,BALL_R+0.1);if(h&&!T.touching.has(o)){T.touching.add(o);T.bumps++;MH.toast(T.bumps>=BUMP_MAX?'Bump! That\'s three.':'Bump! +'+BUMP_COST+' seconds');if(T.bumps>=BUMP_MAX){testEnd(false,"Three bumps! You can't ride like that around my customers.");return}}
+      else if(!h&&T.touching.has(o)&&!hits(P.x,P.z,o,BALL_R+0.6))T.touching.delete(o)}
+    const left=LIMIT-T.t-T.bumps*BUMP_COST;
+    if(left<=0){testEnd(false,"Too slow! The pizza's cold.");return}
+    const [cx,cz]=LAP[T.k];
+    if(Math.hypot(P.x-cx,P.z-cz)<(T.k===LAP.length-1?2.2:3.4)){T.k++;if(T.mk){MH.remove(T.mk);T.mk=null}
+      if(T.k>=LAP.length){testEnd(true);return}
+      T.mk=MH.marker(LAP[T.k][0],LAP[T.k][1]);if(T.k===LAP.length-1)MH.toast('Last stretch: back to the pizza place!')}
+    hud.textContent=fmt(left)+'  ·  Bumps '+T.bumps+' of '+BUMP_MAX+'  ·  '+(T.k<4?'Corner '+(T.k+1)+' of 4':'Back to the door');
+  }
+  // the pin over the boss while you still need to get hired
+  let pin=null;
+  function partTwoFrame(dt){
+    const want=['hire','test','hired'].includes(ST.stage)&&!INTERIOR.on;bossShow(want);bossFrame(dt);
+    const needPin=ST.stage==='hire'&&!INTERIOR.on;if(needPin&&!pin)pin=MH.marker(PZ.x,PZ.z,1.9);if(!needPin&&pin){MH.remove(pin);pin=null}
+    if(ST.stage==='hire'&&!INTERIOR.on&&!T.on){const d=Math.hypot(P.x-PZ.x,P.z-PZ.z);if(d<2.4&&!talked)bossTalk();if(d>4)talked=false;}
+    testFrame(dt);
+  }
+  MISSIONS.stepHooks.push(dt=>partTwoFrame(dt));
+  ST.drawMap=()=>{
+    if(['hire','test','hired'].includes(ST.stage))drawMapMark({x:PZ.x,z:PZ.z,label:ST.stage==='hire'?'Get hired':'Pizza',icon:'pizza'});
+    if(T.on&&LAP[T.k]){hc.fillStyle='#f2d35c';hc.strokeStyle='#1a1a1a';hc.lineWidth=1.5*HS;hc.beginPath();hc.arc(hudX(LAP[T.k][0]),hudZ(LAP[T.k][1]),5*HS,0,TAU);hc.fill();hc.stroke()}
+  };
+  ST.skipToJob=()=>{INTRO.skip();if(INTERIOR.on)leaveRoom();ST.coinsOn=true;ST.stage='hire';ST.running=false;save();showCoins();talked=false;
+    setTimeout(()=>{P.x=PZ.x-0.4;P.z=PZ.z+5;P.y=surfaceY(P.x,P.z)+BALL_R;P.vy=0;P.yaw=0;lookYaw=0},INTERIOR.on?1400:50)};   // on the sidewalk a few steps up from the boss, facing them
   ST.tasksTop=panel=>{
-    if(!['hire'].includes(ST.stage))return;
+    if(!['hire','test','hired'].includes(ST.stage))return;
     const g=document.createElement('h3');g.textContent='Jobs';panel.appendChild(g);
     const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='Pizza delivery';
-    const sm=document.createElement('small');sm.textContent='Get hired at the pizza place: the scooter test comes in the next build';sp.appendChild(sm);r.appendChild(sp);
-    const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent='get hired';ch.style.background='#fcfaf4';r.appendChild(ch);panel.appendChild(r)};
+    const sm=document.createElement('small');sm.textContent=ST.stage==='hired'?'You work at the pizza place on 7th Ave. Deliveries come in the next build':'Go to the pizza place on 7th Ave (marked on your map) and pass the scooter test';sp.appendChild(sm);r.appendChild(sp);
+    const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=ST.stage==='hired'?'hired':'get hired';ch.style.background=ST.stage==='hired'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
+    const b=document.createElement('button');b.className='go';b.textContent='Show on map';b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};r.appendChild(b);panel.appendChild(r)};
   ST.testButtons=row=>{
     const mk=(t,f)=>{const b=document.createElement('button');b.className='go';b.textContent=t;b.style.marginRight='8px';b.onclick=()=>{tasksPanel.style.display='none';f()};row.insertBefore(b,row.lastChild)};
-    if(!['hire'].includes(ST.stage))mk('Skip to home',()=>ST.skipHome());
+    if(!['hire','test','hired'].includes(ST.stage))mk('Skip to home',()=>ST.skipHome());
+    if(ST.stage!=='test')mk('Skip to the job',()=>ST.skipToJob());
     if(ST.coinsOn)mk('Give $50',()=>ST.addCoins(50));
   };
   showCoins();
