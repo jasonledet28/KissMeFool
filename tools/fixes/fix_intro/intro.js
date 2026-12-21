@@ -16,7 +16,7 @@ const INTRO=(()=>{
 #introBox button svg{width:24px;height:24px}
 #introBox .try{font-size:14px;color:#f5efe0;opacity:.7;margin-top:8px}
 @media (max-width:760px){#introBox{top:88px;width:calc(100vw - 32px);min-width:0}}
-#gumCount{position:fixed;top:16px;left:16px;width:56px;height:56px;border-radius:50%;border:2px solid #1a1a1a;box-sizing:border-box;background:#f29cc0;display:none;align-items:center;justify-content:center;font:bold 15px Georgia,serif;color:#1a1a1a;z-index:9;pointer-events:none}
+#gumCount{position:fixed;top:8px;left:8px;width:72px;height:72px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cpath%20d%3D%22M70.6%2C40.0C71.5%2C41.3%2072.4%2C42.9%2072.8%2C44.3C73.1%2C45.8%2073.1%2C47.4%2072.6%2C48.7C72.2%2C50.1%2071.1%2C51.4%2070.1%2C52.5C69.0%2C53.5%2067.6%2C54.4%2066.4%2C55.2C65.2%2C56.1%2063.9%2C56.8%2062.8%2C57.5C61.7%2C58.3%2060.8%2C59.1%2059.8%2C59.8C58.7%2C60.5%2057.8%2C61.2%2056.7%2C61.7C55.6%2C62.3%2054.4%2C62.6%2053.3%2C63.0C52.1%2C63.3%2050.9%2C63.4%2049.8%2C63.7C48.7%2C64.1%2047.8%2C64.5%2046.8%2C65.2C45.7%2C65.9%2044.8%2C67.1%2043.7%2C68.1C42.6%2C69.0%2041.3%2C70.3%2040.0%2C70.8C38.7%2C71.4%2037.2%2C71.6%2035.9%2C71.3C34.6%2C71.1%2033.3%2C70.2%2032.1%2C69.4C31.0%2C68.6%2030.0%2C67.5%2029.0%2C66.6C28.0%2C65.7%2027.1%2C64.7%2026.2%2C64.0C25.2%2C63.2%2024.3%2C62.5%2023.2%2C62.0C22.0%2C61.4%2020.8%2C61.0%2019.5%2C60.5C18.2%2C60.0%2016.7%2C59.6%2015.3%2C58.9C14.0%2C58.3%2012.4%2C57.5%2011.4%2C56.5C10.4%2C55.5%209.6%2C54.1%209.3%2C52.7C9.0%2C51.3%209.3%2C49.6%209.7%2C48.1C10.1%2C46.6%2011.1%2C45.1%2011.9%2C43.7C12.7%2C42.3%2013.8%2C41.1%2014.5%2C40.0C15.2%2C38.9%2015.7%2C37.9%2016.1%2C36.8C16.4%2C35.8%2016.4%2C34.8%2016.4%2C33.7C16.3%2C32.5%2016.0%2C31.3%2015.7%2C30.0C15.5%2C28.6%2014.9%2C27.0%2014.7%2C25.4C14.5%2C23.8%2014.2%2C21.9%2014.6%2C20.5C14.9%2C19.1%2015.8%2C17.7%2016.9%2C16.9C18.1%2C16.2%2019.9%2C16.0%2021.4%2C15.8C22.9%2C15.5%2024.5%2C15.6%2025.8%2C15.3C27.1%2C15.0%2028.1%2C14.5%2029.2%2C14.0C30.3%2C13.4%2031.3%2C12.5%2032.5%2C11.9C33.6%2C11.3%2034.9%2C10.8%2036.1%2C10.5C37.4%2C10.2%2038.7%2C10.1%2040.0%2C10.1C41.3%2C10.1%2042.6%2C10.2%2043.9%2C10.3C45.2%2C10.5%2046.5%2C10.6%2047.8%2C10.9C49.1%2C11.2%2050.4%2C11.5%2051.6%2C12.0C52.8%2C12.6%2053.9%2C13.3%2054.9%2C14.2C55.8%2C15.1%2056.7%2C16.3%2057.3%2C17.4C58.0%2C18.6%2058.5%2C19.9%2058.9%2C21.1C59.3%2C22.3%2059.5%2C23.6%2059.8%2C24.8C60.1%2C26.0%2060.2%2C27.1%2060.5%2C28.2C60.8%2C29.2%2061.2%2C30.1%2061.8%2C31.0C62.3%2C31.9%2063.1%2C32.7%2064.0%2C33.6C65.0%2C34.5%2066.2%2C35.3%2067.3%2C36.4C68.3%2C37.5%2069.7%2C38.7%2070.6%2C40.0Z%22%20fill%3D%22%23f29cc0%22%20stroke%3D%22%231a1a1a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cellipse%20cx%3D%2229%22%20cy%3D%2225%22%20rx%3D%228%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-30%2029%2025%29%22%20fill%3D%22%23fbd3e4%22/%3E%3C/svg%3E") center/contain no-repeat;display:none;align-items:center;justify-content:center;font:bold 15px Georgia,serif;color:#1a1a1a;z-index:9;pointer-events:none;padding-top:2px;box-sizing:border-box}
 #gumCount.flash{animation:gumFlash .5s ease-out}
 @keyframes gumFlash{0%{transform:scale(1.35)}100%{transform:scale(1)}}`;
   document.head.appendChild(css);
@@ -329,7 +329,18 @@ const INTRO=(()=>{
     const sm=document.createElement('small');sm.textContent='From the telephone wire to the treehouse';sp.appendChild(sm);r.appendChild(sp);
     const st=I.stage==='done'?'done':I.stage==='none'?'not started':'in progress';
     const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=st;ch.style.background=st==='done'?'#8fc9ea':st==='in progress'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
+    if(['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect all';c.style.marginRight='8px';
+      c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};r.appendChild(c)}
     const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};r.appendChild(b);panel.appendChild(r)};
+  // test helper: all 25 pieces of gum at once; from earlier in the opening it skips ahead to the gum errand with the pigeon at its nest
+  I.collectAll=()=>{
+    if(I.stage!=='gum'){const hanging=I.hold;clearAll();NEST.fixed=false;nestCard();B.guide=true;place(NEST.x,NEST.z,NEST.y+0.05);
+      if(hanging){P.x=W.x+1;P.z=W.zc+RD_HALF_S+1;P.y=surfaceY(P.x,P.z)+BALL_R;P.vy=0;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=0}
+      I.stage='gum'}
+    for(const g of I.gum)MH.remove(g.m);I.gum=[];I.got=SPOTS.map((_,i)=>i);I.first=true;save();showCnt(true);
+    if(I.mark)MH.remove(I.mark);I.mark=MH.marker(NEST.x,NEST.z,1.9);I.atNest=false;
+    MH.toast('All 25! Take them to the pigeon\'s nest.');
+  };
   MISSIONS.stepHooks.push(dt=>I.frame(dt));
   return I;
 })();
