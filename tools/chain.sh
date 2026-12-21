@@ -66,5 +66,7 @@ python3 /tmp/map/fix_boardwalk/patch_boardwalk.py $N/m72.html $N/m72.html >/dev/
 python3 /tmp/map/fix_westwater/patch_westwater.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_noboil/patch_noboil.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_nogrey/patch_nogrey.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_floatgraf/apply_bake.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_floatgraf/patch_floatgraf.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/agent_chars/chars/build_chars.py $N/m72.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null

@@ -219,12 +219,13 @@ js=r'''
       ['mitten','Lost Mitten','A red mitten, waiting for its other half.',x=>{x.fillStyle='#c25b4a';x.strokeStyle=INKC;x.lineWidth=3;x.beginPath();x.moveTo(20,56);x.lineTo(20,22);x.quadraticCurveTo(32,4,44,22);x.lineTo(44,56);x.closePath();x.fill();x.stroke();x.beginPath();x.ellipse(15,34,6,9,-0.5,0,7);x.fill();x.stroke();x.fillStyle='#f6f1e6';x.fillRect(20,48,24,8);x.strokeRect(20,48,24,8)}],
       ['token','Old Token','An old brass subway token with a Y cut through it.',x=>{x.fillStyle='#d8b25a';x.beginPath();x.arc(32,32,20,0,7);x.fill();x.strokeStyle=INKC;x.lineWidth=3;x.stroke();x.beginPath();x.moveTo(24,22);x.lineTo(32,32);x.lineTo(40,22);x.moveTo(32,32);x.lineTo(32,44);x.stroke()}]];
     for(const [id,name,desc,draw] of IT)MH.addItem({id,name,desc,draw});
-    ROOM_DEFS.subway={w:14,d:7,h:3.8,door:{side:'+z',c:-5,hw:0.8},spawn:[-5,2.3,0],build(R,api){const {PX,rr,tex,plane,card}=api;const {w,d,h}=R;
+    ROOM_DEFS.subway={w:14,d:7,h:3.8,door:{side:'+z',c:5,hw:0.9},spawn:[5,2.3,0],   /* owner: the exit works at the drawn stairs (the front wall is seen from inside, so its drawing is mirrored) */
+     build(R,api){const {PX,rr,tex,plane,card}=api;const {w,d,h}=R;
       const tile=(o,base,line)=>{const {g,W,H}=o;g.fillStyle=base;g.fillRect(0,0,W,H);g.strokeStyle=line;g.lineWidth=2;for(let x=0;x<W;x+=0.3*PX){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=0.15*PX){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}};
       // the floor: platform tiles, the yellow edge, and the track bed with its rails (the back 1.9 units, under the train)
       plane(w,d,tex(w,d,o=>{const {g,X,Y,ink}=o;g.fillStyle='#bdb7aa';g.fillRect(0,0,o.W,o.H);for(let i=0;i<700;i++){g.fillStyle='rgba(40,40,40,'+(rr()*0.15).toFixed(2)+')';g.fillRect(rr()*o.W,rr()*o.H,2,2)}
-        g.fillStyle='#3b3a38';g.fillRect(0,Y(1.9),o.W,1.9*PX);for(let x=0;x<w;x+=0.5){g.fillStyle='#5a4632';g.fillRect(X(x),Y(1.55),0.18*PX,1.3*PX)}
-        g.fillStyle='#a9a9a9';g.fillRect(0,Y(1.35),o.W,6);g.fillRect(0,Y(0.55),o.W,6);g.fillStyle='#f2d35c';g.fillRect(0,Y(2.1),o.W,0.2*PX);ink([[0,1.9],[w,1.9]],5)}),[0,0,0],0,-Math.PI/2);
+        g.fillStyle='#3b3a38';g.fillRect(0,Y(d),o.W,1.9*PX);for(let x=0;x<w;x+=0.5){g.fillStyle='#5a4632';g.fillRect(X(x),Y(d-0.25),0.18*PX,1.3*PX)}
+        g.fillStyle='#a9a9a9';g.fillRect(0,Y(d-0.55),o.W,6);g.fillRect(0,Y(d-1.35),o.W,6);g.fillStyle='#f2d35c';g.fillRect(0,Y(d-1.9),o.W,0.2*PX);ink([[0,d-1.9],[w,d-1.9]],5)   /* owner: the track on the train's side (the back) */}),[0,0,0],0,-Math.PI/2);
       plane(w,d,tex(w,d,o=>{tile(o,'#e9e4d8','#d6d0c2')}),[0,h,0],0,Math.PI/2);
       // the back wall, across the tracks: tiles, a mosaic band and the station name
       plane(w,h,tex(w,h,o=>{tile(o,'#f2eee4','#d9d3c5');const {g,X,Y,box}=o;g.fillStyle='#4f8a6f';g.fillRect(0,Y(2.9),o.W,0.25*PX);g.fillStyle='#c25b4a';g.fillRect(0,Y(0.9),o.W,0.12*PX);
