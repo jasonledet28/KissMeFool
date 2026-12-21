@@ -262,10 +262,17 @@ const INTRO=(()=>{
   // a drag on the world counts as looking around
   addEventListener('pointermove',e=>{if(e.buttons&&e.target===renderer.domElement)I.lookDrag()});
   addEventListener('wheel',()=>I.lookDrag(),{passive:true});
-  // the Tasks list (debug): replay the opening, or skip it
-  MISSION_GROUPS.unshift('Story');
-  missionRegister({id:'story.intro',group:'Story',title:'The Opening (replay)',desc:'Start again on the telephone wire',start(){missionStop();I.restart()}});
-  missionRegister({id:'story.skip',group:'Story',title:'Skip the Opening',desc:'Debug: the treehouse is yours, the gum is done',start(){missionStop();I.skip()}});
+  // the Tasks list: FTUE (first-time user experience) at the top, with Restart: back to the very beginning of the game
+  I.restartGame=()=>{missionStop();if(typeof INTERIOR!=='undefined'&&INTERIOR.on&&typeof leaveRoom==='function')leaveRoom();reset();state='play';hide();I.restart()};
+  if(false)missionRegister({id:'ftue.restart',group:'FTUE',title:'First-time experience',desc:'From the telephone wire to the treehouse',btn:'Restart',
+    chip:()=>I.stage==='done'?'done':I.stage==='none'?'not started':'in progress',start(){I.restartGame()}});
+  // drawn first in the Tasks list, above everything else
+  I.tasksTop=panel=>{const g=document.createElement('h3');g.textContent='FTUE';panel.appendChild(g);
+    const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='First-time experience';
+    const sm=document.createElement('small');sm.textContent='From the telephone wire to the treehouse';sp.appendChild(sm);r.appendChild(sp);
+    const st=I.stage==='done'?'done':I.stage==='none'?'not started':'in progress';
+    const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=st;ch.style.background=st==='done'?'#8fc9ea':st==='in progress'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
+    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};r.appendChild(b);panel.appendChild(r)};
   MISSIONS.stepHooks.push(dt=>I.frame(dt));
   return I;
 })();
