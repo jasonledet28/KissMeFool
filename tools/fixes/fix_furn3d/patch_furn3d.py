@@ -94,7 +94,7 @@ function furnFacing(x,z,ry){
   const G=T.gcard, gi=TREE_TYPES.indexOf(T), pits=[];
   for(let i=TREE_CARDS.length-1;i>=0;i--){const c=TREE_CARDS[i];if(c.kind==='gcard'){pits.push(c.pit);scene.remove(c.m);TREE_CARDS.splice(i,1)}}
   if(!pits.length)return;
-  const SIDE=1.3*0.75, GH=G.h*0.75, gm=new THREE.MeshBasicMaterial({alphaTest:0.4,side:THREE.DoubleSide,transparent:false});
+  const SIDE=1.3*0.75*0.8, GH=G.h*0.75*0.8, gm=new THREE.MeshBasicMaterial({alphaTest:0.4,side:THREE.DoubleSide,transparent:false});
   {const im=new Image();im.onload=()=>{const W=im.width,Hh=im.height,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');
      const half=Math.floor(W*0.46);g.drawImage(im,0,0,half,Hh,0,0,half,Hh);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(im,0,0,half,Hh,0,0,half,Hh);g.restore();
      g.drawImage(im,0,0,4,Hh,half,0,W-2*half,Hh);   // the gap in the middle: a strip of plain rail from the panel's own edge
