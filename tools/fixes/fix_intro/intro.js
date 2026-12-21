@@ -244,7 +244,7 @@ const INTRO=(()=>{
       lines(["This is yours if you want it.","Haven't seen a kid in it for 475 days and 8 hours.","Go on up and have a look around."],()=>{
         I.stage='done';save();B.guide=false;I.ending=false;
         if(typeof enterHome==='function')enterHome();else goHome();
-        setTimeout(()=>MH.toast('Your treehouse. Tap Home on the map to come back any time.'),1200)},true)}
+        if(globalThis.P2)setTimeout(()=>P2.afterIntro(),1400);else setTimeout(()=>MH.toast('Your treehouse. Tap Home on the map to come back any time.'),1200)},true)}
   }
   // ---- once a frame ----
   // the nest (and the pigeon sitting in it) stand just in front of the tree's crown drawing, as the tree cards are layered
@@ -301,6 +301,7 @@ const INTRO=(()=>{
     if(u>=1){I.cam=null;return}
     cam.position.lerpVectors(C.pos,cam.position.clone(),u);cam.quaternion.copy(C.q.clone().slerp(cam.quaternion,u));
   };
+  I.ui={say,lines,hush,task,box};
   I.restart=()=>{MH.save('intro',null);startHang()};
   I.skip=()=>{clearAll();I.stage='done';I.got=SPOTS.map((_,i)=>i);I.first=true;save();NEST.fixed=true;nestCard()};
   I.homeKnown=()=>I.stage==='done';
@@ -320,7 +321,7 @@ const INTRO=(()=>{
   addEventListener('pointermove',e=>{if(e.buttons&&e.target===renderer.domElement)I.lookDrag()});
   addEventListener('wheel',()=>I.lookDrag(),{passive:true});
   // the Tasks list: FTUE (first-time user experience) at the top, with Restart: back to the very beginning of the game
-  I.restartGame=()=>{missionStop();if(typeof INTERIOR!=='undefined'&&INTERIOR.on&&typeof leaveRoom==='function')leaveRoom();reset();state='play';hide();I.restart()};
+  I.restartGame=()=>{missionStop();if(globalThis.P2)P2.reset();if(typeof INTERIOR!=='undefined'&&INTERIOR.on&&typeof leaveRoom==='function')leaveRoom();reset();state='play';hide();I.restart()};
   if(false)missionRegister({id:'ftue.restart',group:'FTUE',title:'First-time experience',desc:'From the telephone wire to the treehouse',btn:'Restart',
     chip:()=>I.stage==='done'?'done':I.stage==='none'?'not started':'in progress',start(){I.restartGame()}});
   // drawn first in the Tasks list, above everything else
@@ -331,7 +332,8 @@ const INTRO=(()=>{
     const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=st;ch.style.background=st==='done'?'#8fc9ea':st==='in progress'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
     if(['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect all';c.style.marginRight='8px';
       c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};r.appendChild(c)}
-    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};r.appendChild(b);panel.appendChild(r)};
+    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};r.appendChild(b);
+    if(globalThis.P2)P2.testButtons(r);panel.appendChild(r);if(globalThis.P2)P2.tasksTop(panel)};
   // test helper: all 25 pieces of gum at once; from earlier in the opening it skips ahead to the gum errand with the pigeon at its nest
   I.collectAll=()=>{
     if(I.stage!=='gum'){const hanging=I.hold;clearAll();NEST.fixed=false;nestCard();B.guide=true;place(NEST.x,NEST.z,NEST.y+0.05);

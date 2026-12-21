@@ -1,5 +1,15 @@
 [
  {
+  "when": "Dec 21, 5:00 pm",
+  "items": [
+   "Phase 2, part 1: the treehouse is bare now: just a set of drawers, an empty shoe rack, the round window (with the pigeon on its sill) and a pale patch on the wall where a poster used to hang.",
+   "After the pigeon shows you the treehouse, it talks you through it: the place needs cleaning up and decorating, so start with the sock drawer. Walk to the drawers and pick: keep your socks, or new checkered lime-green ones.",
+   "Then money: \"You're gonna need some money to spruce this place up.\" A coin counter appears in the top-left at $0. The pigeon says a mini fridge for soda and beef jerky is $40 at the electronics store, shows you a pizza delivery job flyer, and says to open Tasks to get hired. The scooter test and deliveries come in the next build.",
+   "Test buttons in the FTUE row of Tasks: Skip to home (jumps straight to this scene) and Give $50 (once money is introduced). Restart also resets money and this scene.",
+   "Placeholder art: the drawers, shoe rack, flyer, coin and the lime-green socks are simple drawings."
+  ]
+ },
+ {
   "when": "Dec 21, 3:20 pm",
   "items": [
    "Fixed: after talking to someone, the arrows walked you sideways (up went left, down went right). When a talk closes, the shoes now turn to face where the camera looks, and starting to walk after dragging the view does the same, so up always walks into the screen.",
