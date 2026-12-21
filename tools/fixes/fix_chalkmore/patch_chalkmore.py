@@ -2,6 +2,7 @@
 # avenue. His pixels only, same rules as the first set: never stretched (each keeps its sheet aspect), never recoloured, never mirrored.
 # Sizes follow the first set's size for the same drawing (or about a unit across for the ones not used before). Placed by a fixed
 # generator, clear of trees, street furniture, earlier chalk and the corners; turned so they read from the sidewalk.
+# Then ("this lot area is too empty...put more chalk drawings") the school yard, front and back, gets about 30 more, a quarter bigger.
 import sys
 src,dst=sys.argv[1],sys.argv[2]
 s=open(src).read()
@@ -38,6 +39,23 @@ js=r'''  // ---- MORE CHALK (fix_chalkmore): more of his drawings along the side
       if(Math.max(w,h)>SWALK_W*0.85||!clear(x,z,r))continue;
       const up=(sg>0?0:Math.PI)+(rr()-0.5)*0.6;
       const e=[pi,+x.toFixed(3),+z.toFixed(3),+up.toFixed(4),w,h,0.086];CK_Q.push(e);ADD.push(e);
+    }
+    // the school yard (owner: "this lot area is too empty...put more chalk drawings"): in front of the school and behind it, a little
+    // bigger than on the sidewalks, clear of the hopscotch and the jump rope
+    {const zf0=SZ[2]+RD_HALF_S+SWALK_W+FACE+0.6, zf1=SCH_Z0-1.0, zb0=SCH_Z1+1.0, zb1=SZ[3]-RD_HALF_S-SWALK_W-FACE-0.6, x0=ENV_SCH_GX0+1.2, x1=ENV_SCH_GX1-1.2;
+     const ropeFree=(x,z,r)=>!(x+r>-110.6&&x-r<-104.6&&z+r>5.4&&z-r<8.3);
+     let m=0;
+     for(const [za,zb,cnt] of [[zf0,zf1,22],[zb0,zb1,18]]){
+       const cols=Math.ceil(Math.sqrt(cnt*(x1-x0)/(zb-za))), rows=Math.ceil(cnt/cols);
+       for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+         const pi=picks[(m*5+1)%picks.length];m++;
+         let [w,h]=size(pi);const k=1.25;w*=k;h*=k;const rad=Math.max(w,h)/2;
+         const x=x0+(c+0.15+0.7*rr())*(x1-x0)/cols, z=za+(r+0.15+0.7*rr())*(zb-za)/rows;
+         if(!ropeFree(x,z,rad)||!clear(x,z,rad*0.8))continue;
+         const up=rr()*Math.PI*2;
+         const e=[pi,+x.toFixed(3),+z.toFixed(3),+up.toFixed(4),+w.toFixed(3),+h.toFixed(3),0.086];CK_Q.push(e);ADD.push(e);
+       }
+     }
     }
     globalThis.CHALK_MORE=ADD;
   }
