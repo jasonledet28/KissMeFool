@@ -1,5 +1,12 @@
 [
  {
+  "when": "Dec 21, 3:20 pm",
+  "items": [
+   "Fixed: after talking to someone, the arrows walked you sideways (up went left, down went right). When a talk closes, the shoes now turn to face where the camera looks, and starting to walk after dragging the view does the same, so up always walks into the screen.",
+   "The pigeon now sets off during the camera's pull-back and lands on the wire as the street shot settles, instead of after a pause."
+  ]
+ },
+ {
   "when": "Dec 21, 2:40 pm",
   "items": [
    "The gum counter is now a pink bubble-gum splat with a lumpy edge and a dark outline, instead of a plain circle.",

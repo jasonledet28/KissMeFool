@@ -154,11 +154,11 @@ const INTRO=(()=>{
     W.laces.forEach(l=>l.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;I.lockInput=false}
   function startHang(){
     clearAll();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;nestCard();
-    B.guide=true;place(W.x+6,W.zc-14,W.y(W.zc)+3);   // off to the side, up high
+    B.guide=true;place(W.x+5,W.zc-8,W.y(W.zc)+2.2);   // off to the side, up high
     I.hold=true;I.swing=0;P.x=W.x;P.z=W.zc;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=0;inp.F=inp.B=inp.L=inp.R=inp.J=false;
     W.laces.forEach(l=>l.visible=true);
     I.lockInput=true;I.cam={mode:'intro',t:0,last:performance.now()};I.birdCalled=false;
-    I.callBird=()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),5,()=>{
+    I.callBird=()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),6.5,()=>{
       lines(["Hello! Funny place to find a pair of shoes.","You don't look my size... or style. JK.","I can help you down. But you need to pinky promise to help me when you are down."],
         ()=>say("You promise?",()=>{say("Great!",null,{noBtn:true});
           flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})},{check:true}))})};
@@ -292,7 +292,7 @@ const INTRO=(()=>{
     _p.set(p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u,p0[2]+(p1[2]-p0[2])*u);
     _t.set(t0[0]+(t1[0]-t0[0])*u,t0[1]+(t1[1]-t0[1])*u,t0[2]+(t1[2]-t0[2])*u);
     cam.position.copy(_p);cam.lookAt(_t);
-    if(C.t>5.4&&!I.birdCalled&&I.callBird){I.birdCalled=true;I.callBird()}
+    if(C.t>3.4&&!I.birdCalled&&I.callBird){I.birdCalled=true;I.callBird()}   // the pigeon sets off during the pull-back and lands as the shot settles
     return true;
   };
   I.camBlend=()=>{
