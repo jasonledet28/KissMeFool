@@ -269,7 +269,7 @@ const P2=(()=>{
   const saveInv=()=>MH.save('p2inv',{soda:inv.soda||0,jerky:inv.jerky||0,candy:inv.candy||0});
   const OWN=MH.load('p2own',{fridge:false});ST.own=OWN;
   const FRIDGE_PRICE=40;
-  const STOCK={bodega:[{id:'soda',name:'Soda',price:2},{id:'jerky',name:'Beef jerky',price:3},{id:'candy',name:'Candy',price:1}],
+  const STOCK={bodega:[{id:'soda',name:'Soda',price:1},{id:'jerky',name:'Beef jerky',price:3},{id:'candy',name:'Candy',price:1}],
                electronics:[{id:'fridge',name:'Mini fridge',price:FRIDGE_PRICE,once:true,note:'Delivered to your treehouse'}]};
   // the counter: a dark panel at the top, like the talk box
   const shopEl=document.createElement('div');shopEl.id='p2Shop';
