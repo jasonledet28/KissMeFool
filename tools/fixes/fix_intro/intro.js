@@ -38,12 +38,16 @@ const INTRO=(()=>{
 #bubble button[data-a]{width:48px!important;height:48px!important;padding:0!important;border-radius:50%!important;background:#f5efe0!important;border:2px solid #f5efe0!important;display:flex;align-items:center;justify-content:center}
 #bubble button[data-a] svg{width:26px;height:26px;pointer-events:none}
 #introBox .in{align-items:flex-end!important}
+#introBox .tx{min-height:48px}
+#introBox .t .h{visibility:hidden}   /* the rest of the line is laid out from the start, so the bubble and the name never move while it types */
 #introBox button{background:#f5efe0!important;border-color:#f5efe0!important}
 #introBox button[aria-label="Next"] svg{animation:arrowNudge .9s ease-in-out infinite}
 @keyframes arrowNudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}`;
   document.head.appendChild(css);
   const box=document.createElement('div');box.id='introBox';box.innerHTML='<div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div><div class="try"></div></div><button aria-label="Next"></button></div>';document.body.appendChild(box);
   const boxT=box.querySelector('.t'), boxTry=box.querySelector('.try'), boxBtn=box.querySelector('button');
+  boxT.innerHTML='<span class="v"></span><span class="h"></span>';const boxV=boxT.firstChild,boxH=boxT.lastChild;
+  function showTo(n){boxV.textContent=full.slice(0,n);boxH.textContent=full.slice(n)}
   // the Yes / No under "Wanna play?": a check and an X
   {const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
     const y=document.querySelector('#ropeAsk button[data-a="yes"]'),n=document.querySelector('#ropeAsk button[data-a="no"]');
@@ -64,15 +68,15 @@ const INTRO=(()=>{
   // ---- the line box: one line at a time, typed out; Next (or Enter) moves on ----
   let typeT=null,full='',onNext=null;
   function say(text,next,opts={}){
-    clearInterval(typeT);full=text;let n=0;boxT.textContent='';box.style.display='block';onNext=next||null;box.querySelector('b').textContent=opts.name||'Pigeon';
+    clearInterval(typeT);full=text;let n=0;showTo(0);box.style.display='block';onNext=next||null;box.querySelector('b').textContent=opts.name||'Pigeon';
     boxTry.textContent=opts.tryText||'';boxTry.style.display=opts.tryText?'block':'none';
     boxBtn.innerHTML=opts.check?ICON_CHECK:ICON_ARROW;boxBtn.setAttribute('aria-label',opts.check?'Done':'Next');boxBtn.style.display=opts.noBtn?'none':'flex';
-    typeT=setInterval(()=>{n+=1;boxT.textContent=full.slice(0,n);if(n>=full.length){clearInterval(typeT);typeT=null}},28);
+    typeT=setInterval(()=>{n+=1;showTo(n);if(n>=full.length){clearInterval(typeT);typeT=null}},28);
   }
   function hush(){clearInterval(typeT);typeT=null;box.style.display='none';onNext=null;I.task=null}
-  function next(){if(typeT){clearInterval(typeT);typeT=null;boxT.textContent=full;return}const f=onNext;hush();if(f)f()}
+  function next(){if(typeT){clearInterval(typeT);typeT=null;showTo(full.length);return}const f=onNext;hush();if(f)f()}
   boxBtn.addEventListener('click',next);
-  boxT.addEventListener('click',()=>{if(typeT){clearInterval(typeT);typeT=null;boxT.textContent=full}});
+  boxT.addEventListener('click',()=>{if(typeT){clearInterval(typeT);typeT=null;showTo(full.length)}});
   addEventListener('keydown',e=>{if(e.key==='Enter'&&box.style.display==='block'){e.preventDefault();next()}});
   // a run of lines, each with Next, then fn
   function lines(list,fn,endCheck,name){const go=i=>{if(i>=list.length){if(fn)fn();return}say(list[i],()=>go(i+1),{check:endCheck&&i===list.length-1,name})};go(0)}
