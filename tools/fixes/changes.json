@@ -2,7 +2,10 @@
  {
   "when": "Dec 22, 2:30 am",
   "items": [
-   "Map: places show as round icons with no text (home, school, pigeon, shops, subway and the rest), and the icons are bigger."
+   "Map: places show as round icons with no text (home, school, pigeon, shops, subway and the rest), and the icons are bigger.",
+   "Pink soles now also show in the first-time experience: once you start picking up the pigeon's gum, the bottom of both shoes stays pink until you hand the gum over. The pink is a little stronger too.",
+   "With the map open, everything behind it is greyed out and you can't walk, jump or look around. Tap the grey area (or the X) to close the map.",
+   "New talk bubble everywhere: the pigeon now talks in the same cloud-shaped bubble as the characters, and all talk bubbles are blackish with off-white type. The little tick lines around the bubble are gone."
   ]
  },
  {

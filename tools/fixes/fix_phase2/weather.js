@@ -80,9 +80,9 @@ const WEATHER=(()=>{
   const shoeFlies=[mkFly(),mkFly(),mkFly()];shoeFlies.forEach(f=>f.visible=false);
   // both shoes go brown on the bottom quarter only (owner, 21 Dec 2026): a small shader tweak on each shoe card
   const DIRT_U={value:0},GUM_U={value:0};   /* gum stuck under your shoe: pink on the bottom eighth (owner, 21 Dec 2026) */
-  function shoeColor(){DIRT_U.value=dirty>=0?1:0;GUM_U.value=globalThis.GUM_STATE&&GUM_STATE.stuck?1:0;for(let j=0;j<2;j++){const S=SHOES[j];if(!S||!S.card)continue;const mat=S.card.userData.card.material;
+  function shoeColor(){DIRT_U.value=dirty>=0?1:0;GUM_U.value=(globalThis.GUM_STATE&&GUM_STATE.stuck)||(globalThis.INTRO&&['gum','handoff'].includes(INTRO.stage))?1:0;   /* also while you carry the pigeon's gum in the FTUE */for(let j=0;j<2;j++){const S=SHOES[j];if(!S||!S.card)continue;const mat=S.card.userData.card.material;
     if(!mat.userData.dirtPatched){mat.userData.dirtPatched=true;mat.onBeforeCompile=sh=>{sh.uniforms.uDirt=DIRT_U;sh.uniforms.uGum=GUM_U;
-      sh.fragmentShader='uniform float uDirt;\nuniform float uGum;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(uDirt>0.5){float k=1.0-smoothstep(0.21,0.27,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(0.62,0.44,0.26),k);}\n  if(uGum>0.5){float k2=1.0-smoothstep(0.1,0.135,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(1.0,0.6,0.78),k2);}')};
+      sh.fragmentShader='uniform float uDirt;\nuniform float uGum;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(uDirt>0.5){float k=1.0-smoothstep(0.21,0.27,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(0.62,0.44,0.26),k);}\n  if(uGum>0.5){float k2=1.0-smoothstep(0.1,0.135,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(1.0,0.45,0.7),k2);}')};
       mat.customProgramCacheKey=()=>'shoeDirt';mat.needsUpdate=true}}}
   function setDirty(j){dirty=j;MH.save('poopShoe',dirty);shoeColor()}
   W.clean=()=>{if(dirty<0)return;setDirty(-1);MH.toast('All clean!')};
