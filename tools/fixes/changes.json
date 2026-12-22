@@ -1,5 +1,17 @@
 [
  {
+  "when": "Dec 21, 11:30 pm",
+  "items": [
+   "Rain: in every 12 days it rains on a random 1 to 3 of them. The town goes grey, rain streaks fall, and people carry umbrellas.",
+   "Puddles show up on the sidewalks while it rains and dry up through the next morning. Jump into one for a splash.",
+   "Rainy deliveries pay double tips.",
+   "Dog poop: a few piles turn up on the sidewalks each day, more near the park, with flies buzzing over them. Step in one and that shoe turns brown with stink lines, and the flies follow you and land on the shoe when you stop.",
+   "With poop on your shoe, people say \"Ew!\", shops won't let you in, and delivery customers don't tip. Jump in a puddle (or walk into the water) to wash it off.",
+   "Test buttons in Tasks: Make it rain / Stop the rain, Poop in front of me, Puddle in front of me.",
+   "Placeholder art: rain, umbrellas, puddles, the splash, poop piles, flies, stink lines and the \"Ew!\" bubbles."
+  ]
+ },
+ {
   "when": "Dec 21, 10:30 pm",
   "items": [
    "Day and night: a day now lasts about 10 minutes, from 7 am to 1 am. Evening turns orange, then the town goes blue and dark. A clock under the map shows the time and the day.",

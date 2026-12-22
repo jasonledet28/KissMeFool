@@ -191,6 +191,7 @@ const DAY=(()=>{
     if(D.started)tripFrame(dt);else{WALK_MULS.tired=1;WALK_MULS.trip=1}
     trailsFrame(dt);bedFrame(dt);
     const c=D.started?tintAt(D.t):_w;
+    if(D.started&&globalThis.WEATHER&&WEATHER.raining()&&!inHome())c.lerp(_b.set('#aab1bd'),0.5);
     if(inHome())c.lerp(_b.set('#fff4dc'),0.6);
     tint.style.background='#'+c.getHexString();
     clock.style.display=D.started&&state==='play'?'flex':'none';if(D.started)clockDraw();
