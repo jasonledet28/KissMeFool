@@ -1,5 +1,14 @@
 [
  {
+  "when": "Dec 22, 12:50 am",
+  "items": [
+   "On the wire, after \"Want me to help you down?\": \"Ok... but...\", \"Pinky promise to help me if I help you.\" (check), \"Ok...\", then the pigeon gets you down.",
+   "The view stays locked on the pigeon through the lesson until it teaches looking around; after that it swings back to the pigeon and locks again while it talks. The map step is gone.",
+   "You can move again when it tells you to pick up the first gum. After you grab it, the view locks on the pigeon again: \"All you need is 24 more.\" \"Use the map to find me when you are done.\" \"You can tap the map to see where more gum is... later!\" Then you're free.",
+   "The arrow on the next button bounces more slowly."
+  ]
+ },
+ {
   "when": "Dec 22, 12:40 am",
   "items": [
    "Tasks: the Test buttons section is now at the top of the list (Collect all moved in with them during the gum part).",

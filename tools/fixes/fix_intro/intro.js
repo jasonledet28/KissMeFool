@@ -41,7 +41,7 @@ const INTRO=(()=>{
 #introBox .tx{min-height:48px}
 #introBox .t .h{visibility:hidden}   /* the rest of the line is laid out from the start, so the bubble and the name never move while it types */
 #introBox button{background:#f5efe0!important;border-color:#f5efe0!important}
-#introBox button[aria-label="Next"] svg{animation:arrowNudge .9s ease-in-out infinite}
+#introBox button[aria-label="Next"] svg{animation:arrowNudge 1.6s ease-in-out infinite}
 @keyframes arrowNudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}`;
   document.head.appendChild(css);
   const box=document.createElement('div');box.id='introBox';box.innerHTML='<div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div><div class="try"></div></div><button aria-label="Next"></button></div>';document.body.appendChild(box);
@@ -196,9 +196,9 @@ const INTRO=(()=>{
     W.laces.forEach(l=>l.visible=true);
     I.lockInput=true;I.cam={mode:'intro',t:0,last:performance.now()};I.birdCalled=false;
     I.callBird=()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),6.5,()=>{
-      lines(["Oooo, funny place for a pair of shoes.","You don't look my size... or style.","Want me to help you down?","Ok. But first I need a pinky promise."],
-        ()=>say("Promise you'll help me when you're down?",()=>{hush();
-          flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})},{check:true}))})};
+      lines(["Oooo, funny place for a pair of shoes.","You don't look my size... or style.","Want me to help you down?","Ok... but..."],
+        ()=>say("Pinky promise to help me if I help you.",()=>say("Ok...",()=>{hush();
+          flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})}),{check:true}))})};
   }
   // the drop: you land facing the spot where the pigeon lands, straight ahead on the sidewalk, and can't do anything until it talks
   function drop(){hush();I.hold=false;W.laces.forEach(l=>l.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
@@ -225,10 +225,7 @@ const INTRO=(()=>{
       task("Let me see you jump.","Space, or the jump button.",()=>landed,()=>{
        I.allow={L:true,R:true,look:true};
        task("Nice air! Now take a look around.","Left and right arrows to turn, or drag the screen.",()=>turned>2.6||looked,()=>{
-        I.allow={look:true,map:true};
-        const mapWatch=I.watch;I.watch=()=>{mapWatch();if(mapBox.classList.contains('big'))box.style.display='none'};   /* the bubble steps aside while the map is open */
-        task("Tap the map in the upper corner.","",()=>mapped&&!mapBox.classList.contains('big'),()=>{
-         I.allow=null;I.watch=null;problem()},nb)},nb)},nb)},nb)},nb);
+        I.allow={};I.watch=null;problem()},nb)},nb)},nb)},nb);   /* locked and facing the pigeon again for its next lines (owner, 22 Dec 2026) */
   }
   function problem(){
     I.stage='problem';save();
@@ -237,13 +234,14 @@ const INTRO=(()=>{
       if(blocked(gx,gz,0.3)||isRoad(gx,gz)){gx=P.x;gz=P.z+(P.z>W.zc?0.9:-0.9)}
       I.firstGum={x:gx,z:gz,m:gumMound(gx,gz,0.4)};I.mark=MH.marker(gx,gz);
       I.stage='first';save();
-      say("Here is a piece of gum. Step on it to grab it.",null,{noBtn:true,tryText:'Step on the gum.'});
+      I.allow=null;say("Here is a piece of gum. Step on it to grab it.",null,{noBtn:true,tryText:'Step on the gum.'});
     });
   }
   function gotFirst(){
     MH.remove(I.firstGum.m);I.firstGum=null;MH.remove(I.mark);I.mark=null;I.first=true;showCnt(true);save();
-    say("Great... only 24 to go.",()=>say("Look for pink gum on the sidewalks around here. When you have all 25, come find my nest. It's in a tree on this street, past 8th Avenue.",()=>{
-      I.stage='gum';save();layGum();flyTo(NEST.x,NEST.z,NEST.y+0.05,4)},{check:true}));
+    I.allow={};   /* locked and facing the pigeon while it explains the gum hunt */
+    lines(["All you need is 24 more.","Use the map to find me when you are done.","You can tap the map to see where more gum is... later!"],()=>{
+      I.allow=null;I.stage='gum';save();layGum();flyTo(NEST.x,NEST.z,NEST.y+0.05,4)},true);
   }
   function gumFrame(){
     for(const g of I.gum){if(!g.m.parent||!P.grounded)continue;if(Math.hypot(P.x-g.x,P.z-g.z)<0.42){MH.remove(g.m);I.got.push(g.i);save();showCnt(true);
@@ -319,7 +317,8 @@ const INTRO=(()=>{
   I.holdStep=dt=>{
     if(I.lockInput&&state==='play'){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=0;lookPitch=0}
     if(I.allow&&state==='play'){const A=I.allow;if(!A.F)inp.F=false;if(!A.B)inp.B=false;if(!A.L)inp.L=false;if(!A.R)inp.R=false;if(!A.J)inp.J=false;
-      if(!A.look){lookYaw=0;lookPitch=0}if(!A.map&&mapBox.classList.contains('big'))mapBox.classList.remove('big')}
+      if(!A.look){lookYaw=0;lookPitch=0}if(!A.map&&mapBox.classList.contains('big'))mapBox.classList.remove('big')
+      if(!A.L&&!A.R&&!A.look&&B.guide&&!G.tx){const ty=Math.atan2(-(G.x-P.x),-(G.z-P.z));let d=ty-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*6)}}
     if(globalThis.P2&&P2.blockJump)inp.J=false;
     if(state==='play'&&mapBox.classList.contains('big')){inp.F=inp.B=inp.L=inp.R=inp.J=false;tiltKey=0}
     if(globalThis.DAY&&DAY.hold(dt))return true;
