@@ -77,7 +77,7 @@ const P2=(()=>{
     if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
     if(!inHome()&&ST.running&&ST.stage==='home'){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
-  ST.reset=()=>{if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();MH.save('p2startCoins',false);for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
+  ST.reset=()=>{if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();MH.save('p2startCoins',false);for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
   ST.skipHome=()=>{INTRO.skip();ST.reset();if(INTERIOR.on)ST.afterIntro();else{enterHome();setTimeout(()=>ST.afterIntro(),1400)}};
   // ================= PART 2: the pizza place and the scooter test =================
   // the pizza place: the shop on 7th Ave between Montgomery Pl and 1st St (an existing shop drawing); the boss stands at its door
@@ -372,12 +372,12 @@ const P2=(()=>{
   }
   MISSIONS.stepHooks.push(()=>posterFrame());
   ST.tasksTop=panel=>{
-    if(!['hire','test','hired'].includes(ST.stage))return;
+    if(['hire','test','hired'].includes(ST.stage)){
     const g=document.createElement('h3');g.textContent='Jobs';panel.appendChild(g);
     const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='Pizza delivery';
     const sm=document.createElement('small');sm.textContent=ST.stage==='hired'?('Go to the pizza place on 7th Ave for an order · '+DEL_STATS.n+' delivered · $'+DEL_STATS.earned+' earned'):'Go to the pizza place on 7th Ave (marked on your map) and pass the scooter test';sp.appendChild(sm);r.appendChild(sp);
     const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=ST.stage==='hired'?'hired':'get hired';ch.style.background=ST.stage==='hired'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
-    const b=document.createElement('button');b.className='go';b.textContent='Show on map';b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};r.appendChild(b);panel.appendChild(r);
+    const b=document.createElement('button');b.className='go';b.textContent='Show on map';b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};r.appendChild(b);panel.appendChild(r);}
     if(ST.coinsOn){const g2=document.createElement('h3');g2.textContent='Goals';panel.appendChild(g2);
       const r2=document.createElement('div');r2.className='row';const s2=document.createElement('span');s2.textContent='Mini fridge for the treehouse';
       const m2=document.createElement('small');m2.textContent=OWN.fridge?'In your treehouse':('$'+Math.min(ST.coins,FRIDGE_PRICE)+' of $'+FRIDGE_PRICE+' · the electronics store on 7th Ave');s2.appendChild(m2);r2.appendChild(s2);
@@ -386,6 +386,7 @@ const P2=(()=>{
     const mk=(t,f)=>{const b=document.createElement('button');b.className='go';b.textContent=t;b.style.marginRight='8px';b.onclick=()=>{tasksPanel.style.display='none';f()};row.insertBefore(b,row.lastChild)};
     if(globalThis.DAY)DAY.testButtons(mk);
     if(globalThis.WEATHER)WEATHER.testButtons(mk);
+    if(globalThis.STORY)STORY.testButtons(mk);
     if(!['hire','test','hired'].includes(ST.stage))mk('Skip to home',()=>ST.skipHome());
     if(ST.stage!=='test')mk('Skip to the job',()=>ST.skipToJob());
     if(ST.stage==='hire')mk('Pass the test',()=>{ST.stage='hired';save();MH.toast('Hired (test button)')});

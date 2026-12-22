@@ -1,5 +1,16 @@
 [
  {
+  "when": "Dec 22, 12:30 am",
+  "items": [
+   "Story, chapter 1: The box. From Day 2 there's a price tag on your shoebox bed, with a little \"!\" over it. Tap it for a close-up: Slope Sole Shoes, 7th Avenue, high-tops, cream, size 4, $34.99.",
+   "Slope Sole Shoes is marked on your map. In its window: the same shoes, brand new. Walk up and you get a memory flash (being tried on, from the shoes' point of view).",
+   "After that the store is open. Walk up to the door for the Sole-o-Matic: buy socks ($3 to $6) and switch between the ones you own for free. Laces and more later.",
+   "Tasks has a new Story row, and the Goals row (mini fridge) now shows even before you have the job.",
+   "Test buttons in Tasks: Start chapter 1, Go to the shoe store.",
+   "Placeholder art: the price tag, the store sign, the window display, the memory flash drawing."
+  ]
+ },
+ {
   "when": "Dec 21, 11:30 pm",
   "items": [
    "Rain: in every 12 days it rains on a random 1 to 3 of them. The town goes grey, rain streaks fall, and people carry umbrellas.",
