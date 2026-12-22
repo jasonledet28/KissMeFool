@@ -228,7 +228,7 @@ const INTRO=(()=>{
   }
   function problem(){
     I.stage='problem';save();
-    lines(["OK. Time to pay the pinky promise.","I'm not good at building. My nest won't stick together.","Chewed bubble gum sticks to anything. If you bring me 25 pieces, I can fix it."],()=>{
+    lines(["OK. Time to pay the pinky promise.","I'm a lousy builder. My nest won't stay together.","I can keep my nest together with a little chewed bubble gum.","Bring me 25 pieces and we will call us even."],()=>{
       const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let gx=P.x+fx*1.6,gz=P.z+fz*1.6;
       if(blocked(gx,gz,0.3)||isRoad(gx,gz)){gx=P.x;gz=P.z+(P.z>W.zc?0.9:-0.9)}
       I.firstGum={x:gx,z:gz,m:gumMound(gx,gz,0.4)};I.mark=MH.marker(gx,gz);
