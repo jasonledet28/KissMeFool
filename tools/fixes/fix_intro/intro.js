@@ -39,6 +39,7 @@ const INTRO=(()=>{
 #bubble button[data-a] svg{width:26px;height:26px;pointer-events:none}
 #introBox .in{align-items:flex-end!important}
 #introBox .tx{min-height:48px}
+@media (max-width:760px){#introBox{top:208px!important}}   /* phones: below the map and the clock, still clear of the shoes */
 #inv{display:none!important}   /* the little list of things you have (medals and so on) under the counters: not needed (owner, 22 Dec 2026) */
 #introBox .t .h{visibility:hidden}   /* the rest of the line is laid out from the start, so the bubble and the name never move while it types */
 #introBox button{background:#f5efe0!important;border-color:#f5efe0!important}
