@@ -151,7 +151,7 @@ const INTRO=(()=>{
 
   // ---- stages ----
   function clearAll(){hush();for(const g of I.gum)MH.remove(g.m);I.gum=[];if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
-    W.laces.forEach(l=>l.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;I.lockInput=false}
+    W.laces.forEach(l=>l.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;I.lockInput=false;I.allow=null;I.watch=null}
   function startHang(){
     clearAll();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;nestCard();
     B.guide=true;place(W.x+5,W.zc-8,W.y(W.zc)+2.2);   // off to the side, up high
@@ -163,20 +163,36 @@ const INTRO=(()=>{
         ()=>say("You promise?",()=>{say("Great!",null,{noBtn:true});
           flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})},{check:true}))})};
   }
-  function drop(){hush();I.hold=false;if(I.cam&&I.cam.mode==='intro')I.cam={mode:'blend',t:0,last:performance.now(),pos:cam.position.clone(),q:cam.quaternion.clone()};W.laces.forEach(l=>l.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
-    const lz=W.zc+RD_HALF_S+0.9;setTimeout(()=>flyTo(W.x+1.6,lz,surfaceY(W.x+1.6,lz),4,()=>controls()),500)}
+  // the drop: you land facing the spot where the pigeon lands, straight ahead on the sidewalk, and can't do anything until it talks
+  function drop(){hush();I.hold=false;W.laces.forEach(l=>l.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
+    const lz=W.zc+RD_HALF_S+0.9;I.spot={x:W.x+1.5,z:lz};   /* beside the pole, not behind it */P.yaw=Math.atan2(-(I.spot.x-P.x),-(I.spot.z-P.z));lookYaw=0;lookPitch=0;
+    I.allow={};I.lockInput=false;
+    if(I.cam&&I.cam.mode==='intro')I.cam={mode:'blend',t:0,last:performance.now(),pos:cam.position.clone(),q:cam.quaternion.clone()};
+    setTimeout(()=>flyTo(I.spot.x,I.spot.z,surfaceY(I.spot.x,I.spot.z),4,()=>controls()),500)}
   // the controls: each line waits for the player to try it, or for Next
-  function task(text,tryText,done,fn){say(text,fn,{tryText});I.task={done,fn,t:0}}
+  function task(text,tryText,done,fn,opts){say(text,fn,Object.assign({tryText},opts||{}));I.task={done,fn,t:0}}
+  // the controls, one at a time: only the control being taught works, until the pigeon moves on (owner, 21 Dec 2026)
   function controls(){
     I.stage='controls';save();B.guide=true;I.lockInput=false;
-    const z0=W.zc, side=()=>Math.abs(P.z-z0)>RD_HALF_S+0.1;
-    let walked=0,lx=P.x,lz=P.z,jumped=false,looked=false,mapped=false;
-    I.watch=()=>{walked+=Math.hypot(P.x-lx,P.z-lz);lx=P.x;lz=P.z;if(!P.grounded&&P.vy>0)jumped=true;if(mapBox.classList.contains('big'))mapped=true};
-    I.lookMark=()=>{looked=true};
-    task("Let's get you out of the street. Turn with the left and right arrows, and walk with the up arrow, or W A S D. On a phone, use the buttons at the bottom.","Walk over to the sidewalk.",()=>side()&&walked>1.5,()=>
-     task("Nice! Now jump. Press Space, or the jump button.","Try a jump.",()=>jumped,()=>
-      task("Drag the screen to look around.","Look around.",()=>looked,()=>
-       task("Tap the map in the corner to see where you are. Tap the X to close it.","Open the map.",()=>mapped&&!mapBox.classList.contains('big'),()=>{I.watch=null;problem()}))));
+    const d=()=>Math.hypot(P.x-G.x,P.z-G.z);
+    let jumped=false,landed=false,looked=false,mapped=false,turned=0,lastYaw=P.yaw;
+    I.watch=()=>{if(!P.grounded&&P.vy>0)jumped=true;if(jumped&&P.grounded)landed=true;if(mapBox.classList.contains('big'))mapped=true;
+      turned+=Math.abs(P.yaw-lastYaw);lastYaw=P.yaw};
+    I.lookMark=()=>{if(I.allow&&I.allow.look)looked=true};
+    const nb={noBtn:true};
+    I.allow={F:true};
+    task("Walk toward me. Press the up arrow, or W. On a phone, use the up button.","Walk forward.",()=>d()<1.15,()=>{
+     I.allow={B:true};
+     task("Whoa! Too close. Back up a little, please. Down arrow, or S.","Back up.",()=>d()>2.3,()=>{
+      I.allow={J:true};
+      task("Alright, let's see you jump. Press Space, or the jump button.","Jump.",()=>landed,()=>{
+       I.allow={L:true,R:true};
+       task("Nice hop! Now turn. Left and right arrows, or A and D.","Turn around.",()=>turned>2.6,()=>{
+        I.allow={L:true,R:true,look:true};
+        task("Now drag the screen to look around.","Look around.",()=>looked,()=>{
+         I.allow={look:true,map:true};
+         task("Tap the map in the corner to see where you are. Tap the X to close it.","Open the map.",()=>mapped&&!mapBox.classList.contains('big'),()=>{
+          I.allow=null;I.watch=null;problem()},nb)},nb)},nb)},nb)},nb)},nb);
   }
   function problem(){
     I.stage='problem';save();
@@ -254,7 +270,7 @@ const INTRO=(()=>{
     {const f=nestFront();if(f&&(I.stage==='gum'||I.stage==='handoff')&&!G.tx&&Math.hypot(G.x-NEST.x,G.z-NEST.z)<0.8){G.x=f[0];G.z=f[1]}}
     if(I.task&&I.task.done()){const f=I.task.fn;hush();f()}
     if(I.watch)I.watch();
-    if(I.stage==='controls'||I.stage==='problem'||I.stage==='first'){   // the pigeon keeps close to you while it teaches
+    if((I.stage==='controls'||I.stage==='problem'||I.stage==='first')&&!I.allow){   // the pigeon keeps close to you while it teaches (not in the locked lesson: it stays put)
       if(!G.tx){const d=Math.hypot(P.x-G.x,P.z-G.z);if(d>3.4){const a=Math.atan2(G.x-P.x,G.z-P.z),x=P.x+Math.sin(a)*1.8,z=P.z+Math.cos(a)*1.8;if(!blocked(x,z,0.2))flyTo(x,z,surfaceY(x,z),4)}}}
     if(I.stage==='first'&&I.firstGum&&P.grounded&&Math.hypot(P.x-I.firstGum.x,P.z-I.firstGum.z)<0.45)gotFirst();
     if(I.stage==='gum')gumFrame();
@@ -266,6 +282,8 @@ const INTRO=(()=>{
   // while hanging: the shoes sway under the knot; turning still works, walking and jumping do not
   I.holdStep=dt=>{
     if(I.lockInput&&state==='play'){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=0;lookPitch=0}
+    if(I.allow&&state==='play'){const A=I.allow;if(!A.F)inp.F=false;if(!A.B)inp.B=false;if(!A.L)inp.L=false;if(!A.R)inp.R=false;if(!A.J)inp.J=false;
+      if(!A.look){lookYaw=0;lookPitch=0}if(!A.map&&mapBox.classList.contains('big'))mapBox.classList.remove('big')}
     if(globalThis.P2&&P2.blockJump)inp.J=false;
     if(globalThis.DAY&&DAY.hold(dt))return true;
     if(!I.hold||state!=='play')return false;

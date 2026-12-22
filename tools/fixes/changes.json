@@ -1,5 +1,14 @@
 [
  {
+  "when": "Dec 22, 1:30 am",
+  "items": [
+   "Tighter controls lesson. When you drop from the wire you land facing the pigeon, and you can't look around or move until it talks.",
+   "\"Walk toward me\": only forward works. Get close and it stops you: \"Whoa! Too close. Back up a little, please.\" Now only backing up works.",
+   "Then \"Alright, let's see you jump\" (only jump), then turning (only left and right), then dragging the screen to look around, then the map. Full control after that.",
+   "The pigeon's lines in the lesson have no arrow button: you move on by doing the thing."
+  ]
+ },
+ {
   "when": "Dec 22, 1:00 am",
   "items": [
    "Tasks: the FTUE section now only shows while the first-time experience is running, and it ends when you wake up from the shoebox the first time.",
