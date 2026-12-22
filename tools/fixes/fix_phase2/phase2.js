@@ -65,7 +65,7 @@ const P2=(()=>{
     U.lines(["Here it is. Home sweet home.","Hmm. This place could use some fixing up.","Somebody left a pair of socks on the floor. Tap them if you want to try them on.","You'll need a mini fridge to store your soda and beef jerky."],()=>{
       ST.coinsOn=true;save();showCoins(true);
       U.lines(["You're gonna need some coin for all that. Keep your eyes open for ways to make money.","I dropped a few coins on my way over here. You can keep them if you find them."],()=>{
-        ST.stage='roam';ST.running=false;save();dropStartCoins();MH.toast("Look for the pigeon's coins outside");
+        U.lines(["But first, you look worn out.","See that shoebox? Hop in."],()=>{ST.stage='bed';ST.running=false;save()});
       },true);
     });
   }
@@ -77,7 +77,7 @@ const P2=(()=>{
     if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
     if(!inHome()&&ST.running&&ST.stage==='home'){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
-  ST.reset=()=>{MH.save('p2startCoins',false);for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
+  ST.reset=()=>{if(globalThis.DAY)DAY.reset();MH.save('p2startCoins',false);for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
   ST.skipHome=()=>{INTRO.skip();ST.reset();if(INTERIOR.on)ST.afterIntro();else{enterHome();setTimeout(()=>ST.afterIntro(),1400)}};
   // ================= PART 2: the pizza place and the scooter test =================
   // the pizza place: the shop on 7th Ave between Montgomery Pl and 1st St (an existing shop drawing); the boss stands at its door
@@ -382,11 +382,13 @@ const P2=(()=>{
       const c2=document.createElement('span');c2.className='chip';c2.style.flex='none';c2.textContent=OWN.fridge?'done':'saving';c2.style.background=OWN.fridge?'#8fc9ea':'#fcfaf4';r2.appendChild(c2);panel.appendChild(r2)}};
   ST.testButtons=row=>{
     const mk=(t,f)=>{const b=document.createElement('button');b.className='go';b.textContent=t;b.style.marginRight='8px';b.onclick=()=>{tasksPanel.style.display='none';f()};row.insertBefore(b,row.lastChild)};
+    if(globalThis.DAY)DAY.testButtons(mk);
     if(!['hire','test','hired'].includes(ST.stage))mk('Skip to home',()=>ST.skipHome());
     if(ST.stage!=='test')mk('Skip to the job',()=>ST.skipToJob());
     if(ST.stage==='hire')mk('Pass the test',()=>{ST.stage='hired';save();MH.toast('Hired (test button)')});
     if(ST.coinsOn)mk('Give $50',()=>ST.addCoins(50));
   };
+  ST.dropStartCoins=dropStartCoins;ST.saveStage=save;
   showCoins();
   return ST;
 })();

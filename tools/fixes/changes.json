@@ -1,5 +1,17 @@
 [
  {
+  "when": "Dec 21, 10:30 pm",
+  "items": [
+   "Day and night: a day now lasts about 10 minutes, from 7 am to 1 am. Evening turns orange, then the town goes blue and dark. A clock under the map shows the time and the day.",
+   "First night: after the pigeon's home talk it says you look worn out and tells you to hop in the shoebox. Walk in: \"Nice fit. Sweet dreams.\" The screen fades and you wake up on Day 1. The pigeon's coins are outside.",
+   "Getting tired: at 8 pm one lace comes untied and trails behind you, and now and then you trip. At 11 pm both laces are untied, you trip more and walk a bit slower.",
+   "Walk into the shoebox any time to sleep until morning (laces tied again).",
+   "Stay out past 1 am and you fall asleep where you are. You wake up hanging from the nearest wire. The pigeon flies in, frees you, and asks $1 for the coin it dropped on the way. No coin? It grumbles and lets it slide.",
+   "Test buttons in Tasks: Set 7:55 pm, Set 10:55 pm, Set 12:58 am.",
+   "Placeholder art: the night tint, the clock, the trailing laces, and the extra wires and poles."
+  ]
+ },
+ {
   "when": "Dec 21, 9:00 pm",
   "items": [
    "Reworked start of phase 2. The treehouse now holds just a shoebox bed (and the window with the pigeon, and the pale poster patch). A random pair of socks lies on the floor: tap them to swap with the pair you're wearing.",

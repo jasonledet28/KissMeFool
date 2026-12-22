@@ -40,6 +40,6 @@
     g.fillStyle='#c25b4a';g.fillRect(o.X(0.5),o.Y(0.85),o.X(1.4)-o.X(0.5),o.Y(0.5)-o.Y(0.85));
     for(let x=0.6;x<1.4;x+=0.18){g.fillStyle='#f5efe0';g.fillRect(o.X(x),o.Y(0.85),0.07*110,o.Y(0.5)-o.Y(0.85))}
     ink([[0.5,0.5],[0.5,0.85],[1.4,0.85],[1.4,0.5]],4);g.font='bold 18px Georgia, serif';g.fillStyle='#1a1a1a';g.fillText('SHOES',o.X(0.15),o.Y(0.2))}),[-1.9,0.45,-d/2+0.6],0);
-  R.blocks.push([-2.95,-d/2,-0.85,-d/2+0.95]);R.bed=[-1.9,-d/2+1.2];
+  R.bed=[-1.9,-d/2+1.2];
   R.api=api;if(globalThis.P2&&P2.decorate)P2.decorate(R);   // what you've bought for the place
   }},

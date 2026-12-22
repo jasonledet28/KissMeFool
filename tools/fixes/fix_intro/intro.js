@@ -70,7 +70,7 @@ const INTRO=(()=>{
   // ---- the pigeon: one of the town's pigeons, taken over by the story while it runs ----
   const B=pigeons.find(b=>!b.bh)||pigeons[0];B.guide=false;
   const G={x:0,z:0,y:0,fly:false,tx:null,speed:4,onArrive:null,face:null};
-  I.bird=G;
+  I.bird=G;I.B=B;
   function flyTo(x,z,y,speed,fn){G.tx=[x,z,y];G.speed=speed||4;G.fly=true;G.onArrive=fn||null}
   function place(x,z,y){G.x=x;G.z=z;G.y=y;G.tx=null;G.fly=false}
   globalThis.guideBirdFrame=(b,dt)=>{
@@ -267,6 +267,7 @@ const INTRO=(()=>{
   I.holdStep=dt=>{
     if(I.lockInput&&state==='play'){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=0;lookPitch=0}
     if(globalThis.P2&&P2.blockJump)inp.J=false;
+    if(globalThis.DAY&&DAY.hold(dt))return true;
     if(!I.hold||state!=='play')return false;
     I.swing+=dt;P.yaw=-Math.PI/2;
     P.x=W.x+Math.sin(I.swing*1.3)*0.05;P.z=W.zc+Math.sin(I.swing*0.9)*0.04;P.y=W.y(W.zc)-0.95;P.vy=0;P.grounded=false;inp.J=false;
