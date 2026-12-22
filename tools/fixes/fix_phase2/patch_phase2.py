@@ -19,6 +19,10 @@ rep('  const GUM={n:8};','  const GUM={n:8};globalThis.GUM_STATE=GUM;')
 # the map arrow that is you: smaller, filled with the colour of your socks (owner, 21 Dec 2026)
 rep("hc.beginPath();hc.moveTo(px+dx*24*HS,pz+dz*24*HS);hc.lineTo(px-dx*9*HS+sx*11*HS,pz-dz*9*HS+sz*11*HS);hc.lineTo(px-dx*9*HS-sx*11*HS,pz-dz*9*HS-sz*11*HS);hc.closePath();\n  hc.fillStyle='#1a1a1a';hc.fill();hc.strokeStyle='#f3eee4';hc.lineWidth=1.5*HS;hc.lineJoin='round';hc.stroke();",
  "hc.beginPath();hc.moveTo(px+dx*14*HS,pz+dz*14*HS);hc.lineTo(px-dx*5*HS+sx*7*HS,pz-dz*5*HS+sz*7*HS);hc.lineTo(px-dx*5*HS-sx*7*HS,pz-dz*5*HS-sz*7*HS);hc.closePath();\n  {const SC={stripes:'#c25b4a',dots:'#4f6fa0',checks:'#f29cc0',limechecks:'#a6d83a',none:'#f5efe0'},k=(globalThis.WARDROBE&&WARDROBE.socks)||'none';\n   let f=SC[k]||'#f5efe0';if(k==='rainbow'){f=hc.createLinearGradient(px-sx*7*HS,pz-sz*7*HS,px+sx*7*HS,pz+sz*7*HS);['#c25b4a','#f3a65c','#f2d35c','#9fd18a','#8fc9ea','#c7a6e8'].forEach((c,i)=>f.addColorStop(i/5,c))}\n   hc.fillStyle=f;hc.fill();hc.strokeStyle='#1a1a1a';hc.lineWidth=2*HS;hc.lineJoin='round';hc.stroke()}")
+# map marks: no text, just a round badge with a bigger icon (owner, 21 Dec 2026)
+rep("const tw=g.measureText(mk.label).width, iw=16*k, pad=5*k, w=iw+tw+pad*3, h=20*k, x0=x-w/2, y0=y-h/2;\n  g.fillStyle='#fcfaf4';g.strokeStyle='#1a1a1a';g.lineWidth=2*k;g.beginPath();\n  if(g.roundRect)g.roundRect(x0,y0,w,h,6*k);else g.rect(x0,y0,w,h);g.fill();g.stroke();\n  const ix=x0+pad, iy=y0+3*k, s=14*k;",
+ "const s=22*k, R=s*0.78;\n  g.fillStyle='#fcfaf4';g.strokeStyle='#1a1a1a';g.lineWidth=2*k;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.stroke();\n  const ix=x-s/2, iy=y-s/2;")
+rep("  g.fillStyle='#1a1a1a';g.textBaseline='middle';g.fillText(mk.label,x0+pad*2+iw,y0+h/2+0.5*k);\n  g.restore();","  g.restore();")
 JS=open('/tmp/map/fix_phase2/phase2.js').read()+'\n'+open('/tmp/map/fix_phase2/day.js').read()+'\n'+open('/tmp/map/fix_phase2/weather.js').read()+'\n'+open('/tmp/map/fix_phase2/story.js').read()
 rep("\ninitOcclusion();\nreset();\nshowTitle();","\n"+JS+"\ninitOcclusion();\nreset();\nshowTitle();")
 open(dst,'w').write(s)

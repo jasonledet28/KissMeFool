@@ -1,5 +1,11 @@
 [
  {
+  "when": "Dec 22, 2:30 am",
+  "items": [
+   "Map: places show as round icons with no text (home, school, pigeon, shops, subway and the rest), and the icons are bigger."
+  ]
+ },
+ {
   "when": "Dec 22, 2:00 am",
   "items": [
    "New font: all the game's text now uses Nunito, a rounded sans-serif (talk box, Tasks, shops, signs and posters).",
