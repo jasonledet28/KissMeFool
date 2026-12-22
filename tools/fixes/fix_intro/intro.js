@@ -20,7 +20,8 @@ const INTRO=(()=>{
 #gumCount.flash{animation:gumFlash .5s ease-out}
 @keyframes gumFlash{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 /* the universal talk bubble (owner, 21 Dec 2026): the cloud bubble, blackish with off-white type, no tick lines around it */
-#introBox{background:none!important;border-radius:0!important;padding:24px 32px 40px!important;animation:bubbleBob 1.8s ease-in-out infinite}
+#introBox{background:none!important;border-radius:0!important;padding:24px 32px 40px!important}
+#bubble:not(.open){animation:none!important}   /* no bobbing: too hard to read (owner) */
 #introBox .cloud{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0;filter:url(#bubBoil)}
 #introBox .cloud path{fill:#1f1d1b;stroke:#1a1a1a;stroke-width:3;stroke-linejoin:round}
 #introBox .in{position:relative;z-index:1}
@@ -191,8 +192,8 @@ const INTRO=(()=>{
     W.laces.forEach(l=>l.visible=true);
     I.lockInput=true;I.cam={mode:'intro',t:0,last:performance.now()};I.birdCalled=false;
     I.callBird=()=>{if(I.stage!=='hang')return;flyTo(W.x,W.zc-0.75,W.y(W.zc-0.75),6.5,()=>{
-      lines(["Hello! Funny place to find a pair of shoes.","You don't look my size... or style. JK.","I can help you down. But you need to pinky promise to help me when you are down."],
-        ()=>say("You promise?",()=>{say("Great!",null,{noBtn:true});
+      lines(["Oooo, funny place for a pair of shoes.","You don't look my size... or style.","Want me to help you down?","Ok. But first I need a pinky promise."],
+        ()=>say("Promise you'll help me when you're down?",()=>{hush();
           flyTo(W.x,W.zc-0.12,W.y(W.zc)+0.02,2,()=>{G.hop=0.9;setTimeout(drop,900)})},{check:true}))})};
   }
   // the drop: you land facing the spot where the pigeon lands, straight ahead on the sidewalk, and can't do anything until it talks
@@ -213,22 +214,21 @@ const INTRO=(()=>{
     I.lookMark=()=>{if(I.allow&&I.allow.look)looked=true};
     const nb={noBtn:true};
     I.allow={F:true};
-    task("Walk toward me. Press the up arrow, or W. On a phone, use the up button.","Walk forward.",()=>d()<1.15,()=>{
+    task("Now walk towards me.","Up arrow or W. On a phone, the up button.",()=>d()<1.15,()=>{
      I.allow={B:true};
-     task("Whoa! Too close. Back up a little, please. Down arrow, or S.","Back up.",()=>d()>2.3,()=>{
+     task("OK OK! Too close. Back up please.","Down arrow or S.",()=>d()>2.3,()=>{
       I.allow={J:true};
-      task("Alright, let's see you jump. Press Space, or the jump button.","Jump.",()=>landed,()=>{
-       I.allow={L:true,R:true};
-       task("Nice hop! Now turn. Left and right arrows, or A and D.","Turn around.",()=>turned>2.6,()=>{
-        I.allow={L:true,R:true,look:true};
-        task("Now drag the screen to look around.","Look around.",()=>looked,()=>{
-         I.allow={look:true,map:true};
-         task("Tap the map in the corner to see where you are. Tap the X to close it.","Open the map.",()=>mapped&&!mapBox.classList.contains('big'),()=>{
-          I.allow=null;I.watch=null;problem()},nb)},nb)},nb)},nb)},nb)},nb);
+      task("Let me see you jump.","Space, or the jump button.",()=>landed,()=>{
+       I.allow={L:true,R:true,look:true};
+       task("Nice air! Now take a look around.","Left and right arrows to turn, or drag the screen.",()=>turned>2.6||looked,()=>{
+        I.allow={look:true,map:true};
+        const mapWatch=I.watch;I.watch=()=>{mapWatch();if(mapBox.classList.contains('big'))box.style.display='none'};   /* the bubble steps aside while the map is open */
+        task("Tap the map in the upper corner.","",()=>mapped&&!mapBox.classList.contains('big'),()=>{
+         I.allow=null;I.watch=null;problem()},nb)},nb)},nb)},nb)},nb);
   }
   function problem(){
     I.stage='problem';save();
-    lines(["Okay. Now about that pinky promise.","I'm not good at building. My nest won't stick together.","Chewed bubble gum sticks to anything. If you bring me 25 pieces, I can fix it."],()=>{
+    lines(["OK. Time to pay the pinky promise.","I'm not good at building. My nest won't stick together.","Chewed bubble gum sticks to anything. If you bring me 25 pieces, I can fix it."],()=>{
       const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let gx=P.x+fx*1.6,gz=P.z+fz*1.6;
       if(blocked(gx,gz,0.3)||isRoad(gx,gz)){gx=P.x;gz=P.z+(P.z>W.zc?0.9:-0.9)}
       I.firstGum={x:gx,z:gz,m:gumMound(gx,gz,0.4)};I.mark=MH.marker(gx,gz);

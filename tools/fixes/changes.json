@@ -1,5 +1,14 @@
 [
  {
+  "when": "Dec 22, 12:30 am",
+  "items": [
+   "New opening lines: \"Oooo, funny place for a pair of shoes.\" \"You don't look my size... or style.\" \"Want me to help you down?\" \"Ok. But first I need a pinky promise.\" \"Promise you'll help me when you're down?\" (check), then the bird lets you down.",
+   "New lesson lines: \"Now walk towards me.\" \"OK OK! Too close. Back up please.\" \"Let me see you jump.\" \"Nice air! Now take a look around.\" (turn or drag) \"Tap the map in the upper corner.\" The bubble goes away while the map is open, and when you close it: \"OK. Time to pay the pinky promise.\"",
+   "The small grey hint under each lesson line shows the keys (or buttons) to use.",
+   "Talk bubbles no longer bob up and down (easier to read). The outline still wiggles."
+  ]
+ },
+ {
   "when": "Dec 22, 12:15 am",
   "items": [
    "Talk bubble buttons: round white buttons with black icons at the bottom right of the bubble. A check for yes, an X for no or close (the X moved down from the top corner). The pigeon's arrow and check buttons are white now too.",
