@@ -1,5 +1,14 @@
 [
  {
+  "when": "Dec 22, 1:30 am",
+  "items": [
+   "The avenues open up: four of the long 8th Ave fronts now have gaps. A construction site behind a plywood fence (its sign says COMING SOON: SLOPE MINI GOLF, with a digger, dirt piles, pipes, a porta-potty and scaffolding inside), a playground with an iron fence (swings, a slide, a spring rider, a bench, a rubber play surface), an empty lot behind a chain-link fence (weeds, tires, an old mattress, NO DUMPING), and a community garden with a picket fence (raised beds and sunflowers).",
+   "Where they are: the construction site is on 8th Ave between Montgomery Pl and 1st St (west side); the empty lot between Garfield Pl and Montgomery Pl (west side); the playground between 2nd and 3rd St (east side); the garden south of 3rd St (east side).",
+   "Removed the little box under the counters that listed your things (medals and so on), and the DEBUG label at the bottom. Clicking the map no longer teleports you.",
+   "Placeholder art: everything in the four new spaces."
+  ]
+ },
+ {
   "when": "Dec 22, 12:50 am",
   "items": [
    "On the wire, after \"Want me to help you down?\": \"Ok... but...\", \"Pinky promise to help me if I help you.\" (check), \"Ok...\", then the pigeon gets you down.",

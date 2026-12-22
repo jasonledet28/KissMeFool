@@ -5,6 +5,7 @@
 // PLACEHOLDER art: the night tint, the clock, the trailing laces, the extra wires and poles.
 const DAY=(()=>{
   const D={};
+  try{debugLabel.style.display='none'}catch(e){}   /* the DEBUG label is gone (owner, 22 Dec 2026) */
   const MORNING=7*60, EVE1=20*60, EVE2=23*60, SLEEP=25*60;   // minutes from midnight; past 24:00 is the small hours
   const RATE=(SLEEP-MORNING)/600;                            // 18 game hours in 10 real minutes
   const sv=MH.load('day',null)||{};

@@ -77,6 +77,7 @@ python3 /tmp/map/fix_furnrock/patch_furnrock.py $N/m72.html $N/m72.html >/dev/nu
 python3 /tmp/map/fix_noshoreline/patch_noshoreline.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_intro/patch_intro.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_lookwalk/patch_lookwalk.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_lots/patch_lots.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_phase2/patch_phase2.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/agent_chars/chars/build_chars.py $N/m72.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null
