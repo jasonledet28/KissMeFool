@@ -2,7 +2,8 @@
 # rebuild the template chain m24 -> m29 and the page. usage: chain.sh OUTDIR
 set -e
 N=/tmp/map/publish/next
-(cd /tmp/map/agent_rig_more && python3 -I tools/build_more.py >/dev/null 2>&1 || true; python3 patch_rig_more.py $N/m24.html $N/m25.html >/dev/null)
+python3 /tmp/map/fix_blocklen/patch_blocklen.py $N/m24.html $N/m24s.html >/dev/null
+(cd /tmp/map/agent_rig_more && python3 -I tools/build_more.py >/dev/null 2>&1 || true; python3 patch_rig_more.py $N/m24s.html $N/m25.html >/dev/null)
 (cd /tmp/map/agent_birds_game && python3 patch_birds.py $N/m25.html $N/m26.html >/dev/null)
 python3 /tmp/map/fix_ppf/patch_ppf.py $N/m26.html $N/m27.html >/dev/null
 (cd /tmp/map/agent_bird_behave && python3 patch_behave.py $N/m27.html $N/m28.html >/dev/null)
@@ -57,6 +58,26 @@ python3 /tmp/map/fix_m_jobs/patch.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_m_phys/patch.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_m_clean/patch.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/fix_grass/patch_grass.py $N/m72.html $N/m72.html >/dev/null
-python3 /tmp/map/fix_parkfields/patch_parkfields.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_parkfields/patch_parkfields.py $N/m72.html $N/m72.html
+python3 /tmp/map/fix_ballchalk/patch_ballchalk.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_water/patch_water.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_swjoints/patch_swjoints.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_edgegrass/patch_edgegrass.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_boardwalk/patch_boardwalk.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_westwater/patch_westwater.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_noboil/patch_noboil.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_nogrey/patch_nogrey.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_floatgraf/apply_bake.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_floatgraf/patch_floatgraf.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_chalkshift/apply.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_talkwalk/patch_talkwalk.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_cloud3d/patch_cloud3d.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_poles3d/patch_poles3d.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_furnrock/patch_furnrock.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_noshoreline/patch_noshoreline.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_intro/patch_intro.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_lookwalk/patch_lookwalk.py $N/m72.html $N/m72.html >/dev/null
+python3 /tmp/map/fix_phase2/patch_phase2.py $N/m72.html $N/m72.html >/dev/null
 python3 /tmp/map/agent_chars/chars/build_chars.py $N/m72.html "$1" /tmp/map/build_data_chars | tail -1
 python3 /tmp/map/fix_news/patch_news.py "$1/park_index.html" >/dev/null
+python3 /tmp/map/fix_font/patch_font.py "$1/park_index.html"

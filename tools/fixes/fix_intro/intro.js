@@ -329,7 +329,8 @@ const INTRO=(()=>{
   I.drawMap=()=>{
     if(globalThis.P2&&P2.drawMap)P2.drawMap();
     if(['gum','first'].includes(I.stage)){hc.fillStyle='#ff4fa3';hc.strokeStyle=INK;hc.lineWidth=1.2*HS;
-      for(const g of I.gum){hc.beginPath();hc.arc(hudX(g.x),hudZ(g.z),3*HS,0,TAU);hc.fill();hc.stroke()}}
+      for(const g of I.gum){hc.beginPath();hc.arc(hudX(g.x),hudZ(g.z),3*HS,0,TAU);hc.fill();hc.stroke()}
+      if(I.firstGum){hc.beginPath();hc.arc(hudX(I.firstGum.x),hudZ(I.firstGum.z),3*HS,0,TAU);hc.fill();hc.stroke()}}   /* the first piece shows too */
     if(['gum','handoff','follow','first','problem','controls'].includes(I.stage)&&B.guide)drawMapMark({x:G.x,z:G.z,label:'Pigeon',icon:'pigeon'});
   };
   // the map: a tap on Home takes you home, once the treehouse is yours

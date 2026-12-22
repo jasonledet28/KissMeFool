@@ -1,5 +1,13 @@
 [
  {
+  "when": "Dec 22, 2:00 am",
+  "items": [
+   "New font: all the game's text now uses Nunito, a rounded sans-serif (talk box, Tasks, shops, signs and posters).",
+   "Map: the first piece of gum the pigeon points out now shows as a pink dot too. The rest of the gum dots show during the gum hunt as before.",
+   "Map: the arrow that shows you is smaller and filled with the colour of your socks (cream with no socks)."
+  ]
+ },
+ {
   "when": "Dec 22, 1:30 am",
   "items": [
    "Tighter controls lesson. When you drop from the wire you land facing the pigeon, and you can't look around or move until it talks.",
