@@ -16,7 +16,7 @@ const LOTFILL=(()=>{
     return {depth,w,W,y,ry:G.nx>0?Math.PI/2:-Math.PI/2}}
   // the ground: a sheet that follows the slope
   function ground(grp,G,fr,t,rep){const g=new THREE.PlaneGeometry(fr.depth,fr.w,12,12);g.rotateX(-Math.PI/2);const p=g.attributes.position;
-    for(let i=0;i<p.count;i++){const x=(G.x0+G.x1)/2+p.getX(i),z=(G.z0+G.z1)/2+p.getZ(i);p.setY(i,H(x,z)+0.035)}g.computeBoundingSphere();
+    for(let i=0;i<p.count;i++){const x=(G.x0+G.x1)/2+p.getX(i),z=(G.z0+G.z1)/2+p.getZ(i);p.setY(i,H(x,z)+0.09)}g.computeBoundingSphere();
     if(rep){t.repeat.set(fr.depth/rep,fr.w/rep)}
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.position.set((G.x0+G.x1)/2,0,(G.z0+G.z1)/2);add(grp,m)}
   // a fence along the front, with an optional gate gap in the middle; solids for the panels

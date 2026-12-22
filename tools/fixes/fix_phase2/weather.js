@@ -13,9 +13,9 @@ const WEATHER=(()=>{
   function rainyDay(day){const b=Math.floor((day-1)/12);if(!rainCache[b]){const r=seeded(b*7919+13);const n=1+Math.floor(r()*3),set=new Set();
       let g=0;while(set.size<n&&g++<50){const k=Math.floor(r()*12);if(b===0&&k===0)continue;set.add(b*12+k+1)}rainCache[b]=set}
     return rainCache[b].has(day)}
-  W.raining=()=>{if(!DAY.started)return false;if(W.force!==null)return W.force;return rainyDay(DAY.day)};
+  W.raining=()=>{if(!DAY.started)return false;if(W.after)return false;if(W.force!==null)return W.force;return rainyDay(DAY.day)};
   // how wet the streets are: 1 while it rains, drying through the next morning
-  W.wet=()=>{if(!DAY.started)return 0;if(W.raining())return 1;if(W.force===false)return 0;if(rainyDay(DAY.day-1)&&DAY.t<12*60)return Math.max(0,1-(DAY.t-7*60)/(5*60));return 0};
+  W.wet=()=>{if(!DAY.started)return 0;if(W.after)return 0.8;if(W.raining())return 1;if(W.force===false)return 0;if(rainyDay(DAY.day-1)&&DAY.t<12*60)return Math.max(0,1-(DAY.t-7*60)/(5*60));return 0};
   // ---- rain streaks: a sketchy 2D layer over the picture, under the HUD ----
   const rc=document.createElement('canvas');rc.id='rainLayer';rc.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none';
   (document.getElementById('dayTint')||renderer.domElement).after(rc);
@@ -135,15 +135,84 @@ const WEATHER=(()=>{
       e.s.position.set(e.p.m.position.x-rx*0.55,e.p.m.position.y+1.05+e.t*0.15,e.p.m.position.z-rz*0.55)}e.s.material.opacity=Math.min(1,(1.6-e.t)*2);if(e.t>1.6){scene.remove(e.s);EW.splice(i,1)}}
     // landing in a puddle, or walking into the water
     const air=!P.grounded;
-    if(on&&!INTERIOR.on&&wasAir&&!air&&wet>0.02){for(const q of PUDDLES){if(Math.hypot(P.x-q.x,P.z-q.z)<q.r*(0.35+0.65*wet)+0.12){splash(P.x,P.z);
+    if(on&&!INTERIOR.on&&wasAir&&!air&&wet>0.02){for(const q of PUDDLES){if(Math.hypot(P.x-q.x,P.z-q.z)<q.r*(0.35+0.65*wet)+0.12){splash(P.x,P.z);W.goal&&W.goal('splash');
       if(!W._splashTold){W._splashTold=true;if(dirty<0)MH.toast('Splash!')}if(dirty>=0)W.clean();break}}}
     if(dirty>=0&&on&&typeof inWater==='function'&&inWater(P.x,P.z)){W.clean()}
     wasAir=air;
     splashFrame(dt);
   });
-  W.reset=()=>{W.force=null;setDirty(-1);pv.day=-1;pv.gone=[];MH.save('poopDay',pv);pileDay=-1;toldFirst=false;MH.save('poopTold',false)};
+
+  // ================= RAIN EXTRAS AND WATER (overnight, 22 Dec 2026) =================
+  // Owner said yes to: worms and snails on wet sidewalks, a rainbow after the rain, a puddle-jumping goal; and more water to wash
+  // poop off: playground sprinklers and water fountains. PLACEHOLDER art: worms, snails, rainbow, sprinkler, fountains.
+  const RG=MH.load('rainGoals',{splash:0,worms:0,snails:0,rainbow:0,paid:{}});const saveRG=()=>MH.save('rainGoals',RG);
+  const GOALS=[{k:'splash',n:10,name:'Puddle jumper',desc:'Splash in 10 puddles',pay:5},{k:'worms',n:5,name:'Worm helper',desc:'Help 5 worms off the sidewalk',pay:3},
+    {k:'snails',n:3,name:'Snail spotter',desc:'Spot 3 snails',pay:2},{k:'rainbow',n:1,name:'Rainbow',desc:'See a rainbow after the rain',pay:2}];
+  function goal(k){RG[k]=(RG[k]||0)+1;saveRG();const G=GOALS.find(g=>g.k===k);if(G&&RG[k]===G.n&&!RG.paid[k]){RG.paid[k]=true;saveRG();P2.addCoins(G.pay);MH.toast(G.name+'! +$'+G.pay)}}
+  W.goal=goal;
+  // worms and snails
+  const wormTex=tex(96,48,(g)=>{g.strokeStyle='#1a1a1a';g.lineWidth=12;g.lineCap='round';g.beginPath();g.moveTo(10,30);g.bezierCurveTo(30,8,50,44,86,20);g.stroke();g.strokeStyle='#e8939a';g.lineWidth=7;g.stroke();
+    g.fillStyle='#1a1a1a';g.beginPath();g.arc(84,20,2,0,7);g.fill()});
+  const snailTex=tex(96,80,(g)=>{g.fillStyle='#d9c7a6';g.strokeStyle='#1a1a1a';g.lineWidth=4;g.beginPath();g.moveTo(8,66);g.quadraticCurveTo(50,72,90,64);g.quadraticCurveTo(92,54,80,52);g.lineTo(20,56);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(82,52);g.lineTo(86,34);g.moveTo(76,52);g.lineTo(76,36);g.stroke();g.fillStyle='#b5774a';g.beginPath();g.arc(44,40,24,0,7);g.fill();g.stroke();
+    g.beginPath();for(let a=0;a<12;a+=0.2){const r=20-a*1.5;if(r<2)break;g.lineTo(44+Math.cos(a)*r,40+Math.sin(a)*r)}g.stroke()});
+  const CRIT=[];let critT=0;
+  const critSpots=MH.sidewalkSpots(400,909);
+  function critFrame(dt,wet){
+    // while it's wet, keep a few worms and snails near you on the sidewalks; they go when it dries
+    if(wet<0.2||INTERIOR.on){for(const c of CRIT)scene.remove(c.s);CRIT.length=0;return}
+    critT-=dt;if(critT<=0&&CRIT.length<10){critT=1.5;const near=critSpots.filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>6&&d<28});
+      if(near.length){const [x,z]=near[Math.floor(Math.random()*near.length)];const snail=Math.random()<0.3;
+        const s=new THREE.Sprite(new THREE.SpriteMaterial({map:snail?snailTex:wormTex,transparent:true,alphaTest:0.2}));s.scale.set(snail?0.3:0.34,snail?0.25:0.17,1);s.position.set(x,surfaceY(x,z)+0.1,z);s.userData.seeFlat=true;scene.add(s);
+        CRIT.push({s,x,z,snail,t:Math.random()*6,gone:0})}}
+    for(let i=CRIT.length-1;i>=0;i--){const c=CRIT[i];c.t+=dt;
+      if(c.gone){c.gone-=dt;c.s.material.opacity=Math.max(0,c.gone/0.6);c.s.position.y+=dt*0.1;if(c.gone<=0){scene.remove(c.s);CRIT.splice(i,1)}continue}
+      if(!c.snail)c.s.scale.x=0.34*(1+0.12*Math.sin(c.t*6));
+      const d=Math.hypot(P.x-c.x,P.z-c.z);
+      if(d<0.9){c.gone=0.6;c.s.material.transparent=true;
+        if(c.snail){goal('snails');MH.toast('A snail! ('+Math.min(RG.snails,3)+' of 3)')}else{goal('worms');MH.toast('You help a worm off the sidewalk. ('+Math.min(RG.worms,5)+' of 5)')}}
+      else if(d>40){scene.remove(c.s);CRIT.splice(i,1)}}
+  }
+  // the rainbow: over the park in the east, the morning after a rainy day while the streets dry
+  const rbTex=tex(512,256,(g,w,h)=>{const cols=['#c25b4a','#f3a65c','#f2d35c','#9fd18a','#8fc9ea','#8f86d6'];for(let i=0;i<cols.length;i++){g.strokeStyle=cols[i];g.globalAlpha=0.55;g.lineWidth=14;g.beginPath();g.arc(w/2,h,h-14-i*14,Math.PI,0);g.stroke()}});
+  const rainbow=new THREE.Mesh(new THREE.PlaneGeometry(110,55),new THREE.MeshBasicMaterial({map:rbTex,transparent:true,depthWrite:false,fog:false}));rainbow.visible=false;rainbow.renderOrder=-1;scene.add(rainbow);
+  let rbSeen=false;const _f=new THREE.Vector3();
+  function rainbowFrame(){const after=DAY.started&&!W.raining()&&W.wet()>0.05&&!INTERIOR.on;rainbow.visible=after;
+    if(!after)return;rainbow.position.set(cam.position.x+95,cam.position.y+14,cam.position.z-10);rainbow.lookAt(cam.position.x,cam.position.y+14,cam.position.z-10);
+    if(!rbSeen){cam.getWorldDirection(_f);if(_f.x>0.75){rbSeen=true;goal('rainbow');MH.toast('A rainbow!')}}}
+  // water: puddles are above; these wash poop off too (walk into them)
+  const WATER=[];W.addWater=(x,z,r,what)=>WATER.push({x,z,r,what});
+  const dropT=tex(24,24,(g)=>{g.fillStyle='#9fc6e8';g.beginPath();g.arc(12,12,8,0,7);g.fill()});
+  const SPR=[];
+  function sprinklerAt(x,z){const y=surfaceY(x,z);const post=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,0.5,10),new THREE.MeshBasicMaterial({color:0x4f6fa0}));post.position.set(x,y+0.25,z);post.userData.seeFlat=true;scene.add(post);
+    const pad=new THREE.Mesh(new THREE.CircleGeometry(1.4,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x9fc6e8,transparent:true,opacity:0.45,depthWrite:false}));pad.position.set(x,y+0.045,z);scene.add(pad);
+    const drops=[];for(let i=0;i<24;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dropT,transparent:true}));s.scale.set(0.07,0.07,1);scene.add(s);drops.push({s,t:i/24*1.2,a:i*2.39})}
+    SPR.push({x,z,y,drops});W.addWater(x,z,1.3,'sprinkler')}
+  function fountainAt(x,z){const y=surfaceY(x,z);const M_=c=>new THREE.MeshBasicMaterial({color:c}),ink=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    const g=new THREE.Group();const col=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.24,0.9,12),M_(0x6f8f6a));col.position.y=0.45;const bowl=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.22,0.16,14),M_(0x8aa98a));bowl.position.y=0.95;
+    for(const m of [col,bowl]){g.add(m);const o=new THREE.Mesh(m.geometry,ink);o.position.copy(m.position);o.scale.setScalar(1.08);g.add(o)}
+    const arc=new THREE.Sprite(new THREE.SpriteMaterial({map:dropT,transparent:true}));arc.scale.set(0.06,0.06,1);arc.position.set(0.08,1.12,0);g.add(arc);
+    g.position.set(x,y,z);g.traverse(o=>o.userData.seeFlat=true);scene.add(g);solids.push({x,z,hx:0.25,hz:0.25});W.addWater(x,z,0.9,'fountain')}
+  // where they go: a sprinkler and a fountain in the playground, a fountain in the garden, two fountains in the park near home
+  {const gaps=(globalThis.GAPS||[]);const inGap=(G,u,v)=>[G.front-G.nx*v,G.z0+u];
+    const pg=gaps.find(g=>g.kind==='play');if(pg){const w=pg.z1-pg.z0,dep=pg.x1-pg.x0;const [sx,sz]=inGap(pg,w*0.5,dep*0.32);sprinklerAt(sx,sz);const [fx,fz]=inGap(pg,w*0.12,dep*0.25);fountainAt(fx,fz)}
+    const gd=gaps.find(g=>g.kind==='garden');if(gd){const w=gd.z1-gd.z0;const [fx,fz]=inGap(gd,w*0.5,1.2);fountainAt(fx,fz)}
+    if(typeof TREEHOUSE!=='undefined'&&TREEHOUSE.pit){const [tx,tz]=TREEHOUSE.pit;let n=0;
+      for(const [dx,dz] of [[-5,4],[-5,-4],[-8,0],[4,6],[4,-6],[-10,6]]){if(n>=2)break;const x=tx+dx,z=tz+dz;if(!blocked(x,z,0.5)&&!inWater(x,z)){fountainAt(x,z);n++}}}}
+  function waterFrame(dt){const tt=performance.now()/1000;
+    for(const S of SPR){const near=Math.hypot(P.x-S.x,P.z-S.z)<35&&!INTERIOR.on;for(const d of S.drops){d.s.visible=near;if(!near)continue;const k=((tt+d.t)%1.2)/1.2,r=0.2+k*1.2;d.s.position.set(S.x+Math.cos(d.a+tt*0.6)*r,S.y+0.5+Math.sin(k*Math.PI)*0.9,S.z+Math.sin(d.a+tt*0.6)*r)}}
+    if(dirty>=0&&!INTERIOR.on)for(const w of WATER){if(Math.hypot(P.x-w.x,P.z-w.z)<w.r){W.clean();if(w.what==='fountain')MH.toast('You rinse your shoes in the fountain.');else MH.toast('The sprinkler washes your shoes clean.');break}}}
+  MISSIONS.stepHooks.push(dt=>{if(state!=='play'||!DAY.started)return;const wet=W.wet();critFrame(dt,wet);rainbowFrame();waterFrame(dt)});
+  // Tasks: a Rainy day row
+  {const oldTop=P2.tasksTop;P2.tasksTop=panel=>{oldTop&&oldTop(panel);if(!DAY.started)return;
+    const g=document.createElement('h3');g.textContent='Rainy day';panel.appendChild(g);
+    for(const G of GOALS){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=G.name;const sm=document.createElement('small');
+      sm.textContent=G.desc+' · '+Math.min(RG[G.k]||0,G.n)+' of '+G.n+' · reward $'+G.pay;sp.appendChild(sm);r.appendChild(sp);
+      const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';const done=(RG[G.k]||0)>=G.n;ch.textContent=done?'done':'rain';ch.style.background=done?'#9fd18a':'#fcfaf4';r.appendChild(ch);panel.appendChild(r)}}}
+  W.reset=()=>{RG.splash=0;RG.worms=0;RG.snails=0;RG.rainbow=0;RG.paid={};saveRG();W.force=null;setDirty(-1);pv.day=-1;pv.gone=[];MH.save('poopDay',pv);pileDay=-1;toldFirst=false;MH.save('poopTold',false)};
   W.testButtons=mk=>{if(!DAY.started)return;
-    mk(W.raining()?'Stop the rain':'Make it rain',()=>{W.force=!W.raining()});
+    mk(W.raining()?'Stop the rain':'Make it rain',()=>{W.after=false;W.force=!W.raining()});
+    mk(W.after?'Dry the streets':'Morning after rain',()=>{W.after=!W.after;W.force=null});
     mk('Poop in front of me',()=>{const x=P.x-Math.sin(P.yaw)*1.2,z=P.z-Math.cos(P.yaw)*1.2;const g=new THREE.Group();g.add(new THREE.Mesh(poopGeo,poopM));const o=new THREE.Mesh(poopGeo,poopInk);o.scale.set(1.14,1.1,1.14);g.add(o);g.position.set(x,surfaceY(x,z),z);scene.add(g);PILES.push({i:-1,x,z,g,flies:[mkFly(),mkFly(),mkFly()],ph:0})});
     mk('Puddle in front of me',()=>{const x=P.x-Math.sin(P.yaw)*1.2,z=P.z-Math.cos(P.yaw)*1.2;const q=PUDDLES[0];q.x=x;q.z=z;q.m.position.set(x,surfaceY(x,z)+0.02,z);if(!W.wet())W.force=true});
   };
