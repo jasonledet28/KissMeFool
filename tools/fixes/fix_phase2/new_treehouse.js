@@ -1,5 +1,5 @@
   treehouse:{w:7,d:7,h:3.3,door:{side:'+x',c:0,hw:0.5},spawn:[0,1.2,0],build(R,api){const {PX,INK,rr,tex,planks,plane,card,group}=api;
-  // PHASE 2 (fix_phase2): the treehouse starts bare: a shoe rack, a set of drawers, and a lighter patch where a poster once hung
+  // PHASE 2 (fix_phase2): the treehouse starts bare: just a shoebox bed (owner, 21 Dec), and a lighter patch where a poster once hung
   const WALL='#d9b27a',WALL2='#b88a52',FLOOR='#c8995c',FLOOR2='#9b6a37';
   const {w,d,h}=R;
   plane(w,d,tex(w,d,o=>planks(o,FLOOR,FLOOR2,true)),[0,0,0],0,-Math.PI/2);                       // bare floorboards
@@ -34,16 +34,12 @@
     g.font='bold '+Math.round(0.2*PX)+'px Georgia, serif';g.textAlign='center';g.fillText('OUT',X(d/2),Y(2.3))});
   R.doorMesh=plane(d,h,doorT,[w/2,h/2,0],-Math.PI/2);
   plane(w,h,tex(w,h,o=>planks(o,WALL,WALL2,false)),[0,h/2,d/2],Math.PI);      // front wall (+z)
-  // a set of drawers against the back wall, left of the window; a sock peeks out of the top drawer
-  card(1.3,1.25,tex(1.3,1.25,o=>{const {g,box,X,Y}=o;box(0.05,0.03,1.25,1.12,'#9b6a37',5);box(0.0,1.08,1.3,1.2,'#8a5a33',4);
-    for(const [y0,y1] of [[0.1,0.4],[0.44,0.74],[0.78,1.04]]){box(0.14,y0,1.16,y1,'#b57f4f',4);g.fillStyle=INK;g.beginPath();g.arc(X(0.65),Y((y0+y1)/2),6,0,7);g.fill()}
-    g.fillStyle='#c25b4a';g.fillRect(X(0.85),Y(1.06),0.16*PX,0.1*PX);g.strokeStyle=INK;g.lineWidth=3;g.strokeRect(X(0.85),Y(1.06),0.16*PX,0.1*PX);
-    g.font='bold '+Math.round(0.1*PX)+'px Georgia, serif';g.fillStyle=INK;g.textAlign='center';g.fillText('SOCKS',X(0.65),Y(0.93))}),[-2.0,0.625,-d/2+0.45],0);
-  R.blocks.push([-2.75,-d/2,-1.25,-d/2+0.8]);R.drawers=[-2.0,-d/2+0.9];
-  // a shoe rack against the back wall, right of the window: two slatted shelves, empty
-  card(1.5,0.75,tex(1.5,0.75,o=>{const {g,box,ink}=o;box(0.05,0.0,0.15,0.72,'#8a5a33',4);box(1.35,0.0,1.45,0.72,'#8a5a33',4);
-    for(const y of [0.18,0.5])for(let k=0;k<3;k++)box(0.15,y+k*0.04,1.35,y+k*0.04+0.025,'#b57f4f',2);
-    ink([[0.1,0.72],[1.4,0.72]],4)}),[1.7,0.375,-d/2+0.4],0);
-  R.blocks.push([0.95,-d/2,2.45,-d/2+0.7]);R.rack=[1.7,-d/2+0.8];
+  // the shoebox bed (with a sock blanket) against the back wall, left of the window: the only furniture to start with
+  card(2.0,0.9,tex(2.0,0.9,o=>{const {g,box,ink}=o;box(0.05,0.05,1.95,0.55,'#e6dcc6',5);
+    box(0.05,0.55,1.95,0.68,'#d8cbb0',4);
+    g.fillStyle='#c25b4a';g.fillRect(o.X(0.5),o.Y(0.85),o.X(1.4)-o.X(0.5),o.Y(0.5)-o.Y(0.85));
+    for(let x=0.6;x<1.4;x+=0.18){g.fillStyle='#f5efe0';g.fillRect(o.X(x),o.Y(0.85),0.07*110,o.Y(0.5)-o.Y(0.85))}
+    ink([[0.5,0.5],[0.5,0.85],[1.4,0.85],[1.4,0.5]],4);g.font='bold 18px Georgia, serif';g.fillStyle='#1a1a1a';g.fillText('SHOES',o.X(0.15),o.Y(0.2))}),[-1.9,0.45,-d/2+0.6],0);
+  R.blocks.push([-2.95,-d/2,-0.85,-d/2+0.95]);R.bed=[-1.9,-d/2+1.2];
   R.api=api;if(globalThis.P2&&P2.decorate)P2.decorate(R);   // what you've bought for the place
   }},

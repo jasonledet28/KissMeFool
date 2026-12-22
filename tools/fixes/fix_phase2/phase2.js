@@ -59,32 +59,25 @@ const P2=(()=>{
   document.body.appendChild(flyer);
   // ---- the scene at home ----
   const inHome=()=>INTERIOR.on&&INTERIOR.roomKey==='treehouse';
-  function nearDrawers(){const R=INTERIOR.room;if(!R||!R.drawers)return false;return Math.hypot(P.x-(INTERIOR.O.x+R.drawers[0]),P.z-(INTERIOR.O.z+R.drawers[1]))<1.0}
   function homeScene(){
     if(ST.running)return;ST.running=true;ST.stage='home';save();
     const U=ui();
-    U.lines(["Here it is. Home sweet home.","Hmm. This place could use some clean up and decoration."],()=>{
-      ST.stage='socks';save();
-      U.task("Let's start with the basics. Go look in the sock drawer.","Walk over to the drawers.",nearDrawers,()=>sockChoice(fresh=>{
-        U.lines([fresh?"Ooh. Fresh.":"Classic. Good choice.","You're gonna need some money to spruce this place up."],()=>{
-          ST.coinsOn=true;ST.stage='money';save();showCoins(true);
-          U.lines(["You'll need a mini fridge to store your soda and beef jerky. That's $40 at the electronics store.","Here, take a look at this."],()=>{
-            flyer.style.display='block';
-            U.lines(["Look for these around town. Finish jobs and make some coin.","Get started with food deliveries. You get to ride an electric scooter!","Open Tasks and it will show you where to go on your map to get hired."],()=>{
-              flyer.style.display='none';ST.stage='hire';save();ST.running=false;
-              MH.toast('New in Tasks: Pizza delivery');
-            },true)})})}));
+    U.lines(["Here it is. Home sweet home.","Hmm. This place could use some fixing up.","Somebody left a pair of socks on the floor. Tap them if you want to try them on.","You'll need a mini fridge to store your soda and beef jerky."],()=>{
+      ST.coinsOn=true;save();showCoins(true);
+      U.lines(["You're gonna need some coin for all that. Keep your eyes open for ways to make money.","I dropped a few coins on my way over here. You can keep them if you find them."],()=>{
+        ST.stage='roam';ST.running=false;save();dropStartCoins();MH.toast("Look for the pigeon's coins outside");
+      },true);
     });
   }
-  ST.afterIntro=()=>{if(inHome()&&['none','home','socks'].includes(ST.stage))homeScene()};
+  ST.afterIntro=()=>{if(inHome()&&['none','home','socks','money'].includes(ST.stage))homeScene()};
   // coming home later with the scene unfinished starts it again
   let homeT=0;
   MISSIONS.stepHooks.push(dt=>{
     layoutTopLeft();
-    if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;if(ST.stage==='money')ST.stage='socks';homeScene()}}else homeT=0;
-    if(!inHome()&&ST.running&&['home','socks'].includes(ST.stage)){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
+    if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
+    if(!inHome()&&ST.running&&ST.stage==='home'){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
-  ST.reset=()=>{OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
+  ST.reset=()=>{MH.save('p2startCoins',false);for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
   ST.skipHome=()=>{INTRO.skip();ST.reset();if(INTERIOR.on)ST.afterIntro();else{enterHome();setTimeout(()=>ST.afterIntro(),1400)}};
   // ================= PART 2: the pizza place and the scooter test =================
   // the pizza place: the shop on 7th Ave between Montgomery Pl and 1st St (an existing shop drawing); the boss stands at its door
@@ -168,9 +161,9 @@ const P2=(()=>{
   // the pin over the boss while you still need to get hired
   let pin=null;
   function partTwoFrame(dt){
-    const want=['hire','test','hired'].includes(ST.stage)&&!INTERIOR.on;bossShow(want);bossFrame(dt);
+    const want=['roam','hire','test','hired'].includes(ST.stage)&&!INTERIOR.on;bossShow(want);bossFrame(dt);
     const needPin=ST.stage==='hire'&&!INTERIOR.on;if(needPin&&!pin)pin=MH.marker(PZ.x,PZ.z,1.9);if(!needPin&&pin){MH.remove(pin);pin=null}
-    if(ST.stage==='hire'&&!INTERIOR.on&&!T.on){const d=Math.hypot(P.x-PZ.x,P.z-PZ.z);if(d<2.4&&!talked)bossTalk();if(d>4)talked=false;}
+    if((ST.stage==='hire'||ST.stage==='roam')&&!INTERIOR.on&&!T.on){const d=Math.hypot(P.x-PZ.x,P.z-PZ.z);if(d<2.4&&!talked){if(ST.stage==='roam'){ST.stage='hire';save()}bossTalk()}if(d>4)talked=false;}
     testFrame(dt);
   }
   MISSIONS.stepHooks.push(dt=>partTwoFrame(dt));
@@ -304,12 +297,78 @@ const P2=(()=>{
   MISSIONS.stepHooks.push(()=>shopFrame());
   // in the treehouse: the mini fridge, once bought (placeholder drawing), between the drawers and the window
   ST.decorate=R=>{
+    if(R&&R.api)floorSocksMesh(R);
     if(!R||!R.api||R.fridge||!OWN.fridge)return;const {tex,card,INK}=R.api,{d}=R;
     R.fridge=card(0.75,1.05,tex(0.75,1.05,o=>{const {g,box,X,Y}=o;box(0.04,0.02,0.71,1.0,'#eef0ea',5);box(0.04,0.66,0.71,0.7,'#cfd3cb',3);
       g.fillStyle=INK;g.fillRect(X(0.6),Y(0.92),6,0.16*110);g.fillRect(X(0.6),Y(0.58),6,0.22*110);
-      g.fillStyle='#c25b4a';g.beginPath();g.arc(X(0.25),Y(0.45),7,0,7);g.fill();g.fillStyle='#f2d35c';g.beginPath();g.arc(X(0.36),Y(0.35),7,0,7);g.fill()}),[-0.75,0.525,-d/2+0.35],0);
-    R.blocks.push([-1.15,-d/2,-0.35,-d/2+0.7]);
+      g.fillStyle='#c25b4a';g.beginPath();g.arc(X(0.25),Y(0.45),7,0,7);g.fill();g.fillStyle='#f2d35c';g.beginPath();g.arc(X(0.36),Y(0.35),7,0,7);g.fill()}),[1.6,0.525,-d/2+0.35],0);
+    R.blocks.push([1.2,-d/2,2.0,-d/2+0.7]);
   };
+  // ================= REWORK (21 Dec, evening): socks on the floor, coins to find, the pizza job found on posters =================
+  // socks on the treehouse floor: tap them to swap with the pair you have on (a sock drawer comes later)
+  let floorSocks=MH.load('p2floorSocks','limechecks');
+  function sockPairTex(key){const c=document.createElement('canvas');c.width=192;c.height=112;const g=c.getContext('2d');
+    const pal={limechecks:['#a6d83a','#f5efe0'],checks:['#1a1a1a','#f29cc0'],stripes:['#c25b4a','#fbf8f0'],dots:['#4f6fa0','#f2d35c'],rainbow:['#c25b4a','#f2d35c'],none:['#f5efe0','#e6dcc6']}[key]||['#f5efe0','#e6dcc6'];
+    for(const [ox,rot] of [[22,-0.25],[100,0.2]]){g.save();g.translate(ox+35,56);g.rotate(rot);g.beginPath();g.moveTo(-18,-44);g.lineTo(14,-44);g.lineTo(14,14);g.quadraticCurveTo(14,30,34,30);g.lineTo(34,44);g.lineTo(-6,44);g.quadraticCurveTo(-18,44,-18,30);g.closePath();
+      g.fillStyle=pal[0];g.fill();g.save();g.clip();g.fillStyle=pal[1];
+      if(key==='limechecks'||key==='checks'){for(let y=-48;y<48;y+=10)for(let x=-24+((y/10)&1)*10;x<40;x+=20)g.fillRect(x,y,10,10)}else for(let y=-48;y<48;y+=12)g.fillRect(-24,y,64,6);
+      g.restore();g.strokeStyle='#1a1a1a';g.lineWidth=5;g.stroke();g.restore()}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+  function floorSocksMesh(R){if(R.floorSocks||!R.api)return;const {d}=R;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.4),new THREE.MeshBasicMaterial({map:sockPairTex(floorSocks),transparent:true,alphaTest:0.3,side:THREE.DoubleSide}));
+    m.rotation.x=-Math.PI/2;m.position.set(0.9,0.015,-d/2+2.1);R.group.add(m);R.floorSocks=m}
+  MH.onTap(ray=>{
+    if(!inHome())return false;const R=INTERIOR.room;if(!R||!R.floorSocks)return false;
+    if(!ray.intersectObject(R.floorSocks,false).length)return false;
+    const W=globalThis.WARDROBE;if(!W)return false;const was=W.socks||'none';W.socks=floorSocks;MH.save('custom.socks',floorSocks);floorSocks=was;MH.save('p2floorSocks',floorSocks);
+    R.floorSocks.material.map=sockPairTex(floorSocks);R.floorSocks.material.needsUpdate=true;
+    MH.toast(W.socks==='none'?'Socks off.':'New socks on!');return true});
+  // coins: the pigeon's few by the treehouse, then now and then one turns up somewhere in town (never many)
+  const COIN_GEO=(()=>{const g=new THREE.CylinderGeometry(0.15,0.15,0.035,24).rotateX(Math.PI/2),p=g.attributes.position,n=g.attributes.normal,col=new Float32Array(p.count*3),c=new THREE.Color();
+    for(let i=0;i<p.count;i++){c.set(Math.abs(n.getZ(i))>0.9?(n.getZ(i)>0?'#f7d65a':'#e8bd38'):'#c99a1f');col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    return {fill:g,ink:new THREE.CylinderGeometry(0.172,0.172,0.06,24).rotateX(Math.PI/2),fm:new THREE.MeshBasicMaterial({vertexColors:true}),im:new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide})}})();
+  const COINS=[];
+  function coinAt(x,z){const g=new THREE.Group();g.add(new THREE.Mesh(COIN_GEO.fill,COIN_GEO.fm));g.add(new THREE.Mesh(COIN_GEO.ink,COIN_GEO.im));g.userData.seeFlat=true;
+    g.position.set(x,surfaceY(x,z)+0.28,z);scene.add(g);COINS.push({x,z,m:g,t:Math.random()*6})}
+  const freeSpot=(x,z)=>{for(let r=0;r<4;r+=0.5)for(let a=0;a<6.28;a+=0.8){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!blocked(px,pz,0.3)&&!inWater(px,pz))return [px,pz]}return [x,z]};
+  function dropStartCoins(){
+    if(MH.load('p2startCoins',false))return;MH.save('p2startCoins',true);
+    const ex=TREEHOUSE.pit[0]+1.8,ez=TREEHOUSE.pit[1];
+    for(const [dx,dz] of [[-2.5,1.2],[-5.5,-1.0],[-9,0.8]]){const [x,z]=freeSpot(ex+dx,ez+dz);coinAt(x,z)}
+  }
+  const coinSpots=MH.sidewalkSpots(300,4242);let coinT=40;
+  function coinFrame(dt){
+    for(const c of COINS){c.t+=dt;c.m.rotation.y+=dt*2.6;c.m.position.y=surfaceY(c.x,c.z)+0.28+Math.sin(c.t*2)*0.04}
+    if(INTERIOR.on||!ST.coinsOn)return;
+    for(let i=COINS.length-1;i>=0;i--){const c=COINS[i];if(Math.hypot(P.x-c.x,P.z-c.z)<0.55&&Math.abs(P.y-BALL_R-surfaceY(c.x,c.z))<0.6){MH.remove(c.m);COINS.splice(i,1);ST.addCoins(1);MH.toast('+$1')}}
+    if(['roam','hire','test','hired'].includes(ST.stage)){coinT-=dt;if(coinT<=0){coinT=75+Math.random()*60;
+      if(COINS.length<3){const near=coinSpots.filter(([x,z])=>{const d=Math.hypot(x-P.x,z-P.z);return d>15&&d<60});if(near.length){const [x,z]=near[Math.floor(Math.random()*near.length)];coinAt(x,z)}}}}
+  }
+  MISSIONS.stepHooks.push(dt=>coinFrame(dt));
+  // the pizza job, found: HELP WANTED posters on a few lampposts around town, and a NOW HIRING sign in the pizza place's window
+  const posterDraw=(g,W2,H2)=>{g.fillStyle='#fbf6e6';g.fillRect(3,3,W2-6,H2-6);g.strokeStyle='#1a1a1a';g.lineWidth=4;g.strokeRect(3,3,W2-6,H2-6);
+    g.fillStyle='#1a1a1a';g.textAlign='center';g.font='bold '+Math.round(W2*0.15)+'px Georgia, serif';g.fillText('HELP',W2/2,H2*0.2);g.fillText('WANTED',W2/2,H2*0.34);
+    g.font=Math.round(W2*0.11)+'px Georgia, serif';g.fillText('Pizza',W2/2,H2*0.5);g.fillText('delivery',W2/2,H2*0.6);
+    g.fillStyle='#c25b4a';g.beginPath();g.moveTo(W2*0.35,H2*0.66);g.lineTo(W2*0.65,H2*0.66);g.lineTo(W2*0.5,H2*0.8);g.closePath();g.fill();
+    g.strokeStyle='#1a1a1a';g.lineWidth=2;for(let i=1;i<6;i++){g.beginPath();g.moveTo(W2*i/6,H2*0.84);g.lineTo(W2*i/6,H2-4);g.stroke()}};
+  const POSTERS=(()=>{const want=[[TREEHOUSE.pit[0]-14,TREEHOUSE.pit[1]],[AVE[2]-RD_HALF_A-3,SZ[2]],[INTRO.nest.x,INTRO.nest.z],[INTRO.wire.x,INTRO.wire.zc],[PZ.x,PZ.z+12]],out=[];
+    for(const [wx,wz] of want){let best=null,bd=1e9;for(const [x,z] of lampSpots){const d=Math.hypot(x-wx,z-wz);if(d<bd&&!out.some(o=>o.lx===x&&o.lz===z)){bd=d;best=[x,z]}}
+      if(best&&bd<30){const [lx,lz]=best;const m=MH.card(posterDraw,0.42,0.56,lx,lz,{y:surfaceY(lx,lz)+1.05,px:200});m.visible=false;out.push({lx,lz,m})}}
+    return out})();
+  ST.posters=POSTERS;
+  const hiring=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#fbf6e6';g.fillRect(4,4,248,120);g.strokeStyle='#c25b4a';g.lineWidth=8;g.strokeRect(8,8,240,112);
+    g.fillStyle='#c25b4a';g.textAlign='center';g.textBaseline='middle';g.font='bold 44px Georgia, serif';g.fillText('NOW',128,44);g.fillText('HIRING',128,92);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;const x=FACE_X()-0.05,z=PZ.z+0.9;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.45),new THREE.MeshBasicMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(x,H(x,z)+1.45,z);m.rotation.y=-Math.PI/2;m.userData.seeFlat=true;m.visible=false;scene.add(m);return m})();
+  function FACE_X(){return AVE[0]+RD_HALF_A+SWALK_W}
+  let readPoster=false;
+  function posterFrame(){
+    const show=ST.stage==='roam'&&!INTERIOR.on;for(const p of POSTERS)p.m.visible=show;hiring.visible=['roam','hire'].includes(ST.stage)&&!INTERIOR.on;
+    if(!show||ST.running||readPoster)return;
+    for(const p of POSTERS){if(Math.hypot(P.x-p.lx,P.z-p.lz)<1.6){readPoster=true;ST.running=true;flyer.style.display='block';
+      ui().say("HELP WANTED: Pizza delivery. Scooter riders wanted! Ask inside, at the pizza place on 7th Ave.",()=>{flyer.style.display='none';ST.running=false;readPoster=false;ST.stage='hire';save();MH.toast('The pizza place is marked on your map')},{check:true,name:'Poster'});break}}
+  }
+  MISSIONS.stepHooks.push(()=>posterFrame());
   ST.tasksTop=panel=>{
     if(!['hire','test','hired'].includes(ST.stage))return;
     const g=document.createElement('h3');g.textContent='Jobs';panel.appendChild(g);
