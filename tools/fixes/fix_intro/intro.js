@@ -20,7 +20,7 @@ const INTRO=(()=>{
 #gumCount.flash{animation:gumFlash .5s ease-out}
 @keyframes gumFlash{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 /* the universal talk bubble (owner, 21 Dec 2026): the cloud bubble, blackish with off-white type, no tick lines around it */
-#introBox{background:none!important;border-radius:0!important;padding:24px 32px 40px!important}
+#introBox{background:none!important;border-radius:0!important;padding:24px 32px 40px!important;animation:bubbleBob 1.8s ease-in-out infinite}
 #introBox .cloud{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0;filter:url(#bubBoil)}
 #introBox .cloud path{fill:#1f1d1b;stroke:#1a1a1a;stroke-width:3;stroke-linejoin:round}
 #introBox .in{position:relative;z-index:1}
@@ -28,15 +28,32 @@ const INTRO=(()=>{
 #bubble,#bubbleText,#bubbleLabel{color:#f5efe0!important}
 #bubble .tk{display:none!important}
 #bubble button[data-a]{color:#f5efe0!important;border-color:#f5efe0!important}
-#bubbleClose path{stroke:#f5efe0!important}`;
+#bubbleClose path{stroke:#1a1a1a!important}
+/* round white buttons with black icons, bottom right of the bubble (owner, 22 Dec 2026): check = yes, X = no or close */
+#bubble.open{padding-bottom:96px!important}
+#bubbleClose{top:auto!important;bottom:40px!important;right:24px!important;width:48px!important;height:48px!important;padding:10px!important;border-radius:50%!important;background:#f5efe0!important;border:2px solid #f5efe0!important;box-sizing:border-box}
+#ropeAsk{position:absolute!important;right:24px;bottom:40px;margin:0!important;gap:16px!important}
+#bubble:has(#ropeAsk[style*="flex"]) #bubbleClose{display:none!important}
+#bubble button[data-a]{width:48px!important;height:48px!important;padding:0!important;border-radius:50%!important;background:#f5efe0!important;border:2px solid #f5efe0!important;display:flex;align-items:center;justify-content:center}
+#bubble button[data-a] svg{width:26px;height:26px;pointer-events:none}
+#introBox .in{align-items:flex-end!important}
+#introBox button{background:#f5efe0!important;border-color:#f5efe0!important}
+#introBox button[aria-label="Next"] svg{animation:arrowNudge .9s ease-in-out infinite}
+@keyframes arrowNudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}`;
   document.head.appendChild(css);
   const box=document.createElement('div');box.id='introBox';box.innerHTML='<div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div><div class="try"></div></div><button aria-label="Next"></button></div>';document.body.appendChild(box);
   const boxT=box.querySelector('.t'), boxTry=box.querySelector('.try'), boxBtn=box.querySelector('button');
+  // the Yes / No under "Wanna play?": a check and an X
+  {const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+    const y=document.querySelector('#ropeAsk button[data-a="yes"]'),n=document.querySelector('#ropeAsk button[data-a="no"]');
+    if(y){y.innerHTML=icon('M5 12.5l4.5 4.5L19 7');y.setAttribute('aria-label','Yes')}if(n){n.innerHTML=icon('M6.5 6.5l11 11M17.5 6.5l-11 11');n.setAttribute('aria-label','No')}}
   // the cloud behind the pigeon's words: the same shape as the characters' talk bubble, redrawn whenever the box changes size
   {const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),pa=document.createElementNS(NS,'path');sv.setAttribute('class','cloud');sv.setAttribute('aria-hidden','true');sv.appendChild(pa);box.prepend(sv);
     let lw=0,lh=0;const fit=()=>{const w=Math.round(box.offsetWidth),h=Math.round(box.offsetHeight);if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;sv.setAttribute('viewBox','0 0 '+w+' '+h);
       pa.setAttribute('d',typeof bubbleD==='function'?bubbleD(w,h,true):'M0 0H'+w+'V'+h+'H0Z')};
-    try{new ResizeObserver(fit).observe(box)}catch(e){setInterval(fit,200)}}
+    try{new ResizeObserver(fit).observe(box)}catch(e){setInterval(fit,200)}
+    // the same line boil as the characters' bubble, while the pigeon talks
+    {let bs=3;setInterval(()=>{if(box.style.display==='block'){const bn=document.getElementById('bubBoilN');if(bn){bs=bs%7+1;bn.setAttribute('seed',bs)}}},111)}}
   for(const ev of ['pointerdown','pointerup','click'])box.addEventListener(ev,e=>e.stopPropagation());
   const cnt=document.createElement('div');cnt.id='gumCount';document.body.appendChild(cnt);
   const showCnt=flash=>{const n=I.got.length+(I.first?1:0);cnt.textContent=n+'/'+N_GUM;cnt.style.display='flex';if(flash){cnt.classList.remove('flash');void cnt.offsetWidth;cnt.classList.add('flash')}};

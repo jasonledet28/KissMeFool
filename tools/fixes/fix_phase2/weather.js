@@ -87,11 +87,14 @@ const WEATHER=(()=>{
   function setDirty(j){dirty=j;MH.save('poopShoe',dirty);shoeColor()}
   W.clean=()=>{if(dirty<0)return;setDirty(-1);MH.toast('All clean!')};
   // "Ew!" over people who catch a whiff
-  const ewTex=tex(128,80,(g)=>{g.fillStyle='#fbf8f0';g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.roundRect?g.roundRect(6,6,116,52,20):g.rect(6,6,116,52);g.fill();g.stroke();
-    g.beginPath();g.moveTo(52,58);g.lineTo(60,74);g.lineTo(70,58);g.closePath();g.fill();g.stroke();g.fillStyle='#fbf8f0';g.fillRect(50,52,24,8);
-    g.fillStyle=INK;g.font='bold 34px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Ew!',64,33)});
+  // the "Ew!" bubble: the game's talk bubble, a small dark cloud with off-white type
+  const ewTex=tex(160,112,(g)=>{g.fillStyle='#1f1d1b';g.strokeStyle='#1a1a1a';g.lineWidth=3;
+    const lobes=[];for(let x=28;x<=132;x+=20){lobes.push([x,22,16],[x,70,16])}lobes.push([16,46,16],[144,46,16]);
+    g.beginPath();for(const [x,y,r] of lobes){g.moveTo(x+r,y);g.arc(x,y,r,0,6.3)}g.rect(20,22,120,48);g.fill();
+    g.beginPath();g.moveTo(70,82);g.lineTo(80,104);g.lineTo(92,82);g.closePath();g.fill();
+    g.fillStyle='#f5efe0';g.font='bold 38px Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Ew!',80,47)});
   const EW=[];const ewCD=new Map();
-  function ewAt(p){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ewTex,transparent:true,depthWrite:false}));s.scale.set(0.6,0.375,1);scene.add(s);EW.push({s,p,t:0})}
+  function ewAt(p){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ewTex,transparent:true,depthWrite:false}));s.scale.set(0.62,0.43,1);scene.add(s);EW.push({s,p,t:0})}
   // ---- each frame ----
   let wasAir=false,lastDay=-1,lastPos=new THREE.Vector3(),still=0,toldFirst=MH.load('poopTold',false);
   const _w=new THREE.Vector3();
