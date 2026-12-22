@@ -24,6 +24,6 @@ rep("const tw=g.measureText(mk.label).width, iw=16*k, pad=5*k, w=iw+tw+pad*3, h=
  "const s=22*k, R=s*0.78;\n  g.fillStyle='#fcfaf4';g.strokeStyle='#1a1a1a';g.lineWidth=2*k;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.stroke();\n  const ix=x-s/2, iy=y-s/2;")
 rep("  g.fillStyle='#1a1a1a';g.textBaseline='middle';g.fillText(mk.label,x0+pad*2+iw,y0+h/2+0.5*k);\n  g.restore();","  g.restore();")
 rep("bubbleEl.style.top=Math.max(bh+12,(1-_sv.y)/2*innerHeight)+'px';","bubbleEl.style.top=Math.max(bh+30,(1-_sv.y)/2*innerHeight)+'px';   /* room for the cloud's lobes: the bubble never runs off the top */")
-JS=open('/tmp/map/fix_phase2/phase2.js').read()+'\n'+open('/tmp/map/fix_phase2/day.js').read()+'\n'+open('/tmp/map/fix_phase2/weather.js').read()+'\n'+open('/tmp/map/fix_phase2/story.js').read()
+JS=open('/tmp/map/fix_phase2/phase2.js').read()+'\n'+open('/tmp/map/fix_phase2/day.js').read()+'\n'+open('/tmp/map/fix_phase2/weather.js').read()+'\n'+open('/tmp/map/fix_phase2/story.js').read()+'\n'+open('/tmp/map/fix_phase2/lost.js').read()
 rep("\ninitOcclusion();\nreset();\nshowTitle();","\n"+JS+"\ninitOcclusion();\nreset();\nshowTitle();")
 open(dst,'w').write(s)
