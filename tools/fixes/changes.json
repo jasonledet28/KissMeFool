@@ -1,5 +1,14 @@
 [
  {
+  "when": "Dec 22, 1:00 am",
+  "items": [
+   "Tasks: the FTUE section now only shows while the first-time experience is running, and it ends when you wake up from the shoebox the first time.",
+   "All the test buttons (Restart, Skip to home, Make it rain and the rest) moved to their own Test buttons section at the bottom, and they wrap onto new lines. The Tasks list no longer scrolls sideways.",
+   "Dog poop now browns the bottom quarter of both shoes, instead of the whole of one shoe.",
+   "Gum stuck under your shoe now shows as pink on the bottom eighth of both shoes."
+  ]
+ },
+ {
   "when": "Dec 22, 12:30 am",
   "items": [
    "Story, chapter 1: The box. From Day 2 there's a price tag on your shoebox bed, with a little \"!\" over it. Tap it for a close-up: Slope Sole Shoes, 7th Avenue, high-tops, cream, size 4, $34.99.",

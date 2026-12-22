@@ -78,8 +78,12 @@ const WEATHER=(()=>{
   const stinkTex=tex(96,128,(g)=>{g.strokeStyle='#6f8f3a';g.lineWidth=6;g.lineCap='round';for(const x of [24,48,72]){g.beginPath();g.moveTo(x,120);for(let y=120;y>10;y-=4)g.lineTo(x+Math.sin(y/14+x)*7,y);g.stroke()}});
   const stink=new THREE.Sprite(new THREE.SpriteMaterial({map:stinkTex,transparent:true,depthWrite:false}));stink.scale.set(0.28,0.37,1);stink.visible=false;scene.add(stink);
   const shoeFlies=[mkFly(),mkFly(),mkFly()];shoeFlies.forEach(f=>f.visible=false);
-  const DIRT=new THREE.Color('#b8936a'),CLEAN=new THREE.Color('#ffffff');
-  function shoeColor(){for(let j=0;j<2;j++){const S=SHOES[j];if(!S||!S.card)continue;S.card.userData.card.material.color.copy(j===dirty?DIRT:CLEAN)}}
+  // both shoes go brown on the bottom quarter only (owner, 21 Dec 2026): a small shader tweak on each shoe card
+  const DIRT_U={value:0},GUM_U={value:0};   /* gum stuck under your shoe: pink on the bottom eighth (owner, 21 Dec 2026) */
+  function shoeColor(){DIRT_U.value=dirty>=0?1:0;GUM_U.value=globalThis.GUM_STATE&&GUM_STATE.stuck?1:0;for(let j=0;j<2;j++){const S=SHOES[j];if(!S||!S.card)continue;const mat=S.card.userData.card.material;
+    if(!mat.userData.dirtPatched){mat.userData.dirtPatched=true;mat.onBeforeCompile=sh=>{sh.uniforms.uDirt=DIRT_U;sh.uniforms.uGum=GUM_U;
+      sh.fragmentShader='uniform float uDirt;\nuniform float uGum;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(uDirt>0.5){float k=1.0-smoothstep(0.21,0.27,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(0.62,0.44,0.26),k);}\n  if(uGum>0.5){float k2=1.0-smoothstep(0.1,0.135,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(1.0,0.6,0.78),k2);}')};
+      mat.customProgramCacheKey=()=>'shoeDirt';mat.needsUpdate=true}}}
   function setDirty(j){dirty=j;MH.save('poopShoe',dirty);shoeColor()}
   W.clean=()=>{if(dirty<0)return;setDirty(-1);MH.toast('All clean!')};
   // "Ew!" over people who catch a whiff
@@ -110,7 +114,7 @@ const WEATHER=(()=>{
       scene.remove(pl.g);pl.flies.forEach(f=>scene.remove(f));PILES.splice(k,1);pv.gone.push(pl.i);MH.save('poopDay',pv);
       setDirty(j);MH.toast(toldFirst?'Ew! Dog poop.':'Ew! Dog poop. Jump in a puddle to wash it off.');if(!toldFirst){toldFirst=true;MH.save('poopTold',true)}break}}}
     // the dirty shoe: color, stink lines, flies
-    if(dirty>=0){shoeColor()}
+    shoeColor();
     const S=dirty>=0?SHOES[dirty]:null;
     const showDirt=!!S&&state==='play'&&!(DAY.WR&&DAY.WR.on);
     stink.visible=showDirt;shoeFlies.forEach(f=>f.visible=showDirt);

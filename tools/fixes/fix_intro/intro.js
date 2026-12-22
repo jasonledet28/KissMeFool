@@ -328,15 +328,26 @@ const INTRO=(()=>{
   if(false)missionRegister({id:'ftue.restart',group:'FTUE',title:'First-time experience',desc:'From the telephone wire to the treehouse',btn:'Restart',
     chip:()=>I.stage==='done'?'done':I.stage==='none'?'not started':'in progress',start(){I.restartGame()}});
   // drawn first in the Tasks list, above everything else
-  I.tasksTop=panel=>{const g=document.createElement('h3');g.textContent='FTUE';panel.appendChild(g);
-    const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='First-time experience';
-    const sm=document.createElement('small');sm.textContent='From the telephone wire to the treehouse';sp.appendChild(sm);r.appendChild(sp);
-    const st=I.stage==='done'?'done':I.stage==='none'?'not started':'in progress';
-    const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=st;ch.style.background=st==='done'?'#8fc9ea':st==='in progress'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
-    if(['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect all';c.style.marginRight='8px';
-      c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};r.appendChild(c)}
-    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};r.appendChild(b);
-    if(globalThis.P2)P2.testButtons(r);panel.appendChild(r);if(globalThis.P2)P2.tasksTop(panel)};
+  // Tasks: the FTUE section only while the first-time experience runs (it ends when you wake up from the shoebox the first time);
+  // the test buttons sit in their own section at the bottom and wrap, so the panel never scrolls sideways (owner, 21 Dec 2026)
+  {const st=document.createElement('style');st.textContent='#tasksPanel{overflow-x:hidden}#tasksPanel .row{flex-wrap:wrap}#tasksPanel .row>span:first-child{flex:1 1 180px;min-width:0}#tasksPanel .row>span:not(:first-child){flex:none}#tasksPanel .testBtns{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}#tasksPanel .testBtns button.go{margin:0!important}';document.head.appendChild(st)}
+  I.ftueOn=()=>!(globalThis.DAY&&DAY.started);
+  I.tasksTop=panel=>{
+    if(I.ftueOn()){const g=document.createElement('h3');g.textContent='FTUE';panel.appendChild(g);
+      const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='First-time experience';
+      const sm=document.createElement('small');sm.textContent='From the telephone wire to your first night in the shoebox';sp.appendChild(sm);r.appendChild(sp);
+      const stt=I.stage==='none'?'not started':'in progress';
+      const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=stt;ch.style.background=stt==='in progress'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
+      if(['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect all';
+        c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};r.appendChild(c)}
+      panel.appendChild(r)}
+    if(globalThis.P2)P2.tasksTop(panel);
+    // the test buttons: their own section, moved to the bottom once the rest of the list is drawn
+    const tg=document.createElement('h3');tg.textContent='Test buttons';const tb=document.createElement('div');tb.className='testBtns';
+    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};tb.appendChild(b);
+    tb.appendChild(document.createElement('span'));if(globalThis.P2)P2.testButtons(tb);tb.lastChild.remove();
+    panel.appendChild(tg);panel.appendChild(tb);
+    setTimeout(()=>{if(tg.parentNode===panel){panel.appendChild(tg);panel.appendChild(tb)}},0)};
   // test helper: all 25 pieces of gum at once; from earlier in the opening it skips ahead to the gum errand with the pigeon at its nest
   I.collectAll=()=>{
     if(I.stage!=='gum'){const hanging=I.hold;clearAll();NEST.fixed=false;nestCard();B.guide=true;place(NEST.x,NEST.z,NEST.y+0.05);
