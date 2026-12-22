@@ -390,21 +390,20 @@ const INTRO=(()=>{
     const sync=()=>{const big=mapBox.classList.contains('big');scrim.style.display=big?'block':'none';mapBox.style.zIndex=big?'26':''};
     new MutationObserver(sync).observe(mapBox,{attributes:true,attributeFilter:['class']});sync()}
   I.tasksTop=panel=>{
+    // the test buttons first, at the top of the list (owner, 22 Dec 2026); they wrap, so nothing scrolls sideways
+    const tg=document.createElement('h3');tg.textContent='Test buttons';const tb=document.createElement('div');tb.className='testBtns';
+    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};tb.appendChild(b);
+    if(I.ftueOn()&&['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect all';
+      c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};tb.appendChild(c)}
+    tb.appendChild(document.createElement('span'));if(globalThis.P2)P2.testButtons(tb);tb.lastChild.remove();
+    panel.appendChild(tg);panel.appendChild(tb);
     if(I.ftueOn()){const g=document.createElement('h3');g.textContent='FTUE';panel.appendChild(g);
       const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='First-time experience';
       const sm=document.createElement('small');sm.textContent='From the telephone wire to your first night in the shoebox';sp.appendChild(sm);r.appendChild(sp);
       const stt=I.stage==='none'?'not started':'in progress';
       const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=stt;ch.style.background=stt==='in progress'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
-      if(['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect all';
-        c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};r.appendChild(c)}
       panel.appendChild(r)}
-    if(globalThis.P2)P2.tasksTop(panel);
-    // the test buttons: their own section, moved to the bottom once the rest of the list is drawn
-    const tg=document.createElement('h3');tg.textContent='Test buttons';const tb=document.createElement('div');tb.className='testBtns';
-    const b=document.createElement('button');b.className='go';b.textContent='Restart';b.onclick=()=>{tasksPanel.style.display='none';I.restartGame()};tb.appendChild(b);
-    tb.appendChild(document.createElement('span'));if(globalThis.P2)P2.testButtons(tb);tb.lastChild.remove();
-    panel.appendChild(tg);panel.appendChild(tb);
-    setTimeout(()=>{if(tg.parentNode===panel){panel.appendChild(tg);panel.appendChild(tb)}},0)};
+    if(globalThis.P2)P2.tasksTop(panel)};
   // test helper: all 25 pieces of gum at once; from earlier in the opening it skips ahead to the gum errand with the pigeon at its nest
   I.collectAll=()=>{
     if(I.stage!=='gum'){const hanging=I.hold;clearAll();NEST.fixed=false;nestCard();B.guide=true;place(NEST.x,NEST.z,NEST.y+0.05);
