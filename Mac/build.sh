@@ -1,6 +1,11 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
+# The studio workspace links its source paths to this checkout. Keep one
+# app, update signal and local reviews there even when building from Git.
+if [[ -L ../Mac && ../Mac -ef Mac && ../Animation-Lab.html -ef Animation-Lab.html && "../Character Parts.html" -ef "Character Parts.html" ]]; then
+ cd ..
+fi
 app="Scribble Animator.app"
 res="$app/Contents/Resources"
 mkdir -p "$res" "$app/Contents/MacOS"

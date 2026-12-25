@@ -4,7 +4,7 @@ Build from this directory on a Mac with Xcode Command Line Tools, Python 3 and N
 
 ```sh
 bash Mac/build.sh
-open "Scribble Animator.app"
+if [ -L ../Mac ] && [ ../Mac -ef Mac ]; then open "../Scribble Animator.app"; else open "Scribble Animator.app"; fi
 ```
 
 The build generates the editable layers, checks hands and feet, and signs the app. Run `node Mac/check-cast.cjs` to repeat the cast checks after building.
