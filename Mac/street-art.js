@@ -81,6 +81,8 @@ const streetKit=(()=>{
  }
  const groundArt=new Set(['puddle','chalk','cover'])
  const defs=Object.fromEntries(list.map(o=>[o.id,o]))
+ // The full-size dumpster is built by the game, outside the street model atlas.
+ defs.dumpster={id:'dumpster',name:'Dumpster',layer:'Props',w:120,h:82,r:1}
  // Resolve the same parts for drawings, textures and physical geometry.
  function building(id,choices={},style='brick'){
   const home=['stoop','bay','tile','flats'].includes(id)
@@ -315,6 +317,10 @@ const streetKit=(()=>{
  }
  function asset(id,t=0,side=false,bare=false,style='brick',choices){
   const {w,h,wall}=defs[id]
+  if(id==='dumpster'){
+   const {rect,line,p,ink,paper,pine}=pen(t)
+   return doc(rect(15,66,11,14,ink)+rect(94,66,11,14,ink)+p('M5 16H115L110 70H10Z',pine,5)+rect(2,4,116,14,ink)+line('M10 9H110',2,pine)+rect(31,28,58,28,paper,4)+line('M42 37H78M47 46H73',3),w,h,3)
+  }
   if(!wall)return doc(prop(id,t),w,h,3)
   if(side||bare)return doc(facade(id,t,side,bare,3,false,style,null,choices),w,h,3)
   const dy=building(id,choices,style).tank?155-building(id,choices,style).roofY:0

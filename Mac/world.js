@@ -150,7 +150,7 @@ function preview(o){
  return o.layer==='Notes'?'✎':'▨'
 }
 function palette(){
- return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.map(a=>streetSpec(a.id)),...characterItems().map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
+ return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.map(a=>streetSpec(a.id)),streetSpec('dumpster'),...characterItems().map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
 }
 function world(a){
  const o=objectBy(selected),items=palette()

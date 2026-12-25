@@ -20,6 +20,7 @@ function dumpsterDive(){
  }
  function build(site){
   const b=new T.Group(),color=site.color
+  const wheels=[]
   b.name=site.tag+' dumpster'
   const dark='#363735',inner='#45453b'
   const label=panel(g=>{
@@ -43,11 +44,11 @@ function dumpsterDive(){
     slab(b,ink,s*.922,.68,t*.536,.061,.94,.058)
     slab(b,ink,s*.747,.68,t*.555,.045,.82,.025)
     const x=s*.75,z=t*.38
-    const a=site.yaw
-    const lift=surfaceY(site.pt[0]+x*Math.cos(a)+z*Math.sin(a),site.pt[1]+z*Math.cos(a)-x*Math.sin(a))-surfaceY(...site.pt)
-    slab(b,ink,x,.16+lift/2,z,.11,.14-lift,.12)
-    mesh(b,new T.CylinderGeometry(.113,.113,.13,16),ink,x,.11+lift,z).rotation.z=Math.PI/2
-    mesh(b,new T.CylinderGeometry(.047,.047,.135,12),'#968776',x,.11+lift,z).rotation.z=Math.PI/2
+    const leg=slab(b,ink,x,.16,z,.11,.14,.12)
+    const wheel=mesh(b,new T.CylinderGeometry(.113,.113,.13,16),ink,x,.11,z)
+    const hub=mesh(b,new T.CylinderGeometry(.047,.047,.135,12),'#968776',x,.11,z)
+    wheel.rotation.z=hub.rotation.z=Math.PI/2
+    wheels.push({x,z,leg,wheel,hub})
    }
   }
   const lid=new T.Group();lid.name='Hinge';lid.position.set(0,1.2,-.57);b.add(lid)
@@ -65,6 +66,23 @@ function dumpsterDive(){
    const line=new T.CatmullRomCurve3([0,1,2,3,4].map(j=>new T.Vector3(.04*Math.sin(j*1.8),j*.073,0)))
    mesh(steam,new T.TubeGeometry(line,14,.021,6,false),'#add457',i*.165,1.39,0)
   }
+  b.userData.fitGrade=(X,Z,a,k)=>{
+   const c=Math.cos(a),s=Math.sin(a),y=surfaceY(X,Z)
+   const lift=(x,z)=>(surfaceY(X+k*(x*c+z*s),Z+k*(z*c-x*s))-y)/k
+   for(const {x,z,leg,wheel,hub} of wheels){
+    const dy=lift(x,z)
+    leg.position.y=.16+dy/2;leg.scale.y=Math.max(.015,.14-dy)
+    wheel.position.y=hub.position.y=.11+dy
+   }
+   const shade=site.shade
+   if(shade){
+    const geo=shade.geometry,pos=geo.attributes.position
+    shade.position.set(X,y,Z);shade.rotation.y=a
+    for(let i=0;i<pos.count;i++)pos.setY(i,lift(pos.getX(i),pos.getZ(i))+.008)
+    pos.needsUpdate=true;geo.computeBoundingSphere()
+   }
+  }
+  b.userData.fitGrade(...site.pt,site.yaw,1)
   return b
  }
  function wisp(b,t){

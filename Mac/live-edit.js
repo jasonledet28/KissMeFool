@@ -7,6 +7,8 @@ function editableArt(a){
 // Stable slots for scenery generated outside the map catalog. Keep tombstones
 // for these slots, while ordinary duplicates still get a fresh UUID.
 const fixtureId=slot=>'f1ed0000-0000-4000-8000-'+slot.toString(16).padStart(12,'0')
+const missionBinIds=Array.from({length:7},(_,i)=>fixtureId(142000+i))
+const missionBinIndex=id=>missionBinIds.indexOf(id)
 function fixture(slot,artId,x,z,tone,r,details={}){
  return {id:fixtureId(slot),layer:'Props',artId,x,z,tone,r,extra:true,fixtureSlot:slot,...details}
 }
@@ -209,13 +211,35 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  const pane=ui.querySelector('aside'),shelf=ui.querySelector('.shelf'),search=ui.querySelector('input')
  const msg=ui.querySelector('output'),ring=ui.querySelector('i'),tools=ui.querySelector('section')
  const guides=editGuides(ui),future=[]
- const palette=streetKit.list.filter(editableArt).concat(groundOptions).sort((a,b)=>a.name.localeCompare(b.name))
+ // A mission bin keeps its original pickup bit, label and lid interaction.
+ // Only its position is editable. Extra bins are independent scenery.
+ const bins=(globalThis.BLOCK_STORY?.dumpsters||[]).map((site,i)=>{
+  const id=missionBinIds[i],saved=data.world?.[id],m=site.m
+  const o={id,extra:true,layer:'Props',artId:'dumpster',tone:3,r:1,x:site.home[0],z:site.home[1]}
+  registerEditable(o,site.collider,[{m}])
+  const r=editableObjects.get(id)
+  r.missionBin=true;r.label='Dumpster · '+site.tag
+  r.move=({x,z})=>{
+   Object.assign(r.o,{x,z});site.pt[0]=x;site.pt[1]=z
+   site.relocated=Math.hypot(x-site.home[0],z-site.home[1])>.01
+   poseEditable(r)
+  }
+  if(saved&&!saved.deleted)r.move(saved)
+  return {site,r}
+ })
+ function showMissionBins(editing){
+  for(const {site,r} of bins){
+   if(editing)r.wasVisible=site.m.visible
+   site.m.visible=site.shade.visible=editing||r.wasVisible
+  }
+ }
+ const palette=streetKit.list.filter(editableArt).concat(streetKit.defs.dumpster,groundOptions,bins.map(({r})=>({...streetKit.defs.dumpster,name:r.label,mission:r}))).sort((a,b)=>a.name.localeCompare(b.name))
  let failed=false,selected,drag,origin,rotation,lastTime,busy=false,placement,copy,category='All',showCollision=false
  const angles=new T.Euler(0,0,0,'YXZ')
  const art=o=>o.layer==='Ground'?groundStyles[o.finish]:streetKit.defs[o.artId||(o.layer==='Trees'?districtTrees:districtProps)[o.v]]
  // Match the actual model, including catalog and placed copies. The three
  // newspaper editions share one model, distinct from the older single box.
- const modelKey=o=>['Buildings','Ground'].includes(o.layer)?null:o.edition!=null?'newsBox':o.layer==='Trees'&&o.v===1?'guardedPear':art(o)?.id
+ const modelKey=o=>missionBinIndex(o.id)>=0||['Buildings','Ground'].includes(o.layer)?null:o.edition!=null?'newsBox':o.layer==='Trees'&&o.v===1?'guardedPear':art(o)?.id
  // Keep unsaved defaults separate from the last project snapshot.
  if(!window.labEditBridge&&window.previewScales)data.placementScales??=window.previewScales
  const placementScales={...data.placementScales}
@@ -264,7 +288,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
    for(const b of [left,right,smaller,bigger,degrees,percent])b.hidden=building
    resizeAll.hidden=building||!!tile
    duplicate.hidden=remove.hidden=!!selected.parcel
-   tools.hidden=busy||!!selected.parcel
+   tools.hidden=busy||!!selected.parcel||!!selected.missionBin
    const count=matches().length
    resizeAll.textContent='Resize all ('+count+')'
    resizeAll.disabled=!modelKey(selected.o)
@@ -328,7 +352,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   r.hidden=!p
   for(const {m} of items){
    m.userData.editHidden=!p
-   if(r.ground||m.userData.waterPose)m.visible=!!p
+   if(r.ground||o.artId==='dumpster'||m.userData.waterPose)m.visible=!!p
   }
   if(!p){
    for(const {m} of items)m.userData.waterPose?.(o.x,o.z,0,0)
@@ -443,6 +467,14 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(placement&&e.button===0){
    if(!p)return refresh('Choose ground closer to the camera.')
    const a=placement,id=crypto.randomUUID()
+   if(a.mission){
+    const r=a.mission
+    if(!safe(r,p))return refresh('Leave a little space around the shoes.')
+    const before=stateOf(r)
+    apply(r,p);record(r,before);selected=r;clearPlacement()
+    if(selectionLayer.value)selectionLayer.value='Props'
+    refresh();return
+   }
    if(a.finish){
     const {finish,w,d}=copy||a
     addGroundPatch({layer:'Ground',finish,w,d,extra:true,id,...p})
@@ -502,7 +534,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   drag=null;refresh()
  }
  ui.onlostpointercapture=()=>{if(drag)endDrag()}
- remove.onclick=()=>{if(!selected||selected.parcel||busy||drag)return;const before=stateOf(selected);apply(selected,null);record(selected,before);selected=null;refresh()}
+ remove.onclick=()=>{if(!selected||selected.parcel||selected.missionBin||busy||drag)return;const before=stateOf(selected);apply(selected,null);record(selected,before);selected=null;refresh()}
  redo.onclick=()=>{if(future.length)rewind(false)}
  undo.onclick=()=>{if(history.length)rewind()}
  reset.onclick=()=>{
@@ -519,6 +551,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   cam.position.copy(origin);cam.quaternion.copy(rotation);cam.updateMatrixWorld()
   if(!keepDraft)history.length=future.length=0
   keys.clear();clearPlacement();guides.hide();selected=drag=null
+  showMissionBins(false)
   document.body.classList.remove('editWorld');ui.hidden=true;window.labEditing=false
  }
  cancel.onclick=()=>{
@@ -597,6 +630,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   bindFlyers()
   origin=cam.position.clone();rotation=cam.quaternion.clone();lastTime=performance.now()
   for(const k of Object.keys(inp))inp[k]=false
+  showMissionBins(true)
   window.labEditing=true;document.body.classList.add('editWorld');ui.hidden=false;reset.onclick();refresh()
  }
  for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{

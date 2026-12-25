@@ -54,6 +54,16 @@ function addStreetArt(data,texture){
  }
  function addOne(o){
   if(!o.artId||o.deleted)return
+  if(o.artId==='dumpster'){
+   if(missionBinIndex(o.id)>=0)return
+   const {x,z}=o,bin=BLOCK_STORY.buildDumpster({tag:'TRASH',color:streetKit.colors(o.tone).pine,pt:[x,z],yaw:0})
+   bin.getObjectByName('Scent').visible=false
+   bin.position.set(x,surfaceY(x,z),z);scene.add(bin)
+   const solid=o.r?{x,z,hx:.98*o.r,hz:.56*o.r}:null
+   if(solid)solids.push(solid)
+   registerEditable(o,solid,[{m:bin}])
+   return
+  }
   const solidIndex=solids.length
   const a=streetKit.defs[o.artId],group=new THREE.Group()
   const {x,z}=o

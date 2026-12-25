@@ -193,10 +193,10 @@ globalThis.BLOCK_STORY=(()=>{
   m.visible=false;scene.add(m)
   // Keep contact hatching on the sloped paving, outside the inspection clone.
   const geo=new THREE.PlaneGeometry(2.25,1.44,8,4).rotateX(-Math.PI/2)
-  const a=geo.attributes.position
-  for(let i=0;i<a.count;i++)a.setY(i,surfaceY(pt[0]+a.getZ(i),pt[1]-a.getX(i))-m.position.y+.008)
+
   const shade=site.shade=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:shoeTex('shadow'),transparent:true,depthWrite:false,opacity:.68}))
-  shade.position.copy(m.position);shade.rotation.y=site.yaw;shade.visible=false;scene.add(shade)
+  m.userData.fitGrade(...pt,site.yaw,1);shade.visible=false;scene.add(shade)
+  site.home=pt.slice()
   site.collider={x:pt[0],z:pt[1],hx:.56,hz:.98}
   site.cue={key:'dumpster',obj:m,off:1.85,onSelect:()=>search(site)}
   return site
@@ -242,7 +242,7 @@ globalThis.BLOCK_STORY=(()=>{
   if(!available()||!P.grounded||talk!==null||INTRO.ui.box.style.display==='block'||P2.running||BLOOM.active()||LEND.active()||MISSIONS.active&&!busy())return null
   if(stage==='seek'&&collecting()){
    const c=closest()
-   if(c.m.visible&&P.x>shopRear+.5&&near(c.pt,3.25))return c.cue
+   if(c.m.visible&&(c.relocated||P.x>shopRear+.5)&&near(c.pt,3.25))return c.cue
   }
   if(stage==='idle'&&beat!==3&&near(notice,3.45)&&sign.visible)return signCue
   if(stage==='seek'&&reunion()&&near(kingHome,3.15)&&king.rig.body.visible)return ratCue
@@ -310,8 +310,8 @@ globalThis.BLOCK_STORY=(()=>{
     else{
      const inLane=Math.abs(P.z-c.entry[1])<1.2&&P.x>c.entry[0]-.8
      const inYard=P.x>=shopRear+1.45&&Math.abs(P.z-c.entry[1])<8
-     const target=inYard?c.pt:inLane?c.turn:c.entry
-     const hint=inYard?'Search behind ':inLane?'Through the alley behind ':'7th Ave alley for '
+     const target=c.relocated?c.pt:inYard?c.pt:inLane?c.turn:c.entry
+     const hint=c.relocated?'Find the dumpster for ':inYard?'Search behind ':inLane?'Through the alley behind ':'7th Ave alley for '
      aim(target,hint+c.name+'  ·  '+count+' of 5')
     }
    }
@@ -812,7 +812,7 @@ globalThis.BLOCK_STORY=(()=>{
    if(INTERIOR.on){
     if(!platform()||beat!==1||!WEATHER.dirty()){leaveRoom();return}
     jumpTo(boarding,0);P.y=INTERIOR.O.y+BALL_R
-   }else if(collecting()){const c=closest();jumpTo(c.entry,-Math.PI/2)}
+   }else if(collecting()){const c=closest();jumpTo(c.relocated?[c.pt[0]+1.8,c.pt[1]]:c.entry,-Math.PI/2)}
    else if(reunion())jumpTo(start,king.yaw)
    else if(beat===1&&!WEATHER.dirty())facePoint(piles[0],1.24)
    else if(station)enterRoom('subway',{x:station.x+station.nx*1.3,z:station.z+station.nz*1.3,yaw:Math.atan2(station.nx,station.nz),pitch:.25})
@@ -864,5 +864,5 @@ globalThis.BLOCK_STORY=(()=>{
   if(!preview&&!busy())venue.tasks(panel,add)
   return !!preview||busy()
  }
- return {tasks,callout,reset,showTools,get hasCrowbar(){return ownsBar()},disembark,get trainCalled(){return trainCalled()},accept,march,lead,inspect,camera,thanks,trafficGap,react,get marching(){return stage==='march'||stage==='gather'},get locked(){return venue.locked||slide.open||stage==='search'||stage==='plan'||stage==='subwayTalk'},get testing(){return venue.testing||!!preview}}
+ return {dumpsters:sites,buildDumpster:dive.build,tasks,callout,reset,showTools,get hasCrowbar(){return ownsBar()},disembark,get trainCalled(){return trainCalled()},accept,march,lead,inspect,camera,thanks,trafficGap,react,get marching(){return stage==='march'||stage==='gather'},get locked(){return venue.locked||slide.open||stage==='search'||stage==='plan'||stage==='subwayTalk'},get testing(){return venue.testing||!!preview}}
 })()
