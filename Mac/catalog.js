@@ -46,7 +46,7 @@ function browseCatalog(){
   return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
- (people?btn('Compare art styles','Cast Study'):btn('Street Study','Street Study'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
+ (people?btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Street Study','Street Study'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
 function catalogArt(row){
  if(isPeople())return '<img data-catalog data-art="'+esc(row.id)+'" alt="" class="'+(['Mice','Bird characters'].includes(row.group)?'smallcast':'')+'">'

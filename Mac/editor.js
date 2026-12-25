@@ -148,6 +148,7 @@ function draw(){
  if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
  if(page==='3D Object Study'){objectPage();return}
  if(page==='Street Study'){area.innerHTML=streetPage();return}
+ if(page==='Hands & Feet'){partsReview.draw();return}
  if(page==='Cast Study'){area.innerHTML=btn('‹ Characters','Characters')+(viewingTown?townSheet():studyPage());if(viewingTown)runTown();return}
  area.innerHTML=(page==='Home'?'':banner())+({
  'Home':home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),'Missions':()=>story(a),
@@ -187,6 +188,7 @@ root.addEventListener('click',e=>{
  if(op==='placed-dialogue'){window.labPage('Dialogue',true);return}
  if(op.startsWith('catalog-')){catalogAction(op.split(':')[0],value);return}
  if(op.startsWith('street-')){streetAction(op,value);return}
+ if(op.startsWith('parts-')){partsReview.act(op,value);return}
  if(op.startsWith('study-')){studyAction(op,value);return}
  if(worldAction(op,value))return;else if(op.startsWith('zoom:')){focusMap(+value);draw()}
  else if(op.startsWith('pick:')){selected=value;focusMap(zoom);draw()}

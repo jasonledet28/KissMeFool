@@ -228,3 +228,33 @@ section:has(.dlLayout){max-width:1620px;padding:22px 24px}
 .sndRow+.line{margin-top:15px}
 @media(max-width:1080px){#soundDesk{grid-template-columns:1fr}.sndList{max-height:150px}.sndPlayer{float:right;width:48%}.sndList{width:49%}.sndFiles p:last-child{clear:both}}
 @media(max-width:710px){.sndRow{grid-template-columns:1fr 1fr 66px 34px}.sndRow strong{grid-column:1/-1}.sndPlayer,.sndList{width:100%;float:none}}
+
+/* Shared cast drawings */
+.partStudy{max-width:1190px;margin:auto}
+.partStudy header{margin-bottom:18px}
+.partTools{margin-bottom:16px}
+.partSwitch,.partColors{display:flex;align-items:center;gap:4px}
+.partSwitch{padding:3px;background:#e7e4d8;border-radius:11px}
+.partSwitch button{background:transparent;border:0;padding:7px 11px;color:#50584e}
+.partSwitch button:hover{background:#fff9}
+.partSwitch button[aria-pressed=true]{color:white;background:var(--green)}
+.partColors{gap:10px;padding-right:5px}
+.partColors button{border-radius:50%;width:25px;height:25px;padding:0;border:1px solid #26292033}
+.partColors button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px}
+.partGrid{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--white)}
+.partGrid [role=row]{display:grid;grid-template-columns:clamp(88px,10vw,138px) repeat(3,minmax(0,1fr))}
+.partGrid [role=row]+[role=row]{border-top:1px solid #303a2c26}
+.partGrid [role=row]>div{display:flex;align-items:center;justify-content:center}
+.partGrid [role=row]>div+div{border-left:1px solid #303a2c26}
+.partGrid [role=row]>div:first-child{justify-content:flex-start;padding:12px 16px;font-weight:650}
+.partGrid [role=columnheader]:first-child{color:var(--green);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.partHead{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px}
+.partHead>div{min-width:0}
+.partHead h2{margin-bottom:7px;font-size:22px}
+.partHead select{width:145px;padding:5px 6px;font-size:13px}
+.partHead svg{flex:none;width:clamp(44px,5vw,76px);height:84px}
+.partGrid [role=cell]{background:var(--sheet);height:clamp(104px,calc((100vh - 345px)/3),225px)}
+.partGrid [role=cell] svg{width:100%;height:100%}
+.partStudy p{margin-top:12px;font-size:13px}
+@media(max-width:1050px){.partHead{gap:3px;padding:10px 6px}.partHead h2{font-size:19px}.partSwitch button{padding:6px 8px}.partGrid [role=row]>div:first-child{padding:9px}.partGrid [role=cell] small{text-align:center}}
+@media(max-width:900px){.partHead{flex-direction:column;text-align:center}.partHead svg{height:58px}.partHead>div{max-width:100%}.partHead select{width:118px}.partGrid [role=row]{grid-template-columns:76px repeat(3,minmax(0,1fr))}.partGrid [role=row]>div:first-child{font-size:12px}.partGrid [role=columnheader]:first-child{font-size:10px}}
