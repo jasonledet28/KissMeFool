@@ -1,0 +1,327 @@
+const labBuild='__APP_VERSION__'
+const host=document.createElement('div')
+document.body.appendChild(host)
+const root=host.attachShadow({mode:'open'})
+root.innerHTML='<link rel="stylesheet" href="editor.css"><section></section>'
+const area=root.querySelector('section'),get=id=>root.getElementById(id)
+const send=body=>window.webkit.messageHandlers.studio.postMessage(body)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const key='scribble.world.877b679',start={x:(catalog.ave[0]+catalog.ave[1])/2,z:3.825}
+const fresh=()=>({version:1,blockLayout:2,name:'Park Slope',start:{...start},actors:[],world:{},rain:0})
+let project=fresh(),library={cast:templates,custom:{}},page='Home',selected='',placing=false,history=[],future=[],lots=[],locked=false
+try{project=JSON.parse(localStorage.getItem(key)||'null')||fresh();lots=JSON.parse(localStorage.getItem('lab.lots.877b679')||'[]')}catch{locked=true}
+const activeActor=()=>project.actors.find(a=>a.id===selected)
+let sceneDirty=false,timer
+function note(text){
+ root.querySelector('.toast')?.remove()
+ const n=document.createElement('div');n.className='toast';n.textContent=text;root.append(n);clearTimeout(timer);timer=setTimeout(()=>n.remove(),3300)
+}
+function snapshot(){return JSON.stringify(project)}
+function checkpoint(){history.push(snapshot());if(history.length>80)history.shift();future=[]}
+function save(){
+ sceneDirty=true
+ try{if(locked)throw Error();localStorage.setItem(key,snapshot());remember();if(get('savedWorld'))get('savedWorld').textContent='Saved locally'}
+ catch{note('Could not autosave. Back up the scene in Project.');if(get('savedWorld'))get('savedWorld').textContent='Unsaved'}
+}
+window.savePlayEdits=edits=>{
+ try{
+  if(locked||!Array.isArray(edits)||!edits.length)return false
+  const next=structuredClone(project)
+  next.world??={}
+  for(const {id,after,model,scale} of edits){
+   if(model!=null){
+    if(typeof model!=='string'||!Number.isFinite(scale))return false
+    next.placementScales={...next.placementScales,[model]:scale}
+    continue
+   }
+   const b=next.world[id]||baseMap.get(id)
+   if(!/^(?:[PT]\d+|[a-f0-9-]{36})$/.test(id)||!['Props','Trees'].includes((b||after)?.layer))return false
+   if(after){
+    if(b&&(after.layer!==b.layer||after.artId!==b.artId))return false
+    next.world[id]=after
+   }else if(b?.extra)delete next.world[id]
+   else return false
+  }
+  validateWorld(next)
+  localStorage.setItem(key,JSON.stringify(next))
+  checkpoint();project=next;sceneDirty=true;remember();selected=''
+  return true
+ }catch{return false}
+}
+function change(f){checkpoint();f();save();draw()}
+function undo(from,to){if(!from.length)return;to.push(snapshot());project=JSON.parse(from.pop());if(current()?.deleted)selected='';save();draw()}
+const btn=(name,action,cls='')=>`<button class="${cls}" data-do="${esc(action)}">${esc(name)}</button>`
+const options=(values,choice)=>values.map(([id,label])=>`<option value="${esc(id)}" ${id===choice?'selected':''}>${esc(label)}</option>`).join('')
+const field=(label,name,v,type='text',extra='')=>`<label>${label}<input data-field="${name}" type="${type}" value="${esc(typeof v==='number'?+v.toFixed(3):v)}" ${extra}></label>`
+const select=(label,name,opts,v)=>`<label>${label}<select data-field="${name}">${options(opts,v)}</select></label>`
+const list=()=>project.actors.map(a=>[a.id,a.name])
+const inkActions=Object.keys(clips).slice(0,15),partActions=['Idle','Walk','Run','Float','Hop','Wave']
+function config(a){
+ const bank=motions[a.act]||{}
+ return {...defaults,fps:a.act==='Run'?24:8,...bank.base,...bank.players?.[a.who],act:a.act,who:a.who,dir:a.dir}
+}
+function ink(i,act='Idle',time=0,dir=2){
+ return svg(rig(config({who:i,act,dir}),time).art,'-168 -321 336 342',240,240)
+}
+function art(a){
+ return a.part?`<img alt="" data-art="${esc(a.part)}">`:ink(a.who,a.act,.12,a.dir)
+}
+const images=new Map()
+function viewsFor(part){
+ const name=Object.hasOwn(library.cast,part)?part:castAliases[part]
+ return name&&Object.hasOwn(library.cast,name)?library.cast[name]:undefined
+}
+async function pose(a,time=null,size=240){
+ const views=viewsFor(a.part)
+ if(!views)throw Error('Missing character in Character Parts')
+ const ls=views[a.view]||views.front||views.side||Object.values(views)[0]
+ const layers=()=>ls,$=()=>({value:a.act})
+ /*MATRIX*/
+ let canvas=document.createElement('canvas');canvas.width=canvas.height=size
+ const c=canvas.getContext('2d'),mats=matrixList(time,a.motion)
+ for(const l of ls){
+  if(l.hide)continue
+  const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+  if(!item)continue
+  if(!images.has(l.k)){
+   const image=new Image();image.src=item.url;images.set(l.k,image.decode().then(()=>image))
+  }
+  const im=await images.get(l.k)
+  c.setTransform(new DOMMatrix().scale(size/480).multiply(mats.get(l)))
+  c.translate(l.x,l.y);if(l.flip)c.scale(-1,1)
+  c.drawImage(im,-(l.flip?1-l.px:l.px)*l.w,-l.py*l.h,l.w,l.h)
+ }
+ return canvas.toDataURL()
+}
+const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries)if(isIntersecting){
+ lazy.unobserve(target);let a=activeActor()
+ pose(!target.hasAttribute('data-catalog')&&a?.part===target.dataset.art?a:{part:target.dataset.art},null,480).then(url=>target.src=url).catch(e=>target.alt=e.message)
+}})
+window.receiveCast=text=>{
+ library=JSON.parse(text);upgradeParts(library);originals.clear();images.clear()
+ if(page==='Characters'||page==='World Editor')draw()
+}
+window.labLots=data=>{lots=data;try{localStorage.setItem('lab.lots.877b679',JSON.stringify(data))}catch{};if(page==='World Editor')draw()}
+function banner(){
+ return `<header><div><div class=kicker>The Scribble　 /　${esc(project.name)}</div><h1>${page}</h1></div><div class=line><span class=badge id=savedWorld>${locked?'Check storage':'Saved locally'}</span>${btn('▶　Playtest','Playtest','primary')}</div></header>`
+}
+function home(){
+ const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
+ return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
+ <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Street Study','Compare blocks and tune building designs.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
+}
+/*STUDY*/
+/*STREET*/
+/*WORLD*/
+/*DESIGN*/
+/*DIALOGUE_EDITOR*/
+/*SOUND_EDITOR*/
+function actorPanel(a){
+ const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
+ return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}${select('Action','act',(a.part?partActions:inkActions).map(x=>[x,x]),a.act)}
+ ${a.part?select('Facing','view',views.map(x=>[x,x]),a.view):select('Facing','dir',angles.map((x,i)=>[i,x]),a.dir)}
+ ${field('Height in game units','height',a.height,'number','min=".4" max="5" step=".1"')}
+ <div class=line>${field('X','x',a.x,'number','step="0.001" min="-185" max="137"')}${field('Z','z',a.z,'number','step="0.001" min="-125" max="218"')}</div>
+ <hr><div class=line>${btn('Dialogue','placed-dialogue')}${btn('Missions','Missions')}${btn('Remove','remove','danger')}</div>`
+}
+function story(a){
+ if(!a)return '<div class=card><h2>Who’s speaking?</h2><p>Place your first character to start writing.</p><br>'+btn('Choose character','Characters','primary')+'</div>'
+ return `<div class=layout><div class=card><h2>${esc(a.name)}</h2>${page==='Dialogue'?`<div id=bubble class=bubble>${esc(a.lines)}</div><div class=portrait>${art(a)}</div><label>Dialogue · one line per interaction<textarea data-field=lines maxlength=1200>${esc(a.lines)}</textarea></label><p>Tap the character or speech bubble in Playtest. Lines cycle in order.</p>`:
+ `<p>Talk to ${esc(a.name)}, deliver a message, then return for a reward.</p>
+ ${select('Deliver to','target',[['','No mission'],...list().filter(([id])=>id!==a.id)],a.target)}
+ ${project.actors.length<2?btn('Place another character','Characters'):''}
+ ${field('Request','ask',a.ask)}${field('Recipient’s reply','reply',a.reply)}${field('Return dialogue','thanks',a.thanks)}${field('Reward · playtest stars','reward',a.reward,'number','min=0 max=999')}
+ <p>Enabled when you choose a recipient. Progress resets each time you play.</p>`}</div><div class="card stack"><h3>Characters</h3>${project.actors.map(p=>btn(p.name,'pick:'+p.id,p===a?'active':'')).join('')}${btn('+ Add','Characters')}</div></div>`
+}
+function draw(){
+ soundStudio.stop()
+ dialogueStudio.stop()
+ stopDesign()
+ clearInterval(castTimer)
+ dispose3()
+ sizeObserver.disconnect();if(page==='Animation Lab')return
+ lazy.disconnect()
+ area.classList.toggle('editing',page==='World Editor');if(page!=='World Editor'&&!activeActor())selected=project.actors[0]?.id||''
+ const a=activeActor()
+ if(page==='Sound Studio'){soundStudio.draw();return}
+ if(page==='Dialogue'){dialogueStudio.draw(a);return}
+ if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
+ if(page==='3D Object Study'){objectPage();return}
+ if(page==='Street Study'){area.innerHTML=streetPage();return}
+ if(page==='Cast Study'){area.innerHTML=btn('‹ Characters','Characters')+(viewingTown?townSheet():studyPage());if(viewingTown)runTown();return}
+ area.innerHTML=(page==='Home'?'':banner())+({
+ 'Home':home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),'Missions':()=>story(a),
+ 'Effects':()=>`<div class=card><h2>Rain</h2><p>Set the amount of rain over the game camera.</p><canvas style="background:#ded9c9;width:100%;height:300px;border-radius:12px;margin-top:18px" id=rain width=920 height=300></canvas>${field('Intensity','rain',project.rain,'range','min=0 max=100')}<b id=amount>${project.rain}%</b></div>`,
+ 'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Lab v${labBuild} · Local playtest based on 877b679. Street Study supplies the building designs and palette. Story, My scene and Waterfront use your map edits.</p></div>`
+ })[page]()
+ root.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
+ if(page==='Characters'||page==='Asset Library')bindCatalog()
+ if(get('map'))bindMap()
+ if(get('restore'))get('restore').onchange=restore
+}
+function add(name,who,part,location){
+ const id=crypto.randomUUID()
+ change(()=>{
+  const views=Object.keys(viewsFor(part)||{})
+  project.actors.push({id,name,who,part,view:views.includes('front')?'front':views[0]||'',dir:0,act:'Idle',height:1.65,x:+Math.max(-183,Math.min(137,project.start.x+(project.start.x>115?-1:1)*(1.6+project.actors.length%5*3))).toFixed(3),z:Math.min(218,project.start.z+Math.floor(project.actors.length/5)*2),lines:'Hi there!',target:'',ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!',reward:1})
+  lastPoint=null;if(location)Object.assign(project.actors.at(-1),location);selected=id;page='World Editor';placing=false;focusMap(12);hidden.delete('Characters');window.setSection(page);send({title:page})
+ })
+ window.scrollTo(0,0)
+}
+async function restore(e){
+ const file=e.target.files[0];if(!file)return
+ try{
+  const p=JSON.parse(await file.text())
+  const point=a=>Number.isFinite(a.x)&&Number.isFinite(a.z)&&a.x>=-185&&a.x<=137&&a.z>=-125&&a.z<=218
+  if(p.version!==1||typeof p.name!=='string'||!point(p.start)||!Number.isFinite(p.rain)||p.rain<0||p.rain>100||!Array.isArray(p.actors)||new Set(p.actors.map(a=>a.id)).size!==p.actors.length)throw Error()
+  for(const a of p.actors){
+   if(!point(a)||!Number.isFinite(a.height)||a.height<.4||a.height>5||!Number.isFinite(a.reward)||!Number.isInteger(a.dir)||!angles[a.dir]||!(/^[a-f0-9-]{36}$/.test(a.id))||!['name','lines','target','ask','reply','thanks','part','view'].every(k=>typeof a[k]==='string')||!(a.part?partActions:inkActions).includes(a.act)||(!a.part&&(!Number.isInteger(a.who)||!cast[a.who]))||(a.part&&!viewsFor(a.part))||(a.target&&!p.actors.some(b=>b.id===a.target&&a!==b)))throw Error()
+  }
+  validateWorld(p);if(confirm('Replace the current scene with this backup?')){await soundStudio.unpack(p);change(()=>{project=p;focusMap(1);locked=false})}
+ }catch{note('Check the scene file and any missing Character Parts drawings.')}
+ e.target.value=''
+}
+root.addEventListener('click',e=>{
+ const op=e.target.closest('button')?.dataset.do;if(!op)return
+ const value=op.slice(op.indexOf(':')+1)
+ if(op==='placed-dialogue'){window.labPage('Dialogue',true);return}
+ if(op.startsWith('catalog-')){catalogAction(op.split(':')[0],value);return}
+ if(op.startsWith('street-')){streetAction(op,value);return}
+ if(op.startsWith('study-')){studyAction(op,value);return}
+ if(worldAction(op,value))return;else if(op.startsWith('zoom:')){focusMap(+value);draw()}
+ else if(op.startsWith('pick:')){selected=value;focusMap(zoom);draw()}
+ else if(op.startsWith('ink:'))add(cast[+value],+value,'')
+ else if(op.startsWith('part:'))add(value,-1,value)
+ else if(op==='start'){placing=!placing;focusMap(1);draw()}
+ else if(op==='remove'&&confirm('Remove this placement and its mission links?'))change(()=>{
+  project.actors=project.actors.filter(a=>a.id!==selected)
+  project.actors.forEach(a=>{if(a.target===selected)a.target=''})
+ })
+ else if(op==='remove')return
+ else if(op==='undo')undo(history,future)
+ else if(op==='redo')undo(future,history)
+ else if(op==='backup')soundStudio.backup()
+ else if(op==='restore')get('restore').click()
+ else window.navigateLab(op)
+})
+root.addEventListener('focusin',e=>{if(e.target.dataset.field)checkpoint()})
+root.addEventListener('input',e=>{
+ const el=e.target
+ if(el.id==='catalogSearch'){filterCatalog(el.value);return}
+ if(el.id==='search'){
+  root.querySelectorAll('[data-name]').forEach(card=>card.style.display=card.dataset.name.includes(el.value.toLowerCase())?'':'none');return
+ }
+ const k=el.dataset.field;if(!k)return
+ const obj=['Project','Effects'].includes(page)?project:activeActor()
+ if(!obj)return
+ if(el.type==='number'&&el.value==='')return
+ obj[k]=['number','range'].includes(el.type)?Math.min(+el.max,Math.max(+el.min,+el.value)):k==='dir'?+el.value:el.value
+ if(page==='World Editor')paintMap();if(k==='lines')get('bubble').textContent=obj.lines
+ if(k==='rain')get('amount').textContent=obj.rain+'%'
+ save()
+})
+root.addEventListener('change',e=>{if(e.target.dataset.field&&e.target.tagName==='SELECT')draw()})
+root.addEventListener('focusout',e=>{
+ const el=e.target
+ if(page!=='World Editor'||!el.dataset.field||!el.isConnected)return
+ const a=activeActor()
+ if(a&&el.type==='number')el.value=a[el.dataset.field]
+
+})
+function rain(t){
+ const canvas=get('rain')
+ if(canvas){
+  const c=canvas.getContext('2d');c.clearRect(0,0,920,300);c.strokeStyle='#4f656c';c.beginPath()
+  for(let i=0;i<project.rain*3;i++){let y=(i*83+t*.48)%330-20,x=(i*139-y*.22+920)%920;c.moveTo(x,y);c.lineTo(x-3,y+13)}
+  c.stroke()
+ }
+ requestAnimationFrame(rain)
+}
+requestAnimationFrame(rain)
+let testing=false
+async function playtest(mode,point,focus,readerPreview){
+ if(testing)return
+ testing=true
+ try{
+  soundStudio.pause()
+  const data=structuredClone(project)
+  await soundStudio.pack(data)
+  data.supportsPlacementScales=true
+  if(Number.isInteger(readerPreview))data.readerPreview=readerPreview
+  data.appearance=structuredClone(reviews.appearance||{})
+  data.motions=structuredClone(motions)
+  data.residentKeys=Object.fromEntries(Object.entries(castIndex).filter(([,v])=>v.resident!=null).map(([id,v])=>[v.resident,'part:'+id]))
+  data.district={tone:street.tone,frame:street.frame,kits:structuredClone(street.kits||districtDefaults)}
+  if(mode==='surface'){data.surfaceTest=designState.texture;mode=designState.texture==='water'?'water':'scene'}
+  data.noWorldEdit=mode==='example'||mode==='street';data.mode=mode;if(mode==='street')streetDemo(data);if(point)data.start=point;if(focus)data.focus={x:focus.x,z:focus.z};if(mode==='example')data.world={};validateWorld(data)
+  if(mode==='example'){
+   const base={act:'Idle',dir:0,height:1.65,z:start.z,lines:'Hi there!',target:'',reward:1,ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!'}
+   data.mode='scene';data.start=start;data.rain=0
+   data.actors=[{...base,id:'demo-a',name:'Mountain',who:0,x:start.x+1.6,target:'demo-b'},{...base,id:'demo-b',name:'Artist Mouse',part:'Artist Mouse · Ink',view:'front',x:start.x+4.6}]
+  }
+  for(const a of data.actors){
+   if(!a.part)a.motion=config(a)
+   else {
+    // Preserve the selected view as the heading of the character on the map.
+    const id=Object.hasOwn(library.cast,a.part)?a.part:castAliases[a.part]
+    const target=animationTarget(id),bank=motions[a.act]
+    a.motion={...defaults,fps:a.act==='Run'?24:8,...bank?.base,...bank?.players?.['part:'+id],who:target.who,act:a.act}
+    const views=viewsFor(id),count=a.act==='Idle'?1:8
+    a.dir=Math.max(0,viewKeys.indexOf(a.view))
+    if(!target.layered&&Object.hasOwn(clips,a.act)){
+     a.part='';a.who=target.who;a.motion.resident=target.resident
+     if(target.core)a.motion=config(a)
+     continue
+    }
+    a.drawings={}
+    for(const [dir,view] of viewKeys.entries()){
+     if(!views[view]?.some(l=>!l.hide))continue
+     const frames=a.drawings[dir]=[]
+     for(let i=0;i<count;i++)frames.push(await pose({...a,view},count===1?null:i/count,320))
+    }
+    if(!Object.keys(a.drawings).length)throw Error('No drawings for '+a.name)
+   }
+  }
+  note('Loading Park Slope…');send({play:data,back:page})
+ }catch(e){note('Preview unavailable. '+e.message)}finally{testing=false}
+}
+const oldKey=document.onkeydown
+document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
+window.labPage=(name,placed=false)=>{
+ if(name==='Playtest')soundStudio.pause()
+ else soundStudio.stop()
+ if(name==='Dialogue')dialogueStudio.enter(placed)
+ if(name!=='Playtest')dialogueStudio.stop()
+ if(name==='Playtest'){
+  const d=document.createElement('dialog')
+  d.className='card'
+  d.innerHTML=`<div class=line><h2>Playtest</h2><button aria-label="Close">×</button></div><p>Park Slope · Scribble Lab v${labBuild}</p><div class=stack style="margin:18px 0"><button class=primary data-start=wire>Story opening　·　Shoes on the wire</button><button data-start=scene>My scene　·　Start at the green pin</button><button data-start=water>Waterfront　·　8th Avenue pier</button><button data-start=example>Example　·　Deliver a message</button></div><small>Story, scene and waterfront use your world edits. The example leaves your scene unchanged.</small>`
+  d.onclick=e=>{if(e.target.tagName==='BUTTON'){d.close();if(e.target.dataset.start)playtest(e.target.dataset.start)}}
+  d.onclose=()=>d.remove()
+  root.append(d);d.showModal();return
+ }
+ clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
+ const animate=page==='Animation Lab'
+ if(!animate)window.animationClock.leave()
+ window.markerLab.invalidate()
+ host.hidden=animate;document.querySelectorAll('body>header,body>main,body>footer').forEach(el=>el.hidden=!animate)
+ if(animate)sync();else draw()
+ window.scrollTo(0,0)
+}
+
+window.labRefreshState=()=>{
+ if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
+ if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
+ if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null
+ return {page,people:catalogState.people,objects:catalogState.objects,animation:C.part||cast[C.who]+' · Ink',act:C.act,dir:C.dir,selected}
+}
+const initialReviewTime=reviews.updated
+window.resumeLab=s=>{
+ Object.assign(catalogState.people,s.people)
+ Object.assign(catalogState.objects,s.objects)
+ selected=s.selected
+ if(s.page==='Animation Lab'&&Object.hasOwn(library.cast,s.animation)){
+  C.act=s.act;openAnimation(s.animation);C.dir=s.dir
+ }
+ window.labPage(s.page)
+}

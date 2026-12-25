@@ -1,0 +1,845 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Animation Lab · The Scribble</title>
+<style>summary{font-weight:650;cursor:pointer}#feetPanel{margin-top:14px;padding:12px;border-radius:10px;background:#efeee4}#feetPanel input{margin-bottom:6px}#scene svg{touch-action:pan-y}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;color:#28251f;background:#f7f4eb;font:14px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}header,footer,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid #cbc6b9;padding:14px 2.1%;background:#fffdf6}h1{margin:0;font:italic bold 29px Georgia;letter-spacing:-1px}b.tag{display:inline-block;transform:rotate(-4deg);background:#ffcf43;padding:6px 9px;letter-spacing:1px;font-size:11px;margin-right:18px}button,select,input,a{font:inherit;color:inherit;cursor:pointer;min-width:0}button,select,.btn{font-weight:550;padding:9px 12px;background:#fffdf7;border:1px solid #d7d0c2;border-radius:9px;text-decoration:none}button:hover,select:hover,.btn:hover{border-color:#372d24}button.on,.yellow{background:#ffda65;border-color:#231f18}button:disabled{opacity:.35;cursor:default}.dark{background:#28251f;color:#fffdf7}.push{margin-left:auto}main{display:grid;grid-template-columns:190px minmax(340px,1fr) 255px;gap:17px;padding:20px 2%;max-width:1680px;margin:auto}h2{font:bold 22px Georgia;margin:0}small,.muted{font-size:12px;color:#736c60}aside,.panel{border:1px solid #dbd4c7;background:#fffdf7;border-radius:16px;padding:15px}aside{align-self:start}#actions button{display:block;text-align:left;width:100%;padding:6px 9px;border-color:transparent;background:none;font-size:14px}#actions button.on{background:#ffe289;font-weight:bold}#actions button:hover{box-shadow:inset 0 0 0 1px #b1a895}h3{font:bold 11px system-ui;color:#827969;text-transform:uppercase;letter-spacing:1.3px;margin:16px 0 6px}article{min-width:0}nav{gap:4px;padding:4px;border-radius:11px;background:#eae5d9}nav button{flex:1;border:0;background:transparent;font-size:13px;padding:8px 4px}nav button.on{background:#fffcf5;box-shadow:0 1px 3px #40392033}#stage{position:relative;background:#fffbf0;overflow:hidden;border-radius:16px;border:1px solid #d6cdba;margin:12px 0;isolation:isolate}#scene{height:clamp(375px,53vh,730px)}#scene svg{width:100%;height:100%;display:block}#caption{position:absolute;top:15px;left:17px;pointer-events:none}#readout{position:absolute;right:14px;top:14px;background:#efe9d9;padding:5px 9px;border-radius:7px;font:12px ui-monospace,monospace}#directions{padding:10px;gap:4px;border-top:1px solid #ece5d4;background:#fffdf7}#directions button{flex:1;font-size:12px;padding:8px 2px;white-space:nowrap}#directions button.on{background:#c9e7d7}#time{width:100%;margin:14px 0 4px}input{accent-color:#236a56;margin:0}#phases{display:flex;gap:3px}#phases button{font-size:11px;flex:1;padding:6px 1px}#phases button.on{background:#c9e7d7}hr{border:0;border-top:1px solid #e2dccf;margin:18px 0}label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:550;margin-top:13px}output{font:13px ui-monospace,monospace;color:#22664e}aside input[type=range]{width:100%;margin-top:9px}aside select{width:100%}aside button{font-size:13px}p{line-height:1.5;margin:8px 0}footer{padding:0 2% 22px;max-width:1680px;margin:auto}#notice{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);padding:13px 18px;background:#27241e;color:white;border-radius:11px;z-index:3}dialog{max-width:min(620px,95vw);border:1px solid;border-radius:16px;background:#fffcf3;padding:25px}dialog::backdrop{background:#221a1266}dialog p{margin:14px 0}#tip{min-height:54px}#play{min-width:92px}#modes{max-width:420px}#modes button{padding:8px 12px}#telemetry{font-size:13px;margin-top:12px}#telemetry b{color:#207361}#export{max-width:185px}
+@media(max-width:1120px){main{grid-template-columns:145px 1fr 210px;gap:9px;padding:12px}aside{padding:10px}#directions button{font-size:11px}#actions button{padding:6px}#phases button{font-size:10px}#scene{height:47vh}}
+@media(max-width:900px){main{display:flex;flex-direction:column}article{order:-1}#actions button{display:inline-block;width:auto}aside{width:100%}#actions h3{display:inline-block;margin:9px}header{gap:5px}#phases{flex-wrap:wrap}#directions button{min-width:48px}#modes{order:2;width:100%}}
+#scope{margin:10px 0 6px}#scope button{font-size:12px;line-height:1.2}
+#scope button.on{color:white;background:#22664e}
+#motionTitle{font-size:19px;flex:1}#reset{padding:6px 9px}
+#scopeNote{font-size:12px;line-height:1.35;color:#616256;margin:6px 0}
+.motionField{display:flex;align-items:center;gap:5px;margin-top:11px}
+.motionField label,.motionField h3{margin:0;flex:1}
+.motionField h3{font-size:11px}#rates{margin-top:7px}
+button.revert{color:#155741;background:#e0eee4;border:0;padding:2px 7px;font-weight:bold;font-size:15px;line-height:18px}
+button.revert:hover{background:#c1e1ce}
+#people{display:grid;grid-template-columns:repeat(5,1fr)}#people button{padding:5px 2px}</style>
+<header><h1>The Scribble</h1><b class=tag>ANIMATION LAB</b><nav id=modes></nav><button id=help class=push>Guide</button><select id=export aria-label=Export><option value="">Export…</option><option value=frame>Pose · PNG</option><option value=sheet>Cycle · PNG sheet</option><option value=svg>Pose · SVG</option><option value=recipe>Rig · Character Parts</option><option value=config>Motion preset · JSON</option></select></header>
+<main><aside><h2>Actions</h2><div id=actions></div></aside><article>
+<nav id=people></nav>
+<div id=stage><div id=caption><h2 id=label></h2><small id=sub></small></div><span id=readout></span><div id=scene></div><div id=directions class=row></div></div>
+<div class=panel><div class=row><button class=yellow id=play>Ⅱ Pause</button><button id=prev aria-label="Previous frame">‹</button><button id=next aria-label="Next frame">›</button><button id=guide title="Overlay the eight hand-traced guide poses">Trace</button><button id=rig>Joints</button><button id=trail>Onion skin</button><button class=push id=neutral>Rest pose</button></div>
+<input id=time type=range min=0 max=23 value=0 aria-label="Frame"><div id=markerTrack hidden></div><div id=phases></div>
+<div id=telemetry></div></div>
+</article><aside><div class=row><h2 id=motionTitle>Motion</h2><button class=push id=reset>Reset</button></div><nav id=scope aria-label="Edit motion for"><button id=one></button><button id=all>All Characters</button></nav><p id=scopeNote></p><div id=controls></div><div class=motionField><h3>Drawings per second</h3><button class=revert id=fpsReset hidden>↶</button></div><nav id=rates></nav>
+<details id=feetPanel><summary>Footwork</summary><div id=ankles></div><p class=muted>Angles apply to the profile walk. Other directions use a smaller roll. Run uses a softer heel strike.</p></details><hr><h2>Presets</h2><p><select id=saved aria-label="Saved presets"></select></p>
+<div class=row><button class=dark id=save>Save as…</button><button id=importBtn>Load file</button><input hidden type=file id=import accept=".json"><button id=remove>Delete</button></div>
+<hr><h2>Studio notes</h2><p id=tip></p><a href="Approved%20turnaround.png" target=_blank>Approved turnaround ↗</a><p><a href="Mountain%20contact%20study.png" target=_blank>Foot contact sheet ↗</a></p><p><a id=editParts href="Character%20Parts.html" target=_blank>Character Parts ↗</a></p></aside></main>
+<footer><small>Space to play · ← → to step · 1–9, 0 to pick a character</small><a class=push href="Scribble%20Studio.html">Studio home</a></footer>
+<dialog id=info><h2>Animation Lab</h2><p>Pick an action and character. Mountain sheets include enough repeats for one complete cloud orbit. Motion settings save automatically by action. All Characters edits the shared defaults. A green arrow restores one setting. Reset clears only the selected scope for this action. Cast shows each character’s actual settings. Loading a preset applies it to the character saved with it. <b>Cast</b> compares silhouettes. <b>Timing</b> plays the same movement at 8, 12 and 24 drawings per second. Turn on <b>Joints</b> to check the ankle and ground pivots. Orange marks support. Teal connects the joints. Under Motion, open Footwork to change heel strike, toe-off, and clearance. Trace uses the supplied eight-pose example to compare Mountain’s profile walk.</p><p>The walk uses a 24-frame reference clock. Scrub it to inspect the intermediate poses. Playback holds drawings at the chosen rate. Switch to 24 for every frame. Onion skin shows the previous drawing.</p><p>PNG sheets use 480 × 480 cells, read across then down, with no duplicated end pose. Speed changes playback duration. Presets save locally and can be exported as JSON. Import a rig in Character Parts using Open. Its neutral parts are editable there. The motion solver lives here.</p><p>These are original redraws based on the approved sheet. Mirrored left views preserve readable jersey numbers. Rides are profile studies, and the bicycle and scooter are hands-free.</p><p>Walk references · <a target=_blank href="https://www.mhscomputergraphics.com/uploads/1/5/1/3/1513764/a1-09_walk_cycle.pdf#page=5">Pose chart</a> · <a target=_blank href="https://animation.monmouth.edu/instruct/animation/walk-cycle/">Monmouth timing guide</a></p><button class=yellow onclick="this.closest('dialog').close()">Close</button></dialog><div hidden id=notice></div>
+<script>const cast=['Mountain','Ghost','Cap Bird','Basketball Mouse','TV','Curly Boy','Cap Boy','Flower Cloud Girl','House Head','Planet Head'],angles=['Front','¾ front','Profile','¾ back','Back','¾ back L','Profile L','¾ front L'],viewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
+const clips={Idle:3,Blink:1.5,'Look around':3,Walk:1,Run:.5,Jump:1.5,Wave:2,Talk:1.5,Happy:1.5,Sad:3,Excited:1,Surprised:2,Dance:2,Sit:3,Sleep:4,Skateboard:2,Scooter:1.5,Bicycle:1}
+const defaults={who:0,dir:2,act:'Run',fps:24,speed:100,stride:100,bounce:100,tilt:100,ink:100,heel:15,toe:33,lift:100}
+const {sin,cos,PI,abs,pow,max,min,sqrt}=Math,T=PI*2,clamp=x=>max(0,min(x,1)),ease=x=>clamp(x)**2*(3-2*clamp(x)),pulse=(x,a,b,c,d)=>ease((x-a)/(b-a))*(1-ease((x-c)/(d-c))),R=x=>+x.toFixed(2)
+const palmPath='M-4.7 -4C-10 -3 -11 7 -7 12C-3 18 8 15 8 6C15 7 16 -2 9 -3Q7 -3 4.7 -5'
+const gripPath='M-5 -8C-3 -11 0 -11 2 -9C7 -12 11 -6 11 0C11 7 6 11 0 11C-7 11 -11 6 -11 0Q-11 -9 -5 -8Z'
+const gripFolds='M-5 -8Q-4 -5 -4 -1M2 -9Q3 -6 3 -2'
+const black='#241d17',white='#fff9ea',gold='#ffc83d',blue='#81aac1',orange='#f36428'
+const P=(d,w=4.6,f='none',ink=black)=>'<path d="'+d+'" fill="'+f+'" stroke="'+ink+'" stroke-width="'+w+'"/>',E=(x,y,rx,ry,f=black,w=0,c=black)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke-width="'+w+'" stroke="'+c+'"/>',G=(s,x=0,y=0,r=0,sx=1,sy=sx)=>'<g transform="translate('+R(x)+' '+R(y)+') rotate('+R(r)+') scale('+R(sx)+' '+R(sy)+')">'+s+'</g>'
+function sharedSneaker(v,P,E,white){
+let profile=v===2,back=v>2
+let d=profile?'M-13 -39 Q-7 -42 8 -40 L13 -29 Q22 -25 28 -24 Q41 -22 41 -7 L40 -2 Q27 2 -13 -1 Q-16 -5 -13 -19Z':'M-14 -39 Q-3 -42 11 -39 L12 -26 Q20 -21 21 -8 L20 -2 Q4 2 -18 -1 Q-21 -12 -14 -25Z'
+if(v===1)d='M-14 -39 Q-4 -42 10 -40 L13 -28 Q33 -25 33 -9 L32 -2 Q10 2 -16 -1 Q-19 -10 -14 -25Z'
+if(v===3)d='M-14 -39 Q-2 -42 10 -40 L14 -26 Q31 -22 31 -6 L29 -3 Q10 1 -15 -1 Q-18 -15 -14 -27Z'
+let toe=[20,32,41,30,20][v],s=P(d,4.2,white)+P('M'+(profile?-14:-16)+' -9 Q5 -6 '+toe+' -10',2.8)
+if(!back){
+let dx=[0,7,11][v]
+s+=P('M0 -30 Q-10 -33 -9 -38 C-8 -43 -1 -38 0 -32 C5 -44 12 -39 9 -35 Q6 -31 0 -31 L-4 -24 M1 -31L8 -25 M-2 -25L6 -26 M1 -21L8 -23',2.4,white,dx,-1,profile?-12:0)
+s+=P(profile?'M24 -10 Q22 -17 29 -22':v===1?'M6 -10 Q12 -23 26 -20':'M-12 -11 Q0 -22 15 -12',1.65)
+}
+if(v>0&&v<4)s+=E(-5,-23,4.9,6,white,1.9)+E(-6.4,-24.5,.8,1)+E(-3.6,-24.5,.8,1)+P('M-7 -22 Q-5 -19 -3 -22',1)
+return s
+}
+const shoe=(v,side)=>{
+ const draw=(d,w,f,x,y,r)=>x===undefined?P(d,w,f):G(P(d,w,f),x,y,r)
+ return G(sharedSneaker(v,draw,E,white),0,0,0,v===0||v===4?side:1,1)
+}
+// Keep the summit orbit continuous across short gait loops.
+const orbitCycles=c=>c.who===0?Math.max(1,Math.round(4.5/(clips[c.act]||4.5))):1
+const summitClouds=[
+ P('M-17 3 C-21 1 -18 -5 -13 -5 Q-11 -10 -6 -8 C-5 -16 7 -15 8 -7 Q14 -9 15 -3 C22 -3 21 5 15 5 Q6 6 -2 5 Q-12 7 -17 3Z',2.6,white)+P('M-13 2l5 1 M-6 3h2',1.05),
+ P('M-14 4 Q-19 -1 -12 -4 Q-11 -9 -5 -7 C-1 -14 8 -11 8 -5 Q15 -6 14 0 Q18 5 9 5 L-4 4 Q-11 6 -14 4Z',2.55,white)+P('M5 2l5 -1',1.1)
+]
+const summitPine=P('M0 1 Q-1 -10 0 -24 M-3 -1l4 -2',2.9)+
+ P('M0 -32 L-5 -23 -2 -24 -9 -16 -5 -17 -12 -8 -5 -10 -7 -7 1 -9 10 -7 6 -12 10 -11 4 -19 7 -18 2 -25 4 -24Z',2.55,white)+
+ P('M-3 -22 L1 -25 -4 -18 3 -21 -6 -14 4 -17 -6 -11 4 -14 -1 -11 M3 -11l3 1',1.4)
+// B+ ink. Work on the posed cast layers, before vehicle art, guides and FX.
+// Bake the extra outside weight into filled contours so the editor can still
+// split a drawing into independent layers without adding a halo to every frame.
+function castInk(art,kind){
+ return art.replace(/<(?:path|ellipse|circle|rect)\b[^>]*>/g,tag=>{
+  const solid=!tag.includes('fill="none"')
+  return tag.replace(/stroke-width="([\d.]+)"/, (attr,value)=>{
+   const w=Number(value)
+   if(w<=1.15)return attr
+   // Paired limb strokes have a paper core. Widen the core to lighten the edge.
+   let k
+   if(kind==='leg')k=({8.5:8.8,2.7:3.8,12.5:12.6,4.7:6.55,5:4.1})[w]
+   if(kind==='arm'&&!solid)k=({12.5:12.6,22:22,14:16})[w]??(w===5&&tag.includes('stroke="'+white+'"')?7:undefined)
+   if(k==null){
+    if(w>=8)k=w
+    else if(solid)k=w*.75
+    else if(kind==='body'&&w===4.1)k=2.02
+    else if(kind==='arm'&&w===4)k=3.1
+    else k=Math.max(1,w*(w>=4?.78:.63))
+   }
+   return 'stroke-width="'+R(k)+'"'
+  })
+ })
+}
+function rig(config,time,show=false,still=false){
+const {who:i,act:A,dir}=config,v=dir>4?8-dir:dir,side=dir>4?-1:1,back=v>2,pr=v===2,diag=v===1||v===3
+const citizen=config.resident,custom=Number.isInteger(citizen)&&citizen<33&&residents.original[citizen]===undefined
+const costume=i===3&&citizen>=33?residents.mouse(citizen,v):null
+const kid=i>=5,n=i-5,unit=kid?[.76,.72,.74,.76,.76][n]:1
+let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/100,k=config.stride/100,lean=config.tilt/100
+let u=still?0:(time%1+1)%1,p=T*u,s=sin(p),q=cos(p),tw=sin(2*p),up=abs(s)
+let rest=still||A==='Rest',walk=A==='Walk',run=A==='Run',fly=A==='Jump',dance=A==='Dance',sad=A==='Sad',joy=A==='Happy'||A==='Excited',wave=A==='Wave',sleep=A==='Sleep',sit=A==='Sit'||sleep,talk=A==='Talk',shock=A==='Surprised',bike=A==='Bicycle',board=A==='Skateboard',scoot=A==='Scooter',ride=bike||board||scoot
+let cycleScale=kid?unit:mouse?.56:bird?.76:ghost?.86:1
+let L=[107,73,41,31,114,82,63,84,78,76][i],h=[145,163,151,108,115,208,165,169,213,177][i],w=mouse?.82:1,hipW=[21,19,13,13,22,14,13,14,15,15][i],sz=[1,.93,.64,.51,1,.76,.60,.78,.70,.70][i],step=(run?127:wide?112:82)*k*sz,contact=run?.36:.555
+let x=0,y=-L,rot=0,blank=sleep,blink=rest?0:pulse(u,.63,.67,.69,.735),blinkRate=1,look=0,footRaise=0,compress=1
+let jump=clamp((u-.22)/.50),air=4*jump*(1-jump),squat=pulse(u,.02,.15,.16,.24)+.7*pulse(u,.68,.76,.78,.94)
+let pop=A==='Excited'?max(0,sin(2*p)):max(0,s)
+let surprise=pulse(u,.08,.17,.30,.58),greet=pulse(u,.03,.16,.72,.93),wag=sin(3*p)*greet
+let bodyLift=0,eyeY=0
+if(!rest){
+ y-=b*sz*(ghost?12:2.4)*s;rot=1.3*s
+ if(walk||run){y+=sz*b*(run?13*sin(2*p)-3:8*sin(2*p)+3*cos(2*p)+1);rot=(run?11:3)+s*(run?4:2);x+=sz*(bird?9*tw:2*s);blink=0}
+ if(ghost){y-=38;rot+=6+4*sin(p-.6);if(walk||run)y-=b*4*s}
+ if(fly){bodyLift=air*sz*90;y+=sz*23*squat-bodyLift;rot=10*squat-9*air;compress=1-.075*squat}
+ if(dance){x=sz*8*s;y-=sz*b*9*abs(q);rot=9*sin(p-.4);look=4*s}
+ if(sad){rot=13+2*s;y+=sz*(21+4*s);eyeY=10;look=-3}
+ if(wave){rot=-8*greet+4*wag;y-=sz*6*abs(wag);look=-3*greet}
+ if(joy){bodyLift=sz*pop*(A==='Excited'?36:17)*b;y+=-bodyLift+sz*6*(1-pop);rot=s*7;compress=1-.05*(1-pop)}
+ if(shock){rot=-14*surprise;y-=18*sz*surprise;blink=0}
+ if(talk){rot=5*sin(3*p)+2*s;y-=abs(sin(3*p))*sz*6}
+ if(A==='Blink')blink=pulse(u,.23,.3,.4,.47)
+ if(A==='Look around'){look=10*(pulse(u,.04,.17,.31,.46)-pulse(u,.51,.64,.8,.94));rot=look*.6}
+ if(sit){y=-max(14,L*.24)-2*b*s;rot=sleep?11+3*s:-5+1.5*s;eyeY=sleep?9:0}
+ if(ride){rot=(bike||scoot)&&(v===0||v===4)?1.5*s:bike?9:6+4*s;if(bike)x=-29*cycleScale*[0,.72,1,.72,0][v];y=bike?-134*cycleScale+1.3*tw*b:-L-17+4*tw*b}
+}
+// Six beats per step. Contact, compression, drive, pass, push, flight.
+const sprint=run&&(i===0||kid)
+if(sprint){
+ let phase=u*12%6,a=Math.floor(phase),m=phase-a
+ let sample=arr=>arr[a]*(1-m)+arr[(a+1)%6]*m
+ y=-L+sz*b*sample([4,17,12,3,-7,-10])
+ rot=sample([14,17,16,12,10,11])*[0,.72,1,.72,0][v]
+ x=0;step=148*k*sz;contact=1/3
+}
+if(kid){
+ if(walk)rot*=[0,.72,1,.72,0][v]
+ if(n===3){rot*=.64;y=-L+(y+L)*(walk||run?.77:1)}
+}
+rot*=lean
+let parts=[],nodes=[],fx='',vehicle='',frontVehicle=''
+function part(id,kind,art,X,Y,parent='',angle=0){
+ parts.push({id,kind,parent,x:X,y:Y,art:G(castInk(art,kind),X,Y,angle)})
+}
+let bodyPos=(X,Y)=>[x+X*cos(rot*PI/180)-Y*sin(rot*PI/180),y+X*sin(rot*PI/180)+Y*cos(rot*PI/180)]
+function local(id,kind,art,X,Y,angle=0){let [a,b]=bodyPos(X,Y);part(id,kind,art,a,b,'body',rot+angle)}
+const facing=[0,.72,1,.72,0][v],depth=[1,.65,0,-.65,-1][v],separation=pr?7:hipW*(diag?.87:1)
+const cyclePaint=['#419e95','#729ac3','#e6a622','#ce6551'][(citizen??i)%4]
+if(ride){
+ const wheel=(X,r)=>G(E(0,0,r,r,white,5)+G(P('M-'+r+' 0H'+r+' M0 -'+r+'V'+r,2),0,0,360*u)+E(0,0,3,3),X,-r)
+ if(bike){
+  const rim=x=>G(E(0,0,35,35,'none',6)+E(0,0,31,31,'none',2,white)+G(Array.from({length:6},(_,n)=>G(P('M-31 0H31',1.25,'none','#69685e'),0,0,n*30)).join(''),0,0,u*360)+E(0,0,5,5),x,-38)
+  const tubes='M-76 -38L-18 -92L43 -93L0 -44Z M0 -44 L-18 -92 M44 -93L78 -38'
+  vehicle=rim(-76)+rim(78)+P('M-76 -42L0 -54M-76 -34L0 -34',2)+P('M-18 -92L-32 -130M44 -93L69 -133H83',6)+P(tubes,10)+P(tubes,6.5,'none',cyclePaint)+P('M17 -63L26 -73',7,'none',white)+P('M-48 -130L-15 -130M67 -133H84',10)+E(51,-106,6,6,gold,3)+E(0,-44,10,10,cyclePaint,4)+G(P('M-18 0H18',5),0,-44,u*360)
+  vehicle=G(vehicle,0,0,0,cycleScale)
+ }
+ else if(board)vehicle=wheel(-45,7)+wheel(45,7)+P('M-78 -23 Q-74 -14 -59 -14 L57 -14 Q72 -13 79 -24',8)+P('M-74 -22 Q-70 -17 -58 -17H59 Q71 -17 76 -23',3,gold,gold)
+ else {
+  // Both profiles share this stack before mirroring. Keep the deck at shoe depth.
+  const split=pr&&(kid||mouse),stem=' L80 -150 L66 -150',grip=P('M63 -150H87',9)
+  vehicle=wheel(-53,9)+wheel(62,9)+P('M-55 -12L48 -12 L64 -10'+(split?'':stem),6)+(split?'':grip)+P('M-49 -15H42',4,'none',blue)
+  if(split)frontVehicle=P('M64 -10'+stem,6)+grip
+ }
+}
+// Foreshorten the cycle in oblique views and put the handlebar across the front.
+const axle=diag?.68:pr?1:0,barWidth=pr?0:diag?19:40
+if(ride&&!pr){
+ if(bike){
+  const wheel=X=>G(E(0,-38,diag?26:6,37,'none',5)+P('M0 -70V-6',2.7)+E(0,-38,4,4),X,0)
+  const frame=wheel(-76*axle)+wheel(78*axle)+P('M'+(-76*axle)+' -38L'+(-24*axle)+' -92L'+(43*axle)+' -93L0 -44Z M0 -44L'+(-32*axle)+' -130 M'+(78*axle)+' -38V-186h'+barWidth+'h-'+(2*barWidth),6)
+  vehicle=G(frame+P('M'+(-76*axle)+' -38L'+(-24*axle)+' -92L'+(43*axle)+' -93L0 -44Z M'+(78*axle)+' -38V-146',4,'none',cyclePaint),0,0,0,cycleScale)
+  if(!back)frontVehicle=G(P('M0 -3V-186M-'+barWidth+' -186H'+barWidth,6)+E(0,-38,diag?24:5,36,'none',4),78*axle*cycleScale,0,0,cycleScale)
+ }else{
+  const span=diag?53:22
+  vehicle=E(-span*.7,-7,6,6,white,4)+E(span*.7,-7,6,6,white,4)+P('M-'+span+' -20Q0 -10 '+span+' -20',8)+P('M-'+span+' -20Q0 -10 '+span+' -20',3,'none',board?gold:blue)
+  if(scoot)frontVehicle=G(P('M0 -15V-123M-'+barWidth+' -123H'+barWidth,6),64*axle,0)
+ }
+}
+let feet=[]
+for(let j of [-1,1]){
+let z=(u+(j<0?.5:0))%1,near=j===(v===1?-1:1),anchor=bodyPos(j*(pr&&walk&&wide?2:separation),-9),[hx,hy]=anchor,fx0=j*separation,fy=near?0:-3*abs(facing),tilt=0
+if(ghost&&!ride&&!sit){fy=y+L+8+4*sin(p-.8+j*.45);fx0=j*separation-13+11*sin(p-.8+j*.42);tilt=12+9*sin(p+j);if(rest){fy=0;fx0=j*separation;tilt=0}}
+if(fly&&!ghost){fy-=bodyLift;fx0+=air*j*sz*15;tilt+=18*air}
+if(joy&&!ghost){fy-=bodyLift;tilt+=pop*10}
+if(dance){
+ let kick=pow(max(0,-s*j),1.55)
+ fx0=j*separation+(pr?1:diag?.72:j)*sz*(ghost?63:68)*kick
+ fy=(ghost?y+L+10:0)-sz*(ghost?12:29)*kick
+ tilt=-(ghost?12:18)*kick
+}
+if(wave&&(wide||ghost)&&near){fx0+=(ghost?39:54)*greet;fy-=sz*((ghost?14:29)*greet+4*wag);tilt=-13*greet+12*wag}
+if(sit){fx0=j*(pr?10:24)*sz+facing*L*.84;fy=-3+(near?0:-6);tilt=-24}
+if(bike){fx0=(18*q*j*axle+j*barWidth*.73)*cycleScale;fy=(-44+18*s*j)*cycleScale;tilt=5*s*j+6;vehicle+=P('M'+(fx0-10)+' '+fy+'h20',5)}
+if(board||scoot){fx0=j*(mouse?14:pr?26:diag?22:14);fy=-17;if(!near){let push=pulse(u,.01,.18,.44,.78);fx0+=sz*(18-75*clamp((u-.1)/.46))*push;fy+=17*push-14*pulse(u,.49,.6,.7,.91);tilt=13*push*ease((u-.33)/.15)}}
+if(bike){fy-=3}if(ghost&&!sit&&!ride&&!rest){fy=min(fy,-18);fy=min(fy,y+L+12)}if(!bird&&!mouse&&pr&&!ride&&!sit&&fy< -4&&fx0<hx-10)tilt=max(tilt,min(46,(hx-fx0)*.59))
+// Shoe-local geometry. Origin is in the ankle collar; ground pivots are on the sole.
+let so=kid?unit:bird?1:mouse?.72:ghost?.93:1,H=so*(bird?6:mouse?8:30),heel=so*(bird||mouse?-10:-12),toe=so*(bird||mouse?12:pr?36:diag?27:16)
+const rotPoint=(X,Y,deg)=>{let a=deg*PI/180;return [X*cos(a)-Y*sin(a),X*sin(a)+Y*cos(a)]}
+let ax=fx0,ay=fy-H,lock='ankle',ankleAngle=tilt
+const plant=(X,Y,angle,key)=>{
+ let axis=key==='toe'?toe:key==='heel'?heel:0
+ let [dx,dy]=rotPoint(axis,H,angle)
+ ax=X+axis-dx;ay=Y-dy;tilt=angle;lock=key
+}
+if(sprint){
+ let beat=z*12, floor=near?0:-3*facing, center=j*(pr?2:separation)
+ let roll=-config.heel*facing*(1-ease(beat))+config.toe*facing*ease((beat-2)/2)
+ const support=(d,r,key)=>plant(center+(57-37*d)*sz*k*facing,floor+(57-37*d)*sz*k*depth*.21,r,key)
+ if(beat<=4)support(beat,roll,beat<1?'heel':beat>2?'toe':'flat')
+ else {
+  support(4,config.toe*facing,'toe');let start=[ax,ay,tilt]
+  support(0,-config.heel*facing,'heel')
+  const swing=(X,Y,A)=>[center+X*sz*k*facing,floor-H+(Y+30)*sz*config.lift/100+X*sz*k*depth*.21,A*facing]
+  const path=[start,swing(-81,-64,50),swing(-75,-80,58),swing(-61,-76,65),
+   swing(-32,-64,65),swing(3,-65,60),swing(34,-68,32),swing(72,-56,-19),[ax,ay,tilt]]
+  let a=Math.floor(beat)-4
+  ;[ax,ay,tilt]=path[a].map((n,l)=>n+(path[a+1][l]-n)*(beat%1))
+  lock='ankle'
+ }
+}else if((walk||run)&&!ghost){
+ // contact 0, down 3, pass 6, rise 9, other contact 12; looping 24-frame clock
+ let span=step*facing,shift=j*(pr?2:separation)-(walk&&wide?.09*span:0),floor=near?0:-3*abs(facing),heelAngle=-(run?.6:1)*config.heel*facing,toeAngle=config.toe*facing
+ if(z<=contact){
+ let l=z/contact,roll=heelAngle*(1-ease(l/.19))+toeAngle*ease((l-.49)/.51)
+ plant(shift+span*(.5-l),floor+step*(.5-l)*depth*.27,roll,l<.19?'heel':l>.49?'toe':'flat')
+ }else{
+ let l=(z-contact)/(1-contact)
+ plant(shift-span/2,floor-step*.5*depth*.27,toeAngle,'toe');let x0=ax,y0=ay
+ plant(shift+span/2,floor+step*.5*depth*.27,heelAngle,'heel')
+ let x1=ax,y1=ay
+ // Heel recovers first, knee leads, then the toe lifts before the heel returns.
+ let slide=ease((l-.22)/.79)
+ ax=x0+(x1-x0)*slide-span*(run?.32:.14)*sin(PI*l)*cos(PI*l)+span*.045*sin(PI*l)
+ ay=y0+(y1-y0)*ease(l)-sz*(run?35:14)*sin(PI*l)*config.lift/100
+ tilt=toeAngle+(run?20:14)*sin(PI*l)+(heelAngle-toeAngle)*ease((l-.38)/.58)
+ lock='ankle'
+ }
+}else if(ride){
+ if(bike){let [mx,my]=rotPoint(so*9,H,tilt);ax=fx0-mx;ay=fy-my;lock='pedal'}else{plant(fx0,fy,tilt,tilt>0?'toe':'flat');if(!tilt)lock='deck'}
+}else if(!ghost&&!fitAir()&&!sit){plant(fx0,fy,0,'flat')}
+else if(sit){plant(fx0,fy,tilt,'heel')}
+function fitAir(){return fy< -4}
+let dx=ax-hx,dy=ay-hy,dist=Math.hypot(dx,dy)||.01
+// Two equal-length links, pole facing in direction of travel; soften extreme bends.
+let reach=L+9-H, bend=min(reach*.41,sqrt(max(0,reach*reach-dist*dist))*.5)
+if(sit)bend=sz*11;if(bike)bend=min(bend,23*cycleScale)
+if((ghost&&!bike)||rest||(!walk&&!run&&!ride&&!fly&&!sit&&!dance&&!wave&&!sad))bend=0
+if(walk&&wide&&pr)bend*=(1-.62*pulse(z,.18,.245,.28,.36))*(1-.28*pulse(z,.43,.55,.62,.74));let pole=facing||j*.55
+let kx=(ax+hx)/2+bend*pole*dy/dist,ky=(ay+hy)/2-bend*pole*dx/dist
+if(sprint){
+ // Guide the knee forward as the recovering heel tucks under the thigh.
+ const keys=[[26,38],[39,28],[27,35],[7,44],[-21,39],[-29,37],[-25,40],[-9,43],[13,40],[36,25],[44,12],[42,23]]
+ let beat=z*12,a=Math.floor(beat)
+ let [X,Y]=keys[a].map((n,l)=>n+(keys[(a+1)%12][l]-n)*(beat-a))
+ kx=hx+X*sz*facing*k;ky=hy+sz*Y+sz*depth*X*.24
+}
+let shin=Math.atan2(kx-ax,ay-ky)*180/PI
+if(lock==='ankle'&&wide&&pr&&!sit&&!sprint){
+ let low=shin-29,high=shin+36
+ tilt=max(low,min(high,tilt))
+ tilt=max(-46,min(60,tilt))
+}
+let heelPt=rotPoint(heel,H,tilt),toePt=rotPoint(toe,H,tilt)
+if(lock==='ankle'&&!ghost&&!ride){let corrected=min(ay,-max(heelPt[1],toePt[1]));ky+=(corrected-ay)/2;ay=corrected;dy=ay-hy}
+let heelX=ax+heelPt[0],heelY=ay+heelPt[1],toeX=ax+toePt[0],toeY=ay+toePt[1]
+let line='M0 0 L'+R(kx-hx)+' '+R(ky-hy)+' L'+R(dx)+' '+R(dy)
+let name=j===1?'right':'left',leg=kid?P(line,8.5)+P(line,2.7,'none',white):wide?P(line,12.5)+P(line,4.7,'none',white):P(line,5)
+if(config.reader){
+ const style=config.reader.legs
+ leg=style===1?P(line,12.5)+P(line,4.7,'none',white):style===2?P(line,5):leg
+}
+let foot=bird?P('M-1 -7Q-9 -9 -14 -1 M-1 -7L2 -1 M-1 -7Q9 -8 15 -1',4.4):mouse?E(3,-6,14,7):shoe(v,j)
+if(config.reader?.shoes&&v===0)foot=G(shoe(1,j),0,0,0,j,1)
+feet.push({near,name,hx,hy,kx,ky,ax,ay,leg,foot:G(G(foot,0,H,0,so),0,0,tilt),heelX,heelY,toeX,toeY,tilt,lock,shin})
+nodes.push([hx,hy,kx,ky,ax,ay,heelX,heelY])
+}
+// Place each leg and its shoe together in a view-dependent depth plane.
+function inFront(f){
+ if(kid)return sit&&v<3
+ if(v>=3)return false
+ if(walk)return false; if(pr)return f.near
+ if(diag)return f.near && (sit||bike||run)
+ return sit||bike
+}
+// Mirroring happens after compositing. Preserve the joint and telemetry indices.
+const drawFeet=v===1?[feet[1],feet[0]]:feet
+function legs(front){for(let f of drawFeet){if(inFront(f)!==front)continue;part('leg_'+f.name,'leg',f.leg,f.hx,f.hy,'body');part('shoe_'+f.name,'foot',f.foot,f.ax,f.ay,'leg_'+f.name)}}
+legs(false)
+let eyeX=0,eyeTop=-70,gap=8,rx=4,ry=9,one=pr
+if(i===0){
+ let f=[1,.9,.71,.85,1][v]
+ const orbit=T*(still?0:time/orbitCycles(config))+.37
+ const clouds=front=>summitClouds.forEach((drawing,j)=>{
+  const a=orbit+j*PI,z=sin(a)
+  if((z>=0)!==front)return
+  const size=(j?.91:1)*(1+.1*z)
+  local('cloud_'+(j+1),'accessory',G(drawing,0,0,-rot*.65,size),1+cos(a)*(j?36:39)*(.68+.32*f),((j?-133:-117)+z*3+1.4*sin(2*a+j))*compress)
+ })
+ // The smaller ridge tucks behind the main slope and shares its squash and tilt.
+ const ridge=P('M18 -83 Q26 -96 32 -105 Q34 -109 36 -104 Q40 -91 43 -64 L30 -69Z',3.8,white)
+  +P('M26 -94 L30 -96 L33 -92 L36 -96 L39 -94',2.6)
+  +P('M38 -87l1.4 6',1.05,'none','#8f826e')
+ local('second_peak','accessory',G(ridge,0,0,0,f,compress),0,0)
+ clouds(false)
+ local('pine','accessory',summitPine,-47.6*f,-61*compress,-22+(still?0:2*sin(orbit*2)))
+ let body=P('M-74 -3 Q-66 -24 -40 -74 L-3 -142 Q1 -150 6 -143 Q34 -94 74 -5 Q76 0 71 -3 L49 -17 L40 2 Q38 7 34 3 L19 -13 L4 6 Q1 10 -2 6 L-18 -11 L-34 4 Q-39 8 -40 3 L-47 -17 L-71 0 Q-76 2 -74 -3Z',5.4,white)+P('M-26 -98L-12 -104L-5 -93L5 -104L16 -95L22 -103L27 -100',4.1)
+ body+=P('M-63 -20l5 -10M-57 -25l1 -2 M-24 -97l14 -26M48 -54l6 12M-32 1l9 -9',1.1,'none','#8f826e')
+ body+=P('M-70 -11 Q-54 -47 -41 -69 L-55 -36Z M-32 0L-19 -13L-28 -5Z',0,black)
+ part('body','body',G(body,0,0,0,f,compress),x,y,'',rot)
+ clouds(true)
+ eyeX=[0,19,21,0,0][v];eyeTop=-73*compress
+}
+if(ghost){
+ let f=[1,.86,.81,.86,1][v]
+ let a=3*sin(p+.4),d=4*sin(p-1.2),c=5*sin(p-2.3)
+ let body=P('M-69 -21 C-68 -36 -43 -50 -30 -96 C-21 -129 -15 -163 20 -164 Q58 -168 59 -116 Q57 -74 70 -19 Q76 13 51 -3 L39 -10 Q27 '+(16+a)+' 10 0 Q4 -8 -2 -3 Q-19 '+(23+d)+' -29 -1 Q-33 -14 -43 -10 Q-72 '+(7+c)+' -69 -21Z',5.5,white)+P('M-44 -23Q-21 -42 -19 -60M28 -27L27 -51M-17 -36L-12 -45',1.35,'none','#948678')
+ body+=P('M-70 -11 Q-54 -47 -41 -69 L-55 -36Z M-32 0L-19 -13L-28 -5Z',0,black)
+ part('body','body',G(body,0,0,0,f,compress),x,y,'',rot)
+ let crown=P('M-23 3 L-31 -29 L-10 -14 L2 -39 L13 -16 L32 -29 L22 3Z',4.5,gold)+[-31,2,32].map(j=>E(j,j===2?-39:-29,5,5,gold,4)).join('')
+ local('crown','accessory',crown,back?17:-19,-166+(rest?0:4*sin(p-1.2)),(back?23:-23)+(rest?0:4*q))
+ eyeX=pr?30:diag?22:10;eyeTop=-130;rx=5.7;ry=12;gap=12
+}
+if(bird){
+ let body=P('M-21 -93C-19 -107 -39 -114 -34 -138 Q-28 -159 2 -159 C35 -158 39 -130 26 -109 Q17 -95 31 -71 C60 -22 40 -2 6 -1 C-36 2 -53 -24 -39 -53 Q-26 -80 -21 -93Z',5,white)
+ part('body','body',G(body,0,0,0,pr?.85:1,compress),x,y,'',rot)
+ if(!back)local('bill','mark',v===0?P('M-7 -2L6 -3L0 9Z',3.5,white):P('M-2 -8L'+(talk?20:17)+' 0L-4 '+(talk?10+tw*6:7)+'Z',4,white),v===0?0:pr?26:31,-121)
+ for(let j of (diag||pr?[-1]:[-1,1]))local('wing_'+(j<0?'left':'right'),'wing',G(P('M0 0Q4 24 23 30',5),0,0,0,j,1),pr?5:j*19,-60,wave?j*(82*greet+25*wag):walk||dance?j*10*s:0)
+ let cap=P('M-33 0Q-34 -43 1 -44Q35 -44 33 0Z',4.3,blue)+E(0,-45,4,3,blue,3)+P('M-2 -43 Q8 -33 6 -3',3)
+ if(!back||v===3)cap+=P(v===0?'M-45 2 Q-47 -11 45 -3 Q57 5 35 4 Q0 0 -42 6Z':'M-33 -2 Q85 -17 60 -4 Q54 0 -30 4Z',4,blue)
+ if(back)cap+=G(P('M-14 -1Q0 -23 14 -1Z',3.5,white),v===3?-15:0,0)
+ local('cap','accessory',cap,0,-141+(rest?0:3*tw),v===0||v===4?0:-7+(rest?0:3*sin(2*p-.7)))
+ eyeX=pr?15:v===1?17:0;eyeTop=-132;gap=13;rx=2.8;ry=3.3;one=v!==0
+}
+if(mouse){
+ let head=G((pr?'':E(32,-19,19,20,white,4.6))+E(0,0,30,27,white,4.4)+P('M-24 -6 C-53 -8 -50 -44 -27 -41 Q-14 -40 -12 -26',4.6,white),pr?6:0,0)
+ if(!back)local('tail','tail',P('M0 0C-51 0 -14 -40 -33 -43Q-40 -46 -43 -37',5),-16,-8,rest?0:13*sin(p-.45))
+ // Draw the far limb first. Both wrists are pivots for separate hand layers.
+ const mouseHand=G(P(palmPath+'Z',1.7,black),0,0,0,-.66,.66)
+ function arm(j){
+  const near=pr?j===1:diag?j===(back?1:-1):!back
+  const name=j===1?'right':'left'
+  const sx=pr?(near?-6:12):j*(diag?15:17),sy=-37
+  const beat=rest?0:sin(p-.3)
+  let dx=pr?(near?-2:14):j*(22+beat),dy=23+beat
+  let curve=pr?(near?-6:4):j*10,raised=0
+  if(walk||run){
+   const swing=-j*cos(p+(run?.42:-.12))
+   dx=(pr?0:j*19)+facing*(run?24:19)*swing
+   dy=(run?16:26)-(run?10:6)*swing*swing+depth*(run?11:7)*swing
+   curve=(pr?0:j*10)-(run?17:6)*facing
+  }else if(wave&&j===(v===1?-1:1)){
+   raised=greet
+   dx=dx*(1-greet)+(pr?1:j)*(29*greet+6*wag);dy=dy*(1-greet)-20*greet+4*wag
+   curve=(pr?1:j)*12
+  }else if(dance||fly||joy||shock||board){
+   raised=dance?.55+.45*j*s:fly?air:joy?pop:shock?surprise:.54+.07*s
+   const out=pr?(near?1:-1):j,angle=raised*2.35
+   dx=dx*(1-raised)+out*32*sin(angle);dy=27*cos(angle);curve=out*5
+  }else if(bike||scoot){
+   const grip=bike?[(near?70:81)*cycleScale,-133*cycleScale]:[near?63:73,-150]
+   const t=rot*PI/180,wx=grip[0]-x,wy=grip[1]-y
+   dx=wx*cos(t)+wy*sin(t)-sx;dy=wy*cos(t)-wx*sin(t)-sy;curve=-3
+  }else if(talk&&near){dx+=facing*(12+5*s);dy-=10+7*sin(3*p)}
+  if(config.rope===j){
+   const t=rot*PI/180,a=config.ropeX+4*sin(p)-x,b=-78+12*cos(p)-y
+   dx=a*cos(t)+b*sin(t)-sx;dy=b*cos(t)-a*sin(t)-sy;curve=j*3
+  }
+  const elbowY=dy*.52+(config.rope===j?8:0)+(run?9:bike||scoot?10:raised*9)
+  local('arm_'+name,'arm',P('M0 0 Q'+R(dx*.5+curve)+' '+R(elbowY)+' '+R(dx)+' '+R(dy),5),sx,sy)
+  const [wx,wy]=bodyPos(sx+dx,sy+dy)
+  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?G(P(gripPath,1.6,black),0,0,0,.6):G(mouseHand,0,0,0,pr?1:-j,1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
+ }
+ const nearSide=v===1?-1:1
+ if(v!==0)arm(-nearSide)
+ if(config.rope&&back)arm(nearSide)
+ let top=P('M-12 -56Q-29 -31 -26 -4Q-9 1 -1 -3Q14 1 26 -4Q29 -28 12 -56Z',4.5,orange)+P('M-22 -9 Q-1 -6 22 -9',2,'none',white)
+ let num=P('M-13 -30C-10 -37 -3 -34 -4 -29 Q-5 -25 -13 -19 L-3 -19 M3 -33 Q14 -37 11 -29 L6 -26 Q14 -27 12 -21 Q9 -16 3 -20',3.1,'none',white)
+ if(costume&&!costume.jersey)top=top.replace(orange,costume.color)+costume.shirt
+ else top+=pr?P('M14 -30Q19 -36 20 -30L16 -22L21 -22',2.6,'none',white):G(num,diag?(back?-4:4):0,0,0,side,1)
+ part('body','body',G(top,0,0,0,pr?.8:1,1),x,y,'',rot)
+ if(back)local('tail','tail',P('M0 0C52 5 19 -49 42 -39',4.6),12,-9,12*s)
+ local('head','head',head+(costume?.hat||''),0,-74,0)
+ if(!back){
+  const [noseX,noseY]=bodyPos(pr?36:diag?29:0,pr?-70:diag?-69:-64)
+  part('nose','face',E(0,0,3.9,3.6),noseX,noseY,'head',rot)
+ }
+ if(v===0)arm(-nearSide)
+ if(!config.rope||!back)arm(nearSide)
+ eyeX=pr?25:v===1?13:0;eyeTop=-73;rx=2.5;ry=5;gap=6
+}
+if(tv){
+ let sign=back?-1:1
+ let body=P(pr?'M-59 -77 Q-56 -104 48 -105 Q58 -105 57 -93 L58 -7 Q58 0 47 0 Q-61 -2 -59 -33Z':'M-60 -82 Q-60 -101 -40 -102 Q2 -106 46 -104 Q60 -103 61 -87 L61 -15 Q62 0 45 0 Q-13 3 -49 -2 Q-60 -3 -60 -21Z',5,white)
+ if(diag)body+=G(P('M-18 -102 Q-31 -97 -30 -81L-30 -19 Q-30 -2 -17 0',4),0,0,0,sign,1)
+ body+=G(P('M-53 -70 Q-69 -72 -69 -64 L-69 -39 Q-69 -31 -53 -34Z',4,white),0,0,0,pr?-1:diag?sign:-1,1)
+ if(v<2)body+=G(P('M-43 -86Q-49 -86 -49 -76L-48 -33 Q-48 -24 -40 -24 L38 -25Q48 -25 48 -34L48 -78Q48 -87 37 -87Z',4.4,white)+P('M0 -20L-6 -11H0L-2 -4L7 -14H2L5 -20Z',2.5,gold),diag?15:0,0,0,diag?.72:1,1)
+ if(back)body+=G(P('M-13 -73H13 M-13 -63H13 M-13 -53H13',4),diag?-15:0,0)
+ part('body','body',body,x,y,'',rot)
+ for(let j of [-1,1])local('antenna_'+(j<0?'left':'right'),'accessory',G(P('M0 0C1 -12 18 -9 12 -20 Q9 -26 26 -38',3.9)+E(26,-38,7,7,white,4),0,0,0,j*(pr?.53:1),1),j*5,-104,(rest?0:6*sin(2*p-j*.5))+(wave?j*27*wag:0)+(sad?j*42:0))
+ eyeX=diag?22:0;eyeTop=-58;ry=10
+}
+if(kid){
+ const m=inkModel(i),neck=[-194,-145,-170,-159,-155][n],shoulder=[-173,-130,-159,-146,-144][n]
+ const sw=[23,21,20,25,26][n],reach=[65,53,63,57,59][n]
+ const activity=rest?0:1,travel=walk||run,beat=activity*(travel?tw:s)
+ const sideScale=pr?.72:diag?.9:1
+ const far=v===1?1:-1
+ const hem=n===2?activity*(run?8:walk?5:2)*sin(p-.8):0
+ const frontal=v===0,straight=v===0||v===4
+ const turn=castTurn(n,v)
+ const stitch=(d,dash)=>'<path d="'+d+'" fill="none" stroke="'+black+'" stroke-dasharray="'+dash+'" stroke-width=".95"/>'
+ let shirt=turn.body||m.frontShirt||m.body
+ if(citizen===31&&!turn.body){
+  shirt+=stitch('M-22 -82Q-1 -78 22 -83','2.4 2.05')+stitch('M-11 -137Q0 -129 11 -137','1.6 1.85')+P('M-19 -95l.65 -1.8 M16 -89l3 4',1.1)
+ }
+ const torso=G(G(shirt,0,L),0,0,hem,turn.body&&pr?1:sideScale,1)
+ const cap=n===1,curly=n===0
+ const tiltHead=(rest?0:(n===3?.8:2)*sin((travel?2:1)*p-.6))-.38*rot
+ const [nx,ny]=bodyPos(0,L+neck)
+ const headAngle=rot+tiltHead
+ function onHead(id,kind,ink,X,Y,a=0){
+  const t=headAngle*PI/180
+  part(id,kind,G(ink,-X,-Y),nx+X*cos(t)-(Y-neck)*sin(t),ny+X*sin(t)+(Y-neck)*cos(t),id==='head'?'body':'head',headAngle+a)
+ }
+ function sleeveArm(j){
+  const near=j!==far,sign=pr?(near?-1:1):j,name=j<0?'left':'right'
+  const S=bodyPos(pr?(near?-4:5):j*sw*(diag?.68:1),L+shoulder)
+  // Use the approved front silhouette at rest. Rotate the cuff and wrist
+  // together around the shoulder so breathing never separates them.
+  if(straight&&n>=2&&(rest||walk||['Idle','Blink','Look around','Sad','Sleep'].includes(A)||wave&&!near)){
+   const stride=walk&&!rest?cos(p)*k:0
+   const shorten=1-.21*min(1,abs(stride))
+   const base=m.relaxed,a=rot+hem-j*activity*1.8*s+6*stride
+   const r=a*PI/180,ux=j*(base.x-sw),uy=(base.y-shoulder)*shorten
+   const wx=S[0]+ux*cos(r)-uy*sin(r),wy=S[1]+ux*sin(r)+uy*cos(r)
+   part('arm_'+name,'arm',G(G(base.art,-sw,-shoulder),0,0,0,j,shorten),...S,'body',a)
+   part('hand_'+name,'hand',G(studyPalm(false,false),0,0,0,j,1),wx,wy,'arm_'+name,a)
+   nodes.push([...S,(S[0]+wx)/2+j*3,(S[1]+wy)/2,wx,wy,wx,wy])
+   return
+  }
+  const swing=-j*cos(p+(run?.38:-.13))
+  let dx=j*(pr?0:diag?14:[16,15,28,22,25][n]),dy=reach-3,elbow=4,raise=0
+  if(!rest){
+   dx+=j*2*s;dy+=1.6*q
+   if(travel){
+    dx=j*(pr?0:diag?11:sw*.87)+facing*reach*(run?.84:.62)*swing*k
+    dy=reach*(run?.40:.89)-(run?13:10)*swing*swing+depth*14*swing
+    elbow=run?22:9
+   }else if(near&&wave){
+    raise=greet;dx=dx*(1-greet)+sign*(n>=2?59:38)*greet+9*wag;dy=dy*(1-greet)-reach*.78*greet+5*wag
+   }else if(joy||dance||fly||shock||board){
+    raise=joy?pop:dance?.52+.46*s*j:fly?air:shock?surprise:.48+.08*j*s
+    dx=sign*(17+reach*.68*sin(raise*2.4));dy=reach*.91*cos(raise*2.55)
+   }else if(talk&&near){dx+=facing*22+sign*8;dy-=21+10*sin(3*p)}
+   else if(sit){dx+=facing*31;dy*=.79}
+  }
+  let wx=S[0]+dx,wy=S[1]+dy
+  if(bike||scoot){wx=bike?(near?70:81)*cycleScale:near?63:73;if(!pr)wx=bike?(78*axle+j*barWidth)*cycleScale:64*axle+j*barWidth;wy=bike?(pr?-133:-186)*cycleScale:pr?-150:-123;dx=wx-S[0];dy=wy-S[1]}
+  const dist=Math.hypot(dx,dy)||1
+  const bend=min(reach*.44,sqrt(max(0,reach**2-dist**2))*.5)
+  let ex=dx*.5-facing*dy/dist*bend+j*abs(depth)*(elbow+raise*12)
+  let ey=dy*.5+facing*dx/dist*bend+(run?9:0)
+  if(raise){ex=dx*.54+sign*19*raise;ey=dy*.45+12*raise}
+  if(frontal&&(bike||scoot)){ex=j*20;ey=reach*.58}
+  if(frontal&&run&&!rest){
+   // Project the bent elbow outwards and bring the leading hand in across the shirt.
+   ex=j*reach*(.44+.035*swing)
+   ey=reach*(.46-.09*swing)
+   dx=j*reach*(.16-.055*swing)
+   dy=reach*(.51-.29*swing)
+   wx=S[0]+dx;wy=S[1]+dy
+  }
+  const path='M0 0L'+R(ex)+' '+R(ey)+'L'+R(dx)+' '+R(dy)
+  const angle=-Math.atan2(ex,ey)*180/PI
+  const cuff=min(frontal&&run&&!rest?reach*.39:reach*.55,[.77,.8,1,1,.98][n]*Math.hypot(ex,ey))
+  const top='M-9 0 Q-6 -10 5 -7 Q11 -5 11 3 L12 '+R(cuff)+' Q1 '+R(cuff+3)+' -11 '+R(cuff)+'Z'
+  const trim=curly?P('M-8 6H9M-9 16H10',4):cap||n===4?P('M-10 '+R(cuff-5)+'h20',2.6)+(citizen===31&&cuff>9?stitch('M-9 '+R(cuff-7.8)+'q9 .6 18 0','1.8 1.65'):''):''
+  const longSleeve=n===2||n===3
+  
+  // Tuck the open end inside the shirt. The outer contour curves from
+  // the neckline to the cuff without a line across the shoulder.
+  const seam=bodyPos(j*[10,9,11,13,14][n],L+shoulder-[10,10,8,10,10][n])
+  const theta=angle*PI/180
+  const sx=(seam[0]-S[0])*cos(theta)+(seam[1]-S[1])*sin(theta)
+  const sy=-(seam[0]-S[0])*sin(theta)+(seam[1]-S[1])*cos(theta)
+  const open='M'+R(sx)+' '+R(sy)+' Q'+(j*9)+' -6 '+(j*12)+' '+R(cuff)+' Q0 '+R(cuff+2)+' '+(-j*12)+' '+R(cuff)+' L'+(-j*11)+' 0'
+  // A bent long sleeve finishes with a flat cuff perpendicular to the forearm.
+  const handAngle=-Math.atan2(dx-ex,dy-ey)*180/PI
+  const handRad=handAngle*PI/180
+  const forward=frontal&&(run||scoot||bike)&&!rest
+  const cuffDistance=min(11,.5*Math.hypot(dx-ex,dy-ey))
+  const cuffPoint=t=>[R(dx+sin(handRad)*cuffDistance+cos(handRad)*t),R(dy-cos(handRad)*cuffDistance+sin(handRad)*t)].join(' ')
+  const toCuff='M'+R(ex)+' '+R(ey)+' L'+cuffPoint(0)
+  const bent=forward&&longSleeve
+  function coat(line){
+   return '<g stroke-linecap="butt">'+P(line,22)+P(line,14,'none',white)+'</g>'+P('M'+cuffPoint(-9)+'L'+cuffPoint(9),4)
+  }
+  // The near sleeve blends into the shirt, with a narrower opening in profile.
+  // The upper ends stop inside the garment, below the head.
+  const offset=pr?0:-j*5
+  const outer=pr?9:11
+  const sideTop='M'+(-outer)+' 4 Q-10 -6 '+(offset-3)+' -6'
+   +' M'+(offset+3)+' -6 Q10 -6 '+outer+' 4'
+  const sideShape='M-'+outer+' 4 L-12 '+R(cuff)+' Q0 '+R(cuff+2)+' 12 '+R(cuff)+' L'+outer+' 4'
+  const turned=G(P(sideShape+' Q10 -7 0 -7 Q-10 -7 -'+outer+' 4Z',0,white)+P(sideShape+sideTop,4)+trim,0,0,angle)
+  const root=straight?[R(-j*9),-12]:[pr?0:-j*3,-14]
+  const sleeve=longSleeve?coat('M'+root.join(' ')+'L'+R(ex)+' '+R(ey)+'L'+cuffPoint(0)):
+   straight?G(P(open,4,white)+trim,0,0,angle):near?turned:G(P(top,4,white)+trim,0,0,angle)
+  const limb=longSleeve?'M'+cuffPoint(0)+'L'+R(dx)+' '+R(dy):path
+  const armInk=P(limb,12.5)+P(limb,5,'none',white)+sleeve
+  part('arm_'+name,'arm',armInk,...S,'body')
+  if(forward){
+   const forearm='M'+R(ex)+' '+R(ey)+' L'+R(dx)+' '+R(dy)
+   const join='M'+R(ex*.75)+' '+R(ey*.75)+'L'+R(ex)+' '+R(ey)
+   const ink=bent?P(limb,12.5)+P(limb,5,'none',white):P(forearm,12.5)+P(forearm,5,'none',white)
+   const edge=bent?coat(toCuff)+E(ex,ey,6.6,6.6,white):P(join,5,'none',white)
+   frontHands.push(()=>part('forearm_'+name,'arm',ink+edge,...S,'arm_'+name))
+  }
+  const gripping=bike||scoot
+  const fist=()=>P(gripPath,4,white)+P(gripFolds,2)
+  const hand=()=>part('hand_'+name,'hand',gripping?fist():G(studyPalm(false,false),0,0,0,j*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
+  if(frontal&&(raise>0||travel||talk||scoot||bike))frontHands.push(hand)
+  else hand()
+  nodes.push([...S,S[0]+ex,S[1]+ey,wx,wy,wx,wy])
+ }
+ const frontHands=[]
+ sleeveArm(far)
+ if(straight)sleeveArm(-far)
+ part('body','body',torso,x,y,'',rot)
+ if(!back&&!pr&&(m.flower||m.star))local(m.star?'star':'flower','accessory',G(m.star||m.flower,0,120,0,diag?.82:1,1),facing*(22),L-120,hem)
+
+ if(!straight)sleeveArm(-far)
+ if(custom){
+  onHead('head','head',G(residents.head(citizen,v,blank?1:blink,look,bike),0,neck),0,neck)
+ }else{
+ let head=m.head
+ if(curly&&back)head=P('M-24 -221 Q-25 -192 1 -192 Q26 -193 25 -224Z',2,black)
+ if(curly){
+  onHead('curls','accessory',turn.hair||m.hair,0,-240,beat*1.4)
+  if(!back)head=G(m.head.slice(m.hair.length),pr?20:diag?10:0,0,0,pr?.84:diag?.95:1,1)
+ }
+ if(n===3&&back)head=head.replace(/<path d="M-27 -199[^>]+\/>|<path d="M-18 -199[^>]+\/>/g,'')
+ if(turn.head)head=turn.head
+ const ringTilt=activity*(travel?4:2.5)*sin(p-.65)
+ if(m.ring_back)onHead('ring_back','accessory',m.ring_back,0,-194,ringTilt)
+ onHead('head','head',head,0,neck)
+ if(!back&&m.face){
+  const Y=[-222,-163,-205,0,-208][n],d=[9,9,10,0,11][n]
+  const X=v===0?0:pr?[23,17,31,0,32][n]:[13,9,21,0,18][n]
+  const hEye=blank?.04:max(.05,1-blink)
+  let face=m.face
+  if(pr)face=G(face.startsWith('<g')?face.slice(0,face.indexOf('</g>')+4):E(-d,Y,3.2,6.7),d,0)
+  if(hEye<.12)face=P(pr?'M-4 0h8':'M-'+(d+4)+' 0h8 M'+(d-4)+' 0h8',2.6)
+  else face=G(G(face,0,-Y),0,0,0,diag?.88:1,hEye)
+  const ox=X+look*(pr?.3:.65),oy=Y+eyeY*.5
+  onHead('eyes','face',G(face,ox,oy),ox,oy)
+ }
+ if(m.cap)onHead('cap','accessory',turn.cap||G(m.cap,0,0,0,1,1),0,-181,beat*1.6)
+ if(m.smoke)onHead('smoke','accessory',G(m.smoke,turn.smokeX||0,-activity*(2+2*s)),21+(turn.smokeX||0),-257,activity*(7*s+3*tw))
+ if(m.ring)onHead('ring','accessory',m.ring,0,-194,ringTilt)
+
+ }
+ for(const hand of frontHands)hand()
+}
+
+if(!kid&&!back&&!(tv&&pr)){
+ let height=blank?.05:Math.max(.06,1-blink)
+ local('eyes','face',(one?[0]:[-gap,gap]).map(xx=>height<.12?P('M'+(xx-rx)+' 0l'+(rx*2)+' 0',2.6):E(xx,0,rx,ry*height*(shock?1+surprise*.25:1))).join(''),eyeX+look*(pr?.29:1),eyeTop+eyeY)
+}
+legs(true)
+if(!kid&&!rest&&config.ink>0){let n=config.ink/100;fx+=G(P(i===0?'M-39 -20l3 -6 M-35 -28l1 -3 M28 -17l-5 -9':ghost?'M-33 -29l4 -5 M-25 -43l1 -3 M37 -13l-1 -6':tv?'M-43 -8l8 1 M-41 -11l4 1':'',n*1.3,'none','#bbaa95'),x,y,rot)}
+if(sleep)fx+=G(P('M0 0H13L1 15H15 M19 -18H28L19 -7H29',3),x+(ghost?102:bird?96:mouse?75:tv?105:66),y-h+7+6*s,-11)
+if(joy||shock||wave&&wag>.5||talk&&s>0)fx+=G(P('M0 0L8 -11 M8 10L24 5 M-11 -5L-10 -16',4),x+([55,65,60,50,72,71,53,74,90,85][i]),y-h+(ghost?-19:bird?-13:0)+s*4)
+let overlay=''
+if(show){for(let [a,b,c,d,e,f,g,h] of nodes)overlay+=P('M'+a+' '+b+'L'+c+' '+d+'L'+e+' '+f+'L'+g+' '+h,2,'none','#008c86')+[[a,b],[c,d],[e,f],[g,h]].map(([xx,yy])=>E(xx,yy,4,4,'white',2,'#008c86')).join('')
+ for(let f of feet){overlay+=P('M'+f.heelX+' '+f.heelY+' L'+f.toeX+' '+f.toeY+'L'+f.ax+' '+f.ay,2,'none','#008c86')+E(f.toeX,f.toeY,4,4,'white',2,'#008c86')
+if(f.lock!=='ankle')overlay+=E(f.lock==='heel'?f.heelX:f.lock==='toe'?f.toeX:(f.heelX+f.toeX)/2,f.lock==='heel'?f.heelY:f.toeY,6,6,'#ff7440',1.8,black)}
+overlay+=parts.filter(l=>!['foot','leg'].includes(l.kind)).map(l=>E(l.x,l.y,3.4,3.4,'white',2,'#008c86')).join('')}
+// The pushing leg passes behind the entire deck. Keep the planted shoe above it.
+const pushRide=board||scoot
+const gripAt=!pr&&!back&&frontVehicle?parts.findIndex(l=>l.kind==='hand'&&l.id==='hand_right'):-1
+const layers=parts.map((l,j)=>(j===gripAt?frontVehicle:'')+l.art+(pushRide&&l.id==='shoe_left'?vehicle:'')+(pr&&l.id==='hand_left'?frontVehicle:'')).join('')
+let art=G((pushRide?'':vehicle)+(!pr&&back?frontVehicle:'')+layers+(!pr&&!back&&gripAt<0?frontVehicle:'')+fx+overlay,0,0,0,side,1)
+return {art,parts,feet,side,shadow:E(0,4,sz*(67-(fly?air:0)*16),4,'#372a191a'),distance:step/contact}
+}
+function svg(content,box='-210 -380 420 420',width=840,height=840){return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box+'" stroke-linejoin="round" stroke-linecap="round">'+content+'</svg>'}
+
+// Joint landmarks measured relative to the hip and ground in the supplied 8-pose study.
+// [hip height, knee x/y, ankle x/y, toe x/y] in source pixels, positive y up.
+const trace=[[146,22,82,44,13,73,34],[158,46,83,44,12,81,6],[171,-4,82,-9,11,30,4],[173,-19,100,-38,34,-23,3],[146,-31,65,-67,28,-50,5],[158,-31,84,-78,36,-67,8],[171,25,80,-39,45,-38,14],[173,41,101,32,47,58,29]]
+function guidePose(t){
+ const index=Math.round(t*8)%8
+ return [0,4].map(n=>{let [h,a,b,c,d,e,f]=trace[(index+n)%8],Y=-h*.62-13,X=a*.59,K=-b*.60-20,A=c*.59,B=-d*.64-23
+ let ang=Math.atan2(d-f,e-c)*180/PI
+ let outline=P('M0 '+Y+' L'+X+' '+K+' L'+A+' '+B,2.3,'none','#2563b3')+G(P('M0 0L-10 14H21',2.8,'none','#2563b3'),A,B,ang)
+ return '<g opacity="'+(n?.52:.98)+'">'+outline+[[0,Y],[X,K],[A,B]].map(([x,y])=>E(x,y,3,3,'white',2,'#2563b3')).join('')+'</g>'}).join('')
+}
+</script><script src="Mac/study-art.js"></script><script src="Mac/residents.js"></script><script>const $=id=>document.getElementById(id),make=(label,fn)=>{let e=document.createElement('button');e.textContent=label;e.onclick=fn;return e}
+let knifeMode=false,knifeSpeed=100
+window.animationClock={
+ knife(on){
+  knifeMode=on;document.body.classList.toggle('knifeMode',on)
+  t=0;phases.fill(0);play=true;rest=false;prevTime=0
+  window.markerLab?.reset();sync()
+ },
+ leave(){
+  window.markerLab?.reset()
+  if(knifeMode){knifeMode=false;document.body.classList.remove('knifeMode');t=0;phases.fill(0)}
+ },
+ speed(v){knifeSpeed=v},
+ seek:n=>seek(n), current:()=>Math.floor(t*count()+.00001)%count(),
+ key:()=>knifeMode?'Butter knife':C.act, count:()=>count(),
+ replay(){t=0;phases.fill(0);play=true;rest=false;prevTime=0;window.markerLab.reset();sync()}
+}
+let C={...defaults},mode=0,play=true,rest=false,t=0,joints=false,onion=false,guide=false,prevTime=0,last='',notice
+const motionId=(c=C)=>c.part?'part:'+c.part:c.who
+const animationName=(c=C)=>c.part?window.animationTarget(c.part).label:cast[c.who]
+const labPose=(c,...args)=>c.part?window.characterPose(c,...args):rig(c,...args)
+let presets={},rates=[8,12,24],names=['Contact','Down','Pass','Up','Contact','Down','Pass','Up']
+const storeKey='scribble.anim.lab.v1',duration=()=>knifeMode?2:clips[C.act],count=()=>Math.round(duration()*24),ride=()=>['Skateboard','Scooter','Bicycle'].includes(C.act)
+function say(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('notice').hidden=true,3400)}
+function group(id,values,fn){$(id).replaceChildren(...values.map((v,i)=>make(v,()=>fn(i))))}
+function highlight(id,index){[...$(id).children].forEach((el,i)=>el.classList.toggle('on',i===index))}
+const motionKey='scribble.motion.v1'
+const fields=['speed','stride','bounce','tilt','heel','toe','lift','fps']
+let summitLap=0,shared=false, motions={}, phases=cast.map(()=>0)
+try{
+ const saved=JSON.parse(localStorage.getItem(motionKey)||'{}')
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved))motions=saved
+}catch{say('Could not read motion settings.')}
+function bank(){
+ return motions[C.act]??={base:{},players:{}}
+}
+function factory(){return {...defaults,fps:C.act==='Run'?24:8}}
+function common(){return {...factory(),...bank().base}}
+function custom(who=motionId()){return bank().players[who]??={}}
+function resolved(who){
+ if(who==null)return {...common(),...custom(),act:C.act,dir:C.dir,who:C.who,part:C.part}
+ return {...common(),...custom(who),act:C.act,dir:C.dir,who}
+}
+function values(){return shared?{...common(),act:C.act,dir:C.dir,who:C.who,part:C.part}:resolved()}
+function commit(){
+ try{localStorage.setItem(motionKey,JSON.stringify(motions));window.motionSaveFailed=false}
+ catch{window.motionSaveFailed=true;say('Could not save changes. Export a preset before closing.')}
+ sync()
+}
+function changeField(key,value){
+ const target=shared?bank().base:custom()
+ const inherited=shared?factory():common()
+ if(value===undefined||value===inherited[key])delete target[key]
+ else target[key]=value
+ commit()
+}
+function updatePanel(){
+ C=resolved()
+ const panel=values(),target=shared?bank().base:custom()
+ $('motionTitle').textContent='Motion · '+C.act
+ $('one').textContent=animationName()
+ highlight('scope',shared?1:0)
+ for(const id of ['one','all'])$(id).setAttribute('aria-pressed',String(shared===(id==='all')))
+ const n=Object.keys(target).length
+ $('scopeNote').textContent=shared?'Edits save for this action. Individual overrides stay in place.':n?n+' custom '+(n===1?'setting':'settings')+' · ↶ restores the shared value.':'Using shared settings. Changes save for '+animationName()+'.'
+ $('reset').disabled=!n
+ $('reset').title=shared?'Restore original defaults for '+C.act:'Use shared '+C.act+' settings for '+animationName()
+ for(const key of fields){
+  const button=$(key+'Reset')
+  button.hidden=!Object.hasOwn(target,key)
+  button.title='Restore '+(shared?'original':'shared')+' '+key+' ('+(shared?factory():common())[key]+')'
+  button.setAttribute('aria-label',button.title)
+  button.onclick=()=>changeField(key)
+  if(key==='fps')continue
+  $(key).value=panel[key]
+  $(key+'Out').textContent=panel[key]+(['heel','toe'].includes(key)?'°':'%')
+ }
+ highlight('rates',rates.indexOf(panel.fps))
+}
+$('one').onclick=()=>{shared=false;sync()}
+$('all').onclick=()=>{shared=true;sync()}
+function action(a){if(knifeMode)window.animationClock.leave();window.markerLab?.reset();summitLap=0;phases.fill(0);C.act=a;rest=false;play=true;t=0;guide=false;if(ride()&&![2,6].includes(C.dir))C.dir=2;sync()}
+function sync(){
+ window.markerLab?.sync()
+ if(knifeMode){
+  $('actions').querySelectorAll('.on').forEach(b=>b.classList.remove('on'))
+  $('play').textContent=play?'Ⅱ Pause':'▶ Play'
+  $('time').max=count()-1
+  $('label').textContent='Butter knife'
+  $('sub').textContent='Pigeon · Wire rescue'
+  $('telemetry').textContent='Wing lifts on 13 · Handle appears on 16 · Blade on 17 · Butter flies on 19'
+  last='';paint();return
+ }
+ updatePanel()
+ if(C.act!=='Walk'||C.who!==0||C.dir!==2||mode!==0)guide=false
+ const layered=C.part&&window.animationTarget(C.part).layered
+ $('people').hidden=!!C.part
+ $('people').style.display=C.part?'none':''
+ $('modes').children[1].disabled=!!C.part
+ $('actions').querySelectorAll('button').forEach(b=>b.disabled=!!layered&&!['Idle','Walk','Run','Wave'].includes(b.textContent))
+ highlight('people',C.who);highlight('modes',mode);highlight('directions',C.dir)
+ Array.from($('directions').children).forEach((el,i)=>el.disabled=ride()&&![2,6].includes(i))
+ $('actions').querySelectorAll('button').forEach(el=>el.classList.toggle('on',C.act===el.textContent))
+
+ $('stride').disabled=!['Run','Walk'].includes(C.act)||(!shared&&C.who===1);$('feetPanel').hidden=layered||$('stride').disabled
+ let running=C.act==='Run'
+ $('phases').hidden=!running&&C.act!=='Walk'
+ let poses=['Contact','Down','Drive','Pass','Push','Air']
+ group('phases',running?poses.concat(poses).map((n,i)=>(i+1)+' '+n):names.map((n,i)=>(i+1)+' '+n),i=>seek(i*(running?1:3)))
+ $('phases').style.flexWrap='wrap'
+ if(running)for(let button of $('phases').children)button.style.flex='1 0 15%'
+ $('guide').hidden=!!C.part||C.act!=='Walk'
+ $('guide').classList.toggle('on',guide)
+ $('neutral').classList.toggle('on',rest);$('play').textContent=play?'Ⅱ Pause':'▶ Play'
+ $('rig').classList.toggle('on',joints);$('trail').classList.toggle('on',onion)
+ $('time').max=count()-1
+ $('label').textContent=rest?'Rest pose':C.act
+ $('editParts').dataset.character=C.part||cast[C.who]+' · Ink';$('editParts').href='Character%20Parts.html#'+C.who;$('editParts').textContent='Edit '+animationName()+' ↗';$('sub').textContent=angles[C.dir]+(ride()?' · Ride study':mode===2?' · Same phase':mode===1?' · Full cast':' · '+animationName())
+ $('tip').textContent=running?'Four steps per second. Check the compression on 2 and 8, then both shoes airborne on 6 and 12.':ride()?'Side view only. Check pedal or push contact. Rides are still sketches.':guide?'Blue shows your eight reference poses, scaled to the leg length. Check the planted foot and trailing toe.':C.act==='Walk'?'Contact, down, pass, up. Select a pose below the timeline to stop on that drawing.':C.act==='Dance'?'Alternating forward kicks. Both shoes hinge at the ankle.':C.act==='Wave'?'Mountain lifts a foot. Watch the bird’s wing and the TV aerials.':'Check the silhouette at game size in Cast. Try a slower speed to see the overlap.'
+ last='';paint()
+}
+function seek(frame){window.markerLab?.reset();summitLap+=Math.floor(frame/count());play=false;rest=false;t=((frame+count())%count())/count();phases.fill(t);sync()}
+group('people',cast,i=>{delete C.part;C.who=i;shared=false;if(mode===1)t=phases[i];sync()})
+group('directions',['Front','¾ R','Right','Rear R','Back','Rear L','Left','¾ L'],i=>{C.dir=i;guide=false;sync()})
+group('modes',['Solo','Cast','Timing'],i=>{if(i===1&&mode!==1)phases.fill(t);mode=i;guide=false;sync()})
+group('rates',rates,i=>changeField('fps',rates[i]))
+group('phases',names.map((n,i)=>(i+1)+' '+n),i=>seek(i*3))
+for(let [title,a] of Object.entries({'Basics':['Idle','Blink','Look around','Walk','Run','Jump'],'Expression':['Wave','Talk','Happy','Sad','Excited','Surprised','Dance'],'Rest':['Sit','Sleep'],'Rides · test':['Skateboard','Scooter','Bicycle']})){
+ let h=document.createElement('h3');h.textContent=title;$('actions').append(h,...a.map(name=>make(name,()=>action(name))))}
+for(let [key,name,low,high] of [['speed','Speed',20,180],['stride','Stride',65,120],['bounce','Bounce',0,145],['tilt','Body tilt',0,145],['heel','Heel strike',0,24],['toe','Toe-off',12,42],['lift','Foot lift',60,145]]){
+ $(['heel','toe','lift'].includes(key)?'ankles':'controls').insertAdjacentHTML('beforeend','<div class=motionField><label for="'+key+'">'+name+'<output id="'+key+'Out"></output></label><button class=revert hidden id="'+key+'Reset">↶</button></div><input type=range min='+low+' max='+high+' id='+key+'>')
+ $(key).oninput=()=>changeField(key,+$(key).value)}
+$('play').onclick=()=>{play=!play;rest=false;sync()}
+$('prev').onclick=()=>seek(Math.floor(t*count()+.00001)-1)
+$('next').onclick=()=>seek(Math.floor(t*count()+.00001)+1)
+$('time').oninput=e=>seek(+e.target.value)
+$('rig').onclick=()=>{joints=!joints;sync()}
+$('guide').onclick=()=>{guide=!guide;if(guide){C.who=0;C.dir=2;mode=0;shared=false;rest=false;t=0}sync()}
+$('trail').onclick=()=>{onion=!onion;sync()}
+$('neutral').onclick=()=>{rest=!rest;play=!rest;t=0;phases.fill(0);sync()}
+$('reset').onclick=()=>{if(shared){if(!confirm('Reset shared '+C.act+' settings? Individual overrides will stay in place.'))return;bank().base={}}
+ else delete bank().players[motionId()]
+ commit()}
+$('help').onclick=()=>$('info').showModal()
+document.onkeydown=e=>{if($('info').open||/INPUT|SELECT/.test(e.target.tagName))return
+ if(e.code==='Space'||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$(e.code==='Space'?'play':e.key==='ArrowRight'?'next':'prev').click()}
+ if(!C.part&&/^[0-9]$/.test(e.key))$('people').children[(+e.key+9)%10].click()}
+function frameAt(time,rate){let n=Math.max(1,Math.round(duration()*rate));return Math.floor(time*n+.000001)%n/n}
+function paint(){
+ if(knifeMode){
+  const frame=Math.floor(t*count()+.00001)%count()
+  if(last!==frame){last=frame;window.markerLab.paintKnife(frame);$('time').value=frame;$('readout').textContent=(frame+1)+' / '+count()}
+  window.markerLab.position(frame)
+  return
+ }
+ const preview=mode===1?C:values()
+ const instant=play?frameAt(t,mode===2?24:preview.fps):t
+ const stamp=mode===1?phases.map((p,i)=>play?frameAt(p,resolved(i).fps):p).join(','):instant
+ if(last===stamp)return
+ last=stamp
+ let ids=mode===1?cast.map((_,i)=>i):mode===2?[C.who,C.who,C.who]:[C.who],N=ids.length,space=mode===0?450:mode===1?230:280,W=(mode===1?5:N)*space
+ let H=mode===0?470:mode===1?950:500,scene=P('M0 0H'+W,1.4,'none','#c5bdab'),focus
+ if(mode===1)scene+=P('M0 450H'+W,1.4,'none','#c5bdab')
+ for(let [idx,who] of ids.entries()){
+ const c=mode===1?resolved(who):preview
+ const rate=mode===2?rates[idx]:c.fps,phase=mode===1?phases[who]:t
+ const u=play||mode===2?frameAt(phase,rate):phase
+ const poseTime=u+(who===0?summitLap:0)
+ let r=labPose(c,poseTime,joints,rest),X=(idx%5+.5)*space,row=idx>=5?450:0
+ if(idx===0)focus=r
+ let before=onion&&!rest?'<g opacity=".15">'+labPose(c,poseTime-1/(duration()*rate)).art+'</g>':''
+ let marks=''
+ if(!rest&&[2,6].includes(C.dir)&&['Run','Walk'].includes(C.act)&&who!==1){
+ let gap=r.distance/Math.max(2,Math.round(r.distance/40)),offset=(u*r.distance*r.side)%gap
+ for(let j=-2;j<=2;j++)marks+=P('M'+(j*gap-offset)+' 10h7',2,'none','#b1a898')}
+ scene+=G(marks+r.shadow+before+r.art+(guide?guidePose(u):''),X,row,0,mode===1&&ride()?.84:1)
+ if(mode)scene+='<text x="'+X+'" y="'+(row+52)+'" text-anchor="middle" font-family="Georgia" font-size="22" fill="#3c372b">'+(mode===1?(who===C.who?'• ':'')+cast[who]:rate+' fps')+'</text>'}
+ $('scene').innerHTML=svg(scene,'0 -402 '+W+' '+H,W,H)
+ let frame=Math.floor(instant*count()+.00001),step=C.act==="Run"?frame:Math.floor(instant*8+.000001)%8
+ $('readout').textContent=rest?'REST':(frame+1)+' / '+count()
+ window.markerLab?.position(frame)
+ $('time').value=frame;highlight('phases',step)
+ $('telemetry').textContent=mode?(mode===1?'Cast uses individual settings. ':'')+'Exports use '+animationName()+' at '+C.fps+' fps.':shared&&Object.keys(custom()).length?'Previewing shared motion. Cast and exports include individual overrides.':rest?'Neutral pose · exports to Character Parts':joints&&!focus.feet?'Layer pivots':joints?'Near · '+focus.feet[1].lock+' '+Math.round(focus.feet[1].tilt)+'°    /    Far · '+focus.feet[0].lock+' '+Math.round(focus.feet[0].tilt)+'°    /    Orange = support · Teal = joints':Math.round(duration()*preview.fps)+' drawings · '+(duration()*100/preview.speed).toFixed(2)+' s loop'+(C.act==='Walk'?' · '+names[step]:'')
+ if(!mode&&!rest&&!joints&&C.who===0&&orbitCycles(C)>1)$('telemetry').textContent+=' · Cloud orbit every '+orbitCycles(C)+' cycles'
+}
+function tick(now){
+ const before=t
+ if(play&&prevTime){
+ const dt=Math.min(.08,(now-prevTime)/1000)/100/duration()
+ if(knifeMode)t=(t+dt*knifeSpeed)%1
+ else {
+ if(mode===1||C.who===0){
+  const next=mode===1?phases[0]+dt*resolved(0).speed:t+dt*values().speed
+  summitLap=(summitLap+Math.floor(next)+orbitCycles({...C,who:0}))%orbitCycles({...C,who:0})
+ }
+ if(mode===1){
+  phases=phases.map((p,i)=>(p+dt*resolved(i).speed)%1)
+  t=phases[C.who]
+ }else t=(t+dt*values().speed)%1
+ }
+ }
+ if(play&&!rest&&window.markerLab&&!document.querySelector('main').hidden){
+  const rate=knifeMode||mode===2?24:mode===1?resolved(C.who).fps:values().fps
+  window.markerLab.advance(frameAt(before,rate)*count(),frameAt(t,rate)*count(),t<before)
+ }
+ prevTime=now;paint();requestAnimationFrame(tick)}
+function list(){let a=Object.keys(presets);$('saved').replaceChildren(new Option('Choose a preset…',''),...a.map(n=>new Option(n,n)));$('remove').disabled=!a.length}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(presets));window.presetSaveFailed=false}catch{window.presetSaveFailed=true;say('Storage unavailable. Export a JSON preset.')}list()}
+try{presets=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
+$('save').onclick=()=>{let name=prompt('Preset name',animationName()+' · '+C.act)?.trim();if(!name||name in Object.prototype)return;if(name in presets&&!confirm('Replace this preset?'))return;presets[name]={...C};persist();$('saved').value=name}
+$('remove').onclick=()=>{let name=$('saved').value;if(name&&confirm('Delete '+name+'?')){delete presets[name];persist()}}
+function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!['Idle','Walk','Run','Wave'].includes(c.act))throw Error()}C=c;mode=0;shared=false
+ const base=common()
+ bank().players[motionId()]=Object.fromEntries([...fields,'ink'].filter(k=>c[k]!==base[k]).map(k=>[k,c[k]]))
+ action(C.act);commit()}
+$('saved').onchange=e=>{try{if(e.target.value)apply(presets[e.target.value])}catch{say('Character unavailable for this preset.')}}
+$('importBtn').onclick=()=>$('import').click()
+$('import').onchange=async e=>{try{apply(JSON.parse(await e.target.files[0].text()));say('Preset loaded')}catch{say('Choose an Animation Lab preset JSON file.')}e.target.value=''}
+list();sync();requestAnimationFrame(tick)
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function raster(source,width){let im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);await im.decode();let c=document.createElement('canvas');c.width=c.height=width;c.getContext('2d').drawImage(im,0,0,width,width);return c}
+async function characterFile(c){
+ if(c.part)return window.characterRecipe(c)
+ let art={},views={},dedup=new Map()
+ for(let dir=0;dir<8;dir++){
+ let r=rig({...c,dir,act:'Rest'},0,false,true),ls=[]
+ for(let a of r.parts){
+ let raw=await raster(svg(G(a.art,240,395,0,r.side,1),'0 0 480 480',960,960),960)
+ let pixels=raw.getContext('2d').getImageData(0,0,960,960).data,L=960,R=0,U=960,D=0
+ for(let n=3;n<pixels.length;n+=4)if(pixels[n]){let m=n>>2,x=m%960,y=m/960|0;L=min(L,x);R=max(R,x);U=min(U,y);D=max(D,y)}
+ if(R<L)continue
+ let out=document.createElement('canvas'),w=out.width=R-L+1,h=out.height=D-U+1
+ out.getContext('2d').drawImage(raw,-L,-U);let url=out.toDataURL(),k=dedup.get(url)||crypto.randomUUID();dedup.set(url,k)
+ art[k]={name:animationName(c)+' '+angles[dir]+' '+a.id,kind:a.kind,url}
+ let x=240+a.x*r.side,y=395+a.y
+ ls.push({id:a.id,k,kind:a.kind,parent:a.parent,x,y,px:(2*x-L)/w,py:(2*y-U)/h,w:w/2,h:h/2,scale:1,r:0,flip:false})
+ }
+ views[viewKeys[dir]]=ls
+ }
+ return {format:'Character 1',name:animationName(c)+' · Ink',view:viewKeys[c.dir],views,art}
+}
+$('export').onchange=async e=>{
+ let key=e.target.value,c={...C},name=animationName(c)+' - '+angles[c.dir]+' - '+(rest&&key!=='sheet'?'Rest':c.act),now=(play?frameAt(t,c.fps):t)+(c.who===0?summitLap:0)
+ if(!key)return
+ e.target.value='';$('export').disabled=true
+ try{
+ if(key==='recipe'||key==='config'){let data=key==='recipe'?await characterFile(c):c;download(new Blob([JSON.stringify(data)],{type:'application/json'}),key==='recipe'?animationName(c)+' - Ink.json':name+' preset.json');return}
+ const frame=(u,hold)=>svg(G(labPose(c,u,false,hold).art,240,410),'0 0 480 480',960,960)
+ if(key==='svg'){download(new Blob([frame(now,rest)],{type:'image/svg+xml'}),name+'.svg');return}
+ let cycles=orbitCycles(c),n=key==='sheet'?Math.round(clips[c.act]*c.fps)*cycles:1,cols=min(n,8),cn=document.createElement('canvas'),size=n===1?960:480
+ cn.width=cols*size;cn.height=Math.ceil(n/cols)*size
+ for(let j=0;j<n;j++){let im=await raster(frame(n===1?now:j*cycles/n,n===1&&rest),size);cn.getContext('2d').drawImage(im,(j%cols)*size,Math.floor(j/cols)*size)}
+ let blob=await new Promise(r=>cn.toBlob(r));download(blob,name+(n===1?'':' '+n+' frames')+'.png')
+ }catch(err){console.error(err);say('Could not export. Try a lower frame rate.')}finally{$('export').disabled=false}}
+</script></html>

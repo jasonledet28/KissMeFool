@@ -1,0 +1,66 @@
+// Generate editable PNG layers from the same neutral poses used by Animation Lab.
+const birdPose=require('./bird-layers.cjs')
+const fs=require('node:fs'),os=require('node:os'),{execFileSync}=require('node:child_process')
+const root=fs.mkdtempSync(os.tmpdir()+'/scribble-ink-')
+const {cast,rig,svg,G,defaults,viewKeys,residents}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents}')()
+// Keep 2.4 keys valid when the painter's order changes in a later build.
+const {prior,keys,old,v25}=require('./ink-compat.json')
+const templates={},stock={},all=[],images=new Map()
+const legacy=Function(fs.readFileSync('Character Parts.html','utf8').split('<script>')[1].split('</script>')[0]+';return Object.keys(originalParts)')()
+if(legacy.length!==64||legacy[20]!=='Curly Boy')throw Error('Review the legacy character mapping')
+const jobs=cast.map((title,who)=>({title,who,num:who}))
+const aliases={},files=new Map()
+residents.names.forEach((name,resident)=>{
+ const who=residents.template(resident)
+ const title=Object.hasOwn(residents.original,resident)?cast[who]:name==='Basketball'?'Athlete Mouse':resident>=33&&!name.endsWith('Mouse')?name+' Mouse':name
+ if(!Object.hasOwn(residents.original,resident))jobs.push({title,who,resident,num:10+resident})
+ if(resident>=20)aliases[legacy[resident+1]]=title+' · Ink'
+})
+aliases[legacy[20]]=cast[5]+' · Ink'
+legacy.slice(0,20).forEach((name,bird)=>{
+ const title=name==='Cap Bird'?'Flock Cap Bird':name
+ aliases[name]=title+' · Ink'
+ jobs.push({title,bird,num:100+bird})
+})
+try{
+ for(const {title,num,who,resident,bird} of jobs){
+  const views=templates[title+' · Ink']={}
+  viewKeys.forEach((key,dir)=>{
+   const pose=bird===undefined?rig({...defaults,who,resident,dir,act:'Rest'},0,false,true):birdPose(bird,dir)
+   views[key]=pose.parts.map(a=>{
+    const x=240+a.x*pose.side,y=395+a.y
+    const drawing=svg(G(a.art,240,395,0,pose.side,1),'0 0 480 480',960,960)
+    if(!files.has(drawing)){
+     const index=files.size
+     fs.writeFileSync(root+'/'+index+'.svg',drawing)
+     files.set(drawing,index)
+    }
+    const layer={id:a.id,kind:a.kind,parent:a.parent,x,y,scale:1,r:0,flip:false}
+    all.push({layer,key,who:num,file:files.get(drawing),name:title+' '+key+' '+a.id.replaceAll('_',' ')})
+    return layer
+   })
+  })
+ }
+ execFileSync('swiftc',['-module-cache-path',os.tmpdir()+'/scribble-swift-cache','-O','Mac/crop-ink.swift','-o',root+'/crop'])
+ const bounds=JSON.parse(execFileSync(root+'/crop',[root,String(files.size)],{encoding:'utf8'}))
+ const slots=all.map((_,i)=>i).sort((a,b)=>Number(all[a].key==='front')-Number(all[b].key==='front'))
+ for(const i of slots){
+  const {layer,name,key,who,file}=all[i]
+  const url='data:image/png;base64,'+fs.readFileSync(root+'/'+file+'.png').toString('base64')
+  const [l,t,w,h]=bounds[file]
+  if(!images.has(url)){
+   const prev=keys[[cast[who]+' · Ink',key,layer.id]]
+   const k=prev&&(!old[prev]||old[prev].url===url)&&!stock[prev]?prev:'ink2-v4-'+who+'-'+viewKeys.indexOf(key)+'-'+layer.id.replaceAll('_','-')
+   images.set(url,k)
+   stock[k]={name:'Shared Ink · '+name,kind:layer.kind,url}
+  }
+  Object.assign(layer,{k:images.get(url),px:(2*layer.x-l)/w,py:(2*layer.y-t)/h,w:w/2,h:h/2})
+ }
+ // Preserve custom saves without exposing legacy art to any stock browser.
+ const fallback=Object.fromEntries(Object.entries(old).filter(([key])=>!stock[key]))
+ const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
+ if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
+ fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird}])))+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
+ console.log(all.length+' layers, '+images.size+' unique drawings')
+}finally{fs.rmSync(root,{recursive:true,force:true})}

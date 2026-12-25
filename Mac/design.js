@@ -1,0 +1,115 @@
+// Shared by the editor and the game. The native project file stores overrides
+// only, so untouched properties keep following the game defaults.
+const labDesign=(()=>{
+ const TAU=Math.PI*2
+ const items={},defaults={}
+ function define(id,name,group,description,fields,more={}){
+  items[id]={id,name,group,description,fields,...more}
+  defaults[id]=Object.fromEntries(Object.entries(fields).map(([key,f])=>[key,f[1]]))
+ }
+ const base=color=>['Base color',color],ink=color=>['Ink',color]
+ const patches=n=>['Soft patches',n,0,n*2],grain=n=>['Ink specks',n,0,2000,10]
+ define('grass','Grass','Ground','Park lawns, yards and cemetery grass. Curved marks are painted into the grass.',{
+  base:base('#dec36b'),ink:ink('#282614'),patches:patches(70),blades:['Blade strokes',5200,0,10400,100],tufts:['Curved marks',46,0,100]})
+ define('water','Water','Water','Harbor and shore. Both wave layers, current speed and shimmer feed the water shader.',{
+  base:base('#93bfc2'),ink:['Wave color','#6e9ea4'],waves:['Base waves',26,0,80],marks:['Floating marks',19,0,60],weight:['Line width',30,5,65,1,'tenths'],flow:['Current speed',100,0,200,5,'%'],shimmer:['Shimmer',100,0,200,5,'%']})
+ define('puddle','Puddles','Water','Rain pools on the sidewalks. Editing the artwork leaves the jump and splash zones intact.',{
+  base:base('#788caa'),ink:['Outline','#1a1a1a'],shine:['Reflection','#ffffff'],opacity:['Water opacity',78,0,100,1,'%'],weight:['Outline width',6,0,14],glint:['Reflection opacity',75,0,100,1,'%']})
+ define('street','Streets','Ground','Asphalt on streets and avenues. Road markings stay in place.',{
+  base:base('#797f82'),patches:patches(16),grain:grain(820),hatch:['Hatching',100,0,100,1,'%'],cracks:['Cracks',5,0,20]})
+ define('sidewalk','Sidewalk','Ground','Sidewalks, paved paths and yards. Joints apply to sidewalk slabs only.',{
+  base:base('#d4ccbc'),grain:grain(900),size:['Speck size',12,3,35,1,'tenths'],strength:['Stipple opacity',100,0,100,1,'%'],joint:['Joint color','#1a1a1a'],joints:['Joint opacity',20,0,100,1,'%']})
+ const textureIds=Object.keys(items)
+ const black='#1a1a1a',paper='#fcfaf4',cream='#f3eee4'
+ const ui=(id,name,group,description,sample,fields={},more={})=>{
+  define(id,name,group,description,{...fields,scale:['Scale',100,65,145,1,'%'],x:['Move right',0,-120,120,1,'px'],y:['Move down',0,-90,90,1,'px']},{sample,selector:'#'+id,...more})
+ }
+ const text=(size,color=black)=>({ink:['Text',color],size:['Type size',size,10,54,1,'px']})
+ const panel=(size,fill=paper,radius=12,alpha=100)=>({...text(size),base:['Fill',fill],edge:['Border',black],radius:['Corners',radius,0,38,1,'px'],alpha:['Fill opacity',alpha,0,100,1,'%']})
+ const dark=size=>({...text(size,'#f5efe0'),base:['Fill','#1a1a1a'],alpha:['Fill opacity',92,0,100,1,'%']})
+ const controls='Controls',hud='HUD',story='Dialogue',missions='Missions'
+ for(const [id,name,key] of [['homeBtn','Home',''],['walkKey','Walk','F'],['jumpKey','Jump','J'],['leftKey','Turn left','L'],['rightKey','Turn right','R']]){
+  ui(id,name,controls,key?'Touch control along the lower edge of the game.':'Returns to the treehouse once it is unlocked.','',{base:['Button color',black],alpha:['Button opacity',58,10,100,1,'%']},{icon:true,selector:key?'#ui button[data-k="'+key+'"]':'#homeBtn'})
+ }
+ ui('tasksBtn','Tasks button',controls,'Opens the mission list.','TASKS',{...text(11,paper),base:base('#4a4440')})
+ ui('mapBox','Mini map',hud,'The small map in the upper right. The expanded map has its own layout.','',{opacity:['Opacity',100,25,100,1,'%']},{selector:'#mapBox:not(.big)'})
+ ui('where','Street name',hud,'Location label under the mini map.','Montgomery Pl',{...text(13),opacity:['Opacity',70,20,100,1,'%']})
+ ui('dayClock','Day clock',hud,'Day and time during neighborhood play.','☀　Day 3　10:45',panel(14,paper,16,94))
+ ui('coinCount','Coin counter',hud,'Balance after collecting coins.','🪙　24',panel(18,paper,24,94))
+ ui('gumCount','Gum counter',hud,'Collectible progress during the opening.','12 / 15',text(15))
+ ui('count','Pieces counter',hud,'Collected pieces in the collection challenge.','Pieces 8',panel(15,cream,0,85))
+ ui('ropeCount','Jump rope score',hud,'Floating score above the player. The end state uses its own color.','12',{size:['Type size',46,18,72,1,'px']})
+ ui('prompt','Action prompt',hud,'Interaction hints above the movement controls.','Tap to talk',panel(15,cream,0,90))
+ ui('doorHint','Door hint',hud,'Shown near an open entrance.','Tap the door to enter',panel(15))
+ ui('talkCue','Talk indicator',story,'Three dots above a character before a conversation.','•••',{...text(26,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',4,1,8]},{selector:'#bubble:not(.open)'})
+ ui('bubble','Speech bubble',story,'Open conversations above a character.','Wanna play?',{...text(22,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',3,1,8]},{selector:'#bubble.open'})
+ ui('introBox','Pigeon dialogue',story,'The guide bird during the wire opening.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],button:['Next button','#f5efe0'],edge:['Outline',black]})
+ ui('p2Choice','Story choice',story,'Decision cards in the second chapter.','<b>ONE MORE THING</b>Ready to go?',{...dark(17),alpha:['Fill opacity',94,0,100,1,'%'],accent:['Speaker','#f2d35c']})
+ ui('quest','Quest prompt',missions,'Objective at the top of the screen.','Find the lost things',panel(15,cream,0,90))
+ ui('mHud','Mission progress',missions,'Current mission and progress.','Puddle jumper　3 / 10',panel(15,paper,12,95))
+ ui('p2Timer','Mission timer',missions,'Time remaining during a timed challenge.','0:42',dark(18))
+ ui('tasksPanel','Tasks panel',missions,'Task list and progress rows.','<strong>Tasks</strong><br>Find the lost things　2 / 3',panel(15,paper,16,97))
+ ui('invBig','Inventory panel',missions,'Expanded list of collected items.','<strong>Inventory</strong><br>Tickets　× 2',panel(16,cream,0,94))
+ const uiIds=Object.keys(items).filter(id=>!textureIds.includes(id))
+ function read(id,bank){
+  const out={...defaults[id]}
+  for(const [key,[,v,min,max]] of Object.entries(items[id].fields)){
+   const n=bank?.[id]?.values?.[key]
+   if(typeof v==='string'?typeof n==='string'&&/^#[a-f0-9]{6}$/i.test(n):Number.isFinite(n)&&n>=min&&n<=max)out[key]=n
+  }
+  return out
+ }
+ function css(id,o,s=items[id].selector,preview=false){
+  const d=defaults[id],r=[]
+  let extra=''
+  const edit=key=>o[key]!=null&&(preview||o[key]!==d[key])
+  const set=(p,v)=>r.push(p+':'+v+'!important')
+  const rule=(sub,prop,value)=>{extra+=s+' '+sub+'{'+prop+':'+value+'!important}'}
+  if(edit('scale'))set('scale',o.scale/100)
+  if(edit('x')||edit('y'))set('translate',o.x+'px '+o.y+'px')
+  if(edit('opacity'))set('opacity',o.opacity/100)
+  if(edit('size'))set('font-size',o.size+'px')
+  if(edit('ink'))set('color',o.ink)
+  if(edit('radius'))set('border-radius',o.radius+'px')
+  if(items[id].icon){
+   if(edit('base'))rule('svg > circle','fill',o.base)
+   if(edit('alpha'))rule('svg > circle','fill-opacity',o.alpha/100)
+  }else if(id==='bubble'||id==='talkCue'||id==='introBox'){
+   const shape=id==='introBox'?'.cloud path':'#bubbleBody path'
+   if(edit('ink')&&id!=='introBox')rule(id==='bubble'?'#bubbleText':'#bubbleLabel','color',o.ink)
+   if(edit('button')){rule('button','background-color',o.button);rule('button','border-color',o.button)}
+   if(edit('base'))rule(shape,'fill',o.base)
+   if(edit('edge'))rule(shape,'stroke',o.edge)
+   if(edit('weight'))rule(shape,'stroke-width',o.weight)
+  }else{
+   if(edit('base')||edit('alpha'))set('background-color',o.base+Math.round((o.alpha??100)*255/100).toString(16).padStart(2,'0'))
+   if(edit('edge'))set('border-color',o.edge)
+  }
+  if(edit('accent')){
+   rule('b','color',o.accent)
+
+  }
+  return (r.length?s+'{'+r.join(';')+'}':'')+extra
+ }
+ /*DRAWING*/
+ const paint=(id,o=defaults[id])=>({street,grass,sidewalk,puddle,water})[id](o)
+ function apply(bank){
+  if(!bank)return
+  const styles=document.createElement('style')
+  styles.textContent=uiIds.map(id=>css(id,read(id,bank))).join('\n')
+  document.head.append(styles)
+  const update=(texture,canvas)=>{texture.image=canvas;texture.needsUpdate=true}
+  for(const id of textureIds){
+   if(!Object.keys(bank[id]?.values||{}).length)continue
+   const o=read(id,bank),tile=paint(id,o)
+   if(id==='water'){
+    tile.forEach((layer,i)=>update(PIER_V.tex[i],layer))
+    PIER_V.flow=o.flow/100;PIER_V.water.shimmer.value=o.shimmer/100
+   }else{
+    update({street:roadTex,grass:grassTex,sidewalk:swTex,puddle:WEATHER.puddleTexture}[id],tile)
+    if(id==='sidewalk'){jointInk.color.set(o.joint);jointInk.opacity=o.joints/100}
+   }
+  }
+ }
+ return {items,defaults,textureIds,uiIds,read,css,paint,water,apply}
+})()

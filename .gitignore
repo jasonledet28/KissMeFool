@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+/Scribble Animator.app/
+/Scribble-Animator.zip
+/Mac/ink-library.js
+/.lab-build*

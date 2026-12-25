@@ -1,0 +1,34 @@
+(()=>{
+ const parts=location.pathname.endsWith('/Character%20Parts.html')||decodeURIComponent(location.pathname).endsWith('/Character Parts.html')
+ const send=msg=>window.webkit.messageHandlers.studio.postMessage(msg)
+ const host=document.createElement('div')
+ host.style='position:fixed;inset:0 auto 0 0;width:172px;z-index:100;background:#242b26'
+ document.body.prepend(host)
+ document.body.style.paddingLeft='172px'
+ const shadow=host.attachShadow({mode:'open'})
+ const entries=[
+ ['Home','M3 11L12 3l9 8v10h-6v-7H9v7H3Z'],
+ ['World Editor','M2 5l7-3 7 3 6-3v17l-6 3-7-3-7 3ZM9 2v17M16 5v17'],
+ ['Characters','M12 12a5 5 0 1 0-.01 0M3 21q1-8 9-8t9 8'],
+ ['Asset Library','M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z'],
+ ['Street Study','M2 21h20M4 21V8l6-5 6 5v13M16 11h5v10M8 21v-7h4v7M9 9h2'],
+ ['UI Editor','M3 4h18v16H3ZM3 9h18M10 9v11M14 13h4M14 16h2'],
+ ['Texture Editor','M3 6q3-4 6 0t6 0t6 0M3 12q3-4 6 0t6 0t6 0M3 18q3-4 6 0t6 0t6 0'],
+ ['Dialogue','M3 4h18v13h-9l-6 5v-5H3ZM7 9h10M7 13h6'],
+ ['Missions','M5 22V3q5-3 9 0t7 0v11q-3 3-7 0t-9 0'],
+ ['Sound Studio','M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4'],
+ ['Effects','M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10ZM19 2v5m-2-2h5'],
+ ['Project','M3 6h7l2 3h9v11H3ZM3 10h18']]
+ shadow.innerHTML=`<style>*{box-sizing:border-box}section{display:flex;flex-direction:column;height:100%;overflow:auto;padding:23px 10px;color:#fff9e9;font:13px system-ui}strong{font:italic bold 21px Georgia;letter-spacing:-1px;padding:0 7px 6px}em{color:#ffcc50}small{font-size:10px;color:#bec6b9;letter-spacing:1.5px;margin:21px 10px 6px;font-weight:700}button{cursor:pointer;background:none;color:inherit;border:0;border-radius:8px;text-align:left;font:inherit;font-weight:500;display:flex;align-items:center;gap:9px;padding:9px 9px;margin:1px 0}button:hover{background:#38443c}button.on{background:#f9f4e8;color:#202820;font-weight:700}svg{width:17px;height:17px;flex:none}button.play{background:#ffd053;color:#252a1e;font-weight:700;justify-content:center;margin:16px 0 0}button.play:hover{background:#ffe08a}</style><section><strong>Scribble <em>Lab</em></strong><small>PARK SLOPE</small>`+entries.map(([name,d],i)=>(i===1?'<small>BUILD</small>':i===7?'<small>STORY & FX</small>':name==='Project'?'<div style="flex:1;min-height:20px"></div>':'')+`<button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${name}</button>`).join('')+'<button class=play>▶　Playtest</button></section>'
+ const buttons=[...shadow.querySelectorAll('button')]
+ window.setSection=name=>buttons.forEach(b=>b.classList.toggle('on',b.textContent===({'3D Object Study':'Asset Library','Cast Study':'Characters','Animation Lab':'Characters','Character Parts':'Characters'}[name]||name)))
+ window.navigateLab=name=>{
+  if(parts)window.publishCast()
+  if(parts&&name!=='Character Parts')send({page:name})
+  else if(name==='Character Parts')send({view:'Character Parts.html',index:-1})
+  else window.labPage(name)
+ }
+ buttons.forEach(b=>b.onclick=()=>{if(!b.classList.contains('on')||['Characters','Asset Library'].includes(b.textContent))window.navigateLab(b.classList.contains('play')?'Playtest':b.textContent)})
+ if(parts)window.setSection('Character Parts')
+ else {window.labPage('Home');send({ready:true})}
+})()

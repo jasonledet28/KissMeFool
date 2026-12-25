@@ -1,0 +1,76 @@
+from pathlib import Path
+import re,json,sys, plistlib, subprocess
+out=Path(sys.argv[1])
+game=Path('Mac/Game/neighborhood.html').read_text()
+lab=Path('Animation-Lab.html').read_text()
+parts=Path('Character Parts.html').read_text()
+def patch(a,b):
+ global game
+ assert game.count(a)==1,a
+ game=game.replace(a,b)
+patch('/*COFFEE_COP*/',Path('Mac/coffee-cop.js').read_text())
+patch('/*NEST_REPAIR*/',Path('Mac/nest-repair.js').read_text())
+patch('/*POCKET_JS*/',Path('Mac/inventory.js').read_text())
+patch('/*POCKET_CSS*/',Path('Mac/inventory.css').read_text())
+patch('/*SHOE_STICK*/',Path('Mac/joystick.js').read_text())
+import base64
+sharedSound=Path('Mac/sound-shared.js').read_text()
+for kind in ['venue','mice','knife','gum']:
+ sharedSound=sharedSound.replace('/*BUILTIN_'+kind.upper()+'*/',base64.b64encode(Path('Mac/'+kind+'.wav').read_bytes()).decode())
+def audioModule(name):
+ return Path('Mac/'+name+'.js').read_text().replace('/*SOUND_SHARED*/',sharedSound)
+# Preview the actual opening prop and wing animation in Animation Lab.
+knife=game[game.index('  // D — mint daisy spreader.'):game.index('  function strikePose(b,C)')]
+bird=Path('Mac/birds.js').read_text().split('window.labRig.drawBird=')[1]
+timeline=Path('Mac/marker-lab.js').read_text().replace('/*KNIFE_ART*/',knife).replace('/*BIRD_ART*/',bird)
+patch('/*GAME_SOUND*/',audioModule('game-sound'))
+patch('/*BLOCK_STORY*/',Path('Mac/dumpster.js').read_text()+'\n'+Path('Mac/block-story.js').read_text().replace('/*VENUE*/',Path('Mac/venue.js').read_text()))
+patch('/*GUM_BUSTERS*/',Path('Mac/gum-crew.js').read_text()+'\n'+Path('Mac/gum-busters.js').read_text())
+patch('/*BEACH_STUDIO*/',Path('Mac/beach-studio.js').read_text().replace('/*ARTIST_WALLS*/',Path('Mac/artist-walls.js').read_text()).replace('/*ARTIST_TRACK*/',Path('Mac/artist-track.js').read_text().replace('/*ARTIST_BOOK*/',Path('Mac/artist-book.js').read_text()+'\n'+Path('Mac/artist-gallery.js').read_text()+'\n'+Path('Mac/artist-opening.js').read_text())))
+patch('/*MURAL_KIT*/',Path('Mac/murals.js').read_text())
+dialogue=Path('Mac/dialogue-shared.js').read_text().replace('/*DIALOGUE_BOOK*/null',json.dumps(json.loads(Path('Mac/dialogue.json').read_text()),ensure_ascii=False))
+patch('/*DIALOGUE_SHARED*/',dialogue)
+def handPath(name):
+    return re.search(r"^const "+name+r"='([^']+)'",lab,re.M).group(1)
+palm=handPath('palmPath')
+grip=[handPath('gripPath'),handPath('gripFolds')]
+king='const [approvedKingGrip,approvedKingFingers]='+json.dumps(grip)+';\n'+Path('Mac/rat-king.js').read_text()
+footwear=lab[lab.index('function sharedSneaker('):lab.index('const shoe=')]+Path('Mac/shared-footwear.js').read_text()+'\n'
+patch('/*BLOOM_SCENE*/',footwear+'const approvedPalm='+json.dumps(palm)+';\n'+Path('Mac/bloom-art.js').read_text()+'\n'+Path('Mac/bloom-hud.js').read_text()+'\n'+Path('Mac/crossing.js').read_text()+'\nglobalThis.BLOOM=BLOOM;\n'+king+'\n'+Path('Mac/neighbour-art.js').read_text()+'\n'+Path('Mac/neighbours.js').read_text())
+patch('null/*TRAFFIC_MODELS*/',Path('Mac/street-art.js').read_text().split(' const fleet=',1)[1].splitlines()[0])
+patch('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','three.min.js')
+patch('questTalk(t.key)||talkLine(t.key)','window.labLine?.(t.key)||questTalk(t.key)||talkLine(t.key)')
+patch('  applyOcclusion(dt);','  applyOcclusion(dt);window.labTick?.(dt);')
+patch('renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);','renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);window.labStats?.(renderer.info.render);')
+patch('  resetQuest();','  resetQuest();window.labReset?.();')
+for feature in ('globalThis.INTRO=INTRO','globalThis.LOST=LOST','globalThis.WEATHER=WEATHER','WATER_U','AVE_SP=146*BLK-4*4.3-blockCut','W.laces.forEach','fix_phase2'):
+ assert feature in game,feature
+design=Path('Mac/design.js').read_text().replace('/*DRAWING*/',Path('Mac/surfaces.js').read_text())
+patch('<script>\n/* Couple','<script>\n'+design+';\n/* Couple')
+# Share the actual controls and water shader with their editor previews.
+icons=re.findall(r'<button (?:id="homeBtn"|data-k="[LRFJ]")[^>]*>(.*?)</button>',game.split('/* Couple')[0])
+assert len(icons)==5
+icons=dict(zip(['homeBtn','leftKey','rightKey','walkKey','jumpKey'],icons))
+water=game.split('const wShader=')[1].split('fragmentShader:`')[1].split('`')[0]
+# Source the UI review shapes and timing from the same game used by Playtest.
+bubble=game[game.index('const bubbleD='):game.index("// the bubble's own line boil")]
+arrow=game.split("const ICON_ARROW='")[1].split("',ICON_CHECK")[0]
+boil=game[game.index('<filter id="bubBoil"'):game.index('</filter>',game.index('<filter id="bubBoil"'))+9]
+nudge=game.split('#introBox button[aria-label="Next"] svg{')[1].split('`')[0]
+panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge]))
+blocks=Path('Mac/blocks.js').read_text()
+patch('/*BLOCKS*/',blocks)
+catalog=json.loads(Path('Mac/Game/catalog.json').read_text())
+patch('/*MAP_DATA*/',json.dumps({k:catalog[k] for k in ['lots','trees','props','edge','reach']},separators=(',',':')))
+for marker, block in zip(['/*LOT_EDITS*/','/*TREE_EDITS*/','/*PROP_EDITS*/'],Path('Mac/environment.js').read_text().split('// NEXT STAGE')):
+ patch(marker,block)
+patch('</body>', '<script src="runtime.js"></script></body>')
+(out/'Park.html').write_text(game)
+rig=Path('Mac/residents.js').read_text()+'\n'+Path('Mac/study-art.js').read_text()+'\n'+lab.split('<script>')[1].split('</script>')[0]
+stock=parts.split('<script>')[1].split('</script>')[0]+'\n'+Path('Mac/ink-library.js').read_text()
+matrix=parts[parts.index('function matrixList'):parts.index('function render(')]
+views=subprocess.check_output(['node','Mac/model-previews.cjs'], text=True)
+reader_art=Path('Mac/reader-art.js').read_text()+'\n'
+street=views+Path('Mac/district.js').read_text()+'\n'+Path('Mac/street-art.js').read_text()+'\n'+Path('Mac/ink3d.js').read_text()+'\n'
+(out/'runtime.js').write_text('(()=>{'+rig+'\nwindow.labRig={residents,svg,rig,clips,defaults,gripPath,gripFolds,orbitCycles};})();\n'+Path('Mac/runtime.js').read_text().replace('/*STREET*/',street+reader_art+Path("Mac/live-edit.js").read_text()+"\n"+Path('Mac/interiors.js').read_text()+'\n'+Path('Mac/crowd.js').read_text()+'\n'+Path('Mac/readers.js').read_text()+'\n'+Path('Mac/birds.js').read_text()+'\n'+Path('Mac/corner.js').read_text()+'\n'+Path('Mac/brooklyn.js').read_text()+'\n'+Path('Mac/district-runtime.js').read_text()+'\n'+Path('Mac/street-runtime.js').read_text()))
+(out/'editor.js').write_text('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/Game/catalog.json').read_text()+');\n'+Path('Mac/editor.js').read_text().replace('/*SOUND_EDITOR*/',audioModule('sound-editor').replace('/*MARKER_LAB*/',timeline)).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STUDY*/',reader_art+Path('Mac/study.js').read_text()).replace('/*STREET*/',street+Path('Mac/street.js').read_text()+'\n'+Path('Mac/object-study.js').read_text()).replace('/*WORLD*/',Path('Mac/world.js').read_text()+'\n'+Path('Mac/catalog.js').read_text()).replace('/*MATRIX*/',matrix).replace('/*DESIGN*/',panels).replace('/*DIALOGUE_EDITOR*/',dialogue+'\n'+Path('Mac/dialogue-editor.js').read_text())+'\n})();')

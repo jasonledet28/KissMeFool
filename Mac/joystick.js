@@ -1,0 +1,100 @@
+// The stick shares the keyboard input path, including wearer and lesson locks.
+const shoeStick=(()=>{
+ const root=document.documentElement
+ const touch=!!(globalThis.navigator?.maxTouchPoints||globalThis.matchMedia?.('(any-pointer: coarse)').matches||globalThis.location?.search?.includes('touch=1'))
+ const pad=document.createElement('span'),style=document.createElement('style')
+ pad.id='shoeStick';pad.setAttribute('role','group');pad.setAttribute('aria-label','Joystick. Push up to walk, down to back up, left or right to turn.')
+ pad.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">
+ <path class="rim" d="M60 5C91 4 115 29 115 59S92 115 61 115 5 92 5 61 29 6 60 5Z"/>
+ <path class="ticks" d="M53 20L60 14 67 20 M53 100L60 106 67 100 M20 53L14 60 20 67 M100 53L106 60 100 67"/>
+ <g class="cap"><g class="thumb"><path d="M60 39C73 38 82 49 81 60S73 81 60 81 38 72 39 59 48 40 60 39Z"/>
+ <g class="smile"><path d="M50 62Q59 77 70 61M55 54L55 57M65 54L65 57"/></g></g></g></svg>`
+ style.textContent=`
+ #shoeStick{display:none}
+ html.stickMode #ui{align-items:flex-end;bottom:var(--ui-bottom);padding-inline:var(--ui-side)}
+ html.stickMode #ui button:not([data-k=J]){display:none}
+ html.stickMode{--jump-size:clamp(68px,12vmin,86px);--jump-gap:12px}
+ html.stickMode #ui button[data-k=J]{width:var(--jump-size);height:var(--jump-size);margin-bottom:var(--jump-gap);opacity:.7}
+ html.stickMode #ui button[data-k=J]:active{opacity:1}
+ html.stickMode #shoeStick{display:block;width:clamp(118px,23vmin,158px);aspect-ratio:1;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;opacity:.52;transition:opacity .18s}
+ #shoeStick svg{width:100%;height:100%;pointer-events:none;overflow:visible;stroke-linejoin:round;stroke-linecap:round}
+ html.stickMode #shoeStick.held{opacity:.76;cursor:grabbing}
+ #shoeStick .rim{fill:none;stroke:#211f1a;stroke-opacity:.61;stroke-width:2}
+ #shoeStick .ticks{display:none;opacity:.48;stroke:#fffbed;stroke-width:3.6;fill:none}
+ #shoeStick .cap{fill:#211f1a;fill-opacity:.51;stroke:#fffbed;stroke-opacity:.45;stroke-width:1.4;transition:transform .13s}
+ #shoeStick.held .cap{transition:none}
+ #shoeStick .thumb{transform-origin:60px 60px;transition:transform .15s ease-out}
+ #shoeStick.held .thumb{transform:scale(1.3);transition:transform .16s cubic-bezier(.22,1.65,.44,1)}
+ #shoeStick.held .ticks{opacity:.4}
+ #shoeStick.held[data-art=B] .rim{fill-opacity:.17}
+ @media(prefers-reduced-motion:reduce){#shoeStick .thumb,#shoeStick.held .thumb,#shoeStick .cap{transition:none}}
+ #shoeStick .smile{display:none}
+ #shoeStick[data-art=B] .rim{fill:#211f1a;fill-opacity:.25;stroke:none}
+ #shoeStick[data-art=B] .ticks{display:block}
+ #shoeStick[data-art=C] .rim{stroke-dasharray:5 5}
+ #shoeStick[data-art=C] .cap{fill:#ffd242;fill-opacity:.84;stroke:#241d18;stroke-opacity:.65}
+ html.stickMode .previewDock{bottom:var(--ui-bottom)!important}
+ html.stickMode .previewExit{font-size:11px!important;padding:7px 9px!important}
+ html.stickMode .previewDock :is(#gameToolsButton,#tasksBtn){width:34px}
+ html.stickMode .previewDock #gameToolsButton svg{width:20px}
+ @media(max-width:470px){html.stickMode .previewDock{left:calc(50% + 25px)!important}}
+ @media(max-width:410px){
+  html.stickMode .previewDock{gap:4px!important}
+  html.stickMode .previewDock :is(#gameToolsButton,#tasksBtn){width:30px}
+  html.stickMode .previewExit{padding-inline:5px!important}
+ }
+ @media(max-width:520px){html.stickMode .previewDock{bottom:calc(150px + var(--ui-bottom))!important;left:50%!important}}
+ @media(max-height:420px) and (min-width:521px){
+  html.stickMode body:not(.opening):not(.lending):not(.bloomRace):not(:has(#introBox[style*="display: block"],#mHud[style*="display: block"])) .previewDock{bottom:auto!important;top:var(--ui-top)}
+ }
+ #shoeStick[data-art=C] .smile{display:block;fill:none;stroke:#241d18;stroke-width:3;stroke-opacity:.9}
+ @media(max-width:600px){
+  html.stickMode #introBox{top:172px!important;width:var(--ui-width)!important;min-width:0;padding:14px 21px 26px!important}
+ }
+ @media(max-height:520px){
+  html.stickMode #introBox{top:var(--ui-top)!important;width:min(430px,calc(100vw - 332px))!important;padding:10px 22px 22px!important}
+ }
+ html.stickMode body.opening #introBox{top:var(--ui-top)!important;width:min(480px,var(--ui-width))!important}
+ `
+ document.head.appendChild(style)
+ document.querySelector('#ui div').appendChild(pad)
+ const knob=pad.querySelector('.cap'),digital=new Set()
+ let pointer=null,dx=0,dy=0,active=false
+ const hints={walk:'Push the joystick up to walk.',back:'Pull the joystick down to back up.',jump:'Tap the jump button on the right.',look:'Move the joystick left or right, or drag the screen.'}
+ function hint(id,c){
+  return active&&hints[id]&&c.hint===dialogueBook[id].cards.at(-1).hint?hints[id]:c.hint
+ }
+ function release(e){
+  if(pointer===null||e?.pointerId!=null&&pointer!==e.pointerId)return
+  pointer=null;dx=dy=0
+  for(const k of ['L','R','F','B'])inp[k]=digital.has(k)
+  pad.classList.remove('held');knob.removeAttribute('transform')
+ }
+ function move(e){
+  if(pointer!==e.pointerId)return
+  const b=pad.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*120-60,y=(e.clientY-b.top)/b.height*120-60
+  const d=Math.hypot(x,y),t=Math.min(1,29/(d||1))
+  knob.setAttribute('transform','translate('+x*t+' '+y*t+')')
+  // Ignore thumb drift. Give straight travel a generous channel.
+  const axis=n=>Math.sign(n)*clamp((Math.abs(n)-.22)/.78,0,1)
+  dx=axis(x/Math.max(35,d));dy=axis(y/Math.max(35,d))
+  inp.L=dx<0;inp.R=dx>0;inp.F=dy<0;inp.B=dy>0
+ }
+ pad.addEventListener('pointerdown',e=>{
+  if(!active||pointer!==null||e.button!==0)return
+  e.preventDefault();e.stopPropagation()
+  if(state==='title'||state==='end'){begin();return}
+  pointer=e.pointerId;pad.setPointerCapture(pointer);pad.classList.add('held');move(e)
+ })
+ pad.addEventListener('pointermove',move)
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(name,release)
+ for(const name of ['blur','resize','pagehide'])addEventListener(name,()=>{digital.clear();release()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){digital.clear();release()}})
+ function choose(value){
+  release();active=value!=='auto'||touch
+  pad.dataset.art=value==='auto'?'B':value
+  root.classList.toggle('stickMode',active)
+ }
+ choose('auto')
+ return {hint,choose,release,digital,weight:k=>pointer===null||digital.has(k)?1:Math.abs(k==='L'||k==='R'?dx:dy)}
+})()

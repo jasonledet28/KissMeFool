@@ -1,0 +1,1428 @@
+{
+  "gusAsk": {
+    "group": "Cleaning Track",
+    "title": "Meet Gus",
+    "event": "Meet Gus",
+    "cards": [
+      {
+        "speaker": "Gus",
+        "text": "Forty-five wads on one block. I’ve been on my feet since Tuesday.",
+        "button": "next"
+      },
+      {
+        "speaker": "Gus",
+        "text": "Can I borrow you? Aim near the pink gum and hold Zap. Every 15, empty my trap at the van.",
+        "button": "custom",
+        "label": "Lace up"
+      }
+    ]
+  },
+  "gusResume": {
+    "group": "Cleaning Track",
+    "title": "Back on duty",
+    "event": "Back on duty",
+    "cards": [
+      {
+        "speaker": "Gus",
+        "text": "Ready to finish the block? I kept our trap right where we left it.",
+        "button": "custom",
+        "label": "Lace up"
+      }
+    ]
+  },
+  "gusThanks": {
+    "group": "Cleaning Track",
+    "title": "Off duty",
+    "event": "Off duty",
+    "cards": [
+      {
+        "speaker": "Gus",
+        "text": "Forty-five! I haven’t seen that much sidewalk in years.",
+        "button": "next"
+      },
+      {
+        "speaker": "Gus",
+        "text": "I’m heading back to Busters House. Come stop by and I’ll show you how containment works!",
+        "button": "custom",
+        "label": "See you there"
+      }
+    ]
+  },
+  "venuePlan": {
+    "group": "Chapter 2",
+    "title": "The Underground · Corner shows",
+    "event": "Corner shows",
+    "cards": [
+      {
+        "speaker": "R.A.T.",
+        "text": "We saved this place. Now let’s buy it and give Brooklyn a room to play in.",
+        "button": "custom",
+        "label": "How?"
+      },
+      {
+        "speaker": "R.A.T.",
+        "text": "Here, take these three flyers. Two corner shows and sixty bucks in tips should do it.",
+        "button": "custom",
+        "label": "Take 3 flyers"
+      }
+    ]
+  },
+  "venueBuy": {
+    "group": "Chapter 2",
+    "title": "The Underground · The deal",
+    "event": "The deal",
+    "cards": [
+      {
+        "speaker": "Owner",
+        "text": "Eighty bucks for the whole building. Mice included.",
+        "button": "custom",
+        "label": "Offer $60 + tickets"
+      },
+      {
+        "speaker": "Owner",
+        "text": "Sixty and front row seats? Sold. The keys are yours. So is the mess.",
+        "button": "custom",
+        "label": "Take the keys"
+      }
+    ]
+  },
+  "venueAct00": {
+    "group": "Chapter 2",
+    "title": "The Underground · Pip’s sticks",
+    "event": "Pip’s sticks",
+    "cards": [
+      {
+        "speaker": "Pip",
+        "text": "I’ll play drums! Only I left my sticks at the track. I tried using breadsticks. Once.",
+        "button": "custom",
+        "label": "Find sticks"
+      }
+    ]
+  },
+  "venueAct02": {
+    "group": "Chapter 2",
+    "title": "The Underground · Drummer booked",
+    "event": "Drummer booked",
+    "cards": [
+      {
+        "speaker": "Pip",
+        "text": "Both sticks! I’ll meet you at The Underground. Save me a seat behind the kit.",
+        "button": "custom",
+        "label": "Book Pip"
+      }
+    ]
+  },
+  "venueAct10": {
+    "group": "Chapter 2",
+    "title": "The Underground · Lost record",
+    "event": "Lost record",
+    "cards": [
+      {
+        "speaker": "DJ Brie",
+        "text": "I took my best record to the boardwalk. A gull thought it was a bagel. Can you find it?",
+        "button": "custom",
+        "label": "Find record"
+      }
+    ]
+  },
+  "venueAct12": {
+    "group": "Chapter 2",
+    "title": "The Underground · DJ booked",
+    "event": "DJ booked",
+    "cards": [
+      {
+        "speaker": "DJ Brie",
+        "text": "One tiny beak mark. That’s my new scratch! Count me in.",
+        "button": "custom",
+        "label": "Book DJ Brie"
+      }
+    ]
+  },
+  "opening3": {
+    "group": "Artist Track",
+    "title": "Opening night · Stoop Cat",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "Stoop Cat",
+        "text": "Page {page} would look purrfect above my sunny spot. Can I buy a print for ${price}?",
+        "button": "custom",
+        "label": "Sell print"
+      }
+    ]
+  },
+  "opening7": {
+    "group": "Artist Track",
+    "title": "Opening night · Robot",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "Robot",
+        "text": "I’ve got room for page {page} right above my charging dock. Sell me a print for ${price}?",
+        "button": "custom",
+        "label": "Sell print"
+      }
+    ]
+  },
+  "openingSold3": {
+    "group": "Artist Track",
+    "title": "Opening night · Stoop Cat · Sold",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "Stoop Cat",
+        "text": "I’m going to need a bigger sunbeam for my new print.",
+        "button": "check"
+      }
+    ]
+  },
+  "openingSold7": {
+    "group": "Artist Track",
+    "title": "Opening night · Robot · Sold",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "Robot",
+        "text": "I already picked a frame for my print. Brushed steel, of course.",
+        "button": "check"
+      }
+    ]
+  },
+  "opening31": {
+    "group": "Artist Track",
+    "title": "Opening night · High Five",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "High Five",
+        "text": "I tried drawing a hand once. I just put my face on the paper.",
+        "button": "check"
+      }
+    ]
+  },
+  "opening0": {
+    "group": "Artist Track",
+    "title": "Opening night · Rabbit",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "Rabbit",
+        "text": "I’ve hopped past this one three times. I keep spotting something new.",
+        "button": "check"
+      }
+    ]
+  },
+  "openingSpritz": {
+    "group": "Artist Track",
+    "title": "Opening night · Spritz",
+    "event": "Opening night",
+    "cards": [
+      {
+        "speaker": "Spritz",
+        "text": "Remember that first wall by the beach? Now look at you. Go say hi! Someone might want a print.",
+        "button": "check"
+      }
+    ]
+  },
+  "artistCurator": {
+    "group": "Artist Track",
+    "title": "A gallery invitation",
+    "event": "Five murals finished",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "You painted all five? I took the long way home just to see them again.",
+        "button": "next"
+      },
+      {
+        "speaker": "Gallery curator",
+        "text": "Here, take this sketchbook. Fill all ten pages with drawings or graffiti. If I like them, I’ll hang eight in my gallery!",
+        "button": "custom",
+        "label": "Take book"
+      }
+    ]
+  },
+  "artistIntro": {
+    "group": "Artist Track",
+    "title": "Meet Spritz",
+    "event": "Meet Spritz",
+    "cards": [
+      {
+        "speaker": "Spritz",
+        "text": "This wall’s ours to paint. Try my starter stickers. Add something and save it!",
+        "button": "custom",
+        "label": "Paint"
+      }
+    ]
+  },
+  "artistOffer": {
+    "group": "Artist Track",
+    "title": "Earn Your Colors",
+    "event": "Earn Your Colors",
+    "cards": [
+      {
+        "speaker": "Spritz",
+        "text": "Nice work! Want your own spray can? Show me I can trust you with it.",
+        "button": "next"
+      },
+      {
+        "speaker": "Spritz",
+        "text": "I paint murals where people say it’s okay. Somebody tagged twenty doors without asking.",
+        "button": "next"
+      },
+      {
+        "speaker": "Spritz",
+        "text": "Take my sponge. Scrub those tags off, then come back for your can.",
+        "button": "custom",
+        "label": "Take sponge"
+      }
+    ]
+  },
+  "artistResume": {
+    "group": "Artist Track",
+    "title": "Keep scrubbing",
+    "event": "Keep scrubbing",
+    "cards": [
+      {
+        "speaker": "Spritz",
+        "text": "Look for sponges on your watch. Tap the dots by a tag and scrub the paint away.",
+        "button": "custom",
+        "label": "Keep going"
+      }
+    ]
+  },
+  "artistReward": {
+    "group": "Artist Track",
+    "title": "A can of your own",
+    "event": "A can of your own",
+    "cards": [
+      {
+        "speaker": "Spritz",
+        "text": "Twenty clean doors! You’ve earned your colors. Here’s your own spray can.",
+        "button": "next"
+      },
+      {
+        "speaker": "Spritz",
+        "text": "Five neighbors want murals! I marked their walls on your watch. Take the can and make each one yours.",
+        "button": "custom",
+        "label": "Take can"
+      }
+    ]
+  },
+  "artistStudio": {
+    "group": "Artist Track",
+    "title": "Paint with Spritz",
+    "event": "Paint with Spritz",
+    "cards": [
+      {
+        "speaker": "Spritz",
+        "text": "Ready to paint? Check out the Spritz stickers on our wall.",
+        "button": "custom",
+        "label": "Paint"
+      }
+    ]
+  },
+  "wire": {
+    "group": "FTUE",
+    "title": "Shoes on the wire",
+    "event": "Pigeon releases the shoes",
+    "cards": [
+      {
+        "text": "Hey! I was napping on that wire.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Tell you what. I get you down, you help me patch my nest.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Pinky promise?\nOh. Right. No pinkies.",
+        "speaker": "Pigeon",
+        "button": "custom",
+        "label": "Deal!"
+      }
+    ]
+  },
+  "walk": {
+    "group": "FTUE",
+    "title": "Walk to the gum",
+    "event": "Approach the first piece",
+    "cards": [
+      {
+        "text": "Walk over to this gum…",
+        "speaker": "Pigeon",
+        "button": "wait",
+        "hint": "Press W or ↑ to walk."
+      }
+    ]
+  },
+  "jump": {
+    "group": "FTUE",
+    "title": "Jump on the gum",
+    "event": "Land on the first piece",
+    "cards": [
+      {
+        "text": "Now jump on it!",
+        "speaker": "Pigeon",
+        "button": "wait",
+        "hint": "Press Space to jump."
+      }
+    ]
+  },
+  "hunt": {
+    "group": "FTUE",
+    "title": "Find the remaining gum",
+    "event": "Gum hunt begins",
+    "cards": [
+      {
+        "text": "Great! I need gum for my nest.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "I can’t get the sticks to stay together.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Find me 14 more and bring them to my nest.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "If you need help finding me, tap your map.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Good luck!",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "back": {
+    "group": "FTUE",
+    "title": "Back up",
+    "event": "Back up",
+    "cards": [
+      {
+        "text": "Whoa! Those are my toes. Back up.",
+        "speaker": "Pigeon",
+        "button": "wait",
+        "hint": "Down arrow or S."
+      }
+    ]
+  },
+  "look": {
+    "group": "FTUE",
+    "title": "Look around",
+    "event": "Look around",
+    "cards": [
+      {
+        "text": "Nice air. Take a look around.",
+        "speaker": "Pigeon",
+        "button": "wait",
+        "hint": "Left and right arrows to turn, or drag the screen."
+      }
+    ]
+  },
+  "nest": {
+    "group": "FTUE",
+    "title": "The pinky promise",
+    "event": "First gum appears",
+    "cards": [
+      {
+        "text": "Every time I sit in my nest, I fall through the bottom.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "I need something sticky. And you’re a pair of shoes. This is perfect.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "first": {
+    "group": "FTUE",
+    "title": "Pick up the gum",
+    "event": "Jump on the gum",
+    "cards": [
+      {
+        "text": "See that pink gum? Jump on it.",
+        "speaker": "Pigeon",
+        "button": "wait",
+        "hint": "Jump on the gum."
+      }
+    ]
+  },
+  "count": {
+    "group": "FTUE",
+    "title": "Back at the nest",
+    "event": "",
+    "cards": [
+      {
+        "text": "Only {count} so far. I need 15 to make it stick.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "pass": {
+    "group": "FTUE",
+    "title": "Hand over the gum",
+    "event": "Nest is repaired",
+    "cards": [
+      {
+        "text": "You got all 15! Pass them up.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "follow": {
+    "group": "FTUE",
+    "title": "A fixed nest",
+    "event": "Pigeon flies to the treehouse",
+    "cards": [
+      {
+        "text": "Look! I’m sitting down and I’m still here!",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Now I want to show you something. Follow me!",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "tree": {
+    "group": "FTUE",
+    "title": "The treehouse",
+    "event": "Enter the treehouse",
+    "cards": [
+      {
+        "text": "This is yours if you want it.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Haven't seen a kid in it for 475 days and 8 hours.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Go on up and have a look around.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "home": {
+    "group": "FTUE",
+    "title": "Home sweet home",
+    "event": "Coin counter appears",
+    "cards": [
+      {
+        "text": "You fixed my place. Now you’ve got one of your own.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Those socks on the floor? Try ’em on. I don’t have the feet for ’em.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "coins": {
+    "group": "FTUE",
+    "title": "A neighborhood tip",
+    "event": "",
+    "cards": [
+      {
+        "text": "If you get hungry, the cart on 1st sells a hot dog for a buck.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "bloomAsk": {
+    "group": "FTUE",
+    "title": "Mrs. Bloom at the curb",
+    "event": "Jump into the sneakers",
+    "cards": [
+      {
+        "text": "Sweetheart, could you help me across?",
+        "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "text": "That light gives me six seconds. I need five just to get going.",
+        "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "text": "Say… what if I hopped into your shoes?",
+        "speaker": "Mrs. Bloom",
+        "button": "custom",
+        "label": "Hop in!"
+      }
+    ]
+  },
+  "bloomThanks": {
+    "group": "FTUE",
+    "title": "Across the street",
+    "event": "Mrs. Bloom hops out",
+    "cards": [
+      {
+        "text": "Oh, honey, thank you! I haven’t moved like that since the disco closed.",
+        "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "text": "Here’s five bucks. Tuck it in your laces.",
+        "speaker": "Mrs. Bloom",
+        "button": "check"
+      }
+    ]
+  },
+  "bloomInvite": {
+    "group": "FTUE",
+    "title": "A running date",
+    "event": "After she gives you $5",
+    "cards": [
+      {
+        "text": "Come back sometime. I’d love to go for a run.",
+        "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "text": "Meet me at the park track. Think we could do three laps?",
+        "speaker": "Mrs. Bloom",
+        "button": "custom",
+        "label": "See you there!"
+      }
+    ]
+  },
+  "bloomRun": {
+    "group": "FTUE",
+    "title": "At the starting line",
+    "event": "Return to Mrs. Bloom",
+    "cards": [
+      {
+        "text": "You came back! I wore my fastest pearls.",
+        "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "text": "Three laps together. Mind if I hop back in?",
+        "speaker": "Mrs. Bloom",
+        "button": "custom",
+        "label": "Hop in!"
+      }
+    ]
+  },
+  "bloomFinish": {
+    "group": "FTUE",
+    "title": "The finish line",
+    "event": "After three laps",
+    "cards": [
+      {
+        "text": "Three whole laps! And I was worried about crossing the street.",
+        "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "text": "Thanks for the run, sweetheart. Here’s a flower for your mural!",
+        "speaker": "Mrs. Bloom",
+        "button": "check"
+      }
+    ]
+  },
+  "bed": {
+    "group": "FTUE",
+    "title": "The shoebox",
+    "event": "Bed becomes available",
+    "cards": [
+      {
+        "text": "But first, you look worn out.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "See that shoebox? Walk over and tap the bed icon to hop in.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "poster": {
+    "group": "Pizza delivery",
+    "title": "Help wanted",
+    "event": "Pizza shop is marked",
+    "cards": [
+      {
+        "text": "HELP WANTED: Pizza delivery. Scooter riders wanted! Ask inside, at the pizza place on 7th Ave.",
+        "speaker": "Poster",
+        "button": "check"
+      }
+    ]
+  },
+  "test": {
+    "group": "Pizza delivery",
+    "title": "Scooter tryout",
+    "event": "Timed lap starts",
+    "cards": [
+      {
+        "text": "You saw the flyer? Good. I need fast riders.",
+        "speaker": "Pizza boss",
+        "button": "next"
+      },
+      {
+        "text": "Prove you can ride. Take the scooter once around the block and back here, in under {limit} seconds.",
+        "speaker": "Pizza boss",
+        "button": "next"
+      },
+      {
+        "text": "No bumping into anybody, people or cars. Every bump costs you {penalty} seconds, and three bumps and you're out.",
+        "speaker": "Pizza boss",
+        "button": "next"
+      },
+      {
+        "text": "Ready?",
+        "speaker": "Pizza boss",
+        "button": "check"
+      }
+    ]
+  },
+  "hired": {
+    "group": "Pizza delivery",
+    "title": "You’re hired",
+    "event": "First order offered",
+    "cards": [
+      {
+        "text": "Not bad! {time}. You're hired.",
+        "speaker": "Pizza boss",
+        "button": "next"
+      },
+      {
+        "text": "Come back any time. I'll have deliveries for you.",
+        "speaker": "Pizza boss",
+        "button": "check"
+      }
+    ]
+  },
+  "retry": {
+    "group": "Pizza delivery",
+    "title": "Try again",
+    "event": "",
+    "cards": [
+      {
+        "text": "{reason}",
+        "speaker": "Pizza boss",
+        "button": "next"
+      },
+      {
+        "text": "Come talk to me when you want to try again.",
+        "speaker": "Pizza boss",
+        "button": "check"
+      }
+    ]
+  },
+  "order": {
+    "group": "Pizza delivery",
+    "title": "New order",
+    "event": "Delivery begins",
+    "cards": [
+      {
+        "text": "Order up! A pie for {address}.",
+        "speaker": "Pizza boss",
+        "button": "next"
+      },
+      {
+        "text": "Get it there in {time} for a good tip. The faster you are, the bigger the tip.",
+        "speaker": "Pizza boss",
+        "button": "check"
+      }
+    ]
+  },
+  "late": {
+    "group": "Pizza delivery",
+    "title": "Late delivery",
+    "event": "Show payout",
+    "cards": [
+      {
+        "text": "This pizza is cold. Here's a dollar.",
+        "speaker": "Customer",
+        "button": "check"
+      }
+    ]
+  },
+  "stinky": {
+    "group": "Pizza delivery",
+    "title": "Smelly delivery",
+    "event": "Show payout",
+    "cards": [
+      {
+        "text": "Ugh, what is that smell? Here's $5. No tip.",
+        "speaker": "Customer",
+        "button": "check"
+      }
+    ]
+  },
+  "rainy": {
+    "group": "Pizza delivery",
+    "title": "Rainy delivery",
+    "event": "Show payout",
+    "cards": [
+      {
+        "text": "You came out in this rain? Here's $5, plus a ${tip} tip.",
+        "speaker": "Customer",
+        "button": "check"
+      }
+    ]
+  },
+  "ontime": {
+    "group": "Pizza delivery",
+    "title": "On-time delivery",
+    "event": "Show payout",
+    "cards": [
+      {
+        "text": "Right on time! Here's $5, plus a ${tip} tip.",
+        "speaker": "Customer",
+        "button": "check"
+      }
+    ]
+  },
+  "sleep": {
+    "group": "Sleep & tiredness",
+    "title": "First night",
+    "event": "Sleep until morning",
+    "cards": [
+      {
+        "text": "Nice fit.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Sweet dreams.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "nap": {
+    "group": "Sleep & tiredness",
+    "title": "Daytime nap",
+    "event": "Sleep until morning",
+    "cards": [
+      {
+        "text": "Take a nap until morning?",
+        "speaker": "Shoebox",
+        "button": "check"
+      }
+    ]
+  },
+  "night": {
+    "group": "Sleep & tiredness",
+    "title": "Bedtime",
+    "event": "Sleep until morning",
+    "cards": [
+      {
+        "text": "Time for bed?",
+        "speaker": "Shoebox",
+        "button": "check"
+      }
+    ]
+  },
+  "wake0": {
+    "group": "Sleep & tiredness",
+    "title": "Back on the wire · 1",
+    "event": "Pigeon rescues the shoes",
+    "cards": [
+      {
+        "text": "Look at you. Fall asleep on the streets and someone's gonna throw you up here.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Hold still.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "wake1": {
+    "group": "Sleep & tiredness",
+    "title": "Back on the wire · 2",
+    "event": "Pigeon rescues the shoes",
+    "cards": [
+      {
+        "text": "Again? Somebody sure likes throwing you up here.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Hold still.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "wake2": {
+    "group": "Sleep & tiredness",
+    "title": "Back on the wire · 3",
+    "event": "Pigeon rescues the shoes",
+    "cards": [
+      {
+        "text": "You know there's a perfectly good shoebox at home, right?",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Hold still.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "wake3": {
+    "group": "Sleep & tiredness",
+    "title": "Back on the wire · 4",
+    "event": "Pigeon rescues the shoes",
+    "cards": [
+      {
+        "text": "Rise and shine, up there.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Someone's gonna keep throwing you up here if you keep sleeping on the streets.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Hold still.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "pay": {
+    "group": "Sleep & tiredness",
+    "title": "Rescue fee",
+    "event": "Check coin balance",
+    "cards": [
+      {
+        "text": "I dropped a coin flying over here to help you. That'll be $1.",
+        "speaker": "Pigeon",
+        "button": "next"
+      }
+    ]
+  },
+  "paid": {
+    "group": "Sleep & tiredness",
+    "title": "Fee paid",
+    "event": "",
+    "cards": [
+      {
+        "text": "Pleasure doing business.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "broke": {
+    "group": "Sleep & tiredness",
+    "title": "No coins",
+    "event": "",
+    "cards": [
+      {
+        "text": "No coin? Ugh.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Fine. This one's on me. But I'm keeping count.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "catread": {
+    "group": "Lost & found",
+    "title": "Find · Biscuit",
+    "event": "Mark item on map",
+    "cards": [
+      {
+        "text": "LOST CAT: Biscuit. Orange, fluffy. Answers to \"Biscuit\" (sometimes).",
+        "speaker": "Poster",
+        "button": "next"
+      },
+      {
+        "text": "Last seen in the empty lot on 8th Ave. Reward!",
+        "speaker": "Poster",
+        "button": "check"
+      }
+    ]
+  },
+  "catthanks": {
+    "group": "Lost & found",
+    "title": "Return · Biscuit",
+    "event": "Award coins",
+    "cards": [
+      {
+        "text": "Biscuit! You found her!",
+        "speaker": "Owner",
+        "button": "next"
+      },
+      {
+        "text": "Here's $8. And she says thank you. I think.",
+        "speaker": "Owner",
+        "button": "check"
+      }
+    ]
+  },
+  "plungerread": {
+    "group": "Lost & found",
+    "title": "Find · Plunger",
+    "event": "Mark item on map",
+    "cards": [
+      {
+        "text": "LOST: my favorite plunger. Red handle. Very loyal.",
+        "speaker": "Poster",
+        "button": "next"
+      },
+      {
+        "text": "Probably left by the construction site on 8th Ave. No questions asked.",
+        "speaker": "Poster",
+        "button": "check"
+      }
+    ]
+  },
+  "plungerthanks": {
+    "group": "Lost & found",
+    "title": "Return · Plunger",
+    "event": "Award coins",
+    "cards": [
+      {
+        "text": "My plunger! We've been through so much together.",
+        "speaker": "Owner",
+        "button": "next"
+      },
+      {
+        "text": "Here's $3. Please wash your... never mind.",
+        "speaker": "Owner",
+        "button": "check"
+      }
+    ]
+  },
+  "watchread": {
+    "group": "Lost & found",
+    "title": "Find · Watch",
+    "event": "Mark item on map",
+    "cards": [
+      {
+        "text": "Have you seen my watch?",
+        "speaker": "Neighbour",
+        "button": "next"
+      },
+      {
+        "text": "I took it off to go on the swings at the playground on 8th Ave. Now it's gone.",
+        "speaker": "Neighbour",
+        "button": "check"
+      }
+    ]
+  },
+  "watchthanks": {
+    "group": "Lost & found",
+    "title": "Return · Watch",
+    "event": "Award coins",
+    "cards": [
+      {
+        "text": "My watch! Right on time. Ha.",
+        "speaker": "Neighbour",
+        "button": "next"
+      },
+      {
+        "text": "Here's $5. Thank you!",
+        "speaker": "Neighbour",
+        "button": "check"
+      }
+    ]
+  },
+  "cornread": {
+    "group": "Lost & found",
+    "title": "Find · Corn cob",
+    "event": "Mark item on map",
+    "cards": [
+      {
+        "text": "I lost my lucky corn on the cob.",
+        "speaker": "Neighbour",
+        "button": "next"
+      },
+      {
+        "text": "Already eaten. Still lucky. I think I left it in the community garden.",
+        "speaker": "Neighbour",
+        "button": "check"
+      }
+    ]
+  },
+  "cornthanks": {
+    "group": "Lost & found",
+    "title": "Return · Corn cob",
+    "event": "Award coins",
+    "cards": [
+      {
+        "text": "My lucky cob! I knew today would turn around.",
+        "speaker": "Neighbour",
+        "button": "next"
+      },
+      {
+        "text": "Here's $4. Don't tell anyone where you got it.",
+        "speaker": "Neighbour",
+        "button": "check"
+      }
+    ]
+  },
+  "pizzaAsk": {
+    "group": "Neighbours",
+    "title": "Dressed for the job",
+    "event": "Borrow shoes",
+    "cards": [
+      {
+        "speaker": "Sal",
+        "text": "I wore my good suit to the interview. Even polished my shoes.",
+        "button": "next"
+      },
+      {
+        "speaker": "Sal",
+        "text": "The boss took one look and said, “Can you run in those?”",
+        "button": "next"
+      },
+      {
+        "speaker": "Sal",
+        "text": "Two pies. One chance. Can I borrow you for my first shift?",
+        "button": "check"
+      }
+    ]
+  },
+  "pizzaThanks": {
+    "group": "Neighbours",
+    "title": "Dressed for the job",
+    "event": "Return shoes",
+    "cards": [
+      {
+        "speaker": "Sal",
+        "text": "He put me on the schedule! My mother’s gonna frame it.",
+        "button": "check"
+      }
+    ]
+  },
+  "hoopsAsk": {
+    "group": "Neighbours",
+    "title": "Nothing but net",
+    "event": "Borrow shoes",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "Another airball. Even the net’s getting bored.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Can I hop in? I bet I could jump higher in those shoes!",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Let’s make two baskets. Hold Jump to fill the meter. Let go in the air to shoot!",
+        "button": "check"
+      }
+    ]
+  },
+  "hoopsThanks": {
+    "group": "Neighbours",
+    "title": "Nothing but net",
+    "event": "Return shoes",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "Two baskets! Hear that swish? Best sound in Brooklyn.",
+        "button": "check"
+      }
+    ]
+  },
+  "mailAsk": {
+    "group": "Neighbours",
+    "title": "Special delivery",
+    "event": "Borrow shoes",
+    "cards": [
+      {
+        "speaker": "Bea",
+        "text": "Three parcels left. Two dogs between me and the weekend.",
+        "button": "next"
+      },
+      {
+        "speaker": "Bea",
+        "text": "Let’s jump over the pups. My socks can’t take another tug.",
+        "button": "check"
+      }
+    ]
+  },
+  "mailThanks": {
+    "group": "Neighbours",
+    "title": "Special delivery",
+    "event": "Return shoes",
+    "cards": [
+      {
+        "speaker": "Bea",
+        "text": "All three delivered. And I still have both socks!",
+        "button": "check"
+      }
+    ]
+  },
+  "kidAsk": {
+    "group": "Neighbours",
+    "title": "Before the lights",
+    "event": "Borrow shoes",
+    "cards": [
+      {
+        "speaker": "Kit",
+        "text": "Dad said, “Home before the streetlights come on.”",
+        "button": "next"
+      },
+      {
+        "speaker": "Kit",
+        "text": "That was a whole game of stickball ago. Race me home?",
+        "button": "check"
+      }
+    ]
+  },
+  "kidThanks": {
+    "group": "Neighbours",
+    "title": "Before the lights",
+    "event": "Return shoes",
+    "cards": [
+      {
+        "speaker": "Kit",
+        "text": "Made it! If Dad asks, we walked.",
+        "button": "check"
+      }
+    ]
+  },
+  "danceAsk": {
+    "group": "Neighbours",
+    "title": "Sidewalk shuffle",
+    "event": "Borrow shoes",
+    "cards": [
+      {
+        "speaker": "Dee",
+        "text": "My feet know the steps. My slippers keep sliding off.",
+        "button": "next"
+      },
+      {
+        "speaker": "Dee",
+        "text": "Give me six jumps on the beat. Watch the dots slide into the ring.",
+        "button": "check"
+      }
+    ]
+  },
+  "danceThanks": {
+    "group": "Neighbours",
+    "title": "Sidewalk shuffle",
+    "event": "Return shoes",
+    "cards": [
+      {
+        "speaker": "Dee",
+        "text": "That last dollar came from the guy upstairs. He never tips!",
+        "button": "check"
+      }
+    ]
+  },
+  "ghostAsk": {
+    "group": "Neighbours",
+    "title": "Forget-me-nots",
+    "event": "Borrow shoes",
+    "cards": [
+      {
+        "speaker": "Ghost",
+        "text": "I promised my sister I’d bring her flowers every spring.",
+        "button": "next"
+      },
+      {
+        "speaker": "Ghost",
+        "text": "Turns out I can’t pick things up anymore. Can I borrow your footsteps?",
+        "button": "check"
+      }
+    ]
+  },
+  "ghostThanks": {
+    "group": "Neighbours",
+    "title": "Forget-me-nots",
+    "event": "Return shoes",
+    "cards": [
+      {
+        "speaker": "Ghost",
+        "text": "Blue ones. Her favorite. Thanks for keeping my promise.",
+        "button": "check"
+      }
+    ]
+  },
+  "blockPlan": {
+    "group": "Save the Block",
+    "title": "The demolition notice",
+    "event": "The demolition notice",
+    "cards": [
+      {
+        "speaker": "Pigeon",
+        "text": "See that notice? Fry Guys wants to buy the building across the street.",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "They’ll knock it down for a drive-thru. Guess where the driveway goes.",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "Right through my tree! I JUST finished that nest.",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "What if the inspector finds a whole parade of mice? No sale. No drive-thru.",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "The Rat King rides the Royal Express at Carroll St. It only stops for stinky shoes.",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "Step in some dog poop. Trust me, he’ll know you’re coming.",
+        "button": "custom",
+        "label": "Get stinky"
+      }
+    ]
+  },
+  "kingSubway": {
+    "group": "Save the Block",
+    "title": "Dumpster dinner",
+    "event": "Dumpster dinner",
+    "cards": [
+      {
+        "speaker": "Rat King",
+        "text": "I smelled you coming three blocks away. Respect.",
+        "button": "next"
+      },
+      {
+        "speaker": "Rat King",
+        "text": "Pigeon needs a crowd? I got thirty-six cousins. But they don’t march on empty stomachs.",
+        "button": "next"
+      },
+      {
+        "speaker": "Rat King",
+        "text": "Fresh cheese? They hate it. Spoiled cheese? The stinkier the better!",
+        "button": "next"
+      },
+      {
+        "speaker": "Rat King",
+        "text": "I marked seven dumpsters on your watch. Check out back at the pizza place, the bodega or the deli.",
+        "button": "next"
+      },
+      {
+        "speaker": "Rat King",
+        "text": "Bring cheese from five different dumpsters to the left arch at Green-Wood Cemetery.",
+        "button": "custom",
+        "label": "Find the cheese"
+      }
+    ]
+  },
+  "kingAsk": {
+    "group": "Save the Block",
+    "title": "The Green-Wood rendezvous",
+    "event": "The Green-Wood rendezvous",
+    "cards": [
+      {
+        "speaker": "Rat King",
+        "text": "Five cheeses. Thirty-six cousins. Good thing I brought a grater.",
+        "button": "next"
+      },
+      {
+        "speaker": "Rat King",
+        "text": "Hand me the cheese and take my crowbar. Nine cousins under each of four manhole covers!",
+        "button": "next"
+      },
+      {
+        "speaker": "Rat King",
+        "text": "First cover’s inside the gate. Tap the dots and slide it open. Can I borrow those kicks?",
+        "button": "custom",
+        "label": "Trade cheese & lace up"
+      }
+    ]
+  },
+  "kingReturn": {
+    "group": "Save the Block",
+    "title": "Back at the gate",
+    "event": "Rejoining the Rat King with the crowbar",
+    "cards": [
+      {
+        "speaker": "Rat King",
+        "text": "Still got my crowbar? Let’s round up those cousins again.",
+        "button": "custom",
+        "label": "Lace up"
+      }
+    ]
+  },
+  "blockInspection": {
+    "group": "Save the Block",
+    "title": "Inspection day",
+    "event": "Inspection day",
+    "cards": [
+      {
+        "speaker": "Inspector",
+        "text": "One mouse. Two mice. Three… Is that one wearing a space helmet?",
+        "button": "next"
+      },
+      {
+        "speaker": "Inspector",
+        "text": "MIIIIICE!",
+        "button": "next"
+      },
+      {
+        "speaker": "Fry Guys",
+        "text": "They can keep the building. I’m not buying a single brick!",
+        "button": "check"
+      }
+    ]
+  },
+  "blockThanks": {
+    "group": "Save the Block",
+    "title": "The block is saved",
+    "event": "The block is saved",
+    "cards": [
+      {
+        "speaker": "Rat King",
+        "text": "That’s how you move a crowd. Your kicks, as promised.",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "The tree stays! The nest stays!",
+        "button": "next"
+      },
+      {
+        "speaker": "Pigeon",
+        "text": "And those shoes are staying DOWNWIND of me.",
+        "button": "check"
+      }
+    ]
+  }
+}

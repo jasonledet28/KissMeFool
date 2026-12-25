@@ -1,0 +1,182 @@
+// The selection and preview clock are editor state. Only changed scripts go in the scene.
+const dialogueStudio=(()=>{
+ let id='wire',index=0,filter='',timer,libraryY=0
+ const book=dialogueBook
+ const examples={count:12,limit:90,penalty:3,time:'1:24',reason:'Time ran out.',address:'82 Carroll Street',tip:3}
+ const cards=()=>dialogueCards(id,project.dialogue)
+ const title=()=>book[id].title
+ const number=i=>String(i+1).padStart(2,'0')
+ const changed=k=>!!project.dialogue?.[k]
+ const stop=()=>clearTimeout(timer)
+ function edit(){
+  project.dialogue??={}
+  if(!changed(id))project.dialogue[id]=structuredClone(book[id].cards)
+  return project.dialogue[id]
+ }
+ function directory(){
+  const result=[],archive=[],q=filter.trim().toLowerCase()
+  let group
+  for(const [key,s] of Object.entries(book)){
+   // The archived drill is reference material, not a playable scene.
+   const retired=['bed','sleep','back','look','nest','first'].includes(key)
+   const saved=retired?project.dialogue?.[key]:project.gumLessonArchive?.[key]
+   if(validDialogue(key,saved)){
+    const lines=saved.map(c=>c.text).join('\n')
+    if(!q||(s.title+' '+lines).toLowerCase().includes(q))
+     archive.push(`<p><b>${esc(s.title)}</b><br>${esc(lines).replaceAll('\n','<br>')}</p>`)
+   }
+   if(retired)continue
+   const list=dialogueCards(key,project.dialogue)
+   if(q&&![s.title,s.group,...list.flatMap(c=>[c.text,c.speaker,c.hint])].join(' ').toLowerCase().includes(q))continue
+   if(group!==s.group){group=s.group;result.push('<h3>'+esc(group)+'</h3>')}
+   result.push(`<button data-script="${key}" class="${key===id?'active':''}"><span>${esc(s.title)}</span><small>${changed(key)?'• ':''}${list.length}</small></button>`)
+  }
+  if(archive.length)result.push(`<details><summary>Archived dialogue</summary>${archive.join('')}</details>`)
+  return result.join('')||'<p>No matching dialogue</p>'
+ }
+ function cardHTML(c,i,list){
+  const locked=c.button==='wait',active=i===index
+  const end=list.length-1-(list.at(-1).button==='wait'?1:0)
+  const label=locked?'Gameplay action':dialogueLabel(c)||dialogueButtons.find(([v])=>v===c.button)[1]
+  if(!active)return `<button class=dlRow data-index="${i}"><small>${number(i)}</small><span><b>${esc(c.speaker||book[id].cards[0].speaker)}</b>${esc(c.text||'…')}</span><small>${esc(label)}</small></button>`
+  const op=(act,text,disabled=false)=>`<button data-edit="${act}" ${act==='up'||act==='down'?'aria-label="Move card '+act+'"':''} ${disabled?'disabled':''}>${text}</button>`
+  return `<article class=dlActive>
+  <div class=line><b>Card ${number(i)}</b><div>${locked?'<small>Required action</small>':op('up','↑',!i)+op('down','↓',i===end)+op('copy','Duplicate')+op('delete','Delete',list.length===1)}</div></div>
+  <label>Speaker<input data-dl=speaker maxlength=32 value="${esc(c.speaker)}" placeholder="${esc(book[id].cards[0].speaker)}"></label>
+  <label>Dialogue<textarea data-dl=text rows=3 maxlength=240 placeholder="Write a line…">${esc(c.text)}</textarea></label>
+  <button class=dlSplit data-edit=split>Split at cursor</button>
+  ${locked?`<label>Control hint<input data-dl=hint maxlength=140 value="${esc(c.hint)}"></label><small>No button · waits for the player</small>`:
+   `<div class=dlFields><label>Button<select data-dl=button>${options(dialogueButtons,c.button)}</select></label>
+   ${c.button==='custom'?`<label>Button text<input data-dl=label maxlength=18 placeholder="Continue" value="${esc(c.label||'')}"></label>`:c.button==='auto'?`<label>Seconds after typing<select data-dl=seconds>${options([.5,1,1.5,2,3,4,5,8,10,15].map(n=>[String(n),n+' s']),String(c.seconds))}</select></label>`:''}</div>`}
+  </article>`
+ }
+ function sequence(){
+  const s=book[id],list=cards()
+  const tags=[...new Set(s.cards.flatMap(c=>c.text.match(/\{\w+\}/g)||[]))]
+  index=Math.min(index,list.length-1)
+  return `<div class=dlHead><div class=kicker>${esc(s.group)}　/　${list.length} cards</div><h2>${esc(title())}</h2>
+   ${tags.length?'<p>Live values　'+tags.map(esc).join('　')+'</p>':''}</div>
+   <div id=dlStack>${list.map(cardHTML).join('')}</div>
+   <button class=dlAdd data-edit=add>＋ Add card ${list[index].button==='wait'?'before action':'below'}</button>
+   ${s.event?`<div class=dlEvent><b>Game event · locked</b>${esc(s.event)}</div>`:''}`
+ }
+ function preview(animate=false){
+  stop()
+  const el=get('dlPreview')
+  if(!el)return
+  const list=cards(),c=list[index],wait=c.button==='wait',auto=c.button==='auto'
+  const text=dialogueText(c.text.trim()||'…',examples)
+  const label=dialogueLabel(c)
+  el.innerHTML=`<div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
+  <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
+    <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span><span id=dlRest></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>
+    ${wait||auto?'':`<button id=dlNext aria-label="${esc(label||(c.button==='check'?'Confirm':'Next'))}">${label?esc(label):c.button==='check'?'✓':nextIcon}</button>`}</div></div>
+  <p id=dlStatus>${wait?'Waiting for the player to act':auto?'Automatic · '+c.seconds+' s after typing':index===list.length-1?'Last card · finishes this sequence':'Press the bubble button to advance'}</p>
+  <div class=dlTools><button data-edit=replay>▶ From start</button><button data-edit=read>Replay card</button></div>
+  <hr><button data-edit=reset ${changed(id)?'':'disabled'}>Reset sequence</button>
+  <p>Reset restores the original writing for this sequence only.</p>`
+  const words=get('dlWords'),rest=get('dlRest'),cloud=el.querySelector('.dlCloud')
+  let n=animate?0:text.length
+  function advance(){
+   stop()
+   if(index+1<list.length){index++;refresh(true)}
+   else{get('dlStatus').textContent='Sequence complete';if(get('dlNext'))get('dlNext').disabled=true}
+  }
+  function type(){
+   words.textContent=text.slice(0,n);rest.textContent=text.slice(n)
+   if(n<text.length)timer=setTimeout(()=>{n++;type()},28)
+   else if(auto&&animate)timer=setTimeout(advance,c.seconds*1000)
+  }
+  type();observer.disconnect();observer.observe(cloud)
+  if(get('dlNext'))get('dlNext').onclick=()=>{
+   if(n<text.length){stop();n=text.length;type()}else advance()
+  }
+  if(auto&&!animate)get('dlStatus').textContent+=' · Replay to test'
+ }
+ const observer=new ResizeObserver(entries=>{
+  for(const {target:t} of entries)if(t.isConnected){
+   const w=t.offsetWidth,h=t.offsetHeight
+   t.querySelector('svg').setAttribute('viewBox','0 0 '+w+' '+h)
+   t.querySelector('path').setAttribute('d',bubbleD(w,h,true))
+  }
+ })
+ function refresh(animate=false){
+  const main=get('dlMain')
+  main.innerHTML=sequence()
+  preview(animate)
+  const a=main.querySelector('article')
+  if(a.offsetTop<main.scrollTop||a.offsetTop+a.offsetHeight>main.scrollTop+main.clientHeight)main.scrollTop=Math.max(0,a.offsetTop-12)
+ }
+ function updateList(){
+  const nav=get('dlList'),y=nav.scrollTop
+  nav.innerHTML=directory();nav.scrollTop=y
+ }
+ function command(op){
+  if(op==='replay'){index=0;refresh(true);return}
+  if(op==='read'){preview(true);return}
+  if(op==='reset'&&!confirm('Restore the original cards for “'+title()+'”?'))return
+  let split
+  if(op==='split'){
+   const field=get('dlMain').querySelector('textarea')
+   split=[field.value.slice(0,field.selectionStart).trim(),field.value.slice(field.selectionStart).trim()]
+   if(split.some(part=>!part)){field.focus();note('Place the cursor between two parts of the line.');return}
+  }
+  checkpoint()
+  const list=edit(),c=list[index]
+  if(op==='reset'){delete project.dialogue[id];index=0}
+  else if(op==='split'){
+   c.text=split[1]
+   list.splice(index,0,{speaker:c.speaker,text:split[0],button:'next'})
+   index++
+  }
+  else if(op==='delete')list.splice(index,1)
+  else if(op==='up'||op==='down'){
+   const to=index+(op==='up'?-1:1)
+   list.splice(to,0,...list.splice(index,1));index=to
+  }else{
+   if(c.button!=='wait')index++
+   list.splice(index,0,op==='copy'?{...c}:{speaker:c.speaker,text:'',button:'next'})
+  }
+  save();updateList();refresh()
+  if(op==='add'||op==='split'){const t=get('dlMain').querySelector('textarea');t.focus();t.scrollIntoView({block:'nearest'})}
+ }
+ function drawPage(){
+  area.innerHTML=banner()+`<div class=dlLayout id=dlStudio>
+  <aside><input type=search id=dlSearch placeholder="Search dialogue" aria-label="Search dialogue" value="${esc(filter)}"><nav id=dlList>${directory()}</nav>
+  <button data-edit=people>Placed characters (${project.actors.length})</button></aside>
+  <div class=dlCenter><div class="line dlTools"><b>Sequence</b><div>${btn('Undo','undo')} ${btn('Redo','redo')}</div></div><div id=dlMain></div></div>
+  <aside id=dlPreview></aside></div>`
+  const studio=get('dlStudio'),nav=get('dlList')
+  nav.scrollTop=libraryY;nav.onscroll=()=>libraryY=nav.scrollTop
+  get('dlSearch').oninput=e=>{filter=e.target.value;nav.innerHTML=directory();nav.scrollTop=0}
+  studio.onclick=e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return
+   const {script,index:i,edit:op}=b.dataset
+   if(script){id=script;index=0;updateList();get('dlMain').scrollTop=0;refresh()}
+   else if(i!==undefined){index=+i;refresh()}
+   else if(op==='people'){placed=true;draw()}
+   else if(op)command(op)
+  }
+  studio.addEventListener('focusin',e=>{if(e.target.dataset.dl)checkpoint()})
+  studio.oninput=e=>{
+   const el=e.target,k=el.dataset.dl;if(!k)return
+   stop()
+   const c=edit()[index]
+   c[k]=k==='seconds'?+el.value:el.value
+   if(k==='button'){if(c.button==='custom')c.label??='';if(c.button==='auto')c.seconds??=2}
+   save();updateList()
+   if(k==='button')refresh();else preview()
+  }
+  refresh()
+ }
+ let placed=false
+ return {
+  stop(){stop();observer.disconnect()},
+  enter(fromWorld){placed=fromWorld},
+  draw(a){
+   if(!placed){drawPage();return}
+   area.innerHTML=banner()+'<button id=dlBack>‹ Story dialogue</button><br><br>'+story(a)
+   get('dlBack').onclick=()=>{placed=false;draw()}
+  }
+ }
+})()

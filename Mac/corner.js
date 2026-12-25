@@ -1,0 +1,274 @@
+// Geometry in facade drawing units. X runs across the drawing, Y down from
+// the roof, Z out toward the curb. Bake colored parts and ink in two batches.
+function cornerPen(parent,palette){
+ const T=THREE,ink=palette.ink
+ const sets=[{p:[],c:[]},{p:[],c:[]}]
+ function add(geo,c,outline=false){
+  const {p, c:colors}=sets[+outline],col=new T.Color(c)
+  const attr=geo.attributes.position
+  for(let i=0;i<(geo.index||attr).count;i++){
+   const j=geo.index?geo.index.getX(i):i
+   p.push(attr.getX(j),attr.getY(j),attr.getZ(j));colors.push(col.r,col.g,col.b)
+  }
+  geo.dispose()
+ }
+ function draw(make,c,b){
+  add(make(0),c)
+  if(b)add(make(b),c,true)
+ }
+ function box(x,y,z,w,h,d,c,b=.78,rot=0){
+  draw(a=>new T.BoxGeometry(w+2*a,h+2*a,d+2*a).rotateX(rot).translate(x,y,z),c,b)
+ }
+ function oval(x,y,z,r,c,b=.8,ry=r,rz=r){
+  draw(a=>new T.SphereGeometry(1,12,9).scale(r+a,ry+a,rz+a).translate(x,y,z),c,b)
+ }
+ function rod(from,to,r=1,c=ink,b=0,r2=r,n=8){
+  const start=new T.Vector3(...from),end=new T.Vector3(...to),v=end.clone().sub(start),len=v.length(),mid=start.lerp(end,.5)
+  const m=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()))
+  draw(a=>new T.CylinderGeometry(r2+a,r+a,len+2*a,n).applyMatrix4(m).translate(mid.x,mid.y,mid.z),c,b)
+ }
+ function stroke(points,r=1,c=ink){
+  for(let i=1;i<points.length;i++)rod(points[i-1],points[i],r,c)
+ }
+ // The arch projects over the recessed frame. Match the drawn lintel
+ // profile relative to the top of the opening, including its flat underside.
+ function lintel(x,y,w,c){
+  draw(a=>{
+   const profile=new T.Shape()
+   profile.moveTo(-3-a,-1-a)
+   profile.quadraticCurveTo(w/2,-17-a,w+3+a,-1-a)
+   profile.lineTo(w+3+a,2+a)
+   profile.lineTo(-3-a,2+a)
+   profile.closePath()
+   return new T.ExtrudeGeometry(profile,{depth:8+2*a,bevelEnabled:false,curveSegments:20}).translate(x,y,-3-a)
+  },c,1.15)
+ }
+ function finish(){
+  sets.forEach(({p,c},i)=>{
+   if(!p.length)return
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(c,3))
+   parent.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:i?T.BackSide:T.FrontSide})))
+  })
+ }
+ return {box,oval,rod,stroke,lintel,finish}
+}
+
+function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
+ const id=o.artId,home=['stoop','tile','bay','flats'].includes(id)
+ const kit=streetKit.building(id,o.kit,windowFrame),right=kit.entry==='right',shop=kit.shop
+ const turn=(o.turn||0)*Math.PI/2,cs=Math.round(Math.cos(turn)),sn=Math.round(Math.sin(turn))
+ const toWorld=(x,z)=>({x:o.x+cs*x+sn*z,z:o.z-sn*x+cs*z})
+ const solid=(x,z,hx,hz,extra={})=>!template&&solids.push({...toWorld(x,z),hx:sn?hz:hx,hz:sn?hx:hz,...extra})
+ const T=THREE,h=streetKit.defs[o.artId].h,w=sn?o.d:o.w,d=sn?o.w:o.d,k=w/242
+ const wall=new T.Group()
+ wall.position.set(-128*k,h*k,d/2);wall.scale.set(k,-k,k);parent.add(wall)
+ const c=streetKit.pen(o.tone),{ink,paper,red,brown,sand,clay,pine,green,yellow,umber}=c
+ const {box,oval,rod,stroke,lintel,finish}=cornerPen(wall,c)
+ const openings=[]
+ const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template?2:4)
+ const tex=s=>texture('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s))
+ const p=[],uv=[]
+ function panel(x,y,r,b,z){
+  for(const [a,t] of [[x,y],[x,b],[r,b],[r,b],[r,y],[x,y]]){
+   p.push(a,t,z);uv.push(a/256,1-t/h)
+  }
+ }
+ // Keep the drawn frames in register. Split the wall around the openings
+ // and return the jambs to the inset windows and doors.
+ const holes=[]
+ function inset(x,y,r,b,depth=5,sill=true,arch=false,stoneTrim=paper,reveal=null){
+  holes.push({x,y,r,b});panel(x,y,r,b,-depth)
+  for(const u of [x,r])box(u,(y+b)/2,-depth/2,1,b-y,depth,reveal||umber,reveal?0:.36)
+  for(const v of [y,b])box((x+r)/2,v,-depth/2,r-x,1,depth,reveal||(v===y?ink:umber),reveal?0:.3)
+  if(sill){
+   box((x+r)/2,b+2.5,2,r-x+8,5,10,stoneTrim,1)
+   if(arch)lintel(x,y,r-x,stoneTrim)
+   else box((x+r)/2,y-2,1.6,r-x+6,3,5,stoneTrim,.76)
+  }
+ }
+ for(const {x,y,r,b,arch,stoneTrim,reveal} of openings)inset(x,y,r,b,5,true,arch,stoneTrim,reveal)
+ const doorX=right?163:28
+ const ground=h-166
+ const trim=({pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
+ if(home){
+  inset(doorX,h-130,doorX+60,h-52,9,false)
+ }else if(shop){
+  const left=['records','deli','studio'].includes(id),x=left?84:18,u=left?15:183
+  inset(u,ground+54,u+58,ground+164,9,false)
+  inset(x,ground+51,x+154,ground+(id==='firehouse'?164:142),7,id!=='firehouse',false,paper)
+  holes.push({x:5,y:ground,r:251,b:ground+42})
+  panel(5,ground,251,ground+42,7)
+  box(128,ground+21,1.8,245,42,5,trim,1)
+ }else{
+  inset(70,h-104,186,h-2,8,false)
+  if(id==='movies'){
+   const y=h-192
+   holes.push({x:3,y,r:253,b:y+85})
+   panel(3,y,253,y+85,19)
+   box(128,y+42.5,8,248,83,17,red,1)
+  }
+ }
+ const ys=[...new Set([0,h,...holes.flatMap(q=>[q.y,q.b])])].sort((a,b)=>a-b)
+ for(let i=1;i<ys.length;i++){
+  const a=ys[i-1],b=ys[i]
+  let left=0
+  for(const q of holes.filter(q=>q.y<=a&&q.b>=b).sort((a,b)=>a.x-b.x)){
+   if(q.x>left)panel(left,a,q.x,b,0)
+   left=q.r
+  }
+  panel(left,a,256,b,0)
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ wall.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:tex(src),alphaTest:.4,side:T.DoubleSide})))
+ if(!['studio','library','movies'].includes(id)){
+  const top=home?(right?paper:sand):trim
+  box(128,7,4,250,8,16,top,1.2)
+  box(128,21,2,246,3,8,top,1,0)
+ }
+ box(128,h+5,-4,242,14,8,umber,.5)
+ if(home){
+  // Five treads and a landing. Use the same dimensions to register the
+  // ground samples, collision volumes and the visible stair edges.
+  const mid=doorX+30,x=(mid-128)*k,z=d/2,levels=[]
+  for(let j=0;j<6;j++){
+   const lo=j===5?0:30+(4-j)*11,hi=j===5?30:lo+11,top=9*(j+1)
+   // The riser ends inside the cap so only the cream face covers the tread.
+   box(mid,h-top/2+6.2,(lo+hi)/2,76,top+7.6,hi-lo,brown,.3)
+   box(mid,h-top+1.6,(lo+hi)/2,80,3.2,hi-lo+1,sand,.84)
+   levels.push({lo:z+lo*k,hi:z+hi*k,y:baseY+top*k})
+   solid(x,z+(lo+hi)*k/2,37*k,(hi-lo)*k/2,{gy:baseY,h:top*k})
+  }
+  const prior=globalThis.STOOP_FIELD
+  if(!template)globalThis.STOOP_FIELD=(px,pz)=>{
+   const lx=cs*(px-o.x)-sn*(pz-o.z),lz=sn*(px-o.x)+cs*(pz-o.z)
+   if(Math.abs(lx-x)<38*k){
+    const level=levels.find(a=>lz>=a.lo&&lz<=a.hi)
+    if(level)return level.y
+   }
+   return prior?prior(px,pz):null
+  }
+  for(const u of [mid-38,mid+38]){
+   solid((u-128)*k,z+42*k,1.4*k,42*k)
+   stroke([[u,h-83,0],[u,h-83,30],[u,h-39,83],[u,h-10,83]],1.85)
+   for(let i=0;i<6;i++)rod([u,h-83+8.8*i,30+i*10.6],[u,h-54+9*i,30+i*10.6],1.03)
+   rod([u,h-83,13],[u,h-54,13],1.1)
+   oval(u,h-41,83,3.6,paper,1.2)
+  }
+  box(mid,h-55,12,40,1,18,pine,.45)
+  for(let i=0;i<4;i++)rod([mid-14+9*i,h-56,5],[mid-14+9*i,h-56,19],.65,sand)
+ }
+ if(kit.tank){
+  const tank=streetModel3(T,'roof',{tone:o.tone})
+  tank.position.set(156,kit.roofY,-70);tank.scale.set(1,-.9,1);wall.add(tank)
+ }
+ if(kit.awning!=='off'){
+  const offset=h-390
+  // Slanted fabric, scalloped valance and exposed support arms.
+  for(let i=0;i<12;i++){
+   const x=18+i*20,color=kit.awning==='striped'&&i%2?paper:id==='deli'?red:trim
+   box(x,offset+273,22,20.04,1.8,46.3,color,0,-Math.atan2(15,44))
+   box(x,offset+284,44,20,8,1.9,color,0)
+   oval(x,offset+287,44,9.9,color,.68,5.8,1.1)
+   stroke([[x-10,offset+264,0],[x-10,offset+280,44],[x-10,offset+288,44]],.75)
+  }
+  rod([8,offset+280,44],[248,offset+280,44],1)
+  for(const x of [9,247])stroke([[x,offset+307,0],[x,offset+281,44],[x,offset+265,0]],1.45)
+ }
+ if(id==='deli'){
+  // Blade sign reads from either direction along the pavement.
+  stroke([[240,204,0],[240,204,65],[240,211,65]],1.6)
+  rod([240,204,28],[240,214,28],1.25)
+  box(240,225,45,4,25,48,pine,1.25)
+  const sign=streetKit.doc(c.rect(0,0,46,23,pine,0)+c.label('DELI',23,7,9,'#ffcf4d',1.8),46,23,6)
+  for(const side of [-1,1]){
+   const face=new T.Mesh(new T.PlaneGeometry(46,23),new T.MeshBasicMaterial({map:tex(sign),side:T.DoubleSide}))
+   face.scale.y=-1;face.rotation.y=side*Math.PI/2;face.position.set(240+side*3.8,225,45);wall.add(face)
+  }
+  // A real slatted produce stand, clear of the door.
+  for(let j=0;j<2;j++){
+   const x=149+j*55
+   for(const u of [-23,23])for(const z of [5,31])box(x+u,371,z,4,41,4,umber)
+   for(let i=0;i<3;i++)box(x,350+i*8,33,52,6,2,woodColor(i),.65)
+   for(const u of [-25,25])box(x+u,356,18,2,21,31,brown)
+   box(x,353,18,50,3,30,brown)
+   for(let i=0;i<4;i++)for(let l=0;l<2;l++){
+    const a=x-18+i*12,b=11+l*13
+    oval(a,346+(i+l)%2,b,6.6,j?'#a1ad58':'#ef984a',.74)
+    rod([a,340,b],[a+2,337,b],.85,pine)
+   }
+  }
+  function woodColor(i){return i%2?sand:clay}
+  solid(48*k,d/2+18*k,54*k,17*k)
+ }
+ finish()
+ return openings
+}
+
+// Ground artwork follows the existing five-percent street grade. Keep the
+// sidewalk and asphalt separate so the curb stays crisp and the road is clear.
+function cornerWalk(center,tone,texture,items,block,tree){
+ const c=streetKit.pen(tone),{ink,stone,road,sand,paper,brown,green,pine,blue,red,yellow,p,line,e,rect,hatch}=c
+ const {g,wrap,times,doc}=streetKit
+ const T=THREE,W=1440
+ const dirt='#95755b'
+ function stamp(mark,x,z,width,depth,w,h,walk,lift=.012){
+  const geo=new T.PlaneGeometry(width,depth,Math.ceil(width*4),Math.ceil(depth*4)).rotateX(-Math.PI/2)
+  const pos=geo.attributes.position
+  for(let i=0;i<pos.count;i++){
+   const xx=x+pos.getX(i),zz=z+pos.getZ(i)
+   pos.setY(i,H(xx,zz)+(walk?SWALK_LIFT:.05)+lift)
+  }
+  const mat=new T.MeshBasicMaterial({map:texture('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(doc(mark,w,h,2))),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
+  const mesh=new T.Mesh(geo,mat);mesh.position.set(x,0,z);mesh.renderOrder=-3;scene.add(mesh)
+ }
+ const crack='M0 0l6 9 -4 4 7 9 -1 7 5 6M3 13l-9 6 -4 -2'
+ let pavement=rect(0,0,W,187,stone,0)
+ pavement+=times(16,i=>{
+  const x=i*90
+  return g(wrap(rect(0,0,90,175,i%3===0?paper:brown,0),i%3===0?.13:.025)+line('M0 0L1 88L0 175M-1 175h91',.8,brown)+hatch(8,165,2,brown)+
+   (i%3===1?wrap(line(crack,1,ink),.5):'')+
+   times(10,j=>e(5+(j*37+i*57)%81,10+(i*31+j*59)%153,.7,.48,brown)),x,0)
+ })
+ pavement+=line('M0 88Q320 86 720 88T1440 88',.95,brown)+rect(0,176,W,11,'#c5b69e',0)+line('M0 177H1440M0 186H1440',1.3,ink)
+ pavement+=times(20,i=>line('M'+i*72+' 177v9',1,brown))
+ pavement+=wrap(p('M0 0H1440V11L0 17Z',ink,0),.12)
+ // Chalk sun and the little hopscotch course near the stoop.
+ pavement+=g(e(0,0,10,10,'none',2.2,'#fff6bf')+times(9,i=>g(line('M0 -15v-5',2.4,'#fff6bf'),0,0,1,i*40))+line('M-5 0q5 9 10 0M-4 -4v1M4 -4v1',1.55,ink),603,126,1,9)
+ pavement+=g(streetKit.art('chalk',tone),664,147,.95,-22)
+ if(tree){
+ const pit=720+(tree.x-center)*56
+ pavement+=g(rect(-36,-29,72,58,sand,1.7,3)+rect(-31,-25,62,50,dirt,1.7,2)+times(10,i=>g(line('M-3 -3l3 4 2 -5',1.6,pine),Math.sin(i*2)*25,Math.cos(i*2)*18,1,i*35)),pit,(tree.z+6.1)*56)
+ for(let j=0;j<12;j++)pavement+=g(p('M0 0Q1 -8 10 -5Q8 1 0 0Z',j%2?yellow:green,.76)+line('M-2 1l8 -5',.7),pit-75+(j*83)%198,102+j*43%67,.84,j*55)
+ }
+ for(const o of items){
+  const x=o.x-center,y=(o.z+6.1)*56
+  const shape=({hydrant:[12.24,5.76],bench:[53,8],plane:[46,23],pear:[28,13],ginkgo:[35,18],spruce:[28,14],blossom:[33,17]})[o.artId]
+  if(shape&&y>=0)pavement+=wrap(e(720+x*56,y,...shape,ink),.14)
+  if(o.artId==='deli')pavement+=wrap(e(720+x*56+48,23,62,15,ink),.14)
+  if(['stoop','flats','tile','bay'].includes(o.artId)){
+   const right=streetKit.building(o.artId,o.kit).entry==='right'
+   pavement+=wrap(e(720+x*56+(right?65:-70),58,44,28,ink),.14)
+  }
+ }
+ stamp(pavement,center,-4.425,25.71,3.34,W,187,true)
+ const grate=rect(0,0,54,22,road,1.6,2)+times(8,i=>rect(4+i*6,4,3,14,ink,0))
+ const cover=e(0,0,26,26,road,2)+e(0,0,21,21,'none',1.7)+times(7,i=>g(line('M-12 0h24',1.45),0,-12+i*4))+times(4,i=>g(e(0,-23,1.5,1.5),0,0,1,90*i))
+ const asphalt=g(grate,800,3)+g(cover,579,65,.91,18)+g(streetKit.art('puddle',tone),850,9,1.08,-4)+times(13,i=>g(hatch(0,0,3,brown),i*107,12+i%3*16))
+ stamp(asphalt,center,-1.746,25.71,1.99,W,112,false,.019)
+ if(tree){
+  const guard=streetModel3(T,'guard',{tone})
+  guard.position.set(tree.x,surfaceY(tree.x,tree.z),tree.z)
+  guard.scale.set(.46/56,.58/56,.76/56);scene.add(guard)
+ }
+ const bird=streetModel3(T,'pigeon',{tone}),head=bird.getObjectByName('Head')
+ const birdX=center+[-1.25,-.62,-1.6,1.42][block]
+ bird.position.set(birdX,surfaceY(birdX,-3.05)+.012,-3.05)
+ bird.scale.multiplyScalar(.012);bird.rotation.y=-.48;scene.add(bird)
+ return time=>{
+  const u=time%5.8
+  head.rotation.z=u<1.5?-1.42*Math.pow(Math.sin(u*Math.PI*2/1.5),4):.05*Math.sin(time*3)
+  head.rotation.y=.3*Math.sin(time*2)
+ }
+}

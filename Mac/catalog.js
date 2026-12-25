@@ -1,0 +1,161 @@
+// Library keys stay independent of labels, filtering, and palette positions.
+const catalogState={people:{group:'All',q:'',id:'Mountain · Ink'},objects:{group:'All',q:'',id:'hydrant'}}
+const peopleGroups=['Quirky characters','People','Bird characters','Mice','Custom']
+const objectGroups=['Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
+function characterItems(){
+ return Object.keys(library.cast).map(id=>{
+  const meta=castIndex[id],name=meta?id.slice(0,-6):Object.hasOwn(castAliases,id)?id+' (custom)':id
+  let group=4
+  if(meta){
+   const {resident,who,bird}=meta
+   group=bird!=null||who===2&&resident==null||resident===12?2:
+    resident>=33||who===3?3:resident==null?[5,6].includes(who)?1:0:
+    [1,2,4,6,8,9,13,15,17].includes(resident)?1:0
+  }
+  return {id,name,group:peopleGroups[group],meta}
+ }).sort((a,b)=>a.name.localeCompare(b.name))
+}
+function characterSpec({id,name,meta}){
+ const native=meta&&meta.resident==null&&meta.bird==null&&isOriginal(id)
+ return {name,layer:'Characters',who:native?meta.who:-1,part:native?'':id}
+}
+const originals=new Map()
+function isOriginal(id){
+ if(!templates[id])return false
+ if(!originals.has(id))originals.set(id,JSON.stringify(templates[id])===JSON.stringify(library.cast[id])&&!Object.values(library.cast[id]).flat().some(l=>library.custom[l.k]))
+ return originals.get(id)
+}
+function objectItems(){
+ return [...streetKit.list,{id:'escape',name:'Fire escape',layer:'Buildings'}].map(({id,name,layer})=>{
+  const group=['plazaArch','greenWood','glassTower','worksite'].includes(id)?'Landmarks':streetKit.fleet.some(v=>v.id===id)?'Vehicles':layer!=='Props'?layer:streetKit.groundArt.has(id)?'Ground details':
+   ['post','stop','yield','cycle','oneway','noPark','board','bus','signal','traffic'].includes(id)?'Signs':
+   ['lamp','globe','lantern'].includes(id)?'Lighting':
+   ['pot','tub','planter','shrub'].includes(id)?'Plants':
+   ['fountain','table','chair','parasol','bench','guard','rack','fence','bollard'].includes(id)?'Street furniture':'Props'
+  return {id,name,group}
+ }).sort((a,b)=>a.name.localeCompare(b.name))
+}
+const isPeople=()=>page==='Characters'
+const browsing=()=>isPeople()?catalogState.people:catalogState.objects
+let catalogRows=[]
+function browseCatalog(){
+ const state=browsing(),people=isPeople()
+ if(people&&state.group==='Custom'&&!Object.keys(library.cast).some(k=>!castIndex[k]))state.group='All'
+ catalogRows=people?characterItems():objectItems()
+ const groups=['All',...(people?peopleGroups:objectGroups)]
+ const tabs=groups.map(g=>{
+  const count=catalogRows.filter(a=>g==='All'||a.group===g).length
+  return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
+ }).join('')
+ return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
+ (people?btn('Compare art styles','Cast Study'):btn('Street Study','Street Study'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
+}
+function catalogArt(row){
+ if(isPeople())return '<img data-catalog data-art="'+esc(row.id)+'" alt="" class="'+(['Mice','Bird characters'].includes(row.group)?'smallcast':'')+'">'
+ if(row.id==='escape')return '<img alt="" src="data:image/png;base64,'+modelViews.escape[street.tone]+'">'
+ return '<img alt="" src="'+streetSrc(streetSpec(row.id)).src+'">'
+}
+function filterCatalog(value){
+ browsing().q=value
+ bindCatalog()
+}
+function bindCatalog(){
+ lazy.disconnect()
+ const state=browsing(),q=state.q.trim().toLowerCase()
+ const rows=catalogRows.filter(r=>(state.group==='All'||r.group===state.group)&&[r.name,r.group,...Object.keys(castAliases).filter(k=>castAliases[k]===r.id)].join(' ').toLowerCase().includes(q))
+ const row=rows.find(a=>a.id===state.id)||rows[0]
+ const grid=get('shelfGrid'),detail=get('shelfDetail')
+ detail.hidden=!row
+ if(!row){grid.innerHTML='<p>No matches in this category.</p>'+btn('Clear filters','catalog-group:All');detail.innerHTML='';return}
+ state.id=row.id
+ grid.innerHTML=(isPeople()?peopleGroups:objectGroups).map(group=>{
+  const list=rows.filter(r=>r.group===group)
+  if(!list.length)return ''
+  return '<h2>'+group+' <small>'+list.length+'</small></h2><div class=shelfTiles>'+list.map(r=>{
+   const mark=!isPeople()&&subjects3[r.id]?({keep:'✓',revise:'↺'}[reviewStatus(r.id)]||''):''
+   return '<button data-do="catalog-pick:'+esc(r.id)+'" aria-pressed="'+(r.id===state.id)+'"><span>'+catalogArt(r)+'</span>'+esc(r.name)+(mark?'　'+mark:'')+'</button>'
+  }).join('')+'</div>'
+ }).join('')
+ showItem(row)
+ grid.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
+}
+function showItem(row){
+ const {id,name,group}=row,detail=get('shelfDetail'),people=isPeople()
+ let actions=people?btn('Animation Lab','catalog-animate:'+id,'primary')+btn('Character Parts','catalog-parts:'+id):
+ subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
+ actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
+ if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
+ const sub=people?Object.keys(library.cast[id]).length+' views':subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
+ detail.innerHTML='<div class=kicker>'+group+'</div><div class=shelfHero>'+catalogArt(row)+'</div><h2>'+esc(name)+'</h2><small>'+sub+'</small><div class=stack>'+actions+'</div>'
+ detail.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
+}
+function catalogAction(op,id){
+ const state=browsing()
+ if(op==='catalog-group'){state.group=id;state.q='';draw();return}
+ if(op==='catalog-pick'){
+  state.id=id
+  get('shelfGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.do==='catalog-pick:'+id)))
+  showItem(catalogRows.find(r=>r.id===id));return
+ }
+ if(op==='catalog-review'){Object.assign(obj3,{id,match:true,batch:false,zoom:100});window.labPage('3D Object Study');return}
+ if(op==='catalog-building'){Object.assign(street,{id,tab:'Buildings'});window.labPage('Street Study');return}
+ if(op==='catalog-export'){
+  const src=streetKit.asset(id,street.tone,false,false,street.frame,street.kits[id])
+  window.download(new Blob([src],{type:'image/svg+xml'}),id+'.svg');return
+ }
+ if(op==='catalog-parts'){send({view:'Character Parts.html',character:id,index:-1});return}
+ if(op==='catalog-animate'){openAnimation(id);window.labPage('Animation Lab');return}
+ if(op==='catalog-place'){
+  const people=isPeople()
+  const art=id==='escape'?'flats':id
+  const target=people?characterSpec(characterItems().find(r=>r.id===id)):streetSpec(art)
+  category=target.layer;query='';paletteScroll=0
+  const index=palette().findIndex(p=>people?p.layer===category&&p.who===target.who&&p.part===target.part:p.artId===art)
+  if(index<0){note('This item is unavailable.');return}
+  window.labPage('World Editor')
+  if(id==='escape'){copySource={...target,kit:{...target.kit,escape:'center'}};pendingTool='copy'}
+  else pendingTool=index
+  draw()
+ }
+}
+
+// Preserve the original ten motion keys. All other characters get an independent
+// name-based key even when they share a skeleton.
+function animationTarget(id){
+ const meta=castIndex[id]
+ if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
+ const layered=meta?.bird!=null||!isOriginal(id)
+ const core=!layered&&meta?.resident==null
+ return {id,label:meta?id.slice(0,-6):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
+}
+window.animationTarget=animationTarget
+function openAnimation(id){
+ const target=animationTarget(id)
+ catalogState.people.id=id
+ C.who=target.who;C.part=target.core?undefined:id
+ mode=0;shared=false;guide=false;C.dir=2
+ action(target.layered&&!['Idle','Run','Walk','Wave'].includes(C.act)?'Walk':C.act)
+}
+window.characterRecipe=c=>{
+ const views=viewsFor(c.part),art={}
+ for(const l of Object.values(views).flat())art[l.k]=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+ return {format:'Character 1',name:c.part,view:views[viewKeys[c.dir]]?viewKeys[c.dir]:Object.keys(views)[0],views,art}
+}
+window.characterPose=(c,time,show,still)=>{
+ const target=animationTarget(c.part)
+ if(!target.layered)return rig({...c,who:target.who,resident:target.resident},time,show,still)
+ const views=viewsFor(c.part),ls=views[viewKeys[c.dir]]||views.front||Object.values(views)[0]
+ const layers=()=>ls,$=()=>({value:c.act})
+ /*MATRIX*/
+ const mats=matrixList(still?null:time,c)
+ let art='',pins=''
+ for(const l of ls){
+  if(l.hide)continue
+  const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+  const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
+  const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
+  art+='<image transform="'+transform+'" x="'+(-(l.flip?1-l.px:l.px)*l.w)+'" y="'+(-l.py*l.h)+'" width="'+l.w+'" height="'+l.h+'" href="'+item.url+'"/>'
+  if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
+ }
+ return {art:G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow:'',distance:140*c.stride/100}
+}
