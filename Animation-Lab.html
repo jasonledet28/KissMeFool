@@ -107,10 +107,10 @@ function partFamily(who,resident){
  const human=resident==null?[5,6].includes(who):[1,2,4,6,8,9,13,15,17,22].includes(resident)
  return human?'people':'characters'
 }
-function rig(config,time,show=false,still=false){
+function rig(config,time,show=false,still=false,previewKit=null){
 const {who:i,act:A,dir}=config,v=dir>4?8-dir:dir,side=dir>4?-1:1,back=v>2,pr=v===2,diag=v===1||v===3
 const citizen=config.resident,custom=Number.isInteger(citizen)&&citizen<33&&residents.original[citizen]===undefined
-const kit=partSets[partFamily(i,citizen)]
+const kit=previewKit??partSets[partFamily(i,citizen)]
 const costume=i===3&&citizen>=33?residents.mouse(citizen,v):null
 const kid=i>=5,n=i-5,unit=kid?[.76,.72,.74,.76,.76][n]:1
 let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/100,k=config.stride/100,lean=config.tilt/100
@@ -383,7 +383,7 @@ if(mouse){
   const elbowY=dy*.52+(config.rope===j?8:0)+(run?9:bike||scoot?10:raised*9)
   local('arm_'+name,'arm',P('M0 0 Q'+R(dx*.5+curve)+' '+R(elbowY)+' '+R(dx)+' '+R(dy),5),sx,sy)
   const [wx,wy]=bodyPos(sx+dx,sy+dy)
-  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?kit.grip():G(mouseHand,0,0,0,pr?1:-j,1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
+  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?kit.grip(j):G(mouseHand,0,0,0,pr?1:-j,1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
  }
  const nearSide=v===1?-1:1
  if(v!==0)arm(-nearSide)
@@ -532,7 +532,7 @@ if(kid){
    frontHands.push(()=>part('forearm_'+name,'arm',ink+edge,...S,'arm_'+name))
   }
   const gripping=bike||scoot
-  const hand=()=>part('hand_'+name,'hand',gripping?kit.grip():G(kit.palm(),0,0,0,j*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
+  const hand=()=>part('hand_'+name,'hand',gripping?kit.grip(j):G(kit.palm(),0,0,0,j*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
   if(frontal&&(raise>0||travel||talk||scoot||bike))frontHands.push(hand)
   else hand()
   nodes.push([...S,S[0]+ex,S[1]+ey,wx,wy,wx,wy])
