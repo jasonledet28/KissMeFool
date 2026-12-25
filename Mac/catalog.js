@@ -3,14 +3,12 @@ const catalogState={people:{group:'All',q:'',id:'Mountain · Ink'},objects:{grou
 const peopleGroups=['Quirky characters','People','Bird characters','Mice','Custom']
 const objectGroups=['Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
 function characterItems(){
- return Object.keys(library.cast).map(id=>{
+ return castChoices(library).map(id=>{
   const meta=castIndex[id],name=meta?id.slice(0,-6):Object.hasOwn(castAliases,id)?id+' (custom)':id
   let group=4
   if(meta){
-   const {resident,who,bird}=meta
-   group=bird!=null||who===2&&resident==null||resident===12?2:
-    resident>=33||who===3?3:resident==null?[5,6].includes(who)?1:0:
-    [1,2,4,6,8,9,13,15,17].includes(resident)?1:0
+   // Duck uses the character skeleton but belongs in the bird browser.
+   group=meta.resident===12?2:({characters:0,people:1,birds:2,mice:3})[meta.family]
   }
   return {id,name,group:peopleGroups[group],meta}
  }).sort((a,b)=>a.name.localeCompare(b.name))

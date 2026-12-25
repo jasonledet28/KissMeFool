@@ -13,3 +13,9 @@ The build generates the editable layers, checks hands and feet, and signs the ap
 - Character Parts.html and Mac/ink-library.cjs manage editable layers. The migration archive resolves older custom artwork by key and stays outside the stock picker.
 - Mac/Game, Mac/References and the source modules under Mac supply the game and native tools. Player-Shoes contains the current editable high-tops.
 - The original production art in characters, environment and reference_sheets is retained for reference. Older browser tools and builds are available in Git at 877b679. The original docs describe that browser build.
+
+## Character defaults
+
+Mice use the small solid hands and feet. People and quirky characters each have their own defaults and currently share the approved palm, grip and high-top contours. Set the family in Animation-Lab.html. Keep exceptions local to the affected part and explain the reason, such as Sal’s black work shoes, the Rat King’s stage sneakers or the pigeon’s wings. Preserve player-created layers.
+
+The active shoe artwork lives in Player-Shoes. Git revision 81dc692 retains the previous shoe exports, first-pass mouse kits, sharing studies, work images and historical test screenshots referenced by the older notes under characters.

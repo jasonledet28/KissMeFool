@@ -55,8 +55,9 @@ function studyArt(index,level,model=null){
   const ink=G(parts,0,0,0,r.side,1).replaceAll(blue,white).replaceAll(gold,index===1?white:black).replace(/#(?:8f826e|bbaa95|948678)/g,black)
   return ink+(level===1?G(P(['M-35 -49l4 -8M-30 -55l3 -6','M-34 -45l3 -12 M-29 -49l1 -4','M-39 -75l6 -6 M-38 -68l4 -4','M-13 -112l6 -2M-12 -107l4 -1','M-31 -98q7 -8 14 -3 M24 -101q6 -7 13 -2'][index],1.8),0,[ -107,-109,-114,-41,-31][index]):'')
  }
+ const kit=partSets[partFamily(index)]
  const n=index-5,spread=[14,13,14,15,15][n],scale=[.76,.72,.74,.76,.76][n],hip=[-82,-63,-84,-78,-76][n]
- let art=model?'':both(j=>layer(j<0?'leg_left':'leg_right',P('M'+spread+' '+hip+'V-22',8.5)+P('M'+spread+' '+hip+'V-22',2.7,'none',white))+layer(j<0?'shoe_left':'shoe_right',G(shoe(1,j),spread,0,0,scale)))
+ let art=model?'':both(j=>layer(j<0?'leg_left':'leg_right',P('M'+spread+' '+hip+'V-22',8.5)+P('M'+spread+' '+hip+'V-22',2.7,'none',white))+layer(j<0?'shoe_left':'shoe_right',G(kit.foot(1,j),spread,0,0,scale)))
  const arm=(line,x,y,sleeve='')=>{
   if(model){
    model.relaxed={x,y,art:P(line,13)+P(line,5,'none',white)+(sleeve?shape(sleeve):'')}
@@ -65,7 +66,7 @@ function studyArt(index,level,model=null){
   return both(j=>{
   const side=j<0?'left':'right'
   const limb=P(line,level<=3?13:4.8)+(level<=3?P(line,5,'none',white):'')
-  const hand=studyPalm(false,false)
+  const hand=kit.palm()
   return layer('arm_'+side,limb+G(hand,x,y)+(level<=3&&sleeve?shape(sleeve):''))
   })
  }

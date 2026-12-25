@@ -2,14 +2,14 @@
 const birdPose=require('./bird-layers.cjs')
 const fs=require('node:fs'),os=require('node:os'),{execFileSync}=require('node:child_process')
 const root=fs.mkdtempSync(os.tmpdir()+'/scribble-ink-')
-const {cast,rig,svg,G,defaults,viewKeys,residents}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents}')()
+const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents,partFamily}')()
 // Keep 2.4 keys valid when the painter's order changes in a later build.
 const {prior,keys,old,v25}=require('./ink-compat.json')
 const templates={},stock={},all=[],images=new Map()
 const legacy=Function(fs.readFileSync('Character Parts.html','utf8').split('<script>')[1].split('</script>')[0]+';return Object.keys(originalParts)')()
 if(legacy.length!==64||legacy[20]!=='Curly Boy')throw Error('Review the legacy character mapping')
 const jobs=cast.map((title,who)=>({title,who,num:who}))
-const aliases={},files=new Map()
+const aliases={},files=new Map(),variants=new Map()
 residents.names.forEach((name,resident)=>{
  const who=residents.template(resident)
  const title=Object.hasOwn(residents.original,resident)?cast[who]:name==='Basketball'?'Athlete Mouse':resident>=33&&!name.endsWith('Mouse')?name+' Mouse':name
@@ -36,7 +36,15 @@ try{
      files.set(drawing,index)
     }
     const layer={id:a.id,kind:a.kind,parent:a.parent,x,y,scale:1,r:0,flip:false}
-    all.push({layer,key,who:num,file:files.get(drawing),name:title+' '+key+' '+a.id.replaceAll('_',' ')})
+    // Ignore canvas placement in the picker, but retain side, rotation,
+    // proportions and all original crop keys for existing projects.
+    let variant
+    if(bird===undefined&&who!==2&&['hand','foot'].includes(a.kind)){
+     const shape=pose.side+':'+a.art.replace(/^<g transform="translate\([^)]*\)/,'')
+     if(!variants.has(shape))variants.set(shape,variants.size)
+     variant=variants.get(shape)
+    }
+    all.push({layer,key,who:num,variant,file:files.get(drawing),name:title+' '+key+' '+a.id.replaceAll('_',' ')})
     return layer
    })
   })
@@ -52,7 +60,7 @@ try{
    const prev=keys[[cast[who]+' · Ink',key,layer.id]]
    const k=prev&&(!old[prev]||old[prev].url===url)&&!stock[prev]?prev:'ink2-v4-'+who+'-'+viewKeys.indexOf(key)+'-'+layer.id.replaceAll('_','-')
    images.set(url,k)
-   stock[k]={name:'Shared Ink · '+name,kind:layer.kind,url}
+   stock[k]={variant:all[i].variant,name:'Shared Ink · '+name,kind:layer.kind,url}
   }
   Object.assign(layer,{k:images.get(url),px:(2*layer.x-l)/w,py:(2*layer.y-t)/h,w:w/2,h:h/2})
  }
@@ -60,7 +68,7 @@ try{
  const fallback=Object.fromEntries(Object.entries(old).filter(([key])=>!stock[key]))
  const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
- fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird}])))+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}])))+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
 }finally{fs.rmSync(root,{recursive:true,force:true})}

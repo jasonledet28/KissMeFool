@@ -86,9 +86,31 @@ function castInk(art,kind){
   })
  })
 }
+// People and quirky characters currently use the same approved contours.
+// Keep group defaults independent of scale, costume and wrist animation.
+const standardParts={
+ palm:()=>studyPalm(false,false),
+ grip:()=>P(gripPath,4,white)+P(gripFolds,2),
+ foot:shoe
+}
+const partSets={
+ people:{...standardParts},
+ characters:{...standardParts},
+ mice:{
+  palm:()=>G(P(palmPath+'Z',1.7,black),0,0,0,-.66,.66),
+  grip:()=>G(P(gripPath,1.6,black),0,0,0,.6),
+  foot:()=>E(3,-6,14,7)
+ }
+}
+function partFamily(who,resident){
+ if(who===3)return 'mice'
+ const human=resident==null?[5,6].includes(who):[1,2,4,6,8,9,13,15,17,22].includes(resident)
+ return human?'people':'characters'
+}
 function rig(config,time,show=false,still=false){
 const {who:i,act:A,dir}=config,v=dir>4?8-dir:dir,side=dir>4?-1:1,back=v>2,pr=v===2,diag=v===1||v===3
 const citizen=config.resident,custom=Number.isInteger(citizen)&&citizen<33&&residents.original[citizen]===undefined
+const kit=partSets[partFamily(i,citizen)]
 const costume=i===3&&citizen>=33?residents.mouse(citizen,v):null
 const kid=i>=5,n=i-5,unit=kid?[.76,.72,.74,.76,.76][n]:1
 let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/100,k=config.stride/100,lean=config.tilt/100
@@ -262,8 +284,8 @@ if(config.reader){
  const style=config.reader.legs
  leg=style===1?P(line,12.5)+P(line,4.7,'none',white):style===2?P(line,5):leg
 }
-let foot=bird?P('M-1 -7Q-9 -9 -14 -1 M-1 -7L2 -1 M-1 -7Q9 -8 15 -1',4.4):mouse?E(3,-6,14,7):shoe(v,j)
-if(config.reader?.shoes&&v===0)foot=G(shoe(1,j),0,0,0,j,1)
+let foot=bird?P('M-1 -7Q-9 -9 -14 -1 M-1 -7L2 -1 M-1 -7Q9 -8 15 -1',4.4):kit.foot(v,j)
+if(config.reader?.shoes&&v===0&&!mouse&&!bird)foot=G(kit.foot(1,j),0,0,0,j,1)
 feet.push({near,name,hx,hy,kx,ky,ax,ay,leg,foot:G(G(foot,0,H,0,so),0,0,tilt),heelX,heelY,toeX,toeY,tilt,lock,shin})
 nodes.push([hx,hy,kx,ky,ax,ay,heelX,heelY])
 }
@@ -328,7 +350,7 @@ if(mouse){
  let head=G((pr?'':E(32,-19,19,20,white,4.6))+E(0,0,30,27,white,4.4)+P('M-24 -6 C-53 -8 -50 -44 -27 -41 Q-14 -40 -12 -26',4.6,white),pr?6:0,0)
  if(!back)local('tail','tail',P('M0 0C-51 0 -14 -40 -33 -43Q-40 -46 -43 -37',5),-16,-8,rest?0:13*sin(p-.45))
  // Draw the far limb first. Both wrists are pivots for separate hand layers.
- const mouseHand=G(P(palmPath+'Z',1.7,black),0,0,0,-.66,.66)
+ const mouseHand=kit.palm()
  function arm(j){
   const near=pr?j===1:diag?j===(back?1:-1):!back
   const name=j===1?'right':'left'
@@ -361,7 +383,7 @@ if(mouse){
   const elbowY=dy*.52+(config.rope===j?8:0)+(run?9:bike||scoot?10:raised*9)
   local('arm_'+name,'arm',P('M0 0 Q'+R(dx*.5+curve)+' '+R(elbowY)+' '+R(dx)+' '+R(dy),5),sx,sy)
   const [wx,wy]=bodyPos(sx+dx,sy+dy)
-  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?G(P(gripPath,1.6,black),0,0,0,.6):G(mouseHand,0,0,0,pr?1:-j,1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
+  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?kit.grip():G(mouseHand,0,0,0,pr?1:-j,1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
  }
  const nearSide=v===1?-1:1
  if(v!==0)arm(-nearSide)
@@ -427,7 +449,7 @@ if(kid){
    const r=a*PI/180,ux=j*(base.x-sw),uy=(base.y-shoulder)*shorten
    const wx=S[0]+ux*cos(r)-uy*sin(r),wy=S[1]+ux*sin(r)+uy*cos(r)
    part('arm_'+name,'arm',G(G(base.art,-sw,-shoulder),0,0,0,j,shorten),...S,'body',a)
-   part('hand_'+name,'hand',G(studyPalm(false,false),0,0,0,j,1),wx,wy,'arm_'+name,a)
+   part('hand_'+name,'hand',G(kit.palm(),0,0,0,j,1),wx,wy,'arm_'+name,a)
    nodes.push([...S,(S[0]+wx)/2+j*3,(S[1]+wy)/2,wx,wy,wx,wy])
    return
   }
@@ -510,8 +532,7 @@ if(kid){
    frontHands.push(()=>part('forearm_'+name,'arm',ink+edge,...S,'arm_'+name))
   }
   const gripping=bike||scoot
-  const fist=()=>P(gripPath,4,white)+P(gripFolds,2)
-  const hand=()=>part('hand_'+name,'hand',gripping?fist():G(studyPalm(false,false),0,0,0,j*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
+  const hand=()=>part('hand_'+name,'hand',gripping?kit.grip():G(kit.palm(),0,0,0,j*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
   if(frontal&&(raise>0||travel||talk||scoot||bike))frontHands.push(hand)
   else hand()
   nodes.push([...S,S[0]+ex,S[1]+ey,wx,wy,wx,wy])
