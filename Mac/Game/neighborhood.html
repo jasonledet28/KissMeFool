@@ -9296,14 +9296,7 @@ const P2=(()=>{
     const U=ui();
     U.play('home',()=>{
       ST.coinsOn=true;save();showCoins(true);
-      U.play('coins',()=>{
-        // Frame the coins on the first exit only. Never steer during play.
-        if(inHome()&&INTERIOR.exit&&globalThis.BLOOM&&!BLOOM.helped){
-          const [x,z]=BLOOM.coinRoute()[0],exit=INTERIOR.exit;
-          exit.yaw=Math.atan2(exit.x-x,exit.z-z);
-        }
-        beginRoaming();
-      });
+      U.play('coins',beginRoaming);
     });
   }
   ST.afterIntro=()=>{if(inHome()&&['none','home','socks','money'].includes(ST.stage))homeScene()};
@@ -9314,7 +9307,7 @@ const P2=(()=>{
     if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
     if(!inHome()&&ST.running&&ST.stage==='home'){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
-  ST.reset=()=>{globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();trailBuilt=null;taken=[];MH.save('bloom.coins',taken);for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;
+  ST.reset=()=>{globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;
   const home=INTERIOR.rooms.treehouse;
   if(home?.fridge){home.fridge.visible=false;home.blocks=home.blocks.filter(b=>b!==home.fridgeBlock)}
   MH.save('p2own',OWN);inv.soda=0;inv.jerky=0;inv.hotdog=0;MH.save('p2inv',{soda:0,jerky:0,candy:inv.candy||0});renderInv();if(T.on)testEnd(false,'');if(D.on){D.on=false;ST.blockJump=false;hud.style.display='none';if(D.mk){MH.remove(D.mk);D.mk=null}}D.back=false;DEL_STATS.n=0;DEL_STATS.earned=0;MH.save('deliv',DEL_STATS);ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();showCoins();choice.style.display='none';flyer.style.display='none'};
@@ -9604,46 +9597,23 @@ const P2=(()=>{
     R.floorSocks.material.map.dispose();R.floorSocks.material.map=sockPairTex(floorSocks);R.floorSocks.material.needsUpdate=true;
     if(MISSIONS.active?.id==='custom.socks'&&W.socks!=='none')missionDone('custom.socks','Fun socks on!');
     MH.toast(W.socks==='none'?'Socks off.':'New socks on!');return true});
-  // A one-time trail from home to the crossing, then occasional sidewalk coins.
+  // Occasional sidewalk coins during free play.
   const COIN_GEO=(()=>{const g=new THREE.CylinderGeometry(0.15,0.15,0.035,24).rotateX(Math.PI/2),p=g.attributes.position,n=g.attributes.normal,col=new Float32Array(p.count*3),c=new THREE.Color();
     for(let i=0;i<p.count;i++){c.set(Math.abs(n.getZ(i))>0.9?(n.getZ(i)>0?'#f7d65a':'#e8bd38'):'#c99a1f');col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));
     return {fill:g,ink:new THREE.CylinderGeometry(0.172,0.172,0.06,24).rotateX(Math.PI/2),fm:new THREE.MeshBasicMaterial({vertexColors:true}),im:new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide})}})();
   const COINS=[];
-  function coinAt(x,z,trail=null){const g=new THREE.Group();g.add(new THREE.Mesh(COIN_GEO.fill,COIN_GEO.fm));g.add(new THREE.Mesh(COIN_GEO.ink,COIN_GEO.im));g.userData.seeFlat=true;
-    g.position.set(x,surfaceY(x,z)+0.28,z);scene.add(g);COINS.push({x,z,trail,m:g,t:Math.random()*6})}
-  const freeSpot=(x,z)=>{for(let r=0;r<4;r+=0.5)for(let a=0;a<6.28;a+=0.8){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!blocked(px,pz,0.3)&&!inWater(px,pz))return [px,pz]}return [x,z]};
-  let trailBuilt=null,taken=MH.load('bloom.coins',[]);
-  function switchTrail(route){
-    if(route===trailBuilt)return;
-    for(let i=COINS.length-1;i>=0;i--){
-      if(COINS[i].trail===null)continue;
-      MH.remove(COINS[i].m);COINS.splice(i,1);
-    }
-    trailBuilt=route;
-    if(!route)return;
-    BLOOM.coinRoute().forEach(([x,z],i)=>{
-      // Keep numeric IDs for the original treehouse route and existing saves.
-      const id=route==='gum'?'gum:'+i:i;
-      if(taken.includes(id))return;
-      const [cx,cz]=freeSpot(x,z);
-      if(Math.hypot(cx-x,cz-z)<1&&!blocked(cx,cz,.3)&&!inWater(cx,cz))coinAt(cx,cz,id);
-    });
-  }
+  function coinAt(x,z){const g=new THREE.Group();g.add(new THREE.Mesh(COIN_GEO.fill,COIN_GEO.fm));g.add(new THREE.Mesh(COIN_GEO.ink,COIN_GEO.im));g.userData.seeFlat=true;
+    g.position.set(x,surfaceY(x,z)+0.28,z);scene.add(g);COINS.push({x,z,m:g,t:Math.random()*6})}
   const coinSpots=MH.sidewalkSpots(300,4242);let coinT=40;
   function coinFrame(dt){
-    const bloom=globalThis.BLOOM;
-    if(!bloom)return;
-    const trailOpen=!bloom.testing&&bloom.available();
-    if(!bloom.testing)switchTrail(trailOpen?(INTRO.stage==='gum'?'gum':'home'):null);
-    const pause=bloom.testing||globalThis.GUM_BUSTERS?.testing||globalThis.BLOCK_STORY?.testing||INTERIOR.on||INTERIOR.busy;
+    const pause=globalThis.BLOOM?.testing||globalThis.GUM_BUSTERS?.testing||globalThis.BLOCK_STORY?.testing||INTERIOR.on||INTERIOR.busy;
     for(let i=COINS.length-1;i>=0;i--){
-      const c=COINS[i],trail=c.trail!==null;
-      c.m.visible=!pause&&(trail?trailOpen&&!bloom.active()&&!MISSIONS.active:ST.coinsOn);
+      const c=COINS[i];
+      c.m.visible=!pause&&ST.coinsOn;
       if(!c.m.visible)continue;
       c.t+=dt;c.m.rotation.y+=dt*2.6;
       c.m.position.y=surfaceY(c.x,c.z)+.28+Math.sin(c.t*2)*.04;
       if(Math.hypot(P.x-c.x,P.z-c.z)<.55&&Math.abs(P.y-BALL_R-surfaceY(c.x,c.z))<.6){
-        if(trail){taken.push(c.trail);MH.save('bloom.coins',taken)}
         MH.remove(c.m);COINS.splice(i,1);ST.addCoins(1);MH.toast('+$1');
       }
     }

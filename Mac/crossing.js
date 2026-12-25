@@ -37,7 +37,7 @@ function shoeWearer(name,bodyScale=1){
 const BLOOM=(()=>{
   const band=walkBands.find(b=>!b.alongX&&b.road===AVE[2]&&Math.abs(b.center-(zOf('1st')-SW_OFF_S))<.2);
   if(!band)return null;
-  const z=band.center,east=band.road+SW_OFF_A,west=band.road-SW_OFF_A,gate=PARK_X0+1.25;
+  const z=band.center,east=band.road+SW_OFF_A,west=band.road-SW_OFF_A;
   const start=east+1.26,stop=west+.08,curb=band.road+band.half;
   let phase='waiting',age=0,clock=0,shot=0,follow=0,mark=null,goal='',done=MH.load('bloom.crossed',false);
   let fromX,fromZ,fromYaw,departZ=z,preview=null,paintTime=-1;
@@ -55,25 +55,6 @@ const BLOOM=(()=>{
   const crossing=()=>phase==='walk';
   const outsideBloom=()=>(available()||waitingAtTrack())&&!INTERIOR.on&&!INTERIOR.busy;
   const shown=()=>outsideBloom()&&!MISSIONS.active&&!WARDROBE.ride&&!WARDROBE.sheet;
-  // Two approaches to the same curb. Neither requires following the coins.
-  function coinRoute(){
-    const points=[];
-    function leg(ax,az,bx,bz){
-      const n=Math.max(1,Math.round(Math.hypot(bx-ax,bz-az)/3));
-      for(let i=1;i<=n;i++)points.push([mix(ax,bx,i/n),mix(az,bz,i/n)]);
-    }
-    if(INTRO.stage==='gum'){
-      // Turn south at the far end of the Montgomery crosswalk, clear of the road.
-      const corner=zOf('Montgomery')+SW_OFF_S;
-      points.push([east,corner]);
-      leg(east,corner,east,z-2);
-      return points;
-    }
-    const {x,z:homeZ}=TH_EXIT();
-    leg(x,homeZ,gate,z);
-    leg(gate,z,east+2,z);
-    return points;
-  }
   function target(){
     if(running||atTrack())return [meetX,lineZ,'Mrs. Bloom'];
     if(crossing())return [stop,z,'Other side'];
@@ -569,5 +550,5 @@ const BLOOM=(()=>{
     paint();
   }
   MISSIONS.stepHooks.push(frame);
-  return {callout,coinRoute,get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
+  return {callout,get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
 })();
