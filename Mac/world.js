@@ -1,4 +1,4 @@
-const layerNames=['Buildings','Trees','Props','Characters','Missions','Collision','Notes']
+const layerNames=['Buildings','Ground','Trees','Props','Characters','Missions','Collision','Notes']
 const hidden=new Set(['Collision']), baseMap=new Map(), versionsKey=key+'.versions'
 const treeNames=['London plane','Guarded pear','Cherry blossom','Evergreen','Golden ginkgo','Summer sycamore','Small pear','Winter sycamore']
 const propNames={lampA:'Lamp A',lampB:'Lamp B',lampC:'Lamp C',mailUS:'Mailbox',mailArch:'Post box',wire:'Wire bin',barr:'Barrier',news:'News box',free:'Free papers',wheeled:'Wheel bin',trash:'Trash can',recycle:'Recycling',rack:'Bike rack'}
@@ -8,7 +8,7 @@ function register(layer,items){items.forEach((o,index)=>{const id=layer[0]+index
 register('Buildings',catalog.lots.map(l=>({...l,source:coordKey(l)})))
 register('Trees',catalog.trees)
 register('Props',Object.entries(catalog.props).flatMap(([v,ls])=>ls.map(o=>({...o,v,source:v+':'+coordKey({x:o.originalX??o.x,z:o.originalZ??o.z}),r:catalog.solids.find(c=>c.x===o.x&&c.z===o.z)?.r??.2}))))
-const titleOf=o=>districtView(o).artId?streetKit.defs[districtView(o).artId].name:o.layer==='Buildings'?kinds[o.kind]||'Building':o.layer==='Trees'?treeNames[o.v]:o.layer==='Props'?propNames[o.v]||o.v[0].toUpperCase()+o.v.slice(1):o.layer==='Collision'?'Collision zone':o.layer==='Notes'?'Note':o.name||'Player start'
+const titleOf=o=>o.layer==='Ground'?groundStyles[o.finish].name:districtView(o).artId?streetKit.defs[districtView(o).artId].name:o.layer==='Buildings'?kinds[o.kind]||'Building':o.layer==='Trees'?treeNames[o.v]:o.layer==='Props'?propNames[o.v]||o.v[0].toUpperCase()+o.v.slice(1):o.layer==='Collision'?'Collision zone':o.layer==='Notes'?'Note':o.name||'Player start'
 const objects=()=>[...baseMap.values()].map(o=>project.world?.[o.id]||o).concat(Object.values(project.world||{}).filter(o=>o.extra)).filter(o=>!o.deleted)
 const objectBy=id=>project.world?.[id]||baseMap.get(id)
 const current=()=>selected==='start'?project.start:activeActor()||objectBy(selected)
@@ -84,7 +84,7 @@ function validateWorld(p){
  if(typeof p.world!=='object'||Array.isArray(p.world))throw Error()
  for(const [id,o] of Object.entries(p.world)){
   const b=baseMap.get(id)
-  if(o.id!==id||!(b?b.layer===o.layer&&!o.extra:o.extra===true&&/^[a-f0-9-]{36}$/.test(id))||!['Trees','Buildings','Props','Collision','Notes'].includes(o.layer)||!Number.isFinite(o.x)||!Number.isFinite(o.z)||Math.abs(o.x)>300||Math.abs(o.z)>300||typeof(o.note??'')!=='string')throw Error()
+  if(o.id!==id||!(b?b.layer===o.layer&&!o.extra:o.extra===true&&/^[a-f0-9-]{36}$/.test(id))||!['Trees','Buildings','Props','Ground','Collision','Notes'].includes(o.layer)||!Number.isFinite(o.x)||!Number.isFinite(o.z)||Math.abs(o.x)>300||Math.abs(o.z)>300||typeof(o.note??'')!=='string')throw Error()
   if(o.editScale!=null&&(!Number.isFinite(o.editScale)||o.editScale<.5||o.editScale>2))throw Error()
   if(o.editAngle!=null&&!Number.isFinite(o.editAngle))throw Error()
   if(o.editFacing!=null&&(!Array.isArray(o.editFacing)||!o.editFacing.every(Number.isFinite)))throw Error()
@@ -93,6 +93,10 @@ function validateWorld(p){
   if(o.fixtureSlot!=null&&(!o.artId||!Number.isSafeInteger(o.fixtureSlot)||o.fixtureSlot<0||id!=='f1ed0000-0000-4000-8000-'+o.fixtureSlot.toString(16).padStart(12,'0')))throw Error()
   if(o.edition!=null&&(![0,1,2].includes(o.edition)||o.artId!=='news'))throw Error()
   if(o.fixtureScale!=null&&(!Number.isFinite(o.fixtureScale)||o.fixtureScale<=0||o.fixtureScale>.1))throw Error()
+  if(o.layer==='Ground'){
+   if(!o.extra||o.artId!=null||!Object.hasOwn(groundStyles,o.finish)||![o.w,o.d].every(v=>Number.isFinite(v)&&v>=.5&&v<=60))throw Error()
+   continue
+  }
   if(o.artId){
    if(!o.extra||typeof o.artId!=='string'||!Object.hasOwn(streetKit.defs,o.artId)||streetKit.defs[o.artId].layer!==o.layer||![0,1,2,3].includes(o.tone))throw Error()
    if(o.layer==='Buildings'){
@@ -138,6 +142,7 @@ function streetSrc(o){
  return streetImages.get(key)
 }
 function preview(o){
+ if(o.layer==='Ground')return groundIcon(o.finish)
  o=districtView(o)
  if(o.artId)return '<img src="'+streetSrc(o).src+'">'
  if(o.layer==='Characters')return o.part?'<img data-art="'+esc(o.part)+'">':ink(o.who)
@@ -145,7 +150,7 @@ function preview(o){
  return o.layer==='Notes'?'✎':'▨'
 }
 function palette(){
- return [...streetKit.list.map(a=>streetSpec(a.id)),...characterItems().map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
+ return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.map(a=>streetSpec(a.id)),...characterItems().map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
 }
 function world(a){
  const o=objectBy(selected),items=palette()
@@ -163,7 +168,7 @@ function inspector(o){
  const variants=o.artId?[]:o.layer==='Trees'?treeNames.map((n,i)=>[i,n]):o.layer==='Props'?Object.keys(catalog.props).map(v=>[v,titleOf({layer:'Props',v})]):[]
  return `<h2>${esc(titleOf(o))}</h2>${variants.length?'<select data-prop="v">'+options(variants,o.v)+'</select>':''}${xy(o)}
  ${o.artId?'<label>Palette<select data-prop="tone">'+options(tones,o.tone)+'</select></label>'+(o.layer==='Buildings'?'<label>Front<select data-prop="turn">'+options([[0,'Down'],[1,'Right'],[2,'Up'],[3,'Left']],o.turn)+'</select></label>':''):''}
- ${(o.layer==='Props'||o.artId&&o.layer==='Trees')?num('Collision radius','r',o.r,0,5):o.layer==='Collision'?'<div class=pair>'+num('Width','w',o.w,.1,60)+num('Depth','d',o.d,.1,60)+'</div>':o.layer==='Buildings'?'<small>Footprint '+o.w.toFixed(1)+' × '+o.d.toFixed(1)+'</small>':''}
+ ${(o.layer==='Props'||o.artId&&o.layer==='Trees')?num('Collision radius','r',o.r,0,5):o.layer==='Ground'?'<label>Surface<select data-prop="finish">'+options(groundOptions.map(a=>[a.finish,a.name]),o.finish)+'</select></label><div class=pair>'+num('Width','w',o.w,.5,60)+num('Depth','d',o.d,.5,60)+'</div>':o.layer==='Collision'?'<div class=pair>'+num('Width','w',o.w,.1,60)+num('Depth','d',o.d,.1,60)+'</div>':o.layer==='Buildings'?'<small>Footprint '+o.w.toFixed(1)+' × '+o.d.toFixed(1)+'</small>':''}
  <label>Notes<textarea data-prop=note maxlength=500>${esc(o.note||'')}</textarea></label>
  ${btn('Duplicate','duplicate')} ${btn('Remove','erase','danger')} ${baseMap.has(o.id)&&project.world?.[o.id]?btn('Revert','revert'):''}`
 }
@@ -244,9 +249,17 @@ function paintMap(){
   const x=X(o.x),y=Y(o.z);visiblePins.push({x,y,id,r,b,d})
   if(selected===id){ctx.strokeStyle='#d04b27';ctx.lineWidth=2.5;ctx.strokeRect(x-(b||r)-3,y-(d||r)-3,(b||r)*2+6,(d||r)*2+6)}
  }
+ if(!hidden.has('Ground'))for(const o of objectsNow){
+  if(o.layer!=='Ground')continue
+  const b=o.w*s/2,d=o.d*s/2
+  box(o.x-o.w/2,o.z-o.d/2,o.w,o.d,groundStyles[o.finish].color)
+  ctx.strokeStyle='#51473866';ctx.lineWidth=1;ctx.strokeRect(X(o.x)-b,Y(o.z)-d,2*b,2*d)
+  if(b>42&&d>12)text(X(o.x),Y(o.z),titleOf(o))
+  pin(o,o.id,0,b,d)
+ }
  for(const raw of objectsNow){
   const o=districtView(raw)
-  if(hidden.has(o.layer)||o.layer==='Collision'||o.layer==='Notes')continue
+  if(o.layer==='Ground'||hidden.has(o.layer)||o.layer==='Collision'||o.layer==='Notes')continue
   const x=X(o.x),y=Y(o.z)
   if(o.layer==='Buildings'){
    const b=o.w*s/2,d=o.d*s/2
@@ -325,7 +338,7 @@ function bindMap(){
    o[k]=['tone','turn'].includes(k)?+el.value:el.type==='number'?limit(+el.value,+el.min,+el.max):k==='v'&&o.layer==='Trees'?+el.value:el.value
    lastPoint=null;save();paintMap()
   }
-  el.onchange=()=>{if(['v','turn','tone'].includes(k))draw();else if(el.type==='number')el.value=current()[k]}
+  el.onchange=()=>{if(['v','turn','tone','finish'].includes(k))draw();else if(el.type==='number')el.value=current()[k]}
  })
  const scale=()=>Math.min(m.clientWidth/355,m.clientHeight/359)*zoom
  const pos=e=>{const r=m.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}

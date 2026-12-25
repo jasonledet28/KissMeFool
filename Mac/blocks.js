@@ -58,3 +58,20 @@ function compactCatalog(c){
  }
  return c
 }
+
+// Ground footprints are walkable finishes. Keep them separate from solids.
+const groundStyles={
+ grass:{name:'Grass',color:'#acc178',w:6,d:6},
+ lot:{name:'Vacant lot',color:'#cfb591',w:8,d:10},
+ sidewalk:{name:'Sidewalk',color:'#d7d1c4',w:8,d:2.15},
+ backyard:{name:'Backyard',color:'#87ae76',w:5,d:7},
+ gravel:{name:'Gravel',color:'#aeaba2',w:4,d:6}
+}
+const groundOptions=Object.entries(groundStyles).map(([finish,a])=>({...a,id:finish,finish,layer:'Ground'}))
+function groundIcon(finish){
+ const {color}=groundStyles[finish]
+ const detail=finish==='sidewalk'?'<path d="M0 32H96M24 0V64M72 0V64" stroke="#928e86"/>':
+ finish==='backyard'?'<path d="M38 0h20v14H38zM38 23h20v17H38zM38 49h20v15H38z" fill="#eee5d1"/>':
+ '<path d="M12 16l5 -4M41 49l6 -3M67 20l4 -5M82 44l5 -3M18 40l4 -3M37 21l5 -2" stroke="#30271855" stroke-width="3" stroke-linecap="round"/>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64"><rect width="96" height="64" rx="6" fill="'+color+'"/>'+detail+'</svg>'
+}

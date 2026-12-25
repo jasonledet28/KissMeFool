@@ -407,6 +407,7 @@ window.runLab=async data=>{
    P2.streetCart=()=>record.hidden?null:record.o
   }
  }
+ for(const o of Object.values(data.world||{}))if(o.layer==='Ground'&&!o.deleted)addGroundPatch(o)
  const edit=!data.streetPreview&&!data.noWorldEdit?installLiveEdit(data,updateDistrict,updateStreet,inkCenter):null
  const readers=addReaders(data)
  if(!data.streetPreview)startWildPigeons()

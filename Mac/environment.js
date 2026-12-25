@@ -9,10 +9,12 @@ if(!window.labEditBridge&&!window.labWorld){
 }
 const labEdits=Object.values(window.labWorld||{}).filter(o=>!o.artId);
 {
- const source=new Map(lots.map(l=>[mapKey(l.x,l.z),l]));
+ const parcelIds=new Map(mapBase.lots.map((q,index)=>[mapKey(q.x,q.z),'B'+index]))
+ for(const l of lots)l.editId=parcelIds.get(l.source)
+ const source=new Map(lots.map(l=>[l.source||mapKey(l.x,l.z),l]));
  for(const o of labEdits.filter(o=>o.layer==='Buildings')){
   const l=source.get(o.source);if(!l)continue;
-  if(o.extra){if(!o.deleted)lots.push({...l,x:o.x,z:o.z})}
+  if(o.extra){if(!o.deleted)lots.push({...l,x:o.x,z:o.z,editId:o.id})}
   else if(o.deleted)lots.splice(lots.indexOf(l),1);
   else {l.x=o.x;l.z=o.z}
  }

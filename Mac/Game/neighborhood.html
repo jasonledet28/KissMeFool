@@ -746,7 +746,7 @@ for(const l of lots){
  if(q)Object.assign(l,{h:q.h,r2:q.r2,stoop:q.stoop,fc:{shop:q.shop},source:mapKey(q.x,q.z)});
 }
 const mapAnnexes=[],mapPierLamps=[];
-/*LOT_EDITS*/
+
 // Four service lanes through the 7th Ave shop row. Keep the outside edges
 // and saved parcel keys fixed. Both the facade and its collider use l.d.
 const shopRear=AVE[0]+RD_HALF_A+SWALK_W+FACE+APT_D;
@@ -762,6 +762,7 @@ const serviceLanes=SZ.slice(1).map((end,i)=>{
   // The bodega and deli loading bays reach one shop farther around the bend.
   return {z,half,north:i===3?6.45:3.46,south:i===2?6.45:3.46};
 });
+/*LOT_EDITS*/
 let rowLotSeed=NEW_ROW_SEED+1;   // the new row's lots draw their tints and extensions from this stream, one lot after another
 lots.forEach(L=>{
   const outerSeed=seed; if(L.newRow)seed=rowLotSeed; else if(L.ppw)seed=ppwLotSeed;
@@ -2512,11 +2513,11 @@ function updateBoard(r,dt){
   window.paintResident?.(r.g.userData.rider,dt,hx,hz,SCOOTER_DESIGNS.includes(r.g.userData.design)?'Scooter':'Skateboard',r.v/(r.v>1.8?2.1:1.4));
 }
 // the height of the top surface at (x,z): the terrain, or the highest lifted road or ground sheet covering that point
-function surfaceY(x,z){
+function surfaceY(x,z,skipStairs=false){
   const sector=plazaSurface(x,z);
   let lift=sector===1 ? .12:sector===2?plaza.lift:0;
   for(const r of groundLifts)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)lift=Math.max(lift,r.lift);
-  if(globalThis.STOOP_FIELD){const st=STOOP_FIELD(x,z);if(st!==null)return Math.max(st,H(x,z)+lift)}   // STOOP 3D: standing on a step
+  if(!skipStairs&&globalThis.STOOP_FIELD){const st=STOOP_FIELD(x,z);if(st!==null)return Math.max(st,H(x,z)+lift)}   // STOOP 3D: standing on a step
   if(onPier(x,z))return pierY(x,z);   /* BOARDWALK: each deck its own height */
   if(z>=YARD_END&&z<=SHORE_Z&&x>=BW.x0&&x<=WATER_X1)return promenadeY(x,z);
   if(lift===0&&inBeach(x,z))return sandY(x,z);

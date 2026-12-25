@@ -35,7 +35,7 @@ window.savePlayEdits=edits=>{
     continue
    }
    const b=next.world[id]||baseMap.get(id)
-   if(!/^(?:[PT]\d+|[a-f0-9-]{36})$/.test(id)||!['Props','Trees'].includes((b||after)?.layer))return false
+   if(!/^(?:[BPT]\d+|[a-f0-9-]{36})$/.test(id)||!['Props','Trees','Buildings','Ground'].includes((b||after)?.layer))return false
    if(after){
     if(b&&(after.layer!==b.layer||after.artId!==b.artId))return false
     next.world[id]=after

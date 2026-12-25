@@ -128,6 +128,22 @@ function addDistrict(data,texture){
   const angle=building?(x<CEM_CX?1:-1)*Math.PI/2:(z<CEM_Z+18&&z>CEM_Z+10?0:Math.PI)
   put(m,x,H(x,z)+.03,z,angle,building?58:33,building?.9:.2)
  }
+ // All pieces of a catalog building share its stable map ID, even after batching.
+ const buildings=new Map()
+ const parcelSolids=new Map(solids.filter(s=>s.hx!=null).map(s=>[mapKey(s.x,s.z),s]))
+ function attach(l,item,solid){
+  const r=buildings.get(l)
+  if(!r)return
+  if(item)r.items.push(item)
+  if(solid)r.walls.push(solid)
+ }
+ function indexStep(a){
+  for(const i of [-2,0,2])for(const j of [-2,0,2]){
+   const key=cell(a.x+i,a.z+j)
+   if(!stairs.has(key))stairs.set(key,[])
+   const list=stairs.get(key);if(!list.includes(a))list.push(a)
+  }
+ }
  const parcels=lots.concat(EDGE_LOTS)
  const towerLot=EDGE_LOTS.filter(l=>l.z>GZ1&&l.nz===-1&&l.x<PIER.x).sort((a,b)=>Math.abs(a.x-PIER.x+16)-Math.abs(b.x-PIER.x+16))[0]
  const cartStreets=new Set()
@@ -142,6 +158,12 @@ function addDistrict(data,texture){
   b.scale.set(fw/W,1,depth/D)
   put(b,x,y,z,angle,158,0,w,d)
   items.at(-1).house=true
+  const base=layoutByKey.get(l.source)
+  if(l.editId&&base){
+   const o={...base,id:l.editId,index:mapBase.lots.indexOf(base),source:l.source,layer:'Buildings',...data.world?.[l.editId],x,z}
+   buildings.set(l,{o,parcel:true,label:streetKit.defs[id].name,items:[],walls:[],bounds:new T.Box3()})
+   attach(l,items.at(-1),parcelSolids.get(mapKey(x,z)))
+  }
   if(l===towerLot){
    const tower=streetModel3(T,'glassTower',{tone})
    tower.name='Stained glass water tower';tower.scale.setScalar(.033)
@@ -153,6 +175,7 @@ function addDistrict(data,texture){
    const shift=opposite*(fw/2-span/2-.04),rx=fx+nz*shift+nx*(FACE-.1),rz=fz-nx*shift+nz*(FACE-.1)
    railing(rx,rz,nz,-nx,span,.66)
    solids.push({x:rx,z:rz,hx:nz?span/2:.05,hz:nz?.05:span/2,h:.66+SWALK_LIFT})
+   attach(l,items.at(-1),solids.at(-1))
    const sx=rx,sz=rz+nz*.36
    if(!salePlaced&&nz&&Math.abs(fz-zOf('1st'))<7&&Math.abs(x-AVE[1])<36&&span>1.8&&!blocked(sx,sz+nz*.6,.38)){
     const sale=streetModel3(T,'stoopSale',{tone})
@@ -169,14 +192,13 @@ function addDistrict(data,texture){
     cartStreets.add(block)
    }
    const a={x:fx+mid*nz,z:fz-mid*nx,y,half,nx,nz}
-   for(const i of [-2,0,2])for(const j of [-2,0,2]){
-    const key=cell(a.x+i,a.z+j)
-    if(!stairs.has(key))stairs.set(key,[])
-    const list=stairs.get(key);if(!list.includes(a))list.push(a)
-   }
+   indexStep(a)
+   if(buildings.has(l))buildings.get(l).step=a
    for(const s of [-half,half])solids.push({x:a.x+nz*s+nx*42*k,z:a.z-nx*s+nz*42*k,hx:nz?.026:42*k,hz:nz?42*k:.026})
+   attach(l,null,solids.at(-2));attach(l,null,solids.at(-1))
   }
   if(id==='deli')solids.push({x:fx+nz*48*k+nx*18*k,z:fz-nx*48*k+nz*18*k,hx:nz?54*k:17*k,hz:nz?17*k:54*k})
+  if(id==='deli')attach(l,null,solids.at(-1))
  }
  // One boundary per adjoining pair, without closing the lanes to the water.
  const dividers=new Set()
@@ -225,6 +247,47 @@ function addDistrict(data,texture){
   panel(b,0,a.h/2,d/2+.012,w,a.h,finish('yardDoor'))
   panel(b,side*(w/2+.012),a.h/2,0,d,a.h,finish('yardWindow'),side*Math.PI/2)
   put(b,a.x,a.y,a.z,Math.atan2(nx,nz),84,0,a.w,a.d)
+  items.at(-1).annex=a
+  attach(l,items.at(-1),parcelSolids.get(mapKey(a.x,a.z)))
+ }
+ // Keep the cached instance matrices, collision boxes and walkable steps together.
+ for(const [lot,r] of buildings){
+  const {o,step,bounds}=r
+  const height=(x,z)=>H(x+lot.nx*lot.dep/2,z+lot.nz*lot.dep/2)+SWALK_LIFT+.015
+  for(const item of r.items)bounds.expandByObject(item.m)
+  r.safe=p=>!r.walls.some(s=>hits(P.x,P.z,{...s,x:s.x+p.x-o.x,z:s.z+p.z-o.z},.28))
+  r.move=p=>{
+   const dx=p.x-o.x,dz=p.z-o.z,dy=height(p.x,p.z)-height(o.x,o.z)
+   Object.assign(o,p);lot.x=o.x;lot.z=o.z
+   for(const s of r.walls){s.x+=dx;s.z+=dz}
+   if(step){
+    for(const list of stairs.values()){
+     const i=list.indexOf(step);if(i>=0)list.splice(i,1)
+    }
+    step.x+=dx;step.z+=dz;step.y+=dy;indexStep(step)
+   }
+   bounds.makeEmpty()
+   for(const item of r.items){
+    const {m}=item
+    const move=new T.Vector3(dx,dy,dz)
+    item.x+=dx;item.z+=dz
+    if(item.annex){
+     const a=item.annex
+     a.x=item.x;a.z=item.z;a.y=H(a.x,a.z);move.y=a.y-m.position.y
+    }
+    if(!m.matrixAutoUpdate)move.y=H(item.x,item.z)+SWALK_LIFT-.015-m.position.y
+    m.position.add(move)
+    if(!m.matrixAutoUpdate)m.matrix.setPosition(m.position)
+    m.updateMatrixWorld(true)
+    for(const {matrix,batch} of item.parts||[]){
+     const e=matrix.elements
+     e[12]+=batch.flipped?-dx:dx;e[13]+=move.y;e[14]+=dz
+    }
+    item.editBox.translate(move);bounds.union(item.editBox)
+   }
+  }
+  for(const item of r.items)item.editBox=new T.Box3().setFromObject(item.m)
+  editableObjects.set(o.id,r)
  }
  // Landmark entrances follow the gates and play-space boundaries.
  function landmark(school){

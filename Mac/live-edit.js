@@ -2,7 +2,7 @@
 const editableObjects=new Map()
 let spawnEditable,spawnDistrict
 function editableArt(a){
- return ['Trees','Props'].includes(a.layer)&&!streetKit.groundArt.has(a.id)&&!['subway','greenWood','plazaArch','treehouse'].includes(a.id)
+ return ['Buildings','Trees','Props'].includes(a.layer)&&!streetKit.groundArt.has(a.id)&&!['subway','greenWood','plazaArch','treehouse'].includes(a.id)
 }
 // Stable slots for scenery generated outside the map catalog. Keep tombstones
 // for these slots, while ordinary duplicates still get a fresh UUID.
@@ -168,6 +168,9 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  #liveEdit aside{position:absolute;left:14px;top:82px;bottom:144px;width:min(310px,39vw);background:#222c27fa;border-radius:17px;padding:13px;cursor:default;box-shadow:0 4px 14px #12170838}
  #liveEdit aside:not([hidden]){display:flex;flex-direction:column;gap:9px}
  #liveEdit aside div{display:flex;align-items:center;gap:6px}
+ #liveEdit .filters{flex-wrap:wrap}
+ #liveEdit .filters button{font-size:12px;padding:6px 8px}
+ #liveEdit section [hidden]{display:none}
  #liveEdit aside b{flex:1;font-size:16px}
  #liveEdit input{font:inherit;background:#fff9eb;color:#242b26;border:0;border-radius:8px;padding:10px;min-width:0}
  #liveEdit .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto;align-content:start;gap:6px}
@@ -184,32 +187,35 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  #liveEdit .actions{width:100%;display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
  @media(max-width:800px),(max-height:580px){#liveEdit header small{display:none}#liveEdit button{padding:7px}#liveEdit aside{bottom:128px;top:66px;width:245px}#liveEdit{font-size:12px}}
  `
- ui.innerHTML=`<header><b>3D EDIT</b><small>Drag to look · WASD to move · Q / E down / up · Shift for speed</small>
- <button>Reset view</button><button aria-pressed="false">Collisions</button></header>
+ ui.innerHTML=`<header><b>3D EDIT</b><small>Right-drag to look · WASD move · Q / E height</small>
+ <select aria-label="Selection layer"><option value="">All layers</option><option>Buildings</option><option>Ground</option><option>Trees</option><option>Props</option></select>
+ <button>Reset view</button><button aria-pressed="false">Collisions</button><button>Overhead</button></header>
  <i hidden></i>
  <aside hidden><div><b>Place an object</b><button aria-label="Close library">×</button></div>
  <input type="search" aria-label="Find an object" placeholder="Search objects">
- <div class="filters"><button>All</button><button>Props</button><button>Trees</button></div>
+ <div class="filters"><button>All</button><button>Props</button><button>Trees</button><button>Buildings</button><button>Ground</button></div>
  <div class="shelf"></div></aside>
  <footer><output></output>
  <section hidden><button title="Rotate left 15°">↶</button><span></span><button title="Rotate right 15°">↷</button>
  <button title="Scale down">−</button><span></span><button title="Scale up">+</button><button title="Resize matching objects and set the size for new placements">Resize all</button><button>Duplicate</button><button class="remove">Remove</button></section>
  <div class="actions"><button>＋ Objects</button><button>Undo</button><button>Redo</button><button>Discard changes</button><button class="save">Save</button><button>Return to play</button></div></footer>`
  document.body.append(css,ui)
- const [reset,collision]=ui.querySelectorAll('header button')
+ const selectionLayer=ui.querySelector('header select')
+ selectionLayer.onchange=()=>{selected=null;clearPlacement();refresh();selectionLayer.blur()}
+ const [reset,collision,overhead]=ui.querySelectorAll('header button')
  const [library,undo,redo,cancel,save,leave]=ui.querySelectorAll('.actions button')
  const [left,right,smaller,bigger,resizeAll,duplicate,remove]=ui.querySelectorAll('section button')
  const [degrees,percent]=ui.querySelectorAll('section span')
  const pane=ui.querySelector('aside'),shelf=ui.querySelector('.shelf'),search=ui.querySelector('input')
  const msg=ui.querySelector('output'),ring=ui.querySelector('i'),tools=ui.querySelector('section')
  const guides=editGuides(ui),future=[]
- const palette=streetKit.list.filter(editableArt).sort((a,b)=>a.name.localeCompare(b.name))
+ const palette=streetKit.list.filter(editableArt).concat(groundOptions).sort((a,b)=>a.name.localeCompare(b.name))
  let failed=false,selected,drag,origin,rotation,lastTime,busy=false,placement,copy,category='All',showCollision=false
  const angles=new T.Euler(0,0,0,'YXZ')
- const art=o=>streetKit.defs[o.artId||(o.layer==='Trees'?districtTrees:districtProps)[o.v]]
+ const art=o=>o.layer==='Ground'?groundStyles[o.finish]:streetKit.defs[o.artId||(o.layer==='Trees'?districtTrees:districtProps)[o.v]]
  // Match the actual model, including catalog and placed copies. The three
  // newspaper editions share one model, distinct from the older single box.
- const modelKey=o=>o.edition!=null?'newsBox':o.layer==='Trees'&&o.v===1?'guardedPear':art(o)?.id
+ const modelKey=o=>['Buildings','Ground'].includes(o.layer)?null:o.edition!=null?'newsBox':o.layer==='Trees'&&o.v===1?'guardedPear':art(o)?.id
  // Keep unsaved defaults separate from the last project snapshot.
  if(!window.labEditBridge&&window.previewScales)data.placementScales??=window.previewScales
  const placementScales={...data.placementScales}
@@ -226,7 +232,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
    if(category!=='All'&&a.layer!==category||!a.name.toLowerCase().includes(q))continue
    const b=document.createElement('button'),img=new Image()
    img.loading='lazy';img.alt=''
-   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(streetKit.asset(a.id,data.district?.tone??3))
+   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(a.finish?groundIcon(a.finish):streetKit.asset(a.id,data.district?.tone??3))
    b.append(img,a.name);shelf.append(b)
    b.onclick=()=>{clearPlacement();selected=null;placement=a;refresh()}
   }
@@ -254,14 +260,27 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   library.setAttribute('aria-pressed',!pane.hidden)
   tools.hidden=!selected||busy
   if(selected){
+   const tile=selected.ground,building=selected.o.layer==='Buildings'
+   for(const b of [left,right,smaller,bigger,degrees,percent])b.hidden=building
+   resizeAll.hidden=building||!!tile
+   duplicate.hidden=remove.hidden=!!selected.parcel
+   tools.hidden=busy||!!selected.parcel
    const count=matches().length
    resizeAll.textContent='Resize all ('+count+')'
    resizeAll.disabled=!modelKey(selected.o)
    degrees.textContent=selected.o.editAngle+'°'
    percent.textContent=Math.round(selected.o.editScale*100)+'%'
    smaller.disabled=selected.o.editScale<=.5;bigger.disabled=selected.o.editScale>=2
+   left.textContent=tile?'−':'↶';right.textContent=tile?'+':'↷'
+   left.title=tile?'Decrease width':'Rotate left 15°';right.title=tile?'Increase width':'Rotate right 15°'
+   smaller.title=tile?'Decrease depth':'Scale down';bigger.title=tile?'Increase depth':'Scale up'
+   for(const [button,field,limit] of [[left,'w',.5],[right,'w',60],[smaller,'d',.5],[bigger,'d',60]]){
+    if(tile)button.disabled=limit===.5?selected.o[field]<=limit:selected.o[field]>=limit
+    else if(button===left||button===right)button.disabled=false
+   }
+   if(tile){degrees.textContent='W '+selected.o.w;percent.textContent='D '+selected.o.d}
   }
-  msg.textContent=note||(failed?'Unsaved · Play keeps your edits in this preview only. Reopen Edit to retry.':'')||(placement?'Click the ground to place '+placement.name+' · Esc to cancel':selected?(selected.o.edition!=null?'Newspaper stand':art(selected.o)?.name||'Object')+' · Drag to move · Snaps to ground':showCollision?'Red outlines show blocked areas':'Select a tree or prop, or open Objects to place one')
+  msg.textContent=note||(failed?'Unsaved · Play keeps your edits in this preview only. Reopen Edit to retry.':'')||(placement?'Click the ground to place '+placement.name+' · Esc to cancel':selected?(selected.o.edition!=null?'Newspaper stand':selected.label||art(selected.o)?.name||'Object')+' · Drag to move · Snaps to ground':showCollision?'Red outlines show blocked areas':'Drag a building or object · Open Objects to add ground')
   ui.style.cursor=placement?'crosshair':'grab'
  }
  // Existing job flyers stay with their poles, or find another free pole.
@@ -293,7 +312,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
    if(entry.m){entry.lx=x;entry.lz=z}
   }
  }
- function stateOf(r){return r.hidden?null:{x:r.o.x,z:r.o.z,editAngle:r.o.editAngle,editScale:r.o.editScale}}
+ function stateOf(r){return r.hidden?null:{x:r.o.x,z:r.o.z,editAngle:r.o.editAngle,editScale:r.o.editScale,...(r.ground?{w:r.o.w,d:r.o.d}:{})}}
  function apply(r,p,sync=true){
   const {o,items,solid,ref}=r
   if(solid&&r.hidden!==!p){
@@ -309,14 +328,16 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   r.hidden=!p
   for(const {m} of items){
    m.userData.editHidden=!p
-   if(m.userData.waterPose)m.visible=!!p
+   if(r.ground||m.userData.waterPose)m.visible=!!p
   }
   if(!p){
    for(const {m} of items)m.userData.waterPose?.(o.x,o.z,0,0)
    if(lamps.includes(r))syncFlyers()
    return
   }
-  Object.assign(o,p);poseEditable(r);guides.dirty()
+  if(r.move)r.move(p)
+  else {Object.assign(o,p);poseEditable(r)}
+  guides.dirty()
   if(sync&&lamps.includes(r))syncFlyers()
  }
  function record(r,before){
@@ -360,6 +381,11 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  function transform(angle,scale){
   if(!selected||busy||drag)return
   const before=stateOf(selected)
+  if(selected.ground){
+   const k=angle?'w':'d',delta=angle?-Math.sign(angle):Math.sign(scale)
+   const value=Math.max(.5,Math.min(60,Math.round((before[k]+delta*.5)*100)/100))
+   apply(selected,{...before,[k]:value});record(selected,before);refresh();return
+  }
   const next={...before,editAngle:(before.editAngle+angle+360)%360,editScale:Math.max(.5,Math.min(2,Math.round((before.editScale+scale)*100)/100))}
   if(!safe(selected,next))return refresh('Leave a little space around the shoes.')
   apply(selected,next);record(selected,before);refresh()
@@ -368,7 +394,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  smaller.onclick=()=>transform(0,-.1);bigger.onclick=()=>transform(0,.1)
  duplicate.onclick=()=>{
   if(!selected)return
-  copy={...selected.o};placement=art(copy);selected=null;refresh()
+  copy={...selected.o};placement=copy.finish?groundOptions.find(a=>a.finish===copy.finish):art(copy);selected=null;refresh()
  }
  function aim(e){
   const b=renderer.domElement.getBoundingClientRect()
@@ -389,6 +415,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  function pick(){
   let best=65,hit
   for(const r of editableObjects.values()){
+   if(selectionLayer.value&&selectionLayer.value!==r.o.layer)continue
    if(r.hidden||!r.items.some(i=>i.m.visible)||!ray.ray.intersectBox(r.bounds,point))continue
    // Test actual geometry after broad-phase pruning. A canopy box often spans
    // the camera and the entire sidewalk beneath the branches.
@@ -407,7 +434,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   }
   return hit
  }
- function safe(r,p){return !r.solid||!hits(P.x,P.z,footprint(r,p),.28)}
+ function safe(r,p){return r.parcel?r.safe(p):!r.solid||!hits(P.x,P.z,footprint(r,p),.28)}
  ui.onpointerdown=e=>{
   if(e.target!==ui||busy||drag)return
   e.preventDefault();ui.setPointerCapture(e.pointerId);aim(e)
@@ -416,19 +443,34 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(placement&&e.button===0){
    if(!p)return refresh('Choose ground closer to the camera.')
    const a=placement,id=crypto.randomUUID()
-   if(copy){
+   if(a.finish){
+    const {finish,w,d}=copy||a
+    addGroundPatch({layer:'Ground',finish,w,d,extra:true,id,...p})
+   }else if(copy){
     const o={...copy,id,extra:true,...p}
     delete o.source;delete o.index;delete o.fixtureSlot;delete o.rowOffset
     if(o.artId)spawnEditable(o)
     else spawnDistrict(o)
+   }else if(a.layer==='Buildings'){
+    spawnEditable({id,extra:true,layer:a.layer,artId:a.id,tone:data.district?.tone??3,turn:0,w:4.3125,d:7,
+     kit:{frame:data.windowFrame||'brick',...data.district?.kits?.[a.id]},...p})
    }else spawnEditable({id,extra:true,artId:a.id,editScale:placementScales[a.id]??1,layer:a.layer,tone:data.district?.tone??3,r:a.r,...p})
    const r=editableObjects.get(id)
    if(!safe(r,p)){apply(r,null);return refresh('Leave a little space around the shoes.')}
+   if(selectionLayer.value&&selectionLayer.value!==r.o.layer)selectionLayer.value=r.o.layer
    record(r,null);selected=r;clearPlacement();refresh();return
   }
-  const r=e.button===0&&pick()
+  const hit=e.button===0&&pick()
+  // Leave room for camera movement over large painted areas.
+  const r=hit?.ground&&e.altKey?null:hit
   selected=r||null
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,r,before:r&&stateOf(r),p}
+  // A facade may be above the horizon. Drag on the street plane relative
+  // to the centre of the parcel instead of jumping to a distant ray hit.
+  if(r?.o.layer==='Buildings'){
+   const range=Math.max(3,cam.position.distanceTo(new T.Vector3(r.o.x,surfaceY(r.o.x,r.o.z),r.o.z)))
+   drag.unit=2*range*Math.tan(radians(cam.fov/2))/renderer.domElement.getBoundingClientRect().height
+  }
   refresh()
  }
  ui.onwheel=e=>{
@@ -446,9 +488,12 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   }
   if(!drag.moved&&Math.hypot(dx,dy)<4)return
   aim(e)
-  const p=ground()
-  if(!p)return
-  if(drag.p){p.x+=drag.before.x-drag.p.x;p.z+=drag.before.z-drag.p.z}
+  let p=ground()
+  if(drag.unit){
+   const c=Math.cos(angles.y),s=Math.sin(angles.y)
+   p={x:drag.before.x+(dx*c+dy*s)*drag.unit,z:drag.before.z+(dy*c-dx*s)*drag.unit}
+  }else if(!p||!drag.p)return
+  else {p.x+=drag.before.x-drag.p.x;p.z+=drag.before.z-drag.p.z}
   if(!safe(drag.r,p)||Math.max(Math.abs(p.x),Math.abs(p.z))>299)return
   apply(drag.r,p);drag.moved=true
  }
@@ -457,12 +502,18 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   drag=null;refresh()
  }
  ui.onlostpointercapture=()=>{if(drag)endDrag()}
- remove.onclick=()=>{if(!selected)return;const before=stateOf(selected);apply(selected,null);record(selected,before);selected=null;refresh()}
+ remove.onclick=()=>{if(!selected||selected.parcel||busy||drag)return;const before=stateOf(selected);apply(selected,null);record(selected,before);selected=null;refresh()}
  redo.onclick=()=>{if(future.length)rewind(false)}
  undo.onclick=()=>{if(history.length)rewind()}
  reset.onclick=()=>{
   cam.position.copy(origin);cam.quaternion.copy(rotation)
   angles.setFromQuaternion(rotation,'YXZ');cam.position.y+=1.6;angles.x=Math.min(-.28,angles.x-.18);cam.quaternion.setFromEuler(angles)
+ }
+ overhead.onclick=()=>{
+  if(drag||busy)return
+  const target=selected?.o||cam.position
+  cam.position.set(target.x,surfaceY(target.x,target.z)+26,target.z)
+  angles.set(-Math.PI/2,0,0,'YXZ');cam.quaternion.setFromEuler(angles);cam.updateMatrixWorld()
  }
  function finish(keepDraft=false){
   cam.position.copy(origin);cam.quaternion.copy(rotation);cam.updateMatrixWorld()
@@ -552,7 +603,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(!window.labEditing)return
   e.stopImmediatePropagation()
   if(type==='keyup'){keys.delete(e.code);return}
-  if(e.target===search&&e.code!=='Escape')return
+  if((e.target===search||e.target===selectionLayer)&&e.code!=='Escape')return
   if(busy||drag)return
   if(e.code==='KeyS'&&(e.metaKey||e.ctrlKey)){e.preventDefault();save.click();return}
   if(e.code.startsWith('Arrow'))e.preventDefault()
@@ -584,4 +635,62 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam)
  }
  return open
+}
+
+// Drape finishes on the walking surface, never up an adjacent stoop.
+// UVs stay in world units when a patch is stretched or moved.
+function addGroundPatch(source){
+ const o={...source,editScale:1,editAngle:0}
+ const m=new THREE.Group(),bounds=new THREE.Box3()
+ const r={o,items:[{m}],bounds,hidden:false,ground:true}
+ const turf=['grass','backyard'].includes(o.finish)
+ const material=turf?grassWorldMat():sidewalkMat.clone()
+ if(o.finish!=='grass'&&o.finish!=='sidewalk')material.color.set(({backyard:0xb4d59b,lot:0xeec88f,gravel:0xb1b3b5})[o.finish])
+ material.side=THREE.DoubleSide
+ const trim=sidewalkMat.clone()
+ if(o.finish==='sidewalk')trim.color.set(0x9f998e)
+ function patch(w,d,mat,lift){
+  const geometry=new THREE.PlaneGeometry(w,d,Math.ceil(w/.48),Math.ceil(d/.48)).rotateX(-Math.PI/2)
+  const mesh=new THREE.Mesh(geometry,mat)
+  mesh.userData.lift=lift
+  mesh.renderOrder=mat===trim?2:1
+  m.add(mesh)
+  return mesh
+ }
+ function layout(){
+  while(m.children.length){const child=m.children[0];m.remove(child);child.geometry.dispose()}
+  const {w,d}=o
+  patch(w,d,material,.009)
+  if(o.finish==='sidewalk'){
+   const along=w>=d,n=Math.max(1,Math.round(Math.max(w,d)/1.65))
+   for(let i=1;i<n;i++){
+    const line=patch(along?.022:w,along?d:.022,trim,.014)
+    line.position[along?'x':'z']=(i/n-.5)*(along?w:d)
+   }
+  }else if(o.finish==='backyard'){
+   const n=Math.floor(d/.85)
+   for(let i=0;i<n;i++){
+    const slab=patch(Math.min(.77,w*.74),.61,trim,.017)
+    slab.position.z=(i-(n-1)/2)*.85
+   }
+  }
+ }
+ r.move=p=>{
+  const resize=p.w!==undefined&&(p.w!==o.w||p.d!==o.d)
+  Object.assign(o,p)
+  if(resize||!m.children.length)layout()
+  m.position.set(o.x,0,o.z)
+  for(const mesh of m.children){
+   const geo=mesh.geometry,{position:v,uv}=geo.attributes
+   for(let i=0;i<v.count;i++){
+    const x=o.x+mesh.position.x+v.getX(i),z=o.z+mesh.position.z+v.getZ(i)
+    v.setY(i,surfaceY(x,z,true)+mesh.userData.lift)
+    uv.setXY(i,x/3,z/3)
+   }
+   v.needsUpdate=uv.needsUpdate=true
+   geo.computeBoundingBox();geo.computeBoundingSphere()
+  }
+  m.updateMatrixWorld(true);bounds.setFromObject(m)
+ }
+ r.move(o);editableObjects.set(o.id,r);scene.add(m)
 }
