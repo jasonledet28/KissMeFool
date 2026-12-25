@@ -9037,6 +9037,7 @@ body.opening #introBox{top:var(--ui-top)!important;width:min(480px,var(--ui-widt
     if(I.ftueOn()&&['hang','controls','problem','first','gum'].includes(I.stage)){const c=document.createElement('button');c.className='go';c.textContent='Collect '+N_GUM+' gum';
       c.onclick=()=>{tasksPanel.style.display='none';I.collectAll()};tb.appendChild(c)}
     tb.appendChild(document.createElement('span'));if(globalThis.P2)P2.testButtons(tb);tb.lastChild.remove();
+    coffeeCorner.review(panel,tb);
     panel.appendChild(tg);panel.appendChild(tb);
     if(I.ftueOn()){const g=document.createElement('h3');g.textContent='FTUE';panel.appendChild(g);
       const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='First-time experience';
