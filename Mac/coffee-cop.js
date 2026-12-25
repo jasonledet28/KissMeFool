@@ -48,44 +48,76 @@ const coffeeCorner=(()=>{
     path('M116 104H138',null,7)
     badge(80,138,1.68)
   }
+  function cupHead(t,look,duck){
+    // Steam rises out of the exposed half of the cup, clear of the visor.
+    for(let i=0;i<2;i++){
+      const a=(t*.58+i*.49)%1;
+      ctx.save();ctx.globalAlpha=.92*Math.sin(Math.PI*a);
+      local(9+i*19+5*a,-82-32*a,.12*Math.sin(t*3+i),()=>{
+        path('M0 0C14 -10 -10 -15 1 -28',null,6*(1-.38*a),milk);
+      });
+      ctx.restore();
+    }
+    path('M-51 -78L-41 -10Q-40 -3 -31 -1Q0 6 34 -2Q41 -4 42 -11L51 -78Z',milk,4.6);
+    path('M-41 -16Q1 -6 42 -17L41 -10Q40 -4 34 -3Q1 6 -34 -3Q-40 -5 -41 -16Z',blue,2.6);
+    path('M-29 -9Q-17 -6 -8 -6',null,2.1,milk);
+    const blink=1-ramp(Math.min(Math.abs(t-3.15),Math.abs(t-4.94)),0,.094);
+    local(-4+21*look,-46+duck*3,0,()=>{
+      for(const x of [-14,14])oval(x,0,5.2,9.2-8*blink);
+      path('M-21 19Q-9 7 0 14Q9 7 21 18Q15 24 1 20Q-12 25 -21 19Z',ink,1.6);
+    });
+    // Rolled paper lip, coffee surface and a pair of reflected highlights.
+    oval(0,-78,55,14,milk,4.6);
+    oval(0,-78,45,8.5,'#794329',2.7);
+    path('M14 -81Q25 -81 31 -79M36 -78L37 -77',null,2.4,'#f9cd83');
+    local(-34,-92,-.29-.045*look+.06*duck,()=>{
+      path('M-30 10Q-46 -6 -32 -14L-9 -24Q-2 -28 6 -25L34 -15Q44 -9 32 10Z',navy,5);
+      path('M-30 4Q-3 -1 31 4L30 13H-28Z',blue,3);
+      path('M-29 12Q2 7 32 11Q39 13 33 17Q12 25 -28 16Z',ink,3);
+      path('M-25 -10L-12 -16',null,2.1,blue);
+      badge(3,-7,.64);
+      oval(-24,9,2,2,gold);oval(26,9,2,2,gold);
+    });
+  }
   function drawCop(t){
-    const lean=outside(t),glance=ramp(t,2.58,3.68)*(1-ramp(t,5.14,5.56));
-    const bob=Math.sin(t*2.2)*.8;
-    local(0,bob,0,()=>{
-      if(lean>0){
-        local(122,174+32*(1-lean),-.15*lean,()=>{
-          for(const side of [-1,1]){
-            const x=side*19,y=110+side*10*Math.sin(lean*Math.PI*2)
-            path('M'+x+' 47 L'+x+' '+y,null,14);
-            local(x,y,0,()=>castShoe(ctx,milk,ink,8,.68,2))
-          }
-          rect(-26,41,66,23,4,ink);
-          path('M-27 40Q-27 -5 7 -5Q42 0 48 38L40 58L-22 52Z',navy);
-          badge(2,28,.64);
-          local(-4,-7+Math.sin(t*1.8)*1.5,.24*glance,()=>{
-            for(let i=0;i<2;i++){
-              const a=(t*.68+i*.5)%1;
-              ctx.globalAlpha=.94*Math.sin(Math.PI*a);
-              local(-18+i*27,-111-28*a,0,()=>path('M0 0C13 -10 -11 -13 1 -26',null,6,milk));
-              ctx.globalAlpha=1;
-            }
-            path('M-49 -76L-39 -4Q-4 11 38 -3L49 -75Z',milk,7);
-            path('M-41 -20Q0 -11 41 -20L39 -4Q0 8 -39 -4Z',blue,3);
-            path('M-32 -12L-22 -11M-12 -9L-1 -9M10 -9L21 -11M28 -12L34 -13',null,3,gold);
-            local(24*glance-7,-49,0,()=>{
-              const eye=Math.abs(t-4.95)<.09?2:10;
-              oval(-16,0,6,eye);oval(14,0,6,eye);
-              path('M-17 22Q-10 10 0 16Q9 10 17 21Q8 25 0 21Q-8 26 -17 22',ink,3);
-            });
-            rect(-55,-85,110,14,6,milk,5);
-            path('M-46 -85Q-73 -109 -40 -116L1 -129L44 -116Q66 -109 44 -85Z',navy);
-            path('M-44 -87Q0 -92 47 -87Q60 -72 28 -71L-30 -73Z',ink,4);
-            badge(0,-105,.88);
+    const out=outside(t);
+    if(!out)return;
+    const look=ramp(t,2.75,3.64)*(1-ramp(t,5.04,5.54));
+    const duck=1-out,step=Math.sin(out*Math.PI),breath=Math.sin(t*2.65);
+    const x=122-6*duck+3*look,y=149+17*duck-3*step+1.1*breath;
+    // Keep both soles on their own baseline while the shoulders shift.
+    for(const side of [-1,1]){
+      const footX=122+side*(21-4*duck),lift=side<0?9*step:0;
+      const leg='M'+(x+side*18)+' '+(y+66)+' Q'+(footX+step*9)+' 249 '+footX+' '+(277-lift);
+      path(leg,null,15);path(leg,null,6.4,navy);
+      local(footX,294-lift,side<0?-.16*step:0,()=>{
+        if(side<0)ctx.scale(-1,1);
+        castShoe(ctx,milk,ink,0,.94,side<0?0:1);
+      });
+    }
+    local(x,y,0,()=>{
+      const reach=step*.56;
+      for(const side of [-1,1]){
+        local(side*30,15,-side*(.4+(side<0?reach:.08*look)),()=>{
+          path('M0 13L0 50',null,13);
+          local(0,53,0,()=>{
+            ctx.scale(-side,1);
+            hand(0,0,0);
           });
-          path('M32 17L10 40',null,15);
-          hand(9,42,.38);
+          path('M-11 4Q-6 -7 4 -6Q14 -6 14 8L14 24L-12 24Z',blue,4.6);
+          path('M-10 17L12 17',null,2.4);
         });
       }
+      path('M-36 56H36L37 78L4 78L0 71L-4 78H-37Z',ink,4);
+      path('M-38 61Q-38 14 -27 6Q0 -5 27 6Q38 14 38 61Q0 65 -38 61Z',navy,4.6);
+      path('M-19 4L-9 22L0 13L10 22L19 4',blue,3.1);
+      path('M0 15V56M-29 31H-9V44L-19 48L-29 44Z',null,2.3);
+      path('M-28 32L-19 37L-10 32',null,1.9);
+      for(const h of [29,43])oval(4,h,1.9,1.9,milk);
+      badge(21,34,.66);
+      path('M-37 55Q0 59 37 55V65Q0 69 -37 65Z',ink,3);
+      rect(-8,55,16,12,2,gold,2.7);rect(-3,59,6,4,1,ink,0);
+      local(-2+3*look,-2+1.3*breath,-.065+.18*look-.11*duck,()=>cupHead(t,look,duck));
     });
   }
   // Approach from the left sidewalk, cross behind the rear bumper, then
@@ -164,10 +196,12 @@ const coffeeCorner=(()=>{
     ctx.restore();
   }
   // Foot-based pivots keep the art registered with the street and hatch shadows.
-  function card(name,w,h,cx,foot,unit,span){
-    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  function card(name,w,h,cx,foot,unit,span,resolution=1){
+    const canvas=document.createElement('canvas');canvas.width=w*resolution;canvas.height=h*resolution;
     const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-    map.generateMipmaps=false;map.minFilter=THREE.LinearFilter;
+    map.generateMipmaps=resolution>1;
+    map.minFilter=resolution>1?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;
+    canvas.getContext('2d').scale(resolution,resolution);
     const geo=new THREE.PlaneGeometry(w*unit,h*unit).translate((w/2-cx)*unit,(foot-h/2)*unit,0);
     const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map,alphaTest:.3}));
     m.name=name;m.userData.seeFlat=true;m.rotation.y=-Math.PI/2;
@@ -201,7 +235,7 @@ const coffeeCorner=(()=>{
     if(t< -1.65)return;
     if(t>=8){if(patrol)stop();return}
     if(!cop){
-      cop=card('Coffee Cop',240,310,122,294,.00505);
+      cop=card('Coffee Cop',240,310,122,294,.00505,.47,2);
       door=card('Patrol door',164,214,5,209,.0051);
       door.material.side=THREE.DoubleSide;
       redraw(door,drawDoor,0);
@@ -227,14 +261,14 @@ const coffeeCorner=(()=>{
     cop.position.copy(car.position);
     cop.position.x-=.25;
     cop.position.z+=design.W/2.8-.39+1.24*out;
-    cop.position.y+=.04*Math.sin(out*Math.PI);
+    cop.position.y=surfaceY(cop.position.x,cop.position.z)+.008;
     const route=kidRoute(t);
     kid.visible=streetPresence(kid,ramp(t,-.76,-.23)*(1-ramp(t,7.13,7.93)));
     if(kid.visible)placeOnStreet(kid,route.x,route.z);
     const tick=Math.floor(t*18);
     if(tick===lastFrame)return;
     lastFrame=tick;
-    redraw(cop,drawCop,t);
+    if(cop.visible)redraw(cop,drawCop,t);
     if(kid.visible)redraw(kid,drawKid,t);
     if(t>=tagStart&&!paint){
       paint=card('Street crown',256,256,128,128,.0038);
