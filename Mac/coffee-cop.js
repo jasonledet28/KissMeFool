@@ -84,7 +84,7 @@ const coffeeCorner=(()=>{
     if(!out)return;
     const look=ramp(t,2.75,3.64)*(1-ramp(t,5.04,5.54));
     const duck=1-out,step=Math.sin(out*Math.PI),breath=Math.sin(t*2.65);
-    const x=122-6*duck+3*look,y=149+17*duck-3*step+1.1*breath;
+    const x=122-6*duck+3*look,y=149+42*(1-ramp(out,0,.34))+17*duck-3*step+1.1*breath;
     // Keep both soles on their own baseline while the shoulders shift.
     for(const side of [-1,1]){
       const footX=122+side*(21-4*duck),lift=side<0?9*step:0;
