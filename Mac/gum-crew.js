@@ -24,7 +24,7 @@ function drawGus(g,{time,back,feet,step,jump,talk,weight,load,raise=0,playing}){
  local(0,bob,0,()=>{
   path('M-47 -154Q-71 -149 -74 -121L-84 -83L-55 -75L-38 -124M47 -154Q72 -148 76 -115L81 -99L55 -87L36 -131',mint,5)
   path('M-83 -91L-57 -85M56 -98L76 -108',null,2.5)
-  local(-72,-73+step*4,.22,()=>{g.scale(1.2,1.2);path(approvedPalm,paper,3.8)})
+  local(-72,-73+step*4,.22,()=>{g.scale(back?-1.2:1.2,1.2);path(approvedPalm,paper,3.8);path(approvedPalmFolds,null,1.9)})
   path('M-33 -166Q-49 -157 -51 -131L-54 -72Q-32 -56 53 -68L49 -134Q46 -158 25 -165Z',mint,6)
   path('M-53 -83Q0 -76 53 -82L54 -68Q8 -59 -54 -70Z',navy,4)
   for(const s of [-1,1])path('M'+s*30+' -157L'+s*39+' -89',null,10,navy)
@@ -70,7 +70,7 @@ function drawGus(g,{time,back,feet,step,jump,talk,weight,load,raise=0,playing}){
    path('M20 -28H30V-2H20Z',gold,3)
    path('M41 -26H51V-5H41Z',raise?pink:mint,3)
    dot(0,-15,5,pink,2)
-   g.scale(1.25,1.25);path(approvedKingGrip,paper,3.5);path(approvedKingFingers,null,1.75)
+   g.scale(back?-1.25:1.25,1.25);path(approvedKingGrip,paper,3.5);path(approvedKingFingers,null,1.75)
   })
  })
  g.restore()

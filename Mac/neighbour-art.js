@@ -58,7 +58,7 @@ function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,d
  function palm(x,z,angle,side){
   local(x,z,angle,()=>{
    g.scale((back?side:-side)*1.13,1.13)
-   line(approvedPalm,paper,3.4)
+   line(approvedPalm,paper,3.4);line(approvedPalmFolds,null,1.7)
   })
  }
  function stack(){
@@ -216,7 +216,7 @@ function drawJo(g,{time,back,feet,step,jump,talk,weight,raise,dribble,playing,do
   limb('M32 '+(-148+bob)+'L'+ex+' '+ey+'L'+x+' '+y)
   local(x,y,Math.atan2(ey-y,ex-x)+Math.PI/2+(shoot?-.22:0),()=>{
    g.scale(back?1.16:-1.16,1.16)
-   line(approvedPalm, paper,3.4)
+   line(approvedPalm,paper,3.4);line(approvedPalmFolds,null,1.7)
   })
   g.restore()
  }

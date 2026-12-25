@@ -4,7 +4,7 @@ const studyNames=['Mountain','Ghost','TV','Cap Bird','Basketball Mouse','Curly B
 const studyDefaults=[1,2,2,2,2,2,2,2,2,2]
 // Retain the positional API used by the live rig. All levels use its master.
 function studyPalm(_round,filled){
- return filled?G(P(palmPath+'Z',1.6,black),0,0,0,.73):P(palmPath,3.4,white)
+ return filled?G(P(palmPath+'Z',1.6,black),0,0,0,.73):P(palmPath,3.4,white)+P(palmFolds,2)
 }
 function studyArt(index,level,model=null){
  const shape=d=>P(d,4.4,white),solid=d=>P(d,2.5,black)
@@ -67,7 +67,7 @@ function studyArt(index,level,model=null){
   const side=j<0?'left':'right'
   const limb=P(line,level<=3?13:4.8)+(level<=3?P(line,5,'none',white):'')
   const hand=kit.palm()
-  return layer('arm_'+side,limb+G(hand,x,y)+(level<=3&&sleeve?shape(sleeve):''))
+  return layer('arm_'+side,limb+G(hand,x,y,0,-1,1)+(level<=3&&sleeve?shape(sleeve):''))
   })
  }
  if(n===0){

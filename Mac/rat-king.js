@@ -52,7 +52,7 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
   const hand=(side)=>at(side*58,-55,side*(-.40-jump*.86)+.34*swing,()=>{
    path('M-14 3Q-21 38 -11 65L9 66Q17 39 13 4Z',fur)
    at(0,65,-swing*.17,()=>{
-    g.scale(-side*1.34,1.34);path(approvedPalm,fur,3.25)
+    g.scale((back?side:-side)*1.34,1.34);path(approvedPalm,fur,3.25);path(approvedPalmFolds,null,1.65)
    })
    path('M-21 -1Q-8 -20 12 -10Q21 0 21 24L-19 25Z',shirt)
    path('M-5 4c-4 3 3 5 -2 9',null,3.6,cream)
@@ -69,7 +69,7 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
      path('M-6 -14L-4 30H4L6 -14Z','#938580',3.2)
      dot(0,-20,11,'#ae9c90',3.7)
      path('M-10 -21Q0 -25 10 -21',null,2.3)
-     g.scale(1.08,1.08)
+     g.scale(-1.08,1.08)
      path(approvedKingGrip,fur,3.7);path(approvedKingFingers,null,2)
     })
    })

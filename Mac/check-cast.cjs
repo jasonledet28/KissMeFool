@@ -3,14 +3,14 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync(file,'utf8')
 const first=file=>read(file).split('<script>')[1].split('</script>')[0]
-const {rig,defaults,residents,shoe,E,P,black,white,palmPath,gripPath,gripFolds,studyArt,partFamily}=Function(
+const {rig,defaults,residents,shoe,E,P,black,white,palmPath,palmFolds,gripPath,gripFolds,studyArt,partFamily}=Function(
  first('Animation-Lab.html')+'\n'+read('Mac/study-art.js')+'\n'+read('Mac/residents.js')+
- ';return {rig,defaults,residents,shoe,E,P,black,white,palmPath,gripPath,gripFolds,studyArt,partFamily}')()
+ ';return {rig,defaults,residents,shoe,E,P,black,white,palmPath,palmFolds,gripPath,gripFolds,studyArt,partFamily}')()
 const shapes=s=>s.replace(/<\/?g\b[^>]*>/g,'').replace(/stroke-width="[^"]*"/g,'')
 const shoes=new Set([0,1,2,3,4].map(v=>shapes(shoe(v,1))))
 const approvedHands={
  mice:[P(palmPath+'Z',1.7,black),P(gripPath,1.6,black)].map(shapes),
- people:[P(palmPath,3.4,white),P(gripPath,4,white)+P(gripFolds,2)].map(shapes)
+ people:[P(palmPath,3.4,white)+P(palmFolds,2),P(gripPath,3.6,white)+P(gripFolds,2)].map(shapes)
 }
 const groups=new Set()
 let poses=0,count=0
@@ -20,14 +20,27 @@ for(const [resident,name] of residents.names.entries()){
  assert.equal(family==='mice',resident>=33,name)
  const handsForGroup=family==='mice'?approvedHands.mice:approvedHands.people
  for(let dir=0;dir<8;dir++)for(const act of ['Rest','Walk','Talk','Bicycle','Scooter','Wave','Run','Skateboard']){
-  const {parts}=rig({...defaults,who,resident,dir,act},.3,false,true)
+  const {parts}=rig({...defaults,who,resident,dir,act},.3,false,act==='Rest')
   poses++
   const label=[name,dir,act].join(' ')
   const hands=parts.filter(a=>a.kind==='hand'),feet=parts.filter(a=>a.kind==='foot')
   assert.equal(feet.length,2,label)
   assert.equal(hands.length,[1,4].includes(who)?0:2,label)
   for(const a of feet)assert(resident>=33?shapes(a.art)===shapes(E(3,-6,14,7)):shoes.has(shapes(a.art)),label+' '+a.id)
-  for(const a of hands)assert(handsForGroup.includes(shapes(a.art)),label+' '+a.id)
+  for(const a of hands){
+   const j=a.id==='hand_right'?1:-1,v=Math.min(dir,8-dir)
+   const gripping=act==='Bicycle'||act==='Scooter'
+   assert.equal(shapes(a.art),handsForGroup[+gripping],label+' '+a.id)
+   const wrist=Number([...a.art.matchAll(/scale\(([-.0-9]+)/g)][1][1])
+   assert.equal(Math.sign(wrist)*(gripping?-1:1),v===2?1:v>2?j:-j,label+' thumb '+a.id)
+   if(gripping&&v!==2){
+    const offset=v===1||v===3?.68:0
+    const span=offset?19:40
+    const width=(act==='Bicycle'?78:64)*offset+j*span
+    const height=act==='Bicycle'?-186:who===3?-80:-123
+    assert(Math.abs(a.x-width*a.y/height)<.01,label+' bar '+a.id)
+   }
+  }
   count+=hands.length+feet.length
  }
 }
@@ -38,6 +51,25 @@ const {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,disti
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock)))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
+// Pre-208 layer sizes differ. Migrate untouched poses, preserve edited ones.
+const previousHandData=require('./ink-hands-207.json')
+const priorCast=structuredClone(templates)
+for(const [name,views] of Object.entries(previousHandData.changes)){
+ for(const [view,changes] of Object.entries(views)){
+  for(const [id,k,px,py,w,h] of changes){
+   assert.equal(retiredParts[k].url,previousHandData.stock[k].url)
+   Object.assign(priorCast[name][view].find(l=>l.id===id),{k,px,py,w,h})
+  }
+ }
+}
+const edited=structuredClone(priorCast['Basketball Mouse · Ink'])
+const wrist=edited.front.find(l=>l.id==='hand_right')
+wrist.x+=3
+const keep={cast:{'Basketball Mouse · Ink':edited},custom:{},mouseNoseVersion:1}
+upgradeParts(keep)
+assert(keep.cast['Basketball Mouse · Ink'].front.includes(wrist))
+upgradeParts({cast:priorCast,custom:{},mouseNoseVersion:1})
+assert.deepEqual(priorCast,templates)
 const state={cast:structuredClone(originalParts),custom:{},name:'Curly Boy'}
 upgradeParts(state)
 assert.deepEqual(new Set(Object.keys(state.cast)),new Set(Object.keys(templates)))

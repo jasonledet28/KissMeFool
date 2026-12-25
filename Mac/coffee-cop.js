@@ -29,7 +29,7 @@ const coffeeCorner=(()=>{
     local(x,y,r,()=>{
       ctx.scale(1.32,1.32);
       path(grip?approvedKingGrip:approvedPalm,milk,3.6);
-      if(grip)path(approvedKingFingers,null,1.8);
+      path(grip?approvedKingFingers:approvedPalmFolds,null,1.8);
     });
   }
   function badge(x,y,size){

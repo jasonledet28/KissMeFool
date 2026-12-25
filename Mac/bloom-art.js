@@ -49,12 +49,12 @@ function drawBloom(g,{time=0,curbAct=null,back=false,feet=null,hop=0,bend=0,walk
         path('M-14 16L14 16Q32 52 16 53Q-1 57 -18 53Q-29 50 -14 16Z',ink,4);
         dot(-3,14,3.5,3.5,gold,2);dot(4,14,3.5,3.5,gold,2);
         flower(0,36,.65);g.restore();
-        g.rotate(Math.PI);
+        g.rotate(Math.PI);g.scale(back?1:-1,1);
         path(approvedKingGrip,milk,3.8);path(approvedKingFingers,null,2.3);
       }else{
         g.rotate(-.2-greeting*(.42+.22*Math.sin(time*12)));
-        g.scale(-1.15,1.1);
-        path(approvedPalm,milk,3.8);
+        g.scale(back?1.15:-1.15,1.1);
+        path(approvedPalm,milk,3.8);path(approvedPalmFolds,null,1.9);
       }
       g.restore();
     }

@@ -32,11 +32,11 @@ dialogue=Path('Mac/dialogue-shared.js').read_text().replace('/*DIALOGUE_BOOK*/nu
 patch('/*DIALOGUE_SHARED*/',dialogue)
 def handPath(name):
     return re.search(r"^const "+name+r"='([^']+)'",lab,re.M).group(1)
-palm=handPath('palmPath')
+palm=[handPath('palmPath'),handPath('palmFolds')]
 grip=[handPath('gripPath'),handPath('gripFolds')]
 king='const [approvedKingGrip,approvedKingFingers]='+json.dumps(grip)+';\n'+Path('Mac/rat-king.js').read_text()
 footwear=lab[lab.index('function sharedSneaker('):lab.index('const shoe=')]+Path('Mac/shared-footwear.js').read_text()+'\n'
-patch('/*BLOOM_SCENE*/',footwear+'const approvedPalm='+json.dumps(palm)+';\n'+Path('Mac/bloom-art.js').read_text()+'\n'+Path('Mac/bloom-hud.js').read_text()+'\n'+Path('Mac/crossing.js').read_text()+'\nglobalThis.BLOOM=BLOOM;\n'+king+'\n'+Path('Mac/neighbour-art.js').read_text()+'\n'+Path('Mac/neighbours.js').read_text())
+patch('/*BLOOM_SCENE*/',footwear+'const [approvedPalm,approvedPalmFolds]='+json.dumps(palm)+';\n'+Path('Mac/bloom-art.js').read_text()+'\n'+Path('Mac/bloom-hud.js').read_text()+'\n'+Path('Mac/crossing.js').read_text()+'\nglobalThis.BLOOM=BLOOM;\n'+king+'\n'+Path('Mac/neighbour-art.js').read_text()+'\n'+Path('Mac/neighbours.js').read_text())
 patch('null/*TRAFFIC_MODELS*/',Path('Mac/street-art.js').read_text().split(' const fleet=',1)[1].splitlines()[0])
 patch('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','three.min.js')
 patch('questTalk(t.key)||talkLine(t.key)','window.labLine?.(t.key)||questTalk(t.key)||talkLine(t.key)')

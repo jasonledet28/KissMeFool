@@ -30,9 +30,10 @@ button.revert:hover{background:#c1e1ce}
 const clips={Idle:3,Blink:1.5,'Look around':3,Walk:1,Run:.5,Jump:1.5,Wave:2,Talk:1.5,Happy:1.5,Sad:3,Excited:1,Surprised:2,Dance:2,Sit:3,Sleep:4,Skateboard:2,Scooter:1.5,Bicycle:1}
 const defaults={who:0,dir:2,act:'Run',fps:24,speed:100,stride:100,bounce:100,tilt:100,ink:100,heel:15,toe:33,lift:100}
 const {sin,cos,PI,abs,pow,max,min,sqrt}=Math,T=PI*2,clamp=x=>max(0,min(x,1)),ease=x=>clamp(x)**2*(3-2*clamp(x)),pulse=(x,a,b,c,d)=>ease((x-a)/(b-a))*(1-ease((x-c)/(d-c))),R=x=>+x.toFixed(2)
-const palmPath='M-4.7 -4C-10 -3 -11 7 -7 12C-3 18 8 15 8 6C15 7 16 -2 9 -3Q7 -3 4.7 -5'
-const gripPath='M-5 -8C-3 -11 0 -11 2 -9C7 -12 11 -6 11 0C11 7 6 11 0 11C-7 11 -11 6 -11 0Q-11 -9 -5 -8Z'
-const gripFolds='M-5 -8Q-4 -5 -4 -1M2 -9Q3 -6 3 -2'
+const palmPath='M-4.7 -4 C-5 -1 -9 1 -9 7 C-9 11 -6.8 14 -4.6 12 Q-2.3 16.8 .7 13 Q5.5 15 6 9 L6 6 C9 10 14 6 11 2 Q10 0 7 -2 L4.7 -5'
+const palmFolds='M-4.6 12 Q-5.6 10 -5 7 M.7 13 Q-.7 11 -.3 7.5'
+const gripPath='M-9 -3 C-10 -9 -6 -12 -2 -9 Q2 -12 5 -8 C10 -9 12 -3 10 2 Q9 10 2 10 C-4 11 -10 8 -10 2 Q-12 -1 -9 -3Z'
+const gripFolds='M-2 -9 Q-3 -6 -2 -3 M5 -8 Q4 -5 5 -2 M-9 -3 C-6 -5 1 -4 0 0 Q0 3 -5 3'
 const black='#241d17',white='#fff9ea',gold='#ffc83d',blue='#81aac1',orange='#f36428'
 const P=(d,w=4.6,f='none',ink=black)=>'<path d="'+d+'" fill="'+f+'" stroke="'+ink+'" stroke-width="'+w+'"/>',E=(x,y,rx,ry,f=black,w=0,c=black)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke-width="'+w+'" stroke="'+c+'"/>',G=(s,x=0,y=0,r=0,sx=1,sy=sx)=>'<g transform="translate('+R(x)+' '+R(y)+') rotate('+R(r)+') scale('+R(sx)+' '+R(sy)+')">'+s+'</g>'
 function sharedSneaker(v,P,E,white){
@@ -90,14 +91,14 @@ function castInk(art,kind){
 // Keep group defaults independent of scale, costume and wrist animation.
 const standardParts={
  palm:()=>studyPalm(false,false),
- grip:()=>P(gripPath,4,white)+P(gripFolds,2),
+ grip:()=>P(gripPath,3.6,white)+P(gripFolds,2),
  foot:shoe
 }
 const partSets={
  people:{...standardParts},
  characters:{...standardParts},
  mice:{
-  palm:()=>G(P(palmPath+'Z',1.7,black),0,0,0,-.66,.66),
+  palm:()=>G(P(palmPath+'Z',1.7,black),0,0,0,.66,.66),
   grip:()=>G(P(gripPath,1.6,black),0,0,0,.6),
   foot:()=>E(3,-6,14,7)
  }
@@ -111,6 +112,10 @@ function rig(config,time,show=false,still=false,previewKit=null){
 const {who:i,act:A,dir}=config,v=dir>4?8-dir:dir,side=dir>4?-1:1,back=v>2,pr=v===2,diag=v===1||v===3
 const citizen=config.resident,custom=Number.isInteger(citizen)&&citizen<33&&residents.original[citizen]===undefined
 const kit=previewKit??partSets[partFamily(i,citizen)]
+// The open palm points +x and the curled thumb points -x in local space.
+ // Mirror before the wrist rotation. The outer pose mirrors the whole left view.
+ const thumb=j=>pr?1:back?j:-j
+ const hold=j=>G(kit.grip(),0,0,0,-thumb(j),1)
 const costume=i===3&&citizen>=33?residents.mouse(citizen,v):null
 const kid=i>=5,n=i-5,unit=kid?[.76,.72,.74,.76,.76][n]:1
 let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/100,k=config.stride/100,lean=config.tilt/100
@@ -160,6 +165,8 @@ function part(id,kind,art,X,Y,parent='',angle=0){
 let bodyPos=(X,Y)=>[x+X*cos(rot*PI/180)-Y*sin(rot*PI/180),y+X*sin(rot*PI/180)+Y*cos(rot*PI/180)]
 function local(id,kind,art,X,Y,angle=0){let [a,b]=bodyPos(X,Y);part(id,kind,art,a,b,'body',rot+angle)}
 const facing=[0,.72,1,.72,0][v],depth=[1,.65,0,-.65,-1][v],separation=pr?7:hipW*(diag?.87:1)
+// Keep a mouse rider's grip below the muzzle in every view.
+const scooterY=mouse?-80:pr?-150:-123
 const cyclePaint=['#419e95','#729ac3','#e6a622','#ce6551'][(citizen??i)%4]
 if(ride){
  const wheel=(X,r)=>G(E(0,0,r,r,white,5)+G(P('M-'+r+' 0H'+r+' M0 -'+r+'V'+r,2),0,0,360*u)+E(0,0,3,3),X,-r)
@@ -172,13 +179,17 @@ if(ride){
  else if(board)vehicle=wheel(-45,7)+wheel(45,7)+P('M-78 -23 Q-74 -14 -59 -14 L57 -14 Q72 -13 79 -24',8)+P('M-74 -22 Q-70 -17 -58 -17H59 Q71 -17 76 -23',3,gold,gold)
  else {
   // Both profiles share this stack before mirroring. Keep the deck at shoe depth.
-  const split=pr&&(kid||mouse),stem=' L80 -150 L66 -150',grip=P('M63 -150H87',9)
+  const split=pr&&(kid||mouse),stem=' L80 '+scooterY+' H66',grip=P('M63 '+scooterY+'H87',9)
   vehicle=wheel(-53,9)+wheel(62,9)+P('M-55 -12L48 -12 L64 -10'+(split?'':stem),6)+(split?'':grip)+P('M-49 -15H42',4,'none',blue)
   if(split)frontVehicle=P('M64 -10'+stem,6)+grip
  }
 }
 // Foreshorten the cycle in oblique views and put the handlebar across the front.
 const axle=diag?.68:pr?1:0,barWidth=pr?0:diag?19:40
+// Anchor both rigs to the projected bar, including foreshortened views.
+const barPoint=(j,near)=>bike
+ ?[(pr?(near?70:81):78*axle+j*barWidth)*cycleScale,(pr?-133:-186)*cycleScale]
+ :[pr?(near?63:73):64*axle+j*barWidth,scooterY]
 if(ride&&!pr){
  if(bike){
   const wheel=X=>G(E(0,-38,diag?26:6,37,'none',5)+P('M0 -70V-6',2.7)+E(0,-38,4,4),X,0)
@@ -188,7 +199,7 @@ if(ride&&!pr){
  }else{
   const span=diag?53:22
   vehicle=E(-span*.7,-7,6,6,white,4)+E(span*.7,-7,6,6,white,4)+P('M-'+span+' -20Q0 -10 '+span+' -20',8)+P('M-'+span+' -20Q0 -10 '+span+' -20',3,'none',board?gold:blue)
-  if(scoot)frontVehicle=G(P('M0 -15V-123M-'+barWidth+' -123H'+barWidth,6),64*axle,0)
+  if(scoot)frontVehicle=G(P('M0 -15V'+scooterY+'M-'+barWidth+' '+scooterY+'H'+barWidth,6),64*axle,0)
  }
 }
 let feet=[]
@@ -372,7 +383,7 @@ if(mouse){
    const out=pr?(near?1:-1):j,angle=raised*2.35
    dx=dx*(1-raised)+out*32*sin(angle);dy=27*cos(angle);curve=out*5
   }else if(bike||scoot){
-   const grip=bike?[(near?70:81)*cycleScale,-133*cycleScale]:[near?63:73,-150]
+   const grip=barPoint(j,near)
    const t=rot*PI/180,wx=grip[0]-x,wy=grip[1]-y
    dx=wx*cos(t)+wy*sin(t)-sx;dy=wy*cos(t)-wx*sin(t)-sy;curve=-3
   }else if(talk&&near){dx+=facing*(12+5*s);dy-=10+7*sin(3*p)}
@@ -383,7 +394,7 @@ if(mouse){
   const elbowY=dy*.52+(config.rope===j?8:0)+(run?9:bike||scoot?10:raised*9)
   local('arm_'+name,'arm',P('M0 0 Q'+R(dx*.5+curve)+' '+R(elbowY)+' '+R(dx)+' '+R(dy),5),sx,sy)
   const [wx,wy]=bodyPos(sx+dx,sy+dy)
-  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?kit.grip(j):G(mouseHand,0,0,0,pr?1:-j,1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
+  part('hand_'+name,'hand',(config.rope===j||bike||scoot)?hold(j):G(mouseHand,0,0,0,thumb(j),1),wx,wy,'arm_'+name,rot+(wave?raised*165:raised*120)*(pr?1:-j))
  }
  const nearSide=v===1?-1:1
  if(v!==0)arm(-nearSide)
@@ -449,7 +460,7 @@ if(kid){
    const r=a*PI/180,ux=j*(base.x-sw),uy=(base.y-shoulder)*shorten
    const wx=S[0]+ux*cos(r)-uy*sin(r),wy=S[1]+ux*sin(r)+uy*cos(r)
    part('arm_'+name,'arm',G(G(base.art,-sw,-shoulder),0,0,0,j,shorten),...S,'body',a)
-   part('hand_'+name,'hand',G(kit.palm(),0,0,0,j,1),wx,wy,'arm_'+name,a)
+   part('hand_'+name,'hand',G(kit.palm(),0,0,0,thumb(j),1),wx,wy,'arm_'+name,a)
    nodes.push([...S,(S[0]+wx)/2+j*3,(S[1]+wy)/2,wx,wy,wx,wy])
    return
   }
@@ -470,7 +481,7 @@ if(kid){
    else if(sit){dx+=facing*31;dy*=.79}
   }
   let wx=S[0]+dx,wy=S[1]+dy
-  if(bike||scoot){wx=bike?(near?70:81)*cycleScale:near?63:73;if(!pr)wx=bike?(78*axle+j*barWidth)*cycleScale:64*axle+j*barWidth;wy=bike?(pr?-133:-186)*cycleScale:pr?-150:-123;dx=wx-S[0];dy=wy-S[1]}
+  if(bike||scoot){[wx,wy]=barPoint(j,near);dx=wx-S[0];dy=wy-S[1]}
   const dist=Math.hypot(dx,dy)||1
   const bend=min(reach*.44,sqrt(max(0,reach**2-dist**2))*.5)
   let ex=dx*.5-facing*dy/dist*bend+j*abs(depth)*(elbow+raise*12)
@@ -532,7 +543,7 @@ if(kid){
    frontHands.push(()=>part('forearm_'+name,'arm',ink+edge,...S,'arm_'+name))
   }
   const gripping=bike||scoot
-  const hand=()=>part('hand_'+name,'hand',gripping?kit.grip(j):G(kit.palm(),0,0,0,j*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
+  const hand=()=>part('hand_'+name,'hand',gripping?hold(j):G(kit.palm(),0,0,0,thumb(j)*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
   if(frontal&&(raise>0||travel||talk||scoot||bike))frontHands.push(hand)
   else hand()
   nodes.push([...S,S[0]+ex,S[1]+ey,wx,wy,wx,wy])

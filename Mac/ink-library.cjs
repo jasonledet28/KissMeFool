@@ -5,6 +5,7 @@ const root=fs.mkdtempSync(os.tmpdir()+'/scribble-ink-')
 const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents,partFamily}')()
 // Keep 2.4 keys valid when the painter's order changes in a later build.
 const {prior,keys,old,v25}=require('./ink-compat.json')
+const hands207=require('./ink-hands-207.json')
 const templates={},stock={},all=[],images=new Map()
 const legacy=Function(fs.readFileSync('Character Parts.html','utf8').split('<script>')[1].split('</script>')[0]+';return Object.keys(originalParts)')()
 if(legacy.length!==64||legacy[20]!=='Curly Boy')throw Error('Review the legacy character mapping')
@@ -58,17 +59,29 @@ try{
   const [l,t,w,h]=bounds[file]
   if(!images.has(url)){
    const prev=keys[[cast[who]+' · Ink',key,layer.id]]
-   const k=prev&&(!old[prev]||old[prev].url===url)&&!stock[prev]?prev:'ink2-v4-'+who+'-'+viewKeys.indexOf(key)+'-'+layer.id.replaceAll('_','-')
+   let k=prev&&(!old[prev]||old[prev].url===url)&&!stock[prev]?prev:'ink2-v4-'+who+'-'+viewKeys.indexOf(key)+'-'+layer.id.replaceAll('_','-')
+   // Changed crops must not take over keys still used in custom projects.
+   if(hands207.stock[k])k='ink208-'+k
    images.set(url,k)
    stock[k]={variant:all[i].variant,name:'Shared Ink · '+name,kind:layer.kind,url}
   }
   Object.assign(layer,{k:images.get(url),px:(2*layer.x-l)/w,py:(2*layer.y-t)/h,w:w/2,h:h/2})
  }
  // Preserve custom saves without exposing legacy art to any stock browser.
- const fallback=Object.fromEntries(Object.entries(old).filter(([key])=>!stock[key]))
+ const fallback=Object.fromEntries(Object.entries({...old,...hands207.stock}).filter(([key])=>!stock[key]))
+ // Rebuild the previous neutral views from just the old hand placements.
+ const v207={}
+ for(const [name,views] of Object.entries(hands207.changes)){
+  v207[name]={}
+  for(const [view,changes] of Object.entries(views)){
+   const layers=v207[name][view]=structuredClone(templates[name][view])
+   for(const [id,k,px,py,w,h] of changes)
+    Object.assign(layers.find(l=>l.id===id),{k,px,py,w,h})
+  }
+ }
  const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
- fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}])))+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}])))+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
 }finally{fs.rmSync(root,{recursive:true,force:true})}
