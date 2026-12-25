@@ -51,7 +51,7 @@ globalThis.BLOCK_STORY=(()=>{
  // entrance aligned with the same threshold, clear of the nest and mural.
  const sx=84+PARK_DX+5.65,sz=N.z-5.45,baseY=surfaceY(sx,sz)
  const door=[sx+1.95,sz],dest=[sx+3.72,sz]
- const notice=[sx+1.86,sz+1.49],pigeon=[sx+2.69,sz+.98]
+ const notice=[sx+1.86,sz+1.585],pigeon=[sx+2.69,sz+.42]
  const shed=new THREE.Group(),boards=new THREE.Group()
  shed.position.set(sx,baseY,sz);shed.rotation.y=Math.PI/2
  scene.add(shed);shed.add(boards);shed.name='Park storehouse'
@@ -141,31 +141,68 @@ globalThis.BLOCK_STORY=(()=>{
     g.lineWidth=line;if(line)g.stroke(p)
    }
    const label=(s,x,y,size,color=ink)=>{
-    g.textAlign='center';g.fillStyle=color;g.font='1000 '+size+'px Nunito, sans-serif';g.fillText(s,x,y,W*.86)
+    g.textAlign='center';g.fillStyle=color;g.font='900 '+size+'px Nunito, sans-serif';g.fillText(s,x,y,W*.86)
    }
    draw(g,path,label)
   },w,h,...pt,{px:240,...opts})
   m.visible=false;m.userData.seeFlat=true
   return m
  }
- function permit(done){
-  const m=card(notice,1.46,1.03,292,206,(g,path,label)=>{
-   path('M5 6L287 4L289 200L4 202Z',cream,7)
-   path('M7 7H285V62H7Z',done?green:red,3)
-   label(done?'STILL HERE!':'PENDING',146,48,41,cream)
-   label(done?'TREE SAVED':'INSPECTION',146,103,38)
-   if(done)label('THANK YOU!',146,167,35,green)
-   else{
-    path('M25 156L21 132L32 128L41 145L45 120L56 121L56 146L69 125L80 131L70 161Z',gold,3)
-    path('M22 149Q50 161 78 148L69 185L32 185Z',red,4)
-    label('FRY GUYS',177,179,36,red)
-   }
-  },{billboard:false,y:baseY+.61,px:380})
-  m.rotation.y=Math.PI/2
-  if(done)m.position.x=sx+1.57
-  return m
- }
- const sign=permit(false),victory=permit(true)
+ // Blue work notice on the left panel, beside the construction gate.
+ const sign=card(notice,1.69,1.32,640,500,(g,path,label)=>{
+  const blue='#315789',white='#fff9e8',glass='#83b7bd'
+  path('M5 6L635 4L637 495L4 496Z',blue,7)
+  path('M16 92L625 91M20 360H620',null,3)
+  label('WORK IN PROGRESS',320,70,62,white)
+  // The permit copy sits beside a three-quarter drawing of the proposed shop.
+  g.textAlign='left'
+  function line(text,y,size,color=white){
+   g.fillStyle=color;g.font='900 '+size+'px Nunito, sans-serif';g.fillText(text,28,y,215)
+  }
+  line('PROPOSED',134,26,gold)
+  line('FRY GUYS',188,52)
+  line('Restaurant',226,33)
+  g.fillStyle=white;g.fillRect(29,246,202,3)
+  line('BROOKLYN, NY',286,26)
+  line('Site No.  07',326,23)
+  g.save();g.translate(254,106)
+  path('M0 0H364V240H0Z','#d3e4df',3)
+  path('M2 202L161 182L362 204V238H2Z','#eee0c3',0)
+  path('M23 216L245 192L352 206L284 229Z','#bba98c',0)
+  path('M36 92L262 74V218L36 204Z',white,5)
+  path('M262 74L329 100V201L262 218Z','#d08b5f',5)
+  path('M268 127L322 140V180L268 188Z',glass,4)
+  path('M29 71L262 54L335 86V113L262 92L29 104Z',red,5)
+  path('M262 56V93L335 113V86Z','#923c30',4)
+  // Oversize rooftop fries.
+  path('M166 44L154 14L166 10L176 31L178 6L191 7L192 30L203 10L215 16L203 46Z',gold,4)
+  path('M155 32Q186 44 214 31L205 59L164 62Z',red,4)
+  path('M52 135L173 132V186L52 181ZM192 129L244 127V215L192 212Z',glass,5)
+  path('M111 134V183M219 130V214M194 155H242M270 160H320',null,3)
+  path('M64 158L76 145M69 171L93 145M130 158L143 144M284 150L292 141',null,4)
+  g.save();g.translate(146,93);g.rotate(-.067);label('FRY GUYS',0,0,32,white);g.restore()
+  for(let i=0;i<10;i++){
+   const x=33+22.5*i,y=105-i*1.15
+   path('M'+x+' '+y+'l22.5 -1.15 0 21q-11 13-22.5 1Z',i%2?white:red,2.5)
+  }
+  path('M35 190L178 197V212L35 204ZM252 199L263 200V218L252 217Z',red,3)
+  g.restore()
+  path('M21 376L619 374L620 475L20 477Z',gold,4)
+  label('PENDING INSPECTION',320,445,54)
+  for(const x of [16,624])for(const y of [17,484]){
+   g.fillStyle='#ced2c9';g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.fill()
+  }
+ },{billboard:false,y:baseY+.43,px:480})
+ sign.rotation.y=Math.PI/2
+ sign.name='Fry Guys · Work in progress'
+ const victory=card([sx+1.57,sz+1.49],1.46,1.03,292,206,(g,path,label)=>{
+  path('M5 6L287 4L289 200L4 202Z',cream,7)
+  path('M7 7H285V62H7Z',green,3)
+  label('STILL HERE!',146,48,41,cream)
+  label('TREE SAVED',146,103,38)
+  label('THANK YOU!',146,167,35,green)
+ },{billboard:false,y:baseY+.61,px:380})
+ victory.rotation.y=Math.PI/2
  const dirt=piles.map(pt=>card(pt,.62,.54,140,122,(g,path)=>{
   path('M15 111Q2 94 28 83Q14 66 49 55Q43 41 66 36Q84 31 72 18Q111 27 99 59Q125 66 115 84Q142 102 122 112Q72 121 15 111Z','#915438',6)
   path('M28 83Q67 96 103 81M48 55Q69 65 98 57',null,4)
