@@ -46,15 +46,43 @@ body:has(#invBig[open]) > :not(canvas):not(#invBig){visibility:hidden!important}
  #invBig .shoeCase>svg.shoeBow{width:100%;left:0;top:5%}
  #pocketContents{bottom:12%;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.shoeCase .sectionPreview.graffitiAlbum{
- inset:31% 19% 9%;pointer-events:auto;transform:rotate(-1deg);padding:5% 6%;
- font-size:clamp(14px,3vh,30px);gap:.7vh
+/* The shoe and the five collection views occupy the same center stage. */
+#invBig .shoeCase[hidden]{display:none}
+#invBig .appHint,#pocketCash,#pocketClose,#invBig .watchApps{z-index:2}
+#invBig .sectionPreview{
+ --line:clamp(2px,.46vmin,4px);--paper:#fff9e9;
+ inset:auto;left:50%;top:var(--ui-center);transform:translate(-50%,-50%);
+ width:min(82vmin,740px,var(--ui-width) - 2 * var(--app-size) - 36px);
+ height:min(68vmin,580px,var(--ui-height) - 10px);padding:clamp(10px,3vmin,32px);
+ gap:2vmin;border-radius:3vmin 3.6vmin 3vmin 3.4vmin;
+ font-size:clamp(18px,4vmin,36px);border-width:var(--line);box-shadow:0 .7vmin #261f1b
 }
-.graffitiAlbum::after{pointer-events:none}
+#invBig .sectionPreview strong{font-weight:1000}
+.inventoryRack{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:1vmin}
+.inventoryRack>div,.inventoryRack>button{
+ flex:1;min-width:0;height:86%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:none;padding:0;border:none;color:inherit;font:800 clamp(11px,2.2vmin,19px)/1.2 Nunito,sans-serif
+}
+.inventoryRack>button{cursor:pointer}
+.inventoryRack>button:active{transform:scale(.94)}
+#invBig .inventoryRack small{font-size:clamp(11px,2.2vmin,19px);color:inherit}
+#invBig .inventoryRack .equipped small{background:#ffd357;border:2px solid;padding:.25em .5em;border-radius:1em}
+#invBig .inventoryRack :is(canvas,svg){width:96%;height:56%;object-fit:contain;min-height:0;filter:drop-shadow(0 .4vmin #261f1b22)}
+#invBig [data-page="Clothes"]{background:#dbac77}
+[data-page="Clothes"] .inventoryRack{background:#fff2d7;border:var(--line) solid;border-radius:2vmin;box-shadow:inset 0 1vmin #af7555}
+#invBig [data-page="Tools"]{background:#e6825d}
+[data-page="Tools"] .inventoryRack{background:radial-gradient(#ab8054 10%,transparent 12%) 0 0/3vmin 3vmin,#f4d8a6;border:var(--line) solid;border-radius:1.5vmin;flex-direction:column}
+[data-page="Tools"] .inventoryRack small{background:var(--paper);padding:.16em .4em;border-radius:.5em}
+#invBig [data-page="Vehicles"]{background:#86b4b4}
+[data-page="Vehicles"] .inventoryRack{background:repeating-linear-gradient(#eaf0df 0 6vmin,#bccbc3 6vmin 6.4vmin);border:var(--line) solid;border-bottom-width:1.4vmin;border-radius:1.6vmin}
+#invBig [data-page="Food"]{background:repeating-linear-gradient(90deg,#d4514038 0 4vmin,transparent 4vmin 8vmin),repeating-linear-gradient(#d4514038 0 4vmin,transparent 4vmin 8vmin),var(--paper)}
+[data-page="Food"] .inventoryRack{background:var(--paper);border:var(--line) solid;border-radius:12vmin;box-shadow:inset 0 0 0 1vmin #f2cc9f}
+#invBig .graffitiAlbum{background:linear-gradient(90deg,#f1b0a4 0 6%,transparent 6%),repeating-linear-gradient(#fff9e9 0 5vmin,#d4e6df 5vmin 5.25vmin);padding-left:8vmin;gap:.7vh}
+.graffitiAlbum::before{content:"";position:absolute;left:-2vmin;top:9%;height:84%;width:5vmin;background:repeating-linear-gradient(#291f19 0 1vmin,transparent 1vmin 6vmin);border-radius:1vmin;pointer-events:none}
 .graffitiAlbum .albumGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);min-height:0;flex:1;width:100%}
 .albumGrid button{position:relative;border:0;background:none;padding:0;cursor:pointer;min-width:0;min-height:0;container-type:size}
 .albumGrid button:active{transform:scale(.92)}
 .albumGrid canvas{width:min(100cqw,100cqh);display:block;margin:auto;filter:drop-shadow(0 2px 0 #60432926)}
 .albumGrid span{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(14px,3vh,28px) Nunito,sans-serif;color:#fff9e9;text-shadow:0 1px 3px #291f19}
-.shoeCase .graffitiAlbum small{margin:0;font-size:clamp(10px,2vh,18px)}
+#invBig .graffitiAlbum small{margin:0;font-size:clamp(10px,2vh,18px)}
 .flyingSticker{position:fixed;top:0;left:0;width:clamp(68px,18vmin,156px);z-index:200;pointer-events:none;filter:drop-shadow(0 4px 3px #261f1b66)}

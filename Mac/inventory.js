@@ -54,18 +54,72 @@ installAppButtons(invBigEl,[
  ['Vehicles',`<g stroke-width="3"><circle cx="16" cy="41" r="10"/><circle cx="48" cy="41" r="10"/><path d="m16 41 9-15h17L32 41H16m16 0-9-20m25 20-9-25h8M18 21h10"/><path d="M24 27h16L32 39Z" fill="#f07b5b"/></g>`],
  ['Food',`<path fill="#f4c35a" d="m11 19 13 34 29-29Q33 10 11 19Z"/><path fill="#dc9251" d="M12 23Q30 16 48 29q9-1 6-8Q34 7 11 15q-6 4 1 8Z"/><g fill="#dc604b" stroke-width="2"><circle cx="24" cy="30" r="4"/><circle cx="36" cy="29" r="3"/><circle cx="27" cy="40" r="3"/></g>`],
  ['Graffiti',`<g transform="rotate(14 32 32)"><path fill="#ffc638" d="M26 14V7h12v7Z"/><path fill="#78bcb8" d="M16 24q2-10 16-10t16 10Z"/><path fill="#fff9e9" d="M16 23h32v32H16Z"/><path fill="#ec805e" stroke-width="2.5" d="M16 24h32v5q-6 8-9 1-4-4-6 6-5 6-6-5-3-6-6 1l-5-2Z"/><path d="M15 54h34M15 23h34M26 42v2m12-2v2"/><path stroke-width="2" d="M29 47q3 4 6 0"/></g>`]
-]);
+],renderInventoryPage);
+
+function renderInventoryPage(panel,button){
+  const page=button.title;
+  invBigEl.querySelector('.shoeCase').hidden=page!=='Pocket';
+  panel.dataset.page=page;
+  panel.classList.remove('graffitiAlbum');
+  if(page==='Pocket')return;
+  panel.setAttribute('aria-label',page);
+  if(page==='Graffiti')return beachStudio.showAlbum(panel);
+  const title=document.createElement('strong'),body=document.createElement('div');
+  title.textContent=page;body.className='inventoryRack';
+  panel.append(title,body);
+  const icon=()=>button.firstElementChild.cloneNode(true);
+  function display(art,label,active=false){
+    const tile=document.createElement('div'),caption=document.createElement('small');
+    caption.textContent=label;tile.append(art,caption);
+    if(active)tile.className='equipped';
+    body.append(tile);
+  }
+  if(page==='Tools'){
+    BLOCK_STORY.showTools(body);
+    if(!body.querySelector('svg'))body.replaceChildren(icon(),body.querySelector('small'));
+  }else if(page==='Clothes'){
+    const current=globalThis.WARDROBE?.socks||'none';
+    const names={stripes:'Red stripes',dots:'Blue dots',checks:'Pink checks',limechecks:'Lime checks',rainbow:'Rainbow'};
+    const pairs=new Set([current,...MH.load('socksOwned',[])]);
+    pairs.delete('none');
+    for(const id of pairs)display(P2.sockPairCanvas(id),names[id]||'Socks',id===current);
+    if(!pairs.size)display(icon(),'No clothes yet');
+  }else if(page==='Vehicles'){
+    const ride=globalThis.WARDROBE?.ride;
+    const drawings={
+      scooter:'<path d="M14 48h29l6-34h-9" stroke-width="5"/><path stroke="#e48354" d="M16 48h25"/><circle cx="13" cy="48" r="6" fill="#fdf6dc"/><circle cx="49" cy="48" r="6" fill="#fdf6dc"/>',
+      skate:'<g transform="rotate(-14 32 32)"><path fill="#f8c853" d="M5 25q5 5 10 5h34q5 0 10-5v7q-4 5-10 5H15q-6 0-10-5Z"/><circle cx="17" cy="42" r="5"/><circle cx="47" cy="42" r="5"/></g>'
+    };
+    for(const v of globalThis.RIDES||[]){
+      const label=v.K.name;
+      display(drawings[v.kind]?svgRide(drawings[v.kind]):icon(),label[0].toUpperCase()+label.slice(1),ride===v);
+    }
+    if(!body.children.length)display(icon(),'No rides yet');
+  }else if(page==='Food'){
+    for(const d of INV_DEFS.filter(d=>['hotdog','candy','soda','jerky'].includes(d.id)&&inv[d.id]>0)){
+      body.append(inventoryItem(d,true));
+    }
+    if(!body.children.length)display(icon(),'No food yet');
+  }
+}
+function svgRide(art){
+  const holder=document.createElement('div');holder.innerHTML=appIcon(art);return holder.firstElementChild;
+}
+function inventoryItem(d,caption=false){
+  const item=document.createElement('button');
+  item.title=d.name+' · '+d.desc;
+  item.setAttribute('aria-label',d.name+' × '+inv[d.id]);
+  item.append(invIcon(d));
+  const label=(caption?d.name:'')+(inv[d.id]>1?' ×'+inv[d.id]:'');
+  if(label)item.append(label);
+  item.onclick=()=>showAppHint(invBigEl,item.title,3200);
+  return item;
+}
 const pocketContents=document.getElementById('pocketContents');
 function renderInv(){
   pocketContents.replaceChildren();
   for(const d of INV_DEFS.filter(d=>inv[d.id]>0)){
-    const item=document.createElement('button');
-    item.title=d.name+' · '+d.desc;
-    item.setAttribute('aria-label',d.name+' × '+inv[d.id]);
-    item.append(invIcon(d));
-    if(inv[d.id]>1)item.append('×'+inv[d.id]);
-    item.onclick=()=>showAppHint(invBigEl,item.title,3200);
-    pocketContents.append(item);
+    pocketContents.append(inventoryItem(d));
   }
 }
 function pocketAvailable(){
