@@ -168,8 +168,9 @@ window.labRig.birdScale=streetKit.propScale.pigeon[0]
 window.runLab=async data=>{
  window.gameSound.configure(data)
  if(!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
- const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive}
+ const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive}
  upgradeGumLesson(story)
+ upgradeTreehouseWelcome(story)
  INTRO.dialogue=story.dialogue
  window.roomTone=data.district?.tone??3
  labDesign.apply(data.appearance)

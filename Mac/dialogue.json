@@ -506,17 +506,12 @@
     "event": "Enter the treehouse",
     "cards": [
       {
-        "text": "This is yours if you want it.",
+        "text": "See that round window? That’s your new place.",
         "speaker": "Pigeon",
         "button": "next"
       },
       {
-        "text": "Haven't seen a kid in it for 475 days and 8 hours.",
-        "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "Go on up and have a look around.",
+        "text": "You take the ladder. I’ll take the window.",
         "speaker": "Pigeon",
         "button": "check"
       }
@@ -528,24 +523,34 @@
     "event": "Coin counter appears",
     "cards": [
       {
-        "text": "You fixed my place. Now you’ve got one of your own.",
+        "text": "Beat ya!",
         "speaker": "Pigeon",
         "button": "next"
       },
       {
-        "text": "Those socks on the floor? Try ’em on. I don’t have the feet for ’em.",
+        "text": "You helped me build my nest. Figured you could use one, too.",
         "speaker": "Pigeon",
         "button": "next"
+      },
+      {
+        "text": "That shoebox is your bed. Should be just your size.",
+        "speaker": "Pigeon",
+        "button": "check"
       }
     ]
   },
   "coins": {
     "group": "FTUE",
-    "title": "A neighborhood tip",
+    "title": "Finding your way home",
     "event": "",
     "cards": [
       {
-        "text": "If you get hungry, the cart on 1st sells a hot dog for a buck.",
+        "text": "Those socks on the floor? Try ’em on.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Whenever you wanna come home, tap the treehouse on your map.",
         "speaker": "Pigeon",
         "button": "check"
       }

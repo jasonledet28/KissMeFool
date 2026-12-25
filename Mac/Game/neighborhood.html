@@ -5276,6 +5276,7 @@ function iris(after){
 // the player's own pieces travel between the map's scene and the interior scene
 function interiorCarryPlayer(dest){for(const o of [player,shoeRoot])dest.add(o)}
 function enterRoom(key,exit,variant){
+  if(key==='treehouse'&&!globalThis.INTRO?.homeKnown())return;
   if((globalThis.BLOOM?.active()||globalThis.LEND?.active()))return;
   const I=INTERIOR;if(I.on||I.busy)return;
   if(talk!==null)closeTalk();
@@ -5288,12 +5289,14 @@ function enterRoom(key,exit,variant){
     inp.F=inp.B=inp.L=inp.R=false;
     const express=key==='subway'&&globalThis.BLOCK_STORY?.trainCalled;
     P.x=I.O.x+(express?2.5:RR.spawn[0]);P.z=I.O.z+RR.spawn[1];P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=express?0:RR.spawn[2];lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:.1;
+    if(key==='treehouse')P2.welcomeBird();
   });
 }
 function leaveRoom(){
   if(INTERIOR.on&&INTERIOR.roomKey==='royalCar'){BLOCK_STORY.disembark();return}
   const I=INTERIOR;if(!I.on||I.busy)return;
-  iris(()=>{I.room?.resetService?.();I.on=false;interiorCarryPlayer(scene);inp.F=inp.B=inp.L=inp.R=false;const e=I.exit||{x:START.x,z:START.z,yaw:0};
+  iris(()=>{if(I.roomKey==='treehouse')INTRO.releasePerch();
+    I.room?.resetService?.();I.on=false;interiorCarryPlayer(scene);inp.F=inp.B=inp.L=inp.R=false;const e=I.exit||{x:START.x,z:START.z,yaw:0};
     I.cool=e.door||null;   // you come out facing the door; it won't take you back in until you step off its landing
     P.x=e.x;P.z=e.z;P.y=surfaceY(P.x,P.z)+BALL_R;P.vy=0;P.grounded=true;P.yaw=e.yaw;lookYaw=0;lookPitch=e.pitch!==undefined?e.pitch+LESSON_PITCH-REST_PITCH:0});
 }
@@ -5339,7 +5342,7 @@ addEventListener('pointerup',e=>{
   const r=renderer.domElement.getBoundingClientRect();_irN.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_irRay.setFromCamera(_irN,cam);
   const I=INTERIOR;
   if(!I.on){
-    if(TREEHOUSE.m?.visible&&Math.hypot(P.x-TREEHOUSE.pit[0],P.z-TREEHOUSE.pit[1])<14&&_irRay.intersectObject(TREEHOUSE.m,true).length){enterHome();return}
+    if(INTRO.homeKnown()&&TREEHOUSE.m?.visible&&Math.hypot(P.x-TREEHOUSE.pit[0],P.z-TREEHOUSE.pit[1])<14&&_irRay.intersectObject(TREEHOUSE.m,true).length){enterHome();return}
     for(const dr of I.doors){if(!dr.mesh)continue;const st=doorState(dr);if(!st.near)continue;
       if(_irRay.intersectObject(dr.mesh).length){if(st.on)enterRoom(dr.room,{x:dr.x+dr.nx*(dr.depth*0.35),z:dr.z+dr.nz*(dr.depth*0.35),yaw:Math.atan2(dr.nx,dr.nz),pitch:0.3,door:dr},dr.variant);return}}
   } else if(I.room&&I.room.doorMesh){const h=_irRay.intersectObject(I.room.doorMesh)[0];if(h){const R=I.room,D=R.door,l=h.point.clone().sub(R.group.position);
@@ -8219,6 +8222,27 @@ body.opening #introBox{top:var(--ui-top)!important;width:min(480px,var(--ui-widt
   const B=pigeons.find(b=>!b.bh)||pigeons[0];B.guide=false;
   const G={x:0,z:0,y:0,fly:false,tx:null,speed:4,onArrive:null,face:null};
   I.bird=G;I.B=B;
+  // Carry the speaking guide through the iris. His normal outdoor coordinates
+  // must never be left in the interior's distant coordinate system.
+  let perch=null;
+  I.perchAtHome=()=>{
+    if(perch)return;
+    const room=INTERIOR.room,o=INTERIOR.O;
+    perch={parent:B.m.parent,position:B.m.position.clone(),visible:B.m.visible,room};
+    room.guide=B.m;B.guide=true;B.m.visible=true;
+    INTERIOR.scene.add(B.m);
+    place(o.x+.18,o.z-room.d/2+.21,o.y+1.404);
+    G.hop=0;G.onArrive=null;G.speaking=false;
+    B.m.position.set(G.x,G.y,G.z);
+  };
+  I.releasePerch=()=>{
+    if(!perch)return;
+    const {parent,position,visible,room}=perch;
+    perch=null;room.guide=null;B.guide=false;G.speaking=false;
+    place(position.x,position.z,position.y);
+    B.x=position.x;B.z=position.z;B.m.position.copy(position);B.m.visible=visible;
+    (parent||scene).add(B.m);
+  };
   B.tip=new THREE.Vector3();
   // D — mint daisy spreader. Hold at the neck of the grip so the flower stays clear.
   const knife=document.createElement('canvas');
@@ -8549,7 +8573,7 @@ body.opening #introBox{top:var(--ui-top)!important;width:min(480px,var(--ui-widt
     window.paintResident(sidewalkPair[0],dt,-.35,1,ghostTurn?'Talk':'Idle');
     window.paintResident(sidewalkPair[1],dt,.35,-1,mountainTurn?'Talk':'Idle');
   }
-  function clearAll(){coffeeCorner.reset();rebuild.stop();trailPan=null;clearGumFlights();clearPair();resetCloseup();P.jumping=false;endShot();G.hop=0;G.strut=null;G.onArrive=null;G.tx=null;I.kick=0;I.atNest=I.ending=false;hush();clearMounds();if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
+  function clearAll(){I.releasePerch();coffeeCorner.reset();rebuild.stop();trailPan=null;clearGumFlights();clearPair();resetCloseup();P.jumping=false;endShot();G.hop=0;G.strut=null;G.onArrive=null;G.tx=null;I.kick=0;I.atNest=I.ending=false;hush();clearMounds();if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
     W.laces.forEach(l=>l.m.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;B.grip=null;
     for(const e of BIRD_EMO.pool)if(e.b===B){e.b=null;e.m.visible=false}I.lockInput=false;I.allow=null}
   function startHang(){
@@ -9291,7 +9315,10 @@ const P2=(()=>{
   document.body.appendChild(flyer);
   // ---- the scene at home ----
   const inHome=()=>INTERIOR.on&&INTERIOR.roomKey==='treehouse';
+  const welcomePending=()=>INTRO.homeKnown()&&['none','home','socks','money'].includes(ST.stage);
+  ST.welcomeBird=()=>{if(inHome()&&welcomePending())INTRO.perchAtHome()};
   function homeScene(){
+    ST.welcomeBird();
     if(ST.running)return;ST.running=true;ST.stage='home';save();
     const U=ui();
     U.play('home',()=>{
@@ -9299,12 +9326,12 @@ const P2=(()=>{
       U.play('coins',beginRoaming);
     });
   }
-  ST.afterIntro=()=>{if(inHome()&&['none','home','socks','money'].includes(ST.stage))homeScene()};
+  ST.afterIntro=()=>{if(inHome()&&welcomePending())homeScene()};
   // coming home later with the scene unfinished starts it again
   let homeT=0;
   MISSIONS.stepHooks.push(dt=>{
     layoutTopLeft();
-    if(inHome()&&INTRO.stage==='done'&&!ST.running&&['none','home','socks','money'].includes(ST.stage)){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
+    if(inHome()&&!INTERIOR.busy&&!ST.running&&welcomePending()){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
     if(!inHome()&&ST.running&&ST.stage==='home'){ST.running=false;ui().hush();choice.style.display='none'}   // left the room mid-scene: it picks up next time
   });
   ST.reset=()=>{globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;

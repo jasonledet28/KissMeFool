@@ -68,9 +68,11 @@ function upgradeBlocks(p){
 upgradeBlocks(project)
 upgradeGumGoal(project)
 upgradeGumLesson(project)
+upgradeTreehouseWelcome(project)
 function validateWorld(p){
  upgradeGumGoal(p)
  upgradeGumLesson(p)
+ upgradeTreehouseWelcome(p)
  upgradeBlocks(p)
  if(p.dialogue!=null&&(typeof p.dialogue!=='object'||Array.isArray(p.dialogue)||Object.entries(p.dialogue).some(([id,cards])=>!validDialogue(id,cards))))throw Error('Invalid dialogue')
  if(p.placementScales!=null){

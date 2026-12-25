@@ -226,7 +226,6 @@ window.roomArt={
    box(0,0,.01,.055,1.2,.055,'#fff0cd')
    box(0,-.64,.105,1.53,.085,.34,'#926546')
   })
-  R.pigeon=roomProp(R,'pigeon',.24,1.405,wall+.18,.54,-.32)
   R.bed=[-1.87,wall+.97]
   // The shallow detached lid sits beneath the open carton.
   R.box=roomPart(R.group,'Shoebox bed',R.bed[0],0,R.bed[1],(box,disk,add)=>{
@@ -295,7 +294,8 @@ window.roomArt={
    label.visible=R.box.visible=!blocks(bed)
    if(R.tag)R.tag.visible=R.box.visible
    if(R.bang&&!R.box.visible)R.bang.visible=false
-   R.sill.visible=R.pigeon.visible=z>wall
+   R.sill.visible=z>wall
+   if(R.guide)R.guide.visible=R.sill.visible
    R.oak.visible=z>wall&&x>-R.w/2&&!blocks(oak)
    if(R.lights)R.lights.visible=R.earned>=5&&z>wall+.38
    if(R.sprout)R.sprout.visible=R.earned>=3&&z>wall&&!blocks(tin)

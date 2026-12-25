@@ -47,3 +47,40 @@ function upgradeGumLesson(scene){
   delete edits[id]
  }
 }
+
+// Only migrate known shipped and saved welcome scripts. Keep authored revisions.
+function upgradeTreehouseWelcome(scene){
+ const edits=scene.dialogue
+ if(!edits||scene.treehouseWelcomeArchive)return
+ const old={
+  "tree": [
+    "This is yours if you want it.",
+    "Haven't seen a kid in it for 475 days and 8 hours.",
+    "Go on up and have a look around."
+  ],
+  "home": [
+    "You fixed my place. Now you’ve got one of your own.",
+    "Those socks on the floor? Try ’em on. I don’t have the feet for ’em."
+  ],
+  "coins": [
+    "If you get hungry, the cart on 1st sells a hot dog for a buck."
+  ]
+}
+ const saved={
+  tree:['Look at this place...','This is yours if you want it.',"Haven't seen a kid in it for 475 days and 8 hours..."],
+  home:['This place is a bit of a dump...','Somebody left a pair of socks on the floor…','Make a little change and spruce this place up will ya...'],
+  coins:['Be on the look out for ways to make money.',"I dropped some coins on my way over here. Keep 'em if ya find ‘em."]
+ }
+ for(const id of Object.keys(old)){
+  const cards=edits[id]
+  if(!Array.isArray(cards))continue
+  const matches=(lines,check)=>cards.length===lines.length&&cards.every((c,i)=>
+   c?.speaker==='Pigeon'&&c.text===lines[i]&&Object.keys(c).length===3&&
+   c.button===(check&&i===lines.length-1?'check':'next'))
+  if(matches(old[id],id!=='home')||matches(saved[id],id==='coins')){
+   scene.treehouseWelcomeArchive??={}
+   scene.treehouseWelcomeArchive[id]=cards
+   delete edits[id]
+  }
+ }
+}
