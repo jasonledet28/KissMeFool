@@ -101,9 +101,11 @@ const BLOOM=(()=>{
     P.x=x;P.z=zz;P.y=surfaceY(x,zz)+BALL_R;P.vy=0;P.grounded=true;P.jumping=false;
   }
   // Declining a request must not run the dialogue's acceptance callback.
-  let originalView,curbTimeInShot=0;
+  let originalView,curbTimeInShot=0,curbX,approach,orbitSide;
+  const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a));
   function ask(id){
     INTRO.ui.play(id,()=>setPhase('hop'),{},null,()=>{
+      if(!running&&!preview){setPhase('decline');return}
       const testing=!!preview;
       if(running)missionStop();
       else reset();
@@ -118,6 +120,13 @@ const BLOOM=(()=>{
     originalView={yaw:lookYaw,pitch:lookPitch};
     point(null);brake();P2.running=true;
     fromX=P.x;fromZ=P.z;fromYaw=P.yaw;
+    // Keep both actors on their marks. Choose the nearer shoulder of the
+    // line between them once, so the camera never swaps sides mid-sentence.
+    curbX=east-Math.min(.39,east-curb-.54);
+    const dx=fromX-curbX,dz=fromZ-z,entry=fromYaw+originalView.yaw;
+    approach=Math.hypot(dx,dz)<.08?entry:Math.atan2(dx,dz);
+    const score=side=>Math.cos(approach+side-entry)+.55*Math.sin(approach+side);
+    orbitSide=score(1)>score(-1)?1:-1;
     setPhase('ask');
     ask('bloomAsk');
   }
@@ -406,8 +415,8 @@ const BLOOM=(()=>{
     const track=running||phase==='waiting'&&waitingAtTrack()||trackExit;
     const checking=!track&&(phase==='waiting'||phase==='ask'&&age<.32);
     const curbAct=checking?curbPose():null;
-    const advance=curbAct ? Math.min(.39,east-curb-.54)*curbAct.settle+curbAct.weight*.23 : 0;
-    const baseX=exitSpot?exitSpot.x:track?meetX:far?goodbyeX:east-advance,baseZ=exitSpot?exitSpot.z:leaving?departZ:track?lineZ:far?goodbyeZ:z;
+    const advance=curbAct ? Math.min(.39,east-curb-.54)+curbAct.weight*.23 : 0;
+    const baseX=exitSpot?exitSpot.x:track?meetX:far?goodbyeX:checking?east-advance:curbX,baseZ=exitSpot?exitSpot.z:leaving?departZ:track?lineZ:far?goodbyeZ:z;
     let x=mix(baseX,P.x,join),zz=mix(baseZ,P.z,join);
     // Keep the painted sole stroke and both toes above the sloping pavement.
     // Blend the clearance away as the ankles attach to the player’s shoes.
@@ -448,10 +457,12 @@ const BLOOM=(()=>{
         liftPhase:departWalking?Math.cos(cycle):0,
         swing:departWalking ? .19*Math.sin(cycle) : 0};
     }
+    const looking=phase==='ask'&&!track;
+    const toward=looking?clamp(((fromX-curbX)*nz-(fromZ-z)*nx)*1.6,-1,1)*ease(age/.32):0;
     const tossing=phase==='toss';
     const toss=tossing?1.38*(ease((age-.08)/.26)-ease((age-.38)/.42))-.22*Math.sin(Math.PI*clamp(age/.16,0,1)):0;
     drawBloom(ctx,{time:clock,toss,palm:tossing?palm:null,curbAct:departure||curbAct,groceries:!track,back:curbAct?.rear||(departure?departure.rear:leaving)||walking||on&&t>.67||off&&t<.26,feet,hop:jump,bend,
-      walk:walking?shoeWalk*Math.sin(shoePh*TAU):departure?departure.stride:leaving&&age<12?Math.sin(age*8):0,talk,wave,turn:talk?Math.sin(clock*1.8)*.5:0});
+      walk:walking?shoeWalk*Math.sin(shoePh*TAU):departure?departure.stride:leaving&&age<12?Math.sin(age*8):0,talk,wave,turn:looking?toward+.12*Math.sin(clock*1.8):talk?Math.sin(clock*1.8)*.5:0});
     texture.needsUpdate=true;
   }
   const old=new THREE.Vector3(),eye=new THREE.Vector3(),aim=new THREE.Vector3(),q=new THREE.Quaternion();
@@ -471,7 +482,7 @@ const BLOOM=(()=>{
     if(!weight||crossing())return;
     const far=phase==='thanks'||phase==='toss'||phase==='out'||phase==='waving';
     const track=running||trackExit;
-    const cx=track?lineX+.59:far?(stop+goodbyeX)/2:east+.61,cz=track?lineZ:far?(z+goodbyeZ)/2:z;
+    const cx=track?lineX+.59:far?(stop+goodbyeX)/2:(curbX+fromX)/2,cz=track?lineZ:far?(z+goodbyeZ)/2:(z+fromZ)/2;
     const y=surfaceY(cx,cz),angle=track?.28:.41;
     const back=Math.max(2.74,1.46/Math.max(.4,cam.aspect));
     eye.set(cx+back*Math.sin(angle),y+1.13,cz+back*Math.cos(angle));
@@ -481,22 +492,36 @@ const BLOOM=(()=>{
     // them. Hold the final composition if the player takes time to read.
     if(!track&&!far){
       const drift=ease(curbTimeInShot/4.2);
-      const arc=.62+.24*drift;
-      const distance=Math.max(2.43-.25*drift,1.62/Math.max(.35,cam.aspect));
-      eye.set(cx+distance*Math.sin(arc),y+.96-.12*drift,cz-distance*Math.cos(arc));
-      aim.set(cx-.05,y+.53+headroom,cz);
-      if(phase==='ask'||(phase==='hop'&&curbTimeInShot<1.1)){
-        const blend=ease(curbTimeInShot/1.1);
-        const entry=fromYaw+originalView.yaw;
-        const turn=Math.atan2(eye.x-start,eye.z-z)-entry;
-        const yaw=entry+Math.atan2(Math.sin(turn),Math.cos(turn))*blend;
-        const radius=mix(CAM_BACK,Math.hypot(eye.x-start,eye.z-z),blend);
-        const pitch=mix(basePitch()+originalView.pitch,Math.atan2(aim.y-eye.y,Math.hypot(aim.x-eye.x,aim.z-eye.z)),blend);
-        const pan=Math.atan2(eye.x-aim.x,eye.z-aim.z)-Math.atan2(eye.x-start,eye.z-z);
-        cam.position.set(P.x+radius*Math.sin(yaw),mix(cam.position.y,eye.y,blend),P.z+radius*Math.cos(yaw));
-        cam.rotation.set(pitch,yaw+pan*blend,0,'YXZ');
-        return;
-      }
+      const arc=approach+orbitSide*(1.02-.13*drift);
+      const gap=Math.hypot(fromX-curbX,fromZ-z);
+      const distance=Math.max(2.32-.16*drift+.44*Math.max(0,gap-1.2),
+        (.98*gap+.8)/Math.max(.32,cam.aspect));
+      eye.set(cx+distance*Math.sin(arc),y+1.04-.1*drift,cz+distance*Math.cos(arc));
+      aim.set(cx,y+.52+headroom,cz);
+      // Interpolate around the shoes, never through them. Use the actual
+      // chase camera on the way out, including its over-shoulder offset.
+      const entry=fromYaw+originalView.yaw;
+      const dx=eye.x-fromX,dz=eye.z-fromZ;
+      const orbit=Math.atan2(dx,dz);
+      // Weight entry and exit independently. A fast tap can start the
+      // handoff before the conversation camera has reached its destination.
+      const exit=phase==='decline'?ease(age/.56):follow;
+      const blend=ease(curbTimeInShot/1.1)*(1-exit);
+      const normal=follow?Math.atan2(cam.position.x-P.x,cam.position.z-P.z):entry;
+      const chase=Math.PI/2+.17;
+      // Unwrap around a fixed bearing so the slow drift cannot flip the
+      // chosen turn at the +/- pi boundary.
+      const bearing=approach+orbitSide*1.16;
+      const yaw=bearing+blend*shortest(orbit-bearing)
+        +(1-blend-follow)*shortest(entry-bearing)
+        +follow*(shortest(chase-bearing)+shortest(normal-chase));
+      const radius=mix(Math.hypot(cam.position.x-P.x,cam.position.z-P.z),Math.hypot(dx,dz),blend);
+      const pitch=mix(basePitch()+originalView.pitch,Math.atan2(aim.y-eye.y,distance),blend)
+        -originalView.pitch*follow;
+      const pan=follow*shortest(P.yaw-normal)+blend*shortest(arc-orbit);
+      cam.position.set(P.x+radius*Math.sin(yaw),mix(cam.position.y,eye.y,blend),P.z+radius*Math.cos(yaw));
+      cam.rotation.set(pitch,yaw+pan,0,'YXZ');
+      return;
     }
     old.copy(cam.position);q.copy(cam.quaternion);
     cam.position.copy(eye);cam.lookAt(aim);
@@ -551,20 +576,24 @@ const BLOOM=(()=>{
     if(phase==='waiting'){
       if(!atTrack())checkTraffic(dt);
       point(atTrack()&&!callout()&&MH.near(meetX,lineZ,28)?target():null);
+    }else if(phase==='decline'){
+      if(age>=.56){
+        reset();lookYaw=originalView.yaw;lookPitch=originalView.pitch;return;
+      }
     }else if(phase==='ask'){
       if(!running)curbTimeInShot+=dt;
       shot=ease(age/(running?.5:1.1));
-      const u=running?ease(age/.48):shot;
-      place(mix(fromX,running?lineX:start,u),mix(fromZ,running?lineZ:z,u));P.yaw=mix(fromYaw,running?0:Math.PI/2,u);
+      if(running){
+        const u=ease(age/.48);
+        place(mix(fromX,lineX,u),mix(fromZ,lineZ,u));P.yaw=mix(fromYaw,0,u);
+      }
     }else if(phase==='hop'){
       shot=1;
-      if(!running&&curbTimeInShot<1.1){
-        // Fast taps still finish the move before her feet leave the curb.
-        curbTimeInShot=Math.min(1.1,curbTimeInShot+dt*5);
-        const u=ease(curbTimeInShot/1.1);
-        place(mix(fromX,start,u),mix(fromZ,z,u));P.yaw=mix(fromYaw,Math.PI/2,u);
-      }else{
-        place(running?lineX:start,running?lineZ:z);P.yaw=running?0:Math.PI/2;
+      if(running){place(lineX,lineZ);P.yaw=0}
+      else{
+        // Fast accepts continue the orbit without moving the player.
+        curbTimeInShot+=dt;
+        if(age>=.48)P.yaw=Math.PI/2;
       }
       follow=ease((age-.48)/.85);
       if(age>=1.34){
@@ -585,8 +614,11 @@ const BLOOM=(()=>{
       else if(landing?.contains()){
         endRunControls();place(stop,z);brake();setPhase('out');point(null);
       }else{
-        const pathX=clamp(P.x,stop,start);
-        const away=Math.hypot(P.x-pathX,P.z-z)>band.width+.65;
+        // A legal approach can land outside the painted stripes. Allow the
+        // short diagonal onto the crossing, then enforce the regular lane.
+        const pathX=clamp(P.x,stop,Math.max(start,fromX));
+        const entryWidth=Math.abs(fromZ-z)*clamp(1-(fromX-P.x)/Math.max(1.2,fromX-curb),0,1);
+        const away=Math.hypot(P.x-pathX,P.z-z)>Math.max(band.width+.65,entryWidth+.35);
         if(away){
           if(!excursion)runHUD.show(true,false);
           safe={x:clamp(pathX-.75,stop,start),z};

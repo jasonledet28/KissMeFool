@@ -8837,6 +8837,9 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     m.visible=false;m.frustumCulled=false;S.card.userData.card.add(m);return m});
   function sockFrame(){
     const on=W.socks&&W.socks!=='none'&&!W.sheet;
+    // Follow the same entry and exit blend as the feet for every wearer.
+    // Keep the ankle seated and the equipped pair unchanged.
+    const rise=1.52-.54*wearerStance();
     SHOES.forEach((S,j)=>{const m=sockMeshes[j],c=S.card.userData.card,n=c.userData.n,cl=shoeOpenings[n];
       m.visible=!!(on&&cl&&S.card.visible);
       if(c.userData.wearingSock!==m.visible){
@@ -8848,7 +8851,6 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       const [cx,cy,lean,width]=cl,{w,h}=SHOE_META[n];
       // Seat the ankle (.20 across) under the rim. Scale around the bottom
       // ring at y=.135 so extra cuff height only grows above the shoe.
-      const rise=1.52;
       m.scale.set(width/(w*.20),rise,.06);
       m.rotation.z=-lean;
       m.position.set(cx/w-Math.sin(lean)*.135*rise,
