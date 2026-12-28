@@ -17,8 +17,11 @@ function showPartActions(){
  const {key,svg}=editTarget()
  $('illustrate').textContent=partBridge?'Edit in Illustrator':'Export SVG'
  $('illustrate').disabled=!svg
+ $('sketchPart').hidden=!partBridge
+ $('sketchPart').disabled=!svg
+ $('revealPart').hidden=!partSessions.get(key)?.ready
  $('reloadArt').hidden=!partBridge
- $('reloadArt').disabled=!partSessions.has(key)
+ $('reloadArt').disabled=!partSessions.get(key)?.ready
  $('partNote').textContent=!svg?'Bitmap only. Import a replacement SVG to edit paths.':
   partSessions.get(key)?.message||'Edits follow the selected pose and view. Keep the artboard size when saving.'
 }
@@ -27,7 +30,7 @@ function cleanVector(text){
  // local path art, including Illustrator's internal style classes and clips.
  if(typeof text!=='string'||new Blob([text]).size>5000000||/<!ENTITY/i.test(text))throw Error('Choose a standalone SVG under 5 MB.')
  const doc=new DOMParser().parseFromString(text,'image/svg+xml'),root=doc.documentElement
- if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'||doc.querySelector('parsererror'))throw Error('Save the artwork as SVG in Illustrator.')
+ if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'||doc.querySelector('parsererror'))throw Error('Export the artwork as SVG.')
  doc.querySelectorAll('metadata,desc,title').forEach(n=>n.remove())
  for(const n of doc.querySelectorAll('*')){
   if(!/^(svg|g|path|circle|ellipse|line|polygon|polyline|rect|defs|style|clipPath|mask|linearGradient|radialGradient|stop|use|symbol|pattern|text|tspan)$/.test(n.localName)||n.namespaceURI!==root.namespaceURI)throw Error('Expand effects and embedded images to paths first.')
@@ -47,7 +50,7 @@ function dimensions(root){
  root.setAttribute('viewBox','0 0 '+w+' '+h)
  return [w,h]
 }
-async function replaceVector(target,text){
+async function replaceVector(target,text,token){
  const root=cleanVector(text),[w,h]=dimensions(root)
  const original=new Image();original.src=target.source.url;await original.decode()
  const W=original.naturalWidth,H=original.naturalHeight
@@ -56,6 +59,7 @@ async function replaceVector(target,text){
  const svg=new XMLSerializer().serializeToString(root)
  const url=await readArt(new Blob([svg],{type:'image/svg+xml'}))
  const current=editTarget()
+ if(token&&partSessions.get(target.key)?.token!==token)throw Error('Working copy changed. Reload the current SVG.')
  if(current?.key!==target.key||current.a.k!==target.a.k||current.item!==target.item)throw Error('Selection changed. Return to the original layer and reload.')
  const k=uid(),art={...current.item,name:S.name.replace(/ · Ink$/,'')+' · '+S.view+' '+current.a.id}
  // Preserve editable paths for both expressions when the copy gets a new key.
@@ -64,34 +68,52 @@ async function replaceVector(target,text){
  Object.assign(target.talk?art.talk:art,{url,svg})
  edit(()=>{S.custom[k]=art;current.a.k=k})
  const session=partSessions.get(current.key)
- if(session){session.k=k;session.message='Updated this view. Save in Illustrator and reload again to revise.'}
+ if(!token)partSessions.delete(current.key)
+ else if(session){session.k=k;session.message='Updated this view. Save or export over the same SVG to revise.'}
  showPartActions();msg('Updated '+action()+' · '+S.view+' only. Undo is available.')
 }
 
-$('illustrate').onclick=()=>{
+$('illustrate').onclick=()=>openPart('Illustrator')
+$('sketchPart').onclick=()=>openPart('Sketch')
+$('revealPart').onclick=()=>{
+ const session=partSessions.get(editTarget()?.key)
+ if(session?.ready)partBridge.postMessage({revealPart:session.token})
+}
+function openPart(editor){
  try{
   const {svg,key,a,talk}=editTarget(),token=uid()
   const name=[S.name,S.view,a.id,action()].join(' ')
   const text=new XMLSerializer().serializeToString(cleanVector(svg))
   if(!partBridge)return download(new Blob([text],{type:'image/svg+xml'}),name+'.svg')
-  partSessions.set(key,{token,k:a.k,message:'Opening a working copy…'})
-  partBridge.postMessage({editPart:{name,svg:text,token}})
+  if(!window.partEditors){
+   $('partNote').textContent='Quit and reopen Scribble Animator to activate the updated Mac editor controls.'
+   return
+  }
+  const session={token,k:a.k,message:'Opening '+editor+'…'}
+  partSessions.set(key,session)
+  partBridge.postMessage({editPart:{name,svg:text,token,editor}})
+  setTimeout(()=>{
+   if(!session.responded&&partSessions.get(key)===session){
+    session.message='No response from the Mac app. Reopen Scribble Animator and try again.'
+    showPartActions()
+   }
+  },8000)
   showPartActions()
  }catch(e){msg(e.message)}
 }
-window.partEditStatus=(token,message)=>{
+window.partEditStatus=(token,message,ready=false)=>{
  const session=[...partSessions.values()].find(s=>s.token===token)
- if(session){session.message=message;showPartActions()}
+ if(session){session.responded=true;session.ready ||= ready;session.message=message;showPartActions()}
 }
 $('reloadArt').onclick=()=>{
  const t=editTarget(),session=partSessions.get(t.key)
- if(session?.k!==t.a.k)return msg('The drawing changed. Open a fresh Illustrator copy.')
+ if(session?.k!==t.a.k)return msg('The drawing changed. Open a fresh working copy.')
  partBridge.postMessage({reloadPart:session.token})
 }
 window.partEditReload=async(token,text)=>{
  const t=editTarget(),session=t&&partSessions.get(t.key)
  if(session?.token!==token||session.k!==t.a.k)return msg('Return to the original layer before reloading.')
- try{await replaceVector(t,text)}catch(e){msg(e.message)}
+ try{await replaceVector(t,text,token)}catch(e){msg(e.message)}
 }
 $('importVector').onclick=()=>$('svgFile').click()
 $('svgFile').onchange=async e=>{

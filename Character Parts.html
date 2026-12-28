@@ -39,9 +39,9 @@
 <div class=row><button id=up title="Bring forward">↑</button><button id=down title="Send backward">↓</button><button id=dup>Copy</button><button id=flip>Flip</button><button id=del>Remove</button></div><hr>
 <div id=inspector><h2 id=partName>Part</h2><small id=hint></small>
 <div id=fields></div><small>Arrows to adjust · Shift ×10 · Option ×0.1</small>
-<div class=row><button id=illustrate class="stretch mint">Edit in Illustrator</button></div>
+<div class=row><button id=illustrate class="stretch mint">Edit in Illustrator</button><button id=sketchPart class="stretch mint" hidden>Edit in Sketch</button></div>
 <div class=row><button id=reloadArt class=stretch>Reload SVG</button><button id=importVector class=stretch>Import SVG</button></div>
-<input hidden id=svgFile type=file accept=".svg,image/svg+xml"><small id=partNote></small><details><summary style="cursor:pointer;font-weight:600;padding:8px 0">Rig & shared artwork</summary><div class=row><label>Attach to</label><select id=parent class=stretch></select></div>
+<input hidden id=svgFile type=file accept=".svg,image/svg+xml"><div class=row><button id=revealPart hidden>Show SVG in Finder</button></div><small role=status id=partNote></small><details><summary style="cursor:pointer;font-weight:600;padding:8px 0">Rig & shared artwork</summary><div class=row><label>Attach to</label><select id=parent class=stretch></select></div>
 <div class=row><label>Motion role</label><select class=stretch id=role></select><select id=phase><option value="1">Beat A</option><option value="-1">Beat B</option></select></div>
 <div id=advanced></div><button id=promote>Apply part to Base Rig</button><button id=allAngles>Apply changes to all views</button>
 <div class=row><button id=change class=mint>Import here</button><button id=share>Update shared art</button></div><small id=usage></small></details></div>

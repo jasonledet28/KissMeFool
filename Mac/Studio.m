@@ -158,12 +158,12 @@
 // Keep editable copies outside the signed bundle. The page can request a reload
 // by token, never supply a path to open or read.
 -(void)partStatus:(NSString*)token message:(NSString*)message {
- [parts callAsyncJavaScript:@"window.partEditStatus?.(token,message)" arguments:@{@"token":token,@"message":message} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+ [parts callAsyncJavaScript:@"window.partEditStatus?.(token,message,ready)" arguments:@{@"token":token,@"message":message,@"ready":@(partEdits[token]!=nil)} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
 }
 -(void)partEdit:(NSDictionary*)request {
  NSDictionary *edit=request[@"editPart"];
  if(edit&&![edit isKindOfClass:NSDictionary.class])return;
- NSString *token=edit?edit[@"token"]:request[@"reloadPart"];
+ NSString *token=edit?edit[@"token"]:(request[@"reloadPart"]?:request[@"revealPart"]);
  if(![token isKindOfClass:NSString.class]||!token.length||token.length>128)return;
  NSFileManager *fm=NSFileManager.defaultManager;
  NSURL *documents=[fm URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
@@ -175,15 +175,16 @@
  const NSUInteger limit=5000000;
  if(!edit){
   if(!file||![file.URLByDeletingLastPathComponent.path isEqual:folder.path]){
-   [self partStatus:token message:@"Reopen this part in Illustrator or import your saved SVG."];return;
+   [self partStatus:token message:@"Reopen this part or import your saved SVG."];return;
   }
   NSDictionary *info=[fm attributesOfItemAtPath:file.path error:nil];
   if(![info.fileType isEqual:NSFileTypeRegular]||info.fileSize>limit){
    [self partStatus:token message:@"Save the original SVG in place and keep it under 5 MB."];return;
   }
+  if(request[@"revealPart"]){[NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[file]];return;}
   NSString *svg=[NSString stringWithContentsOfURL:file encoding:NSUTF8StringEncoding error:nil];
   if(![svg containsString:@"<svg"]){
-   [self partStatus:token message:@"Save as UTF-8 SVG in Illustrator, then reload."];return;
+   [self partStatus:token message:@"Save or export as UTF-8 SVG, then reload."];return;
   }
   [parts callAsyncJavaScript:@"window.partEditReload?.(token,svg)" arguments:@{@"token":token,@"svg":svg} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
   return;
@@ -204,21 +205,31 @@
  if(!partEdits)partEdits=[NSMutableDictionary dictionary];
  partEdits[token]=file;
  NSWorkspace *workspace=NSWorkspace.sharedWorkspace;
- NSURL *app=[workspace URLForApplicationWithBundleIdentifier:@"com.adobe.illustrator"];
+ BOOL sketch=[edit[@"editor"] isEqual:@"Sketch"];
+ NSString *editor=sketch?@"Sketch":@"Illustrator";
+ NSString *bundle=sketch?@"com.bohemiancoding.sketch3":@"com.adobe.illustrator";
+ NSURL *app=[workspace URLForApplicationWithBundleIdentifier:bundle];
+ if(!app){
+  NSURL *installed=[NSURL fileURLWithPath:sketch?@"/Applications/Sketch.app":@"/Applications/Adobe Illustrator 2026/Adobe Illustrator.app"];
+  if([[[NSBundle bundleWithURL:installed] bundleIdentifier] isEqual:bundle])app=installed;
+ }
+ [self partStatus:token message:[NSString stringWithFormat:@"Opening %@ in %@…",filename,editor]];
  void (^reveal)(void)=^{
   [workspace activateFileViewerSelectingURLs:@[file]];
-  [self partStatus:token message:@"Couldn’t open Illustrator. The SVG is selected in Finder."];
+  [self partStatus:token message:[NSString stringWithFormat:@"Couldn’t open %@. The SVG is selected in Finder.",editor]];
  };
  if(!app){reveal();return;}
  [workspace openURLs:@[file] withApplicationAtURL:app configuration:NSWorkspaceOpenConfiguration.configuration completionHandler:^(NSRunningApplication *result,NSError *error){
   dispatch_async(dispatch_get_main_queue(),^{
    if(error||!result)reveal();
-   else [self partStatus:token message:@"Save the SVG in Illustrator, then reload it here."];
+   else [self partStatus:token message:[NSString stringWithFormat:sketch?@"Export the full frame as %@, then Reload SVG. For another file use Import SVG.":@"Save %@ in Illustrator, then Reload SVG.",filename]];
   });
  }];
 }
 -(WKWebView*)tool:(NSString*)name {
  WKWebViewConfiguration *cfg=[WKWebViewConfiguration new];
+ if([name isEqual:@"Character Parts.html"])
+  [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:@"window.partEditors=true" injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
  if([name isEqual:@"Animation-Lab.html"]||[name isEqual:@"Park.html"]){
   NSData *json=[NSJSONSerialization dataWithJSONObject:[self artFiles] options:0 error:nil];
   NSString *loader=[NSString stringWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"shared-art" withExtension:@"js"] encoding:NSUTF8StringEncoding error:nil];
@@ -368,9 +379,10 @@
 -(void)userContentController:(WKUserContentController*)c didReceiveScriptMessage:(WKScriptMessage*)message {
  if(!message.frameInfo.mainFrame||![message.body isKindOfClass:NSDictionary.class])return;
  NSDictionary *d=message.body;
- if(d[@"editPart"]||d[@"reloadPart"]){
-  NSURL *url=message.frameInfo.request.URL;
-  if(parts&&message.webView==parts&&url.isFileURL&&[url.path isEqual:[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"Character Parts.html"]])
+ if(d[@"editPart"]||d[@"reloadPart"]||d[@"revealPart"]){
+  NSURL *url=message.webView.URL;
+  NSURL *expected=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"Character Parts.html"];
+  if(parts&&message.webView==parts&&url.isFileURL&&[url.URLByResolvingSymlinksInPath.path isEqual:expected.URLByResolvingSymlinksInPath.path])
    [self partEdit:d];
   return;
  }
