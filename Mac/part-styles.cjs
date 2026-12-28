@@ -54,13 +54,18 @@ function describe(n,l,a,svg){
   if(n==='Alien')return 'Dangling leg'
   return l.w>l.h*.34?'Angled leg':l.h>105?'Long leg':l.h<80?'Short leg':'Straight leg'
  case 'shoulder':
-  if(n==='Mrs. Bloom')return 'Long cuff sleeve'
-  if(n==='Rain Cloud')return 'Oversized sleeve'
-  if(n==='Rat King')return 'Print sleeve'
-  if(n==='Kit'||n==='Spritz')return 'Striped sleeve'
-  if(n==='Planet Head')return 'Plain sleeve'
-  if(n==='Cowboy'&&svg.includes('M23 -149'))return 'Raised sleeve'
-  return color+' sleeve'
+  if(n==='Mrs. Bloom')return svg.includes('M5 -9Q')?'Open sleeve · long cuff':'Rounded sleeve · long cuff'
+  if(n==='Rain Cloud')return 'Open sleeve · oversized'
+  if(n==='Rat King')return 'Rounded sleeve · print'
+  if(n==='Kit'||n==='Spritz')return 'Rounded sleeve · striped'
+  if(n==='Planet Head')return 'Open sleeve · plain'
+  if(n==='Cowboy'&&svg.includes('M23 -149'))return 'Open sleeve · raised'
+  if(svg.includes('M21 -149'))return 'Open sleeve · stitches'
+  if(svg.includes('M18 -150')){
+   if(color!=='Cream')return 'Open sleeve · '+color.toLowerCase()
+   return 'Open sleeve · '+(svg.includes('#457973')?'teal':svg.includes('#d3583e')?'red':'black')+' seam'
+  }
+  return 'Rounded sleeve · '+(svg.includes('#70b8ab')?'sea green':color.toLowerCase())
  case 'shorts':
   if(['Jo','Pip','Nico','Ace'].includes(n))return 'Basketball shorts'
   if(n==='Dinosaur')return 'Cuffed jeans'
@@ -105,3 +110,54 @@ function register({stock,templates,vectors,talkVectors}){
  for(const a of Object.values(stock))if(a.eyeStyle)a.partStyle=a.eyeStyle
 }
 module.exports={register}
+
+// Name the shared drawing once. A pose's translation, rotation or mirror
+// doesn't make a new library item. Prefer the angle when the outline varies.
+module.exports.qualify=function(stock,templates){
+ const angles={front:'front',side:'right',back:'back'}
+ const views=new Map()
+ for(const rig of Object.values(templates))for(const [view,ls] of Object.entries(rig))
+  for(const l of ls)if(!views.has(l.k))views.set(l.k,angles[view]||view)
+ for(const talk of [false,true]){
+  const drawings=new Map(),families=new Map()
+  for(const [k,a] of Object.entries(stock)){
+   const m=(talk&&a.talk?.master)||a.master
+   if(!m||!a.partStyle)continue
+   if(!drawings.has(m)){
+    let label=talk?a.talkStyle||a.partStyle:a.partStyle
+    if(!talk){
+     // A single joint master is posed at several angles and lengths.
+     label=label.replace(/^(Slant left|Slant right|Raised|Extended|Straight) (upper arm|forearm)$/,(_,pose,part)=>part==='upper arm'?'Upper arm':'Forearm')
+      .replace(/^(Turned|Raised) hand$/,'Open hand')
+    }
+    const item={label,view:views.get(k),parts:[],speaking:talk&&!!a.talk?.master}
+    drawings.set(m,item)
+   }
+   const current=drawings.get(m)
+   if(!talk&&a.kind==='body'&&current.label!==a.partStyle){
+    current.label=/apron|stripe/i.test(current.label)?'Striped shirt':'Plain tee'
+   }
+   current.parts.push(a)
+  }
+  for(const item of drawings.values()){
+   const id=item.parts[0].kind+'|'+item.label
+   if(!families.has(id))families.set(id,[])
+   families.get(id).push(item)
+  }
+  for(const family of families.values()){
+   for(const item of family){
+    const versions=family.filter(other=>other.speaking===item.speaking)
+    const peers=versions.filter(other=>other.view===item.view)
+    let label=item.label
+    if(versions.length<family.length&&item.speaking)label+=' · talking'
+    if(versions.length>peers.length&&item.view)label+=' · '+item.view
+    if(peers.length>1)label+=' '+(peers.indexOf(item)+1)
+    for(const a of item.parts){
+     if(!talk)a.partStyle=label
+     else if(label===a.partStyle)delete a.talkStyle
+     else a.talkStyle=label
+    }
+   }
+  }
+ }
+}

@@ -300,8 +300,13 @@ for(const talk of [false,true]){
  const id=a=>a.kind+'|'+(talk&&a.talkStyle||a.partStyle)
  assert(items.every(([,a])=>a.partStyle))
  assert.equal(styles.length,new Set(items.map(([,a])=>id(a))).size)
+ const master=a=>(talk&&a.talk?.master)||a.master
+ assert.equal(styles.length,new Set(items.map(([,a])=>master(a))).size)
+ const sleeves=styles.filter(([,a])=>a.kind==='shoulder').map(([,a])=>id(a))
+ assert(sleeves.includes('shoulder|Open sleeve · teal seam'))
+ assert(sleeves.includes('shoulder|Rounded sleeve · cream'))
  const mouth=styles.filter(([,a])=>a.kind==='mouth').map(([,a])=>id(a))
- if(!talk)for(const label of ['Straight mouth','Smile mouth','Frown','Single tooth'])assert(mouth.includes('mouth|'+label))
+ if(!talk)for(const label of ['Straight mouth','Smile mouth','Frown','Single tooth'])assert(mouth.some(name=>name.startsWith('mouth|'+label)))
  assert.equal(distinctDrawings(items,'Custom',{},talk).length,items.length)
 }
 console.log('Stock splits, face offsets and sleeve joints passed.',uniqueArms.length,'distinct resting arm drawings.')

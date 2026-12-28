@@ -110,6 +110,7 @@ function bloomRunHUD(){
   // Use the dialogue cloud and its nine-frame-per-second ink filter. Keep
   // the type outside the filter so the letters stay still as the ink moves.
   const speech=document.createElement('div');
+  speech.setAttribute('role','status');
   speech.id='shoeSpeech';speech.hidden=true;
   speech.style.cssText='position:fixed;pointer-events:none;z-index:11;white-space:nowrap;color:#211e1c;font:bold 17px Nunito,system-ui;text-align:center;line-height:40px';
   speech.innerHTML='<svg aria-hidden="true" style="position:absolute;inset:0;overflow:visible;filter:url(#bubBoil)"><path stroke="#211e1c" stroke-width="3" stroke-linejoin="round"/></svg><span style="position:relative"></span>';
@@ -145,6 +146,7 @@ function bloomRunHUD(){
     const worried=mood==='worried'||mood==='frustrated';
     if(copy.textContent!==text||worried!==burst){
       burst=worried;
+      speech.classList.toggle('taskAlert',burst);
       copy.textContent=text;
       g.font='bold 17px Nunito,system-ui';
       width=Math.ceil(g.measureText(text).width)+(burst?56:36);
@@ -155,7 +157,8 @@ function bloomRunHUD(){
     }
     outline.setAttribute('stroke',burst?moods[mood]:ink);
     outline.setAttribute('fill',moods[mood]);
-    const scale=Math.min(s*k,(innerWidth-88)/width);
+    const inset=burst&&w>490?2*(Math.max(80,Math.min(.10*w,144,.24*h))+56):88;
+    const scale=Math.min(s*k,(innerWidth-inset)/width);
     speech.style.transform='translateX(-50%) scale('+scale+')';
     speech.hidden=false;
   }
@@ -178,7 +181,7 @@ function bloomRunHUD(){
       say(cues[beat][1],t,lap===1&&beat===1?'calm':'joy');beat++;
     }
     const s=Math.min(1.15,(w-112)/284,h/510);
-    if(lap>=0)badge(lap,fraction,s,Math.sin(Math.PI*Math.min(1,(t-lapAt)/.44)));
+    if(lap>=0&&!(e&&e.time>=.5))badge(lap,fraction,s,Math.sin(Math.PI*Math.min(1,(t-lapAt)/.44)));
     const elapsed=t-saidAt;
     const line=!e?words:e.time<.5?'':e.time<3?
       (e.lines?.[0]||(lap<0?'Sonny, the crosswalk!':'We’re off the track!')):

@@ -17,12 +17,7 @@ function sockFitting(entries,section,footer){
   return card
  })
  const canvases=cards.map(c=>c.querySelector('canvas'))
- // Pixel anchors at each painted shoe opening, measured from the top left.
- const opening={
-  s1_f1:[67,27,-.13],s1_f2:[68,25,-.10],s1_f3:[73,23,-.07],s1_f4:[76,22,-.04],
-  s3_f5:[93,22,-.025],s3_f4:[96,24,.03],s3_f3:[101,25,.08],s3_f2:[106,29,.13],s3_f1:[104,34,.17],
-  s2_f1:[91,31,.14],s2_f2:[85,26,.08],s2_f3:[81,24,.03],s2_f4:[78,24,-.04],jump:[104,41,.16]
- }
+ const opening=shoeOpenings
  let active=false,ready=false,mode=0,paused=false,raf,clock=0,last
  const loaded=Promise.all([...Object.keys(opening),'shadow'].map(async key=>{
   const im=new Image();im.src=SHOE_IMG[key];await im.decode();shoes[key]=paintedShoe(key,im)
@@ -79,8 +74,8 @@ function sockFitting(entries,section,footer){
    g.save();g.translate(x,y);g.scale(far?.89:1,far?.89:1)
    g.globalAlpha=.9-up/120;g.drawImage(shoes.shadow,-126+up*.34,-7,252-up*.68,23);g.globalAlpha=1
    g.translate(-shoe.width/2,-p.toe[1]+p.dy-up)
-   const [cx,cy,angle]=opening[frame]
-   g.save();g.translate(cx,cy)
+   const [cx,cy,angle,width]=opening[frame]
+   g.save();g.translate(cx,cy);g.scale(width/84,1.09)
    sock(g,style,flex,angle+(style===2&&walk?.09*Math.sin(2*Math.PI*t):0))
    g.restore()
    g.drawImage(shoe,0,0)

@@ -574,7 +574,7 @@ const BLOOM=(()=>{
           if(city){missionHud('City run with Mrs. Bloom','Follow the green circles');LUCKY_LACES.begin()}
           else{missionHud('A run with Mrs. Bloom',lapText());runHUD.show(true)}
         }
-        else{point(target());MH.toast('Stand in the green circle across the street.')}
+        else point(target());
       }
     }else if(phase==='walk'){
       if(running&&city){
@@ -588,7 +588,7 @@ const BLOOM=(()=>{
         const pathX=clamp(P.x,stop,start);
         const away=Math.hypot(P.x-pathX,P.z-z)>band.width+.65;
         if(away){
-          if(!excursion)runHUD.show(true);
+          if(!excursion)runHUD.show(true,false);
           safe={x:clamp(pathX-.75,stop,start),z};
           warn(dt,safe);
         }else if(excursion)endRunControls();
@@ -625,5 +625,9 @@ const BLOOM=(()=>{
     paint();
   }
   MISSIONS.stepHooks.push(frame);
-  return {test,callout,get waitingBody(){return phase==='waiting'&&shown()?body:null},get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
+  function watchSteps(add){
+    if(crossing()&&!running)add('Help Mrs. Bloom','Cross the street to the green circle',[],
+      'Follow the green crosswalk',target);
+  }
+  return {watchSteps,test,callout,get waitingBody(){return phase==='waiting'&&shown()?body:null},get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
 })();

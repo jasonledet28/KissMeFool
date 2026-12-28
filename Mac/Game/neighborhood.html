@@ -165,6 +165,18 @@ body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
 #watchTask[hidden],#mapBox.big #watchTask,body:has(#mapBox.big) :is(#gumCount,#mHud,#p2Timer,#quest,#mCompass),
 body:has(:is(#mHud,#p2Timer,#p2Shop)[style*="display: block"]) #watchTask,
 body.kingCue #watchTask{display:none!important}
+/* The top slot belongs to the current instruction. A route warning
+   temporarily replaces it without destroying progress or stop controls. */
+body:has(#watchTask:not([hidden])) #gumCount,
+body:has(.taskAlert:not([hidden])) :is(#watchTask,#gumCount,#mHud .t,#mHud b,#quest),
+body:has(#mapBox.big) .taskAlert{display:none!important}
+body:has(.taskAlert:not([hidden])) #mHud{
+ left:auto;right:var(--ui-side);top:calc(var(--task-top) + 76px)!important;
+ transform:none;background:none;min-width:0;width:36px;height:36px;padding:0;box-shadow:none
+}
+html body #shoeSpeech.taskAlert{
+ top:calc(var(--task-top) + 19px)!important;bottom:auto;transform-origin:center top
+}
 #watchTask span{max-width:min(18em,100vw - 2 * (var(--ui-side) + var(--watch-width)) - 8em);white-space:normal;overflow-wrap:anywhere}
 @media(max-width:490px){#watchTask span{max-width:calc(var(--ui-width) - 7em)}}
 #watchTask .taskFace{height:3em;aspect-ratio:1;width:auto;flex:none}
@@ -2338,6 +2350,15 @@ const smilePatches={
   s3_f1:[127,105,16,28,-.28],s2_f1:[115,106,21,30,-.2],
   s2_f2:[113,108,20,31,-.18],s2_f3:[114,109,20,30,-.15],
   s2_f4:[113,109,20,30,-.12],jump:[131,113,16,28,-.28]
+};
+// Painted opening in source pixels: center from top left, lean, inside width.
+// This block also ships with the Accessories Shop fitting room.
+const shoeOpenings={
+  s1_f1:[70,27,-.13,108],s1_f2:[74,25,-.10,112],s1_f3:[78,23,-.07,112],s1_f4:[78,22,-.04,112],
+  s3_f5:[97,22,-.025,108],s3_f4:[104,24,.03,102],s3_f3:[116,25,.08,100],
+  s3_f2:[118,29,.13,96],s3_f1:[102,34,.17,94],
+  s2_f1:[83,31,.14,106],s2_f2:[81,26,.08,102],s2_f3:[82,24,.03,102],s2_f4:[85,24,-.04,104],
+  jump:[105,41,.16,96]
 };
 function paintedShoe(n,im){
   const patch=smilePatches[n];if(!patch)return im;
@@ -5225,6 +5246,8 @@ function watchTasks(){
     const target=MISSIONS.target||missionGoal();
     add(title,next,done,short,()=>target);
   };
+  // An active escort takes priority even if a collection is still in progress.
+  globalThis.BLOOM?.watchSteps(add);
   if(m?.watchSteps)m.watchSteps(missionRow);
   else if(m){
     const text=mHud.querySelector('.t')?.textContent?.trim()||m.objective||m.desc||m.title;
@@ -8774,11 +8797,17 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     m.visible=false;m.frustumCulled=false;S.card.userData.card.add(m);return m});
   function sockFrame(){
     const on=W.socks&&W.socks!=='none'&&!W.sheet;
-    SHOES.forEach((S,j)=>{const m=sockMeshes[j],c=S.card.userData.card,n=c.userData.n,cl=COLLAR[n];
+    SHOES.forEach((S,j)=>{const m=sockMeshes[j],c=S.card.userData.card,n=c.userData.n,cl=shoeOpenings[n];
       m.visible=!!(on&&cl&&S.card.visible);if(!m.visible)return;
       if(m.userData.style!==W.socks){sockKit.setDesign(m,W.socks);m.userData.style=W.socks}
-      const w=Math.max(.3,cl[2]*1.5);
-      m.scale.set(w/.23,1.18,.06);m.position.set(cl[0]+.05,cl[1]-.235,-.005)});
+      const [cx,cy,lean,width]=cl,{w,h}=SHOE_META[n];
+      // Seat the ankle (.20 across) under the rim. Scale around the bottom
+      // ring at y=.135 so extra cuff height only grows above the shoe.
+      const rise=1.52;
+      m.scale.set(width/(w*.20),rise,.06);
+      m.rotation.z=-lean;
+      m.position.set(cx/w-Math.sin(lean)*.135*rise,
+        1-(cy+15)/h-Math.cos(lean)*.135*rise,-.005)});
   }
   function swatch(key){
     const c=key==='none'?document.createElement('canvas'):sockKit.preview(key);
