@@ -4602,7 +4602,7 @@ function rigTexture(src){
 // kids and teens ride the boards (6); couriers, gardeners, guards and other bike jobs ride the bikes (9); everyone else walks (18)
 const BOARD_CAST=[1,4,6,8,20,22], RIDE_CAST=[10,11,12,13,14,16,17,18,19], WALK_CAST=[0,2,3,5,7,9,15,21,23,24,25,26,27,28,29,30,31,32];
 // people: the characters that walk, one each, back and forth on the sidewalks; each cycles its four walk frames as it goes
-const LANE_OFF=0.42, LANE_GAP=0.7;   // how far right of the sidewalk's middle a walker keeps, and the gap it keeps behind the walker ahead
+const LANE_OFF=.42, LANE_GAP=1.6, FOLLOW_TIME=.8;
 const people=[];
 for(const i of WALK_CAST){
   const alongX=rnd()<0.5;
@@ -4683,14 +4683,20 @@ function updatePerson(p,dt){
   if(p.leavingWire&&p.s>=openingWireX+5.5)p.leavingWire=false;
   if(!p.leavingWire)turnFromLanding(p);
   // talking with the scribble (bubble up, or dialogue open): the character stops where it is, with its walk phase and bob held
-  const talking=talkingWith(p.ch), moving=p.v>0&&!talking;
+  const talking=talkingWith(p.ch),s0=p.s;
   if(!talking){
-    const s0=p.s;
-    // LANES: a walker never passes through one ahead of it on the same side: it slows to that walker's pace and keeps a gap
+    // Leave a standing gap plus room for the next few strides. Use actual
+    // separation so a stop at a light propagates back through the line.
     let pv=p.v;
-    for(const q of sidewalkPeople){if(q===p||q.alongX!==p.alongX||q.dir!==p.dir||Math.abs(q.fixed-p.fixed)>0.1)continue;
-      const g=(q.s-p.s)*p.dir; if(g>0&&g<LANE_GAP+0.3){pv=g<LANE_GAP?0:Math.min(pv,talkingWith(q.ch)?0:q.v)}}
-    p.s+=p.dir*pv*dt;
+    for(const q of sidewalkPeople){
+      if(q===p||q.alongX!==p.alongX||q.dir!==p.dir||Math.abs(q.fixed-p.fixed)>.1||
+         q.inWireScene||!q.m.visible)continue;
+      const gap=(q.s-p.s)*p.dir;
+      if(gap<0||gap===0&&q.m.id>p.m.id)continue;
+      pv=Math.min(pv,(gap-LANE_GAP)/FOLLOW_TIME);
+    }
+    // Settle into idle instead of creeping toward a stationary neighbor.
+    if(pv>.08)p.s+=p.dir*pv*dt;
     // Turn on the far sidewalk. Clamp overshoot so a shorter return frame
     // cannot reverse the walker again while still beyond the endpoint.
     const end=p.alongX
@@ -4723,7 +4729,7 @@ function updatePerson(p,dt){
   if(p.streetWanted!==undefined&&p.streetWanted!==p.m.visible&&
      (INTERIOR.on||!streetInView(x,z)))p.m.visible=p.streetWanted;
   p.col.x=p.m.visible?x:1e6;p.col.z=z;
-  if(!talking)p.ph+=dt*p.v*6;
+  if(!talking)p.ph+=Math.abs(p.s-s0)*6;
   rigUpdate(p,dt,talking,p.alongX?p.dir:0,p.alongX?0:p.dir);
 }
 // cars: in the traffic lanes of the streets and avenues.
