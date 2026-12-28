@@ -229,7 +229,7 @@
     "kind": "rig",
     "i": 1,
     "change": true,
-    "revision": "Longer legs and a taller stance, with the mud splashes on her sneakers."
+    "revision": "Shorter legs bring the curls down while keeping the mud on both sneakers."
   },
   {
     "id": "r2",
@@ -318,7 +318,7 @@
     "kind": "rig",
     "i": 10,
     "change": true,
-    "revision": "Yellow plaid on the shirt tied around the waist, including the knot and sleeves."
+    "revision": "Lighter golden checks soften the brown in the yellow plaid."
   },
   {
     "id": "r11",
@@ -410,7 +410,7 @@
     "kind": "rig",
     "i": 19,
     "change": true,
-    "revision": "Slimmer build with sloped shoulders and closer arms."
+    "revision": "Shorter legs and a lower stance, with the same sloped shoulders and eye patch."
   },
   {
     "id": "r20",
@@ -420,7 +420,7 @@
     "kind": "rig",
     "i": 20,
     "change": true,
-    "revision": "The resting thumbs face inward toward the flower dress."
+    "revision": "The dress flower has a cream center. The face stays mouthless during the wave."
   },
   {
     "id": "r21",
@@ -450,7 +450,7 @@
     "kind": "rig",
     "i": 23,
     "change": true,
-    "revision": "Long sleeves tucked closer to the dress."
+    "revision": "The face stays mouthless as the long sleeve lifts."
   },
   {
     "id": "r24",
@@ -470,7 +470,7 @@
     "kind": "rig",
     "i": 25,
     "change": true,
-    "revision": "One blue raindrop centered on the dress."
+    "revision": "The cloud stays mouthless in both poses, with one blue drop on the dress."
   },
   {
     "id": "r26",
@@ -520,7 +520,7 @@
     "kind": "rig",
     "i": 30,
     "change": true,
-    "revision": "Narrower house, sweater and stance drawn around the original windows and shoes. The chimney still puffs.",
+    "revision": "The roof and walls match the Current house dimensions. The slim sweater and chimney smoke stay.",
     "motion": true
   },
   {
@@ -783,7 +783,7 @@
     "kind": "rig",
     "i": 61,
     "change": true,
-    "revision": "The bubble helmet and white seal extend lower below the chin."
+    "revision": "The helmet circle meets the chin. The white band sits below the circle."
   },
   {
     "id": "r62",

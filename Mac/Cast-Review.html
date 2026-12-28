@@ -51,7 +51,7 @@ const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand 
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=540';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=542';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -284,12 +284,12 @@ const carryPoints={
  spritz:[98,123],gus:[18,134],bloom:[22,111],skater:[24,112],king:[106,111],surveyor:[32,122],
  buyer:[105,123],cop:[38,128],artist:[114,127],curator:[37,124],pip:[36,123],nico:[36,123],ace:[36,123],
  mountain:[34,101],curly:[40,129],capbird:[41,114],ballmouse:[117,129],
- r0:[41,129],r1:[40,98],r2:[31,120],r3:[37,123],r4:[38,126],r5:[39,114],r6:[45,112],r7:[44,120],
+ r0:[41,129],r1:[42,107],r2:[31,120],r3:[37,123],r4:[38,126],r5:[39,114],r6:[45,112],r7:[44,120],
  r8:[38,124],r9:[38,125],r10:[44,117],r11:[42,114],r12:[42,114],r13:[42,114],r14:[42,114],
- r15:[37,112],r16:[41,113],r17:[104,125],r18:[101,114],r19:[41,114],r20:[38,119],r21:[110,83],
+ r15:[37,112],r16:[41,113],r17:[104,125],r18:[101,114],r19:[48,119],r20:[38,119],r21:[110,83],
  r22:[39,115],r23:[29,139],r24:[37,122],r25:[35,114],r26:[40,112],r27:[42,118],r28:[45,112],
  r29:[39,110],r30:[47,126],r31:[47,115],r32:[46,112],
- r35:[117,134],r40:[117,134],r42:[117,134],r43:[117,134],r61:[109,133]
+ r35:[117,134],r40:[117,134],r42:[117,134],r43:[117,134],r61:[108,135]
 }
 const wingHeight=[119,114,122,110,128,110,121,123,110,129,113,111,101,120,110,106,110,125,123,122]
 const holding=$('holding')
@@ -338,7 +338,7 @@ function renderPoses(){
   if(carrying&&id===c.id)pose.insertAdjacentHTML('beforeend',carryArt(c,prop))
   d.append(pose,caption);return d}))
  $('raw').textContent=carrying?'Base PNG':'Full PNG'
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=540'
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=542'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
