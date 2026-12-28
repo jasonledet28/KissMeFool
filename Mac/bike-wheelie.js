@@ -47,7 +47,7 @@
   }
   // Use the bike's correction curve and one-second recovery window on loose balls.
   const footing=W.ballBalance={ball:null,tilt:0}
-  const support=new THREE.Vector3()
+  const support=new THREE.Vector3(),rollAxis=new THREE.Vector3()
   const canStand=()=>!INTERIOR.on&&!W.ride&&!MISSIONS.active&&!globalThis.LEND?.active()&&
     state==='play'&&!globalThis.BLOOM?.active()&&!globalThis.LEND?.dribbling()
   footing.land=previous=>{
@@ -58,7 +58,7 @@
          Math.hypot(P.x-p.x,P.z-p.z)>o.r+.085||Math.abs(p.y-o.r-surfaceY(p.x,p.z))>.08)continue
       if(o.settle)o.settle()
       else{o.vx=o.vz=o.vy=o.y=0;p.y=(o.bounce?surfaceY(p.x,p.z)+.01:pitchY(p.x,p.z))+o.r}
-      Object.assign(footing,{ball:o,time:0,tilt:0,rate:.42,outsideSince:null,ignoreForward:inp.F})
+      Object.assign(footing,{ball:o,speed:0,phase:0,shuffle:0,time:0,tilt:0,rate:.42,outsideSince:null,ignoreForward:inp.F})
       Object.assign(P,{x:p.x,z:p.z,y:p.y+o.r+BALL_R,vy:0,grounded:true,jumping:false})
       shoeWalk=0;wheelieMeter.hidden=false
       advanceBalance(footing,0,inp.B)
@@ -66,6 +66,30 @@
       return true
     }
     return false
+  }
+  function shuffleBall(o,dt){
+    const input=(inp.F?shoeStick.weight('F'):0)-(inp.B?shoeStick.weight('B'):0)
+    const target=input*(input<0?.69:.94)
+    footing.speed+=(target-footing.speed)*(1-Math.exp(-dt*(input?9:12)))
+    if(Math.abs(footing.speed)<.005)footing.speed=0
+    const p=o.m.position,b=o.b
+    const x=p.x-Math.sin(P.yaw)*footing.speed*dt,z=p.z-Math.cos(P.yaw)*footing.speed*dt
+    const inside=b?x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1:o.canRoll(x,z)
+    if(!inside||blocked(x,z,Math.max(o.r,SHOE_CLEARANCE)))footing.speed=0
+    const travel=footing.speed*dt
+    if(travel){
+      rollAxis.set(-Math.cos(P.yaw),0,Math.sin(P.yaw))
+      o.m.rotateOnWorldAxis(rollAxis,travel/o.r)
+      P.x=p.x=x;P.z=p.z=z
+      if(o.settle)o.settle()
+      else{
+        o.x=x;o.z=z
+        p.y=(o.bounce?surfaceY(x,z)+.01:pitchY(x,z))+o.r
+      }
+      P.y=p.y+o.r+BALL_R
+      footing.phase+=travel*TAU/.46
+    }
+    footing.shuffle+=(Math.min(1,Math.abs(footing.speed)*2.5)-footing.shuffle)*(1-Math.exp(-dt*18))
   }
   footing.step=dt=>{
     const o=footing.ball
@@ -77,7 +101,7 @@
     wheelieMeter.hidden=mapBox.classList.contains('big')||tasksPanel.style.display==='block'
     if(wheelieMeter.hidden)return true
     if(inp.J||!advanceBalance(footing,dt,inp.B)){
-      const impulse=footing.tilt<0?-1.8:1.8
+      const impulse=footing.speed+(footing.tilt<0?-1.8:1.8)
       const vx=-Math.sin(P.yaw)*impulse,vz=-Math.cos(P.yaw)*impulse
       if(o.settle)o.settle(vx,vz)
       else{o.vx=vx;o.vz=vz}
@@ -86,21 +110,38 @@
       if(inp.J)globalThis.gameSound?.hit('jump')
       inp.J=false
     }else{
-      o.m.rotation.z+=footing.rate*dt*.45
       P.yaw+=((inp.L?shoeStick.weight('L'):0)-(inp.R?shoeStick.weight('R'):0))*2.2*dt
+      shuffleBall(o,dt)
     }
     return true
   }
-  footing.pose=(S,j)=>{
-    const o=footing.ball,g=S.card,m=g.userData.card,yaw=P.yaw+lookYaw
-    const angle=footing.tilt*.45+(j?-.32:.32)
-    g.userData.pv.rotation.z=-angle
-    m.updateWorldMatrix(true,false)
-    m.localToWorld(support.set(.5,.035,0))
-    const side=Math.sin(angle)*o.r,depth=(j?-.035:.035)
-    g.position.x+=P.x+side*Math.cos(yaw)+depth*Math.sin(yaw)-support.x
-    g.position.z+=P.z-side*Math.sin(yaw)+depth*Math.cos(yaw)-support.z
-    g.position.y+=o.m.position.y+Math.cos(angle)*o.r-support.y
+  // Fit the sole to the visible rim of the sphere using this frame's camera.
+  // The contact normal must be perpendicular to the ray from eye to contact.
+  footing.pose=()=>{
+    const o=footing.ball,c=o.m.position
+    const dx=cam.position.x-c.x,dz=cam.position.z-c.z,dy=cam.position.y-c.y
+    const yaw=Math.atan2(dx,dz),dist=Math.hypot(dx,dz)
+    for(const S of SHOES){
+      const g=S.card,m=g.userData.card,meta=SHOE_META[m.userData.n]
+      // Reverse the stepping cycle when reversing travel. One sole stays planted.
+      const sign=S===SHOES[1]?-1:1
+      const wave=sign*footing.shuffle
+      const lift=.024*Math.max(0,wave*Math.sin(footing.phase))
+      const angle=footing.tilt*.4+sign*.36+.075*wave*Math.cos(footing.phase)
+      const up=Math.cos(angle),h=dy*up
+      const pitch=Math.asin(clamp(o.r/Math.hypot(dist,h),-1,1))-Math.atan2(h,dist)
+      const radius=o.r-.005+lift
+      const radial=radius*Math.cos(pitch),depth=radius*Math.sin(pitch)
+      const side=radial*Math.sin(angle)
+      g.rotation.y=yaw
+      // The shoe is mirrored above the pivot, so its roll must mirror too.
+      g.userData.pv.rotation.z=-angle*Math.sign(g.scale.x)
+      m.updateWorldMatrix(true,false)
+      m.localToWorld(support.set(.5,1-Math.max(meta.heel[1],meta.front[1])/meta.h,0))
+      g.position.x+=c.x+side*Math.cos(yaw)+depth*Math.sin(yaw)-support.x
+      g.position.z+=c.z-side*Math.sin(yaw)+depth*Math.cos(yaw)-support.z
+      g.position.y+=c.y+radial*up-support.y
+    }
   }
   function bikeBalance(s){
     const b={active:false,time:0,outsideSince:null,tilt:0,angle:0,rate:0,held:0,axle:new THREE.Vector3()};

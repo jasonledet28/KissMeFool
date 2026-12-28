@@ -2697,6 +2697,7 @@ function shoesFrame(moved,dt,pxPerUnit){
   if(homeClimb?.phase>0){for(const S of SHOES)S.card.userData.card.geometry=_shoePlane;return ladderShoes()}
   if(homeClimb)shoeFace=-1;
   blob.visible=false;
+  if(globalThis.WARDROBE?.ballBalance?.ball)moved=0;
   const sp=dt>0?moved/dt:0, walking=sp>0.2*WALK&&P.grounded;
   shoeWalk=Math.max(0,Math.min(1,shoeWalk+dt*(walking?1/0.10:-1/0.14)));
   // Keep contact with the pavement. Shorter steps, closer feet, and a
@@ -2806,7 +2807,6 @@ function shoesFrame(moved,dt,pxPerUnit){
     if(q.heel){shoeShow(g,q.n,F.heel[0]-F.dx,F.heel[1]-F.dy);pv.position.set(-SHOE_L,0,0)}   // turns about its heel, a shoe length behind the toe point
     else{shoeShow(g,q.n,F.toe[0]-F.dx,F.toe[1]-F.dy);pv.position.set(0,0,0)}                // stands on its toe front
     pv.rotation.z=q.tip||0;
-    if(globalThis.WARDROBE?.ballBalance?.ball)WARDROBE.ballBalance.pose(S,S===SHOES[1]);
     if(!globalThis.WARDROBE?.ride)flexLaces(S,dt,air,W*clamp(sp/WALK,0,1));
     // Shrink around the footprint, not the toe. The hatch stays on the ground in flight.
     const SH=SHOE_META.shadow, ink=S.shadow.userData.card;
@@ -7005,8 +7005,10 @@ const PIER_V={t:0};
   const b=ball.position;b.set(bx,sandY(bx,bz)+rad,bz);
   let vx=0,vz=0,vy=0,cool=0;
   let obstacles;
-  PIER_V.beachBall={m:ball,r:rad,settle(x=0,z=0){
+  const free=(x,z)=>x<BW.x0-.4&&z>BEACH_Z0+.5&&sandDepth(x,z)>.68&&!(obstacles??=solids.filter(o=>o.x<BW.x0+5&&o.z>140)).some(o=>hits(x,z,o,rad));
+  PIER_V.beachBall={m:ball,r:rad,canRoll:free,settle(x=0,z=0){
     vx=x;vz=z;vy=0;cool=.5;b.y=surfaceY(b.x,b.z)+rad
+    shade.position.set(b.x,b.y-rad+.021,b.z)
   }}
   PIER_V.ballFrame=dt=>{
     if(globalThis.WARDROBE?.ballBalance?.ball?.m===ball)return
@@ -7017,7 +7019,7 @@ const PIER_V={t:0};
       vx=2.65*dx/(len||1)-1.8*sign*Math.sin(P.yaw);vz=2.65*dz/(len||1)-1.8*sign*Math.cos(P.yaw);
       vy=3.05;cool=.38;
     }
-    const free=(x,z)=>x<BW.x0-.4&&z>BEACH_Z0+.5&&sandDepth(x,z)>.68&&!(obstacles??=solids.filter(o=>o.x<BW.x0+5&&o.z>140)).some(o=>hits(x,z,o,rad));
+
     if(Math.abs(vx)+Math.abs(vz)>.01){
       if(free(b.x+vx*dt,b.z))b.x+=vx*dt;else vx*=-.62;
       if(free(b.x,b.z+vz*dt))b.z+=vz*dt;else vz*=-.62;
@@ -10318,6 +10320,7 @@ function frame(t){
   indexedSolids=-1;
   if(tiltKey&&talk===null)lookAround(0,-tiltKey*1.2*dt);   // Shift + arrow tilt, 1.2 rad a second
   updateCam(dt);
+  if(globalThis.WARDROBE?.ballBalance?.ball)WARDROBE.ballBalance.pose();
   applyOcclusion(dt);
   if(globalThis.hopFrame)hopFrame(dt);   // HOPSCOTCH
   ropeFrame(dt);   // JUMP ROPE
