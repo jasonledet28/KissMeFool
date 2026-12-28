@@ -112,9 +112,11 @@ function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,d
     line('M-49 -12Q-52 -37 -28 -41L44 -38Q55 -31 47 1L38 -12Q30 -1 15 -9L20 -17Q3 -6 -18 -9L-14 -16Q-22 -8 -37 -7L-36 -15L-46 0Z',ink,3)
     const blink=(time+.73)%4.1<.13
     for(const x of [-8,7])oval(x,7,3.9,blink?1:6.5)
-    const open=talk?.5+.5*Math.sin(15*time+1.2*Math.sin(time*5.1)):0
-    if(open>.2)oval(5,27,6,1+open*5)
-    else line('M-2 28Q5 26 13 28',null,4.6)
+    if(talk){
+     // Keep the right corner lifted even as the mouth closes between syllables.
+     const open=Math.max(0,.4+.6*Math.sin(15*time+1.2*Math.sin(time*5.1)))
+     line('M-4 26Q5 30 14 23Q6 '+(30+open*10)+' -4 26Z',ink,3.6)
+    }else line('M-2 28Q5 26 13 28',null,4.6)
    }else{
     line('M-50 -15Q-43 0 -54 19L-43 16Q-43 30 -48 34L-35 31Q-23 49 -6 44L8 49L9 42Q28 45 39 30L51 33L44 21L54 22L48 -17Z',ink,4)
    }
