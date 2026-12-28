@@ -1,5 +1,6 @@
 """Package the curated cast sheets alongside the offline editor."""
 import base64
+import re
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -28,6 +29,13 @@ def package_review(out, preview=False):
             references[item['id']] = 'data:image/png;base64,' + base64.b64encode(png).decode()
     html = (source/'Cast-Review.html').read_text()
     html = html.replace('/*CAST*/[]', json.dumps(cast)).replace('/*REFERENCES*/{}', json.dumps(references))
+    html = html.replace('/*PROP_ART*/', (source/'reader-art.js').read_text())
+    rig = (source.parent/'Animation-Lab.html').read_text()
+    for marker, name in [('GRIP', 'gripPath'), ('FOLDS', 'gripFolds')]:
+        value = re.search(r"const " + name + r"='([^']+)'", rig)
+        if not value:
+            raise ValueError(f'Missing shared hand path {name}')
+        html = html.replace('/*' + marker + '*/', value[1])
     (out/'Cast-Review.html').write_text(html)
     if preview:
         (out/'Latest.html').write_text(html)

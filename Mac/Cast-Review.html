@@ -22,10 +22,15 @@
 .refThumb img{display:block;width:100%;max-height:108px;object-fit:contain}
 #history .refThumb img{max-height:74px}
 #refStatus{color:#8a441e}
+#holdingLabel{display:flex;align-items:center;gap:8px;font-weight:600}
+#holding{font:inherit;color:inherit;background:#fffdf6;border:1px solid #cac9be;border-radius:10px;padding:9px}
+.pose{position:relative;overflow:hidden}
+.held{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#art.carrying .panel:only-child{max-width:min(44vh,88%)}
 </style>
 <header><b class=logo>Laces</b> <span> &nbsp; / &nbsp; Cast review</span><div class=spacer></div><span id=count></span><button id=transfer>Transfer notes</button><button id=save>Export notes ↓</button></header>
 <main><div id=roundbar hidden><span id=roundStatus role=status>Loading rounds…</span><button id=report hidden>Open Cast Rounds</button><button id=submitRound disabled>Submit round</button></div><nav id=filters></nav><div id=empty hidden>No matches. Try a different name or group.</div>
-<section id=focus><figure><div id=art></div><figcaption><button id=compare>Compare with cast</button><button id=zoom>Enlarge ↗</button><a id=raw target=_blank>Full PNG</a></figcaption></figure>
+<section id=focus><figure><div id=art></div><figcaption><label id="holdingLabel">Holding<select id="holding" aria-label="Holding"><option value="-1">None</option></select></label><button id=compare>Compare with cast</button><button id=zoom>Enlarge ↗</button><a id=raw target=_blank>Full PNG</a></figcaption></figure>
 <aside><div class=row><small id=position></small><div class=spacer></div><button id=prev aria-label=Previous>←</button><button id=next aria-label=Next>→</button></div>
 <h1 id=who></h1><small id=role></small><p id=description></p>
 <div class=actions id=votes></div><div id=history hidden></div><label for=notes><strong>New feedback</strong></label><textarea id=notes placeholder="What would you change?" aria-label="Review notes"></textarea>
@@ -41,12 +46,12 @@
 <dialog id=large><form method=dialog><button style="float:right">Close ×</button></form><div id=big></div></dialog>
 <script>
 const references=/*REFERENCES*/{};
-const cast=/*CAST*/[], $=id=>document.getElementById(id), key='laces-review-509';
+const sheets=/*CAST*/[], cast=sheets.filter(c=>c.kind!=='reader'), $=id=>document.getElementById(id), key='laces-review-509';
 const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand on the hip give Jo more court confidence.',pizza:'Keep the big mustache. Try a swept forelock and a flour-dusted apron.',mail:'Round glasses, a postal cap and a little envelope on the satchel.',kid:'Turn the cap backwards and add a backpack for the dash home.',dance:'Oversized headphones and a music note on the striped shirt.',ghost:'Keep the two-dot face. Let the tilt and little wave carry the greeting.',spritz:'Try a tilted cap and paint splashes on the front of the overalls.',skater:'Approved shirt with the taped smile and no lettering. Keep the deadpan look until he speaks.',bloom:'Style reference. Check the weight of the groceries and the free hand as she waves.',mountain:'Style reference for the line weight, uneven silhouette and planted feet.',surveyor:'A safety vest and a pocket detail make the job readable from a distance.',buyer:'A raised collar and a sharper brow for a more skeptical expression.',r31:'Still in progress. Check the palm silhouette and the placement of the face.',r19:'Lift the eyes clear of the muzzle so the expression reads at a distance.',r29:'Keep the smile clear of the ring.',pip:'A green band and a relaxed hand on the hip.',nico:'A contrasting headband and a sidelong look.',ace:'A purple band and a raised brow to match the jersey.'};
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=525';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=526';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -271,28 +276,72 @@ function progress(){
   if(before!==pending(selected))refreshQueue()
  },data().vote===v)))
 }
+/*PROP_ART*/
+// Attach to the native 550 × 720 sheet in quarter-size coordinates.
+// Use the free hand so the character keeps signature accessories.
+const carryPoints={
+ hoops:[36,123],pizza:[105,125],mail:[25,130],kid:[110,123],dance:[107,128],ghost:[37,124],
+ spritz:[103,127],gus:[18,134],bloom:[22,111],skater:[24,112],king:[106,111],surveyor:[32,122],
+ buyer:[105,123],cop:[38,128],artist:[114,127],curator:[32,120],pip:[36,123],nico:[36,123],ace:[36,123],
+ mountain:[34,101],curly:[35,125],capbird:[41,114],ballmouse:[117,129],
+ r0:[36,125],r1:[33,120],r2:[30,120],r3:[30,119],r4:[34,122],r5:[39,114],r6:[33,120],r7:[33,121],
+ r8:[31,119],r9:[34,121],r10:[30,117],r11:[31,119],r12:[31,119],r13:[31,119],r14:[31,119],
+ r15:[31,119],r16:[31,119],r17:[103,118],r18:[101,114],r19:[32,118],r20:[34,120],r21:[110,83],
+ r22:[42,122],r23:[42,111],r24:[46,122],r25:[42,112],r26:[50,121],r27:[43,121],r28:[49,115],
+ r29:[40,116],r30:[43,121],r31:[51,122],r32:[47,115]
+}
+const wingHeight=[119,114,122,110,128,110,121,123,110,129,113,111,101,120,110,106,110,125,123,122]
+const holding=$('holding')
+const props=['Book','Phone','Newspaper','Pizza','Groceries','Flowers','Takeout']
+props.forEach((label,i)=>holding.add(new Option(label,String(i))))
+function carryArt(c,index){
+ const bird=c.kind==='bird', mouse=c.section==='Mice'
+ const [x,y]=carryPoints[c.id]||(bird?[36,wingHeight[Number(c.id.slice(1))]]:[113,125])
+ const side=x<69?-1:1
+ const {cover}=readerProp({prop:index,color:[3,4,0,2,3,5,1][index],head:1},0)
+ const scale=[.46,.54,.43,.44,.43,.45,.47][index]
+ const offset=[12,21,15,14,11,-7,14][index]
+ const cx=Math.max(30,Math.min(107,x))
+ const gripColor=mouse||c.id==='king'?'#241d17':'#fff9ea'
+ const grip=bird||['capbird','mountain','ghost','r5','r21'].includes(c.id)?'':
+  '<g transform="translate('+x+' '+y+') scale('+(-side*.56)+' .56) rotate(180)"><path d="/*GRIP*/" fill="'+gripColor+'" stroke-width="3.6"/><path d="/*FOLDS*/" fill="none" stroke-width="2.3"/></g>'
+ return '<svg class="held" aria-hidden="true" viewBox="0 0 137.5 180" stroke="#241d17" stroke-linejoin="round" stroke-linecap="round"><g transform="translate('+cx+' '+(y+offset*.55)+') rotate('+(-side*6)+') scale('+scale+')">'+cover+'</g>'+grip+'</svg>'
+}
+holding.onchange=renderPoses
+
 function show(){
  progress();if(!items.length)return
- const c=selected,reader=c.kind==='reader',bird=c.kind==='bird',rig=c.kind==='rig',two=!c.change&&!reader&&!bird&&!rig&&!['bloom','skater','rap'].includes(c.id)
- const labels=reader?['Front','Three-quarter','Profile']:bird?['Rest','Turn','Chirp']:c.change?['Current',c.revision?'Revised':'Proposed','Talking']:['At rest',c.id==='rap'?'Downbeat':c.id==='skater'?'Listening':'Wave','Talking']
- const cols=compare?[[c.id==='mountain'?'skater':'mountain',0,c.id==='mountain'?'Ollie':'Mountain Guy'],[c.id,c.change?1:reader?0:2,c.name],[c.id==='bloom'?'skater':'bloom',0,c.id==='bloom'?'Ollie':'Mrs. Bloom']]:labels.map((l,i)=>[c.id,i,l]).filter(a=>!two||a[1]!==1)
+ renderPoses()
+ const c=selected,bird=c.kind==='bird',rig=c.kind==='rig'
+ $('position').textContent=(items.indexOf(c)+1)+' / '+items.length+'  ·  '+c.section
+ $('who').textContent=c.name;$('role').textContent=c.role
+ $('description').textContent=c.revision||descriptions[c.id]||(bird?'A small head tilt and wing lift accent the chirp.':rig?'Compare the idle pose and wave with the proposed speaking expression.':'Keep the silhouette and check how the expression changes during dialogue.')
+ renderHistory();renderReference();$('notes').value=newNote(c.id);try{localStorage.setItem(key+'-last',c.id)}catch{}
+ if(window===window.top&&location.hash!=='#'+c.id)try{history.replaceState(null,'','#'+c.id)}catch{}
+}
+
+function renderPoses(){
+ const prop=Number(holding.value),carrying=prop>=0
+ const c=selected,bird=c.kind==='bird',rig=c.kind==='rig',two=!c.change&&!bird&&!rig&&!['bloom','skater','rap'].includes(c.id)
+ const labels=bird?['Rest','Turn','Chirp']:c.change?['Current',c.revision?'Revised':'Proposed','Talking']:['At rest',c.id==='rap'?'Downbeat':c.id==='skater'?'Listening':'Wave','Talking']
+ const held=[c.id,c.change?1:0,c.name+' · '+props[prop]]
+ $('art').classList.toggle('carrying',carrying)
+ const cols=compare?[[c.id==='mountain'?'skater':'mountain',0,c.id==='mountain'?'Ollie':'Mountain Guy'],carrying?held:[c.id,c.change?1:2,c.name],[c.id==='bloom'?'skater':'bloom',0,c.id==='bloom'?'Ollie':'Mrs. Bloom']]:carrying?[held]:labels.map((l,i)=>[c.id,i,l]).filter(a=>!two||a[1]!==1)
  $('art').replaceChildren(...cols.map(([id,j,l])=>{const d=document.createElement('div');d.className='panel';let im=new Image();im.alt=l
   const still=()=>{im.onerror=null;im.src=path(id);im.style.marginLeft=-100*j+'%';im.style.width='300%'}
-  if(c.motion&&id===c.id&&j===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(!carrying&&c.motion&&id===c.id&&j===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    im.onerror=still;im.style.width='100%';im.src=path(id+'-motion')
   }else still()
-  let caption=document.createElement('span');caption.textContent=l;d.append(im,caption);return d}))
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=525'
+  let caption=document.createElement('span');caption.textContent=l;const pose=document.createElement('div');pose.className='pose';pose.append(im)
+  if(carrying&&id===c.id)pose.insertAdjacentHTML('beforeend',carryArt(c,prop))
+  d.append(pose,caption);return d}))
+ $('raw').textContent=carrying?'Base PNG':'Full PNG'
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=526'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
 
  }
- $('position').textContent=(items.indexOf(c)+1)+' / '+items.length+'  ·  '+c.section
- $('who').textContent=c.name;$('role').textContent=c.role
- $('description').textContent=c.revision||descriptions[c.id]||(reader?'Check the grip and silhouette as the prop turns with the character.':bird?'A small head tilt and wing lift accent the chirp.':rig?'Compare the idle pose and wave with the proposed speaking expression.':'Keep the silhouette and check how the expression changes during dialogue.')
- renderHistory();renderReference();$('notes').value=newNote(c.id);try{localStorage.setItem(key+'-last',c.id)}catch{}
- if(window===window.top&&location.hash!=='#'+c.id)try{history.replaceState(null,'','#'+c.id)}catch{}
 }
 $('notes').oninput=()=>{
  const before=pending(selected)
@@ -317,7 +366,7 @@ $('art').onclick=$('zoom').onclick=()=>{let d=$('art').cloneNode(true);d.removeA
 $('large').onclick=e=>{if(e.target===$('large'))$('large').close()}
 function step(n){if(items.length){selected=items[(items.indexOf(selected)+n+items.length)%items.length];show()}}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
-document.onkeydown=e=>{if($('large').open||$('copybox').open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}
+document.onkeydown=e=>{if($('large').open||$('copybox').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}
 
 $('transfer').onclick=()=>{
  $('transferText').value=JSON.stringify({type:'laces-cast-v1',record})
@@ -334,7 +383,7 @@ $('importNotes').onclick=async()=>{
   if(input.type!=='laces-cast-v1'||!input.record)throw Error()
   let n=0
   const imported={}
-  for(const {id} of cast){
+  for(const {id} of sheets){
    const value=input.record[id]
    if(!value)continue
    const note=typeof value.note==='string'?value.note:''
@@ -363,7 +412,7 @@ $('importNotes').onclick=async()=>{
  finally{$('importNotes').disabled=false}
 }
 $('save').onclick=()=>{
- const text=cast.filter(c=>record[c.id]?.vote||record[c.id]?.note).map(c=>c.name+' • '+c.role+' ('+c.id+') — '+(record[c.id].vote||'')+'\n'+(record[c.id].note||'')+(isFileId(record[c.id].reference)?'\nCast Rounds/References/'+record[c.id].reference+'.jpg':'')).join('\n\n')
+ const text=sheets.filter(c=>record[c.id]?.vote||record[c.id]?.note).map(c=>c.name+' • '+c.role+' ('+c.id+') — '+(record[c.id].vote||'')+'\n'+(record[c.id].note||'')+(isFileId(record[c.id].reference)?'\nCast Rounds/References/'+record[c.id].reference+'.jpg':'')).join('\n\n')
  const name='Laces-cast-notes.txt',blob=new Blob([text],{type:'text/plain'})
  if(embedded){
   window.parent.postMessage({castNotes:text},'*')
@@ -375,8 +424,11 @@ $('save').onclick=()=>{
 }
 let last=location.hash.slice(1)
 try{if(!last)last=localStorage.getItem(key+'-last')}catch{}
-selected=cast.find(c=>c.id===last)||cast[1]
-if(!selected.revision)group='All'
+// Old Reader bookmarks open the original character with its activity selected.
+const legacy=sheets.find(c=>c.id===last&&c.kind==='reader')
+if(legacy)holding.value=String(readerParts(legacy.i).prop)
+selected=cast.find(c=>c.id===last)||cast.find(c=>c.id==='r'+readerHeads[legacy?.i])||cast[1]
+if(legacy||!pending(selected))group='All'
 nav();filter()
 if(embedded)window.parent.postMessage({castAction:'load'},'*')
 </script></html>

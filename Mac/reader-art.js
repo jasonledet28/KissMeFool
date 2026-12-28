@@ -15,13 +15,40 @@ function readerParts(id,edits){
 function readerPose(api,config,t){
  const {reader:r,dir}=config
  const f=api.rig(config,t)
- const v=Math.min(dir,8-dir),back=v>2,profile=v===2,book=r.prop===0
+ const v=Math.min(dir,8-dir),back=v>2,profile=v===2
+ const {cover,grip,gripY,depth,path,group,paper,ink}=readerProp(r,v)
+ const part=id=>f.parts.find(p=>p.id===id)
+ const head=part('head'),cx=head.x+[0,34,65,37,0][v],cy=head.y-27
+ const sx=profile?depth:v===1||v===3?.78:1
+
+ const prop=group(cover,cx,cy,sx)
+ function arm(side){
+  const a=part(side<0?'arm_left':'arm_right')
+  const x=cx+side*grip*sx,y=cy+gripY+side*4
+  const ex=a.x+side*(profile?5:16)+(x-a.x)*.48,ey=a.y+28
+  const d='M'+a.x+' '+a.y+' Q'+ex+' '+(ey+14)+' '+ex+' '+ey+' L'+x+' '+y
+  // Aim the open bottom of the fist at the elbow before the side mirror.
+  const wristAngle=Math.atan2((x-ex)/(side*.96),ey-y)*180/Math.PI
+  const hand=group('<g transform="rotate('+wristAngle+') scale(-1 1)">'+(globalThis.castArt?.svg('Hands/Grip')??(path(api.gripPath,paper,3.6)+path(api.gripFolds,'none',2.3)))+'</g>',x,y,side*.96,1)
+  return {sleeve:path(d,'none',12)+path(d,'none',6,paper),hand}
+ }
+ const left=arm(-1),right=arm(1)
+ const base=f.parts.filter(p=>!['arm','hand','head','face'].includes(p.kind)).map(p=>p.art).join('')
+ const arms=left.sleeve+right.sleeve
+ const front=profile?left.hand:left.hand+right.hand
+ // Rain Cloud normally has a blue drop. Preserve the original outside this cast.
+ const silhouette=base+head.art.replaceAll('#81aac1',ink)
+ const art=back?prop+front+arms+silhouette:silhouette+arms+prop+front
+ return {art:group(art,0,0,f.side)}
+}
+
+// Shared artwork and grip geometry for gameplay and Cast Review.
+function readerProp(r,v){
+ const back=v>2,profile=v===2,book=r.prop===0
  const ink='#241d17',paper='#fff9ea',color=readerColors[r.color]
  const path=(d,fill='none',w=4,stroke=ink)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(w>=8||stroke===paper?w:w*(fill==='none'?.63:.75))+'"/>'
  const round=(x,y,rx,ry,fill=paper,w=3)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+ink+'" stroke-width="'+(w*.75)+'"/>'
  const group=(s,x,y,sx=1,sy=1)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')">'+s+'</g>'
- const part=id=>f.parts.find(p=>p.id===id)
- const head=part('head'),cx=head.x+[0,34,65,37,0][v],cy=head.y-27
  const motif=[
   path('M0 -11L3 -4L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -4Z',paper,2.6),
   round(0,0,11,11,paper,2.4)+path('M-4 -4V-2M4 -4V-2M-5 3Q0 9 5 3','none',2.5),
@@ -87,25 +114,5 @@ function readerPose(api,config,t){
    cover=[-37,-10,17].map((y,i)=>group(path('M-38 4H38L34 26H-34Z',i===1?paper:color)+path('M-42 0H42V7H-42Z',paper,3)+path('M-22 15H-7M-22 20H-13','none',2),i===1?5:0,y)).join('')
    grip=36;gripY=25;depth=.72
  }
- const sx=profile?depth:v===1||v===3?.78:1
-
- const prop=group(cover,cx,cy,sx)
- function arm(side){
-  const a=part(side<0?'arm_left':'arm_right')
-  const x=cx+side*grip*sx,y=cy+gripY+side*4
-  const ex=a.x+side*(profile?5:16)+(x-a.x)*.48,ey=a.y+28
-  const d='M'+a.x+' '+a.y+' Q'+ex+' '+(ey+14)+' '+ex+' '+ey+' L'+x+' '+y
-  // Aim the open bottom of the fist at the elbow before the side mirror.
-  const wristAngle=Math.atan2((x-ex)/(side*.96),ey-y)*180/Math.PI
-  const hand=group('<g transform="rotate('+wristAngle+') scale(-1 1)">'+(globalThis.castArt?.svg('Hands/Grip')??(path(api.gripPath,paper,3.6)+path(api.gripFolds,'none',2.3)))+'</g>',x,y,side*.96,1)
-  return {sleeve:path(d,'none',12)+path(d,'none',6,paper),hand}
- }
- const left=arm(-1),right=arm(1)
- const base=f.parts.filter(p=>!['arm','hand','head','face'].includes(p.kind)).map(p=>p.art).join('')
- const arms=left.sleeve+right.sleeve
- const front=profile?left.hand:left.hand+right.hand
- // Rain Cloud normally has a blue drop. Preserve the original outside this cast.
- const silhouette=base+head.art.replaceAll('#81aac1',ink)
- const art=back?prop+front+arms+silhouette:silhouette+arms+prop+front
- return {art:group(art,0,0,f.side)}
+ return {cover,grip,gripY,depth,path,group,paper,ink}
 }
