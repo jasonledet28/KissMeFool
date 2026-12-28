@@ -404,6 +404,25 @@ document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[op
 // Only the main frame can open the Mac save panel.
 window.addEventListener('message',event=>{
  if(page!=='Cast Review'||event.source!==area.querySelector('iframe')?.contentWindow)return
+ const msg=event.data
+ const reply=value=>event.source.postMessage(value,'*')
+ if(msg?.castAction==='load'){
+  reply({castAction:'loaded',record:reviews.castReview?.record||{}})
+  return
+ }
+ if(msg?.castAction==='save'){
+  if(!msg.record||typeof msg.record!=='object'||Array.isArray(msg.record))return
+  const updated=new Date().toISOString()
+  reviews.castReview={type:'laces-cast-v1',record:msg.record,updated}
+  reviews.updated=updated
+  let local=false
+  try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
+  window.reviewSaved=(time,ok)=>{
+   if(time===updated)reply({castAction:'saved',serial:msg.serial,ok,local})
+  }
+  send({reviews})
+  return
+ }
  if(typeof event.data?.castNotes==='string')window.download(new Blob([event.data.castNotes],{type:'text/plain'}),'Laces-cast-notes.txt')
 })
 window.labPage=(name,placed=false)=>{

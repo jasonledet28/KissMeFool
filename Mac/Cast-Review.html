@@ -20,22 +20,49 @@ const references=/*REFERENCES*/{};
 const cast=/*CAST*/[], $=id=>document.getElementById(id), key='laces-review-509';
 const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand on the hip give Jo more court confidence.',pizza:'Keep the big mustache. Try a swept forelock and a flour-dusted apron.',mail:'Round glasses, a postal cap and a little envelope on the satchel.',kid:'Turn the cap backwards and add a backpack for the dash home.',dance:'Oversized headphones and a music note on the striped shirt.',ghost:'Keep the two-dot face. Let the tilt and little wave carry the greeting.',spritz:'Try a tilted cap and paint splashes on the front of the overalls.',skater:'Approved shirt with the taped smile and no lettering. Keep the deadpan look until he speaks.',bloom:'Style reference. Check the weight of the groceries and the free hand as she waves.',mountain:'Style reference for the line weight, uneven silhouette and planted feet.',surveyor:'A safety vest and a pocket detail make the job readable from a distance.',buyer:'A raised collar and a sharper brow for a more skeptical expression.',r31:'Still in progress. Check the palm silhouette and the placement of the face.',r19:'Lift the eyes clear of the muzzle so the expression reads at a distance.',r29:'Keep the smile clear of the ring.',pip:'A green band and a relaxed hand on the hip.',nico:'A contrasting headband and a sidelong look.',ace:'A purple band and a raised brow to match the jersey.'};
 const embedded=window.parent!==window
-let group='All',selected=cast[0],items=cast,compare=false,record={};
+let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=511';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 function nav(){
- $('filters').replaceChildren(...['All',...new Set(cast.map(c=>c.section))].map(s=>btn(s+'  '+cast.filter(c=>s==='All'||c.section===s).length,()=>{group=s;search.value='';nav();filter()},s===group)),Object.assign(document.createElement('div'),{className:'spacer'}),search)
+ $('filters').replaceChildren(...['Revised','All',...new Set(cast.map(c=>c.section))].map(s=>btn(s+'  '+cast.filter(c=>s==='All'||c.section===s||(s==='Revised'&&c.revision)).length,()=>{group=s;search.value='';nav();filter()},s===group)),Object.assign(document.createElement('div'),{className:'spacer'}),search)
 }
 function filter(){
- items=cast.filter(c=>(group==='All'||c.section===group)&&(c.name+' '+c.role).toLowerCase().includes(search.value.toLowerCase().trim()))
+ items=cast.filter(c=>(group==='All'||c.section===group||(group==='Revised'&&c.revision))&&(c.name+' '+c.role).toLowerCase().includes(search.value.toLowerCase().trim()))
  $('empty').hidden=!!items.length;$('focus').hidden=!items.length
  if(!items.includes(selected)&&items.length)selected=items[0]
  $('grid').replaceChildren(...items.map(c=>{let b=btn(c.name,()=>{selected=c;show();window.scrollTo(0,0)});b.id='card-'+c.id;let im=new Image();im.src=path(c.id+'-thumb');im.alt='';b.prepend(im);b.append(document.createElement('i'));return b}))
  $('heading').textContent=items.length+' sheets  /  '+group;show()
 }
-function persist(){try{localStorage.setItem(key,JSON.stringify(record))}catch{$('local').textContent='Storage unavailable. Export notes before closing.'}progress()}
+// The parent owns the review file. Keep a browser copy for standalone previews.
+let saveSerial=0
+if(embedded){
+ $('local').textContent='Loading saved reviews…'
+ window.addEventListener('message',e=>{
+  if(e.source!==window.parent)return
+  const msg=e.data
+  if(msg?.castAction==='loaded'){
+   const local=record
+   record={...local,...msg.record}
+   if(saveSerial)record={...record,...local}
+   show()
+   $('local').textContent='Autosave · Object Reviews.json'
+   if(saveSerial||Object.keys(local).some(id=>!Object.hasOwn(msg.record,id)))persist()
+  }
+  if(msg?.castAction==='saved'&&msg.serial===saveSerial){
+   $('local').textContent=msg.ok?'Saved to Object Reviews.json':msg.local?'Saved in app only. Check Object Reviews.json.':'Save failed. Export notes before closing.'
+  }
+ })
+}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(record))}catch{if(!embedded)$('local').textContent='Storage unavailable. Export notes before closing.'}
+ if(embedded){
+  $('local').textContent='Saving…'
+  window.parent.postMessage({castAction:'save',record,serial:++saveSerial},'*')
+ }
+ progress()
+}
 function progress(){
  $('count').textContent=cast.filter(c=>record[c.id]?.vote).length+' / '+cast.length+' reviewed'
  for(let c of items){let b=$('card-'+c.id);b.classList.toggle('active',c===selected);let tag=b.lastChild;tag.textContent=record[c.id]?.vote||(record[c.id]?.note?'Note':'');tag.hidden=!tag.textContent}
@@ -44,18 +71,18 @@ function progress(){
 function show(){
  progress();if(!items.length)return
  const c=selected,reader=c.kind==='reader',bird=c.kind==='bird',rig=c.kind==='rig',two=!c.change&&!reader&&!bird&&!rig&&!['bloom','skater','rap'].includes(c.id)
- const labels=reader?['Front','Three-quarter','Profile']:bird?['Rest','Turn','Chirp']:c.change?['Current','Proposed','Talking']:['At rest',c.id==='rap'?'Downbeat':c.id==='skater'?'Listening':'Wave','Talking']
+ const labels=reader?['Front','Three-quarter','Profile']:bird?['Rest','Turn','Chirp']:c.change?['Current',c.revision?'Revised':'Proposed','Talking']:['At rest',c.id==='rap'?'Downbeat':c.id==='skater'?'Listening':'Wave','Talking']
  const cols=compare?[[c.id==='mountain'?'skater':'mountain',0,c.id==='mountain'?'Ollie':'Mountain Guy'],[c.id,c.change?1:reader?0:2,c.name],[c.id==='bloom'?'skater':'bloom',0,c.id==='bloom'?'Ollie':'Mrs. Bloom']]:labels.map((l,i)=>[c.id,i,l]).filter(a=>!two||a[1]!==1)
  $('art').replaceChildren(...cols.map(([id,j,l])=>{const d=document.createElement('div');d.className='panel';let im=new Image();im.src=path(id);im.alt=l;im.style.marginLeft=-100*j+'%';let caption=document.createElement('span');caption.textContent=l;d.append(im,caption);return d}))
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href=path(c.id)
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=511'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
-  $('local').textContent='Notes stay in Scribble Animator. The game stays unchanged.'
+
  }
  $('position').textContent=(items.indexOf(c)+1)+' / '+items.length+'  ·  '+c.section
  $('who').textContent=c.name;$('role').textContent=c.role
- $('description').textContent=descriptions[c.id]||(reader?'Check the grip and silhouette as the prop turns with the character.':bird?'A small head tilt and wing lift accent the chirp.':rig?'Compare the idle pose and wave with the proposed speaking expression.':'Keep the silhouette and check how the expression changes during dialogue.')
+ $('description').textContent=c.revision||descriptions[c.id]||(reader?'Check the grip and silhouette as the prop turns with the character.':bird?'A small head tilt and wing lift accent the chirp.':rig?'Compare the idle pose and wave with the proposed speaking expression.':'Keep the silhouette and check how the expression changes during dialogue.')
  $('notes').value=data().note||'';try{localStorage.setItem(key+'-last',c.id)}catch{}
  if(window===window.top&&location.hash!=='#'+c.id)try{history.replaceState(null,'','#'+c.id)}catch{}
 }
@@ -108,5 +135,8 @@ $('save').onclick=()=>{
 }
 let last=location.hash.slice(1)
 try{if(!last)last=localStorage.getItem(key+'-last')}catch{}
-selected=cast.find(c=>c.id===last)||selected;nav();filter()
+selected=cast.find(c=>c.id===last)||cast[1]
+if(!selected.revision)group='All'
+nav();filter()
+if(embedded)window.parent.postMessage({castAction:'load'},'*')
 </script></html>

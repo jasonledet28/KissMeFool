@@ -13,7 +13,8 @@
     "role": "Pizza delivery",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Lower mustache, narrow tucked tie, plain jacket and slim legs with black work shoes."
   },
   {
     "id": "mail",
@@ -21,7 +22,8 @@
     "role": "Mail route",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Ears, an off-white uniform and a scalloped postage stamp on the cap."
   },
   {
     "id": "kid",
@@ -29,7 +31,8 @@
     "role": "Race home",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Teal stripes on an off-white shirt with buckled suspenders and a matching cap."
   },
   {
     "id": "dance",
@@ -37,7 +40,8 @@
     "role": "Dance lessons",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Ribbed beanie, padded headphones and two beets on the shirt."
   },
   {
     "id": "ghost",
@@ -45,7 +49,8 @@
     "role": "Forget-me-nots",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Original sheet and crown with a small stitched patch."
   },
   {
     "id": "spritz",
@@ -53,7 +58,8 @@
     "role": "Graffiti",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Gray and white stripes with apron straps tucked under the rim."
   },
   {
     "id": "gus",
@@ -61,7 +67,8 @@
     "role": "Gum crew",
     "section": "Neighbors",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "Pink gum face, a fitted cap and a neutral uniform with one pocket and no suspenders."
   },
   {
     "id": "bloom",
@@ -69,7 +76,8 @@
     "role": "Cross the street",
     "section": "Neighbors",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "Open shoulder seams let the sleeves flow into the coat."
   },
   {
     "id": "skater",
@@ -77,7 +85,8 @@
     "role": "Skate lessons",
     "section": "Neighbors",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "The right leg bends the other way. Both soles stay planted."
   },
   {
     "id": "king",
@@ -85,7 +94,8 @@
     "role": "Save the block",
     "section": "Story",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "All three whiskers now start on the snout."
   },
   {
     "id": "surveyor",
@@ -93,7 +103,8 @@
     "role": "Save the block",
     "section": "Story",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Raised collar and tie, a cleaner hard hat badge and safety bands that wrap to the edges."
   },
   {
     "id": "buyer",
@@ -101,7 +112,8 @@
     "role": "Save the block",
     "section": "Story",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "The collar and tie now tuck under the chin."
   },
   {
     "id": "cop",
@@ -109,7 +121,8 @@
     "role": "Opening",
     "section": "Story",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "White arms with ink outlines and a lower cup that rests on the collar."
   },
   {
     "id": "artist",
