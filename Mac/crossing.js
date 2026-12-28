@@ -101,7 +101,7 @@ const BLOOM=(()=>{
     P.x=x;P.z=zz;P.y=surfaceY(x,zz)+BALL_R;P.vy=0;P.grounded=true;P.jumping=false;
   }
   // Declining a request must not run the dialogue's acceptance callback.
-  let originalView;
+  let originalView,curbTimeInShot=0;
   function ask(id){
     INTRO.ui.play(id,()=>setPhase('hop'),{},null,()=>{
       const testing=!!preview;
@@ -114,6 +114,7 @@ const BLOOM=(()=>{
     });
   }
   function invite(){
+    curbTimeInShot=0;
     originalView={yaw:lookYaw,pitch:lookPitch};
     point(null);brake();P2.running=true;
     fromX=P.x;fromZ=P.z;fromYaw=P.yaw;
@@ -476,6 +477,27 @@ const BLOOM=(()=>{
     eye.set(cx+back*Math.sin(angle),y+1.13,cz+back*Math.cos(angle));
     const headroom=(phase==='hop'||phase==='out')?.26*Math.sin(Math.PI*clamp(age/1.05,0,1)):0;
     aim.set(cx,y+.89+headroom,cz);
+    // On the first curb, move around the shoes rather than cutting through
+    // them. Hold the final composition if the player takes time to read.
+    if(!track&&!far){
+      const drift=ease(curbTimeInShot/4.2);
+      const arc=.62+.24*drift;
+      const distance=Math.max(2.43-.25*drift,1.62/Math.max(.35,cam.aspect));
+      eye.set(cx+distance*Math.sin(arc),y+.96-.12*drift,cz-distance*Math.cos(arc));
+      aim.set(cx-.05,y+.53+headroom,cz);
+      if(phase==='ask'||(phase==='hop'&&curbTimeInShot<1.1)){
+        const blend=ease(curbTimeInShot/1.1);
+        const entry=fromYaw+originalView.yaw;
+        const turn=Math.atan2(eye.x-start,eye.z-z)-entry;
+        const yaw=entry+Math.atan2(Math.sin(turn),Math.cos(turn))*blend;
+        const radius=mix(CAM_BACK,Math.hypot(eye.x-start,eye.z-z),blend);
+        const pitch=mix(basePitch()+originalView.pitch,Math.atan2(aim.y-eye.y,Math.hypot(aim.x-eye.x,aim.z-eye.z)),blend);
+        const pan=Math.atan2(eye.x-aim.x,eye.z-aim.z)-Math.atan2(eye.x-start,eye.z-z);
+        cam.position.set(P.x+radius*Math.sin(yaw),mix(cam.position.y,eye.y,blend),P.z+radius*Math.cos(yaw));
+        cam.rotation.set(pitch,yaw+pan*blend,0,'YXZ');
+        return;
+      }
+    }
     old.copy(cam.position);q.copy(cam.quaternion);
     cam.position.copy(eye);cam.lookAt(aim);
     cam.position.lerp(old,1-weight);cam.quaternion.slerp(q,1-weight);
@@ -530,11 +552,20 @@ const BLOOM=(()=>{
       if(!atTrack())checkTraffic(dt);
       point(atTrack()&&!callout()&&MH.near(meetX,lineZ,28)?target():null);
     }else if(phase==='ask'){
-      shot=ease(age/.5);
-      const u=ease(age/.48);
+      if(!running)curbTimeInShot+=dt;
+      shot=ease(age/(running?.5:1.1));
+      const u=running?ease(age/.48):shot;
       place(mix(fromX,running?lineX:start,u),mix(fromZ,running?lineZ:z,u));P.yaw=mix(fromYaw,running?0:Math.PI/2,u);
     }else if(phase==='hop'){
-      shot=1;place(running?lineX:start,running?lineZ:z);P.yaw=running?0:Math.PI/2;
+      shot=1;
+      if(!running&&curbTimeInShot<1.1){
+        // Fast taps still finish the move before her feet leave the curb.
+        curbTimeInShot=Math.min(1.1,curbTimeInShot+dt*5);
+        const u=ease(curbTimeInShot/1.1);
+        place(mix(fromX,start,u),mix(fromZ,z,u));P.yaw=mix(fromYaw,Math.PI/2,u);
+      }else{
+        place(running?lineX:start,running?lineZ:z);P.yaw=running?0:Math.PI/2;
+      }
       follow=ease((age-.48)/.85);
       if(age>=1.34){
         setPhase('walk');

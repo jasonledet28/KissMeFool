@@ -5,7 +5,8 @@
     "role": "Basketball",
     "section": "Neighbors",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 21 and white stripes on the shorts."
   },
   {
     "id": "pizza",
@@ -77,7 +78,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "The shared Outside Grab turns 90° to align with her forearm. Her wrist meets the cuff above the grocery bag handle."
+    "revision": "Opened the wrist where the hand grips the grocery bag."
   },
   {
     "id": "skater",
@@ -130,7 +131,8 @@
     "role": "Opening",
     "section": "Story",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "Shorter stance, open hoodie shoulders and a new grip on the spray can."
   },
   {
     "id": "curator",
@@ -138,7 +140,8 @@
     "role": "Gallery",
     "section": "Story",
     "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "Restored the beret and added a scarf, gold pin and gallery pass."
   },
   {
     "id": "pip",
@@ -146,7 +149,8 @@
     "role": "Court rival",
     "section": "Story",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 8 and white stripes on the shorts."
   },
   {
     "id": "nico",
@@ -154,7 +158,8 @@
     "role": "Court rival",
     "section": "Story",
     "kind": "actor",
-    "change": true
+    "change": true,
+    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 12 and white stripes on the shorts."
   },
   {
     "id": "ace",
@@ -162,15 +167,8 @@
     "role": "Court rival",
     "section": "Story",
     "kind": "actor",
-    "change": true
-  },
-  {
-    "id": "rap",
-    "name": "R.A.T.",
-    "role": "Royal car",
-    "section": "Story",
-    "kind": "actor",
-    "change": false
+    "change": true,
+    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 33 and white stripes on the shorts."
   },
   {
     "id": "mountain",
@@ -178,7 +176,9 @@
     "role": "Ink reference",
     "section": "Town",
     "kind": "rig",
-    "i": -1
+    "i": -1,
+    "change": true,
+    "revision": "Added a loose green pine sketch."
   },
   {
     "id": "curly",
@@ -186,7 +186,9 @@
     "role": "Animation Lab",
     "section": "Town",
     "kind": "rig",
-    "i": -2
+    "i": -2,
+    "change": true,
+    "revision": "Evened out the arms and paired a striped tee with blue overalls."
   },
   {
     "id": "capbird",
@@ -194,7 +196,9 @@
     "role": "Animation Lab",
     "section": "Town",
     "kind": "rig",
-    "i": -3
+    "i": -3,
+    "change": true,
+    "revision": "A warm orange beak opens at the hinge."
   },
   {
     "id": "ballmouse",
@@ -202,7 +206,9 @@
     "role": "Animation Lab",
     "section": "Mice",
     "kind": "rig",
-    "i": -4
+    "i": -4,
+    "change": true,
+    "revision": "Lowered the nose and tail and switched to black hands."
   },
   {
     "id": "r0",
@@ -210,7 +216,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 0
+    "i": 0,
+    "change": true,
+    "revision": "Bent ears and a gold striped tee."
   },
   {
     "id": "r1",
@@ -218,7 +226,9 @@
     "role": "Skateboard",
     "section": "Town",
     "kind": "rig",
-    "i": 1
+    "i": 1,
+    "change": true,
+    "revision": "A flower in the curls echoes the shirt."
   },
   {
     "id": "r2",
@@ -226,7 +236,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 2
+    "i": 2,
+    "change": true,
+    "revision": "Rolled brim, mustache and overalls."
   },
   {
     "id": "r3",
@@ -234,7 +246,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 3
+    "i": 3,
+    "change": true,
+    "revision": "A triangular face, whiskers and neckerchief."
   },
   {
     "id": "r4",
@@ -242,7 +256,9 @@
     "role": "Skateboard",
     "section": "Town",
     "kind": "rig",
-    "i": 4
+    "i": 4,
+    "change": true,
+    "revision": "Red stripes under teal overalls."
   },
   {
     "id": "r5",
@@ -258,7 +274,9 @@
     "role": "Skateboard",
     "section": "Town",
     "kind": "rig",
-    "i": 6
+    "i": 6,
+    "change": true,
+    "revision": "Gold star glasses and a navy tee."
   },
   {
     "id": "r7",
@@ -266,7 +284,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 7
+    "i": 7,
+    "change": true,
+    "revision": "Tilted screen with controls on the teal shirt."
   },
   {
     "id": "r8",
@@ -274,7 +294,9 @@
     "role": "Scooter",
     "section": "Town",
     "kind": "rig",
-    "i": 8
+    "i": 8,
+    "change": true,
+    "revision": "Folded hood, pockets and drawstrings."
   },
   {
     "id": "r9",
@@ -282,7 +304,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 9
+    "i": 9,
+    "change": true,
+    "revision": "A small crown nestled into the hair."
   },
   {
     "id": "r10",
@@ -290,7 +314,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 10
+    "i": 10,
+    "change": true,
+    "revision": "Floppy ears, a collar and tongue."
   },
   {
     "id": "r11",
@@ -298,7 +324,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 11
+    "i": 11,
+    "change": true,
+    "revision": "Speckled mushroom cap and overalls."
   },
   {
     "id": "r12",
@@ -306,7 +334,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 12
+    "i": 12,
+    "change": true,
+    "revision": "Double bill and sailor collar."
   },
   {
     "id": "r13",
@@ -314,7 +344,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 13
+    "i": 13,
+    "change": true,
+    "revision": "Space helmet and suit controls."
   },
   {
     "id": "r14",
@@ -322,7 +354,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 14
+    "i": 14,
+    "change": true,
+    "revision": "Uneven star points and a striped tee."
   },
   {
     "id": "r15",
@@ -330,7 +364,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 15
+    "i": 15,
+    "change": true,
+    "revision": "Pink petal pin and a new dress hem."
   },
   {
     "id": "r16",
@@ -338,7 +374,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 16
+    "i": 16,
+    "change": true,
+    "revision": "Skull and rib cage shirt."
   },
   {
     "id": "r17",
@@ -346,7 +384,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 17
+    "i": 17,
+    "change": true,
+    "revision": "Western brim, bandana and sheriff badge."
   },
   {
     "id": "r18",
@@ -354,7 +394,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 18
+    "i": 18,
+    "change": true,
+    "revision": "Antennae and a planet shirt."
   },
   {
     "id": "r19",
@@ -362,7 +404,9 @@
     "role": "Bicycle",
     "section": "Town",
     "kind": "rig",
-    "i": 19
+    "i": 19,
+    "change": true,
+    "revision": "Rounded bear ears, muzzle and warm stripes."
   },
   {
     "id": "r20",
@@ -370,7 +414,9 @@
     "role": "Scooter",
     "section": "Town",
     "kind": "rig",
-    "i": 20
+    "i": 20,
+    "change": true,
+    "revision": "Scalloped cloud silhouette and flower dress."
   },
   {
     "id": "r21",
@@ -378,7 +424,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 21
+    "i": 21,
+    "change": true,
+    "revision": "A curved cord and plug replace the block."
   },
   {
     "id": "r22",
