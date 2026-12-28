@@ -42,7 +42,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "The headphone cord loops behind Dee and his yellow wristband."
+    "revision": "A smaller loop behind the headphones and wristband."
   },
   {
     "id": "ghost",
@@ -388,7 +388,7 @@
     "kind": "rig",
     "i": 17,
     "change": true,
-    "revision": "A steeper hat tilt and a soft grey shiner with no outline."
+    "revision": "A lighter grey shiner."
   },
   {
     "id": "r18",
@@ -439,7 +439,7 @@
     "kind": "rig",
     "i": 22,
     "change": true,
-    "revision": "A red cap and a matching number seven jersey."
+    "revision": "A dark cap and a lightning bolt on a white tee."
   },
   {
     "id": "r23",
@@ -449,7 +449,7 @@
     "kind": "rig",
     "i": 23,
     "change": true,
-    "revision": "Golden petals and a mint dress with a white daisy."
+    "revision": "Lower petals and extra-long sleeves that cover both hands."
   },
   {
     "id": "r24",
@@ -459,7 +459,7 @@
     "kind": "rig",
     "i": 24,
     "change": true,
-    "revision": "A glint in the moving pupil and a matching eye print."
+    "revision": "A shooting star tee."
   },
   {
     "id": "r25",
@@ -469,7 +469,7 @@
     "kind": "rig",
     "i": 25,
     "change": true,
-    "revision": "A blue raindrop and a sunshine yellow flower dress."
+    "revision": "A lower, smoother cloud half full of water and a single flower on the dress."
   },
   {
     "id": "r26",
@@ -479,7 +479,7 @@
     "kind": "rig",
     "i": 26,
     "change": true,
-    "revision": "Teal fins and a wave across the shirt."
+    "revision": "Yellow fins and a white surf tee."
   },
   {
     "id": "r27",
@@ -489,7 +489,7 @@
     "kind": "rig",
     "i": 27,
     "change": true,
-    "revision": "A leafy green crown and a pink pocket tee."
+    "revision": "A fresh crown of florets and a sprout in the pocket."
   },
   {
     "id": "r28",
@@ -499,7 +499,7 @@
     "kind": "rig",
     "i": 28,
     "change": true,
-    "revision": "Striped gold horns and denim short overalls."
+    "revision": "A forehead scratch and a sleeveless claw-print tee."
   },
   {
     "id": "r29",
@@ -509,7 +509,7 @@
     "kind": "rig",
     "i": 29,
     "change": true,
-    "revision": "A golden orbit and a matching star on the shirt."
+    "revision": "A plain gold ring without an outline, relaxed arms and a long star dress."
   },
   {
     "id": "r30",
@@ -519,7 +519,8 @@
     "kind": "rig",
     "i": 30,
     "change": true,
-    "revision": "A red roof, drifting smoke and a ribbed teal sweater."
+    "revision": "Rising chimney puffs and a thick white zigzag.",
+    "motion": true
   },
   {
     "id": "r31",
@@ -529,7 +530,7 @@
     "kind": "rig",
     "i": 31,
     "change": true,
-    "revision": "An unfinished hand silhouette with stitched cuffs and hem."
+    "revision": "Straight arms resting close to the stitched tee. Still unfinished."
   },
   {
     "id": "r32",
@@ -539,7 +540,7 @@
     "kind": "rig",
     "i": 32,
     "change": true,
-    "revision": "Green spikes and a striped shirt under denim overalls."
+    "revision": "A peach tank and baggy jeans."
   },
   {
     "id": "r33",
