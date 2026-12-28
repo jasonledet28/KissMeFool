@@ -122,11 +122,20 @@ function castChoices(S){
   JSON.stringify(templates[athlete])===JSON.stringify(templates[basketball])
  return Object.keys(S.cast).filter(id=>!duplicate||id!==athlete)
 }
+function partLabel(a,talk){
+ return (talk&&a.talkStyle)||a.partStyle||a.name
+}
 function distinctDrawings(entries,filter,custom,talk=false){
  if(filter==='In use'||filter==='Custom')return entries
  const seen=new Set()
  return entries.filter(([key,a])=>{
   if(custom[key])return true
+  if(a.partStyle&&(filter==='Matching'||filter==='All art')){
+   const style=a.kind+'|'+partLabel(a,talk)
+   if(seen.has(style))return false
+   seen.add(style)
+   return true
+  }
   if(['arm','forearm','shorts','shoulder'].includes(a.kind)&&filter==='Matching'){
    const shape=a.kind+'|'+(talk&&a.talk?a.talk.url:a.url)
    if(seen.has(shape))return false
@@ -767,9 +776,10 @@ $('reset').onclick=()=>{
 }
 function uses(k){let names=[];for(let [n,v] of Object.entries(S.cast))if(Object.values(v).some(ls=>artworkKeys(ls).includes(k)))names.push(n);return names}
 function newPart(k){
-let art=asset(k),im=image(k),size=({foot:55,hand:35,face:65,accessory:115,head:145,body:190,leg:95})[art.kind]||100,f=size/Math.max(im.naturalWidth||100,im.naturalHeight||100)
+let art=asset(k),im=image(k),size=({foot:55,hand:35,mouth:19,eyes:12,arm:46,forearm:42,shoulder:45,face:65,accessory:115,head:145,body:190,leg:95})[art.kind]||100,f=size/Math.max(im.naturalWidth||100,im.naturalHeight||100)
 let a={id:art.kind+' '+uid().slice(0,5),k,kind:art.kind,parent:'',x:240,y:240,px:.5,py:.5,w:(im.naturalWidth||100)*f,h:(im.naturalHeight||100)*f,scale:1,r:0,flip:false};layers().push(a);sel=a.id}
-function swap(a,k){let im=image(k)
+function swap(a,k){if(a.k===k)return
+ let im=image(k)
  if(asset(k).eyeStyle&&a.kind==='eyes'){
   // Fit by width so a blink keeps its span without becoming a tall line.
   a.h=a.w*im.naturalHeight/im.naturalWidth;a.px=a.py=.5;a.k=k;return
@@ -805,23 +815,42 @@ function previewURL(k,a){
 }
 function library(){
 let all=$('source').value==='In use'?Object.fromEntries(layers().map(l=>[l.k,asset(l.k)]).filter(([,a])=>a)):{...stock,...S.custom},q=$('search').value.toLowerCase(),filter=$('source').value,kind=$('cat').value
-const sameSide=(k,l)=>stock[k]?.eyeStyle||!l||adding||kind!=='All parts'||!/_((left)|(right))$/.test(l.id)||!stock[k]||slots.get(S.view+k)?.has(l.id)
-let entries=Object.entries(all).filter(([k,a])=>(a.kind!=='eyes'||a.eyeStyle||S.custom[k]||filter==='In use')&&(filter==='In use'||(!a.retired&&(!retiredParts[k]||a.url!==retiredParts[k].url)))&&(kind==='All parts'||kind===a.kind)&&(' '+a.kind+' '+a.name).toLowerCase().includes(q)&&(filter==='All art'||filter==='Matching'&&sameSide(k,selected())&&(S.custom[k]||a.eyeStyle||byView.get(S.view)?.has(k))&&(adding||!selected()||kind!=='All parts'||a.kind===selected().kind)||filter==='Custom'&&S.custom[k]||filter==='In use'&&layers().some(l=>l.k===k)))
-const picked=selected()
+const picked=selected(),talk=action()==='Talk'
+const fitted=byView.get(S.view)
+const sameSide=k=>!picked||adding||!/_((left)|(right))$/.test(picked.id)||slots.get(S.view+k)?.has(picked.id)
+const label=(k,a)=>S.custom[k]?a.name:partLabel(a,talk)
+let entries=Object.entries(all).filter(([k,a])=>{
+ if(kind!=='All parts'&&kind!==a.kind)return false
+ if(q&&!(a.kind+' '+label(k,a)+' '+a.name).toLowerCase().includes(q))return false
+ if(filter==='In use')return true
+ if(filter==='Custom')return !!S.custom[k]
+ if(!S.custom[k]&&(a.retired||a.kind==='eyes'&&!a.eyeStyle||retiredParts[k]?.url===a.url))return false
+ if(!S.custom[k]&&a.talkOnly&&!talk)return false
+ if(filter==='All art')return true
+ if(!adding&&picked&&kind==='All parts'&&a.kind!==picked.kind)return false
+ return S.custom[k]||a.eyeStyle||fitted?.has(k)&&(kind!=='All parts'||sameSide(k))
+})
+// Pick the actual fitted drawing first, then prefer the current view and side.
+// A family name is never a replacement for the user's selected asset key.
+function rank(k,a){
+ return (picked?.k===k?100:0)+(!adding&&picked?.kind===a.kind?30:0)+(S.custom[k]?20:0)+
+  (fitted?.has(k)?8:0)+(sameSide(k)?4:0)+(a.name.includes(' front ')?2:0)+(a.talkOnly?0:1)
+}
 entries.sort(([k,a],[j,b])=>rank(j,b)-rank(k,a))
 const unused=filter==='Custom'?unusedImports().length:0
 $('cleanup').hidden=!unused;$('cleanup').textContent='Remove unused imports ('+unused+')'
 entries=distinctDrawings(entries,filter,S.custom,action()==='Talk')
-function rank(k,a){return (picked?.k===k?20:0)+(!adding&&picked?.kind===a.kind?5:0)+(S.custom[k]?3:0)+(/^(Shared|High top)/.test(a.name)?2:0)}
+
 $('count').textContent=entries.length+' drawings'+(filter==='Matching'?' · '+S.view+(!adding&&picked&&kind==='All parts'?' · '+picked.kind:''):'')
 $('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await readyImage(image(k))}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else {
  const a=selected(),other=linkedEye(a)
  swap(a,k)
  if(other&&asset(k).kind==='eyes')swap(other,k)
-}})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];if(a.eyeStyle)s.textContent=a.eyeStyle;b.title=a.name;b.append(im,s);$('lib').append(b)}
+}})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span')
+s.textContent=label(k,a);b.title=s.textContent;b.append(im,s);$('lib').append(b)}
 if(!entries.length)$('lib').textContent='No matches. Choose All art or clear search.'
 $('swap').disabled=!selected();$('swap').classList.toggle('on',!adding);$('add').classList.toggle('on',adding)
-$('libHelp').textContent=!adding&&otherEye(picked)?'Link eyes to move, resize, rotate or swap both. Pivots stay independent.':!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching groups identical arms in this pose. Use All art for variants.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
+$('libHelp').textContent=!adding&&otherEye(picked)?'Link eyes to move, resize, rotate or swap both. Pivots stay independent.':!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching shows one style per arm shape for this side.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
 opts($('cat'),['All parts',...roles]);opts($('role'),roles)
 for(let id of ['search','cat','source'])$(id).oninput=()=>{library();$('lib').scrollTop=0}
 $('swap').onclick=()=>{adding=false;library()};$('add').onclick=()=>{adding=true;library()}

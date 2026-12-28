@@ -89,7 +89,8 @@ assert.equal(distinctDrawings(items,'In use',{}).length,items.length)
 const shown=distinctDrawings(items,'New Ink',{})
 const hidden=items.filter(a=>!shown.includes(a))
 assert(hidden.every(([,a])=>['foot','hand'].includes(a.kind)))
-assert(distinctDrawings(items,'All art',Object.fromEntries(hidden)).length===items.length)
+const withCustom=new Set(distinctDrawings(items,'All art',Object.fromEntries(hidden)))
+assert(hidden.every(entry=>withCustom.has(entry)))
 console.log(hidden.length,'redundant picker thumbnails collapsed. Edited mouse kept.')
 
 // The character picker, editor and Animation Lab must agree on the current roster.
@@ -240,7 +241,16 @@ for(const [name,views] of Object.entries(priorFaces))for(const view of Object.ke
 }
 const arms=items.filter(([,a])=>a.kind==='arm')
 const uniqueArms=distinctDrawings(arms,'Matching',{})
-assert.equal(uniqueArms.length,new Set(arms.map(([,a])=>a.url)).size)
+assert.equal(uniqueArms.length,new Set(arms.map(([,a])=>a.partStyle)).size)
+for(const talk of [false,true]){
+ const styles=distinctDrawings(items,'All art',{},talk)
+ const id=a=>a.kind+'|'+(talk&&a.talkStyle||a.partStyle)
+ assert(items.every(([,a])=>a.partStyle))
+ assert.equal(styles.length,new Set(items.map(([,a])=>id(a))).size)
+ const mouth=styles.filter(([,a])=>a.kind==='mouth').map(([,a])=>id(a))
+ if(!talk)for(const label of ['Straight mouth','Smile mouth','Frown','Single tooth'])assert(mouth.includes('mouth|'+label))
+ assert.equal(distinctDrawings(items,'Custom',{},talk).length,items.length)
+}
 console.log('Stock splits, face offsets and sleeve joints passed.',uniqueArms.length,'distinct resting arm drawings.')
 
 const oldArms=structuredClone(priorArms)
