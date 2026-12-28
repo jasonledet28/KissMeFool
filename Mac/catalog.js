@@ -46,7 +46,7 @@ function browseCatalog(){
   return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
- (people?btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Street Study','Street Study'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
+ (people?btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
 function catalogArt(row){
  if(isPeople())return '<img data-catalog data-art="'+esc(row.id)+'" alt="" class="'+(['Mice','Bird characters'].includes(row.group)?'smallcast':'')+'">'
@@ -96,7 +96,7 @@ function catalogAction(op,id){
   showItem(catalogRows.find(r=>r.id===id));return
  }
  if(op==='catalog-review'){Object.assign(obj3,{id,match:true,batch:false,zoom:100});window.labPage('3D Object Study');return}
- if(op==='catalog-building'){Object.assign(street,{id,tab:'Buildings'});window.labPage('Street Study');return}
+ if(op==='catalog-building'){Object.assign(street,{id,tab:'Buildings'});window.labPage('Building Editor');return}
  if(op==='catalog-export'){
   const src=streetKit.asset(id,street.tone,false,false,street.frame,street.kits[id])
   window.download(new Blob([src],{type:'image/svg+xml'}),id+'.svg');return

@@ -117,7 +117,7 @@ function banner(){
 function home(){
  const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
  return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${project.name==='Laces'?'<img class="lacesLogo" src="laces-logo.png" alt="Laces" width="2157" height="729">':esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
- <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Street Study','Compare blocks and tune building designs.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
+ <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Accessories Shop','Try on hats with Cap Boy, Duck and Dog.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
 }
 /*STUDY*/
 /*STREET*/
@@ -152,7 +152,13 @@ function draw(){
  dispose3()
  sizeObserver.disconnect();if(page==='Animation Lab')return
  lazy.disconnect()
- area.classList.toggle('reviewing',page==='Cast Review')
+ const shop=page==='Accessories Shop'
+ area.classList.toggle('reviewing',shop||page==='Cast Review')
+ if(shop){
+  area.classList.remove('editing')
+  area.innerHTML='<iframe title="Accessories Shop" src="Accessories-Shop.html"></iframe>'
+  return
+ }
  if(page==='Cast Review'){
   area.classList.remove('editing')
   area.innerHTML='<iframe title="Cast Review" src="Cast-Review.html"></iframe>'
@@ -164,13 +170,13 @@ function draw(){
  if(page==='Dialogue'){dialogueStudio.draw(a);return}
  if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
  if(page==='3D Object Study'){objectPage();return}
- if(page==='Street Study'){area.innerHTML=streetPage();return}
+ if(page==='Building Editor'){area.innerHTML=buildingEditor();return}
  if(page==='Hands & Feet'){partsReview.draw();return}
  if(page==='Cast Study'){area.innerHTML=btn('‹ Characters','Characters')+(viewingTown?townSheet():studyPage());if(viewingTown)runTown();return}
  area.innerHTML=(page==='Home'?'':banner())+({
  'Home':home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),'Missions':()=>story(a),
  'Effects':()=>`<div class=card><h2>Rain</h2><p>Set the amount of rain over the game camera.</p><canvas style="background:#ded9c9;width:100%;height:300px;border-radius:12px;margin-top:18px" id=rain width=920 height=300></canvas>${field('Intensity','rain',project.rain,'range','min=0 max=100')}<b id=amount>${project.rain}%</b></div>`,
- 'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Lab v${labBuild} · Local playtest based on 877b679. Street Study supplies the building designs and palette. Story, My scene and Waterfront use your map edits.</p></div>`
+ 'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Lab v${labBuild} · Local playtest based on 877b679. Edit building designs and the palette in Asset Library. Story, My scene and Waterfront use your map edits.</p></div>`
  })[page]()
  root.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
  if(page==='Characters'||page==='Asset Library')bindCatalog()
@@ -446,6 +452,7 @@ window.addEventListener('message',event=>{
  if(typeof event.data?.castNotes==='string')window.download(new Blob([event.data.castNotes],{type:'text/plain'}),'Laces-cast-notes.txt')
 })
 window.labPage=(name,placed=false)=>{
+ if(name==='Street Study')name='Asset Library'
  if(name==='Playtest')soundStudio.pause()
  else soundStudio.stop()
  if(name==='Dialogue')dialogueStudio.enter(placed)

@@ -6,7 +6,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Original eyes with longer legs."
+    "revision": "A wider face and hair silhouette inspired by the original pose."
   },
   {
     "id": "pizza",
@@ -24,7 +24,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Longer legs under the mail uniform."
+    "revision": "A taller stance with longer legs beneath the satchel."
   },
   {
     "id": "kid",
@@ -61,7 +61,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Taller can and longer legs."
+    "revision": "A narrower paint-flecked apron pocket."
   },
   {
     "id": "gus",
@@ -239,7 +239,7 @@
     "kind": "rig",
     "i": 2,
     "change": true,
-    "revision": "Bare head, monocle and parrot."
+    "revision": "Longer legs give the gentleman and his parrot a taller silhouette."
   },
   {
     "id": "r3",
@@ -287,7 +287,7 @@
     "kind": "rig",
     "i": 7,
     "change": true,
-    "revision": "A jointed neck and longer legs.",
+    "revision": "A short white neck below the monitor.",
     "motion": true
   },
   {
@@ -318,7 +318,7 @@
     "kind": "rig",
     "i": 10,
     "change": true,
-    "revision": "Visible neck and longer jeans."
+    "revision": "A shorter neck and shoulders that slope toward the cuffs."
   },
   {
     "id": "r11",
@@ -328,7 +328,7 @@
     "kind": "rig",
     "i": 11,
     "change": true,
-    "revision": "Longer legs with the original outfit."
+    "revision": "Red freckles on both cheeks."
   },
   {
     "id": "r12",
@@ -338,7 +338,7 @@
     "kind": "rig",
     "i": 12,
     "change": true,
-    "revision": "Longer legs with the original outfit."
+    "revision": "Shoulders slope into the sleeves of the OFF tee."
   },
   {
     "id": "r13",
@@ -348,7 +348,7 @@
     "kind": "rig",
     "i": 13,
     "change": true,
-    "revision": "Longer legs with the original outfit."
+    "revision": "Sloping shoulders above the red sleeve trim."
   },
   {
     "id": "r14",
@@ -379,7 +379,7 @@
     "kind": "rig",
     "i": 16,
     "change": true,
-    "revision": "Longer legs with the original outfit."
+    "revision": "A visible neck between the skull and ribcage tee."
   },
   {
     "id": "r17",
@@ -389,7 +389,7 @@
     "kind": "rig",
     "i": 17,
     "change": true,
-    "revision": "A soft horse puppet sits over the raised hand, with a red cuff and no stick or pony hat."
+    "revision": "Hat off, with the cowlicks, vest and pony puppet intact."
   },
   {
     "id": "r18",
@@ -440,7 +440,7 @@
     "kind": "rig",
     "i": 22,
     "change": true,
-    "revision": "Longer legs, a white cap with a green brim and a looped lace, and the lightning tee."
+    "revision": "A longer white tee with a mountain sunset print."
   },
   {
     "id": "r23",
@@ -450,7 +450,7 @@
     "kind": "rig",
     "i": 23,
     "change": true,
-    "revision": "Oversized white sleeves and one solid flower on the shirt."
+    "revision": "White head petals and a green flower on the dress."
   },
   {
     "id": "r24",
@@ -460,7 +460,7 @@
     "kind": "rig",
     "i": 24,
     "change": true,
-    "revision": "A sunrise eye printed in two inks."
+    "revision": "A solid pupil and frayed black cutoffs with loose threads."
   },
   {
     "id": "r25",
@@ -470,7 +470,7 @@
     "kind": "rig",
     "i": 25,
     "change": true,
-    "revision": "Wrist-length sleeves, a fuller cloud, an unoutlined waterline and a wave along the white hem."
+    "revision": "A blue drop on the dress and lighter water inside the cloud."
   },
   {
     "id": "r26",
@@ -480,7 +480,7 @@
     "kind": "rig",
     "i": 26,
     "change": true,
-    "revision": "Sloped shoulders and longer legs."
+    "revision": "A narrower silhouette under the yellow fins."
   },
   {
     "id": "r27",
@@ -490,7 +490,7 @@
     "kind": "rig",
     "i": 27,
     "change": true,
-    "revision": "Taller florets with a white shirt, sloping shoulders and longer legs."
+    "revision": "A taller broccoli crown and stalk tucked behind a curved collar, with a slim shirt and closer stance."
   },
   {
     "id": "r28",
@@ -500,7 +500,7 @@
     "kind": "rig",
     "i": 28,
     "change": true,
-    "revision": "A visible neck and shoulders behind the tank, with longer legs."
+    "revision": "Lower head and shoulders inside the tank, white horns and a light red scratch."
   },
   {
     "id": "r29",
@@ -510,7 +510,7 @@
     "kind": "rig",
     "i": 29,
     "change": true,
-    "revision": "A rounder head, short sleeves and a straighter star dress."
+    "revision": "A yellow ring around the planet."
   },
   {
     "id": "r30",
@@ -520,7 +520,7 @@
     "kind": "rig",
     "i": 30,
     "change": true,
-    "revision": "Sloping shoulders and a blue zigzag on white, with moving smoke.",
+    "revision": "Sloping shoulders, a ribbed collar and a plain sweater front.",
     "motion": true
   },
   {
@@ -531,7 +531,7 @@
     "kind": "rig",
     "i": 31,
     "change": true,
-    "revision": "A taller, narrower stance under the hand silhouette."
+    "revision": "A larger hand-shaped head. Still a study."
   },
   {
     "id": "r32",
@@ -541,7 +541,7 @@
     "kind": "rig",
     "i": 32,
     "change": true,
-    "revision": "Narrower shoulders and longer jeans under the tank."
+    "revision": "Shorter loose jeans with the ankles showing."
   },
   {
     "id": "r33",
@@ -627,7 +627,7 @@
     "kind": "rig",
     "i": 42,
     "change": true,
-    "revision": "Gold-trimmed padded headphones with a matching headband."
+    "revision": "Black headband and solid purple earcups with flat inner edges and curved outer shells."
   },
   {
     "id": "r43",
@@ -637,7 +637,7 @@
     "kind": "rig",
     "i": 43,
     "change": true,
-    "revision": "A cream and green letter cap with a striped campus crest tee."
+    "revision": "A black and cream shirt crest with the green cap unchanged."
   },
   {
     "id": "r44",

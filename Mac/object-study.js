@@ -115,7 +115,7 @@ function objectPage(){
  <div class=work3><div class=left3><div class=stage3><canvas id=orbit3></canvas><div class=tag3>${subjects3[s.id]}　 /　 <span id=angle3></span></div><div class=ref3>${fire?'Building':'Street view'}${streetKit.asset(ref,street.tone,false,false,street.frame)}</div></div>
  <div class=line><div class=line><button id=spin3>▶ Rotate</button><button id=front3>Front</button><button id=side3>Side</button><button id=back3>Back</button></div><small>Drag to orbit · Scroll to zoom</small></div></div>
  <aside class=card><div class="stack objectActions">${btn(fire?'Place with flats':'Place in World Editor','catalog-place:'+s.id,'primary')}${s.id==='fence'&&window.castArt?`<button id="ironEdit">Edit in Illustrator</button><button id="ironRefresh">Refresh SVG</button><small>${esc(window.castArt.errors.find(e=>e.startsWith('Fences/'))||'Shared by all iron fence panels. Start a new playtest after saving.')}</small>`:''}<button id="saveRender" disabled>Export view · PNG</button></div><hr>${reviewPanel(s.id)}<div class=line><h2>Drawing</h2><button id=reset3>Reset</button></div>
- <label class=check3><input id=matchStreet type=checkbox ${s.match?'checked':''}>Match Street Study</label>
+ <label class=check3><input id=matchStreet type=checkbox ${s.match?'checked':''}>Match world palette</label>
  <small>${s.match?esc(streetKit.colors(street.tone).name)+' palette · Shared model':'Preview only · Changes stay here'}</small>
  ${s.match?'':`<div>${row('Ink weight','weight',30,140,100,'%')}
  ${check('Saturated accents','accent')}${check('Brighter base colors','bright')}</div>`}

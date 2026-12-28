@@ -1,7 +1,4 @@
 const streetTabs=['Street','Buildings','Landmarks']
-const streetItems=tab=>tab==='Landmarks'
- ? objectItems().filter(row=>row.group===tab).map(row=>streetKit.defs[row.id])
- : streetKit.list.filter(row=>row.layer===tab)
 const streetKey='scribble.street.v1',street={block:0,frame:'brick',tone:3,cast:true,tab:'Street',id:'bagel'}
 try{
  const s=JSON.parse(localStorage.getItem(streetKey))
@@ -46,21 +43,13 @@ function buildingPage(){
  ${row('Roof','roof',{plain:'Plain',tank:'Water tower'},b.tank?'tank':'plain')}`}
  <small>${kitSaved?'Saved locally · Placed copies keep their parts.':'Storage full · Changes kept in this session only.'}</small></aside></div>`
 }
-function streetPage(){
- if(!streetTabs.includes(street.tab))street.tab='Street'
- const items=streetItems(street.tab)
- if(items.length&&!items.some(row=>row.id===street.id))street.id=items[0].id
- const {block,tone,tab,id}=street,item=streetKit.defs[id],wide=tab==='Street'
- const tabs=streetTabs.map(v=>btn(v,'street-tab:'+v,tab===v?'active':'')).join('')+btn('Asset Library','Asset Library')
- const choices=tones.map(([i,name])=>btn(name,'street-tone:'+i,i===tone?'active':'')).join('')
- const selection=[3,0,1,2].map(i=>btn(streetKit.streets[i][0],'street-block:'+i,i===block?'active':'')).join('')
- const cards=tab==='Buildings'?'':items.map(v=>`<button class="${v.id===id?'active':''}" data-do="street-item:${v.id}">${streetKit.asset(v.id,tone)}<span>${v.name}</span></button>`).join('')
- return `<header><div><div class=kicker>Park Slope　 /　 v${labBuild}</div><h1>Street Study</h1></div><div class=line>${tabs}</div></header>
- <div class="line streetbar"><div class=line>${wide?selection:'<h2>'+tab+' · '+items.length+'</h2>'}</div><div class=line>${choices}</div></div>
- ${wide?`<div class=streetscape>${streetKit.scene(block,tone,street.cast,street.frame,street.kits)}</div>
- <div class=line><div class=line>${btn(street.cast?'Hide cast':'Show cast','street-cast')}${btn('Export SVG','street-export')}</div><div class=line>${'<small>Window frame</small>'+Object.entries(frameOptions).map(([key,label])=>btn(label,'street-frame:'+key,key===street.frame?'active':'')).join('')}${btn('Walk this block','street-play','primary')}</div></div>`:
- tab==='Buildings'?buildingPage():`<div class=streetgrid><div class="streetcards landmarkcards">${cards}</div><aside class="card stack"><div class=kicker>${tab}</div><h2>${item.name}</h2>${streetKit.asset(id,tone)}<small>${item.w} × ${item.h} drawing units</small>${!item.wall&&!streetKit.groundArt.has(id)?btn('Review in 3D','street-review','primary'):''}${btn('Place in World Editor','street-place')}${btn('Export SVG','street-export')}</aside></div>`}
- `
+function buildingEditor(){
+ street.tab='Buildings'
+ const items=streetKit.list.filter(row=>row.wall)
+ if(!items.some(row=>row.id===street.id))street.id=items[0].id
+ const choices=tones.map(([i,name])=>btn(name,'street-tone:'+i,i===street.tone?'active':'')).join('')
+ return `<header><div><div class=kicker>Asset Library</div><h1>Building Editor</h1></div>${btn('‹ Asset Library','Asset Library')}</header>
+ <div class="line streetbar">${choices}</div>${buildingPage()}`
 }
 function streetAction(op,value){
  const {block,tone,id,tab}=street
@@ -82,12 +71,6 @@ function streetAction(op,value){
   category=streetKit.shelfGroup(streetKit.defs[id]);query='';paletteScroll=0
   window.labPage('World Editor');pendingTool=palette().findIndex(o=>o.artId===id);draw();return
  }
- if(op==='street-tab:'+value){
-  street.tab=value
-  const items=streetItems(value)
-  if(items.length&&!items.some(row=>row.id===id))street.id=items[0].id
- }
- if(op==='street-block:'+value)street.block=+value
  if(op==='street-tone:'+value)street.tone=+value
  if(op==='street-item:'+value)street.id=value
  if(op==='street-frame'&&Object.hasOwn(frameOptions,value))street.frame=value
