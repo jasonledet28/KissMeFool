@@ -19,6 +19,9 @@ def package_review(out, preview=False):
             if data[:8] != b'\x89PNG\r\n\x1a\n' or unpack('>II',data[16:24]) != size:
                 raise ValueError(f'Invalid cast sheet {name}')
             copyfile(path, art/name)
+        if item.get('motion'):
+            motion = item['id'] + '-motion.png'
+            copyfile(source/'Cast'/motion, art/motion)
         # The browser preview can outlive its temporary local server.
         if preview and item['id'] in ('mountain', 'bloom', 'skater'):
             png = (art/(item['id']+'.png')).read_bytes()

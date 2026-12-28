@@ -46,7 +46,7 @@ const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand 
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=519';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=520';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -276,8 +276,13 @@ function show(){
  const c=selected,reader=c.kind==='reader',bird=c.kind==='bird',rig=c.kind==='rig',two=!c.change&&!reader&&!bird&&!rig&&!['bloom','skater','rap'].includes(c.id)
  const labels=reader?['Front','Three-quarter','Profile']:bird?['Rest','Turn','Chirp']:c.change?['Current',c.revision?'Revised':'Proposed','Talking']:['At rest',c.id==='rap'?'Downbeat':c.id==='skater'?'Listening':'Wave','Talking']
  const cols=compare?[[c.id==='mountain'?'skater':'mountain',0,c.id==='mountain'?'Ollie':'Mountain Guy'],[c.id,c.change?1:reader?0:2,c.name],[c.id==='bloom'?'skater':'bloom',0,c.id==='bloom'?'Ollie':'Mrs. Bloom']]:labels.map((l,i)=>[c.id,i,l]).filter(a=>!two||a[1]!==1)
- $('art').replaceChildren(...cols.map(([id,j,l])=>{const d=document.createElement('div');d.className='panel';let im=new Image();im.src=path(id);im.alt=l;im.style.marginLeft=-100*j+'%';let caption=document.createElement('span');caption.textContent=l;d.append(im,caption);return d}))
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=519'
+ $('art').replaceChildren(...cols.map(([id,j,l])=>{const d=document.createElement('div');d.className='panel';let im=new Image();im.alt=l
+  const still=()=>{im.onerror=null;im.src=path(id);im.style.marginLeft=-100*j+'%';im.style.width='300%'}
+  if(c.motion&&id===c.id&&j===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   im.onerror=still;im.style.width='100%';im.src=path(id+'-motion')
+  }else still()
+  let caption=document.createElement('span');caption.textContent=l;d.append(im,caption);return d}))
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=520'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
