@@ -140,18 +140,19 @@ function openAnimation(id){
 }
 window.characterRecipe=c=>{
  const views=viewsFor(c.part),art={}
- for(const l of Object.values(views).flat())art[l.k]=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+ for(const k of artworkKeys(Object.values(views).flat()))art[k]=library.custom[k]||stock[k]||retiredParts[k]
  return {format:'Character 1',name:c.part,view:views[viewKeys[c.dir]]?viewKeys[c.dir]:Object.keys(views)[0],views,art}
 }
 window.characterPose=(c,time,show,still)=>{
  const target=animationTarget(c.part)
  if(!target.layered)return rig({...c,who:target.who,resident:target.resident},time,show,still)
- const views=viewsFor(c.part),ls=views[viewKeys[c.dir]]||views.front||Object.values(views)[0]
- const layers=()=>ls,$=()=>({value:c.act})
+ const views=viewsFor(c.part),action=still?'Rest':c.act
+ const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
+ const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  const mats=matrixList(still?null:time,c)
  let art='',pins=''
- for(const l of drawOrder(ls,c.act)){
+ for(const l of drawOrder(ls,action)){
   if(l.hide)continue
   const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
   const frame=frameDrawing(l,item,still?null:time)

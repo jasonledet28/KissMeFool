@@ -64,7 +64,7 @@ const options=(values,choice)=>values.map(([id,label])=>`<option value="${esc(id
 const field=(label,name,v,type='text',extra='')=>`<label>${label}<input data-field="${name}" type="${type}" value="${esc(typeof v==='number'?+v.toFixed(3):v)}" ${extra}></label>`
 const select=(label,name,opts,v)=>`<label>${label}<select data-field="${name}">${options(opts,v)}</select></label>`
 const list=()=>project.actors.map(a=>[a.id,a.name])
-const inkActions=Object.keys(clips).slice(0,15),partActions=['Idle','Walk','Run','Float','Hop','Wave','Talk']
+const inkActions=Object.keys(clips).slice(0,15),partActions=rigActions
 function config(a){
  const bank=motions[a.act]||{}
  return {...defaults,fps:a.act==='Run'?24:8,...bank.base,...bank.players?.[a.who],act:a.act,who:a.who,dir:a.dir}
@@ -83,16 +83,17 @@ function viewsFor(part){
 async function pose(a,time=null,size=240){
  const views=viewsFor(a.part)
  if(!views)throw Error('Missing character in Character Parts')
- const ls=views[a.view]||views.front||views.side||Object.values(views)[0]
- const layers=()=>ls,$=()=>({value:a.act})
+ const action=a.act||'Rest'
+ const ls=poseLayers(views[a.view]||views.front||views.side||Object.values(views)[0],action)
+ const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  let canvas=document.createElement('canvas');canvas.width=canvas.height=size
  const c=canvas.getContext('2d'),mats=matrixList(time,a.motion)
- for(const l of drawOrder(ls,a.act)){
+ for(const l of drawOrder(ls,action)){
   if(l.hide)continue
   const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
   if(!item)continue
-  const frame=frameDrawing(l,item,time),key=frame.speak?'talk:'+l.k:l.k
+  const frame=frameDrawing(l,item,time,time==null&&action==='Talk'),key=frame.speak?'talk:'+l.k:l.k
   if(!images.has(key)){
    const image=new Image();image.src=frame.url;images.set(key,image.decode().then(()=>image))
   }
@@ -129,7 +130,7 @@ function home(){
 /*SOUND_EDITOR*/
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
- return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}${select('Action','act',(a.part?partActions:inkActions).map(x=>[x,x]),a.act)}
+ return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}${select('Action','act',(a.part?partActions:inkActions).map(x=>[x,x==='Rest'?'Stand':x]),a.act)}
  ${a.part?select('Facing','view',views.map(x=>[x,x]),a.view):select('Facing','dir',angles.map((x,i)=>[i,x]),a.dir)}
  ${field('Height in game units','height',a.height,'number','min=".4" max="5" step=".1"')}
  ${page==='World Editor'?btn('Resize all','resizeMatching'):''}
@@ -293,7 +294,7 @@ async function playtest(mode,point,focus,readerPreview){
     const id=Object.hasOwn(library.cast,a.part)?a.part:castAliases[a.part]
     const target=animationTarget(id),bank=motions[a.act]
     a.motion={...defaults,fps:a.act==='Run'?24:8,...bank?.base,...bank?.players?.['part:'+id],who:target.who,act:a.act}
-    const views=viewsFor(id),count=a.act==='Idle'?1:8
+    const views=viewsFor(id),count=a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))
     if(!target.layered&&Object.hasOwn(clips,a.act)){
      a.part='';a.who=target.who;a.motion.resident=target.resident
@@ -302,7 +303,7 @@ async function playtest(mode,point,focus,readerPreview){
     }
     a.drawings={}
     for(const [dir,view] of viewKeys.entries()){
-     if(!views[view]?.some(l=>!l.hide))continue
+     if(!views[view]||!poseLayers(views[view],a.act).some(l=>!l.hide))continue
      const frames=a.drawings[dir]=[]
      for(let i=0;i<count;i++)frames.push(await pose({...a,view},count===1?null:i/count,320))
     }

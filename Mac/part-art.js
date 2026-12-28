@@ -8,7 +8,7 @@ function editTarget(){
  const item=asset(a.k),talk=$('expression').value==='Talk'&&!!item.talk
  const source=talk?item.talk:item
  const svg=source.svg||(talk?window.partTalkVectors:window.partVectors)?.[a.k]
- const key=JSON.stringify([S.name,S.view,a.id,talk])
+ const key=JSON.stringify([S.name,S.view,a.id,action(),talk])
  return {key,a,item,source,talk,svg}
 }
 function showPartActions(){
@@ -20,7 +20,7 @@ function showPartActions(){
  $('reloadArt').hidden=!partBridge
  $('reloadArt').disabled=!partSessions.has(key)
  $('partNote').textContent=!svg?'Bitmap only. Import a replacement SVG to edit paths.':
-  partSessions.get(key)?.message||'Only this view changes. Keep the artboard size when saving.'
+  partSessions.get(key)?.message||'Edits follow the selected pose and view. Keep the artboard size when saving.'
 }
 function cleanVector(text){
  // Never inject Illustrator markup into the document. Only accept standalone,
@@ -65,13 +65,13 @@ async function replaceVector(target,text){
  edit(()=>{S.custom[k]=art;current.a.k=k})
  const session=partSessions.get(current.key)
  if(session){session.k=k;session.message='Updated this view. Save in Illustrator and reload again to revise.'}
- showPartActions();msg('Updated '+S.view+' only. Undo is available.')
+ showPartActions();msg('Updated '+action()+' · '+S.view+' only. Undo is available.')
 }
 
 $('illustrate').onclick=()=>{
  try{
   const {svg,key,a,talk}=editTarget(),token=uid()
-  const name=[S.name,S.view,a.id,talk?'Talk':'Rest'].join(' ')
+  const name=[S.name,S.view,a.id,action()].join(' ')
   const text=new XMLSerializer().serializeToString(cleanVector(svg))
   if(!partBridge)return download(new Blob([text],{type:'image/svg+xml'}),name+'.svg')
   partSessions.set(key,{token,k:a.k,message:'Opening a working copy…'})

@@ -812,7 +812,8 @@ window.runLab=async data=>{
    const view=a.views?.[dir],frames=view&&a.drawings[view.id]
    const m=a.motion,n=frames?frames.length:Math.round(clips[a.act]*m.fps)
    const i=Math.floor(elapsed*(frames?8*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
-   const markerTime=(i%n)/n*Math.round(clips[a.act]*24)
+   // Layered Stand, Hop and Float frames have no native clip duration.
+   const markerTime=(i%n)/n*Math.round((clips[a.act]??1)*24)
    if(!INTERIOR.on&&distanceToPlayer<8&&a.markerTime!==null&&a.markerTime!==markerTime)
     gameSound.markers(a.act,a.markerTime??(markerTime===0?-1:markerTime),markerTime)
    a.markerTime=markerTime

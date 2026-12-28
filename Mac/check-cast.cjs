@@ -46,8 +46,8 @@ for(const [resident,name] of residents.names.entries()){
 }
 assert.deepEqual(groups,new Set(['mice','people','characters']))
 for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(i,n)))
-const {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}')()
+const {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
+ ';return {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock)))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
@@ -201,3 +201,20 @@ for(const action of ['Rest','Walk','Idle','Run','Wave','Hop','Float']){
 }
 assert.equal(front[0].id,'arm')
 console.log('Pose order is independent and preserves the rig hierarchy.')
+
+// Pose edits must survive the same JSON round trip used by the native bridge.
+const baseRig=structuredClone(templates[alien].front),stand=poseLayers(baseRig,'Rest')
+const palm=stand.find(l=>l.id==='hand_right'),joint=palm.id
+palm.x+=12;palm.px=.42;palm.r=17;palm.k='stand-palm'
+stand.push({...palm,id:'prop',parent:joint,k:'stand-prop',poseOnly:'Rest'})
+writePose(baseRig,'Rest',stand)
+const restored=JSON.parse(JSON.stringify(baseRig))
+assert(validRig(restored))
+assert.deepEqual(poseLayers(restored,'Rest'),stand)
+assert.deepEqual(poseLayers(restored,'Walk'),poseLayers(templates[alien].front,'Base'))
+assert(artworkKeys(restored).includes('stand-palm'))
+restored.find(l=>l.id===joint).y+=4
+assert.equal(poseLayers(restored,'Rest').find(l=>l.id===joint).y,palm.y+4)
+restored.find(l=>l.id===joint).poses.Rest.parent='prop'
+assert(!validRig(restored))
+console.log('Pose-local drawings, position, pivots, inheritance, props and parent validation passed.')
