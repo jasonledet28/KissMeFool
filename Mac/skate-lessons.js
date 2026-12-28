@@ -3,6 +3,7 @@ globalThis.SKATE_LESSONS=(()=>{
  const id='skate.lessons', park=M_PHYS.SK, x=(park.x0+park.x1)/2
  const street=SZ[SZ.length-1], walk=street+SW_OFF_S, east=-Math.PI/2
  const ollie={key:'skater',name:'Ollie',title:'Sidewalk basics',hint:'Skatepark',rig:shoeWearer('Ollie'),
+   get holdBoard(){return !loan&&!owned()},
    home:[x,walk+.36],start:[x,walk-.48],yaw:east,paint:-1}
  const start=[x,street], north=SZ[SZ.length-2]
  const course=[[AVE[1],street],[AVE[1],north],[x,north],[AVE[0],north],[AVE[0],street],start]

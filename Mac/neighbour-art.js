@@ -1,5 +1,5 @@
 // One drawing plane per wearer. Feet are projected from the two live high-tops.
-function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,dribble=1,playing=false,done}){
+function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,dribble=1,playing=false,holdBoard=false,done}){
  if(key==='gus')return drawGus(g,arguments[2])
  if(key==='king')return drawRatKing(g,arguments[2])
  if(key==='hoops')return drawJo(g,{time,back,feet,step,jump,talk,weight,raise,dribble,playing,done})
@@ -22,70 +22,113 @@ function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,d
  // Ollie balances on the live collars. The rear view carries the same
  // marker bolt as the board and the watch cap's sewn-on patch.
  if(key==='skater'){
-  const sea='#6cafa1',cap='#eb6944',sway=Math.sin(time*3.2)
-  const bob=3+weight*11+1.8*sway-4*Math.abs(step)+jump*7
-  const tilt=step*.055+sway*.024-jump*.075
-  const limb=d=>{line(d,null,12);g.strokeStyle=paper;line(d,null,6);g.strokeStyle=ink}
+  const sea='#fff8e9',cap=sea,sway=Math.sin(time*3.2)
+  const shade='#e3d8c3',rust=shade,canvas='#e9d8bb'
+  // Settle over one leg between demonstrations. Keep both shoes planted.
+  const waiting=!feet&&!back&&!jump&&!step&&!playing
+  const shift=waiting?-11:0
+  const beat=talk&&!back?Math.pow(.5+.5*Math.sin(time*5.1),2):0
+  const bob=3+weight*11+1.8*sway-4*Math.abs(step)+jump*7+beat*2
+  const tilt=step*.055+sway*.024-jump*.075+shift*.006
+  const limb=d=>{line(d,null,12.6);g.strokeStyle=paper;line(d,null,6.55);g.strokeStyle=ink}
   const bolt=(x,z,k)=>local(x,z,.08,()=>{
    g.scale(k,k)
    line('M-2 -16L11 -17L2 -3L10 -4L-7 17L-3 4L-11 5Z',gold,3.5)
   })
   for(const side of [-1,1]){
-   const [x,z]=feet?.[side>0?1:0]||[side*(25+jump*10),-14-jump*(side>0?25:11)-Math.max(0,step*side*15)]
-   const knee=side*(24+14*jump)+step*8
-   limb('M'+side*20+' '+(-78+bob)+' Q'+knee+' '+(-41+bob)+' '+x+' '+z)
+   const [x,z]=feet?.[side>0?1:0]||[side*((waiting?30:25)+jump*10),-14-jump*(side>0?25:11)-Math.max(0,step*side*15)]
+   const knee=(waiting&&side===1?-15:0)+side*(24+14*jump)+step*8+shift*.65+tilt*56
+   limb('M'+(side*20+shift+tilt*78)+' '+(-78+bob)+' Q'+knee+' '+(-41+bob)+' '+x+' '+z)
+   if(!feet)local(x,z,Math.atan2(knee-x,Math.max(12,z+41-bob)),()=>{
+    line('M-6 -18Q0 -16 6 -18L5 1H-5Z',paper,3)
+    line('M-5 -14Q0 -12 5 -14L5 -10Q1 -8 -5 -10Z',cap,0)
+   })
    if(!feet)local(x,z,side*jump*.19,()=>{
     g.scale(side,1);castShoe(g,paper,ink,14,.84,back?3:1)
    })
   }
-  local(0,bob,tilt,()=>{
+  local(shift,bob,tilt,()=>{
    // A bent elbow holds the talking hand clear of the brim. Both arms
    // extend on a jump, leaving the hands free of the borrowed shoes.
    for(const side of [-1,1]){
+    if(waiting&&side===-1){
+     limb('M-40 -145Q-62 -133 -74 -111Q-75 -106 -49 -96')
+     palm(-49,-96,-1.22,-1);continue
+    }
+    if(waiting&&holdBoard&&side===1){
+     // The board stays planted while his shoulder moves with his breath.
+     const bx=101-shift,bz=-77-bob
+     const u=bx*Math.cos(tilt)+bz*Math.sin(tilt),w=bz*Math.cos(tilt)-bx*Math.sin(tilt)
+     local(u,w,-tilt,()=>{
+      line('M-22 -56C-21 -84 22 -85 23 -56L23 55C22 84 -21 84 -22 55Z',ink,5)
+      g.strokeStyle=paper;line('M-18 -53C-19 -79 19 -79 19 -53L19 54C19 78 -18 78 -18 54Z',null,2.2);g.strokeStyle=ink
+      bolt(0,0,1.38)
+      for(const yy of [-43,43])local(0,yy,0,()=>{
+       line('M-26 -4H26V4H-26Z',paper,3)
+       for(const xx of [-23,23])local(xx,0,0,()=>line('M-6 -8Q0 -11 6 -8L6 9Q0 11 -6 9Z',gold,4))
+      })
+     })
+     const wx=u-10+72*Math.sin(-tilt),wz=w-72
+     limb('M40 -146Q57 -140 65 -141L'+wx+' '+wz)
+     palm(wx,wz,-.2-tilt,1);continue
+    }
     const wave=side===1&&talk&&!back
-    const x=side*(wave?91:68+35*jump)+step*8
-    const z=wave?-164+6*Math.sin(time*7):-87-51*jump+side*(step*10+sway*3)
-    const ex=side*(wave?68:59+11*jump),ez=wave?-112:-118-15*jump
-    limb('M'+side*33+' -146L'+ex+' '+ez+'L'+x+' '+z)
-    palm(x,z,Math.atan2(ex-x,z-ez),side)
+    const x=side*(wave?99-9*beat:62+42*jump)+step*8
+    const z=wave?-142-22*beat:-86-51*jump+side*(step*10+sway*3)-4*side
+    const ex=side*(wave?74:64+11*jump),ez=wave?-114-5*beat:-113-22*jump
+    const wrist=Math.atan2(ex-x,z-ez)
+    limb('M'+side*37+' -148 Q'+side*53+' -131 '+ex+' '+ez+' Q'+(ex*.46+x*.54+side*2)+' '+((ez+z)*.5)+' '+x+' '+z)
+    if(side===(back?-1:1))local(x,z,wrist,()=>{
+     line('M-6 -14Q0 -12 6 -14L6 -5Q0 -3 -6 -5Z',cap,3)
+    })
+    palm(x,z,wrist,side)
    }
-   line('M-39 -95L-47 -49Q-25 -44 -5 -48L0 -61L5 -47Q24 -43 47 -50L39 -96Z',ink,6)
+   line('M-39 -95L-45 -60Q-25 -56 -5 -59L0 -68L5 -59Q24 -55 45 -61L39 -96Z',ink,6)
    g.strokeStyle=paper
-   line('M-41 -55Q-28 -51 -12 -54M12 -54Q25 -51 40 -56',null,2)
+   line('M-40 -66Q-28 -62 -12 -65M12 -65Q25 -62 40 -67',null,2)
+
    g.strokeStyle=ink
    line('M-23 -165Q-42 -164 -51 -150L-66 -129L-46 -115L-40 -122L-46 -80Q-9 -71 45 -79L41 -123L47 -116L67 -130L52 -151Q40 -164 24 -165Z',sea,6.8)
+   line('M-61 -130L-47 -119L-39 -131L-39 -120L-43 -82Q-22 -78 -4 -79L-34 -85L-29 -93L-35 -92L-33 -143L-46 -128Z',shade,0)
+   line('M-28 -154Q-3 -125 30 -157L25 -164H-21Z',shade,2.5)
    line('M-60 -134L-47 -124M48 -124L61 -135M-40 -86Q-6 -79 40 -85M-34 -96L-31 -102',null,2.6)
    if(back)bolt(0,-115,1.16)
-   else{
-    line('M-41 -129Q-5 -125 41 -129L42 -110Q-2 -106 -42 -110Z',paper,3)
-    for(let i=0;i<8;i++){
-     const x=-40+10*i,z=-128+1.8*Math.sin((i+.5)*Math.PI/8)+(i%2)*9
-     local(x,z,0,()=>line('M0 0H10V9H0Z',ink,0))
-    }
-   }
+   else local(0,-113,.045,()=>{
+    // Torn pink paper, two strips of tape and a hand-inked smile.
+    line('M-24 -23Q-3 -25 24 -22L23 24L-14 25L-14 11L-24 10Z','#e487a2',0)
+    line('M-26 -26L-12 -27L-11 -21L-25 -20ZM12 -26L26 -24L25 -18L11 -20Z','#e8cf9e',0)
+    local(3,2,.13,()=>{
+     line('M-17 0C-18 -21 16 -25 17 -3C20 21 -16 24 -17 0Z','#ffce32',0)
+     oval(-5,-4,1.9,2.8);oval(6,-4,1.9,2.8)
+     line('M-9 3Q0 15 10 2',null,4.3)
+    })
+   })
   })
-  local(tilt*150,-196+bob,tilt+(talk?.055*Math.sin(time*6):-.04),()=>{
+  local(shift+tilt*162,-196+bob+beat*2,tilt+(talk?.11*beat-.06:-.04),()=>{
    line('M-47 -13Q-66 -17 -62 3Q-60 14 -47 14Q-40 48 2 47Q41 46 48 12C69 13 67 -17 48 -13L40 -43H-38Z',back?ink:paper,6.5)
    if(!back){
+    line('M-47 -4Q-41 43 10 44Q-27 52 -43 21L-48 12Q-58 13 -60 3Q-51 10 -47 -4Z',canvas,0)
+    line('M-55 3Q-56 -4 -50 0M51 2Q55 -4 57 2',null,3)
     line('M-49 -12Q-52 -37 -28 -41L44 -38Q55 -31 47 1L38 -12Q30 -1 15 -9L20 -17Q3 -6 -18 -9L-14 -16Q-22 -8 -37 -7L-36 -15L-46 0Z',ink,3)
-    const blink=time%4.1<.13
-    for(const s of [-1,1]){
-     oval(18*s,6,4.8,blink?1:5.3)
-     line('M'+s*27+' 19l'+s*3+' -4M'+s*33+' 20l'+s*3+' -4',null,2.8)
-    }
-    if(talk)oval(2,27,7,4+3*Math.sin(time*18))
-    else line(done?'M-13 23Q0 42 15 21':'M-8 28Q3 31 15 21',null,4.5)
+    const blink=(time+.73)%4.1<.13
+    for(const x of [-8,7])oval(x,7,3.9,blink?1:6.5)
+    const open=talk?.5+.5*Math.sin(15*time+1.2*Math.sin(time*5.1)):0
+    if(open>.2)oval(5,27,6,1+open*5)
+    else line('M-2 28Q5 26 13 28',null,4.6)
    }else{
     line('M-50 -15Q-43 0 -54 19L-43 16Q-43 30 -48 34L-35 31Q-23 49 -6 44L8 49L9 42Q28 45 39 30L51 33L44 21L54 22L48 -17Z',ink,4)
    }
-   local(0,-22,-.085,()=>{
+   local(0,-22,-.17,()=>{
     line('M-51 -5Q-53 -52 -11 -56Q6 -66 28 -51Q53 -39 51 -4Z',cap,6.5)
+    line('M-48 -10Q-48 -46 -15 -52Q-34 -42 -34 -22Q1 -16 49 -24L49 -11Z',rust,0)
     line('M-24 -19Q-21 -43 -12 -49M11 -47Q25 -36 26 -21',null,2.7)
     line('M-55 -16Q-3 -11 54 -19Q59 -7 54 4Q-3 12 -55 6Q-59 -2 -55 -16Z',cap,6.5)
+    line('M-53 0Q-5 6 52 -3L52 2Q0 9 -53 4Z',rust,0)
     for(let x=-48;x<=48;x+=8)local(x,-3-.02*x-.0012*x*x,0,()=>line('M0 -6L-1 5',null,2.3))
     if(!back){
-     line('M10 -16L32 -17L33 5L11 7Z',paper,3.4)
-     bolt(21,-5,.51)
+     line('M8 -17L33 -18L34 5L9 7Z',paper,3.4)
+     for(const x of [12,30])line('M'+x+' -13l.3 3m.5 8v4',null,2)
+     bolt(21,-5,.56)
     }
    })
   })

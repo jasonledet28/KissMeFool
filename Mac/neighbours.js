@@ -681,7 +681,7 @@ globalThis.LEND=(()=>{
     step:away?Math.sin(clock*8):dancing?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
     jump:play&&!P.grounded?1:jump,talk:a.speaking||live&&(phase==='ask'||phase==='thanks')&&(a.key!=='king'||INTRO.ui.box.querySelector('b').textContent==='Rat King'),
     weight:on||off?Math.sin(Math.PI*clamp(age/.22,0,1)):0,
-    load:play?round.load:0,playing:demo||play,dribble:play?Math.abs(Math.sin(round.t*6)):1,raise:live&&round?round.lift:0,done:a.done||phase==='thanks'&&live})
+    load:play?round.load:0,playing:demo||play,holdBoard:a.holdBoard,dribble:play?Math.abs(Math.sin(round.t*6)):1,raise:live&&round?round.lift:0,done:a.done||phase==='thanks'&&live})
   texture.needsUpdate=true
  }
  const eye=new THREE.Vector3(),old=new THREE.Vector3(),q=new THREE.Quaternion()
