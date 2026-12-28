@@ -8,7 +8,8 @@ const partsReview=(()=>{
  const views=['Front','¾ front','Side','¾ back','Back']
  let dir=1,fit=true,paper='Paper',side='right'
  let compare=false,selectedArt=0,notice=''
- const labels=['Open hand','Inside Fist','Outside Grab',...views.map(v=>v+' shoe'),'Raised heel · Coffee Cop']
+ const handLabels=['Open hand','Inside Fist','Outside Grab','Wrap Grip']
+ const labels=[...handLabels,...views.map(v=>v+' shoe'),'Raised heel · Coffee Cop']
  window.refreshSharedArt=files=>{
   window.castArt.load(files)
   if(page==='3D Object Study'){draw();return}
@@ -21,9 +22,9 @@ const partsReview=(()=>{
   const preview=art.svg(art.names[selectedArt])
   const unavailable=art.missing?.includes(art.names[selectedArt])
   const guide=art.missing?.length?'Preview only for '+art.missing.map(n=>labels[art.names.indexOf(n)]||n).join(', ')+'. Save your work and reopen Scribble Animator to reconnect the SVGs.':''
-  const help=selectedArt===8?'The thumbnail shows Coffee Cop’s lifted heel. The grid shows planted feet.':'Save as SVG with the same artboard, then refresh. Mice keep solid hands and their own feet.'
+  const help=art.names[selectedArt]==='Shoes/Rear-heel-up'?'The thumbnail shows Coffee Cop’s lifted heel. The grid shows planted feet.':'Save as SVG with the same artboard, then refresh. Mice keep solid hands and their own feet.'
   return `<div class="artLibrary">
-   ${preview?svg(preview,selectedArt<3?'-20 -18 40 40':'-28 -52 80 60',68,52):''}
+   ${preview?svg(preview,selectedArt<handLabels.length?'-20 -18 40 40':'-28 -52 80 60',68,52):''}
    <select aria-label="Shared SVG" id="sharedSource">${labels.map((v,i)=>'<option value="'+i+'" '+(selectedArt===i?'selected':'')+'>'+v+'</option>').join('')}</select>
    <button class="editVector" data-do="parts-edit" ${unavailable?'disabled':''}>Edit in Illustrator</button>
    <button data-do="parts-refresh">Refresh SVGs</button>
@@ -54,9 +55,9 @@ const partsReview=(()=>{
    const pair=(a,b)=>'<div class="handPair"><div>'+b+'<small>Previous</small></div><div>'+a+'<small>In game</small></div></div>'
    const hand=(a,act)=>!compare||!a.parts.some(p=>p.id==='hand_'+side)?layer(a,'hand_'+side):
     pair(layer(a,'hand_'+side),layer(pose(person,act,kit),'hand_'+side))
-   const outside=()=> {
-    const art=window.castArt?.svg('Hands/Outside-Grab',family==='mice'?1.6:0)
-    if(!art)return '<small>Outside Grab unavailable</small>'
+   const sharedGrip=(id,label)=>{
+    const art=window.castArt?.svg('Hands/'+id,family==='mice'?1.6:0)
+    if(!art)return '<small>'+label+' unavailable</small>'
     const scale=family==='mice'?.6:1
     return svg(G(art,0,0,0,side==='right'?scale:-scale,scale),'-20 -18 40 40',180,130)
    }
@@ -64,7 +65,7 @@ const partsReview=(()=>{
    const options=roster.map(({who,resident,name},i)=>partFamily(who,resident)===family?
      '<option value="'+i+'" '+(i===picks[col]?'selected':'')+'>'+esc(name)+'</option>':'').join('')
    return {head:'<div class="partHead">'+svg(rest.art,'0 0 1 1',66,84)+'<div><h2>'+title+'</h2><select aria-label="'+title+' character" data-col="'+col+'">'+options+'</select></div></div>',
-    drawings:[hand(rest,'Rest'),hand(ride,'Bicycle'),outside(),compare?
+    drawings:[hand(rest,'Rest'),hand(ride,'Bicycle'),sharedGrip('Outside-Grab','Outside Grab'),sharedGrip('Wrap-Grip','Wrap Grip'),compare?
      pair(figure(rest),figure(pose(person,'Rest',kit))):layer(rest,'shoe_'+side)]}
   })
   const choice=(text,cmd,on)=>'<button aria-pressed="'+on+'" data-do="parts-'+cmd+'">'+text+'</button>'
@@ -81,15 +82,15 @@ const partsReview=(()=>{
   ${artBar()}
   <div class="partGrid" role="table" aria-label="Game rig comparison">
    <div role="row"><div role="columnheader">${compare?'Comparison':'Game rig'}</div>${cols.map(c=>'<div role="columnheader">'+c.head+'</div>').join('')}</div>
-   ${['Open hand','Inside Fist','Outside Grab',compare?'Full pose':'Foot'].map((name,i)=>'<div role="row"><div role="rowheader">'+name+'</div>'+cols.map(c=>'<div role="cell">'+c.drawings[i]+'</div>').join('')+'</div>').join('')}
+   ${[...handLabels,compare?'Full pose':'Foot'].map((name,i)=>'<div role="row"><div role="rowheader">'+name+'</div>'+cols.map(c=>'<div role="cell">'+c.drawings[i]+'</div>').join('')+'</div>').join('')}
   </div>
-  <p>${fit?'Each drawing is enlarged to show its contours.':'All hands and feet use the same scale.'} ${compare?'Previous uses the old contours on the same wrists as the live game.':'Inside Fist shows the bicycle grip. Outside Grab shows the back of the hand used on the spray can.'}</p>
+  <p>${fit?'Each drawing is enlarged to show its contours.':'All hands and feet use the same scale.'} ${compare?'Previous uses the old contours on the same wrists as the live game.':'Inside Fist shows the bicycle grip. Outside Grab shows the back of the hand. Wrap Grip shows only the thumb and fingertips around a handle.'}</p>
   </div>`
   const source=get('sharedSource')
   if(source)source.onchange=()=>{
    notice=''
    selectedArt=Number(source.value)
-   if(selectedArt>=3)dir=Math.min(4,selectedArt-3)
+   if(selectedArt>=handLabels.length)dir=Math.min(views.length-1,selectedArt-handLabels.length)
    drawReview()
    get('sharedSource').focus()
   }
@@ -115,7 +116,7 @@ const partsReview=(()=>{
    send({sharedArt:op==='parts-edit'?window.castArt.names[selectedArt]:op.slice(6)})
    return
   }
-  if(op==='parts-dir:'+v){dir=+v;if(selectedArt>=3)selectedArt=dir+3}
+  if(op==='parts-dir:'+v){dir=+v;if(selectedArt>=handLabels.length)selectedArt=dir+handLabels.length}
   else if(op==='parts-color:'+v)paper=v
   else if(op==='parts-left'||op==='parts-right')side=op.slice(6)
   else if(op==='parts-compare'||op==='parts-game')compare=op==='parts-compare'

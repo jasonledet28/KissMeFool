@@ -4,13 +4,23 @@
 #copybox{max-width:min(490px,90vw);padding:22px}#copybox h2{margin:0}#copybox p{line-height:1.45}
 #big{text-align:center}#big img.full{max-width:94vw;max-height:81vh;object-fit:contain;clear:both}
 @media(max-width:1130px){main{padding:12px 2vw}header{padding:10px 2vw}#focus{gap:12px}nav button{padding:8px}nav input{width:150px}}
+#roundbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 15px;padding:10px 14px;background:#fffdf6;border:1px solid #d4d2c7;border-radius:14px}
+#roundbar[hidden],#history[hidden]{display:none}
+#roundStatus{flex:1;min-width:175px;font-size:13px;line-height:1.4}
+#submitRound{background:#1c604e;color:white;border:0;font-weight:bold}
+#submitRound:disabled{background:#e3e5dc;color:#59665f;cursor:default}
+#history{padding:12px 14px;background:#e7ebe0;border-radius:12px;margin:12px 0;font-size:14px;line-height:1.42;max-height:190px;overflow:auto}
+#history p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 8px}
+#history summary{cursor:pointer;font-weight:600}
+#history small{font-size:11px}
+#notes{margin-top:6px}
 </style>
 <header><b class=logo>Laces</b> <span> &nbsp; / &nbsp; Cast review</span><div class=spacer></div><span id=count></span><button id=transfer>Transfer notes</button><button id=save>Export notes ↓</button></header>
-<main><nav id=filters></nav><div id=empty hidden>No matches. Try a different name or group.</div>
+<main><div id=roundbar hidden><span id=roundStatus role=status>Loading rounds…</span><button id=report hidden>Open Cast Rounds</button><button id=submitRound disabled>Submit round</button></div><nav id=filters></nav><div id=empty hidden>No matches. Try a different name or group.</div>
 <section id=focus><figure><div id=art></div><figcaption><button id=compare>Compare with cast</button><button id=zoom>Enlarge ↗</button><a id=raw target=_blank>Full PNG</a></figcaption></figure>
 <aside><div class=row><small id=position></small><div class=spacer></div><button id=prev aria-label=Previous>←</button><button id=next aria-label=Next>→</button></div>
 <h1 id=who></h1><small id=role></small><p id=description></p>
-<div class=actions id=votes></div><textarea id=notes placeholder="What would you change?" aria-label="Review notes"></textarea><div style="font-size:13px;margin-top:8px">Like it with no notes removes a sheet from Revised. Find it again in All.</div><div id=local>Notes stay in this browser. The game stays unchanged.</div></aside></section>
+<div class=actions id=votes></div><div id=history hidden></div><label for=notes><strong>New feedback</strong></label><textarea id=notes placeholder="What would you change?" aria-label="Review notes"></textarea><div style="font-size:13px;margin-top:8px">Like it with no notes removes a sheet from Revised. Find it again in All.</div><div id=local>Notes stay in this browser. The game stays unchanged.</div></aside></section>
 <hr><small id=heading></small><div id=grid></div></main>
 <dialog id=copybox><h2>Transfer review notes</h2><p>Copy this text in the browser. In Cast Review in Scribble Animator, paste it here and choose Import.</p>
 <textarea id=transferText aria-label="Transfer data" style="height:140px"></textarea><p id=message role=status></p><div class=row><button id=selectAll>Select all</button><button id=importNotes>Import</button><button id=cancel>Close</button></div></dialog>
@@ -22,7 +32,7 @@ const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand 
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=515';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=516';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -49,8 +59,56 @@ function filter(){
  $('heading').textContent=items.length+' sheets  /  '+group;show()
 }
 // The parent owns the review file. Keep a browser copy for standalone previews.
-let saveSerial=0
+let saveSerial=0,savedSerial=0,roundState=null,submitting=false
+function previous(id){return roundState?.rounds.at(-1)?.record[id]?.note?.trim()||''}
+function newNote(id){
+ const value=record[id]?.note||''
+ return value.trim()===previous(id)?'':value
+}
+function renderHistory(){
+ const box=$('history'),seen=new Set()
+ box.replaceChildren()
+ for(const round of [...(roundState?.rounds||[])].reverse()){
+  const text=round.record[selected.id]?.note?.trim()
+  if(!text||seen.has(text))continue
+  const label=document.createElement('small'),line=document.createElement('p')
+  label.textContent=(seen.size?'':'Previous note · ')+round.label
+  line.textContent=text
+  if(!seen.size)box.append(label,line)
+  else{
+   let older=box.querySelector('details')
+   if(!older){
+    older=document.createElement('details')
+    const title=document.createElement('summary')
+    title.textContent='Earlier notes'
+    older.append(title);box.append(older)
+   }
+   older.append(label,line)
+  }
+  seen.add(text)
+ }
+ box.hidden=!seen.size
+}
+function updateSubmit(){
+ if(!embedded||!roundState)return
+ const last=roundState.rounds.at(-1)
+ const changes=cast.filter(({id})=>newNote(id).trim()||
+  (roundState.retry&&last?.changes?.[id]&&record[id]?.note?.trim()))
+ const button=$('submitRound')
+ button.disabled=!changes.length||savedSerial!==saveSerial||submitting||roundState.busy
+ button.textContent=submitting?'Starting…':roundState.busy?'In progress':(roundState.retry?'Retry':'Submit round')+(changes.length?' · '+changes.length:'')
+ $('roundStatus').textContent=roundState.notice+(changes.length?'  '+changes.map(c=>c.name).join(', '):'')
+ $('report').hidden=!roundState.report
+}
+$('submitRound').onclick=()=>{
+ if(!roundState||$('submitRound').disabled)return
+ submitting=true;updateSubmit()
+ window.parent.postMessage({castAction:'submit',base:roundState.rounds.at(-1)?.id||''},'*')
+}
+$('report').onclick=()=>window.parent.postMessage({castAction:'report'},'*')
 if(embedded){
+ $('roundbar').hidden=false
+ $('roundStatus').textContent='Reopen Scribble Animator if Submit stays unavailable after updating.'
  $('local').textContent='Loading saved reviews…'
  window.addEventListener('message',e=>{
   if(e.source!==window.parent)return
@@ -63,7 +121,15 @@ if(embedded){
    $('local').textContent='Autosave · Object Reviews.json'
    if(saveSerial||Object.keys(local).some(id=>!Object.hasOwn(msg.record,id)))persist()
   }
+  if(msg?.castAction==='roundState'){
+   const oldDraft=newNote(selected.id)
+   roundState=msg;submitting=false
+   renderHistory();updateSubmit()
+   if($('notes').value===oldDraft)$('notes').value=newNote(selected.id)
+  }
   if(msg?.castAction==='saved'&&msg.serial===saveSerial){
+   if(msg.ok)savedSerial=msg.serial
+   updateSubmit()
    $('local').textContent=msg.ok?'Saved to Object Reviews.json':msg.local?'Saved in app only. Check Object Reviews.json.':'Save failed. Export notes before closing.'
   }
  })
@@ -77,11 +143,12 @@ function persist(){
  progress()
 }
 function progress(){
+ updateSubmit()
  $('count').textContent=cast.filter(c=>record[c.id]?.vote).length+' / '+cast.length+' reviewed'
  for(let c of items){let b=$('card-'+c.id);b.classList.toggle('active',c===selected);let tag=b.lastChild;tag.textContent=record[c.id]?.vote||(record[c.id]?.note?'Note':'');tag.hidden=!tag.textContent}
  $('votes').replaceChildren(...['Keep','Like','Revise'].map((v,i)=>btn(['Keep current','Like it','Revise'][i],()=>{
   const before=pending(selected)
-  record[selected.id]={...data(),vote:data().vote===v?'':v}
+  record[selected.id]={...data(),note:newNote(selected.id),vote:data().vote===v?'':v}
   persist()
   if(before!==pending(selected))refreshQueue()
  },data().vote===v)))
@@ -92,7 +159,7 @@ function show(){
  const labels=reader?['Front','Three-quarter','Profile']:bird?['Rest','Turn','Chirp']:c.change?['Current',c.revision?'Revised':'Proposed','Talking']:['At rest',c.id==='rap'?'Downbeat':c.id==='skater'?'Listening':'Wave','Talking']
  const cols=compare?[[c.id==='mountain'?'skater':'mountain',0,c.id==='mountain'?'Ollie':'Mountain Guy'],[c.id,c.change?1:reader?0:2,c.name],[c.id==='bloom'?'skater':'bloom',0,c.id==='bloom'?'Ollie':'Mrs. Bloom']]:labels.map((l,i)=>[c.id,i,l]).filter(a=>!two||a[1]!==1)
  $('art').replaceChildren(...cols.map(([id,j,l])=>{const d=document.createElement('div');d.className='panel';let im=new Image();im.src=path(id);im.alt=l;im.style.marginLeft=-100*j+'%';let caption=document.createElement('span');caption.textContent=l;d.append(im,caption);return d}))
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=515'
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=516'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
@@ -101,7 +168,7 @@ function show(){
  $('position').textContent=(items.indexOf(c)+1)+' / '+items.length+'  ·  '+c.section
  $('who').textContent=c.name;$('role').textContent=c.role
  $('description').textContent=c.revision||descriptions[c.id]||(reader?'Check the grip and silhouette as the prop turns with the character.':bird?'A small head tilt and wing lift accent the chirp.':rig?'Compare the idle pose and wave with the proposed speaking expression.':'Keep the silhouette and check how the expression changes during dialogue.')
- $('notes').value=data().note||'';try{localStorage.setItem(key+'-last',c.id)}catch{}
+ renderHistory();$('notes').value=newNote(c.id);try{localStorage.setItem(key+'-last',c.id)}catch{}
  if(window===window.top&&location.hash!=='#'+c.id)try{history.replaceState(null,'','#'+c.id)}catch{}
 }
 $('notes').oninput=()=>{

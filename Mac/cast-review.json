@@ -68,7 +68,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "The zapper handle hides Gus’s palm. His thumb wraps around the left side and his fingertips curl around the right."
+    "revision": "Wrap Grip now has a thicker thumb and fingertips. It’s available in Hands & Feet for other characters."
   },
   {
     "id": "bloom",
@@ -77,7 +77,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Mrs. Bloom’s wrist follows her forearm from the cuff to the grocery bag handle."
+    "revision": "The shared Outside Grab turns 90° to align with her forearm. Her wrist meets the cuff above the grocery bag handle."
   },
   {
     "id": "skater",

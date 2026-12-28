@@ -401,6 +401,10 @@ function showPlaytest(){
 }
 const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
+// Keep the task launch behind the same main-frame boundary as review saves.
+window.castRoundState=info=>{
+ if(page==='Cast Review')area.querySelector('iframe')?.contentWindow?.postMessage({castAction:'roundState',...info},'*')
+}
 // Only the main frame can open the Mac save panel.
 window.addEventListener('message',event=>{
  if(page!=='Cast Review'||event.source!==area.querySelector('iframe')?.contentWindow)return
@@ -408,6 +412,15 @@ window.addEventListener('message',event=>{
  const reply=value=>event.source.postMessage(value,'*')
  if(msg?.castAction==='load'){
   reply({castAction:'loaded',record:reviews.castReview?.record||{}})
+  send({castRound:'load'})
+  return
+ }
+ if(msg?.castAction==='submit'){
+  send({castRound:'submit',base:msg.base,record:reviews.castReview?.record||{}})
+  return
+ }
+ if(msg?.castAction==='report'){
+  send({castRound:'report'})
   return
  }
  if(msg?.castAction==='save'){

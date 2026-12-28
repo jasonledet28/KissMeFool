@@ -254,7 +254,7 @@ section:has(.dlLayout){max-width:1620px;padding:22px 24px}
 .partHead h2{margin-bottom:7px;font-size:22px}
 .partHead select{width:145px;padding:5px 6px;font-size:13px}
 .partHead svg{flex:none;width:clamp(44px,5vw,76px);height:84px}
-.partGrid [role=cell]{background:var(--sheet);height:clamp(104px,calc((100vh - 345px)/4),225px)}
+.partGrid [role=cell]{background:var(--sheet);height:clamp(94px,calc((100vh - 345px)/5),225px)}
 .partGrid [role=cell] svg{width:100%;height:100%}
 .partStudy p{margin-top:12px;font-size:13px}
 @media(max-width:1050px){.partHead{gap:3px;padding:10px 6px}.partHead h2{font-size:19px}.partSwitch button{padding:6px 8px}.partGrid [role=row]>div:first-child{padding:9px}.partGrid [role=cell] small{text-align:center}}

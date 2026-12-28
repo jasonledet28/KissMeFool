@@ -1,7 +1,7 @@
 // Read only vector geometry and paint. Never insert Illustrator XML into a page.
 window.castArt=(()=>{
  const shoes=['Front','Three-quarter','Side','Rear-three-quarter','Rear','Rear-heel-up']
- const names=['Hands/Open','Hands/Grip','Hands/Outside-Grab',...shoes.map(n=>'Shoes/'+n),'Fences/Iron']
+ const names=['Hands/Open','Hands/Grip','Hands/Outside-Grab','Hands/Wrap-Grip',...shoes.map(n=>'Shoes/'+n),'Fences/Iron']
  const bundled=/*BUNDLED_ART*/{}
  let parts={},errors=[],missing=[]
  // Horizontal center and bottom of each original outer path, in ankle
@@ -51,6 +51,9 @@ window.castArt=(()=>{
    }else{
     dx=1.463-cx;dy=-5-top
    }
+  }else if(name==='Hands/Wrap-Grip'){
+   // Both lobes share a single outline. The thumb and fingertips frame the handle.
+   dx=-cx;dy=2.5-(top+bottom)/2
   }else{
    // The grip turns around the handlebar at the rig origin. Its original
    // outline is slightly asymmetric about that point.

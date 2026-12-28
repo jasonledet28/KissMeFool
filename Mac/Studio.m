@@ -8,6 +8,7 @@
  NSWindow *window; NSSize previewSize, editorMinimum; NSRect editorFrame;
  WKWebView *lab,*parts,*game; NSDictionary *session; NSString *backPage;
  NSData *reviewData;
+ NSTask *roundTask;
  NSView *active; NSInteger chosen; NSString *partName,*buildStamp,*displayVersion;
  BOOL updating; NSDictionary *resume; NSArray *pendingLaunch;
 }
@@ -99,6 +100,7 @@
 -(NSURL*)reviewURL {
  return [NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"Object Reviews.json"];
 }
+#include "CastRounds.h"
 -(NSURL*)sharedArtFolder {
  NSURL *workspace=NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
  NSURL *src=[workspace URLByAppendingPathComponent:@"Mac/Shared-Art" isDirectory:YES];
@@ -335,6 +337,7 @@
  if(message.webView==game&&d[@"street"]){[self streetCommand:d];return;}
  if(message.webView==game&&[d[@"sharedArt"] isEqual:@"Fences/Iron"]){[self artAction:@"Fences/Iron"];return;}
  if(message.webView==lab&&[d[@"sharedArt"] isKindOfClass:NSString.class]){[self artAction:d[@"sharedArt"]];return;}
+ if(d[@"castRound"]&&message.webView==lab){[self handleCastRound:d];return;}
  if(d[@"reviews"]&&message.webView==lab){
   NSDictionary *review=d[@"reviews"];
   if(![review isKindOfClass:NSDictionary.class]||![review[@"schema"] isEqual:@1]||
