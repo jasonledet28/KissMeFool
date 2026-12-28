@@ -2734,7 +2734,7 @@ function shoesFrame(moved,dt,pxPerUnit){
   let cfx=P.x-cam.position.x, cfz=P.z-cam.position.z; {const l=Math.hypot(cfx,cfz)||1;cfx/=l;cfz/=l}
   const crx=-cfz, crz=cfx;                                            // the screen's right, on the ground
   // Keep the original jump spacing. Blend standing spacing into the walking track.
-  const idleWidth=P.grounded?1.25*(globalThis.shoeStanceScale??.65):1, walkWidth=1.20;
+  const idleWidth=P.grounded?1.25*(globalThis.shoeStanceScale??1.6):1, walkWidth=1.20;
   const stag=Math.max(Math.abs(PS.near.x||0),Math.abs(PS.far.x||0))*SHOE_L*idleWidth;
   const dep=(Math.abs(PS.near.side||0)+Math.abs(PS.far.side||0))*idleWidth;
   // which foot stands nearer the camera while standing: the one on the camera's side of the way it walks

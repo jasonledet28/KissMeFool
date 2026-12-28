@@ -493,9 +493,10 @@ window.runLab=async data=>{
   stanceLabel.textContent='Shoe stance '+spacing.value+'%'
   spacing.setAttribute('aria-valuetext',spacing.value+' percent of original spacing')
  }
- spacing.onchange=()=>{MH.save('shoeStance',spacing.valueAsNumber);spacing.blur()}
+ const stanceKey='shoeStance.v2'
+ spacing.onchange=()=>{MH.save(stanceKey,spacing.valueAsNumber);spacing.blur()}
  original.onclick=()=>{spacing.value=100;spacing.oninput();spacing.onchange();original.blur()}
- spacing.value=MH.load('shoeStance',65);spacing.oninput()
+ spacing.value=MH.load(stanceKey,160);spacing.oninput()
  metrics.append(original,stanceLabel,spacing,ticks)
  const stickLabel=document.createElement('label'),stickChoice=document.createElement('select')
  stickLabel.textContent='Joystick '
