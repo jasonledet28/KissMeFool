@@ -132,7 +132,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "The can turns with the grip. The elbow stays open, and the hoodie has tipped drawstrings."
+    "revision": "Higher, longer hoodie strings disappear behind the chin."
   },
   {
     "id": "curator",
@@ -141,7 +141,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Tilted beret, swept teal streak, cat-eye frames and a printed cream dress."
+    "revision": "Pointed cat-eye frames and swept hair behind the dress."
   },
   {
     "id": "pip",
@@ -188,7 +188,7 @@
     "kind": "rig",
     "i": -2,
     "change": true,
-    "revision": "A blue and white bird dropping print under his feathered passenger."
+    "revision": "A bird-dropping print on a simple tee under the nesting bird."
   },
   {
     "id": "capbird",
@@ -218,7 +218,7 @@
     "kind": "rig",
     "i": 0,
     "change": true,
-    "revision": "A backward cap portrait with a tilted brim and narrower ear bases."
+    "revision": "Tapered ear roots widen into an upright ear and a floppy one."
   },
   {
     "id": "r1",
@@ -228,7 +228,7 @@
     "kind": "rig",
     "i": 1,
     "change": true,
-    "revision": "Long curls and the original flower dress."
+    "revision": "Brown splashes across a plain dress and sneakers, with flecks on the cheek."
   },
   {
     "id": "r2",
@@ -238,7 +238,7 @@
     "kind": "rig",
     "i": 2,
     "change": true,
-    "revision": "Striped tee and shorts without overalls."
+    "revision": "A monocle and a red parrot perched on the shoulder."
   },
   {
     "id": "r3",
@@ -248,7 +248,7 @@
     "kind": "rig",
     "i": 3,
     "change": true,
-    "revision": "A knot on the left side of the scarf."
+    "revision": "The scarf knot tucks higher behind the head."
   },
   {
     "id": "r4",
@@ -258,7 +258,7 @@
     "kind": "rig",
     "i": 4,
     "change": true,
-    "revision": "Hair sprouts, one earring and a striped tee."
+    "revision": "A little green frog rests in the raised hand."
   },
   {
     "id": "r5",
@@ -276,7 +276,7 @@
     "kind": "rig",
     "i": 6,
     "change": true,
-    "revision": "Oversized gold frames and a cream concert tee with a bright yellow bolt."
+    "revision": "Bigger rimless stars and a round-haired portrait with a yellow bolt."
   },
   {
     "id": "r7",
@@ -286,7 +286,7 @@
     "kind": "rig",
     "i": 7,
     "change": true,
-    "revision": "Rounded side pieces, animated typing dots and a smiling screen.",
+    "revision": "Gray typing dots fade one at a time as the screen changes expression.",
     "motion": true
   },
   {
@@ -297,7 +297,7 @@
     "kind": "rig",
     "i": 8,
     "change": true,
-    "revision": "Smaller hood opening with two drawstrings and no mouth."
+    "revision": "A smooth rounded hood with cords hanging from the face opening."
   },
   {
     "id": "r9",
@@ -307,7 +307,7 @@
     "kind": "rig",
     "i": 9,
     "change": true,
-    "revision": "A headless doll in pink and blue, with the visor removed from the crown."
+    "revision": "A visor-free crown and a headless fashion doll print."
   },
   {
     "id": "r10",
@@ -317,7 +317,7 @@
     "kind": "rig",
     "i": 10,
     "change": true,
-    "revision": "A long red plaid button-down with a navy placket and round eyes."
+    "revision": "Round eyes and a long plaid button-down."
   },
   {
     "id": "r11",
@@ -327,7 +327,7 @@
     "kind": "rig",
     "i": 11,
     "change": true,
-    "revision": "A flower-carrying mushroom in two inks, with no lettering. The mouth only appears when talking."
+    "revision": "A wordless mushroom print. The mouth appears only during speech."
   },
   {
     "id": "r12",
@@ -337,7 +337,7 @@
     "kind": "rig",
     "i": 12,
     "change": true,
-    "revision": "Rounded bill and red paint drips on “NO DUCKS GIVEN.”"
+    "revision": "A rounded bill and dripping red OFF lettering."
   },
   {
     "id": "r13",
@@ -347,7 +347,7 @@
     "kind": "rig",
     "i": 13,
     "change": true,
-    "revision": "Off-white suit with a grey control panel."
+    "revision": "White shirt with a gray control panel."
   },
   {
     "id": "r14",
@@ -357,7 +357,7 @@
     "kind": "rig",
     "i": 14,
     "change": true,
-    "revision": "A crowned purple cloud without lightning. White stars circle the top point.",
+    "revision": "White stars orbit the top point above a cloud print without lightning.",
     "motion": true
   },
   {
@@ -368,7 +368,7 @@
     "kind": "rig",
     "i": 15,
     "change": true,
-    "revision": "Gold freckles, white dress and torn jeans."
+    "revision": "Flared jeans with a lower tear and no flap."
   },
   {
     "id": "r16",
@@ -378,7 +378,7 @@
     "kind": "rig",
     "i": 16,
     "change": true,
-    "revision": "Frayed cutoffs."
+    "revision": "Curved pocket seams and loose threads on the cutoffs."
   },
   {
     "id": "r17",
@@ -388,7 +388,7 @@
     "kind": "rig",
     "i": 17,
     "change": true,
-    "revision": "Spiked hair, ears, a round pin and a rapper hobbyhorse."
+    "revision": "Higher spikes and a hobbyhorse in a skullcap and oversized shades."
   },
   {
     "id": "r18",
@@ -398,7 +398,7 @@
     "kind": "rig",
     "i": 18,
     "change": true,
-    "revision": "Uneven antennae, hovering saucer and dangling legs.",
+    "revision": "Legs reach the shirt above the rim. The shirt circle and saucer lights are solid yellow.",
     "motion": true
   },
   {
@@ -409,7 +409,7 @@
     "kind": "rig",
     "i": 19,
     "change": true,
-    "revision": "Deep green “WHEN NAP?” lettering on marigold with a red underline."
+    "revision": "White WHEN NAP? tee and a yellow eye patch without an outline."
   },
   {
     "id": "r20",
@@ -419,7 +419,7 @@
     "kind": "rig",
     "i": 20,
     "change": true,
-    "revision": "Long sleeves and a wavy dress hem."
+    "revision": "Yellow bands on both sleeve cuffs."
   },
   {
     "id": "r21",
