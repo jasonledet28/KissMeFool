@@ -898,8 +898,7 @@ function addGroundPatch(source){
  const material=turf?grassWorldMat():sidewalkMat.clone()
  if(o.finish!=='grass'&&o.finish!=='sidewalk')material.color.set(({backyard:0xb4d59b,lot:0xeec88f,gravel:0xb1b3b5})[o.finish])
  material.side=THREE.DoubleSide
- const trim=sidewalkMat.clone()
- if(o.finish==='sidewalk')trim.color.set(0x9f998e)
+ const trim=o.finish==='backyard'?sidewalkMat.clone():null
  function patch(w,d,mat,lift){
   const geometry=new THREE.PlaneGeometry(w,d,Math.ceil(w/.48),Math.ceil(d/.48)).rotateX(-Math.PI/2)
   const mesh=new THREE.Mesh(geometry,mat)
@@ -914,9 +913,23 @@ function addGroundPatch(source){
   patch(w,d,material,.009)
   if(o.finish==='sidewalk'){
    const along=w>=d,n=Math.max(1,Math.round(Math.max(w,d)/1.65))
+   // Share the street's single-pixel joints and live sidewalk ink settings.
+   // Subdivide along the paving grid so the lines follow changes in grade.
+   const span=along?d:w,steps=Math.ceil(span/.48),points=[]
    for(let i=1;i<n;i++){
-    const line=patch(along?.022:w,along?d:.022,trim,.014)
-    line.position[along?'x':'z']=(i/n-.5)*(along?w:d)
+    const at=(i/n-.5)*(along?w:d)
+    for(let j=0;j<steps;j++){
+     const a=(j/steps-.5)*span,b=((j+1)/steps-.5)*span
+     if(along)points.push(at,0,a,at,0,b)
+     else points.push(a,0,at,b,0,at)
+    }
+   }
+   if(points.length){
+    const geo=new THREE.BufferGeometry()
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3))
+    const joints=new THREE.LineSegments(geo,jointInk)
+    joints.userData.lift=.015
+    m.add(joints)
    }
   }else if(o.finish==='backyard'){
    const n=Math.floor(d/.85)
@@ -939,9 +952,10 @@ function addGroundPatch(source){
     const u=mesh.position.x+v.getX(i),t=mesh.position.z+v.getZ(i)
     const x=o.x+c*u+s*t,z=o.z+c*t-s*u
     v.setY(i,surfaceY(x,z,true)+mesh.userData.lift)
-    uv.setXY(i,x/3,z/3)
+    if(uv)uv.setXY(i,x/3,z/3)
    }
-   v.needsUpdate=uv.needsUpdate=true
+   v.needsUpdate=true
+   if(uv)uv.needsUpdate=true
    geo.computeBoundingBox();geo.computeBoundingSphere()
   }
   m.updateMatrixWorld(true);bounds.setFromObject(m)
