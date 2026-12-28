@@ -36,7 +36,7 @@ const coffeeCorner=(()=>{
       ctx.scale(1.32,1.32);
       if(grip==='outside'){
         if(!globalThis.castArt?.paint(ctx,'Hands/Outside-Grab',milk,ink,3.6,1.8)){
-          path('M-10 -3 Q-10 -7 -6 -8 L-2 -11 Q2 -13 4 -9 Q12 -10 10 -3 Q13 0 10 4 Q11 11 2 10 L-4 9 Q-11 8 -10 -3Z',milk,3.6);
+          path('M-10 -5 Q-9.5 -7 -6 -8 L-2 -11 Q2 -13 4 -9 Q12 -10 10 -3 Q13 0 10 4 Q11 11 2 10 L-4 9 Q-9 8 -10 5',milk,3.6);
         }
         return;
       }
@@ -149,7 +149,7 @@ const coffeeCorner=(()=>{
       local(0,32,bend,()=>{
         path('M0 -2V25',null,13);
         local(0,26,0,()=>{
-          ctx.scale(wristSign(f,s,side,grip),1);
+          ctx.scale(wristSign(f,s,side,grip),grip?-1:1);
           hand(0,0,0,grip);
         });
       });
@@ -478,10 +478,12 @@ const coffeeCorner=(()=>{
               }
               rect(-11,-28,22,54,5,gold,4.5);rect(-8,-35,15,9,2,ink,2);
               rect(-14,-29,28,8,4,milk,3);
-              // His right hand shows its knuckles on the near side of the can.
-              const outside=s>=-.001;
-              ctx.scale(f<-.2?-1:1,1);
-              hand(outside?-1:-6,1,0,outside?'outside':true);
+            });
+            // Keep the wrist aligned with the sleeve while the can tilts.
+            const outside=s>=-.001;
+            local(0,elbow+1,0,()=>{
+              ctx.scale(f<-.2?-1:1,outside?1:-1);
+              hand(0,0,outside?Math.PI/2:0,outside?'outside':true);
             });
           });
         });

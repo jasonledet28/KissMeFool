@@ -70,7 +70,7 @@ function drawGus(g,{time,back,feet,step,jump,talk,weight,load,raise=0,playing}){
    path('M20 -28H30V-2H20Z',gold,3)
    path('M41 -26H51V-5H41Z',raise?pink:mint,3)
    dot(0,-15,5,pink,2)
-   g.scale(back?-1.25:1.25,1.25);if(!globalThis.castArt?.paint(g,'Hands/Grip',paper,ink,3.5,1.75)){path(approvedKingGrip,paper,3.5);path(approvedKingFingers,null,1.75)}
+   g.rotate(Math.PI/2);g.scale(back?-1.25:1.25,1.25);if(!globalThis.castArt?.paint(g,'Hands/Grip',paper,ink,3.5,1.75)){path(approvedKingGrip,paper,3.5);path(approvedKingFingers,null,1.75)}
   })
  })
  g.restore()

@@ -32,7 +32,7 @@ const defaults={who:0,dir:2,act:'Run',fps:24,speed:100,stride:100,bounce:100,til
 const {sin,cos,PI,abs,pow,max,min,sqrt}=Math,T=PI*2,clamp=x=>max(0,min(x,1)),ease=x=>clamp(x)**2*(3-2*clamp(x)),pulse=(x,a,b,c,d)=>ease((x-a)/(b-a))*(1-ease((x-c)/(d-c))),R=x=>+x.toFixed(2)
 const palmPath='M-4.7 -4 C-5 -1 -9 1 -9 7 C-9 11 -6.8 14 -4.6 12 Q-2.3 16.8 .7 13 Q5.5 15 6 9 L6 6 C9 10 14 6 11 2 Q10 0 7 -2 L4.7 -5'
 const palmFolds='M-4.6 12 Q-5.6 10 -5 7 M.7 13 Q-.7 11 -.3 7.5'
-const gripPath='M-9 -3 C-10 -9 -6 -12 -2 -9 Q2 -12 5 -8 C10 -9 12 -3 10 2 Q9 10 2 10 C-4 11 -10 8 -10 2 Q-12 -1 -9 -3Z'
+const gripPath='M-5 9.36 Q-10 7.51 -10 2 Q-12 -1 -9 -3 C-10 -9 -6 -12 -2 -9 Q2 -12 5 -8 C10 -9 12 -3 10 2 Q9.25 8.01 5 9.36'
 const gripFolds='M-2 -9 Q-3 -6 -2 -3 M5 -8 Q4 -5 5 -2 M-9 -3 C-6 -5 1 -4 0 0 Q0 3 -5 3'
 const black='#241d17',white='#fff9ea',gold='#ffc83d',blue='#81aac1',orange='#f36428'
 const P=(d,w=4.6,f='none',ink=black)=>'<path d="'+d+'" fill="'+f+'" stroke="'+ink+'" stroke-width="'+w+'"/>',E=(x,y,rx,ry,f=black,w=0,c=black)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke-width="'+w+'" stroke="'+c+'"/>',G=(s,x=0,y=0,r=0,sx=1,sy=sx)=>'<g transform="translate('+R(x)+' '+R(y)+') rotate('+R(r)+') scale('+R(sx)+' '+R(sy)+')">'+s+'</g>'
@@ -119,7 +119,7 @@ const kit=previewKit??partSets[partFamily(i,citizen)]
 // The open palm points +x and the curled thumb points -x in local space.
  // Mirror before the wrist rotation. The outer pose mirrors the whole left view.
  const thumb=j=>pr?1:back?j:-j
- const hold=j=>G(kit.grip(),0,0,0,-thumb(j),1)
+ const hold=(j,sy=1)=>G(kit.grip(),0,0,0,-thumb(j),sy)
 const costume=i===3&&citizen>=33?residents.mouse(citizen,v,config.royalCrew):null
 const kid=i>=5,n=i-5,unit=kid?[.76,.72,.74,.76,.76][n]:1
 let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/100,k=config.stride/100,lean=config.tilt/100
@@ -536,7 +536,7 @@ if(kid){
    frontHands.push(()=>part('forearm_'+name,'arm',ink+edge,...S,'arm_'+name))
   }
   const gripping=bike||scoot
-  const hand=()=>part('hand_'+name,'hand',gripping?hold(j):G(kit.palm(),0,0,0,thumb(j)*.91,.91),wx,wy,'arm_'+name,gripping?0:handAngle)
+  const hand=()=>part('hand_'+name,'hand',gripping?hold(j,-1):G(kit.palm(),0,0,0,thumb(j)*.91,.91),wx,wy,'arm_'+name,handAngle)
   if(frontal&&(raise>0||travel||talk||scoot||bike))frontHands.push(hand)
   else hand()
   nodes.push([...S,S[0]+ex,S[1]+ey,wx,wy,wx,wy])
