@@ -51,7 +51,7 @@ const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand 
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=532';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=533';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -338,7 +338,7 @@ function renderPoses(){
   if(carrying&&id===c.id)pose.insertAdjacentHTML('beforeend',carryArt(c,prop))
   d.append(pose,caption);return d}))
  $('raw').textContent=carrying?'Base PNG':'Full PNG'
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=532'
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=533'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
