@@ -158,7 +158,7 @@ window.characterPose=(c,time,show,still)=>{
   const frame=frameDrawing(l,item,still?null:time)
   const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
-  art+='<image transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
+  art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
   if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
  }
  return {art:G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow:'',distance:140*c.stride/100}

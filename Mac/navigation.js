@@ -24,8 +24,14 @@
  shadow.innerHTML=`<style>*{box-sizing:border-box}section{display:flex;flex-direction:column;height:100%;overflow:auto;padding:23px 10px;color:#fff9e9;font:13px system-ui}strong{font:italic bold 21px Georgia;letter-spacing:-1px;padding:0 7px 6px}em{color:#ffcc50}small{font-size:10px;color:#bec6b9;letter-spacing:1.5px;margin:21px 10px 6px;font-weight:700}button{cursor:pointer;background:none;color:inherit;border:0;border-radius:8px;text-align:left;font:inherit;font-weight:500;display:flex;align-items:center;gap:9px;padding:9px 9px;margin:1px 0}button[data-shop]{font-size:12px;gap:6px;padding-inline:7px}button:hover{background:#38443c}button.on{background:#f9f4e8;color:#202820;font-weight:700}svg{width:17px;height:17px;flex:none}button.play{background:#ffd053;color:#252a1e;font-weight:700;justify-content:center;margin:16px 0 0}button.play:hover{background:#ffe08a}</style><section><strong>Scribble <em>Lab</em></strong><small>PARK SLOPE</small>`+entries.map(([name,d],i)=>(i===1?'<small>BUILD</small>':name==='Dialogue'?'<small>STORY & FX</small>':name==='Project'?'<div style="flex:1;min-height:20px"></div>':'')+`<button ${name==='Accessories Shop'?'data-shop':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${name}</button>`).join('')+'<button class=play>▶　Playtest</button></section>'
  const buttons=[...shadow.querySelectorAll('button')]
  window.setSection=name=>buttons.forEach(b=>b.classList.toggle('on',b.textContent===({'Building Editor':'Asset Library','3D Object Study':'Asset Library','Cast Study':'Characters','Animation Lab':'Characters','Character Parts':'Characters'}[name]||name)))
- window.navigateLab=name=>{
-  if(parts)window.publishCast()
+ window.navigateLab=async name=>{
+  if(parts){
+   if(!await window.flushPartsForUpdate()){
+    msg('Still in Character Parts. Finish the edit or use Save project if local saving failed.')
+    return
+   }
+   window.publishCast()
+  }
   if(parts&&name!=='Character Parts')send({page:name})
   else if(name==='Character Parts')send({view:'Character Parts.html',index:-1})
   else window.labPage(name)

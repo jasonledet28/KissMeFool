@@ -21,6 +21,7 @@ window.selectInk=(index,character)=>{
  const select=document.getElementById('cast')
  const name=character||['Mountain','Ghost','Cap Bird','Basketball Mouse','TV','Curly Boy','Cap Boy','Flower Cloud Girl','House Head','Planet Head'][index]+' · Ink'
  if(!select.options.length){pending=setTimeout(()=>window.selectInk(index,character),100);return}
+ if(select.value===name)return
  if(Array.from(select.options).some(o=>o.value===name)){
  select.value=name; select.dispatchEvent(new Event('change'))
  }
@@ -52,12 +53,5 @@ window.selectInk=(index,character)=>{
 
 window.flushPartsForUpdate=async()=>{
  if(!db||drag||document.querySelector('dialog[open]')||!document.getElementById('cast').options.length)return false
- clearTimeout(timer)
- const stamp=JSON.stringify(S)
- return await new Promise(resolve=>{
-  const tx=db.transaction('data','readwrite')
-  tx.objectStore('data').put(S,'last')
-  tx.oncomplete=()=>{document.getElementById('saveState').textContent='Saved locally';resolve(!drag&&JSON.stringify(S)===stamp)}
-  tx.onabort=()=>resolve(false)
- })
+ return await flush()&&!drag
 }

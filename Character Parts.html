@@ -444,9 +444,64 @@ $('allAngles').onclick=()=>{
  })
 }
 function msg(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200)}
-function save(){S.lastPose=action();clearTimeout(timer);$('saveState').textContent='Saving…';timer=setTimeout(flush,250)}
-function flush(){if(!db){$('saveState').textContent='Use Save project';return}let tx=db.transaction('data','readwrite');tx.objectStore('data').put(S,'last');tx.oncomplete=()=>$('saveState').textContent='Saved locally';tx.onabort=()=>$('saveState').textContent='Use Save project'}
+// Keep the working context separate from the drawings. Reopening a character
+// should never silently jump from a fitted pose to its front or rest drawing.
+function rememberPart(){
+ S.lastPose=action()
+ S.editing={...S.editing,[S.name]:{view:S.view,pose:S.lastPose,part:sel}}
+}
+function restorePart(name){
+ const saved=S.editing?.[name],same=S.name===name
+ S.name=name
+ const views=character()
+ S.view=Object.hasOwn(views,saved?.view)?saved.view:same&&Object.hasOwn(views,S.view)?S.view:Object.keys(views)[0]
+ const pose=saved?.pose??(same?S.lastPose:action())
+ if(pose==='Base'||rigActions.includes(pose)){
+  $('expression').value=pose
+  if(pose!=='Rest'&&pose!=='Base')$('motion').value=pose
+ }
+ working=null
+ sel=saved?.part
+ choose(true)
+}
+let revision=0,written=0,pendingWrite,writing=0
+function save(){
+ rememberPart()
+ revision++
+ clearTimeout(timer)
+ $('saveState').textContent='Saving…'
+ timer=setTimeout(flush,250)
+}
+function flush(){
+ clearTimeout(timer)
+ if(revision===written)return Promise.resolve(true)
+ if(writing===revision&&pendingWrite)return pendingWrite
+ const id=revision
+ writing=id
+ pendingWrite=new Promise(resolve=>{
+  function finish(ok){
+   if(ok)written=Math.max(written,id)
+   if(id===revision){
+    writing=0
+    $('saveState').textContent=ok?'Saved locally':'Local save failed · Use Save project'
+   }
+   resolve(ok&&id===revision)
+  }
+  try{
+   const tx=db.transaction('data','readwrite')
+   tx.objectStore('data').put(S,'last')
+   tx.oncomplete=()=>finish(true)
+   tx.onabort=()=>finish(false)
+  }catch{finish(false)}
+ })
+ return pendingWrite
+}
 addEventListener('pagehide',flush)
+addEventListener('blur',flush)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
+// Flush the final adjustment immediately, even when a drag ends off-canvas.
+document.addEventListener('change',()=>flush(),false)
+document.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))flush()})
 function snapshot(){return {s:copy(S),sel,action:$('expression').value}}
 function mark(){historyList.push(snapshot());if(historyList.length>35)historyList.shift();future=[]}
 function step(from,to){if(!from.length)return;to.push(snapshot());let prev=from.pop();S=prev.s;sel=prev.sel;$('expression').value=prev.action;if(!['Rest','Base'].includes(prev.action))$('motion').value=prev.action;cache.clear();refresh()}
@@ -783,10 +838,10 @@ if(!a)return;if(sel!==a.id){$('source').value='Matching';$('cat').value='All par
 function dragTo(e){if(!drag)return;if(!drag.moved){mark();drag.moved=true}let {a,p}=drag,u=point(e),parent=layers().find(l=>l.id===a.parent)
 if(editPivot){let q=local(a,u);pivot(a,q.x,q.y)}else{let v=parent?local(parent,u):u,w=parent?local(parent,p):p;move(a,v.x-w.x,v.y-w.y)}
 drag.p=u;commitPose();draw();fields();save()}
-$('art').onpointermove=dragTo;$('art').onlostpointercapture=()=>{drag=null;refresh()}
+$('art').onpointermove=dragTo;$('art').onlostpointercapture=()=>{drag=null;refresh();flush()}
 function choose(keep=false){if(!keep||!selected())sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel;modePivot(false)}
 function sourceForCast(){$('source').value='Matching';$('cat').value='All parts';$('search').value=''}
-$('cast').onchange=e=>{S.name=e.target.value;sourceForCast();S.view=Object.keys(character())[0];choose();refresh()}
+$('cast').onchange=e=>{rememberPart();sourceForCast();restorePart(e.target.value);refresh()}
 function nameFor(s){let n=prompt('Character name',s)?.trim();if(!n||n===S.name)return;if(n in S.cast){msg('Choose another name');return}return n}
 for(let id of ['clone','newChar','rename'])$(id).onclick=()=>{let name=nameFor(id==='newChar'?'New character':S.name+(id==='clone'?' copy':''));if(name)edit(()=>{S.cast[name]=id==='newChar'?{front:[]}:copy(character());if(id==='rename')delete S.cast[S.name];S.name=name;if(id==='newChar')S.view='front';choose()})}
 function angle(v){$('angleTitle').textContent='Create an angle';opts($('dest'),dirs.filter(d=>d!==S.view));if(v)$('dest').value=v;$('angles').showModal()}
@@ -1099,7 +1154,7 @@ for(const [act,patch] of Object.entries(a.poses||{})){
 }}
 if(!validRig(ls))throw Error()}}
 if(one){splitSavedEyes({cast,custom});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
-else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion};upgradeParts(S);cache.clear();choose()})}
+else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked};upgradeParts(S);cache.clear();restorePart(S.name)})}
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
 for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
@@ -1108,17 +1163,13 @@ c.toBlob(b=>download(b,S.name+' '+S.view+' '+action()+'.png'))}
 $('help').onclick=()=>$('guide').showModal()
 function init(){
  upgradeParts(S)
- if(rigActions.includes(S.lastPose)){
-  $('expression').value=S.lastPose
-  if(S.lastPose!=='Rest')$('motion').value=S.lastPose
- }
  const kept=refreshLocalCast(S)
  if(kept?.length)msg('Older rigs saved in Characters → Custom as “Previous rig”.')
- choose()
+ restorePart(S.name)
  let name=location.hash.slice(1)
  let ink=['Mountain','Ghost','Cap Bird','Basketball Mouse','TV','Curly Boy','Cap Boy','Flower Cloud Girl','House Head','Planet Head'][Number(name)]+' · Ink'
  if(name&&S.cast[ink]){S.name=ink;S.view='side';choose()}
  sourceForCast();refresh();$('lib').scrollTop=0}
 </script><script src="Mac/part-art.js"></script><script>
-try{let req=indexedDB.open('ScribbleParts1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=init;req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onerror=init;r.onsuccess=()=>{if(r.result)S=r.result;init()}}}catch{init()}
+try{let req=indexedDB.open('ScribbleParts1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=init;req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onerror=()=>{db=null;init();msg('Could not read saved rigs. Local saving disabled.')};r.onsuccess=()=>{if(r.result)S=r.result;init()}}}catch{init()}
 </script></html>

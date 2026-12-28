@@ -284,6 +284,8 @@
  return v;
 }
 -(void)show:(NSView*)v title:(NSString*)title {
+ if(active==parts&&parts&&v!=parts)
+  [parts evaluateJavaScript:@"window.flushPartsForUpdate?.();void 0" completionHandler:nil];
  active.hidden=YES;active=v;active.hidden=NO;
  window.title=[NSString stringWithFormat:@"%@   —   Scribble Lab  %@",title,displayVersion];
  [window makeFirstResponder:v];
@@ -567,6 +569,23 @@
 }
 -(void)webView:(WKWebView*)v runJavaScriptAlertPanelWithMessage:(NSString*)s initiatedByFrame:(WKFrameInfo*)frame completionHandler:(void (^)(void))done {
  NSAlert *a=[NSAlert new];a.messageText=s;[a runModal];done();
+}
+// WebKit can be torn down before pagehide's IndexedDB transaction commits.
+-(NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)app {
+ if(!parts||parts.loading)return NSTerminateNow;
+ [parts callAsyncJavaScript:@"return typeof flush!=='function'||await flush()" arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id ok,NSError *error){
+  BOOL quit=[ok isEqual:@YES];
+  if(!quit){
+   [self->window makeKeyAndOrderFront:nil];
+   NSAlert *alert=[NSAlert new];
+   alert.messageText=@"Character Parts could not confirm the latest save.";
+   alert.informativeText=@"Keep editing to save a project copy, or quit and lose any unsaved changes.";
+   [alert addButtonWithTitle:@"Keep editing"];[alert addButtonWithTitle:@"Quit anyway"];
+   quit=[alert runModal]==NSAlertSecondButtonReturn;
+  }
+  [app replyToApplicationShouldTerminate:quit];
+ }];
+ return NSTerminateLater;
 }
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)app{return YES;}
 @end
