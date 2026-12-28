@@ -1671,12 +1671,12 @@
     "cards": [
       {
         "speaker": "Bea",
-        "text": "Three parcels left. Two dogs between me and the weekend.",
+        "text": "I’m Bea. Mrs. Bloom’s my grandma. She knit these socks for me.",
         "button": "next"
       },
       {
         "speaker": "Bea",
-        "text": "Let’s jump over the pups. My socks can’t take another tug.",
+        "text": "Three parcels left, two dogs in the way. Can you help me jump over the pups?",
         "button": "check"
       }
     ]
