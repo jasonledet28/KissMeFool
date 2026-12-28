@@ -41,7 +41,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Wider earcups, a black headband and a ribbed wristband that matches the hat."
+    "revision": "Dee’s ribbed wristband is now yellow."
   },
   {
     "id": "ghost",
@@ -68,7 +68,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "The right arm of the glasses reaches the edge of Gus’s head."
+    "revision": "The zapper handle hides Gus’s palm. His thumb wraps around the left side and his fingertips curl around the right."
   },
   {
     "id": "bloom",
@@ -77,7 +77,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "The outside grab wraps around the grocery bag handle."
+    "revision": "Mrs. Bloom’s wrist follows her forearm from the cuff to the grocery bag handle."
   },
   {
     "id": "skater",
@@ -113,7 +113,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Black dress shoes match the Inspector’s pair."
+    "revision": "White legs with ink outlines meet the black dress shoes."
   },
   {
     "id": "cop",
