@@ -38,6 +38,7 @@
 <small id=orderHelp></small><div id=layers></div>
 <div class=row><button id=up title="Bring forward">↑</button><button id=down title="Send backward">↓</button><button id=dup>Copy</button><button id=flip>Flip</button><button id=del>Remove</button></div><hr>
 <div id=inspector><h2 id=partName>Part</h2><small id=hint></small>
+<label id=eyeLink hidden style="margin:6px 0"><input type=checkbox id=linkEyes> Link eyes</label>
 <div id=fields></div><small>Arrows to adjust · Shift ×10 · Option ×0.1</small>
 <div class=row><button id=illustrate class="stretch mint">Edit in Illustrator</button><button id=sketchPart class="stretch mint" hidden>Edit in Sketch</button></div>
 <div class=row><button id=reloadArt class=stretch>Reload SVG</button><button id=importVector class=stretch>Import SVG</button></div>
@@ -231,6 +232,68 @@ function refreshLocalCast(S){
  S.localRigVersion=550
  return kept
 }
+// Split only known stock pairs. A saved import, alternate expression, or
+// attachment to the old pair must never silently lose its drawing or joint.
+function splitSavedEyes(S){
+ const pairs=new Map()
+ for(const [name,old] of Object.entries(priorEyePositions)){
+  const ls=S.cast[name]?.front
+  if(!ls)continue
+  const pair=ls.find(l=>l.id==='eyes')
+  const original=priorEyes[name].front
+  const source=pair?[original,...old.filter(l=>l.kind==='mouth')]:old
+  const saved=source.map(l=>ls.find(p=>p.id===l.id))
+  if(saved.some(l=>!l||S.custom[l.k])||!matchesStockView(saved,source))continue
+  for(const l of saved){
+   const ref=templates[name].front.find(t=>t.id===l.id)
+   if(ref){l.x=ref.x;l.y=ref.y}
+  }
+ }
+ for(const [name,views] of Object.entries(priorEyes))for(const [view,old] of Object.entries(views)){
+  const eyes=templates[name][view].filter(l=>l.id==='eye_left'||l.id==='eye_right')
+  if(eyes.length===2){
+   const data={old,eyes,unaligned:view==='front'?priorEyePositions[name]:null}
+   pairs.set(name+'|'+view,data)
+   pairs.set(old.k,data)
+  }
+ }
+ for(const [name,views] of Object.entries(S.cast))for(const [view,ls] of Object.entries(views)){
+  const i=ls.findIndex(l=>l.id==='eyes')
+  if(i<0)continue
+  const raw=ls[i],local=pairs.get(name+'|'+view),pair=local?.old.k===raw.k?local:pairs.get(raw.k)
+  if(!pair||S.custom[raw.k]||raw.poseOnly||ls.some(l=>['eye_left','eye_right'].includes(l.id)||[l,...Object.values(l.poses||{})].some(p=>p.parent==='eyes')))continue
+  const {poses,order,...base}=raw
+  function separate(a,side){
+   const data=a.k===raw.k?pair:pairs.get(a.k)
+   if(!data||S.custom[a.k])return side===0?{...a,id:pair.eyes[0].id}:{...separate(base,side),hide:true}
+   const {old,eyes,unaligned}=data
+   const adjusted=unaligned&&(a.x!==old.x||a.y!==old.y||a.r||a.flip||a.scale!==1||a.px!==old.px||a.py!==old.py)
+   const eye=(adjusted?unaligned:eyes).find(l=>l.id===pair.eyes[side].id)
+   const sx=a.w/old.w,sy=a.h/old.h,angle=a.r*Math.PI/180
+   const dx=(eye.x-old.x+(old.px-a.px)*old.w)*sx*a.scale*(a.flip?-1:1)
+   const dy=(eye.y-old.y+(old.py-a.py)*old.h)*sy*a.scale
+   return {...a,id:eye.id,k:eye.k,w:eye.w*sx,h:eye.h*sy,px:eye.px,py:eye.py,
+    x:a.x+dx*Math.cos(angle)-dy*Math.sin(angle),y:a.y+dx*Math.sin(angle)+dy*Math.cos(angle)}
+  }
+  const fresh=pair.eyes.map((eye,side)=>{
+   const part=separate(base,side)
+   for(const [act,p] of Object.entries(poses||{})){
+    const resolved=separate({...base,...p},side)
+    const patch=Object.fromEntries(Object.entries(resolved).filter(([k,v])=>v!==part[k]))
+    if(Object.keys(patch).length)(part.poses??={})[act]=patch
+   }
+   return part
+  })
+  const saved=structuredClone(ls)
+  ls.splice(i,1,...fresh)
+  // Expand the old slot into adjacent slots, including reordered poses.
+  for(const act of new Set(saved.flatMap(l=>Object.keys(l.order||{})))){
+   const rank=l=>l.order?.[act]??l.order?.Base??saved.indexOf(l)
+   const ordered=saved.filter(l=>!l.poseOnly||l.poseOnly===act).sort((a,b)=>rank(a)-rank(b))
+   ordered.flatMap(l=>l.id===raw.id?fresh:[ls.find(part=>part.id===l.id)]).forEach((l,n)=>{(l.order??={})[act]=n})
+  }
+ }
+}
 function upgradeParts(S){
  for(const [name,next] of Object.entries(castAliases)){
   if(!Object.hasOwn(S.cast,name))continue
@@ -249,7 +312,11 @@ function upgradeParts(S){
   }
  }
  splitStockViews(S,priorFaces)
- splitStockViews(S,priorArms)
+ splitSavedEyes(S)
+ // Compare like with like when migrating older arms with paired eyes.
+ const arms=structuredClone(priorArms)
+ splitSavedEyes({cast:arms,custom:{}})
+ splitStockViews(S,arms)
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
  if(!S.mouseNoseVersion){
   for(const [name,views] of Object.entries(templates)){
@@ -645,7 +712,15 @@ $('pivot').onclick=()=>modePivot(!editPivot)
 $('moveMode').onclick=()=>modePivot(false)
 function point(e){let b=$('art').getBoundingClientRect(),f=480/Math.min(b.width,b.height)*100/$('zoom').value;return new DOMPoint(240+(e.clientX-b.left-b.width/2)*f,240+(e.clientY-b.top-b.height/2)*f)}
 function local(a,p){return pose.get(a).inverse().transformPoint(p)}
-function move(a,x,y){for(let l of layers())if(child(l,a)){l.x+=x;l.y+=y}}
+function otherEye(a){
+ if(!a||!['eye_left','eye_right'].includes(a.id)||a.kind!=='eyes')return
+ return layers().find(l=>l.id===(a.id==='eye_left'?'eye_right':'eye_left')&&l.kind==='eyes')
+}
+function linkedEye(a){return $('linkEyes').checked&&otherEye(a)}
+function move(a,x,y){
+ const other=linkedEye(a)
+ for(const l of layers())if(child(l,a)||(other&&child(l,other))){l.x+=x;l.y+=y}
+}
 function pivot(a,x,y){let m=pose.get(a),origin=m.transformPoint(new DOMPoint(x,y)),parent=layers().find(l=>l.id===a.parent),pos=parent?local(parent,origin):origin
 a.px+=(x-a.x)/a.w;a.py+=(y-a.y)/a.h
 let dx=pos.x-x,dy=pos.y-y;for(let l of layers())if(l!==a&&child(l,a)){l.x+=dx;l.y+=dy}
@@ -694,7 +769,12 @@ function uses(k){let names=[];for(let [n,v] of Object.entries(S.cast))if(Object.
 function newPart(k){
 let art=asset(k),im=image(k),size=({foot:55,hand:35,face:65,accessory:115,head:145,body:190,leg:95})[art.kind]||100,f=size/Math.max(im.naturalWidth||100,im.naturalHeight||100)
 let a={id:art.kind+' '+uid().slice(0,5),k,kind:art.kind,parent:'',x:240,y:240,px:.5,py:.5,w:(im.naturalWidth||100)*f,h:(im.naturalHeight||100)*f,scale:1,r:0,flip:false};layers().push(a);sel=a.id}
-function swap(a,k){let im=image(k),f=Math.max(a.w,a.h)/Math.max(im.naturalWidth,im.naturalHeight);a.k=k;a.w=im.naturalWidth*f;a.h=im.naturalHeight*f}
+function swap(a,k){let im=image(k)
+ if(asset(k).eyeStyle&&a.kind==='eyes'){
+  // Fit by width so a blink keeps its span without becoming a tall line.
+  a.h=a.w*im.naturalHeight/im.naturalWidth;a.px=a.py=.5;a.k=k;return
+ }
+ let f=Math.max(a.w,a.h)/Math.max(im.naturalWidth,im.naturalHeight);a.k=k;a.w=im.naturalWidth*f;a.h=im.naturalHeight*f}
 const byView=new Map(),slots=new Map()
 for(const views of Object.values(templates))for(const [view,ls] of Object.entries(views)){
  if(!byView.has(view))byView.set(view,new Set())
@@ -725,8 +805,8 @@ function previewURL(k,a){
 }
 function library(){
 let all=$('source').value==='In use'?Object.fromEntries(layers().map(l=>[l.k,asset(l.k)]).filter(([,a])=>a)):{...stock,...S.custom},q=$('search').value.toLowerCase(),filter=$('source').value,kind=$('cat').value
-const sameSide=(k,l)=>!l||adding||kind!=='All parts'||!/_((left)|(right))$/.test(l.id)||!stock[k]||slots.get(S.view+k)?.has(l.id)
-let entries=Object.entries(all).filter(([k,a])=>(filter==='In use'||(!a.retired&&(!retiredParts[k]||a.url!==retiredParts[k].url)))&&(kind==='All parts'||kind===a.kind)&&(' '+a.kind+' '+a.name).toLowerCase().includes(q)&&(filter==='All art'||filter==='Matching'&&sameSide(k,selected())&&(S.custom[k]||byView.get(S.view)?.has(k))&&(adding||!selected()||kind!=='All parts'||a.kind===selected().kind)||filter==='Custom'&&S.custom[k]||filter==='In use'&&layers().some(l=>l.k===k)))
+const sameSide=(k,l)=>stock[k]?.eyeStyle||!l||adding||kind!=='All parts'||!/_((left)|(right))$/.test(l.id)||!stock[k]||slots.get(S.view+k)?.has(l.id)
+let entries=Object.entries(all).filter(([k,a])=>(a.kind!=='eyes'||a.eyeStyle||S.custom[k]||filter==='In use')&&(filter==='In use'||(!a.retired&&(!retiredParts[k]||a.url!==retiredParts[k].url)))&&(kind==='All parts'||kind===a.kind)&&(' '+a.kind+' '+a.name).toLowerCase().includes(q)&&(filter==='All art'||filter==='Matching'&&sameSide(k,selected())&&(S.custom[k]||a.eyeStyle||byView.get(S.view)?.has(k))&&(adding||!selected()||kind!=='All parts'||a.kind===selected().kind)||filter==='Custom'&&S.custom[k]||filter==='In use'&&layers().some(l=>l.k===k)))
 const picked=selected()
 entries.sort(([k,a],[j,b])=>rank(j,b)-rank(k,a))
 const unused=filter==='Custom'?unusedImports().length:0
@@ -734,10 +814,14 @@ $('cleanup').hidden=!unused;$('cleanup').textContent='Remove unused imports ('+u
 entries=distinctDrawings(entries,filter,S.custom,action()==='Talk')
 function rank(k,a){return (picked?.k===k?20:0)+(!adding&&picked?.kind===a.kind?5:0)+(S.custom[k]?3:0)+(/^(Shared|High top)/.test(a.name)?2:0)}
 $('count').textContent=entries.length+' drawings'+(filter==='Matching'?' · '+S.view+(!adding&&picked&&kind==='All parts'?' · '+picked.kind:''):'')
-$('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await readyImage(image(k))}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else swap(selected(),k)})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];b.title=a.name;b.append(im,s);$('lib').append(b)}
+$('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await readyImage(image(k))}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else {
+ const a=selected(),other=linkedEye(a)
+ swap(a,k)
+ if(other&&asset(k).kind==='eyes')swap(other,k)
+}})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];if(a.eyeStyle)s.textContent=a.eyeStyle;b.title=a.name;b.append(im,s);$('lib').append(b)}
 if(!entries.length)$('lib').textContent='No matches. Choose All art or clear search.'
 $('swap').disabled=!selected();$('swap').classList.toggle('on',!adding);$('add').classList.toggle('on',adding)
-$('libHelp').textContent=!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching groups identical arms in this pose. Use All art for variants.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
+$('libHelp').textContent=!adding&&otherEye(picked)?'Link eyes to move, resize, rotate or swap both. Pivots stay independent.':!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching groups identical arms in this pose. Use All art for variants.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
 opts($('cat'),['All parts',...roles]);opts($('role'),roles)
 for(let id of ['search','cat','source'])$(id).oninput=()=>{library();$('lib').scrollTop=0}
 $('swap').onclick=()=>{adding=false;library()};$('add').onclick=()=>{adding=true;library()}
@@ -778,6 +862,7 @@ function syncFields(a){
 function fields(){
  const a=selected();if(!a)return
  adjustment=null
+ $('eyeLink').hidden=!otherEye(a)
  $('fields').replaceChildren();$('advanced').replaceChildren()
  for(const [key,label,ratio] of numericFields){
   const group=document.createElement('div'),caption=document.createElement('label')
@@ -793,7 +878,11 @@ function fields(){
    applyAdjustment(a,key,()=>{
     if(key==='x'||key==='y')move(a,key==='x'?v-a.x:0,key==='y'?v-a.y:0)
     else if(key==='px'||key==='py')pivot(a,a.x+(key==='px'?v-a.px:0)*a.w,a.y+(key==='py'?v-a.py:0)*a.h)
-    else a[key]=key==='scale'?Math.max(.01,v):v
+    else {
+     const other=linkedEye(a),next=key==='scale'?Math.max(.01,v):v
+     if(other)other[key]=key==='scale'?Math.max(.01,other.scale*next/a.scale):(other[key]??1)+next-(a[key]??1)
+     a[key]=next
+    }
    })
   }
   number.oninput=()=>set(number.valueAsNumber)
@@ -932,7 +1021,7 @@ for(const [act,patch] of Object.entries(a.poses||{})){
  if(patch.scale<=0)throw Error()
 }}
 if(!validRig(ls))throw Error()}}
-if(one){let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
+if(one){splitSavedEyes({cast,custom});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
 else if(confirm('Restore this project and replace the open workspace?'))edit(()=>{S={cast,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion};upgradeParts(S);cache.clear();choose()})
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
 for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}

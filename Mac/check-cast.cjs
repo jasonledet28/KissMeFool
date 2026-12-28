@@ -49,7 +49,7 @@ for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(
 const {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
  ';return {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
-assert.deepEqual(used,new Set(Object.keys(stock)))
+assert.deepEqual(used,new Set(Object.keys(stock).filter(k=>!stock[k].eyeStyle||used.has(k))))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
 // Pre-208 layer sizes differ. Migrate untouched poses, preserve edited ones.
 const previousHandData=require('./ink-hands-207.json')
@@ -225,7 +225,7 @@ const move=split[jo].front.find(l=>l.id==='head')
 move.x+=6
 move.poses={Talk:{x:move.x+2}}
 upgradeParts({cast:split,custom:{},mouseNoseVersion:1})
-for(const id of ['eyes','mouth','shorts']){
+for(const id of ['eye_left','eye_right','mouth','shorts']){
  const l=split[jo].front.find(p=>p.id===id)
  assert(l&&stock[l.k])
  if(id!=='shorts'){
@@ -282,3 +282,40 @@ assert.deepEqual(orig.poses.Talk,{r:20})
 assert.deepEqual(poseLayers(JSON.parse(JSON.stringify(gestureBase)),'Talk'),gesturePose)
 assert.equal(poseLayers(gestureBase,'Walk').find(l=>l.id===elbow.id).r,0)
 console.log('Talk elbow registration, rotation and save round trip passed.')
+
+// Exercise the same per-view migration used by both the editor and catalog.
+const {priorEyes,splitSavedEyes}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+';return {priorEyes,splitSavedEyes}')()
+const palette=items.filter(([,a])=>a.eyeStyle)
+assert.equal(palette.length,8)
+const legacyEyes={cast:{},custom:{}}
+for(const [n,views] of Object.entries(priorEyes))for(const [v,layer] of Object.entries(views)){
+ assert(!stock[layer.k]&&retiredParts[layer.k],n+' pair must leave the picker')
+ ;(legacyEyes.cast[n]??={})[v]=[structuredClone(layer)]
+}
+splitSavedEyes(legacyEyes)
+for(const [n,views] of Object.entries(legacyEyes.cast))for(const [v,eyes] of Object.entries(views)){
+ assert.deepEqual(eyes,templates[n][v].filter(l=>l.kind==='eyes'),n+' '+v)
+ assert.deepEqual(eyes.map(l=>l.id).sort(),['eye_left','eye_right'])
+}
+const pair=structuredClone(priorEyes[jo].front)
+pair.x+=3
+pair.poses={Walk:{y:pair.y+4},Talk:{hide:true}}
+const sample={cast:{copy:{front:[pair]}},custom:{}}
+splitSavedEyes(sample)
+splitSavedEyes(sample)
+const parts=sample.cast.copy.front
+assert.equal(parts.length,2)
+for(const l of parts){
+ assert.equal(l.x,templates[jo].front.find(t=>t.id===l.id).x+3)
+ assert.equal(l.poses.Walk.y,l.y+4)
+ assert(l.poses.Talk.hide)
+}
+const link={checked:false}
+const controls=Function('layers','$',partsPage.slice(partsPage.indexOf('function child('),partsPage.indexOf('// Trace is a workspace'))+partsPage.slice(partsPage.indexOf('function otherEye('),partsPage.indexOf('function pivot('))+';return {move}')(()=>parts,()=>link)
+const lastX=parts[1].x
+controls.move(parts[0],2,0)
+assert.equal(parts[1].x,lastX)
+link.checked=true
+controls.move(parts[0],-1,0)
+assert.equal(parts[1].x,lastX-1)
+console.log('Shared single-eye palette, saved offsets and independent/linked edits passed.')

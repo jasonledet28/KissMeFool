@@ -83,7 +83,22 @@ function openPart(editor){
  try{
   const {svg,key,a,talk}=editTarget(),token=uid()
   const name=[S.name,S.view,a.id,action()].join(' ')
-  const text=new XMLSerializer().serializeToString(cleanVector(svg))
+  const root=cleanVector(svg)
+  // Sketch can drop line styling inherited from the outer SVG. Keep editable
+  // centerlines and materialize the nearest declared value on each shape.
+  if(editor==='Sketch'&&!root.querySelector('style')){
+   for(const shape of root.querySelectorAll('path,line,polyline,polygon,rect,ellipse,circle')){
+    for(const key of ['stroke-linecap','stroke-linejoin']){
+     for(let node=shape;node;node=node.parentElement){
+      const v=node.style?.getPropertyValue(key)||node.getAttribute(key)
+      if(!v||v==='inherit')continue
+      if(node!==shape)shape.setAttribute(key,v)
+      break
+     }
+    }
+   }
+  }
+  const text=new XMLSerializer().serializeToString(root)
   if(!partBridge)return download(new Blob([text],{type:'image/svg+xml'}),name+'.svg')
   if(!window.partEditors){
    $('partNote').textContent='Quit and reopen Scribble Animator to activate the updated Mac editor controls.'

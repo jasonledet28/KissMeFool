@@ -25,7 +25,7 @@ Separate anything that needs to move, rotate, hide, swap, change expression or p
 | Shirt or torso (`body`) | Root at waist | Keep a complete torso behind the arms. Leave the shorts and separate sleeves off this drawing. |
 | Shorts (`shorts`) | Body at waistband | Separate the bottoms wherever the outfit has a separate garment. Overlap the hem so moving the shirt reveals a finished waistband. Leave dresses and one-piece outfits intact. |
 | Head | Body at neck | Leave the face clear where eye and mouth graphics will go. Preserve the original silhouette. |
-| Eyes | Head at center of visible eyes | Keep the pair together for spacing. Keep lids with eyes when they form a single expression. Use a separate layer for an independently moving pupil or brow. |
+| Left and right eyes | Head at the center of each eye | Rig each visible eye independently. Match its center, tilt, size and shape to Cast Review. Preserve uneven spacing, single eyes and profile occlusion. Keep a lid with its eye when they form one expression. Separate any pupil or brow that moves independently. |
 | Mouth | Head at center of mouth | Preserve the exact neutral curve and talking shape. Use a blank rest frame for a speech-only mouth. Never add a new smile to a mouthless character. |
 | Beak or bill | Head or body at beak | Separate from eyes. Keep nose and beak artwork specific to the character. |
 | Glasses, hat, hair, jewelry | Head at actual contact point | Separate pieces that animate or cover the eyes. Preserve front and rear occlusion. |
@@ -41,6 +41,7 @@ For a character without a separate head, parent facial features to the body. Omi
 
 Search **Matching** in the intended angle and action before making a drawing. Inspect **All art** for another character’s usable part. Reuse the same drawing key when the artwork and its talking frame match. Store offsets, pivot, rotation, scale, stacking and visibility on the rig. Use a flip only when seams and asymmetrical marks still read correctly.
 
+- Reuse individual round and oval eye vectors. Keep spacing on the rig. Retire redundant character-specific pairs from the stock library after migrating their uses. Preserve custom drawings, saved overrides and the original face references.
 - A green sleeve and a striped sleeve on the same arm use one bare arm and two shoulder drawings. Change just the shoulder. Keep watches off the arm ink and fingers off held props.
 - Matching groups identical visible stock arms, sleeves and shorts for the selected expression. Check Talk before choosing a variant. All art retains alternatives. Keep imported artwork and saved project references intact.
 - Add a new arm only for a distinct contour, line treatment, proportion or bend that cannot be posed with an existing drawing. Before removing any drawing, check all views, pose overrides, custom casts and saved projects.
@@ -58,6 +59,7 @@ Search **Matching** in the intended angle and action before making a drawing. In
 
 - [ ] Record Cast ID, source image, decision round, latest correction, and any uncertainty. Keep originals immutable.
 - [ ] Turn each feature off individually. Check for baked-in duplicate eyes, mouth, sleeves, props or visible holes.
+- [ ] Overlay Cast Review at matched scale for Stand and Talk. Compare each eye separately. Move or swap one eye and check that the other stays put. Test linked edits, undo and reopen the saved pose. Check both **Matching** and **All art** for obsolete stock pairs.
 - [ ] Toggle the guide and compare at native scale. Turn it off for playback. Confirm it never appears in an export.
 - [ ] Check all eight angles, neutral and speech frames, hand contact and occlusion. Verify the parent chain has no cycles.
 - [ ] Change one hand in one angle and pose. Check another angle and action, undo, save, reload and compare. Verify artwork keys, position, pivot, visibility and layer order.
