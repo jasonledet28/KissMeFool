@@ -98,13 +98,20 @@ try{
  // Preserve the old PNGs for edited poses and imported v548 projects only.
  const v548=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/ink-548.json.gz')))
  for(const [key,item] of Object.entries(v548.art))if(!stock[key])fallback[key]=item
+ const v551=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/ink-551.json.gz')))
+ for(const [key,item] of Object.entries(v551.art))if(!stock[key])fallback[key]=item
+ const bloom552=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/bloom-552.json.gz')))
+ for(const [key,item] of Object.entries(bloom552.art))if(!stock[key])fallback[key]=item
+ const arms553=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/arms-553.json.gz')))
+ for(const [key,item] of Object.entries(arms553.art))if(!stock[key])fallback[key]=item
+ const likes=require('./Original-Likes/manifest.json')
  for(const key in vectors)if(!stock[key])delete vectors[key]
  for(const key in stock){
   if(!vectors[key]||!!stock[key].talk!==!!talkVectors[key])throw Error('Missing part vector '+key)
  }
  const safe=value=>JSON.stringify(value).replaceAll('<','\\u003c')
  fs.writeFileSync('Mac/part-vectors.js','window.partVectors='+safe(vectors)+';\nwindow.partTalkVectors='+safe(talkVectors)+';\n')
- fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
 }finally{fs.rmSync(root,{recursive:true,force:true})}

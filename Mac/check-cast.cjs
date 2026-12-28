@@ -46,8 +46,8 @@ for(const [resident,name] of residents.names.entries()){
 }
 assert.deepEqual(groups,new Set(['mice','people','characters']))
 for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(i,n)))
-const {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}')()
+const {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
+ ';return {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock)))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
@@ -108,8 +108,9 @@ const jo='Jo · Ink'
 oldViews[jo].front.forEach((l,i,ls)=>l.order={Talk:ls.length-i-1})
 const order=Object.fromEntries(oldViews[jo].front.map(l=>[l.id,l.order.Talk]))
 upgradeParts({cast:oldViews,custom:{},mouseNoseVersion:1})
+assert.deepEqual(oldViews[jo].front.filter(l=>Object.hasOwn(order,l.id)).sort((a,b)=>a.order.Talk-b.order.Talk).map(l=>l.id),Object.keys(order).reverse())
 for(const l of oldViews[jo].front){
- assert.equal(l.order.Talk,order[l.id])
+ assert(Number.isInteger(l.order.Talk))
  delete l.order
 }
 for(const [name,views] of Object.entries(previousInkViews[4]))for(const view of Object.keys(views))
@@ -218,3 +219,66 @@ assert.equal(poseLayers(restored,'Rest').find(l=>l.id===joint).y,palm.y+4)
 restored.find(l=>l.id===joint).poses.Rest.parent='prop'
 assert(!validRig(restored))
 console.log('Pose-local drawings, position, pivots, inheritance, props and parent validation passed.')
+
+const split=structuredClone(priorFaces)
+const move=split[jo].front.find(l=>l.id==='head')
+move.x+=6
+move.poses={Talk:{x:move.x+2}}
+upgradeParts({cast:split,custom:{},mouseNoseVersion:1})
+for(const id of ['eyes','mouth','shorts']){
+ const l=split[jo].front.find(p=>p.id===id)
+ assert(l&&stock[l.k])
+ if(id!=='shorts'){
+  assert.equal(l.parent,'head')
+  assert.equal(l.x,templates[jo].front.find(p=>p.id===id).x+6)
+  assert.equal(l.poses.Talk.x,l.x+2)
+ }
+}
+for(const [name,views] of Object.entries(priorFaces))for(const view of Object.keys(views)){
+ if(name!==jo||view!=='front')assert.deepEqual(split[name][view],templates[name][view])
+ for(const l of templates[name][view])if(l.id.startsWith('shoulder_'))assert.equal(l.parent,l.id.replace('shoulder','arm'))
+}
+const arms=items.filter(([,a])=>a.kind==='arm')
+const uniqueArms=distinctDrawings(arms,'Matching',{})
+assert.equal(uniqueArms.length,new Set(arms.map(([,a])=>a.url)).size)
+console.log('Stock splits, face offsets and sleeve joints passed.',uniqueArms.length,'distinct resting arm drawings.')
+
+const oldArms=structuredClone(priorArms)
+upgradeParts({cast:oldArms,custom:{},mouseNoseVersion:1})
+let armsChecked=0,poseCount=0
+for(const name of expected)for(const [view,ls] of Object.entries(templates[name])){
+ if(priorArms[name]?.[view])assert.deepEqual(oldArms[name][view],ls,name+' '+view)
+ for(const upper of ls.filter(l=>l.kind==='arm')){
+  const lower=ls.find(l=>l.id==='fore'+upper.id)
+  assert(lower&&lower.parent===upper.id&&lower.kind==='forearm',name+' '+view+' '+upper.id)
+  const palm=ls.find(l=>l.id===upper.id.replace('arm_','hand_'))
+  if(palm)assert.equal(palm.parent,lower.id,name+' '+view)
+  armsChecked++
+ }
+ for(const action of ['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']){
+  const pose=poseLayers(ls,action)
+  assert(validRig(pose))
+  for(const part of pose){
+   const item=stock[part.k]
+   const rect=frame(part,item,null,action==='Talk')
+   assert([rect.x,rect.y,rect.w,rect.h].every(Number.isFinite))
+  }
+  poseCount++
+ }
+}
+console.log(armsChecked,'articulated arms and',poseCount,'view/action combinations passed.')
+// Talk shifts a joint inside its crop. Reopening it must not double that offset.
+const gestureBase=structuredClone(templates[jo].front)
+const gesturePose=poseLayers(gestureBase,'Talk')
+const elbow=gesturePose.find(l=>l.kind==='forearm'&&l.talkPivot)
+assert(elbow)
+const orig=gestureBase.find(l=>l.id===elbow.id)
+const box=frame(orig,stock[orig.k],null,true),moved=frame(elbow,stock[elbow.k],null,true)
+assert(Math.abs(elbow.x+moved.x-orig.x-box.x)<1e-6)
+assert(Math.abs(elbow.y+moved.y-orig.y-box.y)<1e-6)
+elbow.r+=20
+writePose(gestureBase,'Talk',gesturePose)
+assert.deepEqual(orig.poses.Talk,{r:20})
+assert.deepEqual(poseLayers(JSON.parse(JSON.stringify(gestureBase)),'Talk'),gesturePose)
+assert.equal(poseLayers(gestureBase,'Walk').find(l=>l.id===elbow.id).r,0)
+console.log('Talk elbow registration, rotation and save round trip passed.')

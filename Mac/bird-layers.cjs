@@ -3,7 +3,7 @@
 const win={labRig:{}}
 class Path2D { constructor(d){this.shape='<path d="'+d+'"'} }
 Function('window','Path2D','actorView',require('fs').readFileSync('Mac/birds.js','utf8'))(win,Path2D,()=>{})
-module.exports=(k,dir)=>{
+module.exports=(k,dir,splitFace=false,talk=false)=>{
  const parts=[],stack=[],scale=1.85
  let part,current,t=''
  const c={
@@ -18,7 +18,8 @@ module.exports=(k,dir)=>{
   stroke(p=current){part.art+=p.shape+' transform="'+t+'" fill="none" stroke="'+this.strokeStyle+'" stroke-width="'+this.lineWidth+'"/>'}
  }
  win.labRig.drawBird({width:200,height:200,getContext:()=>c},k,dir,{
-  dip:0,step:0,liftL:0,liftR:0,flight:0,headY:0,bodyY:0,wingL:0,wingR:0,
+  splitFace,dip:0,step:0,liftL:0,liftR:0,flight:0,headY:0,bodyY:0,wingL:0,wingR:0,
+  ...(talk?{wingL:.45,wingR:.18,mouth:.6}:{}),
   layer(id,kind,x,y,parent='body'){
    part={id,kind,x:x*scale,y:y*scale,parent,art:''}
    parts.push(part)

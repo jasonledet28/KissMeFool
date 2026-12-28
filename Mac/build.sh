@@ -26,6 +26,7 @@ mkdir -p "$res/Shared-Art/Hands" "$res/Shared-Art/Shoes"
 for group in Hands Shoes Fences; do mkdir -p "$res/Shared-Art/$group"; cp Mac/Shared-Art/"$group"/*.svg "$res/Shared-Art/$group/"; done
 cp Mac/Game/three.min.js Mac/editor.css Mac/Shared-Art/laces-logo.png Mac/navigation.js "$res/"
 python3 Mac/package.py "$res"
+ditto Mac/Original-Likes "$res/Original-Likes"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 ditto -c -k --keepParent "$app" Scribble-Animator.zip

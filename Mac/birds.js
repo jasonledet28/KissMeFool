@@ -179,6 +179,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
       })
      }
     }
+    if(a.splitFace)layer('beak','mouth',x,y,'head')
     const open=unit(a.mouth)
     at(straight?0:profile?r-2:r*.76,straight?6:profile?2:5,0,1,1,()=>{
      if(straight)path(`M-5 0Q0 -5 5 0L0 ${5+open*4}Z`,beak,3)
@@ -242,6 +243,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
     if(k===6||k===11||k===19)oval(xx,0,r*.31,r*.33,k===19?'#a7c4c6':paper,2.6)
     if(a.blink)at(xx,0,0,1,1,()=>path("M-3 1Q0 -2 3 1",null,2.6));else oval(xx,0,2.35,k===11?3:2.7,ink,0)
    }
+   if(a.splitFace)layer('beak','mouth',x,y,separate?'head':'body')
    const bx=profile?r*.89:straight?0:r*.43
    at(bx,straight?7:5,dip*.3,1,1,()=>{
     // One hinged silhouette. The short lower edge stays inside the bill at rest.

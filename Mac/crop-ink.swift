@@ -19,6 +19,10 @@ for i in 0..<count {
   precondition(right>=left && bottom>=top,"Empty part \(i)")
   let width=right-left+1,height=bottom-top+1
   bounds.append([left,top,width,height])
+  // Measure the speech outline first so the empty rest frame shares its pivot.
+  if try! String(contentsOfFile:path+".svg",encoding:.utf8).contains("<!--blank-rest-->") {
+   memset(pixels,0,rep.bytesPerRow*rep.pixelsHigh)
+  }
   let crop = rep.cgImage!.cropping(to:CGRect(x:left,y:top,width:width,height:height))!
   try! NSBitmapImageRep(cgImage:crop).representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:path+".png"))
  }

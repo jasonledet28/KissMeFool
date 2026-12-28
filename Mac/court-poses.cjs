@@ -35,12 +35,17 @@ module.exports = function courtPose(id, dir, talk, {G,P,E,shoe,palmPath,palmFold
   ex=project(s*ex,ace?17:nico?19:hip?-18:pip?8:0)
   wx=project(s*wx,ace?42:out?54:nico?26:hip?11:pip?12:5)
   ey+=bob;wy+=bob
-  const path='M'+sx+' '+sy+'L'+ex+' '+ey+'L'+wx+' '+wy
-  add('arm_'+n,'arm','body',sx,sy,limb(path))
+  const upper='M'+sx+' '+sy+'L'+ex+' '+ey
+  const lower='M'+ex+' '+ey+'L'+wx+' '+wy
+  add('arm_'+n,'arm','body',sx,sy,limb(upper))
+  // Cover the end cap inside the elbow without drawing a cross seam.
+  const len=Math.hypot(sx-ex,sy-ey)||1
+  const join='M'+(ex+(sx-ex)*8/len)+' '+(ey+(sy-ey)*8/len)+'L'+ex+' '+ey
+  add('forearm_'+n,'forearm','arm_'+n,ex,ey,limb(lower)+P(join,6.55,'none',paper))
   const angle=Math.atan2(ex-wx,wy-ey)*180/Math.PI
   const hand=P(palmPath,2.6,paper)+P(palmFolds,1.5)
   const flip=(profile?sign:(back?1:-1)*s)*(out?-1:1)
-  add('hand_'+n,'hand','arm_'+n,wx,wy,G(hand,wx,wy,angle,flip*1.14,1.14))
+  add('hand_'+n,'hand','forearm_'+n,wx,wy,G(hand,wx,wy,angle,flip*1.14,1.14))
  }
  // Folded forearms cross in front of the number. In reverse views both tuck behind the shirt.
  const before=back&&ace?[-near,near]:!ace&&!f?[-1,1]:f?[-near]:[]
@@ -68,11 +73,12 @@ module.exports = function courtPose(id, dir, talk, {G,P,E,shoe,palmPath,palmFold
  const neck=P('M'+(hx-10)+' '+(hy+31)+'L'+(lean-9)+' '+(bob-158)+'Q'+lean+' '+(bob-152)+' '+(lean+9)+' '+(bob-158)+'L'+(hx+10)+' '+(hy+31)+'Z',3.5,paper)
  // Shear through the waist rather than tipping the shorts off the hips.
  const tank='<g transform="translate(0 '+bob+') skewX('+(-Math.atan(lean/146)*180/Math.PI)+')">'+G(shirt,0,0,0,jerseyWidth,1)+'</g>'
- add('body','body','',0,bob-75,G(shorts,kneel*.5,bob,0,jerseyWidth,1)+(back?neck+tank:tank+neck))
+ add('shorts','shorts','body',kneel*.5,bob-75,G(shorts,kneel*.5,bob,0,jerseyWidth,1))
+ add('body','body','',0,bob-75,back?neck+tank:tank+neck)
  for(const s of (ace&&!f?[-1,1]:[-near,near]))if(!before.includes(s))arm(s)
  // Jo's elbow goes behind the jersey but the palm rests on its front.
  if(!index&&v===0)parts.push(...parts.splice(parts.findIndex(a=>a.id==='hand_right'),1))
- let head=''
+ let head='',eyes='',mouth=''
  if(!f&&!back)head=P('M-47 -10C-70 -11 -68 15 -48 14Q-42 43 -10 48Q35 55 48 15C69 17 69 -11 47 -9L38 -44H-39Z',5.5,paper)
  else {
   head=P(profile?'M-51 -22Q-55 32 -12 45Q38 56 48 25Q56 -5 42 -35Z':'M-48 -23C-58 18 -38 47 -6 49Q48 55 51 0L43 -33Z',4.1,paper)
@@ -91,12 +97,15 @@ module.exports = function courtPose(id, dir, talk, {G,P,E,shoe,palmPath,palmFold
   head+=P(profile?'M-48 -16Q-45 16 -32 9Q-22 11 -20 -11Q-10 2 -3 -15Q18 -3 30 -14L45 -17Z':'M-49 -16Q-43 1 -34 -11Q-23 -5 -14 -18Q-3 -5 7 -17Q21 -4 32 -15Q44 -3 48 -17Z',2.3,ink)
   for(const s of profile?[-1]:[-1,1]){
    const eye=profile?33:f?19+s*15:s*17
-   head+=E(eye,5,5,8,ink)
+   eyes+=E(eye,5,5,8,ink)
    if(!(f&&s===1))for(const [x,y] of [[28,17],[35,14],[33,21]])head+=E((profile?48:f?20:0)+s*x,y,1.5,1.6,ink)
   }
-  head+=G(talk?P('M-9 25Q-1 31 13 22Q3 36 -9 25Z',3,ink):P('M-4 26Q2 27 12 24',3.6),profile?36:f?18:0,0,0,profile?.65:1,1)
+  mouth=G(talk?P('M-9 25Q-1 31 13 22Q3 36 -9 25Z',3,ink):P('M-4 26Q2 27 12 24',3.6),profile?36:f?18:0,0,0,profile?.65:1,1)
  }
  const tilt=[talk?-2:1,pip?-6:0,talk?7:10,talk?-9:-2][index]*(back?-1:1)
- add('head','head','body',hx,hy+40,G(head,hx,hy,tilt,sign*[1.015,.97,1.03,.96][index],1))
+ const orient=art=>G(art,hx,hy,tilt,sign*[1.015,.97,1.03,.96][index],1)
+ add('head','head','body',hx,hy+40,orient(head))
+ if(eyes)add('eyes','eyes','head',hx,hy+5,orient(eyes))
+ if(mouth)add('mouth','mouth','head',hx,hy+25,orient(mouth))
  return parts
 }

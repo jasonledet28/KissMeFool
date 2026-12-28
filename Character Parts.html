@@ -8,9 +8,12 @@
 <main><section><div class=row><h2>Parts library</h2><button class="push mint" id=upload>＋ Import</button></div>
 <input id=search placeholder="Search characters or parts…" type=search><div class=row><select id=cat aria-label="Part type" class=stretch></select><select id=source aria-label="Library filter"><option selected>Matching</option><option>All art</option><option>Custom</option><option>In use</option></select></div>
 <div class=tabs><button id=swap>Swap selected</button><button id=add>Add layer</button></div><small id=count></small><div id=lib></div><button id=cleanup hidden>Remove unused imports</button><small id=libHelp>Choose art to swap the selected part. Other characters keep their artwork.</small></section>
-<article><div class=row><label for=expression>Pose</label><select class=stretch id=expression><option value="Rest">Stand</option><option>Idle</option><option>Walk</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option><option value="Base">Base Rig</option></select><strong id=scope></strong></div><div class=row><h2 id=vname></h2><button class=push id=mirror>Mirror</button><button id=copyView>Copy to…</button><button id=reset>Reset view</button></div><div class=tabs id=views></div>
+<article><div class=row><label for=expression>Pose</label><select class=stretch id=expression><option value="Rest">Stand</option><option>Idle</option><option>Walk</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option><option value="Base">Base Rig</option></select><strong id=scope></strong></div><div class=row><h2 id=vname></h2><button class=push id=traceToggle aria-pressed=false>Trace</button><button id=mirror>Mirror</button><button id=copyView>Copy to…</button><button id=reset>Reset view</button></div><div class=tabs id=views></div>
 <style>
 #compareDesign{position:absolute;z-index:1;bottom:12px;left:12px;font-size:12px;padding:6px 9px}
+#fields>div,#advanced>div{min-width:0}
+#fields input[type=range],#advanced input[type=range]{padding:0;margin:3px 0;display:block;min-width:0;height:17px}
+#traceTools .row{flex-wrap:wrap}
 #designDialog{width:min(900px,94vw);background:#fffdf5;color:#252820;border:1px solid #cecabc;border-radius:18px}
 #designDialog::backdrop{background:#142420ae}
 #designDialog header{display:flex;justify-content:space-between;align-items:center}
@@ -19,10 +22,14 @@
 #referenceCrop{width:76.389%;overflow:hidden;margin:auto}
 #referenceCrop img{display:block;width:300%;max-width:none}
 </style>
-<dialog id=designDialog><header><strong id=designName></strong><button onclick="this.closest('dialog').close()">Close</button></header>
+<dialog id=designDialog><header><strong id=designName></strong><select id=designSource aria-label="Reference version"></select><button onclick="this.closest('dialog').close()">Close</button></header>
 <div id=designPair><div><div id=referenceCrop><img id=referenceArt alt="Cast Review drawing"></div><b id=referenceTitle></b></div>
 <div><canvas id=liveRig width=960 height=960></canvas><b id=rigTitle></b></div></div></dialog>
-<div id=stage><button hidden id=compareDesign>Compare design</button><canvas width=960 height=960 id=art></canvas><div id=mini><canvas width=84 height=84 id=thumb></canvas><small>Small preview</small></div></div>
+<div id=traceTools hidden>
+<div class=row><select id=traceCast aria-label="Cast Review character" class=stretch></select><select id=traceVersion aria-label="Trace version"></select><select id=tracePanel aria-label="Drawing"></select></div>
+<div class=row><label for=traceAlpha>Opacity</label><input id=traceAlpha type=range min=0 max=100 style="width:80px"><label>Scale % <input id=traceScale type=number min=10 max=300 style="width:58px"></label>
+<label>X <input id=traceX type=number style="width:54px"></label><label>Y <input id=traceY type=number style="width:54px"></label><label><input type=checkbox id=traceBehind>Behind</label><button id=traceReset>Reset</button></div></div>
+<div id=stage><button hidden id=guideFace style="position:absolute;z-index:1;left:12px;bottom:52px;font-size:12px;padding:6px 9px" aria-pressed=false>Original face</button><button hidden id=compareDesign>Compare design</button><canvas width=960 height=960 id=art></canvas><div id=mini><canvas width=84 height=84 id=thumb></canvas><small>Small preview</small></div></div>
 <div class=row><button id=moveMode class=on>Move</button><button id=pivot>Edit pivot</button><button id=guides class=on>Guides</button><label>Zoom</label><input id=zoom type=range min=50 max=200 value=100><button id=fit>1×</button><span id=status class=push></span></div>
 <div id=player><div class=row><button id=play class=gold>▶ Play</button><select id=motion><option>Walk</option><option>Idle</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option></select><select id=fps><option>8 fps</option><option selected>12 fps</option><option>24 fps</option><option>60 fps</option></select><label>Speed</label><input id=speed type=range min=25 max=200 value=100 class=stretch><button id=rest>Stand</button></div><input id=timeline type=range min=0 max=1000 value=0></div>
 <footer><small>Transparent export</small><button class=push id=png>Pose PNG</button><button id=sheet>12-frame strip</button><button id=recipe>Character file</button></footer></article>
@@ -31,7 +38,7 @@
 <small id=orderHelp></small><div id=layers></div>
 <div class=row><button id=up title="Bring forward">↑</button><button id=down title="Send backward">↓</button><button id=dup>Copy</button><button id=flip>Flip</button><button id=del>Remove</button></div><hr>
 <div id=inspector><h2 id=partName>Part</h2><small id=hint></small>
-<div id=fields></div>
+<div id=fields></div><small>Arrows to adjust · Shift ×10 · Option ×0.1</small>
 <div class=row><button id=illustrate class="stretch mint">Edit in Illustrator</button></div>
 <div class=row><button id=reloadArt class=stretch>Reload SVG</button><button id=importVector class=stretch>Import SVG</button></div>
 <input hidden id=svgFile type=file accept=".svg,image/svg+xml"><small id=partNote></small><details><summary style="cursor:pointer;font-weight:600;padding:8px 0">Rig & shared artwork</summary><div class=row><label>Attach to</label><select id=parent class=stretch></select></div>
@@ -47,9 +54,16 @@ const [retiredParts,originalParts,earlyInk]=[{"7b3d35a9ee7c90380edc2259":{"name"
 // Resident 41 still needs its own animation key. Hide only the untouched
 // duplicate thumbnail, never a customized rig or an existing scene reference.
 const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
+// Change the center of rotation without moving the artwork. The alternate
+// crop already contains the gesture, including the new elbow and wrist.
+function jointForAction(l,action){
+ if(action!=='Talk'||!l.talkPivot)return l
+ const [dx,dy]=l.talkPivot
+ return {...l,x:l.x+dx,y:l.y+dy,px:l.px+dx/l.w,py:l.py+dy/l.h}
+}
 function poseLayers(ls,action){
  return ls.filter(l=>!l.poseOnly||l.poseOnly===action).map(({poses,order,...l})=>{
-  const resolved={...l,...poses?.[action]}
+  const resolved={...jointForAction(l,action),...poses?.[action]}
   if(order)resolved.order={...order}
   return resolved
  })
@@ -71,7 +85,8 @@ function writePose(ls,action,changed){
    Object.assign(raw,part)
   }else{
    const patch={}
-   for(const [key,value] of Object.entries(part))if(value!==raw[key])patch[key]=value
+   const baseline=jointForAction(raw,action)
+   for(const [key,value] of Object.entries(part))if(value!==baseline[key])patch[key]=value
    if(Object.keys(patch).length)(raw.poses??={})[action]=patch
    else if(raw.poses){
     delete raw.poses[action]
@@ -106,11 +121,17 @@ function castChoices(S){
   JSON.stringify(templates[athlete])===JSON.stringify(templates[basketball])
  return Object.keys(S.cast).filter(id=>!duplicate||id!==athlete)
 }
-function distinctDrawings(entries,filter,custom){
+function distinctDrawings(entries,filter,custom,talk=false){
  if(filter==='In use'||filter==='Custom')return entries
  const seen=new Set()
  return entries.filter(([key,a])=>{
-  if(custom[key]||a.variant==null)return true
+  if(custom[key])return true
+  if(['arm','forearm','shorts','shoulder'].includes(a.kind)&&filter==='Matching'){
+   const shape=a.kind+'|'+(talk&&a.talk?a.talk.url:a.url)
+   if(seen.has(shape))return false
+   seen.add(shape)
+  }
+  if(a.variant==null)return true
   if(seen.has(a.variant))return false
   seen.add(a.variant)
   return true
@@ -121,17 +142,68 @@ function matchesStockView(saved,prior){
  return saved.length===prior.length&&saved.every((layer,i)=>{
   const base=prior[i]
   return Object.keys(layer).every(k=>k==='order'||Object.hasOwn(base,k))&&
-   Object.entries(base).every(([k,v])=>layer[k]===v||
+   Object.entries(base).every(([k,v])=>layer[k]===v||(Array.isArray(v)&&JSON.stringify(layer[k])===JSON.stringify(v))||
     (typeof v==='number'&&Number.isFinite(layer[k])&&Math.abs(v-layer[k])<1e-8))
  })
 }
-function withPoseOrder(template,saved){
- const fresh=structuredClone(template)
- for(const layer of fresh){
-  const order=saved.find(l=>l.id===layer.id)?.order
-  if(order)layer.order=structuredClone(order)
+function restoreOrder(fresh,saved){
+ const actions=new Set(saved.flatMap(l=>Object.keys(l.order||{})))
+ for(const act of actions){
+  const rank=l=>l.order?.[act]??l.order?.Base??saved.indexOf(l)
+  const visible=l=>!l.poseOnly||l.poseOnly===act
+  const ids=saved.filter(visible).sort((a,b)=>rank(a)-rank(b)).map(l=>l.id).filter(id=>fresh.some(l=>l.id===id))
+  const stack=fresh.filter(visible)
+  for(const [i,l] of stack.entries())if(!ids.includes(l.id)){
+   const prev=stack[i-1]
+   ids.splice(prev?ids.indexOf(prev.id)+1:0,0,l.id)
+  }
+  for(const l of stack)(l.order??={})[act]=ids.indexOf(l.id)
  }
  return fresh
+}
+function withPoseOrder(template,saved){
+ return restoreOrder(structuredClone(template),saved)
+}
+function splitStockViews(S,sourceViews){
+ for(const [name,views] of Object.entries(sourceViews))for(const [view,prior] of Object.entries(views)){
+  const saved=S.cast[name]?.[view],next=templates[name]?.[view]
+  if(!saved||!next||saved.some(l=>S.custom[l.k])||matchesStockView(saved,next))continue
+  if(matchesStockView(saved,prior)){
+   S.cast[name][view]=withPoseOrder(next,saved)
+   continue
+  }
+  // Never replace a user's imported or swapped artwork. Only split identifiable
+  // stock layers. Preserve the entire original rig if it needs a manual refit.
+  const by=(ls,id)=>ls.find(l=>l.id===id)
+  if(!prior.some(l=>l.k===by(saved,l.id)?.k&&l.k!==by(next,l.id)?.k))continue
+  if(prior.some(l=>by(saved,l.id)?.k!==l.k)||next.some(l=>!by(prior,l.id)&&by(saved,l.id)))continue
+  const fresh=structuredClone(next)
+  for(const l of fresh){
+   const old=by(prior,l.id),source=old||by(prior,l.parent)||by(prior,by(next,l.parent)?.parent)
+   if(!source)continue
+   const base=by(saved,source.id)
+   if(old){
+    for(const [key,v] of Object.entries(base))if(v!==old[key]&&key!=='poses'&&key!=='order')l[key]=v
+    if(base.poses)l.poses=structuredClone(base.poses)
+   }else{
+    l.x+=base.x-source.x
+    l.y+=base.y-source.y
+    if(base.hide)l.hide=true
+    for(const [act,p] of Object.entries(base.poses||{})){
+     const change={}
+     if(p.x!=null)change.x=l.x+p.x-base.x
+     if(p.y!=null)change.y=l.y+p.y-base.y
+     if(p.hide!=null||p.k)change.hide=!!(p.hide||p.k)
+     if(Object.keys(change).length)(l.poses??={})[act]=change
+    }
+   }
+  }
+  for(const l of saved)if(!by(prior,l.id))fresh.push(structuredClone(l))
+  if(!validRig(fresh))continue
+  const backup=name.replace(/ · Ink$/,'')+' · Before split'
+  if(!Object.hasOwn(S.cast,backup))S.cast[backup]=structuredClone(S.cast[name])
+  S.cast[name][view]=restoreOrder(fresh,saved)
+ }
 }
 // Only on local startup. Keep hand-edited legacy builds available under Custom.
 // Project imports and intentional edits to a current rig remain in place.
@@ -176,6 +248,8 @@ function upgradeParts(S){
    if(matchesStockView(saved,prior))S.cast[name][view]=withPoseOrder(templates[name][view],saved)
   }
  }
+ splitStockViews(S,priorFaces)
+ splitStockViews(S,priorArms)
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
  if(!S.mouseNoseVersion){
   for(const [name,views] of Object.entries(templates)){
@@ -268,7 +342,7 @@ function edit(fn){
   const prev=historyList.pop();S=prev.s;sel=prev.sel;working=null
   msg('This change would leave a missing or circular parent. Check Attach to.')
  }
- if(!selected())sel=layers().at(-1)?.id||''
+ if(!selected())sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||''
  refresh()
 }
 $('undo').onclick=()=>step(historyList,future);$('redo').onclick=()=>step(future,historyList)
@@ -278,6 +352,105 @@ function image(k,speech=false){
  return cache.get(key)
 }
 function child(a,p){let seen=new Set;while(a){if(a.id===p.id)return true;if(seen.has(a))break;seen.add(a);a=layers().find(b=>b.id===a.parent)}return false}
+// Trace is a workspace guide only. Follow the camera, never a moved joint.
+let trace,traceKey,traceImage,tracePath
+const traceNames=Object.entries(castIndex).filter(([,a])=>a.castId).sort(([a],[b])=>a.localeCompare(b))
+$('traceCast').replaceChildren(...traceNames.map(([name,a])=>new Option(a.label||name.replace(/ · Ink$/,''),a.castId)))
+function syncTrace(){
+ const key='trace-v1:'+JSON.stringify([S.name,S.view,action()==='Talk'])
+ if(traceKey===key)return
+ traceKey=key
+ const id=castIndex[S.name]?.castId||traceNames[0][1].castId
+ trace={enabled:false,id,version:'',panel:action()==='Talk'?2:1,alpha:38,scale:100,x:0,y:0,behind:false}
+ try{Object.assign(trace,JSON.parse(localStorage.getItem(key)))}catch{}
+ updateTrace()
+}
+function updateTrace(){
+ $('traceToggle').classList.toggle('on',trace.enabled)
+ $('traceToggle').setAttribute('aria-pressed',String(trace.enabled))
+ $('traceTools').hidden=!trace.enabled
+ if(!trace.enabled)return
+ const id=trace.id,like=originalLikes[id]
+ $('traceCast').value=id
+ $('traceVersion').replaceChildren(new Option('Cast Review',''),...(like?[like,...like.laterLikes]:[]).map((v,i)=>new Option((i?'Later Like':'Original Like')+' · '+v.version,v.path)))
+ $('traceVersion').value=trace.version
+ $('traceVersion').hidden=!like
+ const bird=/^b[0-9]+$/.test(id)
+ $('tracePanel').replaceChildren(new Option(bird?'Profile':'Stand',1),new Option(bird?'Front':'Talk',2))
+ $('tracePanel').value=trace.panel
+ for(const k of ['Alpha','Scale','X','Y'])$('trace'+k).value=trace[k.toLowerCase()]
+ $('traceBehind').checked=trace.behind
+ const path=trace.version?'Original-Likes/'+trace.version:'Cast/'+id+'.png'
+ if(tracePath===path)return
+ tracePath=path
+ const im=traceImage=new Image()
+ im.onload=draw
+ im.onerror=()=>{im.onerror=()=>{if(im===traceImage)msg('Trace drawing unavailable')};im.src='Mac/'+path}
+ im.src=path
+}
+function saveTrace(){
+ try{localStorage.setItem(traceKey,JSON.stringify(trace))}catch{}
+ updateTrace()
+ draw()
+}
+$('traceToggle').onclick=()=>{trace.enabled=!trace.enabled;saveTrace()}
+$('traceCast').onchange=e=>{trace.id=e.target.value;trace.version='';saveTrace()}
+$('traceVersion').onchange=e=>{trace.version=e.target.value;saveTrace()}
+$('tracePanel').onchange=e=>{trace.panel=+e.target.value;saveTrace()}
+$('traceBehind').onchange=e=>{trace.behind=e.target.checked;saveTrace()}
+$('traceReset').onclick=()=>{Object.assign(trace,{x:0,y:0,scale:100,alpha:38,behind:false});saveTrace()}
+for(const k of ['Alpha','Scale','X','Y']){
+ const field=$('trace'+k)
+ field.oninput=()=>{
+  if(!field.value||!field.validity.valid)return
+  trace[k.toLowerCase()]=+field.value
+  draw()
+ }
+ field.onchange=saveTrace
+}
+function drawTrace(c,base,behind){
+ if(!trace?.enabled||trace.behind!==behind||!traceImage?.naturalWidth)return
+ const ref=templates[S.name]?.[S.view]||[]
+ const boxes=ref.filter(l=>!l.hide).map(l=>frameDrawing(l,stock[l.k],null,action()==='Talk'))
+ const ls=ref.filter(l=>!l.hide)
+ const bounds=boxes.map((b,i)=>({x:ls[i].x+b.x,y:ls[i].y+b.y,w:b.w,h:b.h}))
+ const bottom=bounds.length?Math.max(...bounds.map(b=>b.y+b.h)):395
+ const height=bounds.length?bottom-Math.min(...bounds.map(b=>b.y)):340
+ const center=bounds.length?(Math.min(...bounds.map(b=>b.x))+Math.max(...bounds.map(b=>b.x+b.w)))/2:240
+ const scale=height/630*trace.scale/100,w=traceImage.naturalWidth/3
+ c.save()
+ c.setTransform(base)
+ c.globalAlpha=trace.alpha/100
+ c.drawImage(traceImage,w*trace.panel,0,w,traceImage.naturalHeight,center+trace.x-275*scale,bottom+trace.y-673*scale,550*scale,720*scale)
+ c.restore()
+}
+
+let showFace=false
+$('guideFace').onclick=()=>{
+ showFace=!showFace
+ $('guideFace').classList.toggle('on',showFace)
+ $('guideFace').setAttribute('aria-pressed',String(showFace))
+ draw()
+}
+function originalFace(c,base,mats){
+ const refs=templates[S.name]?.[S.view]||[]
+ for(const l of refs.filter(l=>['eyes','mouth'].includes(l.kind))){
+  const parent=refs.find(p=>p.id===l.parent),anchor=layers().find(p=>p.id===l.parent)
+  if(!parent||!anchor||anchor.hide)continue
+  const frame=frameDrawing(l,stock[l.k],null,action()==='Talk'),im=image(l.k,frame.speak)
+  if(!im.naturalWidth||stock[l.k].talkOnly&&!frame.speak)continue
+  c.save()
+  c.setTransform(base.multiply(mats.get(anchor)))
+  c.translate(anchor.x-parent.x+l.x,anchor.y-parent.y+l.y)
+  if(l.flip)c.scale(-1,1)
+  c.globalAlpha=.55
+  c.drawImage(im,frame.x,frame.y,frame.w,frame.h)
+  c.strokeStyle='#00795d'
+  c.setLineDash([3,2])
+  c.strokeRect(frame.x,frame.y,frame.w,frame.h)
+  c.restore()
+ }
+}
 function matrixList(time,motion={},view=layers()){
 let map=new Map(),phase=(time||0)*Math.PI*2,mode=$('motion').value,hover=view.some(l=>l.hover),s=Math.sin(phase),walk=!hover&&/Walk|Run/.test(mode),run=mode==='Run',float=mode==='Float'||hover&&/Walk|Run/.test(mode),hop=mode==='Hop',wave=mode==='Wave',active=time!=null
 const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
@@ -319,7 +492,10 @@ let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-24
 if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
 let mats=matrixList(time)
 if(display)pose=mats
+if(display&&time==null)drawTrace(c,base,true)
 for(let a of drawOrder(layers(),time==null?$('expression').value:$('motion').value)){if(a.hide)continue;let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk'),im=image(a.k,frame.speak);if(!im.naturalWidth)continue;c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(im,frame.x,frame.y,frame.w,frame.h)}
+if(display&&time==null)drawTrace(c,base,false)
+if(display&&time==null&&showFace)originalFace(c,base,mats)
 let a=selected()
 if(display&&a&&!a.hide&&time==null){c.setTransform(base.multiply(mats.get(a)));let q=1/(z*a.scale);c.strokeStyle=editPivot?'#e94c22':'#16856b';c.lineWidth=1.4*q;c.setLineDash([4*q,3*q]);let box=frameDrawing(a,asset(a.k),null,$('expression').value==='Talk');c.strokeRect(a.x+(a.flip?-box.x-box.w:box.x),a.y+box.y,box.w,box.h);c.setLineDash([]);c.beginPath();c.arc(a.x,a.y,(editPivot?7:4)*q,0,7);c.fillStyle='white';c.fill();c.stroke()}
 }
@@ -369,8 +545,18 @@ $('compareDesign').onclick=()=>{
  $('rigTitle').textContent='Editable rig · '+$('vname').textContent+' · '+$('expression').value
  const ref=$('referenceArt')
  ref.style.transform='translateX(-'+(talk?2:1)*100/3+'%)'
- ref.onerror=()=>{ref.onerror=null;ref.src='Mac/Cast/'+id+'.png'}
- ref.src='Cast/'+id+'.png'
+ const like=originalLikes[id],source=$('designSource')
+ const versions=like?[like,...like.laterLikes]:[]
+ source.replaceChildren(...versions.map((v,i)=>new Option((i?'Later Like':'Original Like')+' · '+v.round+' · '+v.version,v.path)),new Option('Current Cast',''))
+ source.hidden=!like
+ const title=$('referenceTitle').textContent
+ source.onchange=()=>{
+  const path=source.value?'Original-Likes/'+source.value:'Cast/'+id+'.png'
+  $('referenceTitle').textContent=source.value?title.replace('Cast Review','Like · inferred from history'):title
+  ref.onerror=()=>{ref.onerror=null;ref.src='Mac/'+path}
+  ref.src=path
+ }
+ source.onchange()
  $('designDialog').showModal()
  draw()
 }
@@ -420,7 +606,7 @@ function dragTo(e){if(!drag)return;if(!drag.moved){mark();drag.moved=true}let {a
 if(editPivot){let q=local(a,u);pivot(a,q.x,q.y)}else{let v=parent?local(parent,u):u,w=parent?local(parent,p):p;move(a,v.x-w.x,v.y-w.y)}
 drag.p=u;commitPose();draw();fields();save()}
 $('art').onpointermove=dragTo;$('art').onlostpointercapture=()=>{drag=null;refresh()}
-function choose(keep=false){if(!keep||!selected())sel=layers().at(-1)?.id||'';adding=!sel;modePivot(false)}
+function choose(keep=false){if(!keep||!selected())sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel;modePivot(false)}
 function sourceForCast(){$('source').value='Matching';$('cat').value='All parts';$('search').value=''}
 $('cast').onchange=e=>{S.name=e.target.value;sourceForCast();S.view=Object.keys(character())[0];choose();refresh()}
 function nameFor(s){let n=prompt('Character name',s)?.trim();if(!n||n===S.name)return;if(n in S.cast){msg('Choose another name');return}return n}
@@ -472,6 +658,17 @@ $('cleanup').onclick=()=>{
  const keys=unusedImports()
  if(keys.length&&confirm('Remove '+keys.length+' unused imports from this project? All characters and views have been checked. You can undo.'))edit(()=>{for(const k of keys){delete S.custom[k];cache.delete(k);cache.delete('talk:'+k)}})
 }
+// Complete legacy head thumbnails are guides. Swap only the clean head.
+const headRefs=new Map()
+for(const [name,views] of Object.entries(priorFaces))for(const [view,ls] of Object.entries(views)){
+ const head=templates[name]?.[view]?.find(l=>l.id==='head')
+ const old=ls.find(l=>l.id==='head')
+ if(head&&old&&old.k!==head.k&&castIndex[name]?.castId!=='bloom')headRefs.set(head.k,old.k)
+}
+function previewURL(k,a){
+ const art=headRefs.has(k)?asset(headRefs.get(k)):a
+ return (art.talkOnly||action()==='Talk')&&art.talk?art.talk.url:art.url
+}
 function library(){
 let all=$('source').value==='In use'?Object.fromEntries(layers().map(l=>[l.k,asset(l.k)]).filter(([,a])=>a)):{...stock,...S.custom},q=$('search').value.toLowerCase(),filter=$('source').value,kind=$('cat').value
 const sameSide=(k,l)=>!l||adding||kind!=='All parts'||!/_((left)|(right))$/.test(l.id)||!stock[k]||slots.get(S.view+k)?.has(l.id)
@@ -480,21 +677,88 @@ const picked=selected()
 entries.sort(([k,a],[j,b])=>rank(j,b)-rank(k,a))
 const unused=filter==='Custom'?unusedImports().length:0
 $('cleanup').hidden=!unused;$('cleanup').textContent='Remove unused imports ('+unused+')'
-entries=distinctDrawings(entries,filter,S.custom)
+entries=distinctDrawings(entries,filter,S.custom,action()==='Talk')
 function rank(k,a){return (picked?.k===k?20:0)+(!adding&&picked?.kind===a.kind?5:0)+(S.custom[k]?3:0)+(/^(Shared|High top)/.test(a.name)?2:0)}
 $('count').textContent=entries.length+' drawings'+(filter==='Matching'?' · '+S.view+(!adding&&picked&&kind==='All parts'?' · '+picked.kind:''):'')
-$('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await image(k).decode()}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else swap(selected(),k)})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=a.url;let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];b.title=a.name;b.append(im,s);$('lib').append(b)}
+$('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await image(k).decode()}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else swap(selected(),k)})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];b.title=a.name;b.append(im,s);$('lib').append(b)}
 if(!entries.length)$('lib').textContent='No matches. Choose All art or clear search.'
 $('swap').disabled=!selected();$('swap').classList.toggle('on',!adding);$('add').classList.toggle('on',adding)
-$('libHelp').textContent=adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
+$('libHelp').textContent=!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching groups identical arms in this pose. Use All art for variants.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
 opts($('cat'),['All parts',...roles]);opts($('role'),roles)
 for(let id of ['search','cat','source'])$(id).oninput=()=>{library();$('lib').scrollTop=0}
 $('swap').onclick=()=>{adding=false;library()};$('add').onclick=()=>{adding=true;library()}
+// Keep controls mounted during a drag or key repeat. Snapshot once per gesture.
+let adjustment
+function applyAdjustment(a,key,fn){
+ if(!a||selected()!==a)return
+ if(t!=null){stop();draw()}
+ if(adjustment?.a!==a||adjustment.key!==key){mark();adjustment={a,key}}
+ fn()
+ commitPose()
+ $('undo').disabled=false
+ $('redo').disabled=true
+ draw()
+ save()
+ syncFields(a)
+ updateOverrideControls()
+ const idx=dirs.indexOf(S.view),old=$('views').children[idx]
+ if(old)old.replaceWith(viewButton(S.view,idx))
+}
+const numericFields=[
+ ['x','X',1,0,480],['y','Y',1,0,480],['scale','Size %',100,1,300],
+ ['r','Rotate °',1,-180,180],['px','Pivot X %',100,-50,150],
+ ['py','Pivot Y %',100,-50,150],['amp','Motion %',100,-200,200]
+]
+function syncFields(a){
+ for(const [key,,ratio,min,max] of numericFields){
+  const val=Math.round((a[key]??1)*ratio*100)/100
+  const number=$('val'+key),slider=$('slide'+key)
+  if(!number||!slider)continue
+  if(document.activeElement!==number)number.value=val
+  if(document.activeElement!==slider){
+   slider.min=Math.min(min,Math.floor(val));slider.max=Math.max(max,Math.ceil(val))
+  }
+  slider.value=val
+ }
+}
 function fields(){
-let a=selected();if(!a)return
-$('fields').replaceChildren();$('advanced').replaceChildren()
-for(let [key,label,ratio] of [['x','X'],['y','Y'],['scale','Size %',100],['r','Rotate °'],['px','Pivot X %',100],['py','Pivot Y %',100],['amp','Motion %',100]]){
-let l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='number';i.id='val'+key;i.value=Math.round((a[key]??1)*(ratio||1)*10)/10;i.onchange=()=>{if(!i.value)return;let v=+i.value/(ratio||1);if(t!=null){stop();draw()}edit(()=>{if(key==='x'||key==='y')move(a,key==='x'?v-a.x:0,key==='y'?v-a.y:0);else if(key==='px'||key==='py')pivot(a,a.x+(key==='px'?v-a.px:0)*a.w,a.y+(key==='py'?v-a.py:0)*a.h);else a[key]=key==='scale'?Math.max(.01,v):v})};l.append(i);$( key==='amp'?'advanced':'fields').append(l)}
+ const a=selected();if(!a)return
+ adjustment=null
+ $('fields').replaceChildren();$('advanced').replaceChildren()
+ for(const [key,label,ratio] of numericFields){
+  const group=document.createElement('div'),caption=document.createElement('label')
+  const number=document.createElement('input'),slider=document.createElement('input')
+  caption.textContent=label
+  number.type='number';number.id='val'+key;number.step='any'
+  caption.htmlFor=number.id
+  slider.type='range';slider.id='slide'+key;slider.step='0.1'
+  slider.setAttribute('aria-label',label+' slider')
+  const set=value=>{
+   if(!Number.isFinite(value))return
+   const v=value/ratio
+   applyAdjustment(a,key,()=>{
+    if(key==='x'||key==='y')move(a,key==='x'?v-a.x:0,key==='y'?v-a.y:0)
+    else if(key==='px'||key==='py')pivot(a,a.x+(key==='px'?v-a.px:0)*a.w,a.y+(key==='py'?v-a.py:0)*a.h)
+    else a[key]=key==='scale'?Math.max(.01,v):v
+   })
+  }
+  number.oninput=()=>set(number.valueAsNumber)
+  slider.oninput=()=>set(slider.valueAsNumber)
+  number.onkeydown=e=>{
+   if(e.key==='Enter'){e.preventDefault();number.blur();return}
+   if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
+   e.preventDefault()
+   const delta=(e.altKey?.1:e.shiftKey?10:1)*(e.key==='ArrowUp'?1:-1)
+   let value=Math.round(((a[key]??1)*ratio+delta)*100)/100
+   if(key==='scale')value=Math.max(1,value)
+   number.value=value;set(value)
+  }
+  number.onblur=()=>{adjustment=null;number.value=Math.round((a[key]??1)*ratio*100)/100}
+  slider.onchange=number.onkeyup=slider.onblur=()=>{adjustment=null}
+  group.append(caption,number,slider)
+  $(key==='amp'?'advanced':'fields').append(group)
+ }
+ syncFields(a)
 }
 function viewButton(v,i){
  const ls=character()[v]&&poseLayers(character()[v],action())
@@ -514,8 +778,7 @@ function viewButton(v,i){
  }
  return b
 }
-function refresh(){stop()
- if(!selected()){sel=layers().at(-1)?.id||'';adding=!sel}
+function updateOverrideControls(){
  const base=action()==='Base',raw=character()[S.view].find(l=>l.id===sel)
  const changed=!!(raw?.poseOnly||raw?.poses?.[action()]||raw?.order?.[action()]!=null)
  $('reset').textContent=base?'Reset base':'Reset pose'
@@ -523,10 +786,14 @@ function refresh(){stop()
  $('resetPart').disabled=$('promote').disabled=$('allAngles').disabled=base||!changed
  $('scope').textContent=base?'Base Rig · inherited by all poses in this view':(changed?'Override':'Inherited')+' · '+$('expression').selectedOptions[0].text+' · '+S.view
  $('scope').style.color=base?'#96441e':'#176450'
- $('compareDesign').hidden=!castIndex[S.name]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
+}
+function refresh(){stop();syncTrace()
+ if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
+ updateOverrideControls()
+ $('guideFace').hidden=!templates[S.name]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[S.name]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
 $('views').replaceChildren(...dirs.map(viewButton));showPartActions()
 let a=selected();if(!a)adding=true
-$('layers').replaceChildren(...stack().reverse().map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=frameDrawing(l,asset(l.k),null,$('expression').value==='Talk').url;b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
+$('layers').replaceChildren(...stack().reverse().map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=previewURL('',asset(l.k));b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
 $('undo').disabled=!historyList.length;$('redo').disabled=!future.length
 for(let id of ['up','down','dup','flip','del','pivot'])$(id).disabled=!a
 $('up').disabled=!a||a===stack().at(-1);$('down').disabled=!a||a===stack()[0]
@@ -534,7 +801,7 @@ $('orderHelp').textContent='Drag to reorder · '+$('vname').textContent+' · '+$
 $('resetOrder').disabled=!layers().some(l=>l.order?.[$('expression').value]!=null)
 $('empty').hidden=!!a;$('inspector').hidden=!a
 if(a){
-$('partName').textContent=a.id.replaceAll('_',' ');$('hint').textContent=asset(a.k).name
+$('partName').textContent=a.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' ');$('hint').textContent=asset(a.k).name
 opts($('parent'),['None',...layers().filter(l=>!child(l,a)).map(l=>l.id)]);$('parent').value=a.parent||'None';$('role').value=a.kind;$('phase').value=a.beat||(/right|far/.test(a.id)?-1:1)
 let names=uses(a.k);$('usage').textContent='Used by '+names.length+' character'+(names.length===1?'':'s')+' · '+names.slice(0,3).join(', ')+(names.length>3?'…':'');fields()}
 $('status').textContent=layers().length+' layers · '+Object.keys(character()).length+'/8 views'
@@ -552,13 +819,14 @@ else if(id==='flip'){a.flip=!a.flip}
 else if(id==='del'&&action()!=='Base'&&!character()[S.view].find(l=>l.id===a.id)?.poseOnly){a.hide=true}
 else if(id==='del'){ls.splice(i,1);ls.forEach(l=>{if(l.parent===a.id)l.parent=a.parent});choose()}
 })
+document.onkeyup=e=>{if(e.key.startsWith('Arrow'))adjustment=null}
 document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return
 if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
 let d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
 if(d&&selected()){
  e.preventDefault()
- const a=selected(),step=e.shiftKey?10:1,x=d[0]*step,y=d[1]*step
- edit(()=>editPivot?pivot(a,a.x+x,a.y+y):move(a,x,y))
+ const a=selected(),step=e.altKey?.1:e.shiftKey?10:1,x=d[0]*step,y=d[1]*step
+ applyAdjustment(a,'nudge',()=>editPivot?pivot(a,a.x+x,a.y+y):move(a,x,y))
 }
 if(e.key==='Delete'||e.key==='Backspace')$('del').click()}
 let intent
@@ -600,7 +868,7 @@ let key=asset(k)&&asset(k).url!==a.url?uid():k;remap.set(k,key);custom[key]=a}
 for(let [n,v] of Object.entries(cast)){if(!n||n in Object.prototype||!Object.keys(v).length)throw Error()
 for(let [dir,ls] of Object.entries(v)){if(!dirs.includes(dir)||!Array.isArray(ls))throw Error()
 let by=new Map(ls.map(l=>[l.id,l]));if(by.size!==ls.length)throw Error()
-for(let a of ls){if(a.order&&Object.values(a.order).some(n=>!Number.isSafeInteger(n)||n<0))throw Error();if(!Object.hasOwn(data.art,a.k)||typeof a.id!=='string'||![a.x,a.y,a.px,a.py,a.w,a.h,a.r,a.scale].every(Number.isFinite)||a.scale<=0)throw Error()
+for(let a of ls){if(a.talkPivot&&(!Array.isArray(a.talkPivot)||a.talkPivot.length!==2||!a.talkPivot.every(Number.isFinite)))throw Error();if(a.order&&Object.values(a.order).some(n=>!Number.isSafeInteger(n)||n<0))throw Error();if(!Object.hasOwn(data.art,a.k)||typeof a.id!=='string'||![a.x,a.y,a.px,a.py,a.w,a.h,a.r,a.scale].every(Number.isFinite)||a.scale<=0)throw Error()
 a.k=remap.get(a.k)||a.k
 if(a.poseOnly&&!rigActions.includes(a.poseOnly))throw Error()
 for(const [act,patch] of Object.entries(a.poses||{})){

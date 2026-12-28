@@ -1,0 +1,74 @@
+# Character Parts — preparing and rebuilding Laces rigs
+
+**The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
+
+## Start with the design Jason liked
+
+1. Find the stable Cast Review ID in [Original Likes](../Mac/Original-Likes/INDEX.md). Use the image, decision round and revision together. A Like applies to the design reviewed at that moment. Later poses and new directions need their own checks.
+2. Compare the original with the current Cast Review sheet and later written decisions. Keep both references when a later correction changes a detail. If a reference is missing, record the gap. Leave the design unapproved until there is evidence.
+3. Choose the correct view. Record the head outline, eye spacing and tilt, mouth corners, shoulder seam, wrist, ankle and sole contact. Match the original at the same scale before styling new expressions. A full sheet or head thumbnail is a placement reference only.
+4. Keep an untouched reference separate from the editable art. Use **Original face** to align the feature layers to the stock rig in that angle. Use **Compare design** for the historical sheet and current artwork. Never use a later redraw as proof of the original Like.
+
+## Trace a Cast Review drawing
+
+1. In Characters, choose the character, pose and view, then turn on **Trace** beside Mirror. Start with **Stand**. Choose the original Like if available, or use Cast Review for the current sheet. A copied rig can select any reference character.
+2. Pick the panel you need. Stand and Talk are reference poses. Bird sheets show Profile and Front. A reference remains in its drawn angle when you rotate the rig.
+3. Use **Scale %**, **X** and **Y** to align the soles, then check the top of the silhouette. Adjust **Opacity** and use **Behind** to see your ink on top. Move, swap and reorder parts normally. **Reset** inside the trace controls resets the guide alignment.
+4. Turn Trace off before judging the result. The app remembers the guide separately by character and view, with a separate setting for Talk. The guide stays out of playback, PNG exports and animation strips. Compare the assembled rig directly with the liked image before refining other angles. Comparing only with an older rig can carry a bad redraw forward.
+
+## What gets its own layer
+
+Separate anything that needs to move, rotate, hide, swap, change expression or pass in front of another part. Keep one stable ID per part and anatomical side. Layer order and parent relationships are independent.
+
+| Drawing | Attachment and pivot | Preparation |
+|---|---|---|
+| Shirt or torso (`body`) | Root at waist | Keep a complete torso behind the arms. Leave the shorts and separate sleeves off this drawing. |
+| Shorts (`shorts`) | Body at waistband | Separate the bottoms wherever the outfit has a separate garment. Overlap the hem so moving the shirt reveals a finished waistband. Leave dresses and one-piece outfits intact. |
+| Head | Body at neck | Leave the face clear where eye and mouth graphics will go. Preserve the original silhouette. |
+| Eyes | Head at center of visible eyes | Keep the pair together for spacing. Keep lids with eyes when they form a single expression. Use a separate layer for an independently moving pupil or brow. |
+| Mouth | Head at center of mouth | Preserve the exact neutral curve and talking shape. Use a blank rest frame for a speech-only mouth. Never add a new smile to a mouthless character. |
+| Beak or bill | Head or body at beak | Separate from eyes. Keep nose and beak artwork specific to the character. |
+| Glasses, hat, hair, jewelry | Head at actual contact point | Separate pieces that animate or cover the eyes. Preserve front and rear occlusion. |
+| Left and right arms | Body at shoulder joint | Draw the arm underneath the sleeve. For a fully articulated rig, split the upper arm and forearm at the elbow. Parent the forearm to the upper arm, the hand to the forearm and the prop to the hand. Treat a single-piece arm as an unfinished rough pass. Check the inside bend for seams. |
+| Left and right shoulders or sleeves | Corresponding arm at shoulder joint | Make the sleeve a separate drawing. It follows the arm and can be posed independently. Leave sleeveless characters sleeveless. |
+| Left and right hands | Arm or forearm at wrist | Use the shared hand artwork. Open wrists connect to the arm. Keep the black mouse hand treatment where specified. |
+| Props and clothing details | Gripping hand, joint or body | Separate a board, bag, watch, hose or cord from fingers. Split foreground and background pieces when the hand wraps a prop. |
+| Legs and shoes | Body at hip, shoe at ankle | Keep left and right distinct. Check heel and toe contact at rest and during playback. |
+
+For a character without a separate head, parent facial features to the body. Omit invisible features in rear views. Keep distinguishing marks, asymmetry and intentionally absent features. Character-specific decisions override generic assembly conventions.
+
+## Reuse existing art first
+
+Search **Matching** in the intended angle and action before making a drawing. Inspect **All art** for another character’s usable part. Reuse the same drawing key when the artwork and its talking frame match. Store offsets, pivot, rotation, scale, stacking and visibility on the rig. Use a flip only when seams and asymmetrical marks still read correctly.
+
+- A green sleeve and a striped sleeve on the same arm use one bare arm and two shoulder drawings. Change just the shoulder. Keep watches off the arm ink and fingers off held props.
+- Matching groups identical visible stock arms, sleeves and shorts for the selected expression. Check Talk before choosing a variant. All art retains alternatives. Keep imported artwork and saved project references intact.
+- Add a new arm only for a distinct contour, line treatment, proportion or bend that cannot be posed with an existing drawing. Before removing any drawing, check all views, pose overrides, custom casts and saved projects.
+- In the rig stack, the shirt is **body**. The layer named **shorts** moves independently. Select the torso and move it as a parent when both garments should move together.
+
+## Import and pose
+
+- Use transparent SVG artwork with a stable artboard. Keep editable paths and avoid linked images. For Illustrator, choose the part, pose and view, edit the working copy, save without resizing, then use **Reload SVG** on the same target. A PNG remains a bitmap.
+- In **Base Rig**, align shared art for each of the eight views. Set the pivot before rotating. Move the parent and confirm the child follows once. Check the original front, both three-quarter views, both sides, both rear angles and the back.
+- Select **Stand**, **Idle**, **Walk**, **Run**, **Float**, **Hop**, **Wave** or **Talk** for a local override. Keep the view visible while editing. A Stand hand on a hip can be hidden in profile without changing the front or Walk.
+- Use **Swap selected** for a different drawing on the same joint. Use **Add layer** for a new part. Set its attachment, pivot and stack. Make additions in the pose that needs them. Promote to Base only when intentional.
+- Reset just the part or pose when possible. Resetting the Base Rig can remove overrides for that view. Updating shared artwork affects multiple uses and requires a separate decision.
+
+## Before shipping a character
+
+- [ ] Record Cast ID, source image, decision round, latest correction, and any uncertainty. Keep originals immutable.
+- [ ] Turn each feature off individually. Check for baked-in duplicate eyes, mouth, sleeves, props or visible holes.
+- [ ] Toggle the guide and compare at native scale. Turn it off for playback. Confirm it never appears in an export.
+- [ ] Check all eight angles, neutral and speech frames, hand contact and occlusion. Verify the parent chain has no cycles.
+- [ ] Change one hand in one angle and pose. Check another angle and action, undo, save, reload and compare. Verify artwork keys, position, pivot, visibility and layer order.
+- [ ] Run the cast and placement checks. Rebuild, verify signature and archive, then confirm the version and actual layers in the standalone window with saved data.
+- [ ] Review in Animation Lab and at gameplay size, including transitions. Identify any scripted actor still using independent art. Mark untested cases explicitly.
+
+## Rough pass and fine-tuning
+
+The rough pass gives every character eight editable directions. Reuse the base drawing for each action until the pose calls for a different drawing. An action that inherits the base is still editable. Check Stand and Talk alongside the Cast Review sheet. Check the remaining actions in motion.
+
+- In **Layers**, select **upper arm** to move everything below the shoulder. Rotate **forearm** to bend at the elbow. Pick **hand** to adjust just the grip and anything attached to it. Sleeves can be repositioned independently. A character with wings or a continuous sheet keeps that anatomy.
+- Drag a slider or type an exact number. Hold Up or Down in a number field to adjust it. Shift changes the step to 10 and Option changes it to 0.1. With the canvas active, use arrows to nudge the selection. Check **Edit pivot** before nudging.
+- Refine a front, a three-quarter, a profile and a rear view together, then check the other four angles for asymmetric details and hand placement. Use Mrs. Bloom to test a prop, a garment and an expression in the same rig.
+- Save a project backup before a new pass. Existing imported and swapped artwork may keep an earlier rig. Compare it against the updated stock version before replacing any work.
