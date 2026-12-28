@@ -42,7 +42,7 @@ const sockShop=(()=>{
  }
  // Coordinates span the full knitted wrap. Repeat beyond both edges so
  // artwork crossing the seam meets up on the other side of the leg.
- function newPairs(){
+ function newPairs(second=false){
   const navy='#21395c',blue='#3765bb',pink='#ff99ad',leaf='#28745d',sky='#8fd1ee',orange='#ff782f'
   const pairs={}
   function design(key,name,colors,paint){
@@ -80,6 +80,161 @@ const sockShop=(()=>{
     }
     for(const y of [248,298,392])band(y,4,colors[2])
    })
+  }
+  // Keep the original shop numbers stable when appending a collection.
+  if(second){
+   const plum='#54385b',aqua='#36c4b8',tangerine='#fc6136',lilac='#cdb4fc',wine='#902e45'
+   design('bridge','Eastbound',[sky,navy,cream,gold],(g,p,d,band)=>{
+    d(78,101,30,gold);d(207,96,23,cream)
+    band(190,230,blue)
+    for(const x of [0,128]){
+     g.save();g.translate(x,0)
+     p('M0 83Q64 215 128 83M0 97Q64 227 128 97',null,navy,4)
+     for(let x=16;x<128;x+=16){
+      const top=83+264*x*(128-x)/16384
+      p('M'+x+' '+top+'V187',null,navy,2)
+     }
+     p('M0 211V72H15V211H7V125Q5 117 0 115Z M128 211V72H113V211H121V125Q123 117 128 115Z',navy,null)
+     for(let j=0;j<6;j++){
+      p('M0 '+(233+j*34)+'q16 -13 32 0t32 0t32 0t32 0',null,j%2?navy:cream,6)
+     }
+     g.restore()
+    }
+    band(179,13,navy);band(183,3,gold)
+   })
+   print('cone','Soft Serve',[lilac,cream,pink,gold],(p,d)=>{
+    p('M-17 0H18L1 33Z',gold)
+    p('M-9 6L5 20M9 6L-5 20',null,'#c46632',2)
+    p('M-17 4Q-30 1 -15 -9Q-21 -16 -9 -20Q-1 -22 -2 -34Q14 -28 11 -18Q22 -14 16 -7Q31 3 14 5Z',cream)
+    p('M-15 -9Q-3 -6 9 -11M-9 -20Q-2 -16 6 -19',null,wine,2)
+    d(-7,-7,3,red);d(12,-3,3,blue)
+   },3,.28)
+   print('rat','Rat Race',[ink,gold,'#b29ed0',pink],(p,d)=>{
+    p('M18 4Q43 -8 29 -19Q23 -24 29 -30',null,pink,3)
+    p('M-32 5Q8 -24 22 -3Q35 19 -6 16Z','#b29ed0')
+    d(-2,-9,11,ink);d(-2,-9,8,pink);d(-18,2,3,ink);d(-32,5,4,pink)
+    p('M-13 -17L-20 -30L-10 -26L-7 -35L-1 -25L7 -32L4 -18Z',gold)
+    p('M-25 24H1M8 24H13',null,cream)
+   },2,.09)
+   varsity('eightball','Corner Pocket',[leaf,cream,gold],(p,d)=>{
+    d(0,0,31,ink);d(0,-3,20,cream)
+    d(0,-10,8,ink);d(0,3,9,ink);d(0,-10,3,cream);d(0,3,4,cream)
+   })
+   print('tape','Side B',[pink,navy,cream,tangerine],(p,d,j)=>{
+    p('M-33 -22H33V22H-33Z',navy)
+    p('M-28 -17H28V10H-28Z',cream,null)
+    p('M-27 -12H27',null,j%2?aqua:tangerine,6)
+    p('M-16 1H16',null,ink,9)
+    for(const x of [-15,15]){d(x,1,7,ink);d(x,1,3,cream)}
+    p('M-20 21L-15 14H15L20 21Z','#7585ac')
+   },2,.23)
+   design('argyle','Sunday Best',[cream,wine,'#659181',gold],(g,p)=>{
+    for(let j=0;j<7;j++)for(let i=-1;i<5;i++){
+     g.save();g.translate(i*64+j%2*32,50+j*68)
+     p('M0 -35L32 0L0 35L-32 0Z',(i+j)%2?wine:'#659181',null)
+     g.restore()
+    }
+    g.setLineDash([5,4])
+    for(let j=0;j<4;j++)for(let i=-1;i<3;i++){
+     g.save();g.translate(i*128+32,54+j*136)
+     p('M0 -68L64 0L0 68L-64 0Z',null,ink,2);g.restore()
+    }
+   })
+   print('coffee','First Pour',['#e5b989',blue,cream,ink],(p,d)=>{
+    p('M-19 -16H19L14 27H-14Z',blue)
+    p('M-22 -20Q0 -26 22 -20V-14H-22Z',cream)
+    p('M-10 -28Q-2 -31 -9 -36M5 -27Q13 -30 6 -36',null,cream,3)
+    p('M-16 -7L-10 -2L-5 -7L0 -2L5 -7L10 -2L16 -7M-13 16H13',null,cream,2)
+    d(0,7,6,gold)
+   },3,.15)
+   print('ducks','Pond Patrol',[aqua,orange,cream,navy],(p,d)=>{
+    p('M-29 -1Q-15 6 2 -4C-9 -26 20 -37 22 -14L17 -4Q27 16 4 18Q-25 21 -29 -1Z',cream)
+    p('M20 -15L32 -11L19 -8Z',orange)
+    d(13,-17,2.6,ink)
+    p('M-18 4Q-6 -5 6 6Q-5 16 -18 4Z',gold)
+    p('M-27 24H18M-9 30H27',null,navy,3)
+   },2,0)
+   varsity('keys','Latchkey',[plum,lilac,gold],(p,d)=>{
+    d(-12,-12,18,gold);d(-12,-12,8,plum)
+    p('M-4 4L5 -4L30 21L21 30L15 24L19 20L14 15L10 19L5 14L9 10Z',gold,null)
+    p('M18 -24V-12M12 -18H24',null,cream,3)
+   })
+   print('melon','Summer Fridays',[cream,leaf,'#ff6466',mint],(p,d)=>{
+    p('M-31 -15H31Q29 25 0 25Q-29 25 -31 -15Z',leaf,null)
+    p('M-26 -15H26Q24 19 0 19Q-24 19 -26 -15Z',mint,null)
+    p('M-22 -15H22Q19 13 0 13Q-19 13 -22 -15Z','#ff6466',null)
+    for(const x of [-13,0,13])d(x,x?-7:3,2.6,ink)
+   },3,.48)
+   print('hydrant','Open Streets',['#ffc954',red,cream],(p,d)=>{
+    p('M-15 24V-13Q-15 -24 -5 -25V-31H5V-25Q15 -24 15 -13V24Z',red)
+    p('M-20 21H20V28H-20Z M-19 -16H19V-9H-19Z M-23 -4H-15V9H-23Z M15 -4H23V9H15Z',red)
+    d(0,4,10,ink);d(0,4,7,red);d(0,4,3,cream)
+    p('M22 -12L31 -21M26 -6L37 -8M-25 -12L-32 -23',null,cream,4)
+   },2,.1)
+   design('rain','Cloudburst',['#514fa4',sky,cream,gold],(g,p,d,band)=>{
+    for(let j=0;j<3;j++)for(const x of [-64,64,192,320]){
+     g.save();g.translate(x+(j%2)*64,93+j*127)
+     p('M-41 9Q-54 -14 -26 -17C-19 -49 22 -42 26 -16Q53 -15 42 9Z',cream)
+     p('M-6 11L-15 37H-1L-9 65L20 27H5L15 11Z',gold,null)
+     for(const i of [-38,-24,28,42])p('M'+i+' 23l-5 12m0 13l-5 12',null,sky,5)
+     g.restore()
+    }
+    band(407,10,cream)
+   })
+   print('vinyl','Record Shop',['#ef7556',cream,ink,gold],(p,d,j)=>{
+    d(0,0,31,ink);d(0,0,14,j%2?mint:gold);d(0,0,4,ink)
+    p('M-23 -2Q-22 -17 -8 -22M22 5Q21 18 6 23',null,cream,2)
+   })
+   print('wasp','Busy Bee',[sky,gold,cream,ink],(p,d)=>{
+    p('M0 -5C-41 -28 -6 -41 0 -14C15 -45 34 -18 0 -5Z',cream)
+    p('M-34 5L-25 1C-14 -19 17 -13 25 0Q36 19 1 21Q-16 21 -25 10Z',gold)
+    p('M-11 -5L-11 15M1 -7V17',null,ink,6);d(17,2,3,ink)
+   },3,.29)
+   varsity('allstar','Home Run',[navy,red,cream],(p,d)=>{
+    d(0,0,30,cream)
+    for(const s of [-1,1]){
+     p('M'+(s*17)+' -23q'+(-s*23)+' 23 0 46',null,red,3)
+     for(let i=-2;i<=2;i++){
+      const x=s*(6+i*i*2)
+      p('M'+(x-4)+' '+(i*8-2)+'l8 4',null,red,2)
+     }
+    }
+   })
+   print('bow','Double Knot',[cream,blue,red],(p,d,j)=>{
+    const c=j%2?red:blue
+    p('M0 0C-51 8 -28 -48 0 0C33 -46 49 8 0 0Q-7 19 -23 24M0 0Q3 23 23 25',null,c,7)
+    d(0,0,6,ink);d(0,0,3,cream)
+   },2,.2)
+   design('circuit','Finish Line',[ink,orange,cream],(g,p,d,band)=>{
+    for(const y of [58,186,314]){
+     for(let j=0;j<3;j++)for(let i=0;i<8;i++){
+      g.fillStyle=cream;g.fillRect(i*32+(j%2)*16,y+16*j,16,16)
+     }
+     band(y+55,5,cream);band(y+66,19,orange);band(y+91,5,cream)
+    }
+   })
+   print('bodega','Corner Store',[leaf,'#faab42',cream,red],(p,d)=>{
+    p('M-25 -5H25V24H-25Z',cream)
+    p('M-20 2H-4V15H-20ZM4 2H18V24H4Z',sky)
+    p('M-30 -7L-23 -23H23L30 -7Z',red)
+    for(let i=-2;i<=2;i++){
+     const x=i*12,c=i%2?cream:red
+     p('M'+(x-6)+' -7q6 13 12 0Z',c)
+     if(i%2)p('M'+(x-6)+' -7l'+(-i*3)+' -14h10L'+(x+6)+' -7Z',cream,null)
+    }
+    d(8,14,2,ink)
+   },2,0)
+   print('butterfly','Flutter By',[plum,pink,gold,cream],(p,d)=>{
+    p('M0 0C-38 -52 -40 -3 -21 4C-37 26 -7 36 0 9C9 36 38 26 21 4C40 -3 38 -52 0 0Z',pink)
+    for(const x of [-17,17]){d(x,-8,6,gold);d(x*.8,13,4,cream)}
+    p('M0 13V-5M-7 -16L0 -5L7 -16',null,ink,4)
+   },3,.3)
+   print('racket','Match Point',['#4973a1','#d6f061',cream],(p,d)=>{
+    d(0,0,29,'#d6f061')
+    p('M-26 -12Q0 4 26 -12M-26 12Q0 -4 26 12',null,cream,4)
+    p('M-31 0H-40M-34 8H-39',null,cream,2)
+   },3,.65)
+   return pairs
   }
   design('skyline','Rooftop Radio',[pink,navy,gold,cream],(g,p,d,band)=>{
    d(62,119,40,gold);d(195,77,4,cream)
@@ -230,10 +385,13 @@ const sockShop=(()=>{
   }
  }
  const stock=Object.entries(sockKit.designs).filter(([k])=>k!=='none')
- Object.assign(sockKit.designs,concepts)
- const entries=[...Object.entries(concepts),...stock]
+ const latest=newPairs(true)
+ Object.assign(sockKit.designs,concepts,latest)
+ const entries=[...Object.entries(concepts),...stock,...Object.entries(latest)]
  const section=document.querySelector('section'),footer=document.querySelector('footer')
  const rotate=document.getElementById('rotate'),flat=document.getElementById('flat')
+ const recent=document.getElementById('recent')
+ let onlyNew=false
  let renderer,camera,scene,pair,raf,last=0,drag,angle=-.45,visible=false,wardrobe=false
  let spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches
  const cards=entries.map(([key,{name,colors,price}],i)=>{
@@ -268,8 +426,9 @@ const sockShop=(()=>{
  function draw(){
   pair.rotation.y=angle+.45
   for(const {card,ctx,key} of cards){
+   if(!card.isConnected)continue
    const rect=card.getBoundingClientRect()
-   if(spinning&&(rect.bottom<0||rect.top>innerHeight))continue
+   if(rect.bottom<0||rect.top>innerHeight)continue
    sockKit.setDesign(pair,key)
    renderer.render(scene,camera)
    ctx.clearRect(0,0,480,480);ctx.drawImage(renderer.domElement,0,0)
@@ -297,11 +456,19 @@ const sockShop=(()=>{
  function show(){
   visible=true
   if(!wardrobe)try{init()}catch{wardrobe=true;flat.hidden=true}
-  section.replaceChildren(...cards.map(({card,canvas,preview})=>{
+  section.replaceChildren(...cards.filter(({key})=>!onlyNew||Object.hasOwn(latest,key)).map(({card,canvas,preview})=>{
    card.querySelector('.sockArt').replaceChildren(wardrobe?preview:canvas);return card
   }))
   controls()
  }
+ recent.onclick=()=>{
+  onlyNew=!onlyNew
+  recent.setAttribute('aria-pressed',onlyNew)
+  show()
+ }
+ // Keep newly visible tiles current when rotation is paused.
+ document.addEventListener('scroll',()=>{if(visible&&!wardrobe&&!spinning)draw()},{passive:true})
+ window.addEventListener('resize',()=>{if(visible&&!wardrobe&&!spinning)draw()})
  rotate.onclick=()=>{spinning=!spinning;controls()}
  flat.onclick=()=>{wardrobe=!wardrobe;show()}
  document.addEventListener('visibilitychange',()=>{if(visible)controls()})
