@@ -348,7 +348,7 @@ const rt=new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,{samples:4});
 const postScene=new THREE.Scene();
 const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const sketchMat=new THREE.ShaderMaterial({
-  uniforms:{worldTexture:{value:true},royalShade:{value:0},tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(innerWidth*pr,innerHeight*pr)},time:{value:0}},
+  uniforms:{worldTexture:{value:false},royalShade:{value:0},tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(innerWidth*pr,innerHeight*pr)},time:{value:0}},
   vertexShader:`varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.0,1.0);}`,
   fragmentShader:`
     uniform sampler2D tDiffuse; uniform bool worldTexture; uniform float royalShade; uniform vec2 res; uniform float time; varying vec2 vUv;

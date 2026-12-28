@@ -583,7 +583,7 @@ window.runLab=async data=>{
   textureToggle.textContent=on?'On':'Off'
   textureToggle.setAttribute('aria-pressed',String(on))
  }
- showTexture(MH.load('worldTexture',true))
+ showTexture(MH.load('worldTexture',false))
  textureToggle.onclick=()=>{
   const on=!sketchMat.uniforms.worldTexture.value
   showTexture(on)
