@@ -175,7 +175,9 @@ body:has(.taskAlert:not([hidden])) #mHud{
  transform:none;background:none;min-width:0;width:36px;height:36px;padding:0;box-shadow:none
 }
 html body #shoeSpeech.taskAlert{
- top:calc(var(--task-top) + 19px)!important;bottom:auto;transform-origin:center top
+ /* Center the 40px alert text on the same axis as the 3.28em task. */
+ top:calc(var(--task-top) + clamp(22.96px,2.542vw,31.16px) - 20px);
+ left:50%;right:auto;bottom:auto;transform-origin:center
 }
 #watchTask span{max-width:min(18em,100vw - 2 * (var(--ui-side) + var(--watch-width)) - 8em);white-space:normal;overflow-wrap:anywhere}
 @media(max-width:490px){#watchTask span{max-width:calc(var(--ui-width) - 7em)}}
@@ -10600,8 +10602,8 @@ body.opening #introBox .t{min-height:2.9em}
 body.opening :is(#mapBox,#ui,#where,#tasksBtn,#bubble,#count,#prompt,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn){display:none!important}
 body.opening #introBox{width:min(480px,var(--ui-width))!important;box-sizing:border-box}
 @media(max-height:520px){body.opening #introBox{padding:10px 22px!important;font-size:16px!important}}
-/* Keep every spoken line in the same safe area. Only idle cues follow heads. */
-html body :is(#introBox,#bubble.open,#p2Choice,#shoeSpeech,#ewSpeech){
+/* Spoken lines sit below. Route alerts must never inherit dialogue positioning. */
+html body :is(#introBox,#bubble.open,#p2Choice,#shoeSpeech:not(.taskAlert),#ewSpeech){
  top:auto!important;left:50%!important;right:auto!important;bottom:var(--ui-bottom);
  transform:translateX(-50%)
 }
