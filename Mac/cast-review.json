@@ -14,7 +14,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Hair meets the sides of his head. His raised thumb faces inward."
+    "revision": "Added ears and a watch that follows the wrist as Sal waves."
   },
   {
     "id": "mail",
@@ -23,7 +23,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Bea is Mrs. Bloom’s granddaughter. She keeps her off-white uniform and postage stamp cap."
+    "revision": "A yellow circle replaces the envelope inside the scalloped stamp."
   },
   {
     "id": "kid",
@@ -41,7 +41,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Solid earcups, a clean two-beet graphic and a planted right shoe."
+    "revision": "Wider earcups, a black headband and a ribbed wristband that matches the hat."
   },
   {
     "id": "ghost",
@@ -68,7 +68,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Gum cap badge, yellow gum buckle and a rebuilt zapper wired to his belt."
+    "revision": "The right arm of the glasses reaches the edge of Gus’s head."
   },
   {
     "id": "bloom",
@@ -77,7 +77,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Sleeves sit clear of her collar. Her fingers curl around the bag handle."
+    "revision": "The outside grab wraps around the grocery bag handle."
   },
   {
     "id": "skater",
@@ -113,7 +113,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Lowered the mustache toward the mouth, clear of the eyes."
+    "revision": "Black dress shoes match the Inspector’s pair."
   },
   {
     "id": "cop",
