@@ -46,8 +46,8 @@ for(const [resident,name] of residents.names.entries()){
 }
 assert.deepEqual(groups,new Set(['mice','people','characters']))
 for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(i,n)))
-const {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}')()
+const {rigAsset:resolveArt,stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
+ ';return {rigAsset,stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock).filter(k=>!stock[k].eyeStyle||used.has(k))))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
@@ -170,6 +170,30 @@ console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with
 // Check both Illustrator artboards and the shared renderer at a non-native size.
 const win={}
 Function('window',read('Mac/part-vectors.js'))(win)
+// A shared style label alone is insufficient. Exercise the actual asset lookup
+// used by Character Parts, the character catalog and animation previews.
+for(const [k,a] of Object.entries(stock)){
+ for(const [frame,item] of [['base',a],['talk',a.talk]])if(item){
+  const id=item.master
+  assert.equal(win.rigFits[frame][k].id,id)
+  assert.equal(win.rigMasters[id].frame,frame)
+ }
+}
+function frontMouth(name){return templates[name+' · Ink'].front.find(l=>l.id==='mouth').k}
+for(const group of [['Bea','Kit','Dee','Spritz','Inspector','Graffiti Kid','Curator'],['Gus','Ollie'],['Sal','Fry Guys']]){
+ const keys=group.map(frontMouth),id=stock[keys[0]].master
+ assert(keys.every(k=>stock[k].master===id))
+ const urls=Object.fromEntries(keys.map(k=>[k,'updated-'+k]))
+ const state={masters:{[id]:{urls}},custom:{}}
+ for(const k of keys){
+  assert.equal(resolveArt(state,k).url,urls[k])
+  assert.equal(resolveArt(state,k).talk,stock[k].talk)
+ }
+ state.custom[keys[0]]={url:'private'}
+ assert.equal(resolveArt(state,keys[0]).url,'private')
+ assert.equal(resolveArt(state,keys[1]).url,urls[keys[1]])
+}
+console.log(Object.keys(win.rigMasters).length,'masters. Shared edits, private artwork and separate speech checked.')
 const partsPage=read('Character Parts.html')
 const frame=Function(partsPage.slice(partsPage.indexOf('function frameDrawing('),partsPage.indexOf('function render('))+';return frameDrawing')()
 function checkVector(svg,item){

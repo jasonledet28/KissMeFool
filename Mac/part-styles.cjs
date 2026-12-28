@@ -104,19 +104,4 @@ function register({stock,templates,vectors,talkVectors}){
  }
  for(const a of Object.values(stock))if(a.eyeStyle)a.partStyle=a.eyeStyle
 }
-// Share identical vector primitives between fitted drawings. Expand losslessly
-// for the editor, so local Illustrator and Sketch edits still get private SVGs.
-function pack(vectors,talkVectors,safe){
- const pool=[],ids=new Map()
- function encode(dict){
-  return Object.fromEntries(Object.entries(dict).map(([key,svg])=>[key,
-   svg.split(/(<(?:path|ellipse|circle|rect|polygon|polyline|line)\b[^>]*\/>)/g).map((s,i)=>{
-    if(i%2===0)return s
-    if(!ids.has(s)){ids.set(s,pool.length);pool.push(s)}
-    return ids.get(s)
-   })]))
- }
- const base=encode(vectors),talk=encode(talkVectors)
- return '(()=>{const ink='+safe(pool)+';function expand(data){for(const k in data)data[k]=data[k].map(x=>typeof x==="number"?ink[x]:x).join("");return data}\nwindow.partVectors=expand('+safe(base)+');\nwindow.partTalkVectors=expand('+safe(talk)+');})();\n'
-}
-module.exports={register,pack}
+module.exports={register}

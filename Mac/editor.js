@@ -91,7 +91,7 @@ async function pose(a,time=null,size=240){
  const c=canvas.getContext('2d'),mats=matrixList(time,a.motion)
  for(const l of drawOrder(ls,action)){
   if(l.hide)continue
-  const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+  const item=rigAsset(library,l.k)
   if(!item)continue
   const frame=frameDrawing(l,item,time,time==null&&action==='Talk'),key=frame.speak?'talk:'+l.k:l.k
   if(!images.has(key)){

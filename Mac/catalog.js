@@ -20,7 +20,7 @@ function characterSpec({id,name,meta}){
 const originals=new Map()
 function isOriginal(id){
  if(!templates[id])return false
- if(!originals.has(id))originals.set(id,JSON.stringify(templates[id])===JSON.stringify(library.cast[id])&&!Object.values(library.cast[id]).flat().some(l=>library.custom[l.k]))
+ if(!originals.has(id))originals.set(id,JSON.stringify(templates[id])===JSON.stringify(library.cast[id])&&!Object.values(library.cast[id]).flat().some(l=>rigAsset(library,l.k)!==stock[l.k]))
  return originals.get(id)
 }
 function objectItems(){
@@ -140,7 +140,7 @@ function openAnimation(id){
 }
 window.characterRecipe=c=>{
  const views=viewsFor(c.part),art={}
- for(const k of artworkKeys(Object.values(views).flat()))art[k]=library.custom[k]||stock[k]||retiredParts[k]
+ for(const k of artworkKeys(Object.values(views).flat()))art[k]=rigAsset(library,k)
  return {format:'Character 1',name:c.part,view:views[viewKeys[c.dir]]?viewKeys[c.dir]:Object.keys(views)[0],views,art}
 }
 window.characterPose=(c,time,show,still)=>{
@@ -154,7 +154,7 @@ window.characterPose=(c,time,show,still)=>{
  let art='',pins=''
  for(const l of drawOrder(ls,action)){
   if(l.hide)continue
-  const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+  const item=rigAsset(library,l.k)
   const frame=frameDrawing(l,item,still?null:time)
   const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'

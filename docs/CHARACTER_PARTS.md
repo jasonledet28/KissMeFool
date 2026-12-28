@@ -49,6 +49,8 @@ Search **Matching** in the intended angle and action before making a drawing. In
 
 ## Import and pose
 
+- **Shared master** is the default for stock SVGs. Hover over the linked character count to see who uses this drawing. Illustrator, Sketch, Reload SVG and Import SVG use the selected scope. Each rig keeps its own fit, pivot and order. Talk uses its own master when alternate art exists. The same picker label can contain several distinct drawings.
+- Choose **This pose only** before opening the SVG to detach one pose and view. **This base layer** affects the base and poses inheriting it. Private imports stay independent. Save project keeps the editable masters. A single character export is a snapshot.
 - Use transparent SVG artwork with a stable artboard. Keep editable paths and avoid linked images. For Illustrator, choose the part, pose and view, edit the working copy, save without resizing, then use **Reload SVG** on the same target. A PNG remains a bitmap.
 - In **Base Rig**, align shared art for each of the eight views. Set the pivot before rotating. Move the parent and confirm the child follows once. Check the original front, both three-quarter views, both sides, both rear angles and the back.
 - Select **Stand**, **Idle**, **Walk**, **Run**, **Float**, **Hop**, **Wave** or **Talk** for a local override. Keep the view visible while editing. A Stand hand on a hip can be hidden in profile without changing the front or Walk.
