@@ -128,3 +128,40 @@ assert.deepEqual(old.front,saved)
 assert.deepEqual(old.back,templates[alien].back)
 assert(saved.every(l=>stock[l.k]||retiredParts[l.k]))
 console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with alternate speaking drawings. Custom Alien preserved.')
+
+// Check both Illustrator artboards and the shared renderer at a non-native size.
+const win={}
+Function('window',read('Mac/part-vectors.js'))(win)
+const partsPage=read('Character Parts.html')
+const frame=Function(partsPage.slice(partsPage.indexOf('function frameDrawing('),partsPage.indexOf('function render('))+';return frameDrawing')()
+function checkVector(svg,item){
+ const png=Buffer.from(item.url.split(',')[1],'base64')
+ const w=png.readUInt32BE(16),h=png.readUInt32BE(20)
+ assert(svg.includes('viewBox="0 0 '+w+' '+h+'"')&&!svg.includes('<image'),item.name)
+}
+for(const [k,a] of Object.entries(stock)){
+ checkVector(win.partVectors[k],a)
+ if(a.talk){
+  const t=a.talk
+  checkVector(win.partTalkVectors[k],t)
+  for(const flip of [false,true]){
+   const l={w:2*t.baseW,h:2*t.baseH,px:.2,py:.4,flip}
+   const box=frame(l,a,null,true)
+   assert.equal(box.w,t.w*2)
+   assert.equal(box.h,t.h*2)
+   assert.equal(box.x,-(flip?.8:.2)*l.w+2*t.dx)
+   assert.equal(box.y,-.4*l.h+2*t.dy)
+  }
+ }
+}
+const unused=Function('S',partsPage.slice(partsPage.indexOf('function unusedImports()'),partsPage.indexOf("$('cleanup').onclick"))+';return unusedImports()')
+assert.deepEqual(unused({custom:{spare:{},used:{}},cast:{A:{front:[]},B:{back:[{hide:true,k:'used'}]}}}),['spare'])
+console.log('SVG artboards, mirrored Talk scaling and unused import selection passed.')
+const drawOrder=Function(partsPage.slice(partsPage.indexOf('function matrixList('),partsPage.indexOf('function render('))+';return drawOrder')()
+const front=[{id:'arm',order:{Talk:1}},{id:'body',order:{Talk:0}}]
+assert.deepEqual(drawOrder(front,'Talk').map(l=>l.id),['body','arm'])
+for(const action of ['Rest','Walk','Idle','Run','Wave','Hop','Float']){
+ assert.deepEqual(drawOrder(front,action).map(l=>l.id),['arm','body'])
+}
+assert.equal(front[0].id,'arm')
+console.log('Pose order is independent and preserves the rig hierarchy.')

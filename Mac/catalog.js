@@ -147,7 +147,7 @@ window.characterPose=(c,time,show,still)=>{
  /*MATRIX*/
  const mats=matrixList(still?null:time,c)
  let art='',pins=''
- for(const l of ls){
+ for(const l of drawOrder(ls,c.act)){
   if(l.hide)continue
   const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
   const frame=frameDrawing(l,item,still?null:time)

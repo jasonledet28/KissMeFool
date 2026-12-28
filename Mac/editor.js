@@ -88,7 +88,7 @@ async function pose(a,time=null,size=240){
  /*MATRIX*/
  let canvas=document.createElement('canvas');canvas.width=canvas.height=size
  const c=canvas.getContext('2d'),mats=matrixList(time,a.motion)
- for(const l of ls){
+ for(const l of drawOrder(ls,a.act)){
   if(l.hide)continue
   const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
   if(!item)continue

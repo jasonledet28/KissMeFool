@@ -3,7 +3,7 @@
 const fs=require('node:fs'),{execFileSync}=require('node:child_process')
 const court=require('./court-poses.cjs'),town=require('./town-poses.cjs')
 const roster=require('./cast-review.json')
-module.exports=function({root,stock,templates,fallback,index,kit,viewKeys}){
+module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vectors,talkVectors,croppedVector}){
  const previous={},pending=[],drawings=new Map(),ids=new Map()
  const folder=root+'/poses'
  fs.mkdirSync(folder)
@@ -43,6 +43,7 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys}){
  }
  console.log('Rendering',drawings.size,'drawings for',pending.length,'directional layers')
  const boxes=JSON.parse(execFileSync(root+'/crop',[folder,String(drawings.size)],{encoding:'utf8'}))
+ const sources=[...drawings.keys()]
  const png=i=>'data:image/png;base64,'+fs.readFileSync(folder+'/'+i+'.png').toString('base64')
  for(const {layer,name,base,talk} of pending){
   const [x,y,w,h]=boxes[base]
@@ -51,7 +52,9 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys}){
    const url=png(base),alt=base===talk?null:png(talk)
    const key='pose-'+require('node:crypto').createHash('sha256').update(url+(alt||'')).digest('hex').slice(0,24)
    const item={name:'Shared Ink · '+name,kind:layer.kind,url}
-   if(alt){const [u,v,r,s]=boxes[talk];item.talk={url:alt,dx:(u-x)/2,dy:(v-y)/2,w:r/2,h:s/2}}
+   vectors[key]=croppedVector(sources[base],boxes[base])
+   if(alt)talkVectors[key]=croppedVector(sources[talk],boxes[talk])
+   if(alt){const [u,v,r,s]=boxes[talk];item.talk={url:alt,baseW:w/2,baseH:h/2,dx:(u-x)/2,dy:(v-y)/2,w:r/2,h:s/2}}
    stock[key]=item;ids.set(id,key)
   }
   Object.assign(layer,{k:ids.get(id),px:(layer.x*2-x)/w,py:(layer.y*2-y)/h,w:w/2,h:h/2})

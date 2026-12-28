@@ -7,6 +7,15 @@ const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,p
 const {prior,keys,old,v25}=require('./ink-compat.json')
 const hands207=require('./ink-hands-207.json')
 const templates={},stock={},all=[],images=new Map()
+// Retain the original paths in a separate editor-only resource. Both render
+// passes rasterize 480 units at 2x before measuring the crop in PNG pixels.
+const vectors={},talkVectors={}
+function croppedVector(drawing,[x,y,w,h]){
+ const source=svg('','0 0 480 480',960,960).slice(0,-6)
+ if(!drawing.startsWith(source)||!drawing.endsWith('</svg>'))throw Error('Unexpected part viewport')
+ const content=drawing.slice(source.length,-6)
+ return svg('<g transform="translate('+(-x)+' '+(-y)+') scale(2)">'+content+'</g>','0 0 '+w+' '+h,w,h)
+}
 const legacy=Function(fs.readFileSync('Character Parts.html','utf8').split('<script>')[1].split('</script>')[0]+';return Object.keys(originalParts)')()
 if(legacy.length!==64||legacy[20]!=='Curly Boy')throw Error('Review the legacy character mapping')
 const jobs=cast.map((title,who)=>({title,who,num:who}))
@@ -52,6 +61,7 @@ try{
  }
  execFileSync('swiftc',['-module-cache-path',os.tmpdir()+'/scribble-swift-cache','-O','Mac/crop-ink.swift','-o',root+'/crop'])
  const bounds=JSON.parse(execFileSync(root+'/crop',[root,String(files.size)],{encoding:'utf8'}))
+ const sources=[...files.keys()]
  const slots=all.map((_,i)=>i).sort((a,b)=>Number(all[a].key==='front')-Number(all[b].key==='front'))
  for(const i of slots){
   const {layer,name,key,who,file}=all[i]
@@ -63,6 +73,7 @@ try{
    // Changed crops must not take over keys still used in custom projects.
    if(hands207.stock[k])k='ink208-'+k
    images.set(url,k)
+   vectors[k]=croppedVector(sources[file],bounds[file])
    stock[k]={variant:all[i].variant,name:'Shared Ink · '+name,kind:layer.kind,url}
   }
   Object.assign(layer,{k:images.get(url),px:(2*layer.x-l)/w,py:(2*layer.y-t)/h,w:w/2,h:h/2})
@@ -82,7 +93,13 @@ try{
  const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
  const index=Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}]))
- const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,kit:{G,P,E,svg,shoe,palmPath,palmFolds,residents,rig,defaults}})
+ const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,vectors,talkVectors,croppedVector,kit:{G,P,E,svg,shoe,palmPath,palmFolds,residents,rig,defaults}})
+ for(const key in vectors)if(!stock[key])delete vectors[key]
+ for(const key in stock){
+  if(!vectors[key]||!!stock[key].talk!==!!talkVectors[key])throw Error('Missing part vector '+key)
+ }
+ const safe=value=>JSON.stringify(value).replaceAll('<','\\u003c')
+ fs.writeFileSync('Mac/part-vectors.js','window.partVectors='+safe(vectors)+';\nwindow.partTalkVectors='+safe(talkVectors)+';\n')
  fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
