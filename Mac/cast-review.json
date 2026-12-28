@@ -42,7 +42,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Dee’s ribbed wristband is now yellow."
+    "revision": "The headphone cord loops behind Dee and his yellow wristband."
   },
   {
     "id": "ghost",
@@ -437,7 +437,9 @@
     "role": "Scooter",
     "section": "Town",
     "kind": "rig",
-    "i": 22
+    "i": 22,
+    "change": true,
+    "revision": "A red cap and a matching number seven jersey."
   },
   {
     "id": "r23",
@@ -445,7 +447,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 23
+    "i": 23,
+    "change": true,
+    "revision": "Golden petals and a mint dress with a white daisy."
   },
   {
     "id": "r24",
@@ -453,7 +457,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 24
+    "i": 24,
+    "change": true,
+    "revision": "A glint in the moving pupil and a matching eye print."
   },
   {
     "id": "r25",
@@ -461,7 +467,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 25
+    "i": 25,
+    "change": true,
+    "revision": "A blue raindrop and a sunshine yellow flower dress."
   },
   {
     "id": "r26",
@@ -469,7 +477,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 26
+    "i": 26,
+    "change": true,
+    "revision": "Teal fins and a wave across the shirt."
   },
   {
     "id": "r27",
@@ -477,7 +487,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 27
+    "i": 27,
+    "change": true,
+    "revision": "A leafy green crown and a pink pocket tee."
   },
   {
     "id": "r28",
@@ -485,7 +497,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 28
+    "i": 28,
+    "change": true,
+    "revision": "Striped gold horns and denim short overalls."
   },
   {
     "id": "r29",
@@ -493,7 +507,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 29
+    "i": 29,
+    "change": true,
+    "revision": "A golden orbit and a matching star on the shirt."
   },
   {
     "id": "r30",
@@ -501,7 +517,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 30
+    "i": 30,
+    "change": true,
+    "revision": "A red roof, drifting smoke and a ribbed teal sweater."
   },
   {
     "id": "r31",
@@ -509,7 +527,9 @@
     "role": "Unfinished",
     "section": "Town",
     "kind": "rig",
-    "i": 31
+    "i": 31,
+    "change": true,
+    "revision": "An unfinished hand silhouette with stitched cuffs and hem."
   },
   {
     "id": "r32",
@@ -517,7 +537,9 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 32
+    "i": 32,
+    "change": true,
+    "revision": "Green spikes and a striped shirt under denim overalls."
   },
   {
     "id": "r33",
