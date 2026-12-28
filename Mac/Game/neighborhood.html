@@ -3297,6 +3297,36 @@ function bhStep(b,ux,uz,len,slide){
   }
   return false;
 }
+// Backing away from the shoes can drive a bird into two walls. Commit to
+// a clear stretch along one wall instead of retrying the blocked diagonal.
+function birdRetreat(b,len){
+  const ux=-Math.sin(b.dir),uz=-Math.cos(b.dir);
+  const route=b.retreat;
+  // Continue past the player along the wall until backing away would
+  // carry us forward too. A new approach from the player resets the route.
+  if(route&&Math.hypot(P.x-route.px,P.z-route.pz)<.85&&
+     (route.left>0||route.x*ux+route.z*uz<.4)){
+    if(bhStep(b,route.x,route.z,len,false)){route.left-=len;return}
+  }
+  b.retreat=null;
+  if(walkable(b.x+ux*.18,b.z+uz*.18)&&bhStep(b,ux,uz,len,false))return;
+  // Include exact wall-parallel directions, even at a tight right angle.
+  let best=null,score=-Infinity;
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,x=i%8===0?0:Math.sin(a),z=i%8===4?0:Math.cos(a);
+    let clear=0;
+    for(let j=1;j<=8;j++){
+      if(!walkable(b.x+x*j*.15,b.z+z*j*.15))break;
+      clear=j*.15;
+    }
+    if(clear<.45)continue;
+    const rank=clear+.42*(ux*x+uz*z);
+    if(rank>score){score=rank;best={x,z,left:clear,px:P.x,pz:P.z}}
+  }
+  if(best&&bhStep(b,best.x,best.z,len,false)){
+    best.left-=len;b.retreat=best;
+  }
+}
 // walk to a point; true when within r of it (or when the way has been blocked for too long)
 function bhWalkTo(b,s,tx,tz,v,dt,r){
   const dx=tx-b.x, dz=tz-b.z, d=Math.hypot(dx,dz);
@@ -3657,11 +3687,16 @@ const BH_RUN={
   // Flora: keeps five units from you, whatever you do
   flora(b,s,o,d,dt){
     const T=BH_TUNE.flora;
-    if(s.st==='idle'){if(s.cool<=0&&d<T.near&&bhStart(b,s,'keep'))s.kt=0;return}
+    if(s.st==='idle'){if(s.cool<=0&&d<T.near&&bhStart(b,s,'keep')){s.kt=0;b.retreat=null}return}
     if(s.st==='keep'){
       s.kt+=dt;bhFace(b);
       const D=SCR.still>T.stillT?T.distStill:T.dist, e=d-D;
-      if(Math.abs(e)>T.slack){const sg=e>0?1:-1;bhStep(b,sg*(P.x-b.x)/d,sg*(P.z-b.z)/d,Math.min(Math.abs(e)-T.slack*0.5,T.maxV*dt),sg<0)}
+      if(e>=-T.slack)b.retreat=null;
+      if(Math.abs(e)>T.slack){
+        const len=Math.min(Math.abs(e)-T.slack*.5,T.maxV*dt);
+        if(e<0)birdRetreat(b,len);
+        else bhStep(b,(P.x-b.x)/d,(P.z-b.z)/d,len,false);
+      }
       else if(SCR.still>0.4)o.legL=bhEase((SCR.still-0.4)*2.5);       // you stopped: she stands on one leg
       if(d>T.far||s.kt>T.maxT)bhSet(s,'home');
     }else if(bhWalkTo(b,s,s.home.x,s.home.z,T.homeV,dt,1.2))bhEnd(b,s,T.cool);
@@ -3928,7 +3963,7 @@ function updatePigeon(b,dt){
     if(!b.bh&&Math.hypot(P.x-b.x,P.z-b.z)<2.3){
       bhFace(b);
       const d=Math.hypot(P.x-b.x,P.z-b.z);
-      if(d<.85)bhStep(b,-Math.sin(b.dir),-Math.cos(b.dir),dt*1.35,true);
+      if(d<.85)birdRetreat(b,dt*1.35);else b.retreat=null;
       b.m.position.set(b.x,surfaceY(b.x,b.z),b.z);
       faceCamera(b.m);animPigeon(b,dt);return;
     }
