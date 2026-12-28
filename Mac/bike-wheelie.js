@@ -96,7 +96,7 @@
     if(!o)return false
     const p=o.m.position
     if(!canStand()||Math.hypot(P.x-p.x,P.z-p.z)>.5){
-      footing.ball=null;wheelieMeter.hidden=true;return false
+      clearFooting();return false
     }
     wheelieMeter.hidden=mapBox.classList.contains('big')||tasksPanel.style.display==='block'
     if(wheelieMeter.hidden)return true
@@ -105,7 +105,7 @@
       const vx=-Math.sin(P.yaw)*impulse,vz=-Math.cos(P.yaw)*impulse
       if(o.settle)o.settle(vx,vz)
       else{o.vx=vx;o.vz=vz}
-      footing.ball=null;wheelieMeter.hidden=true
+      clearFooting()
       P.vy=inp.J?JUMP_V:0;P.jumping=inp.J;P.grounded=false
       if(inp.J)globalThis.gameSound?.hit('jump')
       inp.J=false
@@ -115,32 +115,59 @@
     }
     return true
   }
-  // Fit the sole to the visible rim of the sphere using this frame's camera.
-  // The contact normal must be perpendicular to the ray from eye to contact.
+  // Flat ink shadows follow the rolling surface, independent of the panel rotation.
+  const solePatch=new THREE.RingGeometry(0,1,32,5)
+  const uv=solePatch.attributes.position
+  for(let i=0;i<uv.count;i++){
+    const x=uv.getX(i)*.46,z=uv.getY(i)*.225
+    uv.setXYZ(i,x,Math.sqrt(1-x*x-z*z),z)
+  }
+  function contactInk(geo,opacity){
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x30241c,
+      transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide}))
+    m.visible=false;m.userData.seeFlat=true;m.renderOrder=-2;scene.add(m)
+    return m
+  }
+  const patches=SHOES.map(()=>contactInk(solePatch,.32))
+  const floorInk=contactInk(new THREE.CircleGeometry(1,32).rotateX(-Math.PI/2),.22)
+  function clearFooting(){
+    footing.ball=null;wheelieMeter.hidden=true
+    floorInk.visible=false
+    for(const m of patches)m.visible=false
+  }
   footing.pose=()=>{
     const o=footing.ball,c=o.m.position
-    const dx=cam.position.x-c.x,dz=cam.position.z-c.z,dy=cam.position.y-c.y
-    const yaw=Math.atan2(dx,dz),dist=Math.hypot(dx,dz)
-    for(const S of SHOES){
-      const g=S.card,m=g.userData.card,meta=SHOE_META[m.userData.n]
-      // Reverse the stepping cycle when reversing travel. One sole stays planted.
-      const sign=S===SHOES[1]?-1:1
-      const wave=sign*footing.shuffle
-      const lift=.024*Math.max(0,wave*Math.sin(footing.phase))
-      const angle=footing.tilt*.4+sign*.36+.075*wave*Math.cos(footing.phase)
-      const up=Math.cos(angle),h=dy*up
-      const pitch=Math.asin(clamp(o.r/Math.hypot(dist,h),-1,1))-Math.atan2(h,dist)
-      const radius=o.r-.005+lift
-      const radial=radius*Math.cos(pitch),depth=radius*Math.sin(pitch)
-      const side=radial*Math.sin(angle)
+    const yaw=Math.atan2(cam.position.x-c.x,cam.position.z-c.z)
+    const cos=Math.cos(yaw),sin=Math.sin(yaw)
+    const {time,phase,shuffle,tilt,rate}=footing
+    const settle=Math.sin(Math.PI*clamp(time/.17,0,1))
+    const weight=clamp(tilt*.24+rate*.035,-.31,.31)
+    floorInk.visible=!o.settle
+    floorInk.position.set(c.x,c.y-o.r+.009,c.z)
+    floorInk.scale.setScalar(o.r*(.82+.08*settle))
+    for(let j=0;j<SHOES.length;j++){
+      const g=SHOES[j].card,m=g.userData.card,meta=SHOE_META[m.userData.n]
+      const sign=j?-1:1,step=sign*shuffle*Math.sin(phase)
+      const lift=.031*Math.max(0,step)
+      // Stagger in depth. Both soles meet the upper hemisphere, with the
+      // planted foot taking the load as the opposite foot comes forward.
+      const angle=weight+sign*(.215+.045*shuffle*Math.cos(phase))
+      const pitch=(j?-.065:.245)+.105*sign*shuffle*Math.cos(phase)
+      const radius=o.r+.003,side=radius*Math.sin(angle)
+      const height=radius*Math.cos(angle),depth=height*Math.sin(pitch)
+      const patch=patches[j]
+      patch.visible=true
+      patch.position.copy(c);patch.scale.setScalar(o.r+.0015)
+      patch.rotation.set(pitch,yaw,-angle,'YXZ')
+      patch.material.opacity=.34-.23*Math.max(0,step)
       g.rotation.y=yaw
-      // The shoe is mirrored above the pivot, so its roll must mirror too.
+      g.scale.y*=1-.135*settle-.04*Math.max(0,-step)
       g.userData.pv.rotation.z=-angle*Math.sign(g.scale.x)
       m.updateWorldMatrix(true,false)
       m.localToWorld(support.set(.5,1-Math.max(meta.heel[1],meta.front[1])/meta.h,0))
-      g.position.x+=c.x+side*Math.cos(yaw)+depth*Math.sin(yaw)-support.x
-      g.position.z+=c.z-side*Math.sin(yaw)+depth*Math.cos(yaw)-support.z
-      g.position.y+=c.y+radial*up-support.y
+      g.position.x+=c.x+side*cos+depth*sin-support.x
+      g.position.z+=c.z-side*sin+depth*cos-support.z
+      g.position.y+=c.y+height*Math.cos(pitch)+lift-support.y
     }
   }
   function bikeBalance(s){

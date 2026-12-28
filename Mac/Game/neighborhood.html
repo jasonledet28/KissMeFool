@@ -7196,7 +7196,7 @@ function stampPrint(x,z,yaw,side){
 function footprintFrame(dt){
   const F=PIER_V.prints;if(!F||INTERIOR.on)return;
   const onSand=inBeach(P.x,P.z)&&!onPier(P.x,P.z)&&!groundLifts.some(r=>P.x>=r.x0&&P.x<=r.x1&&P.z>=r.z0&&P.z<=r.z1);
-  if(P.grounded&&onSand&&!globalThis.WARDROBE?.ride){
+  if(P.grounded&&onSand&&!globalThis.WARDROBE?.ride&&!globalThis.WARDROBE?.ballBalance?.ball){
     const contact=Math.floor(shoePh*2);
     if(F.air){stampPrint(P.x,P.z,P.yaw,1);stampPrint(P.x,P.z,P.yaw,-1)}
     else if(F.last!==null&&contact!==F.last)stampPrint(P.x,P.z,P.yaw,(contact&1)?-1:1);
@@ -9957,7 +9957,10 @@ function updateCam(dt){
   const perch=globalThis.WARDROBE?.ballBalance?.ball;
   const targetPitch=perch?.r ? Math.atan2(2*perch.r,d)*.82 : 0;
   shoeView.ballPitch+=(targetPitch-shoeView.ballPitch)*(1-Math.exp(-dt*16));
-  pit=Math.max(-PITCH_LIM,pit-shoeView.ballPitch);
+  // Look over the planted soles while preserving the whole ball and its shadow.
+  const perchLift=shoeView.ballPitch*1.45
+  cam.position.y+=perchLift
+  pit=Math.max(-PITCH_LIM,pit-shoeView.ballPitch-Math.atan2(perchLift,d));
   if(INTERIOR.on&&INTERIOR.room?.opening)pit=INTERIOR.room.guestPitch(pit,dt);
   // Rise over the curb before the first step, then follow the player down.
   const well=!INTERIOR.on&&subwaySteps(P.x,P.z);
