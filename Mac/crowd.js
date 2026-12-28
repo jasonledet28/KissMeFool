@@ -55,14 +55,14 @@ function startResidents(data){
   m.material.visible=true
  }
  function draw(m,config,index,count,size){
-  const key=[m.userData.readerId??"cast",config.who,config.resident,config.act,config.dir,config.holder,index,count,size].join('/')
+  const key=[m.userData.readerId??"cast",config.who,config.resident,config.act,config.dir,config.holder,config.royalCrew,config.sodaKid,config.rideView,config.rideStyle,index,count,size].join('/')
   if(m.userData.key===key)return
   m.userData.key=key
   let entry=pool.get(key)
   if(!entry){
    const image=new Image(),texture=new THREE.Texture(image)
    texture.minFilter=THREE.LinearFilter;texture.generateMipmaps=false
-   entry={texture,ready:false,users:0,wait:new Set(),pixels:size*size}
+   entry={texture,phase:index/count,ready:false,users:0,wait:new Set(),pixels:size*size*(config.splitPedal?1.4:1)}
    pixels+=entry.pixels
    image.onload=()=>{
     texture.needsUpdate=true;entry.ready=true
@@ -84,14 +84,15 @@ function startResidents(data){
     const hand=frame.parts.find(l=>l.id===('hand_'+(config.rope>0?'right':'left')))
     entry.grip=new THREE.Vector3(frame.side*hand.x/span,-hand.y/span,0)
    }
-   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(frame.art,[-span/2,-span*.92,span,span].join(' '),size,size))
+   const width=config.splitPedal?560:span
+   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(frame.art+(frame.nearLeg||''),[-span/2,-span*.92,width,span].join(' '),Math.round(size*width/span),size))
   }else pool.delete(key)
   pool.set(key,entry)
   if(entry.ready)show(m,entry)
   else entry.wait.add(m)
   trim()
  }
- window.paintResident=(m,dt,hx,hz,act,rate=1,rope=0)=>{
+ window.paintResident=(m,dt,hx,hz,act,rate=1,rope=0,posePhase=null)=>{
   const u=m.userData,i=u.resident,who=u.castIndex??(u.reader?5+u.reader.body:residents.template(i))
   if(!u.releaseOnRemove){
    u.releaseOnRemove=true
@@ -100,7 +101,7 @@ function startResidents(data){
     m.material.dispose()
    })
   }
-  const bank=data.motions?.[act],config={...defaults,fps:8,...bank?.base,...bank?.players?.[who],...bank?.players?.[data.residentKeys?.[i]],who,resident:i,act,rope,reader:u.reader}
+  const bank=data.motions?.[act],config={...defaults,fps:8,...bank?.base,...bank?.players?.[who],...bank?.players?.[data.residentKeys?.[i]],who,resident:i,act,rope,reader:u.reader,royalCrew:u.royalCrew,sodaKid:u.sodaKid}
   m.getWorldPosition(pos)
   const dx=cam.position.x-pos.x,dz=cam.position.z-pos.z,d=Math.hypot(dx,dz)
   const size=i>=33?.79:({0:2.2,1:2.07,3:2.13,4:2.06,5:1.91,6:2.05,7:2.08,8:1.94,9:2.01})[who]
@@ -116,7 +117,7 @@ function startResidents(data){
    draw(m,config,Math.floor(u.phase*count),count,192)
    return
   }
-  if(!residentInRange(m,d)){release(m);return}
+  if(!residentInRange(m,d)){release(m);const ride=residentRides.get(m);if(ride)ride.visible=false;return}
   if(u.current)m.material.visible=true
   config.dir=dir
   if(rope){
@@ -128,10 +129,28 @@ function startResidents(data){
    config.rope=dir===2||dir===6?1:Math.sign(config.ropeX)
    config.holder=rope
   }
+  if(u.valve){
+   // Reuse the mouse grip cycle at the side nut, with its own cached poses.
+   config.holder='valve'
+   config.rope=dir===1?-1:1
+   config.ropeX=46*Math.abs(Math.sin(dir*Math.PI/4))
+  }
   const length=clips[act]||1
   if(u.act!==act){u.act=act;u.phase=((i??who)*.382)%1}
-  u.phase=rope?ROPE.ph:(u.phase+dt*rate*config.speed/(100*length))%1
-  const count=rope?16:d>32?1:Math.max(1,Math.round(length*(d>16?4:Math.min(config.fps,16))))
+  // A timed action must stay on the prop's beat, even across distance tiers.
+  u.phase=rope?ROPE.ph:posePhase??(u.phase+dt*rate*config.speed/(100*length))%1
+  // Advance the clock but avoid building SVGs and decoding textures for
+  // ordinary street walkers behind the camera. Keep the last pose for turns.
+  if(m.parent===scene&&!rope&&posePhase==null&&!u.inDialogue&&
+     !window.labEditing&&!inkInView(pos.x,pos.y,pos.z))return
+  const count=rope||posePhase!=null?16:d>32?1:Math.max(1,Math.round(length*(d>16?4:Math.min(config.fps,16))))
+  const design=m.parent.userData.design
+  if(design){
+   if(act==='Bicycle'){config.splitPedal=true;m.geometry=pedalGeometry()}
+   config.worldRide=true;config.rideStyle=design.variant
+   config.rideView=riderView(u,dx,dz,dir)
+  }
   draw(m,config,Math.floor(u.phase*count)%count,count,inkResolution(u,size,d))
+  if(design)poseResidentRide(m,act,who,i,u.hx,u.hz,u.current?.phase??u.phase,400)
  }
 }

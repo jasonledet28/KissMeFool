@@ -1,6 +1,6 @@
 // Save the Block. Only completed beats are durable. A procession is always live.
 globalThis.BLOCK_STORY=(()=>{
- const id='chapter.block',N=INTRO.nest,ink='#271f1a',cream='#fff7e4',red='#cf503b',gold='#ffd14f',green='#467969'
+ const id='chapter.block',N=INTRO.nest.tree,ink='#271f1a',cream='#fff7e4',red='#cf503b',gold='#ffd14f',green='#467969'
  const native=Number.isInteger(window.savedBlock)
  let beat=native?window.savedBlock:MH.load('block.chapter',0)
  // Keep legacy 2 (rejoin) and 3 (complete). 4 + a seven-bit location mask preserves earlier partial finds.
@@ -10,7 +10,6 @@ globalThis.BLOCK_STORY=(()=>{
  const reunion=()=>beat===2||beat===BAR
  const platform=()=>INTERIOR.on&&INTERIOR.roomKey==='subway'
  const station=globalThis.SUBWAY_ENTRANCE
- const entrance=station&&[station.x,station.z]
  const local=(x,z)=>[INTERIOR.O.x+x,INTERIOR.O.z+z]
  const throne=local(0,-1.23),stairs=local(10.3,0),boarding=local(2.5,-2.94)
  const onboard=()=>INTERIOR.on&&INTERIOR.roomKey==='royalCar'
@@ -21,7 +20,9 @@ globalThis.BLOCK_STORY=(()=>{
   iris(()=>{
    I.room.group.visible=false
    I.room=roomGet(key);I.roomKey=key;I.room.group.visible=true
-   brake();lookYaw=lookPitch=tiltKey=0
+   I.room.beginShow?.()
+   brake();lookYaw=tiltKey=0
+   lookPitch=key==='royalCar'?.32:0
    Object.assign(P,{x:I.O.x+x,z:I.O.z+z,y:I.O.y+BALL_R,yaw,vy:0,jumping:false,grounded:true})
   })
  }
@@ -31,6 +32,7 @@ globalThis.BLOCK_STORY=(()=>{
  }
  function board(){
   if(!trainCalled()||!INTERIOR.room.boardable||INTERIOR.busy||!P.grounded)return
+  INTERIOR.room.closeWelcome()
   transfer('royalCar',...ROOM_DEFS.royalCar.spawn)
  }
  let preview=null,stage='idle',clock=0,joined=false,ownsBird=false,job=null,goal=null
@@ -47,9 +49,9 @@ globalThis.BLOCK_STORY=(()=>{
  }
  const near=(pt,d)=>MH.near(...pt,d)
  const dist=pt=>Math.hypot(P.x-pt[0],P.z-pt[1])
- // The park storehouse faces east. Keep the inspection, mice and later club
- // entrance aligned with the same threshold, clear of the nest and mural.
- const sx=84+PARK_DX+5.65,sz=N.z-5.45,baseY=surfaceY(sx,sz)
+ // Keep the old pigeon wall's sightline. The building extends behind it,
+ // with its east entrance and construction gate just off the park path.
+ const sx=N.x+2.85,sz=N.z+2.25+2.34-.18,baseY=surfaceY(sx,sz)
  const door=[sx+1.95,sz],dest=[sx+3.72,sz]
  const notice=[sx+1.86,sz+1.585],pigeon=[sx+2.69,sz+.42]
  const shed=new THREE.Group(),boards=new THREE.Group()
@@ -63,26 +65,49 @@ globalThis.BLOCK_STORY=(()=>{
  function wall(...args){return boardPart(shed,...args)}
  function fence(...args){return boardPart(boards,...args)}
  wall('#746c60',0,-.04,0,4.68,.62,2.98)
- wall(ink,0,1.51,0,4.68,2.62,2.98)
- wall('#c27b52',0,1.51,0,4.6,2.54,3.01)
+ wall('#594137',0,1.51,0,4.68,2.59,2.98)
+ wall('#c27b52',0,1.51,0,4.63,2.54,3.01)
  for(let i=0;i<12;i++){
   const y=.31+i*.205
   wall('#a56144',0,y,1.512,4.56,.012,.012)
   for(let j=-4;j<=3;j++)wall('#a56144',j*.56+(i%2)*.28,y+.1,1.512,.012,.2,.012)
  }
- wall(ink,0,2.84,0,4.96,.19,3.33)
- wall('#49635c',0,2.86,0,4.98,.09,3.35)
- wall(ink,0,1.02,1.54,1.39,2.17,.09)
- wall('#45665f',0,.99,1.594,1.24,2.02,.04)
- for(let i=-2;i<=2;i++)wall('#304740',i*.21,1,1.62,.015,1.97,.018)
+ // Brick end walls over the dark structural outline. The north end faces the nest.
+ for(const side of [-1,1])wall('#a56347',side*2.34,1.51,0,.025,2.54,2.93)
+ for(let i=0;i<12;i++){
+  const y=.31+i*.2
+  wall('#94543e',2.355,y,0,.008,.012,2.91)
+  for(let j=-2;j<=2;j++)wall('#94543e',2.355,y+.1,.54*j+(i%2)*.27,.008,.2,.012)
+ }
+ const mural=muralKit.make('flock',2.8,2.8*620/960)
+ mural.name='Storehouse · Pigeon mural'
+ mural.rotation.y=Math.PI/2
+ mural.position.set(2.367,1.48,0)
+ mural.userData.seeFlat=true
+ shed.add(mural)
+ INTRO.mural={mesh:mural,z:sz-mural.position.x}
+ // Warm reveals, a single sash and stone caps like the row houses across the park.
+ const trim='#504136',stone='#f5dfba'
+ wall('#37433e',0,2.84,0,4.96,.145,3.33)
+ wall('#567169',0,2.845,0,4.98,.095,3.35)
+ wall('#303e38',0,1.025,1.54,1.32,2.08,.09)
+ wall('#45665f',0,1.01,1.594,1.24,2.02,.04)
+ for(let i=-2;i<=2;i++)wall('#304740',i*.21,1,1.62,.012,1.97,.018)
  for(const y of [.24,1.72])wall('#749184',0,y,1.64,1.19,.116,.035)
- wall(ink,.41,.92,1.65,.125,.22,.04);wall(gold,.41,.93,1.69,.078,.084,.045)
- wall(ink,1.47,1.51,1.55,1.14,1.13,.095)
- wall(cream,1.47,1.51,1.61,1.05,1.04,.04)
- wall('#91b4b5',1.47,1.51,1.64,.92,.92,.03)
- for(const x of [1.28,1.38])wall(cream,x,1.74,1.66,.026,.23,.014).rotation.z=-.71
- wall(ink,1.47,1.51,1.68,.036,.96,.03);wall(ink,1.47,1.51,1.68,.96,.036,.03)
- wall('#f1ce9e',1.47,.96,1.68,1.26,.12,.2)
+ wall('#303e38',.41,.92,1.65,.113,.18,.04);wall(gold,.41,.93,1.69,.078,.084,.045)
+ const bay=1.45
+ wall(trim,bay,1.46,1.55,.92,1.24,.095)
+ wall('#dfeeec',bay,1.46,1.61,.81,1.14,.04)
+ const sky=new THREE.Shape()
+ sky.moveTo(-.405,.57);sky.lineTo(-.405,-.08);sky.lineTo(.405,.23);sky.lineTo(.405,.57);sky.closePath()
+ const reflection=new THREE.Mesh(new THREE.ShapeGeometry(sky),new THREE.MeshBasicMaterial({color:'#afcccd'}))
+ reflection.position.set(bay,1.46,1.635);shed.add(reflection)
+ for(const x of [1.16,1.26])wall(cream,x,1.72,1.646,.022,.195,.012).rotation.z=-.71
+ wall(trim,bay,1.47,1.65,.84,.049,.03)
+ for(const y of [.86,2.07]){
+  wall(trim,bay,y,1.62,1.055,.124,.18)
+  wall(stone,bay,y,1.64,1.01,.079,.16)
+ }
  for(const s of [-1,1]){
   fence('#204839',s*2.48,.84,0,.09,2.17,3.53)
   for(let j=-2;j<=2;j++)fence(j%2?'#33664e':'#39745a',s*2.535,.83,j*.7,.03,2.1,.68)
@@ -102,13 +127,96 @@ globalThis.BLOCK_STORY=(()=>{
  for(const y of [.24,1.65])fence(ink,-.53,y,1.89,.3,.072,.04)
  fence(ink,.49,.93,1.88,.11,.235,.06);fence(gold,.49,.92,1.93,.066,.083,.04)
  solids.push({x:sx,z:sz,hx:1.62,hz:2.34})
+ // One level stone step. Sink the riser below the low corner of the slope.
+ const step=new THREE.Group(),stepTop=.035,stepWidth=1.68,stepFront=2.16
+ step.name='Storehouse doorstep'
+ shed.add(step)
+ const depth=stepFront-1.5,mid=stepFront-depth/2
+ boardPart(step,trim,0,stepTop-.16,mid,stepWidth,.32,depth)
+ boardPart(step,'#ae9171',0,stepTop-.18,mid+.009,stepWidth-.056,.27,depth)
+ boardPart(step,'#e1ca9e',0,stepTop-.017,mid,stepWidth-.05,.035,depth-.045)
+ function stepAt(x,z){
+  return step.visible&&x>=sx+1.5&&x<=sx+stepFront&&Math.abs(z-sz)<=stepWidth/2?baseY+stepTop:null
+ }
  const barrier={x:sx,z:sz,hx:1.84,hz:2.55}
+ // Open timber protection for the nest tree, separate from the treehouse.
+ // Parent it to the hoarding so previews, restores and the finale agree.
+ const treeBarrier={x:N.x,z:N.z,hx:.81,hz:.81}
+ function protectNest(){
+  const canvas=document.createElement('canvas')
+  canvas.width=512;canvas.height=512
+  const c=canvas.getContext('2d')
+  c.lineCap='round'
+  // A small atlas of cut pine, weathered boards, posts and end grain.
+  const wood=['#d69c71','#bc865e','#98654c','#d5ad75','#80533c']
+  for(let i=0;i<wood.length;i++){
+   c.save();c.translate(0,100*i)
+   c.fillStyle='#513728';c.fillRect(0,0,512,100)
+   c.fillStyle=wood[i];c.fillRect(5,9,502,82)
+   c.fillStyle='#ffe0a878';c.fillRect(6,10,500,6)
+   c.fillStyle='#512f233b';c.fillRect(6,81,500,10)
+   c.strokeStyle='#62392087';c.lineWidth=4
+   const knot=112+77*i
+   for(let j=0;j<3;j++){
+    const x=54+147*j,y=24+19*((i+j)%3)
+    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+42,y-9,x+96,y+1);c.stroke()
+   }
+   c.beginPath();c.ellipse(knot,52,17,10,-.12,0,Math.PI*2);c.stroke()
+   c.fillStyle='#75482c';c.fillRect(knot-6,49,12,6)
+   if(i<3)for(const x of [31,481]){
+    c.fillStyle='#47382f';c.beginPath();c.arc(x,49,8,0,Math.PI*2);c.fill()
+    c.fillStyle='#e3c391';c.fillRect(x-4,44,7,4)
+   }
+   c.restore()
+  }
+  const atlas=new THREE.CanvasTexture(canvas)
+  atlas.anisotropy=4
+  const positions=[],uv=[],indices=[],p=unitBox.attributes.position,t=unitBox.attributes.uv
+  // Local +X follows the length of each timber. Pack the guard in one mesh.
+  function timber(x,y,z,length,height,depth,yaw,angle,tile){
+   const offset=positions.length/3,co=Math.cos(angle),si=Math.sin(angle)
+   for(let i=0;i<p.count;i++){
+    const a=p.getX(i)*length,b=p.getY(i)*height,d=p.getZ(i)*depth
+    const u=a*co-b*si,v=a*si+b*co
+    positions.push(x+u*Math.cos(yaw)+d*Math.sin(yaw),y+v,z-u*Math.sin(yaw)+d*Math.cos(yaw))
+    const row=i<8?4:tile
+    uv.push((2+508*t.getX(i))/512,1-(row*100+2+96*(1-t.getY(i)))/512)
+   }
+   for(const j of unitBox.index.array)indices.push(offset+j)
+  }
+  const h=.69,ground=surfaceY(N.x,N.z)
+  for(const x of [-h,h])for(const z of [-h,h]){
+   const foot=surfaceY(N.x+x,N.z+z)-ground-.12
+   timber(x,(1.35+foot)/2,z,1.35-foot,.122,.122,0,Math.PI/2,3)
+  }
+  for(let side=0;side<4;side++){
+   const yaw=side*Math.PI/2,dx=Math.sin(yaw),dz=Math.cos(yaw)
+   const rail=(y,angle,tile,r=.774)=>timber(dx*r,y,dz*r,1.56/Math.cos(angle),.155,.058,yaw,angle,tile)
+   rail(.27,.013*(side-1),side%3)
+   rail(.79,-.012*(side%2),1+side%2)
+   rail(1.29,0,side%2?2:0)
+   if(side%2===0)rail(.53,side?-.236:.236,side?2:0,.602)
+  }
+  const geo=new THREE.BufferGeometry()
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices)
+  const guard=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:atlas}))
+  guard.name='Pigeon nest · timber guard'
+  // The storehouse faces east, while the rails follow the park axes.
+  guard.position.set(sz-N.z,ground-baseY,N.x-sx);guard.rotation.y=-Math.PI/2
+  boards.add(guard)
+ }
  boards.visible=false
  function construction(on){
   if(on===boards.visible)return
   boards.visible=on
-  if(on)movers.push(barrier)
-  else {const i=movers.indexOf(barrier);if(i>=0)movers.splice(i,1)}
+  step.visible=!on
+  if(on){
+   if(!boards.getObjectByName('Pigeon nest · timber guard'))protectNest()
+   movers.push(barrier,treeBarrier)
+  }else for(const item of [barrier,treeBarrier]){
+   const i=movers.indexOf(item);if(i>=0)movers.splice(i,1)
+  }
  }
  const gate=[CEM_CX-2.8,CEM_Z]
  const kingHome=clear(gate[0],gate[1]-1.15),start=clear(kingHome[0],kingHome[1]-1.45)
@@ -203,27 +311,22 @@ globalThis.BLOCK_STORY=(()=>{
   label('THANK YOU!',146,167,35,green)
  },{billboard:false,y:baseY+.61,px:380})
  victory.rotation.y=Math.PI/2
- const dirt=piles.map(pt=>card(pt,.62,.54,140,122,(g,path)=>{
-  path('M15 111Q2 94 28 83Q14 66 49 55Q43 41 66 36Q84 31 72 18Q111 27 99 59Q125 66 115 84Q142 102 122 112Q72 121 15 111Z','#915438',6)
-  path('M28 83Q67 96 103 81M48 55Q69 65 98 57',null,4)
-  g.strokeStyle='#d09764';path('M35 72L45 68M62 47L73 44M23 101L32 99',null,4)
-  g.strokeStyle='#638438';path('M27 48C46 36 13 31 28 16M113 43Q128 30 117 15',null,5)
- }))
+ const dirt=piles.map(([x,z])=>WEATHER.pile(x,z,.48))
  // Stable bit order, independent of the player's route.
  const dive=dumpsterDive(),required=5
  // Keep each pickup round a corner. A shop's service door faces east.
  const sites=[
-  ['the pizza place',1,2.3,'PIZZA','Moldy mozzarella','pizza','#b65840'],
-  ['the bodega',2,5.1,'BODEGA','Funky cheddar','can','#408579'],
-  ['the deli',3,-5.1,'DELI','Smelly Swiss','bagel','#b77638'],
-  ['the bookshop',0,2.3,'BOOKS','Fuzzy string cheese','bag','#597e97'],
-  ['the record store',1,-2.3,'RECORDS','Ripe nacho cheese','cup','#ca7044'],
-  ['the gallery',3,2.3,'GALLERY','Briny feta','paper','#4d9397'],
-  ['the barbershop',0,-2.3,'BARBER','Sweaty Gouda','bag','#93954f']
- ].map(([name,lane,offset,tag,flavor,scrap,color],index)=>{
+  ['the pizza place',1,2.3,'PIZZA','Moldy mozzarella','pizza'],
+  ['the bodega',2,5.1,'BODEGA','Funky cheddar','can'],
+  ['the deli',3,-5.1,'DELI','Smelly Swiss','bagel'],
+  ['the bookshop',0,2.3,'BOOKS','Fuzzy string cheese','bag'],
+  ['the record store',1,-2.3,'RECORDS','Ripe nacho cheese','cup'],
+  ['the gallery',3,2.3,'GALLERY','Briny feta','paper'],
+  ['the barbershop',0,-2.3,'BARBER','Sweaty Gouda','bag']
+ ].map(([name,lane,offset,tag,flavor,scrap],index)=>{
   const {z}=serviceLanes[lane],pt=[shopRear+.82,z+offset]
   const entry=[AVE[0]+SW_OFF_A,z],turn=[shopRear+2.65,z]
-  const site={index,pt,entry,turn,name,tag,flavor,scrap,color,yaw:Math.PI/2,bit:1<<index}
+  const site={index,pt,entry,turn,name,tag,flavor,scrap,yaw:Math.PI/2,bit:1<<index}
   const m=site.m=dive.build(site)
   m.rotation.y=site.yaw
   m.position.set(pt[0],surfaceY(...pt),pt[1])
@@ -267,6 +370,7 @@ globalThis.BLOCK_STORY=(()=>{
   g.strokeStyle='#e7ffd1';g.lineWidth=3;g.stroke()
  },1.65,1.65,...dest,0,{lift:.12})
  ring.visible=false
+ const pigeonCue={obj:INTRO.B.m,key:'notice',off:.85,onSelect:plan}
  const signCue={obj:sign,key:'notice',off:1.45,onSelect:plan}
  const ratCue={obj:king.rig.body,key:'king',off:1.61,onSelect:audience}
  function callout(){
@@ -279,15 +383,62 @@ globalThis.BLOCK_STORY=(()=>{
   if(!available()||!P.grounded||talk!==null||INTRO.ui.box.style.display==='block'||P2.running||BLOOM.active()||LEND.active()||MISSIONS.active&&!busy())return null
   if(stage==='seek'&&collecting()){
    const c=closest()
-   if(c.m.visible&&(c.relocated||P.x>shopRear+.5)&&near(c.pt,3.25))return c.cue
+   if(c.m.visible&&(c.relocated||P.x>shopRear+.5)&&near(c.pt,2.27+c.collider.hz))return c.cue
   }
+  if(stage==='idle'&&!beat&&!boards.visible&&ownsBird&&near(pigeon,3.45))return pigeonCue
   if(stage==='idle'&&beat!==3&&near(notice,3.45)&&sign.visible)return signCue
   if(stage==='seek'&&reunion()&&near(kingHome,3.15)&&king.rig.body.visible)return ratCue
   return null
  }
+ // Local listeners only. Never borrow the roaming birds' animation textures.
+ let listeners=null,briefing=0
+ function noticeBirds(show){
+  if(!show){if(listeners)listeners.visible=false;return}
+  if(!listeners){
+   listeners=new THREE.Group()
+   listeners.name='Fry Guys · Bird meeting'
+   scene.add(listeners)
+   for(const [k,dx,dz] of [[2,.16,1.01],[6,-.13,.53],[18,.02,-.57],[4,.31,-1.06]]){
+    const cv=document.createElement('canvas');cv.width=cv.height=256
+    const tex=new THREE.CanvasTexture(cv)
+    tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter
+    const m=new THREE.Mesh(skGeo.bird,skMat(tex))
+    m.position.set(pigeon[0]+dx,surfaceY(pigeon[0]+dx,pigeon[1]+dz),pigeon[1]+dz)
+    m.scale.setScalar(BIRD_RIGS[k].H*(window.labRig.birdScale||.85))
+    m.userData={k,dx,dz};listeners.add(m)
+   }
+  }
+  listeners.visible=true
+  for(const m of listeners.children){
+   const {k,dx,dz}=m.userData,t=clock+k*.77
+   faceCamera(m)
+   const frame=Math.floor(t*15)
+   if(m.userData.drawn===frame)continue
+   m.userData.drawn=frame
+   // Listen to Pigeon, occasionally glancing round at the player.
+   const glance=t%(4+k*.07)<.95
+   const x=glance?P.x-m.position.x:-dx,z=glance?P.z-m.position.z:-dz
+   const view=window.labRig.actorView(m.userData,x,z,cam.position.x-m.position.x,cam.position.z-m.position.z)
+   const nod=Math.max(0,Math.sin(t*(1.7+.03*k)))**8
+   const tex=m.material.map
+   window.labRig.drawBird(tex.image,k,view,{bodyY:1.3*Math.sin(t*3),headY:2*nod,tilt:.08*Math.sin(t*1.7),
+    blink:t%3.4<.13,dip:.21*nod,liftL:0,liftR:0,step:0,flight:0,wingL:0,wingR:0})
+   tex.needsUpdate=true
+  }
+ }
+ function briefingCamera(dt){
+  briefing=clamp(briefing+(stage==='plan'?1:-1)*dt/.48,0,1)
+  if(!briefing||INTERIOR.on)return
+  const f=briefing*briefing*(3-2*briefing)
+  const old=cam.quaternion.clone(),eye=cam.position.clone()
+  const distance=Math.max(3.55,2.15/Math.max(.32,cam.aspect*Math.tan(cam.fov*Math.PI/360)))
+  cam.position.set(pigeon[0]+distance,baseY+1.5,sz+.73)
+  cam.lookAt(pigeon[0],baseY+.37,sz+.73)
+  cam.position.lerp(eye,1-f);cam.quaternion.slerp(old,1-f)
+ }
  function guide(pt){
   if(!ownsBird){if(INTRO.B.guide)return;ownsBird=true}
-  INTRO.B.guide=true
+  INTRO.B.guide=true;INTRO.B.m.visible=true
   Object.assign(INTRO.bird,{x:pt[0],z:pt[1],y:surfaceY(...pt),tx:null,fly:false})
  }
  function freeBird(){
@@ -295,8 +446,82 @@ globalThis.BLOCK_STORY=(()=>{
   INTRO.B.guide=false;INTRO.bird.speaking=false;ownsBird=false
  }
  function squeak(){gameSound.hit('mice')}
+ // Day 1 is the first morning. Keep an unanswered call pending across rooms and saves.
+ let answered=MH.load('block.call',false),ringing=false,connected=false,ringAge=0,elapsed=0
+ const invited=()=>!!(preview||beat||answered)
+ const answer=document.createElement('button')
+ answer.id='answerPigeon'
+ answer.innerHTML='<span>Pigeon</span><b>Answer</b>'
+ answer.setAttribute('aria-label','Answer incoming call from Pigeon')
+ mapBox.appendChild(answer)
+ const phone=document.createElement('dialog')
+ phone.id='faceTime'
+ phone.setAttribute('aria-label','Close To My Face Time with Pigeon')
+ phone.innerHTML='<div class="watch"><div class="screen"><canvas width="640" height="640"></canvas><strong>Close To My Face Time</strong><i>!</i><i>!</i><i>!</i><b>COME NOW!!!</b><button>On my way!</button></div></div>'
+ document.body.appendChild(phone)
+ const watch=phone.querySelector('.watch'),face=phone.querySelector('canvas')
+ const frame=document.getElementById('watchFrame').cloneNode(true)
+ frame.removeAttribute('id');watch.prepend(frame)
+ const callCanvas=document.createElement('canvas')
+ callCanvas.width=callCanvas.height=640
+ function panic(){
+  const t=elapsed,bob=Math.sin(15*t),flap=Math.sin(23*t),beatTime=t%2.6
+  const syllable=beatTime<.39?beatTime:beatTime-.39
+  window.labRig.drawBird(callCanvas,0,0,{alert:1,dip:0,bodyY:bob,headY:bob*1.4,tilt:.14*Math.sin(9*t),
+   blink:beatTime>1.8&&beatTime<1.91,mouth:(beatTime<.31||beatTime>.39&&beatTime<1.02) ? .88+.12*flap : 0,
+   syllable,crownLift:3-3*bob,crownTilt:.13*flap,wingL:.66+.34*flap,wingR:.68+.32*Math.sin(23*t+.5),
+   step:0,liftL:0,liftR:0,flight:0})
+  const g=face.getContext('2d')
+  g.fillStyle='#93c7bd';g.fillRect(0,0,640,640)
+  g.drawImage(callCanvas,158,215,324,324,0,0,640,640)
+ }
+ function quiet(){
+  if(!ringing)return
+  ringing=false;mapBox.classList.remove('incoming')
+  globalThis.gameSound?.stopRing()
+  navigator.vibrate?.(0)
+ }
+ function finishCall(commit){
+  quiet();ringAge=0
+  if(!connected)return
+  connected=false;phone.close();brake()
+  if(commit){answered=true;MH.save('block.call',true);MH.toast('Meet Pigeon at the ! by the treehouse.')}
+ }
+ answer.onclick=e=>{
+  e.stopPropagation()
+  if(!ringing)return
+  quiet();brake();connected=true;elapsed=0
+  phone.showModal();panic()
+  const a=mapBox.getBoundingClientRect(),b=watch.getBoundingClientRect()
+  watch.animate?.([{transform:'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) scale('+a.width/b.width+')'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.18,.8,.26,1)'})
+ }
+ phone.querySelector('button').onclick=()=>finishCall(true)
+ phone.oncancel=e=>{e.preventDefault();finishCall(true)}
+ function callFrame(dt){
+  if(connected){
+   if(!outdoors()||preview||venue.testing){finishCall(false);return}
+   elapsed+=dt;panic();return
+  }
+  if(invited()||venue.testing||!DAY.started||DAY.day<4||DAY.asleep||DAY.WR.on||!available()||
+     MISSIONS.active||P2.running||BLOOM.active()||LEND.active()||talk!==null||document.hidden||
+     INTRO.ui.box.style.display==='block'||tasksPanel.style.display==='block'||mapBox.classList.contains('big')||invBigEl.open){
+   quiet();return
+  }
+  if(!ringing){
+   if(!P.grounded)return
+   ringing=true;mapBox.classList.add('incoming')
+  }
+  // Leave Answer on the watch after three double rings.
+  const pulse=Math.floor(ringAge/2.7)
+  ringAge+=dt
+  if(pulse<3&&(ringAge===0||pulse!==Math.floor(ringAge/2.7))){
+   globalThis.gameSound?.ring()
+   navigator.vibrate?.([135,95,135])
+  }
+ }
  function plan(){
-  if(callout()!==signCue)return
+  const cue=callout()
+  if(cue!==pigeonCue&&cue!==signCue)return
   missionStart(id)
  }
  function startChapter(){
@@ -306,18 +531,31 @@ globalThis.BLOCK_STORY=(()=>{
    save(1);P2.running=false;seek()
   },{},null,missionStop)
  }
+ let directions=false,wasReceiving=false
+ const receiving=()=>trainCalled()&&!INTERIOR.room.boardable
+ function showDirections(on){
+  directions=on
+  missionHud(on?'Save the Block':null,'')
+  if(on){
+   const close=mHud.querySelector('.x')
+   close.title='Hide directions';close.onclick=e=>{e.stopPropagation();showDirections(false)}
+  }
+ }
  function seek(){
-  stage='seek';freeBird()
-  missionHud('Save the Block','')
+  stage='seek';noticeBirds(false);freeBird()
+  showDirections(directions)
   updateSeek()
  }
  function aim(pt,text){
   goal=pt;MISSIONS.target=pt
+  if(!directions)return
   const label=mHud.querySelector('.t')
   if(label&&label.textContent!==text)MH.hud(text)
  }
  const parkExit=[PARK_X0+1,GZ1+SW_OFF_S],cemTurn=[gate[0],GZ1+SW_OFF_S]
  function updateSeek(){
+  const current=globalThis.SUBWAY_ENTRANCE
+  const entrance=current&&[current.x,current.z]
   if(onboard()){
    if(beat===1)aim(throne,'Talk to the Rat King')
    else aim(local(0,1.75),'Step back onto the platform')
@@ -329,7 +567,7 @@ globalThis.BLOCK_STORY=(()=>{
    return
   }
   if(reunion()){
-   if(platform())aim(stairs,'Take the stairs up to Carroll St')
+   if(platform())aim(stairs,'Take the stairs up to the street')
    else if(P.x>PARK_X0-1&&P.z<GZ1-2)aim(parkExit,'Head south to Green-Wood Cemetery')
    else if(P.x<AVE[1]-SW_OFF_A-2&&P.z<GZ0+6)aim([AVE[1]-SW_OFF_A,GZ0+SW_OFF_S],'Follow Carroll St east to 8th Ave')
    else if(P.x<gate[0]-4&&P.z<GZ1-1)aim([AVE[1]-SW_OFF_A,GZ1+SW_OFF_S],'Take 8th Ave south to 3rd Street')
@@ -343,7 +581,7 @@ globalThis.BLOCK_STORY=(()=>{
    if(platform())aim(stairs,'Go upstairs to search Brooklyn’s dumpsters')
    else{
     const c=closest()
-    if(entrance&&dist(entrance)<10)aim([AVE[0]+SW_OFF_A,GZ0+SW_OFF_S],'Head west on Carroll St to 7th Ave')
+    if(entrance&&Math.abs(entrance[1]-GZ0)<5&&dist(entrance)<10)aim([AVE[0]+SW_OFF_A,GZ0+SW_OFF_S],'Head west on Carroll St to 7th Ave')
     else{
      const inLane=Math.abs(P.z-c.entry[1])<1.2&&P.x>c.entry[0]-.8
      const inYard=P.x>=shopRear+1.45&&Math.abs(P.z-c.entry[1])<8
@@ -360,9 +598,7 @@ globalThis.BLOCK_STORY=(()=>{
    return
   }
   if(!platform()){
-   if(P.x>PARK_X0-2&&P.z>GZ0+6)aim([PARK_X0+1,GZ0+SW_OFF_S],'Head north to Carroll St')
-   else if(P.x>AVE[2]-SW_OFF_A&&P.z>GZ0+6)aim([AVE[2]-SW_OFF_A,GZ0+SW_OFF_S],'Head north to Carroll St')
-   else aim(entrance,'Go downstairs at Carroll St subway')
+   aim(entrance,entrance?'Go downstairs at the subway':'No subway entrance on this map')
    return
   }
   if(beat===1){
@@ -392,12 +628,14 @@ globalThis.BLOCK_STORY=(()=>{
   stage='hop'
  }
  function stop(){
+  directions=false
+  if(platform())INTERIOR.room.closeWelcome()
   if(joined)LEND.returnGuest()
   king.speaking=false
   dive.close();for(const c of sites)showBin(c,false)
   if(stage==='subwayTalk'||stage==='plan'||stage==='inspection'||stage==='thanks')INTRO.ui.hush()
   if(stage!=='idle')P2.running=false
-  freeBird();joined=false;stage='idle';goal=null;MISSIONS.target=null
+  noticeBirds(false);freeBird();joined=false;stage='idle';goal=null;MISSIONS.target=null
   king.rig.body.visible=false;ring.visible=false;clearCrowd()
   if(preview){
    const back=preview;preview=null;beat=back.beat;MISSIONS.byId[id].state=back.state
@@ -411,8 +649,30 @@ globalThis.BLOCK_STORY=(()=>{
    restore()
   }
  }
- function reset(){venue.reset();if(busy())missionStop();else if(preview)stop();save(0)}
- missionRegister({id,title:'Save the Block',start:startChapter,stop})
+ function reset(){finishCall(false);answered=false;MH.save("block.call",false);venue.reset();if(busy())missionStop();else if(preview)stop();save(0)}
+ function watchSteps(add){
+  const done=[],task=(next,short)=>add('Save the Block',next,done,short)
+  if(!beat)return task('Talk to Pigeon','Talk to Pigeon')
+  const meet='Meet the Rat King'
+  if(beat===1){
+   if(!WEATHER.dirty()&&!onboard())return task('Step in dog poop','Get stinky\nshoes')
+   done.push('Get stinky shoes')
+   if(!platform()&&!onboard())return task('Go to the subway','Go to the\nsubway')
+   done.push('Reach the subway')
+   if(!onboard())return task('Board the Royal Express','Board the\ntrain')
+   return task(meet,'Meet the\nRat King')
+  }
+  done.push(meet)
+  if(collecting()){
+   const n=sites.length-remaining().length
+   return task('Find the cheese · '+n+'/5','Find cheese\n'+n+'/5')
+  }
+  if(beat===BAR)done.push('Find the cheese')
+  if(stage==='gather')return task('Open the manholes · '+job.count+'/4','Open covers\n'+job.count+'/4')
+  if(stage==='march'){done.push('Open the manholes');return task('Lead the mice to the tree','Lead the mice')}
+  if(reunion())return task('Meet the King at Green-Wood','Meet the King')
+ }
+ missionRegister({id,title:'Save the Block',available:invited,start:startChapter,stop,watchSteps})
  const mice=[],trail=[]
  // One release per cover per live procession. The cemetery opens the hunt.
  const covers=[
@@ -452,10 +712,12 @@ globalThis.BLOCK_STORY=(()=>{
   <path d="M77 51L85 64M84 47L92 60" stroke="#ffd444" stroke-width="4"/></svg>`
  function showTools(el){
   const tools=globalThis.beachStudio?.tools()||[]
+  if(globalThis.LEND?.teamPass())tools.push(['<svg viewBox="0 0 100 86" stroke="#271f19" stroke-width="4" stroke-linecap="round"><g transform="rotate(-9 50 43)"><rect x="5" y="15" width="90" height="56" rx="8" fill="#ffcc43"/><path d="M7 30H93" stroke-width="10"/><circle cx="29" cy="50" r="13" fill="#ed8657"/><path d="M16 50H42M29 37V63M54 46H81M54 56H70"/></g></svg>','Team subway pass',()=>MH.toast('Team pass · Destination to be announced')])
   if(ownsBar())tools.unshift([barArt,'Crowbar'])
   if(!tools.length){el.innerHTML='<strong>Tools</strong><small>No tools yet</small>';return}
   const row=document.createElement('div')
   row.style.cssText='display:flex;align-items:center;width:88%;height:72%'
+  if(tools.length>4)row.style.cssText+=';display:grid;grid-template-columns:repeat('+Math.ceil(tools.length/2)+',minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:84%;width:96%'
   for(const [art,name,use] of tools){
    const item=document.createElement(use?'button':'div')
    item.style.cssText='flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center'
@@ -596,6 +858,7 @@ globalThis.BLOCK_STORY=(()=>{
   }
  }
  function march(skip=false){
+  if(!skip)window.openGreenWood?.()
   stage=skip?'march':'gather'
   goal=MISSIONS.target=skip?dest:covers[0].pt
   P.yaw=skip?0:Math.atan2(P.x-gate[0],P.z-gate[1])
@@ -781,32 +1044,47 @@ globalThis.BLOCK_STORY=(()=>{
  }
  MH.onStep(dt=>{
   clock+=dt
+  callFrame(dt)
   const active=busy(),show=!venue.testing&&(available()||active)
-  construction(!venue.testing&&beat!==3&&(beat!==0||!!show))
+  // Unlocking free play only brings Pigeon out. Construction starts with the
+  // chapter, stays up across saved objectives and clears after inspection.
+  construction(!venue.testing&&beat!==3&&!!(preview||stage==='plan'||(beat&&INTRO.stage==='done')))
   sign.visible=boards.visible&&!INTERIOR.on
   victory.visible=!venue.testing&&beat===3&&!INTERIOR.on
-  if(stage==='plan'||stage==='idle'&&show&&!MISSIONS.active&&!P2.running&&beat===0&&near(notice,14))guide(pigeon)
+  if(stage==='plan'||stage==='idle'&&show&&invited()&&!MISSIONS.active&&!P2.running&&beat===0&&near(notice,14))guide(pigeon)
   else if(stage!=='thanks')freeBird()
+  noticeBirds(ownsBird&&!INTERIOR.on&&(stage==='plan'||stage==='idle'&&!beat))
   if(ownsBird)INTRO.bird.speaking=INTRO.ui.box.style.display==='block'&&INTRO.ui.box.querySelector('b')?.textContent==='Pigeon'
   const seeking=active&&stage==='seek'&&!joined
   for(let i=0;i<dirt.length;i++){
    dirt[i].visible=seeking&&beat===1&&!INTERIOR.on&&!WEATHER.dirty()
-   if(dirt[i].visible&&near(piles[i],.46)&&P.grounded){
-    dirt[i].visible=false;WEATHER.soil(0);MH.toast('Phew! Now the King will see you.')
+   if(dirt[i].visible)WEATHER.idlePile(dirt[i])
+   if(dirt[i].visible&&WEATHER.stepIn(dirt[i])){
+    dirt[i].visible=false;MH.toast('Phew! Now the King will see you.')
    }
   }
   for(const c of sites){
    showBin(c,(seeking||stage==='search')&&!INTERIOR.on&&collecting()&&!((beat-4)&c.bit))
    if(c.m.visible)dive.wisp(c.m,clock+c.index)
   }
+  const holding=receiving()
+  if(holding||wasReceiving)brake()
+  wasReceiving=holding
+  if(holding){
+   lookYaw=tiltKey=0;lookPitch=.29
+   P.yaw=0
+  }
   if(seeking)updateSeek()
   if(stage==='seek'&&reunion()) covers[0].base.visible=covers[0].lid.visible=!INTERIOR.on
   if(!joined){
-   const inside=onboard()&&beat===1&&WEATHER.dirty()&&(seeking||stage==='subwayTalk')
+   // Advancing the quest clears the talk prompt, not the seated cast.
+   const inside=onboard()
    const parent=inside?INTERIOR.scene:scene
    if(king.rig.body.parent!==parent)parent.add(king.rig.body)
    king.home=inside?throne:kingHome
-   king.floorY=inside?INTERIOR.O.y:undefined
+   // The original drawing stands on the throne footrest, with the seat behind his shorts.
+   king.floorY=inside?INTERIOR.O.y+INTERIOR.room.footrest:undefined
+   if(inside)INTERIOR.room.attendants(dt,king.speaking)
    if(inside||seeking&&reunion()&&!INTERIOR.on&&near(kingHome,35))LEND.paintGuest(king)
    else king.rig.body.visible=false
   }
@@ -827,32 +1105,40 @@ globalThis.BLOCK_STORY=(()=>{
    for(const c of remaining())drawMapMark({x:c.pt[0],z:c.pt[1],icon:'cheese',label:c.tag})
    return
   }
-  const pt=goal||(available()&&beat!==3&&!MISSIONS.active?notice:null)
-  if(pt&&!INTERIOR.on)drawMapMark({x:pt[0],z:pt[1],icon:'bag',label:'Save the Block'})
+  const pt=goal||(invited()&&available()&&beat!==3&&!MISSIONS.active?(boards.visible?notice:pigeon):null)
+  if(pt&&!INTERIOR.on)drawMapMark({x:pt[0],z:pt[1],icon:!beat&&!busy()?'help':'objective',label:'Save the Block',actor:!boards.visible&&ownsBird?pigeonCue.obj:null,height:pigeonCue.off,near:3.45})
  }
  function facePoint(pt,d=2.25,yaw=0){
   const q=clear(pt[0]+Math.sin(yaw)*d,pt[1]+Math.cos(yaw)*d)
   jumpTo(q,Math.atan2(q[0]-pt[0],q[1]-pt[1]))
  }
- function test(skip,cheese=false,royal=false){
+ function test(skip,cheese=false,royal=false,step){
   if(!outdoors()||P2.running||MISSIONS.active||P2.deliveryOn()||P2.stage==='test'||BLOOM.active()||talk!==null||WARDROBE.ride||WARDROBE.sheet){
    MH.toast('Return to the shoes outside first.');return
   }
   preview={pt:[P.x,P.z],yaw:P.yaw,look:lookYaw,pitch:lookPitch,beat,dirty:WEATHER.shoeIndex(),intro:INTRO.stage!=='done',state:MISSIONS.byId[id].state}
   if(preview.intro)INTRO.pauseForTest()
   beat=royal?1:cheese?4:skip?2:0;brake();WEATHER.soil(skip?0:-1)
-  if(cheese||royal){missionStart(id);shortcut()}else if(skip){jumpTo(start,king.yaw);missionStart(id)}else facePoint(notice,3.12,Math.PI/2)
+  if(step==='shoes'||step==='subway'){
+   beat=1;missionStart(id)
+   if(step==='shoes')shortcut()
+   else if(globalThis.SUBWAY_ENTRANCE)facePoint([SUBWAY_ENTRANCE.x,SUBWAY_ENTRANCE.z],1.2*SUBWAY_ENTRANCE.scale+.8,Math.atan2(SUBWAY_ENTRANCE.nx,SUBWAY_ENTRANCE.nz))
+  }else if(['king','covers','march'].includes(step)){
+   beat=BAR;jumpTo(start,king.yaw);missionStart(id)
+   if(step!=='king'){march(step==='march');if(step==='covers')shortcut()}
+  }else if(cheese||royal){missionStart(id);shortcut()}else if(skip){jumpTo(start,king.yaw);missionStart(id)}else facePoint(notice,3.12,Math.PI/2)
  }
  function shortcut(){
+  const station=globalThis.SUBWAY_ENTRANCE
   if(stage==='seek'){
-   if(INTERIOR.busy)return
+   if(INTERIOR.busy||receiving())return
    if(INTERIOR.on){
     if(!platform()||beat!==1||!WEATHER.dirty()){leaveRoom();return}
     jumpTo(boarding,0);P.y=INTERIOR.O.y+BALL_R
-   }else if(collecting()){const c=closest();jumpTo(c.relocated?[c.pt[0]+1.8,c.pt[1]]:c.entry,-Math.PI/2)}
+   }else if(collecting()){const c=closest();jumpTo(c.relocated?[c.pt[0]+c.collider.hx+1.24,c.pt[1]]:c.entry,-Math.PI/2)}
    else if(reunion())jumpTo(start,king.yaw)
    else if(beat===1&&!WEATHER.dirty())facePoint(piles[0],1.24)
-   else if(station)enterRoom('subway',{x:station.x+station.nx*1.3,z:station.z+station.nz*1.3,yaw:Math.atan2(station.nx,station.nz),pitch:.25})
+   else if(station)enterRoom('subway',{x:station.x+station.nx*(1.2*station.scale+.66),z:station.z+station.nz*(1.2*station.scale+.66),yaw:Math.atan2(-station.nx,-station.nz),pitch:.25})
   }else if(stage==='gather'){
    if(!job.open){
     const [x,z]=nextCover().pt
@@ -885,8 +1171,11 @@ globalThis.BLOCK_STORY=(()=>{
   }
   row.style.flexWrap='wrap'
   add('span',preview?'Chapter test':busy()?'In progress':beat===BAR?'Rejoin the King':['Pigeon’s tree','Find the King','Rejoin the King','Tree saved'][beat]||'Find the cheese',row)
+  if(stage==='seek'&&!receiving())action(directions?'Hide directions':'Show directions',()=>{
+   showDirections(!directions);updateSeek()
+  })
   if(preview){
-   if(['seek','gather','march'].includes(stage)){
+   if(['seek','gather','march'].includes(stage)&&!receiving()){
     const label=stage==='march'?'Near inspection':stage==='gather'?'Next manhole':
      onboard()?'To platform':INTERIOR.on?(!platform()||beat!==1||!WEATHER.dirty()?'Outside':'To train'):
      collecting()?'Next dumpster':reunion()?'To gate':beat===1&&!WEATHER.dirty()?'To poop':'To subway'
@@ -901,5 +1190,5 @@ globalThis.BLOCK_STORY=(()=>{
   if(!preview&&!busy())venue.tasks(panel,add)
   return !!preview||busy()
  }
- return {dumpsters:sites,buildDumpster:dive.build,tasks,callout,reset,showTools,get hasCrowbar(){return ownsBar()},disembark,get trainCalled(){return trainCalled()},accept,march,lead,inspect,camera,thanks,trafficGap,react,get marching(){return stage==='march'||stage==='gather'},get locked(){return venue.locked||slide.open||stage==='search'||stage==='plan'||stage==='subwayTalk'},get testing(){return venue.testing||!!preview}}
+ return {briefingCamera,stepAt,playChapter:(n,step)=>n===2?venue.test(false,step):test(!!step&&step!=='shoes',step==='cheese',step==='royal',step),dumpsters:sites,buildDumpster:dive.build,tasks,callout,reset,showTools,get hasCrowbar(){return ownsBar()},disembark,get trainCalled(){return trainCalled()},accept,march,lead,inspect,camera,thanks,trafficGap,react,get marching(){return stage==='march'||stage==='gather'},get onCall(){return connected},get locked(){return connected||receiving()||venue.locked||slide.open||stage==='search'||stage==='plan'||stage==='subwayTalk'},get testing(){return venue.testing||!!preview}}
 })()

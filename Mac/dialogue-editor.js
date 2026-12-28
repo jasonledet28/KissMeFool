@@ -34,16 +34,40 @@ const dialogueStudio=(()=>{
   if(archive.length)result.push(`<details><summary>Archived dialogue</summary>${archive.join('')}</details>`)
   return result.join('')||'<p>No matching dialogue</p>'
  }
+ function glyph(key){
+  if(key==='none')return '<span class=dlGlyph aria-hidden=true>∅</span>'
+  const paths=pigeonInk[key]
+  if(paths)return '<svg class=dlGlyph aria-hidden=true viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">'+paths.map(([d,f,w=6.5,s='#241f1a'])=>
+   '<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+s+'" stroke-width="'+w+'"/>').join('')+'</svg>'
+  const [x,y,w,h]=pigeonAtlas.parts['k_em_'+key].uv
+  return '<svg class=dlGlyph aria-hidden=true viewBox="0 0 '+w+' '+h+'"><svg width="'+w+'" height="'+h+'" overflow="hidden"><image x="-'+x+'" y="-'+y+'" width="270" height="130" href="'+pigeonSheet+'"/></svg></svg>'
+ }
+ function picker(r){
+  if(!r.icon)return ''
+  const option=(key,label,art)=>'<button type=button data-reaction="'+key+'" aria-pressed="'+(r.choice===key)+'" aria-label="'+label+'" title="'+label+'">'+art+'</button>'
+  return '<div class=dlReactionTitle>Pigeon icon <strong>'+reactionNames[r.icon]+' · '+(r.choice==='auto'?'Default':'Selected')+'</strong></div>'+
+   '<div class=dlIcons>'+option('auto','Default · '+reactionNames[r.auto],'Default '+glyph(r.auto))+
+   Object.entries(reactionNames).map(([k,label])=>option(k,label,k==='none'?label:glyph(k))).join('')+'</div>'
+ }
+ function badge(r){
+  return r.icon?'<span class=dlBadge title="'+reactionNames[r.icon]+'">'+glyph(r.icon)+reactionNames[r.icon]+'</span>':''
+ }
+ function updateIcons(){
+  const list=cards()
+  get('dlPicker').innerHTML=picker(cardReaction(id,list,index))
+  for(const row of get('dlStack').querySelectorAll('.dlRow'))row.querySelector('.dlRowIcon').innerHTML=badge(cardReaction(id,list,+row.dataset.index))
+ }
  function cardHTML(c,i,list){
   const locked=c.button==='wait',active=i===index
   const end=list.length-1-(list.at(-1).button==='wait'?1:0)
   const label=locked?'Gameplay action':dialogueLabel(c)||dialogueButtons.find(([v])=>v===c.button)[1]
-  if(!active)return `<button class=dlRow data-index="${i}"><small>${number(i)}</small><span><b>${esc(c.speaker||book[id].cards[0].speaker)}</b>${esc(c.text||'…')}</span><small>${esc(label)}</small></button>`
+  if(!active)return `<button class=dlRow data-index="${i}"><small>${number(i)}</small><span><b>${esc(c.speaker||book[id].cards[0].speaker)}</b>${esc(c.text||'…')}</span><small><span class=dlRowIcon>${badge(cardReaction(id,list,i))}</span>${esc(label)}</small></button>`
   const op=(act,text,disabled=false)=>`<button data-edit="${act}" ${act==='up'||act==='down'?'aria-label="Move card '+act+'"':''} ${disabled?'disabled':''}>${text}</button>`
   return `<article class=dlActive>
   <div class=line><b>Card ${number(i)}</b><div>${locked?'<small>Required action</small>':op('up','↑',!i)+op('down','↓',i===end)+op('copy','Duplicate')+op('delete','Delete',list.length===1)}</div></div>
   <label>Speaker<input data-dl=speaker maxlength=32 value="${esc(c.speaker)}" placeholder="${esc(book[id].cards[0].speaker)}"></label>
   <label>Dialogue<textarea data-dl=text rows=3 maxlength=240 placeholder="Write a line…">${esc(c.text)}</textarea></label>
+  <div id=dlPicker>${picker(cardReaction(id,list,i))}</div>
   <button class=dlSplit data-edit=split>Split at cursor</button>
   ${locked?`<label>Control hint<input data-dl=hint maxlength=140 value="${esc(c.hint)}"></label><small>No button · waits for the player</small>`:
    `<div class=dlFields><label>Button<select data-dl=button>${options(dialogueButtons,c.button)}</select></label>
@@ -68,14 +92,18 @@ const dialogueStudio=(()=>{
   const text=dialogueText(c.text.trim()||'…',examples)
   const label=dialogueLabel(c)
   el.innerHTML=`<div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
+  ${badge(cardReaction(id,list,index))}
   <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
     <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span><span id=dlRest></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>
     ${wait||auto?'':`<button id=dlNext aria-label="${esc(label||(c.button==='check'?'Confirm':'Next'))}">${label?esc(label):c.button==='check'?'✓':nextIcon}</button>`}</div></div>
   <p id=dlStatus>${wait?'Waiting for the player to act':auto?'Automatic · '+c.seconds+' s after typing':index===list.length-1?'Last card · finishes this sequence':'Press the bubble button to advance'}</p>
   <div class=dlTools><button data-edit=replay>▶ From start</button><button data-edit=read>Replay card</button></div>
   <hr><button data-edit=reset ${changed(id)?'':'disabled'}>Reset sequence</button>
-  <p>Reset restores the original writing for this sequence only.</p>`
+  <p>Reset restores the original dialogue and icons for this sequence.</p>`
   const words=get('dlWords'),rest=get('dlRest'),cloud=el.querySelector('.dlCloud')
+  const sizes=labDesign.read('introBox',reviews.appearance||{})
+  cloud.querySelector('b').style.fontSize=sizes.nameSize+'px'
+  words.style.fontSize=rest.style.fontSize=sizes.size+'px'
   let n=animate?0:text.length
   function advance(){
    stop()
@@ -97,7 +125,7 @@ const dialogueStudio=(()=>{
   for(const {target:t} of entries)if(t.isConnected){
    const w=t.offsetWidth,h=t.offsetHeight
    t.querySelector('svg').setAttribute('viewBox','0 0 '+w+' '+h)
-   t.querySelector('path').setAttribute('d',bubbleD(w,h,true))
+   t.querySelector('path').setAttribute('d',bubbleD(w,h,true,false))
   }
  })
  function refresh(animate=false){
@@ -125,8 +153,8 @@ const dialogueStudio=(()=>{
   const list=edit(),c=list[index]
   if(op==='reset'){delete project.dialogue[id];index=0}
   else if(op==='split'){
-   c.text=split[1]
-   list.splice(index,0,{speaker:c.speaker,text:split[0],button:'next'})
+   list.splice(index,0,{speaker:c.speaker,text:split[0],button:'next',icon:c.icon})
+   c.text=split[1];delete c.icon
    index++
   }
   else if(op==='delete')list.splice(index,1)
@@ -152,6 +180,15 @@ const dialogueStudio=(()=>{
   studio.onclick=e=>{
    const b=e.target.closest('button');if(!b||b.disabled)return
    const {script,index:i,edit:op}=b.dataset
+   if(b.dataset.reaction){
+    checkpoint()
+    const c=edit()[index],key=b.dataset.reaction
+    if(key==='auto')delete c.icon
+    else c.icon=key
+    save();updateList();updateIcons();preview()
+    get('dlPicker').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+    return
+   }
    if(script){id=script;index=0;updateList();get('dlMain').scrollTop=0;refresh()}
    else if(i!==undefined){index=+i;refresh()}
    else if(op==='people'){placed=true;draw()}
@@ -165,7 +202,7 @@ const dialogueStudio=(()=>{
    c[k]=k==='seconds'?+el.value:el.value
    if(k==='button'){if(c.button==='custom')c.label??='';if(c.button==='auto')c.seconds??=2}
    save();updateList()
-   if(k==='button')refresh();else preview()
+   if(k==='button')refresh();else {updateIcons();preview()}
   }
   refresh()
  }

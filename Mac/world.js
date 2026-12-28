@@ -6,10 +6,16 @@ const kinds={row:'Rowhouse',shop:'Shop',elev:'Elevator flats',flat:'Flats'}
 const coordKey=o=>o.x.toFixed(4)+','+o.z.toFixed(4)
 function register(layer,items){items.forEach((o,index)=>{const id=layer[0]+index;baseMap.set(id,{...o,id,index,layer})})}
 register('Buildings',catalog.lots.map(l=>({...l,source:coordKey(l)})))
+baseMap.set(meetingHomeId,meetingHomeParcel(catalog.ave[1]))
+const landmarks=new Map(landmarkParcels(catalog.ave).map(o=>[o.id,o]))
+for(const o of [...landmarks.values(),...catalog.edge.map(waterfrontParcel)])baseMap.set(o.id,o)
 register('Trees',catalog.trees)
+for(const o of parkRowTrees)if(!parkAnchor(o))baseMap.set(o.id,o)
 register('Props',Object.entries(catalog.props).flatMap(([v,ls])=>ls.map(o=>({...o,v,source:v+':'+coordKey({x:o.originalX??o.x,z:o.originalZ??o.z}),r:catalog.solids.find(c=>c.x===o.x&&c.z===o.z)?.r??.2}))))
-const titleOf=o=>o.layer==='Ground'?groundStyles[o.finish].name:districtView(o).artId?streetKit.defs[districtView(o).artId].name:o.layer==='Buildings'?kinds[o.kind]||'Building':o.layer==='Trees'?treeNames[o.v]:o.layer==='Props'?propNames[o.v]||o.v[0].toUpperCase()+o.v.slice(1):o.layer==='Collision'?'Collision zone':o.layer==='Notes'?'Note':o.name||'Player start'
-const objects=()=>[...baseMap.values()].map(o=>project.world?.[o.id]||o).concat(Object.values(project.world||{}).filter(o=>o.extra)).filter(o=>!o.deleted)
+for(const o of streetKit.playgrounds)baseMap.set(o.id,o)
+for(const o of meetingFencePanels(catalog.ave[1]))baseMap.set(o.id,o)
+const titleOf=o=>landmarks.get(o.id)?.name??(o.id===meetingHomeId?'Meeting Home':o.layer==='Ground'?groundStyles[o.finish].name:districtView(o).artId?streetKit.defs[districtView(o).artId].name:o.layer==='Buildings'?kinds[o.kind]||'Building':o.layer==='Trees'?treeNames[o.v]:o.layer==='Props'?propNames[o.v]||o.v[0].toUpperCase()+o.v.slice(1):o.layer==='Collision'?'Collision zone':o.layer==='Notes'?'Note':o.name||'Player start')
+const objects=()=>[...baseMap.values()].map(o=>project.world?.[o.id]||o).concat(Object.values(project.world||{}).filter(o=>o.extra&&!baseMap.has(o.id))).filter(o=>!o.deleted&&!(o.layer==='Buildings'&&!o.extra&&canalParcel(baseMap.get(o.id)||o)))
 const objectBy=id=>project.world?.[id]||baseMap.get(id)
 const current=()=>selected==='start'?project.start:activeActor()||objectBy(selected)
 let zoom=1,center={x:-27.5,z:54.5},category='Props',query='',pendingTool=null,lastPoint=null,paletteScroll=0,visiblePins=[],lastVersion=0
@@ -18,16 +24,16 @@ const pointAt=(x,z)=>({x:+limit(x,-185,137).toFixed(3),z:+limit(z,-125,218).toFi
 function focusMap(n){zoom=n;center=n===1?{x:-27.5,z:54.5}:{...(current()||project.start)}}
 // Upgrade in memory on load, import and snapshot restore. No write until the next normal save.
 function upgradeGumGoal(p){
- if(p.gumGoal===15)return
+ if(p.gumGoal===10)return
  // Only update the old quantities in gum dialogue. Keep custom cards, labels and speakers.
  for(const id of ['nest','first','hunt','count','pass']){
   const list=p.dialogue?.[id]
   if(!Array.isArray(list))continue
   for(const card of list)if(typeof card?.text==='string'){
-   card.text=card.text.replace(/\b25\b/g,'15').replace(/\b24\b/g,'14')
+   card.text=card.text.replace(/\b(25|15)\b/g,'10').replace(/\b(24|14)\b/g,'9')
   }
  }
- p.gumGoal=15
+ p.gumGoal=10
 }
 function upgradeBlocks(p){
  if(p.blockLayout===2)return
@@ -66,6 +72,19 @@ function upgradeBlocks(p){
  p.blockLayout=2
 }
 upgradeBlocks(project)
+upgradeMeetingHome(project.world?.[meetingHomeId])
+installCanalCondo(project)
+// Only the landscaped lot has space here. The original map still has the
+// Meeting Home across this footprint. Keep removals and later edits intact.
+function installLotCourt(p){
+ const pavement=p.world?.['b8b9e815-f752-451b-b7da-b59407d8199d']
+ if(p.lotCourtPlaced||!pavement||pavement.deleted||pavement.finish!=='sidewalk')return
+ if(Math.abs(pavement.x-3.06)>.2||Math.abs(pavement.z+12.57)>.2||p.world[meetingHomeId]?.z==null||p.world[meetingHomeId].z>-22)return
+ const id='a27cc4d6-91a4-43d6-9e4c-1798623ba208'
+ p.world[id]??={id,extra:true,layer:'Props',artId:'lotCourt',x:-1.65,z:-11.6,r:.18,tone:3,editAngle:0}
+ p.lotCourtPlaced=true
+}
+installLotCourt(project)
 upgradeGumGoal(project)
 upgradeGumLesson(project)
 upgradeTreehouseWelcome(project)
@@ -78,15 +97,14 @@ function validateWorld(p){
  if(p.placementScales!=null){
   if(typeof p.placementScales!=='object'||Array.isArray(p.placementScales))throw Error('Invalid placement sizes')
   for(const [model,scale] of Object.entries(p.placementScales)){
-   const known=['newsBox','guardedPear'].includes(model)||Object.hasOwn(streetKit.defs,model)&&['Props','Trees'].includes(streetKit.defs[model].layer)
-   if(!known||!Number.isFinite(scale)||scale<.5||scale>2)throw Error('Invalid placement size')
+   if(!validPlacementSize(model,scale))throw Error('Invalid placement size')
   }
  }
  p.world??={}
  if(typeof p.world!=='object'||Array.isArray(p.world))throw Error()
  for(const [id,o] of Object.entries(p.world)){
   const b=baseMap.get(id)
-  if(o.id!==id||!(b?b.layer===o.layer&&!o.extra:o.extra===true&&/^[a-f0-9-]{36}$/.test(id))||!['Trees','Buildings','Props','Ground','Collision','Notes'].includes(o.layer)||!Number.isFinite(o.x)||!Number.isFinite(o.z)||Math.abs(o.x)>300||Math.abs(o.z)>300||typeof(o.note??'')!=='string')throw Error()
+  if(o.id!==id||!(b?b.layer===o.layer&&(b.fixtureSlot!=null?o.extra===true&&o.fixtureSlot===b.fixtureSlot&&o.artId===b.artId:!o.extra):o.extra===true&&/^[a-f0-9-]{36}$/.test(id))||!['Trees','Buildings','Props','Ground','Collision','Notes'].includes(o.layer)||!Number.isFinite(o.x)||!Number.isFinite(o.z)||Math.abs(o.x)>300||Math.abs(o.z)>300||typeof(o.note??'')!=='string')throw Error()
   if(o.editScale!=null&&(!Number.isFinite(o.editScale)||o.editScale<.5||o.editScale>2))throw Error()
   if(o.editAngle!=null&&!Number.isFinite(o.editAngle))throw Error()
   if(o.editFacing!=null&&(!Array.isArray(o.editFacing)||!o.editFacing.every(Number.isFinite)))throw Error()
@@ -94,19 +112,28 @@ function validateWorld(p){
   if(o.rowOffset!=null&&![7,10,13,16,19].includes(o.rowOffset))throw Error()
   if(o.fixtureSlot!=null&&(!o.artId||!Number.isSafeInteger(o.fixtureSlot)||o.fixtureSlot<0||id!=='f1ed0000-0000-4000-8000-'+o.fixtureSlot.toString(16).padStart(12,'0')))throw Error()
   if(o.edition!=null&&(![0,1,2].includes(o.edition)||o.artId!=='news'))throw Error()
+  if(o.railWidth!=null&&(streetKit.shelfGroup(o)!=='Fences'||![o.railWidth,o.railHeight,o.railDepth].every(n=>Number.isFinite(n)&&n>0&&n<=60)||!Number.isFinite(o.railLift)))throw Error()
   if(o.fixtureScale!=null&&(!Number.isFinite(o.fixtureScale)||o.fixtureScale<=0||o.fixtureScale>.1))throw Error()
+  if(id===meetingHomeId||landmarks.has(id)||b?.yardIndex!=null){
+   if(id===meetingHomeId)upgradeMeetingHome(o)
+   if(o.artId!=null||o.source!==b.source||o.kind!==b.kind||o.w!==b.w||o.d!==b.d||o.tint!==b.tint)throw Error()
+   continue
+  }
   if(o.layer==='Ground'){
    if(!o.extra||o.artId!=null||!Object.hasOwn(groundStyles,o.finish)||![o.w,o.d].every(v=>Number.isFinite(v)&&v>=.5&&v<=60))throw Error()
    continue
   }
   if(o.artId){
    if(!o.extra||typeof o.artId!=='string'||!Object.hasOwn(streetKit.defs,o.artId)||streetKit.defs[o.artId].layer!==o.layer||![0,1,2,3].includes(o.tone))throw Error()
+   const slot=streetKit.defs[o.artId].rideSlot
+   if(slot!=null&&(o.fixtureSlot!==slot||o.deleted))throw Error()
    if(o.layer==='Buildings'){
     if(![0,1,2,3].includes(o.turn)||![o.w,o.d].every(n=>Number.isFinite(n)&&n>=1&&n<=12))throw Error()
    }else if(!Number.isFinite(o.r)||o.r<0||o.r>5)throw Error()
    continue
   }
   if(o.layer==='Props'&&(!Object.hasOwn(catalog.props,o.v)||!Number.isFinite(o.ry)||!Number.isFinite(o.r)||o.r<0||o.r>5||b&&o.source!==b.source))throw Error()
+  if(o.parkSize!=null&&(!Number.isFinite(o.parkSize)||o.parkSize<1.25||o.parkSize>1.45))throw Error()
   if(o.layer==='Trees'&&(!Number.isInteger(o.v)||!treeNames[o.v]||b&&o.index!==b.index))throw Error()
   if(o.layer==='Buildings'&&b&&o.source!==b.source)throw Error()
   if(o.layer==='Buildings'&&!catalog.lots.some(l=>coordKey(l)===o.source&&l.w===o.w&&l.d===o.d&&l.kind===o.kind))throw Error()
@@ -127,8 +154,8 @@ function versionsUI(){return '<p>Up to eight local snapshots, saved as you edit.
 if(!locked)remember()
 const parcels=new Map(catalog.lots.filter(l=>!l.deleted).map(l=>[coordKey(l),l]))
 function districtView(o){
- if(o.artId)return o
- const l=parcels.get(o.source)||o
+ if(o.id===meetingHomeId||landmarks.has(o.id)||o.artId)return o
+ const l=parcels.get(o.source)||baseMap.get(o.id)||o
  const artId=o.layer==='Buildings'?districtLot(l):o.layer==='Props'?districtProps[o.v]:o.layer==='Trees'?districtTrees[o.v]:null
  return artId?{...o,artId,turn:l.nx>0?1:l.nx<0?3:l.nz<0?2:0,tone:street.tone,kit:o.layer==='Buildings'?{frame:street.frame,...street.kits[artId]}:undefined}:o
 }
@@ -156,8 +183,8 @@ function palette(){
 }
 function world(a){
  const o=objectBy(selected),items=palette()
- return `<div class=desk><aside class=tray><h3>Assets</h3><input type=search id=filter placeholder="Search all assets" value="${esc(query)}"><select id=category>${options(layerNames.filter(x=>x!=='Missions').map(x=>[x,x]),category)}</select>
- <div class=tiles id=tiles>${items.map((p,i)=>`<button data-do="place:${i}" data-group="${p.layer}" data-term="${esc((p.layer+' '+titleOf(p)).toLowerCase())}" class="${pendingTool===i?'active':''}"><span>${preview(p)}</span>${esc(titleOf(p))}</button>`).join('')}</div></aside>
+ return `<div class=desk><aside class=tray><h3>Assets</h3><input type=search id=filter placeholder="Search all assets" value="${esc(query)}"><select id=category>${options([...layerNames,'Fences','Signs'].filter(x=>x!=='Missions').map(x=>[x,x]),category)}</select>
+ <div class=tiles id=tiles>${items.map((p,i)=>`<button data-do="place:${i}" data-group="${streetKit.shelfGroup(p)}" data-term="${esc((p.layer+' '+titleOf(p)).toLowerCase())}" class="${pendingTool===i?'active':''}"><span>${preview(p)}</span>${esc(titleOf(p))}</button>`).join('')}</div></aside>
  <div class=surface><div class=bar>${btn('Undo','undo')}${btn('Redo','redo')}${btn('Fit','fit')}${btn('−','minus')}${btn('+','plus')}${btn('Set start','spawn',placing?'active':'')}${btn('▶ Here','here','primary')}</div>
  <canvas id=map></canvas><div class=hint id=hint>${placing?'Click the map to set the start':pendingTool!==null?'Click to place '+esc(titleOf(pendingTool==='copy'?copySource:items[pendingTool]))+' · Esc cancels':'Scroll to zoom · Shift-drag to pan · Click a spot, then ▶ Here'}</div></div>
  <aside class=tray><h3>Properties</h3>${a?actorPanel(a):o&&!o.deleted?inspector(o):selected==='start'?'<h2>Player start</h2>'+xy(project.start):'<p>Select an object or choose an asset and click the map.</p>'}
@@ -167,12 +194,18 @@ function world(a){
 const num=(label,k,v,min,max)=>`<label>${label}<input type=number data-prop="${k}" min="${min}" max="${max}" step="0.01" value="${+v.toFixed(3)}"></label>`
 const xy=o=>'<div class=pair>'+num('X','x',o.x,-185,137)+num('Z','z',o.z,-125,218)+'</div>'
 function inspector(o){
+ if(streetKit.defs[o.artId]?.rideSlot!=null)return `<h2>${esc(titleOf(o))}</h2>${xy(o)}
+  <div class=pair>${num('Scale','editScale',o.editScale??1,.5,2)}${num('Angle','editAngle',o.editAngle??0,0,360)}</div>
+  ${btn('Revert','revert')}`
  const variants=o.artId?[]:o.layer==='Trees'?treeNames.map((n,i)=>[i,n]):o.layer==='Props'?Object.keys(catalog.props).map(v=>[v,titleOf({layer:'Props',v})]):[]
  return `<h2>${esc(titleOf(o))}</h2>${variants.length?'<select data-prop="v">'+options(variants,o.v)+'</select>':''}${xy(o)}
  ${o.artId?'<label>Palette<select data-prop="tone">'+options(tones,o.tone)+'</select></label>'+(o.layer==='Buildings'?'<label>Front<select data-prop="turn">'+options([[0,'Down'],[1,'Right'],[2,'Up'],[3,'Left']],o.turn)+'</select></label>':''):''}
- ${(o.layer==='Props'||o.artId&&o.layer==='Trees')?num('Collision radius','r',o.r,0,5):o.layer==='Ground'?'<label>Surface<select data-prop="finish">'+options(groundOptions.map(a=>[a.finish,a.name]),o.finish)+'</select></label><div class=pair>'+num('Width','w',o.w,.5,60)+num('Depth','d',o.d,.5,60)+'</div>':o.layer==='Collision'?'<div class=pair>'+num('Width','w',o.w,.1,60)+num('Depth','d',o.d,.1,60)+'</div>':o.layer==='Buildings'?'<small>Footprint '+o.w.toFixed(1)+' × '+o.d.toFixed(1)+'</small>':''}
+ ${o.layer==='Buildings'||streetKit.skateParts[o.artId]||streetKit.playFeet[o.artId]||streetKit.shelfGroup(o)==='Fences'||(o.artId||o.v)==='subway'?num('Angle','editAngle',o.editAngle??0,0,360):(o.layer==='Props'||o.artId&&o.layer==='Trees')?num('Collision radius','r',o.r,0,5):o.layer==='Ground'?num('Angle','editAngle',o.editAngle??0,0,360)+'<label>Surface<select data-prop="finish">'+options(groundOptions.map(a=>[a.finish,a.name]),o.finish)+'</select></label><div class=pair>'+num('Width','w',o.w,.5,60)+num('Depth','d',o.d,.5,60)+'</div>':o.layer==='Collision'?'<div class=pair>'+num('Width','w',o.w,.1,60)+num('Depth','d',o.d,.1,60)+'</div>':o.layer==='Buildings'?'<small>Footprint '+o.w.toFixed(1)+' × '+o.d.toFixed(1)+'</small>':''}
+ ${['Props','Trees','Buildings'].includes(o.layer)?num('Scale','editScale',o.editScale??1,.5,2):''}
+ ${worldSizeKey(o)?btn('Resize all','resizeMatching'):''}
  <label>Notes<textarea data-prop=note maxlength=500>${esc(o.note||'')}</textarea></label>
- ${btn('Duplicate','duplicate')} ${btn('Remove','erase','danger')} ${baseMap.has(o.id)&&project.world?.[o.id]?btn('Revert','revert'):''}`
+ ${o.artId==='canalCondo'?btn('Apply current condo parts','apply-condo'):''}
+ ${o.id===meetingHomeId||landmarks.has(o.id)||o.yardIndex!=null?'':btn('Duplicate','duplicate')} ${btn('Remove','erase','danger')} ${baseMap.has(o.id)&&project.world?.[o.id]?btn('Revert','revert'):''}`
 }
 function editable(){
  const o=current()
@@ -180,21 +213,44 @@ function editable(){
  project.world??={}
  return project.world[o.id]??={...o}
 }
+function worldSizeKey(o){
+ if(['Ground','Collision'].includes(o.layer))return placementKey(o)
+ const view=districtView(o)
+ return view.artId&&streetKit.defs[view.artId]?.rideSlot==null?placementKey(view):null
+}
+function resizeMatching(){
+ const o=current(),actor=activeActor(),rect=['Ground','Collision'].includes(o.layer)
+ const model=actor?actorSizeKey(o):worldSizeKey(o)
+ const size=actor?o.height:rect?{w:o.w,d:o.d}:o.editScale??1
+ if(!validPlacementSize(model,size))return
+ change(()=>{
+  project.placementScales={...project.placementScales,[model]:size}
+  if(actor){
+   for(const a of project.actors)if(actorSizeKey(a)===model)a.height=size
+  }else{
+   project.world??={}
+   for(const item of objects())if(worldSizeKey(item)===model)
+    project.world[item.id]={...item,...(rect?size:{editScale:size})}
+  }
+ })
+}
 function worldAction(op,v){
  if(op==='undo'||op==='redo'||op==='fit'){pendingTool=null;placing=false;lastPoint=null}
  if(op==='version'){remember(true);draw();return true}
  if(op.startsWith('version:')){
   const p=JSON.parse(versions()[+v].data);validateWorld(p)
-  if(confirm('Restore this version? Your current scene will be saved first.')){remember(true);change(()=>{project=p;selected='';focusMap(1)})}
+  if(confirm('Restore this version? Your current scene will be saved first.')){remember(true);change(()=>{project=upgradeProjectName(p);selected='';focusMap(1)})}
   return true
  }
  if(page!=='World Editor')return false
+ if(op==='resizeMatching'){resizeMatching();return true}
  if(op.startsWith('place:')){pendingTool=+v;placing=false}
  else if(op==='spawn'){placing=!placing;pendingTool=null}
  else if(op==='fit'){selected='';focusMap(1)}
  else if(op==='minus'||op==='plus'){zoom=limit(zoom*(op==='plus'?1.6:1/1.6),1,90)}
  else if(op==='here'){const p=lastPoint||current()||(zoom===1?project.start:center);playtest('scene',pointAt(p.x,p.z),!lastPoint&&selected!=='start'&&current());return true}
  else if(op==='duplicate'){pendingTool='copy';copySource={...current()};placing=false}
+ else if(op==='apply-condo'&&current()?.artId==='canalCondo')change(()=>{editable().kit={...street.kits.canalCondo}})
  else if(op==='erase'){if(confirm('Remove this object from the scene?'))change(()=>{const o=editable();if(o.extra&&o.fixtureSlot==null)delete project.world[selected];else o.deleted=true;selected='' });return true}
  else if(op==='revert'){change(()=>delete project.world[selected]);return true}
  else if(op.startsWith('locate:')){
@@ -207,8 +263,9 @@ function worldAction(op,v){
 let copySource
 function placeAt(p){
  const spec=pendingTool==='copy'?copySource:palette()[pendingTool]
- if(pendingTool!=='copy'&&spec.artId&&project.placementScales?.[spec.artId]!=null){
-  spec.editScale=project.placementScales[spec.artId]
+ if(pendingTool!=='copy'){
+  if(spec.layer==='Ground'||spec.layer==='Collision')Object.assign(spec,placementSizeFor(project.placementScales,spec))
+  else if(spec.artId)spec.editScale=placementSizeFor(project.placementScales,spec)
  }
  pendingTool=null;hidden.delete(spec.layer);lastPoint=null
  if(spec.layer==='Characters'){
@@ -228,7 +285,7 @@ function paintMap(){
  const box=(x,z,b,d,c)=>{ctx.fillStyle=c;ctx.fillRect(X(x),Y(z),b*s,d*s)}
  const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
  const text=(x,y,t,c='#424d43',size=11)=>{ctx.fillStyle=c;ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y+4)}
- const [seventh,eighth]=catalog.ave,west=seventh-6.75,school=start.x,church=eighth+7.95,cemetery=(eighth+catalog.ave[2])/2
+ const [seventh,eighth]=catalog.ave,west=seventh-6.75,school=start.x,cemetery=(eighth+catalog.ave[2])/2
  box(west,-51.25,93.45-west,196.25,'#dfd5bf');box(93,-125,44,300,'#b4cfab');box(cemetery,152,63.25-cemetery,66,'#c3cdad')
  box(-205,-125,west+192,359,'#99cdd6');box(-205,163,205+cemetery-.5,71,'#99cdd6');box(seventh-64.2,146.6,58,33,'#ebd29f')
  box(west,162.3,eighth-west,4,'#ba905c');box(eighth-2.5,162.3,5,41,'#ba905c');box(seventh-1.5,166,5,33,'#ba905c')
@@ -237,44 +294,82 @@ function paintMap(){
   box(west,z-2.75,74.6-west,5.5,'#fffdf7')
   if(zoom>1.5&&X(west)<w&&X(74)>0)text(limit(X(school),65,w-65),Y(z),['Carroll St','Montgomery Pl','1st St','2nd St','3rd St'][i],'#837967')
  })
- if(!hidden.has('Buildings')){
-  for(const l of catalog.edge)box(l.x-l.w/2,l.z-l.d/2,l.w,l.d,'#c58e6b')
-  box(school-15.57,15.66,31.14,15.43,'#cb9864');box(church,-29.67,21.43,23.57,'#b6a698')
-  if(zoom>1.5){text(X(school),Y(23.375),'School');text(X(church+10.715),Y(-17.88),'Church')}
- }
+ canalMap(box,'#fff6dc','#68b8c2','#fffdf7')
  if(zoom<2)catalog.ave.forEach((x,i)=>text(X(x),Y(-58.25),['7th Ave','8th Ave','Park West'][i]))
  text(X(school),Y(186),'Waterfront');text(X(115),Y(12),'Park')
  visiblePins=[]
- const objectsNow=objects()
+ const objectsNow=objects(),entrances=[]
  const pass=o=>X(o.x)>-25&&X(o.x)<w+25&&Y(o.z)>-25&&Y(o.z)<h+25
  function pin(o,id,r,b=0,d=0){
-  const x=X(o.x),y=Y(o.z);visiblePins.push({x,y,id,r,b,d})
+  const x=X(o.x),y=Y(o.z);visiblePins.push({x,y,id,r,b,d,a:o.layer==='Buildings'||o.layer==='Ground'||o.artId==='stoneFence'||streetKit.skateParts[o.artId]||o.artId==='lotCourt'?(o.editAngle||0)*Math.PI/180:0})
   if(selected===id){ctx.strokeStyle='#d04b27';ctx.lineWidth=2.5;ctx.strokeRect(x-(b||r)-3,y-(d||r)-3,(b||r)*2+6,(d||r)*2+6)}
  }
  if(!hidden.has('Ground'))for(const o of objectsNow){
   if(o.layer!=='Ground')continue
   const b=o.w*s/2,d=o.d*s/2
+  const x=X(o.x),y=Y(o.z)
+  ctx.save();ctx.translate(x,y);ctx.rotate(-(o.editAngle||0)*Math.PI/180);ctx.translate(-x,-y)
   box(o.x-o.w/2,o.z-o.d/2,o.w,o.d,groundStyles[o.finish].color)
   ctx.strokeStyle='#51473866';ctx.lineWidth=1;ctx.strokeRect(X(o.x)-b,Y(o.z)-d,2*b,2*d)
   if(b>42&&d>12)text(X(o.x),Y(o.z),titleOf(o))
-  pin(o,o.id,0,b,d)
+  pin(o,o.id,0,b,d);ctx.restore()
  }
  for(const raw of objectsNow){
   const o=districtView(raw)
   if(o.layer==='Ground'||hidden.has(o.layer)||o.layer==='Collision'||o.layer==='Notes')continue
   const x=X(o.x),y=Y(o.z)
   if(o.layer==='Buildings'){
-   const b=o.w*s/2,d=o.d*s/2
-   if(x+b<0||x-b>w||y+d<0||y-d>h)continue
-   box(o.x-o.w/2,o.z-o.d/2,o.w,o.d,o.artId?streetKit.colors(o.tone)[streetKit.building(o.artId,o.kit).wall]:'#'+o.tint.toString(16))
-   ctx.strokeStyle='#846248';ctx.lineWidth=.7;ctx.strokeRect(x-b,y-d,b*2,d*2)
-   if(o.artId){
-    ctx.save();ctx.translate(x,y);ctx.rotate(-o.turn*Math.PI/2)
-    const u=o.turn%2?d:b,v=o.turn%2?b:d
-    ctx.strokeStyle='#25231a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-u,v);ctx.lineTo(u,v);ctx.stroke();ctx.restore()
+   const k=s*(o.editScale??1),b=o.w*k/2,d=o.d*k/2,r=Math.hypot(b,d)
+   if(x+r<0||x-r>w||y+r<0||y-r>h)continue
+   ctx.save();ctx.translate(x,y);ctx.rotate(-(o.editAngle||0)*Math.PI/180)
+   ctx.fillStyle=o.artId?streetKit.colors(o.tone)[streetKit.building(o.artId,o.kit).wall]:'#'+o.tint.toString(16)
+   ctx.fillRect(-b,-d,2*b,2*d)
+   if(o.kind==='arena'){ctx.fillStyle='#96ad67';ctx.fillRect(-b*.8,-d*.75,b*1.6,d*1.5)}
+   ctx.strokeStyle='#846248';ctx.lineWidth=.7;ctx.strokeRect(-b,-d,b*2,d*2)
+   // The dark edge indicates the entrance. Keep labels upright at any angle.
+   ctx.save()
+   const turn=o.turn??(o.nz<0?2:0),u=turn%2?d:b,v=turn%2?b:d
+   ctx.rotate(-turn*Math.PI/2)
+   ctx.fillStyle='#364f47';ctx.fillRect(-u*.65,v-Math.min(3,v*.25),u*1.3,Math.min(4,v*.3))
+   ctx.restore()
+   ctx.translate(-x,-y);pin(o,o.id,0,b,d);ctx.restore()
+   if(b>26&&d>10||zoom>1.5&&(o.id===meetingHomeId||landmarks.has(o.id)))text(x,y,titleOf(o))
+  }else if(streetKit.skateParts[o.artId]){
+   const {kind,length,width}=streetKit.skateParts[o.artId],k=s*(o.editScale??1)
+   const b=length*k/2,d=Math.max(width*k/2,kind==='rail'?2:1)
+   ctx.save();ctx.translate(x,y);ctx.rotate(-(o.editAngle||0)*Math.PI/180)
+   ctx.lineWidth=1;ctx.strokeStyle='#403b35';ctx.fillStyle='#cb8268'
+   if(kind==='bowl'){
+    for(const [size,c] of [[1,'#c7856c'],[.8,'#468b99'],[.69,'#e3c8ae']]){
+     ctx.beginPath();ctx.ellipse(0,0,b*size,d*size,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.stroke()
+    }
+   }else{
+    ctx.fillStyle=kind==='rail'?'#364952':kind==='stairs'||kind==='ledge'?'#dfc9af':'#c37b5f'
+    ctx.fillRect(-b,-d,2*b,2*d);ctx.strokeRect(-b,-d,2*b,2*d)
+    if(kind==='stairs')for(let i=0;i<5;i++)ctx.fillRect(b-(i+1)*.42*k,-d,.04*k,d*2)
+    if(kind!=='rail'&&b>5){
+     ctx.strokeStyle='#fff8de';ctx.lineWidth=1.8;ctx.beginPath()
+     ctx.moveTo(-b*.66,-d*.5);ctx.lineTo(-b*.26,0);ctx.lineTo(-b*.66,d*.5);ctx.stroke()
+    }
    }
-   if(b>26&&d>10)text(x,y,titleOf(o))
-   pin(o,o.id,0,b,d)
+   ctx.restore();pin(o,o.id,0,b,d)
+  }else if(o.artId==='lotCourt'){
+   const k=s*(o.editScale??1)
+   ctx.save();ctx.translate(x,y);ctx.rotate(-(o.editAngle||0)*Math.PI/180);ctx.scale(k,k)
+   paintLotCourt(ctx);ctx.restore()
+   pin(o,o.id,0,k*lotCourt.w/2,k*lotCourt.d/2)
+  }else if(o.artId==='stoneFence'&&pass(o)){
+   const k=s*(o.editScale??1),b=(o.railWidth??72/56)*k/2,d=Math.max(2,.136*k)
+   ctx.save();ctx.translate(x,y);ctx.rotate(-(o.editAngle||0)*Math.PI/180);ctx.translate(-x,-y)
+   ctx.fillStyle='#76563d';ctx.fillRect(x-b,y-d*.65,b*2,d*1.3)
+   ctx.fillStyle='#f4dfb8';ctx.fillRect(x-b,y-d*.4,b*2,d*.8)
+   for(const u of [x-b,x+b]){
+    ctx.fillRect(u-d,y-d,d*2,d*2)
+    ctx.strokeStyle='#896949';ctx.lineWidth=1;ctx.strokeRect(u-d,y-d,d*2,d*2)
+   }
+   pin(o,o.id,0,b,Math.max(4,d));ctx.restore()
+  }else if(o.artId==='subway'&&pass(o)){
+   entrances.push(o)
   }else if(pass(o)){
    if(o.artId){
     const img=streetSrc(o),a=streetKit.defs[o.artId],size=limit(s*a.w/56,7,46),k=size/Math.max(a.w,a.h)
@@ -285,23 +380,50 @@ function paintMap(){
    }
   }
  }
+ // Give subway stairs an identifiable target above ordinary props.
+ for(const o of entrances){
+  const x=X(o.x),y=Y(o.z),r=limit(s*1.4*(o.editScale??1),9,24)
+  circle(x,y,r+1.6,'#fff9e9');circle(x,y,r,'#346252')
+  ctx.save();ctx.translate(x,y);ctx.scale(r/10,r/10);ctx.strokeStyle='#fff9e9';ctx.lineWidth=1.8
+  ctx.beginPath();ctx.moveTo(-6,-5)
+  for(let i=0;i<3;i++){ctx.lineTo(-2+4*i,-5+i*3.5);ctx.lineTo(-2+4*i,-1.5+i*3.5)}
+  ctx.stroke();ctx.restore();pin(o,o.id,r+1)
+ }
  if(!hidden.has('Collision')){
   const edited=Object.keys(project.world||{}).map(k=>baseMap.get(k)).filter(Boolean)
+  edited.push(baseMap.get(meetingHomeId),...landmarks.values())
   for(const o of catalog.solids){
    if(!pass(o)||edited.some(b=>Math.abs(b.x-o.x)<.001&&Math.abs(b.z-o.z)<.001))continue
    if(o.r)circle(X(o.x),Y(o.z),o.r*s,'#cf362c80');else box(o.x-o.hx,o.z-o.hz,2*o.hx,2*o.hz,'#cf362c55')
   }
-  for(const o of Object.values(project.world||{}))if(!o.deleted){
+  for(const o of objectsNow)if(o.id===meetingHomeId||landmarks.has(o.id)||o.yardIndex!=null||o.fixtureSlot!=null||project.world?.[o.id]){
    if(o.layer==='Collision'||o.layer==='Buildings'){
-    box(o.x-o.w/2,o.z-o.d/2,o.w,o.d,'#ca303073')
+    const k=o.editScale??1
+    if(o.layer==='Buildings'){
+     ctx.save();ctx.translate(X(o.x),Y(o.z));ctx.rotate(-(o.editAngle||0)*Math.PI/180)
+     ctx.fillStyle='#ca303073';ctx.fillRect(-o.w*k*s/2,-o.d*k*s/2,o.w*k*s,o.d*k*s)
+     ctx.restore()
+    }else box(o.x-o.w*k/2,o.z-o.d*k/2,o.w*k,o.d*k,'#ca303073')
     if(o.layer==='Collision')pin(o,o.id,0,o.w*s/2,o.d*s/2)
    }else if(o.layer==='Trees'||o.layer==='Props'){
     const k=s*(o.editScale??1)
-    if(o.editFoot){
-     const {hx,hz}=o.editFoot
+    if(streetKit.playFeet[o.artId]){
+     const unit=k*(o.fixtureScale??1/56)
      ctx.save();ctx.translate(X(o.x),Y(o.z));ctx.rotate(-(o.editAngle||0)*Math.PI/180)
-     ctx.fillStyle='#cf362c77';ctx.fillRect(-hx*k,-hz*k,2*hx*k,2*hz*k);ctx.restore()
-    }else circle(X(o.x),Y(o.z),(o.r??.2)*k,'#cf362c88')
+     ctx.fillStyle='#cf362c77'
+     for(const [u,v,hx,hz] of streetKit.playFeet[o.artId])ctx.fillRect((u-hx)*unit,(v-hz)*unit,2*hx*unit,2*hz*unit)
+     ctx.restore()
+    }else if((o.artId||o.v)==='subway'){
+     ctx.save();ctx.translate(X(o.x),Y(o.z));ctx.rotate(-(o.editFacing?.[0]||0)-(o.editAngle||0)*Math.PI/180)
+     ctx.fillStyle='#cf362c77';ctx.fillRect(-1.4*k,-.15*k,2.8*k,.3*k);ctx.restore()
+    }else if(o.editFoot||o.railWidth||streetKit.shelfGroup(o)==='Fences'){
+     const {hx,hz}=o.artId==='stoneFence'?{hx:(o.railWidth??72/56)/2+.106,hz:.106}:o.editFoot||{hx:(o.railWidth??(o.artId==='fence'?132/56:streetKit.defs[o.artId].w/56))/2,hz:.08}
+     const gap=o.artId==='chainGap'?hx*streetKit.chainGapRatio:0
+     ctx.save();ctx.translate(X(o.x),Y(o.z));ctx.rotate(-(o.editAngle||0)*Math.PI/180)
+     ctx.fillStyle='#cf362c77'
+     ctx.fillRect(-hx*k,-hz*k,(hx-gap)*k,2*hz*k)
+     ctx.fillRect(gap*k,-hz*k,(hx-gap)*k,2*hz*k);ctx.restore()
+    }else if(!streetKit.skateParts[o.artId])circle(X(o.x),Y(o.z),(o.r??.2)*k,'#cf362c88')
    }
   }
  }
@@ -336,7 +458,12 @@ function bindMap(){
   el.oninput=()=>{
    if(el.type==='number'&&!el.value)return
    const o=editable()
-   if(k==='turn'&&o.turn%2!==+el.value%2)[o.w,o.d]=[o.d,o.w]
+   if(k==='turn'){
+    if(o.turn%2!==+el.value%2)[o.w,o.d]=[o.d,o.w]
+    // An explicit Front selection supersedes the previous 3D orientation.
+    delete o.editFacing
+    o.editAngle=0
+   }
    o[k]=['tone','turn'].includes(k)?+el.value:el.type==='number'?limit(+el.value,+el.min,+el.max):k==='v'&&o.layer==='Trees'?+el.value:el.value
    lastPoint=null;save();paintMap()
   }
@@ -354,7 +481,10 @@ function bindMap(){
   const p=pos(e),a=at(p),pt=pointAt(a.x,a.z)
   if(placing){placing=false;selected='start';lastPoint=null;change(()=>project.start=pt);return}
   if(pendingTool!==null){placeAt(pt);return}
-  const hit=!e.shiftKey&&visiblePins.slice().reverse().find(t=>Math.abs(t.x-p.x)<(t.b||t.r+2)&&Math.abs(t.y-p.y)<(t.d||t.r+2))
+  const hit=!e.shiftKey&&visiblePins.slice().reverse().find(t=>{
+   const dx=t.x-p.x,dy=t.y-p.y,c=Math.cos(t.a),s=Math.sin(t.a)
+   return Math.abs(c*dx-s*dy)<(t.b||t.r+2)&&Math.abs(s*dx+c*dy)<(t.d||t.r+2)
+  })
   selected=hit?.id||'';lastPoint=hit?null:pt
   drag={p,c:{...center},o:hit?{...current()}:null};m.setPointerCapture(e.pointerId)
  }

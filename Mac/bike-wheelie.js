@@ -1,0 +1,153 @@
+  // Pull back briefly to pop. Once up, back lifts and forward lowers the
+  // wheel. The arrows show which way to correct as the smiley drifts.
+  const wheelieMeter=document.createElement('div');
+  wheelieMeter.id='wheelieMeter';
+  wheelieMeter.hidden=true;
+  wheelieMeter.style.cssText='position:fixed;top:49%;left:clamp(64%,calc(50% + 27vh),78%);transform:translate(-50%,-50%);height:clamp(105px,30vh,176px);z-index:8;pointer-events:none';
+  wheelieMeter.innerHTML=`<svg height="100%" viewBox="0 0 54 186" role="img" aria-label="Balance. Keep the smiley in the gold zone. Press forward to move up, back to move down.">
+    <g stroke="#211e1b" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="14" y="25" width="26" height="136" rx="13" fill="#211e1b" fill-opacity=".76" stroke-width="3"/>
+      <rect x="16" y="71" width="22" height="44" rx="6" fill="#ffcf42" stroke="none"/>
+      <path d="M24 46h6m-6 13h6m-6 68h6m-6 13h6" stroke="#fff8e5" stroke-width="3"/>
+      <path data-up="" d="M14 16 27 4 40 16Z" fill="#fff8e5" stroke-width="3.5"/>
+      <path data-down="" d="M14 170 27 182 40 170Z" fill="#fff8e5" stroke-width="3.5"/>
+      <g data-marker="" stroke-width="3.5" fill="#fff8e5">
+        <circle cx="27" cy="93" r="17" fill-opacity=".8"/>
+        <path d="M22 88v2m10-2v2"/><path data-mouth="" d="M19 96q8 11 16 0" fill="none"/>
+      </g>
+    </g>
+  </svg>`;
+  document.body.appendChild(wheelieMeter);
+  const wheelieMarker=wheelieMeter.querySelector('[data-marker]');
+  const wheelieMouth=wheelieMarker.querySelector('[data-mouth]');
+  const wheelieUp=wheelieMeter.querySelector('[data-up]');
+  const wheelieDown=wheelieMeter.querySelector('[data-down]');
+  function advanceBalance(b,dt,down){
+    b.time+=dt;
+    if(!inp.F)b.ignoreForward=false;
+    const correction=(down?shoeStick.weight('B'):0)-(inp.F&&!b.ignoreForward?shoeStick.weight('F'):0);
+    const difficulty=Math.min(1,b.time/12);
+    const drift=.82*Math.sin(3.5*b.time)+.55*Math.cos(1.9*b.time);
+    // An unstable equilibrium. Quick taps arrest a lean, steady
+    // pressure carries the rider through center toward the other edge.
+    b.rate+=(b.tilt*(2.8+difficulty*2)+drift*(1+difficulty)+correction*8-2.25*b.rate)*dt;
+    b.tilt=clamp(b.tilt+b.rate*dt,-1,1);
+    // Keep the marker recoverable even when held against a stop.
+    if(Math.abs(b.tilt)>=1)b.rate=0;
+    const offset=54*b.tilt,balanced=Math.abs(offset)<=22;
+    if(balanced)b.outsideSince=null;
+    else if(b.outsideSince===null)b.outsideSince=b.time;
+    const expired=!balanced&&b.time-b.outsideSince>=1-1e-9;
+      const gold='#ffcf42',paper='#fff8e5';
+      wheelieMarker.setAttribute('transform','translate(0 '+offset+')');
+      wheelieMouth.setAttribute('d',balanced?'M19 96q8 11 16 0':'M19 102q8 -11 16 0');
+      wheelieUp.setAttribute('fill',offset>22?gold:paper);
+      wheelieDown.setAttribute('fill',offset< -22?gold:paper);
+    return !expired
+  }
+  // Use the bike's correction curve and one-second recovery window on loose balls.
+  const footing=W.ballBalance={ball:null,tilt:0}
+  const support=new THREE.Vector3()
+  const canStand=()=>!INTERIOR.on&&!W.ride&&!MISSIONS.active&&!globalThis.LEND?.active()&&
+    state==='play'&&!globalThis.BLOOM?.active()&&!globalThis.LEND?.dribbling()
+  footing.land=previous=>{
+    if(!P.jumping||P.vy>=0||!canStand())return false
+    for(const o of footing.targets){
+      const p=o.m.position,top=p.y+o.r+BALL_R
+      if(o.m.userData.practice||!o.m.visible||previous<top||P.y>top||
+         Math.hypot(P.x-p.x,P.z-p.z)>o.r+.085||Math.abs(p.y-o.r-surfaceY(p.x,p.z))>.08)continue
+      if(o.settle)o.settle()
+      else{o.vx=o.vz=o.vy=o.y=0;p.y=(o.bounce?surfaceY(p.x,p.z)+.01:pitchY(p.x,p.z))+o.r}
+      Object.assign(footing,{ball:o,time:0,tilt:0,rate:.42,outsideSince:null,ignoreForward:inp.F})
+      Object.assign(P,{x:p.x,z:p.z,y:p.y+o.r+BALL_R,vy:0,grounded:true,jumping:false})
+      shoeWalk=0;wheelieMeter.hidden=false
+      advanceBalance(footing,0,inp.B)
+      globalThis.gameSound?.hit('land')
+      return true
+    }
+    return false
+  }
+  footing.step=dt=>{
+    const o=footing.ball
+    if(!o)return false
+    const p=o.m.position
+    if(!canStand()||Math.hypot(P.x-p.x,P.z-p.z)>.5){
+      footing.ball=null;wheelieMeter.hidden=true;return false
+    }
+    wheelieMeter.hidden=mapBox.classList.contains('big')||tasksPanel.style.display==='block'
+    if(wheelieMeter.hidden)return true
+    if(inp.J||!advanceBalance(footing,dt,inp.B)){
+      const impulse=footing.tilt<0?-1.8:1.8
+      const vx=-Math.sin(P.yaw)*impulse,vz=-Math.cos(P.yaw)*impulse
+      if(o.settle)o.settle(vx,vz)
+      else{o.vx=vx;o.vz=vz}
+      footing.ball=null;wheelieMeter.hidden=true
+      P.vy=inp.J?JUMP_V:0;P.jumping=inp.J;P.grounded=false
+      if(inp.J)globalThis.gameSound?.hit('jump')
+      inp.J=false
+    }else{
+      o.m.rotation.z+=footing.rate*dt*.45
+      P.yaw+=((inp.L?shoeStick.weight('L'):0)-(inp.R?shoeStick.weight('R'):0))*2.2*dt
+    }
+    return true
+  }
+  footing.pose=(S,j)=>{
+    const o=footing.ball,g=S.card,m=g.userData.card,yaw=P.yaw+lookYaw
+    const angle=footing.tilt*.45+(j?-.32:.32)
+    g.userData.pv.rotation.z=-angle
+    m.updateWorldMatrix(true,false)
+    m.localToWorld(support.set(.5,.035,0))
+    const side=Math.sin(angle)*o.r,depth=(j?-.035:.035)
+    g.position.x+=P.x+side*Math.cos(yaw)+depth*Math.sin(yaw)-support.x
+    g.position.z+=P.z-side*Math.sin(yaw)+depth*Math.cos(yaw)-support.z
+    g.position.y+=o.m.position.y+Math.cos(angle)*o.r-support.y
+  }
+  function bikeBalance(s){
+    const b={active:false,time:0,outsideSince:null,tilt:0,angle:0,rate:0,held:0,axle:new THREE.Vector3()};
+    // A quick press and release can both land between game frames.
+    b.press=()=>{if(!b.active&&!b.held&&!b.angle&&P.grounded&&s.speed>=0&&!mapBox.classList.contains('big')&&!globalThis.rideShopOpen)b.held=.001};
+    b.stop=()=>{
+      b.active=false;b.outsideSince=null;b.held=0;wheelieMeter.hidden=true;
+    };
+    b.step=(dt,dir,sliding)=>{
+      const down=inp.B;
+      if(!P.grounded||sliding||s.charge||inp.J||jumpSources.size||Math.abs(s.slide)>.1){
+        b.stop();
+      }else if(!b.active){
+        if(down&&!b.last)b.press();
+        if(b.held){
+          if(down){
+            b.held+=dt;
+            if(b.held<=.21)dir=0;else b.held=0;
+          }else{
+            b.held=0;b.active=true;b.time=0;b.tilt=.06;b.rate=.42;
+            b.ignoreForward=inp.F;
+            // One pedal stroke gets the wheel off the ground from rest.
+            s.speed=Math.max(s.speed,1.45*rideSurface(P.x,P.z,'bike'));
+          }
+        }
+      }
+      b.last=down;
+      if(b.active){
+        if(!advanceBalance(b,dt,down)||s.speed<.16)b.stop();
+        else{
+          // Lean control is separate from propulsion. Preserve entry pace
+          // while respecting the current ground's speed cap.
+          dir=clamp(s.speed/(5.6*rideSurface(P.x,P.z,'bike')),.5,1);
+        }
+      }
+      const target=b.active?(.65+.33*b.tilt)*THREE.MathUtils.smoothstep(b.time,0,.22):0;
+      b.angle+=clamp(target-b.angle,-dt*4.3,dt*5);
+      return dir;
+    };
+    return b;
+  }
+  addEventListener('keydown',e=>{
+    if(!e.repeat&&inp.B&&keymap[e.key.toLowerCase()]==='B')W.ride?.motion?.balance?.press();
+  });
+  document.getElementById('shoeStick')?.addEventListener('pointerdown',()=>{
+    if(inp.B)W.ride?.motion?.balance?.press();
+  });
+  const stopBalance=()=>W.ride?.motion?.balance?.stop();
+  document.getElementById('shoeStick')?.addEventListener('pointercancel',stopBalance);
+  addEventListener('blur',stopBalance);

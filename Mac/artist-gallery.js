@@ -4,20 +4,20 @@ const galleries=lots.concat(EDGE_LOTS).filter(l=>l.fc?.shop==='gallery').map(l=>
  const x=l.x+nx*depth+nz*across,z=l.z+nz*depth-nx*across
  const obj=new THREE.Object3D()
  obj.position.set(x+nx*.08,surfaceY(x,z),z+nz*.08);scene.add(obj)
- const door={x,z,nx,nz,obj,off:1.45,key:'artistGallery',icon:'gallery',yaw:Math.atan2(nx,nz)}
+ const door={lot:l,x,z,nx,nz,obj,off:1.45,key:'artistGallery',icon:'gallery',yaw:Math.atan2(nx,nz)}
  door.onSelect=()=>{if(galleryCue()===door)visitShow(door)}
  return door
 })
 function galleryCue(){
- if(!data.show||!P.grounded||asking||!free())return
- return galleries.find(d=>MH.near(d.x,d.z,2.6)&&(P.x-d.x)*d.nx+(P.z-d.z)*d.nz>0)
+ if(!galleryUnlocked()||!P.grounded||asking||!free())return
+ return galleries.find(d=>!d.lot.editHidden&&MH.near(d.x,d.z,2.6)&&(P.x-d.x)*d.nx+(P.z-d.z)*d.nz>0)
 }
 function visitShow(d){
  release()
  enterRoom('gallery',{x:d.x+d.nx*.92,z:d.z+d.nz*.92,yaw:d.yaw+Math.PI})
 }
 MH.onStep(()=>{
- if(!inp.F||INTERIOR.on||!data.show)return
+ if(!inp.F||INTERIOR.on||!galleryUnlocked())return
  const d=galleryCue()
  if(!d||Math.cos(P.yaw-d.yaw)<.6)return
  const dx=P.x-d.x,dz=P.z-d.z
@@ -25,20 +25,21 @@ MH.onStep(()=>{
 })
 function toGallery(){
  if(!free()||!galleries.length){MH.toast('Step outside and finish your activity first.');return}
- const d=galleries.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0]
+ const d=galleries.filter(g=>!g.lot.editHidden).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0]
+ if(!d)return MH.toast("No gallery on this map.")
  go(d.x+d.nx*1.7,d.z+d.nz*1.7,d.yaw)
 }
 function testGallery(){
  startTest()
  if(!test)return
- data.phase='done';data.clean=full;data.book=true
+ data.phase='done';data.clean=full;data.book=true;data.sketchMask=127;data.paints=true;data.finished=10;data.galleryStage='show'
  test.previewShow=true;test.pages=blankPages()
  const ids=['bird',4,'swash',0,19,'spritzCap','rainbow',5,'suds','flying']
  ids.forEach((id,i)=>{
   const r=tiles[id]
-  test.pages[i].push([(i+1)%6,165,398,315,470,547,480,796,387],{decal:[id,480,280,500*Math.min(1,.7*r[2]/r[3]),i%2?6:-6]})
+  test.pages[soloSlot+i].push([(i+1)%6,165,398,315,470,547,480,796,387],{decal:[id,480,280,500*Math.min(1,.7*r[2]/r[3]),i%2?6:-6]})
  })
- pages=test.pages;data.show=curate();toGallery()
+ pages=test.pages;data.show=ids.map((_,i)=>soloSlot+i);toGallery()
 }
 ROOM_DEFS.gallery={
  w:8,d:9,h:3.65,door:{side:'+z',c:0,hw:.91},spawn:[0,3.1,0],
@@ -64,9 +65,9 @@ ROOM_DEFS.gallery={
     box(0,h-.13,span,h,'#c89a73',3)
     for(const u of slots){
      const cx=span/2+u
-     const glow=g.createRadialGradient(X(cx),Y(2.04),0,X(cx),Y(2.04),PX*1.65)
-     glow.addColorStop(0,'#fff9ddee');glow.addColorStop(1,'#ffefbc00')
-     g.fillStyle=glow;g.fillRect(X(cx-1.7),0,PX*3.4,H)
+     g.fillStyle='#ffefbc44'
+     g.beginPath();g.moveTo(X(cx-.28),Y(2.85));g.lineTo(X(cx+.28),Y(2.85))
+     g.lineTo(X(cx+1.18),Y(.9));g.lineTo(X(cx-1.18),Y(.9));g.fill()
      box(cx-.04,2.95,cx+.04,3.25,'#3b3531',2)
      box(cx-.32,2.89,cx+.32,3.01,'#345854',3)
      box(cx-.28,2.85,cx+.28,2.9,'#ffdf81',2)
@@ -100,12 +101,20 @@ ROOM_DEFS.gallery={
   hangWall(d,-w/2,0,Math.PI/2,[-2.83,0,2.83],'#eadfc8')
   hangWall(w,0,-d/2,0,[-1.59,1.59],'#86aaa1')
   hangWall(d,w/2,0,-Math.PI/2,[-2.83,0,2.83],'#eadfc8')
-  hangWall(w,0,d/2,Math.PI,[],'#e8cfb1',true)
+  hangWall(w,0,d/2,Math.PI,[-2.43,2.43],'#e8cfb1',true)
   openingNight(R,frames,{tex,plane})
   const flat=document.createElement('canvas');flat.width=960;flat.height=600
+  // Resident prints fill the room until opening night and share the group show.
+  const artists=['Spritz','Stoop Cat','Rabbit','High Five','Robot','Pigeon','Jo','Bloom','Ollie','Gum']
+  const prints=['swash',4,'rainbow',0,19,'bird','board','flower','bolt','suds'].map((id,i)=>{
+   const r=tiles[id]
+   return [[1+i%5,180,380,395,480,597,430,770,370],{decal:[id,480,270,430*Math.min(1,.75*r[2]/r[3]),i%2?6:-6]}]
+  })
   R.rehang=()=>{
    const originals=test?test.pages:journal
-   data.show.forEach((i,n)=>{
+   frames.forEach(({mesh},n)=>{mesh.visible=n<(data.show?.length||10)})
+   const display=data.show||prints.map((_,i)=>-1-i)
+   display.forEach((i,n)=>{
     const {art,map,mesh}=frames[n],g=art.getContext('2d')
     g.fillStyle='#2a211d';g.fillRect(0,0,1200,810)
     g.fillStyle='#b87c46';g.fillRect(10,10,1180,790)
@@ -114,10 +123,12 @@ ROOM_DEFS.gallery={
     g.fillStyle='#fff7e6';g.fillRect(42,42,1116,726)
     g.fillStyle='#c5b396';g.fillRect(117,78,966,606)
     g.fillStyle='#fff9e9';g.fillRect(120,81,960,600)
-    renderPage(flat.getContext('2d'),originals[i])
+    const guest=i<0,solo=i>=soloSlot
+    const label=guest?artists[-1-i]:solo?'Your painting '+(i-soloSlot+1):i===groupSlot?'Your painting':'Page '+(i+1)
+    renderPage(flat.getContext('2d'),guest?prints[-1-i]:originals[i],i>=groupSlot)
     g.drawImage(flat,120,81)
     g.font='800 42px Nunito,sans-serif';g.textAlign='center';g.fillStyle='#41352c'
-    mesh.name='Sketchbook · Page '+(i+1);g.fillText('Page '+(i+1),600,743)
+    mesh.name='Gallery · '+label;g.fillText(label,600,743)
     if(Object.values(data.sales||{}).includes(n+1)){
      g.fillStyle='#c8342e';g.beginPath();g.arc(1100,724,18,0,Math.PI*2);g.fill()
     }

@@ -95,7 +95,7 @@ function readerPose(api,config,t){
   const x=cx+side*grip*sx,y=cy+gripY+side*4
   const ex=a.x+side*(profile?5:16)+(x-a.x)*.48,ey=a.y+28
   const d='M'+a.x+' '+a.y+' Q'+ex+' '+(ey+14)+' '+ex+' '+ey+' L'+x+' '+y
-  const hand=group('<g transform="rotate(-90) scale(-1 1)">'+path(api.gripPath,paper,3.6)+path(api.gripFolds,'none',2.3)+'</g>',x,y,side*.96,1)
+  const hand=group('<g transform="rotate(-90) scale(-1 1)">'+(globalThis.castArt?.svg('Hands/Grip')??(path(api.gripPath,paper,3.6)+path(api.gripFolds,'none',2.3)))+'</g>',x,y,side*.96,1)
   return {sleeve:path(d,'none',12)+path(d,'none',6,paper),hand}
  }
  const left=arm(-1),right=arm(1)

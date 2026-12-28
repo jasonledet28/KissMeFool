@@ -1,4 +1,142 @@
 {
+  "skaterAsk": {
+    "group": "Skateboarding",
+    "title": "Sidewalk basics",
+    "event": "Sidewalk basics",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "I’m Ollie. You wanna skate? Mind if I step into those shoes for a minute?",
+        "button": "next"
+      },
+      {
+        "speaker": "Ollie",
+        "text": "You do the steering. I’ll show you how to push, stop and pop an ollie.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterThanks": {
+    "group": "Skateboarding",
+    "title": "First ollie",
+    "event": "First ollie",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "Hey, you just did an Ollie! That’s me. I’m Ollie.",
+        "button": "next"
+      },
+      {
+        "speaker": "Ollie",
+        "text": "Come back tomorrow. We’ll take my board inside the park.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterTomorrow": {
+    "group": "Skateboarding",
+    "title": "Between lessons",
+    "event": "Between lessons",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "Give those soles a rest. Come find me tomorrow.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterPark": {
+    "group": "Skateboarding",
+    "title": "Park tricks",
+    "event": "Park tricks",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "You’re riding solo today. Borrow my board.",
+        "button": "next"
+      },
+      {
+        "speaker": "Ollie",
+        "text": "Jump, then tap Jump again on the way up. That’ll flip the board. Then we’ll try a spin.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterParkDone": {
+    "group": "Skateboarding",
+    "title": "Tricks landed",
+    "event": "Tricks landed",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "Look at you sticking those landings! Come back tomorrow. I wanna see how fast you can go.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterSlalom": {
+    "group": "Skateboarding",
+    "title": "Tree slalom",
+    "event": "Montgomery Place",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "See those eight trees on Montgomery? Weave left, then right. Keep your wheels down.",
+        "button": "next"
+      },
+      {
+        "speaker": "Ollie",
+        "text": "Follow the green circles. You’ve got 18 seconds from your first push. Miss one and we start over!",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterRace": {
+    "group": "Skateboarding",
+    "title": "City lap",
+    "event": "City lap",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "One lap around the block. Hit all six circles in order and get back here in 85 seconds.",
+        "button": "next"
+      },
+      {
+        "speaker": "Ollie",
+        "text": "Follow the arrow. The clock starts when you roll.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterRetry": {
+    "group": "Skateboarding",
+    "title": "Try again",
+    "event": "Try again",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "Time’s up! Take those corners a little tighter. Come talk to me for another go.",
+        "button": "check"
+      }
+    ]
+  },
+  "skaterGift": {
+    "group": "Skateboarding",
+    "title": "An old board",
+    "event": "An old board",
+    "cards": [
+      {
+        "speaker": "Ollie",
+        "text": "You beat the clock! Here, man. This is an old board I had. It’s yours.",
+        "button": "next"
+      },
+      {
+        "speaker": "Ollie",
+        "text": "The skate shop’s got new boards, too. They can upgrade yours whenever you’re ready.",
+        "button": "check"
+      }
+    ]
+  },
   "gusAsk": {
     "group": "Cleaning Track",
     "title": "Meet Gus",
@@ -227,18 +365,119 @@
   "artistCurator": {
     "group": "Artist Track",
     "title": "A gallery invitation",
-    "event": "Five murals finished",
+    "event": "A gallery invitation",
     "cards": [
       {
         "speaker": "Gallery curator",
-        "text": "You painted all five? I took the long way home just to see them again.",
+        "text": "I love your work! I took the long way home just to see all five murals again.",
         "button": "next"
       },
       {
         "speaker": "Gallery curator",
-        "text": "Here, take this sketchbook. Fill all ten pages with drawings or graffiti. If I like them, I’ll hang eight in my gallery!",
+        "text": "I curate the gallery. Would you like to hang your work there? Come by and I’ll get you started.",
+        "button": "custom",
+        "label": "See you there!"
+      }
+    ]
+  },
+  "artistBook": {
+    "group": "Artist Track",
+    "title": "Seven stops",
+    "event": "Seven stops",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "Here’s a sketchbook. I picked seven places around town. Each page tells you where to go.",
+        "button": "next"
+      },
+      {
+        "speaker": "Gallery curator",
+        "text": "Draw what catches your eye at each stop. Bring the book back when you’ve filled all seven pages.",
         "button": "custom",
         "label": "Take book"
+      }
+    ]
+  },
+  "artistPaints": {
+    "group": "Artist Track",
+    "title": "A spot in the group show",
+    "event": "A spot in the group show",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "Seven stops, seven drawings. I’d recognize your lines anywhere.",
+        "button": "next"
+      },
+      {
+        "speaker": "Gallery curator",
+        "text": "Take these paints and a canvas. Finish one painting and I’ll hang it in our next group show.",
+        "button": "custom",
+        "label": "Take paints"
+      }
+    ]
+  },
+  "artistGroup": {
+    "group": "Artist Track",
+    "title": "The group show",
+    "event": "The group show",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "There’s your painting, right alongside the other artists’ work!",
+        "button": "next"
+      },
+      {
+        "speaker": "Gallery curator",
+        "text": "Take a look around. Come talk to me again when you’re ready. I have an idea.",
+        "button": "check"
+      }
+    ]
+  },
+  "artistSolo": {
+    "group": "Artist Track",
+    "title": "Your own exhibition",
+    "event": "Your own exhibition",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "What if we gave you the whole gallery? A solo show, just you.",
+        "button": "next"
+      },
+      {
+        "speaker": "Gallery curator",
+        "text": "Make ten new paintings. When they’re ready, we’ll hang them together.",
+        "button": "custom",
+        "label": "I’m in!"
+      }
+    ]
+  },
+  "artistTicket": {
+    "group": "Artist Track",
+    "title": "A ticket to the museum",
+    "event": "A ticket to the museum",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "Ten paintings, one whole room. And to think it started with a spray can!",
+        "button": "next"
+      },
+      {
+        "speaker": "Gallery curator",
+        "text": "This ticket takes you to Museum Square. Head down to the subway and board the F train.",
+        "button": "custom",
+        "label": "Take ticket"
+      }
+    ]
+  },
+  "artistReminder": {
+    "group": "Artist Track",
+    "title": "Back at the gallery",
+    "event": "Back at the gallery",
+    "cards": [
+      {
+        "speaker": "Gallery curator",
+        "text": "Keep going! Check your tools in your pocket, then come see me when your work is ready.",
+        "button": "check"
       }
     ]
   },
@@ -249,43 +488,43 @@
     "cards": [
       {
         "speaker": "Spritz",
-        "text": "This wall’s ours to paint. Try my starter stickers. Add something and save it!",
+        "text": "Want to help me finish this mural? Move a piece around or add a sticker, then save it.",
         "button": "custom",
-        "label": "Paint"
+        "label": "Edit mural"
       }
     ]
   },
   "artistOffer": {
     "group": "Artist Track",
-    "title": "Earn Your Colors",
-    "event": "Earn Your Colors",
+    "title": "Earn your colors",
+    "event": "Earn your colors",
     "cards": [
       {
         "speaker": "Spritz",
-        "text": "Nice work! Want your own spray can? Show me I can trust you with it.",
+        "text": "Nice touch! Want to paint around town? First, show me you’ll take care of the neighborhood.",
         "button": "next"
       },
       {
         "speaker": "Spritz",
-        "text": "I paint murals where people say it’s okay. Somebody tagged twenty doors without asking.",
+        "text": "Someone left tags on twenty doors without asking. Let’s make it right.",
         "button": "next"
       },
       {
         "speaker": "Spritz",
-        "text": "Take my sponge. Scrub those tags off, then come back for your can.",
+        "text": "Tap a tag and your laces will do the scrubbing. Come back when all twenty are clean.",
         "button": "custom",
-        "label": "Take sponge"
+        "label": "Take tools"
       }
     ]
   },
   "artistResume": {
     "group": "Artist Track",
-    "title": "Keep scrubbing",
-    "event": "Keep scrubbing",
+    "title": "Cleaning up",
+    "event": "Cleaning up",
     "cards": [
       {
         "speaker": "Spritz",
-        "text": "Look for sponges on your watch. Tap the dots by a tag and scrub the paint away.",
+        "text": "Check your watch for tags. Walk up and tap one to wipe it clean.",
         "button": "custom",
         "label": "Keep going"
       }
@@ -298,12 +537,12 @@
     "cards": [
       {
         "speaker": "Spritz",
-        "text": "Twenty clean doors! You’ve earned your colors. Here’s your own spray can.",
+        "text": "Twenty tags gone! I knew I could count on you. Here’s your own spray can.",
         "button": "next"
       },
       {
         "speaker": "Spritz",
-        "text": "Five neighbors want murals! I marked their walls on your watch. Take the can and make each one yours.",
+        "text": "Five neighbors asked for murals. I marked their walls on your watch. What’ll you paint first?",
         "button": "custom",
         "label": "Take can"
       }
@@ -387,7 +626,7 @@
         "button": "next"
       },
       {
-        "text": "Find me 14 more and bring them to my nest.",
+        "text": "Find me 9 more and bring them to my nest.",
         "speaker": "Pigeon",
         "button": "next"
       },
@@ -465,7 +704,7 @@
     "event": "",
     "cards": [
       {
-        "text": "Only {count} so far. I need 15 to make it stick.",
+        "text": "Only {count} so far. I need 10 to make it stick.",
         "speaker": "Pigeon",
         "button": "check"
       }
@@ -477,7 +716,7 @@
     "event": "Nest is repaired",
     "cards": [
       {
-        "text": "You got all 15! Pass them up.",
+        "text": "You got all 10! Pass them up.",
         "speaker": "Pigeon",
         "button": "next"
       }
@@ -550,7 +789,36 @@
         "button": "next"
       },
       {
-        "text": "Whenever you wanna come home, tap the treehouse on your map.",
+        "text": "See a yellow ! on your map? That’s a neighbor who could use a hand.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "Tap the treehouse on your map to come home.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "giftInvite": {
+    "group": "FTUE",
+    "title": "Meet Pigeon outside",
+    "event": "Pigeon waits for you to leave the treehouse",
+    "cards": [
+      {
+        "text": "Meet me outside for one more gift!",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "scooterGift": {
+    "group": "FTUE",
+    "title": "Pigeon’s scooter",
+    "event": "Outside after the first treehouse visit",
+    "cards": [
+      {
+        "text": "That scooter leaning against the tree? It’s yours. I’m more of a flier.",
         "speaker": "Pigeon",
         "button": "check"
       }
@@ -602,12 +870,12 @@
     "event": "After she gives you $5",
     "cards": [
       {
-        "text": "Come back sometime. I’d love to go for a run.",
+        "text": "Give me a day to find my running shoes. Oh, wait. I’ve got you!",
         "speaker": "Mrs. Bloom",
         "button": "next"
       },
       {
-        "text": "Meet me at the park track. Think we could do three laps?",
+        "text": "Meet me at the park track tomorrow. Think we could do three laps?",
         "speaker": "Mrs. Bloom",
         "button": "custom",
         "label": "See you there!"
@@ -645,6 +913,45 @@
       {
         "text": "Thanks for the run, sweetheart. Here’s a flower for your mural!",
         "speaker": "Mrs. Bloom",
+        "button": "next"
+      },
+      {
+        "speaker": "Mrs. Bloom",
+        "text": "Tomorrow, let’s take on the city. Meet me at 8th Avenue and 2nd Street!",
+        "button": "check"
+      }
+    ]
+  },
+  "bloomCity": {
+    "group": "FTUE",
+    "title": "Around the neighborhood",
+    "event": "Around the neighborhood",
+    "cards": [
+      {
+        "speaker": "Mrs. Bloom",
+        "text": "I’ve been practicing my turns in the kitchen. Shall we take a lap around the neighborhood?",
+        "button": "next"
+      },
+      {
+        "speaker": "Mrs. Bloom",
+        "text": "Follow the green circles. Mind if I hop in?",
+        "button": "check"
+      }
+    ]
+  },
+  "bloomLucky": {
+    "group": "FTUE",
+    "title": "Lucky laces",
+    "event": "Lucky laces",
+    "cards": [
+      {
+        "speaker": "Mrs. Bloom",
+        "text": "Here are my lucky laces. I always felt like they made me quicker.",
+        "button": "next"
+      },
+      {
+        "speaker": "Mrs. Bloom",
+        "text": "Go on, try them out! You can change them in your pocket under Clothes.",
         "button": "check"
       }
     ]
@@ -672,7 +979,7 @@
     "event": "Pizza shop is marked",
     "cards": [
       {
-        "text": "HELP WANTED: Pizza delivery. Scooter riders wanted! Ask inside, at the pizza place on 7th Ave.",
+        "text": "Want to deliver pizza? Meet the crew outside the pizza place on 7th Ave.",
         "speaker": "Poster",
         "button": "check"
       }
@@ -708,7 +1015,7 @@
   "hired": {
     "group": "Pizza delivery",
     "title": "You’re hired",
-    "event": "First order offered",
+    "event": "Orders available at the pizza place",
     "cards": [
       {
         "text": "Not bad! {time}. You're hired.",
@@ -1129,6 +1436,200 @@
       }
     ]
   },
+  "joWin0": {
+    "group": "Neighbours",
+    "title": "Two for two",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "Two baskets! Hear that swish? Best sound in Brooklyn.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Come to the half court tomorrow. I told Pip we could beat him at HORSE.",
+        "button": "check"
+      }
+    ]
+  },
+  "joVisit1": {
+    "group": "Neighbours",
+    "title": "Park Half Court",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Pip",
+        "text": "Make a shot and I have to copy it. Miss yours and I get to set the shot.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Miss a copy and you get a letter. Spell HORSE and you lose.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Find the gold circle. Hold Jump and release on the smiley.",
+        "button": "check"
+      }
+    ]
+  },
+  "joWin1": {
+    "group": "Neighbours",
+    "title": "A new challenger",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Pip",
+        "text": "I was one letter away from a pony.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Tomorrow, South Gate. Nico’s got a jumper you have to see.",
+        "button": "check"
+      }
+    ]
+  },
+  "joVisit2": {
+    "group": "Neighbours",
+    "title": "South Gate",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Nico",
+        "text": "You beat Pip? I taught him that shot.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Same rules. Quicker release. Let’s go!",
+        "button": "check"
+      }
+    ]
+  },
+  "joWin2": {
+    "group": "Neighbours",
+    "title": "Northbound",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Nico",
+        "text": "Okay. Who taught you that?",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "One more game tomorrow at North Meadow. Ace hardly ever misses.",
+        "button": "check"
+      }
+    ]
+  },
+  "joVisit3": {
+    "group": "Neighbours",
+    "title": "North Meadow",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Ace",
+        "text": "My last three games ended H to HORSE.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Watch that smiley. We need every shot.",
+        "button": "check"
+      }
+    ]
+  },
+  "joWin3": {
+    "group": "Neighbours",
+    "title": "The invitation",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Ace",
+        "text": "You got me. You should try out for the team at More-Plays Center.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Tryouts are open! Meet me inside More-Plays Center.",
+        "button": "check"
+      }
+    ]
+  },
+  "joVisit4": {
+    "group": "Neighbours",
+    "title": "More Plays tryouts",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "Five spots. Forty-five seconds. Make every shot and we’re on the team.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Start in the gold circle. Follow it after every basket.",
+        "button": "check"
+      }
+    ]
+  },
+  "joWin4": {
+    "group": "Neighbours",
+    "title": "Team pass",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "We made the team! They only gave me one uniform. Good thing you’re shoes.",
+        "button": "next"
+      },
+      {
+        "speaker": "Jo",
+        "text": "Here’s your special subway pass. I’ll let you know where we’re playing next.",
+        "button": "check"
+      }
+    ]
+  },
+  "joLost": {
+    "group": "Neighbours",
+    "title": "Rematch",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "They got us this time. I’m up for a rematch whenever you are.",
+        "button": "check"
+      }
+    ]
+  },
+  "joMiss": {
+    "group": "Neighbours",
+    "title": "Try again",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "We need all five before the buzzer. Let’s run it back!",
+        "button": "check"
+      }
+    ]
+  },
+  "joReplay": {
+    "group": "Neighbours",
+    "title": "Perfect again",
+    "event": "Basketball",
+    "cards": [
+      {
+        "speaker": "Jo",
+        "text": "Still perfect. See you at practice!",
+        "button": "check"
+      }
+    ]
+  },
   "hoopsAsk": {
     "group": "Neighbours",
     "title": "Nothing but net",
@@ -1146,7 +1647,7 @@
       },
       {
         "speaker": "Jo",
-        "text": "Let’s make two baskets. Hold Jump to fill the meter. Let go in the air to shoot!",
+        "text": "Let’s make two baskets. Hold Jump. Let go when the smiley fills with gold!",
         "button": "check"
       }
     ]
@@ -1286,7 +1787,7 @@
     "cards": [
       {
         "speaker": "Pigeon",
-        "text": "See that notice? Fry Guys wants to buy the building across the street.",
+        "text": "See that notice? Fry Guys wants to buy the building next to my tree.",
         "button": "next"
       },
       {
@@ -1314,6 +1815,19 @@
         "text": "Step in some dog poop. Trust me, he’ll know you’re coming.",
         "button": "custom",
         "label": "Get stinky"
+      }
+    ]
+  },
+  "royalWelcome": {
+    "group": "Save the Block",
+    "title": "Royal Express invitation",
+    "event": "The red carpet finishes unrolling",
+    "cards": [
+      {
+        "speaker": "Mouse",
+        "text": "You may enter. He will see you now.",
+        "button": "auto",
+        "seconds": 2.9
       }
     ]
   },

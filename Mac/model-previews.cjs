@@ -22,7 +22,7 @@ function render(model,W,H,a=.36,b=.13,zoom=1,offset=0,focus=null){
  model.traverse(m=>{
   if(!m.isMesh)return
   const pos=m.geometry.attributes.position,idx=m.geometry.index,back=m.material.side===T.BackSide
-  const color=m.material.color.getHex(),v=new T.Vector3(),coords=new Float32Array(pos.count*3)
+  const vertex=pos&&m.geometry.attributes.color,base=m.material.color.getHex(),v=new T.Vector3(),coords=new Float32Array(pos.count*3)
   for(let j=0;j<pos.count;j++){
    v.fromBufferAttribute(pos,j).applyMatrix4(m.matrixWorld).sub(C)
    coords[3*j]=W*.5+scale*v.dot(right)
@@ -30,6 +30,7 @@ function render(model,W,H,a=.36,b=.13,zoom=1,offset=0,focus=null){
    coords[3*j+2]=v.dot(dir)
   }
   for(let i=0;i<(idx||pos).count;i+=3){
+   const color=vertex?new T.Color().fromBufferAttribute(vertex,idx?idx.getX(i):i).getHex():base
    const p=3*(idx?idx.getX(i):i),q=3*(idx?idx.getX(i+1):i+1),r=3*(idx?idx.getX(i+2):i+2)
    const X=coords[p],Y=coords[p+1],Z=coords[p+2],u=coords[q]-X,v=coords[q+1]-Y,w=coords[r]-X,t=coords[r+1]-Y,D=u*t-v*w
    if(back?D<=0:D>=0)continue
@@ -71,10 +72,10 @@ function png(w,h,buf){
 const views={}
 for(const item of [...streetKit.list,{id:'escape',w:170,h:370}]){
  const {id,w,h}=item
- if(item.wall||streetKit.groundArt.has(id))continue
+ if(item.wall||id==='lotCourt'||streetKit.groundArt.has(id))continue
  const W=Math.round(w*3),H=Math.round(h*3)
- const angle=({bike:.12,lamp:.22,subway:.08,board:.32,chair:-.37,guard:.07,fence:0,cat:0,pigeon:.27})[id]??.24
- const elevation=id==='subway'?.24:['guard','fence'].includes(id)?.08:.11
+ const angle=({streetPair:.79,bike:.12,lamp:.22,subway:.08,board:.32,chair:-.37,guard:.07,fence:0,cat:0,pigeon:.27})[id]??.24
+ const elevation=streetKit.skateParts[id]?.kind==='bowl'?.65:streetKit.skateParts[id]?.38:id==='subway'?.24:['guard','fence'].includes(id)?.08:.11
  views[id]=[]
  for(let tone=0;tone<4;tone++){
   const model=streetModel3(T,id,{tone})

@@ -49,7 +49,7 @@ pocketClose.id='pocketClose';pocketClose.setAttribute('aria-label','Close invent
 invBigEl.append(pocketClose);
 installAppButtons(invBigEl,[
  ['Pocket',pocketArt],
- ['Clothes',`<path fill="#a8d4dc" d="m22 12-14 9 7 12 6-3-2 21q13 3 26 0l-2-21 6 3 7-12-14-9q-10 10-20 0Z"/><path stroke-width="2" d="M22 13q9 18 20 0M20 46q12 3 24 0"/><path fill="#fff8df" stroke-width="2" d="M32 27h9v7l-5 3-4-3Z"/>`],
+ ['Wardrobe',`<path fill="#a8d4dc" d="m22 12-14 9 7 12 6-3-2 21q13 3 26 0l-2-21 6 3 7-12-14-9q-10 10-20 0Z"/><path stroke-width="2" d="M22 13q9 18 20 0M20 46q12 3 24 0"/><path fill="#fff8df" stroke-width="2" d="M32 27h9v7l-5 3-4-3Z"/>`],
  ['Tools',`<path fill="#adc6c6" d="M38 12q6-3 12 0l-9 9 4 5 9-8q3 16-13 16L22 52Q11 57 11 45l19-19q-1-9 8-14Z"/><path d="m18 45 11-11" stroke-width="7" stroke="#e87855"/><circle cx="18" cy="45" r="2" fill="#261f1b" stroke="none"/>`],
  ['Vehicles',`<g stroke-width="3"><circle cx="16" cy="41" r="10"/><circle cx="48" cy="41" r="10"/><path d="m16 41 9-15h17L32 41H16m16 0-9-20m25 20-9-25h8M18 21h10"/><path d="M24 27h16L32 39Z" fill="#f07b5b"/></g>`],
  ['Food',`<path fill="#f4c35a" d="m11 19 13 34 29-29Q33 10 11 19Z"/><path fill="#dc9251" d="M12 23Q30 16 48 29q9-1 6-8Q34 7 11 15q-6 4 1 8Z"/><g fill="#dc604b" stroke-width="2"><circle cx="24" cy="30" r="4"/><circle cx="36" cy="29" r="3"/><circle cx="27" cy="40" r="3"/></g>`],
@@ -68,22 +68,35 @@ function renderInventoryPage(panel,button){
   title.textContent=page;body.className='inventoryRack';
   panel.append(title,body);
   const icon=()=>button.firstElementChild.cloneNode(true);
-  function display(art,label,active=false){
-    const tile=document.createElement('div'),caption=document.createElement('small');
+  function display(art,label,active=false,action=null){
+    const tile=document.createElement(action?'button':'div'),caption=document.createElement('small');
     caption.textContent=label;tile.append(art,caption);
     if(active)tile.className='equipped';
+    if(action){tile.onclick=action;tile.setAttribute('aria-pressed',String(active))}
     body.append(tile);
   }
   if(page==='Tools'){
     BLOCK_STORY.showTools(body);
     if(!body.querySelector('svg'))body.replaceChildren(icon(),body.querySelector('small'));
-  }else if(page==='Clothes'){
+  }else if(page==='Wardrobe'){
     const current=globalThis.WARDROBE?.socks||'none';
-    const names={stripes:'Red stripes',dots:'Blue dots',checks:'Pink checks',limechecks:'Lime checks',rainbow:'Rainbow'};
-    const pairs=new Set([current,...MH.load('socksOwned',[])]);
-    pairs.delete('none');
-    for(const id of pairs)display(P2.sockPairCanvas(id),names[id]||'Socks',id===current);
-    if(!pairs.size)display(icon(),'No clothes yet');
+    const names=globalThis.WARDROBE_SOCK_NAMES;
+    const pairs=WARDROBE.ownedSocks;
+    for(const id of ['none',...pairs]){
+      const art=id==='none'?svgRide('<circle cx="32" cy="32" r="22" fill="#fff9e9"/><path d="M17 47 47 17"/>'):P2.sockPairCanvas(id);
+      display(art,names[id],id===current,()=>{
+        WARDROBE.equipSocks(id);
+        panel.replaceChildren();renderInventoryPage(panel,button);
+      });
+    }
+    if(globalThis.LUCKY_LACES?.owned()){
+      const art=svgRide('<path fill="#ff735f" d="M30 29C4 2 1 35 27 34L13 49l5 4 14-17 12 18 6-4-13-17C68 33 56 3 34 28l6 1q13-12 10-4-1 4-15 4L30 29q-16 0-14-5 1-4 10 5Z"/><circle cx="32" cy="31" r="6" fill="#ffd357"/>');
+      display(art,'Lucky laces',LUCKY_LACES.equipped(),()=>{
+        const on=LUCKY_LACES.equip(!LUCKY_LACES.equipped());
+        panel.replaceChildren();renderInventoryPage(panel,button);
+        showAppHint(invBigEl,on?'Lucky laces · Run 20% faster':'Lucky laces put away',2000);
+      });
+    }
   }else if(page==='Vehicles'){
     const ride=globalThis.WARDROBE?.ride;
     const drawings={
@@ -91,12 +104,20 @@ function renderInventoryPage(panel,button){
       skate:'<g transform="rotate(-14 32 32)"><path fill="#f8c853" d="M5 25q5 5 10 5h34q5 0 10-5v7q-4 5-10 5H15q-6 0-10-5Z"/><circle cx="17" cy="42" r="5"/><circle cx="47" cy="42" r="5"/></g>'
     };
     for(const v of globalThis.RIDES||[]){
-      const label=v.K.name;
-      display(drawings[v.kind]?svgRide(drawings[v.kind]):icon(),label[0].toUpperCase()+label.slice(1),ride===v);
+      if(v.kind==='scooter'&&(!INTRO.homeKnown()||P2.welcomePending()))continue;
+      if(v.kind==='skate'&&!globalThis.SKATE_LESSONS?.canRide())continue;
+      const label=v.kind==='skate'&&SKATE_LESSONS.owned()?'Ollie’s old board':v.K.name;
+      display(drawings[v.kind]?svgRide(drawings[v.kind]):icon(),label[0].toUpperCase()+label.slice(1),ride===v,v.kind==='skate'?()=>{
+        if(INTERIOR.on||INTERIOR.busy||MISSIONS.active||P2.running||P2.deliveryOn()||!P.grounded||v.m.userData.editHidden){
+          showAppHint(invBigEl,'Try outside between activities.',2000);return
+        }
+        toggleInv();
+        if(ride===v)RIDE_API.hopOff();else RIDE_API.mount(v);
+      }:null);
     }
     if(!body.children.length)display(icon(),'No rides yet');
   }else if(page==='Food'){
-    for(const d of INV_DEFS.filter(d=>['hotdog','candy','soda','jerky'].includes(d.id)&&inv[d.id]>0)){
+    for(const d of INV_DEFS.filter(d=>['hotdog','candy','soda','lemonade','jerky'].includes(d.id)&&inv[d.id]>0)){
       body.append(inventoryItem(d,true));
     }
     if(!body.children.length)display(icon(),'No food yet');
@@ -116,24 +137,48 @@ function inventoryItem(d,caption=false){
   return item;
 }
 const pocketContents=document.getElementById('pocketContents');
+let pocketUnlocked=false,pocketLoaded=false;
+function unlockPocket(){
+  if(pocketUnlocked)return;
+  pocketUnlocked=true;
+  globalThis.MH?.save('pocketUnlocked',true);
+}
+function pocketDiscovered(){
+  const intro=globalThis.INTRO;
+  // A tutorial replay keeps existing inventory, but reveals the button at the first stomp.
+  if(intro&&!intro.first&&['hang','controls','problem','first'].includes(intro.stage))return false;
+  if(intro?.first||intro?.got?.length)unlockPocket();
+  if(!pocketLoaded){
+    pocketLoaded=true;
+    if(MH.load('pocketUnlocked',false)||MH.load('socksOwned',[]).some(id=>id!=='none'))unlockPocket();
+  }
+  if(!pocketUnlocked){
+    const w=globalThis.WARDROBE;
+    if((w?.socks&&w.socks!=='none')||w?.ride||globalThis.BLOCK_STORY?.hasCrowbar||
+       globalThis.beachStudio?.hasCollectible)unlockPocket();
+  }
+  return pocketUnlocked;
+}
 function renderInv(){
   pocketContents.replaceChildren();
   for(const d of INV_DEFS.filter(d=>inv[d.id]>0)){
+    unlockPocket();
     pocketContents.append(inventoryItem(d));
   }
 }
 function pocketAvailable(){
-  return (state==='play'||state==='near')&&!window.labEditing&&!globalThis.INTRO?.hold&&talk===null&&
+  return (state==='play'||state==='near')&&!window.labEditing&&!globalThis.INTRO?.hold&&talk===null&&pocketDiscovered()&&
     !mapBox.classList.contains('big')&&!INTERIOR.busy&&tasksPanel.style.display!=='block'&&!document.querySelector('dialog[open]');
 }
 function toggleInv(){
   if(invBigEl.open){invBigEl.close();globalThis.gameSound?.ui('pocketClose');return}
-  if(!pocketAvailable())return;
+  if(!pocketAvailable()||globalThis.INTRO?.inConversation?.())return;
   shoeStick.release();shoeStick.digital.clear();jumpSources.clear();
   for(const k of Object.keys(inp))inp[k]=false;
   dragging=false;tiltKey=0;
   renderInv();
-  document.getElementById('pocketCash').innerHTML=coinArt+'<span>$'+(globalThis.P2?.coins??0)+'</span>';
+  hideBalance();
+  cashTotal.textContent=String(globalThis.P2?.coins??0);
   invBigEl.showModal();globalThis.gameSound?.ui('pocket');pocketClose.focus({preventScroll:true});
 }
 pocketButton.onclick=toggleInv;
@@ -145,4 +190,58 @@ invBigEl.addEventListener('keydown',e=>{
   e.stopPropagation();
   if(e.key.toLowerCase()==='i'||e.key==='Escape'){e.preventDefault();if(!e.repeat)toggleInv()}
 });
-function questFrame(){pocketButton.hidden=!pocketAvailable()}
+function questFrame(){
+  pocketButton.hidden=!pocketAvailable();
+  pocketButton.disabled=!!globalThis.INTRO?.inConversation?.();
+}
+
+// Both meters use the same coin and type. Only a transaction reveals the HUD copy.
+function balanceMeter(el){
+  el.className='balanceMeter';
+  el.innerHTML=coinArt;
+  const amount=document.createElement('span');
+  el.append(amount);
+  return amount;
+}
+const cashTotal=balanceMeter(document.getElementById('pocketCash'));
+const coinMeter=document.createElement('span');
+coinMeter.id='coinCount';coinMeter.hidden=true;
+coinMeter.setAttribute('aria-hidden','true');
+const coinTotal=balanceMeter(coinMeter);
+pocketButton.append(coinMeter);
+let coinFrame,coinTimer,coinPulse;
+function hideBalance(){
+  clearTimeout(coinTimer);
+  if(coinFrame!=null)cancelAnimationFrame(coinFrame);
+  coinFrame=null;coinPulse?.cancel();coinPulse=null;
+  coinMeter.hidden=true;
+}
+function pulseBalance(before,after){
+  const from=coinMeter.hidden?before:Number(coinTotal.textContent);
+  hideBalance();
+  unlockPocket();
+  cashTotal.textContent=String(after);
+  if(invBigEl.open)return;
+  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  coinMeter.hidden=false;
+  coinTotal.textContent=String(reduce?after:from);
+  if(!reduce){
+    coinPulse=coinMeter.animate?.([
+      {opacity:0,transform:'scale(.68)'},{opacity:1,transform:'scale(1.12)',offset:.6},
+      {opacity:1,transform:'scale(1)'}
+    ],{duration:280,easing:'ease-out'});
+    const start=performance.now(),duration=Math.min(650,200+Math.abs(after-from)*12);
+    const count=now=>{
+      const t=Math.min(1,Math.max(0,(now-start)/duration));
+      coinTotal.textContent=String(Math.round(from+(after-from)*t*(2-t)));
+      coinFrame=t<1?requestAnimationFrame(count):null;
+    };
+    coinFrame=requestAnimationFrame(count);
+  }
+  coinTimer=setTimeout(()=>{
+    if(reduce||!coinMeter.animate){hideBalance();return}
+    coinPulse=coinMeter.animate([{transform:'scale(1)'},{transform:'scale(1.05)',offset:.25},
+      {opacity:0,transform:'scale(.7)'}],{duration:230,easing:'ease-in'});
+    coinPulse.onfinish=hideBalance;
+  },1850);
+}

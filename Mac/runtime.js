@@ -1,6 +1,7 @@
 (()=>{
 const exit=document.createElement('button')
 exit.textContent='←  Back to editor'
+exit.title='Back to editor';exit.setAttribute('aria-label',exit.title)
 const dock=document.createElement('div')
 dock.className='previewDock'
 dock.style='position:fixed;z-index:10000;bottom:var(--ui-bottom,40px);left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:6px;white-space:nowrap'
@@ -13,7 +14,7 @@ exit.classList.add('previewExit');dock.append(exit);document.body.append(dock)
 const info=document.createElement('div')
 info.style='position:fixed;z-index:2000;bottom:57px;left:50%;transform:translateX(-50%);background:#fff9e6;border-radius:8px;padding:6px 12px;font:600 13px system-ui;pointer-events:none'
 document.body.append(info)
-info.textContent='Loading Park Slope…'
+info.textContent='Loading Laces…'
 const fountainGlints=[]
 function fitFountain(m,x,z,water){
  const sparkle=new THREE.Mesh(new THREE.SphereGeometry(.84,7,5),new THREE.MeshBasicMaterial({color:0xfffee8}))
@@ -148,13 +149,15 @@ function pigeonPose(model,index){
  pose.walking=time=>(time*rate+offset)%8.7>4.1
  return pose
 }
-function startWildPigeons(){
+// The pizza job borrows a flock. Free play keeps the guide and authored birds.
+let pizzaPigeonModel
+function startPizzaPigeons(){
  if(pigeons.some(b=>b.wild))return
- const master=streetModel3(THREE,'pigeon',{tone:window.roomTone})
+ const master=pizzaPigeonModel??=streetModel3(THREE,'pigeon',{tone:window.roomTone})
  master.scale.setScalar(.0105)
  // Keep the town seed independent of flock size.
  const savedSeed=seed
- for(let i=0;i<10;i++){
+ for(let i=0;i<6;i++){
   const m=master.clone(),{x,z}=spawnWalkable()
   m.position.set(x,surfaceY(x,z),z);scene.add(m)
   trackCharacter(m,.18)
@@ -165,7 +168,24 @@ function startWildPigeons(){
 }
 
 window.labRig.birdScale=streetKit.propScale.pigeon[0]
+function launchActivity(route){
+ const [id,step]=route.split('.')
+ if(id==='wire')return INTRO.playStep(step)
+ const launches={
+  rat1:()=>BLOCK_STORY.playChapter(1,step),rat2:()=>BLOCK_STORY.playChapter(2,step),
+  bloom1:()=>BLOOM.test(false),bloom2:()=>BLOOM.test(true,Number(step||1)-1)
+ }
+ if(Object.hasOwn(launches,id))return launches[id]()
+ if(/^art[1-4]$/.test(id))return beachStudio.playChapter(+id.slice(3),step)
+ if(/^gus[0-6]$/.test(id))return GUM_BUSTERS.playStage(+id.slice(3))
+ throw Error('Unknown playtest start')
+}
 window.runLab=async data=>{
+ // Also protect a running Mac process that predates automatic launch replay.
+ if(window.labEditBridge&&data.editorBuild!=='__APP_VERSION__'){
+  window.webkit.messageHandlers.studio.postMessage({exit:true})
+  return
+ }
  window.gameSound.configure(data)
  if(!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
  const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive}
@@ -278,45 +298,29 @@ window.runLab=async data=>{
   }
   return images.get(src)
  }
- // Ride hit volumes exist before the editor supplies the street art palette.
- const cycleBar=document.createElement('div')
- cycleBar.style='position:fixed;left:50%;top:78px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 12px;border-radius:13px;background:#25312e;z-index:9900;color:#fff7da;font:600 13px system-ui'
- const bikeNames=['BMX','Road','Pennant','Florist']
- const paints=['#56bcb1','#99bcdc','#ffbf24','#364c50','#e65a50']
- const cycleParts=new Map()
- let bicycle,cycleModel,styleIndex=0,paintIndex=0
- function updateCycle(){
-  const key=styleIndex*paints.length+paintIndex
-  if(!cycleParts.has(key)){
-   const art=streetModel3(THREE,'bike',{tone:data.district?.tone??3,bikeStyle:styleIndex,ridePedals:true,paint:paints[paintIndex]})
-   art.scale.setScalar(bicycle.w/120);art.name='bike'
-   cycleParts.set(key,art)
-  }
-  if(cycleModel)bicycle.m.remove(cycleModel)
-  cycleModel=bicycle.cycle=cycleParts.get(key);detailControl.sync(cycleModel);bicycle.m.add(cycleModel)
-  frameButton.textContent='Bike · '+bikeNames[styleIndex]+'  ›'
-  paintButton.textContent='Paint · '+['Mint','Sky','Gold','Ink','Coral'][paintIndex]+'  ›'
-  paintButton.style.borderLeft='10px solid '+paints[paintIndex]
- }
- function cycleButton(action){
-  const button=document.createElement('button')
-  button.style='background:none;color:inherit;cursor:pointer;font:inherit;border:0;padding:4px 7px'
-  button.onclick=e=>{e.stopPropagation();action();updateCycle();button.blur()}
-  cycleBar.append(button);return button
- }
- const frameButton=cycleButton(()=>{styleIndex=(styleIndex+1)%bikeNames.length})
- const paintButton=cycleButton(()=>{paintIndex=(paintIndex+1)%paints.length})
- for(const event of ['pointerdown','pointerup','click'])cycleBar.addEventListener(event,e=>e.stopPropagation())
- document.body.append(cycleBar)
- for(const ride of globalThis.RIDES||[]){
-  if(ride.kind==='bike'){bicycle=ride;updateCycle();continue}
-  const model=streetModel3(THREE,ride.kind,{tone:data.district?.tone??3})
-  model.name=ride.kind
-  model.scale.setScalar(ride.w/100)
-  ride.m.add(model)
- }
+ installRideShops(data,contours,inkCenter)
  for(const [id,x,z] of [['greenWood',CEM_CX,CEM_Z],['plazaArch',ARCH.x,ARCH.z]]){
   const monument=streetModel3(THREE,id,{tone:window.roomTone})
+  if(id==='greenWood'){
+   const leaves=monument.children.filter(m=>m.userData.hinge)
+   const gates=solids.filter(o=>o.gateSide)
+   let open=false
+   window.openGreenWood=()=>{
+    if(open)return
+    open=true
+    for(const gate of gates){
+     gate.x+=gate.gateSide;gate.z+=1;gate.hx=.1;gate.hz=1
+    }
+    indexStreet()
+    const start=performance.now()
+    function swing(now){
+     const t=Math.max(0,Math.min(1,(now-start)/700))
+     for(const leaf of leaves)leaf.rotation.y=leaf.userData.hinge*Math.PI/2*t*t*(3-2*t)
+     if(t<1)requestAnimationFrame(swing)
+    }
+    requestAnimationFrame(swing)
+   }
+  }
   monument.name=id
   monument.scale.setScalar(.05)
   monument.position.set(x,H(x,z),z)
@@ -324,11 +328,6 @@ window.runLab=async data=>{
  }
  const perches=[]
  for(const lot of window.GAPS||[]){
-  for(const [id,u,v,scale] of lot.playKit||[]){
-   const m=streetModel3(THREE,id,{tone:window.roomTone})
-   const x=lot.front-lot.nx*v,z=lot.z0+u
-   m.name=id;m.position.set(x,H(x,z)+.09,z);m.rotation.y=lot.nx*Math.PI/2;m.scale.setScalar(scale);lot.grp.add(m)
-  }
   if(lot.kind!=='build'||!lot.grp||lot.grp.getObjectByName('worksite'))continue
   const site=streetModel3(THREE,'worksite',{tone:window.roomTone})
   const width=lot.z1-lot.z0,depth=lot.x1-lot.x0,z=(lot.z0+lot.z1)/2
@@ -355,8 +354,7 @@ window.runLab=async data=>{
   car.m.userData.wheels=model.children.filter(m=>m.userData.radius)
   car.m.add(model)
  }
- const ball=window.labBasketball
- if(ball&&!ball.children.length){
+ for(const ball of [window.labBasketball,window.halfCourtBall])if(ball&&!ball.children.length){
   const model=streetModel3(THREE,'ball',{tone:window.roomTone})
   const bounds=new THREE.Box3().setFromObject(model)
   const scale=2*ball.userData.radius/bounds.getSize(new THREE.Vector3()).x
@@ -383,6 +381,7 @@ window.runLab=async data=>{
  }
  const updateStreet=addStreetArt(data,texture)
  const updateDistrict=addDistrict(data,texture)
+ const updateSoda=sodaStations(texture)
  // Keep the cart by the curb, off the crossing and out of the walking lane.
  if(!data.streetPreview){
   const z=zOf('1st')-RD_HALF_S-.48
@@ -409,9 +408,12 @@ window.runLab=async data=>{
   }
  }
  for(const o of Object.values(data.world||{}))if(o.layer==='Ground'&&!o.deleted)addGroundPatch(o)
- const edit=!data.streetPreview&&!data.noWorldEdit?installLiveEdit(data,updateDistrict,updateStreet,inkCenter):null
+ if(!data.streetPreview)registerRides(data)
+ const missionBins=data.streetPreview?[]:registerMissionBins(data)
+ const edit=!data.streetPreview&&!data.noWorldEdit?installLiveEdit(data,updateDistrict,updateStreet,inkCenter,missionBins):null
+ if(!data.streetPreview)refreshMuralSides()
  const readers=addReaders(data)
- if(!data.streetPreview)startWildPigeons()
+ window.startPizzaPigeons=startPizzaPigeons
  // Keep the original inks on residents, lettering and the player.
  const inkPanel=document.createElement('div'),outlines=document.createElement('button')
  const amount=document.createElement('input'),readout=document.createElement('span')
@@ -461,7 +463,20 @@ window.runLab=async data=>{
  level.textContent='Model detail 100%'
  restore.textContent='Reset'
  restore.style='float:right;border:0;color:#efd38d;background:none;font:inherit;cursor:pointer'
- metrics.append(readings,restore,level,detail)
+ const pauseSound=document.createElement('input'),audioLabel=document.createElement('label')
+ pauseSound.type='checkbox';pauseSound.checked=true
+ const soundMode=document.createElement('select')
+ soundMode.setAttribute('aria-label','Audio test')
+ soundMode.style='width:100%;margin:4px 0 8px'
+ for(const [value,label] of [['both','Music and effects'],['music','Music only'],['effects','Effects only']])soundMode.add(new Option(label,value))
+ soundMode.value='both';soundMode.disabled=true
+ pauseSound.onchange=soundMode.onchange=()=>{
+  soundMode.disabled=pauseSound.checked
+  window.gameSound?.setBypass(pauseSound.checked,soundMode.value)
+  lastSample=frames=0
+ }
+ audioLabel.append(pauseSound,' Pause audio for testing')
+ metrics.append(readings,audioLabel,soundMode,restore,level,detail)
  const spacing=document.createElement('input'),stanceLabel=document.createElement('label')
  const original=document.createElement('button'),ticks=document.createElement('div')
  spacing.type='range';spacing.min=80;spacing.max=200;spacing.step=5
@@ -486,12 +501,13 @@ window.runLab=async data=>{
  stickLabel.textContent='Joystick '
  for(const [value,text] of [['auto','Auto'],['A','A · Outline'],['B','B · Arrows'],['C','C · Smiley']])stickChoice.add(new Option(text,value))
  stickChoice.style='margin:9px 0;padding:5px;border-radius:6px;font:inherit;color:#242b26;background:#fff9e6'
+ stickChoice.value=shoeStick.art
  stickChoice.onchange=()=>{shoeStick.choose(stickChoice.value);stickChoice.blur()}
  stickLabel.append(stickChoice);metrics.append(stickLabel)
 
  meter.append(meterButton,metrics);document.body.append(meter)
  for(const event of ['pointerdown','pointerup','click'])meter.addEventListener(event,e=>e.stopPropagation())
- let lastSample=0,frames=0,pendingDetail
+ let lastSample=0,lastFrame=0,peakFrame=0,frames=0,pendingDetail
  function applyDetail(){
   clearTimeout(pendingDetail)
   detailControl.set(Number(detail.value))
@@ -524,8 +540,9 @@ window.runLab=async data=>{
  <h3 class="outlineHeading">World outlines</h3>`
  const close=menu.querySelector('.close'),launch=menu.querySelector('.launchers'),performanceButton=launch.firstElementChild
  style.textContent=`
- .previewDock :is(#gameToolsButton,#tasksBtn){position:static;display:grid;place-items:center;width:44px;height:auto;border:0;border-radius:9px;background:#242b26;color:white;cursor:pointer;padding:0;touch-action:manipulation;opacity:1;font:bold 16px Nunito,system-ui,sans-serif}
+ .previewDock :is(#gameToolsButton,#tasksBtn,.devicePreview){position:static;display:grid;place-items:center;width:44px;height:auto;border:0;border-radius:9px;background:#242b26;color:white;cursor:pointer;padding:0;touch-action:manipulation;opacity:1;font:bold 16px Nunito,system-ui,sans-serif}
  #gameToolsButton svg{display:block;width:24px}
+ .previewDock .devicePreview[aria-pressed=true]{background:#ffd553;color:#242b26}
  .previewDock button:active{transform:scale(.93)}
  #gameTools{position:fixed;inset:0;margin:auto;max-width:92vw;overscroll-behavior:contain;color:#1a1a1a;font-variant-numeric:tabular-nums}
  #gameTools::backdrop{background:rgba(30,25,18,.16)}
@@ -566,6 +583,75 @@ window.runLab=async data=>{
  tasksBtn.textContent='T';tasksBtn.title='Tasks';tasksBtn.setAttribute('aria-label','Tasks')
  tasksBtn.setAttribute('aria-controls','tasksPanel')
  menu.append(inkPanel);dock.append(more,tasksBtn);document.body.append(style,menu)
+ // A small live meter so the player can keep walking while comparing speeds.
+ const walkButton=document.createElement('button'),paceMeter=document.createElement('div')
+ walkButton.className='go';walkButton.textContent='Walk speed'
+ paceMeter.id='walkMeter';paceMeter.hidden=true
+ walkButton.setAttribute('aria-controls',paceMeter.id)
+ walkButton.setAttribute('aria-expanded','false')
+ paceMeter.innerHTML=`<label for="walkSpeed">Walk</label><output for="walkSpeed"></output>
+  <button type="button" aria-label="Close walk speed">×</button>
+  <input id="walkSpeed" type="range" min="75" max="200" step="5" aria-label="Walking speed">
+  <button type="button" title="Original speed">100%</button><button type="button" title="Default speed">${DEFAULT_WALK_PERCENT}%</button>`
+ style.textContent+=`
+ #walkMeter:not([hidden]){display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 9px;position:fixed;box-sizing:border-box;top:var(--ui-top);left:27%;transform:translateX(-50%);width:clamp(174px,24vw,260px);padding:6px 12px 9px;border-radius:14px;z-index:9999;background:#242b26ed;color:#fff9e6;font:700 14px Nunito,system-ui;font-variant-numeric:tabular-nums}
+ @media(max-width:1023px){#walkMeter:not([hidden]){left:var(--ui-side);transform:none;top:calc(var(--ui-top) + var(--watch-width) * 1.25 + 6px)}}
+ @media(max-width:490px){#walkMeter:not([hidden]){top:calc(var(--task-top) + 54px);left:50%;transform:translateX(-50%)}}
+ #walkMeter output{color:#ffcf3f}
+ #walkMeter input{grid-column:1/-1;grid-row:2;min-width:0;width:100%;margin:0;height:32px;accent-color:#ffcf3f;touch-action:none}
+ #walkMeter button{font:inherit;border:0;border-radius:8px;padding:4px 8px;background:#ffffff20;color:inherit;cursor:pointer}
+ #walkMeter button:first-of-type{font-size:20px;line-height:20px;background:none}
+ #walkMeter button:last-child{grid-column:2/4}
+ `
+ const walkSlider=paceMeter.querySelector('input'),walkValue=paceMeter.querySelector('output')
+ const [hideWalk,baseWalk,defaultWalk]=paceMeter.querySelectorAll('button')
+ function setWalk(value){
+  walkSlider.value=value;walkPercent=walkSlider.valueAsNumber
+  walkValue.value=walkPercent+'%'
+  walkSlider.setAttribute('aria-valuetext',walkPercent+' percent')
+ }
+ function saveWalk(){MH.save('walkPercent',walkPercent)}
+ setWalk(MH.load('walkPercent',DEFAULT_WALK_PERCENT))
+ walkSlider.oninput=()=>setWalk(walkSlider.value)
+ walkSlider.onchange=saveWalk
+ walkSlider.onpointerup=()=>walkSlider.blur()
+ walkSlider.onkeydown=e=>{if(e.key.startsWith('Arrow'))e.stopPropagation()}
+ paceMeter.onkeydown=e=>{
+  if(e.key==='Escape')showWalk(false)
+  if(e.key===' '||e.key==='Enter')e.stopPropagation()
+ }
+ baseWalk.onclick=()=>{setWalk(100);saveWalk()}
+ defaultWalk.onclick=()=>{setWalk(DEFAULT_WALK_PERCENT);saveWalk()}
+ function showWalk(on){
+  paceMeter.hidden=!on;walkButton.setAttribute('aria-expanded',String(on))
+  walkButton.textContent=on?'Hide walk speed':'Walk speed'
+ }
+ walkButton.onclick=()=>{menu.close();showWalk(paceMeter.hidden)}
+ hideWalk.onclick=()=>showWalk(false)
+ for(const name of ['pointerdown','pointerup','click','touchstart','touchend'])paceMeter.addEventListener(name,e=>e.stopPropagation())
+ launch.append(walkButton);document.body.append(paceMeter)
+ let previousDevice='iphone',currentDevice='desktop'
+ const devices=[
+  ['iphone','iPhone landscape (844 × 390)','<rect x="1" y="5" width="24" height="12" rx="3"/><path d="M4 10v2"/>'],
+  ['ipad','iPad landscape (1024 × 768)','<rect x="1" y="2" width="24" height="18" rx="3"/><path d="M11 17h4"/>'],
+  ['desktop','Full window','<path d="M2 9V2h7m8 0h7v7m0 4v7h-7m-8 0H2v-7" stroke-linejoin="round"/>']
+ ]
+ const deviceButtons=devices.map(([id,label,art])=>{
+  const button=document.createElement('button')
+  button.type='button';button.className='previewTool devicePreview'
+  button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(id===currentDevice))
+  button.innerHTML='<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+art+'</svg>'
+  button.onclick=()=>{
+   const selected=currentDevice!==id?id:id==='desktop'?previousDevice:'desktop'
+   if(selected!=='desktop')previousDevice=selected
+   currentDevice=selected
+   window.webkit.messageHandlers.studio.postMessage({previewDevice:selected})
+   deviceButtons.forEach((item,i)=>item.setAttribute('aria-pressed',String(devices[i][0]===selected)))
+   button.blur()
+  }
+  return button
+ })
+ dock.append(...deviceButtons)
  more.onclick=()=>{
   shoeStick.digital.clear();shoeStick.release();jumpSources.clear()
   dragging=false;tiltKey=0
@@ -589,16 +675,31 @@ window.runLab=async data=>{
   detailControl.reset()
   if(metrics.hidden)return
   const time=performance.now(),elapsed=time-lastSample
-  if(!lastSample||elapsed>1500){lastSample=time;frames=0;return}
+  if(!lastSample||elapsed>1500){lastSample=lastFrame=time;peakFrame=frames=0;return}
+  peakFrame=Math.max(peakFrame,time-lastFrame);lastFrame=time
   frames++
   if(elapsed<450)return
   const total=info.triangles+removed
   readings.textContent=Math.round(frames*1000/elapsed)+' FPS   ·   '+(elapsed/frames).toFixed(1)+' ms/frame\n'+
+    window.gameSound.status()+'\n'+
+    'Slowest frame '+peakFrame.toFixed(1)+' ms\n'+
+    (INTERIOR.on?'Interior\n':'District objects\n'+countLabel(districtStats.close)+' near · '+countLabel(districtStats.active-districtStats.close)+' surrounding\n'+
+      countLabel(districtStats.dormant)+' unloaded of '+countLabel(districtStats.objects)+'\n'+
+      countLabel(districtStats.visible)+' visible · '+districtStats.uploads+' batch updates\n')+
     countLabel(info.triangles)+' triangles   ·   '+countLabel(info.calls)+' calls\n'+
     countLabel(removed)+' removed ('+(total?100*removed/total:0).toFixed(1)+'%)'
-  frames=0;lastSample=time
+  peakFrame=frames=0;lastSample=time
  }
  const lookup=id=>actors.find(a=>a.id===id)
+ window.labWatchSteps=add=>{
+  for(const a of actors){
+   if(a.stage!==1&&a.stage!==2)continue
+   const name=lookup(a.target)?.name
+   if(!name)continue
+   const deliver='Talk to '+name
+   add(a.name,a.stage===1?deliver:'Return to '+a.name,a.stage===1?[]:[deliver],undefined,()=>{const to=a.stage===1?lookup(a.target):a;return to&&[to.x,to.z]})
+  }
+ }
  let stars=0
  const showProgress=()=>{
   info.hidden=!actors.some(a=>a.target)||state==='title'
@@ -659,9 +760,9 @@ window.runLab=async data=>{
  let elapsed=0
  window.labTick=dt=>{
   window.updateEditButton?.()
-  cycleBar.style.display=bicycle?.ridden&&!INTERIOR.on?'flex':'none' 
+
   inkCenter.value.set(P.x,P.z)
-  updateStreet(elapsed);updateDistrict()
+  updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed)
   elapsed+=dt
   for(const pose of perches)pose(elapsed)
   for(const {sparkle,x,z} of fountainGlints){
@@ -670,23 +771,49 @@ window.runLab=async data=>{
   }
   for(const a of actors){
    const sprite=a.sprite
+   const distanceToCamera=Math.hypot(cam.position.x-a.x,cam.position.z-a.z)
+   const distanceToPlayer=Math.hypot(P.x-a.x,P.z-a.z)
+   // Authored residents keep quest progress and clocks outside the active
+   // area. Warm their first pose before fading in, even behind the camera.
+   const range=window.labEditing?0:Math.min(distanceToCamera,distanceToPlayer)
+   sprite.material.opacity=1-THREE.MathUtils.smoothstep(range,68,96)
+   sprite.visible=range<96
+   if(!a.part&&residentRides.has(sprite))residentRides.get(sprite).visible=sprite.visible&&sprite.material.visible
+   if(range>=104){
+    if(a.cache.size){
+     for(const tex of a.cache.values())tex.dispose()
+     a.cache.clear();a.cachedPixels=0
+     sprite.material.visible=false;sprite.material.map=null
+     sprite.userData.frame=null
+    }
+    a.markerTime=null
+    continue
+   }
    const dir=actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
    const view=a.views?.[dir],frames=view&&a.drawings[view.id]
    const m=a.motion,n=frames?frames.length:Math.round(clips[a.act]*m.fps)
    const i=Math.floor(elapsed*(frames?8*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
    const markerTime=(i%n)/n*Math.round(clips[a.act]*24)
-   if(!INTERIOR.on&&Math.hypot(P.x-a.x,P.z-a.z)<8&&a.markerTime!==markerTime)
+   if(!INTERIOR.on&&distanceToPlayer<8&&a.markerTime!==null&&a.markerTime!==markerTime)
     gameSound.markers(a.act,a.markerTime??(markerTime===0?-1:markerTime),markerTime)
    a.markerTime=markerTime
+   if(range>26){
+    const sample=Math.floor(elapsed*(range>50?3:8))
+    if(a.lastSample===sample&&sprite.material.map)continue
+    a.lastSample=sample
+   }
    // Preserve user-supplied raster frames at native resolution.
-   const pixels=frames?0:inkResolution(sprite.userData,sprite.scale.y,Math.hypot(cam.position.x-a.x,cam.position.z-a.z))
-   const key=dir+'/'+i+'/'+pixels
+   const pixels=frames?0:inkResolution(sprite.userData,sprite.scale.y,distanceToCamera)
+   const rolling=!a.part&&['Bicycle','Skateboard','Scooter'].includes(a.act)
+   const rideView=rolling?riderView(sprite.userData,cam.position.x-a.x,cam.position.z-a.z,dir):undefined
+   if(rolling)poseResidentRide(sprite,a.act,m.who,m.resident??m.who,a.hx,a.hz,i/n,420)
+   const key=dir+'/'+i+'/'+pixels+'/'+rideView
    if(sprite.userData.frame===key)continue
    sprite.userData.frame=key
    let tex=a.cache.get(key)
    if(tex){a.cache.delete(key);a.cache.set(key,tex)}
    else{
-    const src=frames?frames[i]:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(rig({...m,dir},i/n).art,'-210 -388 420 420',pixels,pixels))
+    const src=frames?frames[i]:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(rig({...m,dir,rideView,worldRide:rolling,rideStyle:(m.resident??m.who)%3},i/n).art,'-210 -388 420 420',pixels,pixels))
     const img=new Image()
     tex=new THREE.Texture(img)
     tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false
@@ -757,7 +884,9 @@ window.runLab=async data=>{
    }
   }
   Object.assign(START,start)
-  reset();state='play';hide();INTRO.skip()
+  reset();state='play';hide()
+  if(data.activity)INTRO.pauseForTest()
+  else INTRO.skip()
   P.y=surfaceY(P.x,P.z)+BALL_R
   if(data.mode==='water')P.yaw=Math.PI
   if(preview==='grass')P.yaw=Math.PI/2
@@ -773,6 +902,7 @@ window.runLab=async data=>{
  const first=actors.slice().sort((a,b)=>distance(a)-distance(b))[0]
  if(data.focus)P.yaw=Math.atan2(P.x-data.focus.x,P.z-data.focus.z)
  else if(!data.surfaceTest&&data.mode==='scene'&&first&&distance(first)<12)P.yaw=Math.atan2(P.x-first.x,P.z-first.z)
+ if(data.activity)launchActivity(data.activity)
  if(typeof debugLabel!=='undefined')debugLabel.style.display='none'
  if(data.streetPreview){lookPitch=-REST_PITCH+.045;return null}
  return lots.map(l=>[l.x-l.w/2,l.z-l.d/2,l.w,l.d])

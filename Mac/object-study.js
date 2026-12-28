@@ -114,7 +114,7 @@ function objectPage(){
  area.innerHTML=`<header><div><div class=kicker>Asset Library　 /　 3D review</div><h1>${esc(subjects3[s.id])}</h1></div><div class=line>${btn("‹ Asset Library","Asset Library")}<button id=batch3 class="${s.batch?'active':''}" aria-pressed="${s.batch}">New 10</button><button id=prevModel aria-label="Previous model">‹</button><select id=pickModel aria-label="3D object">${options(queue.map(key=>[key,subjects3[key]]),s.id)}</select><button id=nextModel aria-label="Next model">›</button></div></header>
  <div class=work3><div class=left3><div class=stage3><canvas id=orbit3></canvas><div class=tag3>${subjects3[s.id]}　 /　 <span id=angle3></span></div><div class=ref3>${fire?'Building':'Street view'}${streetKit.asset(ref,street.tone,false,false,street.frame)}</div></div>
  <div class=line><div class=line><button id=spin3>▶ Rotate</button><button id=front3>Front</button><button id=side3>Side</button><button id=back3>Back</button></div><small>Drag to orbit · Scroll to zoom</small></div></div>
- <aside class=card><div class="stack objectActions">${btn(fire?'Place with flats':'Place in World Editor','catalog-place:'+s.id,'primary')}<button id="saveRender" disabled>Export view · PNG</button></div><hr>${reviewPanel(s.id)}<div class=line><h2>Drawing</h2><button id=reset3>Reset</button></div>
+ <aside class=card><div class="stack objectActions">${btn(fire?'Place with flats':'Place in World Editor','catalog-place:'+s.id,'primary')}${s.id==='fence'&&window.castArt?`<button id="ironEdit">Edit in Illustrator</button><button id="ironRefresh">Refresh SVG</button><small>${esc(window.castArt.errors.find(e=>e.startsWith('Fences/'))||'Shared by all iron fence panels. Start a new playtest after saving.')}</small>`:''}<button id="saveRender" disabled>Export view · PNG</button></div><hr>${reviewPanel(s.id)}<div class=line><h2>Drawing</h2><button id=reset3>Reset</button></div>
  <label class=check3><input id=matchStreet type=checkbox ${s.match?'checked':''}>Match Street Study</label>
  <small>${s.match?esc(streetKit.colors(street.tone).name)+' palette · Shared model':'Preview only · Changes stay here'}</small>
  ${s.match?'':`<div>${row('Ink weight','weight',30,140,100,'%')}
@@ -123,6 +123,10 @@ function objectPage(){
  ${fire&&!s.match?`<hr><h2>Fire escape</h2>${check('Show building','wall')}${row('Floors','floors',1,5)}${row('Width','width',96,188)}${row('Depth','depth',26,66)}${check('Reverse stairs','reverse')}<label>Drop ladder<select data-k="ladder">${options(['Left','Right','Off'].map(i=>[i,i]),s.ladder)}</select></label>`:''}
  <hr><h2>Camera</h2>${row('Elevation','elevation',-45,75,1,'°')}${row('Zoom','zoom',50,240,1,'%')}
  <small id=status3>Study settings save locally. Your map stays unchanged.</small></aside></div>`
+ if(get('ironEdit')){
+  get('ironEdit').onclick=()=>send({sharedArt:'Fences/Iron'})
+  get('ironRefresh').onclick=()=>send({sharedArt:'refresh'})
+ }
  get('matchStreet').onchange=e=>{s.match=e.target.checked;draw()}
  const picker=get('pickModel')
  const pickModel=id=>{catalogState.objects.id=id;obj3.id=id;obj3.match=true;obj3.zoom=100;draw()}

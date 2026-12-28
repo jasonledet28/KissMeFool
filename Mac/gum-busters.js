@@ -72,7 +72,7 @@
  function park(dt){
   const visible=unlocked()&&!INTERIOR.on
   shadow.visible=van.visible=visible
-  if(plaque)plaque.visible=visible
+  if(plaque)plaque.visible=visible&&!station.editHidden
   if(!visible){col.x=1e6;return}
   if(data.done&&drive>0&&tasksPanel.style.display!=='block'){
    const wait=col.z>4&&col.z<5&&cars.some(c=>c.alongX&&!c.away&&Math.abs(c.col.z)<3&&Math.abs(c.col.x-x)<9)
@@ -206,7 +206,12 @@
   if(back)missionStop()
   else missionDone(id,'Gum Busters · 45 pieces collected!')
  }
- missionRegister({id,title:'Gum Busters',start(){LEND.borrow(driver)},stop(){
+ missionRegister({id,title:'Gum Busters',watchSteps(add){
+  if(data.done)return
+  const done=Array.from({length:data.loads},(_,i)=>'Unload trap '+(i+1))
+  if(load()===capacity)add(this.title,'Unload at the van',[...done,'Fill trap '+(data.loads+1)],'Go to van')
+  else add(this.title,'Fill trap '+(data.loads+1)+' · '+load()+'/'+capacity,done,'Zap gum\n'+load()+'/'+capacity)
+ },start(){LEND.borrow(driver)},stop(){
   playing=false;clearEffects();btn.hidden=true
   for(const s of spots)s.m.visible=false
   LEND.returnGuest()
@@ -242,8 +247,8 @@
     }
     hc.restore()
    }
-   drawMapMark({x,z,label:'Gum Busters',icon:'bag'})
-  }else if(data.done)drawMapMark({x:garage[0],z:garage[1],label:'Busters House',icon:'bag'})
+   drawMapMark({x,z,label:'Gum Busters',icon:'objective'})
+  }else if(data.done)drawMapMark({x:garage[0],z:garage[1],label:'Busters House',icon:'objective'})
  }
  function place([a,b],yaw=driver.yaw){
   shoeStick.release();shoeStick.digital.clear();jumpSources.clear()
@@ -257,6 +262,17 @@
   back={data,drive,pt:[P.x,P.z],yaw:P.yaw,look:lookYaw,pitch:lookPitch,intro:INTRO.stage!=='done',state:MISSIONS.byId[id].state}
   if(back.intro)INTRO.pauseForTest()
   data=fresh();drive=0;place([start[0]+.12,z+2.15])
+ }
+ function playStage(n){
+  test()
+  if(!back||!n)return
+  // Enter a real shift with only the preceding traps and pickups completed.
+  data.loads=Math.floor((n-1)/2)
+  const full=n%2===0
+  data.caught=Array.from({length:(data.loads+Number(full))*capacity},(_,i)=>i)
+  back.onShift=true
+  missionStart(id)
+  if(!full)next(false)
  }
  function end(){
   if(active())missionStop()
@@ -309,5 +325,5 @@
   }
   return !!back||active()
  }
- return {bikeOffset,tasks,callout,attach,begin,shift,finish,get resume(){return !!data.caught.length},get testing(){return !!back}}
+ return {playStage,get onShiftTest(){return !!back?.onShift},bikeOffset,tasks,callout,attach,begin,shift,finish,get resume(){return !!data.caught.length},get testing(){return !!back}}
 })()

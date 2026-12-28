@@ -6,6 +6,13 @@ globalThis.beachStudio=(()=>{
  const x=lot.x-lot.w/2-.035,z=lot.z,w=Math.min(lot.d-.55,(lot.h-.78)/.7),h=w*.7
  const base=Math.max(H(x,z-w/2),H(x,z+w/2))+.35
  const point=(u,v)=>[x,base+(1-v)*h,z+(u-.5)*w]
+ const wallArt=new THREE.Group(),originX=lot.x,originZ=lot.z
+ scene.add(wallArt)
+ ;(lot.wallArt??=[]).push(visible=>wallArt.visible=visible)
+ ;(lot.moveArt??=[]).push((cx,cy,cz,angle,k,y0)=>{
+  wallArt.rotation.y=angle;wallArt.scale.setScalar(k)
+  wallArt.position.set(cx,cy,cz).sub(new THREE.Vector3(originX,y0,originZ).multiplyScalar(k).applyQuaternion(wallArt.quaternion))
+ })
  const {tiles,sheet}=muralKit
  const seed=[['rainbow',534,294,608],['blue',277,369,410],['swash',732,387,408],[11,220,270,223,-7],[24,785,240,204],[0,509,362,383,-8],['bird',234,445,192,0,1],['hat',284,353,108,10],['bird',780,449,194],['shades',757,400,104,-7],[4,506,156,125,6],[5,100,404,78,-9],[6,917,325,78,8],[13,509,589,352],[8,252,592,97],[19,742,580,81,9]]
  const key='scribble.beachWall.v1',native=typeof window.savedBeachWall==='string'
@@ -15,12 +22,17 @@ globalThis.beachStudio=(()=>{
   const data=JSON.parse((native?window.savedBeachWall:localStorage.getItem(key))||'null')
   if(Array.isArray(data)&&data.length<=80&&data.every(validPiece))composition=data
  }catch{}
+ // A tap, a full turn, or two flips can add optional fields without changing the art.
+ function muralKey(list){
+  return JSON.stringify(list.map(([id,x,y,w,a=0,f=0])=>[id,...[x,y,w,(a%360+360)%360].map(n=>Math.round(n*100)),+!!f]))
+ }
+ function firstEdit(){return pieces.length>0&&muralKey(pieces)!==muralKey(composition)}
  function hang(){
-  if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
+  if(mesh){wallArt.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
   mesh=null;if(!composition.length)return
   mesh=muralKit.make(composition,w,h,point)
   mesh.name='Beach mural';mesh.userData.seeFlat=true
-  mesh.material.opacity=.95;scene.add(mesh)
+  mesh.material.opacity=.95;wallArt.add(mesh)
  }
  hang()
  // Translucent mortar crosses the individual decals, like paint on masonry.
@@ -34,7 +46,7 @@ globalThis.beachStudio=(()=>{
  }
  m.stroke()
  const brick=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mortar),transparent:true,depthWrite:false}))
- brick.position.set(x-.008,base+h/2,z);brick.rotation.y=-Math.PI/2;brick.renderOrder=2;brick.userData.seeFlat=true;scene.add(brick)
+ brick.position.set(x-.008,base+h/2,z);brick.rotation.y=-Math.PI/2;brick.renderOrder=2;brick.userData.seeFlat=true;wallArt.add(brick)
 
  const el=(tag,parent,cls,text)=>{
   const node=document.createElement(tag);if(cls)node.className=cls
@@ -44,8 +56,8 @@ globalThis.beachStudio=(()=>{
  const style=el('style',document.head)
  style.textContent=`
  #beachPaint button{font:800 clamp(13px,2vmin,18px) Nunito,ui-rounded,sans-serif;color:#251e19;background:#fff9e9;border:2.5px solid #251e19;border-radius:14px;cursor:pointer;touch-action:manipulation;padding:0}
- body.spritzTalk :is(#mCompass,#mHud,.previewDock,#ui,#mapBox,#dayClock,#pocketButton,#coinCount,#gumCount){visibility:hidden!important}
- html body.spritzTalk #introBox{top:calc(var(--ui-top) + 10px)!important;width:min(510px,var(--ui-width) - 20px)!important}
+ body.spritzTalk :is(#mCompass,#mHud,.previewDock,#ui,#mapBox,#pocketButton,#coinCount,#gumCount){visibility:hidden!important}
+ html body.spritzTalk #introBox{width:min(510px,var(--ui-width) - 20px)!important}
  @media(max-height:520px){
  html body.spritzTalk #introBox{padding:9px 20px 21px!important;font-size:15px!important}
  html body.spritzTalk #introBox .in{min-height:68px}
@@ -245,6 +257,7 @@ globalThis.beachStudio=(()=>{
  const category=el('span',nav)
  button(nav,'Next parts',()=>palette(1),'→')
  function stickerPages(){
+  if(artist.first)return [['Starter',...starters]]
   const pages=[['Starter',...starters],['Finds',...finds,gift]]
   if(artist.done())pages.push(['Spritz','spritzCap','suds','shades','rainbow','flying',17])
   if(allFound()){
@@ -255,6 +268,7 @@ globalThis.beachStudio=(()=>{
  }
  function palette(delta){
   const pages=stickerPages()
+  nav.querySelectorAll('button').forEach(b=>b.disabled=pages.length===1)
   page=(page+delta+pages.length)%pages.length
   const [name,...ids]=pages[page];category.textContent=name;grid.replaceChildren()
   for(const id of ids){
@@ -285,7 +299,8 @@ globalThis.beachStudio=(()=>{
  }
  const controls=[]
  function draw(){
-  g.setTransform(1.5,0,0,1.5,0,0);g.fillStyle='#abb796';g.fillRect(0,0,1000,700)
+  g.setTransform(1.5,0,0,1.5,0,0);g.fillStyle=editing?.color||'#abb796';g.fillRect(0,0,1000,700)
+  if(editing){g.fillStyle='#fff9e924';g.fillRect(0,0,1000,700)}
   muralKit.photo(g,pieces);g.drawImage(mortar,0,0)
   const a=pieces[sel]
   if(a){
@@ -305,7 +320,9 @@ globalThis.beachStudio=(()=>{
    g.restore()
   }
   controls.forEach(([b,ok])=>b.disabled=!ok())
-  message.textContent=pieces.length>=80?'Wall full':a?(navigator.maxTouchPoints>1?'Pinch or twist':'Drag to move'):'Tap or drag a piece'
+  const starting=artist.first&&!firstEdit()
+  save.disabled=saving||starting
+  message.textContent=starting?'Move a piece on the mural':pieces.length>=80?'Wall full':a?(navigator.maxTouchPoints>1?'Pinch or twist':'Drag to move'):'Tap or drag a piece'
  }
  const snapshot=()=>JSON.stringify([pieces,sel])
  function record(before){
@@ -500,12 +517,12 @@ globalThis.beachStudio=(()=>{
   reveal()
  }
  const clear=button(bar,'Clear wall',()=>change(()=>{pieces=[];sel=-1}),'Clear')
- controls.push([clear,()=>pieces.length])
+ controls.push([clear,()=>!artist.first&&pieces.length])
  button(bar,'Cancel',close)
  const save=button(bar,'Save mural',()=>{
   const data=JSON.stringify(pieces)
   if(editing&&!pieces.length){message.textContent='Add a sticker first';return}
-  if(artist.first&&(!pieces.length||data===JSON.stringify(composition))){message.textContent='Change the mural first';return}
+  if(artist.first&&!firstEdit()){message.textContent='Change the mural first';return}
   saving=true;save.disabled=true
   if(artist.testing){saved(true);return}
   try{
@@ -529,10 +546,14 @@ globalThis.beachStudio=(()=>{
  }
  function open(wall=null){
   endTalk();editing=wall
-  bar.querySelector('strong').textContent=wall?wall.street:'Beach mural'
+  bar.querySelector('strong').textContent=wall?wall.street:artist.first?'Spritz’s mural':'Beach mural'
   dialog.setAttribute('aria-label',wall?wall.street+' mural':'Beach mural')
   pieces=(wall?wall.art:composition).map(a=>a.slice());sel=-1;undo=[];redo=[];page=0
-  palette(0);draw();dialog.showModal()
+  if(artist.first&&!wall){
+   const crown=pieces.findIndex(a=>a[0]===4)
+   sel=crown<0?pieces.length-1:crown
+  }
+  palette(0);dialog.showModal();draw()
  }
  const az=z+3.25,ax=x-1.1
  const rig=shoeWearer('Spritz')
@@ -542,6 +563,12 @@ globalThis.beachStudio=(()=>{
  const cue={key:'spritz.invite',obj:rig.body,off:1.46,onSelect(){
   if(callout()===cue)artist.meet()
  }}
+ // A tap on the art and a tap on Spritz lead into the same lesson.
+ MH.onTap(ray=>{
+  if(!artist.first||!mesh||!wallArt.visible||!P.grounded||!muralKit.ready||asking||!free())return false
+  if(P.x>x||x-P.x>4||Math.abs(P.z-z)>w/2+1||!ray.intersectObject(mesh,false).length)return false
+  artist.meet();return true
+ })
  function callout(){
   if(INTERIOR.on)return INTERIOR.room?.guestCue?.()
   const tag=city.callout()||artist.tagCue()||artist.galleryCue()
@@ -551,6 +578,7 @@ globalThis.beachStudio=(()=>{
  let time=0,lastInk=-1
  MH.onStep(dt=>{
   time+=dt
+  city.update()
   rig.body.visible=!INTERIOR.on&&residentInRange(rig.body,Math.hypot(cam.position.x-ax,cam.position.z-az))
   if(!rig.body.visible)return
   const dx=cam.position.x-ax,dz=cam.position.z-az
@@ -585,5 +613,5 @@ globalThis.beachStudio=(()=>{
    lookYaw=lookPitch=0
   },'Next sticker').className='go'
  }
- return {tasks,callout,saved,showAlbum,bloomGift,tools:artist.tools,get cleaned(){return artist.cleaned},get testing(){return artist.testing},get open(){return dialog.open||artist.washing||artist.drawing},get talking(){return asking}}
+ return {washTag:artist.washTag,get washing(){return artist.washing},museumTicket:artist.museumTicket,rebuildWalls:city.rebuild,playChapter:artist.playChapter,tasks,callout,saved,showAlbum,bloomGift,tools:artist.tools,get hasCollectible(){return owned.size>starters.length||artist.hasTools},get cleaned(){return artist.cleaned},get testing(){return artist.testing},get open(){return dialog.open||artist.drawing},get talking(){return asking}}
 })()

@@ -50,10 +50,23 @@ const streetKit=(()=>{
  const blocks=[
   ['pizza','Pizza shop',256,390,'sand'],['barber','Barber shop',256,376,'brown'],['books','Bookshop',256,425,'red'],
   ['bodega','Bodega',256,365,'mint'],['gallery','Gallery',256,395,'denim'],['firehouse','Engine house',256,410,'red'],
-  ['stoop','Union brownstone',256,468,'brown'],['bagel','Sunup Bagels',256,366,'sand'],['deli','Corner deli',256,390,'red'],['bay','Mint bay house',256,458,'mint'],['records','Side B Records',256,350,'blue'],['laundry','Spin Cycle',256,374,'pink'],['flats','Fire escape flats',256,550,'red'],['flowers','Two Stems',256,360,'clay'],['movies','Prospect Cinema',256,392,'denim'],['library','Branch library',256,405,'sand'],['studio','Print workshop',256,335,'green'],['tile','Cobalt townhouse',256,475,'denim']
+  ['stoop','Union brownstone',256,468,'brown'],['bagel','Sunup Bagels',256,366,'sand'],['deli','Corner deli',256,390,'red'],['bay','Mint bay house',256,458,'mint'],['records','Side B Records',256,350,'blue'],['laundry','Spin Cycle',256,374,'pink'],['flats','Fire escape flats',256,550,'red'],['flowers','Two Stems',256,360,'clay'],['movies','Prospect Cinema',256,350,'sand'],['library','Branch library',256,405,'sand'],['studio','Print workshop',256,335,'green'],['tile','Cobalt townhouse',256,475,'denim'],['canalCondo','Canal high-rise',240,530,'stone'],
+  ['unionMarket','Smith Union Market',256,390,'brown'],
+  ['soda209','209 Soda Station',256,390,'red']
  ]
  // Stylized dimensions are shared by the model, shadows and moving collision boxes.
- const fleet=[{"id":"compact","name":"compact car","L":3.05,"W":1.89,"H":1.49},{"id":"jeep","name":"jeep","L":3.26,"W":1.894,"H":1.88},{"id":"beetle","name":"beetle","L":2.92,"W":1.54,"H":1.64},{"id":"pickup","name":"pickup truck","L":3.94,"W":2.029,"H":1.89},{"id":"minibus","name":"van (bus)","L":3.48,"W":1.904,"H":1.97},{"id":"taxi","name":"taxi","L":3.42,"W":1.84,"H":1.52},{"id":"convertible","name":"convertible","L":2.85,"W":1.735,"H":1.26},{"id":"delivery","name":"delivery truck","L":4.73,"W":2.591,"H":2.62},{"id":"iceCream","name":"ice cream truck","L":4.68,"W":2.34,"H":2.83},{"id":"police","name":"police car","L":3.62,"W":1.986,"H":1.54},{"id":"fireEngine","name":"fire truck","L":5.7,"W":2.5,"H":3.03},{"id":"ambulance","name":"ambulance","L":4.79,"W":2.438,"H":2.74},{"id":"sports","name":"sports car","L":3.06,"W":1.852,"H":1.29},{"id":"monster","name":"green wagon","L":3.26,"W":1.83,"H":1.54},{"id":"racer","name":"race car","L":3.45,"W":2.0,"H":1.1},{"id":"camper","name":"camper / RV","L":5.35,"W":2.44,"H":2.97},{"id":"schoolBus","name":"school bus","L":6.9,"W":2.438,"H":2.02},{"id":"tractor","name":"tractor","L":2.58,"W":1.37,"H":3.18},{"id":"garbage","name":"garbage truck","L":5.72,"W":2.53,"H":3.64},{"id":"mixer","name":"cement mixer","L":6,"W":3.0,"H":3.86}]
+ const fleet=[{"id":"compact","name":"compact car","L":3.05,"W":1.89,"H":1.49},{"id":"jeep","name":"jeep","L":3.26,"W":1.894,"H":1.88},{"id":"beetle","name":"beetle","L":2.92,"W":1.54,"H":1.64},{"id":"pickup","name":"pickup truck","L":3.94,"W":2.029,"H":1.89},{"id":"minibus","name":"van (bus)","L":3.48,"W":1.904,"H":1.97},{"id":"taxi","name":"taxi","L":3.42,"W":1.84,"H":1.52},{"id":"convertible","name":"convertible","L":2.85,"W":1.735,"H":1.26},{"id":"delivery","name":"delivery truck","L":4.73,"W":2.591,"H":2.62},{"id":"iceCream","name":"Miss Softier ice cream truck","L":4.68,"W":2.34,"H":2.83},{"id":"police","name":"police car","L":3.62,"W":1.986,"H":1.54},{"id":"fireEngine","name":"fire truck","L":5.7,"W":2.5,"H":3.03},{"id":"ambulance","name":"ambulance","L":4.79,"W":2.438,"H":2.74},{"id":"sports","name":"sports car","L":3.06,"W":1.852,"H":1.29},{"id":"monster","name":"green wagon","L":3.26,"W":1.83,"H":1.54},{"id":"racer","name":"race car","L":3.45,"W":2.0,"H":1.1},{"id":"camper","name":"camper / RV","L":5.35,"W":2.44,"H":2.97},{"id":"schoolBus","name":"school bus","L":6.9,"W":2.438,"H":2.02},{"id":"tractor","name":"tractor","L":2.58,"W":1.37,"H":3.18},{"id":"garbage","name":"garbage truck","L":5.72,"W":2.53,"H":3.64},{"id":"mixer","name":"cement mixer","L":6,"W":3.0,"H":3.86}]
+ const skateParts={
+  skateBowl:{name:'Skate bowl',kind:'bowl',length:10.9,width:8.36},
+  skateQuarter:{name:'Skate quarter pipe',kind:'qp',length:3.18,width:5.8},
+  skateQuarterNarrow:{name:'Skate quarter pipe · Narrow',kind:'qp',length:3.18,width:5.6},
+  skateKicker:{name:'Skate kicker ramp',kind:'kicker',length:1.95,width:2.65},
+  skateStairs:{name:'Skate five stairs',kind:'stairs',length:5.45,width:2.7},
+  skateBank:{name:'Skate bank',kind:'bank',length:5.45,width:2.1},
+  skateHubba:{name:'Skate hubba ledge',kind:'hubba',length:5.45,width:.44},
+  skateLedge:{name:'Skate flat ledge',kind:'ledge',length:5,width:.72},
+  skateRail:{name:'Skate handrail',kind:'rail',length:2.61,width:.072}
+ }
  const objects=[
   ['plane','London plane',276,345,.34],['blossom','Cherry blossom',236,286,.28],['pear','Callery pear',170,280,.25],['ginkgo','Golden ginkgo',214,320,.29],['spruce','Evergreen',142,248,.25],
   ['sycamore','Summer sycamore',190,318,.24],['winter','Winter sycamore',180,300,.24],['treehouse','Treehouse',360,470,.62],
@@ -61,15 +74,22 @@ const streetKit=(()=>{
   ['pay','Parking kiosk',40,110,.23],['steam','Steam vent',37,134,.2],['crownBox','Crown paper box',45,48,.2],['postbox','Arched post box',37,69,.23],
   ['stop','Stop sign',50,161,.08],['yield','Yield sign',57,168,.08],['cycle','Bike lane sign',50,157,.08],['oneway','Do not enter',48,160,.08],['noPark','No parking',39,163,.08],
   ['lamp','Shepherd lamp',82,214,.11],['bench','Slatted bench',118,54,.38],['hydrant','Fire hydrant',40,56,.2],['mail','Mail collection',58,82,.32],['news','News box',52,75,.27],['litter','Mesh litter bin',48,62,.23],['recycle','Recycling bin',44,64,.25],['pot','Terracotta pot',62,60,.22],['tub','Flower barrel',82,78,.32],['planter','Planter box',116,65,.38],['guard','Tree guard',154,41,.18],['fence','Iron fence',144,70,.14],
-  ['board','Chalk menu',67,79,.23],['crate','Orange crate',70,47,.24],['fruit','Fruit stand',137,127,.45],['table','Cafe table',105,80,.36],['chair','Folding chair',49,66,.18],['parasol','Patio umbrella',152,156,.2],['bike','City bicycle',125,82,.28],['rack','Bike hoop',57,58,.15],['post','Street sign',111,176,.13],['cone','Traffic cone',44,49,.16],['signal','Walk signal',70,172,.15],['subway','Subway entrance',199,151,.62],['roof','Water tower',120,168,.44],['puddle','Rain puddle',100,24,0],['cover','Manhole',71,21,0],['chalk','Hopscotch',81,48,0],['ball','Basketball',33,33,.13],['pigeon','Pigeon',47,36,0],['cat','Window cat',58,42,0],['shrub','Low hedge',135,66,.29],['box','Book exchange',67,114,.24],['cart','Hot dog cart',167,158,.6],['tubing','Playground hoop',106,186,.17],
+  ['board','Chalk menu',67,79,.23],['crate','Orange crate',70,47,.24],['fruit','Fruit stand',137,127,.45],['table','Cafe table',105,80,.36],['chair','Folding chair',49,66,.18],['parasol','Patio umbrella',152,156,.2],['bike','City bicycle',125,82,.28],['rack','Bike hoop',57,58,.15],['post','Street sign',111,176,.13],['cone','Traffic cone',44,49,.16],['signal','Walk signal',70,172,.15],['subway','Subway entrance',199,151,.62],['roof','Water tower',120,168,.44],['puddle','Rain puddle',100,24,0],['cover','Manhole',71,21,0],['chalk','Hopscotch',81,48,0],['ball','Basketball',33,33,.13],['pigeon','Pigeon',47,36,0],['cat','Window cat',58,42,0],['shrub','Low hedge',135,66,.29],['box','Book exchange',67,114,.24],['cart','Hot dog cart',167,158,.6],['pretzelCart','Pretzel cart',167,158,.6],['iceCreamCart','Ice cream cart',167,158,.6],['tubing','Playground hoop',106,186,.17],
   ['meter','Parking meter',38,114,.17],['bollard','Bollard',28,74,.23],['phone','Charging station',56,153,.35],
   ['bus','Bus stop',50,202,.16],['traffic','Mast arm traffic light',328,378,.22],['pump','Bike pump',47,84,.19],
   ...fleet.map(({id,name,L,H})=>[id,name[0].toUpperCase()+name.slice(1),Math.ceil(L*50+10),Math.ceil(H*50+24),L/2.8]),
   ['plazaArch','Grand Army Plaza arch',360,489,.8],['greenWood','Green-Wood gates',278,343,.8],
   ['fountain','Drinking fountain',66,72,.23],['glassTower','Stained glass water tower',160,211,.75],['stoopSale','Stoop sale',115,99,.4],
   ['soccerGoal','Soccer goal',238,92,.12],
+  ['streetPair','6 Av & President Street',132,180,.1],['chainFence','Chain-link fence segment',224,120,.14],
+  ['chainGap','Chain-link fence · Crawl hole',224,120,.14],
   ['playTower','Twin towers and slide',297,247,.75],['swings','Double swings',290,157,.65],['climber','Climbing bars',152,128,.5],
-  ['worksite','Brooklyn construction',610,830,.48],['dolly','Hand truck',50,99,.36],['bag','Trash bag',60,63,.4],['barrier','Sidewalk barricade',106,85,.5],['weekly','Free paper rack',52,97,.34]
+  ['worksite','IDEA Furniture · Under construction',610,830,.48],['dolly','Hand truck',50,99,.36],['bag','Trash bag',60,63,.4],['barrier','Sidewalk barricade',106,85,.5],
+  ['woodFence','Wood privacy fence · Two-sided',170,128,.14],['weekly','Free paper rack',52,97,.34],
+  ['chessTable','Street chess',160,100,.6],['dominoTable','Street dominoes',160,100,.6],
+  ...Object.entries(skateParts).map(([id,p])=>[id,p.name,164,98,p.kind==='rail'?.04:0]),
+  ['lotCourt','Basketball court',160,90,.18],
+  ['stoneFence','Limestone balustrade',88,44,.14]
  ]
  const list=blocks.map(([id,name,w,h,wall])=>({id,name,w,h,wall,layer:'Buildings'})).concat(objects.map(([id,name,w,h,r],i)=>({id,name,w,h,r,layer:i<8?'Trees':'Props'})))
  const propScale={pigeon:[.85,.85],hydrant:[.8*.9,.8]}
@@ -81,33 +101,356 @@ const streetKit=(()=>{
  }
  const groundArt=new Set(['puddle','chalk','cover'])
  const defs=Object.fromEntries(list.map(o=>[o.id,o]))
+ // Map-specific fronts share the building renderer without adding duplicate palette entries.
+ // Each shop shares its sign color with the projecting awning and cornice.
+ const shopFronts={
+  earlyCup:['EARLY CUP COFFEE','sand','pine',158],
+  bagBakery:['CRUMB BAKERY','mint','pink',360],
+  cycleFix:['BIKE REPAIR','red','denim',399],
+  tireShop:['TIRE SHOP','denim','yellow',370],
+  toolsShop:['HARDWARE','sand','pine',391],
+  socksShop:['FUN SOCKS','mint','yellow',375],
+  midCup:['CAFE CRANKY','red','umber',388],
+  vintageShop:['VINTAGE','mint','pink',365],
+  antiqueShop:['ANTIQUES','brown','pine',408],
+  iceShop:['ICE CREAM','denim','pink',374],
+  skateShop:['SKATE SHOP','red','yellow',369],
+  burgerShop:['BURGER JOINT','sand','red',394],
+  petShop:['PET SHOP','mint','denim',380],
+  puppetStage:['PUPPETS WORKING','red','umber',400],
+  artShop:['ART SUPPLIES','denim','sand',378],
+  comicShop:['COMICS','brown','yellow',356],
+  toysShop:['TOY SHOP','mint','red',375],
+  instrumentShop:['MUSIC SHOP','red','pine',396],
+  lateCup:['FILL IN THE BLANK STREET COFFEE','red','umber',382]
+ }
+ for(const [id,[name,wall,,h]] of Object.entries(shopFronts)){
+  defs[id]={id,name,layer:'Buildings',w:256,h,wall}
+ }
+ defs.electronics={...defs.barber,id:'electronics',name:'Electronics'}
+ defs.sole={...defs.books,id:'sole',name:'Slope Sole Shoes'}
  // The full-size dumpster is built by the game, outside the street model atlas.
  defs.dumpster={id:'dumpster',name:'Dumpster',layer:'Props',w:120,h:82,r:1}
+ // These are the actual mission rides. Only one parking spot per ride.
+ const rides={bike:'rideBike',scooter:'rideScooter',skate:'rideSkate'}
+ for(const [kind,name,w,h,slot] of [['bike','Bicycle',125,82,144000],['scooter','Scooter',100,90,144001],['skate','Skateboard',100,30,144002]]){
+  const id=rides[kind]
+  defs[id]={id,name:name+' · Rideable',layer:'Props',w,h,r:0,rideSlot:slot}
+ }
  // Resolve the same parts for drawings, textures and physical geometry.
  function building(id,choices={},style='brick'){
   const home=['stoop','bay','tile','flats'].includes(id)
-  const shop=!home&&!['movies','library'].includes(id)
+  const shop=!home&&!['movies','library','canalCondo'].includes(id)
   const pick=(key,values,fallback)=>values.includes(choices?.[key])?choices[key]:fallback
   const entry=home?pick('entry',['left','right'],['bay','tile'].includes(id)?'right':'left'):null
   const rows=home?3:2,ground=defs[id].h-(home?159:166)
   const top=id==='studio'?54:30
-  const escape=(home||shop)&&id!=='bay'?pick('escape',['off','left','right','center'],id==='flats'?'center':['deli','records'].includes(id)?'left':'off'):'off'
+  const escape=(home||shop)&&id!=='earlyCup'&&id!=='bay'?pick('escape',['off','left','right','center'],id==='flats'?'center':['deli','records'].includes(id)?'left':'off'):'off'
   // The tower feet must meet the roof deck behind the parapet.
   const roofY=Math.max(Math.ceil(defs[id].h*.09)+2,({studio:56,library:75,movies:52})[id]||0)
-  return {roofY,home,shop,entry,rows,escape,railX:({left:30,center:68,right:102})[escape],pitch:(ground-top)/rows,top,
+  return {...(id==='canalCondo'?{
+   bay:pick('bay',['folded','bow'],'folded'),
+   band:pick('band',['stone','pine'],'stone'),
+   penthouse:pick('penthouse',['denim','pine','brown'],'denim'),
+   canopy:pick('canopy',['pine','red','off'],'pine')
+  }:{}),roofY,home,shop,entry,rows,escape,railX:({left:30,center:68,right:102})[escape],pitch:(ground-top)/rows,top,
+   shopTrim:shopFronts[id]?.[2],
    wall:pick('wall',[defs[id].wall,'brown','red','denim','mint','sand','green'],defs[id].wall),
    door:pick('door',['pine','red','yellow','denim','brown'],id==='bay'||id==='deli'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
    arch:id!=='studio'&&pick('lintel',['arch','flat'],['stoop','library'].includes(id)?'arch':'flat')==='arch',
    frame:pick('frame',['brick','stone','sage','none'],style),
-   awning:shop&&id!=='firehouse'?pick('awning',['striped','solid','off'],'striped'):'off',
+   awning:shop&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'?pick('awning',['striped','solid','off'],'striped'):'off',
    tank:pick('roof',['tank','plain'],id==='stoop'?'tank':'plain')==='tank'}
+ }
+ function canalNumber(t){
+  const {rect,line,pine,paper,ink,label}=pen(t)
+  return rect(0,0,48,11,ink,0,0)+rect(.6,.6,46.8,9.8,pine,0,0)
+   +label('48',24,1.9,7.1,paper,1.65)
+   +line('M3 6q3 -3 6 0t6 0M33 6q3 -3 6 0t6 0',1.2,'#ecc27a')
+ }
+ // Shared foliage for the lobby pots, terrace troughs and roof garden.
+ function canalPlant(t,tree=false){
+  const {p,line,leaves,flower,green,pine,lime,paper,yellow,brown}=pen(t)
+  if(!tree)return leaves(20,51,.64,pine)+leaves(40,51,.68,green)+leaves(29,52,.82,lime)
+    +flower(14,34,.61,paper)+flower(41,24,.63,yellow)+flower(31,39,.51,paper)
+  return p('M28 59L29 42L18 29L21 27L30 37L31 18H35L34 36L44 26L46 29L34 43L35 59Z',brown,2)
+    +p('M12 32Q2 29 7 19Q5 11 17 11Q21 0 32 4Q43 0 48 12Q59 13 56 23Q61 34 48 35Q39 43 31 37Q16 42 12 32Z',green,2)
+    +p('M9 24Q9 14 19 14Q23 4 33 7Q44 4 46 16Q40 13 34 19Q27 15 23 22Q14 20 9 24',lime,0)
+    +line('M18 29q3 0 4 3m14 -7q5 -4 9 0m-18 -12l3 -1',1.65,pine)+leaves(20,57,.32)+leaves(42,57,.39)
+ }
+ // Each 48-unit window module folds at the mullions on the 3D shell.
+ function canalFace(t,choices,cols,upper=false,entry=true){
+  const {rect,line,box,p,ink,glass,blue,denim,stone,paper,yellow,green,pine,clay,label,shine}=pen(t)
+  const kit=building('canalCondo',choices),wall=colors(t)[kit.wall],door=colors(t)[kit.door]
+  const w=48*cols,h=upper?100:430,rows=upper?2:8,top=upper?8:0
+  const panel=upper?colors(t)[kit.penthouse]:wall,frame='#3c4846'
+  // Stamp the same frame and floor trim. Only the occupied window details vary.
+  const bow=kit.bay==='bow'
+  const surround=rect(0,0,48,46,panel,0,0)+wrap(rect(bow?35:29,0,bow?13:19,46,ink,0,0),.12)+box(8,3,32,39,frame,1.4)
+  const bars=line('M9 29H39M29 4V41'+(bow?'M18 4V41':''),1.7,frame)+line('M5 2V42M43 2V42',.85,denim)
+  const band=rect(0,42,48,4,upper?frame:colors(t)[kit.band],0,0)+line('M0 42H48M0 46H48',1.1)+line('M1 43H47',.8,paper)
+  const plant=g(p('M0 0Q-5 -1 -4 -7Q0 -7 1 -3Q4 -9 6 -7Q7 -2 2 0',green,1)+p('M-3 0H5L4 5H-2Z',clay,1),18,34)
+  function bay(seed){
+   const lit=seed%9===2||seed%13===0
+   const pane=lit?'#f7ce87':[blue,glass,'#92afad','#b3c6c1'][seed%4]
+   let s=surround+rect(10,5,18,35,pane,0,0)+rect(30,5,8,35,lit?yellow:denim,0,0)
+   if(seed%3===1)s+=rect(10,5,18,6+seed%9,lit?paper:stone,.85,0)
+   if(seed%3!==1)s+=shine(13,9,.68,lit?paper:glass)
+   if(seed%5===2)s+=plant
+   return s+bars+band
+  }
+  let art=rect(0,0,w,h,panel,0,0)
+  art+=times(rows,j=>g(times(cols,i=>g(bay(17*i+13*j+3*i*j+(entry?1:4)+(upper?5:0)),i*48,0)),0,top+j*46))
+  if(upper)return art+rect(0,0,w,8,frame,1,0)+line('M0 2H'+w,1.5,stone)
+  function groundBay(lobby){
+   if(lobby){
+    const brass='#ecc27a'
+    let a=rect(0,0,48,62,frame,0,0)+rect(0,0,48,11,pine,1,0)
+    if(kit.canopy==='off')a+=canalNumber(t)
+    a+=rect(3,14,42,48,door,1.3,0)+rect(5,15,38,7,ink,1,0)+label('CANAL',24,16.2,4.5,brass)
+    for(const x of [5,25]){
+     const grip=x===5?20:28
+     a+=g(rect(0,0,18,35,blue,1.2,0)+p('M1 1H17V9L1 17Z',glass,0)
+      +p('M1 34V28L17 19V34Z',denim,0)+shine(3,6,.65,paper),x,23)
+     a+=line('M'+grip+' 37v9',3.2,ink)+line('M'+grip+' 37v9',1.6,brass)
+    }
+    return a+line('M24 23V61',1.2)+line('M4 60H44',1,brass)
+   }
+   let a=rect(0,0,48,62,wall,0,0)+box(3,7,42,55,frame,1.6)
+   for(const x of [5,25]){
+    a+=rect(x,10,18,49,denim,0,0)+rect(x+1,18,16,36,blue,1,0)
+    a+=shine(x+4,22,.75)+wrap(p('M'+(x+1)+' 54v-9l16 -5v14Z',pine,0),.34)
+   }
+   a+=line('M5 10H43M5 13H43',1,stone)
+   return a
+  }
+  const storefront=groundBay(false)
+  art+=g(times(cols,i=>g(entry&&i===Math.floor(cols/2)?groundBay(true):storefront,i*48,0)),0,368)
+  if(entry&&kit.canopy!=='off')art+=rect(w/2-28,378,56,4,colors(t)[kit.canopy],1,0)+line('M'+(w/2-27)+' 381h54',.85,paper)
+  return art+line('M0 0H'+w+'V430H0Z',2)
+ }
+ // Window art is shared by the distant façade, close-up glass and editor preview.
+ function windowDisplay(id,c){
+  const {box,rect,p,e,line,label,star,ink,paper,red,pine,mint,denim,yellow,clay,blue,pink,brown,umber,sand,green}=c
+  const trio=f=>times(3,i=>g(f([red,yellow,pine][i],i),29+47*i,56,1,(i-1)*4))
+  const shelf=box(3,81,148,7,brown,2)
+  const wheel=x=>e(x,62,23,23,'none',5)+e(x,62,3,3,ink)
+  switch(id){
+   case 'bagBakery':return times(2,j=>times(3,i=>g(rect(-20,-10,40,20,j?clay:yellow,2,10)+line('M-11 0l4 -7M-2 1l4 -7M7 2l5 -8',2.5,paper),29+i*47,38+j*31,1,-7))+box(3,50+31*j,148,5,brown,2))
+   case 'cycleFix':return wheel(32)+wheel(119)+line('M32 62L59 34L77 62H32M77 62L101 31L59 34M119 62L96 20H108M77 62L55 25',4,red)+line('M44 24H62M96 20h14v6',4)+e(77,62,6,6,yellow,2)
+   case 'tireShop':return times(3,i=>g(e(0,0,24,25,ink)+e(0,0,15,16,i===1?yellow:blue,2)+e(0,0,5,5,ink)+times(8,j=>g(line('M-3 -21l6 3',1.6,blue),0,0,1,j*45)),29+48*i,i===1?44:60))
+   case 'toolsShop':return shelf+trio((color,i)=>box(-5,-12,10,37,color,2)+(i===1?p('M-5 -10Q-23 -24 -8 -35L-6 -22H6L9 -35Q23 -23 5 -10Z',blue,2):box(-16,-26,32,14,denim,2)))
+   case 'socksShop':return line('M4 18Q77 35 150 18',2)+trio(color=>p('M-10 -33H10V1Q12 21 -19 20Q-34 16 -25 5L-10 0Z',color,2.6)+line('M-8 -23H8M-8 -15H8',4,paper)+line('M-18 4l4 13',2))
+   case 'vintageShop':return line('M6 21H147',3)+trio(color=>line('M-3 -32Q0 -42 4 -34L0 -26',2)+p('M-6 -24L-21 -16L-16 -5L-10 -9L-14 21H14L10 -9L16 -5L21 -16L6 -24Q0 -11 -6 -24Z',color,2.2)+line('M-10 14H10',3,paper))
+   case 'antiqueShop':return shelf+g(box(-24,-32,48,55,brown)+e(0,-16,23,23,sand,2)+line('M-11 -21L0 -16V-30M0 6V14',3)+e(0,15,5,5,yellow,2),49,57)+g(line('M0 0V35M-14 35H14',5)+p('M-13 -21H13L24 9H-24Z',pink),113,44)
+   case 'iceShop':return trio((color,i)=>p('M-15 -6H15L0 30Z',yellow,2)+line('M-8 1L4 13M8 1L-4 13',1.8,brown)+e(0,-12,19,18,[pink,paper,mint][i],2.6)+e(3,-31,4,4,red,1.5))
+   case 'skateShop':return trio(color=>rect(-11,-31,22,62,color,2.4,11)+star(0,0,.69,paper)+times(2,i=>g(line('M-14 0H14',3)+times(2,j=>rect(-16+26*j,-4,6,8,ink,1)),0,i?18:-18)))
+   case 'burgerShop':return g(p('M-43 -7C-40 -46 39 -44 43 -7Z',yellow)+line('M-17 -22l4 2M-3 -27l4 -1M13 -22l4 -2',3,paper)+rect(-44,-6,88,10,green,2,5)+rect(-44,4,88,14,umber,2,6)+p('M-35 3H32L12 14Z',yellow,2)+rect(-42,18,84,13,clay,2,6),77,53)
+   case 'petShop':return times(2,i=>g(p('M-27 0L-25 -30L-9 -18Q0 -21 10 -18L26 -30L27 2Q24 27 0 26Q-26 25 -27 0Z',i?paper:yellow)+e(-10,0,2.7,3)+e(10,0,2.7,3)+e(0,7,4,3)+line('M-7 12Q0 19 7 12',2),41+72*i,56,1,i?8:-7))
+   case 'artShop':return shelf+trio(color=>times(3,j=>g(line('M0 2V-26',4,brown)+p('M-4 -25L0 -40L5 -25Z',color,2),0,2,1,j*22-22))+box(-14,-3,28,26,paper,2)+box(-15,-4,30,10,color,2))
+   case 'comicShop':return shelf+trio((color,i)=>box(-19,-28,38,52,color,2)+label(['POW','ZAP','BAM'][i],0,-21,8,ink,1.9)+star(0,4,1.25,paper))
+   case 'toysShop':return shelf+trio((color,i)=>box(-19,-12,38,37,color,2)+label('ABC'[i],0,-4,18)+e(0,-22,11,10,[yellow,blue,pink][i],2))
+   case 'instrumentShop':return times(3,i=>g(rect(-4,-33,8,40,brown,2)+rect(-6,-37,12,10,sand,2)+p('M0 -7Q19 -9 13 6C34 32 -33 33 -13 5Q-17 -9 0 -7Z',[yellow,red,sand][i],2)+e(0,5,5,5)+line('M-6 15H6',3),27+48*i,59,1,i*10-10))
+  }
+  return ''
+ }
+ function puppetFront(c){
+  const {paper,ink,mint,pink,sand,green,line,e,p,box,rect,label,flower,star}=c
+  const blue='#30759a',gold='#edc653',red='#ce4934',night='#28333b',base='#574a46'
+  let a=box(7,2,242,162,base,2)+rect(7,30,242,89,blue,1.7)
+  a+=box(5,1,246,29,gold,2)+box(8,4,240,23,night,1)
+  const title=shopFronts.puppetStage[0]
+  a+=label(title,128.7,9.8,14.3,blue,3.4)+label(title,128,8.6,14.3,paper,3)
+  a+=box(4,30,248,4,blue,1.5)+rect(101,34,54,130,base,2)
+  // A pair of tiny marionette stages behind the gold window frames.
+  for(const [i,x] of [19,165].entries()){
+   const hat=i?mint:red
+   let bay=box(0,0,72,68,gold,1.8)+rect(3,3,66,62,night,1.3)
+   for(const u of [10,61])bay+=star(u,17,.36,gold)
+   bay+=line('M24 4L20 45M47 4L51 45',1,sand)
+   const doll=p('M-8 9L-18 2L-22 9L-12 16L-16 26H16L12 16L23 8L19 1L7 9Z',hat,1.6)
+    +e(0,0,14,13,paper,1.9)+e(-5,-1,1.6,1.7)+e(5,-1,1.6,1.7)+line('M-4 5q4 4 8 -1',1.5)
+    +p('M-14 -8Q-9 -21 6 -23L15 -8Z',hat,1.8)+e(6,-23,3,3,gold,1.3)+box(-15,-10,30,4,gold,1.3)
+   bay+=g(doll,36,34,1,i?8:-8)+box(3,56,66,9,base,1)
+   for(let j=0;j<3;j++){
+    const u=i?9+j*10:43+j*10
+    bay+=rect(u-3,59,6,6,sand,1)+line('M'+u+' 59v-5',1.7,green)+flower(u,54-j%2*3,.43,[mint,pink,paper][j])
+   }
+   a+=g(bay,x,47)+box(x-3,115,78,4,blue,1.4)+box(x,126,72,31,base,1.4)
+  }
+  a+=box(108,60,40,104,red,2)+label('338',128,43,9,paper,2)
+  a+=box(113,69,30,47,gold,1.3)+rect(115,71,26,43,paper,1)+label('SHOW',128,75,5.4,red,2.4)
+  a+=e(128,94,10,10,blue,1.3)+star(128,94,.6,gold)+label('TODAY',128,107,4.1,night,2)
+  return a+e(142,123,3,3,gold,1.4)
+ }
+ // The corner shop uses one continuous band at the same elevation on both streets.
+ function blankShop(c,side=false){
+  const {ink,paper,sand,brown,clay,green,lime,mint,box,rect,p,e,line,label,leaves,pot,shine}=c
+  const wood='#d9a060',ash='#514b4a',dark='#343536',light='#efd4ac',sage='#a4cfb3'
+  const width=side?354:242
+  let a=rect(0,0,width,165,ash,1.8)+rect(0,4,width,32,ash,1.4)
+  const size=(width-18)/26.6
+  a+=label('FILL IN THE BLANK STREET COFFEE',width/2,20-size*.57,(width-18)/30.6,paper,1.95)
+  a+=line('M'+(width/2-(width-18)*.109)+' 28h'+(width-18)*.16,2.3,sage)
+  a+=rect(0,37,width,6,dark,1.2)
+  const lamp=(x,y)=>g(line('M0 0V'+y,1.4)+e(0,y+1,6,3,paper,1.2)+g(p('M-10 1Q-8 -9 0 -9T10 1Z',dark,1.5),0,y),x,43)
+  function bush(x,y,s){
+   return g(p('M-10 -21Q-19 -38 -9 -49L-11 -55L-5 -61Q-6 -71 0 -78Q6 -72 5 -62L11 -57L9 -50Q19 -43 12 -36L15 -33Q12 -23 8 -21Z',lime,1.7)
+    +line('M0 -22L-1 -63M0 -32l-8 -9m8 3 7 -8m-8 -1 -5 -7m5 1 4 -5',2,green)
+    +p('M-13 -23Q0 -20 13 -23L12 -2Q1 2 -12 -2Z',ash,1.9)+line('M-9 -18v11',1,brown),x,y,s)
+  }
+  const cup=(x,y)=>g(p('M3 -7q9 -1 2 5',sage,1.4)+p('M-6 -8H6L4 0H-4Z',sage,1.4),x,y)
+  const bench=(x,w)=>g(line('M6 0l-3 26M'+(w-6)+' 0l3 26',4,dark)+box(0,-3,w,6,wood,1.7)+line('M3 -1h'+(w-7),1.2,sand),x,134)
+  a+=rect(5,44,width-10,106,light,2)+p('M6 45H'+(width-12)+'L6 101Z',sand,0)
+  if(!side){
+   a+=rect(8,45,57,117,dark,2)+rect(12,49,49,91,'#817662',1.6)+shine(17,56,.78)+box(13,144,47,14,ash,1)
+   a+=rect(49,100,4,18,wood,1)+box(21,83,29,12,sage,1.3)+label('OPEN',35,86,5.7)
+   a+=lamp(95,22)+lamp(179,19)+box(69,108,167,42,ash,1.6)+rect(68,104,168,5,wood,1.6)
+   a+=pot(99,104,.68,brown)+cup(174,104)+cup(175,97)+cup(175,90)+cup(192,104)
+   a+=rect(137,44,5,108,dark,1)+bench(76,116)+bush(220,163,1.12)+bush(199,162,.72)
+  }else{
+   a+=lamp(66,20)+lamp(126,20)+rect(6,108,342,42,ash,1.6)+rect(6,104,342,6,wood,1.6)
+   a+=rect(85,82,17,22,dark,1.5)+p('M82 68H105L100 82H88Z',brown,2)
+   a+=box(111,78,69,26,paper,2)+rect(128,86,46,14,ash,1.5)+line('M136 87v5m19 -5v5m-2 -6h14',2.2)
+   a+=cup(123,78)+cup(138,78)+cup(153,78)+pot(245,104,.5,green)
+   a+=rect(205,72,136,4,wood,1.5)+times(6,i=>g(p('M0 0H16L18 19H-2Z',i%2?sand:wood,1.5)+line('M0 3h16',1.2)+rect(4,8,8,7,paper,1),211+i*22,53))
+   for(const x of [50,192,297])a+=rect(x,44,5,107,dark,1)
+   a+=bench(95,165)+bush(24,163,1.35)+bush(50,163,.86)+bush(329,162,1.06)
+  }
+  return side?a:g(a,7,0)
+ }
+ function crankyFront(c){
+  const {ink,paper,sand,brown,umber,green,lime,box,rect,e,p,line,label,shine,pot}=c
+  const frame='#413f3f',edge='#595454',gold='#f5c366',orange='#c86b36',glass='#34443d'
+  let z=box(7,0,242,165,frame,2.5)
+  for(const [x,w] of [[17,55],[80,159]]){
+   z+=rect(x,3,w,9,edge,1.3)+rect(x,17,w,21,orange,1.5)
+   z+=g(line('M0 1H'+(w-2)+'M0 19H'+(w-2),1,gold),x+1,17)
+  }
+  z+=label('EST 2005',44,24,5.9,gold,2.3)+label('COFFEE',160,21.5,13,umber,3.5)+label('COFFEE',159,20.5,13,gold,2.5)
+  // Transom and an open sign hung from a single tack.
+  z+=box(17,40,55,27,glass,2)+shine(21,43,.73)+rect(44,49,20,17,brown,1.4)+rect(47,52,14,14,sand,1)
+  z+=rect(17,71,55,92,edge,2)+rect(22,76,44,65,glass,1.7)+box(22,146,44,12,frame,1.5)
+  z+=p('M23 77H65V85L23 124Z','#45554a',0)+shine(26,80,.6)+shine(52,121,.6)
+  z+=rect(23,129,21,11,brown,1.2)+pot(33,128,.36,sand)+e(69,124,2.6,2.7,gold,1.1)
+  z+=line('M30 100L44 88L58 99',1.3,sand)+e(44,88,1.6,1.6,gold,1)
+  z+=g(box(-16,-6,32,12,paper,1.5)+label('OPEN',0,-3.5,7,orange,2.3),44,104,1,-6)
+  z+=rect(80,40,159,111,glass,2)+p('M81 41H238V55L81 92Z','#414d42',0)
+  z+=shine(84,45,.7)+shine(220,51,.69)
+  for(const x of [108,210])z+=g(line('M0 0V14',1.6)+rect(-3,12,6,4,brown,1)+e(0,19,7,5,gold,1.5)+e(-2,18,2,1,paper),x,41)
+  // One tired mug, three independent curls and a low, lopsided frown.
+  const mug=line('M23 -5C42 -15 38 8 23 8M-24 -10Q-24 6 -21 12C-18 20 16 21 21 12Q24 4 23 -10',2.7,gold)
+   +e(0,-10,24,4,glass,2.6,gold)
+   +line('M-16 0L-5 1M5 1L16 0M-14 1Q-11 7 -7 2M7 2Q11 7 14 1M-11 12Q-4 5 11 11',2,gold)
+   +line('M-9 -18q-4 -2 0 -5t0 -5M0 -19q-3 -3 1 -6t-1 -6M9 -17q-3 -3 1 -5t0 -5',1.9,gold)
+  z+=g(mug,155,77,1.07,-2)
+  for(const [i,ch] of [...'CAFE CRANKY'].entries()){
+   const u=i-5
+   z+=g(label(ch,0,0,8.7,gold,2.1),159+u*9,105-u*u*.34,1,-u*4.1)
+  }
+  z+=line('M105 97l-5 -4m3 8 -6 -1m116 -3 5 -4m-4 8 6 -1',2,gold)
+  z+=box(82,123,155,5,brown,1.5)+line('M83 124H235',1,sand)+pot(95,122,.37,sand)
+  z+=line('M218 117l-2 -6m5 6v-7m3 7 2 -6',1.4,sand)+rect(216,116,10,7,sand,1.2)
+  for(const x of [120,160,200])z+=g(line('M-6 2l-2 13M6 2l2 13',3,brown)+e(0,0,11,2.5,brown,1.4),x,134)
+  z+=times(20,i=>rect(83+i*8,142,2,9,edge,.8))+box(80,141,159,2,edge,1)+box(80,151,159,12,edge,1.8)+box(84,154,151,6,frame,1)
+  return z+line('M10 10l2 -3m-1 134v7m231 -49v9m0 4v3M73 4h3',1.2,brown)
+ }
+ // Early Cup occupies a single storey. The two glazed bays and the vestibule
+ // share these edges with the inset faces in makeCornerFront.
+ function earlyCupFront(c){
+  const {paper,stone,sand,ink,clay,lime,green,yellow,pine,p,line,box,rect,e,label,leaves,pot,shine}=c
+  const iron='#373e40',slate='#515958',pane='#52645e',gold='#e7bd73'
+  let a=rect(7,5,242,151,iron,2)+box(6,5,244,23,paper,1.8)
+  a+=box(3,2,250,5,iron,1.5)+box(5,22,246,5,stone,1.4)
+  a+=times(13,i=>g(line('M-9 5Q-6 -6 0 -5T9 5M-4 3Q0 -6 4 3Q0 6 -4 3',1.2,'#bdab8d')+e(0,2,1,1,'#bdab8d'),20+i*18,14))
+  for(const x of [10,159]){
+   let bay=rect(0,0,87,103,paper,1.2)+rect(2,2,83,20,pane,1)+rect(2,25,83,76,'#394842',1)
+   bay+=leaves(19,18,.42,pine)+leaves(63,19,.55,green)+rect(2,17,83,5,pane,0)
+   bay+=p('M2 25H85V33L2 78Z',pane,0)+rect(2,87,83,14,pane,0)
+   bay+=rect(42,1,3,22,iron,1)+shine(7,5,.54)+shine(71,30,.55)
+   const hang=x===10?13:69
+   bay+=g(line('M-7 21L0 0L7 21',1,sand)+p('M-8 20H8L5 26H-5Z',clay,1.2)+leaves(0,19,.34,lime)+line('M-6 18q-6 4 -3 12m14 -12q7 4 4 15',1.6,lime),hang,25)
+   if(x===10){
+    bay+=label('EARLY CUP',43,55,8.1,paper,1.85)+label('COFFEE',43,68,4.6,sand)
+    bay+=line('M16 71l8 -1m38 0 8 1',1.3,gold)+pot(16,100,.46,clay)+pot(41,100,.34,stone)+pot(67,100,.51,sand)
+   }else{
+    bay+=line('M19 25v17',1.4)+e(19,45,4,5,yellow)+p('M9 45Q19 31 29 45Z',gold,1.4)
+    bay+=rect(41,24,4,78,iron,1)+pot(15,100,.52,clay,true)+pot(66,100,.66,stone)
+    bay+=g(p('M0 0Q-29 -7 -26 -29Q-8 -26 0 -6Q-12 -44 1 -47Q11 -42 5 -12Q11 -36 24 -33Q28 -16 0 0Z',green,1.6)+line('M0 0L-19 -21M1 -4L2 -38M3 -5L18 -26',1.5,lime)+p('M-10 -2H11L8 10H-8Z',sand,1.6),38,90)
+   }
+   a+=g(bay,x,29)+box(x-2,132,91,4,slate,1.4)
+   for(const dx of [3,45])a+=rect(x+dx,139,38,12,slate,1.4)+rect(x+dx+2,141,34,8,iron,0)
+  }
+  a+=rect(99,29,58,124,stone,1.5)+rect(102,32,52,17,paper,1.2)
+  a+=p('M122 39h11q0 8 -5 8t-6 -8',iron,1)+line('M133 40q6 -1 0 4M125 37l1 -2m3 2 1 -2',1.2)
+  for(const x of [102,128]){
+   a+=rect(x,52,26,100,iron,1.7)+rect(x+3,56,20,65,pane,1.5)+rect(x+3,125,20,23,slate,1.4)
+   a+=leaves(x+13,116,.3,pine)+shine(x+6,64,.63)+rect(x===102?20+x:x+3,100,3,13,gold,1)
+  }
+  return a+box(99,154,58,3,stone,1.3)
+ }
+ // Art Deco lobby. Both illustrated one-sheets use the same 100 x 170 print area.
+ function prospectLobby(c,title){
+  const {ink,paper,box,rect,p,line,e,label,shine}=c
+  const brass='#edb959',night='#23343c',ruby='#a23832',cream='#fff1cd'
+  const credits=times(3,j=>times(7,i=>rect(17+i*9.6,157+j*3,6+(i+j)%3,1.25,cream,0)))
+  // Same proportions, ink and grin as the player marker on the watch.
+  const sun='#ffcf28',black='#231f1b',violet='#33194e',aqua='#18afa6'
+  const smile=e(0,0,14,14,sun)+g(e(-3.35,-3,1.55,2.55,black)+e(3.35,-3,1.55,2.55,black)+
+   line('M-5.6 1.5C-3.8 7.6 3.8 7.6 5.6 1.5',2.35,black),0,0,1.15)
+  const cloud=p('M0 18Q0 11 7 12Q9 4 18 8C22 -4 37 -1 38 9Q46 5 49 14Q59 11 60 18Q31 21 0 18',aqua,0)
+  const graffiti=rect(0,0,100,170,violet,0)+
+   g(cloud,0,1,.84)+g(cloud,99,8,-.88,0,.88)+g(cloud,0,44,.74)+g(cloud,100,57,-.9,0,.9)+
+   g(cloud,0,74,.69)+g(cloud,100,76,-.66,0,.66)+
+   times(38,i=>e(2+(i*37)%96,3+(i*53)%87,.65+i%3*.5,.65+i%3*.5,i%3?aqua:cream))+
+   g(line('M-11 4v7m2 -5v3M7 8v5m3 -9v5',1.35,sun)+e(-11,12,.78,.94,sun)+smile,50,44,2.64,-9)+
+   g(label('GRAFFITIED',0,0,9.35,sun,2.05),50,96,1,0,1.6)+
+   line('M7 121H32M68 121H93',2,aqua)+label('AND',50,117,8.7,cream,2.2)+
+   g(label('CONFUSED',0,0,11.6,sun,2.1),50,131,1,0,1.35)+credits
+  const paws=rect(0,0,100,170,cream,0)+label('PAWS',50,10,23,'#d3372e',3.1)+
+   p('M0 59Q13 53 24 59T50 59T75 59T100 59V170H0Z','#61bec6',0)+
+   p('M0 84Q23 71 48 85T100 80V170H0Z','#26769a',0)+
+   line('M5 66h20m43 -2h20M15 72h16m33 -1h9',2,cream)+
+   // A wind-up duck and a very determined tuxedo cat.
+   p('M43 49C36 35 58 34 55 49L65 47Q64 62 46 58Q39 56 39 50Z','#ffbb35',2.5)+
+   p('M42 43L34 47L43 49Z','#e05b31',1.6)+e(47,44,1.8,2)+
+   times(8,i=>e(9+i*11,75+i*17%52,2+i%3,2+i%3,'none',1.6,cream))+
+   p('M0 170L9 83L33 101Q49 96 68 101L90 81L100 155V170Z',night,3)+
+   p('M15 95L25 105L13 111ZM86 94L88 111L76 105Z','#ef9781',0)+
+   e(33,115,9,10,brass)+e(67,115,9,10,brass)+e(34,111,3,6)+e(66,111,3,6)+
+   p('M22 154Q28 126 50 120Q75 125 78 154Z',cream,0)+p('M43 123H57L50 130Z','#e77469',2)+
+   line('M50 130q-5 10 -11 4m11 -4q5 10 11 4',2.6)+line('M31 129L5 122M29 134L4 136M69 129L95 122M71 134L96 136',2,cream)+
+   rect(0,151,100,19,night,0)+credits
+  let a=rect(9,55,238,109,'#dca563',0)+rect(9,59,238,10,'#aa6741',0)+rect(9,144,238,20,night,1)+line('M10 147H246M10 158H246',1.5,brass)
+  for(const [x,art] of [[14,graffiti],[188,paws]]){
+   a+=g(box(1,2,54,83,'#915339',1.5)+box(0,0,54,83,night,2)+rect(2,2,50,79,brass,0)+rect(4,4,46,75,cream,1)+g(art,6,6,.42),x,71)
+  }
+  a+=box(71,61,114,103,night,2)+line('M73 162V64H183V162',1.4,brass)
+  for(const s of [-1,1]){
+   const pane=box(0,0,51,96,'#345454',1.8)+box(4,4,43,70,night,1.6)+
+    box(6,6,39,65,'#88afb0',1)+p('M7 9H44V13L7 48Z','#bad0c8',0)+shine(10,13,.88,cream)+
+    line('M25 6V71M6 24H45',1.7,night)+line('M7 70H44',1,cream)+
+    box(4,77,43,15,night,1)+line('M6 90H45M6 79H45',1,brass)+
+    rect(36,39,7,26,night,1)+line('M39 43H34V62H39',4,ink)+line('M39 43H34V62H39',2.4,brass)+
+    line('M34 44V56',.8,cream)
+   a+=g(pane,128+s*52,67,-s,0,1)
+  }
+  return a+box(71,162,114,3,'#af967a',1)+box(3,0,250,59,'#754432',3)+box(7,20,242,34,paper,2)+
+   label(title,128,3,13.5,cream,2.6)+g(label('GRAFFITIED AND CONFUSED   PAWS',0,0,7.75,ink,1.9),128,24,1,0,1.34)+e(202,29,1.7,1.7,ruby)+label('DOUBLE FEATURE',128,40,8,ruby,2)+times(21,i=>e(9+11.9*i,57,1.9,1.9,brass,1))
  }
  function facade(id,t=0,side=false,bare=false,floors=3,depthPass=false,style='brick',openings=null,choices){
   const kit=building(id,choices,style);style=kit.frame
+  if(id==='canalCondo'){
+   const {rect,clay}=pen(t)
+   const pot=(x,y)=>g(canalPlant(t),x-10,y-25,.31)+rect(x-7,y-8,14,8,clay,1.3)
+   const tower=g(canalFace(t,choices,4,true),24,0)+g(canalFace(t,choices,5,false,!side),0,100)
+   return tower+(!side&&kit.canopy!=='off'?g(canalNumber(t),102,471,.75):'')+pot(43,100)+pot(197,100)+(side?'':pot(84,529)+pot(156,529))
+  }
   const {wall}=defs[id],h=defs[id].h+(id==='flats'?(floors-3)*120:0)
   const c=pen(t),{ink,paper,red,clay,yellow,green,pine,mint,blue,denim,pink,brown,umber,sky,stone,road,sand,lime,glass,p,line,e,rect,box,hatch,label,shine,star,flower,leaves,pot}=c
   const home=['stoop','bay','tile','flats'].includes(id),brownstone=id==='stoop',cinema=id==='movies',library=id==='library',factory=id==='studio'
-  const color=c[kit.wall],trim=({pizza:red,barber:blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,stoop:sand,bagel:clay,deli:pine,bay:paper,records:yellow,laundry:denim,flats:sand,flowers:pine,movies:yellow,library:paper,studio:sand,tile:blue})[id]
+  if(id==='earlyCup'&&!side)return earlyCupFront(c)
+  const color=c[kit.wall],trim=c[kit.shopTrim]||({electronics:c.denim,sole:sand,soda209:'#343936',unionMarket:'#ab493b',pizza:red,barber:blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,stoop:sand,bagel:clay,deli:pine,bay:paper,records:yellow,laundry:denim,flats:sand,flowers:pine,movies:yellow,library:paper,studio:sand,tile:blue})[id]
   const shade=[red,denim,brown,green,pine].includes(color)?umber:brown
   const capH=library?66:cinema?42:factory?46:22
   const w=256
@@ -179,7 +522,7 @@ const streetKit=(()=>{
    z+=g(line('M0 0V47 M19 0V47',3.1)+times(5,i=>line('M0 '+(7+8*i)+'h19',2.4)),4,(n-1)*step)
    return g(z,x,y)
   }
-  const ground=home?h-159:cinema?h-192:library?h-154:h-166
+  const ground=home?h-159:library?h-154:h-166
   if(side===true)return '<rect y="'+kit.roofY+'" width="256" height="'+(h-kit.roofY)+'" fill="'+color+'"/>'
   // A 2.15 m-world-unit garden extension. Reuse the upstairs sash and wall palette.
   if(side==='yardDoor'||side==='yardWindow'){
@@ -215,7 +558,9 @@ const streetKit=(()=>{
   }else if(factory){
    a+=times(3,i=>g(p('M6 45L87 3V45Z',sand,3.8)+p('M32 39L80 15V39Z',blue,2.6)+line('M67 24v14M54 31v7',2.2),i*81,0))+box(4,44,248,8,green,3)
   }else if(cinema){
-   a+=p('M8 50V31H33V17H58V5H196V17H222V31H248V50Z',denim,4)+line('M15 41H239M43 27H212M69 15H184',3,yellow)
+   a+=p('M7 46V32H27V24H47V17H68V11H88V6H168V11H188V17H209V24H229V32H249V46',color,3.5)
+   a+=times(3,i=>box(68+i*56,25,8,16,umber,2))+box(5,48,246,27,umber,3)
+   a+=times(10,i=>box(10+i*25.8,49,3,27,color,1))+box(1,44,254,6,stone,2)+box(3,73,250,6,sand,2)
   }else a+=cornice(0)
   const rows=home?floors:library||cinema?1:2
   const first=capH+(library?29:8),pitch=(ground-first)/rows
@@ -225,7 +570,10 @@ const streetKit=(()=>{
    if(library){
     for(let k=0;k<4;k++)a+=windowBay(21+k*58,y,41,b-12,k+2)
    }else if(cinema){
-    a+=times(7,i=>g(rect(0,0,13,92,i%2?blue:yellow,2.5,6),38+i*28,y+5))+e(128,62,36,36,red,3.6)+star(128,62,2.45)
+    a+=box(58,88,140,99,sand,2)+box(66,95,124,92,color,1.5)
+    for(const x of [30,90,128,166,226]){
+     a+=g(p('M-9 81V12Q-9 -4 0 -4Q9 -4 9 12V81Z','#373835',2.6)+line('M-4 66V12Q-4 2 0 2',1.6,road)+box(-11,80,22,4,sand,1.5),x,104)
+    }
    }else if(factory){
     // Keep the workshop's four lights in each industrial opening.
     for(const x of [27,135]){
@@ -264,18 +612,87 @@ const streetKit=(()=>{
    a+=pot(left?222:30,h-2,.83,clay,true)+pot(left?193:66,h-2,.53,green)
    return a
   }
-  const title=({pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
+  if(id==='soda209'){
+   // The original timber sign sits above a folded black steel hood.
+   const black='#303635',wood='#946547',lit='#ffdb86',aqua='#68efde'
+   let z=rect(7,0,242,165,black,3,0)+box(5,0,246,30,wood,2.5)
+   z+=wrap(line('M8 4Q62 2 89 5T247 3M8 25Q28 23 58 26T247 25M9 15L246 14',1.2,umber),.6)
+   for(const x of [10,246])for(const y of [5,25])z+=e(x,y,1,1,sand,0)
+   z+=label('209 SODA STATION',128,8,13.5,umber,2.9)+label('209 SODA STATION',128,6,13.5,paper,2.15)
+   z+=box(6,32,192,14,black,2)+line('M10 34H195',1,road)
+   function rack(x,y,n,rows){
+    return times(rows,j=>times(n,i=>{
+     const fill=[red,mint,yellow,pink,blue,clay][(i+2*j+j%2)%6]
+     return g(rect(0,0,8,13,fill,1,1)+line('M1 1h6M1 12h6',1,paper)+e(4,6,2,2.4,paper,0),x+i*9,y+j*17)
+    })+box(x-1,y+13+j*17,n*9+1,3,brown,1))
+   }
+   z+=box(15,51,80,95,umber,2)+rack(19,82,8,3)
+   // Cassette deck and a ball above the cans.
+   z+=box(23,62,40,19,road,1.7)+line('M31 62V58H54V62M37 68h12',2)+rect(39,72,8,6,sand,1)
+   for(const x of [30,56])z+=e(x,73,5,5,ink,1)+e(x,73,3,3,road,1,yellow)
+   z+=e(78,71,10,10,clay,1.6)+line('M69 69Q80 74 86 67M74 62Q73 73 83 79M86 65Q77 66 71 77',1)
+   z+=box(99,50,54,114,c[kit.door],2)+rect(104,55,44,89,black,2,0)+rack(108,85,4,3)
+   z+=p('M113 69L118 61H135L140 69Z',lit,1.6)+line('M126 55v7M145 104v17',2.6,sand)
+   z+=rect(157,51,40,95,black,2,0)+rack(159,108,4,2)
+   const ufo=line('M166 76Q174 57 186 74M161 79Q158 73 176 72T193 77Q193 82 177 82T161 79Z',1.9,aqua)+line('M172 84l-6 12M177 85v10M182 84l6 12',2,'#ff9267')
+   z+=wrap(g(ufo,-.5,-.5,1.01),.33)+ufo
+   for(const x of [16,105,158])z+=g(wrap(p('M0 0H26L0 57ZM30 0H35L0 75V65Z',paper,0),.14),x,55)
+   z+=line('M14 47Q57 66 97 47Q144 63 197 47',1.5)
+   for(let i=0;i<14;i++)z+=e(19+i*13.3,51+8*Math.abs(Math.sin(i*.47)),2,2.5,[red,lit,mint][i%3],.7)
+   z+=box(201,34,43,129,black,2)+rect(207,43,31,15,umber,1)+label('209',222,46,8,yellow,1.7)
+   for(let i=0;i<5;i++)z+=line('M'+(207+i*7)+' 65v81',1.7)
+   z+=line('M204 65H241M204 146H241M205 133L222 117L240 133L222 146Z',2)+e(236,110,2,2,yellow,1)
+   z+=box(209,72,27,18,paper,1.5)+rect(217,78,11,8,red,1)+line('M215 88l5 14h6l5-14M218 88l9 11M228 88l-9 11',1,paper)+line('M214 88h18',2.5,red)
+   return a+g(z,0,ground)
+  }
+  if(id==='unionMarket'){
+   // A hand-lettered fascia and separate enamel department plates.
+   let z=rect(7,0,242,165,trim,3,0)+box(5,0,246,42,trim,3)
+   for(const x of [70,135,201])z+=line('M'+x+' 2v38',1.2,umber)
+   z+=label('SMITH UNION MARKET',128,6,13,umber,2.7)+label('SMITH UNION MARKET',128,5,13,paper,2.55)
+   ;['GROCERIES','MEATS','COLD CUTS','FROZEN FOODS'].forEach((s,i)=>{
+    z+=g(box(0,0,55,10,paper,1.4)+label(s,27.5,2.3,i===3?4.25:5.25,trim,2),13+i*58,27,1,i%2?-.7:.5)
+   })
+   z+=line('M7 42H249',4,umber)+line('M12 45H178',2,sand)
+   z+=rect(15,51,160,108,pine,3,0)+glassPane(18,54,154,47,false)
+   // Original corner-store flyers, with one loose sheet in the upper panes.
+   const poster=(i,title,paint)=>{
+    let art=box(0,0,35,51,paint,1.4)+label(title,17.5,5,5.1,paper,1.9)
+    if(i===0)art+=e(17,28,11,11,clay,1.6)+leaves(19,17,.19,lime)
+    if(i===1)art+=p('M13 15H22V21L26 26V39H9V26L13 21Z',paper,1.7)+label('MILK',17.5,28,3.5,denim)
+    if(i===2)art+=p('M5 24L29 20L21 39L6 35Z',yellow,1.7)+e(14,28,2,2,clay)+e(22,25,2,2,clay)
+    if(i===3)art+=e(13,26,8,9,red,1.6)+e(22,29,8,9,red,1.6)+line('M19 22l-1 -8l5 3',2,green)
+    return art+line('M6 44h22',1.4,paper)
+   }
+   ;['FRESH','DAIRY','CHEESE','FRUIT'].forEach((s,i)=>{
+    z+=g(poster(i,s,[denim,green,trim,pine][i]),19+39*i,104,1,i%2?-2:1)
+   })
+   z+=g(box(0,0,29,29,paper,1.3)+star(14,14,1,trim),66,66,1,-6)
+   z+=box(101,75,29,17,trim,1.6)+label('OPEN',115,80,6.3,paper)
+   z+=times(3,i=>rect(55+39*i,52,3,105,sand,1,0))+rect(16,99,158,4,sand,1,0)
+   z+=box(183,54,58,110,ink,2)+rect(187,61,50,101,c[kit.door],1,0)
+   z+=times(17,i=>line('M188 '+(65+5.7*i)+'h48',1.5,ink))
+   z+=box(181,51,62,12,umber,2)+line('M184 53h52',1.5,sand)+box(207,147,11,4,stone,1)
+   z+=line('M13 4h6m178 18h11m9 0h4M12 118v12m0 3v4',1.5,sand)
+   return a+g(z,0,ground)
+  }
+  if(id==='puppetStage')return a+g(puppetFront(c),0,ground)
+  if(id==='lateCup')return a+g(blankShop(c),0,ground)
+  if(id==='midCup')return a+g(crankyFront(c),0,ground)
+  const title=shopFronts[id]?.[0]||({electronics:'ELECTRONICS',sole:'SLOPE SOLE SHOES',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
   let z=box(7,0,242,h-ground-2,trim,3.6)
-  if(cinema||library){
+  if(cinema)return a+g(prospectLobby(c,title),0,ground)
+  if(library){
    const y=h-ground-104
    z+=times(2,i=>door(70+i*58,y,58,102,c[kit.door],''))
    z+=times(2,i=>g(box(0,0,43,77,paper,3)+box(4,5,35,66,i?pink:blue,2)+e(22,30,14,14,i?yellow:paper,2)+star(22,30,.83,i?red:clay)+label(i?'MOON':'STAR',22,53,7),17+i*179,y+9))
-   if(cinema)z+=box(3,0,250,85,red,4)+box(11,36,234,41,paper,3)+label(title,128,8,21,yellow,2.1)+label('DOUBLE FEATURE',128,44,10)+label('7 PM   9 PM',128,61,8)+times(19,i=>e(11+13*i,82,2.6,2.6,paper,1.2))+star(20,18,.88)+star(235,18,.88)
-   else z+=box(3,0,250,41,paper,3)+label(title,128,10,19)+times(2,i=>box(10+i*217,40,19,111,sand,3)+rect(5+i*217,41,29,11,paper))
+   z+=box(3,0,250,41,paper,3)+label(title,128,10,19)+times(2,i=>box(10+i*217,40,19,111,sand,3)+rect(5+i*217,41,29,11,paper))
   }else{
    const left=['records','deli','studio'].includes(id),x=left?84:18
    z+=door(left?15:183,54,58,110,c[kit.door],'OPEN')+glassPane(x,51,154,92,t===2)
-   let display=''
+   let display=windowDisplay(id,c)
+   if(id==='electronics')display=times(2,i=>g(box(0,0,62,44,ink,2)+rect(4,4,54,33,i?mint:blue,2,5)+line('M10 20l11 -10M19 22l8 -8',2,paper)+box(23,44,15,5,umber,1),8+74*i,38))
+   if(id==='sole')display=times(3,i=>g(box(0,0,42,19,[clay,pine,denim][i],1.8)+box(-1,0,44,5,sand,1.5)+box(24,8,14,7,paper,1),7+i*48,66))
    if(id==='pizza')display=box(0,78,153,10,paper)+times(3,i=>g(p('M-20 0Q0 -10 20 0L0 37Z',yellow,2)+line('M-19 0Q0 -9 19 0',5,brown)+e(1,18,4,4,red)+e(-7,7,4,4,red)+e(7,6,4,4,red),26+50*i,39,1,i*9-8))
    if(id==='books')display=times(2,j=>times(13,i=>g(box(0,0,10,19+i%4*2,[red,sand,mint,denim][(i+j)%4],1.4)+line('M2 5h6',1,paper),5+11*i,38+27*j-i%4*2,1,i%4===1?6:0))+box(0,57+j*27,153,4,brown,2))
    if(id==='bodega')display=times(3,j=>g(times(4,i=>e(8+10*i,2-i%2*3,7,8,[red,green,yellow][j],1.5))+box(0,8,46,19,brown,2)+line('M1 17h44',1.3),6+j*49,61))
@@ -288,8 +705,9 @@ const streetKit=(()=>{
    if(id==='flowers')display=times(4,i=>pot(21+i*37,88,i%2?.67:1,i%2?yellow:pink,true))
    if(factory)display=times(3,i=>g(box(0,0,37,49,paper,2)+label('INK'[i],19,12,24,[red,pine,denim][i],2.8),9+48*i,36,1,i*4-4))
    z+=g(display,x,51);if(id!=='firehouse')z+=box(x-3,142,160,8,paper,2.5)
-   const dark=['deli','flowers','laundry','books'].includes(id)
-   z+=box(4,0,248,43,trim,3.6)+label(title,128,10,id==='bagel'?17:20,dark?paper:ink,1.9)
+   const dark=['pine','umber'].includes(kit.shopTrim)||['electronics','deli','flowers','laundry','books'].includes(id)
+   const size=shopFronts[id]?Math.min(20,220/title.length):id==='sole'?12.5:id==='electronics'||id==='bagel'?17:20
+   z+=box(4,0,248,43,trim,3.6)+label(title,128,(43-size)/2,size,dark?paper:ink,1.9)
    if(id==='records')z+=e(43,21,17,17)+e(43,21,6,6,red)+label('VINYL',219,17,8)
    if(id==='deli')z+=label('HOT',42,15,10,yellow)+label('COLD',210,15,10,yellow)
    if(id==='flowers')z+=flower(21,21,1,pink)+flower(234,21,1,paper)
@@ -297,7 +715,92 @@ const streetKit=(()=>{
   }
   return a+g(z,0,ground)
  }
+ // Both the SVG thumbnail and the street mesh use these same wire paths.
+ // Lattice intersections bordering the tear curl out of the fence plane.
+ const chainGapRatio=27/112 // narrowest lower edge, shared by the map and play colliders
+ function chainGap(wire,open=true){
+  // [first intact knot on either side, bent distance from center] per row.
+  const lip=[[6,30],[5,27],[6,29],[5,26],[4,23],[3,17],[0,0],[1,6],[0,0]]
+  const node=(i,j)=>{
+   const x=6*i,y=3+6.9*j,s=Math.sign(i)
+   if(!open||j>=lip.length)return [x,y,0]
+   const [first,edge]=lip[j],n=Math.abs(i)-first
+   if(n<0)return null
+   const pull=Math.max(0,1-n/4),curl=pull*(1+.2*Math.sin(i+3*j))
+   // Lower the torn arch, easing back into the intact diamonds above it.
+   const sag=Math.min(j,3*(8-j))*.7*pull
+   return [x+s*(edge-first*6)*pull,y-sag+curl*(s+Math.sin(i)),curl*(s===1?-6:9)]
+  }
+  for(const d of [-1,1]){
+   const color=d===1?'#425355':'#566966'
+   // Continue each straight strand in one piece between bends.
+   for(let start=-34;start<=34;start+=2){
+    let a,b
+    for(let j=0;j<=16;j++){
+     const i=start+d*j,p=Math.abs(i)<=18?node(i,j):null
+     if(a&&b&&(!p||a[2]||b[2]||p[2])){wire(a,b,.62,color);a=b}
+     if(!p){a=b=null;continue}
+     if(!a)a=p
+     else b=p
+    }
+    if(a&&b)wire(a,b,.62,color)
+   }
+  }
+  if(!open)return wire([-108,3,0],[108,3,0],.95,'#425355')
+  // Bent, unfastened ends and the two interrupted lengths of tension wire.
+  for(const s of [-1,1]){
+   const foot=node(s*6,0)
+   wire([s*108,3,0],foot,.95,'#425355')
+   for(const [i,j,dx,dy] of [[6,0,-2,5],[5,3,-3,4],[4,4,1,5],[2,6,-5,-2]]){
+    const a=node(s*i,j),b=[a[0]+s*dx,a[1]+dy+s,a[2]+4]
+    wire(a,b,.83,'#354446')
+    wire(b,[b[0]+s*2,b[1]+2,b[2]+2],.74,'#354446')
+   }
+  }
+ }
+ // Front elevation and solid planks share the same cut, tint and knot placement.
+ const cedarBoards=Array.from({length:17},(_,i)=>({
+  x:(i-8)*10,top:127.3+.55*Math.sin(4.7*i),clip:1.7+.32*Math.cos(i*2.4),
+  color:['#dbb580','#e4c18c','#d3a977','#e5bf89','#dcb17d'][(i*7+Math.floor(i/4))%5],
+  knot:i%3===1?0:22+(i*37)%86,offset:1.55*Math.cos(i*3.4)
+ }))
  function prop(id,t=0){
+  if(id==='chessTable'||id==='dominoTable'){
+   const {box,e,p}=pen(t),dark='#345b52',paper='#fff6df'
+   const seat=box(0,59,30,5,'#d79b70')+p('M4 65L1 96M26 65L29 96','none',4)
+   const face=id==='chessTable'?times(64,i=>box(48+i%8*8,8+Math.floor(i/8)*5,8,5,(i+Math.floor(i/8))%2?paper:dark,0)):
+    times(3,i=>g(box(0,0,16,29,paper,1)+p('M1 14H15','none',1)+e(8,7,2,2)+e(5,18,2,2)+e(11,24,2,2),52+i*20,13))
+   return seat+g(seat,130,0)+box(74,51,12,43,dark)+box(60,90,40,7,dark)+box(43,4,74,49,dark)+face
+  }
+  if(id==='lotCourt'){
+   const {box,e,p}=pen(t),line='#fff2ce'
+   return box(2,2,156,86,'#446d67',2)+box(9,8,142,74,'#6e9290',1.5,line)+
+    p('M80 8V82','none',1.5,line)+e(80,45,10,10,'#ebbd56',2,line)+
+    p('M9 33H39V57H9ZM151 33H121V57H151Z','#c37955',2,line)+
+    p('M9 13H25A34 34 0 0 1 25 77H9M151 13H135A34 34 0 0 0 135 77H151','none',1.7,line)
+  }
+  if(id==='stoneFence'){
+   const {p,e,box}=pen(t),face='#ecd4ab',lit='#fae9c8',shade='#b49366'
+   const post=box(-6,14,12,23,face,.8)+box(-4,17,8,15,lit,.65)+box(-7,36,14,7,face,.8)+
+    box(-7.5,10,15,5,lit,.8)+box(-4,8,8,2,shade,.7)+e(0,5,4.6,4.6,lit,.8)
+   return box(8,15,72,6,lit,.9)+box(8,36,72,7,face,.9)+
+    times(6,i=>g(p('M-3 21H3Q0 25 2.5 29T2 36H-2Q-4 33-2.5 29T-3 21Z',face,.8),19+i*10,0))+
+    g(post,8,0)+g(post,80,0)
+  }
+  if(id==='woodFence'){
+   const {p,e,line}=pen(t)
+   return cedarBoards.map(({x,top,clip,color,knot,offset})=>{
+    const y=128-top
+    return g(p('M-5 128V'+(y+clip)+'l'+clip+' '+(-clip)+'h'+(10-2*clip)+'l'+clip+' '+clip+'V128Z',color,0)+
+     line('M-3 8v26m6 48v34',.8,'#bb895d')+(knot?e(offset,128-knot,1.25,2,'#a4714b'):''),85+x)
+   }).join('')
+  }
+  if(id==='chainGap'||id==='chainFence'){
+   const {line,rect}=pen(t)
+   let mesh=''
+   chainGap(([x,y],[u,v],r,c)=>{mesh+=line('M'+(112+x).toFixed(1)+' '+(120-y).toFixed(1)+'L'+(112+u).toFixed(1)+' '+(120-v).toFixed(1),3*r,c)},id==='chainGap')
+   return mesh+rect(4,4,216,5,'#849991',1.8)+[4,220].map(x=>rect(x-3,1,6,118,'#718985',1.6)+rect(x-3.5,1,7,4,'#a9b9b1',1.4)).join('')
+  }
   if(!groundArt.has(id)){
    const {w,h}=defs[id]
    const png=modelViews[id][t]
@@ -317,9 +820,23 @@ const streetKit=(()=>{
  }
  function asset(id,t=0,side=false,bare=false,style='brick',choices){
   const {w,h,wall}=defs[id]
+  if(id===rides.bike)return asset('bike',t)
+  if(id===rides.scooter||id===rides.skate){
+   const {e,line,ink,yellow,paper}=pen(t),y=h-9
+   const wheels=[14,86].map(x=>e(x,y,8,8,ink)+e(x,y,3,3,paper)).join('')
+   const frame=id===rides.skate?'M4 5Q6 12 14 12H86Q94 12 96 5':'M14 81L24 70H70L86 58L77 6H64'
+   return doc(wheels+line(frame,9)+line(frame,4,yellow),w,h,3)
+  }
   if(id==='dumpster'){
-   const {rect,line,p,ink,paper,pine}=pen(t)
-   return doc(rect(15,66,11,14,ink)+rect(94,66,11,14,ink)+p('M5 16H115L110 70H10Z',pine,5)+rect(2,4,116,14,ink)+line('M10 9H110',2,pine)+rect(31,28,58,28,paper,4)+line('M42 37H78M47 46H73',3),w,h,3)
+   const {rect,line,p,ink,paper}=pen(t),green='#39705a'
+   const seal='<circle cx="60" cy="43" r="20" fill="'+paper+'" stroke="'+ink+'" stroke-width="2"/><circle cx="60" cy="43" r="15" fill="#27654e"/>'+
+    p('M58 42Q52 36 46 38Q48 46 58 47M62 42Q68 36 74 38Q72 46 62 47',paper,1.3)+
+    p('M54 41H66L65 53H55Z',paper,1.3)+line('M54 39L66 38',2,paper)+line('M58 44V50M62 44V50',1)
+   return doc(rect(15,66,11,14,ink)+rect(94,66,11,14,ink)+p('M5 16H115L110 70H10Z',green,5)+rect(2,4,116,14,ink)+line('M10 9H110',2,green)+line('M23 19V69M97 19V69',3)+seal,w,h,3)
+  }
+  if(id==='canalCondo'&&!bare&&!side){
+   const garden=g(canalPlant(t,true),36,7,.55)+g(canalPlant(t,true),167,0,.68)
+   return doc(garden+g(facade(id,t,false,false,3,false,style,null,choices),0,36),w,h+36,3)
   }
   if(!wall)return doc(prop(id,t),w,h,3)
   if(side||bare)return doc(facade(id,t,side,bare,3,false,style,null,choices),w,h,3)
@@ -372,6 +889,41 @@ const streetKit=(()=>{
   const extra=Math.max(0,...streets[n][1].map(id=>id&&building(id,kits[id]).tank?defs[id].h+161-building(id,kits[id]).roofY-588:0))
   return doc(rect(0,0,1280,extra,sky,0)+g(a,0,extra),1280,790+extra,2)
  }
- return {fleet,building,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset}
+ // Browsing groups are independent of the layers used for saving and collision.
+ const signs=new Set(['streetPair','post','stop','yield','cycle','oneway','noPark','board','bus','signal','traffic'])
+ const fences=new Set(['fence','chainFence','chainGap','woodFence','stoneFence'])
+ const shelfGroup=({artId,id,layer})=>fences.has(artId||id)?'Fences':signs.has(artId||id)?'Signs':layer
+ // Shared by both editor views. Fixed slots survive removal of neighboring sets.
+ // Fixed IDs keep the original waterfront pieces editable across reloads.
+ const skateLayout=[
+  [178000,'skateBowl',7.1,7.35],[178001,'skateQuarter',15,12.14,270],
+  // Leave a charged jump's landing distance before the building to the east.
+  [178002,'skateQuarterNarrow',23.59,4.45],[178003,'skateKicker',16.475,4.45],
+  [178004,'skateStairs',22.275,9.5],[178005,'skateBank',22.275,11.9],
+  [178006,'skateHubba',22.275,7.93],[178007,'skateLedge',5.5,13],
+  [178008,'skateRail',23.815,9.5]
+ ]
+ const playgrounds=[
+  ...skateLayout.map(([slot,id,x,z,a=0])=>[slot,id,x-79.55,z+145.15,a,1/56]),
+  [177000,'chessTable',5.86,-7.65,350,1/56],[177001,'dominoTable',7.12,-12.35,14,1/56],
+  [175000,'playTower',110.1,-21.65],[175001,'swings',107.4,-10.4],[175002,'climber',113.7,-10.4],
+  // 8th Avenue lot faces west.
+  [175030,'swings',-6.186,63.935875,270,.016],[175031,'playTower',-5.33,70.30975,270],
+  [175032,'bench',-2.762,64.0744375,270,.014]
+ ].map(([fixtureSlot,artId,x,z,editAngle=0,fixtureScale=1/60])=>({
+  id:'f1ed0000-0000-4000-8000-'+fixtureSlot.toString(16).padStart(12,'0'),
+  layer:'Props',extra:true,tone:3,fixtureSlot,fixtureScale,artId,x,z,editAngle,r:defs[artId].r
+ }))
+ // Local offsets and half extents keep the area between swing supports open.
+ const playFeet={
+  soccerGoal:[[0,-60,108,3],[-108,-30,4,32],[108,-30,4,32]],
+  skateRail:[[0,0,1.305*56,.036*56]],
+  lotCourt:[-1,1].map(s=>[s*8.8*56,0,10,10]),
+  chessTable:[[0,0,75,36]],dominoTable:[[0,0,75,36]],
+  swings:[[-132,0,5.4,56],[132,0,5.4,56]],
+  playTower:[[0,0,131,49],[81,115,30,70],[-81,73,28,30]],
+  climber:[[0,0,72,72]]
+ }
+ return {blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
 })()
 

@@ -1,6 +1,6 @@
 // Geometry in facade drawing units. X runs across the drawing, Y down from
 // the roof, Z out toward the curb. Bake colored parts and ink in two batches.
-function cornerPen(parent,palette){
+function cornerPen(parent,palette,outlineColor){
  const T=THREE,ink=palette.ink
  const sets=[{p:[],c:[]},{p:[],c:[]}]
  function add(geo,c,outline=false){
@@ -14,7 +14,7 @@ function cornerPen(parent,palette){
  }
  function draw(make,c,b){
   add(make(0),c)
-  if(b)add(make(b),c,true)
+  if(b)add(make(b),outlineColor??c,true)
  }
  function box(x,y,z,w,h,d,c,b=.78,rot=0){
   draw(a=>new T.BoxGeometry(w+2*a,h+2*a,d+2*a).rotateX(rot).translate(x,y,z),c,b)
@@ -66,7 +66,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  const c=streetKit.pen(o.tone),{ink,paper,red,brown,sand,clay,pine,green,yellow,umber}=c
  const {box,oval,rod,stroke,lintel,finish}=cornerPen(wall,c)
  const openings=[]
- const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template?2:4)
+ const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template&&id!=='movies'?2:4)
  const tex=s=>texture('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s))
  const p=[],uv=[]
  function panel(x,y,r,b,z){
@@ -90,23 +90,69 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  for(const {x,y,r,b,arch,stoneTrim,reveal} of openings)inset(x,y,r,b,5,true,arch,stoneTrim,reveal)
  const doorX=right?163:28
  const ground=h-166
- const trim=({pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
+ const trim=c[kit.shopTrim]||({electronics:c.denim,sole:sand,soda209:'#343936',unionMarket:'#ab493b',pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
  if(home){
   inset(doorX,h-130,doorX+60,h-52,9,false)
+ }else if(id==='puppetStage'){
+  inset(108,ground+60,148,ground+164,9,false)
+  for(const x of [19,165]){
+   inset(x,ground+47,x+72,ground+115,5,false,false,paper,'#edc653')
+   box(x+36,ground+117,2,78,4,9,'#30759a',.7)
+  }
+  box(128,ground+32,2,248,4,9,'#30759a',.7)
+ }else if(id==='lateCup'){
+  const frame='#343536'
+  inset(15,ground+45,72,ground+162,8,false,false,paper,frame)
+  inset(75,ground+44,244,ground+130,4,false,false,paper,frame)
+  box(128,ground+40,2,242,5,7,frame,.6)
+  box(141,ground+134,2,116,5,9,'#d9a060',.7)
+ }else if(id==='midCup'){
+  const frame='#413f3f'
+  for(const [x,y,r,b,depth] of [[17,40,72,67,4],[17,71,72,163,9],[80,40,239,151,5]]){
+   inset(x,ground+y,r,ground+b,depth,false,false,paper,frame)
+  }
+  for(const y of [14,39])box(128,ground+y,2,244,2,7,frame,.65)
+  box(44,ground+69,2,59,3,7,frame,.7)
+  box(159,ground+152,2,161,3,8,frame,.7)
+ }else if(id==='earlyCup'){
+  for(const x of [10,159]){
+   inset(x,29,x+87,130,4,false,false,paper,'#373e40')
+   box(x+43.5,132,2,90,4,8,'#515958',.7)
+  }
+  inset(102,52,154,152,10,false,false,paper,'#373e40')
+  box(128,4.5,3,250,5,12,'#373e40',.9)
+  box(128,24.5,2,246,5,8,c.stone,.7)
+ }else if(id==='soda209'){
+  for(const [x,y,r,b] of [[15,51,95,146],[99,50,153,164],[157,51,197,146],[201,34,244,163]])inset(x,ground+y,r,ground+b,6,false)
+  holes.push({x:5,y:ground,r:251,b:ground+30})
+  panel(5,ground,251,ground+30,7)
+  box(128,ground+15,2,245,29,6,brown,1)
+  box(102,ground+39,9,192,13,20,trim,1)
  }else if(shop){
   const left=['records','deli','studio'].includes(id),x=left?84:18,u=left?15:183
   inset(u,ground+54,u+58,ground+164,9,false)
-  inset(x,ground+51,x+154,ground+(id==='firehouse'?164:142),7,id!=='firehouse',false,paper)
+  inset(x,ground+51,x+154,ground+(id==='unionMarket'?159:id==='firehouse'?164:142),7,id!=='firehouse',false,paper)
   holes.push({x:5,y:ground,r:251,b:ground+42})
   panel(5,ground,251,ground+42,7)
   box(128,ground+21,1.8,245,42,5,trim,1)
  }else{
   inset(70,h-104,186,h-2,8,false)
   if(id==='movies'){
-   const y=h-192
-   holes.push({x:3,y,r:253,b:y+85})
-   panel(3,y,253,y+85,19)
-   box(128,y+42.5,8,248,83,17,red,1)
+   const y=h-166
+   // Project the glazed cases just ahead of their bronze housings.
+   for(const x of [14,188]){
+    holes.push({x,y:y+71,r:x+54,b:y+154})
+    panel(x,y+71,x+54,y+154,4)
+    for(const edge of [x,x+54])box(edge,y+112.5,2,1,83,4,umber,0)
+    for(const edge of [y+71,y+154])box(x+27,edge,2,54,1,4,umber,0)
+   }
+   holes.push({x:3,y,r:253,b:y+59})
+   panel(3,y,253,y+59,41)
+   box(128,y+30,19,248,56,40,umber,1)
+   box(128,y+37,20,249,33,39,paper,.45)
+   for(const dy of [31,42])box(128,y+dy,20,250,1,39,umber,0)
+   box(128,47,5,249,5,13,sand,1)
+   box(128,76,5,248,5,13,umber,1)
   }
  }
  const ys=[...new Set([0,h,...holes.flatMap(q=>[q.y,q.b])])].sort((a,b)=>a-b)
@@ -122,7 +168,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  wall.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:tex(src),alphaTest:.4,side:T.DoubleSide})))
- if(!['studio','library','movies'].includes(id)){
+ if(!['studio','library','movies','earlyCup'].includes(id)){
   const top=home?(right?paper:sand):trim
   box(128,7,4,250,8,16,top,1.2)
   box(128,21,2,246,3,8,top,1,0)
@@ -138,16 +184,21 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
    box(mid,h-top/2+6.2,(lo+hi)/2,76,top+7.6,hi-lo,brown,.3)
    box(mid,h-top+1.6,(lo+hi)/2,80,3.2,hi-lo+1,sand,.84)
    levels.push({lo:z+lo*k,hi:z+hi*k,y:baseY+top*k})
-   solid(x,z+(lo+hi)*k/2,37*k,(hi-lo)*k/2,{gy:baseY,h:top*k})
+   // The stair surface carries the shoes. Only the rails block lateral motion.
   }
   const prior=globalThis.STOOP_FIELD
-  if(!template)globalThis.STOOP_FIELD=(px,pz)=>{
+  if(!template)globalThis.STOOP_FIELD=(px,pz,gait)=>{
    const lx=cs*(px-o.x)-sn*(pz-o.z),lz=sn*(px-o.x)+cs*(pz-o.z)
    if(Math.abs(lx-x)<38*k){
+    if(gait&&lz>=z&&lz<=z+90.5*k){
+     gait.run=11*k;gait.rise=9*k
+     const street=surfaceY(px,pz,true)
+     return street+(baseY+54*k-street)*clamp((90.5-(lz-z)/k)/66,0,1)
+    }
     const level=levels.find(a=>lz>=a.lo&&lz<=a.hi)
     if(level)return level.y
    }
-   return prior?prior(px,pz):null
+   return prior?prior(px,pz,gait):null
   }
   for(const u of [mid-38,mid+38]){
    solid((u-128)*k,z+42*k,1.4*k,42*k)

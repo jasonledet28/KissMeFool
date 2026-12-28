@@ -1,5 +1,5 @@
 // Mrs. Bloom. Local drawing coordinates are centred between her feet, y up the page is negative.
-function drawBloom(g,{time=0,curbAct=null,back=false,feet=null,hop=0,bend=0,walk=0,talk=false,wave=0,turn=0}={}){
+function drawBloom(g,{time=0,curbAct=null,toss=0,palm=null,groceries=false,back=false,feet=null,hop=0,bend=0,walk=0,talk=false,wave=0,turn=0}={}){
   const ink='#261e19',milk='#fff8e9',gold='#efbc45',shade='#e3d8c3';
   const fill=(p,c,w)=>{
     if(c){g.fillStyle=c;g.fill(p)}
@@ -15,46 +15,114 @@ function drawBloom(g,{time=0,curbAct=null,back=false,feet=null,hop=0,bend=0,walk
   g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle=ink;
   const {step=0,weight=0,lift:footLift=0,head=0,gaze=0,worry=0,swing=0,across=0,depth=0}=curbAct||{};
   const sway=Math.sin(time*2.65),lift=Math.abs(walk)*5+2*sway, bob=bend*15-lift+4*weight+3*worry;
+  const profile=curbAct?.profile,dir=curbAct?.side||1;
+  // Draw the far leg first. Both toes point into the crosswalk.
+  if(profile)g.scale(dir,1);
   for(const side of [-1,1]){
     const leg=feet?.[side<0?0:1];
-    let [x,y]=leg||[side*(21+hop*6),-13-hop*(side<0?29:15)-Math.max(0,side*walk*17)];
-    const lead=side===curbAct?.side;
+    let [x,y]=leg||[side*(21+hop*6),-13-hop*(side<0?29:15)-Math.max(0,side*(curbAct?.liftPhase??walk)*17)];
+    const lead=profile?side===1:side===curbAct?.side;
     if(curbAct){
-      const reach=((lead ? .265*step : 0)-.16*weight)/.00465;
-      x-=across*reach;
-      y-=depth*reach+(lead?footLift*16:0);
+      const reach=((lead ? .35*step : 0)-.23*weight)/.00465;
+      if(profile)x=side*(9+36*(curbAct.stride||0))+Math.abs(across)*reach;
+      else x-=across*reach;
+      y-=depth*reach+(lead?footLift*21:0)+(profile&&side<0?3:0);
     }
     const d='M'+side*20+' '+(-93+bob)+'Q'+(side*(20+bend*17+hop*12))+' '+(-51+bob*.4)+' '+x+' '+y;
     path(d,null,12.6);g.save();g.strokeStyle=milk;path(d,null,6.55);g.restore();
     if(!leg){
-      g.save();g.translate(x,y);g.rotate(side*(hop*.25-(lead?footLift*.17:0)));g.scale(side,1);
-      castShoe(g,milk,ink,13,.68,back?3:1);g.restore();
+      g.save();g.translate(x,y);g.rotate(side*(hop*.25-(lead?footLift*.17:0)));g.scale(profile?1:side,1);
+      castShoe(g,milk,ink,13,.68,profile?2:back?3:1);g.restore();
     }
   }
-  g.translate(walk*3,bob);g.rotate(.015*sway+.035*walk-.075*hop-.058*weight*across+.038*worry*across);
+  g.translate(walk*3,bob);g.rotate(.015*sway+.035*walk-.075*hop+(.085*weight-.068*worry)*(profile?Math.abs(across):-across));
+  function marketBag(){
+    // Both handles run through the original grip. The bread and greens sit
+    // between the rear lip and the folded front of the paper sack.
+    path('M-19 21L-11 14L28 13L33 23L19 34L-16 32Z','#91603f',4);
+    path('M-7 30Q-10 1 3 0Q19 -2 23 28',null,3.5);
+    g.save();g.translate(14,24);g.rotate(.31);
+    path('M-10 8Q-10 -28 -9 -48C-8 -73 10 -72 11 -49Q13 -29 10 8Z','#e7a34c',4.3);
+    path('M-7 -52Q-5 -60 0 -61M-6 -47Q-1 -45 6 -52Q3 -44 -6 -47M-6 -34Q-1 -32 7 -39Q4 -31 -6 -34M-6 -21Q2 -20 7 -26Q3 -18 -6 -21','#fff1ba',1.4);
+    path('M7 -42L8 -40M-6 -27L-5 -28M6 -15L7 -14',null,1.8);
+    g.restore();
+    path('M-6 28C-4 18 -25 18 -19 10Q-24 1 -14 2Q-10 -5 -5 7Q-1 -2 5 4Q11 2 10 10Q18 17 5 24L4 30Z','#86a05a',3.4);
+    path('M-1 25L-11 10M-4 19L3 10',null,1.9);
+    path('M-19 21L-8 23L-3 20L7 23L18 20L23 22L33 20L29 70L17 75L-17 72Z','#e1ad71',4.6);
+    path('M19 22L32 20L29 70L17 74L20 60Z','#b3794d',2.5);
+    path('M25 30L24 60L28 68M19 70L24 60M-14 67L6 69M-15 29L-9 30',null,1.8);
+    path('M-10 28Q-16 -1 0 -2Q15 -1 11 28',null,4.5);
+    flower(0,48,.69);
+  }
+  if(profile){
+    // Lateral silhouette with the same slip, market bag, hands and round frames.
+    function sleeve(carry){
+      g.save();g.translate(carry?-12:15,-151);
+      const angle=carry?.4+swing:.12-.67*weight-.28*worry-.31*(curbAct.stride||0);
+      g.rotate(angle);
+      path('M-12 2Q-11 -14 3 -11Q16 -8 13 19L12 45Q0 50 -11 44Z',milk,4.6);
+      path('M-11 36Q0 41 12 37',null,2.6);
+      g.translate(0,52);
+      if(carry){
+        g.rotate(-angle-.55*swing);g.scale(-1,1);marketBag();g.rotate(Math.PI);
+        if(!globalThis.castArt?.paint(g,'Hands/Grip',milk,ink,2.85,1.449)){path(approvedKingGrip,milk,3.8);path(approvedKingFingers,null,2.3)}
+      }else if(!globalThis.castArt?.paint(g,'Hands/Open',milk,ink,2.85,1.197)){path(approvedPalm,milk,3.8);path(approvedPalmFolds,null,1.9)}
+      g.restore();
+    }
+    const carryNear=dir===1;
+    sleeve(!carryNear);
+    path('M-49 -86Q-45 -66 -32 -77Q-23 -62 -11 -74Q2 -63 14 -73Q26 -62 35 -76Q45 -68 50 -89Z',milk,4);
+    path('M-20 -170Q-39 -157 -37 -135Q-38 -109 -52 -86Q-10 -76 53 -86Q43 -111 41 -139Q37 -169 15 -173Z',milk,5.4);
+    path('M5 -163Q25 -136 35 -153M25 -93l5 -8M33 -94l2 -4',null,3);
+    sleeve(carryNear);
+    g.translate(7+head*3,-199-3*worry);g.rotate(.025*sway+.105*head-.08*worry);
+    path('M-51 -28C-72 -38 -70 -56 -57 -60C-58 -79 -34 -87 -24 -77C-5 -83 5 -60 -4 -45Z',milk,5);
+    path('M-56 -51q3 -13 17 -14M-44 -46l7 -8',null,2.4);
+    path('M-38 -9Q-34 -54 12 -46Q45 -44 44 -12C47 25 32 42 6 39Q-32 39 -38 -9Z',milk,4.8);
+    path('M-12 12Q-29 28 -39 12Q-58 11 -51 -10Q-63 -23 -48 -36Q-52 -49 -30 -51Q-20 -69 -3 -59Q17 -70 27 -52Q48 -52 44 -34Q34 -19 19 -30Q8 -18 -3 -26Z',milk,5);
+    path('M-5 0L24 -5',null,4);
+    dot(33,-3,15,18.5,milk,4.4);
+    dot(36+3*gaze,-3-2*worry,3.8,time%3.73<.105?1:7.6);
+    path('M23 3l4 -5M32 22q4 2 8 -1',null,2.5);
+    path('M-5 -5C-18 -12 -22 11 -6 10',milk,4);
+    dot(-10,13,5.6,6.5,gold,3);flower(-32,-46,1.1);
+    g.restore();return;
+  }
   function arms(){
     // Rotate from each shoulder. Carry the bag from the moving grip, with
     // a separate pendulum swing so the handle never leaves her fingers.
     const bagSide=back?-1:1;
     for(const side of [-1,1]){
       const carrying=side===bagSide,greeting=carrying?0:wave;
-      const angle=-.46-.35*hop-(carrying ? .14 : .42)*worry+side*across*.16*weight-(carrying?-.14:.29)*walk-greeting*(1.57+.13*Math.sin(time*12));
+      const angle=-.46-(carrying?0:toss)-(groceries&&carrying?.23:0)-.35*hop-(carrying ? .14 : .42)*worry+side*across*.16*weight-(carrying?-.14:.29)*walk-greeting*(1.57+.13*Math.sin(time*12));
       g.save();g.scale(side,1);g.translate(36,-152);g.rotate(angle);
       path('M-11 7Q-10 -11 2 -10Q14 -9 15 13L13 44Q3 48 -12 44Q-15 29 -11 7Z',milk,4.7);
       path('M-12 36Q0 40 13 36M-10 27l6 3',null,2.4);
       g.translate(0,51);
       if(carrying){
-        g.save();g.rotate(-angle-walk*.28-.29*hop+swing);
-        path('M-13 23Q-16 -6 0 -4Q15 -5 13 23',null,4);
-        path('M-14 16L14 16Q32 52 16 53Q-1 57 -18 53Q-29 50 -14 16Z',ink,4);
-        dot(-3,14,3.5,3.5,gold,2);dot(4,14,3.5,3.5,gold,2);
-        flower(0,36,.65);g.restore();
+        g.save();
+        if(groceries){
+          g.rotate(-angle-.16*walk-.16*hop+.7*swing);
+          marketBag();
+        }else{
+          g.rotate(-angle-walk*.28-.29*hop+swing);
+          path('M-13 23Q-16 -6 0 -4Q15 -5 13 23',null,4);
+          path('M-14 16L14 16Q32 52 16 53Q-1 57 -18 53Q-29 50 -14 16Z',ink,4);
+          dot(-3,14,3.5,3.5,gold,2);dot(4,14,3.5,3.5,gold,2);
+          flower(0,36,.65);
+        }
+        g.restore();
         g.rotate(Math.PI);g.scale(back?1:-1,1);
-        path(approvedKingGrip,milk,3.8);path(approvedKingFingers,null,2.3);
+        if(!globalThis.castArt?.paint(g,'Hands/Grip',milk,ink,2.85,1.449)){path(approvedKingGrip,milk,3.8);path(approvedKingFingers,null,2.3)};
       }else{
+        if(palm){
+          // Sample the animated free hand in the same local units as the body plane.
+          const m=g.getTransform(),h=g.canvas.height;
+          palm.set(((m.e+6*m.c)/h-.375)*384*.00465,(.875-(m.f+6*m.d)/h)*384*.00465,.085);
+        }
         g.rotate(-.2-greeting*(.42+.22*Math.sin(time*12)));
         g.scale(back?1.15:-1.15,1.1);
-        path(approvedPalm,milk,3.8);path(approvedPalmFolds,null,1.9);
+        if(!globalThis.castArt?.paint(g,'Hands/Open',milk,ink,2.85,1.197)){path(approvedPalm,milk,3.8);path(approvedPalmFolds,null,1.9)};
       }
       g.restore();
     }

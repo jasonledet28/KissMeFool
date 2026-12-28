@@ -7,7 +7,282 @@ function streetLook(id,tone=3){
  if(id==='escape')Object.assign(style,{weight:.6,depth:36,ladder:'Off',width:128,floors:3,reverse:false,pitch:(streetKit.defs.flats.h-189)/3})
  return style
 }
+// Local units are metres. The editor's overhead footprint and the painted
+// surface share the same markings and pole spacing.
+const lotCourt={w:18.4,d:10.2,pole:8.8}
+function paintLotCourt(g,detail=false){
+ const {w,d}=lotCourt,cream='#fff2ce',green='#446d67'
+ g.save()
+ g.fillStyle=green;g.fillRect(-w/2,-d/2,w,d)
+ g.fillStyle='#6e9290';g.fillRect(-8.5,-4.55,17,9.1)
+ g.strokeStyle=cream;g.lineWidth=.058;g.lineJoin='round'
+ function arc(x,y,r,a=0,b=Math.PI*2,fill){
+  g.beginPath();g.arc(x,y,r,a,b)
+  if(fill){g.fillStyle=fill;g.fill()}
+  g.stroke()
+ }
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1)
+  g.fillStyle='#c37955';g.fillRect(-8.5,-1.45,3.55,2.9)
+  g.strokeRect(-8.5,-1.45,3.55,2.9)
+  arc(-4.95,0,1.1,0,Math.PI*2,'#cd8864')
+  arc(-7.58,0,.76,-Math.PI/2,Math.PI/2)
+  const a=Math.asin(4/4.15)
+  g.beginPath();g.moveTo(-8.5,-4);g.arc(-7.58,0,4.15,-a,a);g.lineTo(-8.5,4);g.stroke()
+  for(let i=0;i<4;i++)for(const s of [-1,1]){
+   g.fillStyle=cream;g.fillRect(-7.63+.63*i,s*1.45,.075,.15*s)
+  }
+  g.restore()
+ }
+ g.strokeRect(-8.5,-4.55,17,9.1)
+ g.beginPath();g.moveTo(0,-4.55);g.lineTo(0,4.55);g.stroke()
+ arc(0,0,1.24,0,Math.PI*2,green)
+ arc(0,0,.96,0,Math.PI*2,'#ebbd56')
+ g.lineWidth=.11;g.strokeStyle='#373c32';g.lineCap='round'
+ for(const x of [-.28,.28]){g.beginPath();g.moveTo(x,-.36);g.lineTo(x,-.18);g.stroke()}
+ arc(0,-.04,.56,.39,Math.PI-.39)
+ if(detail){
+  for(let i=0;i<43000;i++){
+   g.fillStyle=i%2?'#fff6d51a':'#27363821'
+   g.fillRect(((i*.618034)%1-.5)*w,((i*.75487766)%1-.5)*d,.021,.014)
+  }
+ }
+ g.restore()
+}
+function lotCourtModel(T,opt){
+ const {w,d,pole}=lotCourt,model=new T.Group()
+ const canvas=document.createElement('canvas')
+ canvas.width=2048;canvas.height=1136
+ const g=canvas.getContext('2d')
+ g.translate(canvas.width/2,canvas.height/2);g.scale(canvas.width/w,canvas.height/d)
+ paintLotCourt(g,true)
+ const map=new T.CanvasTexture(canvas);map.anisotropy=8
+ const geo=new T.PlaneGeometry(w*56,d*56,92,51).rotateX(-Math.PI/2)
+ const floor=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+ floor.userData.seeFlat=true;model.add(floor)
+ const goals=[-1,1].map(s=>{
+  const hoop=streetModel3(T,'tubing',{...opt,postZ:-39})
+  hoop.rotation.y=-s*Math.PI/2
+  hoop.position.x=s*(pole*56-39)
+  model.add(hoop);return hoop
+ })
+ model.userData.fitCourt=height=>{
+  const p=geo.attributes.position
+  for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)))
+  p.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere()
+  goals.forEach((m,i)=>m.position.y=height((i?1:-1)*pole*56,0))
+ }
+ return model
+}
+// The same local profile drives the painted mesh and the riding surface.
+// X follows travel, Z spans the obstacle. The editor pivots about its centre.
+function skateModel(THREE,id,opt){
+  const {kind,length,width:w}=streetKit.skateParts[id],TAU=2*Math.PI
+  const point=(x,z,y)=>[x,y,z],at=(u,v,y)=>point(u-length/2,v,y)
+  const faces=[],pipes=[],concrete='#d8cdc0',slate='#576869',steel='#879697',blue='#468b99'
+  const quad=(a,b,c,d,color)=>faces.push([[a,b,c,d],color])
+  const pipe=(a,b,r=.032)=>pipes.push([a,b,r])
+  let height
+  if(kind==='bowl'){
+  const bx=0,bz=0,rx=length/2,rz=w/2
+  const rings=[[0,.01],[.12,.01],[.24,.01],[.36,.01]];
+  for(let i=1;i<=14;i++){
+    const a=i*Math.PI/28;rings.push([.36+.33*Math.sin(a),.01+.93*(1-Math.cos(a))]);
+  }
+  rings.push([.71,.94],[.789,.94],[.815,.94]);
+  for(let i=1;i<=12;i++){
+    const t=i/12;rings.push([.815+.185*t,.94*(1-t)*(1-t)]);
+  }
+  const ringPoint=([r,y],a)=>point(bx+rx*r*Math.cos(a),bz+rz*r*Math.sin(a),y);
+  const sectors=96;
+  for(let j=0;j<sectors;j++){
+    const a=j*TAU/sectors,b=(j+1)*TAU/sectors;
+    for(let i=1;i<rings.length;i++){
+      const prev=rings[i-1],next=rings[i];
+      const shade=prev[0]<.69?'#d8c1af':prev[0]<.71?slate:prev[0]<.789?concrete:prev[0]<.815?blue:'#c7856c';
+      const light=.93+.07*Math.cos(a)*Math.min(1,Math.abs(next[1]-prev[1])*13);
+      quad(ringPoint(prev,a),ringPoint(next,a),ringPoint(next,b),ringPoint(prev,b),new THREE.Color(shade).multiplyScalar(light));
+    }
+  }
+  function bowlHeight(x,z){
+    const u=(x-bx)/rx,v=(z-bz)/rz,r=Math.hypot(u,v);
+    if(r>1)return 0;
+    // Match the polygonal lip even at its steepest point.
+    const step=TAU/sectors,rad=r*Math.cos(((Math.atan2(v,u)+TAU)%step)-step/2)/Math.cos(step/2);
+    for(let i=1;i<rings.length;i++){
+      const [a,y]=rings[i-1],[b,h]=rings[i];
+      if(rad<=b)return y+(h-y)*(rad-a)/(b-a);
+    }
+    return 0;
+  }
+  height=bowlHeight
+  }else if(kind==='rail'){
+  const railAt=(u,h)=>point(u-4.265,0,h)
+  for(const u of [3.08,4.19,5.36]){
+    const top=1.23-Math.max(0,u-3.35)/3;
+    pipe(railAt(u,0),railAt(u,top),.032);
+  }
+  for(const h of [1.23,.96]){
+    pipe(railAt(2.96,h),railAt(3.35,h),.034);
+    pipe(railAt(3.35,h),railAt(5.57,h-.74),.034);
+  }
+  }else{
+  const qpR=1.65,qpProf=[];
+  for(let i=0;i<=18;i++){
+    const a=i*Math.PI/36;qpProf.push([qpR*Math.sin(a),1.14*(1-Math.cos(a))]);
+  }
+  qpProf.push([2.16,1.14],[3.18,0]);
+  const stairs=[[0,0],[1.9,.7],[3.35,.7]];
+  for(let i=0;i<5;i++){
+    const u=3.35+i*.42;stairs.push([u,(4-i)*.14],[u+.42,(4-i)*.14]);
+  }
+
+    const [profile,paint]={
+      qp:[qpProf,'#bf7158'],
+      kicker:[[[0,0],[1.95,.54],[1.95,0]],'#d5aa8c'],
+      stairs:[stairs,'#c7a994'],
+      bank:[[[0,0],[1.9,.7],[3.35,.7],[5.45,0]],'#c18b76'],
+      hubba:[[[0,0],[1.9,.92],[3.35,.92],[5.45,.22],[5.45,0]],'#b47d67'],
+      ledge:[[[0,0],[0,.32],[1,.32],[2,.32],[3,.32],[4,.32],[5,.32],[5,0]],concrete]
+    }[kind]
+    const L=profile[profile.length-1][0],n=Math.ceil(w/.42);
+
+    for(let i=1;i<profile.length;i++){
+      const [a,y]=profile[i-1],[b,h]=profile[i],rise=b===a;
+      const tint=rise?'#9a8172':y===h?concrete:paint;
+      const shade=new THREE.Color(tint).multiplyScalar(1-.14*Math.min(1,Math.abs(h-y)/Math.max(.001,b-a)));
+      for(let j=0;j<n;j++){
+        const l=w*(j/n-.5),r=w*((j+1)/n-.5);
+        quad(at(a,l,y),at(b,l,h),at(b,r,h),at(a,r,y),shade);
+        if(kind==='qp'&&i===18||kind==='kicker'&&i===1||kind==='stairs'&&rise&&h>0||(kind==='ledge'||kind==='hubba')&&i===1)
+          pipe(at(b,l,h+.012),at(b,r,h+.012),kind==='stairs'?.016:.04);
+      }
+      if(!rise)for(const v of [-w/2,w/2]){
+        quad(at(a,v,-.012),at(a,v,y),at(b,v,h),at(b,v,-.012),kind==='qp'?'#a65b48':'#ac8a7a');
+        if(kind!=='qp'||i>18)pipe(at(a,v,y),at(b,v,h),.023);
+      }
+    }
+
+    height=x=>{
+      const u=x+L/2
+      for(let i=1;i<profile.length;i++){
+        const [a,h]=profile[i-1],[b,k]=profile[i]
+        if(b>a&&u<=b)return h+(k-h)*(u-a)/(b-a)
+      }
+      return 0
+    }
+  }
+  const metal=[];
+  for(const [a,b,r] of pipes){
+    const from=new THREE.Vector3(...a),to=new THREE.Vector3(...b),axis=to.clone().sub(from);
+    const side=new THREE.Vector3().crossVectors(axis,Math.abs(axis.y)>.99*axis.length()?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)).normalize();
+    const up=new THREE.Vector3().crossVectors(side,axis).normalize();
+    const edge=(p,i)=>p.clone().addScaledVector(side,r*Math.cos(i*TAU/8)).addScaledVector(up,r*Math.sin(i*TAU/8)).toArray();
+    for(let i=0;i<8;i++)metal.push([[edge(from,i),edge(to,i),edge(to,i+1),edge(from,i+1)],i===1?'#d8e1d9':i<4?steel:'#354549']);
+  }
+
+  const model=new THREE.Group()
+  for(const surface of [faces,metal]){
+    if(!surface.length)continue
+    const positions=[],colors=[],uv=[]
+    for(const [points,color] of surface){
+      const c=new THREE.Color(color)
+      for(const j of [0,1,2,0,2,3]){
+        const [x,y,z]=points[j]
+        positions.push(x*56,y*56,z*56);colors.push(c.r,c.g,c.b);uv.push(x/3,z/3)
+      }
+    }
+    const geo=new THREE.BufferGeometry()
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
+    const material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,map:surface===faces?opt.skateTexture||null:null})
+    const mesh=new THREE.Mesh(geo,material)
+    mesh.userData.seeFlat=true;model.add(mesh)
+  }
+  model.userData.skateHeight=height
+  return model
+}
+// One painted panel for both sides and a separate rear sign. Draw at print
+// resolution once so the script and waffle lines stay clean in motion.
+function softierSign(T,rear){
+ const w=rear?111:136,h=90
+ const canvas=document.createElement('canvas')
+ canvas.width=w*6;canvas.height=h*6
+ const g=canvas.getContext('2d'),milk='#fff5dc',berry='#cc423c',blue='#235e87',sky='#8bc9cf',ink='#352620'
+ g.scale(6,6);g.lineCap='round';g.lineJoin='round'
+ function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function path(d,c,b=0,edge=ink){
+  const p=new Path2D(d)
+  if(c){g.fillStyle=c;g.fill(p)}
+  if(b){g.strokeStyle=edge;g.lineWidth=b;g.stroke(p)}
+ }
+ function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill()}
+ function star(x,y,s,c){
+  g.save();g.translate(x,y);g.scale(s,s)
+  path('M0 -5 Q.6 -.8 4 0 Q.6 .6 0 5 Q-.8 .5 -4 0 Q-.5 -.8 0 -5',c)
+  g.restore()
+ }
+ box(0,0,w,h,milk)
+ box(0,0,w,2.3,blue);box(0,1.9,w,1.2,sky)
+ box(0,84,w,1.6,berry);box(0,87,w,3,blue)
+ // Hand-painted brush lettering with a rising baseline.
+ g.save();g.translate(w/2,14);g.rotate(-.04);g.transform(1,0,-.19,1,0,0)
+ g.scale(rear?.94:1.06,.86);g.translate(-48,-7)
+ // Separate the round lower-case s strokes from the lead-in.
+ const miss='M0 6Q-1 1 4 1L4 15L11 1L11 14L18 1Q15 23 22 8L22 13Q23 16 27 9 M31 8C26 6 25 10 29 11Q34 14 26 14 M39 8C34 6 33 10 37 11Q42 14 34 14'
+ const soft='M54 5C59 -3 40 1 50 7C65 16 41 19 45 11 M65 9C61 4 56 14 61 14C64 14 66 10 63 8Q68 11 70 6C77 -5 66 -1 69 15Q69 23 66 19L69 10 M67 8L80 7 M77 3Q73 20 82 9L82 13Q83 16 86 12Q93 10 89 8C85 7 83 17 92 13L94 8L94 14Q95 7 99 8'
+ for(const d of [miss,soft]){
+  g.save();g.translate(.3,.8);path(d,null,2.9,'#efb492');g.restore()
+  path(d,null,2.35,berry)
+ }
+ dot(22,4.1,1.55,berry);dot(82,4.1,1.55,berry)
+ g.restore()
+ // Miss Softier wears a strawberry bow in a soft-serve pompadour.
+ g.save();g.translate(rear?w/2:32,54);g.scale(.87,.87)
+ for(const s of [-1,1]){
+  star(22*s,-9*s,1.15,blue);star(26*s,-9*s+8,.64,berry)
+ }
+ path('M-12 6L-2 29Q0 32 2 29L12 6Z','#efa950',1.7)
+ for(const s of [-1,1]){
+  g.save();g.scale(s,1);path('M-8 14L2 24 M-7 10L5 21 M-1 8L8 16',null,.95,'#a95f33');g.restore()
+ }
+ path('M-14 -8Q-18 -15 -7 -19Q2 -22 -1 -30Q13 -27 10 -20Q19 -17 15 -9C24 -3 20 9 11 10Q4 14 -3 11C-17 15 -26 1 -14 -8Z','#fffbec',2.1)
+ path('M-14 -8Q2 -9 10 -16 M-7 -16Q6 -18 8 -23',null,1.6,'#dca457')
+ for(const s of [-1,1]){
+  dot(s*6,-.7,1.95,ink);dot(s*11,3,2.25,'#ef9480')
+  path('M'+s*6+' -1l'+s*2.6+' -2.2',null,1.1)
+ }
+ path('M-3 4Q0 8 4 3.3',null,1.7)
+ path('M-13 -13Q-26 -23 -22 -7L-13 -10Q-4 -3 -5 -10Q-5 -19 -13 -13Z',berry,1.4)
+ dot(-13,-11.5,2.9,ink);dot(-13,-11.5,1.85,berry)
+ g.restore()
+ if(rear){
+  for(const x of [6,w-21]){
+   for(let j=0;j<4;j++)box(x,64+j*3,15,1.35,blue)
+   dot(x+7,34,3.3,berry);dot(x+6,33,1,milk)
+  }
+ }else{
+  // Service hatch, sliding glass, striped shade and a tiny illustrated menu.
+  box(62,31,67,36,ink);box(64,33,63,32,'#34464a')
+  box(64,33,31,32,sky);box(94,33,2,32,ink)
+  path('M66 60L79 34H86L72 60ZM76 60L89 34H92L79 60Z','#cce3da')
+  for(let i=0;i<3;i++){
+   const x=99+8*i;box(x,57,6,8,milk);box(x-.5,56,7,2,berry)
+  }
+  for(let i=0;i<9;i++){
+   const c=i%2?milk:berry,x=60+8*i
+   box(x,29,8,9,c);dot(x+4,38,4,c)
+  }
+  g.fillStyle=blue;g.font='900 7px Arial, sans-serif';g.textAlign='center'
+  g.fillText('CONES   •   SHAKES',96,80,68)
+ }
+ const map=new T.CanvasTexture(canvas);map.anisotropy=4
+ return new T.MeshBasicMaterial({map})
+}
 function streetModel3(T,id,opt={}){
+ if(streetKit.skateParts[id])return skateModel(T,id,opt)
+ if(id==='lotCourt')return lotCourtModel(T,opt)
  opt={...streetLook(id,opt.tone),...opt}
  let anchor=null
  const group=new T.Group(),batches=new Map(),V=(...xyz)=>new T.Vector3(...xyz)
@@ -53,7 +328,7 @@ function streetModel3(T,id,opt={}){
   outline(path,x,y,z,d,c,edge)
  }
  function oval(x,y,z,w,h,d,c,b=1){
-  shape(a=>new T.SphereGeometry(1,24,16).scale(w+a,h+a,d+a).translate(x,y,z),c,b)
+  shape(a=>new T.SphereGeometry(1,opt.distant?10:24,opt.distant?7:16).scale(w+a,h+a,d+a).translate(x,y,z),c,b)
  }
  if(id==='headstone'||id==='mausoleum'){
   const k=opt.variant??0
@@ -217,7 +492,7 @@ function streetModel3(T,id,opt={}){
    for(let j=0;j<7;j++)stroke([[x-10,-4-j*10,d+5],[x+10,-4-j*10,d+5]],1.1)
    if(accent)stroke([[x-9,-64,d+5],[x+9,-64,d+5]],1.75,gold)
   }
- }else if(id!=='treehouse'&&(['scooter','skate','wagon','newsBox'].includes(id)||streetKit.defs[id].layer==='Props')){
+ }else if(id!=='treehouse'&&(['scooter','skate','wagon','newsBox','parkPier','parkLight','parkStone'].includes(id)||streetKit.defs[id].layer==='Props')){
   // Anchors are at pavement level. Details are attached to the relevant
   // face in object space, including the lettering and the wheel spokes.
   const {pine,blue,denim,mint,sand,clay,brown,paper,yellow,stone,green,lime,pink}=streetKit.colors(bright?0:(opt.tone??3))
@@ -238,22 +513,22 @@ function streetModel3(T,id,opt={}){
   }
   // Short signs use actual ink strokes, with the reverse left blank.
   const glyph={K:["0006","400346"],L:["000646"],M:["0600234046"],X:["0046","4006"],Z:["00400646"],J:["0040453606"],Q:["100105163645413010","2346"],"1":["112026","0646"],"2":["001041420646"],"3":["00402343453606"],"8":["100102334546160104033342413010"],C:['401001051646'],P:['06003041423303'],G:['401001051636444323'],'6':['40100105163645443303'],A:['06103046','1333'],B:['060030414230','033344453606'],D:['06003041453606'],E:['40000646','0333'],F:['400006','0333'],H:['0006','4046','0343'],I:['0040','2026','0646'],N:['06004640'],O:['100105163645413010'],R:['06003041423303','2346'],S:['40100102133344453606'],T:['0040','2026'],U:['000516364540'],V:['002640'],W:['0006234640'],Y:['002340','2326'],'7':['004016']}
-  function word(str,x,y,z,h,c=ink,aspect=1,weight=.69){
+  function word(str,x,y,z,h,c=ink,aspect=1,weight=.69,project=null){
    const scale=h/6
    Array.from(str).forEach((ch,i)=>{
     for(const path of glyph[ch]||[]){
      const pts=[]
      for(let j=0;j<path.length;j+=2)pts.push([x+((i-(str.length-1)/2)*6.6+Number(path[j])-2)*scale*aspect,y+(3-Number(path[j+1]))*scale,z])
-     stroke(pts,weight*scale,c)
+     stroke(project?pts.map(project):pts,weight*scale,c)
     }
    })
   }
-  function parasol(x,y,z,r,base=0){
+  function parasol(x,y,z,r,base=0,stripe=red){
    const peak=y+r*.52
    drum(x,z,base,peak-base,1.8,iron)
    // A continuous, two-sided cloth hem between adjacent ribs.
    for(let i=0;i<12;i++){
-    const angle=i*pi/6,fill=i%2?paper:red,tri=[]
+    const angle=i*pi/6,fill=i%2?paper:stripe,tri=[]
     const rim=(j,low)=>[x+r*Math.sin(angle+j*pi/48),y-(low?3+6*Math.sin(j*pi/8):0),z+r*Math.cos(angle+j*pi/48)]
     const tip=[x,peak,z]
     for(let j=0;j<8;j++){
@@ -306,103 +581,212 @@ function streetModel3(T,id,opt={}){
   const car=streetKit.fleet.find(o=>o.id===id)
   if(car){
    const L=car.L*50,W=car.W*50,H=car.H*50,A=L/2,B=W/2
-   const color=({compact:'#587e99',jeep:green,beetle:clay,pickup:red,minibus:mint,taxi:yellow,convertible:mint,delivery:denim,iceCream:pink,police:'#35404a',fireEngine:red,ambulance:paper,sports:red,monster:pine,racer:yellow,camper:sand,schoolBus:yellow,tractor:green,garbage:pine,mixer:clay})[id]
+   const color=({compact:'#5b9ea3',jeep:'#91ad64',beetle:'#e39359',pickup:'#bf5845',minibus:mint,taxi:'#f3bf40',convertible:'#81c5b5',delivery:denim,iceCream:'#317db1',police:'#344b5d',fireEngine:'#ca493c',ambulance:paper,sports:'#dc5846',monster:pine,racer:'#efad32',camper:sand,schoolBus:'#e8ad39',tractor:green,garbage:pine,mixer:clay})[id]
    const rig=['delivery','iceCream','fireEngine','ambulance','camper','garbage','mixer'].includes(id)
    const bus=id==='schoolBus',wagon=id==='monster',bug=id==='beetle',tractor=id==='tractor',race=id==='racer'
    const light=id==='police'||id==='ambulance'||id==='fireEngine'
-   const van=bus||id==='minibus',open=id==='convertible'||race
-   const glass='#a6c2c6',black='#363532'
+   const van=bus||id==='minibus',open=id==='convertible'||race,sport=id==='sports'
+   const glass='#a5c9c9',black='#343533',rim='#90918a',frame='#36494b'
    const sedan=['compact','taxi','police','sports'].includes(id)
-   // All passenger cars use the compact's tire. Scale the same assembly for heavy vehicles.
    const r=rig||bus?27:18
-   const sill=tractor?42:race?32:Math.max(r*1.91,H*(rig?.41:sedan?.568:.54))
-   const top=H-(light?9:id==='taxi'?10:2)
+   const sill=tractor?42:Math.max(r*2.04,H*(rig?.39:sedan?.51:.49))
+   const top=H-(light?7:id==='taxi'?7:2)
+   // One tire profile, including a single off-center glint that turns with the hub.
    const axle=(x,R)=>{
     anchor=new T.Group();anchor.name='Axle '+x;anchor.userData.radius=R/70
     anchor.position.set(x,R,0);group.add(anchor)
     for(const s of sides){
-     const z=s*(B-4)
+     const z=s*(B-5)
      disc(x,R,z,R,black,12,0)
-     disc(x,R,z+s*6.5,R*.55,'#797974',2,.65)
-     disc(x,R,z+s*8,R*.235,stone,1,0)
-     bar([x,R+R*.3,z+s*8],[x,R+R*.46,z+s*8],1,stone)
+     disc(x,R,z+s*6.6,R*.52,rim,2,0)
+     disc(x,R,z+s*7.8,R*.19,'#656862',.8,0)
+     board(x,R*1.32,z+s*7.8,R*.23,R*.09,1,stone,0,0)
     }
     anchor=null
    }
-   const inset=rig||bus?10:sedan?13:10
+   const inset=rig||bus?10:sedan?15:12
    axle(A-r-inset,r)
    axle(-A+(tractor?40:r+inset),tractor?30:r)
-   if(id==='mixer'||id==='garbage'||id==='fireEngine')axle(-A+3*r+inset+5,r)
-   const base=r*.67
-   rounded(0,(base+sill)/2,0,L-8,sill-base,W-9,Math.min(16,(sill-base)*.46),color,2.5)
-   const front=rig?A-9:bus?A-40:van?A-12:tractor?6:bug?A*.73:sedan?A*.48:A*.59
-   const rear=wagon?-A+9:rig?A-87:van?-A+9:tractor?-A+10:bug?-A*.83:id==='pickup'?-A*.22:sedan?-A*.64:-A*.72
-   const roof=rig?Math.min(top,sill+63):top
-   const slope=bug?29:sedan?(id==='sports'?21:15):wagon||van||rig||tractor||id==='jeep'?11:Math.min(22,(front-rear)*.21)
-   const mid=(front+rear)/2
-   function cap(inset,z,depth,paint,edge){
-    const a=rear+inset,b=front-inset,t=roof-inset,l=sill+inset-1
-    const path=new T.Shape()
-    path.moveTo(a,l);path.quadraticCurveTo(a+slope*.5,t,a+slope+6,t)
-    path.lineTo(b-slope-4,t);path.quadraticCurveTo(b-slope,t,b,l);path.closePath()
-    outline(path,0,0,z,depth,paint,edge)
+   if(['mixer','garbage','fireEngine'].includes(id))axle(-A+3*r+inset+5,r)
+   // Flat cut panels. Separate top and side colors keep the volumes legible
+   // with the street's unlit paint, even at the high opening camera angle.
+   const base=r*.66,width=W-14
+   const flat=(pts,z,d,c,edge=0)=>{
+    const path=new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)))
+    path.closePath()
+    outline(path,0,0,z,d,c,edge)
    }
-   const width=W-15
+   const deck=new T.Color(color).lerp(new T.Color(ivory),.12)
+   const lid='#'+deck.getHexString()
+   const nose=sport||race?6:bug?7:2
+   const trim='#'+new T.Color(color).multiplyScalar(.62).getHexString()
+   flat([[-A+4,base],[A-4,base],[A-4,sill-nose],[A-(sport||race?24:10),sill],[-A+9,sill],[-A+4,sill-4]],0,W-8,color,1.25)
+   const front=rig?A-9:bus?A-42:van?A-10:tractor?6:bug?A*.65:id==='police'?A*.58:open?A*.42:sport?A*.48:sedan?A*.52:A*.56
+   const rear=rig?A-87:van||wagon||id==='jeep'?-A+9:tractor?-A+12:bug?-A*.87:id==='pickup'?-A*.11:sport?-A*.72:id==='compact'?-A*.81:-A*.61
+   const roof=tractor?102:rig?Math.min(top,sill+58):top
+   const rise=roof-sill,mid=(front+rear)/2
+   const rake=sport?26:race?14:bug?26:sedan?18:open?15:rig||van||tractor?6:10
+   const tail=bug?30:sport?29:id==='compact'?8:sedan?16:5
+   const backTop=rear+tail,frontTop=front-rake
+   const roofPaint=van||wagon||bug||id==='jeep'||id==='iceCream'?ivory:lid
+   // A single sloped windscreen replaces seven overlapping curved strips.
+   function pane(x0,y0,x1,y1,w,d,c,b=0){
+    const angle=-Math.atan2(x1-x0,y1-y0)
+    shape(t=>new T.BoxGeometry(d+t*2,Math.hypot(x1-x0,y1-y0)+t*2,w+t*2).rotateZ(angle).translate((x0+x1)/2,(y0+y1)/2,0),c,b)
+   }
    if(!open){
-    cap(0,0,width,color,2)
-    cap(4.2,0,width+1,glass,1.1)
+    flat([[rear,sill-1],[front,sill-1],[frontTop,roof-2],[backTop,roof-2]],0,width,color,1.1)
+    if(bug){
+     // A short, folded crown instead of the van's flat roof.
+     flat([[backTop-3,roof-2],[frontTop+3,roof-2],[frontTop-6,roof+2],[backTop+6,roof+2]],0,width+1,roofPaint,.85)
+    }else board((frontTop+backTop)/2,roof-1,0,frontTop-backTop+3,3,width+2,roofPaint,0,1)
+    const n=bus?7:van||wagon?3:rig||tractor||id==='pickup'?1:2
     for(const s of sides){
-     const z=(width/2+1.5)*s
-     const n=bus?6:van||wagon?3:rig||tractor?1:2
-     for(let i=1;i<n;i++)board(rear+i*(front-rear)/n,(sill+roof)/2,z,4,roof-sill-3,2,color,0,.7)
-     if(!rig&&!bus)bar([mid,sill,z],[mid,base+4,z],.8,iron)
-     board(mid-8,sill-6,s*(B-4),10,2,2,black,0,0)
-     if(!sedan&&!bug)tube([front-20,roof-11,z],[front-26,roof-17,z],1.15,paper,0)
+     const z=s*(width/2+.55)
+     const a=rear+4,b=front-4,t=roof-5
+     flat([[a,sill+2],[b,sill+2],[b-rake,t],[a+tail,t]],z,1.5,frame)
+     flat([[a+2,sill+4],[b-2,sill+4],[b-rake-1,t-2],[a+tail+1,t-2]],z+s*.85,1,'#77979c')
+     // A single reflected sky shape across the side windows, behind the pillars.
+     const cut=t-2-(sill+4),u=a+2+tail*.38,v=b-2-rake*.38
+     flat([[u,sill+4+cut*.38],[v,sill+4+cut*.38],[b-rake-1,t-2],[a+tail+1,t-2]],z+s*1.4,.24,'#94b4b8')
+     for(let i=1;i<n;i++){
+      const x=backTop+i*(frontTop-backTop)/n
+      board(x,(t+sill)/2,z+s*1.6,bus?4:3,t-sill,1,frame,0,0)
+     }
+     if(!rig&&!bus&&!tractor)board(mid+7,sill-5,s*(B-4),8,2,1.6,black,0,0)
     }
    }else{
-    for(const s of sides)rounded(mid-12,sill+6,s*W*.22,10,19,21,4,iron)
-   }
-   // Wrap glass around the end faces, including the back window.
-   for(const s of sides){
-    if(s===-1&&(open||rig))continue
-    const x=s===1?front:rear
-    const pts=[]
-    for(let i=0;i<=8;i++){
-     const u=i/8,dx=s===1?2*(1-u)*u*slope+u*u*(slope+4):2*(1-u)*u*slope*.5+u*u*(slope+6)
-     pts.push([x+s*(1.6-dx),sill+(roof-sill)*(2*u-u*u)])
+    board(mid,sill+.2,0,front-rear-4,1,width-7,black,0,0)
+    for(const s of sides){
+     board(mid-13,sill+5,s*W*.21,9,16,22,iron,0,1)
+     board(mid-14,sill+14,s*W*.21,8,6,15,black,0,.65)
     }
-    for(let i=0;i<7;i++){
-     const [x1,y1]=pts[i],[x2,y2]=pts[i+1]
-     const a=-Math.atan2(x2-x1,y2-y1)
-     add(new T.BoxGeometry(1.6,Math.hypot(x2-x1,y2-y1)+.5,width-8).rotateZ(a).translate((x1+x2)/2,(y1+y2)/2,0),glass)
-    }
-    for(const z of sides)stroke(pts.map(([x,y])=>[x,y,z*(width/2-4)]),1.6)
-    board(x+s*2,sill,0,2,2,width-8,ink,0,0)
    }
    for(const s of sides){
-    board(s*(A-3),base+3,0,6,6,W-6,stone)
-    board(s*A,base+5,0,1,6,17,paper,0,.6)
+    if(s<0&&(open||rig))continue
+    const x=s>0?front:rear,dx=s>0?-rake:tail
+    // Offset layers perpendicular to the glass, even on the low race car.
+    const slope=dx/(rise-1),normal=Math.hypot(1,slope)
+    const end=(y,offset)=>x+slope*(y-sill+1)+s*offset*normal
+    const low=sill+2,high=roof-5,span=high-low
+    pane(end(sill,1),sill,end(roof-3,1),roof-3,width-4,2.3,frame,.45)
+    pane(end(low,2.26),low,end(high,2.26),high,width-9,.42,glass)
+    // Simple shapes behind the glass suggest seats and a low dashboard.
+    const patch=(points,c,off)=>{
+     const g=new T.BufferGeometry(),p=[]
+     for(const i of [0,1,2,0,2,3]){
+      const [u,v]=points[s>0?i:3-i],y=low+span*v
+      p.push(end(y,off),y,u*(width-9))
+     }
+     g.setAttribute('position',new T.Float32BufferAttribute(p,3));add(g,c)
+    }
+    for(const t of [-.23,.23])patch([[t-.12,0],[t-.12,.45],[t+.12,.45],[t+.12,0]],'#91b6b7',2.58)
+    patch([[-.5,0],[-.5,.19],[.5,.19],[.5,0]],'#7c9fa4',2.7)
+    patch([[.14,.52],[.27,.93],[.35,.93],[.22,.52]],'#d1e2da',2.8)
+   }
+   if(!tractor)for(const s of sides){
+    const x=front-4,y=sill+4
+    board(x,y-1,s*(B-2),4,3,12,frame,0,0)
+    board(x,y+2,s*(B+4),rig||bus?7:5,rig||bus?12:6,9,rig||bus?frame:color,0,.6)
+   }
+   if(open)pane(front-.6,sill+2,frontTop+.5,roof-4,width-9,.8,'#78959a')
+   const hoodEnd=A-(sport||race?24:12)
+   if(front<hoodEnd){
+    board((front+hoodEnd)/2,sill+.05,0,hoodEnd-front,.6,W-11,lid,0,0)
+    if(race)for(const s of sides)board((front+hoodEnd)/2,sill+.55,s*6,hoodEnd-front,.6,7,ivory,0,0)
+   }
+   for(const s of sides){
+    const lamp=rig||bus?12:sport||race?6:8
+    board(s*(A-3),base+2,0,6,5,W-6,'#888b82',0,.85)
+    board(s*A,base+3,0,1,5,15,paper,0,.4)
     for(const t of sides){
-     const lamp=race?4:rig||bus?8:5.5
-     const y=sill-lamp-5,z=t*W*.29
-     bar([s*(A-8),y,z],[s*(A-1),y,z],lamp+1.6,black,lamp+1.6,0,16)
-     bar([s*(A-2),y,z],[s*A,y,z],lamp,s===1?paper:red,lamp,0,16)
+     const y=sill-lamp/2-(s>0?nose+2:5),z=t*W*.32
+     if(bug||id==='jeep'||tractor){
+      bar([s*(A-6),y,z],[s*(A-2),y,z],6,s>0?ivory:'#d24b39',6,1.1,12)
+     }else board(s*(A-4),y,z,4,lamp,W*.16,s>0?'#fff9d9':'#932f2d',0,.85)
     }
    }
-   for(let j=0;j<2;j++)board(A-3,sill-10-j*4,0,2,2,W*.28,black,0,0)
+   const grilleY=sill-nose-(rig||bus?9:6)
+   if(id==='jeep'){
+    for(let i=-2;i<=2;i++)board(A-3,grilleY,i*5,3,12,2.7,frame,0,0)
+   }else if(!bug){
+    board(A-3,grilleY,0,3,rig||bus?10:4,W*.32,frame,0,0)
+    if(rig||bus)board(A-1.3,grilleY,0,.6,2,W*.28,stone,0,0)
+   }
+   // Recessed wheel openings sit behind the spinning tire faces.
+   for(const wheel of group.children){
+    if(!wheel.userData.radius)continue
+    const {x,y:R}=wheel.position
+    for(const s of sides){
+     const arc=new T.Shape()
+     arc.absarc(x,R,R+2,0,pi,false);arc.closePath()
+     outline(arc,0,0,s*(B-3.2),1.2,trim,0)
+    }
+   }
+   function discRear(x,y,z,r,c){
+    bar([x-1,y,z],[x+1,y,z],r,c,r,0,16)
+   }
    if(rig){
     const back=-A+6,end=rear-5,len=end-back,cx=(back+end)/2
     if(id==='mixer'){
-     const drumGeo=new T.LatheGeometry([[0,-.5],[41,-.46],[65,-.15],[64,.13],[30,.47],[0,.5]].map(([x,y])=>new T.Vector2(x,y*(len-16))),20)
+     const drumGeo=new T.LatheGeometry([[0,-.5],[39,-.46],[57,-.15],[56,.13],[28,.47],[0,.5]].map(([x,y])=>new T.Vector2(x,y*(len-16))),20)
      drumGeo.rotateZ(-1.36).translate(cx,sill+57,0)
      add(drumGeo.clone().translate(-cx,-sill-57,0).scale(1.018,1.034,1.034).translate(cx,sill+57,0),ink,true,stone)
      add(drumGeo,stone)
-     for(const i of [-1,1])add(new T.TorusGeometry(64,5,6,22).rotateY(pi/2).rotateZ(.21).translate(cx+i*23,sill+57+i*5,0),clay)
+     for(const i of [-1,1])add(new T.TorusGeometry(56,4,5,18).rotateY(pi/2).rotateZ(.21).translate(cx+i*23,sill+57+i*5,0),clay)
     }else{
      const boxTop=id==='fireEngine'?top-32:top
-     rounded(cx,(sill+boxTop)/2-3,0,len,boxTop-sill+6,W-6,14,id==='delivery'||id==='iceCream'?paper:color,2)
-     board(back-1,(sill+boxTop)/2,0,3,boxTop-sill-13,W-20,stone)
-     for(let j=1;j<=4;j++)board(back-3,sill+j*(boxTop-sill)/5,0,1,1,W-21,iron,0,0)
+     board(cx,(sill+boxTop)/2-3,0,len,boxTop-sill+6,W-6,id==='delivery'||id==='iceCream'?paper:color,0,1.5)
+     const cy=(sill+boxTop)/2
+     if(id==='ambulance'){
+      for(const s of sides){
+       board(back-1,cy,s*W*.211,3,boxTop-sill-8,W*.414,stone,0,.6)
+       board(back-3,cy+9,s*W*.211,2,19,W*.29,frame,0,.5)
+       board(back-4,cy+9,s*W*.211,1,15,W*.26,glass,0,0)
+       board(back-3,cy-9,s*W*.211,2,6,W*.414,red,0,0)
+      }
+     }else if(id==='camper'){
+      board(back-1,cy+7,0,3,34,W*.65,frame)
+      board(back-3,cy+7,0,2,29,W*.6,glass,0,0)
+      board(back-1,cy-27,0,3,8,W-6,clay,0,0)
+     }else if(id==='iceCream'){
+      // The offline icon renderer rasterizes flat triangles without a DOM.
+      const thumbnail=typeof document==='undefined'
+      if(!thumbnail){
+       const panelH=boxTop-sill+6
+       const rearSign=new T.Mesh(new T.PlaneGeometry(W-6,panelH),softierSign(T,true))
+       rearSign.name='Miss Softier · rear';rearSign.rotation.y=-pi/2
+       rearSign.position.set(back-.35,cy-3,0);group.add(rearSign)
+      }
+      const sign=thumbnail?null:softierSign(T,false)
+      for(const s of sides){
+       if(sign){
+        const panel=new T.Mesh(new T.PlaneGeometry(len,boxTop-sill+6),sign)
+        panel.name='Miss Softier · service window';panel.rotation.y=s>0?0:pi
+        panel.position.set(cx,cy-3,s*(B-2.65));group.add(panel)
+       }else{
+        const x=cx-36*s,z=s*(B-2)
+        flat([[x-12,cy],[x,cy-22],[x+12,cy]],z,2,sand,1)
+        disc(x,cy+9,z,15,ivory,2,1)
+        disc(x-8,cy+21,z+s*2,6,'#cc423c')
+        rounded(cx+28*s,cy-5,z,65,35,2,3,glass)
+        for(let j=-4;j<=4;j++)board(cx+28*s+j*8,cy+8,z+s*2,8,9,2,j%2?ivory:'#cc423c',0,0)
+       }
+       const hatch=cx+s*28
+       board(hatch,boxTop-29,s*(B-.4),72,2,8,'#903835',0,.55)
+       board(hatch,boxTop-65,s*B,71,2.3,10,iron,0,.55)
+       board(hatch,boxTop-64,s*B,71,1,10,ivory,0,0)
+       for(const x of [back+6,end-6])board(x,boxTop+1,s*(B-7),6,3,5,'#ed9a41',0,.5)
+      }
+      board(cx-9,boxTop+3,0,38,6,47,ivory,0,.8)
+      for(let i=-3;i<=3;i++)board(cx-9+i*4,boxTop+3,0,2,3,48,iron,0,0)
+     }else if(id==='garbage'){
+      board(back-1,cy-10,0,3,boxTop-sill-40,W-22,frame)
+      board(back-4,sill+11,0,6,14,W-18,iron)
+     }else{
+      board(back-1,cy,0,3,boxTop-sill-13,W-20,stone)
+      for(let j=1;j<=4;j++)board(back-3,sill+j*(boxTop-sill)/5,0,1,1,W-21,iron,0,0)
+     }
      for(const s of sides){
       const z=s*(B-2),y=(boxTop+sill)/2
       if(id==='ambulance'){
@@ -411,12 +795,8 @@ function streetModel3(T,id,opt={}){
        for(let i=-1;i<=1;i++)board(cx+i*len*.3,y,z,len*.27,boxTop-sill-15,3,stone)
        bar([back,top-11,s*17],[end,top-11,s*17],4,sand,4,1)
       }else if(id==='iceCream'){
-       rounded(cx+23,y,z,64,43,3,4,glass)
-       for(let i=-3;i<=3;i++)board(cx+23+i*9,y+23,z+s*2,9,9,8,i%2?pink:red,0,.4)
-       const cone=new T.Shape()
-       cone.moveTo(-14,0);cone.lineTo(0,-26);cone.lineTo(14,0);cone.closePath()
-       outline(cone,cx-40,y+3,z,2,sand,1)
-       disc(cx-40,y+12,z+s*2,16,pink,2,1)
+       board(mid,sill-3,z,front-rear-4,3,2,ivory,0,0)
+       board(mid-20,sill-9,z,10,2.3,2,frame,0,.3)
       }else if(id==='camper'){
        for(const i of [-1,1])rounded(cx+i*len*.235,y,z,len*.39,39,3,6,glass)
        board(cx,y-27,z,len-8,8,2,clay,0,0)
@@ -434,45 +814,52 @@ function streetModel3(T,id,opt={}){
      }
     }
    }
-   if(light)for(const s of sides)board(mid,roof+4,s*15,14,7,29,s>0?red:denim)
+   if(light)for(const s of sides)board(mid,roof+4,s*15,14,7,29,s>0?'#de5548':'#437aa7')
    if(id==='taxi'){
-    rounded(mid,roof+4,0,22,10,29,2,paper)
-    word('TAXI',mid,roof+4,15.5,5,ink,.82)
+    board(mid,roof+5,0,26,10,29,paper,0,.8)
+    for(const s of sides)word('TAXI',mid,roof+5,s*15.5,6,ink,.91,.83,([x,y,z])=>[mid+s*(x-mid),y,z])
    }
    if(bus){
     for(const s of sides){
      board(rear-1,roof-12,s*39,4,8,11,red)
-     for(let i=0;i<2;i++)board(0,sill-21-i*21,s*(B-4),L-18,3,2,black,0,0)
+     for(let i=0;i<2;i++)board(0,sill-15-i*21,s*(B-4),L-18,3,2,black,0,0)
     }
-    word('SCHOOL BUS',0,sill-32,B-2,10,black)
+    word('SCHOOL BUS',0,sill-25,B-2,10,black)
    }
    // Keep the old asset ID so saved placements also get the new station wagon.
-   if(wagon){
-    const left=rear+slope+3,right=front-slope-2
-    rounded((left+right)/2,roof,0,right-left,4,width+2,1.8,ivory,1)
-    for(const s of sides)board(0,sill-2,s*(B-4),L-24,2,1.5,ivory,0,0)
+   if(wagon)for(const s of sides)board(0,sill-3,s*(B-4),L-24,3,1.5,ivory,0,0)
+   if(id==='jeep'){
+    bar([-A-3,sill,0],[-A+6,sill,0],18,black,18,1.4,18)
+    discRear(-A-4,sill,0,9,rim)
+   }else if(!rig&&!tractor){
+    board(-A+3,sill-8,0,3,4,15,trim,0,0)
+    board(-A+1,sill-8,0,1.3,2,10,stone,0,0)
+    if(!open&&!bus&&!van&&rear>-A+12)board((-A+7+rear)/2,sill+.04,0,A-7+rear,.6,W-11,lid,0,0)
    }
-   if(id==='jeep')bar([-A-3,sill,0],[-A+6,sill,0],18,black,18,1.4,18)
    if(id==='pickup'){
-    board(-A*.61,sill,0,A*.64,3,W-20,iron)
-    for(const s of sides)board(-A*.61,sill+3,s*(B-8),A*.68,6,6,color)
-    board(-A+9,sill+3,0,5,6,W-17,color)
+    board(-A*.54,sill+.5,0,A*.79,2,W-20,frame,0,0)
+    board(-A*.54,sill+1.6,0,A*.71,.5,W-28,'#687775',0,0)
+    for(const s of sides)board(-A*.54,sill+5,s*(B-8),A*.8,10,6,color)
+    board(-A+9,sill+5,0,5,10,W-17,color)
    }
-   if(id==='tractor')drum(A*.52,0,sill,27,3,iron)
-   if(race||id==='sports'){board(-A+14,sill+9,0,16,4,W,ink);for(const s of sides)board(-A+14,sill+4,s*B*.6,4,10,3,iron)}
+   if(tractor)drum(A*.52,0,sill,42,3,iron)
+   if(race||id==='sports'){board(-A+14,sill+9,0,16,4,W,trim);for(const s of sides)board(-A+14,sill+4,s*B*.6,4,10,3,iron)}
    for(const s of sides){
     const z=s*(B-4)
     if(id==='taxi')for(let i=-4;i<=4;i++)board(i*6,sill-9+Math.abs(i%2)*5,z,5,5,2,ink,0,0)
-    if(id==='police'||bus||van)board(0,sill-6,z,L-18,5,2,id==='police'?stone:bus?ink:paper,0,0)
+    if(van)board(0,sill-6,z,L-18,5,2,bus?ink:paper,0,0)
     if(id==='police'){
+     if(s<0){anchor=new T.Group();anchor.name='Patrol door paint';group.add(anchor)}
+     board(21,sill-10,z,56,20,2,ivory,0,0)
      const badge=new T.Shape()
      badge.moveTo(-8,6);badge.lineTo(0,8);badge.lineTo(8,6);badge.quadraticCurveTo(8,-4,0,-9);badge.quadraticCurveTo(-8,-4,-8,6)
-     outline(badge,6,sill-12,z+s*2,2,yellow,.7)
-     disc(6,sill-12,z+s*3,2,black,1,0)
+     outline(badge,20,sill-10,z+s*2,2,yellow,.7)
+     disc(20,sill-10,z+s*3,2,black,1,0)
+     anchor=null
     }
-    if(race||id==='sports'){
+    if(race){
      disc(0,sill-9,z+s*2,9,paper)
-     if(s>0)word('7',0,sill-9,z+4,9,ink)
+     word('7',0,sill-9,z+s*4,9,ink,1,.69,([x,y,z])=>[s*x,y,z])
     }
    }
   }else switch(id){
@@ -567,6 +954,34 @@ function streetModel3(T,id,opt={}){
     board(0,34,13,18,11,1,paper)
     stroke([[-8,39,14],[0,33,14],[8,39,14]],1)
     break
+   case 'streetPair':{
+    const enamel='#176557',edge='#b9c4af'
+    drum(0,0,0,177,3.2,iron)
+    drum(0,0,0,8,6,iron)
+    drum(0,0,175,4,4,edge)
+    // One blade runs along the avenue, the other across it. Letter each
+    // face in its own reading direction so neither back is mirrored.
+    for(const avenue of [true,false]){
+     const y=avenue?163:133,len=avenue?63:99,mid=3+len/2
+     const point=(x,y,z)=>avenue?[z,y,x]:[x,y,z]
+     const plate=(x,y,w,h,d,color,outline)=>shape(b=>new T.BoxGeometry((avenue?d:w)+2*b,h+2*b,(avenue?w:d)+2*b).translate(...point(x,y,0)),color,outline)
+     plate(mid,y,len,24,2.6,edge,1)
+     plate(mid,y,len-2.6,21.6,3.1,enamel,0)
+     plate(4,y,5,25,7,iron,.6)
+     for(const dy of [-8,8])drum(0,0,y+dy,2,4.1,edge)
+     for(const side of sides){
+      const face=([x,v,z])=>point(mid+x*side*(avenue?-1:1),v,side*z)
+      if(avenue){
+       word('6',-10,y,2.1,15,ivory,1,.87,face)
+       word('AV',10,y+2,2.1,9,ivory,.94,.86,face)
+      }else{
+       word('PRESIDENT',0,y+3.85,2.1,9.2,ivory,.94,.84,face)
+       word('STREET',0,y-6.7,2.1,4.9,ivory,.91,.84,face)
+      }
+     }
+    }
+    break
+   }
    case 'stop':case 'yield':case 'oneway':case 'noPark':case 'cycle':{
     drum(0,0,0,145,2.5,iron);drum(0,0,0,6,6,pine)
     if(id==='stop'){
@@ -592,6 +1007,53 @@ function streetModel3(T,id,opt={}){
       for(const y of [115,155])disc(0,y,5.8,.66,iron,.35,0)
      }
     }
+    break
+   }
+   case 'parkStone':
+    drum(0,0,-4,20,5.8,'#c3b39b',5.2,.65,10)
+    dot(0,16,0,5.2,'#daceb4',.65)
+    break
+   case 'parkPier':{
+    const cream='#e9dabc',buff='#ceba9a',shade='#a48d72',jade='#527568',dark='#314943'
+    board(0,1,0,52,11,52,shade,0,.85)
+    board(0,17,0,48,23,48,buff,0,.86)
+    board(0,30,0,49,5,49,cream,0,.8)
+    for(const [y,r,h] of [[33,16,4],[37,14,6],[43,12,3],[46,15,3]])drum(0,0,y,h,r,buff,r,.6,14)
+    drum(0,0,49,128,9,cream,7,.85,16)
+    for(let i=0;i<6;i++){
+     const y=49+i*21,r=9-i/3
+     drum(0,0,y,2,r+.8,shade,r+1,.3,14)
+     for(let j=0;j<10;j++){
+      const a=j*pi/5,x=Math.sin(a),z=Math.cos(a)
+      bar([x*r,y+3,z*r],[x*(r-.35),y+18,z*(r-.35)],.54,buff,.4,0,4)
+     }
+    }
+    for(const y of [49,91,133,174]){
+     for(let j=0;j<8;j++){
+      const a=j*pi/4,x=Math.sin(a),z=Math.cos(a),r=y===174?14:10
+      bar([x*7,y,z*7],[x*r,y+9,z*r],2.7,buff,.5,.48,6)
+     }
+    }
+    drum(0,0,175,6,8,cream,14,.7,12)
+    drum(0,0,181,3,14,buff,14,.7,12)
+    for(const s of sides){
+     for(const t of sides)bar([s*5,184,t*5],[s*4,199,t*4],.9,dark)
+     tube([s*5,186,-5],[-s*4,197,-4],.55,jade,0)
+     arc(s*8,204,0,3,0,2*pi,.85,dark)
+    }
+    drum(0,0,198,6,5,jade,10,.85,14)
+    drum(0,0,204,2,10,dark,10,.48,14)
+    break
+   }
+   case 'parkLight':{
+    const black='#2a3934'
+    for(const [y,h,r,t] of [[-4,9,10,10],[5,24,7,5],[29,4,7,7],[33,147,2.5,1.9],[180,5,4,3]])drum(0,0,y,h,r,black,t,.45,9)
+    dot(0,187,0,3.5,black)
+    tube([0,175,0],[62,175,0],1.65,black,.4)
+    tube([59,175,0],[59,163,0],1.2,black,.3)
+    arc(18,157,0,17,pi*.5,pi,1.2,black)
+    drum(59,0,142,11,4,paper,8,1,8)
+    drum(59,0,153,10,10,black,3,.55,8)
     break
    }
    case 'lamp':{
@@ -646,8 +1108,187 @@ function streetModel3(T,id,opt={}){
     board(0,36,0,102,1,34,brown)
     for(const x of [-35,0,35])flowers(x,36,0,26)
     break
+   case 'chessTable':
+   case 'dominoTable':{
+    const chess=id==='chessTable',pine='#345b52',cream='#fff6df',slate='#454944'
+    // Cast pedestal, stone lip and two short park benches. The board runs along X.
+    bar([0,0,0],[0,5,0],17,iron,12,1,12)
+    bar([0,5,0],[0,43,0],6,iron,6,1,10)
+    bar([0,37,0],[0,44,0],7,iron,16,1,10)
+    board(0,46,0,71,5,71,slate)
+    board(0,49,0,68,1,68,chess?cream:pine,0,0)
+    for(const s of [-1,1]){
+     for(const z of [-17,17]){
+      for(const x of [48,68])bar([s*(x+(x-58)*.23),0,z],[s*x,26,z],1.6,iron,1.6,.7)
+      bar([s*68,25,z],[s*74,54,z],1.6,iron,1.6,.7)
+      bar([s*46,24,z],[s*70,24,z],1.7,iron)
+     }
+     for(let j=0;j<3;j++)board(s*(49+j*9),27,0,8,3,47,wood,0,.7)
+     for(let j=0;j<2;j++)board(s*(69+j*2),40+j*9,0,3,8,47,wood,0,.7)
+    }
+    function joint(s,x,y,z){
+     anchor=new T.Group();anchor.name='Move '+s;anchor.position.set(x,y,z);group.add(anchor)
+    }
+    if(chess){
+     for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)
+      board((i-3.5)*7.5,49.6,(j-3.5)*7.5,7.5,.2,7.5,pine,0,0)
+     for(const s of [-1,1]){
+      const idle=new T.Group();idle.name='Idle chess '+s;group.add(idle)
+      const c=s<0?cream:ink
+      for(const [rank,file,type] of [[0,4,'king'],[1,2,'bishop'],[1,6],[2,4],[2,1],[3,5],[1,0],[0,7,'rook']]){
+       const x=s*(3.5-rank)*7.5,z=s*(file-3.5)*7.5,h=type?8:5
+       if(type==='rook')joint(s,x,49.8,z)
+       else anchor=idle
+       bar([x,49.8,z],[x,51,z],2.8,c,2.5,.35,10)
+       bar([x,51,z],[x,49+h,z],2.1,c,1.1,.4,10)
+       if(type==='rook')board(x,57,z,5,2,5,c,0,.4)
+       else{
+        shape(d=>new T.SphereGeometry(1,9,6).scale(1.9+d,2+d,1.9+d).translate(x,49+h,z),c,.35)
+        if(type==='king'){board(x,60,z,1,4,1,c,0,.25);board(x,61,z,3.5,1,1,c,0,.25)}
+       }
+       anchor=null
+      }
+     }
+    }else{
+     function tile(x,z,a,b,cross=false){
+      board(x,50.6,z,cross?6:12,2, cross?12:6,cream,0,.45)
+      board(x,51.65,z,cross?5:.35,.15,cross?.35:5,ink,0,0)
+      for(const [n,side] of [[a,-1],[b,1]]){
+       for(const [u,v] of [[0,0],[1,1],[-1,-1],[-1,1],[1,-1],[0,1],[0,-1]].slice(n%2?0:1,n%2?n:n+1)){
+        const i=3*side+u*1.55,j=v*1.55
+        bar([x+(cross?j:i),51.6,z+(cross?i:j)],[x+(cross?j:i),51.84,z+(cross?i:j)],.55,ink)
+       }
+      }
+     }
+     const idle=new T.Group();idle.name='Idle dominoes';group.add(idle)
+     anchor=idle
+     tile(0,0,5,5,true);tile(-10,0,2,5);tile(10,0,5,4)
+     for(const s of [-1,1]){
+      anchor=idle
+      for(let j=0;j<3;j++)tile(s*26,(j-1)*9,j+1,5-j)
+      joint(s,s*13,50.6,s*19);tile(s*13,s*19,s<0?2:4,3,true);anchor=null
+     }
+    }
+    break
+   }
+   case 'stoneFence':{
+    // Each end has a complete post so removing a neighbor never leaves a raw end.
+    const face='#ecd4ab',lit='#fae9c8',shade='#b49366',edge='#664e39'
+    const beam=(x,y,z,w,h,d,c)=>board(x,y,z,w,h,d,c,0,0)
+    const spindle=new T.LatheGeometry([[.041,.11],[.039,.15],[.056,.20],[.051,.24],[.027,.31],[.025,.368],[.047,.401],[.047,.43]].map(([r,y])=>new T.Vector2(56*r,56*y)),7)
+    for(const x of [-36,36]){
+     const stone=(y,w,h,c)=>beam(x,y*56,0,w*56,h*56,w*56,c)
+     stone(.036,.258,.144,face)
+     stone(.111,.252,.018,shade)
+     stone(.289,.196,.35,face)
+     stone(.453,.223,.035,shade)
+     stone(.479,.268,.023,edge)
+     stone(.524,.272,.068,lit)
+     stone(.573,.126,.033,shade)
+     add(new T.SphereGeometry(4.704,10,7).translate(x,36.96,0),lit)
+     for(const side of [-1,1]){
+      beam(x,15.9,side*5.6,7.78,14.78,.5,shade)
+      beam(x,15.62,side*5.94,6.72,13.61,.5,face)
+      beam(x+side*5.66,15.9,0,.5,14.78,7.78,shade)
+      beam(x+side*5.94,15.62,0,.5,13.61,6.72,face)
+     }
+    }
+    const rail=(y,h,d,c)=>beam(0,y*56,0,62,h*56,d*56,c)
+    rail(.036,.154,.16,face)
+    rail(.117,.014,.165,shade)
+    rail(.414,.023,.14,edge)
+    rail(.453,.06,.158,face)
+    rail(.49,.018,.168,lit)
+    for(let i=0;i<6;i++)add(spindle.clone().translate((i-2.5)*10.13,0,0),i%2?face:'#e4c89b')
+    spindle.dispose()
+    break
+   }
+   case 'woodFence':{
+    // Offset the boards toward the street so the rear framing fits inside
+    // the collision slab. Both sides of every plank are solid geometry.
+    const grain='#bc895e',knotInk='#946142'
+    for(const [i,{x,top,clip,color,knot,offset}] of streetKit.cedarBoards.entries()){
+     shape(edge=>{
+      const a=5,b=top,plank=new T.Shape()
+      plank.moveTo(-a,-edge);plank.lineTo(-a,b-clip);plank.lineTo(-a+clip,b)
+      plank.lineTo(a-clip,b);plank.lineTo(a,b-clip);plank.lineTo(a,-edge);plank.closePath()
+      return new T.ExtrudeGeometry(plank,{depth:2.5+2*edge,bevelEnabled:false}).translate(x,0,1.4-edge)
+     },color,0)
+     // Joined planks, with ink only along the outside silhouette.
+     stroke([[x-5,top-clip,2.65],[x-5+clip,top,2.65],[x+5-clip,top,2.65],[x+5,top-clip,2.65]],.82)
+     for(const z of [3.94,1.36]){
+      const y=8+(i*29)%78
+      stroke([[x-3,y,z],[x-2.8,y+9,z],[x-3.1,y+26,z]],.39,grain)
+      stroke([[x+2.9,top-5,z],[x+2.7,top-14-i%8,z]],.44,'#f1cf9c')
+      if(knot){
+       const u=x+offset
+       add(new T.CircleGeometry(1,8).scale(1.05,1.72,1).rotateY(z<2?Math.PI:0).translate(u,knot,z),knotInk)
+       stroke([[u,knot-6,z],[u-1.8,knot-1,z],[u-1.7,knot+1,z],[u,knot+5,z]],.43,grain)
+      }
+     }
+    }
+    for(const x of [-85,85])stroke([[x,0,2.65],[x,125,2.65]],.82)
+    for(const y of [12,63,114]){
+     board(0,y,-.26,169.6,6.4,3.3,'#c99a68',0,.95)
+     board(0,y+2.25,-1.98,169,.7,.16,'#eac28b',0,0)
+     for(const x of [-71,-32,13,52])board(x,y-.8,-1.99,12+4*Math.sin(x),.52,.16,grain,0,0)
+    }
+    for(const x of [-81,81]){
+     board(x,61,-1.23,7.2,122,5.3,'#d6ab75',0,.97)
+     for(const y of [12,63,114])add(new T.CircleGeometry(.83,8).rotateY(Math.PI).translate(x,y,-3.96),iron)
+    }
+    break
+   }
+   case 'chainFence':case 'chainGap':{
+    const zinc='#718985',light='#b5c5b8',band='#485958'
+    streetKit.chainGap((a,b,r,c)=>bar(a,b,r,c,r,0,5),id==='chainGap')
+    tube([-108,114,0],[108,114,0],2.1,zinc,1.1)
+    tube([-105,115.9,.6],[105,115.9,.6],.42,light,0)
+    for(const x of [-84,-36,12,60,96])tube([x-1,114,0],[x+1,114,0],2.55,band,.43)
+    for(const s of sides){
+     const x=s*108
+     drum(x,0,0,117,2.78,zinc,2.78,1.1,10)
+     drum(x,0,0,7,3.3,band,3.22,.7,10)
+     drum(x,0,116,3.5,3.38,light,2.4,.8,10)
+     for(const y of [3,30.6,85.8,113.4]){
+      drum(x,0,y-1.4,2.8,3.26,band,3.26,.7,10)
+      board(x-s*3.1,y,0,3.4,2.5,2.8,zinc,0,.58)
+     }
+     for(const z of sides){
+      tube([x-1,8,z*2.45],[x-1,111,z*2.45],.39,light,0)
+      for(const y of [30.6,85.8])disc(x-s*3.6,y,z*1.6,.84,light,.7,.35)
+     }
+    }
+    break
+   }
    case 'guard':case 'fence':{
     const fence=id==='fence',w=fence?66:72,h=fence?63:36
+    // Reuse the same solid model in the turntable, placed props and batched runs.
+    const design=fence&&globalThis.castArt?.fence
+    // Counter the panel's X stretch around each post. Both sides of the
+    // footprint then use depth units, including short perpendicular returns.
+    const footScale=opt.footScale??1
+    if(design){
+     for(const {ball,r,color,pts,fill,width,stroke} of design){
+      if(ball){
+       const [sx,sy,sz]=opt.capScale||[1,1,1]
+       shape(()=>new T.SphereGeometry(r,10,7).scale(sx,sy,sz).translate(...ball),color,0)
+       continue
+      }
+      if(fill!=='none'&&pts.length>=3){
+       const xs=[...new Set(pts.map(p=>p[0]))],ys=[...new Set(pts.map(p=>p[1]))]
+       if(xs.length===2&&ys.length===2&&Math.min(...ys)<1&&pts.length>=4){
+        const size=Math.abs(xs[1]-xs[0])
+        board((xs[1]+xs[0])/2,(ys[1]+ys[0])/2,0,size*footScale,Math.abs(ys[1]-ys[0]),size,fill,0,0)
+       }else{
+        const face=new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)))
+        outline(face,0,0,0,Math.min(...ys)<1?17:3,fill,0)
+       }
+      }
+      if(width)for(let i=1;i<pts.length;i++)tube(pts[i-1],pts[i],width/2,stroke,0)
+     }
+     break
+    }
     const finish=fence?'#404d46':iron
     for(const z of fence?[0]:[-34,34]){
      for(let i=0;i<=w*2;i+=12){
@@ -660,7 +1301,7 @@ function streetModel3(T,id,opt={}){
      for(const y of [4,h-5])tube([w*x,y,-34],[w*x,y,34],1.5)
      for(let i=1;i<6;i++)tube([w*x,0,-34+i*68/6],[w*x,h,-34+i*68/6],1.15,iron,.54)
     }
-    else for(const x of sides)board(x*w,2,0,9,4,17,finish,0,0)
+    else for(const x of sides)board(x*w,2,0,9*footScale,4,9,finish,0,0)
     break
    }
    case 'board':
@@ -700,31 +1341,162 @@ function streetModel3(T,id,opt={}){
     board(0,54,-15.1,44,23,4,mint,-Math.atan2(39,62))
     break
    case 'parasol':parasol(0,108,0,74);break
-   case 'scooter':
-    for(const x of [-40,40]){
+   case 'scooter':{
+    const frameColor=opt.paint??pine
+    const wheel=x=>{
      disc(x,10,0,9,iron,6)
      for(const side of sides)disc(x,10,side*3,4,paper,1,.5)
     }
-    board(-5,12,0,68,5,17,pine)
-    for(const z of [-4,4]){
-     tube([25,12,z],[37,32,z],2.4,pine)
-     tube([40,10,z],[37,32,z],1.9,iron)
-    }
-    tube([37,31,0],[29,85,0],2.6,pine)
+    // Only the deck and rear wheel swing around the steering tube.
+    anchor=new T.Group();anchor.name='whipDeck';anchor.position.set(37,32,0);group.add(anchor)
+    wheel(-40)
+    board(-5,12,0,68,5,17,frameColor)
+    for(const z of [-4,4])tube([25,12,z],[37,32,z],2.4,frameColor)
+    anchor=null
+    wheel(40)
+    for(const z of [-4,4])tube([40,10,z],[37,32,z],1.9,iron)
+    tube([37,31,0],[29,85,0],2.6,frameColor)
     tube([29,85,-19],[29,85,19],1.85,iron)
-    for(const side of sides)tube([29,85,side*10],[29,85,side*20],2.65,wood)
+    for(const side of sides)tube([29,85,side*10],[29,85,side*20],2.65,opt.grip??wood)
     drum(36,0,35,4,3.4,wood)
     break
-   case 'skate':
-    board(0,13,0,78,3,26,wood)
-    board(0,14.6,0,74,.8,24,iron,0,0)
+   }
+   case 'skate':{
+    // Length runs along +X. Roll the kicks up past the trucks, keeping the
+    // stance flat at y=15. Both prints wrap around the actual kick profile.
+    const sections=[]
+    for(let i=-10;i<=10;i++){
+     const a=Math.abs(i)*pi/20
+     if(!i){sections.push([-35,15,13],[35,15,13]);continue}
+     const x=Math.sign(i)*(36+14*Math.sin(a))
+     const w=13*Math.cos(a),rise=Math.max(0,Math.abs(x)-35)
+     sections.push([x,15+rise*rise*.016,w])
+    }
+    const positions=[],colors=[],uv=[]
+    const face=(a,b,c,d,color,print=0)=>{
+     const tint=new T.Color(color)
+     for(const [x,y,z] of [a,b,c,a,c,d]){
+      positions.push(x,y,z);colors.push(tint.r,tint.g,tint.b)
+      uv.push(print?(print===1?13+z:55-z)/68:.5,print?.5+x/100:.5)
+     }
+    }
+    const rim=['#30292a','#f2bf71','#ab6033','#ffda90','#30292a']
+    const cuts=[0,.58,1.31,1.84,2.76,3.35]
+    for(let i=1;i<sections.length;i++){
+     const [x,y,w]=sections[i-1],[u,h,r]=sections[i]
+     face([x,y,-w],[x,y,w],[u,h,r],[u,h,-r],0xffffff,1)
+     face([x,y-3.35,w],[x,y-3.35,-w],[u,h-3.35,-r],[u,h-3.35,r],0xffffff,-1)
+     for(const side of sides)for(let j=0;j<rim.length;j++){
+      const a=cuts[j],b=cuts[j+1]
+      face([x,y-a,w*side],[u,h-a,r*side],[u,h-b,r*side],[x,y-b,w*side],rim[j])
+     }
+    }
+    // One atlas for grip and underside. The middle seam is white so the
+    // laminated edge can use vertex colors with the same material.
+    const art=document.createElement('canvas')
+    art.width=544;art.height=800
+    const ctx=art.getContext('2d')
+    ctx.scale(8,8);ctx.lineJoin='round';ctx.lineCap='round'
+    const chalk='#fff3d5',lemon='#ffcd35',coal='#26252a',fire='#ef6943'
+    const mark=(points,c,width=0)=>{
+     ctx.beginPath();ctx.moveTo(points[0],points[1])
+     for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1])
+     if(width){ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke()}
+     else{ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+    }
+    const spot=(x,y,rx,ry,c)=>{
+     ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.09,0,2*pi);ctx.fillStyle=c;ctx.fill()
+    }
+    const bolt=(x,y,c)=>mark([x,y,x+7,y-1,x+1,y+6,x+6,y+5,x-5,y+16,x-2,y+9,x-7,y+10],c)
+    const crown=(y,c)=>{
+     mark([-9,y,-4,y+3,-1,y-3,3,y+2,9,y-2,6,y+7,-6,y+8],c)
+     mark([-5,y+10,5,y+9],chalk,1.45)
+    }
+    const grin=(y,c)=>{
+     ctx.save();ctx.translate(0,y);ctx.rotate(-.14)
+     spot(0,0,10,10.7,c)
+     spot(-3,-2.8,1.35,2.3,coal);spot(3,-3.3,1.38,2.25,coal)
+     ctx.beginPath();ctx.moveTo(-6,1.5);ctx.bezierCurveTo(-4,8,4,8,6,1)
+     ctx.strokeStyle=coal;ctx.lineWidth=1.85;ctx.stroke()
+     ctx.restore()
+    }
+    for(const under of [false,true]){
+     ctx.save();ctx.translate(under?55:13,0)
+     ctx.beginPath();ctx.rect(-16,0,32,100);ctx.clip()
+     ctx.fillStyle=under?fire:coal;ctx.fillRect(-16,0,32,100)
+     if(+opt.print===1){
+      const foam='#91e4f2',surf='#298bda'
+      ctx.fillStyle=under?'#144b89':'#1c2e43';ctx.fillRect(-16,0,32,100)
+      for(const y of [-5,30,65,100]){
+       ctx.beginPath();ctx.moveTo(-16,y+34)
+       ctx.bezierCurveTo(1,y+29,-9,y+5,12,y+6)
+       ctx.bezierCurveTo(-1,y+12,6,y+23,16,y+15)
+       ctx.lineTo(16,y+23);ctx.bezierCurveTo(4,y+28,1,y+38,-16,y+39)
+       ctx.fillStyle=surf;ctx.fill()
+       ctx.beginPath();ctx.moveTo(-16,y+30);ctx.bezierCurveTo(-2,y+26,-11,y+5,9,y+4)
+       ctx.lineWidth=1.45;ctx.strokeStyle=foam;ctx.stroke()
+       spot(10,y+12,1.15,1.65,foam);spot(6,y+14,.65,.8,chalk)
+      }
+      grin(50,chalk)
+     }else if(+opt.print===2){
+      const silk='#ff89ba'
+      ctx.fillStyle=under?'#592745':coal;ctx.fillRect(-16,0,32,100)
+      for(const [x,y] of [[-5,14],[5,86]]){
+       ctx.save();ctx.translate(x,y)
+       for(let i=0;i<9;i++){
+        const a=2*pi/9,b=Math.cos(a),d=Math.sin(a)
+        mark([0,0,34,0],silk,.82)
+        for(const r of [5,11,19,29]){
+         ctx.beginPath();ctx.moveTo(r,0);ctx.quadraticCurveTo(r*.74,r*.26,b*r,d*r)
+         ctx.strokeStyle=silk;ctx.lineWidth=.94;ctx.stroke()
+        }
+        ctx.rotate(a)
+       }
+       ctx.restore()
+      }
+      grin(50,silk)
+     }else if(under){
+      // Diagonal checker ribbon flashes across the trucks on a flip.
+      for(let row=0;row<18;row++)for(let col=0;col<6;col++){
+       if((row+col)%2)continue
+       const x=col*4.25-12.75,y=10+row*4.5-col*1.2
+       mark([x,y,x+4.25,y-1.2,x+4.25,y+3.3,x,y+4.5],coal)
+      }
+      spot(0,49,12.5,18.8,coal);crown(34,lemon);grin(54,chalk)
+      bolt(0,80,lemon)
+     }else{
+      bolt(0,4,lemon)
+      mark([-9,12,-6,9],chalk,1.7);mark([7,15,9,12],chalk,1.65)
+      mark([-12,35,-7,33,-8,29,2,32,9,27],chalk,1.8)
+      mark([-10,44,-12,42],lemon,1.4);mark([7,37,10,34],lemon,1.8)
+      grin(48,lemon)
+      mark([-10,64,-3,61,-4,65,11,59],chalk,1.9)
+      crown(86,lemon)
+      for(const y of [21,79])for(const s of sides)for(const t of sides)
+       spot(5*s,y+2.6*t,.84,.84,chalk)
+     }
+     ctx.restore()
+    }
+    ctx.fillStyle='#fff';ctx.fillRect(29,0,10,100)
+    const paint=new T.CanvasTexture(art);paint.anisotropy=8
+    const deck=new T.BufferGeometry()
+    deck.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+    deck.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    deck.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    group.add(new T.Mesh(deck,new T.MeshBasicMaterial({map:paint,vertexColors:true,side:T.DoubleSide})))
     for(const side of sides){
-     shape(a=>new T.BoxGeometry(12+2*a,3+2*a,26+2*a).rotateZ(side*.32).translate(44*side,14.8,0),wood)
-     disc(29*side,5.5,0,2.4,iron,21)
-     board(29*side,9,0,6,5,6,iron)
-     for(const z of [-10,10])disc(29*side,5.5,z,4.8,red,5)
+     const x=29*side
+     board(x,10.6,0,8,1.45,9,iron,0,.6)
+     tube([x-1.6*side,10,0],[x,5.5,0],2.6,'#879b96',.6,1.9)
+     disc(x,5.5,0,1.7,'#94aaa7',20,.58)
+     for(const t of sides){
+      disc(x,5.5,9.8*t,4.9,opt.wheel??'#f38347',5.15,.75)
+      disc(x,5.5,12.5*t,3.1,chalk,.64,.34)
+      disc(x,5.5,12.95*t,1.55,coal,.48,0)
+     }
     }
     break
+   }
    case 'wagon':
     board(0,18,0,73,6,42,red)
     for(const side of sides){
@@ -874,36 +1646,44 @@ function streetModel3(T,id,opt={}){
     }
     break
    }
-   case 'subway':
-    // Opening at +Z. Below-grade risers darken toward the sign.
-    board(0,-27,-34,162,54,3,ink,0,0)
-    for(let i=0;i<7;i++){
-     const z=30-i*10,y=-1-7*i
-     const c=new T.Color(stone).multiplyScalar(1-i*.125)
-     board(0,y-4,z,156,8,10,'#'+c.getHexString(),0,0)
-     board(0,y-.4,z+4,156,1,2,ink,0,0)
-     for(const s of sides)board(78*s,y/2,z,3,-y,10,iron,0,0)
+   case 'subway':{
+    // Long side faces the curb. The open end is local -X.
+    const enamel='#315b53',rim='#52766b',dark='#233e39',brass='#c6aa78'
+    for(let i=0;i<8;i++)board(-70+20*i,-5-10*i,0,20,9,80,stone,0,0)
+    for(const side of sides){
+     const z=side*43
+     board(0,2,z,172,5,9,dark)
+     board(0,10,z,166,12,5,enamel)
+     board(0,59,z,166,4,5,rim)
+     for(let i=-7;i<=7;i++)tube([i*10,15,z],[i*10,58,z],1.05,enamel,.36)
+     for(const x of [-80,0,80]){
+      board(x,31,z,5,61,6,enamel)
+      board(x,61,z,7,4,8,rim)
+      for(const y of [9,55])oval(x,y,z+side*3,1.3,1.3,1.3,brass,.25)
+     }
+     tube([-79,46,side*36],[67,-27,side*36],1.65,brass)
+     tube([-79,46,side*36],[-79,38,side*36],1.65,brass)
+     const x=-80
+     board(x,10,z,12,17,12,dark)
+     drum(x,z,16,97,4.6,enamel,3.5)
+     for(const y of [19,102,111])drum(x,z,y,4,6.8,rim)
+     oval(x,128,z,14,14,14,'#60966a',1.5)
+     oval(x-6,134,z+9,3.3,3,2,'#afc783',0)
     }
-    for(const s of sides)board(86*s,1,0,15,3,72,pine)
-    board(0,1,-33,160,3,6,pine)
-    for(const s of sides){
-     const x=81*s
-     drum(x,-30,0,123,4,pine);drum(x,32,0,61,3,pine)
-     for(let i=0;i<5;i++)tube([x,-1,i*12-24],[x,61,i*12-24],1.2)
-     tube([x,62,-30],[x,62,32],2,pine);tube([x,5,-30],[x,5,32],2,pine)
-     oval(x,127,-30,15,15,15,paper);drum(x,-30,127,14,15.8,green,6)
+    for(const y of [7,59])board(82,y,0,6,7,89,enamel)
+    for(let j=-4;j<=4;j++)tube([82,8,j*9],[82,59,j*9],1.15,enamel,.35)
+    board(8,42,47,109,25,3,'#24272b')
+    board(8,52,49,105,1,1,paper,0,0)
+    word('SUBWAY',-9,41,49,11,paper,.83)
+    for(const side of sides){
+     const x=43+side*9
+     disc(x,41,49,8,side===1?'#75a444':'#de753d',2,0)
+     word(side===1?'G':'F',x,41,51,8,paper)
     }
-    board(0,90,-30,169,40,6,'#252a2e')
-    board(0,106,-26.8,168,1,.3,paper,0,0)
-    word('SUBWAY',-50,88,-26,12,paper,.74)
-    for(const s of sides){
-     const x=17+s*15
-     disc(x,88,-25,13,s===1?'#75a444':'#de753d',2,0)
-     word(s===1?'G':'F',x,88,-23,13,paper)
-    }
-    stroke([[53,98,-25],[71,79,-25],[71,92,-25]],3,paper)
-    stroke([[71,79,-25],[58,79,-25]],3,paper)
+    board(79,41,0,3,25,78,'#24272b')
+    word('SUBWAY',0,41,0,11,paper,.93,.69,([u,v])=>[76,v,u])
     break
+   }
    case 'fountain':{
     const navy='#354e60',steel='#547184',brass='#cf9e4a',silver='#acc7cd'
     drum(12,0,0,3,13,navy,12)
@@ -991,10 +1771,42 @@ function streetModel3(T,id,opt={}){
     for(let i=0;i<14;i++)dot(19+9.6*Math.cos(i*pi/7),53,9.6*Math.sin(i*pi/7),2,ivory,.4)
     dot(19,65,0,1.8,wood)
     board(0,48,-12,2,45,2,brown)
-    board(0,74,-12,55,29,2,ivory)
-    word('STOOP',0,80,-10,8,ink,1,.85)
-    word('SALE',0,68,-10,9,red,1,.9)
-    for(const s of sides)board(s*22,88,-10,6,5,1,sand,0,0)
+    // Marker strokes on the front of the taped card, shared by every stoop.
+    const card=new T.Shape()
+    card.moveTo(-27,59.7);card.lineTo(-27.7,88.1);card.quadraticCurveTo(2,89.4,27.3,88.4)
+    card.lineTo(27,59.1);card.quadraticCurveTo(0,58.7,-27,59.7)
+    const lift=5
+    outline(card,0,lift,-12,2,ivory,.75)
+    for(const side of sides)add(new T.BoxGeometry(7,3.6,.4).rotateZ(-side*.43).translate(side*24,87.6+lift,-10.5),sand)
+    function marker(color,width,points,curved=false){
+     const path=points.map(([x,y])=>V(x,y+lift,-10.8))
+     const pts=curved?new T.CatmullRomCurve3(path).getPoints(points.length*3):path
+     let a,b
+     pts.forEach((q,i)=>{
+      const r=width*(.92+.09*Math.sin(q.x*.72+q.y))
+      const tangent=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(i-1,0)]).normalize()
+      const n=V(-tangent.y,tangent.x,0).multiplyScalar(r),l=q.clone().add(n),h=q.clone().sub(n)
+      if(i)add(new T.BufferGeometry().setFromPoints([a,b,l,b,h,l]),color)
+      if(!curved||i===0||i===pts.length-1)add(new T.CircleGeometry(r,9).translate(q.x,q.y,q.z),color)
+      a=l;b=h
+     })
+    }
+    const pen=(pts,curve=true)=>marker(ink,.87,pts,curve)
+    const paint=(pts,curve=false)=>marker('#bf483c',1.15,pts,curve)
+    pen([[-17,83.5],[-20,84.4],[-23,82],[-21,80],[-17.5,79],[-17,76.7],[-20,75.5],[-23,76.4]])
+    pen([[-14,83.6],[-7.8,84.4]],false);pen([[-11,83.7],[-10.6,75.8]],false)
+    for(const [x,y,t] of [[-2.7,79.8,.18],[6.5,80,-.08]]){
+     pen(Array.from({length:13},(_,i)=>{
+      const a=i*pi/6+.6
+      return [x+3.25*Math.cos(a)+t*4*Math.sin(a),y+4.35*Math.sin(a)]
+     }))
+    }
+    pen([[13.8,75.5],[14.2,84]],false);pen([[14,83.7],[18.4,84.2],[20,81.8],[18.1,79.5],[14,79.3]])
+    paint([[-14,71.6],[-17.6,72.5],[-20,70],[-18,68.3],[-14.5,67],[-14,64],[-17,62.7],[-20.5,63.5]],true)
+    paint([[-10.8,62.3],[-7,72.2],[-4,62.7]]);paint([[-9.6,66],[-4.5,66.6]])
+    paint([[.2,72.1],[-.3,62.7],[5.3,63.2]])
+    paint([[14,72.4],[8.8,72],[8.5,62.8],[14,63.1]]);paint([[9,67.5],[13.1,67.8]])
+    for(const p of [[[18,69],[21.5,72]],[[19,67.5],[24,68.7]],[[-23,70],[-25,72]]])marker(ink,.48,p)
     // A crate of records and a portrait of the local royalty.
     board(35,8,14,28,16,21,wood)
     for(let i=0;i<6;i++)board(35+i%2,17+i*.65,21-3*i,23,17,2,hues[i])
@@ -1024,11 +1836,22 @@ function streetModel3(T,id,opt={}){
     for(const y of [65,107,129])hoop(0,y,0,44+y*.02,1.6,ink,true)
     drum(0,0,130,34,56,denim,1)
     break
-   case 'ball':
+   case 'ball':{
     oval(0,16,0,15,15,15,clay,1.4)
-    for(const rot of [0,pi/2])add(new T.TorusGeometry(15,.7,6,40).rotateY(rot).translate(0,16,0),ink)
-    for(const s of sides)add(new T.TorusGeometry(13,.7,6,40).rotateX(pi/2).translate(0,16+s*7.5,0),ink)
+    // Eight panels: two great circles and two bowed channels. Each channel
+    // crosses the meridian twice and curls around the side without a pole seam.
+    for(const tilt of [0,pi/2])add(new T.TorusGeometry(15,.57,6,48).rotateX(tilt).rotateY(pi/2).translate(0,16,0),ink)
+    for(const side of sides){
+     const loop=[],pinch=.26,bow=Math.SQRT1_2-pinch
+     for(let j=0;j<48;j++){
+      const a=j*pi/24,u=Math.sin(a),x=u*Math.SQRT1_2,y=pinch+bow*u*u
+      const z=Math.sign(Math.cos(a))*Math.sqrt(Math.max(0,1-x*x-y*y))
+      loop.push(V(15*x,16+side*15*y,15*z))
+     }
+     add(new T.TubeGeometry(new T.CatmullRomCurve3(loop,true),48,.57,6,true),ink)
+    }
     break
+   }
    case 'cat':{
     // Draw one continuous silhouette, then taper the sides toward the back.
     const cat=new T.Shape()
@@ -1113,6 +1936,28 @@ function streetModel3(T,id,opt={}){
     }
     for(const s of sides)shape(a=>new T.BoxGeometry(40+a*2,5+a*2,41+a*2).rotateZ(-s*.5).translate(s*17,98,0),red,1)
     break
+   case 'iceCreamCart':
+   case 'pretzelCart':{
+    const ice=id==='iceCreamCart',stripe=ice?'#e98793':sun
+    for(const x of [-54,54])for(const z of sides)wheel(x,15,z*23,12.5)
+    board(0,43,0,146,48,43,ice?'#8acbbd':red)
+    board(0,68,0,154,4,49,paper)
+    board(0,44,23,119,26,3,ice?paper:sun)
+    word(ice?'ICE CREAM':'PRETZELS',0,44,25.6,10.5)
+    if(ice){
+     for(const x of [-42,42])board(x,72,0,43,4,34,iron)
+     drum(0,8,70,22,2,'#d89755',11)
+     dot(0,96,8,12,stripe);dot(0,107,8,9,paper);dot(1,116,8,3,red)
+    }else{
+     for(const x of [-38,0,38]){
+      const loop=[[10,73],[-9,92],[-15,89],[-15,81],[-10,76],[0,73],[10,76],[15,81],[15,89],[9,92],[-10,73]]
+      stroke(loop.map(([a,b])=>[x+a,b,6]),2.7,'#b76732')
+      for(const a of [-12,12])dot(x+a,86,8.6,1,paper,0)
+     }
+    }
+    parasol(-3,118,-13,74,69,stripe)
+    break
+   }
    case 'cart':
     for(const x of [-54,54])for(const z of sides)wheel(x,15,z*23,12.5)
     board(0,43,0,146,48,43,stone);board(0,68,0,154,4,49,iron)
@@ -1130,16 +1975,26 @@ function streetModel3(T,id,opt={}){
       tube([0,105,z],[0,130,-12],2.4)
      }
     }
-    board(0,148,-9,99,66,7,paper)
-    board(0,135,-5,40,33,1,ink);board(0,135,-4,35,28,1,paper,0,0)
-    hoop(0,119,19,23,2.1,red,true)
-    // Knot adjacent strands together. The last row ends in loose loops.
+    // Inset target and rear mounting plates, clear of the board on both faces.
+    rounded(0,148,-9,99,66,7,5,iron)
+    rounded(0,148,-5,92,59,1.5,3,paper,0)
+    rounded(0,148,-13,92,59,1.5,3,paper,0)
+    for(const side of [-1,1]){
+     board(side*18,135,-3.4,3,30,2,red,0,0)
+     board(side*24,145,-15,3,48,3,iron,0,.55)
+     tube([0,132,-16],[side*24,155,-16],1.6,iron,.45)
+     for(const y of [124,166])disc(side*24,y,-17,1.4,paper,10)
+    }
+    for(const y of [121,149])board(0,y,-3.4,39,3,2,red,0,0)
+    board(0,118,-1,12.6,5.4,8,red)
+    hoop(0,119,19,20.7,1.89,red,true)
+    // Taper the braided net below the rim, with a little slack at its hem.
     for(let row=0;row<5;row++){
      const knot=(j,i)=>{
-      const a=(i+(j%2)*.5)*pi/6,r=(opt.postZ==null?[22,20,17,14,13,13.5]:[22,21,20,19.8,19.6,19.8])[j]
-      return [r*Math.sin(a),118-6.4*j+(j===5?1.35*Math.sin(3*a):0),19+r*Math.cos(a)]
+      const a=(i+(j%2)*.5)*pi/6,r=.9*[22,20.5,17,14,12.5,13.5][j]
+      return [r*Math.sin(a),118-5.76*j+(j===5?1.22*Math.sin(3*a):0),19+r*Math.cos(a)]
      }
-     for(let i=0;i<12;i++)for(const j of [i,i+(row%2?1:-1)])bar(knot(row,i),knot(row+1,j),.61,ink)
+     for(let i=0;i<12;i++)for(const j of [i,i+(row%2?1:-1)])bar(knot(row,i),knot(row+1,j),.67,paper,.67,.34,5)
     }
     break
    case 'meter':
@@ -1385,6 +2240,25 @@ function streetModel3(T,id,opt={}){
      }
      for(const s of sides){
       const x=s*57,p=new T.Shape()
+      // Two hinged leaves recessed between the masonry piers.
+      for(const side of sides){
+       const hinge=x+side*40
+       anchor=new T.Group()
+       anchor.name='Green-Wood leaf '+s+' '+side
+       anchor.position.set(hinge,0,0);anchor.userData.hinge=side;group.add(anchor)
+       const at=t=>hinge-side*t
+       for(const y of [5,13,48])board(at(20),y,0,40,2.2,3,bronze,0,0)
+       for(let j=0;j<=6;j++){
+        const t=1.2+j*6.24,px=at(t),top=54+11*Math.sin(j*pi/12)
+        board(px,(top+2)/2,0,j===0||j===6?2.3:1.35,top-2,1.7,deep,0,0)
+        dot(px,top,0,1.65,bronze,0)
+        if(j)tube([at(t-6.24),top-4-11*(Math.sin(j*pi/12)-Math.sin((j-1)*pi/12)),0],[px,top-4,0],1,bronze,0)
+       }
+       for(const y of [12,46])board(hinge,y,0,6,3,4,patina,0,0)
+       disc(at(36),30,0,3.3,bronze,3,0)
+       disc(at(36),30,0,1.65,light,4,0)
+       anchor=null
+      }
       p.moveTo(-42,57);p.quadraticCurveTo(-41,87,0,110);p.quadraticCurveTo(41,87,42,57)
       p.lineTo(42,122);p.lineTo(0,207);p.lineTo(-42,122);p.closePath()
       outline(p,x,0,0,25,rock,1.15)
@@ -1534,7 +2408,26 @@ function streetModel3(T,id,opt={}){
      for(let x=-w/2+15;x<w/2;x+=31)board(x,y,82,2,81,1,denim,0,0)
      for(const s of sides)for(let z=-150;z<80;z+=32)board(s*(w/2+.4),y,z,1,81,2,denim,0,0)
     }
-    word('BROOKLYN',0,531,87,36,paper,.89)
+    // Future furniture store. The wrapped shell advertises the tenant only.
+    const cobalt='#254e85',butter='#ffcf42'
+    rounded(0,535,87,274,71,6,4,cobalt,1.8)
+    const badge=new T.Shape()
+    badge.absellipse(0,0,121,31,0,2*pi,false)
+    add(new T.ShapeGeometry(badge,24).translate(0,535,91),butter)
+    // Broad slab letters stay legible between the crane and the hoist.
+    function letter(x,points,hole){
+     const contour=pts=>pts.map(([u,v])=>new T.Vector2(x+u,535+v))
+     const face=new T.Shape(contour(points))
+     if(hole)face.holes.push(new T.Path(contour(hole)))
+     add(new T.ShapeGeometry(face).translate(0,0,92),cobalt)
+    }
+    letter(-79,[[0,17],[26,17],[26,11],[20,11],[20,-11],[26,-11],[26,-17],[0,-17],[0,-11],[6,-11],[6,11],[0,11]])
+    letter(-46,[[0,17],[23,17],[31,14],[36,8],[37,0],[35,-9],[29,-15],[22,-17],[0,-17]],
+      [[14,9],[14,-9],[19,-9],[23,-6],[24,0],[23,6],[19,9]])
+    letter(-2,[[0,17],[33,17],[33,9],[13,9],[13,4],[29,4],[29,-4],[13,-4],[13,-9],[33,-9],[33,-17],[0,-17]])
+    letter(35,[[0,-17],[13,17],[32,17],[45,-17],[30,-17],[28,-11],[16,-11],[14,-17]],
+      [[18,-4],[26,-4],[22,9]])
+    word('FURNITURE',0,457,87,24,paper,.94,.72)
     // Braced scaffold and covered walkway behind the plywood line.
     for(let x=-270;x<=270;x+=90){
      for(const z of [110,183])bar([x,0,z],[x,137,z],3,steel,3,1)
@@ -1653,7 +2546,15 @@ function streetModel3(T,id,opt={}){
   }
   const home=id==='treehouse'
   const summer=id==='sycamore'
-  if(opt.grove){
+  if(opt.nestBranch){
+   // Local units are centimetres. Fork around the basket with a small leafy tip.
+   const bark='#cdb58b'
+   limb([[0,-59,0,12],[12,-44,-27,11],[22,-14,-49,9],[36,2,-86,8],[46,4,-123,6],[50,10,-161,4],[68,2,-191,1]],bark,1.55)
+   limb([[35,0,-84,6],[55,4,-106,5],[69,7,-133,3],[73,16,-150,1]],bark,1.35)
+   limb([[56,7,-174,2.5],[60,-3,-187,2],[58,-7,-202,.4]],bark,1.15)
+   oval(58,-6,-199,4,7,10,'#90a55d',1.25)
+   oval(72,5,-190,6,10,5,'#acba6a',1.25)
+  }else if(opt.grove){
    // A handful of rounded masses per distant crown, sharing the street palette.
    const bark='#977456'
    limb([[0,-5,0,16],[-3,69,3,12],[7,202,0,6]],bark,2)
@@ -1670,7 +2571,7 @@ function streetModel3(T,id,opt={}){
    // London plane and golden ginkgo. Draw in the round, with an uneven
    // ring of boughs at different heights and a second fork above each one.
    const golden=id==='ginkgo',bark=golden?'#ac8554':'#cdb58b'
-   const foliage=summer?['#718354','#93a563','#b3bd78']:golden?['#c49b49','#dfbc59','#edd174']:bright?['#678845','#95ad56','#b6c961']:['#929549','#b4b35b','#cac36e']
+   const foliage=summer?['#798c58','#98aa6b','#b0bc7a']:golden?['#c69d50','#e0bb60','#eed07b']:bright?['#678845','#95ad56','#b6c961']:['#929549','#b4b35b','#cac36e']
    const trunk=home?[[0,-4,0,26],[-5,40,1,19],[1,80,-3,16],[1,117,-26,13],[-4,149,-57,11],[4,224,-67,8],[4,313,-48,1]]:[[0,-3,0,17],[-3,47,1,14],[3,95,-3,12],[1,138,0,10],[10,187,4,7],[-1,231,0,4],[14,299,-5,1]]
    limb(trunk,bark)
    for(let i=0;i<6;i++){
@@ -1679,7 +2580,7 @@ function streetModel3(T,id,opt={}){
    }
    // Patches hug the tapered trunk. Break the edges so the pale bark
    // runs uninterrupted through the branch joints.
-   for(let i=0;i<23;i++){
+   for(let i=0;!opt.distant&&i<23;i++){
     const a=i*2.4,y=12+i*7.6
     const j=trunk.findIndex(v=>v[1]>y),lo=trunk[j-1],hi=trunk[j]
     const q=(y-lo[1])/(hi[1]-lo[1]),[x,,z,r]=lo.map((v,k)=>v+(hi[k]-v)*q)
@@ -1689,10 +2590,57 @@ function streetModel3(T,id,opt={}){
      add(new T.SphereGeometry(1,8,6).scale(size*.74,size*(1+.3*Math.sin(i+b)),size*.74).translate(x+Math.cos(u)*(r-1.7),y+(b-1)*size,z+Math.sin(u)*(r-1.7)),i%3?'#a58a66':'#b89c72',false)
     }
    }
+   // Wrap each stroke around the foliage. The shadow follows a curved
+   // latitude instead of cutting across individual triangle faces.
+   function streetTuft(x,y,z,w,h,d,seed){
+    const far=opt.distant,n=far?16:32,rows=far?8:12
+    const geo=new T.SphereGeometry(1,n,rows),v=geo.attributes.position
+    const shade=rows/4,light=rows*3/4
+    const sin=Math.sin,cos=Math.cos,phase=seed*2.399
+    const spread=1.08+.065*sin(phase),lean=.14*cos(seed)
+    function point(a,t,edge=0){
+     const u=cos(t),b=sin(t)
+     const lobe=.065*sin(3*a+phase+1.7*b)+.045*cos(5*a-2*b+seed)
+     const scallop=.046*cos(6*t+.9*sin(4*a+phase))+.015*sin(9*a+seed)
+     const r=u*(1+u*(lobe+scallop)+.045*b)
+     return [x+w*(lean*b+spread*r*cos(a))+edge*u*cos(a),
+      y+h*(b+.095*u*sin(2*a+phase)+.058*u*u*cos(5*a+seed)+.042*sin(6*t))+edge*b,
+      z+(d*spread*r+edge*u)*sin(a)]
+    }
+    for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
+     const a=2*Math.PI*(i%n)/n
+     const low=-.58+.105*cos(3*a+phase)+.064*sin(7*a+seed)
+     const high=.86+.18*cos(a-phase)+.09*sin(5*a+phase)
+     const t=j<shade?-Math.PI/2+(low+Math.PI/2)*j/shade:
+      j<light?low+(high-low)*(j-shade)/(light-shade):high+(Math.PI/2-high)*(j-light)/(rows-light)
+     v.setXYZ(j*(n+1)+i,...point(a,t))
+    }
+    // The rows run from the underside upward. Keep the visible faces outside.
+    const idx=geo.index.array
+    for(let i=0;i<idx.length;i+=3){
+     const row=Math.floor(Math.min(idx[i],idx[i+1],idx[i+2])/(n+1))
+     const color=foliage[row<shade?0:row<light?1:2],key=color+false
+     if(!batches.has(key))batches.set(key,{color,back:false,p:[]})
+     const arr=batches.get(key).p
+     for(let j=i;j<i+3;j++)arr.push(v.getX(idx[j]),v.getY(idx[j]),v.getZ(idx[j]))
+    }
+    if(!k){geo.dispose();return}
+    for(let i=0;i<v.count;i++){
+     const f=k*(1.52+.18*sin(v.getX(i)*.22+phase))
+     v.setXYZ(i,v.getX(i)+(v.getX(i)-x)*f/w,v.getY(i)+(v.getY(i)-y)*f/h,v.getZ(i)+(v.getZ(i)-z)*f/d)
+    }
+    add(geo,ink,true,foliage[1])
+    if(!far)for(let j=0;j<3;j++){
+     const a=phase+j*2.094,t=-.19+.3*sin(seed+4*j)
+     const pts=[[-.18,0],[-.1,.068],[0,.018],[.084,.092],[.16,.071]].map(([da,dt])=>V(...point(a+da,t+dt,.35)))
+     add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),8,.84*k,4,false),ink)
+    }
+   }
    function tuft(x,y,z,w,h,d,seed){
+    if(!home)return streetTuft(x,y,z,w,h,d,seed)
     // Distort the same sphere for the ink and fill. A rippled silhouette
     // and bands of olive shadow remain attached while orbiting the tree.
-    const geo=new T.SphereGeometry(1,summer?22:36,summer?14:22),v=geo.attributes.position
+    const geo=new T.SphereGeometry(1,opt.distant?14:summer?22:36,opt.distant?9:summer?14:22),v=geo.attributes.position
     const shades=[]
     for(let i=0;i<v.count;i++){
      const u=v.getX(i),t=v.getY(i),s=v.getZ(i)
@@ -1737,27 +2685,63 @@ function streetModel3(T,id,opt={}){
     }
     for(let i=0;i<10;i++)board(0,121,-36+11*i,151,6,10.8,i%3?honey:'#c48a58',0,.85)
     for(const s of [-1,1]){
-     for(const x of [s*71,s*51])board(x,139,64,4,33,4,cedar)
-     for(const z of [-33,15,39])board(s*71,139,z,4,33,4,cedar)
-     for(const y of [136,153]){
+     for(const x of [s*71,s*51])board(x,136,64,4,27,4,cedar)
+     for(const z of [-33,15,39])board(s*71,136,z,4,27,4,cedar)
+     for(const y of [134,147]){
       board(s*71,y,15,4,4,103,honey)
       board(s===1?61:-27,y,64,s===1?24:92,4,4,honey)
      }
     }
-    board(-5,139,64,4,33,4,cedar)
-    board(16,139,64,4,33,4,cedar)
+    board(-5,136,64,4,27,4,cedar)
+    board(16,136,64,4,27,4,cedar)
     // The ladder runs through a gap in the rail.
+    group.userData.rungs=[]
     for(const s of [-1,1])bar([33+s*13,1,83],[33+s*13,131,65],2.4,cedar,2.4,1.1)
-    for(let j=0;j<10;j++)board(33,9+j*12,82-j*1.65,28,3.6,5,honey)
+    for(let j=0;j<10;j++){
+     const y=j===9?122.5:9+j*12,z=82-j*1.65
+     board(33,y,z,28,3.6,5,honey)
+     group.userData.rungs.push([33,y+1.8,z])
+     if(j===9)group.userData.ladderTop=[33,y+1.8,z]
+    }
     // Cabin walls, siding, corner boards and both gables.
-    board(0,159,5,106,70,74,cedar)
+    // Reclaimed siding. Short runs expose the dark sheathing and studs.
+    const walnut='#744932',pine='#efc58e',oldPaint='#82a28b'
+    board(0,159,5,104,70,73,'#634739')
+    const facing=[honey,'#c68c5e','#e0aa74','#d69a67','#d79865','#edbb83','#c68a60']
     for(let i=0;i<7;i++){
-     const hue=[honey,'#e1aa76','#d69c65','#d29762'][i%4]
+     const y=129+10*i
      for(const s of [-1,1]){
-      board(0,129+i*10,5+s*38,107,9.75,3,hue,0,.65)
-      if(i)board(0,124+i*10,5+s*39.5,103,.65,.36,'#855336',0,0)
-      board(54*s,129+i*10,5,3,9.75,76,s===1?'#bd8058':'#ca9060',0,.7)
+      const gap=s>0&&i===2||s<0&&i===5
+      const z=5+s*38.5
+      if(gap){
+       board(-44,y,z,16,9.6,3,facing[i],0,.45)
+       board(21,y,z,64,9.6,3,facing[i],0,.45)
+       board(-21,y,z-s,4,10,2,'#966546',0,0)
+       bar([-36,y-2,z],[-31,y-3,z],1.45,facing[i],.15,.35)
+      }else board(0,y,z,107,9.65,3,facing[i],0,.47)
+      // A few broken grain lines and nail pairs, never an ink grid.
+      for(const x of [-46,46]){
+       board(x,y+1,z+1.6*s,1.15,1.3,.38,walnut,0,0)
+       const n=i*7+(s+1)*2
+       stroke([[x,y-2,z+1.64*s],[x*.91,y-2.3,z+1.64*s],[x*.91-Math.sign(x)*(2+n%9),y-2+Math.sin(n),z+1.64*s]],.35,i%2?pine:'#ab7048')
+      }
+      if(i===1){
+       board(54*s,y,-22,3,9.7,20,cedar,0,.5)
+       board(54*s,y,24,3,9.7,36,cedar,0,.5)
+      }else board(54*s,y,5,3,9.65,76,[cedar,'#bd8058','#cb9465','#b97e54'][i%4],0,.53)
      }
+    }
+    function patchBoard(x,y,z,w,h,angle,c){
+     shape(a=>new T.BoxGeometry(w+2*a,h+2*a,2+2*a).rotateZ(angle).translate(x,y,z),c,.65)
+     for(const side of [-1,1])board(x+side*(w/2-2)*Math.cos(angle),y+side*(w/2-2)*Math.sin(angle),z+Math.sign(z)*1.1,1.25,1.3,.6,walnut,0,0)
+    }
+    patchBoard(-29,147,46.5,31,5.5,-.14,oldPaint)
+    patchBoard(-29,180,-37,37,6,.17,pine)
+    patchBoard(-49,140,67,26,4,.18,'#f0c188')
+    for(let i=0;i<10;i++){
+     const y=i===9?122.5:9+i*12,z=84.6-i*1.65
+     if(i%3!==0)board(31+i%5,y+.35,z,5+i%4,.85,.45,pine,0,0)
+     for(const x of [22,44])board(x,y,z,1.3,1.2,.45,walnut,0,0)
     }
     const gable=new T.Shape()
     gable.moveTo(-55,193);gable.lineTo(55,193);gable.lineTo(-6,234);gable.closePath()
@@ -1771,12 +2755,16 @@ function streetModel3(T,id,opt={}){
       plank(-6+s*t*Math.cos(angle),236+s*t*Math.sin(angle),5,16.5,6,105,i%2?'#ac5141':'#bc6049')
      }
      for(const z of [-48,58])plank(-6+s*40*Math.cos(angle),235+s*40*Math.sin(angle),z,82,7,4,ivory)
-     // Side windows with deep sills.
-     board(56*s,161,6,4,31,31,ivory)
-     board(59*s,161,6,2,25,25,glass)
-     board(61*s,161,6,2,2,26,ivory,0,.65)
-     board(61*s,161,6,2,26,2,ivory,0,.65)
-     board(59*s,144,6,11,4,37,ivory)
+     // Unequal salvaged sashes on the two flanks.
+     for(const j of [-1,1]){
+      const z=5+16*j,y=162+j*1.6,h=j<0?29:35,c=j<0?oldPaint:ivory
+      board(56*s,y,z,4,h,24,c,0,.9)
+      board(58.5*s,y,z,2,h-5,19,glass,0,.65)
+      board(60*s,y-1,z,1.6,1.7,20,c,0,.35)
+      if(j>0)board(60*s,y,z,1.6,h-4,1.6,c,0,.38)
+      board(59*s,y-h/2,z,10,3.2,28,pine,0,.7)
+      for(const v of [-5,-1])stroke([[60*s,y+4,z+v],[60*s,y+9,z+v+3]],.65,ivory)
+     }
     }
     board(-6,237,5,9,6,110,red)
     // Round portholes and a hand-painted smile on the door.
@@ -1793,12 +2781,51 @@ function streetModel3(T,id,opt={}){
     for(const x of [20,26])oval(x,165,52.3,.85,1.6,.7,ink,0)
     stroke([[18,162,52.5],[20,159,52.5],[24,158,52.5],[27,160,52.5],[28,162,52.5]],1.2)
     oval(33,147,52,2.3,2.3,2,sun)
-    for(let i=0;i<3;i++)board(-5,203+5*i,46,16-i*3,1.4,1,ink,0,0)
+    // An attic light set into the gable and a patched pennant.
+    for(const s of [-1,1]){
+     const z=5+s*40.5
+     board(-5,205,z,24,15,2,ivory,0,.9)
+     board(-5,205,z+s*1.5,20,11,1,'#84a9aa',0,.45)
+     board(-5,205,z+s*2.6,2,12,1,ivory,0,.45)
+     board(-5,197,z+s*2,28,2.6,4,cedar,0,.55)
+     stroke([[-33,172,5+s*46],[-28,178,5+s*46]],.75,ivory)
+    }
+    for(const x of [11,18,26,34])board(x,137,50.6,.62,13,.4,'#3b635b',0,0)
+    patchBoard(20,130,51.8,23,3.6,.045,oldPaint)
+    for(const x of [-65,-32,9,57])for(const y of [134,147])
+     board(x,y,66.25,1.35,1.35,.8,walnut,0,0)
+    // The sun catches the worn top edges. Dark fasteners stay at the joints.
+    for(const side of [-1,1]){
+     oval(44*side,114,70.5,1.95,1.95,.86,walnut,.36)
+     oval(44*side-.25,114.4,71.32,.78,.73,.21,'#c6b598',0)
+     board(side*54,188,44,5.6,5,3.6,oldPaint,0,.6)
+     board(side*54,135,44,5.7,7,3.6,oldPaint,0,.6)
+     board(side*55.5,141,0,1.7,4,31,oldPaint,0,.45)
+     for(const z of [-10,10])board(side*56.9,141,z,.9,1.5,1.5,walnut,0,0)
+     for(const z of [-11,21]){
+      board(side*60,160,z,2,2.1,4,walnut,0,.3)
+      board(side*61,160.4,z,1,1.2,2.3,'#e7b96f',0,0)
+     }
+    }
+    for(const y of [137,175]){
+     board(11,y,51,7,2.45,1.7,'#604333',0,.36)
+     oval(13,y,52,.65,.63,.38,pine,0)
+    }
+    board(-23,151.2,49,38,3,7,cedar,0,.65)
+    board(-23,152,52.6,36,1,.65,pine,0,0)
+    stroke([[-66,148.4,66.4],[-49,148,66.4],[-40,148.3,66.4]],.52,pine)
+    stroke([[-24,146,66.4],[-17,146.3,66.4],[-11,146,66.4]],.38,walnut)
+    stroke([[-62,121,68],[-46,121.6,68],[-38,121,68]],.5,pine)
+    stroke([[4,120,68],[12,120.5,68],[18,120,68]],.45,walnut)
     // A little pennant visible above the roof from either side.
     bar([-6,237,32],[-6,273,32],1.4,cedar,1.4,.8)
     const flag=new T.Shape()
-    flag.moveTo(-5,272);flag.lineTo(30,262);flag.lineTo(-5,255);flag.closePath()
+    flag.moveTo(-5,272);flag.lineTo(29,265);flag.lineTo(20,261);flag.lineTo(27,258);flag.lineTo(-5,255);flag.closePath()
     outline(flag,0,0,32,1.6,sun,1.2)
+    for(const z of [30.8,33.2]){
+     board(1,263.5,z,2.1,13,.6,ivory,0,0)
+     for(const y of [259,263,267])board(4,y,z,1.2,2,.5,walnut,0,0)
+    }
    }else if(summer){
     // Narrow street pits need a compact crown, with space beneath the lowest branches.
     for(let i=0;i<7;i++){
@@ -1857,7 +2884,7 @@ function streetModel3(T,id,opt={}){
      const r=Math.sqrt(1-(u/52)**2-(v/56)**2)
      wave.push(V(78*x+54*x*r-z*u,y+v,72*z+51*z*r+x*u))
     }
-    add(new T.TubeGeometry(new T.CatmullRomCurve3(wave),24,1.44*k,8,false),ink)
+    add(new T.TubeGeometry(new T.CatmullRomCurve3(wave),opt.distant?8:24,1.44*k,opt.distant?4:8,false),ink)
    }
    oval(-9,287,3,65,55,64,tone,2.9)
   }
@@ -1868,7 +2895,7 @@ function streetModel3(T,id,opt={}){
    stroke([[-5,69,18.3],[0,75,18.3],[5,69,18.3]],1.3)
    stroke([[0,74,18.3],[0,63,18.3]],1.3)
   }
-  const a=home?{w:270,h:345}:streetKit.defs[id]
+  const a=home||opt.nestBranch?{w:270,h:345}:streetKit.defs[id]
   group.scale.set(a.w/270,a.h/345,a.w/270)
  }
  for(const {p,color,back,runs,curves,anchor:joint} of batches.values()){

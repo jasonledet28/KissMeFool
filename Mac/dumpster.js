@@ -14,20 +14,62 @@ function dumpsterDive(){
   const m=mesh(root,cube,color,x,y,z);m.scale.set(w,h,d);return m
  }
  function panel(draw){
-  const c=document.createElement('canvas');c.width=512;c.height=220
+  const c=document.createElement('canvas');c.width=c.height=512
   const g=c.getContext('2d');g.lineJoin=g.lineCap='round';draw(g)
   return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,alphaTest:.1,side:T.DoubleSide})
  }
+ // One civic seal on every bin. Preserve the city lettering around a winged,
+ // slightly smelly trash can. The inspection clone shares the same texture.
+ function sanitationSeal(g){
+  g.translate(256,256)
+  function disk(x,y,r,fill,line=0){
+   g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=fill;g.fill()
+   if(line){g.strokeStyle=ink;g.lineWidth=line;g.stroke()}
+  }
+  function draw(d,fill=paper,width=8,stroke=ink){
+   const path=new Path2D(d)
+   if(fill){g.fillStyle=fill;g.fill(path)}
+   g.strokeStyle=stroke;g.lineWidth=width;g.stroke(path)
+  }
+  disk(0,0,246,paper,11)
+  disk(0,0,179,'#27654e',7)
+  g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle'
+  function arc(text,size,span,side){
+   g.font='900 '+size+'px Nunito, sans-serif'
+   const widths=Array.from(text,ch=>g.measureText(ch).width+2)
+   const step=span/widths.reduce((a,b)=>a+b,0)
+   let a=-span/2
+   for(let i=0;i<text.length;i++){
+    const delta=step*widths[i]
+    g.save();g.rotate(side*(a+delta/2));g.fillText(text[i],0,-side*212);g.restore()
+    a+=delta
+   }
+  }
+  arc('NEW YORK CITY',44,1.99,1)
+  arc('DEPARTMENT OF SANITATION',36,2.83,-1)
+  for(const s of [-1,1]){
+   g.save();g.scale(s,1)
+   disk(209,-39,8,ink)
+   draw('M48 8 Q96 -39 158 -38 Q152 3 117 14 Q110 39 83 42 Q78 60 54 65 Z')
+   draw('M77 23 Q93 10 117 6 M72 42 L88 34',null,5)
+   draw('M46 -15 Q77 -59 113 -52 L165 -48 Q160 -23 126 -17 L57 12 Z')
+   draw('M39 -36 Q67 -85 98 -72 Q132 -59 171 -67 Q164 -29 106 -38 L61 -17 Z')
+   g.restore()
+  }
+  draw('M-70 -12 L-55 112 Q0 124 55 112 L70 -12Z',paper,10)
+  draw('M-35 9 L-29 88 M0 9V92 M35 9L29 88',null,9)
+  g.save();g.rotate(-.13)
+  draw('M-25 -41V-60H25V-41',null,12)
+  draw('M-80 -12L-72 -36Q-3 -47 72 -36L80 -12Z',paper,9)
+  g.restore()
+  draw('M-12 -83 C-40 -106 -4 -109 -18 -134 M18 -82 C2 -95 31 -101 21 -121',null,10,paper)
+ }
+ const label=panel(sanitationSeal)
  function build(site){
-  const b=new T.Group(),color=site.color
+  const b=new T.Group(),color='#39705a'
   const wheels=[]
   b.name=site.tag+' dumpster'
   const dark='#363735',inner='#45453b'
-  const label=panel(g=>{
-   const p=new Path2D('M10 13 L500 7 L491 207 L21 211 Z')
-   g.fillStyle=paper;g.fill(p);g.strokeStyle=ink;g.lineWidth=17;g.stroke(p)
-   g.fillStyle=ink;g.textAlign='center';g.font='1000 103px Nunito, sans-serif';g.fillText(site.tag,256,145,439)
-  })
   slab(b,ink,0,.21,0,1.85,.1,1.04)
   for(const s of [-1,1]){
    slab(b,inner,0,.69,s*.5,1.87,.92,.065)
@@ -39,7 +81,7 @@ function dumpsterDive(){
    slab(b,ink,s*.99,.91,0,.08,.105,.47)
    slab(b,color,s*1.025,.925,0,.03,.055,.43)
    const sign=mesh(b,plane,label,0,.695,s*.557)
-   sign.scale.set(1.15,.49,1);sign.rotation.y=s<0?Math.PI:0
+   sign.scale.set(.735,.735,1);sign.rotation.y=s<0?Math.PI:0
    for(const t of [-1,1]){
     slab(b,ink,s*.922,.68,t*.536,.061,.94,.058)
     slab(b,ink,s*.747,.68,t*.555,.045,.82,.025)
@@ -77,8 +119,8 @@ function dumpsterDive(){
    const shade=site.shade
    if(shade){
     const geo=shade.geometry,pos=geo.attributes.position
-    shade.position.set(X,y,Z);shade.rotation.y=a
-    for(let i=0;i<pos.count;i++)pos.setY(i,lift(pos.getX(i),pos.getZ(i))+.008)
+    shade.position.set(X,y,Z);shade.rotation.y=a;shade.scale.setScalar(k)
+    for(let i=0;i<pos.count;i++)pos.setY(i,lift(pos.getX(i),pos.getZ(i))+.008/k)
     pos.needsUpdate=true;geo.computeBoundingSphere()
    }
   }
@@ -150,7 +192,8 @@ function dumpsterDive(){
    if(!inspectionPaint.has(m))inspectionPaint.set(m,new T.MeshBasicMaterial({color:m.color,map:m.map,side:T.DoubleSide,alphaTest:m.alphaTest}))
    o.material=inspectionPaint.get(m)
   })
-  bin.position.set(0,0,0);bin.rotation.y=0;bin.visible=true;view.add(bin)
+  // The lid, cheese targets and reaching laces share model-space coordinates.
+  bin.position.set(0,0,0);bin.rotation.y=0;bin.scale.setScalar(1);bin.visible=true;view.add(bin)
   const steam=bin.getObjectByName('Scent')
   const slot=(site.index*5+1)%8,items=[]
   let opening=null,grab=null,W,H,unit,now=0,last=performance.now()

@@ -35,26 +35,26 @@ const shoeStick=(()=>{
  #shoeStick[data-art=C] .cap{fill:#ffd242;fill-opacity:.84;stroke:#241d18;stroke-opacity:.65}
  html.stickMode .previewDock{bottom:var(--ui-bottom)!important}
  html.stickMode .previewExit{font-size:11px!important;padding:7px 9px!important}
- html.stickMode .previewDock :is(#gameToolsButton,#tasksBtn){width:34px}
+ html.stickMode .previewDock :is(#gameToolsButton,#tasksBtn,.devicePreview){width:34px}
  html.stickMode .previewDock #gameToolsButton svg{width:20px}
  @media(max-width:470px){html.stickMode .previewDock{left:calc(50% + 25px)!important}}
  @media(max-width:410px){
   html.stickMode .previewDock{gap:4px!important}
-  html.stickMode .previewDock :is(#gameToolsButton,#tasksBtn){width:30px}
+  html.stickMode .previewDock :is(#gameToolsButton,#tasksBtn,.devicePreview){width:30px}
   html.stickMode .previewExit{padding-inline:5px!important}
  }
  @media(max-width:520px){html.stickMode .previewDock{bottom:calc(150px + var(--ui-bottom))!important;left:50%!important}}
- @media(max-height:420px) and (min-width:521px){
+ @media(max-height:420px) and (min-width:521px) and (max-width:799px){
   html.stickMode body:not(.opening):not(.lending):not(.bloomRace):not(:has(#introBox[style*="display: block"],#mHud[style*="display: block"])) .previewDock{bottom:auto!important;top:var(--ui-top)}
  }
  #shoeStick[data-art=C] .smile{display:block;fill:none;stroke:#241d18;stroke-width:3;stroke-opacity:.9}
  @media(max-width:600px){
-  html.stickMode #introBox{top:172px!important;width:var(--ui-width)!important;min-width:0;padding:14px 21px 26px!important}
+  html.stickMode #introBox{width:var(--ui-width)!important;min-width:0;padding:14px 21px 26px!important}
  }
  @media(max-height:520px){
-  html.stickMode #introBox{top:var(--ui-top)!important;width:min(430px,calc(100vw - 332px))!important;padding:10px 22px 22px!important}
+  html.stickMode #introBox{width:min(430px,calc(100vw - 332px))!important;padding:10px 22px 22px!important}
  }
- html.stickMode body.opening #introBox{top:var(--ui-top)!important;width:min(480px,var(--ui-width))!important}
+ html.stickMode body.opening #introBox{width:min(480px,var(--ui-width))!important}
  `
  document.head.appendChild(style)
  document.querySelector('#ui div').appendChild(pad)
@@ -95,6 +95,6 @@ const shoeStick=(()=>{
   pad.dataset.art=value==='auto'?'B':value
   root.classList.toggle('stickMode',active)
  }
- choose('auto')
- return {hint,choose,release,digital,weight:k=>pointer===null||digital.has(k)?1:Math.abs(k==='L'||k==='R'?dx:dy)}
+ choose('B')
+ return {hint,choose,release,digital,get art(){return pad.dataset.art},weight:k=>pointer===null||digital.has(k)?1:Math.abs(k==='L'||k==='R'?dx:dy)}
 })()

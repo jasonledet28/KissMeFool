@@ -1,0 +1,235 @@
+// Keep each match on its own physical table, including editor-placed copies.
+globalThis.parkChess=(()=>{
+  const rules=globalThis.parkChessRules,tables=new Set(),pieces=new Map();
+  const V=(...xyz)=>new THREE.Vector3(...xyz);
+  const local=i=>V((3.5-(i>>3))*7.5,50.1,(i%8-3.5)*7.5);
+  const ray=new THREE.Raycaster();
+  let seat=null,blend=0,leaving=false,move=null,wait=0,selected=-1,options=[];
+  const ui=document.createElement('div');
+  ui.id='chessSeat';ui.className='tableView';ui.hidden=true;
+  ui.innerHTML=`<style>
+  body.atTable :is(#watchTask,#ui,#where,#tasksBtn,#bubble,#count,#prompt,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn,#mapBox,#homeBtn){display:none!important}
+  .tableView{position:fixed;inset:0;z-index:10100;touch-action:none;user-select:none;cursor:pointer;font:900 clamp(14px,2.2vh,21px) Nunito,sans-serif}
+  .tableView button{border:0;padding:0;cursor:pointer;background:none;color:inherit;font:inherit}
+  .tableView{--control:clamp(44px,7vh,64px);--paper:#fcfaf4;--ink:#241f1b}
+  .tableView .restart,.tableView .turn,.tableView .leave{position:absolute;top:var(--ui-top,40px);height:var(--control);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .tableView .restart{left:var(--ui-side,40px);gap:.5em}
+  .tableView .leave{right:var(--ui-side,40px)}
+  .tableView :is(.restart,.leave) svg{width:var(--control);height:var(--control)}
+  .tableView .turn{left:50%;transform:translateX(-50%);pointer-events:none}
+  .tableView :is(.turn,.restart) span{display:flex;align-items:center;justify-content:center;height:78%;border-radius:.7em;background:var(--ink);color:var(--paper);padding:0 1em;line-height:1}
+  .tableView :is(.restart,.leave):active{transform:scale(.95)}
+  @media(max-width:540px){.tableView .restart span{display:none}}
+  .tableView .choices{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:22px;background:#fff6da;border:4px solid #26211c;white-space:nowrap}
+  .tableView .choices button{margin:7px;border-radius:12px;background:#ecbb57}
+  .tableView canvas{display:block;width:clamp(44px,10vh,74px);height:auto;position:static}
+  </style>
+  <button class="restart" aria-label="Restart chess game">
+    <span>Restart</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6"/>
+      <path d="M15 18 C20 10 33 12 35 22 C37 32 26 39 17 33" fill="none" stroke="#2a2118" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M12 13 L12 22 L21 20 Z" fill="#2a2118" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="turn"><span role="status"></span></div>
+  <div class="choices" hidden></div>
+  <button class="leave" aria-label="Leave chess table">${document.getElementById('mapClose').innerHTML}</button>`;
+  document.body.appendChild(ui);
+  const turn=ui.querySelector('[role=status]'),choices=ui.querySelector('.choices');
+  ui.querySelector('.restart').onclick=()=>{
+    if(!seat||leaving)return;
+    move=null;wait=0;selected=-1;options=[];
+    choices.hidden=true;choices.replaceChildren();
+    if(seat.domino)return seat.domino.restart();
+    seat.game=rules.start();seat.last=null;
+    paint();
+  };
+  function clearInput(){
+    inp.F=inp.B=inp.L=inp.R=inp.J=false;tiltKey=0;shoeStick.digital.clear();shoeStick.release();jumpSources.clear();
+  }
+  function artwork(code){
+    if(!pieces.has(code)){
+      const c=document.createElement('canvas');c.width=128;c.height=144;
+      drawParkChessPiece(c.getContext('2d'),code);
+      pieces.set(code,new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));
+    }
+    return pieces.get(code);
+  }
+  function setup(t){
+    const c=document.createElement('canvas');c.width=c.height=1088;
+    t.ctx=c.getContext('2d');t.map=new THREE.CanvasTexture(c);
+    t.root=new THREE.Group();t.model.add(t.root);
+    t.board=new THREE.Mesh(new THREE.PlaneGeometry(68,68),new THREE.MeshBasicMaterial({map:t.map}));
+    t.board.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)));
+    t.board.position.y=49.88;t.root.add(t.board);
+    if(t.isDomino){t.domino=dominoTable(t,turn);t.domino.restart();return}
+    t.men=Array.from({length:32},()=>{
+      const m=new THREE.Sprite(artwork('P'));m.scale.set(6.3,7.09,1);m.center.set(.5,.18);
+      t.root.add(m);return m;
+    });
+    t.game=rules.start();
+  }
+  function paint(){
+    const {game,ctx:c,map,men,last}=seat,ink='#29231f',gold='#ffcc43';
+    const status=rules.status(game),white=game.turn==='w';
+    seat.over=['checkmate','draw','stalemate'].includes(status);
+    turn.textContent=status==='checkmate'?(white?'Checkmate!':'You win!'):seat.over?(status==='draw'?'Draw':'Stalemate'):
+      (status==='check'?'Check · ':'')+(white?'Your move':'Their move');
+    c.fillStyle=ink;c.fillRect(0,0,1088,1088);
+    c.fillStyle='#c78b54';c.fillRect(6,6,1076,1076);
+    c.fillStyle='#edb979';c.fillRect(7,7,1074,9);
+    c.fillStyle=ink;c.fillRect(58,58,972,972);
+    c.textAlign='center';c.textBaseline='middle';c.font='900 29px Nunito,sans-serif';
+    for(let i=0;i<8;i++){
+      c.fillText('ABCDEFGH'[i],124+120*i,1055);
+      c.fillText(8-i,32,124+120*i);
+    }
+    let n=0;
+    men.forEach(m=>m.visible=false);
+    for(let i=0;i<64;i++){
+      const p=game.board[i],row=i>>3,col=i%8,x=64+120*col,y=64+120*row;
+      c.fillStyle=(row+col)%2?'#477166':'#f7e5bb';c.fillRect(x,y,120,120);
+      if(last&&(i===last.from||i===last.to)){c.fillStyle='#ffcb435c';c.fillRect(x,y,120,120)}
+      if(i===selected){c.fillStyle=gold;c.fillRect(x,y,120,120)}
+      if(p){
+        const m=men[n++];m.visible=true;m.material=artwork(p);m.position.copy(local(i));m.userData.square=i;
+        c.fillStyle='#281e184a';c.beginPath();c.ellipse(x+62,y+70,44,18,-.04,0,Math.PI*2);c.fill();
+      }
+      if(options.some(o=>o.to===i)){
+        c.strokeStyle=ink;c.lineWidth=6;c.fillStyle=gold;
+        if(p){
+          c.strokeRect(x+6,y+6,108,108);c.strokeStyle=gold;c.lineWidth=10;c.strokeRect(x+13,y+13,94,94);
+        }else{c.beginPath();c.arc(x+60,y+60,18,0,Math.PI*2);c.fill();c.stroke()}
+      }
+    }
+    map.needsUpdate=true;
+  }
+  function travel(m){
+    const man=seat.men.find(o=>o.visible&&o.userData.square===m.from);
+    move={m,man,t:0};selected=-1;options=[];choices.hidden=true;
+  }
+  function pick(i){
+    const matches=options.filter(o=>o.to===i);
+    if(matches.length>1){
+      choices.replaceChildren();choices.hidden=false;
+      for(const m of matches){
+        const b=document.createElement('button'),c=document.createElement('canvas');
+        c.width=128;c.height=144;drawParkChessPiece(c.getContext('2d'),m.promotion.toUpperCase());
+        b.ariaLabel=({q:'Queen',n:'Knight',b:'Bishop',r:'Rook'})[m.promotion];
+        b.append(c);b.onclick=()=>travel(m);choices.append(b);
+      }
+    }else if(matches.length)travel(matches[0]);
+    else{
+      selected=selected!==i&&/[A-Z]/.test(seat.game.board[i]||'')?i:-1;
+      options=rules.moves(seat.game).filter(m=>m.from===selected);paint();
+    }
+  }
+  ui.addEventListener('pointerdown',e=>{
+    e.stopPropagation();
+    if(e.target.closest('button')||!seat||seat.over||move||blend<1||leaving||(!seat.domino&&seat.game.turn!=='w'))return;
+    if(!choices.hidden){choices.hidden=true;return}
+    ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},cam);
+    const hit=ray.intersectObject(seat.board)[0];
+    if(!hit)return;
+    if(seat.domino)return seat.domino.tap(hit.uv.x*1088,(1-hit.uv.y)*1088);
+    const col=Math.floor((hit.uv.x*68-4)/7.5),row=Math.floor(((1-hit.uv.y)*68-4)/7.5);
+    // A tall crown can extend above its tile. Prefer the actual ink under
+    // the finger, but never steal a tap on a highlighted destination.
+    const square=row*8+col;
+    if(!options.some(o=>o.to===square)){
+      for(const {object,uv} of ray.intersectObjects(seat.men.filter(m=>m.visible))){
+        const img=object.material.map.image;
+        if(img.getContext('2d').getImageData(uv.x*128,(1-uv.y)*144,1,1).data[3]>90){
+          pick(object.userData.square);return;
+        }
+      }
+    }
+    if(col>=0&&col<8&&row>=0&&row<8)pick(square);
+  });
+  function leave(){leaving=true;choices.hidden=true}
+  ui.querySelector('.leave').onclick=leave;
+  addEventListener('keydown',e=>{
+    if(!seat)return;
+    if(e.key==='Escape')leave();
+    if(e.key!=='Tab'&&e.key!=='Enter'){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  function sit(t){
+    if(seat)return;
+    seat=t;t.width=0;leaving=false;blend=0;move=null;selected=-1;options=[];wait=.62;
+    clearInput();bubbleEl.style.display='none';talkNear=null;
+    t.feet=SHOES.map(({card,shadow})=>({origin:card.position.clone(),shadow:shadow.visible}));
+    t.start=cam.clone();t.showShoes=shoeRoot.visible;
+    t.aim=cam.getWorldDirection(V()).multiplyScalar(cam.position.distanceTo(t.model.getWorldPosition(V()))).add(cam.position);
+    if(!t.root)setup(t);
+    t.root.visible=true;
+    const idle=t.domino?['Idle dominoes']:['Idle chess -1','Idle chess 1'];
+    t.hidden=[...idle,'Move -1','Move 1','Near player'].map(name=>t.model.getObjectByName(name));
+    const name=t.domino?'dominoes':'chess';
+    ui.querySelector('.restart').setAttribute('aria-label','Restart '+name+' game');
+    ui.querySelector('.leave').setAttribute('aria-label','Leave '+name+' table');
+    for(const part of t.hidden)part.visible=false;
+    document.body.classList.add('atTable');ui.hidden=false;
+    if(t.domino)t.domino.resume();else paint();
+  }
+  function frame(dt){
+    const t=seat;
+    blend=clamp(blend+dt*(leaving?-2:1.26),0,1);
+    const f=THREE.MathUtils.smoothstep(blend,.17,1),short=cam.aspect<=1.5;
+    const dist=Math.max(short?123:108,112/cam.aspect);
+    const point=(x,y,z)=>t.model.localToWorld(V(x,y,z));
+    cam.position.lerpVectors(t.start.position,point(-4-dist*.47,50+dist*.883,0),f);
+    cam.position.y+=.38*Math.sin(f*Math.PI);
+    // Keep the horizon level and the board centred during the seat change.
+    cam.lookAt(t.aim.clone().lerp(point(-4,50,0),f));
+    if(f===0)cam.quaternion.copy(t.start.quaternion);
+    cam.fov=t.start.fov+(37-t.start.fov)*f;
+    // Reserve only the space missing above the far rank. Keep the near
+    // edge in place and use the same projection for taps and rendering.
+    if(t.width!==innerWidth||t.height!==innerHeight){
+      t.width=innerWidth;t.height=innerHeight;
+      t.header=turn.parentElement.getBoundingClientRect().bottom+5;
+    }
+    const inset=f*Math.max(0,(t.header-innerHeight*(short?.122:.078))/(short?.878:.922));
+    if(inset>0){
+      const h=innerHeight-inset;
+      cam.setViewOffset(h*cam.aspect,h,-inset*cam.aspect/2,-inset,innerWidth,innerHeight);
+    }else cam.clearViewOffset();
+    cam.updateMatrixWorld();
+    // The shoes hop onto the vacated bench as the camera settles above it.
+    SHOES.forEach(({card,shadow},i)=>{
+      const k=THREE.MathUtils.smoothstep(blend,.015+i*.06,.49+i*.06);
+      card.position.lerpVectors(t.feet[i].origin,point(-47,29,i?11:-11),k);
+      card.position.y+=Math.sin(Math.PI*k)*.34;
+      shadow.visible=t.feet[i].shadow&&k===0;
+    });
+    shoeRoot.visible=t.showShoes&&blend<.83;
+    const reply=t.domino?t.domino.reply():move&&t.game.turn==='b'?move:null;
+    t.group.userData.playTurn(0,reply);
+    if(leaving&&blend===0){
+      t.root.visible=false;for(const part of t.hidden)part.visible=true;
+      shoeRoot.visible=t.showShoes;ui.hidden=true;document.body.classList.remove('atTable');
+      clearInput();seat=null;return;
+    }
+    if(blend<1||leaving||t.over)return;
+    if(t.domino)return t.domino.frame(dt);
+    if(move){
+      const {m,man}=move;
+      move.t=Math.min(1,move.t+dt/(reply?.62:.28));
+      const a=reply?clamp((move.t-.24)/.52,0,1):move.t;
+      man.position.lerpVectors(local(m.from),local(m.to),a*a*(3-2*a));man.position.y+=3.2*Math.sin(a*Math.PI);
+      if(move.t===1){t.game=rules.play(t.game,m);t.last=m;move=null;wait=.58;paint()}
+    }else if(t.game.turn==='b'&&(wait-=dt)<=0)travel(rules.choose(t.game));
+  }
+  function cue(){
+    if(seat||!P.grounded||INTERIOR.on||globalThis.WARDROBE?.ride||globalThis.INTRO?.hold||mapBox.classList.contains('big'))return;
+    let best,distance=2.85;
+    for(const t of tables){
+      if(!t.group.parent||!t.group.visible||t.group.userData.editHidden)continue;
+      const center=t.model.getWorldPosition(V()),d=Math.hypot(P.x-center.x,P.z-center.z);
+      if(d<distance){distance=d;best=t}
+    }
+    if(best)return {key:'parkChess',obj:best.model,off:1.25,onSelect:()=>sit(best)};
+  }
+  return {register(group,model,isDomino){tables.add({group,model,isDomino})},cue,frame,get active(){return !!seat}};
+})();

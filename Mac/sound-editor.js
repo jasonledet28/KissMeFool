@@ -1,10 +1,11 @@
 
 const soundStudio=(()=>{
  /*SOUND_SHARED*/
- let tab='music',selectedClip='venue',serial=0,busy=false,db
+ let tab='music',selectedClip='bounceIntro',serial=0,busy=false,db
  const names={music:'Music',effects:'Sound effects',ui:'UI'}
  const all=()=>[...Object.entries(stockAudio).map(([id,f])=>({id,name:f.name})),...(project.sound?.files||[])]
- const init=()=>project.sound??={files:[],routes:{}}
+ upgradeExpress(project.sound)
+ const init=()=>project.sound??={files:[],routes:{},expressVersion:1}
  async function storage(id,value){
   if(!db)db=await new Promise((resolve,reject)=>{
    const r=indexedDB.open('scribble-audio',1)
@@ -41,6 +42,7 @@ const soundStudio=(()=>{
   const mix=p.sound,files=p.audioFiles
   delete p.audioFiles
   if(!mix)return
+  upgradeExpress(mix)
   const ids=new Map(),percent=n=>Number.isInteger(n)&&n>=0&&n<=100
   if(!Array.isArray(mix.files)||!mix.routes||Array.isArray(mix.routes)||typeof mix.routes!=='object')throw Error()
   for(const g in names)if(mix[g]!=null&&!percent(mix[g]))throw Error()
@@ -126,7 +128,7 @@ const soundStudio=(()=>{
  function drawStudio(){
   const files=all(),mix=project.sound,group=cues[tab],master=mix?.[tab]??100
   if(!files.some(f=>f.id===selectedClip))selectedClip=files[0].id
-  const inherited=k=>tab==='music'&&!['brooklyn','streetShow','opening'].includes(k)?'Use background':tab==='ui'&&k!=='button'?'Use button sound':'None'
+  const inherited=k=>tab==='music'&&!['intro','brooklyn','streetShow','opening'].includes(k)?'Use background':tab==='ui'&&k!=='button'?'Use button sound':'None'
   const slider=(k,label,v)=>`<div class=sndGain><input type=range aria-label="${label} volume" min=0 max=100 value="${v}" data-volume="${k}"><output>${v}%</output></div>`
   const rows=Object.entries(group).map(([k,label])=>{
    const r=cue(mix,k)
@@ -145,7 +147,7 @@ const soundStudio=(()=>{
     <p>Imported clips are stored locally. Use Project → Scene backup to take them with you.</p></div>
    <div class="card sndMix"><div class=sndTabs>${Object.entries(names).map(([k,n])=>`<button data-bank="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div>
     <div class="line sndMaster"><h2>${names[tab]} volume</h2>${slider('master',names[tab],master)}</div>
-    <p>${tab==='music'?'Brooklyn loops by default. A room takes priority over Indoors, then After dark, then Brooklyn. Performances pause the background.':tab==='ui'?'Button tap is the default for UI actions. Choose a different clip for any control, or mute it to keep it silent.':'Clips play once per action. Use short sounds for frequent actions like jumping.'}</p>
+    <p>${tab==='music'?'Brooklyn Bounce times the title. Brooklyn Bounce (2) rotates with Bounce (1) and Brooklyn Afternoon (1). Notoriously R (3) starts as the Royal Express pulls in and continues on board. A room takes priority over Indoors, then After dark, then Brooklyn. Performances pause the background.':tab==='ui'?'Choose a clip for each action, or choose Use button sound to share the main tap.':'Sneaker steps cycles through four takes during play. Preview plays the first take.'}</p>
     ${rows}<div class=line><small>▶ previews the assigned clip at game volume.</small><button id=soundReset>Reset ${tab==='ui'?'UI':names[tab].toLowerCase()}</button></div>
    </div></div>`
   const desk=get('soundDesk')

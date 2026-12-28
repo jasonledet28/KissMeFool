@@ -31,7 +31,7 @@ window.selectInk=(index,character)=>{
  const file=decodeURIComponent(location.pathname.split('/').pop())
  if(file==='Park.html')return
  const load=(src,after)=>{const el=document.createElement('script');el.src=src;if(after)el.onload=after;document.body.appendChild(el)}
- if(file==='Animation-Lab.html')load('three.min.js',()=>load('editor.js',()=>load('navigation.js')))
+ if(file==='Animation-Lab.html')load('editor.js',()=>load('navigation.js'))
  else if(file==='Character Parts.html'){
   load('navigation.js')
   let previous=''

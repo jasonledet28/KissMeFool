@@ -1,8 +1,38 @@
 // Retain logical objects across mesh batching. Only store overrides on save.
 const editableObjects=new Map()
+// The HUD owns its canvas. Collect visible additions only when it rebuilds.
+window.hudScenery=()=>{
+ const scenery=[]
+ for(const {o,hidden,parcel} of editableObjects.values()){
+  if(hidden||o.deleted)continue
+  if(o.layer==='Ground')scenery.push({...o,color:groundStyles[o.finish]?.color||'#d7d1c4'})
+  else if(o.layer==='Trees'||(o.layer==='Buildings'&&(!parcel||o.kind==='meetingHome')))scenery.push(o)
+ }
+ return scenery
+}
+// Resolve the first lesson against the edited, graded fence once at takeoff.
+window.lessonFencePost=(x,z)=>{
+ let best=null,cost=Infinity
+ const point=new THREE.Vector3()
+ for(const r of editableObjects.values()){
+  if(r.hidden||r.o.artId!=='fence'||r.o.deleted)continue
+  const item=r.items[0],m=item.m
+  if(!item.railBox||Math.abs(m.position.z-z)>item.r+1.6||Math.abs(m.position.x-x)>item.r+2)continue
+  // Straddle a finial. Both feet rest on the crossbar (68 - 10 + 1.5),
+  // slightly into the ink, rather than balancing above it at the cap height.
+  for(let i=-66;i<=66;i+=12){
+   point.set(i,59.25,0).applyMatrix4(m.matrixWorld)
+   const dx=point.x-x,dz=point.z-z
+   if(dx<-.72||dx>1.8||dz<-.35||dz>1.45)continue
+   const score=dx*dx+2*dz*dz
+   if(score<cost){cost=score;best=point.clone()}
+  }
+ }
+ return best
+}
 let spawnEditable,spawnDistrict
 function editableArt(a){
- return ['Buildings','Trees','Props'].includes(a.layer)&&!streetKit.groundArt.has(a.id)&&!['subway','greenWood','plazaArch','treehouse'].includes(a.id)
+ return ['Buildings','Trees','Props'].includes(a.layer)&&!streetKit.groundArt.has(a.id)&&!['greenWood','plazaArch','treehouse'].includes(a.id)
 }
 // Stable slots for scenery generated outside the map catalog. Keep tombstones
 // for these slots, while ordinary duplicates still get a fresh UUID.
@@ -21,58 +51,153 @@ function footprint(r,p){
   const a=radians(p.editAngle??r.o.editAngle??0),offset=r.o.artId==='fountain'?.2*k:0
   return {...p,x:p.x+offset*Math.cos(a),z:p.z-offset*Math.sin(a),r:shape.r*k}
  }
- return {...p,hx:shape.hx*k,hz:shape.hz*k,editRotation:radians(p.editAngle??r.o.editAngle??0)}
+ const box={...p,hx:shape.hx*k,hz:shape.hz*k,editRotation:(shape.baseAngle||0)+radians(p.editAngle??r.o.editAngle??0)}
+ if(r.o.artId==='chainGap')box.gapHalf=box.hx*streetKit.chainGapRatio
+ return box
+}
+// Draw the original panel on the current grade. Keep the bars vertical and
+// recompute the shear from both endpoints after every move, turn or resize.
+// Keep the finials round even when a short return compresses the panel.
+function railFootScale(o){return 132*o.railDepth/o.railWidth}
+function railCapScale(o){
+ const sx=o.railWidth/132,sy=o.railHeight/63,r=Math.min(sy,sx*1.5)
+ return [r/sx,r/sy,r/o.railDepth].map(n=>Math.round(n*20)/20)
+}
+// The iron thumbnail includes extra padding outside its 3D bars.
+function railSize(id){return id==='fence'?{w:132,h:63}:id==='stoneFence'?{w:72,h:42}:streetKit.defs[id]}
+function registerRail(o,solid,item){
+ const m=item.m
+ const {w,h}=railSize(o.artId)
+ item.span=w
+ m.scale.set(o.railWidth/w,o.railHeight/h,o.railDepth)
+ m.rotation.y=0
+ item.railBox=new THREE.Box3().setFromObject(m).translate(m.position.clone().negate())
+ item.railBox.min.divide(m.scale);item.railBox.max.divide(m.scale)
+ m.matrixAutoUpdate=false
+ const stone=o.artId==='stoneFence'
+ Object.assign(solid,{hx:o.railWidth/2+(stone?.106:0),hz:stone?.106:.08})
+ registerEditable(o,solid,[item])
+ if(solid.gapHalf)crawlGates.add(solid)
+ return editableObjects.get(o.id)
 }
 function registerEditable(source,solid,items,ref){
  const o={...source,editScale:source.editScale??1,editAngle:source.editAngle??0}
  o.editFacing??=items.map(i=>i.m.rotation.y)
- const foot=solid&&(solid.r!=null?{r:solid.r}:{hx:solid.hx,hz:solid.hz})
+ // The pear's iron tree guard is wider than its trunk. Its second mesh
+ // carries the curb-facing angle independently of the leaf rotation.
+ if(o.layer==='Trees'&&!o.artId&&o.v===1&&items[1]&&solid){
+  delete solid.r
+  Object.assign(solid,{treeGuard:true,hx:72*.011,hz:34*.011,baseAngle:o.editFacing[1]})
+ }
+ const foot=solid&&(solid.r!=null?{r:solid.r}:{hx:solid.hx,hz:solid.hz,baseAngle:solid.baseAngle})
+ const r={o,solid,items,ref,foot,baseHeight:solid?.h,bounds:new THREE.Box3(),hidden:false}
+ if(solid&&o.layer==='Trees')solid.rideSupport='tree'
+ if(solid&&(o.artId||o.v)==='rack')solid.rideSupport='rack'
+ const station=(o.artId||o.v)==='subway'
+ const feet=station?[[0,-43,84,4],[0,43,84,4],[82,0,4,43]]:streetKit.playFeet[o.artId]
+ if(feet&&solid){
+  const scale=o.fixtureScale??(station?.015:1/56)
+  r.supports=feet.map(([u,v,hx,hz],i)=>{
+   const part=i?{}:solid
+   if(i)solids.push(part)
+   return {part,yaw:station?o.editFacing[0]:0,u:u*scale,v:v*scale,hx:hx*scale,hz:hz*scale}
+  })
+ }
  if(foot?.hx&&o.layer==='Props'&&!o.artId)o.editFoot=foot
- const r={o,solid,items,ref,foot,bounds:new THREE.Box3(),hidden:false}
  for(const [i,item] of items.entries()){
   const m=item.m
   item.baseScale=m.scale.clone()
   item.baseYaw=o.editFacing[i]??m.rotation.y
   item.lift=m.position.y-surfaceY(o.x,o.z)
   m.rotation.y=item.baseYaw
+  // Hit the frame and the spaces between the spokes. Keep the box in
+  // local space so a diagonal bicycle doesn't steal clicks beside it.
+  if((feet&&o.artId!=='lotCourt')||['bike','rack','subway'].includes(o.artId||o.v)){
+   m.rotation.y=0
+   item.pickBox=new THREE.Box3().setFromObject(m).translate(m.position.clone().negate())
+   item.pickBox.min.divide(m.scale);item.pickBox.max.divide(m.scale)
+   m.rotation.y=item.baseYaw
+  }
   const box=new THREE.Box3().setFromObject(m)
   item.baseBox=box.translate(m.position.clone().negate())
  }
  editableObjects.set(o.id,r)
  poseEditable(r)
 }
+function cacheEditableParts(item){
+ item.wakeForEdit?.()
+ const m=item.m
+ // Batch matrices live in world space. Cache the part relative to its root
+ // once so repeated drag, rotation and undo do not accumulate drift.
+ if(item.parts?.length&&!item.relativeParts){
+  m.updateMatrixWorld(true)
+  const inverse=m.matrixWorld.clone().invert(),flip=new THREE.Matrix4().makeScale(-1,1,1)
+  item.relativeParts=item.parts.map(({matrix,batch})=>{
+   const local=matrix.clone()
+   if(batch.flipped)local.premultiply(flip)
+   return local.premultiply(inverse)
+  })
+  item.flip=flip
+ }
+}
+function updateEditableParts(item){
+ item.invalidateArea?.()
+ const m=item.m
+ if(item.relativeParts)item.parts.forEach(({matrix,batch},i)=>{
+  if(batch.slots)batch.slots.length=0
+  matrix.multiplyMatrices(m.matrixWorld,item.relativeParts[i])
+  if(batch.flipped)matrix.premultiply(item.flip)
+ })
+}
+function supportPose(r,f,p){
+ const k=p.editScale??r.o.editScale,a=f.yaw+radians(p.editAngle??r.o.editAngle),c=Math.cos(a),s=Math.sin(a)
+ return {x:p.x+k*(c*f.u+s*f.v),z:p.z+k*(c*f.v-s*f.u),hx:k*f.hx,hz:k*f.hz,editRotation:a}
+}
 function poseEditable(r){
  const {o,items,bounds,solid}=r
+ indexedSolids=-1
+ if(r.baseHeight!=null)solid.h=r.baseHeight*o.editScale
+ if(solid?.h!=null)delete solid.gy
+ // The bench seat sits below its backrest. Keep the full walking collider.
+ if(solid&&o.artId==='bench')solid.plantHeight=29*(r.foot.hx/73)*o.editScale
+ if(solid&&o.artId==='guard')solid.treeGuard=true
  const {x,z,editScale:k,editAngle}=o,y=surfaceY(x,z),a=radians(editAngle)
  bounds.makeEmpty()
  for(const item of items){
   const m=item.m
-  // Batch matrices live in world space. Cache the part relative to its root
-  // once so repeated drag, rotation and undo do not accumulate drift.
-  if(item.parts?.length&&!item.relativeParts){
-   m.updateMatrixWorld(true)
-   const inverse=m.matrixWorld.clone().invert(),flip=new THREE.Matrix4().makeScale(-1,1,1)
-   item.relativeParts=item.parts.map(({matrix,batch})=>{
-    const local=matrix.clone()
-    if(batch.flipped)local.premultiply(flip)
-    return local.premultiply(inverse)
-   })
-   item.flip=flip
-  }
+  cacheEditableParts(item)
   item.x=x;item.z=z
   m.position.set(x,y+item.lift*k,z)
   m.rotation.y=item.baseYaw+a;m.scale.copy(item.baseScale).multiplyScalar(k)
+  if(item.railBox){
+   const dx=Math.cos(a)*o.railWidth*k/2,dz=-Math.sin(a)*o.railWidth*k/2
+   m.position.y=(o.fixtureSlot==null?y:H(x,z))+o.railLift
+   m.updateMatrix()
+   m.matrix.elements[1]=(H(x+dx,z+dz)-H(x-dx,z-dz))/item.span
+   solid.h=o.railHeight*k+o.railLift
+   delete solid.gy
+   item.r=o.railWidth*k/2
+  }
   m.userData.fitGrade?.(x,z,m.rotation.y,k)
   m.updateMatrixWorld(true)
-  if(item.relativeParts)item.parts.forEach(({matrix,batch},i)=>{
-   matrix.multiplyMatrices(m.matrixWorld,item.relativeParts[i])
-   if(batch.flipped)matrix.premultiply(item.flip)
-  })
+  updateEditableParts(item)
+  if(streetKit.skateParts[o.artId]){
+   bounds.union(new THREE.Box3().setFromObject(m))
+   continue
+  }
   const pose=new THREE.Matrix4().makeRotationY(a).scale(new THREE.Vector3(k,k,k)).setPosition(m.position)
-  bounds.union(item.baseBox.clone().applyMatrix4(pose))
+  bounds.union(item.railBox?item.railBox.clone().applyMatrix4(m.matrixWorld):item.baseBox.clone().applyMatrix4(pose))
  }
- if(solid)Object.assign(solid,footprint(r,{x,z}))
+ if(solid&&o.artId==='skateRail')solid.h=.56*k
+ if(r.supports){
+  for(const f of r.supports)Object.assign(f.part,supportPose(r,f,o))
+ }else if(solid)Object.assign(solid,footprint(r,{x,z}))
  if(r.ref)Object.assign(r.ref,{x,z})
+ if((o.artId||o.v)==='subway'){
+  const yaw=items[0].m.rotation.y
+  Object.assign(r.ref,{ry:yaw,nx:-Math.cos(yaw),nz:Math.sin(yaw),scale:k*(o.fixtureScale??.015)/.015})
+ }
+ if(r.ref&&o.layer==='Buildings')Object.assign(r.ref,{editScale:k,editAngle})
  for(const {m} of items)m.userData.waterPose?.(x,z,a,k)
 }
 // Project the 3D overlays at a constant screen width so they remain legible
@@ -101,7 +226,12 @@ function editGuides(ui){
      add(Math.cos(t)*s.r+(s.half||0)*(i<=5||i>15?1:-1),Math.sin(t)*s.r)
     }
    }else if(s.hx!=null&&s.hz!=null){
-    add(-s.hx,-s.hz);add(s.hx,-s.hz);add(s.hx,s.hz);add(-s.hx,s.hz)
+    if(s.gapHalf){
+     add(-s.hx,-s.hz);add(-s.gapHalf,-s.hz);add(-s.gapHalf,s.hz);add(-s.hx,s.hz)
+     polygons.push(corners.splice(0))
+    }
+    const left=s.gapHalf||-s.hx
+    add(left,-s.hz);add(s.hx,-s.hz);add(s.hx,s.hz);add(left,s.hz)
    }
    if(corners.length)polygons.push(corners)
   }
@@ -138,7 +268,22 @@ function editGuides(ui){
      ctx.closePath();ctx.fill();stroke('#ff7162',2)
     }
    }
-   if(r){
+   if(r?.ground){
+    const mesh=r.items[0].m.children[0],g=mesh.geometry,v=g.attributes.position
+    const cols=g.parameters.widthSegments+1
+    ctx.beginPath()
+    let pen=false
+    function vertex(i){
+     const p=project(new THREE.Vector3().fromBufferAttribute(v,i).applyMatrix4(mesh.matrixWorld).toArray())
+     if(p)pen?ctx.lineTo(...p):ctx.moveTo(...p)
+     pen=!!p
+    }
+    for(let i=0;i<cols;i++)vertex(i)
+    for(let i=2*cols-1;i<v.count;i+=cols)vertex(i)
+    for(let i=v.count-2;i>=v.count-cols;i--)vertex(i)
+    for(let i=v.count-2*cols;i>=0;i-=cols)vertex(i)
+    stroke('#ffdb58',2.5)
+   }else if(r){
     const {min,max}=r.bounds,points=[]
     for(let i=0;i<8;i++)points.push(project([i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z]))
     ctx.beginPath()
@@ -151,7 +296,59 @@ function editGuides(ui){
   }
  }
 }
-function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
+// Apply positions and sizes even in previews without editor controls. Keep
+// each mission's original pickup bit, label, collider and lid interaction.
+function registerMissionBins(data){
+ return (globalThis.BLOCK_STORY?.dumpsters||[]).map((site,i)=>{
+  const id=missionBinIds[i],saved=data.world?.[id],m=site.m
+  const o={id,extra:true,layer:'Props',artId:'dumpster',tone:3,r:1,x:site.home[0],z:site.home[1]}
+  registerEditable(o,site.collider,[{m}])
+  const r=editableObjects.get(id)
+  r.missionBin=true;r.label='Dumpster · '+site.tag
+  r.move=({x,z,editScale=r.o.editScale})=>{
+   Object.assign(r.o,{x,z,editScale});site.pt[0]=x;site.pt[1]=z
+   site.relocated=Math.hypot(x-site.home[0],z-site.home[1])>.01
+   site.cue.off=1.85*editScale
+   poseEditable(r)
+  }
+  if(saved&&!saved.deleted)r.move(saved)
+  return {site,r}
+ })
+}
+// Use each playable vehicle's actual mesh and tap target. Keep the parking
+// override separate from temporary movement while the player is riding.
+function registerRides(data){
+ const parkedRides=[]
+ for(const v of globalThis.RIDES||[]){
+  const artId=streetKit.rides[v.kind],art=streetKit.defs[artId]
+  if(!art)continue
+  const base=fixture(art.rideSlot,artId,v.x,v.z,data.district?.tone??3,0)
+  if(v.homeSpot){base.editFacing=[0];base.editAngle=v.homeSpot.yaw*180/Math.PI}
+  registerEditable(base,null,[{m:v.m}])
+  const r=editableObjects.get(base.id)
+  r.ride=v
+  if(v.parkAtRack)parkedRides.push(r)
+  r.move=p=>{
+   Object.assign(r.o,p)
+   const {x,z,editAngle,editScale}=r.o
+   v.updatePose(x,z,radians(editAngle),editScale)
+   v.parkAtRack?.()
+   r.bounds.setFromObject(v.m)
+  }
+  const saved=data.world?.[base.id]
+  // Retire the original street parking override, respecting subsequent editor moves.
+  const streetSpawn=v.homeSpot&&saved&&Math.hypot(saved.x+66.0876,saved.z-13.1303)<.01
+  if(saved&&!streetSpawn)r.move(saved)
+ }
+ // Register every saved ride before checking for an occupied rack.
+ for(const r of parkedRides){
+  const v=r.ride,parked=v.parkAtRack(true)
+  if(!parked)continue
+  Object.assign(r.o,{x:v.x,z:v.z,editAngle:parked.yaw*180/Math.PI%360})
+  r.bounds.setFromObject(v.m)
+ }
+}
+function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
  const T=THREE,ray=new T.Raycaster(),point=new T.Vector3(),keys=new Set(),history=[]
  const open=document.createElement('button'),ui=document.createElement('div'),css=document.createElement('style')
  open.textContent='Edit';open.id='editWorld'
@@ -171,6 +368,14 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  #liveEdit aside:not([hidden]){display:flex;flex-direction:column;gap:9px}
  #liveEdit aside div{display:flex;align-items:center;gap:6px}
  #liveEdit .filters{flex-wrap:wrap}
+ @media(max-height:480px){
+  #liveEdit aside:not([hidden]){width:min(490px,66vw);bottom:88px;top:58px;padding:8px;gap:5px}
+  #liveEdit aside>div:first-child{position:absolute;right:8px;top:8px}
+  #liveEdit aside b{display:none}
+  #liveEdit aside input{margin-right:40px;padding:7px}
+  #liveEdit aside .filters{flex-wrap:nowrap;overflow-x:auto}
+  #liveEdit aside .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+ }
  #liveEdit .filters button{font-size:12px;padding:6px 8px}
  #liveEdit section [hidden]{display:none}
  #liveEdit aside b{flex:1;font-size:16px}
@@ -190,59 +395,52 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  @media(max-width:800px),(max-height:580px){#liveEdit header small{display:none}#liveEdit button{padding:7px}#liveEdit aside{bottom:128px;top:66px;width:245px}#liveEdit{font-size:12px}}
  `
  ui.innerHTML=`<header><b>3D EDIT</b><small>Right-drag to look · WASD move · Q / E height</small>
- <select aria-label="Selection layer"><option value="">All layers</option><option>Buildings</option><option>Ground</option><option>Trees</option><option>Props</option></select>
+ <select aria-label="Selection layer"><option value="">All layers</option><option>Buildings</option><option>Ground</option><option>Trees</option><option>Props</option><option>Fences</option><option>Signs</option><option>Rides</option></select>
  <button>Reset view</button><button aria-pressed="false">Collisions</button><button>Overhead</button></header>
  <i hidden></i>
  <aside hidden><div><b>Place an object</b><button aria-label="Close library">×</button></div>
  <input type="search" aria-label="Find an object" placeholder="Search objects">
- <div class="filters"><button>All</button><button>Props</button><button>Trees</button><button>Buildings</button><button>Ground</button></div>
+ <div class="filters"><button>All</button><button>Props</button><button>Trees</button><button>Fences</button><button>Buildings</button><button>Signs</button><button>Ground</button></div>
  <div class="shelf"></div></aside>
  <footer><output></output>
  <section hidden><button title="Rotate left 15°">↶</button><span></span><button title="Rotate right 15°">↷</button>
- <button title="Scale down">−</button><span></span><button title="Scale up">+</button><button title="Resize matching objects and set the size for new placements">Resize all</button><button>Duplicate</button><button class="remove">Remove</button></section>
+ <button hidden title="Decrease width">−</button><span hidden></span><button hidden title="Increase width">+</button>
+ <button title="Scale down">−</button><span></span><button title="Scale up">+</button><button title="Resize matching objects and set the size for new placements">Resize all</button><button>Duplicate</button><button class="remove">Remove</button><button hidden title="Edit the design of every iron panel">Edit in Illustrator</button></section>
  <div class="actions"><button>＋ Objects</button><button>Undo</button><button>Redo</button><button>Discard changes</button><button class="save">Save</button><button>Return to play</button></div></footer>`
  document.body.append(css,ui)
  const selectionLayer=ui.querySelector('header select')
+ const matchesLayer=o=>selectionLayer.value==='Rides'?streetKit.defs[o.artId]?.rideSlot!=null||(o.artId||o.v)==='bike':
+  ['Fences','Signs'].includes(selectionLayer.value)?streetKit.shelfGroup(o)===selectionLayer.value:!selectionLayer.value||selectionLayer.value===o.layer
  selectionLayer.onchange=()=>{selected=null;clearPlacement();refresh();selectionLayer.blur()}
  const [reset,collision,overhead]=ui.querySelectorAll('header button')
  const [library,undo,redo,cancel,save,leave]=ui.querySelectorAll('.actions button')
- const [left,right,smaller,bigger,resizeAll,duplicate,remove]=ui.querySelectorAll('section button')
- const [degrees,percent]=ui.querySelectorAll('section span')
+ const [left,right,narrow,widen,smaller,bigger,resizeAll,duplicate,remove,editFence]=ui.querySelectorAll('section button')
+ editFence.onclick=()=>{
+  window.webkit?.messageHandlers?.studio?.postMessage({sharedArt:'Fences/Iron'})
+  refresh('Shared iron fence · Save the SVG, then start a new playtest.')
+ }
+ const [degrees,widthLabel,percent]=ui.querySelectorAll('section span')
  const pane=ui.querySelector('aside'),shelf=ui.querySelector('.shelf'),search=ui.querySelector('input')
  const msg=ui.querySelector('output'),ring=ui.querySelector('i'),tools=ui.querySelector('section')
  const guides=editGuides(ui),future=[]
- // A mission bin keeps its original pickup bit, label and lid interaction.
- // Only its position is editable. Extra bins are independent scenery.
- const bins=(globalThis.BLOCK_STORY?.dumpsters||[]).map((site,i)=>{
-  const id=missionBinIds[i],saved=data.world?.[id],m=site.m
-  const o={id,extra:true,layer:'Props',artId:'dumpster',tone:3,r:1,x:site.home[0],z:site.home[1]}
-  registerEditable(o,site.collider,[{m}])
-  const r=editableObjects.get(id)
-  r.missionBin=true;r.label='Dumpster · '+site.tag
-  r.move=({x,z})=>{
-   Object.assign(r.o,{x,z});site.pt[0]=x;site.pt[1]=z
-   site.relocated=Math.hypot(x-site.home[0],z-site.home[1])>.01
-   poseEditable(r)
-  }
-  if(saved&&!saved.deleted)r.move(saved)
-  return {site,r}
- })
  function showMissionBins(editing){
   for(const {site,r} of bins){
    if(editing)r.wasVisible=site.m.visible
    site.m.visible=site.shade.visible=editing||r.wasVisible
   }
  }
- const palette=streetKit.list.filter(editableArt).concat(streetKit.defs.dumpster,groundOptions,bins.map(({r})=>({...streetKit.defs.dumpster,name:r.label,mission:r}))).sort((a,b)=>a.name.localeCompare(b.name))
+ const palette=streetKit.list.filter(editableArt).concat(streetKit.defs.dumpster,groundOptions).sort((a,b)=>a.name.localeCompare(b.name))
  let failed=false,selected,drag,origin,rotation,lastTime,busy=false,placement,copy,category='All',showCollision=false
  const angles=new T.Euler(0,0,0,'YXZ')
  const art=o=>o.layer==='Ground'?groundStyles[o.finish]:streetKit.defs[o.artId||(o.layer==='Trees'?districtTrees:districtProps)[o.v]]
  // Match the actual model, including catalog and placed copies. The three
  // newspaper editions share one model, distinct from the older single box.
- const modelKey=o=>missionBinIndex(o.id)>=0||['Buildings','Ground'].includes(o.layer)?null:o.edition!=null?'newsBox':o.layer==='Trees'&&o.v===1?'guardedPear':art(o)?.id
+ const modelKey=o=>o.layer==='Ground'?placementKey(o):o.layer==='Buildings'?(o.artId||editableObjects.get(o.id)?.modelId):
+  o.edition!=null?'newsBox':o.layer==='Trees'&&!o.parkSize&&o.v===1?'guardedPear':art(o)?.id
  // Keep unsaved defaults separate from the last project snapshot.
  if(!window.labEditBridge&&window.previewScales)data.placementScales??=window.previewScales
  const placementScales={...data.placementScales}
+ const placementSize=a=>placementSizeFor(placementScales,a)
  function matches(){
   const id=modelKey(selected.o)
   return [...editableObjects.values()].filter(r=>!r.hidden&&id&&modelKey(r.o)===id)
@@ -253,11 +451,12 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   const q=search.value.trim().toLowerCase()
   shelf.replaceChildren()
   for(const a of palette){
-   if(category!=='All'&&a.layer!==category||!a.name.toLowerCase().includes(q))continue
+   if(category!=='All'&&streetKit.shelfGroup(a)!==category||!a.name.toLowerCase().includes(q))continue
    const b=document.createElement('button'),img=new Image()
    img.loading='lazy';img.alt=''
    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(a.finish?groundIcon(a.finish):streetKit.asset(a.id,data.district?.tone??3))
-   b.append(img,a.name);shelf.append(b)
+   const scale=placementSize(a)
+   b.append(img,a.name+(a.finish?' · '+scale.w+' × '+scale.d:scale===1?'':' · '+Math.round(scale*100)+'%'));shelf.append(b)
    b.onclick=()=>{clearPlacement();selected=null;placement=a;refresh()}
   }
   if(!shelf.children.length)shelf.textContent='No matches'
@@ -284,25 +483,25 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   library.setAttribute('aria-pressed',!pane.hidden)
   tools.hidden=!selected||busy
   if(selected){
-   const tile=selected.ground,building=selected.o.layer==='Buildings'
-   for(const b of [left,right,smaller,bigger,degrees,percent])b.hidden=building
-   resizeAll.hidden=building||!!tile
-   duplicate.hidden=remove.hidden=!!selected.parcel
-   tools.hidden=busy||!!selected.parcel||!!selected.missionBin
+   const tile=selected.ground
+   for(const b of [left,right,degrees])b.hidden=!!selected.missionBin
+   resizeAll.hidden=!!selected.ride
+   remove.hidden=!!selected.missionBin||!!selected.ride
+   duplicate.hidden=!!selected.parcel||remove.hidden
+   editFence.hidden=selected.o.artId!=='fence'||!window.castArt
    const count=matches().length
    resizeAll.textContent='Resize all ('+count+')'
    resizeAll.disabled=!modelKey(selected.o)
    degrees.textContent=selected.o.editAngle+'°'
    percent.textContent=Math.round(selected.o.editScale*100)+'%'
    smaller.disabled=selected.o.editScale<=.5;bigger.disabled=selected.o.editScale>=2
-   left.textContent=tile?'−':'↶';right.textContent=tile?'+':'↷'
-   left.title=tile?'Decrease width':'Rotate left 15°';right.title=tile?'Increase width':'Rotate right 15°'
+   for(const b of [narrow,widen,widthLabel])b.hidden=!tile
    smaller.title=tile?'Decrease depth':'Scale down';bigger.title=tile?'Increase depth':'Scale up'
-   for(const [button,field,limit] of [[left,'w',.5],[right,'w',60],[smaller,'d',.5],[bigger,'d',60]]){
+   for(const [button,field,limit] of [[narrow,'w',.5],[widen,'w',60],[smaller,'d',.5],[bigger,'d',60]]){
     if(tile)button.disabled=limit===.5?selected.o[field]<=limit:selected.o[field]>=limit
-    else if(button===left||button===right)button.disabled=false
+
    }
-   if(tile){degrees.textContent='W '+selected.o.w;percent.textContent='D '+selected.o.d}
+   if(tile){widthLabel.textContent='W '+selected.o.w;percent.textContent='D '+selected.o.d}
   }
   msg.textContent=note||(failed?'Unsaved · Play keeps your edits in this preview only. Reopen Edit to retry.':'')||(placement?'Click the ground to place '+placement.name+' · Esc to cancel':selected?(selected.o.edition!=null?'Newspaper stand':selected.label||art(selected.o)?.name||'Object')+' · Drag to move · Snaps to ground':showCollision?'Red outlines show blocked areas':'Drag a building or object · Open Objects to add ground')
   ui.style.cursor=placement?'crosshair':'grab'
@@ -339,15 +538,20 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  function stateOf(r){return r.hidden?null:{x:r.o.x,z:r.o.z,editAngle:r.o.editAngle,editScale:r.o.editScale,...(r.ground?{w:r.o.w,d:r.o.d}:{})}}
  function apply(r,p,sync=true){
   const {o,items,solid,ref}=r
-  if(solid&&r.hidden!==!p){
+  if(solid&&r.hidden!==!p)for(const solid of r.supports?.map(f=>f.part)??[r.solid]){
    const i=solids.indexOf(solid)
    if(p&&i<0)solids.push(solid)
+   if(solid.gapHalf){if(p)crawlGates.add(solid);else crawlGates.delete(solid)}
    if(!p&&i>=0)solids.splice(i,1)
   }
-  if(ref&&FI[o.v]&&r.hidden!==!p){
-   const list=FI[o.v],index=list.indexOf(ref)
+  const list=FI[o.artId==='subway'?'subway':o.v]
+  if(ref&&list&&r.hidden!==!p){
+   const index=list.indexOf(ref)
    if(!p&&index>=0){r.slot=index;list.splice(index,1)}
    if(p&&index<0)list.splice(r.slot,0,ref)
+  }
+  if(r.parcel&&Boolean(r.hidden)!==!p){
+   r.setPresent(!!p,apply)
   }
   r.hidden=!p
   for(const {m} of items){
@@ -355,6 +559,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
    if(r.ground||o.artId==='dumpster'||m.userData.waterPose)m.visible=!!p
   }
   if(!p){
+   guides.dirty()
    for(const {m} of items)m.userData.waterPose?.(o.x,o.z,0,0)
    if(lamps.includes(r))syncFlyers()
    return
@@ -371,25 +576,22 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(!selected||busy||drag)return
   const model=modelKey(selected.o)
   if(!model)return
-  const editScale=selected.o.editScale,group=matches(),previous=placementScales[model]??1
-  const changes=group.filter(r=>r.o.editScale!==editScale).map(r=>{
+  const sizeOf=r=>r.ground?{w:r.o.w,d:r.o.d}:r.o.editScale
+  const size=sizeOf(selected),previous=placementScales[model]??(selected.ground?placementSizeFor({},selected.o):1)
+  const fields=selected.ground?size:{editScale:size}
+  const changes=matches().filter(r=>!samePlacementSize(sizeOf(r),size)).map(r=>{
    const before=stateOf(r)
-   return {r,before,after:{...before,editScale}}
+   return {r,before,after:{...before,...fields}}
   })
-  if(!changes.length&&previous===editScale)return refresh('Existing and new objects already use this size.')
+  if(!changes.length&&samePlacementSize(previous,size))return refresh('Existing and new objects already use this size.')
   if(changes.some(({r,after})=>!safe(r,after)))return refresh('Resize cancelled. Move the shoes away from the matching object first.')
   for(const {r,after} of changes)apply(r,after,false)
   syncFlyers()
-  // A preview can load from a newer bundle while its host lab is still
-  // running. Older labs reject a whole batch containing a size preference.
-  if(window.labEditBridge&&data.supportsPlacementScales!==true){
-   if(changes.length)history.push({r:selected,changes,model,before:previous,after:previous})
-   future.length=0
-   return refresh('Existing objects only · Reopen Scribble Lab to set placement defaults.')
-  }
-  placementScales[model]=editScale
-  history.push({r:selected,changes,model,before:previous,after:editScale});future.length=0
-  refresh('Existing and new placements · '+percent.textContent+' · Undo to revert')
+  // One undoable edit, saved atomically with the world. A missing host
+  // flag must never leave the next placement at the previous size.
+  placementScales[model]=size
+  history.push({r:selected,changes,model,before:previous,after:size});future.length=0
+  refresh('Existing and new placements · '+(selected.ground?size.w+' × '+size.d:percent.textContent)+' · Undo to revert')
  }
  function rewind(back=true){
   const entry=(back?history:future).pop(),state=back?entry.before:entry.after
@@ -402,11 +604,11 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   }else{apply(entry.r,state);selected=state?entry.r:null}
   clearPlacement();refresh()
  }
- function transform(angle,scale){
+ function transform(angle,scale,width=false){
   if(!selected||busy||drag)return
   const before=stateOf(selected)
-  if(selected.ground){
-   const k=angle?'w':'d',delta=angle?-Math.sign(angle):Math.sign(scale)
+  if(selected.ground&&!angle){
+   const k=width?'w':'d',delta=Math.sign(scale)
    const value=Math.max(.5,Math.min(60,Math.round((before[k]+delta*.5)*100)/100))
    apply(selected,{...before,[k]:value});record(selected,before);refresh();return
   }
@@ -415,9 +617,10 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   apply(selected,next);record(selected,before);refresh()
  }
  left.onclick=()=>transform(15,0);right.onclick=()=>transform(-15,0)
+ narrow.onclick=()=>transform(0,-1,true);widen.onclick=()=>transform(0,1,true)
  smaller.onclick=()=>transform(0,-.1);bigger.onclick=()=>transform(0,.1)
  duplicate.onclick=()=>{
-  if(!selected)return
+  if(!selected||selected.ride||selected.missionBin||selected.parcel)return
   copy={...selected.o};placement=copy.finish?groundOptions.find(a=>a.finish===copy.finish):art(copy);selected=null;refresh()
  }
  function aim(e){
@@ -439,15 +642,25 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
  function pick(){
   let best=65,hit
   for(const r of editableObjects.values()){
-   if(selectionLayer.value&&selectionLayer.value!==r.o.layer)continue
+   if(!matchesLayer(r.o))continue
    if(r.hidden||!r.items.some(i=>i.m.visible)||!ray.ray.intersectBox(r.bounds,point))continue
+   const pickBox=r.items[0].railBox||r.items[0].pickBox
+   if(pickBox){
+    const item=r.items[0],matrix=item.m.matrixWorld
+    const local=ray.ray.clone().applyMatrix4(matrix.clone().invert())
+    if(local.intersectBox(pickBox,point)){
+     const distance=point.applyMatrix4(matrix).distanceTo(ray.ray.origin)
+     if(distance<best&&distance>cam.near){best=distance;hit=r}
+    }
+    continue
+   }
    // Test actual geometry after broad-phase pruning. A canopy box often spans
    // the camera and the entire sidewalk beneath the branches.
    for(const item of r.items){
     if(!item.m.visible)continue
     const hits=ray.intersectObject(item.m,true)
-    for(const {batch,matrix} of item.parts||[]){
-     if(!batch.mesh)continue
+    for(const {batch,matrix,far} of item.parts||[]){
+     if(!batch.mesh||item.distantTree&&far)continue
      proxy.geometry=batch.o.geometry;proxy.material=batch.o.material
      proxy.matrixWorld.copy(matrix)
      if(batch.flipped)proxy.matrixWorld.premultiply(mirror)
@@ -458,7 +671,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   }
   return hit
  }
- function safe(r,p){return r.parcel?r.safe(p):!r.solid||!hits(P.x,P.z,footprint(r,p),.28)}
+ function safe(r,p){return r.parcel?r.safe(p):r.supports?r.supports.every(f=>!hits(P.x,P.z,supportPose(r,f,p),.28)):!r.solid||!hits(P.x,P.z,footprint(r,p),.28)}
  ui.onpointerdown=e=>{
   if(e.target!==ui||busy||drag)return
   e.preventDefault();ui.setPointerCapture(e.pointerId);aim(e)
@@ -467,29 +680,21 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(placement&&e.button===0){
    if(!p)return refresh('Choose ground closer to the camera.')
    const a=placement,id=crypto.randomUUID()
-   if(a.mission){
-    const r=a.mission
-    if(!safe(r,p))return refresh('Leave a little space around the shoes.')
-    const before=stateOf(r)
-    apply(r,p);record(r,before);selected=r;clearPlacement()
-    if(selectionLayer.value)selectionLayer.value='Props'
-    refresh();return
-   }
    if(a.finish){
-    const {finish,w,d}=copy||a
-    addGroundPatch({layer:'Ground',finish,w,d,extra:true,id,...p})
+    const {finish}=a,{w,d}=copy||placementSize(a)
+    addGroundPatch({layer:'Ground',finish,w,d,editAngle:copy?.editAngle??0,extra:true,id,...p})
    }else if(copy){
     const o={...copy,id,extra:true,...p}
     delete o.source;delete o.index;delete o.fixtureSlot;delete o.rowOffset
     if(o.artId)spawnEditable(o)
     else spawnDistrict(o)
    }else if(a.layer==='Buildings'){
-    spawnEditable({id,extra:true,layer:a.layer,artId:a.id,tone:data.district?.tone??3,turn:0,w:4.3125,d:7,
+    spawnEditable({id,extra:true,layer:a.layer,artId:a.id,editScale:placementSize(a),tone:data.district?.tone??3,turn:0,w:a.id==='canalCondo'?12:4.3125,d:a.id==='canalCondo'?10:7,
      kit:{frame:data.windowFrame||'brick',...data.district?.kits?.[a.id]},...p})
-   }else spawnEditable({id,extra:true,artId:a.id,editScale:placementScales[a.id]??1,layer:a.layer,tone:data.district?.tone??3,r:a.r,...p})
+   }else spawnEditable({id,extra:true,artId:a.id,editScale:placementSize(a),layer:a.layer,tone:data.district?.tone??3,r:a.r,...p})
    const r=editableObjects.get(id)
    if(!safe(r,p)){apply(r,null);return refresh('Leave a little space around the shoes.')}
-   if(selectionLayer.value&&selectionLayer.value!==r.o.layer)selectionLayer.value=r.o.layer
+   if(!matchesLayer(r.o))selectionLayer.value=r.o.layer
    record(r,null);selected=r;clearPlacement();refresh();return
   }
   const hit=e.button===0&&pick()
@@ -534,7 +739,12 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   drag=null;refresh()
  }
  ui.onlostpointercapture=()=>{if(drag)endDrag()}
- remove.onclick=()=>{if(!selected||selected.parcel||selected.missionBin||busy||drag)return;const before=stateOf(selected);apply(selected,null);record(selected,before);selected=null;refresh()}
+ remove.onclick=()=>{
+  if(!selected||selected.missionBin||selected.ride||busy||drag)return
+  const before=stateOf(selected)
+  apply(selected,null);record(selected,before)
+  selected=null;refresh()
+ }
  redo.onclick=()=>{if(future.length)rewind(false)}
  undo.onclick=()=>{if(history.length)rewind()}
  reset.onclick=()=>{
@@ -552,7 +762,8 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(!keepDraft)history.length=future.length=0
   keys.clear();clearPlacement();guides.hide();selected=drag=null
   showMissionBins(false)
-  document.body.classList.remove('editWorld');ui.hidden=true;window.labEditing=false
+  document.body.classList.remove('editWorld');ui.hidden=true;window.labEditing=false;hudBase=null
+  refreshMuralSides()
  }
  cancel.onclick=()=>{
   if(busy||drag||!history.length||!confirm('Discard changes since your last save?'))return
@@ -569,13 +780,13 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   if(confirm('Save your changes and return to play? Cancel to keep editing.'))saveChanges(true)
  }
  let pending,returnAfterSave,request=0,watchdog
- window.playEditSaved=(ok,id)=>{
+ window.playEditSaved=(ok,id,reason)=>{
   if(!busy||window.labSaveIds&&id!==request)return
   clearTimeout(watchdog)
   busy=false
   if(!ok){
    failed=true
-   return refresh('Save failed · Retry or play with your edits kept in this preview only.')
+   return refresh('Save failed · '+(reason||'Retry or play with your edits kept in this preview only.'))
   }
   data.world=pending;window.labWorld=pending;data.placementScales={...placementScales}
   saved()
@@ -603,7 +814,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
   // A single instance (or identical scales) may change only the default.
   for(const model of new Set(history.filter(h=>h.model).map(h=>h.model))){
    const scale=placementScales[model]??1
-   if(scale!==(data.placementScales?.[model]??1))changes.push({model,scale})
+   if(!samePlacementSize(scale,data.placementScales?.[model]??1))changes.push({model,scale})
   }
   if(!changes.length)return saved()
   busy=true;request++;refresh('Saving…')
@@ -627,6 +838,12 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
    alert('Reopen Scribble Animator to enable 3D editing and saving.');return
   }
   shoeStick.release()
+  if(globalThis.WARDROBE?.ride)RIDE_API.dismount()
+  for(const r of editableObjects.values())if(r.ride){
+   // A ride may have been dropped somewhere else since the last edit.
+   const {x,z,m}=r.ride,editAngle=(m.rotation.y*180/Math.PI%360+360)%360
+   r.move({x,z,editAngle:Math.round(editAngle*100)/100%360})
+  }
   bindFlyers()
   origin=cam.position.clone();rotation=cam.quaternion.clone();lastTime=performance.now()
   for(const k of Object.keys(inp))inp[k]=false
@@ -674,7 +891,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter){
 // Drape finishes on the walking surface, never up an adjacent stoop.
 // UVs stay in world units when a patch is stretched or moved.
 function addGroundPatch(source){
- const o={...source,editScale:1,editAngle:0}
+ const o={...source,editScale:1,editAngle:source.editAngle??0}
  const m=new THREE.Group(),bounds=new THREE.Box3()
  const r={o,items:[{m}],bounds,hidden:false,ground:true}
  const turf=['grass','backyard'].includes(o.finish)
@@ -714,10 +931,13 @@ function addGroundPatch(source){
   Object.assign(o,p)
   if(resize||!m.children.length)layout()
   m.position.set(o.x,0,o.z)
+  m.rotation.y=radians(o.editAngle)
+  const c=Math.cos(m.rotation.y),s=Math.sin(m.rotation.y)
   for(const mesh of m.children){
    const geo=mesh.geometry,{position:v,uv}=geo.attributes
    for(let i=0;i<v.count;i++){
-    const x=o.x+mesh.position.x+v.getX(i),z=o.z+mesh.position.z+v.getZ(i)
+    const u=mesh.position.x+v.getX(i),t=mesh.position.z+v.getZ(i)
+    const x=o.x+c*u+s*t,z=o.z+c*t-s*u
     v.setY(i,surfaceY(x,z,true)+mesh.userData.lift)
     uv.setXY(i,x/3,z/3)
    }
@@ -727,4 +947,26 @@ function addGroundPatch(source){
   m.updateMatrixWorld(true);bounds.setFromObject(m)
  }
  r.move(o);editableObjects.set(o.id,r);scene.add(m)
+}
+
+// Resolve after the district and custom meshes have their final transforms.
+function refreshMuralSides(){
+ if(!window.beachStudio?.rebuildWalls)return
+ const sites=[]
+ for(const l of lots.concat(EDGE_LOTS)){
+  if(!l.muralSide)continue
+  const k=editableObjects.get(l.editId)?.o.editScale??1
+  const depth=l.dep
+  sites.push({...l.muralSide,lot:l,key:l.editId||'edge:'+mapKey(l.x,l.z),x:l.x,z:l.z,w:l.w,d:l.d,
+   nz:l.muralSide.nz,angle:radians(l.editAngle||0),front:l.fw,depth,height:l.muralSide.height*k,
+   bottom:H(l.x+l.nx*depth/2,l.z+l.nz*depth/2)+SWALK_LIFT+.015})
+ }
+ for(const r of editableObjects.values()){
+  if(r.hidden||!r.o.artId||r.o.layer!=='Buildings')continue
+  const {o}=r,m=r.items[0].m,k=o.editScale,side=m.userData.muralSide
+  if(!side)continue
+  const nz=o.turn%2===0,w=o.w*k,d=o.d*k
+  sites.push({...side,key:o.id,x:o.x,z:o.z,w,d,nz,angle:radians(o.editAngle||0),front:nz?w:d,depth:nz?d:w,height:side.height*k,bottom:m.position.y})
+ }
+ window.beachStudio.rebuildWalls(sites)
 }

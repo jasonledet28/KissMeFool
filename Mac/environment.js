@@ -23,7 +23,7 @@ const labEdits=Object.values(window.labWorld||{}).filter(o=>!o.artId);
 {
  const trees=mapBase.trees.map((o,index)=>({...o,index,id:'T'+index,layer:'Trees'}));
  for(const o of labEdits.filter(o=>o.layer==='Trees')){
-  if(o.extra)trees.push(o);else trees[o.index]=o;
+  if(o.extra)trees.push(o);else if(o.index<trees.length)trees[o.index]=o;
  }
  for(const o of trees)if(!o.deleted){treeSpots.push([o.x,o.z]);treeType.push(o.v);playTrees.push(o)}
 }
@@ -33,6 +33,7 @@ const labEdits=Object.values(window.labWorld||{}).filter(o=>!o.artId);
  const place=(v,o,foot)=>{
   if(o.deleted)return;
   const {x,z,ry,h}=o;
+  if(v==='subway')foot={hx:1.4,hz:.15};
   const fi={x,z,ry,h},solid=foot.hx||foot.r?{x,z,...foot}:null;
   (FI[v]??=[]).push(fi);playProps.set(fi,{o,solid});
   if(v==='hydrant')hydrantSpots.push([x,z,o.id]);

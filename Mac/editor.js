@@ -7,9 +7,14 @@ const area=root.querySelector('section'),get=id=>root.getElementById(id)
 const send=body=>window.webkit.messageHandlers.studio.postMessage(body)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const key='scribble.world.877b679',start={x:(catalog.ave[0]+catalog.ave[1])/2,z:3.825}
-const fresh=()=>({version:1,blockLayout:2,name:'Park Slope',start:{...start},actors:[],world:{},rain:0})
+function upgradeProjectName(scene){
+ if(!scene.lacesTitle&&scene.name==='Park Slope')scene.name='Laces'
+ scene.lacesTitle=true
+ return scene
+}
+const fresh=()=>({version:1,blockLayout:2,lacesTitle:true,name:'Laces',start:{...start},actors:[],world:{},rain:0})
 let project=fresh(),library={cast:templates,custom:{}},page='Home',selected='',placing=false,history=[],future=[],lots=[],locked=false
-try{project=JSON.parse(localStorage.getItem(key)||'null')||fresh();lots=JSON.parse(localStorage.getItem('lab.lots.877b679')||'[]')}catch{locked=true}
+try{project=upgradeProjectName(JSON.parse(localStorage.getItem(key)||'null')||fresh());lots=JSON.parse(localStorage.getItem('lab.lots.877b679')||'[]')}catch{locked=true}
 const activeActor=()=>project.actors.find(a=>a.id===selected)
 let sceneDirty=false,timer
 function note(text){
@@ -24,13 +29,15 @@ function save(){
  catch{note('Could not autosave. Back up the scene in Project.');if(get('savedWorld'))get('savedWorld').textContent='Unsaved'}
 }
 window.savePlayEdits=edits=>{
+ window.editFailure='Check the selected object and retry.'
+
  try{
   if(locked||!Array.isArray(edits)||!edits.length)return false
   const next=structuredClone(project)
   next.world??={}
   for(const {id,after,model,scale} of edits){
    if(model!=null){
-    if(typeof model!=='string'||!Number.isFinite(scale))return false
+    if(!validPlacementSize(model,scale))return false
     next.placementScales={...next.placementScales,[model]:scale}
     continue
    }
@@ -42,7 +49,9 @@ window.savePlayEdits=edits=>{
    }else if(b?.extra)delete next.world[id]
    else return false
   }
+  window.editFailure='The map contains an invalid placement. Undo the last change and retry.'
   validateWorld(next)
+  window.editFailure='Local storage unavailable. Your edits are still in this preview.'
   localStorage.setItem(key,JSON.stringify(next))
   checkpoint();project=next;sceneDirty=true;remember();selected=''
   return true
@@ -107,20 +116,22 @@ function banner(){
 }
 function home(){
  const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
- return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
+ return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${project.name==='Laces'?'<img class="lacesLogo" src="laces-logo.png" alt="Laces" width="2157" height="729">':esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
  <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Street Study','Compare blocks and tune building designs.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
 }
 /*STUDY*/
 /*STREET*/
+// Saved world upgrades read the dialogue defaults during startup.
+/*DIALOGUE_EDITOR*/
 /*WORLD*/
 /*DESIGN*/
-/*DIALOGUE_EDITOR*/
 /*SOUND_EDITOR*/
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
  return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}${select('Action','act',(a.part?partActions:inkActions).map(x=>[x,x]),a.act)}
  ${a.part?select('Facing','view',views.map(x=>[x,x]),a.view):select('Facing','dir',angles.map((x,i)=>[i,x]),a.dir)}
  ${field('Height in game units','height',a.height,'number','min=".4" max="5" step=".1"')}
+ ${page==='World Editor'?btn('Resize all','resizeMatching'):''}
  <div class=line>${field('X','x',a.x,'number','step="0.001" min="-185" max="137"')}${field('Z','z',a.z,'number','step="0.001" min="-125" max="218"')}</div>
  <hr><div class=line>${btn('Dialogue','placed-dialogue')}${btn('Missions','Missions')}${btn('Remove','remove','danger')}</div>`
 }
@@ -164,7 +175,7 @@ function add(name,who,part,location){
  const id=crypto.randomUUID()
  change(()=>{
   const views=Object.keys(viewsFor(part)||{})
-  project.actors.push({id,name,who,part,view:views.includes('front')?'front':views[0]||'',dir:0,act:'Idle',height:1.65,x:+Math.max(-183,Math.min(137,project.start.x+(project.start.x>115?-1:1)*(1.6+project.actors.length%5*3))).toFixed(3),z:Math.min(218,project.start.z+Math.floor(project.actors.length/5)*2),lines:'Hi there!',target:'',ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!',reward:1})
+  project.actors.push({id,name,who,part,view:views.includes('front')?'front':views[0]||'',dir:0,act:'Idle',height:project.placementScales?.[actorSizeKey({who,part})]??1.65,x:+Math.max(-183,Math.min(137,project.start.x+(project.start.x>115?-1:1)*(1.6+project.actors.length%5*3))).toFixed(3),z:Math.min(218,project.start.z+Math.floor(project.actors.length/5)*2),lines:'Hi there!',target:'',ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!',reward:1})
   lastPoint=null;if(location)Object.assign(project.actors.at(-1),location);selected=id;page='World Editor';placing=false;focusMap(12);hidden.delete('Characters');window.setSection(page);send({title:page})
  })
  window.scrollTo(0,0)
@@ -178,7 +189,7 @@ async function restore(e){
   for(const a of p.actors){
    if(!point(a)||!Number.isFinite(a.height)||a.height<.4||a.height>5||!Number.isFinite(a.reward)||!Number.isInteger(a.dir)||!angles[a.dir]||!(/^[a-f0-9-]{36}$/.test(a.id))||!['name','lines','target','ask','reply','thanks','part','view'].every(k=>typeof a[k]==='string')||!(a.part?partActions:inkActions).includes(a.act)||(!a.part&&(!Number.isInteger(a.who)||!cast[a.who]))||(a.part&&!viewsFor(a.part))||(a.target&&!p.actors.some(b=>b.id===a.target&&a!==b)))throw Error()
   }
-  validateWorld(p);if(confirm('Replace the current scene with this backup?')){await soundStudio.unpack(p);change(()=>{project=p;focusMap(1);locked=false})}
+  validateWorld(p);if(confirm('Replace the current scene with this backup?')){await soundStudio.unpack(p);change(()=>{project=upgradeProjectName(p);focusMap(1);locked=false})}
  }catch{note('Check the scene file and any missing Character Parts drawings.')}
  e.target.value=''
 }
@@ -247,8 +258,9 @@ async function playtest(mode,point,focus,readerPreview){
  try{
   soundStudio.pause()
   const data=structuredClone(project)
+  if(mode?.startsWith('activity:')){data.activity=mode.slice(9);mode='scene'}
+  else delete data.activity
   await soundStudio.pack(data)
-  data.supportsPlacementScales=true
   if(Number.isInteger(readerPreview))data.readerPreview=readerPreview
   data.appearance=structuredClone(reviews.appearance||{})
   data.motions=structuredClone(motions)
@@ -284,8 +296,102 @@ async function playtest(mode,point,focus,readerPreview){
     if(!Object.keys(a.drawings).length)throw Error('No drawings for '+a.name)
    }
   }
-  note('Loading Park Slope…');send({play:data,back:page})
+  data.editorBuild=labBuild
+  note('Loading '+project.name+'…');send({play:data,back:page,launch:[...arguments]})
  }catch(e){note('Preview unavailable. '+e.message)}finally{testing=false}
+}
+// The initial routes use the existing preview modes. Activity IDs select
+// disposable chapter or stage starts in the same edited scene.
+const playTabs=[
+ {title:'Stories',unit:'Chapter',groups:[
+  ['Opening',[['wire','Shoes on the wire','Meet the pigeon and collect gum for the nest.']]],
+  ['The Rat King',[
+   ['rat1','Save the block','Stop Fry Guys with a little help from the mice.'],
+   ['rat2','Open the music venue','Promote street shows and put on opening night.']]],
+  ['The Artist',[
+   ['art1','Meet Spritz','Edit Spritz’s mural, then clean 20 tags and return for a can.'],
+   ['art2','Paint Brooklyn','Create murals on five buildings.'],
+   ['art3','The sketchbook','Draw at seven locations around Brooklyn.'],
+   ['art4','Opening night','Preview the gallery and its opening night.']]]
+ ]},
+ {title:'Short Stories',unit:'Stage',groups:[
+  ['Mrs. Bloom',[
+   ['bloom1','Cross the street','Help Mrs. Bloom reach the opposite sidewalk.'],
+   ['bloom2','Run the track','Finish three laps together.']]],
+  ['Gum Busters',[
+   ['gus0','Meet Gus','Find the parked van and talk to the driver.'],
+   ...[1,2,3].flatMap(n=>[
+    ['gus'+(2*n-1),'Fill trap '+n,'Zap gum '+(15*n-14)+'–'+15*n+' on the sidewalks.'],
+    ['gus'+(2*n),'Unload trap '+n,n===3?'Empty the last trap and see Gus off.':'Return to the van with a full trap.']
+   ])]]
+ ]},
+ {title:'Mini Tasks',groups:[]},
+ {title:'Scenes',groups:[['Quick starts',[
+  ['scene','My scene','Start at the green pin.'],
+  ['water','Waterfront','Start at the 8th Avenue pier.'],
+  ['example','Example','Deliver a message in a separate sample scene.']
+ ]]]}
+]
+// The first row keeps the original chapter launch. Other rows name a preview checkpoint.
+const playSteps={
+ wire:[['','Start from the beginning'],['collect','Collect gum'],['bring','Bring gum to Pigeon'],['follow','Follow Pigeon to the treehouse'],['gift','Pigeon gives scooter']],
+ rat1:[['','Talk to Pigeon'],['shoes','Get stinky shoes'],['subway','Go to the subway'],['royal','Board the Royal Express'],['cheese','Find the cheese'],['king','Meet the King at Green-Wood'],['covers','Open the manholes'],['march','Lead the mice to the tree']],
+ rat2:[['','Meet R.A.T.'],['1','Post three flyers'],['2','Earn $60 in tips'],['3','Buy the club'],['4','Clean the club'],['5','Recruit Pip and DJ Brie'],['6','Pick a poster'],['post','Put up posters'],['7','Open the show']],
+ art1:[['','Meet Spritz'],['paint','Edit Spritz’s mural'],['wash','Clean 20 tags'],['return','Return to Spritz']],
+ bloom2:[['','Run the first lap'],['2','Run the second lap'],['3','Run the last lap']]
+}
+function playCard(id,title,detail,badge){
+ const steps=playSteps[id]
+ const heading=(badge?'<span>'+badge+'</span>':'')+'<div><strong>'+title+'</strong><small>'+detail+'</small></div>'
+ const play='<b aria-hidden="true">▶</b>'
+ if(!steps)return `<button data-start="${id}">${heading}${play}</button>`
+ return `<div class="playChapter"><button aria-controls="steps-${id}" aria-expanded="false">${heading}<b>${steps.length} steps</b></button>
+ <div id="steps-${id}" role="group" aria-label="${title}" hidden>${steps.map(([step,label],i)=>
+  `<button data-start="${step?id+'.'+step:id}"><span>${i+1}</span>${label}${play}</button>`).join('')}</div></div>`
+}
+let playTab=0
+function showPlaytest(){
+ const d=document.createElement('dialog')
+ d.className='card playPicker'
+ d.setAttribute('aria-labelledby','playTitle')
+ d.innerHTML=`<header><div><h2 id="playTitle">Playtest</h2><small>${esc(project.name)} · Scribble Lab v${labBuild}</small></div>
+ <button aria-label="Close" data-close>×</button></header>
+ <div role="tablist" aria-label="Playtest categories">${playTabs.map((tab,i)=>`<button role="tab" id="playTab${i}" data-tab="${i}" aria-controls="playList">${tab.title}</button>`).join('')}</div>
+ <div role="tabpanel" id="playList"></div>`
+ const tabs=[...d.querySelectorAll('[role=tab]')],list=d.querySelector('#playList')
+ function select(i){
+  playTab=i
+  const {groups,unit}=playTabs[i]
+  tabs.forEach((t,j)=>{t.tabIndex=i===j?0:-1;t.setAttribute('aria-selected',String(i===j))})
+  list.setAttribute('aria-labelledby',tabs[i].id)
+  list.innerHTML=groups.length?groups.map(([name,rows])=>`<div class="playGroup"><h3>${name}</h3>
+    ${rows.map(([id,title,detail],j)=>playCard(id,title,detail,unit?(id==='wire'?'Start':unit+' '+(j+1)) : '')).join('')}</div>`).join(''):
+   '<div class="playEmpty"><h3>No mini tasks yet</h3><p>Activities with one or two tasks will appear here.</p></div>'
+  list.scrollTop=0
+ }
+ d.onclick=e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  if(btn.dataset.tab!=null)return select(+btn.dataset.tab)
+  if(btn.hasAttribute('aria-expanded')){
+   const rows=btn.nextElementSibling,open=rows.hidden
+   rows.hidden=!open
+   btn.setAttribute('aria-expanded',String(open))
+   if(open)btn.parentElement.scrollIntoView({block:'nearest'})
+   return
+  }
+  d.close()
+  const id=btn.dataset.start
+  if(id)playtest(['wire','scene','water','example'].includes(id)?id:'activity:'+id)
+ }
+ d.onkeydown=e=>{
+  if(e.target.getAttribute('role')!=='tab')return
+  const n=tabs.length,i={ArrowLeft:(playTab+n-1)%n,ArrowRight:(playTab+1)%n,Home:0,End:n-1}[e.key]
+  if(i!=null){e.preventDefault();select(i);tabs[i].focus()}
+ }
+ d.onclose=()=>d.remove()
+ select(playTab);tabs[playTab].autofocus=true
+ root.append(d);d.showModal()
 }
 const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
@@ -294,14 +400,7 @@ window.labPage=(name,placed=false)=>{
  else soundStudio.stop()
  if(name==='Dialogue')dialogueStudio.enter(placed)
  if(name!=='Playtest')dialogueStudio.stop()
- if(name==='Playtest'){
-  const d=document.createElement('dialog')
-  d.className='card'
-  d.innerHTML=`<div class=line><h2>Playtest</h2><button aria-label="Close">×</button></div><p>Park Slope · Scribble Lab v${labBuild}</p><div class=stack style="margin:18px 0"><button class=primary data-start=wire>Story opening　·　Shoes on the wire</button><button data-start=scene>My scene　·　Start at the green pin</button><button data-start=water>Waterfront　·　8th Avenue pier</button><button data-start=example>Example　·　Deliver a message</button></div><small>Story, scene and waterfront use your world edits. The example leaves your scene unchanged.</small>`
-  d.onclick=e=>{if(e.target.tagName==='BUTTON'){d.close();if(e.target.dataset.start)playtest(e.target.dataset.start)}}
-  d.onclose=()=>d.remove()
-  root.append(d);d.showModal();return
- }
+ if(name==='Playtest')return showPlaytest()
  clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
  const animate=page==='Animation Lab'
  if(!animate)window.animationClock.leave()
@@ -311,6 +410,8 @@ window.labPage=(name,placed=false)=>{
  window.scrollTo(0,0)
 }
 
+window.replayLaunch=args=>playtest(...args)
+window.labNotice=note
 window.labRefreshState=()=>{
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null

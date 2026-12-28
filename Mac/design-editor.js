@@ -2,7 +2,7 @@ const designIcons=null/*ICONS*/,waterFragment=null/*WATER*/
 /*BUBBLE*/
 const [nextIcon,boilFilter,nudgeStyle]=null/*TALK*/
 const dialogueApproval={
- introBox:'Keep the scalloped ink cloud, small centered point, animated outline, yellow name and round cream button. The black arrow gently nudges right.',
+ introBox:'Keep the scalloped ink cloud, animated outline, yellow name and round cream button. The opening arrow stays at the lower right.',
  talkCue:'Keep the compact black bubble, centered point and three cream dots above the mouse. The line moves slightly while the bubble holds its position.'
 }
 const designState={texture:'grass',ui:'bubble',filter:'all',search:'',repeat:1,original:false,undo:new Map()}
@@ -174,15 +174,16 @@ function designSample(stage,id,v){
  const dom=host.attachShadow({mode:'open'})
  let sample=card.sample
  if(card.icon)sample=designIcons[id]
+ if(id==='gumCount')sample='<i></i><b>COLLECT GUM</b><span><strong>7</strong><small>/10</small></span>'
  if(id==='mapBox')sample='<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#e9dfca" stroke="#26221b" stroke-width="3"/><path d="M10 38H110M6 66H115M20 95H100M42 7V113M85 10V110" stroke="#fffdf1" stroke-width="7"/><path d="M58 51L70 70L59 65L49 70Z" fill="#f3b93d" stroke="#241f1a" stroke-width="3"/></svg>'
  if(['introBox','bubble','talkCue'].includes(id)){
   const idle=id==='talkCue',intro=id==='introBox'
   const w=idle?98:intro?520:360,h=idle?82:intro?126:168
-  const body='<svg class=cloud id=bubbleBody viewBox="0 0 '+w+' '+h+'"><path d="'+bubbleD(w,h,!idle)+'"/></svg>'
-  const content=idle?'<span id=bubbleLabel>•••</span>':intro?'<span><b>PIGEON</b>Oooo, funny place for a pair of shoes.</span><button aria-label="Next">'+nextIcon+'</button>':'<span id=bubbleText>Wanna play?</span><button>×</button>'
+  const body='<svg class=cloud id=bubbleBody viewBox="0 0 '+w+' '+h+'"><path d="'+bubbleD(w,h,!idle,!intro)+'"/></svg>'
+  const content=idle?'<span id=bubbleLabel>•••</span>':intro?'<span><b>PIGEON</b><span class=t>Oooo, funny place for a pair of shoes.</span></span><button aria-label="Next">'+nextIcon+'</button>':'<span id=bubbleText>Wanna play?</span><button>×</button>'
   dom.innerHTML=`<style>
   :host{display:grid;place-items:center;position:relative;width:100%;height:100%;pointer-events:none}
-  #demo{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;width:${w}px;height:${h}px;box-sizing:border-box;padding:${idle?'0 0 19px':intro?'24px 32px 40px':'19px 24px 88px'};font:600 17px/1.45 ui-rounded,system-ui}
+  #demo{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;width:${w}px;height:${h}px;box-sizing:border-box;padding:${idle?'0 0 19px':intro?'25px 86px 15px 26px':'19px 24px 88px'};font:600 17px/1.45 ui-rounded,system-ui}
   .cloud{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke-linejoin:round}
   .cloud,#bubbleLabel{filter:url(#bubBoil)}
   #bubbleLabel{letter-spacing:3px}
@@ -190,11 +191,23 @@ function designSample(stage,id,v){
   button{flex:none;background:#f5efe0;width:48px;height:48px;border:2px solid #f5efe0;border-radius:50%;display:grid;place-items:center;font-size:30px;padding:0}
   .bubble button{position:absolute;right:24px;bottom:40px}
   button svg{width:24px;height:24px;${nudgeStyle}
+  #demo.introBox{height:auto;min-height:98px;justify-content:flex-start;overflow-wrap:anywhere}
+  .introBox button{position:absolute;bottom:15px;right:26px}
+  .introBox button svg{animation:none}
+  .introBox .cloud{transform:scaleY(-1)}
   ${labDesign.css(id,v,'#demo',true)}
   </style><svg style="position:absolute;width:0;height:0">${boilFilter}</svg><div id=demo class="${id}">${body}${content}</div>`
   if(!dom.querySelector)return
   const noise=dom.querySelector('#bubBoilN'),box=dom.querySelector('#demo')
-  const fit=()=>{box.style.transform='scale('+Math.min(1,(stage.clientWidth-26)/w,(stage.clientHeight-26)/h)+')'}
+  const fit=()=>{
+   const height=intro?box.offsetHeight:h
+   if(intro){
+    const svg=box.querySelector('.cloud')
+    svg.setAttribute('viewBox','0 0 '+w+' '+height)
+    svg.querySelector('path').setAttribute('d',bubbleD(w,height,true,false))
+   }
+   box.style.transform='scale('+Math.min(1,(stage.clientWidth-26)/w,(stage.clientHeight-26)/height)+')'
+  }
   const resize=new ResizeObserver(fit);resize.observe(stage);fit()
   let seed=1
   const tick=setInterval(()=>noise.setAttribute('seed',seed=seed%7+1),111)
@@ -214,7 +227,12 @@ function designSample(stage,id,v){
  #demo.bubble,#demo.introBox{width:280px;height:126px;padding:12px 22px 29px}
  #demo.mapBox{width:132px;padding:0}
  #demo.tasksBtn{width:56px;height:56px;border-radius:50%;font-weight:bold}
- #demo.gumCount{width:72px;height:72px;border-radius:45% 50% 40% 60%;background:#eabbb7;font-weight:700}
+ #demo.gumCount{display:flex;align-items:center;gap:.55em;padding:0 .95em 0 .18em;height:3.28em;background:#221f1c;border-radius:2em .65em .65em 2em;line-height:1}
+ #demo.gumCount i{width:3em;height:3em;background:/*GUM_ART*/ center/contain no-repeat}
+ #demo.gumCount b{white-space:nowrap;font-weight:900}
+ #demo.gumCount span{color:#fff9e9;white-space:nowrap}
+ #demo.gumCount strong{font-size:1.85em;letter-spacing:-.045em;font-weight:900}
+ #demo.gumCount small{font-size:.85em;font-weight:800}
  #demo.ropeCount{font-weight:bold;text-shadow:2px 2px #fff9eb}
  #demo.coinCount,#demo.dayClock,#demo.p2Timer{font-weight:bold}
  #demo.p2Timer,#demo.p2Choice{border-radius:16px}

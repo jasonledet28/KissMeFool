@@ -1,0 +1,26 @@
+#mapBox .photoBook{container-type:inline-size;background:#548e85;border-radius:5% 4% 5% 4%;box-shadow:0 4px #29231d;isolation:isolate}
+.photoBook .printPage{position:absolute;inset:2.5% 2.5% 3.6% 6%;border:.5cqw solid;border-radius:2% 3% 3% 2%;background:linear-gradient(90deg,#e8d6af,#fff7df 10%,#fff9e9);box-shadow:0 .8cqw #dfca9f,0 1.24cqw #332820;display:grid;grid-template-rows:15% 72% 13%;padding:0 4% 0 6%;box-sizing:border-box}
+.photoBook .binding{position:absolute;z-index:1;inset:6% auto 6% 1%;width:9%;display:flex;flex-direction:column;justify-content:space-around}
+.photoBook .binding i{border:.55cqw solid;border-radius:3cqw;background:#ffc850;height:2.1cqw;box-shadow:inset 0 .6cqw #fff2ae,0 .5cqw #43312260}
+.photoBook header,.photoBook footer,.photoBook button{display:flex;align-items:center;justify-content:center;gap:1cqw;color:inherit;font:inherit}
+.photoBook header{font-size:5.6cqw;letter-spacing:-.18cqw;transform:rotate(-1deg)}
+.photoBook header b{font-weight:1000}
+.photoBook header svg{width:7cqw;height:7cqw;transform:rotate(10deg)}
+.photoBook button{background:#ffda55;border:.52cqw solid;border-radius:4cqw;padding:0 2cqw;box-shadow:0 .48cqw #31251f;cursor:pointer}
+.photoBook .shutter{margin-left:auto;font-size:3.25cqw;height:9cqw;letter-spacing:0}
+.photoBook .shutter svg{width:6cqw;height:6cqw;transform:none}
+.photoBook footer{font-size:3.15cqw;justify-content:space-between;padding:0 4cqw}
+.photoBook footer button{height:8.5cqw;min-width:9cqw}
+.photoBook footer svg{height:6cqw;width:5cqw}
+.photoBook button:disabled{opacity:.38;cursor:default}
+.photoBook button:active:not(:disabled){translate:0 .5cqw;box-shadow:none}
+.photoBook .prints{display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:4cqw;padding:2cqw 1cqw;min-height:0;font-size:4cqw}
+.photoBook .mount{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:2%;min-height:0;min-width:0;transform:rotate(-3deg);padding:1.4cqw;box-sizing:border-box}
+.photoBook .mount:nth-child(2),.photoBook .mount:nth-child(3){transform:rotate(2deg)}
+.photoBook div.mount:not(.proof){border:.5cqw dashed #ba9f77;background:#ebdaba55;color:#b49a72;font-size:5cqw}
+.photoBook button.mount,.photoBook .proof{background:#fffefa;border:.4cqw solid #594638;box-shadow:.5cqw .7cqw #5e43284a;font-size:3cqw;gap:.6cqw}
+.photoBook .mount img{width:100%;height:0;flex:1;object-fit:cover;border-radius:2%}
+.photoBook button.mount:before,.photoBook .proof:before{content:'';position:absolute;left:32%;top:-5%;height:13%;width:35%;background:#ffce6fce;transform:rotate(-4deg)}
+.photoBook .mount:nth-child(even):before{background:#8dc6bdce;transform:rotate(5deg)}
+.photoBook .prints.enlarged{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.photoBook .enlarged img{max-width:96%;max-height:96%;border:1.6cqw solid white;outline:.5cqw solid;box-shadow:.6cqw 1cqw #634f3440;transform:rotate(-1deg)}

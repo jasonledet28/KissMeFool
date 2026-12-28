@@ -1,0 +1,52 @@
+/* Short phone viewports, including the Mac editor's landscape preview.
+   Keep the shared notch / home-indicator max() rules in neighborhood.html. */
+@media (max-height:500px) and (max-width:1000px), (max-width:500px) and (max-height:1000px){
+ html:root{
+  --ui-margin:clamp(14px,4vmin,18px);
+  --edge-x:var(--ui-margin);
+  --edge-y:var(--ui-margin);
+  --watch-width:clamp(66px,19vmin,86px);
+  --phone-key:clamp(48px,14.5vmin,64px);
+  --phone-gap:clamp(7px,2.2vmin,10px);
+  --jump-size:var(--phone-key);
+ }
+ html body #ui div{gap:var(--phone-gap)}
+ html body #ui button{width:var(--phone-key);height:var(--phone-key)}
+ html:root.stickMode{
+  --jump-size:clamp(54px,16vmin,70px);
+  --jump-gap:4px;
+ }
+ html:root.stickMode #ui #shoeStick{width:clamp(96px,27vmin,118px)}
+ /* The editor uses inline styles. Leave its visibility under game control
+    so iOS, full-screen play, dialogue, maps and cutscenes can hide it. */
+ html:root body .previewDock>button{
+  width:44px!important;height:44px!important;
+  flex:none;padding:0!important;pointer-events:auto;
+ }
+ html:root body .previewDock>.previewExit{font-size:0!important}
+ html:root body .previewDock>.previewExit::before{content:'←';font:700 22px system-ui}
+ html:root body:not(.lending):not(.bloomRace) .previewDock:has(.devicePreview){
+  gap:4px!important;left:50%!important;top:auto!important;
+  bottom:var(--ui-bottom)!important;
+  pointer-events:none;
+ }
+ /* Editor controls on the left, device controls on the right. The gap
+    is transparent to camera drags and keeps the shoes in view. */
+ html:root body:not(.lending):not(.bloomRace) .previewDock:has(.devicePreview) #tasksBtn{
+  margin-right:min(17vw,162px,var(--ui-width) - 300px - 4 * var(--phone-key) - 2 * var(--phone-gap));
+ }
+}
+@media (max-height:500px) and (max-width:779px), (max-width:500px) and (max-height:1000px){
+ /* Narrow phones stack the two groups rather than shrink tap targets. */
+ html:root body:not(.lending):not(.bloomRace) .previewDock:has(.devicePreview){
+  flex-flow:column wrap;align-content:space-between;
+  height:140px;width:min(36vw,232px,var(--ui-width) - 4 * var(--phone-key) - 2 * var(--phone-gap) - 20px);
+ }
+ html:root body:not(.lending):not(.bloomRace) .previewDock:has(.devicePreview) #tasksBtn{margin-right:0}
+}
+@media (max-width:520px) and (max-height:500px), (max-width:500px) and (max-height:1000px){
+ html:root body:not(.lending):not(.bloomRace) .previewDock:has(.devicePreview){
+  bottom:calc(var(--ui-bottom) + 122px)!important;
+  width:var(--ui-width);
+ }
+}

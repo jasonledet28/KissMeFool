@@ -7,7 +7,7 @@ const residents=(()=>{
  const template=i=>i>=33?3:original[i]??([1,9,15,23,25].includes(i)?7:[2,4,6,13,16,17,19,28,32].includes(i)?5:6)
  const role=i=>[1,4,6].includes(i)?'Skateboard':[8,20,22].includes(i)?'Scooter':i>=10&&i<=19&&i!==15?'Bicycle':'Walk'
  const mouseColors=['#58879a','#d9614d','#779468','#da8a41','#9668a2','#c35939','#488c83','#b28446','#f36428','#7063ab','#b36748','#577784','#539fa9','#d96970','#476482','#db4e32','#eaa63e','#779755','#986046','#609e99','#e07843','#718ea6','#50928b','#779337','#4c86ae','#bd555e','#df9480','#577d59','#6586a9','#957bb1']
- function mouse(i,v){
+ function mouse(i,v,royalCrew){
   const n=i-33,back=v>2,pr=v===2,x=v===1?12:pr?24:0,c=mouseColors[n]
   const path=(d,f=white,w=3)=>P(d,w,f),stroke=d=>P(d,2.6),dot=(x,y,r,f=white)=>E(x,y,r,r,f,2.6)
   const band=path('M-23 -27Q0 -33 22 -27L24 -19Q3 -24 -23 -19Z',c)
@@ -20,6 +20,24 @@ const residents=(()=>{
   const pin=s=>G(s,0,-33)
   const cross=path('M-2 -7H2V-2H7V2H2V7H-2V2H-7V-2H-2Z',c,1.4)
   const toque=path('M-17 -22L-18 -33C-36 -38 -22 -56 -12 -49Q0 -65 11 -49C26 -57 34 -36 19 -33L17 -22Z')+stroke('M-16 -30H17M-6 -31L-8 -39M6 -31L8 -39')
+  if(royalCrew){
+   // One uniform, two silhouettes. Leave the shared mouse face and limbs intact.
+   const blue='#91abd2',navy='#35425b',yellow='#ffca32',red='#ac393b'
+   const crown=path('M-10 -6L-5 -2L0 -9L5 -2L10 -6L8 5Q0 7 -8 5Z',yellow,2)
+   const patch=G(crown,back?0:pr?12:v===1?6:0,-25,0,pr?.55:1,1)
+   const shirt=P('M-23 -13Q0 -9 23 -13',3,'none',yellow)+patch+
+    P('M-15 -42Q0 -28 15 -42',3.5,'none',yellow)
+   if(royalCrew===1){
+    const dome=path('M-25 -21Q-29 -47 -3 -48Q22 -50 25 -23Z',navy)
+    const visor=back?'':path(pr?'M-5 -25Q46 -29 42 -21Q19 -16 -5 -19Z':'M-25 -24Q0 -28 32 -24Q40 -15 8 -18L-24 -18Z',red)
+    const badge=back?'':G(crown,pr?12:1,-34,0,.68,.68)
+    return {hat:G(dome+visor+badge,pr?4:0,0,-10),shirt,color:blue}
+   }
+   const cup=E(0,0,9,14,navy,3)+E(0,0,5,10,yellow,2)+E(0,0,2,5,red,1.5)
+   const arc=pr?'M-17 -6Q-12 -40 14 -27':v===1?'M-30 -6C-31 -57 37 -57 36 -6':'M-31 -6C-36 -61 34 -60 31 -7'
+   const band=P(arc,8,'none',navy)+P(arc,3,'none',yellow)
+   return {hat:band+G(cup,pr?-17:-30,-4,-9)+(pr?'':G(cup,v===1?36:30,-4,9)),shirt,color:navy}
+  }
   let hat='',face='',shirt=''
   switch(n){
    case 0:shirt=stroke('M-12 -48L-9 -26H9L13 -48M-10 -26L-13 -9M10 -26L14 -9')+dot(-9,-27,2)+dot(9,-27,2);break
@@ -66,7 +84,7 @@ const residents=(()=>{
   const visor=back?P('M-11 0H11',4.5,'none',white):P('M-22 -2Q7 -7 23 -6L28 0Q3 -1 -21 4Z',3.3,white)
   return '<g data-helmet="bike">'+G(strap+shell+G(vents,offset,0)+rim+G(visor,offset*2,0),0,brow,0,profile?size*1.12:size,size)+'</g>'
  }
- function head(i,v,blink,look,bike=false){
+ function head(i,v,blink,look,bike=false,sodaKid=0){
   const back=v>2,pr=v===2,human=[1,2,4,6,8,9,13,15,17].includes(i)
   const x=pr?27:v===1?14:0,eyesY=5
   const fill=(d,f=white,w=4.7)=>P(d,w,f),line=(d,w=3)=>P(d,w)
@@ -112,6 +130,15 @@ const residents=(()=>{
    case 32:under=pair(fill('M15 -37L20 -55L31 -34Z'));base=fill('M-41 -20Q-17 -51 14 -33L44 -27Q64 -11 49 15Q45 39 4 39Q-56 41 -41 -20Z');face+=G(line('M-7 0l3 2M5 0l3 1',2.6),pr?43:x,20);break
   }
   if(back&&[1,2,4,6,9,15,17].includes(i))base=round(44,42,0,0,black)
+  if(sodaKid){
+   if(sodaKid===1){
+    const blond='#dda661'
+    under=pair(fill('M29 -23Q68 -50 60 12Q57 24 51 24L49 16L44 21Z',blond)+round(6,6,41,-23,'#6dbdb3'))
+    top=fill('M-43 4Q-53 -44 -7 -45Q42 -52 44 6L32 -8L26 -20L23 -9L6 -10L3 -19L-1 -10L-33 -8Z',blond)
+    if(back)base=round(44,42,0,0,blond)
+   }
+   face+=G(line('M-5 14q4 7 11 0',2.8),pr?37:x,0)
+  }
   if(bike){
    if(i===12||i===17||i===18)top=''
    top+=helmet(i,v)

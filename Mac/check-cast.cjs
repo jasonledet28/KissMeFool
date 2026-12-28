@@ -33,12 +33,12 @@ for(const [resident,name] of residents.names.entries()){
    assert.equal(shapes(a.art),handsForGroup[+gripping],label+' '+a.id)
    const wrist=Number([...a.art.matchAll(/scale\(([-.0-9]+)/g)][1][1])
    assert.equal(Math.sign(wrist)*(gripping?-1:1),v===2?1:v>2?j:-j,label+' thumb '+a.id)
-   if(gripping&&v!==2){
-    const offset=v===1||v===3?.68:0
-    const span=offset?19:40
-    const width=(act==='Bicycle'?78:64)*offset+j*span
-    const height=act==='Bicycle'?-186:who===3?-80:-123
-    assert(Math.abs(a.x-width*a.y/height)<.01,label+' bar '+a.id)
+   if(gripping){
+    const bike=act==='Bicycle',angle=v*Math.PI/4
+    const scale=bike?2*(who>=5?[.76,.72,.74,.76,.76][who-5]:who===3?.56:who===2?.76:who===1?.86:1):who===3?.96:1.65
+    const width=((bike?20:29)*Math.sin(angle)+j*15*Math.abs(Math.cos(angle)))*scale
+    const height=(bike?-74:-85)*scale
+    assert(Math.hypot(a.x-width,a.y-height)<.01,label+' bar '+a.id+' got '+a.x+','+a.y+' expected '+width+','+height)
    }
   }
   count+=hands.length+feet.length

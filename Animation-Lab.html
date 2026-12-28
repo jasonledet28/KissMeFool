@@ -52,7 +52,7 @@ return s
 }
 const shoe=(v,side)=>{
  const draw=(d,w,f,x,y,r)=>x===undefined?P(d,w,f):G(P(d,w,f),x,y,r)
- return G(sharedSneaker(v,draw,E,white),0,0,0,v===0||v===4?side:1,1)
+ return G(globalThis.castArt?.svg(v)??sharedSneaker(v,draw,E,white),0,0,0,v===0||v===4?side:1,1)
 }
 // Keep the summit orbit continuous across short gait loops.
 const orbitCycles=c=>c.who===0?Math.max(1,Math.round(4.5/(clips[c.act]||4.5))):1
@@ -91,15 +91,15 @@ function castInk(art,kind){
 // Keep group defaults independent of scale, costume and wrist animation.
 const standardParts={
  palm:()=>studyPalm(false,false),
- grip:()=>P(gripPath,3.6,white)+P(gripFolds,2),
+ grip:()=>globalThis.castArt?.svg("Hands/Grip")??P(gripPath,3.6,white)+P(gripFolds,2),
  foot:shoe
 }
 const partSets={
  people:{...standardParts},
  characters:{...standardParts},
  mice:{
-  palm:()=>G(P(palmPath+'Z',1.7,black),0,0,0,.66,.66),
-  grip:()=>G(P(gripPath,1.6,black),0,0,0,.6),
+  palm:()=>G(globalThis.castArt?.svg('Hands/Open',1.7)??P(palmPath+'Z',1.7,black),0,0,0,.66,.66),
+  grip:()=>G(globalThis.castArt?.svg("Hands/Grip",1.6)??P(gripPath,1.6,black),0,0,0,.6),
   foot:()=>E(3,-6,14,7)
  }
 }
@@ -107,6 +107,10 @@ function partFamily(who,resident){
  if(who===3)return 'mice'
  const human=resident==null?[5,6].includes(who):[1,2,4,6,8,9,13,15,17,22].includes(resident)
  return human?'people':'characters'
+}
+function riderScale(act,i){
+ if(act==='Bicycle')return 2*([1,.86,.76,.56,1,.76,.72,.74,.76,.76][i]??1)
+ return act==='Scooter'?(i===3?.96:1.65):1.6
 }
 function rig(config,time,show=false,still=false,previewKit=null){
 const {who:i,act:A,dir}=config,v=dir>4?8-dir:dir,side=dir>4?-1:1,back=v>2,pr=v===2,diag=v===1||v===3
@@ -116,12 +120,14 @@ const kit=previewKit??partSets[partFamily(i,citizen)]
  // Mirror before the wrist rotation. The outer pose mirrors the whole left view.
  const thumb=j=>pr?1:back?j:-j
  const hold=j=>G(kit.grip(),0,0,0,-thumb(j),1)
-const costume=i===3&&citizen>=33?residents.mouse(citizen,v):null
+const costume=i===3&&citizen>=33?residents.mouse(citizen,v,config.royalCrew):null
 const kid=i>=5,n=i-5,unit=kid?[.76,.72,.74,.76,.76][n]:1
 let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/100,k=config.stride/100,lean=config.tilt/100
 let u=still?0:(time%1+1)%1,p=T*u,s=sin(p),q=cos(p),tw=sin(2*p),up=abs(s)
 let rest=still||A==='Rest',walk=A==='Walk',run=A==='Run',fly=A==='Jump',dance=A==='Dance',sad=A==='Sad',joy=A==='Happy'||A==='Excited',wave=A==='Wave',sleep=A==='Sleep',sit=A==='Sit'||sleep,talk=A==='Talk',shock=A==='Surprised',bike=A==='Bicycle',board=A==='Skateboard',scoot=A==='Scooter',ride=bike||board||scoot
-let cycleScale=kid?unit:mouse?.56:bird?.76:ghost?.86:1
+const cycleScale=riderScale('Bicycle',i)/2,rideScale=riderScale(A,i)
+const rideAngle=(config.rideView??v*3)*PI/12,along=sin(rideAngle),across=abs(cos(rideAngle))
+const deckY=-(board?15:14.5)*rideScale
 let L=[107,73,41,31,114,82,63,84,78,76][i],h=[145,163,151,108,115,208,165,169,213,177][i],w=mouse?.82:1,hipW=[21,19,13,13,22,14,13,14,15,15][i],sz=[1,.93,.64,.51,1,.76,.60,.78,.70,.70][i],step=(run?127:wide?112:82)*k*sz,contact=run?.36:.555
 let x=0,y=-L,rot=0,blank=sleep,blink=rest?0:pulse(u,.63,.67,.69,.735),blinkRate=1,look=0,footRaise=0,compress=1
 let jump=clamp((u-.22)/.50),air=4*jump*(1-jump),squat=pulse(u,.02,.15,.16,.24)+.7*pulse(u,.68,.76,.78,.94)
@@ -142,7 +148,7 @@ if(!rest){
  if(A==='Blink')blink=pulse(u,.23,.3,.4,.47)
  if(A==='Look around'){look=10*(pulse(u,.04,.17,.31,.46)-pulse(u,.51,.64,.8,.94));rot=look*.6}
  if(sit){y=-max(14,L*.24)-2*b*s;rot=sleep?11+3*s:-5+1.5*s;eyeY=sleep?9:0}
- if(ride){rot=(bike||scoot)&&(v===0||v===4)?1.5*s:bike?9:6+4*s;if(bike)x=-29*cycleScale*[0,.72,1,.72,0][v];y=bike?-134*cycleScale+1.3*tw*b:-L-17+4*tw*b}
+ if(ride){rot=(bike||scoot)&&(v===0||v===4)?1.5*s:bike?9:6+4*s;if(bike)x=-17*rideScale*along;y=bike?-66*rideScale+1.3*tw*b:-L+deckY+4*tw*b}
 }
 // Six beats per step. Contact, compression, drive, pass, push, flight.
 const sprint=run&&(i===0||kid)
@@ -158,50 +164,17 @@ if(kid){
  if(n===3){rot*=.64;y=-L+(y+L)*(walk||run?.77:1)}
 }
 rot*=lean
-let parts=[],nodes=[],fx='',vehicle='',frontVehicle=''
+let parts=[],nodes=[],fx='',vehicle=''
 function part(id,kind,art,X,Y,parent='',angle=0){
  parts.push({id,kind,parent,x:X,y:Y,art:G(castInk(art,kind),X,Y,angle)})
 }
 let bodyPos=(X,Y)=>[x+X*cos(rot*PI/180)-Y*sin(rot*PI/180),y+X*sin(rot*PI/180)+Y*cos(rot*PI/180)]
 function local(id,kind,art,X,Y,angle=0){let [a,b]=bodyPos(X,Y);part(id,kind,art,a,b,'body',rot+angle)}
 const facing=[0,.72,1,.72,0][v],depth=[1,.65,0,-.65,-1][v],separation=pr?7:hipW*(diag?.87:1)
-// Keep a mouse rider's grip below the muzzle in every view.
-const scooterY=mouse?-80:pr?-150:-123
-const cyclePaint=['#419e95','#729ac3','#e6a622','#ce6551'][(citizen??i)%4]
-if(ride){
- const wheel=(X,r)=>G(E(0,0,r,r,white,5)+G(P('M-'+r+' 0H'+r+' M0 -'+r+'V'+r,2),0,0,360*u)+E(0,0,3,3),X,-r)
- if(bike){
-  const rim=x=>G(E(0,0,35,35,'none',6)+E(0,0,31,31,'none',2,white)+G(Array.from({length:6},(_,n)=>G(P('M-31 0H31',1.25,'none','#69685e'),0,0,n*30)).join(''),0,0,u*360)+E(0,0,5,5),x,-38)
-  const tubes='M-76 -38L-18 -92L43 -93L0 -44Z M0 -44 L-18 -92 M44 -93L78 -38'
-  vehicle=rim(-76)+rim(78)+P('M-76 -42L0 -54M-76 -34L0 -34',2)+P('M-18 -92L-32 -130M44 -93L69 -133H83',6)+P(tubes,10)+P(tubes,6.5,'none',cyclePaint)+P('M17 -63L26 -73',7,'none',white)+P('M-48 -130L-15 -130M67 -133H84',10)+E(51,-106,6,6,gold,3)+E(0,-44,10,10,cyclePaint,4)+G(P('M-18 0H18',5),0,-44,u*360)
-  vehicle=G(vehicle,0,0,0,cycleScale)
- }
- else if(board)vehicle=wheel(-45,7)+wheel(45,7)+P('M-78 -23 Q-74 -14 -59 -14 L57 -14 Q72 -13 79 -24',8)+P('M-74 -22 Q-70 -17 -58 -17H59 Q71 -17 76 -23',3,gold,gold)
- else {
-  // Both profiles share this stack before mirroring. Keep the deck at shoe depth.
-  const split=pr&&(kid||mouse),stem=' L80 '+scooterY+' H66',grip=P('M63 '+scooterY+'H87',9)
-  vehicle=wheel(-53,9)+wheel(62,9)+P('M-55 -12L48 -12 L64 -10'+(split?'':stem),6)+(split?'':grip)+P('M-49 -15H42',4,'none',blue)
-  if(split)frontVehicle=P('M64 -10'+stem,6)+grip
- }
-}
-// Foreshorten the cycle in oblique views and put the handlebar across the front.
-const axle=diag?.68:pr?1:0,barWidth=pr?0:diag?19:40
-// Anchor both rigs to the projected bar, including foreshortened views.
-const barPoint=(j,near)=>bike
- ?[(pr?(near?70:81):78*axle+j*barWidth)*cycleScale,(pr?-133:-186)*cycleScale]
- :[pr?(near?63:73):64*axle+j*barWidth,scooterY]
-if(ride&&!pr){
- if(bike){
-  const wheel=X=>G(E(0,-38,diag?26:6,37,'none',5)+P('M0 -70V-6',2.7)+E(0,-38,4,4),X,0)
-  const frame=wheel(-76*axle)+wheel(78*axle)+P('M'+(-76*axle)+' -38L'+(-24*axle)+' -92L'+(43*axle)+' -93L0 -44Z M0 -44L'+(-32*axle)+' -130 M'+(78*axle)+' -38V-186h'+barWidth+'h-'+(2*barWidth),6)
-  vehicle=G(frame+P('M'+(-76*axle)+' -38L'+(-24*axle)+' -92L'+(43*axle)+' -93L0 -44Z M'+(78*axle)+' -38V-146',4,'none',cyclePaint),0,0,0,cycleScale)
-  if(!back)frontVehicle=G(P('M0 -3V-186M-'+barWidth+' -186H'+barWidth,6)+E(0,-38,diag?24:5,36,'none',4),78*axle*cycleScale,0,0,cycleScale)
- }else{
-  const span=diag?53:22
-  vehicle=E(-span*.7,-7,6,6,white,4)+E(span*.7,-7,6,6,white,4)+P('M-'+span+' -20Q0 -10 '+span+' -20',8)+P('M-'+span+' -20Q0 -10 '+span+' -20',3,'none',board?gold:blue)
-  if(scoot)frontVehicle=G(P('M0 -15V'+scooterY+'M-'+barWidth+' '+scooterY+'H'+barWidth,6),64*axle,0)
- }
-}
+// The 2D tools project the same models the game places under the cast.
+if(ride&&!config.worldRide)vehicle=globalThis.riderPreview?.(A,v,cycleScale,citizen??i,u,i)||''
+const barPoint=j=>[(bike?(config.rideStyle===3?11:20):29)*rideScale*along+j*15*across*rideScale,
+ -(bike?(config.rideStyle===1?69:74):85)*rideScale]
 let feet=[]
 for(let j of [-1,1]){
 let z=(u+(j<0?.5:0))%1,near=j===(v===1?-1:1),anchor=bodyPos(j*(pr&&walk&&wide?2:separation),-9),[hx,hy]=anchor,fx0=j*separation,fy=near?0:-3*abs(facing),tilt=0
@@ -216,9 +189,24 @@ if(dance){
 }
 if(wave&&(wide||ghost)&&near){fx0+=(ghost?39:54)*greet;fy-=sz*((ghost?14:29)*greet+4*wag);tilt=-13*greet+12*wag}
 if(sit){fx0=j*(pr?10:24)*sz+facing*L*.84;fy=-3+(near?0:-6);tilt=-24}
-if(bike){fx0=(18*q*j*axle+j*barWidth*.73)*cycleScale;fy=(-44+18*s*j)*cycleScale;tilt=5*s*j+6;vehicle+=P('M'+(fx0-10)+' '+fy+'h20',5)}
-if(board||scoot){fx0=j*(mouse?14:pr?26:diag?22:14);fy=-17;if(!near){let push=pulse(u,.01,.18,.44,.78);fx0+=sz*(18-75*clamp((u-.1)/.46))*push;fy+=17*push-14*pulse(u,.49,.6,.7,.91);tilt=13*push*ease((u-.33)/.15)}}
-if(bike){fy-=3}if(ghost&&!sit&&!ride&&!rest){fy=min(fy,-18);fy=min(fy,y+L+12)}if(!bird&&!mouse&&pr&&!ride&&!sit&&fy< -4&&fx0<hx-10)tilt=max(tilt,min(46,(hx-fx0)*.59))
+if(bike){
+ const crank=j*Math.sqrt(85)*(config.worldRide?side*(back?-1:1):1)
+ fx0=(crank*q*along+j*11*across)*rideScale
+ fy=-(25-crank*s)*rideScale
+ tilt=5*s*j+3
+}
+if(board||scoot){
+ const foot=mouse?14:board?27:22
+ fx0=j*(foot*along+7*across)-(scoot?7:0)*along
+ fy=deckY
+ if(!near){
+  const push=pulse(u,.01,.18,.44,.78)
+  fx0+=sz*(18-75*clamp((u-.1)/.46))*push*along
+  fy-=deckY*push+14*pulse(u,.49,.6,.7,.91)
+  tilt=13*push*ease((u-.33)/.15)
+ }
+}
+if(ghost&&!sit&&!ride&&!rest){fy=min(fy,-18);fy=min(fy,y+L+12)}if(!bird&&!mouse&&pr&&!ride&&!sit&&fy< -4&&fx0<hx-10)tilt=max(tilt,min(46,(hx-fx0)*.59))
 // Shoe-local geometry. Origin is in the ankle collar; ground pivots are on the sole.
 let so=kid?unit:bird?1:mouse?.72:ghost?.93:1,H=so*(bird?6:mouse?8:30),heel=so*(bird||mouse?-10:-12),toe=so*(bird||mouse?12:pr?36:diag?27:16)
 const rotPoint=(X,Y,deg)=>{let a=deg*PI/180;return [X*cos(a)-Y*sin(a),X*sin(a)+Y*cos(a)]}
@@ -387,6 +375,10 @@ if(mouse){
    const t=rot*PI/180,wx=grip[0]-x,wy=grip[1]-y
    dx=wx*cos(t)+wy*sin(t)-sx;dy=wy*cos(t)-wx*sin(t)-sy;curve=-3
   }else if(talk&&near){dx+=facing*(12+5*s);dy-=10+7*sin(3*p)}
+  if(config.royalCrew&&v===0){
+   if(j===(config.royalCrew===1?-1:1)){dx=j*22;dy=8;curve=j*6}
+   else if(talk){dx=j*34;dy=-4+3*s;curve=j*4;raised=.72}
+  }
   if(config.rope===j){
    const t=rot*PI/180,a=config.ropeX+4*sin(p)-x,b=-78+12*cos(p)-y
    dx=a*cos(t)+b*sin(t)-sx;dy=b*cos(t)-a*sin(t)-sy;curve=j*3
@@ -436,6 +428,7 @@ if(kid){
  const turn=castTurn(n,v)
  const stitch=(d,dash)=>'<path d="'+d+'" fill="none" stroke="'+black+'" stroke-dasharray="'+dash+'" stroke-width=".95"/>'
  let shirt=turn.body||m.frontShirt||m.body
+ if(config.sodaKid)shirt=shirt.replace(white,['','#78c7bf','#699a57'][config.sodaKid])
  if(citizen===31&&!turn.body){
   shirt+=stitch('M-22 -82Q-1 -78 22 -83','2.4 2.05')+stitch('M-11 -137Q0 -129 11 -137','1.6 1.85')+P('M-19 -95l.65 -1.8 M16 -89l3 4',1.1)
  }
@@ -556,7 +549,7 @@ if(kid){
 
  if(!straight)sleeveArm(-far)
  if(custom){
-  onHead('head','head',G(residents.head(citizen,v,blank?1:blink,look,bike),0,neck),0,neck)
+  onHead('head','head',G(residents.head(citizen,v,blank?1:blink,look,bike,config.sodaKid),0,neck),0,neck)
  }else{
  let head=m.head
  if(curly&&back)head=P('M-24 -221 Q-25 -192 1 -192 Q26 -193 25 -224Z',2,black)
@@ -603,10 +596,17 @@ if(f.lock!=='ankle')overlay+=E(f.lock==='heel'?f.heelX:f.lock==='toe'?f.toeX:(f.
 overlay+=parts.filter(l=>!['foot','leg'].includes(l.kind)).map(l=>E(l.x,l.y,3.4,3.4,'white',2,'#008c86')).join('')}
 // The pushing leg passes behind the entire deck. Keep the planted shoe above it.
 const pushRide=board||scoot
-const gripAt=!pr&&!back&&frontVehicle?parts.findIndex(l=>l.kind==='hand'&&l.id==='hand_right'):-1
-const layers=parts.map((l,j)=>(j===gripAt?frontVehicle:'')+l.art+(pushRide&&l.id==='shoe_left'?vehicle:'')+(pr&&l.id==='hand_left'?frontVehicle:'')).join('')
-let art=G((pushRide?'':vehicle)+(!pr&&back?frontVehicle:'')+layers+(!pr&&!back&&gripAt<0?frontVehicle:'')+fx+overlay,0,0,0,side,1)
-return {art,parts,feet,side,shadow:E(0,4,sz*(67-(fly?air:0)*16),4,'#372a191a'),distance:step/contact}
+// In the street atlas, put the camera-side leg on its own depth plane.
+const split=config.splitPedal&&v>0&&v<4
+const frontLeg=back?'left':'right'
+const fore=l=>split&&(l.id==='shoe_'+frontLeg||l.id==='leg_'+frontLeg)
+const nearLeg=split?G(parts.filter(fore).map(l=>l.art).join(''),280,0,0,side,1):''
+// In a head-on tool preview, draw the bar in front, then close the hands over it.
+const headOn=vehicle&&v===0&&(bike||scoot)
+const layers=parts.map(l=>fore(l)||headOn&&l.kind==='hand'?'':l.art+(!headOn&&pushRide&&l.id==='shoe_left'?vehicle:'')).join('')
+const frontInk=headOn?vehicle+parts.filter(l=>l.kind==='hand').map(l=>l.art).join(''):''
+let art=G((pushRide||headOn?'':vehicle)+layers+frontInk+fx+overlay,0,0,0,side,1)
+return {art,nearLeg,parts,feet,side,shadow:E(0,4,sz*(67-(fly?air:0)*16),4,'#372a191a'),distance:step/contact}
 }
 function svg(content,box='-210 -380 420 420',width=840,height=840){return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box+'" stroke-linejoin="round" stroke-linecap="round">'+content+'</svg>'}
 
@@ -620,7 +620,7 @@ function guidePose(t){
  let outline=P('M0 '+Y+' L'+X+' '+K+' L'+A+' '+B,2.3,'none','#2563b3')+G(P('M0 0L-10 14H21',2.8,'none','#2563b3'),A,B,ang)
  return '<g opacity="'+(n?.52:.98)+'">'+outline+[[0,Y],[X,K],[A,B]].map(([x,y])=>E(x,y,3,3,'white',2,'#2563b3')).join('')+'</g>'}).join('')
 }
-</script><script src="Mac/study-art.js"></script><script src="Mac/residents.js"></script><script>const $=id=>document.getElementById(id),make=(label,fn)=>{let e=document.createElement('button');e.textContent=label;e.onclick=fn;return e}
+</script><script src="Mac/study-art.js"></script><script src="Mac/residents.js"></script><script src="Mac/Game/three.min.js"></script><script src="Mac/street-art.js"></script><script src="Mac/ink3d.js"></script><script src="Mac/rider-previews.js"></script><script>const $=id=>document.getElementById(id),make=(label,fn)=>{let e=document.createElement('button');e.textContent=label;e.onclick=fn;return e}
 let knifeMode=false,knifeSpeed=100
 window.animationClock={
  knife(on){

@@ -19,3 +19,7 @@ The build generates the editable layers, checks hands and feet, and signs the ap
 Mice use the small solid hands and feet. People and quirky characters each have their own defaults and currently share the approved palm, grip and high-top contours. Set the family in Animation-Lab.html. Keep exceptions local to the affected part and explain the reason, such as Sal’s black work shoes, the Rat King’s stage sneakers or the pigeon’s wings. Preserve player-created layers.
 
 The active shoe artwork lives in Player-Shoes. Git revision 81dc692 retains the previous shoe exports, first-pass mouse kits, sharing studies, work images and historical test screenshots referenced by the older notes under characters.
+
+### Required placement behavior
+
+Resize all sets the project default for all future placements of the matching model and resizes all existing matches in one undoable operation. Single edits stay local and duplicates keep the source size. This rule covers every new placeable type and every palette or shortcut. Use the shared sizing helpers in Mac/blocks.js and keep both editors in sync. Run `node Mac/check-placement.cjs` to verify the palette, including save and reload. The Mac build runs this check automatically.

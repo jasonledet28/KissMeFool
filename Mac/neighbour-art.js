@@ -19,6 +19,78 @@ function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,d
  const y=short-lift+weight*13
  const hem=y-(kit?90:68),head=y-199
  g.save();g.lineJoin=g.lineCap='round';g.strokeStyle=ink
+ // Ollie balances on the live collars. The rear view carries the same
+ // marker bolt as the board and the watch cap's sewn-on patch.
+ if(key==='skater'){
+  const sea='#6cafa1',cap='#eb6944',sway=Math.sin(time*3.2)
+  const bob=3+weight*11+1.8*sway-4*Math.abs(step)+jump*7
+  const tilt=step*.055+sway*.024-jump*.075
+  const limb=d=>{line(d,null,12);g.strokeStyle=paper;line(d,null,6);g.strokeStyle=ink}
+  const bolt=(x,z,k)=>local(x,z,.08,()=>{
+   g.scale(k,k)
+   line('M-2 -16L11 -17L2 -3L10 -4L-7 17L-3 4L-11 5Z',gold,3.5)
+  })
+  for(const side of [-1,1]){
+   const [x,z]=feet?.[side>0?1:0]||[side*(25+jump*10),-14-jump*(side>0?25:11)-Math.max(0,step*side*15)]
+   const knee=side*(24+14*jump)+step*8
+   limb('M'+side*20+' '+(-78+bob)+' Q'+knee+' '+(-41+bob)+' '+x+' '+z)
+   if(!feet)local(x,z,side*jump*.19,()=>{
+    g.scale(side,1);castShoe(g,paper,ink,14,.84,back?3:1)
+   })
+  }
+  local(0,bob,tilt,()=>{
+   // A bent elbow holds the talking hand clear of the brim. Both arms
+   // extend on a jump, leaving the hands free of the borrowed shoes.
+   for(const side of [-1,1]){
+    const wave=side===1&&talk&&!back
+    const x=side*(wave?91:68+35*jump)+step*8
+    const z=wave?-164+6*Math.sin(time*7):-87-51*jump+side*(step*10+sway*3)
+    const ex=side*(wave?68:59+11*jump),ez=wave?-112:-118-15*jump
+    limb('M'+side*33+' -146L'+ex+' '+ez+'L'+x+' '+z)
+    palm(x,z,Math.atan2(ex-x,z-ez),side)
+   }
+   line('M-39 -95L-47 -49Q-25 -44 -5 -48L0 -61L5 -47Q24 -43 47 -50L39 -96Z',ink,6)
+   g.strokeStyle=paper
+   line('M-41 -55Q-28 -51 -12 -54M12 -54Q25 -51 40 -56',null,2)
+   g.strokeStyle=ink
+   line('M-23 -165Q-42 -164 -51 -150L-66 -129L-46 -115L-40 -122L-46 -80Q-9 -71 45 -79L41 -123L47 -116L67 -130L52 -151Q40 -164 24 -165Z',sea,6.8)
+   line('M-60 -134L-47 -124M48 -124L61 -135M-40 -86Q-6 -79 40 -85M-34 -96L-31 -102',null,2.6)
+   if(back)bolt(0,-115,1.16)
+   else{
+    line('M-41 -129Q-5 -125 41 -129L42 -110Q-2 -106 -42 -110Z',paper,3)
+    for(let i=0;i<8;i++){
+     const x=-40+10*i,z=-128+1.8*Math.sin((i+.5)*Math.PI/8)+(i%2)*9
+     local(x,z,0,()=>line('M0 0H10V9H0Z',ink,0))
+    }
+   }
+  })
+  local(tilt*150,-196+bob,tilt+(talk?.055*Math.sin(time*6):-.04),()=>{
+   line('M-47 -13Q-66 -17 -62 3Q-60 14 -47 14Q-40 48 2 47Q41 46 48 12C69 13 67 -17 48 -13L40 -43H-38Z',back?ink:paper,6.5)
+   if(!back){
+    line('M-49 -12Q-52 -37 -28 -41L44 -38Q55 -31 47 1L38 -12Q30 -1 15 -9L20 -17Q3 -6 -18 -9L-14 -16Q-22 -8 -37 -7L-36 -15L-46 0Z',ink,3)
+    const blink=time%4.1<.13
+    for(const s of [-1,1]){
+     oval(18*s,6,4.8,blink?1:5.3)
+     line('M'+s*27+' 19l'+s*3+' -4M'+s*33+' 20l'+s*3+' -4',null,2.8)
+    }
+    if(talk)oval(2,27,7,4+3*Math.sin(time*18))
+    else line(done?'M-13 23Q0 42 15 21':'M-8 28Q3 31 15 21',null,4.5)
+   }else{
+    line('M-50 -15Q-43 0 -54 19L-43 16Q-43 30 -48 34L-35 31Q-23 49 -6 44L8 49L9 42Q28 45 39 30L51 33L44 21L54 22L48 -17Z',ink,4)
+   }
+   local(0,-22,-.085,()=>{
+    line('M-51 -5Q-53 -52 -11 -56Q6 -66 28 -51Q53 -39 51 -4Z',cap,6.5)
+    line('M-24 -19Q-21 -43 -12 -49M11 -47Q25 -36 26 -21',null,2.7)
+    line('M-55 -16Q-3 -11 54 -19Q59 -7 54 4Q-3 12 -55 6Q-59 -2 -55 -16Z',cap,6.5)
+    for(let x=-48;x<=48;x+=8)local(x,-3-.02*x-.0012*x*x,0,()=>line('M0 -6L-1 5',null,2.3))
+    if(!back){
+     line('M10 -16L32 -17L33 5L11 7Z',paper,3.4)
+     bolt(21,-5,.51)
+    }
+   })
+  })
+  g.restore();return
+ }
  for(const side of [-1,1]){
   const [x,z]=feet?.[side===1?1:0]||[side*(21+jump*16),-12-jump*21*(side+1)]
   line('M'+side*20+' '+(hem-9)+' Q'+(x+step*side*9)+' '+((hem+z)/2)+' '+x+' '+z,null,sal?17:10)
@@ -58,7 +130,7 @@ function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,d
  function palm(x,z,angle,side){
   local(x,z,angle,()=>{
    g.scale((back?side:-side)*1.13,1.13)
-   line(approvedPalm,paper,3.4);line(approvedPalmFolds,null,1.7)
+   if(!globalThis.castArt?.paint(g,'Hands/Open',paper,ink,2.55,1.071)){line(approvedPalm,paper,3.4);line(approvedPalmFolds,null,1.7)}
   })
  }
  function stack(){
@@ -185,8 +257,8 @@ function neighbourInk(g,key,{time,back,feet,step,jump,talk,weight,load,raise=0,d
 function joWrist(lift,dribble){
  return {x:71+19*lift+12*Math.sin(Math.PI*lift),y:-115-104*lift+11*(1-lift)*(1-dribble)}
 }
-function drawJo(g,{time,back,feet,step,jump,talk,weight,raise,dribble,playing,done}){
- const ink='#241d17',paper='#fff9ea',gold='#ffc83d'
+function drawJo(g,{time,back,feet,step,jump,talk,weight,raise,dribble,playing,done,opponent=0}){
+ const ink='#241d17',paper='#fff9ea',gold=['#ffc83d','#8fc7b3','#e78965','#af9cc7'][opponent]
  const bob=Math.sin(time*3.4)*1.7-4*Math.abs(step)+weight*12
  const head=-202+bob-3*raise
  const line=(d,c=null,w=4.8)=>{
@@ -216,7 +288,7 @@ function drawJo(g,{time,back,feet,step,jump,talk,weight,raise,dribble,playing,do
   limb('M32 '+(-148+bob)+'L'+ex+' '+ey+'L'+x+' '+y)
   local(x,y,Math.atan2(ey-y,ex-x)+Math.PI/2+(shoot?-.22:0),()=>{
    g.scale(back?1.16:-1.16,1.16)
-   line(approvedPalm,paper,3.4);line(approvedPalmFolds,null,1.7)
+   if(!globalThis.castArt?.paint(g,'Hands/Open',paper,ink,2.55,1.071)){line(approvedPalm,paper,3.4);line(approvedPalmFolds,null,1.7)}
   })
   g.restore()
  }
@@ -226,7 +298,9 @@ function drawJo(g,{time,back,feet,step,jump,talk,weight,raise,dribble,playing,do
   g.strokeStyle=gold;line('M-34 -83L-38 -62M34 -83L38 -62',null,4);g.strokeStyle=ink
   line('M-21 -169Q-33 -166 -40 -157Q-27 -130 -37 -121L-45 -83Q-2 -75 45 -83L37 -121Q27 -130 40 -157Q31 -166 21 -169Z',gold,5.5)
   line('M-42 -90Q0 -83 42 -90M-25 -161Q0 -135 25 -161',null,3)
-  line('M-19 -127C-16 -144 6 -137 -3 -123L-18 -104H-1M9 -131L17 -136V-104M10 -104H24',null,6.7)
+  if(opponent){
+   g.fillStyle=ink;g.font='900 42px Nunito, sans-serif';g.textAlign='center';g.fillText(['','8','12','33'][opponent],0,-101)
+  }else line('M-19 -127C-16 -144 6 -137 -3 -123L-18 -104H-1M9 -131L17 -136V-104M10 -104H24',null,6.7)
   line('M-33 -96L-31 -103M32 -96L30 -101',null,2)
  })
  local(-5*raise,head,.065*step-.1*raise+(talk?.055*Math.sin(time*7):.025*Math.sin(time*3)),()=>{

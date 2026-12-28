@@ -10,7 +10,7 @@
 #pocketButton .pocketTab{stroke-width:1.90}
 #pocketButton [stroke-dasharray]{stroke-width:.948}
 #pocketButton:active{transform:scale(.94)}
-#pocketButton svg{width:100%;display:block}
+#pocketButton>svg{width:100%;display:block}
 body.opening #pocketButton,body.bloomRace #pocketButton,body:has(#mapBox.big) #pocketButton{display:none}
 body:has(#invBig[open]) > :not(canvas):not(#invBig){visibility:hidden!important}
 #invBig{
@@ -35,9 +35,16 @@ body:has(#invBig[open]) > :not(canvas):not(#invBig){visibility:hidden!important}
 #pocketContents:has(:nth-child(10)) canvas{
  width:auto;height:100%;max-width:60%;object-position:center
 }
-#pocketCash{position:fixed;top:var(--ui-top);left:var(--ui-side);display:flex;align-items:center;gap:5px;
- background:#fff9e9;border:3px solid #261f1b;border-radius:24px;font-weight:900;font-size:clamp(16px,2.6vmin,22px);padding:3px 13px 3px 5px}
-#pocketCash svg{width:clamp(26px,4vmin,34px)}
+.balanceMeter{
+ display:flex;align-items:center;gap:.1em;width:max-content;height:2em;
+ padding:0 .6em 0 0;box-sizing:border-box;border-radius:2em;background:#241f1c;color:#ffda35;
+ font:900 clamp(16px,calc(var(--watch-width) * .18),26px)/1 Nunito,ui-rounded,sans-serif;
+ font-variant-numeric:tabular-nums;pointer-events:none
+}
+.balanceMeter svg{width:2em;height:2em;display:block}
+#coinCount{position:absolute;left:55%;top:54%;transform-origin:1em 50%}
+#coinCount[hidden]{display:none}
+#pocketCash{position:fixed;top:var(--ui-top);left:var(--ui-side)}
 #invBig .appHint:not(:empty){top:50%;bottom:auto;transform:translate(-50%,-50%);max-width:calc(var(--shoe-width) * .8);width:max-content;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;text-align:center}
 @media(max-aspect-ratio:1/1){
  #invBig{--shoe-width:calc(100vw - 2 * (var(--ui-side) + var(--app-size) + 4px))}
@@ -68,8 +75,8 @@ body:has(#invBig[open]) > :not(canvas):not(#invBig){visibility:hidden!important}
 #invBig .inventoryRack small{font-size:clamp(11px,2.2vmin,19px);color:inherit}
 #invBig .inventoryRack .equipped small{background:#ffd357;border:2px solid;padding:.25em .5em;border-radius:1em}
 #invBig .inventoryRack :is(canvas,svg){width:96%;height:56%;object-fit:contain;min-height:0;filter:drop-shadow(0 .4vmin #261f1b22)}
-#invBig [data-page="Clothes"]{background:#dbac77}
-[data-page="Clothes"] .inventoryRack{background:#fff2d7;border:var(--line) solid;border-radius:2vmin;box-shadow:inset 0 1vmin #af7555}
+#invBig [data-page="Wardrobe"]{background:#dbac77}
+[data-page="Wardrobe"] .inventoryRack{background:#fff2d7;border:var(--line) solid;border-radius:2vmin;box-shadow:inset 0 1vmin #af7555}
 #invBig [data-page="Tools"]{background:#e6825d}
 [data-page="Tools"] .inventoryRack{background:radial-gradient(#ab8054 10%,transparent 12%) 0 0/3vmin 3vmin,#f4d8a6;border:var(--line) solid;border-radius:1.5vmin;flex-direction:column}
 [data-page="Tools"] .inventoryRack small{background:var(--paper);padding:.16em .4em;border-radius:.5em}

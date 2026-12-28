@@ -19,7 +19,7 @@ globalThis.LEND=(()=>{
   ['mail','Bea','Special delivery','1st St · Get past the dogs',...street(.21,1),5,-Math.PI/2],
   ['kid','Kit','Before the lights','Montgomery Pl · Race home',AVE[0]+24,SZ[1]+walk,0,-Math.PI/2],
   ['dance','Dee','Sidewalk shuffle','Park · Land six beats',PARK_X0+6,SZ[1],6,0],
-  ['ghost','Ghost','Forget-me-nots','Green-Wood · Keep a promise',cx,cz+2,0,Math.PI]
+  ['ghost','Ghost','Forget-me-nots','Green-Wood · Keep a promise',cx+2.85,cz-1.15,0,Math.PI]
  ].map(([key,name,title,hint,x,z,pay,yaw])=>{
    const home=clear(x,z),rig=shoeWearer(name)
    const start=key==='hoops'?[home[0],0]:clear(home[0]+.84*Math.cos(yaw),home[1]-.84*Math.sin(yaw))
@@ -50,21 +50,19 @@ globalThis.LEND=(()=>{
  }
  const active=()=>!!actor
  const outside=()=>P2.coinsOn&&INTRO.stage==='done'&&['hire','roam','hired'].includes(P2.stage)&&!INTERIOR.busy&&!INTERIOR.on
- const firstShift=()=>outside()&&!sal.done&&P2.stage!=='hired'
- const ready=()=>outside()&&!MISSIONS.active&&!P2.running&&!P2.deliveryOn()&&!WARDROBE.ride&&!WARDROBE.sheet&&
+ const firstShift=()=>!sal.done&&['roam','hire'].includes(P2.stage)
+ const ready=()=>(outside()||season.inTryout()&&!INTERIOR.busy)&&!MISSIONS.active&&!P2.running&&!P2.deliveryOn()&&!WARDROBE.ride&&!WARDROBE.sheet&&
   !BLOOM?.active()&&state==='play'&&talk===null&&INTRO.ui.box.style.display!=='block'
  const el=(tag,cls,text,parent=document.body)=>{
    const b=document.createElement(tag);b.className=cls;b.textContent=text;parent.appendChild(b);return b
  }
  el('style','',`
- #lendInvite{position:fixed;left:50%;bottom:20%;transform:translateX(-50%) rotate(-2deg);background:#ffce54;color:#241e1c;border:3px solid #241e1c;box-shadow:0 4px #241e1c;padding:9px 18px;font:900 clamp(14px,2.1vw,20px) ui-rounded,system-ui;border-radius:22px;z-index:19;white-space:nowrap}
- #lendInvite{cursor:pointer}
  .lending #mHud{box-sizing:border-box;width:min(354px,78vw);text-align:center;border-radius:18px;box-shadow:0 4px #241e1c;font:700 14px ui-rounded,system-ui;top:var(--ui-top);background:#fff8e8;color:#241e1c}
  .lending #mHud b{font-weight:900}.lendMeter{margin:6px 0 3px;height:11px;background:#403633;border-radius:12px;position:relative}
  .lendMeter i,.lendMeter em{position:absolute;top:0;left:0;height:100%;border-radius:12px;background:#f7bb47}
  .lendMeter em{background:#8cdbc1}.lendMeter i.dot{width:15px;height:15px;top:-4px;transform:translateX(-50%);border:2px solid #241e1c}
  @media(max-width:720px){
-  .lending :is(#mapBox:not(.big),#coinCount,#dayClock){visibility:hidden!important}
+  .lending :is(#mapBox:not(.big),#coinCount){visibility:hidden!important}
   .lending #mHud{width:min(354px,calc(var(--ui-width) - 2 * (var(--watch-width) * 1.1 + 10px)));font-size:12px;padding:6px 34px 6px 8px}
   .lending .previewDock{left:auto!important;right:var(--ui-side);top:var(--ui-top);bottom:auto!important;transform:none!important;gap:4px!important}
   .lending .previewDock #gameToolsButton{display:none}
@@ -76,13 +74,13 @@ globalThis.LEND=(()=>{
   .lending:has(#gustrap:not([hidden])) #mHud b{display:none}
  }
  `)
- const invite=el('button','','');invite.id='lendInvite';invite.hidden=true
  let remark='',mood='calm'
  let nearby=null,bar,band,caption=''
  function say(txt,tone='joy'){feedback=1.48;remark=txt;mood=tone}
  function hush(){feedback=0;runHUD.hush()}
  const jo=list.find(a=>a.key==='hoops')
  let test=null
+ /*JO_SEASON*/
  function startTest(){
   if(INTERIOR.busy||P2.running||MISSIONS.active||P2.deliveryOn()||P2.stage==='test'||
      BLOOM.active()||talk!==null||state!=='play'||WARDROBE.ride||WARDROBE.sheet){
@@ -94,6 +92,7 @@ globalThis.LEND=(()=>{
   requested=jo;missionStart(id)
  }
  function tasks(panel){
+  season.update()
   el('h3','','Jo · Tests',panel)
   const testRow=el('div','row bloomTest','',panel)
   el('span','','Basketball practice',testRow)
@@ -114,31 +113,41 @@ globalThis.LEND=(()=>{
    if(actor&&actor!==a)continue
    const row=el('div','row','',panel),s=el('span','',a.name+'  ·  '+a.title,row)
    el('small','',a.hint,s)
-   const b=el('button','go',actor?'Stop':a.done?'✓ Replay':'Meet',row)
+   const b=el('button','go',actor?'Stop':a===jo&&season.pending()?'Meet':a.done?'✓ Replay':'Meet',row)
    b.onclick=()=>{panel.style.display='none';if(actor)missionStop();else meet(a)}
   }
  }
  function meet(a){
+  if(INTERIOR.on&&(!season.inTryout()||a!==jo)){MH.toast('Step outside first.');return}
   if(!ready()){MH.toast('Finish your current activity and step outside first.');return}
+  if(a===jo&&season.atArena()&&!INTERIOR.on){season.visit();return}
   requested=a;missionStart(id)
  }
- invite.onclick=e=>{e.stopPropagation();if(nearby)meet(nearby)}
+ function callout(){
+  const a=nearby
+  if(!a||!ready()||!a.rig.body.visible||!P.grounded)return null
+  return {key:'lend.'+a.key,obj:a.rig.body,off:1.52,onSelect:()=>{
+   if(nearby===a&&MH.near(...a.home,2.36))meet(a)
+  }}
+ }
  function place([x,z],yaw){
-  Object.assign(P,{x,z,yaw,y:surfaceY(x,z)+BALL_R,vy:0,jumping:false,grounded:true})
+  Object.assign(P,{x,z,yaw,y:playerGround(x,z)+BALL_R,vy:0,jumping:false,grounded:true})
  }
  function brake(){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=lookPitch=tiltKey=0}
  function stage(s){phase=s;age=0}
  function start(){
-  departing=null;actor=requested;requested=null
+  dropBall()
+  season.update();departing=null;actor=requested;requested=null
   if(!actor){missionStop();return}
-  P2.running=true;invite.hidden=true;missionHud(null);brake()
+  P2.running=true;nearby=null;missionHud(null);brake()
   document.body.classList.add('lending')
   base=actor.home;face=actor.yaw;origin=actor.start
   place(origin,face);stage('ask')
   if(actor.key==='hoops'){
-   round=borrowBall();stage('demo');return
+   round=borrowBall();if(!season.start())stage('demo');return
   }
   if(actor.key==='gus'){
+   if(GUM_BUSTERS.onShiftTest){begin();return}
    INTRO.ui.play(GUM_BUSTERS.resume?'gusResume':'gusAsk',()=>stage('hop'),{},null,()=>missionStop())
    return
   }
@@ -153,10 +162,11 @@ globalThis.LEND=(()=>{
   MH.remove(m);m.geometry.dispose();m.material.map?.dispose();m.material.dispose()
  }
  function clean(){
+  season.clear();shotMeter.hidden=true
   if(round?.warning)runHUD.show(false)
   dispose(mark);mark=null;goal=null;MISSIONS.target=null
   for(const m of round?.props||[])dispose(m)
-  if(round?.ball){delete round.ball.userData.practice;round.ball.position.copy(round.old);round.ball.quaternion.copy(round.rotation)}
+  if(round?.ball){if(round.ball.parent===INTERIOR.scene)scene.add(round.ball);delete round.ball.userData.practice;round.ball.position.copy(round.old);round.ball.quaternion.copy(round.rotation)}
   round=null
  }
  function stop(){
@@ -176,22 +186,39 @@ globalThis.LEND=(()=>{
   departing=null
   if(actor)missionStop()
   for(const a of list){a.done=false;MH.save('lend.'+a.key,false)}
-  refreshHome()
+  season.reset();refreshHome()
   MH.save('done.'+id,false);list[5].hidden=false;requestWalker(ghost,true);dispose(bouquet);bouquet=null
  }
  function complete(){
   if(test){missionStop();return}
   const a=actor,first=!a.done,pay=first?a.pay:0
+  if(a===jo)season.advance()
   if(pay)P2.addCoins(pay)
   a.done=true;MH.save('lend.'+a.key,true)
   const gift=first&&gifts[helpedCount()]
   if(gift)refreshHome()
   missionDone(id,a.name+(pay?'  +$'+pay:'  ✓')+'  ·  '+(gift?gift+' delivered to your treehouse':a.title))
  }
- missionRegister({id,group:'Customization',title:'In your shoes',start,stop})
+ missionRegister({id,group:'Customization',title:'In your shoes',start,stop,watchSteps(add){
+  if(!actor||phase!=='play'||!round)return
+  const steps={
+   pizza:['Turn at 1st','Deliver the first pie','Deliver the second pie'],
+   mail:['Drop off parcel 1','Drop off parcel 2','Drop off parcel 3'],
+   ghost:['Pick flower 1','Pick flower 2','Pick flower 3','Leave flowers at the stone']
+  }[actor.key]
+  const n=round.n||0
+  const next=round.dropped?'Pick up the parcel':steps?.[n]||caption||actor.hint
+  add(actor.title,next,steps?.slice(0,n)||[],'Help '+actor.name)
+ }})
  function finish(){
   brake();stage('out');missionHud(null);hush()
-  face=P.yaw;origin=[P.x,P.z];base=clear(P.x-.88*Math.cos(face),P.z+.88*Math.sin(face))
+  face=P.yaw;origin=[P.x,P.z]
+  if(actor.key==='skater'){
+   // Step toward the fence. The generic road avoidance can snap him back onto the shoes.
+   face=actor.yaw
+   base=[P.x,Math.min(actor.home[1],P.z+1.15)]
+   if(base[1]-P.z<.8)base=[P.x,P.z-.95]
+  }else base=clear(P.x-.88*Math.cos(face),P.z+.88*Math.sin(face))
   clean()
  }
  function target(pt){
@@ -244,6 +271,7 @@ globalThis.LEND=(()=>{
   const practice=round
   const r=round={n:0,t:0,props:[],load:0,tries:0,lock:0}
   const [x,z]=origin
+  if(key==='skater'){SKATE_LESSONS.begin();return}
   if(key==='gus'){GUM_BUSTERS.begin();return}
   if(key==='king'){
    BLOCK_STORY.march();say('First cover’s inside the gate!','joy');return
@@ -263,27 +291,79 @@ globalThis.LEND=(()=>{
    r.lamps=r.route.map(([u,v])=>card(sticker('lamp'),.77,2.45,u,v-.72))
    for(const m of r.lamps)m.material.color.setHex(0x766754)
   }else if(key==='ghost'){
+   window.openGreenWood?.()
    r.route=[clear(cx,cz+6),clear(cx,cz+12),clear(cx,cz+18),memorial]
    r.flowers=r.route.slice(0,3).map(pt=>card(sticker('flower'),.64,.64,...pt))
   }else if(key==='dance'){
    meter(.5,.13);card(sticker('radio'),.76,.67,x+.97,z-.35)
    say('Jump on green!','guide')
   }else{
-   Object.assign(r,practice,{odds:10})
-   track.style.height='15px'
+   Object.assign(r,practice,{odds:1,fill:0})
+   track.hidden=true
    band.hidden=true
   }
   target(r.route?.[0]||null)
+  if(key==='hoops')season.beginGame(r)
  }
  // The rim centre matches tubing's 19-unit offset in ink3d and the board setback.
  const hoopHeight=3.05*BBM, rimInset=1.095*BBM+28*hoopHeight/119
  const jumpSpeed=()=>actor?.key==='hoops'&&phase==='play'?JUMP_V*1.14:JUMP_V
- function rimAt(x){
+ function rimAt(x,half=false){
+  if(half)return new THREE.Vector3(BBX1-rimInset,parkY(BBX1-BB_POLE_A,halfCourtZ)+hoopHeight,halfCourtZ)
+  if(round?.court)return new THREE.Vector3().copy(round.court.rim)
   const hx=x>=BBC.cx?BBX1-rimInset:BBX0+rimInset
   return new THREE.Vector3(hx,parkY(hx>BBC.cx?BBX1-BB_POLE_A:BBX0+BB_POLE_A,0)+hoopHeight,0)
  }
+ // Nine rising dots and a smiling release target, anchored beside the shooter.
+ const shotMeter=el('canvas','','')
+ shotMeter.width=240;shotMeter.height=720;shotMeter.hidden=true
+ shotMeter.id='shotMeter';shotMeter.setAttribute('aria-label','Release Jump when the smiley fills with gold')
+ shotMeter.style.cssText='position:fixed;pointer-events:none;z-index:22;transform:translate(-100%,-50%)'
+ const shotAnchor=new THREE.Vector3()
+ // Yellow height in circles, from the smallest dot through the smile.
+ const dotOdds=[1,2,4,5,10,20]
+ function shotOdds(fill){
+  if(fill<=6)return dotOdds[Math.max(0,Math.ceil(fill)-1)]
+  if(fill<=7)return 30+10*(fill-6)
+  if(fill<=8)return 40+25*(fill-7)
+  if(fill<=9)return 65+20*(fill-8)
+  return 85+15*(fill-9)
+ }
+ function drawShot(r){
+  const show=(r.charging||r.shot?.time<.18)&&!locksInput()&&!r.warning
+  shotMeter.hidden=!show
+  if(!show)return
+  cam.updateMatrixWorld()
+  shotAnchor.set(P.x,P.y+.76,P.z).project(cam)
+  const h=Math.min(innerHeight*.36,innerWidth*.4,288),w=h/3
+  const x=(shotAnchor.x+1)*innerWidth/2,y=(1-shotAnchor.y)*innerHeight/2
+  const gap=Math.min(innerHeight*.141,innerWidth*.19)
+  const edge=x-gap<w+6?x+gap+w:x-gap
+  Object.assign(shotMeter.style,{height:h+'px',width:w+'px',left:clamp(edge,w+5,innerWidth-5)+'px',top:clamp(y,h*.55,innerHeight-h*.55)+'px'})
+  const g=shotMeter.getContext('2d')
+  g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,80,240)
+  const dots=[[52,229,4],[43,217,5],[35,203,6],[28,187,7],[23,169,8],[20,149,9],[20,127,10],[23,102,12],[30,73,14],[48,31,25]]
+  for(const [i,[cx,cy,d]] of dots.entries()){
+   const face=i===9,fill=clamp(r.fill-i,0,1)
+   const top=cy+d-2*d*fill
+   g.save();g.beginPath();g.arc(cx,cy,d,0,TAU);g.clip()
+   g.fillStyle='rgba(0,0,0,.52)';g.fillRect(cx-d,cy-d,2*d,2*d)
+   g.fillStyle='#ffce38';g.fillRect(cx-d,top,2*d,2*d*fill)
+   if(face){
+    const smile=ink=>{
+     g.strokeStyle=ink;g.lineCap='round';g.lineWidth=4
+     for(const a of [-7,7]){g.beginPath();g.moveTo(cx+a,cy-8);g.lineTo(cx+a,cy-5);g.stroke()}
+     g.beginPath();g.arc(cx,cy,13,.36,Math.PI-.36);g.stroke()
+    }
+    smile('#fff9e9')
+    g.beginPath();g.rect(cx-d,top,2*d,2*d*fill);g.clip();smile('#251e19')
+   }
+   g.restore()
+  }
+ }
  function borrowBall(){
-  const ball=window.labBasketball
+  const ball=jo.start[1]===halfCourtZ?window.halfCourtBall:window.labBasketball
+  if(season.inTryout())INTERIOR.scene.add(ball)
   ball.userData.practice=true
   return {ball,old:ball.position.clone(),rotation:ball.quaternion.clone(),lift:0}
  }
@@ -307,7 +387,77 @@ globalThis.LEND=(()=>{
   }
   if(age>2.02){stage('ask');INTRO.ui.play('hoopsAsk',()=>stage('hop'))}
  }
+ // Free play borrows the same meter and flight as Jo, never her mission state.
+ let free=null
+ const string=laceStrip(laceMaterial(true),25,scene)
+ const grip=new THREE.Vector3()
+ function dropBall(bounce=false){
+  if(!free)return
+  const {loose:o,ball}=free,p=ball.position
+  o.x=clamp(p.x,o.b.x0,o.b.x1);o.z=clamp(p.z,o.b.z0,o.b.z1)
+  o.y=Math.max(0,p.y-surfaceY(o.x,o.z)-o.r-.01)
+  o.vx=bounce?(p.x>BBC.cx?-1.8:1.8):0;o.vz=0;o.vy=bounce?2.65:0
+  delete ball.userData.dribbling
+  string.m.visible=false;shotMeter.hidden=true;free=null
+ }
+ MH.onTap(ray=>{
+  if(!ready()||actor||INTERIOR.on||WARDROBE.ballBalance?.ball||!P.grounded||mapBox.classList.contains('big'))return false
+  for(const o of globalThis.KICK_BALLS){
+   const ball=o.m,p=ball.position
+   if(!o.bounce||ball.userData.practice||!ball.visible||Math.hypot(P.x-p.x,P.z-p.z)>3.5)continue
+   if(ray.ray.distanceToPoint(p)>o.r+.075)continue
+   if(free){
+    if(free.ball!==ball||free.shot||free.charging)return false
+    dropBall();return true
+   }
+   free={loose:o,ball,start:p.clone(),t:0,n:0,fill:0,odds:1,lift:0}
+   ball.userData.dribbling=true
+   MH.toast('Hold Jump and release on the smile to shoot.')
+   return true
+  }
+  return false
+ })
+ function laceDribble(r){
+  const p=r.ball.position,yaw=P.yaw+lookYaw,radius=r.loose.r
+  const phase=(r.t/.53)%1,bounce=4*phase*(1-phase),lift=r.lift
+  const side=.43-.16*lift,forward=.18+.22*lift
+  const x=P.x+side*Math.cos(yaw)-forward*Math.sin(yaw)
+  const z=P.z-side*Math.sin(yaw)-forward*Math.cos(yaw)
+  const floor=surfaceY(x,z)+radius+.01
+  p.set(x,mix(floor+.37*bounce,P.y+.65,lift),z)
+  const gather=smooth(r.t/.22)
+  p.lerp(r.start,1-gather);p.y+=.55*gather*(1-gather)
+  r.ball.rotation.z=-r.t*3
+  // The tip cups the ball at its apex, then lifts clear on the downstroke.
+  const pts=string.pts,root=laceAnchor(SHOES[0],pts[0])
+  grip.copy(p);grip.y+=radius+.006+.23*(1-bounce)*(1-lift)
+  const reach=smooth(r.t/.1)
+  grip.lerp(root,1-reach)
+  for(let i=1;i<pts.length;i++){
+   const u=i/(pts.length-1)
+   pts[i].lerpVectors(root,grip,u)
+   pts[i].y+=reach*(.21+.11*lift)*4*u*(1-u)
+  }
+  string.draw(.009)
+ }
+ function freeFrame(dt){
+  const r=free
+  if(!r)return
+  const b=r.loose.b
+  if(actor||!ready()||INTERIOR.on||(!r.shot&&(P.x<b.x0||P.x>b.x1||P.z<b.z0||P.z>b.z1))){
+   dropBall();return
+  }
+  if(mapBox.classList.contains('big')||tasksPanel.style.display==='block'){shotMeter.hidden=true;return}
+  r.t+=dt
+  hoops(r,dt)
+  if(free){
+   if(r.shot)string.m.visible=false
+   drawShot(r)
+  }
+ }
+ MH.onStep(freeFrame)
  function handleBall(r){
+  if(r.loose)return laceDribble(r)
   const yaw=P.yaw+lookYaw,lift=r.lift
   // Follow the shooting hand through the gather, with the ball above the palm.
   const dribble=Math.abs(Math.sin(r.t*6)),wrist=joWrist(lift,dribble)
@@ -318,9 +468,9 @@ globalThis.LEND=(()=>{
   r.ball.position.set(P.x+Math.cos(yaw)*side,P.y+height,P.z-Math.sin(yaw)*side)
  }
  function release(r){
-  const from=r.ball.position.clone(),end=rimAt(P.x)
+  const from=r.ball.position.clone(),end=rimAt(P.x,r.loose&&r.ball===window.halfCourtBall)
   const good=Math.random()<r.odds/100
-  if(!good)end.z=Math.random()<.5?-.93:.93
+  if(!good)end.z+=Math.random()<.5?-.93:.93
   r.shot={from,end,good,time:0,duration:.72+Math.min(.62,from.distanceTo(end)*.035)}
   r.charging=false;r.pendingRelease=false
  }
@@ -338,31 +488,40 @@ globalThis.LEND=(()=>{
   if(t>=1&&!s.scored){
    s.scored=true
    if(s.good)r.n++
-   say(s.good?(r.n===2?'Two!':'Swish! One more!'):'So close!',s.good?'joy':'guide')
+   if(r.loose){if(s.good)MH.toast('Swish!')}
+   else if(!r.court)say(s.good?(r.n===2?'Two!':'Swish! One more!'):'So close!',s.good?'joy':'guide')
   }
-  const floor=surfaceY(p.x,p.z)+r.ball.userData.radius
+  const floor=playerGround(p.x,p.z)+r.ball.userData.radius
   if(p.y>floor)return
   p.y=floor
-  if(r.n===2){r.final=true;return}
+  if(r.loose){dropBall(true);return}
+  if(r.court){
+   season.resolve(r,s.good);r.wind=0;r.lift=0
+   if(r.turn==='cpu'){r.shot=null;return}
+  }else if(r.n===2){r.final=true;return}
   r.rebound={from:p.clone(),time:0}
   r.shot=null
  }
  function hoops(r,dt){
+  if(r.court&&season.frame(r,dt))return
   if(r.final){if(P.grounded)finish();return}
   if(r.shot){
    r.lift=1-smooth((r.shot.time-.12)/.32)
    flight(r,dt)
   }else{
    // Start charging on takeoff even when the ball is still on its way back.
-   if(r.tap&&!P.grounded){r.charging=true;r.pendingRelease=false;r.odds=10;r.elapsed=0;hush()}
+   if(r.tap&&!P.grounded){r.charging=true;r.pendingRelease=false;r.odds=1;r.fill=r.elapsed=0;if(!r.loose)hush()}
    if(r.charging&&P.grounded){
-    r.charging=false;r.pendingRelease=false;r.odds=10;say('Let go before we land!','guide')
+    r.charging=false;r.pendingRelease=false;r.odds=1;if(!r.loose)say('Let go before we land!','guide')
    }
    if(r.charging){
     // Freeze exactly the last displayed odds on release, including very short taps.
     if(jumpSources.size&&!r.tap&&!r.pendingRelease){
      r.elapsed+=dt
-     r.odds=10+Math.floor(90*clamp(r.elapsed/(1.6*jumpSpeed()/GRAVITY),0,1))
+     // The charge rises and falls once during a jump.
+     const power=1-Math.abs(1-(r.elapsed/(r.chargeTime||.45))%2)
+     r.fill=Math.round((power<=.64?power/.64*9:9+(power-.64)/.36)*1e6)/1e6
+     r.odds=shotOdds(r.fill)
     }
     r.lift=smooth(r.elapsed/.24)
    }else r.lift=0
@@ -377,10 +536,12 @@ globalThis.LEND=(()=>{
     else release(r)
    }
   }
+  if(r.loose)return
   const hint=r.shot?(r.shot.scored?(r.shot.good?'Swish!':'Miss'):'Shot away'):r.pendingRelease?'Shot queued':r.charging?'Release to shoot':r.rebound?'Rebound':'Hold Jump'
-  if(!r.charging&&!r.shot&&!r.rebound)r.odds=10
-  hud(r.n+' / 2   ·   '+hint+'   ·   '+r.odds+'% chance',r.odds/100)
-  bar.style.backgroundColor=r.odds===100?'#50ed9b':r.odds>=65?'#92deba':'#ffbe49'
+  if(!r.charging&&!r.shot&&!r.rebound)r.odds=1
+  if(r.court){season.status(r,hint);return}
+  const text=r.n+' / 2   ·   '+hint
+  if(text!==caption){MH.hud(text);caption=text}
  }
  function dance(r){
   const period=r.n<3?1.2:1,beat=r.t/period
@@ -436,12 +597,17 @@ globalThis.LEND=(()=>{
   target(r.route[r.n])
  }
  // Keep the ordinary player movement pipeline. Missions only observe Jump.
- function locksInput(){return !!actor&&(phase!=='play'||tasksPanel.style.display==='block'||mapBox.classList.contains('big'))}
+ function locksInput(){return !!actor&&(round?.turn==='cpu'||phase!=='play'||tasksPanel.style.display==='block'||mapBox.classList.contains('big'))}
  function hold(){
+  if(free&&!free.shot){
+   if(free.charging&&!P.grounded&&!jumpSources.size)release(free)
+   free.tap=inp.J&&P.grounded
+  }
   if(!actor)return false
   if(locksInput()){brake();return true}
   // Read the displayed odds before the physics step can land this frame.
   if(round.charging&&!round.rebound&&!P.grounded&&!jumpSources.size)release(round)
+  if(round.court&&round.shot)inp.J=false
   round.tap=inp.J&&P.grounded
   return false
  }
@@ -451,7 +617,8 @@ globalThis.LEND=(()=>{
   const [bx,bz]=goal||origin
   const dx=bx-ax,dz=bz-az
   const u=clamp(((P.x-ax)*dx+(P.z-az)*dz)/(dx*dx+dz*dz||1),0,1)
-  const dest=actor.key==='hoops'?{x:clamp(P.x,BBX0,BBX1),z:clamp(P.z,-BBC.hw,BBC.hw)}:{x:ax+dx*u,z:az+dz*u}
+  const c=r.court
+  const dest=c?{x:clamp(P.x,c.x0,c.x1),z:clamp(P.z,c.z-c.hw,c.z+c.hw)}:actor.key==='hoops'?{x:clamp(P.x,BBX0,BBX1),z:clamp(P.z,-BBC.hw,BBC.hw)}:{x:ax+dx*u,z:az+dz*u}
   const limit=actor.key==='hoops'?1:actor.key==='dance'?3:3.5
   if(MH.near(dest.x,dest.z,limit)){
    if(r.warning){r.warning=null;runHUD.show(false,false);MISSIONS.target=goal;say('That’s it!')}
@@ -480,7 +647,7 @@ globalThis.LEND=(()=>{
   const x=mix(pt[0],P.x,join),z=mix(pt[1],P.z,join)
   const demo=live&&phase==='demo'
   const jump=on||off?4*t*(1-t):demo?Math.sin(Math.PI*clamp((age-.26)/.69,0,1))*.5:0
-  const y=mix(a.floorY??surfaceY(...pt),P.y+.105,join)+jump*.53
+  const y=mix(a.floorY??playerGround(...pt),P.y+.105,join)+jump*.53
   const dx=cam.position.x-x,dz=cam.position.z-z,d=Math.max(.01,Math.hypot(dx,dz)),nx=dx/d,nz=dz/d
   // Preserve the foot pivot when moving behind the shoes. Only the art changes size.
   const depth=d+.50*join,projection=depth/d,scale=projection*(a.rig.bodyScale??1)
@@ -494,7 +661,7 @@ globalThis.LEND=(()=>{
   const feet=join>.96?ankles(nx,nz,depth).map(([u,v])=>[u/scale,v/scale]):null
   beginInk(depth)
   const dancing=play&&a.key==='dance'
-  neighbourInk(ctx,a.key,{time:clock,mic:a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar',stride:play?shoeWalk*Math.cos(shoePh*TAU):0,back:demo||away||play&&!dancing||on&&t>.67||off&&t<.26,feet,
+  neighbourInk(ctx,a.key,{time:clock,downbeat:INTERIOR.on&&INTERIOR.room?.downbeat||0,mic:a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar',stride:play?shoeWalk*Math.cos(shoePh*TAU):0,back:demo||away||play&&!dancing||on&&t>.67||off&&t<.26,feet,
     step:away?Math.sin(clock*8):dancing?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
     jump:play&&!P.grounded?1:jump,talk:a.speaking||live&&(phase==='ask'||phase==='thanks')&&(a.key!=='king'||INTRO.ui.box.querySelector('b').textContent==='Rat King'),
     weight:on||off?Math.sin(Math.PI*clamp(age/.22,0,1)):0,
@@ -510,11 +677,13 @@ globalThis.LEND=(()=>{
    return
   }
   if(actor?.key==='hoops'&&phase==='play'){
+   if(season.camera(round))return
    // Widen the view enough to keep the net and the top of the arc above Jo.
    const yaw=P.yaw+lookYaw,side=1.25,dist=3.55
-   const ground=surfaceY(P.x,P.z),y=ground+1.46+(P.y-ground)*.38
+   const ground=playerGround(P.x,P.z),y=ground+1.46+(P.y-ground)*.38
    cam.position.set(P.x+dist*Math.sin(yaw)+side*Math.cos(yaw),y,P.z+dist*Math.cos(yaw)-side*Math.sin(yaw))
    cam.lookAt(cam.position.x-Math.sin(yaw+.135)*Math.cos(lookPitch),y+Math.sin(lookPitch),cam.position.z-Math.cos(yaw+.135)*Math.cos(lookPitch))
+   drawShot(round)
    return
   }
   if(actor?.key==='king'&&BLOCK_STORY.camera(phase,age))return
@@ -523,18 +692,43 @@ globalThis.LEND=(()=>{
   const x=mix((origin[0]+base[0])/2,P.x,follow),z=mix((origin[1]+base[1])/2,P.z,follow)
   const yaw=face+wrap(P.yaw-face)*follow,dx=Math.sin(yaw),dz=Math.cos(yaw)
   const d=Math.max(2.88,1.52/Math.max(.37,cam.aspect))+follow*(actor.key==='hoops'?1.65:1.05)
-  const y=surfaceY(x,z),amt=phase==='ask'?smooth(age/.42):1-follow
+  const y=playerGround(x,z),amt=phase==='ask'?smooth(age/.42):1-follow
   old.copy(cam.position);q.copy(cam.quaternion)
   eye.set(x+dx*d,y+mix(1.25,2.1,follow),z+dz*d)
   cam.position.copy(eye);cam.lookAt(x-dx*follow*.64,y+.86+.21*Math.sin(Math.PI*follow),z-dz*follow*.64)
   cam.position.lerp(old,1-amt);cam.quaternion.slerp(q,1-amt)
+ }
+ // Reuse the neighborhood dog's ink drawing. Submerge its paws while paddling.
+ const swimDog=MH.card(sticker('dog'),.93,.74,126,22,{px:320})
+ const shoreDog=MH.card(sticker('dog'),.88,.68,121,23,{px:320})
+ const dogShade=MH.decal((g,w,h)=>{
+  g.fillStyle='#624c3880';g.beginPath();g.ellipse(w/2,h/2,w*.46,h*.46,0,0,TAU);g.fill()
+ },.82,.36,121,23,0,{lift:.047})
+ const wake=MH.decal((g,w,h)=>{
+  g.strokeStyle='#f9efd2';g.lineWidth=3
+  for(const r of [.31,.46]){
+   g.beginPath();g.ellipse(w/2,h/2,w*r,h*r,0,.24,2.9);g.stroke()
+   g.beginPath();g.ellipse(w/2,h/2,w*r,h*r,0,3.6,5.96);g.stroke()
+  }
+ },1.65,.89,126,22,0,{lift:.055})
+ function pondDogs(){
+  const near=!INTERIOR.on&&Math.hypot(P.x-dogPond.x,P.z-dogPond.z)<48
+  swimDog.visible=shoreDog.visible=dogShade.visible=wake.visible=near
+  if(!near)return
+  const t=clock*.56,x=127+Math.sin(t)*2.15,z=21.4+.85*Math.cos(t)
+  swimDog.position.set(x,dogPond.level-.19+.037*Math.sin(7*t),z)
+  swimDog.scale.x=Math.cos(t)>0?1:-1
+  wake.position.set(x,dogPond.level+.105,z)
+  wake.scale.setScalar(1+.09*Math.sin(t*7))
+  shoreDog.position.y=surfaceY(121,23)+.02+.012*Math.abs(Math.sin(t*6))
+  shoreDog.scale.x=Math.sin(t*.63)>.68?-1:1
  }
  function tick(dt){
   if(test?.inside&&!INTERIOR.busy&&!INTERIOR.on){
    test.inside=false;test.pos=[P.x,P.z];test.yaw=P.yaw
    requested=jo;missionStart(id)
   }
-  clock+=dt
+  clock+=dt;pondDogs();season.update();season.visitFrame()
   if(feedback>0&&(feedback-=dt)<=0)hush()
   if(departing){
    if(INTERIOR.on||(clock>departing.until&&!streetInView(departing.x,departing.z)))departing=null
@@ -544,7 +738,9 @@ globalThis.LEND=(()=>{
   let close=null
   for(const a of list){
    const live=actor===a
-   const visible=live||departing?.a===a||outside()&&Math.hypot(cam.position.x-a.home[0],cam.position.z-a.home[1])<96
+   // Sal can replay via Tasks. Leave the storefront to the delivery boss.
+   if(a===sal&&a.done&&!live&&departing?.a!==a){a.rig.body.visible=false;continue}
+   const visible=live||departing?.a===a||(a===jo&&season.atArena()?season.inside():outside())&&Math.hypot(cam.position.x-a.home[0],cam.position.z-a.home[1])<96
    if(a.key==='ghost'){
     if(visible&&!a.hidden){a.hidden=true;requestWalker(ghost,false)}
     if(!visible&&a.hidden){a.hidden=false;requestWalker(ghost,true)}
@@ -553,10 +749,7 @@ globalThis.LEND=(()=>{
    if(!live&&departing?.a!==a&&free&&P.grounded&&MH.near(...a.home,2.36))close=a
    if(!live)paint(a,false)
   }
-  if(close!==nearby){
-   nearby=close;invite.hidden=!nearby
-   if(close)invite.textContent=(close.done?'Again, ':'Talk to ')+close.name+(close.done?'?':'  →')
-  }
+  nearby=close
   if(!bouquet&&list[5].done)bouquet=MH.card(sticker('flower'),.77,.77,...memorial)
   if(!actor||tasksPanel.style.display==='block'||mapBox.classList.contains('big'))return
   age+=dt
@@ -564,11 +757,12 @@ globalThis.LEND=(()=>{
   else if(actor.key==='hoops'&&(phase==='ask'||phase==='hop')){
    round.lift=0
    const f=phase==='hop'?smooth((age-.22)/.57):0
-   round.ball.position.set(mix(base[0],P.x,f),surfaceY(...base)+.5+.53*4*f*(1-f),mix(base[1],P.z,f)+.65)
+   round.ball.position.set(mix(base[0],P.x,f),playerGround(...base)+.5+.53*4*f*(1-f),mix(base[1],P.z,f)+.65)
   }
   if(phase==='hop'&&age>1.34)begin()
   if(phase==='play'){
    const r=round
+   if(actor.key==='skater'){r.t+=dt;if(SKATE_LESSONS.basics(dt,hud,say))finish();paint(actor,true);return}
    if(actor.key==='gus'){r.t+=dt;if(GUM_BUSTERS.shift(dt,r,hud,say))finish()}else if(actor.key==='king'){
     r.t+=dt
     if(BLOCK_STORY.lead(dt,hud,say)){
@@ -599,8 +793,10 @@ globalThis.LEND=(()=>{
     missionStop();return
    }
    stage('thanks')
-   if(actor.key==='king')BLOCK_STORY.thanks()
+   if(actor.key==='skater')SKATE_LESSONS.basicsDone()
+   else if(actor.key==='king')BLOCK_STORY.thanks()
    else if(actor.key==='gus')INTRO.ui.play('gusThanks',GUM_BUSTERS.finish)
+   else if(actor===jo)season.done()
    else INTRO.ui.play(actor.key+'Thanks',complete)
   }
   if(actor)paint(actor,true)
@@ -608,10 +804,13 @@ globalThis.LEND=(()=>{
  }
  function map(){
   if(!outside())return
-  if(goal){drawMapMark({x:goal[0],z:goal[1],icon:'bag',label:actor.name});return}
+  if(goal){drawMapMark({x:goal[0],z:goal[1],icon:'objective',label:actor.name});return}
   if(actor)return
-  for(const a of list)if(!a.done)drawMapMark({x:a.home[0],z:a.home[1],label:a.name,icon:a===sal?'pizza':'bag'})
+  for(const a of list)if(a===jo?season.pending():!a.done){
+   const pt=season.mapHome(a)
+   if(pt)drawMapMark({x:pt[0],z:pt[1],label:a.name,icon:'help',actor:pt===a.home?a.rig.body:null,height:1.52,near:2.36})
+  }
  }
  MH.onStep(tick)
- return {helpedCount,borrow,paintGuest:a=>paint(a,false),returnGuest:stop,active,hold,camera,stance,firstShift,reset,tasks,map,locksInput,jumpSpeed}
+ return {dribbling:()=>!!free,teamPass:season.pass,callout,helpedCount,borrow,paintGuest:a=>paint(a,false),returnGuest:stop,active,hold,camera,stance,firstShift,reset,tasks,map,locksInput,jumpSpeed}
 })()

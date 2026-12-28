@@ -22,6 +22,6 @@ function castShoe(g,paper,ink,sole,size,view){
   g.save()
   g.translate(0,sole);g.scale(size,size)
   g.strokeStyle=ink;g.lineJoin=g.lineCap='round'
-  sharedSneaker(view,path,ellipse,paper)
+  if(!globalThis.castArt?.paint(g,view,paper,ink))sharedSneaker(view,path,ellipse,paper)
   g.restore()
 }

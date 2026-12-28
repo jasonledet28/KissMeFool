@@ -4,6 +4,8 @@ const studyNames=['Mountain','Ghost','TV','Cap Bird','Basketball Mouse','Curly B
 const studyDefaults=[1,2,2,2,2,2,2,2,2,2]
 // Retain the positional API used by the live rig. All levels use its master.
 function studyPalm(_round,filled){
+ const art=globalThis.castArt?.svg('Hands/Open',filled?1.6:0)
+ if(art)return filled?G(art,0,0,0,.73):art
  return filled?G(P(palmPath+'Z',1.6,black),0,0,0,.73):P(palmPath,3.4,white)+P(palmFolds,2)
 }
 function studyArt(index,level,model=null){

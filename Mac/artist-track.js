@@ -11,6 +11,10 @@ const artist=(()=>{
   const a=native?JSON.parse(window.savedArtist||'null'):MH.load(id,null)
   if(a&&['paint','offer','wash','done'].includes(a.phase)&&Number.isInteger(a.clean)&&a.clean>=0&&a.clean<=full)data=a
  }catch{}
+ // Older saves stored the wall separately from the lesson. Recover a missing
+ // first edit only when there is no cleanup progress or earned reward.
+ if(!data.edited&&!data.clean&&!done()&&(!composition.length||muralKey(composition)===muralKey(seed)))data.phase='paint'
+ if(data.phase==='paint'&&!composition.length){composition=seed;hang()}
  function persist(){
   if(test)return
   if(native)window.webkit.messageHandlers.studio.postMessage({artistTrack:JSON.stringify(data)})
@@ -22,13 +26,13 @@ const artist=(()=>{
  }
  function offer(){
   speak('artistOffer',()=>{
-   data.phase='wash';persist();missionStart(id)
-   MH.toast('Sponge added to Tools')
+   data.phase='wash';data.seed=1+Math.floor(Math.random()*2147483645);persist();missionStart(id)
+   MH.toast('Sponge and paint roller added to Tools')
   })
  }
  function painted(){
   if(data.phase!=='paint')return false
-  data.phase='offer';persist();offer();return true
+  data.edited=true;data.phase='offer';persist();offer();return true
  }
  function meet(){
   if(data.phase==='paint')return speak('artistIntro',open)
@@ -70,9 +74,17 @@ const artist=(()=>{
    }
   }
  }
+ function discardSpots(){
+  for(const {m} of spots){
+   MH.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()
+  }
+  spots=[]
+ }
  // Five widely spaced tags per block row. Use flat fronts and a clear sidewalk landing.
  function build(){
   if(spots.length)return
+  // Legacy saves have a bit mask tied to the original unjittered placement.
+  const random=data.seed?MH.rnd(data.seed):null
   const candidates=lots.filter(l=>l.fc&&l.apt&&l.nx&&l.fw>2.4).map(l=>{
    const nx=l.nx,x=l.x+nx*(l.dep/2+.12),z=l.z+l.fw/2-(l.kind==='shop'?.72:.96)
    const dist=[2.3,1.95,2.65,1.5].find(d=>!blocked(x+d*nx,z,.32)&&!isRoad(x+d*nx,z))
@@ -82,7 +94,8 @@ const artist=(()=>{
   for(let row=0;row<4;row++){
    const pool=candidates.filter(c=>c.z>SZ[row]&&c.z<SZ[row+1])
    for(const [ave,offset] of [[0,9],[1,13],[2,12],[0,33],[2,34]]){
-    const cost=c=>Math.hypot(c.x-AVE[ave],c.z-SZ[row]-offset)
+    const anchor=offset+(random?(random()-.5)*17:0)
+    const cost=c=>Math.hypot(c.x-AVE[ave],c.z-SZ[row]-anchor)
     const c=pool.filter(c=>!list.includes(c)).sort((a,b)=>cost(a)-cost(b))[0]
     if(c)list.push(c)
    }
@@ -100,7 +113,7 @@ const artist=(()=>{
  const distance=c=>Math.hypot(P.x-c.stand[0],P.z-c.z)
  const nearest=()=>remaining().sort((a,b)=>distance(a)-distance(b))[0]
  function tagCue(){
-  if(!active()||!P.grounded||asking||!free())return
+  if(washing||!active()||!P.grounded||asking||!free())return
   const c=nearest()
   if(c&&c.m.visible&&(P.x-c.x)*c.nx>0&&MH.near(c.x,c.z,3.95))return c.cue
  }
@@ -110,94 +123,129 @@ const artist=(()=>{
   MH.hud(count()+'/20 tags clean · '+(next?'Find the next tag':'Return to Spritz at the beach'))
   for(const c of spots)c.m.visible=!INTERIOR.on&&!(data.clean&c.bit)&&distance(c)<45
  }
- missionRegister({id,title:'Earn Your Colors',start(){build();guide()},frame:guide,stop(){
+ missionRegister({id,title:'Earn Your Colors',available:()=>data.phase==='wash',watchSteps(add){
+  const n=count()
+  if(n<20)add(this.title,'Clean the tags · '+n+'/20',[],'Clean tags\n'+n+'/20')
+  else add(this.title,'Return to Spritz at the beach',['Clean 20 tags'],'Find Spritz')
+ },start(){build();guide()},frame:guide,stop(){
   MISSIONS.target=null
   for(const c of spots)c.m.visible=false
   if(washing)leave()
  }})
  const prevMap=P2.drawMap
  P2.drawMap=()=>{
-  prevMap?.();city.map()
-  if(data.show&&!INTERIOR.on)for(const d of galleries)drawMapMark(d)
+  prevMap?.();city.map();sketchMap()
+  if(data.phase==='paint'&&!test&&!INTERIOR.on&&P2.coinsOn&&INTRO.stage==='done')
+   drawMapMark({x:ax,z:az,icon:'lesson',label:'Spritz · Mural lesson'})
+  if(galleryUnlocked()&&!INTERIOR.on)for(const d of galleries)if(!d.lot.editHidden)drawMapMark(d)
   if(!active()||INTERIOR.on)return
   if(data.clean===full)drawMapMark({x:ax,z:az,icon:'artist'})
   else for(const c of remaining())drawMapMark({x:c.x,z:c.z,icon:'artist'})
  }
  const spongeArt='<svg viewBox="0 0 100 72" aria-hidden="true" stroke="#291f19" stroke-linejoin="round" stroke-width="4"><path fill="#4a9078" d="M5 23Q2 12 17 10L85 8Q97 9 96 24L94 54Q95 65 81 65L16 66Q4 66 5 56Z"/><path fill="#ffcf48" d="M5 14Q5 5 18 5L84 4Q96 3 96 17L94 43Q92 55 81 54L16 56Q4 56 5 44Z"/><g fill="#db932c" stroke="none"><circle cx="24" cy="19" r="6"/><circle cx="69" cy="36" r="7"/><circle cx="81" cy="15" r="3"/><circle cx="39" cy="39" r="5"/><circle cx="54" cy="16" r="3"/><circle cx="18" cy="43" r="3"/></g></svg>'
  const canArt='<svg viewBox="0 0 80 114" aria-hidden="true" stroke="#291f19" stroke-linejoin="round" stroke-width="4"><path fill="#ffc938" d="M30 21V5H50V21Z"/><circle cx="40" cy="12" r="2"/><path fill="#6fa39f" d="M11 35Q15 15 40 18Q65 15 69 35V100H11Z"/><path fill="#fff9e7" d="M10 34H70V94H10Z"/><path fill="#ec6847" d="M10 34H70V50Q56 42 51 57T40 55Q38 42 28 49T10 48Z"/><path fill="#fff9e7" d="M8 30H72V38H8ZM8 98H72V106H8Z"/><path d="M26 71Q39 89 53 70" fill="none"/></svg>'
+ const rollerArt='<svg viewBox="0 0 108 101" aria-hidden="true" stroke="#291f19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M75 19H98V43L49 55V69" fill="none"/><path d="M13 11H86V29H13Z" fill="#f6cd64"/><rect x="6" y="5" width="74" height="30" rx="8" fill="#79bda7"/><path d="M13 12H24M31 12H36" stroke="#fff5d9"/><path d="M41 64H57L58 90Q48 101 40 90Z" fill="#f3ab38"/><path d="M44 72H54"/></svg>'
  /*ARTIST_BOOK*/
  function tools(){
-  const out=sponge()?[[spongeArt,'Sponge']]:[]
+  const out=sponge()?[[spongeArt,'Sponge'],[rollerArt,'Paint roller']]:[]
   if(done())out.push([canArt,'Spray can'])
-  if(data.book)out.push([bookArt,'Sketchbook',openBook])
+  galleryTools(out)
+  const ticket=globalThis.ART_LINE?.ticketItem?.()
+  if(ticket)out.push(ticket)
   return out
  }
- const box=el('dialog',document.body);box.id='artistScrub'
- box.setAttribute('aria-label','Clean the tag')
- box.innerHTML=`<style>
- #artistScrub{margin:auto;padding:0;border:none;background:transparent;overflow:visible;color:#fff8e8;font:800 clamp(16px,3vmin,27px) Nunito,system-ui;text-align:center;user-select:none;touch-action:none;width:min(720px,100vw - 200px,(100dvh - 136px)*2)}
- #artistScrub::backdrop{background:#211b19da}
- #artistScrub .wall{position:relative;margin-top:14px;background:#d99676;border:4px solid #241c19;border-radius:20px;overflow:hidden;box-shadow:0 5px #241c19}
- #artistScrub canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
- #artistScrub .pad{position:absolute;width:19%;left:12%;top:80%;transform:translate(-50%,-50%) rotate(-12deg);pointer-events:none}
- #artistScrub .close{position:fixed;bottom:var(--ui-bottom);right:var(--ui-side);border:3px solid #241c19;background:#fff8e8;color:#241c19;border-radius:50%;width:48px;height:48px;font:900 30px/1 Nunito,system-ui;cursor:pointer}
- </style><div>Scrub the tag <output></output></div><div class="wall"><canvas width="600" height="300"></canvas><div class="pad">${spongeArt}</div></div><button class="close" aria-label="Leave tag">×</button>`
- const canvas=box.querySelector('canvas'),ctx=canvas.getContext('2d'),pad=box.querySelector('.pad')
- const paint=document.createElement('canvas');paint.width=600;paint.height=300
- const ink=paint.getContext('2d',{willReadFrequently:true})
- let finger=null,amount=0
- function render(){
-  // Keep the same two panes and warm reflected streaks as the doors outside.
-  ctx.fillStyle='#394b41';ctx.fillRect(0,0,600,300)
-  ctx.fillStyle='#b4ccc4';ctx.fillRect(10,10,284,280);ctx.fillRect(306,10,284,280)
-  ctx.lineWidth=5;ctx.strokeStyle='#2b231e'
-  ctx.strokeRect(10,10,284,280);ctx.strokeRect(306,10,284,280)
-  ctx.save();ctx.strokeStyle='#fff5dc9c';ctx.lineCap='round';ctx.lineWidth=17
-  ctx.stroke(new Path2D('M41 124L120 45M97 109L165 43M443 253L551 145M519 236L557 198'))
-  ctx.restore();ctx.drawImage(paint,0,0)
+ // The wall card is anchored at its bottom edge. Work in its local space
+ // so the sponge, cotton and erased pixels line up on either street face.
+ function drawPad(g,w,h){
+  g.scale(w/100,h/72)
+  g.strokeStyle='#291f19';g.lineJoin='round';g.lineWidth=4
+  for(const [color,d] of [['#4a9078','M5 23Q2 12 17 10L85 8Q97 9 96 24L94 54Q95 65 81 65L16 66Q4 66 5 56Z'],['#ffcf48','M5 14Q5 5 18 5L84 4Q96 3 96 17L94 43Q92 55 81 54L16 56Q4 56 5 44Z']]){
+   const path=new Path2D(d);g.fillStyle=color;g.fill(path);g.stroke(path)
+  }
+  g.fillStyle='#db932c'
+  for(const [x,y,r] of [[24,19,6],[69,36,7],[81,15,3],[39,39,5],[54,16,3],[18,43,3]]){
+   g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()
+  }
  }
- function left(){
-  const pixels=ink.getImageData(0,0,600,300).data
-  let n=0
-  for(let i=3;i<pixels.length;i+=16)if(pixels[i]>80)n++
-  return n
+ function washTag(m,finish){
+  if(washing||!m.visible||!P.grounded||WARDROBE.ride)return
+  release();talkNear=null;bubbleEl.style.display='none'
+  const {width:w,height:h}=m.geometry.parameters
+  const pad=MH.card(drawPad,.46*w,.32*w,0,0,{px:540,billboard:false,parent:m,y:0})
+  pad.geometry.translate(0,-.16*w,0);pad.renderOrder=2
+  const cords=SHOES.map(()=>laceStrip(hangingCotton,20,scene))
+  const canvas=m.userData.canvas,g=canvas.getContext('2d')
+  const original=g.getImageData(0,0,canvas.width,canvas.height)
+  const ends=cords.map((cord,i)=>laceAnchor(SHOES[i],cord.pts[0],true))
+  const order=ends[0].clone().project(cam).x<ends[1].clone().project(cam).x?-1:1
+  washing={m,pad,cords,g,original,w,h,finish,time:0,mission:MISSIONS.active,order,home:new THREE.Vector3()}
+  wipeFrame(0)
  }
+ function leave(complete=false){
+  if(!washing)return
+  const {m,pad,cords,g,original,finish}=washing
+  washing=null
+  MH.remove(pad);pad.geometry.dispose();pad.material.map.dispose();pad.material.dispose()
+  for(const cord of cords){scene.remove(cord.m);cord.m.geometry.dispose()}
+  release()
+  if(complete)finish()
+  else{g.putImageData(original,0,0);m.material.map.needsUpdate=true}
+ }
+ function wipeFrame(dt){
+  if(!washing)return
+  const {m,pad,cords,g,original,w,h,mission,order,home}=washing
+  if(mission!==MISSIONS.active||!m.parent||INTERIOR.on||WARDROBE.ride)return leave()
+  const t=washing.time+=dt
+  const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)}
+  const reach=ease(t/.2)-ease((t-1.02)/.22)
+  const a=ease((t-.2)/.35),b=ease((t-.63)/.39)
+  const x=a-b,y=.74-.5*ease((t-.52)/.15)
+  for(const [i,cord] of cords.entries())laceAnchor(SHOES[i],cord.pts[0],true)
+  home.lerpVectors(cords[0].pts[0],cords[1].pts[0],.5)
+  pad.position.set((x-.5)*w,y*h,.035).lerp(m.worldToLocal(home),1-reach)
+  pad.rotation.z=.13*(1-2*x)
+  pad.scale.setScalar(reach)
+  pad.updateWorldMatrix(true,false)
+  cords.forEach(({pts,draw,m:strip},i)=>{
+   const origin=pts[0],end=pts[pts.length-1]
+   const side=i?-order:order
+   end.set(side*.153*w,-.04*w,.01).applyMatrix4(pad.matrixWorld)
+   for(let j=1;j<pts.length-1;j++){
+    const u=j/(pts.length-1),sag=Math.sin(Math.PI*u)*reach
+    const p=pts[j].lerpVectors(origin,end,u)
+    p.y-=sag*.19
+    p.x+=side*sag*.1*Math.cos(m.rotation.y)
+    p.z-=side*sag*.1*Math.sin(m.rotation.y)
+   }
+   strip.renderOrder=3;draw(.014*reach)
+  })
+  if(t>.2&&t<1.09){
+   const W=original.width,H=original.height
+   g.save();g.resetTransform()
+   g.clearRect(0,0,Math.ceil(W*a),Math.ceil(H*.52))
+   g.clearRect(Math.floor(W*(1-b)),Math.floor(H*.5),W,H)
+   g.restore();m.material.map.needsUpdate=true
+  }
+  if(t>=1.24)leave(true)
+ }
+ MH.onStep(wipeFrame)
  function wash(c){
-  release();washing=c
-  ink.clearRect(0,0,600,300);ink.drawImage(c.m.userData.canvas,30,15,540,270)
-  amount=left();render()
-  pad.style.left='12%';pad.style.top='80%'
-  box.querySelector('output').textContent='· '+(count()+1)+' of 20'
-  box.showModal()
+  washTag(c.m,()=>{
+   data.clean|=c.bit;persist();guide()
+   MH.toast(data.clean===full?'All 20 clean! Return to Spritz.':count()+' of 20 tags clean')
+  })
  }
- function leave(){
-  finger=null;washing=null;box.close();release()
- }
- box.querySelector('button').onclick=leave
- box.oncancel=e=>{e.preventDefault();leave()}
- box.onkeydown=box.onpointerdown=e=>e.stopPropagation()
- function pos(e){
-  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*300/r.height
-  pad.style.left=x/6+'%';pad.style.top=y/3+'%'
-  return {x,y,id:e.pointerId}
- }
- canvas.onpointerdown=e=>{
-  if(finger||e.button!==0)return
-  if(e.isTrusted)canvas.setPointerCapture(e.pointerId)
-  finger=pos(e)
- }
- canvas.onpointermove=e=>{
-  if(!finger||finger.id!==e.pointerId)return
-  const p=pos(e)
-  if(Math.hypot(p.x-finger.x,p.y-finger.y)<2)return
-  ink.save();ink.globalCompositeOperation='destination-out';ink.lineCap='round';ink.lineWidth=84
-  ink.beginPath();ink.moveTo(finger.x,finger.y);ink.lineTo(p.x,p.y);ink.stroke();ink.restore()
-  finger=p;render()
-  if(left()>amount*.09)return
-  data.clean|=washing.bit;persist();leave();guide()
-  MH.toast(data.clean===full?'All 20 clean! Return to Spritz.':count()+' of 20 tags clean')
- }
- canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{if(finger?.id===e.pointerId)finger=null}
+ MH.onTap(ray=>{
+  if(!active())return false
+  if(washing)return true
+  if(!free()||!P.grounded)return false
+  for(const c of spots)if(c.m.visible&&(P.x-c.x)*c.nx>0&&ray.intersectObject(c.m,false).length){
+   if(MH.near(c.x,c.z,3.95))wash(c)
+   else MH.toast('Step closer to the tag.')
+   return true
+  }
+  return false
+ })
  function go(px,pz,yaw){
   release();talkNear=null;bubbleEl.style.display='none';Object.assign(P,{x:px,z:pz,y:surfaceY(px,pz)+BALL_R,yaw,vy:0,jumping:false,grounded:true})
   lookYaw=lookPitch=tiltKey=0
@@ -207,21 +255,21 @@ const artist=(()=>{
   if(INTERIOR.on||INTERIOR.busy||P2.running||P2.deliveryOn()||P2.stage==='test'||BLOOM.active()||LEND.active()||talk!==null||state!=='play'||WARDROBE.ride||WARDROBE.sheet||MISSIONS.active){MH.toast('Finish your activity and step outside first.');return}
   test={data,composition,paintings:city.snapshot(),wallState:MISSIONS.byId[city.id].state,state:MISSIONS.byId[id].state,x:P.x,z:P.z,yaw:P.yaw,lookYaw,lookPitch,intro:INTRO.stage!=='done'}
   if(test.intro)INTRO.pauseForTest()
-  data=blank();composition=seed;hang();city.restore({});visit()
+  discardSpots();data=blank();composition=seed;hang();city.restore({});visit()
   if(murals){data.phase='done';data.clean=full;city.begin();nextWall()}
  }
  function endTest(){
   if(INTERIOR.busy)return
   if(INTERIOR.on){leaveRoom();const session=test;const restore=()=>{if(test!==session)return;if(INTERIOR.busy)requestAnimationFrame(restore);else if(!INTERIOR.on)endTest()};requestAnimationFrame(restore);return}
   if(active()||city.active())missionStop()
-  const t=test;test=null;data=t.data;composition=t.composition;hang()
+  discardSpots();const t=test;test=null;data=t.data;composition=t.composition;hang()
   city.restore(t.paintings);MISSIONS.byId[city.id].state=t.wallState
   MISSIONS.byId[id].state=t.state;go(t.x,t.z,t.yaw);lookYaw=t.lookYaw;lookPitch=t.lookPitch
   if(t.intro)INTRO.onBegin()
  }
  function nextWall(){
   const c=city.nearest()
-  if(c)go(...c.stand,c.sign>0?0:Math.PI)
+  if(c)go(...c.stand,Math.atan2(c.nx,c.nz))
  }
  function nextTag(){
   const c=nearest()
@@ -240,7 +288,7 @@ const artist=(()=>{
     action('Next tag',nextTag)
     if(count()<19)action('Last tag',()=>{data.clean=full^nearest().bit;guide();nextTag()})
    }
-   if(done()&&!test.previewShow){
+   if(done()&&!test.previewShow&&!test.previewBook){
     el('h3',panel,'','Artist Track · Five murals')
     row=el('div',panel,'row bloomTest')
     row.style.flexWrap='wrap'
@@ -265,19 +313,37 @@ const artist=(()=>{
     if(done()&&city.count()<5)action('Resume',()=>{if(free())city.begin()})
    }
   }
-  if(data.show||(done()&&city.count()===5)||(!test&&!active()&&!city.active())){
+  if(galleryUnlocked()||(done()&&city.count()===5)||(!test&&!active()&&!city.active())){
    el('h3',panel,'','Artist Track · Gallery')
    row=el('div',panel,'row bloomTest')
    row.style.flexWrap='wrap'
-   el('span',row,'',data.show?(data.visited?'Your gallery show':'Opening night'):data.book?'Fill your sketchbook':city.count()===5?'Meet the gallery curator':'Walk through a sample show')
+   el('span',row,'',galleryTask())
    if(!test&&!INTERIOR.on&&!active()&&!city.active())action('Test gallery',testGallery)
    if(data.book){
-    action('Draw',openBook)
-    if(data.show&&!INTERIOR.on)action('To gallery',toGallery)
+    action('Draw',()=>openBook())
+    if(test&&!data.paints&&!INTERIOR.on)action('Next sketch',nextSketch)
+    if(data.paints)action('Paint',()=>openPaint())
    }
+   if(galleryUnlocked()){if(!INTERIOR.on)action('To gallery',toGallery)}
    else if(done()&&city.count()===5)action('Talk',invite)
   }
   return !!test||active()||city.active()
  }
- return {galleryCue,get cleaned(){return !test&&data.clean===full},get drawing(){return book.open||gallery.open},invite,active,done,meet,painted,tools,tagCue,tasks,get testing(){return !!test},get washing(){return !!washing},get first(){return data.phase==='paint'}}
+ function playChapter(n,step){
+  if(n===4)return testGallery()
+  startTest(n===2)
+  if(n===1&&test){
+   if(step==='paint')return open()
+   if(step==='wash'||step==='return'){
+    data.phase='wash';data.clean=step==='return'?full:0
+    missionStart(id)
+    if(!data.clean)nextTag()
+   }
+  }
+  if(n===3&&test){
+   data.phase='done';data.clean=full;data.book=true;data.galleryStage='sketch'
+   test.previewBook=true;test.pages=blankPages();nextSketch()
+  }
+ }
+ return {museumTicket,playChapter,galleryCue,washTag,get cleaned(){return !test&&data.clean===full},get drawing(){return book.open},invite,active,done,meet,painted,tools,get hasTools(){return sponge()||!!data.book},tagCue,tasks,get testing(){return !!test},get washing(){return !!washing},get first(){return data.phase==='paint'}}
 })()

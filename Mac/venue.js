@@ -354,7 +354,7 @@ const venue=(()=>{
  const previous=P2.drawMap
  P2.drawMap=()=>{
   previous()
-  if(active()&&!INTERIOR.on)for(const g of goals())drawMapMark({x:g.pt[0],z:g.pt[1],icon:'bag',label:g.text})
+  if(active()&&!INTERIOR.on)for(const g of goals())drawMapMark({x:g.pt[0],z:g.pt[1],icon:'objective',label:g.text})
  }
  function resetVisuals(){
   for(const {m,sheet} of mounts)m.visible=sheet.visible=false
@@ -447,14 +447,21 @@ const venue=(()=>{
   else if(data.step===2)facePoint(g.pt,2.55,shows[data.sets].yaw)
   else facePoint(g.pt,2.15,g.pt===dest?Math.PI/2:g.pt===sites[5].pt?-Math.PI/2:0)
  }
- function test(concert){
+ function test(concert,checkpoint){
   if(!outdoors()||P2.running||MISSIONS.active||P2.deliveryOn()||P2.stage==='test'||BLOOM.active()||LEND.active()||talk!==null||WARDROBE.ride||WARDROBE.sheet){
    MH.toast('Return to the shoes outside first.');return
   }
   back={data,pt:[P.x,P.z],yaw:P.yaw,pitch:lookPitch,look:lookYaw,intro:INTRO.stage!=='done',state:MISSIONS.byId[key].state}
   if(back.intro)INTRO.pauseForTest()
   data=fresh()
-  if(concert)Object.assign(data,{step:7,design:0,posters:7})
+  const step=concert?7:checkpoint==='post'?6:Number(checkpoint||0)
+  data.step=step
+  if(step>=2)data.flyers=7
+  if(step>=3)data.sets=2
+  if(step>=5)data.swept=7
+  if(step>=6)data.acts=[3,3]
+  if(checkpoint==='post'||step===7)data.design=0
+  if(step===7)data.posters=7
   syncPaper();missionStart(key);skip()
  }
  function stop(){
@@ -470,7 +477,15 @@ const venue=(()=>{
   }
   restore()
  }
- missionRegister({id:key,title,start(){last=''},stop})
+ missionRegister({id:key,title,start(){last=''},stop,watchSteps(add){
+  const steps=['Meet R.A.T.','Post three flyers','Earn $60 in tips','Buy the club','Clean the club','Recruit Pip and DJ Brie','Put up posters','Open the show']
+  if(data.step>=steps.length)return
+  const done=steps.slice(0,data.step)
+  if(data.step===6&&data.design>=0)done.push('Pick a poster')
+  const next=mHud.querySelector('.t')?.textContent||steps[data.step]
+  const short=['Meet R.A.T.','Post flyers','Earn tips','Buy the club','Clean up','Find the acts',data.design<0?'Pick a poster':'Post signs','Open show']
+  add(title,next,done,short[data.step])
+ }})
  function tasks(panel,add){
   add('h3','Chapter 2 · The Underground')
   const row=add('div','',panel,'row bloomTest');row.style.flexWrap='wrap'
@@ -488,7 +503,7 @@ const venue=(()=>{
   button('Test concert',()=>test(true),!!MISSIONS.active)
   return false
  }
- return {active,callout,tasks,get testing(){return !!back},get locked(){return speaking||!!editor},reset(){
+ return {test,active,callout,tasks,get testing(){return !!back},get locked(){return speaking||!!editor},reset(){
   if(active())missionStop()
   quiet();data=fresh();syncPaper();persist()
  }}

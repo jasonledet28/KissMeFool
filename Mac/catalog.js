@@ -1,7 +1,7 @@
 // Library keys stay independent of labels, filtering, and palette positions.
 const catalogState={people:{group:'All',q:'',id:'Mountain · Ink'},objects:{group:'All',q:'',id:'hydrant'}}
 const peopleGroups=['Quirky characters','People','Bird characters','Mice','Custom']
-const objectGroups=['Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
+const objectGroups=['Fences','Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
 function characterItems(){
  return castChoices(library).map(id=>{
   const meta=castIndex[id],name=meta?id.slice(0,-6):Object.hasOwn(castAliases,id)?id+' (custom)':id
@@ -26,10 +26,10 @@ function isOriginal(id){
 function objectItems(){
  return [...streetKit.list,{id:'escape',name:'Fire escape',layer:'Buildings'}].map(({id,name,layer})=>{
   const group=['plazaArch','greenWood','glassTower','worksite'].includes(id)?'Landmarks':streetKit.fleet.some(v=>v.id===id)?'Vehicles':layer!=='Props'?layer:streetKit.groundArt.has(id)?'Ground details':
-   ['post','stop','yield','cycle','oneway','noPark','board','bus','signal','traffic'].includes(id)?'Signs':
+   streetKit.shelfGroup({id,layer})!=='Props'?streetKit.shelfGroup({id,layer}):
    ['lamp','globe','lantern'].includes(id)?'Lighting':
    ['pot','tub','planter','shrub'].includes(id)?'Plants':
-   ['fountain','table','chair','parasol','bench','guard','rack','fence','bollard'].includes(id)?'Street furniture':'Props'
+   ['fountain','table','chair','parasol','bench','guard','rack','bollard'].includes(id)?'Street furniture':'Props'
   return {id,name,group}
  }).sort((a,b)=>a.name.localeCompare(b.name))
 }
@@ -107,11 +107,11 @@ function catalogAction(op,id){
   const people=isPeople()
   const art=id==='escape'?'flats':id
   const target=people?characterSpec(characterItems().find(r=>r.id===id)):streetSpec(art)
-  category=target.layer;query='';paletteScroll=0
+  category=streetKit.shelfGroup(target);query='';paletteScroll=0
   const index=palette().findIndex(p=>people?p.layer===category&&p.who===target.who&&p.part===target.part:p.artId===art)
   if(index<0){note('This item is unavailable.');return}
   window.labPage('World Editor')
-  if(id==='escape'){copySource={...target,kit:{...target.kit,escape:'center'}};pendingTool='copy'}
+  if(id==='escape'){copySource={...target,editScale:placementSizeFor(project.placementScales,target),kit:{...target.kit,escape:'center'}};pendingTool='copy'}
   else pendingTool=index
   draw()
  }

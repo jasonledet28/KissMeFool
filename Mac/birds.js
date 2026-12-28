@@ -8,15 +8,22 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
  const wingFill=k===0?paper:tint,beak=k===0?'#ed8139':gold
  const v=Math.min(dir,8-dir),profile=v===2,back=v>=3,straight=v===0||v===4
  const reach=[0,.58,1,.65,0][v]
+ // The crowned guide and sneakers share the wire close-up. Keep the
+ // outside contour heavier than the wing, beak and grip details.
+ const lineWeight=(w,fill)=>{
+  if(w>=8)return w
+  const weight=w*(fill?.76:.64)
+  return Math.max(.85,k===0?weight*.60:weight)
+ }
  const path=(d,f=paper,w=3.2)=>{
   const p=new Path2D(d)
   if(f){c.fillStyle=f;c.fill(p)}
-  if(w){c.lineWidth=w>=8?w:Math.max(.85,w*(f?.76:.64));c.stroke(p)}
+  if(w){c.lineWidth=lineWeight(w,f);c.stroke(p)}
  }
  const oval=(x,y,rx,ry,f=paper,w=3.2)=>{
   c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2)
   if(f){c.fillStyle=f;c.fill()}
-  if(w){c.lineWidth=w>=8?w:Math.max(.85,w*(f?.76:.64));c.stroke()}
+  if(w){c.lineWidth=lineWeight(w,f);c.stroke()}
  }
  function at(x,y,r,sx,sy,fn){
   c.save();c.translate(x,y);c.rotate(r);c.scale(sx,sy);fn();c.restore()
@@ -126,12 +133,22 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    const n=r*.87,l=x-n,h=x+n,j=y+r*.63
    const low=j+10-3*squash,bl=l-5-4*lean,br=h+4
    const dome=`M${l} ${j} C${x-r*1.74} ${y-r*1.62} ${x+r*1.72} ${y-r*1.58} ${h} ${j}`
-   const outline=`M${h} ${j} Q${h} ${j+4} ${br} ${low} C${half+1} ${low+9} ${half+12} ${base} 0 ${base}
-    C${-half*1.35} ${base} ${-half*1.28} ${belly} ${bl} ${low} Q${l} ${j+4} ${l} ${j}`
+   // At the knot the breast swings past the head. Blend both collar
+   // edges into the body on shared tangents instead of flaring to a point.
+   const t=unit(bow/.34),bend=t*t*(3-2*t)
+   const right=br-6*bend,left=bl-1.5*bend
+   const slope=(half+1-right)/(9+13*bend)
+   const throat=bow
+    ? `C${h-1.15*bend} ${j+3} ${right-4*slope} ${low-4} ${right} ${low}`
+    : `Q${h} ${j+4} ${br} ${low}`
+   const outline=`M${h} ${j} ${throat} C${bow?right+9*slope:half+1} ${low+9} ${half+12} ${base} 0 ${base}
+    C${-half*1.35} ${base} ${-half*1.28} ${belly} ${left} ${low} Q${l} ${j+4} ${l} ${j}`
    path(outline,paper,0)
    const curve=(left,right,yy,bend)=>`M${left} ${yy} Q${x} ${yy+bend} ${right} ${yy}`
-   path(curve(l,h,j,4)+`L${br} ${low} Q${x} ${low+6} ${bl} ${low}Z`,'#d8b6c3',0)
-   path(curve(l,h,j,4)+`L${h+1.3} ${(low+j)/2} Q${x} ${(low+j)/2+5} ${l-1.5} ${(low+j)/2}Z`,'#86b2a6',0)
+   if(bow){c.save();c.clip(new Path2D(outline))}
+   path(curve(l,h,j,4)+`L${br} ${low} Q${x} ${low+6} ${left-2*bend} ${low}Z`,'#d8b6c3',0)
+   path(curve(l,h,j,4)+`L${h+1.3} ${(low+j)/2} Q${x} ${(low+j)/2+5} ${l-1.5-bend} ${(low+j)/2}Z`,'#86b2a6',0)
+   if(bow)c.restore()
    path(outline,null,4.55)
    layer('head','head',x,y+r)
    path(dome+` Q${x} ${j+4} ${l} ${j}Z`,paper,0)
@@ -147,6 +164,20 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
      const ex=r*((profile?.36:0)+side*.38)
      if(a.blink)at(ex,0,0,1,1,()=>path('M-3 1Q0 -2 3 1',null,2.9))
      else oval(ex,0,2.15+alert*.68,2.85+alert,ink,0)
+    }
+    // Short ink strokes move with the head and mirror with the beak.
+    if(a.syllable!=null){
+     for(let i=0;i<3;i++){
+      const u=(a.syllable-i*.016)/.13
+      if(u<=0||u>=1)continue
+      const length=Math.sin(Math.PI*u)*(i===1?13:9)
+      at(straight?r+4:r+11,straight?4:1,(i-1)*.58-.1,1,1,()=>{
+       const start=7+6*u
+       const stroke=new Path2D(`M${start} 0q${length*.45} -1 ${length} 0`)
+       c.strokeStyle=paper;c.lineWidth=5.1;c.stroke(stroke)
+       c.strokeStyle=ink;c.lineWidth=2.8;c.stroke(stroke)
+      })
+     }
     }
     const open=unit(a.mouth)
     at(straight?0:profile?r-2:r*.76,straight?6:profile?2:5,0,1,1,()=>{

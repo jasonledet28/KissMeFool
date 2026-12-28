@@ -1,6 +1,6 @@
 // Notorious R.A.T. • B+   Local sole is y=0. The lending rig supplies both
 // projected collars, so the motion here never changes the player's controls.
-function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}){
+function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0,downbeat=0}){
  const ink='#251c19',fur='#996449',pink='#f5a18d',shirt='#91abd2',cream='#fff8e8',pants='#ffe7c7',gold='#ffca32'
  const paths=drawRatKing.paths??=new Map()
  const path=(d,c,w=4.4,stroke=ink)=>{
@@ -18,7 +18,8 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
  }
  const wave=Math.sin(time*3.2),s=step*(1-jump),lag=stride*(1-jump)
  const swing=s*.88-lag*.46,hip=s*7
- const bob=weight*11+wave*1.2-5*s*s+jump*4
+ const groove=mic&&!talk?downbeat:0
+ const bob=groove*4+weight*11+wave*1.2-5*s*s+jump*4
  const roll=-.067*s+.022*lag
  const legs=feet||[[-38,-29],[33,-29]]
  g.save();g.lineJoin=g.lineCap='round'
@@ -52,7 +53,7 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
   const hand=(side)=>at(side*58,-55,side*(-.40-jump*.86)+.34*swing,()=>{
    path('M-14 3Q-21 38 -11 65L9 66Q17 39 13 4Z',fur)
    at(0,65,-swing*.17,()=>{
-    g.scale((back?side:-side)*1.34,1.34);path(approvedPalm,fur,3.25);path(approvedPalmFolds,null,1.65)
+    g.scale((back?side:-side)*1.34,1.34);if(!globalThis.castArt?.paint(g,'Hands/Open',fur,ink,3.25,1.65)){path(approvedPalm,fur,3.25);path(approvedPalmFolds,null,1.65)}
    })
    path('M-21 -1Q-8 -20 12 -10Q21 0 21 24L-19 25Z',shirt)
    path('M-5 4c-4 3 3 5 -2 9',null,3.6,cream)
@@ -60,17 +61,17 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
   if(back||!mic)hand(-1)
   if(back)hand(1)
   if(mic){
-   const nod=talk?Math.sin(time*8)*2:0
+   const nod=talk?6+Math.sin(time*8)*2:groove*2
    at(-77,-78+nod,0,()=>{
     path('M14 21Q-3 26 -8 5L-5 -2L7 -3L26 9Z',fur)
     path('M13 23L1 10Q5 -16 27 -18L43 4Z',shirt)
     path('M-15 24C-38 49 -3 75 -16 117Q-43 199 -14 199',null,2.7)
-    at(0,0,.69,()=>{
+    at(0,0,talk?.38:.69-.09*groove,()=>{
      path('M-6 -14L-4 30H4L6 -14Z','#938580',3.2)
      dot(0,-20,11,'#ae9c90',3.7)
      path('M-10 -21Q0 -25 10 -21',null,2.3)
      g.scale(-1.08,1.08)
-     path(approvedKingGrip,fur,3.7);path(approvedKingFingers,null,2)
+     if(!globalThis.castArt?.paint(g,'Hands/Grip',fur,ink,3.7,2)){path(approvedKingGrip,fur,3.7);path(approvedKingFingers,null,2)}
     })
    })
   }
@@ -84,7 +85,7 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
    hand(1)
   }
   // The nose and whiskers peek past the cheek even from behind.
-  at(-1,-116+wave*.8,.04*swing+(talk?.025*Math.sin(time*11):0),()=>{
+  at(-1,-116+wave*.8+groove*2,.045*groove+.04*swing+(talk?.025*Math.sin(time*11):0),()=>{
    const blink=Math.sin(time*2.45)>.983
    path('M-58 -14Q-34 -10 -25 -19C-10 -59 30 -49 45 -20C64 16 40 35 26 39L-17 70L-23 35Q-40 23 -39 9Q-52 2 -58 -14Z',fur)
    dot(-58,-14,7,ink)
@@ -98,7 +99,7 @@ function drawRatKing(g,{time,back,feet,step,jump,talk,weight,mic=false,stride=0}
     path('M-44 6Q-46 21 -31 15L-30 10Z',cream,2.9)
     path('M-39 9v4M-47 3Q-36 11 -16 12',null,2.3)
     path('M-25 -17Q-13 -7 -8 -14M13 -29Q20 -30 25 -25',null,2.8)
-    if(blink||mic)path('M5 -15Q7 -2 17 -9',null,3)
+    if(blink||mic&&!talk)path('M5 -15Q7 -2 17 -9',null,3)
     else{
      path('M1 -17Q7 1 19 -13Z',cream,2.4);dot(9,-13,2.7,ink)
     }

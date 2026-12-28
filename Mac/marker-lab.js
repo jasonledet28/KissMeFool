@@ -39,8 +39,8 @@ window.markerLab=(()=>{
   const c={peck:showKnife-knifeStartOffset+frame/24,tug:0}
   rescueFrame(c)
   const grip=wingGrip(c)
-  drawBird(canvas,0,2,{bodyY:0,headY:0,flight:0,dip:0,wingL:0,wingR:.72*(grip?.flick||0),liftL:0,liftR:0,step:0,alert:grip?.flick||0,grip})
-  canvas.style.transform='translateY('+(-12-2.4*Math.sin(Math.PI*c.draw))+'%) rotate('+(-.045*c.draw)+'rad)'
+  drawBird(canvas,0,2,{bodyY:0,headY:-3*c.upright-5*c.load+4*c.snap,proud:.48*c.upright+.42*c.load,flight:0,dip:.5*c.cut,blink:c.snap>.76,wingL:0,wingR:.72*(grip?.flick||0),liftL:6*c.snap,liftR:0,step:0,alert:grip?.flick||0,grip})
+  canvas.style.transform='translateY('+(-12-2.4*Math.sin(Math.PI*c.draw))+'%) rotate('+(c.lean)+'rad)'
  }
  let key='',choice='knife',selected=0,fresh=true,muted=false,rate=100
  const playing=new Set(),cache=new Map()

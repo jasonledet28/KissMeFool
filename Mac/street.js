@@ -14,7 +14,7 @@ if(!Object.hasOwn(frameOptions,street.frame))street.frame='brick'
 const tones=[0,1,2,3].map(i=>[i,streetKit.colors(i).name])
 const streetSpec=(artId,tone=street.tone)=>{
  const {layer,r}=streetKit.defs[artId]
- return {layer,artId,tone,...(layer==='Buildings'?{turn:0,w:4.3125,d:7,kit:{frame:street.frame,...street.kits[artId]}}:{r})}
+ return {layer,artId,tone,...(layer==='Buildings'?{turn:0,w:artId==='canalCondo'?12:4.3125,d:artId==='canalCondo'?10:7,kit:{frame:street.frame,...street.kits[artId]}}:{r})}
 }
 function buildingPage(){
  const {id,tone,kits}=street,choice=kits[id]||{},a=streetKit.defs[id],b=streetKit.building(id,choice,street.frame)
@@ -28,14 +28,22 @@ function buildingPage(){
  <div class=line>${btn('Walk this block','street-walkkit','primary')}${btn('Export SVG','street-export')}</div>
  ${btn('Place in World Editor','street-place')}</div>
  <aside class="card stack"><div class=line><h2>Parts</h2>${btn('Reset building','street-resetkit')}</div>
+ ${id==='canalCondo'?'<div class=kicker>Repeated parts</div>':''}
  <small>Wall</small>${swatches('wall',[a.wall,'brown','red','denim','mint','sand','green'],b.wall)}
- <small>Door</small>${swatches('door',['pine','red','yellow','denim',...(id==='library'?['brown']:[])],b.door)}
+ ${id==='canalCondo'?`
+ ${row('Window bays','bay',{folded:'Angled',bow:'Bow'},b.bay)}
+ <small>Floor bands</small>${swatches('band',['stone','pine'],b.band)}
+ <div class=kicker>Unique parts</div>
+ <small>Penthouse</small>${swatches('penthouse',['denim','pine','brown'],b.penthouse)}
+ ${row('Lobby canopy','canopy',{pine:'Pine',red:'Red',off:'None'},b.canopy)}`:''}
+ <small>${id==='unionMarket'?'Shutter':'Door'}</small>${swatches('door',['pine','red','yellow','denim',...(id==='library'?['brown']:[])],b.door)}
  ${b.home?row('Door & stoop','entry',{left:'Left',right:'Right'},b.entry):''}
- ${b.shop?row('Storefront awning','awning',{striped:'Stripe',solid:'Solid',off:'None'},b.awning):''}
+ ${b.shop&&id!=='unionMarket'&&id!=='soda209'?row('Storefront awning','awning',{striped:'Stripe',solid:'Solid',off:'None'},b.awning):''}
+ ${id==='canalCondo'?'':`
  ${row('Window frame','frame',{auto:'Street',...frameOptions},choice.frame||'auto')}
  ${id==='studio'?'':row('Window top','lintel',{flat:'Flat',arch:'Arch'},b.arch?'arch':'flat')}
  ${(b.home||b.shop)&&id!=='bay'?row('Fire escape','escape',{off:'Off',left:'Left',center:'Center',right:'Right'},b.escape):''}
- ${row('Roof','roof',{plain:'Plain',tank:'Water tower'},b.tank?'tank':'plain')}
+ ${row('Roof','roof',{plain:'Plain',tank:'Water tower'},b.tank?'tank':'plain')}`}
  <small>${kitSaved?'Saved locally · Placed copies keep their parts.':'Storage full · Changes kept in this session only.'}</small></aside></div>`
 }
 function streetPage(){
@@ -71,7 +79,7 @@ function streetAction(op,value){
   window.download(new Blob([src],{type:'image/svg+xml'}),(wide?streetKit.streets[block][0]:id)+'-'+tones[tone][1]+'.svg');return
  }
  if(op==='street-place'){
-  category=streetKit.defs[id].layer;query='';paletteScroll=0
+  category=streetKit.shelfGroup(streetKit.defs[id]);query='';paletteScroll=0
   window.labPage('World Editor');pendingTool=palette().findIndex(o=>o.artId===id);draw();return
  }
  if(op==='street-tab:'+value){
@@ -113,6 +121,10 @@ function fillStreet(data,block,feature=null){
   data.world[o.id]={...o,deleted:true}
  }
  lots.sort((a,b)=>a.x-b.x).forEach((o,i)=>{
+  if(feature==='canalCondo'&&i>=1&&i<=3){
+   if(i===2)put(feature,o.x,o.z)
+   return
+  }
   if(ids[i])put(ids[i],o.x,o.z,{d:o.d})
   else {put('plane',o.x,o.z+3);put('fence',o.x,o.z+5)}
  })

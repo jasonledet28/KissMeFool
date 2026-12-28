@@ -12,15 +12,19 @@ mkdir -p "$res" "$app/Contents/MacOS"
 mkdir -p "$res/Mac"
 node Mac/ink-library.cjs
 node Mac/check-cast.cjs
-cp Mac/residents.js Mac/ink-library.js Mac/study-art.js "$res/Mac/"
-clang -fobjc-arc -O2 -mmacosx-version-min=13.0 -framework Cocoa -framework WebKit Mac/Studio.m -o "$app/Contents/MacOS/ScribbleAnimator"
-cp Animation-Lab.html "Character Parts.html" Mac/bridge.js Mac/Animator.icns "$res/"
+node Mac/check-placement.cjs
+cp Mac/street-art.js Mac/ink3d.js Mac/rider-previews.js Mac/residents.js Mac/ink-library.js Mac/study-art.js "$res/Mac/"
+clang -fobjc-arc -O2 -mmacosx-version-min=13.0 -framework Cocoa -framework WebKit -framework AVFoundation Mac/Studio.m -o "$app/Contents/MacOS/ScribbleAnimator"
+sed 's@src="Mac/Game/three.min.js"@src="three.min.js"@g' Animation-Lab.html > "$res/Animation-Lab.html"
+cp "Character Parts.html" Mac/bridge.js Mac/Animator.icns "$res/"
 cp Mac/Info.plist "$app/Contents/"
 for item in 'Approved turnaround.png' 'Mountain contact study.png';do
  cp "Mac/References/$item" "$res/"
 done
 rm -f "$res/Layout.html"
-cp Mac/Game/three.min.js Mac/editor.css Mac/navigation.js "$res/"
+mkdir -p "$res/Shared-Art/Hands" "$res/Shared-Art/Shoes"
+for group in Hands Shoes Fences; do mkdir -p "$res/Shared-Art/$group"; cp Mac/Shared-Art/"$group"/*.svg "$res/Shared-Art/$group/"; done
+cp Mac/Game/three.min.js Mac/editor.css Mac/Shared-Art/laces-logo.png Mac/navigation.js "$res/"
 python3 Mac/package.py "$res"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

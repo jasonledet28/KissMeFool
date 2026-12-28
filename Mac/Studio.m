@@ -1,13 +1,15 @@
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
-@interface Studio : NSObject <NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandler,WKNavigationDelegate>
+#import <AVFoundation/AVFoundation.h>
+@interface Studio : NSObject <NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandler,WKNavigationDelegate,AVAudioPlayerDelegate>
 @end
 @implementation Studio {
- NSWindow *window;
+ AVAudioPlayer *streetMusic; NSNumber *streetToken;
+ NSWindow *window; NSSize previewSize, editorMinimum; NSRect editorFrame;
  WKWebView *lab,*parts,*game; NSDictionary *session; NSString *backPage;
  NSData *reviewData;
  NSView *active; NSInteger chosen; NSString *partName,*buildStamp,*displayVersion;
- BOOL updating; NSDictionary *resume;
+ BOOL updating; NSDictionary *resume; NSArray *pendingLaunch;
 }
 -(NSMenuItem*)add:(NSMenu*)m title:(NSString*)title action:(SEL)a key:(NSString*)k {
  NSMenuItem *item=[m addItemWithTitle:title action:a keyEquivalent:k];
@@ -48,6 +50,8 @@
  NSApp.mainMenu=bar;
  NSRect rect=NSScreen.mainScreen.visibleFrame;
  window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,MIN(rect.size.width-24,1480),MIN(rect.size.height-58,960)) styleMask:15 backing:NSBackingStoreBuffered defer:NO];
+ [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(layoutPreview:) name:NSWindowDidResizeNotification object:window];
+ [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(leftFullScreen:) name:NSWindowDidExitFullScreenNotification object:window];
  window.minSize=NSMakeSize(800,560);
  [window center];[window setFrameAutosaveName:@"AnimatorWindow"];
  buildStamp=[self buildMarker];displayVersion=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
@@ -59,16 +63,21 @@
  NSURL *url=[NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@".lab-build"];
  return [NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:nil]?:@"";
 }
+-(void)cancelPendingLaunch {
+ if(!pendingLaunch)return;
+ pendingLaunch=nil;
+ [lab evaluateJavaScript:@"window.labNotice?.('Save open work to finish updating before play.')" completionHandler:nil];
+}
 -(void)checkBuild:(NSTimer*)timer {
  NSString *next=[self buildMarker];
  if(!next.length||[next isEqual:buildStamp]||game||updating||!parts||parts.loading||lab.loading||window.attachedSheet||NSApp.modalWindow||NSEvent.pressedMouseButtons)return;
- if(NSProcessInfo.processInfo.systemUptime-NSApp.currentEvent.timestamp<2)return;
+ if(!pendingLaunch&&NSProcessInfo.processInfo.systemUptime-NSApp.currentEvent.timestamp<2)return;
  updating=YES;
  [lab callAsyncJavaScript:@"return window.labRefreshState?.()" arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id state,NSError *err){
-  if(![state isKindOfClass:NSDictionary.class]||self->game){self->updating=NO;return;}
+  if(![state isKindOfClass:NSDictionary.class]||self->game){self->updating=NO;[self cancelPendingLaunch];return;}
   [self->parts callAsyncJavaScript:@"return await window.flushPartsForUpdate?.()" arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id ok,NSError *err2){
    self->updating=NO;
-   if(![ok isEqual:@YES]||self->game||self->window.attachedSheet||NSEvent.pressedMouseButtons||NSProcessInfo.processInfo.systemUptime-NSApp.currentEvent.timestamp<1||![next isEqual:[self buildMarker]])return;
+   if(![ok isEqual:@YES]||self->game||self->window.attachedSheet||NSEvent.pressedMouseButtons||(!self->pendingLaunch&&NSProcessInfo.processInfo.systemUptime-NSApp.currentEvent.timestamp<1)||![next isEqual:[self buildMarker]]){[self cancelPendingLaunch];return;}
    BOOL wasParts=self->active==self->parts;
    self->resume=state;self->buildStamp=next;self->partName=nil;self->chosen=0;
    NSURL *plist=[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"Contents/Info.plist"];
@@ -90,8 +99,67 @@
 -(NSURL*)reviewURL {
  return [NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"Object Reviews.json"];
 }
+-(NSURL*)sharedArtFolder {
+ NSURL *workspace=NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
+ NSURL *src=[workspace URLByAppendingPathComponent:@"Mac/Shared-Art" isDirectory:YES];
+ NSFileManager *fm=NSFileManager.defaultManager;
+ NSURL *user=[fm URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+ NSURL *folder=[fm fileExistsAtPath:src.path]?src:[user URLByAppendingPathComponent:@"Scribble Animator/Shared-Art" isDirectory:YES];
+ NSURL *bundle=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"Shared-Art"];
+ for(NSString *key in [self artKeys]){
+  NSString *path=[key stringByAppendingPathExtension:@"svg"];
+  NSURL *target=[folder URLByAppendingPathComponent:path];
+  if([fm fileExistsAtPath:target.path])continue;
+  [fm createDirectoryAtURL:target.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+  [fm copyItemAtURL:[bundle URLByAppendingPathComponent:path] toURL:target error:nil];
+ }
+ return folder;
+}
+-(NSArray*)artKeys {
+ // Query the installed resources on each refresh, including after a live update.
+ NSURL *root=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"Shared-Art"];
+ NSMutableArray *keys=[NSMutableArray array];
+ for(NSString *group in @[@"Hands",@"Shoes",@"Fences"]){
+  NSURL *dir=[root URLByAppendingPathComponent:group];
+  for(NSURL *file in [NSFileManager.defaultManager contentsOfDirectoryAtURL:dir includingPropertiesForKeys:nil options:NSDirectoryEnumerationSkipsHiddenFiles error:nil]){
+   if([file.pathExtension isEqual:@"svg"])[keys addObject:[group stringByAppendingPathComponent:file.lastPathComponent.stringByDeletingPathExtension]];
+  }
+ }
+ return keys;
+}
+-(NSDictionary*)artFiles {
+ NSURL *root=[self sharedArtFolder];
+ NSMutableDictionary *files=[NSMutableDictionary dictionary];
+ for(NSString *key in [self artKeys]){
+  NSURL *file=[[root URLByAppendingPathComponent:key] URLByAppendingPathExtension:@"svg"];
+  NSString *text=[NSString stringWithContentsOfURL:file encoding:NSUTF8StringEncoding error:nil];
+  if(text&&text.length<=1000000)files[key]=text;
+ }
+ return files;
+}
+-(void)artAction:(NSString*)key {
+ NSURL *root=[self sharedArtFolder];
+ if([key isEqual:@"folder"]){[NSWorkspace.sharedWorkspace openURL:root];return;}
+ if([key isEqual:@"refresh"]){
+  [lab callAsyncJavaScript:@"window.refreshSharedArt(files)" arguments:@{@"files":[self artFiles]} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+  return;
+ }
+ if(![[self artKeys] containsObject:key])return;
+ NSURL *svg=[[root URLByAppendingPathComponent:key] URLByAppendingPathExtension:@"svg"];
+ NSURL *app=[NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:@"com.adobe.illustrator"];
+ if(!app){[NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[svg]];return;}
+ [NSWorkspace.sharedWorkspace openURLs:@[svg] withApplicationAtURL:app configuration:NSWorkspaceOpenConfiguration.configuration completionHandler:^(NSRunningApplication *result,NSError *error){
+  if(error)dispatch_async(dispatch_get_main_queue(),^{[NSApp presentError:error];});
+ }];
+}
 -(WKWebView*)tool:(NSString*)name {
  WKWebViewConfiguration *cfg=[WKWebViewConfiguration new];
+ if([name isEqual:@"Animation-Lab.html"]||[name isEqual:@"Park.html"]){
+  NSData *json=[NSJSONSerialization dataWithJSONObject:[self artFiles] options:0 error:nil];
+  NSString *loader=[NSString stringWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"shared-art" withExtension:@"js"] encoding:NSUTF8StringEncoding error:nil];
+  NSString *script=[NSString stringWithFormat:@"%@;window.castArt.load(%@);",loader,[[NSString alloc]initWithData:json encoding:NSUTF8StringEncoding]];
+  [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:script injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
+ }
  if([name isEqual:@"Animation-Lab.html"]){
   NSData *raw=[NSData dataWithContentsOfURL:[self reviewURL]];
   NSDictionary *obj=raw?[NSJSONSerialization JSONObjectWithData:raw options:0 error:nil]:nil;
@@ -103,6 +171,7 @@
   }
  }
  if([name isEqual:@"Park.html"]){
+  [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:@"window.labPhotoStore=true;window.labStreetAudio=true" injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
   cfg.mediaTypesRequiringUserActionForPlayback=WKAudiovisualMediaTypeNone;
   cfg.websiteDataStore=WKWebsiteDataStore.nonPersistentDataStore;
   // The beach wall belongs to this installation, outside transient play sessions.
@@ -134,8 +203,97 @@
  window.title=[NSString stringWithFormat:@"%@   —   Scribble Lab  %@",title,displayVersion];
  [window makeFirstResponder:v];
 }
+// Only the untimed street playlist leaves WebKit. The title and train
+// continue using their media clocks in the game.
+-(void)stopStreetMusic {
+ streetMusic.delegate=nil;
+ [streetMusic stop];streetMusic=nil;streetToken=nil;
+}
+-(void)streetFinished:(BOOL)success {
+ NSNumber *token=streetToken;
+ [self stopStreetMusic];
+ if(game&&token)[game callAsyncJavaScript:@"window.gameSound?.streetFinished(token,success)" arguments:@{@"token":token,@"success":@(success)} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+}
+-(void)audioPlayerDidFinishPlaying:(AVAudioPlayer*)player successfully:(BOOL)ok {
+ if(player==streetMusic)[self streetFinished:ok];
+}
+-(void)audioPlayerDecodeErrorDidOccur:(AVAudioPlayer*)player error:(NSError*)error {
+ if(player==streetMusic)[self streetFinished:NO];
+}
+-(void)streetCommand:(NSDictionary*)d {
+ NSNumber *token=d[@"token"];
+ if(![token isKindOfClass:NSNumber.class])return;
+ if(![d[@"street"] isEqual:@"play"]){
+  if(![streetToken isEqual:token])return;
+  if([d[@"street"] isEqual:@"pause"])[streetMusic pause];
+  else if([d[@"street"] isEqual:@"stop"])[self stopStreetMusic];
+  return;
+ }
+ NSString *track=d[@"track"];
+ if(![@[@"bounce2",@"bounce1",@"afternoon1"] containsObject:track]||![d[@"volume"] isKindOfClass:NSNumber.class])return;
+ if(![streetToken isEqual:token]){
+  [self stopStreetMusic];streetToken=token;
+  NSURL *url=[NSBundle.mainBundle URLForResource:track withExtension:@"mp3" subdirectory:@"Songs"];
+  if(url)streetMusic=[[AVAudioPlayer alloc]initWithContentsOfURL:url error:nil];
+  streetMusic.delegate=self;
+ }
+ streetMusic.volume=fminf(1,fmaxf(0,[d[@"volume"] floatValue]));
+ if(![streetMusic play])[self streetFinished:NO];
+}
+-(void)webViewWebContentProcessDidTerminate:(WKWebView*)view {
+ if(view==game)[self stopStreetMusic];
+}
+// Device sizes describe the content, excluding the Mac title bar.
+// Keep temporary preview frames out of the editor's saved window geometry.
+-(void)fitPreviewWindow {
+ if(window.styleMask & NSWindowStyleMaskFullScreen)return;
+ if(!previewSize.width){
+  if(NSIsEmptyRect(editorFrame))return;
+  window.minSize=editorMinimum;
+  [window setFrame:editorFrame display:YES];
+  editorFrame=NSZeroRect;
+  [window setFrameAutosaveName:@"AnimatorWindow"];
+  return;
+ }
+ if(NSIsEmptyRect(editorFrame)){
+  editorFrame=window.frame;
+  editorMinimum=window.minSize;
+  [window setFrameAutosaveName:@""];
+  window.minSize=NSMakeSize(800,390);
+ }
+ NSRect screen=(window.screen?:NSScreen.mainScreen).visibleFrame;
+ NSSize available=[window contentRectForFrameRect:screen].size;
+ CGFloat scale=MIN(1,MIN(available.width/previewSize.width,available.height/previewSize.height));
+ NSRect frame=[window frameRectForContentRect:NSMakeRect(0,0,ceil(previewSize.width*scale),ceil(previewSize.height*scale))];
+ frame.origin.x=MAX(NSMinX(screen),MIN(NSMaxX(screen)-frame.size.width,floor(NSMidX(window.frame)-frame.size.width/2)));
+ frame.origin.y=MAX(NSMinY(screen),MIN(NSMaxY(screen)-frame.size.height,floor(NSMidY(window.frame)-frame.size.height/2)));
+ [window setFrame:frame display:YES];
+}
+-(void)leftFullScreen:(NSNotification*)notification {
+ [self fitPreviewWindow];
+ [self layoutPreview:nil];
+}
+// Keep the same page and game session. Fit small windows by zooming the
+// web view and its frame together so layout still uses device coordinates.
+-(void)layoutPreview:(NSNotification*)notification {
+ if(!game)return;
+ NSRect area=window.contentView.bounds;
+ if(!previewSize.width){
+  if(notification)return;
+  game.pageZoom=1;
+  game.frame=area;
+  game.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
+  return;
+ }
+ game.autoresizingMask=NSViewNotSizable;
+ CGFloat scale=MIN(1,MIN(area.size.width/previewSize.width,area.size.height/previewSize.height));
+ CGFloat w=previewSize.width*scale,h=previewSize.height*scale;
+ game.frame=NSMakeRect(floor((area.size.width-w)/2),floor((area.size.height-h)/2),w,h);
+ if(game.pageZoom!=scale) game.pageZoom=scale;
+}
 -(void)page:(NSString*)page {
- if(game){[game stopLoading];[game removeFromSuperview];game=nil;session=nil;}
+ [self stopStreetMusic];
+ if(game){[game stopLoading];[game removeFromSuperview];game=nil;session=nil;previewSize=NSZeroSize;[self fitPreviewWindow];}
  [self show:lab title:page];
  [lab callAsyncJavaScript:@"window.labPage(page)" arguments:@{@"page":page} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
 }
@@ -145,6 +303,38 @@
 -(void)userContentController:(WKUserContentController*)c didReceiveScriptMessage:(WKScriptMessage*)message {
  if(!message.frameInfo.mainFrame||![message.body isKindOfClass:NSDictionary.class])return;
  NSDictionary *d=message.body;
+ if(message.webView==game&&d[@"previewDevice"]){
+  NSString *device=d[@"previewDevice"];
+  if([device isEqual:@"iphone"])previewSize=NSMakeSize(844,390);
+  else if([device isEqual:@"ipad"])previewSize=NSMakeSize(1024,768);
+  else if([device isEqual:@"desktop"])previewSize=NSZeroSize;
+  else return;
+  [self fitPreviewWindow];
+  [self layoutPreview:nil];
+  return;
+ }
+ if(message.webView==game&&d[@"album"]){
+  NSFileManager *fm=NSFileManager.defaultManager;
+  NSURL *folder=[[fm URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject URLByAppendingPathComponent:@"Scribble Animator" isDirectory:YES];
+  NSURL *url=[folder URLByAppendingPathComponent:@"Photo Album.json"];
+  NSArray *prints=nil;
+  BOOL ok=NO;
+  if([d[@"album"] isEqual:@"read"]){
+   NSData *raw=[NSData dataWithContentsOfURL:url];
+   id obj=raw?[NSJSONSerialization JSONObjectWithData:raw options:0 error:nil]:nil;
+   if([obj isKindOfClass:NSArray.class])prints=obj;
+   else if(![fm fileExistsAtPath:url.path])prints=@[];
+   ok=prints!=nil;
+  }else if([d[@"album"] isEqual:@"write"]&&[d[@"prints"] isKindOfClass:NSArray.class]&&[d[@"prints"] count]<=24){
+   NSData *raw=[NSJSONSerialization dataWithJSONObject:d[@"prints"] options:0 error:nil];
+   ok=raw.length>0&&[fm createDirectoryAtURL:folder withIntermediateDirectories:YES attributes:nil error:nil]&&[raw writeToURL:url options:NSDataWritingAtomic error:nil];
+  }
+  [game callAsyncJavaScript:@"window.photoBookSaved(ok,prints)" arguments:@{@"ok":@(ok),@"prints":prints?:NSNull.null} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+  return;
+ }
+ if(message.webView==game&&d[@"street"]){[self streetCommand:d];return;}
+ if(message.webView==game&&[d[@"sharedArt"] isEqual:@"Fences/Iron"]){[self artAction:@"Fences/Iron"];return;}
+ if(message.webView==lab&&[d[@"sharedArt"] isKindOfClass:NSString.class]){[self artAction:d[@"sharedArt"]];return;}
  if(d[@"reviews"]&&message.webView==lab){
   NSDictionary *review=d[@"reviews"];
   if(![review isKindOfClass:NSDictionary.class]||![review[@"schema"] isEqual:@1]||
@@ -161,7 +351,12 @@
  }
  if(d[@"ready"]&&message.webView==lab&&resume){
   [lab callAsyncJavaScript:@"window.resumeLab(state)" arguments:@{@"state":resume} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
-  resume=nil;return;
+  resume=nil;
+  if(pendingLaunch){
+   [lab callAsyncJavaScript:@"window.replayLaunch(args)" arguments:@{@"args":pendingLaunch} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+   pendingLaunch=nil;
+  }
+  return;
  }
  if(d[@"title"]&&message.webView==lab&&active==lab){window.title=[NSString stringWithFormat:@"%@   —   Scribble Lab  %@",d[@"title"],displayVersion];return;}
  if(d[@"page"]){[self page:d[@"page"]];return;}
@@ -169,12 +364,19 @@
   [lab callAsyncJavaScript:@"window.receiveCast(lib)" arguments:@{@"lib":d[@"library"]} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];return;
  }
  if(d[@"play"]&&message.webView==lab&&!game){
+  // A launch click normally postpones the idle reload. Never start the new
+  // renderer with the previous editor's catalog and save validator.
+  NSString *next=[self buildMarker];
+  if(next.length&&![next isEqual:buildStamp]){
+   pendingLaunch=d[@"launch"]?:@[@"scene"];
+   [self checkBuild:nil];return;
+  }
   session=d[@"play"];backPage=d[@"back"]?:@"World Editor";
   game=[self tool:@"Park.html"];[self show:game title:@"Game Preview"];return;
  }
  if(d[@"artistWalls"]&&message.webView==game){
   NSString *value=d[@"artistWalls"];
-  BOOL ok=[value isKindOfClass:NSString.class]&&value.length<320000;
+  BOOL ok=[value isKindOfClass:NSString.class]&&value.length<2000000;
   if(ok)[NSUserDefaults.standardUserDefaults setObject:value forKey:@"ArtistWalls1"];
   [game callAsyncJavaScript:@"window.beachStudio.saved(ok)" arguments:@{@"ok":@(ok)} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
   return;
@@ -217,9 +419,9 @@
  }
  if(d[@"worldEdit"]&&message.webView==game&&lab){
   WKWebView *source=game;
-  [lab callAsyncJavaScript:@"return window.savePlayEdits(edit)" arguments:@{@"edit":d[@"worldEdit"]} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id result,NSError *error){
+  [lab callAsyncJavaScript:@"return window.savePlayEdits(edit) || window.editFailure || false" arguments:@{@"edit":d[@"worldEdit"]} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id result,NSError *error){
    if(source!=self->game)return;
-   [source callAsyncJavaScript:@"window.playEditSaved(ok,request)" arguments:@{@"ok":@(!error&&[result isEqual:@YES]),@"request":d[@"request"]?:@0} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+   [source callAsyncJavaScript:@"window.playEditSaved(ok,request,reason)" arguments:@{@"reason":[result isKindOfClass:NSString.class]?result:@"Editor unavailable. Retry to keep your changes.",@"ok":@(!error&&[result isEqual:@YES]),@"request":d[@"request"]?:@0} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
   }];return;
  }
  if(d[@"exit"]&&message.webView==game){[self page:backPage];return;}

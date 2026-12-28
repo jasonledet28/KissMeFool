@@ -39,76 +39,51 @@ const BLOOM=(()=>{
   if(!band)return null;
   const z=band.center,east=band.road+SW_OFF_A,west=band.road-SW_OFF_A;
   const start=east+1.26,stop=west+.08,curb=band.road+band.half;
+  // Land clear of the corner furniture, already in the open sidewalk lane.
+  const goodbyeX=west-.35,goodbyeZ=z-.92;
   let phase='waiting',age=0,clock=0,shot=0,follow=0,mark=null,goal='',done=MH.load('bloom.crossed',false);
-  let fromX,fromZ,fromYaw,departZ=z,preview=null,paintTime=-1;
-  const tr=globalThis.parkTrack,lineX=tr.cx+tr.ax,lineZ=tr.cz,meetX=lineX+1.27;
+  let fromX,fromZ,fromYaw,departZ=z,departWalking=false,preview=null,paintTime=-1;
+  const tr=globalThis.parkTrack;
+  let city=false,lineX=tr.cx+tr.ax,lineZ=tr.cz,meetX=lineX+1.27;
   const runId='bloom.run',laps=3;
   let trackExit=false,running=false,progress=0,completed=MH.load('bloom.laps',0);
-  const waitingAtTrack=()=>done&&completed<laps&&P2.coinsOn&&INTRO.stage==='done'&&
+  function selectRun(isCity){
+    city=isCity;
+    [lineX,lineZ]=city?LUCKY_LACES.start:[tr.cx+tr.ax,tr.cz];
+    meetX=lineX+1.27;
+  }
+  const waitingAtTrack=()=>done&&(preview?.track||LUCKY_LACES.ready(completed>=laps))&&P2.coinsOn&&INTRO.stage==='done'&&
     ['roam','hire','hired'].includes(P2.stage);
   const atTrack=()=>waitingAtTrack()&&(!MISSIONS.active||running);
   const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   const mix=(a,b,t)=>a+(b-a)*t;
   const active=()=>phase!=='waiting'&&phase!=='waving'&&phase!=='depart';
-  const available=()=>!done&&(INTRO.stage==='gum'||
+  const available=()=>!done&&(preview?.track===false||INTRO.stage==='gum'||
     (INTRO.stage==='done'&&P2.coinsOn&&['roam','hire','hired'].includes(P2.stage)));
   const crossing=()=>phase==='walk';
   const outsideBloom=()=>(available()||waitingAtTrack())&&!INTERIOR.on&&!INTERIOR.busy;
-  const shown=()=>outsideBloom()&&!MISSIONS.active&&!WARDROBE.ride&&!WARDROBE.sheet;
+  const shown=()=>outsideBloom()&&!MISSIONS.active&&!WARDROBE.sheet&&!P2.deliveryOn();
   function target(){
+    if(running&&city&&LUCKY_LACES.target())return LUCKY_LACES.target();
     if(running||atTrack())return [meetX,lineZ,'Mrs. Bloom'];
     if(crossing())return [stop,z,'Other side'];
     return [east,z,'Mrs. Bloom'];
   }
-  // The steady painted rim is the arrival boundary. Pulse the fill, so the
-  // target never shrinks away from a player approaching the edge.
-  const arrivalRadius=.8;
-  const green=new THREE.Color('#33db77'),mint=new THREE.Color('#aeffbb');
-  const glow=green.clone();
-  function crossingArrow(){
-    const m=MH.card((g,w,h)=>{
-      g.scale(w/100,h/120);
-      g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=w*.07;
-      g.beginPath();g.moveTo(27,16);g.lineTo(73,15);g.lineTo(73,58);
-      g.lineTo(88,57);g.lineTo(50,105);g.lineTo(12,58);g.lineTo(27,58);
-      g.closePath();g.fill();g.fill();
-    },.61,.74,stop,z,{lift:.16,bob:true,px:256});
-    m.material.alphaTest=.015;m.material.depthWrite=false;m.material.depthTest=true;
-    m.material.color.copy(green);
-    return m;
-  }
   const tint=crossingTints.get(CROSSWALKS[walkBands.indexOf(band)]);
   let landing=null;
-  function landingCircle(){
-    const size=arrivalRadius*2.2;
-    const m=MH.decal((g,w)=>{
-      const r=w/2.2;
-      g.beginPath();g.arc(w/2,w/2,r,0,Math.PI*2);
-      g.fillStyle='#ffffff87';g.fill();
-      g.shadowColor='#fff';g.shadowBlur=r*.045;
-      g.lineWidth=r*.105;g.strokeStyle='#fff';g.stroke();
-    },size,size,stop,z,0,{lift:.018});
-    // The pavement slopes toward the park. Fit the plane to both grades.
-    const v=m.geometry.attributes.position;
-    for(let i=0;i<v.count;i++){
-      v.setY(i,H(stop+v.getX(i),z+v.getZ(i))-H(stop,z));
-    }
-    v.needsUpdate=true;
-    return m;
-  }
   function point(dest){
     const key=dest?.[2]||'';
     if(key===goal)return;
     if(mark)MH.remove(mark);
-    if(landing)landing.visible=false;
+    if(landing)landing.mesh.visible=false;
     if(goal==='Other side')tint?.(new THREE.Color(0xffffff));
     if(key==='Other side'){
-      if(!landing)landing=landingCircle();
-      landing.visible=true;
-      landing.material.color.copy(green);tint?.(green);
+      if(!landing)landing=landingCircle(stop,z);
+      landing.mesh.visible=true;
+      tint?.(landing.pulse());
     }
     goal=key;
-    mark=key==='Other side'?crossingArrow():dest?MH.marker(dest[0],dest[1],key==='Mrs. Bloom'?.9:0):null;
+    mark=key==='Other side'?crossingArrow(landing):dest?MH.marker(dest[0],dest[1],key==='Mrs. Bloom'?.9:0):null;
   }
   // Centre each high-top's collar under a hip as she lands. The player
   // keeps the same painted frames, foot roll, lift and stride.
@@ -118,7 +93,9 @@ const BLOOM=(()=>{
     if(phase==='out')return 1-ease((age-.22)/.34);
     return 0;
   }
-  function setPhase(next){phase=next;age=0;paintTime=-1}
+  function setPhase(next){
+    phase=next;age=0;paintTime=-1;
+  }
   function brake(){inp.F=inp.B=inp.L=inp.R=inp.J=false;lookYaw=lookPitch=tiltKey=0;shoeView.returning=false}
   function place(x,zz){
     P.x=x;P.z=zz;P.y=surfaceY(x,zz)+BALL_R;P.vy=0;P.grounded=true;P.jumping=false;
@@ -147,12 +124,15 @@ const BLOOM=(()=>{
     if(!done)return;
     const row=document.createElement('div');row.className='row';
     const title=document.createElement('span'),small=document.createElement('small');
-    title.textContent='A run with Mrs. Bloom';
-    small.textContent=completed+' / '+laps+' laps · '+(completed===laps?'Finished together!':'Meet her at START on the park track.');
+    const nextCity=completed>=laps,ready=LUCKY_LACES.ready(nextCity);
+    title.textContent=nextCity?'City run with Mrs. Bloom':'A run with Mrs. Bloom';
+    small.textContent=LUCKY_LACES.owned()?'Finished together! You earned the Lucky Laces.':
+      (nextCity?'':completed+' / '+laps+' laps · ')+(ready?'Meet her ':'Tomorrow, meet her ')+
+      (nextCity?'at 8th Avenue and 2nd Street.':'at START on the park track.');
     title.appendChild(small);row.appendChild(title);
-    if(completed<laps){
+    if(ready||running){
       const button=document.createElement('button');button.className='go';
-      button.textContent=running?'Stop run':'Meet at track';
+      button.textContent=running?'Stop run':nextCity?'Meet in town':'Meet at track';
       button.onclick=()=>{
         tasksPanel.style.display='none';
         if(running){missionStop();return}
@@ -161,28 +141,34 @@ const BLOOM=(()=>{
         }
         if(WARDROBE.ride)RIDE_API.dismount();
         if(WARDROBE.sheet)WARDROBE_SHEET.off(true);
-        brake();place(meetX,lineZ+1.8);P.yaw=0;
+        if(phase==='depart')reset();
+        selectRun(nextCity);brake();place(meetX,lineZ+1.8);P.yaw=0;
       };
       row.appendChild(button);
     }
     panel.appendChild(row);
   }
   // Listed under Goals only. Use the regular mission HUD and its stop control.
-  missionRegister({id:runId,title:'A run with Mrs. Bloom',objective:'Meet at START',
+  for(const cityMission of [false,true])missionRegister({
+    id:cityMission?'bloom.city':runId,title:cityMission?'City run with Mrs. Bloom':'A run with Mrs. Bloom',
+    objective:cityMission?'Follow the green circles':'Meet at START',
+    available:()=>!!preview||(done&&cityMission===(completed>=laps)&&LUCKY_LACES.ready(cityMission)),
     start(){
+      selectRun(cityMission);
       originalView={yaw:lookYaw,pitch:lookPitch};
       running=true;progress=0;lastAngle=0;excursion=null;
       point(null);brake();P2.running=true;
       fromX=P.x;fromZ=P.z;fromYaw=P.yaw;setPhase('ask');
       missionHud(null);
-      ask('bloomRun');
+      ask(city?'bloomCity':'bloomRun');
     },
     stop(){
       if(!running)return;
+      if(city)LUCKY_LACES.endSession();
       running=false;endRunControls();P2.running=false;brake();point(null);
       if(preview){restoreTest();return}
       if(exitSpot)return;
-      if(completed===laps){trackExit=true;setPhase('waving');return}
+      if(city?LUCKY_LACES.owned():completed===laps){trackExit=true;setPhase('waving');return}
       INTRO.ui.hush();shot=follow=0;setPhase('waiting');
       place(lineX,lineZ+2.6);P.yaw=0;
     }
@@ -190,8 +176,8 @@ const BLOOM=(()=>{
   // Measure distance to the same polyline as the painted track. A single
   // normalized ellipse radius would make the ends more forgiving than the sides.
   const path=Array.from({length:tr.N},(_,i)=>{
-    const a=i*TAU/tr.N;
-    return {x:tr.cx+tr.ax*Math.cos(a),z:lineZ-tr.az*Math.sin(a)};
+    const [x,z]=tr.points[tr.N-i];
+    return {x,z};
   });
   let exitSpot=null;
   // Warnings never steer the shoes. A brief detour costs no completed laps.
@@ -226,7 +212,7 @@ const BLOOM=(()=>{
   function lapText(){
     const lap='Lap '+(completed+1)+' of '+laps+' · ';
     if(excursion)return lap+excursion.direction+' to rejoin the track';
-    return lap+(Math.abs(progress)<.25?'Run and steer around the oval':Math.min(100,Math.floor(Math.abs(progress)*100/TAU))+'%');
+    return lap+(Math.abs(progress)<.25?'Run and steer around the loop':Math.min(100,Math.floor(Math.abs(progress)*100/TAU))+'%');
   }
   function endRunControls(){
     runHUD.show(false);
@@ -251,21 +237,25 @@ const BLOOM=(()=>{
     }
   }
   function reset(clear=false){
-    curbTime=0;exitSpot=null;endRunControls();
+    if(tip)tip.visible=false;
+    curbTime=traffic=0;exitSpot=null;endRunControls();
     if(running)missionStop();
     if(clear){completed=0;MH.save('bloom.laps',0);MH.save('done.'+runId,false);MISSIONS.byId[runId].state='idle'}
     if(active()){INTRO.ui.hush();P2.running=false;brake()}
     if(preview)restoreTest();
     point(null);shot=follow=0;trackExit=false;setPhase('waiting');
     body.visible=false;
-    if(clear){done=false;MH.save('bloom.crossed',false)}
+    if(clear){
+      done=false;MH.save('bloom.crossed',false);LUCKY_LACES.reset();
+      MH.save('done.bloom.city',false);MISSIONS.byId['bloom.city'].state='idle';selectRun(false);
+    }
   }
   function finish(){
     if(phase!=='thanks')return;
     if(preview){restoreTest();return}
     P2.running=false;
     setPhase('waving');brake();
-    if(atTrack())MH.toast('New goal · Run 3 laps with Mrs. Bloom. See Tasks.');
+    MH.toast('Tomorrow · Meet Mrs. Bloom at START for three laps.');
 
   }
   // A test borrows the live scene but never advances the player's story.
@@ -274,40 +264,41 @@ const BLOOM=(()=>{
     if(!saved)return;
     preview=null;
     done=saved.done;completed=saved.completed;
-    MISSIONS.byId[runId].state=saved.state;
+    MISSIONS.byId[runId].state=saved.state;MISSIONS.byId['bloom.city'].state=saved.cityState;selectRun(completed>=laps);
     INTRO.ui.hush();P2.running=false;brake();point(null);
     shot=follow=progress=0;trackExit=false;setPhase('waiting');
     body.visible=false;
     place(saved.x,saved.z);P.yaw=saved.yaw;
     if(saved.intro)INTRO.onBegin();
   }
-  function test(track){
+  function test(track,finished=0){
     if(INTERIOR.busy||P2.running||MISSIONS.active||P2.deliveryOn()||P2.stage==='test'||
        active()||talk!==null||state!=='play'||WARDROBE.ride||WARDROBE.sheet){
       MH.toast('Finish your current activity and return to the shoes first.');return
     }
     reset();
-    preview={track,done,completed,state:MISSIONS.byId[runId].state,
+    if(track==='city'){track=true;finished=laps}
+    preview={track,done,completed,cityState:MISSIONS.byId['bloom.city'].state,state:MISSIONS.byId[runId].state,
       x:P.x,z:P.z,yaw:P.yaw,intro:INTRO.stage!=='done'};
     if(preview.intro)INTRO.pauseForTest();
     if(INTERIOR.on){preview.inside=true;leaveRoom()}
-    done=track;completed=0;
+    done=track;completed=finished;selectRun(finished>=laps);
     brake();setPhase('preview');
   }
   function testRows(panel){
     const title=document.createElement('h3');
     title.textContent='Mrs. Bloom · Tests';panel.appendChild(title);
-    for(const track of [false,true]){
-      const current=preview?preview.track===track:active()&&running===track;
+    for(const track of [false,true,'city']){
+      const current=(!!preview||active())&&((preview?preview.track:running)?(city?'city':true):false)===track;
       const row=document.createElement('div'),label=document.createElement('span');
       row.className='row bloomTest';
-      label.textContent=track?'Run the track · 3 laps':'Walk across the street';
+      label.textContent=track==='city'?'Run the city loop':track?'Run the track · 3 laps':'Walk across the street';
       row.appendChild(label);
       for(const end of [false,true]){
         const btn=document.createElement('button');
         btn.className=end?'go end':'go';btn.textContent=end?'End':'Start';
         btn.setAttribute('aria-label',btn.textContent+' '+label.textContent);
-        btn.disabled=end?!current:active()||!!MISSIONS.active||P2.running;
+        btn.disabled=end?!current:!!preview||active()||!!MISSIONS.active||P2.running;
         btn.onclick=()=>{
           panel.style.display='none';
           if(end)reset();else test(track);
@@ -316,7 +307,7 @@ const BLOOM=(()=>{
       }
       panel.appendChild(row);
     }
-    return active();
+    return !!preview||active();
   }
   // Give vehicles a stop line while the player is talking. Traffic already
   // straddling the stripes gets to clear them before she steps into the street.
@@ -336,7 +327,8 @@ const BLOOM=(()=>{
   const {body,shade,ctx,texture,ankles,beginInk}=shoeWearer('Mrs. Bloom');
   const cue={key:'bloom.invite',obj:body,off:1.38,onSelect(){
     if(!callout())return;
-    if(atTrack())missionStart(runId);
+    if(WARDROBE.ride)RIDE_API.dismount();
+    if(atTrack())missionStart(city?'bloom.city':runId);
     else invite();
   }};
   function callout(){
@@ -347,33 +339,74 @@ const BLOOM=(()=>{
   }
   // A short check for traffic, followed by a quiet beat at the curb.
   // Distances are measured toward the street (-X), independent of camera yaw.
-  let curbTime=0,stepSide=0;
+  let curbTime=0,traffic=0;
+  function checkTraffic(dt){
+    if(!MH.near(east,z,42)){curbTime=traffic=0;return}
+    curbTime+=dt;
+    // A moving bumper within a second of the stripes makes her recoil.
+    // Ignore parked cars and let the rear bumper clear before relaxing.
+    const close=cars.some(c=>{
+      if(c.away||c.alongX||c.v<.35||roadOf(c)!==band.road)return false;
+      const ahead=(z-c.s)*c.dir,edge=c.hA+band.width;
+      return ahead>=-edge&&ahead<edge+c.v;
+    });
+    traffic+=((close?1:0)-traffic)*(1-Math.exp(-dt*(close?10:3)));
+  }
   function curbPose(){
-    const t=curbTime%9.6;
+    const t=curbTime%4.4;
     const ramp=(a,b)=>ease((t-a)/(b-a));
-    const glance=delay=>ramp(.34+delay,.66+delay)-2*ramp(1.14+delay,1.64+delay)
-      +ramp(2.12+delay,2.5+delay)+.75*(ramp(3.03+delay,3.25+delay)-ramp(3.77+delay,4.3+delay));
-    const out=ramp(2.45,2.95),back=ramp(3.65,4.15);
-    const step=out-back,weight=ramp(2.54,3.08)-ramp(3.39,4.06);
+    // Check both lanes, test the crossing with one foot, hesitate, then pull it back.
+    const glance=delay=>ramp(.05+delay,.36+delay)-2*ramp(.5+delay,.92+delay)+ramp(1+delay,1.32+delay);
+    // A passing car shortens the attempt without freezing her in the waiting pose.
+    const out=ramp(1.08,1.63),back=ramp(2.27,2.86),reach=out-back;
+    const step=reach*(1-.45*traffic);
+    const weight=(ramp(1.14,1.77)-ramp(2.08,2.78))*(1-.65*traffic)-.16*traffic;
     const lift=Math.sin(Math.PI*out)+Math.sin(Math.PI*back);
-    const worry=ramp(2.86,3.19)-ramp(4.06,4.63);
+    const worry=Math.max(ramp(1.61,2.09)-ramp(2.67,3.32),traffic);
     const settle=phase==='ask'?1-ease(age/.32):1;
-    // Finish the step if the player taps while a foot is out.
-    const pickup=step*Math.sin(Math.PI*settle);
-    return {step:step*settle,weight:weight*settle,lift:Math.min(1,lift*settle+pickup),
-      gaze:glance(0)*settle,head:glance(.1)*settle,worry:worry*settle,
-      swing:(Math.sin(Math.PI*weight)*.18*(t<3.3?1:-1)+.12*worry)*settle};
+    return {step:step*settle,weight:weight*settle,settle,
+      lift:Math.min(1,lift*settle+step*Math.sin(Math.PI*settle)),
+      gaze:glance(0)*settle,head:glance(.09)*settle,worry:worry*settle,
+      swing:(.18*Math.sin(Math.PI*out)-.22*Math.sin(Math.PI*back)+.07*worry)*settle};
+  }
+  let tip=null,skipInvite=false;
+  const palm=new THREE.Vector3(),release=new THREE.Vector3(),opening=new THREE.Vector3();
+  const windup=.32,flight=.76;
+  function beginTip(skip){
+    skipInvite=skip;
+    if(!tip){tip=P2.coinModel();scene.add(tip)}
+    setPhase('toss');
+    paint();
+  }
+  function tossFrame(){
+    const u=clamp((age-windup)/flight,0,1);
+    if(age<=windup)body.localToWorld(release.copy(palm));
+    WARDROBE.shoeOpening(SHOES[0],opening);
+    tip.visible=u<1;
+    tip.position.lerpVectors(release,opening,u);
+    tip.position.y+=4*u*(1-u)*.79;
+    tip.quaternion.copy(cam.quaternion);
+    tip.rotateY(u*TAU*2);
+    tip.scale.setScalar(.55*(1-ease((u-.91)/.09)));
+    if(u<1)return;
+    setPhase('thanks');
+    if(!preview&&!done){
+      done=true;MH.save('bloom.crossed',true);LUCKY_LACES.crossed();
+      P2.addCoins(5);
+    }
+    if(skipInvite||INTRO.stage==='gum')finish();
+    else INTRO.ui.play('bloomInvite',finish,{},null,finish);
   }
   function paint(){
     const on=phase==='hop',off=phase==='out',walking=crossing();
     const t=clamp((age-.22)/.57,0,1),arc=4*t*(1-t);
     const join=walking?1:on?ease(t):off?1-ease(t):0;
-    const leaving=phase==='depart',far=off||phase==='thanks'||phase==='waving'||leaving;
+    const leaving=phase==='depart',far=off||phase==='toss'||phase==='thanks'||phase==='waving'||leaving;
     const track=running||phase==='waiting'&&waitingAtTrack()||trackExit;
-    const checking=!track&&!preview&&(phase==='waiting'||phase==='ask'&&age<.32);
+    const checking=!track&&(phase==='waiting'||phase==='ask'&&age<.32);
     const curbAct=checking?curbPose():null;
-    const advance=curbAct ? curbAct.weight*.16 : 0;
-    const baseX=exitSpot?exitSpot.x:track?meetX:far?west-1.05+Math.min(.95,leaving?age*.65:0):east-advance,baseZ=exitSpot?exitSpot.z:leaving?departZ:track?lineZ:z+(far?-.42:0);
+    const advance=curbAct ? Math.min(.39,east-curb-.54)*curbAct.settle+curbAct.weight*.23 : 0;
+    const baseX=exitSpot?exitSpot.x:track?meetX:far?goodbyeX:east-advance,baseZ=exitSpot?exitSpot.z:leaving?departZ:track?lineZ:far?goodbyeZ:z;
     let x=mix(baseX,P.x,join),zz=mix(baseZ,P.z,join);
     // Keep the painted sole stroke and both toes above the sloping pavement.
     // Blend the clearance away as the ankles attach to the player’s shoes.
@@ -389,7 +422,7 @@ const BLOOM=(()=>{
     if(on||off)body.scale.x*=1-.35*Math.exp(-Math.pow((t-(on?.67:.26))/.125,2));
     body.visible=residentInRange(body,d);
     Object.assign(shade,{x,z:zz,join,jump});
-    if(!body.visible||(!walking&&!on&&!off&&clock-paintTime<1/15))return;
+    if(!body.visible||(phase!=='toss'&&!walking&&!on&&!off&&clock-paintTime<1/15))return;
     paintTime=clock;
     const feet=join>.96?ankles(nx,nz,depth).map(([a,b])=>[a/scale,b/scale]):null;
     const talk=phase==='ask'||phase==='thanks';
@@ -397,16 +430,27 @@ const BLOOM=(()=>{
     const wave=phase==='waving'?ease(age/.25):phase==='waiting'&&track?ease((Math.sin(clock*2)+.2)*1.4):0;
     beginInk(depth);
     if(curbAct){
-      // Counter the body's travel at the planted foot. Foreshorten the stride
-      // from the front, with a little vertical separation in the depth view.
-      // Keep the lifting foot consistent when the camera crosses head-on.
-      if(!stepSide||!curbAct.step)stepSide=nz>0?-1:1;
-      curbAct.side=stepSide;
-      curbAct.across=nz*stepSide>0?0:nz;
+      // The normal at the curb is -X. Only turn towards the player when addressed.
+      curbAct.across=nz*curbAct.settle;
+      curbAct.side=nz>0?-1:1;
+      curbAct.profile=Math.abs(curbAct.across)>.54;
+      curbAct.rear=!curbAct.profile&&nx>0&&curbAct.settle>.5;
       curbAct.depth=nx*clamp((cam.position.y-ground)/d,-.42,.42);
     }
-    drawBloom(ctx,{time:clock,curbAct,back:leaving||walking||on&&t>.67||off&&t<.26,feet,hop:jump,bend,
-      walk:walking?shoeWalk*Math.sin(shoePh*TAU):leaving&&age<12?Math.sin(age*8):0,talk,wave,turn:talk?Math.sin(clock*1.8)*.5:0});
+    // After the wave she travels down the sidewalk (-Z). Project that heading
+    // onto the camera-facing drawing so walking past her reveals her face.
+    let departure=null;
+    if(leaving&&!trackExit&&!exitSpot){
+      const cycle=(goodbyeZ-departZ)*TAU/.78;
+      departure={profile:Math.abs(nx)>.54,side:nx<0?-1:1,rear:nz>0,
+        stride:departWalking?Math.sin(cycle):0,
+        liftPhase:departWalking?Math.cos(cycle):0,
+        swing:departWalking ? .19*Math.sin(cycle) : 0};
+    }
+    const tossing=phase==='toss';
+    const toss=tossing?1.38*(ease((age-.08)/.26)-ease((age-.38)/.42))-.22*Math.sin(Math.PI*clamp(age/.16,0,1)):0;
+    drawBloom(ctx,{time:clock,toss,palm:tossing?palm:null,curbAct:departure||curbAct,groceries:!track,back:curbAct?.rear||(departure?departure.rear:leaving)||walking||on&&t>.67||off&&t<.26,feet,hop:jump,bend,
+      walk:walking?shoeWalk*Math.sin(shoePh*TAU):departure?departure.stride:leaving&&age<12?Math.sin(age*8):0,talk,wave,turn:talk?Math.sin(clock*1.8)*.5:0});
     texture.needsUpdate=true;
   }
   const old=new THREE.Vector3(),eye=new THREE.Vector3(),aim=new THREE.Vector3(),q=new THREE.Quaternion();
@@ -424,9 +468,9 @@ const BLOOM=(()=>{
     }
     const weight=shot*(1-follow);
     if(!weight||crossing())return;
-    const far=phase==='thanks'||phase==='out'||phase==='waving';
+    const far=phase==='thanks'||phase==='toss'||phase==='out'||phase==='waving';
     const track=running||trackExit;
-    const cx=track?lineX+.59:far?west-.46:east+.61,cz=track?lineZ:z;
+    const cx=track?lineX+.59:far?(stop+goodbyeX)/2:east+.61,cz=track?lineZ:far?(z+goodbyeZ)/2:z;
     const y=surfaceY(cx,cz),angle=track?.28:.41;
     const back=Math.max(2.74,1.46/Math.max(.4,cam.aspect));
     eye.set(cx+back*Math.sin(angle),y+1.13,cz+back*Math.cos(angle));
@@ -438,27 +482,28 @@ const BLOOM=(()=>{
   }
   function frame(dt){
     clock+=dt;age+=dt;
-    if(landing?.visible){
-      // Brightest as the shared arrow reaches the bottom of its bob.
-      const pulse=.5-.5*Math.sin(_mT*3);
-      glow.copy(green).lerp(mint,pulse);
-      mark.material.color.copy(glow);
-      landing.material.color.copy(glow);
-      landing.material.opacity=.76+.24*pulse;
-      tint?.(glow);
+    if(phase==='depart'&&!exitSpot&&waitingAtTrack()&&(!trackExit||!city))reset();
+    if(phase==='waiting'&&city!==(completed>=laps))selectRun(completed>=laps);
+    if(landing?.mesh.visible){
+      const glow=landing.pulse();
+      mark.material.color.copy(glow);tint?.(glow);
     }
     if(phase==='preview'){
       if(INTERIOR.on||INTERIOR.busy)return;
       // Return to the outdoor exit if we started from inside a building.
       if(preview.inside)Object.assign(preview,{x:P.x,z:P.z,yaw:P.yaw});
       setPhase('waiting');
-      if(preview.track){place(lineX,lineZ);P.yaw=0;missionStart(runId)}
-      else{place(start,z);P.yaw=Math.PI/2;invite()}
+      if(preview.track){place(lineX,lineZ);P.yaw=0;missionStart(city?'bloom.city':runId)}
+      else{
+        // Start on the sidewalk with the regular tap target and free movement.
+        place(east,z-1.75);P.yaw=Math.PI;
+      }
       return;
     }
+    if(phase==='toss'){paint();tossFrame();return}
     if(phase==='waving'){
       shot=1-ease((age-.5)/.75);
-      if(age>1.25){shot=0;departZ=trackExit?lineZ:z-.42;setPhase('depart')}
+      if(age>1.25){shot=0;departWalking=false;departZ=trackExit?lineZ:goodbyeZ;setPhase('depart')}
       paint();return;
     }
     if(phase==='depart'&&exitSpot){
@@ -467,10 +512,11 @@ const BLOOM=(()=>{
       paint();return;
     }
     if(phase==='depart'){
-      const x=trackExit?meetX:west;
+      const x=trackExit?meetX:goodbyeX;
       if(INTERIOR.on||(Math.hypot(P.x-x,P.z-departZ)>33&&!streetInView(x,departZ)))reset();
       else{
-        if(age<12&&!blocked(x,departZ-dt,.23))departZ-=dt;
+        departWalking=age<12&&!blocked(x,departZ-dt,.23);
+        if(departWalking)departZ-=dt;
         paint();return;
       }
     }
@@ -481,10 +527,7 @@ const BLOOM=(()=>{
       return;
     }
     if(phase==='waiting'){
-      if(!atTrack()){
-        if(MH.near(east,z,12))curbTime+=dt;
-        else curbTime=0;
-      }
+      if(!atTrack())checkTraffic(dt);
       point(atTrack()&&!callout()&&MH.near(meetX,lineZ,28)?target():null);
     }else if(phase==='ask'){
       shot=ease(age/.5);
@@ -497,13 +540,18 @@ const BLOOM=(()=>{
         setPhase('walk');
         if(running){
           safe={x:lineX,z:lineZ,yaw:0};
-          missionHud('A run with Mrs. Bloom',lapText());runHUD.show(true);
+          if(city){missionHud('City run with Mrs. Bloom','Follow the green circles');LUCKY_LACES.begin()}
+          else{missionHud('A run with Mrs. Bloom',lapText());runHUD.show(true)}
         }
         else{point(target());MH.toast('Stand in the green circle across the street.')}
       }
     }else if(phase==='walk'){
-      if(running)updateRun(dt);
-      else if(P.grounded&&MH.near(stop,z,arrivalRadius)){
+      if(running&&city){
+        if(LUCKY_LACES.update()){
+          LUCKY_LACES.endSession();brake();place(lineX,lineZ);setPhase('out');missionHud(null);
+        }
+      }else if(running)updateRun(dt);
+      else if(landing?.contains()){
         endRunControls();place(stop,z);brake();setPhase('out');point(null);
       }else{
         const pathX=clamp(P.x,stop,start);
@@ -514,7 +562,7 @@ const BLOOM=(()=>{
           warn(dt,safe);
         }else if(excursion)endRunControls();
       }
-      if(crossing()&&(running||excursion)){
+      if(crossing()&&!city&&(running||excursion)){
         if(running)MH.hud(lapText());
         cam.updateMatrixWorld();
         runHUD.draw(running?completed:-1,progress,excursion,safe,clock);
@@ -524,31 +572,27 @@ const BLOOM=(()=>{
       if(age>=1.05){
         if(exitSpot){leaveAlone();return}
         setPhase('thanks');
-        if(running){
+        if(running&&city){
+          const gift=()=>{
+            if(preview){missionStop();return}
+            LUCKY_LACES.grant();missionDone('bloom.city','Lucky Laces equipped!');
+          };
+          INTRO.ui.play('bloomLucky',gift,{},null,gift);
+        }else if(running){
           const finishRun=()=>{
             if(preview){missionStop();return}
-            completed=laps;MH.save('bloom.laps',laps);
+            completed=laps;MH.save('bloom.laps',laps);LUCKY_LACES.lapsDone();
             missionDone(runId,'Three laps together!');
             globalThis.beachStudio?.bloomGift();
           };
           INTRO.ui.play('bloomFinish',finishRun,{},null,finishRun);
         }else{
-          const reward=()=>{
-            if(!preview&&!done){
-              P2.addCoins(5);MH.toast('Mrs. Bloom tucked $5 into your laces.');
-            }
-            if(!preview){done=true;MH.save('bloom.crossed',true)}
-          };
-          INTRO.ui.play('bloomThanks',()=>{
-            reward();
-            if(INTRO.stage==='gum')finish();
-            else INTRO.ui.play('bloomInvite',finish,{},null,finish);
-          },{},null,()=>{reward();finish()});
+          INTRO.ui.play('bloomThanks',()=>beginTip(false),{},null,()=>beginTip(true));
         }
       }
     }
     paint();
   }
   MISSIONS.stepHooks.push(frame);
-  return {callout,get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
+  return {test,callout,get waitingBody(){return phase==='waiting'&&shown()?body:null},get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
 })();
