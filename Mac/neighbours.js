@@ -390,7 +390,7 @@ globalThis.LEND=(()=>{
  // Free play borrows the same meter and flight as Jo, never her mission state.
  let free=null
  const string=laceStrip(laceMaterial(true),25,scene)
- const grip=new THREE.Vector3()
+ const grip=new THREE.Vector3(),eyeRay=new THREE.Vector3(),toBall=new THREE.Vector3()
  function dropBall(bounce=false){
   if(!free)return
   const {loose:o,ball}=free,p=ball.position
@@ -430,13 +430,29 @@ globalThis.LEND=(()=>{
   r.ball.rotation.z=-r.t*3
   // The tip cups the ball at its apex, then lifts clear on the downstroke.
   const pts=string.pts,root=laceAnchor(SHOES[0],pts[0])
-  grip.copy(p);grip.y+=radius+.006+.23*(1-bounce)*(1-lift)
+  // Cup the upper, near side so the tip stays visible as the ball rises.
+  toBall.subVectors(p,cam.position)
+  grip.copy(p)
+  const near=(radius+.009)*.52/Math.max(.01,Math.hypot(toBall.x,toBall.z))
+  grip.x-=toBall.x*near;grip.z-=toBall.z*near
+  grip.y+=(radius+.009)*.854+.23*(1-bounce)*(1-lift)
   const reach=smooth(r.t/.1)
   grip.lerp(root,1-reach)
   for(let i=1;i<pts.length;i++){
    const u=i/(pts.length-1)
    pts[i].lerpVectors(root,grip,u)
    pts[i].y+=reach*(.21+.11*lift)*4*u*(1-u)
+   // Slide covered points along their viewing rays onto the front of the
+   // sphere. Keep depth testing for the shoe, scenery and other objects.
+   const distance=eyeRay.subVectors(pts[i],cam.position).length()
+   if(distance<.001)continue
+   eyeRay.multiplyScalar(1/distance)
+   const center=eyeRay.dot(toBall)
+   const chord=(radius+.018)**2-(toBall.lengthSq()-center*center)
+   if(chord>0&&center>0){
+    const front=center-Math.sqrt(chord)
+    if(distance>front)pts[i].addScaledVector(eyeRay,front-distance)
+   }
   }
   string.draw(.009)
  }

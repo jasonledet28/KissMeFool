@@ -6999,7 +6999,7 @@ const PIER_V={t:0};
   }
   sphere.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
   const ball=new THREE.Mesh(sphere,new THREE.MeshBasicMaterial({vertexColors:true}));
-  ball.rotation.z=.69;ball.name='Beach ball';scene.add(ball);
+  ball.rotation.z=.69;ball.name='Beach ball';ball.userData.seeFlat=true;scene.add(ball);
   const shade=new THREE.Mesh(new THREE.CircleGeometry(rad,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x865e36,transparent:true,opacity:.22,depthWrite:false}));
   shade.userData.seeFlat=true;scene.add(shade);
   const b=ball.position;b.set(bx,sandY(bx,bz)+rad,bz);
@@ -10118,7 +10118,7 @@ function seeFrame(dt){
 }
 function initOcclusion(){
   scene.updateMatrixWorld(true);
-  const skip=new Set([player,shoeRoot,couple,...pieces,...signs,...(typeof people!=='undefined'?people.map(q=>q&&q.m).filter(Boolean):[])]);   /* NO GREY: characters never fade */   // PLAYER SHOES: the shoes never fade
+  const skip=new Set([player,shoeRoot,PIER_V.beachBall?.m,couple,...pieces,...signs,...(typeof people!=='undefined'?people.map(q=>q&&q.m).filter(Boolean):[])]);   /* NO GREY: characters never fade */   // PLAYER SHOES: the shoes never fade
   const objs=[], cObj=[], cIdx=[], boxes=[];   // objs: one entry per mesh with candidates; cObj/cIdx: each candidate's mesh and instance; boxes: 6 numbers each
   scene.traverse(o=>{
     if(!(o.isMesh||o.isLineSegments)||occSkipped(o,skip))return;
