@@ -9613,7 +9613,7 @@ function soccerBall(radius){
 /*MISSION_SLOT*/
 // ---- simulation ----
 function sit(){const n=pieces.filter(m=>m.userData.got).length;state='end';show(endings[n],'R, Space, or tap to walk again')}
-// One plant per jump. Use the street collision shapes so edits, rotations
+// One plant per skateboard jump. Use the street collision shapes so edits, rotations
 // and removals affect contact without a separate list of plantable props.
 const PLANT_REACH=.09,PLANT_RELEASE=.32,PLANT_END=.50,PLANT_MAX_HOLD=.75;
 let footPlant=null;
@@ -9693,9 +9693,13 @@ function plantTarget(){
   return best;
 }
 function plantStep(dt,motion,turn){
-  if(P.grounded||!P.jumping||motion?.rail||INTERIOR.on||footPlant&&footPlant.motion!==motion)footPlant=null;
-  if(!footPlant&&inp.J&&P.jumping&&!P.grounded&&!INTERIOR.on&&!INTERIOR.busy&&
-     (!motion||motion===WARDROBE.ride.skating&&!motion.rail&&!motion.trick)&&
+  const ride=globalThis.WARDROBE?.ride;
+  if(!motion||ride?.kind!=='skate'||motion!==ride.skating||motion.rail||P.grounded||!P.jumping||INTERIOR.on){
+    footPlant=null;
+    return false;
+  }
+  if(footPlant&&footPlant.motion!==motion)footPlant=null;
+  if(!footPlant&&inp.J&&!INTERIOR.busy&&!motion.trick&&
      !globalThis.LEND?.active()&&!globalThis.BLOOM?.active()){
     footPlant=plantTarget();
     if(footPlant){
@@ -9703,48 +9707,35 @@ function plantStep(dt,motion,turn){
       footPlant.elapsed=0;
       P.yaw+=lookYaw;lookYaw=0;
       P.vy=0;
-      if(motion){
-        motion.lockout=PLANT_RELEASE;
-        const side=(footPlant.x-P.x)*Math.cos(P.yaw)-(footPlant.z-P.z)*Math.sin(P.yaw);
-        footPlant.side=Math.sign(side)||1;
-      }
+      motion.lockout=PLANT_RELEASE;
+      const side=(footPlant.x-P.x)*Math.cos(P.yaw)-(footPlant.z-P.z)*Math.sin(P.yaw);
+      footPlant.side=Math.sign(side)||1;
     }
   }
   if(!footPlant)return false;
   const p=footPlant;
   if(p.t<PLANT_REACH&&p.t+dt>=PLANT_REACH)globalThis.gameSound?.hit('step');
   if(p.launched){p.t+=dt;return false}
-  // Hold the contact frame without pausing camera input. Walking turns
-  // before this hook, but board steering normally lives in drive().
-  if(motion)P.yaw+=turn*2.2*dt;
+  // Keep steering available while board travel is paused.
+  P.yaw+=turn*2.2*dt;
   p.elapsed+=dt;
   p.t=Math.min(PLANT_RELEASE,p.elapsed);
   inp.J=false;
   if(p.t<PLANT_RELEASE||jumpSources.size&&p.elapsed+1e-6<PLANT_MAX_HOLD)return true;
   p.launched=true;
-  P.vy=motion?Math.sqrt(2*13.6*.88):JUMP_V;
-  if(motion){
-    motion.air=0;motion.lockout=.28;motion.lean=0;
-    motion.speed=Math.max(2.8,Math.abs(motion.speed));
-  }
+  P.vy=Math.sqrt(2*13.6*.88);
+  motion.air=0;motion.lockout=.28;motion.lean=0;
+  motion.speed=Math.max(2.8,Math.abs(motion.speed));
   globalThis.gameSound?.hit('jump');
   return false;
 }
 function posePlant(){
   const p=footPlant;
-  if(!p||P.grounded||p.t>=PLANT_END)return;
+  if(!p||p.motion!==globalThis.WARDROBE?.ride?.skating||P.grounded||p.t>=PLANT_END)return;
   const ease=THREE.MathUtils.smoothstep;
   const amount=ease(p.t,0,PLANT_REACH)*(1-ease(p.t,PLANT_RELEASE,PLANT_END));
-  // Leave the front shoe on the deck. On foot, use the nearer shoe.
-  const distance=S=>Math.hypot(S.wx-p.x,S.wz-p.z);
-  p.shoe??=(p.motion||distance(SHOES[0])<distance(SHOES[1]))?SHOES[0]:SHOES[1];
-  const S=p.shoe,g=S.card,pv=g.userData.pv;
-  if(!p.motion&&amount>.45){
-    const n=PS.idleFrame,F=PSF[n];
-    shoeShow(g,n,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
-    pv.position.set(0,0,0);
-    g.userData.card.geometry=_shoePlane;S.bow.active=false;
-  }
+  // Keep the front shoe on the deck.
+  const S=SHOES[0],g=S.card,pv=g.userData.pv;
   g.position.lerp(p,amount);
   const across=p.normal?p.normal.nx*Math.cos(g.rotation.y)-p.normal.nz*Math.sin(g.rotation.y):0;
   pv.rotation.z=pv.rotation.z*(1-amount)-across*1.22*amount;
@@ -9796,12 +9787,8 @@ function step(dt){
   playerGround(P.x,P.z,stairGait);
   const climb=P.grounded&&stairGait.run&&!globalThis.WARDROBE?.ride;
   const pace=climb?clamp(stairGait.run/SHOE_STEP,.62,.9):1;
-  // Give a stationary plant real travel along the aimed heading. Blend
-  // back to walking control before landing, including when reversing.
-  const launch=!motion&&footPlant?.launched&&!P.grounded?
-    1-THREE.MathUtils.smoothstep(footPlant.t-PLANT_RELEASE,.24,.75):0;
-  const luckyPace=!motion&&dir>0&&!climb&&!launch&&globalThis.LUCKY_LACES?.equipped()?1.20:1;
-  const stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*(dir+(1.55-dir)*launch)*dt;
+  const luckyPace=!motion&&dir>0&&!climb&&globalThis.LUCKY_LACES?.equipped()?1.20:1;
+  const stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*dir*dt;
   if(!motion&&!INTERIOR.on&&!INTERIOR.busy&&dir>0&&fx<-.55&&P.grounded&&!inp.J&&INTRO.canClimb()&&TREEHOUSE.pit&&
      Math.abs(P.z-(TREEHOUSE.pit[1]-.528))<.32&&Math.abs(P.x-(TREEHOUSE.pit[0]+1.65))<.19){
     startHomeClimb();if(homeClimb)return;
