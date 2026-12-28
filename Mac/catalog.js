@@ -4,7 +4,7 @@ const peopleGroups=['Quirky characters','People','Bird characters','Mice','Custo
 const objectGroups=['Fences','Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
 function characterItems(){
  return castChoices(library).map(id=>{
-  const meta=castIndex[id],name=meta?id.slice(0,-6):Object.hasOwn(castAliases,id)?id+' (custom)':id
+  const meta=castIndex[id],name=meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id
   let group=4
   if(meta){
    // Duck uses the character skeleton but belongs in the bird browser.
@@ -14,7 +14,7 @@ function characterItems(){
  }).sort((a,b)=>a.name.localeCompare(b.name))
 }
 function characterSpec({id,name,meta}){
- const native=meta&&meta.resident==null&&meta.bird==null&&isOriginal(id)
+ const native=meta&&!meta.directional&&meta.resident==null&&meta.bird==null&&isOriginal(id)
  return {name,layer:'Characters',who:native?meta.who:-1,part:native?'':id}
 }
 const originals=new Map()
@@ -122,17 +122,17 @@ function catalogAction(op,id){
 function animationTarget(id){
  const meta=castIndex[id]
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
- const layered=meta?.bird!=null||!isOriginal(id)
+ const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
- return {id,label:meta?id.slice(0,-6):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
+ return {id,label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
 window.animationTarget=animationTarget
 function openAnimation(id){
  const target=animationTarget(id)
  catalogState.people.id=id
  C.who=target.who;C.part=target.core?undefined:id
- mode=0;shared=false;guide=false;C.dir=2
- action(target.layered&&!['Idle','Run','Walk','Wave'].includes(C.act)?'Walk':C.act)
+ mode=0;shared=false;guide=false;C.dir=castIndex[id]?.castId==='r18'?0:2
+ action(target.layered&&!['Idle','Run','Walk','Wave','Talk'].includes(C.act)?'Walk':C.act)
 }
 window.characterRecipe=c=>{
  const views=viewsFor(c.part),art={}
@@ -150,9 +150,10 @@ window.characterPose=(c,time,show,still)=>{
  for(const l of ls){
   if(l.hide)continue
   const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
+  const frame=frameDrawing(l,item,still?null:time)
   const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
-  art+='<image transform="'+transform+'" x="'+(-(l.flip?1-l.px:l.px)*l.w)+'" y="'+(-l.py*l.h)+'" width="'+l.w+'" height="'+l.h+'" href="'+item.url+'"/>'
+  art+='<image transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
   if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
  }
  return {art:G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow:'',distance:140*c.stride/100}

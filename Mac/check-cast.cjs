@@ -46,14 +46,14 @@ for(const [resident,name] of residents.names.entries()){
 }
 assert.deepEqual(groups,new Set(['mice','people','characters']))
 for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(i,n)))
-const {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,distinctDrawings}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,distinctDrawings}')()
+const {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
+ ';return {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,distinctDrawings,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock)))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
 // Pre-208 layer sizes differ. Migrate untouched poses, preserve edited ones.
 const previousHandData=require('./ink-hands-207.json')
-const priorCast=structuredClone(templates)
+const priorCast=structuredClone({...templates,...previousInkViews[3]})
 for(const [name,views] of Object.entries(previousHandData.changes)){
  for(const [view,changes] of Object.entries(views)){
   for(const [id,k,px,py,w,h] of changes){
@@ -80,7 +80,7 @@ assert(Object.values(custom[name]).flat().includes(layer)&&!!(stock[layer.k]||re
 console.log(poses,'poses,',count,'hand/foot layers,',used.size,'active drawings. Stock migration and custom edit passed.')
 
 const athlete='Athlete Mouse · Ink'
-assert(!castChoices(state).includes(athlete))
+assert(castChoices(state).includes(athlete))
 assert(castChoices(state).includes('Basketball Mouse · Ink'))
 state.cast[athlete].front[0].x+=1
 assert(castChoices(state).includes(athlete))
@@ -91,3 +91,40 @@ const hidden=items.filter(a=>!shown.includes(a))
 assert(hidden.every(([,a])=>['foot','hand'].includes(a.kind)))
 assert(distinctDrawings(items,'All art',Object.fromEntries(hidden)).length===items.length)
 console.log(hidden.length,'redundant picker thumbnails collapsed. Edited mouse kept.')
+
+// The character picker, editor and Animation Lab must agree on the current roster.
+const roster=require('./cast-review.json').filter(c=>!c.aliasOf&&c.kind!=='reader')
+const labels={mountain:'Mountain',b0:'Crown Goose'}
+const expected=roster.map(c=>(labels[c.id]||c.name)+' · Ink')
+assert.deepEqual(new Set(castChoices(state)),new Set(expected))
+const updated=previousInkViews[3]
+let layersChecked=0,speaking=0
+for(const name of expected){
+ const views=templates[name]
+ assert.deepEqual(Object.keys(views),['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'])
+ for(const [view,ls] of Object.entries(views)){
+  const byId=new Map(ls.map(l=>[l.id,l]))
+  assert.equal(byId.size,ls.length,name)
+  for(const l of ls){
+   const visited=new Set()
+   for(let p=l;p;p=byId.get(p.parent)){
+    assert(!visited.has(p)&&(!p.parent||byId.has(p.parent)),name+' '+view+' '+l.id)
+    visited.add(p)
+   }
+   const a=stock[l.k]
+   assert(a&&[l.x,l.y,l.w,l.h,l.px,l.py].every(Number.isFinite),name)
+   if(a.talk)assert([a.talk.dx,a.talk.dy,a.talk.w,a.talk.h].every(Number.isFinite)&&a.talk.url.startsWith('data:image/png;base64,'))
+   layersChecked++
+  }
+  if(name==='Alien · Ink')assert(byId.has('saucer')&&byId.has('rim')&&ls.every(l=>l.hover))
+ }
+ if(views.front.some(l=>stock[l.k].talk))speaking++
+}
+const alien='Alien · Ink',old=structuredClone(updated[alien])
+old.front[0].x+=2
+const saved=structuredClone(old.front)
+upgradeParts({cast:{[alien]:old},custom:{},mouseNoseVersion:1})
+assert.deepEqual(old.front,saved)
+assert.deepEqual(old.back,templates[alien].back)
+assert(saved.every(l=>stock[l.k]||retiredParts[l.k]))
+console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with alternate speaking drawings. Custom Alien preserved.')

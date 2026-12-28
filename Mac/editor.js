@@ -64,7 +64,7 @@ const options=(values,choice)=>values.map(([id,label])=>`<option value="${esc(id
 const field=(label,name,v,type='text',extra='')=>`<label>${label}<input data-field="${name}" type="${type}" value="${esc(typeof v==='number'?+v.toFixed(3):v)}" ${extra}></label>`
 const select=(label,name,opts,v)=>`<label>${label}<select data-field="${name}">${options(opts,v)}</select></label>`
 const list=()=>project.actors.map(a=>[a.id,a.name])
-const inkActions=Object.keys(clips).slice(0,15),partActions=['Idle','Walk','Run','Float','Hop','Wave']
+const inkActions=Object.keys(clips).slice(0,15),partActions=['Idle','Walk','Run','Float','Hop','Wave','Talk']
 function config(a){
  const bank=motions[a.act]||{}
  return {...defaults,fps:a.act==='Run'?24:8,...bank.base,...bank.players?.[a.who],act:a.act,who:a.who,dir:a.dir}
@@ -92,13 +92,14 @@ async function pose(a,time=null,size=240){
   if(l.hide)continue
   const item=library.custom[l.k]||stock[l.k]||retiredParts[l.k]
   if(!item)continue
-  if(!images.has(l.k)){
-   const image=new Image();image.src=item.url;images.set(l.k,image.decode().then(()=>image))
+  const frame=frameDrawing(l,item,time),key=frame.speak?'talk:'+l.k:l.k
+  if(!images.has(key)){
+   const image=new Image();image.src=frame.url;images.set(key,image.decode().then(()=>image))
   }
-  const im=await images.get(l.k)
+  const im=await images.get(key)
   c.setTransform(new DOMMatrix().scale(size/480).multiply(mats.get(l)))
   c.translate(l.x,l.y);if(l.flip)c.scale(-1,1)
-  c.drawImage(im,-(l.flip?1-l.px:l.px)*l.w,-l.py*l.h,l.w,l.h)
+  c.drawImage(im,frame.x,frame.y,frame.w,frame.h)
  }
  return canvas.toDataURL()
 }

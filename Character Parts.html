@@ -9,7 +9,7 @@
 <article><div class=row><h2 id=vname></h2><button class=push id=mirror>Mirror</button><button id=copyView>Copy to…</button><button id=reset>Reset</button></div><div class=tabs id=views></div>
 <div id=stage><canvas width=960 height=960 id=art></canvas><div id=mini><canvas width=84 height=84 id=thumb></canvas><small>Small preview</small></div></div>
 <div class=row><button id=pivot>Edit pivot</button><button id=guides class=on>Guides</button><label>Zoom</label><input id=zoom type=range min=50 max=200 value=100><button id=fit>1×</button><span id=status class=push></span></div>
-<div id=player><div class=row><button id=play class=gold>▶ Play</button><select id=motion><option>Walk</option><option>Idle</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option></select><select id=fps><option>8 fps</option><option selected>12 fps</option><option>24 fps</option><option>60 fps</option></select><label>Speed</label><input id=speed type=range min=25 max=200 value=100 class=stretch><button id=rest>Rest</button></div><input id=timeline type=range min=0 max=1000 value=0></div>
+<div id=player><div class=row><button id=play class=gold>▶ Play</button><select id=motion><option>Walk</option><option>Idle</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option></select><select id=fps><option>8 fps</option><option selected>12 fps</option><option>24 fps</option><option>60 fps</option></select><label>Speed</label><input id=speed type=range min=25 max=200 value=100 class=stretch><button id=rest>Rest</button></div><input id=timeline type=range min=0 max=1000 value=0></div>
 <footer><small>Transparent export</small><button class=push id=png>Pose PNG</button><button id=sheet>12-frame strip</button><button id=recipe>Character file</button></footer></article>
 <section><div class=row><h2>Layers</h2><small class=push>Front first</small></div><div id=layers></div>
 <div class=row><button id=up title="Bring forward">↑</button><button id=down title="Send backward">↓</button><button id=dup>Copy</button><button id=flip>Flip</button><button id=del>Remove</button></div><hr>
@@ -30,7 +30,7 @@ function castChoices(S){
  const athlete='Athlete Mouse · Ink',basketball='Basketball Mouse · Ink'
  const unchanged=id=>S.cast[id]&&JSON.stringify(S.cast[id])===JSON.stringify(templates[id])&&
   !Object.values(S.cast[id]).flat().some(l=>S.custom[l.k])
- const duplicate=unchanged(athlete)&&unchanged(basketball)&&
+ const duplicate=!castIndex[athlete]?.directional&&unchanged(athlete)&&unchanged(basketball)&&
   JSON.stringify(templates[athlete])===JSON.stringify(templates[basketball])
  return Object.keys(S.cast).filter(id=>!duplicate||id!==athlete)
 }
@@ -73,8 +73,8 @@ function upgradeParts(S){
  if(S.cast[S.name]&&!S.cast[S.name][S.view])S.view=Object.keys(S.cast[S.name])[0]
 }
 </script><script src="Mac/ink-library.js"></script><script>
-const $=id=>document.getElementById(id),copy=structuredClone,uid=()=>crypto.randomUUID(),btn=(label,fn,cls='')=>{let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b},opts=(el,list)=>el.replaceChildren(...list.map(x=>new Option(x,x))),dirs=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'],roles=[...new Set(Object.values({...retiredParts,...stock}).map(a=>a.kind)),'other'].sort()
-let S={cast:copy(templates),custom:{},name:'Cap Bird · Ink',view:'side'},sel='cap',adding=false,playing=false,t=null,drag=null,editPivot=false,guides=true,db,historyList=[],future=[],timer,toastTimer,cache=new Map(),pose={},start=0
+const $=id=>document.getElementById(id),copy=structuredClone,uid=()=>crypto.randomUUID(),btn=(label,fn,cls='')=>{let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b},opts=(el,list)=>el.replaceChildren(...list.map(x=>new Option(el.id==='cast'?x.replace(/^Crown Goose · Ink$/,'Pigeon · Ink').replace(/^Mountain · Ink$/,'Mountain Guy · Ink'):x,x))),dirs=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'],roles=[...new Set(Object.values({...retiredParts,...stock}).map(a=>a.kind)),'other'].sort()
+let S={cast:copy(templates),custom:{},name:'Alien · Ink',view:'front'},sel='cap',adding=false,playing=false,t=null,drag=null,editPivot=false,guides=true,db,historyList=[],future=[],timer,toastTimer,cache=new Map(),pose={},start=0
 const character=()=>S.cast[S.name],layers=()=>character()[S.view],selected=()=>layers().find(a=>a.id===sel),asset=k=>S.custom[k]||stock[k]||retiredParts[k],ctx=$('art').getContext('2d')
 function msg(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200)}
 function save(){clearTimeout(timer);$('saveState').textContent='Saving…';timer=setTimeout(flush,250)}
@@ -85,10 +85,14 @@ function mark(){historyList.push(snapshot());if(historyList.length>35)historyLis
 function step(from,to){if(!from.length)return;to.push(snapshot());let prev=from.pop();S=prev.s;sel=prev.sel;cache.clear();refresh()}
 function edit(fn){stop();mark();fn();refresh()}
 $('undo').onclick=()=>step(historyList,future);$('redo').onclick=()=>step(future,historyList)
-function image(k){if(!cache.has(k)){let im=new Image();im.onload=draw;im.src=asset(k).url;cache.set(k,im)}return cache.get(k)}
+function image(k,speech=false){
+ const key=speech?'talk:'+k:k
+ if(!cache.has(key)){let im=new Image();im.onload=draw;im.src=(speech?asset(k).talk:asset(k)).url;cache.set(key,im)}
+ return cache.get(key)
+}
 function child(a,p){let seen=new Set;while(a){if(a.id===p.id)return true;if(seen.has(a))break;seen.add(a);a=layers().find(b=>b.id===a.parent)}return false}
 function matrixList(time,motion={}){
-let map=new Map(),phase=(time||0)*Math.PI*2,mode=$('motion').value,s=Math.sin(phase),walk=/Walk|Run/.test(mode),run=mode==='Run',float=mode==='Float',hop=mode==='Hop',wave=mode==='Wave',active=time!=null
+let map=new Map(),phase=(time||0)*Math.PI*2,mode=$('motion').value,hover=layers().some(l=>l.hover),s=Math.sin(phase),walk=!hover&&/Walk|Run/.test(mode),run=mode==='Run',float=mode==='Float'||hover&&/Walk|Run/.test(mode),hop=mode==='Hop',wave=mode==='Wave',active=time!=null
 const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
 let base=new DOMMatrix()
 if(active)base.translateSelf(0,bounce*(walk?-Math.abs(s)*(run?17:8):hop?-Math.max(0,s)*65:float?s*16:s*3))
@@ -97,17 +101,24 @@ let parent=layers().find(l=>l.id===a.parent),m=parent?calc(parent):base,beat=Num
 if(active){
 let sw=s*beat*stride*(run?38:23),lift=Math.max(0,Math.cos(phase)*beat)
 switch(a.kind){
-case 'leg':r=walk?sw:float?beat*s*10:hop?beat*Math.max(0,s)*22:0;y=walk?-lift*(run?22:12):0;break
+case 'leg':r=walk?sw:float&&!hover?beat*s*10:hop?beat*Math.max(0,s)*22:0;y=walk?-lift*(run?22:12):0;break
 case 'foot':r=walk?-sw*.72:0;break
 case 'arm':case 'wing':r=wave&&beat>0?118+22*s:walk?-sw*.7:beat*4*s;break
 case 'tail':r=Math.sin(phase-.6)*14;break
-case 'head':r=wave?6*s:3*Math.sin(phase-.2);break
+case 'head':r=wave?6*s:mode==='Talk'?4*Math.sin(phase*2):3*Math.sin(phase-.2);break
 case 'accessory':r=Math.sin(phase-.65)*4;break
 case 'body':r=tilt*s*(walk?3:1.5);break
 }}
 m=m.translate(a.x,a.y+y*amp).rotate(a.r+r*amp).scale(a.scale).translate(-a.x,-a.y)
 map.set(a,m);return m}
 for(let a of layers())calc(a);return map}
+// Both crops are measured from the same canvas origin. Apply the speaking
+// drawing's crop offset inside the layer transform, including flipped pivots.
+function frameDrawing(l,item,time){
+ const speak=time!=null&&$('motion').value==='Talk'&&!!item.talk&&Math.cos(6*Math.PI*time)<.55
+ const alt=speak?item.talk:null
+ return {speak,url:alt?alt.url:item.url,x:-(l.flip?1-l.px:l.px)*l.w+(alt?.dx??0),y:-l.py*l.h+(alt?.dy??0),w:alt?.w??l.w,h:alt?.h??l.h}
+}
 function render(c,time,display=false){
 let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
 c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
@@ -115,7 +126,7 @@ let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-24
 if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
 let mats=matrixList(time)
 if(display)pose=mats
-for(let a of layers()){if(a.hide)continue;let im=image(a.k);if(!im.naturalWidth)continue;c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(im,-(a.flip?1-a.px:a.px)*a.w,-a.py*a.h,a.w,a.h)}
+for(let a of layers()){if(a.hide)continue;let frame=frameDrawing(a,asset(a.k),time),im=image(a.k,frame.speak);if(!im.naturalWidth)continue;c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(im,frame.x,frame.y,frame.w,frame.h)}
 let a=selected()
 if(display&&a&&!a.hide&&time==null){c.setTransform(base.multiply(mats.get(a)));let q=1/(z*a.scale);c.strokeStyle=editPivot?'#e94c22':'#16856b';c.lineWidth=1.4*q;c.setLineDash([4*q,3*q]);c.strokeRect(a.x-a.px*a.w,a.y-a.py*a.h,a.w,a.h);c.setLineDash([]);c.beginPath();c.arc(a.x,a.y,(editPivot?7:4)*q,0,7);c.fillStyle='white';c.fill();c.stroke()}
 }
@@ -231,6 +242,7 @@ let cast=one?{[data.name]:data.views}:data.cast
 if(!Object.hasOwn(cast,data.name)||!Object.hasOwn(cast[data.name],data.view))throw Error()
 let custom={},remap=new Map()
 for(let [k,a] of Object.entries(data.art)){if(!/^[a-z0-9-]+$/i.test(k)||typeof a.name!=='string'||!roles.includes(a.kind)||!/^data:image\/png;base64,/.test(a.url))throw Error()
+if(a.talk&&(!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(a.talk.url)||![a.talk.dx,a.talk.dy,a.talk.w,a.talk.h].every(Number.isFinite)||a.talk.w<=0||a.talk.h<=0))throw Error()
 if((stock[k]||retiredParts[k])?.url===a.url)continue
 let key=asset(k)&&asset(k).url!==a.url?uid():k;remap.set(k,key);custom[key]=a}
 for(let [n,v] of Object.entries(cast)){if(!n||n in Object.prototype||!Object.keys(v).length)throw Error()
@@ -241,7 +253,7 @@ a.k=remap.get(a.k)||a.k;let seen=new Set;for(let l=a;l;l=by.get(l.parent)){if(se
 if(one){let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
 else if(confirm('Restore this project and replace the open workspace?'))edit(()=>{S={cast,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion};upgradeParts(S);cache.clear();choose()})
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
-for(let id of ['png','sheet'])$(id).onclick=async()=>{let time=t;try{await Promise.all(layers().map(l=>image(l.k).decode()))}catch{return msg('An image is missing. Check the layers.')}
+for(let id of ['png','sheet'])$(id).onclick=async()=>{let time=t;try{await Promise.all(layers().flatMap(l=>[image(l.k).decode(),...($('motion').value==='Talk'&&asset(l.k).talk?[image(l.k,true).decode()]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
 for(let i=0;i<n;i++){render(cell.getContext('2d'),n===1?time:i/n);c.getContext('2d').drawImage(cell,i*480,0)}
 c.toBlob(b=>download(b,S.name+' '+S.view+(n>1?' '+$('motion').value:'')+'.png'))}

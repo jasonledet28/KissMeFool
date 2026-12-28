@@ -2,7 +2,7 @@
 const birdPose=require('./bird-layers.cjs')
 const fs=require('node:fs'),os=require('node:os'),{execFileSync}=require('node:child_process')
 const root=fs.mkdtempSync(os.tmpdir()+'/scribble-ink-')
-const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents,partFamily}')()
+const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,palmFolds}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,palmFolds}')()
 // Keep 2.4 keys valid when the painter's order changes in a later build.
 const {prior,keys,old,v25}=require('./ink-compat.json')
 const hands207=require('./ink-hands-207.json')
@@ -81,7 +81,9 @@ try{
  }
  const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
- fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}])))+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ const index=Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}]))
+ const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,kit:{G,P,E,svg,shoe,palmPath,palmFolds,residents,rig,defaults}})
+ fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
 }finally{fs.rmSync(root,{recursive:true,force:true})}
