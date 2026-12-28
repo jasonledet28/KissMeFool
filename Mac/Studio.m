@@ -161,6 +161,15 @@
  [parts callAsyncJavaScript:@"window.partEditStatus?.(token,message,ready)" arguments:@{@"token":token,@"message":message,@"ready":@(partEdits[token]!=nil)} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
 }
 -(void)partEdit:(NSDictionary*)request {
+ if(request[@"pastePart"]){
+  NSString *key=request[@"pastePart"];
+  if(![key isKindOfClass:NSString.class]||key.length>128||self->active!=parts)return;
+  NSPasteboard *board=NSPasteboard.generalPasteboard;
+  NSString *svg=[board stringForType:@"public.svg-image"]?:[board stringForType:NSPasteboardTypeString];
+  if(!svg||svg.length>5000000||![svg containsString:@"<svg"])svg=@"";
+  [parts callAsyncJavaScript:@"window.receivePartPaste?.(key,svg)" arguments:@{@"key":key,@"svg":svg} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+  return;
+ }
  NSDictionary *edit=request[@"editPart"];
  if(edit&&![edit isKindOfClass:NSDictionary.class])return;
  NSString *token=edit?edit[@"token"]:(request[@"reloadPart"]?:request[@"revealPart"]);
@@ -229,7 +238,7 @@
 -(WKWebView*)tool:(NSString*)name {
  WKWebViewConfiguration *cfg=[WKWebViewConfiguration new];
  if([name isEqual:@"Character Parts.html"])
-  [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:@"window.partEditors=true" injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
+  [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:@"window.partEditors=true;window.nativePartPaste=true" injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
  if([name isEqual:@"Animation-Lab.html"]||[name isEqual:@"Park.html"]){
   NSData *json=[NSJSONSerialization dataWithJSONObject:[self artFiles] options:0 error:nil];
   NSString *loader=[NSString stringWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"shared-art" withExtension:@"js"] encoding:NSUTF8StringEncoding error:nil];
@@ -379,7 +388,7 @@
 -(void)userContentController:(WKUserContentController*)c didReceiveScriptMessage:(WKScriptMessage*)message {
  if(!message.frameInfo.mainFrame||![message.body isKindOfClass:NSDictionary.class])return;
  NSDictionary *d=message.body;
- if(d[@"editPart"]||d[@"reloadPart"]||d[@"revealPart"]){
+ if(d[@"pastePart"]||d[@"editPart"]||d[@"reloadPart"]||d[@"revealPart"]){
   NSURL *url=message.webView.URL;
   NSURL *expected=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"Character Parts.html"];
   if(parts&&message.webView==parts&&url.isFileURL&&[url.URLByResolvingSymlinksInPath.path isEqual:expected.URLByResolvingSymlinksInPath.path])

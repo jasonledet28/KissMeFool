@@ -115,7 +115,7 @@ function showPartActions(){
  $('reloadArt').hidden=!partBridge
  $('reloadArt').disabled=!partSessions.get(key)?.ready
  $('partNote').textContent=!svg?'Bitmap only. Import a replacement SVG to edit paths.':
-  partSessions.get(key)?.message||(shared?'Reload or import updates every linked drawing. Keep the master artboard size.':'Edits follow the selected pose and view. Keep the artboard size when saving.')
+  partSessions.get(key)?.message||(shared?'Paste, reload or import updates every linked drawing. Keep the master artboard size.':'Edits follow the selected pose and view. Keep the artboard size when saving.')
 }
 function cleanVector(text){
  // Never inject Illustrator markup into the document. Only accept standalone,
@@ -144,14 +144,15 @@ function dimensions(root){
 }
 async function replaceVector(target,text,token){
  const root=cleanVector(text),[w,h]=dimensions(root)
+ if(!root.querySelector('path,rect,circle,ellipse,polygon,polyline,line,text,use'))throw Error('Blank SVG. Copy the whole graphic in Sketch. No artwork changed.')
  const original=new Image();original.src=target.source.url;await original.decode()
  const W=original.naturalWidth,H=original.naturalHeight
  if(Math.abs(w/h/(W/H)-1)>.005)throw Error('Artboard proportions changed. Restore the original artboard to keep alignment.')
  root.setAttribute('width',W);root.setAttribute('height',H)
  const svg=new XMLSerializer().serializeToString(root)
  if(target.shared&&svg===new XMLSerializer().serializeToString(cleanVector(target.svg)))return msg('Master unchanged.')
+ const url=await readArt(new Blob([svg],{type:'image/svg+xml'}),true)
  const update=target.shared?await prepareMaster(target.id,svg):null
- const url=update?null:await readArt(new Blob([svg],{type:'image/svg+xml'}))
  const current=editTarget()
  if(token&&partSessions.get(target.key)?.token!==token)throw Error('Working copy changed. Reload the current SVG.')
  if(current?.key!==target.key||current.a.k!==target.a.k||current.project!==target.project||current.version!==target.version||current.svg!==target.svg)throw Error('Selection changed. Return to the original layer and reload.')
@@ -191,6 +192,7 @@ function openPart(editor){
   // Sketch can drop line styling inherited from the outer SVG. Keep editable
   // centerlines and materialize the nearest declared value on each shape.
   if(editor==='Sketch'&&!root.querySelector('style')){
+   simplifySketchGroups(root)
    for(const shape of root.querySelectorAll('path,line,polyline,polygon,rect,ellipse,circle')){
     for(const key of ['stroke-linecap','stroke-linejoin']){
      for(let node=shape;node;node=node.parentElement){
@@ -208,7 +210,7 @@ function openPart(editor){
    $('partNote').textContent='Quit and reopen Scribble Animator to activate the updated Mac editor controls.'
    return
   }
-  const session={token,k:a.k,message:'Opening '+editor+'…'}
+  const session={token,k:a.k,editor,message:'Opening '+editor+'…'}
   partSessions.set(key,session)
   partBridge.postMessage({editPart:{name,svg:text,token,editor}})
   setTimeout(()=>{
@@ -222,7 +224,7 @@ function openPart(editor){
 }
 window.partEditStatus=(token,message,ready=false)=>{
  const session=[...partSessions.values()].find(s=>s.token===token)
- if(session){session.responded=true;session.ready ||= ready;session.message=message;showPartActions()}
+ if(session){session.responded=true;session.ready ||= ready;session.message=ready&&session.editor==='Sketch'&&message.startsWith('Export the full frame')?'Sketch → select the whole graphic → Edit → Copy SVG Code. Return here and press ⌘V.':message;showPartActions()}
 }
 $('reloadArt').onclick=()=>{
  const t=editTarget(),session=partSessions.get(t.key)
@@ -238,4 +240,56 @@ $('importVector').onclick=()=>$('svgFile').click()
 $('svgFile').onchange=async e=>{
  const file=e.target.files[0],t=editTarget();e.target.value=''
  if(file&&t)try{await replaceVector(t,await file.text())}catch(err){msg(err.message)}
+}
+
+// Read only on an explicit paste. Keep the exact layer and scope across
+// clipboard permission prompts, decoding and fitted render generation.
+let pendingPaste
+async function applyPaste(target,text){
+ if(!target)return msg('Select a part first.')
+ if(!/<svg[\s>]/i.test(text||''))return msg('In Sketch, select the whole graphic and choose Edit → Copy SVG Code.')
+ try{await replaceVector(target,text)}catch(e){msg(e.message)}
+}
+window.receivePartPaste=(token,text)=>{
+ if(token!==pendingPaste?.token)return
+ const {target}=pendingPaste
+ pendingPaste=null
+ return applyPaste(target,text)
+}
+$('pasteSVG').onclick=async()=>{
+ const target=editTarget()
+ if(!target)return msg('Select a part first.')
+ if(partBridge&&window.nativePartPaste){
+  const token=uid()
+  pendingPaste={token,target}
+  partBridge.postMessage({pastePart:token})
+  return
+ }
+ try{await applyPaste(target,await navigator.clipboard.readText())}
+ catch{msg('Press ⌘V with the layer selected to paste SVG code.')}
+}
+addEventListener('paste',event=>{
+ if(event.defaultPrevented||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return
+ const text=event.clipboardData?.getData('image/svg+xml')||event.clipboardData?.getData('text/plain')
+ if(!text)return
+ event.preventDefault()
+ applyPaste(editTarget(),text)
+})
+// Sketch sometimes exports a blank graphic for nested transform-only groups.
+// Bake their combined placement onto the children without outlining strokes.
+function simplifySketchGroups(root){
+ for(const group of Array.from(root.querySelectorAll('g')).reverse()){
+  if(Array.from(group.attributes).some(a=>a.name!=='transform'))continue
+  const children=Array.from(group.children)
+  if(!children.every(c=>/^(path|g|rect|ellipse|circle|polygon|polyline|line)$/.test(c.localName)))continue
+  for(const child of children){
+   const transforms=[group,child].map(n=>n.getAttribute('transform')).filter(Boolean)
+   if(transforms.length){
+    child.setAttribute('transform',transforms.join(' '))
+    child.transform.baseVal.consolidate()
+   }
+   group.parentNode.insertBefore(child,group)
+  }
+  group.remove()
+ }
 }

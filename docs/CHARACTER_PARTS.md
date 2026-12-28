@@ -49,6 +49,7 @@ Search **Matching** in the intended angle and action before making a drawing. In
 
 ## Import and pose
 
+- **Sketch without saving files** — Choose the SVG scope, click **Edit in Sketch**, then edit the drawing. Select the whole graphic in the Sketch layer list and choose **Edit → Copy SVG Code**. Back in Character Parts, keep the same part and scope selected and use **Paste SVG** or ⌘V. Undo reverts the change across linked rigs. Empty drawings and mismatched artboard proportions are rejected.
 - **Shared master** is the default for stock SVGs. Hover over the linked character count to see who uses this drawing. Illustrator, Sketch, Reload SVG and Import SVG use the selected scope. Each rig keeps its own fit, pivot and order. Talk uses its own master when alternate art exists. The same picker label can contain several distinct drawings.
 - Choose **This pose only** before opening the SVG to detach one pose and view. **This base layer** affects the base and poses inheriting it. Private imports stay independent. Save project keeps the editable masters. A single character export is a snapshot.
 - Use transparent SVG artwork with a stable artboard. Keep editable paths and avoid linked images. For Illustrator, choose the part, pose and view, edit the working copy, save without resizing, then use **Reload SVG** on the same target. A PNG remains a bitmap.
