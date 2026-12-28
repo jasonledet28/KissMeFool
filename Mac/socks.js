@@ -135,5 +135,5 @@ const sockKit=(()=>{
     }
     return cv
   }
-  return {designs,model,pair,preview,setDesign}
+  return {designs,model,pair,preview,setDesign,wrap:key=>fabric(key).map.image}
 })();

@@ -58,7 +58,7 @@
          Math.hypot(P.x-p.x,P.z-p.z)>o.r+.085||Math.abs(p.y-o.r-surfaceY(p.x,p.z))>.08)continue
       if(o.settle)o.settle()
       else{o.vx=o.vz=o.vy=o.y=0;p.y=(o.bounce?surfaceY(p.x,p.z)+.01:pitchY(p.x,p.z))+o.r}
-      Object.assign(footing,{ball:o,speed:0,phase:0,shuffle:0,time:0,tilt:0,rate:.42,outsideSince:null,ignoreForward:inp.F})
+      Object.assign(footing,{ball:o,speed:0,stepAge:1,foot:1,direction:0,pending:0,lastInput:0,time:0,tilt:0,rate:.42,outsideSince:null,ignoreForward:inp.F})
       Object.assign(P,{x:p.x,z:p.z,y:p.y+o.r+BALL_R,vy:0,grounded:true,jumping:false})
       shoeWalk=0;wheelieMeter.hidden=false
       advanceBalance(footing,0,inp.B)
@@ -67,8 +67,21 @@
     }
     return false
   }
+  const stepDuration=.28
   function shuffleBall(o,dt){
     const input=(inp.F?shoeStick.weight('F'):0)-(inp.B?shoeStick.weight('B'):0)
+    // Finish each tap, even on quick release. Holding repeats with a short
+    // planted pause; a reversal waits for the raised sole to land.
+    const direction=Math.sign(input)
+    footing.stepAge+=dt
+    if(direction&&direction!==footing.lastInput)footing.pending=direction
+    footing.lastInput=direction
+    if(footing.stepAge>=stepDuration&&(footing.pending||direction&&footing.stepAge>=.42)){
+      footing.direction=footing.pending||direction
+      footing.pending=0
+      footing.foot=1-footing.foot
+      footing.stepAge=0
+    }
     const target=input*(input<0?.69:.94)
     footing.speed+=(target-footing.speed)*(1-Math.exp(-dt*(input?9:12)))
     if(Math.abs(footing.speed)<.005)footing.speed=0
@@ -87,9 +100,7 @@
         p.y=(o.bounce?surfaceY(x,z)+.01:pitchY(x,z))+o.r
       }
       P.y=p.y+o.r+BALL_R
-      footing.phase+=travel*TAU/.46
     }
-    footing.shuffle+=(Math.min(1,Math.abs(footing.speed)*2.5)-footing.shuffle)*(1-Math.exp(-dt*18))
   }
   footing.step=dt=>{
     const o=footing.ball
@@ -139,35 +150,40 @@
     const o=footing.ball,c=o.m.position
     const yaw=Math.atan2(cam.position.x-c.x,cam.position.z-c.z)
     const cos=Math.cos(yaw),sin=Math.sin(yaw)
-    const {time,phase,shuffle,tilt,rate}=footing
-    const settle=Math.sin(Math.PI*clamp(time/.17,0,1))
-    const weight=clamp(tilt*.24+rate*.035,-.31,.31)
+    const {stepAge,foot,direction}=footing
+    const arc=stepAge<stepDuration?Math.sin(Math.PI*stepAge/stepDuration)**2:0
+    // The meter drifts independently. Only a correction moves a shoe.
+    // Ground gait can swap the near shoe as the camera crosses the heading.
+    // On the ball the first shoe is always in front.
+    let size=0
+    for(const s of SHOES)size=Math.max(size,s.card.scale.z/(s.o.scale||1))
     floorInk.visible=!o.settle
     floorInk.position.set(c.x,c.y-o.r+.009,c.z)
-    floorInk.scale.setScalar(o.r*(.82+.08*settle))
+    floorInk.scale.setScalar(o.r*.82)
     for(let j=0;j<SHOES.length;j++){
       const g=SHOES[j].card,m=g.userData.card,meta=SHOE_META[m.userData.n]
-      const sign=j?-1:1,step=sign*shuffle*Math.sin(phase)
-      const lift=.031*Math.max(0,step)
+      const sign=j?-1:1,step=j===foot?arc:0
+      const lift=.027*step
       // Stagger in depth. Both soles meet the upper hemisphere, with the
       // planted foot taking the load as the opposite foot comes forward.
-      const angle=weight+sign*(.215+.045*shuffle*Math.cos(phase))
-      const pitch=(j?-.065:.245)+.105*sign*shuffle*Math.cos(phase)
+      const angle=sign*.215
+      const plantedPitch=j?-.065:.245,pitch=plantedPitch-.14*direction*step
       const radius=o.r+.003,side=radius*Math.sin(angle)
       const height=radius*Math.cos(angle),depth=height*Math.sin(pitch)
       const patch=patches[j]
       patch.visible=true
       patch.position.copy(c);patch.scale.setScalar(o.r+.0015)
       patch.rotation.set(pitch,yaw,-angle,'YXZ')
-      patch.material.opacity=.34-.23*Math.max(0,step)
+      patch.material.opacity=.34-.23*step
       g.rotation.y=yaw
-      g.scale.y*=1-.135*settle-.04*Math.max(0,-step)
+      const scale=size*(SHOES[j].o.scale||1)*(j?PS.farScale:1)
+      g.scale.set(Math.sign(g.scale.x)*scale,scale,scale)
       g.userData.pv.rotation.z=-angle*Math.sign(g.scale.x)
       m.updateWorldMatrix(true,false)
       m.localToWorld(support.set(.5,1-Math.max(meta.heel[1],meta.front[1])/meta.h,0))
       g.position.x+=c.x+side*cos+depth*sin-support.x
       g.position.z+=c.z-side*sin+depth*cos-support.z
-      g.position.y+=c.y+height*Math.cos(pitch)+lift-support.y
+      g.position.y+=c.y+height*Math.cos(plantedPitch)+lift-support.y
     }
   }
   function bikeBalance(s){

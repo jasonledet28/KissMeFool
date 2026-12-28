@@ -691,7 +691,18 @@ const sockShop=(()=>{
  const section=document.querySelector('section'),footer=document.querySelector('footer')
  const rotate=document.getElementById('rotate'),flat=document.getElementById('flat')
  const recent=document.getElementById('recent')
- let onlyNew=false
+ const fit=document.getElementById('fit')
+ let onlyNew=false,fitting=false,studio
+ function closeStudio(){
+  studio?.hide()
+  fit.setAttribute('aria-pressed',false)
+  recent.hidden=false;flat.hidden=false
+ }
+ fit.onclick=()=>{
+  fitting=!fitting
+  if(!fitting)closeStudio()
+  show()
+ }
  let renderer,camera,scene,pair,raf,last=0,drag,angle=-.45,visible=false,wardrobe=false
  let spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches
  const cards=entries.map(([key,{name,colors,price}],i)=>{
@@ -754,6 +765,14 @@ const sockShop=(()=>{
   }
  }
  function show(){
+  if(fitting){
+   visible=false;cancelAnimationFrame(raf)
+   fit.setAttribute('aria-pressed',true)
+   recent.hidden=flat.hidden=rotate.hidden=true
+   studio??=sockFitting(entries,section,footer)
+   studio.show()
+   return
+  }
   visible=true
   if(!wardrobe)try{init()}catch{wardrobe=true;flat.hidden=true}
   section.replaceChildren(...cards.filter(({key})=>!onlyNew||Object.hasOwn(latest,key)).map(({card,canvas,preview})=>{
@@ -772,5 +791,5 @@ const sockShop=(()=>{
  rotate.onclick=()=>{spinning=!spinning;controls()}
  flat.onclick=()=>{wardrobe=!wardrobe;show()}
  document.addEventListener('visibilitychange',()=>{if(visible)controls()})
- return {show,hide(){visible=false;cancelAnimationFrame(raf)}}
+ return {show,hide(){visible=false;cancelAnimationFrame(raf);if(fitting)closeStudio()}}
 })()

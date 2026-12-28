@@ -17,6 +17,10 @@ package_review(out)
 for asset in ('Accessories-Shop.html', 'accessory-poses.js', 'socks.js', 'shop-socks.js'):
     shutil.copyfile(Path('Mac')/asset, out/asset)
 game=Path('Mac/Game/neighborhood.html').read_text()
+# Reuse the actual high-top frames, smile patch and gait timing for try-on.
+shoeData='\n'.join([game[game.index('const SHOE_IMG='):game.index('const PS=PLAYER_SHOES')],
+                    game[game.index('const smilePatches='):game.index('function shoeTex(')]])
+(out/'shop-fitting.js').write_text(Path('Mac/shop-fitting.js').read_text().replace('/*GAME_SHOES*/',shoeData))
 lab=Path('Animation-Lab.html').read_text()
 parts=Path('Character Parts.html').read_text()
 def patch(a,b):
