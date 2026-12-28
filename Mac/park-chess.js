@@ -41,7 +41,7 @@ globalThis.parkChess=(()=>{
     if(!seat||leaving)return;
     move=null;wait=0;selected=-1;options=[];
     choices.hidden=true;choices.replaceChildren();
-    if(seat.domino)return seat.domino.restart();
+    if(seat.checkers)return seat.checkers.restart();
     seat.game=rules.start();seat.last=null;
     paint();
   };
@@ -63,7 +63,7 @@ globalThis.parkChess=(()=>{
     t.board=new THREE.Mesh(new THREE.PlaneGeometry(68,68),new THREE.MeshBasicMaterial({map:t.map}));
     t.board.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)));
     t.board.position.y=49.88;t.root.add(t.board);
-    if(t.isDomino){t.domino=dominoTable(t,turn);t.domino.restart();return}
+    if(t.isCheckers){t.checkers=checkersTable(t,turn);t.checkers.restart();return}
     t.men=Array.from({length:32},()=>{
       const m=new THREE.Sprite(artwork('P'));m.scale.set(6.3,7.09,1);m.center.set(.5,.18);
       t.root.add(m);return m;
@@ -127,12 +127,12 @@ globalThis.parkChess=(()=>{
   }
   ui.addEventListener('pointerdown',e=>{
     e.stopPropagation();
-    if(e.target.closest('button')||!seat||seat.over||move||blend<1||leaving||(!seat.domino&&seat.game.turn!=='w'))return;
+    if(e.target.closest('button')||!seat||seat.over||move||blend<1||leaving||(!seat.checkers&&seat.game.turn!=='w'))return;
     if(!choices.hidden){choices.hidden=true;return}
     ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},cam);
     const hit=ray.intersectObject(seat.board)[0];
     if(!hit)return;
-    if(seat.domino)return seat.domino.tap(hit.uv.x*1088,(1-hit.uv.y)*1088);
+    if(seat.checkers)return seat.checkers.tap(hit.uv.x*1088,(1-hit.uv.y)*1088);
     const col=Math.floor((hit.uv.x*68-4)/7.5),row=Math.floor(((1-hit.uv.y)*68-4)/7.5);
     // A tall crown can extend above its tile. Prefer the actual ink under
     // the finger, but never steal a tap on a highlighted destination.
@@ -163,14 +163,14 @@ globalThis.parkChess=(()=>{
     t.aim=cam.getWorldDirection(V()).multiplyScalar(cam.position.distanceTo(t.model.getWorldPosition(V()))).add(cam.position);
     if(!t.root)setup(t);
     t.root.visible=true;
-    const idle=t.domino?['Idle dominoes']:['Idle chess -1','Idle chess 1'];
+    const idle=t.checkers?['Idle checkers']:['Idle chess -1','Idle chess 1'];
     t.hidden=[...idle,'Move -1','Move 1','Near player'].map(name=>t.model.getObjectByName(name));
-    const name=t.domino?'dominoes':'chess';
+    const name=t.checkers?'checkers':'chess';
     ui.querySelector('.restart').setAttribute('aria-label','Restart '+name+' game');
     ui.querySelector('.leave').setAttribute('aria-label','Leave '+name+' table');
     for(const part of t.hidden)part.visible=false;
     document.body.classList.add('atTable');ui.hidden=false;
-    if(t.domino)t.domino.resume();else paint();
+    if(t.checkers)t.checkers.resume();else paint();
   }
   function frame(dt){
     const t=seat;
@@ -204,7 +204,7 @@ globalThis.parkChess=(()=>{
       shadow.visible=t.feet[i].shadow&&k===0;
     });
     shoeRoot.visible=t.showShoes&&blend<.83;
-    const reply=t.domino?t.domino.reply():move&&t.game.turn==='b'?move:null;
+    const reply=t.checkers?t.checkers.reply():move&&t.game.turn==='b'?move:null;
     t.group.userData.playTurn(0,reply);
     if(leaving&&blend===0){
       t.root.visible=false;for(const part of t.hidden)part.visible=true;
@@ -212,7 +212,7 @@ globalThis.parkChess=(()=>{
       clearInput();seat=null;return;
     }
     if(blend<1||leaving||t.over)return;
-    if(t.domino)return t.domino.frame(dt);
+    if(t.checkers)return t.checkers.frame(dt);
     if(move){
       const {m,man}=move;
       move.t=Math.min(1,move.t+dt/(reply?.62:.28));
@@ -231,5 +231,5 @@ globalThis.parkChess=(()=>{
     }
     if(best)return {key:'parkChess',obj:best.model,off:1.25,onSelect:()=>sit(best)};
   }
-  return {register(group,model,isDomino){tables.add({group,model,isDomino})},cue,frame,get active(){return !!seat}};
+  return {register(group,model,isCheckers){tables.add({group,model,isCheckers})},cue,frame,get active(){return !!seat}};
 })();

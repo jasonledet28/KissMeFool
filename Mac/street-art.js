@@ -86,7 +86,7 @@ const streetKit=(()=>{
   ['playTower','Twin towers and slide',297,247,.75],['swings','Double swings',290,157,.65],['climber','Climbing bars',152,128,.5],
   ['worksite','IDEA Furniture · Under construction',610,830,.48],['dolly','Hand truck',50,99,.36],['bag','Trash bag',60,63,.4],['barrier','Sidewalk barricade',106,85,.5],
   ['woodFence','Wood privacy fence · Two-sided',170,128,.14],['weekly','Free paper rack',52,97,.34],
-  ['chessTable','Street chess',160,100,.6],['dominoTable','Street dominoes',160,100,.6],
+  ['chessTable','Street chess',160,100,.6],['dominoTable','Street checkers',160,100,.6],
   ...Object.entries(skateParts).map(([id,p])=>[id,p.name,164,98,p.kind==='rail'?.04:0]),
   ['lotCourt','Basketball court',160,90,.18],
   ['stoneFence','Limestone balustrade',88,44,.14]
@@ -768,8 +768,12 @@ const streetKit=(()=>{
   if(id==='chessTable'||id==='dominoTable'){
    const {box,e,p}=pen(t),dark='#345b52',paper='#fff6df'
    const seat=box(0,59,30,5,'#d79b70')+p('M4 65L1 96M26 65L29 96','none',4)
-   const face=id==='chessTable'?times(64,i=>box(48+i%8*8,8+Math.floor(i/8)*5,8,5,(i+Math.floor(i/8))%2?paper:dark,0)):
-    times(3,i=>g(box(0,0,16,29,paper,1)+p('M1 14H15','none',1)+e(8,7,2,2)+e(5,18,2,2)+e(11,24,2,2),52+i*20,13))
+   // Keep the original dominoTable asset key for saved street layouts.
+   const face=times(64,i=>{
+    const row=Math.floor(i/8),x=48+i%8*8,y=8+row*5,shade=(i+row)%2
+    const disc=id==='dominoTable'&&!shade&&(row<3||row>=5)
+    return box(x,y,8,5,shade?paper:dark,0)+(disc?e(x+4,y+2.4,3.1,1.95,row<3?'#393636':'#ec5b41',.75):'')
+   })
    return seat+g(seat,130,0)+box(74,51,12,43,dark)+box(60,90,40,7,dark)+box(43,4,74,49,dark)+face
   }
   if(id==='lotCourt'){

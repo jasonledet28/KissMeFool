@@ -1116,7 +1116,7 @@ function streetModel3(T,id,opt={}){
     bar([0,5,0],[0,43,0],6,iron,6,1,10)
     bar([0,37,0],[0,44,0],7,iron,16,1,10)
     board(0,46,0,71,5,71,slate)
-    board(0,49,0,68,1,68,chess?cream:pine,0,0)
+    board(0,49,0,68,1,68,chess?cream:wood,0,0)
     for(const s of [-1,1]){
      for(const z of [-17,17]){
       for(const x of [48,68])bar([s*(x+(x-58)*.23),0,z],[s*x,26,z],1.6,iron,1.6,.7)
@@ -1150,24 +1150,18 @@ function streetModel3(T,id,opt={}){
       }
      }
     }else{
-     function tile(x,z,a,b,cross=false){
-      board(x,50.6,z,cross?6:12,2, cross?12:6,cream,0,.45)
-      board(x,51.65,z,cross?5:.35,.15,cross?.35:5,ink,0,0)
-      for(const [n,side] of [[a,-1],[b,1]]){
-       for(const [u,v] of [[0,0],[1,1],[-1,-1],[-1,1],[1,-1],[0,1],[0,-1]].slice(n%2?0:1,n%2?n:n+1)){
-        const i=3*side+u*1.55,j=v*1.55
-        bar([x+(cross?j:i),51.6,z+(cross?i:j)],[x+(cross?j:i),51.84,z+(cross?i:j)],.55,ink)
-       }
-      }
-     }
-     const idle=new T.Group();idle.name='Idle dominoes';group.add(idle)
-     anchor=idle
-     tile(0,0,5,5,true);tile(-10,0,2,5);tile(10,0,5,4)
-     for(const s of [-1,1]){
+     const idle=new T.Group();idle.name='Idle checkers';group.add(idle)
+     for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+      const x=(i-3.5)*7.5,z=(j-3.5)*7.5,s=i<4?-1:1
       anchor=idle
-      for(let j=0;j<3;j++)tile(s*26,(j-1)*9,j+1,5-j)
-      joint(s,s*13,50.6,s*19);tile(s*13,s*19,s<0?2:4,3,true);anchor=null
+      board(x,49.6,z,7.5,.2,7.5,(i+j)%2?cream:pine,0,0)
+      if((i+j)%2||i===3||i===4)continue
+      if(i===2&&j===4||i===5&&j===3)joint(s,x,49.8,z)
+      bar([x,49.8,z],[x,51,z],3.08,s<0?'#a7352c':'#231f1c',3.08,.23,16)
+      bar([x,51,z],[x,51.22,z],2.82,s<0?'#eb5c40':'#49474a',2.82,0,16)
+      bar([x,51.22,z],[x,51.32,z],1.94,s<0?'#ca4133':'#323236',1.94,0,16)
      }
+     anchor=null
     }
     break
    }

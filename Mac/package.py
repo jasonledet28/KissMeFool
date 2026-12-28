@@ -84,7 +84,7 @@ gumArt=game.split(':root{--gum-art:',1)[1].split('}',1)[0]
 panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('/*GUM_ART*/',gumArt).replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge]))
 blocks=Path('Mac/blocks.js').read_text()
 patch('/*BLOCKS*/',blocks)
-patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','domino-rules','domino-table','park-chess','arcade-games','arcade-play']))
+patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','park-chess','arcade-games','arcade-play']))
 patch('/*BIKE_WHEELIE*/',Path('Mac/bike-wheelie.js').read_text())
 patch('/*RIDE_EXIT*/',Path('Mac/ride-exit.js').read_text())
 patch('/*CANAL*/',Path('Mac/canal.js').read_text())

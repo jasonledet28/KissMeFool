@@ -284,12 +284,13 @@ function seatTablePlayers(model,chess,texture,pair){
    }
    const {torso,shoes}=views[dir]
    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-   const t=phase-index,reach=reply?ease(reply.t/.24)*ease((1-reply.t)/.24):ease((t-.12)/.22)-ease((t-.66)/.22)
+   // Seated play hides the idle pieces. Only reach for an actual reply.
+   const t=piece.visible?phase-index:0,reach=reply?ease(reply.t/.24)*ease((1-reply.t)/.24):ease((t-.12)/.22)-ease((t-.66)/.22)
    const slide=ease((t-.34)/.32),progress=reverse?1-slide:slide
    const lift=Math.sin(slide*Math.PI)*5
    piece.position.copy(start);piece.position.y+=lift
    if(chess)piece.position.x-=s*22.5*progress
-   else piece.position.z-=s*9*progress
+   else{piece.position.x-=s*7.5*progress;piece.position.z+=s*7.5*progress}
    body.material.map=torso
    body.position.set(s*56,28.5,0)
    const face=m=>{m.rotation.y=Math.atan2(eye.x-m.position.x,eye.z-m.position.z)}
