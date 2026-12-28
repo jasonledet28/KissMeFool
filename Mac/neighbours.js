@@ -314,20 +314,29 @@ globalThis.LEND=(()=>{
   const hx=x>=BBC.cx?BBX1-rimInset:BBX0+rimInset
   return new THREE.Vector3(hx,parkY(hx>BBC.cx?BBX1-BB_POLE_A:BBX0+BB_POLE_A,0)+hoopHeight,0)
  }
- // Nine rising dots and a smiling release target, anchored beside the shooter.
+ // Eight rising dots and a smiling release target, anchored beside the shooter.
  const shotMeter=el('canvas','','')
- shotMeter.width=240;shotMeter.height=720;shotMeter.hidden=true
+ shotMeter.width=240;shotMeter.height=618;shotMeter.hidden=true
  shotMeter.id='shotMeter';shotMeter.setAttribute('aria-label','Release Jump when the smiley fills with gold')
  shotMeter.style.cssText='position:fixed;pointer-events:none;z-index:22;transform:translate(-100%,-50%)'
  const shotAnchor=new THREE.Vector3()
  // Yellow height in circles, from the smallest dot through the smile.
+ const shotDots=[[52,195,4],[43,183,5],[35,169,6],[28,153,7],[23,135,8],[20,115,9],[20,93,10],[23,68,12],[40,31,25]]
+ const smileIndex=shotDots.length-1
+ // Combine the old upper two dots into one, retaining the release timing.
+ function shotFill(power){
+  const rise=power/.64*(smileIndex+1)
+  const fill=power>.64?smileIndex+(power-.64)/.36:
+   rise<=smileIndex-1?rise:(smileIndex-1)+(rise-(smileIndex-1))/2
+  return Math.round(fill*1e6)/1e6
+ }
  const dotOdds=[1,2,4,5,10,20]
  function shotOdds(fill){
   if(fill<=6)return dotOdds[Math.max(0,Math.ceil(fill)-1)]
   if(fill<=7)return 30+10*(fill-6)
-  if(fill<=8)return 40+25*(fill-7)
-  if(fill<=9)return 65+20*(fill-8)
-  return 85+15*(fill-9)
+  if(fill<=7.5)return 40+50*(fill-7)
+  if(fill<=smileIndex)return 65+40*(fill-7.5)
+  return 85+15*(fill-smileIndex)
  }
  function drawShot(r){
   const show=(r.charging||r.shot?.time<.18)&&!locksInput()&&!r.warning
@@ -335,16 +344,15 @@ globalThis.LEND=(()=>{
   if(!show)return
   cam.updateMatrixWorld()
   shotAnchor.set(P.x,P.y+.76,P.z).project(cam)
-  const h=Math.min(innerHeight*.36,innerWidth*.4,288),w=h/3
+  const w=Math.min(innerHeight*.36,innerWidth*.4,288)/3,h=w*shotMeter.height/shotMeter.width
   const x=(shotAnchor.x+1)*innerWidth/2,y=(1-shotAnchor.y)*innerHeight/2
   const gap=Math.min(innerHeight*.141,innerWidth*.19)
   const edge=x-gap<w+6?x+gap+w:x-gap
   Object.assign(shotMeter.style,{height:h+'px',width:w+'px',left:clamp(edge,w+5,innerWidth-5)+'px',top:clamp(y,h*.55,innerHeight-h*.55)+'px'})
   const g=shotMeter.getContext('2d')
-  g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,80,240)
-  const dots=[[52,229,4],[43,217,5],[35,203,6],[28,187,7],[23,169,8],[20,149,9],[20,127,10],[23,102,12],[30,73,14],[48,31,25]]
-  for(const [i,[cx,cy,d]] of dots.entries()){
-   const face=i===9,fill=clamp(r.fill-i,0,1)
+  g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,80,shotMeter.height/3)
+  for(const [i,[cx,cy,d]] of shotDots.entries()){
+   const face=i===smileIndex,fill=clamp(r.fill-i,0,1)
    const top=cy+d-2*d*fill
    g.save();g.beginPath();g.arc(cx,cy,d,0,TAU);g.clip()
    g.fillStyle='rgba(0,0,0,.52)';g.fillRect(cx-d,cy-d,2*d,2*d)
@@ -536,7 +544,7 @@ globalThis.LEND=(()=>{
      r.elapsed+=dt
      // The charge rises and falls once during a jump.
      const power=1-Math.abs(1-(r.elapsed/(r.chargeTime||.45))%2)
-     r.fill=Math.round((power<=.64?power/.64*9:9+(power-.64)/.36)*1e6)/1e6
+     r.fill=shotFill(power)
      r.odds=shotOdds(r.fill)
     }
     r.lift=smooth(r.elapsed/.24)
