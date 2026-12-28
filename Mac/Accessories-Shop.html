@@ -53,7 +53,7 @@ function render(){
  style=n
  const art=!model?hat(n):accessoryPoses[i][Number(talking)].replace(/@([^@]+)@/g,(_,key)=>key==='hat'?wear(i):fittings[key])
  const box=!model?'-57 -75 137 94':wide?'-118 -308 236 368':(talking?'-128 -304 256 210':'-100 -304 200 164')
- return '<article><div><small>0'+(n+1)+'</small><span>'+sw.map(c=>'<em style="background:'+c+'"></em>').join('')+'</span></div><svg role="img" aria-label="'+name+'" viewBox="'+box+'">'+art.replace(/(id="|url\(#)(tails|wrap)/g,'$1$2'+n)+'</svg><div><h2>'+name+'</h2><b>'+type+'</b></div></article>'
+ return '<article><div><small>0'+(n+1)+'</small><span>'+sw.map(c=>'<em style="background:'+c+'"></em>').join('')+'</span></div><svg role="img" aria-label="'+name+'" viewBox="'+box+'">'+art.replace(/(id="|url\(#)(tails|wrap|sleeves)/g,'$1$2'+n)+'</svg><div><h2>'+name+'</h2><b>'+type+'</b></div></article>'
  }).join('')
 }
 document.querySelectorAll('header nav:first-of-type button').forEach((el,j)=>el.onclick=()=>{model=j;render()})
