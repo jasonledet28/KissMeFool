@@ -2443,7 +2443,7 @@ function luckyShoe(n){
 function laceSkin(n){
   const [x,y,edge,end]=bowRig[n],{w,h}=SHOE_META[n];
   const smooth=THREE.MathUtils.smoothstep;
-  const cols=19,rows=25,geo=new THREE.PlaneGeometry(1,1,cols,rows);
+  const cols=33,rows=39,geo=new THREE.PlaneGeometry(1,1,cols,rows);
   const {position,uv}=geo.attributes,points=[];
   // Concentrate subdivisions on the bow. The rest of the shoe stays rigid.
   for(let j=0,i=0;j<=rows;j++)for(let k=0;k<=cols;k++,i++){
@@ -2452,10 +2452,13 @@ function laceSkin(n){
     uv.setXY(i,u/w,1-v/h);position.setXYZ(i,u/w,1-v/h,0);
     const dx=u-x,dy=v-y;
     const fixed=x+(edge-x)*smooth(dy,0,54);
-    const flex=smooth(u,fixed,fixed+19)*smooth(Math.hypot(dx,dy),7,32)*
-      smooth(v,0,y-12)*(1-smooth(v,end-4,end+10));
+    // Finish blending in the gap beside the eyelets. The free end needs
+    // one rotation across its full width, including the ink at the tip.
+    const free=smooth(dy,17,43);
+    const flex=smooth(u,fixed,fixed+19-14*free)*smooth(Math.hypot(dx,dy),7,32)*
+      smooth(v,0,y-12)*(1-smooth(v,end+1,end+10));
     // Let the tip sweep outward through transparent space on the upswing.
-    const down=1-smooth(dx,31,60)*smooth(dy,43,72);
+    const down=1-smooth(dx,46,64)*smooth(dy,43,72);
     if(flex)points.push({i,dx,dy,flex,down,loop:smooth(dx-.98*dy,-10,11)});
   }
   position.setUsage(THREE.DynamicDrawUsage);

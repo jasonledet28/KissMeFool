@@ -230,6 +230,7 @@ function seatTablePlayers(model,chess,texture,pair){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map,alphaTest:.34,side:THREE.DoubleSide}))
   cast.add(m);return m
  }
+ const dominoes=!!model.getObjectByName('Idle dominoes')
  const players=pair.map((resident,index)=>{
   cast=new THREE.Group();model.add(cast)
   cast.name=index?"Far player":"Near player"
@@ -290,6 +291,7 @@ function seatTablePlayers(model,chess,texture,pair){
    const lift=Math.sin(slide*Math.PI)*5
    piece.position.copy(start);piece.position.y+=lift
    if(chess)piece.position.x-=s*22.5*progress
+   else if(dominoes)piece.position.z-=s*9*progress
    else{piece.position.x-=s*7.5*progress;piece.position.z+=s*7.5*progress}
    body.material.map=torso
    body.position.set(s*56,28.5,0)
@@ -365,7 +367,7 @@ function addStreetArt(data,texture){
   return cache.get(key)
  }
  // Give each placed table its own pairing, including editor duplicates.
- const pairs={chessTable:[[4,8],[1,13],[15,19]],dominoTable:[[17,2],[6,22],[9,25]]}
+ const pairs={chessTable:[[4,8],[1,13],[15,19]],dominoTable:[[6,22],[9,25]]}
  const seats={chessTable:0,dominoTable:0}
  function addOne(o){
   if(!o.artId||o.deleted)return
@@ -432,15 +434,17 @@ function addStreetArt(data,texture){
    }
    solids.push({x,z,hx:o.w/2,hz:o.d/2})
   }else if(!streetKit.groundArt.has(o.artId)){
-   const model=streetModel3(THREE,o.edition!=null?'newsBox':o.artId,{tone:o.tone,edition:o.edition,skateTexture:globalThis.skatePlaza?.texture})
+   // The middle table was placed as a copy of the original fixture.
+   const dominoes=o.artId==='dominoTable'&&o.id==='2b822f9a-6800-4b6a-afbf-5eab03a68880'
+   const model=streetModel3(THREE,o.edition!=null?'newsBox':o.artId,{tone:o.tone,edition:o.edition,dominoes,skateTexture:globalThis.skatePlaza?.texture})
    const vehicle=streetKit.fleet.find(v=>v.id===o.artId)
    const gate=['greenWood','plazaArch'].includes(o.artId)
    model.scale.multiplyScalar(o.fixtureScale??(gate?.05:vehicle?1/70:o.artId==='subway' ? .015 : o.artId==='hydrant'?.014:o.artId==='fountain'?1/60:1/56))
    group.add(model)
    if(o.artId==='chessTable'||o.artId==='dominoTable'){
     const roster=pairs[o.artId]
-    group.userData.playTurn=seatTablePlayers(model,o.artId==='chessTable',texture,roster[seats[o.artId]++%roster.length])
-    globalThis.parkChess.register(group,model,o.artId==='dominoTable')
+    group.userData.playTurn=seatTablePlayers(model,o.artId==='chessTable',texture,dominoes?[17,2]:roster[seats[o.artId]++%roster.length])
+    globalThis.parkChess.register(group,model,dominoes?'dominoes':o.artId==='chessTable'?'chess':'checkers')
     group.userData.playTurn(0)
    }
    group.userData.fixed=true

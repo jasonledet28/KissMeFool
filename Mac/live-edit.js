@@ -968,5 +968,6 @@ function refreshMuralSides(){
   const nz=o.turn%2===0,w=o.w*k,d=o.d*k
   sites.push({...side,key:o.id,x:o.x,z:o.z,w,d,nz,angle:radians(o.editAngle||0),front:nz?w:d,depth:nz?d:w,height:side.height*k,bottom:m.position.y})
  }
+ window.parkChess.paintNames(sites)
  window.beachStudio.rebuildWalls(sites)
 }

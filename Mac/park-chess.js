@@ -41,7 +41,7 @@ globalThis.parkChess=(()=>{
     if(!seat||leaving)return;
     move=null;wait=0;selected=-1;options=[];
     choices.hidden=true;choices.replaceChildren();
-    if(seat.checkers)return seat.checkers.restart();
+    if(seat.variant)return seat.variant.restart();
     seat.game=rules.start();seat.last=null;
     paint();
   };
@@ -63,7 +63,7 @@ globalThis.parkChess=(()=>{
     t.board=new THREE.Mesh(new THREE.PlaneGeometry(68,68),new THREE.MeshBasicMaterial({map:t.map}));
     t.board.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)));
     t.board.position.y=49.88;t.root.add(t.board);
-    if(t.isCheckers){t.checkers=checkersTable(t,turn);t.checkers.restart();return}
+    if(t.name!=='chess'){t.variant=(t.name==='checkers'?checkersTable:dominoTable)(t,turn);t.variant.restart();return}
     t.men=Array.from({length:32},()=>{
       const m=new THREE.Sprite(artwork('P'));m.scale.set(6.3,7.09,1);m.center.set(.5,.18);
       t.root.add(m);return m;
@@ -127,12 +127,12 @@ globalThis.parkChess=(()=>{
   }
   ui.addEventListener('pointerdown',e=>{
     e.stopPropagation();
-    if(e.target.closest('button')||!seat||seat.over||move||blend<1||leaving||(!seat.checkers&&seat.game.turn!=='w'))return;
+    if(e.target.closest('button')||!seat||seat.over||move||blend<1||leaving||(!seat.variant&&seat.game.turn!=='w'))return;
     if(!choices.hidden){choices.hidden=true;return}
     ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},cam);
     const hit=ray.intersectObject(seat.board)[0];
     if(!hit)return;
-    if(seat.checkers)return seat.checkers.tap(hit.uv.x*1088,(1-hit.uv.y)*1088);
+    if(seat.variant)return seat.variant.tap(hit.uv.x*1088,(1-hit.uv.y)*1088);
     const col=Math.floor((hit.uv.x*68-4)/7.5),row=Math.floor(((1-hit.uv.y)*68-4)/7.5);
     // A tall crown can extend above its tile. Prefer the actual ink under
     // the finger, but never steal a tap on a highlighted destination.
@@ -163,14 +163,14 @@ globalThis.parkChess=(()=>{
     t.aim=cam.getWorldDirection(V()).multiplyScalar(cam.position.distanceTo(t.model.getWorldPosition(V()))).add(cam.position);
     if(!t.root)setup(t);
     t.root.visible=true;
-    const idle=t.checkers?['Idle checkers']:['Idle chess -1','Idle chess 1'];
+    const idle=t.variant?['Idle '+t.name]:['Idle chess -1','Idle chess 1'];
     t.hidden=[...idle,'Move -1','Move 1','Near player'].map(name=>t.model.getObjectByName(name));
-    const name=t.checkers?'checkers':'chess';
+    const name=t.name;
     ui.querySelector('.restart').setAttribute('aria-label','Restart '+name+' game');
     ui.querySelector('.leave').setAttribute('aria-label','Leave '+name+' table');
     for(const part of t.hidden)part.visible=false;
     document.body.classList.add('atTable');ui.hidden=false;
-    if(t.checkers)t.checkers.resume();else paint();
+    if(t.variant)t.variant.resume();else paint();
   }
   function frame(dt){
     const t=seat;
@@ -204,7 +204,7 @@ globalThis.parkChess=(()=>{
       shadow.visible=t.feet[i].shadow&&k===0;
     });
     shoeRoot.visible=t.showShoes&&blend<.83;
-    const reply=t.checkers?t.checkers.reply():move&&t.game.turn==='b'?move:null;
+    const reply=t.variant?t.variant.reply():move&&t.game.turn==='b'?move:null;
     t.group.userData.playTurn(0,reply);
     if(leaving&&blend===0){
       t.root.visible=false;for(const part of t.hidden)part.visible=true;
@@ -212,7 +212,7 @@ globalThis.parkChess=(()=>{
       clearInput();seat=null;return;
     }
     if(blend<1||leaving||t.over)return;
-    if(t.checkers)return t.checkers.frame(dt);
+    if(t.variant)return t.variant.frame(dt);
     if(move){
       const {m,man}=move;
       move.t=Math.min(1,move.t+dt/(reply?.62:.28));
@@ -231,5 +231,35 @@ globalThis.parkChess=(()=>{
     }
     if(best)return {key:'parkChess',obj:best.model,off:1.25,onSelect:()=>sit(best)};
   }
-  return {register(group,model,isCheckers){tables.add({group,model,isCheckers})},cue,frame,get active(){return !!seat}};
+  // Paint directly on the west-facing side behind the courtyard tables.
+  function paintNames(sites){
+    for(const t of tables){
+      const {group,name}=t,{x,z}=group.position;
+      if(t.label)t.label.visible=false;
+      if(!group.parent||group.userData.editHidden)continue;
+      const wall=sites.find(b=>b.nz&&!b.angle&&b.x-b.front/2>x&&b.x-b.front/2<x+4&&Math.abs(z-b.z)<b.depth/2);
+      if(!wall)continue;
+      if(!t.label){
+        const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+        const c=canvas.getContext('2d'),word=name.toUpperCase();
+        c.font='900 128px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.lineJoin='round';c.lineWidth=10;
+        for(let i=0;i<word.length;i++){
+          c.save();c.translate((i+.5)*768/word.length,94+3*Math.sin(i*4));
+          c.rotate(.038*Math.sin(i*2+1));c.scale(Math.min(1.12,84/c.measureText(word[i]).width),1.12);
+          c.strokeStyle='#26353a';c.strokeText(word[i],0,5);
+          c.fillStyle='#26353a';c.fillText(word[i],0,5);
+          c.fillStyle='#fff0c9';c.fillText(word[i],0,0);c.restore();
+        }
+        const map=new THREE.CanvasTexture(canvas);map.anisotropy=4;
+        const mat=new THREE.MeshBasicMaterial({map,transparent:true,opacity:.94,depthWrite:false});
+        t.label=new THREE.Mesh(new THREE.PlaneGeometry(word.length*.287,.61),mat);
+        t.label.rotation.y=-Math.PI/2;t.label.name='Wall lettering '+name;
+        group.parent.add(t.label);
+      }
+      t.label.visible=true;
+      t.label.position.set(wall.x-wall.front/2-.012,wall.bottom+2.32,z);
+    }
+  }
+  return {paintNames,register(group,model,name){tables.add({group,model,name})},cue,frame,get active(){return !!seat}};
 })();
