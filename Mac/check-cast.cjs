@@ -164,6 +164,18 @@ assert.deepEqual(nativeSave.cast['Alien · Previous rig'].back,before)
 nativeSave.cast[alien].front[0].x+=2
 refreshLocalCast(nativeSave)
 assert.notDeepEqual(nativeSave.cast[alien].front,templates[alien].front)
+const saucer={cast:{[alien]:structuredClone(templates[alien]),'Alien · Previous rig':{}},localRigVersion:550}
+const facePart=id=>saucer.cast[alien].front.find(l=>l.id===id)
+facePart('head').x-=3
+facePart('head').poses={Rest:{k:'pose-1c224ac0a4fdad8a246dfb4e',w:137.7392026578073}}
+for(const id of ['eye_left','eye_right','mouth'])facePart(id).poses={Rest:{hide:true},Walk:{hide:false}}
+const originalSaucer=structuredClone(saucer.cast[alien])
+assert.deepEqual(refreshLocalCast(saucer),['Alien · Previous rig 2'])
+assert.deepEqual(saucer.cast['Alien · Previous rig 2'],originalSaucer)
+assert.equal(facePart('head').poses,undefined)
+assert.equal(facePart('head').x,237)
+for(const id of ['eye_left','eye_right','mouth'])assert.deepEqual(facePart(id).poses,{Walk:{hide:false}})
+assert.deepEqual(refreshLocalCast(saucer),[])
 console.log('Local startup, archived edits and repeated refresh passed.')
 console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with alternate speaking drawings. Custom Alien preserved.')
 

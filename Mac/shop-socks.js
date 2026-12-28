@@ -42,7 +42,7 @@ const sockShop=(()=>{
  }
  // Coordinates span the full knitted wrap. Repeat beyond both edges so
  // artwork crossing the seam meets up on the other side of the leg.
- function newPairs(second=false){
+ function newPairs(drop=1){
   const navy='#21395c',blue='#3765bb',pink='#ff99ad',leaf='#28745d',sky='#8fd1ee',orange='#ff782f'
   const pairs={}
   function design(key,name,colors,paint){
@@ -82,7 +82,307 @@ const sockShop=(()=>{
    })
   }
   // Keep the original shop numbers stable when appending a collection.
-  if(second){
+  if(drop===3){
+   print('wildFox','Fox Trot',[navy,orange,cream],(p,d)=>{
+    p('M-24 -25L-8 -15H8L24 -25L23 5L0 25L-23 5Z',orange)
+    p('M-23 2Q-6 1 0 16Q6 1 23 2L0 24Z',cream,null)
+    d(-10,-3,3,ink);d(10,-3,3,ink);d(0,17,5,ink)
+   },2)
+   print('wildSnail','Slow Lane',[mint,'#ad669a',gold],(p,d)=>{
+    p('M16 -4L12 -19M23 -5L28 -18',null)
+    d(12,-19,4,ink);d(28,-18,4,ink)
+    p('M-32 18Q6 12 11 0C18 -16 35 -5 27 11Q23 23 -32 18Z',gold)
+    d(-7,-1,20,ink);d(-7,-1,17,'#ad669a')
+    p('M-17 10C-32 -9 -4 -22 3 -6Q7 7 -5 7Q-15 6 -9 -3',null,cream,4)
+   },2,.1)
+   varsity('wildFrog','Leap Year',[cream,leaf,'#a2d850'],(p,d)=>{
+    p('M-25 -4C-32 -20 -13 -28 -6 -15H6C16 -30 32 -16 25 -4Q40 23 0 23Q-40 23 -25 -4Z','#a2d850')
+    for(const x of [-16,16]){d(x,-10,8,cream);d(x,-10,4,ink);d(x,6,4,pink)}
+    p('M-8 6Q0 14 8 6',null)
+   })
+   print('wildWhale','Big Splash',[blue,sky,cream],(p,d)=>{
+    p('M-9 -16Q-12 -24 -20 -24M-5 -16Q-3 -25 3 -25',null,cream,4)
+    p('M-29 4C-29 -21 5 -18 10 0Q18 9 20 -1Q9 -5 12 -16Q22 -16 24 -8Q26 -14 34 -14Q35 -5 27 -1Q23 21 -7 21Q-29 21 -29 4Z',sky)
+    p('M-26 10Q-15 17 9 15Q-18 25 -26 10',cream,null)
+    d(-16,0,3,ink);d(29,18,3,cream)
+   },2,.12)
+   print('wildPanda','Bamboo Break',[pink,ink,cream],(p,d)=>{
+    for(const x of [-17,17])d(x,-16,10,ink)
+    p('M-24 4C-24 -28 24 -28 24 4C24 30 -24 30 -24 4Z',cream)
+    for(const x of [-11,11]){d(x,1,7,ink);d(x+1,-1,2,cream)}
+    d(0,9,3,ink)
+   })
+   print('wildCrab','Side Step',[sky,red,cream],(p,d)=>{
+    for(const s of [-1,1]){
+     const x=23*s
+     p('M0 4L'+x+' -6M0 7L'+x+' 9l'+(s*4)+' 6M0 12L'+(x*.7)+' 18v5',null,ink,4)
+     p('M'+x+' -5q-13 -5 -7 -17l7 7l6 -7q7 11 -6 17Z',red)
+     d(s*8,-6,7,ink);d(s*8,-6,5,cream);d(s*8,-6,2.5,ink)
+    }
+    p('M-18 8C-18 -6 18 -6 18 8S-18 22 -18 8Z',red)
+   },2)
+   print('wildBug','Lucky Spots',[cream,red,ink],(p,d)=>{
+    d(0,-16,10,ink);d(0,3,20,ink);d(0,3,17,red)
+    p('M0 -14V20M0 -17L-11 -27M0 -17L11 -27',null)
+    for(const s of [-1,1]){d(s*8,-3,4,ink);d(s*9,9,3,ink)}
+   },3,.48)
+   varsity('wildOwl','Night Shift',[navy,gold,cream],(p,d)=>{
+    p('M-25 -24L-9 -16H9L25 -24L22 9Q20 27 0 28Q-20 27 -22 9Z','#b17452')
+    for(const x of [-11,11]){d(x,-2,11,cream);d(x,-2,5,ink)}
+    p('M-5 7H5L0 14Z',gold)
+    p('M-10 16L-6 19L-2 16M2 16L6 19L10 16',null,cream,2)
+   })
+   print('wildRabbit','Hopscotch',['#af94df',cream,pink],(p,d)=>{
+    p('M-14 -3C-33 -37 -6 -40 -4 -5H4C6 -40 33 -37 14 -3C40 35 -40 35 -14 -3Z',cream)
+    p('M-11 -9L-15 -20M11 -9L15 -20',null,pink,4)
+    d(-8,7,3,ink);d(8,7,3,ink);d(0,12,3,pink)
+   })
+   print('wildPenguin','South Pole',[sky,navy,gold],(p,d)=>{
+    p('M-8 20L-14 25M8 20L14 25',null,gold,7)
+    p('M-17 -5C-18 -32 18 -32 17 -5Q34 15 18 10Q16 24 0 24Q-16 24 -18 10Q-34 15 -17 -5Z',navy)
+    d(0,7,13,cream)
+    for(const x of [-7,7]){d(x,-7,7,cream);d(x,-8,3,ink)}
+    p('M-5 -3H5L0 3Z',gold,null)
+   },2,.22)
+   print('wildCactus','Dry Heat',['#f3ac75',leaf,pink],(p,d)=>{
+    p('M-7 26V9Q-26 9 -24 -9Q-18 -16 -15 -8Q-15 1 -7 0V-17Q0 -30 7 -17V6Q15 6 15 -3Q20 -11 25 -3Q26 16 7 16V26Z',leaf)
+    d(-4,-22,6,pink);d(3,-23,5,red)
+    p('M-1 -12V17',null,mint,2)
+   },3,.08)
+   print('wildFern','Fern Gully',[leaf,mint,cream],(p,d,j)=>{
+    const c=j%2?cream:mint
+    p('M-12 26Q1 5 12 -24',null,c,3)
+    for(let i=0;i<3;i++){
+     const x=-7+i*6,y=15-i*13
+     p('M'+x+' '+y+'q-19 -2 -15 -17q14 2 15 17q10 -13 23 -7q-6 12 -23 7',c,null)
+    }
+    p('M8 -15Q6 -27 21 -31Q21 -19 8 -15Z',c,null)
+   },3,.38)
+   varsity('wildAcorn','Oak Club',['#863634',gold,cream],(p,d)=>{
+    p('M-17 -5Q-20 16 0 25Q19 16 17 -5Z',gold)
+    p('M0 -14Q0 -26 8 -27',null,ink,5)
+    p('M-23 -4Q-21 -25 0 -19Q22 -23 23 -4Q0 1 -23 -4Z','#935637')
+    p('M-10 3Q-9 11 -5 12',null,cream,4)
+   })
+   print('wildPine','Evergreen',[navy,mint,cream],(p,d,j)=>{
+    p('M0 12V26',null,cream,5)
+    p('M0 -28L-17 -8H-10L-21 5H-13L-24 18H24L13 5H21L10 -8H17Z',j%2?leaf:mint)
+    p('M-11 -13L0 -27L11 -13',null,cream,4)
+    d(-23,-19,3,cream);d(25,-3,2,cream)
+   },3,0)
+   print('wildBerry','Jam Session',[pink,leaf,red],(p,d)=>{
+    p('M0 26C-43 -6 -15 -27 0 -15C16 -27 41 -6 0 26Z',red)
+    p('M0 -19L-14 -25L-10 -17L-19 -11L-4 -12L0 -5L5 -12L19 -11L11 -17L14 -25Z',leaf)
+    for(const [x,y] of [[-11,-3],[10,-3],[-6,5],[5,5],[0,14]])d(x,y,2,cream)
+   })
+   print('wildPalm','Island Time',[sky,leaf,orange],(p,d)=>{
+    d(-10,0,17,gold)
+    p('M-11 22Q3 4 0 -11',null,ink,5)
+    p('M0 -10Q-16 -27 -28 -6L-7 -9Q-19 -2 -16 9L1 -8Q15 -5 18 9Q22 -9 9 -11L28 -5Q18 -25 4 -14Q4 -24 16 -26Q0 -31 0 -10Z',leaf)
+    p('M-23 22Q-7 17 16 22',null,blue,5)
+   },2,.08)
+   print('wildSunflower','Golden Hour',['#653f67',gold,orange],(p,d,j)=>{
+    for(let a=0;a<10;a++)d(18*Math.cos(a*.6283),18*Math.sin(a*.6283),7,j%2?orange:gold)
+    d(0,0,14,ink)
+    for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++)d(i*6,k*6,1.6,gold)
+   })
+   varsity('wildTent','Camp Out',[leaf,orange,cream],(p,d)=>{
+    d(15,-12,12,gold)
+    p('M-30 17L-10 -18H9L30 17Z',orange)
+    p('M-30 17L-10 -18L12 17Z',cream)
+    p('M-21 17L-9 -8L2 17Z',ink)
+    p('M-32 20H32',null,ink,4)
+   })
+   print('wildFire','Embers',[ink,red,gold],(p,d)=>{
+    p('M-18 26L18 16M-18 16L18 26',null,cream,5)
+    p('M-19 -9L-10 -4Q-14 -15 0 -29Q-1 -15 10 -9L15 -18C35 21 -20 30 -19 -9Z',red,null)
+    p('M-9 5L0 -9L8 4Q6 18 -5 13Z',gold,null)
+    d(20,-25,3,orange);d(-20,-19,2,gold)
+   },2,.13)
+   design('wildAurora','Northern Lights',[navy,mint,'#b8a1fa'],(g,p,d,band)=>{
+    for(let j=0;j<3;j++){
+     const y=78+j*120
+     for(let x=0;x<256;x+=4){
+      const h=18+11*Math.sin(x*Math.PI/64)+6*Math.sin(x*Math.PI/16)
+      g.fillStyle=x%8?mint:'#b8a1fa';g.fillRect(x,y+19+h,4,-h-10+9*Math.cos(x*Math.PI/32))
+     }
+     for(let i=0;i<8;i++)d(12+32*i,y+(i*13)%19-22,2,cream)
+     p('M0 '+(y+73)+'l32 -14 30 9 34 -21 32 26 24 -12 29 7 31 -18 44 23v14H0Z',ink,null)
+     band(y+88,4,mint)
+    }
+   })
+
+   varsity('sportGoal','Extra Time',[leaf,cream,gold],(p,d)=>{
+    d(0,0,29,ink);d(0,0,26,cream)
+    p('M0 -11L11 -3L7 10H-7L-11 -3Z M-9 -26L0 -21L9 -26 M22 -17L20 -6L27 0 M24 14L14 17L10 26 M-24 14L-14 17L-10 26 M-22 -17L-20 -6L-27 0',ink)
+    p('M0 -11V-21M11 -3L20 -6M7 10L14 17M-7 10L-14 17M-11 -3L-20 -6',null)
+   })
+   print('sportPins','Spare Change',[sky,red,cream],(p,d)=>{
+    p('M-16 25C-31 5 -14 2 -17 -13C-25 -36 1 -36 -6 -13C-10 1 6 5 -6 25Z',cream)
+    p('M-17 -9H-6M-17 -3H-6',null,red,4)
+    d(11,10,18,ink);d(6,3,2.5,sky);d(13,4,2.5,sky);d(8,10,2.5,sky)
+   },2)
+   print('sportPong','Top Spin',[mint,red,navy],(p,d,j)=>{
+    p('M-9 0L-24 23L-15 29L1 5Z',gold)
+    d(4,-7,21,ink);d(4,-7,18,j%2?navy:red)
+    d(21,19,8,ink);d(21,19,5,cream)
+   })
+   varsity('sportBox','Southpaw',[navy,red,cream],(p,d)=>{
+    p('M-17 12C-32 -2 -19 -11 -14 -9C-22 -35 23 -35 22 -12Q24 4 13 14Z',red)
+    p('M-15 -10Q-3 -9 -7 3M-3 -18Q3 -23 10 -19',null,cream)
+    p('M-17 11H15V24H-17Z',cream);p('M-7 17H4',null,red,4)
+   })
+   print('sportGrid','Fourth Down',['#772d40',gold,cream],(p,d)=>{
+    p('M-22 22Q-30 -22 22 -23Q28 24 -22 22Z','#c86b3b')
+    p('M-21 5L-6 20M6 -21L21 -6M-9 9L9 -9M-9 3L-3 9M-3 -3L3 3M3 -9L9 -3',null,cream,3)
+   },2,.37)
+   print('sportGolf','Birdie Club',[cream,leaf,red],(p,d)=>{
+    p('M-30 15C-30 1 30 3 30 14C30 28 -30 26 -30 15Z',leaf,null)
+    d(-9,14,5,ink);p('M-9 14V-25',null)
+    p('M-9 -25L18 -17L-9 -8Z',red)
+    d(13,11,6,ink);d(13,11,4,cream)
+   })
+   print('sportDarts','Bullseye',[ink,red,mint],(p,d)=>{
+    ;[23,18,13,8,4].forEach((r,i)=>d(-5,4,r,i%2?red:cream))
+    p('M-5 4L21 -22',null,ink,5);p('M-5 4L21 -22',null,gold,2)
+    p('M12 -13V-23L24 -31V-22L32 -20L22 -11Z',mint)
+   },2)
+   print('sportKite','Updraft',[sky,gold,red],(p,d,j)=>{
+    p('M-3 13Q-3 25 16 21Q26 19 26 28',null)
+    p('M-6 -29L15 -11L-3 14L-26 -11Z',j%2?red:gold)
+    p('M-6 -29L-3 14L-26 -11H15',cream)
+    p('M4 16L16 26V16L4 27Z',red,ink,2)
+   })
+   print('sportBike','Bike Lane',[gold,blue,cream],(p,d)=>{
+    for(const x of [-20,20]){d(x,9,14,ink);d(x,9,10,cream)}
+    p('M-20 9L-9 -10H11L0 9H-20M0 9L-13 -17M20 9L8 -19H17',null,blue,4)
+    p('M-19 -18H-7',null,ink,5)
+   },2,.09)
+   varsity('sportBirdie','Shuttle Club',['#553364',mint,cream],(p,d)=>{
+    p('M-17 5L-14 -27L-4 -23L4 -28L7 -17L19 -16L15 -5L27 0L-4 17Z',cream)
+    p('M-13 5L-4 -23M-9 8L7 -17M-5 12L15 -5',null,ink,2)
+    d(-14,14,12,ink);d(-14,14,9,gold);p('M-21 6L-6 22',null,ink,4)
+   })
+   print('sportGuitar','Six Strings',['#254746',gold,red],(p,d)=>{
+    p('M-8 -7L22 -26L27 -20L4 6Z',cream)
+    p('M-19 0C-18 -17 3 -12 6 -1Q14 9 4 15C-2 38 -44 20 -19 0Z',gold)
+    d(-7,6,6,ink);p('M-19 10L-12 18',null,red,4)
+    p('M-3 2L21 -20',null,ink,2)
+   },2)
+   print('sportDrum','Drum Roll',[cream,red,navy],(p,d)=>{
+    p('M-24 -6H24V16Q0 27 -24 16Z',red)
+    p('M-21 -1L-13 16L-4 0L5 18L14 0L21 14',null,gold)
+    p('M-24 -6C-24 -17 24 -17 24 -6C24 4 -24 4 -24 -6Z',cream)
+    p('M-25 -26L-4 -6M24 -24L6 -7',null,ink,4)
+    d(-4,-6,4,ink);d(6,-7,4,ink)
+   })
+   design('sportKeys','Piano Bar',[red,ink,cream],(g,p,d,band)=>{
+    for(const y of [58,176,294]){
+     band(y,79,ink);band(y+84,5,cream)
+     for(let k=0;k<14;k++){
+      const x=256*k/14
+      g.fillStyle=cream;g.fillRect(x+1,y+9,16,66)
+      if(![0,3].includes(k%7)){g.fillStyle=ink;g.fillRect(x-5,y+8,10,43)}
+     }
+    }
+   })
+   print('sportNotes','Swing Set',[navy,pink,gold],(p,d,j)=>{
+    const c=j%2?gold:pink
+    p('M-14 17V-11L20 -22V7',null,c,5)
+    p('M-14 -4L20 -15',null,c,6)
+    d(-21,16,10,c);d(13,7,10,c)
+    p('M-28 -26V-14M-34 -20H-22',null,cream)
+   })
+   print('sportPhones','Over Ear',[pink,ink,mint],(p,d)=>{
+    p('M-23 5C-26 -31 26 -31 23 5',null,ink,8)
+    for(const x of [-19,19]){
+     d(x,8,12,ink);d(x,8,8,mint)
+     p('M'+(x*.63)+' -3v23',null,ink,7)
+    }
+   },2)
+   print('sportHorn','Brass Band',['#643047',gold,cream],(p,d)=>{
+    p('M-16 3C-33 23 21 27 10 4',null,ink,9)
+    p('M-16 3C-33 23 21 27 10 4',null,gold,4)
+    p('M-27 -4H7Q17 -5 23 -18V15Q15 5 7 4H-27Z',gold)
+    for(const x of [-12,-4,4])p('M'+x+' -10v17',null,ink,4)
+    p('M29 -11L34 -16M29 0H35',null,cream)
+   },2,.33)
+   print('sportCamera','Photo Walk',[mint,navy,orange],(p,d)=>{
+    p('M-26 -13H-12L-8 -21H7L12 -13H26V19H-26Z',navy)
+    d(0,3,14,cream);d(0,3,10,ink);d(-3,-1,4,sky);d(18,-7,4,orange)
+   })
+   print('sportPaint','Wet Paint',[blue,cream,gold],(p,d)=>{
+    p('M-23 14C-39 -14 -4 -38 19 -18C38 -1 9 -5 12 11C15 32 -15 28 -23 14Z',cream)
+    d(-5,10,5,blue);d(-18,4,5,red);d(-12,-9,5,gold);d(1,-15,5,leaf);d(13,-11,5,pink)
+   },2)
+   print('sportPencil','Rough Draft',[leaf,gold,pink],(p,d)=>{
+    p('M-23 23L-18 4L12 -26L26 -12L-4 18Z',gold)
+    p('M-23 23L-18 4L-4 18Z',cream);d(-20,20,4,ink)
+    p('M5 -19L12 -26L26 -12L19 -5Z',pink)
+    p('M-10 10L11 -11',null,orange,4)
+   })
+   print('sportSnips','Cut It Out',[cream,red,sky],(p,d)=>{
+    p('M-11 13L10 -24Q21 -22 -6 14ZM11 13L-10 -24Q-21 -22 6 14Z',sky)
+    d(0,1,4,ink)
+    for(const x of [-12,12]){d(x,17,11,red);d(x,17,6,cream)}
+   },2,.4)
+
+   print('hotdog','Ballpark',[sky,red,gold],(p,d)=>{
+    p('M-28 7L7 -26Q28 -34 28 -9L-7 25Q-30 34 -28 7Z',gold)
+    p('M-20 20L20 -20',null,ink,19);p('M-20 20L20 -20',null,red,13)
+    p('M-16 13q13 4 8 -7t9 -7t8 -8l6 -4',null,gold,4)
+   },2)
+   varsity('soda','Fountain Pop',[red,cream,navy],(p,d)=>{
+    p('M-17 -12H17L13 27H-13Z',cream)
+    p('M-15 -5H15L14 15H-14Z',red,null)
+    p('M-21 -12H21V-18H-21ZM4 -18L9 -29H21',cream)
+    d(0,5,7,gold)
+   })
+   print('lemon','Lemonade',[leaf,gold,cream],(p,d)=>{
+    p('M-25 0Q-6 -34 25 0Q4 35 -25 0Z',gold)
+    p('M11 -9Q6 -31 27 -24Q24 -11 11 -9Z',mint)
+    p('M-13 -4Q-7 -10 0 -10',null,cream,4)
+   })
+   print('noodles','Slurp',[navy,red,cream],(p,d)=>{
+    p('M-25 -4H25Q20 18 7 20V24H-7V20Q-21 17 -25 -4Z',red)
+    p('M-19 3H19M-13 11H13',null,cream,4)
+    p('M-12 -6V-19Q-6 -28 0 -19V-6M7 -6V-20',null,gold,4)
+    p('M-17 -21L25 -28M-18 -18L26 -17',null,cream,3)
+   },2)
+   print('avocado','Toast Mate',[pink,leaf,cream],(p,d)=>{
+    p('M-13 -14Q0 -38 13 -14L21 6Q22 26 0 26Q-22 26 -21 6Z',mint,leaf,5)
+    d(0,8,11,'#934527');d(-3,5,3,gold)
+   })
+   print('pie','Slice Shop',[cream,red,leaf],(p,d)=>{
+    p('M-24 -16Q0 -26 24 -16L1 27Z',gold)
+    p('M-24 -16Q0 -26 24 -16',null,ink,11);p('M-24 -16Q0 -26 24 -16',null,orange,6)
+    d(-10,-8,6,red);d(9,-6,5,red);d(0,7,5,red)
+   },2,.45)
+   varsity('popcorn','Matinee',[navy,gold,red],(p,d)=>{
+    for(const [x,y] of [[-15,-10],[-6,-19],[6,-19],[15,-10],[0,-8]]){d(x,y,10,ink);d(x,y,7,cream)}
+    p('M-21 -7H21L15 25H-15Z',red)
+    p('M-11 -5L-8 23M0 -5V23M11 -5L8 23',null,cream,5)
+   })
+   print('peach','Just Peachy',[mint,orange,leaf],(p,d)=>{
+    p('M0 -12C30 -27 32 12 0 25C-32 12 -30 -27 0 -12Z','#fc8764')
+    p('M0 -12Q-9 -32 -24 -24Q-18 -11 0 -12Z',leaf)
+    p('M0 -12Q9 -5 4 10',null,red,3)
+   })
+   print('sushi','Roll Call',[ink,mint,orange],(p,d,j)=>{
+    p('M-21 -6V9C-21 28 21 28 21 9V-6Z',leaf,cream)
+    p('M-21 -6C-21 -27 21 -27 21 -6S-21 15 -21 -6Z',cream)
+    d(-5,-7,7,j%2?pink:orange);d(6,-4,5,leaf)
+   })
+   print('cake','One Hundred',[blue,pink,gold],(p,d)=>{
+    p('M-20 -6H20V21H-20Z',cream)
+    p('M-20 10H20',null,pink,5)
+    p('M-21 -7Q-20 -15 0 -14T21 -7V0Q14 7 7 0T-7 0T-21 0Z',pink)
+    p('M0 -15V-22',null,cream,5);d(0,-27,5,gold)
+   },2,0)
+
+   return pairs
+  }
+  if(drop===2){
    const plum='#54385b',aqua='#36c4b8',tangerine='#fc6136',lilac='#cdb4fc',wine='#902e45'
    design('bridge','Eastbound',[sky,navy,cream,gold],(g,p,d,band)=>{
     d(78,101,30,gold);d(207,96,23,cream)
@@ -385,9 +685,9 @@ const sockShop=(()=>{
   }
  }
  const stock=Object.entries(sockKit.designs).filter(([k])=>k!=='none')
- const latest=newPairs(true)
- Object.assign(sockKit.designs,concepts,latest)
- const entries=[...Object.entries(concepts),...stock,...Object.entries(latest)]
+ const previous=newPairs(2),latest=newPairs(3)
+ Object.assign(sockKit.designs,concepts,previous,latest)
+ const entries=[...Object.entries(concepts),...stock,...Object.entries(previous),...Object.entries(latest)]
  const section=document.querySelector('section'),footer=document.querySelector('footer')
  const rotate=document.getElementById('rotate'),flat=document.getElementById('flat')
  const recent=document.getElementById('recent')

@@ -229,8 +229,32 @@ function splitStockViews(S,sourceViews){
 // Only on local startup. Keep hand-edited legacy builds available under Custom.
 // Project imports and intentional edits to a current rig remain in place.
 function refreshLocalCast(S){
- if(S.localRigVersion===550)return
  const kept=[]
+ // A retired whole Ollie face was swapped onto Alien in Stand. Leave all
+ // base transforms, drawing masters, layer orders and other poses intact.
+ if(!S.alienStandChecked){
+  const name='Alien · Ink',front=S.cast[name]?.front
+  const face=['head','eye_left','eye_right','mouth'].map(id=>front?.find(l=>l.id===id))
+  const [head,...features]=face
+  if(head?.poses?.Rest?.k==='pose-1c224ac0a4fdad8a246dfb4e'&&
+     face.every(l=>l&&templates[name].front.some(t=>t.id===l.id&&t.k===l.k))&&
+     features.every(l=>l.poses?.Rest?.hide===true)){
+   const label='Alien · Previous rig'
+   let backup=label
+   for(let n=2;Object.hasOwn(S.cast,backup);n++)backup=label+' '+n
+   S.cast[backup]=structuredClone(S.cast[name])
+   kept.push(backup)
+   for(const l of face){
+    const rest=l.poses.Rest
+    if(l===head){delete rest.k;delete rest.w}
+    else delete rest.hide
+    if(!Object.keys(rest).length)delete l.poses.Rest
+    if(!Object.keys(l.poses).length)delete l.poses
+   }
+  }
+  S.alienStandChecked=true
+ }
+ if(S.localRigVersion===550)return kept
  for(const [name,views] of Object.entries(templates)){
   if(!castIndex[name]?.directional||!S.cast[name])continue
   let backup
