@@ -2731,8 +2731,8 @@ function shoesFrame(moved,dt,pxPerUnit){
   // Walking: each shoe at its own spot in the world (the leapfrog stride). The two blend as the walk starts and stops.
   let cfx=P.x-cam.position.x, cfz=P.z-cam.position.z; {const l=Math.hypot(cfx,cfz)||1;cfx/=l;cfz/=l}
   const crx=-cfz, crz=cfx;                                            // the screen's right, on the ground
-  // Keep the original jump spacing. Grounded poses blend from a wider stagger to a wider track.
-  const idleWidth=P.grounded?1.25*(globalThis.shoeStanceScale??1.2):1, walkWidth=1.20;
+  // Keep the original jump spacing. Blend standing spacing into the walking track.
+  const idleWidth=P.grounded?1.25*(globalThis.shoeStanceScale??.65):1, walkWidth=1.20;
   const stag=Math.max(Math.abs(PS.near.x||0),Math.abs(PS.far.x||0))*SHOE_L*idleWidth;
   const dep=(Math.abs(PS.near.side||0)+Math.abs(PS.far.side||0))*idleWidth;
   // which foot stands nearer the camera while standing: the one on the camera's side of the way it walks
@@ -2776,7 +2776,7 @@ function shoesFrame(moved,dt,pxPerUnit){
     S.dist=Math.hypot(cam.position.x-S.wx,cam.position.z-S.wz);
   }
   const near=SHOES[0].dist<=SHOES[1].dist?SHOES[0]:SHOES[1], dd=Math.abs(SHOES[0].dist-SHOES[1].dist);
-  const farK=Math.min(1,dd/0.06);                                      // the farther shoe: a bit smaller and a bit higher, so they read side by side
+  const farK=Math.min(1,dd/0.06);                                      // Depth and scale separate planted shoes without lifting either sole.
   for(const S of SHOES){
     const o=S.o, q=S.q, F=PSF[q.n]||{dx:0,dy:0,toe:SHOE_META[q.n].front,heel:SHOE_META[q.n].heel};
     const far=S===near?0:farK;
@@ -2790,7 +2790,7 @@ function shoesFrame(moved,dt,pxPerUnit){
       const ramp=playerGround(S.wx,S.wz,{})+BALL_R;
       sole=contact+(ramp-contact+stairGait.rise*.55)*swing;
     }
-    g.position.set(S.wx,sole+(q.lift*W*SHOE_PU+o.y*PS.size+PS.farLift*far*PS.size)*k,S.wz);
+    g.position.set(S.wx,sole+(q.lift*W*SHOE_PU+o.y*PS.size+(air?PS.farLift*far*PS.size:0))*k,S.wz);
     // The stairwell is projected over continuous pavement. Keep the soles
     // and contact hatching visible as they sink below that surface.
     const well=!INTERIOR.on&&subwaySteps(S.wx,S.wz);

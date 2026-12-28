@@ -479,13 +479,13 @@ window.runLab=async data=>{
  metrics.append(readings,audioLabel,soundMode,restore,level,detail)
  const spacing=document.createElement('input'),stanceLabel=document.createElement('label')
  const original=document.createElement('button'),ticks=document.createElement('div')
- spacing.type='range';spacing.min=80;spacing.max=200;spacing.step=5
+ spacing.type='range';spacing.min=50;spacing.max=200;spacing.step=5
  spacing.id='shoeStance';stanceLabel.htmlFor=spacing.id
  spacing.style.cssText=detail.style.cssText
  spacing.setAttribute('aria-label','Standing shoe spacing')
  original.style.cssText=restore.style.cssText;original.textContent='Original'
  ticks.style='display:flex;justify-content:space-between;font-size:11px;color:#efd38d'
- for(const n of [80,120,160,200]){
+ for(const n of [50,100,150,200]){
   const label=document.createElement('span');label.textContent=n+'%';ticks.append(label)
  }
  spacing.oninput=()=>{
@@ -495,7 +495,7 @@ window.runLab=async data=>{
  }
  spacing.onchange=()=>{MH.save('shoeStance',spacing.valueAsNumber);spacing.blur()}
  original.onclick=()=>{spacing.value=100;spacing.oninput();spacing.onchange();original.blur()}
- spacing.value=MH.load('shoeStance',120);spacing.oninput()
+ spacing.value=MH.load('shoeStance',65);spacing.oninput()
  metrics.append(original,stanceLabel,spacing,ticks)
  const stickLabel=document.createElement('label'),stickChoice=document.createElement('select')
  stickLabel.textContent='Joystick '
