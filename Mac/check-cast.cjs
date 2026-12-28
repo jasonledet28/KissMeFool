@@ -208,6 +208,23 @@ for(const group of [['Bea','Kit','Dee','Spritz','Inspector','Graffiti Kid','Cura
 console.log(Object.keys(win.rigMasters).length,'masters. Shared edits, private artwork and separate speech checked.')
 const partsPage=read('Character Parts.html')
 const frame=Function(partsPage.slice(partsPage.indexOf('function frameDrawing('),partsPage.indexOf('function render('))+';return frameDrawing')()
+{
+ const rig=structuredClone(templates[alien]),before=structuredClone(rig)
+ const view=poseLayers(rig.side,'Walk'),sleeve=view.find(l=>l.id==='shoulder_right')
+ const box=frame(sleeve,stock[sleeve.k],null)
+ sleeve.scaleX=2
+ sleeve.scaleY=.75
+ writePose(rig.side,'Walk',view)
+ const saved=JSON.parse(JSON.stringify(rig))
+ const resized=poseLayers(saved.side,'Walk').find(l=>l.id===sleeve.id)
+ const b=frame(resized,stock[resized.k],null)
+ assert.deepEqual([b.x,b.y,b.w,b.h],[box.x*2,box.y*.75,box.w*2,box.h*.75])
+ assert.deepEqual(saved.front,before.front)
+ assert.deepEqual(poseLayers(saved.side,'Rest'),poseLayers(before.side,'Rest'))
+ sleeve.scaleX=sleeve.scaleY=1
+ writePose(rig.side,'Walk',view)
+ assert.deepEqual(rig,before)
+}
 function checkVector(svg,item){
  const png=Buffer.from(item.url.split(',')[1],'base64')
  const w=png.readUInt32BE(16),h=png.readUInt32BE(20)
