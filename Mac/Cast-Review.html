@@ -51,7 +51,7 @@ const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand 
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=531';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=532';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -280,15 +280,16 @@ function progress(){
 // Attach to the native 550 × 720 sheet in quarter-size coordinates.
 // Use the free hand so the character keeps signature accessories.
 const carryPoints={
- hoops:[36,123],pizza:[105,125],mail:[25,130],kid:[110,123],dance:[97,131],ghost:[37,124],
- spritz:[103,127],gus:[18,134],bloom:[22,111],skater:[24,112],king:[106,111],surveyor:[32,122],
- buyer:[105,123],cop:[38,128],artist:[114,127],curator:[32,120],pip:[36,123],nico:[36,123],ace:[36,123],
+ hoops:[39,119],pizza:[105,125],mail:[29,123],kid:[110,123],dance:[97,122],ghost:[37,124],
+ spritz:[98,123],gus:[18,134],bloom:[22,111],skater:[24,112],king:[106,111],surveyor:[32,122],
+ buyer:[105,123],cop:[38,128],artist:[114,127],curator:[37,124],pip:[36,123],nico:[36,123],ace:[36,123],
  mountain:[34,101],curly:[40,129],capbird:[41,114],ballmouse:[117,129],
- r0:[41,129],r1:[36,124],r2:[36,124],r3:[37,123],r4:[38,126],r5:[39,114],r6:[39,126],r7:[39,126],
- r8:[38,124],r9:[38,125],r10:[37,121],r11:[38,124],r12:[39,124],r13:[39,124],r14:[39,124],
- r15:[34,123],r16:[38,122],r17:[103,118],r18:[101,114],r19:[39,124],r20:[34,120],r21:[110,83],
- r22:[37,120],r23:[32,123],r24:[37,118],r25:[29,116],r26:[39,119],r27:[39,120],r28:[38,120],
- r29:[30,116],r30:[42,129],r31:[40,124],r32:[37,119]
+ r0:[41,129],r1:[36,124],r2:[31,120],r3:[37,123],r4:[38,126],r5:[39,114],r6:[39,126],r7:[44,120],
+ r8:[38,124],r9:[38,125],r10:[44,117],r11:[42,114],r12:[42,114],r13:[42,114],r14:[42,114],
+ r15:[37,112],r16:[41,113],r17:[104,125],r18:[101,114],r19:[41,114],r20:[38,119],r21:[110,83],
+ r22:[39,115],r23:[29,139],r24:[37,122],r25:[35,114],r26:[40,112],r27:[42,118],r28:[42,118],
+ r29:[39,110],r30:[42,129],r31:[47,115],r32:[46,112],
+ r35:[117,134],r40:[117,134],r42:[117,134],r43:[117,134]
 }
 const wingHeight=[119,114,122,110,128,110,121,123,110,129,113,111,101,120,110,106,110,125,123,122]
 const holding=$('holding')
@@ -337,7 +338,7 @@ function renderPoses(){
   if(carrying&&id===c.id)pose.insertAdjacentHTML('beforeend',carryArt(c,prop))
   d.append(pose,caption);return d}))
  $('raw').textContent=carrying?'Base PNG':'Full PNG'
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=531'
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=532'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}

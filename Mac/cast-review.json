@@ -6,7 +6,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 21 and white stripes on the shorts."
+    "revision": "Original eyes with longer legs."
   },
   {
     "id": "pizza",
@@ -15,7 +15,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Added ears and a watch that follows the wrist as Sal waves."
+    "revision": "A clean face with the grey shading removed."
   },
   {
     "id": "mail",
@@ -24,7 +24,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "A yellow circle replaces the envelope inside the scalloped stamp."
+    "revision": "Longer legs under the mail uniform."
   },
   {
     "id": "kid",
@@ -33,7 +33,8 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Tucked cap strap, lighter stripes and a little leg showing above the shoes."
+    "revision": "A recurring scratch behind the shorts.",
+    "motion": true
   },
   {
     "id": "dance",
@@ -42,7 +43,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "A smaller loop behind the headphones and wristband."
+    "revision": "Longer legs, an ivory wristband and a white two-beet tee."
   },
   {
     "id": "ghost",
@@ -60,7 +61,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Kept the striped shirt and apron. Adjusted the talking hand."
+    "revision": "Taller can and longer legs."
   },
   {
     "id": "gus",
@@ -69,7 +70,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Wrap Grip now has a thicker thumb and fingertips. It’s available in Hands & Feet for other characters."
+    "revision": "Teal work shirt and a yellow bill."
   },
   {
     "id": "bloom",
@@ -105,7 +106,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Added ears and black dress shoes."
+    "revision": "Black jacket under the safety stripes."
   },
   {
     "id": "buyer",
@@ -141,7 +142,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Plain black beret with a white highlight."
+    "revision": "Larger, upswept glasses."
   },
   {
     "id": "pip",
@@ -238,7 +239,7 @@
     "kind": "rig",
     "i": 2,
     "change": true,
-    "revision": "A monocle and a red parrot perched on the shoulder."
+    "revision": "Bare head, monocle and parrot."
   },
   {
     "id": "r3",
@@ -286,7 +287,7 @@
     "kind": "rig",
     "i": 7,
     "change": true,
-    "revision": "Slower typing dots and screen expressions.",
+    "revision": "A jointed neck and longer legs.",
     "motion": true
   },
   {
@@ -317,7 +318,7 @@
     "kind": "rig",
     "i": 10,
     "change": true,
-    "revision": "A yellow spot around one eye with no outline."
+    "revision": "Visible neck and longer jeans."
   },
   {
     "id": "r11",
@@ -327,7 +328,7 @@
     "kind": "rig",
     "i": 11,
     "change": true,
-    "revision": "A wordless mushroom print. The mouth appears only during speech."
+    "revision": "Longer legs with the original outfit."
   },
   {
     "id": "r12",
@@ -337,7 +338,7 @@
     "kind": "rig",
     "i": 12,
     "change": true,
-    "revision": "Dripping OFF lettering in light blue."
+    "revision": "Longer legs with the original outfit."
   },
   {
     "id": "r13",
@@ -347,7 +348,7 @@
     "kind": "rig",
     "i": 13,
     "change": true,
-    "revision": "White shirt with a gray control panel."
+    "revision": "Longer legs with the original outfit."
   },
   {
     "id": "r14",
@@ -357,7 +358,7 @@
     "kind": "rig",
     "i": 14,
     "change": true,
-    "revision": "Clean neckline above the crowned cloud.",
+    "revision": "Longer legs with the original outfit.",
     "motion": true
   },
   {
@@ -368,7 +369,7 @@
     "kind": "rig",
     "i": 15,
     "change": true,
-    "revision": "Flared jeans with a lower tear and no flap."
+    "revision": "Longer legs with the original outfit."
   },
   {
     "id": "r16",
@@ -378,7 +379,7 @@
     "kind": "rig",
     "i": 16,
     "change": true,
-    "revision": "A pink heart peeks through the ribs."
+    "revision": "Longer legs with the original outfit."
   },
   {
     "id": "r17",
@@ -388,7 +389,7 @@
     "kind": "rig",
     "i": 17,
     "change": true,
-    "revision": "A lighter grey shiner."
+    "revision": "A soft horse puppet sits over the raised hand, with a red cuff and no stick or pony hat."
   },
   {
     "id": "r18",
@@ -409,7 +410,7 @@
     "kind": "rig",
     "i": 19,
     "change": true,
-    "revision": "The yellow patch follows the angle of the strap."
+    "revision": "Longer legs with the original outfit."
   },
   {
     "id": "r20",
@@ -419,7 +420,7 @@
     "kind": "rig",
     "i": 20,
     "change": true,
-    "revision": "Yellow bands on both sleeve cuffs."
+    "revision": "Longer legs under the flower dress."
   },
   {
     "id": "r21",
@@ -439,7 +440,7 @@
     "kind": "rig",
     "i": 22,
     "change": true,
-    "revision": "A dark cap and a lightning bolt on a white tee."
+    "revision": "Longer legs, a white cap with a green brim and a looped lace, and the lightning tee."
   },
   {
     "id": "r23",
@@ -449,7 +450,7 @@
     "kind": "rig",
     "i": 23,
     "change": true,
-    "revision": "Lower petals and extra-long sleeves that cover both hands."
+    "revision": "Oversized white sleeves and one solid flower on the shirt."
   },
   {
     "id": "r24",
@@ -459,7 +460,7 @@
     "kind": "rig",
     "i": 24,
     "change": true,
-    "revision": "A shooting star tee."
+    "revision": "A sunrise eye printed in two inks."
   },
   {
     "id": "r25",
@@ -469,7 +470,7 @@
     "kind": "rig",
     "i": 25,
     "change": true,
-    "revision": "A lower, smoother cloud half full of water and a single flower on the dress."
+    "revision": "A fuller cloud with an unlined water surface and a wave along the white hem."
   },
   {
     "id": "r26",
@@ -479,7 +480,7 @@
     "kind": "rig",
     "i": 26,
     "change": true,
-    "revision": "Yellow fins and a white surf tee."
+    "revision": "Sloped shoulders and longer legs."
   },
   {
     "id": "r27",
@@ -489,7 +490,7 @@
     "kind": "rig",
     "i": 27,
     "change": true,
-    "revision": "A fresh crown of florets and a sprout in the pocket."
+    "revision": "Taller florets with a white shirt, sloping shoulders and longer legs."
   },
   {
     "id": "r28",
@@ -499,7 +500,7 @@
     "kind": "rig",
     "i": 28,
     "change": true,
-    "revision": "A forehead scratch and a sleeveless claw-print tee."
+    "revision": "A visible neck and shoulders behind the tank, with longer legs."
   },
   {
     "id": "r29",
@@ -509,7 +510,7 @@
     "kind": "rig",
     "i": 29,
     "change": true,
-    "revision": "A plain gold ring without an outline, relaxed arms and a long star dress."
+    "revision": "A rounder head, short sleeves and a straighter star dress."
   },
   {
     "id": "r30",
@@ -519,7 +520,7 @@
     "kind": "rig",
     "i": 30,
     "change": true,
-    "revision": "Rising chimney puffs and a thick white zigzag.",
+    "revision": "Sloping shoulders and a blue zigzag on white, with moving smoke.",
     "motion": true
   },
   {
@@ -530,7 +531,7 @@
     "kind": "rig",
     "i": 31,
     "change": true,
-    "revision": "Straight arms resting close to the stitched tee. Still unfinished."
+    "revision": "A taller, narrower stance under the hand silhouette."
   },
   {
     "id": "r32",
@@ -540,7 +541,7 @@
     "kind": "rig",
     "i": 32,
     "change": true,
-    "revision": "A peach tank and baggy jeans."
+    "revision": "Narrower shoulders and longer jeans under the tank."
   },
   {
     "id": "r33",
@@ -564,7 +565,9 @@
     "role": "Mouse crew",
     "section": "Mice",
     "kind": "rig",
-    "i": 35
+    "i": 35,
+    "change": true,
+    "revision": "Round frames with temples and a narrow bridge."
   },
   {
     "id": "r36",
@@ -604,7 +607,9 @@
     "role": "Mouse crew",
     "section": "Mice",
     "kind": "rig",
-    "i": 40
+    "i": 40,
+    "change": true,
+    "revision": "A soft field hat with a pine-green band and a turned brim."
   },
   {
     "id": "r41",
@@ -620,7 +625,9 @@
     "role": "Mouse crew",
     "section": "Mice",
     "kind": "rig",
-    "i": 42
+    "i": 42,
+    "change": true,
+    "revision": "Gold-trimmed padded headphones with a matching headband."
   },
   {
     "id": "r43",
@@ -628,7 +635,9 @@
     "role": "Mouse crew",
     "section": "Mice",
     "kind": "rig",
-    "i": 43
+    "i": 43,
+    "change": true,
+    "revision": "A cream and green letter cap with a striped campus crest tee."
   },
   {
     "id": "r44",
