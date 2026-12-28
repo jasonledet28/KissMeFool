@@ -2368,6 +2368,45 @@ function paintedShoe(n,im){
   g.beginPath();g.ellipse(...patch,0,Math.PI*2);g.fill();
   return c;
 }
+// Cut only the tongue above the foreground collar. Coordinates follow the
+// painted rim in each source frame, before mirroring or rotating the shoe.
+const sockRims={
+ s1_f1:'M85 27 Q114 46 132 24',
+ s1_f2:'M86 26 Q116 43 136 20',
+ s1_f3:'M88 25 Q117 43 139 20',
+ s1_f4:'M89 25 Q118 43 141 20',
+ s3_f5:'M106 19 Q137 36 158 17',
+ s3_f4:'M111 25 Q139 44 160 24',
+ s3_f3:'M124 28 Q150 50 173 29',
+ s3_f2:'M126 33 Q153 54 175 36',
+ s3_f1:'M137 48 Q155 65 170 55',
+ s2_f1:'M101 30 Q122 46 141 28',
+ s2_f2:'M96 27 Q118 44 136 23',
+ s2_f3:'M94 26 Q118 45 138 24',
+ s2_f4:'M98 26 Q121 44 143 22',
+ jump:'M140 55 Q159 72 172 65'
+};
+function sockShoeArt(n,im){
+  if(!sockRims[n])return im;
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+  const g=c.getContext('2d');g.drawImage(im,0,0);
+  const rim=new Path2D(sockRims[n]);
+  g.globalCompositeOperation='destination-out';
+  g.fill(new Path2D(sockRims[n]+' l16 0 v-90 h-76 Z'));
+  g.globalCompositeOperation='source-over';g.strokeStyle='#211911';
+  g.lineWidth=n.startsWith('s1')?5:4;g.lineCap='round';g.stroke(rim);
+  return c;
+}
+const sockTextures=new WeakMap();
+function playerShoeTexture(n,worn){
+  const base=globalThis.LUCKY_LACES?.equipped()&&bowRig[n]?luckyShoe(n):shoeTex(n);
+  if(!worn||!sockRims[n]||!base.image?.width)return base;
+  if(!sockTextures.has(base)){
+    const tex=new THREE.CanvasTexture(sockShoeArt(n,base.image));
+    tex.anisotropy=base.anisotropy;sockTextures.set(base,tex);
+  }
+  return sockTextures.get(base);
+}
 function shoeTex(n){
   let t=SHOE_TEX[n];
   if(!t){const im=new Image();t=SHOE_TEX[n]=new THREE.Texture(im);t.anisotropy=4;im.onload=()=>{
@@ -2387,8 +2426,7 @@ function shoeCard(){
 // a card shows picture n with its pixel (ax,ay) at the group's origin (the contact point); the group turns about that point
 function shoeShow(g,n,ax,ay){
   const M=SHOE_META[n], m=g.userData.card;
-  const lucky=globalThis.LUCKY_LACES?.equipped()&&bowRig[n];
-  m.material.map=lucky?luckyShoe(n):shoeTex(n);m.userData.n=n;
+  m.material.map=playerShoeTexture(n,m.userData.wearingSock);m.userData.n=n;
   m.scale.set(M.w*SHOE_PU,M.h*SHOE_PU,1);
   m.position.set(-ax*SHOE_PU,-(M.h-ay)*SHOE_PU,0);
 }
@@ -8798,7 +8836,12 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   function sockFrame(){
     const on=W.socks&&W.socks!=='none'&&!W.sheet;
     SHOES.forEach((S,j)=>{const m=sockMeshes[j],c=S.card.userData.card,n=c.userData.n,cl=shoeOpenings[n];
-      m.visible=!!(on&&cl&&S.card.visible);if(!m.visible)return;
+      m.visible=!!(on&&cl&&S.card.visible);
+      if(c.userData.wearingSock!==m.visible){
+        c.userData.wearingSock=m.visible;
+        if(cl)c.material.map=playerShoeTexture(n,m.visible);
+      }
+      if(!m.visible)return;
       if(m.userData.style!==W.socks){sockKit.setDesign(m,W.socks);m.userData.style=W.socks}
       const [cx,cy,lean,width]=cl,{w,h}=SHOE_META[n];
       // Seat the ankle (.20 across) under the rim. Scale around the bottom

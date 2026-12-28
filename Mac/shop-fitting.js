@@ -20,7 +20,7 @@ function sockFitting(entries,section,footer){
  const opening=shoeOpenings
  let active=false,ready=false,mode=0,paused=false,raf,clock=0,last
  const loaded=Promise.all([...Object.keys(opening),'shadow'].map(async key=>{
-  const im=new Image();im.src=SHOE_IMG[key];await im.decode();shoes[key]=paintedShoe(key,im)
+  const im=new Image();im.src=SHOE_IMG[key];await im.decode();shoes[key]=sockShoeArt(key,paintedShoe(key,im))
  }))
  function sock(g,style,flex,lean){
   const key=select.value,cloth=sockKit.wrap(key),d=sockKit.designs[key]
