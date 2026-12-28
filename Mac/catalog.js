@@ -48,7 +48,11 @@ function browseCatalog(){
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
  (people?btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
+function castPortrait(row){
+ return isPeople()&&row.meta?.castId&&isOriginal(row.id)
+}
 function catalogArt(row){
+ if(castPortrait(row))return '<img src="Cast/'+esc(row.meta.castId)+'-thumb.png" alt="" loading="lazy">'
  if(isPeople())return '<img data-catalog data-art="'+esc(row.id)+'" alt="" class="'+(['Mice','Bird characters'].includes(row.group)?'smallcast':'')+'">'
  if(row.id==='escape')return '<img alt="" src="data:image/png;base64,'+modelViews.escape[street.tone]+'">'
  return '<img alt="" src="'+streetSrc(streetSpec(row.id)).src+'">'
@@ -83,7 +87,7 @@ function showItem(row){
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
- const sub=people?Object.keys(library.cast[id]).length+' views':subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
+ const sub=people?Object.keys(library.cast[id]).length+' views'+(castPortrait(row)?' · Cast Review portrait':''):subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
  detail.innerHTML='<div class=kicker>'+group+'</div><div class=shelfHero>'+catalogArt(row)+'</div><h2>'+esc(name)+'</h2><small>'+sub+'</small><div class=stack>'+actions+'</div>'
  detail.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
 }

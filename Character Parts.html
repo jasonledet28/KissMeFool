@@ -9,7 +9,20 @@
 <input id=search placeholder="Search characters or parts…" type=search><div class=row><select id=cat aria-label="Part type" class=stretch></select><select id=source aria-label="Library filter"><option selected>Matching</option><option>All art</option><option>Custom</option><option>In use</option></select></div>
 <div class=tabs><button id=swap>Swap selected</button><button id=add>Add layer</button></div><small id=count></small><div id=lib></div><button id=cleanup hidden>Remove unused imports</button><small id=libHelp>Choose art to swap the selected part. Other characters keep their artwork.</small></section>
 <article><div class=row><h2 id=vname></h2><button class=push id=mirror>Mirror</button><button id=copyView>Copy to…</button><button id=reset>Reset view</button></div><div class=tabs id=views></div>
-<div id=stage><canvas width=960 height=960 id=art></canvas><div id=mini><canvas width=84 height=84 id=thumb></canvas><small>Small preview</small></div></div>
+<style>
+#compareDesign{position:absolute;z-index:1;bottom:12px;left:12px;font-size:12px;padding:6px 9px}
+#designDialog{width:min(900px,94vw);background:#fffdf5;color:#252820;border:1px solid #cecabc;border-radius:18px}
+#designDialog::backdrop{background:#142420ae}
+#designDialog header{display:flex;justify-content:space-between;align-items:center}
+#designPair{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px}
+#designPair canvas{position:static;width:100%;height:auto;cursor:auto}
+#referenceCrop{width:76.389%;overflow:hidden;margin:auto}
+#referenceCrop img{display:block;width:300%;max-width:none}
+</style>
+<dialog id=designDialog><header><strong id=designName></strong><button onclick="this.closest('dialog').close()">Close</button></header>
+<div id=designPair><div><div id=referenceCrop><img id=referenceArt alt="Cast Review drawing"></div><b id=referenceTitle></b></div>
+<div><canvas id=liveRig width=960 height=960></canvas><b id=rigTitle></b></div></div></dialog>
+<div id=stage><button hidden id=compareDesign>Compare design</button><canvas width=960 height=960 id=art></canvas><div id=mini><canvas width=84 height=84 id=thumb></canvas><small>Small preview</small></div></div>
 <div class=row><button id=moveMode class=on>Move</button><button id=pivot>Edit pivot</button><button id=guides class=on>Guides</button><label>Zoom</label><input id=zoom type=range min=50 max=200 value=100><button id=fit>1×</button><span id=status class=push></span></div>
 <div id=player><div class=row><button id=play class=gold>▶ Play</button><select id=motion><option>Walk</option><option>Idle</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option></select><select id=fps><option>8 fps</option><option selected>12 fps</option><option>24 fps</option><option>60 fps</option></select><label>Speed</label><input id=speed type=range min=25 max=200 value=100 class=stretch><button id=rest>Rest</button></div><input id=timeline type=range min=0 max=1000 value=0></div>
 <footer><small>Transparent export</small><button class=push id=png>Pose PNG</button><button id=sheet>12-frame strip</button><button id=recipe>Character file</button></footer></article>
@@ -63,7 +76,16 @@ function upgradeParts(S){
  // Leave custom layer arrangements and artwork alone.
  for(const revision of previousInkViews)for(const [name,views] of Object.entries(revision)){
   for(const [view,prior] of Object.entries(views)){
-   if(JSON.stringify(S.cast[name]?.[view])===JSON.stringify(prior)&&!prior.some(l=>S.custom[l.k]))S.cast[name][view]=structuredClone(templates[name][view])
+   const saved=S.cast[name]?.[view]
+   if(!saved||saved.length!==prior.length||prior.some(l=>S.custom[l.k]))continue
+   if(JSON.stringify(saved.map(({order,...layer})=>layer))!==JSON.stringify(prior))continue
+   const fresh=structuredClone(templates[name][view])
+   // Keep action-specific stacking by joint ID when upgrading stock drawings.
+   for(const layer of fresh){
+    const order=saved.find(l=>l.id===layer.id)?.order
+    if(order)layer.order=structuredClone(order)
+   }
+   S.cast[name][view]=fresh
   }
  }
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
@@ -179,7 +201,39 @@ $('expression').onchange=()=>{
  if($('expression').value!=='Rest')$('motion').value=$('expression').value
  refresh()
 }
-function draw(){render(ctx,t,true);render($('thumb').getContext('2d'),t)}
+$('compareDesign').onclick=()=>{
+ const id=castIndex[S.name]?.castId
+ if(!id)return
+ stop()
+ const talk=$('expression').value==='Talk'
+ $('designName').textContent=castIndex[S.name].label||S.name.replace(/ · Ink$/,'')
+ $('referenceTitle').textContent='Cast Review · '+(/^b[0-9]+$/.test(id)?(talk?'Front':'Profile'):(talk?'Talk':'Rest'))
+ $('rigTitle').textContent='Editable rig · '+$('vname').textContent+' · '+$('expression').value
+ const ref=$('referenceArt')
+ ref.style.transform='translateX(-'+(talk?2:1)*100/3+'%)'
+ ref.onerror=()=>{ref.onerror=null;ref.src='Mac/Cast/'+id+'.png'}
+ ref.src='Cast/'+id+'.png'
+ $('designDialog').showModal()
+ draw()
+}
+function compareRig(){
+ const c=$('liveRig').getContext('2d')
+ render(c,null)
+ // Fit the visible ink to the same 630 / 720 height and baseline as Cast Review.
+ const size=c.canvas.width,pixels=c.getImageData(0,0,size,size).data
+ let left=size,right=0,top=size,bottom=0
+ for(let i=3;i<pixels.length;i+=4)if(pixels[i]>30){
+  const pos=i>>2,x=pos%size,y=Math.floor(pos/size)
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+ }
+ if(bottom<=top)return
+ const w=right-left+1,h=bottom-top+1,scale=size*Math.min(.875/h,.96/w)
+ c.resetTransform()
+ c.globalCompositeOperation='copy'
+ c.drawImage(c.canvas,left,top,w,h,(size-w*scale)/2,size*673/720-h*scale,w*scale,h*scale)
+ c.globalCompositeOperation='source-over'
+}
+function draw(){if($('designDialog').open)compareRig();render(ctx,t,true);render($('thumb').getContext('2d'),t)}
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
 function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps%1;$('timeline').value=t*1000;draw();requestAnimationFrame(tick)}
 function selectMotion(){if($('expression').value!==$('motion').value){$('expression').value=$('motion').value;refresh()}}
@@ -282,7 +336,7 @@ function viewButton(v,i){
  }
  return b
 }
-function refresh(){stop();const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
+function refresh(){stop();$('compareDesign').hidden=!castIndex[S.name]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
 $('views').replaceChildren(...dirs.map(viewButton));showPartActions()
 let a=selected();if(!a)adding=true
 $('layers').replaceChildren(...stack().reverse().map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=frameDrawing(l,asset(l.k),null,$('expression').value==='Talk').url;b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
@@ -368,5 +422,5 @@ function init(){
  if(name&&S.cast[ink]){S.name=ink;S.view='side';choose()}
  sourceForCast();refresh();$('lib').scrollTop=0}
 </script><script src="Mac/part-art.js"></script><script>
-try{let req=indexedDB.open('ScribbleParts1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=init;req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onerror=init;r.onsuccess=()=>{if(r.result){S=r.result;choose()}init()}}}catch{init()}
+try{let req=indexedDB.open('ScribbleParts1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=init;req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onerror=init;r.onsuccess=()=>{if(r.result)S=r.result;init()}}}catch{init()}
 </script></html>

@@ -46,8 +46,8 @@ for(const [resident,name] of residents.names.entries()){
 }
 assert.deepEqual(groups,new Set(['mice','people','characters']))
 for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(i,n)))
-const {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,retiredParts,originalParts,upgradeParts,castChoices,distinctDrawings,previousInkViews}')()
+const {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
+ ';return {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,castChoices,distinctDrawings,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock)))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
@@ -97,6 +97,25 @@ const roster=require('./cast-review.json').filter(c=>!c.aliasOf&&c.kind!=='reade
 const labels={mountain:'Mountain',b0:'Crown Goose'}
 const expected=roster.map(c=>(labels[c.id]||c.name)+' · Ink')
 assert.deepEqual(new Set(castChoices(state)),new Set(expected))
+for(const [i,c] of roster.entries()){
+ assert.equal(castIndex[expected[i]].castId,c.id)
+ assert(fs.existsSync(__dirname+'/Cast/'+c.id+'.png'))
+}
+const oldViews=structuredClone(previousInkViews[4])
+for(const [name,views] of Object.entries(oldViews))for(const ls of Object.values(views))
+ assert(ls.every(l=>stock[l.k]||retiredParts[l.k]),name+' missing an earlier drawing')
+const jo='Jo · Ink'
+oldViews[jo].front.forEach((l,i,ls)=>l.order={Talk:ls.length-i-1})
+const order=Object.fromEntries(oldViews[jo].front.map(l=>[l.id,l.order.Talk]))
+upgradeParts({cast:oldViews,custom:{},mouseNoseVersion:1})
+for(const l of oldViews[jo].front){
+ assert.equal(l.order.Talk,order[l.id])
+ delete l.order
+}
+for(const [name,views] of Object.entries(previousInkViews[4]))for(const view of Object.keys(views))
+ assert.deepEqual(oldViews[name][view],templates[name][view])
+assert(templates[jo].front.findIndex(l=>l.id==='hand_right')>templates[jo].front.findIndex(l=>l.id==='body'))
+console.log('Cast Review links, 548 migration, pose order and Jo hip hand passed.')
 const updated=previousInkViews[3]
 let layersChecked=0,speaking=0
 for(const name of expected){
@@ -115,6 +134,10 @@ for(const name of expected){
    assert(a&&[l.x,l.y,l.w,l.h,l.px,l.py].every(Number.isFinite),name)
    if(a.talk)assert([a.talk.dx,a.talk.dy,a.talk.w,a.talk.h].every(Number.isFinite)&&a.talk.url.startsWith('data:image/png;base64,'))
    layersChecked++
+  }
+  if(castIndex[name].castId==='r62'){
+   assert(!ls.some(l=>l.kind==='hand'||l.kind==='arm'||l.kind==='head'))
+   assert(!ls.some(l=>l.id==='nose'&&stock[l.k].talk))
   }
   if(name==='Alien · Ink')assert(byId.has('saucer')&&byId.has('rim')&&ls.every(l=>l.hover))
  }

@@ -61,8 +61,8 @@ const summitClouds=[
  P('M-14 4 Q-19 -1 -12 -4 Q-11 -9 -5 -7 C-1 -14 8 -11 8 -5 Q15 -6 14 0 Q18 5 9 5 L-4 4 Q-11 6 -14 4Z',2.55,white)+P('M5 2l5 -1',1.1)
 ]
 const summitPine=P('M0 1 Q-1 -10 0 -24 M-3 -1l4 -2',2.9)+
- P('M0 -32 L-5 -23 -2 -24 -9 -16 -5 -17 -12 -8 -5 -10 -7 -7 1 -9 10 -7 6 -12 10 -11 4 -19 7 -18 2 -25 4 -24Z',2.55,white)+
- P('M-3 -22 L1 -25 -4 -18 3 -21 -6 -14 4 -17 -6 -11 4 -14 -1 -11 M3 -11l3 1',1.4)
+ P('M0 -32 L-5 -23 -2 -24 -9 -16 -5 -17 -12 -8 -5 -10 -7 -7 1 -9 10 -7 6 -12 10 -11 4 -19 7 -18 2 -25 4 -24Z',2.55,'#89b361')+
+ P('M-3 -22 L1 -25 -4 -18 3 -21 -6 -14 4 -17 -6 -11 4 -14 -1 -11 M3 -11l3 1',1.55,'none','#40623e')
 // B+ ink. Work on the posed cast layers, before vehicle art, guides and FX.
 // Bake the extra outside weight into filled contours so the editor can still
 // split a drawing into independent layers without adding a halo to every frame.
@@ -337,7 +337,7 @@ if(ghost){
 if(bird){
  let body=P('M-21 -93C-19 -107 -39 -114 -34 -138 Q-28 -159 2 -159 C35 -158 39 -130 26 -109 Q17 -95 31 -71 C60 -22 40 -2 6 -1 C-36 2 -53 -24 -39 -53 Q-26 -80 -21 -93Z',5,white)
  part('body','body',G(body,0,0,0,pr?.85:1,compress),x,y,'',rot)
- if(!back)local('bill','mark',v===0?P('M-7 -2L6 -3L0 9Z',3.5,white):P('M-2 -8L'+(talk?20:17)+' 0L-4 '+(talk?10+tw*6:7)+'Z',4,white),v===0?0:pr?26:31,-121)
+ if(!back)local('bill','mark',v===0?P(talk?'M-7 0Q0 18 8 0Z':'M-7 0Q0 10 8 0Z',2.6,'#d97b45')+P('M-10 0Q-1 -10 10 -1Q3 5 -10 0Z',2.6,'#ffc34b'):P('M-2 -8L'+(talk?20:17)+' 0L-4 '+(talk?10+tw*6:7)+'Z',4,'#ffc34b'),v===0?0:pr?26:31,-121)
  for(let j of (diag||pr?[-1]:[-1,1]))local('wing_'+(j<0?'left':'right'),'wing',G(P('M0 0Q4 24 23 30',5),0,0,0,j,1),pr?5:j*19,-60,wave?j*(82*greet+25*wag):walk||dance?j*10*s:0)
  let cap=P('M-33 0Q-34 -43 1 -44Q35 -44 33 0Z',4.3,blue)+E(0,-45,4,3,blue,3)+P('M-2 -43 Q8 -33 6 -3',3)
  if(!back||v===3)cap+=P(v===0?'M-45 2 Q-47 -11 45 -3 Q57 5 35 4 Q0 0 -42 6Z':'M-33 -2 Q85 -17 60 -4 Q54 0 -30 4Z',4,blue)
@@ -410,7 +410,7 @@ if(tv){
  let sign=back?-1:1
  let body=P(pr?'M-59 -77 Q-56 -104 48 -105 Q58 -105 57 -93 L58 -7 Q58 0 47 0 Q-61 -2 -59 -33Z':'M-60 -82 Q-60 -101 -40 -102 Q2 -106 46 -104 Q60 -103 61 -87 L61 -15 Q62 0 45 0 Q-13 3 -49 -2 Q-60 -3 -60 -21Z',5,white)
  if(diag)body+=G(P('M-18 -102 Q-31 -97 -30 -81L-30 -19 Q-30 -2 -17 0',4),0,0,0,sign,1)
- body+=G(P('M-53 -70 Q-69 -72 -69 -64 L-69 -39 Q-69 -31 -53 -34Z',4,white),0,0,0,pr?-1:diag?sign:-1,1)
+ body+=G(P('M-61 -48C-84 -46 -65 -7 -92 -13Q-103 -16 -98 -34',4)+G(P('M-7 -14H8V-6Q8 3 0 3Q-8 3 -7 -6Z',2,black)+P('M-4 -14V-22M4 -14V-22',3),-98,-34,19),0,0,0,pr?-1:diag?sign:-1,1)
  if(v<2)body+=G(P('M-43 -86Q-49 -86 -49 -76L-48 -33 Q-48 -24 -40 -24 L38 -25Q48 -25 48 -34L48 -78Q48 -87 37 -87Z',4.4,white)+P('M0 -20L-6 -11H0L-2 -4L7 -14H2L5 -20Z',2.5,gold),diag?15:0,0,0,diag?.72:1,1)
  if(back)body+=G(P('M-13 -73H13 M-13 -63H13 M-13 -53H13',4),diag?-15:0,0)
  part('body','body',body,x,y,'',rot)

@@ -42,15 +42,24 @@ const residents=(()=>{
   switch(n){
    case 0:shirt=stroke('M-12 -48L-9 -26H9L13 -48M-10 -26L-13 -9M10 -26L14 -9')+dot(-9,-27,2)+dot(9,-27,2);break
    case 1:hat=flower;shirt=G(flower,13,-10,0,.68);break
-   case 2:face=spec;shirt=path('M-11 -33L0 -29L11 -33V-19L0 -15L-11 -19Z')+stroke('M0 -29V-15');break
+   case 2:face=pr?spec:G(E(-8,1,7,9,'none',2.3)+E(8,1,7,9,'none',2.3)+P('M-1 0Q0 -1 1 0M-15 -2L-29 -7M15 -2L29 -7',2.3),v===1?10:0,0,0,v===1?.82:1,1);shirt=path('M-11 -33L0 -29L11 -33V-19L0 -15L-11 -19Z')+stroke('M0 -29V-15');break
    case 3:hat=E(0,-3,35,36,c,4)+E(3,2,29,28,white,3);shirt=stroke('M-5 -46V-29M6 -46V-32');break
    case 4:hat=path('M-19 -21L-23 -43L-9 -34L0 -49L9 -34L22 -43L18 -21Z',gold)+dot(0,-32,3,c);break
    case 5:case 26:hat=toque;shirt=n===5?dot(0,-24,3)+dot(0,-14,3):path('M-9 -27H9L6 -15H-6Z')+E(0,-29,10,5,white,2);break
    case 6:shirt=stroke('M-3 -23V-34L9 -37V-25')+dot(-6,-22,3)+dot(6,-24,3);break
-   case 7:case 27:hat=path('M-20 -26L-13 -43L12 -44L21 -26Z',c)+E(0,-24,34,5,white,3)+(n===27?pin(dot(0,0,4,gold)):stroke('M-12 -34H14'));break
+   case 7:hat=G(path('M-23 -20L-20 -39Q-18 -45 -11 -42Q-1 -39 11 -43Q19 -45 20 -38L24 -21Z','#dba85b',2.6)+path('M-22 -30Q0 -27 22 -30L23 -23Q0 -19 -23 -23Z','#315f53',1.7)+path('M-36 -22Q-19 -27 18 -25Q37 -26 37 -21Q22 -15 -2 -17Q-32 -16 -36 -22Z','#e9be72',2.7)+P('M-14 -38l-2 5',1.3),0,0,-5);break
+   case 27:hat=path('M-20 -26L-13 -43L12 -44L21 -26Z',c)+E(0,-24,34,5,white,3)+(n===27?pin(dot(0,0,4,gold)):stroke('M-12 -34H14'));break
    case 8:break
-   case 9:hat=headphones;shirt=dot(0,-25,9,black)+dot(0,-25,3);break
-   case 10:hat=cap+brim;shirt=stroke('M-7 -40L1 -31L8 -40M1 -31V-14');break
+   case 9:{
+   const arc=pr?'M-22 -5C-29 -52 16 -54 25 -21':'M-31 -5C-37 -63 37 -63 31 -5'
+   const pad=path('M-7 -13V13C12 14 12 -14 -7 -13Z',c,3)
+   hat=P(arc,5.6,'none','#141312')+G(pad,pr?-22:-30,-4,180)+(pr?'':G(pad,30,-4,0))
+   }shirt=dot(0,-25,9,black)+dot(0,-25,3);break
+   case 10:{
+    const pine='#235342'
+    hat=G(path('M-23 -17C-25 -47 22 -52 24 -19Z',white,2.8)+P('M-4 -40Q-13 -35 -12 -19',1.5)+path('M-23 -19Q15 -25 34 -19Q43 -12 16 -14L-22 -15Z',pine,2.4)+P('M1 -34L-2 -25H9M7 -34L6 -29H12',2.5,'none',pine),-1,0,-4)
+    shirt=P('M-19 -15H19M-18 -27H18',3,'none',white)+G(path('M-9 -8H9V4Q1 14 -9 4Z',black,1.6)+P('M-5 3L0 -5L5 3Z',1,white,white),1,-24)
+    break}
    case 11:face=spec;shirt=path('M-11 -37L0 -32L11 -37V-24L0 -30L-11 -24Z',black);break
    case 12:hat=band+dot(4,-26,9)+dot(4,-26,2,black);shirt=cross;shirt=G(shirt,0,-25);break
    case 13:hat=path('M-15 -22L-21 -39Q0 -47 20 -39L15 -22Z')+pin(cross);break
@@ -65,7 +74,10 @@ const residents=(()=>{
    case 23:hat=cap+E(0,-21,34,5,gold,3)+flower;break
    case 24:hat=band+brim;shirt=path('M-13 -32H13V-17H-13Z')+stroke('M-13 -32L0 -23L13 -32');break
    case 25:hat=path('M-17 -23V-49H17V-23Z',c)+band+E(0,-54,5,9,gold,2.8);break
-   case 28:hat=E(0,-6,43,43,'none',3)+headphones+P('M-30 -24l7 -8',3);break
+   case 28:
+    hat=E(0,-30,61,59,'none',4)+P('M-50 -54Q-43 -70 -26 -78M-20 -80L-16 -81',3.5,'none','#80bad5')+
+      path('M-25 24Q0 32 25 24L28 33Q0 41 -28 33Z',white,3.5)+P('M-20 29Q-12 32 0 32',1.8)+E(17,30,2.4,2.4,c)
+    break
    case 29:hat=path('M-34 12Q-45 -39 -4 -40Q36 -43 33 6L29 21L21 15L14 24L7 18L1 26L-8 20L-18 25L-25 18L-33 22Z');break
   }
   return {hat:G(hat,pr?5:0,0,0,pr?.88:1,1)+(back?'':face),shirt:back?'':G(shirt,pr?10:v===1?5:0,0,0,pr?.48:1,1),color:c,jersey:n===8}

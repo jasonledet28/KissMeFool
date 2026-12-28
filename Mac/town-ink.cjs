@@ -108,7 +108,7 @@ function townA(i,talk){
   const palm=tr(29,-99,105,-1,1,castArt.svg('Hands/Open'))
   const pet=e(-12,0,8,6,frog,2.6)+e(12,0,8,6,frog,2.6)+path('M-14 -7C-21 -23 20 -25 14 -7Q14 6 1 5Q-11 6 -14 -7Z',frog,2.8)
    +e(-10,-15,6,7,w,2.5)+e(10,-15,6,7,w,2.5)+e(-9,-14,2.5)+e(11,-14,2.5)+l('M-8 -6Q0 -2 8 -6M-6 0L-7 5L-10 6M6 0L7 5L10 6',2)
-  front=armLine('M49 -121Q64 -86 54 -92L29 -99')+move(52,-104,pet)+armLine('M55 -92L29 -99')+palm
+  front=move(52,-104,pet)
  }
  break
  case 6:
@@ -152,8 +152,7 @@ function townA(i,talk){
    +cloth('wrap','M-39 -103Q0 -96 39 -103L42 -85Q0 -78 -42 -85Z')
    +cloth('sleeves','M-6 -92Q-24 -81 -29 -57L-15 -52Q-9 -71 1 -77L12 -47L28 -52Q21 -76 7 -92Z')
    +l('M-26 -65L-12 -60M10 -55L25 -60',2.7)
-   +path('M-10 -95Q4 -104 11 -96L7 -81Q-3 -77 -11 -86Z','#ffce39',3.5)+l('M-7 -88L5 -96',4,'#db9f32')+
-   (talk?[-1]:[-1,1]).map(side=>tr(0,0,0,side,1,armLine('M43 -110L44 -84')+tr(44,-84,-2,-1,1,castArt.svg('Hands/Open')))).join('')
+   +path('M-10 -95Q4 -104 11 -96L7 -81Q-3 -77 -11 -86Z','#ffce39',3.5)+l('M-7 -88L5 -96',4,'#db9f32')
  }
  break
  case 11:
@@ -243,8 +242,16 @@ function townB(i,talk){
   head=g(0,0,head,0,1.25)
   break
  }
- if(i===20)detail=flower(0,-97,1.05,k,2,w)
- return {head,shirt,detail,angle:tilt,front,over,saucer,rim}
+ let top,pants
+ if(i===15){
+  top=p('M-20 -152Q-32 -140 -48 -60Q0 -52 48 -60Q31 -140 20 -152Z',shirt,4)+l('M-45 -69Q0 -62 45 -69',2)+l('M-33 -75l3 -7m2 7l2 -4',1.6)
+  detail=flower(0,-102,1.05,'#ebaaa6',0);pants=''
+ }
+ if(i===20){
+  top=g(0,-23,p('M-20 -152Q-35 -130 -51 -33C-16 -22 14 -41 51 -33Q35 -130 20 -152Z',shirt,4)+l('M-46 -42C-15 -31 14 -50 46 -42',2)+l('M-36 -49l3 -7m2 7l2 -4',1.6))
+  detail=flower(0,-118,1.05,k,2,w);pants=''
+ }
+ return {head,shirt,detail,angle:tilt,front,over,saucer,rim,top,pants,under,trim}
 }
 function lateHead(i,talk){
  const gold='#efb842',red='#cf5942',green='#8cb669',navy='#354e79',blue='#b3def2'
@@ -314,6 +321,9 @@ function late(i,talk){
  const shirt=({23:W,25:W,27:W,28:K,30:W,32:'#efa16c'})[i]||W
  const fine=d=>line(d,'none',1.9)
  const pair=f=>[-1,1].map(s=>tr(0,0,0,s,1,f(s))).join('')
+ const pants=sweater?line('M-27 -94L-31 -64Q-18 -61 -5 -63L0 -73L5 -63Q20 -61 31 -64L27 -94Z',K,4):i===28?line('M-26 -94L-31 -64Q-17 -61 -4 -63L0 -73L4 -63Q19 -60 31 -64L26 -94Z',denim,4):i===24?line('M-35 -95L-40 -61L-34 -64L-31 -58L-22 -62L-15 -58L-10 -63L-5 -60L0 -72L5 -61L12 -64L18 -59L25 -62L31 -57L36 -63L40 -61L35 -95Z',K,3)+fine('M-33 -62q-5 7 -1 12M-16 -60l-2 5M30 -60q7 8 0 13M36 -62l3 7'):i===32?line('M-34 -96Q-44 -77 -39 -54L-43 -30L-39 -23Q-23 -19 -5 -23L0 -64L5 -23Q25 -19 41 -24L39 -32Q46 -65 34 -96Z',denim,4)+fine('M-40 -30Q-22 -26 -6 -29M6 -29Q23 -26 39 -31M-21 -83Q-24 -70 -39 -70M23 -83Q26 -71 38 -71M0 -66V-82M-38 -48l9 5M40 -39l-7 3'):line('M-35 -95L-39 -64Q-23 -61 -5 -63L0 -73L5 -63Q26 -60 39 -64L35 -95Z',i===28?denim:K,4)
+ const top=i===24?line('M-30 -151L-39 -87Q0 -82 39 -87L30 -151L25 -171Q0 -179 -25 -171Z',W,0)+line('M-30 -151L-39 -87Q0 -82 39 -87L30 -151M-24 -170Q0 -179 24 -170','none',3.7):i===27?line('M-30 -128L-39 -87Q0 -82 39 -87L30 -128L25 -150Q0 -123 -25 -150Z',W,0)+line('M-30 -130L-39 -87Q0 -82 39 -87L30 -130M-26 -148Q0 -121 26 -148','none',3.7):i===22?line('M-30 -130L-38 -75Q0 -69 38 -75L30 -130L25 -149Q0 -158 -25 -149Z',W,0)+line('M-30 -130L-38 -75Q0 -69 38 -75L30 -130M-26 -148Q0 -159 26 -148','none',3.7):sweater?line('M-21 -148Q-29 -121 -29 -91Q0 -86 29 -91Q29 -121 21 -148Z',W,0)+line('M-25 -121Q-29 -110 -30 -91M25 -121Q29 -110 30 -91','none',3.5):i===29?line('M-20 -150Q-38 -135 -39 -77Q0 -71 39 -77Q38 -135 20 -150Z',W,4)+fine('M-38 -84Q0 -78 38 -84M-29 -92l2 -6M27 -96l2 4'):tank?line(i===28?'M-25 -143Q-21 -149 -16 -148Q0 -141 16 -148Q22 -149 25 -143Q21 -134 25 -123L30 -87Q1 -83 -30 -87L-25 -123Q-21 -134 -25 -143Z':'M-24 -151Q0 -134 24 -151Q20 -130 31 -124L39 -87Q0 -82 -39 -87L-31 -124Q-20 -130 -24 -151Z',shirt,3.7):dress?line('M-20 -151Q-32 -133 -48 -61Q0 -52 48 -61Q32 -133 20 -151Z',shirt,4)+fine('M-44 -69Q0 -61 44 -69'):
+ line('M-30 -128L-39 -87Q-4 -82 39 -87L30 -128L25 -150Q0 -158 -25 -150Z',shirt,0)+line('M-30 -130L-39 -87Q-4 -82 39 -87L30 -130M-26 -148Q0 -159 26 -148','none',3.7)
  const star='M0 -17L5 -6L18 -5L7 3L11 17L0 11L-12 17L-9 4L-18 -5L-5 -7Z';let print=''
  if(i===22)print=tr(0,-110,-8,1,1,oval(0,0,22,22,'#ef9849',0)+line('M-25 5L-7 -14L1 -5L8 -12L25 5Z','#205947',0)+line('M-12 -9L-7 -14L-1 -7L-6 -9L-8 -6Z',W,0)+fine('M-17 10H8M-6 15H12'))
  if(i===25)print=tr(0,-102,20,2.1,2.1,line('M0 -8C-1 -4 -5 0 -5 3C-5 9 5 9 5 3Q5 0 0 -8Z','#76b9dc',0))
@@ -323,7 +333,9 @@ function late(i,talk){
  if(i===28)print=tr(-1,-112,-9,.84,.84,line('M-20 -8L-8 -16L-5 -11L-10 -5L-7 6L-12 14L-15 3ZM-5 -4L6 -16L10 -11L5 -4L9 6L3 16L0 4ZM10 -5L19 -14L23 -9L17 -3L21 4L15 14Z',gold,0))
  if(i===29)print=tr(0,-114,0,1,1,line(star,K,1))
  if(sweater)print=line('M-30 -94Q0 -90 30 -94V-81Q0 -77 -30 -81Z',shirt,3)+Array.from({length:7},(_,j)=>tr(j*8-24,0,0,1,1,fine('M0 -92V-81'))).join('')+line('M-25 -151Q0 -155 25 -151Q19 -126 0 -127Q-19 -127 -25 -151Z',W,3)+fine('M-18 -136l5 -12M-10 -130l3 -18M0 -128v-20M10 -130l-3 -18M18 -136l-5 -12')
- return {head:lateHead(i,talk),shirt,detail:print,angle:talk?(sweater?0:i===26?10:i===28?-11:i===31?5:-4):0}
+ const seam=i===28?"":i===24?fine('M-34 -92Q0 -88 34 -92M-16 -169Q0 -152 16 -169'):i===27?fine('M-34 -92Q0 -88 34 -92'):i===22?fine('M-36 -81Q0 -75 36 -81M-16 -148Q0 -131 16 -148'):i===31?'<g stroke-dasharray="3 4">'+fine('M-34 -92Q0 -88 34 -92M-16 -148Q0 -131 16 -148')+'</g>':dress||sweater?'':line(i===28?'M-34 -92Q0 -88 34 -92M-17 -135Q0 -125 17 -135M-20 -139Q-20 -125 -27 -120M20 -139Q20 -125 27 -120':'M-34 -92Q0 -88 34 -92M-16 -148Q0 -131 16 -148'+(tank?'M-19 -147Q-14 -128 -27 -120M19 -147Q14 -128 27 -120':''),'none',1.9,i===28?W:K)
+ const neck=i===28?line('M-10 -181V-151Q-18 -151 -22 -145L-18 -123H18L22 -145Q18 -151 10 -151V-181Z',W,3.8):''
+ return {top:neck+top+seam+(sweater?print:''),pants:dress?'':pants,head:lateHead(i,talk),shirt,detail:sweater?'':print,angle:talk?(sweater?0:i===26?10:i===28?-11:i===31?5:-4):0}
 }
 function curly(id,talk){
  const gold='#ffc43b',red='#de6544',sea='#73b7ab',dark='#314852'

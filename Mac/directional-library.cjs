@@ -19,8 +19,10 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
  index['Crown Goose · Ink'].label='Pigeon'
  index['Mountain · Ink'].label='Mountain Guy'
  for(const c of roster){
-  if(c.aliasOf||c.kind==='reader'||c.kind==='bird')continue
-  const name=(c.id==='mountain'?'Mountain':c.name)+' · Ink'
+  if(c.aliasOf||c.kind==='reader')continue
+  const name=({mountain:'Mountain',b0:'Crown Goose'}[c.id]||c.name)+' · Ink'
+  if(index[name])index[name].castId=c.id
+  if(c.kind==='bird')continue
   const isCourt=['hoops','pip','nico','ace'].includes(c.id)
   const draw=isCourt?court:town.supports(c.id)?town:c.kind==='actor'&&c.id!=='ghost'?require('./story-poses.cjs'):null
   if(!draw)continue

@@ -70,29 +70,31 @@ module.exports = function courtPose(id, dir, talk, {G,P,E,shoe,palmPath,palmFold
  const tank='<g transform="translate(0 '+bob+') skewX('+(-Math.atan(lean/146)*180/Math.PI)+')">'+G(shirt,0,0,0,jerseyWidth,1)+'</g>'
  add('body','body','',0,bob-75,G(shorts,kneel*.5,bob,0,jerseyWidth,1)+(back?neck+tank:tank+neck))
  for(const s of (ace&&!f?[-1,1]:[-near,near]))if(!before.includes(s))arm(s)
+ // Jo's elbow goes behind the jersey but the palm rests on its front.
+ if(!index&&v===0)parts.push(...parts.splice(parts.findIndex(a=>a.id==='hand_right'),1))
  let head=''
- if(!f&&!back)head=P('M-47 -10C-70 -11 -68 15 -48 14Q-42 43 -10 48Q35 55 48 15C69 17 69 -11 47 -9L38 -44H-39Z',4.1,paper)
+ if(!f&&!back)head=P('M-47 -10C-70 -11 -68 15 -48 14Q-42 43 -10 48Q35 55 48 15C69 17 69 -11 47 -9L38 -44H-39Z',5.5,paper)
  else {
   head=P(profile?'M-51 -22Q-55 32 -12 45Q38 56 48 25Q56 -5 42 -35Z':'M-48 -23C-58 18 -38 47 -6 49Q48 55 51 0L43 -33Z',4.1,paper)
   if(!back)head+=G(P('M8 -9C-15 -15 -15 17 7 14',4,paper),profile?-12:-43,0)
   if(back)head+=P('M-50 -18Q-59 31 -27 39Q-10 54 6 43Q35 48 46 21L50 -26Z',3,ink)
  }
  head+=P('M-50 -18Q-69 -22 -58 -40Q-69 -58 -47 -62Q-48 -84 -26 -78Q-17 -98 1 -85Q19 -99 28 -77Q51 -83 49 -62Q69 -56 59 -39Q71 -22 49 -14Q22 -22 -50 -18Z',3.6,ink)
- head+=P('M-55 -36Q-2 -45 54 -34L54 -17Q-8 -26 -54 -16Z',3.3,paper)+P('M-52 -28Q-3 -36 52 -26',1.6)
+ head+=P('M-55 -36Q-2 -45 54 -34L54 -17Q-8 -26 -54 -16Z',4.4,paper)+P('M-52 -28Q-3 -36 52 -26',2.5)
  if(!back&&(!profile||sign<0)){
   const patch=G(P('M-10 -9L9 -7L8 12L-11 10Z',2.25,trim)+P('M-7 2L-3 5L5 -2',2),0,0,0,sign,1)
   head+=G(patch,profile?40:f?(sign>0?44:1):30,-29,0,f&&sign>0?.73:1,1)
  }
- head+=P('M-52 -49Q-50 -59 -39 -56M-33 -65Q-27 -78 -16 -70M-5 -73Q9 -82 16 -69M24 -62Q36 -67 39 -57',1.8,'none','#65574a')
+ head+=P('M-52 -49Q-50 -59 -39 -56M-33 -65Q-27 -78 -16 -70M-5 -73Q9 -82 16 -69M24 -62Q36 -67 39 -57',2.8,'none','#65574a')
  if(back||profile)head+=G(P('M0 0Q-26 2 -38 17L-20 17L-22 34Q-2 25 0 0Z',3,paper)+P('M-7 -4L6 -6L9 8L-5 10Z',2.8,trim),profile?-48:f?-40:-7,-29)
  if(!back){
   head+=P(profile?'M-48 -16Q-45 16 -32 9Q-22 11 -20 -11Q-10 2 -3 -15Q18 -3 30 -14L45 -17Z':'M-49 -16Q-43 1 -34 -11Q-23 -5 -14 -18Q-3 -5 7 -17Q21 -4 32 -15Q44 -3 48 -17Z',2.3,ink)
   for(const s of profile?[-1]:[-1,1]){
    const eye=profile?33:f?19+s*15:s*17
-   head+=E(eye,5,4.8,7.9,ink)
+   head+=E(eye,5,5,8,ink)
    if(!(f&&s===1))for(const [x,y] of [[28,17],[35,14],[33,21]])head+=E((profile?48:f?20:0)+s*x,y,1.5,1.6,ink)
   }
-  head+=G(talk?P('M-9 25Q-1 31 13 22Q3 36 -9 25Z',2.25,ink):P('M-4 26Q2 27 12 24',2.3),profile?36:f?18:0,0,0,profile?.65:1,1)
+  head+=G(talk?P('M-9 25Q-1 31 13 22Q3 36 -9 25Z',3,ink):P('M-4 26Q2 27 12 24',3.6),profile?36:f?18:0,0,0,profile?.65:1,1)
  }
  const tilt=[talk?-2:1,pip?-6:0,talk?7:10,talk?-9:-2][index]*(back?-1:1)
  add('head','head','body',hx,hy+40,G(head,hx,hy,tilt,sign*[1.015,.97,1.03,.96][index],1))

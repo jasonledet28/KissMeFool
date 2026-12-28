@@ -72,6 +72,7 @@ try{
    let k=prev&&(!old[prev]||old[prev].url===url)&&!stock[prev]?prev:'ink2-v4-'+who+'-'+viewKeys.indexOf(key)+'-'+layer.id.replaceAll('_','-')
    // Changed crops must not take over keys still used in custom projects.
    if(hands207.stock[k])k='ink208-'+k
+   if((who===0&&layer.id==='pine')||(who===2&&layer.id==='bill')||(who===4&&layer.id==='body'))k='ink549-'+k
    images.set(url,k)
    vectors[k]=croppedVector(sources[file],bounds[file])
    stock[k]={variant:all[i].variant,name:'Shared Ink · '+name,kind:layer.kind,url}
@@ -94,13 +95,16 @@ try{
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
  const index=Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}]))
  const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,vectors,talkVectors,croppedVector,kit:{G,P,E,svg,shoe,palmPath,palmFolds,residents,rig,defaults}})
+ // Preserve the old PNGs for edited poses and imported v548 projects only.
+ const v548=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/ink-548.json.gz')))
+ for(const [key,item] of Object.entries(v548.art))if(!stock[key])fallback[key]=item
  for(const key in vectors)if(!stock[key])delete vectors[key]
  for(const key in stock){
   if(!vectors[key]||!!stock[key].talk!==!!talkVectors[key])throw Error('Missing part vector '+key)
  }
  const safe=value=>JSON.stringify(value).replaceAll('<','\\u003c')
  fs.writeFileSync('Mac/part-vectors.js','window.partVectors='+safe(vectors)+';\nwindow.partTalkVectors='+safe(talkVectors)+';\n')
- fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
 }finally{fs.rmSync(root,{recursive:true,force:true})}
