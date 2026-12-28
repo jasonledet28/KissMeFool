@@ -348,9 +348,37 @@ function edit(fn){
 $('undo').onclick=()=>step(historyList,future);$('redo').onclick=()=>step(future,historyList)
 function image(k,speech=false){
  const key=speech?'talk:'+k:k
- if(!cache.has(key)){let im=new Image();im.onload=draw;im.src=(speech?asset(k).talk:asset(k)).url;cache.set(key,im)}
+ if(!cache.has(key)){let im=new Image();im.src=(speech?asset(k).talk:asset(k)).url;cache.set(key,im)}
  return cache.get(key)
 }
+// Share a single decode across the direction strip and both editor canvases.
+// Keep the current frame's bitmaps alive through reorders and slider drags.
+const decoded=new WeakMap()
+function readyImage(im){
+ if(!decoded.has(im)){
+  const job=im.decode().then(()=>im).catch(error=>{decoded.delete(im);throw error})
+  decoded.set(im,job)
+ }
+ return decoded.get(im)
+}
+const liveInk=new Map()
+let frameTicket=0
+function prepareInk(im){
+ let entry=liveInk.get(im)
+ if(!entry){
+  entry={}
+  entry.ready=readyImage(im).then(async source=>{
+   let bitmap=source
+   if(typeof createImageBitmap==='function'){
+    try{bitmap=await createImageBitmap(source)}catch{/* Decoded image is a valid fallback. */}
+   }
+   entry.bitmap=bitmap
+  }).catch(error=>{liveInk.delete(im);throw error})
+  liveInk.set(im,entry)
+ }
+ return entry
+}
+function inkSource(im){return liveInk.get(im)?.bitmap||im}
 function child(a,p){let seen=new Set;while(a){if(a.id===p.id)return true;if(seen.has(a))break;seen.add(a);a=layers().find(b=>b.id===a.parent)}return false}
 // Trace is a workspace guide only. Follow the camera, never a moved joint.
 let trace,traceKey,traceImage,tracePath
@@ -438,13 +466,13 @@ function originalFace(c,base,mats){
   const parent=refs.find(p=>p.id===l.parent),anchor=layers().find(p=>p.id===l.parent)
   if(!parent||!anchor||anchor.hide)continue
   const frame=frameDrawing(l,stock[l.k],null,action()==='Talk'),im=image(l.k,frame.speak)
-  if(!im.naturalWidth||stock[l.k].talkOnly&&!frame.speak)continue
+  if(stock[l.k].talkOnly&&!frame.speak)continue
   c.save()
   c.setTransform(base.multiply(mats.get(anchor)))
   c.translate(anchor.x-parent.x+l.x,anchor.y-parent.y+l.y)
   if(l.flip)c.scale(-1,1)
   c.globalAlpha=.55
-  c.drawImage(im,frame.x,frame.y,frame.w,frame.h)
+  c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)
   c.strokeStyle='#00795d'
   c.setLineDash([3,2])
   c.strokeRect(frame.x,frame.y,frame.w,frame.h)
@@ -493,7 +521,7 @@ if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z
 let mats=matrixList(time)
 if(display)pose=mats
 if(display&&time==null)drawTrace(c,base,true)
-for(let a of drawOrder(layers(),time==null?$('expression').value:$('motion').value)){if(a.hide)continue;let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk'),im=image(a.k,frame.speak);if(!im.naturalWidth)continue;c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(im,frame.x,frame.y,frame.w,frame.h)}
+for(let a of drawOrder(layers(),time==null?$('expression').value:$('motion').value)){if(a.hide)continue;let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk'),im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
 if(display&&time==null)drawTrace(c,base,false)
 if(display&&time==null&&showFace)originalFace(c,base,mats)
 let a=selected()
@@ -577,7 +605,33 @@ function compareRig(){
  c.drawImage(c.canvas,left,top,w,h,(size-w*scale)/2,size*673/720-h*scale,w*scale,h*scale)
  c.globalCompositeOperation='source-over'
 }
-function draw(){if($('designDialog').open)compareRig();render(ctx,t,true);render($('thumb').getContext('2d'),t)}
+function draw(){
+ const ticket=++frameTicket,waiting=[],used=new Set()
+ const collect=(l,still)=>{
+  const item=asset(l.k)
+  const im=image(l.k,frameDrawing(l,item,still?null:t,still&&action()==='Talk').speak)
+  used.add(im)
+  const entry=prepareInk(im)
+  if(!entry.bitmap)waiting.push(entry.ready)
+ }
+ for(const l of layers())if(!l.hide)collect(l,t==null)
+ if(showFace&&t==null)for(const l of templates[S.name]?.[S.view]||[]){
+  if(l.kind==='eyes'||l.kind==='mouth')collect(l,true)
+ }
+ if(waiting.length){
+  // Never clear the last complete frame while a layer is still loading.
+  pose=matrixList(t)
+  Promise.all(waiting).then(()=>{if(ticket===frameTicket)draw()},()=>{
+   if(ticket===frameTicket)msg('Drawing unavailable. Check the layer artwork.')
+  })
+  return
+ }
+ // Retain alternate talking frames between beats, but bound the live cache.
+ if(liveInk.size>Math.max(64,used.size*2))for(const im of liveInk.keys())if(!used.has(im))liveInk.delete(im)
+ if($('designDialog').open)compareRig()
+ render(ctx,t,true)
+ render($('thumb').getContext('2d'),t)
+}
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
 function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps%1;$('timeline').value=t*1000;draw();requestAnimationFrame(tick)}
 function selectMotion(){if($('expression').value!==$('motion').value){$('expression').value=$('motion').value;refresh()}}
@@ -600,7 +654,7 @@ $('art').onpointerdown=e=>{
 if(t!=null){stop();draw()}
 let p=point(e),a=editPivot?selected():stack().reverse().find(l=>{if(l.hide)return false;let u=local(l,p),box=frameDrawing(l,asset(l.k),null,$('expression').value==='Talk'),x=((u.x-l.x)*(l.flip?-1:1)-box.x)/box.w,y=(u.y-l.y-box.y)/box.h;if(x<0||x>=1||y<0||y>=1)return false
 let im=image(l.k,box.speak);if(!im.naturalWidth)return false
-let c=document.createElement('canvas').getContext('2d');c.drawImage(im,x*im.naturalWidth,y*im.naturalHeight,1,1,0,0,1,1);return c.getImageData(0,0,1,1).data[3]>20})
+let c=document.createElement('canvas').getContext('2d');c.drawImage(inkSource(im),x*im.naturalWidth,y*im.naturalHeight,1,1,0,0,1,1);return c.getImageData(0,0,1,1).data[3]>20})
 if(!a)return;if(sel!==a.id){$('source').value='Matching';$('cat').value='All parts';$('search').value='';adding=false}sel=a.id;drag={a,p};$('art').setPointerCapture(e.pointerId);refresh();if(editPivot)dragTo(e)}
 function dragTo(e){if(!drag)return;if(!drag.moved){mark();drag.moved=true}let {a,p}=drag,u=point(e),parent=layers().find(l=>l.id===a.parent)
 if(editPivot){let q=local(a,u);pivot(a,q.x,q.y)}else{let v=parent?local(parent,u):u,w=parent?local(parent,p):p;move(a,v.x-w.x,v.y-w.y)}
@@ -680,7 +734,7 @@ $('cleanup').hidden=!unused;$('cleanup').textContent='Remove unused imports ('+u
 entries=distinctDrawings(entries,filter,S.custom,action()==='Talk')
 function rank(k,a){return (picked?.k===k?20:0)+(!adding&&picked?.kind===a.kind?5:0)+(S.custom[k]?3:0)+(/^(Shared|High top)/.test(a.name)?2:0)}
 $('count').textContent=entries.length+' drawings'+(filter==='Matching'?' · '+S.view+(!adding&&picked&&kind==='All parts'?' · '+picked.kind:''):'')
-$('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await image(k).decode()}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else swap(selected(),k)})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];b.title=a.name;b.append(im,s);$('lib').append(b)}
+$('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await readyImage(image(k))}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else swap(selected(),k)})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span');s.textContent=a.name.replace(/^Shared Ink · .*? (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /,'').replace(/^Shared /,'');if(filter==='Matching'&&stock[k])s.textContent=a.name.replace(/^Shared Ink · /,'').split(/ (front|¾ R|side|Rear R|back|Rear L|Left|¾ L) /)[0];b.title=a.name;b.append(im,s);$('lib').append(b)}
 if(!entries.length)$('lib').textContent='No matches. Choose All art or clear search.'
 $('swap').disabled=!selected();$('swap').classList.toggle('on',!adding);$('add').classList.toggle('on',adding)
 $('libHelp').textContent=!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching groups identical arms in this pose. Use All art for variants.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
@@ -766,7 +820,7 @@ function viewButton(v,i){
  b.setAttribute('aria-pressed',v===S.view)
  if(ls){
   const c=document.createElement('canvas');c.width=c.height=160;b.prepend(c);const talk=$('expression').value==='Talk'
-  Promise.all(ls.map(l=>image(l.k,talk&&!!asset(l.k).talk).decode())).then(()=>{
+  Promise.all(ls.map(l=>readyImage(image(l.k,talk&&!!asset(l.k).talk)))).then(()=>{
    if(!b.isConnected)return
    const ctx=c.getContext('2d'),map=matrixList(null,{},ls)
    for(const l of drawOrder(ls,$('expression').value))if(!l.hide){
@@ -881,7 +935,7 @@ if(!validRig(ls))throw Error()}}
 if(one){let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
 else if(confirm('Restore this project and replace the open workspace?'))edit(()=>{S={cast,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion};upgradeParts(S);cache.clear();choose()})
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
-for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[image(l.k).decode(),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[image(l.k,true).decode()]:[])]))}catch{return msg('An image is missing. Check the layers.')}
+for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
 for(let i=0;i<n;i++){render(cell.getContext('2d'),n===1?time:i/n);c.getContext('2d').drawImage(cell,i*480,0)}
 c.toBlob(b=>download(b,S.name+' '+S.view+' '+action()+'.png'))}
