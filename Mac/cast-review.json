@@ -6,7 +6,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Narrower curls and face, closer to the Current head."
+    "revision": "A visible neck between the curls and the #21 jersey."
   },
   {
     "id": "pizza",
@@ -33,7 +33,7 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "Light grey stripes across the shirt and sleeves, including the scratch loop.",
+    "revision": "Striped shirt without suspenders, including the scratch loop.",
     "motion": true
   },
   {
@@ -277,7 +277,7 @@
     "kind": "rig",
     "i": 6,
     "change": true,
-    "revision": "Star frames without the nose line."
+    "revision": "Longer legs under the lightning shirt and star glasses."
   },
   {
     "id": "r7",
@@ -318,7 +318,7 @@
     "kind": "rig",
     "i": 10,
     "change": true,
-    "revision": "Arms close to the shirt with both hands visible over the plaid."
+    "revision": "White eye inside a black spot."
   },
   {
     "id": "r11",
@@ -348,7 +348,7 @@
     "kind": "rig",
     "i": 13,
     "change": true,
-    "revision": "Sloping shoulders with red sleeve trim."
+    "revision": "No grey backing behind the shirt controls."
   },
   {
     "id": "r14",
@@ -369,7 +369,7 @@
     "kind": "rig",
     "i": 15,
     "change": true,
-    "revision": "Longer legs with the original outfit."
+    "revision": "Flat petals on the shirt flower. The hair flower keeps its ink."
   },
   {
     "id": "r16",
@@ -460,7 +460,7 @@
     "kind": "rig",
     "i": 24,
     "change": true,
-    "revision": "Taller torso and eye-print tee with closer arms."
+    "revision": "One eye and no mouth in either pose."
   },
   {
     "id": "r25",
@@ -470,7 +470,7 @@
     "kind": "rig",
     "i": 25,
     "change": true,
-    "revision": "Small slanted drops across the dress, with a plain hem."
+    "revision": "Asymmetric cloud with a high billow on one side and a low shelf on the other."
   },
   {
     "id": "r26",
@@ -490,7 +490,7 @@
     "kind": "rig",
     "i": 27,
     "change": true,
-    "revision": "A rounded, uneven broccoli crown with a shorter stalk."
+    "revision": "Lighter outlines on the broccoli crown and stalk."
   },
   {
     "id": "r28",
@@ -500,7 +500,7 @@
     "kind": "rig",
     "i": 28,
     "change": true,
-    "revision": "Higher black tank with clean edges and no white trim."
+    "revision": "Narrower redrawn head, tank, shorts and stance."
   },
   {
     "id": "r29",
@@ -520,7 +520,7 @@
     "kind": "rig",
     "i": 30,
     "change": true,
-    "revision": "Centered ribbed collar, rising chimney smoke and no mouth.",
+    "revision": "Longer sleeves and legs, with the chimney smoke loop retained.",
     "motion": true
   },
   {
@@ -531,7 +531,7 @@
     "kind": "rig",
     "i": 31,
     "change": true,
-    "revision": "Resting arms tucked closer to the stitched shirt. Still a study."
+    "revision": "Hand-shaped head shifted left over the stitched shirt. Still a study."
   },
   {
     "id": "r32",
@@ -793,7 +793,7 @@
     "kind": "rig",
     "i": 62,
     "change": true,
-    "revision": "A single ghost sheet down to the legs, with ears, arms and tail outside."
+    "revision": "Ghost sheet without ears, arms or mouth. Nose, tail and black feet retained."
   },
   {
     "id": "b0",
