@@ -64,6 +64,49 @@ function distinctDrawings(entries,filter,custom){
   return true
  })
 }
+// IndexedDB and native round trips can change property order.
+function matchesStockView(saved,prior){
+ return saved.length===prior.length&&saved.every((layer,i)=>{
+  const base=prior[i]
+  return Object.keys(layer).every(k=>k==='order'||Object.hasOwn(base,k))&&
+   Object.entries(base).every(([k,v])=>layer[k]===v||
+    (typeof v==='number'&&Number.isFinite(layer[k])&&Math.abs(v-layer[k])<1e-8))
+ })
+}
+function withPoseOrder(template,saved){
+ const fresh=structuredClone(template)
+ for(const layer of fresh){
+  const order=saved.find(l=>l.id===layer.id)?.order
+  if(order)layer.order=structuredClone(order)
+ }
+ return fresh
+}
+// Only on local startup. Keep hand-edited legacy builds available under Custom.
+// Project imports and intentional edits to a current rig remain in place.
+function refreshLocalCast(S){
+ if(S.localRigVersion===550)return
+ const kept=[]
+ for(const [name,views] of Object.entries(templates)){
+  if(!castIndex[name]?.directional||!S.cast[name])continue
+  let backup
+  for(const [view,template] of Object.entries(views)){
+   const saved=S.cast[name][view]
+   if(!saved?.length||!template.every(l=>l.k.startsWith('pose-')))continue
+   const obsolete=saved.filter(l=>!S.custom[l.k]&&!stock[l.k]&&retiredParts[l.k])
+   if(!obsolete.length||saved.some(l=>stock[l.k]&&l.k.startsWith('pose-')))continue
+   if(!backup){
+    const label=name.replace(/ · Ink$/,'')+' · Previous rig'
+    backup=label
+    for(let n=2;Object.hasOwn(S.cast,backup);n++)backup=label+' '+n
+    S.cast[backup]=structuredClone(S.cast[name])
+    kept.push(backup)
+   }
+   S.cast[name][view]=withPoseOrder(template,saved)
+  }
+ }
+ S.localRigVersion=550
+ return kept
+}
 function upgradeParts(S){
  for(const [name,next] of Object.entries(castAliases)){
   if(!Object.hasOwn(S.cast,name))continue
@@ -78,14 +121,7 @@ function upgradeParts(S){
   for(const [view,prior] of Object.entries(views)){
    const saved=S.cast[name]?.[view]
    if(!saved||saved.length!==prior.length||prior.some(l=>S.custom[l.k]))continue
-   if(JSON.stringify(saved.map(({order,...layer})=>layer))!==JSON.stringify(prior))continue
-   const fresh=structuredClone(templates[name][view])
-   // Keep action-specific stacking by joint ID when upgrading stock drawings.
-   for(const layer of fresh){
-    const order=saved.find(l=>l.id===layer.id)?.order
-    if(order)layer.order=structuredClone(order)
-   }
-   S.cast[name][view]=fresh
+   if(matchesStockView(saved,prior))S.cast[name][view]=withPoseOrder(templates[name][view],saved)
   }
  }
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
@@ -416,6 +452,8 @@ c.toBlob(b=>download(b,S.name+' '+S.view+(n>1?' '+$('motion').value:'')+'.png'))
 $('help').onclick=()=>$('guide').showModal()
 function init(){
  upgradeParts(S)
+ const kept=refreshLocalCast(S)
+ if(kept?.length)msg('Older rigs saved in Characters → Custom as “Previous rig”.')
  choose()
  let name=location.hash.slice(1)
  let ink=['Mountain','Ghost','Cap Bird','Basketball Mouse','TV','Curly Boy','Cap Boy','Flower Cloud Girl','House Head','Planet Head'][Number(name)]+' · Ink'

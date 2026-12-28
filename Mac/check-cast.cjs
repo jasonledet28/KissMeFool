@@ -46,8 +46,8 @@ for(const [resident,name] of residents.names.entries()){
 }
 assert.deepEqual(groups,new Set(['mice','people','characters']))
 for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(i,n)))
-const {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,castChoices,distinctDrawings,previousInkViews}')()
+const {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
+ ';return {stock,templates,retiredParts,originalParts,castIndex,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 assert.deepEqual(used,new Set(Object.keys(stock)))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
@@ -150,6 +150,19 @@ upgradeParts({cast:{[alien]:old},custom:{},mouseNoseVersion:1})
 assert.deepEqual(old.front,saved)
 assert.deepEqual(old.back,templates[alien].back)
 assert(saved.every(l=>stock[l.k]||retiredParts[l.k]))
+const nativeSave={cast:{[alien]:structuredClone(updated[alien])},custom:{},mouseNoseVersion:1}
+nativeSave.cast[alien].front=nativeSave.cast[alien].front.map(l=>Object.fromEntries(Object.entries(l).reverse()))
+nativeSave.cast[alien].back[0].x+=3
+const before=structuredClone(nativeSave.cast[alien].back)
+upgradeParts(nativeSave)
+assert.deepEqual(nativeSave.cast[alien].front,templates[alien].front)
+refreshLocalCast(nativeSave)
+assert.deepEqual(nativeSave.cast[alien].back,templates[alien].back)
+assert.deepEqual(nativeSave.cast['Alien · Previous rig'].back,before)
+nativeSave.cast[alien].front[0].x+=2
+refreshLocalCast(nativeSave)
+assert.notDeepEqual(nativeSave.cast[alien].front,templates[alien].front)
+console.log('Local startup, archived edits and repeated refresh passed.')
 console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with alternate speaking drawings. Custom Alien preserved.')
 
 // Check both Illustrator artboards and the shared renderer at a non-native size.
