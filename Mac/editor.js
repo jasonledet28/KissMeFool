@@ -402,6 +402,9 @@ function showPlaytest(){
 const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
 // Keep the task launch behind the same main-frame boundary as review saves.
+window.castReference=(id,image)=>{
+ if(page==='Cast Review')area.querySelector('iframe')?.contentWindow?.postMessage({castAction:'reference',id,image},'*')
+}
 window.castRoundState=info=>{
  if(page==='Cast Review')area.querySelector('iframe')?.contentWindow?.postMessage({castAction:'roundState',...info},'*')
 }
@@ -413,6 +416,10 @@ window.addEventListener('message',event=>{
  if(msg?.castAction==='load'){
   reply({castAction:'loaded',record:reviews.castReview?.record||{}})
   send({castRound:'load'})
+  return
+ }
+ if(msg?.castAction==='reference'){
+  send({castRound:'reference',id:msg.id,...(msg.image?{image:msg.image}:{})})
   return
  }
  if(msg?.castAction==='submit'){

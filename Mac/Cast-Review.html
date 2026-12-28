@@ -14,13 +14,27 @@
 #history summary{cursor:pointer;font-weight:600}
 #history small{font-size:11px}
 #notes{margin-top:6px}
+#referenceBox{border:1px dashed #96a99b;border-radius:12px;background:#fdfbf2;padding:10px;display:grid;gap:7px;font-size:13px;color:#415e52}
+#referenceBox:focus-within{outline:2px solid #206450}
+#referenceBox button{font-size:13px;padding:6px 9px}
+#draftRef:empty,#refStatus:empty{display:none}
+#referenceBox .refThumb,.refThumb{display:block;padding:3px;width:100%;cursor:zoom-in;margin:4px 0}
+.refThumb img{display:block;width:100%;max-height:108px;object-fit:contain}
+#history .refThumb img{max-height:74px}
+#refStatus{color:#8a441e}
 </style>
 <header><b class=logo>Laces</b> <span> &nbsp; / &nbsp; Cast review</span><div class=spacer></div><span id=count></span><button id=transfer>Transfer notes</button><button id=save>Export notes ↓</button></header>
 <main><div id=roundbar hidden><span id=roundStatus role=status>Loading rounds…</span><button id=report hidden>Open Cast Rounds</button><button id=submitRound disabled>Submit round</button></div><nav id=filters></nav><div id=empty hidden>No matches. Try a different name or group.</div>
 <section id=focus><figure><div id=art></div><figcaption><button id=compare>Compare with cast</button><button id=zoom>Enlarge ↗</button><a id=raw target=_blank>Full PNG</a></figcaption></figure>
 <aside><div class=row><small id=position></small><div class=spacer></div><button id=prev aria-label=Previous>←</button><button id=next aria-label=Next>→</button></div>
 <h1 id=who></h1><small id=role></small><p id=description></p>
-<div class=actions id=votes></div><div id=history hidden></div><label for=notes><strong>New feedback</strong></label><textarea id=notes placeholder="What would you change?" aria-label="Review notes"></textarea><div style="font-size:13px;margin-top:8px">Like it with no notes removes a sheet from Revised. Find it again in All.</div><div id=local>Notes stay in this browser. The game stays unchanged.</div></aside></section>
+<div class=actions id=votes></div><div id=history hidden></div><label for=notes><strong>New feedback</strong></label><textarea id=notes placeholder="What would you change?" aria-label="Review notes"></textarea>
+<div id=referenceBox>
+<strong>Image reference · Optional</strong>
+<div class=row><button id=pasteRef>Paste here ⌘V</button><button id=chooseRef>Choose image…</button><input hidden type=file id=refFile accept="image/*"></div>
+<div id=draftRef></div><button hidden id=removeRef>Remove image</button>
+<div id=refStatus role=status></div>
+</div><div style="font-size:13px;margin-top:8px">Like it with no notes removes a sheet from Revised. Find it again in All.</div><div id=local>Notes stay in this browser. The game stays unchanged.</div></aside></section>
 <hr><small id=heading></small><div id=grid></div></main>
 <dialog id=copybox><h2>Transfer review notes</h2><p>Copy this text in the browser. In Cast Review in Scribble Animator, paste it here and choose Import.</p>
 <textarea id=transferText aria-label="Transfer data" style="height:140px"></textarea><p id=message role=status></p><div class=row><button id=selectAll>Select all</button><button id=importNotes>Import</button><button id=cancel>Close</button></div></dialog>
@@ -38,7 +52,7 @@ const search=document.createElement('input');search.type='search';search.placeho
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
 function pending(c){
  const review=record[c.id]
- return !!c.revision && !(review?.vote==='Like' && !review.note?.trim())
+ return !!c.revision && !(review?.vote==='Like' && !review.note?.trim()&&!review.reference)
 }
 const belongs=(c,s)=>s==='Revised'?pending(c):s==='All'||c.section===s
 function nav(){
@@ -60,20 +74,120 @@ function filter(){
 }
 // The parent owns the review file. Keep a browser copy for standalone previews.
 let saveSerial=0,savedSerial=0,roundState=null,submitting=false
+const refRequests=new Map(),refCache=new Map(),attaching=new Set()
+const isFileId=value=>typeof value==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)
+const isJPEG=value=>typeof value==='string'&&value.startsWith('data:image/jpeg;base64,')&&value.length<=4000000
+function referenceFile(id,image){
+ if(!isFileId(id)||!embedded)return Promise.reject()
+ if(refCache.has(id))return Promise.resolve(refCache.get(id))
+ if(refRequests.has(id))return refRequests.get(id).promise
+ let finish
+ const promise=new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>finish(''),15000)
+  finish=value=>{
+   clearTimeout(timer);refRequests.delete(id)
+   if(!isJPEG(value))return reject()
+   if(refCache.size>=12)refCache.delete(refCache.keys().next().value)
+   refCache.set(id,value);resolve(value)
+  }
+ })
+ refRequests.set(id,{promise,finish})
+ window.parent.postMessage({castAction:'reference',id,...(image?{image}:{})},'*')
+ return promise
+}
+function thumbnail(parent,ref){
+ const button=btn('Loading image…',()=>{});button.className='refThumb';button.disabled=true
+ parent.append(button)
+ const ready=isJPEG(ref)?Promise.resolve(ref):referenceFile(ref)
+ ready.then(url=>{
+  const img=new Image();img.alt='Enlarge reference';img.src=url
+  button.replaceChildren(img);button.disabled=false
+  button.onclick=()=>{
+   const full=img.cloneNode();full.className='full';full.alt='Feedback reference'
+   $('big').replaceChildren(full);$('large').showModal()
+  }
+ }).catch(()=>button.textContent='Image unavailable')
+}
+function draftRef(id){
+ const row=record[id],last=roundState?.rounds.at(-1)?.record[id]
+ return row?.reference!==last?.reference||row?.note!==last?.note?row?.reference:''
+}
+function renderReference(){
+ const id=selected.id,ref=draftRef(id)
+ $('draftRef').replaceChildren()
+ if(ref)thumbnail($('draftRef'),ref)
+ $('removeRef').hidden=!ref
+ $('chooseRef').textContent=ref?'Replace image…':'Choose image…'
+ $('refStatus').textContent=attaching.has(id)?'Saving image…':ref&&!newNote(id).trim()?'Describe the reference in your feedback before submitting.':''
+}
+function setReference(id,reference){
+ record[id]={...record[id],note:id===selected.id?$('notes').value:newNote(id),reference}
+ if(!reference)delete record[id].reference
+ persist();nav()
+ if(id===selected.id)renderReference()
+}
+async function attach(file){
+ if(!file||!items.length)return
+ if(embedded&&!roundState?.references){
+  $('refStatus').textContent='Quit and reopen Scribble Animator to enable image references.'
+  return
+ }
+ const id=selected.id
+ if(attaching.has(id))return
+ attaching.add(id);renderReference();updateSubmit()
+ const url=URL.createObjectURL(file)
+ let failed=false
+ try{
+  const img=new Image();img.src=url;await img.decode()
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight))
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.drawImage(img,0,0,canvas.width,canvas.height)
+  let image=canvas.toDataURL('image/jpeg',.91)
+  if(!isJPEG(image))image=canvas.toDataURL('image/jpeg',.74)
+  if(!isJPEG(image))throw Error()
+  if(embedded){
+   const ref=crypto.randomUUID()
+   await referenceFile(ref,image)
+   setReference(id,ref)
+  }else setReference(id,image)
+ }catch{failed=true}
+ finally{
+  URL.revokeObjectURL(url);attaching.delete(id);updateSubmit()
+  if(selected.id===id){
+   renderReference()
+   if(failed)$('refStatus').textContent='Couldn’t save this image. Try a PNG or JPEG.'
+  }
+ }
+}
+$('pasteRef').onclick=()=>{$('notes').focus();$('refStatus').textContent='Press ⌘V to paste a copied image.'}
+$('chooseRef').onclick=()=>$('refFile').click()
+$('refFile').onchange=e=>{attach(e.target.files[0]);e.target.value=''}
+$('removeRef').onclick=()=>setReference(selected.id,'')
+document.addEventListener('paste',e=>{
+ if($('large').open||$('copybox').open||e.target===search||!items.length)return
+ const image=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))||
+  Array.from(e.clipboardData?.items||[]).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile()
+ if(image){e.preventDefault();attach(image)}
+})
 function previous(id){return roundState?.rounds.at(-1)?.record[id]?.note?.trim()||''}
 function newNote(id){
  const value=record[id]?.note||''
- return value.trim()===previous(id)?'':value
+ return value.trim()===previous(id)&&!draftRef(id)?'':value
 }
 function renderHistory(){
  const box=$('history'),seen=new Set()
  box.replaceChildren()
  for(const round of [...(roundState?.rounds||[])].reverse()){
   const text=round.record[selected.id]?.note?.trim()
-  if(!text||seen.has(text))continue
+  const ref=round.record[selected.id]?.reference
+  const signature=JSON.stringify([text,ref])
+  if(!text||seen.has(signature))continue
   const label=document.createElement('small'),line=document.createElement('p')
   label.textContent=(seen.size?'':'Previous note · ')+round.label
   line.textContent=text
+  if(ref)thumbnail(line,ref)
   if(!seen.size)box.append(label,line)
   else{
    let older=box.querySelector('details')
@@ -85,7 +199,7 @@ function renderHistory(){
    }
    older.append(label,line)
   }
-  seen.add(text)
+  seen.add(signature)
  }
  box.hidden=!seen.size
 }
@@ -95,9 +209,10 @@ function updateSubmit(){
  const changes=cast.filter(({id})=>newNote(id).trim()||
   (roundState.retry&&last?.changes?.[id]&&record[id]?.note?.trim()))
  const button=$('submitRound')
- button.disabled=!changes.length||savedSerial!==saveSerial||submitting||roundState.busy
+ const missing=cast.filter(({id})=>draftRef(id)&&!newNote(id).trim())
+ button.disabled=missing.length>0||attaching.size>0||!changes.length||savedSerial!==saveSerial||submitting||roundState.busy
  button.textContent=submitting?'Starting…':roundState.busy?'In progress':(roundState.retry?'Retry':'Submit round')+(changes.length?' · '+changes.length:'')
- $('roundStatus').textContent=roundState.notice+(changes.length?'  '+changes.map(c=>c.name).join(', '):'')
+ $('roundStatus').textContent=missing.length?'Add feedback for the image attached to '+missing.map(c=>c.name).join(', ')+'.':roundState.notice+(changes.length?'  '+changes.map(c=>c.name).join(', '):'')
  $('report').hidden=!roundState.report
 }
 $('submitRound').onclick=()=>{
@@ -113,6 +228,7 @@ if(embedded){
  window.addEventListener('message',e=>{
   if(e.source!==window.parent)return
   const msg=e.data
+  if(msg?.castAction==='reference')refRequests.get(msg.id)?.finish(msg.image)
   if(msg?.castAction==='loaded'){
    const local=record
    record={...local,...msg.record}
@@ -124,7 +240,8 @@ if(embedded){
   if(msg?.castAction==='roundState'){
    const oldDraft=newNote(selected.id)
    roundState=msg;submitting=false
-   renderHistory();updateSubmit()
+   if(!msg.references)$('pasteRef').textContent='Restart app to enable image paste'
+   renderHistory();renderReference();updateSubmit()
    if($('notes').value===oldDraft)$('notes').value=newNote(selected.id)
   }
   if(msg?.castAction==='saved'&&msg.serial===saveSerial){
@@ -145,10 +262,11 @@ function persist(){
 function progress(){
  updateSubmit()
  $('count').textContent=cast.filter(c=>record[c.id]?.vote).length+' / '+cast.length+' reviewed'
- for(let c of items){let b=$('card-'+c.id);b.classList.toggle('active',c===selected);let tag=b.lastChild;tag.textContent=record[c.id]?.vote||(record[c.id]?.note?'Note':'');tag.hidden=!tag.textContent}
+ for(let c of items){let b=$('card-'+c.id);b.classList.toggle('active',c===selected);let tag=b.lastChild;tag.textContent=record[c.id]?.vote||(record[c.id]?.note?'Note':record[c.id]?.reference?'Image':'');tag.hidden=!tag.textContent}
  $('votes').replaceChildren(...['Keep','Like','Revise'].map((v,i)=>btn(['Keep current','Like it','Revise'][i],()=>{
   const before=pending(selected)
-  record[selected.id]={...data(),note:newNote(selected.id),vote:data().vote===v?'':v}
+  record[selected.id]={...data(),reference:draftRef(selected.id)||undefined,note:$('notes').value,vote:data().vote===v?'':v}
+  if(!record[selected.id].reference)delete record[selected.id].reference
   persist()
   if(before!==pending(selected))refreshQueue()
  },data().vote===v)))
@@ -168,12 +286,14 @@ function show(){
  $('position').textContent=(items.indexOf(c)+1)+' / '+items.length+'  ·  '+c.section
  $('who').textContent=c.name;$('role').textContent=c.role
  $('description').textContent=c.revision||descriptions[c.id]||(reader?'Check the grip and silhouette as the prop turns with the character.':bird?'A small head tilt and wing lift accent the chirp.':rig?'Compare the idle pose and wave with the proposed speaking expression.':'Keep the silhouette and check how the expression changes during dialogue.')
- renderHistory();$('notes').value=newNote(c.id);try{localStorage.setItem(key+'-last',c.id)}catch{}
+ renderHistory();renderReference();$('notes').value=newNote(c.id);try{localStorage.setItem(key+'-last',c.id)}catch{}
  if(window===window.top&&location.hash!=='#'+c.id)try{history.replaceState(null,'','#'+c.id)}catch{}
 }
 $('notes').oninput=()=>{
  const before=pending(selected)
- record[selected.id]={...data(),note:$('notes').value}
+ record[selected.id]={...data(),reference:draftRef(selected.id)||undefined,note:$('notes').value}
+ if(!record[selected.id].reference)delete record[selected.id].reference
+ if(!attaching.has(selected.id))$('refStatus').textContent=draftRef(selected.id)&&!$('notes').value.trim()?'Describe the reference in your feedback before submitting.':''
  persist()
  // Let someone replace an old note without moving the cursor to another character.
  if(before!==pending(selected))nav()
@@ -202,28 +322,43 @@ $('transfer').onclick=()=>{
 }
 $('selectAll').onclick=()=>$('transferText').select()
 $('cancel').onclick=()=>$('copybox').close()
-$('importNotes').onclick=()=>{
+$('importNotes').onclick=async()=>{
+ $('importNotes').disabled=true
  try{
   const input=JSON.parse($('transferText').value)
   if(input.type!=='laces-cast-v1'||!input.record)throw Error()
   let n=0
+  const imported={}
   for(const {id} of cast){
    const value=input.record[id]
    if(!value)continue
    const note=typeof value.note==='string'?value.note:''
    const vote=['Keep','Like','Revise'].includes(value.vote)?value.vote:''
    const old=record[id]||{}
-   if((note&&!old.note)||(vote&&!old.vote)){
-    record[id]={note:old.note||note,vote:old.vote||vote}
+   let reference
+   if(!old.reference&&(!old.note||old.note===note)&&value.reference){
+    if(isJPEG(value.reference)){
+     reference=embedded?crypto.randomUUID():value.reference
+     if(embedded)await referenceFile(reference,value.reference)
+    }else if(embedded&&isFileId(value.reference)){
+     await referenceFile(value.reference)
+     reference=value.reference
+    }
+   }
+   if(reference||(note&&!old.note)||(vote&&!old.vote)){
+    imported[id]={...old,note:old.note||note,vote:old.vote||vote}
+    if(reference)imported[id].reference=reference
     n++
    }
   }
+  Object.assign(record,imported)
   persist();nav();filter()
   $('message').textContent='Updated '+n+' reviews. Existing notes and votes were preserved.'
- }catch{$('message').textContent='Paste the complete text from Transfer notes.'}
+ }catch{$('message').textContent='Check the transfer text and any linked images.'}
+ finally{$('importNotes').disabled=false}
 }
 $('save').onclick=()=>{
- const text=cast.filter(c=>record[c.id]?.vote||record[c.id]?.note).map(c=>c.name+' • '+c.role+' ('+c.id+') — '+(record[c.id].vote||'')+'\n'+(record[c.id].note||'')).join('\n\n')
+ const text=cast.filter(c=>record[c.id]?.vote||record[c.id]?.note).map(c=>c.name+' • '+c.role+' ('+c.id+') — '+(record[c.id].vote||'')+'\n'+(record[c.id].note||'')+(isFileId(record[c.id].reference)?'\nCast Rounds/References/'+record[c.id].reference+'.jpg':'')).join('\n\n')
  const name='Laces-cast-notes.txt',blob=new Blob([text],{type:'text/plain'})
  if(embedded){
   window.parent.postMessage({castNotes:text},'*')
