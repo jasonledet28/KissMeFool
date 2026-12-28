@@ -308,3 +308,5 @@ dialog.playPicker{width:min(610px,94vw);max-width:94vw;max-height:90vh;color:inh
 .dlRowIcon .dlGlyph{width:17px;height:17px}
 #dlPreview>.dlBadge{font-size:14px;justify-content:center}
 #dlPreview>.dlBadge .dlGlyph{width:32px;height:32px}
+
+section.reviewing{max-width:none;padding:0;height:100vh}section.reviewing iframe{display:block;width:100%;height:100%;border:0}

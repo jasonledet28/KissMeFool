@@ -117,7 +117,7 @@ function banner(){
 function home(){
  const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
  return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${project.name==='Laces'?'<img class="lacesLogo" src="laces-logo.png" alt="Laces" width="2157" height="729">':esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
- <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Street Study','Compare blocks and tune building designs.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
+ <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Street Study','Compare blocks and tune building designs.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
 }
 /*STUDY*/
 /*STREET*/
@@ -152,6 +152,12 @@ function draw(){
  dispose3()
  sizeObserver.disconnect();if(page==='Animation Lab')return
  lazy.disconnect()
+ area.classList.toggle('reviewing',page==='Cast Review')
+ if(page==='Cast Review'){
+  area.classList.remove('editing')
+  area.innerHTML='<iframe title="Cast Review" src="Cast-Review.html"></iframe>'
+  return
+ }
  area.classList.toggle('editing',page==='World Editor');if(page!=='World Editor'&&!activeActor())selected=project.actors[0]?.id||''
  const a=activeActor()
  if(page==='Sound Studio'){soundStudio.draw();return}
@@ -395,6 +401,11 @@ function showPlaytest(){
 }
 const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
+// Only the main frame can open the Mac save panel.
+window.addEventListener('message',event=>{
+ if(page!=='Cast Review'||event.source!==area.querySelector('iframe')?.contentWindow)return
+ if(typeof event.data?.castNotes==='string')window.download(new Blob([event.data.castNotes],{type:'text/plain'}),'Laces-cast-notes.txt')
+})
 window.labPage=(name,placed=false)=>{
  if(name==='Playtest')soundStudio.pause()
  else soundStudio.stop()

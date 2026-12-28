@@ -1,0 +1,1018 @@
+[
+  {
+    "id": "hoops",
+    "name": "Jo",
+    "role": "Basketball",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "pizza",
+    "name": "Sal",
+    "role": "Pizza delivery",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "mail",
+    "name": "Bea",
+    "role": "Mail route",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "kid",
+    "name": "Kit",
+    "role": "Race home",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "dance",
+    "name": "Dee",
+    "role": "Dance lessons",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "role": "Forget-me-nots",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "spritz",
+    "name": "Spritz",
+    "role": "Graffiti",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "gus",
+    "name": "Gus",
+    "role": "Gum crew",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "bloom",
+    "name": "Mrs. Bloom",
+    "role": "Cross the street",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "skater",
+    "name": "Ollie",
+    "role": "Skate lessons",
+    "section": "Neighbors",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "king",
+    "name": "Rat King",
+    "role": "Save the block",
+    "section": "Story",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "surveyor",
+    "name": "Inspector",
+    "role": "Save the block",
+    "section": "Story",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "buyer",
+    "name": "Fry Guys",
+    "role": "Save the block",
+    "section": "Story",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "cop",
+    "name": "Coffee Cop",
+    "role": "Opening",
+    "section": "Story",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "artist",
+    "name": "Graffiti Kid",
+    "role": "Opening",
+    "section": "Story",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "curator",
+    "name": "Curator",
+    "role": "Gallery",
+    "section": "Story",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "pip",
+    "name": "Pip",
+    "role": "Court rival",
+    "section": "Story",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "nico",
+    "name": "Nico",
+    "role": "Court rival",
+    "section": "Story",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "ace",
+    "name": "Ace",
+    "role": "Court rival",
+    "section": "Story",
+    "kind": "actor",
+    "change": true
+  },
+  {
+    "id": "rap",
+    "name": "R.A.T.",
+    "role": "Royal car",
+    "section": "Story",
+    "kind": "actor",
+    "change": false
+  },
+  {
+    "id": "mountain",
+    "name": "Mountain Guy",
+    "role": "Ink reference",
+    "section": "Town",
+    "kind": "rig",
+    "i": -1
+  },
+  {
+    "id": "curly",
+    "name": "Curly Boy",
+    "role": "Animation Lab",
+    "section": "Town",
+    "kind": "rig",
+    "i": -2
+  },
+  {
+    "id": "capbird",
+    "name": "Cap Bird",
+    "role": "Animation Lab",
+    "section": "Town",
+    "kind": "rig",
+    "i": -3
+  },
+  {
+    "id": "ballmouse",
+    "name": "Basketball Mouse",
+    "role": "Animation Lab",
+    "section": "Mice",
+    "kind": "rig",
+    "i": -4
+  },
+  {
+    "id": "r0",
+    "name": "Rabbit",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 0
+  },
+  {
+    "id": "r1",
+    "name": "Curly Girl",
+    "role": "Skateboard",
+    "section": "Town",
+    "kind": "rig",
+    "i": 1
+  },
+  {
+    "id": "r2",
+    "name": "Windy Hat",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 2
+  },
+  {
+    "id": "r3",
+    "name": "Stoop Cat",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 3
+  },
+  {
+    "id": "r4",
+    "name": "Striped Kid",
+    "role": "Skateboard",
+    "section": "Town",
+    "kind": "rig",
+    "i": 4
+  },
+  {
+    "id": "r5",
+    "name": "Street Ghost",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 5
+  },
+  {
+    "id": "r6",
+    "name": "Star Glasses",
+    "role": "Skateboard",
+    "section": "Town",
+    "kind": "rig",
+    "i": 6
+  },
+  {
+    "id": "r7",
+    "name": "Robot",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 7
+  },
+  {
+    "id": "r8",
+    "name": "Hoodie Kid",
+    "role": "Scooter",
+    "section": "Town",
+    "kind": "rig",
+    "i": 8
+  },
+  {
+    "id": "r9",
+    "name": "Princess",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 9
+  },
+  {
+    "id": "r10",
+    "name": "Dog",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 10
+  },
+  {
+    "id": "r11",
+    "name": "Mushroom",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 11
+  },
+  {
+    "id": "r12",
+    "name": "Duck",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 12
+  },
+  {
+    "id": "r13",
+    "name": "Astronaut",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 13
+  },
+  {
+    "id": "r14",
+    "name": "Star Head",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 14
+  },
+  {
+    "id": "r15",
+    "name": "Flower Dress",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 15
+  },
+  {
+    "id": "r16",
+    "name": "Skeleton",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 16
+  },
+  {
+    "id": "r17",
+    "name": "Cowboy",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 17
+  },
+  {
+    "id": "r18",
+    "name": "Alien",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 18
+  },
+  {
+    "id": "r19",
+    "name": "Bear",
+    "role": "Bicycle",
+    "section": "Town",
+    "kind": "rig",
+    "i": 19
+  },
+  {
+    "id": "r20",
+    "name": "Flower Cloud Girl",
+    "role": "Scooter",
+    "section": "Town",
+    "kind": "rig",
+    "i": 20
+  },
+  {
+    "id": "r21",
+    "name": "TV",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 21
+  },
+  {
+    "id": "r22",
+    "name": "Cap Boy",
+    "role": "Scooter",
+    "section": "Town",
+    "kind": "rig",
+    "i": 22
+  },
+  {
+    "id": "r23",
+    "name": "Flower Face",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 23
+  },
+  {
+    "id": "r24",
+    "name": "One Eye",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 24
+  },
+  {
+    "id": "r25",
+    "name": "Rain Cloud",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 25
+  },
+  {
+    "id": "r26",
+    "name": "Fish Head",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 26
+  },
+  {
+    "id": "r27",
+    "name": "Broccoli",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 27
+  },
+  {
+    "id": "r28",
+    "name": "Horned Monster",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 28
+  },
+  {
+    "id": "r29",
+    "name": "Planet Head",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 29
+  },
+  {
+    "id": "r30",
+    "name": "House Head",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 30
+  },
+  {
+    "id": "r31",
+    "name": "High Five",
+    "role": "Unfinished",
+    "section": "Town",
+    "kind": "rig",
+    "i": 31
+  },
+  {
+    "id": "r32",
+    "name": "Dinosaur",
+    "role": "Walk",
+    "section": "Town",
+    "kind": "rig",
+    "i": 32
+  },
+  {
+    "id": "r33",
+    "name": "Overalls Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 33
+  },
+  {
+    "id": "r34",
+    "name": "Flower Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 34
+  },
+  {
+    "id": "r35",
+    "name": "Bookworm Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 35
+  },
+  {
+    "id": "r36",
+    "name": "Hoodie Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 36
+  },
+  {
+    "id": "r37",
+    "name": "King Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 37
+  },
+  {
+    "id": "r38",
+    "name": "Chef Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 38
+  },
+  {
+    "id": "r39",
+    "name": "Musician Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 39
+  },
+  {
+    "id": "r40",
+    "name": "Explorer Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 40
+  },
+  {
+    "id": "r41",
+    "name": "Athlete Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 41
+  },
+  {
+    "id": "r42",
+    "name": "DJ Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 42
+  },
+  {
+    "id": "r43",
+    "name": "Student Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 43
+  },
+  {
+    "id": "r44",
+    "name": "Teacher Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 44
+  },
+  {
+    "id": "r45",
+    "name": "Doctor Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 45
+  },
+  {
+    "id": "r46",
+    "name": "Nurse Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 46
+  },
+  {
+    "id": "r47",
+    "name": "Officer Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 47
+  },
+  {
+    "id": "r48",
+    "name": "Firefighter Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 48
+  },
+  {
+    "id": "r49",
+    "name": "Builder Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 49
+  },
+  {
+    "id": "r50",
+    "name": "Shopkeeper Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 50
+  },
+  {
+    "id": "r51",
+    "name": "Barista Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 51
+  },
+  {
+    "id": "r52",
+    "name": "Librarian Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 52
+  },
+  {
+    "id": "r53",
+    "name": "Artist Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 53
+  },
+  {
+    "id": "r54",
+    "name": "Skater Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 54
+  },
+  {
+    "id": "r55",
+    "name": "Scientist Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 55
+  },
+  {
+    "id": "r56",
+    "name": "Gardener Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 56
+  },
+  {
+    "id": "r57",
+    "name": "Mail Carrier Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 57
+  },
+  {
+    "id": "r58",
+    "name": "Band Leader Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 58
+  },
+  {
+    "id": "r59",
+    "name": "Pastry Chef Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 59
+  },
+  {
+    "id": "r60",
+    "name": "Ranger Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 60
+  },
+  {
+    "id": "r61",
+    "name": "Space Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 61
+  },
+  {
+    "id": "r62",
+    "name": "Ghost Mouse",
+    "role": "Mouse crew",
+    "section": "Mice",
+    "kind": "rig",
+    "i": 62
+  },
+  {
+    "id": "b0",
+    "name": "Pigeon",
+    "role": "Opening guide",
+    "section": "Neighbors",
+    "kind": "bird",
+    "i": 0
+  },
+  {
+    "id": "b1",
+    "name": "Fluff Ball",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 1
+  },
+  {
+    "id": "b2",
+    "name": "Flock Cap Bird",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 2
+  },
+  {
+    "id": "b3",
+    "name": "Stripe Block",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 3
+  },
+  {
+    "id": "b4",
+    "name": "Spike Crest",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 4
+  },
+  {
+    "id": "b5",
+    "name": "Spotted Egg",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 5
+  },
+  {
+    "id": "b6",
+    "name": "Glasses Chick",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 6
+  },
+  {
+    "id": "b7",
+    "name": "Toucan",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 7
+  },
+  {
+    "id": "b8",
+    "name": "Scallop Egg",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 8
+  },
+  {
+    "id": "b9",
+    "name": "Tall Antenna",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 9
+  },
+  {
+    "id": "b10",
+    "name": "Square Chick",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 10
+  },
+  {
+    "id": "b11",
+    "name": "Owl",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 11
+  },
+  {
+    "id": "b12",
+    "name": "Flamingo",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 12
+  },
+  {
+    "id": "b13",
+    "name": "Broccoli Top",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 13
+  },
+  {
+    "id": "b14",
+    "name": "Dot Triangle",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 14
+  },
+  {
+    "id": "b15",
+    "name": "Flower Wing",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 15
+  },
+  {
+    "id": "b16",
+    "name": "Bowtie Bird",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 16
+  },
+  {
+    "id": "b17",
+    "name": "Fan Crest",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 17
+  },
+  {
+    "id": "b18",
+    "name": "Scarf Bird",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 18
+  },
+  {
+    "id": "b19",
+    "name": "Aviator",
+    "role": "Flock",
+    "section": "Birds",
+    "kind": "bird",
+    "i": 19
+  },
+  {
+    "id": "reader0",
+    "name": "Rabbit",
+    "role": "Paper",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 0
+  },
+  {
+    "id": "reader1",
+    "name": "Curly Girl",
+    "role": "Phone",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 1
+  },
+  {
+    "id": "reader2",
+    "name": "Mushroom",
+    "role": "Pizza",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 2
+  },
+  {
+    "id": "reader3",
+    "name": "Robot",
+    "role": "Groceries",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 3
+  },
+  {
+    "id": "reader4",
+    "name": "Stoop Cat",
+    "role": "Book",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 4
+  },
+  {
+    "id": "reader5",
+    "name": "Windy Hat",
+    "role": "Flowers",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 5
+  },
+  {
+    "id": "reader6",
+    "name": "Dog",
+    "role": "Boxes",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 6
+  },
+  {
+    "id": "reader7",
+    "name": "Star Head",
+    "role": "Paper",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 7
+  },
+  {
+    "id": "reader8",
+    "name": "Bear",
+    "role": "Groceries",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 8
+  },
+  {
+    "id": "reader9",
+    "name": "Striped Kid",
+    "role": "Phone",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 9
+  },
+  {
+    "id": "reader10",
+    "name": "Flower Face",
+    "role": "Book",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 10
+  },
+  {
+    "id": "reader11",
+    "name": "Princess",
+    "role": "Pizza",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 11
+  },
+  {
+    "id": "reader12",
+    "name": "Rain Cloud",
+    "role": "Flowers",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 12
+  },
+  {
+    "id": "reader13",
+    "name": "Astronaut",
+    "role": "Boxes",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 13
+  },
+  {
+    "id": "reader14",
+    "name": "Alien",
+    "role": "Book",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 14
+  },
+  {
+    "id": "reader15",
+    "name": "Flower Dress",
+    "role": "Paper",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 15
+  },
+  {
+    "id": "reader16",
+    "name": "Fish Head",
+    "role": "Phone",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 16
+  },
+  {
+    "id": "reader17",
+    "name": "Broccoli",
+    "role": "Groceries",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 17
+  },
+  {
+    "id": "reader18",
+    "name": "Horned Monster",
+    "role": "Flowers",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 18
+  },
+  {
+    "id": "reader19",
+    "name": "Dinosaur",
+    "role": "Pizza",
+    "section": "Readers",
+    "kind": "reader",
+    "i": 19
+  }
+]
