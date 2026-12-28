@@ -83,7 +83,7 @@ function bindCatalog(){
 }
 function showItem(row){
  const {id,name,group}=row,detail=get('shelfDetail'),people=isPeople()
- let actions=people?btn('Animation Lab','catalog-animate:'+id,'primary')+btn('Character Parts','catalog-parts:'+id):
+ let actions=people?btn('Parts','catalog-parts:'+id)+btn('Animate','catalog-animate:'+id,'primary'):
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
@@ -126,17 +126,21 @@ function catalogAction(op,id){
 function animationTarget(id){
  const meta=castIndex[id]
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
- const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
+ const layered=C.part===id||!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
  return {id,label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
 window.animationTarget=animationTarget
-function openAnimation(id){
+window.rigModeContext=()=>C.part?{name:C.part,view:viewKeys[C.dir],pose:rest?setupPose||'Rest':C.act}:null
+function openAnimation(id,context=library.editing?.[id]){
  const target=animationTarget(id)
  catalogState.people.id=id
- C.who=target.who;C.part=target.core?undefined:id
- mode=0;shared=false;guide=false;C.dir=castIndex[id]?.castId==='r18'?0:2
- action(target.layered&&!['Idle','Run','Walk','Wave','Talk'].includes(C.act)?'Walk':C.act)
+ C.who=target.who;C.part=id
+ mode=0;shared=false;guide=false
+ const view=context?.view??(library.name===id?library.view:'front')
+ C.dir=Math.max(0,viewKeys.indexOf(view))
+ const pose=context?.pose??(library.name===id?library.lastPose:'Walk')
+ action(rigClips.includes(pose)?pose:'Idle',pose==='Base'||partActions.includes(pose)?pose:'Walk')
 }
 window.characterRecipe=c=>{
  const views=viewsFor(c.part),art={}
@@ -146,7 +150,7 @@ window.characterRecipe=c=>{
 window.characterPose=(c,time,show,still)=>{
  const target=animationTarget(c.part)
  if(!target.layered)return rig({...c,who:target.who,resident:target.resident},time,show,still)
- const views=viewsFor(c.part),action=still?'Rest':c.act
+ const views=viewsFor(c.part),action=still?(setupPose||'Rest'):c.act
  const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
@@ -155,7 +159,7 @@ window.characterPose=(c,time,show,still)=>{
  for(const l of drawOrder(ls,action)){
   if(l.hide)continue
   const item=rigAsset(library,l.k)
-  const frame=frameDrawing(l,item,still?null:time)
+  const frame=frameDrawing(l,item,still?null:time,still&&action==='Talk')
   const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
   art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'

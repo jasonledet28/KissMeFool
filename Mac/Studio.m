@@ -385,8 +385,19 @@
  [lab callAsyncJavaScript:@"window.labPage(page)" arguments:@{@"page":page} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
 }
 -(void)home:(id)sender {[self page:@"Home"];}
--(void)showLab:(id)sender {[self page:@"Animation Lab"];}
--(void)showParts:(id)sender {if(game)[self home:nil];if(!parts)parts=[self tool:@"Character Parts.html"];[self show:parts title:@"Character Parts"];}
+-(void)showLab:(id)sender {
+ if(sender&&active==parts){
+  [parts evaluateJavaScript:@"window.switchCharacterMode?.()" completionHandler:nil];
+  return;
+ }
+ [self page:@"Animation Lab"];
+}
+-(void)showParts:(id)sender {
+ if(sender&&active==lab){
+  [lab evaluateJavaScript:@"window.switchCharacterMode?.()" completionHandler:nil];
+  return;
+ }
+ if(game)[self home:nil];if(!parts)parts=[self tool:@"Character Parts.html"];[self show:parts title:@"Character Parts"];}
 -(void)userContentController:(WKUserContentController*)c didReceiveScriptMessage:(WKScriptMessage*)message {
  if(!message.frameInfo.mainFrame||![message.body isKindOfClass:NSDictionary.class])return;
  NSDictionary *d=message.body;

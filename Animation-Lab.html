@@ -637,6 +637,9 @@ window.animationClock={
  key:()=>knifeMode?'Butter knife':C.act, count:()=>count(),
  replay(){t=0;phases.fill(0);play=true;rest=false;prevTime=0;window.markerLab.reset();sync()}
 }
+const rigClips=['Idle','Walk','Run','Wave','Talk','Float','Hop']
+Object.assign(clips,{Float:1,Hop:1})
+let setupPose=null
 let C={...defaults},mode=0,play=true,rest=false,t=0,joints=false,onion=false,guide=false,prevTime=0,last='',notice
 const motionId=(c=C)=>c.part?'part:'+c.part:c.who
 const animationName=(c=C)=>c.part?window.animationTarget(c.part).label:cast[c.who]
@@ -701,7 +704,7 @@ function updatePanel(){
 }
 $('one').onclick=()=>{shared=false;sync()}
 $('all').onclick=()=>{shared=true;sync()}
-function action(a){if(knifeMode)window.animationClock.leave();window.markerLab?.reset();summitLap=0;phases.fill(0);C.act=a;rest=false;play=true;t=0;guide=false;if(ride()&&![2,6].includes(C.dir))C.dir=2;sync()}
+function action(a,pose=null){if(knifeMode)window.animationClock.leave();window.markerLab?.reset();summitLap=0;phases.fill(0);C.act=a;setupPose=pose;rest=!!pose;play=!rest;t=0;guide=false;if(ride()&&![2,6].includes(C.dir))C.dir=2;sync()}
 function sync(){
  window.markerLab?.sync()
  if(knifeMode){
@@ -719,7 +722,10 @@ function sync(){
  $('people').hidden=!!C.part
  $('people').style.display=C.part?'none':''
  $('modes').children[1].disabled=!!C.part
- $('actions').querySelectorAll('button').forEach(b=>b.disabled=!!layered&&!['Idle','Walk','Run','Wave','Talk'].includes(b.textContent))
+ $('actions').querySelectorAll('button').forEach(b=>{
+  b.hidden=!layered&&['Float','Hop'].includes(b.textContent)
+  b.disabled=!!layered&&!rigClips.includes(b.textContent)
+ })
  highlight('people',C.who);highlight('modes',mode);highlight('directions',C.dir)
  Array.from($('directions').children).forEach((el,i)=>el.disabled=ride()&&![2,6].includes(i))
  $('actions').querySelectorAll('button').forEach(el=>el.classList.toggle('on',C.act===el.textContent))
@@ -736,7 +742,7 @@ function sync(){
  $('neutral').classList.toggle('on',rest);$('play').textContent=play?'Ⅱ Pause':'▶ Play'
  $('rig').classList.toggle('on',joints);$('trail').classList.toggle('on',onion)
  $('time').max=count()-1
- $('label').textContent=rest?'Rest pose':C.act
+ $('label').textContent=rest?(setupPose||'Rest')+' pose':C.act
  $('editParts').dataset.character=C.part||cast[C.who]+' · Ink';$('editParts').href='Character%20Parts.html#'+C.who;$('editParts').textContent='Edit '+animationName()+' ↗';$('sub').textContent=angles[C.dir]+(ride()?' · Ride study':mode===2?' · Same phase':mode===1?' · Full cast':' · '+animationName())
  $('tip').textContent=running?'Four steps per second. Check the compression on 2 and 8, then both shoes airborne on 6 and 12.':ride()?'Side view only. Check pedal or push contact. Rides are still sketches.':guide?'Blue shows your eight reference poses, scaled to the leg length. Check the planted foot and trailing toe.':C.act==='Walk'?'Contact, down, pass, up. Select a pose below the timeline to stop on that drawing.':C.act==='Dance'?'Alternating forward kicks. Both shoes hinge at the ankle.':C.act==='Wave'?'Mountain lifts a foot. Watch the bird’s wing and the TV aerials.':'Check the silhouette at game size in Cast. Try a slower speed to see the overlap.'
  last='';paint()
@@ -747,7 +753,7 @@ group('directions',['Front','¾ R','Right','Rear R','Back','Rear L','Left','¾ L
 group('modes',['Solo','Cast','Timing'],i=>{if(i===1&&mode!==1)phases.fill(t);mode=i;guide=false;sync()})
 group('rates',rates,i=>changeField('fps',rates[i]))
 group('phases',names.map((n,i)=>(i+1)+' '+n),i=>seek(i*3))
-for(let [title,a] of Object.entries({'Basics':['Idle','Blink','Look around','Walk','Run','Jump'],'Expression':['Wave','Talk','Happy','Sad','Excited','Surprised','Dance'],'Rest':['Sit','Sleep'],'Rides · test':['Skateboard','Scooter','Bicycle']})){
+for(let [title,a] of Object.entries({'Basics':['Idle','Blink','Look around','Walk','Run','Jump','Float','Hop'],'Expression':['Wave','Talk','Happy','Sad','Excited','Surprised','Dance'],'Rest':['Sit','Sleep'],'Rides · test':['Skateboard','Scooter','Bicycle']})){
  let h=document.createElement('h3');h.textContent=title;$('actions').append(h,...a.map(name=>make(name,()=>action(name))))}
 for(let [key,name,low,high] of [['speed','Speed',20,180],['stride','Stride',65,120],['bounce','Bounce',0,145],['tilt','Body tilt',0,145],['heel','Heel strike',0,24],['toe','Toe-off',12,42],['lift','Foot lift',60,145]]){
  $(['heel','toe','lift'].includes(key)?'ankles':'controls').insertAdjacentHTML('beforeend','<div class=motionField><label for="'+key+'">'+name+'<output id="'+key+'Out"></output></label><button class=revert hidden id="'+key+'Reset">↶</button></div><input type=range min='+low+' max='+high+' id='+key+'>')
@@ -759,7 +765,7 @@ $('time').oninput=e=>seek(+e.target.value)
 $('rig').onclick=()=>{joints=!joints;sync()}
 $('guide').onclick=()=>{guide=!guide;if(guide){C.who=0;C.dir=2;mode=0;shared=false;rest=false;t=0}sync()}
 $('trail').onclick=()=>{onion=!onion;sync()}
-$('neutral').onclick=()=>{rest=!rest;play=!rest;t=0;phases.fill(0);sync()}
+$('neutral').onclick=()=>{setupPose=null;rest=!rest;play=!rest;t=0;phases.fill(0);sync()}
 $('reset').onclick=()=>{if(shared){if(!confirm('Reset shared '+C.act+' settings? Individual overrides will stay in place.'))return;bank().base={}}
  else delete bank().players[motionId()]
  commit()}
@@ -799,10 +805,10 @@ function paint(){
  if(mode)scene+='<text x="'+X+'" y="'+(row+52)+'" text-anchor="middle" font-family="Georgia" font-size="22" fill="#3c372b">'+(mode===1?(who===C.who?'• ':'')+cast[who]:rate+' fps')+'</text>'}
  $('scene').innerHTML=svg(scene,'0 -402 '+W+' '+H,W,H)
  let frame=Math.floor(instant*count()+.00001),step=C.act==="Run"?frame:Math.floor(instant*8+.000001)%8
- $('readout').textContent=rest?'REST':(frame+1)+' / '+count()
+ $('readout').textContent=rest?(setupPose||'Rest').toUpperCase():(frame+1)+' / '+count()
  window.markerLab?.position(frame)
  $('time').value=frame;highlight('phases',step)
- $('telemetry').textContent=mode?(mode===1?'Cast uses individual settings. ':'')+'Exports use '+animationName()+' at '+C.fps+' fps.':shared&&Object.keys(custom()).length?'Previewing shared motion. Cast and exports include individual overrides.':rest?'Neutral pose · exports to Character Parts':joints&&!focus.feet?'Layer pivots':joints?'Near · '+focus.feet[1].lock+' '+Math.round(focus.feet[1].tilt)+'°    /    Far · '+focus.feet[0].lock+' '+Math.round(focus.feet[0].tilt)+'°    /    Orange = support · Teal = joints':Math.round(duration()*preview.fps)+' drawings · '+(duration()*100/preview.speed).toFixed(2)+' s loop'+(C.act==='Walk'?' · '+names[step]:'')
+ $('telemetry').textContent=mode?(mode===1?'Cast uses individual settings. ':'')+'Exports use '+animationName()+' at '+C.fps+' fps.':shared&&Object.keys(custom()).length?'Previewing shared motion. Cast and exports include individual overrides.':rest&&setupPose?'Showing the saved pose. Press Play to preview motion.':rest?'Neutral pose · exports to Character Parts':joints&&!focus.feet?'Layer pivots':joints?'Near · '+focus.feet[1].lock+' '+Math.round(focus.feet[1].tilt)+'°    /    Far · '+focus.feet[0].lock+' '+Math.round(focus.feet[0].tilt)+'°    /    Orange = support · Teal = joints':Math.round(duration()*preview.fps)+' drawings · '+(duration()*100/preview.speed).toFixed(2)+' s loop'+(C.act==='Walk'?' · '+names[step]:'')
  if(!mode&&!rest&&!joints&&C.who===0&&orbitCycles(C)>1)$('telemetry').textContent+=' · Cloud orbit every '+orbitCycles(C)+' cycles'
 }
 function tick(now){
@@ -831,7 +837,7 @@ function persist(){try{localStorage.setItem(storeKey,JSON.stringify(presets));wi
 try{presets=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
 $('save').onclick=()=>{let name=prompt('Preset name',animationName()+' · '+C.act)?.trim();if(!name||name in Object.prototype)return;if(name in presets&&!confirm('Replace this preset?'))return;presets[name]={...C};persist();$('saved').value=name}
 $('remove').onclick=()=>{let name=$('saved').value;if(name&&confirm('Delete '+name+'?')){delete presets[name];persist()}}
-function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!['Idle','Walk','Run','Wave','Talk'].includes(c.act))throw Error()}C=c;mode=0;shared=false
+function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!rigClips.includes(c.act))throw Error()}C=c;mode=0;shared=false
  const base=common()
  bank().players[motionId()]=Object.fromEntries([...fields,'ink'].filter(k=>c[k]!==base[k]).map(k=>[k,c[k]]))
  action(C.act);commit()}
@@ -862,7 +868,7 @@ async function characterFile(c){
  return {format:'Character 1',name:animationName(c)+' · Ink',view:viewKeys[c.dir],views,art}
 }
 $('export').onchange=async e=>{
- let key=e.target.value,c={...C},name=animationName(c)+' - '+angles[c.dir]+' - '+(rest&&key!=='sheet'?'Rest':c.act),now=(play?frameAt(t,c.fps):t)+(c.who===0?summitLap:0)
+ let key=e.target.value,c={...C},name=animationName(c)+' - '+angles[c.dir]+' - '+(rest&&key!=='sheet'?(setupPose||'Rest'):c.act),now=(play?frameAt(t,c.fps):t)+(c.who===0?summitLap:0)
  if(!key)return
  e.target.value='';$('export').disabled=true
  try{

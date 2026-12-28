@@ -43,6 +43,30 @@ async function test(){
  editor.restorePart('Alien')
  assert.deepEqual(editor.current(),['Alien','side','Wave','shoulder_left'])
  assert.equal(tx.snapshot.cast.Alien.side[0].x,233)
+ // Switching from Animate must change the visible pose without replacing the rig.
+ const catalog=fs.readFileSync('Mac/catalog.js','utf8')
+ const animation=fs.readFileSync('Animation-Lab.html','utf8')
+ const mode=Function('library',`
+  const window={},C={},catalogState={people:{}},castIndex={},castAliases={},isOriginal=()=>false
+  let rest,setupPose,mode,shared,guide
+  const partActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
+  ${animation.split('<script>')[1].split('\n')[0]}
+  ${animation.match(/const rigClips=.*/)[0]}
+  function action(act,pose){C.act=act;rest=!!pose;setupPose=pose}
+  ${catalog.slice(catalog.indexOf('function animationTarget('),catalog.indexOf('window.characterRecipe='))}
+  return {C,openAnimation,context:window.rigModeContext,viewKeys,partActions}
+ `)(tx.snapshot)
+ mode.openAnimation('Alien')
+ assert.deepEqual(mode.context(),{name:'Alien',view:'side',pose:'Wave'})
+ for(const view of mode.viewKeys)for(const pose of ['Base',...mode.partActions]){
+  mode.openAnimation('Alien',{view,pose})
+  assert.deepEqual(mode.context(),{name:'Alien',view,pose})
+ }
+ mode.openAnimation('Alien')
+ mode.C.dir=0
+ editor.restorePart('Alien',mode.context())
+ assert.deepEqual(editor.current(),['Alien','front','Wave','shoulder_left'])
+ assert.equal(tx.snapshot.cast.Alien.side[0].x,233)
  editor.save()
  const aborted=editor.flush()
  queue.shift().onabort()

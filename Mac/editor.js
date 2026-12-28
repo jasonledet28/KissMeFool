@@ -110,6 +110,10 @@ const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} 
 }})
 window.receiveCast=text=>{
  library=JSON.parse(text);upgradeParts(library);originals.clear();images.clear()
+ const context=library.openInAnimator
+ delete library.openInAnimator
+ if(context)openAnimation(context.name,context)
+ else if(page==='Animation Lab'&&C.part&&viewsFor(C.part))sync()
  if(page==='Characters'||page==='World Editor')draw()
 }
 window.labLots=data=>{lots=data;try{localStorage.setItem('lab.lots.877b679',JSON.stringify(data))}catch{};if(page==='World Editor')draw()}
@@ -475,7 +479,7 @@ window.labRefreshState=()=>{
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
  if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null
- return {page,people:catalogState.people,objects:catalogState.objects,animation:C.part||cast[C.who]+' · Ink',act:C.act,dir:C.dir,selected}
+ return {page,people:catalogState.people,objects:catalogState.objects,animation:C.part||cast[C.who]+' · Ink',rig:window.rigModeContext(),act:C.act,dir:C.dir,selected}
 }
 const initialReviewTime=reviews.updated
 window.resumeLab=s=>{
@@ -483,7 +487,8 @@ window.resumeLab=s=>{
  Object.assign(catalogState.objects,s.objects)
  selected=s.selected
  if(s.page==='Animation Lab'&&Object.hasOwn(library.cast,s.animation)){
-  C.act=s.act;openAnimation(s.animation);C.dir=s.dir
+  if(s.rig||!Object.hasOwn(s,'rig'))openAnimation(s.animation,s.rig||undefined)
+  else {C.act=s.act;C.dir=s.dir;C.who=animationTarget(s.animation).who}
  }
  window.labPage(s.page)
 }

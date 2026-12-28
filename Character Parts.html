@@ -453,8 +453,8 @@ function rememberPart(){
  S.lastPose=action()
  S.editing={...S.editing,[S.name]:{view:S.view,pose:S.lastPose,part:sel}}
 }
-function restorePart(name){
- const saved=S.editing?.[name],same=S.name===name
+function restorePart(name,context){
+ const saved={...S.editing?.[name],...context},same=S.name===name
  S.name=name
  const views=character()
  S.view=Object.hasOwn(views,saved?.view)?saved.view:same&&Object.hasOwn(views,S.view)?S.view:Object.keys(views)[0]
