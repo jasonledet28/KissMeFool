@@ -569,7 +569,25 @@ window.runLab=async data=>{
  `
  inkPanel.className='sliders'
  outlines.setAttribute('aria-label','World outlines')
- menu.querySelector('.outlineHeading').append(outlines)
+ const outlineHeading=menu.querySelector('.outlineHeading')
+ outlineHeading.append(outlines)
+ const textureHeading=document.createElement('h3'),textureToggle=document.createElement('button')
+ textureHeading.className='outlineHeading'
+ textureHeading.append('World texture',textureToggle)
+ outlineHeading.before(textureHeading)
+ textureToggle.type='button'
+ textureToggle.setAttribute('aria-label','World texture')
+ function showTexture(on){
+  sketchMat.uniforms.worldTexture.value=on
+  textureToggle.textContent=on?'On':'Off'
+  textureToggle.setAttribute('aria-pressed',String(on))
+ }
+ showTexture(MH.load('worldTexture',true))
+ textureToggle.onclick=()=>{
+  const on=!sketchMat.uniforms.worldTexture.value
+  showTexture(on)
+  MH.save('worldTexture',on)
+ }
  function sliderRow(label,id,input,value){
   const name=document.createElement('label')
   name.textContent=label;name.htmlFor=input.id=id
