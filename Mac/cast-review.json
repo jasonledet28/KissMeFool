@@ -132,7 +132,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Higher, longer hoodie strings disappear behind the chin."
+    "revision": "The spray can sits in front of the gripping hand."
   },
   {
     "id": "curator",
@@ -141,7 +141,7 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Pointed cat-eye frames and swept hair behind the dress."
+    "revision": "Plain black beret with a white highlight."
   },
   {
     "id": "pip",
@@ -188,7 +188,7 @@
     "kind": "rig",
     "i": -2,
     "change": true,
-    "revision": "A bird-dropping print on a simple tee under the nesting bird."
+    "revision": "A diving bird and blue splash on a white tee."
   },
   {
     "id": "capbird",
@@ -218,7 +218,7 @@
     "kind": "rig",
     "i": 0,
     "change": true,
-    "revision": "Tapered ear roots widen into an upright ear and a floppy one."
+    "revision": "Pink inside the upright ear only."
   },
   {
     "id": "r1",
@@ -258,7 +258,7 @@
     "kind": "rig",
     "i": 4,
     "change": true,
-    "revision": "A little green frog rests in the raised hand."
+    "revision": "The frog nestles in the opposite elbow in both poses."
   },
   {
     "id": "r5",
@@ -276,7 +276,7 @@
     "kind": "rig",
     "i": 6,
     "change": true,
-    "revision": "Bigger rimless stars and a round-haired portrait with a yellow bolt."
+    "revision": "Star frames without the nose line."
   },
   {
     "id": "r7",
@@ -286,7 +286,7 @@
     "kind": "rig",
     "i": 7,
     "change": true,
-    "revision": "Gray typing dots fade one at a time as the screen changes expression.",
+    "revision": "Slower typing dots and screen expressions.",
     "motion": true
   },
   {
@@ -317,7 +317,7 @@
     "kind": "rig",
     "i": 10,
     "change": true,
-    "revision": "Round eyes and a long plaid button-down."
+    "revision": "Long plaid sleeves tied at the waist over jeans."
   },
   {
     "id": "r11",
@@ -337,7 +337,7 @@
     "kind": "rig",
     "i": 12,
     "change": true,
-    "revision": "A rounded bill and dripping red OFF lettering."
+    "revision": "Dripping OFF lettering in light blue."
   },
   {
     "id": "r13",
@@ -357,7 +357,7 @@
     "kind": "rig",
     "i": 14,
     "change": true,
-    "revision": "White stars orbit the top point above a cloud print without lightning.",
+    "revision": "Unoutlined yellow stars circle the top point.",
     "motion": true
   },
   {
@@ -378,7 +378,7 @@
     "kind": "rig",
     "i": 16,
     "change": true,
-    "revision": "Curved pocket seams and loose threads on the cutoffs."
+    "revision": "A pink heart peeks through the ribs."
   },
   {
     "id": "r17",
@@ -388,7 +388,7 @@
     "kind": "rig",
     "i": 17,
     "change": true,
-    "revision": "Higher spikes and a hobbyhorse in a skullcap and oversized shades."
+    "revision": "Twice the visible hair height under the hat. One lower yellow stud on the horse."
   },
   {
     "id": "r18",
@@ -398,7 +398,7 @@
     "kind": "rig",
     "i": 18,
     "change": true,
-    "revision": "Legs reach the shirt above the rim. The shirt circle and saucer lights are solid yellow.",
+    "revision": "Short legs emerge beneath the upper saucer rim.",
     "motion": true
   },
   {
@@ -409,7 +409,7 @@
     "kind": "rig",
     "i": 19,
     "change": true,
-    "revision": "White WHEN NAP? tee and a yellow eye patch without an outline."
+    "revision": "The yellow patch follows the angle of the strap."
   },
   {
     "id": "r20",
