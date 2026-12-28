@@ -6,7 +6,8 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "A visible neck between the curls and the #21 jersey."
+    "revision": "A visible neck between the curls and the #21 jersey.",
+    "lineup": 545
   },
   {
     "id": "pizza",
@@ -52,7 +53,8 @@
     "section": "Neighbors",
     "kind": "actor",
     "change": true,
-    "revision": "The fold stops short of the patch."
+    "revision": "The fold stops short of the patch.",
+    "lineup": 545
   },
   {
     "id": "spritz",
@@ -151,7 +153,8 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 8 and white stripes on the shorts."
+    "revision": "Short neck and springy knees. Pip opens one palm as he talks.",
+    "lineup": 545
   },
   {
     "id": "nico",
@@ -160,7 +163,8 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 12 and white stripes on the shorts."
+    "revision": "A wider crouch with hands at the knees. Nico lifts one hand to make a point.",
+    "lineup": 545
   },
   {
     "id": "ace",
@@ -169,7 +173,8 @@
     "section": "Story",
     "kind": "actor",
     "change": true,
-    "revision": "Lower jersey shoulders, simpler eyes, hand-drawn 33 and white stripes on the shorts."
+    "revision": "Tall stance, long neck and folded arms. Ace answers with a tilt of the head.",
+    "lineup": 545
   },
   {
     "id": "mountain",
@@ -219,7 +224,8 @@
     "kind": "rig",
     "i": 0,
     "change": true,
-    "revision": "Pink inside the upright ear only."
+    "revision": "One ear flicks out as Rabbit answers.",
+    "lineup": 545
   },
   {
     "id": "r1",
@@ -249,7 +255,8 @@
     "kind": "rig",
     "i": 3,
     "change": true,
-    "revision": "The scarf knot tucks higher behind the head."
+    "revision": "Stoop Cat cocks the head toward the speaker.",
+    "lineup": 545
   },
   {
     "id": "r4",
@@ -267,7 +274,8 @@
     "role": "Walk",
     "section": "Town",
     "kind": "rig",
-    "i": 5
+    "i": 5,
+    "aliasOf": "ghost"
   },
   {
     "id": "r6",
@@ -287,8 +295,9 @@
     "kind": "rig",
     "i": 7,
     "change": true,
-    "revision": "A short white neck below the monitor.",
-    "motion": true
+    "revision": "Robot tips the screen and lights up the eyes.",
+    "motion": true,
+    "lineup": 545
   },
   {
     "id": "r8",
@@ -298,7 +307,8 @@
     "kind": "rig",
     "i": 8,
     "change": true,
-    "revision": "A smooth rounded hood with cords hanging from the face opening."
+    "revision": "A curious tilt with both hands down.",
+    "lineup": 545
   },
   {
     "id": "r9",
@@ -338,7 +348,8 @@
     "kind": "rig",
     "i": 12,
     "change": true,
-    "revision": "Closer arms and a continuous sleeve-to-wrist line in the talking pose."
+    "revision": "Duck tips back and opens the bill.",
+    "lineup": 545
   },
   {
     "id": "r13",
@@ -470,7 +481,8 @@
     "kind": "rig",
     "i": 25,
     "change": true,
-    "revision": "The cloud stays mouthless in both poses, with one blue drop on the dress."
+    "revision": "A ripple crosses the water as Rain Cloud listens.",
+    "lineup": 545
   },
   {
     "id": "r26",
@@ -480,7 +492,8 @@
     "kind": "rig",
     "i": 26,
     "change": true,
-    "revision": "Plain white tee."
+    "revision": "Fish Head tips the nose down mid-sentence.",
+    "lineup": 545
   },
   {
     "id": "r27",
@@ -500,7 +513,8 @@
     "kind": "rig",
     "i": 28,
     "change": true,
-    "revision": "Narrower redrawn head, tank, shorts and stance."
+    "revision": "A sideways grin that shows both fangs.",
+    "lineup": 545
   },
   {
     "id": "r29",
@@ -510,7 +524,8 @@
     "kind": "rig",
     "i": 29,
     "change": true,
-    "revision": "A flat yellow ring with no outline. No mouth in either pose."
+    "revision": "The ring tilts as Planet Head responds.",
+    "lineup": 545
   },
   {
     "id": "r30",
@@ -531,7 +546,8 @@
     "kind": "rig",
     "i": 31,
     "change": true,
-    "revision": "Mouthless at rest and while waving. Still a study."
+    "revision": "A little finger curls in greeting. No mouth.",
+    "lineup": 545
   },
   {
     "id": "r32",

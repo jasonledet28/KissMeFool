@@ -46,12 +46,12 @@
 <dialog id=large><form method=dialog><button style="float:right">Close ×</button></form><div id=big></div></dialog>
 <script>
 const references=/*REFERENCES*/{};
-const sheets=/*CAST*/[], cast=sheets.filter(c=>c.kind!=='reader'), $=id=>document.getElementById(id), key='laces-review-509';
+const sheets=/*CAST*/[], cast=sheets.filter(c=>c.kind!=='reader'&&!c.aliasOf), $=id=>document.getElementById(id), key='laces-review-509';
 const descriptions={hoops:'A crooked headband, a little eyebrow lift and a hand on the hip give Jo more court confidence.',pizza:'Keep the big mustache. Try a swept forelock and a flour-dusted apron.',mail:'Round glasses, a postal cap and a little envelope on the satchel.',kid:'Turn the cap backwards and add a backpack for the dash home.',dance:'Oversized headphones and a music note on the striped shirt.',ghost:'Keep the two-dot face. Let the tilt and little wave carry the greeting.',spritz:'Try a tilted cap and paint splashes on the front of the overalls.',skater:'Approved shirt with the taped smile and no lettering. Keep the deadpan look until he speaks.',bloom:'Style reference. Check the weight of the groceries and the free hand as she waves.',mountain:'Style reference for the line weight, uneven silhouette and planted feet.',surveyor:'A safety vest and a pocket detail make the job readable from a distance.',buyer:'A raised collar and a sharper brow for a more skeptical expression.',r31:'Still in progress. Check the palm silhouette and the placement of the face.',r19:'Lift the eyes clear of the muzzle so the expression reads at a distance.',r29:'Keep the smile clear of the ring.',pip:'A green band and a relaxed hand on the hip.',nico:'A contrasting headband and a sidelong look.',ace:'A purple band and a raised brow to match the jersey.'};
 const embedded=window.parent!==window
 let group='Revised',selected=cast[0],items=cast,compare=false,record={};
 try{record=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=542';
+const data=()=>record[selected.id]||{}, path=id=>references[id]||'Cast/'+id+'.png?v=545';
 function btn(label,fn,on){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);return b}
 const search=document.createElement('input');search.type='search';search.placeholder='Find a character';search.oninput=filter;
 // Keep the full cast and its feedback intact. Only the Revised queue shrinks.
@@ -59,9 +59,9 @@ function pending(c){
  const review=record[c.id]
  return !!c.revision && !(review?.vote==='Like' && !review.note?.trim()&&!review.reference)
 }
-const belongs=(c,s)=>s==='Revised'?pending(c):s==='All'||c.section===s
+const belongs=(c,s)=>s==='Lineup'?c.lineup===545:s==='Revised'?pending(c):s==='All'||c.section===s
 function nav(){
- $('filters').replaceChildren(...['Revised','All',...new Set(cast.map(c=>c.section))].map(s=>btn(s+'  '+cast.filter(c=>belongs(c,s)).length,()=>{group=s;search.value='';nav();filter()},s===group)),Object.assign(document.createElement('div'),{className:'spacer'}),search)
+ $('filters').replaceChildren(...['Revised','Lineup','All',...new Set(cast.map(c=>c.section))].map(s=>btn(s+'  '+cast.filter(c=>belongs(c,s)).length,()=>{group=s;search.value='';nav();filter()},s===group)),Object.assign(document.createElement('div'),{className:'spacer'}),search)
 }
 function refreshQueue(){
  nav()
@@ -70,7 +70,7 @@ function refreshQueue(){
 }
 function filter(){
  const previous=group==='Revised'&&!pending(selected)?items.indexOf(selected):-1
- items=cast.filter(c=>belongs(c,group)&&(c.name+' '+c.role).toLowerCase().includes(search.value.toLowerCase().trim()))
+ items=cast.filter(c=>belongs(c,group)&&(c.name+' '+c.role+' '+(c.id==='ghost'?'Street Ghost':'')).toLowerCase().includes(search.value.toLowerCase().trim()))
  $('empty').hidden=!!items.length;$('focus').hidden=!items.length
  $('empty').textContent=group==='Revised'&&!cast.some(pending)?'All revisions reviewed. Find approved characters in All.':'No matches. Try a different name or group.'
  if(!items.includes(selected)&&items.length)selected=items[previous]||items[0]
@@ -184,13 +184,14 @@ function newNote(id){
 function renderHistory(){
  const box=$('history'),seen=new Set()
  box.replaceChildren()
- for(const round of [...(roundState?.rounds||[])].reverse()){
-  const text=round.record[selected.id]?.note?.trim()
-  const ref=round.record[selected.id]?.reference
+ for(const round of [...(roundState?.rounds||[])].reverse())
+ for(const source of [selected.id,...sheets.filter(c=>c.aliasOf===selected.id).map(c=>c.id)]){
+  const text=round.record[source]?.note?.trim()
+  const ref=round.record[source]?.reference
   const signature=JSON.stringify([text,ref])
   if(!text||seen.has(signature))continue
   const label=document.createElement('small'),line=document.createElement('p')
-  label.textContent=(seen.size?'':'Previous note · ')+round.label
+  label.textContent=(seen.size?'':'Previous note · ')+round.label+(source===selected.id?'':' · Street Ghost')
   line.textContent=text
   if(ref)thumbnail(line,ref)
   if(!seen.size)box.append(label,line)
@@ -282,7 +283,7 @@ function progress(){
 const carryPoints={
  hoops:[40,117],pizza:[105,125],mail:[29,123],kid:[110,123],dance:[97,122],ghost:[37,124],
  spritz:[98,123],gus:[18,134],bloom:[22,111],skater:[24,112],king:[106,111],surveyor:[32,122],
- buyer:[105,123],cop:[38,128],artist:[114,127],curator:[37,124],pip:[36,123],nico:[36,123],ace:[36,123],
+ buyer:[105,123],cop:[38,128],artist:[114,127],curator:[37,124],pip:[31,126],nico:[49,141],ace:[61,103],
  mountain:[34,101],curly:[40,129],capbird:[41,114],ballmouse:[117,129],
  r0:[41,129],r1:[42,107],r2:[31,120],r3:[37,123],r4:[38,126],r5:[39,114],r6:[45,112],r7:[44,120],
  r8:[38,124],r9:[38,125],r10:[44,117],r11:[42,114],r12:[42,114],r13:[42,114],r14:[42,114],
@@ -338,7 +339,7 @@ function renderPoses(){
   if(carrying&&id===c.id)pose.insertAdjacentHTML('beforeend',carryArt(c,prop))
   d.append(pose,caption);return d}))
  $('raw').textContent=carrying?'Base PNG':'Full PNG'
- $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=542'
+ $('compare').textContent=compare?'Show poses':'Compare with cast';$('raw').href='Cast/'+c.id+'.png?v=545'
  if(embedded){
   $('raw').removeAttribute('target')
   $('raw').onclick=e=>{e.preventDefault();const img=new Image();img.src=path(c.id);img.alt=c.name;img.className='full';$('big').replaceChildren(img);$('large').showModal()}
@@ -427,6 +428,7 @@ $('save').onclick=()=>{
 let last=location.hash.slice(1)
 try{if(!last)last=localStorage.getItem(key+'-last')}catch{}
 // Old Reader bookmarks open the original character with its activity selected.
+last=sheets.find(c=>c.id===last)?.aliasOf||last
 const legacy=sheets.find(c=>c.id===last&&c.kind==='reader')
 if(legacy)holding.value=String(readerParts(legacy.i).prop)
 selected=cast.find(c=>c.id===last)||cast.find(c=>c.id==='r'+readerHeads[legacy?.i])||cast[1]
