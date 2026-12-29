@@ -133,3 +133,24 @@ F774 applies to Kit (`kid`). Compare the [first Like](../Mac/Original-Likes/kid.
 | 12. Gameplay | Parts and packaged Playtest draw commands matched on the saved project and a separate copy with cap overrides. Live in-game viewing at shoe height and manual export remain unverified. |
 
 The running standalone app saved the split in all eight Kit views. Only Kit changed in the offline migration of 175 rigs. The active Astronaut editing session was left in place. Older combined drawings with custom master edits keep their original registrations. The Parts picker offers the separate stock drawings.
+
+## Bear’s separate facial layers, 2.18.596
+
+F776 applies to Bear (r19). References include the [first Like from 2.18.523](../Mac/Original-Likes/r19.png), the [later Like](../Mac/Original-Likes/History/r19-f2151227c1e9.png), [Cast Review](../Mac/Cast/r19.png) and the 2.18.595 saved rig. F658, F666 and F671 set the ear notch, patch finish and strap angle. F711 and F728 guide Bear’s shoulders and height.
+
+| Check | Result |
+| --- | --- |
+| 1. Identity and scale | Pass. Compared r19 in Stand with Mountain Guy and Ghost at matched display height. The notched ear, round face and compact stance remain distinct. |
+| 2. Parts | Pass. The head with tuft, each ear, eye, strap, patch, muzzle, nose and mouth have independent vector artwork. Tested 480 layer, view and pose combinations for transforms, pivots, hiding and reload. Swaps and deletions persisted on copies. |
+| 3. Ink and color | Pass. The patch stays flat yellow without an outline. The cream muzzle retains its own dark outline. |
+| 4. Face | Pass. In Stand and Talk, removing each layer leaves the other artwork intact. The eye stays under the patch in profile. The existing Matching filter limits single-eye choices, but the eye is editable. |
+| 5. Clothing and shoulders | Pass. The WHEN NAP shirt, Walk adjustments and Wave shoulder overrides survived the split. |
+| 6. Hands | Pass for preservation. The front Wave forearm setting remains. The raised hand still peeks behind the head midway through Wave as in 2.18.595. |
+| 7. Connections | Pass. Removing the patch reveals a continuous strap. The nose and mouth sit over the muzzle. Handheld prop N/A. |
+| 8. Legs and support | Pass for preservation. Stance, shoe contact and leg transforms match the prior rig. |
+| 9. Turns and depth | Pass against the r19 poses in all eight views. Ears sit behind the head. Rear views show the strap, hide the patch and omit the face. Opposite profiles still mirror the patch and notch together. |
+| 10. Movement | Pass in samples. Compared 2,000 times across Stand, Idle, Walk, Run, Talk, Wave, Hop and Float on both stock and saved rigs. Head motion stayed intact and the new layers followed it. Normal-speed live comparison remains untested. |
+| 11. Expression | Pass for sampled Talk frames. The mouth moves independently while the muzzle and nose stay registered. Live dialogue transitions remain untested. |
+| 12. Gameplay | Pass for packaged rendering. Playtest matched the saved r19 rig in Parts on 448 samples across all eight views. Live gameplay at shoe height and manual Sketch round-trip remain untested. |
+
+The running standalone editor loaded 2.18.596 on Broccoli. A read-only check of the local project confirmed 23 Bear layers in each forward and profile view and 19 in each rear view. All original Walk and Wave edits survived. Upgrading the isolated 175-rig snapshot changed only Bear, preserving Astronaut (F775) and the other 173 rigs. A second upgrade did nothing. Custom combined head artwork is preserved.

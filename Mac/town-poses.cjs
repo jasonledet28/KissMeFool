@@ -40,6 +40,10 @@ const facialParts=talk=>({
  32:[[2,3],talk?[5]:[],[4]]
 })
 const neutral=facialParts(false),speaking=facialParts(true)
+// Indices in the approved Bear drawing. Keep the tuft on the head, the
+// inner ear with its outline, and the entire continuous strap under the patch.
+const bearParts=['ear_left','ear_left','ear_right','ear_right','head','eyes',
+ 'patch_strap','patch','muzzle','nose','mouth','head']
 function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  const v=Math.min(dir,8-dir),side=dir>4?-1:1,back=v>2
  const W='#fff9ea',K='#241d17',f=[0,.707,1,.707,0][v]*side,d=[1,.707,0,-.707,-1][v]
@@ -177,9 +181,9 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   let j=-1
   let art=a.head.replace(/<(?:path|ellipse)\b[^>]*\/>/g,shape=>{
    j++
-   const role=eyeIds.includes(j)?'eyes':mouthIds.includes(j)?'mouth':i===29&&j===6?'ring':'head'
+   const role=i===19?bearParts[j]:eyeIds.includes(j)?'eyes':mouthIds.includes(j)?'mouth':i===29&&j===6?'ring':'head'
    if(role!==kind)return ''
-   if(!v||((role==='head'||role==='ring')&&!marks.includes(j)))return shape
+   if(!v||(!['eyes','mouth'].includes(role)&&!marks.includes(j)))return shape
    if(back||alien)return ''
    if(v===2&&role==='eyes'&&j===eyeIds[1]&&![7,8,24,30].includes(i))return ''
    // Each star already has its own translated, scaled group. Project its
@@ -210,10 +214,29 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   if(i===27)art=G(art,0,0,0,1.08,1.08)
   return G(art,f*5,sy,(a.angle||0)*side,side*(v===2?.89:1),1)
  }
- add('head','head','body',0,sy+46,(i===14?a.under:'')+feature('head')+(a.over||''))
- if(!back){
-  add('eyes','eyes','head',0,sy,feature('eyes'))
-  if(mouthIds.length)add('mouth','mouth','head',0,sy+21,feature('mouth'))
+ if(i===19){
+  // Place joints in the neutral art's coordinates, including the same
+  // projection the face uses in profile. Talk shares those registrations.
+  const joint=(id,kind,x,y)=>add(id,kind,'head',f*5+side*(v===2?.89:1)*x,sy+y,feature(id))
+  joint('ear_left','ear',-32,-32)
+  joint('ear_right','ear',32,-32)
+  add('head','head','body',0,sy+46,feature('head'))
+  if(!back)add('eyes','eyes','head',0,sy,feature('eyes'))
+  joint('patch_strap','strap',0,-10)
+  joint('patch','patch',20,-1)
+  if(back)parts.at(-1).hide=true
+  else{
+   const center=v===2?30:v===1?16:0
+   joint('muzzle','muzzle',center,21)
+   joint('nose','nose',center,14)
+   add('mouth','mouth','head',0,sy+21,feature('mouth'))
+  }
+ }else{
+  add('head','head','body',0,sy+46,(i===14?a.under:'')+feature('head')+(a.over||''))
+  if(!back){
+   add('eyes','eyes','head',0,sy,feature('eyes'))
+   if(mouthIds.length)add('mouth','mouth','head',0,sy+21,feature('mouth'))
+  }
  }
  // Keep the raised near wrist and glove together in front of the petals.
  if(i===20&&talk&&(!f||near===1))for(const id of ['watch_right','hand_right']){

@@ -27,6 +27,9 @@ Separate anything that needs to move, rotate, hide, swap, change expression or p
 | Shirt or torso (`body`) | Root at waist | Keep a complete torso behind the arms. Leave the shorts and separate sleeves off this drawing. |
 | Shorts (`shorts`) | Body at waistband | Separate the bottoms wherever the outfit has a separate garment. Overlap the hem so moving the shirt reveals a finished waistband. Leave dresses and one-piece outfits intact. |
 | Head | Body at neck | Leave the face clear where eye and mouth graphics will go. Preserve the original silhouette. |
+| Bear’s ears | Head at each ear base | Keep the inner circle with its ear. Stack both ears behind the head. The notch belongs to one ear. |
+| Bear’s eye patch and strap | Head, each with its own pivot | Keep the strap continuous behind the patch. The eye goes underneath. Hide the yellow patch in the rear views. |
+| Bear’s muzzle, nose and mouth | Head at the center of each drawing | Separate the outlined cream muzzle, the dark oval nose and the mouth curve. Check each in Stand and Talk. |
 | Left and right eyes | Head at the center of each eye | Rig each visible eye independently. Match its center, tilt, size and shape to Cast Review. Preserve uneven spacing, single eyes and profile occlusion. Keep a lid with its eye when they form one expression. Separate any pupil or brow that moves independently. |
 | Mouth | Head at center of mouth | Preserve the exact neutral curve and talking shape. Use a blank rest frame for a speech-only mouth. Never add a new smile to a mouthless character. |
 | Beak or bill | Head or body at beak | Separate from eyes. Keep nose and beak artwork specific to the character. |

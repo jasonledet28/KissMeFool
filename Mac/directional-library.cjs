@@ -82,6 +82,7 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
    views[key]=rest.map(a=>{
     if(a.parent&&!rest.some(b=>b.id===a.parent))throw Error(name+' missing '+a.parent)
     const layer={id:a.id,kind:a.kind,parent:a.parent||'',x:240+a.x,y:395+a.y,scale:1,r:0,flip:false}
+    if(a.hide)layer.hide=true
     if(a.id==='eyes'||a.id==='mouth')layer.kind=a.id
     if(c.id==='r18')layer.hover=true
     const b=speech.find(b=>b.id===a.id)||a

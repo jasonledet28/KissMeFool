@@ -221,6 +221,55 @@ Function('window',read('Mac/part-vectors.js'))(win)
  assert.deepEqual(saved.cast.private.front,[old])
  assert.equal(resolveArt(saved,old.k).url,'edited')
 }
+// Rebuild Bear's previous head on a disposable copy. The arms, visible
+// eye and mouth have their own saved settings before and after the split.
+{
+ const name='Bear · Ink',bear=templates[name]
+ const {heads}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/bear-595.json.gz')))
+ const extra=['ear_left','ear_right','patch_strap','patch','muzzle','nose']
+ const previous={}
+ for(const [view,ls] of Object.entries(bear)){
+  const rear=['Rear R','back','Rear L'].includes(view)
+  const part=id=>ls.find(l=>l.id===id)
+  const ids=['ear_left','ear_right','head',...(rear?[]:['eyes']),'patch_strap','patch',...(rear?[]:['muzzle','nose','mouth'])]
+  assert.deepEqual(ls.slice(-ids.length).map(l=>l.id),ids)
+  assert.equal(!!part('patch').hide,rear)
+  assert(!part('patch_strap').hide)
+  for(const id of ids)if(id!=='head')assert.equal(part(id).parent,'head')
+  for(const [dict,frame] of [[win.partVectors,'base'],[win.partTalkVectors,'talk']]){
+   const keys=ids.map(id=>part(id).k)
+   assert.equal(new Set(keys.map(k=>win.rigFits[frame][k].id)).size,keys.length)
+   assert.deepEqual(ids.filter(id=>dict[part(id).k].includes('#ffca43')),['patch'])
+   assert.equal(dict[part('head').k].match(/<ellipse /g).length,1)
+  }
+  previous[view]=structuredClone(ls.filter(l=>!extra.includes(l.id)).map(l=>l.id==='head'?heads[view]:l))
+ }
+ const saved={cast:{[name]:structuredClone(previous),duplicate:previous},custom:{}}
+ const shoulder=previous.side.find(l=>l.id==='shoulder_left')
+ shoulder.poses={Wave:{r:-49.3,scaleX:2.08}}
+ const old=previous.front.find(l=>l.id==='head')
+ old.poses={Walk:{x:old.x+5},Talk:{k:'replacement'}}
+ saved.custom.replacement={...retiredParts[old.k],name:'Replacement'}
+ for(const [i,l] of previous.front.entries())l.order={Wave:previous.front.length-i-1}
+ upgradeParts(saved)
+ assert.deepEqual(saved.cast[name],bear)
+ assert.deepEqual(previous.side.find(l=>l.id===shoulder.id).poses,shoulder.poses)
+ const face=previous.front.find(l=>l.id==='head')
+ for(const id of extra){
+  const l=previous.front.find(l=>l.id===id)
+  assert.equal(l.poses.Walk.x,l.x+5)
+  assert(l.poses.Talk.hide)
+  assert.equal(l.order.Wave<face.order.Wave,id.startsWith('ear_'))
+ }
+ const walk=poseLayers(previous.front,'Walk')
+ walk.find(l=>l.id==='patch').r=12
+ writePose(previous.front,'Walk',walk)
+ upgradeParts(saved)
+ assert.deepEqual(poseLayers(previous.front,'Walk'),walk)
+ assert.equal(poseLayers(previous.front,'Wave').find(l=>l.id==='patch').r,0)
+ assert(validRig(previous.front))
+ console.log('Bear head, ears, strap, patch, muzzle, nose, mouth and saved overrides passed.')
+}
 // A shared style label alone is insufficient. Exercise the actual asset lookup
 // used by Character Parts, the character catalog and animation previews.
 for(const [k,a] of Object.entries(stock)){

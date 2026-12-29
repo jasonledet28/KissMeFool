@@ -29,7 +29,7 @@ module.exports={
  'Skeleton':['Cracked skull','Heart rib cage'],
  'Cowboy':['Spikes and cheek patch','Bandana vest'],
  'Alien':['Twin antennae','Yellow dot tee'],
- 'Bear':['Bandaged cub','When Nap tee'],
+ 'Bear':['Cub with tuft','When Nap tee'],
  'Flower Face':['Petal halo','Teal flower dress'],
  'One Eye':['Three lashes','Eye print tee'],
  'Rain Cloud':['Blue cloud','Raindrop dress'],

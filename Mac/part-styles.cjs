@@ -27,6 +27,11 @@ function describe(n,l,a,svg){
  switch(kind){
  case 'head':return names[n][0]
  case 'hat':return 'Backward teal cap'
+ case 'ear':return id==='ear_right'?'Notched ear':'Round ear'
+ case 'strap':return 'Eye patch strap'
+ case 'patch':return 'Yellow eye patch'
+ case 'muzzle':return 'Round muzzle'
+ case 'nose':return 'Oval nose'
  case 'body':return id==='saucer'?'Flying saucer':id==='tail'?'Rat tail':names[n][1]
  case 'eyes':return a.eyeStyle||'Original eye'
  case 'mouth':
