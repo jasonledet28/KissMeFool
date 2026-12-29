@@ -126,9 +126,9 @@ function catalogAction(op,id){
 function animationTarget(id){
  const meta=castIndex[id]
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
- const layered=C.part===id||!!meta?.directional||meta?.bird!=null||!isOriginal(id)
+ const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
- return {id,label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
+ return {id,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
 window.animationTarget=animationTarget
 window.rigModeContext=()=>C.part?{name:C.part,view:viewKeys[C.dir],pose:rest?setupPose||'Rest':C.act}:null
@@ -136,7 +136,7 @@ function openAnimation(id,context=library.editing?.[id]){
  const target=animationTarget(id)
  catalogState.people.id=id
  C.who=target.who;C.part=id
- mode=0;shared=false;guide=false
+ compareOriginal=false;mode=0;shared=false;guide=false
  const view=context?.view??(library.name===id?library.view:'front')
  C.dir=Math.max(0,viewKeys.indexOf(view))
  const pose=context?.pose??(library.name===id?library.lastPose:'Walk')
@@ -149,21 +149,33 @@ window.characterRecipe=c=>{
 }
 window.characterPose=(c,time,show,still)=>{
  const target=animationTarget(c.part)
- if(!target.layered)return rig({...c,who:target.who,resident:target.resident},time,show,still)
+ if(!still&&!target.layered&&!['Float','Hop'].includes(c.act))return rig({...c,who:target.who,resident:target.resident},time,show,still)
  const views=viewsFor(c.part),action=still?(setupPose||'Rest'):c.act
  const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  const mats=matrixList(still?null:time,c)
+ if(!still)classicMotion(mats,ls,c.dir,action,time,c,library,c.part)
  let art='',pins=''
- for(const l of drawOrder(ls,action)){
+ for(const l of mats.sequence||drawOrder(ls,action)){
   if(l.hide)continue
+  const leg=mats.legs?.get(l)
+  if(leg){
+   if(mats.classic.sheetPath)art+=P(leg,4.1)
+   else art+='<path d="'+leg+'" stroke="#241d17" stroke-width="12.6" fill="none"/><path d="'+leg+'" stroke="#fff9ea" stroke-width="6.55" fill="none"/>'
+   continue
+  }
   const item=rigAsset(library,l.k)
   const frame=frameDrawing(l,item,still?null:time,still&&action==='Talk')
   const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
-  art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
+  if(mats.sheet&&l.id==='body'){
+   art+='<g transform="'+transform+'">'
+   sheetDrawing(mats.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{art+=G(P(d,w,fill,stroke),x,y,r,sx,sy)})
+   art+='</g>'
+  }else art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
   if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
  }
- return {art:G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow:'',distance:140*c.stride/100}
+ const sample=mats.classic
+ return {art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow:sample?.shadow||'',distance:sample?.distance??140*c.stride/100}
 }

@@ -48,7 +48,7 @@ async function test(){
  const animation=fs.readFileSync('Animation-Lab.html','utf8')
  const mode=Function('library',`
   const window={},C={},catalogState={people:{}},castIndex={},castAliases={},isOriginal=()=>false
-  let rest,setupPose,mode,shared,guide
+  let rest,setupPose,mode,shared,guide,compareOriginal
   const partActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
   ${animation.split('<script>')[1].split('\n')[0]}
   ${animation.match(/const rigClips=.*/)[0]}

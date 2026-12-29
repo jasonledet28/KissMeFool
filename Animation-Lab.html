@@ -14,7 +14,7 @@ button.revert{color:#155741;background:#e0eee4;border:0;padding:2px 7px;font-wei
 button.revert:hover{background:#c1e1ce}
 #people{display:grid;grid-template-columns:repeat(5,1fr)}#people button{padding:5px 2px}</style>
 <header><h1>The Scribble</h1><b class=tag>ANIMATION LAB</b><nav id=modes></nav><button id=help class=push>Guide</button><select id=export aria-label=Export><option value="">Export…</option><option value=frame>Pose · PNG</option><option value=sheet>Cycle · PNG sheet</option><option value=svg>Pose · SVG</option><option value=recipe>Rig · Character Parts</option><option value=config>Motion preset · JSON</option></select></header>
-<main><aside><h2>Actions</h2><div id=actions></div></aside><article>
+<main><aside><h2>Actions</h2><button id=originalRun hidden title="Compare the original character and motion without changing your parts">Original animation</button><div id=actions></div></aside><article>
 <nav id=people></nav>
 <div id=stage><div id=caption><h2 id=label></h2><small id=sub></small></div><span id=readout></span><div id=scene></div><div id=directions class=row></div></div>
 <div class=panel><div class=row><button class=yellow id=play>Ⅱ Pause</button><button id=prev aria-label="Previous frame">‹</button><button id=next aria-label="Next frame">›</button><button id=guide title="Overlay the eight hand-traced guide poses">Trace</button><button id=rig>Joints</button><button id=trail>Onion skin</button><button class=push id=neutral>Rest pose</button></div>
@@ -164,9 +164,9 @@ if(kid){
  if(n===3){rot*=.64;y=-L+(y+L)*(walk||run?.77:1)}
 }
 rot*=lean
-let parts=[],nodes=[],fx='',vehicle=''
+let parts=[],nodes=[],fx='',vehicle='',sheetPath=''
 function part(id,kind,art,X,Y,parent='',angle=0){
- parts.push({id,kind,parent,x:X,y:Y,art:G(castInk(art,kind),X,Y,angle)})
+ parts.push({id,kind,parent,x:X,y:Y,angle,art:G(castInk(art,kind),X,Y,angle)})
 }
 let bodyPos=(X,Y)=>[x+X*cos(rot*PI/180)-Y*sin(rot*PI/180),y+X*sin(rot*PI/180)+Y*cos(rot*PI/180)]
 function local(id,kind,art,X,Y,angle=0){let [a,b]=bodyPos(X,Y);part(id,kind,art,a,b,'body',rot+angle)}
@@ -327,7 +327,8 @@ if(i===0){
 if(ghost){
  let f=[1,.86,.81,.86,1][v]
  let a=3*sin(p+.4),d=4*sin(p-1.2),c=5*sin(p-2.3)
- let body=P('M-69 -21 C-68 -36 -43 -50 -30 -96 C-21 -129 -15 -163 20 -164 Q58 -168 59 -116 Q57 -74 70 -19 Q76 13 51 -3 L39 -10 Q27 '+(16+a)+' 10 0 Q4 -8 -2 -3 Q-19 '+(23+d)+' -29 -1 Q-33 -14 -43 -10 Q-72 '+(7+c)+' -69 -21Z',5.5,white)+P('M-44 -23Q-21 -42 -19 -60M28 -27L27 -51M-17 -36L-12 -45',1.35,'none','#948678')
+ sheetPath='M-69 -21 C-68 -36 -43 -50 -30 -96 C-21 -129 -15 -163 20 -164 Q58 -168 59 -116 Q57 -74 70 -19 Q76 13 51 -3 L39 -10 Q27 '+(16+a)+' 10 0 Q4 -8 -2 -3 Q-19 '+(23+d)+' -29 -1 Q-33 -14 -43 -10 Q-72 '+(7+c)+' -69 -21Z'
+ let body=P(sheetPath,5.5,white)+P('M-44 -23Q-21 -42 -19 -60M28 -27L27 -51M-17 -36L-12 -45',1.35,'none','#948678')
  body+=P('M-70 -11 Q-54 -47 -41 -69 L-55 -36Z M-32 0L-19 -13L-28 -5Z',0,black)
  part('body','body',G(body,0,0,0,f,compress),x,y,'',rot)
  let crown=P('M-23 3 L-31 -29 L-10 -14 L2 -39 L13 -16 L32 -29 L22 3Z',4.5,gold)+[-31,2,32].map(j=>E(j,j===2?-39:-29,5,5,gold,4)).join('')
@@ -606,7 +607,7 @@ const headOn=vehicle&&v===0&&(bike||scoot)
 const layers=parts.map(l=>fore(l)||headOn&&l.kind==='hand'?'':l.art+(!headOn&&pushRide&&l.id==='shoe_left'?vehicle:'')).join('')
 const frontInk=headOn?vehicle+parts.filter(l=>l.kind==='hand').map(l=>l.art).join(''):''
 let art=G((pushRide||headOn?'':vehicle)+layers+frontInk+fx+overlay,0,0,0,side,1)
-return {art,nearLeg,parts,feet,side,shadow:E(0,4,sz*(67-(fly?air:0)*16),4,'#372a191a'),distance:step/contact}
+return {art,nearLeg,parts,feet,side,sheetPath,vehicle,blink,look,eyeY,compress,shadow:E(0,4,sz*(67-(fly?air:0)*16),4,'#372a191a'),distance:step/contact}
 }
 function svg(content,box='-210 -380 420 420',width=840,height=840){return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box+'" stroke-linejoin="round" stroke-linecap="round">'+content+'</svg>'}
 
@@ -639,11 +640,11 @@ window.animationClock={
 }
 const rigClips=['Idle','Walk','Run','Wave','Talk','Float','Hop']
 Object.assign(clips,{Float:1,Hop:1})
-let setupPose=null
+let setupPose=null,compareOriginal=false
 let C={...defaults},mode=0,play=true,rest=false,t=0,joints=false,onion=false,guide=false,prevTime=0,last='',notice
 const motionId=(c=C)=>c.part?'part:'+c.part:c.who
 const animationName=(c=C)=>c.part?window.animationTarget(c.part).label:cast[c.who]
-const labPose=(c,...args)=>c.part?window.characterPose(c,...args):rig(c,...args)
+const labPose=(c,...args)=>c.part&&!compareOriginal?window.characterPose(c,...args):rig(c,...args)
 let presets={},rates=[8,12,24],names=['Contact','Down','Pass','Up','Contact','Down','Pass','Up']
 const storeKey='scribble.anim.lab.v1',duration=()=>knifeMode?2:clips[C.act],count=()=>Math.round(duration()*24),ride=()=>['Skateboard','Scooter','Bicycle'].includes(C.act)
 function say(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('notice').hidden=true,3400)}
@@ -661,7 +662,12 @@ function bank(){
 }
 function factory(){return {...defaults,fps:C.act==='Run'?24:8}}
 function common(){return {...factory(),...bank().base}}
-function custom(who=motionId()){return bank().players[who]??={}}
+function custom(who=motionId()){
+ const players=bank().players
+ // Keep the original motion settings as the starting point for stock rigs.
+ if(C.part&&who===motionId()&&C.part===cast[C.who]+' · Ink'&&!players[who]&&players[C.who])return players[who]??={...players[C.who]}
+ return players[who]??={}
+}
 function resolved(who){
  if(who==null)return {...common(),...custom(),act:C.act,dir:C.dir,who:C.who,part:C.part}
  return {...common(),...custom(who),act:C.act,dir:C.dir,who}
@@ -718,12 +724,17 @@ function sync(){
  }
  updatePanel()
  if(C.act!=='Walk'||C.who!==0||C.dir!==2||mode!==0)guide=false
- const layered=C.part&&window.animationTarget(C.part).layered
+ const target=C.part&&window.animationTarget(C.part)
+ $('originalRun').hidden=!C.part||C.part!==cast[C.who]+' · Ink'
+ if($('originalRun').hidden)compareOriginal=false
+ $('originalRun').textContent=compareOriginal?'Return to edited rig':'Original animation'
+ $('originalRun').classList.toggle('on',compareOriginal)
+ const layered=target?.layered&&!compareOriginal&&!target.jointed
  $('people').hidden=!!C.part
  $('people').style.display=C.part?'none':''
  $('modes').children[1].disabled=!!C.part
  $('actions').querySelectorAll('button').forEach(b=>{
-  b.hidden=!layered&&['Float','Hop'].includes(b.textContent)
+  b.hidden=(!C.part||compareOriginal)&&['Float','Hop'].includes(b.textContent)
   b.disabled=!!layered&&!rigClips.includes(b.textContent)
  })
  highlight('people',C.who);highlight('modes',mode);highlight('directions',C.dir)
@@ -742,7 +753,7 @@ function sync(){
  $('neutral').classList.toggle('on',rest);$('play').textContent=play?'Ⅱ Pause':'▶ Play'
  $('rig').classList.toggle('on',joints);$('trail').classList.toggle('on',onion)
  $('time').max=count()-1
- $('label').textContent=rest?(setupPose||'Rest')+' pose':C.act
+ $('label').textContent=compareOriginal?'Original · '+C.act:rest?(setupPose||'Rest')+' pose':C.act
  $('editParts').dataset.character=C.part||cast[C.who]+' · Ink';$('editParts').href='Character%20Parts.html#'+C.who;$('editParts').textContent='Edit '+animationName()+' ↗';$('sub').textContent=angles[C.dir]+(ride()?' · Ride study':mode===2?' · Same phase':mode===1?' · Full cast':' · '+animationName())
  $('tip').textContent=running?'Four steps per second. Check the compression on 2 and 8, then both shoes airborne on 6 and 12.':ride()?'Side view only. Check pedal or push contact. Rides are still sketches.':guide?'Blue shows your eight reference poses, scaled to the leg length. Check the planted foot and trailing toe.':C.act==='Walk'?'Contact, down, pass, up. Select a pose below the timeline to stop on that drawing.':C.act==='Dance'?'Alternating forward kicks. Both shoes hinge at the ankle.':C.act==='Wave'?'Mountain lifts a foot. Watch the bird’s wing and the TV aerials.':'Check the silhouette at game size in Cast. Try a slower speed to see the overlap.'
  last='';paint()
@@ -758,6 +769,13 @@ for(let [title,a] of Object.entries({'Basics':['Idle','Blink','Look around','Wal
 for(let [key,name,low,high] of [['speed','Speed',20,180],['stride','Stride',65,120],['bounce','Bounce',0,145],['tilt','Body tilt',0,145],['heel','Heel strike',0,24],['toe','Toe-off',12,42],['lift','Foot lift',60,145]]){
  $(['heel','toe','lift'].includes(key)?'ankles':'controls').insertAdjacentHTML('beforeend','<div class=motionField><label for="'+key+'">'+name+'<output id="'+key+'Out"></output></label><button class=revert hidden id="'+key+'Reset">↶</button></div><input type=range min='+low+' max='+high+' id='+key+'>')
  $(key).oninput=()=>changeField(key,+$(key).value)}
+$('originalRun').onclick=()=>{
+ compareOriginal=!compareOriginal
+ const target=window.animationTarget(C.part)
+ if(compareOriginal&&['Float','Hop'].includes(C.act)||!compareOriginal&&target.layered&&!target.jointed&&!rigClips.includes(C.act))return action('Walk')
+ if(rest){rest=false;play=true}
+ sync()
+}
 $('play').onclick=()=>{play=!play;rest=false;sync()}
 $('prev').onclick=()=>seek(Math.floor(t*count()+.00001)-1)
 $('next').onclick=()=>seek(Math.floor(t*count()+.00001)+1)
@@ -837,7 +855,7 @@ function persist(){try{localStorage.setItem(storeKey,JSON.stringify(presets));wi
 try{presets=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
 $('save').onclick=()=>{let name=prompt('Preset name',animationName()+' · '+C.act)?.trim();if(!name||name in Object.prototype)return;if(name in presets&&!confirm('Replace this preset?'))return;presets[name]={...C};persist();$('saved').value=name}
 $('remove').onclick=()=>{let name=$('saved').value;if(name&&confirm('Delete '+name+'?')){delete presets[name];persist()}}
-function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!rigClips.includes(c.act))throw Error()}C=c;mode=0;shared=false
+function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!target.jointed&&!rigClips.includes(c.act))throw Error()}C=c;compareOriginal=false;mode=0;shared=false
  const base=common()
  bank().players[motionId()]=Object.fromEntries([...fields,'ink'].filter(k=>c[k]!==base[k]).map(k=>[k,c[k]]))
  action(C.act);commit()}

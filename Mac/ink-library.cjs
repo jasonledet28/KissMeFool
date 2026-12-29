@@ -116,6 +116,9 @@ try{
  fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack(stock,vectors,talkVectors,safe))
  styles.qualify(stock,templates)
  fs.writeFileSync(root+'/library.js','const priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ // Parts uses the very same solver as startup. Keep its symbols private.
+ const solver=fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]
+ fs.appendFileSync(root+'/library.js','\nconst sampleClassic=(()=>{'+solver+'\nreturn (who,dir,act,time,motion)=>rig({...defaults,...motion,who,dir,act},time)})();\n')
  fs.copyFileSync(root+'/library.js','Mac/ink-library.js')
  console.log(all.length+' layers, '+images.size+' unique drawings')
 }finally{fs.rmSync(root,{recursive:true,force:true})}

@@ -4,6 +4,8 @@
 
 ## Start with the design Jason liked
 
+Before changing a rig, preserve its approved performance. Follow the [animation review brief](ANIMATION_REVIEW.md) for the motion comparison and regression checks.
+
 1. Find the stable Cast Review ID in [Original Likes](../Mac/Original-Likes/INDEX.md). Use the image, decision round and revision together. A Like applies to the design reviewed at that moment. Later poses and new directions need their own checks.
 2. Compare the original with the current Cast Review sheet and later written decisions. Keep both references when a later correction changes a detail. If a reference is missing, record the gap. Leave the design unapproved until there is evidence.
 3. Choose the correct view. Record the head outline, eye spacing and tilt, mouth corners, shoulder seam, wrist, ankle and sole contact. Match the original at the same scale before styling new expressions. A full sheet or head thumbnail is a placement reference only.

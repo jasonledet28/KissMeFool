@@ -687,15 +687,119 @@ function frameDrawing(l,item,time,stillTalk=false){
  const sx=alt?.baseW?w/alt.baseW:(l.scaleX??1),sy=alt?.baseH?h/alt.baseH:(l.scaleY??1)
  return {speak,url:alt?alt.url:item.url,x:-(l.flip?1-l.px:l.px)*w+(alt?.dx??0)*sx,y:-l.py*h+(alt?.dy??0)*sy,w:alt?alt.w*sx:w,h:alt?alt.h*sy:h}
 }
+// The neutral drawings stay editable. Transfer the original motion relative
+// to each stock pivot, including any saved offset, resize or rotation.
+function classicMotion(mats,ls,dir,act,time,motion,project,name){
+ if(!['Mountain · Ink','Ghost · Ink'].includes(name)||['Float','Hop'].includes(act))return
+ const ghost=name==='Ghost · Ink'
+ const sample=sampleClassic(ghost?1:0,dir,act,time,motion),side=sample.side
+ const originals=templates[name][['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'][dir]]
+ const origin=new Map(originals.map(l=>[l.id,l]))
+ const joints=new Map(sample.parts.map(p=>[p.id,p]))
+ const point=(l,m)=>[m.a*l.x+m.c*l.y+m.e,m.b*l.x+m.d*l.y+m.f]
+ mats.classic=sample
+ mats.legs=new Map()
+ const sampled=new Map(),deltas=new Map(),byId=new Map(ls.map(l=>[l.id,l]))
+ for(const l of ls){
+  const ref=origin.get(l.id),face=['eyes','mouth'].includes(l.kind)||l.id==='eyes'
+  const p=joints.get(face?'body':l.id)
+  if(!ref||!p||l.parent!==ref.parent)continue
+  const foot=sample.feet.find(f=>l.id==='shoe_'+f.name)
+  // The rest crown is already tilted, and shoe tilt lives inside the foot artwork.
+  let angle=foot?foot.tilt:p.angle
+  if(l.id==='crown')angle-=Math.min(dir,8-dir)>2?23:-23
+  const anchor=face?origin.get('body'):ref
+  let m=new DOMMatrix().translate(240+side*p.x,395+p.y).rotate(side*angle)
+  if(face)m=m.translate(side*sample.look*[.65,.65,.29,.65,.65][Math.min(dir,8-dir)],sample.eyeY)
+  m=m.translate(-anchor.x,-anchor.y)
+  if(face&&l.id!=='mouth')m=m.translate(ref.x,ref.y).scale(1,Math.max(.05,1-sample.blink)).translate(-ref.x,-ref.y)
+  if(ghost&&l.id==='body'&&l.k===ref.k&&rigAsset(project,l.k)===stock[l.k]&&!l.flip&&l.px===ref.px&&l.py===ref.py){
+   const v=Math.min(dir,8-dir),f=[1,.86,.81,.86,1][v]
+   mats.sheet={paths:[[sample.sheetPath,4.29,'#fff9ea','#241d17'],['M-44 -23Q-21 -42 -19 -60M28 -27L27 -51M-17 -36L-12 -45',1,'none','#948678'],['M-70 -11 Q-54 -47 -41 -69 L-55 -36Z M-32 0L-19 -13L-28 -5Z',0,'#241d17','none']],sx:side*f*(l.scaleX??1),sy:sample.compress*(l.scaleY??1),patch:v<2?(v?(.707*40*side+.707*22):40):0,side}
+  }
+  sampled.set(l,m)
+ }
+ // Sampled positions are already in world space. Pass only the editor's
+ // changes down the hierarchy, so children never inherit the gait twice.
+ function applyEdit(l){
+  if(!l)return new DOMMatrix()
+  if(deltas.has(l))return deltas.get(l)
+  const parent=byId.get(l.parent),inherited=applyEdit(parent)
+  const ref=origin.get(l.id),m=sampled.get(l)
+  let delta=inherited
+  if(m){
+   const edited=inherited.multiply(m).translate(l.x,l.y).rotate(l.r).scale(l.scale).translate(-l.x,-l.y)
+   mats.set(l,edited)
+   if(l.x!==ref.x||l.y!==ref.y||l.r||l.scale!==1)
+    delta=edited.translate(l.x-ref.x,l.y-ref.y).multiply(m.inverse())
+  }else if(parent){
+   const edited=mats.get(parent).translate(l.x,l.y).rotate(l.r).scale(l.scale).translate(-l.x,-l.y)
+   mats.set(l,edited)
+   delta=edited
+  }
+  deltas.set(l,delta)
+  return delta
+ }
+ for(const l of ls)applyEdit(l)
+ for(const f of sample.feet){
+  const leg=ls.find(l=>l.id==='leg_'+f.name),shoe=ls.find(l=>l.id==='shoe_'+f.name)
+  if(!sampled.has(leg)||!sampled.has(shoe)||leg.k!==origin.get(leg.id)?.k||rigAsset(project,leg.k)!==stock[leg.k])continue
+  const [hx,hy]=point(leg,mats.get(leg)),[ax,ay]=point(shoe,mats.get(shoe))
+  const delta=deltas.get(leg)
+  const [x,y]=point({x:240+side*f.kx,y:395+f.ky},delta)
+  const [ex,ey]=point({x:240+side*f.ax,y:395+f.ay},delta)
+  const kx=x+(ax-ex)/2,ky=y+(ay-ey)/2
+  mats.legs.set(leg,'M'+hx+' '+hy+' L'+kx+' '+ky+' L'+ax+' '+ay)
+ }
+ // Preserve manual stacking. Otherwise the clouds travel behind the summit.
+ if(!ghost&&ls.every(l=>l.order?.[act]==null&&l.order?.Base==null)){
+  const keys=[...joints.keys()],rank=l=>keys.indexOf(l.kind==='eyes'?'eyes':l.id)
+  const ordered=ls.filter(l=>rank(l)>=0).sort((a,b)=>rank(a)-rank(b))
+  mats.sequence=ls.map(l=>rank(l)<0?l:ordered.shift())
+ }
+}
+// One outline and patch definition for both Canvas and SVG previews.
+function sheetDrawing(sheet,draw){
+ const {sx,sy,paths,patch,side}=sheet
+ for(const path of paths)draw(0,0,0,sx,sy,...path)
+ if(patch){
+  draw(patch,-50,9*side,side,1,'M-10 -12L10 -11L9 11L-9 12Z',1.7,'#bdc7b5','#241d17')
+  draw(patch,-50,9*side,side,1,'M-6 -15v6M4 -14v6M-6 9v6M5 8v6M-13 1h6M7 0h6',1.5,'none','#241d17')
+ }
+}
 function render(c,time,display=false){
 let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
 c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
 let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-240)
 if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
 let mats=matrixList(time)
+if(time!=null)classicMotion(mats,layers(),dirs.indexOf(S.view),$('motion').value,time,{},S,S.name)
 if(display)pose=mats
 if(display&&time==null)drawTrace(c,base,true)
-for(let a of drawOrder(layers(),time==null?$('expression').value:$('motion').value)){if(a.hide)continue;let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk'),im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
+for(let a of mats.sequence||drawOrder(layers(),time==null?$('expression').value:$('motion').value)){
+ if(a.hide)continue
+ if(mats.sheet&&a.id==='body'){
+  c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y)
+  sheetDrawing(mats.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{
+   c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.scale(sx,sy)
+   const path=new Path2D(d)
+   if(fill!=='none'){c.fillStyle=fill;c.fill(path)}
+   if(w){c.lineJoin=c.lineCap='round';c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path)}
+   c.restore()
+  })
+  continue
+ }
+ const leg=mats.legs?.get(a)
+ if(leg){
+  c.setTransform(base)
+  c.lineJoin=c.lineCap='round'
+  const path=new Path2D(leg)
+  c.strokeStyle='#241d17';c.lineWidth=mats.classic.sheetPath?4.1:12.6;c.stroke(path)
+  if(mats.classic.sheetPath)continue
+  c.strokeStyle='#fff9ea';c.lineWidth=6.55;c.stroke(path)
+  continue
+ }
+ let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk'),im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
 if(display&&time==null)drawTrace(c,base,false)
 if(display&&time==null&&showFace)originalFace(c,base,mats)
 let a=selected()
@@ -807,10 +911,12 @@ function draw(){
  render($('thumb').getContext('2d'),t)
 }
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
-function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps%1;$('timeline').value=t*1000;draw();requestAnimationFrame(tick)}
+function cycleSeconds(){return ['Mountain · Ink','Ghost · Ink'].includes(S.name)?({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1):1}
+function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps/cycleSeconds();if(S.name!=='Mountain · Ink')t%=1;$('timeline').value=t%1*1000;draw();requestAnimationFrame(tick)}
 function selectMotion(){if($('expression').value!==$('motion').value){$('expression').value=$('motion').value;refresh()}}
-$('play').onclick=()=>{selectMotion();playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';if(playing){start=performance.now()-(t||0)*100000/$('speed').value;requestAnimationFrame(tick)}}
+$('play').onclick=()=>{selectMotion();playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';if(playing){start=performance.now()-(t||0)*cycleSeconds()*100000/$('speed').value;requestAnimationFrame(tick)}}
 $('timeline').oninput=()=>{let frame=$('timeline').value;selectMotion();$('timeline').value=frame;playing=false;$('play').textContent='▶ Play';t=$('timeline').value/1000;draw()}
+$('fps').onchange=()=>{$('fps').dataset.manual='1'}
 $('motion').onchange=()=>{selectMotion();if(!playing)$('play').click()}
 $('rest').onclick=()=>{$('expression').value='Rest';refresh()};$('zoom').oninput=draw;$('fit').onclick=()=>{$('zoom').value=100;draw()}
 $('guides').onclick=()=>{$('guides').classList.toggle('on',guides=!guides);draw()}
@@ -1063,6 +1169,7 @@ function updateOverrideControls(){
  $('scope').style.color=base?'#96441e':'#176450'
 }
 function refresh(){stop();syncTrace()
+ if(['Mountain · Ink','Ghost · Ink'].includes(S.name)&&action()==='Run'&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
  updateOverrideControls()
  $('guideFace').hidden=!templates[S.name]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[S.name]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
