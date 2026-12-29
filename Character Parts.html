@@ -1355,6 +1355,11 @@ function originalFace(c,base,mats){
  }
 }
 function matrixList(time,motion={},view=layers(),project){
+ const mats=poseMatrices(time,motion,view,project)
+ mats.dir=motion.dir
+ return mats
+}
+function poseMatrices(time,motion,view,project){
 // Resolve the stock registration locally. Callers still use the custom ID
 // for the character's artwork, pose edits, playback settings and exports.
 const inherited=time!=null&&!Object.hasOwn(templates,motion.part)&&creatorMotionSource(view)
@@ -1576,7 +1581,7 @@ function mouseMotion(view,time,act,motion,project){
 // F193. One stride has two steps. During support a point on the rubber
 // sole travels with the pavement, while the ankle arcs around that point.
 // The swing then joins the trailing toe to the next heel strike.
-function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,showSole,run,artist){
+function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,run,artist){
  const {sin,cos,PI,abs,max,min}=Math
  const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
  const step=span*(run?.96:.82)*(settings.stride??100)/100
@@ -1591,12 +1596,9 @@ function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,showSole,run,ar
  const lane=ref?(240+side*track*d-ref.x)*power:0
  const scale=foot.scale
  function position(z,pitch,lift){
-  // Preserve the existing front Walk toe reveal. A rear heel lifts
-  // with the shoe, without a strip of tread or a matching vertical gap.
   // The kid's sneakers point outwards in both end views. Project
   // the roll onto each visible toe, reversing sides from behind.
   const angle=amp*pitch,roll=f?f*angle:artist?side*d*angle*.38:run?-side*d*angle*.16:0,a=roll*PI/180
-  const tread=(artist?!f:!run)&&showSole&&d>0?max(0,-d*sin(angle*PI/180))*w*.46:0
   const axis=w*((roll<0?.075:.925)-foot.px)
   const sole=h*(1-foot.py)
   const rock=axis*sin(a)+sole*(cos(a)-1)
@@ -1604,7 +1606,7 @@ function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,showSole,run,ar
   const round=artist?min(1,abs(a)*8)*(d<0?(pitch<0?.3:2):pitch<0?.7:1.25):
    min(1,abs(a)*5)*(pitch<0?.9:1.35)
   return {dx:lane+f*z+scale*(axis*(1-cos(a))+sole*sin(a)),
-   dy:lift+.045*(abs(d)*reach/2-d*z)+scale*(rock-round+tread),roll,tread}
+   dy:lift+.045*(abs(d)*reach/2-d*z)+scale*(rock-round),roll}
  }
  if(run){
   // Two six-frame steps. Roll from heel to flat, drive off the toe
@@ -1667,7 +1669,8 @@ function bipedMotion(view,time,act,motion,project){
   .multiply(turn(center.e,center.f,(lean+pitch)*tilt*energy*amp(body)))
  out.set(body,move.multiply(rest.get(body)))
  out.paths=new Map()
- const source=templates[name]?.[rigViewKeys[dir]]
+ const baseView=templates[name]?.[rigViewKeys[dir]]
+ const source=motion.castRevision&&talk?baseView.map(l=>jointForAction(l,act)):baseView
  function original(l,translated=false){
   const ref=source?.find(a=>a.id===l.id)
   // A translated pair still has the same shin. Its stock registration,
@@ -1698,9 +1701,8 @@ function bipedMotion(view,time,act,motion,project){
    translated=thigh&&hypot((ref.x-foot.x)-(thigh.x-leg.x),(ref.y-foot.y)-(thigh.y-leg.y))<.001
   }
   if(rolling||artist){
-   const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),original(foot,translated),run,artist)
+   const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),run,artist)
    dx=step.dx;dy=step.dy;roll=step.roll
-   if(step.tread>.01)(out.treads??=new Map()).set(foot,step.tread)
   }else{
    dx=power*(f*span*((run?.48:.31)*sweep-.13*kick*phase)-d*side*phase*(kick*6+lift*3))
    dy=air*amp(body)+power*span*((run?.4:.21)*lift*(motion.lift??100)/100+kick*(.15+phase*.045))
@@ -1736,21 +1738,74 @@ function bipedMotion(view,time,act,motion,project){
   return ref&&!l.hide&&amp(l)===1&&original({...l,r:ref.r},true)
    &&hypot(l.x-ref.x-free.arm.x+root.x,l.y-ref.y-free.arm.y+root.y)<.001
  })
- // A palm turns as the elbow lifts. Reflect the drawing along the painted
- // forearm, never the moving joint or its children. The left profile is
- // already palm-out and any hand that Jason flipped keeps that choice.
+ // Reflect the drawing about the forearm, leaving the wrist and
+ // its children in place. Suffixes refer to screen sides at Front.
+ function turnPalm(hand,fore){
+  if(hand&&fore&&hand.parent===fore.id&&amp(hand)&&original(hand,true))
+   out.palmTurn={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
+ }
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
  const speechAngles=gesture&&greetingAngles(...arms,sign,dir,name)
- if(broccoli&&free&&dir!==6&&(greet>.55||gesture)&&amp(free.hand)&&original(free.hand,true)){
-  const {hand,fore}=free
-  out.palmTurn={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
+ if(broccoli){
+  if(free&&v!==2&&(greet>.55||gesture))turnPalm(free.hand,free.fore)
+  if(dir===5&&(run||act==='Idle'))turnPalm(by.get('hand_right'),by.get('forearm_right'))
+  if(run&&(dir===6||dir===7))turnPalm(by.get('hand_left'),by.get('forearm_left'))
+ }
+ // Keep the can on its own transform and leave edited wrists intact.
+ const kidWalk=artist&&!run,kid=motion.castRevision
+ // The free left arm is screen-right in Front. Mirror only its drawing.
+ const kidArm=kid&&free?.side==='right'&&arms.every(l=>original({...l,r:0})&&amp(l))
+ if(kid){
+  if((gait||hop||talk)&&(dir===6||dir===7)||kidWalk&&(dir===3||dir===4)||
+     run&&dir===3||talk&&[0,1,5].includes(dir))
+   turnPalm(by.get('hand_right'),by.get('forearm_right'))
+  const hand=by.get('hand_left'),elbow=by.get('forearm_left')
+  if(hand&&elbow&&original(hand,true)&&amp(hand)&&
+     ((kidWalk||talk||hop)&&[2,3,4,5].includes(dir)||run&&[3,4,5].includes(dir))){
+   const can=by.get('prop_left')
+   // The stock can is drawn between this forearm and the outside grip.
+   const join=can&&!can.hide&&!elbow.hide&&original(can,true)&&original(elbow,true)&&
+    hypot(can.x-hand.x,can.y-hand.y)<.001
+   out.fist={id:hand.id,k:hand.k,angle:atan2(hand.y-elbow.y,hand.x-elbow.x)*180/PI,join}
+  }
+  // Only correct the generated stack. Keep custom pose ranks and the
+  // original layer array intact for Parts and for other actions.
+  const tuck=talk&&(dir===4||dir===5),sleeve=wave&&(dir===2||dir===7)
+  if(kidArm&&(tuck||sleeve)){
+   const expected=tuck?source:[...source.filter(l=>l.id!==free.fore.id&&l.id!==free.hand.id),free.fore,free.hand]
+   const stack=drawOrder(view,act)
+   if(stack.length===expected.length&&stack.every((l,i)=>l.id===expected[i].id)){
+    const cap=by.get('shoulder_right')
+    const move=tuck?[...arms,cap]:dir===2?[free.fore,free.hand]:[free.fore]
+    const behind=stack.filter(l=>!move.includes(l))
+    behind.splice(behind.indexOf(tuck?by.get('shorts'):cap),0,...stack.filter(l=>move.includes(l)))
+    out.sequence=behind
+    out.kidStack=true
+   }
+  }
+ }
+ if(broccoli&&talk){
+  const mouth=by.get('mouth')
+  if(mouth&&mouth.k===source?.find(l=>l.id==='mouth')?.k&&!usesBaseArt(mouth))out.speech=mouth.k
+ }
+ if(rolling&&dir===2){
+  out.sleeves=source.filter(l=>l.kind==='shoulder').map(l=>l.k)
+  const cuff=by.get('shoulder_right'),arm=by.get('arm_right')
+  // The fitted far cap sits forward of the arm. Register the cuff
+  // to the shaft only for this fit, leaving manual adjustments alone.
+  if(run&&cuff&&arm&&original(cuff,true)&&original(arm,true)&&
+     hypot(cuff.x-arm.x-6.208,cuff.y-arm.y-.467)<.001)out.runCuff=cuff.k
  }
  const blink=act==='Idle'?max(0,1-abs(t-.69)/.046):0
  function follow(l){
   if(out.has(l))return out.get(l)
   const base=rest.get(l),parent=by.get(l.parent)
   let m=parent?follow(parent).multiply(rest.get(parent).inverse()).multiply(base):base,r=0
+  // Right Talk already sits just inside the fitted stalk. Only Left needs the offset.
+  if(dir===6&&l.kind==='mouth'&&out.speech===l.k&&l.centeredFace===l.k&&original(l,true)&&
+     !project?.cast?.[name]?.[rigViewKeys[dir]]?.find(a=>a.id===l.id)?.poses?.Talk)
+   m=m.translate(side*4.5*amp(l),0)
   if(l.kind==='head')r=tilt*energy*(gait?f*(run?1.8:1.1)*beat+side*d*breath:
    sign*(talk?3*nod:musical?3*beat:1.8*sin(p-.55)+greet*1.6-jump*3))
   if(l.id.startsWith('antenna_'))r=wave?hello*14:talk?nod*5:3*sin(p-.75)
@@ -1794,6 +1849,8 @@ function bipedMotion(view,time,act,motion,project){
      if(upper)r=-angle
      if(wrist)r+=angle
     }
+   }else if(broccoli&&hop&&dir===4){
+    r=outward*(upper?10:wrist?-3:2)*(jump+.18*land)
    }else if(broccoli&&hop&&f){
     // Both arms gather behind the body and travel forward together.
     r=f*(upper?22:wrist?-6:10)*(land*.52-jump+.08*breath)
@@ -1811,8 +1868,22 @@ function bipedMotion(view,time,act,motion,project){
    }else if(gait){
     const swing=cos(p+.08)*(l.beat||(left?1:-1))*stride*energy
     r=(upper?1:wrist?-.25:.32)*swing*(f*(run?35:22)+side*(run?10:6)*abs(d))
+    // Swing the free elbow behind the wrist on the two matching
+    // diagonals. Preserve both segment lengths and saved pose offsets.
+    if(kidWalk&&!left&&(dir===1||dir===5))
+     r+=side*(upper?20:wrist?34:-54)
    }else if(talk)r=outward*(wrist?1:upper?2:5)*nod
    else r=outward*(wrist?2:upper?2:4)*(float?sin(p-.65):breath-5*jump+2*land)
+   if(kidArm&&index>=0&&!wrist){
+    // Let the elbow lead the wrist down into the crouch, then open
+    // the forearm on lift. Keep the rotation local to each joint.
+    if(hop&&[0,1,3,4,5].includes(dir)){
+     const reach=dir<3?1:-1
+     r+=reach*(upper?12+8*jump:-39-14*jump)
+    }
+    if(run&&dir===5)r+=(upper?-10:43)*stride
+    if(talk&&dir===2)r+=upper?-35:35
+   }
   }
   if(l.kind==='forearm'&&longCuff(name))r=0
   if(r)m=m.translate(l.x,l.y).rotate(r*amp(l)).translate(-l.x,-l.y)
@@ -1887,12 +1958,19 @@ function joinCastActions(from,to,progress){
  if(prior&&out.waving&&out.waving[1].id===prior[1].id&&
     (from.mats.paths.has(prior[1])||w>0&&to.mats.paths.has(out.waving[1])))connectWave(out)
  out.palmTurn=w<.5?from.mats.palmTurn:to.mats.palmTurn
- if(from.mats.treads||to.mats.treads)for(const l of to.ls){
-  const old=prev.get(l.id)
-  if(!old||old.k!==l.k||l.kind!=='foot')continue
-  const rise=mix(from.mats.treads?.get(old)||0,to.mats.treads?.get(l)||0)
-  if(rise>.01)(out.treads??=new Map()).set(l,rise)
+ if(to.mats.kidStack)out.sequence=to.mats.sequence
+ out.dir=to.dir
+ out.speech=to.mats.speech
+ out.sleeves=to.mats.sleeves
+ // Interpolate the far sleeve seam during stride changes, including
+ // a reversal mid-blend. The cap stays fixed on the shoulder.
+ out.runCuff=to.mats.runCuff
+ if(from.mats.sleeves&&out.sleeves&&(from.mats.runCuff||out.runCuff)){
+  out.runCuff??=from.mats.runCuff
+  const amount=m=>m.cuffBlend??(m.runCuff?1:0)
+  out.cuffBlend=mix(amount(from.mats),amount(to.mats))
  }
+ out.fist=(w<.5?from:to).mats.fist
  const coords=s=>s.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
  for(const [l,b] of to.mats.paths){
   const a=from.mats.paths.get(prev.get(l.id))
@@ -1912,6 +1990,7 @@ function joinActions(from,to,progress,project){
  const ease=t=>t*t*(3-2*t),w=ease(Math.max(0,progress)),mix=(x,y)=>x+(y-x)*w
  const before=new Map(from.ls.map(l=>[l.id,l])),after=new Map(to.ls.map(l=>[l.id,l]))
  const m=new Map(),paths=new Map()
+ m.dir=to.dir
  m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
  m.sequence=to.mats.sequence
  // Keep a raised watch or satchel hand in front while it clears the
@@ -2366,18 +2445,66 @@ function saucerMotion(view,time,act,motion){
  out.flight={dir,p,lift,travel,ground:still.get(root),side}
  return out
 }
+// One overlapping leg opening in profile. The waistband, trim and
+// ragged or cuffed hems still belong to the original clothing layer.
+function profilePants(m,frame,item,dir,draw){
+ const style=item.partStyle||''
+ const colors={Black:'#241d17',Navy:'#314852',Teal:'#72ada4',Slate:'#455968',Trim:'#241d17',Basketball:'#241d17'}
+ const fill=colors[style.split(' ')[0]]||({'Blue shorts 1':'#7998a1','Blue shorts 2':'#7496a1','Torn shorts 1':'#7998a1','Torn shorts 2':'#241d17','Cuffed jeans':'#7496a1'})[style]
+ if(!fill||/uniform/.test(style))return false
+ const ink='#241d17',paper='#fff9ea',jeans=style==='Cuffed jeans'
+ const t=m.translate(frame.x+frame.w/2,frame.y).scale((dir===6?-1:1)*frame.w/70,frame.h/(jeans?84:42))
+ const hem=jeans?'L30 77Q0 81 -29 78L-31 69L-29 42':style.startsWith('Torn')?
+  'L30 35L23 32L18 39L9 34L2 38L-7 33L-15 38L-23 33L-31 36':'L31 36Q8 42 -31 37'
+ draw(t,'M-26 2H26Q30 16 29 26'+hem+'Q-34 19 -26 2Z',3.6,fill,ink)
+ if(jeans)draw(t,'M-30 69Q0 72 30 68',2,'none',ink)
+ if(style.startsWith('Trim'))draw(t,'M-27 32Q0 36 27 32',1.8,'none',paper)
+ if(style.startsWith('Basketball'))draw(t,'M-4 9L-5 33',3.5,'none',paper)
+ return true
+}
 // The stock head and hull contain moving and stationary details in one
 // crop. Keep their original local coordinates, including edited pivots.
 // Swaps and imported masters always draw their own artwork.
 function flightDrawing(mats,l,item,frame,draw){
- // Reveal the compact grooved underside behind the original sneaker.
- // Drawing before its upper keeps the shared shoe and collar intact.
- const rise=mats.treads?.get(l)
- if(rise&&item===stock[l.k]){
-  const w=l.w*.425,y=l.h*(1-l.py)-.95
-  const m=mats.get(l).translate(l.x+(.5-l.px)*l.w,l.y+y)
-  draw(m,'M-'+w+' -3 Q0 -6 '+w+' -3 L'+w+' '+(rise-1.6)+' Q0 '+(rise+1.6)+' -'+w+' '+(rise-1.6)+' Z',2.2,'#dfaa62','#241d17')
-  if(rise>2)for(const x of [-.64,0,.64])draw(m,'M'+(w*x-2)+' '+(rise-1.6)+'l4 -3',1.25,'none','#241d17')
+ // Earlier fitted rigs may still reference a retired stock cut.
+ const originalShorts=l.kind==='shorts'&&typeof retiredParts!=='undefined'&&item===retiredParts[l.k]
+ if(item===stock[l.k]||originalShorts){
+  const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
+  const ink='#241d17',paper='#fff9ea'
+  if(l.kind==='shorts'&&(mats.dir===2||mats.dir===6)&&profilePants(local(),frame,item,mats.dir,draw))return true
+  if(l.kind==='mouth'&&mats.speech===l.k){
+   // The line and opening share the same outside width and center.
+   const box=frameDrawing(l,item,null,true)
+   const m=local().translate(box.x+box.w/2,box.y+box.h/2).scale(box.w/16,box.h/11)
+   draw(m,frame.speak?'M-6.5 0C-6.5 -5 6.5 -5 6.5 0S-6.5 5 -6.5 0Z':'M-6.5 0H6.5',2,frame.speak?ink:'none',ink)
+   return true
+  }
+  const fist=mats.fist
+  if(fist&&fist.id===l.id&&fist.k===l.k){
+   // Shared-Art/Hands/Outside-Grab, with the open edge at the wrist.
+   const grip=local().rotate(fist.angle).translate(7,0).scale(1.03)
+   // Continue the forearm fill across the can outline, inside the open wrist.
+   if(fist.join)draw(grip,'M-14 -3.4H-9V3.4H-14Z',0,paper,'none')
+   draw(grip,'M-10 -5 Q-9.5 -7 -6 -8 L-2 -11 Q2 -13 4 -9 Q12 -10 10 -3 Q13 0 10 4 Q11 11 2 10 L-4 9 Q-9 8 -10 5',3.6,paper,ink)
+   return true
+  }
+  if(l.kind==='shoulder'&&mats.sleeves?.includes(l.k)){
+   // Close the shirt-side edge of the fitted sleeve when it swings
+   // clear of the stalk. Keep the saved crop, pivot and cuff stripe.
+   const m=local().translate(frame.x,frame.y).scale(frame.w/16,frame.h/45)
+   if(mats.runCuff===l.k){
+    // Trace the mirrored Walk sleeve in reverse so corresponding
+    // edges lead continuously into the wider, lower Run cuff.
+    const fit=(a,b)=>a+(b-a)*(mats.cuffBlend??1)
+    draw(m,`M2 2Q${fit(0,-3.5)} ${fit(6,3.5)} ${fit(1,-6.25)} ${fit(14,12.75)} Q${fit(3,-9)} ${fit(26,22)} ${fit(8,-9)} ${fit(41,39)} L${fit(15,9)} ${fit(32,39)} Q9 ${fit(5,9)} 2 2Z`,2,paper,ink)
+    draw(m,`M${fit(6,-8.5)} ${fit(35,34)}L${fit(13.5,9)} ${fit(27,34)}`,1.5,'none',ink)
+    return true
+   }
+   const sleeve=l.id==='shoulder_left'?m:m.translate(16,0).scale(-1,1)
+   draw(sleeve,'M14 2Q7 5 1 32L8 41Q13 26 15 14Q16 6 14 2Z',2,paper,ink)
+   draw(sleeve,'M2.5 27L10 35',1.5,'none',ink)
+   return true
+  }
  }
  const limb=mats.court?.paths.get(l)||mats.paths?.get(l)
  if(limb&&item===stock[l.k]){
@@ -2615,7 +2742,7 @@ let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
 c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
 let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-240)
 if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
-let mats=time==null?matrixList(null):matrixList(time,{dir:dirs.indexOf(S.view),part:S.name},layers(),S)
+let mats=matrixList(time,{dir:dirs.indexOf(S.view),part:S.name},layers(),S)
 if(time!=null)classicMotion(mats,layers(),dirs.indexOf(S.view),$('motion').value,time,{},S,S.name)
 if(display)pose=mats
 if(display&&time==null)drawTrace(c,base,true)

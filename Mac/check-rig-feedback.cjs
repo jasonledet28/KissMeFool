@@ -36,7 +36,7 @@ class Img extends El{
  constructor(){super('img');this.naturalWidth=160;this.naturalHeight=120}
  decode(){return Promise.resolve()}
 }
-function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,library={}}={}){
+function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,waitingForParts=false,library={}}={}){
  let api,animate,timer=0,held=[],saved=true,events={},sent=[],timers=new Map()
  const painted=[];const window={matchMedia:()=>({matches:false}),characterPose:(c,t)=>{painted.push({c,t});return {sampled:{mats:{paths:new Map()}}}},addEventListener:(e,f)=>events[e]=f,removeEventListener:e=>delete events[e]}
  const area=new El('div'),els={}
@@ -96,8 +96,10 @@ function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=f
    const response=state()
    respond(()=>reply(response))
  }
- const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:true,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100,bounce:100,tilt:100}),requestAnimationFrame:f=>{animate=f;return 1},cancelAnimationFrame(){animate=null},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
- api=Function(...Object.keys(ctx),source+';return rigReview')(...Object.values(ctx))
+ const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:!waitingForParts,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100,bounce:100,tilt:100}),requestAnimationFrame:f=>{animate=f;return 1},cancelAnimationFrame(){animate=null},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
+ api=Function(...Object.keys(ctx),source+`;return {...rigReview,receiveParts(next){
+  library=next;receivedRigLibrary=true;rigReview.refresh()
+ }}`)(...Object.values(ctx))
  const el=k=>els['rr'+k]
  const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
  const press=(k,i)=>i===undefined?el(k).click():el(k).children[i].click()
@@ -375,6 +377,52 @@ async function reviewFilter(){
  console.log('pass: In review filters latest changes, drafts and Revise, preserves pins, wraps, resumes and clears on approval')
 }
 
+async function loadReviewParts(){
+ const part='Graffiti Kid · Cast revision'
+ const changes={}
+ for(const view of ['side','Rear R','back','Rear L']){
+  const key='artist-revision|Hop|'+view
+  changes[key]={part,id:'artist',name:'Graffiti Kid',pose:'Hop',view,vote:view==='side'?'Revise':'',note:'Check grip',draftId:key}
+ }
+ const record={...changes,'r27|Talk|side':{part:'Broccoli · Ink',id:'r27',name:'Broccoli',pose:'Talk',view:'side',vote:'Revise'}}
+ const rounds=[{id:'new',label:'New',status:'finished',record,changes}]
+ const disk={...initial(),rigReview:{record}}
+ for(const delayed of [false,true]){
+  const prefs={'scribble.rig-review.v1':JSON.stringify({id:'artist',group:'In review',dir:4,act:'Hop'})}
+  const r=app({disk,rounds,prefs,delayed,waitingForParts:true}),{el}=r
+  await r.open()
+  assert.equal(el('Clip').value,'artist-revision|Hop|back')
+  r.api.receiveParts({cast:{[part]:{}}})
+  if(delayed)r.deliver()
+  await pause()
+  assert.equal(el('Group').value,'In review')
+  assert.match(el('Group')._html,/In review · 2/)
+  assert.equal(el('Who').value,'artist')
+  assert.equal(el('Clip').value,'artist-revision|Hop|back')
+  assert.match(el('Clip')._html,/3\/4 · Hop · Back · Cast/)
+  assert.equal(r.painted.at(-1).c.part,part)
+  assert.deepEqual(r.reviews.rigReview.record,record)
+  assert(!r.sent.some(m=>m.reviews||m.castRound==='submit'))
+  // An actual removal must still retire these clips from the filter.
+  r.api.receiveParts({cast:{}})
+  await pause()
+  assert.match(el('Group')._html,/In review · 1/)
+  assert.equal(el('Who').value,'artist')
+  assert(el('Queue').hidden)
+ }
+ // Typing while Parts loads must not put this note on the original rig.
+ const prefs={'scribble.rig-review.v1':JSON.stringify({id:'artist',group:'In review',dir:2,act:'Hop'})}
+ const draft=app({disk:clone(disk),rounds,prefs,waitingForParts:true})
+ await draft.open()
+ draft.change('Note','Watch the wrist')
+ draft.api.receiveParts({cast:{[part]:{}}})
+ await pause()
+ assert.equal(draft.el('Note').value,'Watch the wrist')
+ assert.equal(draft.reviews.rigReview.record['artist-revision|Hop|side'].note,'Watch the wrist')
+ assert(!draft.reviews.rigReview.record['artist|Hop|side'])
+ console.log('pass: saved revisions, selected Hop angle and review list survive either native load order')
+}
+
 async function previewSettings(){
  const prefs={'scribble.rig-review.v1':JSON.stringify({id:'r27',act:'Run',dir:7,runPreview:{bounce:21,speed:71,tilt:90}})}
  const library={cast:{'Graffiti Kid · Cast revision':{}}}
@@ -445,4 +493,4 @@ async function previewSettings(){
  console.log('pass: per-clip sliders, prior Broccoli settings, preview speeds, pinned frames, all layouts, revision isolation, Ghost Float and reset')
 }
 
-check().then(pins).then(versioncheck).then(reviewFilter).then(previewSettings).catch(err=>{console.error(err);process.exitCode=1})
+check().then(pins).then(versioncheck).then(reviewFilter).then(loadReviewParts).then(previewSettings).catch(err=>{console.error(err);process.exitCode=1})

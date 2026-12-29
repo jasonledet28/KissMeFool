@@ -29,7 +29,7 @@ function canvas(width){
 const ctx=canvas(960),small=canvas(84)
 const fields={motion:{value:'Walk'},expression:{value:'Walk'},zoom:{value:100},
  thumb:{getContext:()=>small},up:{},down:{},layers:{querySelector:()=>null},designDialog:{}}
-const scope={$,ctx,cache,DOMMatrix,Image,usesBaseArt,createImageBitmap:async im=>({src:im.src,ready:true}),
+const scope={$,ctx,cache,stock,dirs:['front','¾ R'],S:{name:'Mrs. Bloom · Ink',view:'¾ R'},DOMMatrix,Image,usesBaseArt,createImageBitmap:async im=>({src:im.src,ready:true}),
  layers:()=>items,asset:k=>stock[k],selected:()=>items.find(l=>l.id==='shoulder_right'),
  action:()=>fields.expression.value,edit:fn=>{fn();writePose(ls,'Walk',items);ui.draw()},msg:assert.fail}
 function $(id){return fields[id]}

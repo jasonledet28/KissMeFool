@@ -38,7 +38,11 @@ const rigReview=(()=>{
  const record=reviews.rigReview?.record||{}
  const revision='Graffiti Kid · Cast revision'
  let useRevision=pref.useRevision!==false
- const hasRevision=who=>who.id==='artist'&&!!library.cast?.[revision]
+ // Round history and Parts arrive independently. Keep the revision's
+ // note key while loading, then let the saved library decide availability.
+ const hasRevision=who=>who.id==='artist'&&(receivedRigLibrary
+  ?!!library.cast?.[revision]
+  :Object.values(record).some(item=>item.part===revision))
  const currentPart=(who=row)=>useRevision&&hasRevision(who)?revision:who.part
  const reviewId=who=>currentPart(who)===revision?'artist-revision':who.id
  const keyFor=(who=row,pose=act,angle=dir)=>[reviewId(who),pose,viewKeys[angle]].join('|')
@@ -797,7 +801,7 @@ const rigReview=(()=>{
  }
  return {open,leave,reference,select,refresh(){
   artwork=null
-  if(active)refresh()
+  if(active){syncReview();refresh()}
  },get busy(){return saving||attaching.size>0||submitting}}
 
 })()

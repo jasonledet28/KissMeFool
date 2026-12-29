@@ -208,6 +208,18 @@ function closeToFloor(m,rest,foot,label){
  const error=bottom(m,foot)-bottom(rest,foot)
  assert(Math.abs(error)<1,label+' drifting toes '+foot.id+' by '+error)
 }
+// The spray can sits between the forearm and the back of the hand.
+// Its outline should stay covered at the open wrist throughout the grip.
+function checkCanGrip(m,ls,t,expected,label){
+ assert.equal(m.fist?.id,expected?'hand_left':undefined,label+' outside can grip')
+ if(!expected)return
+ const hand=ls.find(l=>l.id===m.fist.id),item=api.stock[hand.k],paint=[]
+ api.flightDrawing(m,hand,item,api.frameDrawing(hand,item,t),(matrix,path,width,fill)=>paint.push({matrix,width,fill}))
+ assert.equal(paint.length,2,label+' wrist fill and grip')
+ const [join,grip]=paint
+ assert(join.width===0&&join.fill===grip.fill&&grip.width>0,label+' open wrist')
+ assert.deepEqual(join.matrix,grip.matrix,label+' wrist registration')
+}
 // Graffiti Kid's Cast revision shares art with the original, but only
 // the revision rolls on its soles. Check both steps, including the far one.
 {
@@ -219,6 +231,8 @@ function closeToFloor(m,rest,foot,label){
   assert.equal(feet.length,2)
   for(let i=0;i<n;i++){
    const m=api.frame(ls,config,i/n,S),label=part+' '+key+' '+act+' '+(i+1)
+   checkCanGrip(m,ls,i/n,(run?[3,4,5]:[2,3,4,5]).includes(dir),label)
+   assert.equal(m.palmTurn?.id,(run?[3,6,7]:[3,4,6,7]).includes(dir)?'hand_right':undefined,label+' free thumb')
    const xs=feet.map(l=>m.get(l).translate(l.x,l.y).e)
    if(i%(n/2)===0)assert(Math.abs(xs[0]-xs[1])>20,label+' overlapping ankles')
    for(const foot of feet){
@@ -229,10 +243,35 @@ function closeToFloor(m,rest,foot,label){
     if(beat===end/2)assert(Math.abs(angle)<1,label+' support')
     if(beat===end)assert(angle>10,label+' toe push')
     if(beat<=end&&dir%4===2)closeToFloor(m,rest,foot,label)
-    if(dir>=3&&dir<=5)assert(!m.treads?.has(foot),label+' rear tread')
+    assert(!m.treads?.has(foot),label+' added tread')
     if(run&&i%6===5)assert(bottom(rest,foot)-bottom(m,foot)-(m.treads?.get(foot)||0)>3,label+' flight')
    }
   }
+ }
+}
+// The free arm is screen-right at Front. Talk has its own wrist pivots.
+{
+ const part='Graffiti Kid · Cast revision',views=S.cast['Graffiti Kid · Ink']
+ for(const [dir,key] of rigViewKeys.entries())for(const act of ['Hop','Talk','Wave']){
+  const ls=poseLayers(views[key],act),talk=act==='Talk',wave=act==='Wave'
+  const before=structuredClone(ls)
+  for(let i=0;i<24;i++){
+   const m=api.frame(ls,{part,dir,act},i/24,S),label=key+' '+act+' '+i
+   assert.equal(!!m.palmTurn,(talk?[0,1,5,6,7]:wave?[]:[6,7]).includes(dir),label)
+   checkCanGrip(m,ls,i/24,!wave&&[2,3,4,5].includes(dir),label)
+   const rank=id=>(m.sequence||api.drawOrder(ls,act)).findIndex(l=>l.id===id)
+   if(talk&&[4,5].includes(dir)||wave&&dir===2)
+    for(const id of ['arm_right','forearm_right','hand_right'])assert(rank(id)<rank('body'),label+' '+id)
+   if(wave&&dir===7)assert(rank('forearm_right')<rank('shoulder_right'),label)
+  }
+  if(act==='Hop'&&dir===2){
+   const edited=structuredClone(ls)
+   edited.find(l=>l.id==='prop_left').x+=3
+   const m=api.frame(edited,{part,dir,act},.5,S)
+   assert.equal(m.fist?.id,'hand_left')
+   assert(!m.fist.join,'No wrist fill for an independently positioned can')
+  }
+  assert.deepEqual(ls,before)
  }
 }
 // F796–F797. Broccoli's neutral setup was fitted on Wave, separately
@@ -283,10 +322,10 @@ function closeToFloor(m,rest,foot,label){
      if(frame===0)assert(angle < -8,label+' heel strike')
      if(frame===3||frame===6)assert(Math.abs(angle)<1,label+' down and pass')
      if(frame===9||frame===12)assert(angle>10,label+' toe push')
-    }else if(dir>=3&&dir<=5){
+    }else{
      const strokes=[]
      api.flightDrawing(m,foot,api.stock[foot.k],api.frameDrawing(foot,api.stock[foot.k],t),(_,d)=>strokes.push(d))
-     assert.equal(strokes.length,0,label+' rear tread at '+frame)
+     assert.equal(strokes.length,0,label+' tread at '+frame)
      assert(!m.treads?.has(foot))
      if(dir===4){
       const outward=Math.sign(leg.x-240)*(line[2]-(line[0]+line[4])/2)
@@ -323,7 +362,7 @@ function closeToFloor(m,rest,foot,label){
    for(const foot of ls.filter(l=>l.kind==='foot')){
     const beat=(frame+(foot.id==='shoe_left'?0:6))%12,label=key+' Run '+foot.id+' '+frame
     if(frame%6===5)assert(bottom(m,foot)<bottom(rest,foot)-3,label+' missing flight')
-    if(dir>=3&&dir<=5)assert(!m.treads?.has(foot),label+' rear tread')
+    assert(!m.treads?.has(foot),label+' added tread')
     if(dir===4){
      const leg=ls.find(l=>l.id===foot.parent),line=coords(m.paths.get(leg).line)
      const outward=Math.sign(leg.x-240)*(line[2]-(line[0]+line[4])/2)
@@ -392,7 +431,7 @@ function closeToFloor(m,rest,foot,label){
     const actual=api.drawingMatrix(m,hand).translate(hand.x,hand.y)
     const point=m.get(hand).translate(hand.x,hand.y)
     close(actual.e,point.e,key+' wrist x');close(actual.f,point.f,key+' wrist y')
-    if(!talk&&[0,18,47].includes(j))assert.equal(!!m.palmTurn,j===18&&dir!==3&&dir!==6,key+' thumb '+j)
+    if(!talk&&[0,18,47].includes(j))assert.equal(!!m.palmTurn,j===18&&dir!==2&&dir!==3&&dir!==6,key+' thumb '+j)
    }
   }
  }
@@ -408,6 +447,18 @@ function closeToFloor(m,rest,foot,label){
    const pt=id=>{const l=layer(id);return m.get(l).translate(l.x,l.y)}
    return {ls,m,pt,layer}
   }
+  for(let i=0;i<12;i++){
+   const {m,layer,pt}=sample('Run',i/12)
+   const palm=dir===5?'hand_right':dir===6||dir===7?'hand_left':undefined
+   assert.equal(m.palmTurn?.id,palm,key+' Run thumb '+(i+1))
+   if(palm){
+    const l=layer(palm),p=api.drawingMatrix(m,l).translate(l.x,l.y)
+    close(p.e,pt(palm).e,key+' wrist x');close(p.f,pt(palm).f,key+' wrist y')
+   }
+   if(dir===2)assert.equal(m.runCuff,layer('shoulder_right').k,'Right Run far sleeve '+(i+1))
+  }
+  if(dir===5)assert.equal(sample('Idle',0).m.palmTurn?.id,'hand_right')
+  if(dir===2)assert.equal(sample('Talk',.5).m.palmTurn,undefined)
   if(dir===0||dir===4){
    for(const t of [0,.5]){
     const {pt}=sample('Run',t)
@@ -422,6 +473,29 @@ function closeToFloor(m,rest,foot,label){
    }
   }
   const start=sample('Hop',0),peak=sample('Hop',.5)
+  if(dir===4){
+   const span=f=>Math.abs(f.pt('hand_left').e-f.pt('hand_right').e)
+   assert(span(peak)>span(start)+5,'Back Hop arms should open')
+  }
+  if([0,1,2,6,7].includes(dir)){
+   const widths=new Set(),states=new Set()
+   for(let i=0;i<36;i++){
+    const {m,layer}=sample('Talk',i/36),l=layer('mouth'),a=api.stock[l.k]
+    if(key==='side'){
+     // An outward offset here pushes both lip shapes through the fitted face.
+     const fitted=m.get(layer('head')).translate(l.x,l.y),actual=m.get(l).translate(l.x,l.y)
+     close(actual.e,fitted.e,'Right Talk mouth x '+(i+1))
+     close(actual.f,fitted.f,'Right Talk mouth y '+(i+1))
+    }
+    api.flightDrawing(m,l,a,api.frameDrawing(l,a,i/36),(q,d,w,fill)=>{
+     widths.add(Math.hypot(q.a,q.b).toFixed(6))
+     states.add(fill==='none'?'line':'open')
+    })
+   }
+   assert.equal(widths.size,1,key+' Talk width')
+   assert.equal(states.size,2,key+' Talk articulation')
+   assert(!sample('Idle',0).m.speech,key+' lingering Talk mouth')
+  }
   for(const side of ['left','right']){
    const leg=peak.layer('leg_'+side),hand='hand_'+side
    const line=coords(peak.m.paths.get(leg).line)

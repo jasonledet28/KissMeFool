@@ -315,9 +315,11 @@ function packLiveRig(part){
  for(const k of new Set(keys)){
   const item=rigAsset(library,k)
   if(!item)throw Error('Missing art for '+part)
-  const dest=item===stock[k]?art:custom
+  const stockShorts=item.kind==='shorts'&&item===retiredParts[k]
+  const dest=item===stock[k]||stockShorts?art:custom
   if(classic&&stock[k])art[k]={master:stock[k].master}
   dest[k]={url:item.url}
+  if(item.kind==='shorts'&&item.partStyle)dest[k].partStyle=item.partStyle
   if(item.master)dest[k].master=item.master
   if(item.bleed)dest[k].bleed=item.bleed
   if(item.elbow)dest[k].elbow=item.elbow
