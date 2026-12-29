@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Parts Studio · The Scribble</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#252820;background:#f7f3e8;font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}button,input,select{font:inherit;color:inherit;padding:8px 10px;background:#fffef9;border:1px solid #d7d5ca;border-radius:8px;min-width:0}button,select,input[type=range]{cursor:pointer}button{font-weight:550}button:hover:not(:disabled),.on{background:#ffe18b;border-color:#9c7927}button:disabled{opacity:.4;cursor:auto}.ink{background:#272b23;color:white}.ink:hover:not(:disabled){color:#252820}.gold{background:#ffd255;border-color:#302e20}.mint{background:#c9e9d9}header,.row,footer,.tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{padding:13px 20px;border-bottom:1px solid #cbc9bc;gap:10px}h1{font:italic bold 28px Georgia;letter-spacing:-1px;margin:0 14px 0 0}h1 b{font:700 11px system-ui;display:inline-block;transform:rotate(-4deg);background:#ffd255;padding:6px 8px;letter-spacing:1px}h2{font: bold 20px Georgia;margin:0}small,#status{font-size:12px;color:#68695f}.push{margin-left:auto}main{display:grid;grid-template-columns:clamp(235px,23vw,340px) minmax(365px,1fr) clamp(260px,24vw,355px);height:calc(100dvh - 68px);min-height:630px}section{min-width:0;overflow:auto;padding:16px;background:#fffef9}section:first-child{border-right:1px solid #d6d3c6;display:flex;flex-direction:column;gap:11px}section:last-child{border-left:1px solid #d6d3c6}article{display:flex;flex-direction:column;padding:14px;gap:11px;min-width:0;overflow:auto}#stage{position:relative;background:radial-gradient(#dedad0 .8px,#fffcf4 1px) center/18px 18px;border-radius:16px;border:1px solid #cecabc;flex:1;min-height:320px;display:grid;place-items:center;overflow:hidden}canvas{position:absolute;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:move}#thumb{position:static;width:84px;height:84px;background:white;border:1px solid #ccc;cursor:auto;border-radius:8px}#mini{position:absolute;bottom:10px;right:10px;text-align:center;pointer-events:none}#mini small{display:block}#lib{display:grid;grid-auto-rows:minmax(110px,auto);grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:6px;overflow:auto;align-content:start;flex:1}#lib button{font-size:11px;font-weight:500;padding:6px 4px;overflow:hidden}#lib span{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.2}#lib img{height:64px;width:100%;object-fit:contain;display:block;margin-bottom:4px}#lib button.chosen{border:2px solid #207454;background:#e4f4ea}.tabs button{flex:1;font-size:12px;padding:8px 4px}.tabs button.missing{border-style:dashed;color:#777369;background:transparent}.stretch{flex:1}#layers{overflow:auto;max-height:29vh;min-height:94px;margin:10px 0}#layers .row{flex-wrap:nowrap;gap:3px;margin:3px 0}#layers button{padding:4px 7px;font-size:13px}#layers .stretch{display:flex;align-items:center;gap:8px;text-align:left;overflow:hidden;white-space:nowrap}#layers img{width:28px;height:28px;object-fit:contain}hr{border:none;border-top:1px solid #ddd9cb;margin:14px 0}label{font-size:12px}input[type=range]{accent-color:#277d61;padding:0;min-width:50px;width:85px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#fields input{width:100%;margin-top:3px;padding:6px}#inspector .row{margin:8px 0}#inspector button,footer button{font-size:13px}#hint{line-height:1.5;display:block;margin:8px 0}#saveState{font-size:11px}dialog{border:1px solid;border-radius:16px;max-width:540px;padding:24px;line-height:1.6;background:#fffdf5}dialog::backdrop{background:#20231d66}#cast{max-width:200px}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border-radius:12px;color:white;background:#252820;padding:12px 18px;z-index:10}#player{padding:10px;background:#ebe7db;border-radius:12px}#mode{max-width:120px}#vname{font-weight:600}#timeline{width:100%}input[type=file],[hidden]{display:none!important}a{color:inherit}button:focus-visible{outline:2px solid #00835b}@media(max-width:920px){main{grid-template-columns:225px 1fr;height:auto}section:first-child,article{height:720px}section:last-child{grid-column:1/-1}#fields{grid-template-columns:repeat(4,1fr)}}@media(max-width:610px){main{display:flex;flex-direction:column}article{order:-1;height:660px}section:first-child{height:460px}}
+*{box-sizing:border-box}body{margin:0;color:#252820;background:#f7f3e8;font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}button,input,select{font:inherit;color:inherit;padding:8px 10px;background:#fffef9;border:1px solid #d7d5ca;border-radius:8px;min-width:0}button,select,input[type=range]{cursor:pointer}button{font-weight:550}button:hover:not(:disabled),.on{background:#ffe18b;border-color:#9c7927}button:disabled{opacity:.4;cursor:auto}.ink{background:#272b23;color:white}.ink:hover:not(:disabled){color:#252820}.gold{background:#ffd255;border-color:#302e20}.mint{background:#c9e9d9}header,.row,footer,.tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{padding:13px 20px;border-bottom:1px solid #cbc9bc;gap:10px}h1{font:italic bold 28px Georgia;letter-spacing:-1px;margin:0 14px 0 0}h1 b{font:700 11px system-ui;display:inline-block;transform:rotate(-4deg);background:#ffd255;padding:6px 8px;letter-spacing:1px}h2{font: bold 20px Georgia;margin:0}small,#status{font-size:12px;color:#68695f}.push{margin-left:auto}main{display:grid;grid-template-columns:clamp(235px,23vw,340px) minmax(365px,1fr) clamp(260px,24vw,355px);height:calc(100dvh - 68px);min-height:630px}section{min-width:0;overflow:auto;padding:16px;background:#fffef9}section:first-child{border-right:1px solid #d6d3c6;display:flex;flex-direction:column;gap:11px}section:last-child{border-left:1px solid #d6d3c6}article{display:flex;flex-direction:column;padding:14px;gap:11px;min-width:0;overflow:auto}#stage{position:relative;background:radial-gradient(#dedad0 .8px,#fffcf4 1px) center/18px 18px;border-radius:16px;border:1px solid #cecabc;flex:1;min-height:320px;display:grid;place-items:center;overflow:hidden}canvas{position:absolute;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:move}#thumb{position:static;width:84px;height:84px;background:white;border:1px solid #ccc;cursor:auto;border-radius:8px}#mini{position:absolute;bottom:10px;right:10px;text-align:center;pointer-events:none}#mini small{display:block}#lib{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:6px;overflow:auto;align-content:start;flex:1}#lib button{min-height:110px;height:auto;font-size:11px;font-weight:500;padding:6px 4px;overflow:hidden}#lib span{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.2}#lib img{height:64px;width:100%;object-fit:contain;display:block;margin-bottom:4px}#lib button.chosen{border:2px solid #207454;background:#e4f4ea}.tabs button{flex:1;font-size:12px;padding:8px 4px}.tabs button.missing{border-style:dashed;color:#777369;background:transparent}.stretch{flex:1}#layers{overflow:auto;max-height:29vh;min-height:94px;margin:10px 0}#layers .row{flex-wrap:nowrap;gap:3px;margin:3px 0}#layers button{padding:4px 7px;font-size:13px}#layers .stretch{display:flex;align-items:center;gap:8px;text-align:left;overflow:hidden;white-space:nowrap}#layers img{width:28px;height:28px;object-fit:contain}hr{border:none;border-top:1px solid #ddd9cb;margin:14px 0}label{font-size:12px}input[type=range]{accent-color:#277d61;padding:0;min-width:50px;width:85px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#fields input{width:100%;margin-top:3px;padding:6px}#inspector .row{margin:8px 0}#inspector button,footer button{font-size:13px}#hint{line-height:1.5;display:block;margin:8px 0}#saveState{font-size:11px}dialog{border:1px solid;border-radius:16px;max-width:540px;padding:24px;line-height:1.6;background:#fffdf5}dialog::backdrop{background:#20231d66}#cast{max-width:200px}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border-radius:12px;color:white;background:#252820;padding:12px 18px;z-index:10}#player{padding:10px;background:#ebe7db;border-radius:12px}#mode{max-width:120px}#vname{font-weight:600}#timeline{width:100%}input[type=file],[hidden]{display:none!important}a{color:inherit}button:focus-visible{outline:2px solid #00835b}@media(max-width:920px){main{grid-template-columns:225px 1fr;height:auto}section:first-child,article{height:720px}section:last-child{grid-column:1/-1}#fields{grid-template-columns:repeat(4,1fr)}}@media(max-width:610px){main{display:flex;flex-direction:column}article{order:-1;height:660px}section:first-child{height:460px}}
 #views button{white-space:nowrap;padding:6px 1px}#views canvas{position:static;display:block;width:100%;height:52px;cursor:inherit;pointer-events:none}#partNote{display:block;line-height:1.45}#layers{max-height:23vh}#inspector h2{font-size:18px}#hint{margin:4px 0}#fields{gap:5px}#fields input{margin-top:1px}#fields label{min-width:0}#stage.pivoting canvas{cursor:crosshair}#inspector button{padding:6px 8px}#lib button{position:relative}#lib button.chosen:before{content:'✓';position:absolute;top:4px;right:6px;color:#176450;font-weight:bold}#partNote,#hint{overflow-wrap:anywhere}#cleanup{font-size:12px}#views{gap:4px}#stage{min-height:255px}#libHelp{line-height:1.4}#status{font-size:11px}#source{max-width:54%}
 #layers .grip{cursor:grab;color:#66766a;padding:6px 3px;user-select:none;font:700 18px system-ui}#layers .row{position:relative}#layers .above{box-shadow:0 -3px #187556}#layers .below{box-shadow:0 3px #187556}#layers img{pointer-events:none}#orderHelp{display:block;margin:6px 0}#resetOrder{font-size:12px}#layers{max-height:21vh}
 </style>
@@ -60,7 +60,7 @@ const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
 // Change the center of rotation without moving the artwork. The alternate
 // crop already contains the gesture, including the new elbow and wrist.
 function jointForAction(l,action){
- if(action!=='Talk'||!l.talkPivot)return l
+ if(l.hover||action!=='Talk'||!l.talkPivot)return l
  const [dx,dy]=l.talkPivot
  return {...l,x:l.x+dx,y:l.y+dy,px:l.px+dx/(l.w*(l.scaleX??1)),py:l.py+dy/(l.h*(l.scaleY??1))}
 }
@@ -344,6 +344,39 @@ function splitSavedEyes(S){
   }
  }
 }
+// The original editor opened on Walk. A complete eight-view fitting
+// lives there. Seed unfitted actions once, so later edits stay independent.
+function fitSaucerViews(views){
+ if(!views||Object.keys(views).length!==8)return
+ const rows=Object.values(views)
+ if(!rows.every(ls=>ls.some(l=>l.id==='saucer'&&l.hover)&&ls.some(l=>l.poses?.Walk)))return
+ for(const [view,ls] of Object.entries(views)){
+  const hull=ls.find(l=>l.id==='saucer')
+  if(hull.flightFitted)continue
+  for(const act of rigActions){
+   if(ls.some(l=>l.poses?.[act]||l.order?.[act]!=null||l.poseOnly===act))continue
+   for(const l of ls){
+    if(l.poseOnly)continue
+    if(l.poses?.Walk)l.poses[act]={...l.poses.Walk}
+    if(l.order?.Walk!=null)l.order[act]=l.order.Walk
+   }
+   const far=view==='side'?'right':view==='Left'?'left':null
+   if(far){
+    const near=far==='right'?'left':'right'
+    const hidden=ls.find(l=>l.id==='hand_'+near)?.poses?.Walk?.hide
+    for(const l of ls)if(['arm','forearm','shoulder','hand'].some(k=>l.id===k+'_'+far)&&!(hidden&&l.kind==='hand')){
+     const poses=l.poses??={}
+     poses[act]={...poses[act],hide:true}
+    }
+   }
+   const rank=l=>l.order?.[act]??l.order?.Base??ls.indexOf(l)
+   const depth=l=>['leg','foot'].includes(l.kind)?0:1
+   const ordered=[...ls].sort((a,b)=>depth(a)-depth(b)||rank(a)-rank(b))
+   ordered.forEach((l,i)=>{(l.order??={})[act]=i})
+  }
+  hull.flightFitted=true
+ }
+}
 function upgradeParts(S){
  for(const [name,next] of Object.entries(castAliases)){
   if(!Object.hasOwn(S.cast,name))continue
@@ -367,6 +400,7 @@ function upgradeParts(S){
  const arms=structuredClone(priorArms)
  splitSavedEyes({cast:arms,custom:{}})
  splitStockViews(S,arms)
+ fitSaucerViews(S.cast['Alien · Ink'])
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
  if(!S.mouseNoseVersion){
   for(const [name,views] of Object.entries(templates)){
@@ -652,7 +686,7 @@ function originalFace(c,base,mats){
  }
 }
 function matrixList(time,motion={},view=layers()){
-if(time!=null&&['Idle','Walk','Run'].includes($('motion').value)&&view.some(l=>l.id==='saucer'&&l.hover))
+if(time!=null&&view.some(l=>l.id==='saucer'&&l.hover))
  return saucerMotion(view,time,$('motion').value,motion)
 let map=new Map(),phase=(time||0)*Math.PI*2,mode=$('motion').value,hover=view.some(l=>l.hover),s=Math.sin(phase),walk=!hover&&/Walk|Run/.test(mode),run=mode==='Run',float=mode==='Float'||hover&&/Walk|Run/.test(mode),hop=mode==='Hop',wave=mode==='Wave',active=time!=null
 const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
@@ -680,22 +714,37 @@ function saucerMotion(view,time,act,motion){
  const still=matrixList(null,motion,view),out=new Map(),root=view.find(l=>l.id==='saucer')
  const dir=motion.dir??0,p=time*2*Math.PI,s=Math.sin
  const side=[0,.707,1,.707,0,-.707,-1,-.707][dir],depth=Math.cos(dir*Math.PI/4)
- const run=act==='Run',idle=act==='Idle',travel=idle?0:(run?1:.46)*(motion.stride??100)/100
+ const run=act==='Run',idle=!run&&act!=='Walk',travel=idle?0:(run?1:.46)*(motion.stride??100)/100
  const bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
- const lift=bounce*(idle?6.8:run?2.4:4.4)*(s(p)+.12*s(2*p-.5))
+ const arc=(1-Math.cos(p))*.5
+ const lift=bounce*(act==='Hop'?-38*arc*arc+3*s(p): (act==='Float'?10:idle?6.8:run?2.4:4.4)*(s(p)+.12*s(2*p-.5)))
  const bank=tilt*(side*travel*7+(idle?1.15:run?.7:1)*s(p-.85))
  const x=(idle?1.4:run?1:1.7)*s(p-.3)*depth+side*travel*2.7*s(p-.85)
  const center=still.get(root).translate(root.x,root.y)
  const ship=new DOMMatrix().translate(center.e+x,center.f+lift-2*travel).rotate(bank).translate(-center.e,-center.f)
  const byId=new Map(view.map(l=>[l.id,l]))
+ // Wave out toward the open silhouette. In profile either hand drawing
+ // can be the visible grip, even when it belongs to the opposite chain.
+ const far=dir===2?'right':dir===6?'left':null
+ const near=dir===2?'left':'right'
+ const grip=byId.get('hand_'+near)
+ const waveSide=['right','right','left','left','left','right','right','left'][dir]
+ const wrist=far&&(!grip||grip.hide)?far:waveSide
+ const gesture=act==='Wave'&&byId.has('forearm_'+waveSide)&&!byId.get('hand_'+wrist)?.hide
+ const ramp=Math.min(1,arc*1.65)
+ const reach=(dir>4?1:-1)*ramp*ramp*(3-2*ramp)
+ const elbow=far?-4:(dir===0||dir===4?90:51)
  function calc(l){
   if(out.has(l))return out.get(l)
-  const parent=byId.get(l.parent),base=still.get(l)
+  const parent=byId.get(gesture&&l.id==='hand_'+wrist?'forearm_'+waveSide:l.parent),base=still.get(l)
   let m=parent?calc(parent).multiply(still.get(parent).inverse()).multiply(base):ship.multiply(base)
   const beat=l.id.endsWith('right')?1:-1,amp=l.amp??1
   let angle=0
   if(l.kind==='head')angle=tilt*(-bank*.45+side*travel*2.5+(idle?2.1:1.1)*s(p-1.38))
-  if(l.kind==='leg')angle=side*travel*29+beat*depth*travel*6+(idle?5:3.2)*s(p-1.65+beat*.38)
+  if(act==='Talk'&&l.kind==='head')angle+=tilt*2.2*s(3*p-.4)
+  if(gesture&&l.id==='arm_'+waveSide)angle=reach*(far?68:25)
+  if(gesture&&l.id==='forearm_'+waveSide)angle=reach*(elbow+(far?10:14)*s(3*p))
+  if(l.kind==='leg')angle=(act==='Hop'?beat*arc*10:0)+side*travel*29+beat*depth*travel*6+(idle?5:3.2)*s(p-1.65+beat*.38)
   if(l.kind==='foot')angle=side*travel*6+4.8*s(p-2.36+beat*.36)
   if(angle)m=m.translate(l.x,l.y).rotate(angle*amp).translate(-l.x,-l.y)
   out.set(l,m)
@@ -704,10 +753,14 @@ function saucerMotion(view,time,act,motion){
  for(const l of view)calc(l)
  // Profile projects the two grips onto the same point. Keep the far
  // chain editable, but occlude it in the flight pass.
- const far=dir===2?'right':dir===6?'left':null
- const sorted=drawOrder(view,act).filter(l=>!far||!['arm','shoulder','forearm','hand'].some(id=>l.id===id+'_'+far))
+ const sorted=drawOrder(view,act)
  const below=l=>l.kind==='leg'||l.kind==='foot'
- out.sequence=[...sorted.filter(below),...sorted.filter(l=>!below(l))]
+ const ordered=root.flightFitted&&!['Walk','Wave'].includes(act)&&root.order?.[act]!=null?sorted:[...sorted.filter(below),...sorted.filter(l=>!below(l))]
+ out.sequence=ordered.filter(l=>{
+  if(!far)return true
+  if(l.kind==='hand')return l.id!=='hand_'+far||!grip||grip.hide
+  return !['arm','shoulder','forearm'].some(id=>l.id===id+'_'+far)
+ })
  out.flight={dir,p,lift,travel,ground:still.get(root),side}
  return out
 }
@@ -722,7 +775,7 @@ function flightDrawing(mats,l,item,frame,draw){
  const local=m=>m.translate(l.x,l.y).scale(l.flip?-1:1,1).translate(frame.x+ref.px*frame.w,frame.y+ref.py*frame.h).scale(frame.w/ref.w,frame.h/ref.h)
  const base=local(mats.get(l)),sign=f.dir>4?-1:1,ink='#241d17',cream='#fff9ea'
  if(l.kind==='shoulder'){
-  if(Math.abs(f.side)!==1)return false
+  if(Math.abs(f.side)!==1||l.scaleX!=null||l.scaleY!=null||l.r!==ref.r)return false
   // A rounded cap centred on the upper arm, with the shirt's teal seam.
   const m=base.scale(sign,1)
   draw(m,'M-10 21L-11 2Q-12 -9 -1 -10Q10 -11 10 1L13 20Z',3.7,cream,ink)
@@ -760,10 +813,11 @@ function flightCanvas(c,base,mats,l,item,frame){
 function drawOrder(ls,action){
  // The base array stays intact. A pose only overrides the stacking order,
  // never the transform hierarchy or another direction's data.
- return ls.map((l,i)=>({l,rank:l.order?.[action]??l.order?.Base??i})).sort((a,b)=>a.rank-b.rank).map(o=>o.l)
+ const sorted=ls.map((l,i)=>({l,rank:l.order?.[action]??l.order?.Base??i})).sort((a,b)=>a.rank-b.rank).map(o=>o.l)
+ return sorted
 }
 function frameDrawing(l,item,time,stillTalk=false){
- const speak=!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&Math.cos(6*Math.PI*time)<.55)
+ const speak=(!l.hover||l.kind==='mouth')&&!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&Math.cos(6*Math.PI*time)<.55)
  const alt=speak?item.talk:null
  // Stretch the local drawing about its pivot. Descendants keep their proportions.
  const w=l.w*(l.scaleX??1),h=l.h*(l.scaleY??1)
@@ -996,7 +1050,7 @@ function draw(){
  render($('thumb').getContext('2d'),t)
 }
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
-function cycleSeconds(){if(S.name==='Alien · Ink')return ({Idle:3,Walk:2,Run:1}[$('motion').value]||1);return ['Mountain · Ink','Ghost · Ink'].includes(S.name)?({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1):1}
+function cycleSeconds(){if(S.name==='Alien · Ink')return ({Idle:3,Walk:2,Run:1,Float:3,Wave:2,Talk:1.5}[$('motion').value]||1);return ['Mountain · Ink','Ghost · Ink'].includes(S.name)?({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1):1}
 function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps/cycleSeconds();if(S.name!=='Mountain · Ink')t%=1;$('timeline').value=t%1*1000;draw();requestAnimationFrame(tick)}
 function selectMotion(){if($('expression').value!==$('motion').value){$('expression').value=$('motion').value;refresh()}}
 $('play').onclick=()=>{selectMotion();playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';if(playing){start=performance.now()-(t||0)*cycleSeconds()*100000/$('speed').value;requestAnimationFrame(tick)}}
@@ -1066,16 +1120,41 @@ $('reset').onclick=()=>{
  baseEdit(()=>{if(act==='Base')character()[S.view]=copy(orig||[]);else clearPose(character()[S.view],act);choose()})
 }
 function uses(k){let names=[];for(let [n,v] of Object.entries(S.cast))if(Object.values(v).some(ls=>artworkKeys(ls).includes(k)))names.push(n);return names}
-function newPart(k){
-let art=asset(k),im=image(k),size=({foot:55,hand:35,mouth:19,eyes:12,arm:46,forearm:42,shoulder:45,face:65,accessory:115,head:145,body:190,leg:95})[art.kind]||100,f=size/Math.max(im.naturalWidth||100,im.naturalHeight||100)
-let a={id:art.kind+' '+uid().slice(0,5),k,kind:art.kind,parent:'',x:240,y:240,px:.5,py:.5,w:(im.naturalWidth||100)*f,h:(im.naturalHeight||100)*f,scale:1,r:0,flip:false};layers().push(a);sel=a.id}
-function swap(a,k){if(a.k===k)return
- let im=image(k)
- if(asset(k).eyeStyle&&a.kind==='eyes'){
-  // Fit by width so a blink keeps its span without becoming a tall line.
-  a.h=a.w*im.naturalHeight/im.naturalWidth;a.px=a.py=.5;a.k=k;return
+// Stock crops already contain the exporter’s projection. Factor out
+// non-uniform wrapper scales only. Keep the drawing, mirror and overall size.
+function sourceFit(k,speech=false){
+ const fit=window.rigFits?.[speech?'talk':'base']?.[k]
+ let x=1,y=1
+ for(const [,sx,sy] of (fit?.start||'').matchAll(/scale\(\s*([-+.\d]+)[ ,]+([-+.\d]+)\s*\)/g)){
+  x*=Math.abs(Number(sx));y*=Math.abs(Number(sy))
  }
- let f=Math.max(a.w,a.h)/Math.max(im.naturalWidth,im.naturalHeight);a.k=k;a.w=im.naturalWidth*f;a.h=im.naturalHeight*f}
+ const max=Math.max(x,y)
+ return x&&y?{scaleX:x/max,scaleY:y/max}:{scaleX:1,scaleY:1}
+}
+function fieldRatio(a,key,ratio){
+ return key==='scaleX'||key==='scaleY'?ratio*sourceFit(a.k)[key]:ratio
+}
+function sourceBox(k){
+ const im=image(k),fit=sourceFit(k)
+ const w=im.naturalWidth||100,h=im.naturalHeight||100
+ return {w,h,scaleX:1/fit.scaleX,scaleY:1/fit.scaleY}
+}
+function newPart(k){
+ const art=asset(k),box=sourceBox(k)
+ const size=({foot:55,hand:35,mouth:19,eyes:12,arm:46,forearm:42,shoulder:45,face:65,accessory:115,head:145,body:190,leg:95})[art.kind]||100
+ const f=size/Math.max(box.w*box.scaleX,box.h*box.scaleY)
+ const a={id:art.kind+' '+uid().slice(0,5),k,kind:art.kind,parent:'',x:240,y:240,px:.5,py:.5,...box,w:box.w*f,h:box.h*f,scale:1,r:0,flip:false}
+ layers().push(a);sel=a.id
+}
+function swap(a,k){
+ const box=sourceBox(k)
+ const eye=asset(k).eyeStyle&&a.kind==='eyes'
+ const old=sourceFit(a.k)
+ const size=Math.max(a.w/old.scaleX,a.h/old.scaleY)
+ const f=eye?a.w/old.scaleX/(box.w*box.scaleX):size/Math.max(box.w*box.scaleX,box.h*box.scaleY)
+ Object.assign(a,box,{k,w:box.w*f,h:box.h*f})
+ if(eye)a.px=a.py=.5
+}
 const byView=new Map(),slots=new Map()
 for(const views of Object.values(templates))for(const [view,ls] of Object.entries(views)){
  if(!byView.has(view))byView.set(view,new Set())
@@ -1103,6 +1182,25 @@ for(const [name,views] of Object.entries(priorFaces))for(const [view,ls] of Obje
 function previewURL(k,a){
  const art=k&&S.masters?.[a.master]?asset(k):headRefs.has(k)?asset(headRefs.get(k)):k?asset(k):a
  return (art.talkOnly||action()==='Talk')&&art.talk?art.talk.url:art.url
+}
+function libraryThumbnail(k,a){
+ const im=new Image()
+ im.loading='lazy'
+ const speech=!!((a.talkOnly||action()==='Talk')&&a.talk)
+ const fit=sourceFit(k,speech)
+ if(fit.scaleX!==1||fit.scaleY!==1){
+  // Contain the uncropped aspect ratio in the tile without modifying the PNG.
+  const box=document.createElement('div')
+  box.style.cssText='height:64px;container-type:size;display:grid;place-items:center;margin-bottom:4px'
+  im.onload=()=>{
+   const aspect=im.naturalWidth*fit.scaleY/(im.naturalHeight*fit.scaleX)
+   im.style.cssText='margin:0;object-fit:fill;width:min(100cqw,'+100*aspect+'cqh);height:min(100cqh,'+100/aspect+'cqw)'
+  }
+  box.append(im);im.src=previewURL(k,a)
+  return box
+ }
+ im.src=previewURL(k,a)
+ return im
 }
 function library(){
 let all=$('source').value==='In use'?Object.fromEntries(layers().map(l=>[l.k,asset(l.k)]).filter(([,a])=>a)):{...stock,...S.custom},q=$('search').value.toLowerCase(),filter=$('source').value,kind=$('cat').value
@@ -1137,11 +1235,11 @@ $('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{
  const a=selected(),other=linkedEye(a)
  swap(a,k)
  if(other&&asset(k).kind==='eyes')swap(other,k)
-}})},selected()?.k===k?'chosen':'');let im=new Image();im.loading='lazy';im.src=previewURL(k,a);let s=document.createElement('span')
+}})},selected()?.k===k?'chosen':'');let im=libraryThumbnail(k,a);let s=document.createElement('span')
 s.textContent=label(k,a);b.title=s.textContent+' — '+a.name;b.append(im,s);$('lib').append(b)}
 if(!entries.length)$('lib').textContent='No matches. Choose All art or clear search.'
 $('swap').disabled=!selected();$('swap').classList.toggle('on',!adding);$('add').classList.toggle('on',adding)
-$('libHelp').textContent=!adding&&otherEye(picked)?'Link eyes to move, resize, rotate or swap both. Pivots stay independent.':!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching shows each shared drawing once for this side.':adding?'Click a drawing to add a new layer.':'Click a drawing to swap only this layer.'}
+$('libHelp').textContent=!adding&&otherEye(picked)?'Link eyes to move, resize, rotate or swap both. Pivots stay independent.':!adding&&picked?.kind==='head'?'Faces show placement only. Eyes and mouths stay separate.':!adding&&picked?.kind==='arm'?'Matching shows each shared drawing once for this side.':adding?'Click a drawing to add a new layer.':'Full proportions · Adjust Width and Height in Layers.'}
 opts($('cat'),['All parts',...roles]);opts($('role'),roles)
 for(let id of ['search','cat','source'])$(id).oninput=()=>{library();$('lib').scrollTop=0}
 $('swap').onclick=()=>{adding=false;library()};$('add').onclick=()=>{adding=true;library()}
@@ -1170,7 +1268,8 @@ const numericFields=[
  ['py','Pivot Y %',100,-50,150],['amp','Motion %',100,-200,200]
 ]
 function syncFields(a){
- for(const [key,,ratio,min,max] of numericFields){
+ for(const [key,,unit,min,max] of numericFields){
+  const ratio=fieldRatio(a,key,unit)
   const val=Math.round((a[key]??1)*ratio*100)/100
   const number=$('val'+key),slider=$('slide'+key)
   if(!number||!slider)continue
@@ -1186,7 +1285,8 @@ function fields(){
  adjustment=null
  $('eyeLink').hidden=!otherEye(a)
  $('fields').replaceChildren()
- for(const [key,label,ratio] of numericFields){
+ for(const [key,label,unit] of numericFields){
+  const ratio=fieldRatio(a,key,unit)
   const group=document.createElement('div'),caption=document.createElement('label')
   const number=document.createElement('input'),slider=document.createElement('input')
   const sizing=['scale','scaleX','scaleY'].includes(key)

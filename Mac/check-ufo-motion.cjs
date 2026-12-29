@@ -24,10 +24,10 @@ class Matrix{
 }
 
 const part='Alien · Ink'
-const {views,viewKeys,poseLayers,frame,flightDrawing,frameDrawing,stock}=Function('DOMMatrix','part',[
+const {views,viewKeys,poseLayers,fitSaucerViews,frame,flightDrawing,frameDrawing,stock}=Function('DOMMatrix','part',[
  first(lab),first(parts),read('Mac/ink-library.js'),matrix,
  'const motionField={value:"Idle"},$=id=>{if(id!=="motion")throw Error(id);return motionField}',
- 'return {views:templates[part],viewKeys,poseLayers,flightDrawing,frameDrawing,stock,frame(act,time,dir,ls){motionField.value=act;return matrixList(time,{dir,part},ls)}}'
+ 'return {views:templates[part],viewKeys,poseLayers,fitSaucerViews,flightDrawing,frameDrawing,stock,frame(act,time,dir,ls){motionField.value=act;return matrixList(time,{dir,part},ls)}}'
 ].join('\n'))(Matrix,part)
 const close=(a,b,label)=>assert(Math.abs(a-b)<1e-6,label+' ('+a+' vs '+b+')')
 const keys=['a','b','c','d','e','f']
@@ -105,3 +105,27 @@ for(const edited of [false,true])for(const act of ['Idle','Walk','Run']){
 }
 assert.deepEqual(views,saved,'UFO playback changed the source character')
 console.log('Alien Idle, Walk and Run passed in all eight views. '+samples+' stock and edited samples checked for hand contact, hover, loop closure and mirrored travel.')
+
+// Test a fully fitted Walk like the editor's saved eight-view project.
+const fitted=structuredClone(views)
+for(const ls of Object.values(fitted)){
+ ls.find(l=>l.id==='head').poses={Walk:{x:243},Wave:{x:239}}
+}
+fitted.Left.find(l=>l.id==='hand_right').poses={Walk:{hide:true}}
+fitSaucerViews(fitted)
+const once=structuredClone(fitted)
+fitSaucerViews(fitted)
+assert.deepEqual(fitted,once)
+for(const [dir,key] of viewKeys.entries())for(const act of ['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']){
+ const ls=poseLayers(fitted[key],act)
+ assert.equal(ls.find(l=>l.id==='head').x,act==='Wave'?239:243)
+ if(act==='Rest')continue
+ const start=frame(act,0,dir,ls)
+ for(let i=1;i<=24;i++){
+  const m=frame(act,i/24,dir,ls)
+  const visible=m.sequence.filter(l=>!l.hide)
+  if(dir===2||dir===6)assert.equal(visible.filter(l=>l.kind==='hand').length,1)
+  if(i===24)for(const l of ls)for(const k of keys)close(m.get(l)[k],start.get(l)[k],key+' '+act+' '+l.id)
+ }
+}
+console.log('Fitted view inheritance, Wave overrides, profile visibility and all flight loops passed.')

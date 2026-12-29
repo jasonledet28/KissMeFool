@@ -299,7 +299,7 @@ async function playtest(mode,point,focus,readerPreview){
     const id=Object.hasOwn(library.cast,a.part)?a.part:castAliases[a.part]
     const target=animationTarget(id),bank=motions[a.act]
     a.motion={...defaults,fps:a.act==='Run'?24:8,...bank?.base,...bank?.players?.['part:'+id],who:target.who,act:a.act}
-    const hover=id==='Alien · Ink'&&['Idle','Walk','Run'].includes(a.act)
+    const hover=saucerClip({...a.motion,part:id})
     if(hover)a.motion.frameRate=12
     const views=viewsFor(id),count=hover?12*clipSeconds({...a.motion,part:id}):a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))

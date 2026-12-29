@@ -49,6 +49,13 @@ Search **Matching** in the intended angle and action before making a drawing. In
 - Add a new arm only for a distinct contour, line treatment, proportion or bend that cannot be posed with an existing drawing. Before removing any drawing, check all views, pose overrides, custom casts and saved projects.
 - In the rig stack, the shirt is **body**. The layer named **shorts** moves independently. Select the torso and move it as a parent when both garments should move together.
 
+## Keep library proportions consistent
+
+- Show the full drawing at its original proportions for every character, part and angle. Keep the original pose and handedness. A distinct profile silhouette can have its own drawing.
+- **Add layer** and **Swap selected** start at 100% Width and 100% Height. Use **Size** for uniform scaling and the **Layers** panel for independent Width and Height adjustments. Selecting a layer preserves its fit. Clicking its drawing again in Swap resets its proportions.
+- Existing rigs keep their fitted appearance. Older exports include view scaling in the artwork. Count that scaling once in the displayed percentages and remove it from library previews. Check the front and side views after a swap and again after reopening the project.
+- Run `node Mac/check-library-fit.cjs` when changing artwork, projection or sizing controls.
+
 ## Import and pose
 
 - **Sketch without saving files** — Choose the SVG scope, click **Edit in Sketch**, then edit the drawing. Select the whole graphic in the Sketch layer list and choose **Edit → Copy SVG Code**. Back in Character Parts, keep the same part and scope selected and use **Paste SVG** or ⌘V. Undo reverts the change across linked rigs. Empty drawings and mismatched artboard proportions are rejected.

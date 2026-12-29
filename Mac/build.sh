@@ -15,6 +15,7 @@ node Mac/check-cast.cjs
 node Mac/check-character-preview.cjs
 node Mac/check-classic-motion.cjs
 node Mac/check-ufo-motion.cjs
+node Mac/check-library-fit.cjs
 node Mac/check-parts-save.cjs
 node Mac/check-placement.cjs
 cp Mac/street-art.js Mac/ink3d.js Mac/rider-previews.js Mac/residents.js Mac/ink-library.js Mac/part-vectors.js Mac/part-art.js Mac/study-art.js "$res/Mac/"
