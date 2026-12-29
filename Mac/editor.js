@@ -88,12 +88,12 @@ async function pose(a,time=null,size=240){
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  let canvas=document.createElement('canvas');canvas.width=canvas.height=size
- const c=canvas.getContext('2d'),mats=matrixList(time,{...a.motion,dir:Math.max(0,viewKeys.indexOf(a.view))})
+ const c=canvas.getContext('2d'),mats=matrixList(time,{...a.motion,part:a.part,dir:Math.max(0,viewKeys.indexOf(a.view))},ls,library)
  for(const l of mats.sequence||drawOrder(ls,action)){
   if(l.hide)continue
   const item=rigAsset(library,l.k)
   if(!item)continue
-  const frame=frameDrawing(l,item,time,time==null&&action==='Talk'),key=frame.speak?'talk:'+l.k:l.k
+  const frame=frameDrawing(l,item,time,time==null&&action==='Talk',mats.court),key=frame.speak?'talk:'+l.k:l.k
   if(flightCanvas(c,new DOMMatrix().scale(size/480),mats,l,item,frame))continue
   if(!images.has(key)){
    const image=new Image();image.src=frame.url;images.set(key,image.decode().then(()=>image))
@@ -299,9 +299,10 @@ async function playtest(mode,point,focus,readerPreview){
     const id=Object.hasOwn(library.cast,a.part)?a.part:castAliases[a.part]
     const target=animationTarget(id),bank=motions[a.act]
     a.motion={...defaults,fps:a.act==='Run'?24:8,...bank?.base,...bank?.players?.['part:'+id],who:target.who,act:a.act}
-    const hover=saucerClip({...a.motion,part:id})
+    const clip={...a.motion,part:id},hover=saucerClip(clip)
     if(hover)a.motion.frameRate=12
-    const views=viewsFor(id),count=hover?12*clipSeconds({...a.motion,part:id}):a.act==='Idle'||a.act==='Rest'?1:8
+    if(courtClip(clip))a.motion.frameRate=bank?.players?.['part:'+id]?.fps??bank?.base?.fps??24
+    const views=viewsFor(id),count=a.motion.frameRate?Math.round(a.motion.frameRate*clipSeconds(clip)):a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))
     if(!target.layered&&Object.hasOwn(clips,a.act)){
      a.part='';a.who=target.who;a.motion.resident=target.resident
@@ -312,7 +313,7 @@ async function playtest(mode,point,focus,readerPreview){
     for(const [dir,view] of viewKeys.entries()){
      if(!views[view]||!poseLayers(views[view],a.act).some(l=>!l.hide))continue
      const frames=a.drawings[dir]=[]
-     for(let i=0;i<count;i++)frames.push(await pose({...a,view},count===1?null:i/count,320))
+     for(let i=0;i<count;i++)frames.push(await pose({...a,part:id,view},count===1?null:i/count,320))
     }
     if(!Object.keys(a.drawings).length)throw Error('No drawings for '+a.name)
    }

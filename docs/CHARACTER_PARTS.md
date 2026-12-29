@@ -74,6 +74,16 @@ Search **Matching** in the intended angle and action before making a drawing. In
 - Use **Swap selected** for a different drawing on the same joint. Use **Add layer** for a new part. Set its attachment, pivot and stack. Make additions in the pose that needs them. Promote to Base only when intentional.
 - Reset just the part or pose when possible. Resetting the Base Rig can remove overrides for that view. Updating shared artwork affects multiple uses and requires a separate decision.
 
+## Compare the basketball players
+
+Open **Court lineup** in **Characters** or **Animate** in the standalone app. Jo, Pip, Nico and Ace use their saved rigs on a common baseline. Pick Idle, Walk, Run, Wave or Talk and any of the eight views. The same frame stays selected when you change directions while paused.
+
+- Press Space to pause or resume. Use the left and right arrows to step one frame, or drag the slider.
+- Click a player to open that action and direction in solo Animate. Pause first to carry the exact frame into solo. Choose **Parts** to edit the pose. Close the lineup without picking a player to return to the previous session.
+- For a foot-contact check, start with Run in Right profile. Compare the lifted knees and tucked heels on the two passing strides. Check both rear angles for the near arm, then switch to Front and compare the four resting stances in Idle.
+
+The lineup reads the current project each time it opens. The offline review is a snapshot. It cannot change the project.
+
 ## Check shared artwork changes
 
 - After generating the stock library, run `node Mac/check-shared-registration.cjs` from the Laces checkout on macOS. Check both orientations and the base and talking drawings for hands, sleeves, legs, shoes, eyes and mouths.

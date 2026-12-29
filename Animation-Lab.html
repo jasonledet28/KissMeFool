@@ -13,7 +13,48 @@
 button.revert{color:#155741;background:#e0eee4;border:0;padding:2px 7px;font-weight:bold;font-size:15px;line-height:18px}
 button.revert:hover{background:#c1e1ce}
 #people{display:grid;grid-template-columns:repeat(5,1fr)}#people button{padding:5px 2px}</style>
-<header><h1>The Scribble</h1><b class=tag>ANIMATION LAB</b><nav id=modes></nav><button id=help class=push>Guide</button><select id=export aria-label=Export><option value="">Export…</option><option value=frame>Pose · PNG</option><option value=sheet>Cycle · PNG sheet</option><option value=svg>Pose · SVG</option><option value=recipe>Rig · Character Parts</option><option value=config>Motion preset · JSON</option></select></header>
+<style>
+#courtOpen{color:#20624e;background:#e6f1e6;border-color:#b8cdb9}
+#courtOpen:hover{border-color:#20624e}
+#courtLineup{width:clamp(650px,calc(235vh - 590px),1150px);max-width:96vw;max-height:96vh;padding:clamp(12px,2vw,24px);color:#28251f;border:1px solid #cfc8b8}
+#courtLineup::backdrop{background:#1b231f88}
+#courtLineup h2{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.5px;white-space:nowrap}
+#courtLineup .row{flex-wrap:nowrap}
+#courtActions{margin:auto;flex:0 1 400px;flex-wrap:nowrap}
+#courtActions button{padding-inline:6px}
+#courtActions .on{background:#21664e;color:white}
+#courtPlayers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 10px;border:1px solid #ded6c6;border-radius:12px;background:#fffbf0}
+#courtPlayers button{padding:0 0 13px;background:none;border:0;font:700 18px Georgia}
+#courtPlayers button:hover,#courtPlayers button:focus-visible{background:#e4f1e5;color:#165843}
+#courtPlayers button::after{content:" ↗";font:600 14px system-ui;color:#21664e}
+/* Keep both ends of a click on the button while the SVG frames are replaced. */
+#courtPlayers button *{pointer-events:none}
+#courtPlayers span{display:block;aspect-ratio:296/386;position:relative;margin-bottom:6px;isolation:isolate}
+#courtPlayers span::before{content:"";position:absolute;bottom:5.18%;left:0;right:0;height:1px;background:#cdc3ac;z-index:-1}
+#courtPlayers svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+#courtViews{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:none;padding:0}
+#courtViews button{background:#fffdf7;border:1px solid #d7d0c2}
+#courtViews .on{background:#c9e7d7;border-color:#7cb69d}
+#courtViews button:hover{border-color:#20624e}
+#courtLineup .transport{display:flex;gap:10px;align-items:center;margin-top:16px}
+#courtPlay{min-width:92px}
+#courtTime{flex:1}
+#courtFrame{min-width:7ch;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-height:610px){#courtLineup{padding:12px}#courtPlayers{margin:8px 0}#courtLineup .transport{margin-top:8px}}
+@media(max-width:700px){#courtLineup .row{flex-wrap:wrap}#courtActions{order:2;flex:1 0 100%}#courtViews{grid-template-columns:repeat(4,1fr)}#courtPlayers button{font-size:15px}}
+</style>
+<dialog id=courtLineup aria-labelledby=courtTitle>
+ <div class=row><h2 id=courtTitle>Court lineup</h2><nav id=courtActions aria-label="Lineup action"></nav><button class=push id=courtClose>Close</button></div>
+ <div id=courtPlayers></div>
+ <nav id=courtViews aria-label="Lineup view"></nav>
+ <div class=transport>
+  <button class=yellow id=courtPlay autofocus>Ⅱ Pause</button>
+  <button id=courtPrev aria-label="Previous frame">‹</button><button id=courtNext aria-label="Next frame">›</button>
+  <input id=courtTime type=range min=0 step=1 value=0 aria-label="Lineup frame">
+  <small id=courtFrame></small>
+ </div>
+</dialog>
+<header><h1>The Scribble</h1><b class=tag>ANIMATION LAB</b><nav id=modes></nav><button id=courtOpen hidden>Court lineup</button><button id=help class=push>Guide</button><select id=export aria-label=Export><option value="">Export…</option><option value=frame>Pose · PNG</option><option value=sheet>Cycle · PNG sheet</option><option value=svg>Pose · SVG</option><option value=recipe>Rig · Character Parts</option><option value=config>Motion preset · JSON</option></select></header>
 <main><aside><h2>Actions</h2><button id=originalRun hidden title="Compare the original character and motion without changing your parts">Original animation</button><div id=actions></div></aside><article>
 <nav id=people></nav>
 <div id=stage><div id=caption><h2 id=label></h2><small id=sub></small></div><span id=readout></span><div id=scene></div><div id=directions class=row></div></div>
@@ -647,6 +688,7 @@ const animationName=(c=C)=>c.part?window.animationTarget(c.part).label:cast[c.wh
 const labPose=(c,...args)=>c.part&&!compareOriginal?window.characterPose(c,...args):rig(c,...args)
 let presets={},rates=[8,12,24],names=['Contact','Down','Pass','Up','Contact','Down','Pass','Up']
 const saucerClip=c=>c.part==='Alien · Ink'&&rigClips.includes(c.act)
+const courtClip=c=>['Jo · Ink','Pip · Ink','Nico · Ink','Ace · Ink'].includes(c.part)&&['Idle','Walk','Run','Talk','Wave'].includes(c.act)
 function clipSeconds(c){return saucerClip(c)?({Idle:3,Walk:2,Run:1,Float:3,Hop:1,Wave:2,Talk:1.5})[c.act]:clips[c.act]}
 const storeKey='scribble.anim.lab.v1',duration=()=>knifeMode?2:clipSeconds(C),count=()=>Math.round(duration()*24),ride=()=>['Skateboard','Scooter','Bicycle'].includes(C.act)
 function say(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('notice').hidden=true,3400)}
@@ -662,7 +704,7 @@ try{
 function bank(){
  return motions[C.act]??={base:{},players:{}}
 }
-function factory(){return {...defaults,fps:C.act==='Run'||saucerClip(C)?24:8}}
+function factory(c=C){return {...defaults,fps:c.act==='Run'||saucerClip(c)||courtClip(c)?24:8}}
 function common(){return {...factory(),...bank().base}}
 function custom(who=motionId()){
  const players=bank().players
@@ -743,7 +785,7 @@ function sync(){
  Array.from($('directions').children).forEach((el,i)=>el.disabled=ride()&&![2,6].includes(i))
  $('actions').querySelectorAll('button').forEach(el=>el.classList.toggle('on',C.act===el.textContent))
 
- $('stride').disabled=!['Run','Walk'].includes(C.act)||(!shared&&C.who===1);$('feetPanel').hidden=layered||$('stride').disabled
+ $('stride').disabled=!['Run','Walk'].includes(C.act)||(!shared&&C.who===1);$('feetPanel').hidden=layered&&!courtClip(C)||$('stride').disabled
  let running=C.act==='Run'
  $('phases').hidden=saucerClip(C)||!running&&C.act!=='Walk'
  let poses=['Contact','Down','Drive','Pass','Push','Air']

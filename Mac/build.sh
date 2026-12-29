@@ -15,6 +15,7 @@ node Mac/check-cast.cjs
 node Mac/check-character-preview.cjs
 node Mac/check-classic-motion.cjs
 node Mac/check-ufo-motion.cjs
+node Mac/check-court-motion.cjs
 node Mac/check-library-fit.cjs
 node Mac/check-parts-save.cjs
 node Mac/check-placement.cjs

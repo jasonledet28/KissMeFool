@@ -42,3 +42,37 @@ Use the [r18 reference](../Mac/Original-Likes/r18.png) from the 2.18.528 archive
 | 10. Movement | Pass | Compared 12 strip samples in each of seven actions and eight directions to the placed-actor renderer. Of 672 frames, 11 had small opacity differences of at most 9/255 on at most 11 pixels per frame. Mountain and Ghost joint tests passed for 576 frames. |
 | 11. Interaction | Untested in scene | Talk was checked in the editor. Approaching and leaving an actor in play remains untested. |
 | 12. Gameplay | Untested in scene | The packaged placed-actor renderer was checked in isolation. Scripted street residents and a live conversation at shoe height were outside this test. |
+
+### Alien scene follow-up
+
+A disposable World Editor scene with the saved Alien rig passed Run and Talk in all eight camera directions. The near prompt and conversation opened and closed. A placed actor keeps the assigned animation during a conversation. Selecting Talk explicitly previews the speech animation. Automatic changes from Run to Talk and scripted residents were outside this check.
+
+## Court lineup review, 2.18.591
+
+Review scope covers Idle, Walk, Run, Wave and Talk in Front, ¾ R, Right, Rear R, Back, Rear L, Left and ¾ L. These are candidates for Jason's motion review. The saved rigs and accepted drawings remain intact.
+
+Use [Jo](../Mac/Original-Likes/hoops.png) from 2.18.520 and the [later Jo drawing](../Mac/Original-Likes/History/hoops-7f8bbc38c971.png), plus [Pip](../Mac/Original-Likes/pip.png), [Nico](../Mac/Original-Likes/nico.png) and [Ace](../Mac/Original-Likes/ace.png) from 2.18.519. Match the current Cast Review sheets under the same IDs. Keep the shoulder, eye and neck decisions in F636, F690, F718 and F734. Use Mountain Guy and Ghost for timing, joint continuity and weight per F770.
+
+| Check | Jo · hoops | Pip · pip | Nico · nico | Ace · ace |
+|---|---|---|---|---|
+| 1. Identity and scale | Pass, upright with hand at hip | Pass, shortest and springy | Pass, low defensive stance | Pass, long neck and folded arms |
+| 2. Parts | Pass, saved hand stays on hip at rest | Pass, shared palms and shoes | Pass, stance keeps both shoe anchors | Pass, saved front Walk order wins |
+| 3. Ink and color | Pass, yellow 21 | Pass, mint 8 | Pass, coral 12 | Pass, lavender 33 |
+| 4. Face and headwear | Pass, band and eyes track nod | Pass, front blink and side band | Pass, Talk mouth follows tilted head | Pass, profile face stays aligned |
+| 5. Clothing and shoulders | Pass, hip opens into stride | Pass, swinging shoulder in profile | Pass, lean clears shorts | Pass, arms unfold across jersey |
+| 6. Hands | Pass, raised palm clears hair | Pass, front swing stays visible | Pass, low wrist reaches Wave | Fix verified, no wrist jump on Wave recovery |
+| 7. Prop contact | N/A, empty hands | N/A, empty hands | N/A, empty hands | N/A, empty hands |
+| 8. Legs and support | Pass, profile knee drive | Pass, shorter stride and lift | Pass, bent knees and planted Idle | Pass, long reach and tucked heel |
+| 9. Turns and depth | Pass, forearms visible in Front | Pass, mirrored Left swing | Pass, both rear diagonals | Fix verified, rear diagonals show the near arm during travel and keep folded hands behind 33 in Wave |
+| 10. Movement | Pass, five loops in eight views | Pass, five loops in eight views | Pass, five loops in eight views | Pass, five loops in eight views |
+| 11. Interaction | Pass, Talk preview and near prompt | Pass, Talk preview and near prompt | Pass, Talk preview and near prompt | Pass, bubble and Done clicked |
+| 12. Gameplay | Pass, five actions in eight views | Pass, five actions in eight views | Pass, five actions in eight views | Pass, five actions in eight views |
+
+### Reproducing the checks
+
+- Run `node Mac/check-court-motion.cjs` after generating the library. The build checks 6,144 samples in 160 clips at the default 24 fps. It exercises loop seams, ankle attachment, support, wrist travel, layer order, custom art and local offsets. Mountain and Ghost still matched the 576 startup samples. Alien passed the separate 1,200-sample check.
+- The independent motion review inspected 352 rendered frames. A separate comparison using the saved rigs matched all 6,144 sets of drawing commands in packaged Parts and the placed-actor renderer, including layer order. The offline comparison matched Animate at the same sample points.
+- A disposable scene used the packaged game with the saved rigs. The test drove the eight headings, checked advancing frames and opened and closed conversations at shoe height. Run passed in 2.18.589. Walk, Talk, Wave and Idle ran in 2.18.590. Ace's near arm needs to pass in front of the shirt during travel, but his folded wrist must stay behind the back of the jersey during Wave. Retested that action in all eight views using the 2.18.591 correction. The build now checks both depth rules.
+- In the standalone app, tested selection during playback from both entry points, a paused frame handoff, Ace's front Walk override in Parts, keyboard stepping and resumed playback. Compared the five saved rigs before and after.
+- In an isolated browser, the export functions produced 160 twelve-frame Parts strips and 40 Animate sheets for Front and Right. All 3,456 PNG cells had artwork and clear margins. Retested the eight strips and eight full sheets for Ace's corrected Wave. The native macOS save dialog was outside this test.
+- Placed actors keep their assigned action during dialogue. The tests drove explicit headings and actions. Free-roaming transitions and the scripted H.O.R.S.E. dribble and shot sequences remain untested. The latter still use separate artwork.
