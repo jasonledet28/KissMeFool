@@ -165,7 +165,12 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  if(f)arm(near)
  if(alien){
   add('rim','rim','saucer',0,-82,a.rim)
-  for(const s of [-1,1]){const at=parts.findIndex(l=>l.id==='hand_'+name(s));parts.push(...parts.splice(at,1))}
+  // In a rear three-quarter view the far wrist is tucked behind the
+  // torso. Keep that hand with its arm and bring only the near grip forward.
+  for(const s of v===3?[near]:[-1,1]){
+   const at=parts.findIndex(l=>l.id==='hand_'+name(s))
+   parts.push(...parts.splice(at,1))
+  }
  }
  const [eyeIds,mouthIds=[],marks=[]]=(talk?speaking:neutral)[i]
  function feature(kind){

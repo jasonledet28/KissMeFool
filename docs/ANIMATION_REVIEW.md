@@ -23,3 +23,22 @@ Run `node Mac/check-classic-motion.cjs` after generating the ink library. It als
 In a disposable copy, offset a shoe, move the body, change an eye and reorder a layer. Confirm these edits survive playback and a Parts → Animate → Parts round trip. Keep the original comparison unchanged. Check the actual standalone app and note which gameplay or export paths were observed separately.
 
 Report the build, character, reference, actions, directions, clips watched, automated results, regressions and any unverified paths. If a performance loses an approved detail or an action disappears, keep the previous performance available and flag the difference before calling it ready.
+
+## Alien motion review, 2.18.588
+
+Use the [r18 reference](../Mac/Original-Likes/r18.png) from the 2.18.528 archive and the saved eight-view Alien rig for this pass. The later direction in F771 preserves the fitted poses. The target is a hovering pilot whose free hand can wave while the opposite grip and dangling shoes follow the saucer.
+
+| Check | Result | Evidence or remaining check |
+|---|---|---|
+| 1. Identity and scale | Pass in editor | The antennae, pointed head and saucer read at small and enlarged sizes. Relative heights in the street remain untested. |
+| 2. Parts | Pass | The linked hand retained its wrist and local fit after a real thumb edit in Sketch. Undo restored the original drawing and cast. |
+| 3. Ink | Pass with observation | The sleeve seam remains teal. At 3× a fine line is still visible at the stock front armpit. It was absent on the saved rig. |
+| 4. Face | Pass | The front and profile eyes blink around their saved centers during Idle and Float. Talk retains its mouth drawing. |
+| 5. Clothing | Fixed | Checked the elbow under the cuff at both ends of the front and back Wave on the stock and saved rigs. |
+| 6. Hands | Pass | The near wrist bends during Wave. Only the visible grip draws in profile. |
+| 7. Prop | Pass | The resting hand tracks the rim during hover and travel. The far grip stays behind the torso in both rear diagonals. |
+| 8. Legs | Fixed | Both shoes trail below the saucer during Run. The legs stay behind the hull. Ground contact does not apply to this hover. |
+| 9. Turns | Pass for individual views | Checked all eight directions. Automatic turns in a live street remain untested. |
+| 10. Movement | Pass | Compared 12 strip samples in each of seven actions and eight directions to the placed-actor renderer. Of 672 frames, 11 had small opacity differences of at most 9/255 on at most 11 pixels per frame. Mountain and Ghost joint tests passed for 576 frames. |
+| 11. Interaction | Untested in scene | Talk was checked in the editor. Approaching and leaving an actor in play remains untested. |
+| 12. Gameplay | Untested in scene | The packaged placed-actor renderer was checked in isolation. Scripted street residents and a live conversation at shoe height were outside this test. |

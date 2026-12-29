@@ -129,3 +129,63 @@ for(const [dir,key] of viewKeys.entries())for(const act of ['Rest','Idle','Walk'
  }
 }
 console.log('Fitted view inheritance, Wave overrides, profile visibility and all flight loops passed.')
+
+// The profile shoes already point 39 degrees down in their drawings.
+// The ankle should trail the saucer without rotating a toe past vertical.
+for(const [dir,key] of viewKeys.entries()){
+ const run=poseLayers(fitted[key],'Run'),setup=frame('Run',null,dir,run)
+ for(let i=0;i<steps;i++){
+  const m=frame('Run',i/steps,dir,run)
+  for(const shoe of run.filter(l=>l.kind==='foot')){
+   const delta=angle(setup.get(shoe).inverse().multiply(m.get(shoe)))
+   assert(Math.abs(delta)<28*Math.PI/180,key+' over-rotated '+shoe.id)
+  }
+ }
+ for(const act of ['Idle','Float']){
+  const ls=poseLayers(fitted[key],act),head=ls.find(l=>l.id==='head')
+  const eyeFrame=(m,l)=>m.get(head).inverse().multiply(m.get(l)).translate(l.x,l.y)
+  const open=frame(act,0,dir,ls),blink=frame(act,.69,dir,ls)
+  for(const eye of ls.filter(l=>l.kind==='eyes')){
+   const a=eyeFrame(open,eye),b=eyeFrame(blink,eye)
+   close(a.e,b.e,key+' eye x');close(a.f,b.f,key+' eye y')
+   close(Math.hypot(b.c,b.d),.09*Math.hypot(a.c,a.d),key+' blink')
+  }
+ }
+ const wave=poseLayers(fitted[key],'Wave'),m=frame('Wave',.42,dir,wave)
+ const neutral=frame('Wave',0,dir,wave)
+ const wrists=m.sequence.filter(l=>l.kind==='hand'&&!l.hide)
+ const waving=wrists.filter(l=>{
+  const elbow=wave.find(a=>a.id===l.parent)
+  const rel=f=>f.get(elbow).inverse().multiply(f.get(l))
+  return Math.abs(angle(rel(m))-angle(rel(neutral)))>.05
+ })
+ assert.equal(waving.length,1,key+' expected one articulating wrist')
+}
+// Preserve the order of deliberately layered art under the hull while
+// tucking only the portions of the legs that would overlap the saucer.
+for(const act of ['Walk','Wave']){
+ const ls=poseLayers(fitted.back,act)
+ const under=ls.find(l=>l.kind==='hand')
+ under.order={[act]:-1}
+ const order=frame(act,.5,4,ls).sequence
+ assert.equal(order[0],under,act+' lost the hand order behind the hull')
+}
+console.log('Checked UFO shoe angles, blink registration, waving wrists and rear layer order.')
+
+// The far hand must stay attached to the far arm behind the torso in the
+// stock rear diagonals. Promote the near hand so the wave clears the rim.
+// A deliberately reordered far hand in a custom pose remains editable.
+for(const dir of [3,5]){
+ const key=viewKeys[dir],ls=structuredClone(views[key])
+ const near=ls.find(l=>l.id===(dir===3?'hand_left':'hand_right'))
+ const far=ls.find(l=>l.kind==='hand'&&l!==near)
+ const check=order=>{
+  const index=id=>order.findIndex(l=>l.id===id)
+  assert(index(far.parent)<index(far.id)&&index(far.id)<index('body'),key+' detached far grip')
+  assert(index(near.id)>index('rim'),key+' obscured near grip')
+ }
+ check(ls)
+ for(const act of ['Idle','Run','Wave','Talk'])check(frame(act,.42,dir,ls).sequence)
+ far.order={Wave:ls.length}
+ assert.equal(frame('Wave',.42,dir,ls).sequence.at(-1),far,key+' lost custom hand order')
+}

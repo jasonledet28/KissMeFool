@@ -23,6 +23,48 @@ function placement(fit){
  const m=group.transform.baseVal.consolidate()?.matrix
  return m?new DOMMatrix([m.a,m.b,m.c,m.d,m.e,m.f]):new DOMMatrix()
 }
+// A Sketch round-trip can move paint to a group, bake the matrix into the
+// path and change the case of a hex color. Match ink on the actual shapes.
+function fitPaint(svg,original,destination){
+ const parse=text=>new DOMParser().parseFromString(text,'image/svg+xml').documentElement
+ const shapes=root=>Array.from(root.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect'))
+ const root=parse(svg),edited=shapes(root),source=shapes(parse(original)),target=shapes(parse(destination))
+ if(root.querySelector('style')||source.length!==target.length)return svg
+ const paint=(node,key)=>{
+  for(let n=node;n;n=n.parentElement){
+   const v=n.style?.getPropertyValue(key)||n.getAttribute(key)
+   if(v&&v!=='inherit')return v.toLowerCase()
+  }
+ }
+ const scale=node=>{
+  let s=1
+  for(let n=node;n;n=n.parentElement){
+   const list=n.transform?.baseVal
+   for(let i=0;i<list?.numberOfItems;i++){
+    const t=list.getItem(i).matrix
+    s*=Math.sqrt(Math.abs(t.a*t.d-t.b*t.c))
+   }
+  }
+  return s
+ }
+ const used=new Set()
+ for(const shape of edited){
+  const ink=paint(shape,'stroke'),width=paint(shape,'stroke-width')
+  if(!ink||ink==='none'||!(Number(width)>0))continue
+  const weight=Number(width)*scale(shape)
+  // A newly drawn path or a deliberate change in line weight is the artist's.
+  const i=source.findIndex((s,j)=>!used.has(j)&&Math.abs(Number(paint(s,'stroke-width'))*scale(s)-weight)<.01)
+  if(i<0)continue
+  used.add(i)
+  for(const key of ['stroke-width','stroke','fill']){
+   const a=paint(source[i],key),b=paint(target[i],key)
+   if(!a||!b||a===b)continue
+   if(key==='stroke-width')shape.setAttribute(key,String(Number(width)*Number(b)/Number(a)))
+   else if(paint(shape,key)===a)shape.setAttribute(key,b)
+  }
+ }
+ return new XMLSerializer().serializeToString(root)
+}
 function fitMaster(id,k,svg){
  const {frame,key}=masterRecord(id)
  if(k===key)return svg
@@ -52,20 +94,49 @@ function fitMaster(id,k,svg){
    let i=0
    svg=svg.replace(/(<path\b[^>]*?\sd=")[^"]+"/g,(_,tag)=>tag+target[i++%target.length]+'"')
   }
+  else if(lines.length){
+   // Sketch bakes a straight limb into artboard coordinates. Recover the
+   // original local joint only if every anchor still coincides. Otherwise
+   // leave the edited geometry intact and map it along the limb as a whole.
+   const root=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement
+   const inv=placement({start:from.start}).inverse()
+   const paths=Array.from(root.querySelectorAll('path'))
+   const replacement=paths.map((path,i)=>{
+    const a=points(path.getAttribute('d')),b=points(original[i%original.length])
+    if(!a.length||a.length!==b.length)return
+    let m=new DOMMatrix()
+    for(let n=path;n;n=n.parentElement){
+     const list=n.transform?.baseVal
+     for(let j=(list?.numberOfItems||0)-1;j>=0;j--){
+      const t=list.getItem(j).matrix
+      m=new DOMMatrix([t.a,t.b,t.c,t.d,t.e,t.f]).multiply(m)
+     }
+    }
+    const local=inv.multiply(m)
+    for(let j=0;j<a.length;j+=2){
+     const p=local.transformPoint({x:a[j],y:a[j+1]})
+     if(Math.hypot(p.x-b[j],p.y-b[j+1])>.01)return
+    }
+    const toArt=local.inverse(),dest=points(target[i%target.length])
+    let d=''
+    for(let j=0;j<dest.length;j+=2){
+     const p=toArt.transformPoint({x:dest[j],y:dest[j+1]})
+     d+=(j?'L':'M')+p.x+' '+p.y
+    }
+    return d
+   })
+   if(paths.length&&replacement.every(Boolean)){
+    paths.forEach((path,i)=>path.setAttribute('d',replacement[i]))
+    svg=new XMLSerializer().serializeToString(root)
+    useJoints=true
+   }
+  }
  }
  // A shared outline may have several ink weights. Carry through an
  // untouched stroke or fill while propagating actual user paint edits.
- if(from.details&&to.details){
+ if(from.details&&to.details&&from.details.some((v,i)=>v!==to.details[i])&&!from.projection){
   const dict=frame==='talk'?window.partTalkVectors:window.partVectors
-  const paints=text=>[...text.matchAll(/(fill|stroke|stroke-width)="([^"]+)"/g)]
-  const src=paints(dict[key]),dest=paints(dict[k]),edited=paints(svg)
-  if(src.length===dest.length&&src.length===edited.length&&src.every((a,i)=>a[1]===edited[i][1]&&a[1]===dest[i][1])){
-   let index=0
-   svg=svg.replace(/(fill|stroke|stroke-width)="([^"]+)"/g,(tag,name,v)=>{
-    const i=index++
-    return v===src[i][2]?dest[i][0]:tag
-   })
-  }
+  svg=fitPaint(svg,dict[key],dict[k])
  }
  const outer=f=>placement(useJoints?{start:f.start}:{...f,placement:f.projection||f.placement})
  const m=outer(to).multiply(outer(from).inverse())
@@ -87,14 +158,71 @@ function fittedVector(k,talk){
  const id=masterId(k,talk),edit=S.masters?.[id]
  return edit?fitMaster(id,k,edit.svg):source?.svg||(talk?window.partTalkVectors:window.partVectors)?.[k]
 }
+// Shared artboards stay registered to the original crop. Allow drawing past
+// the old contour in Sketch without recentering the wrist on the new bounds.
+function editMargin(w,h){return Math.max(8,Math.ceil(Math.max(w,h)/3))}
+function offsetArtwork(root,dx,dy){
+ const g=root.ownerDocument.createElementNS(root.namespaceURI,'g')
+ g.setAttribute('transform','translate('+dx+' '+dy+')')
+ while(root.firstChild)g.appendChild(root.firstChild)
+ root.appendChild(g)
+}
+function sketchFrame(root){
+ const [w,h]=dimensions(root),p=editMargin(w,h),{x,y}=root.viewBox.baseVal
+ offsetArtwork(root,p-x,p-y)
+ root.setAttribute('width',w+2*p);root.setAttribute('height',h+2*p)
+ root.setAttribute('viewBox','0 0 '+(w+2*p)+' '+(h+2*p))
+}
+function restoreFrame(root,W,H){
+ const [w,h]=dimensions(root),{x,y}=root.viewBox.baseVal,p=editMargin(W,H)
+ if(w===W+2*p&&h===H+2*p){
+  offsetArtwork(root,-p-x,-p-y)
+  root.setAttribute('viewBox','0 0 '+W+' '+H)
+ }else if(w!==W||h!==H){
+  throw Error('Keep the whole graphic at its original size. No artwork changed.')
+ }
+}
+// Rasterize with bleed, then retain only the extra pixels that carry ink.
+// Store the offset separately so rig dimensions and joint positions never change.
+async function renderFit(svg){
+ const root=cleanVector(svg),w=Number(root.getAttribute('width')),h=Number(root.getAttribute('height'))
+ const {x,y,width,height}=root.viewBox.baseVal
+ const p=editMargin(w,h),W=w+2*p,H=h+2*p
+ if(W>4096||H>4096)throw Error('Shared artwork is too large.')
+ root.setAttribute('width',W);root.setAttribute('height',H)
+ root.setAttribute('viewBox',[x-p*width/w,y-p*height/h,W*width/w,H*height/h].join(' '))
+ const image=new Image(),url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'}))
+ try{
+  image.src=url;await image.decode()
+  const canvas=document.createElement('canvas')
+  canvas.width=W;canvas.height=H
+  const c=canvas.getContext('2d')
+  c.drawImage(image,0,0)
+  const data=c.getImageData(0,0,W,H),pixels=data.data
+  let left=p,top=p,right=p+w,bottom=p+h
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   if(x>=p&&x<p+w&&y>=p&&y<p+h)continue
+   if(!pixels[(y*W+x)*4+3])continue
+   left=Math.min(left,x);right=Math.max(right,x+1)
+   top=Math.min(top,y);bottom=Math.max(bottom,y+1)
+  }
+  if(!left||!top||right===W||bottom===H)throw Error('Artwork touches the edge of a linked frame. Leave space around the graphic.')
+  canvas.width=right-left;canvas.height=bottom-top
+  c.putImageData(data,-left,-top)
+  const bleed=canvas.width!==w||canvas.height!==h?{x:p-left,y:p-top,w,h,pw:canvas.width,ph:canvas.height}:undefined
+  return {url:canvas.toDataURL(),bleed}
+ }finally{URL.revokeObjectURL(url)}
+}
 async function prepareMaster(id,svg){
- const {frame}=masterRecord(id),urls={}
+ const {frame}=masterRecord(id),urls={},bleeds={}
  const keys=Object.keys(window.rigFits[frame]).filter(k=>registered(id,frame,k))
  for(let i=0;i<keys.length;i+=8)await Promise.all(keys.slice(i,i+8).map(async k=>{
   const drawing=fitMaster(id,k,svg)
-  urls[k]=await readArt(new Blob([drawing],{type:'image/svg+xml'}))
+  const {url,bleed}=await renderFit(drawing)
+  urls[k]=url
+  if(bleed)bleeds[k]=bleed
  }))
- return {svg,urls}
+ return {svg,urls,bleeds}
 }
 async function restoreMasters(data){
  const masters={}
@@ -167,8 +295,9 @@ async function replaceVector(target,text,token){
  const root=cleanVector(text),[w,h]=dimensions(root)
  if(!root.querySelector('path,rect,circle,ellipse,polygon,polyline,line,text,use'))throw Error('Blank SVG. Copy the whole graphic in Sketch. No artwork changed.')
  const original=new Image();original.src=target.source.url;await original.decode()
- const W=original.naturalWidth,H=original.naturalHeight
- if(Math.abs(w/h/(W/H)-1)>.005)throw Error('Artboard proportions changed. Restore the original artboard to keep alignment.')
+ const W=target.source.bleed?.w??original.naturalWidth,H=target.source.bleed?.h??original.naturalHeight
+ if(target.shared)restoreFrame(root,W,H)
+ else if(Math.abs(w/h/(W/H)-1)>.005)throw Error('Artboard proportions changed. Restore the original artboard to keep alignment.')
  root.setAttribute('width',W);root.setAttribute('height',H)
  const svg=new XMLSerializer().serializeToString(root)
  if(target.shared&&svg===new XMLSerializer().serializeToString(cleanVector(target.svg)))return msg('Master unchanged.')
@@ -190,7 +319,7 @@ async function replaceVector(target,text,token){
  // Preserve editable paths for both expressions when the copy gets a new key.
  art.svg=fittedVector(current.a.k,false)
  if(art.talk)art.talk={...art.talk,svg:fittedVector(current.a.k,true)}
- Object.assign(target.talk?art.talk:art,{url,svg})
+ Object.assign(target.talk?art.talk:art,{url,svg,bleed:undefined})
  delete art.master;if(art.talk)delete art.talk.master
  edit(()=>{S.custom[k]=art;current.a.k=k})
  const session=partSessions.get(current.key)
@@ -213,6 +342,7 @@ function openPart(editor){
   // Sketch can drop line styling inherited from the outer SVG. Keep editable
   // centerlines and materialize the nearest declared value on each shape.
   if(editor==='Sketch'&&!root.querySelector('style')){
+   if(shared)sketchFrame(root)
    simplifySketchGroups(root)
    for(const shape of root.querySelectorAll('path,line,polyline,polygon,rect,ellipse,circle')){
     for(const key of ['stroke-linecap','stroke-linejoin']){

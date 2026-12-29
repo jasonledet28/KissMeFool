@@ -64,7 +64,8 @@ Search **Matching** in the intended angle and action before making a drawing. In
 
 ## Import and pose
 
-- **Sketch without saving files** — Choose the SVG scope, click **Edit in Sketch**, then edit the drawing. Select the whole graphic in the Sketch layer list and choose **Edit → Copy SVG Code**. Back in Character Parts, keep the same part and scope selected and use **Paste SVG** or ⌘V. Undo reverts the change across linked rigs. Empty drawings and mismatched artboard proportions are rejected.
+- **Sketch without saving files** — Choose the SVG scope, click **Edit in Sketch**, then edit the drawing. Select the whole **Graphic** in the Sketch layer list and choose **Edit → Copy SVG Code**. Back in Character Parts, keep the same part and scope selected and use **Paste SVG** or ⌘V. Undo in Character Parts reverts the change across linked rigs.
+- **Keep the frame intact.** Shared stock drawings open with a transparent margin in Sketch. You can extend a finger past its old outline. Leave some clear space at the outer edge and keep the wrist where it was. Cropping the graphic, resizing it or copying just the path loses the original placement. If the app rejects an edit, copy the whole graphic again at its original size.
 - **Shared master** is the default for stock SVGs. Hover over the linked character count to see who uses this drawing. Illustrator, Sketch, Reload SVG and Import SVG use the selected scope. Each rig keeps its own fit, pivot and order. Talk uses its own master when alternate art exists. The same picker label can contain several distinct drawings.
 - Choose **This pose only** before opening the SVG to detach one pose and view. **This base layer** affects the base and poses inheriting it. Private imports stay independent. Save project keeps the editable masters. A single character export is a snapshot.
 - Use transparent SVG artwork with a stable artboard. Keep editable paths and avoid linked images. For Illustrator, choose the part, pose and view, edit the working copy, save without resizing, then use **Reload SVG** on the same target. A PNG remains a bitmap.
@@ -72,6 +73,12 @@ Search **Matching** in the intended angle and action before making a drawing. In
 - Select **Stand**, **Idle**, **Walk**, **Run**, **Float**, **Hop**, **Wave** or **Talk** for a local override. Keep the view visible while editing. A Stand hand on a hip can be hidden in profile without changing the front or Walk.
 - Use **Swap selected** for a different drawing on the same joint. Use **Add layer** for a new part. Set its attachment, pivot and stack. Make additions in the pose that needs them. Promote to Base only when intentional.
 - Reset just the part or pose when possible. Resetting the Base Rig can remove overrides for that view. Updating shared artwork affects multiple uses and requires a separate decision.
+
+## Check shared artwork changes
+
+- After generating the stock library, run `node Mac/check-shared-registration.cjs` from the Laces checkout on macOS. Check both orientations and the base and talking drawings for hands, sleeves, legs, shoes, eyes and mouths.
+- For the browser checks, run `node Mac/check-shared-registration.cjs --html /tmp/scribble-registration.html` with an unused output filename. Open the local page and check for zero errors. It exercises different pen widths, flattened paths and the Sketch margin.
+- In the standalone app, test a real outline edit on a shared hand. Compare the wrist, pivot, scale, position and linked count before and after. Confirm that the extended finger stays visible in Parts and Animate. Undo and check the original artwork and saved poses after reopening.
 
 ## Before shipping a character
 
