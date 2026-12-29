@@ -15,7 +15,11 @@ const castIndex={'Broccoli · Ink':{label:'Broccoli',castId:'r27'},'Graffiti Kid
 castIndex['Ghost · Ink']={label:'Ghost',castId:'ghost'}
 castIndex['Ghost Mouse · Ink']={label:'Ghost Mouse',castId:'r62',family:'mice'}
 class El{
- constructor(tag){this.tag=tag;this.children=[];this.value='';this.dataset={};this.disabled=this.open=this.hidden=false;this.text='';this.classList={toggle:()=>{}}}
+ constructor(tag){
+  this.tag=tag;this.children=[];this.value='';this.dataset={};this.disabled=this.open=this.hidden=false;this.text=''
+  const classes=new Set()
+  this.classList={toggle:(k,on)=>on?classes.add(k):classes.delete(k),contains:k=>classes.has(k)}
+ }
  append(...els){this.children.push(...els)}
  prepend(...els){this.children.unshift(...els)}
  setAttribute(k,v){this[k]=v}
@@ -355,6 +359,7 @@ async function reviewFilter(){
  assert.equal(el('Clip').value,'r27|Run|front')
  press('Votes',1)
  assert(!el('Clip')._html.includes('Run · Front'))
+ assert(el('Views').children[0].classList.contains('liked'),'Accepted view keeps its check after leaving the queue')
  change('Group','Story');await pause()
  press('Votes',2)
  assert.match(el('Group')._html,/In review · 2/)
@@ -375,6 +380,42 @@ async function reviewFilter(){
  assert(el('Queue').hidden)
  assert.equal(r.rounds.length,2)
  console.log('pass: In review filters latest changes, drafts and Revise, preserves pins, wraps, resumes and clears on approval')
+}
+
+async function thumbnailVotes(){
+ const r=app(),{el,press,change}=r
+ await r.open()
+ function marker(tile,liked,dot){
+  assert.equal(tile.classList.contains('liked'),liked,tile.dataset.key+' check')
+  assert.equal(tile.classList.contains('marked'),dot,tile.dataset.key+' dot')
+  assert.equal(tile['aria-label'],tile.textContent+(liked?' · Liked':''))
+ }
+ const right=()=>el('Views').children[2]
+ marker(right(),false,false)
+ press('Votes',1)
+ marker(right(),true,false)
+ marker(el('Views').children[0],false,false)
+ change('Note','Look here')
+ marker(right(),true,false)
+ press('Votes',2)
+ marker(right(),false,true)
+ press('Votes',1)
+ press('Votes',1)
+ marker(right(),false,true)
+ change('Note','')
+ marker(right(),false,false)
+ press('Votes',1)
+ press('Modes',1);await pause()
+ marker(el('Stage').children[2],true,false)
+ press('Modes',2);await pause()
+ for(const cell of el('Stage').children)marker(cell,cell.dataset.key==='r27|Run|side',false)
+ press('Modes',3);await pause()
+ marker(right(),true,false)
+ press('Views',0);await pause()
+ const reopened=r.reload();await reopened.open()
+ marker(reopened.el('Views').children[2],true,false)
+ marker(reopened.el('Views').children[0],false,false)
+ console.log('pass: Like check replaces the dot only on the voted thumbnail across layouts, vote changes and reload')
 }
 
 async function loadReviewParts(){
@@ -493,4 +534,4 @@ async function previewSettings(){
  console.log('pass: per-clip sliders, prior Broccoli settings, preview speeds, pinned frames, all layouts, revision isolation, Ghost Float and reset')
 }
 
-check().then(pins).then(versioncheck).then(reviewFilter).then(loadReviewParts).then(previewSettings).catch(err=>{console.error(err);process.exitCode=1})
+check().then(pins).then(versioncheck).then(reviewFilter).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).catch(err=>{console.error(err);process.exitCode=1})

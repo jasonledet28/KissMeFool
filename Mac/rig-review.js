@@ -324,7 +324,7 @@ const rigReview=(()=>{
   target.append(canvas)
   if(caption){
    const span=document.createElement('span');span.textContent=caption;target.append(span)
-   target.setAttribute('aria-label',caption)
+   target.dataset.caption=caption
    pressed(target,index===dir&&pose===act)
    target.dataset.key=keyFor(row,pose,index)
    target.onclick=()=>change(row,pose,index)
@@ -388,7 +388,13 @@ const rigReview=(()=>{
    const pose=rigActions[+b.dataset.index]
    b.classList.toggle('marked',keys.some(k=>k.startsWith(reviewId(row)+'|'+pose+'|')))
   }
-  for(const b of area.querySelectorAll('.rr-cell[data-key]'))b.classList.toggle('marked',keys.includes(b.dataset.key))
+  // A Like belongs to the exact rig, pose and view, even after it leaves In review.
+  for(const b of area.querySelectorAll('.rr-cell[data-key]')){
+   const {key,caption}=b.dataset,liked=record[key]?.vote==='Like'
+   b.classList.toggle('liked',liked)
+   b.classList.toggle('marked',!liked&&keys.includes(key))
+   b.setAttribute('aria-label',liked?caption+' · Liked':caption)
+  }
   by('Inbox').textContent=all.length?'Notes · '+all.length:'Notes'
  }
  async function refresh(outgoing,pinned=false){

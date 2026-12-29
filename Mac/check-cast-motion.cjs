@@ -258,10 +258,14 @@ function checkCanGrip(m,ls,t,expected,label){
   for(let i=0;i<24;i++){
    const m=api.frame(ls,{part,dir,act},i/24,S),label=key+' '+act+' '+i
    assert.equal(!!m.palmTurn,(talk?[0,1,5,6,7]:wave?[]:[6,7]).includes(dir),label)
-   checkCanGrip(m,ls,i/24,!wave&&[2,3,4,5].includes(dir),label)
+   checkCanGrip(m,ls,i/24,wave?dir===2:[2,3,4,5].includes(dir),label)
    const rank=id=>(m.sequence||api.drawOrder(ls,act)).findIndex(l=>l.id===id)
    if(talk&&[4,5].includes(dir)||wave&&dir===2)
     for(const id of ['arm_right','forearm_right','hand_right'])assert(rank(id)<rank('body'),label+' '+id)
+   if(talk&&dir===7){
+    assert(rank('arm_right')<rank('shoulder_right'),label+' shoulder inside sleeve')
+    assert(rank('shoulder_right')<rank('forearm_right')&&rank('forearm_right')<rank('hand_right'),label+' cuff overlap')
+   }
    if(wave&&dir===7)assert(rank('forearm_right')<rank('shoulder_right'),label)
   }
   if(act==='Hop'&&dir===2){

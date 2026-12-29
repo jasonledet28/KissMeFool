@@ -1761,25 +1761,31 @@ function bipedMotion(view,time,act,motion,project){
      run&&dir===3||talk&&[0,1,5].includes(dir))
    turnPalm(by.get('hand_right'),by.get('forearm_right'))
   const hand=by.get('hand_left'),elbow=by.get('forearm_left')
-  if(hand&&elbow&&original(hand,true)&&amp(hand)&&
-     ((kidWalk||talk||hop)&&[2,3,4,5].includes(dir)||run&&[3,4,5].includes(dir))){
+  // Profile Wave counters the raised carrying arm at the wrist.
+  // Align the drawing to the forearm without rotating the can.
+  const profileWave=wave&&dir===2
+  const counter=profileWave&&hand?.r===-17?17:0
+  if(hand&&elbow&&original(counter?{...hand,r:0}:hand,true)&&amp(hand)&&
+     ((kidWalk||talk||hop)&&[2,3,4,5].includes(dir)||run&&[3,4,5].includes(dir)||profileWave)){
    const can=by.get('prop_left')
    // The stock can is drawn between this forearm and the outside grip.
    const join=can&&!can.hide&&!elbow.hide&&original(can,true)&&original(elbow,true)&&
     hypot(can.x-hand.x,can.y-hand.y)<.001
-   out.fist={id:hand.id,k:hand.k,angle:atan2(hand.y-elbow.y,hand.x-elbow.x)*180/PI,join}
+   out.fist={id:hand.id,k:hand.k,angle:atan2(hand.y-elbow.y,hand.x-elbow.x)*180/PI+counter,join}
   }
   // Only correct the generated stack. Keep custom pose ranks and the
   // original layer array intact for Parts and for other actions.
   const tuck=talk&&(dir===4||dir===5),sleeve=wave&&(dir===2||dir===7)
-  if(kidArm&&(tuck||sleeve)){
-   const expected=tuck?source:[...source.filter(l=>l.id!==free.fore.id&&l.id!==free.hand.id),free.fore,free.hand]
+  // Keep the shoulder inside the shirt as the bent arm crosses the cuff.
+  const over=talk&&dir===7
+  if(kidArm&&(tuck||sleeve||over)){
+   const expected=!sleeve?source:[...source.filter(l=>l.id!==free.fore.id&&l.id!==free.hand.id),free.fore,free.hand]
    const stack=drawOrder(view,act)
    if(stack.length===expected.length&&stack.every((l,i)=>l.id===expected[i].id)){
     const cap=by.get('shoulder_right')
-    const move=tuck?[...arms,cap]:dir===2?[free.fore,free.hand]:[free.fore]
+    const move=tuck?[...arms,cap]:over||dir===2?[free.fore,free.hand]:[free.fore]
     const behind=stack.filter(l=>!move.includes(l))
-    behind.splice(behind.indexOf(tuck?by.get('shorts'):cap),0,...stack.filter(l=>move.includes(l)))
+    behind.splice(behind.indexOf(tuck?by.get('shorts'):cap)+(over?1:0),0,...stack.filter(l=>move.includes(l)))
     out.sequence=behind
     out.kidStack=true
    }
@@ -1971,6 +1977,15 @@ function joinCastActions(from,to,progress){
   out.cuffBlend=mix(amount(from.mats),amount(to.mats))
  }
  out.fist=(w<.5?from:to).mats.fist
+ // The can retains its own rotation as the profile Wave wrist unwinds.
+ if(to.dir===2&&(from.act==='Wave'||to.act==='Wave'||from.mats.waveBlend))out.waveBlend=true
+ if(out.fist&&out.waveBlend){
+  const hand=next.get(out.fist.id),fore=next.get('forearm_left')
+  if(hand&&fore){
+   const elbow=out.get(hand).translate(hand.x,hand.y).inverse().multiply(out.get(fore)).translate(fore.x,fore.y)
+   out.fist={...out.fist,angle:Math.atan2(-elbow.f,-elbow.e)*180/Math.PI}
+  }
+ }
  const coords=s=>s.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
  for(const [l,b] of to.mats.paths){
   const a=from.mats.paths.get(prev.get(l.id))
