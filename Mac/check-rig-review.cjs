@@ -35,7 +35,7 @@ const api=Function('DOMMatrix','Path2D','window','data','images',[
  const layers=()=>ls,asset=k=>rigAsset(S,k),selected=()=>null,$=()=>({value:action})
  const image=(k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),inkSource=im=>im
  return {library,templates,rigViewKeys,rigActions,rigActionsFor,rigClips,clipSeconds,orbitCycles,cycleSeconds,
-  config(part,dir,act){return {...defaults,who:animationTarget(part).who,part,dir,act}},
+  config(part,dir,act){return {...defaults,...rigTuning(part,act,dir),who:animationTarget(part).who,part,dir,act}},
   preload(part){
    for(const k of artworkKeys(Object.values(viewsFor(part)).flat())){
     const item=asset(k)

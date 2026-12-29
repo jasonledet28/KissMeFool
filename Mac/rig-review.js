@@ -19,10 +19,17 @@ const rigReview=(()=>{
  const tuning=[['speed','Speed',20,180],['bounce','Bounce',0,145],['tilt','Tilt',0,145]]
  // Keep preview adjustments independent of Animate and the saved Parts rig.
  // 2.18.612 only stored Broccoli's Run at ¾ L.
+ const revision='Graffiti Kid · Cast revision'
  const previews=Object.create(null)
  for(const [clip,values] of Object.entries(pref.previews??{'r27|Run|¾ L':pref.runPreview})){
+  // Adopt only confirmed values. Later experiments remain local and can
+  // still be reset, even if the artist subsequently edits the same clip.
+  const [id,pose,view]=clip.split('|')
+  const part=id==='artist-revision'?revision:rows.find(r=>r.id===id)?.part
+  const approved=!pref.reviewedMotion&&window.rigTuning?.(part,pose,viewKeys.indexOf(view))
   for(const [key,,min,max] of tuning){
    const value=values?.[key]
+   if(approved?.[key]===value)continue
    if(Number.isInteger(value)&&value>=min&&value<=max)(previews[clip]??={})[key]=value
   }
  }
@@ -36,7 +43,6 @@ const rigReview=(()=>{
  let pendingDrafts={},loadNotice='Loading rig rounds…'
  const requests=new Map(),attaching=new Set()
  const record=reviews.rigReview?.record||{}
- const revision='Graffiti Kid · Cast revision'
  let useRevision=pref.useRevision!==false
  // Round history and Parts arrive independently. Keep the revision's
  // note key while loading, then let the saved library decide availability.
@@ -59,7 +65,7 @@ const rigReview=(()=>{
  }
  const by=name=>get('rr'+name)
  const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
- const persistPrefs=()=>{try{localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews}))}catch{}}
+ const persistPrefs=()=>{try{localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews,reviewedMotion:true}))}catch{}}
  const title=value=>[value.name,label(value.pose),directions[viewKeys.indexOf(value.view)],value.frame?'Frame '+value.frame:''].filter(Boolean).join(' · ')
  const chip=(name,i)=>`<button data-index="${i}">${esc(name)}</button>`
  function markup(){
@@ -199,7 +205,12 @@ const rigReview=(()=>{
   const changed=who!==row,newAct=pose!==act
   const outgoing=!changed&&newAct&&playing&&angle===dir&&frame==null&&act!=='Rest'?solo?.shown:null
   const target=tiles.find(t=>t.c.part===currentPart(who)&&t.c.act===pose&&t.c.dir===angle)
-  if(target)phase=target.phase
+  // While turning in a single moving view, carry the current footfall.
+  // Paused frames and multi-tile reviews retain the selected tile's clock.
+  const turning=playing&&!changed&&!newAct&&angle!==dir&&frame==null&&
+   (layout==='Solo'||layout==='Compare')&&(act==='Walk'||act==='Run')
+  if(target&&turning)target.phase=phase
+  else if(target)phase=target.phase
   else if(changed||newAct&&!sameStride(act,pose))phase=0
   row=who;act=pose;dir=angle
   if(!inGroup(row,group))group='All'
@@ -215,7 +226,7 @@ const rigReview=(()=>{
   const cfg={part,who,dir:index,act:pose}
   const bank=motions[pose],individual=bank?.players
   const prior=part===cast[who]+' · Ink'?individual?.[who]:null
-  const c={...factory(cfg),...bank?.base,...(individual?.[motionId(cfg)]||prior),...cfg}
+  const c={...factory(cfg),...bank?.base,...window.rigTuning?.(part,pose,index),...(individual?.[motionId(cfg)]||prior),...cfg}
   if(pose!=='Rest')Object.assign(c,previews[keyFor(subject,pose,index)])
   const seconds=pose==='Rest'?1:clipSeconds(c)
   return {c,seconds,frames:pose==='Rest'?1:Math.max(1,Math.round(seconds*c.fps))}

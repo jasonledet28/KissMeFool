@@ -40,9 +40,9 @@ class Img extends El{
  constructor(){super('img');this.naturalWidth=160;this.naturalHeight=120}
  decode(){return Promise.resolve()}
 }
-function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,waitingForParts=false,library={}}={}){
+function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,waitingForParts=false,library={}}={}){
  let api,animate,timer=0,held=[],saved=true,events={},sent=[],timers=new Map()
- const painted=[];const window={matchMedia:()=>({matches:false}),characterPose:(c,t)=>{painted.push({c,t});return {sampled:{mats:{paths:new Map()}}}},addEventListener:(e,f)=>events[e]=f,removeEventListener:e=>delete events[e]}
+ const painted=[];const window={rigTuning,matchMedia:()=>({matches:false}),characterPose:(c,t)=>{painted.push({c,t});return {sampled:{mats:{paths:new Map()}}}},addEventListener:(e,f)=>events[e]=f,removeEventListener:e=>delete events[e]}
  const area=new El('div'),els={}
  Object.defineProperty(area,'innerHTML',{set(v){
    for(const [,id] of v.matchAll(/id="(rr\w+)"/g))els[id]=new El(id)
@@ -111,10 +111,40 @@ function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=f
  return {painted,tick:t=>animate(t),api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
    hold:b=>delayed=b,deliver:()=>held.splice(0).forEach(f=>f()),setSave:b=>saved=b,
    finish:ok=>{rounds.at(-1).status=ok?'finished':'failed';reply()},
-   reload:()=>app({disk,prefs,rounds,images}),open:async()=>{api.open();await pause()}}
+   reload:()=>app({disk,prefs,rounds,images,rigTuning}),open:async()=>{api.open();await pause()}}
 }
 
 async function check(){
+ {
+  const key='scribble.rig-review.v1',clip='r27|Run|side'
+  const values={speed:68,bounce:90,tilt:145}
+  const prefs={[key]:JSON.stringify({id:'r27',act:'Run',dir:2,previews:{[clip]:values}})}
+  const rigTuning=(part,act,dir)=>part==='Broccoli · Ink'&&act==='Run'&&dir===2?values:undefined
+  const review=app({prefs,rigTuning})
+  await review.open()
+  assert.equal(+review.el('Tunespeed').value,68)
+  review.change('Tunebounce',12)
+  assert.deepEqual(JSON.parse(prefs[key]).previews[clip],{bounce:12})
+  const again=review.reload()
+  await again.open()
+  assert.equal(+again.el('Tunebounce').value,12)
+  again.press('ResetTune')
+  for(const [k,v] of Object.entries(values))assert.equal(+again.el('Tune'+k).value,v)
+  assert.deepEqual(values,{speed:68,bounce:90,tilt:145})
+  assert.deepEqual(again.disk,initial())
+  // Two rates diverge before the turn. The full-size canvas keeps the
+  // prior stride on the turn and uses the incoming heading's rate after.
+  const run=app({rigTuning,prefs:{[key]:JSON.stringify({id:'r27',act:'Run',dir:2})}})
+  await run.open()
+  run.tick(10);run.tick(90);run.tick(170);run.tick(250)
+  const frame=()=>+run.el('Scrub').value
+  const before=frame()
+  run.press('Views',0);await pause()
+  assert.equal(frame(),before)
+  assert.equal(+run.el('Tunespeed').value,100)
+  run.tick(300);run.tick(380);run.tick(460)
+  assert(frame()>before)
+ }
  {
   const key='scribble.rig-review.v1'
   const preview=app({prefs:{[key]:JSON.stringify({id:'r27',act:'Run',dir:7})}})

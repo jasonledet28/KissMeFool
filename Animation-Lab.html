@@ -734,6 +734,9 @@ function bank(){
 }
 function factory(c=C){return {...defaults,fps:c.act==='Run'||saucerClip(c)||courtClip(c)||castClip(c)||creatorClip(c)?24:8}}
 function common(){return {...factory(),...bank().base}}
+function personalBase(){
+ return {...common(),...window.rigTuning?.(C.part,C.act,C.dir)}
+}
 function custom(who=motionId()){
  const players=bank().players
  // Keep the original motion settings as the starting point for stock rigs.
@@ -741,7 +744,7 @@ function custom(who=motionId()){
  return players[who]??={}
 }
 function resolved(who){
- if(who==null)return {...common(),...custom(),act:C.act,dir:C.dir,who:C.who,part:C.part}
+ if(who==null)return {...personalBase(),...custom(),act:C.act,dir:C.dir,who:C.who,part:C.part}
  return {...common(),...custom(who),act:C.act,dir:C.dir,who}
 }
 function values(){return shared?{...common(),act:C.act,dir:C.dir,who:C.who,part:C.part}:resolved()}
@@ -752,7 +755,7 @@ function commit(){
 }
 function changeField(key,value){
  const target=shared?bank().base:custom()
- const inherited=shared?factory():common()
+ const inherited=shared?factory():personalBase()
  if(value===undefined||value===inherited[key])delete target[key]
  else target[key]=value
  commit()
@@ -765,13 +768,14 @@ function updatePanel(){
  highlight('scope',shared?1:0)
  for(const id of ['one','all'])$(id).setAttribute('aria-pressed',String(shared===(id==='all')))
  const n=Object.keys(target).length
- $('scopeNote').textContent=shared?'Edits save for this action. Individual overrides stay in place.':n?n+' custom '+(n===1?'setting':'settings')+' · ↶ restores the shared value.':'Using shared settings. Changes save for '+animationName()+'.'
+ const tuned=window.rigTuning?.(C.part,C.act,C.dir)
+ $('scopeNote').textContent=shared?'Edits save for this action. Individual overrides stay in place.':tuned?'Reviewed motion · '+angles[C.dir]+'. Changes here apply to this action in every view.':n?n+' custom '+(n===1?'setting':'settings')+' · ↶ restores the shared value.':'Using shared settings. Changes save for '+animationName()+'.'
  $('reset').disabled=!n
- $('reset').title=shared?'Restore original defaults for '+C.act:'Use shared '+C.act+' settings for '+animationName()
+ $('reset').title=shared?'Restore original defaults for '+C.act:(tuned?'Restore reviewed ':'Use shared ')+C.act+' settings for '+animationName()
  for(const key of fields){
   const button=$(key+'Reset')
   button.hidden=!Object.hasOwn(target,key)
-  button.title='Restore '+(shared?'original':'shared')+' '+key+' ('+(shared?factory():common())[key]+')'
+  button.title='Restore '+(shared?'original':tuned?.[key]!=null?'reviewed':'shared')+' '+key+' ('+(shared?factory():personalBase())[key]+')'
   button.setAttribute('aria-label',button.title)
   button.onclick=()=>changeField(key)
   if(key==='fps')continue
@@ -944,7 +948,7 @@ $('remove').onclick=()=>{let name=$('saved').value;if(name&&confirm('Delete '+na
 function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!target.jointed&&!rigClips.includes(c.act))throw Error()}
  if(c.act==='Float'&&(!c.part||!window.animationTarget(c.part).actions.includes('Float')))return say('Float is only available for Ghost and Ghost Mouse.')
  C=c;compareOriginal=false;mode=0;shared=false
- const base=common()
+ const base=personalBase()
  bank().players[motionId()]=Object.fromEntries([...fields,'ink'].filter(k=>c[k]!==base[k]).map(k=>[k,c[k]]))
  action(C.act);commit()}
 $('saved').onchange=e=>{try{if(e.target.value)apply(presets[e.target.value])}catch{say('Character unavailable for this preset.')}}

@@ -136,8 +136,9 @@ for(const part of Object.keys(api.templates)){
  for(const dir of actor.available)for(const act of [...actions,'Float','Hop']){
   actor.reset()
   const n=24*(api.clips[act]||1)
+  const speed=(bundle.byView?.[act]?.[dir]??bundle.settings[act]).speed
   for(const i of [0,Math.floor(n*.42),Math.floor(n*.71)]){
-   const frame=actor.sample(dir,act,i/24)
+   const frame=actor.sample(dir,act,i/24*100/speed)
    assert(frame?.mats.paths,part+' '+act)
    actor.draw(ctx,{get:u=>u},frame)
    const game=ctx.commands
@@ -149,6 +150,32 @@ for(const part of Object.keys(api.templates)){
 }
 console.log('Additional live cast samples matched Parts on '+count+' frames.')
 
+// A turn after a long run must change the rate from that moment, without
+// moving either foot to a different step. Test the serialized settings too.
+{
+ const kid=JSON.parse(JSON.stringify(api.packLiveRig(api.revision)))
+ const broccoli=api.packLiveRig('Broccoli · Ink')
+ const original=api.packLiveRig('Graffiti Kid · Ink')
+ assert.deepEqual(original.byView,{})
+ assert.equal(Object.keys(broccoli.byView.Run).length,8)
+ assert.equal(Object.keys(kid.byView.Run).length,6)
+ assert.equal(Object.keys(kid.byView.Walk).length,3)
+ assert.equal(kid.byView.Run[0],undefined)
+ assert.equal(kid.byView.Run[2].speed,57)
+ assert.equal(kid.byView.Run[2].bounce,78)
+ assert.equal(kid.byView.Run[2].tilt,145)
+ assert.equal(broccoli.byView.Run[6].bounce,50)
+ assert.equal(broccoli.byView.Run[6].tilt,broccoli.settings.Run.tilt)
+ const actor=api.liveActor(api.revision,kid)
+ const t=32.125,n=api.clips.Run*24
+ const phase=t*.57/api.clips.Run%1
+ const snapped=u=>Math.floor((u%1)*n+1e-6)/n
+ assert.equal(actor.sample(2,'Run',t).u,snapped(phase))
+ assert.equal(actor.sample(0,'Run',t).u,snapped(phase))
+ assert.equal(actor.sample(0,'Run',t+.2).u,snapped(phase+.2/api.clips.Run))
+ const next=actor.sample(2,'Walk',t+.2)
+ assert.equal(next.u,Math.floor((phase+.2/api.clips.Run)%1*24+1e-6)/24)
+}
 // Full cycles after the game handoff, including Mountain's cloud orbit
 // and Ghost's cloth and crown. The original Graffiti Kid remains separate.
 const six=['Mountain · Ink','Ghost · Ink',api.revision,'Mrs. Bloom · Ink','Coffee Cop · Ink','Broccoli · Ink']
@@ -180,10 +207,11 @@ for(const part of six){
    continue
   }
   const duration=api.clips[act]||1
-  const n=Math.round(duration*bundle.settings[act].fps)
+  const clip=bundle.byView?.[act]?.[dir]??bundle.settings[act]
+  const n=Math.round(duration*clip.fps)
   const laps=part==='Mountain · Ink'?window.labRig.orbitCycles({who:0,act}):1
   for(let i=0;i<n*laps;i++){
-   const frame=match(live,dir,act,i*duration/n,i/n)
+   const frame=match(live,dir,act,i*duration/n*100/clip.speed,i/n)
    assert.equal(frame.marker,(i%n)/n*Math.round(duration*24))
    if(['Float','Hop'].includes(act))continue
    if(part===six[0]||part===six[1]){

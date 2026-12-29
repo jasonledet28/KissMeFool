@@ -14,24 +14,30 @@ function liveActor(part,bundle){
  const {clips:durations,actionBlendMs,sameStride}=window.labRig
  const clips={Rest:1,Float:1,Hop:1,...durations}
  const poses=new Map()
- let origin=0,key,shown,from,changedAt
- function reset(){origin=0;act=key=shown=from=undefined}
+ let origin=0,key,shown,from,changedAt,motion
+ function reset(){origin=0;act=key=shown=from=motion=undefined}
  function cycle(action,seconds){
   if(action==='Rest')return 0
-  return (seconds-origin)*settings[action].speed/(100*clips[action])
+  return (seconds-origin)*motion.speed/(100*clips[action])
  }
  function sample(dir,wanted,seconds){
+  const nextMotion=wanted==='Rest'?{}:bundle.byView?.[wanted]?.[dir]??settings[wanted]
   if(wanted!==act){
    if(act){
     const phase=sameStride(act,wanted)?cycle(act,seconds)%1:0
-    origin=phase?seconds-phase*clips[wanted]*100/settings[wanted].speed:seconds
+    origin=phase?seconds-phase*clips[wanted]*100/nextMotion.speed:seconds
    }
    act=wanted;from=shown;changedAt=seconds
+  }else if(motion.speed!==nextMotion.speed){
+   // Turning changes cadence from this instant onward. Keep the current
+   // footfall instead of rescaling all the time spent in the old direction.
+   origin=seconds-(seconds-origin)*motion.speed/nextMotion.speed
   }
+  motion=nextMotion
   if(from?.dir!==dir)from=null
   const progress=(seconds-changedAt)*1000/actionBlendMs
   if(progress>=1)from=null
-  const still=act==='Rest',motion=still?{}:settings[act]
+  const still=act==='Rest'
   const n=still?1:Math.max(1,Math.round(clips[act]*motion.fps))
   // Mountain's clouds orbit over multiple strides. Sound markers and
   // the walk/run handoff still follow a single stride.

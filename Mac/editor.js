@@ -1,3 +1,5 @@
+// Animate uses the same directional defaults as the Parts renderer.
+window.rigTuning=rigTuning
 const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
@@ -328,11 +330,17 @@ function packLiveRig(part){
   if(item.elbow)dest[k].elbow=item.elbow
   if(item.talk)dest[k].talk=item.talk
  }
+ const byView={}
  for(const act of ['Idle','Walk','Run','Wave','Talk','Float','Hop']){
-  const c={part,act}
-  settings[act]={...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)]}
+  const c={part,act},personal=motions[act]?.players?.[motionId(c)]
+  const base={...factory(c),...motions[act]?.base}
+  settings[act]={...base,...personal}
+  if(approvedRigMotion[part]?.[act])rigViewKeys.forEach((view,dir)=>{
+   const tuned=rigTuning(part,act,dir)
+   if(tuned)(byView[act]??={})[dir]={...base,...tuned,...personal}
+  })
  }
- return {views,original,motionSource,stock:art,custom,settings}
+ return {views,original,motionSource,stock:art,custom,settings,byView}
 }
 // Both the neighborhood and the disposable group preview resolve the same
 // current Parts project. Leave earlier edits on the artist's Ink rig intact.

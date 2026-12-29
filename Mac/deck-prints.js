@@ -1005,26 +1005,43 @@ const deckPrints=(()=>{
   })
   shine(7,42,.94);shine(-10,67,.68,acid);shine(1,90,.72);tagPrint(2)
  })
- art('Fire Plug','#094678',()=>{
-  const water='#42cdec',iron='#381e34',fire='#f33c27',rust='#a31f31'
-  rays(0,48,18,'#146ba5')
-  for(const s of [0,1])at(0,s?101:-1,1,s?Math.PI:0,()=>{
-   p('M-19 -3H19V35Q11 48 10 52L6 51Q11 38 7 32C5 25 0 29 2 34C-5 32 -2 20 7 24C2 14 -7 19 -8 10Q-11 16 -7 24Q-13 24 -15 19Z',water,.59,C)
-   l('M-4 0C-3 14 14 9 12 29M-1 9Q12 13 10 20',C,.84)
-   for(const [x,y] of [[-5,32],[-10,29],[6,15],[2,40],[-6,6]])o(x,y,1,1.7,C)
+ art('Checkers','#fae6b5',()=>{
+  const board='#167375',red='#f54131',berry='#952132',coal='#191629',gold='#ffcf43'
+  // Tilt the board so the jumping king can follow the open diagonal.
+  at(0,50,1,.53,()=>row(12,i=>row(18,j=>r(i*7-42,j*7-63,7.07,7.07,(i+j)%2?board:C))))
+  function piece(x,y,s,a,king,light){
+   at(x,y,s,a,()=>{
+    const top=light?red:coal,wall=light?berry:'#433c5e',rim=light?gold:C
+    const chip=dy=>at(0,dy,1,0,()=>{
+     p('M-10 0H10V3C10 12 -10 12 -10 3Z',wall,.87,coal)
+     row(17,i=>{
+      const t=i*.178+.14
+      l('M'+(9.47*Math.cos(t))+' '+(6.11*Math.sin(t))+'v2.58',i%2?top:coal,.54)
+     })
+     o(0,0,10,6.58,top,.97,coal)
+     o(0,0,8.35,5.26,null,.52,rim)
+     o(0,0,7.15,4.17,null,.49,wall)
+     l('M-8 -3Q-3 -7 2 -5.8',C,.47)
+    })
+    if(king)chip(4.1)
+    chip(0)
+    if(king){
+     p('M-5 -2L-2 -.4L0 -3L2 -.4L5 -2L3 1.43H-3Z',gold,.38,coal)
+     l('M-3 2.4H3',gold,.67)
+    }else star(0,0,.65,red,.1)
+   })
+  }
+  piece(3,10,.73,.26,false,false)
+  piece(-6,26,.56,.19,false,true)
+  piece(-4,59,.81,.45,false,false)
+  piece(1,41,1.07,-.34,true,true)
+  piece(6,78,.56,.33,false,false)
+  piece(-2,88,.73,.02,true,false)
+  for(const [x,y,s] of [[-7,34,.9],[8,50,.95],[-7,68,.45],[8,84,.66]])shine(x,y,s,gold)
+  for(const [x,y] of [[3,54],[6,53],[9,52]])at(x,y,1,.13,()=>{
+   l('M0 0Q6 11 -3 18',coal,1.64)
+   l('M0 0Q6 11 -3 18',gold,.8)
   })
-  at(0,49,1,-.1,()=>{
-   p('M-7 -8H7V16H-7Z',fire,.96)
-   r(3,-7,3.1,22,rust);row(4,i=>r(-5.6+i*2.55,3,.65,11,rust))
-   p('M-9 -10Q-9 -17 -3 -19V-22H3V-19Q9 -17 9 -10Z',fire,.9)
-   p('M-3 -19V-22H3V-19ZM-10 -10H10V-7H-10ZM-9 14H9V17H-9ZM-11 17H11V21H-11Z',rust,.82)
-   both(()=>p('M7 -6H10V-8H12V6H10V4H7Z',fire,.89))
-   l('M-7 -12Q-6 -16 -2 -17M-8 -9H7M-8 18H9M-5 6V12',C,.62)
-   o(0,-1,6.1,6.1,rust,.78);o(0,-1,4.8,4.8,fire,.59)
-   p('M-3 -1L-1.5 -3.7H1.5L3 -1L1.5 1.7H-1.5Z',Y,.75)
-   row(9,i=>o(4.4+i*.85,4+i*2.98-i*i*.343,.73,1.13,i%2?iron:Y,.44))
-  })
-  shine(-8,28,.6);shine(6,9,.68);shine(-10,76,.56)
  })
  art('Rooftop Radio','#19222d',()=>{
   const etch='#edcfa2'
@@ -1181,25 +1198,55 @@ const deckPrints=(()=>{
    }))
    row(6,i=>shine(9-i%2*18,8+i*15,.52,paper))
   })
-  art('Crosswalk','#f5b338',()=>{
-   const charcoal='#252336',asphalt='#3a3850',mint='#6cfbc1'
-   r(-14,13,28,79,charcoal)
-   row(12,i=>at(0,63+i*3.25,1,-.28,()=>r(-21,0,42,1.65,i%3===0?Y:C)))
-   row(2,i=>r(-3+i*4,9,1.7,17,'#c46a26'))
-   o(0,9,4.4,4.4,charcoal,.6)
-   l('M-1 7H1V11H-1Z',C,.6)
-   at(0,44,1,-.09,()=>{
-    p('M-11 -16H9L12 -12V17L9 20H-10L-12 17V-13Z',asphalt,1)
-    p('M-9 -15H9L11 -13V14L9 16H-9L-11 14V-13Z',Y,1)
-    p('M-8 -13H8V13H-8Z',charcoal,.75)
-    row(10,j=>row(7,i=>o(i*2.15-6.5,j*2.3-10.5,.3,.28,'#606476')))
-    o(1,-8.5,2.15,2.15,mint)
-    p('M-1 -5.6H2.4L4 -2.2L7 -.4L6 1.4L2 -.8L1.3 -2.1L.4 1.7L4.2 5.1L5.7 10.6H2.5L1 6.7L-1 5L-4 10.5H-7L-3 1.6L-2.6 -2.3L-4.5 -1L-5.1 2.3H-7L-6.5 -2.6Z',mint,0)
-    for(const u of [-9.4,9.4])for(const v of [-12,12])o(u,v,.48,.48,charcoal)
-    l('M-7 18H7',C,.36)
+  art('Crosswalk','#24263a',()=>{
+   // Looking down from the corner. A cab waits at the stop bar.
+   const butter='#fff5d7',tar='#18192a',paint='#ffbf23',melon='#fa4141',sea='#14c6ae'
+   row(120,i=>o((17.31*i)%27-13,8+i%84,.12+i%4*.03,.18,'#47485a'))
+   both(()=>{
+    r(.55,0,1,17,paint);r(.55,96,1,5,paint)
+    l('M7 19L13 17M8 23H13M7 26L13 29',paint,.79)
    })
-   both(()=>l('M6 24L10 20M8 26L13 24',C,.9))
-   p('M-6 94L0 85L6 94L0 91Z',Y,.86)
+   p('M-6 5Q0 3 6 5Q8 7 8 22L7 25Q0 27 -7 25L-8 22Q-8 7 -6 5Z',paint,.87,tar)
+   p('M-5 6.6Q0 5.3 5 6.6L4.4 9H-4.4ZM-6 19L-4.7 15H4.7L6 19Q0 20 -6 19Z',tar,.49)
+   l('M-4 18L-2 16M-1 18L1 16','#749cbc',.54)
+   r(-3.5,10.8,7,2.4,butter);row(4,i=>r(i*1.7-3,11.55,.9,.9,tar))
+   both(()=>{
+    p('M5.8 9L6.9 12V16L5.8 14Z',tar,.38)
+    o(8,16.5,1.35,.77,paint,.57)
+    o(5.1,22.7,1.7,1.03,butter,.62)
+    l('M6 7V8',melon,1.52)
+   })
+   l('M-2 24H2',tar,.9)
+   r(-14,27.5,28,1.18,butter)
+   r(-14,74.1,28,1.18,butter)
+   row(6,i=>p('M-15 '+(34.5+i*7.05)+'l30 -4.5v3.95l-30 4.5Z',butter,0))
+   // Tied, mismatched canvas sneakers mid-stride. Keep the toes clear of both trucks.
+   function step(x,y,angle,col){
+    at(x,y,1,angle,()=>{
+     const sole='M-5 -3C-6 -13 5 -14 5 -5L4 5C4 12 -4 12 -4 5Z'
+     at(1,1,1,0,()=>p(sole,tar,1.36,tar))
+     p(sole,butter,1,tar)
+     p('M-4.2 -2L-4.4 -5Q0 -8 4.2 -5L3.2 5C3.1 10 -3.2 10 -3.2 5Z',col,.6,tar)
+     l('M-3.4 -6.5Q0 -8.3 3.4 -6.5',tar,.39)
+     o(0,4.8,2.57,3,tar,.58);o(0,5.25,1.63,1.8,paint)
+     both(()=>o(.56,4.86,.2,.44,tar))
+     l('M-.84 5.52Q0 6.85 .84 5.52',tar,.37)
+     for(const a of [-4,-2.3,-.6])at(0,a,1,0,()=>{
+      both(()=>o(1.88,0,.64,.62,tar))
+      l('M-2 0L2 .26',butter,.82)
+     })
+     const bow='M-2.8 3L0 1C-5 -2 -7 3 -1 1C4 -2 6 3 0 1L4.5 3.4'
+     l(bow,tar,1.44);l(bow,butter,.69)
+    })
+   }
+   step(4.3,41,.18,melon);step(-4.8,59,-.16,sea)
+   for(const [x,y] of [[-8,39],[8,63]])at(x,y,1,0,()=>{
+    l('M-3 0H3M0 -4V4',tar,1.26);shine(0,0,.68,paint)
+   })
+   // The same warning gold marks both ends of the crossing.
+   p('M-15 79H15V86H-15Z',paint,0)
+   row(8,i=>row(2,j=>r(-16+i*4.15+(j?2.08:0),80.3+2.12*j,2.09,2.15,tar)))
+   row(2,i=>at(0,88+i*4.6,1,0,()=>p('M-5 3L0 -1L5 3L0 1.8Z',paint,.62,tar)))
   })
   art('Mirror Ball','#251745',()=>{
    const neon=['#f95c94','#ffbd54','#b482f7','#7656bf','#5bc2de','#a7f9e8']
@@ -1581,29 +1628,59 @@ const deckPrints=(()=>{
   both(()=>l('M7 58L10 56M9 60L12 59',K,.62))
   shine(-9,46,.72,cream);shine(8,33,.67,cream)
  })
- art('Pigeon Nest','#67ccc9',()=>{
-  const bird='#7984a1',neck='#485575',dark='#293047',twig='#be7341'
-  o(3,31,13,13,'#ffdf78')
-  for(const s of [-1,1])at(0,s<0?26:81,1,s<0?0:Math.PI,()=>{
-   for(const v of [-10,-6,0])p('M-16 '+v+'q3-6 6-3q4-8 8-2q6-1 6 5Z','#ffefcf',.47)
+ art('Pigeon Nest','#74daba',()=>{
+  const sky='#5acbc5',paper='#fff5d5',ink='#22203d',dusk='#454772',blue='#979ee6',fir='#0a5750',twig='#be5a30'
+  r(-16,0,32,87,sky)
+  o(4,34,19,19,'#ffd454')
+  p('M-16 27Q-16 21 -11 21Q-9 14 -5 18Q-2 11 4 15Q6 12 9 14Q11 9 16 13V3L-16 1Z',paper,0)
+  // A little canopy framing the crowned parent and the nest.
+  function sprig(x,y,a,s,col){
+   at(x,y,s,a,()=>{
+    p('M0 0C-6 -3 -3 -8 -.5 -11Q5 -5 0 0Z',col,.58,ink)
+    l('M0 0Q.4 -4 0 -7',ink,.46)
+   })
+  }
+  for(const end of [0,1])at(0,end?100:0,1,end?Math.PI:0,()=>{
+   p('M-16 14Q-10 9 -9 14Q-3 12 -4 8Q1 13 6 8Q9 12 16 11V-2H-16Z',fir,.72)
+   both(()=>{
+    sprig(3,3,2.7,.99,'#b3e45f');sprig(11,7,3.54,.93,'#05a071')
+    sprig(13,12,3.04,1.08,fir)
+    for(const [x,y] of [[3.5,10],[1.52,11.5],[3.9,13.2]])o(x,y,1.4,1.42,'#ff6562',.45,ink)
+   })
   })
-  p('M-15 92Q-2 90 2 76L5 67L8 67Q4 81 17 76V80Q3 82 1 102H-5L-1 89L-15 98Z',W,.9)
-  p('M-13 97Q-7 90 -4 96Q-8 103 -13 97M8 81Q14 81 12 88Q6 89 8 81Z',G,.6)
-  p('M-12 66Q1 61 12 65Q11 78 0 78Q-10 78 -12 66Z',twig,.94)
-  p('M-9 62Q-12 56 -7 49Q-2 44 -2 39C-3 28 10 28 10 38Q9 45 8 47Q15 59 7 64Q1 69 -9 62Z',bird,.94)
-  p('M-2 40Q-4 32 2 31Q12 29 10 40L8 46L10 50Q6 54 1 51L-5 48Q-1 45 -2 40Z',neck,.56)
-  l('M-2 46Q3 51 8 47',M,1.2);l('M-2 48Q3 54 9 49',F,.75)
-  o(5.4,37,2.3,2.6,C,.56);o(6,37,1.12,1.29,K);o(6.4,36.6,.36,.4,C)
-  p('M9 39L12 41L9 42.5Z',O,.69)
-  p('M-1 30L-4 24L.6 26L2 22L4.4 26L8 24L7 29Z',Y,.68)
-  p('M1 54C-2 48 -8 52 -12 61Q-4 65 1 60Q4 58 1 54Z','#abb7cc',.71)
-  l('M-5 54L-8 60M-2 55L-5 61',neck,1.5)
-  for(const x of [3,7])o(x,63,2.15,3.38,C,.52)
-  row(5,i=>at(0,66+i*2,1,i%2?.17:-.14,()=>{
-   const a=13-i
-   l('M-'+a+' 0Q0 3 '+a+' 0',dark,1.95);l('M-'+a+' 0Q0 3 '+a+' 0',i%2?O:'#e5b577',1.04)
-  }))
-  for(const [x,y] of [[-6,40],[-9,31],[8,57],[3,10],[-8,83]])shine(x,y,.55,C)
+  p('M-16 85Q-6 81 -7 68L0 70Q5 80 17 72V77Q1 81 3 92Q0 96 -2 92Q1 76 -16 91Z',W,.83)
+  sprig(-4,81,-.85,1.15,'#a1d648');sprig(4,80,1.35,1.19,fir)
+  // The back rim is behind the bird. The crossed straw in front cradles its chick.
+  o(0,62,12.3,6.5,twig,.85)
+  o(0,62,10.5,4.74,W,.6)
+  p('M-8 40C-14 25 6 24 5 39L3 43Q5 48 2 59Q-3 64 -10 59Q-13 49 -8 40Z',dusk,.96,ink)
+  p('M-8 40Q-6 46 3.4 42L4.5 44L.5 48L-1 46L-3 48L-5 45L-8 46Z','#38ddb1',.58)
+  p('M-9 45L-6 45L-3 49L-1 47L.3 49L4 45L5 48L1 54L-2 51L-5 52Z','#ed86cb',.5)
+  p('M-7 51Q-2 48 1 54L2 60L-4 63L-11 59Z',blue,.7)
+  p('M-11 61Q-13 44 -6 47C1 49 -5 57 -11 61Z','#9dafdc',.77)
+  l('M-11 51L-6 54M-11 54L-8 56',dusk,1.33)
+  p('M4 37Q8 37 9 41L4 40L2 38Z',O,.75)
+  o(-.8,35.75,2.94,3.17,paper,.65);o(.17,36.53,1.66,2,ink);o(.6,35.69,.5,.6,paper)
+  at(-3,26,1,-.21,()=>{
+   p('M-4 2L-6 -5L-2 -2L0 -7L2 -2L6 -5L4 2Q0 .7 -4 2Z','#ffbb26',.76)
+   o(0,-1,1,1,'#ff6849',.46)
+  })
+  p('M8 34C4 31 4 29 6 29Q7 29 7.9 30C11 27 13 31 8 34Z','#ff4746',.52)
+  // Reaching up for a snack.
+  p('M.5 57Q.2 49 3 48L2 46L5 46L6 44L7 47Q13 48 10 55Q9 59 5 62Q0 62 .5 57Z','#ffe762',.79)
+  p('M2 51L-.6 48L-.2 51.7L-1.5 53L2 54Z',O,.69)
+  o(4.7,50.7,1.07,1.41,ink);o(5,50,.35,.39,paper)
+  l('M4 54Q8 52 8 56L7 56.7L6 56Q5 58 4 56',O,1)
+  p('M-1 56L2 58L4 56L6 58L9 56Q8 64 4 64Q-1 63 -1 56Z',paper,.69)
+  o(-4.2,59,2.65,4.43,paper,.61)
+  p('M-12 60Q0 65 12 60Q11 76 0 76Q-11 74 -12 60Z',twig,.86)
+  for(const [d,col] of [
+   ['M-10 68Q0 74 10 67M-7 72Q0 75 8 71','#f6ae55'],
+   ['M-12 63Q-5 70 8 72M-8 73Q1 71 13 62','#ffdc80'],
+   ['M-13 60Q-4 66 13 60M-13 65Q3 63 10 69','#f5a044'],
+   ['M-10 62Q0 72 12 63','#ffdb7b']
+  ]){l(d,ink,1.93);l(d,col,1.02)}
+  for(const [x,y] of [[8,23],[11.45,57],[-9,19],[-11,34],[-2,82]])shine(x,y,x===-11?.36:.5,paper)
  })
  art('Rain Maker','#6d3360',()=>{
   const plum='#301937',pearl='#ffe4be'
@@ -2260,65 +2337,69 @@ const deckPrints=(()=>{
    l('M0 61Q2 64 4 60M0 61Q-2 64 -4 60',black,.48)
    for(const y of [12,88])star(0,y,.86,black)
   })
-  art('Tree Slalom','#fbdd93',()=>{
-   // Montgomery Place, eight tree guards and a curling wheel trail.
-   const lane='#235c59',leaf='#436940'
-   row(12,i=>l('M-16 '+(i*8.7)+'l32 -4','#ca975b',.38))
-   l('M-10 -1L-11 104M10 -1L11 104',lane,.8)
-   for(const [col,w] of [[lane,5.85],[bone,4.55],[coral,2.84]]){
-    l('M9 -5C9 7 -14 6 -6 17S15 19 4 29S-10 39 0 48S10 58 -1 67S-7 78 2 84S9 92 -6 103',col,w)
+  art('Tree Slalom','#ffae40',()=>{
+   // Eight plane trees frame the run. A winding route unspools behind the board.
+   const pine='#112e33',lime='#cbef69',red='#f44932',teal='#148378'
+   o(0,15,7.55,7.55,bone)
+   for(const y of [9,13,17])r(-16,y,32,.66,'#ffae40')
+   p('M-14 2L-8 5L-8 18L-5 17V14H-2V22H4V14H6V10H9V4H15V34H-14Z',pine,0)
+   both(()=>row(6,i=>r(10,7+i*2,1.8,.83,Y)))
+   p('M-18 55L-3 23H3L18 55V105H-18Z',pine,0)
+   const run='M0 21C-9 26 11 29 0 35S-8 45 1 49C26 62 -14 65 -4 75S16 89 -13 104'
+   l(run,bone,7);l(run,red,5.7);l(run,Y,3);l(run,pine,.64)
+   for(const [x,y,s] of [[-6,31,.46],[6,32,.51],[-9,43,.78],[10,47,.9],[-12,65,1.05],[12,74,1.12],[-13,95,1.33],[14,109,1.53]]){
+    at(x,y,s,0,()=>{
+     p('M-2 0Q0 -5 -1 -16H1Q1 -5 2 0Z',bone,.78,pine)
+     p('M-2 -9Q-9 -8 -7 -14Q-10 -20 -5 -21Q-3 -30 3 -26Q8 -25 7 -19Q11 -13 6 -12Q4 -7 -2 -9Z',teal,.94,pine)
+     p('M-6 -16Q-8 -19 -4 -20Q-3 -26 2 -25Q5 -24 5 -21Q1 -22 0 -18Q-3 -19 -6 -16Z',lime,0)
+     l('M0 -3V-17M0 -11L4 -15M0 -9L-4 -13M-2 0H2',pine,.8)
+    })
    }
-   row(8,i=>at((i%2?1:-1)*4.52,8+i*11.8,1,0,()=>{
-    o(1,2,5,4.9,lane)
-    p('M-4 -4H4V4H-4Z',W,.65)
-    const col=[G,'#84b44e','#d28a24',leaf][i%4]
-    at(0,0,1,i*.59,()=>{
-     p('M-5 .8Q-6 -2 -3 -3Q-3 -6 0 -5Q3 -6 4 -3Q7 -2 5 1Q6 4 2 4Q0 7 -3 4Q-6 4 -5 .8Z',col,.65)
-     p('M-4 -1Q-4 -3 -2 -3Q-1 -5 1 -4L3 -3Q0 -3 -1 0Z',i%4===2?Y:'#bada67',0)
-     l('M-2 2Q0 .5 1 2M2 -2Q4 -2 4 0',K,.37)
-    })
-   }))
-   at(0,49.5,1,-.56,()=>{
-    both(()=>{for(const h of [-6.5,6.5])p('M2 '+h+'h4v3h-4Z',Y,.71)})
-    p('M-4 -7Q-4 -11.5 0 -11.5Q4 -11.5 4 -7V7Q4 11.5 0 11.5Q-4 11.5 -4 7Z',K,.95,bone)
-    o(0,0,3.34,3.33,Y);both(()=>o(1,-.96,.45,.75,K));smile(0,.54,.4)
-    for(const h of [-7,6])l('M-2 '+h+'h4',coral,.91)
-    both(()=>l('M2 14L3 18M5 9L6 13',lane,.56))
+   at(0,49,1,-.43,()=>{
+    both(()=>{for(const y of [-11,6])p('M3 '+y+'h5v5h-5Z',Y,1)})
+    p('M-6 -11Q-6 -17 0 -17Q6 -17 6 -11V11Q6 17 0 17Q-6 17 -6 11Z',red,1.16,bone)
+    both(()=>{l('M4 -11V11',Y,.63);l('M7 15V21M4 19V27',bone,.69)})
+    for(const y of [-9,9]){o(0,y,3,1.65,pine);l('M-5 '+y+'h10',bone,1.14)}
+    o(0,0,5.13,5.13,Y,.72,pine)
+    both(()=>o(1.55,-1.34,.55,1.48,pine));smile(0,.6,.62,pine)
    })
+   shine(8,29,.69,Y);shine(-8,60,.77,bone)
+   at(-2,91,.81,-.22,()=>row(7,i=>row(3,j=>r(i*3-10,j*3-5,3.06,3.05,(i+j)%2?pine:bone))))
   })
-  art('Message in a Bottle','#122946',()=>{
-   const sea='#228389',glass='#68d8bd',ice='#cafaea',foam='#fff3d4'
-   stars('#faeca1')
-   o(3,12,5.5,5.5,Y);o(5,10,5.65,5.66,'#122946')
-   p('M-15 22L-8 15L-2 22L9 20L16 24V44H-15Z',sea,0)
-   at(-6,16,.57,0,()=>{
-    p('M-3 5L-2 -6H2L3 5Z',foam,.67)
-    p('M-2 -4L2 -2L2 1L-2 -1ZM-2 -7V-11H2V-7Z',coral,.32)
-    p('M-4 -11L0 -15L4 -11ZM-2 -10H2V-7H-2Z',Y,.52)
+  art('Message in a Bottle','#142151',()=>{
+   // A letter from Pip. The reply sets sail on the next wave.
+   const blue='#243cc2',lagoon='#008fa8',ice='#92ffe2',night='#142151',melon='#ff5137'
+   row(48,i=>o(Math.cos(i*1.6)*12,i*11.61%98,.19,.24,bone))
+   o(0,16,10,10,melon)
+   p('M-11 14H-1L-6 15H-13ZM3 11H14V12H-2Z',bone,0)
+   const sail=(x,y,s,a)=>at(x,y,s,a,()=>{
+    p('M-10 0L-4 1L0 -5L5 0L10 -2L6 4H-6Z',bone,.72)
+    p('M-10 0L6 4H-6ZM0 -5L1 1L5 0Z',Y,.35)
    })
-   row(12,i=>at(0,23+i*6.5,1,.09*Math.cos(i),()=>{
-    p('M-16 2Q-12 3 -8 -2Q-6 1 0 1Q4 1 8 -2Q11 2 16 1V13H-16Z',[sea,'#144767','#1e6e85'][i%3],.35,foam)
-    l('M-13 4Q-10 4 -8 2M1 3Q6 3 8 1',glass,.34)
-   }))
-   at(.6,50,1,.24,()=>{
-    p('M-3 -20L-4 -25H4L3 -20Z',wood,.77);l('M-2 -24L0 -23M2 -24V-22',W,.32)
-    p('M-3 -19V-14Q-3 -11 -6 -10Q-9 -9 -9 -5V17Q-9 20 -6 20H6Q9 20 9 17V-5Q9 -9 6 -10Q3 -11 3 -14V-19Z',glass,.95)
-    p('M-8 13L4 -10Q8 -9 8 -4V17L6 19H-4Z',sea,0)
-    p('M-4 -21H4V-18H-4Z',glass,.77)
-    l('M-1 -17V-13Q-1 -10 -5 -8M-7 -5V2M-7 5V9M-6 17H3',ice,.84)
-    at(0,4,.92,-.21,()=>{
-     p('M-6 -10H4Q7 -10 7 -7H5V10H-5Z',foam,.7)
-     p('M-8 7H3Q2 10 5 10H-5Q-8 10 -8 7Z',wood,.49)
-     l('M-4 -5H2M-4 -3H3M-3 1Q-1 0 2 1M-3 3H0',W,.47)
-     p('M-7 -1L6 -2V0L-7 1Z',coral,.35);o(1,-1,2.12,2.12,R,.42)
-     shine(1,-1,.31,Y)
+   sail(0,12,.91,-.12)
+   for(const y of [21,31,42,55,68,80,92])at(0,y,1,y%2?.08:-.13,()=>{
+    p('M-17 1Q-11 -1 -9 -6Q-5 1 0 0Q6 0 9 -6Q11 0 17 0V17H-17Z',blue,.54,ice)
+    row(4,i=>at(0,2+i*2.2,1,0,()=>l('M-15 2Q-10 1 -9 -3Q0 4 9 -3Q11 1 16 1',i%2?ice:lagoon,.4)))
+   })
+   at(0,49,1,-.25,()=>{
+    p('M-3 -19L-4 -25H4L3 -19Z',O,.85)
+    row(4,i=>o(i*1.25-2.2,-22-i%2,.31,.5,W))
+    p('M-3 -19V-14C-3 -10 -9 -11 -9 -5V16Q-9 20 -6 20H6Q9 20 9 16V-5C9 -11 3 -10 3 -14V-19Z',night,1.41,ice)
+    p('M5 -9Q8 -8 8 -4V16Q8 19 5 19H-6Q-8 19 -8 15Z',lagoon,0)
+    p('M-5 -21H5V-18H-5Z',ice,.68)
+    l('M-1 -16V-13Q-1 -10 -5 -8M-7 -5V4M-7 7V9M-4 17H4M7 13V7',bone,.91)
+    at(0,4,.94,.12,()=>{
+     p('M-6 -9Q-6 -11 -4 -11H5Q8 -11 8 -7H5V10H-6Z',bone,.72)
+     p('M-8 7H3Q3 10 6 10H-5Q-8 10 -8 7ZM5 -11Q6 -11 5 -7H8Q8 -11 5 -11Z',Y,.52)
+     l('M-4 -8H0M-4 -6H3M-4 5H2',W,.43)
+     p('M0 4C-13 -4 -2 -7 0 -3C4 -8 10 -3 0 4Z',melon,.54)
     })
    })
-   for(const [x,y,s] of [[-7,35,.84],[-10,29,.39],[8,66,.86],[9,59,.48]])shine(x,y,s,foam)
-   at(-1,89,.95,.19,()=>{
-    p('M-8 -5H8V5H-8Z',foam,.68)
-    l('M-8 5L-2 0M8 5L2 0M-8 -5L0 1L8 -5',navy,.54)
-    p('M0 3Q-5 -.4 -2 -1Q-1 -2 0 0Q1 -2 2 -1Q5 -.4 0 3Z',coral,.26)
+   for(const [x,y,s] of [[7,33,1.2],[10,28,.62],[-8,66,1.25],[-10,61,.6]])shine(x,y,s,bone)
+   p('M-16 87Q-5 88 -3 77Q-3 87 5 86Q12 85 16 80V101H-16Z',ice,.58)
+   at(0,90,.92,.24,()=>{
+    p('M-3 7L-2 5Q-13 -2 -8 -4Q-8 -7 -4 -6Q0 -11 4 -6Q8 -7 8 -4Q13 -2 2 5L3 7Z',melon,.74)
+    l('M-1 4L-6 -2M1 4L6 -2M0 4L-2 -4M0 4L2 -4',bone,.6)
    })
   })
   art('Royal Express','#151d34',()=>{
@@ -2469,36 +2550,45 @@ const deckPrints=(()=>{
    p('M0 2Q-7 -5 1 -16Q7 -4 0 2Z',col,.61)
    l('M0 1V-10M0 -3L-2 -5M0 -7L2 -9',K,.43)
   })
-  art('Dog Walker','#f4c852',()=>{
-   const red='#ec4338',blue='#3367af',fur='#d87733',pad='#8a4832'
-   // A loose leash, a hound and a trail of muddy paws.
-   const paw=(x,y,a)=>at(x,y,.79,a,()=>{
-    p('M-3 2Q0 -4 3 2Q5 6 0 4Q-5 6 -3 2Z',pad,0)
-    both(()=>{o(1.4,-2.8,.98,1.6,pad);o(3.75,-1,.85,1.26,pad)})
+  art('Dog Walker','#ff7856',()=>{
+   // A long dachshund pulls so hard the entire walk turns sideways.
+   const fur='#623044',tan='#e99541',sky='#93f2ea'
+   row(8,i=>at(0,i*14,1,-.48,()=>r(-20,-2,45,6,'#fb563d')))
+   for(const [x,y,a] of [[-5,13,-.62],[4,23,.21],[-7,29,-.12],[8,49,.35],[-6,79,-.37],[4,90,.51]])at(x,y,1,a,()=>{
+    p('M-3 2Q0 -4 3 2Q5 6 0 4Q-5 6 -3 2Z',cream,0)
+    both(()=>{o(1.4,-2.8,.98,1.6,cream);o(3.75,-1,.85,1.26,cream)})
    })
-   for(const [x,y,a] of [[-6,15,-.57],[5,8,.41],[8,22,.68],[-7,64,-.49],[6,75,.18],[-5,87,.55],[5,92,.11]])paw(x,y,a)
-   const leash='M-6 50C-16 41 -9 34 0 30C24 19 -11 9 -4 -3M3 54C23 70 -7 72 -7 80C-7 89 13 81 9 72C6 61 -9 86 -3 102'
-   l(leash,navy,2.8);l(leash,red,1.69)
-   at(0,44,1,.13,()=>{
-    p('M-6 7Q-9 12 -6 19L-8 22Q-7 26 -3 23L0 20L4 23Q9 25 8 21L6 19Q9 12 6 7Z',fur,.9)
-    p('M-5 9Q-5 15 0 19Q6 15 5 9Z',bone,0)
-    both(()=>{
-     at(7,13,.94,.33,()=>{
-      o(0,0,3.5,4.4,bone,.78)
-      l('M-.4 4L-.6 2M1.7 3.7L1.4 1.7',K,.44)
-     })
+   const lead='M2 40C19 42 11 73 3 75C-14 84 -3 96 10 89C19 82 3 78 -5 90L-11 99'
+   cord(lead,1.69,sky)
+   at(-2.25,52.4,.85,-1.37,()=>{
+    // The flying feet and flapping ear trail the nose.
+    p('M-12 -2Q-21 1 -22 -6Q-20 -2 -12 -5Z',tan,.86)
+    for(const [x,s] of [[-10,-1],[10,1]])at(x,3,1,s<0?1.1:0,()=>{
+     p('M-2 -1L2 1L8 4Q11 3 11 6Q10 9 7 8L-2 4Z',tan,.92)
+     l('M9 8V6M7 8V6',fur,.41)
     })
-    p('M-6 4H6V9Q0 11 -6 9Z',blue,.7)
-    o(0,10,1.93,1.93,Y,.6);shine(0,10,.23,bone)
-    both(()=>p('M5 -8C8 -18 15 -16 12 -9Q11 -4 8 -1L3 -6Z',pad,.84))
-    p('M-9 -3C-9 -16 8 -16 9 -4L10 1Q11 7 0 8Q-10 8 -10 1Z',fur,.91)
-    p('M0 -12C-2 -10 1 -6 -5 -2C-13 2 -8 7 0 7C8 7 13 2 5 -2C-1 -6 2 -10 0 -12Z',bone,0)
-    both(()=>{o(4.4,-4,1.22,1.77,K);o(4,-4.7,.37,.48,bone);l('M3 -7Q5 -9 6 -7',pad,.74)})
-    p('M-3 3Q-4 9 0 9Q4 9 3 3Z',pink,.72);l('M0 4V6',red,.43)
-    l('M-5 1Q-4 5 0 2Q4 5 5 1M0 2V0',K,.72)
-    o(0,-.5,3.33,2.09,K);o(-1.17,-1.24,.78,.42,bone)
+    p('M-13 5C-21 5 -20 -6 -12 -6L9 -5L12 -9L18 -6L15 1Q14 6 8 5Z',fur,1.08)
+    p('M-6 2L13 1Q11 5 8 4H-6Z',tan,0)
+    for(const [x,a] of [[-11,.19],[9,-.17]])at(x,1,1,a,()=>{
+     p('M-2 0V6Q-2 8 2 8Q5 7 3 5L2 4V0',tan,.86)
+     l('M1 8V6M-1 8V6',fur,.43)
+    })
+    p('M-9 -7H8V6H-9Z',sky,.9)
+    row(4,i=>r(i*4-8,-6.55,2,12.08,B))
+    p('M9 -6L16 1L18 -2L11 -9Z',Y,.78)
+    o(15,1.2,1.64,1.64,Y,.62)
+    p('M12 -5Q13 -11 19 -10Q23 -10 23 -6L27 -5Q29 1 21 0L19 1Q13 1 12 -5Z',tan,1)
+    p('M21 -2C22 3 19 6 17 3L18 -2Z',pink,.67)
+    l('M17 -3Q18 -1 21 -2L26 -3',K,.69)
+    o(27,-5,2.43,2.78,K);o(27,-6,.85,.41,cream)
+    eye(20,-6.6,.58)
+    p('M16 -8C10 -11 3 -10 3 -6S14 -1 16 -5',fur,.91)
+    l('M6 -8Q4 -7 6 -6',tan,.55)
    })
-   for(const [x,y,s] of [[-9,24,.73],[10,60,.68],[5,84,.91]])shine(x,y,s,bone)
+   for(const y of [9,87])at(0,y,.77,.5,()=>{
+    p('M-6 -2C-8 -7 -13 -4 -10 0C-13 4 -8 6 -6 2H6C8 6 13 4 10 0C13 -4 8 -7 6 -2Z',cream,.9)
+   })
+   shine(-10,47,.43,Y);shine(6,68,.55,cream)
   })
   art('Puff Voyage',jade,()=>{
    fleck(mint);o(0,39,16,21,navy)
@@ -2516,32 +2606,37 @@ const deckPrints=(()=>{
    })
    both(()=>feather(8,95,1.38,.3,mint))
   })
-  art('Butterfly Chalk','#303043',()=>{
-   const chalk='#fdedda',peach='#fc986c',aqua='#59ddcf',rose='#fc77aa'
-   row(9,i=>at(0,12*i,1,.09,()=>l('M-16 0H16M-6 0V12','#47485d',.39)))
-   row(147,i=>o(i*1.79%25-12.5,i*13.53%100,.11,.16,[chalk,aqua,peach][i%3]))
-   c.save();c.setLineDash([.75,1.68])
-   l('M-3 88Q10 86 7 80C1 69 -11 87 -10 68Q-10 60 0 54C23 37 -11 21 -10 30C-9 42 5 21 5 10',chalk,.6)
-   c.restore()
-   const butterfly=(x,y,s,a,tone,fill)=>at(x,y,s,a,()=>{
-    const seam=fill?navy:chalk
+  art('Meter Monster','#27215f',()=>{
+   const acid='#cefa44',rose='#ff3973',steel='#61dcca',dark='#28215e'
+   row(17,i=>at(0,50,1,i*.3696,()=>p('M0 0L-2 -63H8Z',irisBlue,0)))
+   const quarter=(x,y,s,a)=>at(x,y,s,a,()=>{
+    o(0,1,7,7,orange,1);o(0,0,7,7,Y,.76);o(0,0,5.64,5.64,null,.64,W)
+    l('M-4 -2Q-3 -4 -1 -3Q1 -2 -4 3H-.5M4 -3H1V0Q5 -2 4 2Q3 4 1 3',W,1.03)
+    shine(5,-4,.51,cream)
+   })
+   quarter(-2,11,.91,-.24);quarter(7,25,.69,.33)
+   p('M-3 55H3V105H-3Z',steel,1.16);r(-2,57,1.27,48,cream);r(1,57,1.46,48,jade)
+   at(0,48,1,-.1,()=>{
+    p('M-9 13L-11 -6C-13 -24 12 -24 11 -6L9 13L5 17H-5Z',steel,1.17)
+    p('M-8 9Q1 17 10 5L9 13L5 17H-5Z',jade,.52)
+    l('M-9 -7Q-9 -13 -4 -15',cream,.89)
+    p('M-9 -6Q-8 -15 0 -15Q8 -15 9 -6Z',cream,1)
+    p('M0 -14.5Q7 -14.5 8.6 -6.5H0Z',rose,0)
+    row(9,i=>at(0,-6,1,(i-4)*.32,()=>r(-.25,-8.11,.52,1.52,K)))
+    p('M-2 -6L5 -11L1 -6Z',K,.34)
+    o(0,-6,1.1,1.1,Y,.51)
     both(()=>{
-     p('M1 1C1 -6 8 -13 12 -9Q14 -3 9 1C16 8 5 16 1 3Z',fill?tone:null,1.15,seam)
-     p('M1 0Q5 -8 11 -8C11 -2 9 -1 1 0Q9 0 10 4Q8 10 5 6Z',fill?peach:null,.66,seam)
-     l('M1 1L9 -6M1 1L9 -2M1 1L8 5M1 1L5 7M0 -2Q1 -7 3 -7',seam,.47)
-     for(const [u,v] of [[4,-6],[7,-9],[10,-9],[11,-5],[9,7],[6,8]])o(u,v,.67,.67,chalk)
-     if(fill){o(6.7,-3.7,1.86,1.95,navy);o(6.7,-3.7,.95,.95,chalk);o(7,3.8,1.29,1.3,tone,.47)}
+     o(4,-1.5,3.9,4.6,cream,.97)
+     o(3,-.74,1.88,2.65,K);o(3.4,-1.91,.68,.66,cream)
+     p('M.6 -4L8 -8L9 -6L.6 -3Z',K,.55)
     })
-    o(0,1,1.11,6,seam);o(0,-4,1.43,1.4,seam)
+    p('M-9 3Q0 6 9 3Q7 14 0 14Q-7 13 -9 3Z',K,.62)
+    p('M-7 4L-5 9L-3 5L0 8L2 5L5 10L7 4Q0 6 -7 4Z',cream,.5)
+    p('M-6 11Q0 7 6 11Q1 17 -6 11Z',rose,.57)
    })
-   butterfly(2,12,.61,.36,rose,true)
-   butterfly(-4,29,.37,-.41,aqua,true)
-   butterfly(0,46,.99,.18,aqua,true)
-   butterfly(-1,68,.74,-.35,rose,false)
-   for(const [x,y,s] of [[-8,10,.5],[8,30,.88],[9,61,.65],[-9,57,.56]])shine(x,y,s,peach)
-   for(const [x,y,a,col] of [[-7,87,.37,rose],[-1,91,.34,chalk],[5,89,.37,aqua]])at(x,y,1,a,()=>{
-    p('M-2 -7H2V7H-2Z',col,.59);o(0,-7,2,.87,chalk,.46);l('M-1 -5V3',chalk,.44)
-   })
+   quarter(-3,65,.89,.23);quarter(6,75,.52,-.42);quarter(-4,89,1.05,-.23)
+   for(const [x,y,s] of [[7,9,.64],[-8,23,.86],[8,63,.74],[-9,77,.58],[6,89,.84]])shine(x,y,s,acid)
+   both(()=>p('M9 29L8 21L12 25L15 19L13 29Z',acid,.77))
   })
   art('Jackal Moon',navy,()=>{
    fleck(cream);o(0,33,17,21,orange);spurs(0,33,49,19,11,Y)
@@ -3286,46 +3381,51 @@ const deckPrints=(()=>{
    p('M-15 69Q0 99 16 74V101H-15Z',dark,0)
    row(7,i=>blade(i*4-12,105,.98+i%3*.24,(i-3)*.21,green,'#8ac7ac'))
   })
-  art('Jo Takes Flight','#f6b965',()=>{
-   const paper='#fff9ea',ink='#241d17',gold='#ffc83d',ball='#ff6026',blue='#1751a4'
-   maple('#e7a75e','#d89250')
-   both(()=>r(9,0,.56,100,paper))
-   r(-16,24,32,59,blue)
-   row(9,i=>at(-11+2.61*i,44,1,0,()=>r(0,-19,.27,59,'#5588d0')))
-   for(const x of [-6,6]){shine(x,44,.47,gold);star(x,86,.56,paper)}
-   p('M-13 4H13V18H-13Z',paper,.76,ink)
-   p('M-6.7 7H6.7V16H-6.7Z',null,.75,ball)
-   o(0,14.2,10.7,2.9,null,1.73,ink)
-   o(0,14.2,10.7,2.9,null,1,ball)
-   both(()=>{
-    l('M10 15L6 27L2 17L-2 27L-6 17L-8 23M6 27L8 16L2 24L0 19',paper,.48)
-    l('M6 27L2 27L0 26',paper,.48)
+  art('Jo Takes Flight','#203b7b',()=>{
+   const night='#162038',cream='#fff6de',gold='#ffc52f',red='#fa542a'
+   // The ball leads the foreshortened figure straight out of the poster.
+   rays(2,33,14,'#355abe')
+   p('M-15 96L-4 30L8 28L3 94Z',red,0)
+   l('M-11 89L-6 61M5 83L9 43M12 69L13 52',cream,.45)
+   for(const [x,y,s] of [[-8,28,.69],[10,7,.41],[10,42,.57],[-9,64,.46],[5,72,.47]])shine(x,y,s,gold)
+   p('M-14 4H13V16H-14Z',cream,.95,night)
+   l('M-6 13V7H6V13',red,.8)
+   row(6,i=>at(-10+3.4*i,14,1,0,()=>l('M0 0L3 7L0 10M3 0L0 7L3 10',cream,.46)))
+   o(0,13,10.6,2.1,null,1.85,night);o(0,13,10.6,2.1,null,.99,red)
+   row(8,i=>{
+    const x=-14+i*3.8,h=81+i*7%11
+    r(x,h,4,30,night);r(x+.75,h-1,1,2,night)
+    row(5,j=>{if((j+i)%3)r(x+.64,h+1.1+j*2,.94,.8,j%2?gold:cream)})
    })
-   at(0,33.56,.91,-.46,()=>{
-    o(0,0,8.9,8.9,ball,.84,ink)
-    l('M0 -8.9V8.9M-8.9 0H8.9M-5.37 -7Q-1.8 0 -5.37 7M5.37 -7Q1.8 0 5.37 7',ink,.69)
-    l('M-6.29 -3.25Q-5.4 -6.1 -.95 -7.08',paper,.59)
+   at(-1,91,.81,-.17,()=>star(0,0,1.09,gold))
+   // Tucked trailing leg and big leading shoe.
+   function limb(d,w=2){l(d,night,w+1.75);l(d,cream,w)}
+   limb('M-5 68L-10 73L-8 79M.7 67L6 69L8 77')
+   function shoe(x,y,s,a){at(x,y,s,a,()=>{
+    p('M-4 -5H2L3 -.7Q8 0 8 4L7 5H-5Z',cream,1,night)
+    l('M-5 3H7M1 -2L3 -3M2 0L4 -1',night,.57);o(-1.4,-.4,1.2,1.2,gold,.4,night)
+   })}
+   shoe(-8,78,.65,.72);shoe(6,76,1,-.38)
+   limb('M-7 56L-10 45L-6 37M2 56L9 60L11 54')
+   o(11,54,1.67,1.9,cream,.8,night)
+   p('M-8 63L2 64L5 69L-1 71L-3 68L-5 71L-10 68Z',night,.57,night)
+   p('M-8 54L.5 52L4 65Q-2 67 -9 65Z',gold,.93,night)
+   l('M-7 64Q-3 65 3 64M.5 56L2 62',cream,.52)
+   l('M-6 60C-6 57 -2 58 -4 60.5L-6 62.6H-3M-1.7 59.4L-.3 58.2V62.6M-1.7 62.6H1',night,.95)
+   at(-1,49,1,-.17,()=>{
+    p('M-7 -3Q-10 -6 -6 -7Q-5 -11 -2 -9Q1 -12 3 -9Q7 -10 7 -7Q11 -6 8 -2V1H-7Z',night,1,night)
+    p('M-7 -2Q-10 -1 -9 1Q-8 2 -7 2C-5 9 5 9 7 2Q11 1 8 -2L5 -4L1 -3L-3 -4Z',cream,1,night)
+    p('M-8 -5Q0 -6 8 -5V-2Q0 -3 -8 -2Z',cream,.7,night)
+    r(3,-5,2.6,2.6,gold);l('M3.4 -4L4 -3.4L5 -4.6',night,.43)
+    both(()=>{o(2,.25,.71,1.09,night);o(4,2,.24,.24,night);o(5,1.5,.24,.24,night);o(5,2.6,.24,.24,night)})
+    l('M-3.4 -1.6L-1 -1M1 -1L3 -1.9M-1 3Q.4 3.6 2 2.4',night,.53)
    })
-   // Back view of Jo with the tied band and number 21.
-   l('M-8.4 69L-10.97 53L-8.1 40M8.4 69L10.97 53L8.1 40',ink,3.91)
-   l('M-8.4 69L-10.97 53L-8.1 40M8.4 69L10.97 53L8.1 40',paper,1.97)
-   // Wrist path from Shared-Art/Hands/Open, reflected on the far hand.
-   both(()=>at(8.05,39.1,.272,2.73,()=>{
-    p('M-4.7 -4c-.3 3 -4.3 5 -4.3 11 0 4 1.49 6.88 4.71 5.46 2.03 3.36 5.15 1.2 5.61 .62 2.95 1.7 5.85 -.65 4.67 -4.08v-3c3 4 8 0 5 -4 -.67 -1.33 -2.42 -2.58 -4.17 -4.23 -.64 -.6 -2.13 -2.77 -2.13 -2.77',paper,2.83,ink)
-    l('M-3.97 11.48c-.67 -1.33 -.8 -3.33 -.4 -5.33M1.33 12.15c-.93 -1.33 -1.27 -3.17 -1 -5.5',ink,1.6)
-   }))
-   p('M-12 101L-8 80L-10 67L-4 60H4L10 67L8 80L12 101Z',gold,1.03,ink)
-   l('M-8.8 68Q-6.65 71 -8 77M8.8 68Q6.65 71 8 77M-9.8 93Q0 95 9.8 93',paper,.85)
-   at(0,5.77,.855,0,()=>{
-    p('M-10 56Q-14 59 -10 62Q-4 71 5 66L10 61Q14 57 10 55L9 49H-9Z',ink,.64,ink)
-    p('M-10 54Q-15 51 -11 48Q-12 44 -7 44Q-6 40 -2 43Q1 40 4 43Q8 41 9 45Q14 45 11 49Q14 52 10 55Z',ink,.7,ink)
-    p('M-10.8 52Q-1 50.2 10.8 52V56.6Q0 54.7 -10.8 56.6Z',paper,.75,ink)
-    p('M-6 54Q-11 54 -13 59L-10 58L-10 62Q-5 59 -6 54Z',paper,.74,ink)
-    l('M-10 54.3Q0 52.6 10 54.3',ink,.45)
-    p('M-7 53L-3.7 52.5L-3.3 55.7L-6.7 56.2Z',gold,.58,ink)
+   at(.5,31,1,-.48,()=>{
+    o(0,0,10,10,red,1,night)
+    l('M0 -10V10M-10 0H10M-6 -8Q-1 0 -6 8M6 -8Q1 0 6 8',night,.78)
+    l('M-8 -3Q-6 -7 -2 -8',cream,.69)
    })
-   at(0,-3.97,1,0,()=>l('M-5.28 74C-5.12 70 .95 70.6 -1.87 75.1L-5.33 79.2H-.89M1.89 73L4.04 71.4V79.2M1.7 79.2H6',ink,1.32))
-   l('M-5 88L-4 91M4 90L5 87M-10.9 95Q0 97 10.9 95',ink,.55)
+   p('M-10 39Q-12 34 -10 34L-9 36Q-10 32 -8 33L-7 35Q-7 32 -6 34L-5 36Q-2 34 -3 37L-6 40Z',cream,.8,night)
   })
   art('Polar Night','#162538',()=>{
    row(5,i=>at(0,14+i*4,1,0,()=>{
@@ -3397,39 +3497,45 @@ const deckPrints=(()=>{
     l('M0 7V15',gold,.49)
    }))
   })
-  art('Sounding','#53e0ca',()=>{
-   const deep='#072748',azure='#1562af',red='#ff5f3c',foam='#fbf6e7'
-   // A bank of morning mist at the surface above a deepening sea.
-   r(-16,-1,32,18,'#ffbf70')
-   o(-1,10,7.5,7.5,red)
-   for(const [y,col] of [[12,foam],[15,'#53e0ca'],[22,'#32cabd'],[37,'#17b1ba'],[58,'#0a8cb0'],[78,azure],[89,deep]]){
-    at(0,y,1,0,()=>p('M-15 0C-8 -5 -5 3 1 0S10 -3 15 -6V95H-15Z',col,0))
-   }
-   gull(4,7,.67,deep);gull(7,4,.39,deep)
-   function pod(x,y,s,a,skin){
-    at(x,y,s,a,()=>{
-     // Tail up, head down. The broad pleated throat follows the jaw.
-     p('M-4 -13C0 -12 4 -15 8 -18Q7 -12 1 -11Q9 -8 9 -2Q3 -3 -2 -10C-7 1 8 1 9 12C10 19 7 30 -1 31C-7 30 -11 21 -9 11Q-7 6 -8 2L-6 3Q-10 -6 -4 -13Z',skin,.7,foam)
-     p('M-6 20Q5 21 8 11C11 16 7 29 -1 31Q-5 30 -7 24Z',foam,.64,deep)
-     p('M-2 -10Q-1 -2 7 3C10 4 13 7 14 13Q10 13 7 9C4 2 -5 0 -2 -10Z',skin,.64,foam)
-     l('M-4.8 21.1Q-4.9 25 -1.5 29.7M-2.43 20.8Q-2.4 25 .4 29M.2 20Q.4 24 2.6 27.67M2.57 18.69Q2.5 22.5 4.5 25.57M4.93 16.8Q5 20.2 6 22.57',azure,.42)
-     l('M-5 18Q1 18 5 13M-7 13Q-6 10 -6.3 5M-3 -11Q4 -7 7 -5M0 -12L5 -15',foam,.47)
-     o(-4.8,18.4,1.27,1.27,foam)
-     o(-4.6,18.3,.81,.81,deep)
-     o(-4.33,18.55,.22,.22,foam)
-     p('M-2 13C-2 6 -6 3 -11 -1Q-12 6 -7 12Q-4 16 -2 13Z',skin,.72,foam)
-     l('M-10 2L-6 10M-8 5L-5 11',foam,.47)
-     for(const [a,b] of [[-6,15],[-6.74,16.52],[-7.11,14],[-3,15],[0,11],[1,4],[2,6],[3.2,7.2],[3.5,10]])o(a,b,.35,.49,foam)
+  art('Harbor Graffiti','#122f49',()=>{
+   const mint='#91efd1',jade='#3ba492',night='#122f49',chalk='#fff2ca',tomato='#f84e3d'
+   // Liberty throws a fan of paint over the harbor.
+   o(2,50,17,22,tomato)
+   row(12,i=>shine(i*7%23-11,4+i*7.3,.25+i%3*.11,chalk))
+   for(const [j,col] of [tomato,chalk,'#52acff'].entries()){
+    row(11,i=>{
+     const t=i/10
+     at(-9+t*21-j*t,24-23*t+(17+j*4)*t*t-9*t+j*1.3,.84+t*.19,-1.1+t*2.6+j*.15,()=>l('M-1 0H1',col,1.24))
     })
    }
-   pod(.3,36.87,.923,.076,deep)
-   at(3.9,72,.48,-.19,()=>{c.scale(-1,1);pod(0,0,1,0,'#103977')})
-   for(const [x,y,s] of [[-6,19,.69],[7,27,.65],[-9,62,.73],[-6,76,.56],[8,89,.63]])shine(x,y,s,foam)
-   for(const [x,y,s] of [[9,52,.8],[-9,69,1],[-10,65,.5],[10,59,.41],[-6,71,.42],[9,48,.41],[-5,32,.54]])o(x,y,s,s,null,.34,foam)
-   for(const [x,y] of [[-9,17],[-9,82],[-10,30]])row(3,i=>at(x+i*1.87,y+(i%2)*2.31,1,-.35,()=>p('M-1 0Q0 -1.36 1.5 0Q0 1.36 -1 0L-2 1V-1Z',red,.22,deep)))
-   for(const [x,s] of [[-10,1],[-5,.77],[-3,.43],[3,.62],[9,1.11]])at(x,102,s,.23*x/9,()=>{
-    p('M0 2C-5 -8 3 -9 -2 -18C5 -10 -1 -5 3 2Z',x%2?pool:'#73dfcb',.54,deep)
+   l('M-10 32L-7 49L-1 55',night,5.6)
+   l('M-10 32L-7 49L-1 55',mint,3.6)
+   at(-8.5,30,1,.17,()=>{
+    p('M-1 -5V-7H1V-5L3 -4V5H-3V-4Z',Y,.9,night)
+    l('M-3 -3H3M-3 4H3',night,.67);bolt(0,-.3,.3,tomato)
+    row(3,i=>o(-2.4,i*1.5,1.85,.89,mint,.43,night))
    })
+   p('M-10 43L-3 40L3 47L10 52L12 86H-10L-4 55Z',jade,1,night)
+   p('M-4 53L-10 45L-4 41L-1 44Z',mint,.78,night)
+   p('M7 49L-5 58L-10 85L-3 76Z',mint,.9,night)
+   l('M1 66L-2 82M5 63L9 80M4 70L5 84',night,.86)
+   at(2.7,43,1,0,()=>{
+    p('M-7 -1L-12 -5L-6 -4L-10 -11L-4 -7L-5 -15L-1 -8L1 -17L3 -8L8 -14L6 -6L12 -9L8 -2L12 -1L7 2Z',mint,.82,night)
+    o(0,-1,8,7,jade,.9,night);o(0,.3,7,6.6,mint,.88,night)
+    p('M-8 1Q0 -5 8 1V-4Q0 -10 -8 -4Z',jade,.77,night)
+    row(7,i=>at(-6+2*i,-5+Math.pow(i-3,2)*.2,1,.14*(i-3),()=>l('M0 0V1.4',night,.72)))
+    both(()=>o(2.3,1.1,.68,1.09,night));l('M-1.55 3.9H1.55',night,.68)
+   })
+   l('M-6 57L-4 61L5 58',night,5);l('M-6 57L-4 61L5 58',mint,3.1)
+   at(6,59,1,.21,()=>{
+    p('M-5 -7H5V7H-5Z',jade,.9,night)
+    p('M-3 -5L0 -4L3 -6L2 -2L4 0L1 .3L-2 3L-2 0L-4 -2Z',mint,.63,night)
+    l('M-3 4H3M-3 5H.6',night,.47)
+    row(3,i=>o(4.7,i*1.4,1.6,.86,mint,.5,night))
+   })
+   r(-16,82,32,20,night)
+   row(4,i=>at(0,85+i*4,1,0,()=>l('M-16 0Q-12 -3 -8 0T0 0T8 0T16 0',i%2?jade:mint,.83)))
+   shine(0,91,1.14,Y)
   })
  }
  // Handbills and paste-ups. The sharp edges use flat screenprint inks.
@@ -3659,49 +3765,33 @@ const deckPrints=(()=>{
   })
   // Five bills from the basement show.
   art('Five Walls',tar,()=>{
-   // Five courses of painted brick. Read the curling throw-up rail to rail.
-   const paints=[surf,gum,ultra,zest,fire]
-   row(5,i=>at(0,i*20,1,-.16,()=>{
-    r(-18,-3,36,22.4,paints[i])
+   // Five different walls along the same line. A single tag, top to bottom.
+   const chalk='#fff6d9',black='#18182c',hot='#ff5b42',aqua='#35ddc6',berry='#e13779'
+   const glyphs=[
+    'M-5 -6H.6L-1 1L6 .5L5 6L-6 5Z',
+    'M-8 5L-2 -7L4 -6L7 5L2 6L1 3H-2L-3 6ZM-.2 -2L-1.3 .4H.6Z',
+    'M6 -5L4 -.5C-3 -6 -4 5 5 0L6 5C-10 13 -11 -13 6 -5Z',
+    'M-6 -6L6 -7L5 -3L-1 -2V-1L4 -1L3 2L-1 2V3L6 2L6 6H-6Z',
+    'M6 -5L4 -2Q0 -4 -1 -2Q8 -1 5 4Q2 8 -6 5L-5 1Q0 4 1 2Q-8 1 -5 -4Q-3 -8 6 -5Z'
+   ]
+   row(5,i=>at(0,i*20+10,1,i%2?.09:-.09,()=>{
+    r(-17,-12,34,23,[aqua,'#403499',berry,'#fa8823','#2785ae'][i])
     row(6,j=>{
-     r(-18,-3+j*4,36,.34,tar)
-     row(4,k=>r(-16+(j%2)*4+8*k,j*4-3,.31,4,tar))
+     r(-17,-12+j*4,34,.32,black)
+     row(5,k=>r(-16+k*8+j%2*4,-12+j*4,.36,4,black))
     })
-    r(-18,18.7,36,1.22,tar)
+    r(-17,-11,34,1.15,black)
+    const col=[Y,hot,chalk,aqua,Y][i]
+    for(let j=0;j<10;j++)o((j%2?1:-1)*(7+j*7%6),j*7%17-9,.25+j%3*.17,.25+j%3*.17,black)
+    at(i%2?1:-1,i===1?1.27:i===3?-1.33:0,i===0||i===4?.86:i===2?1.08:.99,i%2?.03:-.05,()=>{
+     const d=glyphs[i]
+     at(.69,1,1,0,()=>p(d,black,2.76,black))
+     p(d,black,2.7,black);p(d,col,1.22,chalk);p(d,col,.65,black)
+     if(i!==2)l(i===4?'M-4 -2Q-4 -5 2 -5':i===1?'M-5 3L-2 -4':'M-4 -4L-4 1',chalk,.55)
+    })
+    shine(i%2?-9:8,-5,.61,chalk)
+    shine(i%2?9:-9,4,.39,chalk)
    }))
-   for(const [x,y,s] of [[-7,23,.86],[8,8,.8],[6,60,1],[-9,84,1.18],[8,39,.87]])mist(x,y,s,tar)
-   scuff(0,10,.59,-.27,tar)
-   tag(0,10,.77,-.09,lemon)
-   // Letter strokes overlap their shadows, keeping LACES continuous at icon scale.
-   at(0,44,.862,-PI/2+.056,()=>{
-    const letters=[
-     'M-19 -5L-23 5L-16 4',
-     'M-14 5L-9 -6L-7 5M-14 2L-6.7 1',
-     'M3 -4C1 -7 -5 -3 -5 2Q-5 8 2 4',
-     'M13 -6L7 -5L5 5L11 4M6.4 0L11.6 -.7',
-     'M23 -6C16 -7 11 -2 18 0C25 3 20 7 14 5'
-    ]
-    l('M-23 8Q5 5 25 6L21 9',tar,2.68)
-    l('M-23 8Q5 5 25 6L21 9',stock,.84)
-    at(.43,1.27,1,0,()=>letters.forEach(d=>l(d,tar,6.51)))
-    letters.forEach(d=>l(d,tar,5.77))
-    letters.forEach((d,i)=>l(d,i%2?lemon:stock,3.03))
-    letters.forEach(d=>l(d,stock,.62))
-   })
-   mist(-6,61,1.07,lemon)
-   p('M-1 66L-13 64L-14 56Z',lemon,0)
-   at(1,72,.86,.39,()=>{
-    p('M-1 -8V-10H2V-8Z',stock,.68,tar)
-    p('M-5 -6Q-2 -11 4 -6Z',surf,.74,tar)
-    p('M-5 -6H5V8H-5Z',lemon,.84,tar)
-    r(-4.6,3,9.24,3.56,fire)
-    l('M-5 6H5M-5 -5H5',tar,.67)
-    star(0,-.39,.69,tar)
-    l('M-3.56 -4V5',stock,.6)
-   })
-   for(const [x,y,s] of [[7,23,.54],[8,66,.65],[-7,91,.66]])shine(x,y,s,stock)
-   leaks(-1,83,.58,tar)
-   l('M-5 90L-4 94L0 90L2 94L5 89L4 96L-5 97Z',tar,1.04)
   })
   art('Needle Drop','#df4728',()=>{
    // Oversized, cropped record labels against a torn blue sleeve.
@@ -3897,35 +3987,53 @@ const deckPrints=(()=>{
    }
    for(const [x,y,s] of [[-8,21,.67],[7,38,.38],[-3,54,1.08],[9,83,.76]])shine(x,y,s,stock)
   })
-  art('Shoes on the Wire','#ffaf75',()=>{
-   const sky='#ffd883',city='#352942'
-   o(-2,45,24,30,sky);o(2,49,17,19,C)
-   p('M-15 72H-7V84H-4V76H3V70H9V66H15V104H-15Z','#db6454',0)
-   p('M-15 84H-5V90H-1V81H7V75H15V105H-15Z',city,0)
-   p('M-12 68L-7 65L-2 68Z',city,.38);r(-11,68,8,8,city)
-   l('M-10 76L-11 85M-4 76L-3 86M-10 77L-3 84M-4 77L-11 85',city,.68)
-   row(4,i=>r(-10+i*1.8,69,.5,6,'#a46459'))
-   row(4,j=>row(3,i=>r(2+i*3,83+j*3,.95,1.6,(i+j)%3?Y:O)))
-   l('M-16 14Q0 18 16 11M-16 24Q0 33 16 23M-16 26Q0 35 16 25',city,.69)
-   l('M-7 10Q-5 9 -4 11Q-3 8 -1 9M3 6Q5 5 6 7Q7 4 9 5',city,.72)
-   const lace='M-4.6 40C-2 38 -3 25 0 27Q2 29 1 31Q-3 29 0 27C4 29 1 42 4.6 54'
-   l(lace,city,1.6);l(lace,C,.65)
-   function shoe(x,y,ang,rev){
-    at(x,y,.87,ang,()=>{
-     if(rev)c.scale(-1,1)
-     p('M-5 0L2 -1L3 9Q4 11 7 12Q12 13 11 18H-6L-5 10Z','#fff9de',.9)
-     p('M-6 15Q4 16 11 15V18H-6Z',C,.7)
-     l('M-5 16.6H10M6 12Q5 13 5 15M-4 1L1 .4',city,.36)
-     o(-1.8,6,2.32,2.32,Y,.36)
-     for(const a of [-2.55,-1.1])o(a,5.5,.24,.54,city)
-     l('M-3 6.6Q-2 8.2 -.6 6.5',city,.37)
-     row(4,i=>at(1.15+i*.47,2.2+i*2.45,1,-.26,()=>{
-      o(0,0,.77,.77,city);l('M0 0H2.1',city,1.15);l('M0 0H2.1',C,.48)
-     }))
+  art('Shoes on the Wire','#161630',()=>{
+   const sky='#161630',cloud='#474096',rose='#f6646c',paper='#fff9df',shade='#c7cae7',ink='#141425'
+   // Two lengths of cotton lace cross the cable before dropping into the top eyelets.
+   const lace=(d,w=.77)=>{l(d,ink,w+1.05);l(d,paper,w)}
+   o(0,51,22,26,cloud)
+   o(1,51,17,21,rose)
+   row(7,i=>r(-15,57+2.3*i,30,.48+i*.17,cloud))
+   o(-2,10,5.6,5.6,Y);o(.1,8.25,5.59,5.56,sky)
+   for(const [x,y,s] of [[6,10,.44],[-9,16,.57],[3,6,.23],[-7,5,.16],[8,15,.18],[-10,32,.35],[7,39,.7],[-8,59,.63],[-4,72,.46]])shine(x,y,s,paper)
+   l('M-16 18L16 14M-16 20L16 16',cloud,.7)
+   const wire='M-16 26L0 29L16 31'
+   l(wire,ink,2.38);l(wire,'#888acc',1.01)
+   lace('M-1.83 37L-.5 29Q.1 27 1 30L1.65 56',.98)
+   lace('M-.4 29C-7 20 -10 30 0 30C9 30 7 22 0 30',1.29)
+   lace('M-.6 30L-5 34M.2 30L4 36',.93)
+   o(0,30,2.19,1.82,paper,.82,ink);l('M-1 31L.4 28.5',ink,.5)
+   // Copper roof tank and lit brownstone windows below the pair.
+   for(const [x,y,w] of [[-14,75,7],[-7,83,5],[-2,80,8],[6,76,9]]){
+    r(x,y,w,26,ink);r(x,y,w,.72,rose)
+    row(5,j=>row(2,i=>r(x+1.4+i*2.1,y+2.33+j*3.55,1.08,1.96,[Y,cloud,rose,cloud][(j+i)%4])))
+   }
+   p('M5 69L9 66L13 69ZM5.6 69H12.4V74H5.6Z',rose,.56,ink)
+   row(4,i=>r(6.65+i*1.53,69.3,.48,4.4,ink))
+   l('M7 74L11 77M11 74L7 77M6 74V77M12 74V77',ink,.79)
+   function highTop(x,y,scale,angle,d){
+    at(x,y,scale,angle,()=>{
+     c.scale(d,1)
+     p('M-8 -1Q-4 0 -1 -2L.4 -2Q1 -2 1 1L2 6Q3 8 7 9Q10 9 10 13L9 14H-8Q-10 12 -8 7Z',paper,.95,ink)
+     p('M-7.6 9Q-3 11 2 9L6 8L9 10L6 12H-8Z',shade,0)
+     p('M-8 -1Q-4 -3 -2 -2L-1 -.6Q-4 .7 -8 -1Z',ink,.45,ink)
+     l('M-7 .5Q-7 7 -8 10M-2 .2Q-2 6 3 9',ink,.39)
+     p('M5 11Q5 8 7 8Q10 8 10 11Z',paper,.58,ink)
+     p('M-8.5 10Q-2 11 4 10Q7 10 10 10L10 13Q9 14 4 14H-8Q-9 13 -8.5 10Z',paper,.83,ink)
+     l('M-8 12Q-3 13 4 12L10 11.7',ink,.67)
+     l('M-6 1V1.8M-6 2.5V3.3M-6 7.7V8.6M-6 9V9.5M7 9V10M8 9V10',ink,.32)
+     o(-4.28,5.38,3.19,3.19,Y,.5,ink)
+     for(const x of [-5.22,-3.38])o(x,4.62,.37,.76,ink)
+     l('M-6 5.9Q-4.5 8.7 -2.58 5.8',ink,.58)
+     for(const [u,v] of [[0,0],[.45,1.95],[.98,3.94],[1.53,5.9],[2.87,7.48]]){
+      at(u,v,1,-.28,()=>{
+       o(-.54,0,.88,.88,ink);lace('M-.4 0L1.77 -.34',.54)
+      })
+     }
     })
    }
-   shoe(-4.6,39,.21,false);shoe(4.6,53,-.21,true)
-   shine(-9,34,.57);shine(9,43,.65);shine(1,72,.69)
+   highTop(-1.83,36,.88,.26,1)
+   highTop(1.65,55,.8,-.52,-1)
   })
   art('Hot Streak','#f33b24',()=>{
    const black='#111324',cream='#fff2cc',red='#d52033',sky='#61c4c1'
@@ -4425,5 +4533,6 @@ const deckPrints=(()=>{
  for(const slot of [6,7,9,10,15,19,20,21,23,24,25,28,29,31,32,33,34,36,37,40,41,42,46,48,52,53,55,56,57,58,65,69,70,71,72,75,85,86,88,90,91,92,93,96,99,100])editions[slot-1]=2
  for(const slot of [7,23,24,25,28,29,31,32,40,42,46,52,53,56,71,72,91,100,101,103,104,105,106,107,108,109,110,112,115,117,118,120,121,122,123,124,125,128,130,132,134,135,136,141,144,145,149,150,153,158,159,161,163,164,165,167,169,172,173,175,177,180,190,193,194,196,198,199])editions[slot-1]++
  for(const slot of [23,25,28,29,42,52,56,71,72,103,104,105,109,110,112,118,120,123,124,125,136,145,150,161,169,172,190,194,198,199])editions[slot-1]++
+ for(const slot of [42,52,72,103,104,110,112,145,150,161,172])editions[slot-1]++
  return {names,paint,editions}
 })()
