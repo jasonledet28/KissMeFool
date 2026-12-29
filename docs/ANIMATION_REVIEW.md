@@ -14,6 +14,12 @@ Assign the `animation` reviewer when changing character motion, rigs, shared par
 
 The 2.18.595 handoff has eight views. Wave has 24 adjusted layers across seven views, including the profile eye positions, arm rotations and shoulder widths. Rear R and the other actions inherit the base setup. Compare the resolved poses before changing any inheritance. All 64 pose and view combinations matched on a test reload of the local backup at `Backups/Animation-Ready/Astronaut-Ink-20261229-595.json`. Review the motion separately when it is animated.
 
+**Broccoli · Ink (`r27`)** — Jason approved the rig on December 29, 2026 (F777). Start from his saved character in standalone Scribble Animator 2.18.596. Review motion and timing separately.
+
+Use Wave as the reference for Jason’s adjustments in all eight views. It contains 64 edited layers and a saved draw order for all 133 placements. Keep the head behind the shirt, preserve the face alignment and arm positions, and check the leg and shoe offsets in Rear R and ¾ L. The other actions inherit the base rig. Compare them with Wave before animating so those adjustments are accounted for without overwriting the base.
+
+All 64 pose and view combinations matched after a test import of `Backups/Animation-Ready/Broccoli-Ink-20261229-596.json`. The packaged Playtest and Parts renderers agreed on 448 sampled frames. This checks consistency across the tools. The animation still needs a performance review.
+
 ## What to watch
 
 - **Weight.** Watch at least three complete strides at normal speed, then scrub. Watch the hips continue down after contact. Follow the knee, heel and toe through compression, push and recovery. Check for sliding, hovering and a hitch at the loop seam. A walk always has support. A run has flight.
