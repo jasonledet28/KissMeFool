@@ -6,12 +6,12 @@ function installRideShops(data,contours,inkCenter){
  const schemes={
   bike:[['Frame',['BMX','Road','Pennant','Florist']],['Paint',['Mint','Sky','Gold','Ink','Coral'],palette]],
   scooter:[['Paint',['Pine','Mint','Sky','Gold','Coral'],[undefined,palette[0],palette[1],palette[2],palette[4]]],['Grips',['Leather','Cream','Ink','Red'],[undefined,'#fff2ce','#29282b','#e65a50']]],
-  skate:[['Deck',['Crown','Blue wave','Pink web']],['Wheels',['Orange','Cream','Mint','Gold'],[undefined,'#fff2ce',palette[0],palette[2]]]]
+  skate:[['Deck',skateDesigns.decks],['Wheels',skateDesigns.wheels,skateDesigns.colors],['Grip tape',skateDesigns.grips]]
  }
  const saved=MH.load('rideStyles',{}),choices={}
- function make(kind,[a,b]){
+ function make(kind,[a,b,grip]){
   const rows=schemes[kind],color=rows[1][2][b]
-  const opt=kind==='bike'?{bikeStyle:a,ridePedals:true,paint:color}:kind==='skate'?{print:a,wheel:color}:{paint:rows[0][2][a],grip:color}
+  const opt=kind==='bike'?{bikeStyle:a,ridePedals:true,paint:color}:kind==='skate'?{print:a,wheel:color,grip}:{paint:rows[0][2][a],grip:color}
   const m=streetModel3(THREE,kind,{tone:data.district?.tone??3,...opt})
   m.name=kind
   m.scale.setScalar(rides[kind].w/(kind==='bike'?120:100))
@@ -33,9 +33,16 @@ function installRideShops(data,contours,inkCenter){
   if(kind==='bike')v.cycle=m
   if(kind==='scooter'&&v.motion)v.motion.hinge=null
  }
+ function style(kind,value){
+  if(kind==='skate')return skateDesigns.normalize(value)
+  return schemes[kind].map(([,labels],i)=>{
+   const index=Number(value?.[i]??0)
+   return Number.isInteger(index)&&index>=0&&index<labels.length?index:0
+  })
+ }
  for(const kind of Object.keys(rides)){
-  const value=choices[kind]=schemes[kind].map((row,i)=>row[1][saved?.[kind]?.[i]]?Number(saved[kind][i]):0)
-  equip(kind,make(kind,value))
+  choices[kind]=style(kind,saved?.[kind])
+  equip(kind,make(kind,choices[kind]))
  }
  const dialog=document.createElement('dialog')
  dialog.id='rideShop'
@@ -54,6 +61,38 @@ function installRideShops(data,contours,inkCenter){
  #rideShop .work{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
  #rideShop canvas{height:38vh}
  }
+ #rideShop.skates{width:min(820px,95vw);padding:clamp(10px,2vh,20px);font-size:clamp(15px,2.2vh,19px)}
+ #rideShop.skates .work{display:grid;grid-template-columns:minmax(0,.78fr) minmax(254px,1fr);gap:16px;align-items:center}
+ #rideShop.skates header{justify-content:flex-start;flex-wrap:wrap}
+ #rideShop.skates strong{margin-right:auto;font-size:1.2em}
+ #rideShop.skates button{border-radius:14px}
+ #rideShop.skates canvas{min-width:0;height:clamp(230px,47vh,435px)}
+ #rideShop.skates .rack{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px}
+ #rideShop.skates .rack button{background:#ede0c7;padding:3px;display:grid;place-items:center}
+ #rideShop.skates .rack button[aria-pressed=true]{background:#a6decc;box-shadow:inset 0 0 0 3px #20564e}
+ #rideShop.skates .rack canvas{height:clamp(56px,15vh,134px);width:auto;max-width:100%;aspect-ratio:32/104;transform:none}
+ #rideShop.skates .wheel{width:32px;height:32px;border:3px solid;border-radius:50%;display:grid;place-items:center}
+ #rideShop.skates .wheel:after{content:"";width:10px;height:10px;border:2px solid;border-radius:50%;background:#fff6df}
+ #rideShop.skates .choice{text-align:center;font-size:.92em}
+ #rideShop.skates .choice button{padding:0 8px;font-size:18px}
+ #rideShop.skates .pages{display:flex;align-items:center;justify-content:space-between}
+ #rideShop.skates select{font:inherit;border:2px solid;color:inherit;background:#fff6df;border-radius:12px;padding:4px;min-height:36px}
+ @media(max-width:659px) and (min-height:491px){
+ #rideShop.skates .work{grid-template-columns:minmax(0,1fr);gap:0}
+ #rideShop.skates strong{width:100%;text-align:center}
+ #rideShop.skates header{justify-content:center;gap:3px}
+ #rideShop.skates header button{padding:0 9px}
+ #rideShop.skates canvas{height:27vh}
+ #rideShop.skates .rack canvas{height:clamp(66px,12vh,118px)}
+ }
+ @media(max-height:490px){
+ #rideShop.skates{padding:6px 12px}
+ #rideShop.skates .work{grid-template-columns:minmax(0,1fr) minmax(252px,1fr);gap:10px}
+ #rideShop.skates header{gap:1px}
+ #rideShop.skates button{padding:0 7px}
+ #rideShop.skates canvas{height:55vh}
+ #rideShop.skates footer{margin:0}
+ }
  </style><header></header><div class="work"><canvas width="640" height="420"></canvas><section></section></div><footer><button>Cancel</button><button class="save">Done</button></footer>`
  document.body.append(dialog)
  const header=dialog.querySelector('header'),section=dialog.querySelector('section'),canvas=dialog.querySelector('canvas')
@@ -61,14 +100,32 @@ function installRideShops(data,contours,inkCenter){
  const pixels=new Uint8Array(canvas.width*canvas.height*4)
  const target=new THREE.WebGLRenderTarget(canvas.width,canvas.height)
  preview.background=new THREE.Color('#fff6df')
- let kind,draft,model
- function display(){
+ let kind,draft,model,under,category,page
+ function clearPreview(){
+  // The second view of the skateboard shares all of the first one's GPU assets.
+  if(under)preview.remove(under)
   if(model)dispose(model)
+  model=under=null
+ }
+ function display(){
+  clearPreview()
   model=make(kind,draft[kind]);preview.add(model)
   const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3())
   const span=Math.max(box.max.x-box.min.x,(box.max.y-box.min.y)*1.55)*.56
-  camera.left=-span;camera.right=span;camera.top=span*420/640;camera.bottom=-camera.top
-  camera.position.copy(center).add(new THREE.Vector3(.49,kind==='skate'?2.7:.55,2.9))
+  if(kind==='skate'){
+   // Stand the board upright like the shop rack, deck on the left and grip on the right.
+   under=model.clone()
+   preview.add(under)
+   for(const [board,side] of [[model,1],[under,-1]]){
+    board.rotation.set(side*1.26,0,Math.PI/2,'ZXY')
+    board.position.copy(center).negate().applyQuaternion(board.quaternion)
+    board.position.x+=side*span*.33
+   }
+   center.set(0,0,0)
+  }
+  camera.right=span*canvas.width/640;camera.left=-camera.right
+  camera.top=span*canvas.height/640;camera.bottom=-camera.top
+  camera.position.copy(center).add(kind==='skate'?new THREE.Vector3(0,0,3):new THREE.Vector3(.49,.55,2.9))
   camera.lookAt(center);camera.updateProjectionMatrix()
   const prior=renderer.getRenderTarget(),origin=inkCenter.value.clone()
   try{
@@ -77,8 +134,77 @@ function installRideShops(data,contours,inkCenter){
   }finally{renderer.setRenderTarget(prior);inkCenter.value.copy(origin)}
   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),canvas.width,canvas.height),0,0)
  }
+ // Ten prints at a time keeps the rack thumb-sized, even on a phone.
+ function rack(){
+  const [name,labels,colors]=schemes.skate[category],count=Math.ceil(labels.length/10)
+  let value=draft.skate[category]
+  const focused=Array.from(section.querySelectorAll('button,select')).indexOf(document.activeElement)
+  for(const b of header.children)if(b.dataset.index)b.setAttribute('aria-pressed',Number(b.dataset.index)===category)
+  section.replaceChildren()
+  function button(parent,title,run,text=''){
+   const b=document.createElement('button')
+   b.setAttribute('aria-label',title);b.title=title;b.onclick=run;b.textContent=text
+   parent.append(b);return b
+  }
+  function row(style){
+   const line=document.createElement('div');line.className=style;section.append(line);return line
+  }
+  function choose(index){
+   value=draft.skate[category]=(index+labels.length)%labels.length
+   if(Math.floor(value/10)===page)mark()
+   else{page=Math.floor(value/10);rack()}
+   display()
+  }
+  const choice=row('choice'),label=document.createElement('span')
+  button(choice,'Previous '+name,()=>choose(value-1),'‹')
+  label.setAttribute('aria-live','polite');choice.append(label)
+  button(choice,'Next '+name,()=>choose(value+1),'›')
+  const tiles=row('rack')
+  for(let i=page*10;i<Math.min(page*10+10,labels.length);i++){
+   const b=button(tiles,name+' '+(i+1)+' · '+labels[i],()=>choose(i))
+   if(colors){
+    const wheel=document.createElement('span');wheel.className='wheel';wheel.style.background=colors[i]
+    b.append(wheel)
+   }else{
+    const face=document.createElement('canvas');face.width=96;face.height=312
+    const c=face.getContext('2d');c.scale(3,3);c.translate(16,2)
+    c.lineJoin=c.lineCap='round'
+    c.beginPath();c.roundRect(-13,0,26,100,13);c.clip()
+    skateDesigns.paint(c,i,category===0)
+    b.append(face)
+   }
+  }
+  function mark(){
+   label.textContent=(value+1)+' · '+labels[value]
+   Array.from(tiles.children).forEach((b,i)=>b.setAttribute('aria-pressed',page*10+i===value))
+  }
+  mark()
+  if(count>1){
+   const pages=row('pages'),jump=document.createElement('select')
+   const turn=n=>{page=(n+count)%count;rack()}
+   button(pages,'Previous ten',()=>turn(page-1),'‹ 10')
+   jump.setAttribute('aria-label','Browse '+name+' designs')
+   for(let n=0;n<count;n++){
+    const option=document.createElement('option');option.value=n;option.textContent=(n*10+1)+'–'+Math.min((n+1)*10,labels.length)
+    jump.append(option)
+   }
+   jump.value=page;jump.onchange=()=>turn(Number(jump.value));pages.append(jump)
+   button(pages,'Next ten',()=>turn(page+1),'10 ›')
+  }
+  if(focused>=0)section.querySelectorAll('button,select')[focused]?.focus({preventScroll:true})
+ }
  function select(next){
   kind=next
+  if(kind==='skate'){
+   const title=document.createElement('strong');title.textContent='Gnarly Skates';header.append(title)
+   for(const i of [0,2,1]){
+    const b=document.createElement('button')
+    b.dataset.index=String(i);b.textContent=schemes.skate[i][0]
+    b.onclick=()=>{category=i;page=Math.floor(draft.skate[i]/10);rack()}
+    header.append(b)
+   }
+   category=0;page=Math.floor(draft.skate[0]/10);rack();display();return
+  }
   for(const b of header.children)b.setAttribute('aria-pressed',b.dataset.kind===kind)
   section.replaceChildren()
   schemes[kind].forEach(([name,labels],i)=>{
@@ -103,11 +229,15 @@ function installRideShops(data,contours,inkCenter){
   draft={};header.replaceChildren()
   for(const key of d.kinds){
    draft[key]=choices[key].slice()
+   if(key==='skate')continue
    const b=document.createElement('button')
-   b.textContent={skate:'Skateboard',bike:'Bike',scooter:'Scooter'}[key]
+   b.textContent={bike:'Bike',scooter:'Scooter'}[key]
    b.dataset.kind=key;b.onclick=()=>select(key);header.append(b)
   }
-  dialog.setAttribute('aria-label',d.kinds.length===1?'Skate Shop':'Bike Repair')
+  dialog.className=d.kinds.includes('skate')?'skates':''
+  canvas.width=dialog.className?420:640;canvas.height=dialog.className?640:420
+  target.setSize(canvas.width,canvas.height)
+  dialog.setAttribute('aria-label',d.kinds.length===1?'Gnarly Skates':'Bike Repair')
   dialog.showModal()
   select(d.kinds.includes(WARDROBE.ride?.kind)?WARDROBE.ride.kind:d.kinds[0])
  }
@@ -120,20 +250,82 @@ function installRideShops(data,contours,inkCenter){
   MH.save('rideStyles',choices);dialog.close()
  }
  dialog.onclose=()=>{
-  if(model)dispose(model)
-  model=null;target.dispose();globalThis.rideShopOpen=false
+  clearPreview();target.dispose();globalThis.rideShopOpen=false
  }
  for(const e of ['keydown','keyup','pointerdown','pointerup','click'])dialog.addEventListener(e,event=>event.stopPropagation())
- const doors=lots.concat(EDGE_LOTS).filter(l=>['cycleFix','skateShop'].includes(l.fc?.shop)).map(l=>{
-  const {nx,nz}=l,across=(nz?l.w:l.d)*84/242,depth=(nz?l.d:l.w)/2
-  const x=l.x+nx*depth+nz*across,z=l.z+nz*depth-nx*across
-  const obj=new THREE.Object3D()
-  obj.position.set(x+nx*.08,surfaceY(x,z),z+nz*.08);scene.add(obj)
-  const d={lot:l,kinds:l.fc.shop==='cycleFix'?['bike','scooter']:['skate'],x,z,obj,off:1.45,key:'rideShop',onSelect:()=>open(d)}
-  return d
+ function syncSkate(value){
+  if(!Array.isArray(value))return
+  const next=style('skate',value),prior=choices.skate
+  if(next.every((v,i)=>v===prior[i]))return
+  choices.skate=next;equip('skate',make('skate',next))
+  if(dialog.open&&kind==='skate'){
+   // Preserve any unsaved changes to the other face while Accessories is open.
+   draft.skate=draft.skate.map((v,i)=>v===prior[i]?next[i]:v)
+   page=Math.floor(draft.skate[category]/10);rack();display()
+  }
+ }
+ globalThis.applySkateStyle=value=>{syncSkate(value);MH.save('rideStyles',choices)}
+ addEventListener('storage',e=>{
+  if(e.key!=='scribble.rideStyles'||!e.newValue)return
+  let incoming
+  try{incoming=JSON.parse(e.newValue)}catch{return}
+  syncSkate(incoming?.skate)
  })
+ // The same approach works at each walk-in shop. Bike Repair retains its
+ // outdoor workstand. Follow the actual glass after a World Editor move.
+ const bikeDoors=[]
+ for(const lot of lots.concat(EDGE_LOTS)){
+  const key=lot.fc?.shop,entry=streetKit.shopDoors[key]
+  if(!entry&&key!=='cycleFix')continue
+  const d={lot}
+  function locate(){
+   const {nx,nz,fw,dep}=lot,unit=fw/242
+   const across=entry?fw*(1-entry.width)/2+((entry.x+entry.r)/2-128)*unit*entry.width:84*unit
+   const depth=dep*((entry?.depth??1)-.5)
+   d.x=lot.x+nx*depth+nz*across;d.z=lot.z+nz*depth-nx*across
+   d.yaw=Math.atan2(nx,nz);d.half=entry?(entry.r-entry.x)*entry.width*unit/2:32*unit
+   if(!entry)d.obj.position.set(d.x+nx*.08,surfaceY(d.x,d.z),d.z+nz*.08)
+  }
+  if(!entry){
+   Object.assign(d,{kinds:['bike','scooter'],obj:new THREE.Object3D(),off:1.45,key:'rideShop',onSelect:()=>open(d)})
+   bikeDoors.push(d);scene.add(d.obj)
+  }
+  ;(lot.moveArt??=[]).push(locate)
+  locate()
+  if(!entry)continue
+  function landing(){
+   const dx=P.x-d.x,dz=P.z-d.z
+   d.depth=dx*lot.nx+dz*lot.nz
+   d.side=Math.abs(dx*lot.nz-dz*lot.nx)
+   return !lot.editHidden&&d.depth>0&&d.depth<1.6&&d.side<d.half+.16&&
+    INTERIOR.cool!==lot&&INTRO.stage==='done'&&P2.canVisitShop()
+  }
+  function visit(){
+   const back=CAM_BACK+.4
+   enterRoom(key,{x:d.x+lot.nx*back,z:d.z+lot.nz*back,yaw:d.yaw+Math.PI,door:lot})
+   lot.entering=INTERIOR.busy
+  }
+  MH.onStep(dt=>{
+   if(!INTERIOR.busy||INTERIOR.on)lot.entering=false
+   if(INTERIOR.cool===lot&&!INTERIOR.busy&&(!inp.F&&!inp.B||!MH.near(d.x,d.z,CAM_BACK+1)))INTERIOR.cool=null
+   if(streetDoor(lot,landing(),dt)&&forwardStride>0&&Math.cos(P.yaw-d.yaw)>.6&&
+      d.depth<=SHOE_CLEARANCE+.22&&d.side<d.half)visit()
+  })
+  MH.onTap(ray=>{
+   if(!landing()||!lot.leaves?.some(leaf=>ray.intersectObject(leaf).length))return false
+   visit();return true
+  })
+ }
+ const counter={kinds:['skate'],key:'rideShop',off:0,onSelect:()=>open(counter)}
+ const point=new THREE.Vector3()
  globalThis.rideShopCue=()=>{
-  if(!P.grounded||INTERIOR.on||INTERIOR.busy||window.labEditing||globalThis.INTRO?.hold||mapBox.classList.contains('big')||document.querySelector('dialog[open]'))return
-  return doors.find(d=>!d.lot.editHidden&&MH.near(d.x,d.z,2.6)&&(P.x-d.x)*d.lot.nx+(P.z-d.z)*d.lot.nz>0)
+  if(!P.grounded||INTERIOR.busy||window.labEditing||globalThis.INTRO?.hold||mapBox.classList.contains('big')||document.querySelector('dialog[open]'))return
+  if(INTERIOR.on){
+   if(INTERIOR.roomKey!=='skateShop')return
+   counter.obj=INTERIOR.room.skateCounter
+   counter.obj.getWorldPosition(point)
+   return MH.near(point.x,point.z,1.95)?counter:undefined
+  }
+  return bikeDoors.find(d=>!d.lot.editHidden&&MH.near(d.x,d.z,2.6)&&(P.x-d.x)*d.lot.nx+(P.z-d.z)*d.lot.nz>0)
  }
 }

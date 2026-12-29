@@ -56,12 +56,15 @@ vm.runInNewContext([
  'const r={o:{...lot,id:"B"+index,editAngle:0,editScale:1},lot,items,parcel:true,modelId:id,walls:[],bounds:new THREE.Box3()}',
  'const lots=[lot],H=()=>-.015,SWALK_LIFT=0,radians=v=>v*Math.PI/180,cacheEditableParts=()=>{},updateEditableParts=()=>{};let indexedSolids',
  section(district,' function registerBuilding(','\n }'),
+ 'if(id==="antiqueShop"){const wall={};r.walls.push(wall,...fitAntiqueCorner(root,lot,wall));solids.push(...r.walls)}',
  'registerBuilding(lot,r)',
  section(district,' const batches=new Map(),mirror=', ' // Three zones share one authoritative map.'),
  'return r}',
  moduleSource('district'),
  'const r=setup(90),update=sodaStations(texture);Object.assign(window,{r,update,swapRoom:()=>swap()})'
 ].join('\n'),world)
+// Reuse the playable door fixture without running the 209 scenarios.
+if(require.main!==module){module.exports={world,moduleSource};return}
 const {r,INTERIOR:I}=world,root=r.items[0].m,door=root.getObjectByName('209 Soda Station · shop door')
 assert.equal(r.modelId,'soda209')
 assert(door&&root.parent===scene,'Door must survive static batching')

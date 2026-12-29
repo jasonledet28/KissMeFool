@@ -79,7 +79,7 @@ function compactCatalog(c){
  const stores={
   44:'earlyCup',45:'bagel',46:'bagBakery',47:'barber',50:'books',51:'cycleFix',52:'tireShop',53:'deli',
   88:'bodega',89:'toolsShop',90:'soda209',91:'records',94:'pizza',95:'electronics',96:'books',97:'midCup',
-  117:'plants',118:'vintageShop',119:'antiqueShop',120:'socksShop',125:'iceShop',126:'skateShop',127:'burgerShop',128:'petShop',
+  117:'antiqueShop',118:'vintageShop',119:'plants',120:'socksShop',125:'iceShop',126:'skateShop',127:'burgerShop',128:'petShop',
   335:'gallery',336:'puppetStage',337:'artShop',338:'comicShop',343:'toysShop',344:'laundro',345:'instrumentShop',346:'lateCup'
  }
  for(const [i,shop] of Object.entries(stores))if(c.lots[i]?.shop)c.lots[i].shop=shop

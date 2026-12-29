@@ -1,3 +1,107 @@
+// The asset turntable can run on its own with only the three original boards.
+// In game and in Accessories both faces share the full illustration catalog.
+const skateDesigns=(()=>{
+ const original=['Crown','Blue wave','Pink web']
+ const deckArt=typeof deckPrints==='undefined'?null:deckPrints
+ const gripArt=typeof gripPrints==='undefined'?null:gripPrints
+ const decks=original.concat(deckArt?.names||[]),grips=original.concat(gripArt?.names||[])
+ function paint(ctx,index,under){
+  ctx.save()
+  ctx.lineCap=ctx.lineJoin='round'
+  const prints=under?deckArt:gripArt
+  if(prints&&Number.isInteger(index)&&index>=3&&index<3+prints.names.length){
+   prints.paint(ctx,index-3)
+  }else originalPrint(ctx,index,under)
+  ctx.restore()
+ }
+ function originalPrint(ctx,index,under){
+  const pi=Math.PI,sides=[-1,1]
+  const chalk='#fff3d5',lemon='#ffcd35',coal='#26252a',fire='#ef6943'
+  const mark=(points,c,width=0)=>{
+   ctx.beginPath();ctx.moveTo(points[0],points[1])
+   for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1])
+   if(width){ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke()}
+   else{ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+  }
+  const spot=(x,y,rx,ry,c)=>{
+   ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.09,0,2*pi);ctx.fillStyle=c;ctx.fill()
+  }
+  const bolt=(x,y,c)=>mark([x,y,x+7,y-1,x+1,y+6,x+6,y+5,x-5,y+16,x-2,y+9,x-7,y+10],c)
+  const crown=(y,c)=>{
+   mark([-9,y,-4,y+3,-1,y-3,3,y+2,9,y-2,6,y+7,-6,y+8],c)
+   mark([-5,y+10,5,y+9],chalk,1.45)
+  }
+  const grin=(y,c)=>{
+   ctx.save();ctx.translate(0,y);ctx.rotate(-.14)
+   spot(0,0,10,10.7,c)
+   spot(-3,-2.8,1.35,2.3,coal);spot(3,-3.3,1.38,2.25,coal)
+   ctx.beginPath();ctx.moveTo(-6,1.5);ctx.bezierCurveTo(-4,8,4,8,6,1)
+   ctx.strokeStyle=coal;ctx.lineWidth=1.85;ctx.stroke()
+   ctx.restore()
+  }
+  ctx.fillStyle=under?fire:coal;ctx.fillRect(-16,0,32,100)
+  if(+index===1){
+   const foam='#91e4f2',surf='#298bda'
+   ctx.fillStyle=under?'#144b89':'#1c2e43';ctx.fillRect(-16,0,32,100)
+   for(const y of [-5,30,65,100]){
+    ctx.beginPath();ctx.moveTo(-16,y+34)
+    ctx.bezierCurveTo(1,y+29,-9,y+5,12,y+6)
+    ctx.bezierCurveTo(-1,y+12,6,y+23,16,y+15)
+    ctx.lineTo(16,y+23);ctx.bezierCurveTo(4,y+28,1,y+38,-16,y+39)
+    ctx.fillStyle=surf;ctx.fill()
+    ctx.beginPath();ctx.moveTo(-16,y+30);ctx.bezierCurveTo(-2,y+26,-11,y+5,9,y+4)
+    ctx.lineWidth=1.45;ctx.strokeStyle=foam;ctx.stroke()
+    spot(10,y+12,1.15,1.65,foam);spot(6,y+14,.65,.8,chalk)
+   }
+   grin(50,chalk)
+  }else if(+index===2){
+   const silk='#ff89ba'
+   ctx.fillStyle=under?'#592745':coal;ctx.fillRect(-16,0,32,100)
+   for(const [x,y] of [[-5,14],[5,86]]){
+    ctx.save();ctx.translate(x,y)
+    for(let i=0;i<9;i++){
+     const a=2*pi/9,b=Math.cos(a),d=Math.sin(a)
+     mark([0,0,34,0],silk,.82)
+     for(const r of [5,11,19,29]){
+      ctx.beginPath();ctx.moveTo(r,0);ctx.quadraticCurveTo(r*.74,r*.26,b*r,d*r)
+      ctx.strokeStyle=silk;ctx.lineWidth=.94;ctx.stroke()
+     }
+     ctx.rotate(a)
+    }
+    ctx.restore()
+   }
+   grin(50,silk)
+  }else if(under){
+   // Diagonal checker ribbon flashes across the trucks on a flip.
+   for(let row=0;row<18;row++)for(let col=0;col<6;col++){
+    if((row+col)%2)continue
+    const x=col*4.25-12.75,y=10+row*4.5-col*1.2
+    mark([x,y,x+4.25,y-1.2,x+4.25,y+3.3,x,y+4.5],coal)
+   }
+   spot(0,49,12.5,18.8,coal);crown(34,lemon);grin(54,chalk)
+   bolt(0,80,lemon)
+  }else{
+   bolt(0,4,lemon)
+   mark([-9,12,-6,9],chalk,1.7);mark([7,15,9,12],chalk,1.65)
+   mark([-12,35,-7,33,-8,29,2,32,9,27],chalk,1.8)
+   mark([-10,44,-12,42],lemon,1.4);mark([7,37,10,34],lemon,1.8)
+   grin(48,lemon)
+   mark([-10,64,-3,61,-4,65,11,59],chalk,1.9)
+   crown(86,lemon)
+   for(const y of [21,79])for(const s of sides)for(const t of sides)
+    spot(5*s,y+2.6*t,.84,.84,chalk)
+  }
+ }
+ const wheels=['Orange','Cream','Mint','Gold'],colors=['#f38347','#fff2ce','#56bcb1','#ffbf24']
+ function normalize(style){
+  const valid=(n,items)=>Number.isInteger(+n)&&n>=0&&n<items.length?+n:0
+  const deck=valid(style?.[0],decks)
+  // Legacy styles used the same print on both surfaces.
+  return [deck,valid(style?.[1],wheels),valid(style?.[2]??(deck<original.length?deck:0),grips)]
+ }
+ return {decks,grips,paint,wheels,colors,normalize}
+})()
+
 function fountainJet(t){return [-21+9*t,54+26*t*(1-t)-5*t,0]}
 // Local coordinates in drawing units, Y up and +Z toward the street.
 // Bake the pen strokes into a single geometry per material, including the rails.
@@ -1410,84 +1514,10 @@ function streetModel3(T,id,opt={}){
     art.width=544;art.height=800
     const ctx=art.getContext('2d')
     ctx.scale(8,8);ctx.lineJoin='round';ctx.lineCap='round'
-    const chalk='#fff3d5',lemon='#ffcd35',coal='#26252a',fire='#ef6943'
-    const mark=(points,c,width=0)=>{
-     ctx.beginPath();ctx.moveTo(points[0],points[1])
-     for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1])
-     if(width){ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke()}
-     else{ctx.closePath();ctx.fillStyle=c;ctx.fill()}
-    }
-    const spot=(x,y,rx,ry,c)=>{
-     ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.09,0,2*pi);ctx.fillStyle=c;ctx.fill()
-    }
-    const bolt=(x,y,c)=>mark([x,y,x+7,y-1,x+1,y+6,x+6,y+5,x-5,y+16,x-2,y+9,x-7,y+10],c)
-    const crown=(y,c)=>{
-     mark([-9,y,-4,y+3,-1,y-3,3,y+2,9,y-2,6,y+7,-6,y+8],c)
-     mark([-5,y+10,5,y+9],chalk,1.45)
-    }
-    const grin=(y,c)=>{
-     ctx.save();ctx.translate(0,y);ctx.rotate(-.14)
-     spot(0,0,10,10.7,c)
-     spot(-3,-2.8,1.35,2.3,coal);spot(3,-3.3,1.38,2.25,coal)
-     ctx.beginPath();ctx.moveTo(-6,1.5);ctx.bezierCurveTo(-4,8,4,8,6,1)
-     ctx.strokeStyle=coal;ctx.lineWidth=1.85;ctx.stroke()
-     ctx.restore()
-    }
     for(const under of [false,true]){
      ctx.save();ctx.translate(under?55:13,0)
      ctx.beginPath();ctx.rect(-16,0,32,100);ctx.clip()
-     ctx.fillStyle=under?fire:coal;ctx.fillRect(-16,0,32,100)
-     if(+opt.print===1){
-      const foam='#91e4f2',surf='#298bda'
-      ctx.fillStyle=under?'#144b89':'#1c2e43';ctx.fillRect(-16,0,32,100)
-      for(const y of [-5,30,65,100]){
-       ctx.beginPath();ctx.moveTo(-16,y+34)
-       ctx.bezierCurveTo(1,y+29,-9,y+5,12,y+6)
-       ctx.bezierCurveTo(-1,y+12,6,y+23,16,y+15)
-       ctx.lineTo(16,y+23);ctx.bezierCurveTo(4,y+28,1,y+38,-16,y+39)
-       ctx.fillStyle=surf;ctx.fill()
-       ctx.beginPath();ctx.moveTo(-16,y+30);ctx.bezierCurveTo(-2,y+26,-11,y+5,9,y+4)
-       ctx.lineWidth=1.45;ctx.strokeStyle=foam;ctx.stroke()
-       spot(10,y+12,1.15,1.65,foam);spot(6,y+14,.65,.8,chalk)
-      }
-      grin(50,chalk)
-     }else if(+opt.print===2){
-      const silk='#ff89ba'
-      ctx.fillStyle=under?'#592745':coal;ctx.fillRect(-16,0,32,100)
-      for(const [x,y] of [[-5,14],[5,86]]){
-       ctx.save();ctx.translate(x,y)
-       for(let i=0;i<9;i++){
-        const a=2*pi/9,b=Math.cos(a),d=Math.sin(a)
-        mark([0,0,34,0],silk,.82)
-        for(const r of [5,11,19,29]){
-         ctx.beginPath();ctx.moveTo(r,0);ctx.quadraticCurveTo(r*.74,r*.26,b*r,d*r)
-         ctx.strokeStyle=silk;ctx.lineWidth=.94;ctx.stroke()
-        }
-        ctx.rotate(a)
-       }
-       ctx.restore()
-      }
-      grin(50,silk)
-     }else if(under){
-      // Diagonal checker ribbon flashes across the trucks on a flip.
-      for(let row=0;row<18;row++)for(let col=0;col<6;col++){
-       if((row+col)%2)continue
-       const x=col*4.25-12.75,y=10+row*4.5-col*1.2
-       mark([x,y,x+4.25,y-1.2,x+4.25,y+3.3,x,y+4.5],coal)
-      }
-      spot(0,49,12.5,18.8,coal);crown(34,lemon);grin(54,chalk)
-      bolt(0,80,lemon)
-     }else{
-      bolt(0,4,lemon)
-      mark([-9,12,-6,9],chalk,1.7);mark([7,15,9,12],chalk,1.65)
-      mark([-12,35,-7,33,-8,29,2,32,9,27],chalk,1.8)
-      mark([-10,44,-12,42],lemon,1.4);mark([7,37,10,34],lemon,1.8)
-      grin(48,lemon)
-      mark([-10,64,-3,61,-4,65,11,59],chalk,1.9)
-      crown(86,lemon)
-      for(const y of [21,79])for(const s of sides)for(const t of sides)
-       spot(5*s,y+2.6*t,.84,.84,chalk)
-     }
+     skateDesigns.paint(ctx,under?opt.print:(opt.grip??opt.print),under)
      ctx.restore()
     }
     ctx.fillStyle='#fff';ctx.fillRect(29,0,10,100)
@@ -1504,8 +1534,8 @@ function streetModel3(T,id,opt={}){
      disc(x,5.5,0,1.7,'#94aaa7',20,.58)
      for(const t of sides){
       disc(x,5.5,9.8*t,4.9,opt.wheel??'#f38347',5.15,.75)
-      disc(x,5.5,12.5*t,3.1,chalk,.64,.34)
-      disc(x,5.5,12.95*t,1.55,coal,.48,0)
+      disc(x,5.5,12.5*t,3.1,'#fff3d5',.64,.34)
+      disc(x,5.5,12.95*t,1.55,'#26252a',.48,0)
      }
     }
     break

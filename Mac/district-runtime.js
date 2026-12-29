@@ -62,7 +62,7 @@ function addDistrict(data,texture){
   const b=group(),h=streetKit.defs[id].h,roof=h-kit.roofY
   const img=side=>tex(doc(streetKit.facade(id,tone,side,true,3,false,frame,null,kits[id]),256,h,1.5))
   // Leave room for the moving doors without moving the rear wall.
-  const recess=!far&&['soda209','sole','gallery'].includes(id)?68*k-.255:0
+  const recess=!far&&(['soda209','sole','gallery'].includes(id)||streetKit.shopDoors[id])?68*k-.255:0
   block(b,0,roof*k/2,-.12-recess/2,W-.026,roof*k,D-.27-recess,c[kit.wall])
   plainSides(b,W,D,roof*k,c[kit.wall])
   if(id==='lateCup')coffeeReturn(b,W,D,tone,texture)
@@ -249,6 +249,22 @@ function addDistrict(data,texture){
    for(const s of [-half,half])solids.push({stoop:a.grindId,x:a.x+nz*s+nx*42*k,z:a.z-nx*s+nz*42*k,hx:nz?.026:42*k,hz:nz?42*k:.026})
    attach(l,null,solids.at(-2));attach(l,null,solids.at(-1))
   }
+  if(id==='antiqueShop'){
+   const wall=parcelSolids.get(mapKey(x,z))
+   for(const s of fitAntiqueCorner(b,l,wall)){
+    solids.push(s);attach(l,null,s)
+   }
+  }
+  if(id==='skateShop'){
+   const mid=42*fw/242,half=19*fw/242,out=24*k*depth/D,r=12*k*depth/D
+   const board={x:fx+nz*mid+nx*out,z:fz-nx*mid+nz*out,hx:nz?half:r,hz:nz?r:half}
+   solids.push(board);attach(l,null,board)
+  }
+  if(id==='instrumentShop'){
+   const mid=62*fw/242,half=44*fw/242,out=14*k*depth/D
+   const step={x:fx+nz*mid+nx*out,z:fz-nx*mid+nz*out,hx:nz?half:out,hz:nz?out:half}
+   solids.push(step);attach(l,null,step)
+  }
   if(id==='deli')solids.push({x:fx+nz*48*k+nx*18*k,z:fz-nx*48*k+nz*18*k,hx:nz?54*k:17*k,hz:nz?17*k:54*k})
   if(id==='deli')attach(l,null,solids.at(-1))
  }
@@ -336,7 +352,7 @@ function addDistrict(data,texture){
   const {o,step,bounds}=r
   // A story location keeps its original lot object through editor moves.
   // Keep references to the moving meshes out of serialized map records.
-  if(r.landmark||r.modelId==='sole'||r.modelId==='gallery'){
+  if(r.landmark||r.modelId==='sole'||r.modelId==='gallery'||streetKit.shopDoors[r.modelId]){
    const site=r.landmark?o:lot
    Object.defineProperty(site,'leaves',{value:[],configurable:true})
    r.items[0].doorSite=site

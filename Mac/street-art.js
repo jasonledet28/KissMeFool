@@ -109,12 +109,12 @@ const streetKit=(()=>{
   cycleFix:['BIKE REPAIR','red','denim',399],
   tireShop:['TIRE SHOP','denim','yellow',370],
   toolsShop:['HARDWARE','sand','pine',391],
-  socksShop:['FUN SOCKS','mint','yellow',375],
+  socksShop:['SOCK HOLE','mint','yellow',375],
   midCup:['CAFE CRANKY','red','umber',388],
   vintageShop:['VINTAGE','mint','pink',365],
   antiqueShop:['ANTIQUES','brown','pine',408],
   iceShop:['ICE CREAM','denim','pink',374],
-  skateShop:['SKATE SHOP','red','yellow',369],
+  skateShop:['GNARLY SKATES','red','yellow',369],
   burgerShop:['BURGER JOINT','sand','red',394],
   petShop:['PET SHOP','mint','denim',380],
   puppetStage:['PUPPETS WORKING','red','umber',400],
@@ -138,6 +138,13 @@ const streetKit=(()=>{
   defs[id]={id,name:name+' · Rideable',layer:'Props',w,h,r:0,rideSlot:slot}
  }
  // Resolve the same parts for drawings, textures and physical geometry.
+ // Match the glass in the drawing, hinge, collision and interaction.
+ // Antiques pulls back from both curbs. The lot ID and rear corner stay put.
+ const shopDoors={
+  skateShop:{x:22,r:86,top:52,width:1,depth:1},
+  socksShop:{x:22,r:86,top:57,width:1,depth:1},
+  antiqueShop:{x:24,r:94,top:48,width:.85,depth:.855}
+ }
  function building(id,choices={},style='brick'){
   const home=['stoop','bay','tile','flats'].includes(id)
   const shop=!home&&!['movies','library','canalCondo'].includes(id)
@@ -159,7 +166,7 @@ const streetKit=(()=>{
    door:pick('door',['pine','red','yellow','denim','brown'],id==='bay'||id==='deli'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
    arch:id!=='studio'&&pick('lintel',['arch','flat'],['stoop','library'].includes(id)?'arch':'flat')==='arch',
    frame:pick('frame',['brick','stone','sage','none'],style),
-   awning:shop&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?pick('awning',['striped','solid','off'],'striped'):'off',
+   awning:shop&&!shopDoors[id]&&id!=='instrumentShop'&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?pick('awning',['striped','solid','off'],'striped'):'off',
    tank:pick('roof',['tank','plain'],id==='stoop'?'tank':'plain')==='tank'}
  }
  function canalNumber(t){
@@ -240,19 +247,274 @@ const streetKit=(()=>{
    case 'cycleFix':return wheel(32)+wheel(119)+line('M32 62L59 34L77 62H32M77 62L101 31L59 34M119 62L96 20H108M77 62L55 25',4,red)+line('M44 24H62M96 20h14v6',4)+e(77,62,6,6,yellow,2)
    case 'tireShop':return times(3,i=>g(e(0,0,24,25,ink)+e(0,0,15,16,i===1?yellow:blue,2)+e(0,0,5,5,ink)+times(8,j=>g(line('M-3 -21l6 3',1.6,blue),0,0,1,j*45)),29+48*i,i===1?44:60))
    case 'toolsShop':return shelf+trio((color,i)=>box(-5,-12,10,37,color,2)+(i===1?p('M-5 -10Q-23 -24 -8 -35L-6 -22H6L9 -35Q23 -23 5 -10Z',blue,2):box(-16,-26,32,14,denim,2)))
-   case 'socksShop':return line('M4 18Q77 35 150 18',2)+trio(color=>p('M-10 -33H10V1Q12 21 -19 20Q-34 16 -25 5L-10 0Z',color,2.6)+line('M-8 -23H8M-8 -15H8',4,paper)+line('M-18 4l4 13',2))
    case 'vintageShop':return line('M6 21H147',3)+trio(color=>line('M-3 -32Q0 -42 4 -34L0 -26',2)+p('M-6 -24L-21 -16L-16 -5L-10 -9L-14 21H14L10 -9L16 -5L21 -16L6 -24Q0 -11 -6 -24Z',color,2.2)+line('M-10 14H10',3,paper))
-   case 'antiqueShop':return shelf+g(box(-24,-32,48,55,brown)+e(0,-16,23,23,sand,2)+line('M-11 -21L0 -16V-30M0 6V14',3)+e(0,15,5,5,yellow,2),49,57)+g(line('M0 0V35M-14 35H14',5)+p('M-13 -21H13L24 9H-24Z',pink),113,44)
    case 'iceShop':return trio((color,i)=>p('M-15 -6H15L0 30Z',yellow,2)+line('M-8 1L4 13M8 1L-4 13',1.8,brown)+e(0,-12,19,18,[pink,paper,mint][i],2.6)+e(3,-31,4,4,red,1.5))
-   case 'skateShop':return trio(color=>rect(-11,-31,22,62,color,2.4,11)+star(0,0,.69,paper)+times(2,i=>g(line('M-14 0H14',3)+times(2,j=>rect(-16+26*j,-4,6,8,ink,1)),0,i?18:-18)))
    case 'burgerShop':return g(p('M-43 -7C-40 -46 39 -44 43 -7Z',yellow)+line('M-17 -22l4 2M-3 -27l4 -1M13 -22l4 -2',3,paper)+rect(-44,-6,88,10,green,2,5)+rect(-44,4,88,14,umber,2,6)+p('M-35 3H32L12 14Z',yellow,2)+rect(-42,18,84,13,clay,2,6),77,53)
    case 'petShop':return times(2,i=>g(p('M-27 0L-25 -30L-9 -18Q0 -21 10 -18L26 -30L27 2Q24 27 0 26Q-26 25 -27 0Z',i?paper:yellow)+e(-10,0,2.7,3)+e(10,0,2.7,3)+e(0,7,4,3)+line('M-7 12Q0 19 7 12',2),41+72*i,56,1,i?8:-7))
    case 'artShop':return shelf+trio(color=>times(3,j=>g(line('M0 2V-26',4,brown)+p('M-4 -25L0 -40L5 -25Z',color,2),0,2,1,j*22-22))+box(-14,-3,28,26,paper,2)+box(-15,-4,30,10,color,2))
    case 'comicShop':return shelf+trio((color,i)=>box(-19,-28,38,52,color,2)+label(['POW','ZAP','BAM'][i],0,-21,8,ink,1.9)+star(0,4,1.25,paper))
    case 'toysShop':return shelf+trio((color,i)=>box(-19,-12,38,37,color,2)+label('ABC'[i],0,-4,18)+e(0,-22,11,10,[yellow,blue,pink][i],2))
-   case 'instrumentShop':return times(3,i=>g(rect(-4,-33,8,40,brown,2)+rect(-6,-37,12,10,sand,2)+p('M0 -7Q19 -9 13 6C34 32 -33 33 -13 5Q-17 -9 0 -7Z',[yellow,red,sand][i],2)+e(0,5,5,5)+line('M-6 15H6',3),27+48*i,59,1,i*10-10))
   }
   return ''
+ }
+ // 100-unit sign lettering shared by the courtyard wall and Music Shop.
+ const caps={
+   A:[92,'M0 99L29 2H64L92 99H62L58 81H33L29 99ZM37 60H54L46 26Z'],
+   G:[91,'M86 15L69 35C48 14 29 28 29 51Q30 79 62 73V62H45V43H89V87C68 111 0 110 1 50Q2 4 43 0Q70 -3 86 15Z'],
+   L:[70,'M2 1H31V73L68 72L69 99H2Z'],
+   T:[81,'M1 2H80L79 28H55V99L26 98V27H2Z'],
+   Y:[87,'M1 2H32L44 36L56 1H86L58 64V98H29V62Z'],
+   C:[82,'M80 17L64 34Q57 26 46 26C21 26 20 75 47 75Q59 75 66 66L82 84Q69 101 45 101C-15 101 -14 0 45 0Q70 -1 80 17Z'],
+   D:[86,'M3 2L39 1Q85 0 85 49Q85 99 38 99H2ZM31 26V74H39C63 74 64 25 39 26Z'],
+   E:[70,'M3 2L68 1V25H31V39L62 38V60H31V75L69 74L70 99H2Z'],
+   H:[85,'M2 1L31 2V38H54L53 1H83L84 99H54V63H31V99L2 98Z'],
+   I:[35,'M3 2L32 1L33 99H2Z'],
+   K:[87,'M2 2H31V39L53 1H85L55 48L87 98L52 99L31 62V99H2Z'],
+   M:[103,'M2 99L4 2H37L52 43L67 1H99L102 99H74L73 50L57 89H45L29 50V99Z'],
+   N:[87,'M3 1H30L58 48L57 2H84L85 99H58L29 52L30 99H2Z'],
+   O:[91,'M46 0C106 -1 105 100 46 101C-15 101 -14 1 46 0ZM45 25C24 25 25 76 46 76C67 76 67 25 45 25Z'],
+   R:[82,'M2 1H42C85 0 92 45 66 61L83 99H51L38 69H31V99H2ZM31 24V47H41C55 47 55 24 41 24Z'],
+   S:[78,'M76 14L61 33C51 23 30 20 30 29C30 39 77 35 77 68C77 104 28 111 1 86L16 66C27 78 49 81 49 71C49 60 2 65 2 31C2 0 46 -11 76 14Z'],
+   P:[81,'M2 1H42C93 0 94 72 43 72H31V99H2ZM31 25V48H41C56 48 56 25 41 25Z'],
+   U:[87,'M2 2L30 1V60C30 81 56 81 56 60V1H85L86 61C86 115 1 114 1 61Z']
+ }
+ function blockLetters(text){
+   let width=-9
+   const letters=[]
+   for(const ch of text.toUpperCase()){
+     if(ch===' '){width+=39;continue}
+     const [w,d]=caps[ch],i=letters.length%8
+     letters.push({d,x:width+9,y:[0,-2,1,0,2,-1,1,-2][i],angle:[-1.4,.7,-.5,1.3,-1,.5,-1,1.4][i]})
+     width+=w+9
+   }
+   return {width,letters}
+ }
+ // Keep the glass, door and steps in the same drawing space as the street model.
+ // The flea market wraps from the front right case onto the left-hand
+ // side street. These dimensions drive the furniture AND its collision.
+ const antiqueDisplays=[
+  {x:162,z:32,w:86,d:48,kind:'desk'},
+  {x:224,z:29,w:38,d:39,kind:'chair'},
+  {x:-16,z:-45,w:42,d:78,kind:'cases'},
+  {x:-15,z:-116,w:40,d:42,kind:'chair'},
+  {x:-15,z:-163,w:40,d:42,kind:'chair'},
+  {x:-15,z:-234,w:42,d:85,kind:'desk'},
+  ...[[-28,54],[245,54],[-28,-346]].map(([x,z])=>({x,z,w:8,d:8,kind:'column'}))
+ ]
+ function antiques(c,side=false){
+  const {rect,line,p,e,label,box,ink,paper,star}=c
+  const gold='#efc375',wine='#892f37',wood='#9b5938',dark='#342f2b',metal='#2a3435',cream='#fff2bb',teal='#5da4a2'
+  function lamp(x,y,k){
+   return g(rect(-2,-24,4,23,gold,1.2)+e(0,0,11,2.5,gold,1.6)
+    +p('M-6 -40Q0 -43 6 -40L16 -21Q12 -18 8 -21Q4 -18 0 -21Q-4 -17 -8 -21Q-12 -18 -16 -21Z',cream,1.5)
+    +line('M-3 -39L-8 -22M3 -39L8 -22',1.2,gold)+e(0,-42,2,2,gold),x,y,k)
+  }
+  function radio(x,y){
+   return g(rect(-20,-23,40,23,wood,2,4)+rect(-16,-20,32,6,cream,1)
+    +times(6,i=>rect(-15+2.8*i,-11,1.6,8,dark,0))+times(2,i=>e(6+7*i,-7,3,3,gold,1.3))
+    +line('M-13 -17H11M4 -19V-15',.95),x,y)
+  }
+  function jug(x,y,k,color){
+   return g(p('M-5 -25H5Q0 -18 8 -15C16 -12 10 -1 6 0H-6C-13 -4 -13 -14 -6 -16Q-1 -18 -5 -25Z',color,1.7)
+    +e(0,-25,6,1.5,color,1.4)+line('M-8 -10Q0 -6 8 -10',2,cream),x,y,k)
+  }
+  function painting(x,y,s){
+   return g(rect(0,0,38,30,gold,2)+rect(3,3,32,24,'#8bb8b3',1.3)+e(23,10,4,4,cream)
+    +p('M4 22L13 9L23 21L29 16L34 20V26H4Z','#4d7865',.9)
+    +p('M10 14L13 9L17 14L14 13L12 15Z',cream,0),x,y,s)
+  }
+  function portrait(x,y){
+   return g(rect(0,0,35,39,gold,1.8)+rect(3,3,29,33,'#944746',1.3)
+    +p('M8 33Q10 24 18 24Q27 24 28 33Z',metal,1)
+    +p('M9 19L8 9L15 13Q19 11 22 13L28 9L27 21Q26 28 18 28Q9 28 9 19Z','#e8b76a',1.5)
+    +e(14,18,1.2,2)+e(22,18,1.2,2)+e(18,22,1.6,1)
+    +line('M12 21L6 20M12 23L6 24M24 21L30 20M24 23L30 24',.9),x,y)
+  }
+  function clock(x,y){
+   return g(rect(-14,-3,28,39,wood,2,4)+line('M0 9V25',2,gold)+e(0,26,6,6,gold,1.5)
+    +e(0,0,18,18,gold,2)+e(0,0,15,15,cream,1.5)+line('M-9 -5L0 0L6 -10',2.4)+e(0,0,1.8,1.8),x,y)
+  }
+  function windowBay(x,y,w,h,pattern){
+   let a=rect(0,0,w,h,'#3f4841',1)
+   if(pattern===0)a+=painting(15,9,.96)+clock(96,24)+lamp(31,82,1.16)
+     +radio(70,81)+jug(108,81,1.2,teal)+rect(0,83,w,6,wood,1.3)
+   if(pattern===1)a+=clock(30,37)+portrait(66,9)+radio(78,83)+jug(116,83,1.1,'#df9272')
+   if(pattern===2)a+=lamp(30,81,1.55)+star(72,22,.95,gold)+star(90,14,.5,cream)+jug(72,82,1.5,teal)+jug(102,82,.8,cream)
+   return g(a+wrap(p('M3 56L40 1H54L3 78ZM67 88L116 9V29L79 88Z',cream,0),.105)
+    +line('M8 18l7 -10M9 24l4 -5',1.4,'#b4d3c2'),x,y)
+  }
+  const w=side?354:242
+  let a=rect(0,0,w,166,'#593d31',1)+rect(3,40,w-6,124,metal,1)
+  if(side){
+   a+=windowBay(79,46,130,92,1)+windowBay(215,46,130,92,2)
+    +rect(8,44,63,115,wood,2)+times(6,i=>line('M'+(14+10*i)+' 46V158',1.3,'#603e32'))
+    +painting(19,61,1.05)
+  }else{
+   a+=windowBay(95,46,136,92,0)
+    +rect(17,48,70,116,metal,2)+rect(22,52,60,86,'#63807a',1)
+    +rect(25,55,54,80,'#344440',1)+rect(25,142,54,16,'#494442',1.4)
+    +line('M25 83H79M21 118H83',3,metal)+line('M30 75l10-14m-4 13l5-7M53 132l17-25',1.4,'#90bab4')
+    +line('M34 96L51 79L66 94',1.3,gold)+g(box(-16,-7,32,14,wine,1.2)+label('OPEN',0,-3.3,6.5,cream,2.2),50,96,1,-4)
+    +rect(76,105,4,18,gold,1.5,2)
+  }
+  const center=side?211:121
+  a+=rect(center-117,1,234,39,wine,2.5,1)+rect(center-114,4,228,33,'none',1.3,2,gold)
+    +label('ANTIQUES',center,8,17.5,cream,2.35)+label('& COLLECTIBLES',center,27.4,6.55,gold,1.7)
+    +star(center-91,20,.69,gold)+star(center+91,20,.69,gold)
+  for(const x of (side?[81,145,216,280]:[96,163]))a+=rect(x,143,62,15,'#3f4641',1.5)
+  return a
+ }
+ function sockHoleFront(c,depthPass){
+  const {ink,paper,rect,p,line,e,label,box,star}=c,black='#2d353a',cream='#fff7e6',blue='#448e96',pink='#d35d88',green='#93a250',yellow='#f7bb4d'
+  const swatch=[blue,'#805278',green,pink,blue,pink,green,'#805278',blue]
+  const sock=(base,trim,i)=>{
+   let art=p('M-8 -19H8V8Q8 12 3 14L-11 18Q-19 18 -19 10Q-19 6 -8 4Z',base,1.8)
+    +rect(-9,-21,18,6,trim,1.6)+p('M-18 10Q-17 7 -14 7L-10 17Q-18 18 -18 10ZM7 4Q0 5 1 14Q8 13 7 4Z',trim,1)
+   if(i===0)art+=times(3,j=>line('M-7 '+(-11+5*j)+'h14',2.6,trim))
+   if(i===1)art+=e(0,-5,5.7,5.7,yellow,1.3)+line('M-2 -7v1M2 -7v1M-3 -4q3 4 6 0',1.4)
+   if(i===2)art+=times(3,j=>g(star(0,0,.29,trim),j===1?3:-3,j*6-11))
+   return art
+  }
+  let a=rect(6,38,230,127,black,2)+rect(15,50,64,114,black,1.6)+rect(20,61,54,97,'#674a3d',1.7)
+   +rect(20,59,54,33,'#9d7457',0)+rect(20,140,54,18,'#415951',1.4)
+   +wrap(p('M21 114L59 59H70L21 130ZM47 157L73 118V137L59 157Z',cream,0),.21)
+   +line('M19 112H73',3.1,black)+rect(66,98,5,21,yellow,1.7,2.5)
+   +label('OPEN',45,121,7,cream,2)+line('M32 132H57',1.2,cream)
+   +rect(84,56,147,85,'#6f5043',2)+rect(86,59,143,47,'#a97755',0)
+   +times(4,i=>rect(86+36*i,145,33,14,'#405058',1.4))
+   +line('M86 73H229',3,black)
+  for(let i=0;i<3;i++){
+   const x=112+i*46
+   a+=g(line('M0 0C-7 -8 5 -10 2 -3Q0 1 1 5',1.8)+p('M1 4L-12 11H13Z','none',1.8,cream),x,76)
+   a+=g(sock([pink,blue,green][i],[cream,pink,yellow][i],i),x,107,.95,[8,-7,12][i])
+  }
+  a+=line('M87 130H228',2.4,yellow)+label('SOCKS + LACES',158,132,6.3,cream,2.2)
+   +wrap(p('M87 93L111 57H122L87 115ZM171 129L220 57H230L183 129Z',cream,0),.17)
+   +rect(1,0,240,44,cream,2,1)
+  ;[...'SOCK HOLE'].forEach((ch,i)=>{
+   if(ch!==' ')a+=label(ch,23+i*24.5,11.5,18.7,swatch[i],1.7)
+  })
+  a+=line('M16 35H226',1.1,green)
+  if(!depthPass)a+=times(23,i=>rect(2+10.35*i,40,10.55,16,i%2?cream:black,0,0))+line('M2 56H240',2,ink)
+  return a
+ }
+ // Chalk alien on a separate A-frame, away from the hinged glass leaf.
+ function gnarlyBoard(c){
+  const {rect,line,ink,paper,p,e,star,label}=c,teal='#92dbc3',coral='#ff7859'
+  return rect(1,1,36,49,'#242734',2,1)+rect(3,3,32,45,'none',.85,1,teal)
+   +label('OPEN',19,5,6.6,paper,2)
+   +p('M6 45Q6 36 18 35Q29 34 32 45Z',coral,1,paper)
+   +p('M10 24C7 33 17 39 20 39C26 36 32 28 28 22Z',teal,1,paper)
+   +p('M13 25Q19 25 18 32Q13 31 13 25M21 32Q21 25 27 25Q26 31 21 32',ink,.6)
+   +line('M18 34q2 1 4 -1',.9)
+   +p('M9 24Q7 13 18 13Q28 12 29 22L9 24Z',coral,1,paper)
+   +p('M8 21L29 18L30 23L8 26Z',coral,1,paper)
+   +line('M15 14l-1 5m6-6v5m4-3l1 2M9 40l4 4m11 0l4-5',1,paper)
+   +star(7,33,.21,paper)+star(31,15,.22,paper)
+ }
+ function gnarlyFront(c,depthPass){
+  const {rect,box,line,ink,paper,e,p,label,star}=c
+  const frame='#2a3436',pine='#22564f',aqua='#8ed3bb',cream='#fff2cd',orange='#f57047',sun='#ffce4d'
+  const colors=[orange,aqua,sun,'#6f99bf','#ea90aa',cream]
+  // Transom, metal stile, glazed entry and the hand-painted open sign.
+  let a=box(17,36,74,130,frame,2.3)+rect(22,42,64,8,'#789a97',1)
+   +rect(22,52,64,112,'#81968d',1.6)+rect(26,56,56,96,'#263d3e',1.5)
+   +rect(28,58,52,36,'#516361',0)+box(29,103,49,34,'#435953',0)
+   +wrap(p('M28 120L70 57H79L28 134ZM64 151L80 124V141L73 151Z',cream,0),.13)
+   +line('M30 77l10-16m-8 22l6-10m29 73l9-13',1.8,'#96b5ae')
+   +line('M39 89L54 75L68 85',1.2,cream)+e(54,75,1.5,1.5,cream)
+   +g(rect(-16,-7,32,14,orange,1.3,2)+label('OPEN',0,-3.2,6.4,cream,2.3),54,91,1,-7)
+   +rect(75,105,4,19,cream,1.7,2)+line('M25 157H83',1.6,cream)
+  // A partly raised rolling shutter over a wall of decks and a glass wheel case.
+  a+=box(98,38,144,127,frame,2)+rect(103,59,134,102,'#293839',0)
+    +p('M103 59L115 70V152L103 161ZM237 59L227 70V152L237 161Z','#42524d',0)
+    +rect(115,68,112,81,'#565247',0)
+    +rect(117,71,108,2.7,cream,0)
+  const onRack=(i)=>{
+   const k=colors[i%6]
+   return rect(-6.5,-21,13,42,k,1.6,6.5)
+    +[p('M0 -15L-5 2H0L-2 15L6 -3H1L4 -15Z',cream,1),
+      times(5,j=>rect(-6,-12+j*6,12,3.2,j%2?cream:pine,0,0)),
+      e(0,0,5.8,6,cream,1)+e(-2,-1.7,.8,1.4)+e(2,-1.7,.8,1.4)+line('M-3 1q3 4 6 0',1.3),
+      p('M-6 7Q4 4 -2 -6Q6 -1 6 -12V1Q1 10 -6 12Z',aqua,1),
+      star(0,0,.58,sun)+star(1,-12,.24,cream)+star(-1,12,.26,cream),
+      times(4,j=>times(2,q=>rect(-6+6*q,j*6-12,6,6,(q+j)%2?cream:ink,0,0)))][i%6]
+    +line('M-2 -12h4M-2 12h4',1.1)
+  }
+  a+=times(5,i=>g(onRack(i),124+15.4*i,97+(i%2)*1.8,.93,i%2?5:-4))
+   +times(8,i=>g(rect(-15,-2.5,30,5,colors[(i+3)%6],1.3,2.5)+line('M-6 -1h11',1,frame),210,79+i*5.2,1,-3))
+   +rect(110,123,117,34,'#718c86',1.8)+rect(112,126,113,4,cream,0)
+   +times(2,j=>times(9,i=>g(e(0,0,4.5,4.5,colors[(i+j*2)%6],1.2)+e(0,0,1.65,1.65),121+12*i,136+11*j)))
+   +line('M112 142H225M169 123V155',1.6,frame)
+   +p('M106 119L115 115H217L230 119V124H106Z','#dea762',1.8)
+   +box(104,154,131,7,frame,1)
+   +wrap(p('M105 104L131 61H151L105 135ZM145 158L202 61H211L154 158Z',paper,0),.13)
+   +rect(99,40,142,22,'#a3a8a0',2)
+   +times(4,i=>line('M100 '+(44+4.2*i)+'h140',1.2,'#596467'))+box(97,59,146,5,frame,1.6)
+  // A maple-edged sign in the same colours as the shop's indoor badge.
+  const {letters,width}=blockLetters(shopFronts.skateShop[0])
+  const word=k=>'<g fill-rule="evenodd">'+letters.map(({d,x,y,angle})=>g(p(d,k,0),x,y,1,angle)).join('')+'</g>'
+  const bolt=p('M-2 -11H6L0 -2H6L-6 12L-3 2H-8Z',sun,1.3)
+  a+=rect(8,0,240,38,frame,2,2)+rect(11,2,234,34,pine,1.2,16,cream)
+   +g(bolt,27,19)+g(bolt,229,19)
+   +'<g transform="skewX(-9)">'+g(word(orange),43,11,180/width,0,.198)+g(word(cream),41,8.5,180/width,0,.198)+'</g>'
+  if(!depthPass)a+=g(gnarlyBoard(c),150,114)
+  return a
+ }
+ function musicFront(c,depthPass){
+  const {box,rect,p,e,line,label,ink,paper,star}=c
+  const peach='#ff997e',rose='#d83d62',cream='#ffedba',navy='#182349',aqua='#76c6ba'
+  const wood='#d36b50',wine='#9b3844',frame='#633b32',glass='#243e42',brass='#ffcb58'
+  let a=box(17,48,218,93,wood,2.4)+box(20,51,212,87,peach,1.5,frame)
+  // Instruments behind glass. The offset waist, pickguard, bridge and six
+  // tuning pegs keep the solid body distinct from the acoustic at street scale.
+  function guitar(electric){
+   const body=electric?'#49b9aa':'#ffb946'
+   let s=box(-2.3,-26,4.6,36,'#97503c',1.5)
+   s+=p('M-2 -21L-3.5 -30L0 -32L3.5 -30L2 -21Z',wood,1.3)
+   for(const side of [-1,1])s+=times(3,j=>e(3.6*side,-29+j*2.7,1.35,1,cream,.7))
+   s+=electric?p('M-2 0Q-6 0 -8 -7Q-14 -6 -11 4C-9 12 -20 12 -15 23Q-9 32 6 28C20 24 12 12 10 8Q9 5 14 -2Q15 -7 10 -5Q7 1 2 0Z',body,2)
+    :p('M0 -4C-8 -5 -13 1 -10 7C-7 13 -17 13 -15 23C-13 34 13 34 15 23C17 13 7 13 10 7C13 1 8 -5 0 -4Z',body,2)
+   s+=electric?p('M-3 2Q1 6 10 1C6 9 12 12 11 17Q10 24 5 23L1 17H-4Z',cream,1)
+    :e(0,9,5.1,5.1,cream,1.2)+e(0,9,3.6,3.6,ink)+p('M6 7Q11 16 3 19L3 15Q7 12 6 7Z',frame,0)
+   s+=rect(-2.1,-21,4.2,25,frame,.8)+times(4,i=>g(line('M-2 0H2',.8,cream),0,i*5-17))
+   if(electric)s+=line('M-3 7H3M-3 13H3',2.2)+e(7,17,1.25,1.25,ink)+e(7,21,1,1,ink)
+   return s+line('M-5 21H5',2.7)+line('M-1 -25V21M1 -25V21',.52,cream)
+  }
+  a+=rect(25,54,121,77,frame,2,5)+rect(28,56,115,72,aqua,0,4)+rect(31,59,109,66,glass,1.1,3)
+  a+=p('M32 101L139 66V86L32 117Z','#325356',0)
+  a+=line('M34 117H138',2.3,frame)+rect(34,118,103,5,'#af6848',0,0)
+  // A little cloth-front amp with a handle and brass controls.
+  a+=rect(78,94,15,9,ink,1,3)+rect(69,97,33,21,frame,1.5,2)
+    +box(72,104,27,11,'#e9c98e',1.3)+times(4,i=>line('M74 '+(106+i*2)+'h23',.7,frame))
+    +times(3,i=>e(77+i*5,101,1.2,1.2,brass))
+  a+=g(guitar(false),55,90,.86,-10)+g(guitar(true),115,90,.91,10)
+  a+=star(78,74,.42,cream)+star(96,87,.3,brass)+star(128,107,.29,paper)
+  a+=wrap(line('M35 72l8 -10M34 82l7 -9M130 75l6 -7',2.1,paper),.7)
+  // Offset entry, transom and hanging card.
+  a+=box(152,54,77,86,frame,2)+rect(156,56,69,13,aqua,1.2,3)+rect(159,58,63,9,glass,0,2)
+  a+=label('345',190,60,5.5,cream,2.4)
+  a+=box(157,72,67,67,wood,1.7)+rect(162,76,57,50,aqua,1.7,3)+rect(165,79,51,44,glass,0,2)
+    +p('M165 115L216 83V100L165 121Z','#385b60',0)+line('M185 91l6 -7l8 7',1.1,cream)
+    +g(box(-15,-6,30,13,cream,1.5)+label('OPEN',0,-3,6.7,wine,2.5),192,97,1,-5)
+    +box(162,129,57,7,wood,1.1,frame)+rect(160,103,4,13,brass,1.4,2)
+  a+=box(17,139,218,4,cream,1.5)+box(18,143,127,21,frame,1.6)
+    +times(5,i=>line('M'+(27+24*i)+' 149l7 6',1.3,wood))+line('M19 161H144',1.8,wood)
+  if(!depthPass){
+   a+=times(3,i=>g(box(147,0,86,9,frame,1.3)+box(146,0,88,3,'#e3c29c',1.2),0,139+i*9))
+   a+=line('M149 164V133L151 114V141',2.6)
+  }
+  // Enamel fascia, raised cream shadows and two slanted service ribbons.
+  a+=box(5,-3,246,55,cream,2.5)+rect(8,0,240,49,peach,0,2)
+    +rect(11,2,234,43,'none',1.8,3,rose)+rect(98,1,60,9,rose,0,3)+label('SINCE 2025',128,3.1,4.8,cream,2.5)
+  const {letters,width}=blockLetters(shopFronts.instrumentShop[0])
+  const word=color=>'<g fill-rule="evenodd">'+letters.map(({d,x,y,angle})=>g(p(d,color,0),x,y,1,angle)).join('')+'</g>'
+  a+=g(word(cream),25,15,210/width,0,.228)+g(word(navy),22.5,12.7,210/width,0,.228)
+  for(const [x,text,color] of [[75,'BUY  SELL  TRADE','#168e93'],[181,'REPAIRS + LESSONS',wine]]){
+   a+=box(x-49,39,98,11,color,1.1,color)
+   a+='<g transform="translate('+x+' 41.4) skewX(-14)">'+label(text,1,0,5.4,paper,2.25)+'</g>'
+  }
+  return a+line('M13 7v6M237 5h5M15 42h4',1.3,cream)
  }
  function puppetFront(c){
   const {paper,ink,mint,pink,sand,green,line,e,p,box,rect,label,flower,star}=c
@@ -744,6 +1006,10 @@ const streetKit=(()=>{
    return a+g(z,0,ground)
   }
   if(id==='sole')return a+g(rockerFront(c,depthPass),0,ground)
+  if(id==='antiqueShop')return a+g(antiques(c),7,ground)
+  if(id==='socksShop')return a+g(sockHoleFront(c,depthPass),7,ground)
+  if(id==='skateShop')return a+g(gnarlyFront(c,depthPass),0,ground)
+  if(id==='instrumentShop')return a+g(musicFront(c,depthPass),0,ground)
   if(id==='puppetStage')return a+g(puppetFront(c),0,ground)
   if(id==='lateCup')return a+g(blankShop(c),0,ground)
   if(id==='midCup')return a+g(crankyFront(c),0,ground)
@@ -995,6 +1261,6 @@ const streetKit=(()=>{
   playTower:[[0,0,131,49],[81,115,30,70],[-81,73,28,30]],
   climber:[[0,0,72,72]]
  }
- return {sodaLights,blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
+ return {blockLetters,shopDoors,antiques,antiqueDisplays,gnarlyBoard,sodaLights,blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
 })()
 

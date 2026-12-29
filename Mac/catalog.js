@@ -277,7 +277,7 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
  const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
- let mats=matrixList(still?null:time,c,ls,library)
+ let mats=matrixList(still?null:time,still?{...c,act:action}:c,ls,library)
  if(!still&&handoff)mats=joinActions(handoff.from,{mats,ls,dir:c.dir,act:action},handoff.progress,library).mats
  if(!still)classicMotion(mats,ls,c.dir,action,time,c,library,c.part)
  if(review){

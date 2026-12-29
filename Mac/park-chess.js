@@ -229,10 +229,58 @@ globalThis.parkChess=(()=>{
       const center=t.model.getWorldPosition(V()),d=Math.hypot(P.x-center.x,P.z-center.z);
       if(d<distance){distance=d;best=t}
     }
-    if(best)return {key:'parkChess',obj:best.model,off:1.25,onSelect:()=>sit(best)};
+    if(best)return {key:'parkChess',obj:best.model,off:best.label?.visible?1.02:1.25,wall:best.label,onSelect:()=>sit(best)};
+  }
+  function tablePaint(name,blockLetters){
+    const canvas=document.createElement('canvas')
+    canvas.width=1024;canvas.height=512
+    const c=canvas.getContext('2d'),ink='#182349',cream='#fff0c1',salmon='#ff987c'
+    c.scale(canvas.width/800,canvas.height/400)
+    c.lineJoin=c.lineCap='round'
+    const {letters,width}=blockLetters(name)
+    const glyphs=letters.map(({d,x,y,angle})=>({path:new Path2D(d),x,y,angle}))
+    function word(dx,dy,color,edge=0){
+      for(const {path,x,y,angle} of glyphs){
+        c.save()
+        c.translate(395-width/2+dx+x,24+dy+y)
+        c.rotate(angle*Math.PI/180)
+        if(edge){c.strokeStyle=color;c.lineWidth=edge;c.stroke(path)}
+        c.fillStyle=color;c.fill(path,'evenodd')
+        c.restore()
+      }
+    }
+    // Offset passes of paint leave the wall visible around each silhouette.
+    word(10,12,salmon,15);word(0,0,salmon,15)
+    word(10,12,cream,4);word(0,0,ink)
+    // The tips share the exact table center. The shaft and head are different
+    // on each game so players can recognize them from the end of the aisle.
+    function arrow(d,paint){
+      const shape=new Path2D(d)
+      c.save();c.translate(6,8)
+      c.lineWidth=21;c.strokeStyle=ink;c.stroke(shape)
+      c.restore()
+      c.lineWidth=20;c.strokeStyle=cream;c.stroke(shape)
+      c.lineWidth=9;c.strokeStyle=ink;c.stroke(shape)
+      c.fillStyle=paint;c.fill(shape)
+    }
+    if(name==='checkers'){
+      arrow('M367 169L433 169L433 250L480 247L400 330L320 247L367 250Z',salmon)
+      for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+        c.fillStyle=(i+j)%2?cream:ink;c.fillRect(370+i*20,173+j*20,20,20)
+      }
+    }else if(name==='dominoes'){
+      arrow('M296 234C310 149 422 147 425 237L463 219Q447 280 400 330Q352 281 339 222L377 237C376 201 334 197 315 240Z','#49bdb5')
+      c.fillStyle=cream
+      for(const [x,y] of [[349,192],[380,199],[399,224]]){
+        c.beginPath();c.arc(x,y,6,0,2*Math.PI);c.fill()
+      }
+    }else{
+      arrow('M398 166L460 166L412 222L458 217L418 278L450 271L400 337L353 272L376 277L397 243L341 251Z','#ffca4c')
+    }
+    return canvas
   }
   // Paint directly on the west-facing side behind the courtyard tables.
-  function paintNames(sites){
+  function paintNames(sites,blockLetters){
     for(const t of tables){
       const {group,name}=t,{x,z}=group.position;
       if(t.label)t.label.visible=false;
@@ -240,25 +288,14 @@ globalThis.parkChess=(()=>{
       const wall=sites.find(b=>b.nz&&!b.angle&&b.x-b.front/2>x&&b.x-b.front/2<x+4&&Math.abs(z-b.z)<b.depth/2);
       if(!wall)continue;
       if(!t.label){
-        const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
-        const c=canvas.getContext('2d'),word=name.toUpperCase();
-        c.font='900 128px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
-        c.lineJoin='round';c.lineWidth=10;
-        for(let i=0;i<word.length;i++){
-          c.save();c.translate((i+.5)*768/word.length,94+3*Math.sin(i*4));
-          c.rotate(.038*Math.sin(i*2+1));c.scale(Math.min(1.12,84/c.measureText(word[i]).width),1.12);
-          c.strokeStyle='#26353a';c.strokeText(word[i],0,5);
-          c.fillStyle='#26353a';c.fillText(word[i],0,5);
-          c.fillStyle='#fff0c9';c.fillText(word[i],0,0);c.restore();
-        }
-        const map=new THREE.CanvasTexture(canvas);map.anisotropy=4;
-        const mat=new THREE.MeshBasicMaterial({map,transparent:true,opacity:.94,depthWrite:false});
-        t.label=new THREE.Mesh(new THREE.PlaneGeometry(word.length*.287,.61),mat);
+        const map=new THREE.CanvasTexture(tablePaint(name,blockLetters));map.anisotropy=4;
+        const mat=new THREE.MeshBasicMaterial({map,transparent:true,opacity:.96,depthWrite:false});
+        t.label=new THREE.Mesh(new THREE.PlaneGeometry(800/260,400/260),mat);
         t.label.rotation.y=-Math.PI/2;t.label.name='Wall lettering '+name;
         group.parent.add(t.label);
       }
       t.label.visible=true;
-      t.label.position.set(wall.x-wall.front/2-.012,wall.bottom+2.32,z);
+      t.label.position.set(wall.x-wall.front/2-.012,wall.bottom+2.25,z);
     }
   }
   return {paintNames,register(group,model,name){tables.add({group,model,name})},cue,frame,get active(){return !!seat}};

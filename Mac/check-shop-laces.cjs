@@ -4,13 +4,13 @@ const page=process.argv[2]||path.join(__dirname,'Accessories-Shop.html')
 const html=fs.readFileSync(page,'utf8')
 const categories=html.match(/<nav class="categories"[^>]*>(.*?)<\/nav>/s)[1]
 const tabs=Array.from(categories.matchAll(/<button id="(\w+)"[^>]*>(.*?)<\/button>/g),m=>[m[1],m[2]])
-assert.deepEqual(tabs,[['hats','Hats'],['socks','Socks'],['laces','Laces'],['shoes','Shoes']])
+assert.deepEqual(tabs,[['hats','Hats'],['socks','Socks'],['laces','Laces'],['shoes','Shoes'],['skateboards','Skateboards']])
 assert.match(html,/<nav id="laceCollections"[^>]*hidden/)
 assert.match(html,/<nav id="shoeCollections"[^>]*hidden/)
 const code=[]
 for(const [,src,inline] of html.matchAll(/<script(?: src="([^"]+)")?>(.*?)<\/script>/gs)){
  if(!src){code.push(inline);continue}
- if(!['accessory-poses.js','shop-fitting.js','designer-laces.js','shop-laces.js','designer-shoes.js','shop-shoes.js','socks.js','shop-socks.js'].includes(src))continue
+ if(!['accessory-poses.js','shop-fitting.js','designer-laces.js','shop-laces.js','designer-shoes.js','shop-shoes.js','socks.js','sock-designs.js','shop-socks.js','deck-prints.js','grip-prints.js','ink3d.js','Mac/ink3d.js','shop-skateboards.js'].includes(src))continue
  let script=fs.readFileSync(path.join(path.dirname(page),src),'utf8')
  if(!process.argv[2]&&src==='shop-fitting.js'){
   const game=fs.readFileSync(path.join(__dirname,'Game/neighborhood.html'),'utf8')

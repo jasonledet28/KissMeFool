@@ -110,11 +110,123 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   box(mid,y,-65,w+1,height,2,id==='gallery'?'#383a40':'#302621',0)
   for(const z of [-13,-32,-51])box(mid,b-.6,z,w-1,.3,17,brown,0)
  }
+ function retailDoor(){
+  const entry=streetKit.shopDoors[id]
+  shopDoor(entry.x,ground+entry.top,entry.r,ground+164,6)
+ }
  const doorX=right?163:28
  const ground=h-166
  const trim=c[kit.shopTrim]||({electronics:c.denim,sole:sand,soda209:'#343936',unionMarket:'#ab493b',pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
  if(home){
   inset(doorX,h-130,doorX+60,h-52,9,false)
+ }else if(id==='antiqueShop'){
+  const steel='#303437',oak='#a86439',gold='#e5ad54',blue='#628e98',wine='#913e3d',cream='#ffe8a4'
+  retailDoor()
+  inset(102,ground+46,238,ground+138,6,false,false,paper,steel)
+  holes.push({x:11,y:ground+1,r:245,b:ground+40})
+  panel(11,ground+1,245,ground+40,8)
+  box(128,ground+20,3,232,38,8,wine,.45)
+  const side=new T.Mesh(new T.PlaneGeometry(354,166),new T.MeshBasicMaterial({
+   map:tex(streetKit.doc(streetKit.antiques(c,true),354,166,3)),side:T.DoubleSide}))
+  side.position.set(6,h-83,-177);side.scale.y=-1;side.rotation.y=-Math.PI/2
+  wall.add(side)
+  // The cornice and columns turn the corner above two clear, walkable edges.
+  box(109,ground+2,28,282,8,61,'#784741',.65)
+  box(-10,ground+2,-177,44,8,354,'#784741',.65)
+  for(const {x,z,kind} of streetKit.antiqueDisplays){
+   if(kind==='column'){
+    rod([x,ground+5,z],[x,h+10,z],2.9,steel,.55)
+    box(x,h-9,z,8,24,8,steel,.5);box(x,ground+9,z,9,10,9,oak,.55)
+    continue
+   }
+   // Orient the side street pieces along their own wall.
+   const side=x<0
+   const v=(a,b,c)=>side?[x-c,h-b,z+a]:[x+a,h-b,z+c]
+   const plank=(a,b,c,w,t,d,paint)=>box(...v(a,b,c),side?d:w,t,side?w:d,paint,.62)
+   const leg=(a,c,top)=>rod(v(a,top,c),v(a,-8,c),1.65,oak,.55)
+   const suitcase=(y,w,color)=>{
+    plank(0,y,0,w,15,32,color)
+    for(const dx of [-1,1])plank(dx*w*.3,y,0,2,16,33,gold)
+    plank(0,y,17,10,3,2,steel)
+   }
+   if(kind==='desk'){
+    for(const a of [-34,34])for(const b of [-14,14])leg(a,b,33)
+    plank(0,33,0,81,5,38,oak);plank(0,26,0,73,10,34,'#c17e42')
+    for(const dx of [-17,17])oval(...v(dx,26,18),1.7,gold)
+    // A brass globe on a spindle, next to a stack of old books.
+    plank(-18,37,0,19,2,11,gold)
+    rod(v(-18,37,0),v(-18,50,0),1.5,steel)
+    oval(...v(-18,57,0),13.5,blue)
+    oval(...v(-23,60,10),4,'#b9ca88',.2,5,2)
+    oval(...v(-14,52,11),3,'#b9ca88',.2,4,2)
+    const hoop=Array.from({length:12},(_,i)=>v(-18+16*Math.cos(i*.34+1.2),57+16*Math.sin(i*.34+1.2),0))
+    stroke(hoop,1.2,gold)
+    ;[wine,cream,steel,'#669881'].forEach((paint,i)=>plank(18+i%2*3,38+i*4,0,26-i,3.5,22,paint))
+   }else if(kind==='chair'){
+    for(const a of [-14,14])for(const b of [-13,13])leg(a,b,29)
+    for(const a of [-14,14])rod(v(a,27,-13),v(a,58,-16),1.6,oak,.55)
+    plank(0,29,0,34,5,32,z===-116?blue:cream)
+    plank(0,54,-16,34,10,4,z===-116?blue:cream)
+    for(let j=-1;j<=1;j++)plank(j*10,55,-13,4,4,2,wine)
+   }else{
+    suitcase(6,67,'#774638');suitcase(22,62,wine);suitcase(38,56,blue)
+   }
+  }
+ }else if(id==='socksShop'){
+  const black='#2d353a',cream='#fff7e6'
+  retailDoor()
+  inset(91,ground+57,238,ground+141,6,false,false,paper,black)
+  box(164.5,ground+141,1,150,3,7,black,.3)
+  // A projecting canvas canopy with matching short striped valance.
+  for(let i=0;i<23;i++){
+   const x=14+i*10.35,fill=i%2?cream:black
+   box(x,ground+44,11,10.38,1.4,24,fill,0,-.39)
+   box(x,ground+52,22,10.38,8.6,1.6,fill,0)
+  }
+  for(const x of [42,128,214]){
+   stroke([[x,ground+4,0],[x,ground,6],[x,ground,11],[x,ground+3,14]],1.05,black)
+   rod([x,ground+2,14],[x,ground+7,14],1.7,black,.32,5.5,9)
+   oval(x,ground+7,14,2.3,'#ffc65a',0,1.4)
+  }
+ }else if(id==='skateShop'){
+  const steel='#2a3436'
+  retailDoor()
+  inset(103,ground+59,237,ground+161,10,false,false,paper,steel)
+  holes.push({x:8,y:ground,r:248,b:ground+38})
+  panel(8,ground,248,ground+38,10)
+  box(128,ground+19,4,239,37,9,steel,.4)
+  box(170,ground+63,1,145,3,6,steel,.6)
+  box(170,ground+162,1,139,4,5,steel,.5)
+  // The sidewalk sign stands beyond the window, clear of the door swing.
+  const sign=new T.Mesh(new T.PlaneGeometry(38,51),new T.MeshBasicMaterial({
+   map:tex(streetKit.doc(streetKit.gnarlyBoard(c),38,51,4)),side:T.DoubleSide,alphaTest:.4}))
+  sign.position.set(170,h-29,31);sign.scale.y=-1;sign.rotation.x=.18
+  wall.add(sign)
+  for(const x of [153,187]){
+   rod([x,h-54,25],[x,h+3,35],1.7,steel)
+   rod([x,h-54,25],[x,h+3,13],1.7,steel)
+   rod([x,h-19,20],[x,h-19,31],.85,sand)
+  }
+  box(170,h-53,25,38,2,2,steel,.4)
+ }else if(id==='instrumentShop'){
+  const frame='#633b32',stone='#e3c29c'
+  inset(25,ground+54,146,ground+131,5,false,false,paper,frame)
+  inset(157,ground+72,224,ground+139,10,false,false,paper,frame)
+  box(85.5,ground+132,1,124,3,9,'#d36b50',.6)
+  // Project the sign face and cap it with a shallow, warm metal return.
+  holes.push({x:5,y:ground-3,r:251,b:ground+52})
+  panel(5,ground-3,251,ground+52,12)
+  box(128,ground+24.5,5.5,245,54,11,'#d36b50',.6)
+  for(const x of [34,90,168,224])box(x,ground+52,5,2,2,10,frame,.3)
+  // Three brick risers follow the right-hand door. The base runs down
+  // past sidewalk level so the downhill end never floats.
+  for(let j=0;j<3;j++){
+   const z=5+9*j,y=h-27+9*j
+   box(190,(h+11+y)/2,z,85,h+7-y,9,frame,.4)
+   box(190,y+1.5,z,88,3,10,stone,.65)
+  }
+  stroke([[149,h-27,3],[149,h-54,3],[149,h-54,8],[149,h-35,27],[149,h-9,27]],1.25)
+  rod([149,h-44,18],[149,h-18,18],.78)
  }else if(id==='puppetStage'){
   inset(108,ground+60,148,ground+164,9,false)
   for(const x of [19,165]){

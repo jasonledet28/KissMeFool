@@ -1359,7 +1359,58 @@ function matrixList(time,motion={},view=layers(),project){
  mats.dir=motion.dir
  return mats
 }
+function stockRegistration(source,project){
+ return function original(l,translated=false){
+  const ref=source?.find(a=>a.id===l.id)
+  // A translated pair still has the same shin. Its stock registration,
+  // scale, pivot, art and parent must otherwise match exactly.
+  return ref&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>
+   ref[k]===l[k]||translated&&(k==='x'||k==='y'))&&
+   (l.scaleX??1)===1&&(l.scaleY??1)===1&&(!project||rigAsset(project,l.k)===stock[l.k])
+ }
+}
+// Reflect the drawing about the forearm, leaving the wrist and
+// its children in place. Suffixes refer to screen sides at Front.
+function reflectPalm(out,hand,fore,original){
+ const {atan2,PI}=Math
+ if(hand&&fore&&hand.parent===fore.id&&(hand.amp??1)&&original(hand,true))
+  out.palmTurn={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
+}
+function artistHands(out,by,dir,act,original){
+ const {atan2,PI,hypot}=Math,amp=l=>l.amp??1
+ const quiet=act==='Idle'||act==='Rest',kidWalk=act==='Walk',run=act==='Run',gait=kidWalk||run
+ const hop=act==='Hop',talk=act==='Talk',wave=act==='Wave'
+ if((quiet||gait||hop||talk)&&(dir===6||dir===7)||kidWalk&&(dir===3||dir===4)||
+    run&&dir===3||talk&&[0,1,5].includes(dir))
+  reflectPalm(out,by.get('hand_right'),by.get('forearm_right'),original)
+ const hand=by.get('hand_left'),elbow=by.get('forearm_left')
+ // Profile Wave counters the raised carrying arm at the wrist.
+ // Align the drawing to the forearm without rotating the can.
+ const profileWave=wave&&dir===2
+ const counter=profileWave&&hand?.r===-17?17:0
+ if(hand&&elbow&&original(counter?{...hand,r:0}:hand,true)&&amp(hand)&&
+    ((quiet||kidWalk||talk||hop)&&[2,3,4,5].includes(dir)||run&&[3,4,5].includes(dir)||profileWave)){
+  const can=by.get('prop_left')
+  // The stock can is drawn between this forearm and the outside grip.
+  const join=can&&!can.hide&&!elbow.hide&&original(can,true)&&original(elbow,true)&&
+   hypot(can.x-hand.x,can.y-hand.y)<.001
+  out.fist={id:hand.id,k:hand.k,angle:atan2(hand.y-elbow.y,hand.x-elbow.x)*180/PI+counter,join}
+ }
+}
 function poseMatrices(time,motion,view,project){
+// Stand has no clock. Resolve its hand drawings and elbow locally,
+// without writing a new pose or changing the setup for animated frames.
+let bend=0,stillHands
+if(time==null&&motion.part==='Graffiti Kid · Cast revision'&&['Rest','Idle'].includes(motion.act)){
+ const {dir,act}=motion,by=new Map(view.map(l=>[l.id,l]))
+ const original=stockRegistration(templates['Graffiti Kid · Ink'][rigViewKeys[dir]],project)
+ stillHands=map=>artistHands(map,by,dir,act,original)
+ // Back needs a smaller tuck than Rear L to keep the wrist below the cuff.
+ if(act==='Rest'&&[1,4,5].includes(dir)&&['arm_right','forearm_right','hand_right'].every(id=>{
+  const l=by.get(id)
+  return l&&!l.hide&&(l.amp??1)===1&&original(l)
+ }))bend=dir===1?1:dir===4?-.7:-1
+}
 // Resolve the stock registration locally. Callers still use the custom ID
 // for the character's artwork, pose edits, playback settings and exports.
 const inherited=time!=null&&!Object.hasOwn(templates,motion.part)&&creatorMotionSource(view)
@@ -1384,6 +1435,8 @@ let base=new DOMMatrix()
 if(active)base.translateSelf(0,bounce*(walk?-Math.abs(s)*(run?17:8):hop?-Math.max(0,s)*(motion.part==='Bea · Ink'?50:motion.part==='Sal · Ink'?62:65):float?s*16:s*3))
 function calc(a){if(map.has(a))return map.get(a)
 let parent=view.find(l=>l.id===a.parent),m=parent?calc(parent):base,beat=Number(a.beat||(/right|far/.test(a.id)?-1:1)),amp=Number(a.amp??1),r=0,y=0
+// Turn the elbow behind the wrist and counter-rotate the hand.
+if(bend)r=bend*(a.id==='arm_right'?20:a.id==='forearm_right'?-45:a.id==='hand_right'?12:0)
 if(active){
 let sw=s*beat*stride*(run?38:23),lift=Math.max(0,Math.cos(phase)*beat)
 switch(a.kind){
@@ -1397,7 +1450,9 @@ case 'body':r=tilt*s*(walk?3:1.5);break
 }}
 m=m.translate(a.x,a.y+y*amp).rotate(a.r+r*amp).scale(a.scale).translate(-a.x,-a.y)
 map.set(a,m);return m}
-for(let a of view)calc(a);return map}
+for(let a of view)calc(a)
+if(stillHands)stillHands(map)
+return map}
 // The saved pose owns the pivots, artwork, depth and parent chain. Sample
 // each gesture relative to it, including eyes on birds with no neck joint.
 function birdMotion(view,time,act,motion,project){
@@ -1671,14 +1726,7 @@ function bipedMotion(view,time,act,motion,project){
  out.paths=new Map()
  const baseView=templates[name]?.[rigViewKeys[dir]]
  const source=motion.castRevision&&talk?baseView.map(l=>jointForAction(l,act)):baseView
- function original(l,translated=false){
-  const ref=source?.find(a=>a.id===l.id)
-  // A translated pair still has the same shin. Its stock registration,
-  // scale, pivot, art and parent must otherwise match exactly.
-  return ref&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>
-   ref[k]===l[k]||translated&&(k==='x'||k==='y'))&&
-   (l.scaleX??1)===1&&(l.scaleY??1)===1&&(!project||rigAsset(project,l.k)===stock[l.k])
- }
+ const original=stockRegistration(source,project)
  // The path widths match the actual double strokes in the source drawings.
  // Keep cut-and-sewn legs, replacement art and personal registrations intact.
  const story=/^(Dee|Spritz|Gus|Ollie|Rat King|Inspector|Fry Guys|Coffee Cop|Graffiti Kid|Curator) · Ink$/.test(name)
@@ -1738,12 +1786,7 @@ function bipedMotion(view,time,act,motion,project){
   return ref&&!l.hide&&amp(l)===1&&original({...l,r:ref.r},true)
    &&hypot(l.x-ref.x-free.arm.x+root.x,l.y-ref.y-free.arm.y+root.y)<.001
  })
- // Reflect the drawing about the forearm, leaving the wrist and
- // its children in place. Suffixes refer to screen sides at Front.
- function turnPalm(hand,fore){
-  if(hand&&fore&&hand.parent===fore.id&&amp(hand)&&original(hand,true))
-   out.palmTurn={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
- }
+ const turnPalm=(hand,fore)=>reflectPalm(out,hand,fore,original)
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
  const speechAngles=gesture&&greetingAngles(...arms,sign,dir,name)
@@ -1757,22 +1800,7 @@ function bipedMotion(view,time,act,motion,project){
  // The free left arm is screen-right in Front. Mirror only its drawing.
  const kidArm=kid&&free?.side==='right'&&arms.every(l=>original({...l,r:0})&&amp(l))
  if(kid){
-  if((gait||hop||talk)&&(dir===6||dir===7)||kidWalk&&(dir===3||dir===4)||
-     run&&dir===3||talk&&[0,1,5].includes(dir))
-   turnPalm(by.get('hand_right'),by.get('forearm_right'))
-  const hand=by.get('hand_left'),elbow=by.get('forearm_left')
-  // Profile Wave counters the raised carrying arm at the wrist.
-  // Align the drawing to the forearm without rotating the can.
-  const profileWave=wave&&dir===2
-  const counter=profileWave&&hand?.r===-17?17:0
-  if(hand&&elbow&&original(counter?{...hand,r:0}:hand,true)&&amp(hand)&&
-     ((kidWalk||talk||hop)&&[2,3,4,5].includes(dir)||run&&[3,4,5].includes(dir)||profileWave)){
-   const can=by.get('prop_left')
-   // The stock can is drawn between this forearm and the outside grip.
-   const join=can&&!can.hide&&!elbow.hide&&original(can,true)&&original(elbow,true)&&
-    hypot(can.x-hand.x,can.y-hand.y)<.001
-   out.fist={id:hand.id,k:hand.k,angle:atan2(hand.y-elbow.y,hand.x-elbow.x)*180/PI+counter,join}
-  }
+  artistHands(out,by,dir,act,original)
   // Only correct the generated stack. Keep custom pose ranks and the
   // original layer array intact for Parts and for other actions.
   const tuck=talk&&(dir===4||dir===5),sleeve=wave&&(dir===2||dir===7)
@@ -2757,7 +2785,7 @@ let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
 c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
 let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-240)
 if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
-let mats=matrixList(time,{dir:dirs.indexOf(S.view),part:S.name},layers(),S)
+let mats=matrixList(time,{dir:dirs.indexOf(S.view),part:S.name,act:$('expression').value},layers(),S)
 if(time!=null)classicMotion(mats,layers(),dirs.indexOf(S.view),$('motion').value,time,{},S,S.name)
 if(display)pose=mats
 if(display&&time==null)drawTrace(c,base,true)
@@ -2860,7 +2888,7 @@ function draw(){
  }
  if(waiting.length){
   // Never clear the last complete frame while a layer is still loading.
-  pose=matrixList(t,t==null?{}:{dir:dirs.indexOf(S.view)})
+  pose=matrixList(t,{dir:dirs.indexOf(S.view),part:S.name,act:action()},layers(),S)
   Promise.all(waiting).then(()=>{if(ticket===frameTicket)draw()},()=>{
    if(ticket===frameTicket)msg('Drawing unavailable. Check the layer artwork.')
   })
@@ -3162,7 +3190,12 @@ function viewButton(v,i){
   const c=document.createElement('canvas');c.width=c.height=160;b.prepend(c);const talk=$('expression').value==='Talk'
   Promise.all(ls.map(l=>readyImage(image(l.k,talk&&!usesBaseArt(l)&&!!asset(l.k).talk)))).then(()=>{
    if(!b.isConnected)return
-   const ctx=c.getContext('2d'),map=matrixList(null,{},ls)
+   const ctx=c.getContext('2d'),act=action()
+   if(S.name==='Graffiti Kid · Cast revision'&&(act==='Rest'||act==='Idle')){
+    const mats=matrixList(null,{part:S.name,dir:i,act},ls,S)
+    return paintRigLayers(ctx,new DOMMatrix().scale(1/3),mats,ls,act,null,asset,image,inkSource)
+   }
+   const map=matrixList(null,{},ls)
    for(const l of drawOrder(ls,$('expression').value))if(!l.hide){
     ctx.setTransform(new DOMMatrix().scale(1/3).multiply(map.get(l)))
     ctx.translate(l.x,l.y);if(l.flip)ctx.scale(-1,1)

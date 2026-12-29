@@ -8,6 +8,26 @@ function buildingFooting(group,width,depth,height=1,x=0,z=0,finish){
  base.position.set(x,-height/2,z)
  group.add(base)
 }
+// Make real walking space for the shop's two sidewalk displays. Scale
+// each level of detail about its rear right corner, preserving the lot origin.
+function fitAntiqueCorner(root,lot,wall){
+ const {width,depth}=streetKit.shopDoors.antiqueShop
+ const {fw,dep,nx,nz}=lot
+ const xStep=fw*width/242,zStep=dep*depth/10.7*4.3125/242
+ const u=fw*(1-width)/2,v=-dep*(1-depth)/2
+ for(const facade of root.children){
+  facade.scale.set(width,1,depth)
+  facade.position.set(u/root.scale.x,0,v/root.scale.z)
+ }
+ function footprint(across,out,a,b){
+  return {x:lot.x+nz*across+nx*out,z:lot.z-nx*across+nz*out,
+   hx:nz?a:b,hz:nz?b:a}
+ }
+ if(wall)Object.assign(wall,footprint(u,v,fw*width/2+.05,dep*depth/2+.05))
+ // Individual clusters stay with the parcel through a move, rotation or hide.
+ return streetKit.antiqueDisplays.map(({x,z,w,d})=>
+  footprint(u+(x-128)*xStep,v+dep*depth/2+z*zStep,w*xStep/2,d*zStep/2))
+}
 function coffeeReturn(group,w,d,tone,texture){
  const k=w/242,width=Math.min(354*k,d-.025)
  const svg=streetKit.doc(streetKit.blankShop(streetKit.pen(tone),true),354,166,2)
@@ -409,7 +429,7 @@ function addStreetArt(data,texture){
    group.rotation.y=o.turn*Math.PI/2
    const body=new THREE.Mesh(new THREE.BoxGeometry(w-.035,h*.91,d-.04),new THREE.MeshBasicMaterial({color:streetKit.colors(o.tone)[kit.wall]}))
    if(detail){
-    const recess=['soda209','sole','gallery'].includes(o.artId)?68*w/242-.45:0
+    const recess=(['soda209','sole','gallery'].includes(o.artId)||streetKit.shopDoors[o.artId])?68*w/242-.45:0
     body.scale.z=(d-.46-recess)/(d-.04);body.position.z=-.22-recess/2
    }
    body.position.y=h*.455;group.add(body)

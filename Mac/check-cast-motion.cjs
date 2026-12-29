@@ -224,6 +224,31 @@ function checkCanGrip(m,ls,t,expected,label){
 // the revision rolls on its soles. Check both steps, including the far one.
 {
  const part='Graffiti Kid · Cast revision',views=S.cast['Graffiti Kid · Ink']
+ // Stand is sampled without a clock. Idle also has a still setup.
+ for(const [dir,key] of rigViewKeys.entries())for(const act of ['Rest','Idle']){
+  const ls=poseLayers(views[key],act),config={part,dir,act},before=structuredClone(ls)
+  for(let i=-1;i<(act==='Rest'?0:48);i++){
+   const t=i<0?null:i/48,m=api.frame(ls,config,t,S),label=key+' '+act+' '+i
+   checkCanGrip(m,ls,t,[2,3,4,5].includes(dir),label)
+   assert.equal(m.palmTurn?.id,dir>=6?'hand_right':undefined,label+' free thumb')
+   if(act==='Rest'&&[1,4,5].includes(dir)){
+    const [a,e,w]=['arm_right','forearm_right','hand_right'].map(id=>{
+     const l=ls.find(l=>l.id===id)
+     return m.get(l).translate(l.x,l.y)
+    })
+    assert((dir===1?1:-1)*((e.f-a.f)*(w.e-e.e)-(e.e-a.e)*(w.f-e.f))>0,label+' forward bend')
+    if(dir===4)assert(a.e>e.e&&e.e>w.e&&a.f<e.f&&e.f<w.f,label+' free arm hangs down and out')
+   }
+  }
+  assert.deepEqual(ls,before)
+  if(act==='Rest'){
+   ls.find(l=>l.id==='hand_right').r=9
+   ls.find(l=>l.id==='hand_left').r=9
+   const edited=api.frame(ls,config,null,S)
+   assert(!edited.palmTurn&&!edited.fist,key+' respect custom wrists')
+   assert.deepEqual([...edited.values()],[...api.frame(ls,{part,dir,act:'Base'},null,S).values()])
+  }
+ }
  for(const [dir,key] of rigViewKeys.entries())for(const act of ['Walk','Run']){
   const ls=poseLayers(views[key],act),config={part,dir,act}
   const rest=api.frame(ls,config,null,S),feet=ls.filter(l=>l.kind==='foot')

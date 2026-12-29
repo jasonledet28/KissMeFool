@@ -14,8 +14,9 @@ vectors={p.relative_to(art).with_suffix('').as_posix():p.read_text() for p in so
 (out/'shared-art.js').write_text(Path('Mac/shared-art.js').read_text().replace('/*BUNDLED_ART*/{}',json.dumps(vectors)))
 from cast_review import package_review
 package_review(out)
-for asset in ('Accessories-Shop.html', 'accessory-poses.js', 'socks.js', 'shop-socks.js', 'designer-laces.js', 'shop-laces.js', 'designer-shoes.js', 'shop-shoes.js'):
+for asset in ('accessory-poses.js', 'socks.js', 'sock-designs.js', 'shop-socks.js', 'designer-laces.js', 'shop-laces.js', 'designer-shoes.js', 'shop-shoes.js', 'deck-prints.js', 'grip-prints.js', 'shop-skateboards.js'):
     shutil.copyfile(Path('Mac')/asset, out/asset)
+(out/'Accessories-Shop.html').write_text(Path('Mac/Accessories-Shop.html').read_text().replace('src="ink3d.js"', 'src="Mac/ink3d.js"'))
 game=Path('Mac/Game/neighborhood.html').read_text()
 # Reuse the actual high-top frames, smile patch and gait timing for try-on.
 shoeData='\n'.join([game[game.index('const SHOE_IMG='):game.index('const PS=PLAYER_SHOES')],
@@ -29,7 +30,7 @@ def patch(a,b):
  game=game.replace(a,b)
 patch('/*JO_COURTS*/',Path('Mac/jo-courts.js').read_text())
 patch('/*COFFEE_COP*/',Path('Mac/coffee-cop.js').read_text())
-patch('/*SOCK_KIT*/',Path('Mac/socks.js').read_text())
+patch('/*SOCK_KIT*/',Path('Mac/socks.js').read_text()+'\n'+Path('Mac/sock-designs.js').read_text())
 patch('/*NEST_REPAIR*/',Path('Mac/nest-repair.js').read_text())
 patch('/*ALBUM_JS*/',Path('Mac/photo-album.js').read_text())
 patch('/*ALBUM_CSS*/',Path('Mac/photo-album.css').read_text())
@@ -112,8 +113,8 @@ rigBase=parts[parts.index('const rigViewKeys='):parts.index('function writePose(
 live=Path('Mac/live-motion.js').read_text().replace('/*RIG_BASE*/',rigBase).replace('/*MATRIX*/',matrix)
 views=subprocess.check_output(['node','Mac/model-previews.cjs'], text=True)
 reader_art=Path('Mac/reader-art.js').read_text()+'\n'
-street=views+Path('Mac/district.js').read_text()+'\n'+Path('Mac/street-art.js').read_text()+'\n'+Path('Mac/ink3d.js').read_text()+'\n'+Path('Mac/rider-previews.js').read_text()+'\n'
-(out/'runtime.js').write_text('(()=>{'+rig+'\nwindow.labRig={residents,svg,rig,riderScale,clips,actionBlendMs,sameStride,defaults,gripPath,gripFolds,studyPalm,orbitCycles};})();\n'+Path('Mac/runtime.js').read_text().replace('/*LIVE_RIG*/',live).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STREET*/',street+reader_art+Path('Mac/ride-shops.js').read_text()+'\n'+Path("Mac/live-edit.js").read_text()+"\n"+Path('Mac/interiors.js').read_text()+'\n'+Path('Mac/cinema.js').read_text()+'\n'+Path('Mac/jo-arena.js').read_text()+'\n'+Path('Mac/arcade-room.js').read_text()+'\n'+Path('Mac/rider-models.js').read_text()+'\n'+Path('Mac/crowd.js').read_text()+'\n'+Path('Mac/readers.js').read_text()+'\n'+Path('Mac/birds.js').read_text()+'\n'+Path('Mac/corner.js').read_text()+'\n'+Path('Mac/brooklyn.js').read_text()+'\n'+Path('Mac/district-runtime.js').read_text()+'\n'+Path('Mac/street-runtime.js').read_text()))
+street=views+Path('Mac/district.js').read_text()+'\n'+Path('Mac/street-art.js').read_text()+'\n'+Path('Mac/deck-prints.js').read_text()+'\n'+Path('Mac/grip-prints.js').read_text()+'\n'+Path('Mac/ink3d.js').read_text()+'\n'+Path('Mac/rider-previews.js').read_text()+'\n'
+(out/'runtime.js').write_text('(()=>{'+rig+'\nwindow.labRig={residents,svg,rig,riderScale,clips,actionBlendMs,sameStride,defaults,gripPath,gripFolds,studyPalm,orbitCycles};})();\n'+Path('Mac/runtime.js').read_text().replace('/*LIVE_RIG*/',live).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STREET*/',street+reader_art+Path('Mac/ride-shops.js').read_text()+'\n'+Path("Mac/live-edit.js").read_text()+"\n"+Path('Mac/interiors.js').read_text()+'\n'+Path('Mac/cinema.js').read_text()+'\n'+Path('Mac/jo-arena.js').read_text()+'\n'+Path('Mac/arcade-room.js').read_text()+'\n'+Path('Mac/gnarly-skates.js').read_text()+'\n'+Path('Mac/antique-shop.js').read_text()+'\n'+Path('Mac/sock-hole.js').read_text()+'\n'+Path('Mac/rider-models.js').read_text()+'\n'+Path('Mac/crowd.js').read_text()+'\n'+Path('Mac/readers.js').read_text()+'\n'+Path('Mac/birds.js').read_text()+'\n'+Path('Mac/corner.js').read_text()+'\n'+Path('Mac/brooklyn.js').read_text()+'\n'+Path('Mac/district-runtime.js').read_text()+'\n'+Path('Mac/street-runtime.js').read_text()))
 editor=('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/Game/catalog.json').read_text()+');\n'+Path('Mac/editor.js').read_text().replace('/*SOUND_EDITOR*/',audioModule('sound-editor').replace('/*MARKER_LAB*/',timeline)).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STUDY*/',reader_art+Path('Mac/study.js').read_text()+'\n'+Path('Mac/parts-study.js').read_text()).replace('/*STREET*/',street+Path('Mac/street.js').read_text()+'\n'+Path('Mac/object-study.js').read_text()).replace('/*WORLD*/',Path('Mac/world.js').read_text()+'\n'+Path('Mac/catalog.js').read_text()).replace('/*MATRIX*/',matrix).replace('/*DESIGN*/',panels).replace('/*DIALOGUE_EDITOR*/',dialogue+'\n'+Path('Mac/dialogue-editor.js').read_text())+'\n})();')
 
 # The migration is conditional on older saved scenes, so a fresh launch alone misses this.

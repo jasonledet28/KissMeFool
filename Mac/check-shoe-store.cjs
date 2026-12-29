@@ -111,6 +111,7 @@ function game(save={}){
   castArt:{paint:()=>true},sockShoeArt:(_,image)=>image,
   shoeTex:()=>new THREE.Texture({width:240,height:240}),sockKit:{designs:{none:{},stripes:{name:'Stripes',price:3}},preview:()=>new Element()}}
  scope.window=scope
+ scope.sockCatalog={stock:Object.entries(scope.sockKit.designs)}
  vm.runInNewContext(code,scope)
  function tap(target,offset=0){
   const at=target.getWorldPosition(new THREE.Vector3())
@@ -126,10 +127,11 @@ function game(save={}){
   return mapDiscs
  }
  const panel=button('soleOverlay'),close=()=>button('soleClose').click()
- return {save,body,home,sole,button,S:scope.STORY,laces:scope.DESIGNER_LACES,DAY,P,P2,inp,
+ return {scope,save,body,home,sole,button,S:scope.STORY,laces:scope.DESIGNER_LACES,DAY,P,P2,inp,
   map,run,tap,close,panel,leaveRoom,visits,INTERIOR,WARDROBE}
 }
 
+if(require.main!==module){module.exports={game,section};return}
 const {S,DAY,P,P2,WARDROBE,home,sole,run,tap,map,button,body,panel,close,inp,visits,save,leaveRoom,laces}=game()
 // Only the custom high-tops get an overlay. Keep the west shutter clear.
 const panels=[],front=section('district-runtime.js',"if(id==='sole'&&globalThis.STORY?.locate(l))", '\n  }')

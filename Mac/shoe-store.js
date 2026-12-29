@@ -109,7 +109,7 @@ const STORY=(()=>{
 
   // Modal controls use the watch's X and the same grey scrim. Keep the
   // game world visible, but release movement before the new screen opens.
-  let active=null,flight=null,cancelMemory=null;
+  let active=null,flight=null,cancelMemory=null,stockObserver;
   S.modal=()=>!!active;
   const overlay=el('div','soleOverlay'),content=el('div','soleContent');
   const closeButton=document.getElementById('mapClose').cloneNode(true);
@@ -130,6 +130,7 @@ const STORY=(()=>{
   }
   function dismiss(){
     if(!active)return;
+    stockObserver?.disconnect();stockObserver=null;
     if(active==='tag'&&flight?.pending)sendPin();
     if(active==='memory'){cancelMemory?.();cancelMemory=null}
     else globalThis.gameSound?.ui('mapClose');
@@ -211,23 +212,32 @@ const STORY=(()=>{
 
   // Shop actions share the same wallet. Inspecting a lace is free. Recheck
   // ownership at checkout so even a double click only spends coins once.
-  function showRack(id){
-    present('rack','Designer laces');
+  function showRack(id,socks=false){
+    const title=socks?'Sock Hole':'Designer laces';
+    const stock=socks?{
+      styles:sockCatalog.styles,collections:sockCatalog.collections,
+      equipped:()=>WARDROBE.socks,owned:key=>key==='none'||WARDROBE.ownedSocks.includes(key),
+      equip:key=>WARDROBE.equipSocks(key),
+      grant:key=>{WARDROBE.addSocks(key);WARDROBE.equipSocks(key)},
+      preview:key=>key==='none'?el('span','','No socks'):sockKit.preview(key),
+      swatch:key=>sockKit.preview(key)
+    }:laces;
+    present('rack',title);
     const filter=el('select','soleCollection');
-    filter.setAttribute('aria-label','Lace collection');
-    const groups={All:laces.styles,...laces.collections};
+    filter.setAttribute('aria-label',socks?'Sock collection':'Lace collection');
+    const groups={All:stock.styles,...stock.collections};
     for(const [group,styles] of Object.entries(groups)){
       const option=el('option','',group+' · '+styles.length);
       option.value=group;filter.append(option);
     }
     const mine=el('option','','Owned');mine.value='Owned';filter.append(mine);
     filter.value='All';
-    const balance=header('Designer laces',filter);
+    const balance=header(title,filter);
     const shelf=el('div','soleShelf'),list=el('div','soleChoices'),fitting=el('div','soleFitting');
     const art=el('div','soleTryOn'),name=el('h3'),buy=el('button','soleBuy');
-    const original={id:'',name:'Original laces',price:0};
-    const current=style=>!globalThis.LUCKY_LACES?.equipped()&&laces.equipped()===style.id;
-    const owned=style=>!style.id||laces.owned(style.id);
+    const original=socks?{id:'none',name:'No socks',price:0}:{id:'',name:'Original laces',price:0};
+    const current=style=>(socks||!globalThis.LUCKY_LACES?.equipped())&&stock.equipped()===style.id;
+    const owned=style=>style===original||stock.owned(style.id);
     const buttons=[];
     let selected;
     function select(style){
@@ -236,16 +246,31 @@ const STORY=(()=>{
         b.setAttribute('aria-pressed',String(style===s));
         tag.textContent=current(s)?'Wearing':owned(s)?'Wear':'$'+s.price;
       }
-      art.replaceChildren(laces.preview(style.id));
+      art.replaceChildren(stock.preview(style.id));
       name.textContent=style.name;
       const on=current(style),cost=owned(style)?0:style.price;
       buy.textContent=on?'Wearing':!cost?'Wear':cost>P2.coins?'Need $'+(cost-P2.coins)+' more':'Buy & wear · $'+cost;
       buy.disabled=on||cost>P2.coins;
     }
-    for(const s of [...laces.styles,original]){
+    // Sock previews also prepare the knitted fabric map. Do that only
+    // for the visible portion of this hundred-pair rack.
+    if(socks&&typeof IntersectionObserver!=='undefined'){
+      stockObserver=new IntersectionObserver((entries,observer)=>{
+        for(const {target,isIntersecting} of entries)if(isIntersecting&&stockObserver===observer){
+          observer.unobserve(target);target.firstChild.replaceWith(stock.swatch(target.dataset.sock));
+        }
+      },{root:list,rootMargin:'160px'});
+    }
+    for(const s of [...stock.styles,original]){
       const b=el('button','soleLace'),tag=el('b');
-      b.dataset.lace=s.id||'none';
-      if(s.id)b.append(laces.swatch(s.id));
+      b.dataset[socks?'sock':'lace']=s.id||'none';
+      if(s!==original){
+        if(stockObserver){
+          const blank=el('canvas');blank.width=192;blank.height=112;
+          b.append(blank);stockObserver.observe(b)
+        }
+        else b.append(stock.swatch(s.id));
+      }
       b.append(el('span','',s.name),tag);
       b.onclick=()=>select(s);
       list.append(b);buttons.push([s,b,tag]);
@@ -261,17 +286,17 @@ const STORY=(()=>{
     };
     buy.onclick=()=>{
       if(active!=='rack'||current(selected))return;
-      if(owned(selected))laces.equip(selected.id);
+      if(owned(selected))stock.equip(selected.id);
       else{
         if(P2.coins<selected.price)return;
         P2.addCoins(-selected.price);
-        laces.grant(selected.id);
+        stock.grant(selected.id);
         globalThis.gameSound?.hit('coin');
       }
       balance();select(selected)
     };
     fitting.append(art,name,buy);shelf.append(list,fitting);content.append(shelf);
-    select(laces.styles.find(s=>s.id===(id||laces.equipped()))||laces.styles[0]);
+    select(stock.styles.find(s=>s.id===(id||stock.equipped()))||stock.styles[0]);
     const initial=buttons.find(([s])=>s===selected)[1];
     initial.scrollIntoView({block:'nearest',inline:'nearest'})
   }
@@ -289,7 +314,7 @@ const STORY=(()=>{
         b.disabled=wearing||(!owned(id)&&price>P2.coins);
       }
     }
-    for(const [id,{name,price=0}] of Object.entries(sockKit.designs)){
+    for(const [id,{name,price=0}] of sockCatalog.stock){
       const row=el('div','solePair'),b=el('button');
       b.dataset.sock=id;
       b.setAttribute('aria-label',name);
@@ -316,11 +341,12 @@ const STORY=(()=>{
     if(a<=2.1&&a<b)return 'rack';
     if(b<=1.7)return 'socks'
   }
+  const openForShopping=()=>inside('socksShop')||inside('sole')&&S.step==='open';
   prompt.onclick=()=>{
-    if(!available()||!inside('sole')||S.step!=='open')return;
+    if(!available()||!openForShopping())return;
     const which=nearest(INTERIOR.room);
     if(which==='rack')showRack();
-    if(which==='socks')showSocks()
+    if(which==='socks')inside('socksShop')?showRack(null,true):showSocks()
   };
   function onTag(ray,e,tag){
     if(ray.intersectObject(tag,false).length)return true;
@@ -338,7 +364,12 @@ const STORY=(()=>{
     if(inside('treehouse')&&R.tag?.visible&&S.step!=='locked'&&onTag(ray,e,R.tag)){
       showTag(e.clientX,e.clientY);return true
     }
-    if(!inside('sole')||S.step!=='open')return false;
+    if(!openForShopping())return false;
+    if(inside('socksShop')){
+      const hit=R.catalogHit(ray);
+      if(!hit)return false;
+      showRack(hit.id,hit.socks);return true
+    }
     const hit=R.rack.visible&&ray.intersectObject(R.rack,false)[0];
     if(hit){
       // Same paper stock coordinates as roomArt.sole. A tap on a card
@@ -382,13 +413,13 @@ const STORY=(()=>{
     }
   }
   MISSIONS.stepHooks.push(dt=>{
-    if(!S.shop)return;
-    tryDoor(dt);
-    if(S.step==='locked'&&DAY.started&&DAY.day>=2&&P2.coinsOn)progress('tag');
+    if(S.shop)tryDoor(dt);
+    if(S.shop&&S.step==='locked'&&DAY.started&&DAY.day>=2&&P2.coinsOn)progress('tag');
     const R=INTERIOR.room;
     if(inside('treehouse')&&R?.tag?.visible)R.shine(performance.now()/1000);
     let which;
-    if(inside('sole')&&available()){
+    if(inside('socksShop')&&available())which=nearest(R);
+    else if(inside('sole')&&available()){
       if(S.step==='find'){
         // Record the visit before the flash. Skipping or reloading during
         // the fitting must never force the player to watch it twice.

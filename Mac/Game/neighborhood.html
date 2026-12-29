@@ -6697,6 +6697,7 @@ function streetDoor(site,ready,dt){
 // Match the actual painted panel, which can be only a small part of a wall.
 // Dimensions are [width, height, hinge, sill]. A pair hinges on its outer posts.
 const roomPanels={
+ skateShop:[1.42,2.32,'right',.02],socksShop:[1.42,2.32,'right',.02],antiqueShop:[1.42,2.32,'right',.02],
  soda209:[1.56,2.89,'right',.02],sole:[1.58,2.96,'pair'],
  gallery:[1.88,2.6,'pair'],venue:[1.90,2.55,'left'],
  cinema:[2.1,2.53,'pair'],arcade:[2.06,2.21,'pair'],arena:[2.91,2.73,'pair'],
@@ -6882,7 +6883,7 @@ function enterRoom(key,exit,variant){
     // Settle on the centerline of the royal doors before the iris opens.
     const [sx,sz,facing]=express?[2.5,0,0]:RR.spawn;
     if(express){RR.resetService();shoeView.returning=false;tiltKey=0;P.jumping=false}
-    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='cinema'?.16:key==='sole'?.2:.1;
+    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='cinema'?.16:(key==='sole'||key==='skateShop'||key==='antiqueShop'||key==='socksShop')?.2:.1;
     I.firstTreehouseVisit=key==='treehouse'&&(P2.welcomePending()||P2.stage==='invited');
     if(key==='treehouse')P2.welcomeBird();
   });
@@ -7703,8 +7704,23 @@ function updateTalkUI(){
   if(bubbleOn)sizeBubble();
   if(bubbleOn&&talk===null){
     const hw=bubbleEl.offsetWidth/2, bh=bubbleEl.offsetHeight;
-    bubbleEl.style.left=Math.min(innerWidth-hw-46,Math.max(hw+46,(_sv.x+1)/2*innerWidth))+'px';
-    let minY=bh+52;
+    let cueX=(_sv.x+1)/2*innerWidth
+    // Ease the cue clear of the arrow on a pan. Keep the same side
+    // through the centre, and duck below it at the edge of the screen.
+    let paintBottom=0
+    if(bubbleTarget.wall?.visible){
+      bubbleTarget.wall.getWorldPosition(_tp)
+      _tp.y-=.575;_tp.project(cam)
+      if(_tp.z<1){
+        const arrowX=(_tp.x+1)/2*innerWidth,gap=hw+Math.min(65,innerHeight*.093)
+        cueX+=Math.max(0,gap-Math.abs(cueX-arrowX))
+        cueX=Math.max(hw+46,Math.min(innerWidth-hw-46,cueX))
+        const overlap=1-THREE.MathUtils.smoothstep(Math.abs(cueX-arrowX),gap*.65,gap)
+        paintBottom=overlap*((1-_tp.y)*innerHeight/2+bh+5)
+      }
+    }
+    bubbleEl.style.left=Math.min(innerWidth-hw-46,Math.max(hw+46,cueX))+'px';
+    let minY=Math.max(bh+52,Math.min(innerHeight-44,paintBottom));
     if(bubbleTarget.key==='arcadePlay'||bubbleTarget.key==='parkChess'){
       const task=document.getElementById('watchTask')?.getBoundingClientRect();
       if(task?.height&&Math.abs((task.left+task.right)/2-parseFloat(bubbleEl.style.left))<hw+task.width/2)
