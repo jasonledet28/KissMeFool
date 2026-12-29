@@ -279,8 +279,9 @@ globalThis.parkChess=(()=>{
     }
     return canvas
   }
-  // One coat across the courtyard, with staggered stops where the roller
-  // lifted. Keep the broken nap at the edge, leaving the field flat.
+  // The extra space above the halfway mark lets the roller reach higher
+  // without moving the bottom of the coat or the lettering.
+  const rollerMidline=88
   function rollerCoat(){
     const canvas=document.createElement('canvas')
     canvas.width=1024;canvas.height=512
@@ -288,19 +289,35 @@ globalThis.parkChess=(()=>{
     let seed=857
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
     c.fillStyle='#fff5df'
-    for(let x=-8;x<canvas.width;){
-      const width=44+Math.floor(random()*25),y=23+random()*19
-      c.save();c.translate(x,y);c.transform(1,(random()-.5)*.12,0,1,0,0)
-      c.beginPath();c.moveTo(0,512);c.lineTo(0,5);c.quadraticCurveTo(0,0,5,0)
-      c.lineTo(width-4,0);c.quadraticCurveTo(width,0,width,4);c.lineTo(width,512);c.fill()
+    // Left edge, lift height and slope. Group long and short passes by
+    // hand so the edge has a silhouette even from across the street.
+    const passes=[
+      [-24,121,.14],[48,103,-.28],[102,61,-.18],[178,72,.23],[248,47,-.29],
+      [297,94,.12],[365,137,-.28],[441,108,-.23],[515,79,-.16],[587,27,.21],
+      [645,67,-.26],[703,108,-.09],[788,122,.25],[838,96,-.26],[920,51,-.18],[989,78,.18]
+    ]
+    const lean=.22
+    passes.forEach(([x,y,slope],index)=>{
+      const width=(passes[index+1]?.[0]??canvas.width+20)-x+7
+      // Overlap the passes along the same slight lean, including at deep dips.
+      c.save();c.translate(x-lean*(y-rollerMidline),y);c.transform(1,slope,-lean,1,0,0)
+      c.beginPath();c.moveTo(0,190);c.lineTo(0,5);c.quadraticCurveTo(0,0,5,0)
+      c.lineTo(width-4,0);c.quadraticCurveTo(width,0,width,4);c.lineTo(width,190);c.fill()
+      for(let i=5;i<95;i++){
+        c.globalAlpha=random()*.42
+        c.fillRect(1,i,-1-random()*3,2)
+        c.fillRect(width-1,i,1+random()*2,1)
+      }
+      const nap=4+random()*7
       for(let i=2;i<width-2;i++){
         c.globalAlpha=.38+random()*.55
-        c.fillRect(i,2,1,-2-random()*4)
+        c.fillRect(i,2,1,-2-random()*nap)
         c.globalAlpha=random()*.6
-        c.fillRect(i,-3-random()*7,1+random()*2,random()*3)
+        c.fillRect(i,-3-random()*(nap+4),1+random()*2,random()*3)
       }
-      c.restore();x+=width-4
-    }
+      c.restore()
+    })
+    c.fillRect(0,166,canvas.width,canvas.height-166)
     const map=new THREE.CanvasTexture(canvas)
     map.anisotropy=4
     const coat=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
@@ -315,7 +332,7 @@ globalThis.parkChess=(()=>{
     const side=sites.find(b=>b.key==='B233')
     if(side){
       if(!coat){coat=rollerCoat();scene.add(coat)}
-      const trim=.045,h=(side.height/2-trim)*512/480,r=side.front/2+.003
+      const trim=.045,h=(side.height/2-trim)*512/(512-rollerMidline),r=side.front/2+.003
       coat.rotation.y=side.angle-Math.PI/2
       coat.scale.set(side.depth-2*trim,h,1)
       coat.position.set(side.x-r*Math.cos(side.angle),side.bottom+trim+h/2,side.z+r*Math.sin(side.angle))

@@ -999,6 +999,9 @@ function addDistrict(data,texture){
   if(batched&&['plane','sycamore','ginkgo','pear','blossom'].includes(id)){
    const item=items.at(-1)
    item.distantTree=instance('distant-'+id,()=>streetModel3(T,id,{tone,distant:true}))
+   // Both models come sized for the species. The nested one inherits that
+   // scale, the street/park size and any editor adjustments from the crown.
+   item.distantTree.scale.setScalar(1)
    crown.add(item.distantTree)
   }
   if(v===1&&!park)prop('guard',x,z,furnFacing(x,z,0),.011,y)
