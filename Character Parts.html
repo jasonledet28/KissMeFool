@@ -90,6 +90,10 @@ function rigTuning(part,act,dir){
 }
 // Resident 41 still needs its own animation key. Hide only the untouched
 // duplicate thumbnail, never a customized rig or an existing scene reference.
+// One roster for Characters, Rig Review and the disposable Playtest rows.
+const rigBatches=[
+ ['Jo','Sal','Spritz','Gus','Rat King','Basketball Mouse','TV','Planet Head','Astronaut','Ghost']
+].map(group=>group.map(name=>name+' · Ink'))
 const rigViewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
 const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
 // Keep the full vocabulary for old files, pose overrides and playback.
@@ -426,6 +430,26 @@ function fitBroccoli(S){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=642)return 0
+ let count=fitCastPass607(S)
+ // F645. The early television carried a tab. The later version had
+ // its cable baked in. Change only the original, unedited cabinet.
+ const name='TV · Ink'
+ if(typeof priorTVBodies!=='undefined')for(const [key,refs] of Object.entries(priorTVBodies)){
+  const ls=S.cast[name]?.[key],src=templates[name]?.[key]
+  if(!ls||!src||ls.some(l=>l.id==='power_cord'))continue
+  const i=ls.findIndex(l=>l.id==='body'),body=ls[i]
+  if(!body||body.order||!refs.some(ref=>matchesStockView([body],[ref]))||
+     rigAsset(S,body.k)!==retiredParts[body.k])continue
+  const next=src.find(l=>l.id==='body'),cord=src.find(l=>l.id==='power_cord')
+  if(!next||!cord||[next,cord].some(l=>rigAsset(S,l.k)!==stock[l.k]))continue
+  ls.splice(i,1,{...cord},{...next})
+  count++
+ }
+ S.castFitVersion=642
+ return count
+}
+function fitCastPass607(S){
  if(S.castFitVersion>=607)return 0
  let count=fitCastPass606(S)+fitBroccoli(S)
  // F800. The old rear hood spanned two layers on opposite sides of the
@@ -683,6 +707,11 @@ function splitStockViews(S,sourceViews){
  for(const [name,views] of Object.entries(sourceViews))for(const [view,prior] of Object.entries(views)){
   const saved=S.cast[name]?.[view],next=templates[name]?.[view]
   if(!saved||!next||saved.some(l=>S.custom[l.k])||matchesStockView(saved,next))continue
+  // The arm archive also contains the old, armless TV. Only use
+  // that archive for an exact stock view. Leave partial migrations
+  // to the cabinet-only check in fitCastPass.
+  if(name==='TV · Ink'&&(!matchesStockView(saved,prior)||saved.some(l=>
+    l.order||S.masters&&rigAsset(S,l.k)!==(stock[l.k]||retiredParts[l.k]))))continue
   if(matchesStockView(saved,prior)){
    S.cast[name][view]=withPoseOrder(next,saved)
    continue
@@ -1069,6 +1098,7 @@ function upgradeParts(S){
   for(const [view,prior] of Object.entries(views)){
    const saved=S.cast[name]?.[view]
    if(!saved||saved.some(l=>l.poses||l.poseOnly)||saved.length!==prior.length||prior.some(l=>S.custom[l.k]))continue
+   if(name==='TV · Ink'&&saved.some(l=>l.order||S.masters&&rigAsset(S,l.k)!==(stock[l.k]||retiredParts[l.k])))continue
    if(matchesStockView(saved,prior))S.cast[name][view]=withPoseOrder(templates[name][view],saved)
   }
  }
@@ -1423,7 +1453,7 @@ function artistHands(out,by,dir,act,original){
  const profileWave=wave&&dir===2
  const counter=profileWave&&hand?.r===-17?17:0
  if(hand&&elbow&&original(counter?{...hand,r:0}:hand,true)&&amp(hand)&&
-    ((quiet||kidWalk||talk||hop)&&[2,3,4,5].includes(dir)||run&&[3,4,5].includes(dir)||profileWave)){
+    ((quiet||gait||talk||hop)&&[2,3,4,5].includes(dir)||profileWave)){
   const can=by.get('prop_left')
   // The stock can is drawn between this forearm and the outside grip.
   const join=can&&!can.hide&&!elbow.hide&&original(can,true)&&original(elbow,true)&&
@@ -1450,7 +1480,8 @@ if(time==null&&motion.part==='Graffiti Kid · Cast revision'&&['Rest','Idle'].in
 const inherited=time!=null&&!Object.hasOwn(templates,motion.part)&&creatorMotionSource(view)
 if(inherited)motion={...motion,part:inherited}
 if(motion.part==='Graffiti Kid · Cast revision')motion={...motion,part:'Graffiti Kid · Ink',castRevision:true}
-if(time!=null&&courtPlayer(motion.part)>=0&&['Walk','Run','Idle','Talk','Wave'].includes($('motion').value)){
+const courtHop=time!=null&&!inherited&&$('motion').value==='Hop'&&(motion.part==='Jo · Ink'||motion.part==='Sal · Ink')
+if(time!=null&&courtPlayer(motion.part)>=0&&(courtHop||['Walk','Run','Idle','Talk','Wave'].includes($('motion').value))){
  const court=courtMotion(view,time,$('motion').value,motion,project,courtPlayer(motion.part))
  if(court)return court
 }
@@ -1581,6 +1612,7 @@ function mouseMotion(view,time,act,motion,project){
  const {PI,sin,cos,min,max,abs,hypot,atan2}=Math,name=motion.part,dir=motion.dir??0
  const v=min(dir,8-dir),side=dir>4?-1:1,f=[0,.71,1,.71,0][v]*side,d=[1,.71,0,-.71,-1][v]
  const source=templates[name]?.[rigViewKeys[dir]],ghost=!by.has('head')
+ const basketball=name==='Basketball Mouse · Ink'&&(act==='Run'||act==='Walk')
  const lively=/Athlete|Basketball|Skater|Mail Carrier/.test(name),music=/Musician|Band Leader|DJ|Artist/.test(name)
  const measured=/Teacher|Bookworm|Scientist|Librarian|Doctor/.test(name),light=/Space/.test(name)||ghost
  const spring=lively?1.15:music?1.09:measured?.83:light?.88:1
@@ -1610,6 +1642,18 @@ function mouseMotion(view,time,act,motion,project){
   return old&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>old[k]===l[k])
     &&(l.scaleX??1)===1&&(l.scaleY??1)===1&&(!project||rigAsset(project,l.k)===stock[l.k])
  }
+ // Respect the seeded mouse pose. Custom rotations, pivots, scales
+ // and replacement art retain their existing swings.
+ const fitted=(id,offset=0)=>{
+  const l=by.get(id)
+  return l&&unedited({...l,r:l.r-offset})
+ }
+ const backSign=side*(v>=3?1:-1)
+ const curl=basketball&&v!==2&&fitted('tail',backSign*(run?18:7))
+ const pump=basketball&&v!==2&&['left','right'].every(s=>{
+  const sign=(s==='left'?-1:1)*side
+  return fitted('arm_'+s,sign*(run?22:10))&&fitted('forearm_'+s,-sign*(run?34:14))&&fitted('hand_'+s)
+ })
  for(const suffix of ['left','right']){
   const leg=by.get('leg_'+suffix),foot=by.get('shoe_'+suffix)
   if(!leg||leg.parent!==body.id||!foot||foot.parent!==leg.id)continue
@@ -1618,8 +1662,12 @@ function mouseMotion(view,time,act,motion,project){
   const swing=max(0,(u-contact)/(1-contact)),lift=gait?sin(PI*swing)**2:0
   const travel=gait?(swing?-cos(PI*swing):1-2*u/contact)*stride:0
   const kick=float?.65+.24*sin(p+phase):jump,close=gait?phase*min(1,stride)*(v===2?7:0):0
-  const reach=v===2?(run?21:13):(run?15:10)
-  const dx=(f*(close+travel*reach-kick*(9+phase*5))-side*phase*abs(d)*(lift*2+kick*4))*amp(leg)*(bendInk?1:.48)
+  // Keep a lane for each small black foot. On the diagonal the full
+  // lateral reach would swing both feet through the same ankle.
+  const narrow=basketball&&bendInk&&(v===1||v===3)
+  const reach=v===2?(run?21:13):narrow?(run?6:5):(run?15:10)
+  const lane=narrow?3.75*min(1,stride):0
+  const dx=(f*(close+travel*reach-kick*(9+phase*5))-side*phase*(lane+abs(d)*(lift*2+kick*4)))*amp(leg)*(bendInk?1:.48)
   const dy=air*amp(body)+((run?15:10)*lift*(motion.lift??100)/100+kick*(7+phase*3))*max(0,amp(leg))
   const start=joint(leg),hip=move.multiply(start),ankle=joint(foot),x=ankle.e+dx,y=ankle.f-dy
   if(bendInk&&v===2&&gait)hip.e+=f*phase*6.5*min(1,stride)*min(1,amp(leg))
@@ -1646,6 +1694,8 @@ function mouseMotion(view,time,act,motion,project){
   let r=0
   if(l.kind==='head')r=side*tilt*spring*(gait?1.85*beat:talk?3*nod:music?3*beat:2*sin(p-.5)+greet*1.5-jump*3)
   if(l.kind==='tail')r=side*(v>=3?-1:1)*(gait?7*sin(2*p-1.2):ghost&&wave?13*hello:5*sin(p-.7)+jump*7+3*nod)
+  // Let the tail curl under the pumping fists, clear of their black ink.
+  if(curl&&l.kind==='tail')r+=backSign*(run?31:39)
   if(['arm','forearm','hand'].includes(l.kind)){
    const upper=l.kind==='arm',wrist=l.kind==='hand',left=l.id.endsWith('_left'),outward=(left?-1:1)*side
    const active=l.id.endsWith('_'+wavingArm),sign=(v===1?-1:1)*side
@@ -1655,6 +1705,12 @@ function mouseMotion(view,time,act,motion,project){
    }else if(gait){
     const swing=cos(p+.05)*(l.beat||(left?1:-1))*stride*spring
     r=(upper?1:wrist?-.25:.38)*swing*(f*(v===2?(run?34:21):(run?24:16))+side*(run?10:6)*abs(d))
+    // Alternate the near and far fists instead of swinging both outwards.
+    if(pump){
+     const beat=cos(p+.05)*stride*spring
+     r=(upper?1:wrist?-.25:.38)*(swing*f*.28-backSign*beat)*(run?12:8)
+     r+=outward*(upper?(run?4:2):wrist?0:(run?-61:-43))
+    }
    }else if(talk)r=wrist?0:outward*(upper?2:5)*nod
    else r=outward*(wrist?2:upper?3:4)*(float?sin(p-.8):breath-7*jump+2*land)
   }
@@ -1734,6 +1790,10 @@ function bipedMotion(view,time,act,motion,project){
  const pulse=(a,b)=>t<=a||t>=b?0:sin(PI*(t-a)/(b-a))**2
  const run=act==='Run',gait=run||act==='Walk',hop=act==='Hop',wave=act==='Wave',talk=act==='Talk',float=act==='Float'
  const broccoli=name==='Broccoli · Ink',artist=gait&&motion.castRevision
+ // Borrow the contact timing, keeping each rig's stance, weight and hands.
+ const planet=name==='Planet Head · Ink',astro=name==='Astronaut · Ink',tv=name==='TV · Ink'
+ const spritz=name==='Spritz · Ink',gus=name==='Gus · Ink',king=name==='Rat King · Ink'
+ const fittedStride=gait&&(spritz||gus||king||tv||planet||astro)
  const rolling=gait&&broccoli
  const bloom=name==='Mrs. Bloom · Ink',heavy=/Rat King|Gus|Robot|Coffee Cop/.test(name)
  const light=/Astronaut|Flower Cloud|Rain Cloud|Planet Head/.test(name),musical=/Dee|Striped Kid|Curly/.test(name)
@@ -1746,7 +1806,7 @@ function bipedMotion(view,time,act,motion,project){
  const land=hop?pulse(.025,.22)+pulse(.74,.98):0
  const contact=run?.35:.55,flight=run?max(0,1-((t%.5-.425)/.075)**2):0
  const air=bounce*(jump*(light?54:45)*energy+flight*6+(float?24-(light?13:8)*cos(p):0))
- const press=(rolling||artist)&&!run?4.6*sin(2*p):gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
+ const press=(rolling||artist||fittedStride)&&!run?4.6*sin(2*p):gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
  const sway=gait?-d*side*sin(p+.4)*(run?4:3):sign*greet*2+(musical?1.3*breath:0)
  const lean=gait?f*((run?6.8:2.6)+1.15*beat)+d*side*breath:side*(talk?1.45*nod:musical?1.7*breath:.65*breath)+sign*(greet*2+jump*2.5-land*2)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
@@ -1759,7 +1819,7 @@ function bipedMotion(view,time,act,motion,project){
  out.set(body,move.multiply(rest.get(body)))
  out.paths=new Map()
  const baseView=templates[name]?.[rigViewKeys[dir]]
- const source=motion.castRevision&&talk?baseView.map(l=>jointForAction(l,act)):baseView
+ const source=(motion.castRevision||astro)&&talk?baseView.map(l=>jointForAction(l,act)):baseView
  const original=stockRegistration(source,project)
  // The path widths match the actual double strokes in the source drawings.
  // Keep cut-and-sewn legs, replacement art and personal registrations intact.
@@ -1777,13 +1837,21 @@ function bipedMotion(view,time,act,motion,project){
   const span=hypot(start.e-ankle.e,start.f-ankle.f)||1
   const kick=jump+(float?.58+.22*sin(p+phase):0),power=amp(leg)*energy
   let dx,dy,roll,translated=false
-  const ref=(artist||broccoli&&(gait||hop))&&source?.find(l=>l.id===foot.id)
+  const ref=(artist||fittedStride||broccoli&&(gait||hop))&&source?.find(l=>l.id===foot.id)
   if(ref){
    const thigh=source.find(l=>l.id===leg.id)
    translated=thigh&&hypot((ref.x-foot.x)-(thigh.x-leg.x),(ref.y-foot.y)-(thigh.y-leg.y))<.001
   }
-  if(rolling||artist){
-   const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),run,artist)
+  if(rolling||artist||fittedStride){
+   // The feet are splayed in the neutral drawings. Give the passing
+   // foot a track under the hip without erasing an individual offset.
+   const outside=suffix==='left'?-1:1
+   const shoeRef=fittedStride&&(!f||!translated)?null:ref
+   const step=rollingStep(u,f,d,span,foot,shoeRef,outside,motion,power,amp(foot),run,artist||fittedStride)
+   if(fittedStride&&!f&&king){
+    // Keep the heel visible under the deep hem as the other leg leads.
+    step.dy*=.64
+   }
    dx=step.dx;dy=step.dy;roll=step.roll
   }else{
    dx=power*(f*span*((run?.48:.31)*sweep-.13*kick*phase)-d*side*phase*(kick*6+lift*3))
@@ -1798,9 +1866,9 @@ function bipedMotion(view,time,act,motion,project){
    .rotate(-bearing(ankle.e-start.e,ankle.f-start.f)).translate(-start.e,-start.f)
   out.set(leg,align.multiply(rest.get(leg)))
   if(!amp(leg)||!original(leg,translated)||!original(foot,translated)||/^(Flower Dress|TV) · Ink$/.test(name))continue
-  const length=rolling||artist?span*(run?1.09:1.038):span
+  const length=rolling||artist||fittedStride?span*(run?1.09:1.038):span
   const bend=Math.sqrt(max(0,length*length-len*len))*.5*ease((length-len)/3)
-  const rear=dir===4&&(artist||broccoli&&(gait||hop))
+  const rear=dir===4&&(artist||fittedStride||broccoli&&(gait||hop))
   const knee=(rear?Math.sign(start.e-center.e)*bend*(hop?.32:run?.13:.105):
    f*(bend+lift*3)-side*phase*abs(d)*bend*.22)*min(1,max(0,amp(leg)))
   const kx=(hip.e+x)*.5+knee*ay/len,ky=(hip.f+y)*.5-knee*ax/len
@@ -1824,6 +1892,8 @@ function bipedMotion(view,time,act,motion,project){
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
  const speechAngles=gesture&&greetingAngles(...arms,sign,dir,name)
+ const visor=astro&&dir===6&&wave&&!raised&&arms.length===3&&
+  arms.every(l=>!l.hide&&amp(l)===1&&original(l))
  if(broccoli){
   if(free&&v!==2&&(greet>.55||gesture))turnPalm(free.hand,free.fore)
   if(dir===5&&(run||act==='Idle'))turnPalm(by.get('hand_right'),by.get('forearm_right'))
@@ -1865,6 +1935,9 @@ function bipedMotion(view,time,act,motion,project){
   if(run&&cuff&&arm&&original(cuff,true)&&original(arm,true)&&
      hypot(cuff.x-arm.x-6.208,cuff.y-arm.y-.467)<.001)out.runCuff=cuff.k
  }
+ // A speech crop can shorten an arm enough that the hand hides in the helmet.
+ const extend=astro&&dir===1&&talk&&free?.side==='left'&&
+  arms.every(l=>!l.hide&&amp(l)&&original(l))
  const blink=act==='Idle'?max(0,1-abs(t-.69)/.046):0
  function follow(l){
   if(out.has(l))return out.get(l)
@@ -1897,6 +1970,16 @@ function bipedMotion(view,time,act,motion,project){
       m=m.translate(dx*reach,dy*reach)
      }
     }
+    if(planet&&(dir===0||v===1)){
+     // Lower the cuff just clear of the orbit and keep the palm upright.
+     r+=sign*greet*(upper?19:wrist?-34:0)
+    }
+    // Aim below the helmet only on the unposed Left greeting.
+    if(visor)r+=sign*greet*(upper?24:wrist?-32:0)
+    if(spritz&&v===2)r+=sign*greet*(upper?12:wrist?-8:0)
+    if(gus&&v===2)r+=sign*greet*(upper?9:wrist?-19:0)
+   }else if(extend&&index>=0){
+    r=(upper?47:wrist?3:-108)+(wrist?6:upper?2:-6)*nod
    }else if(gesture&&index>=0){
     // Talk has its own quieter arc, with the near elbow lower than Wave.
     r=speechAngles[index]*(upper ? .68 : .98)*emphasis+(wrist?sign*7*beat:0)
@@ -1922,6 +2005,13 @@ function bipedMotion(view,time,act,motion,project){
    }else if(broccoli&&hop&&f){
     // Both arms gather behind the body and travel forward together.
     r=f*(upper?22:wrist?-6:10)*(land*.52-jump+.08*breath)
+   }else if(fittedStride&&!f){
+    // From front and rear, trade the forward reach instead of opening
+    // both arms at once. Keep the zapper steady and long cuffs unbroken.
+    const lead=-(l.beat||(left?1:-1)),reach=lead*cos(p-.15)
+    const edge=d*(left?-1:1),rise=max(0,reach)**2
+    const swing=run?15:10
+    r=edge*stride*energy*(upper?swing*reach:wrist?-rise*10:rise*(run?24:13))
    }else if(rolling&&run&&!f){
     // Elbows trade the lead in depth. Back reverses the screen side.
     const lead=-(l.beat||(left?1:-1)),reach=lead*cos(p-.1)
@@ -1960,6 +2050,15 @@ function bipedMotion(view,time,act,motion,project){
   return m
  }
  view.forEach(follow)
+ // Spritz's sleeved arm and forearm meet at an open end in the cutout.
+ // Re-ink the join on the two stock pieces at the resolved elbow.
+ if(spritz&&(gait||wave)){
+  for(const suffix of ['left','right']){
+   const chain=['arm','forearm','hand'].map(k=>by.get(k+'_'+suffix))
+   if(!chain.every(l=>l&&!l.hide&&original({...l,r:0})&&amp(l)))continue
+   ;(out.spritzElbows??=[]).push(chain[1].id)
+  }
+ }
  if(fitted){
   out.waving=arms
   if(greet>0)connectWave(out)
@@ -2027,6 +2126,7 @@ function joinCastActions(from,to,progress){
     (from.mats.paths.has(prior[1])||w>0&&to.mats.paths.has(out.waving[1])))connectWave(out)
  out.palmTurn=w<.5?from.mats.palmTurn:to.mats.palmTurn
  if(to.mats.kidStack)out.sequence=to.mats.sequence
+ out.spritzElbows=to.mats.spritzElbows
  out.dir=to.dir
  out.speech=to.mats.speech
  out.sleeves=to.mats.sleeves
@@ -2070,6 +2170,9 @@ function joinActions(from,to,progress,project){
  m.dir=to.dir
  m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
  m.sequence=to.mats.sequence
+ // Keep a raised palm turned during the blend. Never mirror its watch.
+ const palm=w<.5?from.mats.palmTurn:to.mats.palmTurn
+ if(palm&&before.get(palm.id)?.k===after.get(palm.id)?.k)m.palmTurn=palm
  // Keep a raised watch or satchel hand in front while it clears the
  // shirt. Remap by id since the destination owns its own pose layers.
  const stack=from.mats.sequence
@@ -2180,8 +2283,7 @@ function joinActions(from,to,progress,project){
  }
  return {...to,mats:m}
 }
-// Use the authored court and neighbor views. Only the five
-// rehearsed actions get this treatment. Stand, editing and swaps keep the
+// Use the authored court and neighbor views. Stand, editing and swaps keep the
 // original art and registration. All three renderers use these same joints.
 function courtPlayer(name){return ['Jo · Ink','Pip · Ink','Nico · Ink','Ace · Ink','Sal · Ink','Bea · Ink','Kit · Ink'].indexOf(name)}
 function courtMotion(view,time,act,motion,project,index){
@@ -2204,6 +2306,15 @@ function courtMotion(view,time,act,motion,project,index){
  const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
  const contact=run?1/3:.5,step=(run?[97,75,86,104,82,112,77]:[64,48,55,69,53,76,47])[index]
  const wave=act==='Wave'?ease((u-.055)/.22)*ease((.94-u)/.205):0
+ // Jo bounds up with a lifted knee. Sal makes a shorter two-foot hop.
+ // Both load their legs, push, land and settle before the next beat.
+ const hop=act==='Hop',start=sal?.29:.25,finish=sal?.69:.75
+ const arc=hop?Math.max(0,1-((u-start)*2/(finish-start)-1)**2):0
+ const load=hop?ease(u/.15)*ease((start-u)/(start-.15)):0
+ const catchWeight=hop?ease((u-finish)/.085)*ease((.98-u)/(.895-finish)):0
+ const squash=load+.78*catchWeight
+ const lift=arc*(sal?32:48)*bounce
+ const reach=hop?ease((u-.14)/.25)*ease((.85-u)/.28):0
  const breath=sin(p+.4*index),beat=sin(p*2-.65)*.7+sin(p*3)*.3
  // A full stride has two weight transfers. Pip springs higher and Nico
  // stays low. Keep a quiet interval between anticipation and recovery.
@@ -2213,9 +2324,9 @@ function courtMotion(view,time,act,motion,project,index){
  const check=sal&&act==='Idle'?ease((u-.24)/.17)*ease((.78-u)/.18):0
  const satchel=bea&&act==='Idle'?ease((u-.14)/.2)*ease((.76-u)/.18):0
  const scratch=kit&&(act==='Idle'||talk)?ease((u-.28)/.12)*ease((.79-u)/.14):0
- const sway=gait?-d*(run?3:5)*sin(p+.15):d*(wave*3+breath*(pip?2.8:1.7))
- const y=gait?press*[1,1.13,.76,.94,.75,1.03,1.1][index]:talk?beat*1.7:breath*(pip?2.8:bea?2.2:1.4)-wave*3
- const lean=gait?f*((run?8:2.5)-(nico?4:sal?1.8:kit?-1.5:0)+sin(2*p)*1.15)+d*sin(p)*1.6:
+ const sway=hop?(sal?-2:4)*d*arc:gait?-d*(run?3:5)*sin(p+.15):d*(wave*3+breath*(pip?2.8:1.7))
+ const y=hop?(sal?10:15)*squash-(sal?32:48)*arc:gait?press*[1,1.13,.76,.94,.75,1.03,1.1][index]:talk?beat*1.7:breath*(pip?2.8:bea?2.2:1.4)-wave*3
+ const lean=hop?f*(squash*7-arc*2)+d*arc*(sal?2:-3):gait?f*((run?8:2.5)-(nico?4:sal?1.8:kit?-1.5:0)+sin(2*p)*1.15)+d*sin(p)*1.6:
   (talk?beat*1.7:breath*.8)+wave*1.9+scratch*(f*3+d*2)+check*(f*2+d)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
  const move=new DOMMatrix().translate(sway,bounce*y).multiply(turn(body.x,body.y,lean*tilt))
@@ -2262,7 +2373,13 @@ function courtMotion(view,time,act,motion,project,index){
    return {x:f*z+axis*(1-cos(t))+sole*sin(t),y:depth*z+sole*(1-cos(t))-axis*sin(t),roll}
   }
   let x=0,y=0,roll=0
-  if(gait){
+  if(hop){
+   const lead=s<0,fold=arc*arc
+   const travel=sal?(lead?12:-18):(lead?19:-27)
+   x=fold*(v===2?240-ankle.x+f*travel:f*.32*travel+s*d*(sal?4:9))
+   y=-lift-fold*(sal?(lead?7:11):(lead?23:12))
+   roll=f*arc*(sal?(lead?-8:18):(lead?9:36))
+  }else if(gait){
    let shoe
    if(phase<=contact)shoe=plant(phase/contact)
    else{
@@ -2285,7 +2402,12 @@ function courtMotion(view,time,act,motion,project,index){
   const restAngle=atan2(ankle.y-h.y,ankle.x-h.x)
   out.set(a,turn(hip.x,hip.y,(atan2(dy,dx)-restAngle)/rad).multiply(move).multiply(still.get(a)))
   let knee
-  if(gait){
+  if(hop){
+   // Fold toward the toe in profile and slightly outward in depth views.
+   const tuck=Math.sqrt(Math.max(0,80*80-len*len))*.48
+   const pole=(f+s*d*(sal?.35:.47))*tuck
+   knee={x:hip.x+dx*.5+pole*dy/len,y:hip.y+dy*.5-pole*dx/len}
+  }else if(gait){
    const reach=[87,68,74,94,80,100,70][index],bend=Math.sqrt(Math.max(0,reach*reach-len*len))*.5
    const pole=f*(run?1:.91)+s*d*(nico?.29:.14)
    knee={x:hip.x+dx*.5+pole*bend*dy/len,y:hip.y+dy*.5-pole*bend*dx/len}
@@ -2309,7 +2431,7 @@ function courtMotion(view,time,act,motion,project,index){
    const pushed=apply(move,bend)
    knee={x:mix(bend.x,pushed.x,.52),y:mix(bend.y,pushed.y,.52)}
   }
-  const line='M'+xy(hip)+(!gait&&!index?'Q'+xy(knee)+' ':'L'+xy(knee)+'L')+xy(end)
+  const line='M'+xy(hip)+(!gait&&!hop&&!index?'Q'+xy(knee)+' ':'L'+xy(knee)+'L')+xy(end)
   stroke(a,line)
  }
  function arm(s,name){
@@ -2319,7 +2441,20 @@ function courtMotion(view,time,act,motion,project,index){
   const direction=(q,r)=>atan2(r.y-q.y,r.x-q.x)
   const swing=(q,angle,r)=>({x:q.x+r*cos(angle),y:q.y+r*sin(angle)})
   let mid=elbow,end=wrist
-  if(gait){
+  if(hop){
+   // Unfold from the actual saved angles. The second hand trails the lead.
+   const high=sal?s>0:s<0
+   const side=v===2?(high?sign:-sign):Math.sign(s*d)
+   const upper=sal?(high?.51:.79):(high?(v===2?-.2:-.37):.53)
+   const lower=sal?(high?-.58:.37):(high?-1.03:.98)
+   const swingArm=(base,q,r,a,len)=>{
+    const angle=direction(q,r),goal=side>0?a:PI-a
+    const turn=atan2(sin(goal-angle),cos(goal-angle))
+    return swing(base,angle+turn*reach+side*load*.18,mix(hypot(r.x-q.x,r.y-q.y),len,reach))
+   }
+   mid=swingArm(shoulder,shoulder,elbow,upper,(sal?45:37)+(v===2&&high?9:0))
+   end=swingArm(mid,elbow,wrist,lower,sal?36:34)
+  }else if(gait){
    const lead=s*cos(p-(run?.25:.1)*PI),amount=lead*stride
    const length=[36,34,42,39,43,41,46][index]*scale
    const swingSize=sal?.81:kit?1.08:1
@@ -2390,6 +2525,9 @@ function courtMotion(view,time,act,motion,project,index){
   const start=place(a,shoulder,shoulder,r)
   const joint=place(b,elbow,mid,t)
   const tip=place(hand,wrist,end,t)
+  // Front-facing palm, thumb toward the face. Reflect only the drawing.
+  if((sal||index===0)&&v<2&&wave>.57&&s===(sal?1:-sign))
+   reflectPalm(out,hand,b,stockRegistration(source,project))
   const len=hypot(start.x-joint.x,start.y-joint.y)||1
   const join={x:joint.x+(start.x-joint.x)*7/len,y:joint.y+(start.y-joint.y)*7/len}
   stroke(a,'M'+xy(start)+'L'+xy(joint))
@@ -2401,7 +2539,7 @@ function courtMotion(view,time,act,motion,project,index){
  }
  const head=byId.get('head')
  if(head){
-  const nod=talk?sin(2*p-.3)*3+beat:wave*3+sin(p-.46)*(gait?1.2:1.7)+check*(d*5+f*7)-scratch*d*2+satchel*(d*3+f*4)
+  const nod=hop?f*(squash*3-reach*4):talk?sin(2*p-.3)*3+beat:wave*3+sin(p-.46)*(gait?1.2:1.7)+check*(d*5+f*7)-scratch*d*2+satchel*(d*3+f*4)
   out.set(head,move.multiply(still.get(head)).multiply(turn(head.x,head.y,(nod-lean*.57)*tilt)))
  }
  // All unanimated parts follow their closest articulated parent. Never
@@ -2548,6 +2686,20 @@ function flightDrawing(mats,l,item,frame,draw){
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
+  if(mats.spritzElbows?.includes(l.id)){
+   // Compute from the resolved joints so the ink also follows blended poses.
+   const layers=[...mats.keys()],upper=layers.find(t=>t.id===l.parent)
+   const palm=layers.find(t=>t.parent===l.id&&t.kind==='hand')
+   if(upper&&palm){
+    const [a,e,w]=[upper,l,palm].map(t=>mats.get(t).translate(t.x,t.y))
+    const line='M'+e.e+' '+e.f+'L'+w.e+' '+w.f
+    const length=Math.hypot(e.e-a.e,e.f-a.f)||1
+    const join='M'+e.e+' '+e.f+'L'+(e.e+9*(a.e-e.e)/length)+' '+(e.f+9*(a.f-e.f)/length)
+    draw(new DOMMatrix(),line,15.408,'none',ink)
+    draw(new DOMMatrix(),line+' '+join,7.776,'none',paper)
+    return true
+   }
+  }
   if(l.kind==='shorts'&&(mats.dir===2||mats.dir===6)&&profilePants(local(),frame,item,mats.dir,draw))return true
   if(l.kind==='mouth'&&mats.speech===l.k){
    // The line and opening share the same outside width and center.
@@ -2659,6 +2811,10 @@ function drawOrder(ls,action){
  // The base array stays intact. A pose only overrides the stacking order,
  // never the transform hierarchy or another direction's data.
  const sorted=ls.map((l,i)=>({l,rank:l.order?.[action]??l.order?.Base??i})).sort((a,b)=>a.rank-b.rank).map(o=>o.l)
+ // The TV cabinet hides the tops of both struts, including at rest.
+ if(ls.some(l=>l.id==='power_cord')&&!ls.some(l=>l.order?.[action]!=null||l.order?.Base!=null)){
+  return [...sorted.filter(l=>l.kind==='leg'),...sorted.filter(l=>l.kind!=='leg')]
+ }
  return sorted
 }
 function drawingMatrix(mats,l){

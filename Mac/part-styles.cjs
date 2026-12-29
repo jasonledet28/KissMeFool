@@ -9,7 +9,7 @@ const colors={
  'df7957':'Coral','adcfe1':'Light blue','70b8ab':'Teal','241d17':'Black'
 }
 const props={'Windy Hat':'Parrot','Striped Kid':'Frog',Cowboy:'Hobby horse',Sal:'Watch',Dee:'Music player',Gus:'Hose','Mrs. Bloom':'Grocery bag',Ollie:'Skateboard','Graffiti Kid':'Spray can'}
-const accessories={pocket:'Paint spot pocket',drawstrings:'Hood drawstrings',hood:'Hood',second_peak:'Small peak',cloud_1:'Cloud',cloud_2:'Cloud',pine:'Pine tree',cap:'Baseball cap',ring:'Planet ring'}
+const accessories={power_cord:'Power cord',pocket:'Paint spot pocket',drawstrings:'Hood drawstrings',hood:'Hood',second_peak:'Small peak',cloud_1:'Cloud',cloud_2:'Cloud',pine:'Pine tree',cap:'Baseball cap',ring:'Planet ring'}
 const mouths={
  'Curly Girl':'Straight mouth','Striped Kid':'Straight mouth','Star Glasses':'Straight mouth',
  Princess:'Straight mouth',Robot:'Straight mouth','Windy Hat':'Straight mouth',Sal:'Straight mouth','Fry Guys':'Straight mouth',

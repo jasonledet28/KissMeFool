@@ -256,7 +256,7 @@ function checkCanGrip(m,ls,t,expected,label){
   assert.equal(feet.length,2)
   for(let i=0;i<n;i++){
    const m=api.frame(ls,config,i/n,S),label=part+' '+key+' '+act+' '+(i+1)
-   checkCanGrip(m,ls,i/n,(run?[3,4,5]:[2,3,4,5]).includes(dir),label)
+   checkCanGrip(m,ls,i/n,[2,3,4,5].includes(dir),label)
    assert.equal(m.palmTurn?.id,(run?[3,6,7]:[3,4,6,7]).includes(dir)?'hand_right':undefined,label+' free thumb')
    const xs=feet.map(l=>m.get(l).translate(l.x,l.y).e)
    if(i%(n/2)===0)assert(Math.abs(xs[0]-xs[1])>20,label+' overlapping ankles')
@@ -271,6 +271,12 @@ function checkCanGrip(m,ls,t,expected,label){
     assert(!m.treads?.has(foot),label+' added tread')
     if(run&&i%6===5)assert(bottom(rest,foot)-bottom(m,foot)-(m.treads?.get(foot)||0)>3,label+' flight')
    }
+  }
+  if(run&&dir===2){
+   const edited=structuredClone(ls)
+   edited.find(l=>l.id==='hand_left').r=9
+   assert(!api.frame(edited,config,.5,S).fist,'Right Run respects a custom wrist')
+   assert(!api.frame(ls,{...config,part:'Graffiti Kid · Ink'},.5,S).fist,'Preserve the original Right Run')
   }
  }
 }

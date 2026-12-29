@@ -105,12 +105,13 @@ function drawLiveActor(a,view,action,elapsed,images,audible){
 }
 
 function stageLineup(data){
- const six=data.lineup.six===true,x=BBC.cx-4.8,z=six?-2.4:-.6
+ const six=data.lineup.six===true,round=data.lineup.round===true
+ const x=BBC.cx-4.8,z=six||round?-2.4:-.6
  const gap=six?1.46:1.28
  // Fit the full row, including the two outside gestures. Keep the
  // regular chase camera so the player can walk right up to the cast.
  let distance=3.3
- if(six){
+ if(six||round){
   const width=gap*data.actors.length
   const span=2*Math.tan(cam.fov*Math.PI/360)*cam.aspect
   distance=Math.max(distance,width/(.83*span)-CAM_BACK)
@@ -124,15 +125,17 @@ function stageLineup(data){
  function choose(act){
   data.lineup.act=act
   for(const btn of bar.children){
-   const selected=btn.textContent===act
+   const selected=btn.textContent===(act==='Rest'?'Stand':act)
    btn.style.background=selected?'#226650':'transparent'
    btn.style.color=selected?'#fff':'#242b26'
    btn.setAttribute('aria-pressed',String(selected))
   }
  }
- for(const act of ['Idle','Walk','Run','Wave','Talk']){
+ const actions=['Idle','Walk','Run','Wave','Talk']
+ if(round){actions.unshift('Rest');actions.splice(4,0,'Hop')}
+ for(const act of actions){
   const button=document.createElement('button')
-  button.textContent=act
+  button.textContent=act==='Rest'?'Stand':act
   button.style='border:0;border-radius:9px;font:600 clamp(11px,1.4vw,15px) system-ui;padding:7px clamp(5px,1.3vw,16px);cursor:pointer'
   button.onclick=()=>choose(act)
   bar.append(button)

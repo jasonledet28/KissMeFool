@@ -391,7 +391,8 @@ async function playtest(mode,point,focus,readerPreview){
   if(mode==='lineup'){
    // Only the disposable Playtest copy gets this cast and starting position.
    data.mode='scene';data.noWorldEdit=true;data.rain=0;data.world={}
-   data.lineup={act:point.act,six:!!point.six};data.actors=lineupActors(point)
+   data.lineup={act:point.act,six:!!point.six,round:!!point.round};data.actors=lineupActors(point)
+   if(point.round)data.liveRigs=Object.fromEntries(point.parts.map(id=>[id,packLiveRig(id)]))
   }
   if(mode==='example'){
    const base={act:'Idle',dir:0,height:1.65,z:start.z,lines:'Hi there!',target:'',reward:1,ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!'}
@@ -406,6 +407,17 @@ async function playtest(mode,point,focus,readerPreview){
     // A custom library may intentionally have deleted a character.
     if(!viewsFor(id)&&!data.lineup){delete data.neighborhoodCast[role];continue}
     data.liveRigs[id]=packLiveRig(id)
+   }
+   // Only preload artwork for roles the neighborhood actually draws.
+   // Bikes, shoe sequences and other authored scenes retain their own art.
+   if(!data.lineup){
+    data.reviewCast={}
+    for(const part of rigBatches.flat()){
+     const role=castIndex[part]?.castId
+     if(!['pizza','hoops','spritz','gus','king','r21','r29','r13'].includes(role)||!viewsFor(part))continue
+     data.reviewCast[role]=part
+     data.liveRigs[part]??=packLiveRig(part)
+    }
    }
   }
   for(const a of data.actors){
@@ -479,6 +491,7 @@ const playTabs=[
  {title:'Scenes',groups:[['Quick starts',[
   ['scene','My scene','Start at the green pin.'],
   ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
+  ...rigBatches.map((parts,i)=>['rigs-'+i,'Rig Review · Round '+(i+1),parts.map(p=>p.split(' ·')[0]).join(', ')]),
   ['tricks','Skateboard tricks','Fill Jump and release. Tap again while rising. Center for a kickflip, ↑ heelflip, ↓ shove-it, ← frontside 360, → tre flip.'],
   ['cinema','Prospect Cinema','Walk through the doors for A Pigeon on the Roof.'],
   ['arcade','Arcade','Walk in to play the cabinets, pinball and prize claw.'],
@@ -538,6 +551,7 @@ function showPlaytest(){
   }
   d.close()
   const id=btn.dataset.start
+  if(id?.startsWith('rigs-'))return playtest('lineup',{parts:rigBatches[Number(id.slice(5))],act:'Idle',dir:0,round:true})
   if(id)playtest(['wire','scene','water','example','six','soda209','cinema','arcade','tricks'].includes(id)?id:'activity:'+id)
  }
  d.onkeydown=e=>{

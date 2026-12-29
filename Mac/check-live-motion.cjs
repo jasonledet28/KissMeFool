@@ -36,7 +36,7 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  const send=p=>sent=p,page='Home',labBuild='test',soundStudio={pause(){},async pack(){}},
    street={kits:{}},reviews={},validateWorld=()=>{},note=m=>{if(!m.startsWith('Loading'))throw Error(m)}
  return {project,async launch(...args){sent=null;await playtest(...args);return sent},
- packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,revision,draw(ctx,part,dir,act,time){
+ rigBatches,packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,revision,draw(ctx,part,dir,act,time){
   S.name=part;S.view=dirs[dir];action=act
   ls=poseLayers(viewsFor(part)[S.view],act);render(ctx,time)
  }}`
@@ -275,7 +275,9 @@ async function checkReplay(){
    args=launch
    assert.deepEqual(api.project,before)
    assert.deepEqual(Object.values(play.neighborhoodCast),six)
-   assert.deepEqual(Object.keys(play.liveRigs),six)
+   const more=['Jo','Sal','Spritz','Gus','Rat King','TV','Planet Head','Astronaut'].map(n=>n+' · Ink')
+   if(mode!=='six')assert.deepEqual(Object.values(play.reviewCast),more)
+   assert.deepEqual(Object.keys(play.liveRigs),mode==='six'?six:[...six,...more])
    if(['soda209','cinema','arcade','tricks'].includes(mode))assert.equal(play.mode,mode)
    if(mode==='six'){
     assert(play.lineup.six)
@@ -287,6 +289,14 @@ async function checkReplay(){
     assert.equal(play.activity,mode==='activity:bloom1'?'bloom1':undefined)
    }
   }
+ }
+ for(const parts of api.rigBatches){
+  const point={parts,act:'Hop',dir:2,round:true}
+  const {play,launch}=await api.launch('lineup',point)
+  assert.deepEqual(launch,['lineup',point])
+  assert.deepEqual(Object.keys(play.liveRigs),parts)
+  assert(play.lineup.round&&play.actors.length===10&&play.actors.every(a=>a.act==='Hop'&&a.dir===2))
+  assert.deepEqual(api.project,before)
  }
  console.log('Scene, opening, Mrs. Bloom, 209, cinema, arcade, skateboard tricks and Meet the six launch and replay passed.')
 }

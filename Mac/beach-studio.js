@@ -586,7 +586,9 @@ globalThis.beachStudio=(()=>{
   Object.assign(rig.shade,{x:ax,z:az})
   if(time-lastInk<.09)return
   lastInk=time;rig.beginInk(Math.hypot(dx,dz))
-  neighbourInk(rig.ctx,'spritz',{time,back:false,step:0,jump:0,talk:asking&&!document.body.classList.contains("curatorTalk"),weight:0,load:0})
+  const talk=asking&&!document.body.classList.contains('curatorTalk')
+  if(!window.paintNeighborRig?.('spritz',rig.ctx,0,talk?'Talk':'Idle',time))
+   neighbourInk(rig.ctx,'spritz',{time,back:false,step:0,jump:0,talk,weight:0,load:0})
   rig.texture.needsUpdate=true
  })
  function tasks(panel){

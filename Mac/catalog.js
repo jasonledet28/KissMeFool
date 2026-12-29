@@ -6,7 +6,7 @@ function characterItems(){
  const {artist,broccoli}=neighborhoodCast()
  return castChoices(library).map(id=>{
   const archived=id==='Graffiti Kid · Ink'&&artist!==id
-  const reviewed=id===artist||id===broccoli
+  const reviewed=id===artist||id===broccoli||typeof rigBatches!=='undefined'&&rigBatches.some(ids=>ids.includes(id))
   const meta=castIndex[id===artist?'Graffiti Kid · Ink':id]
   const name=archived?'Graffiti Kid · Original rig':id===artist?'Graffiti Kid':
    meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id
@@ -19,7 +19,7 @@ function characterItems(){
  }).sort((a,b)=>a.name.localeCompare(b.name))
 }
 function characterSpec({id,name,meta}){
- const native=meta&&!meta.directional&&meta.resident==null&&meta.bird==null&&isOriginal(id)
+ const native=meta&&id!=='TV · Ink'&&!meta.directional&&meta.resident==null&&meta.bird==null&&isOriginal(id)
  return {name,layer:'Characters',who:native?meta.who:-1,part:native?'':id}
 }
 const originals=new Map()
@@ -255,7 +255,7 @@ function animationTarget(id){
  const revision=id==='Graffiti Kid · Cast revision'
  const meta=castIndex[revision?'Graffiti Kid · Ink':id]
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
- const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
+ const layered=id==='TV · Ink'||!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
  const archived=id==='Graffiti Kid · Ink'&&library.cast['Graffiti Kid · Cast revision']
  const label=archived?'Graffiti Kid · Original rig':revision?'Graffiti Kid':

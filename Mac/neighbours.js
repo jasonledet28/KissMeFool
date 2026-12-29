@@ -697,8 +697,9 @@ globalThis.LEND=(()=>{
   beginInk(depth)
   // The same Ghost waits here while his street walker is away. Keep the
   // hand-animated flowers, borrowed shoes and farewell with their scene.
-  if(a.key==='ghost'&&!away&&(!live||phase==='ask')&&
-     window.paintNeighborRig?.('ghost',ctx,0,live||a.speaking?'Talk':'Idle',clock)){
+  const waiting=['ghost','hoops','pizza','gus','king'].includes(a.key)&&!away&&!demo&&
+   (!live||phase==='ask')&&!(a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar')
+  if(waiting&&window.paintNeighborRig?.(a.key,ctx,0,live||a.speaking?'Talk':'Idle',clock)){
    texture.needsUpdate=true
    return
   }

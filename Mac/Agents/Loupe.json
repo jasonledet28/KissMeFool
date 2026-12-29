@@ -1,21 +1,24 @@
 {
-  "build": "2.18.640",
-  "date": "2026-12-29T18:18:44-05:00",
-  "finding": "Against 2.18.640, the shop renderer preserved all 184 liked decks, five pending decks and 100 grips pixel for pixel, bare and fitted. Eight redos kept their names, three replacements changed, and only those 11 editions advanced. Revised showed 16 decks. Both source suites passed.",
-  "next": "Check the 16 Revised entries in the running editor. Equip and kickflip each new print in a narrow landscape window and confirm grip choice and earlier reviews survive reopening.",
+  "build": "2.18.641",
+  "date": "2026-12-29T18:36:18-05:00",
+  "finding": "Verified all 12 Graffiti Kid Right Run grips. On an isolated 642 patch, Ghost’s minimum profile ankle gap rose from 5 to 25 pixels. All 216 non-profile Basketball Mouse Walk and Run frames separate fists from tail and feet from each other. Classic, cast, private edit and rig review checks passed.",
+  "next": "Refresh the embedded classic solver from the edited startup source. Recheck both polished rigs at game scale with the saved settings in the packaged editor, including Ghost Right Run frame 7 and Basketball Mouse ¾ R Run frame 12.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
     "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "FEEDBACK_LOG.md": "a0368f7221d6a0ac3d95d95d79f95fb08a9d714e77cb9b99203f089785c5efd9",
-    "Laces/SKATEBOARD.md": "2e8d3ebca01199cae4a2914d8e4420fae04cc8ed8d1ee553254bfe5f0333afd0",
+    "FEEDBACK_LOG.md": "60d9bd6a07c092b491b6a040c4bddf5d4086c419bdb1478ef3c6ce5f5d741fa0",
+    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
+    "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
+    "Laces/docs/CHARACTER_PARTS.md": "8020ad3eb40ae9e2dda1116b13b70d46b3f8db06c81375975a3507d46833077c",
+    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
     "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
   },
   "watch": {
     "Laces/Mac/runtime.js": "6f673eea681f3fe38b476ec25bcd16d2ceafffe00debbb31d210b20ccc81a28a",
     "Laces/Mac/editor.js": "8079897138f48a335b2fa48c69a626e044b07dcd22711e0baef0b8c9b5b09572",
-    "Laces/Character Parts.html": "edf7bb7fef53a57bdd37786bc0c609a45905ff50b279af46d756af6806582bb5",
+    "Laces/Character Parts.html": "6b2c5e28920f73bb5ac6707d7435b3fc7c88792c8b0e8310874736c1e394b095",
     "Laces/Mac/build.sh": "6099dacaf7aaaf438c8d949835578627133220d941546896f2ffa6f58eea470e"
   }
 }

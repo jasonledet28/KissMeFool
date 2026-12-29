@@ -28,7 +28,7 @@ function startResidents(data,liveImages){
  const pool=new Map(),pos=new THREE.Vector3()
  // Select the actual walkers, never a copy of the same character in a
  // parade, on a bike, or carrying a prop. Ghost lends this mesh to the intro.
- const walkers=new Map(people.filter(p=>p.ch===5||p.ch===27).map(p=>[p.m,p]))
+ const walkers=new Map(people.filter(p=>p.ch===5||p.ch===27||data.reviewCast?.['r'+p.ch]).map(p=>[p.m,p]))
  const walking=new WeakMap(),wearers=new WeakMap()
  let livePlane
  function restoreWalker(m){
@@ -76,7 +76,7 @@ function startResidents(data,liveImages){
  // established the sole as the origin. Keep that body and its quest cues.
  // The caller retains the original artist's timing for jumping into shoes.
  window.paintNeighborRig=(role,ctx,dir,act,seconds)=>{
-  const part=data.neighborhoodCast?.[role],bundle=data.liveRigs?.[part]
+  const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
   if(!liveImages||!bundle||data.lineup?.six)return false
   let a=wearers.get(ctx)
   if(!a||a.part!==part){
@@ -94,7 +94,7 @@ function startResidents(data,liveImages){
   }
   // Undo the scale in bloom-poses.cjs. Allow room for Ghost's original
   // floating motion and tilted crown above the wearer canvas's 336px rise.
-  const scale=role==='bloom'?1/1.24:.94
+  const scale=role==='bloom'?1/1.24:role==='ghost'?.94:.88
   ctx.drawImage(canvas,-240*scale,-395*scale,480*scale,480*scale)
   return true
  }
@@ -172,8 +172,8 @@ function startResidents(data,liveImages){
    // A hidden drawing alone would still intercept dialogue and collisions.
    m.visible=false;walker.col.x=1e6;return
   }
-  const role=u.neighborRole||(walker?(walker.ch===5?'ghost':'broccoli'):null)
-  const part=role&&data.neighborhoodCast?.[role]
+  const role=u.neighborRole||(walker?(walker.ch===5?'ghost':walker.ch===27?'broccoli':'r'+walker.ch):null)
+  const part=role&&(data.neighborhoodCast?.[role]||data.reviewCast?.[role])
   const useRig=part&&liveImages&&data.liveRigs?.[part]&&!walker?.inWireScene&&m.parent===scene&&
    !rope&&posePhase==null&&!u.parade&&!u.reader&&['Idle','Walk','Run','Talk','Wave'].includes(act)
   if(!useRig)restoreWalker(m)

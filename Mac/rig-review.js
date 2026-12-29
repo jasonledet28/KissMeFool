@@ -12,7 +12,8 @@ const rigReview=(()=>{
   return {part,id,name,group}
  }).sort((a,b)=>a.name.localeCompare(b.name))
  const reviewing='In review'
- const groups=['All',reviewing,'Story','Town','Mice','Birds'],modes=['Solo','All views','All poses','Compare']
+ const batches=new Map((typeof rigBatches==='undefined'?[]:rigBatches).map((parts,i)=>['Round '+(i+1),parts]))
+ const groups=['All',reviewing,...batches.keys(),'Story','Town','Mice','Birds'],modes=['Solo','All views','All poses','Compare']
  const queue=new Map()
  let pref={}
  try{pref=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
@@ -85,6 +86,7 @@ const rigReview=(()=>{
        <select id="rrClip" aria-label="Poses in review"></select>
        <button id="rrLater" aria-label="Next review note">›</button>
       </div>
+      <button id="rrLineup" hidden>In game ↗</button>
       <button id="rrEdit">Edit in Parts ↗</button></div>
      <div id="rrStage"></div><div id="rrLoading" role="status"></div>
      <div class="rr-transport">
@@ -149,7 +151,7 @@ const rigReview=(()=>{
   for(const list of queue.values())list.sort(({item:a},{item:b})=>
    rigActions.indexOf(a.pose)-rigActions.indexOf(b.pose)||viewKeys.indexOf(a.view)-viewKeys.indexOf(b.view))
  }
- const inGroup=(who,g)=>g===reviewing?queue.has(who):g==='All'||who.group===g
+ const inGroup=(who,g)=>batches.has(g)?batches.get(g).includes(who.part):g===reviewing?queue.has(who):g==='All'||who.group===g
  function reviewClips(){
   const list=queue.get(row)||[]
   by('Queue').hidden=group!==reviewing||!list.length
@@ -176,6 +178,10 @@ const rigReview=(()=>{
    group='All'
   }
   subset=rows.filter(r=>inGroup(r,group))
+  const round=batches.get(group)
+  if(round)subset.sort((a,b)=>round.indexOf(a.part)-round.indexOf(b.part))
+  by('Lineup').hidden=!round
+  by('Lineup').disabled=!receivedRigLibrary
   if(!subset.includes(row))row=subset[0]
   act=poseForRig(row.part,act)
   const select=by('Group')
@@ -449,7 +455,7 @@ const rigReview=(()=>{
   by('Eyebrow').textContent=row.group+'  /  '+(act==='Rest'?'Rig':'Motion')
   by('Context').textContent=label(act)+' · '+directions[dir]
   by('Loading').textContent='Loading saved rig…'
-  by('Edit').disabled=!receivedRigLibrary
+  by('Lineup').disabled=by('Edit').disabled=!receivedRigLibrary
   solo=configFor(act,dir)
   transport();feedback();persistPrefs()
   if(!receivedRigLibrary)return
@@ -762,7 +768,7 @@ const rigReview=(()=>{
   selectOptions()
   by('Group').onchange=e=>{
    group=e.target.value
-   const first=rows.find(r=>inGroup(r,group))
+   const first=rows.find(r=>r.part===batches.get(group)?.[0])||rows.find(r=>inGroup(r,group))
    if(!first){selectOptions();return}
    chooseCharacter(group===reviewing&&queue.has(row)?row:first)
   }
@@ -817,6 +823,11 @@ const rigReview=(()=>{
   by('Report').onclick=()=>requestRounds('report')
   by('Inbox').onclick=inbox
   by('Close').onclick=()=>by('Dialog').close()
+  by('Lineup').onclick=()=>{
+   if(batches.has(group)&&receivedRigLibrary)playtest('lineup',{
+    parts:subset.map(r=>r.part),dir,act:act==='Float'?'Idle':act,round:true
+   })
+  }
   by('Edit').onclick=()=>{
    leave()
    send({view:'Character Parts.html',index:-1,character:'rig:'+JSON.stringify({name:currentPart(),pose:act,view:viewKeys[dir]})})
