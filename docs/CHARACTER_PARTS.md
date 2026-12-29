@@ -2,6 +2,18 @@
 
 **The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
 
+## Rig Review in Scribble Animator 2.18.602
+
+Open **Rig Review** in the sidebar or choose a character under **Characters → Rig Review**. Playback reads the saved Character Parts project, including local artwork and pose-specific layer order. **Edit in Parts** opens the selected pose and direction. Finish the edit there, then return to Rig Review to see the saved change. The review itself leaves the rig untouched.
+
+When an earlier **Graffiti Kid** drawing has personal pose changes, the version picker appears under his name. **Cast revision** is the complete new rig. **Original rig with edits** retains each customized view, including Wave adjustments. Switch versions at the same angle and frame to compare them. Each keeps its own feedback. **Edit in Parts** opens the chosen rig. The revision also appears under **Characters → Custom**. Its drawings are shared, and its transforms and layer order are independent. The scripted opening still uses its own artwork.
+
+- **Solo** plays one large view with all eight directions below it. **All views** shows one action from all eight directions. **All poses** shows all actions in the selected direction. Select a tile to direct feedback to that view or pose. **Stand** is the still setup.
+- **Compare** puts the live rig beside its Original Like, with the Cast Review sheet as a fallback. Select the reference to see the full sheet. The approved drawing is a visual guide and may show a different angle.
+- Pause or scrub before starting a note to include that frame. Select **Unpin** for a whole-clip comment. Space toggles playback, comma and period step through frames, and the left and right arrows switch characters outside form fields.
+- Each character, pose and direction has a separate draft. Paste an optional reference image and describe it in the note. Open **Notes** to return to a draft, vote or submission. Previous feedback remains visible for the selected pose and direction.
+- Notes save with the local project in the `rigReview` section of `Object Reviews.json`. **Submit round** starts a separate local Codex task for the pending notes. A vote alone never starts a task. Check the round status before retrying. The submission history and reports live in `Rig Rounds` beside the app. Reference images share the existing image folder with Cast Review. The two tools keep separate votes, notes and revision requests.
+
 ## Reviewing the 2.18.599 cast
 
 In **Characters**, open **Character Parts**, select a character, then check **Stand** and the eight direction buttons. Turn on **Trace** to compare the saved rig with the approved drawing. Select **Wave** or **Talk** to check the wrists, prop and expression. For **Walk** and **Run**, press **Play** and watch the steps from both profiles. The still setup is the starting rig for the motion. Knees bend and feet travel during playback.

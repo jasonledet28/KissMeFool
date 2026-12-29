@@ -45,11 +45,87 @@ const S={cast:structuredClone(templates),custom:{}},count=fitCastPass(S)
 assert(count>0)
 for(const name of ['Mountain','Ghost','Alien','Astronaut','Broccoli','Jo','Pip','Nico','Ace','Sal','Bea','Kit']){
  const part=name+' · Ink'
- assert.deepEqual(S.cast[part],templates[part],part+' changed protected rig')
+ const expected=structuredClone(templates[part])
+ if(['Sal','Bea','Kit'].includes(name))for(const key of ['side','Left']){
+  const sign=key==='side'?1:-1,mouth=expected[key].find(l=>l.id==='mouth')
+  mouth.x-=sign*({Sal:12,Bea:14,Kit:10})[name]
+  if(name==='Sal'){
+   mouth.y--
+   const hair=expected[key].find(l=>l.id==='mustache')
+   hair.x-=sign*7;hair.y--
+  }
+ }
+ assert.deepEqual(S.cast[part],expected,part+' changed protected rig')
+}
+// The speaking crops must clear both sides of the cup or stalk without
+// changing a single setup coordinate in the approved Broccoli rig.
+for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
+ const stalk=name.startsWith('Broccoli')
+ for(const key of ['side','Left','¾ R','¾ L']){
+  const ls=S.cast[name][key],head=ls.find(l=>l.id==='head')
+  const features=ls.filter(l=>l.parent==='head'&&['mouth','eyes','mustache'].includes(l.kind))
+  assert(features.some(l=>l.kind==='mouth'))
+  for(const l of features){
+   const a=api.stock[l.k],f=api.frameDrawing(l,a,null,true)
+   assert(f.speak)
+   const x=l.x+f.x+f.w/2-head.x
+   assert(Math.abs(x)+f.w/2<(stalk?22:53),name+' '+key+' '+l.id+' crosses face')
+   if(l.kind==='mouth')assert.equal(Math.sign(x),['Left','¾ L'].includes(key)?-1:1)
+  }
+ }
 }
 const snapshot=JSON.stringify(S.cast)
 assert.equal(fitCastPass(S),0)
 assert.equal(JSON.stringify(S.cast)===snapshot,true,'second setup changed the cast')
+
+// Replace only an exact, still-stock Graffiti Kid stack. Check every heading
+// twice because early copies used the same art without any pose overrides.
+{
+ const part='Graffiti Kid · Ink'
+ const old=JSON.parse(require('node:zlib').gunzipSync(require('node:fs').readFileSync(__dirname+'/artist-599.json.gz')))
+ for(const source of [old.prior,old.views]){
+  const open=()=>({cast:{[part]:structuredClone(source)},custom:{},castFitVersion:599})
+  const stock=open()
+  fitCastPass(stock)
+  assert.deepEqual(stock.cast[part],S.cast[part])
+  const alt='Graffiti Kid · Cast revision'
+  assert(!Object.hasOwn(stock.cast,alt))
+  for(const key of rigViewKeys){
+   const ls=stock.cast[part][key]
+   const layer=id=>ls.find(l=>l.id===id)
+   assert(layer('hood')&&layer('hat').parent==='head'&&layer('prop_left').parent==='hand_left')
+   if(key==='front'){
+    assert(layer('pocket')&&layer('drawstrings'))
+    assert(ls.indexOf(layer('prop_left'))>ls.indexOf(layer('hand_left')))
+   }
+   for(const change of ['base','Wave','order','art']){
+    const local=open(),view=local.cast[part][key],hand=view.find(l=>l.id==='hand_left')
+    if(change==='art')local.custom[hand.k]={url:'private'}
+    if(change==='base')hand.x+=.001
+    if(change==='Wave')(hand.poses??={}).Wave={r:1}
+    if(change==='order')(hand.order??={}).Run=90
+    const saved=structuredClone(view)
+    fitCastPass(local)
+    assert.deepEqual(local.cast[part][key],saved,key+' '+change+' overridden')
+    assert.deepEqual(local.cast[alt],S.cast[part],key+' missing complete revision')
+    local.cast[alt][key][0].x+=1
+    const keep=structuredClone(local.cast)
+    fitCastPass(local)
+    assert.deepEqual(local.cast,keep,'Revision was reset')
+   }
+  }
+ }
+ // A raised elbow needs a rotating inner stroke. Resizing the drawing or
+ // swapping its SVG must always give the artist back control of the crop.
+ const ls=poseLayers(S.cast[part].front,'Wave'),arm=ls.find(l=>l.id==='forearm_right')
+ const mats=api.frame(ls,{part,dir:0,act:'Wave'},.5,S)
+ const item=api.stock[arm.k],box=api.frameDrawing(arm,item,null)
+ const paint=asset=>api.flightDrawing(mats,arm,asset,box,()=>{})
+ assert(paint(item))
+ assert(!paint({...item,url:'private'}))
+ arm.scaleX=.8
+ assert(!paint(item))
+}
 
 const close=(a,b,msg)=>assert(Math.abs(a-b)<1e-5,msg+' '+a+' vs '+b)
 const fields=['a','b','c','d','e','f']

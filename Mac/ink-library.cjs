@@ -2,7 +2,7 @@
 const birdPose=require('./bird-layers.cjs')
 const fs=require('node:fs'),os=require('node:os'),{execFileSync}=require('node:child_process')
 const root=fs.mkdtempSync(os.tmpdir()+'/scribble-ink-')
-const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,palmFolds}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,palmFolds}')()
+const {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,palmFolds,gripPath,gripFolds}=Function(fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/study-art.js','utf8')+'\n'+fs.readFileSync('Mac/residents.js','utf8')+';return {cast,rig,svg,G,defaults,viewKeys,residents,partFamily,P,E,shoe,palmPath,palmFolds,gripPath,gripFolds}')()
 // Keep 2.4 keys valid when the painter's order changes in a later build.
 const {prior,keys,old,v25}=require('./ink-compat.json')
 const hands207=require('./ink-hands-207.json')
@@ -94,7 +94,7 @@ try{
  const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
  const index=Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}]))
- const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,vectors,talkVectors,croppedVector,kit:{G,P,E,svg,shoe,palmPath,palmFolds,residents,rig,defaults}})
+ const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,vectors,talkVectors,croppedVector,kit:{G,P,E,svg,shoe,palmPath,palmFolds,gripPath,gripFolds,residents,rig,defaults}})
  // Preserve the old PNGs for edited poses and imported v548 projects only.
  const v548=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/ink-548.json.gz')))
  for(const [key,item] of Object.entries(v548.art))if(!stock[key])fallback[key]=item
@@ -131,8 +131,9 @@ try{
  // Retain pre-split drawings for private masters. The three birds
  // carried their rims in the eyes, the other ten in the head.
  const eyewear=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
+ const artist=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/artist-599.json.gz')))
  const features=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/features-598.json.gz')))
- for(const revision of [eyewear,features])for(const [k,item] of Object.entries(revision.art)){
+ for(const revision of [eyewear,features,artist])for(const [k,item] of Object.entries(revision.art)){
   if(stock[k])continue
   legacyArt[k]=item
   vectors[k]=revision.vectors[k]
@@ -141,7 +142,7 @@ try{
  Object.assign(fallback,legacyArt)
  fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack({...legacyArt,...stock},vectors,talkVectors,safe))
  styles.qualify(stock,templates)
- fs.writeFileSync(root+'/library.js','const priorHeads='+safe(legacyHeads)+';\nconst priorFeatures='+safe(features.views)+';\nconst priorGlasses='+safe({heads:eyewear.heads,eyes:eyewear.eyes})+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views,headwear.birds,eyewear.prior]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const priorArtist='+safe({views:artist.views,prior:artist.prior})+';\nconst priorHeads='+safe(legacyHeads)+';\nconst priorFeatures='+safe(features.views)+';\nconst priorGlasses='+safe({heads:eyewear.heads,eyes:eyewear.eyes})+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views,headwear.birds,eyewear.prior]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  // Parts uses the very same solver as startup. Keep its symbols private.
  const solver=fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]
  fs.appendFileSync(root+'/library.js','\nconst sampleClassic=(()=>{'+solver+'\nreturn (who,dir,act,time,motion)=>rig({...defaults,...motion,who,dir,act},time)})();\n')

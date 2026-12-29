@@ -83,7 +83,7 @@ function bindCatalog(){
 }
 function showItem(row){
  const {id,name,group}=row,detail=get('shelfDetail'),people=isPeople()
- let actions=people?btn('Parts','catalog-parts:'+id)+btn('Animate','catalog-animate:'+id,'primary'):
+ let actions=people?btn('Parts','catalog-parts:'+id)+btn('Animate','catalog-animate:'+id,'primary')+(row.meta?.castId||id==='Graffiti Kid · Cast revision'?btn('Rig Review','catalog-rig:'+id):''):
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
@@ -108,6 +108,7 @@ function catalogAction(op,id){
   window.download(new Blob([src],{type:'image/svg+xml'}),id+'.svg');return
  }
  if(op==='catalog-parts'){send({view:'Character Parts.html',character:id,index:-1});return}
+ if(op==='catalog-rig'){rigReview.select(id);window.labPage('Rig Review');return}
  if(op==='catalog-animate'){openAnimation(id);window.labPage('Animation Lab');return}
  if(op==='catalog-place'){
   const people=isPeople()
@@ -267,16 +268,25 @@ window.characterRecipe=c=>{
  for(const k of artworkKeys(Object.values(views).flat()))art[k]=rigAsset(library,k)
  return {format:'Character 1',name:c.part,view:views[viewKeys[c.dir]]?viewKeys[c.dir]:Object.keys(views)[0],views,art}
 }
-window.characterPose=(c,time,show,still,handoff)=>{
+window.characterPose=(c,time,show,still,handoff,review)=>{
  const target=animationTarget(c.part)
- if(!still&&!target.layered&&!['Float','Hop'].includes(c.act))return rig({...c,who:target.who,resident:target.resident},time,show,still)
- const views=viewsFor(c.part),action=still?(setupPose||'Rest'):c.act
+ if(!review&&!still&&!target.layered&&!['Float','Hop'].includes(c.act))return rig({...c,who:target.who,resident:target.resident},time,show,still)
+ const views=viewsFor(c.part),action=still&&!review?(setupPose||'Rest'):c.act
  const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  let mats=matrixList(still?null:time,c,ls,library)
  if(!still&&handoff)mats=joinActions(handoff.from,{mats,ls,dir:c.dir,act:action},handoff.progress,library).mats
  if(!still)classicMotion(mats,ls,c.dir,action,time,c,library,c.part)
+ if(review){
+  // Use the actual saved layers even on an otherwise unedited original.
+  const {ctx,images}=review,base=new DOMMatrix().scale(ctx.canvas.width/480)
+  ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
+  const asset=k=>rigAsset(library,k)
+  paintRigLayers(ctx,base,mats,ls,action,still?null:time,asset,
+   (k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),im=>im)
+  return {sampled:mats.court||mats.paths?{mats,ls,dir:c.dir,part:c.part,act:action}:null}
+ }
  let art='',pins=''
  for(const l of mats.sequence||drawOrder(ls,action)){
   if(l.hide)continue

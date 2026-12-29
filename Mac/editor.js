@@ -2,7 +2,7 @@ const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML='<link rel="stylesheet" href="editor.css"><section></section>'
+root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
 const send=body=>window.webkit.messageHandlers.studio.postMessage(body)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -110,11 +110,14 @@ const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} 
  lazy.unobserve(target);let a=activeActor()
  pose(!target.hasAttribute('data-catalog')&&a?.part===target.dataset.art?a:{part:target.dataset.art},null,480).then(url=>target.src=url).catch(e=>target.alt=e.message)
 }})
+let receivedRigLibrary=false
 window.receiveCast=text=>{
+ receivedRigLibrary=true
  library=JSON.parse(text);upgradeParts(library);fitCastPass(library);originals.clear();images.clear()
  const context=library.openInAnimator
  delete library.openInAnimator
  if(context)openAnimation(context.name,context)
+ else if(page==='Rig Review')rigReview.refresh()
  else if(page==='Animation Lab'&&C.part&&viewsFor(C.part))sync()
  if(page==='Characters'||page==='World Editor')draw()
 }
@@ -125,7 +128,7 @@ function banner(){
 function home(){
  const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
  return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${project.name==='Laces'?'<img class="lacesLogo" src="laces-logo.png" alt="Laces" width="2157" height="729">':esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
- <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Accessories Shop','Try on hats and preview socks in 3D.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
+ <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Rig Review','Play the saved rigs from eight angles and leave feedback on individual frames.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Accessories Shop','Try on hats and preview socks in 3D.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
 }
 /*STUDY*/
 /*STREET*/
@@ -134,6 +137,7 @@ function home(){
 /*WORLD*/
 /*DESIGN*/
 /*SOUND_EDITOR*/
+/*RIG_REVIEW*/
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
  return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}${select('Action','act',(a.part?partActions:inkActions).map(x=>[x,x==='Rest'?'Stand':x]),a.act)}
@@ -153,6 +157,7 @@ function story(a){
  <p>Enabled when you choose a recipient. Progress resets each time you play.</p>`}</div><div class="card stack"><h3>Characters</h3>${project.actors.map(p=>btn(p.name,'pick:'+p.id,p===a?'active':'')).join('')}${btn('+ Add','Characters')}</div></div>`
 }
 function draw(){
+ rigReview.leave()
  soundStudio.stop()
  dialogueStudio.stop()
  stopDesign()
@@ -161,7 +166,13 @@ function draw(){
  sizeObserver.disconnect();if(page==='Animation Lab')return
  lazy.disconnect()
  const shop=page==='Accessories Shop'
+ area.classList.toggle('rig-page',page==='Rig Review')
  area.classList.toggle('reviewing',shop||page==='Cast Review')
+ if(page==='Rig Review'){
+  area.classList.remove('editing')
+  rigReview.open()
+  return
+ }
  if(shop){
   area.classList.remove('editing')
   area.innerHTML='<iframe title="Accessories Shop" src="Accessories-Shop.html"></iframe>'
@@ -280,6 +291,7 @@ function packLiveRig(part){
   const dest=item===stock[k]?art:custom
   dest[k]={url:item.url}
   if(item.bleed)dest[k].bleed=item.bleed
+  if(item.elbow)dest[k].elbow=item.elbow
   if(item.talk)dest[k].talk=item.talk
  }
  for(const act of ['Idle','Walk','Run','Wave','Talk','Float','Hop']){
@@ -453,6 +465,7 @@ const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
 // Keep the task launch behind the same main-frame boundary as review saves.
 window.castReference=(id,image)=>{
+ if(rigReview.reference(id,image))return
  if(page==='Cast Review')area.querySelector('iframe')?.contentWindow?.postMessage({castAction:'reference',id,image},'*')
 }
 window.castRoundState=info=>{
@@ -504,7 +517,8 @@ window.labPage=(name,placed=false)=>{
  if(name==='Playtest')return showPlaytest()
  clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
  const animate=page==='Animation Lab'
- if(!animate)window.animationClock.leave()
+ if(animate)rigReview.leave()
+ else window.animationClock.leave()
  window.markerLab.invalidate()
  host.hidden=animate;document.querySelectorAll('body>header,body>main,body>footer').forEach(el=>el.hidden=!animate)
  if(animate)sync();else draw()
@@ -514,6 +528,7 @@ window.labPage=(name,placed=false)=>{
 window.replayLaunch=args=>playtest(...args)
 window.labNotice=note
 window.labRefreshState=()=>{
+ if(rigReview.busy)return null
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
  if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null

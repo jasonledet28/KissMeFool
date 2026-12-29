@@ -1,0 +1,264 @@
+// node Mac/check-rig-feedback.cjs
+// Exercise the production event handlers against an in-memory editor and Mac
+// bridge. No project files, saved reviews, or Codex processes are touched.
+const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto')
+const source=fs.readFileSync('Mac/rig-review.js','utf8')
+const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk'],viewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
+const clone=o=>JSON.parse(JSON.stringify(o))
+const castReview={record:{r27:{note:'original cast note',vote:'Like'}},type:'laces-cast-v1'}
+const initial=()=>({schema:1,items:{x:{status:'checked'}},rules:'test',castReview:clone(castReview)})
+const pause=()=>new Promise(r=>setImmediate(r))
+const options=(a,v)=>a.map(([k,n])=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+n+'</option>').join('')
+const castIndex={'Broccoli · Ink':{label:'Broccoli',castId:'r27'},'Graffiti Kid · Ink':{label:'Graffiti Kid',castId:'artist'},'Mountain · Ink':{label:'Mountain Guy',castId:'mountain'},'Crown Goose · Ink':{label:'Crown Goose',castId:'goose',family:'birds'},'Teacher Mouse · Ink':{label:'Teacher Mouse',castId:'mouse',family:'mice'}}
+class El{
+ constructor(tag){this.tag=tag;this.children=[];this.value='';this.dataset={};this.disabled=this.open=this.hidden=false;this.text='';this.classList={toggle:()=>{}}}
+ append(...els){this.children.push(...els)}
+ prepend(...els){this.children.unshift(...els)}
+ setAttribute(k,v){this[k]=v}
+ replaceChildren(...els){this.children=els;this.text=''}
+ set textContent(v){this.replaceChildren();this.text=String(v)}
+ get textContent(){return this.text+this.children.map(c=>c.textContent).join('')}
+ set innerHTML(v){this.replaceChildren();this._html=v;this.value=v.match(/value="([^"]+)" selected/)?.[1]||''}
+ click(){if(!this.disabled)this.onclick?.({target:this})}
+ showModal(){this.open=true}
+ close(){this.open=false}
+ getContext(){return {fillRect(){},drawImage(){}}}
+ toDataURL(){return 'data:image/jpeg;base64,/9j/2Q=='}
+ querySelectorAll(s){return this.all().filter(i=>i.dataset.key)}
+ all(){return [this,...this.children.flatMap(c=>c.all())]}
+ cloneNode(){return new El(this.tag)}
+}
+class Img extends El{
+ constructor(){super('img');this.naturalWidth=160;this.naturalHeight=120}
+ decode(){return Promise.resolve()}
+}
+function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,library={}}={}){
+ let api,timer=0,held=[],saved=true,events={},sent=[],timers=new Map()
+ const painted=[];const window={matchMedia:()=>({matches:false}),characterPose:(c,t)=>{painted.push({c,t});return {sampled:{mats:{paths:new Map()}}}},addEventListener:(e,f)=>events[e]=f,removeEventListener:e=>delete events[e]}
+ const area=new El('div'),els={}
+ Object.defineProperty(area,'innerHTML',{set(v){
+   for(const [,id] of v.matchAll(/id="(rr\w+)"/g))els[id]=new El(id)
+   for(const id of ['rrActions','rrModes','rrVotes']){
+     const section=v.split('id="'+id+'"')[1].split('</div>')[0]
+     for(const [,index,name] of section.matchAll(/<button data-index="(\d+)">([^<]+)<\/button>/g)){
+      const b=new El('button');b.dataset.index=index;b.textContent=name;els[id].append(b)
+     }
+   }
+   area.replaceChildren(...Object.values(els))
+ }})
+ const get=id=>els[id]
+ const reviews=clone(disk)
+ const localStorage={getItem:k=>prefs[k],setItem:(k,v)=>{prefs[k]=v}}
+ const setTimeout=(f,n)=>{timers.set(++timer,{f,n});return timer}
+ const clearTimeout=t=>timers.delete(t)
+ const wait=n=>{for(const [id,v] of [...timers])if(v.n<=n&&timers.has(id)){v.f();timers.delete(id)}}
+ const state=()=>{
+   const latest=rounds.at(-1),busy=latest?.status==='running',retry=latest?.status==='failed'
+   return {rounds:clone(rounds),references:true,busy,retry,report:!!latest&&!busy,notice:busy?'Running':retry?'Retry':'Ready'}
+ }
+ const reply=(v=state())=>window.rigRoundState(v)
+ const send=raw=>{
+   const m=clone(raw);assert.deepEqual(raw,m,"non-JSON payload");sent.push(m)
+   const respond=fn=>delayed?held.push(fn):queueMicrotask(fn)
+   if(m.reviews){
+    assert.deepEqual(m.reviews.castReview,castReview)
+    assert.deepEqual(m.reviews.items,{x:{status:'checked'}})
+    if(saved)disk=clone(m.reviews)
+    const ok=saved
+    queueMicrotask(()=>window.reviewSaved(m.reviews.updated,ok))
+    return
+   }
+   if(m.castRound==='reference'){
+    if(m.image)images[m.id]=m.image
+    queueMicrotask(()=>assert(api.reference(m.id,images[m.id]||'')))
+    return
+   }
+   if(m.view)return
+   assert.equal(m.rig,true)
+   if(legacy)return
+   if(m.castRound==='submit'){
+    const prior=rounds.at(-1)
+    assert.equal(m.base,prior?.id||'')
+    assert.deepEqual(m.record,disk.rigReview.record)
+    const changes={}
+    for(const [key,row] of Object.entries(m.record)){
+     const old=prior?.record[key]
+     if(row.reference)assert(images[row.reference]&&row.note?.trim())
+     if(row.note?.trim()&&(row.note.trim()!==old?.note?.trim()||row.reference&&row.reference!==old?.reference||row.draftId&&row.draftId!==old?.draftId||state().retry&&prior?.changes[key]))changes[key]=row
+    }
+    assert(Object.keys(changes).length,'attempted empty round')
+    rounds.push({id:'id-'+rounds.length,label:'Round '+(rounds.length+1),record:clone(m.record),changes:clone(changes),status:'running'})
+   }
+   const response=state()
+   respond(()=>reply(response))
+ }
+ const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:true,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100}),requestAnimationFrame:()=>0,cancelAnimationFrame(){},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
+ api=Function(...Object.keys(ctx),source+';return rigReview')(...Object.values(ctx))
+ const el=k=>els['rr'+k]
+ const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
+ const press=(k,i)=>i===undefined?el(k).click():el(k).children[i].click()
+ const paste=()=>events.paste({clipboardData:{files:[{type:'image/png'}]},preventDefault(){}})
+ return {painted,api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
+   hold:b=>delayed=b,deliver:()=>held.splice(0).forEach(f=>f()),setSave:b=>saved=b,
+   finish:ok=>{rounds.at(-1).status=ok?'finished':'failed';reply()},
+   reload:()=>app({disk,prefs,rounds,images}),open:async()=>{api.open();await pause()}}
+}
+
+async function check(){
+ const r=app(),{el,press,change,rounds}=r
+ await r.open()
+ assert.equal(el('Name').textContent,'Broccoli')
+ assert.equal(el('Context').textContent,'Run · Right')
+ assert(el('Submit').disabled)
+ press('Votes',1)
+ await pause()
+ assert(el('Submit').disabled)
+ change('Who','artist')
+ await pause()
+ press('Actions',6);await pause()
+ press('Views',6);await pause()
+ change('Scrub',2)
+ change('Note','Move the wrist');change('Note','Move the wrist up')
+ assert(el('Submit').disabled);await pause()
+ const key='artist|Wave|Left',entry=r.disk.rigReview.record[key]
+ assert(entry);assert.equal(entry.id,'artist');assert.equal(entry.frame,3);assert.equal(entry.fps,12)
+ assert.equal(entry.note,'Move the wrist up')
+ assert(!el('Submit').disabled)
+ press('Views',2);await pause()
+ assert.equal(el('Note').value,'')
+ change('Note','Other hand')
+ await pause()
+ assert.equal(r.disk.rigReview.record['artist|Wave|side'].note,'Other hand')
+ press('Next');await pause()
+ assert.equal(el('Note').value,'')
+ press('Inbox');assert(el('Dialog').open)
+ const btn=el('DialogBody').all().find(n=>n.tag==='button'&&n.textContent.includes('Graffiti Kid · Wave · Left'))
+ assert(btn);btn.click();await pause()
+ assert(!el('Dialog').open)
+ assert.equal(el('Frame').textContent,'3 / 12')
+ assert.equal(el('Note').value,'Move the wrist up')
+ console.log('pass: independent character, pose, view, 1-based pin, inbox jump, votes and save')
+ r.paste();press('Next');await pause()
+ const ref=r.disk.rigReview.record[key].reference
+ assert(ref&&r.images[ref])
+ assert.equal(el('Image').children.length,0)
+ press('Prev');await pause()
+ assert(el('Image').all().some(n=>n.tag==='img'))
+ press('Submit');press('Submit');await pause()
+ assert.equal(rounds.length,1)
+ assert.equal(Object.keys(rounds[0].changes).length,2)
+ assert.equal(rounds[0].changes[key].reference,ref)
+ assert.equal(el('Note').value,'')
+ assert(el('Previous').textContent.includes('Move the wrist up'))
+ assert(el('Previous').all().some(n=>n.tag==='img'))
+ assert(el('Submit').disabled)
+ r.finish(false)
+ assert(!el('Submit').disabled&&el('Submit').textContent.includes('Retry'))
+ press('Submit');await pause()
+ assert.equal(rounds.length,2)
+ assert.deepEqual(rounds[0].changes,rounds[1].changes)
+ r.finish(true);assert(el('Submit').disabled&&!el('Report').hidden)
+ press('Report');await pause()
+ assert(r.sent.at(-1).castRound==='report')
+ console.log('pass: paste across character switch, shared reference retrieval, submission lockout, prior note, failure retry and report')
+ change('Note','Move the wrist up')
+ await pause()
+ assert.notEqual(r.disk.rigReview.record[key].draftId,entry.draftId)
+ press('Submit');await pause();r.finish(true)
+ assert.equal(rounds.length,3)
+ assert.deepEqual(Object.keys(rounds[2].changes),[key])
+ assert(!rounds[2].changes[key].reference)
+ assert(rounds[0].changes[key].reference)
+ const re=r.reload()
+ await re.open()
+ assert.equal(re.el('Note').value,'')
+ assert(re.el('Previous').textContent.includes('Move the wrist up'))
+ assert(re.el('Submit').disabled)
+ console.log('pass: fresh draftId for intentional repeat, older image stays in older note, app reopen')
+ r.paste();await pause()
+ assert(el('Submit').disabled&&el('Notice').textContent.includes('Describe'))
+ change('Note','See uploaded image');await pause()
+ assert(!el('Submit').disabled)
+ const oldRef=r.disk.rigReview.record[key].reference
+ r.paste();await pause()
+ assert.notEqual(r.disk.rigReview.record[key].reference,oldRef)
+ el('Image').children.at(-1).click();await pause()
+ assert(!r.disk.rigReview.record[key].reference)
+ assert.equal(r.disk.rigReview.record[key].note,'See uploaded image')
+ r.setSave(false);change('Note','Retry disk save');await pause()
+ assert(el('Submit').disabled&&el('Save').textContent.includes('app only'))
+ r.setSave(true);press('Inbox')
+ el('DialogBody').all().find(n=>n.tag==='button'&&n.textContent==='Retry save').click();await pause()
+ assert(!el('Submit').disabled)
+ assert.equal(r.disk.rigReview.record[key].note,'Retry disk save')
+ console.log('pass: image needs context, replace and remove image, disk failure disables submission and recovers')
+ const old=app({legacy:true})
+ await old.open();old.change('Note','Local draft');await pause();old.wait(4500)
+ assert(old.el('Notice').textContent.includes('Reopen')&&old.el('Submit').disabled)
+ assert.equal(old.disk.rigReview.record['r27|Run|side'].note,'Local draft')
+ console.log('pass: old native host timeout and local save')
+}
+
+async function pins(){
+ const disk=initial()
+ const key='mountain|Run|side',row={id:'mountain',name:'Mountain Guy',part:'Mountain · Ink',view:'side',pose:'Run',note:'Cloud height',draftId:'existing',frame:4,fps:12,lap:1}
+ disk.rigReview={type:'laces-rig-v1',record:{[key]:row}}
+ const r=app({disk}),{el,change,press}=r
+ await r.open()
+ change('Who','mountain');await pause()
+ assert.equal(r.painted.at(-1).t,0)
+ press('Pin',0)
+ assert.equal(el('Frame').textContent,'4 / 12')
+ assert.equal(r.painted.at(-1).t,1.25)
+ change('Who','artist');await pause();press('Inbox')
+ el('DialogBody').all().find(i=>i.tag==='button'&&i.textContent.includes('Mountain Guy')).click()
+ await pause();assert.equal(r.painted.at(-1).t,1.25)
+ assert.equal(el('Frame').textContent,'4 / 12')
+ r.paste();await pause()
+ const ref=r.disk.rigReview.record[key].reference
+ assert(ref)
+ r.hold(true)
+ press('Submit')
+ el('Image').children.at(-1).click();await pause()
+ assert.equal(Object.hasOwn(r.disk.rigReview.record[key],'reference'),false)
+ r.deliver();await pause()
+ r.finish(true);assert(!el('Submit').disabled)
+ assert(el('Previous').textContent.includes('Cloud height'))
+ assert.equal(el('Note').value,'Cloud height')
+ r.hold(false);press('Submit');await pause()
+ assert.equal(r.rounds.length,2);r.finish(true)
+ assert(!r.rounds[1].changes[key].reference)
+ assert.notEqual(r.rounds[0].changes[key].draftId,r.rounds[1].changes[key].draftId)
+ change('Note','Cloud height');await pause();press('Pin',1);await pause()
+ assert(!Object.hasOwn(r.disk.rigReview.record[key],'frame'))
+ assert(!Object.hasOwn(r.disk.rigReview.record[key],'lap'))
+ press('Submit');await pause();r.finish(true)
+ assert.equal(r.rounds.length,3)
+ r.paste();await pause();assert(el('Submit').disabled)
+ el('Image').children.at(-1).click();await pause()
+ assert.equal(Object.hasOwn(r.disk.rigReview.record,key),false)
+ change('Note','Cloud height');await pause();press('Submit');await pause();r.finish(true)
+ assert.equal(r.rounds.length,4)
+ console.log('pass: pinned orbit lap on direct seek and inbox jump, remove during delayed submit, submit same note on new draft, unpin, remove image-only draft, re-edit')
+}
+
+async function versioncheck(){
+ const r=app({library:{cast:{'Graffiti Kid · Cast revision':{}}}}),{el,press,change}=r
+ await r.open();change('Who','artist');await pause()
+ assert.equal(el('Version').hidden,false)
+ assert.equal(el('Version').value,'new')
+ assert.equal(r.painted.at(-1).c.part,'Graffiti Kid · Cast revision')
+ change('Note','Check the can'); await pause()
+ change('Version','saved');await pause()
+ assert.equal(el('Note').value,'')
+ assert.equal(r.painted.at(-1).c.part,'Graffiti Kid · Ink')
+ change('Note','Keep my hand');await pause()
+ change('Version','new');await pause()
+ assert.equal(el('Note').value,'Check the can')
+ assert.deepEqual(Object.keys(r.reviews.rigReview.record).sort(),['artist-revision|Run|side','artist|Run|side'])
+ press('Edit')
+ assert.equal(JSON.parse(r.sent.at(-1).character.slice(4)).name,'Graffiti Kid · Cast revision')
+ console.log('pass: separate drafts and Edit in Parts for revised and original rigs')
+}
+
+check().then(pins).then(versioncheck).catch(err=>{console.error(err);process.exitCode=1})

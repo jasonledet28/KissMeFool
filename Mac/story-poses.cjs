@@ -1,5 +1,6 @@
 // Local art coordinates follow the 200px cast sheets, measured from the sole line.
-module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
+module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gripPath,gripFolds}){
+ if(id==='artist')return require('./artist-poses.cjs')(dir,talk,{G,P,E,shoe,palmPath,palmFolds,gripPath,gripFolds})
  if(id==='bloom')return require('./bloom-poses.cjs')(dir,talk,{G,P,E,shoe,palmPath,palmFolds})
  const v=Math.min(dir,8-dir),sign=dir>4?-1:1,rear=v>2,side=v===2
  const f=[0,.707,1,.707,0][v]*sign,d=[1,.707,0,-.707,-1][v]
@@ -8,9 +9,9 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
  const parts=[],scale=1.44
  function add(id,kind,parent,x,y,art){parts.push({id,kind,parent,x:x*scale,y:y*scale,art:G(art,0,0,0,scale)})}
  const is=(...ids)=>ids.includes(id)
- const bloom=id==='bloom',king=id==='king',cop=id==='cop',gus=id==='gus',skate=id==='skater',artist=id==='artist',mail=id==='mail',dance=id==='dance',curator=id==='curator',spritz=id==='spritz'
+ const bloom=id==='bloom',king=id==='king',cop=id==='cop',gus=id==='gus',skate=id==='skater',mail=id==='mail',dance=id==='dance',curator=id==='curator',spritz=id==='spritz'
  const suit=is('pizza','buyer','surveyor'),visor=id==='surveyor'
- const dy=skate?6:artist?9:king?-2:mail?-14:id==='kid'?7:0
+ const dy=skate?6:king?-2:mail?-14:id==='kid'?7:0
  const tw=[1,.91,.73,.91,1][v],bw=king?1.47:gus?1.16:dance?.88:1
  const near=-sign,name=s=>s>0?'right':'left'
  const line=(p,w=3,c='none',ink=K)=>P(p,w,c,ink)
@@ -32,12 +33,12 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
   if(king)boot=P('M-14 -31H12V-21Q39 -18 39 -2H-14Z',4,W)+P('M-14 -8H35M12 -15L17 -15',2)+E(0,-18,6,6,Y,1.6)+P('M-3 -18Q0 -13 3 -18M-2 -20h.2m3 0h.2',1.2)
   add('shoe_'+n,'foot','leg_'+n,x,-10,G(boot,x,0,0,(f?sign:s*d)*(bloom?.55:king?.68:skate||suit?.77:.63),bloom?.53:king?.76:suit?.79:skate?.63:.59))
  }
- const shirt=({pizza:'#464342',buyer:'#df7957',surveyor:'#332e2c',artist:'#70b8ab',king:'#94acd2',gus:T,cop:blue})[id]||W
+ const shirt=({pizza:'#464342',buyer:'#df7957',surveyor:'#332e2c',king:'#94acd2',gus:T,cop:blue})[id]||W
  function arm(s){
-  const n=name(s),hip=s<0&&is('pizza','buyer','kid','skater','spritz'),can=artist&&s<0,ear=dance&&s<0,bag=bloom&&s>0,board=skate&&s>0,tool=gus&&s>0
+  const n=name(s),hip=s<0&&is('pizza','buyer','kid','skater','spritz'),ear=dance&&s<0,bag=bloom&&s>0,board=skate&&s>0,tool=gus&&s>0
   const gesture=talk&&!is('gus','king','skater')&&s===(cop?-1:1)&&!ear
   const sx=project(s*29*bw,0),sy=-123+dy
-  let [a,b,c,e,z]=gesture?(dance?[53,-98,68,-128,32]:is('kid','pizza')?[55,-94,76,-121,44]:[55,-92,78,-114,44]):hip?[60,-96,36,-76,-14]:can?[45,-85,65,-73,24]:ear?[68,-109,52,-141,2]:board?[48,-121,68,-123,12]:tool?[48,-96,56,-87,22]:gus?[48,-93,55,-63,6]:bag?[42,-93,49,-85,23]:bloom?[45,-99,64,-88,15]:king?[58,-105,65,-82,18]:dance?[39,-105,42,-73,8]:[49*bw,-96,52*bw,-73,6]
+  let [a,b,c,e,z]=gesture?(dance?[53,-98,68,-128,32]:is('kid','pizza')?[55,-94,76,-121,44]:[55,-92,78,-114,44]):hip?[60,-96,36,-76,-14]:ear?[68,-109,52,-141,2]:board?[48,-121,68,-123,12]:tool?[48,-96,56,-87,22]:gus?[48,-93,55,-63,6]:bag?[42,-93,49,-85,23]:bloom?[45,-99,64,-88,15]:king?[58,-105,65,-82,18]:dance?[39,-105,42,-73,8]:[49*bw,-96,52*bw,-73,6]
   const ex=project(s*a,z*.42),ey=b+dy,wx=project(s*c,z),wy=e+dy
   const upper='M'+sx+' '+sy+'L'+ex+' '+ey,lower='M'+ex+' '+ey+'L'+wx+' '+wy
   const outer=king?21:10.7,inner=king?15:5.4,fill=king?'#9b644a':W
@@ -56,7 +57,6 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
   let prop=''
   if(board)prop=G(P('M-15 5Q-15 -10 0 -10T15 5V91Q15 107 0 107T-15 91Z',3,K)+P('M-14 6Q-14 -8 0 -8T14 6V90Q14 105 0 105T-14 90Z',2,'none',W)+P('M-14 15H14M-14 81H14',5,'none',W)+both(j=>G(P('M12 8H20V22H12ZM12 74H20V88H12Z',2,Y),0,0,0,j,1))+P('M2 33H12L0 47H6L-9 62L-3 49H-9Z',0,Y),0,0,0,1,1.11)
   if(bag)prop=P('M-17 16Q0 -24 16 16',3)+P('M-13 19Q-26 -8 -12 0Q-6 -17 2 -4L8 16Z',2,'#85a25f')+G(E(0,0,8,29,A,2)+P('M-5 -16Q0 -12 6 -16M-6 -6Q0 -2 7 -6M-7 5Q0 9 7 5',1.5),13,-2,18)+P('M-17 15H21L18 55H-16Z',3,A)+flower(0,35,.74)
-  if(can)prop=G(P('M-5 -26H4V-18H-5Z',2,W)+E(0,-17,12,5,T,2)+P('M-12 -16H12V15H-12Z',3,Y)+P('M-11 4H11V11H-11Z',1,R),0,5,-30)
   if(tool)prop=P('M-6 5Q9 65 -22 37L-35 19',6)+P('M-6 5Q9 65 -22 37L-35 19',3,'none','#9a8779')+G(P('M-14 -22H17V-2H5V12H-7V-2H-14Z',3,'#393736')+P('M17 -19H36V-6H17Z',3,W)+P('M35 -20V-4',4,'none','#f58b9e')+P('M-9 -17H4M-9 -12H1M22 -18V-7M27 -18V-7',1.8,'none',W)+E(9,-14,4,4,'#fa829d'),0,0,-8)
   if(dance&&s>0){
    const flip=d<0?-1:1,tx=((side?18*sign:44*flip)-wx)*flip,ty=-150-wy
@@ -114,22 +114,20 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
  if(gus)decor+=P('M10 -91H21',1.5)
  if(cop)decor+=P('M7 -98L15 -92L24 -98',2)+E(-1,-100,1.6,1.6)+E(-1,-90,1.6,1.6)
  if(dance)decor=both(s=>G(P('M0 0C-19 -7 -8 -24 0 -16C10 -24 17 -6 0 0L2 5Z',1.7,'#ac324d')+E(-4,-21,3,6,'#478456',1.4)+E(3,-22,3,6,'#478456',1.4)+E(-3,-11,1,2)+E(3,-11,1,2),s*11,-86+s*3,s*13))
- if(artist)decor=P('M-20 -86L-13 -93H13L20 -86',2)+E(-16,-98,4,4,W)+E(18,-99,3,4,Y)
   +both(s=>G(P('M14 -124Q8 -111 8 -96',5)+P('M14 -124Q8 -111 8 -96',2.3,'none',W)+E(8,-96,2,3,W,1.6),0,0,0,s,1))
  if(!rear&&!side)body+=G(decor,14*f,0,0,Math.abs(d),1)
- if(artist&&rear)body+=P('M-32 -126Q-27 -73 0 -86Q27 -73 32 -126Z',3,T)
  add('body','body','',0,-77+dy,G(body,0,dy,0,tw*bw,1))
  if(f)arm(near)
  if((gus&&!rear)||skate)parts.push(...parts.splice(parts.findIndex(l=>l.id==='prop_right'),2))
- const hy=({artist:-143,curator:-161,bloom:-160,king:-179,skater:-145,gus:-158,cop:-151,spritz:-154,dance:-164,kid:-159,mail:-180,surveyor:-173})[id]||-168
- const rx=({artist:49,curator:45,bloom:35,skater:39,gus:51,dance:35,kid:45,mail:37})[id]||43
- const ry=({artist:38,bloom:38,gus:43,dance:40,kid:45,mail:34})[id]||41
+ const hy=({curator:-161,bloom:-160,king:-179,skater:-145,gus:-158,cop:-151,spritz:-154,dance:-164,kid:-159,mail:-180,surveyor:-173})[id]||-168
+ const rx=({curator:45,bloom:35,skater:39,gus:51,dance:35,kid:45,mail:37})[id]||43
+ const ry=({bloom:38,gus:43,dance:40,kid:45,mail:34})[id]||41
  const skin=gus?'#f2829d':W
  const center=side?(spritz?19:rx-10):v===1?19:0
  const visible=v<2,angle=v===1?.8:1
  const ear=E(0,0,8,10,skin,3.5)+P('M-3 2Q-2 -5 3 -1',1.5)+(is('mail','bloom','curator')?E(-2,9,4.5,5,Y,2):'')
  const ears=[]
- const hair=is('buyer','pizza','curator','artist','dance','skater','kid')
+ const hair=is('buyer','pizza','curator','dance','skater','kid')
  let head='',eyes='',mouth='',hat='',headwear='',glasses=''
  const beforeHead=[],afterHead=[]
  const detail=(id,art,x,y,kind=id)=>afterHead.push({id,art,x,y,kind})
@@ -154,7 +152,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
   head=P('M-46 -27H46L37 30Q0 40 -37 30Z',4,W)+E(0,-28,50,10,W,3)+E(0,-27,42,6,'#8f5735')+P('M-30 -27Q-24 -30 -15 -30',1.5,'none',W)
   detail('steam',P('M-33 -45Q-38 -51 -32 -56M-19 -45Q-11 -50 -20 -58Q-24 -61 -20 -67',3,'none',W),-25,-45)
  }
- if(hair&&(!artist||rear||side)){
+ if(hair){
   let locks=G(id==='buyer'?P('M-40 -11Q-45 -41 -21 -44Q-26 -65 -2 -54Q45 -61 38 -26L32 -8L29 -23Q4 -15 -28 -30Z',4,K)+P('M-32 -34Q-24 -39 -10 -33T22 -33M-4 -45Q9 -40 24 -45',1.6,'none','#897064'):P('M-45 -2Q-55 -32 -38 -43Q-46 -59 -22 -52Q14 -65 27 -54Q52 -46 43 -2Q29 -7 24 -23Q0 -13 -28 -19Z',4,K)+P('M-28 -36Q-1 -49 14 -44M-10 -35Q6 -40 17 -37',1.6,'none','#897064'),0,0,0,rx/43,1)
   if(!rear&&!side){
    if(skate)locks+=G(P('M-49 -12Q-52 -37 -28 -41L44 -38Q55 -31 47 1L38 -12Q30 -1 15 -9L20 -17Q3 -6 -18 -9L-14 -16Q-22 -8 -37 -7L-36 -15L-46 0Z',2,K),0,0,0,.8)
@@ -178,7 +176,6 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
     face+=P('M'+(x-7)+' 21q7 3 11 0',1.4)
    }
    if(is('pizza','buyer'))detail(j>0?'brow_right':'brow_left',position(G(P('M-7 -8L6 -10',2.6),x,0,j*(id==='buyer'?-23:17))),center+x*angle,-9,'brow')
-   if(artist)face+=E(x*2.2,12,4.5,2.3,'#f39672')
    if(dance&&j===-1)detail('brow_left',position(P('M-18 -6L-8 -7',2)),center-13*angle,-6,'brow')
    if(id==='kid')face+=E(x*2,11,1.6,1.6)+E(x*2.6,10,1.6,1.6)
   }
@@ -191,7 +188,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
   // Keep glasses, freckles, blush and mustaches fixed when changing expressions.
   if(glasses)glasses=position(glasses)
   if(face&&gus)head+=position(face)
-  else if(face)detail(artist?'blush':id==='kid'?'freckles':'mustache',position(face),center,artist||id==='kid'?12:17)
+  else if(face)detail(id==='kid'?'freckles':'mustache',position(face),center,id==='kid'?12:17)
   eyes=position(eyes)
   if(mouth)mouth=position(mouth)
  }
@@ -203,7 +200,6 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
  if(mail)hat=G(P('M-39 -28C-62 -64 57 -62 38 -28Z',4,'#668f8c')+P('M-36 -29H43Q47 -21 13 -22H-32Z',3,K)+patch(P('M-9 -9h4q2 3 4 0h3q2 3 4 0h3v4q-3 2 0 4v3q-3 2 0 4v3h-4q-2 -3 -4 0h-3q-2 -3 -4 0h-3v-4q3 -2 0 -4v-3q3 -2 0 -4Z',1.7,W)+E(0,0,4,4,Y),-41),0,0,7)
  if(visor)hat=P('M-47 -23Q-47 -58 0 -57T47 -23Z',3,Y)+P('M-51 -23H51V-16H-51Z',3,Y)+P('M-30 -30L-26 -49M32 -30L27 -49',2)+patch(P('M-10 8V-2L0 -10L10 -2V8Z',2,W),-39)
  if(cop)hat=G(P('M-27 3V-8Q-25 -18 1 -19Q30 -19 27 -7V4Z',4,B)+P('M-27 3H27V9H-27Z',3,B)+(!rear?star+E(-21,6,1.8,1.8,Y)+E(21,6,1.8,1.8,Y)+P('M8 -11L19 -7',1.7,'none','#537289'):''),side?0:22,-40,14,.98)
- if(artist)hat=G(P('M-45 -24Q-42 -58 0 -57Q39 -61 45 -24Z',4,R)+P('M-22 -52L-25 -33M-9 -54L-9 -35M18 -48L22 -36',2)+P('M-48 -31Q0 -38 48 -31V-11Q0 -16 -48 -10Z',4,R)+patch(P('M-13 -8H13V9H-13Z',2,W)+P('M-7 -3L-4 0L0 -4L4 0L7 -3L5 4H-5Z',1,K),-24),0,0,-3,1.04,1)
  if(curator)hat=G(P('M-55 -11C-80 -11 -46 -53 -9 -58L-5 -68L4 -66L3 -57C42 -62 80 -29 46 -26Q-4 -29 -55 -11Z',4,K)+P('M-41 -32Q-30 -45 -12 -46M-6 -47L-3 -47',3,'none',W)+P('M-41 -13Q-7 -17 7 -38L15 -35Q-1 -16 -41 -13Z',0,T),-4,-6,-14)
  if(gus||id==='kid'){
   let cap=''
@@ -243,7 +239,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
   detail('whiskers',turn(P('M-54 -6Q-73 -14 -84 -9M-54 -6Q-74 -7 -84 -2M-54 -6Q-74 0 -78 7',2)),-54*faceSide,-6)
   ears.push({side:faceSide,x:faceSide*13,y:0,art:turn(E(23,-1,22,22,'#ef9a86',3)+P('M9 5Q12 -7 20 -9',2))})
  }
- const hx=artist?13*d:skate?-28*d:king?17*d:0
+ const hx=skate?-28*d:king?17*d:0
  const tilt=(talk?-4:0)+(spritz?-3:dance?8:id==='pizza'?3:id==='kid'?-5:0)
  const orient=art=>G(art,hx,hy,tilt,sign,1)
  const putDetail=({id,art,x,y,kind})=>{
@@ -253,7 +249,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
  // Use the same orientation in both drawings. The king's crown tucks
  // behind the ears. Dee's headphones overlap the beanie, even in Talk.
  const hatX=cop&&!side?22:king?(v===0||v===4?6:-6):0
- const hatY=cop?-33:king?-21:mail?-28:artist?-19:skate||dance?-16:-20
+ const hatY=cop?-33:king?-21:mail?-28:skate||dance?-16:-20
  const addHat=()=>add('hat','hat','head',hx+sign*hatX,hy+hatY,orient(hat))
  const putEar=e=>add('ear_'+(e.side>0?'right':'left'),'ear','head',hx+sign*e.x,hy+e.y,orient(e.art))
  if(king)addHat()

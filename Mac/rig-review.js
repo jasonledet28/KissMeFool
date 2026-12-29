@@ -1,0 +1,634 @@
+const rigReview=(()=>{
+
+ // Read the published Parts project. Review never changes the motion bank,
+ // Parts selection, Cast Review votes or any of the underlying rigs.
+ const directions=['Front','¾ R','Right','Rear R','Back','Rear L','Left','¾ L']
+ const label=act=>act==='Rest'?'Stand':act
+ const prefKey='scribble.rig-review.v1'
+ const rows=Object.entries(castIndex).filter(([,meta])=>meta.castId).map(([part,meta])=>{
+  const id=meta.castId,name=meta.label||part.replace(/ · Ink$/,'')
+  const group=meta.family==='mice'?'Mice':meta.family==='birds'||meta.resident===12?'Birds':
+   /^(hoops|pizza|mail|kid|dance|spritz|gus|bloom|skater|king|surveyor|buyer|cop|artist|curator|pip|nico|ace)$/.test(id)?'Story':'Town'
+  return {part,id,name,group}
+ }).sort((a,b)=>a.name.localeCompare(b.name))
+ const groups=['All','Story','Town','Mice','Birds'],modes=['Solo','All views','All poses','Compare']
+ let pref={}
+ try{pref=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
+ let row=rows.find(r=>r.id===(pref.id||'r27'))||rows[0],dir=directions[pref.dir]?+pref.dir:2
+ let act=rigActions.includes(pref.act)?pref.act:'Run',group=groups.includes(pref.group)?pref.group:'All'
+ let layout=modes.includes(pref.layout)?pref.layout:'Solo'
+ let speed=[.25,.5,1,1.5].includes(pref.speed)?pref.speed:1
+ let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,elapsed=0
+ let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false
+ let info=null,submitting=false,timeout,localOnly=false,saving=false,warning='',saveTimer
+ let pendingDrafts={},loadNotice='Loading rig rounds…'
+ const requests=new Map(),attaching=new Set()
+ const record=reviews.rigReview?.record||{}
+ const revision='Graffiti Kid · Cast revision'
+ let useRevision=pref.useRevision!==false
+ const hasRevision=who=>who.id==='artist'&&!!library.cast?.[revision]
+ const currentPart=(who=row)=>useRevision&&hasRevision(who)?revision:who.part
+ const reviewId=who=>currentPart(who)===revision?'artist-revision':who.id
+ const keyFor=(who=row,pose=act,angle=dir)=>[reviewId(who),pose,viewKeys[angle]].join('|')
+ const current=()=>record[keyFor()]||{}
+ const lastRound=()=>info?.rounds.at(-1)
+ const alreadySent=(key,value)=>{
+  const sent=lastRound()?.record[key]
+  return !!value?.draftId&&value.draftId===sent?.draftId&&
+   ['note','reference','frame','fps','lap'].every(k=>(value[k]??null)===(sent[k]??null))
+ }
+ const draft=(key=keyFor())=>{
+  const value=record[key]||{}
+  return alreadySent(key,value)?{vote:value.vote||''}:value
+ }
+ const by=name=>get('rr'+name)
+ const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
+ const persistPrefs=()=>{try{localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision}))}catch{}}
+ const title=value=>[value.name,label(value.pose),directions[viewKeys.indexOf(value.view)],value.frame?'Frame '+value.frame:''].filter(Boolean).join(' · ')
+ const chip=(name,i)=>`<button data-index="${i}">${esc(name)}</button>`
+ function markup(){
+  return `<div class="rr">
+   <div class="rr-head"><h1>Rig Review</h1>
+    <select id="rrGroup" aria-label="Cast group">${options(groups.map(n=>[n,n+' · '+rows.filter(r=>n==='All'||r.group===n).length]),group)}</select>
+    <select id="rrWho" aria-label="Character"></select>
+    <div class="rr-nav"><button aria-label="Previous character" id="rrPrev" title="Previous character (←)">←</button><span id="rrCount"></span><button aria-label="Next character" id="rrNext" title="Next character (→)">→</button></div>
+    <div class="rr-tools"><button id="rrInbox">Notes</button><button id="rrSubmit" class="primary" disabled>Submit round</button></div>
+   </div>
+   <div class="rr-grid"><div class="rr-player">
+    <div id="rrActions" role="group" aria-label="Pose">${rigActions.map((a,i)=>chip(label(a),i)).join('')}</div>
+    <div class="rr-screen">
+     <div class="rr-toolbar"><div id="rrModes">${modes.map(chip).join('')}</div><button id="rrEdit">Edit in Parts ↗</button></div>
+     <div id="rrStage"></div><div id="rrLoading" role="status"></div>
+     <div class="rr-transport">
+      <button id="rrPlay" title="Play or pause (Space)"></button>
+      <button id="rrBack" title="Previous frame (,)" aria-label="Previous frame">‹</button>
+      <input id="rrScrub" aria-label="Frame" type="range" min="0" value="0" step="1">
+      <button id="rrForward" title="Next frame (.)" aria-label="Next frame">›</button>
+      <output id="rrFrame"></output>
+      <select aria-label="Playback speed" id="rrSpeed">${options([.25,.5,1,1.5].map(n=>[n,n+'×']),speed)}</select>
+     </div>
+    </div>
+    <div id="rrViews" role="group" aria-label="Direction"></div>
+   </div>
+   <aside class="rr-notes">
+    <div class="kicker" id="rrEyebrow"></div><h2 id="rrName"></h2>
+    <select id="rrVersion" aria-label="Rig version" hidden><option value="new">Cast revision</option><option value="saved">Original rig with edits</option></select>
+    <div id="rrContext"></div>
+    <div class="rr-votes" id="rrVotes">${['Keep current','Like it','Revise'].map(chip).join('')}</div>
+    <div id="rrPrevious"></div>
+    <label for="rrNote">New feedback</label>
+    <textarea id="rrNote" rows="4" placeholder="What would you change?"></textarea>
+    <div id="rrPin"></div><div id="rrImage"></div>
+    <div class="rr-attach"><button id="rrChoose">＋ Image</button><span>or paste with ⌘V</span><input type="file" id="rrFile" hidden accept="image/png,image/jpeg,image/webp"></div>
+    <div id="rrSave" role="status"></div>
+    <div id="rrRelated"></div>
+    <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrReport" hidden>Open Rig Rounds</button></div>
+   </aside></div>
+   <dialog id="rrDialog"><div class="line"><h2 id="rrDialogTitle"></h2><button id="rrClose">Close</button></div><div id="rrDialogBody"></div></dialog>
+  </div>`
+ }
+ function select(part){
+  const found=rows.find(r=>r.part===part||part===revision&&hasRevision(r))
+  if(found&&hasRevision(found))useRevision=part===revision
+  if(!found)return
+  row=found;group='All';phase=0
+  const saved=library.editing?.[part]
+  if(viewKeys.includes(saved?.view))dir=viewKeys.indexOf(saved.view)
+  if(rigActions.includes(saved?.pose))act=saved.pose
+ }
+ function selectOptions(){
+  subset=rows.filter(r=>group==='All'||r.group===group)
+  if(!subset.includes(row))row=subset[0]
+  by('Group').value=group
+  by('Who').innerHTML=options(subset.map(r=>[r.id,r.name]),row.id)
+  by('Count').textContent=(subset.indexOf(row)+1)+' / '+subset.length
+ }
+ function change(who,pose,angle,frame,lap=0){
+  const changed=who!==row,newAct=pose!==act
+  const outgoing=!changed&&newAct&&playing&&angle===dir&&frame==null&&act!=='Rest'?solo?.shown:null
+  if(changed||newAct&&!sameStride(act,pose))phase=0
+  row=who;act=pose;dir=angle
+  if(group!=='All'&&row.group!==group)group='All'
+  if(frame!=null){playing=false;phase=lap+(frame-1)/configFor(act,dir).frames}
+  if(changed){artwork=null;elapsed=0}
+  selectOptions();refresh(outgoing)
+ }
+ function step(delta){
+  change(subset[(subset.indexOf(row)+delta+subset.length)%subset.length],act,dir)
+ }
+ function configFor(pose,index){
+  const part=currentPart(),who=castIndex[row.part].who??2
+  const cfg={part,who,dir:index,act:pose}
+  const bank=motions[pose],individual=bank?.players
+  const prior=part===cast[who]+' · Ink'?individual?.[who]:null
+  const c={...factory(cfg),...bank?.base,...(individual?.[motionId(cfg)]||prior),...cfg}
+  const seconds=pose==='Rest'?1:clipSeconds(c)
+  return {c,seconds,frames:pose==='Rest'?1:Math.max(1,Math.round(seconds*c.fps))}
+ }
+
+
+ // A decode belongs to one character. A previous selection cannot paint a new one.
+ async function decode(part){
+  const images=new Map(),pending=[]
+  for(const k of new Set(artworkKeys(Object.values(viewsFor(part)).flat()))){
+   const item=rigAsset(library,k)
+   if(!item)throw Error('Missing part')
+   for(const url of [item.url,item.talk?.url])if(url&&!images.has(url)){
+    const im=new Image();im.src=url;images.set(url,im);pending.push(im.decode())
+   }
+  }
+  await Promise.all(pending)
+  return images
+ }
+ function frameAtPhase(u,n){return Math.floor(u*n+1e-6)%n}
+ function transport(){
+  const fixed=act==='Rest',still=fixed&&layout!=='All poses'
+  by('Play').textContent=still?'Stand':playing?'Ⅱ  Pause':'▶  Play'
+  for(const id of ['Play','Speed'])by(id).disabled=!ready||still
+  for(const id of ['Back','Forward','Scrub'])by(id).disabled=!ready||fixed
+  by('Scrub').max=solo.frames-1
+  by('Frame').textContent=fixed?'Still':(frameAtPhase(phase,solo.frames)+1)+' / '+solo.frames
+  by('Scrub').value=frameAtPhase(phase,solo.frames)
+ }
+ function seek(i,lap=Math.floor(phase)){
+  playing=false
+  const n=solo.frames
+  phase=lap+((i%n+n)%n)/n
+  for(const tile of tiles){tile.blend=null;tile.last=undefined}
+  paint(0);transport();pinUI();schedule()
+ }
+ function togglePlay(){
+  if(act==='Rest'&&layout!=='All poses'||!ready)return
+  if(playing){
+   playing=false
+   if(solo.blend)seek(frameAtPhase(phase,solo.frames))
+  }else{playing=true;last=0}
+  transport();pinUI();schedule()
+ }
+ function schedule(){
+  cancelAnimationFrame(raf)
+  if(active&&ready&&playing&&(act!=='Rest'||layout==='All poses'))raf=requestAnimationFrame(loop)
+ }
+ function loop(now){
+  if(!active||!ready||!playing)return
+  const dt=last?Math.min(80,Math.max(0,now-last)):0
+  last=now;elapsed+=dt*speed/1000
+  if(act!=='Rest')phase+=dt*speed*solo.c.speed/(100000*solo.seconds)
+  paint(dt);schedule()
+ }
+ function paint(dt){
+  if(!ready)return
+  for(const tile of tiles){
+   const {c,frames,seconds}=tile
+   const u=c.act===act?phase:playing?elapsed*c.speed/(100*seconds):phase
+   const n=frameAtPhase(u,frames)
+   const time=c.act==='Rest'?null:n/frames+(c.part==='Mountain · Ink'?Math.floor(u)%orbitCycles(c):0)
+   if(tile.last===time&&!tile.blend)continue
+   if(tile.blend)tile.blend.progress+=dt/actionBlendMs
+   const result=window.characterPose(c,time,false,time===null,tile.blend,tile)
+   tile.shown=result.sampled;tile.last=time
+   if(tile.blend?.progress>=1)tile.blend=null
+  }
+  const i=frameAtPhase(phase,solo.frames)
+  if(+by('Scrub').value!==i){
+   by('Scrub').value=i;by('Frame').textContent=(i+1)+' / '+solo.frames
+  }
+ }
+ function tile(parent,pose,index,side,caption){
+  const target=document.createElement(caption?'button':'div')
+  target.className='rr-cell'
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=side
+  canvas.setAttribute('aria-hidden','true')
+  target.append(canvas)
+  if(caption){
+   const span=document.createElement('span');span.textContent=caption;target.append(span)
+   target.setAttribute('aria-label',caption)
+   pressed(target,index===dir&&pose===act)
+   target.dataset.key=keyFor(row,pose,index)
+   target.onclick=()=>change(row,pose,index)
+  }
+  parent.append(target)
+  const item={...configFor(pose,index),ctx:canvas.getContext('2d'),images:artwork.images}
+  tiles.push(item)
+  return item
+ }
+ function compare(stage,token){
+  const like=originalLikes[row.id],img=new Image()
+  const ref=document.createElement('button'),crop=document.createElement('canvas')
+  crop.width=crop.height=960
+  const caption=like?'Original Like':'Cast Review'
+  ref.className='rr-reference'
+  ref.title='Enlarge the full reference'
+  ref.innerHTML=`<span>${caption} ↗</span>`
+  ref.prepend(crop);stage.append(ref)
+  img.src=like?'Original-Likes/'+like.path:'Cast/'+row.id+'.png'
+  img.alt=row.name+' · '+caption
+  ref.onclick=()=>dialog(img.alt,img)
+  img.decode().then(()=>{
+   if(token!==serial)return
+   const panel=/^b\d+$/.test(row.id)?([0,4].includes(dir)?2:1):act==='Talk'?2:1
+   const w=img.naturalWidth/3
+   const ctx=crop.getContext('2d')
+   // Align the approved drawing to the height and footline of this
+   // character's front Stand. Stay still while the live pose moves.
+   const height=img.naturalHeight
+   let scale=720/height,bottom=790,sole=height*.965
+   try{
+    const sample=document.createElement('canvas')
+    sample.width=sample.height=480
+    const g=sample.getContext('2d',{willReadFrequently:true})
+    const extent=()=>{
+     const a=g.getImageData(0,0,480,480).data
+     let lo=3,hi=a.length-1
+     while(lo<hi&&a[lo]<64)lo+=4
+     while(hi>lo&&a[hi]<64)hi-=4
+     const end=Math.floor(hi/1920)+1
+     return [end,end-Math.floor(lo/1920)]
+    }
+    const {c}=configFor('Rest',0)
+    window.characterPose(c,null,false,true,null,{ctx:g,images:artwork.images})
+    const [base,h]=extent()
+    g.resetTransform();g.clearRect(0,0,480,480)
+    g.drawImage(img,w*panel,0,w,height,0,0,480,480)
+    const [y,size]=extent()
+    if(h>12&&size>12&&size<480){
+     bottom=base*2;sole=y*height/480
+     scale=Math.min(930/w,h*960/(size*height))
+    }
+   }catch{} // Local WebKit builds can restrict reading file-based pixels.
+   ctx.drawImage(img,w*panel,0,w,height,(960-w*scale)/2,bottom-sole*scale,w*scale,height*scale)
+  }).catch(()=>ref.textContent='Reference unavailable')
+ }
+ function markNotes(){
+  const keys=Object.keys(record).filter(k=>record[k].vote||record[k].note?.trim()||record[k].reference)
+  for(const b of by('Actions').children){
+   const pose=rigActions[+b.dataset.index]
+   b.classList.toggle('marked',keys.some(k=>k.startsWith(reviewId(row)+'|'+pose+'|')))
+  }
+  for(const b of area.querySelectorAll('.rr-cell[data-key]'))b.classList.toggle('marked',keys.includes(b.dataset.key))
+  by('Inbox').textContent=keys.length?'Notes · '+keys.length:'Notes'
+ }
+ async function refresh(outgoing){
+  if(!active)return
+  const token=++serial
+  ready=false;cancelAnimationFrame(raf);last=0;tiles=[]
+  const stage=by('Stage'),views=by('Views')
+  stage.replaceChildren();views.replaceChildren()
+  stage.className=layout.startsWith('All')?'rr-multi':layout==='Compare'?'rr-compare':'rr-single'
+  for(const b of by('Modes').children)pressed(b,modes[+b.dataset.index]===layout)
+  for(const b of by('Actions').children)pressed(b,rigActions[+b.dataset.index]===act)
+  by('Name').textContent=row.name
+  by('Version').hidden=!hasRevision(row)
+  by('Version').value=useRevision?'new':'saved'
+  by('Eyebrow').textContent=row.group+'  /  '+(act==='Rest'?'Rig':'Motion')
+  by('Context').textContent=label(act)+' · '+directions[dir]
+  by('Loading').textContent='Loading saved rig…'
+  by('Edit').disabled=!receivedRigLibrary
+  solo=configFor(act,dir)
+  transport();feedback();persistPrefs()
+  if(!receivedRigLibrary)return
+  if(!viewsFor(currentPart())){by('Loading').textContent='This rig is missing from Character Parts.';return}
+  try{
+   if(!artwork)artwork={pending:decode(currentPart())}
+   const loaded=await artwork.pending
+   if(token!==serial||!active)return
+   artwork.images=loaded
+   if(layout==='All poses')rigActions.forEach(a=>tile(stage,a,dir,480,label(a)))
+   else if(layout==='All views')directions.forEach((name,i)=>tile(stage,act,i,480,name))
+   else{
+    tile(stage,act,dir,960)
+    if(layout==='Compare')compare(stage,token)
+   }
+   const grid=layout==='All views'
+   views.hidden=grid
+   if(!grid)directions.forEach((name,i)=>tile(views,act,i,216,name))
+   solo=tiles.find(t=>t.c.act===act&&t.c.dir===dir)
+   if(outgoing&&act!=='Rest'&&layout==='Solo'&&(outgoing.mats?.paths||courtClip(solo.c)))
+    solo.blend={from:outgoing,progress:0}
+   ready=true
+   by('Loading').textContent=''
+   transport();paint(0);markNotes();schedule()
+  }catch(err){
+   if(token!==serial)return
+   ready=false;artwork=null;transport()
+   by('Loading').textContent='Couldn’t load this view. Check the layers in Parts.'
+   console.error(err)
+  }
+ }
+
+
+ // Store a separate draft for every action and direction. A vote alone is
+ // never a submission. Keep an immutable copy of each sent note in Rig Rounds.
+ const votes=['Keep','Like','Revise']
+ function framePin(){
+  if(playing||act==='Rest')return {}
+  return {frame:frameAtPhase(phase,solo.frames)+1,fps:solo.c.fps,
+   lap:row.part==='Mountain · Ink'?Math.floor(phase)%orbitCycles(solo.c):0}
+ }
+ function details(){
+  return {id:row.id,name:currentPart()===revision?revision:row.name,part:currentPart(),pose:act,view:viewKeys[dir],build:labBuild}
+ }
+ function edit(patch,context=details(),pin=framePin()){
+  const key=[context.part===revision?'artist-revision':context.id,context.pose,context.view].join('|')
+  const prior=record[key]||{},fresh=alreadySent(key,prior),old=draft(key)
+  let value={...prior,...context,...patch}
+  if(!('vote' in patch)){
+   value={note:'',vote:'',...old,...context,...patch}
+   if(!old.draftId||fresh||!old.note&&!old.reference){
+    value.draftId=crypto.randomUUID()
+    if(!('frame' in patch))Object.assign(value,pin)
+   }else if(old.draftId===pendingDrafts[key]?.draftId)value.draftId=crypto.randomUUID()
+   if(!value.reference)delete value.reference
+   if(value.frame==null){delete value.frame;delete value.fps;delete value.lap}
+   if(!value.note&&!value.reference)value={...context,vote:value.vote||'',note:''}
+  }
+  if(value.note||value.reference||value.vote)record[key]=value
+  else delete record[key]
+  saveNotes()
+  if(!active)return
+  markNotes();roundUI()
+  if(key===keyFor()){
+   pinUI();voteUI()
+   if('reference' in patch)attachmentUI()
+  }
+ }
+ function saveNotes(){
+  const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
+  reviews.rigReview={type:'laces-rig-v1',record,updated}
+  reviews.updated=updated
+  let local=false
+  try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
+  saving=true;warning='';clearTimeout(saveTimer)
+  const finish=ok=>{
+   if(reviews.rigReview.updated!==updated)return
+   clearTimeout(saveTimer)
+   saving=false;localOnly=!ok
+   warning=ok?'':local?'Saved in the app only. Check Object Reviews.json.':'Save failed. Export your notes before closing.'
+   if(active)roundUI()
+  }
+  saveTimer=setTimeout(()=>finish(false),4000)
+  window.reviewSaved=(time,ok)=>{if(time===updated)finish(ok)}
+  send({reviews})
+ }
+ function roundUI(){
+  const pending=Object.keys(record).filter(k=>draft(k).note?.trim()||
+   info?.retry&&lastRound()?.changes[k]&&record[k]?.note?.trim())
+  const missing=Object.keys(record).find(k=>draft(k).reference&&!draft(k).note?.trim())
+  const button=by('Submit')
+  button.disabled=!info||!pending.length||!!missing||attaching.size>0||saving||localOnly||submitting||info.busy
+  button.textContent=submitting?'Starting…':info?.busy?'In progress':(info?.retry?'Retry round':'Submit round')+(pending.length?' · '+pending.length:'')
+  by('Report').hidden=!info?.report
+  by('Save').textContent=warning||(saving?'Saving…':reviews.rigReview?'Saved to Object Reviews.json':'Notes save automatically')
+  by('Save').classList.toggle('rr-error',!!warning)
+  by('Notice').textContent=missing?'Describe the image for '+title(record[missing])+' before submitting.':info?.notice||loadNotice
+ }
+ function voteUI(){
+  for(const b of by('Votes').children)pressed(b,current().vote===votes[+b.dataset.index])
+ }
+ function pinUI(){
+  const holder=by('Pin'),item=draft()
+  holder.replaceChildren()
+  if(item.frame){
+   holder.append(button('Frame '+item.frame,()=>seek(item.frame-1,item.lap??0)),button('Unpin',()=>edit({frame:null,fps:null,lap:null})))
+  }else if(act!=='Rest'){
+   if(!playing&&(item.note||item.reference))holder.append(button('Pin frame '+(frameAtPhase(phase,solo.frames)+1),()=>edit(framePin())))
+   else holder.textContent=!playing?'New feedback will include frame '+(frameAtPhase(phase,solo.frames)+1)+'.':'Pause to leave a frame note.'
+  }
+ }
+ function button(text,click){
+  const b=document.createElement('button');b.textContent=text;b.onclick=click;return b
+ }
+ function dialog(heading,...content){
+  by('DialogTitle').textContent=heading
+  by('DialogBody').replaceChildren(...content)
+  if(!by('Dialog').open)by('Dialog').showModal()
+ }
+ function jump(item){
+  const who=rows.find(r=>r.id===item.id)
+  if(!who||!rigActions.includes(item.pose)||!viewKeys.includes(item.view))return
+  by('Dialog').close()
+  if(hasRevision(who)&&item.part){
+   useRevision=item.part===revision
+   artwork=null
+  }
+  change(who,item.pose,viewKeys.indexOf(item.view),item.frame,item.lap||0)
+ }
+ function entry(item,tag){
+  const line=document.createElement('div')
+  line.className='rr-entry'
+  const jumpHere=button(title(item),()=>jump(item))
+  const body=document.createElement('p');body.textContent=item.note||item.vote||'Image'
+  const sub=document.createElement('small');sub.textContent=tag
+  line.append(sub,jumpHere,body)
+  if(item.reference)thumbnail(line,item.reference)
+  return line
+ }
+ function previous(key){
+  return (info?.rounds||[]).slice().reverse().filter(round=>round.changes?.[key]).map(round=>entry(round.changes[key],round.label))
+ }
+ function feedback(){
+  by('Note').value=draft().note||''
+  by('Note').setAttribute('aria-label',title(details())+' feedback')
+  voteUI();pinUI();attachmentUI()
+  const history=previous(keyFor())
+  by('Previous').replaceChildren()
+  if(history.length){
+   const box=document.createElement('details')
+   box.open=true
+   box.innerHTML='<summary>Previous feedback</summary>'
+   box.append(history.shift())
+   if(history.length){
+    const older=document.createElement('details')
+    older.innerHTML='<summary>Earlier notes</summary>'
+    older.append(...history);box.append(older)
+   }
+   by('Previous').append(box)
+  }
+  const other=Object.entries(record).filter(([key,item])=>key!==keyFor()&&item.id===row.id)
+  const related=by('Related')
+  related.replaceChildren()
+  if(other.length){
+   const box=document.createElement('details')
+   box.innerHTML=`<summary>On this character · ${other.length}</summary>`
+   for(const [key,value] of other)box.append(entry(value,alreadySent(key,value)?'Submitted':value.vote||'Draft'))
+   related.append(box)
+  }
+  markNotes();roundUI()
+ }
+ function inbox(){
+  const items=Object.entries(record).filter(([,r])=>r.note||r.vote||r.reference)
+  const panel=document.createElement('div')
+  const exportBtn=button('Export notes ↓',()=>{
+   window.download(new Blob([JSON.stringify({type:'laces-rig-v1',record,rounds:info?.rounds||[]},null,2)],{type:'application/json'}),'Laces-rig-notes.json')
+  })
+  if(items.length)panel.append(exportBtn)
+  if(localOnly)panel.append(button('Retry save',()=>{saveNotes();by('Dialog').close();roundUI()}))
+  for(const type of ['Drafts','Submitted','Votes']){
+   const list=items.filter(([k,r])=>(!r.note&&!r.reference?'Votes':alreadySent(k,r)?'Submitted':'Drafts')===type)
+   if(!list.length)continue
+   const h=document.createElement('h3');h.textContent=type+' · '+list.length;panel.append(h)
+   for(const [,value] of list)panel.append(entry(value,value.vote||label(value.pose)))
+  }
+  if(!items.length)panel.textContent='Your notes and votes will appear here. Each one links back to its pose and direction.'
+  dialog('Rig notes',panel)
+ }
+ window.rigRoundState=state=>{
+  clearTimeout(timeout)
+  const was=lastRound()?.id
+  info=state;submitting=false;pendingDrafts={}
+  if(!active)return
+  if(was!==lastRound()?.id)feedback()
+  roundUI()
+ }
+ function requestRounds(action){
+  clearTimeout(timeout)
+  const submit=action==='submit'
+  if(submit){
+   if(!info||by('Submit').disabled)return
+   submitting=true;roundUI()
+  }
+  // Edits replace rows. Retain the outgoing tokens until the reply so that
+  // a quick edit, including an unpin or image removal, stays a fresh draft.
+  if(submit||action==='load')pendingDrafts={...record}
+  send({castRound:action,rig:true,...(submit?{record,base:lastRound()?.id||''}:{})})
+  timeout=setTimeout(()=>{
+   submitting=false
+   if(!info)loadNotice='Reopen Scribble Animator to enable Rig Rounds. Your notes still autosave.'
+   else info.notice='No confirmation received. Check Rig Rounds before retrying.'
+   if(active)roundUI()
+  },4500)
+ }
+
+
+ // The existing immutable JPEG store is shared with Cast Review. Capture
+ // the target before decoding, so a quick view change never moves a paste.
+ function reference(id,image){
+  if(!requests.has(id))return false
+  requests.get(id).finish(image)
+  return true
+ }
+ function jpg(id,image){
+  if(requests.has(id))return requests.get(id).pending
+  let finish
+  const pending=new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>finish(null),10000)
+   finish=value=>{
+    clearTimeout(timer);requests.delete(id)
+    if(value?.startsWith('data:image/jpeg;base64,'))resolve(value)
+    else reject(Error('No image'))
+   }
+  })
+  requests.set(id,{pending,finish})
+  send({castRound:'reference',id,...(image?{image}:{})})
+  return pending
+ }
+ function thumbnail(box,id){
+  const b=button('Loading image…',()=>{});b.disabled=true;b.className='rr-thumb';box.append(b)
+  jpg(id).then(src=>{
+   const img=new Image();img.src=src;img.alt='Enlarge feedback image'
+   b.replaceChildren(img);b.disabled=false
+   b.onclick=()=>dialog('Feedback image',img.cloneNode())
+  }).catch(()=>b.textContent='Image unavailable')
+ }
+ function attachmentUI(){
+  const box=by('Image'),ref=draft().reference
+  box.replaceChildren()
+  const busy=attaching.has(keyFor())
+  by('Choose').disabled=busy
+  by('Choose').textContent=busy?'Saving image…':ref?'Replace image':'＋ Image'
+  if(ref){
+   thumbnail(box,ref)
+   const remove=button('Remove',()=>edit({reference:undefined}))
+   remove.disabled=busy;box.append(remove)
+  }
+ }
+ async function attach(file){
+  const key=keyFor(),context=details(),pin=framePin()
+  if(!file||attaching.has(key)||by('Dialog').open)return
+  attaching.add(key);attachmentUI();roundUI()
+  const url=URL.createObjectURL(file)
+  try{
+   const img=new Image();img.src=url;await img.decode()
+   const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight))
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height)
+   let image=canvas.toDataURL('image/jpeg',.91)
+   if(image.length>4000000)image=canvas.toDataURL('image/jpeg',.72)
+   if(image.length>4000000)throw Error()
+   const id=crypto.randomUUID()
+   await jpg(id,image)
+   edit({reference:id},context,pin)
+  }catch{note('Could not attach the image to '+title(context)+'. Try a smaller PNG or JPEG.')}
+  finally{
+   URL.revokeObjectURL(url);attaching.delete(key)
+   if(active){if(key===keyFor())attachmentUI();roundUI()}
+  }
+ }
+ function paste(e){
+  if(!active||by('Dialog').open)return
+  const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))||
+   Array.from(e.clipboardData?.items||[]).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile()
+  if(file){e.preventDefault();attach(file)}
+ }
+ function keyboard(e){
+  if(!active||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||by('Dialog').open||
+    root.activeElement?.matches('input,textarea,select'))return
+  const op={ArrowLeft:'Prev',ArrowRight:'Next',Comma:'Back',Period:'Forward',Space:'Play'}[e.code]
+  if(op){e.preventDefault();by(op).click()}
+ }
+ function open(){
+  active=true;area.innerHTML=markup()
+  selectOptions()
+  by('Group').onchange=e=>{
+   group=e.target.value
+   change(rows.find(r=>group==='All'||r.group===group),act,dir)
+  }
+  by('Version').onchange=e=>{
+   useRevision=e.target.value==='new'
+   artwork=null
+   refresh()
+  }
+  by('Who').onchange=e=>change(subset.find(r=>r.id===e.target.value),act,dir)
+  by('Next').onclick=()=>step(1);by('Prev').onclick=()=>step(-1)
+  by('Play').onclick=togglePlay
+  by('Back').onclick=()=>seek(+by('Scrub').value-1)
+  by('Forward').onclick=()=>seek(+by('Scrub').value+1)
+  by('Scrub').oninput=e=>seek(+e.target.value)
+  by('Speed').onchange=e=>{speed=+e.target.value;persistPrefs()}
+  for(const b of by('Actions').children)b.onclick=()=>change(row,rigActions[+b.dataset.index],dir)
+  for(const b of by('Modes').children)b.onclick=()=>{layout=modes[+b.dataset.index];refresh()}
+  for(const b of by('Votes').children)b.onclick=()=>{
+   const vote=votes[+b.dataset.index]
+   edit({vote:current().vote===vote?'':vote})
+  }
+  by('Note').oninput=e=>edit({note:e.target.value})
+  by('Choose').onclick=()=>by('File').click()
+  by('File').onchange=e=>{attach(e.target.files[0]);e.target.value=''}
+  by('Submit').onclick=()=>requestRounds('submit')
+  by('Report').onclick=()=>requestRounds('report')
+  by('Inbox').onclick=inbox
+  by('Close').onclick=()=>by('Dialog').close()
+  by('Edit').onclick=()=>{
+   leave()
+   send({view:'Character Parts.html',index:-1,character:'rig:'+JSON.stringify({name:currentPart(),pose:act,view:viewKeys[dir]})})
+  }
+  window.addEventListener('keydown',keyboard)
+  window.addEventListener('paste',paste)
+  refresh()
+  requestRounds('load')
+ }
+ function leave(){
+  if(!active)return
+  active=false;ready=false;serial++;cancelAnimationFrame(raf)
+  window.removeEventListener('keydown',keyboard)
+  window.removeEventListener('paste',paste)
+  tiles=[];artwork=null;solo=null
+ }
+ return {open,leave,reference,select,refresh(){
+  artwork=null
+  if(active)refresh()
+ },get busy(){return saving||attaching.size>0||submitting}}
+
+})()

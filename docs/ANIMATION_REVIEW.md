@@ -393,3 +393,71 @@ The review covers 105 Ink characters, eight directions and Stand, Idle, Walk, Ru
 | Windy Hat · [r2 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r2.png) | Jointed | 5 | U | P | U | P | U | U | U | U | P | U | U | U |
 
 Run `node Mac/check-cast-motion.cjs` from the Laces checkout. Use `node Mac/check-live-motion.cjs <app resources directory> <saved project JSON>` to check a local project against its packaged Playtest renderer. Keep the project JSON out of Git.
+
+
+## December 29, 2026 · 2.18.600–2.18.602 · Rig Review and cast corrections
+
+The integrated check covered **105 Ink characters**. Comparing the saved project with the proposed stock update identified **155 changed views on 42 rigs**. Thirty mice account for 120 of those views. The elbow correction also affects Spritz and Coffee Cop during playback. The final Talk check includes Broccoli, bringing the review below to 45 characters. The counts describe the proposed revision before Jason’s later Wave edits. No new design approvals were recorded.
+
+### Scope and findings
+
+- **Rig Review and Parts** matched on 6,720 setups and 47,175 moving frames, including 735 full profile clips and isolated custom art. Each rig has eight headings and eight actions including static Stand. The motion test checked 53,760 samples, 7,072 mouse and bird foot contacts, 4,560 changes of action and 6,912 knee paths. Parts and Playtest matched on 26,712 sampled frames. The test also exercised 1,120 interrupted action changes.
+- **Performance references** included Mountain Guy’s bent-knee Run and Ghost’s floating stride. Their startup joints matched across 576 frames. The court lineup, Sal, Bea, Kit and Alien retained their dedicated motion tests. Inspected sampled Walk, Run and Wave sheets for all 105 characters. Separate scripted performances, including Coffee Cop’s patrol-car opening, were outside this review.
+- **Graffiti Kid** follows panels 2 and 3 of the original Like, round B13929DB. Compared the crown beanie, cropped hoodie, paint marks, grip and hand-on-hip Talk with the sheet. The first front Wave showed cream outside the elbow at mid-cycle. The corrected bridge follows the upper arm. Across 3,136 samples covering every direction and action including both loop endpoints, the can and hand pivots stayed together. Shoulder and ankle errors stayed below 0.001 drawing units. The 5,488 sampled leg paths ended at their respective shoes. His shorter Run keeps a bent knee and steadies the can.
+- **Saved Wave edits** on Graffiti Kid’s Front, ¾ R, Right and ¾ L belong to Jason. All four survived unchanged. In 2.18.601 the native project retained all 175 records from 2.18.600, plus one fully editable Cast revision. Compared the decoded project with the expected upgrade and found no differences in the 176 rigs, local artwork or master records. The expanded Parts comparison including the extra version covered 6,784 setups, 47,618 moving frames and 742 full profile clips.
+- **Standalone review** showed Graffiti Kid’s Wave in All views. Pausing and advancing one frame moved the prospective note from frame 24 to 25. Switched to All poses, selected Talk, compared the Front rig to its original Like, and opened its 27 layers with Edit in Parts. Verified both versions save distinct drafts on a disposable project. The native host returned the Rig Rounds status. Tested submission with a simulated receiver to avoid creating a real task. The final 2.18.602 window resumed the Cast revision on Front Talk with Compare active. Playback advanced against the original Like. The 176 saved rigs and existing notes matched the expected project after reload.
+- **Story elbows** passed a second check across all headings and actions on nine rigs. The independent audit measured 6,120 forearm endpoints in 3,456 frames. Every measured endpoint met its wrist within 0.001 drawing units. Moved pivots, resized art and private SVGs keep their own drawings. Endpoint alignment alone cannot establish thumb direction or finger contact.
+- **Prop checks** covered Windy Hat’s parrot on the sleeve, Cowboy’s horse facing out from under the chin and Gus’s lowered tool during the profile Wave. Side and diagonal Talk checks included the mouse smiles, the two mustaches and the profile face outlines. Ghost Mouse stays mouthless. The first inspection found Broccoli and Coffee Cop speaking over their outlines. Re-registered the alternate Talk drawings inside the stalk and cup in both profiles and forward diagonals. This preserves their saved poses, pivots, base artwork, and Wave overrides. The existing resting profile still places Broccoli’s eye and Coffee Cop’s mustache at the edge.
+- **Still untested** are full-speed stops, departures and crowded corners for each actor, live approach and exit from conversations, normal shoe-height and close camera comparisons with shadows and HUD, manual Sketch round trips, and final exported strips. These sampled checks do not establish approval for a new performance.
+
+### Checks by character
+
+The columns follow [Every character review](../../CHARACTER_STANDARDS.md#every-character-review). They cover identity and scale, parts, ink, face, clothing, hands, props, support, turns, movement, interaction and gameplay. **P** means pass within the sampled scope, **F** needs a fix, **U** remains untested and **–** means the feature does not apply. The linked references retain the evidence from 2.18.599. A Cast link alone leaves approval unverified. Both profiles means Right and Left. Both diagonals means ¾ R and ¾ L. Elbow checks span all eight directions. Movement remains open pending normal-speed review.
+
+| Character and reference | Changed view or playback check | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Artist Mouse · [r53 · Cast](../Mac/Cast/r53.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Athlete Mouse · [r41 · Cast](../Mac/Cast/r41.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Band Leader Mouse · [r58 · Cast](../Mac/Cast/r58.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Barista Mouse · [r51 · Cast](../Mac/Cast/r51.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Basketball Mouse · [ballmouse · Saved review 521](../Mac/Original-Likes/ballmouse.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Bea · [mail · Review 515](../Mac/Original-Likes/mail.png) | Both profiles | U | P | U | P | U | U | U | P | P | U | U | U |
+| Broccoli · [r27 · F777](../Mac/Original-Likes/r27.png) | Talk registration in profiles and diagonals | U | P | U | P | U | U | – | U | P | U | U | U |
+| Bookworm Mouse · [r35 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r35.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Builder Mouse · [r49 · Cast](../Mac/Cast/r49.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Chef Mouse · [r38 · Cast](../Mac/Cast/r38.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Coffee Cop · [cop · Review 514](../Mac/Original-Likes/cop.png) | Elbows and Talk registration | U | P | U | P | U | U | – | U | P | U | U | U |
+| Cowboy · [r17 · Dec 28, 2026 at 1:35 PM](../Mac/Original-Likes/r17.png) | Right, horse | U | P | U | P | U | U | P | U | P | U | U | U |
+| Curator · [curator · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/curator.png) | Both profiles and diagonals, elbows | U | P | U | P | U | U | – | U | P | U | U | U |
+| DJ Mouse · [r42 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r42.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Dee · [dance · Review 516](../Mac/Original-Likes/dance.png) | Both profiles, elbows | U | P | U | P | U | U | U | U | P | U | U | U |
+| Doctor Mouse · [r45 · Cast](../Mac/Cast/r45.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Explorer Mouse · [r40 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r40.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Firefighter Mouse · [r48 · Cast](../Mac/Cast/r48.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Flower Mouse · [r34 · Cast](../Mac/Cast/r34.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Fry Guys · [buyer · Review 516](../Mac/Original-Likes/buyer.png) | Both profiles and diagonals, elbows | U | P | U | P | U | U | – | U | P | U | U | U |
+| Gardener Mouse · [r56 · Cast](../Mac/Cast/r56.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Graffiti Kid · [artist · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/artist.png) | All views, can and Wave, elbows | P | P | P | P | P | P | P | P | P | U | U | U |
+| Gus · [gus · Review 519](../Mac/Original-Likes/gus.png) | Both profiles, tool and Wave, elbows | U | P | U | P | U | U | P | U | P | U | U | U |
+| Hoodie Mouse · [r36 · Cast](../Mac/Cast/r36.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Inspector · [surveyor · Review 514](../Mac/Original-Likes/surveyor.png) | Both profiles, elbows | U | P | U | P | U | U | – | U | P | U | U | U |
+| King Mouse · [r37 · Cast](../Mac/Cast/r37.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Kit · [kid · Review 514](../Mac/Original-Likes/kid.png) | Both profiles | U | P | U | P | U | U | – | P | P | U | U | U |
+| Librarian Mouse · [r52 · Cast](../Mac/Cast/r52.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Mail Carrier Mouse · [r57 · Cast](../Mac/Cast/r57.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Musician Mouse · [r39 · Cast](../Mac/Cast/r39.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Nurse Mouse · [r46 · Cast](../Mac/Cast/r46.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Officer Mouse · [r47 · Cast](../Mac/Cast/r47.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Ollie · [skater · Review 514](../Mac/Original-Likes/skater.png) | Both profiles, elbows | U | P | U | P | U | U | U | U | P | U | U | U |
+| Overalls Mouse · [r33 · Cast](../Mac/Cast/r33.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Pastry Chef Mouse · [r59 · Cast](../Mac/Cast/r59.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Ranger Mouse · [r60 · Cast](../Mac/Cast/r60.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Sal · [pizza · Review 515](../Mac/Original-Likes/pizza.png) | Both profiles, mustache | U | P | U | P | U | U | U | P | P | U | U | U |
+| Scientist Mouse · [r55 · Cast](../Mac/Cast/r55.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Shopkeeper Mouse · [r50 · Cast](../Mac/Cast/r50.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Skater Mouse · [r54 · Cast](../Mac/Cast/r54.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Space Mouse · [r61 · Dec 28, 2026 at 1:56 PM](../Mac/Original-Likes/r61.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Spritz · [spritz · Review 514](../Mac/Original-Likes/spritz.png) | Elbows only | U | P | U | P | U | U | – | U | P | U | U | U |
+| Student Mouse · [r43 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r43.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Teacher Mouse · [r44 · Cast](../Mac/Cast/r44.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
+| Windy Hat · [r2 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r2.png) | Both profiles and diagonals, parrot | U | P | U | P | U | U | P | U | P | U | U | U |

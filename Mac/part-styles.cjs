@@ -9,7 +9,7 @@ const colors={
  'df7957':'Coral','adcfe1':'Light blue','70b8ab':'Teal','241d17':'Black'
 }
 const props={'Windy Hat':'Parrot','Striped Kid':'Frog',Cowboy:'Hobby horse',Sal:'Watch',Dee:'Music player',Gus:'Hose','Mrs. Bloom':'Grocery bag',Ollie:'Skateboard','Graffiti Kid':'Spray can'}
-const accessories={second_peak:'Small peak',cloud_1:'Cloud',cloud_2:'Cloud',pine:'Pine tree',cap:'Baseball cap',ring:'Planet ring'}
+const accessories={pocket:'Paint spot pocket',drawstrings:'Hood drawstrings',hood:'Hood',hood_fold:'Folded hood',second_peak:'Small peak',cloud_1:'Cloud',cloud_2:'Cloud',pine:'Pine tree',cap:'Baseball cap',ring:'Planet ring'}
 const mouths={
  'Curly Girl':'Straight mouth','Striped Kid':'Straight mouth','Star Glasses':'Straight mouth',
  Princess:'Straight mouth',Robot:'Straight mouth','Windy Hat':'Straight mouth',Sal:'Straight mouth','Fry Guys':'Straight mouth',
@@ -56,7 +56,7 @@ function describe(n,l,a,svg){
   if(mouse)return 'Black paw'
   if(n==='Flower Face')return 'Covered hand'
   if(n==='Rat King')return 'Brown paw'
-  if(svg.includes('M-10 -5Q'))return 'Grip'
+  if(svg.includes('M-10 -5Q')||svg.includes('M-5 9.36 Q'))return 'Grip'
   return l.py>.55?'Raised hand':Math.abs(lean)>.75*Math.abs(fall)?'Turned hand':'Open hand'
  case 'arm':case 'forearm':{
   const prefix=mouse?'Line':n==='Rat King'?'Brown':n==='Mrs. Bloom'?'Open joint':angle
@@ -76,6 +76,7 @@ function describe(n,l,a,svg){
   if(n==='Mrs. Bloom')return svg.includes('M5 -9Q')?'Open sleeve · long cuff':'Rounded sleeve · long cuff'
   if(n==='Rain Cloud')return 'Open sleeve · oversized'
   if(n==='Rat King')return 'Rounded sleeve · print'
+  if(n==='Graffiti Kid')return (svg.includes('M-2 -7Q')?'Open':'Rounded')+' sleeve · sea green'
   if(n==='Kit'||n==='Spritz')return 'Rounded sleeve · striped'
   if(n==='Planet Head')return 'Open sleeve · plain'
   if(n==='Cowboy'&&svg.includes('M23 -149'))return 'Open sleeve · raised'
@@ -124,7 +125,36 @@ function describe(n,l,a,svg){
  case 'face':return 'Mouse nose'
  }
 }
+// Place the speaking crops inside the narrow stalk and the tapered cup.
+// These offsets belong to the Talk drawings. All saved pivots, poses,
+// shared masters and the resting artwork keep their registrations.
+function registerTalkFaces(stock,templates){
+ for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
+  const stalk=name==='Broccoli · Ink'
+  for(const side of [1,-1])for(const profile of [true,false]){
+   const view=profile?(side===1?'side':'Left'):(side===1?'¾ R':'¾ L')
+   const layers=templates[name][view]
+   const head=layers.find(l=>l.id==='head')
+   for(const l of layers){
+    if(l.parent!=='head'||!['eyes','mouth','mustache'].includes(l.kind))continue
+    const talk=stock[l.k].talk
+    if(!talk)continue
+    const eye=l.kind==='eyes',mouth=l.kind==='mouth'
+    // The other eye stays visible on turns. Its crop is on the near cheek.
+    const far=side*(l.x-head.x)>(stalk?20:28)
+    const pos=stalk?
+     profile?(eye?12:13):(eye?(far?15:1):8):
+     profile?(eye?33:29):(eye?(far?35:8):22)
+    talk.dx=head.x+side*pos-l.x+(l.w-talk.w)/2
+    if(!stalk&&eye)talk.dy=head.y-48-l.y+(l.h-talk.h)/2
+    if(!stalk&&mouth)talk.dy=head.y-10-l.y+(l.h-talk.h)/2
+    if(!stalk&&l.kind==='mustache')talk.dy=head.y-24.5-l.y+(l.h-talk.h)/2
+   }
+  }
+ }
+}
 function register({stock,templates,vectors,talkVectors}){
+ registerTalkFaces(stock,templates)
  const done=new Set()
  for(const [name,views] of Object.entries(templates)){
   const n=name.replace(/ · Ink$/,'')
@@ -134,6 +164,21 @@ function register({stock,templates,vectors,talkVectors}){
    const a=stock[l.k],label=describe(n,l,a,vectors[l.k])
    if(!label)throw Error('Missing style for '+a.name)
    a.partStyle=label
+   // In a bent arm, the inner stroke has to point back toward the
+   // upper arm. Register the two bone vectors for each original crop.
+   if(a.kind==='forearm'&&/^(Dee|Spritz|Ollie|Gus|Inspector|Fry Guys|Coffee Cop|Graffiti Kid|Curator)$/.test(n)){
+    const upper=layers.find(p=>p.id===l.parent),palm=layers.find(p=>p.parent===l.id&&p.kind==='hand')
+    const scale=n==='Graffiti Kid'?1.4:1.44
+    const joint=(p,t)=>[p.x+(t?p.talkPivot?.[0]||0:0),p.y+(t?p.talkPivot?.[1]||0:0)]
+    const fit=t=>{
+     const [x,y]=joint(l,t),[u,v]=joint(upper,t),[w,h]=joint(palm,t)
+     return {x,y,px:l.px+(x-l.x)/l.w,py:l.py+(y-l.y)/l.h,w:l.w,h:l.h,dx:w-x,dy:h-y,ux:u-x,uy:v-y,scale}
+    }
+    if(upper&&palm){
+     a.elbow=fit(false)
+     if(a.talk)a.talk.elbow=fit(true)
+    }
+   }
    if(a.kind==='mouth'&&a.talk){
     const talk=talkVectors[l.k]
     a.talkStyle=['Pointed beak','Short beak','Curved bill','Duck bill','Snout smile','Double curve','Stitched grin','Single tooth','Fangs'].includes(label)?label:

@@ -713,7 +713,7 @@ const saucerClip=c=>c.part==='Alien · Ink'&&rigClips.includes(c.act)
 const lineupGroups={Court:['Jo','Pip','Nico','Ace'],Neighbors:['Sal','Bea','Kit']}
 const lineupParts=Object.values(lineupGroups).flat().map(n=>n+' · Ink')
 const courtClip=c=>lineupParts.includes(c.part)&&['Idle','Walk','Run','Talk','Wave'].includes(c.act)
-const castClip=c=>c.part?.endsWith(' · Ink')&&!lineupParts.includes(c.part)&&
+const castClip=c=>(c.part?.endsWith(' · Ink')||c.part==='Graffiti Kid · Cast revision')&&!lineupParts.includes(c.part)&&
  !['Mountain · Ink','Ghost · Ink','Alien · Ink'].includes(c.part)&&
  ['Idle','Walk','Run','Wave','Talk','Float','Hop'].includes(c.act)
 function clipSeconds(c){return saucerClip(c)?({Idle:3,Walk:2,Run:1,Float:3,Hop:1,Wave:2,Talk:1.5})[c.act]:clips[c.act]}

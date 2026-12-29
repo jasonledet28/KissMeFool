@@ -10,6 +10,7 @@
  ['Home','M3 11L12 3l9 8v10h-6v-7H9v7H3Z'],
  ['World Editor','M2 5l7-3 7 3 6-3v17l-6 3-7-3-7 3ZM9 2v17M16 5v17'],
  ['Characters','M12 12a5 5 0 1 0-.01 0M3 21q1-8 9-8t9 8'],
+ ['Rig Review','M3 5h18v14H3zM10 9l5 3-5 3zM7 2v3m10-3v3M7 19v3m10-3v3'],
  ['Cast Review','M2 20v-2q0-5 6-5t6 5v2ZM8 11a4 4 0 1 0-.01 0M16 4a4 4 0 0 1 0 7M16 13q6 0 6 6v1h-5'],
  ['Hands & Feet','M4 13V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v8l3-3q3-1 2 2l-5 7q-2 3-7 2-5-1-5-9Z'],
  ['Asset Library','M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z'],

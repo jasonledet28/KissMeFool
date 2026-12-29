@@ -279,6 +279,10 @@ function fitBiped(ls,act,name,dir){
  }
  const {arm,fore,hand,sign,side:which,occupied}=free
  if(act==='Wave'){
+  if(name==='Graffiti Kid · Ink'&&v===2){
+   rotate(by('arm_left'),side*17)
+   rotate(by('hand_left'),-side*17)
+  }
   const angles=greetingAngles(arm,fore,hand,sign,dir,name)
   ;[arm,fore,hand].forEach((l,i)=>rotate(l,angles[i]))
   rotate(head,sign*3)
@@ -308,7 +312,140 @@ function fitBiped(ls,act,name,dir){
 }
 // Seed editable local action settings once. Any artist setting takes
 // precedence for the whole action/view. Reset and subsequent edits persist.
+function artistView(dir){
+ const artist='Graffiti Kid · Ink'
+ const next=structuredClone(templates[artist][rigViewKeys[dir]])
+ for(const act of rigActions.slice(1)){
+  const parts=poseLayers(next,act)
+  fitBiped(parts,act,artist,dir)
+  writePose(next,act,parts)
+ }
+ return next
+}
 function fitCastPass(S){
+ if(S.castFitVersion>=601)return 0
+ const count=fitCastPass600(S)
+ // Someone may have adjusted one or more poses on the pre-hoodie rig.
+ // Its protected headings must stay editable. Offer the complete revision
+ // alongside it, once, without cloning artwork or replacing saved work.
+ const artist='Graffiti Kid · Ink',alt='Graffiti Kid · Cast revision'
+ const hasPrior=S.cast[artist]&&typeof priorArtist!=='undefined'&&rigViewKeys.some(key=>{
+  const old=priorArtist.views[key]?.find(l=>l.id==='body')
+  return old&&old.k!==templates[artist][key].find(l=>l.id==='body')?.k&&
+   S.cast[artist][key]?.some(l=>l.id==='body'&&l.k===old.k)
+ })
+ if(hasPrior&&!Object.hasOwn(S.cast,alt)){
+  S.cast[alt]=Object.fromEntries(rigViewKeys.map((key,dir)=>[key,artistView(dir)]))
+ }
+ S.castFitVersion=601
+ return count
+}
+function fitCastPass600(S){
+ if(S.castFitVersion>=600)return 0
+ const count=fitCastPass599(S)
+ // Only exact 599 registrations qualify. Include poses, ordering and
+ // private art, even when an artist changed just one action in a view.
+ // Compare by field since the native store can reorder object keys.
+ const same=(a,b)=>a===b||(
+  a&&b&&typeof a==='object'&&typeof b==='object'&&
+  Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
+ )
+ // Rebuild matching Graffiti Kid registrations from the approved hoodie
+ // artwork. Both bare templates and the fitted 599 poses are archived.
+ // A change anywhere in the heading protects that whole stack.
+ let revised=0
+ const artist='Graffiti Kid · Ink'
+ if(S.cast[artist]&&typeof priorArtist!=='undefined'){
+  for(const [dir,key] of rigViewKeys.entries()){
+   const ls=S.cast[artist][key]
+   if(!ls||(!same(ls,priorArtist.prior[key])&&!same(ls,priorArtist.views[key])))continue
+   if(artworkKeys(ls).some(k=>!rigAsset(S,k)||rigAsset(S,k)!==(stock[k]||retiredParts[k])))continue
+   S.cast[artist][key]=artistView(dir)
+   revised++
+  }
+ }
+ // Measure the old center from the head before setting the inset.
+ // The left and right source drawings aren't always exact mirrors.
+ const profiles={
+  'Fry Guys':{right:47.5,inset:22,dy:-3.5,mustache:11},
+  Sal:{right:45.25,left:49.75,inset:12,dy:-1,mustache:7},
+  Bea:{right:39.5,inset:14},
+  Kit:{right:53,left:48.5,inset:10},
+  Dee:{right:32.75,left:39.5,inset:10},
+  Gus:{right:59,inset:23},
+  Ollie:{right:41.75,inset:10},
+  Inspector:{right:48,inset:12},
+  Curator:{right:51,inset:23,dy:3}
+ }
+ const quarters={'Fry Guys':{right:27.5,inset:8,dy:-2},Curator:{right:28,inset:0,dy:3}}
+ const mouseProfile={right:26.5,inset:6,dy:-2.5},mouseQuarter={right:18.5,inset:4,dy:-2.5}
+ // Reuse the original setup so mouse layer order and authored poses
+ // are checked against the same defaults as a fresh project.
+ const reference={cast:{},custom:{}},suffix=' · Ink'
+ for(const [name,source] of Object.entries(templates)){
+  if(!S.cast[name]||!name.endsWith(suffix))continue
+  const label=name.slice(0,-suffix.length),mouse=name.endsWith(' Mouse · Ink')
+  const props=label==='Windy Hat'?[1,2,6,7]:label==='Cowboy'?[2]:null
+  if(!Object.hasOwn(profiles,label)&&!mouse&&!props)continue
+  const views=reference.cast[name]={}
+  for(const dir of props||(mouse||quarters[label]?[1,2,6,7]:[2,6])){
+   const key=rigViewKeys[dir]
+   if(props||source[key]?.some(l=>l.id==='mouth'))views[key]=structuredClone(source[key])
+  }
+ }
+ fitCastPass599(reference)
+ let fixed=0
+ for(const [name,views] of Object.entries(reference.cast)){
+  const mouse=name.endsWith(' Mouse · Ink'),label=name.slice(0,-suffix.length)
+  for(const [view,expected] of Object.entries(views)){
+   const dir=rigViewKeys.indexOf(view),side=dir===2||dir===6
+   const fit=mouse?(side?mouseProfile:mouseQuarter):(side?profiles:quarters)[label]
+   const ls=S.cast[name][view]
+   if(!same(ls,expected)||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   const sign=dir>4?-1:1
+   if(name==='Windy Hat · Ink'){
+    // Recenter the pivot on the perch, then register to the sleeve.
+    const bird=ls.find(l=>l.id==='prop'),profile=dir===2||dir===6
+    bird.x=240+(profile?sign*15:46)
+    if(dir===7)bird.flip=true
+    bird.y+=profile?14:3
+    bird.px=sign>0?.35:.65
+    fixed++
+    continue
+   }else if(name==='Cowboy · Ink'){
+    // Face forward and extend the forearm to clear the chin.
+    ls.find(l=>l.id==='pony').flip=true
+    ls.find(l=>l.id==='forearm_left').r=30
+    ls.find(l=>l.id==='pony').r=-23
+    fixed++
+    continue
+   }
+   if(name==='Gus · Ink'){
+    // Counter-rotate the wrist as he lowers the tool to wave.
+    const arm=ls.find(l=>l.id==='arm_right'),hand=ls.find(l=>l.id==='hand_right')
+    if(dir===6)ls.find(l=>l.id==='prop_right').flip=true
+    ;(arm.poses??={}).Wave={r:sign*21}
+    ;(hand.poses??={}).Wave={r:-sign*21}
+   }
+   if(!fit)continue
+   const mouth=ls.find(l=>l.id==='mouth'),head=ls.find(l=>l.id==='head')
+   const from=sign===1?fit.right:(fit.left??fit.right)
+   if(!mouth||!head||mouth.parent!=='head'||(mouth.x-head.x)*sign!==from)continue
+   const center={x:mouth.x-sign*fit.inset,y:mouth.y+(fit.dy||0)}
+   // The mouse smile is visible only in Talk. Leave every other pose alone.
+   if(mouse)mouth.poses={...mouth.poses,Talk:{...mouth.poses?.Talk,...center}}
+   else Object.assign(mouth,center)
+   if(fit.mustache){
+    const mustache=ls.find(l=>l.id==='mustache')
+    if(mustache){mustache.x-=sign*fit.mustache;mustache.y-=1}
+   }
+   fixed++
+  }
+ }
+ S.castFitVersion=600
+ return count+fixed+revised
+}
+function fitCastPass599(S){
  if(S.castFitVersion>=599)return 0
  // The first three hand-drawn rigs used 'face' for an eye. Restore the
  // role only where the same stock drawing is still in its original slot.
@@ -666,7 +803,9 @@ function splitHeadDetails(S){
   const head=ls.find(l=>l.id==='head'&&!l.poseOnly)
   if(!head)continue
   const source=priorFeatures[name]?name:byKey.get(head.k+'|'+v)
-  const old=priorFeatures[source]?.[v],next=templates[source]?.[v]
+  // The 598 split only knew about face layers. Register against its
+  // contemporary drawing, never treat new hoodie parts as head details.
+  const old=priorFeatures[source]?.[v],next=(source==='Graffiti Kid · Ink'?priorArtist.views:templates[source])?.[v]
   if(!old||!next)continue
   const original=new Map(old.map(l=>[l.id,l]))
   const extras=next.filter(l=>!original.has(l.id))
@@ -789,6 +928,14 @@ function upgradeParts(S){
  splitStockHeads(S)
  splitBirdLenses(S)
  splitHeadDetails(S)
+ // Pre-599 projects can still have the original, bare character stack.
+ // Leave fitted poses for fitCastPass to check in their entirety.
+ const artist='Graffiti Kid · Ink'
+ for(const [view,ls] of Object.entries(S.cast[artist]||{})){
+  const old=priorArtist.views[view]
+  if(!old||ls.some(l=>l.order||rigAsset(S,l.k)!==(stock[l.k]||retiredParts[l.k])))continue
+  if(matchesStockView(ls,old))S.cast[artist][view]=structuredClone(templates[artist][view])
+ }
  fitSaucerViews(S.cast['Alien · Ink'])
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
  if(!S.mouseNoseVersion){
@@ -979,11 +1126,12 @@ function child(a,p){let seen=new Set;while(a){if(a.id===p.id)return true;if(seen
 let trace,traceKey,traceImage,tracePath
 const traceNames=Object.entries(castIndex).filter(([,a])=>a.castId).sort(([a],[b])=>a.localeCompare(b))
 $('traceCast').replaceChildren(...traceNames.map(([name,a])=>new Option(a.label||name.replace(/ · Ink$/,''),a.castId)))
+const designKey=()=>S.name==='Graffiti Kid · Cast revision'?'Graffiti Kid · Ink':S.name
 function syncTrace(){
  const key='trace-v1:'+JSON.stringify([S.name,S.view,action()==='Talk'])
  if(traceKey===key)return
  traceKey=key
- const id=castIndex[S.name]?.castId||traceNames[0][1].castId
+ const id=castIndex[designKey()]?.castId||traceNames[0][1].castId
  trace={enabled:false,id,version:'',panel:action()==='Talk'?2:1,alpha:38,scale:100,x:0,y:0,behind:false}
  try{Object.assign(trace,JSON.parse(localStorage.getItem(key)))}catch{}
  updateTrace()
@@ -1075,6 +1223,7 @@ function originalFace(c,base,mats){
  }
 }
 function matrixList(time,motion={},view=layers(),project){
+if(motion.part==='Graffiti Kid · Cast revision')motion={...motion,part:'Graffiti Kid · Ink'}
 if(time!=null&&courtPlayer(motion.part)>=0&&['Walk','Run','Idle','Talk','Wave'].includes($('motion').value)){
  const court=courtMotion(view,time,$('motion').value,motion,project,courtPlayer(motion.part))
  if(court)return court
@@ -1378,6 +1527,13 @@ function bipedMotion(view,time,act,motion,project){
     r=greeting[index]*(greet-(raised?1:0))+sign*(upper?2:wrist?19:8)*hello
    }else if(carrying){
     if(wrist)r=-lean*tilt*energy*amp(body)
+    // Carry the can through the stride with a small delayed wrist
+    // turn. The reach is shorter in profile to leave the chin clear.
+    if(name==='Graffiti Kid · Ink'){
+     const reach=Math.sign(by.get('hand_left').x-by.get('arm_left').x)
+     const swing=gait?(run?7:4)*cos(p-.4):hop?8*jump-3*land:talk?3.5*nod:2*breath
+     r+=reach*(upper?.45:wrist?-.56:.8)*swing*(v===2?.65:1)
+    }
     // Keep the long board upright and lift the carrying arm enough to
     // clear the floor through compression, including rear quarters.
     if(name==='Ollie · Ink'&&gait){
@@ -1917,6 +2073,23 @@ function flightDrawing(mats,l,item,frame,draw){
   if(limb.join)draw(m,limb.join,6.55*limb.width,'none','#fff9ea')
   return true
  }
+ // The sleeve and wrist are independently posed. Keep the cream
+ // bridge inside the upper arm when the forearm folds back to wave.
+ // A moved pivot, resized asset or custom SVG keeps its own drawing.
+ const joint=(frame.speak?item?.talk:item)?.elbow
+ if(joint&&item===stock[l.k]&&!l.flip&&l.scale===1&&(l.scaleX??1)===1&&(l.scaleY??1)===1&&
+    ['x','y','px','py','w','h'].every(k=>Math.abs(l[k]-joint[k])<1e-6)){
+  const upper=[...mats.keys()].find(p=>p.id===l.parent)
+  if(upper?.kind==='arm'&&!upper.hide){
+   const m=mats.get(l).translate(l.x,l.y),k=joint.scale
+   const v=m.inverse().multiply(mats.get(upper)).translate(l.x,l.y).translate(joint.ux,joint.uy)
+   const len=Math.hypot(v.e,v.f)||1,back=6.3*k/len
+   const line='M0 0L'+joint.dx+' '+joint.dy
+   draw(m,line,10.7*k,'none','#241d17')
+   draw(m,line+' M0 0L'+v.e*back+' '+v.f*back,5.4*k,'none','#fff9ea')
+   return true
+  }
+ }
  const f=mats.flight
  if(!f||!['head','saucer','shoulder_left','shoulder_right'].includes(l.id)||item!==stock[l.k])return false
  const ref=templates['Alien · Ink'][['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'][f.dir]].find(a=>a.id===l.id)
@@ -2072,16 +2245,9 @@ function sheetDrawing(sheet,draw){
   draw(patch,-50,9*side,side,1,'M-6 -15v6M4 -14v6M-6 9v6M5 8v6M-13 1h6M7 0h6',1.5,'none','#241d17')
  }
 }
-function render(c,time,display=false){
-let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
-c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
-let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-240)
-if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
-let mats=time==null?matrixList(null):matrixList(time,{dir:dirs.indexOf(S.view),part:S.name},layers(),S)
-if(time!=null)classicMotion(mats,layers(),dirs.indexOf(S.view),$('motion').value,time,{},S,S.name)
-if(display)pose=mats
-if(display&&time==null)drawTrace(c,base,true)
-for(let a of mats.sequence||drawOrder(layers(),time==null?$('expression').value:$('motion').value)){
+// A single drawing pass for the Parts canvas and the live review tiles.
+function paintRigLayers(c,base,mats,ls,act,time,asset,image,inkSource){
+for(let a of mats.sequence||drawOrder(ls,act)){
  if(a.hide)continue
  if(mats.sheet&&a.id==='body'){
   c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y)
@@ -2104,9 +2270,20 @@ for(let a of mats.sequence||drawOrder(layers(),time==null?$('expression').value:
   c.strokeStyle='#fff9ea';c.lineWidth=6.55;c.stroke(path)
   continue
  }
- let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk',mats.court)
+ let frame=frameDrawing(a,asset(a.k),time,time==null&&act==='Talk',mats.court)
  if(flightCanvas(c,base,mats,a,asset(a.k),frame))continue
  const im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
+}
+function render(c,time,display=false){
+let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
+c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
+let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-240)
+if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
+let mats=time==null?matrixList(null):matrixList(time,{dir:dirs.indexOf(S.view),part:S.name},layers(),S)
+if(time!=null)classicMotion(mats,layers(),dirs.indexOf(S.view),$('motion').value,time,{},S,S.name)
+if(display)pose=mats
+if(display&&time==null)drawTrace(c,base,true)
+paintRigLayers(c,base,mats,layers(),time==null?$('expression').value:$('motion').value,time,asset,image,inkSource)
 if(display&&time==null)drawTrace(c,base,false)
 if(display&&time==null&&showFace)originalFace(c,base,mats)
 let a=selected()
@@ -2149,11 +2326,11 @@ $('expression').onchange=()=>{
  refresh()
 }
 $('compareDesign').onclick=()=>{
- const id=castIndex[S.name]?.castId
+ const id=castIndex[designKey()]?.castId
  if(!id)return
  stop()
  const talk=$('expression').value==='Talk'
- $('designName').textContent=castIndex[S.name].label||S.name.replace(/ · Ink$/,'')
+ $('designName').textContent=castIndex[designKey()].label||S.name.replace(/ · Ink$/,'')
  $('referenceTitle').textContent='Cast Review · '+(/^b[0-9]+$/.test(id)?(talk?'Front':'Profile'):(talk?'Talk':'Rest'))
  $('rigTitle').textContent='Editable rig · '+$('vname').textContent+' · '+$('expression').value
  const ref=$('referenceArt')
@@ -2524,10 +2701,10 @@ function updateOverrideControls(){
  $('scope').style.color=base?'#96441e':'#176450'
 }
 function refresh(){stop();syncTrace()
- if((templates[S.name]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
+ if((templates[designKey()]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
  updateOverrideControls()
- $('guideFace').hidden=!templates[S.name]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[S.name]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
+ $('guideFace').hidden=!templates[designKey()]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[designKey()]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
 $('views').replaceChildren(...dirs.map(viewButton));showPartActions()
 let a=selected();if(!a)adding=true
 $('layers').replaceChildren(...stack().reverse().map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=previewURL('',asset(l.k));b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))

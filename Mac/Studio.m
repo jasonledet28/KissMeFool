@@ -9,7 +9,7 @@
  WKWebView *lab,*parts,*game; NSDictionary *session; NSString *backPage;
  NSData *reviewData;
  NSMutableDictionary<NSString *,NSURL *> *partEdits;
- NSTask *roundTask;
+ NSTask *roundTask,*rigRoundTask;
  NSView *active; NSInteger chosen; NSString *partName,*buildStamp,*displayVersion;
  BOOL updating; NSDictionary *resume; NSArray *pendingLaunch;
 }
