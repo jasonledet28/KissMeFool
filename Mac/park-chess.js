@@ -279,8 +279,48 @@ globalThis.parkChess=(()=>{
     }
     return canvas
   }
+  // One coat across the courtyard, with staggered stops where the roller
+  // lifted. Keep the broken nap at the edge, leaving the field flat.
+  function rollerCoat(){
+    const canvas=document.createElement('canvas')
+    canvas.width=1024;canvas.height=512
+    const c=canvas.getContext('2d')
+    let seed=857
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    c.fillStyle='#fff5df'
+    for(let x=-8;x<canvas.width;){
+      const width=44+Math.floor(random()*25),y=23+random()*19
+      c.save();c.translate(x,y);c.transform(1,(random()-.5)*.12,0,1,0,0)
+      c.beginPath();c.moveTo(0,512);c.lineTo(0,5);c.quadraticCurveTo(0,0,5,0)
+      c.lineTo(width-4,0);c.quadraticCurveTo(width,0,width,4);c.lineTo(width,512);c.fill()
+      for(let i=2;i<width-2;i++){
+        c.globalAlpha=.38+random()*.55
+        c.fillRect(i,2,1,-2-random()*4)
+        c.globalAlpha=random()*.6
+        c.fillRect(i,-3-random()*7,1+random()*2,random()*3)
+      }
+      c.restore();x+=width-4
+    }
+    const map=new THREE.CanvasTexture(canvas)
+    map.anisotropy=4
+    const coat=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+    coat.name='Courtyard roller paint';coat.renderOrder=-1
+    return coat
+  }
+  let coat
   // Paint directly on the west-facing side behind the courtyard tables.
   function paintNames(sites,blockLetters){
+    // Attach the coat to the courtyard parcel independently of any tables.
+    // Preserve the perimeter ink and leave player murals in front.
+    const side=sites.find(b=>b.key==='B233')
+    if(side){
+      if(!coat){coat=rollerCoat();scene.add(coat)}
+      const trim=.045,h=(side.height/2-trim)*512/480,r=side.front/2+.003
+      coat.rotation.y=side.angle-Math.PI/2
+      coat.scale.set(side.depth-2*trim,h,1)
+      coat.position.set(side.x-r*Math.cos(side.angle),side.bottom+trim+h/2,side.z+r*Math.sin(side.angle))
+      coat.visible=true
+    }else if(coat)coat.visible=false
     for(const t of tables){
       const {group,name}=t,{x,z}=group.position;
       if(t.label)t.label.visible=false;
