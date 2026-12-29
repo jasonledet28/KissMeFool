@@ -1,8 +1,8 @@
 {
-  "build": "2.18.618",
-  "date": "2026-12-29T12:56:58-05:00",
-  "finding": "The Mac status code agreed with the command line for all 16 roles. In 352 simulations of the new directory, Needs review returned only the matching flagged agent or an empty result.",
-  "next": "Native UI check pending. Open Agents from a saved pose in the standalone app, then return and compare the pose, view and layer order.",
+  "build": "2.18.623",
+  "date": "2026-12-29T14:03:47-05:00",
+  "finding": "In the installed game simulation, all 130 checks across ten rooms passed. The swinging doors stayed clear of the camera’s view of the shoes on 50 walks, including 209 and The Underground.",
+  "next": "Check side approaches and exits in native play. On a phone, verify both green balance bands and the jump meter clear the controls.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -13,18 +13,19 @@
     "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
     "Scribble-Traffic.md": "ef8b22aac1e0c6525cb861b72d1efd3a9cd31b79b954d312854de8a071f1de46",
     "Milestone-1-Quality.md": "dc1e8cfadb1e8e72f1a143b0994385e1187cd6397b582b795e603e09c5c1084b",
-    "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3",
+    "FEEDBACK_LOG.md": "019ae2e8308fd6863003c5728423d9ce14936c5ce274d96d617757309dcb3335",
     "Laces/README.md": "f1d65be03aef81bd2fb36b755e4bd1bb00eec8a7d0d94ab8ba74f10d931a09b3",
     "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
     "Laces/docs/REVIEW.md": "32a28436594f8f9ef75dbd5e76380fe5315073d3ccc11112340dc8192b58f18a",
     "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
+    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a",
+    "Laces/SKATEBOARD.md": "4fe5e345eb9c3bafe328b320046238d0222103d3c342f8a61cccdc900f03045f"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "8737a10f601a5a79afcbf0e021b11eb900b5195c685cbb7b76227f60a5767ee4",
-    "Laces/Mac/editor.js": "82febf91916b12a1e66985f4e84f3e70dfccfb585b8b868a0e626c71b8f2c2d4",
-    "Laces/Character Parts.html": "e26b146e0a2312ca1d3532804e271d4558263a3ada5b29b7b7fa5248eecdda94",
-    "Laces/Mac/build.sh": "d6bb92a9dd5b6be683cb893041182d245d91a6b4ee80b5c2a86cd2c324edcfb0"
+    "Laces/Mac/runtime.js": "c3b0ae3582a3745a48a2ff18314dda95bbeb899c70c7b2e7f4c912a89a2c4d2a",
+    "Laces/Mac/editor.js": "3bd6d2c3ed93dcebf3595e17f84c883644a1f80eab849a26e36bccfc4177e7d3",
+    "Laces/Character Parts.html": "70fa0d26d971eab62e164c2f92fced91e792f6a797ea673a4968d4415c973c8e",
+    "Laces/Mac/build.sh": "4e211701db66ac874efea9467a7def04fcc7fcdc0b9190e732ff3b87622175fd"
   }
 }

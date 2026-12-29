@@ -2789,11 +2789,17 @@ function streetModel3(T,id,opt={}){
      board(-23,169,z+s*3.5,27,2,1,ivory,0,.6)
     }
     rounded(23,154,46,36,60,4,4,ivory)
+    rounded(23,153,48,30,56,1,3,'#49372c')
+    anchor=new T.Group();anchor.name='Treehouse door'
+    anchor.position.set(8,125,49);anchor.userData.hinge=-1;group.add(anchor)
     rounded(23,153,49,30,56,3,3,teal)
     oval(23,163,51,10,10,1,sun)
     for(const x of [20,26])oval(x,165,52.3,.85,1.6,.7,ink,0)
     stroke([[18,162,52.5],[20,159,52.5],[24,158,52.5],[27,160,52.5],[28,162,52.5]],1.2)
     oval(33,147,52,2.3,2.3,2,sun)
+    for(const x of [11,18,26,34])board(x,137,50.6,.62,13,.4,'#3b635b',0,0)
+    patchBoard(20,130,51.8,23,3.6,.045,oldPaint)
+    anchor=null
     // An attic light set into the gable and a patched pennant.
     for(const s of [-1,1]){
      const z=5+s*40.5
@@ -2803,8 +2809,6 @@ function streetModel3(T,id,opt={}){
      board(-5,197,z+s*2,28,2.6,4,cedar,0,.55)
      stroke([[-33,172,5+s*46],[-28,178,5+s*46]],.75,ivory)
     }
-    for(const x of [11,18,26,34])board(x,137,50.6,.62,13,.4,'#3b635b',0,0)
-    patchBoard(20,130,51.8,23,3.6,.045,oldPaint)
     for(const x of [-65,-32,9,57])for(const y of [134,147])
      board(x,y,66.25,1.35,1.35,.8,walnut,0,0)
     // The sun catches the worn top edges. Dark fasteners stay at the joints.

@@ -40,34 +40,51 @@
   mesh.position.set(x,y,z);mesh.rotation.x=rx;parent.add(mesh)
   return mesh
  }
- const lobby=landmarkPoses.get('arcade')
- const entry={room:'arcade',mesh:new T.Mesh(new T.PlaneGeometry(3,2.8),new T.MeshBasicMaterial({side:T.DoubleSide}))}
- function entrance(){
-  if(!lobby||lobby.deleted||lobby.editHidden||INTERIOR.on||INTERIOR.busy||!P.grounded||
-     state!=='play'||talk!==null||INTRO.stage!=='done'||!P2.coinsOn||P2.running||P2.deliveryOn()||
-     MISSIONS.active||WARDROBE.ride||WARDROBE.sheet||LEND.active()||BLOOM.active()||globalThis.SKATE_LESSONS?.active())return false
-  const yaw=(lobby.editAngle||0)*pi/180,nx=Math.sin(yaw),nz=Math.cos(yaw),k=lobby.editScale||1
-  const x=lobby.x+(-2.2*nz+4*nx)*k,z=lobby.z+(4*nz+2.2*nx)*k
-  if(Math.hypot(P.x-x,P.z-z)>3.2*k){if(INTERIOR.cool===entry)INTERIOR.cool=null;return false}
-  Object.assign(entry,{x,z,nx,nz,yaw,y:surfaceY(x,z),hw:1.375*k,depth:1.36*k+.3})
-  const on=doorState(entry).on
-  if(!on&&INTERIOR.cool===entry)INTERIOR.cool=null
-  return on
+ // Door, playtest start and return all use the live, editable parcel.
+ const entries=new Map()
+ function venue(room,center,half,height){
+  const lobby=landmarkPoses.get(room)
+  if(!lobby)return
+  const mesh=new T.Mesh(new T.PlaneGeometry(2*half,height),new T.MeshBasicMaterial({side:T.DoubleSide}))
+  const entry={room,mesh}
+  function locate(){
+   if(lobby.deleted||lobby.editHidden)return null
+   const yaw=(lobby.editAngle||0)*pi/180,nx=Math.sin(yaw),nz=Math.cos(yaw),k=lobby.editScale||1
+   const x=lobby.x+(center*nz+4*nx)*k,z=lobby.z+(4*nz-center*nx)*k
+   return Object.assign(entry,{x,z,nx,nz,k,yaw,hw:half*k,depth:1.36*k+.3})
+  }
+  entries.set(room,locate)
+  function landing(){
+   if(!locate()||Math.hypot(P.x-entry.x,P.z-entry.z)>3.2*entry.k)return false
+   entry.y=surfaceY(entry.x,entry.z)
+   return doorState(entry).on&&INTRO.stage==='done'&&P2.canVisitShop()
+  }
+  function visit(){
+   const {x,z,nx,nz,yaw}=entry,back=CAM_BACK+.4
+   enterRoom(room,{x:x+nx*back,z:z+nz*back,yaw:yaw+pi,door:entry})
+   lobby.entering=INTERIOR.busy
+  }
+  MH.onStep(dt=>{
+   if(!INTERIOR.busy||INTERIOR.on)lobby.entering=false
+   const on=landing()
+   if(INTERIOR.cool===entry&&!INTERIOR.busy&&(!on||!inp.F&&!inp.B))INTERIOR.cool=null
+   if(streetDoor(lobby,on&&INTERIOR.cool!==entry,dt)&&forwardStride>0&&Math.cos(P.yaw-entry.yaw)>.6&&
+      (P.x-entry.x)*entry.nx+(P.z-entry.z)*entry.nz<=SHOE_CLEARANCE+.22)visit()
+  })
+  MH.onTap(ray=>{
+   if(!landing()||INTERIOR.cool===entry)return false
+   const {x,y,z,k,yaw}=entry
+   mesh.position.set(x,y+height*k/2,z);mesh.rotation.y=yaw;mesh.scale.setScalar(k);mesh.updateMatrixWorld()
+   if(!ray.intersectObject(mesh).length)return false
+   visit();return true
+  })
  }
- function visit(){
-  const {x,z,nx,nz,yaw}=entry
-  enterRoom('arcade',{x:x+nx*1.05,z:z+nz*1.05,yaw,door:entry})
+ venue('arcade',-2.2,1.375,2.8)
+ venue('cinema',0,52*10/242,95*10/242)
+ globalThis.venueApproach=key=>{
+  const d=entries.get(key)?.()
+  return d?{x:d.x+d.nx*2.6*d.k,z:d.z+d.nz*2.6*d.k,yaw:d.yaw}:null
  }
- MH.onStep(()=>{
-  if(entrance()&&INTERIOR.cool!==entry&&inp.F&&Math.cos(P.yaw-entry.yaw)>.5)visit()
- })
- MH.onTap(ray=>{
-  if(!entrance())return false
-  const k=lobby.editScale||1,m=entry.mesh
-  m.position.set(entry.x,entry.y+1.4*k,entry.z);m.rotation.y=entry.yaw;m.scale.setScalar(k);m.updateMatrixWorld()
-  if(!ray.intersectObject(m).length)return false
-  visit();return true
- })
  function controls(box,disk,add,y,z){
   box(0,y,z,.98,.13,.33,ink)
   box(0,y+.052,z,.94,.045,.31,'#667183')

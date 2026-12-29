@@ -94,15 +94,20 @@ globalThis.arcadePlay=(()=>{
       machine=game=null;
     }
   }
-  ui.querySelector('.leave').onclick=()=>{leaving=true};
+  function leaveMachine(){
+    if(!machine||leaving)return;
+    leaving=true;
+    game.saveBest?.();
+  }
+  ui.querySelector('.leave').onclick=leaveMachine;
   ui.addEventListener('pointerdown',e=>{
     e.stopPropagation();
-    if(!e.target.closest('button')&&blend===1&&!leaving)game.tap();
+    if(machine&&!e.target.closest('button')&&blend===1&&!leaving)game.tap();
   });
   addEventListener('keydown',e=>{
     if(!machine||e.key==='Tab')return;
     e.preventDefault();e.stopImmediatePropagation();
-    if(e.key==='Escape')leaving=true;
+    if(e.key==='Escape')leaveMachine();
     if(!e.repeat&&blend===1&&!leaving&&(e.key===' '||e.key==='Enter'))game.tap();
   },true);
   const control=new THREE.Vector3(),projected=new THREE.Vector3();

@@ -15,9 +15,10 @@ const STORY=(()=>{
   // Take the parcel after world edits, and use the delivery street numbers.
   S.locate=lot=>{
     if(!lot||lot.fc?.shop!=='sole')return false;
-    const {nx,nz,x,z,w,d}=lot,depth=(nz?d:w)/2,unit=(nz?w:d)/242;
+    const {nx,nz,x,z,w,d}=lot,depth=(lot.dep??(nz?d:w))/2,unit=(lot.fw??(nz?w:d))/242;
     const fx=x+nx*depth,fz=z+nz*depth;
-    S.shop={x:fx+.65*nx,z:fz+.65*nz,fx,fz,nx,nz,half:31*unit};
+    if(S.shop?.lot!==lot)(lot.moveArt??=[]).push(()=>S.locate(lot));
+    S.shop={lot,x:fx+.65*nx,z:fz+.65*nz,fx,fz,nx,nz,half:31*unit};
     // Match the delivery addresses, using the appropriate side of the street.
     const nearest=(lines,v)=>lines.reduce((best,n,i)=>Math.abs(n-v)<Math.abs(lines[best]-v)?i:best,0);
     if(nz){
@@ -360,19 +361,29 @@ const STORY=(()=>{
     return {x:fx+nx*distance+nz*side,z:fz+nz*distance-nx*side,yaw:Math.atan2(-nx,-nz)}
   }
   let dirtyNotice=false;
-  function tryDoor(){
-    const {fx,fz,nx,nz,half}=S.shop,dx=P.x-fx,dz=P.z-fz;
+  function tryDoor(dt){
+    const {lot,fx,fz,nx,nz,half}=S.shop,dx=P.x-fx,dz=P.z-fz;
     const depth=dx*nx+dz*nz,across=dx*nz-dz*nx;
-    if(depth<0||depth>.9||Math.abs(across)>half){dirtyNotice=false;return}
-    if(!inp.F||!P.grounded||(Math.sin(P.yaw)*nx+Math.cos(P.yaw)*nz)<=.5||!P2.canBrowseStreet())return;
-    if(globalThis.WEATHER?.dirty()){
+    if(!INTERIOR.busy||INTERIOR.on)lot.entering=false;
+    if(INTERIOR.cool===lot&&!INTERIOR.busy&&(!inp.F&&!inp.B||depth>3))INTERIOR.cool=null;
+    const near=depth>=0&&depth<1.6&&Math.abs(across)<half+.14&&!lot.editHidden&&
+      !INTERIOR.on&&INTERIOR.cool!==lot&&P.grounded&&discovered()&&available()&&P2.canBrowseStreet();
+    const dirty=near&&globalThis.WEATHER?.dirty();
+    const open=streetDoor(lot,near&&!dirty,dt);
+    if(!near||Math.abs(across)>half){dirtyNotice=false;return}
+    if(forwardStride<=0||(Math.sin(P.yaw)*nx+Math.cos(P.yaw)*nz)<=.6)return;
+    if(dirty&&depth<.9){
       if(!dirtyNotice)MH.toast('Muddy soles! Jump in a puddle to wash up first.');
       dirtyNotice=true;return
     }
-    enterRoom('sole',outside())
+    if(open&&depth<=SHOE_CLEARANCE+.22){
+      enterRoom('sole',{...outside(),door:lot});
+      lot.entering=INTERIOR.busy;
+    }
   }
-  MISSIONS.stepHooks.push(()=>{
+  MISSIONS.stepHooks.push(dt=>{
     if(!S.shop)return;
+    tryDoor(dt);
     if(S.step==='locked'&&DAY.started&&DAY.day>=2&&P2.coinsOn)progress('tag');
     const R=INTERIOR.room;
     if(inside('treehouse')&&R?.tag?.visible)R.shine(performance.now()/1000);
@@ -384,7 +395,7 @@ const STORY=(()=>{
         progress('open');present('memory','A familiar fitting');
         cancelMemory=globalThis.playSoleMemory(content,dismiss);
       }else if(S.step==='open')which=nearest(R)
-    }else if(!INTERIOR.on&&discovered()&&available())tryDoor();
+    }
     prompt.hidden=!which;
     if(which&&prompt.dataset.station!==which){
       prompt.dataset.station=which;

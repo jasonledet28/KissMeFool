@@ -49,8 +49,6 @@ globalThis.ART_LINE=(()=>{
   const [x,z]=local()
   if(available()&&I.room.trainT>=4&&I.room.trainT<=9&&Math.hypot(x-3.45,z+3)<2.65)
    return {key:'museumTrain',obj:I.room.museumSign,off:-.82,onSelect(){if(cue()?.key==='museumTrain')visit(plaza)}}
-  if(here(plaza)&&z< -4.2&&Math.abs(x)<1.65)
-   return {key:'museumDoor',obj:I.room.entry,off:.22,onSelect:()=>visit(hall)}
  }
  const label=(g,text,x,y,size,color,width)=>{
   g.font='900 '+size+'px Nunito,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(text,x,y,width)
@@ -76,7 +74,10 @@ globalThis.ART_LINE=(()=>{
   }
   if(here(plaza)&&!I.busy&&P.grounded){
    const [x,z]=local()
-   if(z< -6.48&&Math.abs(x)<1.17)visit(hall)
+   if(z< -6.48&&Math.abs(x)<1.17&&forwardStride>0&&Math.cos(P.yaw)>.5&&I.room.portal.ajar>=.75){
+    I.room.portal.entering=true
+    visit(hall)
+   }
   }
  })
  function pavement({g,W,H,rr}){

@@ -43,6 +43,30 @@ room.group.visible=true
 INTERIOR.scene.updateMatrixWorld(true)
 assert.deepEqual(Array.from(room.machines,m=>m.name),
  ['MAC-MAN','OTHER SIDE','TONY PIGEON SKATE','MOON HOP','LUCKY CLAW','Prize Claw'])
+// Use the shared callout's own state transitions, including moving between
+// two cabinets without a frame outside interaction range.
+assert(html.includes('<svg class="arcadeStick"')&&html.includes('#bubble.arcadeCue .chatDots{visibility:hidden}'))
+const cueStart=html.indexOf("const board=bubbleTarget?.key==='skateboard'")
+const cueEnd=html.indexOf('if(talk===null&&bubbleTarget)',cueStart)
+const classes=new Set(),attrs={},bubble={
+ classList:{toggle:(key,on)=>on?classes.add(key):classes.delete(key)},
+ setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k]
+}
+const display=vm.runInNewContext(`let sleepCue=false,boardCue=false,arcadeCue='';
+ (bubbleTarget,rest=false)=>{${html.slice(cueStart,cueEnd)}}`,
+ {bubbleEl:bubble,document,SHOE_IMG:['shoe'],PS:{idleFrame:0}})
+for(const obj of room.machines){
+ display({key:'arcadePlay',obj})
+ assert(classes.has('arcadeCue')&&attrs.role==='button'&&bubble.tabIndex===0)
+ assert.equal(attrs['aria-label'],'Play '+obj.name)
+}
+display({key:'skateboard',rideName:'skateboard'})
+assert.deepEqual([...classes],['boardCue']);assert.equal(attrs['aria-label'],'Ride skateboard')
+display(null,true)
+assert.deepEqual([...classes],['sleep']);assert.equal(attrs['aria-label'],'Sleep in shoebox')
+display({key:'arcadePlay',obj:room.machines[1]})
+display({key:0})
+assert.equal(classes.size,0);assert.deepEqual(attrs,{})
 for(let i=0;i<5;i++){
  const c=canvas(),isPin=i>=3
  c.width=isPin?360:320;c.height=isPin?600:232
@@ -53,6 +77,7 @@ assert.equal(records.size,0,'Attract mode must never save a score')
 const tap=()=>events.pointerdown({stopPropagation:noop,target:{closest:()=>null}})
 const key=key=>events.keydown({key,preventDefault:noop,stopImmediatePropagation:noop})
 function frames(n){for(let f=0;f<n&&play.active;f++)play.frame(1/60)}
+const cabinetKey=i=>'arcade.best.'+room.machines[i].name.toLowerCase().replaceAll(' ','-')
 function cabinet(i,c){
  // Reverse under the feed chute, hop across five lanes, or clear a garbage bag.
  const times=[[70],[0,12,24,36,48,60,121,133],[86]][i]
@@ -65,9 +90,30 @@ function cabinet(i,c){
  assert(c.text.includes('GAME OVER'),room.machines[i].name)
  const score=Number(c.text.find(t=>t.startsWith('SCORE ')).split(/\s+/)[1])
  assert(score>=(i===1?11:1),'No score for '+room.machines[i].name)
- assert.equal(records.get('arcade.best.'+room.machines[i].name.toLowerCase().replaceAll(' ','-')),score)
+ assert.equal(records.get(cabinetKey(i)),score)
  key('Enter');frames(1)
  assert(!c.text.includes('GAME OVER')&&c.text.some(t=>/^SCORE\s+0$/.test(t)))
+}
+function revisit(i,c){
+ const best=records.get(cabinetKey(i))
+ assert(c.text.includes('TAP TO START')&&c.text.includes('BEST  '+best))
+ tap()
+ if(i===0){
+  frames(65);key('Enter');frames(28)
+  assert(c.text.includes('+2')&&c.text.includes('SCORE  2'),'Direct bite')
+ }else if(i===1){
+  assert(c.text.includes('GO'))
+  for(let step=0;step<6;step++){tap();frames(12)}
+  assert(c.text.includes('ACROSS!  +5'))
+  frames(49);assert(c.text.includes('WAIT'),'Second crossing has oncoming traffic')
+  frames(72);assert(c.text.includes('GO'),'Signal changes back when traffic clears')
+  key(' ');frames(5)
+ }else{
+  frames(86);tap();frames(86);key(' ');frames(26)
+  assert(c.text.includes('+2')&&c.text.includes('SCORE  3'),'Airborne pickup')
+ }
+ assert(!c.text.includes('GAME OVER'))
+ return Math.max(best,[2,11,3][i])
 }
 function pinball(i,c){
  for(let b=0;b<3;b++){
@@ -99,6 +145,7 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
  cam.position.copy(pos).add(new THREE.Vector3(Math.sin(dir)*1.95,.84,Math.cos(dir)*1.95))
  cam.rotation.set(-.16,dir,0,'YXZ');cam.updateMatrixWorld();room.cutaway()
  const before=cam.clone(),cue=room.guestCue()
+ let bank
  assert.equal(cue?.obj.name,m.name)
  cue.onSelect();frames(25)
  assert(play.active&&!ui.hidden&&!shoeRoot.visible&&(screen||claw).playing)
@@ -111,13 +158,20 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
   if(aspect>2){
    if(i<3)cabinet(i,map.image)
    else pinball(i-3,map.image)
-  }
+  }else if(i<3)bank=revisit(i,map.image)
  }else if(aspect>2)prizes(claw)
  if(aspect>2)key('Escape');else leave.onclick()
  frames(22)
  assert(!play.active&&ui.hidden&&shoeRoot.visible&&!(screen||claw).playing)
  assert(cam.position.equals(before.position)&&cam.quaternion.angleTo(before.quaternion)<1e-6&&cam.fov===before.fov)
  assert(P.x===pos.x&&P.z===pos.z)
+ if(bank!==undefined){
+  assert.equal(records.get(cabinetKey(i)),bank,'Keep the best when leaving during a round')
+  room.guestCue().onSelect();frames(25)
+  assert(screen.map.image.text.includes('BEST  '+bank)&&screen.map.image.text.includes('TAP TO START'))
+  key('Escape');frames(22)
+  assert(!play.active&&ui.hidden&&shoeRoot.visible&&!screen.playing)
+ }
 }
 assert.equal(records.size,5)
 console.log('Arcade OK · three games, two pinball tables, prize claw, high scores, replay and camera return')

@@ -22,10 +22,13 @@ globalThis.cabinetGame=(index,canvas)=>{
  function stamp(x,y,s,art,t=0,direction=1){
   g.save();g.translate(x,y);g.scale(direction*s,s);art(t);g.restore()
  }
+ function saveBest(){
+  if(score>best){best=score;MH.save(record,best)}
+ }
  function end(){
   if(phase!=='play')return
   phase='over'
-  if(score>best){best=score;MH.save(record,best)}
+  saveBest()
  }
  // A ribbed elbow noodle with two open ends rolls back and forth under the chute.
  function noodle(t){
@@ -53,7 +56,7 @@ globalThis.cabinetGame=(index,canvas)=>{
   dot(x,y,9,ink);dot(x,y,7.4,c);dot(x-2.5,y-2.7,2.1,cream)
  }
  function mac(){
-  let x=62,dir=1,misses=0,next=0,n=0,pop=0,flash=0
+  let x=62,dir=1,misses=0,next=0,n=0,pop=0,flash=0,caught=0,bite=0,biteX=0
   const balls=[],colors=[mint,red,gold,blue],bin=[161,257,112,53,204,84,238,147,61,265]
   function draw(t,attract){
    rect(0,0,320,232,'#2d3961')
@@ -75,30 +78,31 @@ globalThis.cabinetGame=(index,canvas)=>{
     if(flash>0)rect(0,195,320,6,red)
    }
    const px=attract?160+98*sin(t*2.35):x
-   if(pop>0)text('+1',px,145-43*(.4-pop),16,gold)
+   if(!attract&&pop>0)text('+'+bite,biteX,137-48*(.4-pop),17,bite===2?gold:cream)
    stamp(px,173,1.14+pop*.28,noodle,t,attract?(cos(t*2.35)>0?1:-1):dir)
-   if(!attract){
-    for(let j=0;j<3;j++){
-     dot(137+23*j,30,7,ink)
-     dot(137+23*j,30,5,j<3-misses?red:'#544969')
-    }
-   }
   }
   return {
-   icon:noodle,hint:'TAP TO TURN    •    CATCH THE BALLS',goal:'Catch the balls. Three misses and you’re out!',
+   icon:noodle,hint:'TAP TO TURN    •    3 MISSES AND OUT',goal:'Catch balls. A direct bite earns 2!',
+   hud(){
+    for(let j=0;j<3;j++)dot(141+19*j,10,5,j<3-misses?red:'#544969')
+   },
    tap(){dir=-dir},
    step(dt){
-    x+=dir*(143+min(60,score*3))*dt
+    x+=dir*(143+min(60,caught*3))*dt
     if(x<23||x>297){x=min(297,max(23,x));dir=-dir}
     pop=max(0,pop-dt);flash=max(0,flash-dt);next-=dt
     if(next<=0){
-     const v=78+min(56,score*2)
+     const v=78+min(56,caught*2)
      balls.push({x:bin[n%bin.length],y:36,v,color:colors[n%4]})
-     n++;next=1.52-min(.48,.021*score)
+     n++;next=1.52-min(.48,.021*caught)
     }
     for(let i=balls.length-1;i>=0;i--){
      const b=balls[i];b.y+=b.v*dt
-     if(b.y>=149&&b.y<=183&&abs(b.x-x)<25){balls.splice(i,1);score++;pop=.4}
+     // The upright opening sits ten pixels behind Mac's center, on either turn.
+     const direct=b.y>=149&&b.y<=159&&abs(b.x-(x-dir*10))<=9
+     if(direct||(b.y>=159&&b.y<=183&&abs(b.x-x)<25)){
+      balls.splice(i,1);caught++;bite=direct?2:1;biteX=b.x;score+=bite;pop=.4
+     }
      else if(b.y>192){
       balls.splice(i,1);flash=.24
       if(++misses===3)end()
@@ -126,8 +130,9 @@ globalThis.cabinetGame=(index,canvas)=>{
   let row=0,wave=0,hop=0,waiting=0,queued=false,traffic=0
   // Lane centers are separated by 25 pixels. Each row has its own tempo.
   const lanes=[[-56,41,267,gold],[77,180,221,red],[-66,95,213,blue],[59,18,246,mint],[-96,206,288,'#cb7baa']]
-  const laneY=i=>189-25*i
-  const demoPeriod=4.4
+  const demoPeriod=4.4,hopTime=.17,pace=()=>1+min(.6,wave*.09)
+  const carRadius=26,laneRadius=12,laneSpacing=25
+  const laneY=i=>189-laneSpacing*i
   function cars(t,visit,attract=false){
    for(const [i,[v,start,gap,c]] of lanes.entries()){
     // In attract mode each car completes whole laps and leaves a gap for
@@ -137,6 +142,22 @@ globalThis.cabinetGame=(index,canvas)=>{
     const pos=(offset%gap+gap)%gap
     for(let x=pos-gap;x<347;x+=gap)if(x>-27)visit(x,laneY(i+1),c,Math.sign(v),i)
    }
+  }
+  // Predict the car positions during the part of a hop spent in each lane.
+  // The light is advice only. A tap always moves the shoes.
+  function clearHop(){
+   let clear=true
+   cars(traffic,(x,y,c,dir,i)=>{
+    const lane=i+1
+    if(lane!==row&&lane!==row+1)return
+    const speed=lanes[i][0]*pace()
+    // Leave 300ms after landing to plan the next move.
+    const exit=hopTime*laneRadius/laneSpacing
+    const a=x+speed*(lane===row?0:hopTime-exit)
+    const b=x+speed*(lane===row?exit:hopTime+.3)
+    if(min(a,b)<160+carRadius&&max(a,b)>160-carRadius)clear=false
+   })
+   return clear
   }
   function auto(x,y,c,dir,i){
    g.save();g.translate(x,y);g.scale(dir,1)
@@ -165,7 +186,7 @@ globalThis.cabinetGame=(index,canvas)=>{
    cars(attract?t:traffic,auto,attract)
    const cycle=min(6,max(0,(t%demoPeriod-.33)/.56))
    const step=attract?Math.floor(cycle):row
-   const advance=attract?min(1,(cycle-step)*.56/.17):hop>0?1-hop/.17:0
+   const advance=attract?min(1,(cycle-step)*.56/hopTime):hop>0?1-hop/hopTime:0
    const y=laneY(step+advance)
    g.save();g.translate(160,y)
    dot(0,0,13,night);dot(0,0,11,mint)
@@ -174,14 +195,19 @@ globalThis.cabinetGame=(index,canvas)=>{
    if(waiting>0)text('ACROSS!  +5',160,111,23,gold)
   }
   return {
-   icon:shoes,hint:'TAP TO HOP    •    DODGE TRAFFIC',goal:'One tap per lane. Reach the far sidewalk!',
+   icon:shoes,hint:'TAP TO HOP    •    DODGE TRAFFIC',goal:'Hop on green. Reach the far sidewalk!',
+   hud(){
+    if(waiting>0||hop>0)return
+    const go=clearHop()
+    rect(134,2,52,16,go?mint:red);text(go?'GO':'WAIT',160,11,13,ink)
+   },
    tap(){
     if(waiting>0)return
     if(hop>0)queued=true
-    else hop=.17
+    else hop=hopTime
    },
    step(dt){
-    traffic+=dt*(1+min(.6,wave*.09))
+    traffic+=dt*pace()
     if(waiting>0){
      waiting-=dt
      if(waiting<=0){row=0;wave++}
@@ -192,12 +218,12 @@ globalThis.cabinetGame=(index,canvas)=>{
      if(!hop){
       row++;score++
       if(row===6){score+=5;waiting=.72;queued=false;return}
-      if(queued){hop=.17;queued=false}
+      if(queued){hop=hopTime;queued=false}
      }
     }
-    const y=laneY(row+(hop>0?1-hop/.17:0))
+    const y=laneY(row+(hop>0?1-hop/hopTime:0))
     cars(traffic,(x,cy)=>{
-     if(abs(x-160)<26&&abs(cy-y)<12)end()
+     if(abs(x-160)<carRadius&&abs(cy-y)<laneRadius)end()
     })
    },draw
   }
@@ -224,13 +250,19 @@ globalThis.cabinetGame=(index,canvas)=>{
   g.fillStyle=red;g.fill();line([[-4,-15],[10,-15]],2,ink)
  }
  function skate(){
-  let track=0,jump=0,last=-1,queued=false
+  let track=0,jump=0,last=-1,queued=false,cleared=0,bonus=0
   const trash=[]
   function spawn(x){
    const n=++last
-   trash.push({x,bin:n%3!==0,scored:false})
+   trash.push({x,bin:n%3!==0,token:n%2===1,scored:false})
   }
   spawn(343)
+  function token(x,t){
+   const y=57+2*sin(t*6)
+   dot(x,y,12,ink);dot(x,y,10,gold)
+   for(const s of [-1,1])dot(x+3*s,y-3,1.6,ink)
+   line([[x-5,y+2],[x-3,y+5],[x,y+6],[x+3,y+5],[x+5,y+2]],2)
+  }
   function drawTrash(x,bin){
    g.save();g.translate(x,185)
    if(bin){
@@ -266,26 +298,36 @@ globalThis.cabinetGame=(index,canvas)=>{
    rect(0,182,320,4,ink);rect(0,186,320,26,navy)
    for(let x=-(dist%64);x<320;x+=64)rect(x,200,36,3,gold)
    if(attract){
-    for(let i=0;i<2;i++)drawTrash(352-((dist+192*i)%384),!!i)
-   }else for(const ob of trash)drawTrash(ob.x,ob.bin)
+    for(let i=0;i<2;i++){
+     const x=352-((dist+192*i)%384)
+     drawTrash(x,!!i);if(i)token(x,t)
+    }
+   }else{
+    for(const ob of trash){drawTrash(ob.x,ob.bin);if(ob.token)token(ob.x,t)}
+    if(bonus>0)text('+2',72,37+bonus*40,17,night)
+   }
    const lift=attract?min(1,max(0,.5-((dist+8)%192-96)/118)):jump
    const f=4*lift*(1-lift)
+   if(f>0)line([[54+9*f,181],[90-9*f,181]],4,'#a97f64')
    g.save();g.translate(72,160-74*f);g.rotate(-.34*f*(2*lift-1))
    stamp(0,0,1.12,pigeon,t)
    g.restore()
   }
   return {
-   icon:pigeon,hint:'TAP TO OLLIE    •    CLEAR THE TRASH',goal:'Jump the cans and bags. Keep rolling!',
+   icon:pigeon,hint:'TAP TO OLLIE    •    CLEAR THE TRASH',goal:'Jump the trash. Grab a smiley for +2!',
    tap(){if(!jump)jump=1;else if(jump<.19)queued=true},
    step(dt){
-    const dx=(147+min(90,score*4.3))*dt
-    track+=dx
+    const dx=(147+min(90,cleared*4.3))*dt
+    track+=dx;bonus=max(0,bonus-dt)
     jump=max(0,jump-dt/.86)
     if(!jump&&queued){jump=1;queued=false}
     for(const ob of trash){
      ob.x-=dx
      if(abs(ob.x-72)<25&&74*4*jump*(1-jump)<(ob.bin?33:24)){end();return}
-     if(ob.x<42&&!ob.scored){ob.scored=true;score++}
+     if(ob.token&&abs(ob.x-72)<12&&4*jump*(1-jump)>.88){
+      ob.token=false;score+=2;bonus=.4
+     }
+     if(ob.x<42&&!ob.scored){ob.scored=true;score++;cleared++}
     }
     if(trash[0].x<-27)trash.shift()
     // Keep spacing in world distance, including any travel past the spawn line.
@@ -299,6 +341,7 @@ globalThis.cabinetGame=(index,canvas)=>{
   game.draw(time,false)
   rect(0,0,320,20,night);rect(0,211,320,21,night)
   text('SCORE  '+score,66,11,15,cream,116);text('BEST  '+best,254,11,15,gold,116)
+  if(phase==='play')game.hud?.()
   text(game.hint,160,222,14,accent,304)
   if(phase!=='play'){
    const ready=phase==='ready'
@@ -311,7 +354,7 @@ globalThis.cabinetGame=(index,canvas)=>{
  }
  reset();paint()
  return {
-  title,
+  title,saveBest,
   icon(ctx,x,y,scale){
    const sprite=document.createElement('canvas')
    sprite.width=sprite.height=180

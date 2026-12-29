@@ -1007,7 +1007,12 @@ window.runLab=async data=>{
   begin()
  }else{
   const preview=data.surfaceTest
-  const start=preview==='grass'?{x:TREEHOUSE.pit[0]+5,z:TREEHOUSE.pit[1]}:preview&&preview!=='water'?{...START}:data.mode==='water'?{x:PIER.x,z:PIER.z0+5}:data.start
+  // Use the live storefront, including World Editor moves, turns and scale.
+  const shop=data.mode==='soda209'&&Array.from(editableObjects.values()).find(r=>
+   (r.modelId||r.o.artId)==='soda209'&&!r.hidden&&!r.o.deleted)
+  const venue=data.mode==='cinema'||data.mode==='arcade'
+  const approach=venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
+  const start=approach?{x:approach.x,z:approach.z}:preview==='grass'?{x:TREEHOUSE.pit[0]+5,z:TREEHOUSE.pit[1]}:preview&&preview!=='water'?{...START}:data.mode==='water'?{x:PIER.x,z:PIER.z0+5}:data.start
   const subject=readers[data.readerPreview]
   if(subject){
    const {x,z}=subject.col
@@ -1037,6 +1042,9 @@ window.runLab=async data=>{
   if(data.activity)INTRO.pauseForTest()
   else INTRO.skip()
   P.y=surfaceY(P.x,P.z)+BALL_R
+  if(approach)P.yaw=approach.yaw
+  else if(venue)MH.toast('This entrance is missing from the scene.')
+  else if(data.mode==='soda209')MH.toast('209 Soda Station is missing from this scene.')
   if(data.mode==='water')P.yaw=Math.PI
   if(preview==='grass')P.yaw=Math.PI/2
   if(preview==='puddle'){
@@ -1051,6 +1059,8 @@ window.runLab=async data=>{
  const first=actors.slice().sort((a,b)=>distance(a)-distance(b))[0]
  if(data.focus)P.yaw=Math.atan2(P.x-data.focus.x,P.z-data.focus.z)
  else if(!data.surfaceTest&&data.mode==='scene'&&first&&distance(first)<12)P.yaw=Math.atan2(P.x-first.x,P.z-first.z)
+ // Start at the same rail as the five-air mission, without a score limit.
+ if(data.mode==='tricks')RIDE_API.startSkatepark()
  if(data.activity)launchActivity(data.activity)
  if(typeof debugLabel!=='undefined')debugLabel.style.display='none'
  if(data.streetPreview){lookPitch=-REST_PITCH+.045;return null}

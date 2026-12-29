@@ -770,7 +770,7 @@ globalThis.LEND=(()=>{
    test.inside=false;test.pos=[P.x,P.z];test.yaw=P.yaw
    requested=jo;missionStart(id)
   }
-  clock+=dt;pondDogs();season.update();season.visitFrame()
+  clock+=dt;pondDogs();season.update();season.visitFrame(dt)
   if(feedback>0&&(feedback-=dt)<=0)hush()
   if(departing){
    if(INTERIOR.on||(clock>departing.until&&!streetInView(departing.x,departing.z)))departing=null

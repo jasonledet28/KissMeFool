@@ -1,10 +1,15 @@
 // Storefront art is 242 units across, with the door centred at x=212 of 256.
 const galleries=lots.concat(EDGE_LOTS).filter(l=>l.fc?.shop==='gallery').map(l=>{
- const {nx,nz}=l,across=(nz?l.w:l.d)*84/242,depth=(nz?l.d:l.w)/2
- const x=l.x+nx*depth+nz*across,z=l.z+nz*depth-nx*across
  const obj=new THREE.Object3D()
- obj.position.set(x+nx*.08,surfaceY(x,z),z+nz*.08);scene.add(obj)
- const door={lot:l,x,z,nx,nz,obj,off:1.45,key:'artistGallery',icon:'gallery',yaw:Math.atan2(nx,nz)}
+ const door={lot:l,obj,off:1.45,key:'artistGallery',icon:'gallery'}
+ function locate(){
+  const {nx,nz}=l,unit=(l.fw??(nz?l.w:l.d))/242,depth=(l.dep??(nz?l.d:l.w))/2
+  const x=l.x+nx*depth+nz*84*unit,z=l.z+nz*depth-nx*84*unit
+  Object.assign(door,{x,z,nx,nz,yaw:Math.atan2(nx,nz),half:25*unit})
+  obj.position.set(x+nx*.08,surfaceY(x,z),z+nz*.08)
+ }
+ ;(l.moveArt??=[]).push(locate)
+ locate();scene.add(obj)
  door.onSelect=()=>{if(galleryCue()===door)visitShow(door)}
  return door
 })
@@ -14,14 +19,21 @@ function galleryCue(){
 }
 function visitShow(d){
  release()
- enterRoom('gallery',{x:d.x+d.nx*.92,z:d.z+d.nz*.92,yaw:d.yaw+Math.PI})
+ const back=CAM_BACK+.4
+ enterRoom('gallery',{x:d.x+d.nx*back,z:d.z+d.nz*back,yaw:d.yaw+Math.PI,door:d.lot})
+ d.lot.entering=INTERIOR.busy
 }
-MH.onStep(()=>{
- if(!inp.F||INTERIOR.on||!galleryUnlocked())return
- const d=galleryCue()
- if(!d||Math.cos(P.yaw-d.yaw)<.6)return
- const dx=P.x-d.x,dz=P.z-d.z
- if(dx*d.nx+dz*d.nz<.55&&Math.abs(dx*d.nz-dz*d.nx)<.62)visitShow(d)
+MH.onStep(dt=>{
+ const cue=galleryCue()
+ for(const d of galleries){
+  const {lot,nx,nz}=d,dx=P.x-d.x,dz=P.z-d.z
+  const depth=dx*nx+dz*nz,side=Math.abs(dx*nz-dz*nx)
+  if(!INTERIOR.busy||INTERIOR.on)lot.entering=false
+  if(INTERIOR.cool===lot&&!INTERIOR.busy&&(!inp.F&&!inp.B||depth>3))INTERIOR.cool=null
+  const ready=cue===d&&INTERIOR.cool!==lot&&depth<1.6&&side<d.half+.16
+  if(streetDoor(lot,ready,dt)&&forwardStride>0&&Math.cos(P.yaw-d.yaw)>.6&&
+     depth<=SHOE_CLEARANCE+.22&&side<d.half)visitShow(d)
+ }
 })
 function toGallery(){
  if(!free()||!galleries.length){MH.toast('Step outside and finish your activity first.');return}

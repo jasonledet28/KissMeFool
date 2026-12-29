@@ -88,6 +88,28 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   }
  }
  for(const {x,y,r,b,arch,stoneTrim,reveal} of openings)inset(x,y,r,b,5,true,arch,stoneTrim,reveal)
+ // Cut the existing art, including its handles, into independently hinged
+ // leaves. Texture coordinates stay in facade space for both hinge sides.
+ function shopDoor(x,top,r,b,depth,pair=false){
+  holes.push({x,y:top,r,b})
+  const w=r-x,mid=(x+r)/2,height=b-top,y=(top+b)/2,width=pair?w/2:w
+  for(const side of pair?[1,-1]:[1]){
+   const pivot=side===1?x:r
+   const slab=new T.BoxGeometry(width,height,2.4).translate(side*width/2,height/2,-1.2)
+   const {position,uv}=slab.attributes
+   for(let i=0;i<position.count;i++)uv.setXY(i,(pivot+position.getX(i))/256,1-(top+position.getY(i))/h)
+   const door=new T.Mesh(slab,new T.MeshBasicMaterial({map:tex(src)}))
+   door.name=streetKit.defs[id].name+' · shop door'
+   door.userData.hinge=side
+   door.position.set(pivot,top,-depth)
+   wall.add(door)
+  }
+  for(const edge of [x,r])box(edge,y,-32,1,height,64,ink,.36)
+  box(mid,top,-32,w,1,64,ink,.3)
+  box(mid,b,-32,w,1,64,umber,.3)
+  box(mid,y,-65,w+1,height,2,id==='gallery'?'#383a40':'#302621',0)
+  for(const z of [-13,-32,-51])box(mid,b-.6,z,w-1,.3,17,brown,0)
+ }
  const doorX=right?163:28
  const ground=h-166
  const trim=c[kit.shopTrim]||({electronics:c.denim,sole:sand,soda209:'#343936',unionMarket:'#ab493b',pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
@@ -124,30 +146,67 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   box(128,24.5,2,246,5,8,c.stone,.7)
  }else if(id==='sole'){
   const steel='#313337'
-  for(const [x,y,r,b,depth] of [[14,54,92,158,3],[97,53,159,164,10],[164,54,242,158,7]])
+  for(const [x,y,r,b,depth] of [[14,54,92,158,3],[97,53,159,70,10],[164,54,242,158,7]])
    inset(x,ground+y,r,ground+b,depth,false,false,paper,steel)
+  shopDoor(97,ground+70,159,ground+164,10,true)
+  for(let i=0;i<3;i++){
+   const y=ground+116-15*i
+   box(128,y,-62,57,2,4,umber,.45)
+   for(const x of [109,128,147])box(x,y-5,-62,16,8,4,i===1?clay:sand,.6)
+  }
   holes.push({x:4,y:ground,r:252,b:ground+48})
   panel(4,ground,252,ground+48,9)
   box(128,ground+24,3,246,46,10,steel,.9)
   for(const x of [53,203])box(x,ground+159,1,80,4,7,steel,.7)
-  for(const x of [124,133])box(x,ground+118,-6,3.2,17,5,c.yellow,.6)
  }else if(id==='soda209'){
-  for(const [x,y,r,b] of [[15,51,95,146],[99,50,153,164],[157,51,197,146],[201,34,244,163]])inset(x,ground+y,r,ground+b,6,false)
+  for(const [x,y,r,b] of [[15,51,95,146],[157,51,197,146],[201,34,244,163]])inset(x,ground+y,r,ground+b,6,false)
+  // Cut the original glass panel out of the facade. The pull on the right
+  // travels with it, while the string of bulbs stays under the steel hood.
+  const top=ground+50
+  shopDoor(99,top,153,top+114,6)
+  const lights=streetKit.doc(streetKit.g(streetKit.sodaLights(c),-10,-45),191,18,5)
+  const strand=new T.Mesh(new T.PlaneGeometry(191,18),new T.MeshBasicMaterial({map:tex(lights),alphaTest:.4,side:T.DoubleSide}))
+  strand.position.set(105.5,ground+54,1)
+  strand.scale.y=-1;wall.add(strand)
+  // A dark doorway with the shop's warm plank floor and stocked shelves
+  // beyond the swing. The full room still loads during the regular iris.
+  for(let j=0;j<3;j++){
+   const y=top+46+15*j
+   box(126,y+6,-62,53,2,4,umber,.45)
+   for(let i=0;i<6;i++){
+    const x=106+8*i
+    box(x,y,-62,6,10,3,[red,pine,yellow,clay][(i+j)%4],.6)
+    box(x,y,-60.3,5,2,.5,sand,0)
+   }
+  }
   holes.push({x:5,y:ground,r:251,b:ground+30})
   panel(5,ground,251,ground+30,7)
   box(128,ground+15,2,245,29,6,brown,1)
   box(102,ground+39,9,192,13,20,trim,1)
  }else if(shop){
   const left=['records','deli','studio'].includes(id),x=left?84:18,u=left?15:183
-  inset(u,ground+54,u+58,ground+164,9,false)
+  if(id==='gallery'){
+   shopDoor(u+4,ground+59,u+54,ground+164,9)
+   box(212,ground+103,-62,29,36,3,umber,.6)
+   box(212,ground+103,-60,23,30,1,sand,.6)
+   box(210,ground+106,-59,13,14,1,clay,.5)
+  }else inset(u,ground+54,u+58,ground+164,9,false)
   inset(x,ground+51,x+154,ground+(id==='unionMarket'?159:id==='firehouse'?164:142),7,id!=='firehouse',false,paper)
   holes.push({x:5,y:ground,r:251,b:ground+42})
   panel(5,ground,251,ground+42,7)
   box(128,ground+21,1.8,245,42,5,trim,1)
  }else{
-  inset(70,h-104,186,h-2,8,false)
-  if(id==='movies'){
+  if(id!=='movies')inset(70,h-104,186,h-2,8,false)
+  else{
    const y=h-166
+   // The handles, glass panes and kick plates live on the two leaves.
+   inset(70,y+62,186,y+67,8,false)
+   for(const edge of [70,180])inset(edge,y+67,edge+6,y+162,8,false)
+   inset(70,y+162,186,y+164,8,false)
+   shopDoor(76,y+67,180,y+162,8,true)
+   for(const x of [87,169])box(x,y+112,-62,19,89,3,'#773836',.5)
+   for(const x of [108,148])box(x,y+91,-62,5,10,2,'#edb959',.5)
+   box(128,y+161,-35,68,.6,50,'#9f3835',0)
    // Project the glazed cases just ahead of their bronze housings.
    for(const x of [14,188]){
     holes.push({x,y:y+71,r:x+54,b:y+154})

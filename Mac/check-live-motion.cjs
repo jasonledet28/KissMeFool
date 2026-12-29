@@ -217,6 +217,19 @@ for(const part of six){
  assert(Math.hypot(a-c,b-d)>1,part+' lost the Run edit')
  edited.reset()
  match(edited,2,'Walk',0,0)
+ if(part==='Broccoli · Ink'){
+  // A profile-specific mouth edit replaces the default edge fit in both renderers.
+  for(const [dir,view] of [[2,'side'],[6,'Left']]){
+   const lips=copy[view].find(l=>l.id==='mouth')
+   if(!lips)continue
+   ;(lips.poses??={}).Talk={...lips.poses.Talk,x:lips.x+(dir===2?-3:3)}
+   const speaking=api.liveActor(part,JSON.parse(JSON.stringify(api.packLiveRig(part))))
+   const frame=match(speaking,dir,'Talk',0,0)
+   assert.equal(frame.ls.find(l=>l.id==='mouth').x,lips.poses.Talk.x)
+   speaking.reset()
+   match(speaking,dir,'Idle',0,0)
+  }
+ }
  api.library.cast[part]=views
  assert.equal(JSON.stringify(views),before)
 }
@@ -226,7 +239,7 @@ console.log('Six live rigs matched Parts on '+sampled+' frames including the clo
 // the intended activity or lineup, leaving the user's actors and links intact.
 async function checkReplay(){
  const before=structuredClone(api.project)
- for(const mode of ['scene','wire','activity:bloom1','six']){
+ for(const mode of ['scene','wire','activity:bloom1','six','soda209','cinema','arcade','tricks']){
   let args=[mode]
   for(let i=0;i<2;i++){
    const {play,launch}=await api.launch(...args)
@@ -235,6 +248,7 @@ async function checkReplay(){
    assert.deepEqual(api.project,before)
    assert.deepEqual(Object.values(play.neighborhoodCast),six)
    assert.deepEqual(Object.keys(play.liveRigs),six)
+   if(['soda209','cinema','arcade','tricks'].includes(mode))assert.equal(play.mode,mode)
    if(mode==='six'){
     assert(play.lineup.six)
     assert.deepEqual(play.actors.map(a=>a.part),six)
@@ -246,6 +260,6 @@ async function checkReplay(){
    }
   }
  }
- console.log('Scene, opening, Mrs. Bloom and Meet the six launch and replay passed.')
+ console.log('Scene, opening, Mrs. Bloom, 209, cinema, arcade, skateboard tricks and Meet the six launch and replay passed.')
 }
 checkReplay().catch(e=>{console.error(e);process.exitCode=1})

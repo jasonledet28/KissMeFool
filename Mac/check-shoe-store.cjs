@@ -27,6 +27,8 @@ assert.equal(world.parcels.filter(l=>l.shop==='sole'&&!l.deleted).length,1)
 assert(Math.abs(world.arenaLot.x-lot.x)<lot.w/2&&world.arenaLot.z<world.SZ[0]&&world.SZ[0]<lot.z,
  'The arena and store entrances should face each other across Carroll Street')
 const code=[
+ section('Game/neighborhood.html','function streetDoor(','\n}'),
+ section('Game/neighborhood.html','const SHOE_CLEARANCE=', ';'),
  section('Game/neighborhood.html','function drawMapMark(mk,','\n}'),
  'function updateCutaway(R){'+section('interiors.js','if(R.tag)R.tag.visible=','\n')+'}',
  'const ST=P2,D={},T={},shopOpen=false,ui=()=>({box:new Element()})',
@@ -98,6 +100,7 @@ function game(save={}){
  const cam=new THREE.PerspectiveCamera(60,480/720,.1,50)
  const renderer={domElement:{getBoundingClientRect:()=>({left:0,top:0,width:480,height:720})}}
  const scope={THREE,Element,document,Path2D:class{},P,P2,DAY,INTERIOR,WARDROBE,MISSIONS,MH,inp,clamp,cam,renderer,
+  get forwardStride(){return inp.F&&!inp.B&&P.grounded ? .04 : 0},
   state:'play',INTRO:{skip:noop,inConversation:()=>false},talk:null,enterRoom,leaveRoom,
   mapBox,mapDiscs,hud:new Element(),hc:ctx,hudX:x=>x,hudZ:z=>z,WATCH_ZOOM:3,HS:1,
   tasksPanel:new Element(),shoeStick:{digital:new Set(),release:()=>{inp.F=false}},jumpSources:new Set(),

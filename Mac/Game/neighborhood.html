@@ -246,6 +246,10 @@ body :is(#wardrobe,.mfPanel,#tasksPanel,#gameTools,#p2Choice){max-height:var(--u
 #bubble .bedIcon,#bubble.sleep .chatDots{display:none}
 #bubble.sleep .bedIcon{display:inline-block;width:1.85em;height:1.14em;vertical-align:middle}
 #bubble.sleep{padding:13px 19px 32px}
+/* Preserve the dots' layout so the arcade control has the same tap area. */
+#bubble .arcadeStick{display:none}
+#bubble.arcadeCue .chatDots{visibility:hidden}
+#bubble.arcadeCue:not(.open) .arcadeStick{display:block;position:absolute;left:50%;top:calc(50% - 9px);transform:translate(-50%,-50%);width:1.7em;height:1.48em;pointer-events:none}
 #bubble:not(.open) #bubbleBody path,#bubble:not(.open) .tk path{stroke-width:4}
 #tkOpen{left:22%;top:-30px;width:48%;height:28px}
 #tkSide{right:-30px;top:26%;width:26px;height:48%}
@@ -281,7 +285,13 @@ body.storyLoading::after{content:""}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bubBoil" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence id="bubBoilN" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="bubble"><svg id="bubbleBody" aria-hidden="true"><path id="bubblePath" d=""/></svg><svg id="tkIdle" class="tk" viewBox="0 0 30 30" preserveAspectRatio="none"><path d="M16 27 L5 19 M22 19 L15 8 M28 13 L27 3"/></svg><svg id="tkOpen" class="tk" viewBox="0 0 48 28" preserveAspectRatio="none"><path d="M8 27 L4 12 M24 27 L24 4 M40 27 L44 12"/></svg><svg id="tkSide" class="tk" viewBox="0 0 26 48" preserveAspectRatio="none"><path d="M3 10 L24 4 M3 24 L25 24 M3 38 L24 44"/></svg><span id="bubbleLabel"><img id="boardShoe" class="boardShoe" alt=""><span class="chatDots">•••</span><svg class="bedIcon" viewBox="0 0 48 32" aria-hidden="true" fill="currentColor">
 <path d="M3.5 5Q3.5 3 5.5 3T7.5 5V20H41V13Q41 11 43 11T45 13V28Q45 30 43 30T41 28V24H7.5V28Q7.5 30 5.5 30T3.5 28Z"/>
 <path d="M10 17V13Q10 10 13 10H17Q20 10 20 13V17Z M22.5 17V8.5Q30 8 35 10Q39 11 39 17Z"/>
-</svg></span><p id="bubbleText"></p><div id="ropeAsk" style="display:none;gap:16px;margin:8px 0 0;position:relative;z-index:1"><button data-a="yes" style="font:20px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:18px;padding:6px 24px;cursor:pointer">Yes</button><button data-a="no" style="font:20px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:18px;padding:6px 24px;cursor:pointer">No</button></div><button id="bubbleClose" aria-label="Done"><svg viewBox="0 0 32 32"><path d="M6 16.5 Q10 20 13 23 L26 9" fill="none" stroke="#1a1a1a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</svg></span><svg class="arcadeStick" viewBox="0 0 46 40" fill="currentColor" aria-hidden="true">
+<circle cx="12" cy="9" r="8"/>
+<path d="M12 15L17 13L22 27H16Z"/>
+<rect x="28" y="19" width="11" height="5" rx="2"/>
+<path d="M7 26H39Q41 26 42 28L45 35Q46 39 42 39H4Q0 39 1 35L4 28Q5 26 7 26Z"/>
+<path d="M9 8Q9.5 5.5 12 5" fill="none" stroke="#1f1d1b" stroke-width="2.4" stroke-linecap="round"/>
+</svg><p id="bubbleText"></p><div id="ropeAsk" style="display:none;gap:16px;margin:8px 0 0;position:relative;z-index:1"><button data-a="yes" style="font:20px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:18px;padding:6px 24px;cursor:pointer">Yes</button><button data-a="no" style="font:20px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:18px;padding:6px 24px;cursor:pointer">No</button></div><button id="bubbleClose" aria-label="Done"><svg viewBox="0 0 32 32"><path d="M6 16.5 Q10 20 13 23 L26 9" fill="none" stroke="#1a1a1a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* Couple traced from the user's drawing: offsets in canvas pixels from the feet-centre. */
@@ -6038,12 +6048,106 @@ function begin(){if(state==='title'||state==='end'){reset();state='play';hide();
 // ---- input ----
 // A press still queues a single jump. Jump shots and ollies also use the held state.
 const jumpSources=new Set();
+// Only a loaded ride displays this meter. A tap, a slide, an aerial trick
+// and a basketball shot use the same button without displaying an ollie.
+const rideMeter=document.createElement('div'),rideAnchor=new THREE.Vector3();
+rideMeter.hidden=true;
+rideMeter.id='rideJumpMeter';
+rideMeter.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:8';
+rideMeter.setAttribute('role','meter');
+rideMeter.setAttribute('aria-label','Jump power');
+rideMeter.setAttribute('aria-valuemax','100');
+rideMeter.innerHTML=`<svg style="display:block;width:100%" viewBox="0 0 104 20" aria-hidden="true">
+  <rect x="2" y="2" width="100" height="16" rx="8" fill="#191819" fill-opacity=".46" stroke="#100f0e" stroke-width="4"/>
+  <rect x="4" y="4" width="0" height="12" rx="6" fill="#ffce36"/>
+</svg>`;
+document.body.appendChild(rideMeter);
+const rideFill=rideMeter.firstElementChild.lastElementChild;
+function boardTrick(dir,turn){
+  // For diagonal keyboard chords, favor the steering key over forward.
+  if(Math.max(Math.abs(turn),Math.abs(dir))<=.2)return '';
+  if(Math.abs(turn)>=Math.abs(dir))return turn>0?'Frontside 360':'Tre Flip';
+  return dir>0?'Heelflip':'360 Shove-it';
+}
+function pressJump(source){
+  // Preserve the release if a second tap comes in before the next frame.
+  // Deliver that tap in the air so nearby walls still get first refusal.
+  const v=globalThis.WARDROBE?.ride,s=v?.motion;
+  if(!jumpSources.size&&v?.kind==='skate'&&s&&!s.rail&&!s.grind&&!globalThis.SKATE_LESSONS?.active()){
+    if(P.grounded&&s.charge&&s.jumpPower()>=1-1e-6)s.quickTap=true;
+    if(s.quickTap||(!P.grounded&&s.fullOllie&&!s.trick)){
+      // A thumb can leave the stick before physics sees the second tap.
+      const held=k=>inp[k]?shoeStick.weight(k):0;
+      s.tapTrick=boardTrick(held('F')-held('B'),held('L')-held('R'));
+    }
+  }
+  jumpSources.add(source);
+  inp.J=true;
+}
+function cancelRideJump(){
+  const motion=globalThis.WARDROBE?.ride?.motion;
+  if(!motion)return;
+  motion.charge=0;motion.quickTap=false;motion.tapTrick='';
+  inp.J=false;jumpSources.clear();
+  rideMeter.hidden=true;
+}
+function guardRideJump(){
+  const motion=globalThis.WARDROBE?.ride?.motion;
+  if(!motion||!(motion.charge||inp.J||jumpSources.size))return;
+  // Menus may clear held inputs or pause updates. Neither means "release".
+  if(document.hidden||window.labEditing||document.querySelector('dialog[open]')||
+      mapBox.classList.contains('big')||tasksPanel.style.display==='block'||talk!==null||
+      INTERIOR.on||INTERIOR.busy||globalThis.rideShopOpen||globalThis.STORY?.modal()||
+      globalThis.BLOCK_STORY?.locked||globalThis.SKATE_LESSONS?.hold()||globalThis.INTRO?.inConversation?.())
+    cancelRideJump();
+}
+function showRideJump(v){
+  const s=v.motion;
+  if(s.charge<.09||!jumpSources.size||(!P.grounded&&!s.rail)){
+    if(!rideMeter.hidden)rideMeter.hidden=true;
+    return;
+  }
+  // Use the lower wheel in screen space, even looking back or on a slope.
+  cam.updateMatrixWorld();
+  const axle=v.w*v.editScale*(v.kind==='scooter'?.4:v.kind==='bike'?.30:.29);
+  const p=rideAnchor.set(-axle,0,0).applyQuaternion(v.m.quaternion).add(v.m.position).project(cam);
+  const rearX=p.x,rearY=p.y;
+  p.set(axle,0,0).applyQuaternion(v.m.quaternion).add(v.m.position).project(cam);
+  const h=innerHeight,w=clamp(h*.10*v.editScale,52,120),height=w/5.2;
+  let x=(2+rearX+p.x)*innerWidth/4,top=(1-Math.min(rearY,p.y))*h/2+height*.65;
+  // Phone preview controls split around the rider. Use the middle gap
+  // when available, otherwise stay above the dock beside the wheels.
+  const dock=document.querySelector('.previewDock')?.getBoundingClientRect();
+  let floor=h-clamp(.05*h,40,64);
+  if(dock?.height&&dock.top+dock.height>Math.min(top,floor-height)-5&&dock.top<top+height+5){
+    const left=document.querySelector('.previewDock #tasksBtn')?.getBoundingClientRect().right+5;
+    const right=document.querySelector('.previewDock .devicePreview')?.getBoundingClientRect().left-5;
+    if(right-left>=w){
+      x=clamp(x,left+w/2,right-w/2);
+      floor=Math.max(floor,dock.top+dock.height);
+    }else floor=Math.min(floor,dock.top-6);
+  }
+  if(top+height>floor){
+    x=(1+Math.min(rearX,p.x))*innerWidth/2-.10*h*v.editScale-w/2;
+    top=floor-height;
+  }
+  if(innerWidth<h){
+    const jump=document.querySelector('#ui [data-k="J"]')?.getBoundingClientRect();
+    if(jump&&top+height>jump.top-6)x=Math.min(x,jump.left-w/2-6);
+  }
+  const power=s.jumpPower();
+  rideFill.setAttribute('width',96*power);
+  rideMeter.setAttribute('aria-valuenow',Math.floor(100*power));
+  rideMeter.style.width=w+'px';
+  rideMeter.style.transform='translate('+Math.round(clamp(x-w/2,40,innerWidth-40-w))+'px,'+Math.round(Math.max(40,top))+'px)';
+  rideMeter.hidden=false;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelRideJump()});
 /*SHOE_STICK*/
 addEventListener('blur',()=>{
   // A key released outside the game won't deliver its keyup here.
   jumpSources.clear();
-  const skate=globalThis.WARDROBE?.ride?.motion;
-  if(skate)skate.charge=0;
+  cancelRideJump();
   inp.F=inp.B=inp.L=inp.R=inp.J=false;
 });
 const keymap={arrowleft:'L',a:'L',arrowright:'R',d:'R',arrowup:'F',w:'F',arrowdown:'B',s:'B',' ':'J'};
@@ -6057,7 +6161,7 @@ addEventListener('keydown',e=>{
   if(k==='i'){if(!e.repeat)toggleInv();return}
   if(talkKey(k,e))return;
   const m=keymap[k]; if(!m)return;
-  if(m==='J'){if(!e.repeat){jumpSources.add('space');inp.J=true}}else {shoeStick.digital.add(m);inp[m]=true;}
+  if(m==='J'){if(!e.repeat)pressJump('space');}else {shoeStick.digital.add(m);inp[m]=true;}
 });
 addEventListener('keyup',e=>{
   const k=e.key.toLowerCase(), m=keymap[k];
@@ -6154,9 +6258,14 @@ document.querySelectorAll('#ui button').forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     e.preventDefault();
     if(state==='title'||state==='end'){begin();return}
-    if(k==='J'){jumpSources.add(e.pointerId);b.setPointerCapture(e.pointerId);inp.J=true}else inp[k]=true;
+    if(k==='J'){pressJump(e.pointerId);b.setPointerCapture(e.pointerId)}else inp[k]=true;
   });
-  const off=e=>{if(k==='J')jumpSources.delete(e.pointerId);else inp[k]=false};
+  const off=e=>{
+    if(k!=='J'){inp[k]=false;return}
+    // Normal pointerup also sends lostpointercapture. Only a still-held
+    // pointer represents a cancellation, never a jump on release.
+    if(jumpSources.delete(e.pointerId)&&!jumpSources.size&&e.type!=='pointerup')cancelRideJump();
+  };
   if(k==='J')b.addEventListener('lostpointercapture',off);
   b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);
 });
@@ -6571,6 +6680,98 @@ const ROOMKIT=(function(){
     g.strokeStyle=c2;g.lineWidth=1.5;for(let i=0;i<wu*hu*14;i++){const x=rr()*wu,y=rr()*hu;g.beginPath();g.moveTo(o.X(x),o.Y(y));g.lineTo(o.X(x+(vertical?0.005:0.12)),o.Y(y+(vertical?0.12:0.005)));g.stroke()}};
   return {PX,INK,rr,tex,planks};
 })();
+// A doorway owns its leaves, so approaching another copy never moves this one.
+// Reverse from the current angle on retreat. The full swing follows a visit.
+function streetDoor(site,ready,dt){
+  if(!site)return false;
+  if(ready||site.entering)INTERIOR.approach=site;
+  else if(INTERIOR.approach===site)INTERIOR.approach=null;
+  if(!ready&&!site.entering&&!site.ajar&&!site.swing)return false;
+  const ease=THREE.MathUtils.smoothstep;
+  site.ajar=Math.min(1,Math.max(0,(site.ajar||0)+(ready||site.entering?dt/.32:-dt/.36)));
+  site.swing=Math.min(1,Math.max(0,(site.swing||0)+(site.entering?dt/.3:-dt/.24)));
+  const angle=.47*ease(site.ajar,0,1)+.8*ease(site.swing,0,1);
+  for(const leaf of site.leaves||[])leaf.rotation.y=leaf.userData.hinge*angle;
+  return ready&&site.ajar>=.75;
+}
+// Match the actual painted panel, which can be only a small part of a wall.
+// Dimensions are [width, height, hinge, sill]. A pair hinges on its outer posts.
+const roomPanels={
+ soda209:[1.56,2.89,'right',.02],sole:[1.58,2.96,'pair'],
+ gallery:[1.88,2.6,'pair'],venue:[1.90,2.55,'left'],
+ cinema:[2.1,2.53,'pair'],arcade:[2.06,2.21,'pair'],arena:[2.91,2.73,'pair'],
+ treehouse:[1.08,2.09,'left'],parlour:[1.2,2.32,'left',.18],
+ museumPlaza:[2.28,2.4,'pair'],museumHall:[2.28,2.47,'pair']
+};
+function fitRoomDoor(R,key){
+ const spec=roomPanels[key];
+ if(!spec)return; // The subway stairs and train have their own transitions.
+ const plaza=key==='museumPlaza',wall=plaza?R.entry:R.doorMesh;
+ const [width,height,hinge,sill=0]=spec,T=THREE;
+ const {width:w,height:h}=wall.geometry.parameters;
+ const site=R.portal={leaves:[],plaza,ajar:0,swing:0};
+ // The exterior glimpse and door panels share the wall's coordinate frame.
+ // Keep the original plane as the hit target and as the full closed drawing.
+ const frame=new T.Group();frame.position.set(0,sill-h/2,.006);wall.add(frame);
+ frame.visible=false;site.frame=frame;
+ const plate=new T.PlaneGeometry(width,height);
+ const backdrop=ROOMKIT.tex(width,height,({g,W,H})=>{
+   const fill=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(W*x,H*y,W*w,H*h)};
+   fill(0,0,1,1,plaza?'#393233':'#b4d1ce');
+   for(let i=0;i<3;i++){
+     fill(i*.38-.03,.15-.04*i,.39,.62,plaza?'#594333':['#ba795c','#8c5e49','#c78157'][i]);
+     for(let j=0;j<3;j++)for(let n=0;n<2;n++){
+       const x=.03+.38*i+n*.15,y=.21+j*.18-.04*i;
+       fill(x,y,.1,.14,'#483d37');fill(x+.009,y+.01,.082,.11,plaza?'#ecc677':'#efcf9e');
+     }
+   }
+   fill(0,.66,1,.34,plaza?'#b89670':'#e6dbc6');
+   if(!plaza){fill(0,.7,1,.1,'#706d65');fill(0,.805,1,.025,'#99beaa')}
+   fill(0,.94,1,.06,'#765441');fill(0,0,1,.025,'#392e27');
+   for(const x of [0,.96])fill(x,0,.04,1,'#453b32');
+ });
+ const opening=new T.Mesh(plate,new T.MeshBasicMaterial({map:backdrop}));
+ opening.position.y=height/2;frame.add(opening);
+ const double=hinge==='pair',span=double?width/2:width;
+ // Swing away from the shoes. Keep the depth of the turn within the
+ // shallow reveal of the painted wall, even on doors with brick behind.
+ const reveal=new T.Group();reveal.position.z=.05;reveal.scale.z=.045/span;frame.add(reveal);
+ for(const edge of double?[-1,1]:[hinge==='left'?-1:1]){
+   const pivot=new T.Group();pivot.position.x=edge*width/2;
+   pivot.userData.hinge=-edge;reveal.add(pivot);site.leaves.push(pivot);
+   const shape=new T.PlaneGeometry(span,height),uv=shape.attributes.uv;
+   const left=double&&edge>0?0:-width/2;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(left+span*uv.getX(i))/w,(sill+height*uv.getY(i))/h);
+   const panel=new T.Mesh(shape,wall.material);
+   panel.position.set(-edge*span/2,height/2,.01);pivot.add(panel);
+   const lip=new T.Mesh(new T.BoxGeometry(.033,height,.045),new T.MeshBasicMaterial({color:0x302522}));
+   lip.position.set(-edge*span,height/2,-.013);pivot.add(lip);
+   if(R.doorFittings){
+     const f=R.doorFittings;
+     f.position.set(-edge*width/2,1.5,.02);f.rotation.y=0;pivot.add(f);
+   }
+ }
+}
+function tickRoomDoors(dt){
+ const I=INTERIOR,R=I.room,site=I.on&&R?.portal;
+ if(I.livePortal!==site){
+   const old=I.livePortal;
+   if(old){old.entering=false;streetDoor(old,false,1);old.frame.visible=false}
+   I.livePortal=site;
+ }
+ if(!site)return;
+ const x=P.x-I.O.x,z=P.z-I.O.z,D=R.door,side=D.side==='+x';
+ const depth=site.plaza?R.d/2+z:side?R.w/2-x:R.d/2-z;
+ const across=side?z:x;
+ const near=depth<1.67&&Math.abs(across-D.c)<(site.plaza?1.17:D.hw)+.16;
+ const welcome=I.roomKey==='treehouse'&&P2.welcomePending();
+ const allowed=near&&!welcome&&!I.busy&&P.grounded&&state==='play'&&talk===null&&!window.labEditing;
+ site.entering=!!(site.entering&&I.busy);
+ streetDoor(site,allowed,dt);
+ // Don't leave handles and edge strips floating in front of the cutaway.
+ const inside=side?cam.position.x<I.O.x+R.w/2:site.plaza?cam.position.z>I.O.z-R.d/2:cam.position.z<I.O.z+R.d/2;
+ site.frame.visible=inside&&(!!R.doorFittings||site.ajar>0||site.swing>0);
+}
 // a room: def {w,d,h, door:{side:'+x'|'+z', c, hw}, spawn:[x,z,yaw], build(R,api)} built once into its own group in the interior scene.
 // Walls face inward only, so the camera can stand outside a wall and look in through it.
 function roomGet(key){
@@ -6582,9 +6783,11 @@ function roomGet(key){
   const card=(w,h,t,pos,rotY)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,transparent:true,alphaTest:0.3}));
     m.position.set(...pos);m.rotation.set(0,rotY||0,0);group.add(m);return m};
   def.build(R,{PX,INK,rr,tex,planks,plane,card,group});
+  fitRoomDoor(R,key);
   R.half={x:R.w/2-0.35,z:R.d/2-0.35};I.rooms[key]=R;return R;
 }
 const ROOM_DEFS={
+ cinema:{w:10,d:12,h:5.7,door:{side:'+z',c:0,hw:1.05},spawn:[0,3.72,0],build(R,api){roomArt.cinema(R,api)}},
  sole:{w:6.6,d:6.7,h:3.5,door:{side:'+z',c:0,hw:.79},spawn:[0,1.38,0],build(R,api){roomArt.sole(R,api)}},
  soda209:{w:6,d:7,h:3.65,door:{side:'+z',c:0,hw:.78},spawn:[0,1.35,0],build(R,api){roomArt.soda(R,api)}},
   // the shoes' own treehouse room
@@ -6679,7 +6882,7 @@ function enterRoom(key,exit,variant){
     // Settle on the centerline of the royal doors before the iris opens.
     const [sx,sz,facing]=express?[2.5,0,0]:RR.spawn;
     if(express){RR.resetService();shoeView.returning=false;tiltKey=0;P.jumping=false}
-    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='sole'?.2:.1;
+    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='cinema'?.16:key==='sole'?.2:.1;
     I.firstTreehouseVisit=key==='treehouse'&&(P2.welcomePending()||P2.stage==='invited');
     if(key==='treehouse')P2.welcomeBird();
   });
@@ -6689,6 +6892,8 @@ function leaveRoom(){
     if(!INTERIOR.busy)P2.afterIntro();
     return;
   }
+  if(INTERIOR.on&&!INTERIOR.busy&&INTERIOR.room?.portal&&!INTERIOR.room.portal.plaza)
+    INTERIOR.room.portal.entering=true;
   if(globalThis.ART_LINE?.returnTrip())return;
   if(INTERIOR.on&&INTERIOR.roomKey==='royalCar'){BLOCK_STORY.disembark();return}
   const I=INTERIOR;if(!I.on||I.busy)return;
@@ -6809,29 +7014,36 @@ function interiorStep(){
   for(const [x0,z0,x1,z1] of R.blocks)if(lx>x0&&lx<x1&&lz>z0&&lz<z1){const d=[lx-x0,x1-lx,lz-z0,z1-lz],m=Math.min(...d);if(m===d[0])lx=x0;else if(m===d[1])lx=x1;else if(m===d[2])lz=z0;else lz=z1}
   P.x=I.O.x+lx;P.z=I.O.z+lz;
   const D=R.door;
+  // Physical doors require walking into the threshold. The stairs, train
+  // and plaza return keep their own transitions.
+  if(R.portal&&!R.portal.plaza){
+    const side=D.side==='+x';
+    const close=(side?R.half.x-lx:R.half.z-lz)<.05&&Math.abs((side?lz:lx)-D.c)<D.hw;
+    const forward=side?-Math.sin(P.yaw):-Math.cos(P.yaw);
+    if(close&&!I.busy&&forwardStride>0&&forward>.5&&
+       (R.portal.ajar>=.75||I.roomKey==='treehouse'&&P2.welcomePending()))leaveRoom();
+    return;
+  }
   if(!I.busy&&((D.side==='+x'&&lx>(D.threshold??R.half.x)-0.05&&Math.abs(lz-D.c)<D.hw)||(D.side==='+z'&&lz>R.half.z-0.05&&Math.abs(lx-D.c)<D.hw)))leaveRoom();
 }
 // doors on the map that can be entered: registered by whoever builds them (the 3D stoops); each has an invisible plane to tap
 function interiorAddDoor(o){INTERIOR.doors.push(o)}
 globalThis.interiorAddDoor=interiorAddDoor;
-const doorHint=document.createElement('div');doorHint.id='doorHint';doorHint.style.cssText='position:fixed;left:50%;bottom:64px;transform:translateX(-50%);padding:6px 12px;font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;background:#fcfaf4;border:2px solid #1a1a1a;border-radius:12px;display:none;z-index:9;pointer-events:none';document.body.appendChild(doorHint);
 function doorState(dr){   // where the shoes stand relative to a door: on its landing in front of it, or not
   const dx=P.x-dr.x,dz=P.z-dr.z, n=dx*dr.nx+dz*dr.nz, u=dx*dr.nz-dz*dr.nx;
   return {near:Math.hypot(dx,dz)<3.2, on:n>-0.05&&n<dr.depth&&Math.abs(u)<dr.hw&&P.y-BALL_R>dr.y-0.08};
 }
 function interiorFrame(){
-  if(globalThis.LEND?.active())return;
-  const I=INTERIOR;let hint='';
-  if(!I.on&&!I.busy&&(state==='play'||state==='near')){
-    for(const dr of I.doors){const st=doorState(dr);if(!st.near)continue;
-      if(I.cool===dr){if(st.on){hint='';break}I.cool=null}
-      if(st.on){hint='Walk into the door to go in';
-        const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);if(inp.F&&(fx*-dr.nx+fz*-dr.nz)>0.5){enterRoom(dr.room,{x:dr.x+dr.nx*(dr.depth*0.35),z:dr.z+dr.nz*(dr.depth*0.35),yaw:Math.atan2(dr.nx,dr.nz),pitch:0.3,door:dr},dr.variant);hint=''}
-        break}
-      else if(!hint)hint='Walk up the steps to the door';
-    }
+  const I=INTERIOR;
+  if(globalThis.LEND?.active()||I.on||I.busy||(state!=='play'&&state!=='near'))return;
+  for(const dr of I.doors){
+    const st=doorState(dr);
+    if(I.cool===dr){if(st.on)return;I.cool=null}
+    if(!st.near||!st.on)continue;
+    if(forwardStride>0&&Math.sin(P.yaw)*dr.nx+Math.cos(P.yaw)*dr.nz>.5)
+      enterRoom(dr.room,{x:dr.x+dr.nx*(dr.depth*.35),z:dr.z+dr.nz*(dr.depth*.35),yaw:Math.atan2(dr.nx,dr.nz),pitch:.3,door:dr},dr.variant);
+    return;
   }
-  if(doorHint.textContent!==hint)doorHint.textContent=hint;doorHint.style.display=hint?'block':'none';
 }
 // a click or tap: on the treehouse goes in; on an open door (from its landing) goes in; inside, on the room's door goes out
 const _irRay=new THREE.Raycaster(),_irN=new THREE.Vector2();
@@ -7385,7 +7597,7 @@ function talkKey(k,e){
   }
   return false;   // TALK: talking starts only with a click or tap on the character or its bubble
 }
-let sleepCue=false,boardCue=false;
+let sleepCue=false,boardCue=false,arcadeCue='';
 function parkedBoard(v){
   return ['bike','scooter','skate'].includes(v.kind)&&v.available()&&!v.free&&!v.ridden&&v.m.visible&&!v.m.userData.editHidden&&
     Math.hypot(v.x-P.x,v.z-P.z)<=3+v.w*.5*(v.editScale-1);
@@ -7433,7 +7645,7 @@ function tapSleep(){
   DAY.askRest();
 }
 bubbleEl.addEventListener('keydown',e=>{
-  if((sleepCue||boardCue)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(!e.repeat)(sleepCue?tapSleep():talkNear?.onSelect?.())}
+  if((sleepCue||boardCue||arcadeCue)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(!e.repeat)(sleepCue?tapSleep():talkNear?.onSelect?.())}
 });
 bubbleEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(sleepCue)tapSleep();else if(talk===null)openTalk(talkNear)});   // TALK: a tap on the bubble
 document.getElementById('bubbleClose').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();closeTalk()});
@@ -7459,15 +7671,18 @@ function updateTalkUI(){
   const rest=!!(talk===null&&!bubbleTarget&&INTERIOR.room?.box?.visible&&globalThis.DAY?.canRest?.());
   if(rest)bubbleTarget={obj:INTERIOR.room.sleepAnchor,off:0,key:null};
   const board=bubbleTarget?.key==='skateboard';
+  const machine=bubbleTarget?.key==='arcadePlay'?bubbleTarget.obj.name:'';
   if(board)bubbleEl.setAttribute('aria-label','Ride '+bubbleTarget.rideName);
-  if(board!==boardCue||rest!==sleepCue){
+  if(board!==boardCue||rest!==sleepCue||machine!==arcadeCue){
+    arcadeCue=machine;
+    bubbleEl.classList.toggle('arcadeCue',!!machine);
     boardCue=board;
     bubbleEl.classList.toggle('boardCue',board);
     if(board)document.getElementById('boardShoe').src=SHOE_IMG[PS.idleFrame];
     sleepCue=rest;
     bubbleEl.classList.toggle('sleep',rest);
-    if(rest||board){
-      bubbleEl.setAttribute('role','button');bubbleEl.setAttribute('aria-label',board?'Ride '+bubbleTarget.rideName:'Sleep in shoebox');bubbleEl.tabIndex=0;
+    if(rest||board||machine){
+      bubbleEl.setAttribute('role','button');bubbleEl.setAttribute('aria-label',machine?'Play '+machine:board?'Ride '+bubbleTarget.rideName:'Sleep in shoebox');bubbleEl.tabIndex=0;
     }else{
       bubbleEl.removeAttribute('role');bubbleEl.removeAttribute('aria-label');bubbleEl.removeAttribute('tabindex');
     }
@@ -7502,7 +7717,7 @@ function updateTalkUI(){
   if(state==='play'&&talk===null){
     const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
     const ahead=inp.F&&solids.some(o=>hits(P.x+fx*0.9,P.z+fz*0.9,o,0.2));
-    if(bumpMsgT>0||ahead)text='Blocked. Walk around it.';
+    if((bumpMsgT>0||ahead)&&!INTERIOR.approach&&!INTERIOR.busy)text='Blocked. Walk around it.';
     else if(pieces.some(m=>!m.userData.got&&Math.hypot(P.x-m.userData.x,P.z-m.userData.z)<4.5))text='A torn piece of the map is close.';
     else if(Math.hypot(P.x-ARCH.x,P.z-ARCH.z)<9)text='The arch at Grand Army Plaza.';
   }
@@ -8165,7 +8380,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   function rideMotion(v){
     const bike=v.kind==='bike',scooter=v.kind==='scooter',board=v.kind==='skate';
     const s={speed:0,lean:0,push:0,air:0,land:0,pitch:0,flip:0,spin:0,rail:null,
-      slide:0,slideHeld:false,whip:0,lockout:0,trick:'',trickTime:0,grind:false,view:0,charge:0};
+      slide:0,slideHeld:false,whip:0,lockout:0,trick:'',trickTime:0,grind:false,view:0,charge:0,fullOllie:false,shove:0,lift:0};
     if(bike)s.balance=bikeBalance(s);
     let clearTime=1;
     s.bump=(speed,dt)=>{
@@ -8183,13 +8398,17 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     // A short tap always pops. A longer press loads the tail until release.
     const upGravity=13.6;
     s.gravity=()=>P.vy>0?upGravity:17;
+    s.jumpPower=()=>THREE.MathUtils.smoothstep(s.charge,.09,.55);
     s.takeoff=()=>{
-      const power=THREE.MathUtils.smoothstep(s.charge,.09,.55);
+      const power=s.jumpPower();
+      s.fullOllie=board&&power>=1-1e-6&&!s.grind&&!globalThis.SKATE_LESSONS?.active();
       s.charge=0;
       const height=bike?.22+.72*power:scooter?.26+.89*power:.27+1.09*power;
       return Math.sqrt(2*upGravity*height);
     };
     s.drive=(dt,dir,turn)=>{
+      // Also accept steering pressed just after Jump in the same frame.
+      if(s.quickTap&&!s.tapTrick)s.tapTrick=boardTrick(dir,turn);
       if(turn||dir<0||!P.grounded){delete s.departure;delete s.pathEntry}
       if(s.departure!==undefined){
         const next=Math.min(1,(s.turnTime||0)+dt/.38);
@@ -8216,7 +8435,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       const timed=scooter&&globalThis.P2?.blockJump;
       if(timed)s.charge=0;
       s.brakeHold=timed&&jumpSources.size?(s.brakeHold||0)+dt:0;
-      const canSlide=P.grounded&&!s.rail&&jumpSources.size&&
+      const canSlide=P.grounded&&!s.rail&&!s.quickTap&&jumpSources.size&&
         (s.slideHeld||s.charge>=.08||s.brakeHold>=.08)&&Math.abs(turn)>.22;
       const sliding=canSlide&&(Math.abs(s.speed)>.65||s.slideHeld);
       if(sliding){
@@ -8226,7 +8445,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       const skid=sliding?Math.sign(s.speed)*turn*THREE.MathUtils.smoothstep(Math.abs(s.speed),0,1.6):0;
       s.slide+=(skid-s.slide)*(1-Math.exp(-(sliding?14:21)*dt));
       if(!s.slideHeld&&(P.grounded||s.rail)&&(inp.J||s.charge)){
-        if(jumpSources.size){
+        if(jumpSources.size&&!s.quickTap){
           s.charge=Math.min(.55,s.charge+dt);inp.J=false;
         }else inp.J=true;
       }
@@ -8248,7 +8467,9 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         const surface=rideSurface(P.x,P.z,v.kind);
         const cap=(s.speed<0?(board?3:2.45):maxSpeed)*surface;
         const limit=(direction<0?(board?3:2.45):maxSpeed)*pressure*surface;
-        if(sliding){
+        if(bike&&s.balance.active&&!direction){
+          s.speed=0;
+        }else if(sliding){
           // Keep momentum through a board slide. Bikes and scooters lock the rear wheel.
           const drag=board?(braking?8:1.25):9.5;
           s.speed=Math.sign(s.speed)*Math.max(0,speed-drag*dt);
@@ -8258,7 +8479,9 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
           if(s.push&&(s.push+=dt/.38)>=1)s.push=0;
         }else if(bike){
           const target=braking?0:direction*limit;
-          const rate=braking?9:direction?4.8*surface:.72/surface;
+          // On one wheel only green drives. Brake at the band edges, even
+          // on a slower surface. Two-wheel riding keeps its normal coast.
+          const rate=s.balance.active?9*surface:braking?9:direction?4.8*surface:.72/surface;
           s.speed+=clamp(target-s.speed,-rate*dt,rate*dt);
         }else if(direction&&!braking&&!inp.J&&(!s.push||s.pushDirection===direction)){
           if(!s.push&&speed<limit*.9){s.push=.001;s.pushDirection=direction}
@@ -8273,7 +8496,10 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
           s.speed=Math.sign(s.speed)*Math.max(0,speed-dt*(braking?8:.88/surface));
         }
       }else if(inp.J&&!s.trick&&P.vy>-.4){
-        s.trick=bike?'Tuck':scooter?'Tailwhip':Math.abs(turn)>.2?'Spin':'Kickflip';s.trickTime=0;
+        if(s.fullOllie){
+          s.trick=s.tapTrick||boardTrick(dir,turn)||'Kickflip';
+        }else s.trick=bike?'Tuck':scooter?'Tailwhip':Math.abs(turn)>.2?'Spin':'Kickflip';
+        s.trickTime=0;
       }
       return s.speed;
     };
@@ -8301,7 +8527,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       }
       P.x=x;P.z=z;P.y=y;P.vy=0;s.air=0;
       s.pitch=Math.sign(along)*pitch;
-      s.flip=s.spin=0;
+      s.fullOllie=false;s.flip=s.spin=s.shove=s.lift=0;
       return true;
     }
     function grind(dt){
@@ -8326,15 +8552,29 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         if(board&&grind(dt))return true;
         if(s.trick){
           s.trickTime+=dt;
-          const t=clamp(s.trickTime/.265,0,1);
-          s[!board?'whip':s.trick==='Spin'?'spin':'flip']=t*t*(3-2*t);
+          const t=clamp(s.trickTime/(s.fullOllie?.33:.265),0,1);
+          const ease=THREE.MathUtils.smoothstep;
+          if(!board)s.whip=ease(t,0,1);
+          else if(s.trick==='Spin'||s.trick==='Frontside 360')s.spin=ease(t,0,1);
+          else{
+            // Clear the trucks before rotating the deck. Finish the turn
+            // early so both soles settle back on the tape before landing.
+            const u=s.fullOllie?ease(t,.12,.88):ease(t,0,1);
+            if(s.trick==='360 Shove-it')s.shove=u;
+            else{
+              s.flip=s.trick==='Heelflip'?-u:u;
+              if(s.trick==='Tre Flip')s.shove=-u;
+            }
+            s.lift=s.fullOllie?ease(t,0,.38)-ease(t,.62,1):Math.sin(Math.PI*u);
+          }
         }
         s.pitch=clamp(.105*P.vy,-.15,.24);
         if(P.y+(P.vy-.5*s.gravity()*dt)*dt>gy)return false;
         s.land=1;
         if(board)globalThis.SKATE_LESSONS?.land(s.trick);
-        if(s.grind||s.trick)MH.toast(s.grind?'Rail grind!':s.trick+'!');
-        s.grind=false;s.trick='';s.air=s.flip=s.spin=s.whip=0;
+        s.landingName=s.grind?'Rail grind':s.trick;
+        if(s.landingName)MH.toast(s.landingName+'!');
+        s.grind=s.fullOllie=false;s.trick='';s.air=s.flip=s.spin=s.whip=s.shove=s.lift=0;
       }
       const wheel=(board?.235:scooter?.4:.34*v.w)*v.editScale;
       const slope=playerGround(P.x+fx*wheel,P.z+fz*wheel)-playerGround(P.x-fx*wheel,P.z-fz*wheel);
@@ -8352,9 +8592,9 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     const reach=ease(push,0,.27)-ease(push,.63,1);
     const sweep=ease(push,.22,.71);
     const press=ease(push,.14,.29)-ease(push,.57,.73);
-    const kick=Math.sin(Math.PI*s.flip),turn=TAU*s.spin;
+    const kick=s.lift,turn=TAU*s.spin;
     const pop=s.grind?0:ease(s.air,0,.12)-ease(s.air,.12,.38);
-    const cuffDrop=.085*ease(s.charge,.09,.55);
+    const cuffDrop=.085*s.jumpPower();
     if(cuffDrop){
       // Fold just the upper above the vamp, preserving the sole and collar thickness.
       const {position,uv}=chargePlane.attributes;
@@ -8411,12 +8651,13 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       shadow.scale.setScalar(scale);
       ink.position.x=-ink.scale.x*.5;
     }
-    // Roll just the board around the grip surface, not around the axle
-    // contact on the pavement. Feet catch the deck on its return.
-    if(s.flip){
+    // Deck-only yaw and roll pivot around the middle of the grip.
+    // A frontside 360 turns shoes and board together in the pose above.
+    if(s.flip||s.shove){
       pedalPoint.set(0,deck*k,0).applyQuaternion(m.quaternion);
       m.position.add(pedalPoint);
-      m.rotateX(TAU*s.flip);
+      if(s.shove)m.rotateY(TAU*s.shove);
+      if(s.flip)m.rotateX(TAU*s.flip);
       m.position.sub(pedalPoint.set(0,deck*k,0).applyQuaternion(m.quaternion));
     }
     if(s.impact?.tether)deckCords(v,deck);
@@ -8453,6 +8694,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   /*RIDE_EXIT*/
   function dismount(hop=false){
     const v=W.ride;if(!v)return;
+    cancelRideJump();
     v.motion?.balance?.stop();
     if(hop)coast(v,v.motion);
     if(v.skating){
@@ -8669,6 +8911,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     if(hit&&(hit.age+=dt)>(hit.tether?.8:.54))v.motion.impact=null;
     if(v.skating)skatePose(v,dt);
     else cyclePose(v,dt,dd);
+    showRideJump(v);
     // The ride selects its own frame after the walking pass.
     for(const S of SHOES){
       if(S.card.userData.card.geometry!==chargePlane)
@@ -9371,16 +9614,22 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
     if(!P.grounded){skS.air=true;return}
     if(skS.air&&MISSIONS.active?.id==='phys.skatepark'){
       skS.count++;
-      MH.toast(['Ollie!','Nice air!','Big air!','Smooth landing!','Sick!'][skS.count%5]+' '+skS.count+' of 5');
+      const move=WARDROBE.ride.motion.landingName;
+      MH.toast((move?move+'!':['Ollie!','Nice air!','Big air!','Smooth landing!','Sick!'][skS.count%5])+' '+skS.count+' of 5');
     }
     skS.air=false;
   });
-  missionRegister({id:'phys.skatepark',group:'Physical Activity',title:'Skatepark',desc:'Get air off the ramps: land 5',objective:'Land five jumps or ramp launches',
-    start(MH){skS.count=0;skS.air=false;const board=RIDES.find(v=>v.kind==='skate'&&!v.m.userData.editHidden);
+  RIDE_API.startSkatepark=()=>{
+      skS.count=0;skS.air=false;
+      const board=RIDES.find(v=>v.kind==='skate'&&!v.m.userData.editHidden);
       const rail=[...skatePlaza.rails].find(r=>!r.group.userData.editHidden&&r.x>SK.x0&&r.x<SK.x1&&r.z>SK.z0&&r.z<SK.z1);
       if(rail)tp(rail.x-6.2*rail.dx,rail.z-6.2*rail.dz,Math.atan2(-rail.dx,-rail.dz));
       else tp((SK.x0+SK.x1)/2,SK.z0+3,Math.PI);
-      if(board&&!INTERIOR.on)RIDE_API.mount(board)},
+      if(board&&!INTERIOR.on)RIDE_API.mount(board);
+      else if(!board)MH.toast('No skateboard in this scene.');
+  };
+  missionRegister({id:'phys.skatepark',group:'Physical Activity',title:'Skatepark',desc:'Get air off the ramps: land 5',objective:'Land five jumps or ramp launches',
+    start:RIDE_API.startSkatepark,
     frame(dt,MH){MH.hud('Airs landed: '+skS.count+' of 5 · jump toward the rail or ride a ramp');if(skS.count>=5)MH.missionDone('phys.skatepark','Skatepark: 5 airs landed!')},
     progressText(MH){return MH.load('done.phys.skatepark',false)?'cleared':'5 airs to land'}});
   // ================= SOCCER =================
@@ -9820,7 +10069,7 @@ function plantStep(dt,motion,turn){
       footPlant.elapsed=0;
       P.yaw+=lookYaw;lookYaw=0;
       P.vy=0;
-      motion.lockout=PLANT_RELEASE;
+      motion.lockout=PLANT_RELEASE;motion.fullOllie=false;
       const side=(footPlant.x-P.x)*Math.cos(P.yaw)-(footPlant.z-P.z)*Math.sin(P.yaw);
       footPlant.side=Math.sign(side)||1;
     }
@@ -9865,7 +10114,12 @@ function streetWet(x,z,wade=false){
         if(x<BEACH_X1)return z>beachW(x)-.38;
         return z>SHORE_Z-.45&&(x<WATER_X1+.4||z>GROUND_Z1-.5);
 }   // PIER: the water's edge, kept a little off the wall
+// Only a real forward step counts at a door. Input can remain held through
+// a cutscene, a jump, a turn or the iris as the shoes come back outside.
+let forwardStride=0;
 function step(dt){
+  forwardStride=0;
+  if(INTERIOR.busy&&INTERIOR.approach?.entering)return;
   if(globalThis.rideShopOpen||globalThis.STORY?.modal())return;
   if(homeClimb)return climbStep(dt);
   if(INTERIOR.busy&&!INTERIOR.on&&subwaySteps(P.x,P.z)?.depth>=.96)return;
@@ -9902,6 +10156,7 @@ function step(dt){
   const pace=climb?clamp(stairGait.run/SHOE_STEP,.62,.9):1;
   const luckyPace=!motion&&dir>0&&!climb&&globalThis.LUCKY_LACES?.equipped()?1.20:1;
   const stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*dir*dt;
+  if(!motion&&P.grounded&&!inp.J&&dir>0)forwardStride=stride;
   if(!motion&&!INTERIOR.on&&!INTERIOR.busy&&dir>0&&fx<-.55&&P.grounded&&!inp.J&&INTRO.canClimb()&&TREEHOUSE.pit&&
      Math.abs(P.z-(TREEHOUSE.pit[1]-.528))<.32&&Math.abs(P.x-(TREEHOUSE.pit[0]+1.65))<.19){
     startHomeClimb();if(homeClimb)return;
@@ -9977,7 +10232,11 @@ function step(dt){
   const onRamp=ramp&&P.grounded&&!pushed;
   if(inp.J&&P.grounded){P.vy=motion?motion.takeoff():(globalThis.LEND?.jumpSpeed()??JUMP_V);P.grounded=false;P.jumping=true;globalThis.gameSound?.hit('jump')}
   if(onRamp)skatePlaza.launch(ramp,rampX,rampZ,dt,motion,inp.J);
-  inp.J=false;
+  inp.J=!!(motion?.quickTap&&motion.fullOllie);
+  if(motion){
+    motion.quickTap=false;
+    if(!inp.J)motion.tapTrick='';
+  }
   const gy=playerGround(P.x,P.z,stairGait)+BALL_R;
   if(motion?.contact(dt,gy,fx,fz))return;
   if(P.grounded){P.y=gy;P.vy=0}
@@ -10380,6 +10639,7 @@ function monitorRenderScale(ms){
   sketchMat.uniforms.res.value.set(rt.width,rt.height);
 }
 function frame(t){
+  guardRideJump();
   globalThis.gameSound?.tick()
   if(invBigEl.open||globalThis.beachStudio?.open){last=t;requestAnimationFrame(frame);return}
   if(speechFit!==1||cam.projectionMatrix.elements[9]!==0)cam.updateProjectionMatrix();
@@ -10436,10 +10696,15 @@ function frame(t){
 
   footprintFrame(Math.min(0.05,dt));   // BEACH: prints in the sand
   interiorFrame();   // INTERIOR: doors you can walk into
+  tickRoomDoors(dt);
+  if(TREEHOUSE.portal){
+    TREEHOUSE.portal.entering=!!homeClimb?.closing;
+    streetDoor(TREEHOUSE.portal,!!homeClimb&&homeClimb.phase>0,dt);
+  }
   frameSpeech(dt);
   characterShadows();
   seeFrame(dt);   // SEE-THROUGH
-  if(INTERIOR.on)INTERIOR.room?.cutaway?.();
+  if(INTERIOR.on)INTERIOR.room?.cutaway?.(dt);
   sketchMat.uniforms.time.value=now;
   drawMap();
   renderGameView();
@@ -12302,7 +12567,7 @@ const P2=(()=>{
 #p2Choice .opts{display:flex;gap:16px;margin-top:16px}
 #p2Choice button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:2px solid #f5efe0;border-radius:12px;background:#2e2e2e;color:#f5efe0;font:16px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer}
 #p2Choice button:hover{background:#3a3a3a}
-:is(#streetSnack,#sodaDoor):not([hidden]){display:flex;align-items:center;gap:9px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ui-bottom) + 62px);z-index:12;padding:6px 17px 6px 12px;border:3px solid #261f1b;border-radius:22px;background:#ffda55;color:#261f1b;box-shadow:0 3px #261f1b;font:800 16px Nunito,sans-serif;cursor:pointer;touch-action:manipulation}
+#streetSnack:not([hidden]){display:flex;align-items:center;gap:9px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ui-bottom) + 62px);z-index:12;padding:6px 17px 6px 12px;border:3px solid #261f1b;border-radius:22px;background:#ffda55;color:#261f1b;box-shadow:0 3px #261f1b;font:800 16px Nunito,sans-serif;cursor:pointer;touch-action:manipulation}
 #streetSnack:disabled{background:#fff9e9;cursor:default}
 #p2Shop{max-height:var(--ui-height);overflow:auto}
 #p2Flyer{position:fixed;left:50%;top:39%;transform:translate(-50%,-50%) rotate(-2deg);display:none;width:min(340px,48vh,82vw);height:auto;filter:drop-shadow(3px 6px 7px #201e1b55);z-index:19;pointer-events:none}`;
@@ -12631,20 +12896,18 @@ const P2=(()=>{
     const label=snack.disabled?'Hot dog · $1':'Buy a hot dog · $1';
     if(snackLabel.textContent!==label)snackLabel.textContent=label
   });
-  const sodaDoor=document.createElement('button');
-  sodaDoor.id='sodaDoor';sodaDoor.hidden=true;sodaDoor.textContent='Enter 209 Soda Station';
-  document.body.appendChild(sodaDoor);
-  for(const type of ['pointerdown','pointerup','click'])sodaDoor.addEventListener(type,e=>e.stopPropagation());
-  sodaDoor.onclick=()=>{
-    if(window.sodaCounter!=='soda209'||!canShop(true))return;
-    sodaDoor.hidden=true;
-    enterRoom('soda209',{x:P.x,z:P.z,yaw:P.yaw+Math.PI})
-  };
+  ST.canVisitShop=()=>canShop(true)&&P.grounded&&!WARDROBE.sheet&&!INTRO.hold&&!INTRO.lockInput&&
+    !INTRO.allow&&!INTRO.wireFalling&&!INTRO.inConversation()&&!DAY.asleep&&!DAY.WR.on&&
+    !globalThis.STORY?.modal()&&!globalThis.BLOCK_STORY?.locked&&!globalThis.SKATE_LESSONS?.active();
   const near={bodega:false,electronics:false};
   function shopFrame(dt){
     const inside=INTERIOR.on&&INTERIOR.roomKey==='soda209';
     if(inside)INTERIOR.room.toys(dt,P.x-INTERIOR.O.x,P.z-INTERIOR.O.z);
-    sodaDoor.hidden=window.sodaCounter!=='soda209'||!canShop(true);
+    const entry=ST.sodaEntrance;
+    if(entry?.walkIn&&window.sodaCounter==='soda209'&&ST.canVisitShop()){
+      enterRoom('soda209',{...entry.exit,door:entry});
+      entry.entering=INTERIOR.busy;
+    }
     const atTill=inside&&!INTERIOR.busy&&P.x-INTERIOR.O.x>1.02&&Math.abs(P.z-INTERIOR.O.z+.58)<1.32;
     const counter=atTill?'soda209':!window.labEditing&&!INTERIOR.on&&!INTERIOR.busy&&window.sodaCounter==='lemonade'?'lemonade':null;
     if(counter!==near.stand){

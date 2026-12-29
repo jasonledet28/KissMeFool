@@ -408,7 +408,10 @@ function addStreetArt(data,texture){
    }
    group.rotation.y=o.turn*Math.PI/2
    const body=new THREE.Mesh(new THREE.BoxGeometry(w-.035,h*.91,d-.04),new THREE.MeshBasicMaterial({color:streetKit.colors(o.tone)[kit.wall]}))
-   if(detail){body.scale.z=(d-.46)/(d-.04);body.position.z=-.22}
+   if(detail){
+    const recess=['soda209','sole','gallery'].includes(o.artId)?68*w/242-.45:0
+    body.scale.z=(d-.46-recess)/(d-.04);body.position.z=-.22-recess/2
+   }
    body.position.y=h*.455;group.add(body)
    group.userData.muralSide={color:streetKit.colors(o.tone)[kit.wall],height:h-kit.roofY*w/242}
    if(o.artId==='lateCup')coffeeReturn(group,w,d,o.tone,texture)
@@ -630,6 +633,22 @@ function subwayOpening(model,o,x,z,group){
     model.add(new THREE.Mesh(aperture,mat))
 }
 
+// The shop door spans x=99..153 on the 242-unit frontage. Both the
+// Playtest start and exit follow the actual, possibly edited, storefront.
+function sodaFront(r){
+ const {x,z,w,d,editScale:k=1}=r.o,yaw=r.items[0].m.rotation.y
+ const side=r.parcel?r.o.nx:r.o.turn%2,nx=Math.sin(yaw),nz=Math.cos(yaw)
+ const depth=(side?w:d)/2,unit=(side?d:w)/242
+ const fx=x+nx*depth*k,fz=z+nz*depth*k
+ const local=(u,v)=>({x:fx+(nz*u+nx*v)*k,z:fz+(nz*v-nx*u)*k})
+ // Keep a full shoe's clearance from the lemonade table when scaled down.
+ const center=Math.min(.22,Math.max(-2*unit,SHOE_CLEARANCE/k-.28))
+ return {fx,fz,nx,nz,k,unit,yaw,local,center}
+}
+function sodaApproach(r,distance=2.6){
+ const {local,center,yaw}=sodaFront(r)
+ return {...local(center,distance),yaw}
+}
 // Street businesses follow their owning parcel, including placed copies.
 function sodaStations(texture){
  const shops=[]
@@ -699,13 +718,11 @@ function sodaStations(texture){
    const m=charSprite(ch);m.userData.sodaKid=i+1;m.userData.castIndex=5
    scene.add(m);return m
   })
-  const table={},board={}
+  const door=r.items[0].m.getObjectByName('209 Soda Station · shop door')
+  const table={},board={},entry={leaves:door?[door]:[]}
   let lastPose=null
-  const depth=r.parcel?(r.o.nx?r.o.w:r.o.d):(r.o.turn%2?r.o.w:r.o.d)
   shops.push((dt,t)=>{
-   const {x,z,editScale:k=1}=r.o,a=r.items[0].m.rotation.y,nx=Math.sin(a),nz=Math.cos(a)
-   const fx=x+nx*depth*k/2,fz=z+nz*depth*k/2
-   const local=(u,v)=>({x:fx+(nz*u+nx*v)*k,z:fz+(nz*v-nx*u)*k})
+   const {x,z}=r.o,{fx,fz,nx,nz,k,unit,yaw:a,local,center}=sodaFront(r)
    const visible=!r.hidden&&!r.o.deleted
    function solid(s,u,v,w,d){
     const j=solids.indexOf(s)
@@ -716,10 +733,19 @@ function sodaStations(texture){
    if(!lastPose||lastPose.x!==x||lastPose.z!==z||lastPose.k!==k||lastPose.a!==a||lastPose.visible!==visible){
     solid(table,-1.19,.81,.9,.51);solid(board,1.12,.66,.39,.24)
     lastPose={x,z,k,a,visible}
+    // Leave the outward-facing chase camera on the sidewalk, clear of the door.
+    entry.exit={...local(center,(CAM_BACK+.4)/k),yaw:a+Math.PI}
    }
    const dx=P.x-fx,dz=P.z-fz,u=(nz*dx-nx*dz)/k,v=(nx*dx+nz*dz)/k
    root.visible=visible&&Math.hypot(dx,dz)<60*k
    for(const m of kids)m.visible=root.visible
+   const lemonade=v>0&&v<1.32+.85/k&&Math.abs(u+1.19)<.89
+   const offset=Math.abs(u+2*unit)
+   const near=root.visible&&!lemonade&&v>0&&v<.95+.65/k&&offset<34*unit
+   if(!INTERIOR.busy||INTERIOR.on)entry.entering=false
+   if(INTERIOR.cool===entry&&!INTERIOR.busy&&(!root.visible||!inp.F&&!inp.B||v*k>CAM_BACK+1))INTERIOR.cool=null
+   const ready=near&&!INTERIOR.busy&&INTERIOR.cool!==entry&&P2.canVisitShop()
+   const open=streetDoor(entry,ready,dt)
    if(!root.visible)return null
    root.position.set(fx,r.items[0].m.position.y,fz);root.rotation.y=a;root.scale.setScalar(.01*k)
    toys.forEach((m,i)=>m.rotation.z=.155*Math.sin(4.7*t+i*1.6))
@@ -729,13 +755,17 @@ function sodaStations(texture){
     window.paintResident?.(m,dt,nx,nz,Math.abs(u+1.2)<2&&v<4&&v>0&&(t+i*2)%8<1.7?'Wave':'Idle')
     m.scale.setScalar([1.59,1.51][i]*k)
    })
-   if(v>0&&v<1.32+.85/k&&Math.abs(u+1.19)<.89)return 'lemonade'
-   if(v>0&&v<.25+.9/k&&Math.abs(u)<.44)return 'soda209'
+   if(lemonade)return 'lemonade'
+   if(near&&v<.25+.9/k&&offset<24*unit){
+    entry.walkIn=open&&forwardStride>0&&Math.cos(P.yaw-a)>.65&&v*k<=SHOE_CLEARANCE+.17*k
+    P2.sodaEntrance=entry
+    return 'soda209'
+   }
    return null
   })
  }
  return (dt,time)=>{
-  window.sodaCounter=null
+  window.sodaCounter=null;P2.sodaEntrance=null
   for(const update of shops)window.sodaCounter=update(dt,time)||window.sodaCounter
  }
 }

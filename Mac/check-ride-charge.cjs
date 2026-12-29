@@ -1,0 +1,286 @@
+// Exercise the real input handlers, charge curve, ride physics and chase projection.
+// Run against the source, or pass the packaged Park.html.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict')
+const THREE=require('./Game/three.min.js')
+const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'Game/neighborhood.html'),'utf8')
+const bike=process.argv[2]?source:fs.readFileSync(path.join(__dirname,'bike-wheelie.js'),'utf8')
+function code(a,b,s=source){
+ const start=s.indexOf(a),end=s.indexOf(b,start+a.length)
+ assert(start>=0&&end>start,'Missing '+a)
+ return s.slice(start,end)
+}
+const noop=()=>{},key={},touch={},on=group=>(k,f)=>group[k]=f
+const field=()=>({style:{},setAttribute(k,v){this[k]=v}})
+const button={addEventListener:on(touch),dataset:{k:'J'},setPointerCapture:noop}
+let dialog=false,map=false,gap=0,dockHeight=36,look=0
+const document={createElement:()=>({...field(),firstElementChild:{lastElementChild:field()}}),
+ body:{appendChild:noop},addEventListener:noop,querySelectorAll:()=>[button],
+ querySelector:k=>k==='dialog[open]'?dialog:{
+  getBoundingClientRect:()=>({height:dockHeight,top:yFloor,right:(world.innerWidth-gap)/2,left:(world.innerWidth+gap)/2})}}
+const W={ride:null},P={x:0,y:.015,z:0,yaw:0},inp={},cam=new THREE.PerspectiveCamera(60,2,.1,400)
+const world={P,inp,cam,THREE,W,WARDROBE:W,document,state:'play',addEventListener:on(key),talkKey:noop,
+ talk:null,INTERIOR:{},mapBox:{classList:{contains:()=>map}},tasksPanel:{style:{}},rideSurface:()=>1,
+ clamp:THREE.MathUtils.clamp,talkCamYaw:()=>P.yaw+look,homeClimb:null,PS:{size:.32},subwaySteps:()=>null,
+ lookPitch:0,followShoes:noop,shoeView:{ballPitch:0},P2:{},wheelieMeter:{},SHOES:[],rideCords:[],WALK:2,WALK_MULS:{ride:1.8},shoeRoot:{position:{}}}
+world.window=world
+const api=vm.runInNewContext([
+ code('const jumpSources=new Set();',"document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelRideJump()"),
+ code("addEventListener('blur',()=>{\n  // A key released", 'let dragging=false'),
+ code("document.querySelectorAll('#ui button')",'// ---- on-screen prompts'),
+ code('function rideMotion(v){','// Both shoes share this pose'),
+ code('function bikeBalance(s){','\n  }',bike)+'}',
+ code('function dismount(hop=false){','// the shoes stand still on a ride'),
+ code('const LESSON_PITCH=', 'let tiltKey='),
+ code('const FOLLOW_SCALE=', ';')+';',
+ code('function updateCam(dt){','// ---- ground leaves'),
+ 'function jump(motion){'+'const onRamp=false;'+code('if(inp.J&&P.grounded){P.vy=motion?', 'const gy=playerGround(')+'}',
+ '({jump,rideMotion,rideMeter,rideFill,jumpSources,showRideJump,guardRideJump,dismount,updateCam})'
+].join('\n'),world)
+const {rideMeter,rideFill}=api
+const space=(down,repeat=false)=>key[down?'keydown':'keyup']({key:' ',repeat,preventDefault:noop})
+const pointer=type=>touch[type]({type,pointerId:7,preventDefault:noop})
+let v,s,yFloor
+function screen(w,h){
+ world.innerWidth=w;world.innerHeight=h;yFloor=h-Math.max(40,.05*h)-36
+ cam.aspect=w/h;cam.updateProjectionMatrix()
+}
+function mount(kind){
+ api.jumpSources.clear();inp.J=false;P.grounded=true;P.yaw=0;P.vy=0
+ v=W.ride={kind,w:{skate:.81,bike:1.072,scooter:1}[kind],m:new THREE.Group(),editScale:1,updatePose:noop}
+ v.m.rotation.y=Math.PI/2
+ s=v.motion=api.rideMotion(v)
+ s.view=1
+}
+function step(dt=1/60,turn=0){
+ api.guardRideJump()
+ if(world.P2.blockJump)inp.J=false // INTRO.holdStep's input gate
+ s.drive(dt,0,turn);api.jump(s)
+ api.updateCam(dt);api.showRideJump(v)
+}
+function bounds(){
+ const [x,y]=rideMeter.style.transform.match(/-?\d+/g).map(Number),width=parseFloat(rideMeter.style.width)
+ return {x,y,width,bottom:y+width/5.2}
+}
+for(const [kind,lo,hi] of [['skate',.27,1.36],['bike',.22,.94],['scooter',.26,1.15]]){
+ for(const [w,h] of [[568,320],[844,390],[1024,768],[1440,900]])for(const fps of [20,30,60,120]){
+  screen(w,h)
+  let last=-1
+  for(const seconds of [0,.2,.35,.55,1.5]){
+   mount(kind);space(true)
+   for(let i=0;i<Math.round(seconds*fps);i++){
+    step(1/fps)
+    assert(P.grounded)
+   }
+   let fraction=0
+   if(seconds){
+    assert(!rideMeter.hidden)
+    fraction=rideFill.width/96
+    assert(fraction>0&&fraction<=1)
+    if(seconds>=.55)assert(Math.abs(fraction-1)<1e-6)
+    const {x,y,width,bottom}=bounds()
+    assert(x>=40&&x+width<=w-40&&y>=40&&bottom<yFloor,'Meter clipped or behind editor dock')
+    if(h>=900)assert(y>h*.82,'Expected meter below the wheels')
+   }
+   space(false);step(1/fps)
+   const height=P.vy**2/(2*s.gravity())
+   assert(Math.abs(height-(lo+fraction*(hi-lo)))<1e-6)
+   assert(!P.grounded&&rideMeter.hidden&&height>=last-1e-6)
+   last=height
+  }
+ }
+ // A split phone dock leaves a clear strip between the button groups.
+ for(const [w,h,split,size] of [[568,320,116,140],[844,390,143,44],[1440,900,6,36]]){
+  screen(w,h);gap=split;dockHeight=size
+  if(h<500)yFloor=h-Math.max(14,.04*h)-size
+  mount(kind);space(true)
+  for(let i=0;i<16;i++)step()
+  for(look of [0,-Math.PI/2,Math.PI/2,Math.PI]){
+   step()
+   const {x,y,width,bottom}=bounds()
+   const axle=v.w*(kind==='bike'?.30:kind==='skate'?.29:.4)
+   for(const z of [-axle,axle]){
+    const wheel=new THREE.Vector3(0,0,z).project(cam)
+    assert(y>=(1-wheel.y)*h/2,'Overlapped wheels looking back')
+   }
+   if(bottom>=yFloor)assert(x>(w-gap)/2&&x+width<(w+gap)/2&&bottom<=yFloor+size,'Phone controls')
+  }
+  look=0;gap=0;dockHeight=36
+ }
+ for(const reason of ['pointercancel','lostpointercapture','pointerup','blur','map','dialog','exit']){
+  mount(kind);pointer('pointerdown');for(let i=0;i<18;i++)step()
+  assert(!rideMeter.hidden)
+  if(reason==='exit'){api.dismount();assert(!W.ride&&rideMeter.hidden);continue}
+  if(reason==='blur')key.blur()
+  else if(reason==='map')map=true
+  else if(reason==='dialog'){api.jumpSources.clear();dialog=true}
+  else pointer(reason)
+  pointer('lostpointercapture');step();map=dialog=false;step()
+  assert(rideMeter.hidden&&!s.charge&&P.grounded===(reason!=='pointerup'),kind+' '+reason)
+ }
+ mount(kind);s.speed=2;space(true)
+ for(let n=0;n<12;n++)step()
+ step(.02,1);assert(s.slideHeld&&rideMeter.hidden)
+ step();space(false);step();assert(P.grounded)
+ mount(kind);space(true);space(false);step();space(true);step()
+ assert(s.trick==={skate:'Kickflip',bike:'Tuck',scooter:'Tailwhip'}[kind]&&rideMeter.hidden)
+}
+mount('scooter');world.P2.blockJump=true;space(true)
+for(let n=0;n<45;n++)step()
+space(false);step();assert(P.grounded&&rideMeter.hidden)
+console.log('Ride charge passed on skate, bike and scooter. Tap, power, cancellation, skids and tricks checked at four sizes and frame rates.')
+
+// Drive the actual joystick, model and landing code without rendering or touching saves.
+const stick={},pad={...field(),dataset:{},classList:{add:noop,remove:noop},setPointerCapture:noop,
+ querySelector:()=>({...field(),removeAttribute:noop}),addEventListener:on(stick),
+ getBoundingClientRect:()=>({left:0,top:0,width:120,height:120})}
+Object.assign(document,{documentElement:{classList:{toggle:noop}},head:{appendChild:noop},
+ createElement:k=>k==='span'?pad:{getContext:()=>new Proxy({},{get:()=>noop})},querySelector:k=>k==='#ui div'?{appendChild:noop}:null})
+let lesson=false,landed=[],wall=false
+Object.assign(world,{TAU:Math.PI*2,BALL_R:.015,PLAYER_SHOE_SCALE:1,lookYaw:0,footPlant:null,tiltKey:0,
+ PS:{idleFrame:'still',shadow:{show:true}},PSF:{still:{toe:[1,1],heel:[0,1],dx:0,dy:0}},
+ pedalPoint:new THREE.Vector3(),shoeShow:noop,impactShoe:noop,sockFrame:noop,_shoePlane:{},
+ playerGround:()=>0,skatePlaza:{rails:[]},MH:{toast:noop},
+ SKATE_LESSONS:{hold:()=>false,active:()=>lesson,land:t=>landed.push(t)},
+ plantTarget:()=>wall?{x:1,z:0,t:0}:null})
+for(let j=0;j<2;j++){
+ const card=new THREE.Group(),shadow=new THREE.Group()
+ card.userData={card:{},pv:new THREE.Group()};shadow.userData.card=new THREE.Group()
+ world.SHOES.push({card,shadow,dash:{},hdash:{}})
+}
+const joystick=fs.readFileSync(path.join(__dirname,'joystick.js'),'utf8')
+if(process.argv[2])assert(source.includes(joystick))
+const stunt=vm.runInNewContext([joystick+';',fs.readFileSync(path.join(__dirname,'street-art.js'),'utf8'),fs.readFileSync(path.join(__dirname,'ink3d.js'),'utf8'),
+ code('const chargePlane=', 'function mount(v){'),
+ code('const PLANT_REACH=', ';')+';',code('function plantStep(', 'function posePlant('),
+ 'function flight(motion,dt){const gy=BALL_R,fx=0,fz=-1;'+code('if(motion?.contact(dt,gy,fx,fz))','for(const m of pieces){')+'}',
+ '({stick:shoeStick,plantStep,skatePose,flight,model:streetModel3(THREE,"skate")})'
+].join('\n'),world)
+world.P2.blockJump=false
+function ollie(fps,hold=.6,kind='skate'){
+ Object.assign(P,{y:.015,jumping:false});landed=[]
+ mount(kind);v.skating=s
+ space(true)
+ for(let i=0;i<Math.round(hold*fps);i++)step(1/fps)
+ space(false);step(1/fps)
+ assert(!P.grounded)
+}
+function trickKey(name,down){
+ key[down?'keydown':'keyup']({key:name,preventDefault:noop})
+}
+const moves=[['','Kickflip',0,0],['ArrowUp','Heelflip',0,-1],['ArrowDown','360 Shove-it',0,1],
+ ['ArrowLeft','Frontside 360',-1,0],['ArrowRight','Tre Flip',1,0]]
+// A release and the next press may arrive between the same two frames.
+for(const touchInput of [false,true]){
+ mount('skate');v.skating=s;s.speed=2
+ const press=down=>touchInput?pointer(down?'pointerdown':'pointerup'):space(down)
+ press(true)
+ for(let i=0;i<14;i++)step(.05)
+ assert.equal(s.charge,.55)
+ press(false);press(true)
+ step(.05,-1)
+ assert(!P.grounded&&s.fullOllie&&inp.J,'A rapid second press swallowed the ollie')
+ press(false);step(.05) // steering released before the first airborne update
+ assert.equal(s.trick,'Tre Flip')
+}
+// A short chord can finish between updates, including the tick of takeoff.
+for(const fps of [20,30,60,120])for(const useStick of [false,true])
+for(const rapid of [true,false])for(const [name,title,dx,dy] of moves){
+ const dt=1/fps,press=down=>useStick?pointer(down?'pointerdown':'pointerup'):space(down)
+ mount('skate');v.skating=s;s.speed=2
+ press(true)
+ for(let i=0;i<Math.ceil(.6*fps);i++)step(dt)
+ press(false)
+ if(!rapid)step(dt)
+ if(useStick)stick.pointerdown({clientX:60+40*dx,clientY:60+40*dy,button:0,pointerId:3,preventDefault:noop,stopPropagation:noop})
+ else if(name)trickKey(name,true)
+ press(true);press(false)
+ if(useStick)stick.pointerup({pointerId:3})
+ else if(name)trickKey(name,false)
+ if(rapid)step(dt)
+ step(dt)
+ assert.equal(s.trick,title,`Lost second tap direction: ${title} at ${fps}fps, stick=${useStick}, rapid=${rapid}`)
+}
+const ray=new THREE.Raycaster(),up=new THREE.Vector3(0,1,0),down=new THREE.Vector3(0,-1,0)
+for(const fps of [30,60,120])for(const useStick of [false,true])for(const [name,title,dx,dy] of moves){
+ const dt=1/fps
+ ollie(fps)
+ v.editScale=useStick?.8:1.2
+ v.m.scale.setScalar(v.editScale)
+ stunt.model.scale.setScalar(v.w/100);v.m.add(stunt.model)
+ // Check both immediate tricks and the last safe instant at the apex.
+ if(useStick)while(P.vy>0)stunt.flight(s,dt)
+ if(useStick){
+  stick.pointerdown({clientX:60+40*dx,clientY:60+40*dy,button:0,pointerId:3,preventDefault:noop,stopPropagation:noop})
+  pointer('pointerdown')
+ }else{if(name)trickKey(name,true);space(true)}
+ const weight=k=>inp[k]?stunt.stick.weight(k):0
+ s.drive(dt,weight('F')-weight('B'),weight('L')-weight('R'));api.jump(s)
+ if(useStick){stick.pointerup({pointerId:3});pointer('pointerup')}
+ else{if(name)trickKey(name,false);space(false)}
+ assert.equal(s.trick,title)
+ let flipped=false,shoved=false,spun=false,prior=null
+ for(let i=0;i<fps&&!P.grounded;i++){
+  if(i)s.drive(dt,0,0)
+  stunt.flight(s,dt);stunt.skatePose(v,dt)
+  v.m.updateMatrixWorld(true)
+  if(s.flip)flipped=Math.sign(s.flip)
+  if(s.shove)shoved=Math.sign(s.shove)
+  if(s.spin)spun=true
+  if(prior)assert(v.m.quaternion.angleTo(prior)<56*dt,'Deck snapped '+title)
+  prior=v.m.quaternion.clone()
+  for(const {card} of world.SHOES){
+   const local=v.m.worldToLocal(card.position.clone())
+   if(!s.lift){
+    assert(Math.abs(local.y-(v.w*.15+.003))<1e-6&&Math.abs(local.x)<.29*v.w&&Math.abs(local.z)<.1*v.w,'Missed deck '+title)
+   }else{
+    ray.set(card.position.clone().add(up),down)
+    const top=ray.intersectObject(v.m,true)[0]
+    assert(!top||top.distance>=.999,'Deck clips shoe '+title+' at '+s.trickTime+' '+top?.distance)
+   }
+  }
+ }
+ assert(P.grounded&&!s.lift&&!s.shove&&!s.spin&&!s.flip&&!s.fullOllie)
+ assert.deepEqual(landed,[title])
+ assert.equal(s.landingName,title)
+ assert.equal(flipped,title==='Heelflip'?-1:(title==='Kickflip'||title==='Tre Flip')?1:false)
+ assert.equal(shoved,title==='360 Shove-it'?1:title==='Tre Flip'?-1:false)
+ assert.equal(spun,title==='Frontside 360')
+}
+for(const kind of ['skate','bike','scooter']){
+ for(const hold of [.2,.6]){
+  lesson=hold>.5
+  ollie(60,hold,kind);space(true);s.drive(1/60,1,-1);space(false)
+  assert.equal(s.trick,{skate:'Spin',bike:'Tuck',scooter:'Tailwhip'}[kind])
+ }
+}
+lesson=false
+ollie(60);s.speed=2;space(true);s.drive(1/60,1,-1);space(false);inp.J=false
+world.skatePlaza.rails=[{stoop:true,top:1,x:0,z:0,dx:0,dz:-1,k:1,half:2,pitch:0}]
+P.y=1.02;P.vy=-.1
+assert(s.contact(1/60,.015,0,-1)&&s.rail&&!s.trick&&!s.fullOllie&&!s.shove&&!s.lift)
+ollie(60);wall=true;space(true)
+assert(stunt.plantStep(1/60,s,0)&&!s.fullOllie&&!s.trick)
+console.log('Full ollie tricks passed · keyboard, stick, actual deck clearance, landings, lessons, wall plant and rail catch')
+
+// The practice shortcut borrows the mission's launch point without starting
+// or advancing the five-air challenge. Keep the move name in its progress toast.
+const startup=process.argv[2]?fs.readFileSync(path.join(path.dirname(process.argv[2]),'runtime.js'),'utf8'):fs.readFileSync(path.join(__dirname,'runtime.js'),'utf8')
+const trial=code("if(data.mode==='tricks')", 'if(data.activity)',startup)
+let mission,after,point,toast
+const rig={kind:'skate',motion:{},m:new THREE.Group()}
+const practice={data:{mode:'tricks'},P:{},MISSIONS:{},WARDROBE:{},INTERIOR:{},SK:{x0:0,x1:24,z0:0,z1:20},
+ MH:{onStep:f=>after=f,toast:t=>toast=t},missionRegister:m=>mission=m,tp:(...pos)=>point=pos,
+ RIDES:[rig],RIDE_API:{mount:b=>practice.WARDROBE.ride=b},skatePlaza:{rails:[{group:new THREE.Group(),x:10,z:6,dx:1,dz:0}]}}
+vm.runInNewContext(code('const skS={air:false,count:0}', '// ================= SOCCER')+trial,practice)
+assert.equal(practice.WARDROBE.ride,rig)
+assert.equal(point[0],3.8)
+assert.equal(practice.MISSIONS.active,undefined)
+function land(){
+ practice.P.grounded=false;after()
+ practice.P.grounded=true;after()
+}
+land();assert.equal(toast,undefined)
+practice.MISSIONS.active=mission;mission.start()
+rig.motion.landingName='Tre Flip';land()
+assert.equal(toast,'Tre Flip! 1 of 5')
+console.log('Skateboard practice starts mounted, scoring stays separate and the park counts named landings.')

@@ -1,8 +1,10 @@
 # Laces skateboard
 
-The shoes are the rider. Keep the front sole planted over the truck while the back shoe reaches out, pushes against the street and settles back onto the grip. Keep the game readable without a riding meter.
+The shoes are the rider. Keep the front sole planted over the truck while the back shoe reaches out, pushes against the street and settles back onto the grip. Show the yellow jump meter only while loading a jump. Leave it hidden during ordinary riding.
 
 ## Try it in the park
+
+Choose **Playtest → Scenes → Skateboard tricks** to start on the board and try as many jumps as you like. This shortcut leaves lesson and mission progress alone.
 
 Temporary playtest access is on. You can ride immediately from Vehicles, the street or the skatepark. The separate Skate lessons activity still tracks progress. Set freeRideTest to false in Mac/skate-lessons.js to restore the ownership gate.
 
@@ -22,12 +24,26 @@ After earning the board, start **Physical Activity → Skatepark** to mount the 
 | Hold Jump and turn while rolling | Wheel slide. Let go of the turn to ride normally. Release Jump and press again for an ollie. |
 | Tap Jump again beside a solid object such as a tree, bench, fence or step | Hold the second press to stay planted and steer. Release to spring in the new direction. The plant releases automatically at 0.75 seconds. Works on foot too. |
 | Tap Jump | Small ollie. |
-| Hold Jump, then release | Higher ollie. The shoe tops dip slightly while the soles and deck stay down. |
-| Tap Jump again in open air during ascent | Kickflip. Hold a turn with the second tap for a spin. |
+| Hold Jump, then release | The yellow meter fills below the board. Release for a higher ollie. The shoe tops dip slightly while the soles and deck stay down. |
+| Tap Jump again in open air during ascent | On shorter jumps or during lessons, kickflip or hold a turn for a spin. Full ollies unlock the directions below. |
 | Jump along a rail or stoop | Catch automatically when close and aligned. Jump off or ride to the end. |
 | Tap the board or the exit under the watch | Hop off. The board keeps rolling until it stops. |
 
 On a keyboard, use W/S or Up/Down, A/D or Left/Right, and Space for Jump.
+
+## Full ollie tricks
+
+Fill the yellow meter, release Jump and tap Jump again on the way up in open air. Hold a direction on the stick or keyboard as you tap. The stronger axis wins on a diagonal. Left or right wins a tie, so you can keep holding forward.
+
+| Direction | Trick | What to look for |
+| --- | --- | --- |
+| Center | Kickflip | The deck rolls under both shoes. |
+| Up | Heelflip | The deck rolls the other way. |
+| Down | 360 Shove-it | The deck spins flat under the shoes. |
+| Left | Frontside 360 | Both shoes stay planted and turn with the board. |
+| Right | Tre Flip | The deck spins and flips at the same time. |
+
+Ollie's lessons keep the original kickflip and spin controls at every height. Near a wall, the second press still plants a foot. A rail catch ends the trick.
 
 ## Timing and contact
 
@@ -50,6 +66,6 @@ Use rounded upturned ends, dark grip tape, exposed honey-colored ply, orange whe
 1. Test pushes, braking, reverse steering, coasting and dismount at 20, 30 and 60 frames per second.
 2. Compare the idle, charged, airborne and landing poses from the side and from the chase camera. Check both quick taps and long holds.
 3. Ride the park rail and both stoop approaches. Repeat without jumping. Move or rotate a stair owner in the editor and check the contact again.
-4. Confirm skateboarding has no meter and basketball still has its own shot meter. Check touch controls on a device before signing off on mobile feel.
+4. Check the meter on a board, bike and scooter at partial and full charge. On a short screen, the bar can sit beside the wheels to clear the editor dock. Check that releasing, sliding, opening a menu, losing focus and getting off clear it. A canceled charge must never launch. Basketball keeps its own shot meter. Check touch controls on a device before signing off on mobile feel.
 
 Movement and poses live in `Mac/Game/neighborhood.html`. Look in `Mac/ink3d.js` for the board, `Mac/street-runtime.js` for editable park pieces, and `Mac/district-runtime.js` for neighborhood stairs.

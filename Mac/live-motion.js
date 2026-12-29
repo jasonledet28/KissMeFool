@@ -3,7 +3,7 @@
 function liveActor(part,bundle){
  const {views,stock,custom,settings}=bundle,templates={[bundle.motionSource||part]:bundle.original}
  if(part==='Graffiti Kid · Cast revision')templates['Graffiti Kid · Ink']=bundle.original
- const project={custom},rigAsset=(p,k)=>p.custom[k]||stock[k]
+ const project={custom,cast:{[part]:views}},rigAsset=(p,k)=>p.custom[k]||stock[k]
  // Use the startup solver for the two original performances. Classic
  // joints still receive pose-local changes from the saved Parts stack.
  const sampleClassic=(who,dir,act,time,motion)=>window.labRig.rig({...window.labRig.defaults,...motion,who,dir,act},time)

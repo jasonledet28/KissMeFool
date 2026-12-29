@@ -64,13 +64,24 @@ globalThis.BLOCK_STORY=(()=>{
  }
  function wall(...args){return boardPart(shed,...args)}
  function fence(...args){return boardPart(boards,...args)}
- wall('#746c60',0,-.04,0,4.68,.62,2.98)
- wall('#594137',0,1.51,0,4.68,2.59,2.98)
- wall('#c27b52',0,1.51,0,4.63,2.54,3.01)
+ // Leave a real opening into the storehouse for the club chapter.
+ function masonry(color,y,w,h,d){
+  const side=w/2-.62
+  for(const s of [-1,1])wall(color,s*(.62+side/2),y,0,side,h,d)
+  wall(color,0,y,-.7,1.24,h,d-1.4)
+ }
+ masonry('#746c60',-.04,4.68,.62,2.98)
+ masonry('#594137',1.51,4.68,2.59,2.98)
+ masonry('#c27b52',1.51,4.63,2.54,3.01)
+ wall('#c27b52',0,2.4,.8,1.25,.76,1.41)
  for(let i=0;i<12;i++){
   const y=.31+i*.205
-  wall('#a56144',0,y,1.512,4.56,.012,.012)
-  for(let j=-4;j<=3;j++)wall('#a56144',j*.56+(i%2)*.28,y+.1,1.512,.012,.2,.012)
+  if(y>2.08)wall('#a56144',0,y,1.512,4.56,.012,.012)
+  else for(const s of [-1,1])wall('#a56144',1.45*s,y,1.512,1.66,.012,.012)
+  for(let j=-4;j<=3;j++){
+   const x=j*.56+(i%2)*.28
+   if(y>2.08||Math.abs(x)>.62)wall('#a56144',x,y+.1,1.512,.012,.2,.012)
+  }
  }
  // Brick end walls over the dark structural outline. The north end faces the nest.
  for(const side of [-1,1])wall('#a56347',side*2.34,1.51,0,.025,2.54,2.93)
@@ -90,11 +101,19 @@ globalThis.BLOCK_STORY=(()=>{
  const trim='#504136',stone='#f5dfba'
  wall('#37433e',0,2.84,0,4.96,.145,3.33)
  wall('#567169',0,2.845,0,4.98,.095,3.35)
- wall('#303e38',0,1.025,1.54,1.32,2.08,.09)
- wall('#45665f',0,1.01,1.594,1.24,2.02,.04)
- for(let i=-2;i<=2;i++)wall('#304740',i*.21,1,1.62,.012,1.97,.018)
- for(const y of [.24,1.72])wall('#749184',0,y,1.64,1.19,.116,.035)
- wall('#303e38',.41,.92,1.65,.113,.18,.04);wall(gold,.41,.93,1.69,.078,.084,.045)
+ for(const s of [-1,1])wall('#303e38',s*.64,1.025,1.54,.05,2.08,.09)
+ wall('#303e38',0,2.045,1.54,1.32,.055,.09)
+ wall('#30262f',0,1.03,.14,1.24,2.06,.04)
+ wall('#6a4a38',0,.013,.83,1.24,.044,1.4)
+ for(const y of [.79,.9,1.01])wall('#9c493e',0,y,.17,1.22,.07,.03)
+ const clubLeaf=new THREE.Group(),clubDoor={leaves:[clubLeaf]}
+ clubLeaf.name='The Underground · storehouse door'
+ clubLeaf.position.set(-.62,0,1.594);clubLeaf.userData.hinge=1;shed.add(clubLeaf)
+ function plank(color,x,y,z,w,h,d){boardPart(clubLeaf,color,x+.62,y,z,w,h,d)}
+ plank('#45665f',0,1.026,0,1.24,1.98,.04)
+ for(let i=-2;i<=2;i++)plank('#304740',i*.21,1.026,.026,.012,1.97,.018)
+ for(const y of [.24,1.72])plank('#749184',0,y,.046,1.19,.116,.035)
+ plank('#303e38',.41,.92,.056,.113,.18,.04);plank(gold,.41,.93,.096,.078,.084,.045)
  const bay=1.45
  wall(trim,bay,1.46,1.55,.92,1.24,.095)
  wall('#dfeeec',bay,1.46,1.61,.81,1.14,.04)

@@ -169,7 +169,8 @@ const venue=(()=>{
   return options.sort((a,b)=>b.score-a.score)[0]
  }
  const shows=[corner(0,2),corner(1,3)]
- const signboard=card(dest,1.36,1.38,280,280,(g,path,label)=>{
+ // Stand the painted board beside the stoop, clear of the walking line.
+ const signboard=card([sx+2.25,sz+1.54],1.36,1.38,280,280,(g,path,label)=>{
   path('M38 275L50 48H75L68 275ZM216 275L207 47H233L244 275Z',ink)
   path('M9 9L272 6L268 219L12 224Z',gold,7)
   label('THE',140,53,31);label('UNDERGROUND',140,103,34)
@@ -328,7 +329,8 @@ const venue=(()=>{
   })
   if(s===6)return only(dest,star.body,1.55,'Pick a poster with R.A.T.',designPoster)
   return only(dest,signboard,1.48,s===4?'Enter and clean up the club':s===7?'Opening night! Go inside':'Visit The Underground',()=>{
-   brake();enterRoom('venue',{x:dest[0],z:dest[1],yaw:Math.PI/2,pitch:.25})
+   brake();enterRoom('venue',{x:dest[0],z:dest[1],yaw:Math.PI/2,pitch:.25,door:clubDoor})
+   clubDoor.entering=INTERIOR.busy
   })
  }
  const nearest=()=>goals().sort((a,b)=>dist(a.pt)-dist(b.pt))[0]
@@ -351,6 +353,18 @@ const venue=(()=>{
    if(active()||data.step===8){goal.go();refresh()}
   }}
  }
+ // Enter on the same story steps as the sign. Leave all dialogue, mission
+ // checks and progress updates with the existing callout.
+ function walkIntoClub(dt){
+  if(!INTERIOR.busy||INTERIOR.on)clubDoor.entering=false
+  if(INTERIOR.cool===clubDoor&&!INTERIOR.busy&&(!inp.F&&!inp.B||!near(dest,3)))INTERIOR.cool=null
+  const across=Math.abs(P.z-sz)
+  const cue=signboard.visible&&outdoors()&&INTERIOR.cool!==clubDoor&&P.x>sx+1.5&&
+    P.x<sx+3.24&&across<.76&&step.visible&&!mapBox.classList.contains('big')&&
+    tasksPanel.style.display!=='block'&&!document.querySelector('dialog[open]')&&callout()
+  const open=streetDoor(clubDoor,cue?.obj===signboard,dt)
+  if(open&&forwardStride>0&&Math.sin(P.yaw)>.65&&across<.53&&stepAt(P.x,P.z)!=null)cue.onSelect()
+ }
  const previous=P2.drawMap
  P2.drawMap=()=>{
   previous()
@@ -363,6 +377,7 @@ const venue=(()=>{
  }
  let paint=-1,visible=false
  MH.onStep(dt=>{
+  walkIntoClub(dt)
   if(visible){resetVisuals();visible=false}
   if(playing&&INTERIOR.on&&!inside())quiet()
   if(active()&&INTERIOR.on&&!inside()){

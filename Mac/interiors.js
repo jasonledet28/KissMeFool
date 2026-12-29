@@ -279,6 +279,12 @@ function cabinFrames(R){
      box(s*.597,-.86,.09,.022,.083,.009,'#c69a6c',s*.12)
     }
     trim(0,2.145-y,1.45,.095,paint,.046,.004)
+    // Keep the door posts in place and take the sash and knob with the leaf.
+    R.doorFittings=roomPart(R.group,'Treehouse door fittings',0,0,0,(box,disk)=>{
+     const trim=(x,y,w,h,c,z=.02)=>{
+      box(x,y,z,w+.037,h+.035,.068,'#553e30')
+      box(x,y,z+.026,w,h,.081,c)
+     }
     trim(0,h/2+.022,w+.165,.05,paint,.042)
     trim(0,-h/2-.038,w+.19,.057,'#dca775',.094)
     box(0,-h/2-.014,.074,w+.18,.022,.17,'#efd1a1')
@@ -292,6 +298,7 @@ function cabinFrames(R){
     disk(.387,1.025-y,.142,.063,.042,'#f4bd48')
     disk(.368,1.045-y,.166,.018,.01,'#ffdf90')
     disk(.387,.934-y,.079,.014,.015,ink)
+    })
     return
    }
    for(const s of [-1,1]){
@@ -685,8 +692,9 @@ window.roomArt={
     rect(x-3,214,6,50,'#bfbbb0',2,2)
     line([[x-1,217],[x-1,260]],paper,1)
    }
-   line([[279,161],[330,145],[381,161]]);dot(330,145,4,gold)
-   rect(274,155,112,47,paper,3,5);label('EXIT',330,189,29,red,94)
+   // Hang the sign on one glass leaf so the lettering stays together.
+   line([[265,161],[290,145],[315,161]]);dot(290,145,4,gold)
+   rect(260,155,60,29,paper,2,4);label('EXIT',290,176,18,red,52)
   },2),[0,h/2,d/2],Math.PI)
   // A wire display just inside each pane gives a little parallax against
   // the street. No mesh spans the doorway or the sign above the exit.

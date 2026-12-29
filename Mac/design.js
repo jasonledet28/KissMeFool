@@ -40,7 +40,6 @@ const labDesign=(()=>{
  ui('count','Pieces counter',hud,'Collected pieces in the collection challenge.','Pieces 8',panel(15,cream,0,85))
  ui('ropeCount','Jump rope score',hud,'Floating score above the player. The end state uses its own color.','12',{size:['Type size',46,18,72,1,'px']})
  ui('prompt','Action prompt',hud,'Interaction hints above the movement controls.','Tap to talk',panel(15,cream,0,90))
- ui('doorHint','Door hint',hud,'Shown near an open entrance.','Tap the door to enter',panel(15))
  ui('talkCue','Talk indicator',story,'Three dots above a character before a conversation.','•••',{...text(26,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',4,1,8]},{selector:'#bubble:not(.open)'})
  ui('bubble','Speech bubble',story,'Open conversations at bottom center.','Wanna play?',{...text(22,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',3,1,8]},{selector:'#bubble.open'})
  ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],button:['Next button','#f5efe0'],edge:['Outline',black]})

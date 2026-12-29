@@ -14,7 +14,7 @@
   const entry={room:'arena',mesh:new THREE.Mesh(new THREE.PlaneGeometry(3,2.6),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}))}
   // The center pair of glass doors moves with the editable parcel.
   function doorway(){
-   if(lobby.deleted||lobby.editHidden)return null
+   if(!lobby||lobby.deleted||lobby.editHidden)return null
    const yaw=(lobby.editAngle||0)*Math.PI/180,nx=Math.sin(yaw),nz=Math.cos(yaw),k=lobby.editScale||1
    const x=lobby.x+nx*12.1*k,z=lobby.z+nz*12.1*k,y=surfaceY(x,z)
    Object.assign(entry,{x,z,nx,nz,y,yaw,hw:1.5*k,depth:1.36*k+.3})
@@ -25,11 +25,13 @@
   function visit(){
    const dr=doorway()
    if(!dr||INTERIOR.on||INTERIOR.busy)return
-   enterRoom('arena',{x:dr.x+dr.nx*1.05,z:dr.z+dr.nz*1.05,yaw:dr.yaw,door:dr})
+   const back=CAM_BACK+.4
+   enterRoom('arena',{x:dr.x+dr.nx*back,z:dr.z+dr.nz*back,yaw:dr.yaw+Math.PI,door:dr})
+   lobby.entering=INTERIOR.busy
   }
   const canEnter=()=>!INTERIOR.on&&!INTERIOR.busy&&ready()&&P.grounded&&!globalThis.SKATE_LESSONS?.active()
   MH.onTap(ray=>{
-   if(!canEnter()||!doorway()||!doorState(entry).on||!ray.intersectObject(entry.mesh).length)return false
+   if(!canEnter()||INTERIOR.cool===entry||!doorway()||!doorState(entry).on||!ray.intersectObject(entry.mesh).length)return false
    visit();return true
   })
   ROOM_DEFS.arena={w:28,d:21,h:8,door:{side:'+z',c:0,hw:1.5},spawn:[0,6.76,-.5],build(R,api){
@@ -38,16 +40,18 @@
    R.guestCue=()=>inTryout()?callout():null
    R.resetService=()=>{if(actor===jo)missionStop()}
   }}
-  function visitFrame(){
+  function visitFrame(dt){
+   if(lobby&&(!INTERIOR.busy||INTERIOR.on))lobby.entering=false
+   const on=canEnter()&&doorway()&&doorState(entry).on
+   if(INTERIOR.cool===entry&&!INTERIOR.busy&&(!on||!inp.F&&!inp.B))INTERIOR.cool=null
+   const open=streetDoor(lobby,on&&INTERIOR.cool!==entry,dt)
    if(inside()){
     if(jo.rig.body.parent!==INTERIOR.scene)INTERIOR.scene.add(jo.rig.body)
     return
    }
    if(jo.rig.body.parent!==scene)scene.add(jo.rig.body)
-   if(!canEnter()||!doorway())return
-   const st=doorState(entry)
-   if(!st.on){if(INTERIOR.cool===entry)INTERIOR.cool=null;return}
-   if(INTERIOR.cool!==entry&&inp.F&&Math.cos(P.yaw-entry.yaw)>.5)visit()
+   if(open&&forwardStride>0&&Math.cos(P.yaw-entry.yaw)>.6&&
+      (P.x-entry.x)*entry.nx+(P.z-entry.z)*entry.nz<=SHOE_CLEARANCE+.22)visit()
   }
   function mapHome(a){
    if(a!==jo||current!==4)return a.home

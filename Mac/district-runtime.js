@@ -61,7 +61,9 @@ function addDistrict(data,texture){
  function house(id,kit,far){
   const b=group(),h=streetKit.defs[id].h,roof=h-kit.roofY
   const img=side=>tex(doc(streetKit.facade(id,tone,side,true,3,false,frame,null,kits[id]),256,h,1.5))
-  block(b,0,roof*k/2,-.12,W-.026,roof*k,D-.27,c[kit.wall])
+  // Leave room for the moving doors without moving the rear wall.
+  const recess=!far&&['soda209','sole','gallery'].includes(id)?68*k-.255:0
+  block(b,0,roof*k/2,-.12-recess/2,W-.026,roof*k,D-.27-recess,c[kit.wall])
   plainSides(b,W,D,roof*k,c[kit.wall])
   if(id==='lateCup')coffeeReturn(b,W,D,tone,texture)
   panel(b,0,h*k/2,-D/2,W*256/242,h*k,img('rear'),Math.PI)
@@ -332,6 +334,13 @@ function addDistrict(data,texture){
  // Keep the cached instance matrices, collision boxes and walkable steps together.
  function registerBuilding(lot,r){
   const {o,step,bounds}=r
+  // A story location keeps its original lot object through editor moves.
+  // Keep references to the moving meshes out of serialized map records.
+  if(r.landmark||r.modelId==='sole'||r.modelId==='gallery'){
+   const site=r.landmark?o:lot
+   Object.defineProperty(site,'leaves',{value:[],configurable:true})
+   r.items[0].doorSite=site
+  }
   // Keep the generated dimensions (including alley cuts) as the 100% pose.
   // Saved map records retain their original dimensions and one scale factor.
   const {w,d,fw,dep,h,nx,nz}=lot
@@ -681,6 +690,41 @@ function addDistrict(data,texture){
  meetingHome()
  school()
  landmark('school')
+ // A single lobby print supplies both the fixed surround and the swinging
+ // glass. Crop in drawing units so no handles or door outlines stay behind.
+ function glazedPair(b,map,cx,cy,z,W,H,k,left,top,w,h,arcade){
+  function cut(x,y,width,height,hinge=0){
+   const pivot=x+(1-hinge)*width/2
+   const geo=hinge?new T.BoxGeometry(width*k,height*k,.045).translate(hinge*width*k/2,0,-.0225)
+    :new T.PlaneGeometry(width*k,height*k)
+   const {position,uv}=geo.attributes
+   for(let i=0;i<position.count;i++)uv.setXY(i,(pivot+position.getX(i)/k)/W,1-(y+height/2-position.getY(i)/k)/H)
+   const m=part(b,geo,{map,alphaTest:.45},cx+(pivot-W/2)*k,cy+(H/2-y-height/2)*k,z)
+   if(hinge){m.userData.hinge=hinge;m.name=b.name+' · glass door'}
+  }
+  cut(0,0,W,top)
+  cut(0,top,left,h);cut(left+w,top,W-left-w,h)
+  cut(0,top+h,W,H-top-h)
+  cut(left,top,w/2,h,1);cut(left+w/2,top,w/2,h,-1)
+  const span=w*k,base=cy+(H/2-top-h)*k
+  roomPart(b,'Lobby reveal',cx,base,z,box=>{
+   box(0,h*k/2,-1.64,span,h*k,.08,'#222b35')
+   box(0,.02,-.82,span,.04,1.64,arcade?'#73534b':'#9b7a5a')
+   box(0,h*k,-.82,span,.08,1.64,'#28313a')
+   for(const sign of [-1,1]){
+    box(sign*(span/2+.025),h*k/2,-.82,.05,h*k,1.64,'#36414a')
+    const x=sign*.87
+    if(arcade){
+     box(x,.89,-1.55,.66,1.78,.12,'#141c29')
+     box(x,1.59,-1.48,.53,.14,.04,sign<0?'#f3bf5c':'#8fd2c7')
+     box(x,1.15,-1.48,.43,.33,.04,sign<0?'#609aaf':'#cc6852')
+    }else{
+     box(x,1.42,-1.55,.15,2.5,.1,'#a75b3e')
+     box(x,1.98,-1.48,.36,.12,.06,'#f0d29a')
+    }
+   }
+  })
+ }
  // More-Plays Center. Local +Z faces the crossing at the end of Park West.
  {
   const {x,z}=arenaLot,b=group(),rust='#aa573d',deep='#673b32',frameColor='#324347'
@@ -689,6 +733,10 @@ function addDistrict(data,texture){
    function tier(w,d,r,y,h,color,forward=0,opening=false){
     const a=w/2,v=d/2,s=new T.Shape()
     s.moveTo(-a+r,-v)
+    if(y<0){ // Cut into the ground tier behind the center doors only.
+     s.lineTo(-1.54,-v);s.lineTo(-1.54,1.7-v)
+     s.lineTo(1.54,1.7-v);s.lineTo(1.54,-v)
+    }
     s.lineTo(a-r,-v);s.quadraticCurveTo(a,-v,a,-v+r)
     s.lineTo(a,v-r);s.quadraticCurveTo(a,v,a-r,v)
     s.lineTo(-a+r,v);s.quadraticCurveTo(-a,v,-a,v-r)
@@ -703,9 +751,10 @@ function addDistrict(data,texture){
      .rotateX(-Math.PI/2).translate(0,y,forward),color)
    }
    tier(30,24,5,-2,6.38,'#69898d')
+   beam(0,4.2,11.15,3.1,.36,1.7,frameColor)
    for(const side of [-1,1]){
     for(let i=-5;i<=5;i++)beam(15*side,1.25,i*1.36,.12,6.25,.11,frameColor)
-    for(let i=-7;i<=7;i++)beam(i*1.37,1.25,12*side,.1,6.25,.12,frameColor)
+    for(let i=-7;i<=7;i++)if(side<0||Math.abs(i)>1)beam(i*1.37,1.25,12*side,.1,6.25,.12,frameColor)
     beam(10*side,1.24,16,1.12,6.2,1.85,deep)
     beam(10*side,1.26,16.94,.93,6.18,.05,rust)
    }
@@ -774,7 +823,7 @@ function addDistrict(data,texture){
    line('M12 54l26 -30M20 62l11 -12',3,glass)+line('M0 82H75',5,frameColor)+
    (i%4===1||i%4===2?box(2,87,71,132,'#415659',5)+box(9,95,57,92,'#658584',3)+
     line('M9 151h57',5,paper):''),75*i,0))
-  panel(b,0,1.85,12.09,18,4.4,tex(doc(lobby,900,220,2)))
+  glazedPair(b,tex(doc(lobby,900,220,2)),0,1.85,12.09,900,220,.02,375,87,150,132,false)
   put(b,x,H(x,z)+SWALK_LIFT,z,0,190,0,30,24)
   items.at(-1).cullSphere=new T.Box3().setFromObject(b).getBoundingSphere(new T.Sphere())
  }
@@ -784,7 +833,7 @@ function addDistrict(data,texture){
   const {x,z,w:d,d:w}=cinemaLot,b=group(),unit=d/242
   b.name='Prospect Cinema'
   buildingFooting(b,d,w,1.5)
-  block(b,0,149*unit,-.23,d,298*unit,w-.46,'#af795c')
+  block(b,0,149*unit,-1.45,d,298*unit,w-2.9,'#af795c')
   makeCornerFront(b,{artId:'movies',tone,kit:kits.movies,w:d,d:w,x:0,z:0},texture,0,frame,true)
   const brick=box(0,0,210,300,'#ae785b',4)+times(3,i=>box(9+66*i,27,60,178,'#936049',3)+box(11+66*i,30,56,170,'#b57d61',1))+
    times(14,i=>line('M'+(17+i*31%164)+' '+(40+i*43%156)+'h14m-8 0v5',1.4,brown))+
@@ -800,7 +849,7 @@ function addDistrict(data,texture){
   const {x,z,w,d}=arcadeLot,b=group(),slate='#475364',dark='#242b36',milk='#ffefd1',rust='#98563e',aqua='#78bdba'
   b.name='Arcade'
   buildingFooting(b,w,d,1)
-  block(b,0,3,-.2,w,6,d-.4,slate)
+  block(b,0,3,-1.03,w,6,d-2.06,slate)
   function brick(width){
    return rect(0,0,width,240,slate,0)+times(24,j=>g(
     line('M0 0h'+width,1,'#37404d')+times(Math.floor(width/23),i=>
@@ -836,7 +885,7 @@ function addDistrict(data,texture){
     line('M10 35L30 14M20 36l10 -11',2.4,'#8db0b2')+box(i?7:42,52,5,21,sand,2),33+55*i,44))+
    line('M3 42H173M88 4V42',5,ink)+line('M3 42H173M88 4V42',2.2,rust)+
    box(102,84,31,15,dark,1)+label('OPEN',117,88,7,aqua,2)
-  panel(b,-2.2,1.99,3.63,4.4,3.975,tex(doc(glassArt,176,159,3)))
+  glazedPair(b,tex(doc(glassArt,176,159,3)),-2.2,1.99,3.63,176,159,.025,33,44,110,112,true)
   put(b,x,H(x,z)+SWALK_LIFT,z,0,160,0,w,d)
  }
  landmark('arcade')
@@ -923,6 +972,7 @@ function addDistrict(data,texture){
   if(TREEHOUSE.pit&&x===TREEHOUSE.pit[0]&&z===TREEHOUSE.pit[1]){
    const home=streetModel3(T,'treehouse',{tone})
    home.name='treehouse'
+   TREEHOUSE.portal={leaves:[home.getObjectByName('Treehouse door')]}
    home.scale.setScalar(.016)
    TREEHOUSE.m=put(home,x,TREEHOUSE.y0,z,Math.PI/2,100,.52)
    return
@@ -1110,6 +1160,13 @@ function addDistrict(data,texture){
   item.parts=[]
   root.traverse(o=>{
    if(!o.isMesh||o.material.isShaderMaterial)return
+   // Keep hinged panels under their own parcel, outside the static batches.
+   if(o.parent?.userData.hinge){item.hasDoor=true;return}
+   if(o.userData.hinge){
+    item.doorSite?.leaves.push(o)
+    item.hasDoor=true
+    return
+   }
    const flipped=o.matrixWorld.determinant()<0
    const key=o.geometry.id+':'+o.material.id+':'+flipped
    if(!batches.has(key))batches.set(key,{o,flipped,size:0})
@@ -1166,9 +1223,9 @@ function addDistrict(data,texture){
  }
  for(const item of items){
   const remove=[]
-  item.m.traverse(o=>{if(o.isMesh&&batches.get(o.geometry.id+':'+o.material.id+':'+(o.matrixWorld.determinant()<0))?.mesh)remove.push(o)})
+  item.m.traverse(o=>{if(o.isMesh&&!o.userData.hinge&&!o.parent?.userData.hinge&&batches.get(o.geometry.id+':'+o.material.id+':'+(o.matrixWorld.determinant()<0))?.mesh)remove.push(o)})
   for(const o of remove)o.parent.remove(o)
-  if(item.parts.length&&item.parts.every(p=>p.batch.mesh)&&!item.m.children.some(o=>o.material?.isShaderMaterial))scene.remove(item.m)
+  if(!item.hasDoor&&item.parts.length&&item.parts.every(p=>p.batch.mesh)&&!item.m.children.some(o=>o.material?.isShaderMaterial))scene.remove(item.m)
  }
  // Three zones share one authoritative map. Keep collision, story state and
  // shared art independent from the lifetime of individual render instances.

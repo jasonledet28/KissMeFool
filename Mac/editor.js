@@ -466,6 +466,10 @@ const playTabs=[
  {title:'Scenes',groups:[['Quick starts',[
   ['scene','My scene','Start at the green pin.'],
   ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
+  ['tricks','Skateboard tricks','Fill Jump and release. Tap again while rising. Center for a kickflip, ↑ heelflip, ↓ shove-it, ← frontside 360, → tre flip.'],
+  ['cinema','Prospect Cinema','Walk through the doors for A Pigeon on the Roof.'],
+  ['arcade','Arcade','Walk in to play the cabinets, pinball and prize claw.'],
+  ['soda209','209 Soda Station','Walk toward the door. Pause to see it open a little, then walk in.'],
   ['water','Waterfront','Start at the 8th Avenue pier.'],
   ['example','Example','Deliver a message in a separate sample scene.']
  ]]]}
@@ -521,7 +525,7 @@ function showPlaytest(){
   }
   d.close()
   const id=btn.dataset.start
-  if(id)playtest(['wire','scene','water','example','six'].includes(id)?id:'activity:'+id)
+  if(id)playtest(['wire','scene','water','example','six','soda209','cinema','arcade','tricks'].includes(id)?id:'activity:'+id)
  }
  d.onkeydown=e=>{
   if(e.target.getAttribute('role')!=='tab')return

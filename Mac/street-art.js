@@ -487,7 +487,7 @@ const streetKit=(()=>{
   a+=line('M98 70H158M98 119H158M128 70V162 M98 157H158',4.2,steel)
   a+=line('M99 73L127 117L99 149M157 73L129 117L157 149',2.4,steel)
   a+=times(2,i=>rect(122+i*9,110,3.5,17,yellow,1.4,1.6))
-  a+=g(box(-15,-6,30,12,paper,1.7)+label('OPEN',0,-3.6,7.1,ink,2.1),128,95,1,-5)
+  a+=g(box(-15,-6,30,12,paper,1.7)+label('OPEN',0,-3.6,7.1,ink,2.1),128,61,1,-3)
   // Wire shelves leave room below for the one pair that matters.
   const sneaker=(color,trim)=>p('M0 6L4 1L11 0L16 5Q23 5 24 10H0Z',color,1.6)+
     line('M1 9H23',2.2,paper)+line('M6 5H10L9 3',1.6,trim)
@@ -501,6 +501,10 @@ const streetKit=(()=>{
   a+=g(box(-15,-6,30,12,paper,1.2)+label('34',-6,-3.6,7)+e(2,3,.7,.7,ink)+label('99',8,-3.6,5.5),203,145,1,-3)
   if(!depthPass)a+=g(sneaker(paper,orange),179,111,1.9)+g(sneaker(paper,orange),190,103,1.7)
   return a+line('M10 50H245M10 161H91M165 161H245',2,lip)
+ }
+ function sodaLights(c){
+  return c.line('M14 47Q57 66 97 47Q144 63 197 47',1.5)+
+   times(14,i=>c.e(19+i*13.3,51+8*Math.abs(Math.sin(i*.47)),2,2.5,[c.red,'#ffdb86',c.mint][i%3],.7))
  }
  function facade(id,t=0,side=false,bare=false,floors=3,depthPass=false,style='brick',openings=null,choices){
   const kit=building(id,choices,style);style=kit.frame
@@ -701,8 +705,7 @@ const streetKit=(()=>{
    const ufo=line('M166 76Q174 57 186 74M161 79Q158 73 176 72T193 77Q193 82 177 82T161 79Z',1.9,aqua)+line('M172 84l-6 12M177 85v10M182 84l6 12',2,'#ff9267')
    z+=wrap(g(ufo,-.5,-.5,1.01),.33)+ufo
    for(const x of [16,105,158])z+=g(wrap(p('M0 0H26L0 57ZM30 0H35L0 75V65Z',paper,0),.14),x,55)
-   z+=line('M14 47Q57 66 97 47Q144 63 197 47',1.5)
-   for(let i=0;i<14;i++)z+=e(19+i*13.3,51+8*Math.abs(Math.sin(i*.47)),2,2.5,[red,lit,mint][i%3],.7)
+   if(!depthPass)z+=sodaLights(c)
    z+=box(201,34,43,129,black,2)+rect(207,43,31,15,umber,1)+label('209',222,46,8,yellow,1.7)
    for(let i=0;i<5;i++)z+=line('M'+(207+i*7)+' 65v81',1.7)
    z+=line('M204 65H241M204 146H241M205 133L222 117L240 133L222 146Z',2)+e(236,110,2,2,yellow,1)
@@ -992,6 +995,6 @@ const streetKit=(()=>{
   playTower:[[0,0,131,49],[81,115,30,70],[-81,73,28,30]],
   climber:[[0,0,72,72]]
  }
- return {blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
+ return {sodaLights,blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
 })()
 

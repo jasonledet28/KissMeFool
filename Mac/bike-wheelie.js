@@ -1,14 +1,17 @@
-  // Pull back briefly to pop. Once up, back lifts and forward lowers the
-  // wheel. The arrows show which way to correct as the smiley drifts.
+  // The middle holds position. Two short green bands drive both kinds
+  // of balance. Beyond them the arrows point back toward safety.
+  const centerBand=22,travelBand=12,safeEdge=centerBand+travelBand;
+  const meterGreen='#71d79a';
   const wheelieMeter=document.createElement('div');
   wheelieMeter.id='wheelieMeter';
   wheelieMeter.hidden=true;
   wheelieMeter.style.cssText='position:fixed;top:49%;left:clamp(64%,calc(50% + 27vh),78%);transform:translate(-50%,-50%);height:clamp(105px,30vh,176px);z-index:8;pointer-events:none';
-  wheelieMeter.innerHTML=`<svg height="100%" viewBox="0 0 54 186" role="img" aria-label="Balance. Keep the smiley in the gold zone. Press forward to move up, back to move down.">
+  wheelieMeter.innerHTML=`<svg height="100%" viewBox="0 0 54 186" role="img" aria-label="Balance. Press forward to move up, back to move down. Yellow holds still. Upper green goes forward, lower green goes backward. Return from the dark ends within one second.">
     <g stroke="#211e1b" stroke-linecap="round" stroke-linejoin="round">
       <rect x="14" y="25" width="26" height="136" rx="13" fill="#211e1b" fill-opacity=".76" stroke-width="3"/>
-      <rect x="16" y="71" width="22" height="44" rx="6" fill="#ffcf42" stroke="none"/>
-      <path d="M24 46h6m-6 13h6m-6 68h6m-6 13h6" stroke="#fff8e5" stroke-width="3"/>
+      <rect x="16" y="${93-safeEdge}" width="22" height="${2*safeEdge}" rx="5" fill="${meterGreen}" stroke="none"/>
+      <rect x="16" y="${93-centerBand}" width="22" height="${2*centerBand}" fill="#ffcf42" stroke="none"/>
+      <path d="M24 46h6m-6 94h6" stroke="#fff8e5" stroke-width="3"/>
       <path data-up="" d="M14 16 27 4 40 16Z" fill="#fff8e5" stroke-width="3.5"/>
       <path data-down="" d="M14 170 27 182 40 170Z" fill="#fff8e5" stroke-width="3.5"/>
       <g data-marker="" stroke-width="3.5" fill="#fff8e5">
@@ -34,15 +37,19 @@
     b.tilt=clamp(b.tilt+b.rate*dt,-1,1);
     // Keep the marker recoverable even when held against a stop.
     if(Math.abs(b.tilt)>=1)b.rate=0;
-    const offset=54*b.tilt,balanced=Math.abs(offset)<=22;
+    const offset=54*b.tilt,balanced=Math.abs(offset)<=safeEdge;
+    // Screen Y increases down. Use the smiley's center, even when a
+    // corrective tap points the other way or the stick is released.
+    b.travel=balanced&&Math.abs(offset)>centerBand?-Math.sign(offset):0;
     if(balanced)b.outsideSince=null;
     else if(b.outsideSince===null)b.outsideSince=b.time;
     const expired=!balanced&&b.time-b.outsideSince>=1-1e-9;
-      const gold='#ffcf42',paper='#fff8e5';
-      wheelieMarker.setAttribute('transform','translate(0 '+offset+')');
-      wheelieMouth.setAttribute('d',balanced?'M19 96q8 11 16 0':'M19 102q8 -11 16 0');
-      wheelieUp.setAttribute('fill',offset>22?gold:paper);
-      wheelieDown.setAttribute('fill',offset< -22?gold:paper);
+    const gold='#ffcf42',paper='#fff8e5';
+    wheelieMarker.setAttribute('transform','translate(0 '+offset+')');
+    wheelieMarker.setAttribute('fill',b.travel?meterGreen:paper);
+    wheelieMouth.setAttribute('d',balanced?'M19 96q8 11 16 0':'M19 102q8 -11 16 0');
+    wheelieUp.setAttribute('fill',b.travel>0?meterGreen:offset>safeEdge?gold:paper);
+    wheelieDown.setAttribute('fill',b.travel<0?meterGreen:offset< -safeEdge?gold:paper);
     return !expired
   }
   // Use the bike's correction curve and one-second recovery window on loose balls.
@@ -82,9 +89,10 @@
       footing.foot=1-footing.foot
       footing.stepAge=0
     }
-    const target=input*(input<0?.69:.94)
-    footing.speed+=(target-footing.speed)*(1-Math.exp(-dt*(input?9:12)))
-    if(Math.abs(footing.speed)<.005)footing.speed=0
+    const travelDir=footing.travel
+    if(!travelDir){footing.speed=0;return}
+    const target=travelDir<0?-.69:.94
+    footing.speed+=(target-footing.speed)*(1-Math.exp(-dt*14))
     const p=o.m.position,b=o.b
     const x=p.x-Math.sin(P.yaw)*footing.speed*dt,z=p.z-Math.cos(P.yaw)*footing.speed*dt
     const inside=b?x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1:o.canRoll(x,z)
@@ -206,19 +214,13 @@
           }else{
             b.held=0;b.active=true;b.time=0;b.tilt=.06;b.rate=.42;
             b.ignoreForward=inp.F;
-            // One pedal stroke gets the wheel off the ground from rest.
-            s.speed=Math.max(s.speed,1.45*rideSurface(P.x,P.z,'bike'));
           }
         }
       }
       b.last=down;
       if(b.active){
-        if(!advanceBalance(b,dt,down)||s.speed<.16)b.stop();
-        else{
-          // Lean control is separate from propulsion. Preserve entry pace
-          // while respecting the current ground's speed cap.
-          dir=clamp(s.speed/(5.6*rideSurface(P.x,P.z,'bike')),.5,1);
-        }
+        if(!advanceBalance(b,dt,down))b.stop();
+        else dir=b.travel>0?.5:b.travel<0?-.72:0;
       }
       const target=b.active?(.65+.33*b.tilt)*THREE.MathUtils.smoothstep(b.time,0,.22):0;
       b.angle+=clamp(target-b.angle,-dt*4.3,dt*5);
