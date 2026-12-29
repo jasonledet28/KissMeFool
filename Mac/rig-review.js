@@ -11,7 +11,9 @@ const rigReview=(()=>{
    /^(hoops|pizza|mail|kid|dance|spritz|gus|bloom|skater|king|surveyor|buyer|cop|artist|curator|pip|nico|ace)$/.test(id)?'Story':'Town'
   return {part,id,name,group}
  }).sort((a,b)=>a.name.localeCompare(b.name))
- const groups=['All','Story','Town','Mice','Birds'],modes=['Solo','All views','All poses','Compare']
+ const reviewing='In review'
+ const groups=['All',reviewing,'Story','Town','Mice','Birds'],modes=['Solo','All views','All poses','Compare']
+ const queue=new Map()
  let pref={}
  try{pref=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
  let row=rows.find(r=>r.id===(pref.id||'r27'))||rows[0],dir=directions[pref.dir]?+pref.dir:2
@@ -20,7 +22,7 @@ const rigReview=(()=>{
  let speed=[.25,.5,1,1.5].includes(pref.speed)?pref.speed:1
  let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,elapsed=0
  let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false
- let info=null,submitting=false,timeout,localOnly=false,saving=false,warning='',saveTimer
+ let info=null,resumeReview=false,submitting=false,timeout,localOnly=false,saving=false,warning='',saveTimer
  let pendingDrafts={},loadNotice='Loading rig rounds…'
  const requests=new Map(),attaching=new Set()
  const record=reviews.rigReview?.record||{}
@@ -49,7 +51,7 @@ const rigReview=(()=>{
  function markup(){
   return `<div class="rr">
    <div class="rr-head"><h1>Rig Review</h1>
-    <select id="rrGroup" aria-label="Cast group">${options(groups.map(n=>[n,n+' · '+rows.filter(r=>n==='All'||r.group===n).length]),group)}</select>
+    <select id="rrGroup" aria-label="Cast group"></select>
     <select id="rrWho" aria-label="Character"></select>
     <div class="rr-nav"><button aria-label="Previous character" id="rrPrev" title="Previous character (←)">←</button><span id="rrCount"></span><button aria-label="Next character" id="rrNext" title="Next character (→)">→</button></div>
     <div class="rr-tools"><button id="rrInbox">Notes</button><button id="rrSubmit" class="primary" disabled>Submit round</button></div>
@@ -57,7 +59,13 @@ const rigReview=(()=>{
    <div class="rr-grid"><div class="rr-player">
     <div id="rrActions" role="group" aria-label="Pose">${rigActions.map((a,i)=>chip(label(a),i)).join('')}</div>
     <div class="rr-screen">
-     <div class="rr-toolbar"><div id="rrModes">${modes.map(chip).join('')}</div><button id="rrEdit">Edit in Parts ↗</button></div>
+     <div class="rr-toolbar"><div id="rrModes">${modes.map(chip).join('')}</div>
+      <div id="rrQueue" hidden>
+       <button id="rrEarlier" aria-label="Previous review note">‹</button>
+       <select id="rrClip" aria-label="Poses in review"></select>
+       <button id="rrLater" aria-label="Next review note">›</button>
+      </div>
+      <button id="rrEdit">Edit in Parts ↗</button></div>
      <div id="rrStage"></div><div id="rrLoading" role="status"></div>
      <div class="rr-transport">
       <button id="rrPlay" title="Play or pause (Space)"></button>
@@ -91,32 +99,93 @@ const rigReview=(()=>{
   const found=rows.find(r=>r.part===part||part===revision&&hasRevision(r))
   if(found&&hasRevision(found))useRevision=part===revision
   if(!found)return
-  row=found;group='All';phase=0
+  row=found;group='All';resumeReview=false;phase=0
   const saved=library.editing?.[part]
   if(viewKeys.includes(saved?.view))dir=viewKeys.indexOf(saved.view)
   if(rigActions.includes(saved?.pose))act=saved.pose
  }
+ // The round snapshot contains all earlier notes. Only changes belong to
+ // this pass. Keep new drafts and explicit Revise requests alongside them.
+ function collectReview(){
+  const sent=lastRound()?.changes||{}
+  queue.clear()
+  for(const [key,value] of Object.entries({...sent,...record})){
+   const prior=sent[key],local=draft(key)
+   const accepted=['Like','Keep'].includes(value.vote)&&value.vote!==prior?.vote
+   if(!local.note?.trim()&&!local.reference&&value.vote!=='Revise'&&(!prior||accepted))continue
+   const who=rows.find(r=>r.id===value.id)
+   if(!who||!viewKeys.includes(value.view)||!rigActionsFor(who.part).includes(value.pose))continue
+   if(value.part===revision&&!hasRevision(who))continue
+   if(!queue.has(who))queue.set(who,[])
+   queue.get(who).push({key,item:value})
+  }
+  for(const list of queue.values())list.sort(({item:a},{item:b})=>
+   rigActions.indexOf(a.pose)-rigActions.indexOf(b.pose)||viewKeys.indexOf(a.view)-viewKeys.indexOf(b.view))
+ }
+ const inGroup=(who,g)=>g===reviewing?queue.has(who):g==='All'||who.group===g
+ function reviewClips(){
+  const list=queue.get(row)||[]
+  by('Queue').hidden=group!==reviewing||!list.length
+  if(by('Queue').hidden)return
+  const current=list.findIndex(v=>v.key===keyFor())
+  const choices=list.map(({key,item},i)=>{
+   const version=hasRevision(row)?(item.part===revision?' · Cast':' · Original'):''
+   return [key,(i+1)+'/'+list.length+' · '+label(item.pose)+' · '+directions[viewKeys.indexOf(item.view)]+version]
+  })
+  if(current<0)choices.unshift(['',list.length+' to review'])
+  by('Clip').innerHTML=options(choices,current<0?'':keyFor())
+  by('Earlier').disabled=by('Later').disabled=list.length===1&&current===0
+ }
+ function stepClip(delta){
+  const list=queue.get(row)
+  if(!list?.length)return
+  const i=list.findIndex(v=>v.key===keyFor())
+  jump(list[i<0?(delta>0?0:list.length-1):(i+delta+list.length)%list.length].item)
+ }
  function selectOptions(){
-  subset=rows.filter(r=>group==='All'||r.group===group)
+  if(group===reviewing&&!queue.size){
+   // The native round history can arrive after the local notes file.
+   resumeReview=!info
+   group='All'
+  }
+  subset=rows.filter(r=>inGroup(r,group))
   if(!subset.includes(row))row=subset[0]
   act=poseForRig(row.part,act)
-  by('Group').value=group
+  const select=by('Group')
+  select.innerHTML=options(groups.map(n=>[n,n+' · '+rows.filter(r=>inGroup(r,n)).length]),group)
+  if(select.options)select.options[groups.indexOf(reviewing)].disabled=!queue.size
   by('Who').innerHTML=options(subset.map(r=>[r.id,r.name]),row.id)
   by('Count').textContent=(subset.indexOf(row)+1)+' / '+subset.length
+  by('Prev').disabled=by('Next').disabled=subset.length<2
+  reviewClips()
+ }
+ function syncReview(){
+  collectReview()
+  // Never switch the displayed character under an active text edit.
+  if(group===reviewing&&!queue.has(row)){group='All';persistPrefs()}
+  selectOptions()
+ }
+ function chooseCharacter(who){
+  if(group===reviewing){
+   const list=queue.get(who)
+   const current=who===row&&list.find(v=>v.key===keyFor())
+   jump((current||list[0]).item)
+  }else change(who,act,dir)
  }
  function change(who,pose,angle,frame,lap=0){
+  resumeReview=false
   pose=poseForRig(who.part,pose)
   const changed=who!==row,newAct=pose!==act
   const outgoing=!changed&&newAct&&playing&&angle===dir&&frame==null&&act!=='Rest'?solo?.shown:null
   if(changed||newAct&&!sameStride(act,pose))phase=0
   row=who;act=pose;dir=angle
-  if(group!=='All'&&row.group!==group)group='All'
+  if(!inGroup(row,group))group='All'
   if(frame!=null){playing=false;phase=lap+(frame-1)/configFor(act,dir).frames}
   if(changed){artwork=null;elapsed=0}
   selectOptions();refresh(outgoing)
  }
  function step(delta){
-  change(subset[(subset.indexOf(row)+delta+subset.length)%subset.length],act,dir)
+  chooseCharacter(subset[(subset.indexOf(row)+delta+subset.length)%subset.length])
  }
  function configFor(pose,index){
   const part=currentPart(),who=castIndex[row.part].who??2
@@ -263,13 +332,14 @@ const rigReview=(()=>{
   }).catch(()=>ref.textContent='Reference unavailable')
  }
  function markNotes(){
-  const keys=Object.keys(record).filter(k=>record[k].vote||record[k].note?.trim()||record[k].reference)
+  const all=Object.keys(record).filter(k=>record[k].vote||record[k].note?.trim()||record[k].reference)
+  const keys=group===reviewing?queue.get(row).map(v=>v.key):all
   for(const b of by('Actions').children){
    const pose=rigActions[+b.dataset.index]
    b.classList.toggle('marked',keys.some(k=>k.startsWith(reviewId(row)+'|'+pose+'|')))
   }
   for(const b of area.querySelectorAll('.rr-cell[data-key]'))b.classList.toggle('marked',keys.includes(b.dataset.key))
-  by('Inbox').textContent=keys.length?'Notes · '+keys.length:'Notes'
+  by('Inbox').textContent=all.length?'Notes · '+all.length:'Notes'
  }
  async function refresh(outgoing){
   if(!active)return
@@ -338,6 +408,7 @@ const rigReview=(()=>{
  }
  function edit(patch,context=details(),pin=framePin()){
   const key=[context.part===revision?'artist-revision':context.id,context.pose,context.view].join('|')
+  resumeReview=false
   const prior=record[key]||{},fresh=alreadySent(key,prior),old=draft(key)
   let value={...prior,...context,...patch}
   if(!('vote' in patch)){
@@ -354,6 +425,8 @@ const rigReview=(()=>{
   else delete record[key]
   saveNotes()
   if(!active)return
+  // Text changes inside an existing draft leave queue membership intact.
+  if(!('note' in patch&&patch.note.trim()&&old.note?.trim()))syncReview()
   markNotes();roundUI()
   if(key===keyFor()){
    pinUI();voteUI()
@@ -487,7 +560,11 @@ const rigReview=(()=>{
   const was=lastRound()?.id
   info=state;submitting=false;pendingDrafts={}
   if(!active)return
-  if(was!==lastRound()?.id)feedback()
+  if(was!==lastRound()?.id||resumeReview){
+   if(resumeReview)group=reviewing
+   resumeReview=false
+   syncReview();feedback()
+  }
   roundUI()
  }
  function requestRounds(action){
@@ -589,17 +666,26 @@ const rigReview=(()=>{
  }
  function open(){
   active=true;area.innerHTML=markup()
+  collectReview()
   selectOptions()
   by('Group').onchange=e=>{
    group=e.target.value
-   change(rows.find(r=>group==='All'||r.group===group),act,dir)
+   const first=rows.find(r=>inGroup(r,group))
+   if(!first){selectOptions();return}
+   chooseCharacter(group===reviewing&&queue.has(row)?row:first)
   }
   by('Version').onchange=e=>{
    useRevision=e.target.value==='new'
    artwork=null
+   reviewClips()
    refresh()
   }
-  by('Who').onchange=e=>change(subset.find(r=>r.id===e.target.value),act,dir)
+  by('Who').onchange=e=>chooseCharacter(subset.find(r=>r.id===e.target.value))
+  by('Clip').onchange=e=>{
+   const target=queue.get(row)?.find(v=>v.key===e.target.value)
+   if(target)jump(target.item)
+  }
+  by('Earlier').onclick=()=>stepClip(-1);by('Later').onclick=()=>stepClip(1)
   by('Next').onclick=()=>step(1);by('Prev').onclick=()=>step(-1)
   by('Play').onclick=togglePlay
   by('Back').onclick=()=>seek(+by('Scrub').value-1)

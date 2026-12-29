@@ -370,6 +370,42 @@ function closeToFloor(m,rest,foot,label){
   }
  }
 }
+// F811–814. Keep the Run and Hop rhythms distinct. A stock Wave gets a
+// continuous elbow, while a resized forearm must keep its own drawing.
+{
+ const part='Broccoli · Ink',views=S.cast[part]
+ for(const [dir,key] of rigViewKeys.entries()){
+  const sample=(act,t)=>{
+   const ls=poseLayers(views[key],act),m=api.frame(ls,{part,dir,act},t,S)
+   const layer=id=>ls.find(l=>l.id===id)
+   const pt=id=>{const l=layer(id);return m.get(l).translate(l.x,l.y)}
+   return {ls,m,pt,layer}
+  }
+  if(dir===0||dir===4){
+   for(const t of [0,.5]){
+    const {pt}=sample('Run',t)
+    assert((pt('hand_left').f-pt('hand_right').f)*(t?-1:1)>5,key+' Run wrist lead')
+   }
+  }
+  const start=sample('Hop',0),peak=sample('Hop',.5)
+  for(const side of ['left','right']){
+   const leg=peak.layer('leg_'+side),hand='hand_'+side
+   const line=coords(peak.m.paths.get(leg).line)
+   if(dir===4)assert((line[2]-(line[0]+line[4])/2)*(leg.x-240)>0,'Back Hop knee')
+   if(dir%4){
+    const reach=f=>f.pt(hand).e-f.pt('body').e
+    assert((reach(peak)-reach(start))*(dir<4?1:-1)>5,key+' Hop arm '+side)
+   }
+  }
+  if([1,2,5].includes(dir)){
+   const {ls,m}=sample('Wave',.42),{fore,hand}=api.freeHand(ls,dir,part)
+   assert(m.paths.has(fore),key+' Wave elbow')
+   if(dir===2)assert(m.get(hand).translate(hand.x,hand.y).e>240,'Right Wave facing')
+   fore.scaleX=1.15
+   assert(!api.frame(ls,{part,dir,act:'Wave'},.42,S).paths.has(fore),key+' resized forearm')
+  }
+ }
+}
 // The cap-shaped hood is a single shared drawing with an editable
 // registration per heading. Test an edit, a reload and protected old art.
 {
@@ -501,7 +537,8 @@ for(const part of names){
   for(const progress of [0,.35,1]){
    const frame=api.joinActions(from,to,progress,S),m=frame.mats
    assert(m.size===to.ls.length&&to.ls.every(l=>m.has(l)),label+' missing target joint')
-   assert.equal(m.paths.size,to.mats.paths.size,label+' missing ink')
+   const ink=progress===0?from:to
+   assert.equal(m.paths.size,ink.mats.paths.size,label+' missing ink')
    for(const l of frame.ls){
     const q=m.get(l),id=label+' '+l.id
     assert(q&&fields.every(k=>Number.isFinite(q[k]))&&Math.abs(q.a*q.d-q.b*q.c)>1e-6,id+' collapsed')
@@ -524,7 +561,16 @@ for(const part of names){
     }
     if(!m.paths.has(l))continue
     const line=m.paths.get(l).line,points=coords(line)
-    assert(points.length>=6&&points.every(Number.isFinite)&&!/(NaN|undefined|Infinity)/.test(line),id+' broken knee')
+    assert(points.length>=6&&points.every(Number.isFinite)&&!/(NaN|undefined|Infinity)/.test(line),id+' broken limb')
+    if(l.kind==='forearm'){
+     assert.equal(l,m.waving[1])
+     for(const [i,segment] of m.waving.entries()){
+      const p=joint(frame,segment)
+      close(points[2*i],p.e,id+' wave x')
+      close(points[2*i+1],p.f,id+' wave y')
+     }
+     continue
+    }
     if(progress!==.35){
      const end=progress===0?from:to,ref=coords(end.mats.paths.get(at(end,l.id)).line)
      for(let i=0;i<ref.length;i++)close(points[i],ref[i],id+' knee endpoint')

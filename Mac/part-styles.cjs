@@ -146,6 +146,7 @@ function registerTalkFaces(stock,templates){
      profile?(eye?12:13):(eye?(far?15:1):8):
      profile?(eye?33:29):(eye?(far?35:8):22)
     talk.dx=head.x+side*pos-l.x+(l.w-talk.w)/2
+    if(stalk&&profile&&mouth)talk.stalkProfile=side
     if(!stalk&&eye)talk.dy=head.y-48-l.y+(l.h-talk.h)/2
     if(!stalk&&mouth)talk.dy=head.y-10-l.y+(l.h-talk.h)/2
     if(!stalk&&l.kind==='mustache')talk.dy=head.y-24.5-l.y+(l.h-talk.h)/2

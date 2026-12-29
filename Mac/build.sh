@@ -14,6 +14,7 @@ node Mac/ink-library.cjs
 node Mac/check-cast.cjs
 node Mac/check-cast-motion.cjs
 node Mac/check-rig-review.cjs
+node Mac/check-rig-feedback.cjs
 node Mac/check-character-preview.cjs
 node Mac/check-classic-motion.cjs
 node Mac/check-ufo-motion.cjs

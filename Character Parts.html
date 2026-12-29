@@ -1623,11 +1623,13 @@ function bipedMotion(view,time,act,motion,project){
  const ease=x=>{const q=max(0,min(1,x));return q*q*(3-2*q)}
  const pulse=(a,b)=>t<=a||t>=b?0:sin(PI*(t-a)/(b-a))**2
  const run=act==='Run',gait=run||act==='Walk',hop=act==='Hop',wave=act==='Wave',talk=act==='Talk',float=act==='Float'
- const rolling=gait&&name==='Broccoli · Ink'
+ const broccoli=name==='Broccoli · Ink',rolling=gait&&broccoli
  const bloom=name==='Mrs. Bloom · Ink',heavy=/Rat King|Gus|Robot|Coffee Cop/.test(name)
  const light=/Astronaut|Flower Cloud|Rain Cloud|Planet Head/.test(name),musical=/Dee|Striped Kid|Curly/.test(name)
  const energy=bloom?.72:heavy?.83:musical?1.13:light?.92:1
- const free=freeHand(view,dir,name),sign=free?.sign??side,beat=sin(2*p-.4),breath=sin(p)
+ const free=freeHand(view,dir,name),beat=sin(2*p-.4),breath=sin(p)
+ // The right profile has a shoulder behind center, but faces forward.
+ const sign=broccoli&&(wave||talk)&&dir===2?1:free?.sign??side
  const nod=.8*beat+.35*sin(3*p+.4),greet=wave?ease((t-.07)/.22)*ease((.94-t)/.21):0
  const hello=greet*sin(4*p-.5),jump=hop?max(0,1-((t-.48)/.28)**2):0
  const land=hop?pulse(.025,.22)+pulse(.74,.98):0
@@ -1638,8 +1640,11 @@ function bipedMotion(view,time,act,motion,project){
  const lean=gait?f*((run?6.8:2.6)+1.15*beat)+d*side*breath:side*(talk?1.45*nod:musical?1.7*breath:.65*breath)+sign*(greet*2+jump*2.5-land*2)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
  const joint=l=>rest.get(l).translate(l.x,l.y),center=joint(body),out=new Map()
- const move=new DOMMatrix().translate(sway*amp(body),(bounce*press*energy-air)*amp(body))
-  .multiply(turn(center.e,center.f,lean*tilt*energy*amp(body)))
+ // Drive the stalk forward over the support leg, then recover on takeoff.
+ const drive=rolling&&run?f*stride:0
+ const shift=drive*(9+2*sin(2*p-.6)),pitch=drive*(3+2.1*sin(2*p-.9))
+ const move=new DOMMatrix().translate((sway+shift)*amp(body),(bounce*press*energy-air)*amp(body))
+  .multiply(turn(center.e,center.f,(lean+pitch)*tilt*energy*amp(body)))
  out.set(body,move.multiply(rest.get(body)))
  out.paths=new Map()
  const source=templates[name]?.[rigViewKeys[dir]]
@@ -1667,9 +1672,12 @@ function bipedMotion(view,time,act,motion,project){
   const span=hypot(start.e-ankle.e,start.f-ankle.f)||1
   const kick=jump+(float?.58+.22*sin(p+phase):0),power=amp(leg)*energy
   let dx,dy,roll,translated=false
+  const ref=broccoli&&(gait||hop)&&source?.find(l=>l.id===foot.id)
+  if(ref){
+   const thigh=source.find(l=>l.id===leg.id)
+   translated=thigh&&hypot((ref.x-foot.x)-(thigh.x-leg.x),(ref.y-foot.y)-(thigh.y-leg.y))<.001
+  }
   if(rolling){
-   const ref=source?.find(l=>l.id===foot.id),thigh=source?.find(l=>l.id===leg.id)
-   translated=ref&&thigh&&hypot((ref.x-foot.x)-(thigh.x-leg.x),(ref.y-foot.y)-(thigh.y-leg.y))<.001
    const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),original(foot,translated),run)
    dx=step.dx;dy=step.dy;roll=step.roll
    if(step.tread>.01)(out.treads??=new Map()).set(foot,step.tread)
@@ -1688,8 +1696,8 @@ function bipedMotion(view,time,act,motion,project){
   if(!amp(leg)||!original(leg,translated)||!original(foot,translated)||/^(Flower Dress|TV) · Ink$/.test(name))continue
   const length=rolling?span*(run?1.09:1.038):span
   const bend=Math.sqrt(max(0,length*length-len*len))*.5*ease((length-len)/3)
-  const rear=rolling&&dir===4
-  const knee=(rear?Math.sign(start.e-center.e)*bend*(run?.13:.105):
+  const rear=broccoli&&dir===4&&(gait||hop)
+  const knee=(rear?Math.sign(start.e-center.e)*bend*(hop?.32:run?.13:.105):
    f*(bend+lift*3)-side*phase*abs(d)*bend*.22)*min(1,max(0,amp(leg)))
   const kx=(hip.e+x)*.5+knee*ay/len,ky=(hip.f+y)*.5-knee*ax/len
   const line='M'+hip.e+' '+hip.f+' L'+kx+' '+ky+' L'+x+' '+y
@@ -1700,10 +1708,17 @@ function bipedMotion(view,time,act,motion,project){
  // Small placement corrections on Jason's Astronaut and Broccoli are
  // neutral adjustments. A raised Wave setup already includes the lift.
  const raised=greeting&&arms.every((l,i)=>abs(l.r-greeting[i])<32)
+ // Preserve sleeve art, and allow the arm to rotate or shift as a unit.
+ // A moved elbow, changed pivot, resize, flip, or custom drawing opts out.
+ const root=broccoli&&free&&!raised&&[1,2,5].includes(dir)&&source?.find(r=>r.id===free.arm.id)
+ const fitted=root&&free.side===(dir===5?'right':'left')&&arms.every(l=>{
+  const ref=source.find(r=>r.id===l.id)
+  return ref&&!l.hide&&amp(l)===1&&original({...l,r:ref.r},true)
+   &&hypot(l.x-ref.x-free.arm.x+root.x,l.y-ref.y-free.arm.y+root.y)<.001
+ })
  // A palm turns as the elbow lifts. Reflect the drawing along the painted
  // forearm, never the moving joint or its children. The left profile is
  // already palm-out and any hand that Jason flipped keeps that choice.
- const broccoli=name==='Broccoli · Ink'
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
  const speechAngles=gesture&&greetingAngles(...arms,sign,dir,name)
@@ -1726,6 +1741,19 @@ function bipedMotion(view,time,act,motion,project){
    const carrying=free?.occupied.has(left?'left':'right')
    if(greeting&&index>=0){
     r=greeting[index]*(greet-(raised?1:0))+sign*(upper?2:wrist?19:8)*hello
+    // Leave the fitted sleeve sloping down. Transfer the remaining lift
+    // to the elbow so the palm keeps its original greeting angle.
+    if(broccoli&&!raised&&[1,2,5].includes(dir)){
+     if(dir===2&&upper)m=m.translate(6*greet*amp(l),5*greet*amp(l))
+     const lower=dir===2?9:dir===5?12:15
+     r+=sign*lower*greet*(upper?1:wrist?0:-1)
+     if(fitted&&l===free.fore){
+      if(dir===2)r-=32*greet
+      const dx=l.x-free.arm.x,dy=l.y-free.arm.y
+      const reach=(dir===2?10:9)*greet/max(1,hypot(dx,dy))
+      m=m.translate(dx*reach,dy*reach)
+     }
+    }
    }else if(gesture&&index>=0){
     // Talk has its own quieter arc, with the near elbow lower than Wave.
     r=speechAngles[index]*(upper ? .68 : .98)*emphasis+(wrist?sign*7*beat:0)
@@ -1746,6 +1774,14 @@ function bipedMotion(view,time,act,motion,project){
      if(upper)r=-angle
      if(wrist)r+=angle
     }
+   }else if(broccoli&&hop&&f){
+    // Both arms gather behind the body and travel forward together.
+    r=f*(upper?22:wrist?-6:10)*(land*.52-jump+.08*breath)
+   }else if(rolling&&run&&!f){
+    // Elbows trade the lead in depth. Back reverses the screen side.
+    const lead=-(l.beat||(left?1:-1)),reach=lead*cos(p-.1)
+    const up=max(0,reach)**2
+    r=d*outward*stride*(upper?-10-12*lead*cos(p+.12):wrist?-19*up:2+9*reach+42*up)
    }else if(rolling&&!run&&dir===0){
     // In Front, depth reads through a bent elbow over the opposite
     // heel. The wrist follows the sleeve just after contact.
@@ -1765,7 +1801,11 @@ function bipedMotion(view,time,act,motion,project){
   return m
  }
  view.forEach(follow)
- if(rolling&&!run&&dir===0&&!view.some(l=>l.order?.Walk!=null)){
+ if(fitted){
+  out.waving=arms
+  if(greet>0)connectWave(out)
+ }
+ if(rolling&&dir===0&&!view.some(l=>l.order?.[act]!=null)){
   const stack=drawOrder(view,act)
   const hand=by.get(cos(p-.1)>0?'hand_right':'hand_left')
   if(hand&&amp(hand)&&stride&&abs(cos(p-.1))>.08){
@@ -1773,6 +1813,13 @@ function bipedMotion(view,time,act,motion,project){
   }
  }
  return out
+}
+
+// Resolve from the actual blended joints, including pose changes mid-wave.
+function connectWave(mats){
+ const [arm,fore,hand]=mats.waving,pt=l=>mats.get(l).translate(l.x,l.y)
+ const a=pt(arm),e=pt(fore),b=pt(hand)
+ mats.paths.set(fore,{line:'M'+a.e+' '+a.f+' L'+e.e+' '+e.f+' L'+b.e+' '+b.f,outer:10.7,inner:5.4})
 }
 
 // For the editable cast, blend local joint angles through the short arc.
@@ -1815,6 +1862,10 @@ function joinCastActions(from,to,progress){
   return m
  }
  to.ls.forEach(attach)
+ out.waving=to.mats.waving
+ const prior=from.mats.waving
+ if(prior&&out.waving&&out.waving[1].id===prior[1].id&&
+    (from.mats.paths.has(prior[1])||w>0&&to.mats.paths.has(out.waving[1])))connectWave(out)
  out.palmTurn=w<.5?from.mats.palmTurn:to.mats.palmTurn
  if(from.mats.treads||to.mats.treads)for(const l of to.ls){
   const old=prev.get(l.id)
@@ -2400,6 +2451,12 @@ function frameDrawing(l,item,time,stillTalk=false,court=false){
   const a=item.talk
   frame.x+=(a.dx+(a.w-a.baseW)/2)*w/a.baseW
   frame.y+=(a.dy+(a.h-a.baseH)/2)*h/a.baseH
+ }
+ if(l.k&&l.centeredFace===l.k&&item.talk?.stalkProfile){
+  // Narrow the opening to keep a sliver of cheek at the profile edge.
+  frame.x+=item.talk.stalkProfile*1.65*sx+frame.w*.12
+  frame.w*=.76
+  frame.y+=5*sy
  }
  const bleed=(alt||item).bleed
  if(bleed){

@@ -551,3 +551,16 @@ After standalone 2.18.607 reloaded, all 176 saved rigs matched the checked copy.
 | 11–12 · Editor and game | The native app played Walk in Front and Back and Run in profile and Back. Rig Review matched Parts on 47,618 project frames. Packaged Playtest matched Parts on 37,396 samples with 1,120 action changes checked. | Opening launch and replay passed in the package checks. No change to Coffee Cop’s cadence or other views. |
 
 Mountain and Ghost retained their startup performances in the 576-frame check. A live street comparison with both references, curb stops, conversations and exported strips remain untested in this pass. No review votes were changed.
+
+## 2.18.611 · Broccoli and the current Rig Review batch
+
+[Broccoli · r27](../Mac/Original-Likes/r27.png) · F811–815. In **Rig Review → In review**, select Broccoli. Compare Run and Hop at half speed, then Wave and Talk at 1×. The arrows beside the pose dropdown step through the feedback for this character. Review covers the 15 submitted notes. New drafts stay editable.
+
+| Checks | Result |
+| --- | --- |
+| 1–3 · Rig and artwork | Compared against the standalone rig. No migration. Stock changes were confined to Broccoli’s three mouth entries. The shared sleeves and hand masters stayed intact. |
+| 4–7 · Face, clothes and arms | Front Talk has a neutral opening. Both profile mouths sit lower and toward the facing edge. Right gestures forward. On Wave, ¾ R, Right and Rear L follow the moving elbow and wrist through blends. Changed pivots, replacement ink and resized arm pieces keep the artist’s drawing. |
+| 8–10 · Motion | Front and Back Run alternate the arm lead. In profile the torso moves ahead over the supporting foot. The Hop arms gather together, rear knees bend outward and translated leg pairs bend at both diagonals. Run ¾ R has a brief hand overlap near frame 7. Review before extending changes to other rigs. |
+| 11–12 · Editor and game | Tested 1,736 frames on the saved rig and 2,400 transition samples. Walk, Idle and Rest matched 2.18.608. Rig Review matched Parts on 47,618 frames. Mountain and Ghost kept their startup performances across 576 samples. |
+
+Tested the dropdown against a copy of the current changes and independently against drafts, cleared votes, late round history, pins and both Graffiti Kid versions. Verified that the workspace app resumed Rig Review on 2.18.611. Tested the dropdown and both note controls in an isolated copy while the artist was editing. Packaged Playtest matched Parts on 37,396 samples with 1,120 interrupted action changes. Live street encounters, separate scripted sequences and exported strips remain outside this pass.

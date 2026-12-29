@@ -108,6 +108,9 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
    })
   })
  }
+ // Keep the fitted blank/rest crop and its saved layer key. Only the
+ // speaking alternate changes, centered on the existing mouth pivot.
+ const neutral=render({x:0,y:-190,art:kit.G(kit.P('M-6 0C-6 -3 5 -3.5 6 -.5C7 3 -5 4 -6 0Z',1.6,'#241b15'),0,-190)})
  console.log('Rendering',drawings.size,'drawings for',pending.length,'directional layers')
  const boxes=JSON.parse(execFileSync(root+'/crop',[folder,String(drawings.size)],{encoding:'utf8'}))
  const sources=[...drawings.keys()]
@@ -126,6 +129,11 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
    vectors[key]=croppedVector(sources[base].includes('<!--blank-rest-->')?kit.svg('','0 0 480 480',960,960):sources[base],boxes[base])
    if(alt)talkVectors[key]=croppedVector(sources[talk],boxes[talk])
    if(alt){const [u,v,r,s]=boxes[talk];item.talk={url:alt,baseW:w/2,baseH:h/2,dx:(u-x)/2,dy:(v-y)/2,w:r/2,h:s/2}}
+   if(layer.kind==='mouth'&&layer===templates['Broccoli · Ink'].front.find(l=>l.id==='mouth')){
+    const [,,nw,nh]=boxes[neutral]
+    Object.assign(item.talk,{url:png(neutral),w:nw/2,h:nh/2,dx:(w-nw)/4,dy:(h-nh)/4})
+    talkVectors[key]=croppedVector(sources[neutral],boxes[neutral])
+   }
    stock[key]=item;ids.set(id,key)
   }
   Object.assign(layer,{k:ids.get(id),px:(layer.x*2-x)/w,py:(layer.y*2-y)/h,w:w/2,h:h/2})

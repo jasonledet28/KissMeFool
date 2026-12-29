@@ -2,9 +2,13 @@
 
 **The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
 
-## Rig Review in Scribble Animator 2.18.602
+## Rig Review in Scribble Animator
 
 Open **Rig Review** in the sidebar or choose a character under **Characters → Rig Review**. Playback reads the saved Character Parts project, including local artwork and pose-specific layer order. **Edit in Parts** opens the selected pose and direction. Finish the edit there, then return to Rig Review to see the saved change. The review itself leaves the rig untouched.
+
+Choose **In review** in the cast dropdown to work through the current batch. The number counts characters. The second dropdown above the animation lists that character’s poses and directions. Its arrows step through the notes, wrapping at the ends. Pinned notes open on their saved frame. You can still watch other poses and use **Notes** to revisit earlier rounds.
+
+The batch includes the latest submission’s changed poses, fresh drafts and open **Revise** votes. A new **Like** or **Keep** clears a submitted item when there’s no fresh note or image. A vote submitted together with a note keeps the note in review. When the queue empties the dropdown returns to **All**.
 
 When an earlier **Graffiti Kid** drawing has personal pose changes, the version picker appears under his name. **Cast revision** is the complete new rig. **Original rig with edits** retains each customized view, including Wave adjustments. Switch versions at the same angle and frame to compare them. Each keeps its own feedback. **Edit in Parts** opens the chosen rig. The revision also appears under **Characters → Custom**. Its drawings are shared, and its transforms and layer order are independent. The scripted opening still uses its own artwork.
 
