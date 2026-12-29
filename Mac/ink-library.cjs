@@ -113,9 +113,15 @@ try{
  const safe=value=>JSON.stringify(value).replaceAll('<','\\u003c')
  const styles=require('./part-styles.cjs')
  styles.register({stock,templates,vectors,talkVectors})
- fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack(stock,vectors,talkVectors,safe))
+ // Keep the old registrations editable for projects with custom combined
+ // head masters. Only the two separate drawings belong in the picker.
+ const kit594=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/kit-594.json.gz')))
+ Object.assign(fallback,kit594.art)
+ Object.assign(vectors,kit594.vectors)
+ Object.assign(talkVectors,kit594.talkVectors)
+ fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack({...kit594.art,...stock},vectors,talkVectors,safe))
  styles.qualify(stock,templates)
- fs.writeFileSync(root+'/library.js','const priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const priorKitHeads='+safe(kit594.heads)+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  // Parts uses the very same solver as startup. Keep its symbols private.
  const solver=fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]
  fs.appendFileSync(root+'/library.js','\nconst sampleClassic=(()=>{'+solver+'\nreturn (who,dir,act,time,motion)=>rig({...defaults,...motion,who,dir,act},time)})();\n')

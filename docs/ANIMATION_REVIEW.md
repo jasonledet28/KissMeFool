@@ -106,3 +106,24 @@ The first standalone court test in 2.18.593 exposed a clipped sole on the forwar
 - In the lineup, switch Walk to Run during a planted step. Interrupt Wave with Talk while the arm is above the shoulder. Check for a shortened forearm, slipping wrist accessory, hidden palm, doubled face or popping knee. Compare the paused frame with solo Animate.
 - In Playtest, change the group action during dialogue. Only the speaker should stay in Talk and resume the latest action when the dialogue closes. Watch the other actors keep their phase. Walk out of view and come back. Avoid saving test placements into the scene.
 - In the separate H.O.R.S.E. mission, check Pip, Nico and Ace after both makes and misses. Follow their feet from the shooting mark back to the sideline. The ball flight and release stay on the original clock.
+
+## Kit’s removable cap, 2.18.595
+
+F774 applies to Kit (`kid`). Compare the [first Like](../Mac/Original-Likes/kid.png), [later gray shirt](../Mac/Original-Likes/History/kid-7f8bbc38c971.png) and 2.18.594 motion. The earlier review checked the brim during a turn but missed that it was part of the head drawing. Hide the hat alone in each view, inspect the hair, then put the hat back and play Talk.
+
+| Check | Result |
+| --- | --- |
+| 1. Identity and scale | The backward cap and original silhouette match the prior rig. Mountain and Ghost passed their motion tests. A new live side-by-side comparison remains unverified. |
+| 2. Parts | Independent hat and head SVGs, including their Talk art. The hat pivots at the hairline. Existing hands, legs and shoes retain their registrations. |
+| 3. Ink and color | The teal, dark linework, cream face and freckles match the assembled reference. |
+| 4. Face and headwear | Hiding the cap in eight views exposes continuous hair. No brim, button or strap remains. Eyes and mouth stay independent. |
+| 5. Clothing and shoulders | Gray stripes and shoulder artwork are unchanged, following F710 and F718. |
+| 6. Hands | Shared hands retain their wrist positions through Wave and the double scratch. |
+| 7. Props | Brim, crown and tucked strap move as one asset. Kit carries no prop. |
+| 8. Legs and support | Existing stance, moving knee and shoe contact checks passed. |
+| 9. Turns and depth | Hat sits between hair and face layers in all eight views. The distinct left-facing Talk tilt survives. |
+| 10. Movement | Compared 2,000 samples across Stand, Idle, Walk, Run, Wave, Talk, Hop and Float. Head motion and all unrelated parts matched 2.18.594. The hat followed the head through all 1,536 neighbor playback samples. |
+| 11. Interaction | Simulated dialogue, returns and interrupted transitions with the packaged game. Tested hat-only edits on disposable copies across 64 pose and view combinations. |
+| 12. Gameplay | Parts and packaged Playtest draw commands matched on the saved project and a separate copy with cap overrides. Live in-game viewing at shoe height and manual export remain unverified. |
+
+The running standalone app saved the split in all eight Kit views. Only Kit changed in the offline migration of 175 rigs. The active Astronaut editing session was left in place. Older combined drawings with custom master edits keep their original registrations. The Parts picker offers the separate stock drawings.

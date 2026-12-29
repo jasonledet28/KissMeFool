@@ -91,7 +91,7 @@ module.exports={
  'Jo':['Gold headband curls','Yellow 21 jersey'],
  'Sal':['Side part and mustache','Charcoal suit'],
  'Bea':['Stamp cap and glasses','Crossbody mailbag'],
- 'Kit':['Backward teal cap','Gray stripe tee'],
+ 'Kit':['Tousled hair','Gray stripe tee'],
  'Dee':['Beanie and headphones','Two beets tee'],
  'Spritz':['Dripping spray can','Paint splatter apron'],
  'Gus':['Pink gum and cap','Teal work shirt'],

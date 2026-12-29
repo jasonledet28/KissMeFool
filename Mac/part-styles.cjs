@@ -26,6 +26,7 @@ function describe(n,l,a,svg){
  const angle=fall<0?'Raised':Math.abs(lean)>1.6*fall?'Extended':Math.abs(lean)<.28*fall?'Straight':lean>0?'Slant right':'Slant left'
  switch(kind){
  case 'head':return names[n][0]
+ case 'hat':return 'Backward teal cap'
  case 'body':return id==='saucer'?'Flying saucer':id==='tail'?'Rat tail':names[n][1]
  case 'eyes':return a.eyeStyle||'Original eye'
  case 'mouth':

@@ -29,7 +29,7 @@ const fitMaster=Function('window','stock','DOMMatrix','document',
  art.slice(art.indexOf('function masterRecord('),art.indexOf('function fittedVector('))+
  ';return fitMaster')(win,stock,DOMMatrix,document)
 
-const kinds=['shoulder','leg','foot','eyes','mouth','hand']
+const kinds=['shoulder','leg','foot','eyes','mouth','hand','hat']
 // Simulate an outline that grew farther to the left than the right. With an
 // unchanged joint, every old pixel must still land at the same pose coordinate.
 const frameDrawing=Function(html.slice(html.indexOf('function frameDrawing('),
@@ -73,6 +73,7 @@ const cases=[]
 for(const [frame,fits] of Object.entries(win.rigFits)){
  const dict=frame==='base'?win.partVectors:win.partTalkVectors
  for(const [k,{id}] of Object.entries(fits)){
+  if(!stock[k])continue // retired registrations are only for older projects
   const {kind}=stock[k]
   if(!kinds.includes(kind))continue
   const from=fits[win.rigMasters[id].key],to=fits[k]

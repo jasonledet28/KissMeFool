@@ -32,6 +32,12 @@ for(const name of names){
    assert.equal(m.size,ls.length,label)
    assert.equal(m.court.paths.size,6,label+' missing articulated lines')
    assert.deepEqual(stack.map(l=>l.id).sort(),ls.map(l=>l.id).sort(),label+' missing layers')
+   if(name==='Kit'){
+    const head=layer('head'),hat=layer('hat')
+    assert.equal(hat.parent,head.id)
+    assert(stack.indexOf(hat)>stack.indexOf(head),label+' buried cap')
+    for(const k of ['a','b','c','d','e','f'])near(m.get(hat)[k],m.get(head)[k],label+' cap drift')
+   }
    for(const l of ls){
     const q=m.get(l),item=api.stock[l.k],box=api.frameDrawing(l,item,t,false,m.court)
     assert(Number.isFinite(q.e+q.f+box.x+box.y+box.w+box.h)&&Math.abs(q.a*q.d-q.b*q.c)>1e-5,label+' '+l.id)

@@ -4,13 +4,15 @@ const partBridge=window.webkit?.messageHandlers?.studio
 const partSessions=new Map()
 function masterId(k,talk){
  if(S.custom[k])return
- return activeMaster(talk?stock[k]?.talk:stock[k],S.masters)
+ const item=stock[k]||retiredParts[k]
+ return activeMaster(talk?item?.talk:item,S.masters)
 }
 function masterRecord(id){
  return window.rigMasters[id]||window.legacyMasters[id]
 }
 function registered(id,frame,k){
- const item=frame==='talk'?stock[k].talk:stock[k]
+ const art=stock[k]||retiredParts[k]
+ const item=frame==='talk'?art.talk:art
  return item?.master===id||item?.previousMaster===id
 }
 function masterUsers(id,talk){
@@ -242,7 +244,8 @@ function editTarget(){
  const id=masterId(a.k,talk),master=id&&masterRecord(id)
  const shared=!!master&&$('artScope').value==='shared'
  const k=shared?master.key:a.k
- const source=shared?(talk?stock[k].talk:stock[k]):talk?item.talk:item
+ const original=shared?(stock[k]||retiredParts[k]):item
+ const source=talk?original.talk:original
  const svg=shared?(S.masters?.[id]?.svg||(talk?window.partTalkVectors:window.partVectors)[k]):fittedVector(k,talk)
  const key=JSON.stringify([S.name,S.view,a.id,action(),talk,shared,id,a.k])
  return {key,a,item,source,talk,svg,id,shared,project:S,version:S.masters?.[id]}

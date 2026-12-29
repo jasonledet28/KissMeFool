@@ -351,6 +351,47 @@ function splitSavedEyes(S){
   }
  }
 }
+// A Kit saved before the cap became a joint still has a single crop.
+// Match that exact drawing (also on copies), never a custom head or an
+// edited master. Once split, removing the hat is a permanent user edit.
+function splitKitHat(S){
+ const fits=new Map()
+ for(const [view,old] of Object.entries(priorKitHeads)){
+  if(rigAsset(S,old.k)!==retiredParts[old.k])continue
+  const layers=templates['Kit · Ink'][view]
+  fits.set(old.k,{old,head:layers.find(l=>l.id==='head'),hat:layers.find(l=>l.id==='hat')})
+ }
+ function separate(a){
+  const {old,head,hat}=fits.get(a.k)
+  // A migrated head keeps its joint and rotation. Each crop is registered
+  // relative to that joint, including mirrored and resized placements.
+  const pivot=l=>a.flip?1-l.px:l.px
+  const dx=(pivot(old)-a.px)*old.w,dy=(old.py-a.py)*old.h
+  const sx=a.w/old.w,sy=a.h/old.h
+  const face={...a,k:head.k,w:head.w*sx,h:head.h*sy,px:pivot(head)-dx/head.w,py:head.py-dy/head.h}
+  const cap={...hat,w:hat.w*sx,h:hat.h*sy,flip:a.flip,px:pivot(hat),
+   x:a.x+((hat.x-old.x)*(a.flip?-1:1)+dx)*sx*(a.scaleX??1),
+   y:a.y+(hat.y-old.y+dy)*sy*(a.scaleY??1)}
+  for(const key of ['scaleX','scaleY','hide'])if(key in a)cap[key]=a[key]
+  return [face,cap]
+ }
+ for(const views of Object.values(S.cast))for(const ls of Object.values(views)){
+  const i=ls.findIndex(l=>l.id==='head'&&l.kind==='head'&&!l.poseOnly&&fits.has(l.k))
+  if(i<0||ls.some(l=>l.id==='hat'))continue
+  const {poses,order,...base}=ls[i],pair=separate(base)
+  for(const [act,p] of Object.entries(poses||{})){
+   const a={...base,...p}
+   const next=fits.has(a.k)?separate(a):[a,{...pair[1],hide:true}]
+   for(const [n,part] of pair.entries()){
+    const patch=Object.fromEntries(Object.entries(next[n]).filter(([key,v])=>part[key]!==v))
+    if(Object.keys(patch).length)(part.poses??={})[act]=patch
+   }
+  }
+  const saved=[...ls]
+  ls.splice(i,1,...pair)
+  restoreOrder(ls,saved)
+ }
+}
 // The original editor opened on Walk. A complete eight-view fitting
 // lives there. Seed unfitted actions once, so later edits stay independent.
 function fitSaucerViews(views){
@@ -407,6 +448,7 @@ function upgradeParts(S){
  const arms=structuredClone(priorArms)
  splitSavedEyes({cast:arms,custom:{}})
  splitStockViews(S,arms)
+ splitKitHat(S)
  fitSaucerViews(S.cast['Alien · Ink'])
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
  if(!S.mouseNoseVersion){
@@ -1606,7 +1648,7 @@ const headRefs=new Map()
 for(const [name,views] of Object.entries(priorFaces))for(const [view,ls] of Object.entries(views)){
  const head=templates[name]?.[view]?.find(l=>l.id==='head')
  const old=ls.find(l=>l.id==='head')
- if(head&&old&&old.k!==head.k&&castIndex[name]?.castId!=='bloom')headRefs.set(head.k,old.k)
+ if(head&&old&&old.k!==head.k&&!['bloom','kid'].includes(castIndex[name]?.castId))headRefs.set(head.k,old.k)
 }
 function previewURL(k,a){
  const art=k&&S.masters?.[a.master]?asset(k):headRefs.has(k)?asset(headRefs.get(k)):k?asset(k):a
@@ -1878,7 +1920,7 @@ for(const [act,patch] of Object.entries(a.poses||{})){
  if(patch.scale<=0||patch.scaleX<=0||patch.scaleY<=0)throw Error()
 }}
 if(!validRig(ls))throw Error()}}
-if(one){splitSavedEyes({cast,custom});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
+if(one){splitSavedEyes({cast,custom});splitKitHat({cast,custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
 else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked};upgradeParts(S);cache.clear();restorePart(S.name)})}
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
 for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}

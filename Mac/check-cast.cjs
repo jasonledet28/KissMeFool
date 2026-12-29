@@ -182,6 +182,45 @@ console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with
 // Check both Illustrator artboards and the shared renderer at a non-native size.
 const win={}
 Function('window',read('Mac/part-vectors.js'))(win)
+// Kit's former single drawing must reopen as two independent, editable
+// assets without changing the rest of the rig or re-adding a removed hat.
+{
+ const {heads,art}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/kit-594.json.gz')))
+ const name='Kit · Ink',kit=templates[name],copy=structuredClone(kit)
+ for(const [view,ls] of Object.entries(copy)){
+  const i=ls.findIndex(l=>l.id==='head'),head=ls[i],hat=ls[i+1]
+  assert.equal(hat.id,'hat')
+  for(const dict of [win.partVectors,win.partTalkVectors]){
+   assert(!dict[head.k].includes('#457775')&&dict[hat.k].includes('#457775'))
+  }
+  assert(!stock[heads[view].k]&&retiredParts[heads[view].k])
+  ls.splice(i,2,heads[view])
+ }
+ const saved={cast:{[name]:structuredClone(copy),duplicate:copy},custom:{},masters:{}}
+ const old=copy.front.find(l=>l.id==='head')
+ old.poses={Walk:{x:old.x+7,r:18},Talk:{k:'private'}}
+ saved.custom.private={...art[old.k],name:'Private face'}
+ copy.front.forEach((l,i)=>l.order={Walk:copy.front.length-1-i})
+ upgradeParts(saved)
+ assert.deepEqual(saved.cast[name],kit)
+ const hat=copy.front.find(l=>l.id==='hat'),face=copy.front.find(l=>l.id==='head')
+ assert.equal(hat.poses.Walk.x,hat.x+7)
+ assert.equal(face.poses.Walk.r,18)
+ assert.equal(hat.order.Walk,face.order.Walk+1)
+ assert(hat.poses.Talk.hide&&face.poses.Talk.k==='private')
+ assert(validRig(copy.front))
+ copy.front.splice(copy.front.indexOf(hat),1)
+ const edited=structuredClone(copy)
+ upgradeParts(saved)
+ assert.deepEqual(copy,edited)
+ const prior=art[old.k]
+ for(const item of [prior,prior.talk])assert(win.rigMasters[item.master])
+ saved.masters[prior.master]={urls:{[old.k]:'edited'}}
+ saved.cast.private={front:[old]}
+ upgradeParts(saved)
+ assert.deepEqual(saved.cast.private.front,[old])
+ assert.equal(resolveArt(saved,old.k).url,'edited')
+}
 // A shared style label alone is insufficient. Exercise the actual asset lookup
 // used by Character Parts, the character catalog and animation previews.
 for(const [k,a] of Object.entries(stock)){
@@ -203,7 +242,8 @@ for(const [k,a] of Object.entries(stock)){
  for(const [frame,fits] of Object.entries(win.rigFits)){
   const talk=frame==='talk'
   for(const [key,{id}] of Object.entries(fits)){
-   const item=talk?stock[key].talk:stock[key]
+   const drawing=stock[key]||retiredParts[key]
+   const item=talk?drawing.talk:drawing
    assert.equal(api.masterId(key,talk),id)
    assert(api.registered(id,frame,key))
    const prev=item.previousMaster
