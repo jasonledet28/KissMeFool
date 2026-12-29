@@ -1,6 +1,8 @@
 // Original catalog and v1 scene backups use the 106.9-unit grid.
 // Keep the curb strips rigid so a lamp, its tree guard and the crosswalk stay aligned.
 const blockCut=4*4.3
+// The closed slip road on the north side of Carroll, east of Seventh.
+const BRIDGE_RAMP={x:-89.758,half:2.4}
 // Preserve the original park row independently of changes to the city RNG.
 // Reserve the two trees carrying the nest and cabin as fixed story anchors.
 const parkRowTrees=(()=>{
@@ -111,6 +113,9 @@ function compactCatalog(c){
  // Saved overrides still resolve against the original station and tree IDs.
  for(const stop of c.props.subway||[])if(stop.z===-49.75)stop.z=-50.7
  if(c.trees[15]?.v===3&&c.trees[15].z===-50)c.trees[15].z=-54
+ // Clear two stock trees at the bridge slip road. Keep their IDs so
+ // edited placements still override the catalog in both views.
+ for(const tree of c.trees)if(tree.z===-50&&Math.abs(tree.x-BRIDGE_RAMP.x)<BRIDGE_RAMP.half+.4)tree.deleted=true
  // Retire the street trees in front of Prospect Cinema in both views.
  // Keep their slots so saved positions and later IDs survive.
  for(const tree of c.trees)if(Math.abs(tree.x-35)<5.5&&Math.abs(tree.z+46.75)<4)tree.deleted=true

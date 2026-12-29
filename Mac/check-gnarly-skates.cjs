@@ -93,15 +93,15 @@ tiles()[0].onclick()
 controls['footer button'].onclick()
 assert.equal(world.RIDES[2].shopModel,before[2]);assert.equal(calls,0)
 cue.onSelect()
-for(const [tab,id] of [[controls.header.children[1],99],[controls.header.children[2],91]]){
+for(const [tab,id,total] of [[controls.header.children[1],199,200],[controls.header.children[2],91,100]]){
  tab.onclick()
  const designs=new Set()
- for(let i=0;i<10;i++){
+ for(let i=0;i<total/10;i++){
   for(const button of tiles())designs.add(button.title)
   page()[2].onclick()
  }
- assert.equal(designs.size,100)
- const jump=page()[1];jump.value='9';jump.onchange()
+ assert.equal(designs.size,total)
+ const jump=page()[1];jump.value=String(Math.floor(id/10));jump.onchange()
  tiles()[id%10].onclick()
  assert(name().startsWith((id+1)+' · '))
  assert.equal(tiles()[id%10]['aria-pressed'],true)
@@ -110,7 +110,7 @@ assert.equal(preview.children.length,2)
 assert(preview.children[0].rotation.x>0&&preview.children[1].rotation.x<0)
 controls.header.children[3].onclick();tiles()[3].onclick()
 controls['.save'].onclick()
-assert.deepEqual(storage.rideStyles,{...saved,skate:[99,3,91]})
+assert.deepEqual(storage.rideStyles,{...saved,skate:[199,3,91]})
 assert.notEqual(world.RIDES[2].shopModel,before[2])
 const equipped=world.RIDES[2].shopModel
 storageEvent({key:'scribble.rideStyles',newValue:JSON.stringify({skate:[55,2,72]})})
@@ -142,4 +142,4 @@ const ray=new THREE.Raycaster(new THREE.Vector3(P.x,1,P.z),new THREE.Vector3(-lo
 shop.items[0].m.updateMatrixWorld(true)
 assert(taps[0](ray));finish();assert.equal(I.roomKey,'skateShop')
 world.leaveRoom();finish()
-console.log('Gnarly Skates passed: walk in and out, gate, stop, turn, retreat, move, resize, hide, counter, 100 decks and grips, legacy saves, cancel, live sync and Bike Repair.')
+console.log('Gnarly Skates passed: walk in and out, gate, stop, turn, retreat, move, resize, hide, counter, 200 decks, 100 grips, legacy saves, cancel, live sync and Bike Repair.')

@@ -1,6 +1,6 @@
 // A draft lives in this fitting room. Only Equip changes the player's ride.
 const boardShop=(()=>{
- const {decks,grips,paint,wheels,colors,normalize}=skateDesigns
+ const {decks,grips,paint,wheels,colors,normalize,edition}=skateDesigns
  const key='scribble.rideStyles',section=document.querySelector('section'),footer=document.querySelector('footer')
  const ink='#28242a'
  const elem=(tag,name='',text='')=>{
@@ -32,7 +32,7 @@ const boardShop=(()=>{
  ]
  const filter=elem('select'),review=elem('div','boardReview'),subject=elem('strong'),decisions=elem('nav'),result=elem('span')
  filter.setAttribute('aria-label','Filter designs by review')
- for(const [value,label] of [['','All designs'],['new','Unreviewed'],['like','Liked'],['redo','Redo'],['replace','Replace']])filter.add(new Option(label,value))
+ for(const [value,label] of [['','All designs'],['revised','Revised'],['new','Unreviewed'],['like','Liked'],['redo','Redo'],['replace','Replace']])filter.add(new Option(label,value))
  filter.value=''
  filter.onchange=()=>populate(true)
  result.setAttribute('role','status')
@@ -53,7 +53,7 @@ const boardShop=(()=>{
   return el
  })
  for(const [i,part] of entries.entries()){
-  part.query=''
+  part.query='';part.filter=''
   part.tab=button(part.name,()=>switchTo(i));part.tab.textContent=part.name
   part.label=button('Edit '+part.title,()=>switchTo(i));part.caption=elem('strong')
   part.label.append(elem('small','',part.title.toUpperCase()),part.caption)
@@ -69,11 +69,12 @@ const boardShop=(()=>{
  let record={},ready=false,serial=0
  function decision(part,i){
   const item=record[part.id+':'+(i+1)]
+  if(item&&(item.edition??1)<edition(part.id,i))return 'revised'
   return item?.name===part.items[i]?item.vote:''
  }
  function reviewPanel(){
   const part=entries[face],i=draft[part.index],value=decision(part,i)
-  subject.textContent=part.title+' #'+(i+1)+' · '+part.items[i]
+  subject.textContent=part.title+' #'+(i+1)+' · '+part.items[i]+(value==='revised'?' · Revised':'')
   decisions.setAttribute('aria-label','Review '+subject.textContent)
   votes.forEach((el,j)=>{
    el.disabled=!ready
@@ -90,7 +91,9 @@ const boardShop=(()=>{
   populate(false);grid.scrollTop=y
  }
  function mark({i,el,badge}){
-  const part=entries[face],value=decision(part,i),choice=choices.find(row=>row[0]===value)
+  const part=entries[face],value=decision(part,i),choice=value==='revised'
+   ?['revised','Revised','✦','New artwork ready for review.']
+   :choices.find(row=>row[0]===value)
   badge.hidden=!choice
   badge.setAttribute('data-vote',value)
   badge.textContent=choice?.[2]||''
@@ -102,11 +105,12 @@ const boardShop=(()=>{
   const part=entries[face],i=draft[part.index],number=i+1,name=part.items[i]
   const vote=decision(part,i)===choice?'':choice
   const id=part.id+':'+number,next={...record}
-  if(vote)next[id]={name,vote}
+  const revision=edition(part.id,i)
+  if(vote)next[id]={name,vote,edition:revision}
   else delete next[id]
   if(embedded){
    result.textContent='Saving…'
-   window.parent.postMessage({boardReview:'vote',face:part.id,number,name,vote,serial:++serial},'*')
+   window.parent.postMessage({boardReview:'vote',face:part.id,number,name,vote,edition:revision,serial:++serial},'*')
   }else{
    try{localStorage.setItem(reviewKey,JSON.stringify(next));result.textContent='Saved in this browser.'}
    catch{result.textContent='Couldn’t save this review.';return}
@@ -193,7 +197,7 @@ const boardShop=(()=>{
  function choose(index,value){
   draft[index]=value;status.hidden=true;update()
  }
- // Defer the offscreen swatches in the 100-item racks.
+ // Only render swatches close to the visible part of each rack.
  const waiting=new WeakMap()
  const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(items=>{
   for(const {target,isIntersecting} of items)if(isIntersecting){
@@ -231,7 +235,8 @@ const boardShop=(()=>{
   update()
  }
  function switchTo(i){
-  face=i;search.value=entries[i].query;populate(true)
+  entries[face].filter=filter.value
+  face=i;search.value=entries[i].query;filter.value=entries[i].filter;populate(true)
  }
  function read(){
   const json=localStorage.getItem(key)

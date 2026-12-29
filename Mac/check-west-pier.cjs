@@ -34,23 +34,27 @@ const g=vm.runInNewContext([
  moduleText('blocks.js',game),part('const BLK=','// ---- scene ----'),line('scene.fog=new THREE.Fog('),
  line('const PARK_Z0='),part('const SHORE_Z=','// street-level ground'),
  part('const EDGE_GRASS_D=','\n{\n  const DEEP='),line('const ENV_YARD_LIFT='),
- 'const groundLifts=[{x0:WEST_FENCE_X,x1:WX0,z0:PARK_ZN,z1:PARK_Z1,lift:ENV_YARD_LIFT}]',
+ 'const groundLifts=[{x0:WEST_FENCE_X,x1:WX0,z0:PARK_ZN,z1:PARK_Z1,lift:ENV_YARD_LIFT},',
+ '{x0:WEST_FENCE_X,x1:XE,z0:PARK_ZN-8,z1:PARK_ZN,lift:ENV_YARD_LIFT},',
+ '{x0:WX0,x1:XE,z0:PARK_ZN,z1:GZ0-RD_HALF_S,lift:SWALK_LIFT}]',
  part('const districtRails=[]','for(const lane of serviceLanes)'),part('const envFenceSpan=','\n{'),
  part('const west=WX0-EDGE_GRASS_D','let from=west;'),
+ 'fence(west,north,((AVE[0]+AVE[1])/2+13.55)-17,north);',
+ 'const roadMat=()=>new THREE.MeshBasicMaterial();',
  part('function railing(x,z,ux,uz','function putRail(',district),line('for(const a of districtRails)railing(',district),
  part('function localContact(','// pen hatching for roads'),part('function surfaceY(','function isRoad('),
  part('const streetGrid=new Map()','function walkable('),part('const stairGait=','// the shared drawing kit'),
  part('function streetWet(','const FOLLOW_SCALE='),
  part('function cornerPen(','function makeCornerFront(',park?runtime:local('corner.js')),
- ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','west-pier.js'].map(f=>moduleText(f)),
+ ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','jax-lobsters.js','bridge-approach.js','west-pier.js'].map(f=>moduleText(f)),
  'const update=installWaterfront(THREE);indexStreet();',
- '({step,blocked,streetWet,surfaceY,onWestPier,inWater,waterY,districtRails,WEST_PIER,WEST_FENCE_X,PIER,PIER2,BW,bwY,capeX,capeZ,BALL_R,SHOE_CLEARANCE,speed:WALK*walkPercent/100,update})'
+ '({step,blocked,streetWet,surfaceY,onWestPier,inWater,waterY,districtRails,BRIDGE_RAMP,WEST_PIER,WEST_FENCE_X,PIER,PIER2,BW,bwY,capeX,capeZ,BALL_R,SHOE_CLEARANCE,speed:WALK*walkPercent/100,update})'
 ].join('\n'),q)
 const {WEST_PIER:p,WEST_FENCE_X:f,surfaceY,streetWet,blocked,SHOE_CLEARANCE:r}=g
 const {x,z,half,neck}=p
-assert.equal(g.districtRails.filter(a=>!q.solids.includes(a.solid)).length,3,'Only the three entrance panels should open')
+assert.equal(g.districtRails.filter(a=>!q.solids.includes(a.solid)).length,8,'Open three pier panels and replace five panels at the construction gate')
 const pier=scene.getObjectByName('Carousel pier'),wheel=scene.getObjectByName('Turntable')
-const landmarks=[pier,scene.getObjectByName('Laces Carousel'),scene.getObjectByName('Brooklyn Bridge'),scene.getObjectByName('Harbor Liberty')]
+const landmarks=[pier,scene.getObjectByName('Laces Carousel'),scene.getObjectByName('Brooklyn Bridge'),scene.getObjectByName('Harbor Liberty'),scene.getObjectByName("Jax's Lobsters patio")]
 q.cam.position.set(P.x,1,P.z)
 g.update(.1,.1)
 assert(landmarks.every(o=>o.visible)&&wheel.rotation.y>0,'Landmarks and moving carousel visible from west path')
@@ -85,6 +89,34 @@ function walk(u,v,stop=false){
  if(stop)assert(remaining>=r-.001&&blocked(P.x,P.z,r+.005),'Missing barrier at '+[u,v])
  else assert(remaining<1e-5,'Route obstructed at '+[P.x,P.z]+' toward '+[u,v])
 }
+// Walk up to Jax's from the pier side, between the chair backs, then
+// head for the eastern tables. The counter and furniture must both stop us.
+const cafe=scene.getObjectByName("Jax's Lobsters patio"),cx=cafe.position.x,cz=cafe.position.z
+const front=new THREE.Box3().setFromObject(cafe.getObjectByName("Jax's Lobsters"))
+assert(front.min.y<=surfaceY(cx,cz)&&front.max.y>surfaceY(cx,cz)+5.9)
+assert(front.min.x>f+3.65&&front.min.z>cz-1.99,'Kiosk enters the bike lane')
+place(f+2.52,z)
+walk(f+2.52,cz+11.3)
+walk(cx-1.07,cz+11.3)
+walk(cx-1.07,cz+2.5)
+walk(cx-1.07,cz+1,true)
+place(cx-1.07,cz+2.84)
+walk(cx+8.65,cz+2.84)
+walk(cx+8.65,cz-3.12)
+walk(f+2.52,cz-3.12)
+walk(f+2.52,z)
+place(cx-1.07,cz+4.56)
+walk(cx-2.105,cz+4.56,true)
+// Reach the barricade from Carroll, but never cross it. The bike path
+// continues through the intersection in either direction.
+const rampX=g.BRIDGE_RAMP.x
+assert(scene.getObjectByName('Brooklyn Bridge approach'))
+for(const dx of [-2.93,-1.6,1.6,2.93])assert(blocked(rampX+dx,-58.62,r),'Construction cone needs collision')
+for(const u of [rampX-2.1,rampX,rampX+2.1]){
+ place(u,-49.55);walk(u,-60.2,true)
+ assert(P.z>-59.43&&P.z<-58.75)
+}
+place(rampX-5,-57);walk(rampX+5,-57);walk(rampX-5,-57)
 place(-123,0)
 for(const [u,v] of [[-123,z],[x+6,z],[x+6,z-6],[x-6,z-6],[x-6,z+6],[x+6,z+6],[x+6,z],[-123,z],[-123,0]])walk(u,v)
 // Walk into the perimeter, the two returns, both neck rails, the posts and
@@ -108,4 +140,4 @@ for(const a of [g.PIER,g.PIER2]){
 const mid=(g.BW.x0+g.BW.x1)/2
 assert.equal(surfaceY(mid,g.BW.z0+1),g.bwY(mid))
 assert(!streetWet(mid,g.BW.z0+1)&&!streetWet(g.capeX,g.capeZ))
-console.log('West pier approach, full circuit, barriers, shoreline and landmarks passed')
+console.log('West pier approach, full circuit, barriers, shoreline, Jax’s patio and landmarks passed')

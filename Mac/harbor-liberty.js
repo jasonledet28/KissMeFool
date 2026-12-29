@@ -181,29 +181,29 @@ function harborLiberty(THREE){
  // from the promenade, even before the page edges are visible.
  {
   const {box,dot,rod,stroke,face,done}=draw(2.28,9.129,2.098,-.17,-.24,-.09)
-  box(0,0,-.104,2.592,3.32,.322,paper,.061)
-  for(const z of [-.293,.076])box(0,.0,z,2.704,3.426,.053,coral,.049)
-  box(-1.316,0,-.097,.175,3.46,.46,blue,.045)
-  box(.059,0,.104,2.281,3.058,.03,paper,.033)
-  box(.061,.723,.133,2.164,1.52,.026,blue,0)
-  box(.061,-.76,.132,2.164,1.304,.026,gold,0)
+  box(0,0,-.104,2.592,3.32,.322,mint,.061)
+  for(const z of [-.293,.076])box(0,.0,z,2.704,3.426,.053,sea,.049)
+  box(-1.316,0,-.097,.175,3.46,.46,deep,.045)
+  box(.059,0,.104,2.281,3.058,.03,mint,.033)
+  box(.061,.723,.133,2.164,1.52,.026,sea,0)
+  box(.061,-.76,.132,2.164,1.304,.026,copper,0)
   const sun=(a,r)=>[.103+r*Math.cos(a),.737+.645*r*Math.sin(a),.171]
   for(let i=0;i<12;i++){
    const a=i*pi/6
-   face(gold,sun(a,0),sun(a,.714),sun(a+.16,1.055),sun(a+pi/6,.714))
+   face(mint,sun(a,0),sun(a,.714),sun(a+.16,1.055),sun(a+pi/6,.714))
   }
-  const letter=(...p)=>stroke(p.map(([x,y])=>[x,y,.212]),.061,ink)
+  const letter=(...p)=>stroke(p.map(([x,y])=>[x,y,.212]),.061,deep)
   letter([-.63,.481],[-.66,.993],[-.427,1.003],[-.327,.872],[-.397,.738],[-.631,.723])
   letter([-.067,.468],[-.154,.537],[-.17,.918],[-.071,1.017],[.091,1.009],[.171,.93],[.183,.56],[.102,.46],[-.067,.468])
   letter([.306,.997],[.443,.496],[.608,.829],[.743,.49],[.917,.977])
   // Crowned pigeon racing over a little row of Brooklyn rooftops.
   for(let i=0;i<7;i++)box(-.867+.309*i,-1.309,.161,.295,.13+(i*7%5)*.098,.015,deep,0)
-  face(coral,[-.117,-.49,.197],[-.922,-.421,.195],[-.736,-.69,.195],[-.996,-.839,.195],[-.12,-.852,.197])
-  dot(.057,-.82,.219,.585,.319,.086,blue,.246,12)
-  dot(.434,-.566,.235,.309,.322,.083,patina,0,12)
-  dot(.507,-.512,.326,.079,.079,.025,ink)
-  dot(-.051,-.724,.311,.353,.154,.044,paper,-.343,10)
-  face(coral,[.674,-.564,.271],[.982,-.686,.271],[.681,-.729,.271])
+  face(sea,[-.117,-.49,.197],[-.922,-.421,.195],[-.736,-.69,.195],[-.996,-.839,.195],[-.12,-.852,.197])
+  dot(.057,-.82,.219,.585,.319,.086,deep,.246,12)
+  dot(.434,-.566,.235,.309,.322,.083,sea,0,12)
+  dot(.507,-.512,.326,.079,.079,.025,deep)
+  dot(-.051,-.724,.311,.353,.154,.044,mint,-.343,10)
+  face(sea,[.674,-.564,.271],[.982,-.686,.271],[.681,-.729,.271])
   rod([.629,-.817,-.585],[1.347,-.558,-.19],.384,copper,.049,.315,8)
   for(let i=0;i<3;i++)dot(1.201,-.781+i*.293,.201,.342,.144,.195,mint,.11)
   done()
@@ -234,16 +234,17 @@ function harborLiberty(THREE){
  spray.position.set(x-.399*Math.cos(a)-1.387*Math.sin(a),y-.399*Math.sin(a)+1.387*Math.cos(a),.9)
  monument.add(spray)
  const paint=model(spray),jet=paint.draw(0,0,0)
- for(const [i,c] of [coral,'#fffdfa',blue].entries()){
-  const pos=t=>[-(5.12-.24*i)*t,(3.064-.86*i)*t+1.016*Math.sin(pi*t),(.58+.21*i)*t]
-  for(let j=0;j<10;j++)jet.rod(pos(j/10),pos((j+1)/10),.043+.017*j,c,i===1?.068:.035,.06+.017*j,7)
-  for(let j=0;j<3;j++){
-   const [u,v,w]=pos(1)
-   jet.dot(u-.46-.426*j,v-.112-.41*j+(i===0?.125:0),w,.232-.047*j,.154-.024*j,.157-.031*j,c,.359)
-  }
-  for(const j of [0,1]){
-   const [u,v,w]=pos(.674+.207*j)
-   jet.dot(u,v+(i===2?-.44:.43),w,.099,.122,.116,c)
+ // Short, independently angled sprinkles arc out of the nozzle. Leave air
+ // between pieces and give white a cool edge so it reads against the sky.
+ for(const [i,color] of [coral,'#fffdfa',blue].entries()){
+  for(let j=0;j<9;j++){
+   const t=(j+1+.24*i)/9.5,phase=4.7*j+2*i
+   const u=-6.45*t,v=(8.6-2.27*i)*t-6.34*t*t+.22*t*Math.sin(phase)
+   const z=(.48+.23*i)*t+.22*Math.cos(phase)*t
+   const angle=Math.atan2(12.68*t-8.6+2.27*i,6.45)+(.42+.84*t)*Math.sin(phase+.6)
+   const size=.13+.106*t,dx=size*Math.cos(angle),dy=size*Math.sin(angle)
+   const radius=.073+.029*t
+   jet.rod([u-dx,v-dy,z],[u+dx,v+dy,z],radius,color,i===1?.047:.018,radius,6)
   }
  }
  jet.done();paint.finish()

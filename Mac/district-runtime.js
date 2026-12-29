@@ -1032,6 +1032,8 @@ function addDistrict(data,texture){
     m.name='Woodland '+id;m.userData.grove=true
     const yaw=groveRandom()*Math.PI*2
     if(northVenues.some(l=>Math.abs(x-l.x)<l.half+1.8&&z>l.z-l.depth-2))continue
+    // Advance the seeded sequence first, leaving the rest of the trees in place.
+    if(across&&edge===PARK_ZN-EDGE_GRASS_D&&Math.abs(x-BRIDGE_RAMP.x)<7)continue
     woods.push([x,z])
     put(m,x,H(x,z)-.05,z,yaw,148,.65)
     if(z>PARK_Z0&&x<WX1-2)solids.push({x,z,r:.23*size,rideSupport:'tree'})

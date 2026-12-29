@@ -596,11 +596,12 @@ window.addEventListener('message',event=>{
  if(msg.boardReview!=='vote')return
  const {face,number,name,vote,serial}=msg
  const items=face==='deck'?skateDesigns.decks:face==='grip'?skateDesigns.grips:null
- if(!items||!Number.isInteger(number)||number<1||number>items.length||items[number-1]!==name||
+ const edition=skateDesigns.edition(face,number-1)
+ if((msg.edition??1)!==edition||!items||!Number.isInteger(number)||number<1||number>items.length||items[number-1]!==name||
     !['like','redo','replace',''].includes(vote))return reply({boardReview:'invalid',serial})
  const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
  const id=face+':'+number
- if(vote)record[id]={name,vote,version:labBuild,updated}
+ if(vote)record[id]={name,vote,edition,version:labBuild,updated}
  else delete record[id]
  reviews.skateboardReview={type:'laces-skateboard-v1',record,updated}
  reviews.updated=updated

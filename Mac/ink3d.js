@@ -99,7 +99,8 @@ const skateDesigns=(()=>{
   // Legacy styles used the same print on both surfaces.
   return [deck,valid(style?.[1],wheels),valid(style?.[2]??(deck<original.length?deck:0),grips)]
  }
- return {decks,grips,paint,wheels,colors,normalize}
+ const edition=(face,index)=>face==='deck'?(deckArt?.editions?.[index]??1):1
+ return {decks,grips,paint,wheels,colors,normalize,edition}
 })()
 
 function fountainJet(t){return [-21+9*t,54+26*t*(1-t)-5*t,0]}

@@ -171,6 +171,19 @@ function brooklynBridge(THREE){
      cable([a,deck,v],[a,deck+1.21,v],.063,night)
     }else strip(deck,1.14,green)
    }
+   // The bend is directly above the cafe. Tie each pair of crossbeams
+   // together with longitudinal girders following the same curve as the deck.
+   if(!open&&start===north){
+    for(const w of [-6.2,-3.1,0,3.1,6.2]){
+     const y=deck-.65
+     face(steel,[a,y,w],[a,deck-.4,w],[b,deck-.4,w],[b,y,w])
+     face(0x52646a,[a,y,w-.115],[a,y,w+.115],[b,y,w+.115],[b,y,w-.115])
+    }
+    if(i%2===0){
+     block(m,deck-.84,0,.2,.41,12.91,steel,0x47585d)
+     block(m,deck-.89,0,.34,.06,12.94,0x556a6d,steel)
+    }
+   }
    if(open&&i%2===0)block(m,deck-.72,0,.27,.2,13.04,night)
   }
  }

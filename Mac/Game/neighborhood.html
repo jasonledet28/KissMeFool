@@ -1204,9 +1204,10 @@ const envFenceSpan=(key,ax,az,bx,bz)=>{
   const ux=(bx-ax)/L,uz=(bz-az)/L,w=L/n;
   for(let k=0;k<n;k++){
     const t=(k+.5)*w;
-    // Retire just the three original panels at the gangway. Other panels
-    // keep their dimensions and saved fixture IDs, including on the returns.
-    const replaced=ax===WEST_FENCE_X&&bx===ax&&Math.abs(az+uz*t-WEST_PIER.z)<WEST_PIER.neck;
+    // Replace only the pier and construction gate panels. All remaining
+    // panels retain their dimensions and saved fixture IDs.
+    const replaced=(ax===WEST_FENCE_X&&bx===ax&&Math.abs(az+uz*t-WEST_PIER.z)<WEST_PIER.neck)
+      ||(az===PARK_ZN-EDGE_GRASS_D&&bz===az&&Math.abs(ax+ux*t-BRIDGE_RAMP.x)<3.5);
     ironPanel({x:ax+ux*t,z:az+uz*t,ux,uz,w,h:height*unit,replaced});
   }
   ENV_STATS.fence[key]=(ENV_STATS.fence[key]||0)+n;

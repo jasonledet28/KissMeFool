@@ -68,13 +68,15 @@ function installWaterfront(T){
  liberty.position.set(lx,waterY(lx),20)
  liberty.rotation.y=Math.PI/2
  const spray=liberty.getObjectByName('Liberty spray')
- const bridge=brooklynBridge(T)
- scene.add(bridge,liberty,pier,ride.group)
+ const bridge=brooklynBridge(T),jax=jaxLobsters(T)
+ bridge.add(bridgeApproach(T))
+ scene.add(bridge,liberty,pier,ride.group,jax)
  return (dt,time)=>{
   const {x,z}=cam.position
   const outside=!INTERIOR.on
   const far=scene.fog.far
   bridge.visible=outside
+  jax.visible=outside&&Math.hypot(x-jax.position.x,z-jax.position.z)<far+15
   pier.visible=ride.group.visible=outside&&Math.hypot(x-p.x,z-p.z)<far+22
   liberty.visible=outside&&Math.hypot(x-lx,z-liberty.position.z)<far+15
   if(ride.group.visible)ride.step(dt)
