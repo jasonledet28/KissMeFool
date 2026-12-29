@@ -246,10 +246,11 @@ body :is(#wardrobe,.mfPanel,#tasksPanel,#gameTools,#p2Choice){max-height:var(--u
 #bubble .bedIcon,#bubble.sleep .chatDots{display:none}
 #bubble.sleep .bedIcon{display:inline-block;width:1.85em;height:1.14em;vertical-align:middle}
 #bubble.sleep{padding:13px 19px 32px}
-/* Preserve the dots' layout so the arcade control has the same tap area. */
-#bubble .arcadeStick{display:none}
-#bubble.arcadeCue .chatDots{visibility:hidden}
-#bubble.arcadeCue:not(.open) .arcadeStick{display:block;position:absolute;left:50%;top:calc(50% - 9px);transform:translate(-50%,-50%);width:1.7em;height:1.48em;pointer-events:none}
+/* Preserve the dots' layout so every game has the same tap area. */
+#bubble .arcadeStick,#bubble .tableIcon,#bubble .tableIcon g{display:none}
+#bubble[data-table] .chatDots,#bubble.arcadeCue .chatDots{visibility:hidden}
+#bubble[data-table=chess] .knight,#bubble[data-table=dominoes] .domino,#bubble[data-table=checkers] .checks{display:inline}
+#bubble[data-table]:not(.open) .tableIcon,#bubble.arcadeCue:not(.open) .arcadeStick{display:block;position:absolute;left:50%;top:calc(50% - 9px);transform:translate(-50%,-50%);width:1.7em;height:1.48em;pointer-events:none}
 #bubble:not(.open) #bubbleBody path,#bubble:not(.open) .tk path{stroke-width:4}
 #tkOpen{left:22%;top:-30px;width:48%;height:28px}
 #tkSide{right:-30px;top:26%;width:26px;height:48%}
@@ -291,6 +292,22 @@ body.storyLoading::after{content:""}
 <rect x="28" y="19" width="11" height="5" rx="2"/>
 <path d="M7 26H39Q41 26 42 28L45 35Q46 39 42 39H4Q0 39 1 35L4 28Q5 26 7 26Z"/>
 <path d="M9 8Q9.5 5.5 12 5" fill="none" stroke="#1f1d1b" stroke-width="2.4" stroke-linecap="round"/>
+</svg><svg class="tableIcon" viewBox="0 0 46 40" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+<g class="knight">
+  <path d="M11 30Q12 26 20 20Q22 18 21 15L13 21Q10 23 8 21L5 17Q4 15 6 13L14 6L14 1L20 4L25 1V5Q39 8 39 24L35 22L36 27L33 26L36 30Z M14 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <path d="M10 32H36Q39 32 40 37Q40 39 36 39H10Q6 39 6 37Q7 32 10 32Z"/>
+</g>
+<g class="domino" transform="rotate(30 23 20)">
+  <path d="M13 6Q13 2 17 2H29Q33 2 33 6V34Q33 38 29 38H17Q13 38 13 34Z M15 19H31V21H15Z
+  M24.5 7a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0 M17 14a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0
+  M17 26a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0 M24.5 26a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0
+  M17 33a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0 M24.5 33a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0-4.5 0"/>
+</g>
+<g class="checks">
+  <path d="M10 2H36Q41 2 41 7V33Q41 38 36 38H10Q5 38 5 33V7Q5 2 10 2Z
+  M8 5h7.5v7.5H8Z M23 5h7.5v7.5H23Z M15.5 12.5H23V20h-7.5Z M30.5 12.5H38V20h-7.5Z
+  M8 20h7.5v7.5H8Z M23 20h7.5v7.5H23Z M15.5 27.5H23V35h-7.5Z M30.5 27.5H38V35h-7.5Z"/>
+</g>
 </svg><p id="bubbleText"></p><div id="ropeAsk" style="display:none;gap:16px;margin:8px 0 0;position:relative;z-index:1"><button data-a="yes" style="font:20px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:18px;padding:6px 24px;cursor:pointer">Yes</button><button data-a="no" style="font:20px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;background:transparent;border:2px solid #1a1a1a;border-radius:18px;padding:6px 24px;cursor:pointer">No</button></div><button id="bubbleClose" aria-label="Done"><svg viewBox="0 0 32 32"><path d="M6 16.5 Q10 20 13 23 L26 9" fill="none" stroke="#1a1a1a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -354,6 +371,12 @@ const dogPond={x:130,z:22,level:-6.27,
 }
 function H(x,z){
   const h=-x*0.05+Math.sin(z*0.1)*0.4+Math.cos(x*0.13)*0.25
+  // Flatten the basin, easing out across the perimeter paths to meet the street.
+  if(typeof cityPool!=='undefined'&&Math.abs(x-cityPool.x)<cityPool.half&&Math.abs(z-cityPool.z)<cityPool.depth){
+    const a=Math.max(0,(Math.abs(x-cityPool.x)-6.12)/(cityPool.half-6.12))
+    const b=Math.max(0,(Math.abs(z-cityPool.z)-14)/(cityPool.depth-14))
+    return h+(cityPool.level-h)*(1-a*a*(3-2*a))*(1-b*b*(3-2*b))
+  }
   if(Math.abs(x-dogPond.x)>15||Math.abs(z-dogPond.z)>11)return h
   // Level the water and feather the bank back into the park slope.
   const t=clamp((Math.hypot((x-dogPond.x)/8,(z-dogPond.z)/5.8)-1.21)/.58,0,1)
@@ -571,18 +594,23 @@ const waterY=x=>-x*0.05-WATER_DROP;                                   // the sam
 const BEACH_X1=AVE[0]+18.2, BEACH_Z0=146.6, BEACH_XMIN=AVE[0]-64.2;
 const PARK_ZN=GZ0-RD_HALF_S-SWALK_W;   // the outer edge of Carroll Street's north sidewalk
 const WEST_FENCE_X=AVE[0]-RD_HALF_A-SWALK_W-8, WEST_WATER_X=WEST_FENCE_X-5;
-// A level landing above the high (west) edge of the sloping water.
-// The gangway rises continuously from the seam in the promenade.
-const WEST_PIER={z:-17.16,neck:2.09,half:7.5,run:10,x:WEST_FENCE_X-17.5};
+// Three openings on exact fence-panel centres lead onto one continuous
+// waterside walk and the broad concrete landing around Laces Carousel.
+const WEST_PIER=carouselPier(WEST_FENCE_X);
 WEST_PIER.y=waterY(WEST_PIER.x-WEST_PIER.half)+.66;
-function onWestPier(x,z,inset=0){
-  const p=WEST_PIER,dz=Math.abs(z-p.z);
-  if(x>WEST_FENCE_X||x<p.x-p.half+inset)return false;
-  return dz<=p.neck-inset||(x<=p.x+p.half-inset&&dz<=p.half-inset);
+function westPierGate(z){
+  const d=Math.abs(z-WEST_PIER.z);
+  return Math.min(d,Math.abs(d-WEST_PIER.reach));
 }
-function westPierY(x){
-  const p=WEST_PIER,start=H(WEST_FENCE_X,p.z)+SWALK_LIFT;
-  return start+(p.y-start)*Math.min(1,Math.max(0,(WEST_FENCE_X-x)/p.run));
+function onWestPier(x,z,inset=0){
+  const p=WEST_PIER,dz=Math.abs(z-p.z),d=WEST_FENCE_X-x;
+  if(d<0||dz>p.reach+p.neck-inset)return false;
+  if(d<p.run-p.walk+inset)return westPierGate(z)<=p.neck-inset;
+  return d<=p.run-inset||(dz<=p.half-inset&&d<=p.run+2*p.half-inset);
+}
+function westPierY(x,z=WEST_PIER.z){
+  const p=WEST_PIER,start=H(WEST_FENCE_X,z)+SWALK_LIFT;
+  return start+(p.y-start)*Math.min(1,Math.max(0,(WEST_FENCE_X-x)/(p.run-p.walk)));
 }
 // Two gently scalloped shores meet on a round headland west of the courts.
 const capeX=AVE[0]-39.2,capeZ=165,capeR=18.4;
@@ -650,7 +678,7 @@ function promenadeY(x,z){
 const onBW=(x,z)=>x>=BW.x0&&x<=BW.x1&&z>=BW.z0&&z<=BW.z1;
 const onP2=(x,z)=>(z>=PIER2.z0&&z<=PIER2.z1&&Math.abs(x-PIER2.x)<=PIER2.hw)||(z>PIER2.z1&&z<=PIER2.ez1&&Math.abs(x-PIER2.x)<=PIER2.ehw);
 const walkBW=(x,z)=>(x>=BW.x0&&x<=BW.x1+1&&z>=BW.z0-1&&z<=BW.z1-0.35)||(z>=PIER2.z0-0.5&&z<=PIER2.z1+0.5&&Math.abs(x-PIER2.x)<=PIER2.hw-0.35)||(z>PIER2.z1&&z<=PIER2.ez1-0.35&&Math.abs(x-PIER2.x)<=PIER2.ehw-0.35);
-const pierY=(x,z)=>onWestPier(x,z)?westPierY(x):onP2(x,z)?PIER2.y:onBW(x,z)?bwY(x):PIER.y;
+const pierY=(x,z)=>onWestPier(x,z)?westPierY(x,z):onP2(x,z)?PIER2.y:onBW(x,z)?bwY(x):PIER.y;
 globalThis.BW=BW;globalThis.PIER2=PIER2;
 // street-level ground, a wide sheet so the fog hides its edge
 const gGeo=new THREE.PlaneGeometry(WX1-WX0+60,380,200,200);
@@ -979,8 +1007,8 @@ const serviceLanes=SZ.slice(1).map((end,i)=>{
 });
 /*LOT_EDITS*/
 let rowLotSeed=NEW_ROW_SEED+1;   // the new row's lots draw their tints and extensions from this stream, one lot after another
-// Remove the six stock homes after layout and before generating colliders.
-for(let i=lots.length-1;i>=0;i--)if(canalParcel(lots[i])&&/^B\d+$/.test(lots[i].editId))lots.splice(i,1);
+// Reserve both sites after edits, before colliders and delivery targets.
+for(let i=lots.length-1;i>=0;i--)if((canalParcel(lots[i])||poolParcel(lots[i]))&&/^B\d+$/.test(lots[i].editId))lots.splice(i,1);
 lots.forEach(L=>{
   const outerSeed=seed; if(L.newRow)seed=rowLotSeed; else if(L.ppw)seed=ppwLotSeed;
   const y0=H(L.x,L.z);
@@ -1034,6 +1062,7 @@ const EDGE_GRASS_D=8;   /* EDGE GRASS: the grass strip along the north and west 
 // EDGE PLOTS: the west limit for the player at z: 2 units inside the sidewalk, or the back of an open plot when it stands in front of one
 function edgeWestMin(z){
   if(Math.abs(z-WEST_PIER.z)<=WEST_PIER.half-.24)return WEST_PIER.x-WEST_PIER.half+.24;
+  if(Math.abs(z-WEST_PIER.z)<=WEST_PIER.reach+WEST_PIER.neck-.24)return WEST_FENCE_X-WEST_PIER.run+.24;
   if(z>BEACH_Z0)return BEACH_XMIN;   // BEACH: the sand runs west past the end of the grid
   for(const p of EDGE_PLOTS)if(p.alongZ&&p.x0<WX0&&z>p.z0+0.3&&z<p.z1-0.3)return p.x0+0.6;
   if(z>PARK_ZN-EDGE_GRASS_D&&z<=BEACH_Z0)return WX0-EDGE_GRASS_D+0.6;   /* EDGE GRASS: the grass west of 7th Ave can be walked on */
@@ -1132,6 +1161,9 @@ let ENV_SCH_GX0=SCH_X0, ENV_SCH_GX1=SCH_X1;                 // the school yard: 
       ENV_SCH_GX0=g0; ENV_SCH_GX1=g1;
       envRect('grass',xw+FACE,g0,zi0+FACE,zi1-FACE,ENV_YARD_LIFT); envRect('grass',g1,xe-FACE,zi0+FACE,zi1-FACE,ENV_YARD_LIFT);
       envRect('pave',g0,g1,zi0+FACE,zi1-FACE,SWALK_LIFT);
+    } else if(cityPool.x>xw&&cityPool.x<xe&&cityPool.z>zi0&&cityPool.z<zi1){
+      envRect('grass',xw+FACE,cityPool.x-cityPool.half,zi0+FACE,zi1-FACE,ENV_YARD_LIFT);
+      envRect('grass',cityPool.x+cityPool.half,xe-FACE,zi0+FACE,zi1-FACE,ENV_YARD_LIFT);
     } else envRect('grass',xw+FACE,xe-FACE,zi0+FACE,zi1-FACE,ENV_YARD_LIFT);   // the yards: grass under and behind the houses
     // the Prospect Park West lots: areaway band in front, grass from there back to the park fence (the back yards)
     envRect('pave',PARK_XW,PARK_XW+FACE,zi0,zi1,SWALK_LIFT);
@@ -1206,7 +1238,7 @@ const envFenceSpan=(key,ax,az,bx,bz)=>{
     const t=(k+.5)*w;
     // Replace only the pier and construction gate panels. All remaining
     // panels retain their dimensions and saved fixture IDs.
-    const replaced=(ax===WEST_FENCE_X&&bx===ax&&Math.abs(az+uz*t-WEST_PIER.z)<WEST_PIER.neck)
+    const replaced=(ax===WEST_FENCE_X&&bx===ax&&westPierGate(az+uz*t)<WEST_PIER.neck)
       ||(az===PARK_ZN-EDGE_GRASS_D&&bz===az&&Math.abs(ax+ux*t-BRIDGE_RAMP.x)<3.5);
     ironPanel({x:ax+ux*t,z:az+uz*t,ux,uz,w,h:height*unit,replaced});
   }
@@ -5683,10 +5715,8 @@ function bakeHud(){
   }
   rect(BW.x0,BW.z0,BW.x1-BW.x0,5,'#b8784b');
   {
-    const {x,z,half,neck,run}=WEST_PIER;
-    rect(x+half,z-neck,run+1,2*neck,'#b8784b');
-    rect(x-half,z-half,2*half,2*half,'#a86b45',1);
-    rect(x-5.5,z-5.5,11,11,'#3c635d',1);
+    const {x,z}=WEST_PIER;
+    carouselPierMap(rect,WEST_PIER);
     dot(x,z,4.6,'#ffd47f');dot(x,z,3.3,'#ba5845');dot(x,z,1.4,paper);
   }
   rect(WEST_FENCE_X,PARK_ZN-7,PARK_X0-WEST_FENCE_X,BW.z0-PARK_ZN+7,paper,4);
@@ -5742,6 +5772,7 @@ function bakeHud(){
     {garden:'#86b164',play:'#719397',build:'#cd9065',open:'#ddbf91'}[q.kind],1);
   for(const o of edits)if(o.layer==='Ground')footprint(o,1,o.color);
   canalMap(rect,paper,'#80bfca',road);
+  cityPoolMap(rect);
   for(const o of landmarkPoses.values()){
     if(o.deleted||o.editHidden)continue;
     const k=o.editScale??1;
@@ -7490,7 +7521,7 @@ const PIER_V={t:0};
      const s=cluster?.15+r()*.31:chip?.026+r()**3*.15:.75*(.3+r()**2)*(1.15-.5*u);
      S.set(s*(0.8+0.5*r()),s*(chip?.36:.45+.3*r()),s*(0.8+0.5*r()));E.set(r()*0.5,r()*6.28,r()*0.5);Q.setFromEuler(E);
      // Leave the next random draw and every other rock in place.
-     if(Math.abs(z-WEST_PIER.z)<WEST_PIER.neck+1.35*s)S.setScalar(0);
+     if(westPierGate(z)<WEST_PIER.neck+1.35*s)S.setScalar(0);
      V.set(x,(z>=BEACH_Z0-.28?sandY(x,z):bankY(x,z))+S.y*(chip?.04:.28),z);M.compose(V,Q,S);rock.setMatrixAt(i,M);
      S.multiplyScalar(1.026);M.compose(V,Q,S);ink.setMatrixAt(i,M);
      C.setHex(tones[Math.floor(r()*tones.length)]);rock.setColorAt(i,C)}
@@ -7645,7 +7676,7 @@ function talkKey(k,e){
   }
   return false;   // TALK: talking starts only with a click or tap on the character or its bubble
 }
-let sleepCue=false,boardCue=false,arcadeCue='';
+let sleepCue=false,boardCue=false,arcadeCue='',tableCue='';
 function parkedBoard(v){
   return ['bike','scooter','skate'].includes(v.kind)&&v.available()&&!v.free&&!v.ridden&&v.m.visible&&!v.m.userData.editHidden&&
     Math.hypot(v.x-P.x,v.z-P.z)<=3+v.w*.5*(v.editScale-1);
@@ -7693,7 +7724,7 @@ function tapSleep(){
   DAY.askRest();
 }
 bubbleEl.addEventListener('keydown',e=>{
-  if((sleepCue||boardCue||arcadeCue)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(!e.repeat)(sleepCue?tapSleep():talkNear?.onSelect?.())}
+  if((sleepCue||boardCue||arcadeCue||tableCue)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(!e.repeat)(sleepCue?tapSleep():talkNear?.onSelect?.())}
 });
 bubbleEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(sleepCue)tapSleep();else if(talk===null)openTalk(talkNear)});   // TALK: a tap on the bubble
 document.getElementById('bubbleClose').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();closeTalk()});
@@ -7720,8 +7751,12 @@ function updateTalkUI(){
   if(rest)bubbleTarget={obj:INTERIOR.room.sleepAnchor,off:0,key:null};
   const board=bubbleTarget?.key==='skateboard';
   const machine=bubbleTarget?.key==='arcadePlay'?bubbleTarget.obj.name:'';
+  const table=bubbleTarget?.tableGame||'';
   if(board)bubbleEl.setAttribute('aria-label','Ride '+bubbleTarget.rideName);
-  if(board!==boardCue||rest!==sleepCue||machine!==arcadeCue){
+  if(board!==boardCue||rest!==sleepCue||machine!==arcadeCue||table!==tableCue){
+    tableCue=table;
+    if(table)bubbleEl.setAttribute('data-table',table);
+    else bubbleEl.removeAttribute('data-table');
     arcadeCue=machine;
     bubbleEl.classList.toggle('arcadeCue',!!machine);
     boardCue=board;
@@ -7729,8 +7764,8 @@ function updateTalkUI(){
     if(board)document.getElementById('boardShoe').src=SHOE_IMG[PS.idleFrame];
     sleepCue=rest;
     bubbleEl.classList.toggle('sleep',rest);
-    if(rest||board||machine){
-      bubbleEl.setAttribute('role','button');bubbleEl.setAttribute('aria-label',machine?'Play '+machine:board?'Ride '+bubbleTarget.rideName:'Sleep in shoebox');bubbleEl.tabIndex=0;
+    if(rest||board||machine||table){
+      bubbleEl.setAttribute('role','button');bubbleEl.setAttribute('aria-label',machine||table?'Play '+(machine||table):board?'Ride '+bubbleTarget.rideName:'Sleep in shoebox');bubbleEl.tabIndex=0;
     }else{
       bubbleEl.removeAttribute('role');bubbleEl.removeAttribute('aria-label');bubbleEl.removeAttribute('tabindex');
     }
@@ -10189,7 +10224,7 @@ function streetWet(x,z,wade=false){
         // The pale outer water band extends from .90 to .985 of the pond radius.
         if((wade?dogPond.wet(x,z,.90,0):dogPond.wet(x,z))||canalWater(x,z))return true;
         if(pierWalk(x,z))return false;
-        if(x<WEST_FENCE_X&&Math.abs(z-WEST_PIER.z)<=WEST_PIER.half)return true;
+        if(x<WEST_FENCE_X&&Math.abs(z-WEST_PIER.z)<=WEST_PIER.reach+WEST_PIER.neck)return true;
         if(x>=BW.x0&&x<=BW.x1&&z>BW.z1-.35)return true;
         if(x<WEST_WATER_X)return sandDepth(x,z)<.38;
         if(x<BEACH_X1)return z>beachW(x)-.38;

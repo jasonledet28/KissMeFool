@@ -18,6 +18,7 @@ function moduleText(file,source=runtime){
  return source.slice(at,at+text.length)
 }
 assert(runtime.includes('updateHarbor=installWaterfront(THREE)')&&runtime.includes('updateHarbor(dt,elapsed)'),'Waterfront not connected to street loop')
+assert(runtime.includes('updatePool=installCityPool(THREE)')&&runtime.includes('updatePool(dt,elapsed)'),'Pool not connected to street loop')
 const line=(start,source)=>part(start,'\n',source)
 const district=park?runtime:local('district-runtime.js')
 const noop=()=>{},scene=new THREE.Scene(),P={x:-123,z:0,grounded:true,vy:0,yaw:0}
@@ -46,13 +47,14 @@ const g=vm.runInNewContext([
  part('const streetGrid=new Map()','function walkable('),part('const stairGait=','// the shared drawing kit'),
  part('function streetWet(','const FOLLOW_SCALE='),
  part('function cornerPen(','function makeCornerFront(',park?runtime:local('corner.js')),
- ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','jax-lobsters.js','bridge-approach.js','west-pier.js'].map(f=>moduleText(f)),
- 'const update=installWaterfront(THREE);indexStreet();',
- '({step,blocked,streetWet,surfaceY,onWestPier,inWater,waterY,districtRails,BRIDGE_RAMP,WEST_PIER,WEST_FENCE_X,PIER,PIER2,BW,bwY,capeX,capeZ,BALL_R,SHOE_CLEARANCE,speed:WALK*walkPercent/100,update})'
+ ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','jax-lobsters.js','bridge-approach.js','west-pier.js','pool-bathhouse.js','city-pool.js'].map(f=>moduleText(f)),
+ 'const update=installWaterfront(THREE),poolUpdate=installCityPool(THREE);indexStreet();',
+ 'for(const s of [-1,1])groundLifts.push({x0:cityPool.x-10,x1:cityPool.x+10,z0:cityPool.z+18.8*s-.32,z1:cityPool.z+18.8*s+.32,lift:SWALK_LIFT});',
+ '({cityPool,poolUpdate,step,blocked,streetWet,surfaceY,onWestPier,inWater,waterY,districtRails,BRIDGE_RAMP,WEST_PIER,WEST_FENCE_X,PIER,PIER2,BW,bwY,capeX,capeZ,BALL_R,SHOE_CLEARANCE,speed:WALK*walkPercent/100,update})'
 ].join('\n'),q)
 const {WEST_PIER:p,WEST_FENCE_X:f,surfaceY,streetWet,blocked,SHOE_CLEARANCE:r}=g
 const {x,z,half,neck}=p
-assert.equal(g.districtRails.filter(a=>!q.solids.includes(a.solid)).length,8,'Open three pier panels and replace five panels at the construction gate')
+assert.equal(g.districtRails.filter(a=>!q.solids.includes(a.solid)).length,14,'Open nine pier panels and replace five panels at the construction gate')
 const pier=scene.getObjectByName('Carousel pier'),wheel=scene.getObjectByName('Turntable')
 const landmarks=[pier,scene.getObjectByName('Laces Carousel'),scene.getObjectByName('Brooklyn Bridge'),scene.getObjectByName('Harbor Liberty'),scene.getObjectByName("Jax's Lobsters patio")]
 q.cam.position.set(P.x,1,P.z)
@@ -64,12 +66,16 @@ assert(landmarks.every(o=>!o.visible),'Waterfront hidden indoors')
 q.INTERIOR.on=false
 g.update(.1,.3)
 scene.updateMatrixWorld(true)
-// Check the deck beneath actual shoes on the slope, both sides of the seam
-// and the far end. A narrow plank joint may expose the timber below it.
-for(const d of [.1,4.5,p.run-.01,p.run+.01,p.run+1,p.run+half*2-.5]){
- const u=f-d,y=surfaceY(u,z)
- const ray=new THREE.Raycaster(new THREE.Vector3(u,y+.05,z),new THREE.Vector3(0,-1,0),0,.095)
- assert(ray.intersectObject(pier,true).length&&y>g.waterY(u),'Deck height at '+d)
+const pierBounds=new THREE.Box3().setFromObject(pier)
+for(const landmark of landmarks.slice(2)){
+ assert(!pierBounds.intersectsBox(new THREE.Box3().setFromObject(landmark)),landmark.name+' overlaps pier')
+}
+// Check the concrete landings at every entry and both sides of each join.
+const deck=scene.getObjectByName('Concrete esplanade'),inner=p.run-p.walk,midWalk=f-inner-p.walk/2
+for(const t of [0,-p.reach,p.reach])for(const d of [.1,4.5,inner-.01,inner+.01,p.run-.01,...(t?[]:[p.run+.01,p.run+half*2-.5])]){
+ const u=f-d,v=z+t,y=surfaceY(u,v)
+ const ray=new THREE.Raycaster(new THREE.Vector3(u,y+.05,v),new THREE.Vector3(0,-1,0),0,.095)
+ assert(ray.intersectObject(deck).length&&y>g.waterY(u),'Deck height at '+[u,v])
 }
 function place(u,v){
  Object.assign(P,{x:u,z:v,y:surfaceY(u,v)+g.BALL_R})
@@ -88,6 +94,41 @@ function walk(u,v,stop=false){
  const remaining=Math.hypot(P.x-u,P.z-v)
  if(stop)assert(remaining>=r-.001&&blocked(P.x,P.z,r+.005),'Missing barrier at '+[u,v])
  else assert(remaining<1e-5,'Route obstructed at '+[P.x,P.z]+' toward '+[u,v])
+}
+// Follow both perimeter paths from 2nd to 1st. Test the actual arch,
+// collision grid and rendered water, including occlusion by the pavement.
+{
+ const {x,z,waterX,waterZ,offset,level,lift}=g.cityPool
+ const site=scene.getObjectByName('City pool deck'),hall=site.getObjectByName('No P in Pool-Pool')
+ q.cam.position.set(x,level+1,z+18)
+ g.poolUpdate(.1,.5)
+ assert(site.visible&&hall)
+ for(const s of [-1,1]){
+  place(x,z+19*s)
+  const enter=z+(s>0?12:-15),exit=z+(s>0?-15:12)
+  walk(x,enter)
+  walk(x+7.45*s,enter)
+  walk(x+7.45*s,exit)
+  walk(x,exit)
+  walk(x,z-19*s)
+  place(x,z+offset+(waterZ+1)*s)
+  walk(x,z+offset+(waterZ-1)*s,true)
+  place(x+7.45*s,z)
+  walk(x+waterX*s,z,true)
+  for(const v of [-3,0,3]){
+   const at=new THREE.Vector3(x+s*3.8,level+lift+.3,z+offset+v)
+   const ray=new THREE.Raycaster(at,new THREE.Vector3(0,-1,0))
+   assert.equal(ray.intersectObject(site,true)[0]?.object.name,'Municipal pool water','Paving must not cover pool')
+  }
+ }
+ for(const t of [-1,0,1]){
+  const at=new THREE.Vector3(x+t,level+lift+1.5,z+18)
+  assert(!new THREE.Raycaster(at,new THREE.Vector3(0,0,-1),0,4.4).intersectObject(hall,true).length)
+ }
+ q.INTERIOR.on=true
+ g.poolUpdate(.1,.6);assert(!site.visible)
+ q.INTERIOR.on=false
+ console.log('City pool • visible basin, both entrances, both deck paths and water barriers passed.')
 }
 // Walk up to Jax's from the pier side, between the chair backs, then
 // head for the eastern tables. The counter and furniture must both stop us.
@@ -119,12 +160,22 @@ for(const u of [rampX-2.1,rampX,rampX+2.1]){
 place(rampX-5,-57);walk(rampX+5,-57);walk(rampX-5,-57)
 place(-123,0)
 for(const [u,v] of [[-123,z],[x+6,z],[x+6,z-6],[x-6,z-6],[x-6,z+6],[x+6,z+6],[x+6,z],[-123,z],[-123,0]])walk(u,v)
+// Walk on and off each end of the esplanade, and check its two railings.
+for(const s of [-1,1]){
+ place(f+1,z);walk(midWalk,z);walk(midWalk,z+s*p.reach);walk(f+1,z+s*p.reach);walk(f+1,z)
+ place(midWalk,z+s*p.reach);walk(midWalk,z+s*(p.reach+neck),true)
+ for(const d of [inner,p.run]){
+  const v=z+s*(half+p.reach)/2
+  place(midWalk,v);walk(f-d,v,true)
+  assert(streetWet(f-d+(d===inner?.1:-.1),v))
+ }
+}
 // Walk into the perimeter, the two returns, both neck rails, the posts and
 // the rotating ride. Outside the deck even a missing rail must leave water.
 for(const s of [-1,1]){
  place(x+6*s,z);walk(x,z,true)
  place(x,z+6*s);walk(x,z+s*half,true)
- place(x+6,z+6*s);walk(x+half,z+6*s,true)
+ place(x+6,z+6*s);walk(f-(p.run-p.walk),z+6*s,true)
  place(f-5,z);walk(f-5,z+s*neck,true)
  place(x+6,z+s*4.72);walk(x+4.72,z+s*4.72,true)
  place(-123,z+s*4);walk(f-2,z+s*4,true)
@@ -140,4 +191,4 @@ for(const a of [g.PIER,g.PIER2]){
 const mid=(g.BW.x0+g.BW.x1)/2
 assert.equal(surfaceY(mid,g.BW.z0+1),g.bwY(mid))
 assert(!streetWet(mid,g.BW.z0+1)&&!streetWet(g.capeX,g.capeZ))
-console.log('West pier approach, full circuit, barriers, shoreline, Jax’s patio and landmarks passed')
+console.log('West pier, concrete promenade, three entrances, carousel circuit, barriers, shoreline, Jax’s patio and landmark clearances passed')

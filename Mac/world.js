@@ -15,7 +15,7 @@ register('Props',Object.entries(catalog.props).flatMap(([v,ls])=>ls.map(o=>({...
 for(const o of streetKit.playgrounds)baseMap.set(o.id,o)
 for(const o of meetingFencePanels(catalog.ave[1]))baseMap.set(o.id,o)
 const titleOf=o=>landmarks.get(o.id)?.name??(o.id===meetingHomeId?'Meeting Home':o.layer==='Ground'?groundStyles[o.finish].name:districtView(o).artId?streetKit.defs[districtView(o).artId].name:o.layer==='Buildings'?kinds[o.kind]||'Building':o.layer==='Trees'?treeNames[o.v]:o.layer==='Props'?propNames[o.v]||o.v[0].toUpperCase()+o.v.slice(1):o.layer==='Collision'?'Collision zone':o.layer==='Notes'?'Note':o.name||'Player start')
-const objects=()=>[...baseMap.values()].map(o=>project.world?.[o.id]||o).concat(Object.values(project.world||{}).filter(o=>o.extra&&!baseMap.has(o.id))).filter(o=>!o.deleted&&!(o.layer==='Buildings'&&!o.extra&&canalParcel(baseMap.get(o.id)||o)))
+const objects=()=>[...baseMap.values()].map(o=>project.world?.[o.id]||o).concat(Object.values(project.world||{}).filter(o=>o.extra&&!baseMap.has(o.id))).filter(o=>!o.deleted&&!(o.layer==='Buildings'&&!o.extra&&(canalParcel(baseMap.get(o.id)||o)||poolParcel(o))))
 const objectBy=id=>project.world?.[id]||baseMap.get(id)
 const current=()=>selected==='start'?project.start:activeActor()||objectBy(selected)
 let zoom=1,center={x:-27.5,z:54.5},category='Props',query='',pendingTool=null,lastPoint=null,paletteScroll=0,visiblePins=[],lastVersion=0
@@ -295,6 +295,14 @@ function paintMap(){
   if(zoom>1.5&&X(west)<w&&X(74)>0)text(limit(X(school),65,w-65),Y(z),['Carroll St','Montgomery Pl','1st St','2nd St','3rd St'][i],'#837967')
  })
  canalMap(box,'#fff6dc','#68b8c2','#fffdf7')
+ const pier=carouselPier(west-8)
+ box(west-8,-51.65,8,196.65,'#dfd5bf')
+ carouselPierMap(box,pier)
+ circle(X(pier.x),Y(pier.z),4.6*s,'#ffd47f')
+ circle(X(pier.x),Y(pier.z),3.3*s,'#ba5845')
+ circle(X(pier.x),Y(pier.z),1.4*s,'#fff6dc')
+ cityPoolMap(box)
+ if(s>6)text(X(cityPool.x),Y(cityPool.z),'No P in Pool-Pool','#164751')
  if(zoom<2)catalog.ave.forEach((x,i)=>text(X(x),Y(-58.25),['7th Ave','8th Ave','Park West'][i]))
  text(X(school),Y(186),'Waterfront');text(X(115),Y(12),'Park')
  visiblePins=[]
@@ -392,7 +400,9 @@ function paintMap(){
  if(!hidden.has('Collision')){
   const edited=Object.keys(project.world||{}).map(k=>baseMap.get(k)).filter(Boolean)
   edited.push(baseMap.get(meetingHomeId),...landmarks.values())
+  for(const b of poolBarriers())box(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2,'#cf362c55')
   for(const o of catalog.solids){
+   if(poolParcel(o))continue
    if(!pass(o)||edited.some(b=>Math.abs(b.x-o.x)<.001&&Math.abs(b.z-o.z)<.001))continue
    if(o.r)circle(X(o.x),Y(o.z),o.r*s,'#cf362c80');else box(o.x-o.hx,o.z-o.hz,2*o.hx,2*o.hz,'#cf362c55')
   }

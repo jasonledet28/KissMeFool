@@ -119,6 +119,18 @@ function compactCatalog(c){
  // Retire the street trees in front of Prospect Cinema in both views.
  // Keep their slots so saved positions and later IDs survive.
  for(const tree of c.trees)if(Math.abs(tree.x-35)<5.5&&Math.abs(tree.z+46.75)<4)tree.deleted=true
+ // Leave both municipal entrances clear without re-keying saved street furniture.
+ for(const lamp of c.props.lampA||[])if(Math.abs(lamp.x-cityPool.x)<.01&&[49.75,90.5].includes(lamp.z)){
+  const foot=c.solids?.find(s=>s.x===lamp.x&&s.z===lamp.z)
+  lamp.originalX=lamp.x
+  lamp.x+=lamp.z<cityPool.z?-4.65:4.65
+  if(foot)foot.x=lamp.x
+ }
+ for(const t of c.trees)if(Math.abs(t.x-cityPool.x)<3&&[50,90.25].includes(t.z)){
+  const foot=c.solids?.find(s=>s.x===t.x&&s.z===t.z)
+  t.x=cityPool.x+Math.sign(t.x-cityPool.x)*3.52
+  if(foot)foot.x=t.x
+ }
  // Paper stands face the walking lane from the curb. Keep the old map keys
  // so existing edits and deletions still override these default placements.
  for(const kind of ['news','free'])for(const stand of c.props[kind]||[]){
@@ -197,6 +209,46 @@ function placementSizeFor(sizes,o){
 }
 function samePlacementSize(a,b){return a===b||typeof a==='object'&&a?.w===b?.w&&a?.d===b?.d}
 
+// Keep the watch and editor on the same footprint as the navigable pier.
+function carouselPier(fence){
+ const p={z:-17.16,neck:2.09,half:9.5,run:12,walk:4,reach:25.08}
+ p.x=fence-p.run-p.half
+ return p
+}
+function carouselPierMap(rect,p){
+ const {x,z,half,neck,run,walk,reach}=p,slab='#d8cfbc'
+ for(const at of [z-reach,z,z+reach])rect(x+half,at-neck,run+1,2*neck,slab)
+ rect(x+half,z-reach-neck,walk,2*(reach+neck),slab)
+ rect(x-half,z-half,2*half,2*half,slab,1)
+ rect(x-5.5,z-5.5,11,11,'#3c635d',1)
+}
+// Four rowhouse bays, from the 1st Street sidewalk through to 2nd.
+const cityPool={x:-64.55,z:70.125,half:2*(106.9-blockCut-37.9)/12,depth:18.475,
+ level:3.44,lift:.105,front:16.65,gate:1.3,waterX:5.4,waterZ:11.65,offset:-1.35}
+function poolParcel(o){
+ return Math.abs(o.x-cityPool.x)<cityPool.half&&Math.abs(o.z-cityPool.z)<cityPool.depth-1.2
+}
+function poolBarriers(){
+ const {x,z,half,front,gate,waterX,waterZ,offset}=cityPool
+ const boxes=[{x,z:z+offset,hx:waterX,hz:waterZ}]
+ for(const side of [-1,1]){
+  boxes.push({x:x+side*(8.4+gate)/2,z:z+front-1.25,hx:(8.4-gate)/2,hz:1.25},
+   {x:x+side*(half-.14),z:z-.8,hx:.06,hz:17},
+   {x:x+side*(half+1.48)/2,z:z-17.8,hx:(half-1.72)/2,hz:.06})
+ }
+ return boxes
+}
+function cityPoolMap(rect){
+ const {x,z,half,depth,waterX:w,waterZ:d,offset,front,gate}=cityPool
+ rect(x-half,z-depth,2*half,2*depth,'#ebd9b4')
+ rect(x-w-.46,z+offset-d-.46,2*w+.92,2*d+.92,'#f8bc52',.7)
+ rect(x-w,z+offset-d,2*w,2*d,'#5ac8df',.45)
+ for(let i=0;i<4;i++)rect(x-w+.62+1.34*i,z+offset-d+1,.28,2*d-2,'#247a99')
+ for(const s of [-1,1]){
+  rect(x+2.6,z+offset+s*6-.5,1,1,'#fff9dc',.5)
+  rect(x+(s<0?-8.4:gate),z+front-2.5,8.4-gate,2.5,'#b45d42',.35)
+ }
+}
 // Market canal. Preserve every original catalog index so old saves still
 // address the same buildings, trees, yards and props.
 const canal={x:10.0416666667,half:3.2,walk:3,head:100.5,foot:116.875,span:1.5,street:140.25,road:4.9,mouth:163}

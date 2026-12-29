@@ -229,7 +229,7 @@ globalThis.parkChess=(()=>{
       const center=t.model.getWorldPosition(V()),d=Math.hypot(P.x-center.x,P.z-center.z);
       if(d<distance){distance=d;best=t}
     }
-    if(best)return {key:'parkChess',obj:best.model,off:best.label?.visible?1.02:1.25,wall:best.label,onSelect:()=>sit(best)};
+    if(best)return {key:'parkChess',tableGame:best.name,obj:best.model,off:best.label?.visible?1.02:1.25,wall:best.label,onSelect:()=>sit(best)};
   }
   function tablePaint(name,blockLetters){
     const canvas=document.createElement('canvas')

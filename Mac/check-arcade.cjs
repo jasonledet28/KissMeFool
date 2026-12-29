@@ -52,13 +52,38 @@ const classes=new Set(),attrs={},bubble={
  classList:{toggle:(key,on)=>on?classes.add(key):classes.delete(key)},
  setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k]
 }
-const display=vm.runInNewContext(`let sleepCue=false,boardCue=false,arcadeCue='';
+const display=vm.runInNewContext(`${html.match(/let sleepCue=[^;]+;/)[0]}
  (bubbleTarget,rest=false)=>{${html.slice(cueStart,cueEnd)}}`,
  {bubbleEl:bubble,document,SHOE_IMG:['shoe'],PS:{idleFrame:0}})
 for(const obj of room.machines){
  display({key:'arcadePlay',obj})
  assert(classes.has('arcadeCue')&&attrs.role==='button'&&bubble.tabIndex===0)
  assert.equal(attrs['aria-label'],'Play '+obj.name)
+}
+// Pass the three park tables without clearing the previous cue between games.
+// Keep the table UI separate so it cannot replace the arcade's input handlers.
+{
+ const p={x:0,z:0,grounded:true},scene=new THREE.Scene()
+ const parkWorld={THREE,P:p,INTERIOR:{on:false},mapBox:world.mapBox,addEventListener:noop,
+  document:{...document,createElement:()=>({querySelector:()=>({}),addEventListener:noop})}}
+ vm.runInNewContext(moduleSource('park-chess'),parkWorld)
+ const tables=parkWorld.parkChess,names=['chess','dominoes','checkers']
+ for(const [i,name] of names.entries()){
+  const group=new THREE.Group(),model=new THREE.Group()
+  group.position.z=i*3;scene.add(group);group.add(model);tables.register(group,model,name)
+ }
+ for(const i of [0,1,2,1,0]){
+  p.z=i*3+.6
+  const target=tables.cue()
+  assert.equal(target.obj.parent,scene.children[i])
+  display(target)
+  assert.equal(attrs['data-table'],names[i])
+  assert.equal(attrs['aria-label'],'Play '+names[i])
+  assert.equal(classes.size,0)
+ }
+ scene.children[0].userData.editHidden=true
+ p.z=0;display(tables.cue())
+ assert.deepEqual(attrs,{})
 }
 display({key:'skateboard',rideName:'skateboard'})
 assert.deepEqual([...classes],['boardCue']);assert.equal(attrs['aria-label'],'Ride skateboard')

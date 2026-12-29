@@ -1,15 +1,15 @@
 {
-  "build": "2.18.637",
-  "date": "2026-12-29T16:53:53-05:00",
-  "finding": "Jax’s is a walk-up stand under the Brooklyn Bridge at Seventh and Carroll. The counter, promenade and greenway are accessible. Barricades close the new approach east of the patio. The shop has 200 decks with 46 revisions and all 100 grips preserved. Liberty carries a green comic and sprays tricolor sprinkles.",
-  "next": "Check the view of the counter and bridge signs at phone scale. Review the new decks with the Revised and Unreviewed filters.",
+  "build": "2.18.638",
+  "date": "2026-12-29T17:26:43-05:00",
+  "finding": "No P in Pool-Pool spans four bays with a clear path around both sides between 1st and 2nd. The concrete carousel pier has three entrances and a walk over water. Liberty has a straight mouth. Each park table shows its own game icon. The deck pass revises 35 and replaces 33, preserving 132 likes and all grips.",
+  "next": "Verify the pool and pier at street level after reload. Check the skateboard shop Revised filter with local feedback and all three table cues at phone scale.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
     "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
     "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "6de295e8a3d18676e19dda7c07a88983bc9688129ef28bc41670e4b0cadcac34",
+    "FEEDBACK_LOG.md": "ee2ef0486776f278dc517458f7c49067010dedb0dfe4397520ce1270655152e6",
     "BUSINESS.md": "4e65bd4df6078210cbd62dbfb64852b1369552e8eec4e89e8c2cf153290a696e",
     "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4",
     "Laces/docs/HOW_LACES_UNFOLDS.md": "2eb6776c2112de81d0edd3ff77f668f29bd17dba926002bdf0c1c8e7485064c9",
@@ -20,7 +20,7 @@
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "e5d4550bf4864e05c2fe42839eff2fc1437503fbd412c4b3eba19feee5b54c18",
+    "Laces/Mac/runtime.js": "6f673eea681f3fe38b476ec25bcd16d2ceafffe00debbb31d210b20ccc81a28a",
     "Laces/Mac/editor.js": "e890b26eedc2a62691a8c4a942ffe30594b6a1662e35b694e85a9cf9f087f77a",
     "Laces/Mac/shoe-store.js": "457cc6e37cc3b234e38f0706111a598459f8e58b395eb8f4120d7997d7a761c8",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"

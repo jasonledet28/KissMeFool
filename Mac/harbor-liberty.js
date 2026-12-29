@@ -151,7 +151,7 @@ function harborLiberty(THREE){
  }
  // Round face, tossed locks and seven crown rays in a single sweeping fan.
  {
-  const {oval,dot,rod,stroke,done}=draw(0,12.19,.032)
+  const {oval,dot,rod,done}=draw(0,12.19,.032)
   oval(0,.035,-.399,2.008,sea,.046,2.013,1.61)
   for(const s of sides){
    oval(s*1.715,-.65,-.267,.536,patina,.041,1.04,.871)
@@ -163,7 +163,7 @@ function harborLiberty(THREE){
    dot(.931*s,.998,1.367,1.02,.341,.327,patina,-s*.37,14)
    dot(1.552*s,.501,.891,.28,.613,.355,patina,s*.439,10)
   }
-  stroke([[-.365,-.538,1.708],[-.2,-.64,1.708],[.012,-.671,1.706],[.217,-.625,1.71],[.363,-.503,1.71]],.061,deep)
+  rod([-.345,-.598,1.735],[.345,-.598,1.735],.064,deep)
   for(let i=-3;i<=3;i++){
    const a=i*.474,k=1.62,r=4.238-.34*Math.abs(i)
    rod([k*Math.sin(a),.926+.3*Math.cos(a),-.027],[r*Math.sin(a),.927+(r-.63)*Math.cos(a),-.061],.313,copper,.047,.021,6)
