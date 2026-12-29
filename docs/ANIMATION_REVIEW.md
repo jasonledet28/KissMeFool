@@ -22,6 +22,8 @@ All 64 pose and view combinations matched after a test import of `Backups/Animat
 
 ## What to watch
 
+- **Apply approved feedback across the cast (F798).** After Jason approves the example, check everyone who shares the behavior. Work in small batches, preserve personal rig edits, and record who passes, who changed and why an exception makes sense. Keep a correction local if Jason asks or if a character's movement calls for it. For F797, start with Broccoli, then check grounded walkers after approval. A floating sheet, a saucer pilot and a bird with a different foot structure need their own contact tests.
+- **Float availability (F799).** Only Ghost and Ghost Mouse need a separate Float. Keep their other actions. On non-ghosts, leave Float out of the pose and playback menus, All poses, review assignments and new scene actions. Preserve old files, notes and assigned actions. Alien hovers and glides within Idle, Walk and Run.
 - **Weight.** Watch at least three complete strides at normal speed, then scrub. Watch the hips continue down after contact. Follow the knee, heel and toe through compression, push and recovery. Check for sliding, hovering and a hitch at the loop seam. A walk always has support. A run has flight.
 - **Mountain Guy.** Use the approved startup Run as the reference. At normal speed the 12-frame cycle at 24 fps lasts half a second. Contact is on frames 1 and 7, compression on 2 and 8, push on 5 and 11, flight on 6 and 12. Check bent knees, tucked heels, forward lean, opposite foot timing, pine tilt and uninterrupted cloud orbit. Preserve hand-adjusted layer order.
 - **Ghost.** Watch the floating sheet, rippling hem, delayed crown, drifting legs and trailing shoes as one performance. Keep the patch and the newer face. Never force a planted walk onto a hovering character.
@@ -497,3 +499,22 @@ The two steps look uneven in the saved rigs. At default stride, the horizontal s
 Graffiti Kid’s sneakers almost merge in ¾ R on frame 12. The same overlap appears in ¾ L on frame 6. His ¾ R stance places the ankles 45.6 units apart when stride is set to zero in a test copy. The run adds about 41 units on one step and subtracts them on the other. Both characters also straighten the legs in flight. For the first motion pass, try a stronger heel tuck and account for the stance when swinging the legs. Preserve Broccoli’s approved placements (F777) and both versions of Graffiti Kid (F786).
 
 The check used a read-only copy of the standalone rigs. Parts and Rig Review agreed at all 12 frames and the loop boundary in eight directions for both characters. Packaged Playtest drawing commands matched 2.18.604 for the 192 Run frames. These observations come from rendered frames. Normal-speed playback and the artistic decision remain open. No rig, motion setting or vote changed.
+
+## 2.18.606 · Broccoli Walk and ghost actions
+
+**Broccoli · Ink** uses the [r27 Like](../Mac/Original-Likes/r27.png), Jason’s saved neckline (F777, F796) and the [Walk reference](../Mac/References/Walk-and-run.md) (F193, F797). The old rotation depended on airborne lift, so both shoes stayed flat at contact. The new Walk rolls through heel, sole and toe as the knee bends. The rear view shows the grooves beneath the raised heel. In Right, the leading shoe starts at −15°, rests flat at frames 4 and 7 and reaches +16.5° on frame 10. The second step starts on frame 13. Left mirrors the action.
+
+The saved project had the fit on Wave. The one-time transfer copied 64 adjustments and 133 layer positions into the eight untouched Walk views. Wave, Run, other poses, private artwork and other saved rigs were unchanged. A pre-existing Walk adjustment or order protects that entire view. Both sides of an edited leg keep the same registration when moved together.
+
+| Character and check | Evidence | Still to review |
+| --- | --- | --- |
+| Broccoli 1–3 | The floret silhouette, original ink, sneakers and separate parts carry through the Walk. | Compare at street scale with Mountain Guy and Ghost. |
+| Broccoli 4–7 | Saved face and hands stayed attached. The shirt covered the stalk and kept the collar visible in all eight directions. No held prop. | Speech was outside this pass. |
+| Broccoli 8–10 | Reviewed 192 Walk frames over eight directions. Both knees bend. Profile support stayed within half a pixel of the resting sole. The loop repeats without holding frame 1 twice. A second pass checked private shoes. | Artist review at 1× in Right and Back. |
+| Broccoli 11–12 | Tested the rig with the gameplay renderer. | Check conversation distance, street shadows and stopping in a live encounter. |
+| Crown Goose b0 · 8–10 | A corrected PNG alpha check exposed a 1.32 px toe error on ¾ R Run. Both sides now use the same toe contact measurement. The 7,072 mouse and bird contact samples pass. | No change to art or cadence. Other checks and live scenes were outside this calibration. |
+| Ghost and Ghost Mouse · actions | Checked both ghosts and the other 103 stock rigs. Float is an extra action on the two ghosts. The two editors and review preserve saved overrides and original motion data. Old scene assignments remain playable. | The comparison tests still exercise archived Float poses for file compatibility. No ghost redesign. |
+
+**Approval pending (F798).** Start with Broccoli alone. After Jason approves, look for the same flat-footed step on other grounded walkers in small batches. Log passed, changed, skipped and untested characters with reasons. Preserve any intentionally different gait. Keep the first Run pair a separate review.
+
+Standalone 2.18.606 restored the open Graffiti Kid Wave in Compare, Back, 1×. The seven actions appeared without Float. Kept the active review in place. The saved cast matched the expected 176 rigs after reload. Playtest matched the saved Parts output in 37,396 rendered frame checks. Ghost selection and Broccoli’s new Walk were verified in isolated tests with the real renderers. The native window was in use on Graffiti Kid.

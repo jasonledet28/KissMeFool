@@ -8,7 +8,7 @@
 <main><section><div class=row><h2>Parts library</h2><button class="push mint" id=upload>＋ Import</button></div>
 <input id=search placeholder="Search characters or parts…" type=search><div class=row><select id=cat aria-label="Part type" class=stretch></select><select id=source aria-label="Library filter"><option selected>Matching</option><option>All art</option><option>Custom</option><option>In use</option></select></div>
 <div class=tabs><button id=swap>Swap selected</button><button id=add>Add layer</button></div><small id=count></small><div id=lib></div><button id=cleanup hidden>Remove unused imports</button><small id=libHelp>Choose art to swap the selected part. Other characters keep their artwork.</small></section>
-<article><div class=row><label for=expression>Pose</label><select class=stretch id=expression><option value="Rest">Stand</option><option>Idle</option><option>Walk</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option><option value="Base">Base Rig</option></select><strong id=scope></strong></div><div class=row><h2 id=vname></h2><button class=push id=traceToggle aria-pressed=false>Trace</button><button id=mirror>Mirror</button><button id=copyView>Copy to…</button><button id=reset>Reset view</button></div><div class=tabs id=views></div>
+<article><div class=row><label for=expression>Pose</label><select class=stretch id=expression><option value="Rest">Stand</option><option>Idle</option><option>Walk</option><option>Run</option><option value="Hop">Hop</option><option>Wave</option><option>Talk</option><option value="Base">Base Rig</option></select><strong id=scope></strong></div><div class=row><h2 id=vname></h2><button class=push id=traceToggle aria-pressed=false>Trace</button><button id=mirror>Mirror</button><button id=copyView>Copy to…</button><button id=reset>Reset view</button></div><div class=tabs id=views></div>
 <style>
 #compareDesign{position:absolute;z-index:1;bottom:12px;left:12px;font-size:12px;padding:6px 9px}
 #fields>div{min-width:0}
@@ -31,7 +31,7 @@
 <label>X <input id=traceX type=number style="width:54px"></label><label>Y <input id=traceY type=number style="width:54px"></label><label><input type=checkbox id=traceBehind>Behind</label><button id=traceReset>Reset</button></div></div>
 <div id=stage><button hidden id=guideFace style="position:absolute;z-index:1;left:12px;bottom:52px;font-size:12px;padding:6px 9px" aria-pressed=false>Original face</button><button hidden id=compareDesign>Compare design</button><canvas width=960 height=960 id=art></canvas><div id=mini><canvas width=84 height=84 id=thumb></canvas><small>Small preview</small></div></div>
 <div class=row><button id=moveMode class=on>Move</button><button id=pivot>Edit pivot</button><button id=guides class=on>Guides</button><label>Zoom</label><input id=zoom type=range min=50 max=200 value=100><button id=fit>1×</button><span id=status class=push></span></div>
-<div id=player><div class=row><button id=play class=gold>▶ Play</button><select id=motion><option>Walk</option><option>Idle</option><option>Run</option><option>Float</option><option>Hop</option><option>Wave</option><option>Talk</option></select><select id=fps><option>8 fps</option><option selected>12 fps</option><option>24 fps</option><option>60 fps</option></select><label>Speed</label><input id=speed type=range min=25 max=200 value=100 class=stretch><button id=rest>Stand</button></div><input id=timeline type=range min=0 max=1000 value=0></div>
+<div id=player><div class=row><button id=play class=gold>▶ Play</button><select id=motion><option>Walk</option><option>Idle</option><option>Run</option><option value="Hop">Hop</option><option>Wave</option><option>Talk</option></select><select id=fps><option>8 fps</option><option selected>12 fps</option><option>24 fps</option><option>60 fps</option></select><label>Speed</label><input id=speed type=range min=25 max=200 value=100 class=stretch><button id=rest>Stand</button></div><input id=timeline type=range min=0 max=1000 value=0></div>
 <footer><small>Transparent export</small><button class=push id=png>Pose PNG</button><button id=sheet>12-frame strip</button><button id=recipe>Character file</button></footer></article>
 <section><div class=row><h2>Layers</h2><small class=push>Front first</small></div>
 <div class=row><button id=resetPart>Reset part</button><button id=resetOrder>Reset order</button></div>
@@ -58,6 +58,15 @@ const [retiredParts,originalParts,earlyInk]=[{"7b3d35a9ee7c90380edc2259":{"name"
 // duplicate thumbnail, never a customized rig or an existing scene reference.
 const rigViewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
 const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
+// Keep the full vocabulary for old files, pose overrides and playback.
+// Float is an authored action only on the two ghost rigs (F799).
+const groundActions=rigActions.filter(a=>a!=='Float')
+function rigActionsFor(name){
+ return /^Ghost(?: Mouse)?(?: · Ink)?$/.test(name)?rigActions:groundActions
+}
+function poseForRig(name,pose){
+ return pose==='Float'&&!rigActionsFor(name).includes(pose)?'Walk':pose
+}
 // Change the center of rotation without moving the artwork. The alternate
 // crop already contains the gesture, including the new elbow and wrist.
 function jointForAction(l,action){
@@ -323,6 +332,32 @@ function artistView(dir){
  return next
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=606)return 0
+ let count=fitCastPass601(S)
+ // F777, F796. Broccoli was fitted on Wave. Copy that neutral setup
+ // once into untouched Walk views, keeping both poses independently editable.
+ const name='Broccoli · Ink',views=S.cast[name]
+ if(views)for(const key of rigViewKeys){
+  const ls=views[key],base=templates[name]?.[key]
+  if(!ls||!base||!matchesStockView(ls.map(({poses,...l})=>l),base))continue
+  if(ls.some(l=>l.poses?.Walk||l.order?.Walk!=null||l.order?.Base!=null||
+    l.order?.Wave==null||S.custom?.[l.k]||l.poseOnly))continue
+  const head=ls.find(l=>l.id==='head'),shirt=ls.find(l=>l.id==='body')
+  if(!head?.poses?.Wave||head.order.Wave>=shirt.order.Wave)continue
+  // Avoid turning a subsequent raised-hand gesture into a default stride.
+  const fitted=poseLayers(ls,'Wave')
+  if(fitted.some((l,i)=>l.k!==ls[i].k||l.hide!==ls[i].hide||
+    l.kind==='hand'&&l.y<shirt.y-12))continue
+  for(const l of ls){
+   if(l.poses?.Wave)l.poses.Walk={...l.poses.Wave}
+   l.order.Walk=l.order.Wave
+  }
+  count++
+ }
+ S.castFitVersion=606
+ return count
+}
+function fitCastPass601(S){
  if(S.castFitVersion>=601)return 0
  const count=fitCastPass600(S)
  // Someone may have adjusted one or more poses on the pre-hoodie rig.
@@ -1023,12 +1058,25 @@ function rememberPart(){
  S.lastPose=action()
  S.editing={...S.editing,[S.name]:{view:S.view,pose:S.lastPose,part:sel}}
 }
+function syncPoseMenus(){
+ // Remove unsupported options from the native Mac popup, including keyboard navigation.
+ const hasFloat=rigActionsFor(S.name).includes('Float')
+ for(const key of ['expression','motion']){
+  const menu=$(key),option=menu.querySelector('option[value="Float"]')
+  if(hasFloat&&!option)menu.insertBefore(new Option('Float','Float'),menu.querySelector('option[value="Hop"]'))
+  if(!hasFloat&&option){
+   if(menu.value==='Float')menu.value='Walk'
+   option.remove()
+  }
+ }
+}
 function restorePart(name,context){
  const saved={...S.editing?.[name],...context},same=S.name===name
  S.name=name
  const views=character()
  S.view=Object.hasOwn(views,saved?.view)?saved.view:same&&Object.hasOwn(views,S.view)?S.view:Object.keys(views)[0]
- const pose=saved?.pose??(same?S.lastPose:action())
+ syncPoseMenus()
+ const pose=poseForRig(name,saved?.pose??(same?S.lastPose:action()))
  if(pose==='Base'||rigActions.includes(pose)){
   $('expression').value=pose
   if(pose!=='Rest'&&pose!=='Base')$('motion').value=pose
@@ -1077,7 +1125,7 @@ document.addEventListener('change',()=>flush(),false)
 document.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))flush()})
 function snapshot(){return {s:copy(S),sel,action:$('expression').value}}
 function mark(){historyList.push(snapshot());if(historyList.length>35)historyList.shift();future=[]}
-function step(from,to){if(!from.length)return;to.push(snapshot());let prev=from.pop();S=prev.s;sel=prev.sel;$('expression').value=prev.action;if(!['Rest','Base'].includes(prev.action))$('motion').value=prev.action;cache.clear();refresh()}
+function step(from,to){if(!from.length)return;to.push(snapshot());let prev=from.pop();S=prev.s;sel=prev.sel;syncPoseMenus();$('expression').value=prev.action;if(!['Rest','Base'].includes(prev.action))$('motion').value=prev.action;cache.clear();refresh()}
 function edit(fn){
  stop();mark();fn();commitPose()
  if(!Object.values(character()).every(validRig)){
@@ -1310,7 +1358,7 @@ function birdMotion(view,time,act,motion,project){
   const angle=-Math.atan2(dx-facing*close*amp(leg),max(12,toe.f-joint.f))*180/PI*(foot?1:.69)
   const roll=sin(angle*PI/180)*side
   const tip=((angle>0)!==!!leg.flip?1-leg.px:leg.px)*leg.w-1.25
-  const edge=guide&&v<3&&(side<0||roll<0)?roll<0?min(8.6,5+10*Math.abs(roll)):7+Math.abs(facing)*(1+8.5*roll):tip
+  const edge=guide&&v<3?roll<0?min(8.6,5+10*Math.abs(roll)):7+Math.abs(facing)*(1+8.5*roll):tip
   const rim=foot?0:Math.abs(roll)*edge*(leg.scaleX??1)*leg.scale
   const move=new DOMMatrix().translate(dx,-dy-rim).multiply(turn(toe.e,toe.f,angle))
   out.set(leg,move.multiply(rest.get(leg)))
@@ -1437,6 +1485,42 @@ function mouseMotion(view,time,act,motion,project){
  return out
 }
 
+// F193. One stride has two steps. During support a point on the rubber
+// sole travels with the pavement, while the ankle arcs around that point.
+// The swing then joins the trailing toe to the next heel strike.
+function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,showSole){
+ const {sin,cos,PI,abs,max,min}=Math
+ const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
+ const step=span*.82*(settings.stride??100)/100
+ const heel=settings.heel??15,toe=settings.toe??33
+ const w=foot.w*(foot.scaleX??1),h=foot.h*(foot.scaleY??1)
+ const reach=step*power
+ const lane=ref?(240+side*(abs(d)===1?14.5:8)*d-ref.x)*power:0
+ const scale=foot.scale
+ function position(z,pitch,lift){
+  const angle=amp*pitch,roll=f*angle,a=roll*PI/180
+  // In the front and back projections we see the tread instead of
+  // the full side rotation. The endpoint is still on the ground.
+  const tread=showSole?max(0,-d*sin(angle*PI/180))*w*.46:0
+  const axis=w*((roll<0?.075:.925)-foot.px)
+  const sole=h*(1-foot.py)
+  const rock=axis*sin(a)+sole*(cos(a)-1)
+  const round=min(1,abs(a)*5)*(pitch<0?.9:1.35)
+  return {dx:lane+f*z+scale*(axis*(1-cos(a))+sole*sin(a)),
+   dy:lift+.045*(abs(d)*reach/2-d*z)+scale*(rock-round+tread),roll,tread}
+ }
+ if(u<=.5){
+  const q=u*2
+  return position(reach*(.5-q),toe*ease((q-.5)*2)-heel*(1-ease(q*4)),0)
+ }
+ const r=u*2-1
+ // Continue backwards briefly as the heel folds up. The knee leads
+ // through passing, then the toes come up ahead of the next landing.
+ const z=reach*(ease(r)-.5-sin(2*PI*r)/(2*PI))
+ const pitch=toe*(1+.43*sin(PI*min(1,r*2)))-(toe+heel)*ease((r-.32)/.62)
+ return position(z,pitch,span*.17*power*(settings.lift??100)/100*sin(PI*r))
+}
+
 // Sample the artist's resolved action. The shoulders move with the chest,
 // the face moves as a unit, and each foot has its own contact interval.
 function bipedMotion(view,time,act,motion,project){
@@ -1449,6 +1533,7 @@ function bipedMotion(view,time,act,motion,project){
  const ease=x=>{const q=max(0,min(1,x));return q*q*(3-2*q)}
  const pulse=(a,b)=>t<=a||t>=b?0:sin(PI*(t-a)/(b-a))**2
  const run=act==='Run',gait=run||act==='Walk',hop=act==='Hop',wave=act==='Wave',talk=act==='Talk',float=act==='Float'
+ const rolling=act==='Walk'&&name==='Broccoli · Ink'
  const bloom=name==='Mrs. Bloom · Ink',heavy=/Rat King|Gus|Robot|Coffee Cop/.test(name)
  const light=/Astronaut|Flower Cloud|Rain Cloud|Planet Head/.test(name),musical=/Dee|Striped Kid|Curly/.test(name)
  const energy=bloom?.72:heavy?.83:musical?1.13:light?.92:1
@@ -1458,7 +1543,7 @@ function bipedMotion(view,time,act,motion,project){
  const land=hop?pulse(.025,.22)+pulse(.74,.98):0
  const contact=run?.35:.55,flight=run?max(0,1-((t%.5-.425)/.075)**2):0
  const air=bounce*(jump*(light?54:45)*energy+flight*6+(float?24-(light?13:8)*cos(p):0))
- const press=gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
+ const press=rolling?4.6*sin(2*p):gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
  const sway=gait?-d*side*sin(p+.4)*(run?4:3):sign*greet*2+(musical?1.3*breath:0)
  const lean=gait?f*((run?6.8:2.6)+1.15*beat)+d*side*breath:side*(talk?1.45*nod:musical?1.7*breath:.65*breath)+sign*(greet*2+jump*2.5-land*2)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
@@ -1468,9 +1553,12 @@ function bipedMotion(view,time,act,motion,project){
  out.set(body,move.multiply(rest.get(body)))
  out.paths=new Map()
  const source=templates[name]?.[rigViewKeys[dir]]
- function original(l){
+ function original(l,translated=false){
   const ref=source?.find(a=>a.id===l.id)
-  return ref&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>ref[k]===l[k])&&
+  // A translated pair still has the same shin. Its stock registration,
+  // scale, pivot, art and parent must otherwise match exactly.
+  return ref&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>
+   ref[k]===l[k]||translated&&(k==='x'||k==='y'))&&
    (l.scaleX??1)===1&&(l.scaleY??1)===1&&(!project||rigAsset(project,l.k)===stock[l.k])
  }
  // The path widths match the actual double strokes in the source drawings.
@@ -1488,18 +1576,28 @@ function bipedMotion(view,time,act,motion,project){
   const start=joint(leg),hip=move.multiply(start),ankle=joint(foot)
   const span=hypot(start.e-ankle.e,start.f-ankle.f)||1
   const kick=jump+(float?.58+.22*sin(p+phase):0),power=amp(leg)*energy
-  const dx=power*(f*span*((run?.48:.31)*sweep-.13*kick*phase)-d*side*phase*(kick*6+lift*3))
-  const dy=air*amp(body)+power*span*((run?.4:.21)*lift*(motion.lift??100)/100+kick*(.15+phase*.045))
-  const toe=motion.toe??33,heel=motion.heel??15
-  const roll=amp(foot)*f*(lift*(swing<.5?toe:heel)*(run?1.15:.76)*cos(PI*swing)+kick*16)
+  let dx,dy,roll,translated=false
+  if(rolling){
+   const ref=source?.find(l=>l.id===foot.id),thigh=source?.find(l=>l.id===leg.id)
+   translated=ref&&thigh&&hypot((ref.x-foot.x)-(thigh.x-leg.x),(ref.y-foot.y)-(thigh.y-leg.y))<.001
+   const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),original(foot,translated))
+   dx=step.dx;dy=step.dy;roll=step.roll
+   if(step.tread>.01)(out.treads??=new Map()).set(foot,step.tread)
+  }else{
+   dx=power*(f*span*((run?.48:.31)*sweep-.13*kick*phase)-d*side*phase*(kick*6+lift*3))
+   dy=air*amp(body)+power*span*((run?.4:.21)*lift*(motion.lift??100)/100+kick*(.15+phase*.045))
+   const toe=motion.toe??33,heel=motion.heel??15
+   roll=amp(foot)*f*(lift*(swing<.5?toe:heel)*(run?1.15:.76)*cos(PI*swing)+kick*16)
+  }
   const x=ankle.e+dx,y=ankle.f-dy,ax=x-hip.e,ay=y-hip.f,len=max(1,hypot(ax,ay))
   out.set(foot,new DOMMatrix().translate(dx,-dy).multiply(turn(ankle.e,ankle.f,roll)).multiply(rest.get(foot)))
   const bearing=(x,y)=>atan2(-x,y)*180/PI
   const align=new DOMMatrix().translate(hip.e,hip.f).rotate(bearing(ax,ay)).scale(1,len/span)
    .rotate(-bearing(ankle.e-start.e,ankle.f-start.f)).translate(-start.e,-start.f)
   out.set(leg,align.multiply(rest.get(leg)))
-  if(!amp(leg)||!original(leg)||!original(foot)||/^(Flower Dress|TV) · Ink$/.test(name))continue
-  const bend=Math.sqrt(max(0,span*span-len*len))*.5*ease((span-len)/3)
+  if(!amp(leg)||!original(leg,translated)||!original(foot,translated)||/^(Flower Dress|TV) · Ink$/.test(name))continue
+  const length=rolling?span*1.038:span
+  const bend=Math.sqrt(max(0,length*length-len*len))*.5*ease((length-len)/3)
   const knee=(f*(bend+lift*3)-side*phase*abs(d)*bend*.22)*min(1,max(0,amp(leg)))
   const kx=(hip.e+x)*.5+knee*ay/len,ky=(hip.f+y)*.5-knee*ax/len
   const line='M'+hip.e+' '+hip.f+' L'+kx+' '+ky+' L'+x+' '+y
@@ -1598,6 +1696,12 @@ function joinCastActions(from,to,progress){
   return m
  }
  to.ls.forEach(attach)
+ if(from.mats.treads||to.mats.treads)for(const l of to.ls){
+  const old=prev.get(l.id)
+  if(!old||old.k!==l.k||l.kind!=='foot')continue
+  const rise=mix(from.mats.treads?.get(old)||0,to.mats.treads?.get(l)||0)
+  if(rise>.01)(out.treads??=new Map()).set(l,rise)
+ }
  const coords=s=>s.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
  for(const [l,b] of to.mats.paths){
   const a=from.mats.paths.get(prev.get(l.id))
@@ -2065,6 +2169,15 @@ function saucerMotion(view,time,act,motion){
 // crop. Keep their original local coordinates, including edited pivots.
 // Swaps and imported masters always draw their own artwork.
 function flightDrawing(mats,l,item,frame,draw){
+ // Reveal the compact grooved underside behind the original sneaker.
+ // Drawing before its upper keeps the shared shoe and collar intact.
+ const rise=mats.treads?.get(l)
+ if(rise&&item===stock[l.k]){
+  const w=l.w*.425,y=l.h*(1-l.py)-.95
+  const m=mats.get(l).translate(l.x+(.5-l.px)*l.w,l.y+y)
+  draw(m,'M-'+w+' -3 Q0 -6 '+w+' -3 L'+w+' '+(rise-1.6)+' Q0 '+(rise+1.6)+' -'+w+' '+(rise-1.6)+' Z',2.2,'#dfaa62','#241d17')
+  if(rise>2)for(const x of [-.64,0,.64])draw(m,'M'+(w*x-2)+' '+(rise-1.6)+'l4 -3',1.25,'none','#241d17')
+ }
  const limb=mats.court?.paths.get(l)||mats.paths?.get(l)
  if(limb&&item===stock[l.k]){
   const m=new DOMMatrix()
@@ -2708,7 +2821,7 @@ function updateOverrideControls(){
  $('scope').textContent=base?'Base Rig · inherited by all poses in this view':(changed?'Override':'Inherited')+' · '+$('expression').selectedOptions[0].text+' · '+S.view
  $('scope').style.color=base?'#96441e':'#176450'
 }
-function refresh(){stop();syncTrace()
+function refresh(){stop();syncPoseMenus();syncTrace()
  if((templates[designKey()]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
  updateOverrideControls()

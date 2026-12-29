@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -173,7 +173,7 @@ function sole(l){
  if(soles.has(l.k))return soles.get(l.k)
  const png=Buffer.from(api.stock[l.k].url.split(',')[1],'base64')
  const w=png.readUInt32BE(16),h=png.readUInt32BE(20),data=[]
- assert(png[24]===8&&png[25]===6&&!png[28],'Expected non-interlaced RGBA bird artwork')
+ assert(png[24]===8&&png[25]===6&&!png[28],'Expected non-interlaced RGBA artwork')
  for(let i=8;i+12<=png.length;){
   const n=png.readUInt32BE(i)
   if(png.toString('ascii',i+4,i+8)==='IDAT')data.push(png.subarray(i+8,i+8+n))
@@ -186,7 +186,9 @@ function sole(l){
   for(let x=0;x<w;x++){
    const top=row[x],a=Math.abs(top-prior),b=Math.abs(left-prior),c=Math.abs(left+top-prior*2)
    const paeth=a<=b&&a<=c?left:b<=c?top:prior
-   left=row[x]=decoded[offset+x*4+4]+[0,left,top,(left+top)>>1,paeth][filter]
+   // Paeth needs the previous decoded byte, including wraparound.
+   row[x]=decoded[offset+x*4+4]+[0,left,top,(left+top)>>1,paeth][filter]
+   left=row[x]
    prior=top
    if(left>110)bottom[x]=y
   }
@@ -206,6 +208,64 @@ function closeToFloor(m,rest,foot,label){
  const error=bottom(m,foot)-bottom(rest,foot)
  assert(Math.abs(error)<1,label+' drifting toes '+foot.id+' by '+error)
 }
+// F796–F797. Broccoli's neutral setup was fitted on Wave, separately
+// per direction. Protect either kind of pre-existing Walk edit.
+{
+ const part='Broccoli · Ink',views=structuredClone(templates[part])
+ const project={cast:{[part]:views},custom:{},castFitVersion:601}
+ const get=(ls,id)=>ls.find(l=>l.id===id)
+ for(const [dir,key] of rigViewKeys.entries()){
+  const ls=views[key],head=get(ls,'head'),shirt=get(ls,'body')
+  head.poses={Wave:{x:head.x+dir-.5,scale:.88}}
+  const order=ls.filter(l=>l!==head)
+  order.splice(order.indexOf(shirt),0,head)
+  order.forEach((l,i)=>l.order={Wave:i})
+  if(dir===3)for(const l of ls)if(['leg','foot'].includes(l.kind))l.poses={Wave:{x:l.x+1.25}}
+ }
+ get(views.front,'head').poses.Walk={scale:.97}
+ get(views['¾ R'],'head').order.Walk=0
+ const before=structuredClone(views)
+ fitCastPass(project)
+ for(const [dir,key] of rigViewKeys.entries()){
+  const ls=views[key]
+  if(dir<2){assert.deepEqual(ls,before[key],key+' protected Walk');continue}
+  for(const l of ls){
+   const src=get(before[key],l.id)
+   assert.equal(l.order.Walk,src.order.Wave)
+   assert.deepEqual(l.poses?.Walk,src.poses?.Wave)
+   if(src.poses?.Wave)assert.notEqual(l.poses.Walk,l.poses.Wave)
+  }
+  const walk=poseLayers(ls,'Walk'),order=api.drawOrder(walk,'Walk').map(l=>l.id)
+  assert(order.indexOf('head')<order.indexOf('body'),key+' stalk above shirt')
+  const motion={part,dir,act:'Walk'},rest=api.frame(walk,motion,null,project)
+  for(const foot of walk.filter(l=>l.kind==='foot')){
+   const leg=get(walk,foot.parent),label=key+' '+foot.id
+   for(let frame=0;frame<24;frame++){
+    const t=(frame/24+(foot.id==='shoe_left'?0:.5))%1
+    const m=api.frame(walk,motion,t,project),q=m.get(foot)
+    const ankle=q.translate(foot.x,foot.y),hip=m.get(leg).translate(leg.x,leg.y)
+    const line=coords(m.paths.get(leg).line)
+    assert.equal(line.length,6,label+' missing knee')
+    close(line[0],hip.e,label+' hip x');close(line[1],hip.f,label+' hip y')
+    close(line[4],ankle.e,label+' shin x');close(line[5],ankle.f,label+' shin y')
+    if(dir===2||dir===6){
+     if(frame<=12)closeToFloor(m,rest,foot,label+' support '+frame)
+     if(frame===18)assert(bottom(m,foot)<bottom(rest,foot)-3,label+' swing clearance')
+     const facing=dir===2?1:-1,angle=Math.atan2(q.b,q.a)*180/Math.PI*facing
+     if(frame===3)assert(facing*(line[2]-(hip.e+ankle.e)/2)>1,label+' stiff knee')
+     if(frame===0)assert(angle < -8,label+' heel strike')
+     if(frame===3||frame===6)assert(Math.abs(angle)<1,label+' down and pass')
+     if(frame===9||frame===12)assert(angle>10,label+' toe push')
+    }else if(dir===4&&frame<=12&&frame%3===0){
+     const strokes=[]
+     api.flightDrawing(m,foot,api.stock[foot.k],api.frameDrawing(foot,api.stock[foot.k],t),(_,d)=>strokes.push(d))
+     assert.equal(strokes.length,frame>=9?4:0,label+' rear tread at '+frame)
+    }
+   }
+  }
+ }
+}
+
 let clips=0,frames=0,paths=0,plants=0,birdPlants=0
 for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
  const raw=S.cast[part][key],mouse=part.endsWith(' Mouse · Ink'),bird=raw.some(l=>l.kind==='wing')

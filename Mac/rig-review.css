@@ -21,6 +21,7 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
 .rr-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(276px,23vw,348px);gap:19px;align-items:start}
 .rr-player{min-width:0;display:flex;flex-direction:column;gap:12px}
 #rrActions,#rrViews{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#rrActions:has(button[hidden]){grid-template-columns:repeat(7,minmax(0,1fr))}
 #rrActions button{padding-inline:2px;font-weight:650}
 #rrActions button[aria-pressed=true],#rrPlay{background:var(--ochre);border-color:#b09235;color:#222b21}
 #rrPlay{min-width:90px}

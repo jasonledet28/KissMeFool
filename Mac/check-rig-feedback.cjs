@@ -3,13 +3,17 @@
 // bridge. No project files, saved reviews, or Codex processes are touched.
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto')
 const source=fs.readFileSync('Mac/rig-review.js','utf8')
-const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk'],viewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
+const parts=fs.readFileSync('Character Parts.html','utf8')
+const {rigActions,rigActionsFor,poseForRig,viewKeys}=Function(parts.slice(parts.indexOf('const rigViewKeys='),parts.indexOf('// Change the center of rotation'))+
+ 'return {rigActions,rigActionsFor,poseForRig,viewKeys:rigViewKeys}')()
 const clone=o=>JSON.parse(JSON.stringify(o))
 const castReview={record:{r27:{note:'original cast note',vote:'Like'}},type:'laces-cast-v1'}
 const initial=()=>({schema:1,items:{x:{status:'checked'}},rules:'test',castReview:clone(castReview)})
 const pause=()=>new Promise(r=>setImmediate(r))
 const options=(a,v)=>a.map(([k,n])=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+n+'</option>').join('')
 const castIndex={'Broccoli · Ink':{label:'Broccoli',castId:'r27'},'Graffiti Kid · Ink':{label:'Graffiti Kid',castId:'artist'},'Mountain · Ink':{label:'Mountain Guy',castId:'mountain'},'Crown Goose · Ink':{label:'Crown Goose',castId:'goose',family:'birds'},'Teacher Mouse · Ink':{label:'Teacher Mouse',castId:'mouse',family:'mice'}}
+castIndex['Ghost · Ink']={label:'Ghost',castId:'ghost'}
+castIndex['Ghost Mouse · Ink']={label:'Ghost Mouse',castId:'r62',family:'mice'}
 class El{
  constructor(tag){this.tag=tag;this.children=[];this.value='';this.dataset={};this.disabled=this.open=this.hidden=false;this.text='';this.classList={toggle:()=>{}}}
  append(...els){this.children.push(...els)}
@@ -92,7 +96,7 @@ function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=f
    const response=state()
    respond(()=>reply(response))
  }
- const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:true,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100}),requestAnimationFrame:()=>0,cancelAnimationFrame(){},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
+ const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:true,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100}),requestAnimationFrame:()=>0,cancelAnimationFrame(){},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
  api=Function(...Object.keys(ctx),source+';return rigReview')(...Object.values(ctx))
  const el=k=>els['rr'+k]
  const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
@@ -105,6 +109,24 @@ function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=f
 }
 
 async function check(){
+ const ghostTest=app({prefs:{'scribble.rig-review.v1':JSON.stringify({id:'r27',act:'Float',layout:'All poses'})}})
+ await ghostTest.open()
+ const control=k=>ghostTest.el(k),float=()=>control('Actions').children[4]
+ assert.equal(control('Context').textContent,'Walk · Right')
+ assert(float().hidden)
+ assert.equal(control('Stage').children.length,7)
+ for(const id of ['ghost','r62']){
+  ghostTest.change('Who',id);await pause()
+  assert(!float().hidden)
+  assert.equal(control('Stage').children.length,8)
+  float().click();await pause()
+  assert.equal(control('Context').textContent,'Float · Right')
+  ghostTest.change('Who','r27');await pause()
+  assert.equal(control('Context').textContent,'Walk · Right')
+  assert(float().hidden)
+  assert.equal(control('Stage').children.length,7)
+ }
+ console.log('pass: Float only for Ghost and Ghost Mouse across switches, restored preferences and All poses')
  const r=app(),{el,press,change,rounds}=r
  await r.open()
  assert.equal(el('Name').textContent,'Broccoli')

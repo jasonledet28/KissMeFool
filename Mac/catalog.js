@@ -249,7 +249,7 @@ function animationTarget(id){
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
  const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
- return {id,family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
+ return {id,actions:rigActionsFor(id),family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
 window.animationTarget=animationTarget
 window.rigModeContext=()=>C.part?{name:C.part,view:viewKeys[C.dir],pose:rest?setupPose||'Rest':C.act}:null
@@ -260,7 +260,7 @@ function openAnimation(id,context=library.editing?.[id]){
  compareOriginal=false;mode=0;shared=false;guide=false
  const view=context?.view??(library.name===id?library.view:'front')
  C.dir=Math.max(0,viewKeys.indexOf(view))
- const pose=context?.pose??(library.name===id?library.lastPose:'Walk')
+ const pose=poseForRig(id,context?.pose??(library.name===id?library.lastPose:'Walk'))
  action(rigClips.includes(pose)?pose:'Idle',pose==='Base'||partActions.includes(pose)?pose:'Walk')
 }
 window.characterRecipe=c=>{

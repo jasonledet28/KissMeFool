@@ -34,7 +34,7 @@ const api=Function('DOMMatrix','Path2D','window','data','images',[
  let ls,action
  const layers=()=>ls,asset=k=>rigAsset(S,k),selected=()=>null,$=()=>({value:action})
  const image=(k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),inkSource=im=>im
- return {library,templates,rigViewKeys,rigActions,rigClips,clipSeconds,orbitCycles,cycleSeconds,
+ return {library,templates,rigViewKeys,rigActions,rigActionsFor,rigClips,clipSeconds,orbitCycles,cycleSeconds,
   config(part,dir,act){return {...defaults,who:animationTarget(part).who,part,dir,act}},
   preload(part){
    for(const k of artworkKeys(Object.values(viewsFor(part)).flat())){
@@ -72,6 +72,9 @@ if(library.cast['Graffiti Kid · Cast revision'])names.push('Graffiti Kid · Cas
 assert(names.length>=105)
 assert.equal(rigViewKeys.length,8)
 assert.deepEqual(new Set(rigActions),new Set(['Rest',...rigClips]))
+assert.deepEqual(names.filter(k=>api.rigActionsFor(k).includes('Float')).sort(),['Ghost Mouse · Ink','Ghost · Ink'])
+for(const k of names)assert.deepEqual(api.rigActionsFor(k).filter(a=>a!=='Float'),rigActions.filter(a=>a!=='Float'))
+// Exercise archived Float drawings too. Hiding a command must never invalidate saved frames.
 let stills=0,frames=0,loops=0
 function compare(c,t){
  const label=[c.part,c.dir,c.act,t??'pose'].join(' ')

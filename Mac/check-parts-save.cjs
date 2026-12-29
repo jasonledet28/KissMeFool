@@ -2,7 +2,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const html=fs.readFileSync('Character Parts.html','utf8')
 const src=html.slice(html.indexOf('function rememberPart('),html.indexOf("addEventListener('pagehide'"))
-const fields={expression:{value:'Walk'},motion:{},saveState:{}}
+const actionRules=html.slice(html.indexOf('const rigActions='),html.indexOf('// Change the center of rotation'))
+function menu(){
+ const options=new Map()
+ return {value:'Walk',options,querySelector(s){return options.get(s.split('"')[1])},
+  insertBefore(option){options.set(option.value,option);option.remove=()=>options.delete(option.value)}}
+}
+const fields={expression:menu(),motion:menu(),saveState:{}}
 const queue=[]
 const db={transaction(){
  const tx={objectStore:()=>({put(s,key){assert.equal(key,'last');tx.snapshot=structuredClone(s)}})}
@@ -12,7 +18,9 @@ const db={transaction(){
 const state={cast:{Alien:{front:[],side:[{id:'shoulder_left',x:222}]},Bea:{front:[]}},name:'Alien',view:'side',lastPose:'Base'}
 const boot=Function('S','db','$',`
  let sel,working,timer
- const character=()=>S.cast[S.name],action=()=>$('expression').value,rigActions=['Walk','Rest','Wave']
+ const character=()=>S.cast[S.name],action=()=>$('expression').value
+ ${actionRules}
+ class Option{constructor(text,value){this.value=value}}
  function choose(){sel??='head'}
  ${src}
  return {save,flush,restorePart,select:id=>sel=id,current:()=>[S.name,S.view,action(),sel]}
@@ -49,7 +57,8 @@ async function test(){
  const mode=Function('library',`
   const window={},C={},catalogState={people:{}},castIndex={},castAliases={},isOriginal=()=>false
   let rest,setupPose,mode,shared,guide,compareOriginal
-  const partActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
+  ${actionRules}
+  const partActions=rigActions
   ${animation.split('<script>')[1].split('\n')[0]}
   ${animation.match(/const rigClips=.*/)[0]}
   function action(act,pose){C.act=act;rest=!!pose;setupPose=pose}
@@ -60,7 +69,22 @@ async function test(){
  assert.deepEqual(mode.context(),{name:'Alien',view:'side',pose:'Wave'})
  for(const view of mode.viewKeys)for(const pose of ['Base',...mode.partActions]){
   mode.openAnimation('Alien',{view,pose})
-  assert.deepEqual(mode.context(),{name:'Alien',view,pose})
+  assert.deepEqual(mode.context(),{name:'Alien',view,pose:pose==='Float'?'Walk':pose})
+ }
+ for(const name of ['Ghost · Ink','Ghost Mouse · Ink']){
+  tx.snapshot.cast[name]={front:[]}
+  mode.openAnimation(name,{view:'front',pose:'Float'})
+  assert.deepEqual(mode.context(),{name,view:'front',pose:'Float'})
+  editor.restorePart(name,mode.context())
+  for(const field of [fields.motion,fields.expression]){
+   assert(field.options.has('Float'))
+   assert.equal(field.value,'Float')
+  }
+  editor.restorePart('Alien',{pose:'Float'})
+  for(const field of [fields.motion,fields.expression]){
+   assert(!field.options.has('Float'))
+   assert.equal(field.value,'Walk')
+  }
  }
  mode.openAnimation('Alien')
  mode.C.dir=0

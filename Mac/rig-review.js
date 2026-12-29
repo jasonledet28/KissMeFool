@@ -99,11 +99,13 @@ const rigReview=(()=>{
  function selectOptions(){
   subset=rows.filter(r=>group==='All'||r.group===group)
   if(!subset.includes(row))row=subset[0]
+  act=poseForRig(row.part,act)
   by('Group').value=group
   by('Who').innerHTML=options(subset.map(r=>[r.id,r.name]),row.id)
   by('Count').textContent=(subset.indexOf(row)+1)+' / '+subset.length
  }
  function change(who,pose,angle,frame,lap=0){
+  pose=poseForRig(who.part,pose)
   const changed=who!==row,newAct=pose!==act
   const outgoing=!changed&&newAct&&playing&&angle===dir&&frame==null&&act!=='Rest'?solo?.shown:null
   if(changed||newAct&&!sameStride(act,pose))phase=0
@@ -277,7 +279,12 @@ const rigReview=(()=>{
   stage.replaceChildren();views.replaceChildren()
   stage.className=layout.startsWith('All')?'rr-multi':layout==='Compare'?'rr-compare':'rr-single'
   for(const b of by('Modes').children)pressed(b,modes[+b.dataset.index]===layout)
-  for(const b of by('Actions').children)pressed(b,rigActions[+b.dataset.index]===act)
+  const available=rigActionsFor(currentPart())
+  for(const b of by('Actions').children){
+   const pose=rigActions[+b.dataset.index]
+   b.hidden=!available.includes(pose)
+   pressed(b,pose===act)
+  }
   by('Name').textContent=row.name
   by('Version').hidden=!hasRevision(row)
   by('Version').value=useRevision?'new':'saved'
@@ -294,7 +301,7 @@ const rigReview=(()=>{
    const loaded=await artwork.pending
    if(token!==serial||!active)return
    artwork.images=loaded
-   if(layout==='All poses')rigActions.forEach(a=>tile(stage,a,dir,480,label(a)))
+   if(layout==='All poses')available.forEach(a=>tile(stage,a,dir,480,label(a)))
    else if(layout==='All views')directions.forEach((name,i)=>tile(stage,act,i,480,name))
    else{
     tile(stage,act,dir,960)
@@ -417,7 +424,9 @@ const rigReview=(()=>{
  function entry(item,tag){
   const line=document.createElement('div')
   line.className='rr-entry'
-  const jumpHere=button(title(item),()=>jump(item))
+  const archived=item.pose==='Float'&&!rigActionsFor(item.part).includes('Float')
+  const jumpHere=button(title(item)+(archived?' · Archived':''),()=>jump(item))
+  jumpHere.disabled=archived
   const body=document.createElement('p');body.textContent=item.note||item.vote||'Image'
   const sub=document.createElement('small');sub.textContent=tag
   line.append(sub,jumpHere,body)

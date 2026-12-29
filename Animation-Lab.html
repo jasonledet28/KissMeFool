@@ -812,7 +812,8 @@ function sync(){
  $('people').style.display=C.part?'none':''
  $('modes').children[1].disabled=!!C.part
  $('actions').querySelectorAll('button').forEach(b=>{
-  b.hidden=(!C.part||compareOriginal)&&['Float','Hop'].includes(b.textContent)
+  b.hidden=(!C.part||compareOriginal)&&['Float','Hop'].includes(b.textContent)||
+   b.textContent==='Float'&&!target?.actions.includes('Float')
   b.disabled=!!layered&&!rigClips.includes(b.textContent)
  })
  highlight('people',C.who);highlight('modes',mode);highlight('directions',C.dir)
@@ -939,7 +940,9 @@ function persist(){try{localStorage.setItem(storeKey,JSON.stringify(presets));wi
 try{presets=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
 $('save').onclick=()=>{let name=prompt('Preset name',animationName()+' · '+C.act)?.trim();if(!name||name in Object.prototype)return;if(name in presets&&!confirm('Replace this preset?'))return;presets[name]={...C};persist();$('saved').value=name}
 $('remove').onclick=()=>{let name=$('saved').value;if(name&&confirm('Delete '+name+'?')){delete presets[name];persist()}}
-function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!target.jointed&&!rigClips.includes(c.act))throw Error()}C=c;compareOriginal=false;mode=0;shared=false
+function apply(a){a={...defaults,...a};let c={...defaults};if(!Object.hasOwn(clips,a.act)||!Number.isInteger(a.who)||!Number.isInteger(a.dir)||!cast[a.who]||!angles[a.dir]||!rates.includes(a.fps))throw Error();for(let k of Object.keys(c)){if(k!=='act'&&!Number.isFinite(a[k]))throw Error();c[k]=a[k]}for(let id of ['speed','stride','bounce','tilt','heel','toe','lift'])c[id]=max(+$(id).min,min(+$(id).max,c[id]));if(a.part){const target=window.animationTarget(a.part);c.part=a.part;c.who=target.who;if(target.layered&&!target.jointed&&!rigClips.includes(c.act))throw Error()}
+ if(c.act==='Float'&&(!c.part||!window.animationTarget(c.part).actions.includes('Float')))return say('Float is only available for Ghost and Ghost Mouse.')
+ C=c;compareOriginal=false;mode=0;shared=false
  const base=common()
  bank().players[motionId()]=Object.fromEntries([...fields,'ink'].filter(k=>c[k]!==base[k]).map(k=>[k,c[k]]))
  action(C.act);commit()}

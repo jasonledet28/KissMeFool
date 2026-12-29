@@ -140,7 +140,11 @@ function home(){
 /*RIG_REVIEW*/
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
- return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}${select('Action','act',(a.part?partActions:inkActions).map(x=>[x,x==='Rest'?'Stand':x]),a.act)}
+ const choices=a.part?rigActionsFor(a.part):inkActions
+ // Older scenes can keep playing an assigned Float until the artist picks another action.
+ const legacy=a.act==='Float'&&!choices.includes(a.act)?'<option selected disabled value="Float">Float (saved)</option>':''
+ const actionMenu=legacy+options(choices.map(x=>[x,x==='Rest'?'Stand':x]),a.act)
+ return `<div class=portrait style="height:110px">${art(a)}</div>${field('Name','name',a.name,'text','maxlength=50')}<label>Action<select data-field="act">${actionMenu}</select></label>
  ${a.part?select('Facing','view',views.map(x=>[x,x]),a.view):select('Facing','dir',angles.map((x,i)=>[i,x]),a.dir)}
  ${field('Height in game units','height',a.height,'number','min=".4" max="5" step=".1"')}
  ${page==='World Editor'?btn('Resize all','resizeMatching'):''}
