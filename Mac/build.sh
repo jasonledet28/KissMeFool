@@ -16,6 +16,7 @@ node Mac/check-character-preview.cjs
 node Mac/check-classic-motion.cjs
 node Mac/check-ufo-motion.cjs
 node Mac/check-court-motion.cjs
+node Mac/check-neighbor-motion.cjs
 node Mac/check-library-fit.cjs
 node Mac/check-parts-save.cjs
 node Mac/check-placement.cjs
@@ -33,6 +34,8 @@ for group in Hands Shoes Fences; do mkdir -p "$res/Shared-Art/$group"; cp Mac/Sh
 cp Mac/Game/three.min.js Mac/editor.css Mac/Shared-Art/laces-logo.png Mac/navigation.js "$res/"
 python3 Mac/package.py "$res"
 node Mac/check-basketball.cjs "$res/Park.html"
+node Mac/check-jo-return.cjs "$res/Park.html"
+node Mac/check-live-motion.cjs "$res"
 ditto Mac/Original-Likes "$res/Original-Likes"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

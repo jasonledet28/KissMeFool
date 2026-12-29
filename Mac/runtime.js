@@ -180,6 +180,7 @@ function launchActivity(route){
  if(/^gus[0-6]$/.test(id))return GUM_BUSTERS.playStage(+id.slice(3))
  throw Error('Unknown playtest start')
 }
+/*LIVE_RIG*/
 window.runLab=async data=>{
  // Also protect a running Mac process that predates automatic launch replay.
  if(window.labEditBridge&&data.editorBuild!=='__APP_VERSION__'){
@@ -187,7 +188,7 @@ window.runLab=async data=>{
   return
  }
  window.gameSound.configure(data)
- if(!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
+ if(!data.lineup&&!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
  const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive}
  upgradeGumLesson(story)
  upgradeTreehouseWelcome(story)
@@ -196,6 +197,8 @@ window.runLab=async data=>{
  labDesign.apply(data.appearance)
  startResidents(data)
  const {svg,rig,clips}=window.labRig
+ const liveImages=await loadLiveImages(data.liveRigs)
+ if(data.lineup)stageLineup(data)
  // The stock idle Ghost on Montgomery duplicates the walking resident.
  // Keep authored dialogue, quest roles and the stored editor scene intact.
  const actors=data.actors.filter(a=>{
@@ -734,7 +737,7 @@ window.runLab=async data=>{
   const lines=a.lines.split('\n').filter(Boolean)
   return lines[a.index++%lines.length]||'Hello!'
  }
- window.labReset=()=>{stars=0;actors.forEach(a=>{a.stage=0;a.index=0});showProgress()}
+ window.labReset=()=>{stars=0;actors.forEach(a=>{a.stage=0;a.index=0;a.live?.reset();a.markerTime=null});showProgress()}
  for(const a of actors){
   const group=new THREE.Group()
   group.position.set(a.x,surfaceY(a.x,a.z)+.012,a.z)
@@ -742,6 +745,7 @@ window.runLab=async data=>{
   // An untextured SpriteMaterial renders as an opaque white square. Keep the
   // last decoded frame during changes and compile with a map on first draw.
   sprite.material.visible=false
+  if(a.part&&!a.drawings&&data.liveRigs?.[a.part])a.live=liveActor(a.part,data.liveRigs[a.part])
   sprite.center.set(.5,a.part?79/480:32/420)
   sprite.scale.setScalar(a.height*(a.part?1.35:1.65))
   group.add(sprite);scene.add(group);trackCharacter(sprite)
@@ -750,7 +754,7 @@ window.runLab=async data=>{
   a.hx=Math.sin(heading);a.hz=Math.cos(heading)
   if(a.part){
    // Prefer an exact view, then its mirror, then the closest available art.
-   const available=Object.keys(a.drawings).map(Number)
+   const available=a.live?.available??Object.keys(a.drawings).map(Number)
    a.views=Array.from({length:8},(_,dir)=>{
     let best=Infinity,choice
     for(const id of available)for(const flip of [false,true]){
@@ -799,6 +803,10 @@ window.runLab=async data=>{
    sprite.visible=range<96
    if(!a.part&&residentRides.has(sprite))residentRides.get(sprite).visible=sprite.visible&&sprite.material.visible
    if(range>=104){
+    if(a.texture){
+     a.texture.dispose();a.texture=null;a.ctx=null;a.live.reset()
+     sprite.material.visible=false;sprite.material.map=null
+    }
     if(a.cache.size){
      for(const tex of a.cache.values())tex.dispose()
      a.cache.clear();a.cachedPixels=0
@@ -809,7 +817,19 @@ window.runLab=async data=>{
     continue
    }
    const dir=actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
-   const view=a.views?.[dir],frames=view&&a.drawings[view.id]
+   const view=a.views?.[dir]
+   if(a.live){
+    if(range>26){
+     const sample=Math.floor(elapsed*(range>50?3:8))
+     if(a.lastSample===sample&&a.texture)continue
+     a.lastSample=sample
+    }
+    const wanted=talk===a.id?'Talk':data.lineup?.act??a.act
+    drawLiveActor(a,view,wanted,elapsed,liveImages,!INTERIOR.on&&distanceToPlayer<8)
+    showFrame(sprite,a.texture)
+    continue
+   }
+   const frames=view&&a.drawings[view.id]
    const m=a.motion,n=frames?frames.length:Math.round(clips[a.act]*m.fps)
    const i=Math.floor(elapsed*(frames?(m?.frameRate??8)*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
    // Layered Stand, Hop and Float frames have no native clip duration.
@@ -891,7 +911,7 @@ window.runLab=async data=>{
     }
    }
   }
-  if(data.focus&&!subject&&!data.streetPreview){
+  if(data.focus&&!data.lineup&&!subject&&!data.streetPreview){
    // Search outward, preferring a clear sight line from the street.
    const f=data.focus,free=(x,z)=>!solids.some(c=>hits(x,z,c,.28))
    let found=false

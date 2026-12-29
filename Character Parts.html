@@ -719,10 +719,119 @@ case 'body':r=tilt*s*(walk?3:1.5);break
 m=m.translate(a.x,a.y+y*amp).rotate(a.r+r*amp).scale(a.scale).translate(-a.x,-a.y)
 map.set(a,m);return m}
 for(let a of view)calc(a);return map}
-// These are the eight authored views in court-poses.cjs. Only the five
+// Move actual joints between actions. Never dissolve two drawings or interpolate
+// across camera headings. A second tap can interrupt the in-between drawing.
+function joinActions(from,to,progress,project){
+ if(!from||!to.mats.court||!from.mats.court||to.dir!==from.dir||progress>=1)return to
+ const ease=t=>t*t*(3-2*t),w=ease(Math.max(0,progress)),mix=(x,y)=>x+(y-x)*w
+ const before=new Map(from.ls.map(l=>[l.id,l])),after=new Map(to.ls.map(l=>[l.id,l]))
+ const m=new Map(),paths=new Map()
+ m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
+ m.sequence=to.mats.sequence
+ // Keep a raised watch or satchel hand in front while it clears the
+ // shirt. Remap by id since the destination owns its own pose layers.
+ const stack=from.mats.sequence
+ if(stack&&!m.sequence&&[0,1,7].includes(to.dir)&&after.has('shoulder_right')&&
+    stack.indexOf(before.get('hand_right'))>stack.indexOf(before.get('body'))&&
+    !to.ls.some(l=>l.order?.[to.act]!=null||l.order?.Base!=null)){
+  const front=stack.filter(l=>['forearm_right','hand_right','prop_right'].includes(l.id))
+   .map(l=>after.get(l.id)).filter(Boolean)
+  m.sequence=to.ls.filter(l=>!front.includes(l))
+  const top=Math.max(m.sequence.indexOf(after.get('body')),m.sequence.indexOf(after.get('shoulder_right')))
+  m.sequence.splice(top+1,0,...front)
+ }
+ // Interpolate at each layer's attachment, taking the short way round. Matrix
+ // coefficient lerps make sleeves shrink in the middle of a large rotation.
+ for(const l of to.ls){
+  const old=before.get(l.id),b=to.mats.get(l)
+  if(!old||old.parent!==l.parent){m.set(l,b);continue}
+  const a=from.mats.get(old).translate(old.x,old.y),z=b.translate(l.x,l.y)
+  const rotation=q=>Math.atan2(q.b,q.a),sx=q=>Math.hypot(q.a,q.b)
+  const sy=q=>(q.a*q.d-q.b*q.c)/sx(q)
+  const start=rotation(a),d=rotation(z)-start
+  m.set(l,new DOMMatrix().translate(mix(a.e,z.e),mix(a.f,z.f))
+   .rotate((start+w*Math.atan2(Math.sin(d),Math.cos(d)))*180/Math.PI)
+   .scale(mix(sx(a),sx(z)),mix(sy(a),sy(z))).translate(-l.x,-l.y))
+ }
+ const numbers=s=>s.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
+ const point=(l,map=m)=>{const q=map.get(l).translate(l.x,l.y);return [q.e,q.f]}
+ // A wrist crossing from below to above its elbow must go around the
+ // joint. Blending its x and y independently can collapse the forearm.
+ // Solve shoulder → elbow → wrist in order, regardless of layer order.
+ const vector=(frame,parent,child)=>{
+  const [x,y]=point(parent,frame.mats),[a,b]=point(child,frame.mats)
+  return {angle:Math.atan2(b-y,a-x),length:Math.hypot(b-y,a-x)}
+ }
+ const signed=angle=>Math.atan2(Math.sin(angle),Math.cos(angle))
+ function bend(parent,child,attachments,upper){
+  if(!parent||!child||child.parent!==parent.id)return
+  const old=before.get(parent.id),tip=before.get(child.id)
+  if(!old||!tip||tip.parent!==old.id||old.parent!==parent.parent)return
+  if(!from.mats.court.paths.has(old)&&!to.mats.court.paths.has(parent))return
+  const a=vector(from,old,tip),b=vector(to,parent,child),turn=b.angle-a.angle
+  // With a sleeve, interpolate the signed elbow bend relative to the
+  // upper arm. Opposite bends unfold through straight instead of folding
+  // the palm back into the shoulder midway through a handoff.
+  const theta=upper?upper.theta+mix(signed(a.angle-upper.a.angle),signed(b.angle-upper.b.angle)):
+   a.angle+w*signed(turn)
+  const length=mix(a.length,b.length)
+  const [x,y]=point(parent),[u,v]=point(child)
+  const dx=x+length*Math.cos(theta)-u,dy=y+length*Math.sin(theta)-v
+  // Talk has its own sleeve and hand art. Register that artwork to the
+  // new axis at the elbow or wrist, moving the watch with the whole hand.
+  const end=to.mats.get(parent),now=m.get(parent)
+  const rotate=(theta-b.angle+Math.atan2(end.b,end.a)-Math.atan2(now.b,now.a))*180/Math.PI
+  const align=new DOMMatrix().translate(x,y).rotate(rotate).translate(-x,-y)
+  m.set(parent,align.multiply(now))
+  if(parent.kind==='arm'){
+   m.set(child,new DOMMatrix().translate(dx,dy).multiply(m.get(child)))
+   for(const l of attachments)m.set(l,align.multiply(m.get(l)))
+   return {a,b,theta}
+  }else{
+   const hand=new DOMMatrix().translate(u+dx,v+dy).rotate(rotate).translate(-u,-v)
+   m.set(child,hand.multiply(m.get(child)))
+   for(const l of attachments)m.set(l,hand.multiply(m.get(l)))
+  }
+ }
+ for(const side of ['left','right']){
+  const arm=after.get('arm_'+side),forearm=after.get('forearm_'+side),hand=after.get('hand_'+side)
+  const upper=bend(arm,forearm,to.ls.filter(l=>l.parent===arm?.id&&l!==forearm))
+  bend(forearm,hand,to.ls.filter(l=>l.parent===hand?.id),after.has('shoulder_'+side)&&upper)
+ }
+ const path=(a,b)=>'M'+a.join(' ')+'L'+b.join(' ')
+ for(const l of to.ls){
+  const old=before.get(l.id),a=from.mats.court.paths.get(old),b=to.mats.court.paths.get(l)
+  if(!old||(!a&&!b))continue
+  if(a&&b&&l.kind==='leg'){
+   const p=a.knee||numbers(a.line),q=numbers(b.line)
+   const [x,y,kx,ky,fx,fy]=p.map((v,i)=>mix(v,q[i]))
+   // Jo's neutral knees have a rounded bend. Unfold that curve into
+   // the two straight segments of the running stride.
+   const round=mix(a.round??Number(a.line.includes('Q')),Number(b.line.includes('Q')))
+   const ax=kx+(x-kx)*round,ay=ky+(y-ky)*round,bx=kx+(fx-kx)*round,by=ky+(fy-ky)*round
+   paths.set(l,{line:'M'+x+' '+y+'L'+ax+' '+ay+'Q'+kx+' '+ky+' '+bx+' '+by+'L'+fx+' '+fy,
+    knee:[x,y,kx,ky,fx,fy],round,width:mix(a.width,b.width)})
+   continue
+  }
+  const upper=l.kind==='arm'
+  if(!upper&&l.kind!=='forearm')continue
+  if(!b&&(old.k!==l.k||l.scaleX!=null||l.scaleY!=null||rigAsset(project,l.k)!==stock[l.k]))continue
+  const side=l.id.split('_').pop(),child=after.get((upper?'forearm_':'hand_')+side)
+  if(!child||child.parent!==l.id)continue
+  const start=point(l),end=point(child),parent=after.get(l.parent)
+  const limb={line:path(start,end),width:mix((a||b).width,(b||a).width)}
+  if(!upper&&parent){
+   const [x,y]=point(parent),dx=x-start[0],dy=y-start[1],k=Math.min(1,7/(Math.hypot(dx,dy)||1))
+   limb.join=path([start[0]+dx*k,start[1]+dy*k],start)
+  }
+  paths.set(l,limb)
+ }
+ return {...to,mats:m}
+}
+// Use the authored court and neighbor views. Only the five
 // rehearsed actions get this treatment. Stand, editing and swaps keep the
 // original art and registration. All three renderers use these same joints.
-function courtPlayer(name){return ['Jo · Ink','Pip · Ink','Nico · Ink','Ace · Ink'].indexOf(name)}
+function courtPlayer(name){return ['Jo · Ink','Pip · Ink','Nico · Ink','Ace · Ink','Sal · Ink','Bea · Ink','Kit · Ink'].indexOf(name)}
 function courtMotion(view,time,act,motion,project,index){
  const dir=motion.dir||0,source=templates[motion.part]?.[rigViewKeys[dir]]
  const byId=new Map(view.map(l=>[l.id,l])),body=byId.get('body')
@@ -737,24 +846,34 @@ function courtMotion(view,time,act,motion,project,index){
   return mix(values[i],values[(i+1)%n],x-Math.floor(x))
  }
  const u=time-Math.floor(time),p=u*2*PI,run=act==='Run',gait=run||act==='Walk',talk=act==='Talk'
- const scale=[.925,.85,.87,.89][index],pip=index===1,nico=index===2,ace=index===3
+ const sal=index===4,bea=index===5,kit=index===6,neighbor=sal||bea||kit
+ const scale=[.925,.85,.87,.89,1,1.08,.89][index],pip=index===1,nico=index===2,ace=index===3
  const sign=dir>4?-1:1,v=Math.min(dir,8-dir),f=sign*[0,Math.SQRT1_2,1,Math.SQRT1_2,0][v],d=[1,Math.SQRT1_2,0,-Math.SQRT1_2,-1][v]
  const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
- const contact=run?1/3:.5,step=(run?[97,75,86,104]:[64,48,55,69])[index]
+ const contact=run?1/3:.5,step=(run?[97,75,86,104,82,112,77]:[64,48,55,69,53,76,47])[index]
  const wave=act==='Wave'?ease((u-.055)/.22)*ease((.94-u)/.205):0
  const breath=sin(p+.4*index),beat=sin(p*2-.65)*.7+sin(p*3)*.3
  // A full stride has two weight transfers. Pip springs higher and Nico
  // stays low. Keep a quiet interval between anticipation and recovery.
  const press=run?keys([0,7,1,-6,-11,-14],u*2):keys([0,4,0,-4],u*2)
+ // Sal checks his watch. Kit reaches around to scratch twice, then
+ // settles back onto his hip. Both accents start and end in the rig.
+ const check=sal&&act==='Idle'?ease((u-.24)/.17)*ease((.78-u)/.18):0
+ const satchel=bea&&act==='Idle'?ease((u-.14)/.2)*ease((.76-u)/.18):0
+ const scratch=kit&&(act==='Idle'||talk)?ease((u-.28)/.12)*ease((.79-u)/.14):0
  const sway=gait?-d*(run?3:5)*sin(p+.15):d*(wave*3+breath*(pip?2.8:1.7))
- const y=gait?press*[1,1.13,.76,.94][index]:talk?beat*1.7:breath*(pip?2.8:1.4)-wave*3
- const lean=gait?f*((run?8:2.5)-(nico?4:0)+sin(2*p)*1.15)+d*sin(p)*1.6:
-  (talk?beat*1.7:breath*.8)+wave*1.9
+ const y=gait?press*[1,1.13,.76,.94,.75,1.03,1.1][index]:talk?beat*1.7:breath*(pip?2.8:bea?2.2:1.4)-wave*3
+ const lean=gait?f*((run?8:2.5)-(nico?4:sal?1.8:kit?-1.5:0)+sin(2*p)*1.15)+d*sin(p)*1.6:
+  (talk?beat*1.7:breath*.8)+wave*1.9+scratch*(f*3+d*2)+check*(f*2+d)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
  const move=new DOMMatrix().translate(sway,bounce*y).multiply(turn(body.x,body.y,lean*tilt))
  const root=move.multiply(still.get(body))
  out.set(body,root)
- out.court={paths,distance:step/contact,shadowWidth:(nico?56:47)+(run?Math.min(0,press)*.65:0)}
+ // The leading foot projects below the art baseline in front and rear
+ // views. Give the world sprite that much room for the whole stride so
+ // the court cannot slice through a sole or lift the card on each step.
+ const depth=.19*d,clearance=gait?Math.abs(depth)*step*stride/2:0
+ out.court={paths,clearance,distance:step/contact,shadowWidth:(nico?56:47)+(run?Math.min(0,press)*.65:0)}
  const apply=(m,q)=>({x:m.a*q.x+m.c*q.y+m.e,y:m.b*q.x+m.d*q.y+m.f})
  const xy=q=>q.x+' '+q.y
  // Use a procedural joint only for the unmodified neutral line. A different
@@ -764,7 +883,9 @@ function courtMotion(view,time,act,motion,project,index){
   if(!a||a.k!==l.k||a.flip!==l.flip||l.scaleX!=null||l.scaleY!=null||l.w!==a.w||l.h!==a.h)return
   if(project&&rigAsset(project,l.k)!==stock[l.k])return
   const m=still.get(l)
-  paths.set(l,{line,join,width:scale*hypot(m.a,m.b)})
+  // Story rigs share the same 10.7-unit ink at 1.44x, irrespective of
+  // the character's height. Keep it continuous into sleeves and wrists.
+  paths.set(l,{line,join,width:(neighbor?10.7*1.44/12.6:scale)*hypot(m.a,m.b)})
  }
  // Move a reference joint by a delta. Preserve a saved pivot, rotation
  // and any local translation, including those of the shared open hands.
@@ -778,13 +899,15 @@ function courtMotion(view,time,act,motion,project,index){
   if(!a||!b||a.parent!=='body'||b.parent!==a.id)return
   const h=ref.get(a.id),ankle=ref.get(b.id)
   const phase=(u+(s===1?.5:0))%1
-  // Roll around the heel and toe of the actual 0.81-scale sneaker.
+  // Roll around the heel and toe of each shoe, including Sal's loafers.
   // In the support phase the contact point travels exactly at ground speed.
   function plant(q){
    const roll=f*((motion.toe??33)*ease((q-.53)/.47)-(motion.heel??15)*(run?.55:1)*(1-ease(q/.22)))
-   const axis=(roll*f<0?-12:v===2?38:28)*.81*scale*sign
+   const heel=roll*f<0
+   const axis=sign*(sal?(heel?-15:37):neighbor?(heel?-12:v===2?34:25):(heel?-12:v===2?38:28)*.81*scale)
+   const sole=neighbor?14.4:14*scale
    const z=step*stride*(.5-q),t=roll*rad
-   return {x:f*z+axis*(1-cos(t))+14*scale*sin(t),y:d*z*.19+14*scale*(1-cos(t))-axis*sin(t),roll}
+   return {x:f*z+axis*(1-cos(t))+sole*sin(t),y:depth*z+sole*(1-cos(t))-axis*sin(t),roll}
   }
   let x=0,y=0,roll=0
   if(gait){
@@ -793,12 +916,12 @@ function courtMotion(view,time,act,motion,project,index){
    else{
     const r=(phase-contact)/(1-contact),a=plant(1),b=plant(0),lift=sin(PI*r)
     const recover=ease((r-.17)/.8)
-    shoe={x:mix(a.x,b.x,recover)-f*step*stride*(run?.23:.13)*sin(2*PI*r),
-     y:mix(a.y,b.y,ease(r))-lift*(run?30:12)*scale*(motion.lift??100)/100,
+    shoe={x:mix(a.x,b.x,recover)-f*step*stride*(run?(neighbor?.4:.23):.13)*sin(2*PI*r),
+     y:mix(a.y,b.y,ease(r))-lift*(run?(neighbor?21+7*r:30):12)*scale*(motion.lift??100)/100,
      roll:mix(a.roll,b.roll,ease((r-.35)/.57))+f*lift*(run?21:13)}
    }
    // Narrow the defensive stance into two lanes, with no lateral kick in front view.
-   x=shoe.x+240+s*d*(nico?22:18)*scale-ankle.x
+   x=shoe.x+240+s*d*(neighbor?(sal?27:24):(nico?22:18)*scale)-ankle.x
    y=shoe.y
    roll=shoe.roll
   }
@@ -811,17 +934,23 @@ function courtMotion(view,time,act,motion,project,index){
   out.set(a,turn(hip.x,hip.y,(atan2(dy,dx)-restAngle)/rad).multiply(move).multiply(still.get(a)))
   let knee
   if(gait){
-   const reach=[87,68,74,94][index],bend=Math.sqrt(Math.max(0,reach*reach-len*len))*.5
+   const reach=[87,68,74,94,80,100,70][index],bend=Math.sqrt(Math.max(0,reach*reach-len*len))*.5
    const pole=f*(run?1:.91)+s*d*(nico?.29:.14)
    knee={x:hip.x+dx*.5+pole*bend*dy/len,y:hip.y+dy*.5-pole*bend*dx/len}
    // Lead with the knee during recovery. The foot folds back, passes
    // under the hip, then reaches out after the thigh has peaked.
    if(run){
-    const k=keys([.23,.38,.27,.05,-.16,-.27,-.26,-.11,.13,.36,.46,.38],phase)
-    const rise=keys([.43,.36,.39,.46,.46,.42,.42,.44,.39,.28,.14,.26],phase)
-    knee.x=hip.x+f*k*reach*stride+d*d*dx*.5+s*d*(nico?5:2)
+    // Their longer shorts cover the hip. Drive the leading knee beyond
+    // that silhouette and let the back foot tuck outside the hem.
+    const k=keys(neighbor?[.25,.34,.25,.05,-.17,-.25,-.24,-.1,.18,.46,.59,.47]:
+     [.23,.38,.27,.05,-.16,-.27,-.26,-.11,.13,.36,.46,.38],phase)
+    const rise=keys(neighbor?[.47,.43,.44,.47,.48,.45,.45,.47,.44,.34,.22,.32]:
+     [.43,.36,.39,.46,.46,.42,.42,.44,.39,.28,.14,.26],phase)
+    knee.x=hip.x+f*k*(neighbor?Math.max(92,reach):reach)*stride+d*d*dx*.5+s*d*(nico?5:2)
     knee.y=hip.y+reach*rise+reach*d*k*.19
    }
+  }else if(neighbor){
+   knee={x:hip.x+dx*.5+f*(2+scratch*4),y:hip.y+dy*.5}
   }else{
    // Preserve the individual knees of the setup pose while the hips shift.
    const bend=apply(still.get(a),{x:240+(d*s*[24,35,46,22][index]+f*[3,17,24,0][index])*scale,y:395-(nico?54:49)*scale})
@@ -840,28 +969,62 @@ function courtMotion(view,time,act,motion,project,index){
   let mid=elbow,end=wrist
   if(gait){
    const lead=s*cos(p-(run?.25:.1)*PI),amount=lead*stride
-   const length=[36,34,42,39][index]*scale
-   const upper=(run?-.42:-.12)+(run?.89:.56)*amount
-   const lower=(run?1.05:.23)+(run?.85:.62)*amount
-   const out=s*d*(pip?.58:nico?.41:.33)
+   const length=[36,34,42,39,43,41,46][index]*scale
+   const swingSize=sal?.81:kit?1.08:1
+   const upper=(run?-.42:-.12)+(run?.89:.56)*amount*swingSize
+   const lower=(run?1.05:.23)+(run?.85:.62)*amount*swingSize
+   const out=s*d*(pip?.58:nico?.41:neighbor?.49:.33)
    mid={x:shoulder.x+length*(out+f*sin(upper)),y:shoulder.y+length*(cos(upper)+d*sin(upper)*.18)}
    end={x:mid.x+length*(f*sin(lower)+out*(run?-.55:.28)-s*d*lead*.18),
     y:mid.y+length*(cos(lower)+d*sin(lower)*.18)}
-  }else if(act==='Wave'&&s===-sign){
-   // The near elbow opens first. The wrist fans twice outside the hair,
+  }else if(act==='Wave'&&s===(sal?1:-sign)){
+   // Sal always waves with the watch hand, even across view changes.
+   // The elbow opens first. The wrist fans outside the hair,
    // then trails the elbow back to the exact saved pose.
    const outward=v===2?sign:Math.sign(d*s)
-   const fan=sin((u-.28)*PI*8)
+   const fan=sin((u-.28)*PI*(sal?5:kit?11:8))
    const angle=(u<.5?ease((u-.1)/.21):ease((.90-u)/.23))
-   const length=(ace?46:nico?48:43)*scale
+   const length=neighbor?(sal?49:bea?48:52):(ace?46:nico?48:43)*scale
    const arc=(q,r,base,target,radius,t)=>{
     const theta=atan2(r.y-q.y,outward*(r.x-q.x))
     const a=theta< -PI*.8?theta+2*PI:theta
     const b=mix(a,target,t)
     return swing(base,outward>0?b:PI-b,mix(hypot(r.x-q.x,r.y-q.y),radius,t))
    }
-   mid=arc(shoulder,elbow,shoulder,-.05+fan*.07,length+(v===2?8:0),wave)
-   end=arc(elbow,wrist,mid,(v===2?-.83:-1.06)+fan*.32,41*scale,angle)
+   mid=arc(shoulder,elbow,shoulder,(neighbor&&v===2?.14:-.05)+fan*.07,length+(v===2?(neighbor?14:8):0),wave)
+   end=arc(elbow,wrist,mid,(v===2?(neighbor?-.66:-.83):-1.06)+fan*.32,41*scale,angle)
+  }else if(neighbor){
+   if(s===1&&talk){
+    // The raised right palm belongs to the approved speaking pose.
+    // Lead the elbow a beat ahead of the wrist, keeping its watch attached.
+    // At the opposing diagonals perspective folds the palm into its
+    // own cuff. Open the gesture out from the torso in those views.
+    const side=v===2?sign:Math.sign(d)
+    const foreshortened=dir===7||dir===3
+    const elbowPose=foreshortened?{x:shoulder.x+side*34,y:elbow.y}:elbow
+    const handPose=foreshortened?{x:elbowPose.x+side*29,y:wrist.y}:
+     v===2?{x:wrist.x+sign*12,y:wrist.y+6}:wrist
+    const tip=(sal?7:bea?11:15)*beat*side
+    mid=swing(shoulder,direction(shoulder,elbowPose)+side*rad*3*sin(2*p),hypot(elbowPose.x-shoulder.x,elbowPose.y-shoulder.y))
+    end=swing(mid,direction(elbowPose,handPose)+tip*rad,hypot(handPose.x-elbowPose.x,handPose.y-elbowPose.y))
+   }else if(s===1&&sal){
+    mid={x:elbow.x+check*f*22,y:elbow.y-check*6}
+    const start=direction(elbow,wrist),target=atan2(-15,27*f-30*d)
+    const delta=atan2(sin(target-start),cos(target-start))
+    end=swing(mid,start+check*delta,hypot(wrist.x-elbow.x,wrist.y-elbow.y))
+   }else if(s===1&&bea&&act==='Idle'){
+    // Catch the satchel flap with the fingertips and give it a short tug.
+    // Project the bag from the shirt art, which narrows in the diagonals.
+    const bagX=v===2?sign*23:52*d+20*f
+    mid={x:mix(elbow.x,240+81*d+(v===2?f*39:6*f),satchel),y:elbow.y+satchel*5}
+    end={x:mix(wrist.x,240+bagX,satchel),y:mix(wrist.y,247+5*sin(2*p),satchel)}
+   }else if(s===-1&&kit){
+    mid={x:elbow.x-scratch*f*22,y:elbow.y+scratch*5}
+    end={x:wrist.x+scratch*(d*23-f*25),y:wrist.y+scratch*(20+5*sin(7*p))}
+   }else if(bea||s===1){
+    const free=sin(p-.5)*2.5+(bea&&talk?beat*5:0)
+    end=swing(mid,direction(mid,wrist)+free*rad*s,hypot(wrist.x-mid.x,wrist.y-mid.y))
+   }
   }else if(ace&&wave){
    // The far hand rests on Ace's chest as he unfolds. Tuck the fingers
    // in for rear diagonals so they don't poke out under the raised arm.
@@ -886,7 +1049,7 @@ function courtMotion(view,time,act,motion,project,index){
  }
  const head=byId.get('head')
  if(head){
-  const nod=talk?sin(2*p-.3)*3+beat:wave*3+sin(p-.46)*(gait?1.2:1.7)
+  const nod=talk?sin(2*p-.3)*3+beat:wave*3+sin(p-.46)*(gait?1.2:1.7)+check*(d*5+f*7)-scratch*d*2+satchel*(d*3+f*4)
   out.set(head,move.multiply(still.get(head)).multiply(turn(head.x,head.y,(nod-lean*.57)*tilt)))
  }
  // All unanimated parts follow their closest articulated parent. Never
@@ -896,7 +1059,7 @@ function courtMotion(view,time,act,motion,project,index){
   const parent=byId.get(l.parent)
   let m=parent?follow(parent).multiply(still.get(parent).inverse()).multiply(still.get(l)):move.multiply(still.get(l))
   if(!gait&&l.kind==='eyes'){
-   const blink=Math.max(0,1-abs(u-[.73,.31,.85,.58][index])/(act==='Idle'?.028:.044))
+   const blink=Math.max(0,1-abs(u-[.73,.31,.85,.58,.2,.61,.8][index])/(act==='Idle'?.028:.044))
    if(blink)m=m.translate(l.x,l.y).scale(1,1-.91*blink).translate(-l.x,-l.y)
   }
   out.set(l,m)
@@ -907,11 +1070,20 @@ function courtMotion(view,time,act,motion,project,index){
  // swinging arms. A hand-authored stack for this pose always takes priority.
  // In Wave, Ace's folded arm opens around the edge of the jersey.
  // Keep the authored stack so it never crosses the number on his back.
- if(gait&&!view.some(l=>l.order?.[act]!=null||l.order?.Base!=null)){
-  const foreground=l=>l.kind==='forearm'||l.kind==='hand'
+ if((gait||neighbor)&&!view.some(l=>l.order?.[act]!=null||l.order?.Base!=null)){
+  const foreground=l=>l.kind==='forearm'||l.kind==='hand'||(sal&&l.id==='prop_right')
   const behind=l=>l.kind==='arm'||foreground(l)
   const stack=drawOrder(view,act)
-  if(ace&&v===3){
+  if(!gait&&neighbor){
+   // Show the watch and satchel hand over the jacket and Kit's hand over the back hem.
+   const over=l=>foreground(l)&&(((sal||bea)&&act==='Idle'&&v<2&&l.id.endsWith('_right'))||
+    (kit&&(act==='Idle'||talk)&&v>2&&l.id.endsWith('_left')))
+   if(stack.some(over)){
+    out.sequence=stack.filter(l=>!over(l))
+    const top=Math.max(out.sequence.indexOf(body),out.sequence.indexOf(byId.get(kit?'shoulder_left':'shoulder_right')))
+    out.sequence.splice(top+1,0,...stack.filter(over))
+   }
+  }else if(ace&&v===3){
    const near=l=>behind(l)&&l.id.endsWith(sign>0?'_left':'_right')
    out.sequence=stack.filter(l=>!near(l))
    out.sequence.splice(out.sequence.indexOf(body)+1,0,...stack.filter(near))

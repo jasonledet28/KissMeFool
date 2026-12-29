@@ -74,13 +74,17 @@ Search **Matching** in the intended angle and action before making a drawing. In
 - Use **Swap selected** for a different drawing on the same joint. Use **Add layer** for a new part. Set its attachment, pivot and stack. Make additions in the pose that needs them. Promote to Base only when intentional.
 - Reset just the part or pose when possible. Resetting the Base Rig can remove overrides for that view. Updating shared artwork affects multiple uses and requires a separate decision.
 
-## Compare the basketball players
+## Compare characters in motion
 
-Open **Court lineup** in **Characters** or **Animate** in the standalone app. Jo, Pip, Nico and Ace use their saved rigs on a common baseline. Pick Idle, Walk, Run, Wave or Talk and any of the eight views. The same frame stays selected when you change directions while paused.
+In **Characters**, choose **Court lineup** for Jo, Pip, Nico and Ace or **Neighbors** for Sal, Bea and Kit. In **Animate**, choose **Lineups**. Switch groups from the dropdown. Everyone uses the current project and shares a baseline.
 
-- Press Space to pause or resume. Use the left and right arrows to step one frame, or drag the slider.
-- Click a player to open that action and direction in solo Animate. Pause first to carry the exact frame into solo. Choose **Parts** to edit the pose. Close the lineup without picking a player to return to the previous session.
-- For a foot-contact check, start with Run in Right profile. Compare the lifted knees and tucked heels on the two passing strides. Check both rear angles for the near arm, then switch to Front and compare the four resting stances in Idle.
+- Pick Idle, Walk, Run, Wave or Talk and any of the eight views. Switch actions during playback to see the transition. Walk and Run keep the same foot leading.
+- Press Space to pause or resume. Use the left and right arrows to step one frame or drag the slider. Pausing shows the exact authored frame. Change views while paused to compare the same frame.
+- Click a character to open the current action and direction in solo Animate. Pause first to carry the exact frame into solo. Choose **Parts** to edit the pose. Close the lineup without picking a character to return to your previous session.
+- Choose **Playtest lineup** to put the group on the outdoor court in a temporary copy of the scene. Use the action buttons at the top, walk up to a character and tap their dialogue prompt. The speaker enters Talk while everyone else keeps going. Close the conversation to return to the selected action. **Back to editor** leaves the saved scene intact.
+- To check foot contact, start with Run in Right profile. Compare knee lift and heel recovery across three strides. Watch the near arm on both rear angles, then compare each character’s standing pose in Front.
+
+These seven rigs also respond to dialogue when placed with one of the five actions in World Editor. Scripted missions have their own artwork and timing, including the H.O.R.S.E. shooting performance.
 
 The lineup reads the current project each time it opens. The offline review is a snapshot. It cannot change the project.
 

@@ -136,6 +136,25 @@
    }
    r.index++;spot(r)
   }
+  // Flight resets the shot clock and may move the circle. Keep the visitor's
+  // own path so each turn starts where the last one left their feet.
+  function visitorPath(r,dt,shooting){
+   const sx=r.court.rim.x-1.55,sz=r.court.z-3.95
+   const tx=shooting?r.point[0]:sx,tz=shooting?r.point[1]:sz
+   const p=r.visitorPath??={x:sx,z:sz,tx:sx,tz:sz,step:0,elapsed:0,duration:0}
+   if(tx!==p.tx||tz!==p.tz){
+    const distance=Math.hypot(tx-p.x,tz-p.z)
+    Object.assign(p,{x0:p.x,z0:p.z,tx,tz,elapsed:0,
+     duration:shooting?.5:Math.max(.38,distance/7),steps:Math.round(distance/1.5)})
+   }
+   if(p.elapsed<p.duration){
+    p.elapsed=Math.min(p.duration,p.elapsed+dt)
+    const f=smooth(p.elapsed/p.duration)
+    p.x=mix(p.x0,tx,f);p.z=mix(p.z0,tz,f)
+    p.step=f===1?0:Math.sin(Math.PI*p.steps*f)
+   }
+   return p
+  }
   function visitor(r,dt){
    if(chapter===4)return
    const shooting=r.turn==='cpu'
@@ -151,15 +170,14 @@
      if(u===1)r.stepAside=null
     }
    }
-   const f=smooth((r.wind||0)/.5)
-   const x=mix(r.court.rim.x-1.55,r.point[0],f),z=mix(r.court.z-3.95,r.point[1],f)
+   const {x,z,step}=visitorPath(r,dt,shooting)
    const lift=smooth(((r.wind||0)-.48)/.34)*(1-smooth(((r.wind||0)-.92)/.4))
    const h=surfaceY(x,z)+lift*.38
    const {body,shade,beginInk,ctx,texture}=rival
    body.visible=true;body.position.set(x,h,z);body.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z)
    Object.assign(shade,{x,z,join:0,jump:lift})
    beginInk(Math.hypot(cam.position.x-x,cam.position.z-z))
-   drawJo(ctx,{time:clock,back:false,feet:null,step:f>0&&f<1?Math.sin(clock*19):0,jump:lift,talk:false,weight:0,raise:lift,dribble:1,playing:shooting,done:false,opponent:chapter})
+   drawJo(ctx,{time:clock,back:false,feet:null,step,jump:lift,talk:false,weight:0,raise:lift,dribble:1,playing:shooting,done:false,opponent:chapter})
    texture.needsUpdate=true
    if(!shooting)return
    if(!r.shot){

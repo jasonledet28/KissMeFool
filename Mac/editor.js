@@ -271,6 +271,29 @@ function rain(t){
 }
 requestAnimationFrame(rain)
 let testing=false
+function packLiveRig(part){
+ const views=viewsFor(part),art={},custom={},settings={}
+ for(const k of new Set(artworkKeys(Object.values(views).flat()))){
+  const item=rigAsset(library,k)
+  if(!item)throw Error('Missing art for '+part)
+  const dest=item===stock[k]?art:custom
+  dest[k]={url:item.url}
+  if(item.bleed)dest[k].bleed=item.bleed
+  if(item.talk)dest[k].talk=item.talk
+ }
+ for(const act of ['Idle','Walk','Run','Wave','Talk']){
+  const c={part,act}
+  settings[act]={...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)]}
+ }
+ return {views,original:templates[part],stock:art,custom,settings}
+}
+function lineupActors({parts,dir,act}){
+ const lines={Jo:'One more shot?',Pip:'Bet I can beat you to the hoop.',Nico:'Watch my feet.',Ace:'Your ball.',Sal:'Got a minute?',Bea:'Special delivery!',Kit:'Can you keep up?'}
+ return parts.map((part,i)=>{
+  const name=part.split(' ·')[0]
+  return {id:'lineup-'+i,name,part,view:viewKeys[dir],act,height:1.85,lines:lines[name],target:'',reward:1}
+ })
+}
 async function playtest(mode,point,focus,readerPreview){
  if(testing)return
  testing=true
@@ -286,7 +309,12 @@ async function playtest(mode,point,focus,readerPreview){
   data.residentKeys=Object.fromEntries(Object.entries(castIndex).filter(([,v])=>v.resident!=null).map(([id,v])=>[v.resident,'part:'+id]))
   data.district={tone:street.tone,frame:street.frame,kits:structuredClone(street.kits||districtDefaults)}
   if(mode==='surface'){data.surfaceTest=designState.texture;mode=designState.texture==='water'?'water':'scene'}
-  data.noWorldEdit=mode==='example'||mode==='street';data.mode=mode;if(mode==='street')streetDemo(data);if(point)data.start=point;if(focus)data.focus={x:focus.x,z:focus.z};if(mode==='example')data.world={};validateWorld(data)
+  data.noWorldEdit=mode==='example'||mode==='street';data.mode=mode;if(mode==='street')streetDemo(data);if(point&&mode!=='lineup')data.start=point;if(focus)data.focus={x:focus.x,z:focus.z};if(mode==='example')data.world={};validateWorld(data)
+  if(mode==='lineup'){
+   // Only the disposable Playtest copy gets this cast and starting position.
+   data.mode='scene';data.noWorldEdit=true;data.rain=0;data.world={}
+   data.lineup={act:point.act};data.actors=lineupActors(point)
+  }
   if(mode==='example'){
    const base={act:'Idle',dir:0,height:1.65,z:start.z,lines:'Hi there!',target:'',reward:1,ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!'}
    data.mode='scene';data.start=start;data.rain=0
@@ -301,12 +329,17 @@ async function playtest(mode,point,focus,readerPreview){
     a.motion={...defaults,fps:a.act==='Run'?24:8,...bank?.base,...bank?.players?.['part:'+id],who:target.who,act:a.act}
     const clip={...a.motion,part:id},hover=saucerClip(clip)
     if(hover)a.motion.frameRate=12
-    if(courtClip(clip))a.motion.frameRate=bank?.players?.['part:'+id]?.fps??bank?.base?.fps??24
     const views=viewsFor(id),count=a.motion.frameRate?Math.round(a.motion.frameRate*clipSeconds(clip)):a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))
     if(!target.layered&&Object.hasOwn(clips,a.act)){
      a.part='';a.who=target.who;a.motion.resident=target.resident
      if(target.core)a.motion=config(a)
+     continue
+    }
+    if(courtClip(clip)){
+     a.part=id
+     data.liveRigs??={}
+     data.liveRigs[id]??=packLiveRig(id)
      continue
     }
     a.drawings={}

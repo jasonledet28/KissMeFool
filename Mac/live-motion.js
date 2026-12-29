@@ -1,0 +1,121 @@
+// These actors share the Parts solver, including pose-specific artwork,
+// pivots and draw order. Keep each instance's clock separate from the art.
+function liveActor(part,bundle){
+ const {views,stock,custom,settings}=bundle,templates={[part]:bundle.original}
+ const project={custom},rigAsset=(p,k)=>p.custom[k]||stock[k]
+ /*RIG_BASE*/
+ let act,ls
+ const $=()=>({value:act}),layers=()=>ls
+ /*MATRIX*/
+ const {clips,actionBlendMs,sameStride}=window.labRig
+ const poses=new Map()
+ let origin=0,key,shown,from,changedAt
+ function reset(){origin=0;act=key=shown=from=undefined}
+ function cycle(action,seconds){
+  return (seconds-origin)*settings[action].speed/(100*clips[action])
+ }
+ function sample(dir,wanted,seconds){
+  if(wanted!==act){
+   if(act){
+    const phase=sameStride(act,wanted)?cycle(act,seconds)%1:0
+    origin=seconds-phase*clips[wanted]*100/settings[wanted].speed
+   }
+   act=wanted;from=shown;changedAt=seconds
+  }
+  if(from?.dir!==dir)from=null
+  const progress=(seconds-changedAt)*1000/actionBlendMs
+  if(progress>=1)from=null
+  const motion=settings[act],n=Math.max(1,Math.round(clips[act]*motion.fps))
+  const i=Math.floor(cycle(act,seconds)*n+1e-6)%n,u=i/n
+  const pose=dir+'/'+act,next=pose+'/'+i+'/'+(from?Math.floor(progress*6):'end')
+  if(key===next)return null
+  key=next
+  if(!poses.has(pose))poses.set(pose,poseLayers(views[rigViewKeys[dir]],act))
+  ls=poses.get(pose)
+  const mats=matrixList(u,{...motion,part,act,dir},ls,project)
+  shown=joinActions(from,{ls,mats,dir,act},progress,project)
+  return {...shown,act,u,marker:u*Math.round(clips[act]*24)}
+ }
+ function draw(ctx,images,frame){
+  const {mats,u}=frame,base=new DOMMatrix().scale(ctx.canvas.width/480)
+  ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
+  for(const l of mats.sequence||drawOrder(frame.ls,frame.act)){
+   if(l.hide)continue
+   const item=rigAsset(project,l.k)
+   const box=frameDrawing(l,item,u,false,mats.court)
+   if(flightCanvas(ctx,base,mats,l,item,box))continue
+   ctx.setTransform(base.multiply(mats.get(l)))
+   ctx.translate(l.x,l.y)
+   if(l.flip)ctx.scale(-1,1)
+   ctx.drawImage(images.get(box.url),box.x,box.y,box.w,box.h)
+  }
+ }
+ const available=rigViewKeys.flatMap((key,i)=>views[key]?.length?[i]:[])
+ return {sample,draw,reset,available}
+}
+
+async function loadLiveImages(rigs){
+ const images=new Map(),ready=[]
+ for(const {stock,custom} of Object.values(rigs||{})){
+  for(const item of [...Object.values(stock),...Object.values(custom)]){
+   for(const url of [item.url,item.talk?.url]){
+    if(!url||images.has(url))continue
+    const img=new Image()
+    img.src=url;images.set(url,img)
+    ready.push(img.decode())
+   }
+  }
+ }
+ await Promise.all(ready)
+ return images
+}
+
+// A single, reusable sprite texture per visible actor. No PNG cache per
+// action, direction and transition. Distant actors use the normal throttle.
+function drawLiveActor(a,view,action,elapsed,images,audible){
+ const frame=a.live.sample(view.id,action,elapsed)
+ if(!frame)return
+ if(!a.texture){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=480
+  a.ctx=canvas.getContext('2d')
+  a.texture=new THREE.CanvasTexture(canvas)
+  a.texture.minFilter=THREE.LinearFilter;a.texture.generateMipmaps=false
+ }
+ a.live.draw(a.ctx,images,frame)
+ // Art baseline at 395 plus a two-pixel ink margin on the 480 board.
+ a.sprite.center.y=(83-(frame.mats.court?.clearance||0))/480
+ a.texture.repeat.x=view.flip?-1:1
+ a.texture.offset.x=view.flip?1:0
+ a.texture.needsUpdate=true
+ if(audible&&a.markerAction===action&&a.markerTime!=null&&a.markerTime!==frame.marker)
+  gameSound.markers(action,a.markerTime,frame.marker)
+ a.markerTime=frame.marker;a.markerAction=action
+}
+
+function stageLineup(data){
+ const x=BBC.cx-4.8,z=-.6
+ data.focus={x,z};data.start={x,z:z+3.3}
+ data.actors.forEach((a,i)=>Object.assign(a,{x:x+(i-(data.actors.length-1)/2)*1.28,z}))
+ const bar=document.createElement('nav')
+ bar.setAttribute('aria-label','Lineup actions')
+ bar.style='position:fixed;z-index:2000;top:var(--ui-top,16px);left:50%;transform:translateX(-50%);background:#fffbef;border:2px solid #29251e;border-radius:14px;display:flex;gap:2px;padding:4px;max-width:70vw;overflow:auto;pointer-events:auto'
+ for(const type of ['pointerdown','touchstart','mousedown','click'])bar.addEventListener(type,e=>e.stopPropagation())
+ function choose(act){
+  data.lineup.act=act
+  for(const btn of bar.children){
+   const selected=btn.textContent===act
+   btn.style.background=selected?'#226650':'transparent'
+   btn.style.color=selected?'#fff':'#242b26'
+   btn.setAttribute('aria-pressed',String(selected))
+  }
+ }
+ for(const act of ['Idle','Walk','Run','Wave','Talk']){
+  const button=document.createElement('button')
+  button.textContent=act
+  button.style='border:0;border-radius:9px;font:600 clamp(11px,1.4vw,15px) system-ui;padding:7px clamp(5px,1.3vw,16px);cursor:pointer'
+  button.onclick=()=>choose(act)
+  bar.append(button)
+ }
+ choose(data.lineup.act);document.body.append(bar)
+}

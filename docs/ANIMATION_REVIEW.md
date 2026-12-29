@@ -76,3 +76,33 @@ Use [Jo](../Mac/Original-Likes/hoops.png) from 2.18.520 and the [later Jo drawin
 - In the standalone app, tested selection during playback from both entry points, a paused frame handoff, Ace's front Walk override in Parts, keyboard stepping and resumed playback. Compared the five saved rigs before and after.
 - In an isolated browser, the export functions produced 160 twelve-frame Parts strips and 40 Animate sheets for Front and Right. All 3,456 PNG cells had artwork and clear margins. Retested the eight strips and eight full sheets for Ace's corrected Wave. The native macOS save dialog was outside this test.
 - Placed actors keep their assigned action during dialogue. The tests drove explicit headings and actions. Free-roaming transitions and the scripted H.O.R.S.E. dribble and shot sequences remain untested. The latter still use separate artwork.
+
+## Lineup transitions and neighbors, 2.18.594
+
+Jason reviewed Jo, Pip, Nico and Ace as a good second pass. Preserve their individual cycles. Checks 1–10 retained all 6,144 frames of artwork, draw order, joint paths and transforms from 2.18.592. Checks 11–12 passed for all four in the simulated game, with a standalone outdoor Run and a conversation with Pip while switching the group to Wave. Jo’s rear-left talking hand is mostly hidden by her body. Keep that angle on the review list.
+
+For the next three, use the original [Sal](../Mac/Original-Likes/pizza.png), [Bea](../Mac/Original-Likes/mail.png) and [Kit](../Mac/Original-Likes/kid.png) designs and their later Cast Review drawings. The reviews cover Idle, Walk, Run, Wave and Talk across eight directions. Mountain Guy sets the knee and foot-contact standard. Ghost sets the standard for delayed movement and attached props.
+
+| Check | Sal | Bea | Kit |
+|---|---|---|---|
+| 1. Identity and scale | Pass, compact stance and suit | Pass, tallest stride and satchel | Pass, short stride and tilted cap |
+| 2. Parts | Pass, watch follows hand | Pass, separate shoulder and wrist | Pass, saved layers drive both arms |
+| 3. Ink and color | Pass, dark suit and gold watch | Pass, teal cap and brown mailbag | Pass, striped shirt and green cap |
+| 4. Face and headwear | Pass, mustache follows nod | Pass, glasses follow tilt | Pass, freckles and brim stay aligned |
+| 5. Clothing and shoulders | Pass, cuff turns with shoulder | Pass, bag stays across shirt | Pass, sleeves follow reach |
+| 6. Hands | Fixed, waves with watch hand across turns | Pass, palm clears head in Wave | Pass, reaches behind hip to scratch |
+| 7. Prop contact | Pass, checks watch in Idle | Pass, hand meets satchel flap | No held prop |
+| 8. Legs and support | Pass, toe roll on loafers | Pass, long reach and tucked heel | Pass, raised knee clears shorts |
+| 9. Turns and depth | Pass, watch visible on front gesture | Pass, far hand behind bag in profile | Pass, scratch hand over back hem |
+| 10. Movement | Pass, measured stride | Pass, longer gait and small bag gesture | Pass, quick knee lift and double scratch |
+| 11. Interaction | Simulated, Talk and return | Standalone, Idle to dialogue to Walk | Simulated, Talk and return |
+| 12. Gameplay | Standalone front Run, eight simulated views | Standalone front Run, eight simulated views | Standalone front Run, eight simulated views |
+
+The first standalone court test in 2.18.593 exposed a clipped sole on the forward stride. The 2.18.594 build reserves the depth of a stride for each heading. The leading soles were visible in the standalone Neighbors test. The revised elbow path also clears the sleeve during the rear three-quarter Talk to Run transition. The standalone tests used Pip and Bea for dialogue. The remaining conversations and the scripted shot returns were exercised in simulation. The saved rig snapshot matched after testing.
+
+### Rechecking a handoff
+
+- Run the standalone build. It checks each group, the original Mountain and Ghost performances, Alien and the scripted court return. The packaged comparison checks 10,752 steady frames and 1,120 interrupted action changes. To repeat it with a disposable project snapshot, run `node Mac/check-live-motion.cjs "Scribble Animator.app/Contents/Resources" /path/to/snapshot.json` from the workspace.
+- In the lineup, switch Walk to Run during a planted step. Interrupt Wave with Talk while the arm is above the shoulder. Check for a shortened forearm, slipping wrist accessory, hidden palm, doubled face or popping knee. Compare the paused frame with solo Animate.
+- In Playtest, change the group action during dialogue. Only the speaker should stay in Talk and resume the latest action when the dialogue closes. Watch the other actors keep their phase. Walk out of view and come back. Avoid saving test placements into the scene.
+- In the separate H.O.R.S.E. mission, check Pip, Nico and Ace after both makes and misses. Follow their feet from the shooting mark back to the sideline. The ball flight and release stay on the original clock.

@@ -46,7 +46,7 @@ function browseCatalog(){
   return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
- (people?btn('Court lineup','catalog-lineup')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
+ (people?btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
 function castPortrait(row){
  return isPeople()&&row.meta?.castId&&isOriginal(row.id)
@@ -94,6 +94,7 @@ function showItem(row){
 function catalogAction(op,id){
  const state=browsing()
  if(op==='catalog-lineup')return showCourtLineup()
+ if(op==='catalog-neighbors')return showCourtLineup('Neighbors')
  if(op==='catalog-group'){state.group=id;state.q='';draw();return}
  if(op==='catalog-pick'){
   state.id=id
@@ -125,16 +126,23 @@ function catalogAction(op,id){
 // A separate clock lets the viewer scrub and compare the saved rigs without
 // replacing the active motion, direction, or any of the solo overrides.
 document.getElementById('courtOpen').hidden=false
-document.getElementById('courtOpen').onclick=showCourtLineup
-function showCourtLineup(){
+document.getElementById('courtOpen').onclick=()=>showCourtLineup(lineupGroups.Neighbors.some(n=>C.part===n+' · Ink')?'Neighbors':'Court')
+function showCourtLineup(groupName='Court',resume){
  const by=id=>document.getElementById(id),dialog=by('courtLineup')
  if(dialog.open)return
- const names=['Jo','Pip','Nico','Ace'],parts=names.map(name=>name+' · Ink')
+ by('lineupGroup').value=groupName
+ by('courtTitle').textContent=groupName==='Court'?'Court lineup':'Neighbors'
+ by('courtPlayers').classList.toggle('trio',groupName==='Neighbors')
+ const names=lineupGroups[groupName],parts=names.map(name=>name+' · Ink')
  const actions=['Idle','Walk','Run','Wave','Talk'],directions=['Front','¾ R','Right','Rear R','Back','Rear L','Left','¾ L']
  const current=page==='Animation Lab'&&parts.includes(C.part)
  let act=current&&actions.includes(C.act)?C.act:'Walk',dir=current?C.dir:0
  const previous=play,slider=by('courtTime'),pause=by('courtPlay')
- let running=true,phase=0,seconds,frames,config,lastTime,request,solo
+ let running=true,phase=0,seconds,frames,config,lastTime,request,solo,switchTo
+ if(resume)({act,dir,running,phase}=resume)
+ pause.textContent=running?'Ⅱ Pause':'▶ Play'
+ by('lineupGroup').onchange=e=>{switchTo=e.target.value;dialog.close()}
+ by('lineupTest').onclick=()=>{dialog.close();playtest('lineup',{parts,act,dir})}
  const art=names.map((name,i)=>{
   const button=make(name,()=>{solo=parts[i];dialog.close()})
   button.setAttribute('aria-label','Animate '+name+' solo')
@@ -147,12 +155,14 @@ function showCourtLineup(){
  by('courtPlayers').replaceChildren(...art.map(el=>el.parentNode))
  const frame=()=>Math.floor(phase*frames+1e-6)%frames
  function drawLineup(){
-  // A common viewBox and baseline preserve the four characters' heights.
+  // A common viewBox and baseline preserve the characters' heights.
   for(const [i,c] of config.entries()){
    const n=Math.max(1,Math.round(seconds*c.fps))
    const u=running?Math.floor(phase*n+1e-6)%n/n:phase
-   if(c.lastPose===u)continue
-   const pose=window.characterPose(c,u,false,false)
+   if(c.lastPose===u&&!c.handoff)continue
+   const pose=window.characterPose(c,u,false,false,c.handoff)
+   c.shown=pose.sampled
+   if(c.handoff?.progress>=1)c.handoff=null
    art[i].innerHTML=svg(pose.shadow+pose.art,'-148 -366 296 386',296,386)
    c.lastPose=u
   }
@@ -160,13 +170,14 @@ function showCourtLineup(){
   if(+slider.value!==f)slider.value=f
   by('courtFrame').textContent=(f+1)+' / '+frames
  }
- function refresh(){
+ function refresh(outgoing){
   for(const [id,index] of [['courtActions',actions.indexOf(act)],['courtViews',dir]]){
    highlight(id,index)
    Array.from(by(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
   }
-  config=parts.map(part=>{
+  config=parts.map((part,i)=>{
    const c={part,dir,act,who:animationTarget(part).who}
+   if(outgoing)c.handoff={from:outgoing[i].shown,progress:0}
    return {...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)],...c}
   })
   seconds=clipSeconds(config[0])
@@ -178,7 +189,9 @@ function showCourtLineup(){
  function loop(now){
   if(!dialog.open)return
   if(running&&lastTime){
-   phase=(phase+Math.min(80,now-lastTime)/(seconds*1000))%1
+   const dt=Math.min(80,now-lastTime)
+   phase=(phase+dt/(seconds*1000))%1
+   for(const c of config)if(c.handoff)c.handoff.progress+=dt/actionBlendMs
    drawLineup()
   }
   lastTime=now
@@ -186,12 +199,17 @@ function showCourtLineup(){
  }
  function transport(on,f=frame()){
   running=on
+  for(const c of config)if(c.handoff){c.handoff=null;c.lastPose=null}
   pause.textContent=on?'Ⅱ Pause':'▶ Play'
   phase=((f+frames)%frames)/frames
   lastTime=0
   drawLineup()
  }
- group('courtActions',actions,i=>{act=actions[i];phase=0;refresh()})
+ group('courtActions',actions,i=>{
+  if(act===actions[i])return
+  if(!sameStride(act,actions[i]))phase=0
+  act=actions[i];refresh(running?config:null)
+ })
  group('courtViews',directions,i=>{dir=i;refresh()})
  pause.onclick=()=>transport(!running)
  by('courtPrev').onclick=()=>transport(false,frame()-1)
@@ -200,6 +218,7 @@ function showCourtLineup(){
  by('courtClose').onclick=()=>dialog.close()
  dialog.onkeydown=e=>{
   e.stopPropagation()
+  if(e.target.tagName==='SELECT')return
   const key={Space:'courtPlay',ArrowLeft:'courtPrev',ArrowRight:'courtNext'}[e.code]
   if(key){e.preventDefault();by(key).click()}
  }
@@ -207,6 +226,7 @@ function showCourtLineup(){
   cancelAnimationFrame(request)
   by('courtPlayers').replaceChildren()
   play=previous;prevTime=0
+  if(switchTo)return showCourtLineup(switchTo,{act,dir,running,phase})
   if(solo){
    openAnimation(solo,{view:viewKeys[dir],pose:act})
    action(act)
@@ -247,14 +267,15 @@ window.characterRecipe=c=>{
  for(const k of artworkKeys(Object.values(views).flat()))art[k]=rigAsset(library,k)
  return {format:'Character 1',name:c.part,view:views[viewKeys[c.dir]]?viewKeys[c.dir]:Object.keys(views)[0],views,art}
 }
-window.characterPose=(c,time,show,still)=>{
+window.characterPose=(c,time,show,still,handoff)=>{
  const target=animationTarget(c.part)
  if(!still&&!target.layered&&!['Float','Hop'].includes(c.act))return rig({...c,who:target.who,resident:target.resident},time,show,still)
  const views=viewsFor(c.part),action=still?(setupPose||'Rest'):c.act
  const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
- const mats=matrixList(still?null:time,c,ls,library)
+ let mats=matrixList(still?null:time,c,ls,library)
+ if(!still&&handoff)mats=joinActions(handoff.from,{mats,ls,dir:c.dir,act:action},handoff.progress,library).mats
  if(!still)classicMotion(mats,ls,c.dir,action,time,c,library,c.part)
  let art='',pins=''
  for(const l of mats.sequence||drawOrder(ls,action)){
@@ -282,5 +303,5 @@ window.characterPose=(c,time,show,still)=>{
  const sample=mats.classic
  // Ground contact belongs to the preview. Exports consume only the artwork.
  const shadow=sample?.shadow||(mats.court?.shadowWidth?E(0,4,mats.court.shadowWidth,4,'#372a191a'):'')
- return {art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
+ return {sampled:mats.court?{mats,ls,dir:c.dir,part:c.part,act:action}:null,art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
 }
