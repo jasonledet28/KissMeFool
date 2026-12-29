@@ -357,12 +357,21 @@ function splitStockHeads(S){
  const fits=new Map()
  for(const [name,views] of Object.entries(priorHeads))for(const [view,old] of Object.entries(views)){
   if(rigAsset(S,old.k)!==retiredParts[old.k])continue
-  // The existing eye and mouth are already editable and keep their overrides.
-  const layers=templates[name][view].filter(l=>l.id==='head'||l.parent==='head'&&!['eyes','mouth'].includes(l.kind))
-  fits.set(old.k,{old,layers})
+  // Only migrate the artwork the crop actually contained. Keep existing
+  // hair, features and Dee's separately drawn profile headphones intact.
+  const layers=templates[name][view].filter(l=>l.id===old.id||l.kind==='ear'||l.kind==='glasses'||l.id==='hat'||
+   (l.id==='headwear'&&view!=='side'&&view!=='Left')||
+   (castIndex[name]?.castId==='r19'&&l.parent==='head'&&!['eyes','mouth'].includes(l.kind)))
+  if(layers.length===1)continue
+  // A symmetric base drawing can have different left/right attachments.
+  if(!fits.has(old.k))fits.set(old.k,new Map())
+  fits.get(old.k).set(view,{old,layers})
  }
- function separate(a){
-  const {old,layers}=fits.get(a.k)
+ function fitFor(key,view){
+  const views=fits.get(key)
+  return views?.get(view)??views?.values().next().value
+ }
+ function separate(a,{old,layers}){
   // Each new crop uses the old joint as its origin, even after a pivot edit,
   // reflection or stretch. Rotation and uniform scale come from the parent.
   const pivot=l=>a.flip?1-l.px:l.px
@@ -370,7 +379,7 @@ function splitStockHeads(S){
   const sx=a.w/old.w,sy=a.h/old.h
   return layers.map(l=>{
    const size={k:l.k,w:l.w*sx,h:l.h*sy}
-   if(l.id==='head')return {...a,...size,px:pivot(l)-dx/l.w,py:l.py-dy/l.h}
+   if(l.id===old.id)return {...a,...size,px:pivot(l)-dx/l.w,py:l.py-dy/l.h}
    const part={...l,...size,flip:a.flip,px:pivot(l),
     x:a.x+((l.x-old.x)*(a.flip?-1:1)+dx)*sx*(a.scaleX??1),
     y:a.y+(l.y-old.y+dy)*sy*(a.scaleY??1)}
@@ -379,16 +388,16 @@ function splitStockHeads(S){
    return part
   })
  }
- for(const views of Object.values(S.cast))for(const ls of Object.values(views)){
-  const i=ls.findIndex(l=>l.id==='head'&&l.kind==='head'&&!l.poseOnly&&fits.has(l.k))
+ for(const views of Object.values(S.cast))for(const [view,ls] of Object.entries(views)){
+  const i=ls.findIndex(l=>!l.poseOnly&&fitFor(l.k,view)?.old.id===l.id)
   if(i<0)continue
-  const {poses,order,...base}=ls[i],parts=separate(base)
-  if(parts.some(p=>p.id!=='head'&&ls.some(l=>l.id===p.id)))continue
+  const {poses,order,...base}=ls[i],parts=separate(base,fitFor(base.k,view))
+  if(parts.some(p=>p.id!==base.id&&ls.some(l=>l.id===p.id)))continue
   for(const [act,p] of Object.entries(poses||{})){
-   const a={...base,...p},fit=fits.get(a.k)
+   const a={...base,...p},fit=fitFor(a.k,view)
    // An unrelated or differently constructed pose drawing stays intact.
    const compatible=fit?.layers.length===parts.length&&parts.every((l,j)=>l.id===fit.layers[j].id)
-   const next=compatible?separate(a):parts.map(l=>l.id==='head'?a:{...l,hide:true})
+   const next=compatible?separate(a,fit):parts.map(l=>l.id===base.id?a:{...l,hide:true})
    for(const [j,part] of parts.entries()){
     const resolved=next[j]
     if(part.hide&&!resolved.hide)resolved.hide=false
@@ -1671,7 +1680,7 @@ const headRefs=new Map()
 for(const [name,views] of Object.entries(priorFaces))for(const [view,ls] of Object.entries(views)){
  const head=templates[name]?.[view]?.find(l=>l.id==='head')
  const old=ls.find(l=>l.id==='head')
- if(head&&old&&old.k!==head.k&&!['bloom','kid','r19'].includes(castIndex[name]?.castId))headRefs.set(head.k,old.k)
+ if(head&&old&&old.k!==head.k&&!priorHeads[name]&&castIndex[name]?.castId!=='bloom')headRefs.set(head.k,old.k)
 }
 function previewURL(k,a){
  const art=k&&S.masters?.[a.master]?asset(k):headRefs.has(k)?asset(headRefs.get(k)):k?asset(k):a

@@ -392,7 +392,9 @@ if(bird){
  eyeX=pr?15:v===1?17:0;eyeTop=-132;gap=13;rx=2.8;ry=3.3;one=v!==0
 }
 if(mouse){
- let head=G((pr?'':E(32,-19,19,20,white,4.6))+E(0,0,30,27,white,4.4)+P('M-24 -6 C-53 -8 -50 -44 -27 -41 Q-14 -40 -12 -26',4.6,white),pr?6:0,0)
+ const farEar=pr?'':E(32,-19,19,20,white,4.6),cheeks=E(0,0,30,27,white,4.4)
+ const nearEar=P('M-24 -6 C-53 -8 -50 -44 -27 -41 Q-14 -40 -12 -26',4.6,white)
+ const chin=pr?6:0
  if(!back)local('tail','tail',P('M0 0C-51 0 -14 -40 -33 -43Q-40 -46 -43 -37',5),-16,-8,rest?0:13*sin(p-.45))
  // Draw the far limb first. Both wrists are pivots for separate hand layers.
  const mouseHand=kit.palm()
@@ -443,7 +445,22 @@ if(mouse){
  else top+=pr?P('M14 -30Q19 -36 20 -30L16 -22L21 -22',2.6,'none',white):G(num,diag?(back?-4:4):0,0,0,side,1)
  part('body','body',G(top,0,0,0,pr?.8:1,1),x,y,'',rot)
  if(back)local('tail','tail',P('M0 0C52 5 19 -49 42 -39',4.6),12,-9,12*s)
- local('head','head',head+(costume?.hat||''),0,-74,0)
+ // Both the editor and gameplay attach each ear and costume to the
+ // head. The near ear covers the cheek seam. The far ear sits behind it.
+ const hat=costume?.hat||'',face=costume?.face||''
+ if(config.legacyMouseArt){
+  // Only used to reconstruct the original library's registration keys.
+  local('head','head',G(farEar+cheeks+nearEar,chin,0)+hat+face,0,-74,0)
+ }else{
+  const attach=(id,kind,art,cx,cy)=>{
+   const [px,py]=bodyPos(cx,cy-74)
+   part(id,kind,G(art,-cx,-cy),px,py,'head',rot)
+  }
+  if(farEar)attach('ear_right','ear',farEar,23,-16)
+  local('head','head',G(cheeks,chin,0)+face,0,-74,0)
+  attach('ear_left','ear',G(nearEar,chin,0),chin-18,-16)
+  if(hat)attach('hat','hat',hat,...(costume.pivot||[0,-22]))
+ }
  if(!back){
   const [noseX,noseY]=bodyPos(pr?36:diag?29:0,pr?-70:diag?-69:-64)
   part('nose','face',E(0,0,3.9,3.6),noseX,noseY,'head',rot)

@@ -7,16 +7,16 @@ const ink=require('./town-ink.cjs')
 // An absent mouth stays absent, including in Talk for the mouthless cast.
 const facialParts=talk=>({
  '-1':[[9,10],[11],[12,13,14]],
- 0:[[3,4],talk?[6,7]:[6],[5,talk?8:7]],
+ 0:[[1,2],talk?[4,5]:[4],[3,talk?6:5]],
  1:[[3,4],[10],[5,6,7,8,9,18]],
  2:[[1,2],[4],[3,5,6,7,8]],
  3:[[1,2],talk?[5]:[],[3,4]],
  4:[[3,4],[5],[6,7,8,9,10]],
  6:[[6,7],[8],[3,4,5]],
- 7:[talk?[6]:[6,7],[talk?7:8],[5]],
+ 7:[talk?[4]:[4,5],[talk?5:6],[3]],
  8:[[2,3],[],[1,4,5,6,7,8]],
- 9:[[2,3],[4],[5]],
- 10:[[3,4],talk?[7,8]:[7],[2,5,6]],
+ 9:[[2,3],[4]],
+ 10:[[2,3],talk?[6,7]:[6],[1,4,5]],
  11:[[1,2],talk?[8]:[],[3,4,5,6,7]],
  12:[[2,3],talk?[4,5,6,7,8]:[4,5,6,7]],
  13:[[4,5],talk?[7]:[],[3,6]],
@@ -72,7 +72,7 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   const turn=v===2?-42:armId==='left'?45:-45
   const parts=[]
   for(const a of pose.parts){
-   if(sheet&&/^(head|arm_|hand_)/.test(a.id))continue
+   if(sheet&&/^(head|hat|ear_|arm_|hand_)/.test(a.id))continue
    const offset=sheet&&!/^(leg_|shoe_)/.test(a.id)?12:0
    let art=a.art
    if(sheet&&a.id==='body')art=G(drape,0,-105,0,v===2?.93:1,1)
@@ -177,11 +177,26 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   }
  }
  const [eyeIds,mouthIds=[],marks=[]]=(talk?speaking:neutral)[i]
+ // The crown, spotted cap and green brim come after the facial marks
+ // in the original vectors. A speaking mouth adds one more shape.
+ const hatStart=({9:5,11:talk?9:8,22:talk?4:3})[i]
+ const headScale=side*(v===2?.89:1),headAngle=(a.angle||0)*side
+ const orient=art=>G(art,f*5,sy,headAngle,headScale,1)
+ function addEars(){
+  if(!a.ears)return
+  const t=headAngle*Math.PI/180
+  for(const [index,[x,y,art]] of a.ears.entries()){
+   // Use the same projected joint as the head. Keep both rabbit ears
+   // visible, including the inner pink mark during the speaking bend.
+   const dx=headScale*x
+   add(index?'ear_right':'ear_left','ear','head',f*5+dx*Math.cos(t)-y*Math.sin(t),sy+dx*Math.sin(t)+y*Math.cos(t),orient(art))
+  }
+ }
  function feature(kind){
   let j=-1
   let art=a.head.replace(/<(?:path|ellipse)\b[^>]*\/>/g,shape=>{
    j++
-   const role=i===19?bearParts[j]:eyeIds.includes(j)?'eyes':mouthIds.includes(j)?'mouth':i===29&&j===6?'ring':'head'
+   const role=j>=hatStart?'hat':i===19?bearParts[j]:eyeIds.includes(j)?'eyes':mouthIds.includes(j)?'mouth':i===29&&j===6?'ring':'head'
    if(role!==kind)return ''
    if(!v||(!['eyes','mouth'].includes(role)&&!marks.includes(j)))return shape
    if(back||alien)return ''
@@ -212,7 +227,7 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   if(i===31)art=G(art,-11,-7,0,1.13,1.15)
   if(i===32)art=G(art,0,0,0,.93,1)
   if(i===27)art=G(art,0,0,0,1.08,1.08)
-  return G(art,f*5,sy,(a.angle||0)*side,side*(v===2?.89:1),1)
+  return orient(art)
  }
  if(i===19){
   // Place joints in the neutral art's coordinates, including the same
@@ -232,7 +247,11 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
    add('mouth','mouth','head',0,sy+21,feature('mouth'))
   }
  }else{
+  const behind=i===0||i===7
+  if(behind)addEars()
   add('head','head','body',0,sy+46,(i===14?a.under:'')+feature('head')+(a.over||''))
+  if(!behind)addEars()
+  if(hatStart)add('hat','hat','head',f*5+(i===9?-9*side:0),sy+(i===9?-45:i===11?-6:-17),feature('hat'))
   if(!back){
    add('eyes','eyes','head',0,sy,feature('eyes'))
    if(mouthIds.length)add('mouth','mouth','head',0,sy+21,feature('mouth'))

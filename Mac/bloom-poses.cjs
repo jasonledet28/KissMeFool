@@ -100,23 +100,56 @@ module.exports=function bloom(dir,talk,{P,E,G,palmPath,palmFolds,shoe}){
  if(!back&&!quarter&&!profile)arm(-near)
  if(!back||quarter)arm(near)
  const hx=profile?sign*7:quarter?sign*6:0
- const head=p=>G(p,hx,-198,(.055*sway+(talk?.045*Math.sin(time*14):0))*deg,profile?sign:quarter?.94:1,1)
+ const angle=.055*sway+(talk?.045*Math.sin(time*14):0),sx=profile?sign:quarter?.94:1
+ const head=p=>G(p,hx,-198,angle*deg,sx,1)
+ function feature(id,kind,x,y){
+  add(id,kind,'head',hx+sx*x*Math.cos(angle)-y*Math.sin(angle),
+   -198+sx*x*Math.sin(angle)+y*Math.cos(angle),head(take()))
+ }
  if(profile){
     path('M-51 -28C-72 -38 -70 -56 -57 -60C-58 -79 -34 -87 -24 -77C-5 -83 5 -60 -4 -45Z',milk,5);
     path('M-56 -51q3 -13 17 -14M-44 -46l7 -8',null,2.4);
     path('M-38 -9Q-34 -54 12 -46Q45 -44 44 -12C47 25 32 42 6 39Q-32 39 -38 -9Z',milk,4.8);
     path('M-12 12Q-29 28 -39 12Q-58 11 -51 -10Q-63 -23 -48 -36Q-52 -49 -30 -51Q-20 -69 -3 -59Q17 -70 27 -52Q48 -52 44 -34Q34 -19 19 -30Q8 -18 -3 -26Z',milk,5);
+    flower(-32,-46,1.1)
+    add('head','head','body',hx,-163,head(take()))
     path('M-5 0L24 -5',null,4);
     dot(33,-3,15,18.5,milk,4.4);
-  path('M23 3l4 -5',null,2.5)
+    path('M23 3l4 -5',null,2.5)
+    feature('glasses','glasses',33,-3)
+    // The near ear sits in front of the glasses arm in profile.
     path('M-5 -5C-18 -12 -22 11 -6 10',milk,4);
-    dot(-10,13,5.6,6.5,gold,3);flower(-32,-46,1.1);
+    dot(-10,13,5.6,6.5,gold,3)
+    feature(sign>0?'ear_left':'ear_right','ear',-6,2)
  }else{
   path('M-29 -39C-49 -54 -35 -75 -23 -74C-17 -95 9 -91 15 -80C34 -85 44 -66 35 -54Q43 -40 26 -33Z',milk,5);
   path('M-26 -64Q-15 -80 -2 -73M5 -65Q19 -75 25 -64M-13 -57l7 -6',null,2.3);
   path('M-50 -6Q-65 -17 -52 -31Q-53 -49 -35 -49Q-28 -64 -12 -56Q1 -69 16 -56Q33 -63 40 -46Q60 -42 54 -24Q65 -6 47 1L22 22H-30Z',milk,5);
+  if(back){
+    path('M-51 -13Q-60 13 -39 14Q-28 33 -12 23Q0 36 14 24Q33 32 39 12Q59 11 52 -13',milk);
+    path('M-36 -13q-5 11 6 15M-20 6q8 9 15 3M29 -29q11 4 9 15',null,2.2);
+  }else{
+    // Complete the cheeks so hiding either ear leaves a closed face.
+    path('M-45 -8Q-45 0 -41 9C-28 52 32 48 42 8Q44 0 42 -8Q34 -26 14 -30Q3 -23 -12 -30Q-21 -18 -41 -16Z',milk,4.5);
+  }
+  flower(back?33:-33,-49,1.12)
+  add('head','head','body',hx,-163,head(take()))
+  for(const side of [-1,1]){
+   // The open edge covers the cheek stroke. From behind, the hair
+   // conceals each ear except for its gold earring.
+   if(!back){
+    if(side<0){
+     path('M-47 -8L-39 -8L-38 9L-43 9Z',milk,0)
+     path('M-45 -8Q-62 -11 -51 6L-41 9',milk,4.5)
+    }else{
+     path('M40 -8L45 -8L45 8L39 8Z',milk,0)
+     path('M42 8Q59 4 50 -9L42 -8',milk,4.5)
+    }
+   }
+   dot(side*48,10,5.6,6.5,gold,3)
+   feature((back?-side:side)<0?'ear_left':'ear_right','ear',side*(back?48:43),back?10:0)
+  }
   if(!back){
-    path('M-45 -8Q-62 -11 -51 6L-41 9C-28 52 32 48 42 8Q59 4 50 -9L42 -8Q34 -26 14 -30Q3 -23 -12 -30Q-21 -18 -41 -16Z',milk,4.5);
    for(const side of [-1,1]){
     const x=side*21+(quarter?sign*9:0)
       dot(x,-1,18.5,18.5,milk,4.2);
@@ -125,14 +158,9 @@ module.exports=function bloom(dir,talk,{P,E,G,palmPath,palmFolds,shoe}){
    const shift=quarter?sign*9:0
    path('M-49 -5l'+(8+shift)+' 2M49 -6l'+(-9+shift)+' 2',null,3.4)
    art+=G(P('M-3 -3Q0 -6 3 -3',2.14,'none',ink),shift,0)
-  }else{
-    path('M-51 -13Q-60 13 -39 14Q-28 33 -12 23Q0 36 14 24Q33 32 39 12Q59 11 52 -13',milk);
-    path('M-36 -13q-5 11 6 15M-20 6q8 9 15 3M29 -29q11 4 9 15',null,2.2);
+   feature('glasses','glasses',shift,-3)
   }
-  for(const side of [-1,1])dot(side*48,10,5.6,6.5,gold,3);
-  flower(back?33:-33,-49,1.12);
  }
- add('head','head','body',hx,-163,head(take()))
  if(!back){
   if(profile)dot(36,-3,3.8,7.6)
   else for(const s of [-1,1])dot(s*21+(quarter?sign*11:0),-1,4.2,8.1)

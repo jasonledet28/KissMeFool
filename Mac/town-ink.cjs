@@ -49,6 +49,11 @@ function plaid(){
  return '<clipPath id="plaid"><path d="'+cut+'"/></clipPath>'+line(cut,base,0)+'<g clip-path="url(#plaid)">'+pattern+'</g>'+line('M-30 -131L-42 -68Q-22 -61 0 -66Q24 -61 42 -68L30 -131','none',3.7)+line('M-4 -137H4V-67H-4Z',navy,1.6)+line('M-21 -145L-12 -125L0 -137L12 -125L21 -145',base,2.8)+[-120,-106,-92,-78].map(y=>oval(0,y,1.9,1.9,W)).join('')
 }
 
+// A sliver of cream bridges the cheek seam. The open ear carries it
+// away when moved, exposing the intact head contour underneath.
+function openEar(curve,inside,width=4){
+ return line(curve+inside+'Z',W,0)+line(curve,'none',width)
+}
 function townA(i,talk){
  const k='#241d17',w='#fff9ea',g='#ffca39',m='#72ada4',r='#d66047',b='#455968',p='#ee9896'
  const path=(d,f=w,s=4,c=k)=>'<path d="'+d+'" fill="'+f+'" stroke="'+(s?c:'none')+'" stroke-width="'+s+'"/>'
@@ -57,7 +62,7 @@ function townA(i,talk){
  const move=(x,y,s,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+')">'+s+'</g>'
  const eyes=(y=3,d=13,c=k)=>e(-d,y,4.6,6.6,c)+e(d,y,4.6,6.6,c)
  const lip=talk?path('M-9 23Q1 26 11 20Q6 34 -5 30Z',k,2):l('M-8 23L8 22',3)
- const face=path('M-51 -5C-49 -66 46 -68 51 -5C65 -7 66 16 49 15C36 61 -35 61 -49 15C-66 17 -66 -7 -51 -5Z')
+ const face=path('M-51 -5C-49 -66 46 -68 51 -5Q52 4 49 15C36 61 -35 61 -49 15Q-52 5 -51 -5Z')
  const freckles=e(-29,14,1.6)+e(-35,11,1.6)+e(-34,18,1.6)+e(29,14,1.6)+e(35,11,1.6)
  const star=(c)=>path('M0 -16L5 -6L17 -5L9 3L11 15L0 9L-11 15L-9 3L-17 -5L-5 -6Z',c,0)
  const flower=path('M-6 -7C-7 -21 8 -21 6 -7C21 -14 21 3 9 3C21 14 4 21 0 10C-6 22 -21 11 -10 3C-24 2 -17 -15 -6 -7Z',w,2.6)+e(0,0,5,5,g,2)
@@ -68,12 +73,15 @@ function townA(i,talk){
  const printFace=(head,extras='')=>move(0,-113,e(0,0,22,19,g)+e(0,0,16,15,w,2.3)+head+extras)
  const daisy=flower.replace('fill="'+w+'"','fill="'+k+'"').replace('fill="'+g+'"','fill="'+w+'"')
  let back='',dress=false,front='',body='',skirt=''
- let h='',detail='',shirt=w,trim=k,shorts=k,pose='hip',angle=0
+ let ears,h='',detail='',shirt=w,trim=k,shorts=k,pose='hip',angle=0
  switch(i){
  case 0:
- h=talk?path('M-27 -27C-35 -57 -84 -81 -63 -96C-43 -111 -25 -61 -20 -27M17 -29C16 -59 21 -101 48 -87C68 -78 73 -42 55 -43C41 -44 49 -66 39 -66Q26 -63 24 -25')+path('M-27 -44C-39 -66 -65 -81 -58 -86C-49 -93 -33 -65 -27 -44Z',p,0):path('M-27 -27C-26 -51 -64 -99 -35 -106C-7 -113 -24 -57 -20 -27M17 -29C16 -59 21 -101 48 -87C68 -78 73 -42 55 -43C41 -44 49 -66 39 -66Q26 -63 24 -25')
- +path('M-24 -44C-26 -59 -43 -90 -34 -94C-23 -98 -25 -62 -24 -44Z',p,0)
-  ;h+=path('M-43 -18Q-18 -45 17 -33Q50 -28 49 9C48 60 -51 65 -50 7Q-49 -9 -43 -18Z')
+ ears=[
+  [-24,-30,talk?path('M-27 -27C-35 -57 -84 -81 -63 -96C-43 -111 -25 -61 -20 -27')+path('M-27 -44C-39 -66 -65 -81 -58 -86C-49 -93 -33 -65 -27 -44Z',p,0)
+    :path('M-27 -27C-26 -51 -64 -99 -35 -106C-7 -113 -24 -57 -20 -27')+path('M-24 -44C-26 -59 -43 -90 -34 -94C-23 -98 -25 -62 -24 -44Z',p,0)],
+  [21,-30,path('M17 -29C16 -59 21 -101 48 -87C68 -78 73 -42 55 -43C41 -44 49 -66 39 -66Q26 -63 24 -25')]
+ ]
+ h=path('M-43 -18Q-18 -45 17 -33Q50 -28 49 9C48 60 -51 65 -50 7Q-49 -9 -43 -18Z')
  +eyes(7)+e(0,17,5,3.5)+l('M0 19V25M-7 25Q0 29 8 24',2.5)+(talk?e(0,29,4,3):'')+l('M-31 18L-54 15M-30 22L-51 26M30 17L54 13M30 22L52 25',1.8)
  pose='wave';detail=tee('r0');angle=-4;break
  case 1:
@@ -95,11 +103,15 @@ function townA(i,talk){
  front=move(49,-133,path('M11 -15L30 12L19 8L21 16L4 -4Z',m,3)+path('M-8 -17C-15 -37 14 -43 16 -23Q23 1 3 -2Q-10 -2 -8 -17Z',r,3)+e(0,-22,7,8,w)+e(-2,-22,2.5)+path('M-5 -19Q-20 -22 -14 -9Q-13 -14 -5 -14Z',g,2.3)+path('M6 -16Q17 -21 19 -5Q7 -5 6 -16Z',m,2)+l('M-3 -3L-6 3M2 -2L-1 6',3),talk?7:-3)
  detail=lines(m);shorts=b;break
  case 3:
- h=path('M-51 -4L-53 -53L-24 -39Q-5 -46 19 -41L48 -58L54 -2Q63 48 0 49Q-59 48 -51 -4Z')+eyes(8)+e(0,18,6,4)+l('M-40 19L-64 14M-40 25L-65 29M40 19L64 14M40 25L65 29',2)+(talk?l('M-6 25Q0 32 6 25',2.5):'')
+ ears=[
+  [-39,-32,openEar('M-51 -4L-53 -53L-24 -39','L-24 -29L-45 -5')],
+  [36,-31,openEar('M19 -41L48 -58L54 -2','L45 -2L19 -33')]
+ ]
+ h=path('M-51 -4Q-50 -31 -24 -39Q-5 -46 19 -41Q50 -35 54 -2Q63 48 0 49Q-59 48 -51 -4Z')+eyes(8)+e(0,18,6,4)+l('M-40 19L-64 14M-40 25L-65 29M40 19L64 14M40 25L65 29',2)+(talk?l('M-6 25Q0 32 6 25',2.5):'')
  detail=path('M-25 -145H25L5 -112Z',r,3)+move(-5,-9,path('M-19 -138Q-48 -151 -42 -132L-23 -133Q-38 -118 -28 -116L-14 -134Z',r,2.5)+e(-20,-135,7,6,r,2.5))+e(5,-124,2,2,w)+linesBot();angle=-3;break
  case 4:
  h=face+path('M-52 2C-73 -67 -13 -68 3 -61Q15 -73 36 -56Q62 -49 51 -5Q22 -12 5 -32Q-13 -13 -52 2Z',k)+l('M-36 -29L-27 -36M-22 -38Q-13 -46 -5 -44',2,w)+eyes(5)+lip+freckles
- h+=l('M3 -57Q-1 -76 -14 -76M6 -60Q6 -81 12 -82M10 -59Q18 -75 27 -70',4)+e(54,18,4.6,5,g,2.6)
+ h+=l('M3 -57Q-1 -76 -14 -76M6 -60Q6 -81 12 -82M10 -59Q18 -75 27 -70',4)
  detail=lines(r);shorts=m;angle=-3
  {
   const frog='#9fbd55'
@@ -125,7 +137,8 @@ function townA(i,talk){
   const alpha=.24+(cycle>=j*.4&&cycle<(j+1)*.4?.76*bright:0)
   return '<g opacity="'+alpha+'">'+e(j*12-12,-117,3.6,3.6,'#64696d')+'</g>'
  }
- h=l('M0 -43V-66',5)+e(0,-69,8,8,r,4)+e(-49,1,12,17,w,4)+e(49,1,12,17,w,4)+path('M-53 -32Q-53 -44 -42 -44H43Q54 -44 54 -33V35Q54 46 42 46H-42Q-53 46 -53 35Z')+path('M-39 -20H39V20H-39Z',k,2)+(blink?l('M-27 4L-17 -6L-8 4M8 4L17 -6L27 4',5,g):eyes(0,16,w))+l(talk?'M-10 29Q0 37 10 29':'M-10 31H10',3)+e(-43,36,2)+e(43,36,2)
+ ears=[-49,49].map(x=>[x,1,e(x,1,12,17,w,4)])
+ h=l('M0 -43V-66',5)+e(0,-69,8,8,r,4)+path('M-53 -32Q-53 -44 -42 -44H43Q54 -44 54 -33V35Q54 46 42 46H-42Q-53 46 -53 35Z')+path('M-39 -20H39V20H-39Z',k,2)+(blink?l('M-27 4L-17 -6L-8 4M8 4L17 -6L27 4',5,g):eyes(0,16,w))+l(talk?'M-10 29Q0 37 10 29':'M-10 31H10',3)+e(-43,36,2)+e(43,36,2)
  shirt=m;angle=-4;detail=path('M-14 -130H14C32 -130 32 -105 14 -105H-3L-15 -98L-13 -105C-31 -105 -32 -130 -14 -130Z',w,2.7)+[0,1,2].map(dot).join('')
  };break
  case 8:
@@ -139,7 +152,11 @@ function townA(i,talk){
  move(-9,-45,path('M-26 1L-33 -23L-13 -12L0 -32L13 -12L32 -24L25 1Z',g,3)+path('M-20 -15L-10 -18L-5 3L-15 4ZM9 -11L18 -14L22 2L13 3Z','#e5c89c',1.7),-11)
  dress=true;pose='wave';break
  case 10:
- h=e(0,-1,51,50,w,4)+path('M-31 -39C-46 -52 -52 -36 -63 -23C-77 -6 -79 13 -64 23C-47 34 -41 17 -41 0Q-41 -24 -31 -39ZM31 -39C46 -50 53 -36 58 -23C65 -7 78 1 68 20C61 34 44 31 42 9Q41 -20 31 -39Z',k)+path('M-32 -6C-30 -25 -10 -29 -2 -15C5 -2 -4 12 -18 12Q-34 11 -32 -6Z',k,0)+e(-14,-5,5.5,5.5,w)+e(14,-5,5.5)+e(0,21,24,17,w,3)+e(0,13,10,6)+l('M0 14V25M-7 24Q0 28 7 24',2.6)+(talk?path('M0 26Q2 44 11 38Q16 36 10 23Z',p,2):'')
+ ears=[
+  [-35,-34,path('M-31 -39C-46 -52 -52 -36 -63 -23C-77 -6 -79 13 -64 23C-47 34 -41 17 -41 0Q-41 -24 -31 -39Z',k)],
+  [35,-34,path('M31 -39C46 -50 53 -36 58 -23C65 -7 78 1 68 20C61 34 44 31 42 9Q41 -20 31 -39Z',k)]
+ ]
+ h=e(0,-1,51,50,w,4)+path('M-32 -6C-30 -25 -10 -29 -2 -15C5 -2 -4 12 -18 12Q-34 11 -32 -6Z',k,0)+e(-14,-5,5.5,5.5,w)+e(14,-5,5.5)+e(0,21,24,17,w,3)+e(0,13,10,6)+l('M0 14V25M-7 24Q0 28 7 24',2.6)+(talk?path('M0 26Q2 44 11 38Q16 36 10 23Z',p,2):'')
  {
   shorts='#7998a1';pose='wave';angle=5
   const pair=art=>art+tr(0,0,0,-1,1,art)
@@ -164,7 +181,11 @@ function townA(i,talk){
  default:return ''
  }
  function linesBot(){return l('M-34 -102H34M-34 -96H34',3,b)}
- return {head:h,back,front,shirt,shorts,detail:i===9?graphic(0,-103,1.28,chest('r9')):skirt||detail,angle:angle+(talk?({0:6,3:-9,7:8,8:7,12:-6}[i]||0):0)}
+ if(h.startsWith(face))ears=[
+  [-50,5,openEar('M-51 -5C-66 -7 -66 17 -49 15','L-45 14L-47 -4')],
+  [50,5,openEar('M51 -5C65 -7 66 16 49 15','L45 14L47 -4')+(i===4?e(54,18,4.6,5,g,2.6):'')]
+ ]
+ return {head:h,ears,back,front,shirt,shorts,detail:i===9?graphic(0,-103,1.28,chest('r9')):skirt||detail,angle:angle+(talk?({0:6,3:-9,7:8,8:7,12:-6}[i]||0):0)}
 }
 function townB(i,talk){
  const k='#241d17',w='#fff9ea',y='#ffca43',blue='#457973',red='#d3583e'
@@ -181,7 +202,7 @@ function townB(i,talk){
  const time=Number.isFinite(window.castTime)?window.castTime:(talk?1.35:0)
  const denim='#7998a1',plum='#9559ae'
  const mirror=(side,art)=>tr(0,0,0,side,1,art)
- let under='',over='',saucer='',rim=''
+ let ears,under='',over='',saucer='',rim=''
  switch(i){
  case 13:
   trim=red;shirt=w
@@ -215,7 +236,11 @@ function townB(i,talk){
   pose='hip';cy=-192
   detail=pair(s=>'<g transform="scale('+s+' 1)">'+p('M17 -141L30 -135L37 -93L14 -90L6 -98Z',k,2)+'</g>')+e(22,-111,6,6,y,1.7)+p('M-29 -146L2 -115L32 -145Z',red,3)+l('M-10 -131l11 9 8 -8',2,w)
   // Ears join the face behind a row of stiff cowlicks.
-  head=p('M-52 1Q-56 -53 0 -51Q52 -53 52 0C75 -6 68 25 49 18Q37 51 0 51Q-37 51 -49 18C-68 25 -75 -6 -52 1Z',w,4.6)+p('M-50 3L-55 -42L-74 -64L-50 -55L-44 -90L-27 -69L-21 -103L-4 -76L8 -111L18 -73L39 -103L42 -69L56 -91L54 -54L65 -64L51 1L39 -24L34 -10L20 -17L11 -10L5 -29L-10 -9L-17 -19L-29 -6L-36 -26Z',k,3)+p('M2 10C2 -2 20 -6 26 5C34 19 17 27 7 21Q2 18 2 10Z','#cececa',0)+eyes(14,9)+l('M-23 -4l15 2M10 -4l12 -4',3)+mouth(28)
+  ears=[
+   [-50,9,openEar('M-52 1C-75 -6 -68 25 -49 18','L-44 17L-47 2',4.6)],
+   [50,9,openEar('M52 0C75 -6 68 25 49 18','L44 17L47 1',4.6)]
+  ]
+  head=p('M-52 1Q-56 -53 0 -51Q52 -53 52 0Q52 10 49 18Q37 51 0 51Q-37 51 -49 18Q-52 10 -52 1Z',w,4.6)+p('M-50 3L-55 -42L-74 -64L-50 -55L-44 -90L-27 -69L-21 -103L-4 -76L8 -111L18 -73L39 -103L42 -69L56 -91L54 -54L65 -64L51 1L39 -24L34 -10L20 -17L11 -10L5 -29L-10 -9L-17 -19L-29 -6L-36 -26Z',k,3)+p('M2 10C2 -2 20 -6 26 5C34 19 17 27 7 21Q2 18 2 10Z','#cececa',0)+eyes(14,9)+l('M-23 -4l15 2M10 -4l12 -4',3)+mouth(28)
   // Felt pony over the raised hand, cream cuff open at the arm.
   front=g(-85,-124,p('M-17 -6L-22 -17L-38 -9C-54 -5 -64 -26 -50 -34L-29 -49L-34 -64Q-25 -65 -19 -57L-6 -68L-4 -50C12 -41 8 -21 14 -7L15 3L-14 10Z','#c68a56',3.8)
    +p('M-3 -51Q16 -43 15 -31L9 -33L15 -20L9 -21L13 -12Q-3 -22 -3 -51Z',k,2)+p('M-48 -33L-37 -11C-55 -4 -63 -27 -48 -33Z','#f5d095',2.6)
@@ -251,7 +276,7 @@ function townB(i,talk){
   top=g(0,-23,p('M-20 -152Q-35 -130 -51 -33C-16 -22 14 -41 51 -33Q35 -130 20 -152Z',shirt,4)+l('M-46 -42C-15 -31 14 -50 46 -42',2)+l('M-36 -49l3 -7m2 7l2 -4',1.6))
   detail=flower(0,-118,1.05,k,2,w);pants=''
  }
- return {head,shirt,detail,angle:tilt,front,over,saucer,rim,top,pants,under,trim}
+ return {head,ears,shirt,detail,angle:tilt,front,over,saucer,rim,top,pants,under,trim}
 }
 function lateHead(i,talk){
  const gold='#efb842',red='#cf5942',green='#8cb669',navy='#354e79',blue='#b3def2'
@@ -340,13 +365,17 @@ function late(i,talk){
 function curly(id,talk){
  const gold='#ffc43b',red='#de6544',sea='#73b7ab',dark='#314852'
  const mouth=talk?line('M-8 21Q0 25 12 20Q6 36 -8 21Z',K,2):line('M-4 22Q4 23 10 20')
- const face=line('M-48 -20Q-60 -10 -48 7C-69 -5 -70 23 -48 17C-40 60 38 60 49 16C68 21 67 -5 49 5L42 -32Q0 -61 -48 -20Z',W,4.1)
+ const face=line('M-48 -20Q-60 -10 -48 7V17C-40 60 38 60 49 16V5L42 -32Q0 -61 -48 -20Z',W,4.1)
+ const ears=[
+  [-48,12,openEar('M-48 7C-69 -5 -70 23 -48 17','L-44 16L-44 8',4.1)],
+  [49,11,openEar('M49 5C67 -5 68 21 49 16','L45 15L45 6',4.1)]
+ ]
  const eyes=oval(-13,3,4.2,6.2)+oval(13,3,4.2,6.2)
  if(id==='curly'){
   const tuft=line('M-54 -5Q-82 -16 -64 -37Q-73 -66 -43 -65Q-37 -93 -10 -77Q-4 -99 20 -81Q45 -96 56 -66Q86 -60 69 -34Q84 -13 54 -3Z',K)
   const bird=tr(18,-67,talk?19:7,1,1,line('M-14 18Q-22 -19 -6 -25Q12 -33 17 -15L17 18Z',W,3.2)+oval(-7,-13,2.4,3.3)+oval(5,-14,2.4,3.3)+line(talk?'M-9 -6L5 -8L0 4Z':'M-9 -6L5 -8L0 -1Z',gold,2)+line('M-7 -26L-13 -32M-4 -26L-4 -34','none',2))
   const hair=line('M-48 7Q-73 -5 -57 -26Q-72 -47 -47 -50Q-31 -75 -9 -51Q10 -66 26 -49Q44 -66 56 -39Q79 -25 48 7L43 -15Q23 -5 15 -24Q-4 -5 -19 -21Q-25 -8 -45 -15Z',K,4)+line('M-43 -38Q-37 -51 -23 -45M-11 -36Q-3 -49 8 -37M25 -32Q40 -43 45 -32','none',2,'#77685d')
-  return {head:tuft+face+bird+hair+eyes+mouth+oval(-32,13,1.7)+oval(-27,16,1.6)+oval(-33,19,1.4),shirt:W,shorts:dark,detail:tee('curly'),angle:talk?-5:3}
+  return {ears,head:tuft+face+bird+hair+eyes+mouth+oval(-32,13,1.7)+oval(-27,16,1.6)+oval(-33,19,1.4),shirt:W,shorts:dark,detail:tee('curly'),angle:talk?-5:3}
  }
 }
 module.exports=(i,talk,palm)=>{

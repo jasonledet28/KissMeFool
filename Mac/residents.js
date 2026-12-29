@@ -80,7 +80,9 @@ const residents=(()=>{
     break
    case 29:hat=path('M-34 12Q-45 -39 -4 -40Q36 -43 33 6L29 21L21 15L14 24L7 18L1 26L-8 20L-18 25L-25 18L-33 22Z');break
   }
-  return {hat:G(hat,pr?5:0,0,0,pr?.88:1,1)+(back?'':face),shirt:back?'':G(shirt,pr?10:v===1?5:0,0,0,pr?.48:1,1),color:c,jersey:n===8}
+  // Keep glasses on the face even when a crown or flower comes off.
+  const pivot=n===28?[0,28]:n===1||n===19?[pr?-12:-20,-25]:[pr?5:0,-22]
+  return {hat:hat?G(hat,pr?5:0,0,0,pr?.88:1,1):'',pivot,face:back?'':face,shirt:back?'':G(shirt,pr?10:v===1?5:0,0,0,pr?.48:1,1),color:c,jersey:n===8}
  }
  // Draw in head coordinates so the strap and shell follow the same joint at every cadence.
  function helmet(i,v){

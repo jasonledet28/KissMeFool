@@ -284,6 +284,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   at(hx,hy,0,1,1,()=>{
    if(k===4)path('M-12 -6L-22 -26L-8 -17L-7 -31L1 -18L11 -30L9 -9',paper)
    if(k===2||k===19){
+    if(a.splitFace)layer('hat','hat',hx,hy-6,'head')
     path('M-19 -6Q-18 -27 1 -26Q19 -25 19 -6Z',k===2?gold:tint)
     if(k===2&&!back)path('M-18 -6H'+(21+reach*15)+'Q20 0 -18 -6Z',gold,2.7)
     if(back)path('M-6 -7Q0 -16 6 -7',null,2.4)
@@ -308,7 +309,10 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   if(k===3)for(let j=0;j<4;j++)path('M-26 '+j*7+'q23 3 52 0',null,2.6)
   if(k===8)for(const y of [1,18])path('M-24 '+y+'q6 9 12 0q6 9 12 0q6 9 12 0q6 9 12 0',null,2.4)
   if(k===5||k===14)for(const [x,y] of [[-9,7],[9,10],[0,24],[-15,22],[15,21]])oval(x,y,2.7,3,tint,2)
-  if(k===11)for(const s of [-1,1])at(s*17,-27,(s<0?a.earL:a.earR)?.r*Math.PI/180||0,s,1,()=>path('M-9 -3L8 -16L9 7',tint))
+  if(k===11)for(const s of [-1,1]){
+   if(a.splitFace)layer(s<0?'ear_left':'ear_right','ear',s*17*rx/30,cy-27*ry/36)
+   at(s*17,-27,(s<0?a.earL:a.earR)?.r*Math.PI/180||0,s,1,()=>path('M-9 -3L8 -16L9 7',tint))
+  }
   if(k===16&&!back)at(reach*16,6,0,1,1,()=>{path('M0 0L-12 -6V7L0 1L12 7V-6Z','#da7954',2.6);oval(0,0,3,3,gold,2)})
  })
  if(back){layer('tail','tail',-reach*rx*.79,cy+(back?12:3));tail()}

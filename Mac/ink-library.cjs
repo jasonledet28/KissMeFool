@@ -36,7 +36,7 @@ try{
  for(const {title,num,who,resident,bird} of jobs){
   const views=templates[title+' · Ink']={}
   viewKeys.forEach((key,dir)=>{
-   const pose=bird===undefined?rig({...defaults,who,resident,dir,act:'Rest'},0,false,true):birdPose(bird,dir)
+   const pose=bird===undefined?rig({...defaults,who,resident,dir,act:'Rest',legacyMouseArt:true},0,false,true):birdPose(bird,dir)
    views[key]=pose.parts.map(a=>{
     const x=240+a.x*pose.side,y=395+a.y
     const drawing=svg(G(a.art,240,395,0,pose.side,1),'0 0 480 480',960,960)
@@ -115,7 +115,12 @@ try{
  styles.register({stock,templates,vectors,talkVectors})
  // Retain original registrations for older hand-edited masters outside
  // the current picker. Match saved rigs by artwork key, even on duplicates.
- const legacyHeads={},legacyArt={}
+ // Keep 596 head registrations for existing projects. Only match older
+ // bird views if the full stock drawing, fit and order still agree.
+ const headwear=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/heads-596.json.gz')))
+ const legacyHeads=headwear.heads,legacyArt=headwear.art
+ Object.assign(vectors,headwear.vectors)
+ Object.assign(talkVectors,headwear.talkVectors)
  for(const [name,file] of [['Kit','kit-594'],['Bear','bear-595']]){
   const prior=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/'+file+'.json.gz')))
   legacyHeads[name+' · Ink']=prior.heads
@@ -126,7 +131,7 @@ try{
  Object.assign(fallback,legacyArt)
  fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack({...legacyArt,...stock},vectors,talkVectors,safe))
  styles.qualify(stock,templates)
- fs.writeFileSync(root+'/library.js','const priorHeads='+safe(legacyHeads)+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const priorHeads='+safe(legacyHeads)+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views,headwear.birds]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  // Parts uses the very same solver as startup. Keep its symbols private.
  const solver=fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]
  fs.appendFileSync(root+'/library.js','\nconst sampleClassic=(()=>{'+solver+'\nreturn (who,dir,act,time,motion)=>rig({...defaults,...motion,who,dir,act},time)})();\n')

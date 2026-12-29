@@ -52,6 +52,20 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
      const neutral=pose.parts.find(p=>p.id===layer.id),raised=speech.parts.find(p=>p.id===layer.id)
      if(neutral&&raised)pending.push({layer,name:c.name+' '+key+' '+layer.id,base:paint(neutral),talk:paint(raised)})
     }
+    // Rear views still have headwear or ears. The owl's face and
+    // pointed ears are on its body, the other birds have a neck joint.
+    const extra=pose.parts.filter(p=>p.kind==='hat'||p.kind==='ear')
+    if(extra.length){
+     const root=extra[0].parent
+     const at=views[key].findIndex(l=>l.id===root)
+     const split=[pose.parts.find(p=>p.id===root),...extra].map(p=>{
+      const layer={id:p.id,kind:p.kind,parent:p.parent,x:240+p.x*pose.side,y:395+p.y,scale:1,r:0,flip:false}
+      const base=paint(p)
+      pending.push({layer,name:c.name+' '+key+' '+p.id,base,talk:base})
+      return layer
+     })
+     views[key].splice(at,1,...split)
+    }
     if(i<0)return
     const face=pose.parts.filter(p=>['eyes','beak'].includes(p.id)).map(p=>{
      const layer={...views[key][i],id:p.id,kind:p.id==='eyes'?'eyes':'mouth'}
@@ -60,7 +74,7 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
      return layer
     })
     if(face.length!==2)throw Error(name+' missing beak')
-    views[key].splice(i,1,...face)
+    views[key].splice(views[key].findIndex(l=>l.id==='eyes'),1,...face)
    })
    continue
   }

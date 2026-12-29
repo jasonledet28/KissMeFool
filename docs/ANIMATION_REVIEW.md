@@ -160,3 +160,85 @@ F776 applies to Bear (r19). References include the [first Like from 2.18.523](..
 | 12. Gameplay | Pass for packaged rendering. Playtest matched the saved r19 rig in Parts on 448 samples across all eight views. Live gameplay at shoe height and manual Sketch round-trip remain untested. |
 
 The running standalone editor loaded 2.18.596 on Broccoli. A read-only check of the local project confirmed 23 Bear layers in each forward and profile view and 19 in each rear view. All original Walk and Wave edits survived. Upgrading the isolated 175-rig snapshot changed only Bear, preserving Astronaut (F775) and the other 173 rigs. A second upgrade did nothing. Custom combined head artwork is preserved.
+
+## 2.18.597 · Removable headwear and ears
+
+Jason’s decisions F778–F781 apply to each row below. Use the linked Original Like where available, otherwise the linked Cast sheet. The previous performance reference is the 2.18.596 directional rig. The last five rows check existing separate parts. These results concern the head revisions only. They do not confer animation approval.
+
+**P** means pass for the comparison described here. **U** means untested. Checks 1–4 cover identity and scale against the preceding rig, separate parts, contours and colors, and face and headwear placement. Checks 9 and 10 cover depth through the turn and attachment motion in sampled Stand, Idle, Walk, Run, Hop, Float, Wave and Talk frames in all eight directions. The review compared stock and saved rigs. It included hiding ears and hats independently. Full-speed performance review remains open. Checks 5–8 and 11–12 need a separate review of clothing, hands, prop handling, leg support, interactive conversations and gameplay at both camera distances. The Sketch round trip was outside this review.
+
+- The 30 mice with visible ears have a single ear in profile and two in the other six views. Ghost Mouse has a continuous sheet with no visible ears. Keep glasses in place when a mouse’s hat is removed.
+- Jo, Pip, Nico and Ace hide their ears behind the hair in rear views. Rat King has one drawn ear. Owl’s tufts follow the body. Preserve the asymmetric sides when two angles use the same base vector.
+- Princess’s crown outline and Owl’s three right-facing ear registrations were corrected during review. All upgraded 2.18.596 stock views now match the new templates. Mrs. Bloom’s ¾ R Walk preview keeps all 21 layers while the shoulder changes depth. Coffee Cop’s Wave head offsets survived in all eight directions. His scripted patrol in Mac/coffee-cop.js uses separate artwork and stayed unchanged.
+- The edit and reopen tests use disposable copies. Imported drawings, private master edits and deleted layers must survive. The migration also recognizes four exact, unedited legacy bird layouts. It leaves later edits alone.
+
+| Rig · Cast ID | Separate parts | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Basketball Mouse · [ballmouse](../Mac/Original-Likes/ballmouse.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Curly Boy · [curly](../Mac/Original-Likes/curly.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Cap Boy · [r22](../Mac/Original-Likes/r22.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Rabbit · [r0](../Mac/Original-Likes/r0.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Curly Girl · [r1](../Mac/Original-Likes/r1.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Windy Hat · [r2](../Mac/Original-Likes/r2.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Stoop Cat · [r3](../Mac/Original-Likes/r3.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Striped Kid · [r4](../Mac/Original-Likes/r4.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Star Glasses · [r6](../Mac/Original-Likes/r6.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Robot · [r7](../Mac/Original-Likes/r7.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Princess · [r9](../Mac/Original-Likes/r9.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Dog · [r10](../Mac/Original-Likes/r10.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Mushroom · [r11](../Mac/Original-Likes/r11.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Cowboy · [r17](../Mac/Original-Likes/r17.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Overalls Mouse · [r33](../Mac/Cast/r33.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Flower Mouse · [r34](../Mac/Cast/r34.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Bookworm Mouse · [r35](../Mac/Original-Likes/r35.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Hoodie Mouse · [r36](../Mac/Cast/r36.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| King Mouse · [r37](../Mac/Cast/r37.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Chef Mouse · [r38](../Mac/Cast/r38.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Musician Mouse · [r39](../Mac/Cast/r39.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Explorer Mouse · [r40](../Mac/Original-Likes/r40.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Athlete Mouse · [r41](../Mac/Cast/r41.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| DJ Mouse · [r42](../Mac/Original-Likes/r42.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Student Mouse · [r43](../Mac/Original-Likes/r43.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Teacher Mouse · [r44](../Mac/Cast/r44.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Doctor Mouse · [r45](../Mac/Cast/r45.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Nurse Mouse · [r46](../Mac/Cast/r46.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Officer Mouse · [r47](../Mac/Cast/r47.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Firefighter Mouse · [r48](../Mac/Cast/r48.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Builder Mouse · [r49](../Mac/Cast/r49.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Shopkeeper Mouse · [r50](../Mac/Cast/r50.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Barista Mouse · [r51](../Mac/Cast/r51.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Librarian Mouse · [r52](../Mac/Cast/r52.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Artist Mouse · [r53](../Mac/Cast/r53.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Skater Mouse · [r54](../Mac/Cast/r54.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Scientist Mouse · [r55](../Mac/Cast/r55.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Gardener Mouse · [r56](../Mac/Cast/r56.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Mail Carrier Mouse · [r57](../Mac/Cast/r57.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Band Leader Mouse · [r58](../Mac/Cast/r58.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Pastry Chef Mouse · [r59](../Mac/Cast/r59.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Ranger Mouse · [r60](../Mac/Cast/r60.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Space Mouse · [r61](../Mac/Original-Likes/r61.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Flock Cap Bird · [b2](../Mac/Cast/b2.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Owl · [b11](../Mac/Cast/b11.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Aviator · [b19](../Mac/Cast/b19.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Jo · [hoops](../Mac/Original-Likes/hoops.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Sal · [pizza](../Mac/Original-Likes/pizza.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Bea · [mail](../Mac/Original-Likes/mail.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Dee · [dance](../Mac/Original-Likes/dance.png) | hat, headphones | P | P | P | P | U | U | U | U | P | P | U | U |
+| Gus · [gus](../Mac/Original-Likes/gus.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Mrs. Bloom · [bloom](../Mac/Original-Likes/bloom.png) | ears, glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Ollie · [skater](../Mac/Original-Likes/skater.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Rat King · [king](../Mac/Original-Likes/king.png) | hat, ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Inspector · [surveyor](../Mac/Original-Likes/surveyor.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Coffee Cop · [cop](../Mac/Original-Likes/cop.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Graffiti Kid · [artist](../Mac/Original-Likes/artist.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Curator · [curator](../Mac/Original-Likes/curator.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Pip · [pip](../Mac/Original-Likes/pip.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Nico · [nico](../Mac/Original-Likes/nico.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Ace · [ace](../Mac/Original-Likes/ace.png) | ears, hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Bear · [r19](../Mac/Original-Likes/r19.png) | ears | P | P | P | P | U | U | U | U | P | P | U | U |
+| Kit · [kid](../Mac/Original-Likes/kid.png) | hat | P | P | P | P | U | U | U | U | P | P | U | U |
+| Ghost · [ghost](../Mac/Original-Likes/ghost.png) | crown | P | P | P | P | U | U | U | U | P | P | U | U |
+| Crown Goose · [b0](../Mac/Cast/b0.png) | crown | P | P | P | P | U | U | U | U | P | P | U | U |
+| Cap Bird · [capbird](../Mac/Original-Likes/capbird.png) | cap | P | P | P | P | U | U | U | U | P | P | U | U |
+
+The running standalone 2.18.597 (655) showed Broccoli’s saved front Wave. A read-only comparison of its local project found all 175 rigs matched the expected upgrade, including 45 with editable headwear and 55 with separate ears. Custom artwork, private masters and the Astronaut and Broccoli rigs were unchanged. The packaged pose exporter matched 26,432 frames across 59 saved rigs. The court and neighbor tests cover the other seven. The saved court lineup also matched Playtest on 10,752 frames and 1,120 action transitions.

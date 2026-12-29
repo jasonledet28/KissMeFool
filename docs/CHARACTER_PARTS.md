@@ -27,13 +27,15 @@ Separate anything that needs to move, rotate, hide, swap, change expression or p
 | Shirt or torso (`body`) | Root at waist | Keep a complete torso behind the arms. Leave the shorts and separate sleeves off this drawing. |
 | Shorts (`shorts`) | Body at waistband | Separate the bottoms wherever the outfit has a separate garment. Overlap the hem so moving the shirt reveals a finished waistband. Leave dresses and one-piece outfits intact. |
 | Head | Body at neck | Leave the face clear where eye and mouth graphics will go. Preserve the original silhouette. |
+| Left and right ears | Head at the base of each visible ear | Use separate ear_left and ear_right layers, including on mice. Keep the inner fill and edge with the ear. Rebuild the head underneath. Omit a fully occluded ear. Keep anatomical sides stable when turning. |
+| Hats and headwear | Head at the contact point | Give every cap, hat, crown, helmet, hood and headband its own artwork in all eight views. Keep eyewear on the character when hiding a hat. Hair and ears must work without the hat. Keep existing editable cap and crown IDs. |
 | Bear’s ears | Head at each ear base | Keep the inner circle with its ear. Stack both ears behind the head. The notch belongs to one ear. |
 | Bear’s eye patch and strap | Head, each with its own pivot | Keep the strap continuous behind the patch. The eye goes underneath. Hide the yellow patch in the rear views. |
 | Bear’s muzzle, nose and mouth | Head at the center of each drawing | Separate the outlined cream muzzle, the dark oval nose and the mouth curve. Check each in Stand and Talk. |
 | Left and right eyes | Head at the center of each eye | Rig each visible eye independently. Match its center, tilt, size and shape to Cast Review. Preserve uneven spacing, single eyes and profile occlusion. Keep a lid with its eye when they form one expression. Separate any pupil or brow that moves independently. |
 | Mouth | Head at center of mouth | Preserve the exact neutral curve and talking shape. Use a blank rest frame for a speech-only mouth. Never add a new smile to a mouthless character. |
 | Beak or bill | Head or body at beak | Separate from eyes. Keep nose and beak artwork specific to the character. |
-| Glasses, hat, hair, jewelry | Head at actual contact point | Separate pieces that animate or cover the eyes. Preserve front and rear occlusion. |
+| Glasses, hair, jewelry | Head at actual contact point | Separate pieces that animate or cover the eyes. Preserve front and rear occlusion. |
 | Left and right arms | Body at shoulder joint | Draw the arm underneath the sleeve. For a fully articulated rig, split the upper arm and forearm at the elbow. Parent the forearm to the upper arm, the hand to the forearm and the prop to the hand. Treat a single-piece arm as an unfinished rough pass. Check the inside bend for seams. |
 | Left and right shoulders or sleeves | Corresponding arm at shoulder joint | Make the sleeve a separate drawing. It follows the arm and can be posed independently. Leave sleeveless characters sleeveless. |
 | Left and right hands | Arm or forearm at wrist | Use the shared hand artwork. Open wrists connect to the arm. Keep the black mouse hand treatment where specified. |
@@ -41,6 +43,10 @@ Separate anything that needs to move, rotate, hide, swap, change expression or p
 | Legs and shoes | Body at hip, shoe at ankle | Keep left and right distinct. Check heel and toe contact at rest and during playback. |
 
 For a character without a separate head, parent facial features to the body. Omit invisible features in rear views. Keep distinguishing marks, asymmetry and intentionally absent features. Character-specific decisions override generic assembly conventions.
+
+### Test the separation
+
+In **Characters → Parts**, hide each ear and hat one at a time. Check the head outline, hair, glasses, and any ear formerly covered by the hat. Rotate the head and confirm each attachment follows. Move just one ear or hat in Walk, switch to Talk and back, and reopen the saved rig. A shared drawing can use a different pivot or depth in each view. Match the view as well as the drawing when migrating an old rig. Preserve private replacements and intentional deletions.
 
 ## Reuse existing art first
 

@@ -182,6 +182,53 @@ console.log(expected.length,'characters,',layersChecked,'layers,',speaking,'with
 // Check both Illustrator artboards and the shared renderer at a non-native size.
 const win={}
 Function('window',read('Mac/part-vectors.js'))(win)
+// Reopen the combined 596 drawings in each angle. Owl's mirrored angles
+// share body art, but its left and right ear registrations are different.
+{
+ const {heads,birds}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/heads-596.json.gz')))
+ const names=require('./part-names.cjs'),cast={}
+ const saved={cast,custom:{},masters:{},mouseNoseVersion:1}
+ const attached=l=>['hat','ear','glasses'].includes(l.kind)||l.id==='headwear'
+ let edits=0,mice=0,hats=0
+ for(const [name,views] of Object.entries(heads)){
+  const mouse=name.endsWith(' Mouse · Ink'),hat=!!names[name.split(' ·')[0]][2]
+  if(mouse)mice++
+  if(hat)hats++
+  cast[name]={}
+  assert.equal(Object.keys(views).length,8)
+  for(const [view,old] of Object.entries(views)){
+   const ls=templates[name][view],label=name+' '+view
+   const profile=view==='side'||view==='Left'
+   // Dee already had profile headphones.
+   cast[name][view]=structuredClone(ls.filter(l=>!attached(l)||(profile&&l.id==='headwear')).map(l=>l.id===old.id?old:l))
+   assert.equal(ls.some(l=>l.id==='hat'),hat,label)
+   if(mouse)assert.equal(ls.filter(l=>l.kind==='ear').length,profile?1:2,label)
+   const parent=ls.find(l=>l.id===old.id)
+   for(const l of ls.filter(attached)){
+    assert.equal(l.parent,parent.id,label+' '+l.id)
+    assert(win.partVectors[l.k]&&stock[l.k].master!==stock[parent.k].master,label+' '+l.id)
+    const copy=structuredClone(ls),walk=poseLayers(copy,'Walk')
+    const part=walk.find(part=>part.id===l.id)
+    part.hide=true
+    part.r+=14
+    writePose(copy,'Walk',walk)
+    assert.deepEqual(poseLayers(copy,'Walk'),walk,label)
+    assert.deepEqual(poseLayers(copy,'Talk'),poseLayers(ls,'Talk'),label)
+    assert(validRig(copy),label)
+    edits++
+   }
+  }
+ }
+ assert.equal(mice,30)
+ assert.equal(hats,41) // Kit was already split in 595.
+ upgradeParts(saved)
+ upgradeParts(saved)
+ for(const [name,views] of Object.entries(cast))assert.deepEqual(views,templates[name],name)
+ const archived={cast:structuredClone(birds),custom:{},masters:{}}
+ upgradeParts(archived)
+ for(const [name,views] of Object.entries(archived.cast))assert.deepEqual(views,templates[name],name)
+ console.log(Object.keys(heads).length,'head splits and',edits,'independent hat, ear and glasses edits passed.')
+}
 // Kit's former single drawing must reopen as two independent, editable
 // assets without changing the rest of the rig or re-adding a removed hat.
 {

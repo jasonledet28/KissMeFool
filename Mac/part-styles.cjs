@@ -26,8 +26,17 @@ function describe(n,l,a,svg){
  const angle=fall<0?'Raised':Math.abs(lean)>1.6*fall?'Extended':Math.abs(lean)<.28*fall?'Straight':lean>0?'Slant right':'Slant left'
  switch(kind){
  case 'head':return names[n][0]
- case 'hat':return 'Backward teal cap'
- case 'ear':return id==='ear_right'?'Notched ear':'Round ear'
+ case 'hat':return names[n][2]
+ case 'ear':
+  if(mouse)return id==='ear_right'?'Round mouse ear':'Open mouse ear'
+  if(n==='Bear')return id==='ear_right'?'Notched ear':'Round ear'
+  if(n==='Rabbit')return 'Rabbit ear'
+  if(n==='Dog')return 'Floppy ear'
+  if(n==='Owl'||n==='Stoop Cat')return 'Pointed ear'
+  if(n==='Robot')return 'Ear disc'
+  if(n==='Rat King')return 'Pink rat ear'
+  return ['Mrs. Bloom','Curator','Bea'].includes(n)?'Ear with earring':'Ear'
+ case 'glasses':return 'Round glasses'
  case 'strap':return 'Eye patch strap'
  case 'patch':return 'Yellow eye patch'
  case 'muzzle':return 'Round muzzle'
