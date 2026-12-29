@@ -407,22 +407,35 @@ const streetKit=(()=>{
    g(label('GRAFFITIED',0,0,9.35,sun,2.05),50,96,1,0,1.6)+
    line('M7 121H32M68 121H93',2,aqua)+label('AND',50,117,8.7,cream,2.2)+
    g(label('CONFUSED',0,0,11.6,sun,2.1),50,131,1,0,1.35)+credits
-  const paws=rect(0,0,100,170,cream,0)+label('PAWS',50,10,23,'#d3372e',3.1)+
-   p('M0 59Q13 53 24 59T50 59T75 59T100 59V170H0Z','#61bec6',0)+
-   p('M0 84Q23 71 48 85T100 80V170H0Z','#26769a',0)+
-   line('M5 66h20m43 -2h20M15 72h16m33 -1h9',2,cream)+
-   // A wind-up duck and a very determined tuxedo cat.
-   p('M43 49C36 35 58 34 55 49L65 47Q64 62 46 58Q39 56 39 50Z','#ffbb35',2.5)+
-   p('M42 43L34 47L43 49Z','#e05b31',1.6)+e(47,44,1.8,2)+
-   times(8,i=>e(9+i*11,75+i*17%52,2+i%3,2+i%3,'none',1.6,cream))+
-   p('M0 170L9 83L33 101Q49 96 68 101L90 81L100 155V170Z',night,3)+
-   p('M15 95L25 105L13 111ZM86 94L88 111L76 105Z','#ef9781',0)+
-   e(33,115,9,10,brass)+e(67,115,9,10,brass)+e(34,111,3,6)+e(66,111,3,6)+
-   p('M22 154Q28 126 50 120Q75 125 78 154Z',cream,0)+p('M43 123H57L50 130Z','#e77469',2)+
-   line('M50 130q-5 10 -11 4m11 -4q5 10 11 4',2.6)+line('M31 129L5 122M29 134L4 136M69 129L95 122M71 134L96 136',2,cream)+
-   rect(0,151,100,19,night,0)+credits
+  // A Pigeon on the Roof. A Brooklyn sunset, with the same teal collar,
+  // barred wing and orange beak as the little pigeon out on the sidewalk.
+  const pigeonTitle='A PIGEON ON THE ROOF',plum='#342641',dusk='#ef7954'
+  const [bird,roof]=pigeonTitle.split(' ON THE ')
+  const pigeon=rect(0,0,100,170,'#ffcc69',0)+
+   g(label(bird,0,0,11.9,plum,2.65),50,5,1,0,1.35)+
+   line('M7 31l17 -1m52 0l17 1',2.4,ruby)+label('ON THE',50,27,7.8,ruby,2.3)+
+   g(label(roof,0,0,21.9,dusk,2.95),51,42,1,0,1.12)+
+   g(label(roof,0,0,21.9,plum,2.65),50,40,1,0,1.12)+
+   p('M0 75Q31 77 62 73L100 72V170H0Z',dusk,0)+
+   e(45,104,36.5,36.5,cream)+line('M2 85h16m49 -4h21m3 0h5M6 112h15',1.65,cream)+
+   // Water tank and apartment roofs behind the foreground cornice.
+   p('M0 128H8V114H19V121H36V140H61V124H76V116H100V159H0Z','#b2463f',0)+
+   line('M83 108l-2 10m12 -10l2 10m-13 -9l13 8m-1 -8l-13 8',1.6,plum)+
+   p('M80 109V96L88 90L96 96V109Z',plum,1.25,plum)+
+   line('M80 97h16M83 100v6m3 -6v6M12 118v4m4 -4v4M87 122v4m5 -4v4',1.5,brass)+
+   // Silhouette first, then the folded wing. Give the bird a puffed chest.
+   p('M36 110L9 99L15 114L40 122Z','#64799c',3.4,plum)+
+   p('M56 76C46 76 41 83 41 93C40 102 33 104 24 108C27 121 38 130 52 130C69 130 77 117 71 104Q66 96 68 89C68 81 64 76 56 76Z','#9fc3d2',3.8,plum)+
+   p('M42 91Q52 100 66 94L69 103Q49 110 39 99Z','#34867e',0)+
+   p('M21 107Q34 110 44 102C55 95 61 107 54 115Q38 130 21 107Z','#64799c',3,plum)+
+   line('M36 108l5 7m2 -10l5 7',2.5,plum)+
+   e(59,86,4.9,5.6,brass)+e(60,86,2.6,3.65,plum)+
+   p('M68 85L78 90L68 93Z','#f79732',3,plum)+
+   p('M0 150L45 137L100 147V170H0Z',plum,0)+
+   line('M0 154L45 141L99 151',2.3,brass)+
+   line('M42 129l-2 9 7 -1M56 130l2 9 6 1',3.2,plum)+credits
   let a=rect(9,55,238,109,'#dca563',0)+rect(9,59,238,10,'#aa6741',0)+rect(9,144,238,20,night,1)+line('M10 147H246M10 158H246',1.5,brass)
-  for(const [x,art] of [[14,graffiti],[188,paws]]){
+  for(const [x,art] of [[14,graffiti],[188,pigeon]]){
    a+=g(box(1,2,54,83,'#915339',1.5)+box(0,0,54,83,night,2)+rect(2,2,50,79,brass,0)+rect(4,4,46,75,cream,1)+g(art,6,6,.42),x,71)
   }
   a+=box(71,61,114,103,night,2)+line('M73 162V64H183V162',1.4,brass)
@@ -436,7 +449,9 @@ const streetKit=(()=>{
    a+=g(pane,128+s*52,67,-s,0,1)
   }
   return a+box(71,162,114,3,'#af967a',1)+box(3,0,250,59,'#754432',3)+box(7,20,242,34,paper,2)+
-   label(title,128,3,13.5,cream,2.6)+g(label('GRAFFITIED AND CONFUSED   PAWS',0,0,7.75,ink,1.9),128,24,1,0,1.34)+e(202,29,1.7,1.7,ruby)+label('DOUBLE FEATURE',128,40,8,ruby,2)+times(21,i=>e(9+11.9*i,57,1.9,1.9,brass,1))
+   label(title,128,3,13.5,cream,2.6)+g(label('GRAFFITIED AND CONFUSED',0,0,5.15,ink,2),70,24,1,0,2)+
+   e(133,29,1.7,1.7,ruby)+g(label(pigeonTitle,0,0,5.25,ink,2),189,24,1,0,1.96)+
+   label('DOUBLE FEATURE',128,40,8,ruby,2)+times(21,i=>e(9+11.9*i,57,1.9,1.9,brass,1))
  }
  // Foot Rocker • the cut steel sign, steel shutter and glass wall share
  // the same centres as the doorway and the two recessed bays in corner.js.

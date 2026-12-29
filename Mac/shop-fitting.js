@@ -30,33 +30,8 @@ const fittingArt=(()=>{
    g.restore()
   }
  }
- return {load,draw,get shoeOpenings(){return shoeOpenings},get sockShoeArt(){return sockShoeArt}}
-})()
-function sockFitting(entries,section,footer){
- const {shoeOpenings,sockShoeArt}=fittingArt
- const tools=document.getElementById('fitTools'),select=document.getElementById('fitPattern')
- const buttons=[...document.querySelectorAll('#fitMotion button')],pause=document.getElementById('fitPause')
- for(const [key,d] of entries)select.add(new Option(d.name,key))
- select.value='limechecks'
- const shoes={},ink='#30251f'
- const fits=[
-  ['Refined','A low cuff with a clean, close fit.'],
-  ['Stylized','A taller cuff with soft folds at the ankle.'],
-  ['Expressive','An oversized cuff that stretches and settles.']
- ]
- const cards=fits.map(([name,desc],i)=>{
-  const card=document.createElement('article');card.className='fitCard'
-  card.innerHTML='<small>FIT 0'+(i+1)+'</small><canvas class="worn" role="img" width="660" height="704"></canvas><h2>'+name+'</h2><p>'+desc+'</p>'
-  return card
- })
- const canvases=cards.map(c=>c.querySelector('canvas'))
- const opening=shoeOpenings
- let active=false,ready=false,mode=0,paused=false,raf,clock=0,last
- const loaded=fittingArt.load().then(frames=>{
-  for(const [key,im] of Object.entries(frames))shoes[key]=sockShoeArt(key,im)
- })
- function sock(g,style,flex,lean){
-  const key=select.value,cloth=sockKit.wrap(key),d=sockKit.designs[key]
+ function sock(g,key,style,flex,lean){
+  const ink='#30251f',cloth=sockKit.wrap(key),d=sockKit.designs[key]
   const trim=d.trim||d.colors[1],w=[42,48,53][style],h=[85,136,176][style]+flex*[2,9,21][style]
   const fold=style?1:0,band=style?31:24
   g.save();g.rotate(lean)
@@ -90,11 +65,36 @@ function sockFitting(entries,section,footer){
   line(lip,4,trim)
   g.restore()
  }
+ return {load,draw,sock,get smilePatches(){return smilePatches},get idleFrame(){return PLAYER_SHOES.idleFrame},get shoeOpenings(){return shoeOpenings},get sockShoeArt(){return sockShoeArt}}
+})()
+function sockFitting(entries,section,footer){
+ const {shoeOpenings,sockShoeArt}=fittingArt
+ const tools=document.getElementById('fitTools'),select=document.getElementById('fitPattern')
+ const buttons=[...document.querySelectorAll('#fitMotion button')],pause=document.getElementById('fitPause')
+ for(const [key,d] of entries)select.add(new Option(d.name,key))
+ select.value='limechecks'
+ const shoes={}
+ const fits=[
+  ['Refined','A low cuff with a clean, close fit.'],
+  ['Stylized','A taller cuff with soft folds at the ankle.'],
+  ['Expressive','An oversized cuff that stretches and settles.']
+ ]
+ const cards=fits.map(([name,desc],i)=>{
+  const card=document.createElement('article');card.className='fitCard'
+  card.innerHTML='<small>FIT 0'+(i+1)+'</small><canvas class="worn" role="img" width="660" height="704"></canvas><h2>'+name+'</h2><p>'+desc+'</p>'
+  return card
+ })
+ const canvases=cards.map(c=>c.querySelector('canvas'))
+ const opening=shoeOpenings
+ let active=false,ready=false,mode=0,paused=false,raf,clock=0,last
+ const loaded=fittingArt.load().then(frames=>{
+  for(const [key,im] of Object.entries(frames))shoes[key]=sockShoeArt(key,im)
+ })
  function draw(g,style){
   fittingArt.draw(g,key=>shoes[key],mode,clock,(frame,flex,t,walk)=>{
    const [cx,cy,angle,width]=opening[frame]
    g.save();g.translate(cx,cy);g.scale(width/84,1.09)
-   sock(g,style,flex,angle+(style===2&&walk?.09*Math.sin(2*Math.PI*t):0))
+   fittingArt.sock(g,select.value,style,flex,angle+(style===2&&walk?.09*Math.sin(2*Math.PI*t):0))
    g.restore()
   })
  }

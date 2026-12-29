@@ -14,7 +14,7 @@ vectors={p.relative_to(art).with_suffix('').as_posix():p.read_text() for p in so
 (out/'shared-art.js').write_text(Path('Mac/shared-art.js').read_text().replace('/*BUNDLED_ART*/{}',json.dumps(vectors)))
 from cast_review import package_review
 package_review(out)
-for asset in ('Accessories-Shop.html', 'accessory-poses.js', 'socks.js', 'shop-socks.js', 'designer-laces.js', 'shop-laces.js'):
+for asset in ('Accessories-Shop.html', 'accessory-poses.js', 'socks.js', 'shop-socks.js', 'designer-laces.js', 'shop-laces.js', 'designer-shoes.js', 'shop-shoes.js'):
     shutil.copyfile(Path('Mac')/asset, out/asset)
 game=Path('Mac/Game/neighborhood.html').read_text()
 # Reuse the actual high-top frames, smile patch and gait timing for try-on.
@@ -95,7 +95,7 @@ gumArt=game.split(':root{--gum-art:',1)[1].split('}',1)[0]
 panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('/*GUM_ART*/',gumArt).replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge]))
 blocks=Path('Mac/blocks.js').read_text()
 patch('/*BLOCKS*/',blocks)
-patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','domino-rules','domino-table','park-chess','arcade-games','arcade-play']))
+patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','domino-rules','domino-table','park-chess','arcade-games','arcade-pinball','arcade-play']))
 patch('/*BIKE_WHEELIE*/',Path('Mac/bike-wheelie.js').read_text())
 patch('/*RIDE_EXIT*/',Path('Mac/ride-exit.js').read_text())
 patch('/*CANAL*/',Path('Mac/canal.js').read_text())

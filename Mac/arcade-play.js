@@ -45,7 +45,7 @@ globalThis.arcadePlay=(()=>{
     }
     return {frame,tap,reset};
   }
-  function startGame(m,i){
+  function startGame(m){
     if(machine)return;
     machine=m;start=cam.clone();blend=0;leaving=false;
     showShoes=shoeRoot.visible;
@@ -55,24 +55,39 @@ globalThis.arcadePlay=(()=>{
     const {screen,claw}=m.userData;
     (screen||claw).playing=true;
     label.hidden=!!screen;
-    game=screen?globalThis.cabinetGame(i<2?i:i-1,screen.map.image):clawGame(claw);
+    if(screen){
+      const create=screen.kind==='pinball'?globalThis.pinballGame:globalThis.cabinetGame;
+      game=create(screen.index,screen.map.image);
+    }else game=clawGame(claw);
     ui.hidden=false;document.body.classList.add('atTable');
   }
   function frame(dt){
     const {screen,claw}=machine.userData;
     blend=clamp(blend+dt*(leaving?-3:2.5),0,1);
     const f=blend*blend*(3-2*blend);
-    const point=(y,z)=>machine.localToWorld(new THREE.Vector3(0,y,z));
-    const wide=Math.max(1,1.58/cam.aspect);
-    const at=screen?point(1.336,.218):point(1.49,.22);
-    view.position.copy(screen?point(1.336+.32*wide,.218+wide):point(1.62,.22+3.13*wide));
-    view.lookAt(at);
+    // Align each game to its own glass, even on cabinets facing a side wall.
+    // The top of a pinball playfield points away from the player, nearly horizontal.
+    const pin=screen?.kind==='pinball',fov=pin?52:44;
+    if(screen){
+      const glass=screen.mesh,{height,width}=glass.geometry.parameters;
+      const distance=(pin?Math.max(height,width/cam.aspect):height)*(pin?1.10:Math.max(1.22,1.89/cam.aspect))/(2*Math.tan(fov*Math.PI/360));
+      const center=glass.localToWorld(new THREE.Vector3());
+      view.position.copy(glass.localToWorld(new THREE.Vector3(0,pin?0:.11*distance,distance)));
+      view.up.set(0,1,0).transformDirection(glass.matrixWorld);
+      view.lookAt(center);
+    }else{
+      const point=(y,z)=>machine.localToWorld(new THREE.Vector3(0,y,z));
+      view.up.set(0,1,0);
+      view.position.copy(point(1.62,.22+3.13*Math.max(1,1.58/cam.aspect)));
+      view.lookAt(point(1.49,.22));
+    }
     cam.position.lerpVectors(start.position,view.position,f);
     cam.quaternion.copy(start.quaternion).slerp(view.quaternion,f);
-    cam.fov=start.fov+(44-start.fov)*f;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    cam.fov=start.fov+(fov-start.fov)*f;cam.updateProjectionMatrix();cam.updateMatrixWorld();
     shoeRoot.visible=showShoes&&f<.25;
     if(blend===1&&!leaving)game.frame(dt);
     if(screen)screen.map.needsUpdate=true;
+    INTERIOR.room?.cutaway?.();
     if(leaving&&blend===0){
       game.reset?.();(screen||claw).playing=false;
       shoeRoot.visible=showShoes;ui.hidden=true;document.body.classList.remove('atTable');
@@ -90,16 +105,25 @@ globalThis.arcadePlay=(()=>{
     if(e.key==='Escape')leaving=true;
     if(!e.repeat&&blend===1&&!leaving&&(e.key===' '||e.key==='Enter'))game.tap();
   },true);
+  const control=new THREE.Vector3(),projected=new THREE.Vector3();
   function cue(machines){
     if(machine||INTERIOR.busy||!P.grounded||mapBox.classList.contains('big'))return;
-    let best=-1,distance=2.14;
-    machines.forEach((m,i)=>{
-      const p=m.getWorldPosition(new THREE.Vector3()),d=Math.hypot(P.x-p.x,P.z-p.z);
-      if(m.visible&&d<distance){best=i;distance=d}
-    });
-    if(best<0)return;
-    const m=machines[best];
-    return {key:'arcadePlay',obj:m,off:1.36,onSelect:()=>startGame(m,best)};
+    let best,distance=Infinity;
+    cam.updateMatrixWorld();
+    for(const m of machines){
+      if(!m.visible)continue;
+      // A long pinball table can be closer at the controls even though a
+      // cabinet's back wall is nearer. Favor the machine in the player's view.
+      m.localToWorld(control.set(0,0,m.userData.front));
+      const d=Math.hypot(P.x-control.x,P.z-control.z);
+      if(d>1.48)continue;
+      m.getWorldPosition(projected);projected.y+=1.36;
+      projected.project(cam);
+      if(Math.abs(projected.x)>1||Math.abs(projected.y)>1||Math.abs(projected.z)>1)continue;
+      const rank=d+Math.abs(projected.x)*cam.aspect*.72;
+      if(rank<distance){best=m;distance=rank}
+    }
+    if(best)return {key:'arcadePlay',obj:best,off:1.36,onSelect:()=>startGame(best)};
   }
   return {get active(){return !!machine},cue,frame};
 })();

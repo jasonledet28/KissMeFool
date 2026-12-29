@@ -4,12 +4,13 @@ const page=process.argv[2]||path.join(__dirname,'Accessories-Shop.html')
 const html=fs.readFileSync(page,'utf8')
 const categories=html.match(/<nav class="categories"[^>]*>(.*?)<\/nav>/s)[1]
 const tabs=Array.from(categories.matchAll(/<button id="(\w+)"[^>]*>(.*?)<\/button>/g),m=>[m[1],m[2]])
-assert.deepEqual(tabs,[['hats','Hats'],['socks','Socks'],['laces','Laces']])
+assert.deepEqual(tabs,[['hats','Hats'],['socks','Socks'],['laces','Laces'],['shoes','Shoes']])
 assert.match(html,/<nav id="laceCollections"[^>]*hidden/)
+assert.match(html,/<nav id="shoeCollections"[^>]*hidden/)
 const code=[]
 for(const [,src,inline] of html.matchAll(/<script(?: src="([^"]+)")?>(.*?)<\/script>/gs)){
  if(!src){code.push(inline);continue}
- if(!['accessory-poses.js','shop-fitting.js','designer-laces.js','shop-laces.js'].includes(src))continue
+ if(!['accessory-poses.js','shop-fitting.js','designer-laces.js','shop-laces.js','designer-shoes.js','shop-shoes.js','socks.js','shop-socks.js'].includes(src))continue
  let script=fs.readFileSync(path.join(path.dirname(page),src),'utf8')
  if(!process.argv[2]&&src==='shop-fitting.js'){
   const game=fs.readFileSync(path.join(__dirname,'Game/neighborhood.html'),'utf8')
@@ -37,12 +38,14 @@ class Element {
  }
  set innerHTML(s){
   this.buttons=Array.from(s.matchAll(/<button.*?>(.*?)<\/button>/g),m=>new Element(m[1]))
-  this.parts={h2:new Element('h2'),'.thread':new Element('canvas')}
+  this.parts={h2:new Element('h2'),small:new Element('small'),'.thread':new Element('canvas'),'.sockArt':new Element('div')}
+  this.selects=Array.from(s.matchAll(/<select /g),()=>new Element('select'))
   const cv=this.parts.canvas=new Element('canvas')
   cv.height=Number(s.match(/<canvas .*?height="(\d+)"/)?.[1])
  }
  querySelector(selector){return this.parts[selector]}
- querySelectorAll(selector){assert.equal(selector,'button');return this.buttons}
+ querySelectorAll(selector){return selector==='select'?this.selects:this.buttons}
+ add(item){this.children.push(item)}
  click(){this.onclick()}
  getContext(){
   return new Proxy({canvas:this,drawImage:im=>{assert(im);this.drawn=im},
@@ -52,23 +55,29 @@ class Element {
 }
 
 const storage=new Map()
-async function test(blocked=false){
+function shop(blocked=false){
  const dom=new Map(),queue=new Map()
  let id=0
  const el=k=>{if(!dom.has(k))dom.set(k,new Element(k));return dom.get(k)}
  const scope={
-  document:{querySelector:el,getElementById:el,createElement:t=>new Element(t),
+  window:{addEventListener:noop},matchMedia:()=>({matches:true}),THREE:require('./Game/three.min.js'),
+  Option:class{constructor(text,value){this.text=text;this.value=value}},
+  document:{addEventListener:noop,querySelector:el,getElementById:el,createElement:t=>new Element(t),
    querySelectorAll:s=>s==='.categories button'?tabs.map(([id])=>el(id)):[]},
   localStorage:{
    getItem(k){if(blocked)throw Error();return storage.get(k)},
    setItem(k,v){if(blocked)throw Error();storage.set(k,v)}
   },
-  castArt:{load:()=>[],svg:()=>''},sockShop:{show(){el('footer').textContent='Socks'},hide:noop},
+  castArt:{load:()=>[],svg:()=>''},
   Image:class {async decode(){assert(this.src.startsWith('data:image/'));this.width=260;this.height=340}},
-  Path2D:class {},requestAnimationFrame:f=>{queue.set(++id,f);return id},cancelAnimationFrame:k=>queue.delete(k)
+  Path2D:class {ellipse(){}},requestAnimationFrame:f=>{queue.set(++id,f);return id},cancelAnimationFrame:k=>queue.delete(k)
  }
  vm.createContext(scope)
  for(const script of code)vm.runInContext(script,scope)
+ return {scope,el,queue,storage}
+}
+async function test(blocked=false){
+ const {scope,el,queue}=shop(blocked)
  const kit=scope.DESIGNER_LACES,ids=new Set(kit.styles.map(s=>s.id))
  assert.equal(kit.styles.length,100)
  assert.equal(ids.size,100,'Unique style IDs')
@@ -133,7 +142,8 @@ async function test(blocked=false){
  stand.click();assert.equal(queue.size,0)
  walk.click();el('socks').click();assert.equal(queue.size,0)
  assert.equal(filters.hidden,true)
- assert.equal(el('footer').textContent,'Socks')
+ assert.equal(el('category').textContent,'SOCKS')
+ assert.equal(el('section').children.length,100)
  el('hats').click();assert.equal(el('category').textContent,'HATS')
  el('laces').click();assert.equal(queue.size,1)
  assert.equal(filters.hidden,false)
@@ -184,4 +194,5 @@ async function main(){
  assert.equal(storage.size,1)
  console.log('Accessories Shop · 100 laces, 7 filters, animation controls, preview persistence, game isolation and two-style texture limit passed')
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports=shop
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

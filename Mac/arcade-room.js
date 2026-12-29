@@ -19,12 +19,20 @@
   g.strokeStyle=ink;g.lineWidth=size*.12;g.lineJoin='round'
   g.strokeText(text,x,y,width);g.fillStyle=color;g.fillText(text,x,y,width)
  }
- function label(title,c){
+ function label(title,c,art){
   return ROOMKIT.tex(4,1,({g,W,H})=>{
    rect(g,0,0,W,H,ink);rect(g,6,6,W-12,H-12,c);rect(g,11,11,W-22,H-22,navy)
    for(let j=0;j<12;j++)for(const y of [11,H-11])dot(g,22+36*j,y,4.5,j%2?gold:cream)
-   for(const x of [37,W-37])star(g,x,H*.5,20,c)
-   type(g,title,W*.5,H*.525,62,W*.73,cream)
+   if(art){
+    dot(g,61,H/2,40,cream);art(g,61,H/2,.47)
+    if(title==='TONY PIGEON SKATE'){
+     type(g,'TONY PIGEON',264,37,45,294,cream)
+     type(g,'S K A T E',264,78,40,215,c)
+    }else type(g,title,264,H*.525,62,298,cream)
+   }else{
+    for(const x of [37,W-37])star(g,x,H*.5,20,c)
+    type(g,title,W*.5,H*.525,62,W*.73,cream)
+   }
   })
  }
  function face(parent,w,h,map,x,y,z,rx=0){
@@ -60,58 +68,12 @@
   if(!ray.intersectObject(m).length)return false
   visit();return true
  })
- function demo(i,c){
-  const canvas=document.createElement('canvas')
-  canvas.width=160;canvas.height=116
-  const g=canvas.getContext('2d'),map=new T.CanvasTexture(canvas)
-  map.magFilter=map.minFilter=T.NearestFilter;map.generateMipmaps=false
-  function draw(t){
-   rect(g,0,0,160,116,'#191e30')
-   if(i===0){ // Side-scrolling rooftop delivery
-    dot(g,122,28,16,gold)
-    for(let j=0;j<12;j++){
-     const x=160-(20*j+t*19)%220,y=40+(j*41)%36
-     rect(g,x,y,19,88,'#405270')
-     for(let row=0;row<3;row++)rect(g,x+4,y+5+row*8,4,4,row===j%3?cream:blue)
-    }
-    for(let j=0;j<5;j++)rect(g,160-(j*48+t*55)%240,90,37,26,red)
-    const y=80-Math.abs(Math.sin(t*55*pi/48))*33
-    rect(g,43,y,17,8,cream);rect(g,43,y-8,10,9,cream);rect(g,43,y+6,18,3,c)
-   }else if(i===1){ // Hoop shots
-    const u=(t*.68)%1
-    rect(g,0,95,160,21,'#a25d47');rect(g,129,12,6,38,cream);rect(g,101,43,29,4,red)
-    for(let x=104;x<129;x+=6)rect(g,x,48,2,10,cream)
-    const x=15+127*u,y=82-242*u*(1-u)
-    dot(g,x,y,10,gold);rect(g,x-9,y-1,18,2,ink);rect(g,x-1,y-9,2,18,ink)
-   }else if(i===2){ // Rush hour
-    for(let x=0;x<160;x+=20){
-     rect(g,x,0,14,116,'#344258')
-     rect(g,x,42,14,6,mint)
-    }
-    rect(g,34,0,92,116,ink)
-    for(let y=0;y<143;y+=22)rect(g,79,(y+75*t)%132-12,3,12,cream)
-    for(const [x,y,col] of [[46,150*t%158-31,gold],[92,(150*t+80)%158-31,c],[68+21*Math.cos(t*6),80,red]]){
-     rect(g,x-2,y+4,22,20,navy);rect(g,x,y,18,28,col);rect(g,x+2,y+6,14,7,ink)
-    }
-   }else{ // Moon flight
-    for(let j=0;j<28;j++)rect(g,(j*79)%160,(t*42+j*17)%116,2,3,cream)
-    dot(g,119,24,15,c);rect(g,95,23,48,3,cream)
-    const x=70+38*Math.sin(t*1.8)
-    rect(g,x+6,94,8,8,gold);rect(g,x,82,20,10,cream);rect(g,x+6,70,8,14,c)
-    rect(g,x+8,65-(t*85)%65,4,8,red)
-   }
-   for(let y=2;y<116;y+=4)rect(g,0,y,160,1,'#14162344')
-   map.needsUpdate=true
-  }
-  draw(0)
-  return {map,draw}
- }
  function controls(box,disk,add,y,z){
   box(0,y,z,.98,.13,.33,ink)
   box(0,y+.052,z,.94,.045,.31,'#667183')
   const button=(x,r,h,col)=>add(new T.CylinderGeometry(r,r,h,12).translate(x,y+.085+h*.5,z),col)
-  button(-.27,.088,.018,ink);button(-.27,.022,.155,cream)
-  add(new T.SphereGeometry(.066,12,8).translate(-.27,y+.238,z),red)
+  button(-.27,.088,.018,ink);button(-.27,.022,.082,cream)
+  add(new T.SphereGeometry(.066,12,8).translate(-.27,y+.165,z),red)
   for(const [x,c] of [[.08,gold],[.23,red],[.38,mint]]){
    button(x,.069,.026,ink);button(x,.049,.045,c)
   }
@@ -122,11 +84,16 @@
    disk(x,.354,z-.075,.022,.015,gold)
   }
  }
- function cabinet(parent,i,title,color,animate){
-  const screen=demo(i,color)
+ function cabinet(parent,i,color,animate){
+  const canvas=document.createElement('canvas')
+  canvas.width=320;canvas.height=232
+  const game=globalThis.cabinetGame(i,canvas),title=game.title
+  game.demo(0)
+  const map=new T.CanvasTexture(canvas)
+  map.magFilter=map.minFilter=T.NearestFilter;map.generateMipmaps=false
+  const screen=parent.userData.screen={kind:'cabinet',index:i,map,playing:false}
   parent.name=title
-  parent.userData.screen=screen
-  animate.push(t=>{if(!screen.playing)screen.draw(t)})
+  animate.push(t=>{if(parent.visible&&!screen.playing){game.demo(t);map.needsUpdate=true}})
   roomPart(parent,title,0,0,0,(box,disk,add)=>{
    box(0,.08,0,1.06,.16,.91,ink)
    box(0,.5,-.05,1.02,.86,.8,color)
@@ -148,11 +115,12 @@
    for(let j=-3;j<=3;j++)box(j*.069,1.712,.458,.031,.042,.015,'#65717a')
    controls(box,disk,add,.867,.475)
   })
-  face(parent,1.03,.265,label(title,color),0,1.884,.46)
+  face(parent,1.03,.265,label(title,color,game.icon),0,1.884,.46)
   screen.mesh=face(parent,.865,.625,screen.map,0,1.336,.218,-.152)
+  return poster(game.icon,title,color)
  }
  function claw(parent,animate){
-  roomPart(parent,'Lucky claw and plush prizes',0,0,0,(box,disk,add)=>{
+  roomPart(parent,'Prize claw and plush prizes',0,0,0,(box,disk,add)=>{
    box(0,.36,0,1.58,.72,1.21,ink)
    box(0,.39,.01,1.53,.58,1.24,red)
    box(0,1.42,-.58,1.55,1.48,.09,navy)
@@ -182,7 +150,7 @@
     })
     if(i>=9)toys.push({plush,x,y,z})
   }
-  face(parent,1.54,.387,label('LUCKY CLAW',red),0,2.267,.646)
+  face(parent,1.54,.387,label('PRIZE CLAW',red),0,2.267,.646)
   const glass=face(parent,1.378,1.292,ROOMKIT.tex(2,2,({g})=>{
    g.strokeStyle='#fff8dca6';g.lineWidth=5
    for(const [x,y,d] of [[16,64,43],[34,62,25],[175,171,29]]){
@@ -202,13 +170,203 @@
    }
    disk(0,0,0,.081,.087,ink);disk(0,0,.046,.052,.025,gold)
   })
-  parent.name='Lucky Claw'
+  parent.name='Prize Claw'
   const rig=parent.userData.claw={carriage,cable,hook,glass,toys,playing:false}
   animate.push(t=>{
-   if(rig.playing)return
+   if(!parent.visible||rig.playing)return
    const x=.404*Math.sin(t*1.17),y=1.813-.238*Math.pow(Math.sin(t*1.17),8)
    carriage.position.x=x;hook.position.set(x,y,0);hook.rotation.z=.13*Math.cos(t*1.17)
    cable.position.set(x,y,0);cable.scale.y=1.96-y
+  })
+ }
+ function line(g,pts,w,c=ink){
+  g.lineWidth=w;g.lineCap=g.lineJoin='round';g.strokeStyle=c;g.beginPath()
+  for(const [x,y] of pts)g.lineTo(x,y)
+  g.stroke()
+ }
+ function poly(g,pts,c){
+  g.fillStyle=c;g.beginPath()
+  for(const [x,y] of pts)g.lineTo(x,y)
+  g.closePath();g.fill()
+ }
+ // Two original screen-printed backglasses. The playfields run separately.
+ function backglass(i,title,c){
+  return ROOMKIT.tex(4,3,({g,W,H})=>{
+   rect(g,0,0,W,H,ink);rect(g,3,3,W-6,H-6,c);rect(g,10,10,W-20,H-20,i?'#682d47':'#283967')
+   for(let j=0;j<28;j++){
+    const x=24+j*73%390,y=20+j*83%240
+    if(j%3)dot(g,x,y,4,c)
+    else star(g,x,y,16,gold)
+   }
+   if(i){
+    // The prize bear and crane, borrowed from the plush machine across the aisle.
+    for(const s of [-1,1]){
+     line(g,[[220,68],[220+s*102,128],[220+s*107,219],[220+s*57,249]],29)
+     line(g,[[220,68],[220+s*102,128],[220+s*107,219],[220+s*57,249]],14,mint)
+     dot(g,220+52*s,141,36,ink);dot(g,220+52*s,141,28,gold)
+     dot(g,220+52*s,141,16,red)
+    }
+    dot(g,220,190,79,ink);dot(g,220,190,70,gold);dot(g,220,213,33,cream)
+    for(const s of [-1,1])dot(g,220+33*s,182,9,ink)
+    dot(g,220,203,12,ink);line(g,[[207,221],[220,227],[233,221]],6)
+   }else{
+    dot(g,202,179,87,ink);dot(g,202,179,80,gold)
+    for(const [x,y,r] of [[153,150,16],[232,119,9],[187,228,20],[259,192,12]])dot(g,x,y,r,'#eb8e4a')
+    g.save();g.translate(222,174);g.rotate(-.43)
+    poly(g,[[-130,-8],[-158,2],[-114,15],[107,15],[160,-3],[123,-8]],cream)
+    dot(g,0,0,57,ink);dot(g,0,0,48,mint)
+    for(const x of [-15,15])dot(g,x,-22,8,ink)
+    poly(g,[[-100,5],[-45,-10],[43,-10],[100,5],[73,33],[-73,33]],ink)
+    for(let j=-2;j<=2;j++)dot(g,j*31,11,10,j%2?red:cream)
+    g.restore()
+   }
+   type(g,title,W/2,56,69,393,cream)
+   rect(g,26,270,388,38,ink)
+   for(const x of [54,386])star(g,x,289,16,c)
+   type(g,'P I N B A L L',220,290,30,245,gold)
+  })
+ }
+ function pinball(parent,index,title,animate){
+  const c=index?'#fe7758':'#7acde0',trim=index?gold:mint,angle=.15
+  parent.name=title
+  roomPart(parent,title,0,0,0,(box,disk,add)=>{
+   // Legs splay at both ends, with rubber feet and exposed corner brackets.
+   for(const s of [-1,1])for(const end of [-1,1]){
+    const x=s*.562,z=.058+end*.895
+    box(x,.388,z,.072,.76,.079,ink,s*.084)
+    box(x,.383,z+.024,.048,.73,.052,'#90929b',s*.084)
+    box(x+s*.03,.032,z,.122,.064,.121,ink)
+   }
+   // The box top, playfield and stainless side rails share the same incline.
+   const deck=(x,y,w,h,d,col)=>add(new T.BoxGeometry(w,h,d).translate(x,y,0).rotateX(angle).translate(0,1.12,.185),col)
+   deck(0,-.186,1.18,.359,1.89,ink)
+   deck(0,-.183,1.192,.27,1.79,c)
+   deck(0,-.155,1.196,.13,1.8,navy)
+   for(const s of [-1,1]){
+    deck(.552*s,.012,.072,.043,1.878,'#d1c1aa')
+    for(const z of [-.85,.97])box(.549*s,.697,z,.101,.202,.108,'#858694')
+    add(new T.CylinderGeometry(.058,.058,.058,16).rotateZ(pi/2).translate(.608*s,.904,.787),gold)
+   }
+   box(0,.805,1.113,1.187,.39,.078,ink)
+   box(0,.81,1.156,1.11,.311,.024,c)
+   box(0,.81,1.173,.48,.293,.023,navy)
+   for(const s of [-1,1]){
+    box(.092*s,.836,1.188,.138,.133,.021,ink)
+    box(.092*s,.85,1.2,.027,.076,.012,gold)
+    disk(.092*s,.738,1.205,.025,.02,red)
+   }
+   disk(-.41,.82,1.196,.092,.052,ink);disk(-.41,.82,1.225,.065,.03,gold)
+   disk(.427,.83,1.205,.098,.065,ink);disk(.427,.83,1.287,.035,.152,cream)
+   add(new T.SphereGeometry(.074,12,8).translate(.427,.83,1.35),red)
+   box(0,1.782,-.848,1.295,1.166,.323,ink)
+   box(0,1.839,-.852,1.309,.985,.291,c)
+   box(0,1.862,-.853,1.316,.765,.253,navy)
+   for(const s of [-1,1])for(let j=0;j<6;j++)box((.31+.044*j)*s,1.327,-.68,.021,.087,.022,'#6a6879')
+   box(0,1.327,-.681,.45,.089,.028,'#151823')
+   for(let j=-2;j<=2;j++)box(.063*j,1.327,-.663,.04,.042,.015,j%2?gold:red)
+  })
+  face(parent,1.205,.914,backglass(index,title,c),0,1.856,-.677)
+  const canvas=document.createElement('canvas')
+  canvas.width=360;canvas.height=600
+  const table=globalThis.pinballGame(index,canvas)
+  table.demo(0)
+  const map=new T.CanvasTexture(canvas)
+  map.anisotropy=4
+  const mesh=face(parent,1.02,1.70,map,0,1.12,.185,-pi/2+angle)
+  const screen=parent.userData.screen={kind:'pinball',index,mesh,map,playing:false}
+  animate.push(t=>{if(parent.visible&&!screen.playing){table.demo(t);map.needsUpdate=true}})
+ }
+ // The wall prints and the marquee use the actual game sprites at poster scale.
+ function poster(art,title,c){
+  return ROOMKIT.tex(2.6,3.6,({g,W,H,rr})=>{
+   rect(g,0,0,W,H,ink);rect(g,6,6,W-12,H-12,'#734339')
+   rect(g,11,11,W-22,H-22,cream);rect(g,17,17,W-34,H-34,c)
+   g.save();g.translate(W/2,179)
+   for(let i=0;i<17;i++){
+    g.rotate(2*pi/17)
+    poly(g,[[0,0],[14,-121],[-6,-121]],'#fff1bf5c')
+   }
+   g.restore()
+   rect(g,17,17,W-34,38,ink)
+   type(g,'C A R R O L L   S T .',W/2,36,21,184,cream)
+   dot(g,W/2,180,99,ink);dot(g,W/2,180,94,cream)
+   art(g,W/2,177,1.07)
+   for(const x of [39,W-39])star(g,x,90,15,cream)
+   for(const x of [39,W-39])star(g,x,251,15,cream)
+   rect(g,17,291,W-34,88,ink)
+   if(title==='TONY PIGEON SKATE'){
+    type(g,'TONY PIGEON',W/2,316,37,220,cream)
+    type(g,'S K A T E',W/2,355,33,170,c)
+   }else type(g,title,W/2,338,52,222,cream)
+   for(let j=0;j<480;j++)rect(g,20+rr()*(W-40),20+rr()*(H-40),rr()*2,3,'#ead99d4a')
+  })
+ }
+ function bricks(width,h){
+  return ROOMKIT.tex(width,h,({g,W,H,rr})=>{
+   rect(g,0,0,W,H,'#77503a')
+   const palette=['#c38a53','#c9905c','#d49b5e','#cc965c','#d89e68','#b88053']
+   for(let j=0;j<17;j++)for(let x=-(j%2)*24;x<W;x+=48){
+    const y=18*j
+    rect(g,x+1,y+1,47,17,palette[Math.floor(rr()*palette.length)])
+    rect(g,x+1,y+1,42,1.6,'#f9d88e66')
+    rect(g,x+4+rr()*20,y+4+rr()*9,5+rr()*11,1.85,'#9c674742')
+    if(rr()<.2)rect(g,x+47,y,2,6+rr()*8,'#95613f')
+   }
+   rect(g,0,0,W,H,'#381a2960')
+   // Stepped pools of amber light under the pendants.
+   for(const f of [.2,.5,.8]){
+    const x=W*f
+    poly(g,[[x-12,26],[x+12,26],[x+162,298],[x-162,298]],'#ffce641d')
+    poly(g,[[x-6,26],[x+6,26],[x+115,285],[x-115,285]],'#ffdb7821')
+   }
+   rect(g,0,0,W,28,'#26172172');rect(g,0,0,W,9,ink)
+   rect(g,0,H-93,W,93,'#262233')
+   for(let x=0;x<W;x+=28)rect(g,x,H-82,24,73,'#37323d')
+   rect(g,0,H-96,W,6,'#1c1c21');rect(g,0,H-90,W,4,'#996140')
+   rect(g,0,H-12,W,12,'#201923')
+   for(let x=46;x<W;x+=108)dot(g,x,H-58,3,'#5a5152')
+  })
+ }
+ function chalkboard(heading,sub){
+  return ROOMKIT.tex(8,2,({g,W,H,rr})=>{
+   rect(g,0,0,W,H,'#181924');rect(g,7,7,W-14,H-14,'#80513d')
+   rect(g,16,16,W-32,H-32,'#253238')
+   for(let j=0;j<950;j++)rect(g,21+rr()*(W-49),20+rr()*(H-43),rr()*8,2,'#bbdbce1a')
+   for(const s of [-1,1]){
+    g.save();g.translate(W/2,H/2);g.scale(s,1)
+    line(g,[[234,54],[394,54],[394,-76],[235,-76]],4,cream)
+    for(let j=0;j<3;j++){
+     const x=272+39*j
+     line(g,[[x-11,-43],[x+11,-14],[x-11,14]],9,j===1?gold:mint)
+    }
+    star(g,377,76,15,gold);g.restore()
+   }
+   type(g,heading,W/2,90,103,472,cream)
+   type(g,sub,W/2,171,37,585,gold)
+  })
+ }
+ // The ceiling trusses and lamps are one solid batch, well above the walk camera.
+ function rigging(group,w,d,h){
+  roomPart(group,'Steel beams, trunk duct and arcade pendants',0,h,0,(box,disk,add)=>{
+   for(const z of [-2.71,-1.2,1.18,2.71]){
+    box(0,-.066,z,w,.14,.12,ink);box(0,-.138,z,w,.033,.235,'#392d35')
+   }
+   for(const x of [-3.64,3.64]){
+    box(x,-.125,0,.36,.26,d,'#503e3b')
+    for(let j=-2;j<=2;j++)box(x,-.125,j,.381,.285,.05,ink)
+   }
+   for(const x of [-2.6,2.6]){
+    box(x,-.188,0,.056,.053,d,ink)
+    for(const z of [-1.84,1.84]){
+     const ring=(r1,r2,y,dy,c)=>add(new T.CylinderGeometry(r1,r2,dy,16).translate(x,y,z),c)
+     ring(.014,.014,-.298,.196,ink)
+     ring(.084,.084,-.402,.11,ink)
+     ring(.075,.19,-.474,.141,'#633b32')
+     ring(.196,.196,-.549,.04,ink)
+     ring(.169,.169,-.572,.021,gold)
+     ring(.112,.112,-.596,.043,cream)
+    }
+   }
   })
  }
  ROOM_DEFS.arcade={
@@ -217,38 +375,35 @@
    const {w,d,h}=R,animate=[],machines=[]
    R.machines=machines
    R.guestCue=()=>globalThis.arcadePlay.cue(machines)
-   const floor=tex(w,d,({g,W,H})=>{
-    rect(g,0,0,W,H,'#49425b')
-    for(let i=0;i<170;i++){
-     const x=i*113%W,y=(i*119+i*i*37)%H
-     if(i%5===0)star(g,x,y,9,'#b28177')
-     else rect(g,x,y,5,3,['#72627d','#79908f','#876888'][i%3])
+   const floor=tex(w,d,({g,W,H,rr})=>{
+    rect(g,0,0,W,H,'#4b4143')
+    for(let x=0;x<W;x+=153)rect(g,x,0,2,H,'#382f33')
+    for(let y=0;y<H;y+=165)rect(g,0,y,W,2,'#382f33')
+    for(let i=0;i<3300;i++){
+     rect(g,rr()*W,rr()*H,1+rr()*5,1+rr()*2,i%2?'#e7b78026':'#201c2544')
     }
-    for(const r of [82,92]){
-     g.strokeStyle=r===82?'#b78761':'#746485';g.lineWidth=5
-     g.beginPath();g.arc(W/2,H/2,r,0,2*pi);g.stroke()
+    // Ground the machines with cast shadows and a broken patch of screen light.
+    const shadow=(x,y,angle,width,depth,c)=>{
+     g.save();g.translate(x,y);g.rotate(angle)
+     rect(g,-width/2-12,-depth/2,width+24,depth+20,'#28212acc')
+     rect(g,-width/2,-depth/2,width,depth,'#18141eaa')
+     for(let j=0;j<18;j++)rect(g,-width*.37+rr()*width*.55,depth/2+rr()*60,width*(.1+rr()*.31),1+rr()*4,c+'39')
+     g.restore()
     }
-    star(g,W/2,H/2,61,'#977069')
+    for(const [i,x] of [-1.30,0,1.30].entries())shadow(W/2+x*110,63,0,123,120,[gold,mint,red][i])
+    for(const s of [-1,1])shadow(W-117,H/2+s*84,pi/2,134,208,s>0?red:blue)
+    shadow(77,H/2,-pi/2,183,148,gold)
    })
    plane(w,d,floor,[0,0,0],0,-pi/2).material.transparent=false
-   plane(w,d,tex(w,d,({g,W,H})=>rect(g,0,0,W,H,ink)),[0,h,0],0,pi/2)
-   function wallpaper(length){
-    return tex(length,h,({g,W,H})=>{
-     rect(g,0,0,W,H,'#336064')
-     for(let x=30;x<W;x+=94){
-      star(g,x,41+x%113,8+x%12,'#59968c')
-      dot(g,x+44,104+x%74,4,'#709a8c')
-     }
-     rect(g,0,H-136,W,136,navy)
-     for(let x=0;x<W;x+=51)rect(g,x,H-117,2,117,ink)
-     for(const [y,c] of [[143,gold],[133,red],[123,cream],[9,ink]])rect(g,0,H-y,W,8,c)
-    })
-   }
-   const back=wallpaper(w),side=wallpaper(d)
+   plane(w,d,tex(w,d,({g,W,H})=>rect(g,0,0,W,H,'#662f27')),[0,h,0],0,pi/2)
+   const back=bricks(w,h),side=bricks(d,h)
    for(const sign of [-1,1]){
     plane(w,h,back,[0,h/2,sign*d/2],sign===1?pi:0)
     plane(d,h,side,[sign*w/2,h/2,0],-sign*pi/2)
    }
+   rigging(group,w,d,h)
+   plane(3.42,.866,chalkboard('ARCADE','C A R R O L L   S T R E E T'),[0,2.756,-2.974],0)
+   plane(2.79,.697,chalkboard('PINBALL','B E A T   T H E   H O U S E'),[4.078,2.85,0],-pi/2)
    R.doorMesh=plane(2.12,2.68,tex(2.12,2.68,({g,box,ink:line,W})=>{
     box(0,0,2.12,2.68,ink);box(.06,2.24,2.06,2.62,red)
     type(g,'EXIT',W/2,29,32,W*.69,cream)
@@ -258,25 +413,34 @@
      box(x+.07,.74,x+.93,.85,gold)
     }
    }),[0,1.34,2.98],pi)
-   const titles=['ROOF RUN','SWISH!','RUSH HOUR','MOON HOP']
-   for(const [i,x] of [-3.015,-1.65,0,1.65,3.015].entries()){
-    const m=new T.Group(),z=x?-2.216:-2.18
-    group.add(m);machines.push(m);m.position.set(x,0,z)
-    if(x){
-     const j=i<2?i:i-1
-     m.rotation.y=-x*.047
-     cabinet(m,j,titles[j],[mint,red,gold,blue][j],animate)
-    }else claw(m,animate)
+   function machine(x,z,yaw,front){
+    const m=new T.Group()
+    group.add(m);machines.push(m);m.position.set(x,0,z);m.rotation.y=yaw
+    m.userData.front=front
+    return m
    }
-   // A continuous toe kick prevents the shoes slipping through cabinet seams.
-   // The claw controls protrude farther into the aisle.
-   R.blocks.push([-3.79,-3,3.79,-1.32],[-.94,-1.65,.94,-1.01])
+   const prints=[-1.30,0,1.30].map((x,i)=>cabinet(machine(x,-2.38,0,.67),i,[gold,mint,red][i],animate))
+   for(const s of [-1,1]){
+    plane(.93,1.29,prints[s+1],[2.78*s,1.896,-2.982],0)
+    plane(.88,1.215,prints[s>0?0:1],[-4.075,1.935,1.91*s],pi/2)
+   }
+   plane(.98,1.356,prints[1],[-2.50,1.83,2.98],pi)
+   plane(1.48,1.11,backglass(0,'MOON HOP','#7acde0'),[2.45,1.898,2.98],pi)
+   for(const [i,z] of [-.76,.76].entries()){
+    pinball(machine(3,z,-pi/2,1.35),i,i?'LUCKY CLAW':'MOON HOP',animate)
+   }
+   claw(machine(-3.38,0,pi/2,.975),animate)
+   // No gaps between games wide enough to slip behind the controls.
+   R.blocks.push([-2.07,-3,2.07,-1.42],[1.54,-1.60,4.1,1.60],[-4.1,-1,-2.19,1])
    let last=-1
    R.cutaway=()=>{
     const time=performance.now()*.001,frame=Math.floor(time*15)
-    const eye=cam.position.z-INTERIOR.O.z
-    for(const m of machines)m.visible=eye>m.position.z+(m.userData.claw?.94:.68)
-    if(frame!==last&&eye>-2.6){last=frame;for(const draw of animate)draw(time)}
+    const x=cam.position.x-INTERIOR.O.x,z=cam.position.z-INTERIOR.O.z,overhead=cam.position.y-INTERIOR.O.y>2.5
+    for(const m of machines){
+     const a=m.rotation.y,facing=(x-m.position.x)*Math.sin(a)+(z-m.position.z)*Math.cos(a)
+     m.visible=(m.userData.screen||m.userData.claw).playing||facing>m.userData.front||overhead
+    }
+    if(frame!==last){last=frame;for(const draw of animate)draw(time)}
    }
   }
  }
