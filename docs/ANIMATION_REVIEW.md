@@ -480,3 +480,20 @@ The numbered columns use the checklist above. **P** means pass for the stated sa
 - **Playback.** Compared 10,684 frames for these six within 37,396 comparisons each for stock and saved projects. Rechecked both face crops and Coffee Cop’s waving arm on the packaged build. All 176 saved rigs, master and custom drawings, and review data matched the earlier snapshot.
 - **Interaction.** Tried all five lineup actions and spoke to Graffiti Kid in the native app. Mrs. Bloom’s checkpoint in 2.18.603 changed from the crossing instruction to directional warnings and back. Her complete crossing, reward and track follow-up still need a continuous playthrough. A fence partly obscured the shoes from the saved My scene starting angle.
 - **Remaining checks.** The simulated wire release and skip left three active routes, three colliders and zero orphan dialogue cues. The native window became unavailable before a continuous opening replay. Still check the wire pair leaving, the car and spray chase, Broccoli on the sidewalk, Ghost at the cemetery and conversations outside the sample above. The opening, shoe handoffs, flowers, coin toss and track routines retain their scene-specific drawings.
+
+## First Run review · 2.18.605
+
+**Broccoli · Ink and Graffiti Kid · Cast revision** are the first pair to review in motion. In Rig Review, start with Run at 1× in Right, then ¾ R. Compare three strides with Mountain Guy. Pause on frames 6 and 12, then advance to the landings on 7 and 1. Watch the trailing heel, the spray can grip and the way Broccoli’s head follows the body.
+
+The two steps look uneven in the saved rigs. At default stride, the horizontal separation between the ankle pivots changes as follows, in units on the 480-wide drawing.
+
+| Character | View | Frame 6 | Frame 12 |
+| --- | --- | ---: | ---: |
+| Graffiti Kid | ¾ R | 86.5 | 4.8 |
+| Graffiti Kid | Right | 83.2 | 32.8 |
+| Broccoli | ¾ R | 79.4 | 21.1 |
+| Broccoli | Right | 82.4 | 59.7 |
+
+Graffiti Kid’s sneakers almost merge in ¾ R on frame 12. The same overlap appears in ¾ L on frame 6. His ¾ R stance places the ankles 45.6 units apart when stride is set to zero in a test copy. The run adds about 41 units on one step and subtracts them on the other. Both characters also straighten the legs in flight. For the first motion pass, try a stronger heel tuck and account for the stance when swinging the legs. Preserve Broccoli’s approved placements (F777) and both versions of Graffiti Kid (F786).
+
+The check used a read-only copy of the standalone rigs. Parts and Rig Review agreed at all 12 frames and the loop boundary in eight directions for both characters. Packaged Playtest drawing commands matched 2.18.604 for the 192 Run frames. These observations come from rendered frames. Normal-speed playback and the artistic decision remain open. No rig, motion setting or vote changed.
