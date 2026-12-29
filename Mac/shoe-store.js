@@ -143,7 +143,7 @@ const STORY=(()=>{
       e.stopImmediatePropagation();
       if(e.key==='Escape'||(active==='memory'&&['Enter',' '].includes(e.key))){e.preventDefault();dismiss()}
       else if(e.key==='Tab'){
-        const list=overlay.querySelectorAll('button:not(:disabled):not([hidden])');
+        const list=overlay.querySelectorAll('button:not(:disabled):not([hidden]),select:not(:disabled):not([hidden])');
         if(!list.length){e.preventDefault();return}
         if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list[list.length-1].focus()}
         else if(!e.shiftKey&&document.activeElement===list[list.length-1]){e.preventDefault();list[0].focus()}
@@ -198,10 +198,12 @@ const STORY=(()=>{
     }
   }
 
-  function header(title){
+  function header(title,filter){
     const head=el('header','soleShopHead'),balance=el('b','soleBalance');
     balance.setAttribute('aria-live','polite');
-    head.append(el('h2','',title),balance);content.append(head);
+    head.append(el('h2','',title));
+    if(filter)head.append(filter);
+    head.append(balance);content.append(head);
     const update=()=>{balance.textContent='$'+P2.coins};
     update();return update
   }
@@ -210,7 +212,16 @@ const STORY=(()=>{
   // ownership at checkout so even a double click only spends coins once.
   function showRack(id){
     present('rack','Designer laces');
-    const balance=header('Designer laces · '+laces.styles.length);
+    const filter=el('select','soleCollection');
+    filter.setAttribute('aria-label','Lace collection');
+    const groups={All:laces.styles,...laces.collections};
+    for(const [group,styles] of Object.entries(groups)){
+      const option=el('option','',group+' · '+styles.length);
+      option.value=group;filter.append(option);
+    }
+    const mine=el('option','','Owned');mine.value='Owned';filter.append(mine);
+    filter.value='All';
+    const balance=header('Designer laces',filter);
     const shelf=el('div','soleShelf'),list=el('div','soleChoices'),fitting=el('div','soleFitting');
     const art=el('div','soleTryOn'),name=el('h3'),buy=el('button','soleBuy');
     const original={id:'',name:'Original laces',price:0};
@@ -238,6 +249,15 @@ const STORY=(()=>{
       b.onclick=()=>select(s);
       list.append(b);buttons.push([s,b,tag]);
     }
+    filter.onchange=()=>{
+      // Recheck ownership each time so a purchase appears here immediately.
+      const group=filter.value;
+      const ids=new Set((groups[group]||[]).map(s=>s.id));
+      const visible=buttons.filter(([s])=>group==='All'||(group==='Owned'?owned(s):ids.has(s.id)));
+      list.replaceChildren(...visible.map(([,b])=>b));
+      list.scrollTop=0;
+      select(visible[0][0]);
+    };
     buy.onclick=()=>{
       if(active!=='rack'||current(selected))return;
       if(owned(selected))laces.equip(selected.id);

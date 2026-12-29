@@ -1,11 +1,17 @@
 // Try the same designs sold at Foot Rocker without opening a gameplay save.
 const laceShop=(()=>{
- const {styles,band,swatch,dye}=globalThis.DESIGNER_LACES
+ const {styles,collections,band,swatch,dye}=globalThis.DESIGNER_LACES
  const section=document.querySelector('section'),footer=document.querySelector('footer')
  const storageKey='scribble.laces.preview.v1'
  let saved
  try{saved=localStorage.getItem(storageKey)}catch{}
- const rack=[...styles.slice(6),...styles.slice(0,6)]
+ const filters=document.getElementById('laceCollections')
+ const classicIds=new Set(collections.Classics.map(s=>s.id))
+ const latest=styles.filter(s=>!classicIds.has(s.id))
+ const rack=[...latest,...collections.Classics]
+ const groups={All:rack,New:latest,...collections}
+ const cards=new Map()
+ let group='All'
  let selected=rack.find(s=>s.id===saved)||rack[0]
  let active=false,frames,shoes,mode=0,paused=false,clock=0,last,raf
  const preview=document.createElement('article'),grid=document.createElement('div')
@@ -26,13 +32,27 @@ const laceShop=(()=>{
    artwork.setAttribute('aria-hidden','true')
    price.textContent='$'+style.price
    card.append(artwork,style.name,price)
-   card.onclick=()=>{
-    selected=style
-    try{localStorage.setItem(storageKey,style.id)}catch{}
-    choose()
-   }
-   grid.append(card)
+   card.onclick=()=>choose(style)
+   cards.set(style.id,card)
   }
+  for(const [name,styles] of Object.entries(groups)){
+   const button=document.createElement('button')
+   button.textContent=name+' '+styles.length
+   button.onclick=()=>showGroup(name)
+   filters.append(button)
+  }
+ }
+ function showGroup(name){
+  group=name
+  const visible=groups[name]
+  const current=visible.find(s=>s.id===selected.id)||visible[0]
+  for(const [i,key] of Object.keys(groups).entries())filters.children[i].setAttribute('aria-pressed',key===name)
+  grid.replaceChildren(...visible.map(s=>cards.get(s.id)))
+  choose(current)
+  // Scroll only the rack, so returning to a favorite never moves the page.
+  const card=cards.get(current.id)
+  grid.scrollTop=Math.max(0,card.offsetTop-(grid.clientHeight-card.offsetHeight)/2)
+  footer.textContent=visible.length+' lace designs · Your choice here stays in the preview.'
  }
  function detail(){
   const g=thread
@@ -46,9 +66,13 @@ const laceShop=(()=>{
   g.lineWidth=4;g.strokeStyle='#fff7df';g.stroke(new Path2D('M15 23L62 20M658 20L705 23'))
   g.restore()
  }
- function choose(){
+ function choose(style){
+  if(style.id!==selected.id){
+   try{localStorage.setItem(storageKey,style.id)}catch{}
+  }
+  selected=style
   title.textContent=selected.name+' · $'+selected.price
-  for(const [i,card] of Array.from(grid.children).entries())card.setAttribute('aria-pressed',rack[i]===selected)
+  for(const [id,card] of cards)card.setAttribute('aria-pressed',id===selected.id)
   detail()
   // Draw only the frames we need and release the previous colorway.
   shoes={}
@@ -79,17 +103,17 @@ const laceShop=(()=>{
  pause.onclick=()=>{paused=!paused;update()}
  return {
   show(){
-   if(!grid.children.length)makeRack()
+   if(!cards.size)makeRack()
+   filters.hidden=false
    active=true
    section.classList.add('laceFitting');section.replaceChildren(preview,grid)
-   footer.textContent=rack.length+' lace designs · Your choice here stays in the preview.'
-   choose()
+   showGroup(group)
    fittingArt.load().then(raw=>{frames=raw;paint()}).catch(()=>{
     if(active)footer.textContent='Could not load the high-top artwork.'
    })
   },
   hide(){
-   active=false;cancelAnimationFrame(raf);section.classList.remove('laceFitting')
+   active=false;filters.hidden=true;cancelAnimationFrame(raf);section.classList.remove('laceFitting')
   }
  }
 })()

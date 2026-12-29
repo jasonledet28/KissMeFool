@@ -145,6 +145,14 @@ window.castArt=(()=>{
   }
   visit(root,base,{fill:'black',stroke:'none','stroke-width':'1'})
   if(!shapes.length)throw Error('No visible artwork')
+  // Older installations keep local SVGs. Drop only the two old stock
+  // paths from the loaded heel so the thumbnail and animation agree.
+  if(name==='Shoes/Rear-heel-up'){
+   const [,,sole,grooves]=shapes
+   if(sole?.d==='M-17 -10Q0 -15 17 -10L17 -2H-17Z'&&sole.fill==='#dfaa62'&&sole.width===2.4&&
+      grooves?.d==='M-13 -4l6 -4 M-3 -4l6 -4 M7 -4l6 -4'&&grooves.fill==='none'&&grooves.width===1.45&&
+      [sole,grooves].every(s=>s.stroke==='#241d17'&&s.matrix.join()==='1,0,0,1,0,0'))shapes.splice(2,2)
+  }
   if(cropped)alignOutline(shapes,name,anchor,v)
   return shapes
  }
@@ -173,10 +181,7 @@ window.castArt=(()=>{
   const tint=c=>c.toLowerCase()==='#241d17'?ink:c.toLowerCase()==='#fff9ea'?paper:c
   rows.forEach(({matrix,path,fill,stroke,width,rule},i)=>{
    g.save()
-   if(id===5){
-    if(i===1)g.translate(0,8*(1-lift))
-    if(i>=2){g.translate(0,-2);g.scale(1,lift);g.translate(0,2)}
-   }
+   if(id===5&&i===1)g.translate(0,8*(1-lift))
    g.transform(...matrix)
    if(fill!=='none'){g.fillStyle=tint(fill);g.fill(path,rule)}
    if(width){

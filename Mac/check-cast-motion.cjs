@@ -256,11 +256,59 @@ function closeToFloor(m,rest,foot,label){
      if(frame===0)assert(angle < -8,label+' heel strike')
      if(frame===3||frame===6)assert(Math.abs(angle)<1,label+' down and pass')
      if(frame===9||frame===12)assert(angle>10,label+' toe push')
-    }else if(dir===4&&frame<=12&&frame%3===0){
+    }else if(dir>=3&&dir<=5){
      const strokes=[]
      api.flightDrawing(m,foot,api.stock[foot.k],api.frameDrawing(foot,api.stock[foot.k],t),(_,d)=>strokes.push(d))
-     assert.equal(strokes.length,frame>=9?4:0,label+' rear tread at '+frame)
+     assert.equal(strokes.length,0,label+' rear tread at '+frame)
+     assert(!m.treads?.has(foot))
+     if(dir===4){
+      const outward=Math.sign(leg.x-240)*(line[2]-(line[0]+line[4])/2)
+      assert(outward>=-.001&&outward<3.5,label+' Back Walk knee '+outward)
+      if(frame===6||frame===18)assert(outward>0,label+' missing outward bend')
+     }
     }
+   }
+  }
+ }
+}
+
+// F807–810. Read the leading arm at contact and test each real shoe
+// against its unrotated floor line, including both airborne frames.
+{
+ const part='Broccoli · Ink',views=S.cast[part],walk=poseLayers(views.front,'Walk')
+ for(const [t,lead,trail] of [[0,'right','left'],[.5,'left','right']]){
+  const motion={part,dir:0,act:'Walk'},m=api.frame(walk,motion,t,S)
+  const joint=id=>{
+   const l=walk.find(l=>l.id===id)
+   return m.get(l).translate(l.x,l.y)
+  }
+  assert(joint('forearm_'+lead).f<joint('forearm_'+trail).f-2,'Front Walk elbow lead')
+  assert(joint('hand_'+lead).f<joint('hand_'+trail).f-5,'Front Walk wrist lead')
+  assert.equal(m.sequence.at(-1).id,'hand_'+lead)
+  const sorted=walk.map((l,i)=>({...l,order:{Walk:i}}))
+  assert(!api.frame(sorted,motion,t,S).sequence,'Respect explicit Walk layer order')
+ }
+ for(const [dir,key] of rigViewKeys.entries()){
+  const ls=poseLayers(views[key],'Run'),motion={part,dir,act:'Run'}
+  const rest=api.frame(ls,motion,null,S)
+  for(let frame=0;frame<12;frame++){
+   const m=api.frame(ls,motion,frame/12,S)
+   for(const foot of ls.filter(l=>l.kind==='foot')){
+    const beat=(frame+(foot.id==='shoe_left'?0:6))%12,label=key+' Run '+foot.id+' '+frame
+    if(frame%6===5)assert(bottom(m,foot)<bottom(rest,foot)-3,label+' missing flight')
+    if(dir>=3&&dir<=5)assert(!m.treads?.has(foot),label+' rear tread')
+    if(dir===4){
+     const leg=ls.find(l=>l.id===foot.parent),line=coords(m.paths.get(leg).line)
+     const outward=Math.sign(leg.x-240)*(line[2]-(line[0]+line[4])/2)
+     assert(outward>=-.001&&outward<6,label+' knee '+outward)
+    }
+    if(dir!==2&&dir!==6)continue
+    const q=m.get(foot),angle=Math.atan2(q.b,q.a)*180/Math.PI*(dir===2?1:-1)
+    if(beat<=4)closeToFloor(m,rest,foot,label)
+    if(beat===0)assert(angle < -10,label+' heel strike')
+    if(beat===1||beat===2)assert(Math.abs(angle)<1,label+' flat support')
+    if(beat===4)assert(angle>20,label+' toe push')
+    if(beat===6)assert(angle>35,label+' folded ankle')
    }
   }
  }

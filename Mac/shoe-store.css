@@ -9,7 +9,7 @@ body.soleViewing .previewDock,body.soleViewing .previewTool{display:none!importa
  color:var(--ink);font-weight:800;user-select:none;outline:0
 }
 .soleOverlay .soleClose{z-index:1}
-.soleOverlay button:focus-visible,.solePrompt:focus-visible{outline:4px solid #72c8ff;outline-offset:2px}
+.soleOverlay button:focus-visible,.soleCollection:focus-visible,.solePrompt:focus-visible{outline:4px solid #72c8ff;outline-offset:2px}
 .soleOverlay[data-type=memory]{padding:0;background:transparent;cursor:pointer}
 .soleOverlay[data-type=memory] .soleContent{position:absolute;inset:0}
 #mapBox.soleReceiving:not(.big){z-index:51!important}
@@ -37,6 +37,11 @@ body.soleViewing .previewDock,body.soleViewing .previewTool{display:none!importa
 .soleShopHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
 .soleShopHead h2,.soleFitting h3{margin:0;font-weight:1000;line-height:1.1}
 .soleShopHead h2{font-size:clamp(21px,4.2vmin,38px);letter-spacing:-.04em}
+.soleCollection{
+ margin-left:auto;max-width:100%;min-height:44px;padding:.3em .65em;border:2.5px solid var(--ink);
+ border-radius:12px;background:#fffdf6;color:var(--green);font:900 16px/1.12 Nunito,ui-rounded,sans-serif;
+ cursor:pointer;touch-action:manipulation
+}
 .soleBalance{background:var(--gold);border:2.5px solid var(--ink);border-radius:22px;padding:.16em .7em;font-weight:1000}
 .soleShelf,.soleSocks{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
 .soleShelf *,.soleSocks *{touch-action:pan-y}
@@ -77,6 +82,10 @@ body.soleViewing .previewDock,body.soleViewing .previewTool{display:none!importa
  .soleLace canvas{height:clamp(30px,11vh,60px)}
  .soleTryOn{width:min(100%,42vh)}
  .soleFitting{gap:5px}
+}
+@media (max-width:640px){
+ .soleOverlay[data-type=rack] .soleShopHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .soleCollection{grid-column:1/-1;grid-row:2;width:100%}
 }
 @media (max-width:640px) and (orientation:portrait){
  .soleOverlay{padding-bottom:calc(var(--ui-bottom) + var(--close-size) + 10px)}

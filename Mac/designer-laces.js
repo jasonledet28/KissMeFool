@@ -2,33 +2,120 @@
 // from Mrs. Bloom's reward so taking Lucky off restores the previous look.
 globalThis.DESIGNER_LACES=(()=>{
   const ink='#261e19',cream='#fff7df';
-  const styles=[
-    {id:'picnic',name:'Picnic Checks',price:3,colors:['#ef372c',cream,'#ffbc25']},
-    {id:'voltage',name:'Blue Bolts',price:5,colors:['#1750da','#ffde2e','#7cdeff']},
-    {id:'daisy',name:'Sunny Daisies',price:6,colors:['#13846c',cream,'#ffc01b']},
-    {id:'slices',name:'Melon Slice',price:7,colors:['#ff586d','#b9f363','#126453']},
-    {id:'crosswalk',name:'Taxi Stripe',price:8,colors:['#ffbe16',ink,cream]},
-    {id:'orbit',name:'After Midnight',price:10,colors:['#652bb1','#ff97d3','#57e5ed']},
-    // Foot Rocker's front six keep their display order and saved IDs.
-    {id:'splatter',name:'Wet Paint',price:6,colors:['#102855','#ff5b70','#7ff0bf']},
-    {id:'scoop',name:'Two Scoops',price:5,colors:['#36b5be','#ff93af','#ffc249']},
-    {id:'tabby',name:'Stoop Cat',price:7,colors:['#f6af49',ink,'#b54c31']},
-    {id:'hearts',name:'Crush',price:4,colors:['#f9a4b5','#cf1739',cream]},
-    {id:'ghosts',name:'Night Shift',price:9,colors:['#483883',cream,'#66e5c6']},
-    {id:'split',name:'Half Pipe',price:6,colors:['#ed492c','#284abe','#ffcd43']},
-    {id:'blossom',name:'Cherry Walk',price:8,colors:['#0c4750','#ffb5bf','#f95469']},
-    {id:'smiles',name:'Good Morning',price:10,colors:['#2164c5','#ffd044',ink]},
-    {id:'braid',name:'Dock Rope',price:5,colors:['#237c70','#b4ecc3','#ffc64d']},
-    {id:'sprinkles',name:'Cake Crumbs',price:3,colors:['#743b40','#ffb0cb','#71ded6']},
-    {id:'rim',name:'Swish',price:8,colors:['#642953','#ff8634',cream]},
-    {id:'strata',name:'Color Run',price:7,colors:['#7446aa','#ef526a','#ffcd43']},
-    {id:'star',name:'Bodega Gold',price:9,colors:[ink,'#ffc249',cream]},
-    {id:'cherry',name:'Double Dip',price:6,colors:['#f8e6b6','#e02a42','#128060']},
-    {id:'rails',name:'Express',price:4,colors:['#184c9a','#82d5ff',cream]},
-    {id:'poppy',name:'Dot Dash',price:3,colors:['#db3831',cream,'#132e59']},
-    {id:'skyline',name:'Last Train',price:8,colors:['#d7654a','#182f43','#ffcd53']},
-    {id:'waves',name:'Rockaway',price:7,colors:['#13b7ae','#063869',cream]}
-  ];
+  // Preserve the original IDs and first six displays in Foot Rocker.
+  const collections={
+    Classics:[
+      {id:'picnic',name:'Picnic Checks',price:3,colors:['#ef372c',cream,'#ffbc25']},
+      {id:'voltage',name:'Blue Bolts',price:5,colors:['#1750da','#ffde2e','#7cdeff']},
+      {id:'daisy',name:'Sunny Daisies',price:6,colors:['#13846c',cream,'#ffc01b']},
+      {id:'slices',name:'Melon Slice',price:7,colors:['#ff586d','#b9f363','#126453']},
+      {id:'crosswalk',name:'Taxi Stripe',price:8,colors:['#ffbe16',ink,cream]},
+      {id:'orbit',name:'After Midnight',price:10,colors:['#652bb1','#ff97d3','#57e5ed']},
+      {id:'splatter',name:'Wet Paint',price:6,colors:['#102855','#ff5b70','#7ff0bf']},
+      {id:'scoop',name:'Two Scoops',price:5,colors:['#36b5be','#ff93af','#ffc249']},
+      {id:'tabby',name:'Stoop Cat',price:7,colors:['#f6af49',ink,'#b54c31']},
+      {id:'hearts',name:'Crush',price:4,colors:['#f9a4b5','#cf1739',cream]},
+      {id:'ghosts',name:'Night Shift',price:9,colors:['#483883',cream,'#66e5c6']},
+      {id:'split',name:'Half Pipe',price:6,colors:['#ed492c','#284abe','#ffcd43']},
+      {id:'blossom',name:'Cherry Walk',price:8,colors:['#0c4750','#ffb5bf','#f95469']},
+      {id:'smiles',name:'Good Morning',price:10,colors:['#2164c5','#ffd044',ink]},
+      {id:'braid',name:'Dock Rope',price:5,colors:['#237c70','#b4ecc3','#ffc64d']},
+      {id:'sprinkles',name:'Cake Crumbs',price:3,colors:['#743b40','#ffb0cb','#71ded6']},
+      {id:'rim',name:'Swish',price:8,colors:['#642953','#ff8634',cream]},
+      {id:'strata',name:'Color Run',price:7,colors:['#7446aa','#ef526a','#ffcd43']},
+      {id:'star',name:'Bodega Gold',price:9,colors:[ink,'#ffc249',cream]},
+      {id:'cherry',name:'Double Dip',price:6,colors:['#f8e6b6','#e02a42','#128060']},
+      {id:'rails',name:'Express',price:4,colors:['#184c9a','#82d5ff',cream]},
+      {id:'poppy',name:'Dot Dash',price:3,colors:['#db3831',cream,'#132e59']},
+      {id:'skyline',name:'Last Train',price:8,colors:['#d7654a','#182f43','#ffcd53']},
+      {id:'waves',name:'Rockaway',price:7,colors:['#13b7ae','#063869',cream]}
+    ],
+    'City & Play':[
+      {id:'citystoop',name:'Brownstone',price:7,colors:['#562744','#f58755','#ffdd75']},
+      {id:'citybridge',name:'East River',price:9,colors:['#16488e','#fff0c4','#5df2de']},
+      {id:'cityhydrant',name:'Open Hydrant',price:5,colors:['#74dcf2','#dc2840','#97203b']},
+      {id:'citybike',name:'Bike Lane',price:7,colors:['#127961',cream,'#ffcf35']},
+      {id:'citybus',name:'Field Trip',price:4,colors:['#453584','#ffbf25','#91e8ed']},
+      {id:'cityboombox',name:'Block Party',price:8,colors:['#f14369',ink,'#5ae5da']},
+      {id:'cityvinyl',name:'Side B',price:6,colors:['#ba99f6',ink,'#ff604b']},
+      {id:'cityjam',name:'Offbeat',price:3,colors:['#112b4f','#ff7796','#ffd230']},
+      {id:'citytank',name:'Roof Deck',price:8,colors:['#ec7741','#382441','#ffd490']},
+      {id:'citylamp',name:'Porch Light',price:5,colors:['#244356','#ffcd39','#77dec1']},
+      {id:'playtennis',name:'Love All',price:6,colors:['#4262bd','#d3f738',cream]},
+      {id:'playball',name:'Sandlot',price:5,colors:['#193b61',cream,'#df3925']},
+      {id:'playfootball',name:'Touchdown',price:7,colors:['#87e1a4','#9e372a',cream]},
+      {id:'playpins',name:'Spare Pair',price:6,colors:['#365493',cream,'#ff4940']},
+      {id:'playpaddle',name:'Ping Pong',price:4,colors:['#025a68','#ff5a46','#ffbf60']},
+      {id:'playskate',name:'Roll Call',price:9,colors:['#fc9abe','#433388','#ee512a']},
+      {id:'playarcade',name:'Extra Life',price:10,colors:['#512673','#50e8eb','#ff5277']},
+      {id:'playrook',name:'Castle Club',price:8,colors:['#224232','#f8ecc7','#fcab47']},
+      {id:'playpuzzle',name:'Last Piece',price:4,colors:['#8a1959','#ffbb30','#5af3d2']},
+    ],
+    'Snacks & Pets':[
+      {id:'foodpizza',name:'Corner Slice',price:3,colors:['#127040','#ffdf50','#ec3220']},
+      {id:'foodegg',name:'Over Easy',price:4,colors:['#2662c4',cream,'#ffaf04']},
+      {id:'foodpretzel',name:'Salt Twist',price:5,colors:['#762646','#ffac26',cream]},
+      {id:'foodbanana',name:'Banana Peel',price:4,colors:['#6629a6','#ffdd29','#fd9223']},
+      {id:'foodmaki',name:'Maki Roll',price:8,colors:['#ff5948',cream,'#7bd12b']},
+      {id:'foodfries',name:'Small Fry',price:5,colors:['#6addec','#e32b34','#ffcf20']},
+      {id:'foodberry',name:'Berry Patch',price:6,colors:['#a5f8ce','#e91c46','#006341']},
+      {id:'foodcandy',name:'Taffy',price:3,colors:['#fff292','#9932bd','#ff4580']},
+      {id:'foodpepper',name:'Hot Stuff',price:7,colors:['#ffb619','#db152a','#00593d']},
+      {id:'fooddonut',name:'Pink Glaze',price:6,colors:['#034d69','#ff80bc','#f49c40']},
+      {id:'wildpaw',name:'Paw Prints',price:4,colors:['#ff8aad',ink,cream]},
+      {id:'wildbones',name:'Fish Bones',price:6,colors:['#172f4e',cream,'#4debe1']},
+      {id:'wildmonarch',name:'Monarch',price:9,colors:['#9693fc','#ff7f11',cream]},
+      {id:'wildturtle',name:'Slow Lane',price:7,colors:['#3fc9dc','#025735','#a4e72e']},
+      {id:'wildzebra',name:'Zebra Rush',price:8,colors:[ink,cream,'#0adacf']},
+      {id:'wildbee',name:'Honey Run',price:7,colors:['#148572','#ffcb1d',cream]},
+      {id:'wildfox',name:'Red Fox',price:9,colors:['#30357e','#ff6522',cream]},
+      {id:'wildocto',name:'Eight Arms',price:10,colors:['#361950','#f66986','#ffcf46']},
+      {id:'wildpanda',name:'Bamboo',price:8,colors:['#abd842',cream,ink]},
+    ],
+    'Outdoors':[
+      {id:'sunsup',name:'Sunrise Ferry',price:6,colors:['#65326e','#ffbf2e','#ff7061']},
+      {id:'waxing',name:'Moonwalk',price:8,colors:['#25224e','#feeba0','#93abff']},
+      {id:'saturn',name:'Planet Head',price:9,colors:['#182745','#ff685d','#ffdc73']},
+      {id:'meteor',name:'Make a Wish',price:8,colors:['#2a4ca4','#fdc725','#67e6dc']},
+      {id:'saucer',name:'Take Me Up',price:10,colors:['#39205e','#8ff4a3','#ff8bcc']},
+      {id:'shower',name:'Rain Check',price:5,colors:['#17557b',cream,'#53daf3']},
+      {id:'sunbow',name:'Double Rainbow',price:7,colors:['#6237a0','#ff7073','#ffcb32']},
+      {id:'frost',name:'Snow Day',price:4,colors:['#3a71ae',cream,'#94edee']},
+      {id:'caldera',name:'Hot Lava',price:6,colors:['#1a3d47','#ff5739','#ffbe29']},
+      {id:'peak',name:'Summit Club',price:7,colors:['#f39062','#285965',cream]},
+      {id:'spruce',name:'Upstate',price:5,colors:['#0b473f','#9ddc94','#ffb931']},
+      {id:'prickly',name:'No Hugs',price:7,colors:['#ffb54b','#096655','#ed4150']},
+      {id:'maple',name:'Leaf Pile',price:5,colors:['#712638','#f58737','#ffd458']},
+      {id:'toadstool',name:'Fairy Ring',price:8,colors:['#165b54','#fb656d',cream]},
+      {id:'tulip',name:'Spring Break',price:5,colors:['#ffefc2','#ed3159','#007454']},
+      {id:'bonfire',name:'Campfire',price:6,colors:['#422843','#ff6041','#ffdb4f']},
+      {id:'bearing',name:'True North',price:7,colors:['#105a76','#ff5845',cream]},
+      {id:'skiff',name:'Red Hook',price:6,colors:['#197694',cream,'#ffae39']},
+      {id:'scallop',name:'Shell Island',price:5,colors:['#914963','#ffbabe','#ffdf89']},
+    ],
+    'Patterns':[
+      {id:'weaveargyle',name:'Ace Argyle',price:5,colors:['#112d70','#f72f49',cream]},
+      {id:'weavehound',name:'Houndstooth',price:7,colors:['#cefd34',ink,'#ff4e87']},
+      {id:'weavecube',name:'Box Shift',price:8,colors:['#352370','#28d5d2','#ffe058']},
+      {id:'weavekey',name:'Greek Key',price:6,colors:['#005cb8',cream,'#f89033']},
+      {id:'weavebasket',name:'Basket Case',price:5,colors:['#48173d','#fc609b','#ffbd3d']},
+      {id:'weaverings',name:'Spin Cycle',price:8,colors:['#fc347f',ink,cream]},
+      {id:'weavefan',name:'Sea Fan',price:6,colors:['#04374d','#27d5ad','#c3fbeb']},
+      {id:'weavezig',name:'Sharp Turn',price:4,colors:['#5f21c8','#ebfa21','#ff8751']},
+      {id:'weavechips',name:'Terrazzo',price:7,colors:['#f0c2ad','#14324b','#dc3923']},
+      {id:'weavemoire',name:'Mirage',price:9,colors:['#131138','#9c6cff','#8efdfb']},
+      {id:'weavelattice',name:'Fishnet',price:4,colors:['#bf145b','#ffa64a',cream]},
+      {id:'weavequilt',name:'Cut Cloth',price:6,colors:['#155d50','#d2ee86','#ff8451']},
+      {id:'weavespin',name:'Pinwheel',price:9,colors:['#3c1779','#ff5668','#40e7ed']},
+      {id:'weavecable',name:'Cable Knit',price:8,colors:['#902b13','#ffb858',cream]},
+      {id:'weavebrick',name:'Brick Bond',price:3,colors:['#381633','#e3472e','#ff805e']},
+      {id:'weavelinks',name:'Gold Chain',price:10,colors:['#162330','#ffb30b','#fff397']},
+      {id:'weaveturn',name:'Roundabout',price:6,colors:['#174d97','#95e4fb','#fd96b3']},
+      {id:'weavecode',name:'Scan Line',price:5,colors:['#0f5548','#7dfd45','#ffc9b5']},
+      {id:'weavesteps',name:'High Step',price:7,colors:['#791854','#ff8849','#ffd353']},
+    ],
+  };
+  const styles=Object.values(collections).flat();
   const find=id=>styles.find(s=>s.id===id);
   const key='shoes.designer',saved=typeof MH==='undefined'?null:MH.load(key,null);
   const pairs=new Set(Array.isArray(saved?.owned)?saved.owned.filter(find):[]);
@@ -66,7 +153,7 @@ globalThis.DESIGNER_LACES=(()=>{
   }
   // A 24-unit repeat, centred on the thread. The same marks are used on
   // the shop skein, on the shoe and on the stretched basketball cord.
-  function motif(g,{id,colors:[,print,tip]}){
+  function motif(g,{id,colors:[base,print,tip]}){
     g.fillStyle=print;
     switch(id){
       case 'picnic':
@@ -145,6 +232,266 @@ globalThis.DESIGNER_LACES=(()=>{
       case 'waves':
         mark(g,'M-12 1Q-6 8 0 1T12 1V12H-12Z',print);
         mark(g,'M-12 1Q-6 8 0 1T12 1',null,tip,2.8);dot(g,-4,-6,3.7,'#ffda45');break;
+      case 'citystoop':
+        mark(g,'M-10 7V-9H10V7H3V-1H-3V7Z M-5 6H5V8H-5Z M-8 9H8V11H-8Z',print);
+        mark(g,'M-8 -7H-5V-3H-8Z M-2 -7H2V-3H-2Z M5 -7H8V-3H5Z M-8 0H-5V4H-8Z M5 0H8V4H5Z',tip);
+        mark(g,'M-11 -10H11',null,cream,2);break;
+      case 'citybridge':
+        mark(g,'M-12 2Q-8 1 -6 -8Q0 6 6 -8Q8 1 12 2M-12 4H12',null,print,2);
+        mark(g,'M-6 6V-9M6 6V-9',null,print,3);
+        mark(g,'M-12 9Q-9 6 -6 9T0 9T6 9T12 9',null,tip,2.5);break;
+      case 'cityhydrant':
+        mark(g,'M-6 -5Q-5 -11 0 -11Q5 -11 6 -5V8H9V11H-9V8H-6V4H-10V-2H-6ZM6 -2H10V4H6Z',print);
+        mark(g,'M-7 -5H7M-6 7H6',null,tip,2.2);dot(g,0,1,3.3,tip);dot(g,0,1,1.6,cream);break;
+      case 'citybike':
+        for(const x of [-6,6]){g.beginPath();g.arc(x,4,4.4,0,Math.PI*2);g.lineWidth=2;g.strokeStyle=print;g.stroke()}
+        mark(g,'M-6 4L-3 -3H4L0 4L-4 -6H-6M6 4L3 -8H7',null,tip,2.3);break;
+      case 'citybus':
+        mark(g,'M-11 5V-5Q-11 -8 -8 -8H5L6 -2H9Q11 -2 11 1V5Z',print);
+        mark(g,'M-9 -6H4V-1H-9Z',ink);mark(g,'M-8 -5H-6V-2H-8ZM-4 -5H-2V-2H-4ZM0 -5H3V-2H0Z',tip);
+        dot(g,-6,5,3.5,ink);dot(g,6,5,3.5,ink);dot(g,9,1,1.4,cream);break;
+      case 'cityboombox':
+        mark(g,'M-6 -5V-10H6V-5',null,print,2.5);g.fillRect(-11,-6,22,15);
+        mark(g,'M-5 -4H5V-2H-5Z',cream);
+        for(const x of [-5.5,5.5]){dot(g,x,3,4,tip);dot(g,x,3,1.7,ink)}break;
+      case 'cityvinyl':
+        dot(g,0,0,10.8,print);dot(g,0,0,5,tip);dot(g,0,0,1.5,cream);
+        mark(g,'M-8 -1Q-7 -6 -3 -7M8 1Q7 6 3 7',null,cream,1.8);break;
+      case 'cityjam':
+        mark(g,'M-5 6V-6L8 -10V3H5V-5L-2 -3V6Z',print);
+        dot(g,-6,6,4.3,tip);dot(g,4,3,4.3,tip);break;
+      case 'citytank':
+        mark(g,'M-10 -5L0 -11L10 -5ZM-7 -4H7V5H-7Z',print);
+        mark(g,'M-6 4L-7 10M6 4L7 10M-5 5L4 10M5 5L-4 10',null,print,2.4);
+        mark(g,'M-7 -1H7M-7 3H7',null,tip,1.6);break;
+      case 'citylamp':
+        mark(g,'M-7 -6L0 -11L7 -6L5 3H-5Z M-2 4H2V8H5V11H-5V8H-2Z',tip);
+        mark(g,'M-5 -5H5L3 1H-3Z',print);dot(g,0,-2,2,cream);
+        mark(g,'M-10 -6L-11 -7M-9 0L-11 1M10 -6L11 -7M9 0L11 1',null,print,2);break;
+      case 'playtennis':
+        dot(g,0,0,10.8,print);mark(g,'M-10 -2Q0 0 2 -10M-2 10Q0 0 10 2',null,tip,2.9);break;
+      case 'playball':
+        dot(g,0,0,10.7,print);
+        mark(g,'M-7 -7Q-1 0 -7 7M7 -7Q1 0 7 7M-7 -2L-3 -4M-7 2L-3 4M7 -2L3 -4M7 2L3 4',null,tip,1.8);break;
+      case 'playfootball':
+        mark(g,'M-10 8Q-10 -8 10 -8Q10 8 -10 8Z',print);
+        mark(g,'M-5 3L5 -3M-4 0L-2 4M-1 -2L1 2M2 -4L4 0',null,tip,1.8);break;
+      case 'playpins':
+        mark(g,'M-9 9C-13 2 -6 0 -9 -6C-11 -13 0 -13 -2 -6C-5 0 2 2 -2 9Z',print);
+        mark(g,'M-8 -3H-3M-8 0H-3',null,tip,1.8);
+        dot(g,5,4,6.4,tip);dot(g,4,1,1.2,ink);dot(g,7,2,1.2,ink);dot(g,4,4.5,1.2,ink);break;
+      case 'playpaddle':
+        mark(g,'M-9 10L0 0',null,tip,5);dot(g,3,-3,8.2,print);dot(g,-8,-7,3.6,cream);
+        mark(g,'M-5 -1L1 5',null,ink,2);break;
+      case 'playskate':
+        mark(g,'M-9 -9H0V-4Q1 -2 7 -1Q11 0 10 4H-10Z',print);
+        mark(g,'M-8 -7H-4M-5 -3H-1M-3 0H1',null,cream,1.7);
+        dot(g,-6,8,3.5,tip);dot(g,6,8,3.5,tip);break;
+      case 'playarcade':
+        mark(g,'M-11 5L-9 -4Q-8 -10 -2 -6H2Q8 -10 9 -4L11 5Q10 11 4 5L2 3H-2L-4 5Q-10 11 -11 5Z',print);
+        mark(g,'M-7 -1H-2M-4.5 -3.5V1.5',null,ink,2);
+        dot(g,3,0,1.8,tip);dot(g,6,-3,1.8,ink);break;
+      case 'playrook':
+        mark(g,'M-8 -10H-5V-6H-2V-10H2V-6H5V-10H8V-3L5 0V6H-5V0L-8 -3ZM-8 7H8V11H-8Z',print);
+        mark(g,'M-5 0H5',null,tip,2.4);break;
+      case 'playpuzzle':
+        mark(g,'M-8 -6H-3C-6 -13 6 -13 3 -6H7V-2C13 -5 13 7 7 4V9H-8V4C-1 7 -1 -5 -8 -2Z',print);
+        dot(g,-8,1,2.6,tip);break;
+      case 'foodpizza':
+        mark(g,'M-10 -6Q0 -12 10 -6L0 11Z',print);
+        mark(g,'M-10 -6Q0 -12 10 -6',null,'#e38030',4);
+        dot(g,-4,-3,2.3,tip);dot(g,3,-4,2.3,tip);dot(g,0,3,2.1,tip);break;
+      case 'foodegg':
+        mark(g,'M-10 1C-11 -5 -5 -5 -4 -8C-2 -13 7 -10 7 -5C7 -2 12 -2 10 4Q9 9 2 8C-4 13 -11 9 -10 1Z',print);
+        dot(g,1,0,5.1,tip);dot(g,3,-2,1.3,cream);break;
+      case 'foodpretzel':
+        mark(g,'M-8 5C3 -2 -1 -10 6 -8C15 -5 9 9 0 9C-11 8 -14 -6 -6 -8C0 -10 -2 -2 8 5',null,print,4);
+        dot(g,-8,-6,1.3,tip);dot(g,1,9,1.3,tip);dot(g,9,-3,1.3,tip);break;
+      case 'foodbanana':
+        mark(g,'M-10 5Q1 6 5 -6L4 -10L8 -11L9 -6Q12 12 -9 9Z',print);
+        mark(g,'M-9 8Q6 8 9 -6Q11 12 -9 9Z',tip);
+        mark(g,'M4 -10L8 -11M-10 5L-9 9',null,ink,2.2);break;
+      case 'foodmaki':
+        dot(g,0,0,10.8,ink);dot(g,0,0,8,print);
+        mark(g,'M-5 -1L0 -6L5 -1L0 4Z','#ff6933');dot(g,3,3,2.5,tip);break;
+      case 'foodfries':
+        mark(g,'M-6 0L-8 -8M-3 0L-4 -11M1 0L2 -9M5 1L8 -10',null,tip,3.6);
+        mark(g,'M-10 -3Q0 2 10 -3L7 10H-7Z',print);
+        mark(g,'M-4 3Q0 9 4 3',null,cream,2.2);break;
+      case 'foodberry':
+        mark(g,'M-9 -2C-10 -9 10 -9 9 -2Q7 7 0 11Q-7 7 -9 -2Z',print);
+        mark(g,'M-8 -10L-2 -8L0 -12L2 -8L8 -10L5 -6L9 -4L3 -4L0 -1L-3 -4L-9 -4L-5 -6Z',tip);
+        dot(g,-4,0,1.2,cream);dot(g,4,0,1.2,cream);dot(g,0,5,1.2,cream);break;
+      case 'foodcandy':
+        mark(g,'M-11 -7L0 0L-11 7L-9 0ZM11 -7L0 0L11 7L9 0Z',tip);
+        dot(g,0,0,6.9,print);
+        mark(g,'M-5 -3Q6 -7 4 2Q2 7 -2 4Q-6 0 0 -1',null,cream,2.3);break;
+      case 'foodpepper':
+        mark(g,'M-11 8Q-2 4 -1 -4Q1 -9 7 -6Q13 -1 6 5Q0 11 -11 8Z',print);
+        mark(g,'M-1 -6L4 -8L2 -11L6 -11L8 -8L11 -4L6 -5L4 -3L3 -6Z',tip);
+        mark(g,'M-4 6Q1 4 2 -1',null,cream,1.8);break;
+      case 'fooddonut':
+        dot(g,0,1,10.5,tip);dot(g,0,-1,9.8,print);dot(g,0,0,4.9,tip);dot(g,0,0,3.5,base);
+        mark(g,'M-7 -4L-5 -6M0 -8L3 -7M6 -3L7 0M-6 3L-4 5M1 6L4 5',null,cream,1.8);break;
+      case 'wildpaw':
+        mark(g,'M-7 5Q0 -6 7 5Q11 12 0 9Q-10 12 -7 5Z',print);
+        dot(g,-8,-2,2.7,print);dot(g,8,-2,2.7,print);dot(g,-3,-7,2.8,print);dot(g,3,-7,2.8,print);break;
+      case 'wildbones':
+        mark(g,'M-11 -5L-5 0L-11 5ZM4 -7Q18 0 4 7Z',print);
+        mark(g,'M-7 0H6M-5 -5L-2 0L-5 5M-1 -5L2 0L-1 5',null,print,2.3);
+        dot(g,7,0,1.5,ink);dot(g,-7,-9,1.7,tip);dot(g,2,9,1.4,tip);break;
+      case 'wildmonarch':
+        mark(g,'M0 -1C-10 -17 -15 -7 -7 1Q-12 13 0 6Q12 13 7 1C15 -7 10 -17 0 -1Z',print,ink,2.1);
+        mark(g,'M0 -6V7M-8 0L0 2L8 0',null,ink,2.1);
+        dot(g,-7,-5,1.7,tip);dot(g,7,-5,1.7,tip);break;
+      case 'wildturtle':
+        mark(g,'M-3 -4Q-7 -13 -10 -9L-6 -2L-9 8Q-7 11 -2 6L5 9Q10 7 4 3V-3Q10 -7 5 -9Z',print);
+        dot(g,8,0,3.6,print);dot(g,-1,0,7.8,print);dot(g,-1,0,5.6,tip);dot(g,-1,0,2.6,print);
+        dot(g,9,-1,1,cream);break;
+      case 'wildzebra':
+        mark(g,'M-11 -12H-4Q-11 -2 -3 2L-8 12Q-5 2 -11 -4ZM0 -12H8Q-5 -5 6 4L-2 12H-6L1 4Q-7 -3 0 -12ZM11 -9Q4 -2 12 1L6 12H2L9 3Q2 -7 11 -9Z',print);break;
+      case 'wildbee':
+        mark(g,'M0 -1Q-11 -5 -6 -10Q0 -12 0 -4Q2 -13 7 -9Q11 -5 0 -1Z',tip);
+        mark(g,'M-11 2L-8 0C-2 -7 9 -4 10 3C7 10 -5 10 -8 5Z',print,ink,1.6);
+        mark(g,'M-4 -2V7M1 -3V8',null,ink,2.6);dot(g,6,2,1.4,ink);break;
+      case 'wildfox':
+        mark(g,'M-10 -11L-4 -6H4L10 -11L8 -2L11 2L0 11L-11 2L-8 -2Z',print);
+        mark(g,'M-10 2Q-3 1 0 7Q3 1 10 2L0 11Z',tip);
+        dot(g,-4,-1,1.5,ink);dot(g,4,-1,1.5,ink);dot(g,0,7,2.1,ink);break;
+      case 'wildocto':
+        dot(g,0,-3,7.7,print);
+        mark(g,'M-5 0Q-5 8 -11 5M-1 1Q-2 10 -6 9M1 1Q2 10 6 9M5 0Q5 8 11 5',null,print,3.7);
+        dot(g,-3,-3,1.7,ink);dot(g,3,-3,1.7,ink);dot(g,0,1,1.6,tip);break;
+      case 'wildpanda':
+        dot(g,-7,-7,4.3,tip);dot(g,7,-7,4.3,tip);dot(g,0,1,9.5,print);
+        dot(g,-4,0,3,tip);dot(g,4,0,3,tip);dot(g,0,5,1.7,tip);break;
+      case 'sunsup':
+        mark(g,'M-7 2A7 7 0 0 1 7 2Z',print);
+        mark(g,'M0 -7V-11M-6 -5L-9 -8M6 -5L9 -8M-9 0H-12M9 0H12',null,tip,2.4);
+        mark(g,'M-10 5H10M-5 9H4',null,tip,2.5);break;
+      case 'waxing':
+        mark(g,'M2 -10C-8 -3 -1 7 9 4C3 16 -14 8 -10 -4Q-7 -11 2 -10Z',print);
+        mark(g,'M6 -10L7 -6 11 -5 7 -4 6 0 5 -4 1 -5 5 -6Z',tip);break;
+      case 'saturn':
+        dot(g,0,0,8.4,print);
+        mark(g,'M-7 -1Q-14 5 -10 6Q2 5 11 -4Q12 -6 7 -6',null,tip,2.5);
+        dot(g,-9,-8,1.9,cream);dot(g,9,9,1.4,cream);break;
+      case 'meteor':
+        mark(g,'M-12 -2L0 -9M-12 5L3 -5M-9 10L0 4',null,tip,2.6);
+        mark(g,'M4 -11L6 -5 12 -4 8 0 9 7 4 4 -2 7 -1 1 -6 -3 1 -5Z',print);break;
+      case 'saucer':
+        mark(g,'M-3 3L-7 11H7L3 3Z',tip);
+        dot(g,0,-3,6.4,print);mark(g,'M-11 -2Q0 -5 11 -2L7 4H-7Z',tip);
+        for(let x=-5;x<=5;x+=5)dot(g,x,0,1.5,base);
+        dot(g,-1,-6,1.5,cream);break;
+      case 'shower':
+        dot(g,0,-5,5.4,print);dot(g,-5.8,-2.5,4.5,print);dot(g,6,-2.5,4.5,print);
+        g.fillRect(-6,-5,12,7);
+        mark(g,'M-5 4L-8 10M1 4L-2 10M7 4L4 10',null,tip,2.8);break;
+      case 'sunbow':
+        for(const [r,c] of [[11,print],[7.5,tip],[4,'#5ae0c4']])
+          mark(g,'M-'+r+' 6A'+r+' '+r+' 0 0 1 '+r+' 6',null,c,3.6);
+        break;
+      case 'frost':
+        mark(g,'M0 -11V11M-10 -6L10 6M10 -6L-10 6',null,print,2.6);
+        mark(g,'M-3 -9L0 -6 3 -9M3 9L0 6 -3 9M-9 1L-5 3 -5 7M9 -1L5 -3 5 -7M-9 -1L-5 -3 -5 -7M9 1L5 3 5 7',null,tip,2);break;
+      case 'caldera':
+        mark(g,'M-12 10L-4 -3H4L12 10Z',print);
+        mark(g,'M-3 -4L-9 7 -2 1 0 6 2 1 8 6 4 -4Z',tip);
+        mark(g,'M0 -6V-11M-4 -6L-7 -9M4 -6L7 -9',null,print,2.6);break;
+      case 'peak':
+        mark(g,'M-12 9L-3 -10 3 1 7 -5 12 9Z',print);
+        mark(g,'M-8 0L-3 -10 2 -1 -2 -3 -4 0 -6 -2ZM4 0L7 -5 9 1 7 -1Z',tip);break;
+      case 'spruce':
+        mark(g,'M-2 3H2V11H-2Z',tip);
+        mark(g,'M0 -11L-7 -2H-4L-10 7H10L4 -2H7Z',print);
+        dot(g,8,-7,2.7,tip);break;
+      case 'prickly':
+        mark(g,'M0 10V-6M0 4Q-8 4 -8 0V-3M0 0Q8 0 8 -3V-5',null,print,4.8);
+        dot(g,0,-8,3.4,tip);break;
+      case 'maple':
+        mark(g,'M0 -11L4 -4 7 -6 6 -1 11 -2 9 2 11 4 3 6 4 9 0 7 -5 9 -4 6 -11 4 -9 2 -11 -2 -6 -1 -7 -6 -3 -4Z',print);
+        mark(g,'M0 -3V11M-5 0L0 4 5 0',null,tip,2);break;
+      case 'toadstool':
+        mark(g,'M-3 -3L-5 8Q0 12 5 8L3 -3Z',tip);
+        mark(g,'M-11 1Q-9 -10 0 -10Q9 -10 11 1Q0 5 -11 1Z',print);
+        dot(g,1,-6,2.5,tip);dot(g,-6,-2,1.8,tip);dot(g,6,-1,1.6,tip);break;
+      case 'tulip':
+        mark(g,'M-1 0H1V8Q5 2 10 2Q8 10 0 11Q-7 9 -9 3Q-5 2 -1 7Z',tip);
+        mark(g,'M-8 -10L-3 -6 0 -11 3 -6 8 -10Q8 2 0 2Q-8 2 -8 -10Z',print);break;
+      case 'bonfire':
+        mark(g,'M-5 -4Q-5 0 0 -11C1 -6 7 -6 5 0L8 -4C16 10 -6 15 -9 5Q-11 0 -5 -4Z',print);
+        mark(g,'M0 -2C0 2 7 3 3 8C-4 13 -7 5 0 -2Z',tip);break;
+      case 'bearing':
+        dot(g,0,0,9.5,tip);dot(g,0,0,7.2,base);
+        mark(g,'M-9 9L-3 -3 3 3Z',tip);mark(g,'M9 -9L3 3 -3 -3Z',print);break;
+      case 'skiff':
+        mark(g,'M-1 -11V3H-10ZM-11 5H11L6 10H-6Z',print);
+        mark(g,'M1 -7L10 3H1Z',tip);dot(g,7,-7,3,tip);break;
+      case 'scallop':
+        mark(g,'M-3 8L-10 0Q-13 -5 -7 -6Q-6 -10 -3 -8Q0 -12 3 -8Q7 -10 7 -6Q13 -5 10 0L3 8 5 10H-5Z',print);
+        mark(g,'M-7 -4L-2 6M0 -7V6M7 -4L2 6',null,base,1.8);
+        dot(g,0,7,2.6,tip);break;
+      case 'weaveargyle':
+        mark(g,'M-9 0L0 -12L9 0L0 12Z',print);
+        mark(g,'M-12 -6L0 6L12 -6M-12 6L0 -6L12 6',null,tip,1.8);break;
+      case 'weavehound':
+        mark(g,'M-12 -4L-4 -12H4L0 -8V-5H6V1L12 -5V2L5 9V6H1L-4 12V5H-9L-6 0V-4ZM-12 8L-8 4V8L-12 12ZM8 -12H12L8 -8Z',print);break;
+      case 'weavecube':
+        mark(g,'M-12 -6L0 -12L12 -6L0 0Z M-12 6L0 12H-12ZM12 6V12H0Z',print);
+        mark(g,'M0 0L12 -6V6L0 12Z',tip);break;
+      case 'weavekey':
+        mark(g,'M-12 8H8V-8H-6V1H1',null,print,4);
+        g.fillStyle=tip;g.fillRect(-2,-1,4,4);break;
+      case 'weavebasket':
+        mark(g,'M-10 -12V0M-5 -12V0M2 0V12M7 0V12',null,print,4);
+        mark(g,'M0 -10H12M0 -5H12M-12 2H0M-12 7H0',null,tip,4);break;
+      case 'weaverings':
+        dot(g,0,0,12,print);dot(g,0,0,9,tip);dot(g,0,0,6,print);dot(g,0,0,3,base);break;
+      case 'weavefan':
+        mark(g,'M-12 5A12 12 0 0 1 12 5M-12 -6A12 12 0 0 0 0 -12A12 12 0 0 0 12 -6',null,print,2.9);
+        mark(g,'M-7 5A7 7 0 0 1 7 5M-12 8Q-4 8 0 13Q4 8 12 8',null,tip,2.6);
+        dot(g,0,4,2.7,print);break;
+      case 'weavezig':
+        mark(g,'M-12 -4L-6 -10L6 2L12 -4V4L6 10L-6 -2L-12 4Z',print);
+        mark(g,'M-12 7L-6 1L5 12H-1L-6 7L-11 12H-12Z',tip);break;
+      case 'weavechips':
+        mark(g,'M-11 -8L-4 -11L-1 -4L-9 -2ZM5 3L10 1L9 9L4 8ZM-8 7L-3 5L-4 10Z',print);
+        mark(g,'M2 -5L6 -11L11 -6L8 -3ZM-4 0L2 -2L2 5Z',tip);
+        mark(g,'M-11 1L-7 0L-7 4L-11 5ZM0 8L3 9L0 12Z',cream);break;
+      case 'weavemoire':
+        mark(g,'M-12 -11Q0 -5 12 -11V-6Q0 -4 -12 -6ZM-12 11Q0 5 12 11V6Q0 4 -12 6Z',print);
+        mark(g,'M-12 -3Q0 0 12 -3V3Q0 0 -12 3Z',tip);
+        dot(g,0,0,3.8,tip);break;
+      case 'weavelattice':
+        mark(g,'M-12 0L0 -12L12 0L0 12ZM-12 -12L12 12M-12 12L12 -12',null,print,2.5);
+        dot(g,0,0,3.8,tip);break;
+      case 'weavequilt':
+        mark(g,'M-12 -12H0L-12 0ZM0 -12H12L0 0ZM-12 0L0 12H-12Z',print);
+        mark(g,'M-12 0H0V12ZM0 0H12V12ZM0 -12V0H-12Z',tip);break;
+      case 'weavespin':
+        mark(g,'M0 0L-5 -12H6ZM0 0L12 -5V6ZM0 0L5 12H-6ZM0 0L-12 5V-6Z',print);
+        mark(g,'M0 0L9 -12H12V-9ZM0 0L12 9V12H9ZM0 0L-9 12H-12V9ZM0 0L-12 -9V-12H-9Z',tip);break;
+      case 'weavecable':
+        mark(g,'M-12 7C-1 7 -1 -7 12 -7M-12 -7C-1 -7 -1 7 12 7',null,print,6);
+        mark(g,'M-8 6Q-4 5 5 -5',null,base,10);
+        mark(g,'M-12 7C-1 7 -1 -7 12 -7',null,tip,5);break;
+      case 'weavebrick':
+        mark(g,'M-11 -10H11V-2H-11ZM-12 2H-2V10H-12Z',print);
+        mark(g,'M2 2H12V10H2ZM-11 -10H11V-8H-11Z',tip);break;
+      case 'weavelinks':
+        mark(g,'M-4 -7H4C14 -7 14 7 4 7H-4C-14 7 -14 -7 -4 -7Z',null,print,3.8);
+        mark(g,'M-13 0H-6M6 0H13',null,base,7);
+        mark(g,'M-13 0H-6M6 0H13M-4 -7H3',null,tip,3.2);break;
+      case 'weaveturn':
+        mark(g,'M-12 0A12 12 0 0 1 0 12M0 -12A12 12 0 0 0 12 0',null,print,5.8);
+        mark(g,'M-12 0A12 12 0 0 0 0 -12M0 12A12 12 0 0 1 12 0',null,tip,5.8);break;
+      case 'weavecode':
+        mark(g,'M-12 -12H-7V5H-12ZM-4 -12H-2V12H-4ZM1 -6H8V12H1ZM10 -12H12V2H10Z',print);
+        mark(g,'M-12 7H-7V12H-12ZM1 -12H8V-8H1ZM10 5H12V12H10Z',tip);break;
+      case 'weavesteps':
+        mark(g,'M-12 6H-8V0H-4V-6H4V0H8V6H12V12H-12Z',print);
+        mark(g,'M-7 12V7H-3V1H3V7H7V12ZM-3 -12H3V-9H-3Z',tip);break;
       case 'orbit':
         mark(g,'M-4 -11 Q-3 -2 5 0 Q-3 1 -4 11 Q-5 2 -12 0 Q-5 -1 -4 -11Z',print);
         dot(g,8,-5,3.6,tip);dot(g,7,7,2,cream);break;
@@ -429,5 +776,5 @@ globalThis.DESIGNER_LACES=(()=>{
     }
     const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;return tex;
   }
-  return {styles,owned,equipped,grant,equip,reset,texture,dressCord,swatch,band,dye,preview,windowArt,windowTexture,muralTexture};
+  return {styles,collections,owned,equipped,grant,equip,reset,texture,dressCord,swatch,band,dye,preview,windowArt,windowTexture,muralTexture};
 })();

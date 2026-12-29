@@ -157,16 +157,12 @@ const coffeeCorner=(()=>{
       path('M-11 17L13 17',null,2.2);
     });
   }
-  // Rear push-off keeps the toe anchored, with the ankle behind the
-  // shoe. The visible tread replaces part of the upper instead of adding length.
+  // The heel seam rises while the toe stays anchored in the same outline.
   function rearStep(lift){
     if(globalThis.castArt?.paint(ctx,5,milk,ink,0,0,lift))return;
     const y=-9-8*lift;
     path('M-13 -38Q0 -41 13 -38Q12 -29 17 -22Q21 -14 18 -2Q0 0 -18 -2Q-21 -14 -17 -22Q-12 -29 -13 -38Z',milk,3.3);
     path('M-18 '+y+'Q0 '+(y-4)+' 18 '+y,null,2);
-    const d=-2-lift*8;
-    path('M-17 '+d+'Q0 '+(d-5*lift)+' 17 '+d+'L17 -2H-17Z','#dfaa62',2.4);
-    if(lift>.4)for(const x of [-10,0,10])path('M'+(x-3)+' -4l6 '+(-4*lift),null,1.45);
   }
   function strideFoot(side,view,roll){
     local(0,0,0,()=>{

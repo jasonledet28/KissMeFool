@@ -41,7 +41,7 @@ const ctx=new Proxy({getImageData:(x,y,width,height)=>({width,height,data:new Ui
  {get:(o,k)=>o[k]??noop})
 class Element {
  constructor(){
-  this.children=[];this.dataset={};this.style={setProperty:noop};this.className=''
+  this.children=[];this.dataset={};this.attrs={};this.style={setProperty:noop};this.className=''
   const classes=new Set()
   this.classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)}
  }
@@ -55,7 +55,7 @@ class Element {
  getBoundingClientRect(){return {x:10,y:30,width:110,height:110}}
  scrollIntoView(){this.inView=true}
  getContext(){return ctx}
- addEventListener(){} setAttribute(){} removeAttribute(){} focus(){} animate(){}
+ addEventListener(){} setAttribute(k,v){this.attrs[k]=v} removeAttribute(){} focus(){} animate(){}
 }
 function game(save={}){
  const body=new Element(),button=name=>body.find(e=>e.className.split(' ').includes(name))
@@ -224,13 +224,34 @@ const select=id=>body.find(e=>e.dataset.lace===id).click(),buy=()=>button('soleB
 assert.equal(new Set(laces.styles.map(s=>s.id)).size,laces.styles.length)
 assert.deepEqual(Array.from(laces.styles.slice(0,6),s=>s.id),['picnic','voltage','daisy','slices','crosswalk','orbit'])
 const {price,id}=laces.styles[0]
+const groups=['All','Classics','City & Play','Snacks & Pets','Outdoors','Patterns','Owned']
+const filter=button('soleCollection'),rack=button('soleChoices')
+assert.deepEqual(filter.children.map(o=>o.value),groups)
+assert.equal(filter.value,'All')
+assert.equal(rack.children.length,101)
+const switchGroup=(key,expected)=>{
+ const balance=P2.coins,worn=laces.equipped()
+ rack.scrollTop=72;filter.value=key;filter.onchange()
+ assert.equal(rack.scrollTop,0)
+ assert.deepEqual(rack.children.map(c=>c.dataset.lace),expected)
+ assert.deepEqual(rack.children.filter(c=>c.attrs['aria-pressed']==='true'),[rack.children[0]])
+ assert.equal(P2.coins,balance);assert.equal(laces.equipped(),worn)
+}
+switchGroup('Owned',['none'])
+for(const [group,styles] of Object.entries(laces.collections)){
+ switchGroup(group,Array.from(styles,s=>s.id))
+}
+const all=[...laces.styles.map(s=>s.id),'none']
+switchGroup('All',all)
 select(id);buy()
 assert(!laces.owned(id));assert.equal(P2.coins,0)
 P2.addCoins(price);select(id)
 assert.equal(P2.coins,price)
 buy();buy();assert(laces.owned(id));assert.equal(laces.equipped(),id);assert.equal(P2.coins,0)
+switchGroup('Owned',[id,'none'])
 select('none');buy();assert.equal(laces.equipped(),'')
 select(id);buy();assert.equal(P2.coins,0);assert.equal(laces.equipped(),id)
+switchGroup('All',all)
 // Test every new design, including the last row, against a disposable wallet.
 for(const s of laces.styles.slice(1)){
  assert(Number.isInteger(s.price)&&s.price>0)
@@ -238,7 +259,9 @@ for(const s of laces.styles.slice(1)){
  select(s.id);assert.equal(P2.coins,s.price)
  buy();buy();assert.equal(P2.coins,0);assert.equal(laces.equipped(),s.id)
 }
+switchGroup('Owned',all)
 close();run();button('solePrompt').click()
+assert.equal(button('soleCollection').value,'All')
 const last=laces.styles.at(-1).id
 assert(body.find(e=>e.dataset.lace===last).inView,'Bring equipped pair into view on reopening')
 assert.equal(game(save).laces.equipped(),last)

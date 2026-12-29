@@ -5,6 +5,7 @@ const html=fs.readFileSync(page,'utf8')
 const categories=html.match(/<nav class="categories"[^>]*>(.*?)<\/nav>/s)[1]
 const tabs=Array.from(categories.matchAll(/<button id="(\w+)"[^>]*>(.*?)<\/button>/g),m=>[m[1],m[2]])
 assert.deepEqual(tabs,[['hats','Hats'],['socks','Socks'],['laces','Laces']])
+assert.match(html,/<nav id="laceCollections"[^>]*hidden/)
 const code=[]
 for(const [,src,inline] of html.matchAll(/<script(?: src="([^"]+)")?>(.*?)<\/script>/gs)){
  if(!src){code.push(inline);continue}
@@ -29,7 +30,11 @@ class Element {
  }
  setAttribute(k,v){this.attrs[k]=String(v)}
  append(...items){this.children.push(...items)}
- replaceChildren(...items){this.children=items}
+ replaceChildren(...items){
+  this.children=items
+  this.clientHeight=420
+  items.forEach((item,i)=>{item.offsetTop=160*Math.floor(i/3);item.offsetHeight=150})
+ }
  set innerHTML(s){
   this.buttons=Array.from(s.matchAll(/<button.*?>(.*?)<\/button>/g),m=>new Element(m[1]))
   this.parts={h2:new Element('h2'),'.thread':new Element('canvas')}
@@ -65,7 +70,15 @@ async function test(blocked=false){
  vm.createContext(scope)
  for(const script of code)vm.runInContext(script,scope)
  const kit=scope.DESIGNER_LACES,ids=new Set(kit.styles.map(s=>s.id))
- assert(ids.size>=24&&ids.size===kit.styles.length)
+ assert.equal(kit.styles.length,100)
+ assert.equal(ids.size,100,'Unique style IDs')
+ assert.equal(new Set(kit.styles.map(s=>s.name.toLowerCase().trim())).size,100,'Unique names')
+ const counts={Classics:24,'City & Play':19,'Snacks & Pets':19,Outdoors:19,Patterns:19}
+ for(const [name,count] of Object.entries(counts))assert.equal(kit.collections[name].length,count,name)
+ assert.deepEqual(new Set(Object.values(kit.collections).flat().map(s=>s.id)),ids)
+ const classics=new Set(kit.collections.Classics.map(s=>s.id))
+ const fresh=kit.styles.filter(s=>!classics.has(s.id))
+ const expected={All:[...fresh,...kit.collections.Classics],New:fresh,...kit.collections}
  el('laces').click()
  assert.equal(el('category').textContent,'LACES')
  const frames=await vm.runInContext('fittingArt.load()',scope)
@@ -75,6 +88,18 @@ async function test(blocked=false){
  const selected=()=>grid.children.filter(c=>c.attrs['aria-pressed']==='true').map(c=>c.children[1])
  assert.equal(selected().length,1)
  const first=selected()[0]
+ const filters=el('laceCollections')
+ assert.equal(filters.hidden,false)
+ const filter=name=>filters.children.find(b=>b.textContent===name+' '+expected[name].length)
+ const check=name=>{
+  assert.deepEqual(filters.children.filter(b=>b.attrs['aria-pressed']==='true'),[filter(name)])
+  assert.deepEqual(grid.children.map(c=>c.children[1]),Array.from(expected[name],s=>s.name))
+  const active=grid.children.filter(c=>c.attrs['aria-pressed']==='true')
+  assert.equal(active.length,1)
+  assert(active[0].offsetTop>=grid.scrollTop&&active[0].offsetTop+active[0].offsetHeight<=grid.scrollTop+grid.clientHeight)
+ }
+ assert.equal(filters.children.length,7)
+ check('All')
  const seen=new Set()
  for(const card of grid.children){
   const [art,name,price]=card.children
@@ -88,6 +113,14 @@ async function test(blocked=false){
   seen.add(hero.querySelector('canvas').drawn)
  }
  assert(!ids.size&&seen.size===kit.styles.length)
+ for(const name of ['New',...Object.keys(counts)]){
+  filter(name).click();check(name)
+  grid.children.at(-1).click()
+  const picked=selected()
+  filter('All').click();check('All')
+  assert.deepEqual(selected(),picked,'Keep selected style on returning to All')
+ }
+ filter('Classics').click();grid.children.at(-1).click()
  const [stand,walk,jump,pause]=hero.buttons
  function run(){
   for(let n=1;n<45;n++){
@@ -99,9 +132,12 @@ async function test(blocked=false){
  pause.click();assert.equal(queue.size,0);pause.click();run()
  stand.click();assert.equal(queue.size,0)
  walk.click();el('socks').click();assert.equal(queue.size,0)
+ assert.equal(filters.hidden,true)
  assert.equal(el('footer').textContent,'Socks')
  el('hats').click();assert.equal(el('category').textContent,'HATS')
  el('laces').click();assert.equal(queue.size,1)
+ assert.equal(filters.hidden,false)
+ check('Classics')
  assert.deepEqual(selected(),[grid.children.at(-1).children[1]])
  assert.equal(kit.equipped(),'')
  assert(!kit.styles.some(s=>kit.owned(s.id)))
@@ -146,6 +182,6 @@ async function main(){
  assert.equal((await test()).first,last)
  assert.equal((await test(true)).first,first)
  assert.equal(storage.size,1)
- console.log('Accessories Shop · Laces tab, shared catalog, animation controls, preview persistence, game isolation and two-style texture limit passed')
+ console.log('Accessories Shop · 100 laces, 7 filters, animation controls, preview persistence, game isolation and two-style texture limit passed')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
