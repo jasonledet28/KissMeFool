@@ -243,6 +243,38 @@ function neighborhoodWalkers(data,actors){
  }
  return {update,line}
 }
+// Restore before any street textures or contours are created. In a browser
+// MH holds the preferences. In the Mac app the editor carries them across
+// nonpersistent Playtest windows, including checkpoints and live updates.
+function gameToolPreferences(saved){
+ const read=(key,fallback,valid)=>{
+  const v=MH.load(key,saved?.[key]??fallback)
+  return valid(v)?v:fallback
+ }
+ const toggle=v=>typeof v==='boolean'
+ const range=(lo,hi,step=1)=>v=>Number.isInteger(v)&&v>=lo&&v<=hi&&(v-lo)%step===0
+ const settings={
+  worldTexture:read('worldTexture',false,toggle),
+  worldOutlines:read('worldOutlines',true,toggle),
+  blackInk:read('blackInk',68,range(0,100)),
+  inkRange:read('inkRange',40,range(4,60)),
+  walkPercent:read('walkPercent',DEFAULT_WALK_PERCENT,range(75,200,5)),
+  modelDetail:read('modelDetail',100,range(20,100,5)),
+  'shoeStance.v2':read('shoeStance.v2',160,range(50,200,5)),
+  joystick:read('joystick','B',v=>['auto','A','B','C'].includes(v))
+ }
+ function remember(changes){
+  let dirty=false
+  for(const [key,value] of Object.entries(changes)){
+   if(settings[key]===value)continue
+   settings[key]=value;MH.save(key,value);dirty=true
+  }
+  // Positive request IDs are reserved for editable map changes.
+  if(dirty&&window.labEditBridge)
+   window.webkit.messageHandlers.studio.postMessage({worldEdit:{gameTools:{...settings}},request:-1})
+ }
+ return {settings,remember}
+}
 window.runLab=async data=>{
  // Also protect a running Mac process that predates automatic launch replay.
  if(window.labEditBridge&&data.editorBuild!=='__APP_VERSION__'){
@@ -275,9 +307,10 @@ window.runLab=async data=>{
  const neighbors=neighborhoodWalkers(data,actors)
  const images=new Map(),facadeSources=new Map()
  const prefix='data:image/svg+xml;charset=utf-8,'
- let inkOn=true,blackInk=68
+ const {settings,remember}=gameToolPreferences(data.gameTools)
+ let inkOn=settings.worldOutlines,blackInk=settings.blackInk
  const contours=new Map(),flatMaps=new Map(),distanceStyled=new WeakSet()
- const inkCenter={value:new THREE.Vector2(P.x,P.z)},inkRange={value:40}
+ const inkCenter={value:new THREE.Vector2(P.x,P.z)},inkRange={value:settings.inkRange}
  // Use ground distance from the shoes, independent of camera zoom or building height.
  // Apply instance transforms before measuring, even when one batch spans several blocks.
  function fadeInk(m,flat){
@@ -478,6 +511,13 @@ window.runLab=async data=>{
  if(!data.streetPreview)registerRides(data)
  const missionBins=data.streetPreview?[]:registerMissionBins(data)
  const edit=!data.streetPreview&&!data.noWorldEdit?installLiveEdit(data,updateDistrict,updateStreet,inkCenter,missionBins):null
+ if(window.labEditBridge){
+  const worldSaved=window.playEditSaved
+  window.playEditSaved=(ok,id,reason)=>{
+   if(id!==-1)return worldSaved?.(ok,id,reason)
+   if(!ok)MH.toast('Game tools could not be saved on this device.')
+  }
+ }
  if(!data.streetPreview)refreshMuralSides()
  const readers=addReaders(data)
  window.startPizzaPigeons=startPizzaPigeons
@@ -492,6 +532,7 @@ window.runLab=async data=>{
  radius.oninput=()=>{
   inkRange.value=Number(radius.value)
   rangeText.textContent=radius.value
+  remember({inkRange:inkRange.value})
  }
  rangeText.textContent=radius.value
  scene.traverse(o=>{styleContour(o.material,o.parent?.material?.color);bindFacade(o.material)})
@@ -510,11 +551,12 @@ window.runLab=async data=>{
  let pendingInk
  amount.oninput=()=>{
   blackInk=Number(amount.value);showInk(true)
+  remember({worldOutlines:inkOn,blackInk})
   clearTimeout(pendingInk);pendingInk=setTimeout(refreshFacades,85)
  }
  amount.onchange=()=>{clearTimeout(pendingInk);refreshFacades()}
- outlines.onclick=()=>{showInk(!inkOn);refreshFacades()}
- showInk(true)
+ outlines.onclick=()=>{showInk(!inkOn);remember({worldOutlines:inkOn});refreshFacades()}
+ showInk(inkOn)
  const meter=document.createElement('div'),meterButton=document.createElement('button'),metrics=document.createElement('div')
  const detail=document.createElement('input'),level=document.createElement('label'),restore=document.createElement('button'),readings=document.createElement('div')
  meter.classList.add('previewTool','stickMeter')
@@ -524,10 +566,11 @@ window.runLab=async data=>{
  metrics.style='padding:0 12px 10px;width:228px'
  readings.style='white-space:pre-line;margin-bottom:6px'
  readings.textContent='Measuring…'
- detail.type='range';detail.min=20;detail.max=100;detail.step=5;detail.value=100
+ detail.type='range';detail.min=20;detail.max=100;detail.step=5;detail.value=settings.modelDetail
  detail.setAttribute('aria-label','Curved model detail')
  detail.style='display:block;width:100%;accent-color:#efd38d;margin:6px 0'
- level.textContent='Model detail 100%'
+ level.textContent='Model detail '+detail.value+'%'
+ if(settings.modelDetail!==100)detailControl.set(settings.modelDetail)
  restore.textContent='Reset'
  restore.style='float:right;border:0;color:#efd38d;background:none;font:inherit;cursor:pointer'
  const pauseSound=document.createElement('input'),audioLabel=document.createElement('label')
@@ -559,18 +602,19 @@ window.runLab=async data=>{
   globalThis.shoeStanceScale=spacing.valueAsNumber/100
   stanceLabel.textContent='Shoe stance '+spacing.value+'%'
   spacing.setAttribute('aria-valuetext',spacing.value+' percent of original spacing')
+  remember({'shoeStance.v2':spacing.valueAsNumber})
  }
- const stanceKey='shoeStance.v2'
- spacing.onchange=()=>{MH.save(stanceKey,spacing.valueAsNumber);spacing.blur()}
+ spacing.onchange=()=>spacing.blur()
  original.onclick=()=>{spacing.value=100;spacing.oninput();spacing.onchange();original.blur()}
- spacing.value=MH.load(stanceKey,160);spacing.oninput()
+ spacing.value=settings['shoeStance.v2'];spacing.oninput()
  metrics.append(original,stanceLabel,spacing,ticks)
  const stickLabel=document.createElement('label'),stickChoice=document.createElement('select')
  stickLabel.textContent='Joystick '
  for(const [value,text] of [['auto','Auto'],['A','A · Outline'],['B','B · Arrows'],['C','C · Smiley']])stickChoice.add(new Option(text,value))
  stickChoice.style='margin:9px 0;padding:5px;border-radius:6px;font:inherit;color:#242b26;background:#fff9e6'
- stickChoice.value=shoeStick.art
- stickChoice.onchange=()=>{shoeStick.choose(stickChoice.value);stickChoice.blur()}
+ stickChoice.value=settings.joystick
+ shoeStick.choose(stickChoice.value)
+ stickChoice.onchange=()=>{shoeStick.choose(stickChoice.value);remember({joystick:stickChoice.value});stickChoice.blur()}
  stickLabel.append(stickChoice);metrics.append(stickLabel)
 
  meter.append(meterButton,metrics);document.body.append(meter)
@@ -583,6 +627,7 @@ window.runLab=async data=>{
  }
  detail.oninput=()=>{
   level.textContent='Model detail '+detail.value+'%'
+  remember({modelDetail:detail.valueAsNumber})
   clearTimeout(pendingDetail);pendingDetail=setTimeout(applyDetail,95)
  }
  detail.onchange=()=>{applyDetail();detail.blur()}
@@ -650,11 +695,11 @@ window.runLab=async data=>{
   textureToggle.textContent=on?'On':'Off'
   textureToggle.setAttribute('aria-pressed',String(on))
  }
- showTexture(MH.load('worldTexture',false))
+ showTexture(settings.worldTexture)
  textureToggle.onclick=()=>{
   const on=!sketchMat.uniforms.worldTexture.value
   showTexture(on)
-  MH.save('worldTexture',on)
+  remember({worldTexture:on})
  }
  function sliderRow(label,id,input,value){
   const name=document.createElement('label')
@@ -696,18 +741,17 @@ window.runLab=async data=>{
   walkValue.value=walkPercent+'%'
   walkSlider.setAttribute('aria-valuetext',walkPercent+' percent')
  }
- function saveWalk(){MH.save('walkPercent',walkPercent)}
- setWalk(MH.load('walkPercent',DEFAULT_WALK_PERCENT))
- walkSlider.oninput=()=>setWalk(walkSlider.value)
- walkSlider.onchange=saveWalk
+ function saveWalk(value){setWalk(value);remember({walkPercent})}
+ setWalk(settings.walkPercent)
+ walkSlider.oninput=walkSlider.onchange=()=>saveWalk(walkSlider.value)
  walkSlider.onpointerup=()=>walkSlider.blur()
  walkSlider.onkeydown=e=>{if(e.key.startsWith('Arrow'))e.stopPropagation()}
  paceMeter.onkeydown=e=>{
   if(e.key==='Escape')showWalk(false)
   if(e.key===' '||e.key==='Enter')e.stopPropagation()
  }
- baseWalk.onclick=()=>{setWalk(100);saveWalk()}
- defaultWalk.onclick=()=>{setWalk(DEFAULT_WALK_PERCENT);saveWalk()}
+ baseWalk.onclick=()=>saveWalk(100)
+ defaultWalk.onclick=()=>saveWalk(DEFAULT_WALK_PERCENT)
  function showWalk(on){
   paceMeter.hidden=!on;walkButton.setAttribute('aria-expanded',String(on))
   walkButton.textContent=on?'Hide walk speed':'Walk speed'

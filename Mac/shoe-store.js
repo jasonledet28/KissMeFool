@@ -422,7 +422,7 @@ const STORY=(()=>{
   };
   function atStore(){
     // The checkpoint starts beside the lamppost, aimed through the middle
-    // of the doorway. Both the mural and the high-tops stay in frame.
+    // of the doorway. Keep the custom high-tops in frame.
     const {x,z}=outside(3.1,.32);
     P.x=x;P.z=z;P.y=surfaceY(x,z)+BALL_R;P.vy=0;P.grounded=true;
     P.yaw=Math.atan2(x-S.shop.fx,z-S.shop.fz);lookYaw=0;lookPitch=.014

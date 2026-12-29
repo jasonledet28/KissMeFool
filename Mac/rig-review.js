@@ -16,11 +16,21 @@ const rigReview=(()=>{
  const queue=new Map()
  let pref={}
  try{pref=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
+ const tuning=[['speed','Speed',20,180],['bounce','Bounce',0,145],['tilt','Tilt',0,145]]
+ // Keep preview adjustments independent of Animate and the saved Parts rig.
+ // 2.18.612 only stored Broccoli's Run at ¾ L.
+ const previews=Object.create(null)
+ for(const [clip,values] of Object.entries(pref.previews??{'r27|Run|¾ L':pref.runPreview})){
+  for(const [key,,min,max] of tuning){
+   const value=values?.[key]
+   if(Number.isInteger(value)&&value>=min&&value<=max)(previews[clip]??={})[key]=value
+  }
+ }
  let row=rows.find(r=>r.id===(pref.id||'r27'))||rows[0],dir=directions[pref.dir]?+pref.dir:2
  let act=rigActions.includes(pref.act)?pref.act:'Run',group=groups.includes(pref.group)?pref.group:'All'
  let layout=modes.includes(pref.layout)?pref.layout:'Solo'
  let speed=[.25,.5,1,1.5].includes(pref.speed)?pref.speed:1
- let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0,elapsed=0
+ let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0
  let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false
  let info=null,resumeReview=false,submitting=false,timeout,localOnly=false,saving=false,warning='',saveTimer
  let pendingDrafts={},loadNotice='Loading rig rounds…'
@@ -45,7 +55,7 @@ const rigReview=(()=>{
  }
  const by=name=>get('rr'+name)
  const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
- const persistPrefs=()=>{try{localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision}))}catch{}}
+ const persistPrefs=()=>{try{localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews}))}catch{}}
  const title=value=>[value.name,label(value.pose),directions[viewKeys.indexOf(value.view)],value.frame?'Frame '+value.frame:''].filter(Boolean).join(' · ')
  const chip=(name,i)=>`<button data-index="${i}">${esc(name)}</button>`
  function markup(){
@@ -75,6 +85,13 @@ const rigReview=(()=>{
       <output id="rrFrame"></output>
       <select aria-label="Playback speed" id="rrSpeed">${options([.25,.5,1,1.5].map(n=>[n,n+'×']),speed)}</select>
      </div>
+    </div>
+    <div id="rrTune" hidden role="group" aria-label="Animation preview">
+     ${tuning.map(([key,name,min,max])=>`<div class="rr-control">
+      <label for="rrTune${key}">${name}</label>
+      <span><input type="number" aria-label="${name} percent" id="rrValue${key}" min="${min}" max="${max}">%</span>
+      <input type="range" aria-label="${name}" id="rrTune${key}" min="${min}" max="${max}"></div>`).join('')}
+     <button id="rrResetTune" title="Restore Animate settings for this pose and view">Reset preview</button>
     </div>
     <div id="rrViews" role="group" aria-label="Direction"></div>
    </div>
@@ -177,12 +194,14 @@ const rigReview=(()=>{
   pose=poseForRig(who.part,pose)
   const changed=who!==row,newAct=pose!==act
   const outgoing=!changed&&newAct&&playing&&angle===dir&&frame==null&&act!=='Rest'?solo?.shown:null
-  if(changed||newAct&&!sameStride(act,pose))phase=0
+  const target=tiles.find(t=>t.c.part===currentPart(who)&&t.c.act===pose&&t.c.dir===angle)
+  if(target)phase=target.phase
+  else if(changed||newAct&&!sameStride(act,pose))phase=0
   row=who;act=pose;dir=angle
   if(!inGroup(row,group))group='All'
   if(frame!=null){playing=false;phase=lap+(frame-1)/configFor(act,dir).frames}
-  if(changed){artwork=null;elapsed=0}
-  selectOptions();refresh(outgoing)
+  if(changed)artwork=null
+  selectOptions();refresh(outgoing,frame!=null)
  }
  function step(delta){
   chooseCharacter(subset[(subset.indexOf(row)+delta+subset.length)%subset.length])
@@ -193,6 +212,7 @@ const rigReview=(()=>{
   const bank=motions[pose],individual=bank?.players
   const prior=part===cast[who]+' · Ink'?individual?.[who]:null
   const c={...factory(cfg),...bank?.base,...(individual?.[motionId(cfg)]||prior),...cfg}
+  if(pose!=='Rest')Object.assign(c,previews[keyFor(row,pose,index)])
   const seconds=pose==='Rest'?1:clipSeconds(c)
   return {c,seconds,frames:pose==='Rest'?1:Math.max(1,Math.round(seconds*c.fps))}
  }
@@ -212,7 +232,29 @@ const rigReview=(()=>{
   return images
  }
  function frameAtPhase(u,n){return Math.floor(u*n+1e-6)%n}
+ function updateTuning(){
+  by('Tune').hidden=act==='Rest'
+  if(act==='Rest')return
+  by('Tune').setAttribute('aria-label',row.name+' · '+act+' · '+directions[dir]+' preview')
+  for(const [key] of tuning){
+   by('Tune'+key).value=solo.c[key]
+   by('Tune'+key).setAttribute('aria-valuetext',solo.c[key]+'%')
+   by('Value'+key).value=solo.c[key]
+  }
+ }
+ function tune(){
+  // Keep the same stride phase, including when paused on a pinned frame.
+  const {c}=configFor(act,dir)
+  for(const tile of tiles)if(tile.c.act===act&&tile.c.dir===dir){
+   Object.assign(tile.c,c)
+   tile.last=undefined
+  }
+  updateTuning();paint(0);persistPrefs()
+ }
  function transport(){
+  updateTuning()
+  for(const [key] of tuning)by('Tune'+key).disabled=by('Value'+key).disabled=!ready
+  by('ResetTune').disabled=!ready
   const fixed=act==='Rest',still=fixed&&layout!=='All poses'
   by('Play').textContent=still?'Stand':playing?'Ⅱ  Pause':'▶  Play'
   for(const id of ['Play','Speed'])by(id).disabled=!ready||still
@@ -225,7 +267,7 @@ const rigReview=(()=>{
   playing=false
   const n=solo.frames
   phase=lap+((i%n+n)%n)/n
-  for(const tile of tiles){tile.blend=null;tile.last=undefined}
+  for(const tile of tiles){tile.blend=null;tile.last=undefined;tile.phase=phase}
   paint(0);transport();pinUI();schedule()
  }
  function togglePlay(){
@@ -243,15 +285,19 @@ const rigReview=(()=>{
  function loop(now){
   if(!active||!ready||!playing)return
   const dt=last?Math.min(80,Math.max(0,now-last)):0
-  last=now;elapsed+=dt*speed/1000
-  if(act!=='Rest')phase+=dt*speed*solo.c.speed/(100000*solo.seconds)
+  last=now
+  // Keep the scrubber on the selected tile. Others can have different
+  // speeds and cycle lengths, even when showing the same action.
+  for(const tile of tiles)if(tile.c.act!=='Rest'){
+   tile.phase+=dt*speed*tile.c.speed/(100000*tile.seconds)
+  }
+  phase=solo.phase
   paint(dt);schedule()
  }
  function paint(dt){
   if(!ready)return
   for(const tile of tiles){
-   const {c,frames,seconds}=tile
-   const u=c.act===act?phase:playing?elapsed*c.speed/(100*seconds):phase
+   const {c,frames,phase:u}=tile
    const n=frameAtPhase(u,frames)
    const time=c.act==='Rest'?null:n/frames+(c.part==='Mountain · Ink'?Math.floor(u)%orbitCycles(c):0)
    if(tile.last===time&&!tile.blend)continue
@@ -280,7 +326,7 @@ const rigReview=(()=>{
    target.onclick=()=>change(row,pose,index)
   }
   parent.append(target)
-  const item={...configFor(pose,index),ctx:canvas.getContext('2d'),images:artwork.images}
+  const item={...configFor(pose,index),phase,ctx:canvas.getContext('2d'),images:artwork.images}
   tiles.push(item)
   return item
  }
@@ -341,9 +387,13 @@ const rigReview=(()=>{
   for(const b of area.querySelectorAll('.rr-cell[data-key]'))b.classList.toggle('marked',keys.includes(b.dataset.key))
   by('Inbox').textContent=all.length?'Notes · '+all.length:'Notes'
  }
- async function refresh(outgoing){
+ async function refresh(outgoing,pinned=false){
   if(!active)return
   const token=++serial
+  const prior=new Map()
+  if(!pinned)for(const tile of tiles){
+   if(tile.c.part===currentPart())prior.set(keyFor(row,tile.c.act,tile.c.dir),tile.phase)
+  }
   ready=false;cancelAnimationFrame(raf);last=0;tiles=[]
   const stage=by('Stage'),views=by('Views')
   stage.replaceChildren();views.replaceChildren()
@@ -381,6 +431,10 @@ const rigReview=(()=>{
    views.hidden=grid
    if(!grid)directions.forEach((name,i)=>tile(views,act,i,216,name))
    solo=tiles.find(t=>t.c.act===act&&t.c.dir===dir)
+   for(const tile of tiles)if(tile!==solo){
+    const {act:pose,dir:angle}=tile.c
+    tile.phase=prior.get(keyFor(row,pose,angle))??(pose===act||!playing?phase:0)
+   }
    if(outgoing&&act!=='Rest'&&layout==='Solo'&&(outgoing.mats?.paths||courtClip(solo.c)))
     solo.blend={from:outgoing,progress:0}
    ready=true
@@ -691,6 +745,26 @@ const rigReview=(()=>{
   by('Back').onclick=()=>seek(+by('Scrub').value-1)
   by('Forward').onclick=()=>seek(+by('Scrub').value+1)
   by('Scrub').oninput=e=>seek(+e.target.value)
+  for(const [key,,low,high] of tuning){
+   const apply=value=>{
+    if(!ready||act==='Rest'||!Number.isFinite(value))return
+    const clip=keyFor()
+    const values=previews[clip]??={}
+    values[key]=Math.max(low,Math.min(high,Math.round(value)))
+    tune()
+   }
+   const number=by('Value'+key)
+   by('Tune'+key).oninput=e=>apply(+e.target.value)
+   number.oninput=()=>{
+    const value=+number.value
+    if(number.value!==''&&Number.isInteger(value)&&value>=low&&value<=high)apply(value)
+   }
+   number.onchange=()=>number.value===''?updateTuning():apply(+number.value)
+  }
+  by('ResetTune').onclick=()=>{
+   delete previews[keyFor()]
+   tune()
+  }
   by('Speed').onchange=e=>{speed=+e.target.value;persistPrefs()}
   for(const b of by('Actions').children)b.onclick=()=>change(row,rigActions[+b.dataset.index],dir)
   for(const b of by('Modes').children)b.onclick=()=>{layout=modes[+b.dataset.index];refresh()}

@@ -438,7 +438,7 @@ const streetKit=(()=>{
   return a+box(71,162,114,3,'#af967a',1)+box(3,0,250,59,'#754432',3)+box(7,20,242,34,paper,2)+
    label(title,128,3,13.5,cream,2.6)+g(label('GRAFFITIED AND CONFUSED   PAWS',0,0,7.75,ink,1.9),128,24,1,0,1.34)+e(202,29,1.7,1.7,ruby)+label('DOUBLE FEATURE',128,40,8,ruby,2)+times(21,i=>e(9+11.9*i,57,1.9,1.9,brass,1))
  }
- // Foot Rocker • the cut steel sign, roll-down mural and glass wall share
+ // Foot Rocker • the cut steel sign, steel shutter and glass wall share
  // the same centres as the doorway and the two recessed bays in corner.js.
  function rockerFront(c,depthPass){
   const {box,p,e,line,rect,label,ink,paper,yellow,denim,pine,clay}=c
@@ -459,14 +459,10 @@ const streetKit=(()=>{
   a+=g(p('M-2 1L10 0L5 8L11 7L-4 24L0 13L-7 14Z',steel,2,steel),212,13)+
      g(p('M-2 1L10 0L5 8L11 7L-4 24L0 13L-7 14Z',orange,1.7,steel),211,10)
   a+=line('M8 47H248 M9 3H247',2,steel)
-  // The live store layers its painted shutter and the player's actual
-  // high-tops over these panes. Give the distant drawing a simple silhouette.
+  // The recessed shutter uses the same steel slats at both distances.
   a+=rect(14,54,78,104,steel,2,0,ink)
-  if(!depthPass){
-   a+=p('M15 56H47L15 83Z',pine,0)+p('M15 145L90 104V133L15 156Z',yellow,0)+
-      e(52,105,25,25,orange,2.4)+line('M27 104L77 105M52 80L52 130M34 87Q57 106 34 123M70 87Q47 106 70 123',2.5)
-   a+=times(22,i=>wrap(line('M15 '+(57+i*4.6)+'h75',1,'#14191d'),.35))
-  }
+  a+=times(22,i=>g(line('M15 0H91',1,'#1c2023')+line('M16 1H90',.7,'#505557'),0,57+i*4.5))
+  a+=rect(15,154,76,3,lip,1.1,0,ink)+rect(46,150,14,3,metal,1.4,1,ink)
   // Black steel and glass doors, a glimpse of the floor and two brass pulls.
   a+=rect(97,53,62,111,'#827563',2.5,0,ink)+rect(98,54,60,16,'#96aaa9',0,0)
   a+=p('M99 148L119 118H140L158 148V161H99Z','#c7966a',0)

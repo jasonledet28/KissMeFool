@@ -422,7 +422,15 @@ window.roomArt={
  part:roomPart,
  sole(R,{plane,tex}){
   const {w,d,h,group}=R,ink='#30271f',pine='#245349',mint='#81b4a0',paper='#fff5d9',
-   red='#cf543b',gold='#ffca40',oak='#bd8052',glass='#9ec5c5',wall='#ead6b4'
+   red='#cf543b',gold='#ffca40',oak='#bd8052',glass='#9ec5c5',wall='#ead6b4',
+   iron='#272728',rail='#464644',edge='#716f62',light='#ffdf92',blue='#567889',gum='#c8894d'
+  // Keep the materials in a small family, the way the same colorways
+  // recur on the wire wall, the shelves and the stacks of size-four boxes.
+  const pairs=[
+   [paper,red,iron],[blue,paper,mint],[iron,iron,gold],[paper,pine,mint],
+   [red,iron,paper],[wall,paper,gum],[iron,blue,paper],[gold,paper,red],
+   [pine,mint,paper],[paper,iron,gum],[red,paper,iron],[mint,pine,gold],
+  ]
   // The two counter faces are also the actual tap targets. Draw detailed
   // merchandise at twice the room resolution, only when the room is built.
   const sign=(width,height,draw,detail=1)=>tex(width*detail,height*detail,({g,W,H})=>{
@@ -454,64 +462,159 @@ window.roomArt={
     g.beginPath();g.moveTo(x-r*.61,y+.04*r);g.quadraticCurveTo(x,y+r*1.14,x+r*.61,y)
     g.strokeStyle=ink;g.lineWidth=.086*r;g.stroke()
    }
-   draw({g,rect,dot,line,label,smile})
-  })
-  plane(w,d,tex(w,d,o=>roomWood(o,'#d39d6d',false)),[0,0,0],0,-Math.PI/2)
-  plane(w,d,tex(w,d,o=>o.box(0,0,w,d,paper)),[0,h,0],0,Math.PI/2)
-  const walls=(width,side)=>sign(width,h,({rect,dot,line,label,smile})=>{
-   const b=width*100
-   rect(0,0,b,350,wall,0)
-   for(let i=0;i<14;i++){
-    const x=((i*71+24)%b),y=37+(i*113)%180
-    line([[x,y],[x+27,y],[x+27,y-8]],'#d2b994',1.4)
-    line([[x+8,y+8],[x+37,y+8]],'#d2b994',1.4)
-   }
-   rect(0,246,b,104,pine)
-   for(let x=9;x<b;x+=26)line([[x,251],[x,345]],'#1a403a',1.6)
-   rect(0,239,b,11,oak);rect(0,337,b,12,'#774c32');rect(0,2,b,12,oak)
-   if(side===0){
-    // Long racing stripes above the two cabinets.
-    rect(0,29,b,13,red,0);rect(0,46,b,7,gold,0);rect(0,57,b,4,pine,0)
-   }else if(side<0){
-    // The size label echoes the one on the treehouse bed.
-    const cartons=[red,pine,'#567e91','#d89d41']
-    for(let i=0;i<3;i++){
-     const x=67+i*179
-     rect(x,60,157,242,'#795137',4)
-     for(let j=0;j<4;j++){
-      const y=117+j*60
-      for(let k=0;k<3;k++){
-       const a=x+8+k*48
-       for(let m=0;m<(j===0&&k===i?1:2);m++){
-        const t=y-28-25*m,c=cartons[(i+j*3+k+m)%4]
-        rect(a,t,44,24,c);rect(a-1,t,46,6,paper,1.4)
-        rect(a+4,t+10,17,11,paper,1)
-        label('4',a+12,t+19,10,ink,9);dot(a+35,t+14,3.1,ink,0)
-       }
-      }
-      rect(x-4,y-4,165,9,oak)
-     }
-    }
-   }else{
-    // Painted directly on the plaster above the fitting bench.
-    smile(b/2,125,70)
-    for(const s of [-1,1]){
-     for(let i=-1;i<=1;i++)line([[b/2+s*91,124+26*i],[b/2+s*(125-8*Math.abs(i)),124+38*i]],red,7)
-     for(let j=0;j<2;j++)rect(b/2+s*210-56,103+j*23,112,15,j?gold:pine,0)
-    }
-    label('FOOT ROCKER',b/2,225,27,pine,232)
-   }
-  })
-  plane(w,h,walls(w,0),[0,h/2,-d/2])
-  for(const s of [-1,1])plane(d,h,walls(d,s),[s*w/2,h/2,0],-s*Math.PI/2)
-  R.doorMesh=plane(w,h,sign(w,h,({g,rect,dot,line,label})=>{
-   const iron='#282828',copper='#b96b48',shadow='#703f33',steel='#384c51'
    const shape=(d,fill,n=1.5,stroke=ink)=>{
     const p=new Path2D(d)
     if(fill){g.fillStyle=fill;g.fill(p)}
     if(n){g.strokeStyle=stroke;g.lineWidth=n;g.stroke(p)}
     return p
    }
+   // Draw to the sole at y. A canvas high-top, a runner, a slip-on
+   // and a padded court shoe each have their own collar, tread and seams.
+   const sneaker=(x,y,index,flip,k=1)=>{
+    const [upper,panel,trim]=pairs[index%pairs.length],style=(index+Math.floor(index/12))%4
+    g.save();g.translate(x,y-1);g.scale(flip?-k:k,k)
+    if(style===0){
+     shape('M-24 -5 Q-22 -17 -24 -32 Q-19 -34 -7 -32 L-5 -34 L-1 -34 Q1 -18 10 -13 C21 -13 26 -11 26 -6Z',upper,2)
+     shape('M-23 -30 Q-12 -29 -6 -31 L-4 -26 L-22 -25Z',panel,1)
+     shape('M8 -12 Q23 -15 26 -7 L7 -6Z',paper,1)
+     const face=trim===iron?paper:ink
+     dot(-13,-18,5.4,trim,1.2)
+     for(const p of [-14.5,-11.5])dot(p,-19.6,.76,face,0)
+     shape('M-15.4 -17.5 Q-13 -13 -10.6 -17.5',null,1,face)
+     for(let j=0;j<5;j++)line([[-5+j*1.6,-27+j*3.2],[.5+j*1.65,-28+j*3.2]],upper===paper?ink:paper,1.7)
+    }else if(style===1){
+     shape('M-26 -7 L-21 -21 Q-19 -26 -14 -22 Q-10 -18 -5 -19 L-2 -25 Q6 -16 16 -14 Q29 -14 26 -7Z',upper,2)
+     shape('M-25 -9 L-21 -19 L-14 -18 L-9 -13 L-4 -15 L2 -10 L11 -15 L21 -12 L26 -8 L-12 -4Z',panel,1.1)
+     shape('M-21 -13 L-12 -15 L-8 -9 L-16 -7Z',trim,1.1)
+     for(let j=0;j<3;j++)line([[-3+j*3,-21+j*2],[1+j*3,-23+j*2]],upper===paper?ink:paper,1.7)
+    }else if(style===2){
+     shape('M-23 -5 L-24 -18 Q-21 -21 -17 -19 Q-11 -15 -7 -17 L0 -20 Q5 -15 18 -14 Q25 -13 25 -6Z',upper,2)
+     shape('M-11 -15 L0 -20 Q6 -15 16 -13 L8 -9 L-4 -9Z',panel,1.2)
+     shape('M-10 -15 L-6 -11 L-4 -17Z',paper,.9)
+     for(let j=0;j<3;j++)rect(-2+4*j,-16+j,3.8,3.8,trim,0)
+     for(let j=0;j<2;j++)rect(4*j,-12+j,3.8,3.8,trim,0)
+    }else{
+     shape('M-24 -6 L-24 -26 Q-25 -31 -20 -31 L-8 -28 Q-8 -34 -3 -30 L6 -16 Q9 -14 19 -13 Q26 -12 25 -6Z',upper,2)
+     shape('M-24 -26 L-9 -23 L-3 -29 L0 -24 L-7 -18 L-23 -20Z',panel,1.2)
+     shape('M-23 -17 L-16 -18 L-10 -12 L1 -17 Q5 -13 18 -13 L24 -10 L24 -7 L-24 -7Z',panel,1.1)
+     shape('M-14 -12 L-5 -16 L-2 -11 L-10 -9Z',trim,1)
+     for(let j=0;j<4;j++)line([[-6+2.4*j,-22+2*j],[-1+2.5*j,-24+2*j]],panel===paper?ink:paper,1.7)
+    }
+    shape(style===1?'M-27 -11 Q-14 -8 -4 -8 Q12 -6 26 -10 Q30 -6 23 -3 Q10 0 0 -1 L-8 -3 L-11 -1 H-27Z':
+     'M-25 -8 Q-3 -7 25 -9 Q29 -4 23 -2 Q12 0 -25 -1Z',style===2?gum:paper,2)
+    line([[-22,-5],[-10,-5]],style===0?panel:ink,1)
+    line([[8,-4],[21,-5]],ink,1)
+    g.restore()
+   }
+   draw({g,rect,dot,line,label,smile,shape,sneaker})
+  })
+  plane(w,d,tex(w,d,o=>{
+   roomWood(o,'#d39d6d',false)
+   // Short, hard-edged contact shadows sit under the cabinets and shelving.
+   const {g,X,Y}=o
+   g.fillStyle='#5c3b2d4a'
+   for(const x of [0,w-.19])g.fillRect(X(x),0,X(.19),Y(0))
+   g.fillRect(X(.52),0,X(3.5),X(.73));g.fillRect(X(4.14),0,X(1.98),X(.87))
+  }),[0,0,0],0,-Math.PI/2)
+  plane(w,d,sign(w,d,({rect,line})=>{
+   rect(0,0,660,670,rail,0)
+   for(let z=16;z<670;z+=44)line([[0,z],[660,z]],iron,2)
+   for(const x of [48,248,412,612]){
+    rect(x-8,0,16,670,iron,1)
+    for(let z=54;z<660;z+=146)rect(x-5,z,10,82,paper,1,4)
+   }
+  }),[0,h,0],0,Math.PI/2)
+  const walls=(width,side)=>sign(width,h,({rect,dot,line,label,smile})=>{
+   const b=width*100
+   rect(0,0,b,350,rail,0)
+   for(let i=0;i<26;i++){
+    const y=12+i*13
+    line([[0,y],[b,y]],iron,2)
+    line([[0,y+2],[b,y+2]],'#5d5b51',.9)
+   }
+   rect(0,325,b,25,iron);rect(0,0,b,14,iron)
+   line([[0,328],[b,328]],edge,2);line([[0,345],[b,345]],'#171817',3)
+   if(side===0){
+    // Run the shop colors behind the two stations without competing with the cards.
+    for(const [y,n,c] of [[42,13,red],[55,7,gold],[64,4,mint]])
+     line([[0,y+51],[73,y],[b-73,y],[b,y+51]],c,n)
+    for(const x of [26,b-26]){
+     rect(x-10,117,20,165,iron,2,5)
+     rect(x-4,122,8,153,paper,0,3)
+    }
+    return
+   }
+   const center=b/2
+   for(const x of [20,b-208]){
+    rect(x-5,21,198,302,iron,3,5)
+    rect(x,27,188,289,'#353837',0)
+    for(let i=0;i<16;i++)line([[x+7+i*11.5,29],[x+7+i*11.5,313]],'#282a29',1.5)
+    for(const u of [x+4,x+184]){
+     line([[u,30],[u,311]],edge,3)
+     for(let y=39;y<314;y+=13)dot(u,y,1.5,iron,0)
+    }
+    for(let i=0;i<6;i++){
+     const y=39+46*i
+     rect(x+7,y-6,174,5,'#be8d52',0)
+     rect(x+8,y-6,172,2.5,paper,0)
+     for(const u of [x+34,x+94,x+154]){
+      line([[u-19,y+2],[u+19,y+2]],'#ffe6ac28',3)
+      line([[u-12,y+6],[u+12,y+6]],'#ffe6ac22',2)
+     }
+    }
+   }
+   if(side<0){
+    // A short stack of back stock, including the same size-four label as home.
+    rect(224,22,222,300,iron,3)
+    const cartons=[red,pine,blue,oak]
+    for(let j=0;j<5;j++){
+     const y=78+j*58
+     for(let k=0;k<4;k++){
+      const a=237+k*50
+      for(let m=0;m<(j===0&&k===1?1:2);m++){
+       const t=y-29-24*m,c=cartons[(j*3+k+m)%4]
+       rect(a,t,45,24,c);rect(a-1,t,47,6,paper,1.4)
+       rect(a+4,t+10,20,11,paper,1);label('4',a+10,t+19,10,ink,9)
+       for(const px of [17,20,21])line([[a+px,t+12],[a+px,t+19]],ink,1)
+       dot(a+36,t+14,3.1,ink,0)
+      }
+     }
+     rect(229,y-4,212,7,oak,1.5);rect(232,y-3,206,2,light,0)
+    }
+   }else{
+    // Enamel sign above the fitting bench.
+    rect(center-111,23,222,230,pine,4,5)
+    rect(center-104,30,208,216,wall,2,3)
+    for(const x of [-95,95])for(const y of [39,237])dot(center+x,y,2,iron,0)
+    smile(center,123,62)
+    for(const s of [-1,1])for(let i=-1;i<=1;i++)
+     line([[center+s*71,122+19*i],[center+s*(92-4*Math.abs(i)),122+29*i]],red,5)
+    label('FOOT ROCKER',center,221,23,pine,189)
+   }
+  },1.5)
+  plane(w,h,walls(w,0),[0,h/2,-d/2])
+  const racks=[]
+  for(const s of [-1,1]){
+   const rot=-s*Math.PI/2
+   plane(d,h,walls(d,s),[s*w/2,h/2,0],rot)
+   // Recess the supports behind the shoes, keep the fronts inside the
+   // existing wall clearance and cut the whole bay away with its wall.
+   const shelves=roomPart(group,'Floating shelves',s*(w/2-.11),0,0,box=>{
+    for(const z of [-2.21,2.21])for(let i=0;i<6;i++){
+     const y=2.69-i*.46
+     box(0,y-.033,z,.22,.066,1.88,iron)
+     box(-s*.11,y-.02,z,.013,.021,1.85,edge)
+     box(-s*.05,y-.065,z,.055,.018,1.74,light)
+    }
+   })
+   const shoes=plane(d,h,sign(d,h,({sneaker})=>{
+    for(const [bay,x] of [20,462].entries())for(let i=0;i<6;i++)for(let j=0;j<3;j++)
+     sneaker(x+34+60*j,81+46*i,i*5+j*3+bay*17+(s>0?9:0),!!bay)
+   },2),[s*(w/2-.14),h/2,0],rot)
+   racks.push({s,shelves,shoes})
+  }
+  R.doorMesh=plane(w,h,sign(w,h,({rect,dot,line,label,shape,g})=>{
+   const copper='#b96b48',shadow='#703f33',steel='#384c51'
    // One continuous view through the transom, glass doors and left display.
    // The arena's striped turf roof sits above two rolled bands of copper.
    rect(0,0,660,350,'#8ec9df',0)
@@ -558,40 +661,9 @@ window.roomArt={
    rect(0,25,430,311,'#d1edee26',0)
    for(const x of [58,151,302,402])for(const [i,b] of [[0,12],[15,4]])
     line([[x-50+i,190],[x+24+i,54]],'#fffce433',b)
-   // The far side of the painted shutter is dark. The same wire
-   // suspension hardware carries the indoor sneaker display on both bays.
+   // From here the plain, closed shutter is to the right of the doors.
    rect(423,20,237,321,'#39413e')
    for(let y=32;y<315;y+=11)line([[425,y],[656,y]],'#242929',2)
-   const colors=[red,'#4587a2',gold,pine,'#ee997e',paper,'#9284b6',mint]
-   function trainer(x,y,i,flip){
-    g.save();g.translate(x,y);g.scale(flip?-1:1,1)
-    const color=colors[i%colors.length],panel=colors[(i+3)%colors.length]
-    shape('M-25 -5 L-24 -23 Q-24 -26 -19 -26 L-9 -23 L-6 -27 L1 -27 Q5 -16 20 -13 Q27 -12 25 -4Z',color,2)
-    shape('M-23 -17 Q-14 -17 -11 -10 L-4 -10 L-10 -23 L-5 -24 Q-1 -15 5 -11 L18 -13 L23 -10 L23 -5 H-24Z',panel,1)
-    shape('M-25 -8 Q3 -6 24 -10 Q28 -7 25 -3 Q11 0 -25 -2Z',paper,1.8)
-    line([[-21,-5],[-7,-5]],ink,.9)
-    line([[-18,-13],[-12,-18],[-8,-13],[-3,-16]],paper,2)
-    for(let j=0;j<3;j++)line([[j*3-2,-21+j*3],[j*3+3,-23+j*3]],paper,1.5)
-    g.restore()
-   }
-   for(const side of [0,1]){
-    const x=side?437:27
-    for(const a of [x+9,x+185]){
-     line([[a,29],[a,287]],iron,1.6)
-     line([[a+1,29],[a+1,286]],'#edead6',.7)
-    }
-    for(let j=0;j<4;j++){
-     const y=91+64*j
-     rect(x,y,194,4,'#add9d3',1.4,1)
-     line([[x+3,y+1],[x+190,y+1]],paper,.9)
-     for(const a of [x+9,x+185])rect(a-2,y-1,5,8,'#8b988d',1)
-     if(!side&&j===3){
-      const pair=globalThis.DESIGNER_LACES.windowArt()
-      rect(x+52,y-5,90,5,oak,1.4)
-      g.drawImage(pair,x+56,y-61,82,57.4)
-     }else for(let k=0;k<3;k++)trainer(x+37+k*60,y,j*3+k+side*4,!!side)
-    }
-   }
    // Black storefront mullions. Keep the walkable opening at 251–409.
    rect(0,0,660,28,iron,0)
    for(const x of [0,230,409,644])rect(x,24,x===230?21:16,326,iron,2)
@@ -616,6 +688,30 @@ window.roomArt={
    line([[279,161],[330,145],[381,161]]);dot(330,145,4,gold)
    rect(274,155,112,47,paper,3,5);label('EXIT',330,189,29,red,94)
   },2),[0,h/2,d/2],Math.PI)
+  // A wire display just inside each pane gives a little parallax against
+  // the street. No mesh spans the doorway or the sign above the exit.
+  const laces=globalThis.DESIGNER_LACES
+  const windows=[1,-1].map(s=>plane(2.12,2.78,sign(2.12,2.78,({rect,line,sneaker})=>{
+   for(let j=0;j<5;j++){
+    const x=4+51*j
+    line([[x,0],[x,278]],iron,1.8)
+    line([[x+.6,0],[x+.6,278]],'#c7c1aa',.65)
+   }
+   for(let i=0;i<7;i++){
+    const y=37+38*i
+    if(s>0&&i===5)continue
+    rect(1,y,210,3,glass,1.2,1)
+    line([[2,y+.6],[210,y+.6]],paper,.9)
+    for(let j=0;j<5;j++)rect(2+51*j,y-1,4,6,edge,1,1)
+    if(s>0&&i===6){
+     // Keep the recognizable smileys and the marker drawings in their own bay.
+     rect(46,y-9,120,9,iron,1.4,2);rect(49,y-7,114,2,light,0)
+    }else for(let j=0;j<4;j++)sneaker(29+51*j,y,i*7+j*5+(s>0?2:13),s>0,.84)
+   }
+  },2),[s*2.08,1.84,d/2-.14],Math.PI))
+  // Use the exterior's live texture so the pair appears even on a cold
+  // start directly inside Foot Rocker, before the idle frame has loaded.
+  windows.push(plane(.98,.686,laces.windowTexture(),[2.08,.997,d/2-.15],Math.PI))
   plane(2.27,1.03,sign(2.27,1.03,({rect,smile})=>{
    rect(1,1,225,101,pine,2,5)
    for(const s of [-1,1])for(let j=0;j<2;j++)for(let i=0;i<6;i++){
@@ -624,7 +720,6 @@ window.roomArt={
    smile(113,51,36)
   }),[0,.006,2.59],0,-Math.PI/2)
 
-  const laces=globalThis.DESIGNER_LACES
   R.rack=plane(3.38,2.64,sign(3.38,2.64,({g,rect,line,label,dot})=>{
    rect(2,2,334,260,oak,4,6)
    rect(11,8,316,244,pine,3,5)
@@ -692,6 +787,8 @@ window.roomArt={
    const x=cam.position.x-group.position.x,z=cam.position.z-group.position.z
    cabinets.visible=R.rack.visible=R.socks.visible=z>-2.46
    bench.visible=x<2.49
+   for(const {s,shelves,shoes} of racks)shelves.visible=shoes.visible=s*x<w/2-.24
+   for(const pane of windows)pane.visible=z<d/2-.16
   }
  },
  soda(R,{plane,tex}){

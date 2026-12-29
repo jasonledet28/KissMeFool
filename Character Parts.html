@@ -1349,7 +1349,7 @@ function originalFace(c,base,mats){
  }
 }
 function matrixList(time,motion={},view=layers(),project){
-if(motion.part==='Graffiti Kid · Cast revision')motion={...motion,part:'Graffiti Kid · Ink'}
+if(motion.part==='Graffiti Kid · Cast revision')motion={...motion,part:'Graffiti Kid · Ink',castRevision:true}
 if(time!=null&&courtPlayer(motion.part)>=0&&['Walk','Run','Idle','Talk','Wave'].includes($('motion').value)){
  const court=courtMotion(view,time,$('motion').value,motion,project,courtPlayer(motion.part))
  if(court)return court
@@ -1566,24 +1566,33 @@ function mouseMotion(view,time,act,motion,project){
 // F193. One stride has two steps. During support a point on the rubber
 // sole travels with the pavement, while the ankle arcs around that point.
 // The swing then joins the trailing toe to the next heel strike.
-function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,showSole,run){
+function rollingStep(u,f,d,span,foot,ref,side,settings,power,amp,showSole,run,artist){
  const {sin,cos,PI,abs,max,min}=Math
  const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
  const step=span*(run?.96:.82)*(settings.stride??100)/100
  const heel=settings.heel??15,toe=settings.toe??33
  const w=foot.w*(foot.scaleX??1),h=foot.h*(foot.scaleY??1)
- const reach=step*power
- const lane=ref?(240+side*(abs(d)===1?14.5:8)*d-ref.x)*power:0
+ // The kid has short shins and large sneakers. Give the advancing
+ // heel room to clear the trailing toe on both half-strides.
+ const reach=step*power*(artist&&f?(d?1.36:1.12):1)
+ // Remove the spread of the standing pose in profile. Keep a narrow
+ // track on diagonals and preserve offsets from the saved registration.
+ const track=artist?(f?5:24.5):abs(d)===1?14.5:8
+ const lane=ref?(240+side*track*d-ref.x)*power:0
  const scale=foot.scale
  function position(z,pitch,lift){
   // Preserve the existing front Walk toe reveal. A rear heel lifts
   // with the shoe, without a strip of tread or a matching vertical gap.
-  const angle=amp*pitch,roll=f?f*angle:run?-side*d*angle*.16:0,a=roll*PI/180
-  const tread=!run&&showSole&&d>0?max(0,-d*sin(angle*PI/180))*w*.46:0
+  // The kid's sneakers point outwards in both end views. Project
+  // the roll onto each visible toe, reversing sides from behind.
+  const angle=amp*pitch,roll=f?f*angle:artist?side*d*angle*.38:run?-side*d*angle*.16:0,a=roll*PI/180
+  const tread=(artist?!f:!run)&&showSole&&d>0?max(0,-d*sin(angle*PI/180))*w*.46:0
   const axis=w*((roll<0?.075:.925)-foot.px)
   const sole=h*(1-foot.py)
   const rock=axis*sin(a)+sole*(cos(a)-1)
-  const round=min(1,abs(a)*5)*(pitch<0?.9:1.35)
+  // Allow for the rounder rubber toe and tighter heel in the rear art.
+  const round=artist?min(1,abs(a)*8)*(d<0?(pitch<0?.3:2):pitch<0?.7:1.25):
+   min(1,abs(a)*5)*(pitch<0?.9:1.35)
   return {dx:lane+f*z+scale*(axis*(1-cos(a))+sole*sin(a)),
    dy:lift+.045*(abs(d)*reach/2-d*z)+scale*(rock-round+tread),roll,tread}
  }
@@ -1623,7 +1632,8 @@ function bipedMotion(view,time,act,motion,project){
  const ease=x=>{const q=max(0,min(1,x));return q*q*(3-2*q)}
  const pulse=(a,b)=>t<=a||t>=b?0:sin(PI*(t-a)/(b-a))**2
  const run=act==='Run',gait=run||act==='Walk',hop=act==='Hop',wave=act==='Wave',talk=act==='Talk',float=act==='Float'
- const broccoli=name==='Broccoli · Ink',rolling=gait&&broccoli
+ const broccoli=name==='Broccoli · Ink',artist=gait&&motion.castRevision
+ const rolling=gait&&broccoli
  const bloom=name==='Mrs. Bloom · Ink',heavy=/Rat King|Gus|Robot|Coffee Cop/.test(name)
  const light=/Astronaut|Flower Cloud|Rain Cloud|Planet Head/.test(name),musical=/Dee|Striped Kid|Curly/.test(name)
  const energy=bloom?.72:heavy?.83:musical?1.13:light?.92:1
@@ -1635,7 +1645,7 @@ function bipedMotion(view,time,act,motion,project){
  const land=hop?pulse(.025,.22)+pulse(.74,.98):0
  const contact=run?.35:.55,flight=run?max(0,1-((t%.5-.425)/.075)**2):0
  const air=bounce*(jump*(light?54:45)*energy+flight*6+(float?24-(light?13:8)*cos(p):0))
- const press=rolling&&!run?4.6*sin(2*p):gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
+ const press=(rolling||artist)&&!run?4.6*sin(2*p):gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
  const sway=gait?-d*side*sin(p+.4)*(run?4:3):sign*greet*2+(musical?1.3*breath:0)
  const lean=gait?f*((run?6.8:2.6)+1.15*beat)+d*side*breath:side*(talk?1.45*nod:musical?1.7*breath:.65*breath)+sign*(greet*2+jump*2.5-land*2)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
@@ -1672,13 +1682,13 @@ function bipedMotion(view,time,act,motion,project){
   const span=hypot(start.e-ankle.e,start.f-ankle.f)||1
   const kick=jump+(float?.58+.22*sin(p+phase):0),power=amp(leg)*energy
   let dx,dy,roll,translated=false
-  const ref=broccoli&&(gait||hop)&&source?.find(l=>l.id===foot.id)
+  const ref=(artist||broccoli&&(gait||hop))&&source?.find(l=>l.id===foot.id)
   if(ref){
    const thigh=source.find(l=>l.id===leg.id)
    translated=thigh&&hypot((ref.x-foot.x)-(thigh.x-leg.x),(ref.y-foot.y)-(thigh.y-leg.y))<.001
   }
-  if(rolling){
-   const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),original(foot,translated),run)
+  if(rolling||artist){
+   const step=rollingStep(u,f,d,span,foot,ref,suffix==='left'?-1:1,motion,power,amp(foot),original(foot,translated),run,artist)
    dx=step.dx;dy=step.dy;roll=step.roll
    if(step.tread>.01)(out.treads??=new Map()).set(foot,step.tread)
   }else{
@@ -1694,9 +1704,9 @@ function bipedMotion(view,time,act,motion,project){
    .rotate(-bearing(ankle.e-start.e,ankle.f-start.f)).translate(-start.e,-start.f)
   out.set(leg,align.multiply(rest.get(leg)))
   if(!amp(leg)||!original(leg,translated)||!original(foot,translated)||/^(Flower Dress|TV) · Ink$/.test(name))continue
-  const length=rolling?span*(run?1.09:1.038):span
+  const length=rolling||artist?span*(run?1.09:1.038):span
   const bend=Math.sqrt(max(0,length*length-len*len))*.5*ease((length-len)/3)
-  const rear=broccoli&&dir===4&&(gait||hop)
+  const rear=dir===4&&(artist||broccoli&&(gait||hop))
   const knee=(rear?Math.sign(start.e-center.e)*bend*(hop?.32:run?.13:.105):
    f*(bend+lift*3)-side*phase*abs(d)*bend*.22)*min(1,max(0,amp(leg)))
   const kx=(hip.e+x)*.5+knee*ay/len,ky=(hip.f+y)*.5-knee*ax/len
@@ -1782,12 +1792,12 @@ function bipedMotion(view,time,act,motion,project){
     const lead=-(l.beat||(left?1:-1)),reach=lead*cos(p-.1)
     const up=max(0,reach)**2
     r=d*outward*stride*(upper?-10-12*lead*cos(p+.12):wrist?-19*up:2+9*reach+42*up)
-   }else if(rolling&&!run&&dir===0){
-    // In Front, depth reads through a bent elbow over the opposite
+   }else if(rolling&&!run&&!f){
+    // Reverse the elbow arc in Back, keeping the lead opposite the
     // heel. The wrist follows the sleeve just after contact.
     const lead=-(l.beat||(left?1:-1)),drive=lead*cos(p+.12),reach=lead*cos(p-.1)
     const lift=max(0,reach)**2
-    r=outward*stride*(upper?-4-10*drive:wrist?-16*lift:1+7*reach+31*lift)
+    r=d*outward*stride*(upper?-4-10*drive:wrist?-16*lift:1+7*reach+31*lift)
    }else if(gait){
     const swing=cos(p+.08)*(l.beat||(left?1:-1))*stride*energy
     r=(upper?1:wrist?-.25:.32)*swing*(f*(run?35:22)+side*(run?10:6)*abs(d))

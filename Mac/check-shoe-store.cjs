@@ -128,14 +128,14 @@ function game(save={}){
 }
 
 const {S,DAY,P,P2,WARDROBE,home,sole,run,tap,map,button,body,panel,close,inp,visits,save,leaveRoom,laces}=game()
-// The window and mural should occupy separate bays at their intended aspect ratios.
+// Only the custom high-tops get an overlay. Keep the west shutter clear.
 const panels=[],front=section('district-runtime.js',"if(id==='sole'&&globalThis.STORY?.locate(l))", '\n  }')
 vm.runInNewContext(front,{id:'sole',l:{...lot,fc:{shop:lot.shop}},STORY:S,DESIGNER_LACES:laces,
  k:lot.w/242,D:lot.d,b:{children:[new THREE.Group()]},panel:(_,x,y,z,w,h,texture)=>{
   assert(Math.abs(w/h-texture.image.width/texture.image.height)<1e-3,'The facade art must keep its proportions')
   panels.push({x,w,h})
  }})
-assert(panels.some(p=>p.x+p.w/2 < -S.shop.half&&p.h>p.w),'Mural to the left of the door')
+assert.equal(panels.length,1,'Keep the shutter beside the doors unpainted')
 assert(panels.some(p=>p.x-p.w/2 > S.shop.half&&p.w>p.h),'Custom shoes to the right of the door')
 run()
 assert.equal(S.step,'locked')

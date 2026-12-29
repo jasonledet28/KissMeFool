@@ -104,3 +104,15 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
  #rrStage{height:360px}
  .rr-player:has(#rrStage.rr-multi):has(#rrViews[hidden]) #rrStage{height:450px}
 }
+#rrTune{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:clamp(10px,1.5vw,24px);padding:0 4px}
+.rr-control{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:12px;font-weight:650}
+.rr-control label{margin:0;font-size:inherit}
+.rr-control span{color:#1f624e}
+.rr-control input[type=number]{width:56px;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;background:#fffdf7;padding:3px 5px;margin-right:3px;border-radius:6px}
+.rr-control input[type=range]{grid-column:1 / -1;min-width:0;width:100%;padding:0;margin:5px 0 0;accent-color:#1f624e;cursor:pointer}
+@media(max-width:600px){
+ #rrTune{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rrResetTune{grid-column:1 / -1;justify-self:end;padding:5px 9px}
+ .rr-control{grid-template-columns:1fr}
+ .rr-control label{margin-bottom:3px}
+}

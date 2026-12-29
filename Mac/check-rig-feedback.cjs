@@ -37,7 +37,7 @@ class Img extends El{
  decode(){return Promise.resolve()}
 }
 function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,library={}}={}){
- let api,timer=0,held=[],saved=true,events={},sent=[],timers=new Map()
+ let api,animate,timer=0,held=[],saved=true,events={},sent=[],timers=new Map()
  const painted=[];const window={matchMedia:()=>({matches:false}),characterPose:(c,t)=>{painted.push({c,t});return {sampled:{mats:{paths:new Map()}}}},addEventListener:(e,f)=>events[e]=f,removeEventListener:e=>delete events[e]}
  const area=new El('div'),els={}
  Object.defineProperty(area,'innerHTML',{set(v){
@@ -96,19 +96,45 @@ function app({disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=f
    const response=state()
    respond(()=>reply(response))
  }
- const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:true,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100}),requestAnimationFrame:()=>0,cancelAnimationFrame(){},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
+ const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:true,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100,bounce:100,tilt:100}),requestAnimationFrame:f=>{animate=f;return 1},cancelAnimationFrame(){animate=null},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
  api=Function(...Object.keys(ctx),source+';return rigReview')(...Object.values(ctx))
  const el=k=>els['rr'+k]
  const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
  const press=(k,i)=>i===undefined?el(k).click():el(k).children[i].click()
  const paste=()=>events.paste({clipboardData:{files:[{type:'image/png'}]},preventDefault(){}})
- return {painted,api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
+ return {painted,tick:t=>animate(t),api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
    hold:b=>delayed=b,deliver:()=>held.splice(0).forEach(f=>f()),setSave:b=>saved=b,
    finish:ok=>{rounds.at(-1).status=ok?'finished':'failed';reply()},
    reload:()=>app({disk,prefs,rounds,images}),open:async()=>{api.open();await pause()}}
 }
 
 async function check(){
+ {
+  const key='scribble.rig-review.v1'
+  const preview=app({prefs:{[key]:JSON.stringify({id:'r27',act:'Run',dir:7})}})
+  await preview.open()
+  assert.equal(preview.el('Tune').hidden,false)
+  preview.change('Scrub',3)
+  for(const [field,value] of Object.entries({speed:66,bounce:0,tilt:141})){
+   preview.change('Tune'+field,value)
+   for(const {c,t} of preview.painted.slice(-2)){
+    assert.equal(c.dir,7)
+    assert.equal(c[field],value)
+    assert.equal(t,.25)
+   }
+  }
+  const again=preview.reload()
+  await again.open()
+  assert.equal(again.painted.at(-1).c.bounce,0)
+  again.press('Views',1);await pause()
+  assert(!again.el('Tune').hidden)
+  assert.equal(+again.el('Tunetilt').value,100)
+  assert.equal(again.painted.at(-1).c.tilt,141)
+  again.press('Views',7);await pause()
+  again.press('ResetTune')
+  for(const k of ['speed','bounce','tilt'])assert.equal(again.painted.at(-1).c[k],100)
+  assert.deepEqual(again.disk,initial())
+ }
  const ghostTest=app({prefs:{'scribble.rig-review.v1':JSON.stringify({id:'r27',act:'Float',layout:'All poses'})}})
  await ghostTest.open()
  const control=k=>ghostTest.el(k),float=()=>control('Actions').children[4]
@@ -349,4 +375,74 @@ async function reviewFilter(){
  console.log('pass: In review filters latest changes, drafts and Revise, preserves pins, wraps, resumes and clears on approval')
 }
 
-check().then(pins).then(versioncheck).then(reviewFilter).catch(err=>{console.error(err);process.exitCode=1})
+async function previewSettings(){
+ const prefs={'scribble.rig-review.v1':JSON.stringify({id:'r27',act:'Run',dir:7,runPreview:{bounce:21,speed:71,tilt:90}})}
+ const library={cast:{'Graffiti Kid · Cast revision':{}}}
+ const r=app({prefs,library}),{change,press,el}=r
+ await r.open()
+ const slider=k=>+el('Tune'+k).value
+ assert.equal(slider('bounce'),21)
+ change('Who','artist');await pause()
+ assert.equal(slider('speed'),100)
+ press('Modes',1);await pause() // All views
+ change('Tunespeed',50)
+ r.tick(100);r.tick(180);r.tick(260)
+ const times=new Map(r.painted.map(({c,t})=>[c.dir,t]))
+ assert.equal(times.get(7),0)
+ for(const [i,t] of times)if(i!==7)assert.equal(t,1/12)
+ change('Scrub',6)
+ change('Tunebounce',0);change('Valuetilt','119')
+ assert.equal(slider('tilt'),119)
+ assert.equal(r.painted.at(-1).t,.5)
+ assert.equal(r.painted.at(-1).c.bounce,0)
+ press('Stage',1);await pause()
+ assert.equal(slider('bounce'),100)
+ change('Tunebounce',16)
+ press('Stage',7);await pause()
+ assert.equal(slider('bounce'),0)
+ press('Modes',2);await pause() // All poses
+ assert.equal(slider('tilt'),119)
+ press('Actions',2);await pause()
+ assert.equal(slider('tilt'),100)
+ change('Tunetilt',65)
+ press('Modes',3);await pause() // Compare
+ assert.equal(slider('tilt'),65)
+ change('Version','saved');await pause()
+ assert.equal(slider('tilt'),100)
+ change('Version','new');await pause()
+ assert.equal(slider('tilt'),65)
+ press('ResetTune')
+ assert.equal(slider('tilt'),100)
+ press('Actions',0);await pause()
+ assert(el('Tune').hidden)
+ press('Actions',3);await pause()
+ assert.equal(slider('tilt'),119)
+ change('Who','ghost');await pause()
+ press('Actions',4);await pause()
+ assert(!el('Tune').hidden)
+ change('Tunetilt',122)
+ const a=app({prefs,library});await a.open()
+ assert.equal(+a.el('Tunetilt').value,122)
+ a.change('Who','r27');await pause()
+ a.press('Actions',3);await pause()
+ assert.equal(+a.el('Tunebounce').value,21)
+ assert.deepEqual(r.disk,initial())
+ assert.equal(r.sent.filter(m=>m.reviews||m.castRound==='submit').length,0)
+ // Each tile keeps its own time when pausing to tune and switching focus.
+ const grid=app({prefs:{'scribble.rig-review.v1':JSON.stringify({id:'r27',act:'Wave',dir:2,layout:'All poses',previews:{'r27|Wave|side':{speed:50},'r27|Run|side':{speed:150}}})}})
+ await grid.open()
+ for(const t of [100,175,250,325,400,475,550,600])grid.tick(t)
+ const timesOf=()=>new Map(grid.painted.filter(f=>f.c.dir===2).map(({c,t})=>[c.act,t]))
+ const held=timesOf()
+ assert.equal(held.get('Run'),.75)
+ assert.equal(held.get('Wave'),.25)
+ grid.press('Play')
+ grid.change('Tunebounce',20)
+ assert.deepEqual(timesOf(),held)
+ grid.press('Stage',3);await pause()
+ assert.equal(grid.el('Frame').textContent,'10 / 12')
+ assert.deepEqual(timesOf(),held)
+ console.log('pass: per-clip sliders, prior Broccoli settings, preview speeds, pinned frames, all layouts, revision isolation, Ghost Float and reset')
+}
+
+check().then(pins).then(versioncheck).then(reviewFilter).then(previewSettings).catch(err=>{console.error(err);process.exitCode=1})

@@ -30,6 +30,14 @@ function save(){
  catch{note('Could not autosave. Back up the scene in Project.');if(get('savedWorld'))get('savedWorld').textContent='Unsaved'}
 }
 window.savePlayEdits=edits=>{
+ // Playtest runs in a disposable WebView. Keep tool preferences in this
+ // editor, separate from projects, map transactions and undo history.
+ if(edits?.gameTools){
+  try{
+   localStorage.setItem(gameToolsKey,JSON.stringify(edits.gameTools))
+   return true
+  }catch{window.editFailure='Could not save Game tools on this device.';return false}
+ }
  window.editFailure='Check the selected object and retry.'
 
  try{
@@ -287,6 +295,7 @@ function rain(t){
 }
 requestAnimationFrame(rain)
 let testing=false
+const gameToolsKey='scribble.game-tools.v1'
 function packLiveRig(part){
  const views=viewsFor(part),art={},custom={},settings={}
  const original=templates[part==='Graffiti Kid · Cast revision'?'Graffiti Kid · Ink':part]
@@ -415,6 +424,7 @@ async function playtest(mode,point,focus,readerPreview){
    }
   }
   data.editorBuild=labBuild
+  try{data.gameTools=JSON.parse(localStorage.getItem(gameToolsKey)||'{}')}catch{data.gameTools={}}
   note('Loading '+project.name+'…');send({play:data,back:page,launch})
  }catch(e){note('Preview unavailable. '+e.message)}finally{testing=false}
 }

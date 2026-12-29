@@ -208,6 +208,33 @@ function closeToFloor(m,rest,foot,label){
  const error=bottom(m,foot)-bottom(rest,foot)
  assert(Math.abs(error)<1,label+' drifting toes '+foot.id+' by '+error)
 }
+// Graffiti Kid's Cast revision shares art with the original, but only
+// the revision rolls on its soles. Check both steps, including the far one.
+{
+ const part='Graffiti Kid · Cast revision',views=S.cast['Graffiti Kid · Ink']
+ for(const [dir,key] of rigViewKeys.entries())for(const act of ['Walk','Run']){
+  const ls=poseLayers(views[key],act),config={part,dir,act}
+  const rest=api.frame(ls,config,null,S),feet=ls.filter(l=>l.kind==='foot')
+  const run=act==='Run',n=run?12:24,end=run?4:12
+  assert.equal(feet.length,2)
+  for(let i=0;i<n;i++){
+   const m=api.frame(ls,config,i/n,S),label=part+' '+key+' '+act+' '+(i+1)
+   const xs=feet.map(l=>m.get(l).translate(l.x,l.y).e)
+   if(i%(n/2)===0)assert(Math.abs(xs[0]-xs[1])>20,label+' overlapping ankles')
+   for(const foot of feet){
+    const left=foot.id==='shoe_left',beat=(i+(left?0:n/2))%n
+    const q=m.get(foot),facing=dir%4===0?(left?-1:1)*(dir===4?-1:1):dir>4?-1:1
+    const angle=Math.atan2(q.b,q.a)*180/Math.PI*facing
+    if(!beat)assert(angle < -5,label+' heel strike')
+    if(beat===end/2)assert(Math.abs(angle)<1,label+' support')
+    if(beat===end)assert(angle>10,label+' toe push')
+    if(beat<=end&&dir%4===2)closeToFloor(m,rest,foot,label)
+    if(dir>=3&&dir<=5)assert(!m.treads?.has(foot),label+' rear tread')
+    if(run&&i%6===5)assert(bottom(rest,foot)-bottom(m,foot)-(m.treads?.get(foot)||0)>3,label+' flight')
+   }
+  }
+ }
+}
 // F796–F797. Broccoli's neutral setup was fitted on Wave, separately
 // per direction. Protect either kind of pre-existing Walk edit.
 {
@@ -385,6 +412,13 @@ function closeToFloor(m,rest,foot,label){
    for(const t of [0,.5]){
     const {pt}=sample('Run',t)
     assert((pt('hand_left').f-pt('hand_right').f)*(t?-1:1)>5,key+' Run wrist lead')
+   }
+  }
+  if(dir===4){
+   for(const t of [0,.5]){
+    const {pt}=sample('Walk',t)
+    for(const [id,gap] of [['forearm',2],['hand',5]])
+     assert((pt(id+'_left').f-pt(id+'_right').f)*(t?-1:1)>gap,'Back Walk '+id+' lead')
    }
   }
   const start=sample('Hop',0),peak=sample('Hop',.5)

@@ -43,11 +43,11 @@ The day clock starts in free play. A full day is about ten minutes of running ti
 
 **Day 2 · Foot Rocker.** A shimmer draws you to a price tag on the ProVerse shoebox. Tap to enlarge it against a grey background. The X closes it just like the watch. On the first read, a shoe icon flies from the printed address to the watch, echoing the way gum flew to the counter. Foot Rocker stays marked at **29 Carroll Street**, across from More-Plays Center.
 
-The painted shutter to the left of the doors is a tribute to Kobe and Gianna. A dad in 24 and his daughter in 2 share a basketball with a smiley. The shoes are in the right window. From inside, you can look back through the sneaker shelves at the arena.
+Leave the steel shutter on the left unpainted for now. The shoes are in the right window. From inside, you can look back through the sneaker shelves at the arena.
 
 The window pair has your smiley patches, red checkered laces and hand-drawn marker art. Let the player linger or walk past. Only walking in triggers the brief, wordless memory of someone trying you on. It plays once. You can skip it, leave without spending money and come back to shop.
 
-The rack offers six designer laces. Try a pair on your own shoe before paying with pocket money. You can wear a pair you already own for free. Mrs. Bloom’s Lucky Laces are still hers to give. The Sole-o-Matic sells socks.
+The rack shows six featured pairs and opens the full collection of 100 designer laces. Try a pair on your own shoe before paying with pocket money. You can wear a pair you already own for free. Mrs. Bloom’s Lucky Laces are still hers to give. The Sole-o-Matic sells socks.
 
 **Saved for later · The torn corner.** Back home, the afternoon light catches a pale rectangle on the wall. One torn corner of a poster is still pinned up. There’s half a little hand-drawn mark on it. Let the player lift the corner and see the jagged edge. Leave it pinned there. It will matter that they know exactly where to bring something home.
 

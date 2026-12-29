@@ -40,9 +40,7 @@ On Day 2, something on your shoebox catches the light. It’s a price tag. **Foo
 
 Tap it and the tag fills the screen. **29 Carroll Street.** A little shoe lifts off the paper and lands on your watch map.
 
-Across from More-Plays Center, you spot a father and daughter sharing a basketball. Someone painted them on the shutter beside Foot Rocker’s doors. Even the ball has a smiley.
-
-In the other window is a brand-new pair just like you, right down to the smiley patch. Someone’s put red checkered laces in them and drawn on them with markers. One shoe has a lightning bolt. The other has a heart.
+Across from More-Plays Center, you spot Foot Rocker’s lightning bolt. In the window beside the doors is a brand-new pair just like you, right down to the smiley patch. Someone’s put red checkered laces in them and drawn on them with markers. One shoe has a lightning bolt. The other has a heart.
 
 You can stand there as long as you like. When you walk through the door, a memory flashes. A hand cups your heel. Another pulls a lace tight. Someone is trying you on.
 

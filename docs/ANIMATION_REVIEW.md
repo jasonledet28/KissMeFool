@@ -564,3 +564,16 @@ Mountain and Ghost retained their startup performances in the 576-frame check. A
 | 11–12 · Editor and game | Tested 1,736 frames on the saved rig and 2,400 transition samples. Walk, Idle and Rest matched 2.18.608. Rig Review matched Parts on 47,618 frames. Mountain and Ghost kept their startup performances across 576 samples. |
 
 Tested the dropdown against a copy of the current changes and independently against drafts, cleared votes, late round history, pins and both Graffiti Kid versions. Verified that the workspace app resumed Rig Review on 2.18.611. Tested the dropdown and both note controls in an isolated copy while the artist was editing. Packaged Playtest matched Parts on 37,396 samples with 1,120 interrupted action changes. Live street encounters, separate scripted sequences and exported strips remain outside this pass.
+
+## 2.18.612–614 · Graffiti Kid’s stride and Rig Review controls
+
+[Graffiti Kid · Cast revision](../Mac/Original-Likes/artist.png) · F816–818. In **Rig Review → In review**, select Graffiti Kid’s Cast revision. Watch Walk and Run from the side first, then check both end views and the crossing feet in the diagonals. The original rig with edits remains separate. Broccoli’s Back Walk keeps the alternating arm lead from 612.
+
+| Checks | Result |
+| --- | --- |
+| 1–3 · Rig and artwork | Compared 1,736 samples with the previous performance on a copy of the saved rig. The only differences were the 16 Walk and Run clips. The standalone project retained all 176 rigs and custom drawings during packaging. |
+| 4–7 · Face, clothes and arms | No relative changes to the upper body, including hand and can placement. All 16 submitted notes still open the corresponding revision, pose and view. |
+| 8–10 · Motion | Tested both knee paths and shoe contacts through every step. Heels land, soles take weight and toes push off. Run clears the ground on frames 6 and 12. Rear views keep a clean heel. Diagonal feet briefly overlap at the passing pose. Mountain and Ghost matched the 576 startup samples. |
+| 11–12 · Editor and game | Rig Review matched Parts across 47,618 moving samples with the saved project. The packaged Playtest renderer matched 37,396 samples and passed 1,120 interrupted transitions. |
+
+Tested Speed, Bounce and Tilt per version, pose and view, across all four layouts. In a disposable review, Broccoli’s right Run kept 77%, 0% and 121% through reload while Front stayed at 100%. Reset restored the underlying settings. Checked 352 moving clips on seven rigs. Tilt scales the existing lean, so Mountain’s straight-on Front and Back runs retain their zero forward projection. Stored preview values do not change the motion bank, exports or game. The open 612 playtest was left alone. Normal-speed playback in that native session, live street encounters, scripted scenes and export strips were outside this check.

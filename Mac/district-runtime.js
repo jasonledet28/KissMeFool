@@ -201,7 +201,6 @@ function addDistrict(data,texture){
   if(kit.home)dressWindows(b.children[0],id,kit,l)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
    // Between the recessed pane and its sill. Ride with the actual parcel and its LOD.
-   panel(b.children[0],-75*k,60*k,D/2-2*k,78*k,104*k,globalThis.DESIGNER_LACES.muralTexture())
    panel(b.children[0],75*k,59*k,D/2-4*k,72*k,50.4*k,globalThis.DESIGNER_LACES.windowTexture())
   }
   l.muralSide={nz,color:c[kit.wall],height:(streetKit.defs[id].h-kit.roofY)*k}
