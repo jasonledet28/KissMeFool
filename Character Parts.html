@@ -128,13 +128,19 @@ function castChoices(S){
  return Object.keys(S.cast).filter(id=>!duplicate||id!==athlete)
 }
 // Layer keys select a registration. Both editors resolve its live master here.
+// Keep pre-consolidation edits on their original set of registrations.
+// Untouched fits resolve directly to the consolidated master.
+function activeMaster(item,masters){
+ return item?.previousMaster&&masters?.[item.previousMaster]?item.previousMaster:item?.master
+}
 function rigAsset(project,k){
  if(project.custom[k])return project.custom[k]
  const a=stock[k]||retiredParts[k]
  if(!a||!project.masters)return a
- const base=project.masters[a.master]?.urls[k],talk=project.masters[a.talk?.master]?.urls[k]
+ const baseId=activeMaster(a,project.masters),talkId=activeMaster(a.talk,project.masters)
+ const base=project.masters[baseId]?.urls[k],talk=project.masters[talkId]?.urls[k]
  if(!base&&!talk)return a
- return {...a,url:base||a.url,talk:talk?{...a.talk,url:talk}:a.talk}
+ return {...a,master:baseId,url:base||a.url,talk:talk?{...a.talk,master:talkId,url:talk}:a.talk}
 }
 function drawingId(a,talk){
  return (talk&&a.talk?.master)||a.master
@@ -143,11 +149,11 @@ function partLabel(a,talk){
  return (talk&&a.talkStyle)||a.partStyle||a.name
 }
 function distinctDrawings(entries,filter,custom,talk=false){
- if(filter==='In use'||filter==='Custom')return entries
+ if(filter==='Custom')return entries
  const seen=new Set()
  return entries.filter(([key,a])=>{
   if(custom[key])return true
-  if(a.partStyle&&(filter==='Matching'||filter==='All art')){
+  if(a.partStyle&&['Matching','All art','In use'].includes(filter)){
    const style=a.kind+'|'+(drawingId(a,talk)||partLabel(a,talk))
    if(seen.has(style))return false
    seen.add(style)
@@ -1125,7 +1131,7 @@ function uses(k){let names=[];for(let [n,v] of Object.entries(S.cast))if(Object.
 function sourceFit(k,speech=false){
  const fit=window.rigFits?.[speech?'talk':'base']?.[k]
  let x=1,y=1
- for(const [,sx,sy] of (fit?.start||'').matchAll(/scale\(\s*([-+.\d]+)[ ,]+([-+.\d]+)\s*\)/g)){
+ for(const [,sx,sy] of ((fit?.start||'')+(fit?.projection||'')).matchAll(/scale\(\s*([-+.\d]+)[ ,]+([-+.\d]+)\s*\)/g)){
   x*=Math.abs(Number(sx));y*=Math.abs(Number(sy))
  }
  const max=Math.max(x,y)
@@ -1228,6 +1234,7 @@ function rank(k,a){
 entries.sort(([k,a],[j,b])=>rank(j,b)-rank(k,a))
 const unused=filter==='Custom'?unusedImports().length:0
 $('cleanup').hidden=!unused;$('cleanup').textContent='Remove unused imports ('+unused+')'
+if(S.masters)entries=entries.map(([k,a])=>[k,asset(k)||a])
 entries=distinctDrawings(entries,filter,S.custom,action()==='Talk')
 
 $('count').textContent=entries.length+' drawings'+(filter==='Matching'?' · '+S.view+(!adding&&picked&&kind==='All parts'?' · '+picked.kind:''):'')

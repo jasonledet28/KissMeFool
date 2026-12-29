@@ -52,11 +52,50 @@ function parameterize(kind,body){
  }
  return {shape:body}
 }
-function expand(body,value){
- return body.replace(/@line|@eye|@joint(\d+)/g,(_,i)=>i==null?value:value[i])
+// Keep a single path definition. Per-fit data must reconstruct the exact
+// original SVG, including the ink weight and palette on older characters.
+function sharedShape(kind,shape){
+ const details=[]
+ const save=str=>'@fit'+(details.push(str)-1)+'@'
+ let projection=''
+ if(shape.startsWith('<g stroke-linecap="round" stroke-linejoin="round" transform="scale(1.85)">')){
+  // Bird art repeats its outer registration on each primitive. Only lift
+  // complete transform operations that are common to every primitive.
+  const paths=shape.slice(shape.indexOf('>')+1,-4)
+  const tags=paths.match(/<[^>]+>/g)||[]
+  if(tags.length&&tags.every(t=>/^<(path|ellipse|rect|circle) /.test(t)&&t.includes(' transform="'))){
+   const transforms=tags.map(t=>t.match(/ transform="([^"]*)"/)[1])
+   let prefix=''
+   for(const op of transforms[0].match(/\s*\w+\([^)]*\)/g)||[]){
+    if(!transforms.every(t=>t.startsWith(prefix+op)))break
+    prefix+=op
+   }
+   if(prefix){
+    shape=shape.replaceAll(' transform="'+prefix,' transform="'+save(prefix))
+    projection='scale(1.85) '+prefix+' scale('+(1/1.85)+')'
+   }else if(kind==='leg'){
+    const m=paths.match(/^<path d="M(-?[\d.]+) (-?[\d.]+)L\1 (-?[\d.]+)" transform=""/)
+    if(m&&transforms.slice(1).every(t=>t.startsWith(' translate('+m[1]+' '+m[3]+')'))){
+     shape=shape.replace(m[0],'<path d="M'+save(m[1])+' '+m[2]+'L'+save(m[1])+' '+m[3]+'" transform=""')
+     shape=shape.replaceAll(' translate('+m[1]+' ',' translate('+save(m[1])+' ')
+     projection='translate('+(1.85*Number(m[1]))+' 0)'
+    }
+   }
+  }
+ }else if(['hand','arm','forearm','leg','mouth','eyes','shoulder','foot','shorts'].includes(kind)){
+  // Keep colored materials distinct. Only the two historic ink and
+  // paper palettes are interchangeable for this cast.
+  shape=shape.replace(/stroke-width="([\d.]+)"/g,(str,w)=>Number(w)?'stroke-width="'+save(w)+'"':str)
+   .replace(/#(?:241d17|261e19|fff9ea|fff8e9)\b/g,color=>(color.startsWith('#f')?'@paper':'@ink')+save(color))
+ }
+ return {shape,details,projection}
+}
+function expand(body,value,details){
+ return body.replace(/(?:@paper|@ink)?@fit(\d+)@/g,(_,n)=>details[n])
+  .replace(/@line|@eye|@joint(\d+)/g,(_,i)=>i==null?value:value[i])
 }
 function build(stock,vectors,talkVectors){
- const masters={},fits={}
+ const masters={},fits={},legacy={},groups=new Map()
  for(const [frame,dict] of [['base',vectors],['talk',talkVectors]]){
   for(const [k,svg] of Object.entries(dict)){
    if(!stock[k]||(frame==="talk"&&!stock[k].talk))continue
@@ -65,21 +104,34 @@ function build(stock,vectors,talkVectors){
    const a=stock[k],{root,start,body,end}=separate(clean)
    const attrs=root.replace(/ (width|height|viewBox)="[^"]*"/g,'')
    const {shape,value,placement,style}=parameterize(a.kind,body)
-   const id=frame+'-'+a.kind+'-'+createHash('sha256').update(attrs+shape+(style||"")).digest('hex').slice(0,24)
-   const master=masters[id]??={body:shape,key:k,frame}
-   if(master.body!==shape)throw Error('Master collision')
-   const part=frame==='talk'?a.talk:a
-   part.master=id
-   ;(fits[frame]??={})[k]={id,root,start,end,value,placement}
-   if(root+start+expand(master.body,value)+end+'</svg>'!==clean)throw Error('Bad fit '+k)
+   const key=d=>frame+'-'+a.kind+'-'+createHash('sha256').update(attrs+d+(style||'')).digest('hex').slice(0,24)
+   const old=key(shape),shared=sharedShape(a.kind,shape),group=key(shared.shape)
+   if(!groups.has(group))groups.set(group,[])
+   groups.get(group).push({k,frame,old,shape,shared,clean,part:frame==='talk'?a.talk:a,fit:{root,start,end,value,placement}})
   }
  }
- return {masters,fits}
+ for(const [group,rows] of groups){
+  const merge=new Set(rows.map(r=>r.old)).size>1
+  for(const {k,frame,old,shape,shared,clean,part,fit} of rows){
+   const id=merge?group:old
+   const master=masters[id]??={body:merge?shared.shape:shape,key:k,frame}
+   if(merge){
+    legacy[old]??={key:k,frame}
+    part.previousMaster=old
+    fit.details=shared.details
+    if(shared.projection)fit.projection=shared.projection
+   }
+   part.master=id
+   ;(fits[frame]??={})[k]={...fit,id}
+   if(fit.root+fit.start+expand(master.body,fit.value,fit.details)+fit.end+'</svg>'!==clean)throw Error('Bad fit '+k)
+  }
+ }
+ return {masters,fits,legacy}
 }
 function pack(stock,vectors,talkVectors,safe){
  const data=build(stock,vectors,talkVectors)
- return '(()=>{'+expand.toString()+';const {masters,fits}='+safe(data)+';window.rigMasters=masters;window.rigFits=fits;'+
- 'function fitted(frame){return Object.fromEntries(Object.entries(fits[frame]).map(([k,f])=>[k,f.root+f.start+expand(masters[f.id].body,f.value)+f.end+"</svg>"]))}'+
+ return '(()=>{'+expand.toString()+';const {masters,fits,legacy}='+safe(data)+';window.rigMasters=masters;window.legacyMasters=legacy;window.rigFits=fits;'+
+ 'function fitted(frame){return Object.fromEntries(Object.entries(fits[frame]).map(([k,f])=>[k,f.root+f.start+expand(masters[f.id].body,f.value,f.details)+f.end+"</svg>"]))}'+
  'window.partVectors=fitted("base");window.partTalkVectors=fitted("talk")})();\n'
 }
 module.exports={build,pack}

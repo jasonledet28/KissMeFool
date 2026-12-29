@@ -85,7 +85,7 @@ assert(castChoices(state).includes('Basketball Mouse · Ink'))
 state.cast[athlete].front[0].x+=1
 assert(castChoices(state).includes(athlete))
 const items=Object.entries(stock)
-assert.equal(distinctDrawings(items,'In use',{}).length,items.length)
+assert.equal(distinctDrawings(items,'In use',{}).length,new Set(items.map(([,a])=>a.master)).size)
 const shown=distinctDrawings(items,'New Ink',{})
 const hidden=items.filter(a=>!shown.includes(a))
 assert(hidden.every(([,a])=>['foot','hand'].includes(a.kind)))
@@ -191,6 +191,52 @@ for(const [k,a] of Object.entries(stock)){
   assert.equal(win.rigMasters[id].frame,frame)
  }
 }
+// Exercise the actual shared-edit lookup, including saved layer overrides.
+// Each raster is a registration of one editable master, not another drawing.
+{
+ const project={cast:templates,custom:{},masters:{}}
+ const editCode=read('Mac/part-art.js')
+ const api=Function('window','S',first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+'\n'+
+  editCode.slice(editCode.indexOf('function masterId('),editCode.indexOf('function placement('))+
+  ';return {masterId,masterUsers,registered}')(win,project)
+ const users=new Set(),registered=new Set(),merged=new Set()
+ for(const [frame,fits] of Object.entries(win.rigFits)){
+  const talk=frame==='talk'
+  for(const [key,{id}] of Object.entries(fits)){
+   const item=talk?stock[key].talk:stock[key]
+   assert.equal(api.masterId(key,talk),id)
+   assert(api.registered(id,frame,key))
+   const prev=item.previousMaster
+   if(prev){
+    assert(api.registered(prev,frame,key))
+    assert(win.legacyMasters[prev]&&!win.rigMasters[prev])
+    project.masters[prev]={urls:{[key]:'saved'}}
+    assert.equal(api.masterId(key,talk),prev)
+    const saved=resolveArt(project,key)
+    assert.equal((talk?saved.talk:saved).url,'saved')
+    delete project.masters[prev]
+    merged.add(id)
+   }
+   ;(project.masters[id]??={urls:{}}).urls[key]='test-'+id
+  }
+ }
+ for(const [name,views] of Object.entries(project.cast))for(const ls of Object.values(views)){
+  for(const key of artworkKeys(ls)){
+   const a=stock[key]
+   assert(a?.master,name+' missing stock master '+key)
+   const result=resolveArt(project,key)
+   assert.equal(result.url,'test-'+a.master)
+   if(a.talk)assert.equal(result.talk.url,'test-'+a.talk.master)
+   users.add(name);registered.add(key)
+  }
+ }
+ const hand=templates['Mushroom · Ink'].front.find(l=>l.kind==='hand')
+ const linked=api.masterUsers(stock[hand.k].master,false)
+ assert(linked.includes('Mushroom · Ink')&&linked.length>=32)
+ assert(merged.size>0)
+ console.log(users.size+' stock rigs, '+registered.size+' fitted keys, '+merged.size+' consolidated masters. Mushroom hand links '+linked.length+' characters.')
+}
+
 function frontMouth(name){return templates[name+' · Ink'].front.find(l=>l.id==='mouth').k}
 for(const group of [['Bea','Kit','Dee','Spritz','Inspector','Graffiti Kid','Curator'],['Gus','Ollie'],['Sal','Fry Guys']]){
  const keys=group.map(frontMouth),id=stock[keys[0]].master

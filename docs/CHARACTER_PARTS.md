@@ -49,6 +49,12 @@ Search **Matching** in the intended angle and action before making a drawing. In
 - Add a new arm only for a distinct contour, line treatment, proportion or bend that cannot be posed with an existing drawing. Before removing any drawing, check all views, pose overrides, custom casts and saved projects.
 - In the rig stack, the shirt is **body**. The layer named **shorts** moves independently. Select the torso and move it as a parent when both garments should move together.
 
+### Check shared artwork
+
+- Each stock drawing key identifies a fitted use of a master. Different keys may share the same master. Keep placement, mirrored direction, joint lengths and ink weight on the fit.
+- Select **Shared master** and check the linked character count before editing. Older edited masters keep their own links, as do private copies. Base and talking drawings can be edited separately.
+- The build checks that each fitted SVG reproduces its source exactly. `node Mac/check-cast.cjs` also exercises master lookup through the rigs and checks older saved edits. Confirm the same drawing appears only once in Matching, All art and In use.
+
 ## Keep library proportions consistent
 
 - Show the full drawing at its original proportions for every character, part and angle. Keep the original pose and handedness. A distinct profile silhouette can have its own drawing.

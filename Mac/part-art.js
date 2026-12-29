@@ -4,7 +4,14 @@ const partBridge=window.webkit?.messageHandlers?.studio
 const partSessions=new Map()
 function masterId(k,talk){
  if(S.custom[k])return
- return (talk?stock[k]?.talk:stock[k])?.master
+ return activeMaster(talk?stock[k]?.talk:stock[k],S.masters)
+}
+function masterRecord(id){
+ return window.rigMasters[id]||window.legacyMasters[id]
+}
+function registered(id,frame,k){
+ const item=frame==='talk'?stock[k].talk:stock[k]
+ return item?.master===id||item?.previousMaster===id
 }
 function masterUsers(id,talk){
  return Object.entries(S.cast).filter(([,views])=>Object.values(views).some(ls=>
@@ -17,7 +24,7 @@ function placement(fit){
  return m?new DOMMatrix([m.a,m.b,m.c,m.d,m.e,m.f]):new DOMMatrix()
 }
 function fitMaster(id,k,svg){
- const {frame,key}=window.rigMasters[id]
+ const {frame,key}=masterRecord(id)
  if(k===key)return svg
  const fits=window.rigFits[frame],to=fits[k]
  // Preserve joint coordinates even when the editor rewrites tag spacing,
@@ -46,10 +53,24 @@ function fitMaster(id,k,svg){
    svg=svg.replace(/(<path\b[^>]*?\sd=")[^"]+"/g,(_,tag)=>tag+target[i++%target.length]+'"')
   }
  }
- const outer=f=>placement(useJoints?{start:f.start}:f)
+ // A shared outline may have several ink weights. Carry through an
+ // untouched stroke or fill while propagating actual user paint edits.
+ if(from.details&&to.details){
+  const dict=frame==='talk'?window.partTalkVectors:window.partVectors
+  const paints=text=>[...text.matchAll(/(fill|stroke|stroke-width)="([^"]+)"/g)]
+  const src=paints(dict[key]),dest=paints(dict[k]),edited=paints(svg)
+  if(src.length===dest.length&&src.length===edited.length&&src.every((a,i)=>a[1]===edited[i][1]&&a[1]===dest[i][1])){
+   let index=0
+   svg=svg.replace(/(fill|stroke|stroke-width)="([^"]+)"/g,(tag,name,v)=>{
+    const i=index++
+    return v===src[i][2]?dest[i][0]:tag
+   })
+  }
+ }
+ const outer=f=>placement(useJoints?{start:f.start}:{...f,placement:f.projection||f.placement})
  const m=outer(to).multiply(outer(from).inverse())
  const matrix=[m.a,m.b,m.c,m.d,m.e,m.f]
- if(to.id!==id||!matrix.every(Number.isFinite))throw Error('Invalid shared artwork registration.')
+ if(!registered(id,frame,k)||!matrix.every(Number.isFinite))throw Error('Invalid shared artwork registration.')
  // A second viewport clips transformed joints before they reach the fit.
  // Keep root paint and translate its viewBox into the master artboard units.
  const tag=svg.match(/^<svg\b[^>]*>/)[0]
@@ -67,8 +88,8 @@ function fittedVector(k,talk){
  return edit?fitMaster(id,k,edit.svg):source?.svg||(talk?window.partTalkVectors:window.partVectors)?.[k]
 }
 async function prepareMaster(id,svg){
- const {frame}=window.rigMasters[id],urls={}
- const keys=Object.keys(window.rigFits[frame]).filter(k=>window.rigFits[frame][k].id===id)
+ const {frame}=masterRecord(id),urls={}
+ const keys=Object.keys(window.rigFits[frame]).filter(k=>registered(id,frame,k))
  for(let i=0;i<keys.length;i+=8)await Promise.all(keys.slice(i,i+8).map(async k=>{
   const drawing=fitMaster(id,k,svg)
   urls[k]=await readArt(new Blob([drawing],{type:'image/svg+xml'}))
@@ -78,7 +99,7 @@ async function prepareMaster(id,svg){
 async function restoreMasters(data){
  const masters={}
  for(const [id,record] of Object.entries(data||{})){
-  if(!Object.hasOwn(window.rigMasters,id))throw Error('Unknown master')
+  if(!Object.hasOwn(window.rigMasters,id)&&!Object.hasOwn(window.legacyMasters,id))throw Error('Unknown master')
   const root=cleanVector(record.svg)
   dimensions(root)
   masters[id]=await prepareMaster(id,new XMLSerializer().serializeToString(root))
@@ -90,7 +111,7 @@ function editTarget(){
  const a=selected()
  if(!a)return null
  const item=asset(a.k),talk=action()==='Talk'&&!!item.talk
- const id=masterId(a.k,talk),master=id&&window.rigMasters[id]
+ const id=masterId(a.k,talk),master=id&&masterRecord(id)
  const shared=!!master&&$('artScope').value==='shared'
  const k=shared?master.key:a.k
  const source=shared?(talk?stock[k].talk:stock[k]):talk?item.talk:item
