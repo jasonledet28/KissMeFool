@@ -128,7 +128,7 @@ const streetKit=(()=>{
   defs[id]={id,name,layer:'Buildings',w:256,h,wall}
  }
  defs.electronics={...defs.barber,id:'electronics',name:'Electronics'}
- defs.sole={...defs.books,id:'sole',name:'Slope Sole Shoes'}
+ defs.sole={...defs.books,id:'sole',name:'Foot Rocker'}
  // The full-size dumpster is built by the game, outside the street model atlas.
  defs.dumpster={id:'dumpster',name:'Dumpster',layer:'Props',w:120,h:82,r:1}
  // These are the actual mission rides. Only one parking spot per ride.
@@ -159,7 +159,7 @@ const streetKit=(()=>{
    door:pick('door',['pine','red','yellow','denim','brown'],id==='bay'||id==='deli'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
    arch:id!=='studio'&&pick('lintel',['arch','flat'],['stoop','library'].includes(id)?'arch':'flat')==='arch',
    frame:pick('frame',['brick','stone','sage','none'],style),
-   awning:shop&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'?pick('awning',['striped','solid','off'],'striped'):'off',
+   awning:shop&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?pick('awning',['striped','solid','off'],'striped'):'off',
    tank:pick('roof',['tank','plain'],id==='stoop'?'tank':'plain')==='tank'}
  }
  function canalNumber(t){
@@ -438,6 +438,59 @@ const streetKit=(()=>{
   return a+box(71,162,114,3,'#af967a',1)+box(3,0,250,59,'#754432',3)+box(7,20,242,34,paper,2)+
    label(title,128,3,13.5,cream,2.6)+g(label('GRAFFITIED AND CONFUSED   PAWS',0,0,7.75,ink,1.9),128,24,1,0,1.34)+e(202,29,1.7,1.7,ruby)+label('DOUBLE FEATURE',128,40,8,ruby,2)+times(21,i=>e(9+11.9*i,57,1.9,1.9,brass,1))
  }
+ // Foot Rocker • the cut steel sign, roll-down mural and glass wall share
+ // the same centres as the doorway and the two recessed bays in corner.js.
+ function rockerFront(c,depthPass){
+  const {box,p,e,line,rect,label,ink,paper,yellow,denim,pine,clay}=c
+  const steel='#313337',metal='#bfc2c0',lip='#626769',orange='#f25b35'
+  let a=rect(7,0,242,164,steel,2.5,0)
+  // Hand-cut lettering. The painted return on each letter keeps the
+  // raised edge readable even after the full storefront changes LOD.
+  a+=rect(5,1,246,46,metal,3,0,steel)
+  a+=times(31,i=>g(line('M0 3L.45 45',1.8,'#94999b')+line('M1.5 3L2 45',1.1,'#e3e1d9'),10+i*7.8,0))
+  const glyph={
+   f:'M0 23V6Q0 -1 7 0 M-3 8H5',o:'M0 13C0 2 10 2 10 13V16C10 26 0 26 0 16Z',
+   t:'M3 1V17Q3 24 9 22 M0 7H8',r:'M0 6V22M0 14Q1 5 8 6',
+   c:'M10 8C7 3 0 5 0 14C0 22 5 25 10 21',k:'M0 0V23 M10 6L1 15M5 12L11 23',
+   e:'M1 14H10C12 2 0 3 0 13V17C0 24 8 24 10 21'
+  }
+  const word=(color,width)=>[...'footrocker'].map((ch,i)=>g(line(glyph[ch],width,color),[0,12,28,44,67,81,97,113,130,146][i],[.4,0,.4,.2,.2,-.4,.5,0,-.3,.6][i],1,i%2?1:-1)).join('')
+  a+=g(word(steel,8.2),44,14)+g(word(steel,7.7),43,11.8)+g(word('#fffaf0',5.9),43,11)
+  a+=g(p('M-2 1L10 0L5 8L11 7L-4 24L0 13L-7 14Z',steel,2,steel),212,13)+
+     g(p('M-2 1L10 0L5 8L11 7L-4 24L0 13L-7 14Z',orange,1.7,steel),211,10)
+  a+=line('M8 47H248 M9 3H247',2,steel)
+  // The live store layers its painted shutter and the player's actual
+  // high-tops over these panes. Give the distant drawing a simple silhouette.
+  a+=rect(14,54,78,104,steel,2,0,ink)
+  if(!depthPass){
+   a+=p('M15 56H47L15 83Z',pine,0)+p('M15 145L90 104V133L15 156Z',yellow,0)+
+      e(52,105,25,25,orange,2.4)+line('M27 104L77 105M52 80L52 130M34 87Q57 106 34 123M70 87Q47 106 70 123',2.5)
+   a+=times(22,i=>wrap(line('M15 '+(57+i*4.6)+'h75',1,'#14191d'),.35))
+  }
+  // Black steel and glass doors, a glimpse of the floor and two brass pulls.
+  a+=rect(97,53,62,111,'#827563',2.5,0,ink)+rect(98,54,60,16,'#96aaa9',0,0)
+  a+=p('M99 148L119 118H140L158 148V161H99Z','#c7966a',0)
+  a+=times(3,i=>rect(104,81+13*i,48,7,['#aa8d68','#d5c698','#62564b'][i],1.2))
+  a+=wrap(p('M99 56H157V84L99 119Z','#c9e5dd',0),.5)
+  a+=line('M109 87l15 -19m8 20l16 -20',2.6,'#f4f6ea')
+  a+=line('M98 70H158M98 119H158M128 70V162 M98 157H158',4.2,steel)
+  a+=line('M99 73L127 117L99 149M157 73L129 117L157 149',2.4,steel)
+  a+=times(2,i=>rect(122+i*9,110,3.5,17,yellow,1.4,1.6))
+  a+=g(box(-15,-6,30,12,paper,1.7)+label('OPEN',0,-3.6,7.1,ink,2.1),128,95,1,-5)
+  // Wire shelves leave room below for the one pair that matters.
+  const sneaker=(color,trim)=>p('M0 6L4 1L11 0L16 5Q23 5 24 10H0Z',color,1.6)+
+    line('M1 9H23',2.2,paper)+line('M6 5H10L9 3',1.6,trim)
+  a+=rect(164,54,78,104,'#93adae',2.4,0,ink)
+  a+=p('M165 122L241 78V156H165Z','#c0c3b1',0)
+  a+=times(4,i=>line('M'+(166+24*i)+' 55v29',.8,steel))
+  a+=times(2,j=>times(3,i=>g(sneaker([paper,orange,steel,yellow,pine,denim][j*3+i],j?paper:clay),168+i*24,57+j*13,.83))+
+    line('M166 '+(66+j*13)+'H240',1.6,steel))
+  a+=line('M170 97l9 -12m-8 19l6 -8M233 96l5 -6',2.1,paper)
+  a+=rect(168,131,70,25,'#f2d9aa',2,0)+rect(170,134,66,4,orange,0,0)
+  a+=g(box(-15,-6,30,12,paper,1.2)+label('34',-6,-3.6,7)+e(2,3,.7,.7,ink)+label('99',8,-3.6,5.5),203,145,1,-3)
+  if(!depthPass)a+=g(sneaker(paper,orange),179,111,1.9)+g(sneaker(paper,orange),190,103,1.7)
+  return a+line('M10 50H245M10 161H91M165 161H245',2,lip)
+ }
  function facade(id,t=0,side=false,bare=false,floors=3,depthPass=false,style='brick',openings=null,choices){
   const kit=building(id,choices,style);style=kit.frame
   if(id==='canalCondo'){
@@ -676,10 +729,11 @@ const streetKit=(()=>{
    z+=line('M13 4h6m178 18h11m9 0h4M12 118v12m0 3v4',1.5,sand)
    return a+g(z,0,ground)
   }
+  if(id==='sole')return a+g(rockerFront(c,depthPass),0,ground)
   if(id==='puppetStage')return a+g(puppetFront(c),0,ground)
   if(id==='lateCup')return a+g(blankShop(c),0,ground)
   if(id==='midCup')return a+g(crankyFront(c),0,ground)
-  const title=shopFronts[id]?.[0]||({electronics:'ELECTRONICS',sole:'SLOPE SOLE SHOES',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
+  const title=shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
   let z=box(7,0,242,h-ground-2,trim,3.6)
   if(cinema)return a+g(prospectLobby(c,title),0,ground)
   if(library){
@@ -692,7 +746,6 @@ const streetKit=(()=>{
    z+=door(left?15:183,54,58,110,c[kit.door],'OPEN')+glassPane(x,51,154,92,t===2)
    let display=windowDisplay(id,c)
    if(id==='electronics')display=times(2,i=>g(box(0,0,62,44,ink,2)+rect(4,4,54,33,i?mint:blue,2,5)+line('M10 20l11 -10M19 22l8 -8',2,paper)+box(23,44,15,5,umber,1),8+74*i,38))
-   if(id==='sole')display=times(3,i=>g(box(0,0,42,19,[clay,pine,denim][i],1.8)+box(-1,0,44,5,sand,1.5)+box(24,8,14,7,paper,1),7+i*48,66))
    if(id==='pizza')display=box(0,78,153,10,paper)+times(3,i=>g(p('M-20 0Q0 -10 20 0L0 37Z',yellow,2)+line('M-19 0Q0 -9 19 0',5,brown)+e(1,18,4,4,red)+e(-7,7,4,4,red)+e(7,6,4,4,red),26+50*i,39,1,i*9-8))
    if(id==='books')display=times(2,j=>times(13,i=>g(box(0,0,10,19+i%4*2,[red,sand,mint,denim][(i+j)%4],1.4)+line('M2 5h6',1,paper),5+11*i,38+27*j-i%4*2,1,i%4===1?6:0))+box(0,57+j*27,153,4,brown,2))
    if(id==='bodega')display=times(3,j=>g(times(4,i=>e(8+10*i,2-i%2*3,7,8,[red,green,yellow][j],1.5))+box(0,8,46,19,brown,2)+line('M1 17h44',1.3),6+j*49,61))
@@ -706,7 +759,7 @@ const streetKit=(()=>{
    if(factory)display=times(3,i=>g(box(0,0,37,49,paper,2)+label('INK'[i],19,12,24,[red,pine,denim][i],2.8),9+48*i,36,1,i*4-4))
    z+=g(display,x,51);if(id!=='firehouse')z+=box(x-3,142,160,8,paper,2.5)
    const dark=['pine','umber'].includes(kit.shopTrim)||['electronics','deli','flowers','laundry','books'].includes(id)
-   const size=shopFronts[id]?Math.min(20,220/title.length):id==='sole'?12.5:id==='electronics'||id==='bagel'?17:20
+   const size=shopFronts[id]?Math.min(20,220/title.length):id==='electronics'||id==='bagel'?17:20
    z+=box(4,0,248,43,trim,3.6)+label(title,128,(43-size)/2,size,dark?paper:ink,1.9)
    if(id==='records')z+=e(43,21,17,17)+e(43,21,6,6,red)+label('VINYL',219,17,8)
    if(id==='deli')z+=label('HOT',42,15,10,yellow)+label('COLD',210,15,10,yellow)

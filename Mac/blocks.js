@@ -78,11 +78,14 @@ function compactCatalog(c){
  // Stable World Editor parcel IDs. Keep delivery, gallery and story doors in place.
  const stores={
   44:'earlyCup',45:'bagel',46:'bagBakery',47:'barber',50:'books',51:'cycleFix',52:'tireShop',53:'deli',
-  88:'bodega',89:'toolsShop',90:'soda209',91:'records',94:'pizza',95:'electronics',96:'sole',97:'midCup',
+  88:'bodega',89:'toolsShop',90:'soda209',91:'records',94:'pizza',95:'electronics',96:'books',97:'midCup',
   117:'plants',118:'vintageShop',119:'antiqueShop',120:'socksShop',125:'iceShop',126:'skateShop',127:'burgerShop',128:'petShop',
   335:'gallery',336:'puppetStage',337:'artShop',338:'comicShop',343:'toysShop',344:'laundro',345:'instrumentShop',346:'lateCup'
  }
  for(const [i,shop] of Object.entries(stores))if(c.lots[i]?.shop)c.lots[i].shop=shop
+ // The closest Carroll Street facade to the More-Plays Center doors.
+ // Keep the address, parcel key and service lane independent of the store.
+ if(c.lots[69])Object.assign(c.lots[69],{kind:'shop',shop:'sole',stoop:false,h:c.lots[96]?.h??10})
  const avenues=[-143.8,-36.9,70]
  const width=(106.9-blockCut-37.9)/12
  // Keep original indices, including retired slots, so saved IDs never change owners.

@@ -122,6 +122,15 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   inset(102,52,154,152,10,false,false,paper,'#373e40')
   box(128,4.5,3,250,5,12,'#373e40',.9)
   box(128,24.5,2,246,5,8,c.stone,.7)
+ }else if(id==='sole'){
+  const steel='#313337'
+  for(const [x,y,r,b,depth] of [[14,54,92,158,3],[97,53,159,164,10],[164,54,242,158,7]])
+   inset(x,ground+y,r,ground+b,depth,false,false,paper,steel)
+  holes.push({x:4,y:ground,r:252,b:ground+48})
+  panel(4,ground,252,ground+48,9)
+  box(128,ground+24,3,246,46,10,steel,.9)
+  for(const x of [53,203])box(x,ground+159,1,80,4,7,steel,.7)
+  for(const x of [124,133])box(x,ground+118,-6,3.2,17,5,c.yellow,.6)
  }else if(id==='soda209'){
   for(const [x,y,r,b] of [[15,51,95,146],[99,50,153,164],[157,51,197,146],[201,34,244,163]])inset(x,ground+y,r,ground+b,6,false)
   holes.push({x:5,y:ground,r:251,b:ground+30})

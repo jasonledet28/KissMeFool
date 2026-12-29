@@ -419,6 +419,7 @@ async function playtest(mode,point,focus,readerPreview){
 const playTabs=[
  {title:'Stories',unit:'Chapter',groups:[
   ['Opening',[['wire','Shoes on the wire','Meet the pigeon and collect gum for the nest.']]],
+  ['The Box',[['box','Something feels familiar','Follow the price tag from your shoebox to Foot Rocker.']]],
   ['The Rat King',[
    ['rat1','Save the block','Stop Fry Guys with a little help from the mice.'],
    ['rat2','Open the music venue','Promote street shows and put on opening night.']]],
@@ -449,6 +450,7 @@ const playTabs=[
 ]
 // The first row keeps the original chapter launch. Other rows name a preview checkpoint.
 const playSteps={
+ box:[['','Day 2 · Tap the price tag'],['store','Walk into Foot Rocker'],['rack','Try on designer laces']],
  wire:[['','Start from the beginning'],['collect','Collect gum'],['bring','Bring gum to Pigeon'],['follow','Follow Pigeon to the treehouse'],['gift','Pigeon gives scooter']],
  rat1:[['','Talk to Pigeon'],['shoes','Get stinky shoes'],['subway','Go to the subway'],['royal','Board the Royal Express'],['cheese','Find the cheese'],['king','Meet the King at Green-Wood'],['covers','Open the manholes'],['march','Lead the mice to the tree']],
  rat2:[['','Meet R.A.T.'],['1','Post three flyers'],['2','Earn $60 in tips'],['3','Buy the club'],['4','Clean the club'],['5','Recruit Pip and DJ Brie'],['6','Pick a poster'],['post','Put up posters'],['7','Open the show']],

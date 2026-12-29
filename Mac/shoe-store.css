@@ -1,0 +1,92 @@
+/* The watch, pocket and Foot Rocker share the same safe-area offsets and X. */
+.soleOverlay[hidden],.soleClose[hidden],.solePrompt[hidden],
+body.soleViewing .previewDock,body.soleViewing .previewTool{display:none!important}
+.soleOverlay{
+ --ink:#251f1a;--cream:#fff8e7;--gold:#ffce42;--green:#156350;
+ --gap:clamp(9px,1.7vmin,20px);
+ position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+ padding:var(--ui-top) var(--ui-side) var(--ui-bottom);background:rgba(26,26,26,.5);
+ color:var(--ink);font-weight:800;user-select:none;outline:0
+}
+.soleOverlay .soleClose{z-index:1}
+.soleOverlay button:focus-visible,.solePrompt:focus-visible{outline:4px solid #72c8ff;outline-offset:2px}
+.soleOverlay[data-type=memory]{padding:0;background:transparent;cursor:pointer}
+.soleOverlay[data-type=memory] .soleContent{position:absolute;inset:0}
+#mapBox.soleReceiving:not(.big){z-index:51!important}
+#mapBox.soleReceiving:not(.big),#mapBox.soleReceiving:not(.big) *{pointer-events:none!important}
+.soleFlight{position:fixed;z-index:52;pointer-events:none;aspect-ratio:1}
+.soleTicket{
+ --ticket:min(650px,var(--ui-width) - 2 * var(--close-size),1.54 * var(--ui-height));
+ position:relative;width:var(--ticket);aspect-ratio:628/376;font-size:calc(var(--ticket)/20);
+ line-height:1.17;filter:drop-shadow(2px 6px 0 #251f1a49);transform-origin:center
+}
+.soleTicket>*{position:absolute}
+.soleTicket svg{inset:0;width:100%;height:100%}
+.soleTicket strong{top:10%;left:22%;font-size:2.05em;font-weight:1000;letter-spacing:-.045em}
+.soleAddress{left:22%;top:39%;font-size:1em}
+.soleTicket canvas{right:9%;top:37%;width:15%;transform:rotate(7deg)}
+.soleItem{left:22%;top:72%;font-size:.91em}
+.soleTicket b{right:9%;top:72%;font-weight:1000;font-size:1.5em}
+.soleOverlay:is([data-type=rack],[data-type=socks]) .soleContent{
+ display:flex;flex-direction:column;gap:var(--gap);width:min(820px,var(--ui-width) - 2 * (var(--close-size) + var(--gap)));
+ max-height:var(--ui-height);background:var(--cream);border:4px solid var(--ink);
+ padding:clamp(12px,2.5vmin,28px);border-radius:22px 25px 23px 20px;
+ box-shadow:0 6px 0 #251f1a66;font-size:clamp(14px,2.1vmin,18px);
+}
+.soleOverlay[data-type=socks] .soleContent{max-width:490px}
+.soleShopHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.soleShopHead h2,.soleFitting h3{margin:0;font-weight:1000;line-height:1.1}
+.soleShopHead h2{font-size:clamp(21px,4.2vmin,38px);letter-spacing:-.04em}
+.soleBalance{background:var(--gold);border:2.5px solid var(--ink);border-radius:22px;padding:.16em .7em;font-weight:1000}
+.soleShelf,.soleSocks{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+.soleShelf *,.soleSocks *{touch-action:pan-y}
+.soleShelf{display:grid;grid-template-columns:minmax(0,3fr) minmax(144px,1.5fr);gap:var(--gap);padding:5px}
+.soleChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.soleContent button,.solePrompt{
+ border:2.5px solid #251f1a;border-radius:12px;color:#251f1a;background:#fffdf6;
+ cursor:pointer;min-height:44px;font:900 1em/1.12 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif
+}
+.soleLace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:.65em .25em}
+.soleLace canvas{width:85%;height:clamp(34px,10vmin,77px);object-fit:contain;pointer-events:none}
+.soleLace b{color:var(--green);font-size:.9em}
+.soleLace[data-lace=none]{grid-column:1/-1;flex-direction:row;gap:.5em;padding:2px}
+.soleLace[aria-pressed=true]{background:#ffe597;box-shadow:inset 0 0 0 2px var(--gold)}
+.soleFitting{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--gap)}
+.soleTryOn{width:100%;background:#add9c6;border:2.5px solid var(--ink);border-radius:50%;aspect-ratio:1;display:grid;place-items:center}
+.soleTryOn canvas{width:78%;height:auto;max-height:92%;object-fit:contain;transform:rotate(-8deg)}
+.soleContent .soleBuy,.solePair button{background:var(--green);color:white;padding:.4em .6em;min-width:82px}
+.soleContent .soleBuy{width:100%}
+.soleContent button:disabled{background:#e0d9c6;color:#534d42;cursor:default;border-color:#a79f88}
+.soleSocks{padding:0 6px 5px}
+.solePair{display:grid;grid-template-columns:18% 1fr auto;align-items:center;border-top:2px dashed #d2c6ad;gap:var(--gap);padding:.6em 0}
+.solePair canvas{width:100%;height:auto}
+.solePrompt{
+ position:fixed;z-index:12;left:50%;transform:translateX(-50%);top:var(--ui-top);background:#ffce42;
+ box-shadow:0 3px 0 #251f1a;padding:9px 18px;font-size:clamp(15px,2vmin,20px);touch-action:manipulation
+}
+@media (hover:hover) and (pointer:fine){
+ .solePrompt::after{content:"E";margin-left:12px;border:2px solid;border-radius:5px;padding:0 6px}
+ .soleLace:hover{background:#ffecb9}
+ .soleContent button:enabled:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+}
+@media (max-height:540px){
+ .soleOverlay:is([data-type=rack],[data-type=socks]) .soleContent{border-width:3px;gap:5px;padding:10px 13px}
+ .soleShelf,.soleChoices{gap:6px}
+ .soleLace{padding:4px 1px;gap:1px}
+ .soleLace canvas{height:clamp(30px,11vh,60px)}
+ .soleTryOn{width:min(100%,42vh)}
+ .soleFitting{gap:5px}
+}
+@media (max-width:640px) and (orientation:portrait){
+ .soleOverlay{padding-bottom:calc(var(--ui-bottom) + var(--close-size) + 10px)}
+ .soleTicket{--ticket:var(--ui-width)}
+ .soleOverlay:is([data-type=rack],[data-type=socks]) .soleContent{
+  width:var(--ui-width);max-height:calc(var(--ui-height) - var(--close-size) - 10px);padding:10px
+ }
+ .soleShelf{grid-template-columns:100%;gap:12px}
+ .soleFitting{grid-row:1;display:grid;grid-template-columns:32% 1fr}
+ .soleTryOn{grid-row:1/3}
+ .soleLace{padding:5px 1px;font-size:.94em}
+ .soleChoices{gap:5px}
+ .soleLace canvas{height:12vw}
+}

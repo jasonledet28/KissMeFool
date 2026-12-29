@@ -171,6 +171,7 @@ window.labRig.birdScale=streetKit.propScale.pigeon[0]
 function launchActivity(route){
  const [id,step]=route.split('.')
  if(id==='wire')return INTRO.playStep(step)
+ if(id==='box')return STORY.playStep(step)
  const launches={
   rat1:()=>BLOCK_STORY.playChapter(1,step),rat2:()=>BLOCK_STORY.playChapter(2,step),
   bloom1:()=>BLOOM.test(false),bloom2:()=>BLOOM.test(true,Number(step||1)-1)

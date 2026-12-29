@@ -75,7 +75,7 @@ body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
   --map-size:min(80vmin,560px,var(--ui-height) - 48px,100vw - 2 * var(--rail-space));
   inset:max(var(--ui-center) - var(--map-size) / 2,var(--clock-top) + 44px) 0 auto;margin:0 auto;width:var(--map-size);height:var(--map-size)
 }
-#mapBox.big,#invBig{
+#mapBox.big,#invBig,.soleOverlay{
  --app-size:clamp(44px,9vmin,76px);
  --stack-gap:clamp(9px,2vmin,20px);
  /* Half the previous inventory X. Keep a full tap target on short screens. */
@@ -114,8 +114,8 @@ body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
 }
 #mapBox.big #map{cursor:default}
 #mapClose{display:none}
-#mapClose,#pocketClose{position:fixed;right:var(--ui-side);bottom:var(--ui-bottom);width:var(--close-size);height:var(--close-size);border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none;filter:url(#bubBoil)}
-#mapClose svg,#pocketClose svg{display:block;margin:auto;width:var(--close-art);height:var(--close-art);overflow:visible;pointer-events:none}
+#mapClose,#pocketClose,.soleClose{position:fixed;right:var(--ui-side);bottom:var(--ui-bottom);width:var(--close-size);height:var(--close-size);border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none;filter:url(#bubBoil)}
+#mapClose svg,#pocketClose svg,.soleClose svg{display:block;margin:auto;width:var(--close-art);height:var(--close-art);overflow:visible;pointer-events:none}
 #mapBox.big #mapClose{display:block}
 /* Brass clip, ruled paper and the same gum artwork as the compact counter. */
 #mapBox .taskBoard{
@@ -210,7 +210,7 @@ body:has(#watchTask:not([hidden]),#gumCount[style*="display: flex"],#mHud[style*
 .sectionPreview svg{width:62%;height:46%;flex:none;display:block}
 .sectionPreview small{font-size:clamp(12px,2.2vmin,18px);font-weight:700;line-height:1.2;margin-top:.45em;color:#624f3e}
 /*POCKET_CSS*/
-body :is(#introBox,#p2Choice,#storyTag,#wardrobe,.mfPanel,#tasksPanel,#gameTools){
+body :is(#introBox,#p2Choice,#wardrobe,.mfPanel,#tasksPanel,#gameTools){
  max-width:var(--ui-width);min-width:0;box-sizing:border-box
 }
 body.kingCue :is(#mHud,#mCompass){visibility:hidden}
@@ -935,7 +935,7 @@ let ppwLotSeed=PPW_SEED+1;
 // Art-independent lot metadata keeps mission locations stable.
 for(const l of lots){
  const q=layoutByKey.get(mapKey(l.x,l.z));
- if(q)Object.assign(l,{h:q.h,r2:q.r2,stoop:q.stoop,fc:{shop:q.shop},source:mapKey(q.x,q.z)});
+ if(q)Object.assign(l,{kind:q.shop?'shop':l.kind,h:q.h,r2:q.r2,stoop:q.stoop,fc:{shop:q.shop},source:mapKey(q.x,q.z)});
 }
 const mapAnnexes=[],mapPierLamps=[];
 
@@ -2401,7 +2401,7 @@ function sockShoeArt(n,im){
 }
 const sockTextures=new WeakMap();
 function playerShoeTexture(n,worn){
-  const base=globalThis.LUCKY_LACES?.equipped()&&bowRig[n]?luckyShoe(n):shoeTex(n);
+  const base=globalThis.LUCKY_LACES?.equipped()&&bowRig[n]?luckyShoe(n):(globalThis.DESIGNER_LACES?.texture(n)??shoeTex(n));
   if(!worn||!sockRims[n]||!base.image?.width)return base;
   if(!sockTextures.has(base)){
     const tex=new THREE.CanvasTexture(sockShoeArt(n,base.image));
@@ -2609,6 +2609,7 @@ function laceStrip(material,count,parent){
   const pts=Array.from({length:count},()=>new THREE.Vector3());
   const side=new THREE.Vector3(),view=new THREE.Vector3(),prev=new THREE.Vector3();
   function draw(radius){
+    globalThis.DESIGNER_LACES?.dressCord(material);
     prev.set(1,0,0).applyQuaternion(cam.quaternion);
     for(let i=0;i<count;i++){
       const p=pts[i];
@@ -5310,7 +5311,7 @@ function watchTasks(){
   globalThis.labWatchSteps?.(add);
   if(p?.stage==='hire'&&!globalThis.LEND?.active())pizza('Meet Sal at the pizza shop',['Read the job flyer'],'Meet Sal');
   if(story?.step==='tag')add('The box','Check your shoebox at home',[],'Check your\nshoebox',()=>INTERIOR.on?null:TREEHOUSE.pit);
-  if(story?.step==='find')add('The box','Find Slope Sole Shoes on 7th Ave',['Check your shoebox at home'],'Find Slope\nSole Shoes',()=>point(story.shop));
+  if(story?.step==='find')add('The box','Foot Rocker · '+story.address,['Check your shoebox at home'],'Find Foot\nRocker',()=>point(story.shop));
   return rows;
 }
 const watchTask=document.createElement('button');
@@ -5829,7 +5830,9 @@ function drawMapMark(mk,zoom=mapBox.classList.contains('big')?1:WATCH_ZOOM){
   mapDiscs.push([x,y,R*zoom]);
   g.fillStyle='#fcfaf4';g.beginPath();g.arc(x,y,R,0,7);g.fill();
   const ix=x-s/2, iy=y-s/2;
-  if(mk.icon==='arcade'){
+  if(mk.icon==='sole'){
+    globalThis.STORY?.drawPin(g,x,y,R);
+  }else if(mk.icon==='arcade'){
     g.translate(x,y);g.scale(s/24,s/24);
     g.fillStyle='#293344';g.fillRect(-11,3,22,8);g.fillRect(-6,-5,4,10);
     g.beginPath();g.arc(-4,-6,5.3,0,TAU);g.fillStyle='#db5438';g.fill();
@@ -6582,6 +6585,7 @@ function roomGet(key){
   R.half={x:R.w/2-0.35,z:R.d/2-0.35};I.rooms[key]=R;return R;
 }
 const ROOM_DEFS={
+ sole:{w:6.6,d:6.7,h:3.5,door:{side:'+z',c:0,hw:.79},spawn:[0,1.38,0],build(R,api){roomArt.sole(R,api)}},
  soda209:{w:6,d:7,h:3.65,door:{side:'+z',c:0,hw:.78},spawn:[0,1.35,0],build(R,api){roomArt.soda(R,api)}},
   // the shoes' own treehouse room
  treehouse:{w:7,d:7,h:3.3,door:{side:'+x',c:0,hw:0.5},spawn:[0,1.2,0],build(R,api){
@@ -6591,21 +6595,8 @@ const ROOM_DEFS={
   const floor=plane(w,d,tex(w,d,o=>roomArt.floor(o,FLOOR)),[0,0,0],0,-Math.PI/2);
   floor.material.transparent=false;
   plane(w,d,tex(w,d,roomArt.ceiling),[0,h,0],0,Math.PI/2);                   // ceiling
-  // back wall (-z): the round window on the leaves (the pigeon on its sill), and the pale patch where a poster used to be
-  plane(w,h,tex(w,h,o=>{roomArt.cabinWall(o,'back');const {g,X,Y}=o;
-    roomArt.view(o,w);
-    // the pale patch: sun-faded wall all around it, so it shows lighter; two nail holes and a scrap of tape
-    const px0=w-2.35,px1=w-0.85,py0=1.15,py1=2.75;
-    g.fillStyle='rgba(255,238,191,.46)';g.fillRect(X(px0),Y(py1),(px1-px0)*PX,(py1-py0)*PX);
-    g.fillStyle=INK;for(const xx of [px0+0.12,px1-0.12]){g.beginPath();g.arc(X(xx),Y(py1-0.1),4,0,7);g.fill()}
-    g.fillStyle='rgba(245,239,224,.85)';g.save();g.translate(X(px1-0.18),Y(py0+0.12));g.rotate(-0.5);g.fillRect(-14,-6,28,12);g.restore();
-    // The ripped corner is the visual clue. The remaining wall stays bare.
-    g.fillStyle='#f6e8bf';g.beginPath();
-    for(const [u,v] of [[0,0],[.57,0],[.43,.09],[.44,.15],[.28,.2],[.23,.33],[.13,.32],[0,.46]])g.lineTo(X(px0+u),Y(py1-v));
-    g.closePath();g.fill();
-    g.fillStyle='#ba6650';g.beginPath();g.arc(X(px0+.19),Y(py1-.15),.066*PX,0,7);g.fill();
-    g.fillStyle='#fff5d4bb';g.fillRect(X(px0+.04),Y(py1+.04),25,10);
-  }),[0,h/2,-d/2],0);
+  // The missing poster belongs to a later chapter. Leave this wall bare for now.
+  plane(w,h,tex(w,h,o=>{roomArt.cabinWall(o,'back');roomArt.view(o,w)}),[0,h/2,-d/2],0);
   plane(d,h,tex(d,h,o=>roomArt.cabinWall(o,'left')),[-w/2,h/2,0],Math.PI/2);                      // left wall: salvaged sashes
   const doorT=tex(d,h,o=>roomArt.cabinWall(o,'right'));
   R.doorMesh=plane(d,h,doorT,[w/2,h/2,0],-Math.PI/2);
@@ -6688,7 +6679,7 @@ function enterRoom(key,exit,variant){
     // Settle on the centerline of the royal doors before the iris opens.
     const [sx,sz,facing]=express?[2.5,0,0]:RR.spawn;
     if(express){RR.resetService();shoeView.returning=false;tiltKey=0;P.jumping=false}
-    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:.1;
+    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='sole'?.2:.1;
     I.firstTreehouseVisit=key==='treehouse'&&(P2.welcomePending()||P2.stage==='invited');
     if(key==='treehouse')P2.welcomeBird();
   });
@@ -9875,7 +9866,7 @@ function streetWet(x,z,wade=false){
         return z>SHORE_Z-.45&&(x<WATER_X1+.4||z>GROUND_Z1-.5);
 }   // PIER: the water's edge, kept a little off the wall
 function step(dt){
-  if(globalThis.rideShopOpen)return;
+  if(globalThis.rideShopOpen||globalThis.STORY?.modal())return;
   if(homeClimb)return climbStep(dt);
   if(INTERIOR.busy&&!INTERIOR.on&&subwaySteps(P.x,P.z)?.depth>=.96)return;
   if(talk!==null){                       // TALK: a dialogue is open; the scribble may walk away, and out of range the talk ends
@@ -13025,7 +13016,7 @@ const DAY=(()=>{
     return Math.hypot(Math.max(0,Math.abs(P.x-INTERIOR.O.x-x)-w),
                       Math.max(0,Math.abs(P.z-INTERIOR.O.z-z)-d))<margin;
   }
-  D.canRest=()=>state==='play'&&!INTERIOR.busy&&byBox(1.05)&&!P2.running&&!D.asleep&&
+  D.canRest=()=>!globalThis.STORY?.modal()&&state==='play'&&!INTERIOR.busy&&byBox(1.05)&&!P2.running&&!D.asleep&&
     !bedAsk&&D.started&&ui().box.style.display!=='block';
   D.askRest=()=>{
     if(!D.canRest())return;
@@ -13039,7 +13030,7 @@ const DAY=(()=>{
   }
   // ---- each frame ----
   const RUN_STAGES=['roam','hire','test','hired'];
-  function running(){return !globalThis.SKATE_LESSONS?.active()&&!globalThis.BLOCK_STORY?.onCall&&!(INTERIOR.on&&INTERIOR.room?.opening)&&!globalThis.GUM_BUSTERS?.testing&&!globalThis.BLOCK_STORY?.testing&&!(globalThis.BLOOM?.active()||globalThis.LEND?.active())&&D.started&&state==='play'&&P2.coinsOn&&RUN_STAGES.includes(P2.stage)&&!D.asleep&&!WR.on&&INTRO.ui.box.style.display!=='block'}
+  function running(){return !globalThis.STORY?.modal()&&!globalThis.SKATE_LESSONS?.active()&&!globalThis.BLOCK_STORY?.onCall&&!(INTERIOR.on&&INTERIOR.room?.opening)&&!globalThis.GUM_BUSTERS?.testing&&!globalThis.BLOCK_STORY?.testing&&!(globalThis.BLOOM?.active()||globalThis.LEND?.active())&&D.started&&state==='play'&&P2.coinsOn&&RUN_STAGES.includes(P2.stage)&&!D.asleep&&!WR.on&&INTRO.ui.box.style.display!=='block'}
   MISSIONS.stepHooks.push(dt=>{
     if(!D.started&&P2.coinsOn&&RUN_STAGES.includes(P2.stage)){D.started=true;D.t=MORNING;save()}   /* saves from before the clock */
     if(running()){D.t+=dt*RATE;saveT+=dt;if(saveT>5){saveT=0;save()}
@@ -13417,158 +13408,9 @@ const WEATHER=(()=>{
   return W;
 })();
 globalThis.WEATHER=WEATHER;
-// ======== STORY, CHAPTER 1: THE BOX (fix_phase2 / story.js, 21 Dec 2026) ========
-// Owner's story (planning doc, "Whose shoes?"): the shoes find things, not people. Chapter 1: the shoebox bed is the shoes' own box,
-// with a price tag naming the store. From Day 2 the tag can be noticed (tap it); it names a shoe store on 7th Ave. In the store's
-// window: the same shoes, brand new. A memory flash: being tried on. Then the store is open for good, with a customizing machine
-// (socks for now; laces and more later). No names, nobody in town knows the kid.
-// PLACEHOLDER art: the price tag, the store sign, the window display, the memory flash, the machine panel.
-const STORY=(()=>{
-  const S={};
-  const INK='#1a1a1a',PAPER='#fbf8f0';
-  const STORE='Slope Sole Shoes';
-  const sv=MH.load('story',{ch:1,step:'locked'});S.ch=sv.ch;S.step=sv.step;
-  const save=()=>MH.save('story',{ch:S.ch,step:S.step});
-  const inHome=()=>INTERIOR.on&&INTERIOR.roomKey==='treehouse';
-  const ui=()=>INTRO.ui;
-  // ---- where the store is: another shop on the pizza place's 7th Ave row, a block or so away ----
-  const FACE=AVE[0]+RD_HALF_A+SWALK_W;
-  const SH=(()=>{
-    const l=lots.find(l=>l.fc?.shop==='sole');if(!l)return null;
-    return {lot:l,x:FACE-0.8,z:l.z}})();
-  S.shop=SH;
-  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
-  const flat=(t,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:0.05,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(x,y,z);m.rotation.y=ry;m.userData.seeFlat=true;scene.add(m);return m};
-  // ---- the store front: sign over the shop, the shoes in the window ----
-  if(SH){const z=SH.z-.65,x=FACE-0.06,gy=H(x,z);
-    // the window: a little stand with the same shoes on it, and a price card
-    const shoeT=shoeTex(PS.idleFrame);
-    SH.display=flat(shoeT,0.7,0.5,x-0.03,gy+1.05,z,-Math.PI/2);
-    SH.stand=flat(tex(128,64,(g)=>{g.fillStyle='#c9a77a';g.fillRect(8,8,112,40);g.strokeStyle=INK;g.lineWidth=5;g.strokeRect(8,8,112,40);g.fillRect(56,48,16,14);g.strokeRect(56,48,16,14)}),0.8,0.4,x-0.025,gy+0.68,z,-Math.PI/2);
-    SH.card=flat(tex(96,64,(g)=>{g.fillStyle=PAPER;g.fillRect(4,4,88,56);g.strokeStyle=INK;g.lineWidth=4;g.strokeRect(4,4,88,56);g.fillStyle=INK;g.font='bold 22px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif';g.textAlign='center';g.fillText('NEW!',48,30);g.font='16px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif';g.fillText('$34.99',48,50)}),0.3,0.2,x-0.035,gy+0.9,z+.5,-Math.PI/2);
-    SH.window={x:FACE-1.2,z}}
-  // ---- the price tag on the shoebox (inside the treehouse), with a bobbing "!" until it's read ----
-  const tagTex=tex(160,112,(g)=>{g.fillStyle=PAPER;g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.moveTo(30,10);g.lineTo(150,10);g.lineTo(150,102);g.lineTo(30,102);g.lineTo(8,56);g.closePath();g.fill();g.stroke();
-    g.beginPath();g.arc(28,56,6,0,6.3);g.stroke();g.fillStyle=INK;g.font='bold 30px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif';g.textAlign='center';g.fillText('$34.99',92,66)});
-  const bangTex=tex(64,96,(g)=>{g.fillStyle='#f2d35c';g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.moveTo(22,8);g.lineTo(42,8);g.lineTo(38,62);g.lineTo(26,62);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(32,80,8,0,6.3);g.fill();g.stroke()});
-  function decorate(R){if(!R||!R.api||R.tag)return;const k=R.box.scale.x;
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(.46*k,.31*k),new THREE.MeshBasicMaterial({map:tagTex,transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
-    m.position.set(R.bed[0]+.65*k,.36*k,R.bed[1]+.47*k);m.rotation.z=-0.18;R.group.add(m);R.tag=m;
-    const b=new THREE.Sprite(new THREE.SpriteMaterial({map:bangTex,transparent:true,depthTest:false}));b.scale.set(0.16,0.24,1);b.position.set(m.position.x,.604*k+.2,m.position.z);R.group.add(b);R.bang=b}
-  const oldDecorate=P2.decorate;P2.decorate=R=>{oldDecorate(R);decorate(R)};
-  if(INTERIOR.room&&INTERIOR.roomKey==='treehouse')decorate(INTERIOR.room);
-  // ---- the close-up of the tag ----
-  const css=document.createElement('style');css.textContent=`
-  #storyTag{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:360px;max-width:88vw;display:none;z-index:31;background:#fbf8f0;border:3px solid #1a1a1a;border-radius:16px;padding:24px 32px 24px;box-sizing:border-box;font-family:Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;text-align:center;box-shadow:0 8px 0 rgba(26,26,26,.18)}
-  #storyTag .tg{margin:0 auto 16px;width:240px;padding:16px 16px 16px 40px;border:3px solid #1a1a1a;clip-path:polygon(16% 0,100% 0,100% 100%,16% 100%,0 50%);background:#fff;position:relative}
-  #storyTag .tg b{display:block;font-size:22px;letter-spacing:1px}#storyTag .tg span{display:block;font-size:15px;margin-top:8px}
-  #storyTag .tg .pr{font-size:28px;font-weight:bold;margin-top:8px}
-  #storyTag button{width:48px;height:48px;border-radius:24px;border:2px solid #1a1a1a;background:#f2d35c;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-  #storyFlash{position:fixed;inset:0;display:none;z-index:44;background:#f3ead6;opacity:0;transition:opacity 1s;cursor:pointer}
-  #storyFlash canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:92vw;max-height:80vh}
-`;
-  document.head.appendChild(css);
-  const tagEl=document.createElement('div');tagEl.id='storyTag';
-  tagEl.innerHTML='<div class="tg"><b>'+STORE.toUpperCase()+'</b><span>7th Avenue, Brooklyn</span><span>High-tops · cream · size 4</span><div class="pr">$34.99</div></div><button aria-label="Done"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-  document.body.appendChild(tagEl);
-  tagEl.querySelector('button').onclick=()=>{tagEl.style.display='none';if(S.step==='tag'){S.step='find';save();MH.toast(STORE+' is marked on your map.')}};
-  function showTag(){tagEl.style.display='block'}
-  MH.onTap(ray=>{if(!inHome())return false;const R=INTERIOR.room;if(!R?.tag?.visible)return false;if(!ray.intersectObject(R.tag,false).length)return false;
-    if(S.step==='locked')return false;showTag();return true});
-  // ---- the memory flash: a quick sketch from the shoes' point of view (being tried on) ----
-  const flashEl=document.createElement('div');flashEl.id='storyFlash';document.body.appendChild(flashEl);
-  const fc=document.createElement('canvas');fc.width=900;fc.height=600;flashEl.appendChild(fc);
-  function drawFlash(img){const g=fc.getContext('2d');g.clearRect(0,0,900,600);
-    // soft vignette paper
-    const gr=g.createRadialGradient(450,300,120,450,300,520);gr.addColorStop(0,'#fbf6e8');gr.addColorStop(1,'#d9c8a6');g.fillStyle=gr;g.fillRect(0,0,900,600);
-    g.strokeStyle=INK;g.lineCap='round';g.lineJoin='round';
-    // the store bench and the measuring plate on the floor
-    g.lineWidth=7;g.beginPath();g.moveTo(80,470);g.lineTo(820,470);g.stroke();
-    g.fillStyle='#bfb9aa';g.lineWidth=6;g.beginPath();g.moveTo(250,500);g.lineTo(650,500);g.lineTo(620,560);g.lineTo(280,560);g.closePath();g.fill();g.stroke();
-    g.lineWidth=3;for(let x=300;x<610;x+=22){g.beginPath();g.moveTo(x,508);g.lineTo(x-6,552);g.stroke()}
-    // the shoe, big, in the middle
-    if(img&&img.complete&&img.naturalWidth){const w=420,h=w*img.naturalHeight/img.naturalWidth;g.drawImage(img,450-w/2,440-h,w,h)}
-    // two hands: one holding the heel, one pulling the laces
-    const hand=(x,y,r,flip)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(flip,1);g.fillStyle='#f0c9a4';g.lineWidth=6;
-      g.beginPath();g.moveTo(-60,30);g.quadraticCurveTo(-70,-20,-30,-40);g.quadraticCurveTo(0,-56,30,-44);g.quadraticCurveTo(58,-30,50,0);g.quadraticCurveTo(40,30,0,36);g.closePath();g.fill();g.stroke();
-      g.beginPath();g.moveTo(-60,30);g.lineTo(-140,60);g.lineTo(-150,20);g.lineTo(-66,-6);g.fill();g.stroke();
-      g.lineWidth=4;g.beginPath();g.moveTo(-10,-46);g.quadraticCurveTo(10,-20,-2,4);g.stroke();g.beginPath();g.moveTo(14,-46);g.quadraticCurveTo(32,-22,22,2);g.stroke();g.restore()};
-    hand(250,360,0.35,1);hand(560,250,-0.5,-1);
-    // a lace pulled up into a loop
-    g.lineWidth=5;g.strokeStyle='#8c8577';g.beginPath();g.moveTo(470,300);g.bezierCurveTo(500,220,560,200,560,250);g.stroke();
-    // little motion marks
-    g.strokeStyle=INK;g.lineWidth=4;for(const [x,y,a] of [[640,220,-0.4],[660,250,-0.1],[650,282,0.2]]){g.beginPath();g.moveTo(x,y);g.lineTo(x+30*Math.cos(a),y+30*Math.sin(a));g.stroke()}
-  }
-  let flashing=false;
-  function memoryFlash(fn){if(flashing)return;flashing=true;const img=new Image();img.onload=()=>drawFlash(img);img.src=SHOE_IMG[PS.idleFrame];drawFlash(img);
-    flashEl.style.display='block';requestAnimationFrame(()=>flashEl.style.opacity='1');
-    let done=false;const end=()=>{if(done)return;done=true;flashEl.style.opacity='0';setTimeout(()=>{flashEl.style.display='none';flashing=false;if(fn)fn()},1000)};
-    flashEl.onclick=end;setTimeout(end,4800)}
-  S.memoryFlash=memoryFlash;
-  // ---- the store, open: the customizing machine (socks for now) ----
-  const SOCK_SHOP=Object.entries(sockKit.designs).filter(([id])=>id!=='none').map(([id,d])=>[id,d.name,d.price]);
-  const OWNS=WARDROBE.ownedSocks;
-  const shopEl=document.createElement('div');shopEl.id='storyShop';
-  shopEl.style.cssText='position:fixed;left:50%;top:var(--ui-top);transform:translateX(-50%);display:none;width:min(440px,var(--ui-width));box-sizing:border-box;padding:16px 24px 24px;border-radius:16px;background:rgba(26,26,26,.94);font:17px/1.4 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:21;color:#f5efe0';
-  document.body.appendChild(shopEl);for(const ev of ['pointerdown','pointerup','click'])shopEl.addEventListener(ev,e=>e.stopPropagation());
-  function shopRender(){
-    const cur=(globalThis.WARDROBE&&WARDROBE.socks)||'none';
-    let h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#f2d35c">'+STORE+'</b><span>You have $'+(P2.coins||0)+'</span></div>';
-    h+='<div style="font-size:14px;opacity:.8;margin-bottom:8px">The Sole-o-Matic. Step on, pick your socks. Laces and more coming soon.</div>';
-    const rows=SOCK_SHOP.concat([['none','No socks',0]]);
-    for(const [id,name,price] of rows){const own=id==='none'||OWNS.includes(id)||cur===id,on=cur===id;
-      const can=own||(P2.coins||0)>=price;
-      h+='<div style="display:flex;align-items:center;gap:16px;margin:8px 0"><span data-pair="'+id+'" style="width:48px"></span><span style="flex:1">'+name+'</span><button data-id="'+id+'" style="min-width:88px;padding:8px 16px;border-radius:8px;border:2px solid #f5efe0;font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;'+(on||!can?'background:#3a3a3a;color:#9a958a;cursor:default':'background:#f2d35c;color:#1a1a1a')+'"'+(on||!can?' disabled':'')+'>'+(on?'Wearing':own?'Wear':'$'+price)+'</button></div>'}
-    h+='<button class="done" style="margin-top:16px;width:100%;padding:8px;border-radius:8px;border:2px solid #f5efe0;background:transparent;color:#f5efe0;font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer">Done</button>';
-    shopEl.innerHTML=h;
-    shopEl.querySelectorAll('[data-pair]').forEach(slot=>{
-      if(slot.dataset.pair==='none')return;
-      const cv=sockKit.preview(slot.dataset.pair);cv.style.width='48px';slot.appendChild(cv)
-    });
-    shopEl.querySelector('.done').onclick=()=>{shopEl.style.display='none';shopOpen=false};
-    shopEl.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;const it=SOCK_SHOP.find(q=>q[0]===id);
-      if(it&&!OWNS.includes(id)){if((P2.coins||0)<it[2])return;P2.addCoins(-it[2]);WARDROBE.addSocks(id);MH.toast(it[1]+'! Yours now.')}
-      WARDROBE.equipSocks(id);shopRender()})}
-  let shopOpen=false,nearShop=false;
-  // ---- each frame ----
-  let toldTag=false,flashT=0;
-  MISSIONS.stepHooks.push(dt=>{
-    if(!SH)return;
-    if(S.step==='locked'&&DAY.started&&DAY.day>=2&&P2.coinsOn){S.step='tag';save()}
-    const R=INTERIOR.room;
-    if(inHome()&&R&&R.bang){R.bang.visible=S.step==='tag';if(R.bang.visible)R.bang.position.y=.604*R.box.scale.y+.2+Math.sin(performance.now()/300)*0.04;
-      if(S.step==='tag'&&R.tag.visible&&!toldTag){const d=Math.hypot(P.x-(INTERIOR.O.x+R.tag.position.x),P.z-(INTERIOR.O.z+R.tag.position.z));if(d<2.2){toldTag=true;MH.toast('Something\u2019s stuck to the shoebox. Tap it.')}}}
-    if(INTERIOR.on||state!=='play')return;
-    // the window
-    if(S.step==='find'&&Math.hypot(P.x-SH.window.x,P.z-SH.window.z)<2.6&&!flashing&&INTRO.ui.box.style.display!=='block'){
-      flashT+=dt;if(flashT>0.6){flashT=0;S.step='flash';save();
-        memoryFlash(()=>{S.step='open';save();MH.toast(STORE+' is open. Step inside for the Sole-o-Matic.')})}}
-    else flashT=0;
-    // the door: the machine
-    if(S.step==='open'){const d=Math.hypot(P.x-SH.x,P.z-SH.z);
-      if(d<1.8&&!nearShop){nearShop=true;if(globalThis.WEATHER&&WEATHER.dirty()){MH.toast('The clerk points at your shoe. "Not in here with that!"')}else{shopOpen=true;shopRender();shopEl.style.display='block'}}
-      if(d>3.5&&nearShop){nearShop=false;shopOpen=false;shopEl.style.display='none'}}
-    if(S.step==='flash'&&!flashing){S.step='open';save()}
-  });
-  // ---- map and Tasks ----
-  const oldMap=P2.drawMap;
-  P2.drawMap=()=>{
-    oldMap?.();
-    if(SH&&S.step==='find')drawMapMark({x:SH.window.x,z:SH.window.z,label:STORE,icon:'objective'});
-  };
-  const oldTop=P2.tasksTop;P2.tasksTop=panel=>{oldTop&&oldTop(panel);if(S.step==='locked')return;
-    const g=document.createElement('h3');g.textContent='Story';panel.appendChild(g);
-    const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent='Side story · The box';
-    const sm=document.createElement('small');sm.textContent={tag:'Something is stuck to your shoebox at home.',find:'Find '+STORE+' on 7th Ave (marked on your map).',flash:'At the shoe store.',open:'You found where you came from.'}[S.step]||'';sp.appendChild(sm);r.appendChild(sp);
-    const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=S.step==='open'?'done':'now';ch.style.background=S.step==='open'?'#9fd18a':'#fcfaf4';r.appendChild(ch);
-    if(S.step==='find'){const b=document.createElement('button');b.className='go';b.textContent='Show on map';b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};r.appendChild(b)}
-    panel.appendChild(r)};
-  S.reset=()=>{S.ch=1;S.step='locked';save();OWNS.length=0;MH.save('socksOwned',OWNS);WARDROBE.equipSocks('none');shopEl.style.display='none';toldTag=false};
-  S.testButtons=mk=>{if(S.step==='locked'&&DAY.started)mk('Start the shoebox story',()=>{S.step='tag';save()});
-    if(['tag','find'].includes(S.step)&&SH)mk('Go to the shoe store',()=>{if(INTERIOR.on)leaveRoom();setTimeout(()=>{S.step=S.step==='tag'?'find':S.step;save();P.x=SH.window.x-0.3;P.z=SH.window.z+4;P.y=surfaceY(P.x,P.z)+BALL_R;P.yaw=0},INTERIOR.on?900:0)})};
-  return S;
-})();
-globalThis.STORY=STORY;
+/*DESIGNER_LACES*/
+/*SHOE_MEMORY*/
+/*SHOE_STORE*/
 /*GAME_SOUND*/;
 /*BLOCK_STORY*/
 /*GUM_BUSTERS*/
