@@ -1,8 +1,8 @@
 {
-  "build": "2.18.618",
-  "date": "2026-12-29T12:57:25-05:00",
-  "finding": "Day 2’s Foot Rocker sequence passed automated checks in both source and app scripts. The shoebox tag adds a watch pin. The memory waits until the player walks inside.",
-  "next": "Watch a new player find the tag and reach Foot Rocker without hints. Note where they pause or lose the trail.",
+  "build": "2.18.620",
+  "date": "2026-12-29T13:04:25-05:00",
+  "finding": "Day 2’s price tag, map pin and walk-in memory passed the packaged Foot Rocker tests. Story previews supply spending money, so a purchase there tells us little about earning coins in regular play.",
+  "next": "Watch a new player find the tag and walk to Foot Rocker without hints. Check how much they earned before reaching the lace rack.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -10,7 +10,7 @@
     "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
     "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3",
-    "BUSINESS.md": "091001f4a65e2e53afe039ffce91560775a7fc12516e7c1957dfc61c095e5572",
+    "BUSINESS.md": "893affec8f341912814516272c6b8a6cdf35251c647dcc86ab3b14110c7344d7",
     "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4",
     "Laces/docs/HOW_LACES_UNFOLDS.md": "2eb6776c2112de81d0edd3ff77f668f29bd17dba926002bdf0c1c8e7485064c9",
     "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"

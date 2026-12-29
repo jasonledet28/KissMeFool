@@ -1,11 +1,11 @@
 {
-  "build": "2.18.618",
-  "date": "2026-12-29T12:55:19-05:00",
-  "finding": "Packaged code awards a Graffiti flower after three track laps and Lucky Laces after the later city run. Both skip rewards in Preview. An isolated save test preserved the equipped laces.",
-  "next": "Rehearse on a normal save. Confirm the flower appears in Graffiti and the equipped laces survive a full app relaunch.",
+  "build": "2.18.620",
+  "date": "2026-12-29T13:04:34-05:00",
+  "finding": "The packaged save test confirmed separate mornings for the track and city run. Apple describes possible monthly bonuses. Historical reports give no current typical payment for a new game.",
+  "next": "Rehearse both rewards on a regular save. Seek recent guaranteed milestone amounts and timing before modeling platform funding.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "BUSINESS.md": "091001f4a65e2e53afe039ffce91560775a7fc12516e7c1957dfc61c095e5572",
+    "BUSINESS.md": "893affec8f341912814516272c6b8a6cdf35251c647dcc86ab3b14110c7344d7",
     "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
