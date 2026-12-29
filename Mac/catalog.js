@@ -248,7 +248,7 @@ function animationTarget(id){
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
  const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
- return {id,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
+ return {id,family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
 window.animationTarget=animationTarget
 window.rigModeContext=()=>C.part?{name:C.part,view:viewKeys[C.dir],pose:rest?setupPose||'Rest':C.act}:null
@@ -303,5 +303,5 @@ window.characterPose=(c,time,show,still,handoff)=>{
  const sample=mats.classic
  // Ground contact belongs to the preview. Exports consume only the artwork.
  const shadow=sample?.shadow||(mats.court?.shadowWidth?E(0,4,mats.court.shadowWidth,4,'#372a191a'):'')
- return {sampled:mats.court?{mats,ls,dir:c.dir,part:c.part,act:action}:null,art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
+ return {sampled:mats.court||mats.paths?{mats,ls,dir:c.dir,part:c.part,act:action}:null,art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
 }

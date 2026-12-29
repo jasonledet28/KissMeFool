@@ -69,7 +69,18 @@ for(const [who,part] of ['Mountain · Ink','Ghost · Ink'].entries()){
  const expected=m.get(parent).translate(eye.x+11,eye.y)
  near(eyePoint.e,expected.e);near(eyePoint.f,expected.f)
  near(root.e,240+11*m.get(parent).a)
- if(!who)assert(m.sequence)
+ if(!who){
+  assert(m.sequence)
+  const ls=api.poseLayers(views.front,'Wave'),leg=ls.find(l=>l.id==='leg_right')
+  leg.k='ink2-v4-0-2-leg-right'
+  const play=project=>{
+   const result=new Map()
+   api.classicMotion(result,ls,0,'Wave',.47,c,project,part)
+   return result.legs.has(leg)
+  }
+  assert(play(api.library),'an equivalent stock registration lost its knee')
+  assert(!play({custom:{[leg.k]:{url:'custom'}}}),'custom leg replaced by procedural ink')
+ }
  const l=views.side.find(l=>l.id==='shoe_right')
  l.poses={Run:{x:l.x+7}}
  api.originals.clear()

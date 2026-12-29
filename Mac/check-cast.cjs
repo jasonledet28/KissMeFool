@@ -185,6 +185,7 @@ Function('window',read('Mac/part-vectors.js'))(win)
 // Reopen the combined 596 drawings in each angle. Owl's mirrored angles
 // share body art, but its left and right ear registrations are different.
 {
+ const {views:prior}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/features-598.json.gz')))
  const {heads,birds}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/heads-596.json.gz')))
  const eyewear=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
  const names=require('./part-names.cjs'),cast={}
@@ -201,7 +202,7 @@ Function('window',read('Mac/part-vectors.js'))(win)
    const ls=templates[name][view],label=name+' '+view
    const profile=view==='side'||view==='Left'
    // Dee already had profile headphones.
-   cast[name][view]=structuredClone(ls.filter(l=>!attached(l)||(profile&&l.id==='headwear')).map(l=>l.id===old.id?old:eyewear.eyes[name]?.[view]?.find(p=>p.id===l.id)??l))
+   cast[name][view]=structuredClone((prior[name]?.[view]||ls).filter(l=>!attached(l)||(profile&&l.id==='headwear')).map(l=>l.id===old.id?old:eyewear.eyes[name]?.[view]?.find(p=>p.id===l.id)??l))
    assert.equal(ls.some(l=>l.id==='hat'),hat,label)
    if(mouse)assert.equal(ls.filter(l=>l.kind==='ear').length,profile?1:2,label)
    const parent=ls.find(l=>l.id===old.id)
@@ -233,12 +234,13 @@ Function('window',read('Mac/part-vectors.js'))(win)
 // The 597 eyewear split keeps independently placed ears, hats, mouth and
 // eye joints. An eye blink may change the pupil, never the rim or bridge.
 {
+ const {views:features}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/features-598.json.gz')))
  const {heads,eyes,prior}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
  const project={cast:{},custom:{},masters:{}}
  const wearers=Object.keys(templates).filter(n=>templates[n].front.some(l=>l.kind==='glasses'))
  assert.equal(wearers.length,14)
  for(const name of wearers){
-  const old=project.cast[name]=structuredClone(templates[name])
+  const old=project.cast[name]=structuredClone(features[name]||templates[name])
   for(const [view,ls] of Object.entries(old)){
    const frame=ls.find(l=>l.id==='glasses')
    assert.equal(!!frame,!['back','Rear R','Rear L'].includes(view),name+' '+view)
@@ -265,7 +267,8 @@ Function('window',read('Mac/part-vectors.js'))(win)
 // assets without changing the rest of the rig or re-adding a removed hat.
 {
  const {heads,art}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/kit-594.json.gz')))
- const name='Kit · Ink',kit=templates[name],copy=structuredClone(kit)
+ const {views}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/features-598.json.gz')))
+ const name='Kit · Ink',kit=templates[name],copy=structuredClone(views[name])
  for(const [view,ls] of Object.entries(copy)){
   const i=ls.findIndex(l=>l.id==='head'),head=ls[i],hat=ls[i+1]
   assert.equal(hat.id,'hat')
@@ -285,7 +288,9 @@ Function('window',read('Mac/part-vectors.js'))(win)
  const hat=copy.front.find(l=>l.id==='hat'),face=copy.front.find(l=>l.id==='head')
  assert.equal(hat.poses.Walk.x,hat.x+7)
  assert.equal(face.poses.Walk.r,18)
- assert.equal(hat.order.Walk,face.order.Walk+1)
+ const hair=copy.front.find(l=>l.id==='hair')
+ assert.equal(hair.order.Walk,face.order.Walk+1)
+ assert.equal(hat.order.Walk,face.order.Walk+kit.front.findIndex(l=>l.id==='hat')-kit.front.findIndex(l=>l.id==='head'))
  assert(hat.poses.Talk.hide&&face.poses.Talk.k==='private')
  assert(validRig(copy.front))
  copy.front.splice(copy.front.indexOf(hat),1)

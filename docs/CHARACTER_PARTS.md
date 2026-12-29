@@ -2,6 +2,16 @@
 
 **The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
 
+## Reviewing the 2.18.599 cast
+
+In **Characters**, open **Character Parts**, select a character, then check **Stand** and the eight direction buttons. Turn on **Trace** to compare the saved rig with the approved drawing. Select **Wave** or **Talk** to check the wrists, prop and expression. For **Walk** and **Run**, press **Play** and watch the steps from both profiles. The still setup is the starting rig for the motion. Knees bend and feet travel during playback.
+
+The first pass uses ordinary pose edits. It skips existing action overrides, changed bases, personal drawings and custom layers. Astronaut and Broccoli retain their approved placements. Their saved Wave arm angles are small corrections to the resting position. Keep them when tuning the greeting. A reset to the base stays reset after reopening. The installer records the pass once per project.
+
+Keep visible ears, hats, glasses, eyes and mouths movable. Where the design includes them, keep hair, brows, whiskers, freckles, muzzle, facial hair and separate decorations attached to the head as individual layers. Shared masters own the drawing. Local layers own their placement and depth. Check **Talk** with the mouth both open and shut. On a character holding something, try **Wave** with the free hand. A long cuff follows the shoulder and gets its gesture from the wrist.
+
+Scribble Animator is the editing source. The 2.18.599 turnaround sheets are a read-only snapshot. See [animation review](ANIMATION_REVIEW.md) for coverage and remaining checks.
+
 ## Start with the design Jason liked
 
 Before changing a rig, preserve its approved performance. Follow the [animation review brief](ANIMATION_REVIEW.md) for the motion comparison and regression checks.

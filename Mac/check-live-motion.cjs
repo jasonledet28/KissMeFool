@@ -26,7 +26,7 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  let S=library,ls,dirs=rigViewKeys,action
  const layers=()=>ls,asset=k=>rigAsset(S,k),selected=()=>null,$=()=>({value:action}),
  image=(k,s)=>s?asset(k).talk.url:asset(k).url,inkSource=im=>im
- return {packLiveRig,liveActor,lineupParts,clips,library,motions,draw(ctx,part,dir,act,time){
+ return {packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,draw(ctx,part,dir,act,time){
   S.name=part;S.view=dirs[dir];action=act
   ls=poseLayers(viewsFor(part)[S.view],act);render(ctx,time)
  }}`
@@ -109,3 +109,29 @@ for(const part of api.lineupParts){
  }
 }
 console.log('Playtest matched Parts on '+frames+' frames. Checked '+changes+' action changes with interruptions.')
+
+// Placed cast members get live playback as well. Compare several phases
+// per clip after the JSON handoff, including the two Parts-only actions.
+let count=0
+for(const part of Object.keys(api.templates)){
+ if(!api.castClip({part,act:'Run'}))continue
+ const bundle=JSON.parse(JSON.stringify(api.packLiveRig(part)))
+ const actor=api.liveActor(part,bundle)
+ for(const item of [...Object.values(bundle.stock),...Object.values(bundle.custom)]){
+  for(const u of [item.url,item.talk?.url])if(u)ids.set(u,ids.size)
+ }
+ for(const dir of actor.available)for(const act of [...actions,'Float','Hop']){
+  actor.reset()
+  const n=24*(api.clips[act]||1)
+  for(const i of [0,Math.floor(n*.42),Math.floor(n*.71)]){
+   const frame=actor.sample(dir,act,i/24)
+   assert(frame?.mats.paths,part+' '+act)
+   actor.draw(ctx,{get:u=>u},frame)
+   const game=ctx.commands
+   api.draw(ctx,part,dir,act,i/n)
+   assert.deepEqual(game,ctx.commands,part+' '+dir+' '+act+' '+i)
+   count++
+  }
+ }
+}
+console.log('Additional live cast samples matched Parts on '+count+' frames.')

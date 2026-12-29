@@ -13,7 +13,8 @@ function upgradeProjectName(scene){
  return scene
 }
 const fresh=()=>({version:1,blockLayout:2,lacesTitle:true,name:'Laces',start:{...start},actors:[],world:{},rain:0})
-let project=fresh(),library={cast:templates,custom:{}},page='Home',selected='',placing=false,history=[],future=[],lots=[],locked=false
+let project=fresh(),library={cast:structuredClone(templates),custom:{}},page='Home',selected='',placing=false,history=[],future=[],lots=[],locked=false
+fitCastPass(library)
 try{project=upgradeProjectName(JSON.parse(localStorage.getItem(key)||'null')||fresh());lots=JSON.parse(localStorage.getItem('lab.lots.877b679')||'[]')}catch{locked=true}
 const activeActor=()=>project.actors.find(a=>a.id===selected)
 let sceneDirty=false,timer
@@ -110,7 +111,7 @@ const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} 
  pose(!target.hasAttribute('data-catalog')&&a?.part===target.dataset.art?a:{part:target.dataset.art},null,480).then(url=>target.src=url).catch(e=>target.alt=e.message)
 }})
 window.receiveCast=text=>{
- library=JSON.parse(text);upgradeParts(library);originals.clear();images.clear()
+ library=JSON.parse(text);upgradeParts(library);fitCastPass(library);originals.clear();images.clear()
  const context=library.openInAnimator
  delete library.openInAnimator
  if(context)openAnimation(context.name,context)
@@ -281,7 +282,7 @@ function packLiveRig(part){
   if(item.bleed)dest[k].bleed=item.bleed
   if(item.talk)dest[k].talk=item.talk
  }
- for(const act of ['Idle','Walk','Run','Wave','Talk']){
+ for(const act of ['Idle','Walk','Run','Wave','Talk','Float','Hop']){
   const c={part,act}
   settings[act]={...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)]}
  }
@@ -336,7 +337,7 @@ async function playtest(mode,point,focus,readerPreview){
      if(target.core)a.motion=config(a)
      continue
     }
-    if(courtClip(clip)){
+    if(courtClip(clip)||templates[id]&&castClip(clip)){
      a.part=id
      data.liveRigs??={}
      data.liveRigs[id]??=packLiveRig(id)

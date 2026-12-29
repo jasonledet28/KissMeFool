@@ -6,24 +6,24 @@ const ink=require('./town-ink.cjs')
 // Each row lists eyes, mouth and any other marks that turn with the face.
 // An absent mouth stays absent, including in Talk for the mouthless cast.
 const facialParts=talk=>({
- '-1':[[9,10],[11],[12,13,14]],
- 0:[[1,2],talk?[4,5]:[4],[3,talk?6:5]],
- 1:[[3,4],[10],[5,6,7,8,9,18]],
- 2:[[1,2],[4],[3]],
- 3:[[1,2],talk?[5]:[],[3,4]],
- 4:[[3,4],[5],[6,7,8,9,10]],
+ '-1':[[9,10],[11]],
+ 0:[[1,2],talk?[4,5]:[4]],
+ 1:[[3,4],[10]],
+ 2:[[1,2],[4]],
+ 3:[[1,2],talk?[6]:[]],
+ 4:[[3,4],[5]],
  6:[[3,4],[5]],
  7:[talk?[4]:[4,5],[talk?5:6],[3]],
- 8:[[2,3],[],[1,4,5,6,7,8]],
+ 8:[[2,3],[],[1,4]],
  9:[[2,3],[4]],
- 10:[[2,3],talk?[6,7]:[6],[1,4,5]],
- 11:[[1,2],talk?[8]:[],[3,4,5,6,7]],
+ 10:[[2,3],talk?[6,7]:[6]],
+ 11:[[1,2],talk?[8]:[]],
  12:[[2,3],talk?[4,5,6,7,8]:[4,5,6,7]],
  13:[[4,5],talk?[7]:[],[3,6]],
  14:[[1,2],[3],[4]],
- 15:[[9,10],[11],[12,13,14,15,16,17]],
- 16:[[1,2],talk?[4,5]:[4],[3]],
- 17:[[3,4],[6]],
+ 15:[[9,10],[11]],
+ 16:[[1,2],talk?[4,5]:[4]],
+ 17:[[3,4],[7]],
  18:[[4,5],[6]],
  19:[[5],[10],[8,9,11]],
  20:[[1,2]],
@@ -31,19 +31,113 @@ const facialParts=talk=>({
  23:[[19,20]],
  24:[[2,3]],
  25:[[3,4]],
- 26:[[4,5],[6]],
+ 26:[[6,7],[8]],
  27:[[6,7],talk?[8]:[]],
  28:[[6,7],talk?[8,9]:[8]],
  29:[[4,5]],
  30:[[6,7,8,9]], // Two windows, each with its own crossbar.
  31:[[1,2]],
- 32:[[2,3],talk?[5]:[],[4]]
+ 32:[[3,4],talk?[6]:[]]
 })
 const neutral=facialParts(false),speaking=facialParts(true)
 // Indices in the approved Bear drawing. Keep the tuft on the head, the
 // inner ear with its outline, and the entire continuous strap under the patch.
 const bearParts=['ear_left','ear_left','ear_right','ear_right','head','eyes',
  'patch_strap','patch','muzzle','nose','mouth','head']
+// Positions are in the approved head drawing's local coordinates. Keep
+// islands of artwork together, including highlights, inner lines and tips.
+// The primitive numbers count paths and ellipses as in facialParts above.
+// 'face' follows the turn, 'near' drops the far cheek in full profile,
+// 'behind' sits underneath a complete head. All other details sit above it.
+function headDetails(i,talk){
+ const out=[]
+ const piece=(id,kind,x,y,indices,mode)=>out.push({id,kind,x,y,indices,mode})
+ const curls=()=>piece('hair_front','hair',0,-23,[1,2])
+ const freckles=(start,left=-32,right=32,y=14)=>{
+  piece('freckles_left','freckles',left,y,[start,start+1,start+2],'face')
+  piece('freckles_right','freckles',right,y,[start+3,start+4,...(i===15?[start+5]:[])],'near')
+ }
+ const brows=(start,y)=>{
+  piece('brow_left','brow',-14,y,[start],'face')
+  piece('brow_right','brow',14,y,[start+1],'near')
+ }
+ switch(i){
+  case -1:
+   piece('hair_back','hair',0,-32,[0],'behind')
+   piece('nest_bird','head_detail',18,-66,[2,3,4,5,6])
+   piece('hair_front','hair',0,-22,[7,8])
+   piece('freckles_left','freckles',-30,15,[12,13,14],'face')
+   break
+  case 0:case 3:{
+   const rabbit=i===0,start=rabbit?(talk?6:5):4,x=rabbit?31:40
+   piece('nose','nose',0,rabbit?17:18,[3],'face')
+   piece('whiskers_left','whiskers',-x,20,[start],'face')
+   piece('whiskers_right','whiskers',x,20,[start+1],'face')
+   break
+  }
+  case 1:
+   curls()
+   piece('flower_clip','head_detail',-42,-43,[11,12])
+   freckles(5)
+   brows(13,-9)
+   piece('mud_left','mark',-29,15,[15,16,17,18],'face')
+   piece('mud_right','mark',34,9,[19],'near')
+   break
+  case 2:piece('mustache','mustache',0,17,[3],'face');break
+  case 4:
+   piece('hair_front','hair',0,-28,[1,2,11])
+   freckles(6)
+   break
+  case 6:curls();break
+  case 7:piece('antenna','head_detail',0,-43,[0,1],'behind');break
+  case 8:
+   piece('cord_left','head_detail',-10,32,[5,6,7],'face')
+   piece('cord_right','head_detail',10,32,[8,9,10],'face')
+   break
+  case 9:piece('hair_front','hair',0,-25,[1]);break
+  case 10:
+   piece('eye_spot','mark',-15,-6,[1],'face')
+   piece('muzzle','muzzle',0,21,[4],'face')
+   piece('nose','nose',0,13,[5],'face')
+   break
+  case 11:freckles(3);break
+  case 12:piece('tuft','hair',0,-41,[0],'behind');break
+  case 15:
+   piece('hair_front','hair',0,-28,[1,2])
+   piece('flower_clip','head_detail',-37,-35,[3,4,5,6,7,8])
+   freckles(12,-31,31,20)
+   break
+  case 16:piece('nose','nose',0,18,[3],'face');break
+  case 17:
+   piece('hair_front','hair',0,-25,[1])
+   piece('cheek_patch','mark',14,10,[2],'near')
+   brows(5,-5)
+   break
+  case 23:piece('petals','head_detail',0,-17,Array.from({length:18},(_,i)=>i),'behind');break
+  case 24:piece('lashes','head_detail',0,-44,[0],'behind');break
+  case 26:
+   piece('tail_fin','head_detail',-38,2,[0,1],'behind')
+   piece('top_fin','head_detail',8,-35,[2,3],'behind')
+   break
+  case 28:
+   piece('horn_left','head_detail',-27,-25,[0,1],'behind')
+   piece('horn_right','head_detail',27,-25,[2,3],'behind')
+   piece('scar','mark',20,-20,[5],'near')
+   break
+  case 29:piece('ring_back','head_detail',0,5,[0,1],'behind');break
+  case 30:
+   piece('chimney','head_detail',25,-47,[0],'behind')
+   piece('smoke','head_detail',37,-96,[1,2,3],'behind')
+   piece('roof','head_detail',0,-45,[5])
+   break
+  case 32:
+   piece('spike_left','head_detail',-28,-34,[0],'behind')
+   piece('spike_right','head_detail',13,-33,[1],'behind')
+   piece('nostrils','nose',-8,19,[5],'face')
+   break
+ }
+ return out
+}
 function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  const v=Math.min(dir,8-dir),side=dir>4?-1:1,back=v>2
  const W='#fff9ea',K='#241d17',f=[0,.707,1,.707,0][v]*side,d=[1,.707,0,-.707,-1][v]
@@ -203,16 +297,50 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
    add(index?'ear_right':'ear_left','ear','head',f*5+dx*Math.cos(t)-y*Math.sin(t),sy+dx*Math.sin(t)+y*Math.cos(t),orient(art))
   }
  }
- function feature(kind){
+ const details=headDetails(i,talk)
+ const owners=new Map()
+ for(const part of details)for(const j of part.indices)owners.set(j,part.id)
+ // The side mouth belongs on the cheek, including the open talking shape.
+ // Several drawings have a translated local origin inside a nested group.
+ const mouthX={2:27,6:22,10:24,11:23,14:23,15:27,16:15,22:13,28:20,32:19}
+ function addDetails(behind){
+  for(const {id,kind,x,y,mode} of details){
+   if((mode==='behind')!==behind)continue
+   const face=mode==='face'||mode==='near'
+   if(face&&(back||mode==='near'&&v===2))continue
+   const sx=face?eyeScale:1
+   let tx=face?(v===2?({2:27,10:24,16:24,32:27}[i]??30):v===1?16:0):0
+   // Align the pale eye with its dark spot, and keep the far cheek clear of the silhouette.
+   if(v===2&&id==='eye_spot')tx=30
+   if(v===1&&id==='freckles_right')tx=i===11?8:12
+   if(v===1&&id==='scar')tx=3
+   // Hold the far whisker roots on the cheek, even when the muzzle turns.
+   if(id==='whiskers_right'&&v)tx=Math.min(tx,(i===0?43:49)-x*sx)
+   // The two halves of the planet ring share pivot and animation.
+   if(id==='ring_back'){
+    add(id,'accessory','head',0,sy,feature(id))
+    continue
+   }
+   const size=i===32?.93:1,t=headAngle*Math.PI/180
+   const dx=headScale*size*(x*sx+tx),dy=y*size
+   add(id,kind,'head',f*5+dx*Math.cos(t)-dy*Math.sin(t),sy+dx*Math.sin(t)+dy*Math.cos(t),feature(id,tx,sx))
+  }
+  // The original orbit is painted in two passes in body coordinates.
+  if(i===14)add(behind?'stars_back':'stars_front','head_detail','head',0,sy-54,behind?a.under:a.over)
+ }
+ function feature(kind,tx=0,sx=1){
   let j=-1
   let art=a.head.replace(/<(?:path|ellipse)\b[^>]*\/>/g,shape=>{
    j++
-   const role=j>=hatStart?'hat':i===19?bearParts[j]:eyeIds.includes(j)?'eyes':mouthIds.includes(j)?'mouth':i===29&&j===6?'ring':'head'
+   const role=owners.get(j)||(j>=hatStart?'hat':i===19?bearParts[j]:eyeIds.includes(j)?'eyes':mouthIds.includes(j)?'mouth':i===29&&j===6?'ring':'head')
    if(role!==kind)return ''
    if(!v||(!['eyes','mouth'].includes(role)&&!marks.includes(j)))return shape
    if(back||alien)return ''
    if(v===2&&role==='eyes'&&j===eyeIds[1]&&![7,8,24,30].includes(i))return ''
    if(a.glasses&&role==='eyes')return G(shape,eyeX,0,0,eyeScale,1)
+   if(i===30&&role==='eyes'&&j>=8)return G(shape,v===2?14:12,0,0,v===2?.54:.82,1)
+   if(role==='mouth'&&v===1&&(i===16||i===22))return G(shape,i===16?9:11,0,0,.86,1)
+   if(role==='mouth'&&v===2&&mouthX[i]!=null)return G(shape,mouthX[i],0,0,.71,1)
    if(i===7)return G(shape,v===2?35:15,0,0,v===2?.38:.82,1)
    if(i===31)return G(shape,v===2?30:13,0,0,v===2?.89:.94,1)
    return G(shape,(v===2?(i===12?38:30):16)-(i===26?13:0),0,0,v===2?.71:.86,1)
@@ -225,6 +353,7 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
    if(kind==='mouth')art+=G(talk?P('M-7 -2Q0 0 8 -4Q4 10 -7 -2Z',2,K):P('M-6 0Q0 2 6 -2',3),v===2?29:16,23)
   }
   if(!/<(?:ellipse|path)\b/.test(art))throw Error('Missing '+kind+' artwork for '+id)
+  if(tx||sx!==1)art=G(art,tx,0,0,sx,1)
   if(i===31)art=G(art,-11,-7,0,1.13,1.15)
   if(i===32)art=G(art,0,0,0,.93,1)
   if(i===27)art=G(art,0,0,0,1.08,1.08)
@@ -250,7 +379,9 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  }else{
   const behind=i===0||i===7
   if(behind)addEars()
-  add('head','head','body',0,sy+46,(i===14?a.under:'')+feature('head')+(a.over||''))
+  addDetails(true)
+  add('head','head','body',0,sy+46,feature('head'))
+  addDetails(false)
   addGlasses()
   if(!behind)addEars()
   if(hatStart)add('hat','hat','head',f*5+(i===9?-9*side:0),sy+(i===9?-45:i===11?-6:-17),feature('hat'))

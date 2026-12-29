@@ -1,0 +1,278 @@
+// Run from the Laces root. Exercise the same pose setup, playback and
+// drawing functions as Character Parts on disposable copies of the cast.
+const assert=require('node:assert/strict'),read=f=>require('node:fs').readFileSync(f,'utf8')
+const html=read('Character Parts.html'),shim=read('Mac/check-ufo-motion.cjs')
+const orbitCycles=Function(read('Animation-Lab.html').split('<script>')[1].split('</script>')[0]+';return orbitCycles')()
+const Matrix=Function(shim.slice(shim.indexOf('class Matrix{'),shim.indexOf('const part='))+';return Matrix')()
+const api=Function('DOMMatrix',[
+ html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
+ html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
+ `const field={},$=()=>field
+ return {templates,stock,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,fitCastPass,frameDrawing,flightDrawing,
+ frame(ls,config,t,S){
+  const {dir,act,part}=config
+  field.value=act
+  const m=matrixList(t,config,ls,S)
+  if(t!=null)classicMotion(m,ls,dir,act,t,config,S,part)
+  return m
+ }}`
+].join('\n'))(Matrix)
+const {templates,rigViewKeys,rigActions,poseLayers,fitCastPass}=api
+const names=Object.keys(templates)
+assert(names.length>=105)
+assert.equal(rigViewKeys.length,8)
+assert.equal(rigActions.length,8)
+
+// One edited pose must not block another heading or gesture. A manual
+// base rig, private drawing, or added pose layer protects the whole view.
+const mouse='Basketball Mouse · Ink',views=structuredClone(templates[mouse])
+const edits={cast:{[mouse]:views},custom:{}}
+views.front[0].poses={Wave:{x:77,r:13}}
+views.front[1].order={Run:0}
+views.side[0].y+=3
+views.back[0].order={Base:3}
+views.Left.push({...views.Left[0],id:'extra',poseOnly:'Hop'})
+const saved=structuredClone(views)
+assert(fitCastPass(edits)>0)
+for(const act of ['Run','Wave'])assert.deepEqual(poseLayers(views.front,act),poseLayers(saved.front,act),act+' edit')
+for(const key of ['side','back','Left'])assert.deepEqual(views[key],saved[key],key+' manual view')
+assert.notDeepEqual(poseLayers(views.front,'Walk'),poseLayers(saved.front,'Walk'))
+const local=structuredClone(templates[mouse]),key=local.front[0].k
+fitCastPass({cast:{[mouse]:local},custom:{[key]:{...api.stock[key]}}})
+assert.deepEqual(local.front,templates[mouse].front,'private artwork')
+
+const S={cast:structuredClone(templates),custom:{}},count=fitCastPass(S)
+assert(count>0)
+for(const name of ['Mountain','Ghost','Alien','Astronaut','Broccoli','Jo','Pip','Nico','Ace','Sal','Bea','Kit']){
+ const part=name+' · Ink'
+ assert.deepEqual(S.cast[part],templates[part],part+' changed protected rig')
+}
+const snapshot=JSON.stringify(S.cast)
+assert.equal(fitCastPass(S),0)
+assert.equal(JSON.stringify(S.cast)===snapshot,true,'second setup changed the cast')
+
+const close=(a,b,msg)=>assert(Math.abs(a-b)<1e-5,msg+' '+a+' vs '+b)
+const fields=['a','b','c','d','e','f']
+const coords=s=>s.match(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?/gi).map(Number)
+// Stock legs can bend, but a local scale change or shared replacement
+// must go back through the normal art renderer without losing that edit.
+for(const part of [mouse,'Rabbit · Ink']){
+ const ls=poseLayers(S.cast[part].side,'Run'),leg=ls.find(l=>l.id==='leg_left')
+ const config={part,dir:2,act:'Run'}
+ const bent=project=>api.frame(ls,config,.25,project).paths.has(leg)
+ assert(bent(S),part+' lost its stock knee')
+ assert(!bent({custom:{[leg.k]:{...api.stock[leg.k]}}}),part+' private leg replaced')
+ leg.scaleX=.82
+ assert(!bent(S),part+' resized leg replaced')
+}
+// The flock carries its toes on the shin drawing. Sample the alpha
+// silhouette once per PNG. A rotated rectangular crop overstates contact,
+// especially along the long angled toes of Crown Goose.
+const soles=new Map()
+function sole(l){
+ if(soles.has(l.k))return soles.get(l.k)
+ const png=Buffer.from(api.stock[l.k].url.split(',')[1],'base64')
+ const w=png.readUInt32BE(16),h=png.readUInt32BE(20),data=[]
+ assert(png[24]===8&&png[25]===6&&!png[28],'Expected non-interlaced RGBA bird artwork')
+ for(let i=8;i+12<=png.length;){
+  const n=png.readUInt32BE(i)
+  if(png.toString('ascii',i+4,i+8)==='IDAT')data.push(png.subarray(i+8,i+8+n))
+  i+=12+n
+ }
+ const decoded=require('node:zlib').inflateSync(Buffer.concat(data)),row=new Uint8Array(w),bottom=[]
+ for(let y=0;y<h;y++){
+  const offset=(w*4+1)*y,filter=decoded[offset]
+  let left=0,prior=0
+  for(let x=0;x<w;x++){
+   const top=row[x],a=Math.abs(top-prior),b=Math.abs(left-prior),c=Math.abs(left+top-prior*2)
+   const paeth=a<=b&&a<=c?left:b<=c?top:prior
+   left=row[x]=decoded[offset+x*4+4]+[0,left,top,(left+top)>>1,paeth][filter]
+   prior=top
+   if(left>110)bottom[x]=y
+  }
+ }
+ const edge=[]
+ bottom.forEach((y,x)=>edge.push([(x+.5)/w,(y+.5)/h]))
+ soles.set(l.k,edge)
+ return edge
+}
+function bottom(m,l){
+ const p=m.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
+ let y=-Infinity
+ for(const [u,v] of sole(l))y=Math.max(y,p.f+p.d*(v-l.py)*l.h+p.b*(u-(l.flip?1-l.px:l.px))*l.w)
+ return y
+}
+function closeToFloor(m,rest,foot,label){
+ const error=bottom(m,foot)-bottom(rest,foot)
+ assert(Math.abs(error)<1,label+' drifting toes '+foot.id+' by '+error)
+}
+let clips=0,frames=0,paths=0,plants=0,birdPlants=0
+for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
+ const raw=S.cast[part][key],mouse=part.endsWith(' Mouse · Ink'),bird=raw.some(l=>l.kind==='wing')
+ assert(raw?.length&&api.validRig(raw),part+' invalid hierarchy '+key)
+ for(const act of rigActions){
+  const ls=poseLayers(raw,act),before=JSON.stringify(ls),label=[part,key,act].join(' ')
+  const by=new Map(ls.map(l=>[l.id,l])),config={part,dir,act}
+  assert.equal(by.size,ls.length,label+' duplicate layer')
+  // The summit clouds complete one orbit over several steps.
+  const cycle=part==='Mountain · Ink'?orbitCycles({who:0,act}):1
+  let start,rest
+  for(const t of [null,0,.18,.36,.5,.69,.86,cycle]){
+   const m=api.frame(ls,config,t,S)
+   assert.equal(m.size,ls.length,label+' missing transform')
+   if(t==null)rest=m
+   if(t===0)start=m
+   if(m.sequence){
+    assert.equal(new Set(m.sequence).size,m.sequence.length,label+' duplicate drawing')
+    assert(m.sequence.every(l=>m.has(l)),label+' unknown drawing')
+    if(!m.flight||![2,6].includes(dir))assert.equal(m.sequence.length,ls.length,label+' dropped layer')
+   }
+   for(const l of ls){
+    const q=m.get(l),item=api.stock[l.k]
+    assert(item&&q&&Number.isFinite(q.a+q.b+q.c+q.d+q.e+q.f)&&Math.abs(q.a*q.d-q.b*q.c)>1e-6,label+' '+l.id)
+    if(t===cycle)for(const k of fields)close(start.get(l)[k],q[k],label+' seam '+l.id)
+    const box=api.frameDrawing(l,item,t,t==null&&act==='Talk',m.court)
+    assert(Number.isFinite(box.x+box.y+box.w+box.h)&&box.w>0&&box.h>0,label+' crop '+l.id)
+    if(act==='Talk'&&item.talk&&!['mouth','wing'].includes(l.kind)&&!l.hover)assert(box.speak,label+' flashing '+l.id)
+    const limb=m.paths?.get(l)||m.court?.paths.get(l),line=limb?.line||m.legs?.get(l)
+    if(limb){
+     let strokes=0
+     api.flightDrawing(m,l,item,box,(_,d,w)=>{
+      assert(w>0&&Number.isFinite(w)&&!/(NaN|Infinity|undefined)/.test(d),label+' invalid stroke '+l.id)
+      strokes++
+     })
+     assert(strokes>0,label+' missing stroke '+l.id)
+    }
+    if(line){
+     assert(/^M/.test(line)&&!/(NaN|Infinity|undefined)/.test(line),label+' invalid path '+l.id)
+     if(t===cycle){
+      const first=start.paths?.get(l)?.line||start.court?.paths.get(l)?.line||start.legs?.get(l)
+      const a=coords(first),b=coords(line)
+      assert.equal(a.length,b.length,label+' path seam')
+      for(let i=0;i<a.length;i++)close(a[i],b[i],label+' path seam '+l.id)
+     }
+     paths++
+    }
+    if(t==null||!['Walk','Run'].includes(act))continue
+    if(bird&&l.kind==='leg'){
+     const phase=l.beat||(l.id.endsWith('left')?1:-1)
+     if((t+(phase<0?.5:0))%1<=(act==='Run'?.36:.55)){
+      const foot=by.get(l.id.replace('leg_','shoe_'))||l
+      closeToFloor(m,rest,foot,label+' '+t)
+      birdPlants++
+     }
+    }
+    if(mouse&&l.kind==='leg')assert(line,label+' missing knee '+l.id)
+    if(l.kind==='leg'&&m.paths?.has(l)){
+     const shoe=by.get('shoe_'+l.id.split('_')[1]),ankle=m.get(shoe).translate(shoe.x,shoe.y)
+     const [x,y]=line.split('L').at(-1).trim().split(/\s+/).map(Number)
+     close(x,ankle.e,label+' ankle x')
+     close(y,ankle.f,label+' ankle y')
+     if(mouse&&(t+(l.id.endsWith('left')?0:.5))%1<=(act==='Run'?.36:.55)){
+      close(ankle.f,shoe.y,label+' planted foot')
+      plants++
+     }
+    }
+    if((mouse||bird)&&['ear','glasses','hat'].includes(l.kind)&&l.parent){
+     const parent=by.get(l.parent)
+     const relative=m.get(parent).inverse().multiply(q),rest=start.get(parent).inverse().multiply(start.get(l))
+     for(const k of fields)close(relative[k],rest[k],label+' detached '+l.id)
+    }
+   }
+   frames++
+  }
+  assert.equal(JSON.stringify(ls)===before,true,label+' mutated pose')
+  clips++
+ }
+}
+assert.equal(JSON.stringify(S.cast)===snapshot,true,'playback changed saved rigs')
+assert(plants&&birdPlants&&paths)
+console.log('Cast motion passed '+names.length+' rigs, '+clips+' clips, '+frames+' samples and '+(plants+birdPlants)+' mouse/bird foot contacts.')
+
+// Exercise transitions on the fitted cast. Specialists have their own checks.
+// Compare joints in parent space so an elbow can turn without losing its wrist.
+let joins=0,knees=0
+for(const part of names){
+ if(api.courtPlayer(part)>=0||['Mountain · Ink','Ghost · Ink','Alien · Ink'].includes(part))continue
+ for(const [dir,key] of rigViewKeys.entries())for(const [a,b] of [['Idle','Wave'],['Walk','Run']]){
+  const sample=(act,t)=>{
+   const ls=poseLayers(S.cast[part][key],act)
+   return {ls,act,dir,mats:api.frame(ls,{part,dir,act},t,S)}
+  }
+  const from=sample(a,.18),to=sample(b,.51),label=[part,key,a,b].join(' ')
+  const at=(frame,id)=>frame.ls.find(l=>l.id===id)
+  const joint=(frame,l)=>frame.mats.get(l).translate(l.x,l.y)
+  const local=(frame,l)=>frame.mats.get(at(frame,l.parent)).inverse().multiply(joint(frame,l))
+  for(const progress of [0,.35,1]){
+   const frame=api.joinActions(from,to,progress,S),m=frame.mats
+   assert(m.size===to.ls.length&&to.ls.every(l=>m.has(l)),label+' missing target joint')
+   assert.equal(m.paths.size,to.mats.paths.size,label+' missing ink')
+   for(const l of frame.ls){
+    const q=m.get(l),id=label+' '+l.id
+    assert(q&&fields.every(k=>Number.isFinite(q[k]))&&Math.abs(q.a*q.d-q.b*q.c)>1e-6,id+' collapsed')
+    if(progress!==.35){
+     const end=progress===0?from:to,ref=joint(end,at(end,l.id)),now=joint(frame,l)
+     for(const k of fields)close(now[k],ref[k],id+' endpoint')
+    }else if(l.id==='body'){
+     const u=joint(from,at(from,l.id)),v=joint(to,at(to,l.id)),p=joint(frame,l)
+     if(Math.hypot(u.e-v.e,u.f-v.f)>.01)
+      assert(Math.hypot(p.e-u.e,p.f-u.f)>1e-5&&Math.hypot(p.e-v.e,p.f-v.f)>1e-5,id+' cut instead of transition')
+    }else if(l.parent&&!['leg','foot'].includes(l.kind)){
+     const old=at(from,l.id),next=at(to,l.id)
+     if(old?.parent===l.parent&&next?.parent===l.parent){
+      const u=local(from,old),v=local(to,next),p=local(frame,l)
+      if(Math.hypot(u.e-v.e,u.f-v.f)<1e-5){
+       close(p.e,u.e,id+' loose x')
+       close(p.f,u.f,id+' loose y')
+      }
+     }
+    }
+    if(!m.paths.has(l))continue
+    const line=m.paths.get(l).line,points=coords(line)
+    assert(points.length>=6&&points.every(Number.isFinite)&&!/(NaN|undefined|Infinity)/.test(line),id+' broken knee')
+    if(progress!==.35){
+     const end=progress===0?from:to,ref=coords(end.mats.paths.get(at(end,l.id)).line)
+     for(let i=0;i<ref.length;i++)close(points[i],ref[i],id+' knee endpoint')
+    }
+    const shoe=at(frame,l.id.replace('leg_','shoe_')),ankle=joint(frame,shoe)
+    close(points.at(-2),ankle.e,id+' ankle x')
+    close(points.at(-1),ankle.f,id+' ankle y')
+    knees++
+   }
+   joins++
+  }
+ }
+}
+assert(joins&&knees)
+console.log('Cast transitions passed '+joins+' samples and '+knees+' knee paths.')
+
+// A stock 598 head can split, even over a positioned action. A private
+// drawing in the same slot must remain whole, with no second set of marks.
+{
+ const name='Mrs. Bloom · Ink',key='front',id='head'
+ const source=api.priorFeatures[name][key]
+ const open=()=>({cast:{[name]:{[key]:structuredClone(source)}},custom:{}})
+ const get=(project,part)=>project.cast[name][key].find(l=>l.id===part)
+ const standard=open()
+ api.splitHeadDetails(standard)
+ assert.deepEqual(standard.cast[name][key],templates[name][key])
+ const personal=open(),privateHead=get(personal,id)
+ personal.custom[privateHead.k]={url:'private'}
+ api.splitHeadDetails(personal)
+ assert.equal(get(personal,id).k,privateHead.k)
+ assert(!get(personal,'bun'))
+ const adjusted=open()
+ get(adjusted,id).poses={Wave:{x:get(adjusted,id).x+14,y:get(adjusted,id).y-2}}
+ get(adjusted,id).order={Wave:30}
+ api.splitHeadDetails(adjusted)
+ for(const part of ['head','bun','hair','flower']){
+  const ref=get(standard,part),moved=poseLayers(adjusted.cast[name][key],'Wave').find(l=>l.id===part)
+  close(moved.x,ref.x+14,part+' x')
+  close(moved.y,ref.y-2,part+' y')
+  assert.equal(moved.parent,ref.parent)
+ }
+ const after=structuredClone(adjusted)
+ api.splitHeadDetails(adjusted)
+ assert.deepEqual(adjusted,after)
+}
+console.log('Separate head details followed saved poses and preserved private artwork.')

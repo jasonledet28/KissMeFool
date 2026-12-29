@@ -101,11 +101,26 @@ function describe(n,l,a,svg){
   return svg.includes('M-14 -39 Q-3')?'Front high-top':'High-top'
  case 'tail':return mouse?'Curled tail':color+' tail'
  case 'wing':return n==='Cap Bird'?'Line wing':n==='Crown Goose'?'Feather wing':n==='Flower Wing'?'Flower wing':color+' wing'
- case 'hair':return n==='Princess'?'Long hair':'Curly hair'
+ case 'hair':
+  if(id==='hair_back')return 'Back hair'
+  if(id==='bun')return 'Hair bun'
+  if(['Jo','Pip','Nico','Ace'].includes(n))return 'Court curls'
+  if(n==='Curly Girl'||n==='Star Glasses')return 'Round curls'
+  return n==='Princess'?'Long hair':id==='hair_front'?'Front hair':'Swept hair'
+ case 'brow':return 'Eyebrow'
+ case 'whiskers':return 'Whiskers'
+ case 'freckles':return 'Freckles'
+ case 'mustache':return n==='Windy Hat'?'Curled mustache':'Mustache'
+ case 'bun':return 'Hair bun'
+ case 'flower':return 'Flower'
+ case 'blush':return 'Blush'
+ case 'nozzle':return 'Spray nozzle'
+ case 'steam':return 'Steam'
+ case 'mark':case 'head_detail':return id.replaceAll('_',' ').replace(/^./,s=>s.toUpperCase())
  case 'prop':return id==='cord_right'?'Headphone cord':props[n]
  case 'rim':return 'Saucer rim'
  case 'overlay':return 'Headphones'
- case 'accessory':return accessories[id]||(id.startsWith('watch')?'Wristwatch':id.startsWith('antenna')?'Antenna':n==='Ghost'?'Floating crown':'Little crown')
+ case 'accessory':return id==='ring_back'?'Back ring':accessories[id]||(id.startsWith('watch')?'Wristwatch':id.startsWith('antenna')?'Antenna':n==='Ghost'?'Floating crown':'Little crown')
  case 'face':return 'Mouse nose'
  }
 }

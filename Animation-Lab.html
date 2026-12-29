@@ -713,6 +713,9 @@ const saucerClip=c=>c.part==='Alien · Ink'&&rigClips.includes(c.act)
 const lineupGroups={Court:['Jo','Pip','Nico','Ace'],Neighbors:['Sal','Bea','Kit']}
 const lineupParts=Object.values(lineupGroups).flat().map(n=>n+' · Ink')
 const courtClip=c=>lineupParts.includes(c.part)&&['Idle','Walk','Run','Talk','Wave'].includes(c.act)
+const castClip=c=>c.part?.endsWith(' · Ink')&&!lineupParts.includes(c.part)&&
+ !['Mountain · Ink','Ghost · Ink','Alien · Ink'].includes(c.part)&&
+ ['Idle','Walk','Run','Wave','Talk','Float','Hop'].includes(c.act)
 function clipSeconds(c){return saucerClip(c)?({Idle:3,Walk:2,Run:1,Float:3,Hop:1,Wave:2,Talk:1.5})[c.act]:clips[c.act]}
 const storeKey='scribble.anim.lab.v1',duration=()=>knifeMode?2:clipSeconds(C),count=()=>Math.round(duration()*24),ride=()=>['Skateboard','Scooter','Bicycle'].includes(C.act)
 function say(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('notice').hidden=true,3400)}
@@ -728,7 +731,7 @@ try{
 function bank(){
  return motions[C.act]??={base:{},players:{}}
 }
-function factory(c=C){return {...defaults,fps:c.act==='Run'||saucerClip(c)||courtClip(c)?24:8}}
+function factory(c=C){return {...defaults,fps:c.act==='Run'||saucerClip(c)||courtClip(c)||castClip(c)?24:8}}
 function common(){return {...factory(),...bank().base}}
 function custom(who=motionId()){
  const players=bank().players
@@ -782,7 +785,7 @@ $('all').onclick=()=>{shared=true;sync()}
 // always reproduce the exact requested frame.
 let lastSolo,soloBlend
 function action(a,pose=null){
- soloBlend=play&&!pose&&!mode&&!rest&&!compareOriginal&&lastSolo&&lastSolo.part===C.part&&lastSolo.dir===C.dir&&lastSolo.act!==a&&courtClip({...C,act:a})?
+ soloBlend=play&&!pose&&!mode&&!rest&&!compareOriginal&&lastSolo&&lastSolo.part===C.part&&lastSolo.dir===C.dir&&lastSolo.act!==a&&(lastSolo.mats?.paths&&rigClips.includes(a)||courtClip({...C,act:a}))?
   {from:lastSolo,progress:0}:null
  const startPhase=soloBlend&&sameStride(C.act,a)?t:0
  if(knifeMode)window.animationClock.leave();window.markerLab?.reset();summitLap=0;phases.fill(0);C.act=a;setupPose=pose;rest=!!pose;play=!rest;t=startPhase;guide=false;if(ride()&&![2,6].includes(C.dir))C.dir=2;sync()}
@@ -816,7 +819,7 @@ function sync(){
  Array.from($('directions').children).forEach((el,i)=>el.disabled=ride()&&![2,6].includes(i))
  $('actions').querySelectorAll('button').forEach(el=>el.classList.toggle('on',C.act===el.textContent))
 
- $('stride').disabled=!['Run','Walk'].includes(C.act)||(!shared&&C.who===1);$('feetPanel').hidden=layered&&!courtClip(C)||$('stride').disabled
+ $('stride').disabled=!['Run','Walk'].includes(C.act)||(!shared&&C.who===1);$('feetPanel').hidden=layered&&!courtClip(C)&&!(castClip(C)&&!C.part.endsWith(' Mouse · Ink')&&target?.family!=='birds')||$('stride').disabled
  let running=C.act==='Run'
  $('phases').hidden=saucerClip(C)||!running&&C.act!=='Walk'
  let poses=['Contact','Down','Drive','Pass','Push','Air']

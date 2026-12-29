@@ -265,3 +265,131 @@ P and U retain their meanings above. The review includes all eight views and 55,
 | Mrs. Bloom · [bloom](../Mac/Original-Likes/bloom.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
 | Inspector · [surveyor](../Mac/Original-Likes/surveyor.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
 | Curator · [curator](../Mac/Original-Likes/curator.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+
+## 2.18.599 · Cast rig and motion review
+
+F783 requests a first pass for review. F775 and F777 protect the approved Astronaut and Broccoli setups. F778–F782 cover separate face and head parts. The original decision round is beside each linked Like. Where no original Like was recorded, the link opens the Cast sheet. No new approvals were recorded.
+
+Scribble Animator on this Mac retained the 175 saved characters. The read-only comparison included 100 action and direction overrides. Their placements and relative stacking survived the split. Head drawing keys changed on eleven of those setups to accommodate new movable artwork on Mrs. Bloom, Coffee Cop and Ace. The working project gained 563 independent layers on 39 characters. Reopening the migrated data did not add another set.
+
+The review covers 105 Ink characters, eight directions and Stand, Idle, Walk, Run, Float, Hop, Wave and Talk. Stand is the static reference. A resolved setup can inherit the base pose. The list includes the existing special performances. It does not imply 6,720 individually drawn poses.
+
+- Compared the edited Mountain and Ghost motion to startup, including Mountain’s right shoe on its older shared leg registration. Checked Alien separately. The four court and three neighbor rigs keep their existing dedicated cycles.
+- Inspected the new motions for stable wrist and prop contact, head markings, knee travel, occlusion and support. Fixed profile waves over faces, the wrist through Rain Cloud and Planet Head’s cuffs, the board below Ollie, and cropped Hop peaks on Bea and Sal. The Pigeon’s toes needed a different contact point on the forward roll.
+- Sampled 53,760 frames in the repeatable motion test, including 7,072 bird and mouse contacts. Checked 4,560 changes of action on 95 rigs. Independent review sampled 99,960 moving frames and 5,880 setups on the saved cast. Tested 26,712 matching draw-command sequences between packaged Parts and Playtest, including 1,120 interrupted changes between court and neighbor actions.
+- In standalone 2.18.599, played Mrs. Bloom’s front Hop with her bag and checked that the flower, hair, glasses and ears were individually selectable. Returned to Bea’s ¾ L Wave and compared all 175 saved rigs again. They matched the expected update.
+- These tests do not certify real-time acting, every grip during play, or a scene at normal camera size. Check the profile mouths on Graffiti Kid and Fry Guys against the face outline. High Five remains open for design review. Coffee Cop’s opening and the other scripted game performances are separate from this pass.
+
+### Per-character review
+
+**P** marks a pass for the tested scope, **U** an outstanding visual or gameplay check, and **–** an inapplicable check. Columns follow Every character review. They cover identity, separate parts, ink, face, clothing, hands, props, support, turns, movement, interaction and gameplay. The split count is the number of new layers summed over all eight views. It excludes existing removable features. Movement checks remain open for full-speed review even when the sampled positions passed.
+
+| Character and reference | Motion | Split | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ace · [ace · Review 520](../Mac/Original-Likes/ace.png) | Court | 13 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Alien · [r18 · Dec 28, 2026 at 12:06 PM](../Mac/Original-Likes/r18.png) | Hover | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Artist Mouse · [r53 · Cast](../Mac/Cast/r53.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Astronaut · [r13 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r13.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Athlete Mouse · [r41 · Cast](../Mac/Cast/r41.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Aviator · [b19 · Cast](../Mac/Cast/b19.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Band Leader Mouse · [r58 · Cast](../Mac/Cast/r58.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Barista Mouse · [r51 · Cast](../Mac/Cast/r51.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Basketball Mouse · [ballmouse · Saved review 521](../Mac/Original-Likes/ballmouse.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Bea · [mail · Review 515](../Mac/Original-Likes/mail.png) | Neighbor | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Bear · [r19 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r19.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Bookworm Mouse · [r35 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r35.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Bowtie Bird · [b16 · Cast](../Mac/Cast/b16.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Broccoli · [r27 · Dec 28, 2026 at 1:51 PM](../Mac/Original-Likes/r27.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Broccoli Top · [b13 · Cast](../Mac/Cast/b13.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Builder Mouse · [r49 · Cast](../Mac/Cast/r49.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Cap Bird · [capbird · Review 520](../Mac/Original-Likes/capbird.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Cap Boy · [r22 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r22.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Chef Mouse · [r38 · Cast](../Mac/Cast/r38.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Coffee Cop · [cop · Review 514](../Mac/Original-Likes/cop.png) | Jointed | 13 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Cowboy · [r17 · Dec 28, 2026 at 1:35 PM](../Mac/Original-Likes/r17.png) | Jointed | 19 | U | P | U | P | U | U | U | U | P | U | U | U |
+| Curator · [curator · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/curator.png) | Jointed | 16 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Curly Boy · [curly · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/curly.png) | Jointed | 29 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Curly Girl · [r1 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r1.png) | Jointed | 40 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Dee · [dance · Review 516](../Mac/Original-Likes/dance.png) | Jointed | 11 | U | P | U | P | U | U | U | U | P | U | U | U |
+| Dinosaur · [r32 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r32.png) | Jointed | 21 | U | P | U | P | U | U | – | U | P | U | U | U |
+| DJ Mouse · [r42 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r42.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Doctor Mouse · [r45 · Cast](../Mac/Cast/r45.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Dog · [r10 · Dec 28, 2026 at 12:06 PM](../Mac/Original-Likes/r10.png) | Jointed | 15 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Dot Triangle · [b14 · Cast](../Mac/Cast/b14.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Duck · [r12 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r12.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Explorer Mouse · [r40 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r40.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Fan Crest · [b17 · Cast](../Mac/Cast/b17.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Firefighter Mouse · [r48 · Cast](../Mac/Cast/r48.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Fish Head · [r26 · Dec 28, 2026 at 1:35 PM](../Mac/Original-Likes/r26.png) | Jointed | 16 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Flamingo · [b12 · Cast](../Mac/Cast/b12.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Flock Cap Bird · [b2 · Cast](../Mac/Cast/b2.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Flower Cloud Girl · [r20 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r20.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Flower Dress · [r15 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r15.png) | Jointed | 24 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Flower Face · [r23 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r23.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Flower Mouse · [r34 · Cast](../Mac/Cast/r34.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Flower Wing · [b15 · Cast](../Mac/Cast/b15.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Fluff Ball · [b1 · Cast](../Mac/Cast/b1.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Fry Guys · [buyer · Review 516](../Mac/Original-Likes/buyer.png) | Jointed | 21 | U | P | U | U | U | U | – | U | P | U | U | U |
+| Gardener Mouse · [r56 · Cast](../Mac/Cast/r56.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Ghost · [ghost · Review 514](../Mac/Original-Likes/ghost.png) | Original | 0 | U | P | U | P | U | – | – | P | P | U | U | U |
+| Ghost Mouse · [r62 · Dec 28, 2026 at 1:51 PM](../Mac/Original-Likes/r62.png) | Mouse | 0 | U | P | U | P | U | – | – | P | P | U | U | U |
+| Glasses Chick · [b6 · Cast](../Mac/Cast/b6.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Graffiti Kid · [artist · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/artist.png) | Jointed | 10 | U | P | U | U | U | U | U | U | P | U | U | U |
+| Gus · [gus · Review 519](../Mac/Original-Likes/gus.png) | Jointed | 0 | U | P | U | P | U | U | U | U | P | U | U | U |
+| High Five · [r31 · Dec 28, 2026 at 1:51 PM](../Mac/Original-Likes/r31.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Hoodie Kid · [r8 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r8.png) | Jointed | 10 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Hoodie Mouse · [r36 · Cast](../Mac/Cast/r36.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Horned Monster · [r28 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r28.png) | Jointed | 19 | U | P | U | P | U | U | – | U | P | U | U | U |
+| House Head · [r30 · Dec 28, 2026 at 1:56 PM](../Mac/Original-Likes/r30.png) | Jointed | 24 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Inspector · [surveyor · Review 514](../Mac/Original-Likes/surveyor.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Jo · [hoops · Saved review 521](../Mac/Original-Likes/hoops.png) | Court | 13 | U | P | U | P | U | U | – | P | P | U | U | U |
+| King Mouse · [r37 · Cast](../Mac/Cast/r37.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Kit · [kid · Review 514](../Mac/Original-Likes/kid.png) | Neighbor | 13 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Librarian Mouse · [r52 · Cast](../Mac/Cast/r52.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Mail Carrier Mouse · [r57 · Cast](../Mac/Cast/r57.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Mountain Guy · [mountain · Review 520](../Mac/Original-Likes/mountain.png) | Original | 0 | U | P | U | P | U | – | – | P | P | U | U | U |
+| Mrs. Bloom · [bloom · Saved review 521](../Mac/Original-Likes/bloom.png) | Jointed | 21 | U | P | U | P | U | U | U | U | P | U | U | U |
+| Mushroom · [r11 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r11.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Musician Mouse · [r39 · Cast](../Mac/Cast/r39.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Nico · [nico · Review 520](../Mac/Original-Likes/nico.png) | Court | 13 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Nurse Mouse · [r46 · Cast](../Mac/Cast/r46.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Officer Mouse · [r47 · Cast](../Mac/Cast/r47.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Ollie · [skater · Review 514](../Mac/Original-Likes/skater.png) | Jointed | 8 | U | P | U | P | U | U | U | U | P | U | U | U |
+| One Eye · [r24 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r24.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Overalls Mouse · [r33 · Cast](../Mac/Cast/r33.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Owl · [b11 · Cast](../Mac/Cast/b11.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Pastry Chef Mouse · [r59 · Cast](../Mac/Cast/r59.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Pigeon · [b0 · Cast](../Mac/Cast/b0.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Pip · [pip · Review 520](../Mac/Original-Likes/pip.png) | Court | 13 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Planet Head · [r29 · Dec 28, 2026 at 1:35 PM](../Mac/Original-Likes/r29.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Princess · [r9 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r9.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Rabbit · [r0 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r0.png) | Jointed | 15 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Rain Cloud · [r25 · Saved review 13:59 ET](../Mac/Original-Likes/r25.png) | Jointed | 0 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Ranger Mouse · [r60 · Cast](../Mac/Cast/r60.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Rat King · [king · Review 514](../Mac/Original-Likes/king.png) | Jointed | 16 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Robot · [r7 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r7.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Sal · [pizza · Review 515](../Mac/Original-Likes/pizza.png) | Neighbor | 21 | U | P | U | P | U | U | U | P | P | U | U | U |
+| Scallop Egg · [b8 · Cast](../Mac/Cast/b8.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Scarf Bird · [b18 · Cast](../Mac/Cast/b18.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Scientist Mouse · [r55 · Cast](../Mac/Cast/r55.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Shopkeeper Mouse · [r50 · Cast](../Mac/Cast/r50.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Skater Mouse · [r54 · Cast](../Mac/Cast/r54.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Skeleton · [r16 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r16.png) | Jointed | 5 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Space Mouse · [r61 · Dec 28, 2026 at 1:56 PM](../Mac/Original-Likes/r61.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Spike Crest · [b4 · Cast](../Mac/Cast/b4.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Spotted Egg · [b5 · Cast](../Mac/Cast/b5.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Spritz · [spritz · Review 514](../Mac/Original-Likes/spritz.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Square Chick · [b10 · Cast](../Mac/Cast/b10.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Star Glasses · [r6 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r6.png) | Jointed | 8 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Star Head · [r14 · Dec 28, 2026 at 11:50 AM](../Mac/Original-Likes/r14.png) | Jointed | 16 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Stoop Cat · [r3 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r3.png) | Jointed | 15 | U | P | U | P | U | U | – | U | P | U | U | U |
+| Stripe Block · [b3 · Cast](../Mac/Cast/b3.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Striped Kid · [r4 · Dec 28, 2026 at 11:44 AM](../Mac/Original-Likes/r4.png) | Jointed | 16 | U | P | U | P | U | U | U | U | P | U | U | U |
+| Student Mouse · [r43 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r43.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Tall Antenna · [b9 · Cast](../Mac/Cast/b9.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| Teacher Mouse · [r44 · Cast](../Mac/Cast/r44.png) | Mouse | 0 | U | P | U | P | U | U | – | P | P | U | U | U |
+| Toucan · [b7 · Cast](../Mac/Cast/b7.png) | Wing | 0 | U | P | U | P | – | – | – | P | P | U | U | U |
+| TV · [r21 · Review 520](../Mac/Original-Likes/r21.png) | Jointed | 0 | U | P | U | P | U | – | – | U | P | U | U | U |
+| Windy Hat · [r2 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r2.png) | Jointed | 5 | U | P | U | P | U | U | U | U | P | U | U | U |
+
+Run `node Mac/check-cast-motion.cjs` from the Laces checkout. Use `node Mac/check-live-motion.cjs <app resources directory> <saved project JSON>` to check a local project against its packaged Playtest renderer. Keep the project JSON out of Git.

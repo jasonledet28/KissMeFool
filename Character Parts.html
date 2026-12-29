@@ -72,6 +72,49 @@ function poseLayers(ls,action){
   return resolved
  })
 }
+// Choose the free hand on the camera side. Keep the prop hand attached,
+// even in a profile where the two shoulder pivots coincide.
+function freeHand(ls,dir,name){
+ const occupied=new Set()
+ for(const layer of ls.filter(p=>p.kind==='prop'||p.id==='pony')){
+  let p=layer
+  for(let i=0;i<4&&p;i++){
+   if(p.id.startsWith('arm_'))occupied.add(p.id.slice(4))
+   p=ls.find(l=>l.id===p.parent)
+  }
+ }
+ const arms=ls.filter(l=>l.kind==='arm'&&!l.hide&&!occupied.has(l.id.slice(4)))
+ const arm=arms.at(-1)
+ if(!arm)return
+ const side=arm.id.slice(4),fore=ls.find(l=>l.id==='forearm_'+side),hand=ls.find(l=>l.id==='hand_'+side)
+ if(!hand||!fore||fore.parent!==arm.id||hand.parent!==fore.id)return
+ const profile=dir===2||dir===6,facing=dir>4?-1:1
+ const sign=profile&&['Windy Hat · Ink','Cowboy · Ink'].includes(name)?-facing:
+  Math.abs(arm.x-240)<6?facing:Math.sign(arm.x-240)
+ return {arm,fore,hand,side,sign,occupied}
+}
+function longCuff(name){
+ return ['Rain Cloud · Ink','Planet Head · Ink','Mrs. Bloom · Ink','Gus · Ink'].includes(name)
+}
+function greetingAngles(arm,fore,hand,sign,dir,name){
+ // Aim the elbow out and lift just the forearm. Use the actual segment
+ // directions so a hand starting on a hip can wave with the same rig.
+ const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI
+ const turn=x=>Math.round(((x+540)%360-180)*10)/10
+ const profile=dir===2||dir===6
+ // Full-length sleeves enclose the elbow. Swing from the shoulder, then
+ // let the wrist wave past the cuff instead of cutting across the cloth.
+ if(longCuff(name)){
+  const lift=profile?12:-10
+  return [turn((sign>0?lift:180-lift)-angle(arm,hand)),0,-sign*40]
+ }
+ // Extend the forearm in profile so the palm clears the cheek. The palm
+ // drawing already follows the lower arm, including the hand-on-hip art.
+ const lift=profile?25:15,bend=profile?26:46
+ const upper=turn((sign>0?lift:180-lift)-angle(arm,fore))
+ const lower=turn((sign>0?-bend:bend-180)-angle(fore,hand)-upper)
+ return [upper,lower,-sign*(profile?20:14)]
+}
 function writePose(ls,action,changed){
  // Store only the fields this pose changes. Other fields follow the base.
  const ids=new Set(changed.map(l=>l.id))
@@ -170,6 +213,154 @@ function distinctDrawings(entries,filter,custom,talk=false){
   seen.add(a.variant)
   return true
  })
+}
+// Only seed untouched poses. Each change is an ordinary, editable joint
+// rotation or stacking choice. The sheet mouse waves with its tail.
+function mouseSetup(ls,act,name,dir){
+ const by=new Map(ls.map(l=>[l.id,l])),v=Math.min(dir,8-dir),side=dir>4?-1:1
+ const pose=(id,angle)=>{const l=by.get(id);if(l)l.r+=angle}
+ const back=v>=3,near=v===1?'left':'right',sign=(v===1?-1:1)*side
+ const run=act==='Run',wave=act==='Wave',ghost=!by.has('head')
+ if(v===2&&!ls.some(l=>l.order?.[act]!=null||l.order?.Base!=null)){
+  // Both hips are under the hem, even on a profile of the ghost sheet.
+  const legs=ls.filter(l=>l.kind==='leg'||l.kind==='foot')
+  const order=legs.concat(ls.filter(l=>!legs.includes(l)))
+  order.forEach((l,i)=>{(l.order??={})[act]=i})
+ }
+ if(ghost&&v===2&&by.has('nose'))by.get('nose').x-=side*6
+ if(wave){
+  const arm=v===2?'left':near
+  pose('arm_'+arm,-sign*(v===2?36:44))
+  pose('forearm_'+arm,-sign*(v===2?62:86))
+  pose('hand_'+arm,-sign*42)
+  pose('head',sign*3)
+  pose('tail',side*(back?1:-1)*(ghost?13:v===1||back?26:10))
+ }else if(run||act==='Walk'){
+  const f=[0,.71,1,.71,0][v]*side
+  pose('head',-f*(run?4:1.5))
+  pose('tail',(back?1:-1)*side*(run?18:7))
+  for(const id of ['left','right']){
+   const out=(id==='left'?-1:1)*side
+   pose('arm_'+id,v===2?f*(run?18:7):out*(run?22:10))
+   pose('forearm_'+id,v===2?-f*(run?45:16):-out*(run?34:14))
+  }
+ }else if(act==='Float'||act==='Hop'){
+  const spread=act==='Float'?29:16
+  pose('arm_left',side*spread)
+  pose('arm_right',-side*spread)
+  pose('tail',(back?1:-1)*side*9)
+  pose('head',-side*3)
+ }else if(act==='Talk'){
+  pose('head',sign*2)
+  if(v===1||back)pose('tail',(back?1:-1)*side*25)
+ }else if(act==='Idle')pose('head',-sign*(/Teacher|Bookworm|Librarian|Scientist/.test(name)?4:1))
+}
+
+function fitBiped(ls,act,name,dir){
+ const v=Math.min(dir,8-dir),side=dir>4?-1:1,facing=[0,.71,1,.71,0][v]*side
+ const by=id=>ls.find(l=>l.id===id),rotate=(l,r)=>{if(l&&r)l.r+=Math.round(r*10)/10}
+ const head=by('head'),free=freeHand(ls,dir,name)
+ // Register the cuff center against the wrist on the two long town
+ // sleeves. Side art is narrower, so its sewn-in angle changes by view.
+ const cloud=name==='Rain Cloud · Ink',planet=name==='Planet Head · Ink'
+ if(cloud||planet){
+  for(const suffix of ['left','right']){
+   const arm=by('arm_'+suffix),palm=by('hand_'+suffix)
+   const sx=(suffix==='left'?-1:1)*(v>2?-1:1)*[1,.92,.48,.92,1][v]
+   const axis=Math.atan2(palm.y-arm.y,palm.x-arm.x)
+   rotate(by('shoulder_'+suffix),(axis-Math.atan2(cloud?53:40,(cloud?30:21)*sx))*180/Math.PI)
+  }
+ }
+ if(act==='Rest')return
+ if(!free){
+  rotate(by('antenna_right'),act==='Wave'?24:act==='Talk'?9:4)
+  rotate(by('antenna_left'),act==='Wave'?12:-4)
+  return
+ }
+ const {arm,fore,hand,sign,side:which,occupied}=free
+ if(act==='Wave'){
+  const angles=greetingAngles(arm,fore,hand,sign,dir,name)
+  ;[arm,fore,hand].forEach((l,i)=>rotate(l,angles[i]))
+  rotate(head,sign*3)
+  const reach=ls.filter(l=>l===fore||l===hand)
+  // The upper arm starts under its sleeve. Only the greeting hand and
+  // forearm cross the silhouette. Leave rear gestures behind the head.
+  if(!longCuff(name)&&v<3&&ls.indexOf(hand)<ls.indexOf(head)){
+   const order=ls.filter(l=>!reach.includes(l)).concat(reach)
+   order.forEach((l,i)=>{(l.order??={})[act]=i})
+  }
+ }else if(act==='Idle'||act==='Talk'){
+  const quiet=/Ollie|Bloom|Curator|Gus/.test(name)
+  rotate(head,(act==='Talk'?1:-1)*sign*(quiet?1.2:2.3))
+  if(act==='Idle'&&name!=='Dee · Ink')rotate(fore,sign*3)
+ }else{
+  const run=act==='Run',float=act==='Float',hop=act==='Hop'
+  rotate(head,hop?-3*sign:float?4*sign:-facing*(run?4:1.5))
+  for(const side of ['left','right']){
+   const upper=by('arm_'+side),lower=by('forearm_'+side)
+   if(!upper||occupied.has(side))continue
+   const out=Math.abs(upper.x-240)>6?Math.sign(upper.x-240):(side===which?1:-1)*sign
+   const spread=float?42:hop?25:run?12:5
+   rotate(upper,-out*spread)
+   if(lower&&!float&&!longCuff(name))rotate(lower,-(facing||out)*(hop?14:run?30:8))
+  }
+ }
+}
+// Seed editable local action settings once. Any artist setting takes
+// precedence for the whole action/view. Reset and subsequent edits persist.
+function fitCastPass(S){
+ if(S.castFitVersion>=599)return 0
+ // The first three hand-drawn rigs used 'face' for an eye. Restore the
+ // role only where the same stock drawing is still in its original slot.
+ for(const name of ['TV · Ink','Cap Bird · Ink','Mountain · Ink']){
+  for(const key of rigViewKeys)for(const l of S.cast[name]?.[key]||[]){
+   if(l.kind!=='face'||!/^eye(s|_left|_right)$/.test(l.id)||S.custom[l.k])continue
+   const ref=templates[name]?.[key]?.find(p=>p.id===l.id)
+   if(ref?.kind==='eyes'&&ref.k===l.k)l.kind='eyes'
+  }
+ }
+ // Early Cap Bird builds trimmed an extra half-pixel on every edge.
+ // Only the exact old, unedited registration gets the speaking bill.
+ const cap='Cap Bird · Ink'
+ for(const view of rigViewKeys){
+  const bill=S.cast[cap]?.[view]?.find(l=>l.id==='bill')
+  if(!bill||bill.kind!=='mark'||bill.poses||bill.poseOnly||!retiredParts[bill.k]||
+     rigAsset(S,bill.k)!==retiredParts[bill.k])continue
+  const old=previousInkViews.flatMap(r=>r[cap]?.[view]||[]).find(l=>l.id==='bill'&&l.k===bill.k)
+  const fresh=templates[cap]?.[view]?.find(l=>l.id==='bill'&&l.kind==='mouth')
+  if(!old||!fresh)continue
+  const padded={...old,w:old.w+1,h:old.h+1,px:(old.w*old.px+.5)/(old.w+1),py:(old.h*old.py+.5)/(old.h+1)}
+  if(matchesStockView([bill],[padded])||matchesStockView([bill],[old]))Object.assign(bill,fresh)
+ }
+ let count=0
+ for(const [name,source] of Object.entries(templates)){
+  const views=S.cast[name]
+  if(!views||['Mountain','Ghost','Alien','Astronaut','Broccoli','Jo','Pip','Nico','Ace','Sal','Bea','Kit'].some(n=>name===n+' · Ink'))continue
+  for(const [dir,v] of rigViewKeys.entries()){
+   const ls=views[v]
+   if(!ls?.length||ls.some(l=>l.poseOnly||l.order?.Base!=null||S.custom[l.k]||rigAsset(S,l.k)!==stock[l.k]))continue
+   // Also leave hand-edited Base Rig values alone.
+   const plain=ls.map(({poses,order,...base})=>base)
+   if(!matchesStockView(plain,source[v]))continue
+   for(const act of rigActions){
+    if((act==='Rest'&&!name.endsWith(' Mouse · Ink')&&!['Rain Cloud · Ink','Planet Head · Ink'].includes(name))||ls.some(l=>l.poses?.[act]||l.order?.[act]!=null))continue
+    const parts=poseLayers(ls,act)
+    if(name.endsWith(' Mouse · Ink'))mouseSetup(parts,act,name,dir)
+    else if(parts.some(l=>l.kind==='wing')){
+     const sign=dir>4?-1:1
+     const spread=({Idle:1,Wave:10,Talk:3,Float:13,Hop:8,Walk:2,Run:5})[act]
+     for(const l of parts){
+      if(l.kind==='head')l.r+=sign*(act==='Run'?3:act==='Talk'?-3:1)
+      if(l.kind==='wing')l.r+=(l.id.endsWith('left')?sign:-sign)*spread
+     }
+    }else fitBiped(parts,act,name,dir)
+    writePose(ls,act,parts)
+    count++
+   }
+  }
+ }
+ S.castFitVersion=599
+ return count
 }
 // IndexedDB and native round trips can change property order.
 function matchesStockView(saved,prior){
@@ -359,7 +550,7 @@ function splitStockHeads(S){
   if(rigAsset(S,old.k)!==retiredParts[old.k])continue
   // Only migrate the artwork the crop actually contained. Keep existing
   // hair, features and Dee's separately drawn profile headphones intact.
-  const layers=templates[name][view].filter(l=>l.id===old.id||l.kind==='ear'||(l.kind==='glasses'&&!priorGlasses.eyes[name])||l.id==='hat'||
+  const layers=(priorFeatures[name]||templates[name])[view].filter(l=>l.id===old.id||l.kind==='ear'||(l.kind==='glasses'&&!priorGlasses.eyes[name])||l.id==='hat'||
    (l.id==='headwear'&&view!=='side'&&view!=='Left')||
    (castIndex[name]?.castId==='r19'&&l.parent==='head'&&!['eyes','mouth'].includes(l.kind)))
   if(layers.length===1)continue
@@ -370,7 +561,7 @@ function splitStockHeads(S){
  // In 597 the ears, hat and face were already independent.
  for(const [name,views] of Object.entries(priorGlasses.heads))for(const [view,old] of Object.entries(views)){
   if(rigAsset(S,old.k)!==retiredParts[old.k])continue
-  const layers=templates[name][view].filter(l=>l.id==='head'||l.id==='glasses')
+  const layers=(priorFeatures[name]||templates[name])[view].filter(l=>l.id==='head'||l.id==='glasses')
   if(!fits.has(old.k))fits.set(old.k,new Map())
   fits.get(old.k).set(view,{old,layers})
  }
@@ -463,6 +654,82 @@ function splitBirdLenses(S){
   }
  }
 }
+// Expand a 598 head at the same joint in the user's saved stack. Private
+// drawings and their poses keep their own art. A second load has no work.
+function splitHeadDetails(S){
+ const byKey=new Map()
+ for(const [name,views] of Object.entries(priorFeatures))for(const [v,old] of Object.entries(views)){
+  const head=old.find(l=>l.id==='head')
+  if(head)byKey.set(head.k+'|'+v,name)
+ }
+ for(const [name,views] of Object.entries(S.cast))for(const [v,ls] of Object.entries(views)){
+  const head=ls.find(l=>l.id==='head'&&!l.poseOnly)
+  if(!head)continue
+  const source=priorFeatures[name]?name:byKey.get(head.k+'|'+v)
+  const old=priorFeatures[source]?.[v],next=templates[source]?.[v]
+  if(!old||!next)continue
+  const original=new Map(old.map(l=>[l.id,l]))
+  const extras=next.filter(l=>!original.has(l.id))
+  if(extras.some(p=>ls.some(l=>p.id===l.id)))continue
+  // Carry over an edited pivot, non-uniform scale and drawing size.
+  // The untouched fit follows the revised artboard exactly.
+  function offset(l,was,fresh){
+   const dx=l.w/was.w,dy=l.h/was.h
+   const px=x=>l.flip?1-x.px:x.px
+   return {...l,k:fresh.k,x:fresh.x+(l.x-was.x),y:fresh.y+(l.y-was.y),
+    w:fresh.w*dx,h:fresh.h*dy,px:px(fresh)+(l.px-px(was))*was.w/fresh.w,py:fresh.py+(l.py-was.py)*was.h/fresh.h}
+  }
+  const stack=structuredClone(ls)
+  for(const [i,l] of ls.entries()){
+   const was=original.get(l.id),fresh=next.find(p=>p.id===l.id)
+   if(!was||!fresh||l.poseOnly||l.k!==was.k||rigAsset(S,l.k)!==retiredParts[l.k]&&rigAsset(S,l.k)!==stock[l.k])continue
+   if(was.k===fresh.k&&was.x===fresh.x&&was.y===fresh.y)continue
+   const {poses,order,...base}=l
+   const dest=offset(base,was,fresh)
+   if(order)dest.order=order
+   const group=l===head?extras.map(p=>({...p})):[]
+   const fit=(p,a)=>{
+    const sx=a.w/was.w,sy=a.h/was.h
+    const dx=((a.flip?1-was.px:was.px)-a.px)*was.w,dy=(was.py-a.py)*was.h
+    const part={...p,x:a.x+((p.x-was.x)*(a.flip?-1:1)+dx)*sx*(a.scaleX??1),
+     y:a.y+(p.y-was.y+dy)*sy*(a.scaleY??1),w:p.w*sx,h:p.h*sy,flip:a.flip,px:a.flip?1-p.px:p.px}
+    if(!a.flip&&sx===1&&sy===1&&!dx&&!dy&&!a.scaleX&&!a.scaleY){
+     part.x=p.x+(a.x-was.x);part.y=p.y+(a.y-was.y)
+    }
+    for(const key of ['scaleX','scaleY'])if(key in a)part[key]=a[key]
+    if(a.hide)part.hide=true
+    return part
+   }
+   const additions=group.map(p=>fit(p,base))
+   for(const [act,patch] of Object.entries(poses||{})){
+    const a={...base,...patch},match=a.k===was.k
+    const save=(target,value)=>{
+     const delta=Object.fromEntries(Object.entries(value).filter(([k,t])=>target[k]!==t))
+     if(target.hide&&!value.hide)delta.hide=false
+     if(Object.keys(delta).length)(target.poses??={})[act]=delta
+    }
+    save(dest,match?offset(a,was,fresh):a)
+    additions.forEach((p,j)=>save(p,match?fit(group[j],a):{...fit(group[j],a),hide:true}))
+   }
+   ls[i]=dest
+   if(additions.length){
+    const block=next.filter(p=>p.id==='head'||!original.has(p.id)).map(p=>p.id==='head'?dest:additions.find(t=>p.id===t.id))
+    ls.splice(i,1,...block)
+   }
+  }
+  if(ls.length!==stack.length){
+   // Insert the detail stack exactly where the head stood for each
+   // authored order. Do not let an unrelated arm order come between.
+   for(const act of new Set(stack.flatMap(l=>Object.keys(l.order||{})))){
+    const visible=l=>!l.poseOnly||l.poseOnly===act
+    const rank=l=>l.order?.[act]??l.order?.Base??stack.indexOf(l)
+    const block=ls.filter(l=>l.id==='head'||!original.has(l.id)&&extras.some(p=>p.id===l.id))
+    const ordered=stack.filter(visible).sort((a,b)=>rank(a)-rank(b)).flatMap(l=>l.id==='head'?block:[ls.find(p=>p.id===l.id)])
+    ordered.forEach((l,j)=>{(l.order??={})[act]=j})
+   }
+  }
+ }
+}
 // The original editor opened on Walk. A complete eight-view fitting
 // lives there. Seed unfitted actions once, so later edits stay independent.
 function fitSaucerViews(views){
@@ -521,6 +788,7 @@ function upgradeParts(S){
  splitStockViews(S,arms)
  splitStockHeads(S)
  splitBirdLenses(S)
+ splitHeadDetails(S)
  fitSaucerViews(S.cast['Alien · Ink'])
  // Upgrade unchanged mouse views once. A later deliberate nose removal stays removed.
  if(!S.mouseNoseVersion){
@@ -813,10 +1081,17 @@ if(time!=null&&courtPlayer(motion.part)>=0&&['Walk','Run','Idle','Talk','Wave'].
 }
 if(time!=null&&view.some(l=>l.id==='saucer'&&l.hover))
  return saucerMotion(view,time,$('motion').value,motion)
+if(time!=null&&motion.part?.endsWith(' · Ink')&&templates[motion.part]&&
+   !['Mountain · Ink','Ghost · Ink'].includes(motion.part)&&courtPlayer(motion.part)<0){
+ const act=$('motion').value
+ if(view.some(l=>l.kind==='wing'))return birdMotion(view,time,act,motion,project)
+ if(motion.part.endsWith(' Mouse · Ink'))return mouseMotion(view,time,act,motion,project)
+ return bipedMotion(view,time,act,motion,project)
+}
 let map=new Map(),phase=(time||0)*Math.PI*2,mode=$('motion').value,hover=view.some(l=>l.hover),s=Math.sin(phase),walk=!hover&&/Walk|Run/.test(mode),run=mode==='Run',float=mode==='Float'||hover&&/Walk|Run/.test(mode),hop=mode==='Hop',wave=mode==='Wave',active=time!=null
 const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
 let base=new DOMMatrix()
-if(active)base.translateSelf(0,bounce*(walk?-Math.abs(s)*(run?17:8):hop?-Math.max(0,s)*65:float?s*16:s*3))
+if(active)base.translateSelf(0,bounce*(walk?-Math.abs(s)*(run?17:8):hop?-Math.max(0,s)*(motion.part==='Bea · Ink'?50:motion.part==='Sal · Ink'?62:65):float?s*16:s*3))
 function calc(a){if(map.has(a))return map.get(a)
 let parent=view.find(l=>l.id===a.parent),m=parent?calc(parent):base,beat=Number(a.beat||(/right|far/.test(a.id)?-1:1)),amp=Number(a.amp??1),r=0,y=0
 if(active){
@@ -833,10 +1108,356 @@ case 'body':r=tilt*s*(walk?3:1.5);break
 m=m.translate(a.x,a.y+y*amp).rotate(a.r+r*amp).scale(a.scale).translate(-a.x,-a.y)
 map.set(a,m);return m}
 for(let a of view)calc(a);return map}
+// The saved pose owns the pivots, artwork, depth and parent chain. Sample
+// each gesture relative to it, including eyes on birds with no neck joint.
+function birdMotion(view,time,act,motion,project){
+ const rest=matrixList(null,motion,view,project),by=new Map(view.map(l=>[l.id,l])),body=by.get('body')
+ if(!body||act==='Rest'||time==null)return rest
+ const {PI,sin,cos,min,max}=Math,dir=motion.dir??0,v=min(dir,8-dir),side=dir>4?-1:1
+ const facing=[0,.71,1,.71,0][v]*side,depth=[1,.71,0,-.71,-1][v]
+ const cap=by.has('bill'),guide=by.has('crown'),long=by.get('leg_left')?.h>56
+ const run=act==='Run',walk=act==='Walk'||run,float=act==='Float',hop=act==='Hop',talk=act==='Talk'
+ const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
+ const t=time-Math.floor(time),p=2*PI*t,amp=l=>l.amp??1
+ const smooth=x=>{const u=min(1,max(0,x));return u*u*(3-2*u)}
+ const arc=(start,end)=>t<=start||t>=end?0:sin(PI*(t-start)/(end-start))**2
+ const wave=act==='Wave'?smooth((t-.08)/.22)*smooth((.91-t)/.22):0
+ const greeting=wave*(1+.19*sin(4*p-.7))-(act==='Wave'?.12*arc(0,.17):0)
+ const jump=hop?max(0,1-((t-.48)/.28)**2):0
+ const land=hop?arc(.01,.22)+arc(.73,.96):0
+ const breath=sin(p),nod=sin(3*p-.65),shift=sin(p-.4)
+ // Each foot keeps its own support line. Walk overlaps the contacts, Run
+ // leaves a short flight between them. The belly drops just after contact.
+ const contact=run?.36:.55
+ const fly=run?max(0,1-((t%.5-.43)/.07)**2):0
+ const air=bounce*(jump*45+fly*7+(float?19-8*cos(p):0))
+ const press=walk?(run?3:1.9)*sin(2*p+.1):talk?1.5*nod:breath+land*4-1.6*wave
+ const sway=walk?depth*shift*(run?3:2):wave*side*1.7
+ const lean=walk?facing*((run?6:2.5)+1.3*sin(2*p))+.9*depth*shift:
+  (talk?1.6*nod:breath*.85)+side*(wave*2.2+jump*3-land*2)
+ const turn=(x,y,angle)=>new DOMMatrix().translate(x,y).rotate(angle).translate(-x,-y)
+ const pivot=(l,x=l.x,y=l.y)=>rest.get(l).translate(x,y)
+ const center=pivot(body),out=new Map()
+ out.paths=new Map()
+ out.set(body,new DOMMatrix().translate(sway*amp(body),(bounce*press-air)*amp(body))
+  .multiply(turn(center.e,center.f,lean*tilt*amp(body))).multiply(rest.get(body)))
+ // The flock uses a single cutout for shin and toes. Roll around the lower
+ // edge, compensating for the forward-pointing tip. Cap Bird has separate
+ // feet, which stay level through contact and follow the ankle on recovery.
+ for(const suffix of ['left','right']){
+  const leg=by.get('leg_'+suffix)
+  if(!leg||leg.parent!=='body')continue
+  const foot=by.get('shoe_'+suffix),beat=leg.beat||(suffix==='left'?1:-1)
+  const u=(t+(beat<0?.5:0))%1,swing=max(0,(u-contact)/(1-contact))
+  const lift=walk?sin(PI*swing)**2:0
+  const travel=walk?(swing?-cos(PI*swing):1-2*u/contact)*stride:0
+  const kick=float?.75+.2*sin(p+beat):jump
+  // Close the side-on stance to center both steps under the same breast.
+  const close=walk?beat*min(1,stride)*(v===2?7:5):0
+  const dx=(facing*(close+travel*(run?19:12)-kick*8)-depth*beat*(lift*2+kick*4))*amp(leg)
+  const dy=air*amp(body)+((run?12:9)*(long?1.45:1)*lift+kick*6)*max(0,amp(leg))
+  const joint=pivot(leg)
+  const toe=foot?pivot(foot):pivot(leg,leg.x,leg.y+(1-leg.py)*leg.h*(leg.scaleY??1)-1.5)
+  const angle=-Math.atan2(dx-facing*close*amp(leg),max(12,toe.f-joint.f))*180/PI*(foot?1:.69)
+  const roll=sin(angle*PI/180)*side
+  const tip=((angle>0)!==!!leg.flip?1-leg.px:leg.px)*leg.w-1.25
+  const edge=guide&&v<3&&(side<0||roll<0)?roll<0?min(8.6,5+10*Math.abs(roll)):7+Math.abs(facing)*(1+8.5*roll):tip
+  const rim=foot?0:Math.abs(roll)*edge*(leg.scaleX??1)*leg.scale
+  const move=new DOMMatrix().translate(dx,-dy-rim).multiply(turn(toe.e,toe.f,angle))
+  out.set(leg,move.multiply(rest.get(leg)))
+  if(foot&&foot.parent===leg.id)
+   out.set(foot,move.multiply(turn(toe.e,toe.f,(-angle+facing*lift*14)*amp(foot))).multiply(rest.get(foot)))
+ }
+ const blink=act==='Idle'?max(0,1-Math.abs(t-.69)/.047):0
+ function follow(l){
+  if(out.has(l))return out.get(l)
+  const parent=by.get(l.parent),base=rest.get(l)
+  let m=parent?follow(parent).multiply(rest.get(parent).inverse()).multiply(base):base
+  let angle=0
+  if(l.kind==='head')angle=side*(guide?.45:1)*tilt*(walk?2.2*sin(2*p-.7)-(run?3:1):talk?3*nod:2.3*shift+2.5*wave-3*jump)
+  if(l.kind==='tail')angle=side*(walk?5*sin(2*p-1.2):3*sin(p-.8)+5*jump)
+  if(l.kind==='wing'){
+   // Both profiles use wing_left for the near wing. Mirror its arc, not
+   // its depth, so it lifts toward open air rather than across the eyes.
+   const left=l.id==='wing_left',front=v===0||v===4
+   const near=front?(v===0?left:!left):left
+   const reach=cap?(front?60:48):front?73:v===2?43:51
+   angle=(left?side:-side)*((near?reach:8)*greeting+(float?(cap?21:42)+16*sin(2*p):jump*(cap?36:47)-land*7)
+    +(talk?(near?18:7)*(1-cos(p))+.9*nod:walk?(run?11:4)+5*shift:2*shift))
+  }
+  if(angle)m=m.translate(l.x,l.y).rotate(angle*amp(l)).translate(-l.x,-l.y)
+  if(blink&&l.kind==='eyes')m=m.translate(l.x,l.y).scale(1,max(.09,1-blink*amp(l))).translate(-l.x,-l.y)
+  out.set(l,m)
+  return m
+ }
+ view.forEach(follow)
+ return out
+}
+
+// Start from the resolved pose, including hand edits and all parent pivots.
+// The same stride bends the stock ink shins or carries edited art intact.
+function mouseMotion(view,time,act,motion,project){
+ const rest=matrixList(null,motion,view,project),by=new Map(view.map(l=>[l.id,l])),body=by.get('body')
+ if(!body||act==='Rest'||time==null)return rest
+ const {PI,sin,cos,min,max,abs,hypot,atan2}=Math,name=motion.part,dir=motion.dir??0
+ const v=min(dir,8-dir),side=dir>4?-1:1,f=[0,.71,1,.71,0][v]*side,d=[1,.71,0,-.71,-1][v]
+ const source=templates[name]?.[rigViewKeys[dir]],ghost=!by.has('head')
+ const lively=/Athlete|Basketball|Skater|Mail Carrier/.test(name),music=/Musician|Band Leader|DJ|Artist/.test(name)
+ const measured=/Teacher|Bookworm|Scientist|Librarian|Doctor/.test(name),light=/Space/.test(name)||ghost
+ const spring=lively?1.15:music?1.09:measured?.83:light?.88:1
+ const run=act==='Run',gait=run||act==='Walk',talk=act==='Talk',wave=act==='Wave',float=act==='Float',hop=act==='Hop'
+ const t=time-Math.floor(time),p=2*PI*t,amp=l=>l.amp??1
+ const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
+ const ease=x=>{const a=min(1,max(0,x));return a*a*(3-2*a)}
+ const pulse=(start,end)=>t<=start||t>=end?0:sin(PI*(t-start)/(end-start))**2
+ const breath=sin(p),beat=sin(2*p-.7),nod=.7*beat+.3*sin(3*p+.1)
+ const wavingArm=(v===1||v===2)?'left':'right'
+ const raisedPose=wave&&['arm','forearm','hand'].some(k=>by.get(k+'_'+wavingArm)?.r)
+ const greet=wave?ease((t-.07)/.21)*ease((.94-t)/.22):0,hello=greet*sin(4*p-.5)
+ const jump=hop?max(0,1-((t-.475)/.285)**2):0,land=hop?pulse(0,.22)+pulse(.72,.99):0
+ const contact=run?.36:.55,flight=run?max(0,1-((t%.5-.43)/.07)**2):0
+ const air=bounce*(jump*(light?52:41)*spring+flight*6+(float?21-(light?11:7)*cos(p):0))
+ const press=gait?(run?3:1.85)*sin(2*p+.18):land*4-greet*1.5+(talk?nod*1.6:music?beat*1.45:breath)
+ const sway=gait?-side*d*sin(p+.35)*2.5:side*(music?1.6*breath:0)+side*greet*1.8
+ const lean=gait?f*((run?6:2.3)+1.1*beat)+side*d*breath:side*(talk?1.5*nod:music?2*breath:.8*breath)+side*(greet*2+jump*3-land*2)
+ const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
+ const joint=l=>rest.get(l).translate(l.x,l.y),center=joint(body),out=new Map()
+ out.paths=new Map()
+ const move=new DOMMatrix().translate(sway*amp(body),(bounce*press*spring-air)*amp(body))
+  .multiply(turn(center.e,center.f,lean*tilt*amp(body)))
+ out.set(body,move.multiply(rest.get(body)))
+ const unedited=l=>{
+  const old=source?.find(a=>a.id===l.id)
+  return old&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>old[k]===l[k])
+    &&(l.scaleX??1)===1&&(l.scaleY??1)===1&&(!project||rigAsset(project,l.k)===stock[l.k])
+ }
+ for(const suffix of ['left','right']){
+  const leg=by.get('leg_'+suffix),foot=by.get('shoe_'+suffix)
+  if(!leg||leg.parent!==body.id||!foot||foot.parent!==leg.id)continue
+  const bendInk=amp(leg)&&unedited(leg)&&unedited(foot)
+  const phase=leg.beat||(suffix==='left'?1:-1),u=(t+(phase<0?.5:0))%1
+  const swing=max(0,(u-contact)/(1-contact)),lift=gait?sin(PI*swing)**2:0
+  const travel=gait?(swing?-cos(PI*swing):1-2*u/contact)*stride:0
+  const kick=float?.65+.24*sin(p+phase):jump,close=gait?phase*min(1,stride)*(v===2?7:0):0
+  const reach=v===2?(run?21:13):(run?15:10)
+  const dx=(f*(close+travel*reach-kick*(9+phase*5))-side*phase*abs(d)*(lift*2+kick*4))*amp(leg)*(bendInk?1:.48)
+  const dy=air*amp(body)+((run?15:10)*lift*(motion.lift??100)/100+kick*(7+phase*3))*max(0,amp(leg))
+  const start=joint(leg),hip=move.multiply(start),ankle=joint(foot),x=ankle.e+dx,y=ankle.f-dy
+  if(bendInk&&v===2&&gait)hip.e+=f*phase*6.5*min(1,stride)*min(1,amp(leg))
+  const ax=x-hip.e,ay=y-hip.f
+  const angle=amp(leg)?(atan2(-ax,ay)-atan2(start.e-ankle.e,ankle.f-start.f))*180/PI:0
+  const roll=f*(lift*(run?26:15)*cos(PI*swing)+kick*16)*amp(foot)
+  const shift=new DOMMatrix().translate(dx,-dy)
+  out.set(leg,shift.multiply(turn(ankle.e,ankle.f,angle)).multiply(rest.get(leg)))
+  out.set(foot,shift.multiply(turn(ankle.e,ankle.f,roll)).multiply(rest.get(foot)))
+  if(!bendInk)continue
+  // Bend toward the nose. Depth views foreshorten the bend while the
+  // opposite foot remains on its own contact plane through weight transfer.
+  const span=max(1,hypot(ax,ay)),length=hypot(start.e-ankle.e,start.f-ankle.f)
+  const bend=Math.sqrt(max(0,length*length-span*span))*.5*ease((length-span)/2)
+  const knee=(f*(bend+(run?3:1)*lift)-side*phase*abs(d)*bend*.24)*min(1,max(0,amp(leg)))
+  const kx=(hip.e+x)/2+knee*ay/span,ky=(hip.f+y)/2-knee*ax/span
+  out.paths.set(leg,{line:'M'+hip.e+' '+hip.f+' L'+kx+' '+ky+' L'+x+' '+y,outer:4.1*abs(body.scale),inner:0})
+ }
+ const blink=act==='Idle'?max(0,1-abs(t-.69)/.05):0
+ function follow(l){
+  if(out.has(l))return out.get(l)
+  const base=rest.get(l),parent=by.get(l.parent)
+  let m=parent?follow(parent).multiply(rest.get(parent).inverse()).multiply(base):base
+  let r=0
+  if(l.kind==='head')r=side*tilt*spring*(gait?1.85*beat:talk?3*nod:music?3*beat:2*sin(p-.5)+greet*1.5-jump*3)
+  if(l.kind==='tail')r=side*(v>=3?-1:1)*(gait?7*sin(2*p-1.2):ghost&&wave?13*hello:5*sin(p-.7)+jump*7+3*nod)
+  if(['arm','forearm','hand'].includes(l.kind)){
+   const upper=l.kind==='arm',wrist=l.kind==='hand',left=l.id.endsWith('_left'),outward=(left?-1:1)*side
+   const active=l.id.endsWith('_'+wavingArm),sign=(v===1?-1:1)*side
+   if(wave&&active){
+    const raised=-sign*(upper?(v===2?36:44):wrist?42:v===2?62:86)
+    r=raised*(greet-(raisedPose?1:0))+sign*(upper?4:wrist?18:12)*hello
+   }else if(gait){
+    const swing=cos(p+.05)*(l.beat||(left?1:-1))*stride*spring
+    r=(upper?1:wrist?-.25:.38)*swing*(f*(v===2?(run?34:21):(run?24:16))+side*(run?10:6)*abs(d))
+   }else if(talk)r=wrist?0:outward*(upper?2:5)*nod
+   else r=outward*(wrist?2:upper?3:4)*(float?sin(p-.8):breath-7*jump+2*land)
+  }
+  if(r)m=m.translate(l.x,l.y).rotate(r*amp(l)).translate(-l.x,-l.y)
+  if(blink&&l.kind==='eyes')m=m.translate(l.x,l.y).scale(1,max(.08,1-blink*amp(l))).translate(-l.x,-l.y)
+  out.set(l,m)
+  return m
+ }
+ view.forEach(follow)
+ return out
+}
+
+// Sample the artist's resolved action. The shoulders move with the chest,
+// the face moves as a unit, and each foot has its own contact interval.
+function bipedMotion(view,time,act,motion,project){
+ const rest=matrixList(null,motion,view,project),by=new Map(view.map(l=>[l.id,l])),body=by.get('body')
+ if(!body||act==='Rest'||time==null)return rest
+ const {PI,sin,cos,min,max,abs,hypot,atan2}=Math,dir=motion.dir??0,name=motion.part
+ const side=dir>4?-1:1,v=min(dir,8-dir),f=[0,.707,1,.707,0][v]*side,d=[1,.707,0,-.707,-1][v]
+ const t=time-Math.floor(time),p=t*2*PI,amp=l=>l.amp??1
+ const bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100,stride=(motion.stride??100)/100
+ const ease=x=>{const q=max(0,min(1,x));return q*q*(3-2*q)}
+ const pulse=(a,b)=>t<=a||t>=b?0:sin(PI*(t-a)/(b-a))**2
+ const run=act==='Run',gait=run||act==='Walk',hop=act==='Hop',wave=act==='Wave',talk=act==='Talk',float=act==='Float'
+ const bloom=name==='Mrs. Bloom · Ink',heavy=/Rat King|Gus|Robot|Coffee Cop/.test(name)
+ const light=/Astronaut|Flower Cloud|Rain Cloud|Planet Head/.test(name),musical=/Dee|Striped Kid|Curly/.test(name)
+ const energy=bloom?.72:heavy?.83:musical?1.13:light?.92:1
+ const free=freeHand(view,dir,name),sign=free?.sign??side,beat=sin(2*p-.4),breath=sin(p)
+ const nod=.8*beat+.35*sin(3*p+.4),greet=wave?ease((t-.07)/.22)*ease((.94-t)/.21):0
+ const hello=greet*sin(4*p-.5),jump=hop?max(0,1-((t-.48)/.28)**2):0
+ const land=hop?pulse(.025,.22)+pulse(.74,.98):0
+ const contact=run?.35:.55,flight=run?max(0,1-((t%.5-.425)/.075)**2):0
+ const air=bounce*(jump*(light?54:45)*energy+flight*6+(float?24-(light?13:8)*cos(p):0))
+ const press=gait?(run?4:2.4)*sin(2*p+.05):land*6-2*greet+(talk?1.6*nod:musical?1.7*beat:1.3*breath)
+ const sway=gait?-d*side*sin(p+.4)*(run?4:3):sign*greet*2+(musical?1.3*breath:0)
+ const lean=gait?f*((run?6.8:2.6)+1.15*beat)+d*side*breath:side*(talk?1.45*nod:musical?1.7*breath:.65*breath)+sign*(greet*2+jump*2.5-land*2)
+ const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
+ const joint=l=>rest.get(l).translate(l.x,l.y),center=joint(body),out=new Map()
+ const move=new DOMMatrix().translate(sway*amp(body),(bounce*press*energy-air)*amp(body))
+  .multiply(turn(center.e,center.f,lean*tilt*energy*amp(body)))
+ out.set(body,move.multiply(rest.get(body)))
+ out.paths=new Map()
+ const source=templates[name]?.[rigViewKeys[dir]]
+ function original(l){
+  const ref=source?.find(a=>a.id===l.id)
+  return ref&&['k','x','y','px','py','w','h','scale','r','flip','parent'].every(k=>ref[k]===l[k])&&
+   (l.scaleX??1)===1&&(l.scaleY??1)===1&&(!project||rigAsset(project,l.k)===stock[l.k])
+ }
+ // The path widths match the actual double strokes in the source drawings.
+ // Keep cut-and-sewn legs, replacement art and personal registrations intact.
+ const story=/^(Dee|Spritz|Gus|Ollie|Rat King|Inspector|Fry Guys|Coffee Cop|Graffiti Kid|Curator) · Ink$/.test(name)
+ const [outer,inner,fill]=bloom?[15.624,8.122]:name==='Dog · Ink'?[30,23,'#7998a1']:
+  name==='Coffee Cop · Ink'?[18.72,10.08,'#283f54']:name==='Gus · Ink'?[18.72,10.08,'#494541']:
+  story?[15.408,7.776]:[12,5.8]
+ for(const suffix of ['left','right']){
+  const leg=by.get('leg_'+suffix),foot=by.get('shoe_'+suffix)
+  if(!leg||leg.parent!==body.id||!foot||foot.parent!==leg.id)continue
+  const phase=leg.beat||(suffix==='left'?1:-1),u=(t+(phase<0?.5:0))%1
+  const swing=max(0,(u-contact)/(1-contact)),lift=gait?sin(PI*swing)**2:0
+  const sweep=gait?(swing?-cos(PI*swing):1-2*u/contact)*stride:0
+  const start=joint(leg),hip=move.multiply(start),ankle=joint(foot)
+  const span=hypot(start.e-ankle.e,start.f-ankle.f)||1
+  const kick=jump+(float?.58+.22*sin(p+phase):0),power=amp(leg)*energy
+  const dx=power*(f*span*((run?.48:.31)*sweep-.13*kick*phase)-d*side*phase*(kick*6+lift*3))
+  const dy=air*amp(body)+power*span*((run?.4:.21)*lift*(motion.lift??100)/100+kick*(.15+phase*.045))
+  const toe=motion.toe??33,heel=motion.heel??15
+  const roll=amp(foot)*f*(lift*(swing<.5?toe:heel)*(run?1.15:.76)*cos(PI*swing)+kick*16)
+  const x=ankle.e+dx,y=ankle.f-dy,ax=x-hip.e,ay=y-hip.f,len=max(1,hypot(ax,ay))
+  out.set(foot,new DOMMatrix().translate(dx,-dy).multiply(turn(ankle.e,ankle.f,roll)).multiply(rest.get(foot)))
+  const bearing=(x,y)=>atan2(-x,y)*180/PI
+  const align=new DOMMatrix().translate(hip.e,hip.f).rotate(bearing(ax,ay)).scale(1,len/span)
+   .rotate(-bearing(ankle.e-start.e,ankle.f-start.f)).translate(-start.e,-start.f)
+  out.set(leg,align.multiply(rest.get(leg)))
+  if(!amp(leg)||!original(leg)||!original(foot)||/^(Flower Dress|TV) · Ink$/.test(name))continue
+  const bend=Math.sqrt(max(0,span*span-len*len))*.5*ease((span-len)/3)
+  const knee=(f*(bend+lift*3)-side*phase*abs(d)*bend*.22)*min(1,max(0,amp(leg)))
+  const kx=(hip.e+x)*.5+knee*ay/len,ky=(hip.f+y)*.5-knee*ax/len
+  const line='M'+hip.e+' '+hip.f+' L'+kx+' '+ky+' L'+x+' '+y
+  out.paths.set(leg,{line,outer:outer*abs(body.scale),inner:inner*abs(body.scale),fill})
+ }
+ const arms=free?[free.arm,free.fore,free.hand]:[]
+ const greeting=wave&&free?greetingAngles(...arms,sign,dir,name):null
+ // Small placement corrections on Jason's Astronaut and Broccoli are
+ // neutral adjustments. A raised Wave setup already includes the lift.
+ const raised=greeting&&arms.every((l,i)=>abs(l.r-greeting[i])<32)
+ const blink=act==='Idle'?max(0,1-abs(t-.69)/.046):0
+ function follow(l){
+  if(out.has(l))return out.get(l)
+  const base=rest.get(l),parent=by.get(l.parent)
+  let m=parent?follow(parent).multiply(rest.get(parent).inverse()).multiply(base):base,r=0
+  if(l.kind==='head')r=tilt*energy*(gait?f*(run?1.8:1.1)*beat+side*d*breath:
+   sign*(talk?3*nod:musical?3*beat:1.8*sin(p-.55)+greet*1.6-jump*3))
+  if(l.id.startsWith('antenna_'))r=wave?hello*14:talk?nod*5:3*sin(p-.75)
+  if(l.id==='tail')r=side*(gait?6*sin(2*p-.65):4*sin(p-.6)+jump*7)
+  if(['arm','forearm','hand'].includes(l.kind)){
+   const index=arms.indexOf(l),upper=l.kind==='arm',wrist=l.kind==='hand'
+   const left=l.id.endsWith('_left'),outward=(left?-1:1)*side
+   const carrying=free?.occupied.has(left?'left':'right')
+   if(greeting&&index>=0){
+    r=greeting[index]*(greet-(raised?1:0))+sign*(upper?2:wrist?19:8)*hello
+   }else if(carrying){
+    if(wrist)r=-lean*tilt*energy*amp(body)
+    // Keep the long board upright and lift the carrying arm enough to
+    // clear the floor through compression, including rear quarters.
+    if(name==='Ollie · Ink'&&gait){
+     const reach=by.get('hand_right').x-by.get('arm_right').x
+     const angle=Math.sign(reach)*(run?(v===2?19:16):9)
+     if(upper)r=-angle
+     if(wrist)r+=angle
+    }
+   }else if(gait){
+    const swing=cos(p+.08)*(l.beat||(left?1:-1))*stride*energy
+    r=(upper?1:wrist?-.25:.32)*swing*(f*(run?35:22)+side*(run?10:6)*abs(d))
+   }else if(talk)r=outward*(wrist?1:upper?2:5)*nod
+   else r=outward*(wrist?2:upper?2:4)*(float?sin(p-.65):breath-5*jump+2*land)
+  }
+  if(l.kind==='forearm'&&longCuff(name))r=0
+  if(r)m=m.translate(l.x,l.y).rotate(r*amp(l)).translate(-l.x,-l.y)
+  if(blink&&l.kind==='eyes')m=m.translate(l.x,l.y).scale(1,max(.08,1-blink*amp(l))).translate(-l.x,-l.y)
+  out.set(l,m)
+  return m
+ }
+ view.forEach(follow)
+ return out
+}
+
+// For the editable cast, blend local joint angles through the short arc.
+// This keeps the hat registered to the head and the hand on the forearm.
+// Feet and shins interpolate in screen space to hold the contact plane.
+function joinCastActions(from,to,progress){
+ const w=progress*progress*(3-2*progress),mix=(a,b)=>a+w*(b-a)
+ const prev=new Map(from.ls.map(l=>[l.id,l])),next=new Map(to.ls.map(l=>[l.id,l]))
+ const out=new Map()
+ out.paths=new Map()
+ function attach(l){
+  if(out.has(l))return out.get(l)
+  const old=prev.get(l.id),end=to.mats.get(l)
+  if(!old||old.parent!==l.parent||!from.mats.has(old)){
+   out.set(l,end)
+   return end
+  }
+  const parent=next.get(l.parent),before=prev.get(l.parent)
+  let a=from.mats.get(old).translate(old.x,old.y),b=end.translate(l.x,l.y),base=new DOMMatrix()
+  if(parent&&before&&l.kind!=='leg'&&l.kind!=='foot'){
+   a=from.mats.get(before).translate(before.x,before.y).inverse().multiply(a)
+   b=to.mats.get(parent).translate(parent.x,parent.y).inverse().multiply(b)
+   base=attach(parent).translate(parent.x,parent.y)
+  }
+  // A fitted shin may have a non-orthogonal basis. Keep both columns
+  // intact when entering a blend, including on custom leg drawings.
+  if(l.kind==='leg'){
+   const basis=new DOMMatrix()
+   for(const key of ['a','b','c','d','e','f'])basis[key]=mix(a[key],b[key])
+   const m=basis.translate(-l.x,-l.y)
+   out.set(l,m)
+   return m
+  }
+  const angle=m=>Math.atan2(m.b,m.a),sx=m=>Math.hypot(m.a,m.b),sy=m=>Math.hypot(m.c,m.d)
+  const delta=angle(b)-angle(a)
+  const m=base.translate(mix(a.e,b.e),mix(a.f,b.f))
+   .rotate((angle(a)+w*Math.atan2(Math.sin(delta),Math.cos(delta)))*180/Math.PI)
+   .scale(mix(sx(a),sx(b)),mix(sy(a),sy(b))).translate(-l.x,-l.y)
+  out.set(l,m)
+  return m
+ }
+ to.ls.forEach(attach)
+ const coords=s=>s.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
+ for(const [l,b] of to.mats.paths){
+  const a=from.mats.paths.get(prev.get(l.id))
+  if(!a||l.kind!=='leg')continue
+  const dest=coords(b.line),[x,y,kx,ky,u,v]=coords(a.line).map((n,i)=>mix(n,dest[i]))
+  out.paths.set(l,{...b,line:'M'+x+' '+y+' L'+kx+' '+ky+' L'+u+' '+v})
+ }
+ return {...to,mats:out}
+}
+
 // Move actual joints between actions. Never dissolve two drawings or interpolate
 // across camera headings. A second tap can interrupt the in-between drawing.
 function joinActions(from,to,progress,project){
- if(!from||!to.mats.court||!from.mats.court||to.dir!==from.dir||progress>=1)return to
+ if(!from||to.dir!==from.dir||progress>=1)return to
+ if(from.mats.paths&&to.mats.paths)return joinCastActions(from,to,Math.max(0,progress))
+ if(!to.mats.court||!from.mats.court)return to
  const ease=t=>t*t*(3-2*t),w=ease(Math.max(0,progress)),mix=(x,y)=>x+(y-x)*w
  const before=new Map(from.ls.map(l=>[l.id,l])),after=new Map(to.ls.map(l=>[l.id,l]))
  const m=new Map(),paths=new Map()
@@ -1288,11 +1909,11 @@ function saucerMotion(view,time,act,motion){
 // crop. Keep their original local coordinates, including edited pivots.
 // Swaps and imported masters always draw their own artwork.
 function flightDrawing(mats,l,item,frame,draw){
- const limb=mats.court?.paths.get(l)
+ const limb=mats.court?.paths.get(l)||mats.paths?.get(l)
  if(limb&&item===stock[l.k]){
   const m=new DOMMatrix()
-  draw(m,limb.line,12.6*limb.width,'none','#241d17')
-  draw(m,limb.line,6.55*limb.width,'none','#fff9ea')
+  draw(m,limb.line,limb.outer??12.6*limb.width,'none','#241d17')
+  if(limb.inner!==0)draw(m,limb.line,limb.inner??6.55*limb.width,'none',limb.fill||'#fff9ea')
   if(limb.join)draw(m,limb.join,6.55*limb.width,'none','#fff9ea')
   return true
  }
@@ -1345,7 +1966,7 @@ function drawOrder(ls,action){
  return sorted
 }
 function frameDrawing(l,item,time,stillTalk=false,court=false){
- const speak=(!l.hover||l.kind==='mouth')&&!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&(court&&l.kind!=='mouth'||Math.cos(6*Math.PI*time)<.55))
+ const speak=(!l.hover||l.kind==='mouth')&&!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&l.kind!=='wing'&&(l.kind!=='mouth'||Math.cos(6*Math.PI*time)<.55))
  const alt=speak?item.talk:null
  // Stretch the local drawing about its pivot. Descendants keep their proportions.
  const w=l.w*(l.scaleX??1),h=l.h*(l.scaleY??1)
@@ -1353,7 +1974,7 @@ function frameDrawing(l,item,time,stillTalk=false,court=false){
  const frame={speak,url:alt?alt.url:item.url,x:-(l.flip?1-l.px:l.px)*w+(alt?.dx??0)*sx,y:-l.py*h+(alt?.dy??0)*sy,w:alt?alt.w*sx:w,h:alt?alt.h*sy:h}
  // Keep the closed mouth on the speaking head. Its crop can be several
  // pixels away from Rest, especially on Nico's forward lean in profile.
- if(court&&!speak&&time!=null&&l.kind==='mouth'&&item.talk&&$('motion').value==='Talk'){
+ if(!speak&&time!=null&&l.kind==='mouth'&&item.talk?.baseW&&item.talk.baseH&&$('motion').value==='Talk'){
   const a=item.talk
   frame.x+=(a.dx+(a.w-a.baseW)/2)*w/a.baseW
   frame.y+=(a.dy+(a.h-a.baseH)/2)*h/a.baseH
@@ -1422,7 +2043,12 @@ function classicMotion(mats,ls,dir,act,time,motion,project,name){
  for(const l of ls)applyEdit(l)
  for(const f of sample.feet){
   const leg=ls.find(l=>l.id==='leg_'+f.name),shoe=ls.find(l=>l.id==='shoe_'+f.name)
-  if(!sampled.has(leg)||!sampled.has(shoe)||leg.k!==origin.get(leg.id)?.k||rigAsset(project,leg.k)!==stock[leg.k])continue
+  if(!sampled.has(leg)||!sampled.has(shoe)||rigAsset(project,leg.k)!==stock[leg.k])continue
+  // Old projects may still point to an equivalent registration of the
+  // same leg master. Keep the original knee at both ends of that alias.
+  const source=origin.get(leg.id),master=stock[leg.k]?.master
+  if(leg.k!==source.k&&(!master||master!==stock[source.k]?.master||
+     ['px','py','w','h'].some(k=>leg[k]!==source[k])))continue
   const [hx,hy]=point(leg,mats.get(leg)),[ax,ay]=point(shoe,mats.get(shoe))
   const delta=deltas.get(leg)
   const [x,y]=point({x:240+side*f.kx,y:395+f.ky},delta)
@@ -1592,7 +2218,7 @@ function draw(){
  render($('thumb').getContext('2d'),t)
 }
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
-function cycleSeconds(){if(S.name==='Alien · Ink')return ({Idle:3,Walk:2,Run:1,Float:3,Wave:2,Talk:1.5}[$('motion').value]||1);return courtPlayer(S.name)>=0||['Mountain · Ink','Ghost · Ink'].includes(S.name)?({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1):1}
+function cycleSeconds(){if(S.name==='Alien · Ink')return ({Idle:3,Walk:2,Run:1,Float:3,Wave:2,Talk:1.5}[$('motion').value]||1);return ({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1)}
 function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps/cycleSeconds();if(S.name!=='Mountain · Ink')t%=1;$('timeline').value=t%1*1000;draw();requestAnimationFrame(tick)}
 function selectMotion(){if($('expression').value!==$('motion').value){$('expression').value=$('motion').value;refresh()}}
 $('play').onclick=()=>{selectMotion();playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';if(playing){start=performance.now()-(t||0)*cycleSeconds()*100000/$('speed').value;requestAnimationFrame(tick)}}
@@ -1720,7 +2346,7 @@ const headRefs=new Map()
 for(const [name,views] of Object.entries(priorFaces))for(const [view,ls] of Object.entries(views)){
  const head=templates[name]?.[view]?.find(l=>l.id==='head')
  const old=ls.find(l=>l.id==='head')
- if(head&&old&&old.k!==head.k&&!priorHeads[name]&&!priorGlasses.heads[name]&&castIndex[name]?.castId!=='bloom')headRefs.set(head.k,old.k)
+ if(head&&old&&old.k!==head.k&&!priorHeads[name]&&!priorGlasses.heads[name]&&!priorFeatures[name]&&castIndex[name]?.castId!=='bloom')headRefs.set(head.k,old.k)
 }
 function previewURL(k,a){
  const art=k&&S.masters?.[a.master]?asset(k):headRefs.has(k)?asset(headRefs.get(k)):k?asset(k):a
@@ -1898,7 +2524,7 @@ function updateOverrideControls(){
  $('scope').style.color=base?'#96441e':'#176450'
 }
 function refresh(){stop();syncTrace()
- if((courtPlayer(S.name)>=0||['Mountain · Ink','Ghost · Ink'].includes(S.name)&&action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
+ if((templates[S.name]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
  updateOverrideControls()
  $('guideFace').hidden=!templates[S.name]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[S.name]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
@@ -1992,8 +2618,8 @@ for(const [act,patch] of Object.entries(a.poses||{})){
  if(patch.scale<=0||patch.scaleX<=0||patch.scaleY<=0)throw Error()
 }}
 if(!validRig(ls))throw Error()}}
-if(one){splitSavedEyes({cast,custom});splitStockHeads({cast,custom,masters:S.masters});splitBirdLenses({cast,custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
-else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked};upgradeParts(S);cache.clear();restorePart(S.name)})}
+if(one){splitSavedEyes({cast,custom});splitStockHeads({cast,custom,masters:S.masters});splitBirdLenses({cast,custom,masters:S.masters});splitHeadDetails({cast,custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
+else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked,castFitVersion:data.castFitVersion};upgradeParts(S);cache.clear();restorePart(S.name)})}
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
 for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
@@ -2003,6 +2629,7 @@ $('help').onclick=()=>$('guide').showModal()
 function init(){
  upgradeParts(S)
  const kept=refreshLocalCast(S)
+ fitCastPass(S)
  if(kept?.length)msg('Older rigs saved in Characters → Custom as “Previous rig”.')
  restorePart(S.name)
  let name=location.hash.slice(1)

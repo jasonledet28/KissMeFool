@@ -43,8 +43,8 @@ const ui=Function(...Object.keys(scope),[
 ].join('\n'))(...Object.values(scope))
 const tick=()=>new Promise(resolve=>setImmediate(resolve))
 ;(async()=>{
- assert.equal(items.length,21)
- for(const id of ['ear_left','ear_right','glasses'])assert(items.some(l=>l.id===id&&l.parent==='head'),id)
+ assert.equal(items.length,24)
+ for(const id of ['ear_left','ear_right','glasses','hair','bun','flower'])assert(items.some(l=>l.id===id&&l.parent==='head'),id)
  ui.draw()
  const last=pending.pop()
  pending.splice(0).forEach(ready=>ready())
