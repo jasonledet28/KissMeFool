@@ -169,11 +169,14 @@ window.characterPose=(c,time,show,still)=>{
   const frame=frameDrawing(l,item,still?null:time,still&&action==='Talk')
   const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
-  if(mats.sheet&&l.id==='body'){
+  const flight=flightDrawing(mats,l,item,frame,(t,d,w,fill,stroke)=>{
+   art+='<g transform="matrix('+[t.a,t.b,t.c,t.d,t.e,t.f].join(' ')+')">'+P(d,w,fill,stroke)+'</g>'
+  })
+  if(!flight&&mats.sheet&&l.id==='body'){
    art+='<g transform="'+transform+'">'
    sheetDrawing(mats.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{art+=G(P(d,w,fill,stroke),x,y,r,sx,sy)})
    art+='</g>'
-  }else art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
+  }else if(!flight)art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
   if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
  }
  const sample=mats.classic

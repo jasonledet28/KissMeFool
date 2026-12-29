@@ -811,7 +811,7 @@ window.runLab=async data=>{
    const dir=actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
    const view=a.views?.[dir],frames=view&&a.drawings[view.id]
    const m=a.motion,n=frames?frames.length:Math.round(clips[a.act]*m.fps)
-   const i=Math.floor(elapsed*(frames?8*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
+   const i=Math.floor(elapsed*(frames?(m?.frameRate??8)*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
    // Layered Stand, Hop and Float frames have no native clip duration.
    const markerTime=(i%n)/n*Math.round((clips[a.act]??1)*24)
    if(!INTERIOR.on&&distanceToPlayer<8&&a.markerTime!==null&&a.markerTime!==markerTime)

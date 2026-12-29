@@ -652,6 +652,8 @@ function originalFace(c,base,mats){
  }
 }
 function matrixList(time,motion={},view=layers()){
+if(time!=null&&['Idle','Walk','Run'].includes($('motion').value)&&view.some(l=>l.id==='saucer'&&l.hover))
+ return saucerMotion(view,time,$('motion').value,motion)
 let map=new Map(),phase=(time||0)*Math.PI*2,mode=$('motion').value,hover=view.some(l=>l.hover),s=Math.sin(phase),walk=!hover&&/Walk|Run/.test(mode),run=mode==='Run',float=mode==='Float'||hover&&/Walk|Run/.test(mode),hop=mode==='Hop',wave=mode==='Wave',active=time!=null
 const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
 let base=new DOMMatrix()
@@ -672,6 +674,87 @@ case 'body':r=tilt*s*(walk?3:1.5);break
 m=m.translate(a.x,a.y+y*amp).rotate(a.r+r*amp).scale(a.scale).translate(-a.x,-a.y)
 map.set(a,m);return m}
 for(let a of view)calc(a);return map}
+// The saucer carries both arm chains. Compose the approved pose first,
+ // then move the entire assembly so even edited wrists stay on the rim.
+function saucerMotion(view,time,act,motion){
+ const still=matrixList(null,motion,view),out=new Map(),root=view.find(l=>l.id==='saucer')
+ const dir=motion.dir??0,p=time*2*Math.PI,s=Math.sin
+ const side=[0,.707,1,.707,0,-.707,-1,-.707][dir],depth=Math.cos(dir*Math.PI/4)
+ const run=act==='Run',idle=act==='Idle',travel=idle?0:(run?1:.46)*(motion.stride??100)/100
+ const bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
+ const lift=bounce*(idle?6.8:run?2.4:4.4)*(s(p)+.12*s(2*p-.5))
+ const bank=tilt*(side*travel*7+(idle?1.15:run?.7:1)*s(p-.85))
+ const x=(idle?1.4:run?1:1.7)*s(p-.3)*depth+side*travel*2.7*s(p-.85)
+ const center=still.get(root).translate(root.x,root.y)
+ const ship=new DOMMatrix().translate(center.e+x,center.f+lift-2*travel).rotate(bank).translate(-center.e,-center.f)
+ const byId=new Map(view.map(l=>[l.id,l]))
+ function calc(l){
+  if(out.has(l))return out.get(l)
+  const parent=byId.get(l.parent),base=still.get(l)
+  let m=parent?calc(parent).multiply(still.get(parent).inverse()).multiply(base):ship.multiply(base)
+  const beat=l.id.endsWith('right')?1:-1,amp=l.amp??1
+  let angle=0
+  if(l.kind==='head')angle=tilt*(-bank*.45+side*travel*2.5+(idle?2.1:1.1)*s(p-1.38))
+  if(l.kind==='leg')angle=side*travel*29+beat*depth*travel*6+(idle?5:3.2)*s(p-1.65+beat*.38)
+  if(l.kind==='foot')angle=side*travel*6+4.8*s(p-2.36+beat*.36)
+  if(angle)m=m.translate(l.x,l.y).rotate(angle*amp).translate(-l.x,-l.y)
+  out.set(l,m)
+  return m
+ }
+ for(const l of view)calc(l)
+ // Profile projects the two grips onto the same point. Keep the far
+ // chain editable, but occlude it in the flight pass.
+ const far=dir===2?'right':dir===6?'left':null
+ const sorted=drawOrder(view,act).filter(l=>!far||!['arm','shoulder','forearm','hand'].some(id=>l.id===id+'_'+far))
+ const below=l=>l.kind==='leg'||l.kind==='foot'
+ out.sequence=[...sorted.filter(below),...sorted.filter(l=>!below(l))]
+ out.flight={dir,p,lift,travel,ground:still.get(root),side}
+ return out
+}
+// The stock head and hull contain moving and stationary details in one
+// crop. Keep their original local coordinates, including edited pivots.
+// Swaps and imported masters always draw their own artwork.
+function flightDrawing(mats,l,item,frame,draw){
+ const f=mats.flight
+ if(!f||!['head','saucer','shoulder_left','shoulder_right'].includes(l.id)||item!==stock[l.k])return false
+ const ref=templates['Alien · Ink'][['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'][f.dir]].find(a=>a.id===l.id)
+ if(!ref||ref.k!==l.k)return false
+ const local=m=>m.translate(l.x,l.y).scale(l.flip?-1:1,1).translate(frame.x+ref.px*frame.w,frame.y+ref.py*frame.h).scale(frame.w/ref.w,frame.h/ref.h)
+ const base=local(mats.get(l)),sign=f.dir>4?-1:1,ink='#241d17',cream='#fff9ea'
+ if(l.kind==='shoulder'){
+  if(Math.abs(f.side)!==1)return false
+  // A rounded cap centred on the upper arm, with the shirt's teal seam.
+  const m=base.scale(sign,1)
+  draw(m,'M-10 21L-11 2Q-12 -9 -1 -10Q10 -11 10 1L13 20Z',3.7,cream,ink)
+  draw(m,'M-8 16L11 15',1.8,'none','#457973')
+ }else if(l.id==='saucer'){
+  const ground=local(f.ground).translate(0,96).scale(1+f.lift*.008,1)
+  draw(ground,'M-40 0a40 4 0 1 0 80 0a40 4 0 1 0 -80 0Z',0,'#dfd9c8','none')
+  draw(base.translate(0,95),'M-61 -34l-7 10M-54 -32l-3 6M56 -35l6 9',2,'none',ink)
+  const m=base.translate(0,82)
+  draw(m,'M-62 -75C-55 -46 52 -46 62 -75Z',4,'#afd4c9',ink)
+  draw(m,'M-81 -82C-73 -113 71 -116 81 -82L0 -68Z',4,'#afd4c9',ink)
+ }else{
+  const m=base.translate(f.side*5,-46).rotate(-5*sign).scale(Math.abs(f.side)===1?.89*sign:sign,1)
+  for(const j of [-1,1]){
+   const dx=2.4*Math.sin(f.p-2.1+j*.29)-3*Math.abs(f.side)*f.travel
+   const tip=m.translate(j*36+dx,j<0?-79:-76)
+   draw(m,'M'+(j<0?'-21 -40':'22 -43')+' Q'+(j*29)+' -61 '+(j*36+dx)+' '+(j<0?-79:-76),4,'none',ink)
+   draw(tip,'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z',0,ink,'none')
+  }
+  draw(m,'M-4 53C-31 38 -61 11 -57 -17C-52 -66 50 -68 57 -18Q60 15 6 53Q1 56 -4 53Z',4.5,cream,ink)
+ }
+ return true
+}
+function flightCanvas(c,base,mats,l,item,frame){
+ return flightDrawing(mats,l,item,frame,(m,d,w,fill,stroke)=>{
+  c.save();c.setTransform(base.multiply(m));c.lineCap=c.lineJoin='round'
+  const path=new Path2D(d)
+  if(fill!=='none'){c.fillStyle=fill;c.fill(path)}
+  if(w){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path)}
+  c.restore()
+ })
+}
 // Both crops are measured from the same canvas origin. Apply the speaking
 // drawing's crop offset inside the layer transform, including flipped pivots.
 function drawOrder(ls,action){
@@ -772,7 +855,7 @@ let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
 c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height)
 let base=new DOMMatrix().scale(f).translate(240,240).scale(z).translate(-240,-240)
 if(display&&guides){c.setTransform(base);c.strokeStyle='#bbb7a8';c.lineWidth=1/z;c.setLineDash([5,6]);c.beginPath();c.moveTo(0,401);c.lineTo(480,401);c.moveTo(240,0);c.lineTo(240,480);c.stroke();c.setLineDash([])}
-let mats=matrixList(time)
+let mats=matrixList(time,time==null?{}:{dir:dirs.indexOf(S.view)})
 if(time!=null)classicMotion(mats,layers(),dirs.indexOf(S.view),$('motion').value,time,{},S,S.name)
 if(display)pose=mats
 if(display&&time==null)drawTrace(c,base,true)
@@ -799,7 +882,9 @@ for(let a of mats.sequence||drawOrder(layers(),time==null?$('expression').value:
   c.strokeStyle='#fff9ea';c.lineWidth=6.55;c.stroke(path)
   continue
  }
- let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk'),im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
+ let frame=frameDrawing(a,asset(a.k),time,time==null&&$('expression').value==='Talk')
+ if(flightCanvas(c,base,mats,a,asset(a.k),frame))continue
+ const im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
 if(display&&time==null)drawTrace(c,base,false)
 if(display&&time==null&&showFace)originalFace(c,base,mats)
 let a=selected()
@@ -898,7 +983,7 @@ function draw(){
  }
  if(waiting.length){
   // Never clear the last complete frame while a layer is still loading.
-  pose=matrixList(t)
+  pose=matrixList(t,t==null?{}:{dir:dirs.indexOf(S.view)})
   Promise.all(waiting).then(()=>{if(ticket===frameTicket)draw()},()=>{
    if(ticket===frameTicket)msg('Drawing unavailable. Check the layer artwork.')
   })
@@ -911,7 +996,7 @@ function draw(){
  render($('thumb').getContext('2d'),t)
 }
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
-function cycleSeconds(){return ['Mountain · Ink','Ghost · Ink'].includes(S.name)?({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1):1}
+function cycleSeconds(){if(S.name==='Alien · Ink')return ({Idle:3,Walk:2,Run:1}[$('motion').value]||1);return ['Mountain · Ink','Ghost · Ink'].includes(S.name)?({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1):1}
 function tick(now){if(!playing)return;let fps=parseInt($('fps').value),u=(now-start)/1000*($('speed').value/100);t=Math.floor(u*fps)/fps/cycleSeconds();if(S.name!=='Mountain · Ink')t%=1;$('timeline').value=t%1*1000;draw();requestAnimationFrame(tick)}
 function selectMotion(){if($('expression').value!==$('motion').value){$('expression').value=$('motion').value;refresh()}}
 $('play').onclick=()=>{selectMotion();playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';if(playing){start=performance.now()-(t||0)*cycleSeconds()*100000/$('speed').value;requestAnimationFrame(tick)}}

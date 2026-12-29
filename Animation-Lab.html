@@ -646,7 +646,9 @@ const motionId=(c=C)=>c.part?'part:'+c.part:c.who
 const animationName=(c=C)=>c.part?window.animationTarget(c.part).label:cast[c.who]
 const labPose=(c,...args)=>c.part&&!compareOriginal?window.characterPose(c,...args):rig(c,...args)
 let presets={},rates=[8,12,24],names=['Contact','Down','Pass','Up','Contact','Down','Pass','Up']
-const storeKey='scribble.anim.lab.v1',duration=()=>knifeMode?2:clips[C.act],count=()=>Math.round(duration()*24),ride=()=>['Skateboard','Scooter','Bicycle'].includes(C.act)
+const saucerClip=c=>c.part==='Alien · Ink'&&['Idle','Walk','Run'].includes(c.act)
+function clipSeconds(c){return saucerClip(c)?({Idle:3,Walk:2,Run:1})[c.act]:clips[c.act]}
+const storeKey='scribble.anim.lab.v1',duration=()=>knifeMode?2:clipSeconds(C),count=()=>Math.round(duration()*24),ride=()=>['Skateboard','Scooter','Bicycle'].includes(C.act)
 function say(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('notice').hidden=true,3400)}
 function group(id,values,fn){$(id).replaceChildren(...values.map((v,i)=>make(v,()=>fn(i))))}
 function highlight(id,index){[...$(id).children].forEach((el,i)=>el.classList.toggle('on',i===index))}
@@ -660,7 +662,7 @@ try{
 function bank(){
  return motions[C.act]??={base:{},players:{}}
 }
-function factory(){return {...defaults,fps:C.act==='Run'?24:8}}
+function factory(){return {...defaults,fps:C.act==='Run'||saucerClip(C)?24:8}}
 function common(){return {...factory(),...bank().base}}
 function custom(who=motionId()){
  const players=bank().players
@@ -743,7 +745,7 @@ function sync(){
 
  $('stride').disabled=!['Run','Walk'].includes(C.act)||(!shared&&C.who===1);$('feetPanel').hidden=layered||$('stride').disabled
  let running=C.act==='Run'
- $('phases').hidden=!running&&C.act!=='Walk'
+ $('phases').hidden=saucerClip(C)||!running&&C.act!=='Walk'
  let poses=['Contact','Down','Drive','Pass','Push','Air']
  group('phases',running?poses.concat(poses).map((n,i)=>(i+1)+' '+n):names.map((n,i)=>(i+1)+' '+n),i=>seek(i*(running?1:3)))
  $('phases').style.flexWrap='wrap'
@@ -755,7 +757,7 @@ function sync(){
  $('time').max=count()-1
  $('label').textContent=compareOriginal?'Original · '+C.act:rest?(setupPose||'Rest')+' pose':C.act
  $('editParts').dataset.character=C.part||cast[C.who]+' · Ink';$('editParts').href='Character%20Parts.html#'+C.who;$('editParts').textContent='Edit '+animationName()+' ↗';$('sub').textContent=angles[C.dir]+(ride()?' · Ride study':mode===2?' · Same phase':mode===1?' · Full cast':' · '+animationName())
- $('tip').textContent=running?'Four steps per second. Check the compression on 2 and 8, then both shoes airborne on 6 and 12.':ride()?'Side view only. Check pedal or push contact. Rides are still sketches.':guide?'Blue shows your eight reference poses, scaled to the leg length. Check the planted foot and trailing toe.':C.act==='Walk'?'Contact, down, pass, up. Select a pose below the timeline to stop on that drawing.':C.act==='Dance'?'Alternating forward kicks. Both shoes hinge at the ankle.':C.act==='Wave'?'Mountain lifts a foot. Watch the bird’s wing and the TV aerials.':'Check the silhouette at game size in Cast. Try a slower speed to see the overlap.'
+ $('tip').textContent=saucerClip(C)?({Idle:'Hover · Watch the head and shoes settle just after the saucer.',Walk:'Glide · The hands stay planted while the shoes drift back.',Run:'Fast glide · Check the forward bank and trailing shoes in profile.'})[C.act]:running?'Four steps per second. Check the compression on 2 and 8, then both shoes airborne on 6 and 12.':ride()?'Side view only. Check pedal or push contact. Rides are still sketches.':guide?'Blue shows your eight reference poses, scaled to the leg length. Check the planted foot and trailing toe.':C.act==='Walk'?'Contact, down, pass, up. Select a pose below the timeline to stop on that drawing.':C.act==='Dance'?'Alternating forward kicks. Both shoes hinge at the ankle.':C.act==='Wave'?'Mountain lifts a foot. Watch the bird’s wing and the TV aerials.':'Check the silhouette at game size in Cast. Try a slower speed to see the overlap.'
  last='';paint()
 }
 function seek(frame){window.markerLab?.reset();summitLap+=Math.floor(frame/count());play=false;rest=false;t=((frame+count())%count())/count();phases.fill(t);sync()}
@@ -816,7 +818,7 @@ function paint(){
  if(idx===0)focus=r
  let before=onion&&!rest?'<g opacity=".15">'+labPose(c,poseTime-1/(duration()*rate)).art+'</g>':''
  let marks=''
- if(!rest&&[2,6].includes(C.dir)&&['Run','Walk'].includes(C.act)&&who!==1){
+ if(!rest&&!saucerClip(C)&&[2,6].includes(C.dir)&&['Run','Walk'].includes(C.act)&&who!==1){
  let gap=r.distance/Math.max(2,Math.round(r.distance/40)),offset=(u*r.distance*r.side)%gap
  for(let j=-2;j<=2;j++)marks+=P('M'+(j*gap-offset)+' 10h7',2,'none','#b1a898')}
  scene+=G(marks+r.shadow+before+r.art+(guide?guidePose(u):''),X,row,0,mode===1&&ride()?.84:1)
@@ -827,6 +829,7 @@ function paint(){
  window.markerLab?.position(frame)
  $('time').value=frame;highlight('phases',step)
  $('telemetry').textContent=mode?(mode===1?'Cast uses individual settings. ':'')+'Exports use '+animationName()+' at '+C.fps+' fps.':shared&&Object.keys(custom()).length?'Previewing shared motion. Cast and exports include individual overrides.':rest&&setupPose?'Showing the saved pose. Press Play to preview motion.':rest?'Neutral pose · exports to Character Parts':joints&&!focus.feet?'Layer pivots':joints?'Near · '+focus.feet[1].lock+' '+Math.round(focus.feet[1].tilt)+'°    /    Far · '+focus.feet[0].lock+' '+Math.round(focus.feet[0].tilt)+'°    /    Orange = support · Teal = joints':Math.round(duration()*preview.fps)+' drawings · '+(duration()*100/preview.speed).toFixed(2)+' s loop'+(C.act==='Walk'?' · '+names[step]:'')
+ if(saucerClip(C)&&!rest&&!mode)$('telemetry').textContent=({Idle:'Hover',Walk:'Glide',Run:'Fast glide'})[C.act]+' · '+(duration()*100/C.speed).toFixed(2)+' s loop'
  if(!mode&&!rest&&!joints&&C.who===0&&orbitCycles(C)>1)$('telemetry').textContent+=' · Cloud orbit every '+orbitCycles(C)+' cycles'
 }
 function tick(now){
@@ -893,7 +896,7 @@ $('export').onchange=async e=>{
  if(key==='recipe'||key==='config'){let data=key==='recipe'?await characterFile(c):c;download(new Blob([JSON.stringify(data)],{type:'application/json'}),key==='recipe'?animationName(c)+' - Ink.json':name+' preset.json');return}
  const frame=(u,hold)=>svg(G(labPose(c,u,false,hold).art,240,410),'0 0 480 480',960,960)
  if(key==='svg'){download(new Blob([frame(now,rest)],{type:'image/svg+xml'}),name+'.svg');return}
- let cycles=orbitCycles(c),n=key==='sheet'?Math.round(clips[c.act]*c.fps)*cycles:1,cols=min(n,8),cn=document.createElement('canvas'),size=n===1?960:480
+ let cycles=orbitCycles(c),n=key==='sheet'?Math.round(clipSeconds(c)*c.fps)*cycles:1,cols=min(n,8),cn=document.createElement('canvas'),size=n===1?960:480
  cn.width=cols*size;cn.height=Math.ceil(n/cols)*size
  for(let j=0;j<n;j++){let im=await raster(frame(n===1?now:j*cycles/n,n===1&&rest),size);cn.getContext('2d').drawImage(im,(j%cols)*size,Math.floor(j/cols)*size)}
  let blob=await new Promise(r=>cn.toBlob(r));download(blob,name+(n===1?'':' '+n+' frames')+'.png')
