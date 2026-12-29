@@ -46,16 +46,27 @@ section.skateFitting{display:grid;grid-template-columns:minmax(288px,.89fr) minm
 .skateFitting .equipBoard{display:block;width:100%;max-width:330px;margin:12px auto 0;background:#ffcf4e;border:2px solid #241d17;border-radius:13px}
 .equipBoard:disabled{background:#d2ecde;cursor:default;color:#215c4b}
 .skateFitting .boardTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 6px 12px 3px}
-.boardTools input{min-width:110px;flex:1;max-width:235px;border:1px solid #cfc6b4;border-radius:12px;background:#fffdf5;padding:9px 12px;color:inherit;font:600 15px system-ui}
+.boardTools :is(input,select){min-width:110px;border:1px solid #cfc6b4;border-radius:12px;background:#fffdf5;padding:9px 10px;color:inherit;font:600 14px system-ui}
+.boardTools input{flex:1}
 .boardTools small{font-size:11px;letter-spacing:.06em}
-.skateFitting .laceGrid{grid-template-columns:repeat(auto-fit,minmax(min(106px,100%),1fr));max-height:clamp(300px,calc(100vh - 241px),930px);gap:10px;overscroll-behavior:contain;align-content:start}
+.boardReview{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 6px 12px 3px;padding:10px 12px;background:#fffdf5;border:1px solid #ded7c6;border-radius:14px}
+.boardReview strong{font-size:15px;flex:auto}
+.boardReview nav{gap:6px}
+.boardReview button{font-size:14px;padding:9px 11px}
+.boardReview span{color:#596054;font-size:12px;flex-basis:100%;min-height:16px}
+.boardReview span:empty::before{content:'Redo keeps the concept. Remove and replace asks for a new one.'}
+.boardReview [data-vote=redo][aria-pressed=true],.reviewMark[data-vote=redo]{background:#ffcf4e;color:#241d17}
+.boardReview [data-vote=replace][aria-pressed=true],.reviewMark[data-vote=replace]{background:#9a4032;color:white}
+.skateFitting .laceGrid{grid-template-columns:repeat(auto-fit,minmax(min(106px,100%),1fr));max-height:clamp(300px,calc(100vh - 331px),930px);gap:10px;overscroll-behavior:contain;align-content:start}
 .skateFitting .laceGrid button{position:relative;min-width:0;overflow-wrap:anywhere;padding:11px 2px 8px;font-size:13px;line-height:1.2;border-radius:13px}
 .skateFitting .laceGrid button[aria-pressed=true]{background:#def0e5}
-.skateFitting .laceGrid button[aria-pressed=true]::after{position:absolute;right:8px;top:5px;content:'✓';font-size:19px;color:#215c4b}
+.reviewMark{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:#215c4b;color:white;display:grid;place-items:center;font:bold 16px/1 system-ui}
+.skateFitting .laceGrid p{grid-column:1 / -1}
 .skateFitting .laceGrid canvas{width:auto;height:clamp(132px,21vh,220px)}
 .skateFitting .laceGrid small{position:absolute;left:8px;top:9px;font-size:10px;letter-spacing:0;color:#746f63}
 .skateFitting .laceGrid strong{display:block;min-height:2.4em}
-@media(max-width:800px){section.skateFitting{gap:12px;grid-template-columns: minmax(238px,.8fr) minmax(0,1.12fr)}.skateFitting .laceGrid{gap:7px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.skateFitting .boardTools input{max-width:100%}.skateFitting .wheels{gap:3px}.skateFitting .laceGrid{max-height:max(205px,calc(100vh - 260px))}}
+@media(max-width:1050px){.skateFitting .boardTools{gap:6px}.skateFitting .boardTools input{flex-basis:40%}.skateFitting .laceGrid{max-height:max(205px,calc(100vh - 410px))}}
+@media(max-width:800px){section.skateFitting{gap:12px;grid-template-columns: minmax(238px,.8fr) minmax(0,1.12fr)}.skateFitting .laceGrid{gap:7px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.skateFitting .boardTools input{max-width:100%}.skateFitting .wheels{gap:3px}.boardReview{padding:9px}.boardReview button{font-size:13px;padding:8px}}
 @media(max-width:560px){section.skateFitting{display:block}.skateFitting .lacePreview{position:static;padding:9px;margin-bottom:14px}.skateFitting .lacePreview canvas{height:185px}.skateFitting .lacePreview h2{display:none}.skateFitting .boardLabels{margin-bottom:4px}.skateFitting .laceGrid{max-height:58vh}}
 </style><main><small>LACES &nbsp; / &nbsp; PARK SLOPE &nbsp; / &nbsp; <span id="category">HATS</span></small>
 <header><h1>Accessories <i>Shop</i></h1><nav class="categories" aria-label="Category"><button id="hats" aria-pressed="true">Hats</button><button id="socks" aria-pressed="false">Socks</button><button id="laces" aria-pressed="false">Laces</button><button id="shoes" aria-pressed="false">Shoes</button><button id="skateboards" aria-pressed="false">Skateboards</button></nav><nav id="sockControls" hidden><button id="fit" aria-pressed="false">Try on</button><button id="recent" aria-pressed="false">New 50</button><button id="flat">Wardrobe view</button><button id="rotate">Pause spin</button></nav><nav id="tryOn" aria-label="Try on"><button>Hats only</button><button>Cap Boy</button><button>Duck</button><button>Dog</button></nav><nav id="hatControls"><button id="zoom">Full body</button><button id="chat">Talking</button></nav></header><nav id="fitTools" hidden><label>Pattern <select id="fitPattern"></select></label><nav id="fitMotion" aria-label="Preview movement"><button>Stand</button><button>Walk</button><button>Jump</button></nav><button id="fitPause" hidden>Pause</button></nav><nav id="laceCollections" aria-label="Lace collection" hidden></nav><nav id="shoeCollections" aria-label="Shoe collection" hidden></nav><section></section><footer>Try on any hat here. Your cast outfits stay unchanged.</footer></main>

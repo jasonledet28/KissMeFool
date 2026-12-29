@@ -585,6 +585,31 @@ window.addEventListener('message',event=>{
  }
  if(typeof event.data?.castNotes==='string')window.download(new Blob([event.data.castNotes],{type:'text/plain'}),'Laces-cast-notes.txt')
 })
+// Only the active shop can review a print. Apply one decision at a time to
+// the editor's current document so the iframe cannot replace other reviews.
+window.addEventListener('message',event=>{
+ const msg=event.data
+ if(!msg?.boardReview||page!=='Accessories Shop'||!event.source||event.source!==area.querySelector('iframe')?.contentWindow)return
+ const reply=data=>event.source.postMessage(data,'*')
+ const record=reviews.skateboardReview?.record||{}
+ if(msg.boardReview==='load')return reply({boardReview:'loaded',record})
+ if(msg.boardReview!=='vote')return
+ const {face,number,name,vote,serial}=msg
+ const items=face==='deck'?skateDesigns.decks:face==='grip'?skateDesigns.grips:null
+ if(!items||!Number.isInteger(number)||number<1||number>items.length||items[number-1]!==name||
+    !['like','redo','replace',''].includes(vote))return reply({boardReview:'invalid',serial})
+ const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
+ const id=face+':'+number
+ if(vote)record[id]={name,vote,version:labBuild,updated}
+ else delete record[id]
+ reviews.skateboardReview={type:'laces-skateboard-v1',record,updated}
+ reviews.updated=updated
+ let local=false
+ try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
+ const saved=ok=>reply({boardReview:'saved',serial,ok,local})
+ window.reviewSaved=(time,ok)=>{if(time===updated)saved(ok)}
+ try{send({reviews})}catch{saved(false)}
+})
 window.labPage=(name,placed=false)=>{
  if(name==='Street Study')name='Asset Library'
  if(name==='Playtest')soundStudio.pause()

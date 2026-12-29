@@ -589,6 +589,13 @@ function addDistrict(data,texture){
   pen.box(0,-10,-55,206,12,121,brown,1.2)
   pen.box(0,-18,-55,212,6,126,pine,1)
   pen.finish()
+  // The garden faces east down the court. Level the timber plinth over
+  // the high corner of the slope, leaving room to walk behind the goal.
+  const x=SCH_X0+2.55,z=SCH_Z1+3.65,hx=1.42,hz=2.30
+  const level=Math.max(...[-hx,hx].flatMap(dx=>[-hz,hz].map(dz=>H(x+dx,z+dz))))+SWALK_LIFT+.005
+  put(schoolCoop(T),x,level,z,Math.PI/2,72,0,2*hz,2*hx)
+  solids.push({x,z,hx,hz})
+  // landmark() registers the last item as the editable school.
   put(b,SCH_CX,H(SCH_CX,SCH_CZ)+SWALK_LIFT,SCH_CZ,Math.PI,170,0,w,d)
  }
  function meetingHome(){

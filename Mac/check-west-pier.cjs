@@ -1,0 +1,111 @@
+// Exercise the street simulation and waterfront without loading a browser.
+// An optional Park.html argument checks the shipped game and its sibling runtime.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
+const THREE=require('./Game/three.min.js')
+const read=f=>fs.readFileSync(f,'utf8'),local=f=>read(path.join(__dirname,f))
+const park=process.argv[2],game=park?read(park):local('Game/neighborhood.html')
+const runtime=park?read(path.join(path.dirname(park),'runtime.js')):local('runtime.js')
+function part(start,end,source=game){
+ const a=source.indexOf(start),b=source.indexOf(end,a+1)
+ assert(a>=0&&b>a,'Missing '+start+' through '+end)
+ return source.slice(a,b)
+}
+function moduleText(file,source=runtime){
+ const text=local(file)
+ if(!park)return text
+ const at=source.indexOf(text)
+ assert(at>=0,'Packaged '+file+' differs from source')
+ return source.slice(at,at+text.length)
+}
+assert(runtime.includes('updateHarbor=installWaterfront(THREE)')&&runtime.includes('updateHarbor(dt,elapsed)'),'Waterfront not connected to street loop')
+const line=(start,source)=>part(start,'\n',source)
+const district=park?runtime:local('district-runtime.js')
+const noop=()=>{},scene=new THREE.Scene(),P={x:-123,z:0,grounded:true,vy:0,yaw:0}
+// Skip only paint operations and unrelated encounters. Keep the actual pier,
+// fence removal, collision grid, shoreline, player ground and movement code.
+const ink=new Proxy({},{get:()=>noop})
+const q={THREE,scene,cam:new THREE.PerspectiveCamera(),document:{createElement:()=>({getContext:()=>ink})},
+ ENV_STATS:{fence:{}},EDGE_PLOTS:[],solids:[],movers:[],data:{},fixture:()=>({}),tone:3,putRail:noop,
+ P,state:'play',INTERIOR:{on:false},FI:{},homeClimb:null,talk:null,INTRO:{holdStep:noop,canClimb:noop},
+ inp:{F:true},lookYaw:0,bumpT:0,bumpMsgT:0,bumpHeld:false,BUMP_T:.22,shoeStick:{weight:()=>1},
+ plantStep:noop,footPlant:null,wearerStance:noop,plazaSurface:noop,CEM_BACK:220,pieces:[],tryTakeTooth:noop}
+q.window=q
+const g=vm.runInNewContext([
+ moduleText('blocks.js',game),part('const BLK=','// ---- scene ----'),line('scene.fog=new THREE.Fog('),
+ line('const PARK_Z0='),part('const SHORE_Z=','// street-level ground'),
+ part('const EDGE_GRASS_D=','\n{\n  const DEEP='),line('const ENV_YARD_LIFT='),
+ 'const groundLifts=[{x0:WEST_FENCE_X,x1:WX0,z0:PARK_ZN,z1:PARK_Z1,lift:ENV_YARD_LIFT}]',
+ part('const districtRails=[]','for(const lane of serviceLanes)'),part('const envFenceSpan=','\n{'),
+ part('const west=WX0-EDGE_GRASS_D','let from=west;'),
+ part('function railing(x,z,ux,uz','function putRail(',district),line('for(const a of districtRails)railing(',district),
+ part('function localContact(','// pen hatching for roads'),part('function surfaceY(','function isRoad('),
+ part('const streetGrid=new Map()','function walkable('),part('const stairGait=','// the shared drawing kit'),
+ part('function streetWet(','const FOLLOW_SCALE='),
+ part('function cornerPen(','function makeCornerFront(',park?runtime:local('corner.js')),
+ ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','west-pier.js'].map(f=>moduleText(f)),
+ 'const update=installWaterfront(THREE);indexStreet();',
+ '({step,blocked,streetWet,surfaceY,onWestPier,inWater,waterY,districtRails,WEST_PIER,WEST_FENCE_X,PIER,PIER2,BW,bwY,capeX,capeZ,BALL_R,SHOE_CLEARANCE,speed:WALK*walkPercent/100,update})'
+].join('\n'),q)
+const {WEST_PIER:p,WEST_FENCE_X:f,surfaceY,streetWet,blocked,SHOE_CLEARANCE:r}=g
+const {x,z,half,neck}=p
+assert.equal(g.districtRails.filter(a=>!q.solids.includes(a.solid)).length,3,'Only the three entrance panels should open')
+const pier=scene.getObjectByName('Carousel pier'),wheel=scene.getObjectByName('Turntable')
+const landmarks=[pier,scene.getObjectByName('Laces Carousel'),scene.getObjectByName('Brooklyn Bridge'),scene.getObjectByName('Harbor Liberty')]
+q.cam.position.set(P.x,1,P.z)
+g.update(.1,.1)
+assert(landmarks.every(o=>o.visible)&&wheel.rotation.y>0,'Landmarks and moving carousel visible from west path')
+q.INTERIOR.on=true
+g.update(.1,.2)
+assert(landmarks.every(o=>!o.visible),'Waterfront hidden indoors')
+q.INTERIOR.on=false
+g.update(.1,.3)
+scene.updateMatrixWorld(true)
+// Check the deck beneath actual shoes on the slope, both sides of the seam
+// and the far end. A narrow plank joint may expose the timber below it.
+for(const d of [.1,4.5,p.run-.01,p.run+.01,p.run+1,p.run+half*2-.5]){
+ const u=f-d,y=surfaceY(u,z)
+ const ray=new THREE.Raycaster(new THREE.Vector3(u,y+.05,z),new THREE.Vector3(0,-1,0),0,.095)
+ assert(ray.intersectObject(pier,true).length&&y>g.waterY(u),'Deck height at '+d)
+}
+function place(u,v){
+ Object.assign(P,{x:u,z:v,y:surfaceY(u,v)+g.BALL_R})
+ assert(!streetWet(u,v)&&!blocked(u,v,r),'Invalid starting point '+[u,v])
+}
+function walk(u,v,stop=false){
+ const dist=Math.hypot(P.x-u,P.z-v),n=Math.ceil(dist*30/g.speed)
+ P.yaw=Math.atan2(P.x-u,P.z-v)
+ for(let i=0;i<n;i++){
+  const old={...P}
+  g.step(dist/n/g.speed)
+  assert(Math.hypot(P.x-old.x,P.z-old.z)<=dist/n+1e-6,'Boundary teleported player')
+  assert(!streetWet(P.x,P.z)&&!g.inWater(P.x,P.z),'Stepped into water')
+  assert(Math.abs(P.y-old.y)<.05&&Math.abs(P.y-g.BALL_R-surfaceY(P.x,P.z))<1e-6,'Lost contact with deck')
+ }
+ const remaining=Math.hypot(P.x-u,P.z-v)
+ if(stop)assert(remaining>=r-.001&&blocked(P.x,P.z,r+.005),'Missing barrier at '+[u,v])
+ else assert(remaining<1e-5,'Route obstructed at '+[P.x,P.z]+' toward '+[u,v])
+}
+place(-123,0)
+for(const [u,v] of [[-123,z],[x+6,z],[x+6,z-6],[x-6,z-6],[x-6,z+6],[x+6,z+6],[x+6,z],[-123,z],[-123,0]])walk(u,v)
+// Walk into the perimeter, the two returns, both neck rails, the posts and
+// the rotating ride. Outside the deck even a missing rail must leave water.
+for(const s of [-1,1]){
+ place(x+6*s,z);walk(x,z,true)
+ place(x,z+6*s);walk(x,z+s*half,true)
+ place(x+6,z+6*s);walk(x+half,z+6*s,true)
+ place(f-5,z);walk(f-5,z+s*neck,true)
+ place(x+6,z+s*4.72);walk(x+4.72,z+s*4.72,true)
+ place(-123,z+s*4);walk(f-2,z+s*4,true)
+ assert(streetWet(f-5,z+s*(neck+.1))&&streetWet(x,z+s*(half+.1)))
+}
+place(x-6,z);walk(x-half,z,true)
+assert(streetWet(x-half-.1,z))
+// Original south piers, boardwalk and beach stay independently walkable.
+for(const a of [g.PIER,g.PIER2]){
+ assert.equal(surfaceY(a.x,a.z1),a.y)
+ assert(!streetWet(a.x,a.z1)&&streetWet(a.x,a.ez1+.5))
+}
+const mid=(g.BW.x0+g.BW.x1)/2
+assert.equal(surfaceY(mid,g.BW.z0+1),g.bwY(mid))
+assert(!streetWet(mid,g.BW.z0+1)&&!streetWet(g.capeX,g.capeZ))
+console.log('West pier approach, full circuit, barriers, shoreline and landmarks passed')

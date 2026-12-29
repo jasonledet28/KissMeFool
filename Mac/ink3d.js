@@ -4,13 +4,13 @@ const skateDesigns=(()=>{
  const original=['Crown','Blue wave','Pink web']
  const deckArt=typeof deckPrints==='undefined'?null:deckPrints
  const gripArt=typeof gripPrints==='undefined'?null:gripPrints
- const decks=original.concat(deckArt?.names||[]),grips=original.concat(gripArt?.names||[])
+ const decks=deckArt?.names||original,grips=original.concat(gripArt?.names||[])
  function paint(ctx,index,under){
   ctx.save()
   ctx.lineCap=ctx.lineJoin='round'
-  const prints=under?deckArt:gripArt
-  if(prints&&Number.isInteger(index)&&index>=3&&index<3+prints.names.length){
-   prints.paint(ctx,index-3)
+  const prints=under?deckArt:gripArt,offset=under?0:3
+  if(prints&&Number.isInteger(index)&&index>=offset&&index<offset+prints.names.length){
+   prints.paint(ctx,index-offset)
   }else originalPrint(ctx,index,under)
   ctx.restore()
  }
@@ -1517,7 +1517,7 @@ function streetModel3(T,id,opt={}){
     for(const under of [false,true]){
      ctx.save();ctx.translate(under?55:13,0)
      ctx.beginPath();ctx.rect(-16,0,32,100);ctx.clip()
-     skateDesigns.paint(ctx,under?opt.print:(opt.grip??opt.print),under)
+     skateDesigns.paint(ctx,under?(opt.print??0):(opt.grip??opt.print),under)
      ctx.restore()
     }
     ctx.fillStyle='#fff';ctx.fillRect(29,0,10,100)

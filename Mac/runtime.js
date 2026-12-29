@@ -481,6 +481,7 @@ window.runLab=async data=>{
  }
  const updateStreet=addStreetArt(data,texture)
  const updateDistrict=addDistrict(data,texture)
+ const updateHarbor=installWaterfront(THREE)
  const updateSoda=sodaStations(texture)
  // Keep the cart by the curb, off the crossing and out of the walking lane.
  if(!data.streetPreview){
@@ -894,7 +895,7 @@ window.runLab=async data=>{
   neighbors?.update()
 
   inkCenter.value.set(P.x,P.z)
-  updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed)
+  updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed);updateHarbor(dt,elapsed)
   elapsed+=dt
   for(const pose of perches)pose(elapsed)
   for(const {sparkle,x,z} of fountainGlints){

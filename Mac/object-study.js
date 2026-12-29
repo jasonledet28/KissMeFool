@@ -26,12 +26,14 @@ const priorNotes={
  ginkgo:'Keep gaps in the canopy and visible forks. Avoid straight highlight stripes.',
  pigeon:'Keep the smaller scale and check its feet at curb level.'
 }
-let reviews={schema:1,items:{},rules:startingRules}
+// The Mac document also holds cast, rig and appearance feedback. A blocked
+// or malformed browser cache must never discard it when voting in the shop.
+const validReviews=r=>r?.schema===1&&r.items&&typeof r.items==='object'&&!Array.isArray(r.items)&&typeof r.rules==='string'
+const reviewFile=window.scribbleReviews
+let reviews=validReviews(reviewFile)?reviewFile:{schema:1,items:{},rules:startingRules}
 try{
  const local=JSON.parse(localStorage.getItem(reviewKey)||'null')
- const file=window.scribbleReviews
- const stored=local?.updated&&local.updated>file?.updated?local:(file||local)
- if(stored?.schema===1&&stored.items&&typeof stored.rules==='string')reviews=stored
+ if(validReviews(local)&&(!validReviews(reviewFile)||local.updated>(reviewFile.updated||'')))reviews=local
 }catch{}
 const reviewStatus=id=>reviews.items[id]?.status||'new'
 const reviewOrder=['meter','bollard','phone','bus','traffic','pump','dolly','bag','barrier','weekly',

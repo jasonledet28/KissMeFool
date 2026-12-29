@@ -64,7 +64,7 @@
       if(o.m.userData.practice||!o.m.visible||previous<top||P.y>top||
          Math.hypot(P.x-p.x,P.z-p.z)>o.r+.085||Math.abs(p.y-o.r-surfaceY(p.x,p.z))>.08)continue
       if(o.settle)o.settle()
-      else{o.vx=o.vz=o.vy=o.y=0;p.y=(o.bounce?surfaceY(p.x,p.z)+.01:pitchY(p.x,p.z))+o.r}
+      else{o.vx=o.vz=o.vy=o.y=0;p.y=(o.bounce?surfaceY(p.x,p.z)+.01:pitchY(p.x,p.z,o.school))+o.r}
       Object.assign(footing,{ball:o,speed:0,stepAge:1,foot:1,direction:0,pending:0,lastInput:0,time:0,tilt:0,rate:.42,outsideSince:null,ignoreForward:inp.F})
       Object.assign(P,{x:p.x,z:p.z,y:p.y+o.r+BALL_R,vy:0,grounded:true,jumping:false})
       shoeWalk=0;wheelieMeter.hidden=false
@@ -105,7 +105,7 @@
       if(o.settle)o.settle()
       else{
         o.x=x;o.z=z
-        p.y=(o.bounce?surfaceY(x,z)+.01:pitchY(x,z))+o.r
+        p.y=(o.bounce?surfaceY(x,z)+.01:pitchY(x,z,o.school))+o.r
       }
       P.y=p.y+o.r+BALL_R
     }

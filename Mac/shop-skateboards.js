@@ -24,7 +24,26 @@ const boardShop=(()=>{
  apply.className='equipBoard'
  swatches.setAttribute('aria-label','Wheel color');tabs.setAttribute('aria-label','Edit skateboard')
  let active=false,face=0,draft,current,shown=[]
- const entries=[{name:'Decks',title:'Deck',items:decks,index:0},{name:'Grip tape',title:'Grip tape',items:grips,index:2}]
+ const entries=[{id:'deck',name:'Decks',title:'Deck',items:decks,index:0},{id:'grip',name:'Grip tape',title:'Grip tape',items:grips,index:2}]
+ const choices=[
+  ['like','I like','✓','Keep this design.'],
+  ['redo','Redo','↻','Improve the artwork while keeping this concept.'],
+  ['replace','Remove and replace','×','Replace this design with a different concept.']
+ ]
+ const filter=elem('select'),review=elem('div','boardReview'),subject=elem('strong'),decisions=elem('nav'),result=elem('span')
+ filter.setAttribute('aria-label','Filter designs by review')
+ for(const [value,label] of [['','All designs'],['new','Unreviewed'],['like','Liked'],['redo','Redo'],['replace','Replace']])filter.add(new Option(label,value))
+ filter.value=''
+ filter.onchange=()=>populate(true)
+ result.setAttribute('role','status')
+ const votes=choices.map(([value,label,,description])=>{
+  const el=button(label,()=>vote(value))
+  el.textContent=label;el.title=description
+  el.setAttribute('data-vote',value)
+  decisions.append(el)
+  return el
+ })
+ review.append(subject,decisions,result)
  const wheelsName=elem('b')
  swatches.append(wheelsName)
  const wheelButtons=wheels.map((name,i)=>{
@@ -40,9 +59,84 @@ const boardShop=(()=>{
   part.label.append(elem('small','',part.title.toUpperCase()),part.caption)
   tabs.append(part.tab);labels.append(part.label)
  }
- tools.append(tabs,search,count);catalog.append(tools,grid)
+ tools.append(tabs,search,filter,count);catalog.append(tools,review,grid)
  preview.append(elem('small','','GNARLY SKATES'),elem('h2','','Your board'),hero,labels,swatches,apply,status)
  search.oninput=()=>{entries[face].query=search.value;populate(false)}
+
+ // The shop in Scribble Animator writes through the editor. A standalone
+ // preview has its own private record, separate from the equipped ride.
+ const embedded=window.parent&&window.parent!==window,reviewKey='scribble.skateboard-reviews.v1'
+ let record={},ready=false,serial=0
+ function decision(part,i){
+  const item=record[part.id+':'+(i+1)]
+  return item?.name===part.items[i]?item.vote:''
+ }
+ function reviewPanel(){
+  const part=entries[face],i=draft[part.index],value=decision(part,i)
+  subject.textContent=part.title+' #'+(i+1)+' · '+part.items[i]
+  decisions.setAttribute('aria-label','Review '+subject.textContent)
+  votes.forEach((el,j)=>{
+   el.disabled=!ready
+   el.setAttribute('aria-pressed',value===choices[j][0])
+  })
+ }
+ function refreshReview(){
+  if(!filter.value){
+   for(const card of shown)mark(card)
+   reviewPanel()
+   return
+  }
+  const y=grid.scrollTop
+  populate(false);grid.scrollTop=y
+ }
+ function mark({i,el,badge}){
+  const part=entries[face],value=decision(part,i),choice=choices.find(row=>row[0]===value)
+  badge.hidden=!choice
+  badge.setAttribute('data-vote',value)
+  badge.textContent=choice?.[2]||''
+  el.title=choice?.[3]||''
+  el.setAttribute('aria-label',part.title+' '+(i+1)+' · '+part.items[i]+(choice?' · '+choice[1]:''))
+ }
+ function vote(choice){
+  if(!ready)return
+  const part=entries[face],i=draft[part.index],number=i+1,name=part.items[i]
+  const vote=decision(part,i)===choice?'':choice
+  const id=part.id+':'+number,next={...record}
+  if(vote)next[id]={name,vote}
+  else delete next[id]
+  if(embedded){
+   result.textContent='Saving…'
+   window.parent.postMessage({boardReview:'vote',face:part.id,number,name,vote,serial:++serial},'*')
+  }else{
+   try{localStorage.setItem(reviewKey,JSON.stringify(next));result.textContent='Saved in this browser.'}
+   catch{result.textContent='Couldn’t save this review.';return}
+  }
+  record=next;refreshReview()
+ }
+ if(embedded)window.addEventListener('message',event=>{
+  const msg=event.data
+  if(event.source!==window.parent||!msg?.boardReview)return
+  if(msg.boardReview==='loaded'){
+   record=msg.record;ready=true
+   result.textContent=''
+   if(active)refreshReview()
+  }else if(msg.serial===serial){
+   if(msg.boardReview==='invalid')result.textContent='Design changed. Reopen the shop before reviewing.'
+   if(msg.boardReview==='saved')result.textContent=msg.ok?'Saved in Object Reviews.json':msg.local?'Saved in app only. Check Object Reviews.json.':'Couldn’t save this review.'
+  }
+ })
+ function loadReviews(){
+  if(ready)return
+  if(embedded){
+   result.textContent='Loading reviews…'
+   window.parent.postMessage({boardReview:'load'},'*')
+   window.setTimeout?.(()=>{if(!ready)result.textContent='Reopen Scribble Animator to enable skateboard reviews.'},3500)
+  }else try{
+   const data=JSON.parse(localStorage.getItem(reviewKey)??'{}')
+   if(!data||typeof data!=='object'||Array.isArray(data))throw Error()
+   record=data;ready=true
+  }catch{result.textContent='Couldn’t load saved reviews.'}
+ }
 
  // Draw the same portrait artwork as the game, with grip bolts and the
  // underside's two trucks in their actual positions. Swatches show bare art.
@@ -91,6 +185,7 @@ const boardShop=(()=>{
   wheelsName.textContent=wheels[wheel]+' wheels'
   wheelButtons.forEach((el,j)=>el.setAttribute('aria-pressed',j===wheel))
   for(const {el,i} of shown)el.setAttribute('aria-pressed',i===draft[entries[face].index])
+  reviewPanel()
   apply.disabled=!!current&&draft.every((v,i)=>current[i]===v)
   apply.textContent=apply.disabled?'✓ Equipped':'Equip skateboard'
   apply.setAttribute('aria-label',apply.textContent)
@@ -107,12 +202,14 @@ const boardShop=(()=>{
  },{root:grid,rootMargin:'220px'})
  function populate(locate){
   observer?.disconnect()
-  const {items,index,title,query}=entries[face],needle=query.trim().toLowerCase().replace(/^#/,'')
+  const {items,index,query}=entries[face],needle=query.trim().toLowerCase().replace(/^#/,'')
   shown=[]
   let selected
   for(const [i,name] of items.entries()){
    if(needle&&!name.toLowerCase().includes(needle)&&String(i+1)!==needle)continue
-   const el=button(title+' '+(i+1)+' · '+name,()=>choose(index,i))
+   const value=decision(entries[face],i)
+   if(filter.value&&filter.value!==(value||'new'))continue
+   const el=button(name,()=>choose(index,i))
    const art=elem('canvas')
    art.width=124;art.height=416
    const render=()=>{
@@ -120,13 +217,16 @@ const boardShop=(()=>{
     g.scale(4,4);g.translate(15.5,1.5);draw(g,i,index===0)
    }
    if(observer){waiting.set(art,render);observer.observe(art)}else render()
-   el.append(elem('small','',String(i+1)),art,elem('strong','',name))
-   shown.push({el,i})
+   const badge=elem('span','reviewMark')
+   badge.setAttribute('aria-hidden','true')
+   el.append(elem('small','',String(i+1)),art,elem('strong','',name),badge)
+   const card={el,i,badge}
+   mark(card);shown.push(card)
    if(i===draft[index])selected=el
   }
   count.textContent=shown.length+' / '+items.length
   grid.replaceChildren(...shown.map(item=>item.el))
-  if(!shown.length)grid.append(elem('p','','No matches. Try a name or number.'))
+  if(!shown.length)grid.append(elem('p','','No matches. Try another filter or search.'))
   grid.scrollTop=locate&&selected?Math.max(0,selected.offsetTop-(grid.clientHeight-selected.offsetHeight)/2):0
   update()
  }
@@ -161,9 +261,9 @@ const boardShop=(()=>{
  })
  return {
   show(){
-   active=true;sync()
+   active=true;sync();loadReviews()
    section.classList.add('skateFitting');section.replaceChildren(preview,catalog)
-   footer.textContent='Mix any deck and grip tape. Equip your board to ride it in the game.'
+   footer.textContent='Click a review choice again to clear it. Only Equip skateboard changes your ride.'
    switchTo(face)
   },
   hide(){

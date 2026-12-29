@@ -571,6 +571,19 @@ const waterY=x=>-x*0.05-WATER_DROP;                                   // the sam
 const BEACH_X1=AVE[0]+18.2, BEACH_Z0=146.6, BEACH_XMIN=AVE[0]-64.2;
 const PARK_ZN=GZ0-RD_HALF_S-SWALK_W;   // the outer edge of Carroll Street's north sidewalk
 const WEST_FENCE_X=AVE[0]-RD_HALF_A-SWALK_W-8, WEST_WATER_X=WEST_FENCE_X-5;
+// A level landing above the high (west) edge of the sloping water.
+// The gangway rises continuously from the seam in the promenade.
+const WEST_PIER={z:-17.16,neck:2.09,half:7.5,run:10,x:WEST_FENCE_X-17.5};
+WEST_PIER.y=waterY(WEST_PIER.x-WEST_PIER.half)+.66;
+function onWestPier(x,z,inset=0){
+  const p=WEST_PIER,dz=Math.abs(z-p.z);
+  if(x>WEST_FENCE_X||x<p.x-p.half+inset)return false;
+  return dz<=p.neck-inset||(x<=p.x+p.half-inset&&dz<=p.half-inset);
+}
+function westPierY(x){
+  const p=WEST_PIER,start=H(WEST_FENCE_X,p.z)+SWALK_LIFT;
+  return start+(p.y-start)*Math.min(1,Math.max(0,(WEST_FENCE_X-x)/p.run));
+}
 // Two gently scalloped shores meet on a round headland west of the courts.
 const capeX=AVE[0]-39.2,capeZ=165,capeR=18.4;
 const capeHalf=x=>capeR*Math.sqrt(Math.max(0,1-((x-capeX)/(capeX-BEACH_XMIN))**2));
@@ -608,11 +621,11 @@ function sandY(x,z){
   const f=Math.max(0,Math.min(1,(z-BEACH_Z0)/4));
   return y+Math.max(0,bankY(x,z)-y)*(1-f*f*(3-2*f))*Math.min(1,x-WEST_WATER_X+1,(WEST_FENCE_X+.5-x)*2);
 }
-const inWater=(x,z)=>canalWater(x,z)|| (x<WEST_WATER_X? sandDepth(x,z)<0 : x<BEACH_X1?z>beachW(x):(z>SHORE_Z&&x<WATER_X1)||z>GROUND_Z1);
+const inWater=(x,z)=>canalWater(x,z)|| (x<WEST_WATER_X? !onWestPier(x,z)&&sandDepth(x,z)<0 : x<BEACH_X1?z>beachW(x):(z>SHORE_Z&&x<WATER_X1)||z>GROUND_Z1);
 const PIER={x:AVE[1],hw:2.5,z0:SHORE_Z-0.7,z1:196,ehw:5,ez1:203,y:0};
 PIER.y=H(PIER.x-PIER.hw,PIER.z0)+SWALK_LIFT;                                   // the deck is level, at the height of the land where it starts
-const onPier=(x,z)=>onBW(x,z)||onP2(x,z)||(z>=PIER.z0&&z<=PIER.z1&&Math.abs(x-PIER.x)<=PIER.hw)||(z>PIER.z1&&z<=PIER.ez1&&Math.abs(x-PIER.x)<=PIER.ehw);
-const pierWalk=(x,z)=>walkBW(x,z)||(z>=PIER.z0-1&&z<=PIER.z1+0.5&&Math.abs(x-PIER.x)<=PIER.hw-0.35)||(z>PIER.z1&&z<=PIER.ez1-0.35&&Math.abs(x-PIER.x)<=PIER.ehw-0.35);
+const onPier=(x,z)=>onWestPier(x,z)||onBW(x,z)||onP2(x,z)||(z>=PIER.z0&&z<=PIER.z1&&Math.abs(x-PIER.x)<=PIER.hw)||(z>PIER.z1&&z<=PIER.ez1&&Math.abs(x-PIER.x)<=PIER.ehw);
+const pierWalk=(x,z)=>onWestPier(x,z,.24)||walkBW(x,z)||(z>=PIER.z0-1&&z<=PIER.z1+0.5&&Math.abs(x-PIER.x)<=PIER.hw-0.35)||(z>PIER.z1&&z<=PIER.ez1-0.35&&Math.abs(x-PIER.x)<=PIER.ehw-0.35);
 globalThis.PIER=PIER;
 /* BOARDWALK (fix_boardwalk): along the shore from the 7th Ave walk to the pier; a second pier at the foot of 7th Ave */
 const BW={x0:AVE[0]-RD_HALF_A-SWALK_W,x1:PIER.x-PIER.hw,z0:SHORE_Z-0.7,z1:SHORE_Z+3.6};
@@ -637,7 +650,7 @@ function promenadeY(x,z){
 const onBW=(x,z)=>x>=BW.x0&&x<=BW.x1&&z>=BW.z0&&z<=BW.z1;
 const onP2=(x,z)=>(z>=PIER2.z0&&z<=PIER2.z1&&Math.abs(x-PIER2.x)<=PIER2.hw)||(z>PIER2.z1&&z<=PIER2.ez1&&Math.abs(x-PIER2.x)<=PIER2.ehw);
 const walkBW=(x,z)=>(x>=BW.x0&&x<=BW.x1+1&&z>=BW.z0-1&&z<=BW.z1-0.35)||(z>=PIER2.z0-0.5&&z<=PIER2.z1+0.5&&Math.abs(x-PIER2.x)<=PIER2.hw-0.35)||(z>PIER2.z1&&z<=PIER2.ez1-0.35&&Math.abs(x-PIER2.x)<=PIER2.ehw-0.35);
-const pierY=(x,z)=>onP2(x,z)?PIER2.y:onBW(x,z)?bwY(x):PIER.y;
+const pierY=(x,z)=>onWestPier(x,z)?westPierY(x):onP2(x,z)?PIER2.y:onBW(x,z)?bwY(x):PIER.y;
 globalThis.BW=BW;globalThis.PIER2=PIER2;
 // street-level ground, a wide sheet so the fog hides its edge
 const gGeo=new THREE.PlaneGeometry(WX1-WX0+60,380,200,200);
@@ -1020,6 +1033,7 @@ const EDGE_LOTS=[], EDGE_PLOTS=[], EDGE_STATS={row:0,shop:0,back:0};
 const EDGE_GRASS_D=8;   /* EDGE GRASS: the grass strip along the north and west edges, from the sidewalk out */
 // EDGE PLOTS: the west limit for the player at z: 2 units inside the sidewalk, or the back of an open plot when it stands in front of one
 function edgeWestMin(z){
+  if(Math.abs(z-WEST_PIER.z)<=WEST_PIER.half-.24)return WEST_PIER.x-WEST_PIER.half+.24;
   if(z>BEACH_Z0)return BEACH_XMIN;   // BEACH: the sand runs west past the end of the grid
   for(const p of EDGE_PLOTS)if(p.alongZ&&p.x0<WX0&&z>p.z0+0.3&&z<p.z1-0.3)return p.x0+0.6;
   if(z>PARK_ZN-EDGE_GRASS_D&&z<=BEACH_Z0)return WX0-EDGE_GRASS_D+0.6;   /* EDGE GRASS: the grass west of 7th Ave can be walked on */
@@ -1190,7 +1204,10 @@ const envFenceSpan=(key,ax,az,bx,bz)=>{
   const ux=(bx-ax)/L,uz=(bz-az)/L,w=L/n;
   for(let k=0;k<n;k++){
     const t=(k+.5)*w;
-    ironPanel({x:ax+ux*t,z:az+uz*t,ux,uz,w,h:height*unit});
+    // Retire just the three original panels at the gangway. Other panels
+    // keep their dimensions and saved fixture IDs, including on the returns.
+    const replaced=ax===WEST_FENCE_X&&bx===ax&&Math.abs(az+uz*t-WEST_PIER.z)<WEST_PIER.neck;
+    ironPanel({x:ax+ux*t,z:az+uz*t,ux,uz,w,h:height*unit,replaced});
   }
   ENV_STATS.fence[key]=(ENV_STATS.fence[key]||0)+n;
   return n;
@@ -1555,6 +1572,7 @@ function backstop(hx,hz){
 }
 // a soccer field on the lawn, long side north-south: chalk lines and two goals with nets
 const SOCCER_FIELD={cx:128.5, cz:-74, hl:15, hw:9};
+let footballSkin;
 // Follow the terrain with one transparent layer of dry chalk per field.
 // Keep the rolling surface and the painted pitch on the same grade.
 function pitchY(x,z,sideways=false){
@@ -1568,11 +1586,29 @@ function pitchChalk(cx,cz,halfWidth,halfLength,sideways=false){
   g.translate(canvas.width/2,canvas.height/2);g.scale(px,px);
   let seed=1847;
   const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
+  const radius=Math.min(2.8,halfWidth*.38);
+  const boxes=[[Math.min(5,halfWidth*.7),4.2],[Math.min(2.4,halfWidth*.42),1.6]];
+  if(sideways){
+    // The schoolyard is painted concrete. Leave a band of bare pavement
+    // outside the touchlines and the original park grass on the other pitch.
+    g.fillStyle='#406e64';
+    g.fillRect(-halfWidth-.24,-halfLength-.24,2*halfWidth+.48,2*halfLength+.48);
+    g.fillStyle='#79a484';
+    g.fillRect(-halfWidth,-halfLength,2*halfWidth,2*halfLength);
+    for(const end of [-1,1]){
+      boxes.forEach(([span,depth],i)=>{
+        g.fillStyle=i?'#497e70':'#64947b';
+        g.fillRect(-span,end*halfLength,2*span,-end*depth);
+      });
+    }
+    g.fillStyle='#497e70';
+    g.beginPath();g.arc(0,0,radius,0,TAU);g.fill();
+  }
   g.fillStyle=g.strokeStyle='#fff6da';g.lineCap='round';g.lineJoin='round';
   function chalk(fn,length){
     const n=Math.ceil(length*10);
     for(let pass=0;pass<3;pass++){
-      g.globalAlpha=[.19,.49,.36][pass];g.lineWidth=[.177,.119,.075][pass];g.beginPath();
+      g.globalAlpha=sideways?[.23,.77,.67][pass]:[.19,.49,.36][pass];g.lineWidth=[.177,.119,.075][pass];g.beginPath();
       for(let i=0;i<=n;i++){
         const [x,z]=fn(i/n);
         g.lineTo(x+(rand()-.5)*.038,z+(rand()-.5)*.038);
@@ -1586,22 +1622,22 @@ function pitchChalk(cx,cz,halfWidth,halfLength,sideways=false){
     }
   }
   const line=(x,z,X,Z)=>chalk(t=>[x+(X-x)*t,z+(Z-z)*t],Math.hypot(X-x,Z-z));
-  const radius=Math.min(2.8,halfWidth*.38);
   chalk(t=>[radius*Math.cos(t*TAU),radius*Math.sin(t*TAU)],radius*TAU);
   line(-halfWidth,0,halfWidth,0);
   for(const s of [-1,1]){
     const end=s*halfLength;
     line(s*halfWidth,-halfLength,s*halfWidth,halfLength);
     line(-halfWidth,end,halfWidth,end);
-    for(const [span,depth] of [[Math.min(5,halfWidth*.7),4.2],[Math.min(2.4,halfWidth*.42),1.6]]){
+    for(const [span,depth] of boxes){
       const inside=end-s*depth;
       line(-span,end,-span,inside);line(-span,inside,span,inside);line(span,inside,span,end);
     }
     for(const a of [-1,1])chalk(t=>[a*(halfWidth-.55*Math.cos(t*Math.PI/2)),end-s*.55*Math.sin(t*Math.PI/2)],.87);
   }
   g.globalAlpha=.82;g.beginPath();g.arc(0,0,.15,0,TAU);g.fill();
+  // Dry chalk breaks up on grass. Keep the painted schoolyard quiet.
   g.globalCompositeOperation='destination-out';
-  for(let i=0;i<w*d*28;i++){
+  for(let i=0;!sideways&&i<w*d*28;i++){
     g.globalAlpha=.2+rand()*.58;
     g.fillRect((rand()-.5)*w,(rand()-.5)*d,.018+rand()*.056,.02+rand()*.033);
   }
@@ -1615,6 +1651,7 @@ function pitchChalk(cx,cz,halfWidth,halfLength,sideways=false){
   }
   const marks=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
   marks.position.set(cx,0,cz);marks.name='Pitch chalk';marks.userData.seeFlat=true;scene.add(marks);
+  if(sideways)marks.renderOrder=-4; // Below shoe and ball shadows.
 }
 function soccerField(F){
   const {cx,cz,hl,hw}=F;
@@ -5644,6 +5681,13 @@ function bakeHud(){
     for(let z=p.z0+4;z<p.z1;z+=5)rect(p.x-3.5,z,7,1.3,'#e3af6d');
   }
   rect(BW.x0,BW.z0,BW.x1-BW.x0,5,'#b8784b');
+  {
+    const {x,z,half,neck,run}=WEST_PIER;
+    rect(x+half,z-neck,run+1,2*neck,'#b8784b');
+    rect(x-half,z-half,2*half,2*half,'#a86b45',1);
+    rect(x-5.5,z-5.5,11,11,'#3c635d',1);
+    dot(x,z,4.6,'#ffd47f');dot(x,z,3.3,'#ba5845');dot(x,z,1.4,paper);
+  }
   rect(WEST_FENCE_X,PARK_ZN-7,PARK_X0-WEST_FENCE_X,BW.z0-PARK_ZN+7,paper,4);
   g.beginPath();g.moveTo(AVE[2],GZ0);g.lineTo(bendX,GZ0);
   g.quadraticCurveTo(ARCH.x,GZ0,ARCH.x,bendZ);g.lineTo(ARCH.x,ARCH.z+plaza.mid);
@@ -7444,6 +7488,8 @@ const PIER_V={t:0};
      const z=cluster?BEACH_Z0-.48+r()*.65:chip?BEACH_Z0+1.9-1.6*u+(r()-.5)*1.8:RZ0+r()*(RZ1-RZ0);
      const s=cluster?.15+r()*.31:chip?.026+r()**3*.15:.75*(.3+r()**2)*(1.15-.5*u);
      S.set(s*(0.8+0.5*r()),s*(chip?.36:.45+.3*r()),s*(0.8+0.5*r()));E.set(r()*0.5,r()*6.28,r()*0.5);Q.setFromEuler(E);
+     // Leave the next random draw and every other rock in place.
+     if(Math.abs(z-WEST_PIER.z)<WEST_PIER.neck+1.35*s)S.setScalar(0);
      V.set(x,(z>=BEACH_Z0-.28?sandY(x,z):bankY(x,z))+S.y*(chip?.04:.28),z);M.compose(V,Q,S);rock.setMatrixAt(i,M);
      S.multiplyScalar(1.026);M.compose(V,Q,S);ink.setMatrixAt(i,M);
      C.setHex(tones[Math.floor(r()*tones.length)]);rock.setColorAt(i,C)}
@@ -9649,12 +9695,20 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
     frame(dt,MH){MH.hud('Airs landed: '+skS.count+' of 5 · jump toward the rail or ride a ramp');if(skS.count>=5)MH.missionDone('phys.skatepark','Skatepark: 5 airs landed!')},
     progressText(MH){return MH.load('done.phys.skatepark',false)?'cleared':'5 airs to land'}});
   // ================= SOCCER =================
-  const FX0=SCH_CX-13.5,FX1=SCH_CX+13.5,FZ0=SCH_Z1+1.5,FZ1=zOf('1st')-RD_HALF_S-SWALK_W-FACE-0.7,FZC=(FZ0+FZ1)/2,GW=1.5;
+  // Reserve the western end of the schoolyard for the coop and a walkable
+  // aisle behind the goal. Markings, nets and both modes share this rectangle.
+  const FX0=SCH_X0+7.45,FX1=SCH_CX+13.1,FZ0=SCH_Z1+1.5,FZ1=zOf('1st')-RD_HALF_S-SWALK_W-FACE-0.7,FZC=(FZ0+FZ1)/2,GW=1.5;
   for(const [x,dir] of [[FX0,1],[FX1,-1]])
     addPitchGoal(x,FZC,dir,GW);
   pitchChalk((FX0+FX1)/2,FZC,(FZ1-FZ0)/2,(FX1-FX0)/2,true);
   let soc=null;
   const matchRadius=.135,rollAxis=new THREE.Vector3();
+  const schoolBall=looseFootball((FX0+FX1)/2,FZC,matchRadius,{x0:FX0,x1:FX1,z0:FZ0,z1:FZ1},true);
+  function kickoff(){
+    const x=(FX0+FX1)/2;
+    Object.assign(schoolBall,{x,z:FZC,vx:0,vz:0});
+    schoolBall.m.position.set(x,pitchY(x,FZC,true)+matchRadius,FZC);
+  }
   const KIDS=[4,22];
   const kidMake=i=>{const m=charSprite(i,0);m.scale.setScalar(CHAR_SCALE);m.userData.seeFlat=true;scene.add(m);return {i,m,x:0,z:0,ph:i,cd:0,f:-1}};
   const kidDraw=(k,dt,moving)=>{
@@ -9664,11 +9718,16 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
   };
   const socReset=()=>{const S=soc;S.bx=(FX0+FX1)/2;S.bz=FZC;S.vx=0;S.vz=0;S.kids[0].x=S.bx+2.5;S.kids[0].z=FZC;S.kids[1].x=FX1-0.8;S.kids[1].z=FZC;S.pause=1.2};
   missionRegister({id:'sports.soccer',group:'Sports',title:'Soccer',desc:'Beat the neighbourhood kids: first to 3',objective:'Kick the ball into the goal behind the kids',
-    start(MH){tp((FX0+FX1)/2-2.5,FZC,-Math.PI/2);
-      const ball=soccerBall(matchRadius);scene.add(ball);
+    start(MH){
+      if(soc)return;
+      tp((FX0+FX1)/2-2.5,FZC,-Math.PI/2);
+      const ball=schoolBall.m;
+      ball.userData.practice=true;
+      kickoff();
       soc={ball,you:0,them:0,kids:KIDS.map(i=>kidMake(i)),pause:0,bx:0,bz:0,vx:0,vz:0,lx:P.x,lz:P.z};socReset();
       MH.toast('Score in the goal behind the kids (east). First to 3!')},
-    stop(MH){if(!soc)return;MH.remove(soc.ball);for(const k of soc.kids)MH.remove(k.m);soc=null},
+    stop(MH){if(!soc)return;for(const k of soc.kids)MH.remove(k.m);soc=null;
+      schoolBall.m.userData.practice=false;kickoff()},
     frame(dt,MH){if(!soc)return;const S=soc;
       const pv=Math.hypot(P.x-S.lx,P.z-S.lz)/Math.max(dt,1e-4);S.lx=P.x;S.lz=P.z;
       if(S.pause>0){S.pause-=dt;for(const k of S.kids)kidDraw(k,dt,false)}
@@ -9694,9 +9753,10 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
         if(S.bx<FX0){if(inMouth){S.them++;MH.toast('The kids score! '+S.you+' – '+S.them);socReset()}else{S.bx=FX0;S.vx=Math.abs(S.vx)*0.6}}
         if(S.bx>FX1){if(inMouth){S.you++;MH.toast('Goal! '+S.you+' – '+S.them);socReset()}else{S.bx=FX1;S.vx=-Math.abs(S.vx)*0.6}}
       }
+      // Rotate by displacement before friction. Ignore the reset after a goal.
+      const tx=S.bx-S.ball.position.x,tz=S.bz-S.ball.position.z,travel=Math.hypot(tx,tz);
+      if(S.pause<=0&&travel>1e-6)S.ball.rotateOnWorldAxis(rollAxis.set(tz,0,-tx).normalize(),travel/matchRadius);
       S.ball.position.set(S.bx,pitchY(S.bx,S.bz,true)+matchRadius,S.bz);
-      const speed=Math.hypot(S.vx,S.vz);
-      if(speed>1e-5)S.ball.rotateOnWorldAxis(rollAxis.set(S.vz,0,-S.vx).normalize(),speed*dt/matchRadius);
       MH.hud('You '+S.you+' – '+S.them+' Kids · first to 3 · shoot east');
       if(S.you>=3){MH.missionDone('sports.soccer','You beat the neighbourhood kids '+S.you+' – '+S.them+'!')}
       else if(S.them>=3){MH.toast('The kids win '+S.them+' – '+S.you+'. Rematch!');S.you=0;S.them=0;socReset()}},
@@ -9758,7 +9818,7 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
       progressText(MH){return MH.load('done.subway.explore',false)?'explored':'not yet'}});
 
   }
-  globalThis.M_PHYS={TR,MAR,get RAMPS(){return [...skatePlaza.parts].filter(r=>!r.group.userData.editHidden&&r.kind!=="bowl")},SK,FX0,FX1,FZ0,FZ1,FZC,get soc(){return soc},skS};
+  globalThis.M_PHYS={TR,MAR,get RAMPS(){return [...skatePlaza.parts].filter(r=>!r.group.userData.editHidden&&r.kind!=="bowl")},SK,FX0,FX1,FZ0,FZ1,FZC,schoolBall,get soc(){return soc},skS};
 })();
 // ==== MISSIONS: CLEANUP + SCAVENGER HUNT (fix_m_clean) ====
 (function(){
@@ -9909,7 +9969,6 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
 })();
 // Project a truncated icosahedron onto a sphere once, shared by both pitches.
 // Each old vertex becomes a black pentagon and each triangle a cream hexagon.
-let footballSkin;
 function soccerBall(radius){
   if(!footballSkin){
     const ico=new THREE.IcosahedronGeometry(1,0),pos=ico.attributes.position;
@@ -9953,7 +10012,12 @@ function soccerBall(radius){
   ball.rotation.set(.18,.4,-.14);ball.userData.seeFlat=true;
   return ball;
 }
-// ---- KICK BALLS (fix_parkfields): the court's basketball (his drawing) and a soccer ball on the park field roll when bumped ----
+function looseFootball(x,z,r,b,school=false){
+  const m=soccerBall(r);
+  m.position.set(x,pitchY(x,z,school)+r,z);scene.add(m);
+  return {m,x,z,vx:0,vz:0,r,hy:r,b,bounce:false,y:0,vy:0,school};
+}
+// ---- KICK BALLS: loose basketballs and footballs roll when bumped ----
 (function kickBalls(){
   const B=[];
   // Runtime attaches the shared library mesh after the district palette loads.
@@ -9962,9 +10026,8 @@ function soccerBall(radius){
    const r=.62*(20.7-1.89)*3.05*BBM/119,m=window[id]=new THREE.Group()
    m.userData.radius=r;m.position.set(x,parkY(x,z)+r+.01,z);scene.add(m)
    B.push({m,x,z,vx:0,vz:0,r,hy:r,b:{x0:x0-1,x1:BBX1+1,z0:cz-BBC.hw-1,z1:cz+BBC.hw+1},bounce:true,vy:0,y:0})}
-  {const r=.18,m=soccerBall(r),F=SOCCER_FIELD,x=F.cx,z=F.cz;
-   m.position.set(x,pitchY(x,z)+r,z);m.userData.seeFlat=true;scene.add(m);
-   B.push({m,x,z,vx:0,vz:0,r,hy:r,b:{x0:F.cx-F.hw-2,x1:F.cx+F.hw+2,z0:F.cz-F.hl-2.5,z1:F.cz+F.hl+2.5},bounce:false,y:0,vy:0})}
+  const F=SOCCER_FIELD;
+  B.push(looseFootball(F.cx,F.cz,.18,{x0:F.cx-F.hw-2,x1:F.cx+F.hw+2,z0:F.cz-F.hl-2.5,z1:F.cz+F.hl+2.5}),M_PHYS.schoolBall);
   let lx=P.x,lz=P.z;const ax=new THREE.Vector3(),q=new THREE.Quaternion();
   MH.onStep((dt)=>{
     if(INTERIOR.on){lx=P.x;lz=P.z;return}
@@ -9979,10 +10042,10 @@ function soccerBall(radius){
       if(o.x<o.b.x0){o.x=o.b.x0;o.vx=Math.abs(o.vx)*0.6}if(o.x>o.b.x1){o.x=o.b.x1;o.vx=-Math.abs(o.vx)*0.6}
       if(o.z<o.b.z0){o.z=o.b.z0;o.vz=Math.abs(o.vz)*0.6}if(o.z>o.b.z1){o.z=o.b.z1;o.vz=-Math.abs(o.vz)*0.6}
       if(o.bounce){o.vy-=9*dt;o.y+=o.vy*dt;if(o.y<0){o.y=0;o.vy=o.vy<-0.8?-o.vy*0.5:0}}
-      const gy=o.bounce?surfaceY(o.x,o.z)+.01:pitchY(o.x,o.z);
+      const gy=o.bounce?surfaceY(o.x,o.z)+.01:pitchY(o.x,o.z,o.school);
+      const tx=o.x-o.m.position.x,tz=o.z-o.m.position.z,dist=Math.hypot(tx,tz);
       o.m.position.set(o.x,gy+o.hy+(o.y||0),o.z);
-      const dist=Math.hypot(o.vx,o.vz)*dt;
-      if(dist>1e-5){ax.set(o.vz,0,-o.vx).normalize();q.setFromAxisAngle(ax,dist/o.r);o.m.quaternion.premultiply(q)}
+      if(dist>1e-6){ax.set(tz,0,-tx).normalize();q.setFromAxisAngle(ax,dist/o.r);o.m.quaternion.premultiply(q)}
     }
   });
   globalThis.KICK_BALLS=B;
@@ -10125,6 +10188,7 @@ function streetWet(x,z,wade=false){
         // The pale outer water band extends from .90 to .985 of the pond radius.
         if((wade?dogPond.wet(x,z,.90,0):dogPond.wet(x,z))||canalWater(x,z))return true;
         if(pierWalk(x,z))return false;
+        if(x<WEST_FENCE_X&&Math.abs(z-WEST_PIER.z)<=WEST_PIER.half)return true;
         if(x>=BW.x0&&x<=BW.x1&&z>BW.z1-.35)return true;
         if(x<WEST_WATER_X)return sandDepth(x,z)<.38;
         if(x<BEACH_X1)return z>beachW(x)-.38;

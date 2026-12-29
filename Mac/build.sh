@@ -29,7 +29,7 @@ cp Mac/character-creator.{css,js} Mac/creator-model.js Mac/human-fittings.js "$r
 node Mac/check-library-fit.cjs
 node Mac/check-parts-save.cjs
 node Mac/check-placement.cjs
-cp Mac/street-art.js Mac/ink3d.js Mac/rider-previews.js Mac/residents.js Mac/ink-library.js Mac/part-vectors.js Mac/part-art.js Mac/study-art.js "$res/Mac/"
+cp Mac/street-art.js Mac/deck-prints.js Mac/ink3d.js Mac/rider-previews.js Mac/residents.js Mac/ink-library.js Mac/part-vectors.js Mac/part-art.js Mac/study-art.js "$res/Mac/"
 clang -fobjc-arc -O2 -mmacosx-version-min=13.0 -framework Cocoa -framework WebKit -framework AVFoundation Mac/Studio.m -o "$app/Contents/MacOS/ScribbleAnimator"
 sed 's@src="Mac/Game/three.min.js"@src="three.min.js"@g' Animation-Lab.html > "$res/Animation-Lab.html"
 cp "Character Parts.html" Mac/bridge.js Mac/Animator.icns "$res/"
@@ -59,6 +59,7 @@ node Mac/check-ride-charge.cjs "$res/Park.html"
 node Mac/check-arcade.cjs "$res/Park.html"
 node Mac/check-game-tools.cjs "$res/runtime.js"
 node Mac/check-tree-distance.cjs "$res/Park.html"
+node Mac/check-west-pier.cjs "$res/Park.html"
 node Mac/check-agents.cjs "$res"
 node Mac/check-live-motion.cjs "$res"
 ditto Mac/Original-Likes "$res/Original-Likes"

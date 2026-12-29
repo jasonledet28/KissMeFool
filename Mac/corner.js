@@ -130,20 +130,48 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
    map:tex(streetKit.doc(streetKit.antiques(c,true),354,166,3)),side:T.DoubleSide}))
   side.position.set(6,h-83,-177);side.scale.y=-1;side.rotation.y=-Math.PI/2
   wall.add(side)
-  // The cornice and columns turn the corner above two clear, walkable edges.
-  box(109,ground+2,28,282,8,61,'#784741',.65)
-  box(-10,ground+2,-177,44,8,354,'#784741',.65)
+  // Turn each trim course around the same outside corner. The warm
+  // underside sits above the painted signs, including the side return.
+  const canopy=ground-10,bronze='#563e35',brass='#e2b065',soffit='#bd8156'
+  function cornice(y,height,lip,color){
+   const left=-37-lip,right=253+lip,front=64+lip,back=-354-lip
+   box((left+right)/2,canopy+y,front/2,right-left,height,front,color,0)
+   box((left+9)/2,canopy+y,back/2,9-left,height,-back,color,0)
+  }
+  cornice(-4,2.5,2,steel)
+  cornice(-2.15,1.3,1,brass)
+  cornice(1,5.1,0,'#793836')
+  cornice(4,1.6,-1,bronze)
+  // Soffit boards, beams, and a slim brass line along the fascia.
+  box(108,canopy+5,29,278,1,57,soffit,0)
+  box(-11,canopy+5,-175,40,1,350,soffit,0)
+  for(let z=12;z<57;z+=11)box(108,canopy+5.55,z,278,.18,.85,bronze,0)
+  for(let x=-21;x<9;x+=10)box(x,canopy+5.55,-175,.85,.18,350,bronze,0)
+  box(108,canopy+5.6,54,281,2.8,6,steel,.3)
+  box(-28,canopy+5.6,-146,6,2.8,406,steel,.3)
+  box(108,canopy+2.1,64,289,1.15,.3,brass,0)
+  box(-37,canopy+2.1,-145,.3,1.15,418,brass,0)
   for(const {x,z,kind} of streetKit.antiqueDisplays){
    if(kind==='column'){
-    rod([x,ground+5,z],[x,h+10,z],2.9,steel,.55)
-    box(x,h-9,z,8,24,8,steel,.5);box(x,ground+9,z,9,10,9,oak,.55)
+    rod([x,canopy+6,z],[x,h+10,z],2.9,steel,.55)
+    box(x,h,z,8,42,8,steel,.5)
+    box(x,canopy+8,z,13,4,13,bronze,.4)
+    box(x,canopy+11,z,10,2,10,brass,.32)
+    for(const y of [canopy+14,h-22])rod([x,y,z],[x,y+2,z],4,brass,.3)
+    // Braces follow the outside beam, keeping the entrance and signs clear.
+    function brace(dx,dz){
+     rod([x,canopy+31,z],[x+dx*23,canopy+7,z+dz*23],1.65,steel,.32)
+     rod([x+dx*6,canopy+17,z+dz*6],[x+dx*6,canopy+7,z+dz*6],1,brass)
+    }
+    if(z>0)brace(x<0?1:-1,0)
+    if(x<0)brace(0,z<0?1:-1)
     continue
    }
    // Orient the side street pieces along their own wall.
    const side=x<0
    const v=(a,b,c)=>side?[x-c,h-b,z+a]:[x+a,h-b,z+c]
    const plank=(a,b,c,w,t,d,paint)=>box(...v(a,b,c),side?d:w,t,side?w:d,paint,.62)
-   const leg=(a,c,top)=>rod(v(a,top,c),v(a,-8,c),1.65,oak,.55)
+   const leg=(a,c,top)=>rod(v(a,top,c),v(a,side?-20:-8,c),1.65,oak,.55)
    const suitcase=(y,w,color)=>{
     plank(0,y,0,w,15,32,color)
     for(const dx of [-1,1])plank(dx*w*.3,y,0,2,16,33,gold)
@@ -169,6 +197,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
     plank(0,54,-16,34,10,4,z===-116?blue:cream)
     for(let j=-1;j<=1;j++)plank(j*10,55,-13,4,4,2,wine)
    }else{
+    if(side)plank(0,-10,0,61,18,27,bronze)
     suitcase(6,67,'#774638');suitcase(22,62,wine);suitcase(38,56,blue)
    }
   }

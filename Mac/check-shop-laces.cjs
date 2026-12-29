@@ -55,12 +55,12 @@ class Element {
 }
 
 const storage=new Map()
-function shop(blocked=false){
+function shop(blocked=false,windowOverrides={}){
  const dom=new Map(),queue=new Map()
  let id=0
  const el=k=>{if(!dom.has(k))dom.set(k,new Element(k));return dom.get(k)}
  const scope={
-  window:{addEventListener:noop},matchMedia:()=>({matches:true}),THREE:require('./Game/three.min.js'),
+  window:{addEventListener:noop,...windowOverrides},matchMedia:()=>({matches:true}),THREE:require('./Game/three.min.js'),
   Option:class{constructor(text,value){this.text=text;this.value=value}},
   document:{addEventListener:noop,querySelector:el,getElementById:el,createElement:t=>new Element(t),
    querySelectorAll:s=>s==='.categories button'?tabs.map(([id])=>el(id)):[]},
