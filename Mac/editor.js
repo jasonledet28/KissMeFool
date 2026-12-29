@@ -298,7 +298,8 @@ let testing=false
 const gameToolsKey='scribble.game-tools.v1'
 function packLiveRig(part){
  const views=viewsFor(part),art={},custom={},settings={}
- const original=templates[part==='Graffiti Kid · Cast revision'?'Graffiti Kid · Ink':part]
+ const motionSource=window.creatorMotionFor(part)
+ const original=templates[motionSource||(part==='Graffiti Kid · Cast revision'?'Graffiti Kid · Ink':part)]
  const classic=part==='Mountain · Ink'||part==='Ghost · Ink'
  // The joint solver compares the saved legs with the original registration,
  // including when every instance of that drawing has been swapped.
@@ -319,7 +320,7 @@ function packLiveRig(part){
   const c={part,act}
   settings[act]={...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)]}
  }
- return {views,original,stock:art,custom,settings}
+ return {views,original,motionSource,stock:art,custom,settings}
 }
 // Both the neighborhood and the disposable group preview resolve the same
 // current Parts project. Leave earlier edits on the artist's Ink rig intact.
@@ -408,7 +409,7 @@ async function playtest(mode,point,focus,readerPreview){
      if(target.core)a.motion=config(a)
      continue
     }
-    if(courtClip(clip)||(templates[id]||id==='Graffiti Kid · Cast revision')&&castClip(clip)){
+    if(courtClip(clip)||creatorClip(clip)&&rigActions.includes(a.act)||(templates[id]||id==='Graffiti Kid · Cast revision')&&castClip(clip)){
      a.part=id
      data.liveRigs??={}
      data.liveRigs[id]??=packLiveRig(id)

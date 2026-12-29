@@ -1,0 +1,78 @@
+#launchCreator {background:#cbe9da;color:#174c39;border-color:#97c4b1}
+#humanCreator {width:min(1450px,97vw);height:min(960px,96vh);max-width:none;max-height:none;overflow:hidden;margin:auto;border:1px solid #c8c3b6;border-radius:20px;padding:0;background:#f7f3e8;color:#232b25;box-shadow:0 24px 84px #18211945;font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#humanCreator::backdrop {background:#162d25a6}
+#humanCreator[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#humanCreator [hidden] {display:none!important}
+#humanCreator :is(button,input,select) {font:inherit;border-radius:10px;min-width:0;max-width:100%;border:1px solid #d3cfc3;background:#fffefa;color:inherit;padding:8px 11px}
+#humanCreator button {font-weight:600;cursor:pointer}
+#humanCreator button:hover:not(:disabled) {border-color:#468671}
+#humanCreator :focus-visible {outline:3px solid #207b66;outline-offset:1px}
+#humanCreator button[aria-pressed=true] {box-shadow:inset 0 0 0 1px #206d54;border-color:#206d54;background:#d9eee2}
+#humanCreator button:disabled,#humanCreator input:disabled {opacity:.42;cursor:default}
+#humanCreator strong {font:800 24px Georgia,serif;letter-spacing:-.6px}
+#humanCreator :is(.hc-row,.hc-bar,.hc-bottom) {display:flex;align-items:center;gap:8px}
+#humanCreator .hc-spacer {flex:1}
+#humanCreator .hc-bar {padding:14px 18px;background:#fffef9;border-bottom:1px solid #d5d1c3;flex-wrap:wrap}
+#humanCreator #hc-title {margin-right:10px;font-style:italic}
+#humanCreator #hc-person,#humanCreator #hc-name {width:clamp(110px,15vw,240px)}
+#humanCreator #hc-name:read-only {display:none}
+#humanCreator #hc-save {background:#21654f;color:white;border-color:#15523f}
+#humanCreator .hc-panes {display:grid;grid-template-columns:clamp(160px,16vw,217px) minmax(0,1fr) clamp(288px,28vw,385px);min-height:0}
+#humanCreator :is(.hc-parts,.hc-detail) {overflow:auto;min-height:0;background:#fffef9}
+#humanCreator .hc-parts {padding:0 10px 12px;border-right:1px solid #d5d1c3}
+#humanCreator .hc-kicker {font-size:11px;color:#59665d;font-weight:760;letter-spacing:1.55px;text-transform:uppercase;margin:18px 8px 10px}
+#humanCreator .hc-parts button {width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:5px 8px;margin:2px 0;background:transparent;border-color:transparent}
+#humanCreator .hc-parts button[aria-pressed=true] {background:#d9eee2;border-color:#206d54}
+#humanCreator .hc-parts small {display:block;font-size:12px;font-weight:450;color:#626b65;margin-top:1px}
+#humanCreator .hc-icon {display:grid;place-items:center;width:44px;height:44px;flex:none;font-size:20px;color:#8a897f;background:#f7f3e9;border-radius:8px}
+#humanCreator .hc-icon img {max-width:86%;max-height:86%;width:100%;height:100%;min-height:0;object-fit:contain}
+#humanCreator .hc-icon:is(.hc-eyes,.hc-nose,.hc-earrings,.hc-ears,.hc-mouth) img {max-width:62%;max-height:55%}
+#humanCreator .hc-detail {padding:16px;border-left:1px solid #d5d1c3}
+#humanCreator #hc-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#humanCreator #hc-options:empty {display:none}
+#humanCreator #hc-options button {display:grid;justify-items:center;gap:4px;padding:5px 1px;font-size:12px}
+#humanCreator #hc-options .hc-icon {background:transparent;height:45px;width:66px}
+#humanCreator #hc-sides:empty {display:none}
+#humanCreator :is(#hc-sides,#hc-scope){margin:12px 0 4px;gap:4px}
+#humanCreator :is(#hc-sides,#hc-scope) button {flex:1;padding:7px 1px;font-size:13px}
+#humanCreator #hc-fields {margin-top:12px;border-top:1px solid #dedbd2;padding-top:6px}
+#humanCreator .hc-field {display:grid;grid-template-columns:76px 1fr 63px 14px;gap:6px;align-items:center;margin:10px 0;font-size:13px}
+#humanCreator input[type=number] {width:100%;font-variant-numeric:tabular-nums;padding:6px 3px 6px 6px;text-align:right;border-radius:7px}
+#humanCreator input[type=range] {width:100%;display:block;padding:0;margin:0;accent-color:#20694f;cursor:pointer}
+#humanCreator #hc-hint {color:#63695e;font-size:13px;line-height:1.45;margin-top:16px}
+#humanCreator .hc-stage {min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(130px,1fr) auto auto;gap:12px;padding:14px;overflow:auto}
+#humanCreator .hc-tools {font-size:13px}
+#humanCreator #hc-dir {font:700 20px Georgia,serif}
+#humanCreator #hc-screen {display:flex;min-height:0;background:radial-gradient(#dfdccc .8px,transparent 1px) 0 0 / 18px 18px,#fcfbf3;border:1px solid #d5d1c3;border-radius:18px;overflow:hidden}
+#humanCreator #hc-screen>div {flex:1;min-height:0;min-width:0;position:relative}
+#humanCreator #hc-before {border-right:1px solid #d5d1c3}
+#humanCreator #hc-screen span {position:absolute;top:9px;left:10px;font-size:12px;color:#466353;font-weight:650;background:#fffef3cc;padding:2px 6px;border-radius:4px}
+#humanCreator canvas {position:static;display:block;width:100%;height:100%;pointer-events:none}
+#humanCreator #hc-angles {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#humanCreator #hc-angles button {font-size:12px;padding:4px 0 6px;white-space:nowrap}
+#humanCreator #hc-angles button[aria-pressed=true],#humanCreator #hc-play {background:#ffe499;box-shadow:none;border-color:#aa8223}
+#humanCreator #hc-angles canvas {height:clamp(43px,7.5vh,78px);margin-bottom:4px}
+#humanCreator .hc-transport {padding:10px 12px;border-radius:13px;background:#ece8db}
+#humanCreator #hc-scrub {margin-top:8px}
+#humanCreator #hc-frame {font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;white-space:nowrap}
+#humanCreator #hc-play {min-width:83px}
+#humanCreator .hc-bottom {border-top:1px solid #d5d1c3;color:#466353;padding:8px 17px;font-size:13px}
+#humanCreator .hc-error {color:#98341d}
+#humanCreator #hc-discard {padding:5px 9px;white-space:nowrap}
+@media(max-width:940px){
+ #humanCreator .hc-panes {grid-template-columns:82px minmax(0,1fr) 264px}
+ #humanCreator .hc-parts button {display:grid;justify-items:center;font-size:12px;gap:2px}
+ #humanCreator .hc-parts small,#humanCreator .hc-kicker {display:none}
+ #humanCreator .hc-detail,#humanCreator .hc-stage {padding:9px}
+ #humanCreator .hc-field {grid-template-columns:65px 1fr 58px 13px;gap:4px}
+ #humanCreator #hc-angles button {font-size:10px}
+ #humanCreator .hc-bar {gap:5px;padding:8px}
+ #humanCreator #hc-title {font-size:19px}
+}
+@media(max-height:740px){
+ #humanCreator .hc-stage {gap:7px;padding:9px}
+ #humanCreator .hc-field {margin:6px 0}
+ #humanCreator .hc-parts button {padding:3px}
+ #humanCreator #hc-options .hc-icon {height:34px}
+ #humanCreator .hc-detail {padding:10px}
+}

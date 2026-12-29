@@ -2,6 +2,18 @@
 
 **The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
 
+## Character Creator
+
+Choose **Characters → Character Creator** or use **Character Creator** in Parts. Choose **＋ New human** for a new person. The starting rig takes its eight views from the saved Bea rig when available. Its joints use Bea’s movement. The starting look adds curls, round glasses and a striped shirt. No stock rig changes when you create someone.
+
+1. Choose a feature and select artwork. Use **Head close-up** to fit hair, hats, glasses, eyes, mouths, noses, ears and earrings. **Outfit** swaps clothing on the same body.
+2. Use the six sliders or type exact values. **All views** applies a common fit to every visible instance. **This view** adds an offset or a scale factor for the selected direction. For example, 110% across views and 90% in profile gives 99% in profile. The drawing choice itself applies across views. The pair controls let you move either side independently. Only the visible eye appears in profile.
+3. **Compare** plays the starting and edited looks at the same frame. Switch between Stand, Idle, Walk, Run, Wave, Talk and Hop. Use both profiles and the back to check occlusion. Preview speed is temporary. Large offsets can move a drawing off the head. Use **Reset fit** for the selected part and scope.
+4. **Create character** saves a named rig under **Characters → Custom** and opens it in Parts. Until then the Creator keeps a local draft. To continue an existing character, choose it in the Creator dropdown and use **Save changes**. Duplicate it first in Parts to make a separate version. Use Parts for pose-specific changes, layer order, pivots and individual artwork. The Creator preserves unrelated manual changes when applying new fits.
+5. In **Animate**, review transitions and feet. Placed custom characters use their saved rig in a fresh Playtest. Creating a character leaves existing story roles and the scripted intro alone.
+
+For regression coverage run `node Mac/check-human-fittings.cjs` and `node Mac/check-human-motion.cjs` in the checkout. Verify a saved look after reopening, including an independent eye, a single-view fit, and a switched hat in front Wave.
+
 ## Rig Review in Scribble Animator
 
 Open **Rig Review** in the sidebar or choose a character under **Characters → Rig Review**. Playback reads the saved Character Parts project, including local artwork and pose-specific layer order. **Edit in Parts** opens the selected pose and direction. Finish the edit there, then return to Rig Review to see the saved change. The review itself leaves the rig untouched.

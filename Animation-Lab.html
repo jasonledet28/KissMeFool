@@ -712,7 +712,8 @@ let presets={},rates=[8,12,24],names=['Contact','Down','Pass','Up','Contact','Do
 const saucerClip=c=>c.part==='Alien · Ink'&&rigClips.includes(c.act)
 const lineupGroups={Court:['Jo','Pip','Nico','Ace'],Neighbors:['Sal','Bea','Kit']}
 const lineupParts=Object.values(lineupGroups).flat().map(n=>n+' · Ink')
-const courtClip=c=>lineupParts.includes(c.part)&&['Idle','Walk','Run','Talk','Wave'].includes(c.act)
+const creatorClip=c=>!!window.creatorMotionFor?.(c.part)
+const courtClip=c=>(lineupParts.includes(c.part)||creatorClip(c))&&['Idle','Walk','Run','Talk','Wave'].includes(c.act)
 const castClip=c=>(c.part?.endsWith(' · Ink')||c.part==='Graffiti Kid · Cast revision')&&!lineupParts.includes(c.part)&&
  !['Mountain · Ink','Ghost · Ink','Alien · Ink'].includes(c.part)&&
  ['Idle','Walk','Run','Wave','Talk','Float','Hop'].includes(c.act)
@@ -731,7 +732,7 @@ try{
 function bank(){
  return motions[C.act]??={base:{},players:{}}
 }
-function factory(c=C){return {...defaults,fps:c.act==='Run'||saucerClip(c)||courtClip(c)||castClip(c)?24:8}}
+function factory(c=C){return {...defaults,fps:c.act==='Run'||saucerClip(c)||courtClip(c)||castClip(c)||creatorClip(c)?24:8}}
 function common(){return {...factory(),...bank().base}}
 function custom(who=motionId()){
  const players=bank().players

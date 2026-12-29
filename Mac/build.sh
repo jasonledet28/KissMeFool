@@ -20,6 +20,12 @@ node Mac/check-classic-motion.cjs
 node Mac/check-ufo-motion.cjs
 node Mac/check-court-motion.cjs
 node Mac/check-neighbor-motion.cjs
+node --check Mac/character-creator.js
+node --check Mac/creator-model.js
+node --check Mac/human-fittings.js
+node Mac/check-human-fittings.cjs
+node Mac/check-human-motion.cjs
+cp Mac/character-creator.{css,js} Mac/creator-model.js Mac/human-fittings.js "$res/Mac/"
 node Mac/check-library-fit.cjs
 node Mac/check-parts-save.cjs
 node Mac/check-placement.cjs

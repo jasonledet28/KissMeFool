@@ -51,6 +51,7 @@ window.selectInk=(index,character)=>{
  const select=document.getElementById('cast')
  const name=character||['Mountain','Ghost','Cap Bird','Basketball Mouse','TV','Curly Boy','Cap Boy','Flower Cloud Girl','House Head','Planet Head'][index]+' · Ink'
  if(!select.options.length){pending=setTimeout(()=>window.selectInk(index,character),100);return}
+ if(name==='creator:human'){window.openHumanCreator();return}
  if(name.startsWith('rig:{')){
   const context=JSON.parse(name.slice(4))
   if(Object.hasOwn(S.cast,context.name)){

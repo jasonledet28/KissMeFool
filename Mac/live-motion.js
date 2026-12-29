@@ -1,7 +1,7 @@
 // These actors share the Parts solver, including pose-specific artwork,
 // pivots and draw order. Keep each instance's clock separate from the art.
 function liveActor(part,bundle){
- const {views,stock,custom,settings}=bundle,templates={[part]:bundle.original}
+ const {views,stock,custom,settings}=bundle,templates={[bundle.motionSource||part]:bundle.original}
  if(part==='Graffiti Kid · Cast revision')templates['Graffiti Kid · Ink']=bundle.original
  const project={custom},rigAsset=(p,k)=>p.custom[k]||stock[k]
  // Use the startup solver for the two original performances. Classic

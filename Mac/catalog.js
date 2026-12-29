@@ -46,7 +46,7 @@ function browseCatalog(){
   return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
- (people?btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
+ (people?btn('Character Creator','catalog-creator','primary')+btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
 function castPortrait(row){
  return isPeople()&&row.meta?.castId&&isOriginal(row.id)
@@ -93,6 +93,7 @@ function showItem(row){
 }
 function catalogAction(op,id){
  const state=browsing()
+ if(op==='catalog-creator'){send({view:'Character Parts.html',character:'creator:human',index:-1});return}
  if(op==='catalog-lineup')return showCourtLineup()
  if(op==='catalog-neighbors')return showCourtLineup('Neighbors')
  if(op==='catalog-group'){state.group=id;state.q='';draw();return}
@@ -251,6 +252,7 @@ function animationTarget(id){
  const core=!layered&&meta?.resident==null
  return {id,actions:rigActionsFor(id),family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
+window.creatorMotionFor=id=>id&&!Object.hasOwn(templates,id)?creatorMotionSource(viewsFor(id)?.front):undefined
 window.animationTarget=animationTarget
 window.rigModeContext=()=>C.part?{name:C.part,view:viewKeys[C.dir],pose:rest?setupPose||'Rest':C.act}:null
 function openAnimation(id,context=library.editing?.[id]){

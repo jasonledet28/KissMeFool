@@ -67,6 +67,12 @@ function rigActionsFor(name){
 function poseForRig(name,pose){
  return pose==='Float'&&!rigActionsFor(name).includes(pose)?'Walk':pose
 }
+// Only the Creator's human body opts in. No name matching, so a renamed
+// copy keeps its performance and unrelated custom rigs keep their own.
+function creatorMotionSource(ls){
+ const source=ls?.find(l=>l.id==='body')?.motionSource
+ return source==='Bea · Ink'?source:undefined
+}
 // Change the center of rotation without moving the artwork. The alternate
 // crop already contains the gesture, including the new elbow and wrist.
 function usesBaseArt(l){
@@ -1349,6 +1355,10 @@ function originalFace(c,base,mats){
  }
 }
 function matrixList(time,motion={},view=layers(),project){
+// Resolve the stock registration locally. Callers still use the custom ID
+// for the character's artwork, pose edits, playback settings and exports.
+const inherited=time!=null&&!Object.hasOwn(templates,motion.part)&&creatorMotionSource(view)
+if(inherited)motion={...motion,part:inherited}
 if(motion.part==='Graffiti Kid · Cast revision')motion={...motion,part:'Graffiti Kid · Ink',castRevision:true}
 if(time!=null&&courtPlayer(motion.part)>=0&&['Walk','Run','Idle','Talk','Wave'].includes($('motion').value)){
  const court=courtMotion(view,time,$('motion').value,motion,project,courtPlayer(motion.part))
@@ -1377,7 +1387,7 @@ case 'foot':r=walk?-sw*.72:0;break
 case 'arm':case 'wing':r=wave&&beat>0?118+22*s:walk?-sw*.7:beat*4*s;break
 case 'tail':r=Math.sin(phase-.6)*14;break
 case 'head':r=wave?6*s:mode==='Talk'?4*Math.sin(phase*2):3*Math.sin(phase-.2);break
-case 'accessory':r=Math.sin(phase-.65)*4;break
+case 'accessory':if(!inherited||!/^head$|^ear_/.test(a.parent))r=Math.sin(phase-.65)*4;break
 case 'body':r=tilt*s*(walk?3:1.5);break
 }}
 m=m.translate(a.x,a.y+y*amp).rotate(a.r+r*amp).scale(a.scale).translate(-a.x,-a.y)
@@ -1918,14 +1928,24 @@ function joinActions(from,to,progress,project){
  }
  // Interpolate at each layer's attachment, taking the short way round. Matrix
  // coefficient lerps make sleeves shrink in the middle of a large rotation.
- for(const l of to.ls){
+ // Blend fitted details in the head's coordinate system. Otherwise the
+ // hat and earrings take a shortcut while the head rotates during a cut.
+ const head=creatorMotionSource(to.ls)&&before.has('head')&&after.get('head')
+ const anchor=(frame,l)=>frame.mats.get(l).translate(l.x,l.y)
+ for(const l of head?[head,...to.ls.filter(l=>l!==head)]:to.ls){
   const old=before.get(l.id),b=to.mats.get(l)
   if(!old||old.parent!==l.parent){m.set(l,b);continue}
-  const a=from.mats.get(old).translate(old.x,old.y),z=b.translate(l.x,l.y)
+  let a=anchor(from,old),z=anchor(to,l)
+  const attached=head&&/^head$|^ear_/.test(l.parent)
+  if(attached){
+   a=anchor(from,before.get('head')).inverse().multiply(a)
+   z=anchor(to,head).inverse().multiply(z)
+  }
   const rotation=q=>Math.atan2(q.b,q.a),sx=q=>Math.hypot(q.a,q.b)
   const sy=q=>(q.a*q.d-q.b*q.c)/sx(q)
   const start=rotation(a),d=rotation(z)-start
-  m.set(l,new DOMMatrix().translate(mix(a.e,z.e),mix(a.f,z.f))
+  const base=attached?m.get(head).translate(head.x,head.y):new DOMMatrix()
+  m.set(l,base.translate(mix(a.e,z.e),mix(a.f,z.f))
    .rotate((start+w*Math.atan2(Math.sin(d),Math.cos(d)))*180/Math.PI)
    .scale(mix(sx(a),sx(z)),mix(sy(a),sy(z))).translate(-l.x,-l.y))
  }
@@ -3020,7 +3040,7 @@ function updateOverrideControls(){
  $('scope').style.color=base?'#96441e':'#176450'
 }
 function refresh(){stop();syncPoseMenus();syncTrace()
- if((templates[designKey()]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
+ if((creatorMotionSource(layers())||templates[designKey()]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
  updateOverrideControls()
  $('guideFace').hidden=!templates[designKey()]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[designKey()]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
@@ -3134,4 +3154,8 @@ function init(){
  sourceForCast();refresh();$('lib').scrollTop=0}
 </script><script src="Mac/part-art.js"></script><script>
 try{let req=indexedDB.open('ScribbleParts1',1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onerror=init;req.onsuccess=()=>{db=req.result;let r=db.transaction('data').objectStore('data').get('last');r.onerror=()=>{db=null;init();msg('Could not read saved rigs. Local saving disabled.')};r.onsuccess=()=>{if(r.result)S=r.result;init()}}}catch{init()}
-</script></html>
+</script>
+<link rel="stylesheet" href="Mac/character-creator.css">
+<script src="Mac/human-fittings.js"></script>
+<script src="Mac/creator-model.js"></script>
+<script src="Mac/character-creator.js"></script></html>
