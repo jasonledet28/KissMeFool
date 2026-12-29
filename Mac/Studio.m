@@ -1,6 +1,7 @@
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 #import <AVFoundation/AVFoundation.h>
+#import "Team.h"
 @interface Studio : NSObject <NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandler,WKNavigationDelegate,AVAudioPlayerDelegate>
 @end
 @implementation Studio {
@@ -440,6 +441,17 @@
  if(message.webView==game&&d[@"street"]){[self streetCommand:d];return;}
  if(message.webView==game&&[d[@"sharedArt"] isEqual:@"Fences/Iron"]){[self artAction:@"Fences/Iron"];return;}
  if(message.webView==lab&&[d[@"sharedArt"] isKindOfClass:NSString.class]){[self artAction:d[@"sharedArt"]];return;}
+ if(d[@"teamStatus"]&&message.webView==lab){
+  NSURL *workspace=NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
+  NSURL *manifest=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"team.json"];
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
+   NSDictionary *status=TeamStatus(workspace,TeamRecord(manifest));
+   dispatch_async(dispatch_get_main_queue(),^{
+    [self->lab callAsyncJavaScript:@"window.teamStatus?.(updates)" arguments:@{@"updates":status} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+   });
+  });
+  return;
+ }
  if(d[@"castRound"]&&message.webView==lab){[self handleCastRound:d];return;}
  if(d[@"reviews"]&&message.webView==lab){
   NSDictionary *review=d[@"reviews"];

@@ -1,0 +1,26 @@
+{
+  "build": "2.18.619",
+  "date": "2026-12-29T12:59:00-05:00",
+  "finding": "Playtest now carries the shorts style into both profiles. In automated checks, Parts and Playtest matched on 1,728 Creator frames and 10,752 lineup frames from a copy of the saved rigs.",
+  "next": "Reopen a custom outfit in the standalone app and watch the shorts, hat and visible eye in both profiles during Walk and Talk.",
+  "read": {
+    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
+    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
+    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
+    "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
+    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
+    "Laces/docs/RIG_SPEC.md": "b4b6346ebd51e08a402867ab897a8e9ab9f43a1d66e619f66fb73361b8d92146",
+    "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
+    "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
+    "Laces/Mac/Shared-Art/README.md": "a72a7b84c69edcdc600eb39f27bb2f530cf9214f243ee2ae0fafb83c6a7c2498",
+    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
+    "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3",
+    "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8"
+  },
+  "watch": {
+    "Laces/Character Parts.html": "e26b146e0a2312ca1d3532804e271d4558263a3ada5b29b7b7fa5248eecdda94",
+    "Laces/Mac/editor.js": "82febf91916b12a1e66985f4e84f3e70dfccfb585b8b868a0e626c71b8f2c2d4",
+    "Laces/Mac/human-fittings.js": "77a9100a83d3b83bfab5bd57afb6a5254aa6e53cd4b994f32cbc242eb994adaa",
+    "Laces/Mac/live-motion.js": "4dae33953cf0dd04234f6d758bbd0da7deffe4e119435fbcfa875d81217e7b17"
+  }
+}

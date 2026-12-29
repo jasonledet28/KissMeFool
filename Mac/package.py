@@ -120,5 +120,10 @@ editor=('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/G
 if editor.index('const dialogueBook=') > editor.index('upgradeTreehouseWelcome(project)'):
     raise ValueError('Load dialogue defaults before upgrading saved treehouse scenes')
 editor=editor.replace('/*RIG_REVIEW*/',Path('Mac/rig-review.js').read_text())
+import team
+directory=team.snapshot()
+(out/'team.json').write_text(json.dumps({p['name']:json.loads((team.RECORDS/(p['name']+'.json')).read_text()) for p in directory}))
+editor=editor.replace('/*TEAM*/',Path('Mac/agents.js').read_text().replace('null/*TEAM_DATA*/',json.dumps(directory)))
+shutil.copyfile('Mac/agents.css',out/'agents.css')
 (out/'editor.js').write_text(editor)
 shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')

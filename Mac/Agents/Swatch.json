@@ -1,0 +1,20 @@
+{
+  "build": "2.18.617",
+  "date": "2026-12-29T12:51:32-05:00",
+  "finding": "In 2.18.617, the editor and game include the same Prospect artwork. The right poster and marquee share the title A Pigeon on the Roof. The left poster remains Graffitied and Confused.",
+  "next": "Compare both posters at shoe height and from across the street. Check that the titles still match the marquee as the camera pulls back.",
+  "read": {
+    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
+    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
+    "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
+    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
+    "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3",
+    "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
+    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90"
+  },
+  "watch": {
+    "Laces/Mac/street-art.js": "867210576fa89d14f366b0c1e37ba7b0cc2ad3301fea7d0b42e01f37d8c05575",
+    "Laces/Mac/world.js": "68370c74545c2194306981d7dd1428162035a4cf2d53486a2ca0d457b53b2b1b",
+    "Laces/Mac/shared-art.js": "6a169fb2efd901f819b08569e3f77d788188651546796a6f4d583f763eeb0d28"
+  }
+}

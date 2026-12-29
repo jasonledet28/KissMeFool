@@ -1,0 +1,25 @@
+{
+  "build": "2.18.617",
+  "date": "2026-12-29T12:51:33-05:00",
+  "finding": "Character Creator uses Bea’s movement in all eight views. Even characters without a mailbag inherit her idle gesture of reaching for the satchel.",
+  "next": "Compare three idle loops in the striped shirt and mailbag outfits to see whether the hand gesture reads naturally in both.",
+  "read": {
+    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
+    "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
+    "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
+    "Laces/docs/ANIMATION_LIST.md": "cec0ccb61427422595a9576dac78a1ae0002b25d558d66fe428c7c5a336e3746",
+    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
+    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
+    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
+    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
+    "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
+    "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3"
+  },
+  "watch": {
+    "Laces/Animation-Lab.html": "206ecf96e8eeb862d71c413881ba8ae690f48a11e1602e656164857f5003d149",
+    "Laces/Character Parts.html": "e26b146e0a2312ca1d3532804e271d4558263a3ada5b29b7b7fa5248eecdda94",
+    "Laces/Mac/live-motion.js": "4dae33953cf0dd04234f6d758bbd0da7deffe4e119435fbcfa875d81217e7b17",
+    "Laces/Mac/rig-review.js": "2362504e200469a448288cd65b3435200baf2d114f8895933f3f59970ea1a4fd",
+    "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
+  }
+}

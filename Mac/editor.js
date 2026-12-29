@@ -2,7 +2,7 @@ const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><section></section>'
+root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="agents.css"><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
 const send=body=>window.webkit.messageHandlers.studio.postMessage(body)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -146,6 +146,7 @@ function home(){
 /*DESIGN*/
 /*SOUND_EDITOR*/
 /*RIG_REVIEW*/
+/*TEAM*/
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
  const choices=a.part?rigActionsFor(a.part):inkActions
@@ -169,6 +170,7 @@ function story(a){
  <p>Enabled when you choose a recipient. Progress resets each time you play.</p>`}</div><div class="card stack"><h3>Characters</h3>${project.actors.map(p=>btn(p.name,'pick:'+p.id,p===a?'active':'')).join('')}${btn('+ Add','Characters')}</div></div>`
 }
 function draw(){
+ teamPanel.leave()
  rigReview.leave()
  soundStudio.stop()
  dialogueStudio.stop()
@@ -180,6 +182,11 @@ function draw(){
  const shop=page==='Accessories Shop'
  area.classList.toggle('rig-page',page==='Rig Review')
  area.classList.toggle('reviewing',shop||page==='Cast Review')
+ if(page==='Agents'){
+  area.classList.remove('editing')
+  teamPanel.open()
+  return
+ }
  if(page==='Rig Review'){
   area.classList.remove('editing')
   rigReview.open()
@@ -581,7 +588,7 @@ window.labPage=(name,placed=false)=>{
  if(name==='Playtest')return showPlaytest()
  clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
  const animate=page==='Animation Lab'
- if(animate)rigReview.leave()
+ if(animate){rigReview.leave();teamPanel.leave()}
  else window.animationClock.leave()
  window.markerLab.invalidate()
  host.hidden=animate;document.querySelectorAll('body>header,body>main,body>footer').forEach(el=>el.hidden=!animate)
