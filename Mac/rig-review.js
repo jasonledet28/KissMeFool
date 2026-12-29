@@ -210,13 +210,13 @@ const rigReview=(()=>{
  function step(delta){
   chooseCharacter(subset[(subset.indexOf(row)+delta+subset.length)%subset.length])
  }
- function configFor(pose,index){
-  const part=currentPart(),who=castIndex[row.part].who??2
+ function configFor(pose,index,subject=row,part=currentPart(subject)){
+  const who=castIndex[subject.part].who??2
   const cfg={part,who,dir:index,act:pose}
   const bank=motions[pose],individual=bank?.players
   const prior=part===cast[who]+' · Ink'?individual?.[who]:null
   const c={...factory(cfg),...bank?.base,...(individual?.[motionId(cfg)]||prior),...cfg}
-  if(pose!=='Rest')Object.assign(c,previews[keyFor(row,pose,index)])
+  if(pose!=='Rest')Object.assign(c,previews[keyFor(subject,pose,index)])
   const seconds=pose==='Rest'?1:clipSeconds(c)
   return {c,seconds,frames:pose==='Rest'?1:Math.max(1,Math.round(seconds*c.fps))}
  }
@@ -234,6 +234,23 @@ const rigReview=(()=>{
   }
   await Promise.all(pending)
   return images
+ }
+ // Share the live Stand renderer with Characters. Loading a portrait must not
+ // switch the selected review, change its version picker or write preferences.
+ const portraits=new Map()
+ async function frontStand(part){
+  const subject=rows.find(r=>r.part===part||part===revision&&r.id==='artist')
+  if(!subject)throw Error('Unknown rig')
+  const {c}=configFor('Rest',0,subject,part)
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=480
+  const images=await decode(part)
+  window.characterPose(c,null,false,true,null,{ctx:canvas.getContext('2d'),images})
+  return canvas.toDataURL()
+ }
+ function portrait(part){
+  if(!portraits.has(part))portraits.set(part,frontStand(part))
+  return portraits.get(part)
  }
  function frameAtPhase(u,n){return Math.floor(u*n+1e-6)%n}
  function updateTuning(){
@@ -805,7 +822,7 @@ const rigReview=(()=>{
   window.removeEventListener('paste',paste)
   tiles=[];artwork=null;solo=null
  }
- return {open,leave,reference,select,refresh(){
+ return {open,leave,reference,select,portrait,clearPortraits:()=>portraits.clear(),refresh(){
   artwork=null
   if(active){syncReview();refresh()}
  },get busy(){return saving||attaching.size>0||submitting}}

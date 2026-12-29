@@ -153,5 +153,18 @@ third.show('revised');assert.equal(third.count.textContent,'2 / 200')
 third.grid.children[1].click();third.like.click();flush()
 assert.equal(disk.skateboardReview.record['deck:24'].edition,3)
 assert.equal(disk.skateboardReview.record['deck:7'].name,'Goldfish Taxi')
+// A new subject and a new drawing of an old subject must both appear exactly once.
+Object.assign(lab.reviews.skateboardReview.record,{
+ 'deck:7':{name:kit.decks[6],vote:'like',edition:3},
+ 'deck:52':{name:'City Key',vote:'replace',edition:3},
+ 'deck:23':{name:'Hot Sauce',vote:'redo',edition:3}
+})
+const fourth=host()
+fourth.show('revised');assert.equal(fourth.count.textContent,'2 / 200')
+fourth.grid.children[1].click();fourth.like.click();flush()
+assert.equal(fourth.count.textContent,'1 / 200')
+assert.equal(disk.skateboardReview.record['deck:52'].edition,4)
+assert.equal(disk.skateboardReview.record['deck:52'].name,'Crosswalk')
+assert.equal(disk.skateboardReview.record['deck:23'].edition,3)
 console.log('Skateboard reviews • Like, Redo, Replace, clear, filters, separate faces, native bridge, fallback and preservation passed.')
 console.log('Accessories • 200 decks, 100 grips, 4 wheel colors, search, old saves, equip, restore, other rides and save failures passed.')

@@ -213,7 +213,7 @@ const STORY=(()=>{
   // Shop actions share the same wallet. Inspecting a lace is free. Recheck
   // ownership at checkout so even a double click only spends coins once.
   function showRack(id,socks=false){
-    const title=socks?'Sock Hole':'Designer laces';
+    const title=socks?'Sock Hole':inside('sole')?'Strings-O-Matic':'Designer laces';
     const stock=socks?{
       styles:sockCatalog.styles,collections:sockCatalog.collections,
       equipped:()=>WARDROBE.socks,owned:key=>key==='none'||WARDROBE.ownedSocks.includes(key),
@@ -300,44 +300,13 @@ const STORY=(()=>{
     const initial=buttons.find(([s])=>s===selected)[1];
     initial.scrollIntoView({block:'nearest',inline:'nearest'})
   }
-  function showSocks(){
-    present('socks','Sole-o-Matic');
-    const balance=header('Sole-o-Matic');
-    const list=el('div','soleSocks'),rows=[];
-    content.append(list);
-    const owned=id=>id==='none'||WARDROBE.ownedSocks.includes(id);
-    function update(){
-      balance();
-      for(const [id,b,price] of rows){
-        const wearing=WARDROBE.socks===id;
-        b.textContent=wearing?'Wearing':owned(id)?'Wear':'$'+price;
-        b.disabled=wearing||(!owned(id)&&price>P2.coins);
-      }
-    }
-    for(const [id,{name,price=0}] of sockCatalog.stock){
-      const row=el('div','solePair'),b=el('button');
-      b.dataset.sock=id;
-      b.setAttribute('aria-label',name);
-      row.append(id==='none'?el('span'):sockKit.preview(id),el('span','',name),b);
-      b.onclick=()=>{
-        if(active!=='socks'||WARDROBE.socks===id)return;
-        if(!owned(id)){
-          if(P2.coins<price)return;
-          P2.addCoins(-price);WARDROBE.addSocks(id);globalThis.gameSound?.hit('coin')
-        }
-        WARDROBE.equipSocks(id);update()
-      };
-      rows.push([id,b,price]);list.append(row)
-    }
-    update()
-  }
   const prompt=el('button','solePrompt');
   prompt.hidden=true;document.body.append(prompt);
   for(const name of ['pointerdown','pointerup','click'])prompt.addEventListener(name,e=>e.stopPropagation());
   function nearest(R){
     const x=P.x-INTERIOR.O.x,z=P.z-INTERIOR.O.z;
     const distance=m=>Math.hypot(x-m.position.x,z-m.position.z);
-    const a=distance(R.rack),b=distance(R.socks);
+    const a=distance(R.rack),b=R.socks?distance(R.socks):Infinity;
     if(a<=2.1&&a<b)return 'rack';
     if(b<=1.7)return 'socks'
   }
@@ -346,7 +315,7 @@ const STORY=(()=>{
     if(!available()||!openForShopping())return;
     const which=nearest(INTERIOR.room);
     if(which==='rack')showRack();
-    if(which==='socks')inside('socksShop')?showRack(null,true):showSocks()
+    if(which==='socks')showRack(null,true)
   };
   function onTag(ray,e,tag){
     if(ray.intersectObject(tag,false).length)return true;
@@ -371,15 +340,7 @@ const STORY=(()=>{
       showRack(hit.id,hit.socks);return true
     }
     const hit=R.rack.visible&&ray.intersectObject(R.rack,false)[0];
-    if(hit){
-      // Same paper stock coordinates as roomArt.sole. A tap on a card
-      // selects the matching pair. Tapping the header opens the whole rack.
-      const x=338*hit.uv.x,y=264*(1-hit.uv.y);
-      const i=Math.round((x-68)/101),j=Math.floor((y-66)/95);
-      const index=i>=0&&i<3&&j>=0&&j<2?i+j*3:-1;
-      showRack(laces.styles[index]?.id);return true
-    }
-    if(R.socks.visible&&ray.intersectObject(R.socks,false).length){showSocks();return true}
+    if(hit&&!R.laceBlocked(ray,hit)){showRack(R.laceAt(hit.uv));return true}
     return false
   });
 

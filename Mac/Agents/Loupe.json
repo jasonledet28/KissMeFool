@@ -1,21 +1,21 @@
 {
-  "build": "2.18.636",
-  "date": "2026-12-29T16:08:33-05:00",
-  "finding": "The installed shop predates board reviews. In source tests I rendered 200 designs and reopened separate deck and grip decisions. A simulated blocked local store exposed a risk of overwriting other review data.",
-  "next": "Retest damaged and blocked storage against the existing review file in memory, then check a narrow native shop window and reopen both decisions.",
+  "build": "2.18.639",
+  "date": "2026-12-29T17:56:13-05:00",
+  "finding": "In source tests against the 2.18.639 votes, all 170 liked decks and 100 grips kept their artwork. All 30 revised decks flipped correctly. Simulated blocked or damaged storage preserved the other reviews. I also checked both schoolyard lanes, all 20 landings and the U.S. map in isolated scenes.",
+  "next": "Check the Revised filter and flips in a narrow native window. Walk from the P.S. 112 gate to the map and jump on each lane with live lighting.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "17e8e5f35c9c1a86a786c2788e5815fa2d24b838049fce714ee9b66a1255f95b",
+    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
+    "FEEDBACK_LOG.md": "e536aa012a5ff94531f0e24a6dcfc95835700aad4b1eb71235bdb498377ea78f",
     "Laces/SKATEBOARD.md": "2e8d3ebca01199cae4a2914d8e4420fae04cc8ed8d1ee553254bfe5f0333afd0",
     "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "e5d4550bf4864e05c2fe42839eff2fc1437503fbd412c4b3eba19feee5b54c18",
-    "Laces/Mac/editor.js": "de69200b40e402dfd1519fc33e4dc050639e492e361310b2c1c4fc3142010a15",
+    "Laces/Mac/runtime.js": "6f673eea681f3fe38b476ec25bcd16d2ceafffe00debbb31d210b20ccc81a28a",
+    "Laces/Mac/editor.js": "e890b26eedc2a62691a8c4a942ffe30594b6a1662e35b694e85a9cf9f087f77a",
     "Laces/Character Parts.html": "e2ac6dccbb92b79aea0ef88c4898f69b778ac9a9032f67f347345cbcb3d58e30",
-    "Laces/Mac/build.sh": "537815e0abb5fcfcd528068ad1aa7cbbbe0bf58c505d66e2da56c4068d89ae3c"
+    "Laces/Mac/build.sh": "6099dacaf7aaaf438c8d949835578627133220d941546896f2ffa6f58eea470e"
   }
 }

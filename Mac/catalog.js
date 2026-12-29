@@ -3,14 +3,19 @@ const catalogState={people:{group:'All',q:'',id:'Mountain · Ink'},objects:{grou
 const peopleGroups=['Quirky characters','People','Bird characters','Mice','Custom']
 const objectGroups=['Fences','Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
 function characterItems(){
+ const {artist,broccoli}=neighborhoodCast()
  return castChoices(library).map(id=>{
-  const meta=castIndex[id],name=meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id
+  const archived=id==='Graffiti Kid · Ink'&&artist!==id
+  const reviewed=id===artist||id===broccoli
+  const meta=castIndex[id===artist?'Graffiti Kid · Ink':id]
+  const name=archived?'Graffiti Kid · Original rig':id===artist?'Graffiti Kid':
+   meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id
   let group=4
-  if(meta){
+  if(meta&&!archived){
    // Duck uses the character skeleton but belongs in the bird browser.
    group=meta.resident===12?2:({characters:0,people:1,birds:2,mice:3})[meta.family]
   }
-  return {id,name,group:peopleGroups[group],meta}
+  return {id,name,group:peopleGroups[group],meta,reviewed}
  }).sort((a,b)=>a.name.localeCompare(b.name))
 }
 function characterSpec({id,name,meta}){
@@ -49,9 +54,10 @@ function browseCatalog(){
  (people?btn('Character Creator','catalog-creator','primary')+btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
 function castPortrait(row){
- return isPeople()&&row.meta?.castId&&isOriginal(row.id)
+ return isPeople()&&!row.reviewed&&row.meta?.castId&&isOriginal(row.id)
 }
 function catalogArt(row){
+ if(isPeople()&&row.reviewed)return '<img data-catalog data-reviewed data-art="'+esc(row.id)+'" alt="">'
  if(castPortrait(row))return '<img src="Cast/'+esc(row.meta.castId)+'-thumb.png" alt="" loading="lazy">'
  if(isPeople())return '<img data-catalog data-art="'+esc(row.id)+'" alt="" class="'+(['Mice','Bird characters'].includes(row.group)?'smallcast':'')+'">'
  if(row.id==='escape')return '<img alt="" src="data:image/png;base64,'+modelViews.escape[street.tone]+'">'
@@ -83,11 +89,11 @@ function bindCatalog(){
 }
 function showItem(row){
  const {id,name,group}=row,detail=get('shelfDetail'),people=isPeople()
- let actions=people?btn('Parts','catalog-parts:'+id)+btn('Animate','catalog-animate:'+id,'primary')+(row.meta?.castId||id==='Graffiti Kid · Cast revision'?btn('Rig Review','catalog-rig:'+id):''):
+ let actions=people?btn('Parts','catalog-parts:'+id)+btn('Animate','catalog-animate:'+id,'primary')+(row.meta?.castId?btn('Rig Review','catalog-rig:'+id):''):
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
- const sub=people?Object.keys(library.cast[id]).length+' views'+(castPortrait(row)?' · Cast Review portrait':''):subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
+ const sub=people?Object.keys(library.cast[id]).length+' views'+(row.reviewed?' · Rig Review · Stand':castPortrait(row)?' · Cast Review portrait':''):subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
  detail.innerHTML='<div class=kicker>'+group+'</div><div class=shelfHero>'+catalogArt(row)+'</div><h2>'+esc(name)+'</h2><small>'+sub+'</small><div class=stack>'+actions+'</div>'
  detail.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
 }
@@ -246,11 +252,15 @@ function showCourtLineup(groupName='Court',resume){
 // Preserve the original ten motion keys. All other characters get an independent
 // name-based key even when they share a skeleton.
 function animationTarget(id){
- const meta=castIndex[id]
+ const revision=id==='Graffiti Kid · Cast revision'
+ const meta=castIndex[revision?'Graffiti Kid · Ink':id]
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
  const layered=!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
- return {id,actions:rigActionsFor(id),family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label:meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id,who:meta?.who??2,resident:meta?.resident,layered,core}
+ const archived=id==='Graffiti Kid · Ink'&&library.cast['Graffiti Kid · Cast revision']
+ const label=archived?'Graffiti Kid · Original rig':revision?'Graffiti Kid':
+  meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id
+ return {id,actions:rigActionsFor(id),family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label,who:meta?.who??2,resident:meta?.resident,layered,core}
 }
 window.creatorMotionFor=id=>id&&!Object.hasOwn(templates,id)?creatorMotionSource(viewsFor(id)?.front):undefined
 window.animationTarget=animationTarget

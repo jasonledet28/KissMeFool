@@ -1,20 +1,23 @@
 {
-  "build": "2.18.636",
-  "date": "2026-12-29T16:04:42-05:00",
-  "finding": "The carousel horses rise in alternating groups through eight lifts per turn. On the school pitch, the ball rolls about 1.8% less than it travels at 60 fps.",
-  "next": "Check ball rotation against distance travelled at 30 and 60 fps, especially when the ball rebounds.",
+  "build": "2.18.639",
+  "date": "2026-12-29T18:01:44-05:00",
+  "finding": "Graffiti Kid’s Cast revision and Broccoli now match Rig Review’s front Stand in Characters. Parts and Rig Review produced matching draws across 96 full loops from a saved project copy.",
+  "next": "Reopen the standalone app and check the saved Talk and Wave views from Characters, including Graffiti Kid’s original rig under Custom.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
     "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
+    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
+    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
+    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "17e8e5f35c9c1a86a786c2788e5815fa2d24b838049fce714ee9b66a1255f95b"
+    "FEEDBACK_LOG.md": "afd90473869f5c4f85e019461ee7d3d5eccc9a7bf2227f06de4a8dc7e656d51a"
   },
   "watch": {
-    "Laces/Animation-Lab.html": "206ecf96e8eeb862d71c413881ba8ae690f48a11e1602e656164857f5003d149",
+    "Laces/Animation-Lab.html": "2fd531a769088b5bede418871a72056326980f9166d4a7d5b7c7c07b06f619e0",
     "Laces/Character Parts.html": "e2ac6dccbb92b79aea0ef88c4898f69b778ac9a9032f67f347345cbcb3d58e30",
     "Laces/Mac/live-motion.js": "aed0027ba43a4af5bad8462e2e3de59310edf787217b442bdf31be45cf617f0c",
-    "Laces/Mac/rig-review.js": "0ab00cf5fdf4d39c06434904bc2f603e2bd16fbe6f3678785f87e60116975022",
+    "Laces/Mac/rig-review.js": "a5828394483c6af02625f90f729faf611d199a5c9c3ca1a2953f7e283e911970",
     "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
   }
 }

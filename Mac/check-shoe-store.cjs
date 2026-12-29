@@ -62,15 +62,12 @@ class Element {
 function game(save={}){
  const body=new Element(),button=name=>body.find(e=>e.className.split(' ').includes(name))
  const document={body,createElement:()=>new Element(),getElementById:()=>new Element(),querySelector:()=>null}
- // Use real ray hits on the box and both display planes. Simulate the room
- // transition without a renderer so tests can run during the app build.
- const home={box:new THREE.Group(),bed:[0,0]},sole={group:new THREE.Group()}
- const plane=(w,h,x,y,z)=>{
+ // Use the actual retail fixtures for ray tests, including the card layout.
+ const home={box:new THREE.Group(),bed:[0,0]},sole={w:6.6,d:6.7,h:3.5,group:new THREE.Group(),blocks:[]}
+ const plane=(w,h,t,pos,rotY=0,rotX=0)=>{
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h))
-  mesh.position.set(x,y,z);sole.group.add(mesh);return mesh
+  mesh.position.set(...pos);mesh.rotation.set(rotX,rotY,0);sole.group.add(mesh);return mesh
  }
- sole.rack=plane(3.38,2.64,-.95,1.35,-2.76)
- sole.socks=plane(1.8,2.46,1.84,1.25,-2.62)
  const INTERIOR={O:new THREE.Vector3(),on:true,roomKey:'treehouse',room:home,rooms:{treehouse:home,sole}}
  const DAY={started:true,day:1,WR:{on:false}},P={x:0,y:.015,z:1.38,yaw:0,grounded:true}
  const P2={coinsOn:true,coins:0,beginRoaming:noop,stage:'roam',decorate:noop,addCoins:n=>P2.coins+=n}
@@ -113,9 +110,12 @@ function game(save={}){
  scope.window=scope
  scope.sockCatalog={stock:Object.entries(scope.sockKit.designs)}
  vm.runInNewContext(code,scope)
- function tap(target,offset=0){
+ const buildRoom=vm.runInNewContext('({'+section('interiors.js','sole(R,{plane,tex}){','\n },')+'}).sole',
+  {THREE,roomPart:()=>new THREE.Group(),DESIGNER_LACES:{styles:scope.DESIGNER_LACES.styles,windowTexture:noop}})
+ buildRoom(sole,{plane,tex:noop})
+ function tap(target,offset=0,dx=0,dy=0){
   const at=target.getWorldPosition(new THREE.Vector3())
-  cam.position.copy(at);cam.position.z+=18;cam.updateMatrixWorld()
+  cam.position.copy(at);cam.position.x+=dx;cam.position.y+=dy;cam.position.z+=18;cam.updateMatrixWorld()
   const ray=new THREE.Raycaster()
   ray.setFromCamera(new THREE.Vector2(offset/240,0),cam)
   if(offset)assert.equal(ray.intersectObject(target,false).length,0,'Exercise the padded hit area')
@@ -223,8 +223,10 @@ assert.equal(game({story:{ch:1,step:'flash'}}).S.step,'open','Recover legacy mid
 Object.assign(P,{x:sole.rack.position.x,z:-1.5})
 run()
 assert(!button('solePrompt').hidden)
-assert(tap(sole.rack))
+assert.equal(button('solePrompt').textContent,'Try on laces')
+assert(tap(sole.rack,0,0,1))
 assert.equal(panel.dataset.type,'rack')
+assert.equal(panel.attrs['aria-label'],'Strings-O-Matic')
 const select=id=>body.find(e=>e.dataset.lace===id).click(),buy=()=>button('soleBuy').click()
 assert.equal(new Set(laces.styles.map(s=>s.id)).size,laces.styles.length)
 assert.deepEqual(Array.from(laces.styles.slice(0,6),s=>s.id),['picnic','voltage','daisy','slices','crosswalk','orbit'])
@@ -272,16 +274,19 @@ assert(body.find(e=>e.dataset.lace===last).inView,'Bring equipped pair into view
 assert.equal(game(save).laces.equipped(),last)
 select(id);buy();assert.equal(P2.coins,0);assert.equal(laces.equipped(),id)
 close()
-Object.assign(P,{x:sole.socks.position.x,z:-1.5});run()
-assert(tap(sole.socks))
-assert.equal(panel.dataset.type,'socks')
-const socks=id=>body.find(e=>e.dataset.sock===id).click()
-socks('stripes');assert.equal(WARDROBE.socks,'none')
-P2.addCoins(3);close();run();button('solePrompt').click()
-socks('stripes');socks('none');socks('stripes')
-assert.equal(P2.coins,0);assert.equal(WARDROBE.socks,'stripes')
-assert.equal(laces.equipped(),id,'Changing socks must keep designer laces')
-close()
+// Six product windows select their own design. The counter is no longer a store trigger.
+Object.assign(P,{x:-.95,z:-1.5});run()
+assert(button('solePrompt').hidden)
+assert(!tap(sole.rack,0,-2.79))
+WARDROBE.socks='stripes'
+for(const [i,style] of laces.styles.slice(0,6).entries()){
+ assert(tap(sole.rack,0,i%2?.38:-.38,.54-.43*Math.floor(i/2)))
+ assert.equal(body.find(e=>e.dataset.lace===style.id).attrs['aria-pressed'],'true')
+ assert(!body.find(e=>e.dataset.sock))
+ close()
+}
+assert.equal(WARDROBE.socks,'stripes')
+assert.equal(laces.equipped(),id)
 const loaded=game(save)
 assert.equal(loaded.laces.equipped(),id)
 assert.equal(loaded.S.step,'open')

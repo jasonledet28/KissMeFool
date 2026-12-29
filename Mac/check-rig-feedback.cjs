@@ -306,6 +306,21 @@ async function versioncheck(){
  change('Version','saved');await pause()
  assert.equal(el('Note').value,'')
  assert.equal(r.painted.at(-1).c.part,'Graffiti Kid · Ink')
+ // The Characters grid and detail share a live Stand, even with the older
+ // version open in review. Browsing must not retarget or edit the draft.
+ const before=clone(r.prefs)
+ for(const part of ['Broccoli · Ink','Graffiti Kid · Cast revision']){
+  const n=r.painted.length
+  await Promise.all([r.api.portrait(part),r.api.portrait(part)])
+  assert.equal(r.painted.length,n+1)
+  const {c,t}=r.painted.at(-1)
+  assert.deepEqual([c.part,c.dir,c.act,t],[part,0,'Rest',null])
+ }
+ r.api.clearPortraits()
+ await r.api.portrait('Broccoli · Ink')
+ assert.equal(r.painted.at(-1).c.part,'Broccoli · Ink')
+ assert.equal(el('Version').value,'saved')
+ assert.deepEqual(r.prefs,before)
  change('Note','Keep my hand');await pause()
  change('Version','new');await pause()
  assert.equal(el('Note').value,'Check the can')

@@ -2096,10 +2096,16 @@ const gtLoad=(uri,m,mesh)=>new THREE.TextureLoader().load(uri,t=>{t.minFilter=TH
   if(!globalThis.__noFloatCheck)setTimeout(()=>{try{graffitiFloatCheck()}catch(e){console.warn('graffiti float check failed',e)}},1200);
   globalThis.GRAFFITI_TOWN_R=GT_R;   // MISSIONS (fix_m_find): the sticker pieces' atlas rectangles, for the graffiti photos
 }
-// The jump rope game uses the same pavement anchor as the playable board.
+// P.S. 112. Face west down the two numbered lanes toward the map by the end wall.
+/*SCHOOL_PAINT*/
 {
-  const CK_AW=441,CK_AH=514,CK_R=[[0,0,CK_AW,CK_AH]]
-  const CK_Q=[[0,SCH_CX+4.009,6.78,1.5708,2.196,2.56,0.086]]
+  const CK_AW=1280,CK_AH=768,CK_R=[[0,0,240,768],[256,64,1024,640]]
+  const lift=SWALK_LIFT+.016
+  const CK_Q=[
+    [0,SCH_CX-2.2,8.28, Math.PI,2.28,7.296,lift],
+    [0,SCH_CX-2.2,12.51,Math.PI,2.28,7.296,lift],
+    [1,ENV_SCH_GX0+3.78,10.45,Math.PI,8.88,5.55,lift]
+  ]
   const pos=[], uv=[], idx=[];
   for(const [pi,cx,cz,up,w,h,lift] of CK_Q){
     const R=CK_R[pi], ux=Math.cos(up), uz=Math.sin(up), rx=-uz, rz=ux;   // the drawing's up and right on the ground (right as seen from above)
@@ -2114,31 +2120,22 @@ const gtLoad=(uri,m,mesh)=>new THREE.TextureLoader().load(uri,t=>{t.minFilter=TH
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx);
   g.computeBoundingSphere();
   const m=new THREE.MeshBasicMaterial({transparent:true,opacity:0.87,alphaTest:0.04,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  const mesh=new THREE.Mesh(g,m); mesh.visible=false; mesh.renderOrder=-1; mesh.frustumCulled=false; scene.add(mesh);
-  globalThis.CHALK_DRAWINGS={mesh,list:CK_Q,names:['hopscotch']};
+  const mesh=new THREE.Mesh(g,m); mesh.name="P.S. 112 • painted schoolyard"; mesh.renderOrder=-1; scene.add(mesh);
+  globalThis.CHALK_DRAWINGS={mesh,list:CK_Q,names:['hopscotch','U.S. map']};
   {
-    // Draw the same seven outlines used for landing tests. No painted backing.
-    const HQ=[],board=document.createElement('canvas')
+    const board=document.createElement('canvas')
     board.width=CK_AW;board.height=CK_AH
     const ctx=board.getContext('2d')
-    ctx.lineJoin='round';ctx.lineWidth=8
-    for(let row=0;row<5;row++){
-      const count=row%2?2:1
-      ctx.strokeStyle=count===1?'#d49092':'#fff8e7'
-      for(let j=0;j<count;j++){
-        const x=CK_AW/2+(j-count/2)*151+5,y=CK_AH-10-row*99-89
-        const q=[x,y,x+141,y+1,x+140,y+89,x+1,y+88]
-        HQ.push(q)
-        ctx.beginPath();ctx.moveTo(x,y)
-        for(let k=2;k<8;k+=2)ctx.lineTo(q[k],q[k+1])
-        ctx.closePath();ctx.stroke()
-      }
-    }
+    const HQ=paintSchoolHops(ctx)
+    const [mx,my,mw,mh]=CK_R[1]
+    ctx.save()
+    ctx.translate(mx,my)
+    ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip()
+    paintSchoolMap(ctx,mw,mh)
+    ctx.restore()
     m.map=new THREE.CanvasTexture(board);m.map.anisotropy=4
-    m.opacity=.72;m.needsUpdate=true;mesh.visible=true
-    const HOT_T=20, FADE_T=2, R=CK_R[0], inst=CK_Q.filter(q=>q[0]===0).slice(0,4);
-    const hot=new Float32Array(32), timer=new Float32Array(32);
-    const inQ=(q,x,y)=>{let sg=0;for(let k=0;k<4;k++){const ax=q[2*k],ay=q[2*k+1],bx=q[(2*k+2)%8],by=q[(2*k+3)%8];const c=(bx-ax)*(y-ay)-(by-ay)*(x-ax);if(c!==0){if(sg===0)sg=Math.sign(c);else if(Math.sign(c)!==sg)return false}}return true};
+    const HOT_T=20, FADE_T=2, R=CK_R[0], inst=CK_Q.filter(q=>q[0]===0);
+    const hot=new Float32Array(inst.length*HQ.length), timer=new Float32Array(hot.length);
     const pos=[],uv=[],ids=[],idx=[];
     inst.forEach(([pi,cx,cz,up,w,h,lift],n)=>{
       const ux=Math.cos(up),uz=Math.sin(up),rx=-uz,rz=ux, nu=Math.max(2,Math.ceil(w/0.25)), nv=Math.max(2,Math.ceil(h/0.25)), b=pos.length/3;
@@ -2151,18 +2148,18 @@ const gtLoad=(uri,m,mesh)=>new THREE.TextureLoader().load(uri,t=>{t.minFilter=TH
     if(inst.length){
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       g.setAttribute('hopId',new THREE.Float32BufferAttribute(ids,1));g.setIndex(idx);
-      const quads=[];HQ.forEach(q=>{for(let k=0;k<4;k++)quads.push(new THREE.Vector2(q[2*k],q[2*k+1]))});
+      const boxes=HQ.map(q=>new THREE.Vector4(...q));
       const hm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,
-        uniforms:{map:{value:null},hot:{value:hot},quads:{value:quads},crop:{value:new THREE.Vector4(R[0],R[1],CK_AW,CK_AH)}},
+        uniforms:{map:{value:m.map},hot:{value:hot},boxes:{value:boxes},crop:{value:new THREE.Vector4(R[0],R[1],CK_AW,CK_AH)}},
         vertexShader:'attribute float hopId;varying vec2 vUv;varying float vId;void main(){vUv=uv;vId=hopId;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-        fragmentShader:`uniform sampler2D map;uniform float hot[32];uniform vec2 quads[28];uniform vec4 crop;varying vec2 vUv;varying float vId;
-          float cr(vec2 a,vec2 b,vec2 p){return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);}
-          bool inq(int k,vec2 p){vec2 a,b,c,d;for(int i=0;i<7;i++){if(i==k){a=quads[i*4];b=quads[i*4+1];c=quads[i*4+2];d=quads[i*4+3];}}
-            float s1=cr(a,b,p),s2=cr(b,c,p),s3=cr(c,d,p),s4=cr(d,a,p);return (s1>=0.0&&s2>=0.0&&s3>=0.0&&s4>=0.0)||(s1<=0.0&&s2<=0.0&&s3<=0.0&&s4<=0.0);}
+        fragmentShader:`uniform sampler2D map;uniform float hot[${hot.length}];uniform vec4 boxes[${HQ.length}];uniform vec4 crop;varying vec2 vUv;varying float vId;
           void main(){
             vec2 px=vec2(vUv.x*crop.z-crop.x,(1.0-vUv.y)*crop.w-crop.y);
             float h=0.0;int id=int(vId+0.5);
-            for(int k=0;k<7;k++){if(inq(k,px)){for(int i=0;i<32;i++){if(i==id*7+k)h=max(h,hot[i]);}}}
+            for(int k=0;k<${HQ.length};k++){
+              vec4 b=boxes[k];
+              if(all(greaterThanEqual(px,b.xy))&&all(lessThanEqual(px,b.zw)))h=max(h,hot[id*${HQ.length}+k]);
+            }
             if(h<=0.001)discard;
             vec2 t=vec2(1.0/crop.z,1.0/crop.w)*1.6;vec4 best=vec4(0.0);float bl=0.0;
             for(int i=0;i<9;i++){vec2 o=vec2(float(i-3*(i/3))-1.0,float(i/3)-1.0);vec4 c=texture2D(map,vUv+o*t);
@@ -2172,22 +2169,27 @@ const gtLoad=(uri,m,mesh)=>new THREE.TextureLoader().load(uri,t=>{t.minFilter=TH
             vec3 v=clamp(vec3(l)+(best.rgb-vec3(l))*2.1,0.0,1.0)*1.22+0.04;   // more vivid, brighter
             gl_FragColor=vec4(clamp(v,0.0,1.0),h*smoothstep(0.38,0.5,bl));
           }`});
-      const hmesh=new THREE.Mesh(g,hm);hmesh.renderOrder=0;hmesh.frustumCulled=false;scene.add(hmesh);
+      const hmesh=new THREE.Mesh(g,hm);hmesh.renderOrder=0;hmesh.visible=false;scene.add(hmesh);
       let wasGround=true;
       globalThis.HOP={inst,hot,timer,mesh:hmesh};
       globalThis.hopFrame=dt=>{
-        if(!hm.uniforms.map.value&&mesh.material.map)hm.uniforms.map.value=mesh.material.map;
         if(P.grounded&&!wasGround){                              // landed a jump: which square of which hopscotch
           inst.forEach(([pi,cx,cz,up,w,hh],n)=>{
             const ux=Math.cos(up),uz=Math.sin(up),rx=-uz,rz=ux,dx=P.x-cx,dz=P.z-cz;
             const fu=(dx*rx+dz*rz)/w+0.5, fv=(dx*ux+dz*uz)/hh+0.5;
             if(fu<0||fu>1||fv<0||fv>1)return;
             const x=fu*R[2], y=(1-fv)*R[3];
-            HQ.forEach((q,k)=>{if(inQ(q,x,y))timer[n*7+k]=HOT_T+FADE_T});
+            HQ.forEach(([x0,y0,x1,y1],k)=>{if(x>=x0&&x<=x1&&y>=y0&&y<=y1)timer[n*HQ.length+k]=HOT_T+FADE_T});
           });
         }
         wasGround=P.grounded;
-        for(let i=0;i<32;i++){if(timer[i]>0)timer[i]=Math.max(0,timer[i]-dt);hot[i]=Math.min(1,timer[i]/FADE_T)}
+        let lit=false
+        for(let i=0;i<timer.length;i++){
+          timer[i]=Math.max(0,timer[i]-dt)
+          hot[i]=Math.min(1,timer[i]/FADE_T)
+          if(timer[i]>0)lit=true
+        }
+        hmesh.visible=lit
       };
     }
   }
@@ -6544,12 +6546,12 @@ const ROPE={len:3.4,          // hand to hand, units
   const hs=ROPE.holders.map(ch=>CEMETERY_MICE.find(m=>m.ch===ch)).filter(Boolean);
   if(hs.length<2)return;
   for(const h of hs)CEMETERY_MICE.splice(CEMETERY_MICE.indexOf(h),1);   // they leave the cemetery for the rope
-  // a clear stretch of paving near the hopscotch (or the start): the rope runs along x
-  const hop=(globalThis.CHALK_DRAWINGS&&CHALK_DRAWINGS.list.find(q=>q[0]===0))||[0,START.x,START.z];
+  // Keep the rope in its original clear spot east of the new hopscotch lanes.
+  const ropeX=SCH_CX+4.009,ropeZ=6.78;
   const ok=(cx,cz)=>{for(let i=-2;i<=2;i++)for(const o of [-0.7,0,0.7]){const x=cx+i*(ROPE.len/4+0.15),z=cz+o;if(!walkable(x,z))return false}
-    return Math.hypot(cx-hop[1],cz-hop[2])>3.2};
+    return Math.hypot(cx-ropeX,cz-ropeZ)>3.2};
   let C=null;
-  for(let r=3.5;r<30&&!C;r+=0.5)for(let a=0;a<24&&!C;a++){const cx=hop[1]+Math.cos(a/24*TAU)*r,cz=hop[2]+Math.sin(a/24*TAU)*r;if(ok(cx,cz))C={x:cx,z:cz}}
+  for(let r=3.5;r<30&&!C;r+=0.5)for(let a=0;a<24&&!C;a++){const cx=ropeX+Math.cos(a/24*TAU)*r,cz=ropeZ+Math.sin(a/24*TAU)*r;if(ok(cx,cz))C={x:cx,z:cz}}
   if(!C)return;
   ROPE.c=C;ROPE.hs=hs;
   hs.forEach((h,i)=>{h.x=C.x+(i?1:-1)*(ROPE.len/2+0.12);h.z=C.z;h.col.x=h.x;h.col.z=h.z;h.side=i?-1:1});   // side: toward the rope (+x for the left holder)
@@ -9146,7 +9148,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   const SOCKS=sockKit.designs;
   const SOCK_NAMES=Object.fromEntries(Object.entries(SOCKS).map(([id,d])=>[id,d.name]));
   globalThis.WARDROBE_SOCK_NAMES=SOCK_NAMES;
-  // Share one collection between the pickup, wardrobe and Sole-o-Matic.
+  // Share one collection between the pickup, wardrobe and Sock Hole.
   W.ownedSocks=MH.load('socksOwned',[]);
   W.addSocks=id=>{
     if(!SOCKS[id]||id==='none'||W.ownedSocks.includes(id))return;

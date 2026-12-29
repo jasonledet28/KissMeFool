@@ -28,6 +28,7 @@ def patch(a,b):
  global game
  assert game.count(a)==1,a
  game=game.replace(a,b)
+patch('/*SCHOOL_PAINT*/',Path('Mac/school-paint.js').read_text())
 patch('/*JO_COURTS*/',Path('Mac/jo-courts.js').read_text())
 patch('/*COFFEE_COP*/',Path('Mac/coffee-cop.js').read_text())
 patch('/*SOCK_KIT*/',Path('Mac/socks.js').read_text()+'\n'+Path('Mac/sock-designs.js').read_text())

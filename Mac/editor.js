@@ -116,12 +116,15 @@ async function pose(a,time=null,size=240){
 }
 const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries)if(isIntersecting){
  lazy.unobserve(target);let a=activeActor()
- pose(!target.hasAttribute('data-catalog')&&a?.part===target.dataset.art?a:{part:target.dataset.art},null,480).then(url=>target.src=url).catch(e=>target.alt=e.message)
+ const part=target.dataset.art
+ const art=target.hasAttribute('data-reviewed')?rigReview.portrait(part):
+  pose(!target.hasAttribute('data-catalog')&&a?.part===part?a:{part},null,480)
+ art.then(url=>target.src=url).catch(e=>target.alt=e.message)
 }})
 let receivedRigLibrary=false
 window.receiveCast=text=>{
  receivedRigLibrary=true
- library=JSON.parse(text);upgradeParts(library);fitCastPass(library);originals.clear();images.clear()
+ library=JSON.parse(text);upgradeParts(library);fitCastPass(library);originals.clear();images.clear();rigReview.clearPortraits()
  const context=library.openInAnimator
  delete library.openInAnimator
  if(context)openAnimation(context.name,context)

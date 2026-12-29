@@ -438,7 +438,7 @@ window.roomArt={
    [red,iron,paper],[wall,paper,gum],[iron,blue,paper],[gold,paper,red],
    [pine,mint,paper],[paper,iron,gum],[red,paper,iron],[mint,pine,gold],
   ]
-  // The two counter faces are also the actual tap targets. Draw detailed
+  // The vending machine face doubles as its tap target. Draw detailed
   // merchandise at twice the room resolution, only when the room is built.
   const sign=(width,height,draw,detail=1)=>tex(width*detail,height*detail,({g,W,H})=>{
    g.scale(W/(width*100),H/(height*100))
@@ -521,7 +521,7 @@ window.roomArt={
    const {g,X,Y}=o
    g.fillStyle='#5c3b2d4a'
    for(const x of [0,w-.19])g.fillRect(X(x),0,X(.19),Y(0))
-   g.fillRect(X(.52),0,X(3.5),X(.73));g.fillRect(X(4.14),0,X(1.98),X(.87))
+   g.fillRect(X(.52),0,X(3.64),X(1.04));g.fillRect(X(4.14),0,X(1.98),X(.87))
   }),[0,0,0],0,-Math.PI/2)
   plane(w,d,sign(w,d,({rect,line})=>{
    rect(0,0,660,670,rail,0)
@@ -531,7 +531,7 @@ window.roomArt={
     for(let z=54;z<660;z+=146)rect(x-5,z,10,82,paper,1,4)
    }
   }),[0,h,0],0,Math.PI/2)
-  const walls=(width,side)=>sign(width,h,({rect,dot,line,label,smile})=>{
+  const walls=(width,side)=>sign(width,h,({g,rect,dot,line,label,smile})=>{
    const b=width*100
    rect(0,0,b,350,rail,0)
    for(let i=0;i<26;i++){
@@ -542,17 +542,18 @@ window.roomArt={
    rect(0,325,b,25,iron);rect(0,0,b,14,iron)
    line([[0,328],[b,328]],edge,2);line([[0,345],[b,345]],'#171817',3)
    if(side===0){
-    // Run the shop colors behind the two stations without competing with the cards.
+    // Cut through the rear wall between the sill and the service window header.
     for(const [y,n,c] of [[42,13,red],[55,7,gold],[64,4,mint]])
      line([[0,y+51],[73,y],[b-73,y],[b,y+51]],c,n)
     for(const x of [26,b-26]){
      rect(x-10,117,20,165,iron,2,5)
      rect(x-4,122,8,153,paper,0,3)
     }
+    g.clearRect(84,102,302,153)
     return
    }
    const center=b/2
-   for(const x of [20,b-208]){
+   for(const x of side<0?[20,241,b-208]:[20,b-208]){
     rect(x-5,21,198,302,iron,3,5)
     rect(x,27,188,289,'#353837',0)
     for(let i=0;i<16;i++)line([[x+7+i*11.5,29],[x+7+i*11.5,313]],'#282a29',1.5)
@@ -570,25 +571,7 @@ window.roomArt={
      }
     }
    }
-   if(side<0){
-    // A short stack of back stock, including the same size-four label as home.
-    rect(224,22,222,300,iron,3)
-    const cartons=[red,pine,blue,oak]
-    for(let j=0;j<5;j++){
-     const y=78+j*58
-     for(let k=0;k<4;k++){
-      const a=237+k*50
-      for(let m=0;m<(j===0&&k===1?1:2);m++){
-       const t=y-29-24*m,c=cartons[(j*3+k+m)%4]
-       rect(a,t,45,24,c);rect(a-1,t,47,6,paper,1.4)
-       rect(a+4,t+10,20,11,paper,1);label('4',a+10,t+19,10,ink,9)
-       for(const px of [17,20,21])line([[a+px,t+12],[a+px,t+19]],ink,1)
-       dot(a+36,t+14,3.1,ink,0)
-      }
-     }
-     rect(229,y-4,212,7,oak,1.5);rect(232,y-3,206,2,light,0)
-    }
-   }else{
+   if(side>0){
     // Enamel sign above the fitting bench.
     rect(center-111,23,222,230,pine,4,5)
     rect(center-104,30,208,216,wall,2,3)
@@ -607,7 +590,7 @@ window.roomArt={
    // Recess the supports behind the shoes, keep the fronts inside the
    // existing wall clearance and cut the whole bay away with its wall.
    const shelves=roomPart(group,'Floating shelves',s*(w/2-.11),0,0,box=>{
-    for(const z of [-2.21,2.21])for(let i=0;i<6;i++){
+    for(const z of s<0?[-2.21,0,2.21]:[-2.21,2.21])for(let i=0;i<6;i++){
      const y=2.69-i*.46
      box(0,y-.033,z,.22,.066,1.88,iron)
      box(-s*.11,y-.02,z,.013,.021,1.85,edge)
@@ -617,6 +600,8 @@ window.roomArt={
    const shoes=plane(d,h,sign(d,h,({sneaker})=>{
     for(const [bay,x] of [20,462].entries())for(let i=0;i<6;i++)for(let j=0;j<3;j++)
      sneaker(x+34+60*j,81+46*i,i*5+j*3+bay*17+(s>0?9:0),!!bay)
+    if(s<0)for(let i=0;i<6;i++)for(let j=0;j<3;j++)
+     sneaker(275+j*60,81+46*i,14+i*7+j*5,i%2===0)
    },2),[s*(w/2-.14),h/2,0],rot)
    racks.push({s,shelves,shoes})
   }
@@ -728,58 +713,108 @@ window.roomArt={
    smile(113,51,36)
   }),[0,.006,2.59],0,-Math.PI/2)
 
-  R.rack=plane(3.38,2.64,sign(3.38,2.64,({g,rect,line,label,dot})=>{
-   rect(2,2,334,260,oak,4,6)
-   rect(11,8,316,244,pine,3,5)
-   for(let x=18;x<=321;x+=12)for(let y=66;y<250;y+=12)dot(x,y,1.7,'#163c31',0)
-   rect(6,6,326,48,gold,3,6)
-   label('DESIGNER LACES',169,39,29,ink,280)
-   for(const x of [17,321])for(let i=0;i<4;i++)rect(x-4,14+i*8,8,8,i%2?ink:paper,0)
-   // The six pegs match the ray targets in shoe-store.js. The pop-up
-   // carries the full collection, including pairs beyond the first row.
-   laces.styles.slice(0,6).forEach(({id,name,price,colors},i)=>{
-    const x=68+101*(i%3),y=66+95*Math.floor(i/3)
-    g.save();g.translate(x,y);g.rotate(Math.sin(i*7+.42)*.031)
-    rect(-44,3,91,87,'#163c31',0,4);rect(-45,0,90,87,paper,2.5,5)
-    rect(-44,1,88,14,colors[0],0,4)
-    dot(0,8,3.8,ink);line([[0,6],[0,-5]],ink,4);dot(0,-4,3,gold)
-    g.drawImage(laces.swatch(id),-43,15,86,51)
-    line([[-39,66],[38,66]],'#c9b692',1.5)
-    g.fillStyle=ink;g.font='900 11px Nunito, sans-serif';g.textAlign='left'
-    g.fillText(name,-40,80,55)
-    rect(17,67,25,16,gold,1.4,2)
-    g.fillStyle=ink;g.textAlign='center';g.fillText('$'+price,29.5,79.4,21)
-    g.restore()
-   })
-  },2),[-.95,1.35,-2.76])
-  R.socks=plane(1.8,2.46,sign(1.8,2.46,({g,rect,line,label,dot})=>{
-   rect(2,2,176,242,red,4,11);rect(10,9,160,44,paper,3,7)
-   label('SOCKS',90,43,35,pine,120)
-   for(const x of [22,158])for(const y of [21,32,43])dot(x,y,3.5,gold)
-   rect(11,61,158,108,pine,3,4)
-   ;['stripes','dots','checks','limechecks','rainbow','stripes'].forEach((id,i)=>{
-    g.drawImage(sockKit.preview(id),16+i%3*50,67+Math.floor(i/3)*52,47,32)
-    rect(30+i%3*50,100+Math.floor(i/3)*52,20,8,gold,1.4,3)
-   })
-   line([[15,112],[166,112]],ink,2)
-   line([[93,162],[152,68]],'#fff7d938',10);line([[108,162],[163,74]],'#fff7d956',3)
-   rect(10,178,160,56,paper,2.7,5)
-   label('SOLE-O-MATIC',69,193,11,pine,101)
-   rect(18,199,103,28,ink,2,6);rect(21,203,97,8,pine,0,3)
-   dot(145,205,16,gold,3);line([[140,198],[150,212]],ink,4)
-  },2),[1.84,1.25,-2.62])
-  const cabinets=roomPart(group,'Lace rack and Sole-o-Matic',0,0,0,(box,disk)=>{
-   for(const {position:{x,y,z},geometry:{parameters:{width:a,height:b}}} of [R.rack,R.socks]){
-    const depth=d/2+z-.01
-    box(x,y,z-depth/2-.01,a-.04,b-.04,depth,ink)
-    box(x,y,z-depth/2-.01,a-.035,b-.13,depth-.08,x<0?oak:red)
-    box(x,.04,z-depth/2,a-.12,.08,depth,ink)
+  // The service hatch opens into a deeper, lit stockroom behind the back wall.
+  // Keep the shoe cartons behind the counter and off the walkable floor.
+  const cx=-.95,back=-d/2
+  const stock=plane(3.52,2.56,sign(3.52,2.56,({rect,dot,line,label,sneaker})=>{
+   rect(0,0,352,256,'#302524',0)
+   const cartons=[red,pine,blue,oak]
+   for(let j=0;j<5;j++){
+    const y=48+50*j
+    for(let k=0;k<6;k++){
+     const a=9+k*56
+     if((j===1&&k===4)||(j===2&&k===1)||(j===3&&k===3)){
+      sneaker(a+27,y-4,j*4,k%2,.92)
+      continue
+     }
+     for(let m=0;m<2;m++){
+      if(m&&(j*3+k*7)%8===0)continue
+      const t=y-24-m*21,c=cartons[(j*3+k+m)%4]
+      rect(a+1,t,50,21,c,1.6)
+      rect(a,t,52,5,wall,1.4)
+      rect(a+5,t+7,21,11,paper,1)
+      label('4',a+11,t+16,10,ink,8)
+      for(const px of [18,21,22])line([[a+px,t+9],[a+px,t+16]],ink,1)
+      dot(a+41,t+12,3.1,ink,0)
+     }
+    }
+    rect(2,y-4,348,6,oak,1.5)
+    rect(4,y-3,344,1.6,light,0)
    }
-   box(-.95,.075,-2.75,3.42,.085,.19,ink)
-   box(-.95,.075,-2.74,3.4,.052,.19,oak)
-   disk(2.39,.43,-2.61,.14,.14,ink)
-   disk(2.39,.43,-2.59,.116,.14,gold)
-   box(2.39,.43,-2.51,.048,.18,.03,ink,.51)
+   for(const x of [0,172,345])rect(x,0,7,256,iron,1.6)
+  },1.5),[cx,1.51,back-1.24])
+  const hatch=roomPart(group,'Foot Rocker • stockroom and service counter',cx,0,back,(box,disk,add)=>{
+   box(0,2.67,-.62,3.42,.14,1.4,iron)
+   box(0,2.59,-.6,2.5,.032,.24,paper)
+   box(0,.45,-.62,3.42,.94,1.34,iron)
+   for(const s of [-1,1]){
+    box(s*1.57,1.82,-.62,.14,1.62,1.79,'#654537')
+    box(s*1.58,1.79,.09,.21,1.82,.21,ink)
+    box(s*1.58,1.79,.12,.155,1.78,.2,oak)
+    box(s*1.53,1.79,.22,.024,1.71,.012,light)
+   }
+   box(0,2.58,.12,3.45,.28,.35,ink)
+   box(0,2.59,.16,3.39,.19,.32,pine)
+   box(0,2.54,.325,3.34,.025,.012,mint)
+   box(0,2.445,.08,2.93,.02,.17,light)
+   box(0,.45,.52,3.39,.89,.66,ink)
+   box(0,.94,.53,3.58,.16,.84,ink)
+   box(0,.94,.54,3.53,.106,.84,oak)
+   box(0,.974,.965,3.49,.019,.012,light)
+   box(0,1.022,.53,3.47,.015,.76,'#e3a968')
+   // Brass call bell with a small plunger.
+   const bell=(y,r,h,color)=>add(new THREE.CylinderGeometry(r,r,h,20).translate(1.11,y,.66),color)
+   bell(1.06,.18,.06,iron)
+   add(new THREE.SphereGeometry(.147,16,7,0,Math.PI*2,0,Math.PI/2).translate(1.11,1.09,.66),gold)
+   bell(1.25,.021,.06,ink);bell(1.285,.061,.023,gold)
+  })
+  const face=plane(3.36,.78,sign(3.36,.78,({rect,line,smile,label,dot})=>{
+   rect(0,0,336,78,pine,0)
+   for(let x=8;x<330;x+=12)line([[x,1],[x,77]],'#1c453c',1)
+   for(const [j,c] of [red,gold,mint].entries()){
+    const y=23+j*12
+    rect(0,y,336,9,c,0)
+   }
+   rect(52,13,232,53,ink,2,11);rect(55,15,226,47,paper,1,9)
+   smile(81,39,17);label('FOOT ROCKER',188,49,28,ink,168)
+   for(const x of [62,274])for(const y of [23,55])dot(x,y,1.4,iron,0)
+  },2),[cx,.45,back+.856])
+
+  R.laceBlocked=(ray,hit)=>hatch.visible&&ray.intersectObjects([hatch,face],false)[0]?.distance<hit.distance
+
+  // The same positions drive the dispenser artwork and the six individual taps.
+  const packs=laces.styles.slice(0,6).map((style,i)=>({
+   ...style,x:52+76*(i%2),y:69+43*Math.floor(i/2)
+  }))
+  R.laceAt=uv=>packs.find(p=>Math.abs(180*uv.x-p.x)<37&&Math.abs(246*(1-uv.y)-p.y)<21)?.id
+  R.rack=plane(1.8,2.46,sign(1.8,2.46,({g,rect,line,label,dot})=>{
+   rect(2,2,176,242,red,4,11)
+   rect(9,9,162,33,paper,3,6)
+   label('STRINGS-O-MATIC',90,31,14,pine,144)
+   for(const x of [16,164])for(const y of [17,34])dot(x,y,2.5,gold,1)
+   rect(10,46,160,133,pine,3,4)
+   for(const {id,x,y,price} of packs){
+    rect(x-36,y-19,72,38,iron,1.2,3)
+    rect(x-35,y-18,70,35,paper,1,3)
+    g.drawImage(laces.swatch(id),x-32,y-17,55,33)
+    rect(x+14,y+3,20,13,gold,1.5,2)
+    label('$'+price,x+24,y+13,10,ink,18)
+   }
+   line([[21,140],[88,50]],'#fff7d92b',8)
+   line([[114,174],[164,107]],'#fff7d92b',4)
+   rect(10,186,160,48,paper,2.7,5)
+   label('SHOELACES',68,199,10,pine,94)
+   rect(18,204,103,23,ink,2,6);rect(22,207,95,7,pine,0,3)
+   rect(134,192,22,5,ink,1.3,2)
+   dot(145,214,13,gold,3)
+  },3),[1.84,1.25,-2.62])
+  const machine=roomPart(group,'Strings-O-Matic',1.84,0,-2.62,(box,disk)=>{
+   box(0,1.25,-.37,1.76,2.42,.72,ink)
+   box(0,1.25,-.37,1.77,2.33,.64,red)
+   box(0,.04,-.35,1.68,.08,.7,ink)
+   disk(.55,.34,.01,.118,.14,ink)
+   disk(.55,.34,.03,.098,.14,gold)
+   box(.55,.34,.11,.046,.16,.03,ink,.51)
   })
   const bench=roomPart(group,'Fitting bench',2.9,0,.05,(box)=>{
    for(const z of [-1.12,1.12])for(const x of [-.21,.21])box(x,.18,z,.07,.36,.095,ink)
@@ -793,7 +828,8 @@ window.roomArt={
   R.blocks.push([-w,-d,w,-2.26],[2.25,-1.6,w,1.7])
   R.cutaway=()=>{
    const x=cam.position.x-group.position.x,z=cam.position.z-group.position.z
-   cabinets.visible=R.rack.visible=R.socks.visible=z>-2.46
+   machine.visible=R.rack.visible=z>-2.46
+   stock.visible=hatch.visible=face.visible=z>back+1
    bench.visible=x<2.49
    for(const {s,shelves,shoes} of racks)shelves.visible=shoes.visible=s*x<w/2-.24
    for(const pane of windows)pane.visible=z<d/2-.16

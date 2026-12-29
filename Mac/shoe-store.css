@@ -43,8 +43,8 @@ body.soleViewing .previewDock,body.soleViewing .previewTool{display:none!importa
  cursor:pointer;touch-action:manipulation
 }
 .soleBalance{background:var(--gold);border:2.5px solid var(--ink);border-radius:22px;padding:.16em .7em;font-weight:1000}
-.soleShelf,.soleSocks{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
-.soleShelf *,.soleSocks *{touch-action:pan-y}
+.soleShelf{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+.soleShelf *{touch-action:pan-y}
 .soleShelf{display:grid;grid-template-rows:minmax(0,1fr);height:min(540px,68vh);grid-template-columns:minmax(0,3fr) minmax(144px,1.5fr);gap:var(--gap);padding:5px}
 /* Scroll only the swatches so the shoe and checkout stay in reach. */
 .soleChoices{min-height:0;grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;padding:5px;scroll-padding:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
@@ -60,12 +60,9 @@ body.soleViewing .previewDock,body.soleViewing .previewTool{display:none!importa
 .soleFitting{align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--gap)}
 .soleTryOn{width:min(100%,41vh);background:#add9c6;border:2.5px solid var(--ink);border-radius:50%;aspect-ratio:1;display:grid;place-items:center}
 .soleTryOn canvas{width:78%;height:auto;max-height:92%;object-fit:contain;transform:rotate(-8deg)}
-.soleContent .soleBuy,.solePair button{background:var(--green);color:white;padding:.4em .6em;min-width:82px}
+.soleContent .soleBuy{background:var(--green);color:white;padding:.4em .6em;min-width:82px}
 .soleContent .soleBuy{width:100%}
 .soleContent button:disabled{background:#e0d9c6;color:#534d42;cursor:default;border-color:#a79f88}
-.soleSocks{padding:0 6px 5px}
-.solePair{display:grid;grid-template-columns:18% 1fr auto;align-items:center;border-top:2px dashed #d2c6ad;gap:var(--gap);padding:.6em 0}
-.solePair canvas{width:100%;height:auto}
 .solePrompt{
  position:fixed;z-index:12;left:50%;transform:translateX(-50%);top:var(--ui-top);background:#ffce42;
  box-shadow:0 3px 0 #251f1a;padding:9px 18px;font-size:clamp(15px,2vmin,20px);touch-action:manipulation
