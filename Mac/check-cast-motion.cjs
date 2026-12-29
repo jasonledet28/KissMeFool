@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -43,7 +43,7 @@ assert.deepEqual(local.front,templates[mouse].front,'private artwork')
 
 const S={cast:structuredClone(templates),custom:{}},count=fitCastPass(S)
 assert(count>0)
-for(const name of ['Mountain','Ghost','Alien','Astronaut','Broccoli','Jo','Pip','Nico','Ace','Sal','Bea','Kit']){
+for(const name of ['Mountain','Ghost','Alien','Astronaut','Jo','Pip','Nico','Ace','Sal','Bea','Kit']){
  const part=name+' · Ink'
  const expected=structuredClone(templates[part])
  if(['Sal','Bea','Kit'].includes(name))for(const key of ['side','Left']){
@@ -58,7 +58,7 @@ for(const name of ['Mountain','Ghost','Alien','Astronaut','Broccoli','Jo','Pip',
  assert.deepEqual(S.cast[part],expected,part+' changed protected rig')
 }
 // The speaking crops must clear both sides of the cup or stalk without
-// changing a single setup coordinate in the approved Broccoli rig.
+// shifting the approved eye position when the mouth opens.
 for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
  const stalk=name.startsWith('Broccoli')
  for(const key of ['side','Left','¾ R','¾ L']){
@@ -67,7 +67,7 @@ for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
   assert(features.some(l=>l.kind==='mouth'))
   for(const l of features){
    const a=api.stock[l.k],f=api.frameDrawing(l,a,null,true)
-   assert(f.speak)
+   assert.equal(f.speak,!(stalk&&l.kind==='eyes'))
    const x=l.x+f.x+f.w/2-head.x
    assert(Math.abs(x)+f.w/2<(stalk?22:53),name+' '+key+' '+l.id+' crosses face')
    const closed=api.frameDrawing(l,a,null)
@@ -266,6 +266,93 @@ function closeToFloor(m,rest,foot,label){
  }
 }
 
+// Preserve the fitted shirt, sleeve, eyes and neutral arm across Parts,
+// animation and reload. A private pose or drawing cannot be overwritten.
+{
+ const part='Broccoli · Ink',layer=(v,id)=>v.find(l=>l.id===id)
+ for(const [dir,key] of rigViewKeys.entries()){
+  const ref=api.broccoliFit[key],ls=structuredClone(templates[part][key])
+  for(const l of ls){
+   l.order={Wave:ref.order.indexOf(l.id),Walk:ref.order.indexOf(l.id)}
+   if(ref.fit[l.id])l.poses={Wave:{...ref.fit[l.id]},Walk:{...ref.fit[l.id]}}
+  }
+  const eye=ls.find(l=>l.kind==='eyes')
+  if(eye)eye.poses.Wave.x+=1.25
+  const raw={cast:{[part]:{[key]:ls}},custom:{},castFitVersion:606}
+  for(const change of ['Base','Walk','Talk','order','custom']){
+   const local=structuredClone(raw),view=local.cast[part][key],head=layer(view,'head')
+   if(change==='Base')head.y++
+   if(change==='Walk')head.poses.Walk.scale+=.001
+   if(change==='Talk')head.poses.Talk={r:9}
+   if(change==='order')head.order.Walk=0
+   if(change==='custom')local.custom[head.k]={url:'private'}
+   const before=structuredClone(view)
+   fitCastPass(local)
+   assert.deepEqual(local.cast[part][key],before,key+' changed '+change)
+  }
+  const prior=poseLayers(ls,'Wave')
+  assert.equal(fitCastPass(raw),1)
+  assert.equal(fitCastPass(raw),0)
+  for(const act of ['Base','Rest','Idle','Walk','Run','Hop','Talk','Wave']){
+   const view=poseLayers(ls,act)
+   assert.deepEqual(api.drawOrder(view,act).map(l=>l.id),ref.order)
+   const talk=act==='Talk'
+   for(const [i,l] of view.entries()){
+    const o=prior[i],a=api.stock[l.k]
+    const f=api.frameDrawing(l,a,null,talk),g=api.frameDrawing(o,a,null)
+    if(l.kind==='eyes'&&key!=='front'){
+     close(l.x+f.x+f.w/2,o.x+g.x+g.w/2,key+' eye x '+act)
+     close(l.y+f.y+f.h/2,o.y+g.y+g.h/2,key+' eye y '+act)
+     close(f.x+f.w/2,0,key+' eye pivot '+act)
+    }
+    if(!['arm','hand','forearm','shoulder'].includes(l.kind))continue
+    for(const p of ['x','y','px','py','scale','scaleX','scaleY','r','flip','k'])assert.equal(l[p],o[p],key+' '+act+' '+p)
+    assert.equal(f.speak,false,key+' old Talk arm')
+   }
+   if(!talk&&act!=='Wave')continue
+   const arm=api.freeHand(view,dir,part),hand=arm.hand
+   const n=talk?36:48
+   for(let j=0;j<n;j++){
+    const m=api.frame(view,{dir,part,act},j/n,raw)
+    const actual=api.drawingMatrix(m,hand).translate(hand.x,hand.y)
+    const point=m.get(hand).translate(hand.x,hand.y)
+    close(actual.e,point.e,key+' wrist x');close(actual.f,point.f,key+' wrist y')
+    if(!talk&&[0,18,47].includes(j))assert.equal(!!m.palmTurn,j===18&&dir!==3&&dir!==6,key+' thumb '+j)
+   }
+  }
+ }
+}
+// The cap-shaped hood is a single shared drawing with an editable
+// registration per heading. Test an edit, a reload and protected old art.
+{
+ const name='Graffiti Kid · Cast revision',hoodKeys=new Set()
+ for(const [key,pair] of Object.entries(api.priorArtist.hoods)){
+  const current=S.cast['Graffiti Kid · Ink'][key],old=structuredClone(pair.concat(current.filter(l=>l.id!=='hood')))
+  const local={cast:{[name]:{[key]:old}},custom:{},castFitVersion:606}
+  const edited=structuredClone(local)
+  edited.cast[name][key][0].poses={Talk:{x:38}}
+  assert.equal(fitCastPass(edited),0)
+  const own=structuredClone(local)
+  own.custom[old[0].k]={url:'private'}
+  assert.equal(fitCastPass(own),0)
+  assert.equal(fitCastPass(local),1)
+  const ls=local.cast[name][key],hood=v=>v.find(l=>l.id==='hood')
+  assert.equal(ls.filter(l=>l.id.startsWith('hood')).length,1)
+  assert.equal(hood(ls).parent,'body')
+  hoodKeys.add(hood(ls).k)
+  const wave=poseLayers(ls,'Wave'),order=api.drawOrder(wave,'Wave').map(l=>l.id)
+  for(const sleeve of ['shoulder_left','shoulder_right'])assert(order.indexOf(sleeve)<order.indexOf('hood'))
+  assert(order.indexOf('hood')<order.indexOf('head'))
+  const x=hood(wave).x
+  hood(wave).x+=4
+  api.writePose(ls,'Wave',wave)
+  const reopened=JSON.parse(JSON.stringify(local))
+  assert.equal(fitCastPass(reopened),0)
+  for(const act of rigActions)assert.equal(hood(poseLayers(reopened.cast[name][key],act)).x,x+(act==='Wave'?4:0))
+ }
+ assert.equal(hoodKeys.size,1)
+}
+
 let clips=0,frames=0,paths=0,plants=0,birdPlants=0
 for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
  const raw=S.cast[part][key],mouse=part.endsWith(' Mouse · Ink'),bird=raw.some(l=>l.kind==='wing')
@@ -293,7 +380,7 @@ for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
     if(t===cycle)for(const k of fields)close(start.get(l)[k],q[k],label+' seam '+l.id)
     const box=api.frameDrawing(l,item,t,t==null&&act==='Talk',m.court)
     assert(Number.isFinite(box.x+box.y+box.w+box.h)&&box.w>0&&box.h>0,label+' crop '+l.id)
-    if(act==='Talk'&&item.talk&&!['mouth','wing'].includes(l.kind)&&!l.hover)assert(box.speak,label+' flashing '+l.id)
+    if(act==='Talk'&&item.talk&&!['mouth','wing'].includes(l.kind)&&!l.hover)assert.equal(box.speak,l.baseDrawing!==l.k,label+' flashing '+l.id)
     const limb=m.paths?.get(l)||m.court?.paths.get(l),line=limb?.line||m.legs?.get(l)
     if(limb){
      let strokes=0

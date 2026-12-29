@@ -256,7 +256,10 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  const waist=i===16?a.front.indexOf('<path',1):-1
  const bottoms=dress?'':i===16?a.front.slice(waist):a.pants??shorts
  if(bottoms)add('shorts','shorts','body',0,-80,G(bottoms,0,0,0,width,1))
- let body=G(neck+(a.top??tee+hem),0,0,0,width,1)+detail
+ // F804. When a profile arm swings clear, the opposite edge of the
+ // shirt is exposed. Carry both seams up to the existing collar endpoints.
+ const sides=i===27&&v===2?P('M-30 -130L-26 -148M30 -130L26 -148',3.7):''
+ let body=G(neck+(a.top??tee+hem)+sides,0,0,0,width,1)+detail
  if(i===10)body+=G(a.front.slice(a.front.indexOf('<clipPath')),0,0,0,width,1)
  if(i===16)body+=a.front.slice(0,waist)
  add('body','body',alien?'saucer':'',0,-80,body)

@@ -8,10 +8,29 @@ globalThis.DESIGNER_LACES=(()=>{
     {id:'daisy',name:'Sunny Daisies',price:6,colors:['#13846c',cream,'#ffc01b']},
     {id:'slices',name:'Melon Slice',price:7,colors:['#ff586d','#b9f363','#126453']},
     {id:'crosswalk',name:'Taxi Stripe',price:8,colors:['#ffbe16',ink,cream]},
-    {id:'orbit',name:'After Midnight',price:10,colors:['#652bb1','#ff97d3','#57e5ed']}
+    {id:'orbit',name:'After Midnight',price:10,colors:['#652bb1','#ff97d3','#57e5ed']},
+    // Foot Rocker's front six keep their display order and saved IDs.
+    {id:'splatter',name:'Wet Paint',price:6,colors:['#102855','#ff5b70','#7ff0bf']},
+    {id:'scoop',name:'Two Scoops',price:5,colors:['#36b5be','#ff93af','#ffc249']},
+    {id:'tabby',name:'Stoop Cat',price:7,colors:['#f6af49',ink,'#b54c31']},
+    {id:'hearts',name:'Crush',price:4,colors:['#f9a4b5','#cf1739',cream]},
+    {id:'ghosts',name:'Night Shift',price:9,colors:['#483883',cream,'#66e5c6']},
+    {id:'split',name:'Half Pipe',price:6,colors:['#ed492c','#284abe','#ffcd43']},
+    {id:'blossom',name:'Cherry Walk',price:8,colors:['#0c4750','#ffb5bf','#f95469']},
+    {id:'smiles',name:'Good Morning',price:10,colors:['#2164c5','#ffd044',ink]},
+    {id:'braid',name:'Dock Rope',price:5,colors:['#237c70','#b4ecc3','#ffc64d']},
+    {id:'sprinkles',name:'Cake Crumbs',price:3,colors:['#743b40','#ffb0cb','#71ded6']},
+    {id:'rim',name:'Swish',price:8,colors:['#642953','#ff8634',cream]},
+    {id:'strata',name:'Color Run',price:7,colors:['#7446aa','#ef526a','#ffcd43']},
+    {id:'star',name:'Bodega Gold',price:9,colors:[ink,'#ffc249',cream]},
+    {id:'cherry',name:'Double Dip',price:6,colors:['#f8e6b6','#e02a42','#128060']},
+    {id:'rails',name:'Express',price:4,colors:['#184c9a','#82d5ff',cream]},
+    {id:'poppy',name:'Dot Dash',price:3,colors:['#db3831',cream,'#132e59']},
+    {id:'skyline',name:'Last Train',price:8,colors:['#d7654a','#182f43','#ffcd53']},
+    {id:'waves',name:'Rockaway',price:7,colors:['#13b7ae','#063869',cream]}
   ];
   const find=id=>styles.find(s=>s.id===id);
-  const key='shoes.designer',saved=MH.load(key,null);
+  const key='shoes.designer',saved=typeof MH==='undefined'?null:MH.load(key,null);
   const pairs=new Set(Array.isArray(saved?.owned)?saved.owned.filter(find):[]);
   const owned=id=>pairs.has(id);
   let current=owned(saved?.current)?saved.current:'';
@@ -30,6 +49,7 @@ globalThis.DESIGNER_LACES=(()=>{
   }
   function reset(){
     pairs.clear();current='';
+    release(active);release(previous);active=previous=undefined;
     MH.save(key,{owned:[],current});
   }
 
@@ -61,6 +81,70 @@ globalThis.DESIGNER_LACES=(()=>{
         dot(g,-6,0,2,ink);dot(g,5,-6,2,ink);break;
       case 'crosswalk':
         mark(g,'M-12 -12 H-4 L8 12 H0Z',print);mark(g,'M-1 -12 H3 L15 12 H11Z',tip);break;
+      case 'splatter':
+        mark(g,'M-12 -1L-6 -2 -10 -8 -4 -5 -2 -12 0 -5 6 -9 2 -2 10 -1 3 1 6 7 0 4 -3 10 -5 4 -10 6 -7 1Z',print);
+        dot(g,8,7,3,tip);dot(g,-9,9,1.7,cream);dot(g,8,-7,2,tip);break;
+      case 'scoop':
+        mark(g,'M-6 -1L0 11 6 -1Z',tip);
+        dot(g,0,-3,6,print);dot(g,-5,-1,3,print);dot(g,5,-1,3,print);
+        dot(g,0,-8,3.5,cream);dot(g,-2,-4,1.3,ink);dot(g,3,-2,1.1,ink);break;
+      case 'tabby':
+        mark(g,'M-9 -4Q-10 -11 -4 -10L1 -8Q3 -3 -4 0Z M1 3Q8 -2 10 4L7 9Q2 9 1 3Z',tip);
+        mark(g,'M-8 -2Q-14 -10 -5 -10 M0 -7Q4 -2 -2 0 M1 6Q-1 1 5 1 M10 3Q12 9 5 9',null,print,3.5);
+        dot(g,8,-6,2.4,print);dot(g,-7,7,2.8,print);break;
+      case 'hearts':
+        mark(g,'M0 10C-17 -1 -8 -14 0 -6C8 -14 17 -2 0 10Z',print);
+        mark(g,'M-6 -3Q-6 -6 -4 -6',null,tip,2);break;
+      case 'ghosts':
+        mark(g,'M-9 9L-8 -3C-8 -13 7 -13 7 -3L10 9 5 6 1 10 -3 6Z',print);
+        dot(g,-3,-2,1.9,ink);dot(g,2,-2,1.9,ink);dot(g,9,-8,2,tip);break;
+      case 'split':
+        g.fillRect(-12,0,24,12);
+        mark(g,'M-12 -1H12V1H-12Z M-5 -9H5V-6H-5Z M-10 5H0V8H-10Z',tip);break;
+      case 'blossom':
+        for(let petal=0;petal<5;petal++){
+          g.save();g.rotate(2*Math.PI*petal/5);
+          mark(g,'M0 0Q-8 -8 -3 -11L0 -9 3 -11Q8 -7 0 0Z',print);g.restore();
+        }
+        dot(g,0,0,4.4,tip);dot(g,0,0,1.9,cream);break;
+      case 'smiles':
+        dot(g,0,0,10.5,print);dot(g,-3,-3,1.8,tip);dot(g,3,-3,1.8,tip);
+        mark(g,'M-6 1Q0 10 6 1',null,tip,2.4);break;
+      case 'braid':
+        mark(g,'M-12 1L0 -11H8L-4 1Z M0 11L-10 2H-2L8 11Z',print);
+        mark(g,'M2 2L12 -8V-3L6 3Z M-12 8L-8 12H-12Z',tip);break;
+      case 'sprinkles':
+        mark(g,'M-9 -5L-7 0 M5 5L9 2',null,print,4);
+        mark(g,'M-2 -2L3 1 M8 -7L7 -9',null,tip,4);
+        mark(g,'M-8 8L-4 5 M-2 -9L1 -8',null,cream,3);dot(g,0,9,2,'#ffce40');break;
+      case 'rim':
+        dot(g,0,0,10.3,print);
+        mark(g,'M-9 -5Q1 0 9 4 M-4 9Q-1 0 4 -9 M-9 4Q-1 3 -3 -10 M2 10Q1 2 10 -3',null,ink,1.8);
+        dot(g,-9,-9,1.8,tip);break;
+      case 'strata':
+        for(const [i,color] of [print,tip,'#73c94c','#239bc5'].entries()){
+          g.fillStyle=color;g.fillRect(-12+i*4.8,-12,5,24);
+        }
+        break;
+      case 'star':
+        mark(g,'M0 -11L3 -4L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -4Z',print);
+        mark(g,'M0 -9L0 0L-8 -3L-2 -3Z',tip);break;
+      case 'cherry':
+        mark(g,'M-5 5Q0 0 1 -8Q6 -2 5 4',null,tip,2.2);
+        mark(g,'M1 -7Q5 -13 10 -8Q5 -4 1 -7Z',tip);
+        dot(g,-5,5,5,print);dot(g,5,4,5,print);
+        dot(g,-6,3,1.4,cream);dot(g,4,2,1.4,cream);break;
+      case 'rails':
+        mark(g,'M-12 -10L-3 0 -12 10 -4 10 5 0 -4 -10Z',print);
+        mark(g,'M1 -10L10 0 1 10H5L14 0 5 -10Z',tip);break;
+      case 'poppy':
+        dot(g,-5,0,5.8,print);dot(g,6,-7,3.8,tip);dot(g,6,7,3.8,tip);break;
+      case 'skyline':
+        mark(g,'M-12 12V-5H-6V1H-2V-8H1V-11H4V-8H7V-2H12V12Z',print);
+        g.fillStyle=tip;g.fillRect(-10,0,2.6,3.2);g.fillRect(.5,-5,3.3,3);g.fillRect(.5,3,3.3,3);g.fillRect(8,5,2,3);break;
+      case 'waves':
+        mark(g,'M-12 1Q-6 8 0 1T12 1V12H-12Z',print);
+        mark(g,'M-12 1Q-6 8 0 1T12 1',null,tip,2.8);dot(g,-4,-6,3.7,'#ffda45');break;
       case 'orbit':
         mark(g,'M-4 -11 Q-3 -2 5 0 Q-3 1 -4 11 Q-5 2 -12 0 Q-5 -1 -4 -11Z',print);
         dot(g,8,-5,3.6,tip);dot(g,7,7,2,cream);break;
@@ -156,18 +240,38 @@ globalThis.DESIGNER_LACES=(()=>{
     }
     g.putImageData(pixels,0,0);return c;
   }
-  const cache=new Map();
+  // Keep the two most recently rendered styles, including the last pair
+  // while both shoe cards switch. Only dispose textures made for these laces.
+  let active,previous;
+  function release(pair){
+    if(!pair)return;
+    for(const tex of pair.frames.values()){
+      // The game's tongue-free version owns a separate GPU texture.
+      if(typeof sockTextures!=='undefined'){
+        sockTextures.get(tex)?.dispose();
+        sockTextures.delete(tex);
+      }
+      tex.dispose();
+    }
+  }
   function texture(n){
     const s=find(equipped());
     if(!s||!seeds[n])return;
-    const k=s.id+'-'+n;
-    if(!cache.has(k)){
+    if(active?.id!==s.id){
+      if(previous?.id!==s.id){
+        release(previous);
+        previous={id:s.id,frames:new Map()};
+      }
+      [active,previous]=[previous,active];
+    }
+    const frames=active.frames;
+    if(!frames.has(n)){
       const original=shoeTex(n);
       if(!original.image?.width)return;
       const tex=new THREE.CanvasTexture(dye(n,original.image,s));
-      tex.anisotropy=original.anisotropy;cache.set(k,tex);
+      tex.anisotropy=original.anisotropy;frames.set(n,tex);
     }
-    return cache.get(k);
+    return frames.get(n);
   }
   const cords=new WeakMap();
   function dressCord(material){
@@ -325,5 +429,5 @@ globalThis.DESIGNER_LACES=(()=>{
     }
     const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;return tex;
   }
-  return {styles,owned,equipped,grant,equip,reset,texture,dressCord,swatch,preview,windowArt,windowTexture,muralTexture};
+  return {styles,owned,equipped,grant,equip,reset,texture,dressCord,swatch,band,dye,preview,windowArt,windowTexture,muralTexture};
 })();

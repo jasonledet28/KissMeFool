@@ -240,7 +240,7 @@ $('artScope').onchange=showPartActions
 function editTarget(){
  const a=selected()
  if(!a)return null
- const item=asset(a.k),talk=action()==='Talk'&&!!item.talk
+ const item=asset(a.k),talk=action()==='Talk'&&!usesBaseArt(a)&&!!item.talk
  const id=masterId(a.k,talk),master=id&&masterRecord(id)
  const shared=!!master&&$('artScope').value==='shared'
  const k=shared?master.key:a.k

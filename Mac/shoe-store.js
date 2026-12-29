@@ -210,7 +210,7 @@ const STORY=(()=>{
   // ownership at checkout so even a double click only spends coins once.
   function showRack(id){
     present('rack','Designer laces');
-    const balance=header('Designer laces');
+    const balance=header('Designer laces · '+laces.styles.length);
     const shelf=el('div','soleShelf'),list=el('div','soleChoices'),fitting=el('div','soleFitting');
     const art=el('div','soleTryOn'),name=el('h3'),buy=el('button','soleBuy');
     const original={id:'',name:'Original laces',price:0};
@@ -250,7 +250,9 @@ const STORY=(()=>{
       balance();select(selected)
     };
     fitting.append(art,name,buy);shelf.append(list,fitting);content.append(shelf);
-    select(laces.styles.find(s=>s.id===(id||laces.equipped()))||laces.styles[0])
+    select(laces.styles.find(s=>s.id===(id||laces.equipped()))||laces.styles[0]);
+    const initial=buttons.find(([s])=>s===selected)[1];
+    initial.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   function showSocks(){
     present('socks','Sole-o-Matic');

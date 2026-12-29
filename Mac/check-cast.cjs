@@ -426,7 +426,8 @@ for(const group of [['Bea','Kit','Dee','Spritz','Inspector','Graffiti Kid','Cura
 }
 console.log(Object.keys(win.rigMasters).length,'masters. Shared edits, private artwork and separate speech checked.')
 const partsPage=read('Character Parts.html')
-const frame=Function(partsPage.slice(partsPage.indexOf('function frameDrawing('),partsPage.indexOf('function render('))+';return frameDrawing')()
+const frame=Function(partsPage.slice(partsPage.indexOf('function usesBaseArt('),partsPage.indexOf('function jointForAction('))+
+ partsPage.slice(partsPage.indexOf('function frameDrawing('),partsPage.indexOf('function render('))+';return frameDrawing')()
 {
  const rig=structuredClone(templates[alien]),before=structuredClone(rig)
  const view=poseLayers(rig.side,'Walk'),sleeve=view.find(l=>l.id==='shoulder_right')

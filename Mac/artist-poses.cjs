@@ -21,7 +21,7 @@ module.exports=function artist(dir,talk,{G,P,E,shoe,palmPath,palmFolds,gripPath,
  }
  const hood=profile?'M-22 -116Q-38 -111 -32 -90Q-30 -85 -17 -81L-7 -104Z':
   'M-34 -93Q-52 -103 -39 -116Q-29 -128 11 -124Q48 -124 43 -100L33 -90Z'
- add('hood','accessory','body',0,-109,G(P(hood,3,sea),0,0,0,profile?sign:width,1))
+ if(!rear)add('hood','accessory','body',0,-109,G(P(hood,3,sea),0,0,0,profile?sign:width,1))
  function arm(s){
   const n=side(s),can=s<0,front=s*depth
   const ax=profile?sign*(s===near?-5:3):front*28*width,ay=-103
@@ -94,11 +94,16 @@ module.exports=function artist(dir,talk,{G,P,E,shoe,palmPath,palmFolds,gripPath,
    const tie='M13 -113Q17 -100 17 -87'
    add('drawstrings','accessory','body',sign*13,-110,G(P(tie,4)+P(tie,1.9,'none',cream)+E(17,-86,1.6,2.5),0,0,0,sign,1))
   }
- }else{
-  add('hood_fold','accessory','body',0,-108,G(P('M-37 -112Q-39 -94 -20 -87Q-9 -81 0 -81Q15 -81 29 -93Q37 -102 36 -112Z',3,sea)+P('M-26 -104Q-22 -97 -15 -96M26 -102L21 -98',1.6),quarter?-sign*5:0,0,0,width,1))
  }
  if(!profile&&!quarter)arm(-near)
  arm(near)
+ if(rear){
+  // One removable hood. The neck pivot sits under the hair. Keeping the
+  // entire silhouette above both sleeves leaves a clean shirt underneath.
+  const shell='M-31 -107Q-31 -115 -23 -115Q-1 -113 23 -115Q31 -116 31 -107C31 -90 20 -81 1 -81C-19 -81 -31 -90 -31 -107Z'
+  const folds='M-25 -103Q-22 -98 -17 -97M24 -104Q23 -100 19 -98'
+  add('hood','accessory','body',0,-109,P(shell,3.1,sea)+P(folds,1.55))
+ }
  // Short locks frame the temples. The face stays clear of the cap brim
  // and only the visible ear remains in profile. All pivots follow the chin.
  const tilt=talk?-5*sign:0,hx=(quarter||profile?sign*2:0),hy=-149

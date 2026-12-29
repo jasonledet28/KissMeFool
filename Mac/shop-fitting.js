@@ -1,6 +1,39 @@
 // Isolated try-on. The package supplies the same art and gait used by shoeShow.
-function sockFitting(entries,section,footer){
+const fittingArt=(()=>{
  /*GAME_SHOES*/
+ let loading
+ function load(){
+  return loading??=Promise.all([...Object.keys(shoeOpenings),'shadow'].map(async key=>{
+   const im=new Image();im.src=SHOE_IMG[key];await im.decode()
+   return [key,paintedShoe(key,im)]
+  })).then(Object.fromEntries)
+ }
+ function draw(g,getShoe,mode,clock,drawSock){
+  g.clearRect(0,0,g.canvas.width,g.canvas.height)
+  const wrap=clock%1.45,air=mode===2&&wrap>.2&&wrap<.95
+  const lift=air?Math.sin(Math.PI*(wrap-.2)/.75):0
+  const squash=mode===2?(wrap<.2?Math.sin(Math.PI*wrap/.2):wrap>=.95&&wrap<1.23?Math.sin(Math.PI*(wrap-.95)/.28):0):0
+  for(const far of [1,0]){
+   const t=(clock/.98+far*.5)%1,walk=mode===1,ps=PLAYER_SHOES
+   const frame=walk?ps.cycleFrames.find(f=>t<f.until).frame:air?'jump':ps.idleFrame
+   const shoe=getShoe(frame),p=ps.frames[frame]
+   const swing=Math.max(0,(t-ps.stance)/(1-ps.stance)),arc=Math.sin(swing*Math.PI)
+   const stride=walk?108*(swing?2*swing*swing*(3-2*swing)-1:1-2*t/ps.stance):0
+   const up=walk?55*arc:68*lift
+   const flex=walk?.5*Math.sin(2*Math.PI*t):lift-squash
+   const x=330+(far?68:-68)+stride,y=g.canvas.height-68-63*far
+   g.save();g.translate(x,y);g.scale(far?.89:1,far?.89:1)
+   g.globalAlpha=.9-up/120;g.drawImage(getShoe('shadow'),-126+up*.34,-7,252-up*.68,23);g.globalAlpha=1
+   g.translate(-shoe.width/2,-p.toe[1]+p.dy-up)
+   drawSock?.(frame,flex,t,walk)
+   g.drawImage(shoe,0,0)
+   g.restore()
+  }
+ }
+ return {load,draw,get shoeOpenings(){return shoeOpenings},get sockShoeArt(){return sockShoeArt}}
+})()
+function sockFitting(entries,section,footer){
+ const {shoeOpenings,sockShoeArt}=fittingArt
  const tools=document.getElementById('fitTools'),select=document.getElementById('fitPattern')
  const buttons=[...document.querySelectorAll('#fitMotion button')],pause=document.getElementById('fitPause')
  for(const [key,d] of entries)select.add(new Option(d.name,key))
@@ -19,9 +52,9 @@ function sockFitting(entries,section,footer){
  const canvases=cards.map(c=>c.querySelector('canvas'))
  const opening=shoeOpenings
  let active=false,ready=false,mode=0,paused=false,raf,clock=0,last
- const loaded=Promise.all([...Object.keys(opening),'shadow'].map(async key=>{
-  const im=new Image();im.src=SHOE_IMG[key];await im.decode();shoes[key]=sockShoeArt(key,paintedShoe(key,im))
- }))
+ const loaded=fittingArt.load().then(frames=>{
+  for(const [key,im] of Object.entries(frames))shoes[key]=sockShoeArt(key,im)
+ })
  function sock(g,style,flex,lean){
   const key=select.value,cloth=sockKit.wrap(key),d=sockKit.designs[key]
   const trim=d.trim||d.colors[1],w=[42,48,53][style],h=[85,136,176][style]+flex*[2,9,21][style]
@@ -58,29 +91,12 @@ function sockFitting(entries,section,footer){
   g.restore()
  }
  function draw(g,style){
-  g.clearRect(0,0,660,704)
-  const wrap=clock%1.45,air=mode===2&&wrap>.2&&wrap<.95
-  const lift=air?Math.sin(Math.PI*(wrap-.2)/.75):0
-  const squash=mode===2?(wrap<.2?Math.sin(Math.PI*wrap/.2):wrap>=.95&&wrap<1.23?Math.sin(Math.PI*(wrap-.95)/.28):0):0
-  for(const far of [1,0]){
-   const t=(clock/.98+far*.5)%1,walk=mode===1,ps=PLAYER_SHOES
-   const frame=walk?ps.cycleFrames.find(f=>t<f.until).frame:air?'jump':ps.idleFrame
-   const shoe=shoes[frame],p=ps.frames[frame]
-   const swing=Math.max(0,(t-ps.stance)/(1-ps.stance)),arc=Math.sin(swing*Math.PI)
-   const stride=walk?108*(swing?2*swing*swing*(3-2*swing)-1:1-2*t/ps.stance):0
-   const up=walk?55*arc:68*lift
-   const flex=walk?.5*Math.sin(2*Math.PI*t):lift-squash
-   const x=330+(far?68:-68)+stride,y=636-63*far
-   g.save();g.translate(x,y);g.scale(far?.89:1,far?.89:1)
-   g.globalAlpha=.9-up/120;g.drawImage(shoes.shadow,-126+up*.34,-7,252-up*.68,23);g.globalAlpha=1
-   g.translate(-shoe.width/2,-p.toe[1]+p.dy-up)
+  fittingArt.draw(g,key=>shoes[key],mode,clock,(frame,flex,t,walk)=>{
    const [cx,cy,angle,width]=opening[frame]
    g.save();g.translate(cx,cy);g.scale(width/84,1.09)
    sock(g,style,flex,angle+(style===2&&walk?.09*Math.sin(2*Math.PI*t):0))
    g.restore()
-   g.drawImage(shoe,0,0)
-   g.restore()
-  }
+  })
  }
  function paint(){
   if(!active||!ready)return

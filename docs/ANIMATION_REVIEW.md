@@ -20,6 +20,8 @@ Use Wave as the reference for Jason’s adjustments in all eight views. It conta
 
 All 64 pose and view combinations matched after a test import of `Backups/Animation-Ready/Broccoli-Ink-20261229-596.json`. The packaged Playtest and Parts renderers agreed on 448 sampled frames. This checks consistency across the tools. The animation still needs a performance review.
 
+**Update in 2.18.607.** Use the current standalone Base Rig for Broccoli. The saved Wave fit included newer eye and head adjustments than the 596 backup or the 606 Walk copy. The one-time update carried these into Base Rig. Continue to check per-pose overrides before comparing motion.
+
 ## What to watch
 
 - **Apply approved feedback across the cast (F798).** After Jason approves the example, check everyone who shares the behavior. Work in small batches, preserve personal rig edits, and record who passes, who changed and why an exception makes sense. Keep a correction local if Jason asks or if a character's movement calls for it. For F797, start with Broccoli, then check grounded walkers after approval. A floating sheet, a saucer pilot and a bird with a different foot structure need their own contact tests.
@@ -518,3 +520,20 @@ The saved project had the fit on Wave. The one-time transfer copied 64 adjustmen
 **Approval pending (F798).** Start with Broccoli alone. After Jason approves, look for the same flat-footed step on other grounded walkers in small batches. Log passed, changed, skipped and untested characters with reasons. Preserve any intentionally different gait. Keep the first Run pair a separate review.
 
 Standalone 2.18.606 restored the open Graffiti Kid Wave in Compare, Back, 1×. The seven actions appeared without Float. Kept the active review in place. The saved cast matched the expected 176 rigs after reload. Playtest matched the saved Parts output in 37,396 rendered frame checks. Ghost selection and Broccoli’s new Walk were verified in isolated tests with the real renderers. The native window was in use on Graffiti Kid.
+
+## 2.18.607 · Broccoli and Graffiti Kid
+
+**Broccoli · Ink** · [r27 Like](../Mac/Original-Likes/r27.png) · F796–798 and F802–805. The profile eye crop was displacing the drawing by 16.5 pixels from the saved pivot. The ¾ crops had their own offsets. Comparing only the two renderers missed this because both used the same offset. Compare each visible center against the artist's latest fitted view. A pre-drawn Talk arm also hid the adjusted sleeve in ¾ L. Use the fitted joints to gesture and the mouth drawing to speak.
+
+**Graffiti Kid · Ink and Cast revision** · [artist Like](../Mac/Original-Likes/artist.png) · F800. One rounded hood follows the shirt under the head and over the shoulders. It has independent positions in Rear R, Back and Rear L. The old hood and fold are still available to edited projects. The scripted opening stays separate.
+
+| Checks | Broccoli | Graffiti Kid |
+| --- | --- | --- |
+| 1–3 · Identity, parts and ink | All 16 saved sleeve placements, pivots, drawings, dimensions and rotations matched. The edited shirt closes gaps at both side seams. | Rear hood uses one shared vector. Shirt, hair, hat and can remain separate. The five other views were unchanged. |
+| 4–7 · Face, clothing, hands and props | Both eyes remain visible in each front ¾ view. Both profile face crops matched the latest Wave. Front palm turns inward at the wrist. Checked Talk ¾ L at 21/36. A minor overlap at the lifted right shoulder remains at high magnification. The left sleeve sits lower as fitted. No prop. | Inspected the folded edge and both cuffs through Wave. Hiding or moving the hood leaves the head, cords, hat, can and shirt in place. |
+| 8–10 · Motion | Reviewed 384 Wave and 288 Talk samples and 80 transitions in eight views. Wave wrist coordinates matched the previous fit. The 606 Walk timing is still awaiting artist approval. | Compared 1,736 frames. Only the 651 rear samples changed. Checked a temporary Wave · Back edit in isolation and after reload. |
+| 11–12 · Interaction and game | Checked Parts and Rig Review against the same data. Live street conversation, stopping at the curb and direct comparison to Mountain and Ghost at street scale remain open. | Rechecked pose isolation. No new in-scene intro or normal-speed street comparison with Mountain and Ghost in this pass. |
+
+The project copy contained 176 rigs. Eight Broccoli views and three rear views on each Graffiti Kid changed. The second load made zero further changes. A separate test protects base edits, tailored Walk, private art, order-only edits and Talk overrides. Keep this change local while Broccoli's Walk is under review.
+
+After standalone 2.18.607 reloaded, all 176 saved rigs matched the checked copy. Broccoli's 192 Walk frames kept the expected eye count and collar order in eight views. Rig Review matched Parts on 47,618 frames from this project. Playtest matched Parts on 37,396 samples and passed 1,120 action changes. The running window was in use on Accessories Shop → Laces with Wet Paint in Jump. The character checks used the saved rigs and packaged renderer without switching away from the shop.

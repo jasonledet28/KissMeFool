@@ -9,7 +9,7 @@ function section(start,end){
  return code.slice(a,b)
 }
 const defs=html.split('<script>')[1].split('</script>')[0]+fs.readFileSync('Mac/ink-library.js','utf8')
-const {ls,stock,poseLayers,writePose}=Function(defs+";return {ls:templates['Mrs. Bloom · Ink']['¾ R'],stock,poseLayers,writePose}")()
+const {ls,stock,poseLayers,writePose,usesBaseArt}=Function(defs+";return {ls:templates['Mrs. Bloom · Ink']['¾ R'],stock,poseLayers,writePose,usesBaseArt}")()
 const base=structuredClone(ls),items=poseLayers(ls,'Walk')
 const pending=[],cache=new Map()
 class Image{
@@ -29,7 +29,7 @@ function canvas(width){
 const ctx=canvas(960),small=canvas(84)
 const fields={motion:{value:'Walk'},expression:{value:'Walk'},zoom:{value:100},
  thumb:{getContext:()=>small},up:{},down:{},layers:{querySelector:()=>null},designDialog:{}}
-const scope={$,ctx,cache,DOMMatrix,Image,createImageBitmap:async im=>({src:im.src,ready:true}),
+const scope={$,ctx,cache,DOMMatrix,Image,usesBaseArt,createImageBitmap:async im=>({src:im.src,ready:true}),
  layers:()=>items,asset:k=>stock[k],selected:()=>items.find(l=>l.id==='shoulder_right'),
  action:()=>fields.expression.value,edit:fn=>{fn();writePose(ls,'Walk',items);ui.draw()},msg:assert.fail}
 function $(id){return fields[id]}

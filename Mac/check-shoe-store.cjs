@@ -53,6 +53,7 @@ class Element {
  click(){if(!this.disabled)this.onclick?.({target:this,stopPropagation:noop})}
  cloneNode(){return new Element()}
  getBoundingClientRect(){return {x:10,y:30,width:110,height:110}}
+ scrollIntoView(){this.inView=true}
  getContext(){return ctx}
  addEventListener(){} setAttribute(){} removeAttribute(){} focus(){} animate(){}
 }
@@ -220,6 +221,8 @@ assert(!button('solePrompt').hidden)
 assert(tap(sole.rack))
 assert.equal(panel.dataset.type,'rack')
 const select=id=>body.find(e=>e.dataset.lace===id).click(),buy=()=>button('soleBuy').click()
+assert.equal(new Set(laces.styles.map(s=>s.id)).size,laces.styles.length)
+assert.deepEqual(Array.from(laces.styles.slice(0,6),s=>s.id),['picnic','voltage','daisy','slices','crosswalk','orbit'])
 const {price,id}=laces.styles[0]
 select(id);buy()
 assert(!laces.owned(id));assert.equal(P2.coins,0)
@@ -227,6 +230,18 @@ P2.addCoins(price);select(id)
 assert.equal(P2.coins,price)
 buy();buy();assert(laces.owned(id));assert.equal(laces.equipped(),id);assert.equal(P2.coins,0)
 select('none');buy();assert.equal(laces.equipped(),'')
+select(id);buy();assert.equal(P2.coins,0);assert.equal(laces.equipped(),id)
+// Test every new design, including the last row, against a disposable wallet.
+for(const s of laces.styles.slice(1)){
+ assert(Number.isInteger(s.price)&&s.price>0)
+ P2.addCoins(s.price)
+ select(s.id);assert.equal(P2.coins,s.price)
+ buy();buy();assert.equal(P2.coins,0);assert.equal(laces.equipped(),s.id)
+}
+close();run();button('solePrompt').click()
+const last=laces.styles.at(-1).id
+assert(body.find(e=>e.dataset.lace===last).inView,'Bring equipped pair into view on reopening')
+assert.equal(game(save).laces.equipped(),last)
 select(id);buy();assert.equal(P2.coins,0);assert.equal(laces.equipped(),id)
 close()
 Object.assign(P,{x:sole.socks.position.x,z:-1.5});run()

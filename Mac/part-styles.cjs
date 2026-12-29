@@ -9,7 +9,7 @@ const colors={
  'df7957':'Coral','adcfe1':'Light blue','70b8ab':'Teal','241d17':'Black'
 }
 const props={'Windy Hat':'Parrot','Striped Kid':'Frog',Cowboy:'Hobby horse',Sal:'Watch',Dee:'Music player',Gus:'Hose','Mrs. Bloom':'Grocery bag',Ollie:'Skateboard','Graffiti Kid':'Spray can'}
-const accessories={pocket:'Paint spot pocket',drawstrings:'Hood drawstrings',hood:'Hood',hood_fold:'Folded hood',second_peak:'Small peak',cloud_1:'Cloud',cloud_2:'Cloud',pine:'Pine tree',cap:'Baseball cap',ring:'Planet ring'}
+const accessories={pocket:'Paint spot pocket',drawstrings:'Hood drawstrings',hood:'Hood',second_peak:'Small peak',cloud_1:'Cloud',cloud_2:'Cloud',pine:'Pine tree',cap:'Baseball cap',ring:'Planet ring'}
 const mouths={
  'Curly Girl':'Straight mouth','Striped Kid':'Straight mouth','Star Glasses':'Straight mouth',
  Princess:'Straight mouth',Robot:'Straight mouth','Windy Hat':'Straight mouth',Sal:'Straight mouth','Fry Guys':'Straight mouth',
@@ -185,6 +185,14 @@ function register({stock,templates,vectors,talkVectors}){
      /<path [^>]*fill="#|<ellipse /.test(talk)?'Open mouth':'Wide smile'
    }
   }
+ }
+ // The same hood hangs a little off center on rear turns. Keep a single
+ // full-size vector and move its layer, so the three views share art edits.
+ const artist=templates['Graffiti Kid · Ink']
+ for(const [view,dx] of [['Rear R',-6],['back',0],['Rear L',6]]){
+  const hood=artist[view].find(l=>l.id==='hood')
+  hood.x+=dx
+  stock[hood.k].partStyle='Rounded hood'
  }
  for(const a of Object.values(stock))if(a.eyeStyle)a.partStyle=a.eyeStyle
 }

@@ -298,7 +298,7 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
   }
   const item=rigAsset(library,l.k)
   const frame=frameDrawing(l,item,still?null:time,still&&action==='Talk',mats.court)
-  const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
+  const m=drawingMatrix(mats,l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
   const flight=flightDrawing(mats,l,item,frame,(t,d,w,fill,stroke)=>{
    art+='<g transform="matrix('+[t.a,t.b,t.c,t.d,t.e,t.f].join(' ')+')">'+P(d,w,fill,stroke)+'</g>'

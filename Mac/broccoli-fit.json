@@ -1,0 +1,269 @@
+{
+ "front": {
+  "order": [
+   "leg_right",
+   "shoe_right",
+   "leg_left",
+   "shoe_left",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "shorts",
+   "head",
+   "body",
+   "eye_left",
+   "eye_right",
+   "mouth"
+  ],
+  "fit": {
+   "arm_right": {
+    "r": 7.9
+   },
+   "forearm_right": {
+    "r": -4.7
+   },
+   "arm_left": {"x": 217.4, "r": -12.3},
+   "forearm_left": {"x": 199.58, "r": 12},
+   "shoulder_left": {"x": 217.4},
+   "hand_left": {"x": 197.96},
+   "head": {"x": 239.68473451327435, "y": 220.68528761061947, "scale": 0.88},
+   "eye_left": {"x": 231.18473451327435, "y": 187.18528761061947},
+   "eye_right": {"x": 248.18473451327435, "y": 187.93528761061947},
+   "mouth": {"x": 241.93473451327435, "y": 205.68528761061947}
+  }
+ },
+ "¾ R": {
+  "order": [
+   "leg_right",
+   "shoe_right",
+   "leg_left",
+   "shoe_left",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right",
+   "head",
+   "shorts",
+   "body",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "eye_left",
+   "eye_right",
+   "mouth"
+  ],
+  "fit": {
+   "arm_left": {"x": 213.9, "y": 236.3},
+   "forearm_left": {"x": 202.44660000000002, "y": 262.30000000000007},
+   "shoulder_left": {"x": 218.16438053097343, "y": 235.39361172566367, "r": -7.5},
+   "hand_left": {"x": 205.30995000000001, "y": 290.30000000000007},
+   "head": {"x": 235.43859003275486, "y": 218.96660046259052, "scale": 0.9},
+   "eye_left": {"x": 248.93859003275486, "y": 185.46660046259052},
+   "eye_right": {"x": 260.57050374956873, "y": 185.88935120005365},
+   "mouth": {"x": 255.18859003275463, "y": 201.96660046259052}
+  }
+ },
+ "side": {
+  "order": [
+   "leg_right",
+   "shoe_right",
+   "leg_left",
+   "shoe_left",
+   "arm_right",
+   "shoulder_right",
+   "head",
+   "forearm_right",
+   "hand_right",
+   "shorts",
+   "body",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "eyes",
+   "mouth"
+  ],
+  "fit": {
+   "shoulder_right": {"x": 246.20782632743365, "y": 232.46667588495575},
+   "arm_left": {"x": 225.7, "y": 233.9},
+   "forearm_left": {"x": 227.32, "y": 259.9000000000003},
+   "shoulder_left": {"x": 227.17262168141593, "y": 233.15539269911503, "scale": 1.0590000000000002, "r": -37.5, "scaleX": 1.6949588477366255, "scaleY": 0.7040000000000001},
+   "hand_left": {"x": 232.9899999999999, "y": 287.9000000000002},
+   "head": {"x": 237.24585176991152, "y": 219.59015486725662, "scale": 0.8540000000000001, "scaleX": 0.8415730337078652},
+   "eyes": {"x": 252.95871393857135, "y": 188.45328594226024},
+   "mouth": {"x": 267.74585176991155, "y": 201.09015486725662}
+  },
+  "revised": {
+   "eyes": {"x": 267.4532321868978, "y": 190.22138401276652}
+  }
+ },
+ "Rear R": {
+  "order": [
+   "leg_right",
+   "shoe_right",
+   "leg_left",
+   "shoe_left",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right",
+   "shorts",
+   "head",
+   "body",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left"
+  ],
+  "fit": {
+   "leg_right": {"x": 225.1480979140329},
+   "shoe_right": {"x": 227.43877791403287},
+   "leg_left": {"x": 252.38553943471192},
+   "shoe_left": {"x": 250.09485943471194},
+   "arm_left": {"x": 263.4, "y": 235.6, "r": 18.3},
+   "forearm_left": {"x": 277.14408000000003, "y": 261.6000000000002, "r": -20.5},
+   "shoulder_left": {"x": 260.4, "y": 236.9},
+   "hand_left": {"x": 282.29810999999995, "y": 289.6000000000001, "r": -24.1, "flip": true},
+   "head": {"x": 236.78719579646017, "y": 222.92325774336283, "scale": 0.88}
+  }
+ },
+ "back": {
+  "order": [
+   "leg_right",
+   "shoe_right",
+   "leg_left",
+   "shoe_left",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "head",
+   "shorts",
+   "body"
+  ],
+  "fit": {
+   "arm_right": {
+    "r": -10
+   },
+   "forearm_right": {
+    "r": 11.7
+   },
+   "arm_left": {
+    "r": 9.8
+   },
+   "forearm_left": {
+    "r": -12.5
+   },
+   "head": {
+    "scale": 0.9
+   }
+  }
+ },
+ "Rear L": {
+  "order": [
+   "leg_left",
+   "shoe_left",
+   "leg_right",
+   "shoe_right",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "shorts",
+   "head",
+   "body",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right"
+  ],
+  "fit": {
+   "arm_right": {"x": 214.6, "y": 234.7, "r": -20.1},
+   "forearm_right": {"x": 200.85592, "y": 260.70000000000005, "r": 15.8},
+   "shoulder_right": {"x": 217.85556899205645, "y": 236.56758287043112, "r": 9.6},
+   "hand_right": {"x": 195.70189, "y": 288.70000000000016},
+   "head": {"x": 242.4951603982301, "y": 222.58102876106193, "scale": 0.88}
+  }
+ },
+ "Left": {
+  "order": [
+   "leg_left",
+   "shoe_left",
+   "leg_right",
+   "shoe_right",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "shorts",
+   "head",
+   "body",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right",
+   "eyes",
+   "mouth"
+  ],
+  "fit": {
+   "arm_right": {"x": 244, "y": 249},
+   "forearm_right": {"x": 241.38, "y": 278},
+   "shoulder_right": {"x": 240.98631084070794, "y": 243.83960176991147, "r": 28.3, "scaleX": 1.5843621399176955},
+   "hand_right": {"x": 235.71, "y": 306},
+   "head": {"x": 244.25400995575225, "y": 223.7508296460177, "scale": 0.84, "scaleX": 0.8876404494382022},
+   "eyes": {"x": 228.4890763274337, "y": 196.56650995575225},
+   "mouth": {"x": 213.75400995575225, "y": 205.2508296460177}
+  },
+  "revised": {
+   "head": {"x": 244.25400995575225, "y": 218.74391592920355, "scale": 0.84, "scaleX": 0.8876404494382022},
+   "eyes": {"x": 214.24681969026554, "y": 191.5595962389381},
+   "mouth": {"x": 213.75400995575225, "y": 200.24391592920355}
+  }
+ },
+ "¾ L": {
+  "order": [
+   "leg_left",
+   "shoe_left",
+   "leg_right",
+   "shoe_right",
+   "arm_left",
+   "forearm_left",
+   "shoulder_left",
+   "hand_left",
+   "head",
+   "shorts",
+   "body",
+   "arm_right",
+   "forearm_right",
+   "shoulder_right",
+   "hand_right",
+   "eye_right",
+   "eye_left",
+   "mouth"
+  ],
+  "fit": {
+   "leg_left": {"x": 224.84615191439408, "y": 298.0028219252303},
+   "shoe_left": {"x": 227.13683191439407, "y": 377.0028219252303},
+   "leg_right": {"x": 254.78699780567095, "y": 297.8193967852627},
+   "shoe_right": {"x": 252.49631780567097, "y": 376.8193967852627},
+   "arm_right": {"x": 263, "r": 11.8},
+   "forearm_right": {"x": 274.4534000000001, "r": -15.9},
+   "shoulder_right": {"x": 261.1450002398464, "y": 234.2267285748311},
+   "hand_right": {"x": 271.59005},
+   "head": {"x": 242.20685840707964, "y": 219.5880807522124, "scale": 0.9},
+   "eye_right": {"x": 228.70685840707964, "y": 186.0880807522124},
+   "eye_left": {"x": 216.69238569321533, "y": 186.8380807522124},
+   "mouth": {"x": 222.45685840707964, "y": 202.5880807522124}
+  }
+ }
+}

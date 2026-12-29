@@ -632,7 +632,9 @@ window.roomArt={
    rect(6,6,326,48,gold,3,6)
    label('DESIGNER LACES',169,39,29,ink,280)
    for(const x of [17,321])for(let i=0;i<4;i++)rect(x-4,14+i*8,8,8,i%2?ink:paper,0)
-   laces.styles.forEach(({id,name,price,colors},i)=>{
+   // The six pegs match the ray targets in shoe-store.js. The pop-up
+   // carries the full collection, including pairs beyond the first row.
+   laces.styles.slice(0,6).forEach(({id,name,price,colors},i)=>{
     const x=68+101*(i%3),y=66+95*Math.floor(i/3)
     g.save();g.translate(x,y);g.rotate(Math.sin(i*7+.42)*.031)
     rect(-44,3,91,87,'#163c31',0,4);rect(-45,0,90,87,paper,2.5,5)

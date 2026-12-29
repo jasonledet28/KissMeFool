@@ -69,8 +69,11 @@ function poseForRig(name,pose){
 }
 // Change the center of rotation without moving the artwork. The alternate
 // crop already contains the gesture, including the new elbow and wrist.
+function usesBaseArt(l){
+ return !!l.k&&l.baseDrawing===l.k
+}
 function jointForAction(l,action){
- if(l.hover||action!=='Talk'||!l.talkPivot)return l
+ if(usesBaseArt(l)||l.hover||action!=='Talk'||!l.talkPivot)return l
  const [dx,dy]=l.talkPivot
  return {...l,x:l.x+dx,y:l.y+dy,px:l.px+dx/(l.w*(l.scaleX??1)),py:l.py+dy/(l.h*(l.scaleY??1))}
 }
@@ -331,7 +334,82 @@ function artistView(dir){
  }
  return next
 }
+// Broccoli was fitted in Wave with the hands down. The 606 Walk was
+// generated from that setup, so we can recognize the copy independently
+// of newer Wave edits. Promote only a clean neutral setup. Every later
+// adjustment to Base Rig then reaches all poses without another copy.
+function fitBroccoli(S){
+ if(typeof broccoliFit==='undefined')return 0
+ const name='Broccoli · Ink',views=S.cast[name]
+ if(!views)return 0
+ let count=0
+ for(const key of rigViewKeys){
+  const ls=views[key],ref=broccoliFit[key],source=templates[name]?.[key]
+  if(!ls||!ref||!source)continue
+  const shirt=ls.find(l=>l.id==='body'),profile=key==='side'||key==='Left'
+  const seam=profile&&shirt?.k===priorStalkShirt.k
+  const old=seam?source.map(l=>l.id==='body'?priorStalkShirt:l):source
+  if(!matchesStockView(ls.map(({poses,...l})=>l),old))continue
+  if(ls.some(l=>l.poseOnly||rigAsset(S,l.k)!==(stock[l.k]||retiredParts[l.k])||
+     [...Object.keys(l.poses||{}),...Object.keys(l.order||{})].some(a=>a!=='Wave'&&a!=='Walk')))continue
+  const fresh=ls.every(l=>!l.poses&&!l.order)
+  if(!fresh){
+   // Manual Walk edits (including order alone) protect that view.
+   if(ls.some(l=>ref.order[l.order?.Walk]!==l.id||l.order?.Wave==null||
+     !matchesStockView([l.poses?.Walk||{}],[ref.fit[l.id]||{}])))continue
+   const head=ls.find(l=>l.id==='head')
+   if(!head.poses?.Wave||head.order.Wave>=shirt.order.Wave||
+    poseLayers(ls,'Wave').some((l,i)=>l.k!==ls[i].k||l.hide!==ls[i].hide||
+     l.kind==='hand'&&l.y<shirt.y-12))continue
+  }
+  if(seam)Object.assign(shirt,source.find(l=>l.id==='body'))
+  for(const l of ls){
+   Object.assign(l,fresh?(ref.revised?.[l.id]||ref.fit[l.id]):l.poses?.Wave)
+   l.order={Base:fresh?ref.order.indexOf(l.id):l.order.Wave}
+   delete l.poses
+   // Retire the pre-drawn gesture together with its displaced wrist.
+   // A replacement drawing can still supply its own Talk alternate.
+   // The alternate stalk has another tilt baked into the vector. Nod
+   // the fitted head and eyes together and change just the mouth art.
+   if(l.kind!=='mouth'&&stock[l.k].talk)l.baseDrawing=l.k
+   // Move the registration correction into the actual eye/mouth pivot
+   // once. Preserve the artist's visible placement in both expressions.
+   const a=stock[l.k].talk
+   if(a?.matchCenter&&l.parent==='head'&&l.px===.5&&l.py===.5&&!l.r&&!l.flip&&l.scale===1){
+    l.x+=(a.dx+(a.w-a.baseW)/2)*l.w*(l.scaleX??1)/a.baseW
+    l.y+=(a.dy+(a.h-a.baseH)/2)*l.h*(l.scaleY??1)/a.baseH
+    l.centeredFace=l.k
+   }
+  }
+  count++
+ }
+ return count
+}
 function fitCastPass(S){
+ if(S.castFitVersion>=607)return 0
+ let count=fitCastPass606(S)+fitBroccoli(S)
+ // F800. The old rear hood spanned two layers on opposite sides of the
+ // shirt. Replace just that pair, keeping all other saved registrations.
+ const artist='Graffiti Kid · Ink'
+ if(typeof priorArtist!=='undefined')for(const [view,old] of Object.entries(priorArtist.hoods||{})){
+  const hood=templates[artist][view].find(l=>l.id==='hood')
+  for(const name of [artist,'Graffiti Kid · Cast revision']){
+   const ls=S.cast[name]?.[view]
+   if(!ls)continue
+   const pair=ls.filter(l=>l.id==='hood'||l.id==='hood_fold')
+   if(!matchesStockView(pair,old)||pair.some(l=>l.order||rigAsset(S,l.k)!==(stock[l.k]||retiredParts[l.k])))continue
+   if(ls.some(l=>[l,...Object.values(l.poses||{})].some(p=>p.parent==='hood_fold'||p.parent==='hood')))continue
+   const keep=ls.filter(l=>!pair.includes(l)),head=keep.findIndex(l=>l.id==='head')
+   if(head<0)continue
+   keep.splice(head,0,{...hood})
+   S.cast[name][view]=keep
+   count++
+  }
+ }
+ S.castFitVersion=607
+ return count
+}
+function fitCastPass606(S){
  if(S.castFitVersion>=606)return 0
  let count=fitCastPass601(S)
  // F777, F796. Broccoli was fitted on Wave. Copy that neutral setup
@@ -1608,6 +1686,17 @@ function bipedMotion(view,time,act,motion,project){
  // Small placement corrections on Jason's Astronaut and Broccoli are
  // neutral adjustments. A raised Wave setup already includes the lift.
  const raised=greeting&&arms.every((l,i)=>abs(l.r-greeting[i])<32)
+ // A palm turns as the elbow lifts. Reflect the drawing along the painted
+ // forearm, never the moving joint or its children. The left profile is
+ // already palm-out and any hand that Jason flipped keeps that choice.
+ const broccoli=name==='Broccoli · Ink'
+ const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
+ const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
+ const speechAngles=gesture&&greetingAngles(...arms,sign,dir,name)
+ if(broccoli&&free&&dir!==6&&(greet>.55||gesture)&&amp(free.hand)&&original(free.hand,true)){
+  const {hand,fore}=free
+  out.palmTurn={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
+ }
  const blink=act==='Idle'?max(0,1-abs(t-.69)/.046):0
  function follow(l){
   if(out.has(l))return out.get(l)
@@ -1623,6 +1712,9 @@ function bipedMotion(view,time,act,motion,project){
    const carrying=free?.occupied.has(left?'left':'right')
    if(greeting&&index>=0){
     r=greeting[index]*(greet-(raised?1:0))+sign*(upper?2:wrist?19:8)*hello
+   }else if(gesture&&index>=0){
+    // Talk has its own quieter arc, with the near elbow lower than Wave.
+    r=speechAngles[index]*(upper ? .68 : .98)*emphasis+(wrist?sign*7*beat:0)
    }else if(carrying){
     if(wrist)r=-lean*tilt*energy*amp(body)
     // Carry the can through the stride with a small delayed wrist
@@ -1696,6 +1788,7 @@ function joinCastActions(from,to,progress){
   return m
  }
  to.ls.forEach(attach)
+ out.palmTurn=w<.5?from.mats.palmTurn:to.mats.palmTurn
  if(from.mats.treads||to.mats.treads)for(const l of to.ls){
   const old=prev.get(l.id)
   if(!old||old.k!==l.k||l.kind!=='foot')continue
@@ -2256,8 +2349,13 @@ function drawOrder(ls,action){
  const sorted=ls.map((l,i)=>({l,rank:l.order?.[action]??l.order?.Base??i})).sort((a,b)=>a.rank-b.rank).map(o=>o.l)
  return sorted
 }
+function drawingMatrix(mats,l){
+ const palm=mats.palmTurn,m=mats.get(l)
+ return palm&&palm.id===l.id&&palm.k===l.k&&!l.flip?
+  m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m
+}
 function frameDrawing(l,item,time,stillTalk=false,court=false){
- const speak=(!l.hover||l.kind==='mouth')&&!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&l.kind!=='wing'&&(l.kind!=='mouth'||Math.cos(6*Math.PI*time)<.55))
+ const speak=!usesBaseArt(l)&&(!l.hover||l.kind==='mouth')&&!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&l.kind!=='wing'&&(l.kind!=='mouth'||Math.cos(6*Math.PI*time)<.55))
  const alt=speak?item.talk:null
  // Stretch the local drawing about its pivot. Descendants keep their proportions.
  const w=l.w*(l.scaleX??1),h=l.h*(l.scaleY??1)
@@ -2267,7 +2365,10 @@ function frameDrawing(l,item,time,stillTalk=false,court=false){
  // pixels away from Rest, especially on Nico's forward lean in profile.
  // The ordinary and speaking crops on a narrow profile share one center.
  // Use the layer's actual dimensions so edits to the rig stay additive.
- if(!speak&&item.talk?.baseW&&item.talk.baseH&&
+ if(l.k&&l.centeredFace===l.k){
+  frame.x=-(l.flip?1-l.px:l.px)*w+(w-frame.w)/2
+  frame.y=-l.py*h+(h-frame.h)/2
+ }else if(!speak&&item.talk?.baseW&&item.talk.baseH&&
     (item.talk.matchCenter||time!=null&&l.kind==='mouth'&&$('motion').value==='Talk')){
   const a=item.talk
   frame.x+=(a.dx+(a.w-a.baseW)/2)*w/a.baseW
@@ -2393,7 +2494,7 @@ for(let a of mats.sequence||drawOrder(ls,act)){
  }
  let frame=frameDrawing(a,asset(a.k),time,time==null&&act==='Talk',mats.court)
  if(flightCanvas(c,base,mats,a,asset(a.k),frame))continue
- const im=image(a.k,frame.speak);c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
+ const im=image(a.k,frame.speak);c.setTransform(base.multiply(drawingMatrix(mats,a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
 }
 function render(c,time,display=false){
 let f=c.canvas.width/480,z=display?+$('zoom').value/100:1
@@ -2646,14 +2747,17 @@ for(const [name,views] of Object.entries(priorFaces))for(const [view,ls] of Obje
  const old=ls.find(l=>l.id==='head')
  if(head&&old&&old.k!==head.k&&!priorHeads[name]&&!priorGlasses.heads[name]&&!priorFeatures[name]&&castIndex[name]?.castId!=='bloom')headRefs.set(head.k,old.k)
 }
+function showTalkArt(k){
+ return action()==='Talk'&&!layers().some(l=>l.k===k&&usesBaseArt(l))
+}
 function previewURL(k,a){
  const art=k&&S.masters?.[a.master]?asset(k):headRefs.has(k)?asset(headRefs.get(k)):k?asset(k):a
- return (art.talkOnly||action()==='Talk')&&art.talk?art.talk.url:art.url
+ return (art.talkOnly||showTalkArt(k))&&art.talk?art.talk.url:art.url
 }
 function libraryThumbnail(k,a){
  const im=new Image()
  im.loading='lazy'
- const speech=!!((a.talkOnly||action()==='Talk')&&a.talk)
+ const speech=!!((a.talkOnly||showTalkArt(k))&&a.talk)
  const fit=sourceFit(k,speech)
  if(fit.scaleX!==1||fit.scaleY!==1){
   // Contain the uncropped aspect ratio in the tile without modifying the PNG.
@@ -2671,7 +2775,7 @@ function libraryThumbnail(k,a){
 }
 function library(){
 let all=$('source').value==='In use'?Object.fromEntries(layers().map(l=>[l.k,asset(l.k)]).filter(([,a])=>a)):{...stock,...S.custom},q=$('search').value.toLowerCase(),filter=$('source').value,kind=$('cat').value
-const picked=selected(),talk=action()==='Talk'
+const picked=selected(),talk=action()==='Talk'&&(!picked||!usesBaseArt(picked))
 const fitted=byView.get(S.view)
 const sameSide=k=>!picked||adding||picked.kind==='ear'||!/_((left)|(right))$/.test(picked.id)||slots.get(S.view+k)?.has(picked.id)
 const label=(k,a)=>S.custom[k]?a.name:partLabel(a,talk)
@@ -2696,7 +2800,7 @@ entries.sort(([k,a],[j,b])=>rank(j,b)-rank(k,a))
 const unused=filter==='Custom'?unusedImports().length:0
 $('cleanup').hidden=!unused;$('cleanup').textContent='Remove unused imports ('+unused+')'
 if(S.masters)entries=entries.map(([k,a])=>[k,asset(k)||a])
-entries=distinctDrawings(entries,filter,S.custom,action()==='Talk')
+entries=distinctDrawings(entries,filter,S.custom,talk)
 
 $('count').textContent=entries.length+' drawings'+(filter==='Matching'?' · '+S.view+(!adding&&picked&&kind==='All parts'?' · '+picked.kind:''):'')
 $('lib').replaceChildren();for(let [k,a] of entries){let b=btn('',async()=>{try{await readyImage(image(k))}catch{return msg('Drawing unavailable')};edit(()=>{if(adding||!selected())newPart(k);else {
@@ -2800,7 +2904,7 @@ function viewButton(v,i){
  b.setAttribute('aria-pressed',v===S.view)
  if(ls){
   const c=document.createElement('canvas');c.width=c.height=160;b.prepend(c);const talk=$('expression').value==='Talk'
-  Promise.all(ls.map(l=>readyImage(image(l.k,talk&&!!asset(l.k).talk)))).then(()=>{
+  Promise.all(ls.map(l=>readyImage(image(l.k,talk&&!usesBaseArt(l)&&!!asset(l.k).talk)))).then(()=>{
    if(!b.isConnected)return
    const ctx=c.getContext('2d'),map=matrixList(null,{},ls)
    for(const l of drawOrder(ls,$('expression').value))if(!l.hide){

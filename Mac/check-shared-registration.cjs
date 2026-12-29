@@ -32,7 +32,8 @@ const fitMaster=Function('window','stock','DOMMatrix','document',
 const kinds=['shoulder','leg','foot','eyes','mouth','hand','hat','ear','glasses','strap','patch','muzzle','nose']
 // Simulate an outline that grew farther to the left than the right. With an
 // unchanged joint, every old pixel must still land at the same pose coordinate.
-const frameDrawing=Function(html.slice(html.indexOf('function frameDrawing('),
+const frameDrawing=Function(html.slice(html.indexOf('function usesBaseArt('),html.indexOf('function jointForAction('))+
+ html.slice(html.indexOf('function frameDrawing('),
  html.indexOf('function classicMotion('))+';return frameDrawing')()
 let frames=0
 for(const views of Object.values(templates))for(const layers of Object.values(views))for(const layer of layers){

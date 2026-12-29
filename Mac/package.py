@@ -14,7 +14,7 @@ vectors={p.relative_to(art).with_suffix('').as_posix():p.read_text() for p in so
 (out/'shared-art.js').write_text(Path('Mac/shared-art.js').read_text().replace('/*BUNDLED_ART*/{}',json.dumps(vectors)))
 from cast_review import package_review
 package_review(out)
-for asset in ('Accessories-Shop.html', 'accessory-poses.js', 'socks.js', 'shop-socks.js'):
+for asset in ('Accessories-Shop.html', 'accessory-poses.js', 'socks.js', 'shop-socks.js', 'designer-laces.js', 'shop-laces.js'):
     shutil.copyfile(Path('Mac')/asset, out/asset)
 game=Path('Mac/Game/neighborhood.html').read_text()
 # Reuse the actual high-top frames, smile patch and gait timing for try-on.
