@@ -2,6 +2,8 @@
 
 *Story and progression proposal · December 29, 2026 · Based on the 2.18.604 working build*
 
+Read [The bigger game story](BIGGER_GAME_STORY.md) for the eight-part story outline.
+
 **A pair of shoes falls off a wire in Brooklyn. By helping other people get where they’re going, the shoes piece together where they came from.**
 
 The first time Mrs. Bloom asks to borrow you, the joke is that a pair of shoes can help somebody across the street. The next time you meet, she runs three laps. Eventually she gives you the laces that made her fast. That’s the model for the whole game. You lend somebody a little of what you can do. Later you discover what they can do for you.
