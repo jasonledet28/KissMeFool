@@ -51,8 +51,9 @@ globalThis.LEND=(()=>{
  const active=()=>!!actor
  const outside=()=>P2.coinsOn&&INTRO.stage==='done'&&['hire','roam','hired'].includes(P2.stage)&&!INTERIOR.busy&&!INTERIOR.on
  const firstShift=()=>!sal.done&&['roam','hire'].includes(P2.stage)
- const ready=()=>(outside()||season.inTryout()&&!INTERIOR.busy)&&!MISSIONS.active&&!P2.running&&!P2.deliveryOn()&&!WARDROBE.ride&&!WARDROBE.sheet&&
+ const shoesAvailable=()=>!MISSIONS.active&&!P2.running&&!P2.deliveryOn()&&!WARDROBE.ride&&!WARDROBE.sheet&&
   !BLOOM?.active()&&state==='play'&&talk===null&&INTRO.ui.box.style.display!=='block'
+ const ready=()=>(outside()||season.inTryout()&&!INTERIOR.busy)&&shoesAvailable()
  const el=(tag,cls,text,parent=document.body)=>{
    const b=document.createElement(tag);b.className=cls;b.textContent=text;parent.appendChild(b);return b
  }
@@ -397,6 +398,13 @@ globalThis.LEND=(()=>{
  }
  // Free play borrows the same meter and flight as Jo, never her mission state.
  let free=null
+ // Fresh Playtest starts with no job or coins. Loose balls also work during the open gum hunt.
+ const canDribble=()=>!actor&&!INTERIOR.on&&!INTERIOR.busy&&!INTRO.hold&&
+  (INTRO.stage==='done'||INTRO.stage==='gum')&&['none','hire','roam','hired'].includes(P2.stage)&&
+  !WARDROBE.ballBalance?.ball&&shoesAvailable()
+ const ballPaused=()=>mapBox.classList.contains('big')||tasksPanel.style.display==='block'
+ const pickupReach=3.5
+ const courtGap=b=>Math.hypot(P.x-clamp(P.x,b.x0,b.x1),P.z-clamp(P.z,b.z0,b.z1))
  const string=laceStrip(laceMaterial(true),25,scene)
  const grip=new THREE.Vector3(),eyeRay=new THREE.Vector3(),toBall=new THREE.Vector3()
  function dropBall(bounce=false){
@@ -409,16 +417,16 @@ globalThis.LEND=(()=>{
   string.m.visible=false;shotMeter.hidden=true;free=null
  }
  MH.onTap(ray=>{
-  if(!ready()||actor||INTERIOR.on||WARDROBE.ballBalance?.ball||!P.grounded||mapBox.classList.contains('big'))return false
+  if(!canDribble()||!P.grounded||ballPaused())return false
   for(const o of globalThis.KICK_BALLS){
    const ball=o.m,p=ball.position
-   if(!o.bounce||ball.userData.practice||!ball.visible||Math.hypot(P.x-p.x,P.z-p.z)>3.5)continue
+   if(!o.bounce||ball.userData.practice||!ball.visible||Math.hypot(P.x-p.x,P.z-p.z)>pickupReach)continue
    if(ray.ray.distanceToPoint(p)>o.r+.075)continue
    if(free){
     if(free.ball!==ball||free.shot||free.charging)return false
     dropBall();return true
    }
-   free={loose:o,ball,start:p.clone(),t:0,n:0,fill:0,odds:1,lift:0}
+   free={loose:o,ball,start:p.clone(),courtside:courtGap(o.b)>0,t:0,n:0,fill:0,odds:1,lift:0}
    ball.userData.dribbling=true
    MH.toast('Hold Jump and release on the smile to shoot.')
    return true
@@ -467,11 +475,14 @@ globalThis.LEND=(()=>{
  function freeFrame(dt){
   const r=free
   if(!r)return
-  const b=r.loose.b
-  if(actor||!ready()||INTERIOR.on||(!r.shot&&(P.x<b.x0||P.x>b.x1||P.z<b.z0||P.z>b.z1))){
-   dropBall();return
+  if(!canDribble()){dropBall();return}
+  if(!r.shot){
+   // A sideline pickup gets room to enter. Once inside, walking off drops the ball as usual.
+   const gap=courtGap(r.loose.b)
+   if(gap===0)r.courtside=false
+   else if(!r.courtside||gap>pickupReach){dropBall();return}
   }
-  if(mapBox.classList.contains('big')||tasksPanel.style.display==='block'){shotMeter.hidden=true;return}
+  if(ballPaused()){shotMeter.hidden=true;return}
   r.t+=dt
   hoops(r,dt)
   if(free){
