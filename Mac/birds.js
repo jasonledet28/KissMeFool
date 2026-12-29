@@ -234,13 +234,17 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
  const face=(x,y,r)=>{
   const big=k===7
   if(back)return
-  layer('eyes','face',x,y,separate?'head':'body')
+  if(!a.splitFace)layer('eyes','face',x,y,separate?'head':'body')
   const eyeCount=profile?1:2
   at(x,y,0,1,1,()=>{
    const ex=profile?r*.44:straight?0:r*.32
-   for(const s of eyeCount===1?[0]:[-1,1]){
-    const xx=ex+s*r*.32
-    if(k===6||k===11||k===19)oval(xx,0,r*.31,r*.33,k===19?'#a7c4c6':paper,2.6)
+   const offsets=(eyeCount===1?[0]:[-1,1]).map(s=>ex+s*r*.32)
+   if(k===6||k===11||k===19){
+    if(a.splitFace)layer('glasses','glasses',x+ex,y,separate?'head':'body')
+    for(const xx of offsets)oval(xx,0,r*.31,r*.33,k===19?'#a7c4c6':paper,2.6)
+   }
+   if(a.splitFace)layer('eyes','face',x,y,separate?'head':'body')
+   for(const xx of offsets){
     if(a.blink)at(xx,0,0,1,1,()=>path("M-3 1Q0 -2 3 1",null,2.6));else oval(xx,0,2.35,k===11?3:2.7,ink,0)
    }
    if(a.splitFace)layer('beak','mouth',x,y,separate?'head':'body')

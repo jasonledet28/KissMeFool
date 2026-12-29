@@ -35,7 +35,8 @@ Separate anything that needs to move, rotate, hide, swap, change expression or p
 | Left and right eyes | Head at the center of each eye | Rig each visible eye independently. Match its center, tilt, size and shape to Cast Review. Preserve uneven spacing, single eyes and profile occlusion. Keep a lid with its eye when they form one expression. Separate any pupil or brow that moves independently. |
 | Mouth | Head at center of mouth | Preserve the exact neutral curve and talking shape. Use a blank rest frame for a speech-only mouth. Never add a new smile to a mouthless character. |
 | Beak or bill | Head or body at beak | Separate from eyes. Keep nose and beak artwork specific to the character. |
-| Glasses, hair, jewelry | Head at actual contact point | Separate pieces that animate or cover the eyes. Preserve front and rear occlusion. |
+| Glasses | Bridge, attached to head or headless body | Keep both frames, lenses, arms and any chain together. Separate them from the eyes, brows, ear and hat. Check the monocle, goggles and bird eye rings in a blink and with the frame hidden. Omit invisible rear lenses. |
+| Hair, jewelry | Head at actual contact point | Separate pieces that animate or cover the eyes. Preserve front and rear occlusion. |
 | Left and right arms | Body at shoulder joint | Draw the arm underneath the sleeve. For a fully articulated rig, split the upper arm and forearm at the elbow. Parent the forearm to the upper arm, the hand to the forearm and the prop to the hand. Treat a single-piece arm as an unfinished rough pass. Check the inside bend for seams. |
 | Left and right shoulders or sleeves | Corresponding arm at shoulder joint | Make the sleeve a separate drawing. It follows the arm and can be posed independently. Leave sleeveless characters sleeveless. |
 | Left and right hands | Arm or forearm at wrist | Use the shared hand artwork. Open wrists connect to the arm. Keep the black mouse hand treatment where specified. |

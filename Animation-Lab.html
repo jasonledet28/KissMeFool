@@ -457,7 +457,8 @@ if(mouse){
    part(id,kind,G(art,-cx,-cy),px,py,'head',rot)
   }
   if(farEar)attach('ear_right','ear',farEar,23,-16)
-  local('head','head',G(cheeks,chin,0)+face,0,-74,0)
+  local('head','head',G(cheeks,chin,0),0,-74,0)
+  if(face)attach('glasses','glasses',face,pr?22:diag?12:0,1)
   attach('ear_left','ear',G(nearEar,chin,0),chin-18,-16)
   if(hat)attach('hat','hat',hat,...(costume.pivot||[0,-22]))
  }

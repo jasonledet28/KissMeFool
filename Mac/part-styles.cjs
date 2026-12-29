@@ -36,7 +36,11 @@ function describe(n,l,a,svg){
   if(n==='Robot')return 'Ear disc'
   if(n==='Rat King')return 'Pink rat ear'
   return ['Mrs. Bloom','Curator','Bea'].includes(n)?'Ear with earring':'Ear'
- case 'glasses':return 'Round glasses'
+ case 'glasses':return ({
+  'Windy Hat':'Monocle','Star Glasses':'Gold stars',Curator:'Cat-eye glasses',
+  Aviator:'Blue goggles',Owl:'Owl eye rings','Glasses Chick':'Chick glasses',
+  'Bookworm Mouse':'Wire glasses',Gus:'Wide glasses'
+ })[n]||(mouse?'Mouse glasses':'Round glasses')
  case 'strap':return 'Eye patch strap'
  case 'patch':return 'Yellow eye patch'
  case 'muzzle':return 'Round muzzle'

@@ -242,3 +242,26 @@ Jason’s decisions F778–F781 apply to each row below. Use the linked Original
 | Cap Bird · [capbird](../Mac/Original-Likes/capbird.png) | cap | P | P | P | P | U | U | U | U | P | P | U | U |
 
 The running standalone 2.18.597 (655) showed Broccoli’s saved front Wave. A read-only comparison of its local project found all 175 rigs matched the expected upgrade, including 45 with editable headwear and 55 with separate ears. Custom artwork, private masters and the Astronaut and Broccoli rigs were unchanged. The packaged pose exporter matched 26,432 frames across 59 saved rigs. The court and neighbor tests cover the other seven. The saved court lineup also matched Playtest on 10,752 frames and 1,120 action transitions.
+
+## 2.18.598 · Independent glasses
+
+F782 covers all front, quarter and profile frames. Rear views omit the lenses. Compared the 2.18.597 baseline and upgraded character views with eyewear visible and hidden. Wave and Talk preserve the eyelids, pupils, headwear and temple depth. The saved project matched the expected migration across all 175 rigs. Bea’s ¾ L Wave showed the new layer in the standalone app. Sixteen untouched legacy bird layouts regained the current artwork and bill joints.
+
+P and U retain their meanings above. The review includes all eight views and 55,552 sampled frames across eight actions. Live scene, full-speed interaction, and manual drawing round trip remain untested. Lateral wing gestures crossing the frames are tracked for F783.
+
+| Rig · Cast ID | Separate parts | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windy Hat · [r2](../Mac/Original-Likes/r2.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Star Glasses · [r6](../Mac/Original-Likes/r6.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Bookworm Mouse · [r35](../Mac/Original-Likes/r35.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Teacher Mouse · [r44](../Mac/Cast/r44.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Librarian Mouse · [r52](../Mac/Cast/r52.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Scientist Mouse · [r55](../Mac/Cast/r55.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Glasses Chick · [b6](../Mac/Cast/b6.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Owl · [b11](../Mac/Cast/b11.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Aviator · [b19](../Mac/Cast/b19.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Bea · [mail](../Mac/Original-Likes/mail.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Gus · [gus](../Mac/Original-Likes/gus.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Mrs. Bloom · [bloom](../Mac/Original-Likes/bloom.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Inspector · [surveyor](../Mac/Original-Likes/surveyor.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |
+| Curator · [curator](../Mac/Original-Likes/curator.png) | Glasses | P | P | P | P | U | U | U | U | P | P | U | U |

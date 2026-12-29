@@ -67,13 +67,14 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
      views[key].splice(at,1,...split)
     }
     if(i<0)return
-    const face=pose.parts.filter(p=>['eyes','beak'].includes(p.id)).map(p=>{
-     const layer={...views[key][i],id:p.id,kind:p.id==='eyes'?'eyes':'mouth'}
+    const face=pose.parts.filter(p=>['eyes','beak','glasses'].includes(p.id)).map(p=>{
+     const layer={...views[key][i],id:p.id,kind:p.id==='beak'?'mouth':p.id}
+     if(p.id==='glasses'){layer.x=240+p.x*pose.side;layer.y=395+p.y}
      const base=render({ ...p,art:kit.G(p.art,0,0,0,pose.side,1) })
      pending.push({layer,name:c.name+' '+key+' '+p.id,base,talk:p.id==='beak'?paint(speech.parts.find(b=>b.id===p.id)):base})
      return layer
     })
-    if(face.length!==2)throw Error(name+' missing beak')
+    if(!face.some(l=>l.id==='beak')||!face.some(l=>l.id==='eyes'))throw Error(name+' missing beak')
     views[key].splice(views[key].findIndex(l=>l.id==='eyes'),1,...face)
    })
    continue

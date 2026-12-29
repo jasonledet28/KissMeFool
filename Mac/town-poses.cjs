@@ -9,10 +9,10 @@ const facialParts=talk=>({
  '-1':[[9,10],[11],[12,13,14]],
  0:[[1,2],talk?[4,5]:[4],[3,talk?6:5]],
  1:[[3,4],[10],[5,6,7,8,9,18]],
- 2:[[1,2],[4],[3,5,6,7,8]],
+ 2:[[1,2],[4],[3]],
  3:[[1,2],talk?[5]:[],[3,4]],
  4:[[3,4],[5],[6,7,8,9,10]],
- 6:[[6,7],[8],[3,4,5]],
+ 6:[[3,4],[5]],
  7:[talk?[4]:[4,5],[talk?5:6],[3]],
  8:[[2,3],[],[1,4,5,6,7,8]],
  9:[[2,3],[4]],
@@ -182,6 +182,17 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  const hatStart=({9:5,11:talk?9:8,22:talk?4:3})[i]
  const headScale=side*(v===2?.89:1),headAngle=(a.angle||0)*side
  const orient=art=>G(art,f*5,sy,headAngle,headScale,1)
+ const eyeScale=v===2?.71:v?.86:1,eyeX=v===2?(i===6?45:30):v?16:0
+ function addGlasses(){
+  if(!a.glasses||back)return
+  const {x,y,lens,arms,art}=a.glasses
+  // Turn the lenses with the pupils. Only the near star is visible in profile.
+  const centers=v===2?[-25]:[-25,25]
+  const projected=c=>eyeX+c*eyeScale
+  const drawing=lens?arms[v]+centers.map(c=>G(lens,projected(c),y,0,1.6*eyeScale,1.6)).join(''):G(art,eyeX,0,0,eyeScale,1)
+  const dx=headScale*projected(lens&&v===2?centers[0]:x),t=headAngle*Math.PI/180
+  add('glasses','glasses','head',f*5+dx*Math.cos(t)-y*Math.sin(t),sy+dx*Math.sin(t)+y*Math.cos(t),orient(drawing))
+ }
  function addEars(){
   if(!a.ears)return
   const t=headAngle*Math.PI/180
@@ -201,17 +212,7 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
    if(!v||(!['eyes','mouth'].includes(role)&&!marks.includes(j)))return shape
    if(back||alien)return ''
    if(v===2&&role==='eyes'&&j===eyeIds[1]&&![7,8,24,30].includes(i))return ''
-   // Each star already has its own translated, scaled group. Project its
-   // center with the pupil, and hide the far lens in full profile.
-   if(i===6){
-    if(j===3)return P(v===2?'M-11 -6L13 -1':'M-37 -6L-21 -1M47 -1L53 -6',4,'none','#ffca39')
-    if(j===4||j===5){
-     if(v===2&&j===5)return ''
-     const center=j===4?-25:25,scale=v===2?.71:.86
-     return G(shape,((v===2?45:16)+center*(scale-1))/1.6,0,0,scale,1)
-    }
-    if(v===2&&role==='eyes')return G(shape,45,0,0,.71,1)
-   }
+   if(a.glasses&&role==='eyes')return G(shape,eyeX,0,0,eyeScale,1)
    if(i===7)return G(shape,v===2?35:15,0,0,v===2?.38:.82,1)
    if(i===31)return G(shape,v===2?30:13,0,0,v===2?.89:.94,1)
    return G(shape,(v===2?(i===12?38:30):16)-(i===26?13:0),0,0,v===2?.71:.86,1)
@@ -250,6 +251,7 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   const behind=i===0||i===7
   if(behind)addEars()
   add('head','head','body',0,sy+46,(i===14?a.under:'')+feature('head')+(a.over||''))
+  addGlasses()
   if(!behind)addEars()
   if(hatStart)add('hat','hat','head',f*5+(i===9?-9*side:0),sy+(i===9?-45:i===11?-6:-17),feature('hat'))
   if(!back){

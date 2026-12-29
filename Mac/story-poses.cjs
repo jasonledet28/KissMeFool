@@ -130,7 +130,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
  const ear=E(0,0,8,10,skin,3.5)+P('M-3 2Q-2 -5 3 -1',1.5)+(is('mail','bloom','curator')?E(-2,9,4.5,5,Y,2):'')
  const ears=[]
  const hair=is('buyer','pizza','curator','artist','dance','skater','kid')
- let head='',eyes='',mouth='',hat='',headwear=''
+ let head='',eyes='',mouth='',hat='',headwear='',glasses=''
  if(curator)head+=P('M-52 4C-63 -76 46 -74 54 -16Q55 14 69 23Q54 47 32 36L-36 36Q-57 43 -69 23Q-54 19 -52 4Z',3,K)
  if(bloom)head+=E(0,-40,31,23,W,3)+E(0,-27,42,22,W,3)
  if(!is('buyer','kid','dance')&&!gus&&!cop&&!spritz&&!king&&!side){
@@ -160,8 +160,8 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
   let face=''
   for(const j of side?[0]:[-1,1]){
    const x=j*(gus?18:cop?12:curator?18:spritz?8:mail||visor?14:11)
-   if(is('mail','bloom','surveyor','gus'))face+=E(x*(gus||mail||visor?1:1.24),ey,gus?15:bloom?14:11,gus?15:bloom?14:11,W,2.6)
-   if(curator)face+=G(P('M3 1Q11 -4 26 -3L62 -14L43 9Q39 23 21 20Q6 20 3 1Z',3.8,W),side?-19:0,0,0,j||1,1)
+   if(is('mail','bloom','surveyor','gus'))glasses+=E(x*(gus||mail||visor?1:1.24),ey,gus?15:bloom?14:11,gus?15:bloom?14:11,W,2.6)
+   if(curator)glasses+=G(P('M3 1Q11 -4 26 -3L62 -14L43 9Q39 23 21 20Q6 20 3 1Z',3.8,W),side?-19:0,0,0,j||1,1)
    eyes+=E(x,ey,gus?4:cop?5:3.5,gus?4.5:cop?8:5.4)
    if(gus){
     if(!talk)eyes+=G(P('M-13 1Q-11 -13 0 -14Q11 -14 13 -2Z',2.3,W)+P('M-14 1L14 -2',3),x,3)
@@ -172,14 +172,15 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
    if(dance&&j===-1)eyes+=P('M-18 -6L-8 -7',2)
    if(id==='kid')face+=E(x*2,11,1.6,1.6)+E(x*2.6,10,1.6,1.6)
   }
-  if(is('mail','bloom','surveyor','gus','curator'))face+=side?P('M-11 2L-36 -2',2.5):P('M-4 1H4',2.4)
-  if(!side&&(mail||visor||gus))face+=P(gus?'M-47 -4L-33 1M33 1L47 -4':'M-37 -6L-25 -4M25 -4L37 -6',2)
+  if(is('mail','bloom','surveyor','gus','curator'))glasses+=side?P('M-11 2L-36 -2',2.5):P('M-4 1H4',2.4)
+  if(!side&&(mail||visor||gus))glasses+=P(gus?'M-47 -4L-33 1M33 1L47 -4':'M-37 -6L-25 -4M25 -4L37 -6',2)
   if(id==='pizza')face+=G(P('M0 19Q-12 6 -27 24Q-17 31 0 23Q18 33 28 21Q11 9 0 19Z',2.7,K),0,0,0,.83)
   if(id==='buyer')face+=G(P('M-24 23Q-10 11 0 20Q10 11 24 23Q10 29 0 23Q-10 29 -24 23Z',2.2,K),0,0,0,.86)
   if(cop)face+=G(P('M-22 2Q-13 -10 0 -2Q13 -10 22 2Q13 10 0 5Q-12 10 -22 2Z',1,K),0,16,0,.9,1)
   mouth=cop&&!talk?'':G(talk?P('M-7 0Q0 3 8 -1Q2 11 -7 0Z',2,K):P(is('buyer','pizza')?'M-6 0L6 1':gus||skate?'M-6 2Q-1 -3 6 0':'M-6 0Q0 2 7 -1',2.2),0,cop?25:is('pizza','buyer')?29:bloom?20:18)
   // Keep glasses, freckles, blush and mustaches fixed when changing expressions.
   const position=art=>G(art,center,0,0,side?.72:angle,1)
+  if(glasses)glasses=position(glasses)
   if(face)head+=position(face)
   eyes=position(eyes)
   if(mouth)mouth=position(mouth)
@@ -241,6 +242,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds}){
  if(king)addHat()
  for(const e of ears)if(e.behind)putEar(e)
  add('head','head','body',hx,hy+32,orient(head))
+ if(glasses)add('glasses','glasses','head',hx+sign*center,hy+(gus||curator?3:0),orient(glasses))
  for(const e of ears)if(!e.behind)putEar(e)
  if(hat&&!king)addHat()
  if(headwear&&!side)add('headwear','overlay','head',hx,hy,orient(headwear))

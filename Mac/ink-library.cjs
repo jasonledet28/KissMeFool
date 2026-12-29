@@ -128,10 +128,19 @@ try{
   Object.assign(vectors,prior.vectors)
   Object.assign(talkVectors,prior.talkVectors)
  }
+ // Retain pre-split drawings for private masters. The three birds
+ // carried their rims in the eyes, the other ten in the head.
+ const eyewear=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
+ for(const [k,item] of Object.entries(eyewear.art)){
+  if(stock[k])continue
+  legacyArt[k]=item
+  vectors[k]=eyewear.vectors[k]
+  if(eyewear.talkVectors[k])talkVectors[k]=eyewear.talkVectors[k]
+ }
  Object.assign(fallback,legacyArt)
  fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack({...legacyArt,...stock},vectors,talkVectors,safe))
  styles.qualify(stock,templates)
- fs.writeFileSync(root+'/library.js','const priorHeads='+safe(legacyHeads)+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views,headwear.birds]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
+ fs.writeFileSync(root+'/library.js','const priorHeads='+safe(legacyHeads)+';\nconst priorGlasses='+safe({heads:eyewear.heads,eyes:eyewear.eyes})+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views,headwear.birds,eyewear.prior]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')
  // Parts uses the very same solver as startup. Keep its symbols private.
  const solver=fs.readFileSync('Animation-Lab.html','utf8').split('<script>')[1].split('</script>')[0]
  fs.appendFileSync(root+'/library.js','\nconst sampleClassic=(()=>{'+solver+'\nreturn (who,dir,act,time,motion)=>rig({...defaults,...motion,who,dir,act},time)})();\n')

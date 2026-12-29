@@ -186,6 +186,7 @@ Function('window',read('Mac/part-vectors.js'))(win)
 // share body art, but its left and right ear registrations are different.
 {
  const {heads,birds}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/heads-596.json.gz')))
+ const eyewear=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
  const names=require('./part-names.cjs'),cast={}
  const saved={cast,custom:{},masters:{},mouseNoseVersion:1}
  const attached=l=>['hat','ear','glasses'].includes(l.kind)||l.id==='headwear'
@@ -200,7 +201,7 @@ Function('window',read('Mac/part-vectors.js'))(win)
    const ls=templates[name][view],label=name+' '+view
    const profile=view==='side'||view==='Left'
    // Dee already had profile headphones.
-   cast[name][view]=structuredClone(ls.filter(l=>!attached(l)||(profile&&l.id==='headwear')).map(l=>l.id===old.id?old:l))
+   cast[name][view]=structuredClone(ls.filter(l=>!attached(l)||(profile&&l.id==='headwear')).map(l=>l.id===old.id?old:eyewear.eyes[name]?.[view]?.find(p=>p.id===l.id)??l))
    assert.equal(ls.some(l=>l.id==='hat'),hat,label)
    if(mouse)assert.equal(ls.filter(l=>l.kind==='ear').length,profile?1:2,label)
    const parent=ls.find(l=>l.id===old.id)
@@ -228,6 +229,37 @@ Function('window',read('Mac/part-vectors.js'))(win)
  upgradeParts(archived)
  for(const [name,views] of Object.entries(archived.cast))assert.deepEqual(views,templates[name],name)
  console.log(Object.keys(heads).length,'head splits and',edits,'independent hat, ear and glasses edits passed.')
+}
+// The 597 eyewear split keeps independently placed ears, hats, mouth and
+// eye joints. An eye blink may change the pupil, never the rim or bridge.
+{
+ const {heads,eyes,prior}=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
+ const project={cast:{},custom:{},masters:{}}
+ const wearers=Object.keys(templates).filter(n=>templates[n].front.some(l=>l.kind==='glasses'))
+ assert.equal(wearers.length,14)
+ for(const name of wearers){
+  const old=project.cast[name]=structuredClone(templates[name])
+  for(const [view,ls] of Object.entries(old)){
+   const frame=ls.find(l=>l.id==='glasses')
+   assert.equal(!!frame,!['back','Rear R','Rear L'].includes(view),name+' '+view)
+   if(!frame)continue
+   const pupils=ls.filter(l=>l.kind==='eyes')
+   assert.equal(pupils.length,['side','Left'].includes(view)?1:2,name+' '+view)
+   assert(pupils.every(p=>p.parent===frame.parent&&p.k!==frame.k))
+   assert(win.partVectors[frame.k]&&stock[frame.k].master)
+   if(heads[name]||eyes[name])old[view]=ls.filter(l=>l!==frame).map(l=>{
+    if(heads[name]&&l.id==='head')return heads[name][view]
+    return eyes[name]?.[view]?.find(p=>p.id===l.id)??l
+   })
+  }
+ }
+ upgradeParts(project)
+ upgradeParts(project)
+ for(const name of wearers)assert.deepEqual(project.cast[name],templates[name],name)
+ const legacy={cast:structuredClone(prior),custom:{},masters:{}}
+ upgradeParts(legacy)
+ for(const name in prior)assert.deepEqual(legacy.cast[name],templates[name],name)
+ console.log('Glasses, independent pupils and legacy bird registrations passed.')
 }
 // Kit's former single drawing must reopen as two independent, editable
 // assets without changing the rest of the rig or re-adding a removed hat.

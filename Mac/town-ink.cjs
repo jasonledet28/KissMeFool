@@ -73,7 +73,7 @@ function townA(i,talk){
  const printFace=(head,extras='')=>move(0,-113,e(0,0,22,19,g)+e(0,0,16,15,w,2.3)+head+extras)
  const daisy=flower.replace('fill="'+w+'"','fill="'+k+'"').replace('fill="'+g+'"','fill="'+w+'"')
  let back='',dress=false,front='',body='',skirt=''
- let ears,h='',detail='',shirt=w,trim=k,shorts=k,pose='hip',angle=0
+ let ears,glasses,h='',detail='',shirt=w,trim=k,shorts=k,pose='hip',angle=0
  switch(i){
  case 0:
  ears=[
@@ -98,8 +98,8 @@ function townA(i,talk){
  dress=true;pose='wave';angle=4;break
  case 2:
  h=face+eyes(2)+path('M0 13C-11 8 -14 23 -26 18Q-20 32 0 22Q17 30 25 17C17 24 12 8 0 13Z',k,2)+(talk?e(0,29,6,3):l('M-4 28H4'))
- // Keep the monocle cord separate from the bird's feet.
- h+=l('M-31 4C-54 30 -25 57 -8 51',2)+e(-16,1,15,15,'none',3)+e(-16,1,12.1,12.1,'none',1.3).replace('stroke="'+k+'"','stroke="'+g+'"')+l('M-26 -2L-21 -7',2,'#89afa9')
+ // Both rims, the reflection and the cord travel with the monocle.
+ glasses={x:-16,y:1,art:l('M-31 4C-54 30 -25 57 -8 51',2)+e(-16,1,15,15,'none',3)+e(-16,1,12.1,12.1,'none',1.3).replace('stroke="'+k+'"','stroke="'+g+'"')+l('M-26 -2L-21 -7',2,'#89afa9')}
  front=move(49,-133,path('M11 -15L30 12L19 8L21 16L4 -4Z',m,3)+path('M-8 -17C-15 -37 14 -43 16 -23Q23 1 3 -2Q-10 -2 -8 -17Z',r,3)+e(0,-22,7,8,w)+e(-2,-22,2.5)+path('M-5 -19Q-20 -22 -14 -9Q-13 -14 -5 -14Z',g,2.3)+path('M6 -16Q17 -21 19 -5Q7 -5 6 -16Z',m,2)+l('M-3 -3L-6 3M2 -2L-1 6',3),talk?7:-3)
  detail=lines(m);shorts=b;break
  case 3:
@@ -124,7 +124,8 @@ function townA(i,talk){
  }
  break
  case 6:
- h=face+curls+l('M-53 -6L-39 -1M39 -1L53 -6',4,g)+graphic(-25,-1,1.60,star(g))+graphic(25,-1,1.60,star(g))+eyes(0,25)+move(0,6,lip)
+ h=face+curls+eyes(0,25)+move(0,6,lip)
+ glasses={x:0,y:-1,lens:star(g),arms:['M-53 -6L-39 -1M39 -1L53 -6','M-37 -6L-21 -1M47 -1L53 -6','M-11 -6L13 -1'].map(d=>l(d,4,g))}
  detail=tee('r6');pose='wave'
 
  break
@@ -185,7 +186,7 @@ function townA(i,talk){
   [-50,5,openEar('M-51 -5C-66 -7 -66 17 -49 15','L-45 14L-47 -4')],
   [50,5,openEar('M51 -5C65 -7 66 16 49 15','L45 14L47 -4')+(i===4?e(54,18,4.6,5,g,2.6):'')]
  ]
- return {head:h,ears,back,front,shirt,shorts,detail:i===9?graphic(0,-103,1.28,chest('r9')):skirt||detail,angle:angle+(talk?({0:6,3:-9,7:8,8:7,12:-6}[i]||0):0)}
+ return {head:h,ears,glasses,back,front,shirt,shorts,detail:i===9?graphic(0,-103,1.28,chest('r9')):skirt||detail,angle:angle+(talk?({0:6,3:-9,7:8,8:7,12:-6}[i]||0):0)}
 }
 function townB(i,talk){
  const k='#241d17',w='#fff9ea',y='#ffca43',blue='#457973',red='#d3583e'
