@@ -8,6 +8,12 @@ Assign the `animation` reviewer when changing character motion, rigs, shared par
 2. Record which actions and controls are available. Check the selected pose, any saved overrides, attachments, timing, and shared artwork. A new design can inherit the original motion without reverting the artwork.
 3. Read [Walk and run](../Mac/References/Walk-and-run.md), [Character Parts](CHARACTER_PARTS.md), and the relevant feedback. The earlier [cut-out guide](ANIMATION_GUIDE.md) covers the original paper sheets.
 
+## Ready for animation
+
+**Astronaut · Ink (`r13`)** — Jason approved the rig on December 29, 2026 (F775). Start from his saved character in standalone Scribble Animator. Preserve his placements and use the existing rig as the animation reference.
+
+The 2.18.595 handoff has eight views. Wave has 24 adjusted layers across seven views, including the profile eye positions, arm rotations and shoulder widths. Rear R and the other actions inherit the base setup. Compare the resolved poses before changing any inheritance. All 64 pose and view combinations matched on a test reload of the local backup at `Backups/Animation-Ready/Astronaut-Ink-20261229-595.json`. Review the motion separately when it is animated.
+
 ## What to watch
 
 - **Weight.** Watch at least three complete strides at normal speed, then scrub. Watch the hips continue down after contact. Follow the knee, heel and toe through compression, push and recovery. Check for sliding, hovering and a hitch at the loop seam. A walk always has support. A run has flight.
