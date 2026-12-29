@@ -41,9 +41,15 @@ After that last stomp, **show what the gum was for**. Pigeon fixes the nest, wal
 
 The day clock starts in free play. A full day is about ten minutes of running time. A lace comes loose, then the other. Jump into your box to sleep. Stay out too late and you wake up on another wire. Pigeon has to come get you again. The rescue is a running joke. Save the explanation of the **first** wire for much later.
 
-**Already in the game, from Day 2.** There’s a price tag on your bed. It sends you to Slope Sole Shoes on 7th Avenue. In the window sits a spotless pair just like you. For an instant you see a sketch of a fitting, one hand cupping the heel, the other tugging a lace. The memory is over before you can see a face. The store opens and you can change socks at the Sole-o-Matic.
+**Day 2 · Foot Rocker.** A shimmer draws you to a price tag on the ProVerse shoebox. Tap to enlarge it against a grey background. The X closes it just like the watch. On the first read, a shoe icon flies from the printed address to the watch, echoing the way gum flew to the counter. Foot Rocker stays marked at **29 Carroll Street**, across from More-Plays Center.
 
-**Proposed next beat.** Back home, the afternoon light catches a pale rectangle on the wall. One torn corner of a poster is still pinned up. There’s half a little hand-drawn mark on it. Let the player lift the corner and see the jagged edge. Leave it pinned there. It will matter that they know exactly where to bring something home.
+The painted shutter to the left of the doors is a tribute to Kobe and Gianna. A dad in 24 and his daughter in 2 share a basketball with a smiley. The shoes are in the right window. From inside, you can look back through the sneaker shelves at the arena.
+
+The window pair has your smiley patches, red checkered laces and hand-drawn marker art. Let the player linger or walk past. Only walking in triggers the brief, wordless memory of someone trying you on. It plays once. You can skip it, leave without spending money and come back to shop.
+
+The rack offers six designer laces. Try a pair on your own shoe before paying with pocket money. You can wear a pair you already own for free. Mrs. Bloom’s Lucky Laces are still hers to give. The Sole-o-Matic sells socks.
+
+**Saved for later · The torn corner.** Back home, the afternoon light catches a pale rectangle on the wall. One torn corner of a poster is still pinned up. There’s half a little hand-drawn mark on it. Let the player lift the corner and see the jagged edge. Leave it pinned there. It will matter that they know exactly where to bring something home.
 
 ### 3 · Become a regular
 
@@ -148,9 +154,17 @@ The useful idea from the Sneaky Sasquatch planning discussion and the later prog
 
 Keep pocket money for socks, shopping and personal choices. Keep the club’s money in its own fund. If dirty shoes bar you from the store, show where to wash up and remind you what the smell can do at the station. Don’t spend a player’s only clue, erase their mural or make a timed sports win a requirement for the reunion.
 
-## The next playable piece
+## Playtest the first visit to Foot Rocker
 
-**Build the torn corner first.** The game already knows when the fitting memory ends. Use that flag on the next return home. Add one inspectable scrap, one matching student poster near the beach, one tiny mark and one persistent entry in the watch. End the first test when the player goes home and looks at the corner again by choice.
+In Scribble Animator, open **Playtest → Stories → The Box → Something feels familiar**. Start at the shoebox, outside the shop or at the lace rack. The test starts include spending money. In regular play the player earns it.
+
+1. **Discover the tag.** On Day 1 the shoebox is just a bed. On Day 2 look for the shimmer. Try closing the enlarged tag immediately. The icon should still reach the watch. Reopen the tag to reread the address without creating another pin.
+2. **Choose to go inside.** Pass the window, stop, then walk through the door. Check that the memory plays inside only. Walk out and back in. This time you should go straight to shopping.
+3. **Try the rack.** Tap the checked laces in the room, try them on, then choose another pair. Only a purchase should change your balance. Switch back to your original laces and put the purchased pair back on at no extra cost.
+
+## Saved for later · The poster and the drawing
+
+Keep the wall bare for the Foot Rocker release. In a later chapter, use the fitting memory to introduce one inspectable scrap on a return home, one matching student poster near the beach, one tiny mark and one entry in the watch. End the first test when the player goes home and looks at the corner again by choice.
 
 1. **Test both orders.** Meet Spritz first, then visit the store. Reverse that order on a fresh save. Existing mural, museum and club saves should be able to discover the same clue.
 2. **Test interruption.** Leave the clue pinned. On Day 4 or later, walk outside with no active mission. Take Pigeon’s call, do a delivery when free, sleep, reload and return. Check that the objective, drawing, money and completed jobs survive.
@@ -160,4 +174,4 @@ Keep pocket money for socks, shopping and personal choices. Keep the club’s mo
 
 The December 22 planning discussion preserves the team’s reading of *Sneaky Sasquatch: how the game is structured* and Jason’s decisions about the mystery, artwork, bottle, pen pals and island. The December 28 progression discussion adds the cadence of early wins, repeat visits and longer unlocks. I could recover those discussions, but could not locate the original standalone research papers. The timing and story connections here are recommendations for Laces.
 
-For current behavior, see [the neighborhood and The Box](../Mac/Game/neighborhood.html), [neighbors](../Mac/neighbours.js), [Mrs. Bloom](../Mac/crossing.js), [Jo’s season](../Mac/jo-season.js), [skate lessons](../Mac/skate-lessons.js), [Save the Block](../Mac/block-story.js), [the venue](../Mac/venue.js), [the beach studio](../Mac/beach-studio.js), [the sketchbook](../Mac/artist-book.js), [Museum Square](../Mac/art-line.js) and [Gum Busters](../Mac/gum-busters.js). The bottle prototype in the neighborhood file is registered as `find.bottle`. The descriptions of existing systems come from the game code and selected playtests. A complete playthrough of every route is still to come.
+For current behavior, see [the neighborhood](../Mac/Game/neighborhood.html), [The Box and Foot Rocker](../Mac/shoe-store.js), [neighbors](../Mac/neighbours.js), [Mrs. Bloom](../Mac/crossing.js), [Jo’s season](../Mac/jo-season.js), [skate lessons](../Mac/skate-lessons.js), [Save the Block](../Mac/block-story.js), [the venue](../Mac/venue.js), [the beach studio](../Mac/beach-studio.js), [the sketchbook](../Mac/artist-book.js), [Museum Square](../Mac/art-line.js) and [Gum Busters](../Mac/gum-busters.js). The bottle prototype in the neighborhood file is registered as `find.bottle`. The descriptions of existing systems come from the game code and selected playtests. A complete playthrough of every route is still to come.

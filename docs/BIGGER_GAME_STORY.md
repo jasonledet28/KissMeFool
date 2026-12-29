@@ -36,11 +36,21 @@ Some days you’ll follow a story. Other days you’ll spend your money on socks
 
 ## 3. Something feels familiar
 
-On Day 2, you notice a price tag on your shoebox. It leads to Slope Sole Shoes on 7th Avenue. In the window sits a brand-new pair just like you.
+On Day 2, something on your shoebox catches the light. It’s a price tag. **Foot Rocker.** Cream high-tops, size 4. $34.99.
 
-For a second, you remember a hand holding your heel and another pulling a lace tight. Someone is trying you on. The memory ends before you see a face.
+Tap it and the tag fills the screen. **29 Carroll Street.** A little shoe lifts off the paper and lands on your watch map.
 
-Back at the treehouse, you notice a pale rectangle where a poster used to hang. One torn corner is still pinned to the wall. On it is half a little hand-drawn symbol.
+Across from More-Plays Center, you spot a father and daughter sharing a basketball. Someone painted them on the shutter beside Foot Rocker’s doors. Even the ball has a smiley.
+
+In the other window is a brand-new pair just like you, right down to the smiley patch. Someone’s put red checkered laces in them and drawn on them with markers. One shoe has a lightning bolt. The other has a heart.
+
+You can stand there as long as you like. When you walk through the door, a memory flashes. A hand cups your heel. Another pulls a lace tight. Someone is trying you on.
+
+Before you see a face, you’re back in the store. There’s a whole rack of designer laces. You can try on the same checks you saw in the window, spend a few dollars on a pair you like or head back outside.
+
+**Saved for later · The torn corner**
+
+Back at the treehouse, you notice a faded rectangle on the wall where a poster once hung. One torn corner remains. There’s a little drawing on it.
 
 ## 4. Save the block
 
