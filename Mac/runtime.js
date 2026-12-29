@@ -181,6 +181,67 @@ function launchActivity(route){
  throw Error('Unknown playtest start')
 }
 /*LIVE_RIG*/
+// Leave the indexed people array intact. Ghost and Broccoli already have
+// routes (and quest ownership). Only fill gaps after the opening releases
+// the street. Reuse Mountain's actual wire-scene mesh when it exists.
+function neighborhoodWalkers(data,actors){
+ const cast=data.neighborhoodCast
+ if(!cast||data.lineup)return null
+ const routes={
+  mountain:[(AVE[0]+AVE[1])/2+7,SW_OFF_S,1,1.14],
+  artist:[AVE[1]+13,-SW_OFF_S,1,1.27],
+  cop:[AVE[1]-12,SW_OFF_S,-1,1.05]
+ }
+ const missing=Object.keys(routes).filter(role=>cast[role]&&!actors.some(a=>
+  a.part===cast[role]||role==='artist'&&a.part==='Graffiti Kid · Ink'||role==='mountain'&&!a.part&&a.who===0))
+ const active=new Map()
+ function remove(list,item){
+  const i=list.indexOf(item)
+  if(i>=0)list.splice(i,1)
+ }
+ function release(){
+  for(const {p,cue,owned} of active.values()){
+   remove(talkers,cue);remove(movers,p.col)
+   if(owned){remove(sidewalkPeople,p);scene.remove(p.m)}
+  }
+  active.clear()
+ }
+ function update(){
+  if(INTRO.hold||state==='title'){
+   if(active.size)release()
+   return
+  }
+  // A checkpoint can clear the borrowed wire pair without entering title.
+  const mountain=active.get('mountain')
+  if(mountain&&!mountain.owned&&!mountain.p.m.parent){
+   remove(talkers,mountain.cue);remove(movers,mountain.p.col)
+   active.delete('mountain')
+  }
+  if(active.size===missing.length)return
+  for(const role of missing){
+   if(active.has(role))continue
+   const [s,fixed,dir,v]=routes[role]
+   let p=role==='mountain'&&sidewalkPeople.find(q=>q.ch==='wire-mountain')
+   const owned=!p
+   if(!p){
+    const m=charSprite(),ch='neighbor-'+role
+    p={m,ch,alongX:true,fixed,s,dir,v,ph:0,col:{x:s,z:fixed,r:.22}}
+    m.position.set(s,surfaceY(s,fixed),fixed)
+    scene.add(m);sidewalkPeople.push(p)
+   }
+   p.m.userData.neighborRole=role
+   p.m.userData.castIndex=role==='mountain'?0:5
+   const cue={key:p.ch,obj:p.m,off:role==='mountain'?1.82:1.61}
+   movers.push(p.col);talkers.push(cue)
+   active.set(role,{p,cue,owned,lines:data.neighborLines[role].split('\n'),index:0})
+  }
+ }
+ function line(id){
+  for(const a of active.values())if(id===a.cue.key)return a.lines[a.index++%a.lines.length]
+  return ''
+ }
+ return {update,line}
+}
 window.runLab=async data=>{
  // Also protect a running Mac process that predates automatic launch replay.
  if(window.labEditBridge&&data.editorBuild!=='__APP_VERSION__'){
@@ -195,20 +256,22 @@ window.runLab=async data=>{
  INTRO.dialogue=story.dialogue
  window.roomTone=data.district?.tone??3
  labDesign.apply(data.appearance)
- startResidents(data)
  const {svg,rig,clips}=window.labRig
  const liveImages=await loadLiveImages(data.liveRigs)
+ startResidents(data,liveImages)
+ window.sixPreview=!!data.lineup?.six
  if(data.lineup)stageLineup(data)
  // The stock idle Ghost on Montgomery duplicates the walking resident.
  // Keep authored dialogue, quest roles and the stored editor scene intact.
  const actors=data.actors.filter(a=>{
-  if(a.who!==1||a.part||a.act!=='Idle'||a.lines!=='Hi there!'||a.target||
+  if(a.who!==1||a.part&&!a.legacyCast||a.act!=='Idle'||a.lines!=='Hi there!'||a.target||
      data.actors.some(other=>other.target===a.id)||data.streetPreview||
      Math.abs(a.z-SW_OFF_S)>.01||Math.abs(a.x-START.x)>4)return true
   const ghost=people.find(p=>p.ch===5)
   Object.assign(ghost,{alongX:true,fixed:a.z,s:a.x,dir:1,lat:0,crossing:null})
   return false
  })
+ const neighbors=neighborhoodWalkers(data,actors)
  const images=new Map(),facadeSources=new Map()
  const prefix='data:image/svg+xml;charset=utf-8,'
  let inkOn=true,blackInk=68
@@ -729,12 +792,12 @@ window.runLab=async data=>{
   info.textContent='★ '+stars+(a?'   ·   Talk to '+(a.stage===1?lookup(a.target):a).name:'   ·   '+actors.filter(a=>a.stage===3).length+' / '+actors.filter(a=>a.target).length+' deliveries')
  }
  window.labLine=id=>{
-  const a=lookup(id);if(!a)return ''
+  const a=lookup(id);if(!a)return neighbors?.line(id)||''
   const giver=actors.find(b=>b.target===id&&b.stage===1)
   if(giver){giver.stage=2;showProgress();return giver.reply||'Thanks!'}
   if(a.stage===2){a.stage=3;stars+=a.reward;showProgress();return a.thanks||'Thank you!'}
   if(a.target&&a.stage!==3){a.stage=1;showProgress();return (a.ask||'Deliver a message')+'  → '+lookup(a.target).name}
-  const lines=a.lines.split('\n').filter(Boolean)
+  const lines=(a.lines||'').split('\n').filter(Boolean)
   return lines[a.index++%lines.length]||'Hello!'
  }
  window.labReset=()=>{stars=0;actors.forEach(a=>{a.stage=0;a.index=0;a.live?.reset();a.markerTime=null});showProgress()}
@@ -747,7 +810,7 @@ window.runLab=async data=>{
   sprite.material.visible=false
   if(a.part&&!a.drawings&&data.liveRigs?.[a.part])a.live=liveActor(a.part,data.liveRigs[a.part])
   sprite.center.set(.5,a.part?79/480:32/420)
-  sprite.scale.setScalar(a.height*(a.part?1.35:1.65))
+  sprite.scale.setScalar(a.height*(a.legacyCast?1.65*480/420:a.part?1.35:1.65))
   group.add(sprite);scene.add(group);trackCharacter(sprite)
   a.sprite=sprite;a.cache=new Map()
   const heading=(a.dir??0)*Math.PI/4
@@ -783,6 +846,7 @@ window.runLab=async data=>{
  let elapsed=0
  window.labTick=dt=>{
   window.updateEditButton?.()
+  neighbors?.update()
 
   inkCenter.value.set(P.x,P.z)
   updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed)

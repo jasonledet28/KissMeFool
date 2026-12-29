@@ -695,6 +695,13 @@ globalThis.LEND=(()=>{
   a.paint=clock
   const feet=join>.96?ankles(nx,nz,depth).map(([u,v])=>[u/scale,v/scale]):null
   beginInk(depth)
+  // The same Ghost waits here while his street walker is away. Keep the
+  // hand-animated flowers, borrowed shoes and farewell with their scene.
+  if(a.key==='ghost'&&!away&&(!live||phase==='ask')&&
+     window.paintNeighborRig?.('ghost',ctx,0,live||a.speaking?'Talk':'Idle',clock)){
+   texture.needsUpdate=true
+   return
+  }
   const dancing=play&&a.key==='dance'
   neighbourInk(ctx,a.key,{time:clock,downbeat:INTERIOR.on&&INTERIOR.room?.downbeat||0,mic:a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar',stride:play?shoeWalk*Math.cos(shoePh*TAU):0,back:demo||away||play&&!dancing||on&&t>.67||off&&t<.26,feet,
     step:away?Math.sin(clock*8):dancing?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
@@ -776,6 +783,7 @@ globalThis.LEND=(()=>{
    // Sal can replay via Tasks. Leave the storefront to the delivery boss.
    if(a===sal&&a.done&&!live&&departing?.a!==a){a.rig.body.visible=false;continue}
    const visible=live||departing?.a===a||(a===jo&&season.atArena()?season.inside():outside())&&Math.hypot(cam.position.x-a.home[0],cam.position.z-a.home[1])<96
+   if(a.key==='ghost'&&window.sixPreview){a.rig.body.visible=false;continue}
    if(a.key==='ghost'){
     if(visible&&!a.hidden){a.hidden=true;requestWalker(ghost,false)}
     if(!visible&&a.hidden){a.hidden=false;requestWalker(ghost,true)}

@@ -2,32 +2,41 @@
 // pivots and draw order. Keep each instance's clock separate from the art.
 function liveActor(part,bundle){
  const {views,stock,custom,settings}=bundle,templates={[part]:bundle.original}
+ if(part==='Graffiti Kid · Cast revision')templates['Graffiti Kid · Ink']=bundle.original
  const project={custom},rigAsset=(p,k)=>p.custom[k]||stock[k]
+ // Use the startup solver for the two original performances. Classic
+ // joints still receive pose-local changes from the saved Parts stack.
+ const sampleClassic=(who,dir,act,time,motion)=>window.labRig.rig({...window.labRig.defaults,...motion,who,dir,act},time)
  /*RIG_BASE*/
  let act,ls
  const $=()=>({value:act}),layers=()=>ls
  /*MATRIX*/
  const {clips:durations,actionBlendMs,sameStride}=window.labRig
- const clips={Float:1,Hop:1,...durations}
+ const clips={Rest:1,Float:1,Hop:1,...durations}
  const poses=new Map()
  let origin=0,key,shown,from,changedAt
  function reset(){origin=0;act=key=shown=from=undefined}
  function cycle(action,seconds){
+  if(action==='Rest')return 0
   return (seconds-origin)*settings[action].speed/(100*clips[action])
  }
  function sample(dir,wanted,seconds){
   if(wanted!==act){
    if(act){
     const phase=sameStride(act,wanted)?cycle(act,seconds)%1:0
-    origin=seconds-phase*clips[wanted]*100/settings[wanted].speed
+    origin=phase?seconds-phase*clips[wanted]*100/settings[wanted].speed:seconds
    }
    act=wanted;from=shown;changedAt=seconds
   }
   if(from?.dir!==dir)from=null
   const progress=(seconds-changedAt)*1000/actionBlendMs
   if(progress>=1)from=null
-  const motion=settings[act],n=Math.max(1,Math.round(clips[act]*motion.fps))
-  const i=Math.floor(cycle(act,seconds)*n+1e-6)%n,u=i/n
+  const still=act==='Rest',motion=still?{}:settings[act]
+  const n=still?1:Math.max(1,Math.round(clips[act]*motion.fps))
+  // Mountain's clouds orbit over multiple strides. Sound markers and
+  // the walk/run handoff still follow a single stride.
+  const laps=part==='Mountain · Ink'?window.labRig.orbitCycles({who:0,act}):1
+  const i=Math.floor(cycle(act,seconds)*n+1e-6)%(n*laps),u=still?null:i/n
   const pose=dir+'/'+act,next=pose+'/'+i+'/'+(from?Math.floor(progress*6):'end')
   if(key===next)return null
   key=next
@@ -35,21 +44,15 @@ function liveActor(part,bundle){
   ls=poses.get(pose)
   const mats=matrixList(u,{...motion,part,act,dir},ls,project)
   shown=joinActions(from,{ls,mats,dir,act},progress,project)
-  return {...shown,act,u,marker:u*Math.round(clips[act]*24)}
+  if(!still)classicMotion(shown.mats,ls,dir,act,u,motion,project,part)
+  return {...shown,act,u,marker:(i%n)/n*Math.round(clips[act]*24)}
  }
  function draw(ctx,images,frame){
   const {mats,u}=frame,base=new DOMMatrix().scale(ctx.canvas.width/480)
   ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
-  for(const l of mats.sequence||drawOrder(frame.ls,frame.act)){
-   if(l.hide)continue
-   const item=rigAsset(project,l.k)
-   const box=frameDrawing(l,item,u,false,mats.court)
-   if(flightCanvas(ctx,base,mats,l,item,box))continue
-   ctx.setTransform(base.multiply(mats.get(l)))
-   ctx.translate(l.x,l.y)
-   if(l.flip)ctx.scale(-1,1)
-   ctx.drawImage(images.get(box.url),box.x,box.y,box.w,box.h)
-  }
+  const asset=k=>rigAsset(project,k)
+  paintRigLayers(ctx,base,mats,frame.ls,frame.act,u,asset,
+   (k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),im=>im)
  }
  const available=rigViewKeys.flatMap((key,i)=>views[key]?.length?[i]:[])
  return {sample,draw,reset,available}
@@ -85,19 +88,29 @@ function drawLiveActor(a,view,action,elapsed,images,audible){
  }
  a.live.draw(a.ctx,images,frame)
  // Art baseline at 395 plus a two-pixel ink margin on the 480 board.
- a.sprite.center.y=(83-(frame.mats.court?.clearance||0))/480
+ if(a.sprite.center)a.sprite.center.y=(83-(frame.mats.court?.clearance||0))/480
  a.texture.repeat.x=view.flip?-1:1
  a.texture.offset.x=view.flip?1:0
  a.texture.needsUpdate=true
  if(audible&&a.markerAction===action&&a.markerTime!=null&&a.markerTime!==frame.marker)
   gameSound.markers(action,a.markerTime,frame.marker)
  a.markerTime=frame.marker;a.markerAction=action
+ return frame
 }
 
 function stageLineup(data){
- const x=BBC.cx-4.8,z=-.6
- data.focus={x,z};data.start={x,z:z+3.3}
- data.actors.forEach((a,i)=>Object.assign(a,{x:x+(i-(data.actors.length-1)/2)*1.28,z}))
+ const six=data.lineup.six===true,x=BBC.cx-4.8,z=six?-2.4:-.6
+ const gap=six?1.46:1.28
+ // Fit the full row, including the two outside gestures. Keep the
+ // regular chase camera so the player can walk right up to the cast.
+ let distance=3.3
+ if(six){
+  const width=gap*data.actors.length
+  const span=2*Math.tan(cam.fov*Math.PI/360)*cam.aspect
+  distance=Math.max(distance,width/(.83*span)-CAM_BACK)
+ }
+ data.focus={x,z};data.start={x,z:z+distance}
+ data.actors.forEach((a,i)=>Object.assign(a,{x:x+(i-(data.actors.length-1)/2)*gap,z}))
  const bar=document.createElement('nav')
  bar.setAttribute('aria-label','Lineup actions')
  bar.style='position:fixed;z-index:2000;top:var(--ui-top,16px);left:50%;transform:translateX(-50%);background:#fffbef;border:2px solid #29251e;border-radius:14px;display:flex;gap:2px;padding:4px;max-width:70vw;overflow:auto;pointer-events:auto'

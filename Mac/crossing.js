@@ -62,7 +62,7 @@ const BLOOM=(()=>{
     (INTRO.stage==='done'&&P2.coinsOn&&['roam','hire','hired'].includes(P2.stage)));
   const crossing=()=>phase==='walk';
   const outsideBloom=()=>(available()||waitingAtTrack())&&!INTERIOR.on&&!INTERIOR.busy;
-  const shown=()=>outsideBloom()&&!MISSIONS.active&&!WARDROBE.sheet&&!P2.deliveryOn();
+  const shown=()=>!window.sixPreview&&outsideBloom()&&!MISSIONS.active&&!WARDROBE.sheet&&!P2.deliveryOn();
   function target(){
     if(running&&city&&LUCKY_LACES.target())return LUCKY_LACES.target();
     if(running||atTrack())return [meetX,lineZ,'Mrs. Bloom'];
@@ -439,6 +439,12 @@ const BLOOM=(()=>{
     const bend=on||off?Math.sin(Math.PI*clamp(age/.22,0,1))+.85*Math.sin(Math.PI*clamp((age-.79)/.21,0,1)):0;
     const wave=phase==='waving'?ease(age/.25):phase==='waiting'&&track?ease((Math.sin(clock*2)+.2)*1.4):0;
     beginInk(depth);
+    // Her curb hesitation, borrowed shoes, coin toss and track outfit have
+    // their own contact points. Hand off after she finishes turning to talk.
+    if(!track&&talk&&!checking&&window.paintNeighborRig?.('bloom',ctx,0,'Talk',clock)){
+      texture.needsUpdate=true;
+      return;
+    }
     if(curbAct){
       // The normal at the curb is -X. Only turn towards the player when addressed.
       curbAct.across=nz*curbAct.settle;

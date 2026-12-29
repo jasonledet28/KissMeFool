@@ -461,3 +461,22 @@ The columns follow [Every character review](../../CHARACTER_STANDARDS.md#every-c
 | Student Mouse · [r43 · Dec 28, 2026 at 1:44 PM](../Mac/Original-Likes/r43.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
 | Teacher Mouse · [r44 · Cast](../Mac/Cast/r44.png) | Talk, both profiles and diagonals | U | P | U | P | U | U | – | P | P | U | U | U |
 | Windy Hat · [r2 · Dec 28, 2026 at 11:37 AM](../Mac/Original-Likes/r2.png) | Both profiles and diagonals, parrot | U | P | U | P | U | U | P | U | P | U | U | U |
+
+## 2.18.604 · First six in the neighborhood
+
+F788 · December 29, 2026. **Playtest → Scenes → Meet the six** reads the same saved Parts views as normal play. This is a gameplay review of those rigs. Keep the existing votes.
+
+The numbered columns use the checklist above. **P** means pass for the stated sample, **U** means untested or incomplete and **–** means not applicable. All six were visible together at shoe height in the standalone app. Visual samples include front, right and back Walk, Run and Talk, plus the front Wave in the park. Eight-view checks compare drawing commands throughout each cycle. Human review of every turn in a crowd remains open.
+
+| Character and reference | Changed view or playback check | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mountain Guy · [mountain · Review 520](../Mac/Original-Likes/mountain.png) | Right Run knees, cloud orbit over nine strides | P | P | P | P | – | – | – | P | P | P | U | U |
+| Ghost · [ghost · Review 514](../Mac/Original-Likes/ghost.png) | Floating stride, sheet and crown. Street mesh reused | P | P | P | P | P | – | – | P | P | P | U | U |
+| Graffiti Kid · [artist · B13929DB](../Mac/Original-Likes/artist.png) | Cast revision, spray can grip, hat, approach, reply and withdrawal | P | P | P | P | P | P | P | P | P | P | P | P |
+| Mrs. Bloom · [bloom · Saved review 521](../Mac/Original-Likes/bloom.png) | Grocery bag, curb conversation, stepping in and recovering the route | P | P | P | P | P | P | P | P | P | U | P | U |
+| Coffee Cop · [cop · Review 514](../Mac/Original-Likes/cop.png) | Face in profile, front and ¾ Wave forearm joined after saved pose edits | P | P | P | P | P | P | – | P | P | P | U | U |
+| Broccoli · [r27 · F777](../Mac/Original-Likes/r27.png) | Face on narrow stalk, shoulders and resident 27 handoff | P | P | P | P | P | P | – | P | P | P | U | U |
+
+- **Playback.** Compared 10,684 frames for these six within 37,396 comparisons each for stock and saved projects. Rechecked both face crops and Coffee Cop’s waving arm on the packaged build. All 176 saved rigs, master and custom drawings, and review data matched the earlier snapshot.
+- **Interaction.** Tried all five lineup actions and spoke to Graffiti Kid in the native app. Mrs. Bloom’s checkpoint in 2.18.603 changed from the crossing instruction to directional warnings and back. Her complete crossing, reward and track follow-up still need a continuous playthrough. A fence partly obscured the shoes from the saved My scene starting angle.
+- **Remaining checks.** The simulated wire release and skip left three active routes, three colliders and zero orphan dialogue cues. The native window became unavailable before a continuous opening replay. Still check the wire pair leaving, the car and spray chase, Broccoli on the sidewalk, Ghost at the cemetery and conversations outside the sample above. The opening, shoe handoffs, flowers, coin toss and track routines retain their scene-specific drawings.

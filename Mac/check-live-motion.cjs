@@ -19,14 +19,24 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  section(lab,'const saucerClip=','function clipSeconds('),
  section(lab,'function factory(','\n'),
  section(lab,'const motionId=','\n'),
- section(editor,'function packLiveRig(','async function playtest('),
+ section(editor,'const originals=new Map()','function objectItems('),
+ section(editor,'function animationTarget(','window.animationTarget='),
+ section(editor,'let testing=false','// The initial routes'),
  section(game,'function liveActor(','async function loadLiveImages('),
- `window.labRig={actionBlendMs,sameStride,clips}
- const library=data||{cast:templates,custom:{}},viewsFor=k=>library.cast[k],motions={}
+ `window.labRig={actionBlendMs,sameStride,clips,defaults,rig,orbitCycles}
+ const library=data||{cast:structuredClone(templates),custom:{}},viewsFor=k=>library.cast[k],motions={}
+ const revision='Graffiti Kid · Cast revision'
+ if(!library.cast[revision])library.cast[revision]=Object.fromEntries(rigViewKeys.map((v,i)=>[v,artistView(i)]))
  let S=library,ls,dirs=rigViewKeys,action
  const layers=()=>ls,asset=k=>rigAsset(S,k),selected=()=>null,$=()=>({value:action}),
  image=(k,s)=>s?asset(k).talk.url:asset(k).url,inkSource=im=>im
- return {packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,draw(ctx,part,dir,act,time){
+ const project={name:'Test',actors:[{id:'m',who:0,act:'Idle',dir:3,lines:'Hello',target:'g'},
+   {id:'g',who:1,act:'Idle',dir:1,lines:'Hi'}]}
+ let sent
+ const send=p=>sent=p,page='Home',labBuild='test',soundStudio={pause(){},async pack(){}},
+   street={kits:{}},reviews={},validateWorld=()=>{},note=m=>{if(!m.startsWith('Loading'))throw Error(m)}
+ return {project,async launch(...args){sent=null;await playtest(...args);return sent},
+ packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,revision,draw(ctx,part,dir,act,time){
   S.name=part;S.view=dirs[dir];action=act
   ls=poseLayers(viewsFor(part)[S.view],act);render(ctx,time)
  }}`
@@ -36,6 +46,8 @@ const ctx={
  canvas:{width:480,height:480},resetTransform(){},clearRect(){this.commands=[]},
  setTransform(m){this.m=m},save(){this.saved=this.m},restore(){this.m=this.saved},
  translate(x,y){this.m=this.m.translate(x,y)},scale(x,y){this.m=this.m.scale(x,y)},
+ rotate(rad){this.m=this.m.rotate(rad*180/Math.PI)},
+ fill(p){assert(!/NaN|undefined|Infinity/.test(p.d),p.d);this.commands.push([p.d,'fill',this.fillStyle,this.m])},
  drawImage(url,...args){assert(ids.has(url),'missing image');this.commands.push([ids.get(url),this.m,...args])},
  stroke(p){assert(!/NaN|undefined|Infinity/.test(p.d),p.d);this.commands.push([p.d,this.lineWidth,this.strokeStyle,this.m])}
 }
@@ -114,6 +126,7 @@ console.log('Playtest matched Parts on '+frames+' frames. Checked '+changes+' ac
 // per clip after the JSON handoff, including the two Parts-only actions.
 let count=0
 for(const part of Object.keys(api.templates)){
+ if(part==='Mountain · Ink'||part==='Ghost · Ink')continue // complete cycles below
  if(!api.castClip({part,act:'Run'}))continue
  const bundle=JSON.parse(JSON.stringify(api.packLiveRig(part)))
  const actor=api.liveActor(part,bundle)
@@ -135,3 +148,104 @@ for(const part of Object.keys(api.templates)){
  }
 }
 console.log('Additional live cast samples matched Parts on '+count+' frames.')
+
+// Full cycles after the game handoff, including Mountain's cloud orbit
+// and Ghost's cloth and crown. The original Graffiti Kid remains separate.
+const six=['Mountain · Ink','Ghost · Ink',api.revision,'Mrs. Bloom · Ink','Coffee Cop · Ink','Broccoli · Ink']
+let sampled=0
+for(const part of six){
+ const before=JSON.stringify(api.library.cast[part])
+ const bundle=JSON.parse(JSON.stringify(api.packLiveRig(part)))
+ const live=api.liveActor(part,bundle),images={get:url=>url}
+ assert.equal(live.available.length,8,part)
+ for(const item of [...Object.values(bundle.stock),...Object.values(bundle.custom)]){
+  for(const u of [item.url,item.talk?.url])if(u)ids.set(u,ids.size)
+ }
+ function match(actor,dir,act,seconds,time){
+  const label=part+' '+dir+' '+act+' '+time
+  const frame=actor.sample(dir,act,seconds)
+  assert(frame,label)
+  assert.equal(frame.u,time,label)
+  actor.draw(ctx,images,frame)
+  const commands=ctx.commands
+  api.draw(ctx,part,dir,act,time)
+  assert.deepEqual(commands,ctx.commands,label)
+  sampled++
+  return frame
+ }
+ for(const dir of live.available)for(const act of ['Rest',...actions,'Hop','Float']){
+  live.reset()
+  if(act==='Rest'){
+   match(live,dir,act,0,null)
+   continue
+  }
+  const duration=api.clips[act]||1
+  const n=Math.round(duration*bundle.settings[act].fps)
+  const laps=part==='Mountain · Ink'?window.labRig.orbitCycles({who:0,act}):1
+  for(let i=0;i<n*laps;i++){
+   const frame=match(live,dir,act,i*duration/n,i/n)
+   assert.equal(frame.marker,(i%n)/n*Math.round(duration*24))
+   if(['Float','Hop'].includes(act))continue
+   if(part===six[0]||part===six[1]){
+    assert(frame.mats.classic,'classic motion missing on '+part)
+    if(!data){
+     assert.equal(frame.mats.legs.size,2,'lost a knee on '+part)
+     if(part===six[1])assert(frame.mats.sheet,'lost Ghost cloth')
+    }
+   }else assert(frame.mats.paths,'missing biped solver on '+part)
+  }
+ }
+ assert.equal(JSON.stringify(api.library.cast[part]),before,part+' mutated in live playback')
+ // Change one pose in an isolated copy. The selected layer must move in
+ // Run only, without affecting the original bundle or the next action.
+ const views=api.library.cast[part],copy=structuredClone(views)
+ const layer=copy.side.find(l=>l.id==='shoe_right')
+ live.reset()
+ const original=live.sample(2,'Run',0)
+ assert(original)
+ const position=f=>{
+  const l=f.ls.find(l=>l.id==='shoe_right')
+  const m=f.mats.get(l).translate(l.x,l.y)
+  return [m.e,m.f]
+ }
+ const x=layer.poses?.Run?.x??layer.x
+ ;(layer.poses??={}).Run={...layer.poses.Run,x:x+7}
+ api.library.cast[part]=copy
+ const edited=api.liveActor(part,JSON.parse(JSON.stringify(api.packLiveRig(part))))
+ const adjusted=match(edited,2,'Run',0,0)
+ const [a,b]=position(original),[c,d]=position(adjusted)
+ assert(Math.hypot(a-c,b-d)>1,part+' lost the Run edit')
+ edited.reset()
+ match(edited,2,'Walk',0,0)
+ api.library.cast[part]=views
+ assert.equal(JSON.stringify(views),before)
+}
+console.log('Six live rigs matched Parts on '+sampled+' frames including the cloud orbit, cloth, joints and Run edits.')
+
+// A native build refresh can replay a click. Both launches should reconstruct
+// the intended activity or lineup, leaving the user's actors and links intact.
+async function checkReplay(){
+ const before=structuredClone(api.project)
+ for(const mode of ['scene','wire','activity:bloom1','six']){
+  let args=[mode]
+  for(let i=0;i<2;i++){
+   const {play,launch}=await api.launch(...args)
+   assert.deepEqual(launch,[mode])
+   args=launch
+   assert.deepEqual(api.project,before)
+   assert.deepEqual(Object.values(play.neighborhoodCast),six)
+   assert.deepEqual(Object.keys(play.liveRigs),six)
+   if(mode==='six'){
+    assert(play.lineup.six)
+    assert.deepEqual(play.actors.map(a=>a.part),six)
+    assert(play.actors.every(a=>a.lines))
+   }else{
+    assert.deepEqual(play.actors.map(a=>a.part),six.slice(0,2))
+    assert.equal(play.actors[0].target,'g')
+    assert.equal(play.activity,mode==='activity:bloom1'?'bloom1':undefined)
+   }
+  }
+ }
+ console.log('Scene, opening, Mrs. Bloom and Meet the six launch and replay passed.')
+}
+checkReplay().catch(e=>{console.error(e);process.exitCode=1})

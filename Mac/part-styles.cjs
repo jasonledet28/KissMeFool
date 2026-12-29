@@ -125,9 +125,8 @@ function describe(n,l,a,svg){
  case 'face':return 'Mouse nose'
  }
 }
-// Place the speaking crops inside the narrow stalk and the tapered cup.
-// These offsets belong to the Talk drawings. All saved pivots, poses,
-// shared masters and the resting artwork keep their registrations.
+// Center both expressions inside the narrow stalk and tapered cup.
+// The registration belongs to this crop, never the shared eye master.
 function registerTalkFaces(stock,templates){
  for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
   const stalk=name==='Broccoli · Ink'
@@ -139,6 +138,7 @@ function registerTalkFaces(stock,templates){
     if(l.parent!=='head'||!['eyes','mouth','mustache'].includes(l.kind))continue
     const talk=stock[l.k].talk
     if(!talk)continue
+    talk.matchCenter=true
     const eye=l.kind==='eyes',mouth=l.kind==='mouth'
     // The other eye stays visible on turns. Its crop is on the near cheek.
     const far=side*(l.x-head.x)>(stalk?20:28)

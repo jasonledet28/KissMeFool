@@ -23,9 +23,81 @@ function inkResolution(state,height,distance,minimum=96,maximum=2048){
 window.labRig.inkResolution=inkResolution
 // Cards stay rooted at the simulation's feet. Only their ink changes. The
 // gameplay object remains the target for dialogue, triggers and collisions.
-function startResidents(data){
+function startResidents(data,liveImages){
  const {residents,rig,svg,defaults,clips}=window.labRig
  const pool=new Map(),pos=new THREE.Vector3()
+ // Select the actual walkers, never a copy of the same character in a
+ // parade, on a bike, or carrying a prop. Ghost lends this mesh to the intro.
+ const walkers=new Map(people.filter(p=>p.ch===5||p.ch===27).map(p=>[p.m,p]))
+ const walking=new WeakMap(),wearers=new WeakMap()
+ let livePlane
+ function restoreWalker(m){
+  const a=walking.get(m)
+  if(!a)return
+  m.geometry=a.geometry
+  m.userData.current=a.previous
+  m.material.map=a.map
+  m.material.visible=!!a.map
+  a.texture?.dispose()
+  walking.delete(m)
+ }
+ function paintWalker(m,part,dir,act,dt,size,d,inView){
+  const u=m.userData
+  let a=walking.get(m)
+  if(!a){
+   a={sprite:m,live:liveActor(part,data.liveRigs[part]),time:0,
+      geometry:m.geometry,previous:u.current,map:m.material.map}
+   walking.set(m,a)
+   // Keep the last decoded scripted frame for the return trip. A pending
+   // SVG must not overwrite the animator's texture when it finishes loading.
+   if(u.key)pool.get(u.key)?.wait.delete(m)
+   u.key=null;u.current={footLift:0}
+   livePlane??=new THREE.PlaneGeometry(1,1).translate(0,.5-83/480,0)
+   m.geometry=livePlane
+  }
+  // Keep the same world units per drawing unit as the original 400px card.
+  m.scale.setScalar(size*480/400)
+  a.time+=dt
+  if(!inView&&a.texture)return
+  const tick=d>26?Math.floor(a.time*(d>50?3:8)):null
+  if(tick!=null&&a.tick===tick&&a.act===act&&a.dir===dir)return
+  a.tick=tick;a.act=act;a.dir=dir
+  // A saved custom view can be missing. Keep the actor's own artwork.
+  const available=a.live.available,mirror=(8-dir)%8
+  const view=available.includes(dir)?{id:dir}:available.includes(mirror)?{id:mirror,flip:true}:{id:available[0]}
+  const frame=drawLiveActor(a,view,act,a.time,liveImages,false)
+  if(!frame)return
+  const feet=frame.mats.classic?.feet
+  if(feet?.length)u.current.footLift=Math.max(0,-Math.max(...feet.map(f=>Math.max(f.heelY,f.toeY))))/480
+  if(!m.material.map)m.material.needsUpdate=true
+  m.material.map=a.texture;m.material.visible=true
+ }
+ // For conversations on a shoeWearer canvas, beginInk() has already
+ // established the sole as the origin. Keep that body and its quest cues.
+ // The caller retains the original artist's timing for jumping into shoes.
+ window.paintNeighborRig=(role,ctx,dir,act,seconds)=>{
+  const part=data.neighborhoodCast?.[role],bundle=data.liveRigs?.[part]
+  if(!liveImages||!bundle||data.lineup?.six)return false
+  let a=wearers.get(ctx)
+  if(!a||a.part!==part){
+   const canvas=document.createElement('canvas')
+   a={part,live:liveActor(part,bundle),ink:canvas.getContext('2d')}
+   wearers.set(ctx,a)
+  }
+  if(!a.live.available.includes(dir))return false
+  const canvas=a.ink.canvas,px=Math.max(480,ctx.canvas.height)
+  const frame=a.live.sample(dir,act,seconds)
+  if(frame||canvas.height!==px){
+   if(canvas.height!==px)canvas.width=canvas.height=px
+   a.frame=frame||a.frame
+   a.live.draw(a.ink,liveImages,a.frame)
+  }
+  // Undo the scale in bloom-poses.cjs. Allow room for Ghost's original
+  // floating motion and tilted crown above the wearer canvas's 336px rise.
+  const scale=role==='bloom'?1/1.24:.94
+  ctx.drawImage(canvas,-240*scale,-395*scale,480*scale,480*scale)
+  return true
+ }
  // Limit decoded RGBA storage to ~96 MiB plus any still-visible frames.
  const budget=24*1024*1024
  let pixels=0
@@ -39,6 +111,7 @@ function startResidents(data){
   }
  }
  function release(m){
+  restoreWalker(m)
   const u=m.userData
   if(u.current)u.current.users--
   if(u.key)pool.get(u.key)?.wait.delete(m)
@@ -94,6 +167,16 @@ function startResidents(data){
  }
  window.paintResident=(m,dt,hx,hz,act,rate=1,rope=0,posePhase=null)=>{
   const u=m.userData,i=u.resident,who=u.castIndex??(u.reader?5+u.reader.body:residents.template(i))
+  const walker=walkers.get(m)
+  if(data.lineup?.six&&walker&&!walker.inWireScene){
+   // A hidden drawing alone would still intercept dialogue and collisions.
+   m.visible=false;walker.col.x=1e6;return
+  }
+  const role=u.neighborRole||(walker?(walker.ch===5?'ghost':'broccoli'):null)
+  const part=role&&data.neighborhoodCast?.[role]
+  const useRig=part&&liveImages&&data.liveRigs?.[part]&&!walker?.inWireScene&&m.parent===scene&&
+   !rope&&posePhase==null&&!u.parade&&!u.reader&&['Idle','Walk','Run','Talk','Wave'].includes(act)
+  if(!useRig)restoreWalker(m)
   if(!u.releaseOnRemove){
    u.releaseOnRemove=true
    m.addEventListener('removed',()=>{
@@ -141,8 +224,10 @@ function startResidents(data){
   u.phase=rope?ROPE.ph:posePhase??(u.phase+dt*rate*config.speed/(100*length))%1
   // Advance the clock but avoid building SVGs and decoding textures for
   // ordinary street walkers behind the camera. Keep the last pose for turns.
-  if(m.parent===scene&&!rope&&posePhase==null&&!u.inDialogue&&
-     !window.labEditing&&!inkInView(pos.x,pos.y,pos.z))return
+  const inView=m.parent!==scene||rope||posePhase!=null||u.inDialogue||
+     window.labEditing||inkInView(pos.x,pos.y,pos.z)
+  if(useRig)return paintWalker(m,part,dir,act,dt*rate,size,d,inView)
+  if(!inView)return
   const count=rope||posePhase!=null?16:d>32?1:Math.max(1,Math.round(length*(d>16?4:Math.min(config.fps,16))))
   const design=m.parent.userData.design
   if(design){

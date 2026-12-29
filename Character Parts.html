@@ -2075,12 +2075,17 @@ function flightDrawing(mats,l,item,frame,draw){
  }
  // The sleeve and wrist are independently posed. Keep the cream
  // bridge inside the upper arm when the forearm folds back to wave.
- // A moved pivot, resized asset or custom SVG keeps its own drawing.
+ // Moving the arm and hand together changes x/y, not the drawing's
+ // registration. A moved pivot, resized asset or custom SVG keeps its ink.
  const joint=(frame.speak?item?.talk:item)?.elbow
  if(joint&&item===stock[l.k]&&!l.flip&&l.scale===1&&(l.scaleX??1)===1&&(l.scaleY??1)===1&&
-    ['x','y','px','py','w','h'].every(k=>Math.abs(l[k]-joint[k])<1e-6)){
+    ['px','py','w','h'].every(k=>Math.abs(l[k]-joint[k])<1e-6)){
   const upper=[...mats.keys()].find(p=>p.id===l.parent)
   if(upper?.kind==='arm'&&!upper.hide){
+   if(l.x!==joint.x||l.y!==joint.y){
+    const wrist=[...mats.keys()].find(p=>p.parent===l.id&&p.kind==='hand')
+    if(!wrist||Math.hypot(wrist.x-l.x-joint.dx,wrist.y-l.y-joint.dy)>.001)return false
+   }
    const m=mats.get(l).translate(l.x,l.y),k=joint.scale
    const v=m.inverse().multiply(mats.get(upper)).translate(l.x,l.y).translate(joint.ux,joint.uy)
    const len=Math.hypot(v.e,v.f)||1,back=6.3*k/len
@@ -2147,7 +2152,10 @@ function frameDrawing(l,item,time,stillTalk=false,court=false){
  const frame={speak,url:alt?alt.url:item.url,x:-(l.flip?1-l.px:l.px)*w+(alt?.dx??0)*sx,y:-l.py*h+(alt?.dy??0)*sy,w:alt?alt.w*sx:w,h:alt?alt.h*sy:h}
  // Keep the closed mouth on the speaking head. Its crop can be several
  // pixels away from Rest, especially on Nico's forward lean in profile.
- if(!speak&&time!=null&&l.kind==='mouth'&&item.talk?.baseW&&item.talk.baseH&&$('motion').value==='Talk'){
+ // The ordinary and speaking crops on a narrow profile share one center.
+ // Use the layer's actual dimensions so edits to the rig stay additive.
+ if(!speak&&item.talk?.baseW&&item.talk.baseH&&
+    (item.talk.matchCenter||time!=null&&l.kind==='mouth'&&$('motion').value==='Talk')){
   const a=item.talk
   frame.x+=(a.dx+(a.w-a.baseW)/2)*w/a.baseW
   frame.y+=(a.dy+(a.h-a.baseH)/2)*h/a.baseH

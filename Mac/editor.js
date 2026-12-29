@@ -285,11 +285,19 @@ requestAnimationFrame(rain)
 let testing=false
 function packLiveRig(part){
  const views=viewsFor(part),art={},custom={},settings={}
- for(const k of new Set(artworkKeys(Object.values(views).flat()))){
+ const original=templates[part==='Graffiti Kid · Cast revision'?'Graffiti Kid · Ink':part]
+ const classic=part==='Mountain · Ink'||part==='Ghost · Ink'
+ // The joint solver compares the saved legs with the original registration,
+ // including when every instance of that drawing has been swapped.
+ const keys=artworkKeys(Object.values(views).flat())
+ if(classic)keys.push(...artworkKeys(Object.values(original).flat()))
+ for(const k of new Set(keys)){
   const item=rigAsset(library,k)
   if(!item)throw Error('Missing art for '+part)
   const dest=item===stock[k]?art:custom
+  if(classic&&stock[k])art[k]={master:stock[k].master}
   dest[k]={url:item.url}
+  if(item.master)dest[k].master=item.master
   if(item.bleed)dest[k].bleed=item.bleed
   if(item.elbow)dest[k].elbow=item.elbow
   if(item.talk)dest[k].talk=item.talk
@@ -298,21 +306,44 @@ function packLiveRig(part){
   const c={part,act}
   settings[act]={...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)]}
  }
- return {views,original:templates[part],stock:art,custom,settings}
+ return {views,original,stock:art,custom,settings}
 }
-function lineupActors({parts,dir,act}){
+// Both the neighborhood and the disposable group preview resolve the same
+// current Parts project. Leave earlier edits on the artist's Ink rig intact.
+function neighborhoodCast(){
+ const revision='Graffiti Kid · Cast revision'
+ const artist=viewsFor(revision)?revision:'Graffiti Kid · Ink'
+ return {mountain:'Mountain · Ink',ghost:'Ghost · Ink',artist,bloom:'Mrs. Bloom · Ink',cop:'Coffee Cop · Ink',broccoli:'Broccoli · Ink'}
+}
+const sixLines={
+ mountain:'I like this view better from down here.\nMind the clouds. They follow me.',
+ ghost:'You can see me?\nGood. I waved at a mailbox for ten minutes.',
+ artist:'Ever notice how much blank wall there is?\nYou should see what Spritz did down by the water.',
+ bloom:'I hope those shoes can keep up.\nThree laps. Then we dance.',
+ cop:'I had my eye on that crown.\nI take my coffee very seriously.',
+ broccoli:'I get a little taller every time it rains.\nPlease don’t call it a haircut.'
+}
+function lineupActors({parts,dir,act,six}){
  const lines={Jo:'One more shot?',Pip:'Bet I can beat you to the hoop.',Nico:'Watch my feet.',Ace:'Your ball.',Sal:'Got a minute?',Bea:'Special delivery!',Kit:'Can you keep up?'}
+ const names=['Mountain Guy','Ghost','Graffiti Kid','Mrs. Bloom','Coffee Cop','Broccoli']
  return parts.map((part,i)=>{
-  const name=part.split(' ·')[0]
-  return {id:'lineup-'+i,name,part,view:viewKeys[dir],act,height:1.85,lines:lines[name],target:'',reward:1}
+  const name=six?names[i]:part.split(' ·')[0]
+  return {id:'lineup-'+i,name,part,view:viewKeys[dir],act,height:1.85,lines:six?Object.values(sixLines)[i]:lines[name]||'Hello!',target:'',reward:1}
  })
 }
 async function playtest(mode,point,focus,readerPreview){
  if(testing)return
+ // A native refresh replays the original choice, before six or an activity
+ // is translated into a generic scene and its temporary actors.
+ const launch=[...arguments]
  testing=true
  try{
   soundStudio.pause()
   const data=structuredClone(project)
+  if(mode==='six'){
+   point={parts:Object.values(neighborhoodCast()),six:true,act:'Idle',dir:0}
+   mode='lineup'
+  }
   if(mode?.startsWith('activity:')){data.activity=mode.slice(9);mode='scene'}
   else delete data.activity
   await soundStudio.pack(data)
@@ -326,14 +357,28 @@ async function playtest(mode,point,focus,readerPreview){
   if(mode==='lineup'){
    // Only the disposable Playtest copy gets this cast and starting position.
    data.mode='scene';data.noWorldEdit=true;data.rain=0;data.world={}
-   data.lineup={act:point.act};data.actors=lineupActors(point)
+   data.lineup={act:point.act,six:!!point.six};data.actors=lineupActors(point)
   }
   if(mode==='example'){
    const base={act:'Idle',dir:0,height:1.65,z:start.z,lines:'Hi there!',target:'',reward:1,ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!'}
    data.mode='scene';data.start=start;data.rain=0
    data.actors=[{...base,id:'demo-a',name:'Mountain',who:0,x:start.x+1.6,target:'demo-b'},{...base,id:'demo-b',name:'Artist Mouse',part:'Artist Mouse · Ink',view:'front',x:start.x+4.6}]
   }
+  if((!data.noWorldEdit&&!data.surfaceTest&&!Number.isInteger(data.readerPreview))||data.lineup?.six){
+   data.neighborhoodCast=neighborhoodCast()
+   data.neighborLines=sixLines
+   data.liveRigs={}
+   for(const [role,id] of Object.entries(data.neighborhoodCast)){
+    // A custom library may intentionally have deleted a character.
+    if(!viewsFor(id)&&!data.lineup){delete data.neighborhoodCast[role];continue}
+    data.liveRigs[id]=packLiveRig(id)
+   }
+  }
   for(const a of data.actors){
+   if(!a.part&&[0,1].includes(a.who)&&rigActions.includes(a.act)){
+    const saved=data.neighborhoodCast?.[a.who===0?'mountain':'ghost']
+    if(saved){a.part=saved;a.view=viewKeys[a.dir??0];a.legacyCast=true}
+   }
    if(!a.part)a.motion=config(a)
    else {
     // Preserve the selected view as the heading of the character on the map.
@@ -344,12 +389,13 @@ async function playtest(mode,point,focus,readerPreview){
     if(hover)a.motion.frameRate=12
     const views=viewsFor(id),count=a.motion.frameRate?Math.round(a.motion.frameRate*clipSeconds(clip)):a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))
+    if(data.liveRigs?.[id]&&rigActions.includes(a.act)){a.part=id;continue}
     if(!target.layered&&Object.hasOwn(clips,a.act)){
      a.part='';a.who=target.who;a.motion.resident=target.resident
      if(target.core)a.motion=config(a)
      continue
     }
-    if(courtClip(clip)||templates[id]&&castClip(clip)){
+    if(courtClip(clip)||(templates[id]||id==='Graffiti Kid · Cast revision')&&castClip(clip)){
      a.part=id
      data.liveRigs??={}
      data.liveRigs[id]??=packLiveRig(id)
@@ -365,7 +411,7 @@ async function playtest(mode,point,focus,readerPreview){
    }
   }
   data.editorBuild=labBuild
-  note('Loading '+project.name+'…');send({play:data,back:page,launch:[...arguments]})
+  note('Loading '+project.name+'…');send({play:data,back:page,launch})
  }catch(e){note('Preview unavailable. '+e.message)}finally{testing=false}
 }
 // The initial routes use the existing preview modes. Activity IDs select
@@ -396,6 +442,7 @@ const playTabs=[
  {title:'Mini Tasks',groups:[]},
  {title:'Scenes',groups:[['Quick starts',[
   ['scene','My scene','Start at the green pin.'],
+  ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
   ['water','Waterfront','Start at the 8th Avenue pier.'],
   ['example','Example','Deliver a message in a separate sample scene.']
  ]]]}
@@ -450,7 +497,7 @@ function showPlaytest(){
   }
   d.close()
   const id=btn.dataset.start
-  if(id)playtest(['wire','scene','water','example'].includes(id)?id:'activity:'+id)
+  if(id)playtest(['wire','scene','water','example','six'].includes(id)?id:'activity:'+id)
  }
  d.onkeydown=e=>{
   if(e.target.getAttribute('role')!=='tab')return

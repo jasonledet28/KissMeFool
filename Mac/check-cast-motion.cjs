@@ -70,6 +70,9 @@ for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
    assert(f.speak)
    const x=l.x+f.x+f.w/2-head.x
    assert(Math.abs(x)+f.w/2<(stalk?22:53),name+' '+key+' '+l.id+' crosses face')
+   const closed=api.frameDrawing(l,a,null)
+   assert(Math.abs(closed.x+closed.w/2-f.x-f.w/2)<.001,name+' '+key+' '+l.id+' jumps sideways between expressions')
+   assert(Math.abs(closed.y+closed.h/2-f.y-f.h/2)<.001,name+' '+key+' '+l.id+' jumps vertically between expressions')
    if(l.kind==='mouth')assert.equal(Math.sign(x),['Left','¾ L'].includes(key)?-1:1)
   }
  }
@@ -130,6 +133,27 @@ assert.equal(JSON.stringify(S.cast)===snapshot,true,'second setup changed the ca
 const close=(a,b,msg)=>assert(Math.abs(a-b)<1e-5,msg+' '+a+' vs '+b)
 const fields=['a','b','c','d','e','f']
 const coords=s=>s.match(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?/gi).map(Number)
+// Coffee Cop's saved Wave moves the arm as a unit. Keep the bridge
+// pointing up the sleeve and the tip registered to the hand all cycle.
+for(const [dir,dx,dy] of [[0,2,10],[1,-13,8]]){
+ const part='Coffee Cop · Ink',config={part,dir,act:'Wave'}
+ const ls=structuredClone(poseLayers(S.cast[part][rigViewKeys[dir]],'Wave'))
+ const fore=ls.find(l=>l.id==='forearm_left'),hand=ls.find(l=>l.id==='hand_left'),upper=ls.find(l=>l.id===fore.parent)
+ for(const l of [upper,fore,hand]){l.x+=dx;l.y+=dy}
+ const item=api.stock[fore.k],box=api.frameDrawing(fore,item,null)
+ for(let j=0;j<48;j++){
+  const mats=api.frame(ls,config,j/48,S),paths=[]
+  assert(api.flightDrawing(mats,fore,item,box,(m,path)=>paths.push([m,path])))
+  const [[m,outer],[,inner]]=paths
+  const tip=m.translate(...coords(outer).slice(-2)),target=mats.get(hand).translate(hand.x,hand.y)
+  close(tip.e,target.e,'Wave wrist X')
+  close(tip.f,target.f,'Wave wrist Y')
+  const join=m.translate(...coords(inner).slice(-2)),shoulder=mats.get(upper).translate(upper.x,upper.y)
+  assert((join.e-m.e)*(shoulder.e-m.e)+(join.f-m.f)*(shoulder.f-m.f)>0,'Wave elbow spur')
+ }
+ hand.x++
+ assert(!api.flightDrawing(api.frame(ls,config,.5,S),fore,item,box,()=>{}),'Independent wrist edit')
+}
 // Stock legs can bend, but a local scale change or shared replacement
 // must go back through the normal art renderer without losing that edit.
 for(const part of [mouse,'Rabbit · Ink']){
