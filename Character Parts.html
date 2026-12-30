@@ -2160,22 +2160,19 @@ function matrixList(time,motion={},view=layers(),project){
  if(motion.act==='Talk')fitTalkCuff(mats,motion,view,project)
  if(motion.dir%4&&view.some(l=>l.kind==='shoulder'))fitProfileCuffs(mats,motion,view,project)
  fitTownSleevesAndHands(mats,motion,view,project)
+ fitTownDepth(mats,motion,view,project)
+ if(motion.part==='Princess · Ink'&&motion.dir>=2&&motion.dir<=6){
+  const ref=templates[motion.part][rigViewKeys[motion.dir]].find(l=>l.id==='hair_front')
+  mats.princessHair={dir:motion.dir,ref}
+ }
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
 }
-// Screen right in Rear R belongs to the left joint. Keep the lowered
-// palm independent of the opposite hand's speaking crop.
-function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
- const house=part==='House Head · Ink',rain=part==='Rain Cloud · Ink'
- const rear=(dir===3||dir===5)&&(/^(One Eye|Rain Cloud|Horned Monster|High Five|Dinosaur) · Ink$/.test(part)||
-  dir===5&&part==='Fish Head · Ink')
- if(!house&&!rain&&!rear)return
- const source=templates[part]?.[rigViewKeys[dir]]
- if(!source)return
+function townPoseRefs(source,part,dir,act){
  // Reuse the editor's generated pose. A custom rotation or order stays
  // untouched, while the normal arm swing keeps the same palm and cuff.
- const cache=fitTownSleevesAndHands.poses??=new WeakMap()
+ const cache=townPoseRefs.poses??=new WeakMap()
  if(!cache.has(source))cache.set(source,new Map())
  const poses=cache.get(source)
  if(!poses.has(act)){
@@ -2183,7 +2180,76 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
   fitBiped(ls,act,part,dir)
   poses.set(act,ls)
  }
- const refs=poses.get(act)
+ return poses.get(act)
+}
+// Resolve depth on the live stack. Keep the editable hierarchy, order
+// overrides and imported drawings intact, including across action changes.
+function fitTownDepth(mats,{part,dir,act},view,project){
+ const star=part==='Star Glasses · Ink',cowboy=part==='Cowboy · Ink'
+ const jeans=part==='Flower Dress · Ink',hood=part==='Hoodie Kid · Ink'
+ if(!(star&&[1,3,4,5].includes(dir)||cowboy&&(dir===1||dir===2)||jeans||hood&&(dir===2||dir===6)))return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ const refs=townPoseRefs(source,part,dir,act)
+ const original=stockRegistration(refs,project)
+ const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l)
+ const get=id=>view.find(l=>l.id===id)
+ if(hood){
+  // Undo both projection factors around each cord's own knot.
+  mats.cords=view.filter(l=>l.id.startsWith('cord_')&&clean(l))
+  return
+ }
+ const hair=get('hair_front')
+ if(star&&dir!==1&&clean(hair))mats.curls=hair
+ if(view.some(l=>l.order?.Base!=null))return
+ // Generated Wave ranks include the separated shirt print or vest.
+ // Compare the actual order, including these extra layers.
+ if(view.some(l=>l.order?.[act]!=null)){
+  if(act!=='Wave'||!refs.some(l=>l.order?.Wave!=null))return
+  const reach=drawOrder(refs,act).slice(-2).map(l=>l.id)
+  const expected=view.filter(l=>!reach.includes(l.id)).map(l=>l.id).concat(reach)
+  if(view.some(l=>expected[l.order?.Wave]!==l.id))return
+ }
+ let stack=mats.sequence??drawOrder(view,act),changed=false
+ function behind(l,front){
+  if(!clean(l)||!clean(front)||stack.indexOf(l)<=stack.indexOf(front))return
+  stack=stack.filter(a=>a!==l)
+  stack.splice(stack.indexOf(front),0,l)
+  changed=true
+ }
+ if(jeans){
+  for(const side of ['left','right'])behind(get('shoe_'+side),get('leg_'+side))
+ }
+ if(star&&dir===1||cowboy&&dir===2){
+  const ear=get('ear_right'),head=get('head')
+  behind(ear,head)
+  if(changed)mats.farEar=ear
+ }
+ if(cowboy){
+  const group=stack.filter(l=>['arm_left','forearm_left','shoulder_left','pony'].includes(l.id))
+  // The fitted profile already has an angled forearm and reversed pony.
+  if(group.length===4&&group.every(l=>clean(l)||dir===2&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&
+    (l.id==='pony'&&l.flip&&l.r===-23||l.id==='forearm_left'&&!l.flip&&l.r===30)&&original({...l,flip:false,r:0}))){
+   if(act==='Rest'){
+    if(dir===2)mats.ponyGrip=get('pony')
+    mats.cornerElbow={id:'forearm_left',outer:12,inner:5.8,puppet:true}
+   }
+   stack=[...stack.filter(l=>!group.includes(l)),...group]
+   changed=true
+  }
+ }
+ if(changed){mats.sequence=stack;mats.townDepth=true}
+}
+// Screen right in Rear R belongs to the left joint. Keep the lowered
+// palm independent of the opposite hand's speaking crop.
+function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
+ const house=part==='House Head · Ink',rain=part==='Rain Cloud · Ink'
+ const rear=(dir===3||dir===5)&&(/^(One Eye|Rain Cloud|Horned Monster|High Five|Dinosaur|Robot|Mushroom|Star Head) · Ink$/.test(part)||
+  dir===5&&/^(Fish Head|Hoodie Kid|Skeleton) · Ink$/.test(part))
+ if(!house&&!rain&&!rear)return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ const refs=townPoseRefs(source,part,dir,act)
  const original=stockRegistration(refs,project)
  const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l)
  for(const side of ['left','right']){
@@ -3626,6 +3692,10 @@ function joinCastActions(from,to,progress,project){
  const out=new Map()
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
+ out.curls=to.mats.curls
+ out.cords=to.mats.cords
+ out.farEar=to.mats.farEar
+ if(to.mats.townDepth){out.townDepth=true;out.sequence=to.mats.sequence}
  if(to.mats.townCuffs){out.townCuffs=true;out.sequence=to.mats.sequence}
  out.shirtSeam=to.mats.shirtSeam
  out.profileCuffs=to.mats.profileCuffs
@@ -3839,6 +3909,7 @@ function joinCastActions(from,to,progress,project){
  // Retain the join as the arm lowers onto the same stock sleeve.
  if(to.mats.flowerSleeve&&to.mats.flowerSleeve.id===from.mats.cornerElbow?.id)
   out.cornerElbow=to.mats.flowerSleeve
+ if(to.mats.princessHair)out.princessHair=to.mats.princessHair
  if(to.mats.ponyGrip)out.ponyGrip=to.mats.ponyGrip
  if(to.mats.denim)out.denim=to.mats.denim
  if(to.mats.plume){
@@ -4529,6 +4600,24 @@ function flightDrawing(mats,l,item,frame,draw){
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
+  // Complete the silhouette under the original curls in both canvases.
+  if(l===mats.curls)draw(local(),'M-55 -5Q-69 15 -53 29Q-61 48 -42 52Q-41 68 -22 67Q-10 81 6 73Q25 80 33 65Q52 66 51 47Q65 40 55 22Q65 4 53 -8Z',0,ink,ink)
+  // The rear mass keeps its own animated pivot. Turn only the fringe,
+  // registered to the original crop so layer moves and flips still apply.
+  if(l.id==='hair_front'&&mats.princessHair?.ref?.k===l.k){
+   const {dir,ref}=mats.princessHair,profile=dir===2||dir===6,side=dir>4?-1:1
+   const m=local().translate(frame.x+ref.px*frame.w,frame.y+ref.py*frame.h)
+    .scale(side*frame.w/ref.w,frame.h/ref.h).translate(0,25)
+   if(profile){
+    draw(m,'M-49 -6Q-56 -53 -9 -57C20 -60 41 -40 48 -10Q38 -5 23 -16Q21 -7 9 -5L12 -20Q5 -7 -9 -3Q-8 25 -24 34Q-20 25 -25 20Q-36 42 -52 33Q-42 24 -49 -6Z',4,ink,ink)
+    draw(m,'M-39 -15Q-35 -25 -25 -26M-35 13Q-32 18 -36 24',2,'none','#78685b')
+   }else{
+    const turn=dir===4?0:9
+    draw(m,'M-54 1C-59 -39 -30 -59 -4 -58Q44 -60 53 -12Q61 15 44 33Q50 41 56 40Q44 55 26 44Q9 65 -12 50Q-33 58 -42 37Q-58 25 -54 1Z',4,ink,ink)
+    draw(m.translate(turn,0),'M-32 17Q-35 27 -25 32M-13 34Q-7 43 1 38M18 12Q29 14 31 2',2,'none','#78685b')
+   }
+   return true
+  }
   if(l.id==='body'&&mats.shirtSeam){
    const high=mats.shirtSeam==='High Five · Ink',fish=mats.shirtSeam==='Fish Head · Ink'
    const m=local().scale(.68*(high?.83:fish?.81:1),high?1.08:1)
@@ -4825,6 +4914,8 @@ function drawOrder(ls,action){
 }
 function drawingMatrix(mats,l){
  const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
+ if(mats.cords?.includes(l))return m.translate(l.x,l.y).scale(1/(.89*.71),1).translate(-l.x,-l.y)
+ if(l===mats.farEar)return m.translate(mats.dir===2?-18:-8,0)
  if(l===mats.ponyGrip)return m.translate((2*l.px-1)*l.w,0)
  return palm&&palm.id===l.id&&palm.k===l.k&&!l.flip?
   m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m

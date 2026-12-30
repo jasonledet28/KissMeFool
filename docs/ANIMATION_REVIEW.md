@@ -880,3 +880,20 @@ Rig Review matched Parts on 6,784 poses and 47,618 moving frames from the saved 
 ### 2.18.685 · Other Side landing
 
 The arcade uses separate pixel characters. Originally the shadow and shoes sat below the traffic center, even though the collision point matched the lane. The center of the two painted shoes now lands 0.25 pixel below the centerline. The shadow and collision point share that line. The start and finish use separate sidewalk heights. The cabinet test observes both shoes and the shadow at 30, 60 and 120 Hz, including eight directions from the first lane and the unattended demo. Physical phone and tablet play remain untested.
+
+### 2.18.686 · Ten character revisions
+
+Round 69B90C4D, F931. Compared the original sheets, saved layer drawings, Stand and moving poses. Existing head elements have distinct artwork and pivots. Keep each editable instead of adding a second copy. For checks 1–4 unchanged identity, scale and palette passed, with hair fixes below. For 7–8 retained contacts and footwear passed the sampled movement checks. Checks 11–12, conversation and camera at street level, are untested for every row.
+
+| Reference | Artwork, clothing, hands and contacts (2–8) | Depth and motion (9–10) |
+| --- | --- | --- |
+| [Star Glasses, r6](../Mac/Original-Likes/r6.png) | Fixed rear curl coverage | Fixed far ear in ¾ R |
+| [Robot, r7](../Mac/Original-Likes/r7.png) | Fixed both rear palms | Passed both turns |
+| [Hoodie Kid, r8](../Mac/Original-Likes/r8.png) | Fixed both profile cords and Rear L hand | Preserved independent cord swing and Rear R |
+| [Princess, r9](../Mac/Original-Likes/r9.png) | Fixed profile and back hair, independent crown | Passed crown and fringe check |
+| [Dog, r10](../Mac/Original-Likes/r10.png) | Verified separate head, ears, muzzle, nose and mouth | Front passed. Far ear obscured the nose during profile Run. |
+| [Mushroom, r11](../Mac/Original-Likes/r11.png) | Fixed both rear palms | Passed both turns |
+| [Star Head, r14](../Mac/Original-Likes/r14.png) | Fixed both rear palms | Passed both turns |
+| [Flower Dress, r15](../Mac/Original-Likes/r15.png) | Shoes pass behind jean hems | Passed 4,624 checks including Wave in all eight views |
+| [Skeleton, r16](../Mac/Original-Likes/r16.png) | Fixed Rear L hand | Passed both rear turns |
+| [Cowboy, r17](../Mac/Original-Likes/r17.png) | Fixed arm and puppet order plus grip | Passed ¾ R and Right, separate hair and ears |
