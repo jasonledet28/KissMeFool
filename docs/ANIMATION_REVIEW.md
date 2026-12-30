@@ -2,6 +2,12 @@
 
 Assign the `animation` reviewer when changing character motion, rigs, shared parts, editor playback, export, timing or the game renderer. The reviewer checks the integrated result independently of the developer. Report any missing evidence. A screenshot establishes a pose. Only playback establishes a performance.
 
+## Pose review comes first
+
+For Stand feedback, start with the saved still and compare neighboring turns. Fix the artwork, overlap and attachment points. Keep the approved directions, private drawings, layer order and motion settings intact. Bring the corrected stills back for approval before reviewing all the loops. An explicit note about a particular action can be checked in that action. Routine build checks do not constitute animation approval.
+
+The December 30 still review covers Dee’s left headphone in ¾ L, the flower clips on Flower Mouse and Librarian Mouse in ¾ L and Rear R, Flower Mouse’s shirt in both profiles and Doctor Mouse’s white cross in both front quarters and profiles. Compare the full poses, including the hand at the ear. The approved Right ear flower and Front cross remain the references for those directions.
+
 ## Before changing the rig
 
 1. Identify the character, action, direction and previous approved performance. Use **Original animation** in Animate for the original ten characters. Keep that comparison independent of the editable rig. Preserve the source and an example of the approved loop before replacing motion.
