@@ -63,6 +63,7 @@ node Mac/check-game-tools.cjs "$res/runtime.js"
 node Mac/check-tree-distance.cjs "$res/Park.html"
 node Mac/check-west-pier.cjs "$res/Park.html"
 node Mac/check-agents.cjs "$res"
+node Mac/check-game-start.cjs
 node Mac/check-live-motion.cjs "$res"
 ditto Mac/Original-Likes "$res/Original-Likes"
 codesign --force --sign - "$app"

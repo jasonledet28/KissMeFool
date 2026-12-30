@@ -6,7 +6,12 @@ document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
 root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="agents.css"><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
-const send=body=>window.webkit.messageHandlers.studio.postMessage(body)
+// Keep thousands of nested layers out of WebKit's native object conversion.
+// The launch copy travels as one string. No changes to saved editor objects.
+const send=body=>{
+ if(body.play?.liveRigs)body={...body,play:{...body.play,liveRigs:JSON.stringify(body.play.liveRigs)}}
+ window.webkit.messageHandlers.studio.postMessage(body)
+}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const key='scribble.world.877b679',start={x:(catalog.ave[0]+catalog.ave[1])/2,z:3.825}
 function upgradeProjectName(scene){

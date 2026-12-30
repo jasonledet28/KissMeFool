@@ -79,7 +79,7 @@ function groundBirdPainter(data,images){
   const part=data.reviewCast?.['b'+b.k],bundle=data.liveRigs?.[part]
   if(!bundle||!images||b.wild||b.guide||b.bh?.on||b.h>0||b.flee>0||g.fw>0||g.land<1||
      g.act!=='walk'||b.striking||b.wireCard||b.repair||b.grip||b.strut!=null||
-     b.nestTime!=null||b.speaking){
+     b.nestTime!=null||b.speaking||images.ready?.(part)===false){
    actors.delete(b)
    return false
   }
@@ -106,19 +106,45 @@ function groundBirdPainter(data,images){
  }
 }
 
-async function loadLiveImages(rigs){
- const images=new Map(),ready=[]
- for(const {stock,custom} of Object.values(rigs||{})){
-  for(const item of [...Object.values(stock),...Object.values(custom)]){
-   for(const url of [item.url,item.talk?.url]){
-    if(!url||images.has(url))continue
-    const img=new Image()
-    img.src=url;images.set(url,img)
-    ready.push(img.decode())
-   }
+async function loadLiveImages(rigs,initial){
+ // Each actor switches over only when all of its saved angles and poses
+ // are ready. Share the pending decodes as well as the finished images.
+ const images=new Map(),pending=new Map(),actors=new Map(),ready=new Set()
+ const queue=[]
+ let active=0
+ function pump(){
+  while(active<12&&queue.length){
+   const {url,resolve,reject}=queue.shift()
+   active++
+   const img=new Image()
+   img.src=url
+   img.decode().then(()=>{images.set(url,img);resolve()},reject).finally(()=>{
+    active--;pending.delete(url);pump()
+   })
   }
  }
- await Promise.all(ready)
+ function request(url){
+  if(!pending.has(url))pending.set(url,new Promise((resolve,reject)=>queue.push({url,resolve,reject})))
+  return pending.get(url)
+ }
+ function load(part){
+  if(!rigs?.[part])return
+  if(!actors.has(part)){
+   const {stock,custom}=rigs[part],waiting=[]
+   for(const item of [...Object.values(stock),...Object.values(custom)]){
+    for(const url of [item.url,item.talk?.url])if(url&&!images.has(url))waiting.push(request(url))
+   }
+   actors.set(part,Promise.all(waiting).then(()=>{ready.add(part)}))
+   pump()
+  }
+  return actors.get(part)
+ }
+ images.ready=part=>{
+  if(ready.has(part))return true
+  if(!actors.has(part))load(part)?.catch(error=>console.warn('Using resident art for',part,error))
+  return false
+ }
+ await Promise.all([...initial].map(load))
  return images
 }
 

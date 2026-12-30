@@ -290,7 +290,10 @@ window.runLab=async data=>{
  window.roomTone=data.district?.tone??3
  labDesign.apply(data.appearance)
  const {svg,rig,clips}=window.labRig
- const liveImages=await loadLiveImages(data.liveRigs)
+ if(typeof data.liveRigs==='string')data.liveRigs=JSON.parse(data.liveRigs)
+ const initial=new Set(data.actors.map(a=>a.part).filter(Boolean))
+ if(data.mode==='wire')for(const role of ['ghost','mountain'])initial.add(data.neighborhoodCast?.[role])
+ const liveImages=await loadLiveImages(data.liveRigs,initial)
  startResidents(data,liveImages)
  window.labRig.paintGroundBird=groundBirdPainter(data,liveImages)
  window.sixPreview=!!data.lineup?.six

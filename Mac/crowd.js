@@ -115,7 +115,7 @@ function startResidents(data,liveImages){
  }
  window.paintNeighborRig=(role,ctx,dir,act,seconds,wear)=>{
   const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
-  if(!liveImages||!bundle||data.lineup?.six)return false
+  if(!liveImages||!bundle||data.lineup?.six||liveImages.ready?.(part)===false)return false
   let a=wearers.get(ctx)
   if(!a||a.part!==part){
    const canvas=document.createElement('canvas')
@@ -301,7 +301,10 @@ function startResidents(data,liveImages){
   // ordinary street walkers behind the camera. Keep the last pose for turns.
   const inView=m.parent!==scene||rope||posePhase!=null||u.inDialogue||
      window.labEditing||inkInView(pos.x,pos.y,pos.z)
-  if(useRig)return paintWalker(m,part,dir,act,dt*rate,size,d,inView)
+  if(useRig){
+   if(!inView&&!walking.has(m))return
+   if(liveImages.ready?.(part)!==false)return paintWalker(m,part,dir,act,dt*rate,size,d,inView)
+  }
   if(!inView)return
   const count=rope||posePhase!=null?16:d>32?1:Math.max(1,Math.round(length*(d>16?4:Math.min(config.fps,16))))
   const design=m.parent.userData.design
