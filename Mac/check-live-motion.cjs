@@ -201,6 +201,17 @@ for(const part of (process.env.LACES_FULL_REVIEW?api.rigBatches.flat():['Alien �
  assert.equal(kid.byView.Run[2].tilt,145)
  assert.equal(broccoli.byView.Run[6].bounce,50)
  assert.equal(broccoli.byView.Run[6].tilt,broccoli.settings.Run.tilt)
+ // The approved flock has both all-view and pose-specific clips.
+ const owl=api.packLiveRig('Owl · Ink'),toucan=api.packLiveRig('Toucan · Ink')
+ for(let dir=0;dir<8;dir++){
+  const run=owl.byView.Run[dir]
+  assert.deepEqual([run.speed,run.bounce,run.tilt],[108,83,104])
+  assert.equal(toucan.byView.Talk[dir].tilt,0)
+ }
+ const split=api.packLiveRig('Broccoli Top · Ink').byView.Run
+ assert.equal(split[0].speed,87)
+ assert.equal(split[7].tilt,34)
+ assert.equal(split[6],undefined)
  const actor=api.liveActor(api.revision,kid)
  const t=32.125,n=api.clips.Run*24
  const phase=t*.57/api.clips.Run%1
@@ -429,6 +440,18 @@ async function checkReplay(){
    }
   }
  }
+ // Play an earlier scene, with both the old Artist and an expressly
+ // placed backup. Resolve only the default and keep the scene unchanged.
+ const legacy={...before.actors[0],part:'Graffiti Kid · Ink',view:'Left',drawings:{0:['stale']}}
+ api.project.actors=[legacy,{...legacy,id:'custom',originalRig:true}]
+ const {play:reopened}=await api.launch('scene')
+ assert.equal(reopened.actors[0].part,api.revision)
+ assert.equal(reopened.actors[0].dir,6)
+ assert(!reopened.actors[0].drawings)
+ assert.equal(reopened.actors[1].part,legacy.part)
+ assert.deepEqual(legacy.drawings,{0:['stale']})
+ assert.equal(legacy.part,'Graffiti Kid · Ink')
+ api.project.actors=before.actors
  const roster=api.rigBatches.flat()
  assert.equal(roster.length,new Set(roster).size,'Duplicate review character')
  for(const parts of api.rigBatches){

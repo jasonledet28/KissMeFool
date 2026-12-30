@@ -97,6 +97,8 @@ function viewsFor(part){
  return name&&Object.hasOwn(library.cast,name)?library.cast[name]:undefined
 }
 async function pose(a,time=null,size=240){
+ const part=placementRig(a)
+ if(part!==a.part)a={...a,part}
  const views=viewsFor(a.part)
  if(!views)throw Error('Missing character in Character Parts')
  const action=a.act||'Rest'
@@ -104,7 +106,8 @@ async function pose(a,time=null,size=240){
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  let canvas=document.createElement('canvas');canvas.width=canvas.height=size
- const c=canvas.getContext('2d'),mats=matrixList(time,{...a.motion,part:a.part,dir:Math.max(0,viewKeys.indexOf(a.view))},ls,library)
+ const dir=Math.max(0,viewKeys.indexOf(a.view))
+ const c=canvas.getContext('2d'),mats=matrixList(time,{...rigTuning(part,action,dir),...a.motion,part,dir,act:action},ls,library)
  for(const l of mats.sequence||drawOrder(ls,action)){
   if(l.hide)continue
   const item=rigAsset(library,l.k)
@@ -115,7 +118,7 @@ async function pose(a,time=null,size=240){
    const image=new Image();image.src=frame.url;images.set(key,image.decode().then(()=>image))
   }
   const im=await images.get(key)
-  c.setTransform(new DOMMatrix().scale(size/480).multiply(mats.get(l)))
+  c.setTransform(new DOMMatrix().scale(size/480).multiply(drawingMatrix(mats,l)))
   c.translate(l.x,l.y);if(l.flip)c.scale(-1,1)
   c.drawImage(im,frame.x,frame.y,frame.w,frame.h)
  }
@@ -125,7 +128,7 @@ const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} 
  lazy.unobserve(target);let a=activeActor()
  const part=target.dataset.art
  const art=target.hasAttribute('data-reviewed')?rigReview.portrait(part):
-  pose(!target.hasAttribute('data-catalog')&&a?.part===part?a:{part},null,480)
+  pose(!target.hasAttribute('data-catalog')&&a?.part===part?a:{part,originalRig:true},null,480)
  art.then(url=>target.src=url).catch(e=>target.alt=e.message)
 }})
 let receivedRigLibrary=false
@@ -313,6 +316,14 @@ function rain(t){
 requestAnimationFrame(rain)
 let testing=false
 const gameToolsKey='scribble.game-tools.v1'
+// Resolve the former default on preview and on a disposable Playtest
+// copy. Leave explicit Custom placements and the original save intact.
+function placementRig(a){
+ if(!a.originalRig&&a.part==='Graffiti Kid · Ink'&&a.name!=='Graffiti Kid · Original rig'&&
+    rigActionsFor('Graffiti Kid · Cast revision').includes(a.act||'Rest')&&viewsFor('Graffiti Kid · Cast revision'))
+  return 'Graffiti Kid · Cast revision'
+ return a.part
+}
 function packLiveRig(part){
  const views=viewsFor(part),art={},custom={},settings={}
  const motionSource=window.creatorMotionFor(part)
@@ -438,6 +449,7 @@ async function playtest(mode,point,focus,readerPreview){
    }
   }
   for(const a of data.actors){
+   if(a.part)a.part=placementRig(a)
    // Old world instances have a native index but no part identifier.
    // Do not promote residents, which borrow the same body templates.
    if(!a.part&&a.resident==null&&a.motion?.resident==null&&[2,3,4,5].includes(a.who)&&data.reviewCast){
@@ -461,7 +473,7 @@ async function playtest(mode,point,focus,readerPreview){
     if(hover)a.motion.frameRate=12
     const views=viewsFor(id),count=a.motion.frameRate?Math.round(a.motion.frameRate*clipSeconds(clip)):a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))
-    if(data.liveRigs?.[id]&&rigActions.includes(a.act)){a.part=id;continue}
+    if(data.liveRigs?.[id]&&rigActions.includes(a.act)){a.part=id;delete a.drawings;continue}
     if(!target.layered&&Object.hasOwn(clips,a.act)){
      a.part='';a.who=target.who;a.motion.resident=target.resident
      if(target.core)a.motion=config(a)
@@ -469,6 +481,7 @@ async function playtest(mode,point,focus,readerPreview){
     }
     if(hover||courtClip(clip)||creatorClip(clip)&&rigActions.includes(a.act)||(templates[id]||id==='Graffiti Kid · Cast revision')&&castClip(clip)){
      a.part=id
+     delete a.drawings
      data.liveRigs??={}
      data.liveRigs[id]??=packLiveRig(id)
      continue

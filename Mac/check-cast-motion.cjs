@@ -140,7 +140,7 @@ for(const key of ['¾ R','¾ L']){
  }
  const part='Toucan · Ink',bill=S.cast[part][key].find(l=>l.id==='beak'),a=api.stock[bill.k]
  const closed=api.frameDrawing(bill,a,null),open=api.frameDrawing(bill,a,null,true)
- assert(open.speak&&open.w>40&&open.w===closed.w&&open.x===closed.x)
+ assert(open.jaw?.open===1&&!open.speak&&open.url===closed.url&&open.w>40&&open.w===closed.w&&open.x===closed.x)
  assert.equal(api.frameDrawing(bill,{...a},null,true).w,a.talk.w,'private open bill stretched')
  const prior={cast:{[part]:structuredClone(templates[part])},custom:{}}
  api.fitCastPass642(prior)
@@ -351,7 +351,7 @@ for(const label of ['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','
  api.fitCastPass670(interim)
  for(const source of [saved,interim]){
   const before=structuredClone(source.cast)
-  assert.equal(fitCastPass(source),24)
+  assert.equal(fitCastPass(source),26)
   for(const name of birds)for(const [dir,key] of rigViewKeys.entries()){
    const ls=source.cast[name][key]
    assert.deepEqual(ls,S.cast[name][key])
@@ -363,6 +363,11 @@ for(const label of ['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','
    for(const act of rigActions){
     const layers=poseLayers(ls,act),draw=api.drawOrder(layers,act)
     const body=draw.find(l=>l.id==='body'),wings=draw.filter(l=>l.kind==='wing'&&!l.hide)
+    if(name==='Cap Bird · Ink'&&act==='Rest'){
+     assert.deepEqual(wings.map(l=>l.id),['wing_right'])
+     assert((wings[0].x-body.x)*side>0&&draw.indexOf(wings[0])>draw.indexOf(body))
+     continue
+    }
     assert.equal(wings.length,2)
     const [far,near]=wings
     assert(draw.indexOf(far)<draw.indexOf(body)&&draw.indexOf(near)>draw.indexOf(body))
@@ -377,6 +382,28 @@ for(const label of ['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','
    }
   }
   assert.equal(fitCastPass(source),0)
+ }
+ // Reopen a two-wing save. Keep explicit Rest edits and animated overrides.
+ {
+  const name='Cap Bird · Ink',views=structuredClone(S.cast[name])
+  const far=key=>views[key].find(l=>l.id==='wing_left')
+  far('Rear L').poses={Wave:{r:17}}
+  far('Rear R').poses={Rest:{hide:false,x:199}}
+  const local={cast:{[name]:views},custom:{},castFitVersion:671}
+  for(const pose of ['Base','Rest']){
+   const edited=structuredClone(local)
+   edited.cast[name]['Rear L'].find(l=>l.id==='wing_left').order={[pose]:99}
+   const saved=structuredClone(edited.cast)
+   assert.equal(fitCastPass(edited),0)
+   assert.deepEqual(edited.cast,saved)
+  }
+  const expected=structuredClone(views)
+  expected['Rear L'].find(l=>l.id==='wing_left').poses.Rest={hide:true}
+  assert.equal(fitCastPass(local),1)
+  assert.deepEqual(views,expected)
+  far('Rear L').poses.Rest.hide=false
+  assert.equal(fitCastPass(local),0)
+  assert.equal(far('Rear L').poses.Rest.hide,false)
  }
  // Preserve a private pose on either one-wing rig and a private layer order.
  for(const name of ['Crown Goose · Ink','Cap Bird · Ink','Square Chick · Ink']){
@@ -1350,4 +1377,42 @@ console.log('Separate head details followed saved poses and preserved private ar
    last=p
   }
  }
+}
+
+// Profile cuffs must follow the drawn upper arm even when Talk changes
+// the elbow pivot. A wider copy of the old diagonal crop misses that pivot.
+{
+ const actors=['Curly Boy','Cap Boy','Flower Cloud Girl','Rabbit','Curly Girl','Windy Hat','Stoop Cat','Striped Kid',
+  'Star Glasses','Robot','Hoodie Kid','Princess','Dog','Mushroom','Astronaut','Star Head','Flower Dress',
+  'Skeleton','Cowboy','Bear','One Eye','Fish Head','High Five']
+ for(const name of actors)for(const dir of [2,6]){
+  const part=name+' · Ink',view=S.cast[part][rigViewKeys[dir]]
+  for(const act of rigActions.filter(a=>a!=='Float')){
+   const ls=poseLayers(view,act)
+   const cfg={part,act,dir},label=[part,act,dir].join(' ')
+   for(const t of act==='Rest'?[null]:[0,.28,.65,.98]){
+    const mats=api.frame(ls,cfg,t,S)
+    for(const l of ls.filter(l=>l.kind==='shoulder'&&!l.hide)){
+     const cuff=mats.profileCuffs?.get(l)
+     if(l.scaleX&&l.scaleX!==1){assert(!cuff,label+' saved sleeve');continue}
+     assert(cuff,label+' missing '+l.id)
+     const {arm,fore}=cuff
+     const origin=mats.get(arm).translate(arm.x,arm.y),end=mats.get(fore).translate(fore.x,fore.y)
+     const lines=[]
+     assert(api.flightDrawing(mats,l,api.stock[l.k],{},(...args)=>lines.push(args)))
+     const m=lines[0][0],dx=end.e-origin.e,dy=end.f-origin.f
+     assert(Math.hypot(m.e-origin.e,m.f-origin.f)<1e-6,label+' pivot')
+     assert(Math.abs(m.a*dx+m.b*dy)<1e-5&&m.c*dx+m.d*dy>0,label+' cuff angle')
+     assert(Math.hypot(m.a,m.b)>.78*Math.hypot(m.c,m.d),label+' flattened seam')
+     if(name==='Astronaut')assert.equal(lines[1][4],'#d3583e')
+    }
+   }
+  }
+ }
+ const part='Cap Boy · Ink',ls=poseLayers(S.cast[part].side,'Rest'),cfg={part,dir:2,act:'Rest'}
+ const l=ls.find(a=>a.id==='shoulder_left')
+ assert(!api.frame(ls,cfg,null,{...S,custom:{[l.k]:{...api.stock[l.k]}}}).profileCuffs?.has(l))
+ l.x+=1
+ assert(!api.frame(ls,cfg,null,S).profileCuffs?.has(l))
+ console.log('Town sleeves followed both profiles in seven actions on 23 rigs. Custom and repositioned art preserved.')
 }

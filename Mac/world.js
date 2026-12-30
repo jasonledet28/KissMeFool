@@ -174,12 +174,12 @@ function preview(o){
  if(o.layer==='Ground')return groundIcon(o.finish)
  o=districtView(o)
  if(o.artId)return '<img src="'+streetSrc(o).src+'">'
- if(o.layer==='Characters')return o.part?'<img data-art="'+esc(o.part)+'">':ink(o.who)
+ if(o.layer==='Characters')return o.part?'<img '+(o.reviewed?'data-reviewed ':'')+'data-art="'+esc(o.part)+'">':ink(o.who)
  if(o.layer==='Buildings')return `<svg viewBox="0 0 50 50"><rect x="7" y="6" width="36" height="40" fill="#${o.tint.toString(16)}" stroke="#302718" stroke-width="2"/><path d="M4 6H46M6 10H44M14 16v6m11-6v6m11-6v6M14 28v6m22-6v6M25 34v12" stroke="#433528" stroke-width="5"/></svg>`
  return o.layer==='Notes'?'✎':'▨'
 }
 function palette(){
- return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.map(a=>streetSpec(a.id)),streetSpec('dumpster'),...characterItems().map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
+ return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.map(a=>streetSpec(a.id)),streetSpec('dumpster'),...characterItems().filter(row=>!row.backup).map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
 }
 function world(a){
  const o=objectBy(selected),items=palette()
@@ -269,7 +269,7 @@ function placeAt(p){
  }
  pendingTool=null;hidden.delete(spec.layer);lastPoint=null
  if(spec.layer==='Characters'){
-  add(spec.name,spec.who,spec.part||'',p);return
+  add(spec.name,spec.who,spec.part||'',spec.originalRig?{...p,originalRig:true}:p);return
  }
  change(()=>{
   const id=crypto.randomUUID();project.world??={}

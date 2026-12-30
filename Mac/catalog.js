@@ -6,6 +6,10 @@ function characterItems(){
  const {artist,broccoli}=neighborhoodCast()
  return castChoices(library).map(id=>{
   const archived=id==='Graffiti Kid · Ink'&&artist!==id
+  // Keep recoverable originals in Custom without offering two defaults
+  // for the same character in All or the World palette.
+  const base=id.replace(/ · (Previous rig|Before split)(?: \d+)?$/,' · Ink')
+  const backup=archived||base!==id&&Object.hasOwn(library.cast,base)
   const reviewed=id===artist||id===broccoli||typeof rigBatches!=='undefined'&&rigBatches.some(ids=>ids.includes(id))
   const meta=castIndex[id===artist?'Graffiti Kid · Ink':id]
   const name=archived?'Graffiti Kid · Original rig':id===artist?'Graffiti Kid':
@@ -15,12 +19,12 @@ function characterItems(){
    // Duck uses the character skeleton but belongs in the bird browser.
    group=meta.resident===12?2:({characters:0,people:1,birds:2,mice:3})[meta.family]
   }
-  return {id,name,group:peopleGroups[group],meta,reviewed}
+  return {id,name,group:peopleGroups[group],meta,reviewed,backup}
  }).sort((a,b)=>a.name.localeCompare(b.name))
 }
-function characterSpec({id,name,meta}){
+function characterSpec({id,name,meta,reviewed}){
  const native=meta&&!layeredCast(id)&&!meta.directional&&meta.resident==null&&meta.bird==null&&isOriginal(id)
- return {name,layer:'Characters',who:native?meta.who:-1,part:native?'':id}
+ return {name,layer:'Characters',reviewed,who:native?meta.who:-1,part:native?'':id}
 }
 const originals=new Map()
 function isOriginal(id){
@@ -47,7 +51,7 @@ function browseCatalog(){
  catalogRows=people?characterItems():objectItems()
  const groups=['All',...(people?peopleGroups:objectGroups)]
  const tabs=groups.map(g=>{
-  const count=catalogRows.filter(a=>g==='All'||a.group===g).length
+  const count=catalogRows.filter(a=>g==='All'?!a.backup:a.group===g).length
   return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
@@ -70,7 +74,7 @@ function filterCatalog(value){
 function bindCatalog(){
  lazy.disconnect()
  const state=browsing(),q=state.q.trim().toLowerCase()
- const rows=catalogRows.filter(r=>(state.group==='All'||r.group===state.group)&&[r.name,r.group,...Object.keys(castAliases).filter(k=>castAliases[k]===r.id)].join(' ').toLowerCase().includes(q))
+ const rows=catalogRows.filter(r=>(state.group==='All'?!r.backup:r.group===state.group)&&[r.name,r.group,...Object.keys(castAliases).filter(k=>castAliases[k]===r.id)].join(' ').toLowerCase().includes(q))
  const row=rows.find(a=>a.id===state.id)||rows[0]
  const grid=get('shelfGrid'),detail=get('shelfDetail')
  detail.hidden=!row
@@ -120,12 +124,14 @@ function catalogAction(op,id){
  if(op==='catalog-place'){
   const people=isPeople()
   const art=id==='escape'?'flats':id
-  const target=people?characterSpec(characterItems().find(r=>r.id===id)):streetSpec(art)
+  const item=people&&characterItems().find(r=>r.id===id)
+  const target=people?characterSpec(item):streetSpec(art)
   category=streetKit.shelfGroup(target);query='';paletteScroll=0
   const index=palette().findIndex(p=>people?p.layer===category&&p.who===target.who&&p.part===target.part:p.artId===art)
-  if(index<0){note('This item is unavailable.');return}
+  if(index<0&&!item?.backup){note('This item is unavailable.');return}
   window.labPage('World Editor')
   if(id==='escape'){copySource={...target,editScale:placementSizeFor(project.placementScales,target),kit:{...target.kit,escape:'center'}};pendingTool='copy'}
+  else if(item?.backup){copySource={...target,originalRig:true};pendingTool='copy'}
   else pendingTool=index
   draw()
  }
@@ -186,7 +192,7 @@ function showCourtLineup(groupName='Court',resume){
   config=parts.map((part,i)=>{
    const c={part,dir,act,who:animationTarget(part).who}
    if(outgoing)c.handoff={from:outgoing[i].shown,progress:0}
-   return {...factory(c),...motions[act]?.base,...motions[act]?.players?.[motionId(c)],...c}
+   return {...factory(c),...motions[act]?.base,...rigTuning(part,act,dir),...motions[act]?.players?.[motionId(c)],...c}
   })
   seconds=clipSeconds(config[0])
   frames=Math.round(seconds*24)

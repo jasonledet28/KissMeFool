@@ -640,3 +640,27 @@ In Rear L, the screen-left wing sits over the body. The screen-right wing emerge
 Checked 21 birds in 294 combinations of direction and action, including 9,114 rear frames. In 3,200 scripted samples, only the two rear turns on the eleven newly fitted flock birds differed. Copies of saved projects from 665 through 670 converged on the same 176 rigs. Reopening them left every layer unchanged. The protected edit test caught a reordered Cap Bird rig and the revised check preserves that order. Continuous street encounters and exported strips remain untested.
 
 In the running 671 app, verified both Spike Crest rear angles in Rig Review and restored Stand, Left, Solo. The working save matched all 42 rear views. The 21 packaged rigs matched Parts on 36,456 frames across eight directions. Checked the street renderer on another 2,880 idle, walk and dodge frames plus the handoff to scripted flight.
+
+## 2.18.673–675 · Town sleeves and approved performances
+
+F910–F914 cover Cap Bird’s Stand exception, Toucan’s hinged bill, Astronaut’s four Stand angles, the Town profiles and promotion of finished rigs. The working desktop save includes private artwork and recovered originals. Verification used copies of that save.
+
+| Characters | Shape and registration | Motion and edit checks |
+| --- | --- | --- |
+| Cap Bird, separate from Flock Cap Bird | Hide the far wing in the two rear Stand views only. | Preserve the animated wing, explicit layer order, private ink and later pose edits. |
+| Toucan | Retain the upper bill and black tip in both profiles and both front ¾ turns. The lower bill pivots at the cheek. | Checked 144 Talk drawings, three openings per cycle. The other four views retained their art. |
+| Astronaut | Re-aim the far sleeve in the two ¾ Stand views. Center the red band on the upper arm in profile. | Keep the two previously fitted Wave sleeves. Check the band during lift and return. |
+| Cap Boy, One Eye, Fish Head, High Five | Close the shirt edges exposed by an arm swing. Retain the narrower cuts and dashed cuff. | Check both outlines through the two profile swings and changes of action. |
+| Striped Kid, Cowboy, Windy Hat, Flower Cloud Girl | Fit the cap on the upper arm and keep the prop on its existing joint. | Checked frog, horse, parrot and watch clearance without moving the hands. |
+| Robot, Hoodie Kid, Skeleton | Keep the two teal shirts and the black shirt. | Confirm that the seam follows the elbow while the hoodie strings stay on their own layer. |
+| Curly Boy, Curly Girl, Rabbit, Stoop Cat, Star Glasses, Princess, Dog, Mushroom, Star Head, Flower Dress, Bear | Retain the rounded shoulders, hem and individual proportions. | Check both directions in the seven ground actions. Preserve Bear’s two authored Wave fits. |
+| Broccoli, Alien, Planet Head, Rain Cloud | Preserve the existing fitted or long sleeve drawings. | Compared unchanged profiles. Duck belongs to Birds and retained its existing art. |
+| Cap Bird, Pigeon, Fluff Ball, Flock Cap Bird, Stripe Block, Spike Crest, Spotted Egg, Glasses Chick, Toucan, Scallop Egg | Round 9 uses its current saved layers. Pigeon retains the Crown Goose part key. | Promoted the reviewed settings from 121 individual motion views. |
+| Tall Antenna, Square Chick, Owl, Flamingo, Broccoli Top, Dot Triangle, Flower Wing, Bowtie Bird, Fan Crest, Scarf Bird | Round 10 retains each independent rig. | Promoted the reviewed settings from 170 motion views, including zero tilt and partial adjustments. |
+| Broccoli and Graffiti Kid | Use Broccoli’s saved Ink rig and the artist’s Cast revision. | Retain 17 previously tuned views and the grip. Resolve old default artist placements in the play copy. Keep explicit originals in Custom. |
+
+The saved cast comparison covered 59,504 Town samples. Only the 23 listed short-sleeve rigs changed. All 6,076 recorded hand and prop checks matched. For the 22 approved characters, the renderer comparison covered 39,248 samples across 1,232 combinations of view and action, 352 changes of heading or stride and 4,560 ground bird samples. The comparison included the serialized Playtest bundle, Rig Review, Parts and both placement palettes.
+
+These checks cover rendered frames and transitions. They do not cover a continuous walk through every encounter on the Mac. The scripted guide, flight, landing, pecking, personality actions and mission gestures retain their own drawings. An unreviewed character appearing in the catalog does not imply approval.
+
+In the installed 2.18.675 window, Characters showed the 22 approved entries once each. All listed 106 entries and Custom retained 71, including the 70 backups. Rig Review loaded 1,248 saved records. Checked the red cuff on Astronaut’s right side and observed Run advancing, then restored Stand, Right, Solo. All 176 saved rigs and the custom drawing collection matched the pre-update snapshot. A second 78,120-frame check covered the 22 approved rigs and 23 Town changes. The complete 103-character round test used the same packaged editor and runtime. All 536 signed bundle files matched the ZIP.

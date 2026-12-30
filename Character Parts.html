@@ -85,9 +85,87 @@ const approvedRigMotion={
    '¾ L':{speed:76, tilt:108}
   },
  },
+ // Rounds 9 and 10. A star applies the same reviewed settings in all eight directions.
+ 'Bowtie Bird · Ink':{
+  Idle:{'*':{speed:156, bounce:120, tilt:100}},
+ },
+ 'Broccoli Top · Ink':{
+  Idle:{'*':{speed:139, bounce:111, tilt:44}},
+  Run:{
+   'front':{speed:87},
+   '¾ L':{bounce:34, tilt:34}
+  },
+ },
+ 'Crown Goose · Ink':{
+  Idle:{'*':{speed:118, bounce:88, tilt:38}},
+  Run:{'*':{speed:93, bounce:46, tilt:26}},
+ },
+ 'Fan Crest · Ink':{
+  Hop:{'*':{speed:100, bounce:100, tilt:0}},
+  Idle:{'*':{speed:143, bounce:145, tilt:0}},
+  Run:{'*':{speed:84, bounce:100, tilt:0}},
+  Talk:{'*':{speed:100, bounce:100, tilt:32}},
+  Walk:{'*':{speed:100, bounce:100, tilt:13}},
+  Wave:{'*':{speed:100, bounce:100, tilt:32}},
+ },
+ 'Flamingo · Ink':{
+  Hop:{'*':{speed:100, bounce:123, tilt:100}},
+  Idle:{'*':{speed:135, bounce:67, tilt:145}},
+  Run:{'*':{speed:85, bounce:42, tilt:84}},
+ },
+ 'Flock Cap Bird · Ink':{
+  Idle:{
+   '¾ R':{speed:171, tilt:23}
+  },
+  Run:{'*':{speed:100, bounce:55, tilt:8}},
+  Walk:{'*':{speed:100, bounce:100, tilt:31}},
+ },
+ 'Fluff Ball · Ink':{
+  Idle:{'*':{speed:171, bounce:100, tilt:100}},
+ },
+ 'Owl · Ink':{
+  Hop:{'*':{speed:100, bounce:112, tilt:100}},
+  Run:{'*':{speed:108, bounce:83, tilt:104}},
+  Talk:{'*':{speed:100, bounce:69, tilt:100}},
+  Wave:{'*':{speed:133, bounce:106, tilt:100}},
+ },
+ 'Scarf Bird · Ink':{
+  Idle:{'*':{speed:165, bounce:100, tilt:0}},
+  Run:{'*':{speed:100, bounce:100, tilt:27}},
+  Talk:{'*':{speed:100, bounce:100, tilt:0}},
+  Walk:{'*':{speed:100, bounce:100, tilt:18}},
+ },
+ 'Spike Crest · Ink':{
+  Hop:{'*':{speed:100, bounce:100, tilt:26}},
+  Idle:{'*':{speed:139, bounce:100, tilt:6}},
+  Run:{'*':{speed:100, bounce:100, tilt:15}},
+  Walk:{'*':{speed:100, bounce:100, tilt:9}},
+ },
+ 'Square Chick · Ink':{
+  Idle:{
+   'front':{speed:121, bounce:87},
+   '¾ R':{speed:122, bounce:87},
+   'side':{speed:128, bounce:125},
+   'Rear R':{speed:121, bounce:84},
+   'back':{speed:124, bounce:82},
+   'Rear L':{speed:127, bounce:82},
+   'Left':{speed:127, bounce:82},
+   '¾ L':{speed:122, bounce:87}
+  },
+  Walk:{'*':{speed:110, bounce:79, tilt:100}},
+ },
+ 'Toucan · Ink':{
+  Hop:{'*':{speed:100, bounce:100, tilt:0}},
+  Idle:{'*':{speed:148, bounce:100, tilt:0}},
+  Run:{'*':{speed:100, bounce:100, tilt:0}},
+  Talk:{'*':{speed:100, bounce:100, tilt:0}},
+  Walk:{'*':{speed:100, bounce:100, tilt:0}},
+  Wave:{'*':{speed:100, bounce:100, tilt:0}},
+ },
 }
 function rigTuning(part,act,dir){
- return approvedRigMotion[part]?.[act]?.[rigViewKeys[dir]]
+ const clip=approvedRigMotion[part]?.[act]
+ return clip?.[rigViewKeys[dir]]??clip?.['*']
 }
 // Resident 41 still needs its own animation key. Hide only the untouched
 // duplicate thumbnail, never a customized rig or an existing scene reference.
@@ -552,6 +630,30 @@ function separateAccessories(project){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=673)return 0
+ let count=fitCastPass671(S)
+ // Cap Bird folds the far wing out of sight only in Stand. Both
+ // diagonals use wing_left behind the body, even on screen right.
+ const name='Cap Bird · Ink'
+ for(const key of ['Rear L','Rear R']){
+  const ls=S.cast[name]?.[key]
+  if(!ls)continue
+  const far=ls.find(l=>l.id==='wing_left'),body=ls.find(l=>l.id==='body'),near=ls.find(l=>l.id==='wing_right')
+  const art=templates[name]?.[key]?.find(l=>l.id==='wing_left')?.k
+  if(!far||!body||!near||!art||far.k!==art||near.k!==art||rigAsset(S,art)!==stock[art]||
+     far.hide||near.hide||far.poses?.Rest||near.poses?.Rest||far.poseOnly||near.poseOnly||
+     [far,body,near].some(l=>l.order?.Rest!=null||l.order?.Base!=null)||
+     ls.indexOf(far)>=ls.indexOf(body)||ls.indexOf(near)<=ls.indexOf(body))continue
+  const side=key==='Rear L'?-1:1
+  if((far.x-body.x)*side>=0||(near.x-body.x)*side<=0)continue
+  far.poses??={}
+  far.poses.Rest={hide:true}
+  count++
+ }
+ S.castFitVersion=673
+ return count
+}
+function fitCastPass671(S){
  if(S.castFitVersion>=671)return 0
  const interim=S.castFitVersion===670
  let count=fitCastPass669(S)
@@ -599,7 +701,7 @@ function fitCastPass(S){
     }
     near={...structuredClone(rear),id:'wing_right',x:2*body.x-rear.x,flip:true,px:1-rear.px}
     for(const pose of Object.values(near.poses||{}))pose.r=-pose.r
-    // Let the tip peek out from behind the breast, even at rest.
+    // Let the tip peek out from behind the breast during motion.
     rear.x-=side*16
     ls[ls.indexOf(wing)]=near
     ls.splice(ls.findIndex(l=>l.id==='body'),0,rear)
@@ -1977,9 +2079,51 @@ function originalFace(c,base,mats){
 }
 function matrixList(time,motion={},view=layers(),project){
  const mats=poseMatrices(time,motion,view,project)
+ // Re-aim Astronaut’s far sleeve in the two Stand turns. Keep the artist’s
+ // Wave rotations and any independently fitted shoulder or elbow.
+ if(time==null&&motion.act==='Rest'&&motion.part==='Astronaut · Ink'&&[1,7].includes(motion.dir)){
+  const source=templates[motion.part]?.[rigViewKeys[motion.dir]],original=stockRegistration(source,project)
+  for(const sleeve of view.filter(l=>l.kind==='shoulder')){
+   const side=sleeve.id==='shoulder_right'?1:-1
+   if(side!==(motion.dir===1?1:-1))continue
+   if(![sleeve,view.find(l=>l.id===sleeve.parent),view.find(l=>l.id==='forearm_'+sleeve.id.slice(9))].every(l=>l&&original(l)))continue
+   const {x,y}=sleeve
+   mats.set(sleeve,mats.get(sleeve).translate(x,y).rotate(side*6).translate(-x,-y))
+  }
+ }
+ if(motion.dir===2||motion.dir===6)fitProfileCuffs(mats,motion,view,project)
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
+}
+// The Town shirt is drawn on a diagonal in Front. In profile the upper
+// arm points down, so compressing that drawing puts the cuff beside it.
+// Keep a separate cap on the original layer, following the actual joints.
+function fitProfileCuffs(mats,{part,dir,act},view,project){
+ if(!/^(Curly Boy|Cap Boy|Flower Cloud Girl|Rabbit|Curly Girl|Windy Hat|Stoop Cat|Striped Kid|Star Glasses|Robot|Hoodie Kid|Princess|Dog|Mushroom|Astronaut|Star Head|Flower Dress|Skeleton|Cowboy|Bear|One Eye|Fish Head|High Five) · Ink$/.test(part))return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ const original=stockRegistration(source,project)
+ // These four shirts have armholes drawn open for their front sleeves.
+ // Close the exposed edges on the shirt, independently of the moving arm.
+ const body=view.find(l=>l.id==='body')
+ if(body&&original(body)&&['Cap Boy · Ink','One Eye · Ink','Fish Head · Ink','High Five · Ink'].includes(part))
+  mats.shirtSeam=part
+ for(const sleeve of view){
+  if(sleeve.kind!=='shoulder'||sleeve.hide||!original(sleeve)||usesBaseArt(sleeve))continue
+  const arm=view.find(l=>l.id===sleeve.parent),fore=view.find(l=>l.parent===arm?.id&&l.kind==='forearm')
+  // Allow animated rotations. Leave private drawings, pivots, scales,
+  // repositioned joints and separately fitted sleeves in the artist’s care.
+  if(![arm,fore].every(l=>{
+   if(!l||l.hide||usesBaseArt(l))return false
+   const base=source.find(a=>a.id===l.id)
+   if(!base)return false
+   const ref=jointForAction(base,act)
+   return stockRegistration([ref],project)({...l,r:ref.r})
+  }))continue
+  const cuffs=mats.profileCuffs??=new Map()
+  cuffs.set(sleeve,{arm,fore,part,dir})
+ }
 }
 function stockRegistration(source,project){
  return function original(l,translated=false){
@@ -3146,6 +3290,8 @@ function joinCastActions(from,to,progress,project){
  const prev=new Map(from.ls.map(l=>[l.id,l])),next=new Map(to.ls.map(l=>[l.id,l]))
  const out=new Map()
  out.paths=new Map()
+ out.shirtSeam=to.mats.shirtSeam
+ out.profileCuffs=to.mats.profileCuffs
  out.talkSource=to.mats.talkSource||from.mats.talkSource
  // Talk has its own upper arm, elbow and wrist crops. When the ink
  // changes, swing the joint vectors around the bend instead of passing
@@ -3958,6 +4104,38 @@ function flightDrawing(mats,l,item,frame,draw){
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
+  if(l.id==='body'&&mats.shirtSeam){
+   const high=mats.shirtSeam==='High Five · Ink',fish=mats.shirtSeam==='Fish Head · Ink'
+   const m=local().scale(.68*(high?.83:fish?.81:1),high?1.08:1)
+   draw(m,mats.shirtSeam==='One Eye · Ink'?'M-30 -71L-24 -90M30 -71L24 -90':'M-30 -50L-26 -68M30 -50L26 -68',3.7,'none',ink)
+   return false
+  }
+  const cuff=mats.profileCuffs?.get(l)
+  if(cuff){
+   // Resolve *after* blending so a speaking elbow or a mid-wave turn
+   // carries the hem around the shoulder without a second rotation.
+   const {arm,fore,part,dir}=cuff
+   const a=mats.get(arm).translate(arm.x,arm.y),b=mats.get(fore).translate(fore.x,fore.y)
+   const angle=Math.atan2(a.e-b.e,b.f-a.f)*180/Math.PI
+   const slim=part==='Fish Head · Ink'||part==='High Five · Ink',scale=Math.hypot(a.a,a.b)
+   const m=new DOMMatrix().translate(a.e,a.f).rotate(angle).scale((dir===2?1:-1)*(slim?.83:1)*scale,scale)
+   const fill=part==='Hoodie Kid · Ink'||part==='Robot · Ink'?'#72ada4':part==='Skeleton · Ink'?ink:paper
+   draw(m,'M-10 22L-11 2Q-11 -9 -1 -10Q9 -10 10 0L11 21Q1 23 -10 22Z',3.7,fill,ink)
+   const stripe=part==='Astronaut · Ink',stitch=part==='High Five · Ink'
+   draw(m,stitch?'M-8 17h3m3 0h3m3 0h3':'M-9 17Q0 18 10 16',stripe?4:1.8,'none',stripe?'#d3583e':ink)
+   return true
+  }
+  if(frame.jaw){
+   // Paint the lower mandible behind the unchanged upper bill. Its
+   // hinge follows the cheek even when the layer is resized or flipped.
+   const {side,profile,open}=frame.jaw
+   const hinge=local().translate(frame.x+(side<0?frame.w:0),frame.y)
+    .scale(side*frame.w/(profile?68:46.5),frame.h/(profile?28.5:21))
+    .translate(3,profile?24:16).rotate((profile?29:36)*open).scale(.82+.18*open,.4+.6*open)
+   draw(hinge,profile?'M0 -8 Q26 -10 55 -8 Q48 1 25 1 L1 1 Z':'M0 -7 Q16 -8 36 -8 Q24 0 2 1 Z',
+    profile?4:3.3,'#efb746',ink)
+   return false
+  }
   if(mats.plume&&l.id==='smoke'){
    // r30's three chimney puffs from Cast Review. Each loop advances
    // a whole puff, so the changeover stays hidden on the shared arc.
@@ -4165,6 +4343,19 @@ function drawingMatrix(mats,l){
   m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m
 }
 function frameDrawing(l,item,time,stillTalk=false,court=false){
+ // Use the stock closed silhouette for all three syllables. The old
+ // speaking crop replaces the long black tip with a pointed bill.
+ if(l.id==='beak'&&typeof stock!=='undefined'&&item===stock[l.k]&&!usesBaseArt(l)&&
+    (stillTalk||time!=null&&$('motion').value==='Talk')){
+  const views=templates['Toucan · Ink']
+  const key=['Left','side','¾ L','¾ R'].find(k=>views?.[k]?.some(a=>a.id==='beak'&&a.k===l.k))
+  if(key){
+   const frame=frameDrawing(l,item,null)
+   const open=stillTalk?1:(1-Math.cos(6*Math.PI*time))/2
+   if(open>0)frame.jaw={side:key==='Left'||key==='¾ L'?-1:1,profile:key==='Left'||key==='side',open}
+   return frame
+  }
+ }
  const speak=!usesBaseArt(l)&&(!l.hover||l.kind==='mouth')&&!!item.talk&&(stillTalk||time!=null&&$('motion').value==='Talk'&&l.kind!=='wing'&&(l.kind!=='mouth'||Math.cos(6*Math.PI*time)<.55))
  const alt=speak?item.talk:null
  // Stretch the local drawing about its pivot. Descendants keep their proportions.
@@ -4732,10 +4923,11 @@ function viewButton(v,i){
  b.setAttribute('aria-pressed',v===S.view)
  if(ls){
   const c=document.createElement('canvas');c.width=c.height=160;b.prepend(c);const talk=$('expression').value==='Talk'
-  Promise.all(ls.map(l=>readyImage(image(l.k,talk&&!usesBaseArt(l)&&!!asset(l.k).talk)))).then(()=>{
+  Promise.all(ls.map(l=>readyImage(image(l.k,frameDrawing(l,asset(l.k),null,talk).speak)))).then(()=>{
    if(!b.isConnected)return
    const ctx=c.getContext('2d'),act=action()
-   if(S.name==='Graffiti Kid · Cast revision'&&(act==='Rest'||act==='Idle')){
+   if(S.name==='Graffiti Kid · Cast revision'&&(act==='Rest'||act==='Idle')||
+      S.name==='Astronaut · Ink'&&act==='Rest'||S.name==='Toucan · Ink'&&talk){
     const mats=matrixList(null,{part:S.name,dir:i,act},ls,S)
     return paintRigLayers(ctx,new DOMMatrix().scale(1/3),mats,ls,act,null,asset,image,inkSource)
    }

@@ -27,7 +27,8 @@ const rigReview=(()=>{
   // still be reset, even if the artist subsequently edits the same clip.
   const [id,pose,view]=clip.split('|')
   const part=id==='artist-revision'?revision:rows.find(r=>r.id===id)?.part
-  const approved=!pref.reviewedMotion&&window.rigTuning?.(part,pose,viewKeys.indexOf(view))
+  const promoted=pref.reviewedMotion&&(!/^b(?:[0-9]|1[0-8])$/.test(id)||pref.reviewedBirdMotion)
+  const approved=!promoted&&window.rigTuning?.(part,pose,viewKeys.indexOf(view))
   for(const [key,,min,max] of tuning){
    const value=values?.[key]
    if(approved?.[key]===value)continue
@@ -68,7 +69,7 @@ const rigReview=(()=>{
  const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
  function persistPrefs(next=previews){
   try{
-   localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews:next,reviewedMotion:true}))
+   localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews:next,reviewedMotion:true,reviewedBirdMotion:true}))
    return true
   }catch{return false}
  }
