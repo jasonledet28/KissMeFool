@@ -8,7 +8,7 @@ const Matrix=Function(shim.slice(shim.indexOf('class Matrix{'),shim.indexOf('con
 const api=Function('DOMMatrix',[
  first(parts),read('Mac/ink-library.js'),matrix,
  'const field={value:"Idle"},$=()=>field',
- 'return {stock,templates,poseLayers,viewKeys:rigViewKeys,drawOrder,frameDrawing,frame(c,time,ls,project){field.value=c.act;return matrixList(time,c,ls,project)}}'
+ 'return {stock,templates,poseLayers,joinActions,viewKeys:rigViewKeys,drawOrder,frameDrawing,frame(c,time,ls,project){field.value=c.act;return matrixList(time,c,ls,project)}}'
 ].join('\n'))(Matrix)
 const point=(m,l)=>m.get(l).translate(l.x,l.y)
 const near=(a,b,label)=>assert(Math.abs(a-b)<1e-4,label+' '+a+' ≠ '+b)
@@ -82,6 +82,41 @@ for(const name of ['Jo','Pip','Nico','Ace']){
   }
   assert.deepEqual(ls,before,label+' mutated resolved rig')
  }
+ // Match both the layer and the visible motion during a profile turn.
+ // In the live game the project contains the entire saved cast.
+ const saved={cast:{[part]:structuredClone(views)},custom:{}}
+ const pose=(dir,act)=>{
+  const ls=api.poseLayers(saved.cast[part][api.viewKeys[dir]],act)
+  const conf={dir,act,part,bounce:84,tilt:119}
+  return {dir,act,ls,mats:api.frame(conf,act==='Rest'?null:.34,ls,saved)}
+ }
+ const compare=(left,right,label)=>{
+  const ref=left.mats.mirrorStand
+  assert(ref,label+' missing mirror')
+  for(const l of ref.ls){
+   const source=right.ls.find(r=>r.id===l.id)
+   assert.equal(l.k,source.k,label+' art '+l.id)
+   for(const k of ['a','b','c','d','e','f'])near(ref.mirror.get(l)[k],right.mats.get(source)[k],label+' motion '+l.id)
+  }
+ }
+ let last
+ for(const act of ['Rest','Idle','Walk','Run','Hop','Wave','Talk']){
+  const label=name+' '+act,right=pose(2,act),left=pose(6,act)
+  assert.equal(right.mats.turnArt.body?.id,'body',label+' missing profile jersey')
+  compare(left,right,label)
+  for(const dir of [3,4,5])assert.equal(pose(dir,act).mats.turnArt.curls?.id,'hair',label+' missing curls '+dir)
+  if(last)compare(api.joinActions(last.left,left,.42,saved),api.joinActions(last.right,right,.42,saved),label+' blend')
+  last={left,right}
+ }
+ for(const dir of [2,6]){
+  const hand=saved.cast[part][api.viewKeys[dir]].find(l=>l.id==='hand_left')
+  hand.x++
+  assert(!pose(6,'Wave').mats.mirrorStand,name+' replaced saved hand')
+  hand.x--
+ }
+ const hair=saved.cast[part][api.viewKeys[4]].find(l=>l.id==='hair')
+ saved.custom[hair.k]={...api.stock[hair.k]}
+ assert(!pose(4,'Idle').mats.turnArt.curls,name+' replaced custom hair')
  // Rehearse an edited front stack, local shoe offset, custom limb and
  // placement changes on a disposable copy, leaving the library intact.
  const config={part,dir:0,act:'Walk'},source=structuredClone(views.front)

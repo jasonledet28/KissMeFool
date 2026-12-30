@@ -984,3 +984,20 @@ Use the [Original Likes index](../Mac/Original-Likes/INDEX.md) for the stored co
 **Playback and handoff (8–12).** The 16 revised characters retained their leg and shoe artwork keys and transforms in 6,272 frames. Rig Review matched Parts on 6,784 poses, 47,618 moving frames and 742 profile clips. The packaged Playtest comparison matched 177,176 frames for 103 characters in the review groups. The additional cast check sampled 15,960 frames. The game-scale sheets show each revised character in eight directions, with one sampled action per heading. The scene, opening and Mrs. Bloom launch and replay checks passed. Individual street conversations and device playback were not manually tested.
 
 The signed Mac app and its 536 archived files matched. In the running 2.18.691 window, Star Glasses' All views sheet showed no ears in Rear R, Back or Rear L with the saved Rear L note still selected. Returning to Star Head, Stand, Rear L restored the original review position. A read-only comparison confirmed the saved Parts project was unchanged.
+
+## December 30 · Court profiles and Round 8
+
+Ace's profile jersey and rear hair changes also apply to Jo, Pip and Nico. Check Left against Right through the whole movement, including action changes. The mirror is conditional. A saved hand edit on either side must take precedence.
+
+| Character | Result in the rig | Where to check in Playtest |
+| --- | --- | --- |
+| Jo | The profile jersey turns with the torso. Curls cover the three rear views. | Round 1 Walk and waiting at the court |
+| Pip | Both profiles use the turned jersey and keep the wrists attached. Rear curls follow the head. | Round 2 and between shots |
+| Nico | The opposite profile matches through blends. The rear quarters retain the curls. | Round 2 and between shots |
+| Ace | Both profiles and the three rear hair views passed. The near arm crosses in front of the jersey during rear quarter Walk and Run and goes behind it for Wave. | Round 2 and between shots |
+| Dee | The music player arm and wire move together to the left in Right and Rear R. | Round 3 for turns. The dance mission faces forward. |
+| Fry Guys | The left hand flips and the mustache touches the face. | Round 3 and Save the Block |
+| Dog | The shoes stay behind the jeans. The mouth and nose follow both muzzle edges. | Round 4 |
+| Cowboy | The horse switches sides in Rear L, stays upright and meets the wrist. | Round 4 |
+
+The court test sampled 6,144 frames across 160 clips. The separate profile checks include Stand and Hop, action blends and saved edits. The running Mac app showed Jo walking in the Round 1 lineup. Live inspection did not cover every conversation. Bicycle riders and the scripted basketball actions use separate artwork. Check those sequences independently of the lineup.

@@ -1430,7 +1430,13 @@ console.log('Separate head details followed saved poses and preserved private ar
      if(l.scaleX&&l.scaleX!==1){assert(!cuff,label+' saved sleeve');continue}
      assert(cuff,label+' missing '+l.id)
      const {arm,fore}=cuff
-     const origin=mats.get(arm).translate(arm.x,arm.y),end=mats.get(fore).translate(fore.x,fore.y)
+     // Rear L carries Cowboy's puppet on the opposite side. Check
+     // both cuffs against the reflected shoulder and elbow pivots.
+     const crossed=name==='Cowboy'&&dir===5
+     const body=ls.find(l=>l.id==='body'),root=mats.get(body)
+     const basis=crossed?root.translate(2*body.x,0).scale(-1,1).multiply(root.inverse()):new Matrix()
+     const pivot=l=>basis.multiply(mats.get(l)).translate(l.x,l.y)
+     const origin=pivot(arm),end=pivot(fore)
      const lines=[]
      assert(api.flightDrawing(mats,l,api.stock[l.k],{},(...args)=>lines.push(args)))
      const m=lines[0][0],dx=end.e-origin.e,dy=end.f-origin.f
@@ -1449,7 +1455,7 @@ console.log('Separate head details followed saved poses and preserved private ar
       assert.equal(lines[0][2],0,label+' no inner cap line')
       assert.equal(lines[1][3],'none')
       assert(!lines[1][1].endsWith('Z'))
-      assert.equal(Math.sign(m.a*m.d-m.b*m.c),cuff.side,label+' mirrored open edge')
+      assert.equal(Math.sign(m.a*m.d-m.b*m.c),crossed?-cuff.side:cuff.side,label+' mirrored open edge')
      }else assert(lines[0][2]>0,label+' closed cap')
      if(name==='Alien')assert.equal(lines.at(-1)[4],'#457973')
      if(name==='Astronaut')assert.equal(lines.at(-1)[4],'#d3583e')
@@ -1537,6 +1543,25 @@ console.log('Separate head details followed saved poses and preserved private ar
   const m=api.frame(ls,{part,dir,act},t,project)
   const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
   return {m,get,point,ls}
+ }
+ // A profile edit used to shift all three features by 19 units.
+ for(const d of [2,6])for(const act of ['Rest','Talk']){
+  const ids=['nose','mouth','muzzle']
+  const positions=edit=>{
+   const {m,get}=sample('Dog',d,act,null,edit)
+   // Measure in the head's local frame. Talk tilts the entire head.
+   const local=m.get(get('head')).inverse()
+   return ids.map(id=>{const l=get(id);return local.multiply(api.drawingMatrix(m,l)).translate(l.x,l.y)})
+  }
+  const before=positions()
+  for(const chosen of ids){
+   const after=positions(get=>{get(chosen).x+=3})
+   ids.forEach((id,i)=>{
+    const label='Dog '+act+' '+chosen+' → '+id
+    close(after[i].e-before[i].e,chosen===id?3:0,label+' x')
+    close(after[i].f,before[i].f,label+' y')
+   })
+  }
  }
  function thumb(name,dir,act,side,t=.44){
   const {m,get}=sample(name,dir,act,t),label=[name,dir,act,t].join(' ')
@@ -1838,7 +1863,9 @@ console.log('Separate head details followed saved poses and preserved private ar
  for(const act of ['Rest','Idle','Talk','Walk','Run','Hop']){
   const {m,get,point}=sample('Dee',2,act,act==='Rest'?null:.28)
   const cups=get('headwear'),ear=m.get(cups).translate(228,185),p=point('hand_left')
-  assert(m.listening&&m.sequence.indexOf(get('hand_left'))>m.sequence.indexOf(cups),'Dee '+act)
+  assert(m.listening,'Dee '+act)
+  for(const id of ['arm_left','shoulder_left','forearm_left','hand_left'])
+   assert(m.sequence.indexOf(get(id))<m.sequence.indexOf(get('body')),'Dee far '+id+' '+act)
   close(ear.e,p.e,act+' ear x');close(ear.f,p.f,act+' ear y')
  }
  for(const name of ['Jo','Pip','Nico'])for(const d of [1,5])for(let j=0;j<36;j++){

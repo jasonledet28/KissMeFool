@@ -2190,7 +2190,7 @@ function matrixList(time,motion={},view=layers(),project){
  if(motion.dir%4&&view.some(l=>l.kind==='shoulder'))fitProfileCuffs(mats,motion,view,project)
  fitTownSleevesAndHands(mats,motion,view,project,time)
  fitTownDepth(mats,motion,view,project)
- fitTurnArt(mats,motion,view,project)
+ fitTurnArt(mats,motion,view,project,time)
  if(motion.part==='Princess · Ink'&&motion.dir>=2&&motion.dir<=6){
   const ref=templates[motion.part]?.[rigViewKeys[motion.dir]]?.find(l=>l.id==='hair_front')
   const fringe=view.find(l=>l.id==='hair_front')
@@ -2203,16 +2203,27 @@ function matrixList(time,motion={},view=layers(),project){
 }
 // Resolve directional stock art on the posed layers. Never rewrite the
 // saved hierarchy, imported masters, or the artist's per-action stack.
-function fitTurnArt(mats,{part,dir,act},view,project){
+function mirrorStandView(part,dir,act){
+ return dir===6&&/^(Jo|Pip|Nico|Ace) · Ink$/.test(part)||
+  act==='Rest'&&dir===3&&part==='Fry Guys · Ink'
+}
+function fitTurnArt(mats,motion,view,project,time){
+ const {part,dir,act}=motion
  if(!part?.endsWith(' · Ink')||typeof templates==='undefined')return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const name=part.slice(0,-6),v=Math.min(dir,8-dir),side=dir>4?-1:1
- if(!/^(Jo|Pip|Nico|Ace|House Head|Aviator|Fry Guys|Dee|Mrs. Bloom|Bear|Princess|Star Glasses|Flower Dress|Dog)$/.test(name))return
- const base=referenceLayers(source,view),refs=townPoseRefs(base,part,dir,act)
+ if(!/^(Jo|Pip|Nico|Ace|House Head|Aviator|Fry Guys|Dee|Mrs. Bloom|Bear|Princess|Star Glasses|Flower Dress|Dog|Cowboy)$/.test(name))return
+ // Court actions use their own authored poses, without the town arm fitting.
+ const player=/^(Jo|Pip|Nico|Ace)$/.test(name)
+ const base=referenceLayers(source,view),refs=player?poseLayers(base,act):townPoseRefs(base,part,dir,act)
  const original=stockRegistration(refs,project),get=id=>view.find(l=>l.id===id)
  const clean=(l,translated=false)=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l,translated)
- const ranked=l=>l.order?.Base!=null||l.order?.[act]!=null&&l.order[act]!==refs.find(r=>r.id===l.id)?.order?.[act]
+ // Dee's earlier Wave predates the drawstrings. Compare the order of
+ // the shared layers before treating the shifted indices as a saved edit.
+ const oldHood=name==='Dee'&&dir===1&&act==='Wave'&&!get('drawstrings')&&
+  drawOrder(refs,act).filter(l=>l.id!=='drawstrings').map(l=>l.id).join()===drawOrder(view,act).map(l=>l.id).join()
+ const ranked=l=>l.order?.Base!=null||!oldHood&&l.order?.[act]!=null&&l.order[act]!==refs.find(r=>r.id===l.id)?.order?.[act]
  const turn=mats.turnArt={name,side,v,offset:new Map(),hidden:new Set()}
  function shift(ids,x,y=0){
   const group=ids.split(' ').map(get)
@@ -2221,9 +2232,18 @@ function fitTurnArt(mats,{part,dir,act},view,project){
    for(const l of group)turn.offset.set(l,[x,y])
  }
  const head=get('head'),body=get('body')
- if(v===2&&clean(body)&&/^(Jo|Pip|Nico|Ace|House Head)$/.test(name))turn.body=body
+ if(v===2&&clean(body)&&(player||name==='House Head'))turn.body=body
  if(v===2){
-  if(name==='Dog')shift('muzzle nose mouth',11*side)
+  // Each crop is independently draggable. Moving or hiding the nose
+  // must never withdraw the profile registration from the other two.
+  if(name==='Dog')for(const id of ['muzzle','nose','mouth']){
+   const l=get(id)
+   if(clean(l,true))turn.offset.set(l,[(id==='muzzle'?19:id==='mouth'?28:26)*side,0])
+  }
+  if(name==='Cowboy'){
+   shift('eyes',8*side)
+   if(dir===6&&act!=='Talk')shift('mouth',-2.5)
+  }
   if(name==='Flower Dress'){shift('eyes',8*side);shift('mouth',5*side)}
   if(name==='Star Glasses'){
    // Keep the larger talking crop clear of the jaw in both profiles.
@@ -2231,9 +2251,28 @@ function fitTurnArt(mats,{part,dir,act},view,project){
    if(mats.nearEar&&!ranked(mats.nearEar.ear))mats.nearEar.dx-=6
   }
   if(name==='Aviator')shift('glasses eyes beak',6*side)
-  if(name==='Fry Guys'){shift('mustache mustache_right',5*side);shift('mouth',act==='Talk'?0:7*side)}
+  if(name==='Fry Guys'){shift('mustache mustache_right',dir===6?-13:8,-1);shift('mouth',act==='Talk'?0:7*side)}
  }
  if(name==='Fry Guys'&&v===1&&clean(get('hair')))turn.quiff=get('hair')
+ if(name==='Dee'){
+  if(v===2){
+   const mouth=get('mouth')
+   // Earlier profiles used the same drawing ten units farther in.
+   if(clean(mouth,true)){
+    const ref=refs.find(l=>l.id==='mouth')
+    const inset=Math.abs(mouth.x-ref.x+10*side)<.01
+    if(inset||clean(mouth))turn.offset.set(mouth,[(inset?10:0)*side+side*(dir===2?4:0),-2])
+   }
+  }
+  const hair=get('hair'),cup=get('headwear'),wire=get('cord_right')
+  // Tuck the crown under the cap without moving the hairline.
+  if([1,2,5,6,7].includes(dir)&&clean(hair)&&clean(get('hat')))turn.tuck=hair
+  if((dir===1||dir===5)&&clean(head)&&clean(cup)&&!ranked(head)&&!ranked(cup)){
+   turn.phones=cup
+   turn.farRight=true
+   if(dir===1&&clean(wire)&&!ranked(wire))turn.backWire=wire
+  }
+ }
  if(name==='Dee'&&[2,7].includes(dir)&&clean(get('headwear'))){
   turn.phones=get('headwear')
   if(dir===2&&clean(get('cord_right')))turn.cord=get('cord_right')
@@ -2246,6 +2285,27 @@ function fitTurnArt(mats,{part,dir,act},view,project){
   mats.sequence=stack=list
   mats.townDepth=true
  }
+ // Reflect the players' right profile at the same phase and tuning.
+ // Leave both sides independent as soon as either one has local edits.
+ if(mirrorStandView(part,dir,act)){
+  const other=8-dir,raw=project?.cast?.[part]?.[rigViewKeys[other]]
+  const armsOnly=name==='Fry Guys'
+  const include=l=>!armsOnly||/^(arm|forearm|shoulder|hand)_/.test(l.id)
+  if(raw&&view.length===refs.length&&view.every((l,i)=>!ranked(l)&&l.id===refs[i]?.id&&(!include(l)||clean(l)))){
+   const ls=poseLayers(raw,act),by=new Map(ls.map(l=>[l.id,l]))
+   const source=templates[part][rigViewKeys[other]],right=player?poseLayers(source,act):source
+   const ok=stockRegistration(right,project)
+   if(ls.length===view.length&&ls.every((l,i)=>get(l.id)&&(!include(l)||ok(l)&&!l.hide&&!usesBaseArt(l)&&!ranked(l)&&
+     (!player||l.id===right[i]?.id&&(l.amp??1)===1)))){
+    const mirror=matrixList(time,{...motion,dir:other},ls,project)
+    const order=mirror.sequence||drawOrder(ls,act)
+    const layers=new Map(view.filter(include).map(l=>[l,by.get(l.id)]))
+    mats.mirrorStand={mirror,layers,ls}
+    const sorted=order.filter(include).map(l=>get(l.id))
+    if(sorted.length===layers.size)reorder(stack.map(l=>include(l)?sorted.shift():l))
+   }
+  }
+ }
  if(name==='Star Glasses'&&v===2&&mats.nearEar){
   const frame=get('glasses')
   if(clean(frame)&&!ranked(frame)&&!ranked(mats.nearEar.ear)&&stack.indexOf(frame)<stack.indexOf(mats.nearEar.ear)){
@@ -2254,7 +2314,34 @@ function fitTurnArt(mats,{part,dir,act},view,project){
    reorder(list)
   }
  }
- if(turn.behind){
+ // Keep stock shoes below both denim hems, including generated Wave ranks.
+ if(name==='Dog'){
+  const isFoot=l=>/^(leg|shoe)_(left|right)$/.test(l.id)
+  const feet=stack.filter(isFoot),expected=refs.filter(isFoot)
+  if(feet.length===4&&!stack.some(ranked)&&
+     feet.every((l,i)=>l.id===expected[i]?.id)){
+   const sorted=feet.slice().sort((a,b)=>Number(a.kind==='leg')-Number(b.kind==='leg'))
+   reorder(stack.map(l=>feet.includes(l)?sorted.shift():l))
+  }
+ }
+ if(name==='Fry Guys'&&dir===7&&clean(get('hand_left'))&&!ranked(get('hand_left')))
+  turn.palm=get('hand_left')
+ if(name==='Dee'&&dir===3){
+  const arm=stack.filter(l=>/^(arm|forearm|shoulder|hand|cord|prop)_right$/.test(l.id))
+  if(arm.length===6&&[body,...arm].every(l=>clean(l)&&!ranked(l))){
+   const list=stack.filter(l=>!arm.includes(l))
+   const wire=get('cord_right')
+   if(clean(get('headwear'))){turn.rearCord=wire;turn.cup=get('headwear')}
+   list.splice(list.indexOf(body)+1,0,wire,...arm.filter(l=>l!==wire))
+   reorder(list)
+  }
+ }
+ if(turn.farRight){
+  if(turn.backWire&&stack.every(l=>!ranked(l)))reorder([turn.backWire,...stack.filter(l=>l!==turn.backWire)])
+  const hand=get('hand_left')
+  turn.behind=dir===5&&clean(hand)&&stack.indexOf(hand)<stack.indexOf(head)?hand:head
+ }
+ if(turn.behind&&!turn.farRight){
   const hand=get('hand_left')
   if(clean(hand)&&!ranked(hand)&&stack.indexOf(hand)<stack.indexOf(head))turn.behind=hand
  }
@@ -2263,6 +2350,9 @@ function fitTurnArt(mats,{part,dir,act},view,project){
   if(group.length===5&&group.every(l=>clean(l)&&!ranked(l))&&!ranked(body)){
    const list=stack.filter(l=>!group.includes(l)&&l!==turn.cord)
    list.splice(list.indexOf(body)+1,0,turn.cord,...group)
+   if(clean(body)&&!ranked(turn.phones))turn.cross={arms:group,body}
+   const far=list.filter(l=>/^(arm|forearm|hand|shoulder)_left$/.test(l.id))
+   if(act!=='Wave'&&far.length===4&&far.every(l=>clean(l)&&!ranked(l)))list.splice(0,list.length,...far,...list.filter(l=>!far.includes(l)))
    reorder(list)
   }
  }
@@ -2274,11 +2364,41 @@ function fitTurnArt(mats,{part,dir,act},view,project){
    reorder(list)
   }
  }
- if(name==='Bear'&&[1,2,5].includes(dir)){
-  const ear=get(dir===5?'ear_right':'ear_left'),strap=get('patch_strap')
-  const neutral=act==='Wave'&&head?.r===0&&head.order?.Wave==null&&clean({...head,r:dir===2?3:-3})
+ const neutralBear=name==='Bear'&&act==='Wave'&&head?.r===0&&head.order?.Wave==null&&clean({...head,r:refs.find(r=>r.id===head.id)?.r})
+ if(name==='Bear'&&(dir===3||dir===4)){
+  const a=get('ear_left'),b=get('ear_right')
+  if((clean(head)||neutralBear)&&!ranked(head)&&[a,b].every(l=>clean(l)&&!ranked(l)))mats.earSwap={a,b,axis:a.x+b.x}
+ }
+ if(name==='Cowboy'&&dir===5){
+  const [arm,fore,cap,pony]=['arm_left','forearm_left','shoulder_left','pony'].map(get)
+  if([arm,fore,cap,pony].every(l=>clean(l)&&!ranked(l))){
+   // Swing the bent arm clear of the hair, then reverse the puppet at
+   // the sewn cuff. Keep the same wrist for the existing performance.
+   const stand=time==null
+   const a=mats.get(arm).translate(arm.x,arm.y)
+   const swing=new DOMMatrix().translate(a.e,a.f).rotate(stand?-68:-25).translate(-a.e,-a.f)
+   for(const l of [arm,fore,cap,pony])mats.set(l,swing.multiply(mats.get(l)))
+   const e=mats.get(fore).translate(fore.x,fore.y)
+   const bend=new DOMMatrix().translate(e.e,e.f).rotate(stand?146:45).translate(-e.e,-e.f)
+   for(const l of [fore,pony])mats.set(l,bend.multiply(mats.get(l)))
+   mats.set(pony,mats.get(pony).translate(pony.x,pony.y).rotate(stand?-38:20).translate(-pony.x,-pony.y))
+   turn.pony=pony
+   const arms=stack.filter(l=>/^(arm|forearm|hand|shoulder)_/.test(l.id)||l===pony)
+   if(clean(body)&&!ranked(body)&&arms.every(l=>clean(l)&&!ranked(l)))turn.cross={arms,body}
+  }
+ }
+ if(player&&v>=3&&clean(get('hair')))turn.curls=get('hair')
+ if(name==='Bear'&&[1,2,5,6,7].includes(dir)){
+  const ear=get(dir>=5?'ear_right':'ear_left'),strap=get('patch_strap')
   const fitted=dir===1&&act==='Rest'&&ear?.order?.Base==null&&ear?.order?.Rest===view.indexOf(strap)+.5
-  if(clean(ear)&&(clean(head)||neutral)&&!ranked(head)&&(!strap||!ranked(strap))&&(!ranked(ear)||fitted)){
+  if(clean(ear)&&(clean(head)||neutralBear)&&!ranked(head)&&(!strap||!ranked(strap))&&(!ranked(ear)||fitted)){
+   if(dir>=6){
+    // The near notch stays on the patch side as the face turns left.
+    const far=get('ear_left')
+    if(!clean(far)||ranked(far))return
+    turn.offset.set(far,[ear.x-far.x,0])
+    turn.notchX=far.x-ear.x+8
+   }
    turn.open=ear
    const list=stack.filter(l=>l!==ear)
    // The strap tucks behind the near ear, including the notched ear.
@@ -2423,6 +2543,10 @@ function fitTownDepth(mats,{part,dir,act},view,project){
   stack.splice(stack.indexOf(front),0,l)
   changed=true
  }
+ if(cowboy&&dir===4){
+  behind(get('ear_left'),head)
+  behind(get('ear_right'),head)
+ }
  if(jeans){
   for(const side of ['left','right'])behind(get('shoe_'+side),get('leg_'+side))
  }
@@ -2493,6 +2617,7 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
  // bent the same way when he starts talking as when he stops.
  const backElbow=(dir===5&&act!=='Talk'&&/^(Fry Guys|Spritz|Inspector|Curator) · Ink$/.test(part)||
   dir===3&&part==='Fry Guys · Ink')&&(act==='Rest'||act==='Talk'||time!=null)
+ const fryTurn=part==='Fry Guys · Ink'&&dir===7&&(act==='Rest'||time!=null)
  const house=part==='House Head · Ink',rain=part==='Rain Cloud · Ink'
  // The same lowered glove and wrist as Robot and Mushroom. Keep the
  // occupied arms, listening hands and individually approved views.
@@ -2502,7 +2627,7 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
   dir===5&&/^(Fish Head|Hoodie Kid|Skeleton) · Ink$/.test(part))
  const cloud=part==='Flower Cloud Girl · Ink'
  const phones=part==='Dee · Ink'&&[0,1,7].includes(dir)&&(act==='Rest'||time!=null)
- if(!house&&!rain&&!rear&&!backElbow&&!phones&&!cloud)return
+ if(!house&&!rain&&!rear&&!backElbow&&!fryTurn&&!phones&&!cloud)return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const refs=townPoseRefs(source,part,dir,act)
@@ -2541,6 +2666,15 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
     mats.townCuffs=true
    }
   }
+  if(fryTurn&&!near&&clean(cap)&&!(act==='Talk'&&hand.talkPivot)&&hand.order?.Base==null&&
+    (hand.order?.[act]==null||hand.order[act]===refs.find(r=>r.id===hand.id)?.order?.[act])){
+   // The far (screen-left) elbow tucks behind the jacket in ¾ L.
+   const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
+   if((w.e-a.e)*(e.f-a.f)>(w.f-a.f)*(e.e-a.e))reverseElbow(mats,arm,fore,hand,cap)
+   const lead=new DOMMatrix().translate(a.e,a.f).rotate(33).translate(-a.e,-a.f)
+   for(const l of [arm,cap,fore,hand])mats.set(l,lead.multiply(mats.get(l)))
+   continue
+  }
   if(backElbow&&near&&clean(cap)){
    // The raised wave and some strides already bend the intended way.
    const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
@@ -2548,7 +2682,13 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
    if(dir===5?bend>0:bend<0)reverseElbow(mats,arm,fore,hand,cap)
    // A timed Talk can inherit the reversed arm from the setup pass.
    // Reconnect the sleeve even if the elbow is already on this side.
-   if(dir===3)mats.cornerElbow={id:fore.id,outer:15.408,inner:7.776}
+   if(dir===3){
+    mats.cornerElbow={id:fore.id,outer:15.408,inner:7.776}
+    if((act==='Rest'||time!=null)&&hand.order?.Base==null&&hand.order?.[act]==null){
+     const forward=new DOMMatrix().translate(a.e,a.f).rotate(-17).translate(-a.e,-a.f)
+     for(const l of [arm,cap,fore,hand])mats.set(l,forward.multiply(mats.get(l)))
+    }
+   }
    continue
   }
   if(townPalm&&near&&(!clean(cap)||hand.order?.Base!=null||hand.order?.[act]!=null||freeHand(view,dir,part)?.occupied.has(side)))continue
@@ -2566,10 +2706,16 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
   mats.sequence.splice(stack.indexOf(cuff),2,hand,cuff)
   mats.townCuffs=true
   if(!house)continue
-  // Reverse the elbow about the shoulder-wrist axis. Both segment
-  // lengths and the wrist position stay fixed.
-  if(near&&(dir===3||dir===5)){
-   reverseElbow(mats,arm,fore,hand)
+  if(near&&(act==='Rest'||time!=null)){
+   if(dir===1||dir===7){
+    const outward=new DOMMatrix().translate(dir===1?-8:8,0)
+    for(const l of [arm,fore,hand])mats.set(l,outward.multiply(mats.get(l)))
+   }else if(dir===3||dir===5){
+    // Carry Back's elbow and wrist spacing around the nearer shoulder.
+    const back=templates[part].back,at=l=>back.find(b=>b.id===l.id).x
+    ;(mats.profileCuffs??=new Map()).set(arm,{openKnit:true,fore,side:dir===3?1:-1})
+    for(const l of [fore,hand])mats.set(l,mats.get(l).translate(at(l)-at(arm)-(l.x-arm.x),0))
+   }
   }
   const cuffs=mats.profileCuffs??=new Map()
   cuffs.set(fore,{house:true,hand})
@@ -4351,6 +4497,12 @@ function joinActions(from,to,progress,project){
  const m=new Map(),paths=new Map()
  m.dir=to.dir
  m.turnArt=to.mats.turnArt
+ // The stock Left profile is rendered from Right. Blend the actual
+ // painted joints too, including when a second transition interrupts.
+ if(from.mats.mirrorStand&&to.mats.mirrorStand){
+  const right=frame=>({dir:2,act:frame.act,ls:frame.mats.mirrorStand.ls,mats:frame.mats.mirrorStand.mirror})
+  m.mirrorStand={...to.mats.mirrorStand,mirror:joinActions(right(from),right(to),progress,project).mats}
+ }
  m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
  m.sequence=to.mats.sequence
  // Keep a raised palm turned during the blend. Never mirror its watch.
@@ -5149,14 +5301,28 @@ function drawTurnArt(mats,l,local,frame,draw){
    // Keep each player's neck lean and waistband. A bound armhole,
    // contrast side panel and double hem replace the flat centre seam.
    const color={Jo:'#ffc83d',Pip:'#8fc7b3',Nico:'#e78965',Ace:'#af9cc7'}[name]
-   const m=local().translate(frame.x+frame.w/2,frame.y+frame.h).scale(side*frame.w/58,frame.h/112)
+   // Register to the neutral crop so a Talk drawing cannot shift the armhole.
+   const m=local().translate((.5-l.px)*l.w,(1-l.py)*l.h).scale(side*l.w/58,l.h/112)
    const neck=name==='Nico'?8:3,top=name==='Ace'?-73:name==='Jo'?-82:-88
    draw(m,'M-9 '+(top+10)+'L'+(neck-9)+' -111H'+(neck+9)+'L9 '+(top+10)+'Z',3.2,paper,ink)
-   draw(m,'M-9 '+top+'Q0 '+(top+7)+' 9 '+top+'Q20 '+(top-2)+' 24 '+(top+13)+'Q18 -48 24 -36L28 -3Q2 1 -28 -3L-24 -37Q-18 -50 -24 '+(top+13)+'Q-20 '+top+' -9 '+top+'Z',3,color,ink)
-   draw(m,'M-7 -46Q-5 -24 -8 -8H4L5 -46Z',1.5,paper,ink)
-   draw(m,'M-12 '+(top+10)+'Q-17 -40 -1 -40Q14 -41 10 '+(top+10),2.4,'none',ink)
-   draw(m,'M-27 -10Q1 -6 27 -10',2,'none',ink)
+   const shirt=m.scale(1,-top/73),binding=shirt.translate(name==='Nico'?6:name==='Pip'?2:0,0)
+   draw(shirt,'M-9 -73Q1 -66 10 -73Q21 -74 24 -59Q23 -31 28 -3Q2 1 -28 -3Q-23 -36 -24 -56Q-23 -72 -9 -73Z',3,color,ink)
+   draw(binding,'M-6 -47Q-5 -24 -7 -9L5 -9Q6 -25 5 -47Z',1.6,paper,ink)
+   draw(binding,'M-12 -63Q-1 -68 9 -64C14 -57 13 -43 5 -40Q-6 -37 -12 -44Q-16 -51 -12 -63Z',2,ink,ink)
+   draw(shirt,'M-27 -10Q1 -6 27 -10',2,'none',ink)
   }
+  return true
+ }
+ if(l===mats.turnArt.curls){
+  // Continue the crown's uneven scallops down to the nape, under the tie.
+  // The crown follows the player's own headband. Grade only the bottom
+  // curls for the shorter necks so they clear the jersey collar.
+  const crown=name==='Ace'?local().scale(side,1):local().scale(side*l.w/110.5,l.h/126.5)
+  const m=crown.scale(1,name==='Pip'?.955:name==='Ace'?1:.94)
+  draw(m,'M-45 8Q-55 14 -48 24C-57 33 -52 43 -44 44Q-46 58 -31 58Q-26 69 -12 63Q-1 72 9 64Q24 69 29 58Q44 60 43 45Q55 42 49 29Q56 19 46 12L41 1H-42Z',3,ink,ink)
+  draw(m,'M-43 28Q-39 37 -30 33M-24 47Q-17 55 -10 48M3 35Q11 43 18 35M25 51Q35 51 35 42M-7 59Q0 64 6 58M-20 20Q-12 28 -5 20M30 22Q37 30 44 21',2,'none','#876e61')
+  draw(crown,'M-44 10C-56 9 -60 -8 -50 -15Q-57 -31 -41 -35Q-43 -52 -24 -51Q-18 -68 -2 -59Q13 -70 23 -54Q42 -56 41 -39Q58 -35 52 -20Q61 -6 45 9Z',3,ink,ink)
+  draw(crown,'M-43 -21Q-41 -31 -31 -28M-25 -38Q-20 -48 -10 -41M-5 -47Q3 -54 10 -45M14 -34Q23 -42 29 -32M33 -24Q42 -27 44 -19',2,'none','#876e61')
   return true
  }
  if(l===quiff){
@@ -5167,31 +5333,56 @@ function drawTurnArt(mats,l,local,frame,draw){
  }
  if(l===open){
   // Leave the inner arc uninked where the ear grows into the crown.
-  const m=local().translate(-9,-11)
+  const dx=mats.turnArt.notchX
+  const m=dx?local().translate(dx,-11).scale(-1,1):local().translate(-9,-11)
   draw(m,side<0?'M18 5C24 -21 -9 -31 -19 -10L-7 -5L-22 -1Q-24 18 -5 21':'M19 6C25 -23 -12 -31 -20 -7Q-26 15 -6 21',4,paper,ink)
   draw(m,'M-10 0C-10 -14 10 -14 10 0S-10 14 -10 0Z',0,ink,ink)
   return true
  }
  if(l===mats.turnArt.behind){
-  const far=mats.get(phones).translate(180,162)
+  const far=mats.turnArt.farRight?mats.get(phones).translate(v===3?296:295,162).scale(-1,1):mats.get(phones).translate(181,153)
   draw(far,'M8 -14Q-9 -20 -13 4Q-15 26 6 22Z',4,'#efa730',ink)
   return false
  }
  if(l===phones){
-  const m=local().translate(v===1?47:-12,0)
-  draw(m,v===1?'M-6 -4Q-5 -75 -54 -94Q-2 -88 8 -7Z':'M-9 -6Q-10 -74 12 -93Q0 -63 6 -6Z',3,ink,ink)
+  const m=mats.turnArt.farRight?local().translate(-53,0).scale(-1,1):local().translate(v===1?47:-12,0)
+  draw(m,mats.turnArt.farRight?'M-7 1Q-15 -76 -54 -90Q-2 -80 7 1Z':v===1?'M-6 -4Q-5 -75 -54 -88Q-2 -84 8 -7Z':'M-9 -6Q-10 -71 10 -89Q0 -63 6 -6Z',3,ink,ink)
   draw(m,'M-22 1C-18 -24 23 -25 22 7Q23 32 1 31Q-26 32 -22 1Z',5,'#efa730',ink)
   draw(m,'M-12 1Q-9 -8 1 -7',2,'none',paper)
   return true
  }
- if(l===cord){
-  const a=mats.get(l).translate(l.x,l.y),b=mats.get(phones).translate(228,179)
-  draw(new DOMMatrix(),'M'+a.e+' '+a.f+'C'+(a.e+92)+' '+(a.f+9)+' '+(b.e+90)+' '+(b.f+2)+' '+b.e+' '+b.f,3,'none',ink)
+ if(l===cord||l===mats.turnArt.rearCord){
+  const rear=l!==cord,left=mats.turnArt.cross,sign=left||rear?-1:1
+  const a=(left?armReflection(mats):new DOMMatrix()).multiply(mats.get(l)).translate(l.x,l.y)
+  const b=rear?mats.get(mats.turnArt.cup).translate(178,169):mats.get(phones).translate(228,179)
+  draw(new DOMMatrix(),'M'+a.e+' '+a.f+'C'+(a.e+92*sign)+' '+(a.f+9)+' '+(b.e+90*sign)+' '+(b.f+2)+' '+b.e+' '+b.f,3,'none',ink)
   return true
  }
  return false
 }
+// Mirror the assembled chain in torso space, including procedural elbows.
+function armReflection(mats){
+ const b=mats.turnArt.cross.body,root=mats.get(b)
+ return root.translate(2*b.x,0).scale(-1,1).multiply(root.inverse())
+}
 function flightDrawing(mats,l,item,frame,draw){
+ if(mats.turnArt?.cross?.arms.includes(l)){
+  const mirror=armReflection(mats),paint=draw
+  draw=(m,...args)=>paint(mirror.multiply(m),...args)
+ }
+ // Match the front stock tunic exactly, with a plain white printed cross.
+ // Older stock keys resolve to the same item. Private masters stay bitmaps.
+ // An archived rig serializes the current stock master under its old
+ // key. An edited legacy tunic retains its own distinct master instead.
+ if(l.id==='body'&&item&&!usesBaseArt(l)&&(item===stock['pose-8455de74bd005fbb85599a68']||
+    l.k==='pose-884d45c5f3731671b0320bbb'&&item.master==='base-body-a5c613a210ba4aeb85d1a619')){
+  const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
+   .translate(frame.x+frame.w/2,frame.y+frame.h*116/117).scale(frame.w/57,frame.h/58.5)
+  draw(m,'M-12 -56Q-29 -31 -26 -4Q-9 1 -1 -3Q14 1 26 -4Q29 -28 12 -56Z',3.38,'#539fa9','#241d17')
+  draw(m,'M-22 -9 Q-1 -6 22 -9',1.26,'none','#fff9ea')
+  draw(m.translate(0,-25),'M-2 -7H2V-2H7V2H2V7H-2V2H-7V-2H-2Z',0,'#fff','none')
+  return true
+ }
  // Earlier fitted rigs may still reference a retired stock cut.
  const originalShorts=l.kind==='shorts'&&typeof retiredParts!=='undefined'&&item===retiredParts[l.k]
  if(item===stock[l.k]||originalShorts){
@@ -5497,7 +5688,7 @@ function flightDrawing(mats,l,item,frame,draw){
     const wrist=[...mats.keys()].find(p=>p.parent===l.id&&p.kind==='hand')
     if(!wrist||Math.hypot(wrist.x-l.x-joint.dx,wrist.y-l.y-joint.dy)>.001)return false
    }
-   const m=drawingMatrix(mats,l).translate(l.x,l.y),k=joint.scale
+   const m=layerMatrix(mats,l).translate(l.x,l.y),k=joint.scale
    const v=m.inverse().multiply(mats.get(upper)).translate(l.x,l.y).translate(joint.ux,joint.uy)
    const len=Math.hypot(v.e,v.f)||1,back=6.3*k/len
    const line='M0 0L'+joint.dx+' '+joint.dy
@@ -5559,9 +5750,33 @@ function drawOrder(ls,action){
  return sorted
 }
 function drawingMatrix(mats,l){
+ const m=layerMatrix(mats,l)
+ if(mats.turnArt?.cross?.arms.includes(l))return armReflection(mats).multiply(m)
+ if(mats.turnArt?.palm===l){
+  const fore=[...mats.keys()].find(a=>a.id===l.parent)
+  const w=m.translate(l.x,l.y),e=mats.get(fore).translate(fore.x,fore.y)
+  const angle=Math.atan2(e.e-w.e,w.f-e.f)*360/Math.PI
+  return new DOMMatrix().translate(w.e,w.f).rotate(angle).scale(-1,1).translate(-w.e,-w.f).multiply(m)
+ }
+ return m
+}
+function layerMatrix(mats,l){
  const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
  const turn=mats.turnArt
- if(turn?.offset.has(l))return m.translate(...turn.offset.get(l))
+ if(turn?.pony===l)return turn.cross?m.translate(l.x,l.y).rotate(-40).translate(-l.x,-l.y):m.translate(2*l.x,0).scale(-1,1)
+ if(turn?.tuck===l){
+  const pivot=turn.v===3?l.y+(1-l.py)*l.h:l.y+7
+  return m.translate(l.x,pivot).scale(.95,.82).translate(-l.x,-pivot)
+ }
+ if(turn?.offset.has(l)){
+  const shifted=m.translate(...turn.offset.get(l))
+  // Foreshorten both halves together so the leading tip clears the jaw.
+  if(turn.name==='Fry Guys'&&l.id.startsWith('mustache')){
+   const x=l.x-7*turn.side
+   return shifted.translate(x,0).scale(.72,1).translate(-x,0)
+  }
+  return shifted
+ }
  if(turn?.reflect?.arms.includes(l)){
   const b=turn.reflect.body,root=mats.get(b)
   return root.translate(2*b.x,0).scale(-1,1).multiply(root.inverse()).multiply(m)
@@ -5749,8 +5964,16 @@ function sheetDrawing(sheet,draw){
 }
 // A single drawing pass for the Parts canvas and the live review tiles.
 function paintRigLayers(c,base,mats,ls,act,time,asset,image,inkSource,only){
+const source=mats.mirrorStand
+if(!only&&source&&source.layers.size===ls.length)
+ return paintRigLayers(c,base.translate(480,0).scale(-1,1),source.mirror,source.ls,act,time,asset,image,inkSource)
 for(let a of mats.sequence||drawOrder(ls,act)){
  if(a.hide||only&&a!==only)continue
+ const reflected=mats.mirrorStand?.layers.get(a)
+ if(reflected){
+  paintRigLayers(c,base.translate(480,0).scale(-1,1),mats.mirrorStand.mirror,[reflected],act,time,asset,image,inkSource,reflected)
+  continue
+ }
  if(mats.sheet&&a.id==='body'){
   c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y)
   sheetDrawing(mats.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{
@@ -5879,7 +6102,7 @@ function draw(){
   const entry=prepareInk(im)
   if(!entry.bitmap)waiting.push(entry.ready)
  }
- for(const l of layers())if(!l.hide)collect(l,t==null)
+ for(const l of standImages(layers(),S.view))if(!l.hide)collect(l,t==null)
  if(showFace&&t==null)for(const l of templates[S.name]?.[S.view]||[]){
   if(l.kind==='eyes'||l.kind==='mouth')collect(l,true)
  }
@@ -5896,6 +6119,11 @@ function draw(){
  if($('designDialog').open)compareRig()
  render(ctx,t,true)
  render($('thumb').getContext('2d'),t)
+}
+function standImages(ls,v){
+ const dir=dirs.indexOf(v)
+ if(!mirrorStandView(S.name,dir,action()))return ls
+ return ls.concat(poseLayers(character()[dirs[8-dir]]||[],action()))
 }
 function stop(){playing=false;t=null;$('play').textContent='▶ Play';$('timeline').value=0}
 function cycleSeconds(){if(S.name==='Alien · Ink')return ({Idle:3,Walk:2,Run:1,Float:3,Wave:2,Talk:1.5}[$('motion').value]||1);return ({Run:.5,Idle:3,Wave:2,Talk:1.5}[$('motion').value]||1)}
@@ -6207,10 +6435,12 @@ function viewButton(v,i){
  b.setAttribute('aria-pressed',v===S.view)
  if(ls){
   const c=document.createElement('canvas');c.width=c.height=160;b.prepend(c);const talk=$('expression').value==='Talk'
-  Promise.all(ls.map(l=>readyImage(image(l.k,frameDrawing(l,asset(l.k),null,talk).speak)))).then(()=>{
+  Promise.all(standImages(ls,v).map(l=>readyImage(image(l.k,frameDrawing(l,asset(l.k),null,talk).speak)))).then(()=>{
    if(!b.isConnected)return
    const ctx=c.getContext('2d'),act=action()
-   if(S.name==='Graffiti Kid · Cast revision'&&(act==='Rest'||act==='Idle')||
+   if(/^(Jo|Pip|Nico|Ace) · Ink$/.test(S.name)||
+      act==='Rest'&&/^(Fry Guys|Dee|Dog|Cowboy|Bear) · Ink$/.test(S.name)||
+      S.name==='Graffiti Kid · Cast revision'&&(act==='Rest'||act==='Idle')||
       S.name==='Astronaut · Ink'&&act==='Rest'||S.name==='Toucan · Ink'&&talk){
     const mats=matrixList(null,{part:S.name,dir:i,act},ls,S)
     return paintRigLayers(ctx,new DOMMatrix().scale(1/3),mats,ls,act,null,asset,image,inkSource)
@@ -6353,7 +6583,7 @@ if(!validRig(ls))throw Error()}}
 if(one){splitSavedEyes({cast,custom});splitStockHeads({cast,custom,masters:S.masters});splitBirdLenses({cast,custom,masters:S.masters});splitHeadDetails({cast,custom,masters:S.masters});for(const ls of Object.values(data.views))separateView(ls,{custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
 else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked,castFitVersion:data.castFitVersion};upgradeParts(S);separateAccessories(S);cache.clear();restorePart(S.name)})}
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
-for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
+for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(standImages(layers(),S.view).flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
 for(let i=0;i<n;i++){render(cell.getContext('2d'),n===1?time:i/n);c.getContext('2d').drawImage(cell,i*480,0)}
 c.toBlob(b=>download(b,S.name+' '+S.view+' '+action()+'.png'))}
