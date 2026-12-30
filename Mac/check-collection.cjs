@@ -136,11 +136,11 @@ assert(!reviews.collectionReview.record['furniture:'+d.furniture])
 editorTest.tab=0
 // An older vote or a note alone puts the new sculpt in Revised. A fresh
 // vote keeps the written feedback, with no effect on already liked items.
-for(const [id,oldVote] of [['princess',''],['kiss-me-dog','redo']]){
+for(const [id,oldVote,edition] of [['princess','',1],['kiss-me-dog','redo',1],['graffiti-kid','',2],['domino','redo',2]]){
  const i=ids.indexOf(id),it=figures.items[i],key='toy:'+id
- assert(it.edition>1)
+ assert(it.edition>edition)
  const records=reviews.collectionReview.record
- records[key]={name:it.name,edition:1,vote:oldVote,note:'Earlier feedback'}
+ records[key]={name:it.name,edition,vote:oldVote,note:'Earlier feedback'}
  editorTest.states[0]={index:i,filter:'revised'}
  editorTest.visible=[i]
  assert(matchesReview(it)&&!matchesReview(figures.items[0]))
