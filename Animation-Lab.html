@@ -354,7 +354,7 @@ legs(false)
 let eyeX=0,eyeTop=-70,gap=8,rx=4,ry=9,one=pr
 if(i===0){
  let f=[1,.9,.71,.85,1][v]
- const orbit=T*(still?0:time/orbitCycles(config))+.37
+ const orbit=T*(still?0:time/orbitCycles(config)+(config.orbitOffset??0))+.37
  const clouds=front=>summitClouds.forEach((drawing,j)=>{
   const a=orbit+j*PI,z=sin(a)
   if((z>=0)!==front)return
@@ -801,7 +801,7 @@ $('all').onclick=()=>{shared=true;sync()}
 // always reproduce the exact requested frame.
 let lastSolo,soloBlend
 function action(a,pose=null){
- soloBlend=play&&!pose&&!mode&&!rest&&!compareOriginal&&lastSolo&&lastSolo.part===C.part&&lastSolo.dir===C.dir&&lastSolo.act!==a&&(lastSolo.mats?.paths&&rigClips.includes(a)||courtClip({...C,act:a}))?
+ soloBlend=play&&!pose&&!mode&&!rest&&!compareOriginal&&lastSolo&&lastSolo.part===C.part&&lastSolo.dir===C.dir&&lastSolo.act!==a&&((lastSolo.mats?.paths||lastSolo.mats?.flight||lastSolo.mats?.classic)&&rigClips.includes(a)||courtClip({...C,act:a}))?
   {from:lastSolo,progress:0}:null
  const startPhase=soloBlend&&sameStride(C.act,a)?t:0
  if(knifeMode)window.animationClock.leave();window.markerLab?.reset();summitLap=0;phases.fill(0);C.act=a;setupPose=pose;rest=!!pose;play=!rest;t=startPhase;guide=false;if(ride()&&![2,6].includes(C.dir))C.dir=2;sync()}

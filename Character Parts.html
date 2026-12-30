@@ -1577,6 +1577,7 @@ function originalFace(c,base,mats){
 function matrixList(time,motion={},view=layers(),project){
  const mats=poseMatrices(time,motion,view,project)
  mats.dir=motion.dir
+ if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
 }
 function stockRegistration(source,project){
@@ -2736,11 +2737,50 @@ function connectWave(mats){
 // For the editable cast, blend local joint angles through the short arc.
 // This keeps the hat registered to the head and the hand on the forearm.
 // Feet and shins interpolate in screen space to hold the contact plane.
-function joinCastActions(from,to,progress){
+function joinCastActions(from,to,progress,project){
  const w=progress*progress*(3-2*progress),mix=(a,b)=>a+w*(b-a)
  const prev=new Map(from.ls.map(l=>[l.id,l])),next=new Map(to.ls.map(l=>[l.id,l]))
  const out=new Map()
  out.paths=new Map()
+ out.talkSource=to.mats.talkSource||from.mats.talkSource
+ // Talk has its own upper arm, elbow and wrist crops. When the ink
+ // changes, swing the joint vectors around the bend instead of passing
+ // through zero. Leave edited registrations and private drawings alone.
+ // Paw drawings are offset within the Talk crop, without a hand pivot.
+ const paw=(l,act)=>act==='Talk'&&l.kind==='hand'&&!l.talkPivot&&stock[l.k]?.talk||{dx:0,dy:0}
+ const turns=new Map(),source=from.mats.talkSource||to.mats.talkSource
+ if(source&&(from.mats.talkInk||(from.act==='Talk')!==(to.act==='Talk'))){
+  const stockJoint=(l,act)=>{
+   const base=source.find(r=>r.id===l.id)
+   if(!base||l.hide||usesBaseArt(l)||(l.amp??1)!==1)return false
+   const ref=jointForAction(base,act)
+   return stockRegistration([ref],project)({...l,r:ref.r},true)
+  }
+  const linked=(frame,chain)=>{
+   // The white cuff can overhang a fitted upper arm by one unit.
+   // Preserve translated groups, never re-fit a separately moved hand.
+   const offsets=chain.map(l=>{
+    const ref=jointForAction(source.find(r=>r.id===l.id),frame.act)
+    return [l.x-ref.x,l.y-ref.y]
+   })
+   return offsets.slice(1).every(([x,y],i)=>Math.hypot(x-offsets[i][0],y-offsets[i][1])<(i ? .001 : 1.01))
+  }
+  for(const hand of to.ls){
+   if(hand.kind!=='hand')continue
+   const fore=next.get(hand.parent),arm=next.get(fore?.parent)
+   if(fore?.kind!=='forearm'||arm?.kind!=='arm')continue
+   const chain=[arm,fore,hand]
+   if(!chain.some(l=>l.talkPivot)||!chain.every(l=>prev.has(l.id)&&stockJoint(prev.get(l.id),from.act)&&stockJoint(l,to.act)))continue
+   if(!linked(from,chain.map(l=>prev.get(l.id)))||!linked(to,chain))continue
+   for(const child of [fore,hand]){
+    const l=next.get(child.parent),old=prev.get(l.id),c=prev.get(child.id)
+    const {dx,dy}=paw(child,to.act)
+    const x=child.x+dx-l.x,y=child.y+dy-l.y,u=c.x-old.x,v=c.y-old.y
+    if((from.mats.talkInk?.has(old)||Math.hypot(x-u,y-v)>.001)&&Math.min(Math.hypot(x,y),Math.hypot(u,v))>1)
+     turns.set(child,{l,x,y,dx,dy})
+   }
+  }
+ }
  function attach(l){
   if(out.has(l))return out.get(l)
   const old=prev.get(l.id),end=to.mats.get(l)
@@ -2766,13 +2806,64 @@ function joinCastActions(from,to,progress){
   }
   const angle=m=>Math.atan2(m.b,m.a),sx=m=>Math.hypot(m.a,m.b),sy=m=>Math.hypot(m.c,m.d)
   const delta=angle(b)-angle(a)
-  const m=base.translate(mix(a.e,b.e),mix(a.f,b.f))
-   .rotate((angle(a)+w*Math.atan2(Math.sin(delta),Math.cos(delta)))*180/Math.PI)
+  let arc=Math.atan2(Math.sin(delta),Math.cos(delta))
+  // Fry's raised elbow straddles 180°. Keep lowering around the outside
+  // of the jacket even when the breathing Talk pose crosses that line.
+  if(l.id==='forearm_left'&&from.act==='Wave'&&to.act==='Talk'&&to.dir===0&&
+     source&&source===templates['Fry Guys · Ink']?.front&&arc>Math.PI*.75){
+   const original=stockRegistration(source,project)
+   if(['arm_left','forearm_left','hand_left'].every((id,i)=>{
+    const p=prev.get(id),q=next.get(id)
+    return p&&q&&!p.hide&&!q.hide&&(p.amp??1)===1&&(q.amp??1)===1&&
+     original(q)&&original({...p,r:0})&&Math.abs(p.r-[26.1,160.1,14][i])<.05
+   }))arc-=2*Math.PI
+  }
+  let x=mix(a.e,b.e),y=mix(a.f,b.f)
+  if(turns.has(l)){
+   // Both rotations may already include a raised Wave. Use the actual
+   // visible directions, so cancelling a wave never spins the wrist.
+   const vector=(frame,t,p)=>{
+    const {dx,dy}=paw(t,frame.act)
+    const m=(frame.mats.talkInk?.get(t)||frame.mats.get(t)).translate(t.x+dx,t.y+dy),n=frame.mats.get(p).translate(p.x,p.y)
+    return [m.e-n.e,m.f-n.f]
+   }
+   const [ax,ay]=vector(from,old,before),[bx,by]=vector(to,l,parent)
+   const dx=mix(ax,bx),dy=mix(ay,by)
+   const length=mix(Math.hypot(ax,ay),Math.hypot(bx,by))
+   const speech=from.act==='Talk'?old:l
+   const side=Math.sign(speech.x-240)||1
+   const swing=l.kind==='hand'?length-Math.hypot(dx,dy):0
+   const local=base.inverse().translate(base.e+dx+side*swing,base.f+dy)
+   const turn=turns.get(l)
+   if(l.kind==='hand'&&!l.talkPivot){
+    turn.offset=[local.e-x,local.f-y]
+   }else{
+    x=local.e
+    y=local.f
+   }
+  }
+  const m=base.translate(x,y)
+   .rotate((angle(a)+w*arc)*180/Math.PI)
    .scale(mix(sx(a),sx(b)),mix(sy(a),sy(b))).translate(-l.x,-l.y)
   out.set(l,m)
   return m
  }
  to.ls.forEach(attach)
+ // Mount each strip only after its children have their own transforms.
+ // Stretch along the ink axis only, preserving the stroke and hand size.
+ for(const [child,{l,x,y,dx,dy,offset}] of turns){
+  const m=out.get(l).translate(l.x,l.y)
+  const target=m.inverse().multiply(out.get(child)).translate(child.x,child.y)
+  if(offset){target.e+=offset[0];target.f+=offset[1]}
+  const ink=out.talkInk??=new Map()
+  ink.set(l,m.rotate(Math.atan2(target.f,target.e)*180/Math.PI)
+   .scale(Math.hypot(target.e,target.f)/Math.hypot(x,y),1)
+   .rotate(-Math.atan2(y,x)*180/Math.PI).translate(-l.x,-l.y))
+  if(child.kind==='hand'&&!to.ls.some(t=>t.parent===child.id)){
+   const delta=Math.atan2(target.f,target.e)-Math.atan2(y,x)
+   ink.set(child,m.multiply(target).rotate(delta*180/Math.PI).translate(-child.x-dx,-child.y-dy))
+  }
+ }
  if((from.mats.deckCarry&&w<1||to.mats.deckCarry&&w>0)&&['forearm_right','hand_right'].every(id=>next.has(id)&&prev.get(id)?.k===next.get(id).k))
   deckArm(out,next)
  out.waving=to.mats.waving
@@ -2788,6 +2879,11 @@ function joinCastActions(from,to,progress){
  if(to.mats.kidStack)out.sequence=to.mats.sequence
  out.spritzElbows=to.mats.spritzElbows
  out.cornerElbow=to.mats.cornerElbow
+ // Bear's stock open elbow includes a short painted seam that points
+ // away from the sleeve during a reversal. Resolve it from both joints.
+ if(source&&source===templates['Bear · Ink']?.[rigViewKeys[to.dir]])
+  for(const [hand,{l}] of turns)if(hand.kind==='hand'&&!out.paths.has(l))
+   out.cornerElbow={id:l.id,outer:10.7,inner:5.4}
  // Retain the join as the arm lowers onto the same stock sleeve.
  if(to.mats.flowerSleeve&&to.mats.flowerSleeve.id===from.mats.cornerElbow?.id)
   out.cornerElbow=to.mats.flowerSleeve
@@ -2838,11 +2934,91 @@ function joinCastActions(from,to,progress){
  return {...to,mats:out}
 }
 
+function mixJoint(a,b,w){
+ const mix=(x,y)=>x+w*(y-x)
+ const angle=m=>Math.atan2(m.b,m.a),sx=m=>Math.hypot(m.a,m.b)
+ // Keep both axes of the saved transform, including an angled registration.
+ const sy=m=>(m.a*m.d-m.b*m.c)/sx(m),shear=m=>(m.a*m.c+m.b*m.d)/sx(m)
+ const axes=new DOMMatrix()
+ axes.a=mix(sx(a),sx(b));axes.c=mix(shear(a),shear(b));axes.d=mix(sy(a),sy(b))
+ return new DOMMatrix().translate(mix(a.e,b.e),mix(a.f,b.f))
+  .rotate((angle(a)+w*Math.atan2(Math.sin(angle(b)-angle(a)),Math.cos(angle(b)-angle(a))))*180/Math.PI).multiply(axes)
+}
+// Keep the pilot and shoes attached to the banking saucer. Interpolate
+// each joint in its parent’s frame, even when interrupting a previous blend.
+function joinSaucerActions(from,to,t){
+ const w=t*t*(3-2*t),mix=(a,b)=>a+w*(b-a)
+ const turn=(a,b)=>a+w*Math.atan2(Math.sin(b-a),Math.cos(b-a))
+ const prev=new Map(from.ls.map(l=>[l.id,l])),next=new Map(to.ls.map(l=>[l.id,l]))
+ const out=new Map(),near=to.dir===2?'left':to.dir===6?'right':null
+ const pivot=(frame,l)=>frame.mats.get(l).translate(l.x,l.y)
+ function attach(l){
+  if(out.has(l))return out.get(l)
+  // In profile either grip drawing can ride the visible forearm.
+  const grip=near&&l.kind==='hand'&&!l.hide&&to.mats.sequence.includes(l)
+  const old=grip?from.mats.sequence.find(p=>p.kind==='hand'&&!p.hide):prev.get(l.id)
+  if(!old||!from.mats.has(old)){
+   out.set(l,to.mats.get(l))
+   return out.get(l)
+  }
+  const id=grip?'forearm_'+near:l.parent,parent=next.get(id),before=prev.get(id)
+  let a=pivot(from,old),b=pivot(to,l),base=new DOMMatrix()
+  if(parent&&before){
+   a=pivot(from,before).inverse().multiply(a)
+   b=pivot(to,parent).inverse().multiply(b)
+   base=attach(parent).translate(parent.x,parent.y)
+  }
+  const m=base.multiply(mixJoint(a,b,w)).translate(-l.x,-l.y)
+  out.set(l,m)
+  return m
+ }
+ to.ls.forEach(attach)
+ out.dir=to.dir
+ out.sequence=to.mats.sequence
+ const a=from.mats.flight,b=to.mats.flight,root=next.get('saucer'),old=prev.get('saucer')
+ const ground=mixJoint(a.ground.translate(old.x,old.y),b.ground.translate(root.x,root.y),w).translate(-root.x,-root.y)
+ out.flight={...b,p:turn(a.p,b.p),lift:mix(a.lift,b.lift),travel:mix(a.travel,b.travel),ground}
+ return {...to,mats:out}
+}
+
 // Move actual joints between actions. Never dissolve two drawings or interpolate
 // across camera headings. A second tap can interrupt the in-between drawing.
 function joinActions(from,to,progress,project){
  if(!from||to.dir!==from.dir||progress>=1)return to
- if(from.mats.paths&&to.mats.paths)return joinCastActions(from,to,Math.max(0,progress))
+ if(from.mats.flight&&to.mats.flight)return joinSaucerActions(from,to,Math.max(0,progress))
+ // Mountain and Ghost already have world-space joints from the original
+ // performance. Carry those joints through a change without inheriting
+ // the body transform a second time. Preserve the destination's stack.
+ if(from.mats.classic&&to.mats.classic){
+  const t=Math.max(0,progress),w=t*t*(3-2*t),mix=(x,y)=>x+w*(y-x)
+  const old=new Map(from.ls.map(l=>[l.id,l]))
+  const out=Object.assign(new Map(to.mats),to.mats,{legs:new Map(to.mats.legs)})
+  for(const l of to.ls){
+   const ref=old.get(l.id)
+   if(!ref||l.parent!==ref.parent)continue
+   const a=from.mats.get(ref).translate(ref.x,ref.y),b=out.get(l).translate(l.x,l.y)
+   out.set(l,mixJoint(a,b,w).translate(-l.x,-l.y))
+  }
+  // Only the stock, matching ink is procedural. Never substitute a
+  // custom leg or sheet. The two outline paths share their control points.
+  const blendLine=(a,b)=>{
+   const token=/-?[\d.]+(?:e[+-]?\d+)?/gi,prior=a.match(token)
+   let i=0
+   return b.replace(token,val=>mix(+prior[i++],+val))
+  }
+  for(const [l,path] of out.legs){
+   const before=from.mats.legs.get(old.get(l.id))
+   if(before)out.legs.set(l,blendLine(before,path))
+  }
+  const prior=from.mats.sheet
+  if(prior&&out.sheet){
+   const paths=out.sheet.paths.slice()
+   paths[0]=[blendLine(prior.paths[0][0],paths[0][0]),...paths[0].slice(1)]
+   out.sheet={...out.sheet,paths,sy:mix(prior.sy,out.sheet.sy)}
+  }
+  return {...to,mats:out}
+ }
+ if(from.mats.paths&&to.mats.paths)return joinCastActions(from,to,Math.max(0,progress),project)
  if(!to.mats.court||!from.mats.court)return to
  const ease=t=>t*t*(3-2*t),w=ease(Math.max(0,progress)),mix=(x,y)=>x+(y-x)*w
  const before=new Map(from.ls.map(l=>[l.id,l])),after=new Map(to.ls.map(l=>[l.id,l]))
@@ -3514,7 +3690,7 @@ function flightDrawing(mats,l,item,frame,draw){
     const wrist=[...mats.keys()].find(p=>p.parent===l.id&&p.kind==='hand')
     if(!wrist||Math.hypot(wrist.x-l.x-joint.dx,wrist.y-l.y-joint.dy)>.001)return false
    }
-   const m=mats.get(l).translate(l.x,l.y),k=joint.scale
+   const m=drawingMatrix(mats,l).translate(l.x,l.y),k=joint.scale
    const v=m.inverse().multiply(mats.get(upper)).translate(l.x,l.y).translate(joint.ux,joint.uy)
    const len=Math.hypot(v.e,v.f)||1,back=6.3*k/len
    const line='M0 0L'+joint.dx+' '+joint.dy
@@ -3576,7 +3752,7 @@ function drawOrder(ls,action){
  return sorted
 }
 function drawingMatrix(mats,l){
- const palm=mats.palmTurn,m=mats.get(l)
+ const palm=mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
  if(l===mats.ponyGrip)return m.translate((2*l.px-1)*l.w,0)
  return palm&&palm.id===l.id&&palm.k===l.k&&!l.flip?
   m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m

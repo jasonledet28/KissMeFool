@@ -294,8 +294,16 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
  const layers=()=>ls,$=()=>({value:action})
  /*MATRIX*/
  let mats=matrixList(still?null:time,still?{...c,act:action}:c,ls,library)
+ if(review&&!still&&c.part==='Mountain · Ink'){
+  const phase=time/orbitCycles({...c,who:0})
+  // A live Solo tile can inherit the orbit. A seek always uses the
+  // exact cloud positions from the chosen frame and lap.
+  if(handoff&&review.orbitOffset==null)review.orbitOffset=(handoff.from.mats.orbit??phase)-phase
+  const orbitOffset=review.orbitOffset??0
+  mats.orbit=(phase+orbitOffset+1)%1
+  classicMotion(mats,ls,c.dir,action,time,{...c,orbitOffset},library,c.part)
+ }else if(!still)classicMotion(mats,ls,c.dir,action,time,c,library,c.part)
  if(!still&&handoff)mats=joinActions(handoff.from,{mats,ls,dir:c.dir,act:action},handoff.progress,library).mats
- if(!still)classicMotion(mats,ls,c.dir,action,time,c,library,c.part)
  if(review){
   // Use the actual saved layers even on an otherwise unedited original.
   const {ctx,images}=review,base=new DOMMatrix().scale(ctx.canvas.width/480)
@@ -303,7 +311,7 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
   const asset=k=>rigAsset(library,k)
   paintRigLayers(ctx,base,mats,ls,action,still?null:time,asset,
    (k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),im=>im)
-  return {sampled:mats.court||mats.paths?{mats,ls,dir:c.dir,part:c.part,act:action}:null}
+  return {sampled:mats.court||mats.paths||mats.flight||mats.classic?{mats,ls,dir:c.dir,part:c.part,act:action}:null}
  }
  let art='',pins=''
  for(const l of mats.sequence||drawOrder(ls,action)){
@@ -331,5 +339,5 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
  const sample=mats.classic
  // Ground contact belongs to the preview. Exports consume only the artwork.
  const shadow=sample?.shadow||(mats.court?.shadowWidth?E(0,4,mats.court.shadowWidth,4,'#372a191a'):'')
- return {sampled:mats.court||mats.paths?{mats,ls,dir:c.dir,part:c.part,act:action}:null,art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
+ return {sampled:mats.court||mats.paths||mats.flight||mats.classic?{mats,ls,dir:c.dir,part:c.part,act:action}:null,art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
 }

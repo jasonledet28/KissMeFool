@@ -1050,3 +1050,71 @@ console.log('Cast transitions passed '+joins+' samples and '+knees+' knee paths.
  assert.deepEqual(adjusted,after)
 }
 console.log('Separate head details followed saved poses and preserved private artwork.')
+
+// Painted wrists, including a reversal before the first transition ends.
+// The neutral and speaking crops may have different forearm directions
+// even when the hand and elbow are attached to the very same rig.
+{
+ let seams=0
+ for(const who of ['Astronaut','Star Glasses','Bear','Flower Face','Dee','Coffee Cop','King Mouse']){
+  const part=who+' · Ink'
+  for(const [dir,key] of rigViewKeys.entries()){
+   const sample=act=>{
+    const ls=poseLayers(S.cast[part][key],act)
+    return {ls,act,dir,mats:api.frame(ls,{part,dir,act},.46,S)}
+   }
+   const talk=sample('Talk')
+   for(const act of ['Walk','Wave','Idle','Run','Hop']){
+    const target=sample(act)
+    const frames=[api.joinActions(talk,target,0,S),api.joinActions(target,talk,.25,S)]
+    frames.push(api.joinActions(frames[0],talk,.12,S),api.joinActions(frames[1],target,.35,S))
+    assert.equal(api.joinActions(talk,target,1,S),target)
+    for(const {ls,mats:m,act:a} of frames){
+     if(!m.talkInk)continue
+     for(const [child,ink] of m.talkInk){
+      const parent=ls.find(l=>l.id===child.parent)
+      if(!m.talkInk.has(parent))continue
+      const crop=a==='Talk'&&child.kind==='hand'&&!child.talkPivot&&api.stock[child.k].talk
+      const x=child.x+(crop?.dx??0),y=child.y+(crop?.dy??0)
+      const p=m.talkInk.get(parent).translate(x,y),q=ink.translate(x,y)
+      close(p.e,q.e,part+' elbow/wrist x')
+      close(p.f,q.f,part+' elbow/wrist y')
+      seams++
+     }
+    }
+   }
+   if(who==='Astronaut'&&dir===2){
+    const walk=sample('Walk'),l=walk.ls.find(l=>l.id==='hand_left')
+    const join=project=>api.joinActions(talk,walk,.1,project).mats.talkInk?.has(l)
+    assert(join(S))
+    assert(!join({...S,custom:{[l.k]:{...api.stock[l.k]}}}),'Private hand')
+    l.px+=.1
+    assert(!join(S),'Custom wrist pivot')
+   }
+  }
+ }
+ assert(seams>500)
+ console.log('Checked '+seams+' drawn Talk seams.')
+}
+
+// The moving Talk target used to reverse the sign of a half-turn.
+{
+ const part='Fry Guys · Ink',ls=S.cast[part].front
+ const sample=(act,t)=>{
+  const view=poseLayers(ls,act)
+  return {ls:view,act,dir:0,mats:api.frame(view,{part,dir:0,act},t,S)}
+ }
+ const wrist=f=>{
+  const h=f.ls.find(l=>l.id==='hand_left')
+  return f.mats.get(h).translate(h.x,h.y)
+ }
+ for(const i of [20,21,22,23,24]){
+  const from=sample('Wave',i/48)
+  let last=wrist(from)
+  for(let j=0;j<=6;j++){
+   const p=wrist(api.joinActions(from,sample('Talk',Math.floor(j*.22*24/6)/36),j/6,S))
+   assert(Math.hypot(p.e-last.e,p.f-last.f)<55,'Fry Guys reversed his elbow on Talk '+i+'/'+j)
+   last=p
+  }
+ }
+}

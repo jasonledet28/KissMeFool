@@ -305,14 +305,14 @@ const rigReview=(()=>{
   playing=false
   const n=solo.frames
   phase=lap+((i%n+n)%n)/n
-  for(const tile of tiles){tile.blend=null;tile.last=undefined;tile.phase=phase}
+  for(const tile of tiles){tile.blend=null;tile.orbitOffset=undefined;tile.last=undefined;tile.phase=phase}
   paint(0);transport();pinUI();schedule()
  }
  function togglePlay(){
   if(act==='Rest'&&layout!=='All poses'||!ready)return
   if(playing){
    playing=false
-   if(solo.blend)seek(frameAtPhase(phase,solo.frames))
+   if(solo.blend||solo.orbitOffset)seek(frameAtPhase(phase,solo.frames))
   }else{playing=true;last=0}
   transport();pinUI();schedule()
  }
@@ -479,7 +479,7 @@ const rigReview=(()=>{
     const {act:pose,dir:angle}=tile.c
     tile.phase=prior.get(keyFor(row,pose,angle))??(pose===act||!playing?phase:0)
    }
-   if(outgoing&&act!=='Rest'&&layout==='Solo'&&(outgoing.mats?.paths||courtClip(solo.c)))
+   if(outgoing&&act!=='Rest'&&layout==='Solo'&&(outgoing.mats?.paths||outgoing.mats?.flight||outgoing.mats?.classic||courtClip(solo.c)))
     solo.blend={from:outgoing,progress:0}
    ready=true
    by('Loading').textContent=''

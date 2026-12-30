@@ -1,8 +1,8 @@
 {
-  "build": "2.18.655",
-  "date": "2026-12-29T19:57:19-05:00",
-  "finding": "The .656 rear Wave changes are confined to Ollie, Curator, Flower Face and Cowboy. All 103 front standing heights match .655. The other 99 rigs render identically in all three rear views at Wave frame 23. No sampled figure clips or overlaps its neighbor at 1600 × 900.",
-  "next": "Interrupt Wave in both rear three-quarter views. Check the hand against the hair, petals or hat while returning to Idle, then compare a manually adjusted sleeve.",
+  "build": "2.18.656",
+  "date": "2026-12-29T20:16:21-05:00",
+  "finding": "Across 103 rigs and eight views, the 2,472 transitions had no remaining wrist or prop gaps. Mountain and Ghost kept their shoes connected through 5,696 sampled contacts.",
+  "next": "Check live Solo playback after packaging, then pause and seek Mountain and interrupt Coffee Cop and Basketball Mouse mid-gesture with an edited wrist.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -18,7 +18,7 @@
   "watch": {
     "Laces/Mac/runtime.js": "8b2930a30899891ee865cf4c36230949f9e57ce438f064ac989ff11cca21ab1c",
     "Laces/Mac/editor.js": "ba4934c67a60dab4d4f8249b0b131de4542dfa0f7c1e4ea07b725f59fda6f985",
-    "Laces/Character Parts.html": "68fbe43cd729eedc548e8e72a2960c0fe7e73272052cbe2f6a14386cb69fdf7c",
+    "Laces/Character Parts.html": "cfd4f5334e63551e90caccefa81fcf8af99ad2099e0e8eefb588228dcf586508",
     "Laces/Mac/build.sh": "6099dacaf7aaaf438c8d949835578627133220d941546896f2ffa6f58eea470e"
   }
 }

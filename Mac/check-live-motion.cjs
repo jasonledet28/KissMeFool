@@ -205,6 +205,54 @@ for(const part of (process.env.LACES_FULL_REVIEW?api.rigBatches.flat():['Alien �
  const next=actor.sample(2,'Walk',t+.2)
  assert.equal(next.u,Math.floor((phase+.2/api.clips.Run)%1*24+1e-6)/24)
 }
+// Registered original performances and saucer flight keep their own clocks.
+// An interruption must pick up the visible anchors and keep the two knees
+// registered to the hips and shoes all the way through a second change.
+let carried=0
+for(const part of ['Mountain · Ink','Ghost · Ink','Alien · Ink']){
+ const bundle=api.packLiveRig(part),live=api.liveActor(part,bundle)
+ const images={get:u=>u},before=JSON.stringify(bundle.views)
+ for(const item of [...Object.values(bundle.stock),...Object.values(bundle.custom)]){
+  for(const u of [item.url,item.talk?.url])if(u)ids.set(u,ids.size)
+ }
+ const sequence=part==='Alien · Ink'?[...actions,'Hop']:actions
+ for(const dir of live.available)for(const a of sequence)for(const b of sequence){
+  if(a===b)continue
+  const label=part+' '+dir+' '+a+' → '+b
+  const at=(f,l)=>f.mats.get(l).translate(l.x,l.y)
+  function check(f,old){
+   assert(f,label)
+   live.draw(ctx,images,f)
+   for(const l of f.ls){
+    const point=at(f,l)
+    assert(['a','b','c','d','e','f'].every(k=>Number.isFinite(point[k])),label+' '+l.id)
+    if(old){
+     const prior=old.ls.find(p=>p.id===l.id)
+     if(!prior||prior.parent!==l.parent||l.hide||prior.hide)continue
+     const p=at(old,prior)
+     assert(Math.hypot(point.e-p.e,point.f-p.f)<.001,label+' lost '+l.id)
+    }
+    const line=f.mats.legs?.get(l)
+    if(!line)continue
+    const shoe=at(f,f.ls.find(s=>s.id===l.id.replace('leg_','shoe_')))
+    const [x,y,,,u,v]=line.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
+    assert(Math.hypot(x-point.e,y-point.f,u-shoe.e,v-shoe.f)<.001,label+' drifting knee')
+   }
+   carried++
+   return f
+  }
+  live.reset()
+  const start=live.sample(dir,a,.375)
+  check(live.sample(dir,b,.375),start)
+  const mid=check(live.sample(dir,b,.48))
+  check(live.sample(dir,a,.48),mid)
+  check(live.sample(dir,a,.59))
+  check(live.sample(dir,a,.731))
+ }
+ assert.equal(JSON.stringify(bundle.views),before,part+' changed saved views')
+}
+console.log('Original rig and saucer interruptions passed '+carried+' samples.')
+
 // Full cycles after the game handoff, including Mountain's cloud orbit
 // and Ghost's cloth and crown. The original Graffiti Kid remains separate.
 const six=['Mountain · Ink','Ghost · Ink',api.revision,'Mrs. Bloom · Ink','Coffee Cop · Ink','Broccoli · Ink']

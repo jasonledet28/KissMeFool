@@ -1,8 +1,8 @@
 {
-  "build": "2.18.655",
-  "date": "2026-12-29T19:58:00-05:00",
-  "finding": "Checked all 48 frames in each rear view of Cowboy, Flower Face, Curator and Ollie. Their original pony, folded cuff, hair and board remain. The Wave adjustment yields to saved edits.",
-  "next": "Compare Cowboy’s ear and Flower Face’s petals at frames 18, 23 and 28 in Rear L.",
+  "build": "2.18.656",
+  "date": "2026-12-29T20:16:13-05:00",
+  "finding": "Talk handoffs kept wrists and elbows connected in all eight views. Fry Guys now lowers his waving hand smoothly past the jacket. The check also covered edited poses and quick reversals.",
+  "next": "Check the abrupt switch to Idle for Mountain, Ghost and Alien while protecting their original stride and hover.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
@@ -14,10 +14,10 @@
     "FEEDBACK_LOG.md": "3736e4cc4b368d1ca16c1dd4196912ed4126ca446737faca816bcdad004f7445"
   },
   "watch": {
-    "Laces/Animation-Lab.html": "20eff74b7b936887766198b48c12d1b86c48c7810162ba29321a2d90e5d27226",
-    "Laces/Character Parts.html": "68fbe43cd729eedc548e8e72a2960c0fe7e73272052cbe2f6a14386cb69fdf7c",
-    "Laces/Mac/live-motion.js": "7767ca97567ef5619a89fa1c12fcc9ffc00f114c3db0760b7e62ed85d5f4e2ef",
-    "Laces/Mac/rig-review.js": "3b94714e2b250951614e265f7a737cb9d5b669c252599eef332ec82046650e69",
+    "Laces/Animation-Lab.html": "0f07404499c02d4a15b77709fcb07c56ac4bc0a311259ef2af2facc546d54fb9",
+    "Laces/Character Parts.html": "cfd4f5334e63551e90caccefa81fcf8af99ad2099e0e8eefb588228dcf586508",
+    "Laces/Mac/live-motion.js": "09d85138801d0d58501caaa7b5de7a01b32bfc308203b2ebd782ac63e5ee0a51",
+    "Laces/Mac/rig-review.js": "9e5fb9929598dd6c5de76ccb3d5f6e7a692454bf128899917465ee64fb908ee8",
     "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
   }
 }

@@ -14,8 +14,8 @@ function liveActor(part,bundle){
  const {clips:durations,actionBlendMs,sameStride}=window.labRig
  const clips={Rest:1,Float:1,Hop:1,...durations,...bundle.durations}
  const poses=new Map()
- let origin=0,key,shown,from,changedAt,motion
- function reset(){origin=0;act=key=shown=from=motion=undefined}
+ let orbitOffset=0,origin=0,key,shown,from,changedAt,motion
+ function reset(){orbitOffset=origin=0;act=key=shown=from=motion=undefined}
  function cycle(action,seconds){
   if(action==='Rest')return 0
   return (seconds-origin)*motion.speed/(100*clips[action])
@@ -49,8 +49,14 @@ function liveActor(part,bundle){
   if(!poses.has(pose))poses.set(pose,poseLayers(views[rigViewKeys[dir]],act))
   ls=poses.get(pose)
   const mats=matrixList(u,{...motion,part,act,dir},ls,project)
+  if(!still&&part==='Mountain · Ink'){
+   // Keep the clouds in orbit when the legs start a new stride or stop.
+   // The offset is local to this instance and never enters the saved rig.
+   if(progress===0)orbitOffset=(from?.mats.orbit??u/laps)-u/laps
+   mats.orbit=(u/laps+orbitOffset+1)%1
+   classicMotion(mats,ls,dir,act,u,{...motion,orbitOffset},project,part)
+  }else if(!still)classicMotion(mats,ls,dir,act,u,motion,project,part)
   shown=joinActions(from,{ls,mats,dir,act},progress,project)
-  if(!still)classicMotion(shown.mats,ls,dir,act,u,motion,project,part)
   return {...shown,act,u,marker:(i%n)/n*Math.round(clips[act]*24)}
  }
  function draw(ctx,images,frame,base=new DOMMatrix().scale(ctx.canvas.width/480)){
