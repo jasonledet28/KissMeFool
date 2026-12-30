@@ -793,3 +793,70 @@ The table records separate checks for each saved character. Each ID links to its
 | Windy Hat | [r2](../Mac/Original-Likes/r2.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
 
 The installed 2.18.681 window showed One Eye’s submitted ¾ L Stand note and the corrected right sleeve. Checked Run in All views and returned to the same Stand pose in Solo. Rig Review matched Parts on 6,784 poses and 47,618 moving frames. The batch comparison against packaged Playtest matched 177,176 frames on 103 characters, with Broccoli and Graffiti Kid covered by the separate live checks.
+
+## 2.18.682 · Mirrored short sleeves and park movement
+
+F923 follows the One Eye ¾ L reference. The outline now opens at the shoulder where the near arm meets the shirt. The opaque fill, outside contour, cuff and elbow follow the previous cut. One reflected drawing covers both sides. Fish Head keeps the closed cap where the thinner sleeve meets its neckline. Profiles, far arms, long sleeves, custom shirts and saved stacking retain their previous treatment.
+
+Use the Cast Review links in the 2.18.681 table above for each row. Checks 1–4 and 7–8 retain the previous artwork, facing, hands, attachments and stance. Checks 5–6 and 9–10 cover sleeve contact, layering and turns. Checks 11–12 sample greetings and playback. Street approach, close conversation and exit on each individual remain untested.
+
+| Character and Cast ID | 1–4, 7–8 | 5–6, 9–10 | 11–12 |
+| --- | --- | --- | --- |
+| Alien (r18) | Pass · unchanged | Pass · green trim and Wave | Sampled · street untested |
+| Astronaut (r13) | Pass · unchanged | Pass · red trim and Wave | Sampled · street untested |
+| Bear (r19) | Pass · unchanged | Pass · saved Wave | Sampled · street untested |
+| Cap Boy (r22) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Cowboy (r17) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Curly Boy (curly) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Curly Girl (r1) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Dog (r10) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Duck (r12) | Pass · unchanged | Pass · lettering clear | Sampled · street untested |
+| Fish Head (r26) | Pass · unchanged | Pass · closed neckline | Sampled · street untested |
+| Flower Cloud Girl (r20) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Flower Dress (r15) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| High Five (r31) | Pass · unchanged | Pass · mirrored stitches | Sampled · street untested |
+| Hoodie Kid (r8) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Mushroom (r11) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| One Eye (r24) | Pass · unchanged | Pass · both front and both rear diagonals | Sampled · street untested |
+| Princess (r9) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Rabbit (r0) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Robot (r7) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Skeleton (r16) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Star Glasses (r6) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Star Head (r14) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Stoop Cat (r3) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Striped Kid (r4) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+| Windy Hat (r2) | Pass · unchanged | Pass · mirrored shoulder | Sampled · street untested |
+
+The 42-rig sleeve sweep found no upper-arm exposure above the existing tolerance in 12,566 angled samples or 12,064 gesture transitions. The 38 front and back marks match 2.18.681. Six Creator outfits passed 2,400 checks. Rig Review matched Parts on 6,784 poses and 47,618 moving frames from 106 saved rigs.
+
+### Tony Pigeon Skate · F926
+
+This cabinet sprite has its own performance. Checks 1–4 and 7–10 covered the new pixel silhouette, cap, back foot, moving deck, flight and wheels. The early flip initially spun through the pavement. Buffering it until lift kept the tail on the street at takeoff. Four successive jumps scored 20 at 15, 30, 60 and 120 Hz. Checks 5–6 and 11 do not apply to this winged arcade sprite. Check 12 used offscreen cabinet playback. Physical iOS testing remains open.
+
+### Dog Beach · F927
+
+Original ambient animals in the revised source for 2.18.682. The previous scene used two identical still drawings. The Cast Review dog r10 is an independent upright character. The new dogs use the existing scene’s billboard convention, with left and right profiles. No character vote, dialogue, mission, saved setting or eight-view rig applies.
+
+| Check | Retriever | Beagle | Corgi | Terrier |
+| --- | --- | --- | --- | --- |
+| 1 Identity | Pass · honey coat and tennis ball | Pass · lop ears and saddle | Pass · pointed ears and short legs | Pass · folded tips and eye spot |
+| 2 Parts | Pass · separate head, ear, tail and ball shapes | Pass · shared paw and collar drawings | Pass · ears and short tail | Pass · spots and tail |
+| 3 Ink | Pass · ball reads at thumbnail size | Pass · unlined saddle | Pass · dark outline and ear inset | Pass · coat and patch contrast |
+| 4 Face | Pass · muzzle clear of ball | Pass · freckles and eyes clear | Pass · bright face blaze | Fixed · folded ear tips stay clear |
+| 5 Shoulders | Pass · teal collar | Fixed · tag stays at neck during sniff | Pass · bow keeps collar visible | Fixed · head clears tag |
+| 6 Hands | N/A · paddles under water | N/A · paws | N/A · paws | N/A · paws |
+| 7 Props | Pass · ball travels with mouth | Pass · tag | Pass · tag | Pass · tag |
+| 8 Support | Fixed · remains in deeper water | Fixed · route stays on raised sand | Fixed · front paws extend into bow | Fixed · avoids bench |
+| 9 Turns | Pass · card facing and wake | Pass · facing and paw depth | Pass · gaze tracks shoes | Pass · distinct far and near paws |
+| 10 Motion | Pass · curved swim route | Pass · sniff and recovery samples | Pass · approach and withdrawal | Pass · extended and gathered bound |
+| 11 Interaction | N/A · swim route | Pass · lifts head | Pass · bows nearby | N/A · runs |
+| 12 In game | Untested · actual camera and HUD | Untested · actual camera and HUD | Untested · actual camera and HUD | Untested · actual camera and HUD |
+
+The art sheet samples five phases per dog plus thumbnail views. The route test advances 45 seconds at 60 Hz through the original pond equations and known park fixture coordinates. A second 30-second run with real canvas drawings found no ink reaching the image boundaries in 450 renders per dog. The swimmer stayed in the deep band for all 1,800 samples. All centers remained over two world units from the closest bench center. Canvas performance measured in Node does not establish a device frame rate. Live movement, edited park props, hardware and full game camera remain untested in this review.
+
+### 2.18.683 · Dog Beach ground contact
+
+The flat terrier shadow intersected the raised sand on the uphill turn. All three land dogs now follow the slope across each shadow and ease between grass and sand. The build checks centers and edges against the park and pond geometry. A separate pass over 600 frames found no intersections in 232,200 samples. Six projected low views showed the complete oval through the turn. A bounding dog can have only one paw over its shadow at low angles. The swimmer retains a horizontal wake.
+
+Walking tests covered pond edges, the pool spray side, the shoreline, sprinklers and rotated drying puddles. Steps use small blue rings. Landings use a wider ring with more drops. Only puddle landings advance Puddle Jumper. The dogs and arcades use local artwork separate from the character editor. One Eye’s near sleeve was also checked in the Mac app during Talk at ¾ L in 2.18.682. The native park camera and physical iOS hardware still need a playthrough.

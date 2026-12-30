@@ -786,37 +786,169 @@ globalThis.LEND=(()=>{
   cam.position.copy(eye);cam.lookAt(x-dx*follow*.64,y+.86+.21*Math.sin(Math.PI*follow),z-dz*follow*.64)
   cam.position.lerp(old,1-amt);cam.quaternion.slerp(q,1-amt)
  }
- // Reuse the neighborhood dog's ink drawing. Submerge its paws while paddling.
- const swimDog=MH.card(sticker('dog'),.93,.74,126,22,{px:320})
- const shoreDog=MH.card(sticker('dog'),.88,.68,121,23,{px:320})
- const dogShade=MH.decal((g,w,h)=>{
-  g.fillStyle='#624c3880';g.beginPath();g.ellipse(w/2,h/2,w*.46,h*.46,0,0,TAU);g.fill()
- },.82,.36,121,23,0,{lift:.047})
- const wake=MH.decal((g,w,h)=>{
-  g.strokeStyle='#f9efd2';g.lineWidth=3
-  for(const r of [.31,.46]){
-   g.beginPath();g.ellipse(w/2,h/2,w*r,h*r,0,.24,2.9);g.stroke()
-   g.beginPath();g.ellipse(w/2,h/2,w*r,h*r,0,3.6,5.96);g.stroke()
+ // Dog Beach. Only the dogs by the pond own these drawings. Mission
+ // stickers, the lost dog and the leashed dog keep their own art.
+ const beachDogs=[]
+ function makeBeachDogs(){
+  for(const [kind,width] of [['retriever',1.21],['beagle',1.11],['corgi',1.02],['terrier',1.05]]){
+   const swim=kind==='retriever'
+   const dog=MH.card(()=>{},width,width*.8,dogPond.x,dogPond.z,{px:264})
+   dog.name='Dog Beach · '+kind
+   const mark=MH.decal((g,w,h)=>{
+    if(swim){
+     g.strokeStyle='#fff6d8';g.lineWidth=2.8;g.lineCap='round'
+     for(const r of [.31,.46])for(const a of [.23,3.53]){
+      g.beginPath();g.ellipse(w/2,h/2,w*r,h*r,0,a,a+2.42);g.stroke()
+     }
+    }else{
+     g.fillStyle='#4d392d69';g.beginPath();g.ellipse(w/2,h/2,w*.46,h*.46,0,0,TAU);g.fill()
+    }
+   },swim?1.55:width*.78,swim?.81:.39,dogPond.x,dogPond.z)
+   mark.name=dog.name+(swim?' wake':' shadow')
+   beachDogs.push({kind,dog,mark,paint:-1,attention:0,face:1})
   }
- },1.65,.89,126,22,0,{lift:.055})
- function pondDogs(){
+ }
+ function drawBeachDog(g,kind,t,stride,pace,attention){
+  const swim=kind==='retriever',sniff=kind==='beagle',fox=kind==='corgi',spot=kind==='terrier'
+  const {sin,cos,max}=Math,ink='#282119',cream='#fff7e6'
+  const coat=swim?'#edb653':sniff?'#d48b4d':fox?'#e99949':cream
+  const ear=swim?'#c57e36':sniff?'#8a482c':spot?'#393433':coat
+  const line=(d,fill,width=3.7)=>{
+   const p=new Path2D(d)
+   if(fill){g.fillStyle=fill;g.fill(p)}
+   if(width){g.lineWidth=width;g.stroke(p)}
+  }
+  const oval=(x,y,rx,ry,fill=ink,width=0)=>{
+   g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fillStyle=fill;g.fill()
+   if(width){g.lineWidth=width;g.stroke()}
+  }
+  g.save();g.clearRect(0,0,g.canvas.width,g.canvas.height)
+  g.scale(g.canvas.width/160,g.canvas.height/128)
+  g.lineCap=g.lineJoin='round';g.strokeStyle=ink
+  const wag=sin(t*(fox?10:swim?4:6)),lift=spot?max(0,sin(stride))*pace:0
+  const bow=fox?attention*(.52+.48*sin(t*4)):0
+  const nose=sniff?(.48+.48*sin(t*2.4))*(1-attention):0
+  const hip=(fox?90:spot?76:81)-lift*9-4*bow
+  const chest=hip+17*bow+10*nose+1.6*sin(t*3)+pace*2*cos(stride)
+  // Diagonal pairs in a trot, forepaws reaching together in the bound.
+  function paw(x,y,front,far){
+   const phase=stride+(far?.92:0)+(front?0:Math.PI)
+   const swing=spot?phase:stride+(far!==front?Math.PI:0)
+   const toe=x+sin(swing)*pace*(spot?16:7)+(front?20:-3)*bow
+   const ground=119-(far?4:0)-max(0,cos(swing))*pace*8-lift*10
+   const leg='M'+x+' '+y+' Q'+(toe+(front?-3:5))+' '+(ground-9)+' '+toe+' '+ground+' l5 0'
+   line(leg,null,15);g.strokeStyle=far?'#d7c4a6':cream;line(leg,null,8);g.strokeStyle=ink
+   if(!far)oval(x,y-4,6.2,4.4,front?cream:coat)
+  }
+  if(!swim){paw(57,hip+4,false,true);paw(102,chest+2,true,true)}
+  // Tail motion pivots at the rump. Both tips stay attached at full wag.
+  g.save();g.translate(46,hip);g.rotate(.26*wag+.12*attention)
+  line(fox?'M2 9Q-30 9 -28 -22Q-15 -9 5 -9Z':'M0 8Q-27 3 -30 -24Q-29 -31 -23 -27Q-17 -11 4 -8Z',coat)
+  if(!swim)line(fox?'M-25 -16Q-22 -7 -19 -6L-13 -9Q-19 -11 -25 -16':'M-27 -24Q-24 -16 -23 -15L-18 -16L-24 -26Z',cream,0)
+  g.restore()
+  g.save();g.translate(44,hip);g.rotate(Math.atan2(chest-hip,52))
+  line('M-5 10C-13 -9 -1 -18 20 -16Q43 -14 49 -30L70 -17Q74 19 52 20C26 17 4 26 -5 10Z',coat)
+  if(sniff)line('M3 -11Q13 -18 42 -17Q35 3 17 2Q1 0 3 -11',ink,0)
+  if(spot){oval(10,-2,9,10,ear);oval(28,-7,4,4,ear)}
+  if(!swim)line('M41 -13Q50 -2 48 16Q63 22 68 -8Z',cream,0)
+  // Keep the collar on the neck when the beagle lowers its nose.
+  line('M40 -20Q51 -9 71 -17L69 -7Q51 0 37 -12Z',swim?'#327e76':spot?'#529ab2':'#dc644d',3.2)
+  oval(60,-5,4.8,5,'#ffd75d',2.7)
+  g.restore()
+  if(!swim){paw(47,hip+9,false,false);paw(92,chest+6,true,false)}
+  g.save();g.translate(105,chest-30+26*nose-4*attention)
+  g.rotate((sniff?.32*nose:0)+.075*sin(t*3)+.09*pace*sin(stride-.65)-.16*attention)
+  if(spot)line('M3 -18Q12 -34 29 -24L20 -9Z',ear)
+  else if(fox)line('M3 -18Q15 -39 23 -41Q29 -26 19 -8Z',ear)
+  else oval(15,-9,11,17,ear,3.3)
+  line('M-26 -6C-21 -34 12 -33 23 -11Q25 -6 33 -5C48 -4 39 16 22 18Q-24 26 -26 -6Z',coat)
+  if(fox||sniff)line('M-16 4Q1 6 5 -17Q10 -4 20 0Q28 -2 36 -2Q43 8 25 15Q-5 22 -16 4Z',cream,0)
+  if(spot)oval(-2,-6,10,11,ear)
+  const blink=(t+(fox?1:spot?2:0))%4.4<.13
+  oval(-1,-6,3,blink?1:4,spot?cream:ink);oval(17,-7,2.65,blink?1:3.7)
+  oval(33,-3,6.5,4.8);oval(31,-4,1.6,1,cream)
+  if(swim){
+   line('M6 8Q13 16 24 8',null,2.7)
+   oval(24,15,10.7,10.7,'#c3d855',3.2)
+   line('M17 9Q25 11 23 24',null,1.6)
+  }else if(sniff||bow>.57){
+   line('M8 9Q15 14 23 8',null,2.5)
+   oval(23,4,1,1);oval(27,6,1,1)
+  }else{
+   line('M4 7Q14 11 24 6Q14 23 4 7Z',ink,2)
+   line('M10 11Q10 24 16 22Q21 22 18 10Z','#ed907c',2.3)
+  }
+  g.translate(-17,-17);g.rotate(.14*sin(stride-1)*pace+.07*wag)
+  if(spot){
+   line('M10 3Q-10 -16 -23 0L-13 16L-4 6',ear)
+   line('M-5 7L-9 1',null,2.5)
+  }else if(fox){
+   line('M9 0Q-5 -22 -15 -20Q-21 -4 -9 13',ear)
+   line('M-9 6L-13 -12Q-7 -10 2 1Z','#ecb598',0)
+  }else line('M6 2Q-6 -6 -15 8C-38 47 -1 51 4 26Q8 15 6 2Z',ear)
+  g.restore();g.restore()
+ }
+ function pondDogs(dt){
   const near=!INTERIOR.on&&Math.hypot(P.x-dogPond.x,P.z-dogPond.z)<48
-  swimDog.visible=shoreDog.visible=dogShade.visible=wake.visible=near
-  if(!near)return
-  const t=clock*.56,x=127+Math.sin(t)*2.15,z=21.4+.85*Math.cos(t)
-  swimDog.position.set(x,dogPond.level-.19+.037*Math.sin(7*t),z)
-  swimDog.scale.x=Math.cos(t)>0?1:-1
-  wake.position.set(x,dogPond.level+.105,z)
-  wake.scale.setScalar(1+.09*Math.sin(t*7))
-  shoreDog.position.y=surfaceY(121,23)+.02+.012*Math.abs(Math.sin(t*6))
-  shoreDog.scale.x=Math.sin(t*.63)>.68?-1:1
+  if(near&&!beachDogs.length)makeBeachDogs()
+  for(const d of beachDogs){
+   const {dog,mark,kind}=d
+   dog.visible=mark.visible=near
+   if(!near)continue
+   // Keep the path between the benches completely open. Each dog moves
+   // relative to the pond, with its own rhythm and length of stride.
+   const swim=kind==='retriever',nose=kind==='beagle',run=kind==='terrier'
+   const t=clock*(swim?.55:nose?.76:run?1.32:1)
+   let x=dogPond.x,z=dogPond.z,dx=0,dz=0,pace=0,stride=0
+   if(swim){
+    x+=-1.5+2.2*Math.cos(t);z+=1.4*Math.sin(t)
+    dx=-2.2*Math.sin(t);dz=1.4*Math.cos(t)
+   }else if(nose){
+    x+=-8.78+.46*Math.sin(t);z+=-2.24+.24*Math.cos(t)
+    dx=.46*Math.cos(t);dz=-.24*Math.sin(t)
+    pace=Math.hypot(dx,dz);stride=clock*10
+   }else if(run){
+    x+=-9.55+.49*Math.sin(t);z+=5.12+1.92*Math.cos(t)
+    dx=.49*Math.cos(t);dz=-1.92*Math.sin(t)
+    pace=Math.min(1,Math.hypot(dx,dz)*.7);stride=clock*16
+   }else{x-=10.5;z+=1.74;dx=P.x-x;dz=P.z-z}
+   const dist=Math.hypot(P.x-x,P.z-z)
+   const alert=!swim&&!run?smooth((3-dist)/1.8):0
+   d.attention=mix(d.attention,alert,1-Math.exp(-6*dt))
+   if(nose){dx=mix(dx,P.x-x,d.attention);dz=mix(dz,P.z-z,d.attention)}
+   const vx=cam.position.x-x,vz=cam.position.z-z
+   const right=(dx*vz-dz*vx)/Math.max(.01,Math.hypot(vx,vz))
+   if(Math.abs(right)>.16)d.face=Math.sign(right)
+   dog.scale.x=d.face
+   // The beach's outer strip sits above the surrounding park grass.
+   const u=(x-dogPond.x)/8,v=(z-dogPond.z)/5.8,a=Math.atan2(v,u)
+   const edge=dogPond.bank(a)*dogPond.radius(a)-Math.hypot(u,v)
+   const shelf=smooth(1+edge/.065)
+   const y=swim?dogPond.level-.22:surfaceY(x,z)+.034*shelf
+   dog.position.set(x,y+(swim?.033*Math.cos(t*10):0),z)
+   dog.rotation.y=Math.atan2(vx,vz)
+   if(swim){
+    mark.position.set(x,dogPond.level+.105,z)
+    mark.scale.setScalar(1+.08*Math.sin(t*10))
+   }else{
+    // Follow the slope across the footprint and clear the raised sand
+    // triangles as the terrier crosses the grass seam.
+    mark.rotation.z=Math.atan((H(x+.36,z)-H(x-.36,z))/.72)
+    mark.rotation.x=Math.atan((H(x,z-.18)-H(x,z+.18))/.36)
+    mark.position.set(x,Math.max(y+.012,H(x,z)+.075+.037*shelf),z)
+   }
+   if(clock-d.paint<(dist<12?.066:.15))continue
+   d.paint=clock
+   drawBeachDog(dog.userData.canvas.getContext('2d'),kind,clock,stride,pace,d.attention)
+   dog.material.map.needsUpdate=true
+  }
  }
  function tick(dt){
   if(test?.inside&&!INTERIOR.busy&&!INTERIOR.on){
    test.inside=false;test.pos=[P.x,P.z];test.yaw=P.yaw
    requested=jo;missionStart(id)
   }
-  clock+=dt;pondDogs();season.update();season.visitFrame(dt)
+  clock+=dt;pondDogs(dt);season.update();season.visitFrame(dt)
   if(feedback>0&&(feedback-=dt)<=0)hush()
   if(departing){
    if(INTERIOR.on||(clock>departing.until&&!streetInView(departing.x,departing.z)))departing=null

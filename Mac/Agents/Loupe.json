@@ -1,13 +1,13 @@
 {
-  "build": "2.18.679",
-  "date": "2026-12-30T09:41:22-05:00",
-  "finding": "Checked 16,766 shoulders on 42 saved rigs in offscreen renders. Against .679, the revised source cleared all 2,298 diagonal flags. No sample showed more than half a square design pixel of bright upper arm. All 5,760 additional Wave samples passed and 1,456 fitting checks passed.",
-  "next": "Verify the packaged app at game scale. Watch Duck, One Eye and Alien turn and wave. Check the 25 remaining small dark armpit marks in front, back and profile views. Review did not cover live device play.",
+  "build": "2.18.681",
+  "date": "2026-12-30T10:09:37-05:00",
+  "finding": "The installed .681 Mac-Man auto-turned. In the revised source, 72 isolated cabinet checks passed per game for Mac-Man and Other Side. Retests cleared the extra hop and unwanted restart in 42 diagonal releases. Edge signals matched 95,256 forecasts.",
+  "next": "On a phone and tablet, hold Mac at a corner and steer out. Release Other Side diagonals at landing and game over. Verify the packaged sleeve art separately.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "FEEDBACK_LOG.md": "489f0cc41e39abe716dcf8d8d58cf19f90b67abc6ddb3ba60acb34b9ed48191f",
-    "QA_CHECKLIST.md": "6eb2ad18741bea5adb7b2dff3fdbd33342e1989120a4d68d8051840420d81850",
+    "FEEDBACK_LOG.md": "c22819f9f8d203e14eb7c4c7e26c4b456b69ac3fa8983cca12360faec8fcbfd7",
+    "QA_CHECKLIST.md": "37608dd66919d446b09484fb427f81b97cd0171942d1ee5061d43d395a53ffb4",
     "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
     "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
     "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
@@ -17,7 +17,7 @@
   "watch": {
     "Laces/Mac/runtime.js": "6ba9c3fcd1ec9dd9b07891ad47a0cc04a69cfec3438e0bdb45277d4d066cd8a4",
     "Laces/Mac/editor.js": "744ddfad15207cbdba0e1dac8eca7b66cae8c161f96610dec76a05fed322079c",
-    "Laces/Character Parts.html": "5ddbb7b3bf44a79d653f95a9804445b8fcc3bda83e6c1d1492b5b0d12bcf2c38",
+    "Laces/Character Parts.html": "cb20bd6ae09a514cd47ae77aadfe3ba91bcef2b4f67c7841732cb86c0d8c2d4a",
     "Laces/Mac/build.sh": "f0468040adc928d9b4a3e82bf523751d779bbace7493b8449d1132deb3ffce64"
   }
 }

@@ -1440,8 +1440,18 @@ console.log('Separate head details followed saved poses and preserved private ar
      assert(axis.f>0&&Math.abs(axis.e/axis.f)<(quarter?3/27:1e-6),label+' cuff angle')
      if(quarter)assert.equal(cuff.dir,dir,label+' quarter turn')
      assert(Math.hypot(m.a,m.b)>.78*Math.hypot(m.c,m.d),label+' flattened seam')
-     if(name==='Alien')assert.equal(lines[1][4],'#457973')
-     if(name==='Astronaut')assert.equal(lines[1][4],'#d3583e')
+     const near=quarter&&cuff.side===([1,5].includes(dir)?-1:1)
+     const open=near&&name!=='Fish Head'
+     assert.equal(lines.length,open?3:2,label+' near and far cuts')
+     assert(lines[0][1].endsWith('Z'),label+' always cover the shoulder')
+     if(open){
+      assert.equal(lines[0][2],0,label+' no inner cap line')
+      assert.equal(lines[1][3],'none')
+      assert(!lines[1][1].endsWith('Z'))
+      assert.equal(Math.sign(m.a*m.d-m.b*m.c),cuff.side,label+' mirrored open edge')
+     }else assert(lines[0][2]>0,label+' closed cap')
+     if(name==='Alien')assert.equal(lines.at(-1)[4],'#457973')
+     if(name==='Astronaut')assert.equal(lines.at(-1)[4],'#d3583e')
     }
    }
   }

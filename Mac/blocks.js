@@ -224,14 +224,20 @@ function carouselPierMap(rect,p){
 }
 // Four rowhouse bays, from the 1st Street sidewalk through to 2nd.
 const cityPool={x:-64.55,z:70.125,half:2*(106.9-blockCut-37.9)/12,depth:18.475,
- level:3.44,lift:.105,front:16.65,gate:1.3,waterX:5.4,waterZ:11.65,offset:-1.35}
+ level:3.44,lift:.105,waterDrop:.066,front:16.65,gate:1.3,waterX:5.4,waterZ:11.65,offset:-1.35}
+function poolInset(x,z){
+ return Math.min(cityPool.waterX-Math.abs(x-cityPool.x),cityPool.waterZ-Math.abs(z-cityPool.z-cityPool.offset))
+}
 function poolParcel(o){
  return Math.abs(o.x-cityPool.x)<cityPool.half&&Math.abs(o.z-cityPool.z)<cityPool.depth-1.2
 }
 function poolBarriers(){
  const {x,z,half,front,gate,waterX,waterZ,offset}=cityPool
- const boxes=[{x,z:z+offset,hx:waterX,hz:waterZ}]
+ // The buoys divide the lap lanes from the shallow spray area.
+ const boxes=[{x:x-waterX/2,z:z+offset,hx:waterX/2,hz:waterZ}]
  for(const side of [-1,1]){
+  boxes.push({x:x+2.6,z:z+offset+side*6,hx:.6,hz:.6},
+   {x:x+waterX,z:z+offset+side*7.5,hx:.29,hz:.31})
   boxes.push({x:x+side*(8.4+gate)/2,z:z+front-1.25,hx:(8.4-gate)/2,hz:1.25},
    {x:x+side*(half-.14),z:z-.8,hx:.06,hz:17},
    {x:x+side*(half+1.48)/2,z:z-17.8,hx:(half-1.72)/2,hz:.06})
@@ -243,6 +249,7 @@ function cityPoolMap(rect){
  rect(x-half,z-depth,2*half,2*depth,'#ebd9b4')
  rect(x-w-.46,z+offset-d-.46,2*w+.92,2*d+.92,'#f8bc52',.7)
  rect(x-w,z+offset-d,2*w,2*d,'#5ac8df',.45)
+ rect(x,z+offset-d,w,2*d,'#8adfcf')
  for(let i=0;i<4;i++)rect(x-w+.62+1.34*i,z+offset-d+1,.28,2*d-2,'#247a99')
  for(const s of [-1,1]){
   rect(x+2.6,z+offset+s*6-.5,1,1,'#fff9dc',.5)

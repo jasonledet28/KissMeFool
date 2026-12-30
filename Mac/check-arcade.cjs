@@ -17,6 +17,7 @@ function canvas(){
  const c={text:[],getContext:()=>g}
  const g=new Proxy({
   fillRect(x,y,w,h){if(!x&&!y&&w===c.width&&h===c.height)c.text=[]},
+  translate(x,y){c.lastTranslation=[x,y]},
   fillText(t){c.text.push(t)},
   moveTo(x,y){this.pivot=x===85&&y===493},lineTo(x,y){if(this.pivot)c.tip=y}
  },{get:(o,k)=>o[k]??noop})
@@ -118,6 +119,16 @@ function cabinet(i,c){
  assert.equal(records.get(cabinetKey(i)),score)
  key('Enter');frames(1)
  assert(!c.text.includes('GAME OVER')&&c.text.some(t=>/^SCORE\s+0$/.test(t)))
+ if(i===1){
+  key('ArrowUp');frames(2);key('ArrowRight');frames(11)
+  events.keyup({key:'ArrowRight'});events.keyup({key:'ArrowUp'});frames(8)
+  assert.deepEqual(c.lastTranslation,[182,164],'Releasing a diagonal must not order another step')
+  key('ArrowRight');key('ArrowUp')
+  for(let n=0;n<200&&!c.text.includes('GAME OVER');n++)frames(1)
+  assert(c.text.includes('GAME OVER'),'Crossing off center can still hit traffic')
+  events.keyup({key:'ArrowRight'});events.keyup({key:'ArrowUp'});frames(4)
+  assert(c.text.includes('GAME OVER'),'Releasing a chord must not start a replay')
+ }
 }
 function revisit(i,c){
  const best=records.get(cabinetKey(i))
@@ -128,6 +139,9 @@ function revisit(i,c){
   assert(c.text.includes('POWER SHOES!  +5')&&c.text.includes('SCORE  8'),'Power shoes')
   frames(16)
   assert(c.text.includes('TAGGED!  +15')&&c.text.includes('SCORE  25'),'Turn the chase around')
+  frames(36);assert(c.text.includes('SCORE  26'),'Wait for a direction at the wall')
+  key('ArrowUp');frames(24)
+  assert(c.text.includes('SCORE  28'),'Resume with a keyboard turn')
  }else if(i===1){
   assert(c.text.includes('GO'))
   for(let step=0;step<6;step++){tap();frames(12)}
@@ -140,7 +154,7 @@ function revisit(i,c){
   assert(c.text.includes('+2')&&c.text.includes('SCORE  3'),'Airborne pickup')
  }
  assert(!c.text.includes('GAME OVER'))
- return Math.max(best,[25,11,3][i])
+ return Math.max(best,[28,11,3][i])
 }
 function pinball(i,c){
  for(let b=0;b<3;b++){
@@ -242,6 +256,24 @@ for(const [width,height] of [[568,320],[1024,768]])for(const m of room.machines)
   events.pointerdown(e)
   events.pointermove({...e,clientX:e.clientX+34})
   assert(stick.rotation.z<0,m.name+' stick failed to move')
+  if(m.name==='OTHER SIDE'){
+   const c=screen.map.image
+   frames(12)
+   assert.deepEqual(c.lastTranslation,[182,189],'Stick moves right on the pavement')
+   events.pointermove({...e,clientX:e.clientX-34,clientY:e.clientY-34})
+   frames(12)
+   assert.deepEqual(c.lastTranslation,[160,164],'Diagonal hop up and left')
+   events.pointermove({...e,clientY:e.clientY+34})
+   frames(12);events.pointermove(e);frames(15)
+   assert.deepEqual(c.lastTranslation,[160,189],'Back to the curb, then neutral')
+   assert(c.text.includes('SCORE  1'),'Retreating cannot earn extra points')
+  }
+  if(m.name==='MAC-MAN'){
+   frames(108)
+   assert(screen.map.image.text.includes('SCORE  26'),'Holding straight must stop Mac at the wall')
+   events.pointermove({...e,clientY:e.clientY-34});frames(24)
+   assert(screen.map.image.text.includes('SCORE  28'),'Resume by steering up on the same stick')
+  }
   if(claw){const x=claw.carriage.position.x;frames(6);assert(claw.carriage.position.x>x)}
  }
  for(const button of buttons){

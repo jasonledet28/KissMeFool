@@ -1,4 +1,4 @@
-// The joystick steers Mac. One button operates every cabinet. In the room, attract mode draws the same art on the
+// The joystick steers Mac and the crossing neighbors. One button operates every cabinet. In the room, attract mode draws the same art on the
 // same screen without advancing a player's round or writing a high score.
 globalThis.cabinetGame=(index,canvas)=>{
  let g=canvas.getContext('2d')
@@ -188,7 +188,8 @@ globalThis.cabinetGame=(index,canvas)=>{
      if(a===player){
       const open=links[a.cell]
       if(open.includes(turn)){a.dir=turn;turn=-1}
-      else if(!open.includes(a.dir))a.dir=open.find(d=>d!==(a.dir+2)%4)
+      // Wait at the wall facing forward so Reverse still retraces this lane.
+      else if(!open.includes(a.dir))return
      }else a.dir=pursue(a)
      a.to=a.cell+delta[a.dir]
     }
@@ -309,8 +310,9 @@ globalThis.cabinetGame=(index,canvas)=>{
   pedestrians[n%pedestrians.length](x,y-size, size)
  }
  function cross(){
-  let row=0,wave=0,hop=0,waiting=0,queued=false,traffic=0
-  let perfect=true
+  let row=0,column=0,furthest=0,wave=0,hop=0,waiting=0,traffic=0
+  let dx=0,dy=0,queued=null,held=null,repeat=0
+  let perfect=true,green=true
   const streets=[
    ['#525c6d','#d3b69a','#79b784'],['#47445e','#e2a67e','#d5724e'],['#343952','#b5a8b8','#509b9a']
   ]
@@ -319,35 +321,47 @@ globalThis.cabinetGame=(index,canvas)=>{
   const demoPeriod=4.4,hopTime=.17,pace=()=>1+min(.6,wave*.09)
   const carRadius=26,laneRadius=12,laneSpacing=25
   const laneY=i=>189-laneSpacing*i
-  function cars(t,visit,attract=false){
+  const laneX=i=>160+i*22
+  function cars(t,visit,attract=false,margin=27){
    for(const [i,[v,start,gap,c]] of lanes.entries()){
     // In attract mode each car completes whole laps and leaves a gap for
     // the demonstration hop. Real play uses independent speeds and offsets.
     const laps=Math.sign(v)*(abs(v)>70?2:1)
     const offset=attract?160+gap*(.5+laps*(t-.46-i*.56)/demoPeriod):start+t*v
     const pos=(offset%gap+gap)%gap
-    for(let x=pos-gap;x<347;x+=gap)if(x>-27)visit(x,laneY(i+1),c,Math.sign(v),i)
+    for(let x=pos-gap;x<320+margin;x+=gap)if(x>-margin)visit(x,laneY(i+1),c,Math.sign(v),i)
    }
   }
-  // Predict the car positions during the part of a hop spent in each lane.
-  // The light is advice only. A tap always moves the shoes.
-  function clearHop(){
+  // Compare car and walker positions only while they share a lane.
+  // The signal shows the forward hop from the current column.
+  function clearHop(across=0,forward=1){
    let clear=true
    cars(traffic,(x,y,c,dir,i)=>{
     const lane=i+1
-    if(lane!==row&&lane!==row+1)return
+    if(lane!==row&&lane!==row+forward)return
     const speed=lanes[i][0]*pace()
-    // Leave 300ms after landing to plan the next move.
     const exit=hopTime*laneRadius/laneSpacing
-    const a=x+speed*(lane===row?0:hopTime-exit)
-    const b=x+speed*(lane===row?exit:hopTime+.3)
-    if(min(a,b)<160+carRadius&&max(a,b)>160-carRadius)clear=false
-   })
+    const distance=t=>x+speed*t-laneX(column+across*min(1,t/hopTime))
+    const a=distance(lane===row?0:hopTime-exit)
+    const b=distance(lane===row+forward?hopTime:exit)
+    // Leave 300ms after landing to plan the next move.
+    const coda=lane===row+forward?distance(hopTime+.3):b
+    if(min(a,b,coda)<carRadius&&max(a,b,coda)>-carRadius)clear=false
+   },false,carRadius+96*pace()*(hopTime+.3))
    return clear
   }
-  function beginHop(){
-   if(!clearHop())perfect=false
+  function beginHop(x,y){
+   if(abs(column+x)>5)x=0
+   if(row+y<0)y=0
+   if(!x&&!y)return
+   dx=x;dy=y
+   green=clearHop(dx,dy)
    hop=hopTime
+  }
+  function move(x,y){
+   if(waiting>0)return
+   if(hop>0)queued=[x,y]
+   else beginHop(x,y)
   }
   function auto(x,y,c,dir,i){
    g.save();g.translate(x,y);g.scale(dir,1)
@@ -393,7 +407,7 @@ globalThis.cabinetGame=(index,canvas)=>{
     if(!attract&&phase!=='play')continue
     for(let x=12;x<320;x+=38)rect(x,y,2,34,'#917d65')
     rect(0,j?177:50,320,4,cream)
-    for(const x of [32,288])tree(x,y+19,leaf)
+    for(const x of [19,301])tree(x,y+19,leaf)
     rect(134,j?177:50,52,4,gold)
     for(let x=140;x<185;x+=8)dot(x,j?185:46,1.5,'#947758')
    }
@@ -404,7 +418,12 @@ globalThis.cabinetGame=(index,canvas)=>{
    for(const x of [212,240])rect(x,38,4,9,ink)
    plate(208,31,40,12,3,ink)
    for(const y of [33,38])rect(210,y,36,3,'#cd754c')
-   for(let i=1;i<=3;i++)walker(wave+i,147-i*25,193,1.5,0)
+   // Leave a space in the waiting line when the player steps back.
+   for(let i=1;i<=3;i++){
+    const slot=-1-i
+    const yieldSlot=!attract&&column<=slot
+    walker(wave+i,laneX(slot+(yieldSlot?1:0)),193,1.5,0)
+   }
    plate(208,184,26,13,3,ink)
    for(let x=212;x<232;x+=5)rect(x,186,2,9,navy)
    for(let i=0;i<5;i++){
@@ -417,17 +436,18 @@ globalThis.cabinetGame=(index,canvas)=>{
    // Mark the next landing in the scene. The arrow and stop bar also work
    // without color, and traffic passes in front of the paint.
    if(!attract&&waiting<=0&&!hop&&phase==='play'){
-    const go=clearHop(),y=laneY(row+1)
-    plate(136,y-10,48,20,4,go?mint:'#f89a81')
-    if(go)line([[153,y+3],[160,y-3],[167,y+3]],3)
-    else line([[151,y],[169,y]],4)
+    const go=clearHop(),x=laneX(column),y=laneY(row+1)
+    plate(x-17,y-10,34,20,4,go?mint:'#f89a81')
+    if(go)line([[x-7,y+3],[x,y-3],[x+7,y+3]],3)
+    else line([[x-9,y],[x+9,y]],4)
    }
    cars(attract?t:traffic,auto,attract)
    const cycle=min(6,max(0,(t%demoPeriod-.33)/.56))
    const step=attract?Math.floor(cycle):row
    const advance=attract?min(1,(cycle-step)*.56/hopTime):hop>0?1-hop/hopTime:0
-   const y=laneY(step+advance)
-   g.save();g.translate(160,y)
+   const x=attract?160:laneX(column+dx*advance)
+   const y=laneY(step+(attract?1:dy)*advance)
+   g.save();g.translate(x,y)
    const rise=sin(PI*advance)
    line([[-10,6],[10,6]],6,'#1f263955')
 
@@ -438,180 +458,312 @@ globalThis.cabinetGame=(index,canvas)=>{
     plate(78,93,164,bonus?62:35,12,night)
     text('ACROSS!  +5',160,111,22,gold)
     if(bonus)text('ALL GREEN!  +3',160,138,15,mint)
-    sparks(160,39,65,1-waiting/.72)
+    sparks(x,39,65,1-waiting/.72)
    }
   }
   return {
-   icon(t){walker(0,0,0,3,t)},goal:'Hop on green to cross the block!',
+   icon(t){walker(0,0,0,3,t)},goal:'Dodge traffic. Reach the far curb!',
    get hint(){
-    const move=touch?'UP OR BUTTON TO HOP':'TAP TO HOP'
-    return move+' • '+(wave&&perfect&&phase==='play'?'ALL GREEN +3':'DODGE TRAFFIC')
+    const control=touch?'STICK':'ARROWS'
+    return control+' TO MOVE • '+(wave&&perfect&&phase==='play'?'ALL GREEN +3':action+' FORWARD')
    },
    hud(){
     if(waiting>0||hop>0)return
     const go=clearHop()
     rect(134,2,52,16,go?mint:red);text(go?'GO':'WAIT',160,11,13,ink)
    },
-   tap(){
-    if(waiting>0)return
-    if(hop>0)queued=true
-    else beginHop()
+   tap(){move(0,1)},
+   direction(dir){
+    move(dir==='left'?-1:dir==='right'?1:0,dir==='down'?-1:dir==='up'?1:0)
+   },
+   steer(x,y,releasing){
+    const previous=held
+    held=x||y?[x,y]:null
+    if(releasing||!held||waiting>0)return
+    // Merge the two keys of a diagonal at takeoff. Releasing one key
+    // changes the next repeat without ordering an extra step.
+    if(previous&&hop>hopTime-.05&&x&&y&&(!dx||!dy)){
+     const remaining=hop
+     beginHop(x,y);hop=remaining
+    }else if(!previous||x*previous[0]+y*previous[1]<=0)move(x,y)
    },
    step(dt){
     traffic+=dt*pace()
     if(waiting>0){
      waiting-=dt
-     if(waiting<=0){row=0;wave++;perfect=true}
+     if(waiting<=0){row=column=furthest=0;wave++;perfect=true}
      return
     }
     if(hop>0){
      hop=max(0,hop-dt)
      if(!hop){
-      row++;score++
+      row+=dy;column+=dx
+      if(!green)perfect=false
+      if(row>furthest){furthest=row;score++}
       if(row===6){
        score+=wave>0&&perfect?8:5
-       waiting=.72;queued=false;return
+       waiting=.72;queued=held=null;return
       }
-      if(queued){beginHop();queued=false}
+      repeat=.065
+      if(queued){beginHop(...queued);queued=null}
      }
+    }else if(held&&(repeat-=dt)<=0){
+     beginHop(...held)
     }
-    const y=laneY(row+(hop>0?1-hop/hopTime:0))
+    const progress=hop>0?1-hop/hopTime:0
+    const px=laneX(column+dx*progress),py=laneY(row+dy*progress)
     cars(traffic,(x,cy)=>{
-     if(abs(x-160)<carRadius&&abs(cy-y)<laneRadius)end()
+     if(abs(x-px)<carRadius&&abs(cy-py)<laneRadius)end()
     })
    },draw
   }
  }
  // Tony threads an endless Brooklyn block of bags and lidded trash cans.
- const tony=sprite([
-  '...........kkkkkk...',
-  '..........krrwwrrk..',
-  '.........krrrrrrrrk.',
-  '........kkkkkkkkkkk.',
-  '..........kbbwwbk...',
-  '..........kbwkkwkk..',
-  '..........ksbwbkyyk.',
-  '.........kamsbbkokk.',
-  '.........kmmaaakk...',
-  'kk....kkkwwmmmwk....',
-  'kvkkkknnwwwwwwwk....',
-  '.knnnnvnwwwwwwwk....',
-  '..kkkkvnwwwwwwk.....',
-  '......knnwwwck......',
-  '.......kkkkkk.......'
+ // Pose the head, wing, feet and deck separately on the cabinet's pixel grid.
+ const cap=sprite([
+  '....rrrrrr....',
+  '...rroorrrr...',
+  '..rrrorrrrrr..',
+  '..drrrrrrwwr..',
+  'dddrrdddrrrr..',
+  '....sbbbbbb...',
+  '...sbbbbbwwb..',
+  '...sbbbbbkkb..',
+  '...ssbbbbkwcy.',
+  '...nssbbbbbocc',
+  '...mabbbbbooo.',
+  '..vmmaaass....',
+  '..nvmmmmm.....'
+ ])
+ const breast=sprite([
+  '.........mmm...',
+  '.......vmmmmaa.',
+  '.....vvnvvvmaaw',
+  '...bbvnnvvaawww',
+  '..bssnnbaawwwww',
+  '.bsnnsbbwwwwwww',
+  'ssnvssbwwwwwwwc',
+  '.snnsbwwwwwwwc.',
+  '...nsbbwwwwwc..',
+  '.....sbbbwwc...',
+  '.......sss.....'
  ])
  const wing=sprite([
-  '...kkkk..','..kvvvnk.','kkvvvnnnk','knnnvnnnk','.kknnknk.',
-  '...kkkk..'
+  '.......bbbb..',
+  '.....bbbwwbb.',
+  '....bsbbbbbbs',
+  '...bsnbbbvvvs',
+  '..bsnbbbvvvss',
+  '.bsnnvbvvvss.',
+  'ssnnvvnnsss..',
+  'nnnvvnnsss...'
  ])
- function pigeon(t,flip=0){
-  const air=sin(PI*flip),kick=sin(t*9)*.08+.74*air
-  // Rotate the deck around its long axis while Tony tucks his feet.
-  const angle=2*PI*flip,deck=cos(angle)
-  g.save()
-  g.translate(0,14+4*air)
-  g.rotate(-.15*sin(angle))
-  for(const x of [-11,11]){dot(x,4*deck,3,ink);dot(x,4*deck,1.8,cream)}
-  const path=[[-19,-3*deck],[-14,0],[14,0],[19,-3*deck]]
-  line(path,5+3*max(0,-deck))
-  line(path,2+3*max(0,-deck),deck<0?red:gold)
-  if(deck<-.4)for(const x of [-6,0,6])dot(x,0,1.6,cream)
-  g.restore()
-  g.save();g.translate(0,-4*air)
-  for(const x of [-6,6]){line([[x,6],[x,12],[x+3,12]],3);line([[x,7],[x,11],[x+3,11]],1.4,red)}
-  tony(0,-5,2)
-  g.save();g.rotate(kick)
-  wing(-6,1,2)
-  g.restore()
-  g.restore()
+ const raised=sprite([
+  '..bb........',
+  '.bsbb.......',
+  'bbnbsb......',
+  '.bsnsbb.....',
+  'bsbnsbbb....',
+  '.bsnbbbbb...',
+  '..snvbbbwb..',
+  '...nvvsbbb..',
+  '....nvvsbbb.',
+  '.....snvvsbs',
+  '......snvsss',
+  '........sss.'
+ ])
+ const tail=sprite(['bbss........','ssnsbbb.....','.snnnssbb...','..vssnnsbb..','..nsnnnnsbb.','...vvnnsnnss'])
+ const wheel=sprite(['.wwww.','wwccww','wcoocw','ccoocc','.cccc.'])
+ const clamp01=n=>min(1,max(0,n))
+ function pigeon(t,p=0,flip=0,land=0){
+  // Pop about the rear truck. At contact the tail is on the ground
+  // (y=21) and the nose is already up. The front foot levels the board.
+  const pop=clamp01((p-.04)/.034),level=clamp01((p-.14)/.30)
+  const pitch=.58*pop*(1-level*(2-level)),s=sin(pitch),c=cos(pitch)
+  const flight=clamp01((p-.12)/.88)
+  const lift=Math.round(74*4*flight*(1-flight))
+  const spin=sin(PI*flip),roll=cos(2*PI*flip)
+  const base=14-lift-Math.round(11*s+4*c-4)+Math.round(spin*3)
+  const deckY=x=>base+Math.round(-s*x-3*roll*max(0,(abs(x)-16)/7))
+  const deckX=x=>Math.round(x*c)
+  const bend=sin(PI*clamp01(p/.105)),tuck=sin(PI*clamp01((p-.09)/.58))
+  const dip=Math.round(6*bend+4*land),bx=Math.round(-3*bend+3*tuck)
+  const by=base-16+dip-Math.round(3*pop*(1-level)+6*spin)
+  const back=-12-9*clamp01(p/.06)*(1-level),front=7+8*tuck
+  // Draw trucks behind the maple edge. The underside appears only as
+  // the deck rolls, while the feet stay clear until Tony catches it.
+  for(const x of [-11,11]){
+   const cx=deckX(x),cy=base+Math.round(-s*x+4*c*roll)
+   rect(cx-2,min(cy,deckY(x)),4,abs(cy-deckY(x))+1,'#584177')
+   wheel(cx,cy)
+  }
+  const face=Math.round(abs(sin(2*PI*flip))*10)
+  for(let x=-deckX(23);x<=deckX(23);x++){
+   const y=deckY(x/c),top=y-Math.floor(face/2)
+   if(face)rect(x,top,1,face,roll<0?(abs(x)<6?gold:red):'#413e72')
+   rect(x,top+face,1,2,roll<0?gold:'#fa6939')
+   if(roll>0)rect(x,top+face,1,1,gold)
+   rect(x,top-1,1,1,roll<0?red:'#433456')
+  }
+  if(p>.073&&p<.20){
+   const d=Math.round(84*(p-.073))
+   rect(-23-d,19-d,4,2,cream);rect(-29-d,20,3,1,gold)
+   rect(-17,17-d,2,3,gold)
+  }
+  for(const foot of [back,front]){
+   const side=foot<0?-1:1,x=deckX(foot),y=deckY(foot)-2-Math.round(spin*(side>0?16:12))
+   const hip=bx+side*5,knee=x+Math.round(side*(3+dip)+9*pop*(1-level))
+   const mid=Math.round((by+6+y)/2)
+   // Two jointed, stepped legs with toes planted on the grip.
+   for(let row=by+5;row<y;row++){
+    const u=row<mid?hip+(knee-hip)*(row-by-5)/max(1,mid-by-5):knee+(x-knee)*(row-mid)/max(1,y-mid)
+    rect(Math.round(u)-1,row,3,1,side<0?'#d85338':'#ff8d37')
+   }
+   rect(x-2,y-1,8,2,'#d85338');rect(x-1,y-2,5,2,'#ffad36')
+  }
+  tail(bx-14,by+1-Math.round(3*bend),2)
+  breast(bx,by,2)
+  const bob=p||land?0:Math.round(sin(10*t))
+  cap(bx+8+dip,by-12+Math.round(dip*.6)+bob,2)
+  if(tuck>.42||spin>.36)raised(bx-9,by-7-Math.round(5*tuck),2)
+  else wing(bx-6,by-1-Math.round(tuck*8)+bob,2)
  }
  function skate(){
   let track=0,jump=0,last=-1,queued=false,cleared=0,bonus=0
-  let trick=0,trickClear=false,landed=0
+  let trick=0,trickClear=false,landed=0,settle=0
   const trash=[]
   function spawn(x){
    const n=++last
    trash.push({x,bin:n%3!==0,blueBin:n%3===2,token:n%2===1,scored:false})
   }
   spawn(343)
+  const smile=sprite([
+   '....ccccc....','..ccwwyyyyy..','.cwwyyyyyyyo.','.cwyyyyyyyyo.',
+   'cwyykkyykkyyo','ccyykkyykkyyo','cyyyyyyyyyyyo','yyykyyyyykyyo',
+   'yyykkyyykkyyo','.yyykkkkkyyo.','.oyyyyyyyyoo.','..ooyyyyooo..','....ooooo....'
+  ])
+  const sack=sprite([
+   '....nv..vsr....','....snvvsn.....','......yyy......',
+   '.....bsvnn.....','....vsbnvvn....','...vbssnvnnn...',
+   '..vbsnnnvnnns..','.vbsnnnvnnnnns.','.vsnnnvnnssnns.',
+   'vvsnnnnnsnnnnns','vsnnnnnsnnnnnns','snnnnsnnnnnsnns',
+   'snnnsnnnnnssnss','.sssnnnnnsssss.','..sssssssssss..'
+  ])
   function token(x,t){
-   const y=57+2*sin(t*6)
-   dot(x,y,12,ink);dot(x,y,10,gold)
-   for(const s of [-1,1])dot(x+3*s,y-3,1.6,ink)
-   line([[x-5,y+2],[x-3,y+5],[x,y+6],[x+3,y+5],[x+5,y+2]],2)
+   const y=Math.round(57+2*sin(t*6))
+   smile(x,y,2)
+   if(sin(8*t)>0){rect(x-12,y-12,7,1,cream);rect(x-9,y-15,1,7,cream)}
   }
   function drawTrash(x,bin,blueBin){
-   g.save();g.translate(x,185)
-   if(bin){
-    plate(-13,-33,26,33,3,ink);rect(-10,-31,20,28,blueBin?'#417ab2':'#699a88')
-    plate(-15,-35,30,7,2,ink);rect(-13,-33,26,3,blueBin?blue:mint)
-    rect(-5,-38,10,4,ink)
-    if(blueBin){
-     line([[-6,-10],[0,-22],[6,-10],[-6,-10]],2,cream)
-     for(const s of [-1,1])dot(s*8,-2,3,ink)
-    }else for(const x of [-6,0,6])rect(x,-25,2,19,navy)
-   }else{
-    dot(1,-12,13,ink);dot(-6,-9,9,ink)
-    line([[-4,-28],[1,-23],[6,-28]],4,ink)
-    line([[-9,-12],[-7,-16],[-3,-18]],2,'#78839a')
-    line([[-4,-23],[4,-23]],2,gold)
+   x=Math.round(x)
+   rect(x-14,181,31,3,'#b37962')
+   if(!bin){sack(x,167,2);return}
+   const [shade,base,ridge,lid]=blueBin?['#3c5090','#447cc0','#58a8d7','#91d8e3']:['#246264','#218675','#45b588','#94e6a4']
+   for(const dx of [-9,6]){
+    rect(x+dx,176,5,6,'#423555')
+    rect(x+dx+1,178,2,2,'#978da2')
    }
-   g.restore()
+   rect(x-12,148,24,29,shade);rect(x-10,151,18,24,base)
+   rect(x+4,151,4,23,ridge)
+   for(const dx of [-9,-5,0])rect(x+dx,154,2,18,ridge)
+   rect(x-6,144,12,4,base);rect(x-3,145,6,3,shade)
+   rect(x-13,147,26,3,lid);rect(x-15,149,30,4,base)
+   rect(x-14,149,25,2,ridge);rect(x-12,153,24,2,shade)
+   if(blueBin){
+    rect(x-7,157,14,13,base)
+    rect(x-3,158,6,2,cream)
+    for(const s of [-1,1]){
+     rect(x+s*4-1,160,2,3,cream);rect(x+s*5-1,163,2,3,cream)
+     rect(x+s*3-2,166,4,2,cream)
+    }
+   }
   }
   function skyline(dist){
-   rect(0,0,320,232,'#91cfd3')
-   dot(260,58,25,'#ffe39b')
-   for(let j=0;j<3;j++){
-    const x=((j*161-dist*.07)%483+483)%483-75,y=37+j*9
-    line([[x,y],[x+44,y]],5,'#fff0cf')
-    dot(x+11,y-2,6,'#fff0cf');dot(x+20,y-5,8,'#fff0cf')
+   // Band the sunset and step the light across the rooftops. Different
+   // pixel scroll rates give the blocks, river and sidewalk their depth.
+   const dusk=['#8e77bc','#ae7bb3','#db8ca6','#f79d91','#ffb17e','#ffce85']
+   rect(0,0,320,232,dusk[0])
+   for(let i=1;i<dusk.length;i++)rect(0,i*16+18,320,16,dusk[i])
+   for(let y=-22;y<=22;y+=2){
+    const r=2*Math.round(Math.sqrt(23*23-y*y)/2)
+    rect(256-r,y+63,2*r,y>6?1:2,'#fff1af')
    }
-   // Wrap whole skyline strips, so a scrolling roof never changes shape.
-   for(let j=0;j<10;j++){
-    const x=(j*44-dist*.15%440+440)%440-44,y=68+j*37%34
-    rect(x,y,45,86,'#64979f');rect(x+10,y-9,7,9,'#64979f')
-    for(let u=0;u<4;u++)rect(x+6+u*9,y+7,4,9,'#97bbaf')
+   for(let j=0;j<4;j++){
+    const x=(j*105-Math.floor(dist*.07)%420+420)%420-78,y=30+j*19%27
+    rect(x,y+3,53,2,'#ffc39b');rect(x+9,y,28,3,'#ffc39b')
+    rect(x+15,y-3,10,3,'#ffc39b');rect(x+36,y+8,26,2,'#ffba97')
    }
-   for(let j=0;j<6;j++){
-    const x=(j*100-dist*.42%600+600)%600-100,y=91+j%3*9
+   for(let j=0;j<21;j++){
+    const x=(j*18-Math.floor(dist*.12)%378+378)%378-24,y=61+(j*17+j*j)%28
     if(x>320)continue
-    const brick=['#b8644a','#98534c','#c67f54'][j%3]
+    const far=j%3?'#a06d99':'#ac7395'
+    rect(x,y,19,47,far);rect(x+6,y-5,6,5,far)
+    if(!(j%6)){rect(x+3,y-12,12,13,far);rect(x+8,y-24,2,12,far)}
+    for(let i=0;i<3;i++)rect(x+3+i*5,y+4+i,2,5,'#ef9a97')
+   }
+   // Roof tanks, shop lights and fire escapes.
+   for(let j=0;j<7;j++){
+    const x=(j*88-Math.floor(dist*.44)%616+616)%616-88,y=84+(j*19)%17
+    if(x>320)continue
+    const wall=['#844e70','#874f5f','#724c73'][j%3]
     if(j%3===0){
-     for(const u of [18,36])rect(x+u,y-16,3,16,navy)
-     line([[x+18,y],[x+37,y-15]],2,navy)
-     plate(x+13,y-35,29,22,2,navy)
-     rect(x+15,y-33,25,18,'#a87553')
-     for(const dy of [-30,-19])rect(x+15,y+dy,25,2,navy)
-     fill([[x+10,y-35],[x+27,y-45],[x+45,y-35]],navy)
+     rect(x+21,y-14,3,14,'#68507f');rect(x+38,y-14,3,14,'#68507f')
+     for(let n=0;n<6;n++)rect(x+24+2*n,y-2*n-2,4,2,'#68507f')
+     rect(x+17,y-31,27,21,'#684d77');rect(x+21,y-30,20,20,'#a95d69')
+     rect(x+36,y-30,5,19,'#d67f74')
+     for(const v of [15,26])rect(x+17,y-v,27,2,'#705174')
+     for(let n=0;n<5;n++)rect(x+15+n*3,y-32-n*2,31-n*6,2,'#65517f')
     }else{
-     rect(x+57,y-8,10,8,brick);rect(x+55,y-10,14,3,navy)
+     rect(x+54,y-8,9,8,wall);rect(x+53,y-10,12,3,'#c47775')
     }
-    rect(x,y,98,70,brick);rect(x-1,y,100,5,ink);rect(x,y+5,98,3,'#3123396b')
+    rect(x,y,88,153-y,wall);rect(x+81,y,7,153-y,'#633e66')
+    rect(x,y,87,3,'#d47776');rect(x,y+3,88,4,'#674267')
     for(let k=0;k<4;k++){
-     const u=x+8+23*k
-     rect(u,y+11,14,20,ink);rect(u+2,y+13,10,16,k===j%4?cream:'#8cabb5')
-     rect(u,y+18,14,2,ink);rect(u-1,y+31,16,2,navy)
+     const u=x+6+19*k
+     rect(u,y+10,12,17,'#493c6a')
+     for(let pane=0;pane<2;pane++){
+      const lit=(j+k+pane)%4===0
+      rect(u+2+pane*5,y+12,4,12,lit?'#e9916d':'#625881')
+      rect(u+2+pane*5,y+19,4,5,lit?'#ffd08a':'#736087')
+     }
+     rect(u-1,y+26,15,2,'#ab5c70')
     }
-    if(j%2===0){
-     rect(x+5,130,88,21,night)
-     for(let u=0;u<8;u++)plate(x+5+u*11,127,11,10,[0,0,4,4],u%2?cream:'#cf5040')
-     for(let u=13;u<85;u+=18)rect(x+u,138,3,13,'#a9845e')
+    rect(x+3,130,80,23,'#50395f')
+    if(j%2){
+     rect(x+9,133,67,17,'#82628a')
+     for(let k=0;k<5;k++)rect(x+9,134+3*k,67,1,'#69537c')
+     rect(x+22,y+23,42,3,'#51406e');rect(x+22,y+32,42,3,'#51406e')
+     for(let k=0;k<8;k++)rect(x+23+k*5,y+26,2,6,'#51406e')
     }else{
-     rect(x+39,134,18,17,navy);rect(x+41,136,14,15,'#2e6c71')
-     for(const u of [10,68])rect(x+u,138,19,13,navy)
-     line([[x+11,y+24],[x+11,y+35],[x+53,y+35],[x+53,y+24]],2,ink)
-     line([[x+10,y+24],[x+54,y+24]],2,ink)
-     for(let k=17;k<52;k+=6)rect(x+k,y+24,1.5,11,ink)
+     for(let k=0;k<5;k++){
+      rect(x+7+15*k,134,12,17,'#a26175')
+      rect(x+7+15*k,138,11,10,'#d58174')
+     }
+     for(let k=0;k<8;k++){
+      const u=x+3+k*10
+      rect(u,126,10,7,k%2?'#c15266':'#f8b67c')
+      rect(u+1,133,8,2,k%2?'#a7405f':'#d68072')
+     }
     }
    }
   }
   function draw(t,attract){
    const dist=attract?t*137:track
    skyline(dist)
-   rect(0,151,320,32,'#e1bf96')
-   for(let x=-(dist%48);x<320;x+=48)rect(x,151,2,32,'#ac937e')
-   rect(0,182,320,4,ink);rect(0,186,320,26,navy)
-   for(let x=-(dist%64);x<320;x+=64)rect(x,200,36,3,gold)
+   rect(0,151,320,32,'#e7a478')
+   rect(0,151,320,5,'#c97c6b');rect(0,160,320,2,'#fbbc82')
+   rect(0,183,320,28,'#4c4267')
+   for(let x=-Math.floor(dist%52);x<320;x+=52){
+    rect(x,156,2,26,'#c88467')
+    rect(x+2,162,2,20,'#f4b87b')
+    rect(x+9,168,5,1,'#d88a67');rect(x+36,173,3,2,'#db8c6a')
+    rect(x,182,52,2,'#ffd28c');rect(x,184,51,5,'#b76d62')
+    rect(x,189,52,3,'#59405d')
+   }
+   for(let x=-Math.floor(dist%73);x<320;x+=73){
+    rect(x,201,35,3,'#ffb85e');rect(x,200,35,1,'#ffe584')
+    rect(x+40,194,10,2,'#625479');rect(x+59,205,4,1,'#75688a')
+   }
    if(attract){
     for(let i=0;i<2;i++){
      const x=352-((dist+192*i)%384)
@@ -622,26 +774,26 @@ globalThis.cabinetGame=(index,canvas)=>{
     for(const ob of trash){drawTrash(ob.x,ob.bin,ob.blueBin);if(ob.token)token(ob.x,t)}
     if(bonus>0)text('+2',72,37+bonus*40,17,night)
    }
-   const lift=attract?min(1,max(0,.5-((dist+8)%192-96)/118)):jump
-   const f=4*lift*(1-lift)
-   const flip=attract?min(1,max(0,(.78-lift)*1.8)):trick
-   const y=160-74*f
-   line([[53+9*f,181],[91-9*f,181]],4,'#a97f64')
-   for(let j=0;j<3;j++){
-    const x=43-(dist*.55+j*6)%15
-    line([[x,y+5*j],[x-12+j*3,y+5*j]],2,cream)
-   }
-   g.save();g.translate(72,y);g.rotate(-.34*f*(2*lift-1))
-   stamp(0,0,1.12,()=>pigeon(t,flip))
+   const p=attract?clamp01((dist%192-27)/122):jump?1-jump:0
+   const air=4*p*(1-p)
+   const flip=attract?clamp01((p-.3)/.4):trick
+   const r=Math.round(22-11*air)
+   rect(72-r,181,2*r,3,'#ab776a')
+   g.save();g.translate(72,161)
+   pigeon(t,p,flip,sin(PI*settle))
    g.restore()
    if(!attract&&landed>0){
     plate(13,98,118,24,10,night)
     text('KICKFLIP  +3',72,111,15,gold)
-    sparks(72,160,50,1-landed/.48)
+    for(let i=0;i<6;i++){
+     const a=PI*i/3,r=45-35*landed
+     const dx=Math.round(72+r*cos(a)),dy=Math.round(157+r*.55*sin(a))
+     rect(dx-3,dy,7,1,gold);rect(dx,dy-3,1,7,cream)
+    }
    }
   }
   return {
-   icon:pigeon,goal:'Clear trash. Smileys score +2!',
+   icon:()=>stamp(1,2,.84,pigeon),goal:'Clear trash. Smileys score +2!',
    get hint(){
     if(phase!=='play')return action+' TO OLLIE • AGAIN TO FLIP'
     if(trick)return 'CLEAR TRASH AND LAND FOR +3'
@@ -655,9 +807,12 @@ globalThis.cabinetGame=(index,canvas)=>{
    step(dt){
     const dx=(147+min(90,cleared*4.3))*dt
     track+=dx;bonus=max(0,bonus-dt)
+    const airborne=jump>0
     jump=max(0,jump-dt/.86)
+    settle=jump?0:airborne?1:max(0,settle-dt/.16)
     landed=max(0,landed-dt)
-    if(trick)trick=min(1,trick+dt/.34)
+    // An early second tap queues the flip until the tail leaves the pavement.
+    if(trick&&jump<.865)trick=min(1,trick+dt/.34)
     if(!jump){
      if(trick===1&&trickClear){score+=3;landed=.48}
      trick=0;trickClear=false
@@ -732,6 +887,14 @@ globalThis.cabinetGame=(index,canvas)=>{
    else game.tap()
    paint()
   },
+  steer:index===1?(x,y,releasing=false)=>{
+   if(phase!=='play'){
+    if(releasing||!x&&!y)return
+    reset();phase='play'
+   }
+   game.steer(x,y,releasing)
+   paint()
+  }:null,
   direction(dir){
    if(!directions.includes(dir))return
    if(phase!=='play'){reset();phase='play'}

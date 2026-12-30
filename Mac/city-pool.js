@@ -61,7 +61,7 @@ function installCityPool(T){
  })
  const basin=sheet(new T.PlaneGeometry(2*w,2*d).rotateX(-pi/2),g=>{
   g.fillStyle='#56c4dd';g.fillRect(0,0,512,1024)
-  g.fillStyle='#5acde0';g.fillRect(256,0,256,1024)
+  g.fillStyle='#86dfda';g.fillRect(256,0,256,1024)
   for(let i=0;i<512;i+=16){
    g.fillStyle='#258aa92a'
    g.fillRect(i,0,1,1024);g.fillRect(0,i*2,512,1);g.fillRect(0,i*2+16,512,1)
@@ -79,7 +79,7 @@ function installCityPool(T){
   }
  })
  basin.name='Municipal pool water'
- basin.position.set(0,-.066,m)
+ basin.position.set(0,-cityPool.waterDrop,m)
  // Mosaic sides, cream coping and painted yellow ladder entries.
  for(const s of [-1,1]){
   box(s*(w+.147),-.076,m,.295,.165,2*d,blue,0)

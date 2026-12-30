@@ -2317,7 +2317,14 @@ function fitProfileCuffs(mats,{part,dir,act},view,project){
    return stockRegistration([ref],project)({...l,r:ref.r})
   }))continue
   const cuffs=mats.profileCuffs??=new Map()
-  cuffs.set(sleeve,{arm,fore,part,dir,side:Math.sign(arm.x-body.x)||1})
+  const side=Math.sign(arm.x-body.x)||1
+  // A near, matching shoulder can share the shirt's silhouette. Fish
+  // Head needs the cap to meet its narrow neckline. Respect custom art
+  // and any saved stacking that moves a sleeve behind the shirt.
+  const rank=l=>l.order?.[act]??l.order?.Base??view.indexOf(l)
+  const openShoulder=quarter&&side===(dir===1||dir===5?-1:1)&&part!=='Fish Head · Ink'&&
+   !body.hide&&!usesBaseArt(body)&&rank(sleeve)>rank(body)&&(!project||rigAsset(project,body.k)===stock[body.k])
+  cuffs.set(sleeve,{arm,fore,part,dir,side,openShoulder})
  }
 }
 function stockRegistration(source,project){
@@ -4499,7 +4506,13 @@ function flightDrawing(mats,l,item,frame,draw){
     'M-10 22L-11 2Q-11 -9 -1 -10Q9 -10 10 0L11 21Q1 23 -10 22Z'
    const hem=quarter?(stitch?'M-8 22h3m3 0h3m3 0h3':'M-9 22Q0 23 11 21'):
     (stitch?'M-8 17h3m3 0h3m3 0h3':'M-9 17Q0 18 10 16')
-   draw(m,edge,3.7,fill,ink)
+   // F923. The inside of the near shoulder joins the shirt. Keep the
+   // closed cut for the fill so the upper arm never peeks out. Mirror
+   // the same open outline with the sleeve, including its round underarm.
+   if(cuff.openShoulder){
+    draw(m,edge,0,fill,ink)
+    draw(m,'M-10.5 9L-12 27Q2 28 13 26L10 1Q9 -10 -1 -10',3.7,'none',ink)
+   }else draw(m,edge,3.7,fill,ink)
    draw(m,hem,stripe?4:1.8,'none',stripe?'#d3583e':part==='Alien · Ink'?'#457973':ink)
    return true
   }

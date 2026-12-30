@@ -8,6 +8,7 @@ globalThis.arcadePlay=(()=>{
   const leave=ui.querySelector('.leave');
   const touchDeck=()=>globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(any-pointer: coarse)').matches;
   let machine,game,start,blend,leaving,showShoes,touch,stickTouch,pressed,pressTime;
+  const heldArrows=new Set();
   const projectedControl=new THREE.Vector3();
   function clawGame(rig){
     const {carriage,cable,hook,toys,jaws,guide,sign}=rig;
@@ -165,6 +166,8 @@ globalThis.arcadePlay=(()=>{
     const stick=machine?.userData.controls.stick;
     if(stick)stick.rotation.set(0,0,0);
     if(machine?.userData.claw)game.direction(null);
+    heldArrows.clear();
+    game?.steer?.(0,0);
     stickTouch=null;
   }
   function steer(e){
@@ -172,6 +175,15 @@ globalThis.arcadePlay=(()=>{
     const {x,y,r}=stickTouch,dx=e.clientX-x,dy=e.clientY-y;
     const mag=Math.hypot(dx,dy),gain=.49/Math.max(r,mag);
     machine.userData.controls.stick.rotation.set(dy*gain,0,-dx*gain);
+    if(game.steer){
+      // Eight sectors with a neutral center. Mac keeps four-way turns.
+      const sector=mag<r*.35?null:Math.round(Math.atan2(-dy,dx)*4/Math.PI);
+      if(stickTouch.dir===sector)return;
+      stickTouch.dir=sector;
+      if(sector===null)game.steer(0,0);
+      else game.steer(Math.round(Math.cos(sector*Math.PI/4)),Math.round(Math.sin(sector*Math.PI/4)));
+      return;
+    }
     const dir=mag<r*.35?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
     if(stickTouch.dir===dir)return;
     stickTouch.dir=dir;
@@ -215,6 +227,10 @@ globalThis.arcadePlay=(()=>{
   }
   addEventListener('blur',()=>{releaseStick();releaseButton()});
   const arrows={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  function steerKeys(releasing=false){
+    game.steer(heldArrows.has('ArrowRight')-heldArrows.has('ArrowLeft'),
+      heldArrows.has('ArrowUp')-heldArrows.has('ArrowDown'),releasing);
+  }
   addEventListener('keydown',e=>{
     if(!machine||e.key==='Tab')return;
     const action=e.key===' '||e.key==='Enter';
@@ -224,9 +240,13 @@ globalThis.arcadePlay=(()=>{
     if(e.key==='Escape')leaveMachine();
     if(!ready()||e.repeat)return;
     if(action)press(machine.userData.controls.buttons[0]);
-    else if(arrows[e.key])game.direction?.(arrows[e.key]);
+    else if(arrows[e.key]){
+      if(game.steer){heldArrows.add(e.key);steerKeys()}
+      else game.direction?.(arrows[e.key]);
+    }
   },true);
   addEventListener('keyup',e=>{
+    if(heldArrows.delete(e.key)&&ready()&&!stickTouch)steerKeys(true);
     if(machine?.userData.claw&&arrows[e.key]&&!stickTouch)game.direction(null);
   },true);
   const control=new THREE.Vector3(),projected=new THREE.Vector3();

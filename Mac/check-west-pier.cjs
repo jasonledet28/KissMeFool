@@ -45,7 +45,7 @@ const g=vm.runInNewContext([
  part('function railing(x,z,ux,uz','function putRail(',district),line('for(const a of districtRails)railing(',district),
  part('function localContact(','// pen hatching for roads'),part('function surfaceY(','function isRoad('),
  part('const streetGrid=new Map()','function walkable('),part('const stairGait=','// the shared drawing kit'),
- part('function streetWet(','const FOLLOW_SCALE='),
+ part('function beachWade(','const FOLLOW_SCALE='),
  part('function cornerPen(','function makeCornerFront(',park?runtime:local('corner.js')),
  ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','jax-lobsters.js','bridge-approach.js','west-pier.js','pool-bathhouse.js','city-pool.js'].map(f=>moduleText(f)),
  'const update=installWaterfront(THREE),poolUpdate=installCityPool(THREE);indexStreet();',
@@ -81,14 +81,14 @@ function place(u,v){
  Object.assign(P,{x:u,z:v,y:surfaceY(u,v)+g.BALL_R})
  assert(!streetWet(u,v)&&!blocked(u,v,r),'Invalid starting point '+[u,v])
 }
-function walk(u,v,stop=false){
+function walk(u,v,stop=false,wading=false){
  const dist=Math.hypot(P.x-u,P.z-v),n=Math.ceil(dist*30/g.speed)
  P.yaw=Math.atan2(P.x-u,P.z-v)
  for(let i=0;i<n;i++){
   const old={...P}
   g.step(dist/n/g.speed)
   assert(Math.hypot(P.x-old.x,P.z-old.z)<=dist/n+1e-6,'Boundary teleported player')
-  assert(!streetWet(P.x,P.z)&&!g.inWater(P.x,P.z),'Stepped into water')
+  assert(!streetWet(P.x,P.z,wading)&&(wading||!g.inWater(P.x,P.z)),'Crossed water boundary')
   assert(Math.abs(P.y-old.y)<.05&&Math.abs(P.y-g.BALL_R-surfaceY(P.x,P.z))<1e-6,'Lost contact with deck')
  }
  const remaining=Math.hypot(P.x-u,P.z-v)
@@ -114,7 +114,19 @@ function walk(u,v,stop=false){
   place(x,z+offset+(waterZ+1)*s)
   walk(x,z+offset+(waterZ-1)*s,true)
   place(x+7.45*s,z)
-  walk(x+waterX*s,z,true)
+  if(s<0)walk(x+waterX*s,z,true)
+  else{
+   walk(x+3,z,false,true)
+   assert(streetWet(P.x,P.z)&&!streetWet(P.x,P.z,true),'Riders stay out of the shallows')
+   assert(Math.abs(P.y-g.BALL_R-(level+lift-g.cityPool.waterDrop-.05))<1e-5)
+   walk(x,z,true,true)
+   walk(x+7.45,z,false,true)
+  }
+  const curb=z+offset+(waterZ+1)*s
+  place(x+2.6,curb)
+  walk(x+2.6,z+offset+9*s,false,true)
+  walk(x+2.6,z+offset+6*s,true,true)
+  walk(x+2.6,curb,false,true)
   for(const v of [-3,0,3]){
    const at=new THREE.Vector3(x+s*3.8,level+lift+.3,z+offset+v)
    const ray=new THREE.Raycaster(at,new THREE.Vector3(0,-1,0))
@@ -128,7 +140,7 @@ function walk(u,v,stop=false){
  q.INTERIOR.on=true
  g.poolUpdate(.1,.6);assert(!site.visible)
  q.INTERIOR.on=false
- console.log('City pool • visible basin, both entrances, both deck paths and water barriers passed.')
+ console.log('City pool • visible basin, both entrances, both deck paths, wading, spray heads and lap barriers passed.')
 }
 // Walk up to Jax's from the pier side, between the chair backs, then
 // head for the eastern tables. The counter and furniture must both stop us.
@@ -192,3 +204,56 @@ const mid=(g.BW.x0+g.BW.x1)/2
 assert.equal(surfaceY(mid,g.BW.z0+1),g.bwY(mid))
 assert(!streetWet(mid,g.BW.z0+1)&&!streetWet(g.capeX,g.capeZ))
 console.log('West pier, concrete promenade, three entrances, carousel circuit, barriers, shoreline, Jax’s patio and landmark clearances passed')
+
+// Dry sand, ankle-deep water and the actual deep-water cut. Wheels stay dry.
+for(const [u,v] of [[g.capeX,g.capeZ+18.4],[121,22]]){
+ const pond=u===121
+ place(u,pond?v:v-.6)
+ walk(pond?124:u,pond?v:v+.85,false,true)
+ assert(streetWet(P.x,P.z)&&!streetWet(P.x,P.z,true))
+ assert(streetWet(pond?130:u,pond?v:v+2,true))
+ walk(u,pond?v:v-.6,false,true)
+}
+// Exercise the actual footfall effects with isolated weather and mission state.
+{
+ let goals=0
+ Object.assign(q,{tex:()=>new THREE.Texture(),SHOES:[{},{}],shoePh:0,PUDDLES:[],WATER:[],dirty:-1,
+  MH:{toast:noop},W:{goal:key=>{assert.equal(key,'splash');goals++}},WARDROBE:{}})
+ const fx=vm.runInContext(part('const ringTex=tex(128,128,g=>','// ---- dog poop ----')+
+  ';({wetHeight,waterStep,splashes})',q)
+ const {wetHeight,waterStep,splashes}=fx
+ const puddle={x:3,z:5,r:.42,m:{visible:true,scale:{x:1},rotation:{y:Math.PI/2},position:{y:1}}}
+ q.PUDDLES.push(puddle)
+ assert.equal(wetHeight(3.34,5,1),null)
+ assert.equal(wetHeight(3,5.34,1),1.012)
+ puddle.m.scale.x=.38
+ assert.equal(wetHeight(3,5.34,.05),null)
+ assert.equal(wetHeight(3,5,0),null)
+ Object.assign(P,{x:3,z:5})
+ const step=(landed=false)=>waterStep(1/60,true,1,landed)
+ step();P.x+=.01;step()
+ assert.equal(splashes.length,1)
+ assert.equal(splashes[0].drops.filter(d=>d.visible).length,3)
+ for(let i=0;i<40;i++)step()
+ assert(!splashes[0].ring.visible&&goals===0,'Standing still leaves no rings or jump credit')
+ step(true)
+ assert.equal(splashes[1].drops.filter(d=>d.visible).length,6)
+ assert.equal(goals,1)
+ const c=g.cityPool
+ Object.assign(P,{x:c.x+1,z:c.z})
+ assert(wetHeight(P.x,P.z,0)>c.level+c.lift-c.waterDrop)
+ assert(wetHeight(124,22,0)>-6.27+.09)
+ assert(wetHeight(g.capeX,g.capeZ+19,0)>g.waterY(g.capeX))
+ for(let i=0;i<20;i++){P.x+=.05;q.shoePh+=.5;step()}
+ assert.equal(splashes.length,8,'A long walk reuses meshes')
+ q.INTERIOR.on=true;step()
+ q.INTERIOR.on=false
+ for(const state of ['ride','air','balance']){
+  P.grounded=state!=='air'
+  q.WARDROBE={ride:state==='ride',ballBalance:{ball:state==='balance'}}
+  P.x+=.1;q.shoePh+=.5;step()
+  assert(!splashes.some(s=>s.ring.visible),state+' should not produce footsteps')
+ }
+ assert.equal(goals,1)
+ console.log('Walking splashes, deep limits, drying puddles, landing credit and pooled effects passed.')
+}
