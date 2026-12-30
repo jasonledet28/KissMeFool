@@ -74,7 +74,14 @@ for(const edited of [false,true])for(const act of ['Idle','Walk','Run']){
      assert(keys.every(k=>Number.isFinite(t[k]))&&!/NaN|undefined/.test(d),label+' invalid flight artwork')
      if(fill==='#dfd9c8')close(t.f,setup.get(root).translate(root.x,root.y+96).f,label+' floating shadow')
     })
-    assert.equal(drawn,layer.kind!=='shoulder'||dir===2||dir===6,label+' '+layer.id)
+    // The projected sleeve follows its own arm in both diagonals of each turn.
+    // Front and Back retain their original full-width shoulder drawings.
+    assert.equal(drawn,layer.kind!=='shoulder'||dir%4!==0,label+' '+layer.id)
+    if(layer.kind==='shoulder'&&dir%2){
+     const cuff=m.profileCuffs?.get(layer)
+     assert.equal(cuff?.arm.id,layer.parent,label+' detached cuff')
+     assert.equal(cuff.fore.parent,cuff.arm.id,label+' wrong elbow')
+    }
     assert(!flightDrawing(m,layer,{...item},box),label+' bypassed custom master')
    }
    const order=m.sequence

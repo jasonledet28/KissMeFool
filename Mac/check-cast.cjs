@@ -59,6 +59,14 @@ for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(
 const {rigAsset:resolveArt,stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
  ';return {rigAsset,stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
+// Profile crops are reached through the editable Stand override.
+for(const key of [...used]){
+ const fit=stock[key].profileFit
+ if(!fit)continue
+ assert.equal(stock[fit.k].kind,stock[key].kind)
+ assert(fit.w>0&&fit.h>0&&Number.isFinite(fit.x+fit.y+fit.px+fit.py))
+ used.add(fit.k)
+}
 // Retained assembled keys are still the source of older saved projects.
 for(const item of [...used].map(k=>stock[k]).concat(Object.values(retiredParts)))
  for(const pieces of [...Object.values(item.pieces||{}),...Object.values(item.neckwearKit?.pieces||{})])

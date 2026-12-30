@@ -5,7 +5,7 @@ const court=require('./court-poses.cjs'),town=require('./town-poses.cjs')
 const roster=require('./cast-review.json')
 module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys,vectors,talkVectors,croppedVector}){
  const split=require('./accessory-layers.cjs'),kits=[]
- const previous={},pending=[],drawings=new Map(),ids=new Map()
+ const profiles=[],previous={},pending=[],drawings=new Map(),ids=new Map()
  const folder=root+'/poses'
  fs.mkdirSync(folder)
  function render(a){
@@ -70,6 +70,10 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
      const split=[pose.parts.find(p=>p.id===root),...extra].map(p=>{
       const layer={id:p.id,kind:p.kind,parent:p.parent,x:240+p.x*pose.side,y:395+p.y,scale:1,r:0,flip:false}
       const base=paint(p)
+      if(c.id==='b19'&&p.id==='hat'){
+       const a={...p,art:kit.G(p.art,0,0,0,pose.side,1)}
+       queueKit(c.id,c.name,dir,key,layer,a,a)
+      }
       pending.push({layer,name:c.name+' '+key+' '+p.id,base,talk:base})
       return layer
      })
@@ -113,6 +117,25 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
     if((b.x!==a.x||b.y!==a.y)&&['forearm','hand','prop','shoulder','arm'].includes(layer.kind))
      layer.talkPivot=[b.x-a.x,b.y-a.y]
     pending.push({layer,name:c.name+' '+key+' '+a.id,base:render(a),talk:render(b)})
+    // Keep the old front-facing crops available to saved poses. Register
+    // the two side silhouettes independently in head coordinates.
+    if((dir===2||dir===6)&&(c.id==='r12'||c.id==='r19')){
+     const {P,E,G}=kit,duck=c.id==='r12',side=dir===2?1:-1
+     const art=duck?{
+      mouth:P('M-8 1Q-4 12 10 10Q22 9 27 3L19 0Z',3,'#f19a37')+
+       P('M-10 -1Q-6 -11 1 -9C7 -8 10 -3 22 -4Q34 -6 29 1Q24 6 5 5Q-6 6 -10 -1Z',3,'#ffca39')+E(1,-5,2,1.4)
+     }:{
+      muzzle:P('M-16 3C-17 -9 -9 -17 4 -16Q22 -14 22 0Q21 15 3 17C-7 18 -15 14 -16 3Z',3,'#fff9ea'),
+      nose:P('M7 -10Q10 -15 20 -13Q26 -12 22 -6Q16 1 10 -4Q7 -6 7 -10Z',1,'#241d17'),
+      mouth:P('M16 -4Q17 1 16 5Q8 11 2 4',2.6)
+     }
+     if(art[a.id]){
+      const profile={...layer},x=side*(duck?44:42),y=duck?-199:-178
+      const base=render({...a,art:G(art[a.id],x,y,duck?-3*side:0,side,1)})
+      pending.push({layer:profile,name:c.name+' '+key+' profile '+a.id,base,talk:base})
+      profiles.push({layer,profile,key})
+     }
+    }
     queueKit(c.id,c.name,dir,key,layer,a,b)
     return layer
    })
@@ -171,6 +194,12 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
  const active=new Set(Object.values(templates).flatMap(v=>Object.values(v).flat().map(l=>l.k)))
  // Use the old crop as a common coordinate system. Derive the new
  // pivots from the measured pixels, including asymmetrical accessories.
+ for(const {layer,profile,key} of profiles){
+  active.add(profile.k)
+  stock[profile.k].pieceView=key
+  stock[profile.k].partStyle='Profile '+profile.id
+  stock[layer.k].profileFit=profile
+ }
  for(const {layer,parts,key,item} of kits){
   const group=parts.map((p,i)=>{
    const a=stock[p.k]

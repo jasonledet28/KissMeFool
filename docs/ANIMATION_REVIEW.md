@@ -735,3 +735,61 @@ F920 revises Artist Mouse’s first Stand turn and both rear quarters. F733 keep
 The projected attachment follows the hips and shortens toward Front and Back. Rear quarter art flips once at the root. The drawing keeps this reflection during interrupted action changes. Front and rear curls clear more of the hand and leg. Ghost Mouse uses a consistent height under the sheet. The stock skeleton uses the same turn pattern for scripted rope and rider poses. The crop generator keeps its neutral source so existing layer keys remain stable.
 
 Across 1,744 saved combinations, 55,504 sampled frames showed no wrong-side tail, down from 13,876. Compared the saved rig data, unrelated joint matrices and manually offset tail poses against the prior build. All three comparisons matched. Checked 6,240 action transitions, including 1,560 rear-quarter samples. Independent enlarged views included Artist Mouse, Basketball Mouse, Teacher Mouse and Ghost Mouse. Individual walk-ups, conversations and camera distances remain untested in the street.
+
+## 2.18.681 · Shirt sleeves through turns
+
+F921, round 48200B7E, extends F912–913 to all eight headings. A three-quarter upper arm turned farther inward than the sleeve. Fit each stock sleeve at its shoulder and follow the projected elbow, including during a transition. Keep all four One Eye Stand corrections and both Duck Stand corrections as editable pose data. Avoid turning them twice. Retain the original long sleeves and the individually fitted Wave drawings. Only fill behind their open seams.
+
+The table records separate checks for each saved character. Each ID links to its Cast Review reference. The same data and camera were used for both builds. Numbers count first-half upper arm exposures above two square drawing units in the four diagonal and two side views. The paired test covers Stand plus four phases of Idle, Walk, Run, Hop, Talk and Wave. The number of flags fell from 2,371 to 0 across 12,566 turning samples. An independent image comparison covered all 44 saved shoulder setups, including the previous Alien and the separate Graffiti Kid revision, across eight views of Stand, Run, Wave and Talk. Both alternate rigs retained their drawings.
+
+- Checks 1–4, 7 and 8 compare the same identity, assets, ink, face, attachments and support. No changes to the skeleton or grip. Preserve the frog, horse, parrot, saucer, speech and the distinct shirt colors, stripes and stitches.
+- Checks 5, 6, 9 and 10 cover the seam, arm path, layer order and playback. A second pass at 24 phases per moving action covered 97,246 arm samples. All 48,720 diagonal samples passed. No bright exposure above half a square drawing unit in any turned view. The front and rear Talk drawings for Cap Boy and One Eye meet inside the cream shirt at the open seam. Inspection showed no arm outside the sleeve there. Small dark outlines remain in the front and back armpits of High Five, Striped Kid, Fish Head and Broccoli, and along Broccoli’s profile. Keep those strokes. All 2,400 additional checks of the six creator outfits passed.
+- The first transition sweep caught a brief gap as Bear and Astronaut switched from Talk to Wave, lost sleeve paths on Alien, and a disconnected elbow on Star Head. Keep the returning arm connected while its opposite takes over. All 12,064 sampled arm transitions passed on retest. The animation review also checked 936 changes where a different hand takes over, including a return to Idle.
+- Checks 11 and 12 cover sampled Talk and Wave in preview and comparison with packaged Playtest. Street approach, dialogue and departure at both camera distances remain untested per individual. Scripted encounters with separate art are outside this pass.
+
+| Character | Cast reference | 1–4, 7–8 | 5–6, 9–10 | Flags before → after | 11–12 |
+| --- | --- | --- | --- | ---: | --- |
+| Alien | [r18](../Mac/Original-Likes/r18.png) | Pass | Fixed · turn and handoff | 50 → 0 | Sampled · street untested |
+| Astronaut | [r13](../Mac/Original-Likes/r13.png) | Pass | Fixed · turn and handoff | 86 → 0 | Sampled · street untested |
+| Bea | [mail](../Mac/Original-Likes/mail.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Bear | [r19](../Mac/Original-Likes/r19.png) | Pass | Fixed · turn and handoff | 87 → 0 | Sampled · street untested |
+| Broccoli | [r27](../Mac/Original-Likes/r27.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Cap Boy | [r22](../Mac/Original-Likes/r22.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Coffee Cop | [cop](../Mac/Original-Likes/cop.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Cowboy | [r17](../Mac/Original-Likes/r17.png) | Pass | Fixed · moving sleeve | 75 → 0 | Sampled · street untested |
+| Curator | [curator](../Mac/Original-Likes/curator.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Curly Boy | [curly](../Mac/Original-Likes/curly.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Curly Girl | [r1](../Mac/Original-Likes/r1.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Dee | [dance](../Mac/Original-Likes/dance.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Dog | [r10](../Mac/Original-Likes/r10.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Duck | [r12](../Mac/Original-Likes/r12.png) | Pass | Fixed · moving sleeve | 100 → 0 | Sampled · street untested |
+| Fish Head | [r26](../Mac/Original-Likes/r26.png) | Pass | Fixed · moving sleeve | 102 → 0 | Sampled · street untested |
+| Flower Cloud Girl | [r20](../Mac/Original-Likes/r20.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Flower Dress | [r15](../Mac/Original-Likes/r15.png) | Pass | Fixed · moving sleeve | 90 → 0 | Sampled · street untested |
+| Fry Guys | [buyer](../Mac/Original-Likes/buyer.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Graffiti Kid | [artist](../Mac/Original-Likes/artist.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Gus | [gus](../Mac/Original-Likes/gus.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| High Five | [r31](../Mac/Original-Likes/r31.png) | Pass | Fixed · moving sleeve | 94 → 0 | Sampled · street untested |
+| Hoodie Kid | [r8](../Mac/Original-Likes/r8.png) | Pass | Fixed · moving sleeve | 100 → 0 | Sampled · street untested |
+| Inspector | [surveyor](../Mac/Original-Likes/surveyor.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Kit | [kid](../Mac/Original-Likes/kid.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Mrs. Bloom | [bloom](../Mac/Original-Likes/bloom.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Mushroom | [r11](../Mac/Original-Likes/r11.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Ollie | [skater](../Mac/Original-Likes/skater.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| One Eye | [r24](../Mac/Original-Likes/r24.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Planet Head | [r29](../Mac/Original-Likes/r29.png) | Pass | Fixed · long seam | 33 → 0 | Sampled · street untested |
+| Princess | [r9](../Mac/Original-Likes/r9.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Rabbit | [r0](../Mac/Original-Likes/r0.png) | Pass | Fixed · moving sleeve | 100 → 0 | Sampled · street untested |
+| Rain Cloud | [r25](../Mac/Original-Likes/r25.png) | Pass | Fixed · long seam | 37 → 0 | Sampled · street untested |
+| Rat King | [king](../Mac/Original-Likes/king.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Robot | [r7](../Mac/Original-Likes/r7.png) | Pass | Fixed · moving sleeve | 100 → 0 | Sampled · street untested |
+| Sal | [pizza](../Mac/Original-Likes/pizza.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Skeleton | [r16](../Mac/Original-Likes/r16.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Spritz | [spritz](../Mac/Original-Likes/spritz.png) | Pass | Pass · unchanged | 0 → 0 | Sampled · street untested |
+| Star Glasses | [r6](../Mac/Original-Likes/r6.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Star Head | [r14](../Mac/Original-Likes/r14.png) | Pass | Fixed · turn and handoff | 65 → 0 | Sampled · street untested |
+| Stoop Cat | [r3](../Mac/Original-Likes/r3.png) | Pass | Fixed · moving sleeve | 100 → 0 | Sampled · street untested |
+| Striped Kid | [r4](../Mac/Original-Likes/r4.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+| Windy Hat | [r2](../Mac/Original-Likes/r2.png) | Pass | Fixed · moving sleeve | 96 → 0 | Sampled · street untested |
+
+The installed 2.18.681 window showed One Eye’s submitted ¾ L Stand note and the corrected right sleeve. Checked Run in All views and returned to the same Stand pose in Solo. Rig Review matched Parts on 6,784 poses and 47,618 moving frames. The batch comparison against packaged Playtest matched 177,176 frames on 103 characters, with Broccoli and Graffiti Kid covered by the separate live checks.

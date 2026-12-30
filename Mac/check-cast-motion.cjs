@@ -1416,7 +1416,9 @@ console.log('Separate head details followed saved poses and preserved private ar
  const actors=['Curly Boy','Cap Boy','Flower Cloud Girl','Rabbit','Curly Girl','Windy Hat','Stoop Cat','Striped Kid',
   'Star Glasses','Robot','Hoodie Kid','Princess','Dog','Mushroom','Astronaut','Star Head','Flower Dress',
   'Skeleton','Cowboy','Bear','One Eye','Fish Head','High Five','Duck']
- for(const name of actors)for(const dir of [2,6]){
+ for(const name of actors.concat('Alien'))for(const dir of [1,2,3,5,6,7]){
+  const quarter=dir%2===1
+  if(name==='Alien'&&!quarter)continue
   const part=name+' · Ink',view=S.cast[part][rigViewKeys[dir]]
   for(const act of rigActions.filter(a=>a!=='Float')){
    const ls=poseLayers(view,act)
@@ -1433,19 +1435,85 @@ console.log('Separate head details followed saved poses and preserved private ar
      assert(api.flightDrawing(mats,l,api.stock[l.k],{},(...args)=>lines.push(args)))
      const m=lines[0][0],dx=end.e-origin.e,dy=end.f-origin.f
      assert(Math.hypot(m.e-origin.e,m.f-origin.f)<1e-6,label+' pivot')
-     assert(Math.abs(m.a*dx+m.b*dy)<1e-5&&m.c*dx+m.d*dy>0,label+' cuff angle')
+     const axis=m.inverse().multiply(end)
+     // At the cuff, allow up to 3 units for the bend toward the forearm.
+     assert(axis.f>0&&Math.abs(axis.e/axis.f)<(quarter?3/27:1e-6),label+' cuff angle')
+     if(quarter)assert.equal(cuff.dir,dir,label+' quarter turn')
      assert(Math.hypot(m.a,m.b)>.78*Math.hypot(m.c,m.d),label+' flattened seam')
+     if(name==='Alien')assert.equal(lines[1][4],'#457973')
      if(name==='Astronaut')assert.equal(lines[1][4],'#d3583e')
     }
    }
   }
  }
- const part='Cap Boy · Ink',ls=poseLayers(S.cast[part].side,'Rest'),cfg={part,dir:2,act:'Rest'}
- const l=ls.find(a=>a.id==='shoulder_left')
- assert(!api.frame(ls,cfg,null,{...S,custom:{[l.k]:{...api.stock[l.k]}}}).profileCuffs?.has(l))
- l.x+=1
- assert(!api.frame(ls,cfg,null,S).profileCuffs?.has(l))
- console.log('Town sleeves followed both profiles in seven actions on '+actors.length+' rigs. Custom and repositioned art preserved.')
+ // Artist-fitted Waves keep their transform. Close only the gap in
+ // the stock sleeve. A replacement image must draw by itself.
+ for(const name of ['Alien','Bear','Astronaut'])for(const dir of [1,3,5,7]){
+  const part=name+' · Ink',ls=poseLayers(S.cast[part][rigViewKeys[dir]],'Wave')
+  const l=ls.find(a=>a.id===(dir<4?'shoulder_left':'shoulder_right'))
+  const cfg={part,dir,act:'Wave'},lines=[]
+  l.r+=7
+  const m=api.frame(ls,cfg,.45,S)
+  assert(m.profileCuffs?.get(l)?.waveSeam,part+' open Wave edge '+dir)
+  assert(!api.flightDrawing(m,l,api.stock[l.k],{},(...args)=>lines.push(args)))
+  assert.equal(lines.length,2)
+  assert(!api.frame(ls,cfg,.45,{...S,custom:{[l.k]:{...api.stock[l.k]}}}).profileCuffs?.has(l))
+ }
+ for(const name of ['Planet Head','Rain Cloud'])for(const dir of [2,6]){
+  const part=name+' · Ink',view=S.cast[part][rigViewKeys[dir]]
+  for(const act of rigActions.filter(a=>a!=='Float')){
+   const ls=poseLayers(view,act),cfg={part,dir,act},t=act==='Rest'?null:.32
+   const shoulder=ls.find(l=>l.id===(dir===2?'shoulder_left':'shoulder_right'))
+   const mats=api.frame(ls,cfg,t,S),lines=[]
+   assert(mats.profileCuffs?.get(shoulder)?.sewn,part+' '+act+' fitted long sleeve')
+   assert(!api.flightDrawing(mats,shoulder,api.stock[shoulder.k],{},(...args)=>lines.push(args)))
+   assert.equal(lines.length,2)
+   shoulder.r+=4
+   assert(!api.frame(ls,cfg,t,S).profileCuffs?.has(shoulder),part+' edited sleeve')
+  }
+ }
+ for(const dir of [1,2,3,5,6,7]){
+  const part='Cap Boy · Ink',ls=poseLayers(S.cast[part][rigViewKeys[dir]],'Rest'),cfg={part,dir,act:'Rest'}
+  const l=ls.find(a=>a.id==='shoulder_left')
+  assert(!api.frame(ls,cfg,null,{...S,custom:{[l.k]:{...api.stock[l.k]}}}).profileCuffs?.has(l))
+  l.x+=1
+  assert(!api.frame(ls,cfg,null,S).profileCuffs?.has(l))
+ }
+ // A turn or gesture can interrupt a Wave with the opposite Talk arm.
+ const gesture=(part,dir,act,t)=>{
+  const ls=poseLayers(S.cast[part][rigViewKeys[dir]],act)
+  return {ls,act,dir,mats:api.frame(ls,{part,dir,act},t,S)}
+ }
+ for(const part of ['Astronaut · Ink','Bear · Ink'])for(const dir of [2,6]){
+  const talk=gesture(part,dir,'Talk',.38),right=dir===2,bear=part==='Bear · Ink'
+  const ls=poseLayers(S.cast[part][rigViewKeys[dir]],'Wave')
+  const cap=ls.find(l=>l.id===(right?'shoulder_left':'shoulder_right'))
+  cap.scaleX=2.0833333333333335
+  cap.r=bear?(right?-49.3:47.5):(right?-47.1:44.3)
+  if(bear&&!right)cap.y=246.89349138961973
+  const target=()=>({ls,act:'Wave',dir,mats:api.frame(ls,{part,dir,act:'Wave'},.23,S)})
+  const wave=target()
+  for(const t of [.08,.28,.5]){
+   const mid=api.joinActions(talk,wave,t,S).mats
+   assert.equal(mid.profileCuffs?.get(cap)?.arm.id,cap.parent,part+' Talk to fitted Wave '+dir)
+  }
+  assert(!wave.mats.profileCuffs?.has(cap))
+  cap.r+=1
+  assert(!api.joinActions(talk,target(),.28,S).mats.profileCuffs?.has(cap))
+ }
+ for(const dir of [1,3,5,7]){
+  const part='Alien · Ink',from=gesture(part,dir,'Walk',.38),to=gesture(part,dir,'Talk',.23)
+  const mid=api.joinActions(from,to,.25,S)
+  for(const cap of to.ls.filter(l=>l.kind==='shoulder'))
+   assert.equal(mid.mats.profileCuffs.get(cap).arm.id,cap.parent)
+ }
+ const wave=gesture('Star Head · Ink',6,'Wave',.38),talk=gesture('Star Head · Ink',6,'Talk',.23)
+ const mid=api.joinActions(wave,talk,.28,S)
+ for(const frame of [mid,api.joinActions(mid,wave,.4,S)]){
+  for(const id of ['arm_right','forearm_right','arm_left','forearm_left'])
+   assert(frame.mats.paths.has(frame.ls.find(l=>l.id===id)),id+' detached during gesture change')
+ }
+ console.log('Town sleeves followed the elbow through four diagonals and both profiles in seven actions. Custom and repositioned art preserved.')
 }
 
 // F915–917. Test the drawn thumb side, including the far hand, separately

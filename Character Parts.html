@@ -630,6 +630,67 @@ function separateAccessories(project){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=679)return 0
+ let count=fitCastPass673(S)
+ // Use ordinary editable Stand offsets. Only migrate the original drawing
+ // at its original joint. Private masters and hand-fitted poses take priority.
+ for(const label of ['Aviator','Mountain','Duck','Bear','One Eye']){
+  const name=label+' · Ink'
+  for(const [key,ls] of Object.entries(S.cast[name]||{})){
+   const source=templates[name]?.[key]
+   if(!source)continue
+   const by=id=>ls.find(l=>l.id===id),ref=id=>source.find(l=>l.id===id)
+   const clean=k=>stock[k]&&rigAsset(S,k)===stock[k]
+   const untouched=id=>{
+    const l=by(id),a=ref(id)
+    return a&&l&&!l.poseOnly&&!l.poses?.Rest&&!l.hide&&clean(l.k)&&
+     ['k','x','y','px','py','w','h','scale','r','flip','parent','scaleX','scaleY'].every(k=>a[k]===l[k])
+   }
+   const stand=(id,patch)=>{(by(id).poses??={}).Rest=patch;count++}
+   const ordered=ls.some(l=>l.order?.Rest!=null||l.order?.Base!=null)
+   if(label==='Mountain'){
+    const pine=by('pine'),green=ref('pine')
+    if(pine&&green&&green.k==='ink549-'+pine.k&&clean(green.k)&&retiredParts[pine.k]&&
+       rigAsset(S,pine.k)===retiredParts[pine.k]&&!pine.poseOnly&&!pine.poses&&!pine.hide&&
+       pine.w===24&&pine.h===33.5&&['parent','x','y','r','scale','flip'].every(k=>green[k]===pine[k])){
+     stand('pine',{k:green.k})
+    }
+   }
+   if(label==='Aviator'&&by('hat')&&by('hat').k===ref('hat')?.k&&!by('hat').poses?.Rest&&clean(by('hat').k)&&untouched('head')&&!ordered&&
+      ls.indexOf(by('hat'))===ls.indexOf(by('head'))+1&&separateView(ls,S)){
+    // The mirrored Left drawing carries its far flap on screen left.
+    const far=by('flap_right')
+    if(far&&['¾ R','side','Left'].includes(key))
+     far.order={...far.order,Rest:ls.indexOf(by('head'))-.5}
+    count++
+   }
+   if(label==='Bear'&&key==='¾ R'&&!ordered&&untouched('ear_left')&&untouched('head')&&
+      ls.indexOf(by('ear_left'))===ls.indexOf(by('head'))-2){
+    by('ear_left').order={...by('ear_left').order,Rest:ls.indexOf(by('patch_strap')||by('head'))+.5}
+    count++
+   }
+   if(label==='Bear'&&key==='Rear L'&&untouched('patch_strap'))
+    stand('patch_strap',{flip:true,px:1-by('patch_strap').px})
+   if((label==='Duck'||label==='Bear')&&['Left','side'].includes(key)){
+    const ids=label==='Duck'?['mouth']:['muzzle','nose','mouth']
+    if(ids.every(id=>untouched(id)&&clean(stock[by(id).k].profileFit?.k)))
+     for(const id of ids){
+      const {k,x,y,w,h,px,py}=stock[by(id).k].profileFit
+      stand(id,{k,x,y,w,h,px,py})
+     }
+   }
+   const angle=label==='Duck'?{'¾ R':13,'¾ L':10}[key]:
+    label==='One Eye'?{'¾ R':-12,'¾ L':12,'Rear R':12,'Rear L':-12}[key]:0
+   if(angle){
+    const arm=ls.find(l=>l.kind==='shoulder'&&(l.x-240)*angle>0)
+    if(arm&&[arm.id,arm.parent,'forearm_'+arm.id.slice(9)].every(untouched))stand(arm.id,{r:angle})
+   }
+  }
+ }
+ S.castFitVersion=679
+ return count
+}
+function fitCastPass673(S){
  if(S.castFitVersion>=673)return 0
  let count=fitCastPass671(S)
  // Cap Bird folds the far wing out of sight only in Stand. Both
@@ -2097,7 +2158,7 @@ function matrixList(time,motion={},view=layers(),project){
  if(motion.part==='Dee · Ink'&&motion.dir===2&&(time!=null||motion.act==='Rest'))
   fitListeningArm(mats,view,motion.act,project)
  if(motion.act==='Talk')fitTalkCuff(mats,motion,view,project)
- if(motion.dir===2||motion.dir===6)fitProfileCuffs(mats,motion,view,project)
+ if(motion.dir%4&&view.some(l=>l.kind==='shoulder'))fitProfileCuffs(mats,motion,view,project)
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
@@ -2200,21 +2261,51 @@ function fitTalkCuff(mats,{part,dir},view,project){
   connectWave(mats)
  }
 }
-// The Town shirt is drawn on a diagonal in Front. In profile the upper
-// arm points down, so compressing that drawing puts the cuff beside it.
-// Keep a separate cap on the original layer, following the actual joints.
+// A three-quarter arm projects at .707 while the shirt projects at .92.
+// Fit both caps to their real elbows. The original front and back remain
+// full width. Keep the opening, trim, depth and each separate sleeve layer.
 function fitProfileCuffs(mats,{part,dir,act},view,project){
- if(!/^(Curly Boy|Cap Boy|Flower Cloud Girl|Rabbit|Curly Girl|Windy Hat|Stoop Cat|Striped Kid|Star Glasses|Robot|Hoodie Kid|Princess|Dog|Mushroom|Astronaut|Star Head|Flower Dress|Skeleton|Cowboy|Bear|One Eye|Fish Head|High Five|Duck) · Ink$/.test(part))return
+ if((part==='Planet Head · Ink'||part==='Rain Cloud · Ink')&&(dir===2||dir===6)){
+  // These long sleeves end just short of the near shoulder in profile.
+  // Only close that edge on the original fitted art.
+  const source=templates[part]?.[rigViewKeys[dir]]
+  const side=dir===2?'left':'right', shoulder=view.find(l=>l.id==='shoulder_'+side)
+  const arm=view.find(l=>l.id==='arm_'+side)
+  if(shoulder?.r===(dir===2?-23.6:23.6)&&[shoulder,arm].every(l=>{
+   const ref=source?.find(a=>a.id===l?.id)
+   return ref&&(l.amp??1)===1&&!l.hide&&!usesBaseArt(l)&&stockRegistration([jointForAction(ref,act)],project)({...l,r:ref.r})
+  }))mats.profileCuffs=new Map([[shoulder,{sewn:true,dir}]])
+  return
+ }
+ const quarter=dir%2===1
+ if(!(quarter&&part==='Alien · Ink')&&!/^(Curly Boy|Cap Boy|Flower Cloud Girl|Rabbit|Curly Girl|Windy Hat|Stoop Cat|Striped Kid|Star Glasses|Robot|Hoodie Kid|Princess|Dog|Mushroom|Astronaut|Star Head|Flower Dress|Skeleton|Cowboy|Bear|One Eye|Fish Head|High Five|Duck) · Ink$/.test(part))return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const original=stockRegistration(source,project)
+ // A saved Wave can position its short sleeve independently. Complete
+ // only the open edge of the stock cut underneath its existing image.
+ // The normal fit below takes precedence on unedited layers.
+ if(quarter&&act==='Wave'&&['Alien · Ink','Bear · Ink','Astronaut · Ink'].includes(part)){
+  const id=dir<4?'shoulder_left':'shoulder_right',cap=view.find(l=>l.id===id),ref=source.find(l=>l.id===id)
+  if(cap&&ref&&cap.w===37&&cap.h===45&&!cap.hide&&!usesBaseArt(cap)&&(cap.amp??1)===1&&original({...cap,r:ref.r},true))
+   (mats.profileCuffs??=new Map()).set(cap,{waveSeam:true})
+ }
  // These four shirts have armholes drawn open for their front sleeves.
  // Close the exposed edges on the shirt, independently of the moving arm.
  const body=view.find(l=>l.id==='body')
- if(body&&original(body)&&['Cap Boy · Ink','One Eye · Ink','Fish Head · Ink','High Five · Ink'].includes(part))
+ if(!body)return
+ if(!quarter&&original(body)&&['Cap Boy · Ink','One Eye · Ink','Fish Head · Ink','High Five · Ink'].includes(part))
   mats.shirtSeam=part
  for(const sleeve of view){
-  if(sleeve.kind!=='shoulder'||sleeve.hide||!original(sleeve)||usesBaseArt(sleeve))continue
+  if(sleeve.kind!=='shoulder'||sleeve.hide||usesBaseArt(sleeve)||(sleeve.amp??1)!==1)continue
+  // The previous Stand pass turned six stock sleeves without changing
+  // their pivots. Do not add those angles a second time on the moving cap.
+  if(!original(sleeve)){
+   if(!quarter||act!=='Rest')continue
+   const seed=part==='Duck · Ink'?({1:13,7:10})[dir]:
+    part==='One Eye · Ink'?({1:-12,3:12,5:-12,7:12})[dir]:0
+   if(!seed||sleeve.r!==seed||(sleeve.x-body.x)*seed<=0||!original({...sleeve,r:0}))continue
+  }
   const arm=view.find(l=>l.id===sleeve.parent),fore=view.find(l=>l.parent===arm?.id&&l.kind==='forearm')
   // Allow animated rotations. Leave private drawings, pivots, scales,
   // repositioned joints and separately fitted sleeves in the artist’s care.
@@ -2226,7 +2317,7 @@ function fitProfileCuffs(mats,{part,dir,act},view,project){
    return stockRegistration([ref],project)({...l,r:ref.r})
   }))continue
   const cuffs=mats.profileCuffs??=new Map()
-  cuffs.set(sleeve,{arm,fore,part,dir})
+  cuffs.set(sleeve,{arm,fore,part,dir,side:Math.sign(arm.x-body.x)||1})
  }
 }
 function stockRegistration(source,project){
@@ -3444,8 +3535,8 @@ function deckArm(mats,by){
  mats.paths.set(fore,{line:'M'+a.e+' '+a.f+' L'+elbow+' L'+b.e+' '+b.f,outer:15.408,inner:7.776})
 }
 // Resolve from the actual blended joints, including pose changes mid-wave.
-function connectWave(mats){
- const [arm,fore,hand]=mats.waving,pt=l=>mats.get(l).translate(l.x,l.y)
+function connectWave(mats,chain=mats.waving){
+ const [arm,fore,hand]=chain,pt=l=>mats.get(l).translate(l.x,l.y)
  const a=pt(arm),e=pt(fore),b=pt(hand)
  if(mats.cuffed){
   // Keep the shirt cuff above the upper arm, even if the hand has
@@ -3473,14 +3564,23 @@ function joinCastActions(from,to,progress,project){
  out.mouseTail=to.mats.mouseTail
  out.shirtSeam=to.mats.shirtSeam
  out.profileCuffs=to.mats.profileCuffs
- // The fitted right-profile Wave sleeve is drawn for the lowered arm.
- // Keep the speech cuff on the moving elbow until the arm comes down.
- if(to.dir===2&&from.act==='Talk'&&to.act==='Wave'&&w<.85){
-  const id='shoulder_left',cap=next.get(id),prior=from.mats.profileCuffs?.get(prev.get(id))
-  if(prior?.part==='Astronaut · Ink'&&cap&&!cap.hide&&cap.r===-47.1&&cap.scaleX===2.0833333333333335){
+ // Bear and Astronaut have individually posed Wave sleeves for the
+ // lowered arm. Hold the Talk cuff on the elbow until the arm comes down.
+ if((to.dir===2||to.dir===6)&&from.act==='Talk'&&to.act==='Wave'&&w<.85){
+  const right=to.dir===2,id=right?'shoulder_left':'shoulder_right'
+  const cap=next.get(id),prior=from.mats.profileCuffs?.get(prev.get(id))
+  const bear=prior?.part==='Bear · Ink',astro=prior?.part==='Astronaut · Ink'
+  const angle=bear?(right?-49.3:47.5):(right?-47.1:44.3)
+  if((bear||astro)&&cap&&!cap.hide&&cap.r===angle&&cap.scaleX===2.0833333333333335){
    const arm=next.get(prior.arm.id),fore=next.get(prior.fore.id)
-   const original=stockRegistration(templates[prior.part].side,project)
-   if([cap,arm,fore].every(l=>l&&!l.hide&&(l.amp??1)===1&&!usesBaseArt(l)&&original({...l,r:0,scaleX:l===cap?1:l.scaleX}))){
+   const source=templates[prior.part][rigViewKeys[to.dir]],original=stockRegistration(source,project)
+   const stock=l=>{
+    if(!l||l.hide||(l.amp??1)!==1||usesBaseArt(l))return false
+    if(l!==cap)return original({...l,r:0})
+    const y=bear&&!right&&l.y===246.89349138961973?247:l.y
+    return original({...l,y,r:0,scaleX:1})
+   }
+   if([cap,arm,fore].every(stock)){
     out.profileCuffs=new Map(out.profileCuffs)
     out.profileCuffs.set(cap,{...prior,arm,fore})
    }
@@ -3629,6 +3729,17 @@ function joinCastActions(from,to,progress,project){
  if(cuff&&cuff.every(l=>next.has(l.id)&&prev.get(l.id)?.k===next.get(l.id).k)){
   out.waving=out.cuffed=cuff.map(l=>next.get(l.id))
   connectWave(out)
+  // Talk and Wave can use opposite arms. Continue drawing the returning
+  // elbow as well, including if another action interrupts the handoff.
+  const other=[from.mats.cuffed,from.mats.returningCuff,to.mats.cuffed].find(chain=>
+   chain&&chain[0].id!==cuff[0].id&&chain.every(l=>{
+    const target=next.get(l.id)
+    return target&&!target.hide&&prev.get(l.id)?.k===target.k&&!usesBaseArt(target)
+   }))
+  if(other){
+   out.returningCuff=other.map(l=>next.get(l.id))
+   connectWave(out,out.returningCuff)
+  }
  }
  const prior=from.mats.waving
  if(prior&&out.waving&&out.waving[1].id===prior[1].id&&
@@ -3745,6 +3856,8 @@ function joinSaucerActions(from,to,t){
  to.ls.forEach(attach)
  out.dir=to.dir
  out.sequence=to.mats.sequence
+ // Keep the same shoulder drawing while the saucer banks between actions.
+ out.profileCuffs=to.mats.profileCuffs
  const a=from.mats.flight,b=to.mats.flight,root=next.get('saucer'),old=prev.get('saucer')
  const ground=mixJoint(a.ground.translate(old.x,old.y),b.ground.translate(root.x,root.y),w).translate(-root.x,-root.y)
  out.flight={...b,p:turn(a.p,b.p),lift:mix(a.lift,b.lift),travel:mix(a.travel,b.travel),ground}
@@ -4353,18 +4466,41 @@ function flightDrawing(mats,l,item,frame,draw){
    return false
   }
   const cuff=mats.profileCuffs?.get(l)
+  if(cuff?.waveSeam){
+   const m=local().scale(l.px>.5?-1:1,1),seam='M-4.8 -10C-14 -11 -9 3 3.1 18.4'
+   draw(m,seam+'L4 6L1 -2Z',0,paper,ink)
+   draw(m,seam,3.6,'none',ink)
+   return false
+  }
+  if(cuff?.sewn){
+   const m=local().scale(cuff.dir===2?1:-1,1)
+   const seam=l.h>60?'M2 -9C10.5 -10 6 5 1.85 16':'M2 -9C10.5 -10 6 5 3.24 13'
+   draw(m,seam+'L1 11L-1 -3Z',0,paper,ink)
+   draw(m,seam,2.8,'none',ink)
+   return false
+  }
   if(cuff){
    // Resolve *after* blending so a speaking elbow or a mid-wave turn
    // carries the hem around the shoulder without a second rotation.
    const {arm,fore,part,dir}=cuff
    const a=mats.get(arm).translate(arm.x,arm.y),b=mats.get(fore).translate(fore.x,fore.y)
    const angle=Math.atan2(a.e-b.e,b.f-a.f)*180/Math.PI
-   const slim=part==='Fish Head · Ink'||part==='High Five · Ink',scale=Math.hypot(a.a,a.b)
-   const m=new DOMMatrix().translate(a.e,a.f).rotate(angle).scale((dir===2?1:-1)*(slim?.83:1)*scale,scale)
-   const fill=part==='Hoodie Kid · Ink'||part==='Robot · Ink'?'#72ada4':part==='Skeleton · Ink'?ink:paper
-   draw(m,'M-10 22L-11 2Q-11 -9 -1 -10Q9 -10 10 0L11 21Q1 23 -10 22Z',3.7,fill,ink)
+   const scale=Math.hypot(a.a,a.b),quarter=dir%2===1
    const stripe=part==='Astronaut · Ink',stitch=part==='High Five · Ink'
-   draw(m,stitch?'M-8 17h3m3 0h3m3 0h3':'M-9 17Q0 18 10 16',stripe?4:1.8,'none',stripe?'#d3583e':ink)
+   const narrow=part==='Fish Head · Ink'||stitch
+   const fill=part==='Hoodie Kid · Ink'||part==='Robot · Ink'?'#72ada4':part==='Skeleton · Ink'?ink:paper
+   // Flare the hem around the bent arm. The small inward turn follows
+   // the forearm while leaving clearance on both sides of the seam.
+   const side=quarter?cuff.side:dir===2?1:-1
+   const reach=Math.hypot(b.e-a.e,b.f-a.f)/scale
+   const ease=quarter?side*Math.max(1.75,Math.min(4,4-(reach-33)*.375)):0
+   const m=new DOMMatrix().translate(a.e,a.f).rotate(angle+ease).scale(side*(narrow?.83:1)*scale,scale)
+   const edge=quarter?'M-12 27L-10 3Q-9 -10 -1 -10Q9 -10 10 1L13 26Q2 28 -12 27Z':
+    'M-10 22L-11 2Q-11 -9 -1 -10Q9 -10 10 0L11 21Q1 23 -10 22Z'
+   const hem=quarter?(stitch?'M-8 22h3m3 0h3m3 0h3':'M-9 22Q0 23 11 21'):
+    (stitch?'M-8 17h3m3 0h3m3 0h3':'M-9 17Q0 18 10 16')
+   draw(m,edge,3.7,fill,ink)
+   draw(m,hem,stripe?4:1.8,'none',stripe?'#d3583e':part==='Alien · Ink'?'#457973':ink)
    return true
   }
   if(frame.jaw){

@@ -1,17 +1,17 @@
 {
-  "build": "2.18.677",
-  "date": "2026-12-30T09:17:45-05:00",
-  "finding": "All 31 saved mouse rigs now trail the tail on the correct side in 55,504 sampled frames. The review also caught rear curls briefly flipping during action changes.",
-  "next": "Check the tail through interrupted gestures and both rear turns at phone size in Playtest.",
+  "build": "2.18.680",
+  "date": "2026-12-30T09:47:33-05:00",
+  "finding": "The latest sleeve review caught a stray elbow as Star Head switched arms. Both sleeves now follow their arms in 936 sampled transitions across 26 affected character views, including interruptions.",
+  "next": "Check Wave and Talk on a phone-sized screen when the character turns in the middle of a gesture.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "Laces/docs/ANIMATION_REVIEW.md": "db474df5497405619316af2de0e9301e099fe25b823e36c0daad33ef16dca034",
-    "FEEDBACK_LOG.md": "7bfd468c62b3cd337cbb4ae19a86df921bf94a5c3ce238c5cf23f521fe13eda1",
-    "QA_CHECKLIST.md": "708effc18077417d7ebc11ca530558ddb1695bb25c7a1cb1973c1e94e2cca49c"
+    "Laces/docs/ANIMATION_REVIEW.md": "b3f7dced96056aa8849569dbb07fa33df557c917295c856111c8d9cbcf9ef58f",
+    "QA_CHECKLIST.md": "6eb2ad18741bea5adb7b2dff3fdbd33342e1989120a4d68d8051840420d81850",
+    "FEEDBACK_LOG.md": "489f0cc41e39abe716dcf8d8d58cf19f90b67abc6ddb3ba60acb34b9ed48191f"
   },
   "watch": {
-    "Laces/Animation-Lab.html": "0f07404499c02d4a15b77709fcb07c56ac4bc0a311259ef2af2facc546d54fb9",
-    "Laces/Character Parts.html": "dd1a05b35f1097e9aee97ffa33383df9ecce4ed23d3181be6416f41a3a27c053",
+    "Laces/Animation-Lab.html": "d04684e162c8f1d5bd91e50f6f11fa549435776e7867ea8b669a64347ff8ab12",
+    "Laces/Character Parts.html": "5ddbb7b3bf44a79d653f95a9804445b8fcc3bda83e6c1d1492b5b0d12bcf2c38",
     "Laces/Mac/live-motion.js": "e8e56ce645480a7fa188daabee180b6b7e0cfccff053e110ea532de3715886b1",
     "Laces/Mac/rig-review.js": "e8f5b2607baf3bcc617c6b0151a3a259523f191406377744de28861fe4667253",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1"
