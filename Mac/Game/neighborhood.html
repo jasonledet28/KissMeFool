@@ -5692,6 +5692,7 @@ function shadeWatch(){
   }
   hc.drawImage(watchShade,0,0,hud.width,hud.height);
 }
+const skatePlot=EDGE_PLOTS.find(p=>p.name==='skate');
 function bakeHud(){
   const c=document.createElement('canvas');c.width=c.height=hud.width+2*HUD_PAD;
   const g=c.getContext('2d'),paper='#fff5d9',grass='#bed587',road='#969990';
@@ -5799,7 +5800,7 @@ function bakeHud(){
     footprint(l,1,palette[Math.floor(random()*palette.length)],true);
   for(const o of edits)if(o.layer==='Buildings')
     footprint(o,o.editScale||1,o.kind==='meetingHome'?'#b6a698':o.artId==='canalCondo'?'#b1684e':'#df793f',true);
-  const skate=EDGE_PLOTS.find(p=>p.name==='skate');
+  const skate=skatePlot;
   if(skate){
     rect(skate.x0,skate.z0,skate.x1-skate.x0,YARD_END-skate.z0,'#a8b8b4',1.5);
     for(const r of globalThis.skatePlaza?.parts||[]){
@@ -5849,6 +5850,9 @@ function landmarkMark(kind){
  return o.deleted||o.editHidden?null:[o.x,o.z];
 }
 const MAP_MARKS=[{at:()=>landmarkMark('arcade'),icon:'arcade',label:'Arcade'},{at:()=>landmarkMark('arena'),icon:"arena"},{at:()=>landmarkMark('school'),label:'P.S. 112',icon:'school'},{at:()=>typeof TREEHOUSE!=='undefined'&&TREEHOUSE.pit&&(!globalThis.INTRO||INTRO.homeKnown())&&TREEHOUSE.pit,label:'Home',icon:'tree'}];   // owner: "mark treehouse on map"
+// The paved plaza extends to the waterfront, a little short of the plot's back edge.
+if(skatePlot)MAP_MARKS.push({icon:'skatepark',label:'Skatepark',
+  x:(skatePlot.x0+skatePlot.x1)/2,z:(skatePlot.z0+YARD_END)/2});
 const helpPins=[],mapDiscs=[]
 // Map requests can carry a live actor. Locations, posters and lessons have no overhead pin.
 const streetHelp=(()=>{
@@ -5920,7 +5924,7 @@ function drawMapMark(mk,zoom=mapBox.classList.contains('big')?1:WATCH_ZOOM){
     hc.fillStyle='#ffcf3f';hc.fill();hc.strokeStyle='#1c1b19';hc.lineWidth=1.5*HS/zoom;hc.stroke();return
   }
   if(mk.icon==='help'||mk.icon==='lesson'){helpPins.push([mx,mz,mk.icon,mk.actor,mk.height,mk.near]);return}
-  const weight=mk.icon==='school' ? 1.12 : .85;
+  const weight=mk.icon==='school'||mk.icon==='skatepark' ? 1.12 : .85;
   const x=hudX(mx), y=hudZ(mz), k=HS*(zoom===1 ? .6 : weight/zoom), g=hc;
   g.save();
   // Rotate the pin location with the street, keeping the symbol upright.
@@ -5932,6 +5936,14 @@ function drawMapMark(mk,zoom=mapBox.classList.contains('big')?1:WATCH_ZOOM){
   const ix=x-s/2, iy=y-s/2;
   if(mk.icon==='sole'){
     globalThis.STORY?.drawPin(g,x,y,R);
+  }else if(mk.icon==='skatepark'){
+    // Raised kicks and two chunky wheels read at watch size, even on a short phone.
+    g.translate(x,y);g.scale(R/20,R/20);g.rotate(-.44);
+    g.lineJoin=g.lineCap='round';
+    g.strokeStyle='#243339';g.lineWidth=5;
+    g.beginPath();g.moveTo(-15,-6);g.lineTo(-10,-2);g.lineTo(10,-2);g.lineTo(15,-6);g.stroke();
+    g.fillStyle='#d74b32';
+    for(const u of [-8,8]){g.beginPath();g.arc(u,6,4.6,0,TAU);g.fill()}
   }else if(mk.icon==='arcade'){
     g.translate(x,y);g.scale(s/24,s/24);
     g.fillStyle='#293344';g.fillRect(-11,3,22,8);g.fillRect(-6,-5,4,10);
