@@ -1703,6 +1703,23 @@ console.log('Separate head details followed saved poses and preserved private ar
   if(m.earSwap)assert(!sample('Striped Kid',d,act,.31,g=>{g('ear_right').x++}).m.earSwap,label)
  }
  // Hat details follow the face. Only change unedited, visible stock.
+ // Directional costume prints belong to stock artwork only.
+ for(const name of ['Doctor Mouse','Flower Mouse'])for(const dir of [0,1,2,6,7]){
+  for(const act of rigActions.filter(a=>a!=='Float')){
+   const t=act==='Rest'?null:.35
+   const {m,get}=sample(name,dir,act,t),body=get('body'),item=api.stock[body.k]
+   const frame=api.frameDrawing(body,item,t),paths=[]
+   const paint=art=>api.flightDrawing(m,body,art,frame,(_,d,w,fill,stroke)=>paths.push({w,fill,stroke}))
+   const doctor=name==='Doctor Mouse',label=[name,dir,act].join(' ')
+   assert.equal(!!paint(item),doctor||dir===2||dir===6,label)
+   if(paths.length){
+    assert.equal(paths.length,doctor?3:2,label)
+    assert.equal(paths[0].stroke,'#241d17',label)
+    if(doctor)assert.deepEqual(paths[2],{w:0,fill:'#fff',stroke:'none'},label)
+   }
+   assert(!paint({...item}),label+' private shirt')
+  }
+ }
  const styles=['DJ','Flower','Librarian','Hoodie','King','Student','Doctor','Nurse',
   'Officer','Firefighter','Builder','Barista','Skater','Mail Carrier','Gardener','Ranger']
  for(const style of styles){
@@ -1722,7 +1739,7 @@ console.log('Separate head details followed saved poses and preserved private ar
     assert(Number.isFinite(a.e+a.f+a.a+a.d)&&path.length,label)
     paths++
    }),label)
-   const farClip=['Flower','Librarian'].includes(style)&&d>=4&&d<=6
+   const farClip=['Flower','Librarian'].includes(style)&&d>=3&&d<=6
    assert.equal(paths>0,!farClip,label)
   }
   for(const edit of [g=>{g('hat').x++},g=>{g('hat').hide=true},g=>{
@@ -1748,7 +1765,7 @@ console.log('Separate head details followed saved poses and preserved private ar
  for(const d of [0,1,7])for(const act of ['Rest','Run','Walk','Idle','Talk','Hop']){
   for(const t of act==='Rest'?[null]:[0,.3,.7]){
    const {m,get,point}=sample('Dee',d,act,t),hand=point('hand_left')
-   const contact=m.get(get('headwear')).translate(d===0?174:181,act==='Talk'?190:182)
+   const contact=m.get(get('headwear')).translate(d===0?174:d===7?176:181,d===7?(act==='Talk'?178:175):(act==='Talk'?190:182))
    close(contact.e,hand.e,'Dee cup x '+d+' '+act)
    close(contact.f,hand.f,'Dee cup y '+d+' '+act)
   }
