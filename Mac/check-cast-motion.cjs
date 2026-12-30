@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,fitCastPass642,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,fitCastPass642,fitCastPass655,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -156,6 +156,45 @@ for(const key of ['¾ R','¾ L']){
   fitCastPass(copy)
   assert.deepEqual(copy.cast[part][key],before,'a reopened view was refitted')
  }
+}
+// A saved 2.18.662 bird gets the same turn as a new rig. No repeated
+// displacement, reordering of edited layers or change to front/back.
+{
+ const chick='Square Chick · Ink',owl='Owl · Ink'
+ const old={cast:{[chick]:structuredClone(templates[chick]),[owl]:structuredClone(templates[owl])},custom:{}}
+ const by=(view,id)=>view.find(l=>l.id===id)
+ api.fitCastPass655(old)
+ for(const [i,key] of rigViewKeys.entries()){
+  by(old.cast[chick][key],'tail').x+=[0,17,11,15,0,-15,-11,-17][i]
+ }
+ const updated=structuredClone(old)
+ assert.equal(fitCastPass(updated),12)
+ assert.equal(fitCastPass(updated),0)
+ for(const part of [chick,owl]){
+  assert.deepEqual(updated.cast[part],S.cast[part])
+  for(const key of ['front','back'])assert.deepEqual(updated.cast[part][key],old.cast[part][key])
+ }
+ for(const [i,key] of rigViewKeys.entries()){
+  const v=Math.min(i,8-i),side=i>4?-1:1
+  if(v===0||v===4)continue
+  const ls=updated.cast[owl][key],prior=old.cast[owl][key],body=by(ls,'body')
+  if(v===1){
+   for(const id of ['eye_left','eye_right','glasses'])assert.equal(by(ls,id).x,by(prior,id).x+8*side)
+  }else if(v===2){
+   assert.equal(by(ls,'ear_right').x,body.x)
+   assert(ls.indexOf(by(ls,'ear_left'))<ls.indexOf(body))
+  }else{
+   assert((by(ls,'wing_left').x-body.x)*side<0)
+   assert((by(ls,'wing_right').x-body.x)*side>0)
+   assert(ls.indexOf(by(ls,'wing_left'))<ls.indexOf(body)&&ls.indexOf(body)<ls.indexOf(by(ls,'wing_right')))
+  }
+ }
+ by(old.cast[chick].side,'tail').x++
+ by(old.cast[owl].Left,'ear_right').poses={Wave:{x:205}}
+ const edits=structuredClone(old.cast)
+ assert.equal(fitCastPass(old),10)
+ assert.deepEqual(old.cast[chick].side,edits[chick].side)
+ assert.deepEqual(old.cast[owl].Left,edits[owl].Left)
 }
 const snapshot=JSON.stringify(S.cast)
 assert.equal(fitCastPass(S),0)

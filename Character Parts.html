@@ -552,6 +552,94 @@ function separateAccessories(project){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=664)return 0
+ let count=fitCastPass663(S)
+ for(const name of ['Tall Antenna · Ink','Owl · Ink']){
+  const views=S.cast[name]
+  if(!views||!templates[name])continue
+  // Compare against the fitted rig, including pose overrides and order.
+  // Never refit a direction with local edits or private artwork.
+  const ref={cast:{[name]:structuredClone(templates[name])},custom:{}}
+  fitCastPass655(ref)
+  const tall=name==='Tall Antenna · Ink'
+  for(const [dir,key] of rigViewKeys.entries()){
+   const v=Math.min(dir,8-dir),side=dir>4?-1:1,ls=views[key]
+   if(!ls||(tall?dir!==7:v===0||v===4))continue
+   if(!sameRegistration(ls,ref.cast[name][key])||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   const by=id=>ls.find(l=>l.id===id)
+   if(tall){
+    // Register the round insertion of the neck inside the breast.
+    // Compensate the crop so the Rest silhouette stays pixel-identical.
+    const head=by('head'),body=by('body')
+    const x=body.x-8,y=body.y+2
+    head.px+=(x-head.x)/head.w
+    head.py+=(y-head.y)/head.h
+    head.x=x
+    head.y=y
+   }else if(v===1){
+    for(const id of ['eye_left','eye_right','glasses']){
+     by(id).x+=side*8
+    }
+   }else if(v===2){
+    // The profile drawings already reflect the tufts. Seat the forward
+    // tuft on the crown and tuck the other behind the head.
+    const near=by('ear_right'),far=by('ear_left'),cx=by('body').x
+    near.x=cx
+    near.y-=6
+    far.x=cx-side*13
+    ls.splice(ls.indexOf(far),1)
+    ls.splice(ls.indexOf(by('body')),0,far)
+   }else{
+    // Keep each wing's original sweep. The long far wing peeks over
+    // the tail while the short one wraps around the visible flank.
+    const far=by('wing_left'),near=by('wing_right'),cx=by('body').x
+    far.x=cx-side*40
+    far.y-=22
+    near.x=cx+side*44
+    const i=ls.indexOf(far),j=ls.indexOf(near)
+    ls[i]=near
+    ls[j]=far
+   }
+   count++
+  }
+ }
+ S.castFitVersion=664
+ return count
+}
+function fitCastPass663(S){
+ if(S.castFitVersion>=663)return 0
+ // Bring old stock tail anchors forward before earlier passes compare
+ // against the current bird templates. Private art and fitted views win.
+ const count=fitSquareChickTail(S)+fitCastPass655(S)
+ S.castFitVersion=663
+ return count
+}
+function fitSquareChickTail(S){
+ const name='Square Chick · Ink',views=S.cast[name],base=templates[name]
+ if(!views||!base)return 0
+ const prior={cast:{[name]:structuredClone(base)},custom:{}}
+ fitCastPass600(prior)
+ const posed=structuredClone(prior.cast[name])
+ fitBirdFaces(prior)
+ let count=0
+ for(const [dir,key] of rigViewKeys.entries()){
+  const ls=views[key],tail=ls?.find(l=>l.id==='tail')
+  if(!tail||dir===0||dir===4)continue
+  const ref=base[key].find(l=>l.id==='tail')
+  // Original 662 fan pivot, reflected about the center of the artwork.
+  const reach=[0,.58,1,.65][Math.min(dir,8-dir)]
+  const oldX=240+(dir>4?1:-1)*reach*(31-3*reach)*.79*1.85
+  if(!matchesStockView([tail],[{...ref,x:oldX}]))continue
+  const aligned=ls.map(l=>l===tail?{...l,x:ref.x,px:ref.px}:l)
+  if(![base,posed,prior.cast[name]].some(r=>sameRegistration(aligned,r[key])))continue
+  if(artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+  tail.x=ref.x
+  tail.px=ref.px
+  count++
+ }
+ return count
+}
+function fitCastPass655(S){
  if(S.castFitVersion>=655)return 0
  const count=fitCastPass653(S)+fitBirdFaces(S)
  S.castFitVersion=655

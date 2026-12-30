@@ -577,3 +577,18 @@ Tested the dropdown against a copy of the current changes and independently agai
 | 11–12 · Editor and game | Rig Review matched Parts across 47,618 moving samples with the saved project. The packaged Playtest renderer matched 37,396 samples and passed 1,120 interrupted transitions. |
 
 Tested Speed, Bounce and Tilt per version, pose and view, across all four layouts. In a disposable review, Broccoli’s right Run kept 77%, 0% and 121% through reload while Front stayed at 100%. Reset restored the underlying settings. Checked 352 moving clips on seven rigs. Tilt scales the existing lean, so Mountain’s straight-on Front and Back runs retain their zero forward projection. Stored preview values do not change the motion bank, exports or game. The open 612 playtest was left alone. Normal-speed playback in that native session, live street encounters, scripted scenes and export strips were outside this check.
+
+## 2.18.665 · Square Chick and Owl turns
+
+F899–901. Compare the 2.18.662 standalone rigs in both directions through Stand, Idle, Walk, Run, Hop, Wave and Talk. Owl’s notes were left on Walk frame 1. Jason requested the corrections across the seven actions for those specific views. Both birds retain their front and back drawings.
+
+| Checks | Square Chick | Owl |
+| --- | --- | --- |
+| 1–3 · Identity, parts and ink | Kept the square silhouette and separate fan. Only its position changed. | Kept the round silhouette, independent eyes, glasses and ear tufts. Checked 441 individual layer edits. |
+| 4–7 · Face, limbs and props | The face and wings match the earlier drawings. | Eyes and frames move eight units toward the bill in both front diagonals. In profile the near tuft sits in the middle and the far tuft peeks over the head. |
+| 8–10 · Support and movement | At least 43% of the fan extends outside the body in every turn, with overlap at its base. No change in leg or foot contact. | Far wing sits behind the body, opposite the visible wing in both rear diagonals. Both feet keep their original timing and contact. |
+| 11–12 · Interaction and game | Checked 1,736 samples, including speech, and separate scripted flight frames. | Checked 1,736 samples, including speech, and separate scripted flight frames. |
+
+Compared the two birds at matched height with Mountain and Ghost. Neither bird uses clothes, hands or a carried prop. Verified 84 edited views per bird and a second load on copies of the saved project. Across 2,560 scripted samples, only the six turning directions for these birds differed. A continuous street encounter and exports remain untested.
+
+On disposable Rig Review records the first nonblank input selected Revise and pinned the paused frame. Erasing the draft restored the previous vote. Later explicit votes survived further typing. Checked paste, reload, direction and rig switches, and preservation of previously submitted notes. Typing alone never started a submission.

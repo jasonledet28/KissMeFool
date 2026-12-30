@@ -555,8 +555,23 @@ const rigReview=(()=>{
   resumeReview=false
   const prior=record[key]||{},fresh=alreadySent(key,prior),old=draft(key)
   let value={...prior,...context,...patch}
-  if(!('vote' in patch)){
+  if('vote' in patch){
+   delete value.voteBeforeNote
+  }else{
    value={note:'',vote:'',...old,...context,...patch}
+   // A new note defaults to Revise. Restore the previous choice on
+   // erasure unless the reviewer has explicitly voted in the meantime.
+   if('note' in patch){
+    if(!patch.note.trim()){
+     if(!old.note)return
+     value.note=''
+     value.vote=old.voteBeforeNote??value.vote
+     delete value.voteBeforeNote
+    }else if(!old.note?.trim()){
+     value.voteBeforeNote=old.vote||''
+     value.vote='Revise'
+    }
+   }
    if(!old.draftId||fresh||!old.note&&!old.reference){
     value.draftId=crypto.randomUUID()
     if(!('frame' in patch))Object.assign(value,pin)

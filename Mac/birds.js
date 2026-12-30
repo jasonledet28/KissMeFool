@@ -201,13 +201,18 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   hy+=(a.knotY-dy-hy)*peck
  }
  if(a.tip&&profile)a.tip.set((hx+dx)/100,-(hy+dy)/100,0)
- const wing=(s,near)=>{
+ // Parts fits Owl's separate drawings after import. Scripted birds draw
+ // directly, so apply the same view offsets here only for that path.
+ const owl=k===11&&!a.layer,owlRear=owl&&v===3
+ const wing=s=>{
+  const near=straight||s<0
   const flap=s<0?a.wingL:a.wingR
   const spread=straight?1:.72
-  const x=straight?s*rx*.78:near?rx*(profile?.14:-.18):rx*.57
+  const x=owlRear?(s<0?-40:44)/1.85:straight?s*rx*.78:near?rx*(profile?.14:-.18):rx*.57
+  const y=cy-(separate?5:owlRear&&s<0?22/1.85:0)
   const sign=straight?s:near?-1:1
-  layer(s<0?'wing_left':'wing_right','wing',x,cy-(separate?5:0))
-  at(x,cy-(separate?5:0),0,sign,1,()=>at(0,0,-flap*1.89,1,1,()=>{
+  layer(s<0?'wing_left':'wing_right','wing',x,y)
+  at(x,y,0,sign,1,()=>at(0,0,-flap*1.89,1,1,()=>{
    const len=(straight?12:near?profile?31:23:12)+spread*18*flap
    path('M-5 1Q-2 -10 '+len+' 5Q'+(len-2)+' 23 5 18Q-9 13 -5 1Z',wingFill)
    if(k===15){
@@ -218,10 +223,16 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    }else if(!straight&&near)path('M12 9l5 5m-11 -4l4 5',null,2)
   }))
  }
- const tail=()=>at(-reach*rx*.79,cy+(back?12:3),straight?0:back?.9:1.95,1,1,()=>{
-  path('M-6 -3L-13 14Q-3 20 12 14L6 -3Z',tint)
-  path('M-3 8l-1 7M3 9l1 6',null,1.9)
- })
+ // Square Chick's wide corners hide the fan on the diagonals. Move the
+ // root by whole Parts units so the feather crop stays on the same pixels.
+ const tailX=-reach*rx*.79-(k===10?[0,17,11,15,0][v]/1.85:0),tailY=cy+(back?12:3)
+ const tail=()=>{
+  layer('tail','tail',tailX,tailY)
+  at(tailX,tailY,straight?0:back?.9:1.95,1,1,()=>{
+   path('M-6 -3L-13 14Q-3 20 12 14L6 -3Z',tint)
+   path('M-3 8l-1 7M3 9l1 6',null,1.9)
+  })
+ }
  for(const s of [-1,1]){
   const lift=(s<0?a.liftL:a.liftR)+a.flight*leg*.42
   const x=s*(straight?10:profile?4:8),fx=x+reach*(s*a.step*10-a.flight*13)
@@ -229,15 +240,15 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   path('M'+x+' '+(bottom-5)+'L'+fx+' '+(-4-lift),null,3.4)
   at(fx,-4-lift,0,1,1,()=>path(back?'M-5 2Q0 -7 6 2Z':'M-5 2Q-4 -6 2 -3L'+(6+reach*4)+' 2Z',gold,2.5))
  }
- if(!back){layer('tail','tail',-reach*rx*.79,cy+(back?12:3));tail()}
- if(!straight)wing(1,false)
+ if(!back)tail()
+ if(!straight)wing(owlRear?-1:1)
  const face=(x,y,r)=>{
   const big=k===7
   if(back)return
   if(!a.splitFace)layer('eyes','face',x,y,separate?'head':'body')
   const eyeCount=profile?1:2
   at(x,y,0,1,1,()=>{
-   const ex=profile?r*.44:straight?0:r*.32
+   const ex=profile?r*.44:straight?0:r*.32+(owl?8/1.85:0)
    const offsets=(eyeCount===1?[0]:[-1,1]).map(s=>ex+s*r*.32)
    if(k===6||k===11||k===19){
     if(a.splitFace)layer('glasses','glasses',x+ex,y,separate?'head':'body')
@@ -303,6 +314,8 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   if(a.tilt)c.restore()
  }
  if(back)head()
+ const owlEar=(s,x,y)=>at(x,y,(s<0?a.earL:a.earR)?.r*Math.PI/180||0,s,1,()=>path('M-9 -3L8 -16L9 7',tint))
+ if(owl&&profile)at(-13/1.85,cy,0,rx/30,ry/36,()=>owlEar(-1,0,-27))
  layer('body','body',0,cy,'')
  at(0,cy,0,rx/30,ry/36,()=>{
   if(k===14)path('M-32 30L-2 -37Q0 -42 3 -36L32 30Q0 39 -32 30Z')
@@ -313,16 +326,17 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   if(k===3)for(let j=0;j<4;j++)path('M-26 '+j*7+'q23 3 52 0',null,2.6)
   if(k===8)for(const y of [1,18])path('M-24 '+y+'q6 9 12 0q6 9 12 0q6 9 12 0q6 9 12 0',null,2.4)
   if(k===5||k===14)for(const [x,y] of [[-9,7],[9,10],[0,24],[-15,22],[15,21]])oval(x,y,2.7,3,tint,2)
-  if(k===11)for(const s of [-1,1]){
+  if(owl&&profile)owlEar(1,0,-27-6/1.85*36/ry)
+  else if(k===11)for(const s of [-1,1]){
    if(a.splitFace)layer(s<0?'ear_left':'ear_right','ear',s*17*rx/30,cy-27*ry/36)
-   at(s*17,-27,(s<0?a.earL:a.earR)?.r*Math.PI/180||0,s,1,()=>path('M-9 -3L8 -16L9 7',tint))
+   owlEar(s,s*17,-27)
   }
   if(k===16&&!back)at(reach*16,6,0,1,1,()=>{path('M0 0L-12 -6V7L0 1L12 7V-6Z','#da7954',2.6);oval(0,0,3,3,gold,2)})
  })
- if(back){layer('tail','tail',-reach*rx*.79,cy+(back?12:3));tail()}
+ if(back)tail()
  else if(separate)head()
  else face(hx,hy-(k===14?0:6),rx*(k===14?.57:1))
  if(profile&&a.grip)knifeWing(rx,cy,wingFill)
- else if(straight){wing(-1,true);wing(1,true)}
- else wing(-1,true)
+ else if(straight){wing(-1);wing(1)}
+ else wing(owlRear?1:-1)
 }
