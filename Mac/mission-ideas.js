@@ -52,13 +52,14 @@ const missionIdeas=(()=>{
  }
  function controls(type,label,index,length){
   const move=dir=>`<button data-mi="${type}-${dir}" title="Move ${type} ${dir}" aria-label="Move ${label} ${dir}"${index===(dir==='up'?0:length-1)?' disabled':''}>${icon(dir)}</button>`
-  return `<div class="mi-controls">${length>1?`<div class="mi-order">${move('up')}${move('down')}</div>`:''}${remove(type,label)}</div>`
+  const caption=type==='task'?'<span class="mi-move-label">Move task</span>':''
+  return `<div class="mi-controls">${length>1?`<div class="mi-order">${caption}${move('up')}${move('down')}</div>`:''}${remove(type,label)}</div>`
  }
  function task(a,i,tasks){
   const n=i+1
   return `<article class="mi-task" data-task="${i}" aria-label="Task ${n}">
    <div class="mi-task-top">
-    <span class="mi-number">${n}</span>
+    <span class="mi-handle"${tasks.length>1?` draggable="true" title="Drag to move task ${n} with its reward and steps"`:''}><span class="mi-number">${n}</span></span>
     <textarea rows="1" data-idea="task" placeholder="What needs doing?" aria-label="Task ${n} name">${esc(a.title)}</textarea>
     <label class="mi-reward">${icon('star')}Reward<input data-idea="reward" aria-label="Task ${n} reward" placeholder="Add reward" value="${esc(a.reward)}"></label>
     ${controls('task','task '+n,i,tasks.length)}
@@ -120,6 +121,59 @@ const missionIdeas=(()=>{
   if(el.tagName==='TEXTAREA')fit(el)
   save()
  }
+ function move(list,from,to,taskIndex){
+  if(from===to||![from,to].every(i=>Number.isInteger(i)&&i>=0&&i<list.length))return
+  // The task object owns its reward and ordered steps. Only move it as a unit.
+  const [item]=list.splice(from,1)
+  list.splice(to,0,item)
+  save()
+  render()
+  const step=taskIndex!==undefined
+  const row=step?`[data-task="${taskIndex}"] [data-step="${to}"]`:`[data-task="${to}"]`
+  const dir=to===0||to>from&&to<list.length-1?'down':'up'
+  get('miPanel').querySelector(`${row} [data-mi="${step?'step':'task'}-${dir}"]`).focus()
+ }
+ function taskDragging(wrap){
+  let source,target
+  function highlight(card){
+   if(target===card)return
+   target?.classList.remove('mi-before','mi-after')
+   target=card
+   if(card&&card!==source)card.classList.add(+card.dataset.task<+source.dataset.task?'mi-before':'mi-after')
+  }
+  function clear(){
+   highlight(null)
+   source?.classList.remove('mi-dragging')
+   source=null
+  }
+  wrap.ondragstart=e=>{
+   const handle=e.target.closest('.mi-handle[draggable=true]')
+   if(!handle)return
+   source=handle.closest('[data-task]')
+   e.dataTransfer.effectAllowed='move'
+   e.dataTransfer.setData('application/x-scribble-task',source.dataset.task)
+   e.dataTransfer.setDragImage(source,28,28)
+   source.classList.add('mi-dragging')
+  }
+  // Fast drags can enter the destination just before release.
+  wrap.ondragenter=wrap.ondragover=e=>{
+   if(!source)return
+   e.preventDefault()
+   highlight(e.target.closest('[data-task]'))
+   e.dataTransfer.dropEffect=target&&target!==source?'move':'none'
+  }
+  wrap.ondragleave=e=>{
+   if(target&&!target.contains(e.relatedTarget))highlight(null)
+  }
+  wrap.ondrop=e=>{
+   if(!source)return
+   e.preventDefault()
+   const from=Number(source.dataset.task),to=Number(e.target.closest('[data-task]')?.dataset.task)
+   clear()
+   move(book.themes[book.selected].tasks,from,to)
+  }
+  wrap.ondragend=clear
+ }
  function act(op,el){
   if(op==='ideas'||op==='deliveries'){
    deliveries=op==='deliveries'
@@ -152,13 +206,7 @@ const missionIdeas=(()=>{
    case 'task-up':case 'task-down':case 'step-up':case 'step-down':{
     const step=op.startsWith('step-'),list=step?a.steps:t.tasks
     const from=step?j:i,to=from+(op.endsWith('-up')?-1:1)
-    if(!Number.isInteger(from)||from<0||from>=list.length||to<0||to>=list.length)return
-    // Swap the complete task so rewards and steps follow the title.
-    ;[list[from],list[to]]=[list[to],list[from]]
-    const row=step?`[data-task="${i}"] [data-step="${to}"]`:`[data-task="${to}"]`
-    const next=to===0||to===list.length-1?(step?'step':'task')+(to===0?'-down':'-up'):op
-    focus=`${row} [data-mi="${next}"]`
-    break
+    return move(list,from,to,step?i:undefined)
    }
    case 'remove-task':
     if((a.title||a.reward||a.steps.length)&&!confirm('Remove task '+(i+1)+' and its reward and steps?'))return
@@ -203,6 +251,7 @@ const missionIdeas=(()=>{
    pane.innerHTML='<div class="card" role="alert">Could not read saved ideas. Your data has been left alone. <button data-mi="reload">Try again</button></div>'
    return
   }
+  taskDragging(wrap)
   pane.oninput=edit
   pane.onkeydown=e=>{
    const field=e.target.dataset.idea

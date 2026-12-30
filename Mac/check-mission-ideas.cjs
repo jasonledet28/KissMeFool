@@ -29,6 +29,24 @@ const click=(mi,i,j,index)=>wrap.onclick({target:{closest:()=>({dataset:{mi,inde
 const type=(idea,value,i,j)=>pane.oninput({target:{dataset:{idea},value,...at(i,j)}})
 const enter=(idea,i,j)=>pane.onkeydown({key:'Enter',preventDefault(){},target:{dataset:{idea},...at(i,j)}})
 const current=()=>{const b=JSON.parse(raw);return b.themes[b.selected]}
+function drag(from,to,cancel=false){
+ const card=task=>({dataset:{task:String(task)},classList:{add(){},remove(){}}})
+ const source=card(from),dest=card(to)
+ const handle={closest:()=>source}
+ let prevented=false
+ const event={target:{closest:()=>dest},dataTransfer:{setData(){},setDragImage(){}},preventDefault(){prevented=true}}
+ wrap.ondragstart({...event,target:{closest:()=>handle}})
+ if(from>to)wrap.ondragenter(event)
+ else wrap.ondragover(event)
+ assert.equal(event.dataTransfer.dropEffect,'move')
+ assert(prevented)
+ prevented=false
+ if(!cancel){
+  wrap.ondrop(event)
+  assert(prevented)
+ }
+ wrap.ondragend()
+}
 let app=start()
 assert.match(pane.innerHTML,/Construction/)
 assert.match(pane.innerHTML,/Patch the pipe/)
@@ -47,6 +65,7 @@ enter('step',0,0)
 type('step','Clean pipe',0,1)
 assert.deepEqual(current().tasks[0].steps,['Open cover','Clean pipe','Close cover'])
 assert.doesNotMatch(pane.innerHTML,/data-mi="task-up"/)
+assert.doesNotMatch(pane.innerHTML,/draggable="true"/)
 const sewer=current().tasks[0]
 for(const [i,title] of [[1,'Fill hole'],[2,'Paint markings']]){
  click('add-task')
@@ -58,6 +77,17 @@ for(const [i,title] of [[1,'Fill hole'],[2,'Paint markings']]){
 const [,fill,paint]=current().tasks
 const construction=JSON.parse(raw).themes[0]
 const unchanged=raw
+assert.equal(pane.innerHTML.match(/draggable="true"/g).length,3)
+drag(0,1,true)
+assert.equal(raw,unchanged)
+drag(1,0)
+assert.deepEqual(current().tasks,[fill,sewer,paint])
+app=start()
+assert.deepEqual(current().tasks,[fill,sewer,paint])
+drag(0,2)
+assert.deepEqual(current().tasks,[sewer,paint,fill])
+drag(2,1)
+assert.equal(raw,unchanged)
 click('task-up',0)
 click('task-down',2)
 click('step-up',0,0)

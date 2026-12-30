@@ -31,6 +31,18 @@
 .mi-heading h2 span{font:600 13px system-ui;color:#65695e;vertical-align:middle;letter-spacing:0;margin-left:2px}
 .mi-task{border:1px solid var(--edge);border-radius:13px;background:var(--white);padding:15px 17px 11px;margin:0 0 12px}
 .mi-task-top{gap:10px}
+.mi-handle{display:flex;flex:none;align-items:center;width:48px;justify-content:flex-end}
+.mi-handle[draggable]{gap:5px;color:#507665;cursor:grab;-webkit-user-drag:element;user-select:none;-webkit-user-select:none}
+.mi-handle[draggable]::before{content:"";width:14px;height:21px;background:radial-gradient(circle,currentColor 1.5px,transparent 1.9px) 0 0/7px 7px}
+.mi-handle[draggable]:hover .mi-number{color:white;background:var(--green)}
+.mi-dragging{opacity:.55}
+/* Treat a task and all of its editable fields as one drop target. */
+.mi-detail:has(.mi-dragging) .mi-task:not(.mi-dragging)>*{pointer-events:none}
+.mi-before,.mi-after{position:relative;border-color:var(--green)}
+.mi-before::before,.mi-after::after{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--green);pointer-events:none}
+.mi-before::before{top:-9px}
+.mi-after::after{bottom:-9px}
+.mi-move-label{padding:0 7px 0 10px;font-size:12px;font-weight:600;color:var(--green);white-space:nowrap}
 .mi-controls,.mi-order{display:flex;flex:none;align-items:center}
 .mi-controls{gap:7px}
 .mi-order{border-radius:9px;border:1px solid var(--edge);background:#faf9f3}
@@ -43,7 +55,7 @@
 .mi-reward{margin:0;gap:5px;color:#60553b;font-size:12px}
 .mi-reward svg{color:#8c640b}
 .mi-reward input{width:clamp(118px,11vw,174px);margin:0 0 0 4px;color:#262920;padding:7px 9px;font-size:13px}
-.mi-steps{margin:6px 0 0 42px}
+.mi-steps{margin:6px 0 0 58px}
 .mi-step{gap:6px;margin:5px 0}
 .mi-step span{flex:none;font-size:12px;color:#606760;min-width:1.5em;text-align:right;font-variant-numeric:tabular-nums}
 .mi-step textarea{background:white;border-color:#e6e3d9;padding:7px 10px}
@@ -64,12 +76,13 @@
 .mi-warning,#miRetry{background:#ffe1d0;color:#8a321e}
 #miRetry{border-radius:10px;padding:10px 15px;margin-bottom:12px}
 #miRetry button{margin-left:10px}
-@media(max-width:1070px){
- .mi-task-top{display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:7px}
+@media(max-width:1130px){
+ .mi-move-label{display:none}
+ .mi-task-top{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:7px}
  .mi-task-top .mi-controls{grid-row:1;grid-column:3}
  .mi-reward{grid-column:2/-1;margin:0 0 5px 7px}
  .mi-reward input{flex:1;min-width:0}
- .mi-steps{margin-left:38px}
+ .mi-steps{margin-left:55px}
 }
 @media(max-width:840px){
  .mi-layout{grid-template-columns:minmax(0,1fr)}
