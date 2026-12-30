@@ -93,6 +93,10 @@ for(const key of [...used]){
 for(const item of [...used].map(k=>stock[k]).concat(Object.values(retiredParts)))
  for(const pieces of [...Object.values(item.pieces||{}),...Object.values(item.neckwearKit?.pieces||{})])
   for(const part of pieces)used.add(part.k)
+for(const k of [...used])for(const child of Object.values(stock[k].safetyKit||{})){
+ assert.equal(stock[child].kind,'accessory')
+ used.add(child)
+}
 assert.deepEqual(used,new Set(Object.keys(stock).filter(k=>!stock[k].eyeStyle||used.has(k))))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
 // Pre-208 layer sizes differ. Migrate untouched poses, preserve edited ones.

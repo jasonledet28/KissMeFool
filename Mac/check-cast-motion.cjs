@@ -1544,6 +1544,34 @@ console.log('Separate head details followed saved poses and preserved private ar
   const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
   return {m,get,point,ls}
  }
+ // Check the rendered stock layers, including a rotated head and the
+ // formerly occupied wrist. An independently positioned ear stays local.
+ for(let dir=0;dir<8;dir++)for(const act of rigActions.filter(a=>a!=='Float')){
+  const {m,get}=sample('Ollie',dir,act,act==='Rest'?null:.31)
+  for(const id of ['head','hat','ear_left','prop_right'])
+   assert(m.retouch?.has(get(id)),['Ollie',dir,act,id].join(' '))
+  assert(m.paths?.has(get('forearm_right')),'Ollie missing wrist '+dir+' '+act)
+ }
+ const moved=sample('Ollie',7,'Rest',null,get=>{get('ear_left').x+=2})
+ assert(!moved.m.retouch.has(moved.get('ear_left')))
+ for(const name of ['Curly Girl','Curly Boy']){
+  const {m,get}=sample(name,4,'Rest',null)
+  for(const side of ['left','right'])assert(m.reviewTurn.hidden.has(get('ear_'+side)))
+ }
+ for(const dir of [1,2]){
+  const {m,get}=sample('TV',dir,'Rest',null)
+  assert(m.reviewTurn.hidden.has(get('power_cord')))
+ }
+ for(const [name,dir] of [['Jo',2],['Kit',2],['Sal',2],['Bea',1]]){
+  const pose=act=>{
+   const {m,ls}=sample(name,dir,act,.29)
+   return {mats:m,ls,dir,act}
+  }
+  const from=pose('Walk'),to=pose('Run')
+  const mid=api.joinActions(from,to,.42,S).mats
+  assert.equal(mid.retouch,to.mats.retouch,name+' missing art during blend')
+  assert.equal(mid.reviewTurn,to.mats.reviewTurn,name+' missing turn during blend')
+ }
  // F988–993. Check the requested directions in Stand and each moving clip.
  for(const act of rigActions){
   const time=act==='Rest'?null:.31
@@ -1728,10 +1756,10 @@ console.log('Separate head details followed saved poses and preserved private ar
    const t=act==='Rest'?null:.35
    const {m,get}=sample(name,d,act,t),hat=get('hat'),item=api.stock[hat.k]
    const label=[name,d,act].join(' ')
-   if(!d){assert(!m.hatTurn,label);continue}
+   if(!d&&style!=='Skater'){assert(!m.hatTurn,label);continue}
    const v=Math.min(d,8-d)
-   const span=['Flower','Librarian','Hoodie','Gardener','Builder'].includes(style)?4:
-    style==='DJ'?3:['Barista','Skater','Mail Carrier'].includes(style)?1:2
+   const span=['Flower','Librarian','Hoodie','Gardener','Builder','Skater'].includes(style)?4:
+    style==='DJ'?3:['Barista','Mail Carrier'].includes(style)?1:2
    if(v>span)continue
    assert.equal(m.hatTurn?.layer,hat,label)
    let paths=0

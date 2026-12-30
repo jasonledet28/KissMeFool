@@ -294,7 +294,8 @@ window.characterRecipe=c=>{
 }
 window.characterPose=(c,time,show,still,handoff,review)=>{
  const target=animationTarget(c.part)
- if(!review&&!still&&!target.layered&&!['Float','Hop'].includes(c.act))return rig({...c,who:target.who,resident:target.resident},time,show,still)
+ // Use the layered crown on the original Ghost skeleton in Animate, too.
+ if(!review&&!still&&!target.layered&&c.part!=='Ghost · Ink'&&!['Float','Hop'].includes(c.act))return rig({...c,who:target.who,resident:target.resident},time,show,still)
  const views=viewsFor(c.part),action=still&&!review?(setupPose||'Rest'):c.act
  const ls=poseLayers(views[viewKeys[c.dir]]||views.front||Object.values(views)[0],action)
  const layers=()=>ls,$=()=>({value:action})
@@ -342,6 +343,13 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
    art+='<g transform="'+transform+'">'
    sheetDrawing(painted.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{art+=G(P(d,w,fill,stroke),x,y,r,sx,sy)})
    art+='</g>'
+  }else if(!flight&&painted.retouch?.has(l)){
+   const group=(t,content)=>'<g transform="matrix('+[t.a,t.b,t.c,t.d,t.e,t.f].join(' ')+')">'+content+'</g>'
+   paintTurn(painted.retouch.get(l),m,frame,(t,d,w,fill,stroke)=>{
+    art+=group(t,P(d,w,fill,stroke))
+   },(t,x,y,w,h,u,v,sw,sh)=>{
+    art+=group(t,'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" overflow="hidden" viewBox="'+[u,v,sw,sh].join(' ')+'"><image width="1" height="1" preserveAspectRatio="none" href="'+frame.url+'"/></svg>')
+   })
   }else if(!flight)art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
   if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
  }

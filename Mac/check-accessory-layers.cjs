@@ -46,7 +46,7 @@ if(!process.argv[2]){
  for(const [n,list] of Object.entries({Bea:['satchel','satchel_strap','earring_left','postal_patch'],
  'Coffee Cop':['badge','belt','buckle','cap_badge'],Cowboy:['vest','badge','bandana'],
  'Graffiti Kid':['crown_patch','drawstrings','pocket'],Broccoli:['sprout','pocket'],Jo:['jersey_number'],
- Inspector:['tie','safety_vest'],'Mrs. Bloom':['earring_right'],Dee:['shirt_print','drawstrings']}))
+ Inspector:['tie','safety_vest','suspender_left','suspender_right'],'Mrs. Bloom':['earring_right'],Dee:['shirt_print','drawstrings']}))
   for(const id of list)assert(face(n).includes(id),n+' missing '+id)
 }
 // A translated, mirrored, resized and ordered outfit with a hand-edited

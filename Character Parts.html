@@ -576,6 +576,36 @@ function fitRearPerch(S){
  }
  return count
 }
+// Shared artwork for the Inspector's suspenders. The existing safety_vest
+// joint carries the belt. Each webbing strip can be reused independently.
+function separateSafetyStraps(ls,project){
+ const l=ls.find(p=>p.id==='safety_vest')
+ if(!l)return false
+ const jacket=templates['Inspector · Ink']?.front?.find(p=>p.id==='body')
+ const kit=stock[jacket?.k]?.safetyKit
+ if(!kit)return false
+ if(!['piece-8cbf901416541e1b8032ba20','piece-e1791bf155546212c09de84f','piece-803e97be69cf2e77b29e51d8'].includes(l.k)||
+  l.hide||l.poseOnly||l.poses||l.parent!=='body'||l.flip||l.r||l.scale!==1||l.x!==240||l.y!==255.25||
+  l.px!==.5||l.py!==.5||l.h!==115.5||![104,95,76].includes(l.w)||usesBaseArt(l)||l.scaleX||l.scaleY||
+  ls.some(p=>/^suspender_/.test(p.id))||[l.k,kit.belt,kit.webbing].some(k=>rigAsset(project,k)!==stock[k]))return false
+ const side=l.w===76,quarter=l.w===95
+ const head=ls.find(p=>p.id==='eye_left')||ls.find(p=>p.id==='ear_right')
+ const sign=head?.x<240?-1:1
+ const belt={...l,k:kit.belt,h:18,y:283.75}
+ const pieces=[-1,1].map(s=>{
+  const near=quarter&&s!==sign,dx=side?29:quarter?near?15:34:33
+  return {...l,id:s<0?'suspender_left':'suspender_right',k:kit.webbing,
+   x:240+s*dx,y:206.5,py:9/l.h,w:side?10:quarter?near?17:12:18,order:{}}
+ })
+ const before=[...ls]
+ ls.splice(ls.indexOf(l),1,...pieces,belt)
+ for(const act of new Set(before.flatMap(a=>Object.keys(a.order||{})))){
+  const rank=a=>a.order?.[act]??a.order?.Base??before.indexOf(a)
+  const stack=before.filter(a=>!a.poseOnly||a.poseOnly===act).sort((a,b)=>rank(a)-rank(b))
+  stack.flatMap(a=>a===l?[...pieces,belt]:[a]).forEach((p,i)=>{(p.order??={})[act]=i})
+ }
+ return true
+}
 // F894. A stock registration is the join between the original painting and
 // its measured components. Never infer a match by character or layer name.
 function separateView(ls,project,neckwear=false){
@@ -630,7 +660,7 @@ function separateView(ls,project,neckwear=false){
   groups.set(l,block)
   block.forEach(p=>taken.add(p.id))
  }
- if(!groups.size)return false
+ if(!groups.size)return separateSafetyStraps(ls,project)
  // Expand the layer in place in each separately authored stacking order.
  const expand=l=>groups.get(l)||[l],expanded=ls.flatMap(expand)
  const orders=new Set(ls.flatMap(l=>Object.keys(l.order||{})))
@@ -640,6 +670,7 @@ function separateView(ls,project,neckwear=false){
  let i=0
  for(const act of orders)plans[i++].forEach((l,j)=>{(l.order??={})[act]=j})
  ls.splice(0,ls.length,...expanded)
+ separateSafetyStraps(ls,project)
  return true
 }
 function separateAccessories(project){
@@ -651,6 +682,27 @@ function separateAccessories(project){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=710)return 0
+ let count=fitCastPass679(S)
+ // The original rear quarter has a bent empty hand. Carry the same
+ // independent frog as Left. A removed or customised layer stays removed.
+ const name='Striped Kid · Ink',ls=S.cast[name]?.['Rear L']
+ if(ls&&templates[name]&&!ls.some(l=>l.id==='frog')){
+  const rig=structuredClone(templates[name])
+  fitCastPass679({cast:{[name]:rig},custom:{}})
+  const source=rig['Rear L'],frog=rig.Left.find(l=>l.id==='frog')
+  if(frog&&sameRegistration(ls,source)&&artworkKeys([...ls,frog]).every(k=>stock[k]&&rigAsset(S,k)===stock[k])){
+   const {order,...pet}=frog,i=ls.findIndex(l=>l.id==='hand_right')
+   if(i>=0){
+    ls.splice(i,0,{...pet,x:ls[i].x-14,y:ls[i].y-8})
+    count++
+   }
+  }
+ }
+ S.castFitVersion=710
+ return count
+}
+function fitCastPass679(S){
  if(S.castFitVersion>=679)return 0
  let count=fitCastPass673(S)
  // Use ordinary editable Stand offsets. Only migrate the original drawing
@@ -2198,11 +2250,277 @@ function matrixList(time,motion={},view=layers(),project){
    mats.princessHair={dir:motion.dir,ref}
  }
  mats.dir=motion.dir
+ fitReviewTurns(mats,motion,view,project)
+ fitHumanTurns(mats,motion,view,project,time)
+ fitPropTurns(mats,motion,view,project,time)
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
 }
 // Resolve directional stock art on the posed layers. Never rewrite the
 // saved hierarchy, imported masters, or the artist's per-action stack.
+// Render-only fits. Preserve private art and hand-registered joints.
+function fitHumanTurns(mats,{part,dir,act},view,project,time){
+ if(!/^(Coffee Cop|Curator|Bea|Sal|Inspector) · Ink$/.test(part)||typeof templates==='undefined')return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ const refs=townPoseRefs(referenceLayers(source,view),part,dir,act)
+ const original=stockRegistration(refs,project)
+ const layer=id=>view.find(l=>l.id===id)
+ const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&original(l)
+ const paint=(id,fn)=>{const l=layer(id);if(clean(l))(mats.retouch??=new Map()).set(l,fn)}
+ const sign=dir>4?-1:1,v=Math.min(dir,8-dir)
+ const normal=(c,f)=>c.image(f.x,f.y,f.w,f.h)
+ const ink='#241d17',paper='#fff9ea'
+ const line=(c,d,w,fill,stroke=ink)=>c.path(d,w,fill||'none',stroke)
+ if(act==='Rest'&&(part==='Coffee Cop · Ink'&&v===3||part==='Sal · Ink'&&dir===3)){
+  const side=dir===3?'left':'right'
+  const group=['arm','forearm','hand','shoulder'].map(k=>layer(k+'_'+side))
+  if(group.every(clean)){
+   reverseElbow(mats,...group)
+   if(part==='Sal · Ink'){
+    mats.cornerElbow={id:group[1].id,outer:15.408,inner:7.776}
+    const a=mats.get(group[0]).translate(group[0].x,group[0].y)
+    const forward=new DOMMatrix().translate(a.e,a.f).rotate(-17).translate(-a.e,-a.f)
+    for(const l of group)mats.set(l,forward.multiply(mats.get(l)))
+   }
+  }
+ }
+ if(part==='Coffee Cop · Ink'){
+  if(dir===7&&clean(layer('hat'))&&clean(layer('cap_badge'))){
+   for(const l of [layer('hat'),layer('cap_badge')])mats.set(l,mats.get(l).translate(63.36,0))
+  }
+  if(v===0||v===1)paint('hat',(c,f)=>{
+   normal(c,f)
+   if(dir===7)c.scale(-1,1)
+   c.rotate(.24)
+   line(c,'M-33 1 Q-30 17 1 17 Q32 17 35 1Z',3,ink)
+   line(c,'M-21 10 Q-11 14 5 13',2,null,'#527388')
+  })
+  if(v===2){
+   paint('hat',(c,f)=>{
+    c.scale(sign,1)
+    line(c,'M-39 -3 Q-44 -30 -17 -36 C3 -42 35 -34 37 -24 L33 3 Q-2 3 -39 -3Z',5,'#283f54')
+    line(c,'M-39 -6 L33 -2 Q64 -1 65 6 Q53 13 29 7 L-39 1Z',4,ink)
+    line(c,'M-27 -25 Q-18 -30 -8 -30',3,null,'#527388')
+   })
+   paint('cap_badge',(c,f)=>{c.translate(sign*26,-3);c.scale(.55,1);normal(c,f)})
+  }
+  if(dir===6)paint('mustache',(c,f)=>{
+   c.translate(-10,-1)
+   c.image(-12,-9,12,17,0,0,.5,1)
+   c.image(-.5,-9,23,17,.5,0,.5,1)
+  })
+  return
+ }
+ if(part==='Curator · Ink'&&v===3){
+  for(const l of view)if(l.kind==='ear'||l.id.startsWith('earring_'))paint(l.id,()=>{})
+  return
+ }
+ const open=part==='Curator · Ink'&&(v===1||dir===6)||part==='Bea · Ink'&&dir===1||
+  part==='Sal · Ink'&&(dir===1||v===2||dir===3)||part==='Inspector · Ink'&&(v===1||dir===6||v===3)
+ if(open)paint(v===3?'ear_right':'ear_left',(c,f)=>{
+  c.translate(f.x+f.w/2,f.y+f.h/2);c.scale(v===3?-sign:sign,1)
+  line(c,'M11 -6 C6 -20 -12 -18 -12 0 C-12 15 5 20 11 8',4.7,paper)
+  line(c,'M-5 2 Q-4 -7 3 -3',2.5)
+ })
+ if(part==='Curator · Ink'&&v===2)paint('glasses',(c,f)=>{
+  c.scale(sign,1)
+  line(c,'M-42 -10 L-20 -5',3.5)
+  line(c,'M-35 -23 L-8 -11 C5 -14 17 -11 17 -3 Q15 15 0 15 Q-17 16 -20 -3Z',5,paper)
+ })
+ if(part==='Bea · Ink'&&dir===1){
+  paint('glasses',(c,f)=>{
+   c.image(f.x,f.y,f.w-13,f.h,0,0,1-13/f.w,1)
+  })
+  paint('satchel',(c,f)=>c.image(-33.25,f.y,66.5,f.h))
+ }
+ if(part==='Sal · Ink'&&(v===2||dir===1))paint('hair',(c,f)=>{
+  c.scale(sign,1)
+  if(v===2){
+   line(c,'M-39 78 C-75 66 -79 10 -68 -22 Q-62 -42 -49 -43 Q-55 -61 -27 -54 C12 -66 73 -54 70 -21 C70 -5 47 3 8 -5 Q-1 2 1 24 L-13 33 Q-19 62 -39 78Z',4,ink)
+   line(c,'M-51 -7 Q-36 -39 5 -35 Q35 -30 48 -36 M13 -21 Q32 -17 44 -22 M-53 14 Q-58 39 -41 54',2.3,null,'#896f61')
+  }else{
+   line(c,'M-68 33 Q-87 -31 -54 -42 Q-58 -60 -25 -53 C36 -72 72 -46 69 -16 Q68 2 53 18 L44 -10 Q24 5 -25 -4 L-46 19 Q-62 16 -68 33Z',4,ink)
+   line(c,'M-51 -17 Q-23 -38 25 -34 Q39 -32 48 -36 M-15 -20 Q6 -25 31 -21',2.3,null,'#896f61')
+  }
+ })
+}
+
+// Keep stock corrections local to the posed drawing. Both the split hat
+// and its patch are registered against the same original cap.
+function fitPropTurns(mats,{part,dir,act},view,project,time){
+ if(!/^(Ghost|Gus|Kit|Windy Hat|Skater Mouse|Mail Carrier Mouse|Ollie) · Ink$/.test(part))return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ const refs=referenceLayers(source,view)
+ const original=stockRegistration(refs,project),by=new Map(view.map(l=>[l.id,l]))
+ const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(!project||rigAsset(project,l.k)===stock[l.k])
+ const plain=l=>clean(l)&&original(l)
+ const v=Math.min(dir,8-dir),sign=dir>4?-1:1
+ const hat=by.get('hat'),body=by.get('body'),head=by.get('head'),prop=by.get('prop_right')
+ const ink='#241d17',paper='#fff9ea'
+ function touch(l,paint){
+  ;(mats.retouch??=new Map()).set(l,(c,f)=>{
+   const path=(d,color,width=0,edge=ink)=>c.path(d,width,color||'none',edge)
+   paint(c,()=>c.image(f.x,f.y,f.w,f.h),path,f)
+  })
+ }
+ if(part==='Ghost · Ink'){
+  const crown=by.get('crown')
+  if(plain(crown))touch(crown,(c,paint)=>{
+   c.translate(sign*[3,8,15,4,6][v],[-4,-6,-8,-14,-15][v])
+   c.rotate(sign*[0,4,10,-7,-3][v]*Math.PI/180)
+   paint()
+  })
+ }else if(part==='Kit · Ink'||part==='Gus · Ink'){
+  const kit=part==='Kit · Ink'
+  if(plain(hat)){
+   const patch=by.get('cap_patch')
+   for(const a of [hat,patch])if(plain(a))touch(a,(c,paint)=>{
+    const x=hat.x-a.x,y=hat.y-a.y
+    c.translate(x+(kit?sign*(v>2?-3:9):1),y-(kit?7:4))
+    c.rotate(kit?sign*6*Math.PI/180:0)
+    c.scale(kit?1.15:1.14,kit?1.11:1.12)
+    c.translate(-x,-y)
+    paint()
+   })
+  }
+  if(kit){
+   const stripes=by.get('shirt_stripes')
+   if(plain(stripes))touch(stripes,(c,paint)=>{c.scale(.90,1);paint()})
+   // Restore the two contour segments underneath the baked-in cuff stripe.
+   const cuffs=[[[30,23,49],[30,23,44],[24,24,12],[22,24,-33],[24,24,-49],[23,24,-44],[21,24,-12],[28,24,33]],
+    [[23,24,-37],[22,24,-31],[20,23,-5],[27,24,24],[29,24,37],[28,24,31],[21,24,5],[21,24,-25]]]
+   for(const [i,id] of ['shoulder_left','shoulder_right'].entries()){
+    const l=by.get(id)
+    if(plain(l))touch(l,(c,paint,path,f)=>{
+     paint()
+     const [x,y,r]=cuffs[i][dir]
+     c.translate(f.x+x,f.y+y);c.rotate(r*Math.PI/180)
+     path('M-16.8 -7V7 M16.8 -7V7',null,4.6)
+    })
+   }
+  }else if(clean(prop)&&original({...prop,flip:false})){
+   // Gum Crew's stepped nozzle and yellow collar. Retain the existing
+   // lead, grip and registration on the shoulder rig.
+   touch(prop,(c,paint,path,f)=>{
+    const h=f.h+f.y-8
+    c.image(f.x,8,f.w,h,0,1-h/f.h,1,h/f.h)
+    if(v>=3)c.scale(-1,1)
+    c.rotate(-.13)
+    path('M-8 -7L-6 16H9L12 -12','#344951',4)
+    path('M-16 -32H29V-25H47V-10H29V-3H-16Z','#344951',4)
+    path('M20 -32H30V-3H20Z','#ffcc50',3)
+    path('M41 -29H51V-6H41Z','#ef829b',3)
+    path('M-4 -18C-4 -26 9 -26 9 -18S-4 -10 -4 -18Z','#ef829b',2)
+   })
+  }
+ }else if(part==='Mail Carrier Mouse · Ink'&&v===2&&plain(body)){
+  touch(body,(c,paint,path,f)=>{
+   paint();c.translate(f.x,f.y)
+   c.translate(dir===2?24:8,24);path('M0 0H13V19H0Z','#4c86ae')
+  })
+ }else if(part==='Skater Mouse · Ink'&&plain(hat)){
+  mats.hatTurn={name:'Skater',layer:hat}
+ }else if(part==='Windy Hat · Ink'&&dir>=1&&dir<=3){
+  const bird=by.get('prop'),ref=templates[part][v>=3?(dir===4?'front':'¾ R'):rigViewKeys[dir]].find(l=>l.id==='prop')
+  if(!clean(bird)||!ref||bird.k!==ref.k||bird.x!==[0,286,255,189,185,189][dir]||bird.y!==(dir===2?253:242)||!stockRegistration([ref],project)({...bird,x:ref.x,y:ref.y,px:ref.px,flip:ref.flip}))return
+  if(v<=2&&bird.order?.Base==null&&(bird.order?.[act]==null||act==='Wave'&&bird.order.Wave===(v===1?21:19))){
+   mats.townDepth=true
+   mats.sequence=[bird,...(mats.sequence||drawOrder(view,act)).filter(a=>a!==bird)]
+   touch(bird,(c,paint)=>{
+    c.translate(v===2?13:-5,v===2?-11:-2)
+    if(v===2){c.translate(10,6);c.scale(-1,1)}
+    paint()
+   })
+  }
+  if(v>=3)touch(bird,(c,paint,path)=>{
+   c.translate(-6,0)
+   path('M-1 -3L21 15L19 8L28 10L12 -10Z','#72ada5',2.7)
+   path('M-6 -9L-9 -1M4 -7L2 0',null,3.8)
+   path('M-14 -16Q-16 -36 -1 -36C14 -36 16 -18 13 -10Q2 -4 -9 -8Z','#d95c40',3)
+   path('M-12 -21Q-4 -23 3 -10Q-16 -4 -12 -21ZM12 -22Q5 -23 2 -10Q17 -4 12 -22Z','#72ada5',2.5)
+  })
+ }else if(part==='Ollie · Ink'){
+  if(clean(head)&&stockRegistration(townPoseRefs(refs,part,dir,act),project)(head)){
+   for(const l of view){
+    if(l===head||plain(l)&&(l.parent==='head'||l.parent==='hat'))touch(l,(c,paint)=>{
+     c.translate((240-head.x)*(l.flip?-1:1),-6)
+     paint()
+    })
+   }
+  }
+  if(!plain(prop))return
+  touch(prop,()=>{})
+  const arm=by.get('arm_right'),fore=by.get('forearm_right'),hand=by.get('hand_right'),sleeve=by.get('shoulder_right')
+  if(![arm,fore,hand,sleeve].every(plain)||!body)return
+  const side=dir<3||dir===7?1:-1
+  const origin=mats.get(body).translate(arm.x,arm.y)
+  const gait=act==='Walk'||act==='Run',swing=gait&&time!=null?Math.sin(2*Math.PI*time)*(act==='Run'?26:13):0
+  const angle=side*(v===2?88:74)+swing
+  const upper=origin.rotate(angle)
+  const wrist=origin.rotate(swing).translate(side*(v===2?0:18),69)
+  mats.set(arm,upper.translate(-arm.x,-arm.y))
+  mats.set(sleeve,upper.scale(.74,1).translate(-arm.x,-arm.y))
+  mats.set(fore,upper.translate(-arm.x,-arm.y))
+  mats.set(hand,wrist.translate(-hand.x,-hand.y))
+  mats.paths??=new Map()
+  deckArm(mats,by)
+  if(dir===2&&hand.order?.Base==null&&(hand.order?.[act]==null||act==='Wave'&&hand.order.Wave===12)){
+   const stack=(mats.sequence||drawOrder(view,act)).filter(a=>a!==hand)
+   mats.townDepth=true
+   stack.splice(stack.indexOf(body),0,hand)
+   mats.sequence=stack
+  }
+ }
+}
+
+// Directional corrections to the original parts. An edited pose, private
+// master or hand-set stack takes precedence over the stock turnaround.
+function fitReviewTurns(mats,{part,dir,act},view,project){
+ if(!/^(Curly Boy|Curly Girl|Striped Kid|Jo|Cap Boy|TV) · Ink$/.test(part))return
+ const src=templates[part]?.[rigViewKeys[dir]]
+ if(!src)return
+ const base=referenceLayers(src,view)
+ const refs=part==='Jo · Ink'||part==='TV · Ink'?poseLayers(base,act):townPoseRefs(base,part,dir,act)
+ const match=stockRegistration(refs,project),get=id=>view.find(l=>l.id===id)
+ const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&match(l)
+ const stack=mats.sequence||drawOrder(view,act)
+ const movable=!view.some(l=>l.order?.Base!=null||l.order?.[act]!=null&&l.order[act]!==refs.find(r=>r.id===l.id)?.order?.[act])
+ function place(group,before){
+  if(!movable||!group.every(l=>stack.includes(l)))return
+  const rest=stack.filter(l=>!group.includes(l))
+  rest.splice(before?rest.indexOf(before):rest.length,0,...group)
+  mats.sequence=rest
+  mats.townDepth=true
+ }
+ const turn=mats.reviewTurn={hidden:new Set()}
+ if(part==='TV · Ink'){
+  const cord=get('power_cord')
+  if(!clean(cord)||!clean(get('body')))return
+  if(dir===1||dir===2)turn.hidden.add(cord)
+  if(dir===3||dir===4)turn.reflected=cord
+  if(dir===6&&movable){
+   turn.socket=cord
+   place([cord],get('antenna_left'))
+  }
+ }
+ if(dir===4&&part.startsWith('Curly ')&&clean(get('hair_front')))
+  for(const ear of [get('ear_left'),get('ear_right')])if(clean(ear))turn.hidden.add(ear)
+ if(part==='Curly Girl · Ink'&&clean(get('hair'))){
+  const hair=get('hair')
+  if(dir===2||dir===6)turn.trail=hair
+  if(dir>=3&&dir<=5&&movable){turn.cascade=hair;place([hair],get('hair_front'))}
+ }
+ if(part==='Jo · Ink'){
+  const hand=get(dir===5?'hand_right':'hand_left')
+  if((dir===3||dir===5)&&clean(hand)&&clean(get(hand.parent)))mats.turnArt.flipAtWrist=hand
+  if(dir===2&&clean(get('ear_left'))&&clean(get('hair')))turn.profileEar=get('ear_left')
+ }
+ if(part==='Cap Boy · Ink'&&dir===6&&clean(get('body')))turn.shirt=get('body')
+ if(part==='Striped Kid · Ink'&&dir===2&&clean(get('frog'))&&clean(get('hand_right')))
+  place([get('frog'),get('hand_right')],get('body'))
+}
 function mirrorStandView(part,dir,act){
  return dir===6&&/^(Jo|Pip|Nico|Ace) · Ink$/.test(part)||
   dir===5&&part==='Cowboy · Ink'||act==='Rest'&&dir===3&&part==='Fry Guys · Ink'
@@ -4171,6 +4489,8 @@ function joinCastActions(from,to,progress,project){
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
  out.turnArt=to.mats.turnArt
+ out.reviewTurn=to.mats.reviewTurn
+ out.retouch=to.mats.retouch
  out.mirrorStand=blendMirror(from,to,progress,project)
  out.hatTurn=to.mats.hatTurn
  out.haircut=to.mats.haircut
@@ -4546,6 +4866,8 @@ function joinActions(from,to,progress,project){
  const m=new Map(),paths=new Map()
  m.dir=to.dir
  m.turnArt=to.mats.turnArt
+ m.retouch=to.mats.retouch
+ m.reviewTurn=to.mats.reviewTurn
  m.mirrorStand=blendMirror(from,to,progress,project)
  m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
  m.sequence=to.mats.sequence
@@ -5099,6 +5421,14 @@ function mouseHeadwear(name,local,frame,dir,draw){
  const at=(w,h)=>center.scale(side*frame.w/w,frame.h/h)
  const seam=(m,d)=>draw(m,d,1.65,'none',ink)
  const badge=(m,color,r=5)=>draw(m.scale(r/5),'M-5 0C-5 -6.7 5 -6.7 5 0S-5 6.7 -5 0Z',2,color,ink)
+ if(name==='Skater'){
+  const m=local.scale(side*1.1,1.05).translate(profile?-5:0,3)
+  const path=(d,color,width)=>draw(m,d,width,color||'none',ink)
+   path('M-23 -3Q-23 -25 -2 -25Q20 -26 23 -4L24 2Q0 -2 -24 2Z','#718ea6',2.3)
+   path('M-23 -5Q0 -10 23 -5',null,2)
+   path(['M-21 1Q0 -3 21 1Q14 6 -21 1Z','M-12 -1Q-34 -4 -34 2Q-26 5 -12 3Z','M-15 -2Q-43 -4 -43 3Q-31 5 -15 3Z','M8 -2Q37 -2 37 5Q14 5 4 2Z','M-21 1Q0 -3 21 1Q14 6 -21 1Z'][v],paper,2)
+  return true
+ }
  if(name==='Flower'||name==='Librarian'){
   // The left edge of the front view shows her right ear. The same
   // clip disappears behind the head from Rear R through Left.
@@ -5194,16 +5524,11 @@ function mouseHeadwear(name,local,frame,dir,draw){
   draw(m,'M-34 -2C-34 -9 34 -9 34 -2S-34 5 -34 -2Z',2.2,paper,ink)
   return true
  }
- if((name==='Skater'||name==='Mail Carrier')&&v===1){
+ if(name==='Mail Carrier'&&v===1){
   // The skater's brim points back. Keep the existing profile and rear cuts.
-  const skater=name==='Skater',blue=skater?'#718ea6':'#4c86ae'
-  const m=local.scale(side*frame.w/50,frame.h/(skater?30.5:14.5))
-  if(skater){
-   draw(m,'M-22 -6Q-20 -24 -2 -24Q18 -25 22 -6Z',2.2,blue,ink)
-   draw(m,'M-15 -3Q-34 -5 -34 1Q-28 4 -13 2Z',2.2,paper,ink)
-  }
+  const blue='#4c86ae',m=local.scale(side*frame.w/50,frame.h/14.5)
   draw(m,'M-23 -6Q0 -12 22 -6L24 2Q0 -3 -23 2Z',2.2,blue,ink)
-  if(!skater)draw(m,'M-9 -2Q33 -6 34 2Q21 6 -9 2Z',2.2,paper,ink)
+  draw(m,'M-9 -2Q33 -6 34 2Q21 6 -9 2Z',2.2,paper,ink)
   return true
  }
  if(name==='Gardener'){
@@ -5479,6 +5804,34 @@ function flightDrawing(mats,l,item,frame,draw){
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
+  const review=mats.reviewTurn
+  if(review?.hidden.has(l))return true
+  if(review?.socket===l){
+   draw(local().translate(-53,0),'M-4 0A4 4 0 1 0 4 0A4 4 0 1 0 -4 0',0,ink,ink)
+  }
+  if(review?.profileEar===l){
+   const m=local().translate(5,0)
+   draw(m,'M-44 -18Q-43 5 -36 12Q-31 21 -23 16Q-12 18 -8 5L5 -13L9 -20Z',2,ink,ink)
+   draw(m,'M5 -8C-15 -17 -14 12 5 9',3.8,paper,ink)
+   return true
+  }
+  if(review?.trail===l){
+   const m=local().scale(mats.dir===2?1:-1,1)
+   draw(m,'M-6 -18C-41 -33 -67 -13 -58 9Q-79 22 -67 40Q-80 53 -68 66C-82 87 -67 99 -56 97Q-45 110 -32 97Q-14 99 -14 81Q1 65 -9 53Z',3,ink,ink)
+   draw(m,'M-57 47Q-55 56 -46 56M-43 75Q-36 84 -27 77',2,'none','#78685b')
+   return true
+  }
+  if(review?.cascade===l){
+   const m=local().scale(l.w/137.5,1)
+   draw(m,'M-62 78Q-78 95 -57 100Q-49 111 -32 103Q-14 114 0 104Q18 115 31 102Q43 108 54 99Q74 99 64 76Z',2,ink,ink)
+   draw(m,'M-43 87Q-33 96 -24 87M4 94Q13 98 20 90M43 73Q55 82 59 71',2,'none','#78685b')
+  }
+  if(review?.shirt===l){
+   const m=local()
+   draw(m,'M-25 5Q-24 -28 -21 -58Q-18 -72 -5 -73Q9 -75 17 -66C22 -54 24 -19 26 5Q2 10 -25 5Z',3.7,paper,ink)
+   draw(m,'M-24 -1Q0 3 25 0',1.7,'none',ink)
+   return true
+  }
   if(mats.turnArt&&drawTurnArt(mats,l,local,frame,draw))return true
   const bunny=mats.rabbitTurn
   if(bunny&&(l===bunny.upright||l===bunny.folded)){
@@ -5833,6 +6186,17 @@ function flightDrawing(mats,l,item,frame,draw){
  }
  return true
 }
+// Stock directional artwork uses the same paths and normalised source
+// rectangles in the Parts canvas, animated previews and SVG exports.
+function paintTurn(fn,m,frame,path,image){
+ fn({
+  translate(x,y){m=m.translate(x,y)},
+  scale(x,y){m=m.scale(x,y)},
+  rotate(r){m=m.rotate(r*180/Math.PI)},
+  path(...args){path(m,...args)},
+  image(x,y,w,h,u=0,v=0,sw=1,sh=1){image(m,x,y,w,h,u,v,sw,sh)}
+ },frame)
+}
 function flightCanvas(c,base,mats,l,item,frame){
  return flightDrawing(mats,l,item,frame,(m,d,w,fill,stroke)=>{
   c.save();c.setTransform(base.multiply(m));c.lineCap=c.lineJoin='round'
@@ -5867,7 +6231,9 @@ function drawingMatrix(mats,l){
 }
 function layerMatrix(mats,l){
  const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
- const turn=mats.turnArt
+ const turn=mats.turnArt,review=mats.reviewTurn
+ if(review?.reflected===l)return m.translate(480,0).scale(-1,1)
+ if(review?.socket===l)return m.translate(-53,0)
  if(turn?.flipAtWrist===l)return m.translate(2*l.x,0).scale(-1,1)
  if(turn?.pony===l)return turn.cross?m.translate(l.x,l.y).rotate(-40).translate(-l.x,-l.y):m.translate(2*l.x,0).scale(-1,1)
  if(turn?.tuck===l){
@@ -5925,6 +6291,7 @@ function layerMatrix(mats,l){
  }
  if(l===mats.townFlower){
   // Carry the clip around the same temple. It turns edge on, then passes out of sight.
+  if(mats.dir===7&&mats.haircut.name==='Curly Girl')return m.translate(-77,1)
   const dir=mats.dir,dx=[0,26,61,92,0,0,0,-92][dir]*l.w/(mats.haircut.name==='Flower Dress'?42:37.5)
   return m.translate(l.x+dx,l.y+(dir===2?4:1)).scale(dir===3||dir===7?.52:1,1).translate(-l.x,-l.y)
  }
@@ -6103,7 +6470,28 @@ for(let a of mats.sequence||drawOrder(ls,act)){
  }
  let frame=frameDrawing(a,asset(a.k),time,time==null&&act==='Talk',mats.court)
  if(flightCanvas(c,base,mats,a,asset(a.k),frame))continue
- const im=image(a.k,frame.speak);c.setTransform(base.multiply(drawingMatrix(mats,a)));c.translate(a.x,a.y);if(a.flip)c.scale(-1,1);c.drawImage(inkSource(im),frame.x,frame.y,frame.w,frame.h)}
+ const im=inkSource(image(a.k,frame.speak))
+ const m=base.multiply(drawingMatrix(mats,a)).translate(a.x,a.y).scale(a.flip?-1:1,1)
+ const retouch=mats.retouch?.get(a)
+ c.setTransform(m)
+ if(!retouch){c.drawImage(im,frame.x,frame.y,frame.w,frame.h);continue}
+ c.save()
+ c.lineCap=c.lineJoin='round'
+ paintTurn(retouch,m,frame,(t,d,w,fill,stroke)=>{
+  c.setTransform(t)
+  const p=new Path2D(d)
+  if(fill!=='none'){c.fillStyle=fill;c.fill(p)}
+  if(w){c.lineWidth=w;c.strokeStyle=stroke;c.stroke(p)}
+ },(t,x,y,w,h,u,v,sw,sh)=>{
+  c.setTransform(t)
+  if(sw===1&&sh===1)c.drawImage(im,x,y,w,h)
+  else{
+   const iw=im.width||frame.w*2,ih=im.height||frame.h*2
+   c.drawImage(im,u*iw,v*ih,sw*iw,sh*ih,x,y,w,h)
+  }
+ })
+ c.restore()
+}
 }
 function render(c,time,display=false){
 let f=c.canvas.width/480,z=display?+$('zoom').value/100:1

@@ -161,6 +161,17 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
   const a={id:'body',x:0,y:0,art:svg.split(start)[1].slice(0,-14)}
   queueKit('old_artist','Graffiti Kid',viewKeys.indexOf(key),key,layer,a,a,artist.art[layer.k])
  }
+ // Keep the assembled vest for old saves and give the separated pieces
+ // the same editable vector masters and cropped PNGs as other accessories.
+ const safetyKit={}
+ for(const [id,art] of [
+  ['webbing',kit.P('M0 -49V49',18,'none','#241d17')+kit.P('M0 -49V49',12,'none','#ffc43b')+kit.P('M-6 -10H6M-6 27H6',2.4,'none','#fff9ea')],
+  ['belt',kit.P('M-47 0H47',14,'none','#241d17')]
+ ]){
+  const base=render({x:0,y:-140,art:kit.G(art,0,-140)})
+  const layer=safetyKit[id]={id,kind:'accessory',x:240,y:255}
+  pending.push({layer,name:'Inspector '+id,base,talk:base,separate:true})
+ }
  // Keep the fitted blank/rest crop and its saved layer key. Only the
  // speaking alternate changes, centered on the existing mouth pivot.
  const neutral=render({x:0,y:-190,art:kit.G(kit.P('M-6 0C-6 -3 5 -3.5 6 -.5C7 3 -5 4 -6 0Z',1.6,'#241b15'),0,-190)})
@@ -192,6 +203,12 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
   Object.assign(layer,{k:ids.get(id),px:(layer.x*2-x)/w,py:(layer.y*2-y)/h,w:w/2,h:h/2})
  }
  const active=new Set(Object.values(templates).flatMap(v=>Object.values(v).flat().map(l=>l.k)))
+ for(const [id,{k}] of Object.entries(safetyKit)){
+  active.add(k)
+  stock[k].partStyle=id==='belt'?'Safety belt':'Safety suspender'
+ }
+ const jacket=templates['Inspector · Ink'].front.find(l=>l.id==='body')
+ stock[jacket.k].safetyKit={belt:safetyKit.belt.k,webbing:safetyKit.webbing.k}
  // Use the old crop as a common coordinate system. Derive the new
  // pivots from the measured pixels, including asymmetrical accessories.
  for(const {layer,profile,key} of profiles){
