@@ -1,4 +1,5 @@
 /* The same two-column fitting room as Accessories Shop, inside the Lab. */
+section:has(.fc-shop){padding-bottom:18px}
 .fc-shop{--yellow:#ffd459;--ink:#26241f;--mist:#dcecdf;color:var(--ink)}
 .fc-intro{margin-bottom:17px}
 .fc-intro nav{display:flex;gap:3px;background:#e7e3d5;padding:4px;border-radius:28px}
@@ -19,6 +20,8 @@
 .fc-turn,.fc-name,.fc-review,.fc-current,.fc-pair,.fc-pair label{display:flex;align-items:center;gap:6px;justify-content:center}
 .fc-turn{margin:-7px 0 9px}
 .fc-turn button,.fc-name button{padding:4px 8px;min-width:30px;min-height:29px;color:var(--green);line-height:1;background:transparent;border-color:transparent;font-size:18px}
+#fcLeft svg,#fcRight svg{display:block}
+#fcRight svg{transform:scaleX(-1)}
 .fc-turn #fcReset{font-size:12px}
 .fc-turn button:hover,.fc-name button:hover{background:var(--white);border-color:var(--green)}
 .fc-name{justify-content:space-between}

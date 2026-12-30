@@ -24,7 +24,28 @@
  ['Sound Studio','M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4'],
  ['Effects','M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10ZM19 2v5m-2-2h5'],
  ['Project','M3 6h7l2 3h9v11H3ZM3 10h18']]
- shadow.innerHTML=`<style>*{box-sizing:border-box}section{display:flex;flex-direction:column;height:100%;overflow:auto;padding:23px 10px;color:#fff9e9;font:13px system-ui}strong{font:italic bold 21px Georgia;letter-spacing:-1px;padding:0 7px 6px}em{color:#ffcc50}small{font-size:10px;color:#bec6b9;letter-spacing:1.5px;margin:21px 10px 6px;font-weight:700}button{cursor:pointer;background:none;color:inherit;border:0;border-radius:8px;text-align:left;font:inherit;font-weight:500;display:flex;align-items:center;gap:9px;padding:9px 9px;margin:1px 0}button[data-shop]{font-size:12px;gap:6px;padding-inline:7px}button:hover{background:#38443c}button.on{background:#f9f4e8;color:#202820;font-weight:700}svg{width:17px;height:17px;flex:none}button.play{background:#ffd053;color:#252a1e;font-weight:700;justify-content:center;margin:16px 0 0}button.play:hover{background:#ffe08a}</style><section><strong>Scribble <em>Lab</em></strong><small>PARK SLOPE</small>`+entries.map(([name,d])=>(name==='World Editor'?'<small>BUILD</small>':name==='Dialogue'?'<small>STORY & FX</small>':name==='Project'?'<div style="flex:1;min-height:20px"></div>':'')+`<button ${['Accessories Shop','Furniture & Collectibles'].includes(name)?'data-shop':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${name}</button>`).join('')+'<button class=play>▶　Playtest</button></section>'
+ shadow.innerHTML=`<style>*{box-sizing:border-box}section{display:flex;flex-direction:column;height:100%;overflow:auto;padding:23px 10px;color:#fff9e9;font:13px system-ui}strong{font:italic bold 21px Georgia;letter-spacing:-1px;padding:0 7px 6px}em{color:#ffcc50}small{font-size:10px;color:#bec6b9;letter-spacing:1.5px;margin:21px 10px 6px;font-weight:700}button{cursor:pointer;background:none;color:inherit;border:0;border-radius:8px;text-align:left;font:inherit;font-weight:500;display:flex;align-items:center;gap:9px;padding:9px 9px;margin:1px 0}button[data-shop]{font-size:12px;gap:6px;padding-inline:7px}button:hover{background:#38443c}button.on{background:#f9f4e8;color:#202820;font-weight:700}svg{width:17px;height:17px;flex:none}button.play{background:#ffd053;color:#252a1e;font-weight:700;justify-content:center;margin:16px 0 0}button.play:hover{background:#ffe08a}
+ section{overflow-x:hidden;scrollbar-width:thin;scroll-padding-bottom:62px}
+ section::-webkit-scrollbar{width:5px}
+ section::-webkit-scrollbar-thumb{background:#667269;border-radius:4px}
+ strong{white-space:nowrap}
+ button.play{position:sticky;bottom:0;box-shadow:0 13px 0 8px #242b26}
+ @media(max-height:965px){
+  section{padding-block:17px}
+  button{padding-block:7px}
+  small{margin-block:16px 5px}
+ }
+ @media(max-height:820px){
+  section{padding-block:12px;padding-inline:8px}
+  button{padding-block:6px;gap:7px;padding-inline:7px}
+  small{margin-block:12px 4px}
+  button.play{margin-top:10px}
+ }
+ @media(max-height:766px){
+  button{padding-block:5px}
+  small{margin-block:9px 3px}
+ }
+ </style><section><strong>Scribble <em>Lab</em></strong><small>PARK SLOPE</small>`+entries.map(([name,d])=>(name==='World Editor'?'<small>BUILD</small>':name==='Dialogue'?'<small>STORY & FX</small>':name==='Project'?'<div style="flex:1;min-height:20px"></div>':'')+`<button ${['Accessories Shop','Furniture & Collectibles'].includes(name)?'data-shop':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${name}</button>`).join('')+'<button class=play>▶　Playtest</button></section>'
  const buttons=[...shadow.querySelectorAll('button')]
  window.setSection=name=>buttons.forEach(b=>b.classList.toggle('on',b.textContent===({'Building Editor':'Asset Library','3D Object Study':'Asset Library','Cast Study':'Characters','Animation Lab':'Characters','Character Parts':'Characters'}[name]||name)))
  window.navigateLab=async name=>{

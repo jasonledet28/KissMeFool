@@ -79,6 +79,7 @@ const openCollectionShop=(()=>{
    includeToy=!!saved.toy
   }
   started=true
+  const arrow='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 2 9l5 5M2 9h12a6 6 0 0 1 0 12h-2"/></svg>'
   area.innerHTML=banner()+`<div class="fc-shop" id="fcShop">
    <div class="line fc-intro">
     <nav aria-label="Collection type">${sections.map((name,i)=>`<button data-category="${i}">${name} <span>${catalog[i].items.length}</span></button>`).join('')}</nav>
@@ -89,7 +90,7 @@ const openCollectionShop=(()=>{
      <div class="line"><span id="fcSeries" class="kicker"></span><b id="fcNumber"></b></div>
      <div class="fc-stage">
       <canvas id="fcFigure" width="660" height="660" role="img"></canvas>
-      <div class="fc-turn"><button id="fcLeft" aria-label="Rotate left">↶</button><button id="fcReset" title="Reset rotation">Reset view</button><button id="fcRight" aria-label="Rotate right">↷</button></div>
+      <div class="fc-turn"><button id="fcLeft" aria-label="Rotate left">${arrow}</button><button id="fcReset" title="Reset rotation">Reset view</button><button id="fcRight" aria-label="Rotate right">${arrow}</button></div>
      </div>
      <div class="fc-name"><button id="fcPrev" aria-label="Previous item">‹</button><h2 id="fcName"></h2><button id="fcNext" aria-label="Next item">›</button></div>
      <p id="fcDetail"></p>
