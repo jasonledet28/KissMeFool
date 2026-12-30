@@ -179,7 +179,7 @@ function preview(o){
  return o.layer==='Notes'?'✎':'▨'
 }
 function palette(){
- return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.map(a=>streetSpec(a.id)),streetSpec('dumpster'),...characterItems().filter(row=>!row.backup).map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
+ return [...groundOptions.map(({finish,w,d,layer})=>({finish,w,d,layer})),...streetKit.list.filter(a=>assetAvailable(a.id)).map(a=>streetSpec(a.id)),streetSpec('dumpster'),...characterItems().filter(row=>!row.backup).map(characterSpec),{layer:'Collision',w:2,d:2},{layer:'Notes',note:''}]
 }
 function world(a){
  const o=objectBy(selected),items=palette()
@@ -197,7 +197,8 @@ function inspector(o){
  if(streetKit.defs[o.artId]?.rideSlot!=null)return `<h2>${esc(titleOf(o))}</h2>${xy(o)}
   <div class=pair>${num('Scale','editScale',o.editScale??1,.5,2)}${num('Angle','editAngle',o.editAngle??0,0,360)}</div>
   ${btn('Revert','revert')}`
- const variants=o.artId?[]:o.layer==='Trees'?treeNames.map((n,i)=>[i,n]):o.layer==='Props'?Object.keys(catalog.props).map(v=>[v,titleOf({layer:'Props',v})]):[]
+ const variants=o.artId?[]:o.layer==='Trees'?treeNames.map((n,i)=>[i,n]).filter(([i])=>i===o.v||assetAvailable(districtTrees[i])):
+  o.layer==='Props'?Object.keys(catalog.props).filter(v=>v===o.v||assetAvailable(districtProps[v])).map(v=>[v,titleOf({layer:'Props',v})]):[]
  return `<h2>${esc(titleOf(o))}</h2>${variants.length?'<select data-prop="v">'+options(variants,o.v)+'</select>':''}${xy(o)}
  ${o.artId?'<label>Palette<select data-prop="tone">'+options(tones,o.tone)+'</select></label>'+(o.layer==='Buildings'?'<label>Front<select data-prop="turn">'+options([[0,'Down'],[1,'Right'],[2,'Up'],[3,'Left']],o.turn)+'</select></label>':''):''}
  ${o.layer==='Buildings'||streetKit.skateParts[o.artId]||streetKit.playFeet[o.artId]||streetKit.shelfGroup(o)==='Fences'||(o.artId||o.v)==='subway'?num('Angle','editAngle',o.editAngle??0,0,360):(o.layer==='Props'||o.artId&&o.layer==='Trees')?num('Collision radius','r',o.r,0,5):o.layer==='Ground'?num('Angle','editAngle',o.editAngle??0,0,360)+'<label>Surface<select data-prop="finish">'+options(groundOptions.map(a=>[a.finish,a.name]),o.finish)+'</select></label><div class=pair>'+num('Width','w',o.w,.5,60)+num('Depth','d',o.d,.5,60)+'</div>':o.layer==='Collision'?'<div class=pair>'+num('Width','w',o.w,.1,60)+num('Depth','d',o.d,.1,60)+'</div>':o.layer==='Buildings'?'<small>Footprint '+o.w.toFixed(1)+' × '+o.d.toFixed(1)+'</small>':''}

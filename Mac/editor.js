@@ -328,6 +328,17 @@ function rain(t){
 }
 requestAnimationFrame(rain)
 let testing=false
+// Library membership belongs to this editor, independent of scenes and review notes.
+// Keep every model definition available for rendering and loading old placements.
+const removedAssetsKey='scribble.removed-assets.v1'
+function readRemovedAssets(){
+ const ids=JSON.parse(localStorage.getItem(removedAssetsKey)??'[]')
+ if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'))throw Error('Invalid removed assets')
+ return new Set(ids)
+}
+let removedAssets=new Set()
+try{removedAssets=readRemovedAssets()}catch{}
+const assetAvailable=id=>!removedAssets.has(id)
 const gameToolsKey='scribble.game-tools.v1'
 // Resolve the former default on preview and on a disposable Playtest
 // copy. Leave explicit Custom placements and the original save intact.
@@ -512,6 +523,7 @@ async function playtest(mode,point,focus,readerPreview){
   try{data.clawPrizes=ScribbleCollection.wins()}catch{}
   try{data.homeDisplay=ScribbleCollection.read()}catch{}
   data.editorBuild=labBuild
+  data.removedAssets=[...removedAssets]
   try{data.gameTools=JSON.parse(localStorage.getItem(gameToolsKey)||'{}')}catch{data.gameTools={}}
   note('Loading '+project.name+'…');send({play:data,back:page,launch})
  }catch(e){note('Preview unavailable. '+e.message)}finally{testing=false}

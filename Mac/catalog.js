@@ -48,11 +48,16 @@ let catalogRows=[]
 function browseCatalog(){
  const state=browsing(),people=isPeople()
  if(people&&state.group==='Custom'&&!Object.keys(library.cast).some(k=>!castIndex[k]))state.group='All'
- catalogRows=people?characterItems():objectItems()
+ const items=people?characterItems():objectItems()
+ const removed=people?[]:items.filter(r=>!assetAvailable(r.id))
+ const active=people?items:items.filter(r=>assetAvailable(r.id))
+ if(!people&&state.group!=='All'&&!(state.group==='Removed'?removed.length:active.some(r=>r.group===state.group)))state.group='All'
+ catalogRows=state.group==='Removed'?removed:active
  const groups=['All',...(people?peopleGroups:objectGroups)]
+ if(removed.length)groups.push('Removed')
  const tabs=groups.map(g=>{
-  const count=catalogRows.filter(a=>g==='All'?!a.backup:a.group===g).length
-  return count?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
+  const count=g==='Removed'?removed.length:active.filter(a=>g==='All'?!a.backup:a.group===g).length
+  return count||g==='All'?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
  (people?btn('Character Creator','catalog-creator','primary')+btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
@@ -74,18 +79,26 @@ function filterCatalog(value){
 function bindCatalog(){
  lazy.disconnect()
  const state=browsing(),q=state.q.trim().toLowerCase()
- const rows=catalogRows.filter(r=>(state.group==='All'?!r.backup:r.group===state.group)&&[r.name,r.group,...Object.keys(castAliases).filter(k=>castAliases[k]===r.id)].join(' ').toLowerCase().includes(q))
+ const restoring=!isPeople()&&state.group==='Removed'
+ const rows=catalogRows.filter(r=>(restoring||(state.group==='All'?!r.backup:r.group===state.group))&&[r.name,r.group,...Object.keys(castAliases).filter(k=>castAliases[k]===r.id)].join(' ').toLowerCase().includes(q))
  const row=rows.find(a=>a.id===state.id)||rows[0]
  const grid=get('shelfGrid'),detail=get('shelfDetail')
  detail.hidden=!row
- if(!row){grid.innerHTML='<p>No matches in this category.</p>'+btn('Clear filters','catalog-group:All');detail.innerHTML='';return}
+ if(!row){
+  grid.innerHTML=!isPeople()&&!catalogRows.length?'<p>Your library is empty.</p>'+btn('View removed assets','catalog-group:Removed'):
+   '<p>No matches in this category.</p>'+btn('Clear filters','catalog-group:'+(restoring?'Removed':'All'))
+  detail.innerHTML='';return
+ }
  state.id=row.id
  grid.innerHTML=(isPeople()?peopleGroups:objectGroups).map(group=>{
   const list=rows.filter(r=>r.group===group)
   if(!list.length)return ''
   return '<h2>'+group+' <small>'+list.length+'</small></h2><div class=shelfTiles>'+list.map(r=>{
    const mark=!isPeople()&&subjects3[r.id]?({keep:'✓',revise:'↺'}[reviewStatus(r.id)]||''):''
-   return '<button data-do="catalog-pick:'+esc(r.id)+'" aria-pressed="'+(r.id===state.id)+'"><span>'+catalogArt(r)+'</span>'+esc(r.name)+(mark?'　'+mark:'')+'</button>'
+   const pick='<button data-do="catalog-pick:'+esc(r.id)+'" aria-pressed="'+(r.id===state.id)+'"><span>'+catalogArt(r)+'</span>'+esc(r.name)+(mark?'　'+mark:'')+'</button>'
+   if(isPeople())return pick
+   const action=restoring?'Restore':'Remove'
+   return '<div class=shelfAsset>'+pick+'<button class="assetAction '+(restoring?'':'danger')+'" data-do="catalog-'+action.toLowerCase()+':'+esc(r.id)+'" aria-label="'+action+' '+esc(r.name)+'">'+action+'</button></div>'
   }).join('')+'</div>'
  }).join('')
  showItem(row)
@@ -97,19 +110,34 @@ function showItem(row){
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
+ if(!people&&!assetAvailable(id))actions=btn('Restore to library','catalog-restore:'+id,'primary')
  const sub=people?Object.keys(library.cast[id]).length+' views'+(row.reviewed?' · Rig Review · Stand':castPortrait(row)?' · Cast Review portrait':''):subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
  detail.innerHTML='<div class=kicker>'+group+'</div><div class=shelfHero>'+catalogArt(row)+'</div><h2>'+esc(name)+'</h2><small>'+sub+'</small><div class=stack>'+actions+'</div>'
  detail.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
 }
+function changeAssetMembership(id,remove){
+ const row=catalogRows.find(r=>r.id===id)
+ if(page!=='Asset Library'||!row||remove!==assetAvailable(id))return
+ if(remove&&!confirm('Remove “'+row.name+'” from the library and asset pickers? Existing placements and reviews stay intact. You can restore it from Removed.'))return
+ try{
+  const next=readRemovedAssets()
+  if(remove)next.add(id);else next.delete(id)
+  localStorage.setItem(removedAssetsKey,JSON.stringify([...next]))
+  removedAssets=next
+ }catch{return note('Could not save the library change. Try again.')}
+ draw()
+ note(row.name+(remove?' removed. Find it in Removed.':' restored to the library.'))
+}
 function catalogAction(op,id){
  const state=browsing()
+ if(op==='catalog-remove'||op==='catalog-restore')return changeAssetMembership(id,op==='catalog-remove')
  if(op==='catalog-creator'){send({view:'Character Parts.html',character:'creator:human',index:-1});return}
  if(op==='catalog-lineup')return showCourtLineup()
  if(op==='catalog-neighbors')return showCourtLineup('Neighbors')
  if(op==='catalog-group'){state.group=id;state.q='';draw();return}
  if(op==='catalog-pick'){
   state.id=id
-  get('shelfGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.do==='catalog-pick:'+id)))
+  get('shelfGrid').querySelectorAll('button[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.do==='catalog-pick:'+id)))
   showItem(catalogRows.find(r=>r.id===id));return
  }
  if(op==='catalog-review'){Object.assign(obj3,{id,match:true,batch:false,zoom:100});window.labPage('3D Object Study');return}

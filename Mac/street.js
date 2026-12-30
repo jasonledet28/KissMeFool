@@ -13,10 +13,10 @@ const streetSpec=(artId,tone=street.tone)=>{
  const {layer,r}=streetKit.defs[artId]
  return {layer,artId,tone,...(layer==='Buildings'?{turn:0,w:artId==='canalCondo'?12:4.3125,d:artId==='canalCondo'?10:7,kit:{frame:street.frame,...street.kits[artId]}}:{r})}
 }
-function buildingPage(){
+function buildingPage(items){
  const {id,tone,kits}=street,choice=kits[id]||{},a=streetKit.defs[id],b=streetKit.building(id,choice,street.frame)
  const preview=key=>streetKit.asset(key,tone,false,false,street.frame,kits[key])
- const list=streetKit.list.filter(o=>o.wall).map(o=>`<button data-do="street-item:${o.id}" class="${o.id===id?'active':''}">${preview(o.id)}<span>${o.name}</span></button>`).join('')
+ const list=items.map(o=>`<button data-do="street-item:${o.id}" class="${o.id===id?'active':''}">${preview(o.id)}<span>${o.name}</span></button>`).join('')
  const row=(name,key,items,selected)=>`<div class=kitrow><small>${name}</small><div>${Object.entries(items).map(([value,label])=>btn(label,'street-part:'+key+'='+value,selected===value?'active':'')).join('')}</div></div>`
  const swatches=(key,items,value)=>`<div class=swatches>${[...new Set(items)].map(k=>`<button title="${k}" aria-label="${key} ${k}" aria-pressed="${value===k}" data-do="street-part:${key}=${k}" style="background:${streetKit.colors(tone)[k]}"></button>`).join('')}</div>`
  return `<div class=buildingkit>
@@ -39,17 +39,18 @@ function buildingPage(){
  ${id==='canalCondo'?'':`
  ${row('Window frame','frame',{auto:'Street',...frameOptions},choice.frame||'auto')}
  ${id==='studio'?'':row('Window top','lintel',{flat:'Flat',arch:'Arch'},b.arch?'arch':'flat')}
- ${(b.home||b.shop)&&id!=='bay'?row('Fire escape','escape',{off:'Off',left:'Left',center:'Center',right:'Right'},b.escape):''}
+ ${assetAvailable('escape')&&(b.home||b.shop)&&id!=='bay'?row('Fire escape','escape',{off:'Off',left:'Left',center:'Center',right:'Right'},b.escape):''}
  ${row('Roof','roof',{plain:'Plain',tank:'Water tower'},b.tank?'tank':'plain')}`}
  <small>${kitSaved?'Saved locally · Placed copies keep their parts.':'Storage full · Changes kept in this session only.'}</small></aside></div>`
 }
 function buildingEditor(){
  street.tab='Buildings'
- const items=streetKit.list.filter(row=>row.wall)
+ const items=streetKit.list.filter(row=>row.wall&&assetAvailable(row.id))
+ if(!items.length)return '<h1>Building Editor</h1><p>Restore a building from Removed in the Asset Library to edit its parts.</p>'+btn('‹ Asset Library','Asset Library')
  if(!items.some(row=>row.id===street.id))street.id=items[0].id
  const choices=tones.map(([i,name])=>btn(name,'street-tone:'+i,i===street.tone?'active':'')).join('')
  return `<header><div><div class=kicker>Asset Library</div><h1>Building Editor</h1></div>${btn('‹ Asset Library','Asset Library')}</header>
- <div class="line streetbar">${choices}</div>${buildingPage()}`
+ <div class="line streetbar">${choices}</div>${buildingPage(items)}`
 }
 function streetAction(op,value){
  const {block,tone,id,tab}=street

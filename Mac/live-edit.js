@@ -429,7 +429,8 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
    site.m.visible=site.shade.visible=editing||r.wasVisible
   }
  }
- const palette=streetKit.list.filter(editableArt).concat(streetKit.defs.dumpster,groundOptions).sort((a,b)=>a.name.localeCompare(b.name))
+ const removedAssets=new Set(data.removedAssets)
+ const palette=streetKit.list.filter(a=>!removedAssets.has(a.id)&&editableArt(a)).concat(streetKit.defs.dumpster,groundOptions).sort((a,b)=>a.name.localeCompare(b.name))
  let failed=false,selected,drag,origin,rotation,lastTime,busy=false,placement,copy,category='All',showCollision=false
  const angles=new T.Euler(0,0,0,'YXZ')
  const art=o=>o.layer==='Ground'?groundStyles[o.finish]:streetKit.defs[o.artId||(o.layer==='Trees'?districtTrees:districtProps)[o.v]]

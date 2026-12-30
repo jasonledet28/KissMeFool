@@ -57,10 +57,10 @@ function reviewPanel(id){
  <label>For future objects<textarea id=rules3 rows=8>${esc(reviews.rules)}</textarea></label></details>
  </div><hr>`
 }
-function bindReview(id,pick,queue=reviewOrder){
+function bindReview(id,pick,queue,available){
  const status=get('decision3'),notes=get('notes3'),rules=get('rules3'),saved=get('saved3'),next=get('unseen3')
  const refresh=()=>{
-  const flagged=get('flagged3'),count=reviewOrder.filter(key=>reviewStatus(key)==='revise').length
+  const flagged=get('flagged3'),count=available.filter(key=>reviewStatus(key)==='revise').length
   flagged.disabled=!count
   flagged.textContent='Next needs work ('+count+') ›'
   const left=queue.filter(key=>reviewStatus(key)==='new').length
@@ -73,8 +73,8 @@ function bindReview(id,pick,queue=reviewOrder){
   }
  }
  get('flagged3').onclick=()=>{
-  const i=reviewOrder.indexOf(id)
-  const target=reviewOrder.slice(i+1).concat(reviewOrder.slice(0,i+1)).find(key=>reviewStatus(key)==='revise')
+  const i=available.indexOf(id)
+  const target=available.slice(i+1).concat(available.slice(0,i+1)).find(key=>reviewStatus(key)==='revise')
   if(!target)return
   obj3.batch=false
   const view=reviews.items[target].view
@@ -110,10 +110,15 @@ function bindReview(id,pick,queue=reviewOrder){
 }
 
 function objectPage(){
- const s=obj3,queue=s.batch?recentModels:reviewOrder,fire=s.id==='escape',ref=fire?'flats':s.id
+ const s=obj3,available=reviewOrder.filter(assetAvailable),recent=recentModels.filter(assetAvailable)
+ if(!available.length){window.labPage('Asset Library');return}
+ if(!recent.length)s.batch=false
+ const queue=s.batch?recent:available
+ if(!queue.includes(s.id))s.id=queue[0]
+ const fire=s.id==='escape',ref=fire?'flats':s.id
  const row=(name,key,min,max,m=1,suffix='')=>`<label>${name}<output id="o-${key}">${Math.round(s[key]*m)}${suffix}</output><input type=range data-k="${key}" data-m="${m}" data-s="${suffix}" min="${min}" max="${max}" value="${Math.round(s[key]*m)}"></label>`
  const check=(name,key)=>`<label class=check3><input type=checkbox data-k="${key}" ${s[key]?'checked':''}> ${name}</label>`
- area.innerHTML=`<header><div><div class=kicker>Asset Library　 /　 3D review</div><h1>${esc(subjects3[s.id])}</h1></div><div class=line>${btn("‹ Asset Library","Asset Library")}<button id=batch3 class="${s.batch?'active':''}" aria-pressed="${s.batch}">New 10</button><button id=prevModel aria-label="Previous model">‹</button><select id=pickModel aria-label="3D object">${options(queue.map(key=>[key,subjects3[key]]),s.id)}</select><button id=nextModel aria-label="Next model">›</button></div></header>
+ area.innerHTML=`<header><div><div class=kicker>Asset Library　 /　 3D review</div><h1>${esc(subjects3[s.id])}</h1></div><div class=line>${btn("‹ Asset Library","Asset Library")}<button id=batch3 ${recent.length?'':'disabled'} class="${s.batch?'active':''}" aria-pressed="${s.batch}">New ${recent.length}</button><button id=prevModel aria-label="Previous model">‹</button><select id=pickModel aria-label="3D object">${options(queue.map(key=>[key,subjects3[key]]),s.id)}</select><button id=nextModel aria-label="Next model">›</button></div></header>
  <div class=work3><div class=left3><div class=stage3><canvas id=orbit3></canvas><div class=tag3>${subjects3[s.id]}　 /　 <span id=angle3></span></div><div class=ref3>${fire?'Building':'Street view'}${streetKit.asset(ref,street.tone,false,false,street.frame)}</div></div>
  <div class=line><div class=line><button id=spin3>▶ Rotate</button><button id=front3>Front</button><button id=side3>Side</button><button id=back3>Back</button></div><small>Drag to orbit · Scroll to zoom</small></div></div>
  <aside class=card><div class="stack objectActions">${btn(fire?'Place with flats':'Place in World Editor','catalog-place:'+s.id,'primary')}${s.id==='fence'&&window.castArt?`<button id="ironEdit">Edit in Illustrator</button><button id="ironRefresh">Refresh SVG</button><small>${esc(window.castArt.errors.find(e=>e.startsWith('Fences/'))||'Shared by all iron fence panels. Start a new playtest after saving.')}</small>`:''}<button id="saveRender" disabled>Export view · PNG</button></div><hr>${reviewPanel(s.id)}<div class=line><h2>Drawing</h2><button id=reset3>Reset</button></div>
@@ -134,9 +139,9 @@ function objectPage(){
  const pickModel=id=>{catalogState.objects.id=id;obj3.id=id;obj3.match=true;obj3.zoom=100;draw()}
  get('batch3').onclick=()=>{
   s.batch=!s.batch
-  pickModel(s.batch?(recentModels.find(key=>reviewStatus(key)==='new')||recentModels[0]):s.id)
+  pickModel(s.batch?(recent.find(key=>reviewStatus(key)==='new')||recent[0]):s.id)
  }
- bindReview(s.id,pickModel,queue)
+ bindReview(s.id,pickModel,queue,available)
  picker.onchange=()=>pickModel(picker.value)
  for(const [button,step] of [['prevModel',-1],['nextModel',1]]){
   get(button).onclick=()=>pickModel(picker.options[(picker.selectedIndex+step+picker.length)%picker.length].value)

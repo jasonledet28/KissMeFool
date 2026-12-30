@@ -15,6 +15,16 @@ const run=Function('assert','catalog','crypto',[
  section('world','const layerNames','function upgradeGumGoal'),
  section('world','const parcels=','const streetImages'),
  section('street','const streetSpec=','function buildingPage'),
+ `let raw=null,confirmed=false,blocked=false
+ const localStorage={getItem(){return raw},setItem(k,v){if(blocked)throw Error();raw=v}}
+ const page='Asset Library',confirm=()=>confirmed,draw=()=>{},note=()=>{}
+ const catalogRows=[...streetKit.list,{id:'escape',name:'Fire escape'}]`,
+ section('catalog','function changeAssetMembership(','function catalogAction('),
+ section('live-edit','function editableArt(','// Stable slots'),
+ 'function livePicker(data){',
+ section('live-edit',' const removedAssets=new Set(data.removedAssets)',' let failed=false,selected'),
+ 'return palette}',
+ section('editor','const removedAssetsKey=','const gameToolsKey='),
  section('world','function palette()','function world(a)'),
  section('world','function worldSizeKey','function worldAction'),
  section('world','function placeAt','function paintMap'),
@@ -47,6 +57,27 @@ const run=Function('assert','catalog','crypto',[
   assert.equal(project.actors[1].height,1.8)
   assert.equal(project.placementScales[actorSizeKey(current())],1.8)
  }
+ // Never erase a placed model, size default or definition by clearing an old
+ // library entry. Cancel and failed persistence must leave both pickers intact.
+ const snapshot=JSON.stringify(project)
+ changeAssetMembership('hydrant',true)
+ assert.equal(raw,null)
+ confirmed=blocked=true
+ changeAssetMembership('hydrant',true)
+ assert(assetAvailable('hydrant'))
+ blocked=false
+ const live=()=>livePicker({removedAssets:[...removedAssets]})
+ assert(live().some(a=>a.id==='hydrant'))
+ for(const id of ['hydrant','bagel','pear','escape'])changeAssetMembership(id,true)
+ removedAssets=readRemovedAssets()
+ assert.equal(removedAssets.size,4)
+ assert(!palette().some(a=>removedAssets.has(a.artId)))
+ assert(!live().some(a=>removedAssets.has(a.id)))
+ assert.equal(JSON.stringify(project),snapshot)
+ for(const id of removedAssets)changeAssetMembership(id,false)
+ assert.deepEqual(palette(),items)
+ assert(live().some(a=>a.id==='hydrant'))
+ assert.equal(readRemovedAssets().size,0)
  assert(!validPlacementSize('ground:grass',{w:0,d:5}))
  assert(!validPlacementSize('bag',3))
  console.log('Placement defaults passed for '+(items.length-1)+' sized palette entries and both actor formats.')
