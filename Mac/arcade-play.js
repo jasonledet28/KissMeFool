@@ -11,22 +11,35 @@ globalThis.arcadePlay=(()=>{
   const heldArrows=new Set();
   const projectedControl=new THREE.Vector3();
   function clawGame(rig){
-    const {carriage,cable,hook,toys,jaws,guide,sign}=rig;
-    const key='arcade.claw.fewest',count=toys.length;
+    const {carriage,rail,cable,hook,toys,jaws,guide,stock,sign}=rig;
+    const key='arcade.claw.fewest',collectionKey='arcade.claw.won',count=toys.length;
+    const {items}=globalThis.ScribbleToys,saved=MH.load(collectionKey,[]);
+    const ids=new Set(items.map(item=>item.id));
+    const collection=new Set(Array.isArray(saved)?saved.filter(id=>ids.has(id)):[]);
     let manual=false,steer=0,drop=0,x=0,origin=0,time=0,held=null,won=0,tries=0,best=MH.load(key,0),aim=null;
+    let replay=0;
     function message(text){
-      label.textContent=text;
-      sign(text,won,tries,best);
+      label.textContent=text+' · '+collection.size+'/'+items.length+(won===count?' · Tap to replay':'');
+      sign(text,won,tries,best,collection.size);
     }
     function reset(){
-      for(const {plush,x,y,z} of toys){
-        plush.visible=true;plush.rotation.z=0;plush.position.set(x,y,z);
+      for(const {figure,x,y,z} of toys){
+        figure.visible=true;figure.rotation.z=0;figure.position.set(x,y,z);
       }
       guide.visible=false;
+      rail.position.z=carriage.position.z=0;
       jaws.forEach(j=>j.rotation.z=0);
       sign(null);
     }
     function start(){
+      // Prefer unclaimed figures even after a partial round. Once the set is
+      // complete, replay the full catalog without changing the saved order.
+      const batch=items.filter(item=>!collection.has(item.id)).slice(0,count);
+      while(batch.length<count){
+        const next=items[replay++%items.length];
+        if(!batch.includes(next))batch.push(next);
+      }
+      stock(batch);
       reset();manual=false;steer=time=drop=x=won=tries=0;aim=held=null;
       message(touch?'Press to drop':'Tap to drop');
     }
@@ -40,14 +53,14 @@ globalThis.arcadePlay=(()=>{
       message(held?'Hold on!':'So close!');
     }
     function frame(dt){
-      let y=1.81,grip=0;
+      let y=1.81,z=0,grip=0;
       const ease=(a,b)=>THREE.MathUtils.smoothstep(drop,a,b);
       if(!drop){
         if(won!==count){
           if(manual)x=clamp(x+dt*.64*steer,-.51,.51);
           else{x=.51*Math.sin((time+=dt)*1.9)}
         }
-        aim=toys.find(t=>t.plush.visible&&Math.abs(t.x-x)<=.09);
+        aim=toys.find(t=>t.figure.visible&&Math.abs(t.x-x)<=.09);
         guide.visible=won<count;
         guide.position.x=x;
         guide.material.color.set(aim?0x85ffbf:0xffdb76);
@@ -56,26 +69,35 @@ globalThis.arcadePlay=(()=>{
         drop+=dt;
         const center=held?held.x:origin;
         x=THREE.MathUtils.lerp(origin,center,ease(.16,.41));
-        y-=.51*(ease(0,.41)-ease(.54,.96));
+        const lower=.49*(ease(0,.41)-ease(.54,.96));
+        y-=lower;
         grip=ease(.34,.49)-ease(held?1.49:.66,held?1.62:.92);
         if(held&&drop>.41){
-          const {plush}=held;
-          x=THREE.MathUtils.lerp(center,-.5,ease(.96,1.54));
-          // Hoist vertically, carry, then move toward the delivery hatch.
+          const {figure,item}=held;
+          x=THREE.MathUtils.lerp(center,-.47,ease(.96,1.54));
+          // Hoist, slide the entire crane to the chute, drop, retract.
           const fall=ease(1.58,1.96);
-          plush.position.set(x,y-.222-1.04*fall,.018+.48*ease(1.3,1.7));
-          plush.rotation.z=.14*Math.sin(11*(drop-.41))*grip;
+          z=.413*(ease(1.15,1.54)-ease(1.68,1.96));
+          figure.position.set(x,held.y+.49-lower-1.06*fall,.413*ease(1.15,1.54));
+          figure.rotation.z=.14*Math.sin(11*(drop-.41))*grip;
           if(drop>=1.96){
-            plush.visible=false;won++;held=aim=null;
-            drop=0;time=-Math.asin(.5/.51)/1.9;if(manual)x=-.5;
+            figure.visible=false;won++;held=aim=null;
+            drop=0;time=-Math.asin(.47/.51)/1.9;
+            if(!collection.has(item.id)){
+              collection.add(item.id);
+              const wonIds=[...collection];
+              MH.save(collectionKey,wonIds);
+              globalThis.saveClawPrizes?.(wonIds);
+            }
             if(won===count&&(!best||tries<best)){best=tries;MH.save(key,best)}
-            message(won===count?(tries===count?'Perfect! Replay':'All four! Replay'):'Got one! '+won+'/'+count);
+            message(item.name);
           }
         }else if(!held&&drop>=.96){message('Try again');drop=0}
       }
       jaws.forEach((jaw,i)=>jaw.rotation.z=(i?-.24:.24)*grip);
-      carriage.position.x=x;hook.position.set(x,y,0);hook.rotation.z=drop||won===count?0:.04*Math.cos(time*1.9);
-      cable.position.set(x,y,0);cable.scale.y=1.96-y;
+      rail.position.z=z;
+      carriage.position.set(x,1.96,z);hook.position.set(x,y,z);hook.rotation.z=drop||won===count?0:.04*Math.cos(time*1.9);
+      cable.position.set(x,y,z);cable.scale.y=1.96-y;
     }
     return {frame,tap,reset,direction(dir){
       steer=dir==='left'?-1:dir==='right'?1:0;
@@ -128,8 +150,11 @@ globalThis.arcadePlay=(()=>{
     }else{
       const point=(y,z)=>machine.localToWorld(new THREE.Vector3(0,y,z));
       view.up.set(0,1,0);
-      view.position.copy(point(1.62,.22+3.13*Math.max(1,1.58/cam.aspect)));
-      view.lookAt(point(1.49,.22));
+      // Hold a 30° downward sightline from the marquee to the physical
+      // control shelf. Back away on narrow screens without flattening it.
+      const distance=Math.max(2.92,2.12/cam.aspect+.25);
+      view.position.copy(point(1.41+distance*.5,.17+distance*Math.cos(Math.PI/6)));
+      view.lookAt(point(1.41,.17));
     }
     cam.position.lerpVectors(start.position,view.position,f);
     cam.quaternion.copy(start.quaternion).slerp(view.quaternion,f);
@@ -207,6 +232,7 @@ globalThis.arcadePlay=(()=>{
     // Never let an enlarged hit area spill onto the maze.
     const screen=machine.userData.screen;
     if(stick&&screen&&e.clientY<point(screen.mesh,-screen.mesh.geometry.parameters.height/2).y)return;
+    if(machine.userData.claw&&e.clientY<point(stick,.19).y)return;
     const centers=buttons.map(b=>point(b,0));
     const gap=stick?Math.abs(centers[1].x-centers[0].x):rect.height*.085;
     const range=Math.max(24,gap*.7);

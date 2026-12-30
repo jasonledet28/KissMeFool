@@ -4,7 +4,7 @@ const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="agents.css"><section></section>'
+root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="collection-shop.css"><link rel="stylesheet" href="agents.css"><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
 // Keep thousands of nested layers out of WebKit's native object conversion.
 // The launch copy travels as one string. No changes to saved editor objects.
@@ -39,6 +39,10 @@ function save(){
 window.savePlayEdits=edits=>{
  // Playtest runs in a disposable WebView. Keep tool preferences in this
  // editor, separate from projects, map transactions and undo history.
+ if(edits?.clawPrizes){
+  try{return ScribbleCollection.addWins(edits.clawPrizes)}
+  catch{window.editFailure='Could not save your claw prizes.';return false}
+ }
  if(edits?.gameTools){
   try{
    localStorage.setItem(gameToolsKey,JSON.stringify(edits.gameTools))
@@ -156,6 +160,7 @@ function home(){
 // Saved world upgrades read the dialogue defaults during startup.
 /*DIALOGUE_EDITOR*/
 /*MISSION_IDEAS*/
+/*COLLECTION_SHOP*/
 /*WORLD*/
 /*DESIGN*/
 /*SOUND_EDITOR*/
@@ -204,6 +209,11 @@ function draw(){
  if(page==='Rig Review'){
   area.classList.remove('editing')
   rigReview.open()
+  return
+ }
+ if(page==='Furniture & Collectibles'){
+  area.classList.remove('editing')
+  openCollectionShop()
   return
  }
  if(shop){
@@ -498,6 +508,9 @@ async function playtest(mode,point,focus,readerPreview){
     if(!Object.keys(a.drawings).length)throw Error('No drawings for '+a.name)
    }
   }
+  // Playtest uses a temporary store. Restore only the display and won IDs.
+  try{data.clawPrizes=ScribbleCollection.wins()}catch{}
+  try{data.homeDisplay=ScribbleCollection.read()}catch{}
   data.editorBuild=labBuild
   try{data.gameTools=JSON.parse(localStorage.getItem(gameToolsKey)||'{}')}catch{data.gameTools={}}
   note('Loading '+project.name+'…');send({play:data,back:page,launch})

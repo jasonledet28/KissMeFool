@@ -37,7 +37,7 @@ const world={THREE,MH,document,cam,P,shoeRoot,INTERIOR,landmarkPoses:new Map(),R
  clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),inp:{},bubbleEl:{style:{}},tiltKey:0,talkNear:null,
  shoeStick:{release:noop,digital:new Set()},jumpSources:new Set()}
 vm.runInNewContext([kit,part,moduleSource('arcade-games'),moduleSource('arcade-pinball'),
- moduleSource('arcade-play'),moduleSource('arcade-room',runtime)].join('\n'),world)
+ moduleSource('arcade-play'),moduleSource('collectible-toys',runtime),moduleSource('arcade-room',runtime)].join('\n'),world)
 
 const room=INTERIOR.room=world.roomGet('arcade'),play=world.arcadePlay
 room.group.visible=true
@@ -178,14 +178,68 @@ function pinball(i,c){
  assert(records.get('arcade.pinball.'+i)>0,'No pinball score')
  tap();assert(c.text.includes('00000')&&c.text.includes('TAP TO FLIP'))
 }
-function prizes(claw){
- for(const t of claw.toys){
-  for(let f=0;f<300&&Math.abs(claw.carriage.position.x-t.x)>.05;f++)frames(1)
-  assert(claw.guide.visible&&claw.guide.scale.x>1,'Mint target visible')
-  tap();assert(!claw.guide.visible);frames(24);tap();frames(98);assert(!t.plush.visible)
+const awards=[]
+world.saveClawPrizes=ids=>{
+ assert.deepEqual(ids,records.get('arcade.claw.won'))
+ awards.push([...ids])
+}
+function clawView(m){
+ const {claw,controls}=m.userData
+ assert(claw.display.visible&&!claw.glass.visible)
+ assert(cam.getWorldDirection(new THREE.Vector3()).y<-.4,'Look down over the toys')
+ room.group.updateMatrixWorld(true)
+ const meshes=[]
+ room.group.traverseVisible(o=>{if(o.isMesh)meshes.push(o)})
+ function sight(mesh,x,y,z){
+  const p=mesh.localToWorld(new THREE.Vector3(x,y,z)),ndc=p.clone().project(cam)
+  assert(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1&&Math.abs(ndc.z)<1,mesh.name+' clipped at '+cam.aspect)
+  const ray=new THREE.Raycaster(cam.position,p.clone().sub(cam.position).normalize(),0,p.distanceTo(cam.position)-.002)
+  const obstacle=ray.intersectObjects(meshes,false).find(hit=>hit.object!==mesh)
+  assert(!obstacle,mesh.name+' blocked by '+obstacle?.object.name+' at '+cam.aspect)
  }
- assert.equal(records.get('arcade.claw.fewest'),4)
- tap();assert(claw.toys.every(t=>t.plush.visible))
+ for(const {figure} of claw.toys){
+  assert(figure.isMesh&&figure.visible)
+  for(const h of [.28,.65,.95])sight(figure,0,h,0)
+ }
+ sight(claw.guide,0,0,0)
+ for(const x of [-.73,.73])for(const y of [-.16,.16])sight(claw.display,x,y,0)
+ sight(controls.stick,0,.091,0)
+ for(const b of controls.buttons)sight(b,0,0,0)
+}
+function prize(claw,t){
+ frames(1)
+ for(let f=0;f<300&&Math.abs(claw.carriage.position.x-t.x)>.05;f++)frames(1)
+ assert(claw.guide.visible&&claw.guide.scale.x>1,'Mint target visible')
+ const before=awards.length
+ tap();assert(!claw.guide.visible);frames(24);tap();frames(62)
+ assert(t.figure.position.y>t.y+.4)
+ assert(Math.abs(t.figure.position.x-claw.hook.position.x)<.001)
+ assert(Math.abs(t.figure.position.z-claw.hook.position.z)<.001)
+ assert.equal(awards.length,before,'No claim until delivery')
+ frames(36);assert(!t.figure.visible)
+ assert(claw.display.material.map.image.text.includes(t.item.name))
+ assert(label.textContent.includes(t.item.name))
+}
+function prizes(claw){
+ const catalog=world.ScribbleToys.items
+ assert.equal(catalog.length,100)
+ assert.equal(claw.toys.length,4)
+ // Leave after one win, then return to a fresh row of unclaimed prizes.
+ prize(claw,claw.toys[0])
+ key('Escape');frames(22)
+ assert(!play.active&&!claw.display.visible&&claw.glass.visible)
+ room.guestCue().onSelect();frames(25)
+ assert.deepEqual(Array.from(claw.toys,t=>t.item.id),Array.from(catalog.slice(1,5),t=>t.id))
+ for(let round=0;round<25;round++){
+  assert.equal(new Set(claw.toys.map(t=>t.item.id)).size,4)
+  for(const t of claw.toys)prize(claw,t)
+  assert.equal(records.get('arcade.claw.fewest'),4)
+  assert.equal(awards.length,Math.min(catalog.length,1+4*(round+1)))
+  tap();assert(claw.toys.every(t=>t.figure.visible))
+ }
+ assert.deepEqual(awards.at(-1),Array.from(catalog,t=>t.id))
+ prize(claw,claw.toys[1])
+ assert.equal(awards.length,100,'Replaying cannot duplicate a figure')
 }
 // Tony's cabinet and Moon Hop sit at right angles. Check both from the
 // same corner of the aisle, on the wide phone as well as a 4:3 tablet.
@@ -211,11 +265,11 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
    if(i<3)cabinet(i,map.image)
    else pinball(i-3,map.image)
   }else if(i<3)bank=revisit(i,map.image)
- }else if(aspect>2)prizes(claw)
+ }else if(aspect>2){clawView(m);prizes(claw)}
  else{
   for(let i=0;i<120&&claw.guide.scale.x>1;i++)frames(1)
   assert.equal(claw.guide.scale.x,1)
-  tap();frames(65);assert(claw.toys.every(t=>t.plush.visible),'Miss cannot claim a toy')
+  tap();frames(65);assert(claw.toys.every(t=>t.figure.visible),'Miss cannot claim a toy')
   tap();frames(11)
  }
  if(aspect>2)key('Escape');else leave.onclick()
@@ -231,12 +285,13 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
   assert(!play.active&&ui.hidden&&shoeRoot.visible&&!screen.playing)
  }
 }
-assert.equal(records.size,6)
+assert.equal(records.size,7)
 assert.equal(records.get('arcade.claw.fewest'),4,'Interrupted attempt cannot replace the best')
 // Test the 3D hardware, not estimated positions in a mock overlay. Use a
 // short phone and a tablet, including the two cabinets on side walls.
 world.navigator={maxTouchPoints:5}
-for(const [width,height] of [[568,320],[1024,768]])for(const m of room.machines){
+for(const [width,height] of [[568,320],[1024,768],[390,844],[320,568],[1920,1080]])for(const m of room.machines){
+ if(!m.userData.claw&&![568,1024].includes(width))continue
  const {screen,claw,controls:{stick,buttons}}=m.userData
  const pos=m.localToWorld(new THREE.Vector3(0,0,screen?.kind==='pinball'?1.76:1.58))
  const dir=m.rotation.y
@@ -255,6 +310,15 @@ for(const [width,height] of [[568,320],[1024,768]])for(const m of room.machines)
  }
  if(stick){
   const e=touch(stick,.091)
+  if(claw){
+   clawView(m)
+   // On a short phone the enlarged hit zone extends into the cabinet.
+   const above=touch(stick,.21)
+   events.pointerdown(above);events.pointermove({...above,clientX:above.clientX+34})
+   assert.equal(stick.rotation.z,0,'A swipe above the stick cannot steer')
+   events.pointerdown(touch(claw.toys[2].figure,.45));frames(4)
+   assert(claw.guide.visible,'Finger on a figure cannot drop the claw')
+  }
   if(screen){
    const before=screen.map.image.text.slice()
    const glass=touch(screen.mesh,-screen.mesh.geometry.parameters.height*.47)

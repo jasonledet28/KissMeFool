@@ -67,6 +67,8 @@ node Mac/check-game-tools.cjs "$res/runtime.js"
 node Mac/check-tree-distance.cjs "$res/Park.html"
 node Mac/check-west-pier.cjs "$res/Park.html"
 node Mac/check-park-dogs.cjs "$res/Park.html"
+node Mac/check-mission-ideas.cjs "$res"
+node Mac/check-collection.cjs "$res"
 node Mac/check-agents.cjs "$res"
 node Mac/check-game-start.cjs
 node Mac/check-live-motion.cjs "$res"

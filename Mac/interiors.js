@@ -1230,6 +1230,16 @@ window.roomArt={
   const bed=bounds(x-w-.09,z-d-.09,x+w+.09,z+d+.09,.604*k)
   const tin=bounds(-.63,wall+.34,-.21,wall+.79,.93)
   const fridge=bounds(1.21,wall+.04,1.99,wall+.71,1.04)
+  // Leave the bed, round window, tin plant, refrigerator and door clear.
+  const display=globalThis.homeDisplay&&ScribbleCollection.stand(THREE,globalThis.homeDisplay)
+  let standBox
+  if(display){
+   display.position.set(2.74,0,wall+.59)
+   display.rotation.y=-.14
+   R.group.add(display)
+   standBox=bounds(2.18,wall+.06,3.3,wall+1.12,1.5)
+   R.blocks.push([2.1,wall,3.38,wall+1.2])
+  }
   const sight=new THREE.Ray(),cross=new THREE.Vector3()
   R.cutaway=()=>{
    sunlight()
@@ -1246,6 +1256,7 @@ window.roomArt={
    if(R.guide)R.guide.visible=R.sill.visible
    if(R.lights)R.lights.visible=R.earned>=5&&z>wall+.38
    if(R.sprout)R.sprout.visible=R.earned>=3&&z>wall&&!blocks(tin)
+   if(display)display.visible=z>wall&&x<R.w/2&&!blocks(standBox)
    if(R.fridge)R.fridge.visible=R.blocks.includes(R.fridgeBlock)&&z>wall&&!blocks(fridge)
   }
  },

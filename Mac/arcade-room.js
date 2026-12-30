@@ -154,22 +154,36 @@
   return poster(game.icon,title,color)
  }
  function claw(parent,animate){
-  roomPart(parent,'Prize claw and plush prizes',0,0,0,(box,disk,add)=>{
+  const roof=roomPart(parent,'Prize claw canopy',0,0,0,box=>{
+   box(0,2.26,0,1.62,.46,1.28,ink)
+   box(0,2.024,0,1.48,.052,.09,cream)
+  })
+  roomPart(parent,'Prize claw and vinyl stage',0,0,0,(box,disk,add)=>{
    box(0,.36,0,1.58,.72,1.21,ink)
    box(0,.39,.01,1.53,.58,1.24,red)
    box(0,1.42,-.58,1.55,1.48,.09,navy)
-   box(0,2.26,0,1.62,.46,1.28,ink)
    for(const x of [-.74,.74]){
     box(x,1.4,.55,.096,1.47,.11,ink)
     box(x,1.4,.61,.055,1.46,.02,gold)
+    box(x,1.96,0,.065,.069,1.12,ink)
    }
-   box(0,2.024,0,1.48,.052,.09,cream)
+   // Four lit pedestals, with the prize chute in front of the stage.
+   box(0,.808,-.15,1.48,.18,.715,navy)
+   box(0,.849,.21,1.46,.021,.016,mint)
+   for(let i=0;i<4;i++){
+    const x=(i-1.5)*.325
+    for(const [r,y,color] of [[.153,.91,ink],[.14,.932,i%2?mint:gold],[.117,.941,'#fbe5b0']]){
+     add(new T.CylinderGeometry(r,r,.021,28).translate(x,y,0),color)
+    }
+   }
+   box(-.47,.73,.413,.403,.024,.36,ink)
+   for(const x of [-.669,-.271])box(x,.756,.413,.018,.055,.38,gold)
+   box(-.47,.756,.596,.414,.055,.018,gold)
    controls(parent,box,disk,add,.713,.804)
    box(-.52,.29,.65,.42,.245,.05,ink)
    box(-.52,.329,.677,.369,.106,.015,'#7f4242')
   })
-  // A screen-printed night sky behind the glass and four different
-  // collectible plushes in the top row. All faces move with the prize.
+  // A screen-printed night sky behind the glass.
   face(parent,1.42,1.26,ROOMKIT.tex(4,3.5,({g,W,H})=>{
    rect(g,0,0,W,H,navy)
    for(let i=0;i<48;i++){
@@ -179,51 +193,43 @@
    }
    for(let j=0;j<7;j++)dot(g,j*76,H-77-(j%2)*20,64,'#496082')
   }),0,1.39,-.51)
-  const toys=[]
-  for(let i=0;i<13;i++){
-    const x=i<5?(i-2)*.274:i<9?(i-6.5)*.31:(i-10.5)*.30
-    const y=i<9?.853:1.078,z=i<5?.345:i<9?-.29:.018
-    const plush=roomPart(parent,'Prize '+i,x,y,z,(box,disk,add)=>{
-     const c=[mint,cream,gold,blue,'#ee948d'][i%5],cat=i===9,bunny=i===10,panda=i===11
-     for(const s of [-1,1]){
-      if(cat){
-       add(new T.ConeGeometry(.068,.139,8).rotateZ(-s*.36).translate(.087*s,.116,0),ink)
-       add(new T.ConeGeometry(.05,.104,8).rotateZ(-s*.36).translate(.085*s,.119,.026),c)
-      }else if(bunny){
-       for(const [w,h,d,shade] of [[.042,.103,0,ink],[.033,.094,.013,c],[.016,.066,.034,'#f7a685']])
-        add(new T.SphereGeometry(1,10,8).scale(w,h,.027).rotateZ(-s*.19).translate(s*.064,.155,d),shade)
-      }else{
-       disk(.086*s,.104,0,.057,.077,ink);disk(.086*s,.104,.018,.041,.07,panda?navy:c)
-      }
-     }
-     add(new T.SphereGeometry(.142,16,10),c)
-     for(const s of [-1,1]){
-      if(panda)disk(.052*s,.018,.128,.038,.014,navy)
-      disk(.049*s,.016,.136,.016,.018,ink)
-      disk(.049*s-.004,.021,.147,.005,.007,cream)
-      disk(.077*s,-.019,.118,.015,.018,'#ee7a63')
-      if(i>=9)disk(.071*s,-.108,.077,.033,.055,c)
-     }
-     disk(0,-.028,.139,.035,.012,i===11?'#eac691':cream)
-     disk(0,-.019,.149,.014,.01,ink)
-     box(0,-.036,.15,.008,.024,.008,ink)
-     if(i===12)for(const s of [-1,1])box(s*.041,-.106,.118,.074,.044,.025,red,s*.2)
-    })
-    if(i>=9)toys.push({plush,x,y,z})
+  const {items,make}=globalThis.ScribbleToys
+  const toys=Array.from({length:4},(_,i)=>({x:(i-1.5)*.325,y:.952,z:0}))
+  function stock(batch){
+   for(const [i,t] of toys.entries()){
+    if(t.item===batch[i])continue
+    if(t.figure){
+     parent.remove(t.figure)
+     t.figure.geometry.dispose()
+     t.figure.material.dispose()
+    }
+    t.item=batch[i]
+    t.figure=make(T,t.item)
+    t.figure.name=t.item.name
+    t.figure.scale.setScalar(.31)
+    t.figure.position.set(t.x,t.y,t.z)
+    parent.add(t.figure)
+   }
   }
+  stock(items.slice(0,toys.length))
   const title=label('PRIZE CLAW',red),score=ROOMKIT.tex(5,1.25,()=>{})
-  const marquee=face(parent,1.54,.387,title,0,2.267,.646)
-  function sign(text,won,tries,best){
-   marquee.material.map=text?score:title
+  face(roof,1.54,.387,title,0,2.267,.646)
+  // Open the canopy during play and move the readout behind the crane.
+  const display=face(parent,1.52,.38,score,0,2.17,-.265,-.52)
+  display.visible=false
+  function sign(text,won,tries,best,total){
+   roof.visible=glass.visible=!text
+   display.visible=!!text
    if(!text)return
    const g=score.image.getContext('2d')
    rect(g,0,0,550,138,ink);rect(g,7,7,536,124,red);rect(g,14,14,522,110,navy)
    for(let i=0;i<4;i++){
-    const x=[52,100,450,498][i]
-    dot(g,x,52,22,ink);star(g,x,52,19,i<won?gold:'#657586')
+    const x=[42,84,466,508][i]
+    dot(g,x,50,19,ink);star(g,x,50,16,i<won?gold:'#657586')
    }
-   type(g,text,275,52,50,286,cream)
-   type(g,tries?'DROPS  '+tries+(best?'    BEST  '+best:'    GOAL  4'):'LINE UP THE ARROW',275,100,30,451,mint)
+   type(g,text,275,50,47,326,cream)
+   const info=won===4?'TAP TO REPLAY':tries?'DROPS '+tries+(best?'   BEST '+best:''):'LINE UP THE ARROW'
+   type(g,info+'    '+total+'/'+items.length,275,99,30,474,mint)
    score.needsUpdate=true
   }
   const glass=face(parent,1.378,1.292,ROOMKIT.tex(2,2,({g})=>{
@@ -233,27 +239,29 @@
    }
   }),0,1.378,.577)
   glass.material.transparent=true;glass.material.depthWrite=false
+  const rail=roomPart(parent,'Sliding rail',0,1.96,0,box=>{
+   box(0,0,-.05,1.48,.047,.05,ink);box(0,.004,-.02,1.48,.017,.012,cream)
+  })
   const carriage=roomPart(parent,'Trolley',0,1.96,0,box=>{
    box(0,0,0,.24,.102,.14,ink);box(0,0,.072,.157,.062,.03,gold)
   })
   const cable=roomPart(parent,'Cable',0,0,0,box=>box(0,.5,0,.023,1,.023,cream))
   const hook=roomPart(parent,'Claw',0,0,0,(box,disk)=>{
-   disk(0,0,0,.081,.087,ink);disk(0,0,.046,.052,.025,gold)
+   disk(0,0,.025,.081,.128,ink);disk(0,0,.09,.052,.025,gold)
   })
-  const jaws=[-1,1].map(s=>roomPart(hook,'Pincer',s*.025,0,.153,(box,disk)=>{
+  const jaws=[-1,1].map(s=>roomPart(hook,'Pincer',s*.025,0,.035,box=>{
    for(const [offset,w,c] of [[0,.055,ink],[.016,.029,cream]]){
     box(.081*s,-.069,offset,w,.219,.022,c,s*.88)
     box(.149*s,-.196,offset,w,.145,.022,c,-s*.29)
     box(.099*s,-.278,offset,w,.105,.022,c,-s*1.12)
    }
-   disk(0,0,0,.052,.07,ink);disk(0,0,.039,.032,.016,gold)
   }))
   const guide=face(parent,.151,.142,ROOMKIT.tex(1,1,({g})=>{
-   line(g,[[16,17],[94,17],[55,94],[16,17]],14);g.fillStyle='#ffffff';g.fill()
-  }),0,1.408,.22)
+   line(g,[[16,94],[94,94],[55,17],[16,94]],14);g.fillStyle='#ffffff';g.fill()
+  }),0,.877,.258,-.52)
   guide.material.alphaTest=.5;guide.visible=false
   parent.name='Prize Claw'
-  const rig=parent.userData.claw={carriage,cable,hook,glass,toys,jaws,guide,sign,playing:false}
+  const rig=parent.userData.claw={carriage,rail,cable,hook,glass,toys,jaws,guide,display,stock,sign,playing:false}
   animate.push(t=>{
    if(!parent.visible||rig.playing)return
    const x=.404*Math.sin(t*1.17),y=1.813-.238*Math.pow(Math.sin(t*1.17),8)

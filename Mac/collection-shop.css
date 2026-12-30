@@ -1,0 +1,69 @@
+/* The same two-column fitting room as Accessories Shop, inside the Lab. */
+.fc-shop{--yellow:#ffd459;--ink:#26241f;--mist:#dcecdf;color:var(--ink)}
+.fc-intro{margin-bottom:17px}
+.fc-intro nav{display:flex;gap:3px;background:#e7e3d5;padding:4px;border-radius:28px}
+.fc-intro nav button{background:none;border:0;border-radius:22px;padding:9px 17px;font-size:14px;font-weight:700}
+.fc-intro nav button:hover{background:var(--white)}
+.fc-intro nav button[aria-pressed=true]{background:var(--yellow)}
+.fc-intro nav span{font-size:12px;opacity:.7;margin-left:4px}
+.fc-won{color:#435446;font-size:13px}
+.fc-won b{color:var(--green);font-variant-numeric:tabular-nums}
+.fc-body{display:grid;grid-template-columns:minmax(346px,.88fr) minmax(0,1.48fr);gap:20px;align-items:start}
+.fc-preview{text-align:center;padding:17px;min-width:0}
+.fc-preview .kicker{margin:0}
+#fcNumber{font:700 13px ui-monospace,monospace;color:var(--green)}
+.fc-stage{position:relative;margin:12px 0 13px;background:radial-gradient(ellipse at 50% 86%,#badccb 0%,#e5f1df 61%,#e3efdc 100%);border-radius:11px;display:grid;justify-items:center;isolation:isolate}
+.fc-stage:before{content:"";position:absolute;bottom:19.3%;width:42%;height:6%;background:radial-gradient(ellipse,#193b3055,transparent 72%);z-index:-1}
+.fc-stage canvas{display:block;width:min(100%,clamp(202px,33vh,420px));height:auto;cursor:grab;touch-action:none}
+.fc-stage canvas:active{cursor:grabbing}
+.fc-turn,.fc-name,.fc-review,.fc-current,.fc-pair,.fc-pair label{display:flex;align-items:center;gap:6px;justify-content:center}
+.fc-turn{margin:-7px 0 9px}
+.fc-turn button,.fc-name button{padding:4px 8px;min-width:30px;min-height:29px;color:var(--green);line-height:1;background:transparent;border-color:transparent;font-size:18px}
+.fc-turn #fcReset{font-size:12px}
+.fc-turn button:hover,.fc-name button:hover{background:var(--white);border-color:var(--green)}
+.fc-name{justify-content:space-between}
+.fc-name h2{margin:0;font-size:26px}
+.fc-name button{font-size:23px;background:#f1eee3}
+#fcDetail{font-size:13px;min-height:38px;margin:6px 0 11px;line-height:1.45;text-wrap:balance}
+.fc-review button{padding:9px 10px;font-size:12px;flex-grow:1}
+.fc-review button[aria-pressed=true],#fcGrid em[data-choice=like]{background:#21604c;color:white;border-color:transparent}
+.fc-review button[data-vote=redo][aria-pressed=true],#fcGrid em[data-choice=redo]{background:var(--yellow);color:var(--ink)}
+.fc-review button[data-vote=replace][aria-pressed=true],#fcGrid em[data-choice=replace]{background:#a9402e;color:white}
+#fcStatus{font-size:11px;color:#67523c;min-height:21px;padding:3px 0}
+.fc-pair{border-top:1px solid var(--edge);padding:11px 0;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.fc-pair label{font-size:12px;margin:0;cursor:pointer}
+.fc-pair input{height:16px;width:16px;accent-color:var(--green);margin:0}
+.fc-pair select{min-width:0;flex:1;font-size:13px;padding:7px 8px}
+#fcApply{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);font-size:14px;width:100%}
+#fcApply:disabled{opacity:1;background:var(--mist);color:var(--green);border:2px solid var(--green)}
+.fc-current{margin:8px 0 -5px;flex-wrap:wrap;gap:3px 9px}
+.fc-current small,#fcClear{font-size:11px}
+#fcClear,#fcAll{background:none;color:var(--green);text-decoration:underline;border:none;padding:2px}
+.fc-catalog{min-width:0}
+.fc-tools{display:flex;gap:7px;flex-wrap:wrap}
+.fc-tools input,.fc-tools select{min-width:0;font-size:13px;padding:9px 10px}
+.fc-tools select{flex:1 1 115px}
+.fc-tools input{flex:1.5 1 150px;background:white}
+.fc-count{min-height:37px;padding:0 2px}
+.fc-count small{font-size:11px;font-weight:600;letter-spacing:.45px;text-transform:uppercase}
+#fcGrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(131px,1fr));gap:10px;align-content:start;padding:2px 6px 12px 2px;overflow:auto;max-height:max(445px,calc(100vh - 294px));overscroll-behavior:contain}
+#fcGrid p{grid-column:1/-1;padding:26px 19px;background:var(--white);border-radius:12px}
+#fcGrid button{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;border-radius:14px;padding:10px 6px 12px}
+#fcGrid button[aria-pressed=true]{background:#e4f2e5;border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+#fcGrid button span{align-self:flex-start;padding-left:6px;font-size:11px;font-weight:650;color:#52695a;letter-spacing:.5px}
+#fcGrid button strong{font-size:13px;line-height:1.15;font-weight:650}
+#fcGrid canvas{width:88%;max-width:170px;aspect-ratio:1;display:block;margin:2px auto 4px}
+#fcGrid em{position:absolute;top:7px;right:8px;font:700 14px/22px system-ui;border-radius:50%;width:22px;background:#dacbfb}
+#fcGrid em:empty{display:none}
+.fc-shop :focus-visible{outline:2px solid #8a5200;outline-offset:0}
+@media(max-width:1050px){
+ .fc-body{gap:13px;grid-template-columns:minmax(300px,.88fr) minmax(0,1.22fr)}
+ #fcGrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+ .fc-preview{padding:13px}
+ .fc-review button{padding:8px 6px}
+}
+@media(max-width:750px){
+ .fc-body{grid-template-columns:1fr}
+ .fc-stage canvas{width:min(100%,230px)}
+ .fc-intro nav button{padding:9px 12px}
+}

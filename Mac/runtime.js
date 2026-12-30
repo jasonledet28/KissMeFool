@@ -281,6 +281,14 @@ window.runLab=async data=>{
   window.webkit.messageHandlers.studio.postMessage({exit:true})
   return
  }
+ window.homeDisplay=ScribbleCollection.selection(data.homeDisplay)
+ if(window.labEditBridge){
+  if(Array.isArray(data.clawPrizes))MH.save('arcade.claw.won',data.clawPrizes)
+  window.saveClawPrizes=clawPrizes=>{
+   try{window.webkit.messageHandlers.studio.postMessage({worldEdit:{clawPrizes},request:-2})}
+   catch{MH.toast('Could not save your claw prizes.')}
+  }
+ }
  window.gameSound.configure(data)
  if(!data.lineup&&!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
  const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive}
@@ -520,6 +528,7 @@ window.runLab=async data=>{
  if(window.labEditBridge){
   const worldSaved=window.playEditSaved
   window.playEditSaved=(ok,id,reason)=>{
+   if(id===-2){if(!ok)MH.toast('Could not save your claw prizes.');return}
    if(id!==-1)return worldSaved?.(ok,id,reason)
    if(!ok)MH.toast('Game tools could not be saved on this device.')
   }
