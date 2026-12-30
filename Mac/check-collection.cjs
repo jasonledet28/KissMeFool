@@ -136,7 +136,11 @@ assert(!reviews.collectionReview.record['furniture:'+d.furniture])
 editorTest.tab=0
 // An older vote or a note alone puts the new sculpt in Revised. A fresh
 // vote keeps the written feedback, with no effect on already liked items.
-for(const [id,oldVote,edition] of [['princess','',1],['kiss-me-dog','redo',1],['graffiti-kid','',2],['domino','redo',2]]){
+for(const [id,oldVote,edition] of [
+ ['princess','',1],['kiss-me-dog','redo',1],['graffiti-kid','',2],['domino','redo',2],
+ ['mountain-guy','redo',2],['jo','redo',2],['cheese-slice','redo',3],['berry-softie','redo',3],
+ ['little-liberty','redo',3],['vinyl','',3],['moon-hop','redo',3],['lucky-claw','redo',3]
+]){
  const i=ids.indexOf(id),it=figures.items[i],key='toy:'+id
  assert(it.edition>edition)
  const records=reviews.collectionReview.record
