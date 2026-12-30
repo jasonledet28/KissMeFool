@@ -1544,16 +1544,47 @@ console.log('Separate head details followed saved poses and preserved private ar
   const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
   return {m,get,point,ls}
  }
- // Check the rendered stock layers, including a rotated head and the
- // formerly occupied wrist. An independently positioned ear stays local.
- for(let dir=0;dir<8;dir++)for(const act of rigActions.filter(a=>a!=='Float')){
-  const {m,get}=sample('Ollie',dir,act,act==='Rest'?null:.31)
-  for(const id of ['head','hat','ear_left','prop_right'])
-   assert(m.retouch?.has(get(id)),['Ollie',dir,act,id].join(' '))
-  assert(m.paths?.has(get('forearm_right')),'Ollie missing wrist '+dir+' '+act)
+ // Ollie now has a real open hand instead of a hidden deck and grip.
+ // Check the layer graph in each action and the actual rendered Stand.
+ for(let dir=0;dir<8;dir++)for(const act of rigActions){
+  const {m,get,point,ls}=sample('Ollie',dir,act,act==='Rest'?null:.31)
+  assert(!get('prop_right')&&!m.deckCarry,'Ollie carrying a skateboard '+dir+' '+act)
+  assert.equal(m.ollie?.dir,dir)
+  for(const side of ['left','right']){
+   assert.equal(get('shoulder_'+side).parent,'arm_'+side)
+   assert.equal(get('hand_'+side).parent,'forearm_'+side)
+  }
+  if(act!=='Rest')continue
+  assert.equal(point('head').e,point('body').e)
+  assert.equal(point('hat').e,point('head').e)
+  assert(point('hand_right').f>point('arm_right').f+50)
+  if(dir===2||dir===6)assert.equal(ls.indexOf(get('hand_right'))<ls.indexOf(get('body')),dir===2)
+  if(dir===1||dir===7)for(const id of ['bolt_patch','smiley_print'])
+   assert((point(id).e-point('body').e)*(dir===1?1:-1)>12)
  }
  const moved=sample('Ollie',7,'Rest',null,get=>{get('ear_left').x+=2})
- assert(!moved.m.retouch.has(moved.get('ear_left')))
+ assert.equal(moved.point('ear_left').e,sample('Ollie',7,'Rest',null).point('ear_left').e+2)
+ {
+  const part='Ollie · Ink',prior={cast:{[part]:structuredClone(templates[part])},custom:{}}
+  api.fitCastPass642(prior)
+  for(const ls of Object.values(prior.cast[part]))api.separateView(ls,prior)
+  prior.castFitVersion=710
+  const changed=structuredClone(prior),privateArt=structuredClone(prior)
+  assert.equal(fitCastPass(prior),8)
+  assert.deepEqual(prior.cast[part],S.cast[part])
+  assert.equal(fitCastPass(prior),0)
+  const v=changed.cast[part]
+  v.front.find(l=>l.id==='head').x+=1
+  v['¾ R'].find(l=>l.id==='hand_right').poses={Run:{r:14}}
+  v.back.reverse()
+  const before=structuredClone(v)
+  assert.equal(fitCastPass(changed),5)
+  for(const k of ['front','¾ R','back'])assert.deepEqual(v[k],before[k])
+  const key=privateArt.cast[part].side.find(l=>l.id==='hair').k
+  privateArt.custom[key]={...api.stock[key]}
+  fitCastPass(privateArt)
+  assert.deepEqual(privateArt.cast[part].side,before.side)
+ }
  for(const name of ['Curly Girl','Curly Boy']){
   const {m,get}=sample(name,4,'Rest',null)
   for(const side of ['left','right'])assert(m.reviewTurn.hidden.has(get('ear_'+side)))

@@ -19,10 +19,6 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
  const both=cb=>[-1,1].map(cb).join('')
  const flower=(x,y,r)=>G(Array.from({length:6},(_,i)=>G(E(0,-8,4.2,6,W,1.9),0,0,i*60)).join('')+E(0,0,4.5,4.5,Y,1.8),x,y,0,r)
  const star=P('M0 -8L3 -4L8 -3L6 3L0 7L-6 3L-8 -3L-3 -4Z',1.6,Y)+E(0,0,1.8,1.8)
- if(king){
-  const tail='M26 -44Q59 -18 66 -57Q72 -83 86 -77'
-  add('tail','body','body',project(26,-18),-40,G(P(tail,10)+P(tail,6,'none','#eb9581')+P('M43 -34L43 -42M56 -36L53 -44M68 -48L62 -52M72 -63L66 -65M78 -71L74 -77',1),0,0,0,side?sign:Math.sign(d),1))
- }
  for(const s of [-near,near]){
   const n=name(s),x=project(s*(suit?19:king?25:gus?22:17),s*7),h=project(s*(king?24:16),0),y=-65+dy
   let leg='M'+h+' '+y+'L'+x+' -10'
@@ -78,27 +74,31 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
  }
  arm(-near)
  if(!f)arm(near)
- if(!king&&!curator&&!bloom){
+ if(king){
+  // Preserve the fitted arms and legs and pass them through to the
+  // directional head, open collar, trunk and tail drawings.
+  const partsBelow=parts.length
+  if(f)arm(near)
+  return require('./king-poses.cjs')(parts,partsBelow,dir,talk,{G,P,E})
+ }
+ if(!curator&&!bloom){
   let shorts=P('M-32 -74L-36 -48Q-17 -42 -4 -46L0 -52L5 -46Q25 -43 36 -49L32 -74Z',3,K)
   if(suit||skate)shorts+=P('M-32 -51L-15 -50M15 -50L32 -51',1.6,'none',W)
   if(cop||gus)shorts=P('M-34 -72L-33 -55Q0 -49 33 -55L34 -72Z',3,cop?B:'#494541')
   add('shorts','shorts','body',0,-65+dy,G(shorts,0,dy,0,tw*bw,1))
  }
  let body=''
- if(king)body=E(0,-73,39,45,'#f7e5ca',2.4)+P('M-18 -44Q-16 -37 -11 -34M16 -41Q23 -44 25 -51',1)
- body+=king?P('M-26 -133Q-33 -126 -41 -79Q-4 -54 39 -78Q35 -116 23 -135Z',2.7,shirt):P('M-27 -131Q-36 -120 -36 -60Q0 -55 36 -60Q36 -122 26 -131Z',4,shirt)+P('M-32 -65Q0 -61 32 -65',1.5)
+ body+=P('M-27 -131Q-36 -120 -36 -60Q0 -55 36 -60Q36 -122 26 -131Z',4,shirt)+P('M-32 -65Q0 -61 32 -65',1.5)
  if(is('kid','spritz'))for(let y=-119;y<-65;y+=14)body+=P('M-31 '+y+'q30 4 62 0',6,'none',gray)
  if(curator||bloom){
   body=P('M-24 -132L-49 -58Q0 -51 49 -58L25 -133Z',4,W)+P('M-43 -64Q0 -58 43 -64',1.5)
   if(curator)for(let i=0;i<4;i++)for(let j=-1;j<=1;j++)body+=G(E(0,0,4,3,(i+j)%3?B:R)+E(0,0,1.4,1.4,W),j*(19+i*3)+(i%2?2:-2),-103+13*i,28)
   if(bloom)body+=P('M-47 -58Q-39 -47 -32 -55Q-24 -46 -16 -54Q-8 -45 0 -54Q8 -45 16 -54Q24 -46 32 -55Q39 -47 47 -58',2,W)
  }
- if(king)for(let y=-127;y<-75;y+=17)for(let x=-26;x<30;x+=14)body+=G(P('M-2 4Q2 3 0 0T2 -4',2.3,'none',W),x+(y%2)*2,y)
  let decor=''
  if(suit)decor=P('M-20 -135L0 -80L20 -135Z',2,W)+P('M-7 -131L0 -121L-6 -104L0 -82L6 -104L1 -121L7 -131Z',2,visor?K:id==='buyer'?Y:R)+P('M-19 -131L-25 -113L-18 -109L-25 -104L0 -80L25 -104L18 -109L25 -113L19 -131M0 -80V-60',2)+E(0,-72,2.6,2.6,id==='pizza'?W:K)
  if(id==='pizza')decor+=P('M-26 -78L-13 -75M-26 -74L-17 -72',1.7,'none',W)
  if(id==='buyer')decor+=P('M14 -94L21 -103L24 -99L28 -101V-94Z',1.5,W)+P('M12 -93L31 -95',2)
- if(king)decor=P('M-20 -137L-22 -122L-14 -119L-16 -115L-12 -104L15 -126L10 -128L13 -135',2)
  if(visor){
   const straps='M-23 -131V-63M23 -131V-63M-30 -77H30'
   body+=P(straps,12)+P(straps,8,'none',Y)+P('M-34 -81H34V-73H-34Z',2,K)+P('M-26 -104H-20M20 -104H26',1.6,'none',W)
@@ -126,7 +126,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
  add('body','body','',0,-77+dy,G(body,0,dy,0,tw*bw,1))
  if(f)arm(near)
  if((gus&&!rear)||skate)parts.push(...parts.splice(parts.findIndex(l=>l.id==='prop_right'),2))
- const hy=({curator:-161,bloom:-160,king:-179,skater:-145,gus:-158,cop:-151,spritz:-154,dance:-164,kid:-159,mail:-180,surveyor:-173})[id]||-168
+ const hy=({curator:-161,bloom:-160,skater:-145,gus:-158,cop:-151,spritz:-154,dance:-164,kid:-159,mail:-180,surveyor:-173})[id]||-168
  const rx=({curator:45,bloom:35,skater:39,gus:51,dance:35,kid:45,mail:37})[id]||43
  const ry=({bloom:38,gus:43,dance:40,kid:45,mail:34})[id]||41
  const skin=gus?'#f2829d':W
@@ -140,7 +140,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
  const detail=(id,art,x,y,kind=id)=>afterHead.push({id,art,x,y,kind})
  if(curator)beforeHead.push({id:'hair_back',kind:'hair',x:0,y:-12,art:P('M-52 4C-63 -76 46 -74 54 -16Q55 14 69 23Q54 47 32 36L-36 36Q-57 43 -69 23Q-54 19 -52 4Z',3,K)})
  if(bloom)head+=E(0,-40,31,23,W,3)+E(0,-27,42,22,W,3)
- if(!is('buyer','kid','dance')&&!gus&&!cop&&!spritz&&!king&&!side){
+ if(!is('buyer','kid','dance')&&!gus&&!cop&&!spritz&&!side){
   for(const j of v===1?[1]:v===3?[-1]:[-1,1]){
    const x=j*(rx+(skate||id==='pizza'?2:0))
    ears.push({side:j,x,y:5,art:G(ear,x,5,0,j,1),behind:true})
@@ -149,7 +149,7 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
  if(id!=='pizza')head+=E(0,0,rx,ry,skin,4)
  if(gus)head=P('M-48 0Q-53 -39 -11 -40Q38 -54 47 -21Q57 -5 42 14Q41 36 19 40Q-6 55 -21 42Q-36 44 -42 26Q-56 18 -48 0Z',4,skin)
  if(id==='pizza')head+=P('M-46 -6Q-46 -42 0 -42Q46 -42 46 -5L40 24Q35 46 0 42Q-37 40 -42 26Z',4,W)
- if(!rear&&!side&&!gus&&!cop&&!king&&!spritz)head+=G(P('M-36 -4Q-36 26 -5 36Q-39 31 -36 -4Z',0,'#e7d8bf'),0,0,0,rx/40,ry/40)
+ if(!rear&&!side&&!gus&&!cop&&!spritz)head+=G(P('M-36 -4Q-36 26 -5 36Q-39 31 -36 -4Z',0,'#e7d8bf'),0,0,0,rx/40,ry/40)
 
  if(spritz){
   head=P('M-34 -40H34V30Q0 37 -34 30Z',4,W)+P('M-34 -36H34V-29Q25 -21 19 -30Q11 -38 4 -25Q1 -21 -1 -28Q-9 -36 -16 -28Q-25 -20 -34 -28Z',2,R)+P('M-37 -37H37V-42H-37ZM-37 28H37V33H-37Z',3,W)+P('M-27 -42Q-24 -56 0 -56T27 -42Z',3,T)+(!rear?P('M-31 -25L-25 -24L-24 25L-31 25Z',0,'#e7d8bf'):P('M-16 -5H16V17H-16Z',1.5,W)+P('M-12 -1V13M-9 -1V13M-5 -1V13M-2 -1V13M3 -1V13M6 -1V13M10 -1V13M12 -1V13',1.7))+G(E(21,8,3,3,Y)+E(16,4,1,1,R)+E(25,3,1,1,T),side?-15:0,0)
@@ -229,44 +229,25 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
    headwear=headphones
   }
  }
- if(king){
-  const crown=P('M-15 -3L-20 -22L-7 -14L0 -28L6 -14L19 -22L14 -3Z',3,Y)+E(-20,-22,3,3,Y,2)+E(0,-28,3,3,Y,2)+E(19,-22,3,3,Y,2)
-  const mouse='#9b644a'
-  hat=G(crown,6,-18,18)
-  head=P('M-30 18L-20 54L8 30Q32 13 21 -13Q-4 -43 -29 -7L-54 -6Q-53 6 -30 18Z',3,mouse)
-  const turn=art=>G(art,0,0,0,v===0||v===4?1:-1,1)
-  if(!rear){
-   eyes=turn(P('M-28 -10L-12 -7Q-22 4 -28 -10Z',2,W)+E(-20,-7,2,3)+P('M-20 -16Q-15 -17 -12 -13',1.6))
-   mouth=turn(P(talk?'M-50 1Q-40 13 -30 8L-42 6Z':'M-50 1Q-44 7 -30 8',2,K)+P('M-45 5L-44 10L-38 11V7Z',1.4,W))
-  }else head+=E(-7,-1,22,24,mouse,2)
-  head=turn(head)
-  hat=turn(hat)
-  const faceSide=v===0||v===4?1:-1
-  detail('nose',turn(E(-54,-6,5,4)),-54*faceSide,-6)
-  detail('whiskers',turn(P('M-54 -6Q-73 -14 -84 -9M-54 -6Q-74 -7 -84 -2M-54 -6Q-74 0 -78 7',2)),-54*faceSide,-6)
-  ears.push({side:faceSide,x:faceSide*13,y:0,art:turn(E(23,-1,22,22,'#ef9a86',3)+P('M9 5Q12 -7 20 -9',2))})
- }
- const hx=skate?-28*d:king?17*d:0
+ const hx=skate?-28*d:0
  const tilt=(talk?-4:0)+(spritz?-3:dance?8:id==='pizza'?3:id==='kid'?-5:0)
  const orient=art=>G(art,hx,hy,tilt,sign,1)
  const putDetail=({id,art,x,y,kind})=>{
   const a=tilt*Math.PI/180
   add(id,kind,'head',hx+sign*x*Math.cos(a)-y*Math.sin(a),hy+sign*x*Math.sin(a)+y*Math.cos(a),orient(art))
  }
- // Use the same orientation in both drawings. The king's crown tucks
- // behind the ears. Dee's headphones overlap the beanie, even in Talk.
- const hatX=cop&&!side?22:king?(v===0||v===4?6:-6):0
- const hatY=cop?-33:king?-21:mail?-28:skate||dance?-16:-20
+ // Dee's headphones overlap the beanie, even in Talk.
+ const hatX=cop&&!side?22:0
+ const hatY=cop?-33:mail?-28:skate||dance?-16:-20
  const addHat=()=>add('hat','hat','head',hx+sign*hatX,hy+hatY,orient(hat))
  const putEar=e=>add('ear_'+(e.side>0?'right':'left'),'ear','head',hx+sign*e.x,hy+e.y,orient(e.art))
- if(king)addHat()
  for(const e of ears)if(e.behind)putEar(e)
  beforeHead.forEach(putDetail)
  add('head','head','body',hx,hy+32,orient(head))
  afterHead.forEach(putDetail)
  if(glasses)add('glasses','glasses','head',hx+sign*center,hy+(gus||curator?3:0),orient(glasses))
  for(const e of ears)if(!e.behind)putEar(e)
- if(hat&&!king)addHat()
+ if(hat)addHat()
  if(headwear&&!side)add('headwear','overlay','head',hx,hy,orient(headwear))
  if(eyes)add('eyes','eyes','head',hx,hy,orient(eyes))
  if(mouth)add('mouth','mouth','head',hx,hy+18,orient(mouth))

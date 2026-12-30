@@ -213,6 +213,14 @@ function jointForAction(l,action){
 // The editor needs the same references while packaging a live rig.
 // The game receives the pre-fitted references with that bundle.
 function referenceLayers(source,view){
+ if(typeof ollieStanding==='function'&&source?.some(l=>l.id==='prop_right')&&view&&view.some(l=>l.ollieStanding)){
+  const dir=rigViewKeys.findIndex(k=>templates['Ollie · Ink']?.[k]===source)
+  if(dir>=0){
+   const cache=ollieStanding.cache??=new Map()
+   if(!cache.has(dir))cache.set(dir,ollieStanding(source,dir))
+   source=cache.get(dir)
+  }
+ }
  if(typeof separateView!=="function"||!source||!view?.some(l=>l.attachedArt||(l.id==='headwear'||l.id==='cord_right')&&l.k.startsWith('piece-'))||source.some(l=>l.attachedArt))return source
  const cache=referenceLayers.cache??=new WeakMap()
  if(!cache.has(source)){
@@ -681,7 +689,101 @@ function separateAccessories(project){
  }
  return count
 }
+// Use the relaxed open hand from Kit. His four tee-arm joints share
+// Ollie's proportions with a one-unit shoulder-height difference in the
+// original drawings. The board remains in the archived Cast reference.
+function ollieStanding(source,dir){
+ const key=rigViewKeys[dir],profile=dir===2||dir===6,side=dir>4?-1:1
+ const arm=['arm_right','forearm_right','shoulder_right','hand_right']
+ const right=templates['Kit · Ink'][key].filter(l=>arm.includes(l.id)).map(l=>({...l,y:l.y-1.44}))
+ const view=structuredClone(source.filter(l=>l.id!=='prop_right'&&!arm.includes(l.id)))
+ const head=view.find(l=>l.id==='head'),dx=240-head.x
+ head.ollieStanding=true
+ for(const l of view)if(l===head||l.parent==='head'){
+  l.x+=dx
+  l.y-=19
+  if(l.id==='mouth'&&profile)l.x=240+side*31
+  if(profile&&(l.kind==='eyes'||l.kind==='ear'))l.x-=side*4
+  if((dir===1||dir===7)&&l.id==='ear_left')l.x+=side*9
+  if((dir===3||dir===5)&&l.id==='ear_right')l.x-=side*2
+ }
+ // Stack the hanging arm behind the tee when it turns away.
+ const below=dir>=5?'head':dir===0||dir===4?'arm_left':'shorts'
+ view.splice(view.findIndex(l=>l.id===below),0,...right)
+ return view
+}
+function fitOllieStanding(project){
+ const name='Ollie · Ink',actor=project.cast[name],source=templates[name]
+ if(!source||!actor||!Object.values(actor).some(ls=>ls.some(l=>l.id==='prop_right')))return 0
+ const legacy={cast:{[name]:structuredClone(source)},custom:{}}
+ fitCastPass600(legacy)
+ let count=0
+ for(const [dir,key] of rigViewKeys.entries()){
+  const view=actor[key],ref=legacy.cast[name][key]
+  if(!view||!view.some(l=>l.id==='prop_right'))continue
+  if(view.some(l=>l.attachedArt))separateView(ref,legacy)
+  if(!sameRegistration(view,ref))continue
+  const replacement=ollieStanding(source[key],dir)
+  if(artworkKeys([...view,...replacement]).some(k=>!stock[k]||rigAsset(project,k)!==stock[k]))continue
+  for(const act of rigActions){
+   const pose=poseLayers(replacement,act)
+   fitBiped(pose,act,name,dir)
+   writePose(replacement,act,pose)
+  }
+  separateView(replacement,project)
+  const print=replacement.find(l=>l.id==='smiley_print'),bolt=replacement.find(l=>l.id==='bolt_patch')
+  if(print){
+   print.y+=3
+   if(dir){
+    print.x=dir===1?255:220
+    print.scaleX=dir===1?1.18:1.08
+   }
+  }
+  if(bolt&&dir){
+   bolt.x=dir===1?285:201
+   bolt.y+=dir===1?-2.5:1
+   bolt.scaleX=dir===1?.82:.95
+  }
+  actor[key]=replacement
+  count++
+ }
+ return count
+}
+// Reconstruct only the factory setup. A private master, moved joint, new
+// pose, hidden layer or custom stack keeps that saved direction intact.
+function fitRoyalTurns(project){
+ const name='Rat King · Ink',rig=project.cast[name]
+ if(!rig||typeof priorKing==='undefined')return 0
+ function fitted(base,dir){
+  const ls=structuredClone(base)
+  for(const act of rigActions){
+   if(act==='Rest')continue
+   const pose=poseLayers(ls,act)
+   fitBiped(pose,act,name,dir)
+   writePose(ls,act,pose)
+  }
+  return ls
+ }
+ let count=0
+ for(const [dir,key] of rigViewKeys.entries()){
+  const ls=rig[key],old=priorKing[key],next=templates[name]?.[key]
+  if(!ls||!old||!next||ls.find(l=>l.id==='head')?.k!==old.find(l=>l.id==='head').k)continue
+  if(!sameRegistration(ls,old)&&!sameRegistration(ls,fitted(old,dir)))continue
+  if([...ls,...next].some(l=>rigAsset(project,l.k)!==(stock[l.k]||retiredParts[l.k])))continue
+  rig[key]=fitted(next,dir)
+  count++
+ }
+ return count
+}
 function fitCastPass(S){
+ const count=fitRoyalTurns(S)
+ return count+fitCastBeforeRoyal(S)
+}
+function fitCastBeforeRoyal(S){
+ const standing=fitCastPassBeforeOllie(S)
+ return standing+fitOllieStanding(S)
+}
+function fitCastPassBeforeOllie(S){
  if(S.castFitVersion>=710)return 0
  let count=fitCastPass679(S)
  // The original rear quarter has a bent empty hand. Carry the same
@@ -1774,7 +1876,7 @@ function splitHeadDetails(S){
   const source=priorFeatures[name]?name:byKey.get(head.k+'|'+v)
   // The 598 split only knew about face layers. Register against its
   // contemporary drawing, never treat new hoodie parts as head details.
-  const old=priorFeatures[source]?.[v],next=(source==='Graffiti Kid · Ink'?priorArtist.views:templates[source])?.[v]
+  const old=priorFeatures[source]?.[v],next=(source==='Graffiti Kid · Ink'?priorArtist.views:source==='Rat King · Ink'&&typeof priorKing!=='undefined'?priorKing:templates[source])?.[v]
   if(!old||!next)continue
   const original=new Map(old.map(l=>[l.id,l]))
   const extras=next.filter(l=>!original.has(l.id))
@@ -1906,9 +2008,10 @@ function upgradeParts(S){
  splitHeadDetails(S)
  // Pre-599 projects can still have the original, bare character stack.
  // Leave fitted poses for fitCastPass to check in their entirety.
- const artist='Graffiti Kid · Ink'
- for(const [view,ls] of Object.entries(S.cast[artist]||{})){
-  const old=priorArtist.views[view]
+ const bareHeads={'Graffiti Kid · Ink':priorArtist.views}
+ if(typeof priorKing!=='undefined')bareHeads['Rat King · Ink']=priorKing
+ for(const [artist,prior] of Object.entries(bareHeads))for(const [view,ls] of Object.entries(S.cast[artist]||{})){
+  const old=prior[view]
   if(!old||ls.some(l=>l.order||rigAsset(S,l.k)!==(stock[l.k]||retiredParts[l.k])))continue
   if(matchesStockView(ls,old))S.cast[artist][view]=structuredClone(templates[artist][view])
  }
@@ -2243,6 +2346,10 @@ function matrixList(time,motion={},view=layers(),project){
  fitTownSleevesAndHands(mats,motion,view,project,time)
  fitTownDepth(mats,motion,view,project)
  fitTurnArt(mats,motion,view,project,time)
+ if(motion.part==='Ollie · Ink'&&view.some(l=>l.ollieStanding)){
+  const ref=referenceLayers(templates[motion.part]?.[rigViewKeys[motion.dir]],view)
+  if(ref)mats.ollie={dir:motion.dir,ref}
+ }
  if(motion.part==='Princess · Ink'&&motion.dir>=2&&motion.dir<=6){
   const ref=templates[motion.part]?.[rigViewKeys[motion.dir]]?.find(l=>l.id==='hair_front')
   const fringe=view.find(l=>l.id==='hair_front')
@@ -2349,7 +2456,7 @@ function fitHumanTurns(mats,{part,dir,act},view,project,time){
 // Keep stock corrections local to the posed drawing. Both the split hat
 // and its patch are registered against the same original cap.
 function fitPropTurns(mats,{part,dir,act},view,project,time){
- if(!/^(Ghost|Gus|Kit|Windy Hat|Skater Mouse|Mail Carrier Mouse|Ollie) · Ink$/.test(part))return
+ if(!/^(Ghost|Gus|Kit|Windy Hat|Skater Mouse|Mail Carrier Mouse) · Ink$/.test(part))return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const refs=referenceLayers(source,view)
@@ -2429,7 +2536,7 @@ function fitPropTurns(mats,{part,dir,act},view,project,time){
    mats.townDepth=true
    mats.sequence=[bird,...(mats.sequence||drawOrder(view,act)).filter(a=>a!==bird)]
    touch(bird,(c,paint)=>{
-    c.translate(v===2?13:-5,v===2?-11:-2)
+    c.translate(v===2?13:-9,v===2?-11:-3)
     if(v===2){c.translate(10,6);c.scale(-1,1)}
     paint()
    })
@@ -2441,37 +2548,7 @@ function fitPropTurns(mats,{part,dir,act},view,project,time){
    path('M-14 -16Q-16 -36 -1 -36C14 -36 16 -18 13 -10Q2 -4 -9 -8Z','#d95c40',3)
    path('M-12 -21Q-4 -23 3 -10Q-16 -4 -12 -21ZM12 -22Q5 -23 2 -10Q17 -4 12 -22Z','#72ada5',2.5)
   })
- }else if(part==='Ollie · Ink'){
-  if(clean(head)&&stockRegistration(townPoseRefs(refs,part,dir,act),project)(head)){
-   for(const l of view){
-    if(l===head||plain(l)&&(l.parent==='head'||l.parent==='hat'))touch(l,(c,paint)=>{
-     c.translate((240-head.x)*(l.flip?-1:1),-6)
-     paint()
-    })
-   }
-  }
-  if(!plain(prop))return
-  touch(prop,()=>{})
-  const arm=by.get('arm_right'),fore=by.get('forearm_right'),hand=by.get('hand_right'),sleeve=by.get('shoulder_right')
-  if(![arm,fore,hand,sleeve].every(plain)||!body)return
-  const side=dir<3||dir===7?1:-1
-  const origin=mats.get(body).translate(arm.x,arm.y)
-  const gait=act==='Walk'||act==='Run',swing=gait&&time!=null?Math.sin(2*Math.PI*time)*(act==='Run'?26:13):0
-  const angle=side*(v===2?88:74)+swing
-  const upper=origin.rotate(angle)
-  const wrist=origin.rotate(swing).translate(side*(v===2?0:18),69)
-  mats.set(arm,upper.translate(-arm.x,-arm.y))
-  mats.set(sleeve,upper.scale(.74,1).translate(-arm.x,-arm.y))
-  mats.set(fore,upper.translate(-arm.x,-arm.y))
-  mats.set(hand,wrist.translate(-hand.x,-hand.y))
-  mats.paths??=new Map()
-  deckArm(mats,by)
-  if(dir===2&&hand.order?.Base==null&&(hand.order?.[act]==null||act==='Wave'&&hand.order.Wave===12)){
-   const stack=(mats.sequence||drawOrder(view,act)).filter(a=>a!==hand)
-   mats.townDepth=true
-   stack.splice(stack.indexOf(body),0,hand)
-   mats.sequence=stack
-  }
+
  }
 }
 
@@ -4489,6 +4566,7 @@ function joinCastActions(from,to,progress,project){
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
  out.turnArt=to.mats.turnArt
+ out.ollie=to.mats.ollie
  out.reviewTurn=to.mats.reviewTurn
  out.retouch=to.mats.retouch
  out.mirrorStand=blendMirror(from,to,progress,project)
@@ -5426,7 +5504,7 @@ function mouseHeadwear(name,local,frame,dir,draw){
   const path=(d,color,width)=>draw(m,d,width,color||'none',ink)
    path('M-23 -3Q-23 -25 -2 -25Q20 -26 23 -4L24 2Q0 -2 -24 2Z','#718ea6',2.3)
    path('M-23 -5Q0 -10 23 -5',null,2)
-   path(['M-21 1Q0 -3 21 1Q14 6 -21 1Z','M-12 -1Q-34 -4 -34 2Q-26 5 -12 3Z','M-15 -2Q-43 -4 -43 3Q-31 5 -15 3Z','M8 -2Q37 -2 37 5Q14 5 4 2Z','M-21 1Q0 -3 21 1Q14 6 -21 1Z'][v],paper,2)
+   path(['M-21 1Q0 -3 21 1Q14 6 -21 1Z','M-12 -1Q-34 -4 -34 2Q-26 5 -12 3Z','M-15 -2Q-43 -4 -43 3Q-31 5 -15 3Z','M-8 -2Q-37 -2 -37 5Q-14 5 -4 2Z','M-21 1Q0 -3 21 1Q14 6 -21 1Z'][v],paper,2)
   return true
  }
  if(name==='Flower'||name==='Librarian'){
@@ -5773,7 +5851,74 @@ function mouseShirtPrint(k){
   case 'pose-5a9ab59b42b8c99a66b87eca':return {side:-1,profile:true,flower:true}
  }
 }
+// Ollie's turned silhouette is assembled from the existing, editable
+// parts. The crown, bolt, face and hair can still be moved independently.
+function drawOllie(mats,l,item,frame,draw){
+ if(item!==stock[l.k]||usesBaseArt(l))return false
+ const ref=mats.ollie.ref.find(a=>a.id===l.id)
+ if(!ref||l.k!==ref.k||l.w!==ref.w||l.h!==ref.h||l.px!==ref.px||l.py!==ref.py)return false
+ const dir=mats.ollie.dir,v=Math.min(dir,8-dir),side=dir>4?-1:1
+ const ink='#241d17',paper='#fff9ea'
+ const m=mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1).scale(l.scaleX??1,l.scaleY??1)
+ if(l.kind==='body'){
+  const body=m.scale(v===2?.73:v===1||v===3?.9:1,1)
+  const hem='M-48 -57Q-47 -74 -33 -82Q0 -93 34 -82Q46 -73 47 -59Q49 -29 52 22Q7 29 -52 23Z'
+  draw(body,hem,5,paper,ink)
+  draw(body,'M-45 -7L-43 20L-38 13L-37 21L-49 20Z',0,'#e8d9bf',ink)
+  draw(body,'M-43 0L-41 -7M-47 16Q-4 22 47 15',1.9,'none',ink)
+  if(v<=1){
+   const rim=body.translate(v===1?side*12:0,0)
+   draw(rim,'M-31 -75Q-4 -42 29 -76L0 -86Z',2.4,'#e8d9bf',ink)
+  }
+  return true
+ }
+ if(l.kind==='hair'){
+  const hair=m.scale(side,1)
+  const path=[
+   'M-56 7Q-60 22 -52 36L-47 26C-28 31 3 27 19 19L15 26Q33 33 43 22L55 35Q59 16 55 -7L33 -26L-39 -21Z',
+   'M-56 6Q-61 32 -50 46L-34 35L-29 24Q3 27 28 16L24 22Q40 29 49 20L55 31Q60 9 54 -8L28 -26L-39 -21Z',
+   'M-57 0C-69 47 -53 64 -23 82Q-15 70 -10 47L7 27L10 38Q20 32 18 20Q33 20 37 13Q46 25 55 28L55 -8L15 -23L-48 -25Z',
+   'M-58 -1C-61 19 -67 49 -47 70C-26 96 17 95 40 74Q59 58 59 32Q61 23 56 -11L-7 -33Z',
+   'M-56 2C-64 45 -56 65 -32 81C-12 94 18 92 36 80C58 65 62 43 56 -4L15 -30L-45 -18Z'
+  ][v]
+  draw(hair,path,2,ink,ink)
+  return true
+ }
+ if(l.kind==='ear'){
+  const sign=Math.sign(l.x-240)||1
+  const ear=m.scale(sign,1)
+  if(v>=3&&(v===4||l.id==='ear_left'))return true
+  if(v===3){
+   draw(ear,'M-10 -4C-8 -15 6 -16 9 -3C12 14 -8 15 -10 8Z',0,paper,ink)
+   draw(ear,'M-5 0Q-2 -6 3 0',2.1,'none',ink)
+   return true
+  }
+  if(v===0||l.id==='ear_right'&&v===1){
+   draw(ear,'M-6 -12C12 -22 20 11 -6 12',5,paper,ink)
+   draw(ear,'M-3 -2Q1 -7 4 0',2.1,'none',ink)
+  }else{
+   draw(ear,'M-6 -9C6 -22 19 7 0 11Q-7 12 -9 8',4.9,paper,ink)
+   draw(ear,'M-3 0Q0 -6 4 0',2.1,'none',ink)
+  }
+  return true
+ }
+ if(l.kind==='shoulder'){
+  const right=l.id==='shoulder_right'
+  const angle=right?[-37,-30,-5,25,37,30,5,-25][dir]:[49,44,12,-33,-49,-44,-12,33][dir]
+  const sleeve=m.rotate(angle),profile=v===2
+  const edge=profile?'M-16 27Q-17 -12 -6 -16Q16 -23 16 0L17 27Q5 29 -16 27Z':'M-17 28L-16 2Q-17 -17 0 -17Q16 -17 16 0L17 27Q5 29 -17 28Z'
+  draw(sleeve,edge,5,paper,ink)
+  draw(sleeve,'M-15 22Q-2 23 15 21',1.9,'none',ink)
+  return true
+ }
+ if(l.kind==='mouth'&&!frame.speak){
+  draw(m.scale(side,1),v===2?'M-5 0Q-1 -2 5 0':v===1?'M-7 0Q1 -3 7 0':'M-8 1Q0 -2 8 -1',2.9,'none',ink)
+  return true
+ }
+ return false
+}
 function flightDrawing(mats,l,item,frame,draw){
+ if(mats.ollie&&drawOllie(mats,l,item,frame,draw))return true
  if(mats.turnArt?.cross?.arms.includes(l)){
   const mirror=armReflection(mats,l),paint=draw
   draw=(m,...args)=>paint(mirror.multiply(m),...args)

@@ -112,20 +112,19 @@ async function pose(a,time=null,size=240){
  let canvas=document.createElement('canvas');canvas.width=canvas.height=size
  const dir=Math.max(0,viewKeys.indexOf(a.view))
  const c=canvas.getContext('2d'),mats=matrixList(time,{...rigTuning(part,action,dir),...a.motion,part,dir,act:action},ls,library)
- for(const l of mats.sequence||drawOrder(ls,action)){
+ const decoded=new Map(),asset=k=>rigAsset(library,k)
+ for(const l of [...ls,...(mats.mirrorStand?.ls||[])]){
   if(l.hide)continue
-  const item=rigAsset(library,l.k)
+  const item=asset(l.k)
   if(!item)continue
   const frame=frameDrawing(l,item,time,time==null&&action==='Talk',mats.court),key=frame.speak?'talk:'+l.k:l.k
-  if(flightCanvas(c,new DOMMatrix().scale(size/480),mats,l,item,frame))continue
   if(!images.has(key)){
    const image=new Image();image.src=frame.url;images.set(key,image.decode().then(()=>image))
   }
-  const im=await images.get(key)
-  c.setTransform(new DOMMatrix().scale(size/480).multiply(drawingMatrix(mats,l)))
-  c.translate(l.x,l.y);if(l.flip)c.scale(-1,1)
-  c.drawImage(im,frame.x,frame.y,frame.w,frame.h)
+  decoded.set(key,await images.get(key))
  }
+ paintRigLayers(c,new DOMMatrix().scale(size/480),mats,ls,action,time,asset,
+  (k,talk)=>decoded.get(talk?'talk:'+k:k),im=>im)
  return canvas.toDataURL()
 }
 const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries)if(isIntersecting){
