@@ -1082,7 +1082,7 @@ function checkAccessories(part,act,m,by,label){
  if(act==='Wave'&&['Fish Head · Ink','Horned Monster · Ink','High Five · Ink','Dinosaur · Ink','House Head · Ink'].includes(part))
   assert(elbow,label+' missing wave sleeve')
  if(!elbow)return
- const fore=by.get(elbow.id),palm=[...by.values()].find(l=>l.kind==='hand'&&l.parent===fore.id)
+ const fore=by.get(elbow.id),palm=[...by.values()].find(l=>l.parent===fore.id&&(elbow.puppet?l.id==='pony':l.kind==='hand'))
  const layers=[],item=api.stock[fore.k]
  assert(api.flightDrawing(m,fore,item,api.frameDrawing(fore,item,0,false),(_,d,w)=>layers.push([coords(d),w])),label+' elbow')
  assert.equal(layers.length,2,label+' cuff strokes')
@@ -1384,7 +1384,7 @@ console.log('Separate head details followed saved poses and preserved private ar
 {
  const actors=['Curly Boy','Cap Boy','Flower Cloud Girl','Rabbit','Curly Girl','Windy Hat','Stoop Cat','Striped Kid',
   'Star Glasses','Robot','Hoodie Kid','Princess','Dog','Mushroom','Astronaut','Star Head','Flower Dress',
-  'Skeleton','Cowboy','Bear','One Eye','Fish Head','High Five']
+  'Skeleton','Cowboy','Bear','One Eye','Fish Head','High Five','Duck']
  for(const name of actors)for(const dir of [2,6]){
   const part=name+' · Ink',view=S.cast[part][rigViewKeys[dir]]
   for(const act of rigActions.filter(a=>a!=='Float')){
@@ -1414,5 +1414,81 @@ console.log('Separate head details followed saved poses and preserved private ar
  assert(!api.frame(ls,cfg,null,{...S,custom:{[l.k]:{...api.stock[l.k]}}}).profileCuffs?.has(l))
  l.x+=1
  assert(!api.frame(ls,cfg,null,S).profileCuffs?.has(l))
- console.log('Town sleeves followed both profiles in seven actions on 23 rigs. Custom and repositioned art preserved.')
+ console.log('Town sleeves followed both profiles in seven actions on '+actors.length+' rigs. Custom and repositioned art preserved.')
+}
+
+// F915–917. Test the drawn thumb side, including the far hand, separately
+// from the joint position. A correct skeleton can still show a reversed hand.
+{
+ const sample=(name,dir,act,t,edit)=>{
+  const part=name+' · Ink',ls=poseLayers(S.cast[part][rigViewKeys[dir]],act)
+  const get=id=>ls.find(l=>l.id===id)
+  const project=edit?.(get)||S
+  const m=api.frame(ls,{part,dir,act},t,project)
+  const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
+  return {m,get,point}
+ }
+ function thumb(name,dir,act,side,t=.44){
+  const {m,get}=sample(name,dir,act,t),label=[name,dir,act,t].join(' ')
+  assert.equal(m.palmTurn?.id,side&&'hand_'+side,label)
+  if(!side)return
+  const h=get('hand_'+side)
+  const ink=api.drawingMatrix(m,h),base=m.talkInk?.get(h)||m.get(h)
+  const det=a=>a.a*a.d-a.b*a.c
+  close(det(ink),-det(base),label+' thumb')
+  const a=base.translate(h.x,h.y),b=ink.translate(h.x,h.y)
+  close(a.e,b.e,label+' x');close(a.f,b.f,label+' y')
+ }
+ for(let d=0;d<8;d++){
+  const profile=d===2||d===6,raised=d>4?'right':'left'
+  thumb('Astronaut',d,'Talk',d===2?undefined:'left')
+  thumb('Astronaut',d,'Wave',profile?undefined:raised)
+  if(profile){
+   for(const n of ['Sal','Kit','Bea'])for(const act of ['Walk','Run'])
+    for(const t of [.08,.58])thumb(n,d,act,d===2?'right':'left',t)
+  }else{
+   for(const n of ['Fry Guys','Coffee Cop','Curly Boy','Princess','Spritz','Rat King','High Five'])
+    thumb(n,d,'Wave',raised)
+   thumb('Duck',d,'Talk',raised)
+  }
+ }
+ for(const n of ['Cap Boy','Dog','Star Glasses'])for(const dir of [0,4])thumb(n,dir,'Talk','right')
+ for(const change of [{flip:true},{r:12},{amp:0},{},null]){
+  const {m}=sample('Cap Boy',0,'Talk',.44,get=>{
+   const hand=get('hand_right')
+   if(!change)return {...S,custom:{[hand.k]:{...api.stock[hand.k]}}}
+   Object.assign(hand,Object.keys(change).length?change:{x:hand.x+2})
+  })
+  assert(!m.palmTurn,'Respect edited speaking hand')
+ }
+ for(const act of ['Rest','Idle','Talk','Walk','Run','Hop']){
+  const {m,get,point}=sample('Dee',2,act,act==='Rest'?null:.28)
+  const cups=get('headwear'),ear=m.get(cups).translate(245,188),p=point('hand_left')
+  assert(m.listening&&m.sequence.indexOf(get('hand_left'))>m.sequence.indexOf(cups),'Dee '+act)
+  close(ear.e,p.e,act+' ear x');close(ear.f,p.f,act+' ear y')
+ }
+ for(const name of ['Jo','Pip','Nico'])for(const d of [1,5])for(let j=0;j<36;j++){
+  const {point}=sample(name,d,'Talk',j/36)
+  assert(Math.abs(point('hand_left').e-point('body').e)>34,name+' hidden Talk hand '+d+' '+j)
+ }
+ console.log('Palm direction, drawn wrists, custom hands, earcup contact and Talk clearance passed.')
+}
+// F915. In the default greeting the glove and forearm clear the helmet.
+// An explicit layer rank takes priority. Rat King's sleeve covers the elbow
+// even though his waving wrist is above it.
+{
+ for(const name of ['Astronaut','Rat King']){
+  const part=name+' · Ink',dir=1,act='Wave',view=S.cast[part][rigViewKeys[dir]]
+  const ls=poseLayers(view,act),get=id=>ls.find(l=>l.id===id)
+  const m=api.frame(ls,{part,dir,act},.44,S)
+  const rank=id=>m.sequence?.indexOf(get(id))
+  if(name==='Astronaut'){
+   assert(m.visorStack&&rank('head')>=0&&rank('forearm_left')>rank('head')&&rank('hand_left')>rank('forearm_left'))
+   const ranked=ls.map(l=>l.id==='hand_left'?{...l,order:{Wave:1}}:l)
+   assert(!api.frame(ranked,{part,dir,act},.44,S).visorStack,'Respect a saved helmet stack')
+  }else{
+   assert.equal(m.fur?.fill,'#9b644a')
+   assert(rank('forearm_left')>=0&&rank('forearm_left')<rank('shoulder_left')&&rank('hand_left')>rank('shoulder_left'))
+  }
+ }
 }

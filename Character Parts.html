@@ -2091,16 +2091,97 @@ function matrixList(time,motion={},view=layers(),project){
    mats.set(sleeve,mats.get(sleeve).translate(x,y).rotate(side*6).translate(-x,-y))
   }
  }
+ if(motion.act==='Talk'||motion.act==='Wave'||motion.dir===2||motion.dir===6)
+  fitOpenHands(mats,motion,view,project,time)
+ if(motion.part==='Dee · Ink'&&motion.dir===2&&(time!=null||motion.act==='Rest'))
+  fitListeningArm(mats,view,motion.act,project)
+ if(motion.act==='Talk')fitTalkCuff(mats,motion,view,project)
  if(motion.dir===2||motion.dir===6)fitProfileCuffs(mats,motion,view,project)
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
 }
+// A closed grip and a greeting can share the same arm. Follow the
+// speaking crop's own pivot, not whichever arm is nearest the camera.
+// Apply the mirror to the open drawing only, never to a child or a pose.
+function fitOpenHands(mats,{part,dir,act},view,project,time){
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source||mats.palmTurn||!part.endsWith(' · Ink')||courtPlayer(part)>=0||
+    / Mouse · Ink$|^(Broccoli|Graffiti Kid|Alien|Flower Face|Mountain|Ghost) · Ink$/.test(part))return
+ const free=freeHand(view,dir,part)
+ if(!free)return
+ const talk=act==='Talk',wave=act==='Wave',profile=dir===2||dir===6
+ const bloom=part==='Mrs. Bloom · Ink',astro=part==='Astronaut · Ink'
+ const original=stockRegistration(talk?source.map(l=>jointForAction(l,act)):source,project)
+ if(astro&&profile&&(!talk||dir===2))return
+ const stockPart=(l,translated)=>l&&!l.hide&&!l.flip&&!usesBaseArt(l)&&(l.amp??1)===1&&original({...l,r:0},translated)
+ const get=id=>view.find(l=>l.id===id)
+ // The far palm has the other handedness in the source art. In profile
+ // both free thumbs lead, including through the low part of a stride.
+ // These three reach behind their shoulder to clear the carried prop.
+ const backward=profile&&wave&&!!mats.liftedPalm&&['Windy Hat · Ink','Cowboy · Ink','Ollie · Ink'].includes(part)
+ const far=(dir===2)!==backward?'right':'left'
+ const hand=profile?get('hand_'+(bloom?'left':far)):
+  talk?view.find(l=>l.kind==='hand'&&l.talkPivot&&l.y<get(l.parent)?.y&&!free.occupied.has(l.id.slice(5))):free.hand
+ if(!hand||free.occupied.has(hand.id.slice(5)))return
+ const fore=get(hand.parent),arm=fore&&get(fore.parent)
+ if(fore?.kind!=='forearm'||arm?.kind!=='arm')return
+ // Coffee Cop's saved lift translates all three joints. An independent
+ // wrist adjustment must still win, even when its art is unchanged.
+ const translated=part==='Coffee Cop · Ink'&&wave&&dir<2
+ const chain=[arm,fore,hand]
+ if(!chain.every(l=>stockPart(l,translated)))return
+ if(translated){
+  const offset=l=>{
+   const ref=source.find(r=>r.id===l.id)
+   return [l.x-ref.x,l.y-ref.y]
+  }
+  const [x,y]=offset(hand)
+  if([fore,arm].some((l,i)=>{
+   const [u,v]=offset(l)
+   return Math.hypot(x-u,y-v)>i+.001
+  }))return
+ }
+ const speaking=talk&&hand.talkPivot&&hand.y<fore.y
+ if(wave&&hand===free.hand){
+  const angles=greetingAngles(arm,fore,hand,free.sign,dir,part)
+  if(hand.r!==0&&Math.abs(hand.r-angles[2])>.05)return
+  if(!astro&&!translated&&part!=='Bear · Ink'&&
+     !chain.every((l,i)=>Math.abs(l.r-angles[i])<.05)&&!chain.every(l=>!l.r))return
+  if(!profile){
+   // The long coat has a separately mirrored rear palm.
+   if(bloom&&dir>=3&&dir<=5)return
+   if(time==null?hand.r===0:!mats.liftedPalm)return
+  }
+ }else if(hand.r!==0||!profile&&!speaking||speaking&&(arm.r||fore.r))return
+ reflectPalm(mats,hand,fore,stockPart)
+}
+// The forward reach in Talk foreshortens the upper arm in one pair
+// of diagonals. Follow its actual elbow instead of the resting diagonal.
+function fitTalkCuff(mats,{part,dir},view,project){
+ if(!/^(Astronaut|Curly Boy|Cap Boy|Flower Cloud Girl|Curly Girl|Windy Hat|Striped Kid|Star Glasses|Princess|Dog|Mushroom|Star Head|Flower Dress|Skeleton|Bear|One Eye) · Ink$/.test(part))return
+ const source=templates[part]?.[rigViewKeys[dir]]?.map(l=>jointForAction(l,'Talk'))
+ if(!source)return
+ const original=stockRegistration(source,project)
+ const hand=view.find(l=>l.kind==='hand'&&l.talkPivot&&l.talkPivot[1]<-20)
+ if(!hand)return
+ const left=hand.id==='hand_left',n=left?'left':'right'
+ const [arm,fore,sleeve]=['arm','forearm','shoulder'].map(k=>view.find(l=>l.id===k+'_'+n))
+ if(![arm,fore,hand,sleeve].every(l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l)))return
+ const diagonal=left?dir===1||dir===5:dir===3||dir===7
+ if(part==='Astronaut · Ink'&&dir!==1&&dir!==2)return
+ if(diagonal)mats.profileCuffs=new Map([[sleeve,{arm,fore,part,dir:dir<4?2:6}]])
+ if(diagonal||dir===2||dir===6){
+  mats.paths??=new Map()
+  mats.waving=mats.cuffed=[arm,fore,hand]
+  connectWave(mats)
+ }
+}
 // The Town shirt is drawn on a diagonal in Front. In profile the upper
 // arm points down, so compressing that drawing puts the cuff beside it.
 // Keep a separate cap on the original layer, following the actual joints.
 function fitProfileCuffs(mats,{part,dir,act},view,project){
- if(!/^(Curly Boy|Cap Boy|Flower Cloud Girl|Rabbit|Curly Girl|Windy Hat|Stoop Cat|Striped Kid|Star Glasses|Robot|Hoodie Kid|Princess|Dog|Mushroom|Astronaut|Star Head|Flower Dress|Skeleton|Cowboy|Bear|One Eye|Fish Head|High Five) · Ink$/.test(part))return
+ if(!/^(Curly Boy|Cap Boy|Flower Cloud Girl|Rabbit|Curly Girl|Windy Hat|Stoop Cat|Striped Kid|Star Glasses|Robot|Hoodie Kid|Princess|Dog|Mushroom|Astronaut|Star Head|Flower Dress|Skeleton|Cowboy|Bear|One Eye|Fish Head|High Five|Duck) · Ink$/.test(part))return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const original=stockRegistration(source,project)
@@ -2775,15 +2856,23 @@ function bipedMotion(view,time,act,motion,project){
  // and raincoat use full drawn sleeves instead of a bare elbow.
  const townWave=townCast&&!rain&&!blossom&&greeting&&arms.every((l,i)=>
   !l.hide&&amp(l)===1&&original({...l,r:0})&&Math.abs(l.r-(bear&&!raised?0:greeting[i]))<.05)
- const coatWave=rain&&greeting&&arms.every((l,i)=>!l.hide&&amp(l)===1&&original({...l,r:0})&&abs(l.r-greeting[i])<.05)
- if((townWave||coatWave)&&v<2&&greet>.55)
-  reflectPalm(out,free.hand,free.fore,l=>original({...l,r:0}))
+ if(greet>.55)out.liftedPalm=true
+ if(dee&&dir===2&&wave)out.release=greet
  const turnPalm=(hand,fore)=>reflectPalm(out,hand,fore,original)
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
  const speechAngles=gesture&&greetingAngles(...arms,sign,dir,name)
  const visor=astro&&dir===6&&wave&&!raised&&arms.length===3&&
   arms.every(l=>!l.hide&&amp(l)===1&&original(l))
+ // Keep the saved helmet lift and its fitted joint rotations.
+ const spaceWave=astro&&wave&&free&&v!==2&&arms.every(l=>!l.hide&&!usesBaseArt(l)&&amp(l)===1&&original({...l,r:0}))
+ const crossVisor=spaceWave&&dir===1&&view.length===baseView.length&&
+  view.every((l,i)=>l.id===baseView[i].id&&l.order?.Wave==null&&l.order?.Base==null)
+ if(crossVisor&&greet>.55){
+  const front=[free.fore,free.hand]
+  out.sequence=[...view.filter(l=>!front.includes(l)),...front]
+  out.visorStack=true
+ }
  if(broccoli){
   if(free&&v!==2&&(greet>.55||gesture))turnPalm(free.hand,free.fore)
   if(dir===5&&(run||act==='Idle'))turnPalm(by.get('hand_right'),by.get('forearm_right'))
@@ -2896,6 +2985,13 @@ function bipedMotion(view,time,act,motion,project){
  // The existing right profile is flipped within its crop. Align
  // the sewn cuff back over its own pivot without moving the wrist.
  if(puppet&&dir===2)out.ponyGrip=pony
+ // A puppet replaces the hand. Join the cream elbow to its actual
+ // cuff pivot without changing the prop's turn or attachment.
+ if(puppet&&(dir===1||dir===5)){
+  const cap=by.get('shoulder_left')
+  out.profileCuffs=new Map([[cap,{arm:by.get('arm_left'),fore:by.get('forearm_left'),part:name,dir:dir===1?2:6}]])
+ }
+ if(puppet&&(v===2||dir===1||dir===5))out.cornerElbow={id:'forearm_left',outer:12,inner:5.8,puppet:true}
  // Match the four unoutlined stars in Cast Review on their two planes.
  if(starHead&&['stars_back','stars_front'].every(id=>{
   const l=by.get(id)
@@ -2905,12 +3001,15 @@ function bipedMotion(view,time,act,motion,project){
  // Use the near arm, retain the low shoulder and leave authored poses alone.
  const quack=duck&&talk&&free&&[...arms,by.get('shoulder_'+free.side)].every(l=>
   l&&!l.hide&&!usesBaseArt(l)&&amp(l)===1&&original(l))&&greetingAngles(...arms,sign,dir,name)
+ if(quack&&v!==2)turnPalm(free.hand,free.fore)
  const waveCap=neighbors&&raised&&(horned||dino||house?body:by.get('shoulder_'+free.side))
  const stockWave=waveCap&&!waveCap.hide&&original(waveCap)&&arms.every((l,i)=>!l.hide&&amp(l)===1&&original({...l,r:0})&&abs(l.r-greeting[i])<.06)
  // In profile the low sleeve points away from the short projected
  // arm. Roll it onto the upper arm and use the same elbow join as the
  // other town shirts when reaching past the star or cloud silhouette.
  const wideWave=stockWave&&v===2&&(starHead||flowerCloud)
+ const shortWave=stockWave&&(curly||capBoy||flowerCloud||leftTalk||cowboy||fishHead||highFive||duck)
+ const kingWave=king&&greeting&&arms.every((l,i)=>!l.hide&&!usesBaseArt(l)&&amp(l)===1&&original({...l,r:0})&&abs(l.r-greeting[i])<.05)
  // The crest of a rear greeting can tuck into the hair or petals.
  // Keep the sleeve behind the head while opening the original arm.
  const rearGreeting=raised&&v>=3&&(cowboy||blossom||curator||name==='Ollie · Ink')&&
@@ -3041,8 +3140,12 @@ function bipedMotion(view,time,act,motion,project){
     if(townWave&&princess&&wrist)r-=sign*9*hello
     if(townWave&&star&&wrist)r+=sign*4*hello
     if(townWave&&upper&&v===1)r+=sign*greet*5
-    if((townWave||wideWave)&&!upper&&!wrist){
-     const extend=(wideWave?(starHead?29:19):v===2?(parrot?6:20):v===1?12:8)*greet
+    if(kingWave&&l===free.fore){
+     const dx=l.x-free.arm.x,dy=l.y-free.arm.y,k=24*greet/max(1,hypot(dx,dy))
+     m=m.translate(k*dx,k*dy)
+    }
+    if((townWave||shortWave)&&!upper&&!wrist){
+     const extend=(wideWave?(starHead?29:19):v===2?(parrot?6:20):v===1?15:11)*greet
      m=new DOMMatrix().translate(sign*extend,0).multiply(m)
     }
     if(planet&&(dir===0||v===1)){
@@ -3050,7 +3153,16 @@ function bipedMotion(view,time,act,motion,project){
      r+=sign*greet*(upper?19:wrist?-34:0)
     }
     // Aim below the helmet only on the unposed Left greeting.
-    if(visor)r+=sign*greet*(upper?24:wrist?-32:0)
+    if(visor||crossVisor){
+     // Carry the elbow beyond the red cuff before the hand crosses
+     // the visor. Ease in the reach before changing the draw order.
+     if(visor&&upper)r+=sign*greet*18
+     if(visor&&wrist)r+=sign*(13*greet-8*hello)
+     if(l===free.fore){
+      const dx=l.x-free.arm.x,dy=l.y-free.arm.y,k=(visor?11*greet:13*ease(greet/.55))/hypot(dx,dy)
+      m=m.translate(dx*k,dy*k)
+     }
+    }
     if(spritz&&v===2)r+=sign*greet*(upper?12:wrist?-8:0)
     if(gus&&v===2)r+=sign*greet*(upper?9:wrist?-19:0)
     if(clearWave){
@@ -3078,6 +3190,7 @@ function bipedMotion(view,time,act,motion,project){
      r+=sign*greet*arc[index]
     }
    }else if(quack&&index>=0){
+    if(l===free.fore)m=new DOMMatrix().translate(sign*12,0).multiply(m)
     const correction=v===2?[11,7,-20]:[23,-29,7]
     r=quack[index]+sign*(correction[index]+(upper?3:wrist?6:-6)*nod)
    }else if(castElbow&&speaker.includes(l)){
@@ -3224,7 +3337,21 @@ function bipedMotion(view,time,act,motion,project){
   const fore=stockWave||quack?free.fore:speaker[1]
   out.cornerElbow={id:fore.id,outer:house?25:11.5,inner:house?18:5.5}
  }
- if(fry&&stockWave&&v===2)out.cornerElbow={id:free.fore.id,outer:15.408,inner:7.776}
+ if(fry&&stockWave)out.cornerElbow={id:free.fore.id,outer:15.408,inner:7.776}
+ // The old brown cap rotated away from the upper arm. Use the same
+ // two endpoints and Rat King's original 1.44× stroke and fur color.
+ if(kingWave){
+  out.fur={outer:30.24,inner:21.6,fill:'#9b644a'}
+  // The lifted hand clears the crown but the elbow still tucks inside
+  // the blue sleeve. Only change the generated greeting stack.
+  const stack=drawOrder(view,act),cap=by.get('shoulder_'+free.side)
+  const expected=[...baseView.filter(l=>l.id!==free.fore.id&&l.id!==free.hand.id),free.fore,free.hand]
+  if(cap&&original(cap)&&!cap.hide&&stack.length===expected.length&&
+     stack.every((l,i)=>l.id===expected[i].id&&l.order?.Base==null)){
+   out.sequence=stack.filter(l=>l!==free.fore)
+   out.sequence.splice(out.sequence.indexOf(cap),0,free.fore)
+  }
+ }
  if(spritz&&(gait||wave)){
   for(const suffix of ['left','right']){
    const chain=['arm','forearm','hand'].map(k=>by.get(k+'_'+suffix))
@@ -3232,10 +3359,11 @@ function bipedMotion(view,time,act,motion,project){
    ;(out.spritzElbows??=[]).push(chain[1].id)
   }
  }
- if(fitted||townWave||wideWave){
+ const cuffed=townWave||shortWave||visor||crossVisor||kingWave||quack
+ if(fitted||cuffed){
   out.waving=arms
-  if(townWave||wideWave)out.cuffed=arms
-  if(greet>0)connectWave(out)
+  if(cuffed)out.cuffed=arms
+  if(greet>0||quack)connectWave(out)
  }
  if(rolling&&dir===0&&!view.some(l=>l.order?.[act]!=null)){
   const stack=drawOrder(view,act)
@@ -3247,6 +3375,41 @@ function bipedMotion(view,time,act,motion,project){
  return out
 }
 
+// Dee's right-facing arm is drawn almost edge-on. Project the elbow
+// behind the sleeve and keep the other end on the moving earcup until
+// the hand leaves to wave. Leave the player, cable and far wrist alone.
+function fitListeningArm(mats,view,act,project){
+ const source=templates['Dee · Ink']?.side
+ if(!source||act!=='Rest'&&(!mats.lead||!mats.sequence))return
+ const original=stockRegistration(source,project),get=id=>view.find(l=>l.id===id)
+ const [arm,fore,hand,cap,cups]=['arm_left','forearm_left','hand_left','shoulder_left','headwear'].map(get)
+ if(![arm,fore,hand,cap,cups].every(l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original({...l,r:0})))return
+ const angles=act==='Wave'?greetingAngles(arm,fore,hand,1,2,'Dee · Ink'):
+  act==='Run'?[-12,-30,0]:act==='Walk'?[-5,-8,0]:act==='Hop'?[-25,-14,0]:[0,0,0]
+ if(cap.r||cups.r||[arm,fore,hand].some((l,i)=>Math.abs(l.r-angles[i])>.05))return
+ if(act==='Rest'&&(source.length!==view.length||view.some((l,i)=>l.id!==source[i].id||l.order?.Base!=null||l.order?.Rest!=null)))return
+ const stack=mats.sequence||view
+ mats.listening=true
+ const front=[fore,hand]
+ mats.sequence=[...stack.filter(l=>!front.includes(l)),...front]
+ const lift=mats.release||0,root=mats.get(arm).translate(arm.x,arm.y)
+ const ear=mats.get(cups).translate(245,188),palm=mats.get(hand).translate(hand.x,hand.y)
+ // Swing around the shoulder. A linear blend across the sleeve would
+ // collapse the upper arm halfway between the earcup and the wave.
+ const bend=(138-111*lift)*Math.PI/180
+ const move=(l,x,y)=>{
+  const m=mats.get(l),p=m.translate(l.x,l.y)
+  mats.set(l,new DOMMatrix().translate(x-p.e,y-p.f).multiply(m))
+ }
+ move(fore,root.e+46*Math.cos(bend),root.f+46*Math.sin(bend))
+ move(hand,ear.e+lift*(palm.e+21-ear.e),ear.f+lift*(palm.f+5-ear.f))
+ const e=mats.get(fore).translate(fore.x,fore.y)
+ const angle=Math.atan2(root.e-e.e,e.f-root.f)*180/Math.PI
+ mats.set(cap,new DOMMatrix().translate(root.e,root.f).rotate(angle-2).translate(-cap.x,-cap.y))
+ mats.paths??=new Map()
+ mats.waving=mats.cuffed=[arm,fore,hand]
+ connectWave(mats)
+}
 function attachLead(mats){
  const {cable,cups,x,y}=mats.lead
  const a=mats.get(cable).translate(cable.x,cable.y),b=mats.get(cups).translate(x,y)
@@ -3275,8 +3438,10 @@ function connectWave(mats){
   const length=Math.hypot(a.e-e.e,a.f-e.f)||1
   const joint=e.e+' '+e.f
   const join='M'+joint+' L'+(e.e+6*(a.e-e.e)/length)+' '+(e.f+6*(a.f-e.f)/length)
-  mats.paths.set(arm,{line:'M'+a.e+' '+a.f+' L'+joint,outer:10.7,inner:5.4})
-  mats.paths.set(fore,{line:'M'+joint+' L'+b.e+' '+b.f,outer:10.7,inner:5.4,join,width:5.4/6.55})
+  const scale=mats.listening?1.44:1
+  const {outer=10.7*scale,inner=5.4*scale,fill}=mats.fur||{}
+  mats.paths.set(arm,{line:'M'+a.e+' '+a.f+' L'+joint,outer,inner,fill})
+  mats.paths.set(fore,{line:'M'+joint+' L'+b.e+' '+b.f,outer,inner,fill,join,width:inner/6.55})
   return
  }
  mats.paths.set(fore,{line:'M'+a.e+' '+a.f+' L'+e.e+' '+e.f+' L'+b.e+' '+b.f,outer:10.7,inner:5.4})
@@ -3292,6 +3457,19 @@ function joinCastActions(from,to,progress,project){
  out.paths=new Map()
  out.shirtSeam=to.mats.shirtSeam
  out.profileCuffs=to.mats.profileCuffs
+ // The fitted right-profile Wave sleeve is drawn for the lowered arm.
+ // Keep the speech cuff on the moving elbow until the arm comes down.
+ if(to.dir===2&&from.act==='Talk'&&to.act==='Wave'&&w<.85){
+  const id='shoulder_left',cap=next.get(id),prior=from.mats.profileCuffs?.get(prev.get(id))
+  if(prior?.part==='Astronaut · Ink'&&cap&&!cap.hide&&cap.r===-47.1&&cap.scaleX===2.0833333333333335){
+   const arm=next.get(prior.arm.id),fore=next.get(prior.fore.id)
+   const original=stockRegistration(templates[prior.part].side,project)
+   if([cap,arm,fore].every(l=>l&&!l.hide&&(l.amp??1)===1&&!usesBaseArt(l)&&original({...l,r:0,scaleX:l===cap?1:l.scaleX}))){
+    out.profileCuffs=new Map(out.profileCuffs)
+    out.profileCuffs.set(cap,{...prior,arm,fore})
+   }
+  }
+ }
  out.talkSource=to.mats.talkSource||from.mats.talkSource
  // Talk has its own upper arm, elbow and wrist crops. When the ink
  // changes, swing the joint vectors around the bend instead of passing
@@ -3416,6 +3594,10 @@ function joinCastActions(from,to,progress,project){
  }
  if((from.mats.deckCarry&&w<1||to.mats.deckCarry&&w>0)&&['forearm_right','hand_right'].every(id=>next.has(id)&&prev.get(id)?.k===next.get(id).k))
   deckArm(out,next)
+ out.lead=to.mats.lead
+ out.listening=to.mats.listening
+ out.fur=to.mats.fur||from.mats.fur
+ if(to.mats.fur)out.sequence=to.mats.sequence
  out.waving=to.mats.waving
  const cuff=w>0&&to.mats.cuffed||w<1&&from.mats.cuffed
  if(cuff&&cuff.every(l=>next.has(l.id)&&prev.get(l.id)?.k===next.get(l.id).k)){
@@ -3425,7 +3607,20 @@ function joinCastActions(from,to,progress,project){
  const prior=from.mats.waving
  if(prior&&out.waving&&out.waving[1].id===prior[1].id&&
     (from.mats.paths.has(prior[1])||w>0&&to.mats.paths.has(out.waving[1])))connectWave(out)
- out.palmTurn=w<.5?from.mats.palmTurn:to.mats.palmTurn
+ const palm=w<.5?from.mats.palmTurn:to.mats.palmTurn
+ if(palm){
+  // A Talk crop and the resting palm share a key but not an ink axis.
+  // Mirror about the destination drawing's wrist during the handoff.
+  const hand=next.get(palm.id),fore=hand&&next.get(hand.parent)
+  if(hand?.k===palm.k&&!hand.flip)reflectPalm(out,hand,fore,()=>true)
+ }
+ if(to.mats.visorStack||from.mats.visorStack&&w<.5){
+  const stack=to.mats.visorStack?to.mats.sequence:from.mats.sequence
+  if(to.ls.every(l=>l.order?.[to.act]==null&&l.order?.Base==null)&&stack.length===next.size&&stack.every(l=>next.has(l.id))){
+   out.sequence=stack.map(l=>next.get(l.id))
+   out.visorStack=true
+  }
+ }
  if(to.mats.kidStack)out.sequence=to.mats.sequence
  out.spritzElbows=to.mats.spritzElbows
  out.cornerElbow=to.mats.cornerElbow
@@ -3449,7 +3644,6 @@ function joinCastActions(from,to,progress,project){
   out.starPhase=mix(a,b+Math.round(a-b))
  }
  if(to.mats.lead){
-  out.lead=to.mats.lead
   if(to.mats.sequence)out.sequence=to.mats.sequence
   attachLead(out)
  }
@@ -3849,6 +4043,18 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   const shoulder=ref.get(a.id),elbow=ref.get(b.id),wrist=ref.get(hand.id)
   const direction=(q,r)=>atan2(r.y-q.y,r.x-q.x)
   const swing=(q,angle,r)=>({x:q.x+r*cos(angle),y:q.y+r*sin(angle)})
+  // On the two foreshortened diagonals the talking wrist folds
+  // inside the shirt. Only open the stock chain, never a fitted pose.
+  const speaking=talk&&!ace&&s===(neighbor?1:-1)
+  const greeting=wave>.57&&s===(sal?1:-sign)
+  // Sal, Bea and Kit use a second angle for the far palm. Keep
+  // its thumb leading for the whole stride, even behind the shirt.
+  const farSwing=neighbor&&gait&&v===2&&s===sign
+  const unchanged=!inherited&&(speaking||greeting||farSwing)&&
+   !view.some(l=>l.parent===hand.id&&l.kind==='prop'&&!(sal&&l.id==='prop_right'))&&
+   [a,b,hand].every(l=>
+    !l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&l.order?.Base==null&&l.order?.[act]==null&&
+    stockRegistration([ref.get(l.id)],project)(l))
   let mid=elbow,end=wrist
   if(hop){
    // Unfold from the actual saved angles. The second hand trails the lead.
@@ -3926,6 +4132,12 @@ function courtMotion(view,time,act,motion,project,index,inherited){
     const free=sin(p-.5)*2.5+(bea&&talk?beat*5:0)
     end=swing(mid,direction(mid,wrist)+free*rad*s,hypot(wrist.x-mid.x,wrist.y-mid.y))
    }
+  }else if(unchanged&&speaking&&(dir===1||dir===5)){
+   // Lead with the elbow, then follow the same beat as the full palm.
+   const side=-Math.sign(d)
+   mid={x:shoulder.x+side*(nico?20:23),y:elbow.y}
+   const target={x:mid.x+side*(nico?20:26),y:wrist.y}
+   end=swing(mid,direction(mid,target)+beat*9*rad*s,hypot(target.x-mid.x,target.y-mid.y))
   }else if(ace&&wave){
    // The far hand rests on Ace's chest as he unfolds. Tuck the fingers
    // in for rear diagonals so they don't poke out under the raised arm.
@@ -3943,6 +4155,10 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   // Front-facing palm, thumb toward the face. Reflect only the drawing.
   if(!inherited&&v<2&&wave>.57&&s===(sal?1:-sign))
    reflectPalm(out,hand,b,stockRegistration(source,project))
+  // A jersey's Talk art already lifts the thumb outside profile.
+  // In a profile its wrist projects forward, reversing that axis.
+  else if(unchanged&&(farSwing||(greeting?v>2:neighbor||v===2)))
+   reflectPalm(out,hand,b,stockRegistration([wrist],project))
   const len=hypot(start.x-joint.x,start.y-joint.y)||1
   const join={x:joint.x+(start.x-joint.x)*7/len,y:joint.y+(start.y-joint.y)*7/len}
   stroke(a,'M'+xy(start)+'L'+xy(joint))
@@ -4192,7 +4408,7 @@ function flightDrawing(mats,l,item,frame,draw){
   if(mats.spritzElbows?.includes(l.id)||l.id===mats.cornerElbow?.id){
    // Compute from the resolved joints so the ink also follows blended poses.
    const layers=[...mats.keys()],upper=layers.find(t=>t.id===l.parent)
-   const palm=layers.find(t=>t.parent===l.id&&t.kind==='hand')
+   const palm=layers.find(t=>t.parent===l.id&&(mats.cornerElbow?.puppet?t.id==='pony':t.kind==='hand'))
    if(upper&&palm){
     const [a,e,w]=[upper,l,palm].map(t=>mats.get(t).translate(t.x,t.y))
     const line='M'+e.e+' '+e.f+'L'+w.e+' '+w.f
@@ -4200,7 +4416,7 @@ function flightDrawing(mats,l,item,frame,draw){
     const reach=mats.cornerElbow?.reach??(mats.cornerElbow?mats.cornerElbow.outer*.57:9)
     const join='M'+e.e+' '+e.f+'L'+(e.e+reach*(a.e-e.e)/length)+' '+(e.f+reach*(a.f-e.f)/length)
     draw(new DOMMatrix(),line,mats.cornerElbow?.outer??15.408,'none',ink)
-    draw(new DOMMatrix(),line+' '+join,mats.cornerElbow?.inner??7.776,'none',paper)
+    draw(new DOMMatrix(),line+' '+join,mats.cornerElbow?.inner??7.776,'none',mats.cornerElbow?.fill||paper)
     return true
    }
   }
@@ -4259,7 +4475,7 @@ function flightDrawing(mats,l,item,frame,draw){
   const m=new DOMMatrix()
   draw(m,limb.line,limb.outer??12.6*limb.width,'none','#241d17')
   if(limb.inner!==0)draw(m,limb.line,limb.inner??6.55*limb.width,'none',limb.fill||'#fff9ea')
-  if(limb.join)draw(m,limb.join,6.55*limb.width,'none','#fff9ea')
+  if(limb.join)draw(m,limb.join,6.55*limb.width,'none',limb.fill||'#fff9ea')
   return true
  }
  // The sleeve and wrist are independently posed. Keep the cream

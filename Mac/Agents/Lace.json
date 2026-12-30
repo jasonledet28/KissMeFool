@@ -1,21 +1,21 @@
 {
-  "build": "2.18.666",
-  "date": "2026-12-29T23:26:52-05:00",
-  "finding": "The installed 666 save held 32 new Stand revisions. Tested them in the 667 preview across all seven actions. The corrected views matched across Parts and Rig Review while the other 40 views stayed unchanged.",
-  "next": "Check the new bird turns in a street encounter, especially the scarf when a wing rises and the profile bow through a change of direction.",
+  "build": "2.18.677",
+  "date": "2026-12-30T04:57:25-05:00",
+  "finding": "Fixed hands, sleeve joins and gesture depth on 46 rigs. Compared 5,952 saved clips with 2.18.675. All 1,279 Likes matched. Checked Astronaut in the running app and compared 177,176 Playtest frames with Parts across 103 rigs.",
+  "next": "Check wrist clearance from the street camera during a walk-up, greeting and departure, starting with Dee, Rat King and the court players. Scripted gestures use separate drawings.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
     "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "QA_CHECKLIST.md": "4c5e588849eb7b4cdc7df58c4c758f85d0465f122f5a87bcba5a7457c1956eaa",
-    "FEEDBACK_LOG.md": "4fdc337b6960c68d36d195634a6f6284883d9ff7d677d2ef5d21a9c3f58bee65",
+    "QA_CHECKLIST.md": "708effc18077417d7ebc11ca530558ddb1695bb25c7a1cb1973c1e94e2cca49c",
+    "FEEDBACK_LOG.md": "4f748470d8bc87db92209a91ff8ed597451c97a47ea938bc1a0c06db8240c338",
     "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a",
-    "Laces/docs/CHARACTER_PARTS.md": "64104ef6647e0e7e6a8bbebbfe1e2d3b4367cc16451dad2d1de1530335f46386",
-    "Laces/docs/ANIMATION_REVIEW.md": "0ecf32e242d959353f64a438b75f0acd118676f35a4e5e984aa9b4ea314b5b32"
+    "Laces/docs/CHARACTER_PARTS.md": "13f3161aa8e7a4e871f0bb24625e7ea4f19b832a0f052883d59a16215fcf5508",
+    "Laces/docs/ANIMATION_REVIEW.md": "db474df5497405619316af2de0e9301e099fe25b823e36c0daad33ef16dca034"
   },
   "watch": {
     "Laces/Mac/runtime.js": "6ba9c3fcd1ec9dd9b07891ad47a0cc04a69cfec3438e0bdb45277d4d066cd8a4",
-    "Laces/Mac/editor.js": "81c39bd5d665953455ef010ee2810246187b5097e7dc43b6c8f899f59c37d062",
+    "Laces/Mac/editor.js": "744ddfad15207cbdba0e1dac8eca7b66cae8c161f96610dec76a05fed322079c",
     "Laces/Mac/shoe-store.js": "0beead5a2f224c045dcb406bd9f4816e2343557b6d3e988874139620d20677db",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"
   }

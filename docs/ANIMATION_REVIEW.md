@@ -664,3 +664,31 @@ The saved cast comparison covered 59,504 Town samples. Only the 23 listed short-
 These checks cover rendered frames and transitions. They do not cover a continuous walk through every encounter on the Mac. The scripted guide, flight, landing, pecking, personality actions and mission gestures retain their own drawings. An unreviewed character appearing in the catalog does not imply approval.
 
 In the installed 2.18.675 window, Characters showed the 22 approved entries once each. All listed 106 entries and Custom retained 71, including the 70 backups. Rig Review loaded 1,248 saved records. Checked the red cuff on Astronaut’s right side and observed Run advancing, then restored Stand, Right, Solo. All 176 saved rigs and the custom drawing collection matched the pre-update snapshot. A second 78,120-frame check covered the 22 approved rigs and 23 Town changes. The complete 103-character round test used the same packaged editor and runtime. All 536 signed bundle files matched the ZIP.
+
+## 2.18.676–677 · Hands, sleeves and gesture depth
+
+The Astronaut round (CDC14462, F915) and the cast-wide direction (F916–917) apply to the **drawn** hand. A wrist can be exactly on its pivot while the thumb is on the wrong side. Use the direction of the forearm and the visible palm, including the far hand when it swings past the shirt. Preserve fitted artwork, attachments, manual ranks and per-view timing.
+
+Each entry uses the named Cast Review sheet in `Mac/Cast/<id>.png` and the 2.18.675 desktop save. The clip count measures action and direction pairs whose drawing commands changed in sampled comparisons. Each row covers all eight headings.
+
+| Character and Cast ID | Changed clips | Fix and check |
+| --- | ---: | --- |
+| Astronaut (r13) | 15 | Six Wave and seven Talk thumb corrections. Keep the forearm over the helmet in ¾ R Wave, join the Left wrist and the Right Talk elbow, and fit the ¾ R Talk sleeve. Right Wave and the other 40 Likes matched. |
+| Curly Boy (curly), Cap Boy (r22), Flower Cloud Girl (r20), Curly Girl (r1), Striped Kid (r4), Star Glasses (r6), Princess (r9), Dog (r10), Mushroom (r11), Star Head (r14), Flower Dress (r15), Skeleton (r16), Bear (r19), One Eye (r24) | 358 | Follow the speaking elbow with the short cuff. Turn the open hand at its own pivot. Compare both profiles and the raised Talk drawing. |
+| Windy Hat (r2), Cowboy (r17), Ollie (skater) | 64 | Allow the greeting to reach behind the shoulder. Distinguish the lowered hand from the lifted one. Connect Cowboy’s pony puppet at its own cuff through the turns. |
+| House Head (r30), Planet Head (r29), Rabbit (r0), Stoop Cat (r3), Robot (r7), Hoodie Kid (r8), Rain Cloud (r25), Fish Head (r26), Horned Monster (r28), High Five (r31), Dinosaur (r32) | 229 | Correct free palms in profile. Check turns through the lift and return without flipping the sleeve, attached art or grips. |
+| Duck (r12) | 26 | Follow both profile sleeves and turn the raised conversational hand outside profile. |
+| Dee (dance) | 20 | In Right, place the hand on the moving earcup. Sweep the elbow around the shoulder on release, keeping the cable and player separate. Check Wave into Talk and back. |
+| Rat King (king) | 20 | Use the fur color at the elbow and put the lifted forearm under the patterned sleeve. Keep the hand visible. |
+| Spritz (spritz), Fry Guys (buyer) | 52 | Connect the bent elbow on the moving arm. Check the profile swing and the change from a high Wave to Talk. |
+| Gus (gus), Mrs. Bloom (bloom) | 30 | Check profile thumbs independently of the occupied hand. Retain the separately drawn rear palm on the long coat. |
+| Inspector (surveyor), Coffee Cop (cop), Curator (curator) | 78 | Clear the torso on diagonal Talk poses. Allow the saved Coffee Cop lift while protecting an independently moved wrist. |
+| Jo (hoops), Pip (pip), Nico (nico) | 21 | Expose the talking hand in ¾ R and Rear L through the whole cycle. Correct both profile Talk hands and the three rear Wave directions. |
+| Sal (pizza), Bea (mail), Kit (kid) | 45 | Check the far hand on both halves of Walk and Run. Turn the Talk hand and the rear greeting without shifting props. |
+| Ace (ace) | 3 | Turn the Wave palm in Rear R, Back and Rear L. Keep the earlier Talk drawing. |
+
+**Results for each listed rig.** Checks 1–4 and 8 passed for retained design, parts, color, head and support drawings. No replacement sheets or new head or foot artwork. Checks 5–7 and 9 included the fixes above, with visual checks at small scale and enlarged samples. Check 10 passed for packaged playback against Parts. The full Playtest comparison covered 177,176 frames across 103 rigs, including every changed rig. The separate court and neighbor checks covered 1,960 interrupted frames and 1,792 override cases. Checks 11–12 remain untested for an individual street approach, conversation and departure at both camera distances for every actor. Scripted guide actions, flight, pecks and mission gestures still use their own drawings.
+
+Across 106 saved rigs, Rig Review matched Parts on 6,784 poses and 47,618 moving frames. Compared 5,952 selectable clips against 2.18.675 using 60,029 samples. Stand used one drawing, each liked animation used its full cycle and each other animation used five phases. Changes affected 961 clips across the 46 rigs above. All 1,279 Likes matched, including the approved birds and the Graffiti Kid revision. No votes, notes or approvals were assigned during verification.
+
+The running 2.18.677 Mac window loaded 1,296 review records. Checked Astronaut’s raised Talk hand in ¾ L and all eight Wave views at frame 31 of 48. Restored Solo, Talk, ¾ L and resumed playback. The saved cast and private drawing data matched the original snapshot.
