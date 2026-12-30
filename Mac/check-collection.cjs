@@ -18,7 +18,9 @@ ctx.window=ctx
 vm.runInContext(files.map(script).join('\n'),ctx)
 const {ScribbleToys:figures,ScribbleFurniture:furniture,ScribbleCollection:collection}=ctx
 const ids=figures.items.map(t=>t.id)
-assert.equal(ids.length,100)
+assert.equal(ids.length,102)
+assert.deepEqual(Array.from(ids.slice(-2)),['kiss-me-rabbit','kiss-me-dog'])
+assert(figures.items.slice(-2).every(t=>t.series==='Kiss Me You Fool'))
 assert.equal(furniture.items.length,200)
 assert.deepEqual(Array.from(furniture.items.slice(0,12),a=>a.id),[
  'stoop-table','milk-crate','tube-tv','tram-locker','sunny-stool','record-player',
@@ -39,7 +41,7 @@ for(const catalog of [figures,furniture]){
   const points=Array.from({length:50},(_,i)=>sample.getY(Math.floor(sample.count*i/50)))
   shapes.add([sample.count,...size.toArray(),...points].join(','))
   if(catalog===furniture){
-   // Cover the largest footprints of the 100 figures, including both
+   // Cover the largest footprints of all figures, including both
    // outer feet. An overall bounding box misses holes in a seat or lid.
    assert(Math.abs(bounds.max.y-a.height)<.0001&&size.z<=.831,a.name)
    const ray=new T.Raycaster()
@@ -78,12 +80,25 @@ const park=vm.createContext({ScribbleCollection:collection,labEditBridge:true,da
 park.window=park
 vm.runInContext(extract(game,'window.homeDisplay=ScribbleCollection','window.gameSound.configure(data)'),park)
 assert.equal(park.homeDisplay.toy,d.toy)
-park.saveClawPrizes(ids)
+// An existing complete set still has two new prizes to earn.
+park.saveClawPrizes(ids.slice(0,100))
 assert.equal(collection.wins().length,100)
+park.saveClawPrizes(ids)
+assert.equal(collection.wins().length,ids.length)
+assert(collection.wins().includes(ids[100])&&collection.wins().includes(ids[101]))
+assert(!ctx.savePlayEdits({clawPrizes:[...ids,ids[0]]}),'Reject oversized prize lists')
 assert.equal(collection.read().furniture,d.furniture)
 collection.apply(null)
 assert.equal(collection.read(),null)
-assert.equal(collection.wins().length,100)
+assert.equal(collection.wins().length,ids.length)
+for(const toy of ids.slice(100)){
+ const pairing={furniture:furniture.items.at(-1).id,toy}
+ collection.apply(pairing)
+ assert.equal(collection.read().toy,toy)
+ const stand=collection.stand(T,collection.read())
+ assert.equal(stand.children[0].userData.collectibleId,toy)
+}
+collection.apply(null)
 assert.equal(map.size,2)
 // Exercise the shop's actual save path against a private review document.
 // Figure #001 and furniture #001 must never share a key.
@@ -118,7 +133,19 @@ assert(!matchesReview(furniture.items[1]))
 editorTest.states[1].filter=''
 saveReview('','')
 assert(!reviews.collectionReview.record['furniture:'+d.furniture])
-assert.equal(collection.wins().length,100)
+editorTest.tab=0
+for(const i of [100,101]){
+ editorTest.states[0].index=i
+ editorTest.visible=[i]
+ saveReview('redo','Review #'+(i+1))
+}
+const expanded=JSON.parse(map.get('test-reviews')).collectionReview.record
+assert.equal(expanded['toy:'+ids[0]].note,'Keep the shoes.')
+for(const i of [100,101]){
+ assert.equal(expanded['toy:'+ids[i]].number,i+1)
+ assert.equal(expanded['toy:'+ids[i]].note,'Review #'+(i+1))
+}
+assert.equal(collection.wins().length,ids.length)
 if(process.argv[2]){
  const editor=read('editor.js'),runtime=read('runtime.js')
  for(const f of files){
@@ -131,4 +158,4 @@ if(process.argv[2]){
  assert(runtime.includes('ScribbleCollection.stand(THREE,globalThis.homeDisplay)'))
  new vm.Script(editor);new vm.Script(runtime)
 }
-console.log('Collectibles · 100 sculpts, 200 furniture fits, editor persistence, prize merging and Playtest handoff passed')
+console.log('Collectibles · 102 sculpts, 200 furniture fits, editor persistence, prize merging and Playtest handoff passed')

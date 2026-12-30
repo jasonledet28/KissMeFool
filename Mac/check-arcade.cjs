@@ -222,7 +222,7 @@ function prize(claw,t){
 }
 function prizes(claw){
  const catalog=world.ScribbleToys.items
- assert.equal(catalog.length,100)
+ assert.equal(catalog.length,102)
  assert.equal(claw.toys.length,4)
  // Leave after one win, then return to a fresh row of unclaimed prizes.
  prize(claw,claw.toys[0])
@@ -230,7 +230,11 @@ function prizes(claw){
  assert(!play.active&&!claw.display.visible&&claw.glass.visible)
  room.guestCue().onSelect();frames(25)
  assert.deepEqual(Array.from(claw.toys,t=>t.item.id),Array.from(catalog.slice(1,5),t=>t.id))
- for(let round=0;round<25;round++){
+ const rounds=Math.ceil((catalog.length-awards.length)/claw.toys.length)
+ for(let round=0;round<rounds;round++){
+  // Fill the last row with replays only after all unclaimed toys.
+  const expected=catalog.slice(awards.length,awards.length+claw.toys.length)
+  assert.deepEqual(Array.from(claw.toys.slice(0,expected.length),t=>t.item.id),Array.from(expected,t=>t.id))
   assert.equal(new Set(claw.toys.map(t=>t.item.id)).size,4)
   for(const t of claw.toys)prize(claw,t)
   assert.equal(records.get('arcade.claw.fewest'),4)
@@ -239,7 +243,20 @@ function prizes(claw){
  }
  assert.deepEqual(awards.at(-1),Array.from(catalog,t=>t.id))
  prize(claw,claw.toys[1])
- assert.equal(awards.length,100,'Replaying cannot duplicate a figure')
+ assert.equal(awards.length,catalog.length,'Replaying cannot duplicate a figure')
+
+ // Reopen a complete 100-prize save. The two additions lead the final
+ // row. Picking up either replay must leave the collection unchanged.
+ key('Escape');frames(22)
+ const completed=awards.length
+ records.set('arcade.claw.won',Array.from(catalog.slice(0,100),t=>t.id))
+ room.guestCue().onSelect();frames(25)
+ assert.deepEqual(Array.from(claw.toys,t=>t.item.id),[catalog[100].id,catalog[101].id,catalog[0].id,catalog[1].id])
+ assert(label.textContent.includes('100/102'))
+ for(const t of claw.toys)prize(claw,t)
+ assert.equal(awards.length,completed+2)
+ assert.deepEqual(awards.at(-1),Array.from(catalog,t=>t.id))
+ assert(label.textContent.includes('102/102'))
 }
 // Tony's cabinet and Moon Hop sit at right angles. Check both from the
 // same corner of the aisle, on the wide phone as well as a 4:3 tablet.
