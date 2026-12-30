@@ -552,6 +552,49 @@ function separateAccessories(project){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=669)return 0
+ let count=fitCastPass667(S)
+ // F903. Reconstruct the exact previous registration before adjusting
+ // the base. This also protects pose edits, layer order and private art.
+ const from668=S.castFitVersion===668,ref={cast:{},custom:{}}
+ for(const name of ['Bowtie Bird · Ink','Scarf Bird · Ink']){
+  if(S.cast[name]&&templates[name])ref.cast[name]=structuredClone(templates[name])
+ }
+ if(Object.keys(ref.cast).length)fitCastPass667(ref)
+ for(const [name,views] of Object.entries(ref.cast)){
+  const bow=name==='Bowtie Bird · Ink'
+  for(const [dir,key] of rigViewKeys.entries()){
+   const v=Math.min(dir,8-dir),ls=S.cast[name][key],expected=views[key]
+   if(!ls||bow&&(v!==2||from668))continue
+   if(artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   // The back hides the lower neck. Wrap the band over the shoulders
+   // but leave it behind the near wing, even when the wing is raised.
+   const lowerScarf=stack=>{
+    const scarf=stack.find(l=>l.id==='scarf')
+    scarf.y+=v>=3?9:19
+    if(v>=3){
+     stack.splice(stack.indexOf(scarf),1)
+     stack.splice(stack.findIndex(l=>l.id==='body')+1,0,scarf)
+    }
+   }
+   if(from668)lowerScarf(expected)
+   if(!sameRegistration(ls,expected))continue
+   const side=dir>4?-1:1
+   if(bow)ls.find(l=>l.id==='bow_tie').x+=side*8
+   else{
+    if(!from668)lowerScarf(ls)
+    // Follow the neck where it meets the body, away from the beak.
+    const scarf=ls.find(l=>l.id==='scarf')
+    scarf.x-=side*[0,3,6,0,0][v]
+    scarf.y+=[2,0,0,-2,-2][v]
+   }
+   count++
+  }
+ }
+ S.castFitVersion=669
+ return count
+}
+function fitCastPass667(S){
  if(S.castFitVersion>=667)return 0
  let count=fitCastPass664(S)
  const ref={cast:{},custom:{}}

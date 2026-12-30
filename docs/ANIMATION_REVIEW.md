@@ -610,3 +610,16 @@ F902 covers Rig Round 6894D270, including its four notes without votes. Compare 
 | b18 Scarf Bird | Pass. Separated the original scarf from the head. | Fixed the rear wings. Reduced the scarf to 72% in all eight views. | Pass in 56 combinations. A raised wing can cover the loose end. The band stays visible. |
 
 Compared 15,624 samples between Parts and Rig Review. All 6,944 samples in the marked directions showed the corrections. The other 8,680 matched the previous rigs. Tested private edits, repeat loads, speech and action transitions on copies. Each bird retains its original leg cycle. Human hands, shoes and carried props are N/A. Separate scripted flight checks covered both wing extremes and reflection. Continuous street encounters and exported strips remain untested.
+
+## 2.18.668–669 · Neckwear placement
+
+F903, round 31296DF2. Compare the saved 2.18.667 views with Stand, Idle, Walk, Run, Hop, Wave and Talk at the same scale and phase. The previous check verified the visibility of the scarf and the attachment of the bow. This check adds the position of the band relative to the neck seam and the knot relative to the profile contour.
+
+| Cast reference | Checks 1–3, identity and ink | Checks 4–7, attachment | Checks 8–12, motion and playback |
+| --- | --- | --- | --- |
+| b16 Bowtie Bird | Pass. Retained the original knot, fabric and wings. | Fixed both profiles. The bow moved eight more units toward the bill on each side. The knot sits at the chest contour. | Pass in 14 combinations. The remaining six views retain their original placement. |
+| b18 Scarf Bird | Pass. Kept the separate scarf at 72% scale. | Fixed all eight views. The band wraps the base of the neck. In rear views it draws over the shoulders and behind the near wing. | Pass in 56 combinations. The wing can cover the loose end when raised. In scripted poses the head can nod above the band. |
+
+At larger scale the first pass showed a thin second line at the back of the neck. In 669 the band sits two units higher over the rear seam, two units lower in front and closer to the center of the neck in the four forward turns. The knot briefly touches the bill during the deepest scripted nod.
+
+Compared 3,472 samples with the 667 version. Only the two profile bows and the eight scarves changed. Both rigs retain their original foot and wing timing. Repeated setup and saved edits were checked on copies. Hands, shoes and held props are N/A. Continuous street encounters and exported strips remain untested.

@@ -291,6 +291,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    })
   })
  }
+ const scarf=()=>path('M-17 13Q0 20 17 13L18 19Q7 24 -8 21L-12 34L-20 30L-14 20Z','#da7954')
  const head=()=>{
   if(!separate)return
   layer('head','head',hx,hy+headR)
@@ -315,14 +316,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    if(k===9)for(const s of [-1,1]){path('M'+s*4+' -10l'+s*6+' -15',null,2.4);oval(s*10,-25,3,3,ink,0)}
    if(k===13)at(0,-13+(a.tuft?.y||0)*.5,(a.tuft?.r||0)*Math.PI/180,1,1,()=>path('M-17 6Q-30 1 -22 -9Q-24 -20 -12 -18Q-5 -30 4 -21Q14 -26 18 -15Q32 -11 24 1Q23 8 15 5Q11 0 5 5Q0 1 -7 6Q-12 0 -17 6Z','#94ab73'))
    if(k===17)for(let i=-2;i<=2;i++)at(i*4,-8,i*.42,1,1,()=>path('M-3 0Q-9 -30 0 -30Q9 -30 3 0',tint,2.6))
-   if(k===18){
-    const scarf=()=>path('M-17 13Q0 20 17 13L18 19Q7 24 -8 21L-12 34L-20 30L-14 20Z','#da7954')
-    if(a.layer)scarf()
-    else at(-1,23.5-(back?10:3)/1.85,0,.72,.72,()=>{
-     c.translate(1,-23.5)
-     scarf()
-    })
-   }
+   if(k===18&&a.layer)scarf()
   })
   face(hx,hy,headR)
   if(a.tilt)c.restore()
@@ -351,11 +345,22 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    if(a.splitFace)layer(s<0?'ear_left':'ear_right','ear',s*17*rx/30,cy-27*ry/36)
    owlEar(s,s*17,-27)
   }
-  if(k===16&&!back)at(reach*16+(!a.layer&&profile?12/1.85*30/rx:0),6,0,1,1,()=>{path('M0 0L-12 -6V7L0 1L12 7V-6Z','#da7954',2.6);oval(0,0,3,3,gold,2)})
+  if(k===16&&!back)at(reach*16+(!a.layer&&profile?20/1.85*30/rx:0),6,0,1,1,()=>{path('M0 0L-12 -6V7L0 1L12 7V-6Z','#da7954',2.6);oval(0,0,3,3,gold,2)})
  })
  if(back)tail()
  else if(separate)head()
  else face(hx,hy-(k===14?0:6),rx*(k===14?.57:1))
+ // Keep the imported scarf strokes on the original layer. During flight
+ // and scripted nods the band wraps the foot of the neck, over the back
+ // and under the near wing. A nod moves the bill independently of it.
+ if(k===18&&!a.layer){
+  const x=reach*10-1+(hx-reach*10)*.25-[0,3,6,0,0][v]/1.85
+  const y=cy-(back?15:straight?4:5)
+  at(x,y,tilt*.25,.72,.72,()=>{
+   c.translate(1,-23.5)
+   scarf()
+  })
+ }
  if(profile&&a.grip)knifeWing(rx,cy,wingFill)
  else if(straight){wing(-1);wing(1)}
  else wing(rearPair?1:-1)

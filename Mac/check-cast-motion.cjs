@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,fitCastPass642,fitCastPass655,fitCastPass664,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,fitCastPass642,fitCastPass655,fitCastPass664,fitCastPass667,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -246,6 +246,49 @@ for(const label of ['Tall Antenna','Owl','Flamingo','Broccoli Top','Dot Triangle
  }
 }
 assert.equal(reviewed,32)
+// Check the knot against the chest and the scarf at the exposed neck
+// seam. Rear views need the band in front of the breast, below the wing.
+{
+ const bow='Bowtie Bird · Ink',scarf='Scarf Bird · Ink'
+ const old={cast:{[bow]:structuredClone(templates[bow]),[scarf]:structuredClone(templates[scarf])},custom:{}}
+ api.fitCastPass667(old)
+ const saved=structuredClone(old)
+ assert.equal(fitCastPass(old),10)
+ for(const [dir,key] of rigViewKeys.entries()){
+  const v=Math.min(dir,8-dir),ls=old.cast[scarf][key],band=ls.find(l=>l.id==='scarf')
+  assert.equal(band.y,v>=3?296.75:v===0?317.75:315.75)
+  const previous=saved.cast[scarf][key].find(l=>l.id==='scarf')
+  assert.equal(band.x,previous.x-(dir>4?-1:1)*[0,3,6,0,0][v])
+  assert.equal(band.scale,.72)
+  assert(ls.indexOf(band)>ls.findIndex(l=>l.id==='body'))
+  assert(ls.slice(ls.indexOf(band)+1).some(l=>l.id.startsWith('wing_')))
+  const profile=old.cast[bow][key]
+  if(v===2)assert.equal(profile.find(l=>l.id==='bow_tie').x,dir===2?287.75:192.25)
+  else assert.deepEqual(profile,saved.cast[bow][key])
+  for(const name of [bow,scarf])assert.deepEqual(old.cast[name][key],S.cast[name][key])
+ }
+ // An open 668 copy already has the lower band and the profile bow.
+ const interim=structuredClone(old)
+ interim.castFitVersion=668
+ for(const [dir,key] of rigViewKeys.entries()){
+  const band=interim.cast[scarf][key].find(l=>l.id==='scarf')
+  band.x=saved.cast[scarf][key].find(l=>l.id==='scarf').x
+  band.y=Math.min(dir,8-dir)>=3?298.75:315.75
+ }
+ const privateCopy=structuredClone(interim)
+ privateCopy.cast[scarf].back.find(l=>l.id==='scarf').scale=.66
+ assert.equal(fitCastPass(privateCopy),7)
+ assert.equal(privateCopy.cast[scarf].back.find(l=>l.id==='scarf').scale,.66)
+ assert.equal(fitCastPass(interim),8)
+ assert.deepEqual(interim.cast,old.cast)
+ saved.cast[scarf].front.find(l=>l.id==='scarf').poses={Rest:{y:312}}
+ saved.cast[bow].Left.reverse()
+ const before=structuredClone(saved.cast)
+ assert.equal(fitCastPass(saved),8)
+ assert.deepEqual(saved.cast[scarf].front,before[scarf].front)
+ assert.deepEqual(saved.cast[bow].Left,before[bow].Left)
+ assert.equal(fitCastPass(saved),0)
+}
 // An existing Stand-only adjustment in 666 must be promoted once. Leave
 // another profile with a custom Wave and a private scarf drawing alone.
 {
