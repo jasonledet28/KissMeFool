@@ -87,6 +87,29 @@ for(const name of ['Mountain','Ghost','Alien','Astronaut','Jo','Pip','Nico','Ace
   }
  }
 }
+// Rear hats have their own drawing. Upgrade only untouched old stacks.
+{
+ const hat=ls=>ls.find(l=>l.id==='hat')
+ for(const label of ['Cap Boy','King Mouse','Student Mouse','Doctor Mouse','Nurse Mouse','Officer Mouse','Firefighter Mouse','Barista Mouse','Skater Mouse','Mail Carrier Mouse','Ranger Mouse']){
+  const part=label+' · Ink',views=templates[part]
+  const prior={cast:{[part]:structuredClone(views)},custom:{},castFitVersion:649}
+  for(const [rear,front] of [[3,1],[4,0],[5,7]]){
+   const key=rigViewKeys[rear],old=hat(views[rigViewKeys[front]])
+   assert.notEqual(api.stock[old.k].url,api.stock[hat(views[key]).k].url,part+' '+key)
+   Object.assign(hat(prior.cast[part][key]),old)
+  }
+  const clean=structuredClone(prior)
+  assert.equal(fitCastPass(clean),3)
+  assert.deepEqual(clean.cast[part],views)
+  hat(prior.cast[part].back).x+=.1
+  prior.custom[hat(prior.cast[part]['Rear R']).k]={url:'private'}
+  hat(prior.cast[part]['Rear L']).poses={Wave:{r:2}}
+  const copy=structuredClone(prior.cast)
+  assert.equal(fitCastPass(prior),0)
+  assert.deepEqual(prior.cast,copy)
+ }
+}
+
 // The speaking crops must clear both sides of the cup or stalk without
 // shifting the approved eye position when the mouth opens.
 for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
@@ -608,6 +631,40 @@ function checkCanGrip(m,ls,t,expected,label){
   for(const act of rigActions)assert.equal(hood(poseLayers(reopened.cast[name][key],act)).x,x+(act==='Wave'?4:0))
  }
  assert.equal(hoodKeys.size,1)
+}
+
+// F663 / F692. Check the perch across the three headings formerly
+// missing it, including the stock gesture on the opposite arm.
+{
+ const part='Windy Hat · Ink'
+ for(const dir of [3,4,5]){
+  const key=rigViewKeys[dir],raw=S.cast[part][key]
+  const ls=poseLayers(raw,'Wave'),bird=ls.find(l=>l.id==='prop')
+  assert.equal(bird?.parent,'shoulder_right',key+' missing shoulder parrot')
+  assert.equal(api.freeHand(ls,dir,part).side,'left')
+  for(let i=0;i<48;i++){
+   const m=api.frame(ls,{part,dir,act:'Wave'},i/48,S)
+   const a=m.get(bird),b=m.get(ls.find(l=>l.id===bird.parent))
+   for(const k of ['a','b','c','d','e','f'])close(a[k],b[k],key+' parrot anchor '+k)
+  }
+ }
+}
+// At both peaks of Fish Head's wave, the padded hand drawing should
+// stay below the tail. Sweep every frame, including the crest at 21–23.
+{
+ const part='Fish Head · Ink'
+ for(const dir of [1,7]){
+  const key=rigViewKeys[dir],ls=poseLayers(S.cast[part][key],'Wave')
+  const {hand}=api.freeHand(ls,dir,part),fin=ls.find(l=>l.id==='tail_fin')
+  for(let i=0;i<48;i++){
+   const m=api.frame(ls,{part,dir,act:'Wave'},i/48,S)
+   function ys(l){
+    const a=api.drawingMatrix(m,l)
+    return [0,1].flatMap(u=>[0,1].map(v=>a.translate(l.x+(u-l.px)*l.w,l.y+(v-l.py)*l.h).f))
+   }
+   assert(Math.min(...ys(hand))>Math.max(...ys(fin)),key+' palm meets fin at '+(i+1))
+  }
+ }
 }
 
 // Wearable details must follow their registered parts through action changes.

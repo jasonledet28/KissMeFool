@@ -439,16 +439,75 @@ function fitBroccoli(S){
  }
  return count
 }
+// Native saves can reorder keys. Compare the complete layer registration,
+// including hidden parts, pose overrides and order, before migrating art.
+function sameRegistration(a,b){
+ if(a===b)return true
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+ const keys=Object.keys(a)
+ return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameRegistration(a[k],b[k]))
+}
+// F663, F692. Keep the parrot on the same shoulder as the actor
+// turns away. Reuse the stock perch, leaving the head in front of it.
+function fitRearPerch(S){
+ const name='Windy Hat · Ink',actor=S.cast[name]
+ if(!actor||!templates[name])return 0
+ const stockViews=structuredClone(templates[name])
+ fitCastPass600({cast:{[name]:stockViews},custom:{}})
+ let count=0
+ for(const [key,from] of [['Rear R','¾ R'],['back','front'],['Rear L','¾ R']]){
+  const ls=actor[key],perch=stockViews[from].find(l=>l.id==='prop')
+  if(!ls||!perch||ls.some(l=>l.id==='prop')||!sameRegistration(ls,stockViews[key]))continue
+  if(artworkKeys([...ls,perch]).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+  const {order,...bird}=perch
+  ls.splice(ls.findIndex(l=>l.id==='head'),0,{...bird,x:key==='back'?185:189,y:242,flip:true})
+  if(key==='Rear L'){
+   // The previous stock Wave had used this arm. Let the opposite
+   // hand wave instead, just as it does in the fitted front view.
+   for(const l of ls)if(l.poses)delete l.poses.Wave
+   const parts=poseLayers(ls,'Wave')
+   fitBiped(parts,'Wave',name,5)
+   writePose(ls,'Wave',parts)
+  }
+  count++
+ }
+ return count
+}
 function fitCastPass(S){
+ if(S.castFitVersion>=653)return 0
+ let count=fitCastPass649(S)
+ // Before separate rear hats, the stock rear views reused the full front
+ // and quarter layers. Match the entire prior heading before replacing one.
+ const reference={cast:{},custom:{}}
+ for(const label of ['Cap Boy','King Mouse','Student Mouse','Doctor Mouse','Nurse Mouse','Officer Mouse','Firefighter Mouse','Barista Mouse','Skater Mouse','Mail Carrier Mouse','Ranger Mouse']){
+  const name=label+' · Ink'
+  if(S.cast[name]&&templates[name])reference.cast[name]=structuredClone(templates[name])
+ }
+ if(Object.keys(reference.cast).length)fitCastPass600(reference)
+ for(const [name,views] of Object.entries(reference.cast)){
+  for(const [rear,front] of [[3,1],[4,0],[5,7]]){
+   const key=rigViewKeys[rear],ls=S.cast[name][key],old=templates[name][rigViewKeys[front]]?.find(l=>l.id==='hat')
+   if(!ls||!old||ls.find(l=>l.id==='hat')?.k!==old.k)continue
+   for(const source of [views[key],templates[name][key]]){
+    const slot=source.findIndex(l=>l.id==='hat'),next=source[slot]
+    if(!next||old.k===next.k||!sameRegistration(ls,source.map(l=>l.id==='hat'?{...l,...old}:l)))continue
+    if([...artworkKeys(ls),next.k].some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+    Object.assign(ls[slot],next)
+    count++
+    break
+   }
+  }
+ }
+ count+=fitRearPerch(S)
+ S.castFitVersion=653
+ return count
+}
+function fitCastPass649(S){
  if(S.castFitVersion>=649)return 0
  let count=fitCastPass642(S)
  // Register the eyes inside the original glasses and keep the DJ's
  // nose off the far earcup. Match the whole heading including orders,
  // pose overrides and pivots. The native save can reorder object keys.
- const same=(a,b)=>a===b||(
-  a&&b&&typeof a==='object'&&typeof b==='object'&&
-  Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
- )
  const reference={cast:{},custom:{}}
  for(const label of ['DJ','Bookworm','Teacher','Scientist','Librarian']){
   const name=label+' Mouse · Ink'
@@ -459,7 +518,7 @@ function fitCastPass(S){
   const dj=name==='DJ Mouse · Ink',book=name==='Bookworm Mouse · Ink'
   for(const dir of dj?[1,7]:book?[1,2,6,7]:[0,1,2,6,7]){
    const key=rigViewKeys[dir],ls=S.cast[name][key]
-   if(!ls||!same(ls,views[key])||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   if(!ls||!sameRegistration(ls,views[key])||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
    const sign=dir>4?-1:1,by=id=>ls.find(l=>l.id===id),x=by('head').x
    if(dj){
     Object.assign(by('nose'),{x:x+sign*14.5,y:299})
@@ -572,10 +631,6 @@ function fitCastPass600(S){
  // Only exact 599 registrations qualify. Include poses, ordering and
  // private art, even when an artist changed just one action in a view.
  // Compare by field since the native store can reorder object keys.
- const same=(a,b)=>a===b||(
-  a&&b&&typeof a==='object'&&typeof b==='object'&&
-  Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
- )
  // Rebuild matching Graffiti Kid registrations from the approved hoodie
  // artwork. Both bare templates and the fitted 599 poses are archived.
  // A change anywhere in the heading protects that whole stack.
@@ -584,7 +639,7 @@ function fitCastPass600(S){
  if(S.cast[artist]&&typeof priorArtist!=='undefined'){
   for(const [dir,key] of rigViewKeys.entries()){
    const ls=S.cast[artist][key]
-   if(!ls||(!same(ls,priorArtist.prior[key])&&!same(ls,priorArtist.views[key])))continue
+   if(!ls||(!sameRegistration(ls,priorArtist.prior[key])&&!sameRegistration(ls,priorArtist.views[key])))continue
    if(artworkKeys(ls).some(k=>!rigAsset(S,k)||rigAsset(S,k)!==(stock[k]||retiredParts[k])))continue
    S.cast[artist][key]=artistView(dir)
    revised++
@@ -627,7 +682,7 @@ function fitCastPass600(S){
    const dir=rigViewKeys.indexOf(view),side=dir===2||dir===6
    const fit=mouse?(side?mouseProfile:mouseQuarter):(side?profiles:quarters)[label]
    const ls=S.cast[name][view]
-   if(!same(ls,expected)||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   if(!sameRegistration(ls,expected)||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
    const sign=dir>4?-1:1
    if(name==='Windy Hat · Ink'){
     // Recenter the pivot on the perch, then register to the sleeve.
@@ -1052,6 +1107,12 @@ function splitHeadDetails(S){
   const stack=structuredClone(ls)
   for(const [i,l] of ls.entries()){
    const was=original.get(l.id),fresh=next.find(p=>p.id===l.id)
+   // Only a complete, untouched legacy stack may update here. The
+   // later whole-view migration handles fitted poses with their orders.
+   if(source==='Cap Boy · Ink'&&l.id==='hat'&&['Rear R','back','Rear L'].includes(v)){
+    if(!was||!fresh||!sameRegistration(ls,next.map(a=>a.id==='hat'?was:a))||
+       [...artworkKeys(ls),fresh.k].some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   }
    if(!was||!fresh||l.poseOnly||l.k!==was.k||rigAsset(S,l.k)!==retiredParts[l.k]&&rigAsset(S,l.k)!==stock[l.k])continue
    if(was.k===fresh.k&&was.x===fresh.x&&was.y===fresh.y)continue
    const {poses,order,...base}=l
@@ -2371,7 +2432,7 @@ function bipedMotion(view,time,act,motion,project){
      r+=sign*greet*arc[index]
     }
     if(stockWave){
-     const arc=duck?(v===2?[18,2,-24]:[3,6,-20]):fishHead?(v===2?[16,3,-27]:[6,22,-48]):
+     const arc=duck?(v===2?[18,2,-24]:[3,6,-20]):fishHead?(v===2?[16,3,-27]:v===1?[18,22,-60]:[6,22,-48]):
       horned?(v===2?[6,-5,-15]:[-8,-4,0]):
       highFive?(v===2?[17,3,-22]:[12,16,-47]):
       dino?(v===2?[18,4,-27]:[6,11,-30]):

@@ -1,8 +1,8 @@
 {
-  "build": "2.18.649",
-  "date": "2026-12-29T19:18:05-05:00",
-  "finding": "All 103 additional rigs are now in 11 review groups. Birds on the ground keep their saved poses, and their scripted flights and guide actions still use the authored scenes.",
-  "next": "Check each handoff at sidewalk scale and review the last group next to the Mountain reference.",
+  "build": "2.18.652",
+  "date": "2026-12-29T19:28:12-05:00",
+  "finding": "The 103 additional rigs have 11 review groups with matching game lineups. Protected the Cap Boy hat on edited poses and restored untouched early saves. Windy Hat’s perch and Fish Head’s waving hand cleared the revised checks.",
+  "next": "Review Round 3 from behind for the parrot and cap, Round 5 for the fin, then Round 7 for mouse hats. Verify the final package with local data.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",

@@ -1,14 +1,14 @@
 {
-  "build": "2.18.641",
-  "date": "2026-12-29T18:36:18-05:00",
-  "finding": "Verified all 12 Graffiti Kid Right Run grips. On an isolated 642 patch, Ghost’s minimum profile ankle gap rose from 5 to 25 pixels. All 216 non-profile Basketball Mouse Walk and Run frames separate fists from tail and feet from each other. Classic, cast, private edit and rig review checks passed.",
-  "next": "Refresh the embedded classic solver from the edited startup source. Recheck both polished rigs at game scale with the saved settings in the packaged editor, including Ghost Right Run frame 7 and Basketball Mouse ¾ R Run frame 12.",
+  "build": "2.18.652",
+  "date": "2026-12-29T19:25:51-05:00",
+  "finding": "In simulated 2.18.653 Playtest from working sources, all 7,128 rear hat samples stayed attached. Windy Hat's parrot and Fish Head's fin cleared the hands in 240 Wave samples and 5,760 action transition samples. The street rider retains his separate rear strap.",
+  "next": "Check the packaged game on a device. Compare Cap Boy's placed rig with the street rider, then interrupt Wave while turning past Windy Hat and Fish Head and entering dialogue.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
     "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "FEEDBACK_LOG.md": "60d9bd6a07c092b491b6a040c4bddf5d4086c419bdb1478ef3c6ce5f5d741fa0",
+    "FEEDBACK_LOG.md": "3736e4cc4b368d1ca16c1dd4196912ed4126ca446737faca816bcdad004f7445",
     "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
     "Laces/docs/CHARACTER_PARTS.md": "8020ad3eb40ae9e2dda1116b13b70d46b3f8db06c81375975a3507d46833077c",
@@ -16,9 +16,9 @@
     "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "6f673eea681f3fe38b476ec25bcd16d2ceafffe00debbb31d210b20ccc81a28a",
-    "Laces/Mac/editor.js": "8079897138f48a335b2fa48c69a626e044b07dcd22711e0baef0b8c9b5b09572",
-    "Laces/Character Parts.html": "6b2c5e28920f73bb5ac6707d7435b3fc7c88792c8b0e8310874736c1e394b095",
+    "Laces/Mac/runtime.js": "a66d9706d05b2305b4203a753ad6320f8aaf7f87cbb793ac77f7b22e94a5c98a",
+    "Laces/Mac/editor.js": "ba4934c67a60dab4d4f8249b0b131de4542dfa0f7c1e4ea07b725f59fda6f985",
+    "Laces/Character Parts.html": "3d00386bac844ce651e75fd9f9994e8593cafaa43d078a7cdeb259b92f676076",
     "Laces/Mac/build.sh": "6099dacaf7aaaf438c8d949835578627133220d941546896f2ffa6f58eea470e"
   }
 }

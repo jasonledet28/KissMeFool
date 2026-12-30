@@ -138,6 +138,36 @@ function headDetails(i,talk){
  }
  return out
 }
+// Reverse hat drawings use the same head attachment and local axis as
+// the approved front. Project the adjuster away from the visible side.
+function rearMouseHat(resident,quarter,P,E,G){
+ const paper='#fff9ea',m=quarter?-9:0
+ const cap=(d,color=paper)=>P(d,2.25,color)
+ const line=d=>P(d,1.45)
+ const band=color=>cap('M-23 -27Q0 -33 22 -27L24 -19Q3 -24 -23 -19Z',color)
+ const tab=(y,fill=paper)=>G(P('M-5 -3L5 -3L5 3L-5 3Z',1.5,fill)+line('M2 -2V2'),m,y)
+ const peek=color=>quarter?P('M16 -25Q32 -26 34 -22Q33 -20 17 -21Z',2,color):''
+ const shell=color=>cap('M-22 -25Q-20 -47 1 -46Q21 -46 22 -25Z',color)
+ switch(resident){
+  case 37:return cap('M-19 -21L-23 -43L-9 -34L0 -49L9 -34L22 -43L18 -21Z','#ffc83d')
+  case 43:return G(peek('#235342')+P('M-23 -17C-25 -47 22 -52 24 -19Q1 -16 -23 -17Z',2.1,paper)+
+   line(quarter?'M-4 -40Q-10 -35 -10 -27':'M-4 -40Q0 -35 0 -27')+
+   G(P('M-7 -18Q-7 -30 0 -29Q7 -29 7 -18Z',1.85,paper)+P('M-9 -22L9 -22V-17H-9Z',1.7,'#235342'),m,0),-1,0,-4)
+  case 45:return band('#539fa9')+tab(-26)
+  case 46:return cap('M-15 -22L-21 -39Q0 -47 20 -39L15 -22Z')+
+   line(quarter?'M-19 -38L-6 -26L18 -39':'M-19 -38L0 -26L18 -39')
+  case 47:return peek(paper)+cap('M-21 -24L-28 -36L0 -47L27 -36L22 -24Z','#476482')+
+   P('M-22 -28Q-1 -31 22 -28L21 -22Q0 -25 -21 -22Z',2,'#303c4b')
+  case 48:return shell('#db4e32')+band('#db4e32')+E(0,-22,29,4,'#db4e32',2.25)+
+   line(quarter?'M-3 -45Q-9 -37 -11 -28M7 -44Q2 -35 1 -29':'M-6 -44L-7 -29M6 -44L7 -29')
+  case 51:return peek(paper)+shell('#986046')+band('#986046')+tab(-26,'#d3a168')
+  case 54:return shell('#718ea6')+band('#718ea6')+
+   P(quarter?'M-15 -24Q-37 -24 -37 -19Q-30 -15 16 -21L13 -26Z':'M-21 -23Q-8 -14 20 -21L18 -26Z',2.1,paper)
+  case 57:return peek(paper)+band('#4c86ae')+tab(-26)
+  case 60:return cap('M-20 -26L-13 -43L12 -44L21 -26Z','#577d59')+E(0,-24,34,5,paper,2.25)
+ }
+}
+
 function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  const v=Math.min(dir,8-dir),side=dir>4?-1:1,back=v>2
  const W='#fff9ea',K='#241d17',f=[0,.707,1,.707,0][v]*side,d=[1,.707,0,-.707,-1][v]
@@ -169,6 +199,10 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
    if(sheet&&/^(head|hat|ear_|arm_|hand_)/.test(a.id))continue
    const offset=sheet&&!/^(leg_|shoe_)/.test(a.id)?12:0
    let art=a.art
+   if(back&&a.id==='hat'){
+    const rear=rearMouseHat(resident,v===3,P,E,G)
+    if(rear)art=G(rear,0,-105)
+   }
    if(sheet&&a.id==='body')art=G(drape,0,-105,0,v===2?.93:1,1)
    if(a.id==='nose'&&!resident)art=G(art,0,-2)
    // Rotate the wrist with its arm while retaining the neutral rig pivots.
@@ -332,6 +366,17 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
   if(i===14)add(behind?'stars_back':'stars_front','head_detail','head',0,sy-54,behind?a.under:a.over)
  }
  function feature(kind,tx=0,sx=1){
+  if(i===22&&back&&kind==='hat'){
+   // The bill is on the far side. Only its edge peeks past the
+   // quarter view. Keep the white dome and green snap strap.
+   const pine='#205947',quarter=v===3
+   const rim=quarter?P('M26 -24Q55 -23 54 -19Q53 -15 25 -17Z',3,pine):''
+   const panels=quarter?'M-7 -68Q-20 -52 -18 -35M-7 -68Q13 -58 18 -20':'M-5 -68Q0 -52 0 -35M-5 -68Q-29 -58 -30 -20M-5 -68Q24 -58 29 -18'
+   const strap=P('M-14 -16Q-15 -35 -1 -35Q13 -35 13 -16Z',3.2,W)+
+    P('M-16 -22Q0 -20 16 -22L16 -14Q0 -12 -16 -14Z',2.9,pine)+P('M-8 -20L-8 -15',1.8)
+   return orient(G(rim+E(-5,-69,5,4,W,3,K)+P('M-40 -18C-42 -83 36 -92 39 -18Q-1 -12 -40 -18Z',4.4,W)+
+    P(panels,2.3)+G(strap,quarter?-15:0,0),0,7,6))
+  }
   let j=-1
   let art=a.head.replace(/<(?:path|ellipse)\b[^>]*\/>/g,shape=>{
    j++
