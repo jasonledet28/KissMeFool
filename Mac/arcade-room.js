@@ -95,22 +95,45 @@
   button.userData.rest=y
   return button
  }
- function controls(parent,box,disk,add,y,z){
-  box(0,y,z,.98,.13,.33,ink)
-  box(0,y+.052,z,.94,.045,.31,'#667183')
+ // The four plungers share a shallow tilted mount so the back direction
+ // stays visible over the front one from the player's eye line.
+ function gamePad(parent,x,y,z){
+  const pad=new T.Group()
+  pad.name='D-pad';pad.position.set(x,y,z);pad.rotation.x=.26;parent.add(pad)
+  roomPart(pad,'Pad bezel',0,0,0,(box,disk,add)=>{
+   box(0,0,0,.367,.044,.14,ink);box(0,0,0,.14,.044,.327,ink)
+   box(0,.024,0,.107,.024,.107,navy)
+   add(new T.CylinderGeometry(.03,.03,.007,12).translate(0,.037,0),ink)
+  })
+  for(const [i,name] of ['up','right','down','left'].entries()){
+   const a=i*pi/2
+   const key=roomPart(pad,name,.11*Math.sin(a),.038,-.092*Math.cos(a),(box,disk,add)=>{
+    box(0,0,0,.108,.032,.098,navy)
+    box(0,.017,0,.102,.007,.089,'#435364')
+    add(new T.CylinderGeometry(.041,.041,.005,3).rotateY(pi).translate(0,.022,.005),cream)
+   })
+   key.rotation.y=-a;key.userData.rest=key.position.y
+  }
+  return pad
+ }
+ function controls(parent,box,disk,add,y,z,kind){
+  const crane=kind==='claw',action=crane||kind==='skate'
+  box(0,y,z,.98,.13,.36,ink)
+  box(0,y+.052,z,.94,.045,.34,'#667183')
   const socket=(x,r)=>add(new T.CylinderGeometry(r,r,.024,20).translate(x,y+.083,z),ink)
-  socket(-.27,.107)
-  const stick=roomPart(parent,'Joystick',-.27,y+.092,z,(box,disk,add)=>{
-   add(new T.CylinderGeometry(.022,.027,.105,12).translate(0,.042,0),cream)
-   add(new T.SphereGeometry(.073,16,10).translate(0,.091,0),red)
-   add(new T.SphereGeometry(.019,10,6).translate(-.029,.135,.046),cream)
-  })
-  const buttons=[gold,red,mint].map((col,i)=>{
-   const x=.03+i*.178
-   socket(x,.08)
-   return machineButton(parent,x,y+.106,z,col,.064)
-  })
-  parent.userData.controls={stick,buttons}
+  const controls=parent.userData.controls={buttons:[]}
+  if(crane){
+   socket(-.25,.12)
+   controls.stick=roomPart(parent,'Joystick',-.25,y+.092,z,(box,disk,add)=>{
+    add(new T.CylinderGeometry(.024,.029,.11,12).translate(0,.042,0),cream)
+    add(new T.SphereGeometry(.082,16,10).translate(0,.091,0),red)
+    add(new T.SphereGeometry(.021,10,6).translate(-.03,.138,.052),cream)
+   })
+  }else controls.pad=gamePad(parent,action?-.22:0,y+.112,z)
+  if(action){
+   socket(.25,.121)
+   controls.buttons.push(machineButton(parent,.25,y+.114,z,gold,.1))
+  }
   box(0,.39,z-.115,.34,.27,.045,ink)
   for(const x of [-.076,.076]){
    box(x,.40,z-.088,.109,.169,.018,'#bc7351')
@@ -147,7 +170,7 @@
    }
    box(0,.16,.37,.91,.09,.022,ink)
    for(let j=-3;j<=3;j++)box(j*.069,1.712,.458,.031,.042,.015,'#65717a')
-   controls(parent,box,disk,add,.867,.475)
+   controls(parent,box,disk,add,.867,.475,i===2?'skate':'pad')
   })
   face(parent,1.03,.265,label(title,color,game.icon),0,1.884,.46)
   screen.mesh=face(parent,.865,.625,screen.map,0,1.336,.218,-.152)
@@ -179,7 +202,7 @@
    box(-.47,.73,.413,.403,.024,.36,ink)
    for(const x of [-.669,-.271])box(x,.756,.413,.018,.055,.38,gold)
    box(-.47,.756,.596,.414,.055,.018,gold)
-   controls(parent,box,disk,add,.713,.804)
+   controls(parent,box,disk,add,.713,.804,'claw')
    box(-.52,.29,.65,.42,.245,.05,ink)
    box(-.52,.329,.677,.369,.106,.015,'#7f4242')
   })
@@ -228,7 +251,7 @@
     dot(g,x,50,19,ink);star(g,x,50,16,i<won?gold:'#657586')
    }
    type(g,text,275,50,47,326,cream)
-   const info=won===4?'TAP TO REPLAY':tries?'DROPS '+tries+(best?'   BEST '+best:''):'LINE UP THE ARROW'
+   const info=won===4?'PRESS TO REPLAY':tries?'DROPS '+tries+(best?'   BEST '+best:''):'MOVE THE STICK'
    type(g,info+'    '+total+'/'+items.length,275,99,30,474,mint)
    score.needsUpdate=true
   }
@@ -256,12 +279,8 @@
     box(.099*s,-.278,offset,w,.105,.022,c,-s*1.12)
    }
   }))
-  const guide=face(parent,.151,.142,ROOMKIT.tex(1,1,({g})=>{
-   line(g,[[16,94],[94,94],[55,17],[16,94]],14);g.fillStyle='#ffffff';g.fill()
-  }),0,.877,.258,-.52)
-  guide.material.alphaTest=.5;guide.visible=false
   parent.name='Prize Claw'
-  const rig=parent.userData.claw={carriage,rail,cable,hook,glass,toys,jaws,guide,display,stock,sign,playing:false}
+  const rig=parent.userData.claw={carriage,rail,cable,hook,glass,toys,jaws,display,stock,sign,playing:false}
   animate.push(t=>{
    if(!parent.visible||rig.playing)return
    const x=.404*Math.sin(t*1.17),y=1.813-.238*Math.pow(Math.sin(t*1.17),8)
@@ -335,7 +354,7 @@
    for(const s of [-1,1]){
     deck(.552*s,.012,.072,.043,1.878,'#d1c1aa')
     for(const z of [-.85,.97])box(.549*s,.697,z,.101,.202,.108,'#858694')
-    add(new T.CylinderGeometry(.107,.107,.102,16).translate(.644*s,.997,.812),ink)
+    if(s>0)add(new T.CylinderGeometry(.107,.107,.102,16).translate(.644,.997,.812),ink)
    }
    box(0,.805,1.113,1.187,.39,.078,ink)
    box(0,.81,1.156,1.11,.311,.024,c)
@@ -355,8 +374,8 @@
    box(0,1.327,-.681,.45,.089,.028,'#151823')
    for(let j=-2;j<=2;j++)box(.063*j,1.327,-.663,.04,.042,.015,j%2?gold:red)
   })
-  // Playable rail buttons sit just outside the glass on both sides.
-  parent.userData.controls={buttons:[-1,1].map(s=>machineButton(parent,s*.644,1.066,.812,gold,.085))}
+  // A single rail button launches the ball and works both flippers.
+  parent.userData.controls={buttons:[machineButton(parent,.644,1.066,.812,gold,.085)]}
   face(parent,1.205,.914,backglass(index,title,c),0,1.856,-.677)
   const canvas=document.createElement('canvas')
   canvas.width=360;canvas.height=600

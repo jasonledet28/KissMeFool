@@ -1,4 +1,4 @@
-// Play the production cabinets using their public stick and button controls. Inspect
+// Play the production cabinets using their public direction and button controls. Inspect
 // the text that reaches the glass, with a private score store for each run.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const source=fs.readFileSync(path.join(__dirname,'arcade-games.js'),'utf8')
@@ -17,8 +17,9 @@ function play(index,hz,taps,until,turns={},device={}){
  const screen={width:320,height:232,getContext:()=>g}
  const game=world.cabinetGame(index,screen)
  const touch=device.navigator||device.matchMedia
- assert(lines.includes(touch?'BUTTON TO START':'TAP TO START'))
- if(touch)assert(!lines.some(t=>t.includes('TAP ')))
+ const start=touch?(index===2?'BUTTON':'D-PAD'):'TAP'
+ assert(lines.includes(start+' TO START'))
+ if(touch)assert(!lines.some(t=>/TAP |STICK/.test(t)))
  game.tap()
  // Cues are expressed in 60 Hz ticks, on even boundaries for 30 Hz.
  const delta=60/hz
@@ -43,7 +44,7 @@ for(const hz of [30,60,120]){
  assert(exposed.lines.includes('OUCH!')&&exposed.macPosition[0]<270,'Passed through the meatball after respawn')
  assert.equal(exposed.score,26,'No second award without shoes')
  const junction=play(0,hz,[],72,{16:'up'})
- assert.equal(junction.score,10,'An early joystick input turns at the next intersection')
+ assert.equal(junction.score,10,'An early direction turns at the next intersection')
  const reverse=play(0,hz,[50],72)
  assert.equal(reverse.score,8,'Reverse mid-lane without eating the same gum twice')
  const left=play(0,hz,[],72,{0:'left'})
@@ -172,7 +173,9 @@ const block=play(0,60,[492,896],1668,route)
 assert(block.seen.has('BLOCK CLEAR!  +50')&&block.lines.some(t=>t.startsWith('BLOCK 2 ')))
 for(let i=0;i<3;i++){
  const mobile=play(i,60,[],2,{},{navigator:{maxTouchPoints:5}})
- assert(mobile.lines.some(t=>t.includes(i===0?'STICK':'BUTTON')))
+ assert(mobile.lines.some(t=>t.includes('D-PAD')))
+ assert.equal(mobile.lines.some(t=>t.includes('BUTTON')),i===2)
+ assert(!mobile.lines.some(t=>/STICK|ARROWS/.test(t)))
  play(i,60,[],2,{},{matchMedia:()=>({matches:true})})
 }
 console.log('Cabinets OK · steer, reverse, chase, level clear, clean crossings, kickflips, replay, touch prompts')

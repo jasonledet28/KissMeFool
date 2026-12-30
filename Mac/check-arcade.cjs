@@ -100,7 +100,13 @@ for(let i=0;i<5;i++){
  for(let j=0;j<300;j++)demo.demo(j/15)
 }
 assert.equal(records.size,0,'Attract mode must never save a score')
-const tap=()=>events.pointerdown({stopPropagation:noop,target:{closest:()=>null}})
+// Mouse clicks on the glass remain available on desktop cabinets.
+ui.getBoundingClientRect=()=>({width:1024,height:1024/cam.aspect,left:0,top:0})
+const tap=()=>{
+ events.pointerdown({clientX:512,clientY:512/cam.aspect,pointerId:1,pointerType:'mouse',
+  preventDefault:noop,stopPropagation:noop,target:{closest:()=>null}})
+ events.pointerup({pointerId:1})
+}
 const key=key=>events.keydown({key,preventDefault:noop,stopImmediatePropagation:noop})
 function frames(n){for(let f=0;f<n&&play.active;f++)play.frame(1/60)}
 const cabinetKey=i=>'arcade.best.'+room.machines[i].name.toLowerCase().replaceAll(' ','-')
@@ -148,8 +154,9 @@ function revisit(i,c){
   frames(16)
   assert(c.text.includes('CHOMP!  +15')&&c.text.includes('SCORE  24'),'Bite before the next gum')
   frames(36);assert(c.text.includes('SCORE  26'),'Wait for a direction at the wall')
-  key('ArrowUp');frames(24)
-  assert(c.text.includes('SCORE  28'),'Resume with a keyboard turn')
+  key('ArrowRight');key('ArrowUp');frames(24)
+  assert(c.text.includes('SCORE  28'),'Newest arrow turns even with Right still held')
+  events.keyup({key:'ArrowRight'});events.keyup({key:'ArrowUp'})
  }else if(i===1){
   const noSignal=()=>assert(!c.text.includes('GO')&&!c.text.includes('WAIT'),'No traffic hints')
   noSignal()
@@ -201,17 +208,27 @@ function clawView(m){
   assert(figure.isMesh&&figure.visible)
   for(const h of [.28,.65,.95])sight(figure,0,h,0)
  }
- sight(claw.guide,0,0,0)
+ assert(!claw.guide,'The player aims with the crane itself')
+ assert(!claw.display.material.map.image.text.some(t=>/ARROW/i.test(t)),'Remove the old aiming instruction')
  for(const x of [-.73,.73])for(const y of [-.16,.16])sight(claw.display,x,y,0)
  sight(controls.stick,0,.091,0)
  for(const b of controls.buttons)sight(b,0,0,0)
 }
+function aimClaw(claw,x,start,stop){
+ const position=claw.carriage.position
+ start(Math.sign(x-position.x))
+ for(let f=0;f<180&&Math.abs(position.x-x)>.025;f++)frames(1)
+ stop()
+ assert(Math.abs(position.x-x)<=.025,'Reach the target at '+x)
+ const parked=position.x
+ frames(12)
+ assert.equal(position.x,parked,'Release leaves the crane where it stopped')
+}
 function prize(claw,t){
- frames(1)
- for(let f=0;f<300&&Math.abs(claw.carriage.position.x-t.x)>.05;f++)frames(1)
- assert(claw.guide.visible&&claw.guide.scale.x>1,'Mint target visible')
+ let arrow
+ aimClaw(claw,t.x,dir=>key(arrow=dir<0?'ArrowLeft':'ArrowRight'),()=>events.keyup({key:arrow}))
  const before=awards.length
- tap();assert(!claw.guide.visible);frames(24);tap();frames(62)
+ key(' ');frames(24);key('Enter');frames(62)
  assert(t.figure.position.y>t.y+.4)
  assert(Math.abs(t.figure.position.x-claw.hook.position.x)<.001)
  assert(Math.abs(t.figure.position.z-claw.hook.position.z)<.001)
@@ -239,7 +256,8 @@ function prizes(claw){
   for(const t of claw.toys)prize(claw,t)
   assert.equal(records.get('arcade.claw.fewest'),4)
   assert.equal(awards.length,Math.min(catalog.length,1+4*(round+1)))
-  tap();assert(claw.toys.every(t=>t.figure.visible))
+  key('Enter');frames(1);assert(claw.toys.every(t=>t.figure.visible))
+  assert.equal(claw.carriage.position.x,0,'New row starts centered')
  }
  assert.deepEqual(awards.at(-1),Array.from(catalog,t=>t.id))
  prize(claw,claw.toys[1])
@@ -284,10 +302,13 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
   }else if(i<3)bank=revisit(i,map.image)
  }else if(aspect>2){clawView(m);prizes(claw)}
  else{
-  for(let i=0;i<120&&claw.guide.scale.x>1;i++)frames(1)
-  assert.equal(claw.guide.scale.x,1)
-  tap();frames(65);assert(claw.toys.every(t=>t.figure.visible),'Miss cannot claim a toy')
-  tap();frames(11)
+  frames(80)
+  assert.equal(claw.carriage.position.x,0,'No automatic sweep')
+  key('Enter');frames(20);assert(claw.hook.position.y<1.6,'Drop between prizes')
+  frames(45);assert(claw.toys.every(t=>t.figure.visible),'Miss cannot claim a toy')
+  // Leave with a successful lift still in progress.
+  aimClaw(claw,claw.toys[1].x,()=>key('ArrowLeft'),()=>events.keyup({key:'ArrowLeft'}))
+  key(' ');frames(46);assert(claw.toys[1].figure.position.y>claw.toys[1].y)
  }
  if(aspect>2)key('Escape');else leave.onclick()
  frames(22)
@@ -306,10 +327,13 @@ assert.equal(records.size,7)
 assert.equal(records.get('arcade.claw.fewest'),4,'Interrupted attempt cannot replace the best')
 // Test the 3D hardware, not estimated positions in a mock overlay. Use a
 // short phone and a tablet, including the two cabinets on side walls.
-world.navigator={maxTouchPoints:5}
 for(const [width,height] of [[568,320],[1024,768],[390,844],[320,568],[1920,1080]])for(const m of room.machines){
- if(!m.userData.claw&&![568,1024].includes(width))continue
- const {screen,claw,controls:{stick,buttons}}=m.userData
+ const desktop=width===1920
+ world.navigator={maxTouchPoints:desktop?0:5}
+ const {screen,claw,controls:{stick,pad,buttons}}=m.userData
+ assert.equal(!!stick,!!claw,m.name+' joystick')
+ assert.equal(!!pad,screen?.kind==='cabinet',m.name+' directional pad')
+ assert.equal(buttons.length,pad&&screen.index!==2?0:1,m.name+' action count')
  const pos=m.localToWorld(new THREE.Vector3(0,0,screen?.kind==='pinball'?1.76:1.58))
  const dir=m.rotation.y
  P.x=pos.x;P.z=pos.z
@@ -321,71 +345,114 @@ for(const [width,height] of [[568,320],[1024,768],[390,844],[320,568],[1920,1080
  room.guestCue().onSelect();frames(26)
  function touch(mesh,y,pointerId=1){
   const p=mesh.localToWorld(new THREE.Vector3(0,y,0)).project(cam)
-  assert(Math.abs(p.x)<1&&Math.abs(p.y)<1,m.name+' control out of reach')
-  return {clientX:(1+p.x)*width/2,clientY:(1-p.y)*height/2,pointerId,
+  assert(Math.abs(p.x)<1&&Math.abs(p.y)<1,m.name+' control out of reach at '+width+'×'+height)
+  return {clientX:(1+p.x)*width/2,clientY:(1-p.y)*height/2,pointerId,pointerType:desktop?'mouse':'touch',
     preventDefault:noop,stopPropagation:noop,target:{closest:()=>false}}
  }
- if(stick){
-  const e=touch(stick,.091)
-  if(claw){
-   clawView(m)
-   // On a short phone the enlarged hit zone extends into the cabinet.
-   const above=touch(stick,.21)
-   events.pointerdown(above);events.pointermove({...above,clientX:above.clientX+34})
-   assert.equal(stick.rotation.z,0,'A swipe above the stick cannot steer')
-   events.pointerdown(touch(claw.toys[2].figure,.45));frames(4)
-   assert(claw.guide.visible,'Finger on a figure cannot drop the claw')
+ function press(){
+  const button=buttons[0],y=button.position.y
+  events.pointerdown(touch(button,0,2))
+  assert(button.position.y<y,m.name+' physical button')
+  events.pointerup({pointerId:2})
+  frames(8);assert.equal(button.position.y,y)
+ }
+ if(claw){
+  clawView(m)
+  const e=touch(stick,.091),x=()=>claw.carriage.position.x
+  const drag=dir=>{
+   events.pointerdown(e)
+   events.pointermove({...e,clientX:e.clientX+dir*36})
+   assert(stick.rotation.z*dir<0,'Joystick tilts with the drag')
   }
-  if(screen){
-   const before=screen.map.image.text.slice()
+  const release=()=>events.pointerup(e)
+  // Dragging over a figure must neither steer nor trigger a drop.
+  for(const target of [touch(stick,.21),touch(claw.toys[2].figure,.45)]){
+   events.pointerdown(target);events.pointermove({...target,clientX:target.clientX+34})
+   frames(15);release()
+   assert.equal(x(),0);assert.equal(claw.hook.position.y,1.81)
+  }
+  // No animation frame between press, flick and release. Some desktop
+  // gestures also skip the intermediate move event entirely.
+  drag(1);release()
+  const nudged=x()
+  assert(nudged>0&&nudged<.09)
+  frames(5);assert.equal(x(),nudged)
+  drag(-1);events.pointercancel(e);assert.equal(x(),nudged)
+  events.pointerdown(e);events.pointerup({...e,clientX:e.clientX-40})
+  assert.equal(x(),0)
+  events.pointerdown({...e,clientX:e.clientX-12})
+  events.pointerup({...e,clientX:e.clientX+39})
+  assert.equal(x(),nudged,'Last drag position wins over an off-center touch')
+  drag(-1);release();assert.equal(x(),0)
+  events.pointerdown(e);release();frames(2);assert.equal(x(),0)
+  drag(1);frames(90)
+  assert(x()>=claw.toys[3].x,'Reach the right edge')
+  const edge=x()
+  events.pointercancel(e);frames(10)
+  assert(stick.rotation.z===0);assert.equal(x(),edge)
+  drag(-1);frames(8);assert(x()<edge)
+  events.blur()
+  const stopped=x()
+  frames(12);assert.equal(x(),stopped);assert(stick.rotation.z===0)
+  aimClaw(claw,0,drag,release)
+  press();frames(12);assert(claw.hook.position.y<1.6)
+  frames(45);assert(claw.toys.every(t=>t.figure.visible),'Missing between toys')
+  for(const t of claw.toys){
+   aimClaw(claw,t.x,drag,release)
+   press();press();frames(105)
+   assert(!t.figure.visible,'Single drop deposits '+t.item.name)
+  }
+  press();assert(claw.toys.every(t=>t.figure.visible),'Replay on the same button')
+ }else if(pad){
+  const c=screen.map.image
+  function expectPad(...active){
+   for(const name of ['left','right','up','down']){
+    const key=pad.getObjectByName(name)
+    assert.equal(key.position.y<key.userData.rest,active.includes(name),m.name+' lit '+name+' on '+active)
+   }
+  }
+  const keyAt=name=>touch(pad.getObjectByName(name),.022)
+  const left=keyAt('left'),right=keyAt('right'),up=keyAt('up'),down=keyAt('down')
+  assert(left.clientX<right.clientX&&up.clientY<down.clientY)
+  if(!desktop){
+   const before=c.text.slice()
    const glass=touch(screen.mesh,-screen.mesh.geometry.parameters.height*.47)
-   events.pointerdown({...glass,clientX:e.clientX});frames(6)
-   assert.deepEqual(screen.map.image.text,before,'Finger on glass steered '+m.name)
-   assert.equal(stick.rotation.x,0)
+   events.pointerdown({...glass,clientX:right.clientX});frames(6);events.pointerup(glass)
+   assert.deepEqual(c.text,before,'Finger on glass steered '+m.name)
   }
-  events.pointerdown(e)
-  events.pointermove({...e,clientX:e.clientX+34})
-  assert(stick.rotation.z<0,m.name+' stick failed to move')
+  events.pointerdown(right);expectPad('right')
   if(m.name==='OTHER SIDE'){
-   const c=screen.map.image
    frames(12)
-   assert.deepEqual(c.lastTranslation,[182,204],'Stick moves right on the pavement')
-   events.pointermove({...e,clientX:e.clientX-34,clientY:e.clientY-34})
-   frames(12)
+   assert.deepEqual(c.lastTranslation,[182,204],'Pad moves right on the pavement')
+   events.pointermove({...up,clientX:(left.clientX+up.clientX)/2,clientY:(left.clientY+up.clientY)/2})
+   expectPad('up','left');frames(12)
    assert.deepEqual(c.lastTranslation,[160,164],'Diagonal hop up and left')
-   events.pointermove({...e,clientY:e.clientY+34})
-   frames(12);events.pointermove(e);frames(15)
+   events.pointermove(down);expectPad('down');frames(12)
+   events.pointermove(touch(pad,.038));expectPad();frames(15)
    assert.deepEqual(c.lastTranslation,[160,204],'Back to the curb, then neutral')
    assert(c.text.includes('SCORE  1'),'Retreating cannot earn extra points')
   }
   if(m.name==='MAC-MAN'){
    frames(108)
-   assert(screen.map.image.text.includes('SCORE  26'),'Holding straight must stop Mac at the wall')
-   events.pointermove({...e,clientY:e.clientY-34});frames(24)
-   assert(screen.map.image.text.includes('SCORE  28'),'Resume by steering up on the same stick')
+   assert(c.text.includes('SCORE  26'),'Holding straight must stop Mac at the wall')
+   events.pointermove(up);expectPad('up');frames(24)
+   assert(c.text.includes('SCORE  28'),'Resume by steering up on the same pad')
   }
   if(m.name==='TONY PIGEON SKATE'){
-   const c=screen.map.image
-   events.pointerdown(touch(buttons[0],0,2));frames(5)
-   assert(c.text.some(t=>t.startsWith('TRE FLIP')),'Stick right plus button')
-   events.pointermove({...e,clientY:e.clientY-34});frames(6)
-   assert(c.text.some(t=>t.startsWith('TRE FLIP')),'A second stick motion cannot swap tricks')
-   events.pointermove(e);frames(44)
-   events.pointerdown(touch(buttons[1],0,2));frames(6)
-   events.pointermove({...e,clientY:e.clientY-34})
-   assert(c.text.some(t=>t.startsWith('HEELFLIP')),'Button then stick up')
+   press();assert(c.text.some(t=>t.startsWith('TRE FLIP')),'Pad right plus button')
+   events.pointermove(up);frames(6)
+   assert(c.text.some(t=>t.startsWith('TRE FLIP')),'A second direction cannot swap tricks')
+   events.pointermove(touch(pad,.038));frames(44)
+   press();events.pointermove(up)
+   assert(c.text.some(t=>t.startsWith('HEELFLIP')),'Button then pad up')
   }
-  if(claw){const x=claw.carriage.position.x;frames(6);assert(claw.carriage.position.x>x)}
- }
- for(const button of buttons){
-  const y=button.position.y
-  events.pointerdown(touch(button,0,2))
-  assert(button.position.y<y,m.name+' physical button')
-  frames(8);assert.equal(button.position.y,y)
- }
- if(stick){
-  events.pointercancel({pointerId:1})
-  assert.equal(stick.rotation.z,0)
+  events.pointermove(left);expectPad('left')
+  events.pointercancel(right);expectPad()
+ }else{
+  press();assert(screen.map.image.text.some(t=>t.includes('TO FLIP')),'Launch with the rail button')
+  frames(78)
+  const c=screen.map.image,down=c.tip
+  press();assert(c.tip<down,'Raise flippers with the same button')
  }
  events.keydown({key:'Enter',target:leave,preventDefault:()=>assert.fail('Leave button blocked'),stopImmediatePropagation:noop})
  leave.onclick();frames(22)

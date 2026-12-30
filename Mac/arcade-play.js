@@ -11,22 +11,21 @@ globalThis.arcadePlay=(()=>{
   const heldArrows=new Set();
   const projectedControl=new THREE.Vector3();
   function clawGame(rig){
-    const {carriage,rail,cable,hook,toys,jaws,guide,stock,sign}=rig;
+    const {carriage,rail,cable,hook,toys,jaws,stock,sign}=rig;
     const key='arcade.claw.fewest',collectionKey='arcade.claw.won',count=toys.length;
     const {items}=globalThis.ScribbleToys,saved=MH.load(collectionKey,[]);
     const ids=new Set(items.map(item=>item.id));
     const collection=new Set(Array.isArray(saved)?saved.filter(id=>ids.has(id)):[]);
-    let manual=false,steer=0,drop=0,x=0,origin=0,time=0,held=null,won=0,tries=0,best=MH.load(key,0),aim=null;
+    let steer=0,drop=0,x=0,origin=0,held=null,won=0,tries=0,best=MH.load(key,0),aim=null;
     let replay=0;
     function message(text){
-      label.textContent=text+' · '+collection.size+'/'+items.length+(won===count?' · Tap to replay':'');
+      label.textContent=text+' · '+collection.size+'/'+items.length+(won===count?' · Press to replay':'');
       sign(text,won,tries,best,collection.size);
     }
     function reset(){
       for(const {figure,x,y,z} of toys){
         figure.visible=true;figure.rotation.z=0;figure.position.set(x,y,z);
       }
-      guide.visible=false;
       rail.position.z=carriage.position.z=0;
       jaws.forEach(j=>j.rotation.z=0);
       sign(null);
@@ -40,8 +39,8 @@ globalThis.arcadePlay=(()=>{
         if(!batch.includes(next))batch.push(next);
       }
       stock(batch);
-      reset();manual=false;steer=time=drop=x=won=tries=0;aim=held=null;
-      message(touch?'Press to drop':'Tap to drop');
+      reset();steer=drop=x=won=tries=0;aim=held=null;
+      message('Press to drop');
     }
     start();
     function tap(){
@@ -49,22 +48,15 @@ globalThis.arcadePlay=(()=>{
       if(won===count){start();return}
       // Commit to the target shown on the last rendered frame. A second tap
       // cannot cancel a weak attempt or make the crane skip the return trip.
-      origin=x;held=aim;tries++;drop=.001;guide.visible=false;
+      origin=x;held=aim;tries++;drop=.001;
       message(held?'Hold on!':'So close!');
     }
     function frame(dt){
       let y=1.81,z=0,grip=0;
       const ease=(a,b)=>THREE.MathUtils.smoothstep(drop,a,b);
       if(!drop){
-        if(won!==count){
-          if(manual)x=clamp(x+dt*.64*steer,-.51,.51);
-          else{x=.51*Math.sin((time+=dt)*1.9)}
-        }
+        if(won<count)x=clamp(x+dt*.64*steer,-.51,.51);
         aim=toys.find(t=>t.figure.visible&&Math.abs(t.x-x)<=.09);
-        guide.visible=won<count;
-        guide.position.x=x;
-        guide.material.color.set(aim?0x85ffbf:0xffdb76);
-        guide.scale.x=aim?1.24:1;
       }else{
         drop+=dt;
         const center=held?held.x:origin;
@@ -82,7 +74,7 @@ globalThis.arcadePlay=(()=>{
           figure.rotation.z=.14*Math.sin(11*(drop-.41))*grip;
           if(drop>=1.96){
             figure.visible=false;won++;held=aim=null;
-            drop=0;time=-Math.asin(.47/.51)/1.9;
+            drop=0;
             if(!collection.has(item.id)){
               collection.add(item.id);
               const wonIds=[...collection];
@@ -96,12 +88,18 @@ globalThis.arcadePlay=(()=>{
       }
       jaws.forEach((jaw,i)=>jaw.rotation.z=(i?-.24:.24)*grip);
       rail.position.z=z;
-      carriage.position.set(x,1.96,z);hook.position.set(x,y,z);hook.rotation.z=drop||won===count?0:.04*Math.cos(time*1.9);
+      carriage.position.set(x,1.96,z);hook.position.set(x,y,z);hook.rotation.z=0;
       cable.position.set(x,y,z);cable.scale.y=1.96-y;
     }
-    return {frame,tap,reset,direction(dir){
+    // A quick nudge can start and finish between two rendered frames.
+    // Move once on release, then park and recalculate the catch immediately.
+    function nudge(direction){
+      if(drop||won===count||!direction)return;
+      x=clamp(x+direction*.055,-.51,.51);
+      frame(0);
+    }
+    return {frame,tap,reset,nudge,direction(dir){
       steer=dir==='left'?-1:dir==='right'?1:0;
-      if(steer)manual=true;
     }};
   }
   // Dim the neighboring displays during a round. A second pinball machine
@@ -110,7 +108,7 @@ globalThis.arcadePlay=(()=>{
     for(const m of INTERIOR.room.machines){
       const {screen,controls}=m.userData;
       const light=active&&m!==machine ? .18 : 1;
-      for(const mesh of [screen?.mesh,controls.stick,...controls.buttons]){
+      for(const mesh of [screen?.mesh,controls.stick,...(controls.pad?.children||[]),...controls.buttons]){
         if(mesh)mesh.material.color.setScalar(light);
       }
     }
@@ -139,12 +137,12 @@ globalThis.arcadePlay=(()=>{
     // The top of a pinball playfield points away from the player, nearly horizontal.
     const pin=screen?.kind==='pinball',fov=pin?52:44;
     if(screen){
-      const glass=screen.mesh,{height,width}=glass.geometry.parameters;
-      // Lower the phone aim just enough to see the whole control deck.
-      const deck=touch&&!pin;
-      const distance=deck?Math.max(1.335,1.55/cam.aspect):(pin?Math.max(height,width/cam.aspect):height)*(pin?1.10:Math.max(1.22,1.89/cam.aspect))/(2*Math.tan(fov*Math.PI/360));
-      const center=glass.localToWorld(new THREE.Vector3(0,deck?-.135:0,0));
-      view.position.copy(glass.localToWorld(new THREE.Vector3(0,pin?0:(deck?.185:.11)*distance,distance)));
+      const glass=screen.mesh;
+      // On a narrow phone include the pinball rail as well as the glass.
+      const distance=pin?Math.max(glass.geometry.parameters.height*1.1,1.56/cam.aspect)/(2*Math.tan(fov*Math.PI/360)):
+        Math.max(1.335,1.55/cam.aspect);
+      const center=glass.localToWorld(new THREE.Vector3(0,pin?0:-.135,0));
+      view.position.copy(glass.localToWorld(new THREE.Vector3(0,pin?0:.185*distance,distance)));
       view.up.set(0,1,0).transformDirection(glass.matrixWorld);
       view.lookAt(center);
     }else{
@@ -161,7 +159,10 @@ globalThis.arcadePlay=(()=>{
     cam.fov=start.fov+(fov-start.fov)*f;cam.updateProjectionMatrix();cam.updateMatrixWorld();
     shoeRoot.visible=showShoes&&f<.25;
     if(pressed&&(pressTime-=dt)<=0)releaseButton();
-    if(blend===1&&!leaving)game.frame(dt);
+    if(blend===1&&!leaving){
+      if(claw&&stickTouch?.dir)stickTouch.moved=true;
+      game.frame(dt);
+    }
     if(screen)screen.map.needsUpdate=true;
     INTERIOR.room?.cutaway?.();
     if(leaving&&blend===0){
@@ -183,79 +184,116 @@ globalThis.arcadePlay=(()=>{
   }
   function press(button){
     releaseButton();
-    pressed=button;pressTime=.115;
-    button.position.y-=.022;
+    if(button){
+      pressed=button;pressTime=.115;
+      button.position.y-=.022;
+    }
     game.tap();
   }
+  function steerClaw(x){
+    machine.userData.controls.stick.rotation.z=-x*.51;
+    game.direction(x<0?'left':x>0?'right':null);
+  }
+  function steerPad(x,y,releasing=false){
+    const pad=machine.userData.controls.pad;
+    if(!pad)return;
+    for(const key of pad.children){
+      if(key.userData.rest==null)continue;
+      const down=key.position.x*x-key.position.z*y>.01;
+      key.position.y=key.userData.rest-(down?.022:0);
+      key.material.color.setScalar(down?.58:1);
+    }
+    if(game.steer)game.steer(x,y,releasing);
+    else if(!releasing&&(x||y))game.direction(x?(x<0?'left':'right'):(y<0?'down':'up'));
+  }
   function releaseStick(){
-    const stick=machine?.userData.controls.stick;
-    if(stick)stick.rotation.set(0,0,0);
-    if(machine?.userData.claw)game.direction(null);
     heldArrows.clear();
-    game?.steer?.(0,0);
     stickTouch=null;
+    if(!machine)return;
+    if(machine.userData.claw)steerClaw(0);
+    else steerPad(0,0,true);
+  }
+  function railInput(dx){
+    return Math.abs(dx)>=.28?Math.sign(dx):0;
   }
   function steer(e){
     if(!stickTouch||e.pointerId!==stickTouch.id||!ready())return;
-    const {x,y,r}=stickTouch,dx=e.clientX-x,dy=e.clientY-y;
-    const mag=Math.hypot(dx,dy),gain=.49/Math.max(r,mag);
-    machine.userData.controls.stick.rotation.set(dy*gain,0,-dx*gain);
-    if(game.steer){
-      // Eight sectors with a neutral center. Mac keeps four-way turns.
-      const sector=mag<r*.35?null:Math.round(Math.atan2(-dy,dx)*4/Math.PI);
-      if(stickTouch.dir===sector)return;
-      stickTouch.dir=sector;
-      if(sector===null)game.steer(0,0);
-      else game.steer(Math.round(Math.cos(sector*Math.PI/4)),Math.round(Math.sin(sector*Math.PI/4)));
-      return;
+    const {x,y,rx,ry}=stickTouch,dx=(e.clientX-x)/rx,dy=(y-e.clientY)/ry;
+    if(machine.userData.claw){
+      // The trolley rides a single rail. Vertical drift can't cancel a drag.
+      stickTouch.dir=railInput(dx);
+      steerClaw(stickTouch.dir);return;
     }
-    const dir=mag<r*.35?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
-    if(stickTouch.dir===dir)return;
-    stickTouch.dir=dir;
-    if(dir||machine.userData.claw)game.direction(dir);
+    const steps=machine.userData.screen.index===1?8:4;
+    const sector=Math.hypot(dx,dy)<.39?null:Math.round(Math.atan2(dy,dx)*steps/(2*Math.PI));
+    if(stickTouch.dir===sector)return;
+    stickTouch.dir=sector;
+    if(sector===null)steerPad(0,0);
+    else{
+      const a=sector*2*Math.PI/steps;
+      steerPad(Math.round(Math.cos(a)),Math.round(Math.sin(a)));
+    }
   }
-  // Project the moving machine's own hardware in CSS pixels. A finger
-  // can steer continuously while another operates an action button.
+  // Project the actual hardware into the play window. Match the pad's
+  // foreshortened axes separately and keep the second finger free to jump.
   ui.addEventListener('pointerdown',e=>{
     e.stopPropagation();
-    if(!ready()||e.target.closest('button'))return;
-    if(!touch){game.tap();return}
+    if(!ready()||e.target.closest('button')||e.button>0)return;
+    const {screen,claw,controls:{stick,pad,buttons}}=machine.userData;
     e.preventDefault();
-    const {stick,buttons}=machine.userData.controls;
     const rect=ui.getBoundingClientRect();
-    function point(mesh,dy){
-      const p=mesh.localToWorld(projectedControl.set(0,dy,0)).project(cam);
+    function point(mesh,dy=0,dx=0,dz=0){
+      const p=mesh.localToWorld(projectedControl.set(dx,dy,dz)).project(cam);
       return {x:rect.left+rect.width*(1+p.x)/2,y:rect.top+rect.height*(1-p.y)/2};
     }
     const hit=p=>Math.hypot(e.clientX-p.x,e.clientY-p.y);
-    // The stick is directly under the glass on a short landscape phone.
-    // Never let an enlarged hit area spill onto the maze.
-    const screen=machine.userData.screen;
-    if(stick&&screen&&e.clientY<point(screen.mesh,-screen.mesh.geometry.parameters.height/2).y)return;
-    if(machine.userData.claw&&e.clientY<point(stick,.19).y)return;
-    const centers=buttons.map(b=>point(b,0));
-    const gap=stick?Math.abs(centers[1].x-centers[0].x):rect.height*.085;
-    const range=Math.max(24,gap*.7);
-    if(stick&&!stickTouch){
-      const base=point(stick,.091),r=clamp(gap*.72,22,58);
-      if(hit(base)<Math.max(37,gap*.92)){
-        stickTouch={id:e.pointerId,...base,dir:null,r};
+    if(pad&&e.clientY<point(screen.mesh,-screen.mesh.geometry.parameters.height/2).y){
+      if(!touch)game.tap();
+      return;
+    }
+    if(claw&&e.clientY<point(stick,.19).y)return;
+    if((pad||stick)&&!stickTouch){
+      const base=pad?point(pad,.06):point(stick,.091);
+      const rx=pad?point(pad,.06,.11).x-base.x:point(stick,.091,.1).x-base.x;
+      const ry=pad?(point(pad,.06,0,.092).y-point(pad,.06,0,-.092).y)/2:rx;
+      const inRange=pad?Math.abs(e.clientX-base.x)<=Math.max(41,rx*1.72)&&
+        Math.abs(e.clientY-base.y)<=Math.max(32,ry*2.1):hit(base)<Math.max(34,rx*1.6);
+      if(inRange){
+        stickTouch={id:e.pointerId,...base,dir:null,rx:Math.max(10,rx),ry:Math.max(7,ry)};
         ui.setPointerCapture?.(e.pointerId);
         steer(e);return;
       }
     }
-    const nearest=centers.map(hit),d=Math.min(...nearest);
-    if(d<=range)press(buttons[nearest.indexOf(d)]);
+    const button=buttons[0];
+    if(button){
+      const p=point(button),range=Math.max(26,point(button,0,.146).x-p.x);
+      if(hit(p)<=range){press(button);return}
+    }
+    if(!touch&&screen&&!pad)press(button);
   });
   ui.addEventListener('pointermove',steer);
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
-    ui.addEventListener(type,e=>{if(stickTouch&&stickTouch.id===e.pointerId)releaseStick()});
+    ui.addEventListener(type,e=>{
+      if(!stickTouch||stickTouch.id!==e.pointerId)return;
+      if(type==='pointerup'&&game.nudge&&!stickTouch.moved){
+        // A coalesced drag may report the new coordinate only on pointerup.
+        game.nudge(railInput((e.clientX-stickTouch.x)/stickTouch.rx)||stickTouch.dir);
+      }
+      releaseStick();
+    });
   }
   addEventListener('blur',()=>{releaseStick();releaseButton()});
-  const arrows={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  const arrows=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
   function steerKeys(releasing=false){
-    game.steer(heldArrows.has('ArrowRight')-heldArrows.has('ArrowLeft'),
-      heldArrows.has('ArrowUp')-heldArrows.has('ArrowDown'),releasing);
+    const x=heldArrows.has('ArrowRight')-heldArrows.has('ArrowLeft');
+    if(machine.userData.claw)steerClaw(x);
+    else if(machine.userData.screen.index===1){
+      steerPad(x,heldArrows.has('ArrowUp')-heldArrows.has('ArrowDown'),releasing);
+    }else{
+      // Queue the newest turn even when the previous key is still down.
+      const last=Array.from(heldArrows).pop();
+      steerPad((last==='ArrowRight')-(last==='ArrowLeft'),(last==='ArrowUp')-(last==='ArrowDown'),releasing);
+    }
   }
   addEventListener('keydown',e=>{
     if(!machine||e.key==='Tab')return;
@@ -266,14 +304,12 @@ globalThis.arcadePlay=(()=>{
     if(e.key==='Escape')leaveMachine();
     if(!ready()||e.repeat)return;
     if(action)press(machine.userData.controls.buttons[0]);
-    else if(arrows[e.key]){
-      if(game.steer){heldArrows.add(e.key);steerKeys()}
-      else game.direction?.(arrows[e.key]);
+    else if(arrows.has(e.key)&&!stickTouch){
+      heldArrows.add(e.key);steerKeys();
     }
   },true);
   addEventListener('keyup',e=>{
     if(heldArrows.delete(e.key)&&ready()&&!stickTouch)steerKeys(true);
-    if(machine?.userData.claw&&arrows[e.key]&&!stickTouch)game.direction(null);
   },true);
   const control=new THREE.Vector3(),projected=new THREE.Vector3();
   function cue(machines){
