@@ -351,12 +351,18 @@ for(const label of ['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','
  api.fitCastPass670(interim)
  for(const source of [saved,interim]){
   const before=structuredClone(source.cast)
-  assert.equal(fitCastPass(source),26)
+  assert.equal(fitCastPass(source),26+8) // include Aviator's eight hat splits
   for(const name of birds)for(const [dir,key] of rigViewKeys.entries()){
    const ls=source.cast[name][key]
    assert.deepEqual(ls,S.cast[name][key])
    if(dir!==3&&dir!==5){
-    assert.deepEqual(ls,before[name][key])
+    if(name==='Aviator · Ink'){
+     const rest=api.drawOrder(poseLayers(ls,'Rest'),'Rest').map(l=>l.id)
+     assert(rest.includes('flap_left')&&rest.includes('flap_right'))
+     assert.equal(rest.indexOf('flap_right')<rest.indexOf('head'),[1,2,6].includes(dir))
+     const others=layers=>layers.filter(l=>!['hat','flap_left','flap_right'].includes(l.id))
+     assert.deepEqual(others(ls),others(before[name][key]))
+    }else assert.deepEqual(ls,before[name][key])
     continue
    }
    const side=dir===3?1:-1
@@ -1097,6 +1103,29 @@ function checkAccessories(part,act,m,by,label){
  }
 }
 
+// Check the actual tail crop as well as its pivot. A correct anchor with
+// a reflected drawing can still point toward the nose in a rear quarter.
+function mouseTail(ls,m,dir,label){
+ const tail=ls.find(l=>l.id==='tail'),body=ls.find(l=>l.id==='body')
+ assert(tail&&tail.parent===body.id&&!tail.hide,label+' independent tail')
+ const hip=m.get(body).translate(body.x,body.y)
+ const root=hip.inverse().multiply(m.get(tail).translate(tail.x,tail.y))
+ const center=root.translate((.5-tail.px)*tail.w,(.5-tail.py)*tail.h)
+ const sign=dir>4?-1:1,v=Math.min(dir,8-dir)
+ close(root.e,sign*[-5,-14,-19,-12,0][v],label+' hip projection')
+ close(root.f,(label.startsWith('Ghost Mouse')?-20:-8)+[0,0,0,-2,-3][v],label+' tail height')
+ if(v!==0&&v!==4)assert(sign*center.e<-25,label+' trailing side')
+ assert.equal(root.a*root.d-root.b*root.c<0,v===3,label+' tail reflection')
+}
+for(const name of names.filter(n=>n.endsWith(' Mouse · Ink'))){
+ for(const [dir,k] of rigViewKeys.entries()){
+  const ls=poseLayers(S.cast[name][k],'Rest'),cfg={part:name,dir,act:'Rest'}
+  const t=ls.find(l=>l.id==='tail'),q={...t,x:t.x+3,r:23}
+  const edited=ls.map(l=>l===t?q:l),m=api.frame(edited,cfg,null,S).get(q)
+  close(m.translate(q.x,q.y).e,q.x,name+' retained custom tail pivot')
+  close(m.a,Math.cos(23*Math.PI/180),name+' retained custom tail angle')
+ }
+}
 let clips=0,frames=0,paths=0,plants=0,birdPlants=0
 for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
  const raw=S.cast[part][key],mouse=part.endsWith(' Mouse · Ink'),bird=raw.some(l=>l.kind==='wing')
@@ -1112,6 +1141,7 @@ for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
    const m=api.frame(ls,config,t,S)
    assert.equal(m.size,ls.length,label+' missing transform')
    if(t==null)rest=m
+   if(mouse)mouseTail(ls,m,dir,label)
    if(t!=null&&!['Rest','Float'].includes(act))checkAccessories(part,act,m,by,label)
    if(t===0)start=m
    if(m.sequence){
@@ -1198,6 +1228,7 @@ for(const part of names){
   for(const progress of [0,.35,1]){
    const frame=api.joinActions(from,to,progress,S),m=frame.mats
    assert(m.size===to.ls.length&&to.ls.every(l=>m.has(l)),label+' missing target joint')
+   if(part.endsWith(' Mouse · Ink'))mouseTail(frame.ls,m,dir,label)
    checkAccessories(part,b,m,new Map(frame.ls.map(l=>[l.id,l])),label)
    const ink=progress===0?from:to
    assert.equal(m.paths.size,ink.mats.paths.size,label+' missing ink')

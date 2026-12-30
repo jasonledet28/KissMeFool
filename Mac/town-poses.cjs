@@ -187,7 +187,7 @@ function town(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,rig,defaults}){
  }
  if(isMouse(id)){
   const resident=id==='ballmouse'?undefined:Number(id.slice(1))
-  const pose=rig({...defaults,who:3,resident,dir,act:'Rest'},0,false,true)
+  const pose=rig({...defaults,who:3,resident,dir,act:'Rest',tailSource:true},0,false,true)
   const sheet=resident===62
   // Ghost Mouse wears a continuous sheet. Keep the body pivot for the walk cycle.
   const drape=P('M-31 -2C-32 -47 33 -46 31 0Q30 32 35 72L23 65L14 77L4 68L-6 78L-17 68L-30 75Q-25 53 -30 24Z',4,W)+P('M-20 55l-1 8M18 59l-2 -13',1.8)

@@ -692,3 +692,46 @@ Each entry uses the named Cast Review sheet in `Mac/Cast/<id>.png` and the 2.18.
 Across 106 saved rigs, Rig Review matched Parts on 6,784 poses and 47,618 moving frames. Compared 5,952 selectable clips against 2.18.675 using 60,029 samples. Stand used one drawing, each liked animation used its full cycle and each other animation used five phases. Changes affected 961 clips across the 46 rigs above. All 1,279 Likes matched, including the approved birds and the Graffiti Kid revision. No votes, notes or approvals were assigned during verification.
 
 The running 2.18.677 Mac window loaded 1,296 review records. Checked Astronaut’s raised Talk hand in ¾ L and all eight Wave views at frame 31 of 48. Restored Solo, Talk, ¾ L and resumed playback. The saved cast and private drawing data matched the original snapshot.
+
+
+## 2.18.678 · Mouse tails and transitions
+
+F920 revises Artist Mouse’s first Stand turn and both rear quarters. F733 keeps one tail design and F722 retains Ghost Mouse’s tail under the sheet. The named references below are the corresponding Cast Review sheets in `Mac/Cast`. Each mouse uses its own saved layers from 2.18.677.
+
+| Mouse | Sheet | Checks 1–8 | 9 and 10 · eight turns and motion | 11 and 12 · interaction and play |
+| --- | --- | --- | --- | --- |
+| Basketball | ballmouse.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Overalls | r33.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Flower | r34.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Bookworm | r35.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Hoodie | r36.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| King | r37.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Chef | r38.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Musician | r39.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Explorer | r40.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Athlete | r41.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| DJ | r42.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Student | r43.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Teacher | r44.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Doctor | r45.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Nurse | r46.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Officer | r47.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Firefighter | r48.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Builder | r49.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Shopkeeper | r50.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Barista | r51.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Librarian | r52.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Artist | r53.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Skater | r54.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Scientist | r55.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Gardener | r56.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Mail Carrier | r57.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Band Leader | r58.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Pastry Chef | r59.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Ranger | r60.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Space | r61.png | Pass · unchanged non-tail transforms | Fixed and retested · both quarters, side, rear, wrap | Talk and Wave sampled · individual street encounter untested |
+| Ghost | r62.png | Pass · unchanged non-tail transforms · sleeves and hand checks N/A | Fixed and retested · both quarters, side, rear, wrap and Float | Talk and Wave sampled · individual street encounter untested |
+
+The projected attachment follows the hips and shortens toward Front and Back. Rear quarter art flips once at the root. The drawing keeps this reflection during interrupted action changes. Front and rear curls clear more of the hand and leg. Ghost Mouse uses a consistent height under the sheet. The stock skeleton uses the same turn pattern for scripted rope and rider poses. The crop generator keeps its neutral source so existing layer keys remain stable.
+
+Across 1,744 saved combinations, 55,504 sampled frames showed no wrong-side tail, down from 13,876. Compared the saved rig data, unrelated joint matrices and manually offset tail poses against the prior build. All three comparisons matched. Checked 6,240 action transitions, including 1,560 rear-quarter samples. Independent enlarged views included Artist Mouse, Basketball Mouse, Teacher Mouse and Ghost Mouse. Individual walk-ups, conversations and camera distances remain untested in the street.

@@ -1,23 +1,19 @@
 {
-  "build": "2.18.657",
-  "date": "2026-12-29T20:53:57-05:00",
-  "finding": "In 3,928 action and view combinations, new accessories followed their original artwork. The review caught a rear Wave change for Curator and a headphone cord stacking change for Dee.",
-  "next": "Check Bea’s satchel against her raised fingers in Idle after adjusting the bag and strap separately.",
+  "build": "2.18.677",
+  "date": "2026-12-30T09:17:45-05:00",
+  "finding": "All 31 saved mouse rigs now trail the tail on the correct side in 55,504 sampled frames. The review also caught rear curls briefly flipping during action changes.",
+  "next": "Check the tail through interrupted gestures and both rear turns at phone size in Playtest.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
-    "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
-    "Laces/docs/CHARACTER_PARTS.md": "8020ad3eb40ae9e2dda1116b13b70d46b3f8db06c81375975a3507d46833077c",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "ef57708f72149eee75b90b24e34df604b45aebb8437b8b435d2303886e1c4393"
+    "Laces/docs/ANIMATION_REVIEW.md": "db474df5497405619316af2de0e9301e099fe25b823e36c0daad33ef16dca034",
+    "FEEDBACK_LOG.md": "7bfd468c62b3cd337cbb4ae19a86df921bf94a5c3ce238c5cf23f521fe13eda1",
+    "QA_CHECKLIST.md": "708effc18077417d7ebc11ca530558ddb1695bb25c7a1cb1973c1e94e2cca49c"
   },
   "watch": {
     "Laces/Animation-Lab.html": "0f07404499c02d4a15b77709fcb07c56ac4bc0a311259ef2af2facc546d54fb9",
-    "Laces/Character Parts.html": "c70b2071b190aa1681c714300293a3bef974c865fa4c0078ae394c7caf25e1d5",
-    "Laces/Mac/live-motion.js": "09d85138801d0d58501caaa7b5de7a01b32bfc308203b2ebd782ac63e5ee0a51",
-    "Laces/Mac/rig-review.js": "9e5fb9929598dd6c5de76ccb3d5f6e7a692454bf128899917465ee64fb908ee8",
-    "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
+    "Laces/Character Parts.html": "dd1a05b35f1097e9aee97ffa33383df9ecce4ed23d3181be6416f41a3a27c053",
+    "Laces/Mac/live-motion.js": "e8e56ce645480a7fa188daabee180b6b7e0cfccff053e110ea532de3715886b1",
+    "Laces/Mac/rig-review.js": "e8f5b2607baf3bcc617c6b0151a3a259523f191406377744de28861fe4667253",
+    "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1"
   }
 }

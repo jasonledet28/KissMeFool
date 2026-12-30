@@ -2079,6 +2079,7 @@ function originalFace(c,base,mats){
 }
 function matrixList(time,motion={},view=layers(),project){
  const mats=poseMatrices(time,motion,view,project)
+ if(time==null&&motion.part?.endsWith(' Mouse · Ink'))fitMouseTail(mats,motion,view,project)
  // Re-aim Astronaut’s far sleeve in the two Stand turns. Keep the artist’s
  // Wave rotations and any independently fitted shoulder or elbow.
  if(time==null&&motion.act==='Rest'&&motion.part==='Astronaut · Ink'&&[1,7].includes(motion.dir)){
@@ -2100,6 +2101,28 @@ function matrixList(time,motion={},view=layers(),project){
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
+}
+// F920. Project the base around the hips as the mouse turns. The two rear
+// quarters were drawn curling toward the nose. Mirror only their tail art
+// about its own pivot. Keep the depth order authored for front and back.
+function fitMouseTail(mats,{part,dir,act},view,project){
+ const source=templates[part]?.[rigViewKeys[dir]]
+ const l=view.find(a=>a.id==='tail'),body=view.find(a=>a.id==='body')
+ if(!source||!body||!l||l.hide||l.parent!=='body'||(l.amp??1)!==1)return
+ const v=Math.min(dir,8-dir),side=dir>4?-1:1,ghost=part==='Ghost Mouse · Ink'
+ const angle=act==='Run'?18:act==='Walk'?7:act==='Wave'?(ghost?13:v===1||v>=3?26:10):
+  act==='Hop'||act==='Float'?9:act==='Talk'&&(v===1||v>=3)?25:0
+ const seed=side*(v>=3?1:-1)*angle
+ // Custom tails, action edits and changed attachments keep their own pivots.
+ const original=stockRegistration(source,project)
+ if(!original({...l,r:l.r-seed})||!original({...body,r:0}))return
+ const x=[-5,-14,-19,-12,0][v]*side,y=(ghost?-20:-8)+[0,0,0,-2,-3][v]
+ const width=[.90,.98,1,.94,ghost?.89:.82][v],height=[.86,.98,1,.94,.76][v]
+ const pitch=[ghost?45:61,48,29,45,ghost?55:67][v]-(act==='Run'?5:act==='Walk'?2:0)
+ const facing=v===4?1:-side
+ mats.set(l,mats.get(body).translate(body.x+x,body.y+y)
+  .scale(v===3?-width:width,height).rotate(side*(v>=3?1:-1)*pitch).translate(-l.x,-l.y))
+ mats.mouseTail={layer:l,facing}
 }
 // A closed grip and a greeting can share the same arm. Follow the
 // speaking crop's own pivot, not whichever arm is nearest the camera.
@@ -2499,8 +2522,8 @@ function mouseMotion(view,time,act,motion,project){
  const v=min(dir,8-dir),side=dir>4?-1:1,f=[0,.71,1,.71,0][v]*side,d=[1,.71,0,-.71,-1][v]
  const source=templates[name]?.[rigViewKeys[dir]],ghost=!by.has('head')
  const style=mousePhrasing[name]
+ const trained=!!style||name==='Basketball Mouse · Ink',backSign=side*(v>=3?1:-1)
  const [weight,step,salute,delay,nodSize,height]=style||[null,1,1,0,1,1]
- const trained=!!style||name==='Basketball Mouse · Ink'
  const lively=/Athlete|Basketball|Skater|Mail Carrier/.test(name),music=/Musician|Band Leader|DJ|Artist/.test(name)
  const measured=/Teacher|Bookworm|Scientist|Librarian|Doctor/.test(name),light=/Space/.test(name)||ghost
  const spring=weight??(lively?1.15:music?1.09:measured?.83:light?.88:1)
@@ -2525,6 +2548,7 @@ function mouseMotion(view,time,act,motion,project){
  const lean=gait?f*((run?6:2.3)+1.1*beat)+side*d*breath:side*(talk?1.5*nod:music?2*breath:.8*breath)+side*(greet*2+jump*3-land*2)
  const turn=(x,y,r)=>new DOMMatrix().translate(x,y).rotate(r).translate(-x,-y)
  const joint=l=>rest.get(l).translate(l.x,l.y),center=joint(body),out=new Map()
+ out.mouseTail=rest.mouseTail
  out.paths=new Map()
  const move=new DOMMatrix().translate(sway*amp(body),(bounce*press*spring-air)*amp(body))
   .multiply(turn(center.e,center.f,lean*tilt*amp(body)))
@@ -2540,12 +2564,6 @@ function mouseMotion(view,time,act,motion,project){
   const l=by.get(id)
   return l&&unedited({...l,r:l.r-offset})
  }
- const backSign=side*(v>=3?1:-1)
- // Follow the authored curl from the tail root. A replacement, changed
- // pivot or edited action angle keeps the artist's original swing.
- const seeded=gait?(run?18:7):wave?(ghost?13:v===1||v>=3?26:10):
-  hop||float?9:talk&&(v===1||v>=3)?25:0
- const curl=trained&&v!==2&&(gait||style&&!ghost)&&fitted('tail',backSign*seeded)
  // Leave private poses and replacement hands on their authored arcs.
  const armFit=(suffix,upper,lower=0,wrist=0)=>['arm','forearm','hand'].every((kind,i)=>{
   const id=kind+'_'+suffix,l=by.get(id)
@@ -2599,17 +2617,14 @@ function mouseMotion(view,time,act,motion,project){
   let m=parent?follow(parent).multiply(rest.get(parent).inverse()).multiply(base):base
   let r=0
   if(l.kind==='head')r=side*tilt*spring*(gait?1.85*beat*nodSize:talk?3*nod:music?3*beat*nodSize:2*sin(p-.5)*nodSize+greet*1.5-jump*3)
-  if(l.kind==='tail')r=side*(v>=3?-1:1)*(gait?7*sin(2*p-1.2):ghost&&wave?13*hello:5*sin(p-.7)+jump*7+3*nod)
-  if(style&&ghost&&l.kind==='tail'&&float&&fitted('tail',backSign*9))r+=side*6*sin(2*p-1.1)
-  // Let the tail curl under the pumping fists, clear of their black ink.
-  if(curl&&l.kind==='tail'){
-   if(style){
-    // Lift the curl just clear of the returning foot. The sheet hangs
-    // lower than a shirt, so attach the root inside its hem during a stride.
-    const pitch=run?(v===3?28:35):gait?47:hop?51-15*jump:wave?49-4*greet:50
-    if(ghost&&gait)m=new DOMMatrix().translate(0,-12*amp(l)).multiply(m)
-    r=backSign*(pitch-seeded+4.5*sin((gait?2:1)*p-.9-5*delay))
-   }else r+=backSign*(run?31:39)
+  if(l.kind==='tail'){
+   // Lag the stride and follow the landing. The sheet ghost waves with
+   // the curl itself, and the short rear view swings over the same root.
+   if(rest.mouseTail?.layer===l){
+    const swing=gait?7*sin(2*p-1.2-5*delay):ghost&&wave?15*hello+9*greet:
+      float?7*sin(2*p-1.1):5*sin(p-.9-5*delay)+jump*10-4*land+3*nod+4*greet
+    r=-rest.mouseTail.facing*swing*(v===4?.68:1)
+   }else r=side*(v>=3?-1:1)*(gait?7*sin(2*p-1.2):ghost&&wave?13*hello:5*sin(p-.7)+jump*7+3*nod)
   }
   if(['arm','forearm','hand'].includes(l.kind)){
    const upper=l.kind==='arm',wrist=l.kind==='hand',left=l.id.endsWith('_left'),outward=(left?-1:1)*side
@@ -3455,6 +3470,7 @@ function joinCastActions(from,to,progress,project){
  const prev=new Map(from.ls.map(l=>[l.id,l])),next=new Map(to.ls.map(l=>[l.id,l]))
  const out=new Map()
  out.paths=new Map()
+ out.mouseTail=to.mats.mouseTail
  out.shirtSeam=to.mats.shirtSeam
  out.profileCuffs=to.mats.profileCuffs
  // The fitted right-profile Wave sleeve is drawn for the lowered arm.
@@ -3522,6 +3538,16 @@ function joinCastActions(from,to,progress,project){
    a=from.mats.get(before).translate(before.x,before.y).inverse().multiply(a)
    b=to.mats.get(parent).translate(parent.x,parent.y).inverse().multiply(b)
    base=attach(parent).translate(parent.x,parent.y)
+  }
+  // Keep both columns of the projected tail in hip space. Decomposing
+  // into unsigned scales would unmirror the curl during every handoff.
+  if(l===to.mats.mouseTail?.layer||old===from.mats.mouseTail?.layer){
+   const basis=new DOMMatrix()
+   const swapped=(a.a*a.d-a.b*a.c)*(b.a*b.d-b.b*b.c)<0
+   for(const key of ['a','b','c','d','e','f'])basis[key]=swapped?b[key]:mix(a[key],b[key])
+   const m=base.multiply(basis).translate(-l.x,-l.y)
+   out.set(l,m)
+   return m
   }
   // A fitted shin may have a non-orthogonal basis. Keep both columns
   // intact when entering a blend, including on custom leg drawings.

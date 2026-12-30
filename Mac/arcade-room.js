@@ -85,15 +85,32 @@
   const d=entries.get(key)?.()
   return d?{x:d.x+d.nx*2.6*d.k,z:d.z+d.nz*2.6*d.k,yaw:d.yaw}:null
  }
- function controls(box,disk,add,y,z){
+ // Keep the stationary trim batched. Only the stick and plungers move.
+ function machineButton(parent,x,y,z,c,r){
+  const button=roomPart(parent,'Arcade button',x,y,z,(box,disk,add)=>{
+   const cap=(radius,h,dy,col)=>add(new T.CylinderGeometry(radius,radius,h,20).translate(0,dy,0),col)
+   cap(r,.033,0,c);cap(r*.82,.009,.018,c)
+   cap(r*.23,.006,.024,cream)
+  })
+  button.userData.rest=y
+  return button
+ }
+ function controls(parent,box,disk,add,y,z){
   box(0,y,z,.98,.13,.33,ink)
   box(0,y+.052,z,.94,.045,.31,'#667183')
-  const button=(x,r,h,col)=>add(new T.CylinderGeometry(r,r,h,12).translate(x,y+.085+h*.5,z),col)
-  button(-.27,.088,.018,ink);button(-.27,.022,.082,cream)
-  add(new T.SphereGeometry(.066,12,8).translate(-.27,y+.165,z),red)
-  for(const [x,c] of [[.08,gold],[.23,red],[.38,mint]]){
-   button(x,.069,.026,ink);button(x,.049,.045,c)
-  }
+  const socket=(x,r)=>add(new T.CylinderGeometry(r,r,.024,20).translate(x,y+.083,z),ink)
+  socket(-.27,.107)
+  const stick=roomPart(parent,'Joystick',-.27,y+.092,z,(box,disk,add)=>{
+   add(new T.CylinderGeometry(.022,.027,.105,12).translate(0,.042,0),cream)
+   add(new T.SphereGeometry(.073,16,10).translate(0,.091,0),red)
+   add(new T.SphereGeometry(.019,10,6).translate(-.029,.135,.046),cream)
+  })
+  const buttons=[gold,red,mint].map((col,i)=>{
+   const x=.03+i*.178
+   socket(x,.08)
+   return machineButton(parent,x,y+.106,z,col,.064)
+  })
+  parent.userData.controls={stick,buttons}
   box(0,.39,z-.115,.34,.27,.045,ink)
   for(const x of [-.076,.076]){
    box(x,.40,z-.088,.109,.169,.018,'#bc7351')
@@ -130,7 +147,7 @@
    }
    box(0,.16,.37,.91,.09,.022,ink)
    for(let j=-3;j<=3;j++)box(j*.069,1.712,.458,.031,.042,.015,'#65717a')
-   controls(box,disk,add,.867,.475)
+   controls(parent,box,disk,add,.867,.475)
   })
   face(parent,1.03,.265,label(title,color,game.icon),0,1.884,.46)
   screen.mesh=face(parent,.865,.625,screen.map,0,1.336,.218,-.152)
@@ -147,27 +164,68 @@
     box(x,1.4,.61,.055,1.46,.02,gold)
    }
    box(0,2.024,0,1.48,.052,.09,cream)
-   controls(box,disk,add,.713,.804)
+   controls(parent,box,disk,add,.713,.804)
    box(-.52,.29,.65,.42,.245,.05,ink)
    box(-.52,.329,.677,.369,.106,.015,'#7f4242')
   })
+  // A screen-printed night sky behind the glass and four different
+  // collectible plushes in the top row. All faces move with the prize.
+  face(parent,1.42,1.26,ROOMKIT.tex(4,3.5,({g,W,H})=>{
+   rect(g,0,0,W,H,navy)
+   for(let i=0;i<48;i++){
+    const x=(i*163+29)%W,y=(i*i*51+71*i+8)%H
+    if(i%4===0)star(g,x,y,8+i%9,i%3?gold:mint)
+    else dot(g,x,y,2,'#84a3b3')
+   }
+   for(let j=0;j<7;j++)dot(g,j*76,H-77-(j%2)*20,64,'#496082')
+  }),0,1.39,-.51)
   const toys=[]
   for(let i=0;i<13;i++){
     const x=i<5?(i-2)*.274:i<9?(i-6.5)*.31:(i-10.5)*.30
     const y=i<9?.853:1.078,z=i<5?.345:i<9?-.29:.018
     const plush=roomPart(parent,'Prize '+i,x,y,z,(box,disk,add)=>{
-    const x=0,y=0,z=0
-    const c=[mint,cream,gold,blue,'#ee948d'][i%5]
-    for(const dx of [-.086,.086]){
-     disk(x+dx,y+.1,z,.055,.077,ink);disk(x+dx,y+.1,z+.018,.041,.07,c)
-    }
-    add(new T.SphereGeometry(.145,12,9).translate(x,y,z),c)
-    for(const dx of [-.049,.049])disk(x+dx,y+.012,z+.134,.015,.018,ink)
-    disk(x,y-.033,z+.142,.023,.013,ink)
+     const c=[mint,cream,gold,blue,'#ee948d'][i%5],cat=i===9,bunny=i===10,panda=i===11
+     for(const s of [-1,1]){
+      if(cat){
+       add(new T.ConeGeometry(.068,.139,8).rotateZ(-s*.36).translate(.087*s,.116,0),ink)
+       add(new T.ConeGeometry(.05,.104,8).rotateZ(-s*.36).translate(.085*s,.119,.026),c)
+      }else if(bunny){
+       for(const [w,h,d,shade] of [[.042,.103,0,ink],[.033,.094,.013,c],[.016,.066,.034,'#f7a685']])
+        add(new T.SphereGeometry(1,10,8).scale(w,h,.027).rotateZ(-s*.19).translate(s*.064,.155,d),shade)
+      }else{
+       disk(.086*s,.104,0,.057,.077,ink);disk(.086*s,.104,.018,.041,.07,panda?navy:c)
+      }
+     }
+     add(new T.SphereGeometry(.142,16,10),c)
+     for(const s of [-1,1]){
+      if(panda)disk(.052*s,.018,.128,.038,.014,navy)
+      disk(.049*s,.016,.136,.016,.018,ink)
+      disk(.049*s-.004,.021,.147,.005,.007,cream)
+      disk(.077*s,-.019,.118,.015,.018,'#ee7a63')
+      if(i>=9)disk(.071*s,-.108,.077,.033,.055,c)
+     }
+     disk(0,-.028,.139,.035,.012,i===11?'#eac691':cream)
+     disk(0,-.019,.149,.014,.01,ink)
+     box(0,-.036,.15,.008,.024,.008,ink)
+     if(i===12)for(const s of [-1,1])box(s*.041,-.106,.118,.074,.044,.025,red,s*.2)
     })
     if(i>=9)toys.push({plush,x,y,z})
   }
-  face(parent,1.54,.387,label('PRIZE CLAW',red),0,2.267,.646)
+  const title=label('PRIZE CLAW',red),score=ROOMKIT.tex(5,1.25,()=>{})
+  const marquee=face(parent,1.54,.387,title,0,2.267,.646)
+  function sign(text,won,tries,best){
+   marquee.material.map=text?score:title
+   if(!text)return
+   const g=score.image.getContext('2d')
+   rect(g,0,0,550,138,ink);rect(g,7,7,536,124,red);rect(g,14,14,522,110,navy)
+   for(let i=0;i<4;i++){
+    const x=[52,100,450,498][i]
+    dot(g,x,52,22,ink);star(g,x,52,19,i<won?gold:'#657586')
+   }
+   type(g,text,275,52,50,286,cream)
+   type(g,tries?'DROPS  '+tries+(best?'    BEST  '+best:'    GOAL  4'):'LINE UP THE ARROW',275,100,30,451,mint)
+   score.needsUpdate=true
+  }
   const glass=face(parent,1.378,1.292,ROOMKIT.tex(2,2,({g})=>{
    g.strokeStyle='#fff8dca6';g.lineWidth=5
    for(const [x,y,d] of [[16,64,43],[34,62,25],[175,171,29]]){
@@ -180,15 +238,22 @@
   })
   const cable=roomPart(parent,'Cable',0,0,0,box=>box(0,.5,0,.023,1,.023,cream))
   const hook=roomPart(parent,'Claw',0,0,0,(box,disk)=>{
-   for(const s of [-1,1]){
-    box(.093*s,-.079,0,.045,.23,.052,cream,s*.88)
-    box(.152*s,-.204,0,.039,.132,.052,cream,-s*.35)
-    box(.108*s,-.263,0,.036,.097,.052,cream,-s*1.16)
-   }
    disk(0,0,0,.081,.087,ink);disk(0,0,.046,.052,.025,gold)
   })
+  const jaws=[-1,1].map(s=>roomPart(hook,'Pincer',s*.025,0,.153,(box,disk)=>{
+   for(const [offset,w,c] of [[0,.055,ink],[.016,.029,cream]]){
+    box(.081*s,-.069,offset,w,.219,.022,c,s*.88)
+    box(.149*s,-.196,offset,w,.145,.022,c,-s*.29)
+    box(.099*s,-.278,offset,w,.105,.022,c,-s*1.12)
+   }
+   disk(0,0,0,.052,.07,ink);disk(0,0,.039,.032,.016,gold)
+  }))
+  const guide=face(parent,.151,.142,ROOMKIT.tex(1,1,({g})=>{
+   line(g,[[16,17],[94,17],[55,94],[16,17]],14);g.fillStyle='#ffffff';g.fill()
+  }),0,1.408,.22)
+  guide.material.alphaTest=.5;guide.visible=false
   parent.name='Prize Claw'
-  const rig=parent.userData.claw={carriage,cable,hook,glass,toys,playing:false}
+  const rig=parent.userData.claw={carriage,cable,hook,glass,toys,jaws,guide,sign,playing:false}
   animate.push(t=>{
    if(!parent.visible||rig.playing)return
    const x=.404*Math.sin(t*1.17),y=1.813-.238*Math.pow(Math.sin(t*1.17),8)
@@ -262,7 +327,7 @@
    for(const s of [-1,1]){
     deck(.552*s,.012,.072,.043,1.878,'#d1c1aa')
     for(const z of [-.85,.97])box(.549*s,.697,z,.101,.202,.108,'#858694')
-    add(new T.CylinderGeometry(.058,.058,.058,16).rotateZ(pi/2).translate(.608*s,.904,.787),gold)
+    add(new T.CylinderGeometry(.107,.107,.102,16).translate(.644*s,.997,.812),ink)
    }
    box(0,.805,1.113,1.187,.39,.078,ink)
    box(0,.81,1.156,1.11,.311,.024,c)
@@ -282,6 +347,8 @@
    box(0,1.327,-.681,.45,.089,.028,'#151823')
    for(let j=-2;j<=2;j++)box(.063*j,1.327,-.663,.04,.042,.015,j%2?gold:red)
   })
+  // Playable rail buttons sit just outside the glass on both sides.
+  parent.userData.controls={buttons:[-1,1].map(s=>machineButton(parent,s*.644,1.066,.812,gold,.085))}
   face(parent,1.205,.914,backglass(index,title,c),0,1.856,-.677)
   const canvas=document.createElement('canvas')
   canvas.width=360;canvas.height=600

@@ -60,24 +60,44 @@ globalThis.checkersTable=(()=>{
       ctx.font='900 30px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink
       ctx.fillText('C H E C K E R S',544,1055)
       let n=0
+      const choices=human&&!table.over?legal.filter(m=>m.from===selected):[]
       for(let i=0;i<64;i++){
         const row=i>>3,col=i%8,code=game.board[i],x=64+120*col,y=64+120*row
         ctx.fillStyle=(row+col)%2?'#44756b':'#f8e7c2';ctx.fillRect(x,y,120,120)
-        if(last&&(i===last.from||i===last.to)){ctx.fillStyle='#ffd36355';ctx.fillRect(x,y,120,120)}
+        if(last&&(i===last.from||i===last.to)){
+          ctx.fillStyle='#ffd36373';ctx.fillRect(x,y,120,120)
+          ctx.beginPath();ctx.arc(x+60,y+60,i===last.from?28:55,0,Math.PI*2)
+          ctx.lineWidth=7;ctx.strokeStyle='#ffe2a3';ctx.stroke()
+        }
         if(selected===i){ctx.fillStyle=gold;ctx.fillRect(x,y,120,120)}
         if(code){
-          const m=men[n++];m.visible=true;m.position.copy(local(i));m.userData.square=i
+          const m=men[n++];m.visible=true;m.position.copy(local(i));m.userData.square=i;m.scale.setScalar(1)
           if(m.userData.code!==code){
             if(m.children.length)m.remove(m.children[0])
             m.add(checker(code).clone());m.userData.code=code
           }
           ctx.fillStyle='#20181366';ctx.beginPath();ctx.ellipse(x+61,y+67,51,50,0,0,Math.PI*2);ctx.fill()
-          if(human&&selected<0&&legal.some(a=>a.from===i&&a.capture!=null)){
-            ctx.strokeStyle=gold;ctx.lineWidth=7;ctx.strokeRect(x+4,y+4,112,112)
+          if(human&&!table.over&&selected<0&&legal.some(a=>a.from===i)){
+            if(legal[0].capture!=null){
+              ctx.strokeStyle=gold;ctx.lineWidth=8;ctx.strokeRect(x+5,y+5,110,110)
+            }else{
+              ctx.beginPath();ctx.roundRect(x+37,y+103,46,12,6);ctx.fillStyle=gold;ctx.fill()
+              ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.stroke()
+            }
+          }else if(choices.some(a=>a.capture===i)){
+            ctx.strokeStyle='#ff9478';ctx.lineWidth=8;ctx.strokeRect(x+6,y+6,108,108)
           }
-        }else if(selected>=0&&legal.some(a=>a.from===selected&&a.to===i)){
-          ctx.beginPath();ctx.arc(x+60,y+60,20,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill()
+        }else if(choices.some(a=>a.to===i)){
+          const jumping=choices[0].capture!=null
+          ctx.beginPath();ctx.arc(x+60,y+60,jumping?31:20,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill()
           ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.stroke()
+          if(jumping){
+            const dx=Math.sign(col-selected%8),dy=Math.sign(row-(selected>>3))
+            ctx.beginPath();ctx.moveTo(x+60-12*dx,y+60-12*dy)
+            ctx.lineTo(x+60+12*dx,y+60+12*dy);ctx.lineTo(x+60-9*dx,y+60+12*dy)
+            ctx.moveTo(x+60+12*dx,y+60+12*dy);ctx.lineTo(x+60+12*dx,y+60-9*dy)
+            ctx.lineWidth=8;ctx.stroke()
+          }
         }
       }
       for(;n<men.length;n++)men[n].visible=false
@@ -87,12 +107,14 @@ globalThis.checkersTable=(()=>{
       motion=null;delay=.52;legal=rules.legal(game);selected=game.turn==='r'?game.forced:-1;paint()
     }
     function travel(m){
-      motion={m,t:0,man:men.find(p=>p.visible&&p.userData.square===m.from)}
+      const piece=i=>men.find(p=>p.visible&&p.userData.square===i)
+      motion={m,t:0,man:piece(m.from),taken:m.capture!=null?piece(m.capture):null}
     }
     function tap(x,y){
       if(motion||game.turn!=='r'||table.over||x<64||y<64||x>=1024||y>=1024)return
       const i=Math.floor((x-64)/120)+8*Math.floor((y-64)/120)
-      const move=legal.find(m=>m.from===selected&&m.to===i)
+      // A marked opponent and its landing square are the same jump.
+      const move=legal.find(m=>m.from===selected&&(m.to===i||m.capture===i))
       if(move)return travel(move)
       if(game.forced>=0)return
       selected=selected!==i&&legal.some(m=>m.from===i)?i:-1;paint()
@@ -107,6 +129,7 @@ globalThis.checkersTable=(()=>{
       const t=cpu?clamp((motion.t-.24)/.52,0,1):motion.t
       man.position.lerpVectors(local(m.from),local(m.to),t*t*(3-2*t))
       man.position.y+=(jump?6:1.6)*Math.sin(t*Math.PI)
+      if(jump)motion.taken.scale.setScalar(1-THREE.MathUtils.smoothstep(t,.46,.94))
       if(motion.t===1){last=m;game=rules.apply(game,m);resume()}
     }
     return {tap,frame,resume,restart(){game=rules.initial();last=null;resume()},reply:()=>game.turn==='b'?motion:null}

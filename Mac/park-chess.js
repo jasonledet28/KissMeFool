@@ -73,6 +73,7 @@ globalThis.parkChess=(()=>{
   function paint(){
     const {game,ctx:c,map,men,last}=seat,ink='#29231f',gold='#ffcc43';
     const status=rules.status(game),white=game.turn==='w';
+    const danger=status==='check'||status==='checkmate';
     seat.over=['checkmate','draw','stalemate'].includes(status);
     turn.textContent=status==='checkmate'?(white?'Checkmate!':'You win!'):seat.over?(status==='draw'?'Draw':'Stalemate'):
       (status==='check'?'Check · ':'')+(white?'Your move':'Their move');
@@ -85,16 +86,35 @@ globalThis.parkChess=(()=>{
       c.fillText('ABCDEFGH'[i],124+120*i,1055);
       c.fillText(8-i,32,124+120*i);
     }
+    // Only mark pieces that can actually move, including when in check.
+    const movable=new Set(white&&!seat.over?rules.moves(game).map(m=>m.from):[]);
     let n=0;
     men.forEach(m=>m.visible=false);
     for(let i=0;i<64;i++){
       const p=game.board[i],row=i>>3,col=i%8,x=64+120*col,y=64+120*row;
       c.fillStyle=(row+col)%2?'#477166':'#f7e5bb';c.fillRect(x,y,120,120);
-      if(last&&(i===last.from||i===last.to)){c.fillStyle='#ffcb435c';c.fillRect(x,y,120,120)}
+      if(last&&(i===last.from||i===last.to)){
+        c.fillStyle='#ffcb437a';c.fillRect(x,y,120,120);
+        if(i===last.to){
+          c.lineWidth=8;c.strokeStyle='#634720';c.strokeRect(x+7,y+7,106,106);
+          c.lineWidth=4;c.strokeStyle=gold;c.strokeRect(x+7,y+7,106,106);
+        }else{
+          c.beginPath();c.arc(x+60,y+60,28,0,Math.PI*2);
+          c.lineWidth=7;c.strokeStyle='#634720';c.stroke();
+        }
+      }
       if(i===selected){c.fillStyle=gold;c.fillRect(x,y,120,120)}
+      if(danger&&p===(white?'K':'k')){
+        c.fillStyle='#ee6549';c.fillRect(x,y,120,120);
+        c.strokeStyle=ink;c.lineWidth=6;c.strokeRect(x+6,y+6,108,108);
+      }
       if(p){
         const m=men[n++];m.visible=true;m.material=artwork(p);m.position.copy(local(i));m.userData.square=i;
         c.fillStyle='#281e184a';c.beginPath();c.ellipse(x+62,y+70,44,18,-.04,0,Math.PI*2);c.fill();
+        if(selected<0&&movable.has(i)){
+          c.beginPath();c.roundRect(x+36,y+97,48,12,6);
+          c.fillStyle=gold;c.fill();c.strokeStyle=ink;c.lineWidth=4;c.stroke();
+        }
       }
       if(options.some(o=>o.to===i)){
         c.strokeStyle=ink;c.lineWidth=6;c.fillStyle=gold;
@@ -103,6 +123,7 @@ globalThis.parkChess=(()=>{
         }else{c.beginPath();c.arc(x+60,y+60,18,0,Math.PI*2);c.fill();c.stroke()}
       }
     }
+    seat.movable=movable;
     map.needsUpdate=true;
   }
   function travel(m){
@@ -121,8 +142,8 @@ globalThis.parkChess=(()=>{
       }
     }else if(matches.length)travel(matches[0]);
     else{
-      selected=selected!==i&&/[A-Z]/.test(seat.game.board[i]||'')?i:-1;
-      options=rules.moves(seat.game).filter(m=>m.from===selected);paint();
+      options=i===selected?[]:rules.moves(seat.game).filter(m=>m.from===i);
+      selected=options.length?i:-1;paint();
     }
   }
   ui.addEventListener('pointerdown',e=>{
@@ -139,6 +160,10 @@ globalThis.parkChess=(()=>{
     const square=row*8+col;
     if(!options.some(o=>o.to===square)){
       for(const {object,uv} of ray.intersectObjects(seat.men.filter(m=>m.visible))){
+        // A blocked piece's crown must not swallow a tap on a playable
+        // square behind it. Keep captures available through the sprite too.
+        const at=object.userData.square;
+        if(!seat.movable.has(at)&&!options.some(o=>o.to===at))continue;
         const img=object.material.map.image;
         if(img.getContext('2d').getImageData(uv.x*128,(1-uv.y)*144,1,1).data[3]>90){
           pick(object.userData.square);return;

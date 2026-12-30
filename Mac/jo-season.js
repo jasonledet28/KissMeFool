@@ -105,20 +105,47 @@
    if(chapter===4){INTERIOR.scene.add(mark);mark.position.y=.9}
    mark.visible=!onMark(r)
    if(!r.circle){
-    r.circle=MH.decal((g,w)=>{
-     g.translate(w/2,w/2)
-     for(const [radius,color] of [[.49,'#30241c'],[.47,'#fff5d9'],[.43,'#ffc83d'],[.36,'#ffcd4766']]){
-      g.beginPath();g.arc(0,0,w*radius,0,TAU)
-      if(radius===.36){g.globalCompositeOperation="destination-out";g.fillStyle="#000";g.fill();g.globalCompositeOperation="source-over"}
-      g.fillStyle=color;g.fill()
-     }
-    },2.16,2.16,...r.point)
+    r.circle=MH.decal(()=>{},2.16,2.16,...r.point)
     if(chapter===4)INTERIOR.scene.add(r.circle)
     r.props.push(r.circle)
    }
    r.circle.position.set(r.point[0],playerGround(...r.point)+.065,r.point[1])
+   paintSpot(r)
   }
   function onMark(r){return MH.near(...r.point,1.05)}
+  function paintSpot(r){
+   const ready=r.turn==='you'&&onMark(r),done=chapter===4?r.n:0
+   const state=(r.turn==='cpu'?'cpu':ready?'ready':'find')+done
+   if(state===r.spotInk)return
+   const map=r.circle.material.map,w=map.image.width,g=map.image.getContext('2d')
+   const chalk='#fff6d9',color=r.turn==='cpu'?'#ffa879':ready?'#69f7ae':'#ffcf49'
+   g.clearRect(0,0,w,w);g.save();g.translate(w/2,w/2)
+   g.lineCap='round'
+   function arc(radius,width,ink,start=0,end=TAU){
+    g.beginPath();g.arc(0,0,radius*w,start,end);g.strokeStyle=ink;g.lineWidth=width*w;g.stroke()
+   }
+   arc(.27,.37,ready?'#52e79a49':'#ffca4238')
+   arc(.43,.107,'#35291fcc');arc(.43,.082,chalk);arc(.43,.059,color)
+   // Short broken strokes along the edge give the court markings a dry chalk finish.
+   for(let i=0;i<31;i++){
+    const a=TAU*i/31
+    arc(.484+.004*Math.sin(i*5),.008,chalk,a,a+.09+.06*Math.sin(i*3))
+   }
+   if(chapter===4){
+    for(let i=0;i<5;i++){
+     const a=(i-.5)*TAU/5,b=a+TAU/5
+     arc(.34,.065,'#35291f',a+.1,b-.1)
+     arc(.34,.041,i<done?'#69f7ae':i===done?'#ffcf49':'#ffffff59',a+.1,b-.1)
+    }
+   }
+   if(ready){
+    for(let i=0;i<4;i++){
+     g.rotate(TAU/4);g.beginPath();g.moveTo(-.045*w,.45*w);g.lineTo(0,.39*w);g.lineTo(.045*w,.45*w)
+     g.strokeStyle='#175a42';g.lineWidth=.025*w;g.lineJoin='round';g.stroke()
+    }
+   }
+   g.restore();map.needsUpdate=true;r.spotInk=state
+  }
   function resolve(r,good){
    if(chapter===4){
     if(!good)result='lost'
@@ -199,11 +226,13 @@
   function frame(r,dt){
    if(result){if(P.grounded)finish();return true}
    mark.visible=!onMark(r)&&!r.charging&&!r.shot&&r.turn!=='cpu'
-   if(chapter===4)INTERIOR.room.score(r.n,r.left)
+   paintSpot(r)
    if(chapter===4&&r.n<5){
     r.left=Math.max(0,r.left-dt)
-    if(!r.left){result='clock';return true}
+    if(!r.left)result='clock'
    }
+   if(chapter===4)INTERIOR.room.score(r.n,r.left)
+   if(result==='clock'){status(r,'Time up');return true}
    const cpu=r.turn==='cpu'
    visitor(r,dt)
    if(cpu){r.tap=false;status(r,'Watch the shot');return true}
@@ -216,10 +245,15 @@
    return false
   }
   function status(r,hint){
-   if(r.turn==='you'&&!r.charging&&!r.shot&&!onMark(r))hint='Find the circle'
-   const score=chapter===4?r.n+'/5 · '+Math.ceil(r.left)+'s':'Jo '+(letters.slice(0,r.you)||'–')+' · '+names[chapter]+' '+(letters.slice(0,r.cpu)||'–')
-   const action=chapter===4?'':r.turn==='cpu'?names[chapter]:r.copy?'Match':'Set'
-   const text=score+' · '+(action?action+' · ':'')+hint
+   const cpu=r.turn==='cpu'
+   if(result==='clock')hint='Time up'
+   else if(cpu)hint=r.shot?.scored?(r.shot.good?'Swish!':'Miss'):names[chapter]+(r.copy?' to match':' shoots')
+   else if(!r.charging&&!r.shot&&!onMark(r))hint='Find the circle'
+   const count=r.n+'/5',clockText=Math.ceil(r.left)+'s'
+   const score=chapter===4?(r.left<=10?clockText+' left · '+count:count+' · '+clockText):
+    'Jo '+(letters.slice(0,r.you)||'–')+' · '+names[chapter]+' '+(letters.slice(0,r.cpu)||'–')
+   const action=chapter===4||cpu?'':r.copy?'Match · ':'Set · '
+   const text=score+' · '+action+hint
    if(text!==caption){MH.hud(text);caption=text}
   }
   function camera(r){

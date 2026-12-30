@@ -12,6 +12,16 @@ const approvedHands={
  mice:[P(palmPath+'Z',1.7,black),P(gripPath,1.6,black)].map(shapes),
  people:[P(palmPath,3.4,white)+P(palmFolds,2),P(gripPath,3.6,white)+P(gripFolds,2)].map(shapes)
 }
+// Scripted residents and the rope demo bypass layered playback.
+for(const resident of [undefined,...residents.names.map((_,i)=>i).slice(33)]){
+ for(let dir=0;dir<8;dir++){
+  const pose=rig({...defaults,who:3,resident,dir,act:'Rest'},0,false,true)
+  const tail=pose.parts.find(l=>l.id==='tail'),body=pose.parts.find(l=>l.id==='body')
+  assert.equal(tail.parent,'body')
+  assert.equal((tail.x-body.x)*pose.side,[-5,-14,-19,-12,0,12,19,14][dir],'scripted mouse '+dir)
+  assert.equal(pose.parts.indexOf(tail)>pose.parts.indexOf(body),dir>=3&&dir<=5)
+ }
+}
 const groups=new Set()
 let poses=0,count=0
 for(const [resident,name] of residents.names.entries()){

@@ -2,6 +2,7 @@
 function dominoTable(t,status){
   const rules=globalThis.parkDominoRules,c=t.ctx,ink='#292320',cream='#fff3ce',gold='#ffd053';
   let selected=-1,hits=[],timer=0,flight=null;
+  const pipInk=[ink,'#a93527','#1e6179','#296042','#663982','#8f4125',ink];
   function box(x,y,w,h,r,fill,edge=ink,lw=5){
     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
     if(edge){c.lineWidth=lw;c.strokeStyle=edge;c.stroke()}
@@ -26,10 +27,11 @@ function dominoTable(t,status){
           c.strokeStyle=ink;c.lineWidth=5;c.beginPath();c.arc(0,cy,16,.28,2.86);c.stroke();
           return;
         }
-        if(n%2)dot(0,cy,9,ink);
-        if(n>=2)for(const k of [-1,1])dot(24*k,cy-24*k,9,ink);
-        if(n>=4)for(const k of [-1,1])dot(24*k,cy+24*k,9,ink);
-        if(n===6)for(const k of [-1,1])dot(24*k,cy,9,ink);
+        const paint=pipInk[n];
+        if(n%2)dot(0,cy,n===1?15:10,paint);
+        if(n>=2)for(const k of [-1,1])dot(24*k,cy-24*k,10,paint);
+        if(n>=4)for(const k of [-1,1])dot(24*k,cy+24*k,10,paint);
+        if(n===6)for(const k of [-1,1])dot(24*k,cy,10,paint);
       });
     }else{
       box(-37,-82,74,160,9,'#ae5442','#ffca82',4);
@@ -102,15 +104,17 @@ function dominoTable(t,status){
     box(29,29,1030,1030,15,'#305d54');
     box(42,42,1004,1004,10,'#376b60','#82a38a',3);
     for(const x of [18,1070])for(const y of [18,1070])dot(x,y,5,ink);
-    status.textContent=over?['You win!','They win!','Draw'][winner]:turn?'Their move':!moves.length?(stock.length?'Draw a tile':'Pass'):selected<0?'Pick a tile':chain.length?'Pick a branch':'Place tile';
+    status.textContent=over?['You win!','They win!','Draw'][winner]:turn?'Their move':!moves.length?(stock.length?'Draw a tile':'Pass'):selected<0?'Pick a tile':chain.length?'Tap a +':'Place tile';
     for(const side of [0,1]){
       hands[side].forEach((p,i)=>{
         if(flight&&side===turn&&flight.m.index===i)return;
         const {x,y,w}=palm(i,side,hands[side].length);
         const can=!side&&moves.some(m=>m.index===i);
         const active=!side&&selected===i;
-        tile(x,y-(active?13:0),w,0,side&&!over?null:p,side&&!over?'#dc9662':active?gold:can||over?cream:'#b6b7a0');
-        if(can)hit(x,y,w*1.18,w*2.12,()=>{selected=active?-1:i;paint()});
+        const raised=y-(active?.25:can?.1:0)*w;
+        if(can)box(x-.55*w,raised-.99*w,1.1*w,2.06*w,w*.15,active?cream:gold,null);
+        tile(x,raised,w,0,side&&!over?null:p,side&&!over?'#dc9662':active?gold:can||over?cream:'#a5b6a5');
+        if(can)hit(x,raised,Math.max(115,w*1.24),Math.max(124,w*2.21),()=>{selected=active?-1:i;paint()});
       });
     }
     if(chain.length===0){
@@ -145,21 +149,21 @@ function dominoTable(t,status){
       c.lineTo(p.x,p.y);
       c.lineJoin='round';c.lineWidth=p.w*.17;c.strokeStyle='#e2c090';c.stroke();
     });
-    locations.forEach(({x,y,w,a},i)=>tile(x,y,w,a,chain[i]));
+    locations.forEach(({x,y,w,a},i)=>tile(x,y,w,a,chain[i],i===chain.length-1?'#bce9ce':cream));
     if(chain.length&&!over){
       for(const end of rules.ends(t.game)){
         const p=locations[end.parent],tip=portPoint(p,end.port);
-        const x=p.x+(tip.x-p.x)*.81,y=p.y+(tip.y-p.y)*.81;
+        const {x,y}=tip;
         const m=legal.find(m=>m.parent===end.parent&&m.port===end.port);
         if(!m){
           if(chain[end.parent][0]===chain[end.parent][1])dot(tip.x,tip.y,p.w*.09,'#ffda79');
           continue;
         }
-        const r=Math.min(29,.29*p.w);
-        dot(x,y,r+3,ink);dot(x,y,r,gold);
-        box(x-r*.62,y-r*.12,r*1.24,r*.24,2,ink,null);
-        box(x-r*.12,y-r*.62,r*.24,r*1.24,2,ink,null);
-        hit(x,y,124,124,()=>travel(m));
+        const r=Math.max(16,Math.min(34,.35*p.w));
+        dot(x,y,r+4,ink);dot(x,y,r,gold);
+        box(x-r*.62,y-r*.15,r*1.24,r*.30,2,ink,null);
+        box(x-r*.15,y-r*.62,r*.30,r*1.24,2,ink,null);
+        hit(x,y,158,158,()=>travel(m));
         if(legal.filter(q=>q.parent===end.parent).length===1)
           hit(p.x,p.y,p.d%2?p.w:2*p.w,p.d%2?2*p.w:p.w,()=>travel(m));
       }
@@ -179,6 +183,7 @@ function dominoTable(t,status){
   }
   function travel(m){
     const {turn,hands}=t.game,from=palm(m.index,turn,hands[turn].length);
+    if(!turn)from.y-=.25*from.w;
     const next=layout([...t.game.links,m]);
     flight={m,from,next,to:next.at(-1),pos:{...from},pair:m.pair,time:0};selected=-1;
   }

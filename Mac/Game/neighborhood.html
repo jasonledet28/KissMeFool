@@ -282,7 +282,7 @@ body.storyLoading::after{content:"Loading Laces…";display:grid;place-items:cen
 <div id="where"></div>
 <button id="homeBtn" aria-label="Go home to the treehouse"><svg viewBox="0 0 68 68"><defs><mask id="uiMH"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 33 L34 19 L50 33"/><path d="M23 31 L23 48 L45 48 L45 31"/></g><rect x="30" y="37" width="8" height="11" fill="#fff"/></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMH)"/></svg></button><div id="ui"><div><button data-k="L" aria-label="Turn left"><svg viewBox="0 0 68 68"><defs><mask id="uiML"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34 L41 23.5 L41 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiML)"/></svg></button><button data-k="R" aria-label="Turn right"><svg viewBox="0 0 68 68"><defs><mask id="uiMR"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 34 L27 23.5 L27 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMR)"/></svg></button></div><div><button data-k="F" aria-label="Walk"><svg viewBox="0 0 68 68"><defs><mask id="uiMF"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 23 L45 41 L23 41 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMF)"/></svg></button><button data-k="J" aria-label="Jump"><svg viewBox="0 0 68 68"><defs><mask id="uiMJ"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 27 L43.5 40 L37 40 L37 48 L31 48 L31 40 L24.5 40 Z"/><path d="M24 21 L44 21" fill="none"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMJ)"/></svg></button></div></div>
 <div id="count"></div>
-<div id="ropeCount" style="position:fixed;left:0;top:0;display:none;transform:translate(-50%,-100%);font:bold 46px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#1a1a1a;text-shadow:-2px -2px 0 #f3eee4,2px -2px 0 #f3eee4,-2px 2px 0 #f3eee4,2px 2px 0 #f3eee4;pointer-events:none;z-index:5;transition:transform .12s"></div><div id="prompt"></div>
+<div id="ropeCount" style="position:fixed;display:none;transform:translateY(-100%);align-items:center;gap:10px;padding:3px 12px;border:3px solid #241f1c;border-radius:18px;box-shadow:0 3px #241f1c;background:#fff6df;white-space:nowrap;font:bold 46px/1 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#241f1c;pointer-events:none;z-index:5"><span></span><span style="font-size:17px;line-height:1.15"></span></div><div id="prompt"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bubBoil" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence id="bubBoilN" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="bubble"><svg id="bubbleBody" aria-hidden="true"><path id="bubblePath" d=""/></svg><svg id="tkIdle" class="tk" viewBox="0 0 30 30" preserveAspectRatio="none"><path d="M16 27 L5 19 M22 19 L15 8 M28 13 L27 3"/></svg><svg id="tkOpen" class="tk" viewBox="0 0 48 28" preserveAspectRatio="none"><path d="M8 27 L4 12 M24 27 L24 4 M40 27 L44 12"/></svg><svg id="tkSide" class="tk" viewBox="0 0 26 48" preserveAspectRatio="none"><path d="M3 10 L24 4 M3 24 L25 24 M3 38 L24 44"/></svg><span id="bubbleLabel"><img id="boardShoe" class="boardShoe" alt=""><span class="chatDots">•••</span><svg class="bedIcon" viewBox="0 0 48 32" aria-hidden="true" fill="currentColor">
 <path d="M3.5 5Q3.5 3 5.5 3T7.5 5V20H41V13Q41 11 43 11T45 13V28Q45 30 43 30T41 28V24H7.5V28Q7.5 30 5.5 30T3.5 28Z"/>
 <path d="M10 17V13Q10 10 13 10H17Q20 10 20 13V17Z M22.5 17V8.5Q30 8 35 10Q39 11 39 17Z"/>
@@ -6617,7 +6617,7 @@ ropeAskEl.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown'
   if(b.dataset.a==='yes'){
     closeTalk();
     P.x=ROPE.c.x;P.z=ROPE.c.z;P.y=H(P.x,P.z)+BALL_R;P.vy=0;P.grounded=true;P.yaw=0;lookYaw=0;lookPitch=0;   // in the middle, seen from the side
-    ROPE.mode='count';ROPE.cd=3.6;ROPE.count=0;ROPE.hit=0;
+    ROPE.mode='count';ROPE.cd=3.6;ROPE.count=ROPE.hit=ROPE.flash=0;ROPE.speed=1;ROPE.ph=0;
   }else typeStart('Okay! Come back anytime.');
 }));
 const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rP=new THREE.Vector3(),_rS=new THREE.Vector3(),_rD=new THREE.Vector3();
@@ -6631,13 +6631,19 @@ function ropeHand(h){
 }
 function ropeFrame(dt){
   if(!ROPE.ok)return;
-  const prev=ROPE.ph;
+  const prev=ROPE.ph,playing=ROPE.mode==='play';
   const demoTurning=ROPE.demo?.exit===null;
   if(ROPE.demo)ropeDemoFrame(state==='play'?dt:0);
-  if(ROPE.mode==='play'){const sp=Math.min(1.5,1+0.02*Math.floor((ROPE.count||0)/5));ROPE.speed=sp;ROPE.ph=(ROPE.ph+dt*sp/ROPE.turn)%1}   // ROPE SPEED
+  if(playing){const sp=Math.min(1.5,1+0.02*Math.floor((ROPE.count||0)/5));ROPE.speed=sp;ROPE.ph=(ROPE.ph+dt*sp/ROPE.turn)%1}   // ROPE SPEED
+  else if(ROPE.mode==='count'){
+    // Turn from the ground to overhead during the last half-beat of "1".
+    // The first scored pass is half a turn after Go, even on a slow frame.
+    ROPE.cd=Math.max(0,ROPE.cd-dt);
+    ROPE.ph=Math.max(0,.5-ROPE.cd/ROPE.turn);
+    if(!ROPE.cd)ROPE.mode='play';
+  }
   else if(ROPE.mode==='over'&&ROPE.hitPh!==undefined)ROPE.ph=ROPE.hitPh;   // ROPE STOP: held where it caught the shoes
   else if(!demoTurning){const d=((1-ROPE.ph)%1);ROPE.ph=d<0.02||ROPE.ph<0.02?0:(ROPE.ph+Math.min(d,dt/ROPE.turn))%1}   // not playing: the rope comes round to rest on the ground and stays
-  if(ROPE.mode==='count'){ROPE.cd-=dt;if(ROPE.cd<=0){ROPE.mode='play';ROPE.ph=0.5;ROPE.count=0}}   // Go!: it starts over the top, so the first sweep under comes after half a turn
   // The holders face each other, even during the invitation.
   for(const h of ROPE.hs){
     h.m.position.set(h.x,surfaceY(h.x,h.z),h.z);
@@ -6667,7 +6673,7 @@ function ropeFrame(dt){
    S0.needsUpdate=true;ROPE.shadow.material.opacity=0.1+0.14*(1-Math.min(1,Math.abs(lift)))}
   // the count: each time the rope sweeps under (the turn passes its bottom)
   const dx=P.x-ROPE.c.x, dz=P.z-ROPE.c.z, at=Math.abs(dz)<ROPE.zone&&Math.abs(dx)<ROPE.len/2-0.3;
-  if(ROPE.mode==='play'){
+  if(playing){
     if(prev>ROPE.ph){
       const up=P.y-BALL_R-surfaceY(P.x,P.z);
       if(at&&up>ROPE.clear){ROPE.count++;ROPE.best=Math.max(ROPE.best,ROPE.count);ROPE.flash=0.25}
@@ -6678,13 +6684,23 @@ function ropeFrame(dt){
   ROPE.flash-=dt;
   const el=ROPE.el, showing=ROPE.mode!=='idle';
   if(showing){
-    _rP.set(P.x,P.y+0.45,P.z).project(cam);
-    el.style.display='block';el.style.left=((_rP.x+1)/2*innerWidth)+'px';el.style.top=((1-_rP.y)/2*innerHeight)+'px';
-    const txt=ROPE.mode==='count'?(ROPE.cd>2.7?'3':ROPE.cd>1.8?'2':ROPE.cd>0.9?'1':'Go!'):ROPE.mode==='over'?'Game over! '+ROPE.hit:String(ROPE.count);
-    if(el.textContent!==txt)el.textContent=txt;
-    el.style.transform='translate(-50%,-100%) scale('+(ROPE.flash>0?1.25:1)+')';
-    el.style.color=ROPE.mode==='over'?'#b8402f':'#1a1a1a';
-    el.style.fontSize=ROPE.mode==='over'?'34px':'46px';
+    // Hold the score over the rope so it stays still through each jump.
+    _rP.set(ROPE.c.x,gy+ROPE.top+.12,ROPE.c.z).project(cam);
+    const counting=ROPE.mode==='count',over=ROPE.mode==='over';
+    const go=!counting&&!over&&!ROPE.count&&ROPE.ph<.69;
+    const jump=!counting&&!over&&P.grounded&&ROPE.ph>=.5;
+    const score=String(counting?Math.min(3,Math.ceil(ROPE.cd/ROPE.turn)):over?ROPE.hit:ROPE.count);
+    const hint=counting?'Get ready':over?'Game over · Best '+ROPE.best:go?'Go!':jump?'Jump!':ROPE.flash>0?'Clear!':'In a row';
+    const [value,label]=el.children;
+    if(value.textContent!==score||label.textContent!==hint||el.style.display!=='flex'||ROPE.screenW!==innerWidth||ROPE.screenH!==innerHeight){
+      value.textContent=score;label.textContent=hint;el.style.display='flex';
+      ROPE.screenW=innerWidth;ROPE.screenH=innerHeight;
+      ROPE.scoreW=el.offsetWidth;ROPE.scoreH=el.offsetHeight;
+    }
+    el.style.left=Math.max(40,Math.min(innerWidth-40-ROPE.scoreW,(_rP.x+1)*innerWidth/2-ROPE.scoreW/2))+'px';
+    el.style.top=Math.max(40+ROPE.scoreH,Math.min(innerHeight-44,(1-_rP.y)*innerHeight/2))+'px';
+    el.style.background=over?'#ffe0d2':go||jump?'#ffd557':ROPE.flash>0?'#97dfbe':'#fff6df';
+    el.style.color=over?'#852719':'#241f1c';
   }else el.style.display='none';
 }
 // Reserve the home tree before missions and room exits read its coordinates.
@@ -9778,7 +9794,9 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
         if(d<touch){const ux=dx/(d||1),uz=dz/(d||1),sp=pv>0.5?3.4:1.2;S.vx=ux*sp;S.vz=uz*sp;S.bx=P.x+ux*(touch+.01);S.bz=P.z+uz*(touch+.01)}
         // the kids: one chases and shoots west, one keeps the east goal
         const A=S.kids[0],K=S.kids[1];
-        {const gx=FX0,gz=FZC,bx=S.bx,bz=S.bz,l=Math.hypot(bx-gx,bz-gz)||1,tx=bx+(bx-gx)/l*0.35,tz=bz+(bz-gz)/l*0.35;
+        // Stand behind the ball, but keep the full .05 stopping tolerance
+        // inside the .32 kicking distance so a stationary kickoff is playable.
+        {const gx=FX0,gz=FZC,bx=S.bx,bz=S.bz,l=Math.hypot(bx-gx,bz-gz)||1,tx=bx+(bx-gx)/l*0.25,tz=bz+(bz-gz)/l*0.25;
          const mx=tx-A.x,mz=tz-A.z,ml=Math.hypot(mx,mz),v=1.2;let mv=false;if(ml>0.05){A.x+=mx/ml*Math.min(ml,v*dt);A.z+=mz/ml*Math.min(ml,v*dt);mv=true}
          A.cd-=dt;if(Math.hypot(bx-A.x,bz-A.z)<0.32&&A.cd<=0){const ux=gx-bx,uz=gz+(Math.random()-0.5)*2-bz,u=Math.hypot(ux,uz);S.vx=ux/u*3.0;S.vz=uz/u*3.0;A.cd=0.5}
          kidDraw(A,dt,mv)}

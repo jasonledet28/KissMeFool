@@ -104,11 +104,11 @@ const key=key=>events.keydown({key,preventDefault:noop,stopImmediatePropagation:
 function frames(n){for(let f=0;f<n&&play.active;f++)play.frame(1/60)}
 const cabinetKey=i=>'arcade.best.'+room.machines[i].name.toLowerCase().replaceAll(' ','-')
 function cabinet(i,c){
- // Reverse under the feed chute, hop across five lanes, or clear a garbage bag.
- const times=[[70],[0,12,24,36,48,60,121,133],[86]][i]
+ // Travel the maze, hop across five lanes, or clear a garbage bag.
+ const times=[[],[0,12,24,36,48,60,121,133],[86]][i]
  assert(c.text.includes('TAP TO START')&&c.text.includes(room.machines[i].name))
  key(' ')
- for(let f=0;f<900&&!c.text.includes('GAME OVER');f++){
+ for(let f=0;f<1600&&!c.text.includes('GAME OVER');f++){
   if(times.includes(f))tap()
   frames(1)
  }
@@ -124,8 +124,10 @@ function revisit(i,c){
  assert(c.text.includes('TAP TO START')&&c.text.includes('BEST  '+best))
  tap()
  if(i===0){
-  frames(65);key('Enter');frames(28)
-  assert(c.text.includes('+2')&&c.text.includes('SCORE  2'),'Direct bite')
+  frames(56)
+  assert(c.text.includes('POWER SHOES!  +5')&&c.text.includes('SCORE  8'),'Power shoes')
+  frames(16)
+  assert(c.text.includes('TAGGED!  +15')&&c.text.includes('SCORE  25'),'Turn the chase around')
  }else if(i===1){
   assert(c.text.includes('GO'))
   for(let step=0;step<6;step++){tap();frames(12)}
@@ -138,7 +140,7 @@ function revisit(i,c){
   assert(c.text.includes('+2')&&c.text.includes('SCORE  3'),'Airborne pickup')
  }
  assert(!c.text.includes('GAME OVER'))
- return Math.max(best,[2,11,3][i])
+ return Math.max(best,[25,11,3][i])
 }
 function pinball(i,c){
  for(let b=0;b<3;b++){
@@ -156,8 +158,10 @@ function pinball(i,c){
 function prizes(claw){
  for(const t of claw.toys){
   for(let f=0;f<300&&Math.abs(claw.carriage.position.x-t.x)>.05;f++)frames(1)
-  tap();frames(122);assert(!t.plush.visible)
+  assert(claw.guide.visible&&claw.guide.scale.x>1,'Mint target visible')
+  tap();assert(!claw.guide.visible);frames(24);tap();frames(98);assert(!t.plush.visible)
  }
+ assert.equal(records.get('arcade.claw.fewest'),4)
  tap();assert(claw.toys.every(t=>t.plush.visible))
 }
 // Tony's cabinet and Moon Hop sit at right angles. Check both from the
@@ -185,6 +189,12 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
    else pinball(i-3,map.image)
   }else if(i<3)bank=revisit(i,map.image)
  }else if(aspect>2)prizes(claw)
+ else{
+  for(let i=0;i<120&&claw.guide.scale.x>1;i++)frames(1)
+  assert.equal(claw.guide.scale.x,1)
+  tap();frames(65);assert(claw.toys.every(t=>t.plush.visible),'Miss cannot claim a toy')
+  tap();frames(11)
+ }
  if(aspect>2)key('Escape');else leave.onclick()
  frames(22)
  assert(!play.active&&ui.hidden&&shoeRoot.visible&&!(screen||claw).playing)
@@ -198,5 +208,54 @@ for(const aspect of [844/390,4/3])for(const [i,m] of room.machines.entries()){
   assert(!play.active&&ui.hidden&&shoeRoot.visible&&!screen.playing)
  }
 }
-assert.equal(records.size,5)
+assert.equal(records.size,6)
+assert.equal(records.get('arcade.claw.fewest'),4,'Interrupted attempt cannot replace the best')
+// Test the 3D hardware, not estimated positions in a mock overlay. Use a
+// short phone and a tablet, including the two cabinets on side walls.
+world.navigator={maxTouchPoints:5}
+for(const [width,height] of [[568,320],[1024,768]])for(const m of room.machines){
+ const {screen,claw,controls:{stick,buttons}}=m.userData
+ const pos=m.localToWorld(new THREE.Vector3(0,0,screen?.kind==='pinball'?1.76:1.58))
+ const dir=m.rotation.y
+ P.x=pos.x;P.z=pos.z
+ cam.aspect=width/height;cam.updateProjectionMatrix()
+ cam.position.copy(pos).add(new THREE.Vector3(Math.sin(dir)*1.95,.84,Math.cos(dir)*1.95))
+ cam.rotation.set(-.16,dir,0,'YXZ');cam.updateMatrixWorld()
+ ui.getBoundingClientRect=()=>({width,height,left:0,top:0})
+ room.cutaway()
+ room.guestCue().onSelect();frames(26)
+ function touch(mesh,y,pointerId=1){
+  const p=mesh.localToWorld(new THREE.Vector3(0,y,0)).project(cam)
+  assert(Math.abs(p.x)<1&&Math.abs(p.y)<1,m.name+' control out of reach')
+  return {clientX:(1+p.x)*width/2,clientY:(1-p.y)*height/2,pointerId,
+    preventDefault:noop,stopPropagation:noop,target:{closest:()=>false}}
+ }
+ if(stick){
+  const e=touch(stick,.091)
+  if(screen){
+   const before=screen.map.image.text.slice()
+   const glass=touch(screen.mesh,-screen.mesh.geometry.parameters.height*.47)
+   events.pointerdown({...glass,clientX:e.clientX});frames(6)
+   assert.deepEqual(screen.map.image.text,before,'Finger on glass steered '+m.name)
+   assert.equal(stick.rotation.x,0)
+  }
+  events.pointerdown(e)
+  events.pointermove({...e,clientX:e.clientX+34})
+  assert(stick.rotation.z<0,m.name+' stick failed to move')
+  if(claw){const x=claw.carriage.position.x;frames(6);assert(claw.carriage.position.x>x)}
+ }
+ for(const button of buttons){
+  const y=button.position.y
+  events.pointerdown(touch(button,0,2))
+  assert(button.position.y<y,m.name+' physical button')
+  frames(8);assert.equal(button.position.y,y)
+ }
+ if(stick){
+  events.pointercancel({pointerId:1})
+  assert.equal(stick.rotation.z,0)
+ }
+ events.keydown({key:'Enter',target:leave,preventDefault:()=>assert.fail('Leave button blocked'),stopImmediatePropagation:noop})
+ leave.onclick();frames(22)
+ assert(!play.active&&ui.hidden&&shoeRoot.visible)
+}
 console.log('Arcade OK · three games, two pinball tables, prize claw, high scores, replay and camera return')
