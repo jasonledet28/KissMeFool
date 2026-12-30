@@ -1536,7 +1536,7 @@ console.log('Separate head details followed saved poses and preserved private ar
   const project=edit?.(get)||S
   const m=api.frame(ls,{part,dir,act},t,project)
   const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
-  return {m,get,point}
+  return {m,get,point,ls}
  }
  function thumb(name,dir,act,side,t=.44){
   const {m,get}=sample(name,dir,act,t),label=[name,dir,act,t].join(' ')
@@ -1716,6 +1716,36 @@ console.log('Separate head details followed saved poses and preserved private ar
   const [a,e,w]=['arm_right','forearm_right','hand_right'].map(point)
   assert((w.e-a.e)*(e.f-a.f)<=(w.f-a.f)*(e.e-a.e),name+' rear left elbow '+act+' '+t)
  }
+ // F940–945. Check the actual posed layers across actions. A correct
+ // standing silhouette must survive the Wave and Talk layer changes.
+ for(const act of rigActions.filter(a=>a!=='Float')){
+  const t=act==='Rest'?null:.47
+  for(const name of ['Jo','Pip','Nico','Ace','House Head'])for(const dir of [2,6]){
+   const {m,get}=sample(name,dir,act,t)
+   assert.equal(m.turnArt.body,get('body'),[name,dir,act,'side shirt'].join(' '))
+  }
+  for(const dir of [1,2,5]){
+   const {m,get}=sample('Bear',dir,act,t),ear=get(dir===5?'ear_right':'ear_left')
+   assert.equal(m.turnArt.open,ear,'open ear '+dir+' '+act)
+   for(const id of ['head','patch_strap'])assert(m.sequence.indexOf(ear)>m.sequence.indexOf(get(id)),act+' ear over '+id)
+  }
+  for(const name of ['Princess','Star Glasses'])for(const dir of [3,4,5]){
+   const {m,get}=sample(name,dir,act,t)
+   for(const id of ['ear_left','ear_right'])assert(m.turnArt.hidden.has(get(id)),name+' '+dir+' '+act+' '+id)
+  }
+  const {m,get}=sample('Aviator',7,act,t)
+  assert(m.sequence.indexOf(get('flap_right'))<m.sequence.indexOf(get('head')),act+' far flap')
+ }
+ // A saved copy of the stock order is distinct from a deliberate reordering.
+ const bloomWalk=changed=>sample('Mrs. Bloom',1,'Walk',.4,get=>{
+  S.cast['Mrs. Bloom · Ink'][rigViewKeys[1]].forEach(({id},i)=>{get(id).order={Walk:i}})
+  if(changed)get('arm_left').order.Walk=-1
+ })
+ for(const changed of [false,true]){
+  const {m,get,ls}=bloomWalk(changed)
+  const order=m.sequence||api.drawOrder(ls,'Walk'),rank=id=>order.indexOf(get(id))
+  assert.equal(rank('arm_left')>rank('body'),!changed,'Bloom ¾ R Walk')
+ }
  // Stand feedback follows the same drawings into movement. The two
  // one-sided corrections keep their opposite rear turn intact.
  for(const name of ['Robot','Mushroom','Star Head','Hoodie Kid','Skeleton']){
@@ -1807,7 +1837,7 @@ console.log('Separate head details followed saved poses and preserved private ar
  }
  for(const act of ['Rest','Idle','Talk','Walk','Run','Hop']){
   const {m,get,point}=sample('Dee',2,act,act==='Rest'?null:.28)
-  const cups=get('headwear'),ear=m.get(cups).translate(245,188),p=point('hand_left')
+  const cups=get('headwear'),ear=m.get(cups).translate(228,185),p=point('hand_left')
   assert(m.listening&&m.sequence.indexOf(get('hand_left'))>m.sequence.indexOf(cups),'Dee '+act)
   close(ear.e,p.e,act+' ear x');close(ear.f,p.f,act+' ear y')
  }

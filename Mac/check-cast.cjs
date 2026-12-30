@@ -33,6 +33,11 @@ for(const [resident,name] of residents.names.entries()){
   const {parts}=rig({...defaults,who,resident,dir,act},.3,false,act==='Rest')
   poses++
   const label=[name,dir,act].join(' ')
+  if(name==='Doctor'||name==='Nurse'){
+   const doctor=name==='Doctor',layer=parts.find(a=>a.id===(doctor?'body':'hat'))
+   const cross=P('M-2 -7H2V-2H7V2H2V7H-2V2H-7V-2H-2Z',1.4,doctor?'#fff':'#d96970')
+   assert.equal(shapes(layer.art).includes(shapes(cross)),!doctor||dir<3||dir>5,label+' uniform cross')
+  }
   const hands=parts.filter(a=>a.kind==='hand'),feet=parts.filter(a=>a.kind==='foot')
   assert.equal(feet.length,2,label)
   assert.equal(hands.length,[1,4].includes(who)?0:2,label)

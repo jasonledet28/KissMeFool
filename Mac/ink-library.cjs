@@ -143,6 +143,16 @@ try{
   vectors[k]=revision.vectors[k]
   if(revision.talkVectors?.[k])talkVectors[k]=revision.talkVectors[k]
  }
+ // The Doctor's 688 keys also have editable masters. Keep their
+ // original teal-on-teal vectors for projects with private artwork.
+ const doctor='Doctor Mouse · Ink'
+ for(const view of ['front','¾ R','side','Left','¾ L']){
+  const tunic=views=>views[doctor][view].find(l=>l.id==='body').k
+  const old=tunic(arms553.views),current=tunic(templates)
+  if(old===current||stock[old]||!fallback[old])continue
+  legacyArt[old]=fallback[old]
+  vectors[old]=vectors[current].replace('fill="#fff"','fill="#539fa9"')
+ }
  Object.assign(fallback,legacyArt)
  // Dee's earlier shirt predates the extra hood cords. Its print
  // and blank are identical to the first two components of today's shirt.

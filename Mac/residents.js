@@ -18,7 +18,8 @@ const residents=(()=>{
   const flower=G([0,72,144,216,288].map(r=>G(E(0,-6,4,6,c,2.2),0,0,r)).join('')+dot(0,0,3),-20,-25)
   const headphones=stroke('M-31 -8Q-32 -43 0 -38T32 -7')+E(-30,-4,7,12,c,3)+(pr?'':E(31,-4,7,12,c,3))
   const pin=s=>G(s,0,-33)
-  const cross=path('M-2 -7H2V-2H7V2H2V7H-2V2H-7V-2H-2Z',c,1.4)
+  // Doctor's white chest emblem shares its shape with Nurse's colored cap pin.
+  const cross=path('M-2 -7H2V-2H7V2H2V7H-2V2H-7V-2H-2Z',n===12?'#fff':c,1.4)
   const toque=path('M-17 -22L-18 -33C-36 -38 -22 -56 -12 -49Q0 -65 11 -49C26 -57 34 -36 19 -33L17 -22Z')+stroke('M-16 -30H17M-6 -31L-8 -39M6 -31L8 -39')
   if(royalCrew){
    // One uniform, two silhouettes. Leave the shared mouse face and limbs intact.

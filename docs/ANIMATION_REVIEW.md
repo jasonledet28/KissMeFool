@@ -960,3 +960,27 @@ The running Mac app showed Dinosaur’s Stand · Rear R pose with the saved hand
 The packaged Playtest renderer matched Character Parts on 177,176 sampled frames across 103 batch entries. A separate offscreen render captured 848 directional sprites for all 106 rigs across 4,130 frames. These checks cover the shared renderer. Scripted performances and the arcade’s pixel characters have separate art.
 
 Both packaged game pages passed the cabinet and skateboard checks. The iOS device build compiled without signing. Cabinet input and timing were tested offscreen. Physical iPhone and iPad play and a manual walkthrough of every character in the live neighborhood remain untested.
+
+### 2.18.691 · Turning from Stand into motion
+
+Round 57C399E4, F940–945. The 33 written notes cover 13 characters, including two Aviator Likes with instructions. Ace's uniform note applies to all four players. The comparison with 2.18.688 found changes in 47 headings on 16 of the 106 saved rigs. It sampled every action and view at setup and two phases of each moving action.
+
+| Cast reference | Identity, drawing and layering (1–5) | Hands, props and movement (6–10) |
+| --- | --- | --- |
+| Jo (hoops), Pip (pip), Nico (nico), Ace (ace) | The two profiles use the player's own color and a white inset between the arm opening and hem. The number stays on the front and back. | Compare shoulders against the armhole through the turn. Keep individual player timing and hand positions. |
+| House Head (r30) | The ribbed sweater fills both side silhouettes. | The arms clear the hem in the sampled turns. |
+| Mrs. Bloom (bloom) | The screen-left arm is forward in ¾ R and Rear L. A saved Walk had all 27 ranks set to their original indices and the resting shoulder angle. | Preserve those values, including the angle. A deliberate hand reorder still wins. Follow the groceries with the left hand in Left. |
+| Fry Guys (buyer) | Both front quarters use a swept side quiff. The mustache and mouth move toward the facing edge in profile. | Rear R keeps the bent elbow through Talk, including a direct seek into the gesture. |
+| Dee (dance) | The far pad peeks out behind the head in ¾ L. In Right the near pad covers the ear and the cord runs behind the arm. | The listening hand meets the cushion, releases to wave and comes back into contact. |
+| Aviator (b19) | Both profiles move the eye, goggles and beak together. The far flap sits behind the crown in ¾ L. | Checked the flap order through the moving actions. |
+| Star Glasses (r6), Princess (r9) | Both silhouettes hide the ears under the hair in the rear three views. Star Glasses' near ear moves screen left on both profiles. | Keep the temple connected and leave room below the open Talk mouth. |
+| Dog (r10), Flower Dress (r15) | Dog's muzzle, nose and mouth move as a group. Flower Dress's eye and mouth move toward the facing edge. | Compare both profile directions during Talk. |
+| Cowboy (r17) | Separate ears and hair follow the head. The rear hair reaches the neck. | Preserve the horse and hand order as the head turns. |
+| Bear (r19) | Open the near ear in ¾ R and Right and the notched ear in Rear L. Keep the notch on the same ear. | Wave keeps the ear above the patch strap and the head. |
+| Doctor Mouse (r45) | The white cross appears on the teal tunic in all five forward views, the scripted resident and both Cast sheets. Nurse's pin stays coral. | All three older editable masters and the five registrations remain available. Private drawings still take priority. |
+
+Use the [Original Likes index](../Mac/Original-Likes/INDEX.md) for the stored comparisons and the Cast sheets for Aviator and Doctor Mouse. The 1,294 Likes without notes produced 4,363 pixel comparisons. Only Doctor Mouse's two front quarters and two profiles changed, as requested by the newer Front note. This measures preservation of the sampled frames only. Other costume details and foot placement were outside this visual review.
+
+**Playback and handoff (8–12).** The 16 revised characters retained their leg and shoe artwork keys and transforms in 6,272 frames. Rig Review matched Parts on 6,784 poses, 47,618 moving frames and 742 profile clips. The packaged Playtest comparison matched 177,176 frames for 103 characters in the review groups. The additional cast check sampled 15,960 frames. The game-scale sheets show each revised character in eight directions, with one sampled action per heading. The scene, opening and Mrs. Bloom launch and replay checks passed. Individual street conversations and device playback were not manually tested.
+
+The signed Mac app and its 536 archived files matched. In the running 2.18.691 window, Star Glasses' All views sheet showed no ears in Rear R, Back or Rear L with the saved Rear L note still selected. Returning to Star Head, Stand, Rear L restored the original review position. A read-only comparison confirmed the saved Parts project was unchanged.

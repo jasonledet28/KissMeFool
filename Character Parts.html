@@ -388,13 +388,25 @@ function castChoices(S){
 function activeMaster(item,masters){
  return item?.previousMaster&&masters?.[item.previousMaster]?item.previousMaster:item?.master
 }
+// Only the old teal-on-teal stock tunics need a new print. Resolve
+// them without rewriting any saved key, master, pose or registration.
+function doctorTunic(k,art){
+ const dir={
+  'pose-884d45c5f3731671b0320bbb':0,'pose-b69f548447b459955732887b':1,
+  'pose-e2f51e602c50aaa551fdbdea':2,'pose-a506850dd83154bf5abf01c1':6,
+  'pose-9593d4cc49adeba1ad94760e':7
+ }[k]
+ if(dir==null)return art
+ const body=templates['Doctor Mouse · Ink']?.[rigViewKeys[dir]]?.find(l=>l.id==='body')
+ return stock[body?.k]||art
+}
 function rigAsset(project,k){
  if(project.custom[k])return project.custom[k]
  const a=stock[k]||retiredParts[k]
- if(!a||!project.masters)return a
+ if(!a||!project.masters)return stock[k]||doctorTunic(k,a)
  const baseId=activeMaster(a,project.masters),talkId=activeMaster(a.talk,project.masters)
  const base=project.masters[baseId]?.urls[k],talk=project.masters[talkId]?.urls[k]
- if(!base&&!talk)return a
+ if(!base&&!talk)return stock[k]||doctorTunic(k,a)
  return {...a,master:baseId,url:base||a.url,bleed:project.masters[baseId]?.bleeds?.[k],talk:talk?{...a.talk,master:talkId,url:talk,bleed:project.masters[talkId]?.bleeds?.[k]}:a.talk}
 }
 function drawingId(a,talk){
@@ -2178,6 +2190,7 @@ function matrixList(time,motion={},view=layers(),project){
  if(motion.dir%4&&view.some(l=>l.kind==='shoulder'))fitProfileCuffs(mats,motion,view,project)
  fitTownSleevesAndHands(mats,motion,view,project,time)
  fitTownDepth(mats,motion,view,project)
+ fitTurnArt(mats,motion,view,project)
  if(motion.part==='Princess · Ink'&&motion.dir>=2&&motion.dir<=6){
   const ref=templates[motion.part]?.[rigViewKeys[motion.dir]]?.find(l=>l.id==='hair_front')
   const fringe=view.find(l=>l.id==='hair_front')
@@ -2187,6 +2200,110 @@ function matrixList(time,motion={},view=layers(),project){
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
+}
+// Resolve directional stock art on the posed layers. Never rewrite the
+// saved hierarchy, imported masters, or the artist's per-action stack.
+function fitTurnArt(mats,{part,dir,act},view,project){
+ if(!part?.endsWith(' · Ink')||typeof templates==='undefined')return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ const name=part.slice(0,-6),v=Math.min(dir,8-dir),side=dir>4?-1:1
+ if(!/^(Jo|Pip|Nico|Ace|House Head|Aviator|Fry Guys|Dee|Mrs. Bloom|Bear|Princess|Star Glasses|Flower Dress|Dog)$/.test(name))return
+ const base=referenceLayers(source,view),refs=townPoseRefs(base,part,dir,act)
+ const original=stockRegistration(refs,project),get=id=>view.find(l=>l.id===id)
+ const clean=(l,translated=false)=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l,translated)
+ const ranked=l=>l.order?.Base!=null||l.order?.[act]!=null&&l.order[act]!==refs.find(r=>r.id===l.id)?.order?.[act]
+ const turn=mats.turnArt={name,side,v,offset:new Map(),hidden:new Set()}
+ function shift(ids,x,y=0){
+  const group=ids.split(' ').map(get)
+  if(group.every(l=>clean(l)||name==='Fry Guys'&&clean(l,true)&&
+    l.y===(l.id==='mouth'?192:176.56)&&Math.abs(Math.abs(l.x-240)-(l.id==='mouth'?25.5:36.52))<.001))
+   for(const l of group)turn.offset.set(l,[x,y])
+ }
+ const head=get('head'),body=get('body')
+ if(v===2&&clean(body)&&/^(Jo|Pip|Nico|Ace|House Head)$/.test(name))turn.body=body
+ if(v===2){
+  if(name==='Dog')shift('muzzle nose mouth',11*side)
+  if(name==='Flower Dress'){shift('eyes',8*side);shift('mouth',5*side)}
+  if(name==='Star Glasses'){
+   // Keep the larger talking crop clear of the jaw in both profiles.
+   shift('mouth',5*side,-2)
+   if(mats.nearEar&&!ranked(mats.nearEar.ear))mats.nearEar.dx-=6
+  }
+  if(name==='Aviator')shift('glasses eyes beak',6*side)
+  if(name==='Fry Guys'){shift('mustache mustache_right',5*side);shift('mouth',act==='Talk'?0:7*side)}
+ }
+ if(name==='Fry Guys'&&v===1&&clean(get('hair')))turn.quiff=get('hair')
+ if(name==='Dee'&&[2,7].includes(dir)&&clean(get('headwear'))){
+  turn.phones=get('headwear')
+  if(dir===2&&clean(get('cord_right')))turn.cord=get('cord_right')
+  if(dir===7&&clean(head))turn.behind=head
+ }
+ if((name==='Princess'||name==='Star Glasses')&&v>=3&&clean(get('hair_front')))
+  for(const ear of view.filter(l=>l.kind==='ear'||l.id.startsWith('ear_')))if(clean(ear)&&!ranked(ear))turn.hidden.add(ear)
+ let stack=mats.sequence||drawOrder(view,act)
+ function reorder(list){
+  mats.sequence=stack=list
+  mats.townDepth=true
+ }
+ if(name==='Star Glasses'&&v===2&&mats.nearEar){
+  const frame=get('glasses')
+  if(clean(frame)&&!ranked(frame)&&!ranked(mats.nearEar.ear)&&stack.indexOf(frame)<stack.indexOf(mats.nearEar.ear)){
+   const list=stack.filter(l=>l!==frame)
+   list.splice(list.indexOf(mats.nearEar.ear)+1,0,frame)
+   reorder(list)
+  }
+ }
+ if(turn.behind){
+  const hand=get('hand_left')
+  if(clean(hand)&&!ranked(hand)&&stack.indexOf(hand)<stack.indexOf(head))turn.behind=hand
+ }
+ if(turn.cord&&!ranked(turn.cord)){
+  const group=stack.filter(l=>/^(arm|forearm|hand|prop|shoulder)_right$/.test(l.id))
+  if(group.length===5&&group.every(l=>clean(l)&&!ranked(l))&&!ranked(body)){
+   const list=stack.filter(l=>!group.includes(l)&&l!==turn.cord)
+   list.splice(list.indexOf(body)+1,0,turn.cord,...group)
+   reorder(list)
+  }
+ }
+ if(name==='Aviator'&&dir===7){
+  const flap=get('flap_right')
+  if(flap&&flap.amp===refs.find(r=>r.id===flap.id)?.amp&&clean({...flap,amp:1},true)&&!ranked(flap)&&!ranked(head)&&stack.indexOf(flap)>stack.indexOf(head)){
+   const list=stack.filter(l=>l!==flap)
+   list.splice(list.indexOf(head),0,flap)
+   reorder(list)
+  }
+ }
+ if(name==='Bear'&&[1,2,5].includes(dir)){
+  const ear=get(dir===5?'ear_right':'ear_left'),strap=get('patch_strap')
+  const neutral=act==='Wave'&&head?.r===0&&head.order?.Wave==null&&clean({...head,r:dir===2?3:-3})
+  const fitted=dir===1&&act==='Rest'&&ear?.order?.Base==null&&ear?.order?.Rest===view.indexOf(strap)+.5
+  if(clean(ear)&&(clean(head)||neutral)&&!ranked(head)&&(!strap||!ranked(strap))&&(!ranked(ear)||fitted)){
+   turn.open=ear
+   const list=stack.filter(l=>l!==ear)
+   // The strap tucks behind the near ear, including the notched ear.
+   list.splice(Math.max(list.indexOf(head),list.indexOf(strap))+1,0,ear)
+   reorder(list)
+  }
+ }
+ if(name==='Mrs. Bloom'&&[1,5,6].includes(dir)){
+  const arms=stack.filter(l=>/^(arm|forearm|shoulder|hand|prop)_/.test(l.id))
+  // An old ¾ R Walk save numbered every stock layer in place. That
+  // leaves the default order intact. Keep any actual reordering intact too.
+  const numbered=dir===1&&act==='Walk'&&view.every((l,i)=>l.order?.Base==null&&l.order?.Walk===i)
+  // Keep the saved neutral upper arm instead of applying the newer
+  // five-degree swing. Only its depth changes with the rest of the chain.
+  const stockArm=l=>clean(l)||numbered&&l.id==='arm_left'&&l.r===0&&clean({...l,r:5})
+  if(arms.length!==9||!arms.every(stockArm)||!numbered&&[body,...arms].some(ranked))return
+  const near=dir===1?'left':'right',front=arms.filter(l=>l.id.endsWith(near))
+  const rest=stack.filter(l=>!arms.includes(l))
+  rest.splice(rest.indexOf(body),0,...arms.filter(l=>!front.includes(l)))
+  rest.splice(rest.indexOf(get('bun')),0,...front)
+  reorder(rest)
+  // The grip and groceries are one chain. Turn the loaded arm about the
+  // dress centre so the free hand can still wave independently.
+  if(dir===6)turn.reflect={arms:front,body}
+ }
 }
 function townPoseRefs(source,part,dir,act){
  // Reuse the editor's generated pose. A custom rotation or order stays
@@ -2341,7 +2458,7 @@ function fitTownDepth(mats,{part,dir,act},view,project){
    const x=head.x+head.w*(.5-head.px+sign*[0,-38,-9,40][v]/110)
    const center=ear.x+(.5-ear.px)*ear.w
    const dx=x-(mats.earSwap?mats.earSwap.axis-center:center)
-   mats.nearEar={ear,dx}
+   mats.nearEar={ear,dx:dx+(cowboy&&v===2?-10*sign:0)}
   }
  }
  if(cowboy&&(dir===1||dir===2)){
@@ -2372,7 +2489,10 @@ function reverseElbow(mats,arm,fore,hand,cap){
 function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
  // bipedMotion calls matrixList(null) internally. Reflect the final
  // elbow only, leaving the speaking gesture and wrist targets intact.
- const backElbow=dir===5&&/^(Fry Guys|Spritz|Inspector|Curator) · Ink$/.test(part)&&(act==='Rest'||time!=null)&&act!=='Talk'
+ // Fry gestures with the other arm in Rear R. Keep the visible elbow
+ // bent the same way when he starts talking as when he stops.
+ const backElbow=(dir===5&&act!=='Talk'&&/^(Fry Guys|Spritz|Inspector|Curator) · Ink$/.test(part)||
+  dir===3&&part==='Fry Guys · Ink')&&(act==='Rest'||act==='Talk'||time!=null)
  const house=part==='House Head · Ink',rain=part==='Rain Cloud · Ink'
  // The same lowered glove and wrist as Robot and Mushroom. Keep the
  // occupied arms, listening hands and individually approved views.
@@ -2424,7 +2544,11 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
   if(backElbow&&near&&clean(cap)){
    // The raised wave and some strides already bend the intended way.
    const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
-   if((w.e-a.e)*(e.f-a.f)>(w.f-a.f)*(e.e-a.e))reverseElbow(mats,arm,fore,hand,cap)
+   const bend=(w.e-a.e)*(e.f-a.f)-(w.f-a.f)*(e.e-a.e)
+   if(dir===5?bend>0:bend<0)reverseElbow(mats,arm,fore,hand,cap)
+   // A timed Talk can inherit the reversed arm from the setup pass.
+   // Reconnect the sleeve even if the elbow is already on this side.
+   if(dir===3)mats.cornerElbow={id:fore.id,outer:15.408,inner:7.776}
    continue
   }
   if(townPalm&&near&&(!clean(cap)||hand.order?.Base!=null||hand.order?.[act]!=null||freeHand(view,dir,part)?.occupied.has(side)))continue
@@ -3796,7 +3920,7 @@ function fitListeningArm(mats,view,act,project){
  const front=[fore,hand]
  mats.sequence=[...stack.filter(l=>!front.includes(l)),...front]
  const lift=mats.release||0,root=mats.get(arm).translate(arm.x,arm.y)
- const ear=mats.get(cups).translate(245,188),palm=mats.get(hand).translate(hand.x,hand.y)
+ const ear=mats.get(cups).translate(228,185),palm=mats.get(hand).translate(hand.x,hand.y)
  // Swing around the shoulder. A linear blend across the sleeve would
  // collapse the upper arm halfway between the earcup and the wave.
  const bend=(138-111*lift)*Math.PI/180
@@ -3859,6 +3983,7 @@ function joinCastActions(from,to,progress,project){
  const out=new Map()
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
+ out.turnArt=to.mats.turnArt
  out.hatTurn=to.mats.hatTurn
  out.haircut=to.mats.haircut
  out.rearStrap=to.mats.rearStrap
@@ -4225,6 +4350,7 @@ function joinActions(from,to,progress,project){
  const before=new Map(from.ls.map(l=>[l.id,l])),after=new Map(to.ls.map(l=>[l.id,l]))
  const m=new Map(),paths=new Map()
  m.dir=to.dir
+ m.turnArt=to.mats.turnArt
  m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
  m.sequence=to.mats.sequence
  // Keep a raised palm turned during the blend. Never mirror its watch.
@@ -4939,7 +5065,7 @@ function townHairShape(name,view,draw){
   const side='M-56 1L-71 -53L-50 -51L-63 -87L-30 -70L-28 -104L-11 -87L5 -111L19 -80L43 -94L39 -64L67 -76'
   if(view===1)draw(top+'L55 -12L40 -24L27 -12L18 -27L-1 -14L-5 -22L-26 -9L-32 11L-52 22Z',3.4)
   if(view===2)draw(side+'L59 -22L48 -26L36 -12L31 -24L13 -13L7 -20L0 10L-14 21L-30 34L-35 22L-51 33Z',3.4)
-  if(view===3)draw(side+'L57 -17L50 -9L43 9L29 26L22 42L9 37L-8 54L-19 42L-34 47L-39 30L-51 35Z',3.4)
+  if(view===3)draw(side+'L60 1L53 6L50 32L43 30L30 50L19 45L9 57L-4 53L-14 60L-25 48L-39 51L-45 36L-54 38L-59 9Z',3.4)
   if(view===4)draw(top+'L56 16L47 15L37 38L26 31L18 46L9 39L-5 54L-13 43L-29 48L-33 30L-47 36L-52 15L-59 18Z',3.4)
   return true
  }
@@ -5009,12 +5135,69 @@ function townHairShape(name,view,draw){
 // The stock head and hull contain moving and stationary details in one
 // crop. Keep their original local coordinates, including edited pivots.
 // Swaps and imported masters always draw their own artwork.
+function drawTurnArt(mats,l,local,frame,draw){
+ const {name,side,v,hidden,body,phones,cord,open,quiff}=mats.turnArt
+ const ink='#241d17',paper='#fff9ea'
+ if(hidden.has(l))return true
+ if(l===body){
+  if(name==='House Head'){
+   const m=local().scale(side,1)
+   draw(m,'M-17 -73Q-33 -55 -33 1Q-2 6 34 1Q35 -46 18 -73Z',3.8,paper,ink)
+   draw(m,'M-33 -12Q-3 -7 34 -12M-26 -11V1M-18 -10V2M-9 -9V2M0 -9V3M9 -9V2M18 -10V2M26 -11V1',2.5,'none',ink)
+   draw(m,'M-18 -73Q-6 -34 18 -73ZM-9 -72L-6 -59M1 -72V-59M10 -72L8 -61',3,paper,ink)
+  }else{
+   // Keep each player's neck lean and waistband. A bound armhole,
+   // contrast side panel and double hem replace the flat centre seam.
+   const color={Jo:'#ffc83d',Pip:'#8fc7b3',Nico:'#e78965',Ace:'#af9cc7'}[name]
+   const m=local().translate(frame.x+frame.w/2,frame.y+frame.h).scale(side*frame.w/58,frame.h/112)
+   const neck=name==='Nico'?8:3,top=name==='Ace'?-73:name==='Jo'?-82:-88
+   draw(m,'M-9 '+(top+10)+'L'+(neck-9)+' -111H'+(neck+9)+'L9 '+(top+10)+'Z',3.2,paper,ink)
+   draw(m,'M-9 '+top+'Q0 '+(top+7)+' 9 '+top+'Q20 '+(top-2)+' 24 '+(top+13)+'Q18 -48 24 -36L28 -3Q2 1 -28 -3L-24 -37Q-18 -50 -24 '+(top+13)+'Q-20 '+top+' -9 '+top+'Z',3,color,ink)
+   draw(m,'M-7 -46Q-5 -24 -8 -8H4L5 -46Z',1.5,paper,ink)
+   draw(m,'M-12 '+(top+10)+'Q-17 -40 -1 -40Q14 -41 10 '+(top+10),2.4,'none',ink)
+   draw(m,'M-27 -10Q1 -6 27 -10',2,'none',ink)
+  }
+  return true
+ }
+ if(l===quiff){
+  const m=local().scale(side,1)
+  draw(m,'M-62 1Q-66 -37 -32 -41Q-26 -57 -4 -48C19 -42 55 -59 64 -34C75 -8 47 -3 15 -13Q-16 -21 -28 13Q-31 20 -34 8C-48 -3 -57 28 -42 35L-48 60Q-70 41 -62 1Z',3,ink,ink)
+  draw(m,'M-56 -17Q-43 -40 -7 -33T54 -32M1 -40Q19 -36 32 -40M-50 11Q-56 29 -49 38',2,'none','#876e61')
+  return true
+ }
+ if(l===open){
+  // Leave the inner arc uninked where the ear grows into the crown.
+  const m=local().translate(-9,-11)
+  draw(m,side<0?'M18 5C24 -21 -9 -31 -19 -10L-7 -5L-22 -1Q-24 18 -5 21':'M19 6C25 -23 -12 -31 -20 -7Q-26 15 -6 21',4,paper,ink)
+  draw(m,'M-10 0C-10 -14 10 -14 10 0S-10 14 -10 0Z',0,ink,ink)
+  return true
+ }
+ if(l===mats.turnArt.behind){
+  const far=mats.get(phones).translate(180,162)
+  draw(far,'M8 -14Q-9 -20 -13 4Q-15 26 6 22Z',4,'#efa730',ink)
+  return false
+ }
+ if(l===phones){
+  const m=local().translate(v===1?47:-12,0)
+  draw(m,v===1?'M-6 -4Q-5 -75 -54 -94Q-2 -88 8 -7Z':'M-9 -6Q-10 -74 12 -93Q0 -63 6 -6Z',3,ink,ink)
+  draw(m,'M-22 1C-18 -24 23 -25 22 7Q23 32 1 31Q-26 32 -22 1Z',5,'#efa730',ink)
+  draw(m,'M-12 1Q-9 -8 1 -7',2,'none',paper)
+  return true
+ }
+ if(l===cord){
+  const a=mats.get(l).translate(l.x,l.y),b=mats.get(phones).translate(228,179)
+  draw(new DOMMatrix(),'M'+a.e+' '+a.f+'C'+(a.e+92)+' '+(a.f+9)+' '+(b.e+90)+' '+(b.f+2)+' '+b.e+' '+b.f,3,'none',ink)
+  return true
+ }
+ return false
+}
 function flightDrawing(mats,l,item,frame,draw){
  // Earlier fitted rigs may still reference a retired stock cut.
  const originalShorts=l.kind==='shorts'&&typeof retiredParts!=='undefined'&&item===retiredParts[l.k]
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
+  if(mats.turnArt&&drawTurnArt(mats,l,local,frame,draw))return true
   const bunny=mats.rabbitTurn
   if(bunny&&(l===bunny.upright||l===bunny.folded)){
    // Preserve the independent ear flick about its own base, then project
@@ -5377,6 +5560,12 @@ function drawOrder(ls,action){
 }
 function drawingMatrix(mats,l){
  const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
+ const turn=mats.turnArt
+ if(turn?.offset.has(l))return m.translate(...turn.offset.get(l))
+ if(turn?.reflect?.arms.includes(l)){
+  const b=turn.reflect.body,root=mats.get(b)
+  return root.translate(2*b.x,0).scale(-1,1).multiply(root.inverse()).multiply(m)
+ }
  if(mats.cords?.includes(l))return m.translate(l.x,l.y).scale(1/(.89*.71),1).translate(-l.x,-l.y)
  const detail=mats.rightEyeMark
  if(detail?.far&&l===detail.mark){
