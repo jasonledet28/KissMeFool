@@ -1,8 +1,8 @@
 {
-  "build": "2.18.652",
-  "date": "2026-12-29T19:28:12-05:00",
-  "finding": "Review of 103 rigs found 11 rear hats with front detail, a missing parrot and a hand touching a fin. The revised headless sheets show back views and gestures corrected.",
-  "next": "Check the hat turns, parrot perch and Fish Head wave at conversation and walking distance in the next native playtest.",
+  "build": "2.18.654",
+  "date": "2026-12-29T19:48:19-05:00",
+  "finding": "In the headless review, all 19 flock birds have clearer eyes in both ¾ views. Toucan keeps his long bill in speech. Edited views and private artwork retain their saved fit.",
+  "next": "Check Toucan, Aviator and Dot Triangle in the standalone app at walking and conversation distances, turning into both profiles.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",

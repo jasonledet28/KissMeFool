@@ -1,8 +1,8 @@
 {
-  "build": "2.18.653",
-  "date": "2026-12-29T19:36:13-05:00",
-  "finding": "Round previews now show all actors at the angle chosen in Rig Review. Use the arrows to turn the row. Free camera restores the neighborhood perspective without changing any saved heading. The scripted and ordinary game paths stay separate.",
-  "next": "Test Round 3 with the parrot on Rear L. Turn the group in Playtest, select Free camera, then return to Rig Review to verify the selected view stayed unchanged.",
+  "build": "2.18.654",
+  "date": "2026-12-29T19:48:19-05:00",
+  "finding": "The 103-character lineup turns together in Playtest. I corrected hands during dialogue, profile waves, the long sleeve on Flower Face and 19 birds’ eye spacing. Toucan’s bill keeps its length when he talks. Existing approvals and saved edits stay separate.",
+  "next": "Review Astronaut’s Rear L Talk, Flower Face’s Front Wave and Toucan’s ¾ L Talk in the running app. Switch to Free camera, then return to the same frame in Rig Review.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",

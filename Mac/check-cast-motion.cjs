@@ -130,6 +130,33 @@ for(const name of ['Broccoli · Ink','Coffee Cop · Ink']){
   }
  }
 }
+// The ¾ bills must clear the pupils. Toucan's open drawing used
+// to shrink to the short shared crop and shift the shut bill sideways.
+for(const key of ['¾ R','¾ L']){
+ for(const label of ['Glasses Chick','Dot Triangle','Aviator','Toucan']){
+  const ls=S.cast[label+' · Ink'][key],bill=ls.find(l=>l.id==='beak')
+  for(const eye of ls.filter(l=>l.kind==='eyes'))
+   assert(bill.y-bill.h/2>eye.y+eye.h/2,label+' '+key+' touches bill')
+ }
+ const part='Toucan · Ink',bill=S.cast[part][key].find(l=>l.id==='beak'),a=api.stock[bill.k]
+ const closed=api.frameDrawing(bill,a,null),open=api.frameDrawing(bill,a,null,true)
+ assert(open.speak&&open.w>40&&open.w===closed.w&&open.x===closed.x)
+ assert.equal(api.frameDrawing(bill,{...a},null,true).w,a.talk.w,'private open bill stretched')
+ const prior={cast:{[part]:structuredClone(templates[part])},custom:{}}
+ api.fitCastPass642(prior)
+ for(const kind of ['pose','art']){
+  const ls=structuredClone(prior.cast[part][key])
+  const copy={cast:{[part]:{[key]:ls}},custom:{},castFitVersion:653}
+  if(kind==='pose')ls[0].poses={Talk:{x:ls[0].x+.25}}
+  else copy.custom[bill.k]={...a}
+  const before=structuredClone(ls)
+  fitCastPass(copy)
+  assert.deepEqual(copy.cast[part][key],before)
+  copy.custom={}
+  fitCastPass(copy)
+  assert.deepEqual(copy.cast[part][key],before,'a reopened view was refitted')
+ }
+}
 const snapshot=JSON.stringify(S.cast)
 assert.equal(fitCastPass(S),0)
 assert.equal(JSON.stringify(S.cast)===snapshot,true,'second setup changed the cast')
@@ -186,6 +213,49 @@ assert.equal(JSON.stringify(S.cast)===snapshot,true,'second setup changed the ca
 const close=(a,b,msg)=>assert(Math.abs(a-b)<1e-5,msg+' '+a+' vs '+b)
 const fields=['a','b','c','d','e','f']
 const coords=s=>s.match(/[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?/gi).map(Number)
+// Flower Face's long cuff must end on the wrist. Its inner join points
+// toward the shoulder even as she lowers the arm after an interrupted Wave.
+{
+ const part='Flower Face · Ink'
+ for(const [dir,key] of rigViewKeys.entries()){
+  const layers=S.cast[part][key]
+  const pose=(act,t)=>{
+   const ls=poseLayers(layers,act)
+   return {ls,mats:api.frame(ls,{part,dir,act},t,S),act,dir}
+  }
+  if(dir===2||dir===6){
+   assert(!pose('Wave',.5).mats.cornerElbow)
+   continue
+  }
+  const check=({ls,mats})=>{
+   const fore=ls.find(l=>l.id===mats.cornerElbow?.id)
+   assert(fore,'missing sleeve on '+key)
+   const point=l=>mats.get(l).translate(l.x,l.y)
+   const shoulder=point(ls.find(l=>l.id===fore.parent))
+   const wrist=point(ls.find(l=>l.parent===fore.id&&l.kind==='hand')),e=point(fore)
+   const a=api.stock[fore.k],strokes=[]
+   assert(api.flightDrawing(mats,fore,a,api.frameDrawing(fore,a,null),
+    (m,line,width)=>strokes.push([m.translate(...coords(line).slice(-2)),width])))
+   const [[tip,outer],[join,inner]]=strokes
+   close(tip.e,wrist.e,'Flower Face cuff X')
+   close(tip.f,wrist.f,'Flower Face cuff Y')
+   const x=join.e-e.e,y=join.f-e.f
+   assert(x*(shoulder.e-e.e)+y*(shoulder.f-e.f)>0,'outward elbow fill')
+   assert(inner<outer&&Math.hypot(x,y)+inner/2<Math.hypot(shoulder.e-e.e,shoulder.f-e.f),'elbow fill exceeds sleeve')
+  }
+  for(let i=0;i<48;i++)check(pose('Wave',i/48))
+  const wave=pose('Wave',.5),idle=pose('Idle',0)
+  assert(!idle.mats.cornerElbow)
+  check(api.joinActions(wave,idle,.25,S))
+  for(const field of ['x','r','amp','hide','art']){
+   const ls=poseLayers(layers,'Wave'),arm=ls.find(l=>l.id===wave.mats.cornerElbow.id)
+   const local={...S,custom:{}}
+   if(field==='art')local.custom[arm.k]={...api.stock[arm.k]}
+   else arm[field]=field==='hide'?true:field==='amp'?.7:arm[field]+1
+   assert(!api.frame(ls,{part,dir,act:'Wave'},.5,local).cornerElbow,'protected sleeve '+field)
+  }
+ }
+}
 // Coffee Cop's saved Wave moves the arm as a unit. Keep the bridge
 // pointing up the sleeve and the tip registered to the hand all cycle.
 for(const [dir,dx,dy] of [[0,2,10],[1,-13,8]]){
@@ -633,6 +703,52 @@ function checkCanGrip(m,ls,t,expected,label){
  assert.equal(hoodKeys.size,1)
 }
 
+// The talking crop can double back under the sleeve on one diagonal
+// per side. Check the moving wrist, including the matching rear gesture.
+{
+ const left=['Curly Girl','Windy Hat','Striped Kid','Bear','Astronaut']
+ for(const label of [...left,'Star Glasses','Princess','Dog','One Eye','Flower Face','Spritz']){
+  const part=label+' · Ink',act='Talk',side=left.includes(label)?'left':'right'
+  const dirs=label==='Astronaut'?[5]:side==='left'?[1,5]:[3,7]
+  if(['Astronaut','Bear','Striped Kid','Curly Girl','Princess','Flower Face','Spritz'].includes(label))dirs.push(2,6)
+  for(const dir of dirs){
+   const key=rigViewKeys[dir],ls=poseLayers(S.cast[part][key],act)
+   const hand=ls.find(l=>l.id==='hand_'+side),head=ls.find(l=>l.id==='head')
+   const reach=(i,project=S)=>{
+    const m=api.frame(ls,{part,dir,act},i/36,project)
+    const x=l=>m.get(l).translate(l.x,l.y).e
+    const sign=dir===2||dir===5||dir===7?1:-1
+    return (x(hand)-x(head))*sign
+   }
+   const id=part+' '+key+' Talk'
+   const sideView=dir===2||dir===6
+   const clearance=sideView?(label==='Spritz'?64:65):60
+   for(let j=0;j<36;j++)assert(reach(j)>clearance,id+' wrist behind head at '+(j+1))
+   if(sideView)continue
+   // New presentation corrections must yield to explicit edits.
+   assert(reach(18,{...S,custom:{[hand.k]:{...api.stock[hand.k]}}})<40,id+' private art')
+   hand.order={...hand.order,Talk:0}
+   assert(reach(18)<40,id+' manual stacking')
+   delete hand.order.Talk
+   hand.px+=.03
+   assert(reach(18)<40,id+' moved pivot')
+  }
+ }
+}
+// Check both peaks of each profile Wave against the character's
+// silhouette. The wrist must not collapse into the cheek or mustache.
+for(const [name,min] of [['Fry Guys',61],['Star Head',52],['Flower Cloud Girl',52],['Cap Boy',46],['Curly Boy',48]]){
+ const part=name+' · Ink',act='Wave'
+ for(const dir of [2,6]){
+  const key=rigViewKeys[dir],ls=poseLayers(S.cast[part][key],act)
+  const {hand}=api.freeHand(ls,dir,part),head=ls.find(l=>l.id==='head')
+  for(let j=14;j<34;j++){
+   const m=api.frame(ls,{part,dir,act},j/48,S)
+   const joint=l=>m.get(l).translate(l.x,l.y),h=joint(hand),a=joint(head)
+   assert(Math.hypot(h.e-a.e,h.f-a.f)>min,part+' '+key+' Wave wrist at '+(j+1))
+  }
+ }
+}
 // F663 / F692. Check the perch across the three headings formerly
 // missing it, including the stock gesture on the opposite arm.
 {

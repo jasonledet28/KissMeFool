@@ -1,8 +1,8 @@
 {
-  "build": "2.18.653",
-  "date": "2026-12-29T19:36:19-05:00",
-  "finding": "Reproduced the split Round 3 rear view in packaged 2.18.653. With 2.18.654 source, all 103 actors matched the selection in 5,928 action and direction checks. Free camera restored world headings in 309 sampled projections.",
-  "next": "Check a short landscape viewport in the native app while changing direction, walking and starting dialogue. Confirm Free camera and the two arrow buttons remain reachable after the action bar wraps.",
+  "build": "2.18.654",
+  "date": "2026-12-29T19:48:17-05:00",
+  "finding": "The .655 candidate isolated both the elbow joint and bird face corrections. 380 protected-view tests passed. Replacing the updated Toucan bill kept the private width. The corrected cuff ends on the wrist during Wave and recovery.",
+  "next": "Recheck the loaded cast, then try a short landscape viewport with the lineup angle controls. Verify the same actor and view are selected on return.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -18,7 +18,7 @@
   "watch": {
     "Laces/Mac/runtime.js": "8b2930a30899891ee865cf4c36230949f9e57ce438f064ac989ff11cca21ab1c",
     "Laces/Mac/editor.js": "ba4934c67a60dab4d4f8249b0b131de4542dfa0f7c1e4ea07b725f59fda6f985",
-    "Laces/Character Parts.html": "83fa436094ace3706432beab1fb4a883d6ed7840a820e1d4ef518f9f2c3c6de8",
+    "Laces/Character Parts.html": "6dfa16bce528051a9db1d4679d0deb30ea10802063a6fb1d34f46d64c3eb6d60",
     "Laces/Mac/build.sh": "6099dacaf7aaaf438c8d949835578627133220d941546896f2ffa6f58eea470e"
   }
 }
