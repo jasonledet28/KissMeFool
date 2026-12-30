@@ -45,6 +45,7 @@ cp Mac/Game/three.min.js Mac/editor.css Mac/Shared-Art/laces-logo.png Mac/naviga
 python3 Mac/package.py "$res"
 node Mac/check-basketball.cjs "$res/Park.html"
 node Mac/check-jo-return.cjs "$res/Park.html"
+node Mac/check-shop-hats.cjs "$res/Accessories-Shop.html"
 node Mac/check-shop-laces.cjs "$res/Accessories-Shop.html"
 node Mac/check-shop-shoes.cjs "$res/Accessories-Shop.html"
 node Mac/check-shoe-store.cjs "$res/Park.html"

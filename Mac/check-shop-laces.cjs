@@ -10,7 +10,7 @@ assert.match(html,/<nav id="shoeCollections"[^>]*hidden/)
 const code=[]
 for(const [,src,inline] of html.matchAll(/<script(?: src="([^"]+)")?>(.*?)<\/script>/gs)){
  if(!src){code.push(inline);continue}
- if(!['accessory-poses.js','shop-fitting.js','designer-laces.js','shop-laces.js','designer-shoes.js','shop-shoes.js','socks.js','sock-designs.js','shop-socks.js','deck-prints.js','grip-prints.js','ink3d.js','Mac/ink3d.js','shop-skateboards.js'].includes(src))continue
+ if(!['accessory-poses.js', 'hat-collection.js','shop-fitting.js','designer-laces.js','shop-laces.js','designer-shoes.js','shop-shoes.js','socks.js','sock-designs.js','shop-socks.js','deck-prints.js','grip-prints.js','ink3d.js','Mac/ink3d.js','shop-skateboards.js'].includes(src))continue
  let script=fs.readFileSync(path.join(path.dirname(page),src),'utf8')
  if(!process.argv[2]&&src==='shop-fitting.js'){
   const game=fs.readFileSync(path.join(__dirname,'Game/neighborhood.html'),'utf8')
@@ -37,6 +37,7 @@ class Element {
   items.forEach((item,i)=>{item.offsetTop=160*Math.floor(i/3);item.offsetHeight=150})
  }
  set innerHTML(s){
+  this.rendered=s
   this.buttons=Array.from(s.matchAll(/<button.*?>(.*?)<\/button>/g),m=>new Element(m[1]))
   this.parts={h2:new Element('h2'),small:new Element('small'),'.thread':new Element('canvas'),'.sockArt':new Element('div')}
   this.selects=Array.from(s.matchAll(/<select /g),()=>new Element('select'))

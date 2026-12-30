@@ -69,10 +69,26 @@ section.skateFitting{display:grid;grid-template-columns:minmax(288px,.89fr) minm
 @media(max-width:1050px){.skateFitting .boardTools{gap:6px}.skateFitting .boardTools input{flex-basis:40%}.skateFitting .laceGrid{max-height:max(205px,calc(100vh - 410px))}}
 @media(max-width:800px){section.skateFitting{gap:12px;grid-template-columns: minmax(238px,.8fr) minmax(0,1.12fr)}.skateFitting .laceGrid{gap:7px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.skateFitting .boardTools input{max-width:100%}.skateFitting .wheels{gap:3px}.boardReview{padding:9px}.boardReview button{font-size:13px;padding:8px}}
 @media(max-width:560px){section.skateFitting{display:block}.skateFitting .lacePreview{position:static;padding:9px;margin-bottom:14px}.skateFitting .lacePreview canvas{height:185px}.skateFitting .lacePreview h2{display:none}.skateFitting .boardLabels{margin-bottom:4px}.skateFitting .laceGrid{max-height:58vh}}
+#hatBrowse{gap:8px;margin:-5px 0 16px;padding:8px 0;border-block:1px solid #d8d2c2}
+#hatBrowse :is(input,select){font:600 15px system-ui;color:inherit;padding:9px 10px;border:1px solid #cec7b6;background:#fffdf5;border-radius:9px;max-width:100%}
+#hatBrowse input{width:205px}
+#hatCount{margin-right:auto;font:700 14px system-ui;color:#215846}
+#hatBrowse button:disabled{opacity:.45;cursor:default;box-shadow:none}
+#hatBrowse nav{gap:6px}
+#hatEmpty{grid-column:1/-1;padding:26px 0}
+@media(max-width:560px){#hatBrowse input{width:100%}#hatBrowse button{font-size:13px}}
 </style><main><small>LACES &nbsp; / &nbsp; PARK SLOPE &nbsp; / &nbsp; <span id="category">HATS</span></small>
-<header><h1>Accessories <i>Shop</i></h1><nav class="categories" aria-label="Category"><button id="hats" aria-pressed="true">Hats</button><button id="socks" aria-pressed="false">Socks</button><button id="laces" aria-pressed="false">Laces</button><button id="shoes" aria-pressed="false">Shoes</button><button id="skateboards" aria-pressed="false">Skateboards</button></nav><nav id="sockControls" hidden><button id="fit" aria-pressed="false">Try on</button><button id="recent" aria-pressed="false">New 50</button><button id="flat">Wardrobe view</button><button id="rotate">Pause spin</button></nav><nav id="tryOn" aria-label="Try on"><button>Hats only</button><button>Cap Boy</button><button>Duck</button><button>Dog</button></nav><nav id="hatControls"><button id="zoom">Full body</button><button id="chat">Talking</button></nav></header><nav id="fitTools" hidden><label>Pattern <select id="fitPattern"></select></label><nav id="fitMotion" aria-label="Preview movement"><button>Stand</button><button>Walk</button><button>Jump</button></nav><button id="fitPause" hidden>Pause</button></nav><nav id="laceCollections" aria-label="Lace collection" hidden></nav><nav id="shoeCollections" aria-label="Shoe collection" hidden></nav><section></section><footer>Try on any hat here. Your cast outfits stay unchanged.</footer></main>
+<header><h1>Accessories <i>Shop</i></h1><nav class="categories" aria-label="Category"><button id="hats" aria-pressed="true">Hats</button><button id="socks" aria-pressed="false">Socks</button><button id="laces" aria-pressed="false">Laces</button><button id="shoes" aria-pressed="false">Shoes</button><button id="skateboards" aria-pressed="false">Skateboards</button></nav><nav id="sockControls" hidden><button id="fit" aria-pressed="false">Try on</button><button id="recent" aria-pressed="false">New 50</button><button id="flat">Wardrobe view</button><button id="rotate">Pause spin</button></nav><nav id="tryOn" aria-label="Try on"><button>Hats only</button><button>Cap Boy</button><button>Duck</button><button>Dog</button></nav><nav id="hatControls"><button id="zoom">Full body</button><button id="chat">Talking</button></nav></header><nav id="fitTools" hidden><label>Pattern <select id="fitPattern"></select></label><nav id="fitMotion" aria-label="Preview movement"><button>Stand</button><button>Walk</button><button>Jump</button></nav><button id="fitPause" hidden>Pause</button></nav><nav id="laceCollections" aria-label="Lace collection" hidden></nav><nav id="shoeCollections" aria-label="Shoe collection" hidden></nav><nav id="hatBrowse" aria-label="Hat collection">
+<input type="search" id="hatSearch" aria-label="Search hats" placeholder="Name, number or style">
+<select id="hatCut" aria-label="Hat style"><option value="">All styles</option></select>
+<button id="hatNew" aria-pressed="false">New 94</button>
+<select id="hatAngle" aria-label="Hat angle" hidden><option value="0">Front</option><option value="1" selected>¾ R</option><option value="2">Right</option><option value="3">Rear R</option><option value="4">Back</option><option value="5">Rear L</option><option value="6">Left</option><option value="7">¾ L</option></select>
+<span id="hatCount" role="status"></span>
+<nav aria-label="Hat pages"><button id="hatPrev">Previous</button><select id="hatPage" aria-label="Hat page"></select><button id="hatNext">Next</button></nav>
+</nav><section></section><footer>Try on any hat here. Your cast outfits stay unchanged.</footer></main>
 <script src="shared-art.js"></script>
 <script src="accessory-poses.js"></script>
+<script src="hat-collection.js"></script>
 <script src="three.min.js"></script>
 <script src="socks.js"></script>
 <script src="sock-designs.js"></script>
@@ -97,8 +113,38 @@ const tr=(x,y,a,s,t,art)=>'<g transform="translate('+x+' '+y+') rotate('+a+') sc
 const oval=(x,y,r,h=r,f=K,s=0)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+f+'" stroke="'+K+'" stroke-width="'+s+'"/>'
 const pine='#215846',indigo='#273e62',honey='#f6ba36',clay='#cd7034',sky='#88b8c9',denim='#527596',brown='#704533'
 const styles=[['Wire Club','Rope trucker',W,pine,honey],['Loose Ends','Washed canvas',clay,clay,W],['Extra Innings','Wool snapback',indigo,indigo,W],['Night Shift','Striped work cap',W,denim,denim],['Half Pipe','Mesh trucker',honey,brown,W],['Last Stop','Faded denim',denim,indigo,honey]]
-let style=0,model=1,wide=false,talking=false
-function hat(n){
+const collection=window.hatCollection, originalCount=styles.length
+styles.push(...collection.styles)
+let model=1,wide=false,talking=false,page=0,newOnly=false
+const byId=id=>document.getElementById(id)
+const query=byId('hatSearch'),cutFilter=byId('hatCut'),pageMenu=byId('hatPage'),pageSize=12
+for(const cut of [...new Set(styles.map(s=>s[1]))].sort())cutFilter.add(new Option(cut,cut))
+function resetHatPage(){page=0;render()}
+query.oninput=cutFilter.onchange=resetHatPage
+byId('hatNew').onclick=()=>{newOnly=!newOnly;byId('hatNew').setAttribute('aria-pressed',newOnly);resetHatPage()}
+byId('hatPrev').onclick=()=>{page--;render()}
+byId('hatNext').onclick=()=>{page++;render()}
+pageMenu.onchange=()=>{page=Number(pageMenu.value);render()}
+function searchText(value){return value.trim().toLowerCase().replace(/[’']/g,'')}
+function hatPageItems(){
+ const q=searchText(query.value||'').replace(/^#/,'')
+ const items=styles.map((_,n)=>n).filter(n=>{
+  const [name,cut]=styles[n]
+  return (!newOnly||n>=originalCount)&&(!cutFilter.value||cutFilter.value===cut)&&
+   (/^[0-9]+$/.test(q)?n+1===Number(q):searchText(name+' '+cut).includes(q))
+ })
+ const count=items.length,pages=Math.max(1,Math.ceil(count/pageSize))
+ page=Math.max(0,Math.min(page,pages-1))
+ const first=page*pageSize,last=Math.min(first+pageSize,count)
+ byId('hatCount').textContent=count?(first+1)+'–'+last+' of '+count+' hats':'No hats found'
+ byId('hatPrev').disabled=page===0
+ byId('hatNext').disabled=page===pages-1
+ pageMenu.replaceChildren(...Array.from({length:pages},(_,i)=>new Option((i+1)+' / '+pages,String(i))))
+ pageMenu.value=String(page)
+ return items.slice(first,last)
+}
+function hat(n,angle=1){
+ if(n>=originalCount)return collection.hat(n-originalCount,angle)
  const [name,cut,cloth,bill,accent]=styles[n]
  const pen=(d,c=K,w=2)=>line(d,'none',w,c)
  const truck=n===0||n===4,soft=n===1||n===5
@@ -118,19 +164,20 @@ function hat(n){
  oval(0,0,17,12,brown)+pen('M-12 -5Q-6 12 10 -5',W,3)+oval(-4,6,2,2,honey)+oval(6,5,2,2,honey),
  oval(0,0,11,11,honey)+oval(-3,-3,1.6,2)+oval(4,-3,1.6,2)+pen('M-6 2Q0 10 6 2',K,2.4)+pen('M-20 -4h5M-23 1h8M-18 6h4',W,2)
  ][n]
+ if(angle!==1)return collection.variant(['rope','field','ball','rail','mesh','denim'][n],cloth,bill,accent,art,angle)
  out+=tr(truck?11:6,truck?-34:soft?-30:-31,-3,1,1,art)
  out+=line('M-42 -11Q-3 -18 41 -16Q56 -15 64 -10Q70 -4 55 -3Q20 -2 -4 -7L-40 -7Z',bill,3.6)
  if(truck)out+=pen('M-40 -15Q0 -21 41 -19',K,4.5)+'<g stroke-dasharray="4 5">'+pen('M-40 -15Q0 -21 41 -19',accent,2.3)+'</g>'
  else out+=pen('M4 -11Q36 -7 54 -8',n===2?'#5d7694':K,1.2)
  return '<g stroke-linecap="round" stroke-linejoin="round">'+out+'</g>'
 }
-function wear(i){return tr(i===22?0:-2,i===22?1:i===10?-17:-10,[-5,4,-7,-2,3,-4][style],i===22?.98:1.25,i===22?.98:1.2,hat(style))}
+function wear(i,style){return tr(i===22?0:-2,i===22?1:i===10?-17:-10,style<originalCount?[-5,4,-7,-2,3,-4][style]:collection.tilt(style-originalCount),i===22?.98:1.25,i===22?.98:1.2,hat(style))}
 const tabs=document.querySelectorAll('.categories button')
 const hatFooter=document.querySelector('footer').textContent
 function category(name){
  for(const tab of tabs)tab.setAttribute('aria-pressed',tab.id===name)
  document.getElementById('category').textContent=name.toUpperCase()
- document.getElementById('tryOn').hidden=document.getElementById('hatControls').hidden=name!=='hats'
+ byId('hatBrowse').hidden=document.getElementById('tryOn').hidden=document.getElementById('hatControls').hidden=name!=='hats'
  document.getElementById('sockControls').hidden=name!=='socks'
  if(name!=='socks')sockShop.hide()
  if(name!=='laces')laceShop.hide()
@@ -143,17 +190,25 @@ function category(name){
  document.querySelector('footer').textContent=hatFooter;render()
 }
 for(const tab of tabs)tab.onclick=()=>category(tab.id)
+const angleMenu=byId('hatAngle')
+angleMenu.onchange=render
 function render(){
+ angleMenu.hidden=Boolean(model)
  const i=[0,22,12,10][model]
  document.querySelectorAll('#tryOn button').forEach((el,j)=>el.setAttribute('aria-pressed',j===model))
  for(let el of [zoom,chat])el.hidden=!model
  zoom.setAttribute('aria-pressed',wide);chat.setAttribute('aria-pressed',talking)
- document.querySelector('section').innerHTML=styles.map(([name,type,...sw],n)=>{
- style=n
- const art=!model?hat(n):accessoryPoses[i][Number(talking)].replace(/@([^@]+)@/g,(_,key)=>key==='hat'?wear(i):fittings[key])
- const box=!model?'-57 -75 137 94':wide?'-118 -308 236 368':(talking?'-128 -304 256 210':'-100 -304 200 164')
- return '<article><div><small>0'+(n+1)+'</small><span>'+sw.map(c=>'<em style="background:'+c+'"></em>').join('')+'</span></div><svg role="img" aria-label="'+name+'" viewBox="'+box+'">'+art.replace(/(id="|url\(#)(tails|wrap|sleeves)/g,'$1$2'+n)+'</svg><div><h2>'+name+'</h2><b>'+type+'</b></div></article>'
- }).join('')
+ document.querySelector('section').innerHTML=hatPageItems().map(n=>{
+ const [rawName,type,...sw]=styles[n]
+ const name=rawName.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+ const art=!model?hat(n,Number(angleMenu.value||1)):accessoryPoses[i][Number(talking)].replace(/@([^@]+)@/g,(_,key)=>key==='hat'?wear(i,n):fittings[key])
+ // Leave room above Dog's ears for the pom-pom without cropping the shoes.
+ const extra=i===10&&type==='Ski knit'?14:0
+ const angle=Number(angleMenu.value||1)
+ const box=!model?[angle===0||angle===4?-68.5:angle>4?-80:-57,-75,137,94]:
+  wide?[-118,-308-extra,236,368+extra]:talking?[-128,-304-extra,256,210+extra]:[-100,-304-extra,200,164+extra]
+ return '<article><div><small>'+String(n+1).padStart(2,'0')+'</small><span>'+sw.map(c=>'<em style="background:'+c+'"></em>').join('')+'</span></div><svg role="img" aria-label="'+name+'" viewBox="'+box.join(' ')+'">'+art.replace(/(id="|url\(#)(tails|wrap|sleeves)/g,'$1$2'+n)+'</svg><div><h2>'+name+'</h2><b>'+type+'</b></div></article>'
+ }).join('') || '<p id=hatEmpty>Try another name or number, or choose All styles.</p>'
 }
 document.querySelectorAll('#tryOn button').forEach((el,j)=>el.onclick=()=>{model=j;render()})
 zoom.onclick=()=>{wide=!wide;render()};chat.onclick=()=>{talking=!talking;render()};render()
