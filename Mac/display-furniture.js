@@ -19,6 +19,16 @@ globalThis.ScribbleFurniture=(()=>{
  const jade='#258173',mint='#8ec9ac',red='#df5439',steel='#a2b6b2',blue='#3b6584'
  const tau=2*Math.PI
 
+ // Use one renderer for the original finds and each subsequent collection.
+ // Row order sets catalog numbers. Saves and votes always use stable IDs.
+ const makers=new Map()
+ function addSeries(rows,draw){
+  for(const [id,name,series,height,detail] of rows){
+   if(items.some(it=>it.id===id))throw Error('Duplicate furniture '+id)
+   items.push({id,name,series,height,detail})
+   makers.set(id,draw)
+  }
+ }
  function make(T,item){
   const {id}=item
   const points=[],colors=[]
@@ -317,7 +327,11 @@ globalThis.ScribbleFurniture=(()=>{
     })
     break
    }
-   default:throw Error('Unknown furniture '+id)
+   default:{
+    const draw=makers.get(id)
+    if(!draw)throw Error('Unknown furniture '+id)
+    draw(item,{T,add,box,round,disk,rod,plate,face,legs,tau,ink,oak,wood,walnut,cream,gold,jade,mint,red,steel,blue})
+   }
   }
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
@@ -329,5 +343,5 @@ globalThis.ScribbleFurniture=(()=>{
   mesh.name=item.name
   return mesh
  }
- return {items,make}
+ return {items,make,addSeries}
 })()

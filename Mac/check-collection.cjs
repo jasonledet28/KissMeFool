@@ -5,7 +5,7 @@ const T=require('./Game/three.min.js')
 const source=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
 const script=f=>source(f+'.js')
 const read=f=>fs.readFileSync(path.join(process.argv[2],f),'utf8')
-const files=['collectible-toys','display-furniture','display-collection']
+const files=['collectible-toys','display-furniture','furniture-house','furniture-goods','furniture-block','display-collection']
 const extract=(str,a,b)=>{
  const i=str.indexOf(a),j=str.indexOf(b,i+1)
  assert(i>=0&&j>i,a)
@@ -19,7 +19,11 @@ vm.runInContext(files.map(script).join('\n'),ctx)
 const {ScribbleToys:figures,ScribbleFurniture:furniture,ScribbleCollection:collection}=ctx
 const ids=figures.items.map(t=>t.id)
 assert.equal(ids.length,100)
-assert.equal(furniture.items.length,12)
+assert.equal(furniture.items.length,200)
+assert.deepEqual(Array.from(furniture.items.slice(0,12),a=>a.id),[
+ 'stoop-table','milk-crate','tube-tv','tram-locker','sunny-stool','record-player',
+ 'cable-spool','mushroom','dice-cube','barber-stand','tool-chest','book-stack'
+])
 for(const catalog of [figures,furniture]){
  const shapes=new Set()
  assert.equal(new Set(catalog.items.map(a=>a.id)).size,catalog.items.length)
@@ -35,6 +39,15 @@ for(const catalog of [figures,furniture]){
   const points=Array.from({length:50},(_,i)=>sample.getY(Math.floor(sample.count*i/50)))
   shapes.add([sample.count,...size.toArray(),...points].join(','))
   if(catalog===furniture){
+   // Cover the largest footprints of the 100 figures, including both
+   // outer feet. An overall bounding box misses holes in a seat or lid.
+   assert(Math.abs(bounds.max.y-a.height)<.0001&&size.z<=.831,a.name)
+   const ray=new T.Raycaster()
+   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+    ray.set(new T.Vector3(.215*i/3,2,.175*j/3),new T.Vector3(0,-1,0))
+    const hit=ray.intersectObject(mesh)[0]
+    assert(hit&&Math.abs(hit.point.y-a.height)<.0001,a.name+' landing surface')
+   }
    const d={furniture:a.id,toy:ids[0]},pair=collection.stand(T,d)
    pair.updateMatrixWorld(true)
    const toy=new T.Box3().setFromObject(pair.children[0])
@@ -72,6 +85,40 @@ collection.apply(null)
 assert.equal(collection.read(),null)
 assert.equal(collection.wins().length,100)
 assert.equal(map.size,2)
+// Exercise the shop's actual save path against a private review document.
+// Figure #001 and furniture #001 must never share a key.
+const shop=script('collection-shop')
+const reviews={items:{existing:true}}
+const editorTest=vm.createContext({
+ catalog:[figures,furniture],states:[{index:0},{index:0}],tab:0,visible:[0],
+ status:{},reviews,window:{},reviewKey:'test-reviews',localStorage,labBuild:'test',
+ mark(){},showVote(){},send({reviews}){editorTest.window.reviewSaved(reviews.updated,true)}
+})
+vm.runInContext(extract(shop,'const item=i=>','const pairing=')+
+ extract(shop,'const entry=it=>','let selectedVote=')+
+ extract(shop,'function matchesReview(it)','function populate()'),editorTest)
+const {saveReview,vote,decision,matchesReview}=editorTest
+saveReview('like','Keep the shoes.')
+editorTest.tab=1
+saveReview('','Try a brass pull.\nLower the shelf.')
+assert.equal(decision(furniture.items[0]),'new')
+vote('redo')
+vote('replace')
+const stored=JSON.parse(map.get('test-reviews'))
+const rec=stored.collectionReview.record
+assert(stored.items.existing)
+assert.equal(rec['toy:'+ids[0]].vote,'like')
+assert.equal(rec['toy:'+ids[0]].note,'Keep the shoes.')
+assert.equal(rec['furniture:'+d.furniture].vote,'replace')
+assert.equal(rec['furniture:'+d.furniture].note,'Try a brass pull.\nLower the shelf.')
+vote('replace')
+editorTest.states[1].filter='feedback'
+assert(matchesReview(furniture.items[0]))
+assert(!matchesReview(furniture.items[1]))
+editorTest.states[1].filter=''
+saveReview('','')
+assert(!reviews.collectionReview.record['furniture:'+d.furniture])
+assert.equal(collection.wins().length,100)
 if(process.argv[2]){
  const editor=read('editor.js'),runtime=read('runtime.js')
  for(const f of files){
@@ -84,4 +131,4 @@ if(process.argv[2]){
  assert(runtime.includes('ScribbleCollection.stand(THREE,globalThis.homeDisplay)'))
  new vm.Script(editor);new vm.Script(runtime)
 }
-console.log('Collectibles · 100 sculpts, 12 furniture fits, editor persistence, prize merging and Playtest handoff passed')
+console.log('Collectibles · 100 sculpts, 200 furniture fits, editor persistence, prize merging and Playtest handoff passed')
