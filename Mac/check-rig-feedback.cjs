@@ -109,8 +109,15 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
  const el=k=>els['rr'+k]
  const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
  const press=(k,i)=>i===undefined?el(k).click():el(k).children[i].click()
+ function keydown(patch={},focus=null){
+  ctx.root.activeElement=focus&&{matches:selector=>selector.split(',').includes(focus),isContentEditable:focus==='editable'}
+  const event={key:'l',code:'KeyL',preventDefault(){this.consumed=true},...patch}
+  events.keydown?.(event)
+  ctx.root.activeElement=null
+  return !!event.consumed
+ }
  const paste=()=>events.paste({clipboardData:{files:[{type:'image/png'}]},preventDefault(){}})
- return {painted,notices,tick:t=>animate(t),api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
+ return {painted,notices,tick:t=>animate(t),api,el,change,press,paste,keydown,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
    hold:b=>delayed=b,deliver:()=>held.splice(0).forEach(f=>f()),setSave:b=>saved=b,
    finish:ok=>{rounds.at(-1).status=ok?'finished':'failed';reply()},
    reload:()=>app({disk,prefs,rounds,images,rigTuning}),open:async()=>{api.open();await pause()}}
@@ -432,6 +439,42 @@ async function reviewFilter(){
  console.log('pass: In review filters latest changes, drafts and Revise, preserves pins, wraps, resumes and clears on approval')
 }
 
+async function likeShortcut(){
+ const r=app(),{el,keydown,change,press}=r
+ await r.open()
+ const button=el('Votes').children[1],key='r27|Run|side'
+ assert.equal(button['aria-keyshortcuts'],'L')
+ for(const focus of ['input','textarea','select','editable'])assert(!keydown({},focus))
+ for(const flag of ['ctrlKey','altKey','metaKey','isComposing','defaultPrevented'])assert(!keydown({[flag]:true}))
+ el('Dialog').showModal()
+ assert(!keydown())
+ el('Dialog').close()
+ assert.deepEqual(r.disk,initial())
+ assert(keydown())
+ assert(keydown({repeat:true}))
+ await pause()
+ assert.equal(button['aria-pressed'],'true')
+ assert.equal(r.disk.rigReview.record[key].vote,'Like')
+ assert.equal(r.sent.filter(m=>m.reviews).length,1)
+ assert(keydown({key:'L'}))
+ assert(!r.disk.rigReview.record[key])
+ change('Scrub',3)
+ change('Note','Left sleeve')
+ const before=clone(r.disk.rigReview.record[key])
+ assert.equal(before.vote,'Revise')
+ assert(!keydown({},'textarea'))
+ assert(keydown())
+ await pause()
+ // An explicit vote supersedes the automatic Revise on the first keystroke.
+ delete before.voteBeforeNote
+ assert.deepEqual(r.disk.rigReview.record,{[key]:{...before,vote:'Like'}})
+ press('Views',0);await pause()
+ assert.equal(button['aria-pressed'],'false')
+ assert.equal(r.rounds.length,0)
+ r.api.leave()
+ assert(!keydown())
+ console.log('pass: L toggles the selected Like once, preserves pinned notes and ignores editing, dialogs and modifiers')
+}
 async function thumbnailVotes(){
  const r=app(),{el,press,change}=r
  await r.open()
@@ -664,4 +707,4 @@ async function applyToAllPoses(){
  console.log('pass: apply and undo all eight directions, partial settings, rig isolation, redraw, reopen, per-view reset and save failure')
 }
 
-check().then(pins).then(versioncheck).then(reviewFilter).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).catch(err=>{console.error(err);process.exitCode=1})
+check().then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).catch(err=>{console.error(err);process.exitCode=1})

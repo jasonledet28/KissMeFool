@@ -24,6 +24,8 @@ For regression coverage run `node Mac/check-human-fittings.cjs` and `node Mac/ch
 
 Open **Rig Review** in the sidebar or choose a character under **Characters → Rig Review**. Playback reads the saved Character Parts project, including local artwork and pose-specific layer order. **Edit in Parts** opens the selected pose and direction. Finish the edit there, then return to Rig Review to see the saved change. The review itself leaves the rig untouched.
 
+Press **L** to toggle **Like it** for the selected pose and direction. Pressing it again removes the like. The shortcut leaves notes and attachments intact and stays off while you type or use a slider, dropdown or dialog.
+
 Choose **In review** in the cast dropdown to work through the current batch. The number counts characters. The second dropdown above the animation lists that character’s poses and directions. Its arrows step through the notes, wrapping at the ends. Pinned notes open on their saved frame. You can still watch other poses and use **Notes** to revisit earlier rounds.
 
 The batch includes the latest submission’s changed poses, fresh drafts and open **Revise** votes. A new **Like** or **Keep** clears a submitted item when there’s no fresh note or image. A vote submitted together with a note keeps the note in review. When the queue empties the dropdown returns to **All**.

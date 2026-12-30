@@ -542,6 +542,7 @@ const rigReview=(()=>{
  // Store a separate draft for every action and direction. A vote alone is
  // never a submission. Keep an immutable copy of each sent note in Rig Rounds.
  const votes=['Keep','Like','Revise']
+ const likeButton=()=>by('Votes').children[votes.indexOf('Like')]
  function framePin(){
   if(playing||act==='Rest')return {}
   return {frame:frameAtPhase(phase,solo.frames)+1,fps:solo.c.fps,
@@ -818,9 +819,15 @@ const rigReview=(()=>{
   if(file){e.preventDefault();attach(file)}
  }
  function keyboard(e){
-  if(!active||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||by('Dialog').open||
+  if(!active||e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||by('Dialog').open||
+    root.activeElement?.isContentEditable||
     root.activeElement?.matches('input,textarea,select')||
     (e.code==='Space'&&root.activeElement?.matches('.rr-tune-actions button')))return
+  if(e.key==='l'||e.key==='L'||(!e.key&&e.code==='KeyL')){
+   e.preventDefault()
+   if(!e.repeat)likeButton().click()
+   return
+  }
   const op={ArrowLeft:'Prev',ArrowRight:'Next',Comma:'Back',Period:'Forward',Space:'Play'}[e.code]
   if(op){e.preventDefault();by(op).click()}
  }
@@ -876,6 +883,8 @@ const rigReview=(()=>{
   by('Speed').onchange=e=>{speed=+e.target.value;persistPrefs()}
   for(const b of by('Actions').children)b.onclick=()=>change(row,rigActions[+b.dataset.index],dir)
   for(const b of by('Modes').children)b.onclick=()=>{layout=modes[+b.dataset.index];refresh()}
+  likeButton().title='Like it (L)'
+  likeButton().setAttribute('aria-keyshortcuts','L')
   for(const b of by('Votes').children)b.onclick=()=>{
    const vote=votes[+b.dataset.index]
    edit({vote:current().vote===vote?'':vote})
