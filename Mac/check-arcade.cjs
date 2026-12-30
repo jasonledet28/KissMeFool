@@ -129,6 +129,14 @@ function cabinet(i,c){
   events.keyup({key:'ArrowRight'});events.keyup({key:'ArrowUp'});frames(4)
   assert(c.text.includes('GAME OVER'),'Releasing a chord must not start a replay')
  }
+ if(i===2){
+  key('ArrowLeft');key(' ');events.keyup({key:'ArrowLeft'});frames(8)
+  assert(c.text.some(t=>t.startsWith('FRONTSIDE 360')),'Hold an arrow and jump')
+  key('ArrowRight');events.keyup({key:'ArrowRight'});frames(8)
+  assert(c.text.some(t=>t.startsWith('FRONTSIDE 360')),'Only the first trick counts')
+  frames(40);key(' ');frames(8);key('ArrowDown');events.keyup({key:'ArrowDown'})
+  assert(c.text.some(t=>t.startsWith('360 SHOVE-IT')),'Flick after jumping')
+ }
 }
 function revisit(i,c){
  const best=records.get(cabinetKey(i))
@@ -138,16 +146,17 @@ function revisit(i,c){
   frames(56)
   assert(c.text.includes('POWER SHOES!  +5')&&c.text.includes('SCORE  8'),'Power shoes')
   frames(16)
-  assert(c.text.includes('TAGGED!  +15')&&c.text.includes('SCORE  25'),'Turn the chase around')
+  assert(c.text.includes('CHOMP!  +15')&&c.text.includes('SCORE  24'),'Bite before the next gum')
   frames(36);assert(c.text.includes('SCORE  26'),'Wait for a direction at the wall')
   key('ArrowUp');frames(24)
   assert(c.text.includes('SCORE  28'),'Resume with a keyboard turn')
  }else if(i===1){
-  assert(c.text.includes('GO'))
+  const noSignal=()=>assert(!c.text.includes('GO')&&!c.text.includes('WAIT'),'No traffic hints')
+  noSignal()
   for(let step=0;step<6;step++){tap();frames(12)}
   assert(c.text.includes('ACROSS!  +5'))
-  frames(49);assert(c.text.includes('WAIT'),'Second crossing has oncoming traffic')
-  frames(72);assert(c.text.includes('GO'),'Signal changes back when traffic clears')
+  frames(49);noSignal()
+  frames(72);noSignal()
   key(' ');frames(5)
  }else{
   frames(86);tap();frames(86);key(' ');frames(26)
@@ -273,6 +282,17 @@ for(const [width,height] of [[568,320],[1024,768]])for(const m of room.machines)
    assert(screen.map.image.text.includes('SCORE  26'),'Holding straight must stop Mac at the wall')
    events.pointermove({...e,clientY:e.clientY-34});frames(24)
    assert(screen.map.image.text.includes('SCORE  28'),'Resume by steering up on the same stick')
+  }
+  if(m.name==='TONY PIGEON SKATE'){
+   const c=screen.map.image
+   events.pointerdown(touch(buttons[0],0,2));frames(5)
+   assert(c.text.some(t=>t.startsWith('TRE FLIP')),'Stick right plus button')
+   events.pointermove({...e,clientY:e.clientY-34});frames(6)
+   assert(c.text.some(t=>t.startsWith('TRE FLIP')),'A second stick motion cannot swap tricks')
+   events.pointermove(e);frames(44)
+   events.pointerdown(touch(buttons[1],0,2));frames(6)
+   events.pointermove({...e,clientY:e.clientY-34})
+   assert(c.text.some(t=>t.startsWith('HEELFLIP')),'Button then stick up')
   }
   if(claw){const x=claw.carriage.position.x;frames(6);assert(claw.carriage.position.x>x)}
  }

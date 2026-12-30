@@ -213,7 +213,7 @@ function jointForAction(l,action){
 // The editor needs the same references while packaging a live rig.
 // The game receives the pre-fitted references with that bundle.
 function referenceLayers(source,view){
- if(typeof separateView!=="function"||!source||!view?.some(l=>l.attachedArt)||source.some(l=>l.attachedArt))return source
+ if(typeof separateView!=="function"||!source||!view?.some(l=>l.attachedArt||(l.id==='headwear'||l.id==='cord_right')&&l.k.startsWith('piece-'))||source.some(l=>l.attachedArt))return source
  const cache=referenceLayers.cache??=new WeakMap()
  if(!cache.has(source)){
   const ref=structuredClone(source)
@@ -570,7 +570,9 @@ function separateView(ls,project,neckwear=false){
  const groups=new Map(),taken=new Set(ls.map(l=>l.id))
  for(const l of ls){
   const item=stock[l.k]||retiredParts[l.k],pieces=(neckwear?item?.neckwearKit:item)?.pieces?.[l.id]
-  if(!pieces||l.poseOnly||l.talkPivot||rigAsset(project,l.k)!==item||
+  // The single replacement lead keeps the wrist's existing speech pivot.
+  const lead=l.id==='cord_right'&&pieces?.length===1
+  if(!pieces||l.poseOnly||(l.talkPivot&&!lead)||rigAsset(project,l.k)!==item||
     pieces.some((p,i)=>i&&taken.has(p.id)||rigAsset(project,p.k)!==stock[p.k]))continue
   const [base,...extras]=pieces
   const fit=a=>{
@@ -580,6 +582,13 @@ function separateView(ls,project,neckwear=false){
    const clean={...a,k:base.k,w:base.w*sx,h:base.h*sy,px:a.flip?1-pivot:pivot,py:(oy-base.top)/base.h}
    if(usesBaseArt(a))clean.baseDrawing=base.k
    return [clean,...extras.map(p=>{
+    // Both halves share the original pivot but move independently under
+    // the head. A saved transformation of the pair applies to each half.
+    if(l.id==='mustache'&&p.id==='mustache_right'){
+     const pivot=(ox-p.left)/p.w
+     return {...a,id:p.id,k:p.k,attachedArt:l.id,w:p.w*sx,h:p.h*sy,
+      px:a.flip?1-pivot:pivot,py:(oy-p.top)/p.h,...(usesBaseArt(a)?{baseDrawing:p.k}:{})}
+    }
     const x=a.x+flip*(p.left+p.w/2-ox)*sx*(a.scaleX??1)
     const y=a.y+(p.top+p.h/2-oy)*sy*(a.scaleY??1)
     const parent=({buckle:'belt',paint_spots:'apron',satchel:'satchel_strap',badge:'vest'})[p.id]
@@ -2140,7 +2149,15 @@ function originalFace(c,base,mats){
 }
 function matrixList(time,motion={},view=layers(),project){
  const mats=poseMatrices(time,motion,view,project)
- if(time==null&&motion.part?.endsWith(' Mouse · Ink'))fitMouseTail(mats,motion,view,project)
+ if(motion.part?.endsWith(' Mouse · Ink')){
+  if(time==null)fitMouseTail(mats,motion,view,project)
+  if(motion.dir){
+   const hat=view.find(l=>l.id==='hat')
+   const ref=templates[motion.part]?.[rigViewKeys[motion.dir]]?.find(l=>l.id==='hat')
+   if(ref&&hat&&!hat.hide&&!usesBaseArt(hat)&&stockRegistration([ref],project)(hat))
+    mats.hatTurn={name:motion.part.slice(0,-' Mouse · Ink'.length),layer:hat}
+  }
+ }
  // Re-aim Astronaut’s far sleeve in the two Stand turns. Keep the artist’s
  // Wave rotations and any independently fitted shoulder or elbow.
  if(time==null&&motion.act==='Rest'&&motion.part==='Astronaut · Ink'&&[1,7].includes(motion.dir)){
@@ -2159,11 +2176,13 @@ function matrixList(time,motion={},view=layers(),project){
   fitListeningArm(mats,view,motion.act,project)
  if(motion.act==='Talk')fitTalkCuff(mats,motion,view,project)
  if(motion.dir%4&&view.some(l=>l.kind==='shoulder'))fitProfileCuffs(mats,motion,view,project)
- fitTownSleevesAndHands(mats,motion,view,project)
+ fitTownSleevesAndHands(mats,motion,view,project,time)
  fitTownDepth(mats,motion,view,project)
  if(motion.part==='Princess · Ink'&&motion.dir>=2&&motion.dir<=6){
-  const ref=templates[motion.part][rigViewKeys[motion.dir]].find(l=>l.id==='hair_front')
-  mats.princessHair={dir:motion.dir,ref}
+  const ref=templates[motion.part]?.[rigViewKeys[motion.dir]]?.find(l=>l.id==='hair_front')
+  const fringe=view.find(l=>l.id==='hair_front')
+  if(ref&&fringe?.k===ref.k&&!usesBaseArt(fringe)&&(!project||rigAsset(project,ref.k)===stock[ref.k]))
+   mats.princessHair={dir:motion.dir,ref}
  }
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
@@ -2185,22 +2204,85 @@ function townPoseRefs(source,part,dir,act){
 // Resolve depth on the live stack. Keep the editable hierarchy, order
 // overrides and imported drawings intact, including across action changes.
 function fitTownDepth(mats,{part,dir,act},view,project){
- const star=part==='Star Glasses · Ink',cowboy=part==='Cowboy · Ink'
+ // The chimney sits over the character’s left wall. Keep the stack and
+ // puffs together as the front turns away. The breeze stays screen right.
+ const chimney=part==='House Head · Ink'&&dir
+ const bear=part==='Bear · Ink'&&(dir===2||dir===5||dir===7)
+ if(chimney||bear){
+  const base=templates[part]?.[rigViewKeys[dir]]
+  if(base){
+   const refs=townPoseRefs(referenceLayers(base,view),part,dir,act)
+   const same=stockRegistration(refs,project),get=id=>view.find(l=>l.id===id)
+   const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&same(l)&&l.order?.Base==null&&
+    (l.order?.[act]==null||l.order[act]===refs.find(r=>r.id===l.id)?.order?.[act])
+   if(chimney){
+    const stack=get('chimney'),smoke=get('smoke'),roof=get('roof')
+    if([stack,smoke,roof,get('head')].every(clean)){
+     const dx=roof.x+[25,18,0,-18,-25,-18,0,18][dir]-stack.x
+     mats.roofTurn={stack,smoke,dx,dy:dir===2||dir===6?-15:dir===4?0:-6,flip:dir>4}
+    }
+   }else{
+    const patch=get('patch'),strap=get('patch_strap'),eyes=get('eyes')
+    // Bear's legacy Wave stores an unrotated head under the arm lift.
+    const head=get('head')
+    const legacy=act==='Wave'&&head?.r===0&&head.order?.Wave==null&&clean({...head,r:dir===5?-3:3})
+    if((clean(head)||legacy)&&dir===5){
+     // Rest already has this strap flipped. Only match the same turn
+     // on the remaining original, unflipped crops.
+     if(clean(strap)&&!strap.flip)mats.rearStrap=strap
+    }else if((clean(head)||legacy)&&[patch,strap,eyes].every(clean))
+     mats.bearTurn={patch,strap,eyes,profile:dir===2}
+   }
+  }
+ }
+ const cowboy=part==='Cowboy · Ink',princess=part==='Princess · Ink'
+ const name=part.split(' · ')[0],v=Math.min(dir,8-dir),sign=dir>4?-1:1
+ // Preserve the front drawings and the two liked left ¾ views.
+ const haircut=dir>0&&!(dir===7&&cowboy)&&
+  /^(Star Glasses|Cowboy|Flower Dress|Curly Boy|Curly Girl|Striped Kid) · Ink$/.test(part)
  const jeans=part==='Flower Dress · Ink',hood=part==='Hoodie Kid · Ink'
- if(!(star&&[1,3,4,5].includes(dir)||cowboy&&(dir===1||dir===2)||jeans||hood&&(dir===2||dir===6)))return
+ const dog=part==='Dog · Ink',turn=(dog||haircut||princess&&dir!==7)&&(v===1||v===2)
+ const tuck=dir===1?(part==='Duck · Ink'?5:part==='Bear · Ink'?8:princess?7:0):
+  dir===7&&(part==='Duck · Ink'||part==='Bear · Ink')?4:0
+ const rabbit=name==='Rabbit'&&dir,cat=name==='Stoop Cat'&&[3,4,6,7].includes(dir)
+ const oneSide=(dir===6||dir===7)&&(dog||part==='Windy Hat · Ink')
+ if(!(rabbit||cat||turn||haircut||jeans||hood&&v===2||tuck||oneSide))return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const refs=townPoseRefs(source,part,dir,act)
  const original=stockRegistration(refs,project)
  const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l)
  const get=id=>view.find(l=>l.id===id)
+ // Keep the shirt print clear of the outer seam. Use the body as
+ // anchor so a moving pose never adds a second offset to its rest fit.
+ if(tuck){
+  const shirt=get('body'),print=get('shirt_print')
+  const ref=townPoseRefs(referenceLayers(source,view),part,dir,act)
+  const match=stockRegistration(ref,project)
+  if([shirt,print].every(l=>{
+   if(!l||l.hide||usesBaseArt(l)||!match(l))return false
+   const base=ref.find(r=>r.id===l.id)
+   return (l.amp??1)===(base.amp??1)&&l.order?.Base==null&&
+    (l.order?.[act]==null||l.order[act]===(base.order?.[act]??ref.indexOf(base)))
+  })&&print.attachedArt==='body')
+   mats.set(print,mats.get(shirt).translate(-sign*tuck,part==='Bear · Ink'?1:0))
+ }
  if(hood){
   // Undo both projection factors around each cord's own knot.
   mats.cords=view.filter(l=>l.id.startsWith('cord_')&&clean(l))
   return
  }
- const hair=get('hair_front')
- if(star&&dir!==1&&clean(hair))mats.curls=hair
+ const hair=get('hair_front'),head=get('head')
+ if(haircut&&hair&&!hair.hide&&!usesBaseArt(hair)){
+  const ref=source.find(l=>l.id==='hair_front'),base=source.find(l=>l.id==='head')
+  if(base&&ref&&hair.k===ref.k&&(!project||rigAsset(project,hair.k)===stock[hair.k]))
+   mats.haircut={name,v,sign,hair,ref,base,head}
+  if(mats.haircut&&clean(head)){
+   const bird=get('nest_bird'),clip=get('flower_clip')
+   if(name==='Curly Boy'&&clean(bird))mats.nestBird=bird
+   if((name==='Curly Girl'||jeans)&&clean(clip))mats.townFlower=clip
+  }
+ }
  if(view.some(l=>l.order?.Base!=null))return
  // Generated Wave ranks include the separated shirt print or vest.
  // Compare the actual order, including these extra layers.
@@ -2209,6 +2291,13 @@ function fitTownDepth(mats,{part,dir,act},view,project){
   const reach=drawOrder(refs,act).slice(-2).map(l=>l.id)
   const expected=view.filter(l=>!reach.includes(l.id)).map(l=>l.id).concat(reach)
   if(view.some(l=>expected[l.order?.Wave]!==l.id))return
+ }
+ // The front viewer's left is the character's right. The monocle and
+ // spot follow that eye around the far cheek and out of sight in Left.
+ if(oneSide){
+  const mark=get(dog?'eye_spot':'glasses'),near=get(v===1?'eye_right':'eyes'),far=get('eye_left')
+  if([head,mark,near,...(v===1?[far]:[])].every(clean))
+   mats.rightEyeMark={mark,near,far,dog}
  }
  let stack=mats.sequence??drawOrder(view,act),changed=false
  function behind(l,front){
@@ -2220,12 +2309,42 @@ function fitTownDepth(mats,{part,dir,act},view,project){
  if(jeans){
   for(const side of ['left','right'])behind(get('shoe_'+side),get('leg_'+side))
  }
- if(star&&dir===1||cowboy&&dir===2){
-  const ear=get('ear_right'),head=get('head')
-  behind(ear,head)
-  if(changed)mats.farEar=ear
+ // The mirrored crops keep the same ear IDs. Dog's loose ear needs
+ // only the depth change, retaining the full swing around its hinge.
+ let near=get('ear_left'),far=get('ear_right')
+ if((rabbit||cat)&&[near,far,head].every(clean)){
+  const x=head.x+head.w*(.5-head.px)
+  if(cat)mats.earSwap={a:near,b:far,h:head,axis:2*x}
+  if(rabbit){
+   mats.rabbitTurn={upright:near,folded:far,x,head}
+   if(dir<=3)behind(far,near)
+  }
  }
- if(cowboy){
+ // The gold stud belongs to Striped Kid's anatomical left. Mirroring
+ // the head crops alone puts it on the wrong ear in four directions.
+ if(name==='Striped Kid'&&[3,4,6,7].includes(dir)&&[near,far,head].every(clean)){
+  mats.earSwap={a:near,b:far,axis:near.x+far.x}
+  const tmp=near
+  near=far
+  far=tmp
+ }
+ if(turn||haircut&&v===3){
+  const ear=v===3?near:far
+  behind(ear,head)
+  if(!dog&&clean(ear)&&clean(head))mats.farEar=ear
+ }
+ if(mats.haircut&&v<4&&clean(head)){
+  // The near ear travels from the side of the cheek to the middle of
+  // the profile. Keep the original artwork, pivot and parent rotation.
+  const ear=v===3?far:near
+  if(clean(ear)){
+   const x=head.x+head.w*(.5-head.px+sign*[0,-38,-9,40][v]/110)
+   const center=ear.x+(.5-ear.px)*ear.w
+   const dx=x-(mats.earSwap?mats.earSwap.axis-center:center)
+   mats.nearEar={ear,dx}
+  }
+ }
+ if(cowboy&&(dir===1||dir===2)){
   const group=stack.filter(l=>['arm_left','forearm_left','shoulder_left','pony'].includes(l.id))
   // The fitted profile already has an angled forearm and reversed pony.
   if(group.length===4&&group.every(l=>clean(l)||dir===2&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&
@@ -2240,13 +2359,30 @@ function fitTownDepth(mats,{part,dir,act},view,project){
  }
  if(changed){mats.sequence=stack;mats.townDepth=true}
 }
+function reverseElbow(mats,arm,fore,hand,cap){
+ const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
+ const angle=(u,v)=>Math.atan2(v.f-u.f,v.e-u.e)*180/Math.PI
+ const axis=angle(a,w)
+ const turn=(l,p,r)=>mats.set(l,new DOMMatrix().translate(p.e,p.f).rotate(r).translate(-p.e,-p.f).multiply(mats.get(l)))
+ for(const l of cap?[arm,cap]:[arm])turn(l,a,2*(axis-angle(a,e)))
+ for(const l of [fore,hand])turn(l,w,2*(axis-angle(e,w)))
+}
 // Screen right in Rear R belongs to the left joint. Keep the lowered
 // palm independent of the opposite hand's speaking crop.
-function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
+function fitTownSleevesAndHands(mats,{part,dir,act},view,project,time){
+ // bipedMotion calls matrixList(null) internally. Reflect the final
+ // elbow only, leaving the speaking gesture and wrist targets intact.
+ const backElbow=dir===5&&/^(Fry Guys|Spritz|Inspector|Curator) · Ink$/.test(part)&&(act==='Rest'||time!=null)&&act!=='Talk'
  const house=part==='House Head · Ink',rain=part==='Rain Cloud · Ink'
- const rear=(dir===3||dir===5)&&(/^(One Eye|Rain Cloud|Horned Monster|High Five|Dinosaur|Robot|Mushroom|Star Head) · Ink$/.test(part)||
+ // The same lowered glove and wrist as Robot and Mushroom. Keep the
+ // occupied arms, listening hands and individually approved views.
+ const townPalm=(dir===3||dir===5)&&(/^(Planet Head|Curly Boy|Cap Boy|Flower Cloud Girl|Rabbit|Curly Girl|Windy Hat|Stoop Cat|Star Glasses|Princess|Dog|Flower Dress) · Ink$/.test(part)||
+  dir===3&&part==='Striped Kid · Ink'||dir===5&&part==='Cowboy · Ink')
+ const rear=townPalm||(dir===3||dir===5)&&(/^(One Eye|Rain Cloud|Horned Monster|High Five|Dinosaur|Robot|Mushroom|Star Head|Duck) · Ink$/.test(part)||
   dir===5&&/^(Fish Head|Hoodie Kid|Skeleton) · Ink$/.test(part))
- if(!house&&!rain&&!rear)return
+ const cloud=part==='Flower Cloud Girl · Ink'
+ const phones=part==='Dee · Ink'&&[0,1,7].includes(dir)&&(act==='Rest'||time!=null)
+ if(!house&&!rain&&!rear&&!backElbow&&!phones&&!cloud)return
  const source=templates[part]?.[rigViewKeys[dir]]
  if(!source)return
  const refs=townPoseRefs(source,part,dir,act)
@@ -2256,6 +2392,42 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
   const [arm,fore,hand,cap]=['arm','forearm','hand','shoulder'].map(k=>view.find(l=>l.id===k+'_'+side))
   if(![arm,fore,hand].every(clean))continue
   const near=(side==='left')===(dir<4)
+  if(phones&&side==='left'&&hand.order?.Base==null&&hand.order?.[act]==null&&clean(cap)&&clean(view.find(l=>l.id==='headwear'))&&clean(view.find(l=>l.id==='head'))){
+   // The listening hand floats below the left cup when the head bobs.
+   // Keep the elbow, thumb, opposite lead and released Wave intact.
+   const cup=view.find(l=>l.id==='headwear'),hold=1-(mats.release||0)
+   const p=mats.get(cup).translate(dir===0?174:181,act==='Talk'?190:182)
+   const e=mats.get(fore).translate(fore.x,fore.y),w=mats.get(hand).translate(hand.x,hand.y)
+   const x=w.e-e.e,y=w.f-e.f,u=x+(p.e-w.e)*hold,v=y+(p.f-w.f)*hold
+   const start=Math.atan2(y,x)*180/Math.PI,end=Math.atan2(v,u)*180/Math.PI
+   const k=Math.hypot(u,v)/Math.hypot(x,y)
+   if(hold>0&&k>.65&&k<1.5){
+    mats.set(fore,new DOMMatrix().translate(e.e,e.f).rotate(end-start).scale(k).translate(-e.e,-e.f).multiply(mats.get(fore)))
+    mats.set(hand,new DOMMatrix().translate(u-x,v-y).multiply(mats.get(hand)))
+    // Expose the fingertips over the front of the cushion, not the arm.
+    if(dir!==7&&view.every(l=>l.order?.Base==null&&l.order?.[act]==null)){
+     const stack=mats.sequence??drawOrder(view,act)
+     mats.sequence=[...stack.filter(l=>l!==hand),hand]
+     mats.townCuffs=true
+    }
+   }
+  }
+  if(cloud&&!(act==='Talk'&&hand.talkPivot)){
+   const cuff=view.find(l=>l.id==='watch_'+side)
+   const stack=mats.sequence??drawOrder(view,act)
+   if(clean(cuff)&&view.every(l=>l.order?.Base==null&&l.order?.[act]==null)&&stack.indexOf(hand)===stack.indexOf(cuff)+1){
+    mats.sequence=stack.slice()
+    mats.sequence.splice(stack.indexOf(cuff),2,hand,cuff)
+    mats.townCuffs=true
+   }
+  }
+  if(backElbow&&near&&clean(cap)){
+   // The raised wave and some strides already bend the intended way.
+   const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
+   if((w.e-a.e)*(e.f-a.f)>(w.f-a.f)*(e.e-a.e))reverseElbow(mats,arm,fore,hand,cap)
+   continue
+  }
+  if(townPalm&&near&&(!clean(cap)||hand.order?.Base!=null||hand.order?.[act]!=null||freeHand(view,dir,part)?.occupied.has(side)))continue
   if(rear&&near&&act!=='Wave'&&!(act==='Talk'&&hand.talkPivot)){
    reflectPalm(mats,hand,fore,original,mats.palmTurn?'lowerPalm':'palmTurn')
   }
@@ -2273,12 +2445,7 @@ function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
   // Reverse the elbow about the shoulder-wrist axis. Both segment
   // lengths and the wrist position stay fixed.
   if(near&&(dir===3||dir===5)){
-   const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
-   const angle=(u,v)=>Math.atan2(v.f-u.f,v.e-u.e)*180/Math.PI
-   const axis=angle(a,w)
-   const turn=(l,p,r)=>mats.set(l,new DOMMatrix().translate(p.e,p.f).rotate(r).translate(-p.e,-p.f).multiply(mats.get(l)))
-   turn(arm,a,2*(axis-angle(a,e)))
-   for(const l of [fore,hand])turn(l,w,2*(axis-angle(e,w)))
+   reverseElbow(mats,arm,fore,hand)
   }
   const cuffs=mats.profileCuffs??=new Map()
   cuffs.set(fore,{house:true,hand})
@@ -3093,7 +3260,7 @@ function bipedMotion(view,time,act,motion,project){
  const townWave=townCast&&!rain&&!blossom&&greeting&&arms.every((l,i)=>
   !l.hide&&amp(l)===1&&original({...l,r:0})&&Math.abs(l.r-(bear&&!raised?0:greeting[i]))<.05)
  if(greet>.55)out.liftedPalm=true
- if(dee&&dir===2&&wave)out.release=greet
+ if(dee&&[0,1,2,7].includes(dir)&&wave)out.release=greet
  const turnPalm=(hand,fore)=>reflectPalm(out,hand,fore,original)
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
@@ -3550,7 +3717,7 @@ function bipedMotion(view,time,act,motion,project){
  // One end of Dee's headphone lead belongs to the earcup and
  // the other to his wrist. Fit the existing drawing between both.
  if(checkCable){
-  const x=240+[63,63,26,-62,-63,-63,17,62][dir],y=179
+  const x=v===2&&cable.k.startsWith('piece-')?240:240+[63,63,26,-62,-63,-63,17,62][dir],y=179
   out.lead={cable,cups,x,y}
   attachLead(out)
   const stack=drawOrder(view,act)
@@ -3615,7 +3782,7 @@ function bipedMotion(view,time,act,motion,project){
 // behind the sleeve and keep the other end on the moving earcup until
 // the hand leaves to wave. Leave the player, cable and far wrist alone.
 function fitListeningArm(mats,view,act,project){
- const source=templates['Dee · Ink']?.side
+ const source=referenceLayers(templates['Dee · Ink']?.side,view)
  if(!source||act!=='Rest'&&(!mats.lead||!mats.sequence))return
  const original=stockRegistration(source,project),get=id=>view.find(l=>l.id===id)
  const [arm,fore,hand,cap,cups]=['arm_left','forearm_left','hand_left','shoulder_left','headwear'].map(get)
@@ -3692,7 +3859,17 @@ function joinCastActions(from,to,progress,project){
  const out=new Map()
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
- out.curls=to.mats.curls
+ out.hatTurn=to.mats.hatTurn
+ out.haircut=to.mats.haircut
+ out.rearStrap=to.mats.rearStrap
+ out.roofTurn=to.mats.roofTurn
+ out.bearTurn=to.mats.bearTurn
+ out.nestBird=to.mats.nestBird
+ out.townFlower=to.mats.townFlower
+ out.rightEyeMark=to.mats.rightEyeMark
+ out.nearEar=to.mats.nearEar
+ out.earSwap=to.mats.earSwap
+ out.rabbitTurn=to.mats.rabbitTurn
  out.cords=to.mats.cords
  out.farEar=to.mats.farEar
  if(to.mats.townDepth){out.townDepth=true;out.sequence=to.mats.sequence}
@@ -4591,6 +4768,244 @@ function profilePants(m,frame,item,dir,draw){
  if(style.startsWith('Basketball'))draw(t,'M-4 9L-5 33',3.5,'none',paper)
  return true
 }
+// Keep the front art and the fitted stock cuts. A badge, visor or clip
+// moves around the head with the face. Each hat remains one editable part.
+function mouseHeadwear(name,local,frame,dir,draw){
+ const ink='#241d17',paper='#fff9ea',gold='#ffc83d'
+ const v=Math.min(dir,8-dir),side=dir>4?-1:1,profile=v===2
+ const center=local.translate(frame.x+frame.w/2,frame.y+frame.h/2)
+ const at=(w,h)=>center.scale(side*frame.w/w,frame.h/h)
+ const seam=(m,d)=>draw(m,d,1.65,'none',ink)
+ const badge=(m,color,r=5)=>draw(m.scale(r/5),'M-5 0C-5 -6.7 5 -6.7 5 0S-5 6.7 -5 0Z',2,color,ink)
+ if(name==='Flower'||name==='Librarian'){
+  // The left edge of the front view shows her right ear. The same
+  // clip is edge-on at rear right, hidden on the far side of the head.
+  if(dir>=4&&dir<=6)return true
+  const flower=center.translate([0,3,0,-6,0,0,0,-40][dir],dir===7?-4:0)
+   .scale(frame.w/25*[0,1,1,.58,0,0,0,.56][dir],frame.h/24.5)
+  for(let i=0;i<5;i++)draw(flower.rotate(i*72),'M-3 0C-10 -15 9 -16 3 0Z',1.9,name==='Flower'?'#d9614d':'#609e99',ink)
+  badge(flower,paper,3)
+  return true
+ }
+ if(name==='Hoodie'){
+  const m=at(73,75)
+  draw(m,'M-35 0C-35 -48 35 -49 35 0C35 48 -35 48 -35 0Z',2.8,'#da8a41',ink)
+  if(v<3){
+   const face=m.translate(profile?11:6,5).scale(profile?.78:.94,1)
+   draw(face,'M-29 2C-29 -35 29 -37 29 2C29 38 -29 42 -29 2Z',2.4,paper,ink)
+  }else{
+   seam(m,v===3?'M-11 -35Q-26 -15 -23 8Q-22 23 -14 29':'M0 -36Q-5 -3 0 29')
+   seam(m,'M-17 24Q-5 33 12 26')
+  }
+  return true
+ }
+ if(name==='DJ'&&v!==4){
+  // In profile only one cup is visible. Set the nearer one over the ear.
+  const m=at(profile?51:77,profile?56.5:61.5)
+  const near=profile?-8:-26,far=profile?20:36
+  draw(m,'M'+near+' 5Q'+near+' -29 1 -29Q'+far+' -29 '+far+' 5',4,'none','#141312')
+  const cup='M0 -13C-18 -14 -18 14 0 13L4 12L4 -12Z'
+  draw(m.translate(near,14),cup,2.2,'#7063ab',ink)
+  if(!profile)draw(m.translate(far-2,14).scale(-.58,1),cup,2.7,'#7063ab',ink)
+  return true
+ }
+ if(name==='King'&&v<=2){
+  const m=at(48,31)
+  draw(m,'M-18 14L-22 -9L-9 0L3 -14L12 -1L23 -10L18 14Z',2.2,gold,ink)
+  badge(m.translate(profile?15:9,4).scale(profile?.65:1,1),'#a66dba',3.6)
+  return true
+ }
+ if(name==='Nurse'&&v<=2){
+  const m=at(44,24)
+  draw(m,'M-21 -6Q-2 -15 21 -6L16 11L-15 11Z',2,paper,ink)
+  const cross=m.translate(profile?12:7,0).scale(profile?.61:.87,1)
+  draw(cross,'M-2 -7L2 -7L2 -2L7 -2L7 2L2 2L2 7L-2 7L-2 2L-7 2L-7 -2L-2 -2Z',1,'#d96970',ink)
+  return true
+ }
+ if(name==='Doctor'&&v<=2){
+  const m=at(50,20)
+  draw(m,'M-24 -1Q4 -8 24 -1L24 7Q8 1 -24 7Z',2.2,'#539fa9',ink)
+  const mirror=m.translate(profile?21:12,0).scale(profile?.61:1,1)
+  badge(mirror,paper,9)
+  draw(mirror,'M-2 0C-2 -3.5 3 -3.5 3 0S-2 3.5 -2 0Z',0,ink,ink)
+  return true
+ }
+ if(name==='Student'&&v<=2){
+  const m=at(61.5,30.5)
+  draw(m,'M-29 11Q-28 -16 -4 -14Q16 -14 19 9Z',2.3,paper,ink)
+  seam(m,profile?'M-18 9Q-18 -8 -6 -14':'M-14 9Q-14 -8 -6 -14')
+  // The stitched L reads forward even when the bill points left.
+  draw(m.translate(profile?10:6,-2).scale(side*(profile?.55:.88),1),'M-4 -5L-5 4L4 4M1 -5L1 0L5 0',1.7,'none','#235342')
+  draw(m,profile?'M-28 8Q5 5 19 5Q38 5 36 11Q32 15 -28 13Z':
+   'M-29 9Q12 3 23 6Q34 6 33 11Q30 14 -29 14Z',2.2,'#235342',ink)
+  return true
+ }
+ if(name==='Officer'&&v<=2){
+  const m=at(58,31.5)
+  draw(m,'M-27 -4L4 -15L27 -4L22 8L-21 8Z',2.3,'#476482',ink)
+  draw(m,profile?'M-3 8Q19 17 33 10L23 6Z':'M-12 7Q5 17 29 10L23 6Z',2.3,paper,ink)
+  badge(m.translate(profile?19:10,-2).scale(profile?.66:1,1),gold,5)
+  return true
+ }
+ if((name==='Firefighter'&&v<=2)||name==='Builder'){
+  const m=at(61,31),fire=name==='Firefighter',paint=fire?'#db4e32':'#eaa63e'
+  draw(m,'M-23 7Q-22 -15 0 -14Q21 -15 23 7Z',2.3,paint,ink)
+  const offset=[0,7,14,-8,0][v]
+  seam(m.translate(offset,0),profile?'M-6 7Q-6 -4 -8 -13M6 7Q6 -2 4 -7':
+   v===3?'M-6 7Q-6 -3 -8 -9M6 7Q6 -5 4 -14':'M-6 7Q-6 -4 -8 -13M6 7Q6 -5 4 -13')
+  draw(m,'M-29 10C-29 3 24 3 30 8Q35 16 -22 14Q-30 13 -29 10Z',2.2,paint,ink)
+  if(fire)badge(m.translate(profile?16:9,-1).scale(profile?.67:1,1),gold,6.7)
+  return true
+ }
+ if(name==='Barista'&&v===1){
+  const m=at(50,30.5)
+  draw(m,'M-23 10Q-24 -14 0 -14Q20 -15 23 7L24 12Q2 8 -23 12Z',2.2,'#986046',ink)
+  seam(m,'M-22 5Q-4 0 23 4')
+  draw(m,'M-8 9Q21 6 32 10Q23 18 -8 9Z',2.1,paper,ink)
+  return true
+ }
+ if(name==='Ranger'&&v<=2){
+  const m=local.scale(side*frame.w/71,frame.h/28)
+  draw(m,'M-20 -4L-13 -21L12 -22L20 -4Z',2.2,'#577d59',ink)
+  const badge=m.translate(v===1?11:16,-11).rotate(-16).scale(v===1?.85:.58,1)
+  draw(badge,'M-4 0C-4 -5.5 4 -5.5 4 0S-4 5.5 -4 0Z',2,gold,ink)
+  draw(m,'M-34 -2C-34 -9 34 -9 34 -2S-34 5 -34 -2Z',2.2,paper,ink)
+  return true
+ }
+ if((name==='Skater'||name==='Mail Carrier')&&v===1){
+  // The skater's brim points back. Keep the existing profile and rear cuts.
+  const skater=name==='Skater',blue=skater?'#718ea6':'#4c86ae'
+  const m=local.scale(side*frame.w/50,frame.h/(skater?30.5:14.5))
+  if(skater){
+   draw(m,'M-22 -6Q-20 -24 -2 -24Q18 -25 22 -6Z',2.2,blue,ink)
+   draw(m,'M-15 -3Q-34 -5 -34 1Q-28 4 -13 2Z',2.2,paper,ink)
+  }
+  draw(m,'M-23 -6Q0 -12 22 -6L24 2Q0 -3 -23 2Z',2.2,blue,ink)
+  if(!skater)draw(m,'M-9 -2Q33 -6 34 2Q21 6 -9 2Z',2.2,paper,ink)
+  return true
+ }
+ if(name==='Gardener'){
+  const m=local.scale(frame.w/71,frame.h/34),d=dir,green='#779337'
+  const flower=m.translate([0,-8,10,20,21,0,0,-21][d],-3)
+   .scale([0,1,1,.8,.63,0,0,.62][d],1)
+  function bloom(){
+   for(let i=0;i<5;i++)draw(flower.rotate(i*72),'M-2 0C-9 -15 9 -15 2 0Z',1.6,green,ink)
+   draw(flower,'M-3 0C-3 -4 3 -4 3 0S-3 4 -3 0Z',1.6,paper,ink)
+  }
+  if(d===4||d===7)bloom()
+  draw(m,'M-22 -3Q-21 -25 0 -24Q21 -25 22 -3Z',2.4,green,ink)
+  draw(m,'M-21 -6Q0 -11 21 -6',2.2,'none',ink)
+  draw(m,'M-34 1C-34 -6 34 -6 34 1S-34 8 -34 1Z',2.2,'#ffc83d',ink)
+  if(d<4)bloom()
+  return true
+ }
+ return false
+}
+// Directions 1–4 are front quarter, profile, rear quarter and back.
+// Left turns share the mirrored outline. Keep the ornaments independent.
+function townHairShape(name,view,draw){
+ const shine=path=>draw(path,1.8,'none','#887367')
+ // Keep the star frames clear of the brow and let the coils curl around
+ // the cheek, then fill the nape in both rear views.
+ if(name==='Star Glasses'){
+  const cap='M-62 -12Q-75 -31 -59 -43Q-58 -62 -36 -61Q-21 -81 -4 -69Q13 -81 25 -65Q47 -70 48 -51Q66 -50 63 -30'
+  if(view===1)draw(cap+'Q69 -13 49 -14Q39 -12 35 -24Q28 -10 12 -18Q-6 -9 -13 -23Q-18 -15 -28 -18Q-27 3 -40 4Q-59 7 -62 -12Z',3)
+  if(view===2)draw(cap+'Q68 -14 53 -10Q39 -9 33 -20Q21 -10 9 -19Q0 -17 2 1Q3 14 -11 13Q-16 37 -35 30Q-49 41 -60 24Q-76 17 -65 3Q-75 -9 -62 -12Z',3)
+  if(view===3)draw(cap+'Q72 -14 55 -10Q62 2 49 14Q52 34 35 33Q36 49 18 48Q4 63 -9 52Q-23 60 -36 46Q-56 47 -54 31Q-73 24 -64 9Q-75 -1 -62 -12Z',3)
+  if(view===4)draw(cap+'Q74 -18 63 -6Q73 11 59 17Q63 39 43 37Q42 52 24 50Q12 63 -1 55Q-18 66 -30 51Q-53 52 -51 34Q-69 31 -62 14Q-76 2 -62 -12Z',3)
+  shine(view===1?'M-49 -38Q-44 -49 -32 -41M-22 -48Q-14 -56 -5 -47T17 -48':'M-36 -39Q-25 -51 -15 -41M4 -49Q10 -42 17 -45Q26 -48 32 -41')
+  if(view>=3)shine('M-34 18Q-31 28 -18 25M-10 31Q0 38 10 30')
+  return true
+ }
+ if(name==='Flower Dress'){
+  // Smooth center part, swept bob, then the continuous back of the bob.
+  if(view===1){
+   draw('M-55 -4C-59 -35 -37 -58 -5 -58Q48 -62 55 -10Q40 -11 18 -31C11 -17 -16 -5 -34 0Q-35 11 -47 21L-47 16L-51 23Z',3)
+   shine('M26 -40Q34 -40 43 -28')
+  }else if(view===2){
+   draw('M-57 6C-62 -45 -30 -60 1 -59Q48 -59 57 -14Q47 -13 39 -27Q17 -13 1 -10Q-1 14 -6 29Q-14 43 -28 46L-25 39Q-41 45 -58 36Q-51 33 -57 6Z',3)
+   shine('M-9 -37Q9 -48 26 -40M-43 13Q-44 24 -38 29')
+  }else{
+   draw(view===3?'M-56 1C-60 -36 -33 -59 -2 -59Q48 -61 56 -15L48 -6Q42 0 40 20Q39 37 48 41Q36 47 23 46Q20 55 6 55Q-23 57 -41 48Q-57 47 -61 39Q-54 33 -56 1Z':
+    'M-56 1C-60 -36 -33 -59 -2 -59Q53 -61 56 -5Q55 32 62 40Q52 48 40 47L42 51Q15 58 0 56Q-21 57 -40 50L-38 46Q-53 49 -62 40Q-54 32 -56 1Z',3)
+   shine(view===3?'M-20 -38Q-7 -44 9 -41M27 14Q28 28 22 35':'M4 -41Q21 -40 30 -30M-37 16Q-38 28 -32 33')
+  }
+  return true
+ }
+ if(name==='Cowboy'){
+  // Preserve the uneven points. Swing the part over the leading eye
+  // and taper the opposite side into a short, ragged neckline.
+  const top='M-64 -7L-74 -72L-51 -57L-57 -94L-31 -77L-30 -111L-10 -88L4 -109L14 -77L36 -97L36 -70L62 -85'
+  const side='M-56 1L-71 -53L-50 -51L-63 -87L-30 -70L-28 -104L-11 -87L5 -111L19 -80L43 -94L39 -64L67 -76'
+  if(view===1)draw(top+'L55 -12L40 -24L27 -12L18 -27L-1 -14L-5 -22L-26 -9L-32 11L-52 22Z',3.4)
+  if(view===2)draw(side+'L59 -22L48 -26L36 -12L31 -24L13 -13L7 -20L0 10L-14 21L-30 34L-35 22L-51 33Z',3.4)
+  if(view===3)draw(side+'L57 -17L50 -9L43 9L29 26L22 42L9 37L-8 54L-19 42L-34 47L-39 30L-51 35Z',3.4)
+  if(view===4)draw(top+'L56 16L47 15L37 38L26 31L18 46L9 39L-5 54L-13 43L-29 48L-33 30L-47 36L-52 15L-59 18Z',3.4)
+  return true
+ }
+ if(name==='Curly Boy'){
+  // Short, close-cut sides and the little peak below the nest.
+  draw([
+   '',
+   'M-63 -23Q-56 -54 -40 -62Q-13 -73 4 -65Q20 -68 35 -60Q48 -58 52 -48L58 -45Q69 -27 50 2L43 -9Q25 -6 21 -20Q10 -9 -3 -20Q-10 -13 -24 -17L-29 8L-43 11Q-55 11 -56 -4Z',
+   'M-62 -30Q-46 -69 -18 -64Q-3 -70 13 -59Q32 -66 47 -49Q67 -46 63 -27Q60 -15 50 -14Q38 -8 31 -20Q18 -12 6 -19L2 9L-13 12Q-12 22 -23 25Q-36 34 -44 19Q-64 18 -59 -2Z',
+   'M-62 -34Q-44 -62 -25 -62Q-9 -69 8 -61Q32 -58 58 -39Q67 -21 50 -6L43 3L29 13Q31 35 15 37Q6 55 -12 48Q-27 57 -40 39Q-57 39 -56 22Q-70 14 -59 -8Z',
+   'M-61 -35Q-39 -67 -19 -63Q-3 -67 12 -63Q47 -64 56 -43L57 3L48 11Q54 23 44 30Q44 48 27 46Q12 63 -1 54Q-20 64 -31 48Q-48 49 -48 33Q-61 25 -54 12Z'
+  ][view],3)
+  draw([
+   '',
+   'M-39 -36Q-31 -49 -18 -40M-7 -39Q1 -49 11 -38M27 -32Q37 -41 43 -31',
+   'M-50 -27Q-46 -37 -35 -34M-26 -43Q-14 -53 -4 -43M10 -38Q20 -44 27 -36M38 -33Q48 -39 51 -30',
+   'M-47 -24Q-40 -35 -31 -29M-14 -45Q-6 -53 5 -42M17 -33Q26 -39 36 -30M-26 14Q-19 24 -9 18',
+   'M-41 -30Q-35 -41 -24 -35M-7 -40Q4 -50 16 -38M29 -29Q38 -34 43 -24M-33 13Q-26 22 -14 16M5 29Q14 34 22 24'
+  ][view],2,'none','#78685b')
+  return true
+ }
+ if(name==='Curly Girl'){
+  // Rounded ringlets sweep up over the ear, then feed into the longer curls.
+  draw([
+   '',
+   'M-55 20Q-74 10 -63 -10Q-68 -29 -52 -36Q-54 -59 -33 -59Q-22 -78 -5 -71Q11 -84 27 -69Q47 -70 52 -54Q70 -49 64 -31Q76 -18 61 5L53 -9Q37 -7 30 -17Q17 -10 8 -19Q-5 -11 -17 -20L-26 1L-44 11Z',
+   'M-48 32Q-70 28 -64 7Q-76 -11 -61 -27Q-67 -47 -46 -54Q-41 -73 -19 -69Q-2 -85 17 -71Q34 -76 44 -60Q67 -60 63 -40Q78 -20 57 -12Q46 -7 36 -18Q24 -9 11 -18L1 1L-16 15Q-17 32 -32 32Q-42 45 -48 32Z',
+   'M-56 42Q-73 31 -64 13Q-78 -5 -64 -20Q-68 -46 -51 -49Q-47 -70 -26 -69Q-8 -85 11 -72Q33 -79 43 -62Q63 -60 62 -40Q77 -25 62 -10Q66 -4 54 6L43 -5L40 1L26 15Q31 34 15 39Q11 61 -8 58Q-23 73 -36 59Q-54 62 -56 42Z',
+   'M-58 41Q-74 31 -64 10Q-77 -6 -64 -25Q-69 -46 -50 -52Q-44 -71 -26 -68Q-8 -85 10 -73Q32 -79 44 -60Q63 -60 62 -40Q76 -26 64 -12Q73 7 57 20Q66 39 46 49Q42 69 23 63Q8 79 -8 68Q-28 77 -37 59Q-51 62 -58 41Z'
+  ][view],3)
+  draw([
+   '',
+   'M1 -51C16 -69 19 -43 36 -54M47 -42Q57 -44 57 -35M-53 -16Q-61 -10 -57 -4',
+   'M-37 -42Q-33 -54 -22 -51M6 -51C19 -63 24 -43 36 -50M46 -41Q57 -43 55 -34M-50 -14Q-59 0 -47 5',
+   'M-39 -41Q-32 -53 -17 -48M3 -53C14 -64 21 -44 32 -50M-48 -10Q-57 1 -46 8M-20 23C-9 33 -4 17 7 28',
+   'M-38 -40Q-32 -49 -21 -47M0 -53C14 -64 20 -43 34 -51M-32 -2C-16 -13 -11 7 2 -1M35 -2Q47 7 38 16M-29 32Q-19 44 -10 35M13 50Q25 57 29 45'
+  ][view],2,'none','#78685b')
+  return true
+ }
+ if(name==='Striped Kid'){
+  // Keep the three stray hairs and move the part clear around the forehead.
+  draw([
+   '',
+   'M-43 14C-59 16 -66 -25 -53 -46Q-39 -70 0 -65Q24 -73 42 -56Q63 -48 57 -6Q41 -10 23 -30Q-3 -5 -29 3L-32 5Z',
+   'M-16 20Q-22 36 -42 25C-61 15 -66 -21 -52 -45Q-31 -76 11 -64Q27 -67 44 -57Q62 -46 59 -18Q55 -18 50 -26Q30 -10 6 -4L1 1Z',
+   'M-42 35C-60 23 -67 -20 -53 -44Q-35 -73 12 -65Q46 -68 56 -35Q62 -16 49 -4L40 3L38 1L26 11Q28 34 15 43C-2 55 -31 48 -42 35Z',
+   'M-48 16C-61 5 -66 -34 -49 -49Q-31 -73 5 -65C41 -69 66 -43 55 -1L49 12Q47 51 1 56Q-43 55 -48 16Z'
+  ][view],3)
+  draw([
+   '',
+   'M-3 -63Q-8 -81 -20 -79M1 -64Q-1 -82 7 -85M5 -64Q12 -79 22 -75',
+   'M-7 -64Q-11 -79 -23 -80M-3 -64Q-6 -81 2 -85M0 -64Q8 -77 17 -75',
+   'M-8 -65Q-16 -82 -26 -78M-4 -66Q-7 -81 -1 -85M1 -66Q3 -77 16 -76',
+   'M-4 -65Q-12 -80 -24 -77M-1 -66Q-2 -84 6 -85M3 -64Q11 -78 23 -78'
+  ][view],4,'none')
+  draw([
+   '',
+   'M-28 -28L-18 -37M-13 -41Q-5 -49 7 -47',
+   'M-25 -28L-16 -37M-11 -41Q-2 -50 9 -47',
+   'M-37 -25L-31 -35M-25 -40Q-18 -47 -8 -48',
+   'M-44 -21L-40 -31M-35 -37Q-29 -47 -19 -48'
+  ][view],2,'none','#fff9ea')
+  return true
+ }
+ return false
+}
 // The stock head and hull contain moving and stationary details in one
 // crop. Keep their original local coordinates, including edited pivots.
 // Swaps and imported masters always draw their own artwork.
@@ -4600,8 +5015,56 @@ function flightDrawing(mats,l,item,frame,draw){
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
-  // Complete the silhouette under the original curls in both canvases.
-  if(l===mats.curls)draw(local(),'M-55 -5Q-69 15 -53 29Q-61 48 -42 52Q-41 68 -22 67Q-10 81 6 73Q25 80 33 65Q52 66 51 47Q65 40 55 22Q65 4 53 -8Z',0,ink,ink)
+  const bunny=mats.rabbitTurn
+  if(bunny&&(l===bunny.upright||l===bunny.folded)){
+   // Preserve the independent ear flick about its own base, then project
+   // that base onto the turned head. The pink lining faces forward.
+   const d=mats.dir,v=Math.min(d,8-d),up=l===bunny.upright
+   const x=(up?[0,-19,-4,15,26,19,4,-15]:[0,12,1,-17,-19,-12,-1,17])[d]
+   const crown=mats.get(bunny.head)
+   const pose=crown.translate(bunny.x+x-l.x,0).multiply(crown.inverse()).multiply(local())
+   const m=pose.scale((v===2?.83:v===4?1:.9)*(d>=3&&d<=6?-1:1),1)
+   if(up){
+    draw(m,v===2?'M-5 5C-6 -16 -35 -72 -17 -76C1 -81 -6 -54 4 3Z':'M-4 5C-4 -16 -43 -69 -19 -76C2 -83 0 -55 3 2Z',4,paper,ink)
+    if(v===1)draw(m,'M0 -10Q-13 -41 -16 -55C-18 -66 -10 -67 -9 -56Z',0,'#ef9695',ink)
+   }else{
+    draw(m,v===2?'M-5 5C-8 -30 -13 -72 11 -63C27 -57 37 -18 22 -17C11 -16 17 -45 8 -42C2 -40 6 -20 4 5Z':'M-5 5C-7 -37 -3 -68 19 -60C40 -54 52 -18 35 -16C21 -14 28 -43 15 -37Q5 -32 4 5Z',4,paper,ink)
+   }
+   return true
+  }
+  if(l===mats.hatTurn?.layer&&mouseHeadwear(mats.hatTurn.name,local(),frame,mats.dir,draw))return true
+  const feature=mats.rightEyeMark
+  if(feature&&!feature.far&&l===feature.mark)return true
+  if(feature?.dog&&!feature.far&&l===feature.near){
+   const pupil=local().translate(frame.x+frame.w/2,frame.y+frame.h/2).scale(frame.w/2,frame.h/2)
+   draw(pupil,'M-1 0C-1 -1.333 1 -1.333 1 0S-1 1.333 -1 0Z',0,ink,ink)
+   return true
+  }
+  if(l===mats.townFlower&&mats.dir>=4&&mats.dir<=6)return true
+  if(mats.bearTurn?.profile&&l===mats.bearTurn.patch)return true
+  if(l===mats.nestBird){
+   const {v:view,sign:side,head:h}=mats.haircut
+   // Shift the roost in head space so the existing nod stays on its pivot.
+   const crown=mats.get(h),dx=[0,2,-7,-25,-46,-3,7,26][mats.dir]*l.w/40
+   const b=crown.translate(dx,0).multiply(crown.inverse()).multiply(local()).scale(side*l.w/40,l.h/58)
+   draw(b,'M-17 10Q-18 -6 -14 -17C-11 -32 15 -33 16 -15Q18 -4 14 13Q1 16 -17 10Z',3,paper,ink)
+   draw(b,'M0 -28L-5 -35M1 -28L3 -35',2,'none',ink)
+   if(view<3){
+    draw(b,view===1?'M0 -8L14 -8L7 -2Z':'M14 -11L27 -7L15 -2Z',2,'#ffca36',ink)
+    draw(b,view===1?'M1 -15L1 -13M11 -15L11 -13':'M8 -15L8 -13',4,'none',ink)
+   }
+   draw(b,'M-20 7Q-12 3 -1 10Q12 3 19 9L20 18L-20 18Z',0,ink,ink)
+   return true
+  }
+  if(l===mats.haircut?.hair){
+   // Register the cut to the original hair pivot, independent of the
+   // head. A moved or flipped hair layer keeps its authored transform.
+   const {name,v,sign,ref,base}=mats.haircut
+   const x=base.x+(.5-base.px)*base.w-ref.x,y=base.y+(.5-base.py)*base.h-ref.y
+   const m=local().translate(frame.x+ref.px*frame.w,frame.y+ref.py*frame.h)
+    .scale(frame.w/ref.w,frame.h/ref.h).translate(x,y).scale(sign*base.w/110,base.h/110)
+   if(townHairShape(name,v,(path,w=0,fill=ink,stroke=ink)=>draw(m,path,w,fill,stroke)))return true
+  }
   // The rear mass keeps its own animated pivot. Turn only the fringe,
   // registered to the original crop so layer moves and flips still apply.
   if(l.id==='hair_front'&&mats.princessHair?.ref?.k===l.k){
@@ -4715,7 +5178,7 @@ function flightDrawing(mats,l,item,frame,draw){
   if(mats.plume&&l.id==='smoke'){
    // r30's three chimney puffs from Cast Review. Each loop advances
    // a whole puff, so the changeover stays hidden on the shared arc.
-   const {sx,phase}=mats.plume,m=local().scale(sx,1)
+   const {sx,phase}=mats.plume,m=drawingMatrix(mats,l).translate(l.x,l.y).scale(sx,1)
    for(let i=0;i<3;i++){
     const u=((phase+i+.43)/3+1)%1
     const size=(.48+.63*u)*Math.min(1,u*10,(1-u)*5)
@@ -4915,7 +5378,46 @@ function drawOrder(ls,action){
 function drawingMatrix(mats,l){
  const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
  if(mats.cords?.includes(l))return m.translate(l.x,l.y).scale(1/(.89*.71),1).translate(-l.x,-l.y)
- if(l===mats.farEar)return m.translate(mats.dir===2?-18:-8,0)
+ const detail=mats.rightEyeMark
+ if(detail?.far&&l===detail.mark){
+  const {near,far,dog}=detail
+  return m.translate(far.x,far.y).rotate(dog?0:-8).scale(dog?-.76:-.8,dog?1:.90).translate(-near.x,-near.y)
+ }
+ if(detail?.dog&&detail.far&&(l===detail.near||l===detail.far)){
+  const target=l===detail.near?detail.far:detail.near
+  return m.translate(target.x-l.x,target.y-l.y)
+ }
+ if(l===mats.rearStrap)return m.translate(2*l.x,0).scale(-1,1)
+ const roof=mats.roofTurn
+ if(roof&&(l===roof.stack||l===roof.smoke)){
+  const shifted=m.translate(roof.dx,roof.dy)
+  return roof.flip&&l===roof.smoke?shifted.translate(2*roof.stack.x,0).scale(-1,1):shifted
+ }
+ // Bear's patch is on the character’s left. Clear the open eye on
+ // Right and carry the patch over the nearer eye as he turns left.
+ const bear=mats.bearTurn
+ if(bear){
+  if(bear.profile){
+   if(l===bear.strap)return m.translate(l.x+2,-7).scale(.95,1).translate(-l.x,0)
+  }else{
+   if(l===bear.patch)return m.translate(bear.eyes.x+l.x,-3).scale(-1,1)
+   if(l===bear.eyes)return m.translate(-28,-3)
+   if(l===bear.strap)return m.translate(2*l.x,0).scale(-1,1)
+  }
+ }
+ const swap=mats.earSwap
+ const mirror=swap&&(l===swap.a||l===swap.b||l===swap.h)
+ if(mirror||l===mats.nearEar?.ear||l===mats.farEar){
+  const v=Math.min(mats.dir,8-mats.dir)
+  const dx=l===mats.farEar?(mats.dir>4?1:-1)*(v===3?-19:v===2?18:9):
+   l===mats.nearEar?.ear?mats.nearEar.dx:0
+  return mirror?m.translate(swap.axis+dx,0).scale(-1,1):m.translate(dx,0)
+ }
+ if(l===mats.townFlower){
+  // Carry the clip around the same temple. It turns edge on, then passes out of sight.
+  const dir=mats.dir,dx=[0,26,61,92,0,0,0,-92][dir]*l.w/(mats.haircut.name==='Flower Dress'?42:37.5)
+  return m.translate(l.x+dx,l.y+(dir===2?4:1)).scale(dir===3||dir===7?.52:1,1).translate(-l.x,-l.y)
+ }
  if(l===mats.ponyGrip)return m.translate((2*l.px-1)*l.w,0)
  return palm&&palm.id===l.id&&palm.k===l.k&&!l.flip?
   m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m
@@ -5057,9 +5559,9 @@ function sheetDrawing(sheet,draw){
  }
 }
 // A single drawing pass for the Parts canvas and the live review tiles.
-function paintRigLayers(c,base,mats,ls,act,time,asset,image,inkSource){
+function paintRigLayers(c,base,mats,ls,act,time,asset,image,inkSource,only){
 for(let a of mats.sequence||drawOrder(ls,act)){
- if(a.hide)continue
+ if(a.hide||only&&a!==only)continue
  if(mats.sheet&&a.id==='body'){
   c.setTransform(base.multiply(mats.get(a)));c.translate(a.x,a.y)
   sheetDrawing(mats.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{
@@ -5238,11 +5740,26 @@ function pivot(a,x,y){let m=pose.get(a),origin=m.transformPoint(new DOMPoint(x,y
 a.px+=(x-a.x)/(a.w*(a.scaleX??1));a.py+=(y-a.y)/(a.h*(a.scaleY??1))
 let dx=pos.x-x,dy=pos.y-y;for(let l of layers())if(l!==a&&child(l,a)){l.x+=dx;l.y+=dy}
 a.x=pos.x;a.y=pos.y}
+// A fitted fringe or cuff can extend beyond its original bitmap.
+// Sample the same ink in the same depth order as the displayed pose.
+function paintedLayerAt(p){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=1
+ const c=canvas.getContext('2d',{willReadFrequently:true})
+ const base=new DOMMatrix().translate(.5-p.x,.5-p.y)
+ const act=$('expression').value,ls=layers(),order=pose.sequence||drawOrder(ls,act)
+ for(let i=order.length-1;i>=0;i--){
+  const l=order[i]
+  if(l.hide)continue
+  c.resetTransform()
+  c.clearRect(0,0,1,1)
+  paintRigLayers(c,base,pose,ls,act,null,asset,image,inkSource,l)
+  if(c.getImageData(0,0,1,1).data[3]>20)return l
+ }
+}
 $('art').onpointerdown=e=>{
 if(t!=null){stop();draw()}
-let p=point(e),a=editPivot?selected():stack().reverse().find(l=>{if(l.hide)return false;let u=local(l,p),box=frameDrawing(l,asset(l.k),null,$('expression').value==='Talk'),x=((u.x-l.x)*(l.flip?-1:1)-box.x)/box.w,y=(u.y-l.y-box.y)/box.h;if(x<0||x>=1||y<0||y>=1)return false
-let im=image(l.k,box.speak);if(!im.naturalWidth)return false
-let c=document.createElement('canvas').getContext('2d');c.drawImage(inkSource(im),x*im.naturalWidth,y*im.naturalHeight,1,1,0,0,1,1);return c.getImageData(0,0,1,1).data[3]>20})
+const p=point(e),a=editPivot?selected():paintedLayerAt(p)
 if(!a)return;if(sel!==a.id){$('source').value='Matching';$('cat').value='All parts';$('search').value='';adding=false}sel=a.id;drag={a,p};$('art').setPointerCapture(e.pointerId);refresh();if(editPivot)dragTo(e)}
 function dragTo(e){if(!drag)return;if(!drag.moved){mark();drag.moved=true}let {a,p}=drag,u=point(e),parent=layers().find(l=>l.id===a.parent)
 if(editPivot){let q=local(a,u);pivot(a,q.x,q.y)}else{let v=parent?local(parent,u):u,w=parent?local(parent,p):p;move(a,v.x-w.x,v.y-w.y)}
@@ -5556,7 +6073,7 @@ $('gearLayers').textContent='Accessories ('+gear.length+')'
 for(const [id,on] of [['allLayers',!gearOnly],['gearLayers',gearOnly]]){
  $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
 }
-$('layers').replaceChildren(...(gearOnly?gear:rows).map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=previewURL('',asset(l.k));b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
+$('layers').replaceChildren(...(gearOnly?gear:rows).map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id==='mustache'&&rows.some(a=>a.id==='mustache_right')?'mustache left':l.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=previewURL('',asset(l.k));b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
 $('undo').disabled=!historyList.length;$('redo').disabled=!future.length
 for(let id of ['up','down','dup','flip','del','pivot'])$(id).disabled=!a
 $('up').disabled=!a||a===stack().at(-1);$('down').disabled=!a||a===stack()[0]

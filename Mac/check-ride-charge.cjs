@@ -246,11 +246,95 @@ for(const fps of [30,60,120])for(const useStick of [false,true])for(const [name,
  assert.equal(shoved,title==='360 Shove-it'?1:title==='Tre Flip'?-1:false)
  assert.equal(spun,title==='Frontside 360')
 }
+// One directional move per jump, including chords and short flicks whose
+// down and up events both arrive between two physics ticks.
+for(const fps of [20,30,60,120])for(const useStick of [false,true]){
+ const dt=1/fps
+ const press=down=>useStick?pointer(down?'pointerdown':'pointerup'):space(down)
+ function point([name,,dx,dy],down){
+  if(!useStick)trickKey(name,down)
+  else if(down)stick.pointerdown({clientX:60+40*dx,clientY:60+40*dy,button:0,pointerId:3,preventDefault:noop,stopPropagation:noop})
+  else stick.pointerup({pointerId:3})
+ }
+ const weight=k=>inp[k]?stunt.stick.weight(k):0
+ function tick(){
+  s.drive(dt,weight('F')-weight('B'),weight('L')-weight('R'))
+  api.jump(s)
+  if(!P.grounded)stunt.flight(s,dt)
+ }
+ for(const move of moves.slice(1))for(const hold of [0,.25,.6])
+ for(const when of ['before','after','rising','falling']){
+  const title=move[1],context=[fps,useStick,hold,title,when].join(' ')
+  mount('skate');v.skating=s;s.speed=hold?0:2;P.y=.015;landed=[]
+  if(when==='before')point(move,true)
+  press(true)
+  if(when==='before')point(move,false)
+  if(when==='after'){point(move,true);point(move,false)}
+  for(let i=0;i<Math.ceil(hold*fps);i++)tick()
+  press(false);tick()
+  assert(!P.grounded,context)
+  if(when==='rising'||when==='falling'){
+   assert(!s.trick,context)
+   if(when==='falling')while(P.vy>-.65)tick()
+   point(move,true);point(move,false);tick()
+  }
+  assert.equal(s.trick,title,context)
+  const other=move===moves[1]?moves[2]:moves[1]
+  point(other,true);press(true);press(false);point(other,false)
+  let settled=false
+  for(let i=0;i<2*fps&&!P.grounded;i++){
+   tick()
+   if(!P.grounded){
+    assert.equal(s.trick,title,context)
+    settled ||= !s.lift&&[s.flip,s.spin,s.shove].some(n=>Math.abs(n)===1)
+   }
+  }
+  assert(P.grounded&&settled&&!s.freeOllie&&!s.trick&&!s.tapTrick,context)
+  assert.deepEqual(landed,[title],context)
+  press(true);press(false);tick()
+  assert(!P.grounded&&!s.trick,'Previous trick leaked into a neutral jump')
+ }
+ // A quick flick during charge must survive later neutral updates.
+ mount('skate');v.skating=s;P.y=.015;landed=[]
+ press(true);tick()
+ point(moves[3],true);point(moves[3],false)
+ for(let i=0;i<fps/4;i++)tick()
+ press(false);tick()
+ for(let i=0;i<2*fps&&!P.grounded;i++)tick()
+ assert.deepEqual(landed,['Frontside 360'])
+ // The existing neutral double tap works even between frames.
+ mount('skate');v.skating=s;P.y=.015
+ press(true);press(false);press(true);press(false)
+ tick();tick();assert.equal(s.trick,'Kickflip')
+}
+// A longer frame just before landing must still leave both soles
+// on the tape. Exercise a late input from each part of the frame pattern.
+for(let start=0;start<5;start++){
+ mount('skate');v.skating=s;P.y=.015;landed=[]
+ space(true);space(false)
+ let settled=false,entered=false
+ for(let i=0;i<90;i++){
+  const dt=1/[27,75,38,120,47][(start+i)%5]
+  if(!entered&&!P.grounded&&P.vy<=-.8){
+   trickKey('ArrowRight',true);trickKey('ArrowRight',false);entered=true
+  }
+  s.drive(dt,0,0);api.jump(s);stunt.flight(s,dt)
+  if(P.grounded)break
+  settled ||= !s.lift&&s.flip===1&&s.shove===-1
+ }
+ assert(settled&&P.grounded,'Late Tre Flip missed the tape on a long frame')
+ assert.deepEqual(landed,['Tre Flip'])
+}
+// Lessons remain deliberate second presses. Steering on its own is free.
+lesson=true
+ollie(60);s.drive(1/60,1,-1);assert(!s.trick)
+space(true);s.drive(1/60,0,0);space(false);assert.equal(s.trick,'Kickflip')
+lesson=false
 for(const kind of ['skate','bike','scooter']){
  for(const hold of [.2,.6]){
   lesson=hold>.5
   ollie(60,hold,kind);space(true);s.drive(1/60,1,-1);space(false)
-  assert.equal(s.trick,{skate:'Spin',bike:'Tuck',scooter:'Tailwhip'}[kind])
+  assert.equal(s.trick,{skate:lesson?'Spin':'Tre Flip',bike:'Tuck',scooter:'Tailwhip'}[kind])
  }
 }
 lesson=false
@@ -258,9 +342,10 @@ ollie(60);s.speed=2;space(true);s.drive(1/60,1,-1);space(false);inp.J=false
 world.skatePlaza.rails=[{stoop:true,top:1,x:0,z:0,dx:0,dz:-1,k:1,half:2,pitch:0}]
 P.y=1.02;P.vy=-.1
 assert(s.contact(1/60,.015,0,-1)&&s.rail&&!s.trick&&!s.fullOllie&&!s.shove&&!s.lift)
-ollie(60);wall=true;space(true)
+ollie(60);s.drive(1/60,1,0);assert.equal(s.trick,'Heelflip')
+wall=true;space(true)
 assert(stunt.plantStep(1/60,s,0)&&!s.fullOllie&&!s.trick)
-console.log('Full ollie tricks passed · keyboard, stick, actual deck clearance, landings, lessons, wall plant and rail catch')
+console.log('Directional ollie tricks passed · keyboard, stick, actual deck clearance, landings, lessons, wall plant and rail catch')
 
 // The practice shortcut borrows the mission's launch point without starting
 // or advancing the five-air challenge. Keep the move name in its progress toast.

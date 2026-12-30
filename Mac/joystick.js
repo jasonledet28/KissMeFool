@@ -79,6 +79,7 @@ const shoeStick=(()=>{
   const axis=n=>Math.sign(n)*clamp((Math.abs(n)-.22)/.78,0,1)
   dx=axis(x/Math.max(35,d));dy=axis(y/Math.max(35,d))
   inp.L=dx<0;inp.R=dx>0;inp.F=dy<0;inp.B=dy>0
+  if(typeof rememberSkateDirection==='function')rememberSkateDirection()
  }
  pad.addEventListener('pointerdown',e=>{
   if(!active||pointer!==null||e.button!==0)return

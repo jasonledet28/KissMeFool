@@ -27,8 +27,11 @@ for(const [name,rig] of Object.entries(project.cast)){
   for(const act of ['Base',...rigActions]){
    const order=stack=>poseLayers(stack,act).map((l,i)=>({l,i:l.order?.[act]??l.order?.Base??i})).sort((a,b)=>a.i-b.i).map(t=>t.l)
    const stack=order(ls)
-   assert.deepEqual(stack.filter(l=>!l.attachedArt).map(l=>l.id),order(prior).map(l=>l.id),name+' '+view+' '+act)
-   for(const [i,l] of stack.entries())if(l.attachedArt){
+   // Existing attachments can already have an independently saved order.
+   const before=order(prior).map(l=>l.id)
+   assert.deepEqual(stack.filter(l=>before.includes(l.id)).map(l=>l.id),before,name+' '+view+' '+act)
+   for(const [i,l] of stack.entries())if(!before.includes(l.id)){
+    assert(l.attachedArt)
     const last=stack[i-1]
     assert.equal(last.attachedArt||last.id,l.attachedArt)
    }
@@ -76,3 +79,18 @@ const saved=JSON.parse(JSON.stringify(ls.filter(l=>l.id!=='satchel')))
 assert(!separateView(saved,{custom:{}}))
 assert(!saved.some(l=>l.id==='satchel'))
 console.log('Private drawings, reordering, pose-only replacements, mirroring, stretch and accessory removal passed.')
+
+// Keep the two moustache halves independent even on an edited profile.
+for(const key of ['front','¾ R','side','Left','¾ L']){
+ const view=structuredClone(templates['Fry Guys · Ink'][key])
+ const pair=view.find(l=>l.id==='mustache')
+ pair.poses={Walk:{x:208,r:15,flip:true},Talk:{k:'private'}}
+ assert(separateView(view,{custom:{private:{url:'custom'}}}))
+ const halves=act=>poseLayers(view,act).filter(l=>l.id.startsWith('mustache'))
+ const [left,right]=halves('Walk')
+ assert(left.k!==right.k&&left.parent==='head'&&right.parent==='head')
+ for(const l of [left,right])assert(l.x===208&&l.r===15&&l.flip)
+ assert.equal(halves('Talk')[0].k,'private')
+ assert(halves('Talk')[1].hide)
+ assert(!separateView(view,{custom:{}}))
+}

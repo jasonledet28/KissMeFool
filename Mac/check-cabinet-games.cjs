@@ -34,8 +34,14 @@ function play(index,hz,taps,until,turns={},device={}){
 }
 for(const hz of [30,60,120]){
  const chase=play(0,hz,[],72)
- assert(chase.seen.has('POWER SHOES!  +5')&&chase.lines.includes('TAGGED!  +15'))
- assert.equal(chase.score,25,'Eat gum, put on the shoes and tag the roller')
+ assert(chase.seen.has('POWER SHOES!  +5')&&chase.lines.includes('CHOMP!  +15'))
+ assert.equal(chase.score,24,'Power shoes, then one bite before moving on')
+ // Follow the same lane after losing a life. The shoes are gone and
+ // the meatball must hit Mac before he can reach the right wall.
+ const exposed=play(0,hz,[],674)
+ for(const cue of ['EAT BLUE RIVALS!','LAST BITES!','POWER OVER!','OUCH!','TRY AGAIN!'])assert(exposed.seen.has(cue),cue)
+ assert(exposed.lines.includes('OUCH!')&&exposed.macPosition[0]<270,'Passed through the meatball after respawn')
+ assert.equal(exposed.score,26,'No second award without shoes')
  const junction=play(0,hz,[],72,{16:'up'})
  assert.equal(junction.score,10,'An early joystick input turns at the next intersection')
  const reverse=play(0,hz,[50],72)
@@ -46,22 +52,37 @@ for(const hz of [30,60,120]){
  // is drawn, including retracing a lane whose gum is already gone.
  assert.deepEqual(play(0,hz,[],108).macPosition,[300,195],'Wait at the right wall')
  assert.deepEqual(play(0,hz,[],108,{0:'left'}).macPosition,[20,195],'Wait at the left wall')
- assert.deepEqual(play(0,hz,[],108,{72:'up'}).macPosition,[300,151],'Take a queued corner turn')
+ assert.deepEqual(play(0,hz,[],108,{72:'up'}).macPosition,[300,162],'Take a queued turn after the bite pause')
  assert.deepEqual(play(0,hz,[],132,{108:'up'}).macPosition,[300,154],'Turn from a stop')
  assert.deepEqual(play(0,hz,[108],132).macPosition,[259,195],'Reverse from a stop')
  const crossing=play(1,hz,[0,12,24,36,48,60,194,206,218,230,242,254],280)
- assert(crossing.seen.has('WAIT')&&crossing.seen.has('GO'))
- assert(crossing.lines.includes('ALL GREEN!  +3'))
+ assert(!crossing.seen.has('WAIT')&&!crossing.seen.has('GO'))
+ assert(crossing.lines.includes('CLEAN RUN!  +3'))
  assert.equal(crossing.score,25,'Bonus starts on the second block')
  const ollie=play(2,hz,[86,172],240)
  assert.equal(ollie.score,4,'Two obstacles and one smiley')
- const flip=play(2,hz,[86,100,104,172,186],300)
- assert(flip.seen.has('KICKFLIP  +3')&&flip.lines.includes('GAME OVER'))
+ const flip=play(2,hz,[86,100,104,172,186],410)
+ assert(flip.seen.has('KICKFLIP  +3')&&flip.seen.has('BAIL!')&&flip.lines.includes('GAME OVER'))
  assert.equal(flip.score,10,'One trick per successful jump')
  flip.game.tap()
  assert(flip.lines.includes('SCORE  0')&&flip.lines.includes('BEST  10'))
  const practice=play(2,hz,[0,20],120)
  assert.equal(practice.score,0,'No trick bonus without clearing an obstacle')
+ const soft=play(2,hz,[60],144,{102:'right'})
+ assert(soft.seen.has('TRE FLIP  +3')&&!soft.seen.has('BAIL!'),'Catch the deck on the bag')
+ assert.equal(soft.score,4,'A soft landing scores once')
+ const bin=play(2,hz,[86,144],220)
+ assert(bin.seen.has('BAIL!'),'Bins cannot cushion a landing')
+}
+// The first flick wins, even when the button and arrow arrive in the
+// opposite order. A last-moment flick gets enough time to show the turn.
+for(const [dir,name] of Object.entries({up:'HEELFLIP',down:'360 SHOVE-IT',left:'FRONTSIDE 360',right:'TRE FLIP'})){
+ const early=play(2,30,[86,90],150,{86:dir,88:dir==='up'?'down':'up'})
+ const late=play(2,60,[86],166,{137:dir})
+ for(const round of [early,late]){
+  assert(round.seen.has(name+'  +3'),name+' landed')
+  assert.equal(round.score,4,'One trick per jump')
+ }
 }
 // Check the artwork itself. Previously the pivot was in the right lane
 // but both shoes were standing on the divider below it.
@@ -154,4 +175,4 @@ for(let i=0;i<3;i++){
  assert(mobile.lines.some(t=>t.includes(i===0?'STICK':'BUTTON')))
  play(i,60,[],2,{},{matchMedia:()=>({matches:true})})
 }
-console.log('Cabinets OK · steer, reverse, chase, level clear, all green, kickflips, replay, touch prompts')
+console.log('Cabinets OK · steer, reverse, chase, level clear, clean crossings, kickflips, replay, touch prompts')

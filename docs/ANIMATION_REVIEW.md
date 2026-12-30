@@ -897,3 +897,66 @@ Round 69B90C4D, F931. Compared the original sheets, saved layer drawings, Stand 
 | [Flower Dress, r15](../Mac/Original-Likes/r15.png) | Shoes pass behind jean hems | Passed 4,624 checks including Wave in all eight views |
 | [Skeleton, r16](../Mac/Original-Likes/r16.png) | Fixed Rear L hand | Passed both rear turns |
 | [Cowboy, r17](../Mac/Original-Likes/r17.png) | Fixed arm and puppet order plus grip | Passed ¾ R and Right, separate hair and ears |
+
+### 2.18.687–688 · Following a correction through the cast
+
+Round 522A6E6B and F932–933 prompted the hair, mustache, headphone and elbow checks. F937 extended the search to matching problems on other rigs. Use the [per-character sheets](#per-character-review) and [Original Likes](../Mac/Original-Likes/INDEX.md) alongside the saved Rig Review views. The 103 entries in the eleven batches plus Broccoli and two Graffiti Kid rigs make **106 rigs**. Graffiti Kid’s original is a retained comparison. The Cast revision is his active design (F886). This review adds no votes.
+
+**Reading the record.** Each row applies to every named character in it. “Pass” covers the stated sheet or numerical check only. “Fix” identifies a visible change. For each row, other details in checks 1–8 are untested unless listed below. Check 9 covers all eight headings. Check 10 covers the frames listed below, with three consecutive strides at normal speed still untested for this pass. Checks 11–12, conversation from approach through departure and the street camera with scenery and HUD, remain untested here. Human hand and sleeve checks are N/A for winged birds. Float remains available only on Ghost and Ghost Mouse.
+
+| Batch and Cast references | Artwork, contact and turns checked |
+| --- | --- |
+| 1 · Jo (hoops), Sal (pizza), Gus (gus), Rat King (king), Basketball Mouse (ballmouse), TV (r21), Astronaut (r13), Ghost (ghost) | Pass · unchanged sampled drawing commands in the arm comparison. Retain the occupied hands, mouse tail, TV wire, fitted astronaut and Ghost’s Float. |
+| 1–2 · Spritz (spritz), Inspector (surveyor), Curator (curator) | Fix · reverse the near elbow bend in Rear L only when it folds inward. Keep the wrist target and authored Talk. |
+| 1 · Planet Head (r29) | Fix · turn the lowered hand in both rear quarters. Preserve the ring and mouthless face. |
+| 2 · Bea (mail), Kit (kid), Pip (pip), Nico (nico), Ace (ace), Mrs. Bloom (bloom), Coffee Cop (cop), Ollie (skater) | Pass · unchanged in the arm comparison. Held objects and individually fitted Wave views stay in their existing hands. |
+| 3 · Fry Guys (buyer) | Fix · wider Front hair, distinct profile silhouette, independent mustache halves and corrected Rear L elbow. Follow both mustache halves as the mouth opens. |
+| 3 · Dee (dance) | Fix · profile headphones and Right hand contact. In Front and both ¾ views, keep the fingertips on the cushion through the head bob. Allow Wave to release and return. |
+| 3 · Curly Boy (curly), Curly Girl (r1), Striped Kid (r4) | Fix · directional hair with independent nest bird and flower clip where present. Both rear palms changed on the first two, Rear R only on Striped Kid. |
+| 3 · Cap Boy (r22), Flower Cloud Girl (r20), Rabbit (r0), Stoop Cat (r3), Windy Hat (r2) | Fix · both lowered rear palms except Windy Hat, where only Rear R changed. Flower Cloud Girl’s gold cuffs now cover the wrists. Retain the parrot and prop grips. |
+| 4 · Star Glasses (r6), Flower Dress (r15), Cowboy (r17) | Fix · hair turns with the head. Keep Front and Cowboy’s liked ¾ L. Check glasses, flower and puppet clearance. Both rear palms changed on the first two, Rear L only on Cowboy. |
+| 4 · Princess (r9), Dog (r10) | Fix · near and far ear depth, including Dog’s profile muzzle, and both rear palms. Move Princess’s print off the seam in ¾ R only. Keep the liked ¾ L. |
+| 4 · Robot (r7), Hoodie Kid (r8), Mushroom (r11), Star Head (r14), Skeleton (r16) | Pass · retained the F931 hand corrections. Robot’s and Mushroom’s prints sit close to the seam in the liked quarter views. Leave those placements intact. |
+| 5 · Bear (r19) and 11 · Duck (r12) | Fix · move the print inside the shirt in both ¾ views, keeping the lettering at its original size. Duck’s two rear thumbs now face away from the shorts as on One Eye. Retain Bear’s strap and Duck’s side bill. |
+| 5 · Alien (r18), Flower Face (r23), One Eye (r24), Rain Cloud (r25), Fish Head (r26), Horned Monster (r28), High Five (r31), Dinosaur (r32), House Head (r30) | Pass · visible hand or cuff in the sampled rear turns. Preserve the saucer grip, long cuffs and earlier open shoulders. |
+| 6–8 · All 30 mice, r33–r62 in [sheet order](#218678--mouse-tails-and-transitions) | Pass · tail direction on sampled turns. Fix · 16 stock headwear drawings as listed below. Ghost Mouse keeps the covered silhouette. |
+| 9 · Cap Bird (capbird), Pigeon (b0, stored as Crown Goose), Fluff Ball (b1), Flock Cap Bird (b2), Stripe Block (b3), Spike Crest (b4), Spotted Egg (b5), Glasses Chick (b6), Toucan (b7), Scallop Egg (b8) | Pass · rear wing depth and tail direction. Cap Bird’s far wing folds out of sight in Stand. Keep the reviewed bird poses. |
+| 10 · Tall Antenna (b9), Square Chick (b10), Owl (b11), Flamingo (b12), Broccoli Top (b13), Dot Triangle (b14), Flower Wing (b15), Bowtie Bird (b16), Fan Crest (b17), Scarf Bird (b18) | Pass · the rear wings exchange depth and the tail follows the turn. Retain the F902–904 view corrections. |
+| 11 · Aviator (b19), Mountain Guy (mountain) | Pass · ear flaps exchange depth in the turns. The separate green tree follows Mountain’s lean. No change to his run timing. |
+| Outside batches · Broccoli (r27), Graffiti Kid (artist), both versions | Pass · preserved shirt and head depth on Broccoli and the independent hood and can grip on Graffiti Kid’s Cast revision. Original compared in Stand and Wave only. |
+
+**Mouse headwear.** The front drawings remain the reference. Flower (r34) and Librarian (r52) turn the flower around the ear. Hoodie (r36) shows the back seam, Builder (r49) turns the helmet ribs and Gardener (r56) carries the flower around the brim. DJ (r42) shows one earcup in profile. King (r37), Student (r43), Doctor (r45), Nurse (r46), Officer (r47), Firefighter (r48) and Ranger (r60) turn the emblem, visor or mirror in the front quarters and profiles. Barista (r51), Skater (r54) and Mail Carrier (r57) turn the brim in the front quarters. Keep Skater’s brim facing backward.
+
+#### Evidence and limits
+
+- **Batches 1–4.** Stand, Run, Talk and Wave sheets plus a separate 24 fps comparison through the available cycles in all directions. The arm pass exercised 86,832 transition draws and 1,124 edit protections. Its 235 samples from 91 liked entries matched the prior drawings. The independent check of the three Batch 3 hair changes covered 984 frames, including 123 unchanged front frames.
+- **Batches 5–7.** The saved rigs were checked in Stand through all turns, Wave in Right and ¾ L, and Run in both rear quarters. Additional lower-body sheets sampled Stand, Walk, Run, Talk and Wave.
+- **Batches 6–10.** The combined joint, tail and wing sweep sampled 58,192 frames over 2,808 available action and view pairs. It found no layer or joint mismatch in 34,992 mouse tail samples and 5,800 rear bird diagonals. The 4,006 sampled frames from 1,126 liked poses matched the artwork before the hat pass pixel for pixel. The four Batch 8 hat changes also had 2,528 registration samples and 196 deliberate offsets.
+- **Batch 11 and the active unbatched characters.** Checked Stand and two phases of Idle, Walk, Run, Hop, Wave and Talk in every view. For the five shirt placements on Duck, Bear and Princess, stock and saved copies each changed exactly 35 action and view pairs. Each copy kept 1,960 comparison cases unchanged, including imported art, shifted pivots, scale, flips and order edits.
+
+These are offscreen source checks. The cycle comparisons verify drawing commands and transitions. They cannot establish the feel of playback or a complete visual match in gameplay. Keep integrated package checks separate from these isolated comparisons.
+
+#### 2.18.688 · Directional details and saved work
+
+The follow-up compared the same 106 saved rigs with and without this pass. The sampled drawing commands changed for 38 characters across 178 headings. The 1,384 existing Like records matched the earlier artwork pixel for pixel in 4,708 sampled frames. No votes were added.
+
+- Striped Kid's gold stud follows the character's left ear, including in Back. His frog stays in the original grip. Rabbit's folded ear crosses behind the upright ear, which shows its pink lining only toward the front. Stoop Cat keeps the higher ear on the same side.
+- Dog's spot and Windy Hat's monocle follow the same eye through the far quarter and disappear in Left. Bear has one visible eye in Right, with the patch on the other side. The three liked Bear views are unchanged.
+- House Head's chimney moves across the roof through the side views. The smoke starts at the chimney and drifts with the same breeze. The helmet seams on Builder Mouse and Firefighter Mouse end inside the crown.
+- Dee's forearm reaches the moving earcup during the listening poses. The original wrist angle and the saved Wave order take priority. Checked transitions after a nonuniform stretch made the forearm change shape at the start of a wave.
+
+#### 2.18.688 · Arcade and skateboard motion
+
+Other Side (F936, F938) shows the waiting group and the far sidewalk. The colored hop marker and GO/WAIT panel were removed. The timing bonus now reads “Clean Run.” All 25 crossings and the return to Park Slope passed at 30, 60 and 120 Hz. Both sidewalks reserve room for a diagonal landing.
+
+Mac-Man (F939) had a 1.2 second grace period after a lost life. In a hands-off replay Mac passed straight through the meatball on the second trip along the bottom lane. The same route now ends in a hit unless the power shoes are active. A powered bite pauses the action briefly, pulls the rival toward Mac and shows the points. The rivals shiver and change color, then alternate blue and cream during the final 1.25 seconds. Offscreen checks included both directions of approach, expiry, restart and completing the first block.
+
+Tony Pigeon (F934–935) can pop onto bags, bail into a tumble and retry. The street board and Tony accept one direction per jump. A late street trick could finish rotating one frame before contact with the shoes still raised. All 1,280 variable-step trials now settled before touchdown with one landing score.
+
+#### 2.18.688 · Installed build
+
+The running Mac app showed Dinosaur’s Stand · Rear R pose with the saved hand note and seven pending reviews. The saved Character Parts data matched the snapshot taken before verification. The signed app and its zip matched across all 536 files.
+
+The packaged Playtest renderer matched Character Parts on 177,176 sampled frames across 103 batch entries. A separate offscreen render captured 848 directional sprites for all 106 rigs across 4,130 frames. These checks cover the shared renderer. Scripted performances and the arcade’s pixel characters have separate art.
+
+Both packaged game pages passed the cabinet and skateboard checks. The iOS device build compiled without signing. Cabinet input and timing were tested offscreen. Physical iPhone and iPad play and a manual walkthrough of every character in the live neighborhood remain untested.

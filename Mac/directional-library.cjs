@@ -142,7 +142,7 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
   })
  }
  function queueKit(id,name,dir,key,layer,a,b,item){
-  const pieces=split(id,dir,a,b)
+  const pieces=a.cuts?a.cuts.map((part,i)=>({a:part,b:b.cuts[i]})):split(id,dir,a,b)
   if(!pieces)return
   const parts=pieces.map(({a:part,b:alt},i)=>{
    const child={id:part.id,kind:i?'accessory':layer.kind,x:layer.x,y:layer.y}

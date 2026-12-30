@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,fitCastPass642,fitCastPass655,fitCastPass664,fitCastPass667,fitCastPass669,fitCastPass670,rigBatches,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,separateView,fitCastPass642,fitCastPass655,fitCastPass664,fitCastPass667,fitCastPass669,fitCastPass670,rigBatches,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -1563,7 +1563,7 @@ console.log('Separate head details followed saved poses and preserved private ar
   }
  }
  for(const dir of [3,5]){
-  for(const name of ['One Eye','Rain Cloud','Horned Monster','High Five','Dinosaur','Fish Head']){
+  for(const name of ['One Eye','Rain Cloud','Horned Monster','High Five','Dinosaur','Fish Head','Duck']){
    const side=dir===5?'right':name==='Fish Head'?undefined:'left'
    for(const act of ['Rest','Idle','Walk','Run','Float','Hop']){
     const t=act==='Rest'?null:.44
@@ -1574,6 +1574,207 @@ console.log('Separate head details followed saved poses and preserved private ar
     }
    }
   }
+ }
+ // Asymmetric drawings stay on one side through the turn. A custom
+ // crop or a re-registered attachment keeps its own transform.
+ for(const [name,key,layer,dirs] of [
+  ['House Head','roofTurn','smoke',[1,2,3,4,5,6,7]],
+  ['Bear','bearTurn','patch',[2,7]],
+  ['Dog','rightEyeMark','eye_spot',[6,7]],
+  ['Windy Hat','rightEyeMark','glasses',[6,7]],
+  ['Rabbit','rabbitTurn','ear_left',[1,2,3,4,5,6,7]],
+  ['Stoop Cat','earSwap','ear_right',[3,4,6,7]]
+ ]){
+  for(let d=0;d<8;d++)for(const act of ['Rest','Run','Talk']){
+   const t=act==='Rest'?null:.41,tag=name+' '+d+' '+act
+   const {m,get}=sample(name,d,act,t)
+   assert.equal(!!m[key],dirs.includes(d),tag)
+   if(!m[key])continue
+   if(key==='rightEyeMark'){
+    assert.equal(m[key].mark,get(layer),tag)
+    assert.equal(!!m[key].far,d===7,tag)
+   }
+   assert(!sample(name,d,act,t,g=>{g(layer).x++}).m[key],tag+' adjusted part')
+   assert(!sample(name,d,act,t,g=>{
+    const k=g(layer).k
+    return {...S,custom:{[k]:{...api.stock[k]}}}
+   }).m[key],tag+' private art')
+  }
+ }
+ // The gold stud is on the ear to the viewer's right at Front.
+ for(let d=0;d<8;d++)for(const act of rigActions.filter(a=>a!=='Float')){
+  const {m,get}=sample('Striped Kid',d,act,act==='Rest'?null:.31)
+  const ear=get('ear_right'),label='Striped Kid stud '+d+' '+act
+  if(d&&d!==4)assert.equal(ear===m.farEar,d<4,label)
+  else{
+   const x=l=>api.drawingMatrix(m,l).translate(l.x,l.y).e
+   assert.equal(x(ear)>x(get('ear_left')),!d,label)
+  }
+  if(m.earSwap)assert(!sample('Striped Kid',d,act,.31,g=>{g('ear_right').x++}).m.earSwap,label)
+ }
+ // Hat details follow the face. Only change unedited, visible stock.
+ const styles=['DJ','Flower','Librarian','Hoodie','King','Student','Doctor','Nurse',
+  'Officer','Firefighter','Builder','Barista','Skater','Mail Carrier','Gardener','Ranger']
+ for(const style of styles){
+  const name=style+' Mouse'
+  for(let d=0;d<8;d++)for(const act of rigActions.filter(a=>a!=='Float')){
+   const t=act==='Rest'?null:.35
+   const {m,get}=sample(name,d,act,t),hat=get('hat'),item=api.stock[hat.k]
+   const label=[name,d,act].join(' ')
+   if(!d){assert(!m.hatTurn,label);continue}
+   const v=Math.min(d,8-d)
+   const span=['Flower','Librarian','Hoodie','Gardener','Builder'].includes(style)?4:
+    style==='DJ'?3:['Barista','Skater','Mail Carrier'].includes(style)?1:2
+   if(v>span)continue
+   assert.equal(m.hatTurn?.layer,hat,label)
+   let paths=0
+   assert(api.flightDrawing(m,hat,item,api.frameDrawing(hat,item,t),(a,path)=>{
+    assert(Number.isFinite(a.e+a.f+a.a+a.d)&&path.length,label)
+    paths++
+   }),label)
+   const farClip=['Flower','Librarian'].includes(style)&&d>=4&&d<=6
+   assert.equal(paths>0,!farClip,label)
+  }
+  for(const edit of [g=>{g('hat').x++},g=>{g('hat').hide=true},g=>{
+   const k=g('hat').k
+   return {...S,custom:{[k]:{...api.stock[k]}}}
+  }])assert(!sample(name,1,'Run',.28,edit).m.hatTurn,name+' edited hat')
+ }
+ for(const name of ['Planet Head','Curly Boy','Cap Boy','Flower Cloud Girl','Rabbit','Curly Girl','Windy Hat','Stoop Cat',
+  'Star Glasses','Princess','Dog','Flower Dress','Striped Kid','Cowboy']){
+  for(const d of [3,5]){
+   if(name==='Striped Kid'&&d===5||name==='Cowboy'&&d===3)continue
+   const side=d===3?'left':'right'
+   for(const act of ['Rest','Run','Walk','Hop']){
+    const t=act==='Rest'?null:.31
+    const {m}=sample(name,d,act,t)
+    const id='hand_'+side
+    // Windy's parrot perches on the right hand.
+    const occupied=name==='Windy Hat'&&d===5
+    assert.equal([m.palmTurn?.id,m.lowerPalm?.id].includes(id),!occupied,[name,d,act].join(' '))
+   }
+  }
+ }
+ for(const d of [0,1,7])for(const act of ['Rest','Run','Walk','Idle','Talk','Hop']){
+  for(const t of act==='Rest'?[null]:[0,.3,.7]){
+   const {m,get,point}=sample('Dee',d,act,t),hand=point('hand_left')
+   const contact=m.get(get('headwear')).translate(d===0?174:181,act==='Talk'?190:182)
+   close(contact.e,hand.e,'Dee cup x '+d+' '+act)
+   close(contact.f,hand.f,'Dee cup y '+d+' '+act)
+  }
+ }
+ // A separated print should stay inside the chest in the quarter views.
+ for(const [name,dir,dx] of [['Duck',1,-5],['Duck',7,4],['Bear',1,-8],['Bear',7,4],
+                            ['Princess',1,-7],['Princess',7,0],['Mushroom',1,0],['Duck',0,0]]){
+  const part=name+' · Ink',base=structuredClone(S.cast[part][rigViewKeys[dir]])
+  api.separateView(base,S)
+  for(const act of rigActions.filter(a=>a!=='Float'))for(const edited of [false,true]){
+   const ls=poseLayers(base,act),shirt=ls.find(l=>l.id==='body'),print=ls.find(l=>l.id==='shirt_print')
+   if(edited)print.x+=.25
+   const m=api.frame(ls,{part,dir,act},act==='Rest'?null:.41,S)
+   const goal=m.get(shirt).translate(edited?0:dx,!edited&&name==='Bear'?1:0)
+   close(m.get(print).e,goal.e,name+' shirt x '+dir+' '+act)
+   close(m.get(print).f,goal.f,name+' shirt y '+dir+' '+act)
+  }
+ }
+ // A moving turn must use the same hairline and accessory as Stand.
+ // Compare paths, not asset keys. Stock shapes share an editable pivot.
+ for(const name of ['Star Glasses','Flower Dress','Cowboy','Curly Boy','Curly Girl','Striped Kid']){
+  const shapes=new Map()
+  for(let dir=0;dir<8;dir++)for(const act of rigActions.filter(a=>a!=='Float')){
+   const t=act==='Rest'?null:.31
+   const {m,get}=sample(name,dir,act,t)
+   const l=get('hair_front'),item=api.stock[l.k]
+   const tag=[name,dir,act].join(' '),paths=[]
+   if(!dir||name==='Cowboy'&&dir===7){assert(!m.haircut,tag);continue}
+   assert.equal(m.haircut?.hair,l,tag)
+   const view=Math.min(dir,8-dir)
+   assert(api.flightDrawing(m,l,item,api.frameDrawing(l,item,t),(a,d)=>{
+    assert(Number.isFinite(a.e+a.f),tag)
+    paths.push(d)
+   }),tag)
+   const cut=paths.join('|')
+   assert(cut.length>45,tag)
+   if(shapes.has(view))assert.equal(cut,shapes.get(view),tag)
+   else shapes.set(view,cut)
+   if(name==='Curly Boy')assert.equal(m.nestBird,get('nest_bird'),tag)
+   if(name==='Curly Girl'||name==='Flower Dress'){
+    const clip=get('flower_clip')
+    assert.equal(m.townFlower,clip,tag)
+    const draw=api.flightDrawing(m,clip,api.stock[clip.k],{},()=>{})
+    assert.equal(!!draw,dir>=4&&dir<=6,tag)
+   }
+  }
+  assert.equal(new Set(shapes.values()).size,4,name+' hair turns')
+  const custom=get=>{const k=get('hair_front').k;return {...S,custom:{[k]:{...api.stock[k]}}}}
+  assert(!sample(name,2,'Rest',null,custom).m.haircut,name+' imported hair')
+  assert(!sample(name,2,'Run',.31,get=>{get('hair_front').hide=true}).m.haircut,name+' hidden hair')
+ }
+ for(const name of ['Fry Guys','Spritz','Inspector','Curator'])
+ for(const act of rigActions.filter(a=>a!=='Float'&&a!=='Talk'))for(const t of act==='Rest'?[null]:[0,.25,.5,.75]){
+  const {point}=sample(name,5,act,t)
+  const [a,e,w]=['arm_right','forearm_right','hand_right'].map(point)
+  assert((w.e-a.e)*(e.f-a.f)<=(w.f-a.f)*(e.e-a.e),name+' rear left elbow '+act+' '+t)
+ }
+ // Stand feedback follows the same drawings into movement. The two
+ // one-sided corrections keep their opposite rear turn intact.
+ for(const name of ['Robot','Mushroom','Star Head','Hoodie Kid','Skeleton']){
+  for(const dir of [3,5])for(const act of ['Rest','Idle','Walk','Run','Hop']){
+   const side=dir===5?'right':['Hoodie Kid','Skeleton'].includes(name)?undefined:'left'
+   thumb(name,dir,act,side,act==='Rest'?null:.4)
+  }
+ }
+ for(const act of rigActions.filter(a=>a!=='Float')){
+  const t=act==='Rest'?null:.47
+  for(let dir=0;dir<8;dir++){
+   const {m,get}=sample('Flower Dress',dir,act,t)
+   for(const side of ['left','right']){
+    assert(m.sequence.indexOf(get('shoe_'+side))<m.sequence.indexOf(get('leg_'+side)),act+' denim '+dir)
+   }
+  }
+  for(const dir of [1,2,6,7])for(const name of ['Dog','Princess','Star Glasses']){
+   if(name==='Princess'&&dir===7)continue
+   const {m,get}=sample(name,dir,act,t)
+   assert(m.sequence.indexOf(get('ear_right'))<m.sequence.indexOf(get('head')),name+' far ear '+act+' '+dir)
+   assert(m.sequence.indexOf(get('ear_left'))>m.sequence.indexOf(get('head')),name+' near ear '+act+' '+dir)
+  }
+  for(const dir of [2,6]){
+   const {m,get}=sample('Hoodie Kid',dir,act,t)
+   assert.equal(m.cords.length,2)
+   for(const cord of m.cords){
+    const a=m.get(cord),b=api.drawingMatrix(m,cord)
+    close(Math.hypot(a.a,a.b),Math.hypot(b.a,b.b)*.89*.71,'cord width')
+    const p=a.translate(cord.x,cord.y),q=b.translate(cord.x,cord.y)
+    close(p.e,q.e,'cord knot x');close(p.f,q.f,'cord knot y')
+   }
+  }
+  for(const dir of [1,2]){
+   const {m,get}=sample('Cowboy',dir,act,t)
+   for(const id of ['pony','arm_left','forearm_left']){
+    assert(m.sequence.indexOf(get(id))>m.sequence.indexOf(get('head')),id+' in front '+act+' '+dir)
+   }
+  }
+ }
+ for(const [name,dir,ids] of [
+  ['Dog',0,['head','ear_left','ear_right','nose','mouth','muzzle']],
+  ['Princess',1,['head','ear_left','ear_right','hair','hair_front','hat']],
+  ['Cowboy',2,['head','ear_left','ear_right','hair_front','pony']],
+  ['Star Glasses',3,['head','ear_left','ear_right','hair_front']]
+ ]){
+  const {get}=sample(name,dir,'Rest',null)
+  for(const id of ids)assert(get(id)?.k,name+' missing '+id)
+ }
+ for(const dir of [2,3,4,5,6]){
+  const preview=edit=>sample('Princess',dir,'Rest',null,edit).m
+  assert(preview().princessHair)
+  assert(!preview(get=>{
+   const k=get('hair_front').k
+   return {...S,custom:{[k]:{...api.stock[k]}}}
+  }).princessHair)
+ }
+ for(const name of ['Flower Dress','Cowboy','Star Glasses','Dog']){
+  const {m}=sample(name,1,'Rest',null,get=>{get('head').order={Rest:0}})
+  assert(!m.townDepth,'preserve personal order for '+name)
  }
  for(const t of [null,0,.25,.5,.75,1]){
   const {m}=sample('One Eye',3,'Talk',t)

@@ -66,6 +66,13 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
   }
   // Dee's plug sits on the palm. The cable passes behind it.
   if(prop)add((dance?'cord_':'prop_')+n,'prop','hand_'+n,wx,wy,G(prop,wx,wy,0,d<0?-1:1,1))
+  if(dance&&side&&s>0){
+   // Meet the new earcup at its lower rim, keeping the wrist pivot
+   // and both handles of the original loop through speech.
+   const wire=(gesture?'M0 0C31 55 51 -22 ':'M0 0C44 9 41 -58 ')+(-wx)+' '+(-150-wy)
+   const lead=parts.at(-1)
+   lead.cuts=[{...lead,art:G(G(P(wire,2.5),wx,wy),0,0,0,scale)}]
+  }
   add('hand_'+n,'hand','forearm_'+n,wx,wy,board?G(P(palmPath,3,W)+P(palmFolds,1.5),wx,wy,0,.82,.82):grip)
   if(overlay)add('prop_'+n,'prop','hand_'+n,wx,wy,overlay)
  }
@@ -264,5 +271,36 @@ module.exports=function storyPose(id,dir,talk,{G,P,E,shoe,palmPath,palmFolds,gri
  if(eyes)add('eyes','eyes','head',hx,hy,orient(eyes))
  if(mouth)add('mouth','mouth','head',hx,hy+18,orient(mouth))
  if(headwear&&side)add('headwear','overlay','head',hx,hy,orient(headwear))
+ // Keep the assembled stock keys available for earlier projects. Each
+ // fitted cut inherits the same head rotation, including the Talk tilt.
+ function cuts(layer,art){
+  const base=parts.find(l=>l.id===layer)
+  base.cuts=Object.entries(art).map(([id,path])=>({id,x:base.x,y:base.y,art:G(orient(path),0,0,0,scale)}))
+ }
+ if(id==='buyer'){
+  const sheen=d=>P(d,1.6,'none','#897064')
+  const locks=side?
+   P('M-43 1C-48 -28 -29 -47 -9 -46Q-5 -58 13 -54C31 -59 49 -49 42 -32Q39 -23 20 -25L3 -29Q-6 -26 -4 -9L-8 1Q-10 -10 -16 -5C-23 2 -18 11 -13 13L-17 35Q-41 26 -43 1Z',3.5,K)+
+    sheen('M-34 -24Q-22 -43 1 -38T34 -37M3 -46Q16 -41 26 -46M-29 -4Q-32 9 -25 18'):
+   rear?
+   P('M-44 0Q-46 -37 -23 -44Q-26 -59 -3 -54C25 -59 45 -47 43 -20C54 19 30 41 0 42C-27 42 -43 25 -44 0Z',3.5,K)+
+    sheen('M-24 -35Q-12 -39 4 -34T31 -36M-8 -45Q6 -41 17 -45'):
+   P('M-44 -9Q-50 -40 -23 -44Q-28 -64 -3 -54C35 -60 51 -46 42 -20L38 -10L33 -24Q8 -15 -29 -30Z',3.7,K)+
+    sheen('M-36 -34Q-26 -40 -11 -34T25 -34M-4 -45Q10 -40 26 -45')
+  cuts('hair',{hair:locks})
+  if(!rear){
+   // Turn the join towards the visible cheek. Shorten the far lobe.
+   const half=P('M0 19Q-8 11 -20 22Q-10 27 0 22Z',2,K)
+   const near=G(half,center-(side?2:v?1:0),-2,0,side?.79:v?.93:1,1)
+   const far=G(half,center-(side?2:v?1:0),-2,0,side?-.38:v?-.63:-1,1)
+   cuts('mustache',{mustache:sign>0?near:far,mustache_right:sign>0?far:near})
+  }
+ }
+ if(dance&&side){
+  const band=P('M-8 -10Q-14 -44 -7 -61Q-4 -64 1 -61Q-5 -40 1 -10Z',2.8,K)
+  const pad=P('M-4 -17C-19 -17 -23 -6 -21 6Q-19 22 -4 21Q13 21 14 3Q14 -15 -4 -17Z',3,K)
+  const cup=P('M-5 -14C-18 -14 -19 -3 -18 5Q-16 18 -5 18C9 18 11 8 10 -2Q9 -14 -5 -14Z',3,'#efa933')
+  cuts('headwear',{headwear:band+pad+cup+P('M-12 -5Q-9 -10 -4 -9',1.7,'none',W)})
+ }
  return parts
 }
