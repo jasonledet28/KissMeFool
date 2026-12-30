@@ -294,6 +294,40 @@ console.log('Six live rigs matched Parts on '+sampled+' frames including the clo
 
 // A native build refresh can replay a click. Both launches should reconstruct
 // the intended activity or lineup, leaving the user's actors and links intact.
+// A camera near one end of the row used to turn the other end away
+// from the requested drawing. The free setting must restore that behavior.
+function checkLineup(play){
+ let bar
+ const document={body:{append(b){bar=b}},createElement(){
+  const style={}
+  return {children:[],setAttribute(k,v){this[k]=v},addEventListener(){},
+   set style(css){style.cssText=css},get style(){return style},
+   append(...nodes){this.children.push(...nodes)},add(o){this.children.push(o)}}
+ }}
+ const stage=Function('document','Option','BBC','cam','CAM_BACK',section(game,'function stageLineup(data){','// Leave the indexed people')+';return stageLineup')(document,class {},{cx:0},{aspect:1.5,fov:60},3)
+ const resolve=Function('data','actorView','sprite','a','cam',section(game,'const dir=(data.lineup?.round','const view=a.views')+';return dir')
+ const check=expected=>play.actors.forEach((a,i)=>{
+  assert.equal(resolve(play,()=>i%8,{userData:{}},a,{position:{x:0,z:0}}),expected??i%8)
+  assert.equal(a.dir,2)
+ })
+ stage(play)
+ const [previous,select,next]=bar.children.at(-1).children
+ check(2)
+ for(let i=1;i<=8;i++){next.onclick();check((2+i)%8)}
+ previous.onclick();check(1)
+ bar.children.find(b=>b.textContent==='Run').onclick();check(1)
+ assert.equal(play.lineup.act,'Run')
+ select.value='';select.onchange();check(null)
+ select.value='0';select.onchange();check(0)
+ assert.equal(select.children.length,9)
+ const draw=Function(section(game,'function drawLiveActor(','function stageLineup(')+';return drawLiveActor')()
+ const mirror={texture:{repeat:{},offset:{}},live:{sample:()=>null}}
+ for(const flip of [true,false]){
+  draw(mirror,{id:1,flip})
+  assert.equal(mirror.texture.repeat.x,flip?-1:1)
+  assert.equal(mirror.texture.offset.x,flip?1:0)
+ }
+}
 async function checkReplay(){
  const before=structuredClone(api.project)
  for(const mode of ['scene','wire','activity:bloom1','six','soda209','cinema','arcade','tricks']){
@@ -351,6 +385,7 @@ async function checkReplay(){
   assert.deepEqual(launch,['lineup',point])
   assert.deepEqual(Object.keys(play.liveRigs),parts)
   assert(play.lineup.round&&play.actors.length===parts.length&&play.actors.every(a=>a.act==='Hop'&&a.dir===2))
+  checkLineup(play)
   if(parts.some(p=>p.startsWith('Ghost'))){
    const {play:ghosts}=await api.launch('lineup',{...point,act:'Float'})
    assert(ghosts.actors.some(a=>a.canFloat))

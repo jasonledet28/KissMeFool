@@ -120,7 +120,9 @@ async function loadLiveImages(rigs){
 // action, direction and transition. Distant actors use the normal throttle.
 function drawLiveActor(a,view,action,elapsed,images,audible){
  const frame=a.live.sample(view.id,action,elapsed)
- if(!frame)return
+ // An edited rig may reuse one view, mirrored, for two directions.
+ // The texture orientation must change even when the pose is cached.
+ if(!frame&&!a.texture)return
  if(!a.texture){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=480
@@ -128,11 +130,12 @@ function drawLiveActor(a,view,action,elapsed,images,audible){
   a.texture=new THREE.CanvasTexture(canvas)
   a.texture.minFilter=THREE.LinearFilter;a.texture.generateMipmaps=false
  }
+ a.texture.repeat.x=view.flip?-1:1
+ a.texture.offset.x=view.flip?1:0
+ if(!frame)return
  a.live.draw(a.ctx,images,frame)
  // Art baseline at 395 plus a two-pixel ink margin on the 480 board.
  if(a.sprite.center)a.sprite.center.y=(83-(frame.mats.court?.clearance||0))/480
- a.texture.repeat.x=view.flip?-1:1
- a.texture.offset.x=view.flip?1:0
  a.texture.needsUpdate=true
  if(audible&&a.markerAction===action&&a.markerTime!=null&&a.markerTime!==frame.marker)
   gameSound.markers(action,a.markerTime,frame.marker)
@@ -157,10 +160,12 @@ function stageLineup(data){
  const bar=document.createElement('nav')
  bar.setAttribute('aria-label','Lineup actions')
  bar.style='position:fixed;z-index:2000;top:var(--ui-top,16px);left:50%;transform:translateX(-50%);background:#fffbef;border:2px solid #29251e;border-radius:14px;display:flex;gap:2px;padding:4px;max-width:70vw;overflow:auto;pointer-events:auto'
+ const actionButtons=[]
  for(const type of ['pointerdown','touchstart','mousedown','click'])bar.addEventListener(type,e=>e.stopPropagation())
  function choose(act){
   data.lineup.act=act
-  for(const btn of bar.children){
+  if(round)for(const a of data.actors)a.lastSample=null
+  for(const btn of actionButtons){
    const selected=btn.textContent===(act==='Rest'?'Stand':act)
    btn.style.background=selected?'#226650':'transparent'
    btn.style.color=selected?'#fff':'#242b26'
@@ -178,6 +183,40 @@ function stageLineup(data){
   button.style='border:0;border-radius:9px;font:600 clamp(11px,1.4vw,15px) system-ui;padding:7px clamp(5px,1.3vw,16px);cursor:pointer'
   button.onclick=()=>choose(act)
   bar.append(button)
+  actionButtons.push(button)
+ }
+ if(round){
+  // The setting belongs to this temporary preview. Never rewrite the
+  // actors' world headings, saved poses, or the direction in Rig Review.
+  const labels=['Front','¾ R','Right','Rear R','Back','Rear L','Left','¾ L']
+  const initial=data.actors[0]?.dir??0
+  const block=document.createElement('div'),view=document.createElement('select')
+  block.style='display:flex;align-items:center;gap:2px;margin:auto 2px;padding-left:4px;border-left:1px solid #c4b99f'
+  view.style='font:600 clamp(11px,1.3vw,14px) system-ui;background:#fffbef;color:#242b26;border:none;cursor:pointer;padding:4px 0'
+  view.setAttribute('aria-label','Lineup direction')
+  labels.forEach((label,i)=>view.add(new Option(label,String(i))))
+  view.add(new Option('Free camera',''))
+  const select=dir=>{
+   // Repaint even if the camera is far enough to throttle idle actors.
+   for(const a of data.actors)a.lastSample=null
+   data.lineup.dir=dir
+   view.value=dir==null?'':String(dir)
+  }
+  view.onkeydown=e=>e.stopPropagation()
+  view.onchange=()=>select(view.value===''?null:Number(view.value))
+  function turn(delta){
+   const arrow=document.createElement('button')
+   arrow.textContent=delta<0?'‹':'›'
+   arrow.setAttribute('aria-label',delta<0?'Previous direction':'Next direction')
+   arrow.style='border:none;border-radius:8px;font:700 21px/1 system-ui;padding:5px 9px;background:#e6eee4;color:#193d33;cursor:pointer'
+   arrow.onclick=()=>select(((data.lineup.dir??initial)+delta+8)%8)
+   return arrow
+  }
+  block.append(turn(-1),view,turn(1))
+  bar.style.flexWrap='wrap'
+  bar.style.justifyContent='center'
+  bar.append(block)
+  select(initial)
  }
  choose(data.lineup.act);document.body.append(bar)
 }

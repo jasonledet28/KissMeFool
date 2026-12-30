@@ -928,7 +928,9 @@ window.runLab=async data=>{
     a.markerTime=null
     continue
    }
-   const dir=actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
+   // A wide review row can span several camera sectors. Respect the
+   // requested drawing for everyone until the reviewer frees the camera.
+   const dir=(data.lineup?.round?data.lineup.dir:null)??actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
    const view=a.views?.[dir]
    if(a.live){
     if(range>26){
