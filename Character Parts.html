@@ -272,6 +272,60 @@ function greetingAngles(arm,fore,hand,sign,dir,name){
  const lower=turn((sign>0?-bend:bend-180)-angle(fore,hand)-upper)
  return [upper,lower,-sign*(profile?20:14)]
 }
+function fitBiped(ls,act,name,dir){
+ const v=Math.min(dir,8-dir),side=dir>4?-1:1,facing=[0,.71,1,.71,0][v]*side
+ const by=id=>ls.find(l=>l.id===id),rotate=(l,r)=>{if(l&&r)l.r+=Math.round(r*10)/10}
+ const head=by('head'),free=freeHand(ls,dir,name)
+ // Register the cuff center against the wrist on the two long town
+ // sleeves. Side art is narrower, so its sewn-in angle changes by view.
+ const cloud=name==='Rain Cloud · Ink',planet=name==='Planet Head · Ink'
+ if(cloud||planet){
+  for(const suffix of ['left','right']){
+   const arm=by('arm_'+suffix),palm=by('hand_'+suffix)
+   const sx=(suffix==='left'?-1:1)*(v>2?-1:1)*[1,.92,.48,.92,1][v]
+   const axis=Math.atan2(palm.y-arm.y,palm.x-arm.x)
+   rotate(by('shoulder_'+suffix),(axis-Math.atan2(cloud?53:40,(cloud?30:21)*sx))*180/Math.PI)
+  }
+ }
+ if(act==='Rest')return
+ if(!free){
+  rotate(by('antenna_right'),act==='Wave'?24:act==='Talk'?9:4)
+  rotate(by('antenna_left'),act==='Wave'?12:-4)
+  return
+ }
+ const {arm,fore,hand,sign,side:which,occupied}=free
+ if(act==='Wave'){
+  if(name==='Graffiti Kid · Ink'&&v===2){
+   rotate(by('arm_left'),side*17)
+   rotate(by('hand_left'),-side*17)
+  }
+  const angles=greetingAngles(arm,fore,hand,sign,dir,name)
+  ;[arm,fore,hand].forEach((l,i)=>rotate(l,angles[i]))
+  rotate(head,sign*3)
+  const reach=ls.filter(l=>l===fore||l===hand)
+  // The upper arm starts under its sleeve. Only the greeting hand and
+  // forearm cross the silhouette. Leave rear gestures behind the head.
+  if(!longCuff(name)&&v<3&&ls.indexOf(hand)<ls.indexOf(head)){
+   const order=ls.filter(l=>!reach.includes(l)).concat(reach)
+   order.forEach((l,i)=>{(l.order??={})[act]=i})
+  }
+ }else if(act==='Idle'||act==='Talk'){
+  const quiet=/Ollie|Bloom|Curator|Gus/.test(name)
+  rotate(head,(act==='Talk'?1:-1)*sign*(quiet?1.2:2.3))
+  if(act==='Idle'&&name!=='Dee · Ink')rotate(fore,sign*3)
+ }else{
+  const run=act==='Run',float=act==='Float',hop=act==='Hop'
+  rotate(head,hop?-3*sign:float?4*sign:-facing*(run?4:1.5))
+  for(const side of ['left','right']){
+   const upper=by('arm_'+side),lower=by('forearm_'+side)
+   if(!upper||occupied.has(side))continue
+   const out=Math.abs(upper.x-240)>6?Math.sign(upper.x-240):(side===which?1:-1)*sign
+   const spread=float?42:hop?25:run?12:5
+   rotate(upper,-out*spread)
+   if(lower&&!float&&!longCuff(name))rotate(lower,-(facing||out)*(hop?14:run?30:8))
+  }
+ }
+}
 function writePose(ls,action,changed){
  // Store only the fields this pose changes. Other fields follow the base.
  const ids=new Set(changed.map(l=>l.id))
@@ -413,60 +467,6 @@ function mouseSetup(ls,act,name,dir){
  }else if(act==='Idle')pose('head',-sign*(/Teacher|Bookworm|Librarian|Scientist/.test(name)?4:1))
 }
 
-function fitBiped(ls,act,name,dir){
- const v=Math.min(dir,8-dir),side=dir>4?-1:1,facing=[0,.71,1,.71,0][v]*side
- const by=id=>ls.find(l=>l.id===id),rotate=(l,r)=>{if(l&&r)l.r+=Math.round(r*10)/10}
- const head=by('head'),free=freeHand(ls,dir,name)
- // Register the cuff center against the wrist on the two long town
- // sleeves. Side art is narrower, so its sewn-in angle changes by view.
- const cloud=name==='Rain Cloud · Ink',planet=name==='Planet Head · Ink'
- if(cloud||planet){
-  for(const suffix of ['left','right']){
-   const arm=by('arm_'+suffix),palm=by('hand_'+suffix)
-   const sx=(suffix==='left'?-1:1)*(v>2?-1:1)*[1,.92,.48,.92,1][v]
-   const axis=Math.atan2(palm.y-arm.y,palm.x-arm.x)
-   rotate(by('shoulder_'+suffix),(axis-Math.atan2(cloud?53:40,(cloud?30:21)*sx))*180/Math.PI)
-  }
- }
- if(act==='Rest')return
- if(!free){
-  rotate(by('antenna_right'),act==='Wave'?24:act==='Talk'?9:4)
-  rotate(by('antenna_left'),act==='Wave'?12:-4)
-  return
- }
- const {arm,fore,hand,sign,side:which,occupied}=free
- if(act==='Wave'){
-  if(name==='Graffiti Kid · Ink'&&v===2){
-   rotate(by('arm_left'),side*17)
-   rotate(by('hand_left'),-side*17)
-  }
-  const angles=greetingAngles(arm,fore,hand,sign,dir,name)
-  ;[arm,fore,hand].forEach((l,i)=>rotate(l,angles[i]))
-  rotate(head,sign*3)
-  const reach=ls.filter(l=>l===fore||l===hand)
-  // The upper arm starts under its sleeve. Only the greeting hand and
-  // forearm cross the silhouette. Leave rear gestures behind the head.
-  if(!longCuff(name)&&v<3&&ls.indexOf(hand)<ls.indexOf(head)){
-   const order=ls.filter(l=>!reach.includes(l)).concat(reach)
-   order.forEach((l,i)=>{(l.order??={})[act]=i})
-  }
- }else if(act==='Idle'||act==='Talk'){
-  const quiet=/Ollie|Bloom|Curator|Gus/.test(name)
-  rotate(head,(act==='Talk'?1:-1)*sign*(quiet?1.2:2.3))
-  if(act==='Idle'&&name!=='Dee · Ink')rotate(fore,sign*3)
- }else{
-  const run=act==='Run',float=act==='Float',hop=act==='Hop'
-  rotate(head,hop?-3*sign:float?4*sign:-facing*(run?4:1.5))
-  for(const side of ['left','right']){
-   const upper=by('arm_'+side),lower=by('forearm_'+side)
-   if(!upper||occupied.has(side))continue
-   const out=Math.abs(upper.x-240)>6?Math.sign(upper.x-240):(side===which?1:-1)*sign
-   const spread=float?42:hop?25:run?12:5
-   rotate(upper,-out*spread)
-   if(lower&&!float&&!longCuff(name))rotate(lower,-(facing||out)*(hop?14:run?30:8))
-  }
- }
-}
 // Seed editable local action settings once. Any artist setting takes
 // precedence for the whole action/view. Reset and subsequent edits persist.
 function artistView(dir){
@@ -2159,9 +2159,66 @@ function matrixList(time,motion={},view=layers(),project){
   fitListeningArm(mats,view,motion.act,project)
  if(motion.act==='Talk')fitTalkCuff(mats,motion,view,project)
  if(motion.dir%4&&view.some(l=>l.kind==='shoulder'))fitProfileCuffs(mats,motion,view,project)
+ fitTownSleevesAndHands(mats,motion,view,project)
  mats.dir=motion.dir
  if(mats.paths&&motion.act==='Talk')mats.talkSource=templates[motion.part]?.[rigViewKeys[motion.dir]]
  return mats
+}
+// Screen right in Rear R belongs to the left joint. Keep the lowered
+// palm independent of the opposite hand's speaking crop.
+function fitTownSleevesAndHands(mats,{part,dir,act},view,project){
+ const house=part==='House Head · Ink',rain=part==='Rain Cloud · Ink'
+ const rear=(dir===3||dir===5)&&(/^(One Eye|Rain Cloud|Horned Monster|High Five|Dinosaur) · Ink$/.test(part)||
+  dir===5&&part==='Fish Head · Ink')
+ if(!house&&!rain&&!rear)return
+ const source=templates[part]?.[rigViewKeys[dir]]
+ if(!source)return
+ // Reuse the editor's generated pose. A custom rotation or order stays
+ // untouched, while the normal arm swing keeps the same palm and cuff.
+ const cache=fitTownSleevesAndHands.poses??=new WeakMap()
+ if(!cache.has(source))cache.set(source,new Map())
+ const poses=cache.get(source)
+ if(!poses.has(act)){
+  const ls=poseLayers(source,act)
+  fitBiped(ls,act,part,dir)
+  poses.set(act,ls)
+ }
+ const refs=poses.get(act)
+ const original=stockRegistration(refs,project)
+ const clean=l=>l&&!l.hide&&!usesBaseArt(l)&&(l.amp??1)===1&&original(l)
+ for(const side of ['left','right']){
+  const [arm,fore,hand,cap]=['arm','forearm','hand','shoulder'].map(k=>view.find(l=>l.id===k+'_'+side))
+  if(![arm,fore,hand].every(clean))continue
+  const near=(side==='left')===(dir<4)
+  if(rear&&near&&act!=='Wave'&&!(act==='Talk'&&hand.talkPivot)){
+   reflectPalm(mats,hand,fore,original,mats.palmTurn?'lowerPalm':'palmTurn')
+  }
+  if(!house&&!(rain&&near&&(dir===1||dir===7)))continue
+  // Keep the distinct speaking and raised-hand drawings.
+  if(house&&(fore.talkPivot&&act==='Talk'||mats.cornerElbow?.id===fore.id||act==='Wave'&&hand.r))continue
+  const cuff=house?fore:cap
+  if(!clean(cuff)||view.some(l=>l.order?.Base!=null||l.order?.[act]!==refs.find(a=>a.id===l.id)?.order?.[act]))continue
+  const stack=mats.sequence??drawOrder(view,act)
+  if(stack.indexOf(hand)!==stack.indexOf(cuff)+1)continue
+  mats.sequence=stack.slice()
+  mats.sequence.splice(stack.indexOf(cuff),2,hand,cuff)
+  mats.townCuffs=true
+  if(!house)continue
+  // Reverse the elbow about the shoulder-wrist axis. Both segment
+  // lengths and the wrist position stay fixed.
+  if(near&&(dir===3||dir===5)){
+   const [a,e,w]=[arm,fore,hand].map(l=>mats.get(l).translate(l.x,l.y))
+   const angle=(u,v)=>Math.atan2(v.f-u.f,v.e-u.e)*180/Math.PI
+   const axis=angle(a,w)
+   const turn=(l,p,r)=>mats.set(l,new DOMMatrix().translate(p.e,p.f).rotate(r).translate(-p.e,-p.f).multiply(mats.get(l)))
+   turn(arm,a,2*(axis-angle(a,e)))
+   for(const l of [fore,hand])turn(l,w,2*(axis-angle(e,w)))
+  }
+  const cuffs=mats.profileCuffs??=new Map()
+  cuffs.set(fore,{house:true,hand})
+  if(near&&(dir===1||dir===7)&&clean(view.find(l=>l.id==='body')))
+   cuffs.set(arm,{openKnit:true,fore,side:dir===1?-1:1})
+ }
 }
 // F920. Project the base around the hips as the mouse turns. The two rear
 // quarters were drawn curling toward the nose. Mirror only their tail art
@@ -2274,7 +2331,7 @@ function fitProfileCuffs(mats,{part,dir,act},view,project){
   if(shoulder?.r===(dir===2?-23.6:23.6)&&[shoulder,arm].every(l=>{
    const ref=source?.find(a=>a.id===l?.id)
    return ref&&(l.amp??1)===1&&!l.hide&&!usesBaseArt(l)&&stockRegistration([jointForAction(ref,act)],project)({...l,r:ref.r})
-  }))mats.profileCuffs=new Map([[shoulder,{sewn:true,dir}]])
+  }))mats.profileCuffs=new Map([[shoulder,{sewn:true,dir,wide:part==='Rain Cloud · Ink'}]])
   return
  }
  const quarter=dir%2===1
@@ -2318,13 +2375,13 @@ function fitProfileCuffs(mats,{part,dir,act},view,project){
   }))continue
   const cuffs=mats.profileCuffs??=new Map()
   const side=Math.sign(arm.x-body.x)||1
-  // A near, matching shoulder can share the shirt's silhouette. Fish
-  // Head needs the cap to meet its narrow neckline. Respect custom art
-  // and any saved stacking that moves a sleeve behind the shirt.
+  // Share the shirt silhouette only for the near sleeve. Respect custom
+  // art and saved stacking that moves a sleeve behind the shirt.
   const rank=l=>l.order?.[act]??l.order?.Base??view.indexOf(l)
-  const openShoulder=quarter&&side===(dir===1||dir===5?-1:1)&&part!=='Fish Head · Ink'&&
+  const openShoulder=quarter&&side===(dir===1||dir===5?-1:1)&&
    !body.hide&&!usesBaseArt(body)&&rank(sleeve)>rank(body)&&(!project||rigAsset(project,body.k)===stock[body.k])
-  cuffs.set(sleeve,{arm,fore,part,dir,side,openShoulder})
+  const collar=openShoulder&&part==='Fish Head · Ink'&&original(body)?body:null
+  cuffs.set(sleeve,{arm,fore,part,dir,side,openShoulder,collar})
  }
 }
 function stockRegistration(source,project){
@@ -2339,10 +2396,10 @@ function stockRegistration(source,project){
 }
 // Reflect the drawing about the forearm, leaving the wrist and
 // its children in place. Suffixes refer to screen sides at Front.
-function reflectPalm(out,hand,fore,original){
+function reflectPalm(out,hand,fore,original,key='palmTurn'){
  const {atan2,PI}=Math
  if(hand&&fore&&hand.parent===fore.id&&(hand.amp??1)&&original(hand,true))
-  out.palmTurn={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
+  out[key]={id:hand.id,k:hand.k,angle:atan2(fore.x-hand.x,hand.y-fore.y)*360/PI}
 }
 function artistHands(out,by,dir,act,original){
  const {atan2,PI,hypot}=Math,amp=l=>l.amp??1
@@ -3076,7 +3133,7 @@ function bipedMotion(view,time,act,motion,project){
  // upper arm, forearm and palm, with the cuff following its parent.
  function talkArc(){
   if(sideTalk)return princess?[6,24,-25]:blossom?[5,18,-19]:frog?[1,8,-6]:[2,13,-10]
-  if(foldedTalk)return spritz?[-40,95,-28]:princess?[-46,145,-62]:curls?[-50,130,-55]:
+  if(foldedTalk)return cyclops?[-42,110,0]:spritz?[-40,95,-28]:princess?[-46,145,-62]:curls?[-50,130,-55]:
    blossom?[-43,118,-40]:parrot?[-39,117,-37]:[-42,110,-38]
   if(hiddenWrist)return dino?[-29,103,-26]:house?[-28,103,-30]:skeleton?[-30,108,-29]:
    starHead?[-35,128,-42]:dee?[-37,104,-42]:fry?[-43,104,-36]:flowerCloud?[-35,128,-41]:[-42,110,-34]
@@ -3569,6 +3626,7 @@ function joinCastActions(from,to,progress,project){
  const out=new Map()
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
+ if(to.mats.townCuffs){out.townCuffs=true;out.sequence=to.mats.sequence}
  out.shirtSeam=to.mats.shirtSeam
  out.profileCuffs=to.mats.profileCuffs
  // Bear and Astronaut have individually posed Wave sleeves for the
@@ -3757,6 +3815,11 @@ function joinCastActions(from,to,progress,project){
   // Mirror about the destination drawing's wrist during the handoff.
   const hand=next.get(palm.id),fore=hand&&next.get(hand.parent)
   if(hand?.k===palm.k&&!hand.flip)reflectPalm(out,hand,fore,()=>true)
+ }
+ const lower=(w<.5?from:to).mats.lowerPalm
+ if(lower){
+  const hand=next.get(lower.id),fore=hand&&next.get(hand.parent)
+  if(hand?.k===lower.k&&!hand.flip)reflectPalm(out,hand,fore,()=>true,'lowerPalm')
  }
  if(to.mats.visorStack||from.mats.visorStack&&w<.5){
   const stack=to.mats.visorStack?to.mats.sequence:from.mats.sequence
@@ -4479,6 +4542,32 @@ function flightDrawing(mats,l,item,frame,draw){
    draw(m,seam,3.6,'none',ink)
    return false
   }
+  if(cuff?.openKnit){
+   const a=local(),b=mats.get(cuff.fore).translate(cuff.fore.x,cuff.fore.y)
+   const m=new DOMMatrix().translate(a.e,a.f).rotate(Math.atan2(a.e-b.e,b.f-a.f)*180/Math.PI).scale(cuff.side,1)
+   const h=Math.hypot(b.e-a.e,b.f-a.f)
+   const edge='M-10 12L-10 '+h+'a10 10 0 0 0 20 0L10 1Q9 -10 -1 -10'
+   draw(m,edge+'L-1 0L-4 5L-10 12Z',0,paper,ink)
+   draw(m,edge,3.7,'none',ink)
+   return true
+  }
+  if(cuff?.house){
+   const a=local(),b=mats.get(cuff.hand).translate(cuff.hand.x,cuff.hand.y)
+   const m=new DOMMatrix().translate(a.e,a.f).rotate(Math.atan2(a.e-b.e,b.f-a.f)*180/Math.PI)
+   const h=Math.hypot(a.e-b.e,a.f-b.f)
+   const edge='M-10.3 -1L-11 '+h+'q11 2 22 0L10.3 -1'
+   draw(m,edge+'Q0 -16 -10.3 -1Z',0,paper,ink)
+   draw(m,edge,3.7,'none',ink)
+   draw(m,'M-10 '+(h-6)+'q10 1 21 0',2,'none',ink)
+   return true
+  }
+  if(cuff?.wide){
+   const m=local().scale(cuff.dir===2?1:-1,1).rotate(15)
+   const edge='M-9 -5Q-14 22 -12 56L11 57Q12 18 7 -6'
+   draw(m,edge+'Z',0,paper,ink)
+   draw(m,edge,3.7,'none',ink)
+   return true
+  }
   if(cuff?.sewn){
    const m=local().scale(cuff.dir===2?1:-1,1)
    const seam=l.h>60?'M2 -9C10.5 -10 6 5 1.85 16':'M2 -9C10.5 -10 6 5 3.24 13'
@@ -4510,8 +4599,15 @@ function flightDrawing(mats,l,item,frame,draw){
    // closed cut for the fill so the upper arm never peeks out. Mirror
    // the same open outline with the sleeve, including its round underarm.
    if(cuff.openShoulder){
-    draw(m,edge,0,fill,ink)
+    // Fish Head’s narrow collar is visible inside the open shoulder.
+    const cut=part==='Fish Head · Ink'?'M-12 27L-10.5 9L-7 -1L-2 -10Q9 -10 10 1L13 26Q2 28 -12 27Z':edge
+    draw(m,cut,0,fill,ink)
     draw(m,'M-10.5 9L-12 27Q2 28 13 26L10 1Q9 -10 -1 -10',3.7,'none',ink)
+    // Fish Head's neckline stays on the shirt when the arm swings up.
+    if(cuff.collar&&mats.has(cuff.collar)){
+     const b=cuff.collar
+     draw(mats.get(b).translate(b.x,b.y),'M-12 -68.5Q0 -50.5 12 -68.5',1.65,paper,ink)
+    }
    }else draw(m,edge,3.7,fill,ink)
    draw(m,hem,stripe?4:1.8,'none',stripe?'#d3583e':part==='Alien · Ink'?'#457973':ink)
    return true
@@ -4728,7 +4824,7 @@ function drawOrder(ls,action){
  return sorted
 }
 function drawingMatrix(mats,l){
- const palm=mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
+ const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
  if(l===mats.ponyGrip)return m.translate((2*l.px-1)*l.w,0)
  return palm&&palm.id===l.id&&palm.k===l.k&&!l.flip?
   m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m

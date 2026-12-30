@@ -1440,9 +1440,10 @@ console.log('Separate head details followed saved poses and preserved private ar
      assert(axis.f>0&&Math.abs(axis.e/axis.f)<(quarter?3/27:1e-6),label+' cuff angle')
      if(quarter)assert.equal(cuff.dir,dir,label+' quarter turn')
      assert(Math.hypot(m.a,m.b)>.78*Math.hypot(m.c,m.d),label+' flattened seam')
-     const near=quarter&&cuff.side===([1,5].includes(dir)?-1:1)
-     const open=near&&name!=='Fish Head'
-     assert.equal(lines.length,open?3:2,label+' near and far cuts')
+     const open=quarter&&cuff.side===([1,5].includes(dir)?-1:1)
+     const collar=open&&name==='Fish Head'
+     assert.equal(lines.length,open?(collar?4:3):2,label+' near and far cuts')
+     if(collar)assert.equal(cuff.collar,ls.find(l=>l.id==='body'))
      assert(lines[0][1].endsWith('Z'),label+' always cover the shoulder')
      if(open){
       assert.equal(lines[0][2],0,label+' no inner cap line')
@@ -1476,7 +1477,7 @@ console.log('Separate head details followed saved poses and preserved private ar
    const shoulder=ls.find(l=>l.id===(dir===2?'shoulder_left':'shoulder_right'))
    const mats=api.frame(ls,cfg,t,S),lines=[]
    assert(mats.profileCuffs?.get(shoulder)?.sewn,part+' '+act+' fitted long sleeve')
-   assert(!api.flightDrawing(mats,shoulder,api.stock[shoulder.k],{},(...args)=>lines.push(args)))
+   assert.equal(!!api.flightDrawing(mats,shoulder,api.stock[shoulder.k],{},(...args)=>lines.push(args)),name==='Rain Cloud')
    assert.equal(lines.length,2)
    shoulder.r+=4
    assert(!api.frame(ls,cfg,t,S).profileCuffs?.has(shoulder),part+' edited sleeve')
@@ -1560,6 +1561,39 @@ console.log('Separate head details followed saved poses and preserved private ar
     thumb(n,d,'Wave',raised)
    thumb('Duck',d,'Talk',raised)
   }
+ }
+ for(const dir of [3,5]){
+  for(const name of ['One Eye','Rain Cloud','Horned Monster','High Five','Dinosaur','Fish Head']){
+   const side=dir===5?'right':name==='Fish Head'?undefined:'left'
+   for(const act of ['Rest','Idle','Walk','Run','Float','Hop']){
+    const t=act==='Rest'?null:.44
+    thumb(name,dir,act,side,t)
+    if(side){
+     assert(!sample(name,dir,act,t,get=>{get('hand_'+side).x++}).m.palmTurn)
+     assert(!sample(name,dir,act,t,get=>{get('forearm_'+side).r+=6}).m.palmTurn)
+    }
+   }
+  }
+ }
+ for(const t of [null,0,.25,.5,.75,1]){
+  const {m}=sample('One Eye',3,'Talk',t)
+  assert.equal(m.lowerPalm?.id,'hand_left')
+  assert.equal(m.palmTurn?.id,'hand_right')
+ }
+ for(const act of ['Rest','Idle','Walk','Run','Float','Hop'])for(let dir=0;dir<8;dir++){
+  const t=act==='Rest'?null:.44
+  if(dir===1||dir===7){
+   const {m,get}=sample('Rain Cloud',dir,act,t)
+   const side=dir===1?'left':'right'
+   assert.equal(m.sequence.indexOf(get('hand_'+side))+1,m.sequence.indexOf(get('shoulder_'+side)))
+  }
+  const {m,get}=sample('House Head',dir,act,t)
+  for(const side of ['left','right']){
+   const fore=get('forearm_'+side),hand=get('hand_'+side)
+   assert.equal(m.profileCuffs.get(fore).hand,hand)
+   assert.equal(m.sequence.indexOf(hand)+1,m.sequence.indexOf(fore))
+  }
+  assert(!sample('House Head',dir,act,t,get=>{get('hand_left').order={[act]:1}}).townCuffs)
  }
  for(const n of ['Cap Boy','Dog','Star Glasses'])for(const dir of [0,4])thumb(n,dir,'Talk','right')
  for(const change of [{flip:true},{r:12},{amp:0},{},null]){

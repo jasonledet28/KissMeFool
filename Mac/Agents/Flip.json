@@ -1,17 +1,17 @@
 {
-  "build": "2.18.681",
-  "date": "2026-12-30T10:09:56-05:00",
-  "finding": "Fish Head’s closed sleeve meets the collar on both turns. Tony’s new ollie shows a clear tail strike and level landing. In an isolated test, holding a quick second tap until liftoff kept the kickflip above the pavement.",
-  "next": "Check Tony’s quick double tap and queued landing at phone size in the arcade.",
+  "build": "2.18.685",
+  "date": "2026-12-30T10:51:46-05:00",
+  "finding": "All seven revised rigs matched between Parts and Rig Review over full cycles in eight directions. Fish Head’s neckline stayed visible on high arm swings. All 502 checks respected custom art, pivots, scaling, visibility and stacking.",
+  "next": "Confirm One Eye’s raised wrist and House Head’s cuff during a turn at phone size in Playtest.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "Laces/docs/ANIMATION_REVIEW.md": "a739f60fe24f000e58f22e970d80067b6f6aa1c450b2d50bc54868c56f7151f5",
-    "QA_CHECKLIST.md": "37608dd66919d446b09484fb427f81b97cd0171942d1ee5061d43d395a53ffb4",
-    "FEEDBACK_LOG.md": "c22819f9f8d203e14eb7c4c7e26c4b456b69ac3fa8983cca12360faec8fcbfd7"
+    "Laces/docs/ANIMATION_REVIEW.md": "916068cef8063584b059a732e3aef4940be5d1eb5eaa6d3da8c48f0e0835493f",
+    "QA_CHECKLIST.md": "043fd06664cf40f66d7827caa9568462a97c9fe4a70df8eb7c3a5f4d5584234a",
+    "FEEDBACK_LOG.md": "7ad6bc72a74b4020b14c408e5059102184c522e71ab1c87a71e15b7f5907ffab"
   },
   "watch": {
     "Laces/Animation-Lab.html": "d04684e162c8f1d5bd91e50f6f11fa549435776e7867ea8b669a64347ff8ab12",
-    "Laces/Character Parts.html": "cb20bd6ae09a514cd47ae77aadfe3ba91bcef2b4f67c7841732cb86c0d8c2d4a",
+    "Laces/Character Parts.html": "18c08609058ff4f3cc00a26cb549a2cebc25528e64f841da5cac58e6d24a102f",
     "Laces/Mac/live-motion.js": "e8e56ce645480a7fa188daabee180b6b7e0cfccff053e110ea532de3715886b1",
     "Laces/Mac/rig-review.js": "e8f5b2607baf3bcc617c6b0151a3a259523f191406377744de28861fe4667253",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1"

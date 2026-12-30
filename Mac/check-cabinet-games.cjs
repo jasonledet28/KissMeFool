@@ -63,6 +63,53 @@ for(const hz of [30,60,120]){
  const practice=play(2,hz,[0,20],120)
  assert.equal(practice.score,0,'No trick bonus without clearing an obstacle')
 }
+// Check the artwork itself. Previously the pivot was in the right lane
+// but both shoes were standing on the divider below it.
+for(const hz of [30,60,120]){
+ const world={MH:{load:(_,d)=>d,save:()=>{}}}
+ vm.runInNewContext(source,world)
+ let origin,shadow,feet
+ const g=new Proxy({
+  translate(x,y){origin=[x,y];feet=[]},
+  restore(){origin=null},
+  stroke(){if(origin&&this.strokeStyle==='#1f263988')shadow=origin[1]+this.lastY},
+  lineTo(x,y){this.lastY=y},
+  fillRect(x,y,w,h){
+   if(origin&&this.fillStyle==='#fff3cf'&&h>2&&h<4)feet.push([origin[0]+x+w/2,origin[1]+y+h/2])
+  }
+ },{get:(o,k)=>o[k]??(()=>{})})
+ const start=()=>world.cabinetGame(1,{width:320,height:232,getContext:()=>g})
+ const game=start()
+ function planted(x,y){
+  assert.equal(feet.length,2)
+  assert(Math.abs((feet[0][0]+feet[1][0])/2-x)<1)
+  for(const [,sole] of feet)assert(Math.abs(sole-y)<1,'Shoe outside lane center at '+y)
+  assert.equal(shadow,y)
+ }
+ game.tap()
+ planted(160,204)
+ for(const y of [164,139,114,89,64,47]){
+  game.tap()
+  for(let f=0;f<hz/5;f++)game.frame(1/hz)
+  planted(160,y)
+ }
+ for(let row=1;row<=5;row++){
+  game.demo(.33+row*.56-.1)
+  planted(160,189-row*25)
+ }
+ // There is room to take one step in any direction on the first lane.
+ for(const x of [-1,0,1])for(const y of [-1,0,1]){
+  if(!x&&!y)continue
+  const round=start()
+  round.tap()
+  for(const [dx,dy] of [[0,1],[x,y]]){
+   round.steer(dx,dy)
+   round.steer(0,0,true)
+   for(let f=0;f<hz/5;f++)round.frame(1/hz)
+  }
+  planted(160+x*22,[204,164,139][1+y])
+ }
+}
 // Observe the rider's pixels through the cabinet API. Even an immediate
 // flip request must let the tail hit the pavement before the deck rolls.
 for(const flip of [false,true]){

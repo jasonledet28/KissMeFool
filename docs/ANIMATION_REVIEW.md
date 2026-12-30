@@ -860,3 +860,23 @@ The art sheet samples five phases per dog plus thumbnail views. The route test a
 The flat terrier shadow intersected the raised sand on the uphill turn. All three land dogs now follow the slope across each shadow and ease between grass and sand. The build checks centers and edges against the park and pond geometry. A separate pass over 600 frames found no intersections in 232,200 samples. Six projected low views showed the complete oval through the turn. A bounding dog can have only one paw over its shadow at low angles. The swimmer retains a horizontal wake.
 
 Walking tests covered pond edges, the pool spray side, the shoreline, sprinklers and rotated drying puddles. Steps use small blue rings. Landings use a wider ring with more drops. Only puddle landings advance Puddle Jumper. The dogs and arcades use local artwork separate from the character editor. One Eye’s near sleeve was also checked in the Mac app during Talk at ¾ L in 2.18.682. The native park camera and physical iOS hardware still need a playthrough.
+
+### 2.18.685 · Rear hands and sleeve openings
+
+Round 480E72D8 (F929) included 26 Stand notes and two One Eye Talk notes. Use the saved character and the linked Cast Review sheet for each row. In the first pass the hands and sleeves changed back at the start of Idle. This pass checks the original pose for each action before fitting the arm. Edited joints, replacement drawings and custom stacking retain their own settings. Wave and the raised Talk hand retain their separate poses.
+
+| Reference | Identity, parts, ink and face (1–4) | Clothing and hands (5–6) | Attachments and feet (7–8) | Turns and action (9–10) | Street conversation and camera (11–12) |
+| --- | --- | --- | --- | --- | --- |
+| [One Eye, r24](../Mac/Original-Likes/r24.png) | Pass | Fixed both rear palms | Pass | Fixed Talk in ¾ L and Rear R. Lower hand turns independently. | Untested |
+| [Rain Cloud, r25](../Mac/Original-Likes/r25.png) | Pass | Fixed both profiles and near cuff overlap in ¾ turns | Pass | Fixed both rear palms through movement | Untested |
+| [Fish Head, r26](../Mac/Original-Likes/r26.png) | Pass | Fixed four open shoulders and collar contact | Pass | Fixed Rear L palm. Retained Rear R. | Untested |
+| [Horned Monster, r28](../Mac/Original-Likes/r28.png) | Pass | Fixed rear thumbs | Pass | Pass, both rear turns | Untested |
+| [House Head, r30](../Mac/Original-Likes/r30.png) | Pass | Fixed hand depth under cuffs and open knit shoulder | Pass | Fixed rear elbow direction while retaining wrist contact | Untested |
+| [High Five, r31](../Mac/Original-Likes/r31.png) | Pass | Fixed rear thumbs | Pass | Pass, both rear turns | Untested |
+| [Dinosaur, r32](../Mac/Original-Likes/r32.png) | Pass | Fixed rear thumbs | Pass | Pass, separate speaking and lowered palms | Untested |
+
+Rig Review matched Parts on 6,784 poses and 47,618 moving frames from the saved project. The stock cast check covered 6,720 clips and 4,560 transition samples. At the rear turns, compare Stand, Idle and the peak arm swings in Walk and Run, then interrupt Talk with Wave. Look for a thumb swapping sides or fingers drawing over knit trim. For Fish Head the open shoulder replaces the older closed diagonal treatment. No feedback votes, timing settings or saved poses were rewritten.
+
+### 2.18.685 · Other Side landing
+
+The arcade uses separate pixel characters. Originally the shadow and shoes sat below the traffic center, even though the collision point matched the lane. The center of the two painted shoes now lands 0.25 pixel below the centerline. The shadow and collision point share that line. The start and finish use separate sidewalk heights. The cabinet test observes both shoes and the shadow at 30, 60 and 120 Hz, including eight directions from the first lane and the unattended demo. Physical phone and tablet play remain untested.

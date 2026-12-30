@@ -322,6 +322,11 @@ globalThis.cabinetGame=(index,canvas)=>{
   const carRadius=26,laneRadius=12,laneSpacing=25
   const laneY=i=>189-laneSpacing*i
   const laneX=i=>160+i*22
+  // Shoes straddle the traffic center. On the wider curbs, align with
+  // the queue and clear the top score bar.
+  const feetY=i=>i===0?204:i===6?47:laneY(i)
+  const travelY=(from,to,t)=>feetY(from)+(feetY(to)-feetY(from))*t
+  const walkerSize=1.5
   function cars(t,visit,attract=false,margin=27){
    for(const [i,[v,start,gap,c]] of lanes.entries()){
     // In attract mode each car completes whole laps and leaves a gap for
@@ -340,7 +345,9 @@ globalThis.cabinetGame=(index,canvas)=>{
     const lane=i+1
     if(lane!==row&&lane!==row+forward)return
     const speed=lanes[i][0]*pace()
-    const exit=hopTime*laneRadius/laneSpacing
+    // A sideways hop stays in the lane. The first and last hops
+    // cover different distances between the two sidewalks and traffic.
+    const exit=forward?hopTime*laneRadius/abs(feetY(row+forward)-feetY(row)):hopTime
     const distance=t=>x+speed*t-laneX(column+across*min(1,t/hopTime))
     const a=distance(lane===row?0:hopTime-exit)
     const b=distance(lane===row+forward?hopTime:exit)
@@ -436,8 +443,9 @@ globalThis.cabinetGame=(index,canvas)=>{
    // Mark the next landing in the scene. The arrow and stop bar also work
    // without color, and traffic passes in front of the paint.
    if(!attract&&waiting<=0&&!hop&&phase==='play'){
-    const go=clearHop(),x=laneX(column),y=laneY(row+1)
-    plate(x-17,y-10,34,20,4,go?mint:'#f89a81')
+    // Keep the cue visible just above the waiting neighbor's head.
+    const go=clearHop(),x=laneX(column),y=laneY(row+1)-6
+    plate(x-14,y-6,28,12,3,go?mint:'#f89a81')
     if(go)line([[x-7,y+3],[x,y-3],[x+7,y+3]],3)
     else line([[x-9,y],[x+9,y]],4)
    }
@@ -446,12 +454,13 @@ globalThis.cabinetGame=(index,canvas)=>{
    const step=attract?Math.floor(cycle):row
    const advance=attract?min(1,(cycle-step)*.56/hopTime):hop>0?1-hop/hopTime:0
    const x=attract?160:laneX(column+dx*advance)
-   const y=laneY(step+(attract?1:dy)*advance)
-   g.save();g.translate(x,y)
-   const rise=sin(PI*advance)
-   line([[-10,6],[10,6]],6,'#1f263955')
-
-   walker(wave,0,-2-6*rise,2,t)
+   const next=step+(attract?1:dy)
+   const y=travelY(step,next,advance)
+   g.save();g.translate(Math.round(x),Math.round(y))
+   line([[-7,0],[7,0]],4,'#1f263988')
+   // walker() draws each shoe from 6 to 9 pixels below its origin.
+   const lift=Math.round(6*sin(PI*advance))
+   walker(wave,0,-Math.round(7.5*walkerSize)-lift,walkerSize,lift?t:0)
    g.restore()
    if(!attract&&waiting>0){
     const bonus=wave>0&&perfect
@@ -511,7 +520,7 @@ globalThis.cabinetGame=(index,canvas)=>{
      beginHop(...held)
     }
     const progress=hop>0?1-hop/hopTime:0
-    const px=laneX(column+dx*progress),py=laneY(row+dy*progress)
+    const px=laneX(column+dx*progress),py=travelY(row,row+dy,progress)
     cars(traffic,(x,cy)=>{
      if(abs(x-px)<carRadius&&abs(cy-py)<laneRadius)end()
     })

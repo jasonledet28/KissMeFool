@@ -259,13 +259,13 @@ for(const [width,height] of [[568,320],[1024,768]])for(const m of room.machines)
   if(m.name==='OTHER SIDE'){
    const c=screen.map.image
    frames(12)
-   assert.deepEqual(c.lastTranslation,[182,189],'Stick moves right on the pavement')
+   assert.deepEqual(c.lastTranslation,[182,204],'Stick moves right on the pavement')
    events.pointermove({...e,clientX:e.clientX-34,clientY:e.clientY-34})
    frames(12)
    assert.deepEqual(c.lastTranslation,[160,164],'Diagonal hop up and left')
    events.pointermove({...e,clientY:e.clientY+34})
    frames(12);events.pointermove(e);frames(15)
-   assert.deepEqual(c.lastTranslation,[160,189],'Back to the curb, then neutral')
+   assert.deepEqual(c.lastTranslation,[160,204],'Back to the curb, then neutral')
    assert(c.text.includes('SCORE  1'),'Retreating cannot earn extra points')
   }
   if(m.name==='MAC-MAN'){
