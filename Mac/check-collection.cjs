@@ -107,7 +107,7 @@ const reviews={items:{existing:true}}
 const editorTest=vm.createContext({
  catalog:[figures,furniture],states:[{index:0},{index:0}],tab:0,visible:[0],
  status:{},reviews,window:{},reviewKey:'test-reviews',localStorage,labBuild:'test',
- mark(){},showVote(){},send({reviews}){editorTest.window.reviewSaved(reviews.updated,true)}
+ mark(){},showVote(){},populate(){},send({reviews}){editorTest.window.reviewSaved(reviews.updated,true)}
 })
 vm.runInContext(extract(shop,'const item=i=>','const pairing=')+
  extract(shop,'const entry=it=>','let selectedVote=')+
@@ -134,6 +134,23 @@ editorTest.states[1].filter=''
 saveReview('','')
 assert(!reviews.collectionReview.record['furniture:'+d.furniture])
 editorTest.tab=0
+// An older vote or a note alone puts the new sculpt in Revised. A fresh
+// vote keeps the written feedback, with no effect on already liked items.
+for(const [id,oldVote] of [['princess',''],['kiss-me-dog','redo']]){
+ const i=ids.indexOf(id),it=figures.items[i],key='toy:'+id
+ assert(it.edition>1)
+ const records=reviews.collectionReview.record
+ records[key]={name:it.name,edition:1,vote:oldVote,note:'Earlier feedback'}
+ editorTest.states[0]={index:i,filter:'revised'}
+ editorTest.visible=[i]
+ assert(matchesReview(it)&&!matchesReview(figures.items[0]))
+ vote('like')
+ assert(!matchesReview(it))
+ assert.equal(decision(it),'like')
+ assert.equal(reviews.collectionReview.record[key].note,'Earlier feedback')
+ assert.equal(decision(figures.items[0]),'like')
+}
+editorTest.states[0].filter=''
 for(const i of [100,101]){
  editorTest.states[0].index=i
  editorTest.visible=[i]
