@@ -2205,7 +2205,7 @@ function matrixList(time,motion={},view=layers(),project){
 // saved hierarchy, imported masters, or the artist's per-action stack.
 function mirrorStandView(part,dir,act){
  return dir===6&&/^(Jo|Pip|Nico|Ace) · Ink$/.test(part)||
-  act==='Rest'&&dir===3&&part==='Fry Guys · Ink'
+  dir===5&&part==='Cowboy · Ink'||act==='Rest'&&dir===3&&part==='Fry Guys · Ink'
 }
 function fitTurnArt(mats,motion,view,project,time){
  const {part,dir,act}=motion
@@ -2285,7 +2285,7 @@ function fitTurnArt(mats,motion,view,project,time){
   mats.sequence=stack=list
   mats.townDepth=true
  }
- // Reflect the players' right profile at the same phase and tuning.
+ // Reflect a matching stock pose at the same phase and tuning.
  // Leave both sides independent as soon as either one has local edits.
  if(mirrorStandView(part,dir,act)){
   const other=8-dir,raw=project?.cast?.[part]?.[rigViewKeys[other]]
@@ -2293,10 +2293,12 @@ function fitTurnArt(mats,motion,view,project,time){
   const include=l=>!armsOnly||/^(arm|forearm|shoulder|hand)_/.test(l.id)
   if(raw&&view.length===refs.length&&view.every((l,i)=>!ranked(l)&&l.id===refs[i]?.id&&(!include(l)||clean(l)))){
    const ls=poseLayers(raw,act),by=new Map(ls.map(l=>[l.id,l]))
-   const source=templates[part][rigViewKeys[other]],right=player?poseLayers(source,act):source
+   const source=referenceLayers(templates[part][rigViewKeys[other]],ls)
+   const right=player?poseLayers(source,act):townPoseRefs(source,part,other,act)
    const ok=stockRegistration(right,project)
-   if(ls.length===view.length&&ls.every((l,i)=>get(l.id)&&(!include(l)||ok(l)&&!l.hide&&!usesBaseArt(l)&&!ranked(l)&&
-     (!player||l.id===right[i]?.id&&(l.amp??1)===1)))){
+   if(ls.length===view.length&&ls.every((l,i)=>get(l.id)&&(!include(l)||ok(l)&&!l.hide&&!usesBaseArt(l)&&
+     l.order?.Base==null&&(l.order?.[act]==null||l.order[act]===right[i]?.order?.[act])&&
+     (armsOnly||l.id===right[i]?.id&&(l.amp??1)===1)))){
     const mirror=matrixList(time,{...motion,dir:other},ls,project)
     const order=mirror.sequence||drawOrder(ls,act)
     const layers=new Map(view.filter(include).map(l=>[l,by.get(l.id)]))
@@ -2316,6 +2318,13 @@ function fitTurnArt(mats,motion,view,project,time){
  }
  // Keep stock shoes below both denim hems, including generated Wave ranks.
  if(name==='Dog'){
+  if(!dir){
+   turn.cuffs=new Map()
+   for(const side of ['left','right']){
+    const leg=get('leg_'+side),shoe=get('shoe_'+side)
+    if(clean(leg)&&clean(shoe))turn.cuffs.set(leg,shoe)
+   }
+  }
   const isFoot=l=>/^(leg|shoe)_(left|right)$/.test(l.id)
   const feet=stack.filter(isFoot),expected=refs.filter(isFoot)
   if(feet.length===4&&!stack.some(ranked)&&
@@ -2326,14 +2335,17 @@ function fitTurnArt(mats,motion,view,project,time){
  }
  if(name==='Fry Guys'&&dir===7&&clean(get('hand_left'))&&!ranked(get('hand_left')))
   turn.palm=get('hand_left')
- if(name==='Dee'&&dir===3){
-  const arm=stack.filter(l=>/^(arm|forearm|shoulder|hand|cord|prop)_right$/.test(l.id))
-  if(arm.length===6&&[body,...arm].every(l=>clean(l)&&!ranked(l))){
-   const list=stack.filter(l=>!arm.includes(l))
+ // The player and wristband belong to Dee's anatomical left arm.
+ // In Right the listening hand is near. Both sleeves recede in Rear R.
+ if(name==='Dee'&&(dir===2||dir===3)){
+  const limbs=stack.filter(l=>/^(arm|forearm|shoulder|hand|cord|prop)_/.test(l.id))
+  if(limbs.length===10&&view.every((l,i)=>l.id===refs[i]?.id&&!ranked(l))&&
+     [body,get('headwear'),...limbs].every(l=>clean(l))){
    const wire=get('cord_right')
-   if(clean(get('headwear'))){turn.rearCord=wire;turn.cup=get('headwear')}
-   list.splice(list.indexOf(body)+1,0,wire,...arm.filter(l=>l!==wire))
-   reorder(list)
+   if(dir===3){turn.rearCord=wire;turn.cup=get('headwear')}
+   else turn.farCord=true
+   const back=limbs.filter(l=>l!==wire&&(dir===3||l.id.endsWith('_right')))
+   reorder([wire,...back,...stack.filter(l=>l!==wire&&!back.includes(l))])
   }
  }
  if(turn.farRight){
@@ -2344,17 +2356,6 @@ function fitTurnArt(mats,motion,view,project,time){
  if(turn.behind&&!turn.farRight){
   const hand=get('hand_left')
   if(clean(hand)&&!ranked(hand)&&stack.indexOf(hand)<stack.indexOf(head))turn.behind=hand
- }
- if(turn.cord&&!ranked(turn.cord)){
-  const group=stack.filter(l=>/^(arm|forearm|hand|prop|shoulder)_right$/.test(l.id))
-  if(group.length===5&&group.every(l=>clean(l)&&!ranked(l))&&!ranked(body)){
-   const list=stack.filter(l=>!group.includes(l)&&l!==turn.cord)
-   list.splice(list.indexOf(body)+1,0,turn.cord,...group)
-   if(clean(body)&&!ranked(turn.phones))turn.cross={arms:group,body}
-   const far=list.filter(l=>/^(arm|forearm|hand|shoulder)_left$/.test(l.id))
-   if(act!=='Wave'&&far.length===4&&far.every(l=>clean(l)&&!ranked(l)))list.splice(0,list.length,...far,...list.filter(l=>!far.includes(l)))
-   reorder(list)
-  }
  }
  if(name==='Aviator'&&dir===7){
   const flap=get('flap_right')
@@ -4130,6 +4131,7 @@ function joinCastActions(from,to,progress,project){
  out.paths=new Map()
  out.mouseTail=to.mats.mouseTail
  out.turnArt=to.mats.turnArt
+ out.mirrorStand=blendMirror(from,to,progress,project)
  out.hatTurn=to.mats.hatTurn
  out.haircut=to.mats.haircut
  out.rearStrap=to.mats.rearStrap
@@ -4455,6 +4457,13 @@ function joinSaucerActions(from,to,t){
 
 // Move actual joints between actions. Never dissolve two drawings or interpolate
 // across camera headings. A second tap can interrupt the in-between drawing.
+// Blend the actual painted source as well as the editable joints. Use the
+// reflected direction for both court profiles and Cowboy's rear quarter.
+function blendMirror(from,to,progress,project){
+ if(!from.mats.mirrorStand||!to.mats.mirrorStand)return
+ const right=frame=>({dir:8-frame.dir,act:frame.act,ls:frame.mats.mirrorStand.ls,mats:frame.mats.mirrorStand.mirror})
+ return {...to.mats.mirrorStand,mirror:joinActions(right(from),right(to),progress,project).mats}
+}
 function joinActions(from,to,progress,project){
  if(!from||to.dir!==from.dir||progress>=1)return to
  if(from.mats.flight&&to.mats.flight)return joinSaucerActions(from,to,Math.max(0,progress))
@@ -4497,12 +4506,7 @@ function joinActions(from,to,progress,project){
  const m=new Map(),paths=new Map()
  m.dir=to.dir
  m.turnArt=to.mats.turnArt
- // The stock Left profile is rendered from Right. Blend the actual
- // painted joints too, including when a second transition interrupts.
- if(from.mats.mirrorStand&&to.mats.mirrorStand){
-  const right=frame=>({dir:2,act:frame.act,ls:frame.mats.mirrorStand.ls,mats:frame.mats.mirrorStand.mirror})
-  m.mirrorStand={...to.mats.mirrorStand,mirror:joinActions(right(from),right(to),progress,project).mats}
- }
+ m.mirrorStand=blendMirror(from,to,progress,project)
  m.court={...to.mats.court,paths,clearance:mix(from.mats.court.clearance,to.mats.court.clearance)}
  m.sequence=to.mats.sequence
  // Keep a raised palm turned during the blend. Never mirror its watch.
@@ -5287,10 +5291,21 @@ function townHairShape(name,view,draw){
 // The stock head and hull contain moving and stationary details in one
 // crop. Keep their original local coordinates, including edited pivots.
 // Swaps and imported masters always draw their own artwork.
+function drawDenimCuff(draw,hem){
+ draw(hem,'M-14 -7Q0 -6 14 -7L14 2H-14Z',3.2,'#7998a1','#241d17')
+}
 function drawTurnArt(mats,l,local,frame,draw){
  const {name,side,v,hidden,body,phones,cord,open,quiff}=mats.turnArt
  const ink='#241d17',paper='#fff9ea'
  if(hidden.has(l))return true
+ const shoe=mats.turnArt.cuffs?.get(l)
+ if(shoe&&!mats.paths?.has(l)){
+  const m=local(),x=shoe.x-l.x,y=shoe.y-l.y
+  const hem=m.translate(x,y)
+  draw(m,'M-13 0Q0 -19 13 0L'+(x+13)+' '+y+'H'+(x-13)+'Z',3.6,'#7998a1',ink)
+  drawDenimCuff(draw,hem)
+  return true
+ }
  if(l===body){
   if(name==='House Head'){
    const m=local().scale(side,1)
@@ -5352,8 +5367,8 @@ function drawTurnArt(mats,l,local,frame,draw){
   return true
  }
  if(l===cord||l===mats.turnArt.rearCord){
-  const rear=l!==cord,left=mats.turnArt.cross,sign=left||rear?-1:1
-  const a=(left?armReflection(mats):new DOMMatrix()).multiply(mats.get(l)).translate(l.x,l.y)
+  const rear=l!==cord,sign=rear||mats.turnArt.farCord?-1:1
+  const a=mats.get(l).translate(l.x,l.y)
   const b=rear?mats.get(mats.turnArt.cup).translate(178,169):mats.get(phones).translate(228,179)
   draw(new DOMMatrix(),'M'+a.e+' '+a.f+'C'+(a.e+92*sign)+' '+(a.f+9)+' '+(b.e+90*sign)+' '+(b.f+2)+' '+b.e+' '+b.f,3,'none',ink)
   return true
@@ -5654,13 +5669,21 @@ function flightDrawing(mats,l,item,frame,draw){
  }
  const limb=mats.court?.paths.get(l)||mats.paths?.get(l)
  if(limb&&item===stock[l.k]){
-  if(limb.jeans){
+  const flatCuff=mats.turnArt?.cuffs?.has(l)
+  if(limb.jeans||flatCuff){
    const [hx,hy,kx,ky,x,y]=limb.line.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
    const angle=(u,v)=>Math.atan2(-u,v)*180/Math.PI
    const a=angle(kx-hx,ky-hy),b=angle(x-kx,y-ky)
-   const base=new DOMMatrix(),basis=(u,v,r)=>base.translate(u,v).rotate(r).scale(limb.jeans,1)
+   const base=new DOMMatrix(),basis=(u,v,r)=>base.translate(u,v).rotate(r).scale(limb.jeans??1,1)
    const hip=basis(hx,hy,a),knee=basis(kx,ky,(a+b)/2),shin=basis(x,y,b)
    const pt=(m,u,v)=>{const p=m.translate(u,v);return p.e+' '+p.f}
+   if(flatCuff){
+    // A moving hem belongs to the shin. Follow the bent knee and stop at the ankle.
+    draw(base,'M'+pt(hip,-13,0)+'L'+pt(hip,13,0)+'L'+pt(knee,13,0)+'L'+pt(shin,13,0)+
+     'L'+pt(shin,-13,0)+'L'+pt(knee,-13,0)+'Z',3.6,'#7998a1','#241d17')
+    drawDenimCuff(draw,shin)
+    return true
+   }
    const hem='M'+pt(hip,-12,2)+'L'+pt(hip,12,2)+'L'+pt(knee,12,0)+
     'Q'+pt(shin,12,-18)+' '+pt(shin,17,2)+'Q'+pt(shin,0,5)+' '+pt(shin,-17,2)+
     'Q'+pt(shin,-12,-18)+' '+pt(knee,-12,0)+'Z'

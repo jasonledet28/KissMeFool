@@ -320,28 +320,32 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
   return {sampled:mats.court||mats.paths||mats.flight||mats.classic?{mats,ls,dir:c.dir,part:c.part,act:action}:null}
  }
  let art='',pins=''
- for(const l of mats.sequence||drawOrder(ls,action)){
+ // Match the full Rear R reflection used by the Parts and review canvases.
+ const rear=c.part==='Cowboy · Ink'&&mats.mirrorStand
+ const painted=rear?rear.mirror:mats
+ for(const l of painted.sequence||drawOrder(rear?rear.ls:ls,action)){
   if(l.hide)continue
-  const leg=mats.legs?.get(l)
+  const leg=painted.legs?.get(l)
   if(leg){
-   if(mats.classic.sheetPath)art+=P(leg,4.1)
+   if(painted.classic.sheetPath)art+=P(leg,4.1)
    else art+='<path d="'+leg+'" stroke="#241d17" stroke-width="12.6" fill="none"/><path d="'+leg+'" stroke="#fff9ea" stroke-width="6.55" fill="none"/>'
    continue
   }
   const item=rigAsset(library,l.k)
-  const frame=frameDrawing(l,item,still?null:time,still&&action==='Talk',mats.court)
-  const m=drawingMatrix(mats,l).translate(l.x,l.y).scale(l.flip?-1:1,1)
+  const frame=frameDrawing(l,item,still?null:time,still&&action==='Talk',painted.court)
+  const m=drawingMatrix(painted,l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const transform='matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].join(' ')+')'
-  const flight=flightDrawing(mats,l,item,frame,(t,d,w,fill,stroke)=>{
+  const flight=flightDrawing(painted,l,item,frame,(t,d,w,fill,stroke)=>{
    art+='<g transform="matrix('+[t.a,t.b,t.c,t.d,t.e,t.f].join(' ')+')">'+P(d,w,fill,stroke)+'</g>'
   })
-  if(!flight&&mats.sheet&&l.id==='body'){
+  if(!flight&&painted.sheet&&l.id==='body'){
    art+='<g transform="'+transform+'">'
-   sheetDrawing(mats.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{art+=G(P(d,w,fill,stroke),x,y,r,sx,sy)})
+   sheetDrawing(painted.sheet,(x,y,r,sx,sy,d,w,fill,stroke)=>{art+=G(P(d,w,fill,stroke),x,y,r,sx,sy)})
    art+='</g>'
   }else if(!flight)art+='<image preserveAspectRatio="none" transform="'+transform+'" x="'+frame.x+'" y="'+frame.y+'" width="' +frame.w+'" height="' +frame.h+'" href="'+frame.url+'"/>'
   if(show)pins+='<circle cx="'+m.e+'" cy="'+m.f+'" r="3" fill="#209984"/>'
  }
+ if(rear){art='<g transform="translate(480 0) scale(-1 1)">'+art+pins+'</g>';pins=''}
  const sample=mats.classic
  // Ground contact belongs to the preview. Exports consume only the artwork.
  const shadow=sample?.shadow||(mats.court?.shadowWidth?E(0,4,mats.court.shadowWidth,4,'#372a191a'):'')

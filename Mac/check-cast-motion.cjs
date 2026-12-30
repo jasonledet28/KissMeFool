@@ -1544,6 +1544,41 @@ console.log('Separate head details followed saved poses and preserved private ar
   const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
   return {m,get,point,ls}
  }
+ // F988–990. Check the same direction in Stand and each moving clip.
+ for(const act of rigActions){
+  const time=act==='Rest'?null:.31
+  const rear=sample('Dee',3,act,time),profile=sample('Dee',2,act,time)
+  for(const {m,get} of [rear,profile]){
+   const order=m.sequence,body=order.indexOf(get('body'))
+   for(const l of order.filter(l=>/^(arm|shoulder|forearm|hand|prop|cord)_/.test(l.id))){
+    const behind=m===rear.m||l.id.endsWith('_right')
+    assert.equal(order.indexOf(l)<body,behind,l.id+' Dee '+act)
+   }
+  }
+  const dog=sample('Dog',0,act,time)
+  for(const side of ['left','right']){
+   const leg=dog.get('leg_'+side),shoe=dog.get('shoe_'+side),lines=[]
+   assert.equal(dog.m.turnArt.cuffs.get(leg),shoe)
+   assert(dog.m.sequence.indexOf(shoe)<dog.m.sequence.indexOf(leg))
+   assert(api.flightDrawing(dog.m,leg,api.stock[leg.k],{},(...args)=>lines.push(args)))
+   const [ankle,hem]=lines.at(-1)
+   assert(hem.endsWith('L14 2H-14Z'))
+   close(ankle.e,dog.point(shoe.id).e,'Dog cuff x '+act)
+   close(ankle.f,dog.point(shoe.id).f,'Dog cuff y '+act)
+  }
+  const moved=sample('Dog',0,act,time,get=>{get('leg_right').x+=3})
+  assert(!moved.m.turnArt.cuffs.has(moved.get('leg_right')))
+  const cowboy=sample('Cowboy',5,act,time)
+  assert.equal(cowboy.m.mirrorStand.layers.size,cowboy.ls.length)
+  assert.equal(cowboy.m.mirrorStand.layers.get(cowboy.get('pony')).k,
+   S.cast['Cowboy · Ink']['Rear R'].find(l=>l.id==='pony').k)
+  assert(!sample('Cowboy',5,act,time,get=>{get('pony').r+=4}).m.mirrorStand)
+  if(time!==null){
+   const frame=(a,t)=>{const {m,ls}=sample('Cowboy',5,a,t);return {mats:m,ls,dir:5,act:a}}
+   const blend=api.joinActions(frame('Idle',.08),frame(act,time),.4,S)
+   assert.equal(blend.mats.mirrorStand.mirror.dir,3)
+  }
+ }
  // A profile edit used to shift all three features by 19 units.
  for(const d of [2,6])for(const act of ['Rest','Talk']){
   const ids=['nose','mouth','muzzle']
@@ -1864,8 +1899,7 @@ console.log('Separate head details followed saved poses and preserved private ar
   const {m,get,point}=sample('Dee',2,act,act==='Rest'?null:.28)
   const cups=get('headwear'),ear=m.get(cups).translate(228,185),p=point('hand_left')
   assert(m.listening,'Dee '+act)
-  for(const id of ['arm_left','shoulder_left','forearm_left','hand_left'])
-   assert(m.sequence.indexOf(get(id))<m.sequence.indexOf(get('body')),'Dee far '+id+' '+act)
+  assert(m.sequence.indexOf(get('hand_left'))>m.sequence.indexOf(cups))
   close(ear.e,p.e,act+' ear x');close(ear.f,p.f,act+' ear y')
  }
  for(const name of ['Jo','Pip','Nico'])for(const d of [1,5])for(let j=0;j<36;j++){
