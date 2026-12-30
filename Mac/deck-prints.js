@@ -2337,34 +2337,36 @@ const deckPrints=(()=>{
    l('M0 61Q2 64 4 60M0 61Q-2 64 -4 60',black,.48)
    for(const y of [12,88])star(0,y,.86,black)
   })
-  art('Tree Slalom','#ffae40',()=>{
-   // Eight plane trees frame the run. A winding route unspools behind the board.
-   const pine='#112e33',lime='#cbef69',red='#f44932',teal='#148378'
-   o(0,15,7.55,7.55,bone)
-   for(const y of [9,13,17])r(-16,y,32,.66,'#ffae40')
-   p('M-14 2L-8 5L-8 18L-5 17V14H-2V22H4V14H6V10H9V4H15V34H-14Z',pine,0)
-   both(()=>row(6,i=>r(10,7+i*2,1.8,.83,Y)))
-   p('M-18 55L-3 23H3L18 55V105H-18Z',pine,0)
-   const run='M0 21C-9 26 11 29 0 35S-8 45 1 49C26 62 -14 65 -4 75S16 89 -13 104'
-   l(run,bone,7);l(run,red,5.7);l(run,Y,3);l(run,pine,.64)
-   for(const [x,y,s] of [[-6,31,.46],[6,32,.51],[-9,43,.78],[10,47,.9],[-12,65,1.05],[12,74,1.12],[-13,95,1.33],[14,109,1.53]]){
+  art('Tree Slalom','#ffd179',()=>{
+   // A screen-printed downhill run. The same stripe threads the entire forest.
+   const fir='#082f38',cyan='#0f807e',jade='#41b09b',mist='#fff2cb',scarlet='#ff4839'
+   o(1,12,7.1,7.1,scarlet)
+   l('M-14 7H-5M-12 8H-2M6 13H14M11 11H16',mist,.43)
+   p('M-16 19L-7 11L1 18L6 15L10 17L16 14V33H-16Z',jade,0)
+   p('M-16 25L-9 18L-6 20L3 12L12 23L15 22V37H-16Z',cyan,0)
+   p('M-2 16.5L3 12L8 18L4 15L5 18L2 15L1 17L1 15Z',mist,0)
+   p('M-16 18L-6 22Q2 28 16 19V102H-16Z',fir,0)
+   const line='M-2 23C-13 29 14 31 1 38S-8 46 2 52C17 61 1 63 -5 68C-17 79 24 82 -6 106'
+   for(const [w,col] of [[9,mist],[8,scarlet],[5.5,'#ff932e'],[3,'#ffd454'],[.87,fir]])l(line,col,w)
+   function spruce(x,y,s,flip,col,light){
     at(x,y,s,0,()=>{
-     p('M-2 0Q0 -5 -1 -16H1Q1 -5 2 0Z',bone,.78,pine)
-     p('M-2 -9Q-9 -8 -7 -14Q-10 -20 -5 -21Q-3 -30 3 -26Q8 -25 7 -19Q11 -13 6 -12Q4 -7 -2 -9Z',teal,.94,pine)
-     p('M-6 -16Q-8 -19 -4 -20Q-3 -26 2 -25Q5 -24 5 -21Q1 -22 0 -18Q-3 -19 -6 -16Z',lime,0)
-     l('M0 -3V-17M0 -11L4 -15M0 -9L-4 -13M-2 0H2',pine,.8)
+     if(flip)c.scale(-1,1)
+     p('M-1 0L-.6 -5L-6 -4L-2 -9L-5 -8L-1 -14L-3.7 -13L-.1 -23L3 -14L1 -15L5 -9L2 -10L6 -5L.5 -6L1 0Z',col,.7,fir)
+     p('M-.1 -22L-.6 -11L-1.7 -11L-1 -13L-3 -13.3ZM-.5 -10L-.5 -6L-4 -5Z',light,0)
+     l('M0 -13L-.1 0M-2 -7L0 -6L2 -8',fir,.49)
+     l('M1.5 -13L3 -10.6M2 -9L4 -6.5',light,.32)
     })
    }
-   at(0,49,1,-.43,()=>{
-    both(()=>{for(const y of [-11,6])p('M3 '+y+'h5v5h-5Z',Y,1)})
-    p('M-6 -11Q-6 -17 0 -17Q6 -17 6 -11V11Q6 17 0 17Q-6 17 -6 11Z',red,1.16,bone)
-    both(()=>{l('M4 -11V11',Y,.63);l('M7 15V21M4 19V27',bone,.69)})
-    for(const y of [-9,9]){o(0,y,3,1.65,pine);l('M-5 '+y+'h10',bone,1.14)}
-    o(0,0,5.13,5.13,Y,.72,pine)
-    both(()=>o(1.55,-1.34,.55,1.48,pine));smile(0,.6,.62,pine)
+   for(const [x,y,s] of [[-2,26,.23],[7,31,.47],[-7,35,.64],[11,38,.89],[-12,44,1.03],[10,51,1.09],[-11,65,1.21],[12,73,1.46],[-10,93,1.63],[14,106,1.65]])
+    spruce(x,y,s,x>0,x<0?cyan:jade,x<0?jade:'#c1e380')
+   // Two race pennants mark the gates on opposite sides of the double bend.
+   for(const [x,y,sign] of [[-1.6,56,-1],[2.8,71,1]])at(x,y,.94,sign*.13,()=>{
+    if(sign<0)c.scale(-1,1)
+    l('M0 0V-10',fir,1.19);l('M0 0V-10',mist,.48)
+    p('M0 -10L7 -8L0 -6Z',scarlet,.61,fir)
    })
-   shine(8,29,.69,Y);shine(-8,60,.77,bone)
-   at(-2,91,.81,-.22,()=>row(7,i=>row(3,j=>r(i*3-10,j*3-5,3.06,3.05,(i+j)%2?pine:bone))))
+   for(const [x,y,s] of [[-8,7,.36],[7,42,.59],[-8,68,.48],[8,87,.57]])shine(x,y,s,mist)
+   at(0,90,.93,-.16,()=>row(9,i=>row(3,j=>r(i*2.7-12,j*2.7-4.05,2.75,2.75,(i+j)%2?fir:mist))))
   })
   art('Message in a Bottle','#142151',()=>{
    // A letter from Pip. The reply sets sail on the next wave.
@@ -2550,45 +2552,39 @@ const deckPrints=(()=>{
    p('M0 2Q-7 -5 1 -16Q7 -4 0 2Z',col,.61)
    l('M0 1V-10M0 -3L-2 -5M0 -7L2 -9',K,.43)
   })
-  art('Dog Walker','#ff7856',()=>{
-   // A long dachshund pulls so hard the entire walk turns sideways.
-   const fur='#623044',tan='#e99541',sky='#93f2ea'
-   row(8,i=>at(0,i*14,1,-.48,()=>r(-20,-2,45,6,'#fb563d')))
-   for(const [x,y,a] of [[-5,13,-.62],[4,23,.21],[-7,29,-.12],[8,49,.35],[-6,79,-.37],[4,90,.51]])at(x,y,1,a,()=>{
-    p('M-3 2Q0 -4 3 2Q5 6 0 4Q-5 6 -3 2Z',cream,0)
-    both(()=>{o(1.4,-2.8,.98,1.6,cream);o(3.75,-1,.85,1.26,cream)})
+  art('Ghost Notes','#1a1729',()=>{
+   // A private late set on the roof. The ghost's hem curls back into the staff.
+   const plum='#1a1729',brass='#ffb82b',ice='#b5e3dd',bone='#fff0cd',tomato='#f34f39'
+   const note=(x,y,s,a)=>at(x,y,s,a,()=>{
+    o(-1,0,1.6,1.05,brass)
+    l('M.24 0V-6Q.3 -4.7 2 -4T3 -1',brass,.72)
    })
-   const lead='M2 40C19 42 11 73 3 75C-14 84 -3 96 10 89C19 82 3 78 -5 90L-11 99'
-   cord(lead,1.69,sky)
-   at(-2.25,52.4,.85,-1.37,()=>{
-    // The flying feet and flapping ear trail the nose.
-    p('M-12 -2Q-21 1 -22 -6Q-20 -2 -12 -5Z',tan,.86)
-    for(const [x,s] of [[-10,-1],[10,1]])at(x,3,1,s<0?1.1:0,()=>{
-     p('M-2 -1L2 1L8 4Q11 3 11 6Q10 9 7 8L-2 4Z',tan,.92)
-     l('M9 8V6M7 8V6',fur,.41)
-    })
-    p('M-13 5C-21 5 -20 -6 -12 -6L9 -5L12 -9L18 -6L15 1Q14 6 8 5Z',fur,1.08)
-    p('M-6 2L13 1Q11 5 8 4H-6Z',tan,0)
-    for(const [x,a] of [[-11,.19],[9,-.17]])at(x,1,1,a,()=>{
-     p('M-2 0V6Q-2 8 2 8Q5 7 3 5L2 4V0',tan,.86)
-     l('M1 8V6M-1 8V6',fur,.43)
-    })
-    p('M-9 -7H8V6H-9Z',sky,.9)
-    row(4,i=>r(i*4-8,-6.55,2,12.08,B))
-    p('M9 -6L16 1L18 -2L11 -9Z',Y,.78)
-    o(15,1.2,1.64,1.64,Y,.62)
-    p('M12 -5Q13 -11 19 -10Q23 -10 23 -6L27 -5Q29 1 21 0L19 1Q13 1 12 -5Z',tan,1)
-    p('M21 -2C22 3 19 6 17 3L18 -2Z',pink,.67)
-    l('M17 -3Q18 -1 21 -2L26 -3',K,.69)
-    o(27,-5,2.43,2.78,K);o(27,-6,.85,.41,cream)
-    eye(20,-6.6,.58)
-    p('M16 -8C10 -11 3 -10 3 -6S14 -1 16 -5',fur,.91)
-    l('M6 -8Q4 -7 6 -6',tan,.55)
+   o(0,38,11.5,11.5,tomato)
+   for(const [x,y,s] of [[-7,10,.51],[6,9,.38],[-9,28,.7],[10,36,.4],[-10,69,.58],[9,75,.53]])shine(x,y,s,bone)
+   for(const [x,y,s,a] of [[-2,13,1,.31],[6,35,.9,.08],[1,32,.67,-.21],[-9,56,.44,-.4],[-3,82,.82,.22]])note(x,y,s,a)
+   row(5,i=>at(0,2*i,1,0,()=>l('M-15 13C-5 30 3 3 15 15M-17 65C-7 83 8 49 18 67',brass,.22)))
+   p('M-10 48C-12 36 -4 32 1 37C7 44 -6 52 -3 61Q-1 67 5 64Q3 69 -4 68Q-2 73 3 73C-12 81 -11 65 -10 57Q-14 57 -15 62Q-16 52 -10 48Z',bone,.94,plum)
+   p('M-9.5 44Q-8 56 -6 62Q-9 61 -9 57Q-10 69 -3 74Q-11 75 -9.5 62L-11 66Z',ice,0)
+   at(-6.5,34,1,-.28,()=>{
+    p('M-4 -4L-1 -2L0 -6L2 -2L5 -5L3 1H-3Z',brass,.69,plum)
+    l('M-3 -.4H3',plum,.51)
    })
-   for(const y of [9,87])at(0,y,.77,.5,()=>{
-    p('M-6 -2C-8 -7 -13 -4 -10 0C-13 4 -8 6 -6 2H6C8 6 13 4 10 0C13 -4 8 -7 6 -2Z',cream,.9)
+   at(-3.4,40.8,1,.06,()=>{
+    l('M-4 -1Q-3 1 -1.7 -.5M.3 -.5Q1.4 1.3 2.5 -.4',plum,.71)
+    o(-3.6,1.4,.95,.5,tomato);o(1.1,2.1,.76,.84,plum)
    })
-   shine(-10,47,.43,Y);shine(6,68,.55,cream)
+   const crook='M-.4 43.8Q3 43 2 48L.1 56C-1.3 62 8 64 8 56V51'
+   l(crook,plum,4.7);l(crook,brass,3.2);l(crook,bone,.51)
+   p('M-2.3 43L.9 43Q2 43 1 44.5L-2.3 44.3Z',plum,.45)
+   p('M6 56Q7 50 3 46L12 43Q9 47 10 56Z',brass,.8,plum)
+   at(7.6,44.6,1,-.34,()=>{o(0,0,5.3,2.25,brass,.72,plum);o(0,0,4,1.25,plum);l('M-2 .5H1',tomato,.6)})
+   l('M9 48V53M3 60Q6 60 7 58',bone,.46)
+   row(4,i=>o(3.6-i*.46,49+i*2,1,1,brass,.51,plum))
+   p('M-7 49Q-5 56 -1 52Q1 49 2 52Q3 55 -2 56Q-6 57 -8 54',bone,.77,plum)
+   l('M0 54L2 53M12 40L10 42M9 39L8 40',plum,.55)
+   p('M-16 91L-10 86H-7V90H-4V88L1 86V92H4V84L8 81L11 84V91H16V102H-16Z',tomato,0)
+   both(()=>row(3,i=>r(7,88+i*2.63,1.7,1.4,plum)))
+   shine(-4,86,.46,bone)
   })
   art('Puff Voyage',jade,()=>{
    fleck(mint);o(0,39,16,21,navy)
@@ -3497,45 +3493,51 @@ const deckPrints=(()=>{
     l('M0 7V15',gold,.49)
    }))
   })
-  art('Harbor Graffiti','#122f49',()=>{
-   const mint='#91efd1',jade='#3ba492',night='#122f49',chalk='#fff2ca',tomato='#f84e3d'
-   // Liberty throws a fan of paint over the harbor.
-   o(2,50,17,22,tomato)
-   row(12,i=>shine(i*7%23-11,4+i*7.3,.25+i%3*.11,chalk))
-   for(const [j,col] of [tomato,chalk,'#52acff'].entries()){
-    row(11,i=>{
-     const t=i/10
-     at(-9+t*21-j*t,24-23*t+(17+j*4)*t*t-9*t+j*1.3,.84+t*.19,-1.1+t*2.6+j*.15,()=>l('M-1 0H1',col,1.24))
-    })
-   }
-   l('M-10 32L-7 49L-1 55',night,5.6)
-   l('M-10 32L-7 49L-1 55',mint,3.6)
-   at(-8.5,30,1,.17,()=>{
-    p('M-1 -5V-7H1V-5L3 -4V5H-3V-4Z',Y,.9,night)
-    l('M-3 -3H3M-3 4H3',night,.67);bolt(0,-.3,.3,tomato)
-    row(3,i=>o(-2.4,i*1.5,1.85,.89,mint,.43,night))
+  art('Harbor Graffiti','#102239',()=>{
+   // A two-letter throw-up, a handful of sprinkles, and a patina-green comic.
+   const ink='#102239',sky='#3377ff',mint='#8df3d1',patina='#13ab9d',chili='#ff4734',milk='#fff5d8'
+   o(3,42,14,14,chili)
+   at(-1,10,1,-.24,()=>{
+    const tag='M-8 -4Q1 -6 -2 -.5Q3 4 -8 5ZM-5 -1L-4 -2M-5 2L-4 1M1 -4H4V-1L8 -5L10 -3L6 0L10 4L6 5L4 2V5H1Z'
+    at(.66,1,1,0,()=>p(tag,chili,1.2,chili));p(tag,milk,.58,ink)
+    l('M-9 7L10 6L1 8',chili,.68)
    })
-   p('M-10 43L-3 40L3 47L10 52L12 86H-10L-4 55Z',jade,1,night)
-   p('M-4 53L-10 45L-4 41L-1 44Z',mint,.78,night)
-   p('M7 49L-5 58L-10 85L-3 76Z',mint,.9,night)
-   l('M1 66L-2 82M5 63L9 80M4 70L5 84',night,.86)
-   at(2.7,43,1,0,()=>{
-    p('M-7 -1L-12 -5L-6 -4L-10 -11L-4 -7L-5 -15L-1 -8L1 -17L3 -8L8 -14L6 -6L12 -9L8 -2L12 -1L7 2Z',mint,.82,night)
-    o(0,-1,8,7,jade,.9,night);o(0,.3,7,6.6,mint,.88,night)
-    p('M-8 1Q0 -5 8 1V-4Q0 -10 -8 -4Z',jade,.77,night)
-    row(7,i=>at(-6+2*i,-5+Math.pow(i-3,2)*.2,1,.14*(i-3),()=>l('M0 0V1.4',night,.72)))
-    both(()=>o(2.3,1.1,.68,1.09,night));l('M-1.55 3.9H1.55',night,.68)
+   p('M-16 35L-2 23Q6 15 15 12V26L3 27Z','#2f3177',0)
+   for(const [i,col] of [chili,milk,sky].entries())row(9,j=>at(-8+j*2.45,29.6-j*(2.1-.56*i)+j*j*.054+.4*Math.sin(i+j*2),.63+j*.07,-.59+j*.76,()=>l('M-.84 0H.84',col,1.23)))
+   p('M-16 66L-9 63V59H-5V64L8 61V56L10 53L12 56V61H16V88H-16Z',sky,0)
+   both(()=>row(4,i=>r(9,62+i*3,.92,1.4,milk)))
+   // Raised sleeve and the can.
+   p('M-3 59L-11 46L-10 44L-12 37L-6 36L-5 41L1 48Z',mint,.94,ink)
+   p('M-12 45Q-10 40 -5 41L2 51L-3 59Z',patina,.9,ink)
+   at(-9,34,1,-.25,()=>{
+    p('M-3 4V-4L-1 -5V-6H1V-5L3 -4V4Z',Y,.73,ink)
+    p('M-3 -4L-1 -5H1L3 -4Z',chili,.4,ink)
+    l('M-3 3H3',ink,.59)
+    row(3,i=>o(-2.8,1+i*1.4,1.74,.78,mint,.41,ink))
+    p('M0 -3L-1 0H.2L-.3 2L2 -1H.6L1 -3Z',chili,0)
    })
-   l('M-6 57L-4 61L5 58',night,5);l('M-6 57L-4 61L5 58',mint,3.1)
-   at(6,59,1,.21,()=>{
-    p('M-5 -7H5V7H-5Z',jade,.9,night)
-    p('M-3 -5L0 -4L3 -6L2 -2L4 0L1 .3L-2 3L-2 0L-4 -2Z',mint,.63,night)
-    l('M-3 4H3M-3 5H.6',night,.47)
-    row(3,i=>o(4.7,i*1.4,1.6,.86,mint,.5,night))
+   p('M-11 81L-5 54Q-4 48 2 48L8 54L12 81Z',patina,.97,ink)
+   p('M-10 79L-5 55L5 49L0 60L-5 75L-1 55L-8 79Z',mint,0)
+   l('M-2 77L1 64M6 68L8 76',ink,.64)
+   at(3,43,1,.14,()=>{
+    o(0,0,8.2,8.8,patina,.7,ink)
+    p('M-6 -4Q-8 4 0 7Q7 5 6 -3L-1 -5Z',mint,.8,ink)
+    both(()=>o(2.4,.6,.74,1.1,ink))
+    l('M-1.6 3.4H1.6',ink,.68)
+    row(7,i=>at(0,0,1,(i-3)*.42,()=>p('M-1.6 -7L0 -15L1.7 -7Z',mint,.77,ink)))
+    p('M-9 -6Q0 -13 9 -6L8 -1Q0 -7 -8 -1Z',patina,.83,ink)
+    row(7,i=>at(0,6,1,(i-3)*.194,()=>l('M0 -11.8V-13.4',ink,.96)))
    })
-   r(-16,82,32,20,night)
-   row(4,i=>at(0,85+i*4,1,0,()=>l('M-16 0Q-12 -3 -8 0T0 0T8 0T16 0',i%2?jade:mint,.83)))
-   shine(0,91,1.14,Y)
+   at(4.9,59,1,.26,()=>{
+    p('M-5 -7H5V7H-5Z',patina,.9,ink)
+    r(-3.6,-5.7,7.2,9.6,mint)
+    p('M-1 -5L-3 0H-.8L-1 3L2.9 -2H1L2.4 -5Z',patina,.42,ink)
+    l('M-3.6 5.3H.8',ink,.55)
+    row(3,i=>o(4.8,i*1.46-1,1.73,.85,mint,.46,ink))
+   })
+   for(const [x,y,s] of [[10,30,.55],[-10,54,.62],[-8,17,.34],[10,72,.36]])shine(x,y,s,milk)
+   row(6,i=>at(0,i*3.8,1,0,()=>l('M-15 81Q-9 86 -3 81T9 81T21 81',[mint,sky,milk,patina][i%4],1.26)))
+   star(0,91,1.13,chili,.1)
   })
  }
  // Handbills and paste-ups. The sharp edges use flat screenprint inks.
@@ -4302,26 +4304,40 @@ const deckPrints=(()=>{
   })
   both(()=>l('M-3 70L6 104',Y,1.5));star(0,88,.8,Y)
  })
- art('Soda Fountain','#f87d8d',()=>{
-  const cherry='#d52240',mint='#8ae0d3',milk='#fff4ce',soda='#6f3028'
-  checks(cherry,milk,4.26)
-  p('M-14 10Q0 18 14 10V91Q0 83 -14 91Z',mint,.88)
-  row(7,i=>r(i*4-12,14,1.16,73,'#59c0bc'))
-  o(0,50,13.9,28,'#164758',1.02,milk)
-  at(6,40,1,.24,()=>{
-   p('M-1 -18H1V3H-1Z',milk,.63)
-   row(6,i=>l('M-.6 '+(-16+3*i)+'l1.2 -1.3',cherry,1.06))
+ art('Soda Fountain','#ff588c',()=>{
+  // A fizzy soda jerk. The cherry sits above the sundae, below the front trucks.
+  const cream='#fff2ca',blue='#66ebd8',pink='#ff588c',red='#e8233f',cola='#5d2636',ink='#241932'
+  checks(ink,cream,4.5)
+  p('M-16 7Q0 22 16 7V93Q0 78 -16 93Z',blue,1.1,ink)
+  p('M-16 14Q0 28 16 14V86Q0 72 -16 86Z',pink,.85,ink)
+  for(const [x,y,s] of [[-9,24,1.6],[10,26,1.1],[-10,35,2],[7,42,.9],[-10,66,1.7],[9,71,2.3],[-7,74,.83],[2,20,1]]){
+   o(x,y,s,s,null,.37,cream);o(x-s*.31,y-s*.38,s*.19,s*.19,cream)
+  }
+  for(const [x,y,s] of [[6,31,.64],[-6,29,.53],[11,58,.54],[-11,57,.61],[-8,70,.33]])shine(x,y,s,cream)
+  for(const y of [8,92])star(0,y,1.05,red,-.18)
+  const straw='M3 47L7 33L14 30'
+  l(straw,ink,3.65);l(straw,cream,2.26)
+  row(5,i=>at(6.9-i*.84,34+i*3,1,.31,()=>l('M-.7 .5L.7 -.5',red,1.01)))
+  l('M9 31V33M12 30V31',red,1.12)
+  p('M-3 64L-2 70Q-1 73 -7 74L-8 76H8L7 74Q1 73 2 70L3 64Z',blue,.91,ink)
+  l('M-.4 69V72M-5 74H2',cream,.56)
+  p('M-11 48Q-9 66 0 68Q9 66 11 48Z',cream,1,ink)
+  p('M-8.7 48Q-7 64 0 65Q7 64 8.7 48Z',red,0)
+  both(()=>l('M6.7 54Q6 59 4 61',pink,.74))
+  at(.2,56,1,-.11,()=>{
+   both(()=>{o(3,-.5,1.18,2.37,ink);o(2.8,-1.3,.37,.63,cream)})
+   p('M-3.3 3Q0 4 3.3 2Q2 7 0 6.7Q-2 6.4 -3.3 3Z',ink,.65,ink)
+   p('M-1.1 5.6Q0 4.3 1.7 5Q.4 7 -1.1 5.6Z',pink,0)
   })
-  p('M-9 45C-10 40 -8 37 -6 36Q-8 33 -4 32Q-6 28 1 28Q0 31 4 32Q8 33 6 36Q12 38 9 45Z',milk,.84)
-  l('M-6 36Q0 39 6 35M-4 32Q-2 34 1 33',soda,.65)
-  o(-2,28,3.2,3.2,cherry,.67);o(-3.2,27,.83,.82,milk)
-  l('M-2 26Q-1 22 -5 21',K,.8)
-  p('M-10 42Q-8 37 -4 40Q1 37 6 40Q10 38 10 43V49H-10Z',soda,.83)
-  p('M-10 44H10L8 50Q6 60 2 62V67L8 70V72H-8V70L-2 67V62Q-6 60 -8 50Z',milk,.87)
-  p('M-8 46H8Q6 57 0 61Q-6 57 -8 46Z','#f06282',.6)
-  both(()=>l('M5 48L2 57M3 69L6 70',milk,.9))
-  p('M-9 41Q-3 43 0 41Q10 40 9 44Q4 42 4 47Q3 50 1 48V45Q0 43 -3 44Q-9 45 -9 41Z',soda,.54)
-  for(const [x,y] of [[-9,31],[-10,57],[9,64],[1,8],[1,93]])shine(x,y,.7,x===1?K:milk)
+  p('M-11 47H11Q14 47 11 51H-11Q-14 47 -11 47Z',blue,.83,ink)
+  p('M-10 44Q-11 37 -4 38Q-5 34 -1 33Q5 33 5 39Q11 38 10 46Z',cream,.84,ink)
+  p('M-11 45Q-7 40 -2 42Q3 44 7 40Q12 40 11 46V49Q8 53 7 48Q6 45 3 48Q0 50 -3 48Q-5 45 -6 51Q-7 55 -10 52V48Q-13 47 -11 45Z',cola,.85,ink)
+  l('M-9 45L-7 44M-8 49V51M7 43L9 44',cream,.55)
+  l('M-4 45L-2 46M2 45L4 44',pink,.77)
+  l('M-3 38Q1 40 4 37',pink,.6)
+  o(-2,33,3.75,3.65,red,.78,ink);o(-3.6,32,.88,1,cream)
+  l('M-2 32Q0 26 5 27',ink,.77)
+  p('M0 28Q-5 29 -5 25Q-1 24 0 28Z',blue,.6,ink)
  })
  art('Lucky Strike',chili,()=>{
   rays(0,60,13,O)
@@ -4534,5 +4550,6 @@ const deckPrints=(()=>{
  for(const slot of [7,23,24,25,28,29,31,32,40,42,46,52,53,56,71,72,91,100,101,103,104,105,106,107,108,109,110,112,115,117,118,120,121,122,123,124,125,128,130,132,134,135,136,141,144,145,149,150,153,158,159,161,163,164,165,167,169,172,173,175,177,180,190,193,194,196,198,199])editions[slot-1]++
  for(const slot of [23,25,28,29,42,52,56,71,72,103,104,105,109,110,112,118,120,123,124,125,136,145,150,161,169,172,190,194,198,199])editions[slot-1]++
  for(const slot of [42,52,72,103,104,110,112,145,150,161,172])editions[slot-1]++
+ for(const slot of [103,110,150,190])editions[slot-1]++
  return {names,paint,editions}
 })()

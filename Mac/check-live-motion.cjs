@@ -4,6 +4,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(f,'utf8'),res=process.argv[2]
 const lab=read('Animation-Lab.html'),parts=read('Character Parts.html')
 const game=read(res+'/runtime.js'),editor=read(res+'/editor.js')
+// The preview canvas has a private solver. The game handoff is outside
+// that closure, so its template lookup must live at editor scope.
+assert(editor.indexOf('function referenceLayers(')>=0&&
+ editor.indexOf('function referenceLayers(')<editor.indexOf('function matrixList('),
+ 'Live reference lookup is unavailable outside the preview canvas')
 const first=s=>s.split('<script>')[1].split('</script>')[0]
 function section(src,a,b){
  const i=src.indexOf(a),j=src.indexOf(b,i+a.length)
@@ -25,6 +30,7 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  section(game,'function liveActor(','async function loadLiveImages('),
  `window.labRig={actionBlendMs,sameStride,clips,defaults,rig,orbitCycles}
  const library=data||{cast:structuredClone(templates),custom:{}},viewsFor=k=>library.cast[k],motions={}
+ separateAccessories(library)
  const revision='Graffiti Kid · Cast revision'
  if(!library.cast[revision])library.cast[revision]=Object.fromEntries(rigViewKeys.map((v,i)=>[v,artistView(i)]))
  let S=library,ls,dirs=rigViewKeys,action

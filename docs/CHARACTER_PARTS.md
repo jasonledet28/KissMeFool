@@ -2,6 +2,12 @@
 
 **The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
 
+## Accessories
+
+In **Character Parts → Layers**, choose **Accessories** to see the items drawn in the current view. Select an item to move its pivot, change its parent, change the artwork or hide it. **All layers** restores the full list. Use **Base** for a change that carries through to other poses in this view. Select one pose to adjust only that pose.
+
+A bag can have a separate strap, and a cap can have a patch. Select the strap to rotate the whole bag around its attachment or select the bag to adjust it independently. Hidden and removed items stay that way when the project reopens. Custom replacement drawings remain intact. The original assembled drawings remain available in **All art**.
+
 ## Character Creator
 
 Choose **Characters → Character Creator** or use **Character Creator** in Parts. Choose **＋ New human** for a new person. The starting rig takes its eight views from the saved Bea rig when available. Its joints use Bea’s movement. The starting look adds curls, round glasses and a striped shirt. No stock rig changes when you create someone.

@@ -12,6 +12,7 @@ mkdir -p "$res" "$app/Contents/MacOS"
 mkdir -p "$res/Mac"
 node Mac/ink-library.cjs
 node Mac/check-cast.cjs
+node Mac/check-accessory-layers.cjs
 node Mac/check-cast-motion.cjs
 node Mac/check-rig-review.cjs
 node Mac/check-rig-feedback.cjs

@@ -16,7 +16,7 @@ function upgradeProjectName(scene){
 }
 const fresh=()=>({version:1,blockLayout:2,lacesTitle:true,name:'Laces',start:{...start},actors:[],world:{},rain:0})
 let project=fresh(),library={cast:structuredClone(templates),custom:{}},page='Home',selected='',placing=false,history=[],future=[],lots=[],locked=false
-fitCastPass(library)
+fitCastPass(library);separateAccessories(library)
 try{project=upgradeProjectName(JSON.parse(localStorage.getItem(key)||'null')||fresh());lots=JSON.parse(localStorage.getItem('lab.lots.877b679')||'[]')}catch{locked=true}
 const activeActor=()=>project.actors.find(a=>a.id===selected)
 let sceneDirty=false,timer
@@ -126,7 +126,7 @@ const lazy=new IntersectionObserver(entries=>{for(const {target,isIntersecting} 
 let receivedRigLibrary=false
 window.receiveCast=text=>{
  receivedRigLibrary=true
- library=JSON.parse(text);upgradeParts(library);fitCastPass(library);originals.clear();images.clear();rigReview.clearPortraits()
+ library=JSON.parse(text);upgradeParts(library);fitCastPass(library);separateAccessories(library);originals.clear();images.clear();rigReview.clearPortraits()
  const context=library.openInAnimator
  delete library.openInAnimator
  if(context)openAnimation(context.name,context)
@@ -342,7 +342,8 @@ function packLiveRig(part){
  }
  // The UFO has its own cycle lengths, including the two-second Walk.
  const durations=part==='Alien · Ink'?Object.fromEntries(Object.keys(settings).map(act=>[act,clipSeconds({part,act})])):undefined
- return {views,original,motionSource,stock:art,custom,settings,byView,durations}
+ const reference=original&&Object.fromEntries(Object.entries(original).map(([key,ls])=>[key,referenceLayers(ls,views[key])]))
+ return {views,original:reference,motionSource,stock:art,custom,settings,byView,durations}
 }
 // Both the neighborhood and the disposable group preview resolve the same
 // current Parts project. Leave earlier edits on the artist's Ink rig intact.

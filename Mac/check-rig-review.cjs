@@ -29,6 +29,7 @@ const api=Function('DOMMatrix','Path2D','window','data','images',[
  const library=data||{cast:structuredClone(templates),custom:{}}
  if(data)upgradeParts(library)
  fitCastPass(library)
+ separateAccessories(library)
  // Leave unrelated editor state selected. Review must use its own clip.
  const setupPose='Walk',S={...library},dirs=rigViewKeys
  let ls,action

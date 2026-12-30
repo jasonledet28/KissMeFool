@@ -49,6 +49,10 @@ for(let i=0;i<10;i++)for(let n=1;n<=5;n++)assert(!/undefined|NaN/.test(studyArt(
 const {rigAsset:resolveArt,stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}=Function(first('Character Parts.html')+'\n'+read('Mac/ink-library.js')+
  ';return {rigAsset,stock,templates,retiredParts,originalParts,castIndex,poseLayers,writePose,validRig,artworkKeys,upgradeParts,refreshLocalCast,castChoices,distinctDrawings,priorFaces,priorArms,previousInkViews}')()
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
+// Retained assembled keys are still the source of older saved projects.
+for(const item of [...used].map(k=>stock[k]).concat(Object.values(retiredParts)))
+ for(const pieces of Object.values(item.pieces||{}))
+  for(const part of pieces)used.add(part.k)
 assert.deepEqual(used,new Set(Object.keys(stock).filter(k=>!stock[k].eyeStyle||used.has(k))))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])
 // Pre-208 layer sizes differ. Migrate untouched poses, preserve edited ones.

@@ -218,7 +218,7 @@ module.exports.qualify=function(stock,templates){
      label=label.replace(/^(Slant left|Slant right|Raised|Extended|Straight) (upper arm|forearm)$/,(_,pose,part)=>part==='upper arm'?'Upper arm':'Forearm')
       .replace(/^(Turned|Raised) hand$/,'Open hand')
     }
-    const item={label,view:views.get(k),parts:[],speaking:talk&&!!a.talk?.master}
+    const item={label,view:views.get(k)||angles[a.pieceView]||a.pieceView,parts:[],speaking:talk&&!!a.talk?.master}
     drawings.set(m,item)
    }
    const current=drawings.get(m)

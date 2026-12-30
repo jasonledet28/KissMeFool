@@ -32,13 +32,25 @@ window.creatorModel=(()=>{
    for(const [id,byView] of Object.entries(data.fits)){
     for(const l of layers)if(matches(id,l,view)){
      for(const delta of [byView.all,byView[view]])if(delta){
+      // Children inherit rotation and uniform scale through the joint.
+      // Their absolute origins still need the shift and drawing stretch.
+      for(const piece of layers)if(piece.parent===l.id&&(l.id.startsWith('ear_')||piece.attachedArt)){
+       const move={x:delta.x??0,y:delta.y??0}
+       if(piece.attachedArt){
+        move.scaleX=delta.scaleX??100
+        move.scaleY=delta.scaleY??100
+        move.x+=(piece.x-l.x)*(move.scaleX/100-1)
+        move.y+=(piece.y-l.y)*(move.scaleY/100-1)
+       }
+       transform(piece,move)
+      }
       transform(l,delta)
-      // Absolute child pivots inherit their parent's rotation and scale only.
-      if(l.id.startsWith('ear_'))for(const piece of layers)
-       if(piece.parent===l.id)transform(piece,{x:delta.x,y:delta.y})
      }
     }
    }
+   // Split after fitting so the cap patch uses its final position.
+   // The small wardrobe icons continue to use the full donor artwork.
+   separateView(layers,project)
   }
   return set
  }

@@ -79,6 +79,11 @@
     layers.splice(layers.indexOf(layer),1)
    }
    const head=get('head'), depth=Math.min(i,8-i), rear=depth>2
+   // The base rig may already have a separate postal badge, shoulder
+   // strap and satchel. Retain them only with their own garment.
+   for(const l of [...layers].reverse()){
+    if(l.attachedArt==='hat'&&look.hat!=='Bea'||l.attachedArt==='body'&&look.outfit!=='Bea')remove(l.id)
+   }
    get('body').motionSource=source
    if(look.outfit!=='Bea'){
     for(const id of ['body','shorts','shoulder_left','shoulder_right']){

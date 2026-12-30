@@ -1,27 +1,19 @@
 {
-  "build": "2.18.617",
-  "date": "2026-12-29T12:51:32-05:00",
-  "finding": "The Accessories Shop uses the game’s 14 high-top drawings. Its preview draws socks in 2D. In play, 3D cuffs lower as a character steps into the shoes.",
-  "next": "Watch both lime-check cuffs as Mrs. Bloom and Jo step in and out. Check for gaps at the collar and make sure the cuffs rise again.",
+  "build": "2.18.657",
+  "date": "2026-12-29T20:52:48-05:00",
+  "finding": "Tree Slalom, Harbor Graffiti and Soda Fountain have new art. Ghost Notes replaces Dog Walker in slot 110. Their focal details stay visible between trucks through a flip. All 192 liked decks, four earlier revisions and 100 grips retain their artwork.",
+  "next": "Review the four new prints in Accessories alongside the four earlier revisions. Match saved names and editions to their slots before acting on more votes.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
-    "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
+    "FEEDBACK_LOG.md": "ef57708f72149eee75b90b24e34df604b45aebb8437b8b435d2303886e1c4393",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3",
-    "Laces/README.md": "f1d65be03aef81bd2fb36b755e4bd1bb00eec8a7d0d94ab8ba74f10d931a09b3",
-    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
-    "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4",
-    "Laces/docs/HOW_LACES_UNFOLDS.md": "2eb6776c2112de81d0edd3ff77f668f29bd17dba926002bdf0c1c8e7485064c9"
+    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a",
+    "Laces/docs/CHARACTER_PARTS.md": "8020ad3eb40ae9e2dda1116b13b70d46b3f8db06c81375975a3507d46833077c"
   },
   "watch": {
     "Laces/Mac/shop-shoes.js": "a90a6b2869c9c0485f083bca71ee29ac3112480492f898456098b3f4576d7c51",
-    "Laces/Mac/shop-socks.js": "75237c4d7245dfe5fbf62823179b5b498c318a84c0ecd32f44b24b2e77a7548b",
+    "Laces/Mac/shop-socks.js": "60e55e1f31008d66959800aaa738b973274d4ff903dd215c86b13e2b34e999b2",
     "Laces/Mac/shop-laces.js": "0df5e772b18ac2786a76d6e62f97cc694d59456a97c01de69acb919ea4e95f12",
     "Laces/Mac/shared-footwear.js": "abaf5d9cb9cc3254372cef39b36392d20e025f67ed88d87a0f975be3c08ce12f",
     "Laces/Mac/socks.js": "7098828beddc1f4a38170785abde260287d861246988ac635cc458168e0b3f0f"

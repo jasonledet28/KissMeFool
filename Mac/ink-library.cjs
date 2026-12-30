@@ -95,7 +95,8 @@ try{
  const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
  if(used.size!==images.size||[...used].some(k=>!stock[k]))throw Error('Orphaned or missing character artwork')
  const index=Object.fromEntries(jobs.map(({title,who,resident,bird})=>[title+' · Ink',{who,resident,bird,family:bird==null&&who!==2?partFamily(who,resident):'birds'}]))
- const previous=require('./directional-library.cjs')({root,stock,templates,fallback,index,viewKeys,vectors,talkVectors,croppedVector,kit:{G,P,E,svg,shoe,palmPath,palmFolds,gripPath,gripFolds,residents,rig,defaults}})
+ const artist=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/artist-599.json.gz')))
+ const previous=require('./directional-library.cjs')({artist,root,stock,templates,fallback,index,viewKeys,vectors,talkVectors,croppedVector,kit:{G,P,E,svg,shoe,palmPath,palmFolds,gripPath,gripFolds,residents,rig,defaults}})
  // Preserve the old PNGs for edited poses and imported v548 projects only.
  const v548=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/ink-548.json.gz')))
  for(const [key,item] of Object.entries(v548.art))if(!stock[key])fallback[key]=item
@@ -132,7 +133,6 @@ try{
  // Retain pre-split drawings for private masters. The three birds
  // carried their rims in the eyes, the other ten in the head.
  const eyewear=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/eyewear-597.json.gz')))
- const artist=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/artist-599.json.gz')))
  const stalk=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/broccoli-606.json.gz')))
  const hoods=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/artist-606.json.gz')))
  const features=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(__dirname+'/features-598.json.gz')))
@@ -144,6 +144,14 @@ try{
   if(revision.talkVectors?.[k])talkVectors[k]=revision.talkVectors[k]
  }
  Object.assign(fallback,legacyArt)
+ // Dee's earlier shirt predates the extra hood cords. Its print
+ // and blank are identical to the first two components of today's shirt.
+ for(const view of ['front','¾ R','¾ L']){
+  const name='Dee · Ink',body=ls=>ls.find(l=>l.id==='body')
+  const old=body(arms553.views[name][view]),current=body(templates[name][view])
+  if(['w','h','px','py'].some(k=>old[k]!==current[k]))throw Error('Dee shirt fit '+view)
+  fallback[old.k].pieces={body:stock[current.k].pieces.body.filter(l=>l.id!=='drawstrings')}
+ }
  fs.writeFileSync('Mac/part-vectors.js',require('./master-art.cjs').pack({...legacyArt,...stock},vectors,talkVectors,safe))
  styles.qualify(stock,templates)
  fs.writeFileSync(root+'/library.js','const priorTVBodies='+safe(tv.bodies)+';\nconst priorStalkShirt='+safe(stalk.body)+';\nconst broccoliFit='+safe(require('./broccoli-fit.json'))+';\nconst priorArtist='+safe({views:artist.views,prior:artist.prior,hoods:hoods.views})+';\nconst priorHeads='+safe(legacyHeads)+';\nconst priorFeatures='+safe(features.views)+';\nconst priorGlasses='+safe({heads:eyewear.heads,eyes:eyewear.eyes})+';\nconst priorEyePositions='+safe(alignment)+';\nconst priorEyes='+safe(priorEyes)+';\nconst priorArms='+safe(arms553.views)+';\nconst priorFaces='+safe(v551.views)+';\nconst originalLikes='+safe(likes)+';\nconst castIndex='+JSON.stringify(index)+';\nconst castAliases='+JSON.stringify(aliases)+';\nconst previousInkViews='+JSON.stringify([prior,v25,v207,previous,v548.views,v548.interim,bloom552.views,headwear.birds,eyewear.prior]).slice(0,-1)+',earlyInk]'+';\n'+'Object.assign(retiredParts,'+JSON.stringify(fallback)+');\nObject.assign(stock,'+JSON.stringify(stock)+');\nObject.assign(templates,'+JSON.stringify(templates)+');\n')

@@ -5,9 +5,9 @@ const read=file=>fs.readFileSync(file,'utf8')
 const window={}
 Function('window',read('Mac/human-fittings.js'))(window)
 const {choices,build}=window.humanFittings
-const {stock,templates,rigViewKeys,validRig,artworkKeys}=Function(
+const {stock,templates,rigViewKeys,validRig,artworkKeys,separateView,separateAccessories}=Function(
  read('Character Parts.html').split('<script>')[1].split('</script>')[0]+'\n'+read('Mac/ink-library.js')+
- ';return {stock,templates,rigViewKeys,validRig,artworkKeys}'
+ ';return {stock,templates,rigViewKeys,validRig,artworkKeys,separateView,separateAccessories}'
 )()
 const roles=new Set(Object.values(stock).map(a=>a.kind))
 const source='Bea · Ink',original=structuredClone(templates[source])
@@ -73,7 +73,7 @@ assert.equal(edited[key].svg,'edited')
 console.log('Creator passed '+count+' wardrobe combinations across eight views, including saved adjustments, missing base, shared artwork and custom key collisions.')
 
 // A Creator re-edit operates on yesterday's rig plus any manual work in Parts.
-Function('window',read('Mac/creator-model.js'))(window)
+Function('window','separateView',read('Mac/creator-model.js'))(window,separateView)
 const model=window.creatorModel,data=model.initial()
 Object.assign(data.choices,{hat:'Bea',earrings:'star'})
 data.fits={hat:{all:{x:2,y:-3,scale:105,r:10}},ear_left:{all:{x:2}},
@@ -101,3 +101,36 @@ assert.deepEqual(part(changed.back,'hand_right'),local)
 assert.equal(model.design(changed).choices.hat,'Graffiti Kid')
 assert.equal(model.design(made.views).choices.hat,'Bea')
 console.log('Creator fit, profile eye, jewelry, Wave registration and editable round trip passed.')
+// F894. The same saved Bea supplies pivots for every Creator wardrobe.
+const modular=structuredClone(saved)
+separateAccessories(modular)
+const untouched=structuredClone(modular),make=model.session(null,modular,templates)
+for(const hat of names('hat'))for(const outfit of names('outfit')){
+ const recipe=model.initial()
+ Object.assign(recipe.choices,{hat,outfit})
+ const rig=make(recipe)
+ for(const [view,ls] of Object.entries(rig.views)){
+  const front=['front','¾ R','¾ L'].includes(view)
+  assert.equal(!!part(ls,'satchel_strap'),outfit==='Bea')
+  assert.equal(!!part(ls,'postal_patch'),hat==='Bea'&&front)
+  assert.equal(!!part(ls,'tie'),['Inspector','Sal','Fry Guys'].includes(outfit)&&front)
+  assert.equal(!!part(ls,'smiley_print'),outfit==='Ollie'&&front)
+  assert.equal(!!part(ls,'shirt_stripes'),outfit==='Kit')
+  assert(validRig(ls))
+ }
+}
+const mail=model.initial()
+Object.assign(mail.choices,{hat:'Bea',outfit:'Bea'})
+const starting=make(mail)
+const later=structuredClone(mail)
+later.fits.hat={all:{x:6,y:-2}}
+const revised=model.session(starting.views,modular,templates)(later)
+for(const id of ['hat','postal_patch']){
+ const a=part(starting.views.front,id),b=part(revised.views.front,id)
+ assert.equal(b.x-a.x,6)
+ assert.equal(b.y-a.y,-2)
+}
+const plain=model.session(revised.views,modular,templates)(model.initial())
+assert(!plain.views.front.some(l=>['postal_patch','satchel_strap','satchel'].includes(l.id)))
+assert.deepEqual(modular,untouched)
+console.log('30 modular wardrobe combinations passed in eight directions. Saved bag and cap patch stay with the correct garments.')

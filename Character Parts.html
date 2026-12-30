@@ -35,6 +35,7 @@
 <footer><small>Transparent export</small><button class=push id=png>Pose PNG</button><button id=sheet>12-frame strip</button><button id=recipe>Character file</button></footer></article>
 <section><div class=row><h2>Layers</h2><small class=push>Front first</small></div>
 <div class=row><button id=resetPart>Reset part</button><button id=resetOrder>Reset order</button></div>
+<div class=row><button id=allLayers class="stretch on" aria-pressed=true>All layers</button><button id=gearLayers class=stretch aria-pressed=false>Accessories</button></div>
 <small id=orderHelp></small><div id=layers></div>
 <div class=row><button id=up title="Bring forward">↑</button><button id=down title="Send backward">↓</button><button id=dup>Copy</button><button id=flip>Flip</button><button id=del>Remove</button></div><hr>
 <div id=inspector><h2 id=partName>Part</h2><small id=hint></small>
@@ -130,6 +131,18 @@ function jointForAction(l,action){
  if(usesBaseArt(l)||l.hover||action!=='Talk'||!l.talkPivot)return l
  const [dx,dy]=l.talkPivot
  return {...l,x:l.x+dx,y:l.y+dy,px:l.px+dx/(l.w*(l.scaleX??1)),py:l.py+dy/(l.h*(l.scaleY??1))}
+}
+// The editor needs the same references while packaging a live rig.
+// The game receives the pre-fitted references with that bundle.
+function referenceLayers(source,view){
+ if(typeof separateView!=="function"||!source||!view?.some(l=>l.attachedArt)||source.some(l=>l.attachedArt))return source
+ const cache=referenceLayers.cache??=new WeakMap()
+ if(!cache.has(source)){
+  const ref=structuredClone(source)
+  separateView(ref,{custom:{}})
+  cache.set(source,ref)
+ }
+ return cache.get(source)
 }
 function poseLayers(ls,action){
  return ls.filter(l=>!l.poseOnly||l.poseOnly===action).map(({poses,order,...l})=>{
@@ -470,6 +483,71 @@ function fitRearPerch(S){
    writePose(ls,'Wave',parts)
   }
   count++
+ }
+ return count
+}
+// F894. A stock registration is the join between the original painting and
+// its measured components. Never infer a match by character or layer name.
+function separateView(ls,project){
+ const groups=new Map(),taken=new Set(ls.map(l=>l.id))
+ for(const l of ls){
+  const item=stock[l.k]||retiredParts[l.k],pieces=item?.pieces?.[l.id]
+  if(!pieces||l.poseOnly||l.talkPivot||rigAsset(project,l.k)!==item||
+    pieces.some((p,i)=>i&&taken.has(p.id)||rigAsset(project,p.k)!==stock[p.k]))continue
+  const [base,...extras]=pieces
+  const fit=a=>{
+   const sx=a.w/base.fullW,sy=a.h/base.fullH,flip=a.flip?-1:1
+   const ox=(a.flip?1-a.px:a.px)*base.fullW,oy=a.py*base.fullH
+   const pivot=(ox-base.left)/base.w
+   const clean={...a,k:base.k,w:base.w*sx,h:base.h*sy,px:a.flip?1-pivot:pivot,py:(oy-base.top)/base.h}
+   if(usesBaseArt(a))clean.baseDrawing=base.k
+   return [clean,...extras.map(p=>{
+    const x=a.x+flip*(p.left+p.w/2-ox)*sx*(a.scaleX??1)
+    const y=a.y+(p.top+p.h/2-oy)*sy*(a.scaleY??1)
+    const parent=({buckle:'belt',paint_spots:'apron',satchel:'satchel_strap',badge:'vest'})[p.id]
+    const child={id:p.id,kind:'accessory',parent:extras.some(e=>e.id===parent)?parent:l.id,
+     attachedArt:l.id,k:p.k,x,y,w:p.w*sx,h:p.h*sy,px:.5,py:.5,flip:!!a.flip,scale:1,r:0,amp:0}
+    if(a.hide)child.hide=true
+    if(usesBaseArt(a))child.baseDrawing=p.k
+    for(const k of ['scaleX','scaleY'])if(k in a)child[k]=a[k]
+    return child
+   })]
+  }
+  const {poses,order,...raw}=l,block=fit(raw)
+  for(const [act,patch] of Object.entries(poses||{})){
+   const pose={...raw,...patch}
+   // Keep a private replacement whole in just its own action.
+   const modified=pose.k===raw.k?fit(pose):[pose,...block.slice(1).map(p=>({...p,hide:true}))]
+   block.forEach((target,i)=>{
+    const delta={}
+    for(const k of new Set([...Object.keys(target),...Object.keys(modified[i])])){
+     if(k==='poses')continue
+     const value=modified[i][k]??(k==='hide'?false:k==='baseDrawing'?'':undefined)
+     if(target[k]!==value&&value!==undefined)delta[k]=value
+    }
+    if(Object.keys(delta).length)(target.poses??={})[act]=delta
+   })
+  }
+  groups.set(l,block)
+  block.forEach(p=>taken.add(p.id))
+ }
+ if(!groups.size)return false
+ // Expand the layer in place in each separately authored stacking order.
+ const expand=l=>groups.get(l)||[l],expanded=ls.flatMap(expand)
+ const orders=new Set(ls.flatMap(l=>Object.keys(l.order||{})))
+ const plans=[...orders].map(act=>ls.filter(l=>!l.poseOnly||l.poseOnly===act)
+  .map(l=>({l,rank:l.order?.[act]??l.order?.Base??ls.indexOf(l)}))
+  .sort((a,b)=>a.rank-b.rank).flatMap(({l})=>expand(l)))
+ let i=0
+ for(const act of orders)plans[i++].forEach((l,j)=>{(l.order??={})[act]=j})
+ ls.splice(0,ls.length,...expanded)
+ return true
+}
+function separateAccessories(project){
+ let count=0
+ for(const [name,views] of Object.entries(project.cast)){
+  if(!templates[name]&&name!=='Graffiti Kid · Cast revision'&&!views.front?.some(l=>l.humanDesign))continue
+  for(const ls of Object.values(views))if(separateView(ls,project))count++
  }
  return count
 }
@@ -2133,7 +2211,7 @@ function bipedMotion(view,time,act,motion,project){
   .multiply(turn(center.e,center.f,(lean+pitch)*tilt*energy*amp(body)))
  out.set(body,move.multiply(rest.get(body)))
  out.paths=new Map()
- const baseView=templates[name]?.[rigViewKeys[dir]]
+ const baseView=referenceLayers(templates[name]?.[rigViewKeys[dir]],view)
  const source=(motion.castRevision||astro)&&talk?baseView.map(l=>jointForAction(l,act)):baseView
  const original=stockRegistration(source,project)
  // Lift the stock carry through compression. The wrist counter-rotates
@@ -2373,7 +2451,7 @@ function bipedMotion(view,time,act,motion,project){
    const slot=arms.indexOf(l),base=baseView[i]
    const angle=slot>=0?greeting[slot]:l.id==='head'?3*sign:base.r
    return l.id===base.id&&l.hide===base.hide&&l.order?.Wave==null&&l.order?.Base==null&&
-    amp(l)===1&&!usesBaseArt(l)&&l.r===angle&&original({...l,r:base.r})
+    amp(l)===(base.amp??1)&&!usesBaseArt(l)&&l.r===angle&&original({...l,r:base.r})
   })
  // Dee already cups his headphones in his neutral drawing. Only
  // counter the straight-arm setup on a clean generated animation.
@@ -2660,7 +2738,10 @@ function bipedMotion(view,time,act,motion,project){
   out.lead={cable,cups,x,y}
   attachLead(out)
   const stack=drawOrder(view,act)
-  const expected=stockWave&&v<3?[...baseView.filter(a=>a.id!==free.fore.id&&a.id!==free.hand.id),free.fore,free.hand]:baseView
+  // The earlier two-beet shirt has no drawstrings. Compare only the
+  // accessories actually present when checking the cable's depth.
+  const shirt=baseView.filter(l=>!l.attachedArt||by.has(l.id))
+  const expected=stockWave&&v<3?[...shirt.filter(a=>a.id!==free.fore.id&&a.id!==free.hand.id),free.fore,free.hand]:shirt
   if(stack.length===expected.length&&stack.every((l,i)=>l.id===expected[i].id&&l.order?.Base==null&&
      (l.order?.[act]==null||stockWave)))out.sequence=[cable,...stack.filter(l=>l!==cable)]
  }
@@ -3143,7 +3224,7 @@ function joinActions(from,to,progress,project){
 // original art and registration. All three renderers use these same joints.
 function courtPlayer(name){return ['Jo · Ink','Pip · Ink','Nico · Ink','Ace · Ink','Sal · Ink','Bea · Ink','Kit · Ink'].indexOf(name)}
 function courtMotion(view,time,act,motion,project,index,inherited){
- const dir=motion.dir||0,source=templates[motion.part]?.[rigViewKeys[dir]]
+ const dir=motion.dir||0,source=referenceLayers(templates[motion.part]?.[rigViewKeys[dir]],view)
  const byId=new Map(view.map(l=>[l.id,l])),body=byId.get('body')
  if(!source||!body)return null
  const ref=new Map(poseLayers(source,act).map(l=>[l.id,l]))
@@ -3429,22 +3510,25 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   const foreground=l=>l.kind==='forearm'||l.kind==='hand'||(sal&&l.id==='prop_right')
   const behind=l=>l.kind==='arm'||foreground(l)
   const stack=drawOrder(view,act)
+  // The numbered tank and satchel now end above the last accessory.
+  // Slide the reaching hand past the entire shirt, not just its fill.
+  const shirtTop=ls=>ls.reduce((j,l,i)=>l===body||l.attachedArt==='body'?i:j,-1)
   if(!gait&&neighbor){
    // Show the watch and satchel hand over the jacket and Kit's hand over the back hem.
    const over=l=>foreground(l)&&((((sal||bea)&&act==='Idle'||bea&&hop)&&v<2&&l.id.endsWith('_right'))||
     (kit&&(act==='Idle'||talk)&&v>2&&l.id.endsWith('_left')))
    if(stack.some(over)){
     out.sequence=stack.filter(l=>!over(l))
-    const top=Math.max(out.sequence.indexOf(body),out.sequence.indexOf(byId.get(kit?'shoulder_left':'shoulder_right')))
+    const top=Math.max(shirtTop(out.sequence),out.sequence.indexOf(byId.get(kit?'shoulder_left':'shoulder_right')))
     out.sequence.splice(top+1,0,...stack.filter(over))
    }
   }else if(ace&&v===3){
    const near=l=>behind(l)&&l.id.endsWith(sign>0?'_left':'_right')
    out.sequence=stack.filter(l=>!near(l))
-   out.sequence.splice(out.sequence.indexOf(body)+1,0,...stack.filter(near))
+   out.sequence.splice(shirtTop(out.sequence)+1,0,...stack.filter(near))
   }else if(gait&&!f&&d>0){
    out.sequence=stack.filter(l=>!foreground(l))
-   out.sequence.splice(out.sequence.indexOf(body)+1,0,...stack.filter(foreground))
+   out.sequence.splice(shirtTop(out.sequence)+1,0,...stack.filter(foreground))
   }else if(gait&&!f)out.sequence=[...stack.filter(behind),...stack.filter(l=>!behind(l))]
  }
  return out
@@ -4102,7 +4186,7 @@ for(let id of ['straight','reverse'])$(id).onclick=()=>{let v=$('dest').value;if
 $('reset').onclick=()=>{
  const orig=templates[S.name]?.[S.view],act=action()
  if(!confirm(act==='Base'?'Restore the stock base and clear all overrides for this view?':'Reset this pose and view to the base rig?'))return
- baseEdit(()=>{if(act==='Base')character()[S.view]=copy(orig||[]);else clearPose(character()[S.view],act);choose()})
+ baseEdit(()=>{if(act==='Base'){const ls=character()[S.view]=copy(orig||[]);separateView(ls,S)}else clearPose(character()[S.view],act);choose()})
 }
 function uses(k){let names=[];for(let [n,v] of Object.entries(S.cast))if(Object.values(v).some(ls=>artworkKeys(ls).includes(k)))names.push(n);return names}
 // Stock crops already contain the exporter’s projection. Factor out
@@ -4145,9 +4229,11 @@ const byView=new Map(),slots=new Map()
 for(const views of Object.values(templates))for(const [view,ls] of Object.entries(views)){
  if(!byView.has(view))byView.set(view,new Set())
  for(const l of ls){
-  byView.get(view).add(l.k)
-  if(!slots.has(view+l.k))slots.set(view+l.k,new Set())
-  slots.get(view+l.k).add(l.id)
+  for(const {id,k} of stock[l.k]?.pieces?.[l.id]||[l]){
+   byView.get(view).add(k)
+   if(!slots.has(view+k))slots.set(view+k,new Set())
+   slots.get(view+k).add(id)
+  }
  }
 }
 function unusedImports(){
@@ -4348,6 +4434,20 @@ function updateOverrideControls(){
  $('scope').textContent=base?'Base Rig · inherited by all poses in this view':(changed?'Override':'Inherited')+' · '+$('expression').selectedOptions[0].text+' · '+S.view
  $('scope').style.color=base?'#96441e':'#176450'
 }
+let gearOnly=false
+function isAccessory(l){
+ return l.attachedArt||['hat','glasses','accessory','prop','flower','patch','strap'].includes(l.kind)||
+  ['headwear','hood','drawstrings','pocket','pony','watch_left','watch_right'].includes(l.id)||
+  (l.kind==='ear'&&S.name==='Mrs. Bloom · Ink'&&['Rear R','Rear L','back'].includes(S.view))
+}
+function filterGear(on){
+ gearOnly=on
+ const first=stack().reverse().find(isAccessory)
+ if(on&&first&&(!selected()||!isAccessory(selected()))){sel=first.id;adding=false}
+ refresh()
+}
+$('gearLayers').onclick=()=>filterGear(true)
+$('allLayers').onclick=()=>filterGear(false)
 function refresh(){stop();syncPoseMenus();syncTrace()
  if((creatorMotionSource(layers())||templates[designKey()]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
@@ -4355,7 +4455,14 @@ function refresh(){stop();syncPoseMenus();syncTrace()
  $('guideFace').hidden=!templates[designKey()]?.[S.view]?.some(l=>['eyes','mouth'].includes(l.kind));$('compareDesign').hidden=!castIndex[designKey()]?.castId;const choices=castChoices(S);if(!choices.includes(S.name)&&S.name==='Athlete Mouse · Ink')S.name='Basketball Mouse · Ink';opts($('cast'),choices.sort((a,b)=>Number(b.endsWith(' · Ink'))-Number(a.endsWith(' · Ink'))||a.localeCompare(b)));$('cast').value=S.name;$('vname').textContent=S.view==='side'?'Right profile':S.view.charAt(0).toUpperCase()+S.view.slice(1)
 $('views').replaceChildren(...dirs.map(viewButton));showPartActions()
 let a=selected();if(!a)adding=true
-$('layers').replaceChildren(...stack().reverse().map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=previewURL('',asset(l.k));b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
+const rows=stack().reverse(),gear=rows.filter(isAccessory)
+if(!gear.length||a&&!isAccessory(a))gearOnly=false
+$('gearLayers').disabled=!gear.length
+$('gearLayers').textContent='Accessories ('+gear.length+')'
+for(const [id,on] of [['allLayers',!gearOnly],['gearLayers',gearOnly]]){
+ $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
+}
+$('layers').replaceChildren(...(gearOnly?gear:rows).map(l=>{let row=document.createElement('div');row.className='row';dragLayer(row,l);let b=btn(l.id.replace(/^arm_/,'upper_arm_').replaceAll('_',' '),()=>{sel=l.id;adding=false;$('source').value='Matching';$('cat').value='All parts';$('search').value='';refresh();$('lib').scrollTop=0},'stretch '+(a===l?'on':'')),im=new Image();im.src=previewURL('',asset(l.k));b.prepend(im);b.title=asset(l.k).name;row.append(b,btn(l.hide?'Show':'Hide',()=>edit(()=>l.hide=!l.hide)));return row}))
 $('undo').disabled=!historyList.length;$('redo').disabled=!future.length
 for(let id of ['up','down','dup','flip','del','pivot'])$(id).disabled=!a
 $('up').disabled=!a||a===stack().at(-1);$('down').disabled=!a||a===stack()[0]
@@ -4443,8 +4550,8 @@ for(const [act,patch] of Object.entries(a.poses||{})){
  if(patch.scale<=0||patch.scaleX<=0||patch.scaleY<=0)throw Error()
 }}
 if(!validRig(ls))throw Error()}}
-if(one){splitSavedEyes({cast,custom});splitStockHeads({cast,custom,masters:S.masters});splitBirdLenses({cast,custom,masters:S.masters});splitHeadDetails({cast,custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
-else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked,castFitVersion:data.castFitVersion};upgradeParts(S);cache.clear();restorePart(S.name)})}
+if(one){splitSavedEyes({cast,custom});splitStockHeads({cast,custom,masters:S.masters});splitBirdLenses({cast,custom,masters:S.masters});splitHeadDetails({cast,custom,masters:S.masters});for(const ls of Object.values(data.views))separateView(ls,{custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
+else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked,castFitVersion:data.castFitVersion};upgradeParts(S);separateAccessories(S);cache.clear();restorePart(S.name)})}
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
 for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(layers().flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
@@ -4455,6 +4562,7 @@ function init(){
  upgradeParts(S)
  const kept=refreshLocalCast(S)
  fitCastPass(S)
+ separateAccessories(S)
  if(kept?.length)msg('Older rigs saved in Characters → Custom as “Previous rig”.')
  restorePart(S.name)
  let name=location.hash.slice(1)

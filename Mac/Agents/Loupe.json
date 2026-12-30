@@ -1,24 +1,19 @@
 {
-  "build": "2.18.656",
-  "date": "2026-12-29T20:16:21-05:00",
-  "finding": "Across 103 rigs and eight views, the 2,472 transitions had no remaining wrist or prop gaps. Mountain and Ghost kept their shoes connected through 5,696 sampled contacts.",
-  "next": "Check live Solo playback after packaging, then pause and seek Mountain and interrupt Coffee Cop and Basketball Mouse mid-gesture with an edited wrist.",
+  "build": "2.18.657",
+  "date": "2026-12-29T20:52:49-05:00",
+  "finding": "Against installed .657, all 196 untouched decks and 100 grips matched pixel for pixel. The four new prints read clearly bare, fitted and in flips. Saved decisions showed 192 likes and eight revised slots. Equip, reload and re-rating passed in memory.",
+  "next": "After packaging, open Accessories with the saved setup, check Revised and flip Ghost Notes in Playtest.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "FEEDBACK_LOG.md": "3736e4cc4b368d1ca16c1dd4196912ed4126ca446737faca816bcdad004f7445",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
-    "Laces/docs/CHARACTER_PARTS.md": "8020ad3eb40ae9e2dda1116b13b70d46b3f8db06c81375975a3507d46833077c",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
+    "FEEDBACK_LOG.md": "ef57708f72149eee75b90b24e34df604b45aebb8437b8b435d2303886e1c4393",
+    "Laces/SKATEBOARD.md": "2e8d3ebca01199cae4a2914d8e4420fae04cc8ed8d1ee553254bfe5f0333afd0"
   },
   "watch": {
     "Laces/Mac/runtime.js": "8b2930a30899891ee865cf4c36230949f9e57ce438f064ac989ff11cca21ab1c",
-    "Laces/Mac/editor.js": "ba4934c67a60dab4d4f8249b0b131de4542dfa0f7c1e4ea07b725f59fda6f985",
-    "Laces/Character Parts.html": "cfd4f5334e63551e90caccefa81fcf8af99ad2099e0e8eefb588228dcf586508",
-    "Laces/Mac/build.sh": "6099dacaf7aaaf438c8d949835578627133220d941546896f2ffa6f58eea470e"
+    "Laces/Mac/editor.js": "8c506ad1e9ebfdd7e9cea9a53c74003d33137479174d478f502dc841c2b2b113",
+    "Laces/Character Parts.html": "59f6dc6d629a9da51278b486674b1c54be9c095baa69359d08b62d7a6794e656",
+    "Laces/Mac/build.sh": "8519f1129a0ddb5538cb0f457e144d12b82c821d3fc2acc7d9cb6b5160294fc1"
   }
 }

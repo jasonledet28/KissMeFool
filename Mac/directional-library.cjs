@@ -3,7 +3,8 @@
 const fs=require('node:fs'),{execFileSync}=require('node:child_process')
 const court=require('./court-poses.cjs'),town=require('./town-poses.cjs')
 const roster=require('./cast-review.json')
-module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vectors,talkVectors,croppedVector}){
+module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys,vectors,talkVectors,croppedVector}){
+ const split=require('./accessory-layers.cjs'),kits=[]
  const previous={},pending=[],drawings=new Map(),ids=new Map()
  const folder=root+'/poses'
  fs.mkdirSync(folder)
@@ -104,9 +105,30 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
     if((b.x!==a.x||b.y!==a.y)&&['forearm','hand','prop','shoulder','arm'].includes(layer.kind))
      layer.talkPivot=[b.x-a.x,b.y-a.y]
     pending.push({layer,name:c.name+' '+key+' '+a.id,base:render(a),talk:render(b)})
+    queueKit(c.id,c.name,dir,key,layer,a,b)
     return layer
    })
   })
+ }
+ function queueKit(id,name,dir,key,layer,a,b,item){
+  const pieces=split(id,dir,a,b)
+  if(!pieces)return
+  const parts=pieces.map(({a:part,b:alt},i)=>{
+   const child={id:part.id,kind:i?'accessory':layer.kind,x:layer.x,y:layer.y}
+   pending.push({layer:child,name:name+' '+key+' '+child.id+' · separate',base:render(part),talk:render(alt),separate:true})
+   return child
+  })
+  kits.push({layer,parts,key,item})
+ }
+ // The older Graffiti Kid hoodie has a taller chest than the approved
+ // rig. Recover its authored placement, including both diagonal views.
+ for(const key of ['front','¾ R','¾ L']){
+  const layer=artist.views[key].find(l=>l.id==='body')
+  const svg=artist.vectors[layer.k]
+  const start='<g transform="translate(240 395) rotate(0) scale(1 1)">'
+  if(!svg.includes(start)||!svg.endsWith('</g></g></svg>'))throw Error('Unexpected hoodie transform')
+  const a={id:'body',x:0,y:0,art:svg.split(start)[1].slice(0,-14)}
+  queueKit('old_artist','Graffiti Kid',viewKeys.indexOf(key),key,layer,a,a,artist.art[layer.k])
  }
  // Keep the fitted blank/rest crop and its saved layer key. Only the
  // speaking alternate changes, centered on the existing mouth pivot.
@@ -115,15 +137,15 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
  const boxes=JSON.parse(execFileSync(root+'/crop',[folder,String(drawings.size)],{encoding:'utf8'}))
  const sources=[...drawings.keys()]
  const png=i=>'data:image/png;base64,'+fs.readFileSync(folder+'/'+i+'.png').toString('base64')
- for(const {layer,name,base,talk} of pending){
+ for(const {layer,name,base,talk,separate} of pending){
   const [x,y,w,h]=boxes[base]
   if(['eyes','mouth'].includes(layer.kind)){
    layer.x=(x+w/2)/2;layer.y=(y+h/2)/2
   }
-  const id=base+'-'+talk
+  const id=(separate?'piece-':'')+base+'-'+talk
   if(!ids.has(id)){
    const url=png(base),alt=base===talk?null:png(talk)
-   const key='pose-'+require('node:crypto').createHash('sha256').update(url+(alt||'')).digest('hex').slice(0,24)
+   const key=(separate?'piece-':'pose-')+require('node:crypto').createHash('sha256').update(url+(alt||'')).digest('hex').slice(0,24)
    const item={name:'Shared Ink · '+name,kind:layer.kind,url}
    if(sources[base].includes('<!--blank-rest-->'))item.talkOnly=true
    vectors[key]=croppedVector(sources[base].includes('<!--blank-rest-->')?kit.svg('','0 0 480 480',960,960):sources[base],boxes[base])
@@ -139,6 +161,25 @@ module.exports=function({root,stock,templates,fallback,index,kit,viewKeys,vector
   Object.assign(layer,{k:ids.get(id),px:(layer.x*2-x)/w,py:(layer.y*2-y)/h,w:w/2,h:h/2})
  }
  const active=new Set(Object.values(templates).flatMap(v=>Object.values(v).flat().map(l=>l.k)))
+ // Use the old crop as a common coordinate system. Derive the new
+ // pivots from the measured pixels, including asymmetrical accessories.
+ for(const {layer,parts,key,item} of kits){
+  const group=parts.map((p,i)=>{
+   const a=stock[p.k]
+   active.add(p.k)
+   a.partStyle??=i?p.id.replace(/_(left|right)$/,'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase()):
+    ({body:'Plain outfit',ear:'Ear',hat:'Plain hat'}[p.kind]||'Plain '+p.kind)
+   a.pieceView??=key
+   return {id:p.id,k:p.k,w:p.w,h:p.h,left:Math.round((layer.px*layer.w-p.px*p.w)*2)/2,
+    top:Math.round((layer.py*layer.h-p.py*p.h)*2)/2}
+  })
+  // Identical left and right ears may use the same stock key.
+  Object.assign(group[0],{fullW:layer.w,fullH:layer.h})
+  const groups=(item||stock[layer.k]).pieces??={}
+  if(groups[layer.id]&&JSON.stringify(groups[layer.id])!==JSON.stringify(group))
+   throw Error('Ambiguous parts for '+stock[layer.k].name)
+  groups[layer.id]=group
+ }
  for(const key in stock)if(!active.has(key)){fallback[key]=stock[key];delete stock[key]}
  return previous
 }
