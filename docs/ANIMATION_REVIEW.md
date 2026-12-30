@@ -592,3 +592,21 @@ F899–901. Compare the 2.18.662 standalone rigs in both directions through Stan
 Compared the two birds at matched height with Mountain and Ghost. Neither bird uses clothes, hands or a carried prop. Verified 84 edited views per bird and a second load on copies of the saved project. Across 2,560 scripted samples, only the six turning directions for these birds differed. A continuous street encounter and exports remain untested.
 
 On disposable Rig Review records the first nonblank input selected Revise and pinned the paused frame. Erasing the draft restored the previous vote. Later explicit votes survived further typing. Checked paste, reload, direction and rig switches, and preservation of previously submitted notes. Typing alone never started a submission.
+
+## 2.18.667 · Nine birds across seven actions
+
+F902 covers Rig Round 6894D270, including its four notes without votes. Compare the saved 2.18.665 rigs and the 2.18.666 Stand drawings. Keep each correction in the marked direction through Stand, Idle, Walk, Run, Hop, Wave and Talk. The earlier Owl check covered profile placement but missed the tip angle and the depth of the diagonal ears.
+
+| Cast reference | Checks 1–3, identity and ink | Checks 4–7, face, wings and accessories | Checks 8–12, motion and playback |
+| --- | --- | --- | --- |
+| b9 Tall Antenna | Pass. Kept the thin neck and antennae. | Pass. One wing on each side in both rear diagonals. | Pass in 14 combinations. Both wings stay attached. |
+| b11 Owl | Pass. Kept both tufts and the glasses separate. | Fixed. Rear ear sits behind the body on four diagonals. The near tip points up in profile. | Pass in 42 combinations. Both profiles keep the centered tuft. |
+| b12 Flamingo | Pass. Retained the long legs and bill. | Fixed both rear wings, including the unvoted left note. | Pass in 14 combinations. The feet keep their original contact. |
+| b13 Broccoli Top | Pass. Kept the tuft independent. | Pass. Wings frame the rear silhouette. | Pass in 14 combinations. The tuft keeps its motion. |
+| b14 Dot Triangle | Pass. Kept the narrow shoulder and dots. | Fixed both unvoted rear diagonals. Reduced the far wing reach to fit. | Pass in 14 combinations. The far wing stays connected. |
+| b15 Flower Wing | Pass. Both wing flowers remain intact. | Fixed both rear diagonals, including the unvoted right note. | Pass in 14 combinations. The body partly covers the far flower. |
+| b16 Bowtie Bird | Pass. Split the profile bow from the original ink. | Fixed both rear diagonals, moved the front diagonal wings out and moved the profile knot toward the bill. | Pass in 42 combinations. The knot stays on the chest. |
+| b17 Fan Crest | Pass. Kept the full fan. | Pass. Both rear wings read on opposite sides. | Pass in 14 combinations. The crest keeps its motion. |
+| b18 Scarf Bird | Pass. Separated the original scarf from the head. | Fixed the rear wings. Reduced the scarf to 72% in all eight views. | Pass in 56 combinations. A raised wing can cover the loose end. The band stays visible. |
+
+Compared 15,624 samples between Parts and Rig Review. All 6,944 samples in the marked directions showed the corrections. The other 8,680 matched the previous rigs. Tested private edits, repeat loads, speech and action transitions on copies. Each bird retains its original leg cycle. Human hands, shoes and carried props are N/A. Separate scripted flight checks covered both wing extremes and reflection. Continuous street encounters and exported strips remain untested.

@@ -5,6 +5,9 @@ const marks=/<(?:path|ellipse|circle|rect|polygon|line)\b[^>]*\/>|<text\b[^>]*>[
 const range=(from,end)=>Array.from({length:end-from},(_,i)=>from+i)
 function pieces(id,dir,layer,m){
  const v=Math.min(dir,8-dir),front=v<2,rear=v>2
+ // Bird ink records fill and stroke separately, after the underlying contour.
+ if(id==='b16'&&layer==='body')return {bow_tie:range(m.length-4,m.length)}
+ if(id==='b18'&&layer==='head')return {scarf:range(m.length-2,m.length)}
  const team=['hoops','pip','nico','ace'].includes(id)
  if(layer.startsWith('ear_')&&['mail','curator','bloom'].includes(id)&&m.length>1)
   return {['earring_'+layer.slice(4)]:[m.length-1]}

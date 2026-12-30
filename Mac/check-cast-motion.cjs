@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,fitCastPass642,fitCastPass655,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,fitCastPass642,fitCastPass655,fitCastPass664,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -168,7 +168,7 @@ for(const key of ['¾ R','¾ L']){
   by(old.cast[chick][key],'tail').x+=[0,17,11,15,0,-15,-11,-17][i]
  }
  const updated=structuredClone(old)
- assert.equal(fitCastPass(updated),12)
+ assert.equal(fitCastPass(updated),18)
  assert.equal(fitCastPass(updated),0)
  for(const part of [chick,owl]){
   assert.deepEqual(updated.cast[part],S.cast[part])
@@ -192,9 +192,81 @@ for(const key of ['¾ R','¾ L']){
  by(old.cast[chick].side,'tail').x++
  by(old.cast[owl].Left,'ear_right').poses={Wave:{x:205}}
  const edits=structuredClone(old.cast)
- assert.equal(fitCastPass(old),10)
+ assert.equal(fitCastPass(old),15)
  assert.deepEqual(old.cast[chick].side,edits[chick].side)
  assert.deepEqual(old.cast[owl].Left,edits[owl].Left)
+}
+// F902. The 32 reviewed headings have the same art and depth throughout
+// all seven actions. The animated wing angles must still be independent.
+let reviewed=0
+for(const label of ['Tall Antenna','Owl','Flamingo','Broccoli Top','Dot Triangle','Flower Wing','Bowtie Bird','Fan Crest','Scarf Bird']){
+ const part=label+' · Ink'
+ const baseline={cast:{[part]:structuredClone(templates[part])},custom:{}}
+ api.fitCastPass664(baseline)
+ for(const [dir,key] of rigViewKeys.entries()){
+  const v=Math.min(dir,8-dir),side=dir>4?-1:1,raw=S.cast[part][key]
+  const prior=baseline.cast[part][key]
+  const target=v===3||label==='Scarf Bird'||(['Owl','Bowtie Bird'].includes(label)&&[1,2].includes(v))
+  if(target){
+   reviewed++
+   assert.notDeepEqual(raw,prior,part+' '+key)
+   assert(raw.every(l=>!l.poseOnly&&!l.poses?.Rest&&!l.order?.Rest))
+   for(const l of prior)assert.deepEqual(raw.find(p=>p.id===l.id).poses,l.poses)
+  }else assert.deepEqual(raw,prior,part+' '+key)
+  const stand=api.drawOrder(poseLayers(raw,'Rest'),'Rest'),by=id=>stand.find(l=>l.id===id)
+  const body=by('body'),behind=l=>stand.indexOf(l)<stand.indexOf(body)
+  if(v===3){
+   assert(behind(by('wing_left'))&&!behind(by('wing_right')))
+   assert((by('wing_left').x-body.x)*side<0&&(by('wing_right').x-body.x)*side>0)
+  }
+  if(label==='Owl'){
+   if(v===1||v===3)assert(behind(by(v===1?'ear_right':'ear_left')))
+   if(v===2)assert(by('ear_right').r*side<0)
+  }
+  if(label==='Bowtie Bird'&&v===1)assert.equal(by('wing_left').x,prior.find(l=>l.id==='wing_left').x-side*14)
+  if(label==='Bowtie Bird'&&v===2)assert((by('bow_tie').x-body.x)*side>35)
+  if(label==='Scarf Bird')assert(by('scarf').scale<1&&by('scarf').parent==='head')
+  const sample=act=>{
+   const ls=poseLayers(raw,act)
+   return {ls,act,dir,mats:api.frame(ls,{part,dir,act},act==='Rest'?null:.25,S)}
+  }
+  const rest=sample('Rest')
+  for(const act of ['Idle','Walk','Run','Hop','Wave','Talk']){
+   const moving=sample(act)
+   const placement=ls=>ls.map(l=>[l.id,l.k,l.parent,l.x,l.y,l.scale,l.kind==='ear'?l.r:null])
+   assert.deepEqual(placement(api.drawOrder(moving.ls,act)),placement(stand),[part,key,act].join(' '))
+   for(const [from,to] of [[rest,moving],[moving,rest]])for(const t of [0,.25,.5,.75,1]){
+    const {ls,mats}=api.joinActions(from,to,t,S)
+    for(const l of ls){
+     const m=mats.get(l)
+     assert(m&&Number.isFinite(m.a+m.b+m.c+m.d+m.e+m.f)&&Math.abs(m.a*m.d-m.b*m.c)>1e-6,[part,key,act,l.id,t].join(' '))
+    }
+   }
+  }
+ }
+}
+assert.equal(reviewed,32)
+// An existing Stand-only adjustment in 666 must be promoted once. Leave
+// another profile with a custom Wave and a private scarf drawing alone.
+{
+ const part='Owl · Ink',scarf='Scarf Bird · Ink'
+ const old={cast:{[part]:structuredClone(templates[part]),[scarf]:structuredClone(templates[scarf])},custom:{}}
+ api.fitCastPass664(old)
+ for(const key of ['side','Left']){
+  const ls=old.cast[part][key],pose=poseLayers(ls,'Rest')
+  pose.find(l=>l.id==='ear_right').r=key==='side'?-26:26
+  api.writePose(ls,'Rest',pose)
+ }
+ old.castFitVersion=666
+ old.cast[part].Left.find(l=>l.id==='ear_right').poses.Wave={r:7}
+ const layer=S.cast[scarf].front.find(l=>l.id==='scarf')
+ old.custom[layer.k]={url:'private'}
+ const saved=structuredClone(old.cast)
+ assert.equal(fitCastPass(old),1)
+ assert.deepEqual(old.cast[part].side,S.cast[part].side)
+ assert.deepEqual(old.cast[part].Left,saved[part].Left)
+ assert.deepEqual(old.cast[scarf],saved[scarf])
+ assert.equal(fitCastPass(old),0)
 }
 const snapshot=JSON.stringify(S.cast)
 assert.equal(fitCastPass(S),0)

@@ -51,7 +51,7 @@ const {rigAsset:resolveArt,stock,templates,retiredParts,originalParts,castIndex,
 const used=new Set(Object.values(templates).flatMap(views=>Object.values(views).flat().map(l=>l.k)))
 // Retained assembled keys are still the source of older saved projects.
 for(const item of [...used].map(k=>stock[k]).concat(Object.values(retiredParts)))
- for(const pieces of Object.values(item.pieces||{}))
+ for(const pieces of [...Object.values(item.pieces||{}),...Object.values(item.neckwearKit?.pieces||{})])
   for(const part of pieces)used.add(part.k)
 assert.deepEqual(used,new Set(Object.keys(stock).filter(k=>!stock[k].eyeStyle||used.has(k))))
 for(const k of used)assert(!stock[k].retired&&!retiredParts[k])

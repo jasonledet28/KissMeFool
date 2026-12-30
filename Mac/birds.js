@@ -201,15 +201,22 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   hy+=(a.knotY-dy-hy)*peck
  }
  if(a.tip&&profile)a.tip.set((hx+dx)/100,-(hy+dy)/100,0)
- // Parts fits Owl's separate drawings after import. Scripted birds draw
- // directly, so apply the same view offsets here only for that path.
- const owl=k===11&&!a.layer,owlRear=owl&&v===3
+ // Parts fits each heading after import. Match its placements for
+ // scripted motion without baking them into the source layers twice.
+ const owl=k===11&&!a.layer
+ const rearPair=!a.layer&&v===3&&(k===9||k>=11&&k<=18)
  const wing=s=>{
   const near=straight||s<0
   const flap=s<0?a.wingL:a.wingR
   const spread=straight?1:.72
-  const x=owlRear?(s<0?-40:44)/1.85:straight?s*rx*.78:near?rx*(profile?.14:-.18):rx*.57
-  const y=cy-(separate?5:owlRear&&s<0?22/1.85:0)
+  let x=straight?s*rx*.78:near?rx*(profile?.14:-.18):rx*.57
+  let y=cy-(separate?5:0)
+  if(rearPair){
+   // Dot Triangle narrows at the shoulder, so keep its far wing close.
+   const width=long?104:k===16?112:119
+   x=(owl?(s<0?-40:44):width*(s>0?.33:k===14?-.19:-.30))/1.85
+   if(s<0)y-=(separate?12:22)/1.85
+  }else if(!a.layer&&k===16&&v===1&&s<0)x-=14/1.85
   const sign=straight?s:near?-1:1
   layer(s<0?'wing_left':'wing_right','wing',x,y)
   at(x,y,0,sign,1,()=>at(0,0,-flap*1.89,1,1,()=>{
@@ -241,7 +248,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   at(fx,-4-lift,0,1,1,()=>path(back?'M-5 2Q0 -7 6 2Z':'M-5 2Q-4 -6 2 -3L'+(6+reach*4)+' 2Z',gold,2.5))
  }
  if(!back)tail()
- if(!straight)wing(owlRear?-1:1)
+ if(!straight)wing(rearPair?-1:1)
  const face=(x,y,r)=>{
   const big=k===7
   if(back)return
@@ -308,13 +315,25 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    if(k===9)for(const s of [-1,1]){path('M'+s*4+' -10l'+s*6+' -15',null,2.4);oval(s*10,-25,3,3,ink,0)}
    if(k===13)at(0,-13+(a.tuft?.y||0)*.5,(a.tuft?.r||0)*Math.PI/180,1,1,()=>path('M-17 6Q-30 1 -22 -9Q-24 -20 -12 -18Q-5 -30 4 -21Q14 -26 18 -15Q32 -11 24 1Q23 8 15 5Q11 0 5 5Q0 1 -7 6Q-12 0 -17 6Z','#94ab73'))
    if(k===17)for(let i=-2;i<=2;i++)at(i*4,-8,i*.42,1,1,()=>path('M-3 0Q-9 -30 0 -30Q9 -30 3 0',tint,2.6))
-   if(k===18)path('M-17 13Q0 20 17 13L18 19Q7 24 -8 21L-12 34L-20 30L-14 20Z','#da7954')
+   if(k===18){
+    const scarf=()=>path('M-17 13Q0 20 17 13L18 19Q7 24 -8 21L-12 34L-20 30L-14 20Z','#da7954')
+    if(a.layer)scarf()
+    else at(-1,23.5-(back?10:3)/1.85,0,.72,.72,()=>{
+     c.translate(1,-23.5)
+     scarf()
+    })
+   }
   })
   face(hx,hy,headR)
   if(a.tilt)c.restore()
  }
  if(back)head()
- const owlEar=(s,x,y)=>at(x,y,(s<0?a.earL:a.earR)?.r*Math.PI/180||0,s,1,()=>path('M-9 -3L8 -16L9 7',tint))
+ const farEar=owl?(v===1?1:v===3?-1:0):0
+ const owlEar=(s,x,y)=>{
+  const tilt=((s<0?a.earL:a.earR)?.r||0)-(owl&&profile&&s===1?26:0)
+  at(x,y,tilt*Math.PI/180,s,1,()=>path('M-9 -3L8 -16L9 7',tint))
+ }
+ if(farEar)at(0,cy,0,rx/30,ry/36,()=>owlEar(farEar,farEar*17,-27))
  if(owl&&profile)at(-13/1.85,cy,0,rx/30,ry/36,()=>owlEar(-1,0,-27))
  layer('body','body',0,cy,'')
  at(0,cy,0,rx/30,ry/36,()=>{
@@ -328,15 +347,16 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   if(k===5||k===14)for(const [x,y] of [[-9,7],[9,10],[0,24],[-15,22],[15,21]])oval(x,y,2.7,3,tint,2)
   if(owl&&profile)owlEar(1,0,-27-6/1.85*36/ry)
   else if(k===11)for(const s of [-1,1]){
+   if(s===farEar)continue
    if(a.splitFace)layer(s<0?'ear_left':'ear_right','ear',s*17*rx/30,cy-27*ry/36)
    owlEar(s,s*17,-27)
   }
-  if(k===16&&!back)at(reach*16,6,0,1,1,()=>{path('M0 0L-12 -6V7L0 1L12 7V-6Z','#da7954',2.6);oval(0,0,3,3,gold,2)})
+  if(k===16&&!back)at(reach*16+(!a.layer&&profile?12/1.85*30/rx:0),6,0,1,1,()=>{path('M0 0L-12 -6V7L0 1L12 7V-6Z','#da7954',2.6);oval(0,0,3,3,gold,2)})
  })
  if(back)tail()
  else if(separate)head()
  else face(hx,hy-(k===14?0:6),rx*(k===14?.57:1))
  if(profile&&a.grip)knifeWing(rx,cy,wingFill)
  else if(straight){wing(-1);wing(1)}
- else wing(owlRear?1:-1)
+ else wing(rearPair?1:-1)
 }

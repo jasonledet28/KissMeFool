@@ -48,6 +48,14 @@ module.exports=function({artist,root,stock,templates,fallback,index,kit,viewKeys
     const pose=require('./bird-layers.cjs')(index[name].bird,dir,true)
     const i=views[key].findIndex(l=>l.id==='eyes')
     const speech=require('./bird-layers.cjs')(index[name].bird,dir,true,true)
+    // Register these strokes separately for the matching base headings.
+    // Retain the combined drawings for saved rigs with private edits.
+    if(c.id==='b18'||(c.id==='b16'&&(dir===2||dir===6))){
+     const layer=views[key].find(l=>l.id===(c.id==='b18'?'head':'body'))
+     const part=pose.parts.find(p=>p.id===layer.id)
+     const a={...part,art:kit.G(part.art,0,0,0,pose.side,1)}
+     queueKit(c.id,c.name,dir,key,layer,a,a,stock[layer.k].neckwearKit??={})
+    }
     const paint=p=>render({...p,art:kit.G(p.art,0,0,0,pose.side,1)})
     for(const layer of views[key].filter(l=>l.kind==='wing')){
      const neutral=pose.parts.find(p=>p.id===layer.id),raised=speech.parts.find(p=>p.id===layer.id)
