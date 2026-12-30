@@ -31,6 +31,13 @@
 .mi-heading h2 span{font:600 13px system-ui;color:#65695e;vertical-align:middle;letter-spacing:0;margin-left:2px}
 .mi-task{border:1px solid var(--edge);border-radius:13px;background:var(--white);padding:15px 17px 11px;margin:0 0 12px}
 .mi-task-top{gap:10px}
+.mi-controls,.mi-order{display:flex;flex:none;align-items:center}
+.mi-controls{gap:7px}
+.mi-order{border-radius:9px;border:1px solid var(--edge);background:#faf9f3}
+.mi-order button{padding:0;width:32px;height:32px;color:var(--green);border:none;background:transparent;border-radius:8px}
+.mi-order button+button{border-left:1px solid var(--edge);border-radius:0 8px 8px 0}
+.mi-order button:enabled:hover{background:#d7ebdd}
+.mi-order button:disabled{opacity:.28;background:none}
 .mi-number{display:grid;place-items:center;color:#184d3b;background:#d7ebdd;border-radius:50%;font-size:13px;font-weight:700;flex:0 0 29px;height:29px}
 .mi-task-top textarea{font-size:16px;font-weight:650;flex:1}
 .mi-reward{margin:0;gap:5px;color:#60553b;font-size:12px}
@@ -59,7 +66,7 @@
 #miRetry button{margin-left:10px}
 @media(max-width:1070px){
  .mi-task-top{display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:7px}
- .mi-task-top .mi-remove{grid-row:1;grid-column:3}
+ .mi-task-top .mi-controls{grid-row:1;grid-column:3}
  .mi-reward{grid-column:2/-1;margin:0 0 5px 7px}
  .mi-reward input{flex:1;min-width:0}
  .mi-steps{margin-left:38px}

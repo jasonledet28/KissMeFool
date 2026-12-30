@@ -33,6 +33,7 @@ const missionIdeas=(()=>{
  const title=t=>t.name.trim()||'Untitled theme'
  const count=(n,word)=>n+' '+word+(n===1?'':'s')
  const icons={
+  up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',
   plus:'M12 5v14M5 12h14',check:'M4 12l5 5L20 6',close:'M6 6l12 12M6 18L18 6',
   bin:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   edit:'M5 15L16 4q1-1 2 0l2 2q1 1 0 2L9 19l-5 1Z M14 6l4 4',
@@ -49,19 +50,23 @@ const missionIdeas=(()=>{
   if(!rows&&complete)return ''
   return `<div class="mi-group"><div class="kicker">${complete?'Completed':'Active'}</div>${rows||'<p>No active themes</p>'}</div>`
  }
- function task(a,i){
+ function controls(type,label,index,length){
+  const move=dir=>`<button data-mi="${type}-${dir}" title="Move ${type} ${dir}" aria-label="Move ${label} ${dir}"${index===(dir==='up'?0:length-1)?' disabled':''}>${icon(dir)}</button>`
+  return `<div class="mi-controls">${length>1?`<div class="mi-order">${move('up')}${move('down')}</div>`:''}${remove(type,label)}</div>`
+ }
+ function task(a,i,tasks){
   const n=i+1
   return `<article class="mi-task" data-task="${i}" aria-label="Task ${n}">
    <div class="mi-task-top">
     <span class="mi-number">${n}</span>
     <textarea rows="1" data-idea="task" placeholder="What needs doing?" aria-label="Task ${n} name">${esc(a.title)}</textarea>
     <label class="mi-reward">${icon('star')}Reward<input data-idea="reward" aria-label="Task ${n} reward" placeholder="Add reward" value="${esc(a.reward)}"></label>
-    ${remove('task','task '+n)}
+    ${controls('task','task '+n,i,tasks.length)}
    </div>
    <div class="mi-steps">
     ${a.steps.map((s,j)=>`<div class="mi-step" data-step="${j}">
      <span>${j+1}.</span><textarea rows="1" data-idea="step" placeholder="Describe this step" aria-label="Task ${n}, step ${j+1}">${esc(s)}</textarea>
-     ${remove('step','step '+(j+1)+' of task '+n)}
+     ${controls('step','step '+(j+1)+' of task '+n,j,a.steps.length)}
     </div>`).join('')}
     <button data-mi="add-step" class="mi-add-step">${icon('plus')}Add step</button>
    </div>
@@ -142,6 +147,17 @@ const missionIdeas=(()=>{
    case 'add-task':{
     const index=t.tasks.push({title:'',reward:'',steps:[]})-1
     focus=`[data-task="${index}"] [data-idea=task]`
+    break
+   }
+   case 'task-up':case 'task-down':case 'step-up':case 'step-down':{
+    const step=op.startsWith('step-'),list=step?a.steps:t.tasks
+    const from=step?j:i,to=from+(op.endsWith('-up')?-1:1)
+    if(!Number.isInteger(from)||from<0||from>=list.length||to<0||to>=list.length)return
+    // Swap the complete task so rewards and steps follow the title.
+    ;[list[from],list[to]]=[list[to],list[from]]
+    const row=step?`[data-task="${i}"] [data-step="${to}"]`:`[data-task="${to}"]`
+    const next=to===0||to===list.length-1?(step?'step':'task')+(to===0?'-down':'-up'):op
+    focus=`${row} [data-mi="${next}"]`
     break
    }
    case 'remove-task':
