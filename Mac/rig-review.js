@@ -21,7 +21,7 @@ const rigReview=(()=>{
  // Keep preview adjustments independent of Animate and the saved Parts rig.
  // 2.18.612 only stored Broccoli's Run at ¾ L.
  const revision='Graffiti Kid · Cast revision'
- const previews=Object.create(null)
+ let previews=Object.create(null),undoApply=null
  for(const [clip,values] of Object.entries(pref.previews??{'r27|Run|¾ L':pref.runPreview})){
   // Adopt only confirmed values. Later experiments remain local and can
   // still be reset, even if the artist subsequently edits the same clip.
@@ -66,7 +66,12 @@ const rigReview=(()=>{
  }
  const by=name=>get('rr'+name)
  const pressed=(button,on)=>button.setAttribute('aria-pressed',String(on))
- const persistPrefs=()=>{try{localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews,reviewedMotion:true}))}catch{}}
+ function persistPrefs(next=previews){
+  try{
+   localStorage.setItem(prefKey,JSON.stringify({id:row.id,dir,act,group,layout,speed,useRevision,previews:next,reviewedMotion:true}))
+   return true
+  }catch{return false}
+ }
  const title=value=>[value.name,label(value.pose),directions[viewKeys.indexOf(value.view)],value.frame?'Frame '+value.frame:''].filter(Boolean).join(' · ')
  const chip=(name,i)=>`<button data-index="${i}">${esc(name)}</button>`
  function markup(){
@@ -103,7 +108,13 @@ const rigReview=(()=>{
       <label for="rrTune${key}">${name}</label>
       <span><input type="number" aria-label="${name} percent" id="rrValue${key}" min="${min}" max="${max}">%</span>
       <input type="range" aria-label="${name}" id="rrTune${key}" min="${min}" max="${max}"></div>`).join('')}
-     <button id="rrResetTune" title="Restore Animate settings for this pose and view">Reset preview</button>
+     <div class="rr-tune-actions">
+      <div class="rr-apply">
+       <button id="rrApplyTune" class="primary">Apply to all poses</button>
+       <div id="rrApplied" hidden><span role="status" id="rrAppliedLabel"></span><button id="rrUndoTune">Undo</button></div>
+      </div>
+      <button id="rrResetTune" title="Restore Animate settings for this view only">Reset preview</button>
+     </div>
     </div>
     <div id="rrViews" role="group" aria-label="Direction"></div>
    </div>
@@ -273,26 +284,61 @@ const rigReview=(()=>{
  function updateTuning(){
   by('Tune').hidden=act==='Rest'
   if(act==='Rest')return
-  by('Tune').setAttribute('aria-label',row.name+' · '+act+' · '+directions[dir]+' preview')
+  const scope=currentPart()+' · '+act
+  by('Tune').setAttribute('aria-label',scope+' · '+directions[dir]+' preview')
+  by('ApplyTune').title='Copy Speed, Bounce and Tilt to all 8 views of '+scope
+  by('UndoTune').title='Restore the previous previews for '+scope
+  const applied=undoApply?.has(keyFor())??false
+  by('ApplyTune').hidden=applied
+  by('Applied').hidden=!applied
+  by('AppliedLabel').textContent=applied?'✓ 8 views':''
   for(const [key] of tuning){
    by('Tune'+key).value=solo.c[key]
    by('Tune'+key).setAttribute('aria-valuetext',solo.c[key]+'%')
    by('Value'+key).value=solo.c[key]
   }
  }
- function tune(){
+ function repaintTuning(allViews){
   // Keep the same stride phase, including when paused on a pinned frame.
-  const {c}=configFor(act,dir)
-  for(const tile of tiles)if(tile.c.act===act&&tile.c.dir===dir){
-   Object.assign(tile.c,c)
+  for(const tile of tiles)if(tile.c.act===act&&(allViews||tile.c.dir===dir)){
+   Object.assign(tile.c,configFor(act,tile.c.dir).c)
    tile.last=undefined
   }
-  updateTuning();paint(0);persistPrefs()
+  updateTuning();paint(0)
+ }
+ function tune(){
+  if(undoApply?.has(keyFor()))undoApply=null
+  repaintTuning(false)
+  if(!persistPrefs())note('Could not save this preview on this device.')
+ }
+ function applyTuning(undo,keyboard){
+  if(!ready||act==='Rest'||undo!==(undoApply?.has(keyFor())??false))return
+  // Copy resolved values, including inherited settings and zeroes. Each
+  // direction stays independently editable after this one-time copy.
+  const values=Object.fromEntries(tuning.map(([key])=>[key,solo.c[key]]))
+  const next={...previews}
+  const previous=undo?undoApply:new Map(viewKeys.map((_,i)=>{
+   const key=keyFor(row,act,i)
+   return [key,previews[key]]
+  }))
+  for(const [key,prior] of previous){
+   if(!undo)next[key]={...values}
+   else if(prior)next[key]=prior
+   else delete next[key]
+  }
+  if(!persistPrefs(next)){
+   note('Could not save all 8 previews. No views changed.')
+   return
+  }
+  previews=next
+  undoApply=undo?null:previous
+  repaintTuning(true)
+  if(keyboard)by(undo?'ApplyTune':'UndoTune').focus({preventScroll:true})
  }
  function transport(){
   updateTuning()
   for(const [key] of tuning)by('Tune'+key).disabled=by('Value'+key).disabled=!ready
-  by('ResetTune').disabled=!ready
+  for(const id of ['ApplyTune','UndoTune','ResetTune'])by(id).disabled=!ready||act==='Rest'
   const fixed=act==='Rest',still=fixed&&layout!=='All poses'
   by('Play').textContent=still?'Stand':playing?'Ⅱ  Pause':'▶  Play'
   for(const id of ['Play','Speed'])by(id).disabled=!ready||still
@@ -758,7 +804,8 @@ const rigReview=(()=>{
  }
  function keyboard(e){
   if(!active||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||by('Dialog').open||
-    root.activeElement?.matches('input,textarea,select'))return
+    root.activeElement?.matches('input,textarea,select')||
+    (e.code==='Space'&&root.activeElement?.matches('.rr-tune-actions button')))return
   const op={ArrowLeft:'Prev',ArrowRight:'Next',Comma:'Back',Period:'Forward',Space:'Play'}[e.code]
   if(op){e.preventDefault();by(op).click()}
  }
@@ -805,6 +852,8 @@ const rigReview=(()=>{
    }
    number.onchange=()=>number.value===''?updateTuning():apply(+number.value)
   }
+  by('ApplyTune').onclick=e=>applyTuning(false,e.detail===0)
+  by('UndoTune').onclick=e=>applyTuning(true,e.detail===0)
   by('ResetTune').onclick=()=>{
    delete previews[keyFor()]
    tune()

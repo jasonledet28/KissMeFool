@@ -101,6 +101,8 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
    respond(()=>reply(response))
  }
  const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:!waitingForParts,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100,bounce:100,tilt:100}),requestAnimationFrame:f=>{animate=f;return 1},cancelAnimationFrame(){animate=null},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
+ const notices=[]
+ ctx.note=message=>notices.push(message)
  api=Function(...Object.keys(ctx),source+`;return {...rigReview,receiveParts(next){
   library=next;receivedRigLibrary=true;rigReview.refresh()
  }}`)(...Object.values(ctx))
@@ -108,7 +110,7 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
  const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
  const press=(k,i)=>i===undefined?el(k).click():el(k).children[i].click()
  const paste=()=>events.paste({clipboardData:{files:[{type:'image/png'}]},preventDefault(){}})
- return {painted,tick:t=>animate(t),api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
+ return {painted,notices,tick:t=>animate(t),api,el,change,press,paste,sent,get disk(){return disk},prefs,images,rounds,reviews,wait,
    hold:b=>delayed=b,deliver:()=>held.splice(0).forEach(f=>f()),setSave:b=>saved=b,
    finish:ok=>{rounds.at(-1).status=ok?'finished':'failed';reply()},
    reload:()=>app({disk,prefs,rounds,images,rigTuning}),open:async()=>{api.open();await pause()}}
@@ -579,4 +581,64 @@ async function previewSettings(){
  console.log('pass: per-clip sliders, prior Broccoli settings, preview speeds, pinned frames, all layouts, revision isolation, Ghost Float and reset')
 }
 
-check().then(pins).then(versioncheck).then(reviewFilter).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).catch(err=>{console.error(err);process.exitCode=1})
+async function applyToAllPoses(){
+ const key='scribble.rig-review.v1',scope='artist-revision|Walk|'
+ const before={
+  [scope+'front']:{speed:33},[scope+'side']:{speed:121,bounce:0},
+  'artist|Walk|side':{speed:42},'artist-revision|Run|back':{tilt:73},'r27|Walk|front':{speed:94}
+ }
+ const library={cast:{'Graffiti Kid · Cast revision':{}}}
+ const rigTuning=(part,act,dir)=>part==='Graffiti Kid · Cast revision'&&act==='Walk'&&dir===2?{tilt:145}:undefined
+ const settings={id:'artist',act:'Walk',dir:2,speed:.5,reviewedMotion:true,previews:before}
+ const expected={...before}
+ for(const view of viewKeys)expected[scope+view]={speed:121,bounce:0,tilt:145}
+ for(const layout of ['Solo','All views','All poses','Compare']){
+  const prefs={[key]:JSON.stringify({...settings,layout})}
+  const saved=()=>JSON.parse(prefs[key])
+  const r=app({prefs,library,rigTuning}),{press,change,el}=r
+  await r.open()
+  change('Scrub',6)
+  const frame=el('Frame').textContent
+  r.painted.length=0
+  press('ApplyTune')
+  assert.deepEqual(saved().previews,expected)
+  assert.equal(saved().speed,.5)
+  assert.equal(el('Frame').textContent,frame)
+  assert.equal(el('Applied').hidden,false)
+  assert.equal(new Set(r.painted.map(({c})=>c.dir)).size,8)
+  for(const {c,t} of r.painted){
+   assert.equal(c.act,'Walk')
+   assert.deepEqual([c.speed,c.bounce,c.tilt,t],[121,0,145,.5])
+  }
+  press(layout==='All views'?'Stage':'Views',0);await pause()
+  press('UndoTune')
+  assert.deepEqual(saved().previews,before)
+  assert.equal(+el('Tunespeed').value,33)
+  assert.equal(el('Applied').hidden,true)
+  press(layout==='All views'?'Stage':'Views',2);await pause()
+  press('ApplyTune')
+  const reopened=app({prefs,library,rigTuning})
+  await reopened.open()
+  assert.deepEqual(saved().previews,expected)
+  reopened.change('Tunebounce',87)
+  assert.equal(saved().previews[scope+'front'].bounce,0)
+  reopened.press('ResetTune')
+  assert.equal(saved().previews[scope+'side'],undefined)
+  assert.equal(saved().previews[scope+'back'].bounce,0)
+  assert.deepEqual(r.disk,initial())
+  assert(!r.sent.some(m=>m.reviews||m.castRound==='submit'))
+ }
+ const prefs={[key]:JSON.stringify(settings)}
+ const r=app({prefs,library,rigTuning})
+ await r.open()
+ const snapshot=prefs[key]
+ Object.defineProperty(prefs,key,{get:()=>snapshot,set(){throw Error('Storage full')}})
+ r.press('ApplyTune')
+ assert.equal(r.el('Applied').hidden,true)
+ assert.match(r.notices.at(-1),/Could not save/)
+ r.press('Views',0);await pause()
+ assert.equal(+r.el('Tunespeed').value,33)
+ console.log('pass: apply and undo all eight directions, partial settings, rig isolation, redraw, reopen, per-view reset and save failure')
+}
+
+check().then(pins).then(versioncheck).then(reviewFilter).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).catch(err=>{console.error(err);process.exitCode=1})
