@@ -331,9 +331,9 @@ for(const [width,height] of [[568,320],[1024,768],[390,844],[320,568],[1920,1080
  const desktop=width===1920
  world.navigator={maxTouchPoints:desktop?0:5}
  const {screen,claw,controls:{stick,pad,buttons}}=m.userData
- assert.equal(!!stick,!!claw,m.name+' joystick')
- assert.equal(!!pad,screen?.kind==='cabinet',m.name+' directional pad')
- assert.equal(buttons.length,pad&&screen.index!==2?0:1,m.name+' action count')
+ assert.equal(!!stick,!!claw||screen?.kind==='cabinet',m.name+' joystick')
+ assert(!pad&&!m.getObjectByName('D-pad'),m.name+' still has a directional pad')
+ assert.equal(buttons.length,screen?.kind==='cabinet'&&screen.index!==2?0:1,m.name+' action count')
  const pos=m.localToWorld(new THREE.Vector3(0,0,screen?.kind==='pinball'?1.76:1.58))
  const dir=m.rotation.y
  P.x=pos.x;P.z=pos.z
@@ -403,51 +403,66 @@ for(const [width,height] of [[568,320],[1024,768],[390,844],[320,568],[1920,1080
    assert(!t.figure.visible,'Single drop deposits '+t.item.name)
   }
   press();assert(claw.toys.every(t=>t.figure.visible),'Replay on the same button')
- }else if(pad){
+ }else if(stick){
   const c=screen.map.image
-  function expectPad(...active){
-   for(const name of ['left','right','up','down']){
-    const key=pad.getObjectByName(name)
-    assert.equal(key.position.y<key.userData.rest,active.includes(name),m.name+' lit '+name+' on '+active)
-   }
+  function expectStick(...active){
+   const sx=Number(active.includes('right'))-Number(active.includes('left'))
+   const sy=Number(active.includes('up'))-Number(active.includes('down'))
+   assert(Math.sign(-stick.rotation.z)===sx&&Math.sign(-stick.rotation.x)===sy,m.name+' stick tilt '+active)
   }
-  const keyAt=name=>touch(pad.getObjectByName(name),.022)
-  const left=keyAt('left'),right=keyAt('right'),up=keyAt('up'),down=keyAt('down')
-  assert(left.clientX<right.clientX&&up.clientY<down.clientY)
+  const center=touch(stick,stick.userData.grip),offset=Math.min(30,height*.05)
+  const glassBottom=touch(screen.mesh,-screen.mesh.geometry.parameters.height/2)
+  assert(touch(stick,stick.userData.grip+.068).clientY>glassBottom.clientY,m.name+' knob covers glass')
+  const left={...center,clientX:center.clientX-offset},right={...center,clientX:center.clientX+offset}
+  const up={...center,clientY:center.clientY-offset},down={...center,clientY:center.clientY+offset}
   if(!desktop){
    const before=c.text.slice()
    const glass=touch(screen.mesh,-screen.mesh.geometry.parameters.height*.47)
    events.pointerdown({...glass,clientX:right.clientX});frames(6);events.pointerup(glass)
    assert.deepEqual(c.text,before,'Finger on glass steered '+m.name)
   }
-  events.pointerdown(right);expectPad('right')
+  events.pointerdown(center);expectStick()
+  events.pointermove({...right,pointerId:2});expectStick()
+  events.pointerup(center);expectStick()
+  events.pointerdown(right);expectStick('right')
+  events.pointerup({...right,pointerId:2});expectStick('right')
   if(m.name==='OTHER SIDE'){
    frames(12)
-   assert.deepEqual(c.lastTranslation,[182,204],'Pad moves right on the pavement')
+   assert.deepEqual(c.lastTranslation,[182,204],'Stick moves right on the pavement')
    events.pointermove({...up,clientX:(left.clientX+up.clientX)/2,clientY:(left.clientY+up.clientY)/2})
-   expectPad('up','left');frames(12)
+   expectStick('up','left');frames(12)
    assert.deepEqual(c.lastTranslation,[160,164],'Diagonal hop up and left')
-   events.pointermove(down);expectPad('down');frames(12)
-   events.pointermove(touch(pad,.038));expectPad();frames(15)
+   events.pointermove(down);expectStick('down');frames(12)
+   events.pointermove(center);expectStick();frames(15)
    assert.deepEqual(c.lastTranslation,[160,204],'Back to the curb, then neutral')
    assert(c.text.includes('SCORE  1'),'Retreating cannot earn extra points')
+   events.pointerup(center);expectStick()
+   // Quick flick whose coordinates arrive only on release. No repeated hops.
+   events.pointerdown(center);events.pointerup(right);expectStick();frames(26)
+   assert.deepEqual(c.lastTranslation,[182,204],'Flick moves exactly one lane space')
+   events.pointerdown(center)
   }
   if(m.name==='MAC-MAN'){
    frames(108)
    assert(c.text.includes('SCORE  26'),'Holding straight must stop Mac at the wall')
-   events.pointermove(up);expectPad('up');frames(24)
-   assert(c.text.includes('SCORE  28'),'Resume by steering up on the same pad')
+   events.pointermove(up);expectStick('up');frames(24)
+   assert(c.text.includes('SCORE  28'),'Resume by steering up on the same stick')
   }
   if(m.name==='TONY PIGEON SKATE'){
-   press();assert(c.text.some(t=>t.startsWith('TRE FLIP')),'Pad right plus button')
+   press();assert(c.text.some(t=>t.startsWith('TRE FLIP')),'Stick right plus button')
    events.pointermove(up);frames(6)
    assert(c.text.some(t=>t.startsWith('TRE FLIP')),'A second direction cannot swap tricks')
-   events.pointermove(touch(pad,.038));frames(44)
+   events.pointermove(center);frames(44)
    press();events.pointermove(up)
-   assert(c.text.some(t=>t.startsWith('HEELFLIP')),'Button then pad up')
+   assert(c.text.some(t=>t.startsWith('HEELFLIP')),'Button then stick up')
   }
-  events.pointermove(left);expectPad('left')
-  events.pointercancel(right);expectPad()
+  events.pointermove(left);expectStick('left')
+  events.pointercancel(right);expectStick()
+  events.pointerdown(center);events.pointermove(down);expectStick('down')
+  events.lostpointercapture(center);expectStick()
+  key('ArrowLeft');expectStick('left');events.blur();expectStick()
+  events.pointerdown(center);events.pointermove(right);expectStick('right')
+  events.pointerup(right);expectStick()
  }else{
   press();assert(screen.map.image.text.some(t=>t.includes('TO FLIP')),'Launch with the rail button')
   frames(78)

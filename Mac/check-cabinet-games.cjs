@@ -17,9 +17,9 @@ function play(index,hz,taps,until,turns={},device={}){
  const screen={width:320,height:232,getContext:()=>g}
  const game=world.cabinetGame(index,screen)
  const touch=device.navigator||device.matchMedia
- const start=touch?(index===2?'BUTTON':'D-PAD'):'TAP'
+ const start=touch?(index===2?'BUTTON':'STICK'):'TAP'
  assert(lines.includes(start+' TO START'))
- if(touch)assert(!lines.some(t=>/TAP |STICK/.test(t)))
+ if(touch)assert(!lines.some(t=>/TAP |D-PAD/.test(t)))
  game.tap()
  // Cues are expressed in 60 Hz ticks, on even boundaries for 30 Hz.
  const delta=60/hz
@@ -173,9 +173,9 @@ const block=play(0,60,[492,896],1668,route)
 assert(block.seen.has('BLOCK CLEAR!  +50')&&block.lines.some(t=>t.startsWith('BLOCK 2 ')))
 for(let i=0;i<3;i++){
  const mobile=play(i,60,[],2,{},{navigator:{maxTouchPoints:5}})
- assert(mobile.lines.some(t=>t.includes('D-PAD')))
+ assert(mobile.lines.some(t=>t.includes('STICK')))
  assert.equal(mobile.lines.some(t=>t.includes('BUTTON')),i===2)
- assert(!mobile.lines.some(t=>/STICK|ARROWS/.test(t)))
+ assert(!mobile.lines.some(t=>/D-PAD|ARROWS/.test(t)))
  play(i,60,[],2,{},{matchMedia:()=>({matches:true})})
 }
 console.log('Cabinets OK · steer, reverse, chase, level clear, clean crossings, kickflips, replay, touch prompts')

@@ -108,7 +108,7 @@ globalThis.arcadePlay=(()=>{
     for(const m of INTERIOR.room.machines){
       const {screen,controls}=m.userData;
       const light=active&&m!==machine ? .18 : 1;
-      for(const mesh of [screen?.mesh,controls.stick,...(controls.pad?.children||[]),...controls.buttons]){
+      for(const mesh of [screen?.mesh,controls.stick,...controls.buttons]){
         if(mesh)mesh.material.color.setScalar(light);
       }
     }
@@ -194,15 +194,11 @@ globalThis.arcadePlay=(()=>{
     machine.userData.controls.stick.rotation.z=-x*.51;
     game.direction(x<0?'left':x>0?'right':null);
   }
-  function steerPad(x,y,releasing=false){
-    const pad=machine.userData.controls.pad;
-    if(!pad)return;
-    for(const key of pad.children){
-      if(key.userData.rest==null)continue;
-      const down=key.position.x*x-key.position.z*y>.01;
-      key.position.y=key.userData.rest-(down?.022:0);
-      key.material.color.setScalar(down?.58:1);
-    }
+  function steerStick(x,y,releasing=false){
+    const {stick}=machine.userData.controls;
+    if(!stick)return;
+    const tilt=.59/Math.max(1,Math.hypot(x,y));
+    stick.rotation.set(-y*tilt,0,-x*tilt);
     if(game.steer)game.steer(x,y,releasing);
     else if(!releasing&&(x||y))game.direction(x?(x<0?'left':'right'):(y<0?'down':'up'));
   }
@@ -211,35 +207,35 @@ globalThis.arcadePlay=(()=>{
     stickTouch=null;
     if(!machine)return;
     if(machine.userData.claw)steerClaw(0);
-    else steerPad(0,0,true);
+    else steerStick(0,0,true);
   }
   function railInput(dx){
     return Math.abs(dx)>=.28?Math.sign(dx):0;
   }
   function steer(e){
     if(!stickTouch||e.pointerId!==stickTouch.id||!ready())return;
-    const {x,y,rx,ry}=stickTouch,dx=(e.clientX-x)/rx,dy=(y-e.clientY)/ry;
+    const {x,y,scale}=stickTouch,dx=(e.clientX-x)/scale,dy=(y-e.clientY)/scale;
     if(machine.userData.claw){
       // The trolley rides a single rail. Vertical drift can't cancel a drag.
       stickTouch.dir=railInput(dx);
       steerClaw(stickTouch.dir);return;
     }
     const steps=machine.userData.screen.index===1?8:4;
-    const sector=Math.hypot(dx,dy)<.39?null:Math.round(Math.atan2(dy,dx)*steps/(2*Math.PI));
+    const sector=Math.hypot(dx,dy)<.25?null:(Math.round(Math.atan2(dy,dx)*steps/(2*Math.PI))+steps)%steps;
     if(stickTouch.dir===sector)return;
     stickTouch.dir=sector;
-    if(sector===null)steerPad(0,0);
+    if(sector===null)steerStick(0,0);
     else{
+      stickTouch.moved=true;
       const a=sector*2*Math.PI/steps;
-      steerPad(Math.round(Math.cos(a)),Math.round(Math.sin(a)));
+      steerStick(Math.round(Math.cos(a)),Math.round(Math.sin(a)));
     }
   }
-  // Project the actual hardware into the play window. Match the pad's
-  // foreshortened axes separately and keep the second finger free to jump.
+  // Anchor a circular drag to the ball at rest, leaving the second finger free to jump.
   ui.addEventListener('pointerdown',e=>{
     e.stopPropagation();
     if(!ready()||e.target.closest('button')||e.button>0)return;
-    const {screen,claw,controls:{stick,pad,buttons}}=machine.userData;
+    const {screen,claw,controls:{stick,buttons}}=machine.userData;
     e.preventDefault();
     const rect=ui.getBoundingClientRect();
     function point(mesh,dy=0,dx=0,dz=0){
@@ -247,19 +243,18 @@ globalThis.arcadePlay=(()=>{
       return {x:rect.left+rect.width*(1+p.x)/2,y:rect.top+rect.height*(1-p.y)/2};
     }
     const hit=p=>Math.hypot(e.clientX-p.x,e.clientY-p.y);
-    if(pad&&e.clientY<point(screen.mesh,-screen.mesh.geometry.parameters.height/2).y){
+    if(screen&&stick&&e.clientY<point(screen.mesh,-screen.mesh.geometry.parameters.height/2).y){
       if(!touch)game.tap();
       return;
     }
     if(claw&&e.clientY<point(stick,.19).y)return;
-    if((pad||stick)&&!stickTouch){
-      const base=pad?point(pad,.06):point(stick,.091);
-      const rx=pad?point(pad,.06,.11).x-base.x:point(stick,.091,.1).x-base.x;
-      const ry=pad?(point(pad,.06,0,.092).y-point(pad,.06,0,-.092).y)/2:rx;
-      const inRange=pad?Math.abs(e.clientX-base.x)<=Math.max(41,rx*1.72)&&
-        Math.abs(e.clientY-base.y)<=Math.max(32,ry*2.1):hit(base)<Math.max(34,rx*1.6);
-      if(inRange){
-        stickTouch={id:e.pointerId,...base,dir:null,rx:Math.max(10,rx),ry:Math.max(7,ry)};
+    if(stick&&!stickTouch){
+      const {x,y,z}=stick.position,grip=y+stick.userData.grip;
+      const base=point(machine,grip,x,z);
+      const radius=point(machine,grip,x+.1,z).x-base.x;
+      if(hit(base)<Math.max(claw?34:40,radius*1.6)){
+        const scale=claw?Math.max(10,radius):clamp(radius,20,36);
+        stickTouch={id:e.pointerId,...base,dir:null,scale};
         ui.setPointerCapture?.(e.pointerId);
         steer(e);return;
       }
@@ -269,15 +264,16 @@ globalThis.arcadePlay=(()=>{
       const p=point(button),range=Math.max(26,point(button,0,.146).x-p.x);
       if(hit(p)<=range){press(button);return}
     }
-    if(!touch&&screen&&!pad)press(button);
+    if(!touch&&screen&&!stick)press(button);
   });
   ui.addEventListener('pointermove',steer);
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
     ui.addEventListener(type,e=>{
       if(!stickTouch||stickTouch.id!==e.pointerId)return;
-      if(type==='pointerup'&&game.nudge&&!stickTouch.moved){
+      if(type==='pointerup'&&!stickTouch.moved){
         // A coalesced drag may report the new coordinate only on pointerup.
-        game.nudge(railInput((e.clientX-stickTouch.x)/stickTouch.rx)||stickTouch.dir);
+        if(game.nudge)game.nudge(railInput((e.clientX-stickTouch.x)/stickTouch.scale)||stickTouch.dir);
+        else if(Number.isFinite(e.clientX+e.clientY))steer(e);
       }
       releaseStick();
     });
@@ -288,11 +284,11 @@ globalThis.arcadePlay=(()=>{
     const x=heldArrows.has('ArrowRight')-heldArrows.has('ArrowLeft');
     if(machine.userData.claw)steerClaw(x);
     else if(machine.userData.screen.index===1){
-      steerPad(x,heldArrows.has('ArrowUp')-heldArrows.has('ArrowDown'),releasing);
+      steerStick(x,heldArrows.has('ArrowUp')-heldArrows.has('ArrowDown'),releasing);
     }else{
       // Queue the newest turn even when the previous key is still down.
       const last=Array.from(heldArrows).pop();
-      steerPad((last==='ArrowRight')-(last==='ArrowLeft'),(last==='ArrowUp')-(last==='ArrowDown'),releasing);
+      steerStick((last==='ArrowRight')-(last==='ArrowLeft'),(last==='ArrowUp')-(last==='ArrowDown'),releasing);
     }
   }
   addEventListener('keydown',e=>{

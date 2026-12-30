@@ -1,4 +1,4 @@
-// The D-pad steers Mac and the crossing neighbors and picks Tony's trick.
+// The joystick steers Mac and the crossing neighbors and picks Tony's trick.
 // Tony has a separate jump button. Attract mode uses the same artwork
 // without advancing a player's round or writing a high score.
 globalThis.cabinetGame=(index,canvas)=>{
@@ -6,7 +6,7 @@ globalThis.cabinetGame=(index,canvas)=>{
  const ink='#211f2d',night='#151e39',navy='#344258',cream='#fff3cf',gold='#ffce4e',red='#ef5940',mint='#77dfba',blue='#67bce8'
  const {sin,cos,abs,min,max,PI}=Math
  const touch=globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(any-pointer: coarse)')?.matches
- const action=touch?(index===2?'BUTTON':'D-PAD'):'TAP'
+ const action=touch?(index===2?'BUTTON':'STICK'):'TAP'
  const title=['MAC-MAN','OTHER SIDE','TONY PIGEON SKATE'][index],accent=[gold,mint,'#ff8973'][index]
  // Keep the scores from the old cabinets intact for those games.
  const record='arcade.best.'+title.toLowerCase().replaceAll(' ','-')
@@ -326,10 +326,10 @@ globalThis.cabinetGame=(index,canvas)=>{
    icon:noodle,goal:'Grab shoes. Eat blue rivals!',
    get hint(){
     if(phase==='play'&&tumble>0)return 'OUCH!'
-    if(phase!=='play')return touch?'D-PAD TO STEER OR REVERSE':'ARROWS TO STEER • SPACE TO REVERSE'
+    if(phase!=='play')return touch?'STICK TO STEER OR REVERSE':'ARROWS TO STEER • SPACE TO REVERSE'
     if(power>0)return ''
     if(bonus>0)return banner
-    return 'BLOCK '+level+' • '+gum.size+' LEFT • '+(touch?'D-PAD':'ARROWS')+' TO STEER'
+    return 'BLOCK '+level+' • '+gum.size+' LEFT • '+(touch?'STICK':'ARROWS')+' TO STEER'
    },
    hud(){
     for(let j=0;j<lives;j++)sneaker(139+20*j,10,1.6)
@@ -691,8 +691,8 @@ globalThis.cabinetGame=(index,canvas)=>{
   return {
    icon(t){walker(0,0,0,3,t)},goal:'Get all '+count+' neighbors across!',
    get hint(){
-    const control=touch?'D-PAD':'ARROWS'
-    if(phase!=='play'||!wave&&!row&&!hop)return touch?'D-PAD TO MOVE • HOLD TO HOP':control+' TO MOVE • '+action+' FORWARD'
+    const control=touch?'STICK':'ARROWS'
+    if(phase!=='play'||!wave&&!row&&!hop)return touch?'STICK TO MOVE • HOLD TO HOP':control+' TO MOVE • '+action+' FORWARD'
     return street.name+'   '+(safe()+(waiting>0?1:0))+'/'+count+' SAFE'
    },
    tap(){move(0,1)},
@@ -1135,7 +1135,7 @@ globalThis.cabinetGame=(index,canvas)=>{
    icon:()=>stamp(1,2,.84,pigeon),goal:'Land on bags. Clear bins!',
    get hint(){
     if(move&&phase==='play')return names[move]+'  •  CLEAR FOR +3'
-    const control=touch?'D-PAD':'ARROWS'
+    const control=touch?'STICK':'ARROWS'
     if(jump&&phase==='play')return control+' OR '+(touch?'PRESS':'TAP')+' AGAIN FOR A TRICK'
     return action+' TO OLLIE • '+control+' FOR TRICKS'
    },

@@ -95,41 +95,30 @@
   button.userData.rest=y
   return button
  }
- // The four plungers share a shallow tilted mount so the back direction
- // stays visible over the front one from the player's eye line.
- function gamePad(parent,x,y,z){
-  const pad=new T.Group()
-  pad.name='D-pad';pad.position.set(x,y,z);pad.rotation.x=.26;parent.add(pad)
-  roomPart(pad,'Pad bezel',0,0,0,(box,disk,add)=>{
-   box(0,0,0,.367,.044,.14,ink);box(0,0,0,.14,.044,.327,ink)
-   box(0,.024,0,.107,.024,.107,navy)
-   add(new T.CylinderGeometry(.03,.03,.007,12).translate(0,.037,0),ink)
-  })
-  for(const [i,name] of ['up','right','down','left'].entries()){
-   const a=i*pi/2
-   const key=roomPart(pad,name,.11*Math.sin(a),.038,-.092*Math.cos(a),(box,disk,add)=>{
-    box(0,0,0,.108,.032,.098,navy)
-    box(0,.017,0,.102,.007,.089,'#435364')
-    add(new T.CylinderGeometry(.041,.041,.005,3).rotateY(pi).translate(0,.022,.005),cream)
-   })
-   key.rotation.y=-a;key.userData.rest=key.position.y
-  }
-  return pad
- }
  function controls(parent,box,disk,add,y,z,kind){
   const crane=kind==='claw',action=crane||kind==='skate'
   box(0,y,z,.98,.13,.36,ink)
   box(0,y+.052,z,.94,.045,.34,'#667183')
   const socket=(x,r)=>add(new T.CylinderGeometry(r,r,.024,20).translate(x,y+.083,z),ink)
   const controls=parent.userData.controls={buttons:[]}
-  if(crane){
-   socket(-.25,.12)
-   controls.stick=roomPart(parent,'Joystick',-.25,y+.092,z,(box,disk,add)=>{
-    add(new T.CylinderGeometry(.024,.029,.11,12).translate(0,.042,0),cream)
-    add(new T.SphereGeometry(.082,16,10).translate(0,.091,0),red)
-    add(new T.SphereGeometry(.021,10,6).translate(-.03,.138,.052),cream)
-   })
-  }else controls.pad=gamePad(parent,action?-.22:0,y+.112,z)
+  const x=crane ? -.25 : action ? -.22 : 0
+  const grip=crane ? .091 : .118,r=crane ? .082 : .068
+  socket(x,.12)
+  if(!crane){
+   box(0,.942,.31,.95,.14,.098,navy)
+   add(new T.CylinderGeometry(.103,.103,.008,20).translate(x,y+.098,z),gold)
+   add(new T.CylinderGeometry(.082,.089,.012,20).translate(x,y+.106,z),navy)
+  }
+  controls.stick=roomPart(parent,'Joystick',x,y+.092,z,(box,disk,add)=>{
+   add(new T.CylinderGeometry(.024,.029,grip+.019,12).translate(0,grip*.5-.004,0),cream)
+   if(crane)add(new T.SphereGeometry(r,16,10).translate(0,grip,0),red)
+   else{
+    add(new T.SphereGeometry(r,16,6,0,pi*2,0,pi*.6).translate(0,grip,0),'#ed463c')
+    add(new T.SphereGeometry(r,16,4,0,pi*2,pi*.6,pi*.4).translate(0,grip,0),'#b82f36')
+   }
+   add(new T.SphereGeometry(r*.26,10,6).translate(-r*.37,grip+r*(crane ? .57 : .72),r*(crane ? .64 : .55)),cream)
+  })
+  controls.stick.userData.grip=grip
   if(action){
    socket(.25,.121)
    controls.buttons.push(machineButton(parent,.25,y+.114,z,gold,.1))
@@ -155,7 +144,8 @@
    box(0,.08,0,1.06,.16,.91,ink)
    box(0,.5,-.05,1.02,.86,.8,color)
    box(0,1.32,-.17,1,.93,.6,ink)
-   box(0,1.87,-.014,1.095,.38,.93,ink)
+   // Keep the score visible under the lip at portrait viewing distance.
+   box(0,1.896,-.014,1.095,.328,.93,ink)
    for(const side of [-1,1]){
     const x=.513*side
     // Cut back the side cheeks so the screen is recessed behind the marquee.
@@ -169,8 +159,8 @@
     box(side*.37,.55,.367,.049,.47,.03,cream)
    }
    box(0,.16,.37,.91,.09,.022,ink)
-   for(let j=-3;j<=3;j++)box(j*.069,1.712,.458,.031,.042,.015,'#65717a')
-   controls(parent,box,disk,add,.867,.475,i===2?'skate':'pad')
+   for(let j=-3;j<=3;j++)box(j*.069,1.746,.458,.031,.021,.015,'#65717a')
+   controls(parent,box,disk,add,.797,.475,i===2?'skate':'cabinet')
   })
   face(parent,1.03,.265,label(title,color,game.icon),0,1.884,.46)
   screen.mesh=face(parent,.865,.625,screen.map,0,1.336,.218,-.152)
