@@ -2300,6 +2300,28 @@ function fitTurnArt(mats,motion,view,project,time){
      l.order?.Base==null&&(l.order?.[act]==null||l.order[act]===right[i]?.order?.[act])&&
      (armsOnly||l.id===right[i]?.id&&(l.amp??1)===1)))){
     const mirror=matrixList(time,{...motion,dir:other},ls,project)
+    if(name==='Cowboy'){
+     // Keep the liked mirrored silhouette, but put the puppet on the
+     // rider's right. Reflect both complete chains back in torso space.
+     const arms=ls.filter(l=>/^(arm|forearm|hand|shoulder)_/.test(l.id)||l.id==='pony')
+     mirror.turnArt.cross={arms,body:by.get('body'),freeArmOffset:-23}
+     // Align the resting sleeve and wrist. Retain the animated swing
+     // and allow the free hand to lift for its greeting.
+     if(act!=='Wave'){
+      const [upper,lower,hand,cap]=['arm_right','forearm_right','hand_right','shoulder_right'].map(id=>by.get(id))
+      const swing=(joint,child,group)=>{
+       const origin=mirror.get(joint).translate(joint.x,joint.y)
+       const angle=Math.atan2(child.x-joint.x,child.y-joint.y)*180/Math.PI
+       const turn=new DOMMatrix().translate(origin.e,origin.f).rotate(angle).translate(-origin.e,-origin.f)
+       for(const l of group)mirror.set(l,turn.multiply(mirror.get(l)))
+      }
+      const elbow=mirror.get(lower).translate(lower.x,lower.y)
+      swing(upper,lower,[upper,cap])
+      const end=mirror.get(upper).translate(lower.x,lower.y)
+      for(const l of [lower,hand])mirror.set(l,new DOMMatrix().translate(end.e-elbow.e,end.f-elbow.f).multiply(mirror.get(l)))
+      swing(lower,hand,[lower,hand])
+     }
+    }
     const order=mirror.sequence||drawOrder(ls,act)
     const layers=new Map(view.filter(include).map(l=>[l,by.get(l.id)]))
     mats.mirrorStand={mirror,layers,ls}
@@ -2318,12 +2340,10 @@ function fitTurnArt(mats,motion,view,project,time){
  }
  // Keep stock shoes below both denim hems, including generated Wave ranks.
  if(name==='Dog'){
-  if(!dir){
-   turn.cuffs=new Map()
-   for(const side of ['left','right']){
-    const leg=get('leg_'+side),shoe=get('shoe_'+side)
-    if(clean(leg)&&clean(shoe))turn.cuffs.set(leg,shoe)
-   }
+  turn.cuffs=new Map()
+  for(const side of ['left','right']){
+   const leg=get('leg_'+side),shoe=get('shoe_'+side)
+   if(clean(leg)&&clean(shoe))turn.cuffs.set(leg,shoe)
   }
   const isFoot=l=>/^(leg|shoe)_(left|right)$/.test(l.id)
   const feet=stack.filter(isFoot),expected=refs.filter(isFoot)
@@ -2335,6 +2355,25 @@ function fitTurnArt(mats,motion,view,project,time){
  }
  if(name==='Fry Guys'&&dir===7&&clean(get('hand_left'))&&!ranked(get('hand_left')))
   turn.palm=get('hand_left')
+ if(name==='Dee'&&dir===2&&mats.listening&&clean(get('hand_left')))turn.flipAtWrist=get('hand_left')
+ if(name==='Cowboy'&&dir===1&&['pony','arm_left','forearm_left','shoulder_left'].every(id=>clean(get(id)))){
+  const [arm,fore,cap,pony]=['arm_left','forearm_left','shoulder_left','pony'].map(get)
+  // Open the elbow enough to clear the muzzle from the cheek.
+  const pivot=(l,r,group)=>{
+   const p=mats.get(l).translate(l.x,l.y)
+   const t=new DOMMatrix().translate(p.e,p.f).rotate(r).translate(-p.e,-p.f)
+   for(const a of group)mats.set(a,t.multiply(mats.get(a)))
+  }
+  if(time!=null||act==='Rest'){
+   for(const l of [arm,cap,fore,pony])mats.set(l,new DOMMatrix().translate(-17,0).multiply(mats.get(l)))
+   pivot(arm,time==null?55:12,[arm,cap,fore,pony])
+   pivot(fore,time==null?-131:-30,[fore,pony])
+   pivot(pony,time==null?61:3,[pony])
+   // The procedural forearm joins the wrist here, including during Hop.
+   mats.set(pony,new DOMMatrix().translate(-12,0).multiply(mats.get(pony)))
+  }
+  turn.flipAtWrist=pony
+ }
  // The player and wristband belong to Dee's anatomical left arm.
  // In Right the listening hand is near. Both sleeves recede in Rear R.
  if(name==='Dee'&&(dir===2||dir===3)){
@@ -5300,7 +5339,7 @@ function drawTurnArt(mats,l,local,frame,draw){
  if(hidden.has(l))return true
  const shoe=mats.turnArt.cuffs?.get(l)
  if(shoe&&!mats.paths?.has(l)){
-  const m=local(),x=shoe.x-l.x,y=shoe.y-l.y
+  const m=local(),x=shoe.x-l.x,y=shoe.y-l.y-12
   const hem=m.translate(x,y)
   draw(m,'M-13 0Q0 -19 13 0L'+(x+13)+' '+y+'H'+(x-13)+'Z',3.6,'#7998a1',ink)
   drawDenimCuff(draw,hem)
@@ -5376,13 +5415,15 @@ function drawTurnArt(mats,l,local,frame,draw){
  return false
 }
 // Mirror the assembled chain in torso space, including procedural elbows.
-function armReflection(mats){
- const b=mats.turnArt.cross.body,root=mats.get(b)
- return root.translate(2*b.x,0).scale(-1,1).multiply(root.inverse())
+function armReflection(mats,l){
+ const {body:b,freeArmOffset}=mats.turnArt.cross,root=mats.get(b)
+ // Shift the entire free arm, including the world-space waving strokes.
+ const dx=l.id.endsWith('_right')?freeArmOffset||0:0
+ return root.translate(2*b.x,0).scale(-1,1).multiply(root.inverse()).translate(dx,0)
 }
 function flightDrawing(mats,l,item,frame,draw){
  if(mats.turnArt?.cross?.arms.includes(l)){
-  const mirror=armReflection(mats),paint=draw
+  const mirror=armReflection(mats,l),paint=draw
   draw=(m,...args)=>paint(mirror.multiply(m),...args)
  }
  // Match the front stock tunic exactly, with a plain white printed cross.
@@ -5678,10 +5719,11 @@ function flightDrawing(mats,l,item,frame,draw){
    const hip=basis(hx,hy,a),knee=basis(kx,ky,(a+b)/2),shin=basis(x,y,b)
    const pt=(m,u,v)=>{const p=m.translate(u,v);return p.e+' '+p.f}
    if(flatCuff){
+    const top=shin.translate(0,-12)
     // A moving hem belongs to the shin. Follow the bent knee and stop at the ankle.
-    draw(base,'M'+pt(hip,-13,0)+'L'+pt(hip,13,0)+'L'+pt(knee,13,0)+'L'+pt(shin,13,0)+
-     'L'+pt(shin,-13,0)+'L'+pt(knee,-13,0)+'Z',3.6,'#7998a1','#241d17')
-    drawDenimCuff(draw,shin)
+    draw(base,'M'+pt(hip,-13,0)+'L'+pt(hip,13,0)+'L'+pt(knee,13,0)+'L'+pt(top,13,0)+
+     'L'+pt(top,-13,0)+'L'+pt(knee,-13,0)+'Z',3.6,'#7998a1','#241d17')
+    drawDenimCuff(draw,top)
     return true
    }
    const hem='M'+pt(hip,-12,2)+'L'+pt(hip,12,2)+'L'+pt(knee,12,0)+
@@ -5774,7 +5816,7 @@ function drawOrder(ls,action){
 }
 function drawingMatrix(mats,l){
  const m=layerMatrix(mats,l)
- if(mats.turnArt?.cross?.arms.includes(l))return armReflection(mats).multiply(m)
+ if(mats.turnArt?.cross?.arms.includes(l))return armReflection(mats,l).multiply(m)
  if(mats.turnArt?.palm===l){
   const fore=[...mats.keys()].find(a=>a.id===l.parent)
   const w=m.translate(l.x,l.y),e=mats.get(fore).translate(fore.x,fore.y)
@@ -5786,6 +5828,7 @@ function drawingMatrix(mats,l){
 function layerMatrix(mats,l){
  const palm=mats.lowerPalm?.id===l.id?mats.lowerPalm:mats.palmTurn,m=mats.talkInk?.get(l)||mats.get(l)
  const turn=mats.turnArt
+ if(turn?.flipAtWrist===l)return m.translate(2*l.x,0).scale(-1,1)
  if(turn?.pony===l)return turn.cross?m.translate(l.x,l.y).rotate(-40).translate(-l.x,-l.y):m.translate(2*l.x,0).scale(-1,1)
  if(turn?.tuck===l){
   const pivot=turn.v===3?l.y+(1-l.py)*l.h:l.y+7

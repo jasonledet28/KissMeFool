@@ -1555,20 +1555,36 @@ console.log('Separate head details followed saved poses and preserved private ar
     assert.equal(order.indexOf(l)<body,behind,l.id+' Dee '+act)
    }
   }
-  const dog=sample('Dog',0,act,time)
-  for(const side of ['left','right']){
-   const leg=dog.get('leg_'+side),shoe=dog.get('shoe_'+side),lines=[]
-   assert.equal(dog.m.turnArt.cuffs.get(leg),shoe)
-   assert(dog.m.sequence.indexOf(shoe)<dog.m.sequence.indexOf(leg))
-   assert(api.flightDrawing(dog.m,leg,api.stock[leg.k],{},(...args)=>lines.push(args)))
-   const [ankle,hem]=lines.at(-1)
-   assert(hem.endsWith('L14 2H-14Z'))
-   close(ankle.e,dog.point(shoe.id).e,'Dog cuff x '+act)
-   close(ankle.f,dog.point(shoe.id).f,'Dog cuff y '+act)
+  const hand=profile.get('hand_left')
+  if(act!=='Float')assert.equal(profile.m.turnArt.flipAtWrist,hand,'Dee listening hand '+act)
+  const quarter=sample('Cowboy',1,act,time)
+  assert.equal(quarter.m.turnArt.flipAtWrist,quarter.get('pony'),'Horse faces right '+act)
+  for(const dir of rigViewKeys.keys()){
+   const dog=sample('Dog',dir,act,time)
+   for(const side of ['left','right']){
+    const leg=dog.get('leg_'+side),shoe=dog.get('shoe_'+side),lines=[]
+    assert.equal(dog.m.turnArt.cuffs.get(leg),shoe)
+    assert(dog.m.sequence.indexOf(shoe)<dog.m.sequence.indexOf(leg))
+    assert(api.flightDrawing(dog.m,leg,api.stock[leg.k],{},(...args)=>lines.push(args)))
+    const [cuff,hem]=lines.at(-1),ankle=cuff.translate(0,12)
+    assert(hem.endsWith('L14 2H-14Z'))
+    close(ankle.e,dog.point(shoe.id).e,'Dog cuff x '+act)
+    close(ankle.f,dog.point(shoe.id).f,'Dog cuff y '+act)
+   }
   }
   const moved=sample('Dog',0,act,time,get=>{get('leg_right').x+=3})
   assert(!moved.m.turnArt.cuffs.has(moved.get('leg_right')))
   const cowboy=sample('Cowboy',5,act,time)
+  const rearPose=cowboy.m.mirrorStand.mirror
+  const drawn=id=>{
+   const layer=cowboy.m.mirrorStand.layers.get(cowboy.get(id))
+   return 480-api.drawingMatrix(rearPose,layer).translate(layer.x,layer.y).e
+  }
+  assert(drawn('pony')>drawn('arm_left')&&drawn('arm_right')<240)
+  if(act==='Rest'){
+   close(drawn('arm_right'),drawn('forearm_right'),'Rear L elbow')
+   close(drawn('arm_right'),drawn('hand_right'),'Rear L free hand')
+  }
   assert.equal(cowboy.m.mirrorStand.layers.size,cowboy.ls.length)
   assert.equal(cowboy.m.mirrorStand.layers.get(cowboy.get('pony')).k,
    S.cast['Cowboy · Ink']['Rear R'].find(l=>l.id==='pony').k)
