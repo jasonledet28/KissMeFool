@@ -19,7 +19,7 @@ function characterItems(){
  }).sort((a,b)=>a.name.localeCompare(b.name))
 }
 function characterSpec({id,name,meta}){
- const native=meta&&id!=='TV · Ink'&&!meta.directional&&meta.resident==null&&meta.bird==null&&isOriginal(id)
+ const native=meta&&!layeredCast(id)&&!meta.directional&&meta.resident==null&&meta.bird==null&&isOriginal(id)
  return {name,layer:'Characters',who:native?meta.who:-1,part:native?'':id}
 }
 const originals=new Map()
@@ -255,12 +255,18 @@ function animationTarget(id){
  const revision=id==='Graffiti Kid · Cast revision'
  const meta=castIndex[revision?'Graffiti Kid · Ink':id]
  if(!Object.hasOwn(library.cast,id))throw Error('Unknown character')
- const layered=id==='TV · Ink'||!!meta?.directional||meta?.bird!=null||!isOriginal(id)
+ const layered=layeredCast(id)||!!meta?.directional||meta?.bird!=null||!isOriginal(id)
  const core=!layered&&meta?.resident==null
  const archived=id==='Graffiti Kid · Ink'&&library.cast['Graffiti Kid · Cast revision']
  const label=archived?'Graffiti Kid · Original rig':revision?'Graffiti Kid':
   meta?(meta.label||id.slice(0,-6)):Object.hasOwn(castAliases,id)?id+' (custom)':id
  return {id,actions:rigActionsFor(id),family:meta?.family,jointed:id==='Mountain · Ink'||id==='Ghost · Ink',label,who:meta?.who??2,resident:meta?.resident,layered,core}
+}
+function layeredCast(id){
+ // Preserve the two native skeletons. The rest of the reviewed cast
+ // should carry their saved layers and clothing into new placements.
+ return id==='TV · Ink'||typeof rigBatches!=='undefined'&&
+  !['Ghost · Ink','Mountain · Ink'].includes(id)&&rigBatches.some(g=>g.includes(id))
 }
 window.creatorMotionFor=id=>id&&!Object.hasOwn(templates,id)?creatorMotionSource(viewsFor(id)?.front):undefined
 window.animationTarget=animationTarget

@@ -340,7 +340,9 @@ function packLiveRig(part){
    if(tuned)(byView[act]??={})[dir]={...base,...tuned,...personal}
   })
  }
- return {views,original,motionSource,stock:art,custom,settings,byView}
+ // The UFO has its own cycle lengths, including the two-second Walk.
+ const durations=part==='Alien · Ink'?Object.fromEntries(Object.keys(settings).map(act=>[act,clipSeconds({part,act})])):undefined
+ return {views,original,motionSource,stock:art,custom,settings,byView,durations}
 }
 // Both the neighborhood and the disposable group preview resolve the same
 // current Parts project. Leave earlier edits on the artist's Ink rig intact.
@@ -413,7 +415,9 @@ async function playtest(mode,point,focus,readerPreview){
    if(!data.lineup){
     data.reviewCast={}
     const roles=new Set(['pizza','hoops','spritz','gus','king','r21','r29',
-     'mail','kid','pip','nico','ace','skater','surveyor','curator'])
+     'mail','kid','pip','nico','ace','skater','surveyor','curator',
+     'dance','buyer','r0','r2','r3','r7','r9','r15',
+     'r23','r24','r25','r26','r28','r31','r32','r30'])
     for(const part of rigBatches.flat()){
      const role=castIndex[part]?.castId
      if(!roles.has(role)||!viewsFor(part))continue
@@ -452,7 +456,7 @@ async function playtest(mode,point,focus,readerPreview){
      if(target.core)a.motion=config(a)
      continue
     }
-    if(courtClip(clip)||creatorClip(clip)&&rigActions.includes(a.act)||(templates[id]||id==='Graffiti Kid · Cast revision')&&castClip(clip)){
+    if(hover||courtClip(clip)||creatorClip(clip)&&rigActions.includes(a.act)||(templates[id]||id==='Graffiti Kid · Cast revision')&&castClip(clip)){
      a.part=id
      data.liveRigs??={}
      data.liveRigs[id]??=packLiveRig(id)

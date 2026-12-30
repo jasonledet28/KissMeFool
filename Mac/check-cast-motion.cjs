@@ -580,6 +580,41 @@ function checkCanGrip(m,ls,t,expected,label){
  assert.equal(hoodKeys.size,1)
 }
 
+// Wearable details must follow their registered parts through action changes.
+function checkAccessories(part,act,m,by,label){
+ if(part==='Dee · Ink'){
+  const {cable,cups,x,y}=m.lead
+  const a=m.get(cable).translate(x,y),b=m.get(cups).translate(x,y)
+  close(a.e,b.e,label+' headphone plug x')
+  close(a.f,b.f,label+' headphone plug y')
+ }
+ if(part==='House Head · Ink'){
+  assert(m.plume&&Number.isFinite(m.plume.phase)&&m.plume.sx,label+' missing plume')
+ }
+ if(part==='Dinosaur · Ink'&&['Walk','Run','Hop'].includes(act)){
+  assert.equal(m.denim.length,2,label+' cuffs')
+  assert(m.denim.every(l=>m.paths.has(l)),label+' cuff lost its leg')
+ }
+ if(part==='Star Head · Ink')assert(Number.isFinite(m.starPhase),label+' missing stars')
+ const elbow=m.cornerElbow
+ if(act==='Wave'&&['Fish Head · Ink','Horned Monster · Ink','High Five · Ink','Dinosaur · Ink','House Head · Ink'].includes(part))
+  assert(elbow,label+' missing wave sleeve')
+ if(!elbow)return
+ const fore=by.get(elbow.id),palm=[...by.values()].find(l=>l.kind==='hand'&&l.parent===fore.id)
+ const layers=[],item=api.stock[fore.k]
+ assert(api.flightDrawing(m,fore,item,api.frameDrawing(fore,item,0,false),(_,d,w)=>layers.push([coords(d),w])),label+' elbow')
+ assert.equal(layers.length,2,label+' cuff strokes')
+ const [outer,inner]=layers
+ assert(outer[1]>inner[1]&&inner[1]>0&&outer[0].length===4&&inner[0].length===8,label+' elbow bridge')
+ const a=m.get(fore).translate(fore.x,fore.y),b=m.get(palm).translate(palm.x,palm.y)
+ for(const [line] of layers){
+  close(line[0],a.e,label+' elbow x')
+  close(line[1],a.f,label+' elbow y')
+  close(line[2],b.e,label+' wrist x')
+  close(line[3],b.f,label+' wrist y')
+ }
+}
+
 let clips=0,frames=0,paths=0,plants=0,birdPlants=0
 for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
  const raw=S.cast[part][key],mouse=part.endsWith(' Mouse · Ink'),bird=raw.some(l=>l.kind==='wing')
@@ -595,6 +630,7 @@ for(const part of names)for(const [dir,key] of rigViewKeys.entries()){
    const m=api.frame(ls,config,t,S)
    assert.equal(m.size,ls.length,label+' missing transform')
    if(t==null)rest=m
+   if(t!=null&&!['Rest','Float'].includes(act))checkAccessories(part,act,m,by,label)
    if(t===0)start=m
    if(m.sequence){
     assert.equal(new Set(m.sequence).size,m.sequence.length,label+' duplicate drawing')
@@ -680,6 +716,7 @@ for(const part of names){
   for(const progress of [0,.35,1]){
    const frame=api.joinActions(from,to,progress,S),m=frame.mats
    assert(m.size===to.ls.length&&to.ls.every(l=>m.has(l)),label+' missing target joint')
+   checkAccessories(part,b,m,new Map(frame.ls.map(l=>[l.id,l])),label)
    const ink=progress===0?from:to
    assert.equal(m.paths.size,ink.mats.paths.size,label+' missing ink')
    for(const l of frame.ls){
@@ -704,6 +741,27 @@ for(const part of names){
     }
     if(!m.paths.has(l))continue
     const line=m.paths.get(l).line,points=coords(line)
+    // A fitted Wave keeps the shirt above the two independently drawn
+    // segments. Each segment must start and end on its actual moving joints.
+    if(m.cuffed&&(l===m.cuffed[0]||l===m.cuffed[1])){
+     const i=m.cuffed.indexOf(l),start=joint(frame,l),end=joint(frame,m.cuffed[i+1])
+     assert.equal(points.length,4,id+' split arm vector')
+     assert(points.every(Number.isFinite)&&!/(NaN|undefined|Infinity)/.test(line),id+' split arm coordinates')
+     close(points[0],start.e,id+' start x')
+     close(points[1],start.f,id+' start y')
+     close(points[2],end.e,id+' end x')
+     close(points[3],end.f,id+' end y')
+     if(i){
+      const join=coords(m.paths.get(l).join),cap=joint(frame,m.cuffed[0])
+      assert.equal(join.length,4,id+' seam vector')
+      close(join[0],start.e,id+' seam x')
+      close(join[1],start.f,id+' seam y')
+      const dx=cap.e-start.e,dy=cap.f-start.f,length=Math.hypot(dx,dy)
+      close(join[2],start.e+6*dx/length,id+' overlap x')
+      close(join[3],start.f+6*dy/length,id+' overlap y')
+     }
+     continue
+    }
     assert(points.length>=6&&points.every(Number.isFinite)&&!/(NaN|undefined|Infinity)/.test(line),id+' broken limb')
     if(l.kind==='forearm'&&m.deckCarry){
      assert.equal(part,'Ollie · Ink')

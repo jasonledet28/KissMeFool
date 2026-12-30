@@ -74,12 +74,42 @@ function startResidents(data,liveImages){
  }
  // For conversations on a shoeWearer canvas, beginInk() has already
  // established the sole as the origin. Keep that body and its quest cues.
- // The caller retains the original artist's timing for jumping into shoes.
+ // The scene owns the timing, world position and projected shoe collars.
  // Height of the original art divided by the neutral rig height in pixels.
  // Keep the eyes and shoes in place across a scripted handoff.
- const wearerScale={bloom:1/1.24,ghost:.94,mail:.74,kid:.684,skater:.916,
+ const wearerScale={bloom:1/1.24,ghost:.94,mail:.74,kid:.684,dance:.804,buyer:.81,skater:.916,
   surveyor:.784,pip:1.087,nico:1.038,ace:.903,hoops:.921,pizza:.791,curator:.94}
- window.paintNeighborRig=(role,ctx,dir,act,seconds)=>{
+ // Only registered borrowing rigs opt into this path. Keep the player's
+ // shoes authoritative, including their independently projected collars.
+ function mountedFrame(frame,scale,bundle){
+  const {ls,mats}=frame,legs=[],paths=mats.court?.paths||mats.paths
+  for(const side of ['left','right']){
+   const leg=ls.find(l=>l.id==='leg_'+side),foot=ls.find(l=>l.id==='shoe_'+side)
+   const stroke=paths?.get(leg)
+   if(!stroke||!leg||!foot||leg.hide||foot.hide||leg.parent!=='body'||foot.parent!==leg.id)return null
+   if(bundle.custom[leg.k]||bundle.custom[foot.k]||!bundle.stock[leg.k]||!bundle.stock[foot.k])return null
+   const p=mats.get(leg).translate(leg.x,leg.y)
+   legs.push({x:(p.e-240)*scale,y:(p.f-395)*scale,stroke})
+  }
+  legs.sort((a,b)=>a.x-b.x)
+  const keep=l=>!/^((leg|shoe)_(left|right))$/.test(l.id)
+  const upper=mats.sequence?Object.assign(new Map(mats),mats,{sequence:mats.sequence.filter(keep)}):mats
+  return {legs,upper:{...frame,ls:ls.filter(keep),mats:upper}}
+ }
+ function drawCollars(ctx,legs,scale,wear,shift){
+  ctx.save()
+  ctx.lineCap=ctx.lineJoin='round'
+  for(let i=0;i<2;i++){
+   const {x,stroke}=legs[i],[fx,fy]=wear.feet[i],y=legs[i].y+shift
+   const bend=(i?1:-1)*(3+Math.abs(wear.step)*4+wear.jump*7)
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo((x+fx)/2+bend,(y+fy)/2);ctx.lineTo(fx,fy)
+   ctx.strokeStyle='#241d17';ctx.lineWidth=scale*(stroke.outer??12.6*stroke.width);ctx.stroke()
+   if(stroke.inner===0)continue
+   ctx.strokeStyle=stroke.fill||'#fff9ea';ctx.lineWidth=scale*(stroke.inner??6.55*stroke.width);ctx.stroke()
+  }
+  ctx.restore()
+ }
+ window.paintNeighborRig=(role,ctx,dir,act,seconds,wear)=>{
   const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
   if(!liveImages||!bundle||data.lineup?.six)return false
   let a=wearers.get(ctx)
@@ -90,16 +120,52 @@ function startResidents(data,liveImages){
   }
   if(!a.live.available.includes(dir))return false
   const canvas=a.ink.canvas,px=Math.max(480,ctx.canvas.height)
-  const frame=a.live.sample(dir,act,seconds)
-  if(frame||canvas.height!==px){
-   if(canvas.height!==px)canvas.width=canvas.height=px
-   a.frame=frame||a.frame
-   a.live.draw(a.ink,liveImages,a.frame)
+  const scale=wearerScale[role]??.88,feet=wear?.feet
+  if(feet&&(feet.length!==2||feet.some(p=>!p||!Number.isFinite(p[0]+p[1]))))return false
+  // The transfer follows the existing jump clock, not a new free-running
+  // animation. Compensate the animated rise already in body.position.
+  const transfer=wear?.transfer
+  const player=transfer==null?a.live:(a.hopper??=liveActor(part,bundle))
+  if(a.player!==player||transfer!=null&&a.frame?.dir!==dir){
+   a.player=player
+   player.reset()
   }
-  // Undo the scale in bloom-poses.cjs. Allow room for Ghost's original
-  // floating motion and tilted crown above the wearer canvas's 336px rise.
-  const scale=wearerScale[role]??.88
-  ctx.drawImage(canvas,-240*scale,-395*scale,480*scale,480*scale)
+  const frame=transfer==null?player.sample(dir,act,seconds):
+   player.sample(dir,'Hop',Math.min(.999,transfer)*100/(bundle.byView?.Hop?.[dir]?.speed??bundle.settings.Hop.speed))
+  if(frame)a.frame=frame
+  if(!a.frame)return false
+  const seated=!!feet
+  if(frame||canvas.height!==px||a.seated!==seated||seated&&!a.fit){
+   a.fit=seated?mountedFrame(a.frame,scale,bundle):null
+   if(seated&&!a.fit)return false
+   a.seated=seated
+   if(canvas.height!==px)canvas.width=canvas.height=px
+   player.draw(a.ink,liveImages,a.fit?.upper||a.frame)
+  }
+  let shift=0
+  if(transfer!=null){
+   const body=a.frame.ls.find(l=>l.id==='body')
+   if(!body)return false
+   const dy=body.y-a.frame.mats.get(body).translate(body.x,body.y).f
+   shift=scale*Math.max(0,dy)
+  }
+  if(seated){
+   if(!a.fit)return false
+   // Leave room to bend when an airborne collar rises past the hem.
+   shift+=Math.max(-30,Math.min(0,feet[0][1]+21,feet[1][1]+21))
+   if(wear.carry){
+    const hand=a.frame.ls.find(l=>l.id==='hand_right')
+    if(!hand||hand.hide)return false
+    const p=a.frame.mats.get(hand).translate(hand.x,hand.y)
+    wear.carry(ctx,(p.e-240)*scale,(p.f-395)*scale+shift)
+   }
+   drawCollars(ctx,a.fit.legs,scale,wear,shift)
+  }
+  ctx.drawImage(canvas,-240*scale,-395*scale+shift,480*scale,480*scale)
+  if(wear?.pack){
+   const body=a.frame.ls.find(l=>l.id==='body')
+   if(body)wear.pack(ctx,a.frame.mats.get(body),body.x,body.y,scale,shift)
+  }
   return true
  }
  // Limit decoded RGBA storage to ~96 MiB plus any still-visible frames.

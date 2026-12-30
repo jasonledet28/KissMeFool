@@ -16,7 +16,7 @@ const data=process.argv[3]?JSON.parse(read(process.argv[3])):null
 const api=Function('DOMMatrix','window','Path2D','data',[
  first(lab),first(parts),read('Mac/ink-library.js'),
  section(parts,'function matrixList(','// Editor-only controls'),
- section(lab,'const saucerClip=','function clipSeconds('),
+ section(lab,'const rigClips=','let setupPose=')+section(lab,'const saucerClip=','const storeKey='),
  section(lab,'function factory(','\n'),
  section(lab,'const motionId=','\n'),
  section(editor,'const originals=new Map()','function objectItems('),
@@ -36,7 +36,7 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  const send=p=>sent=p,page='Home',labBuild='test',soundStudio={pause(){},async pack(){}},
    street={kits:{}},reviews={},validateWorld=()=>{},note=m=>{if(!m.startsWith('Loading'))throw Error(m)}
  return {project,async launch(...args){sent=null;await playtest(...args);return sent},
- rigBatches,packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,revision,draw(ctx,part,dir,act,time){
+ rigBatches,rigActionsFor,clipSeconds,packLiveRig,liveActor,lineupParts,clips,library,motions,castClip,templates,revision,draw(ctx,part,dir,act,time){
   S.name=part;S.view=dirs[dir];action=act
   ls=poseLayers(viewsFor(part)[S.view],act);render(ctx,time)
  }}`
@@ -149,6 +149,35 @@ for(const part of Object.keys(api.templates)){
  }
 }
 console.log('Additional live cast samples matched Parts on '+count+' frames.')
+
+// Playtest must use the authored hover duration. Rounds can also be
+// exercised in full on a read-only local snapshot for release verification.
+for(const part of (process.env.LACES_FULL_REVIEW?api.rigBatches.flat():['Alien · Ink'])){
+ const bundle=JSON.parse(JSON.stringify(api.packLiveRig(part)))
+ const actor=api.liveActor(part,bundle)
+ for(const item of [...Object.values(bundle.stock),...Object.values(bundle.custom)]){
+  for(const u of [item.url,item.talk?.url])if(u)ids.set(u,ids.size)
+ }
+ let samples=0
+ for(const dir of actor.available)for(const act of api.rigActionsFor(part)){
+  actor.reset()
+  const still=act==='Rest',duration=api.clipSeconds({part,act})||1
+  const clip=bundle.byView?.[act]?.[dir]??bundle.settings[act]
+  const n=still?1:Math.round(duration*clip.fps)
+  for(let i=0;i<n;i++){
+   const seconds=still?0:i*duration/n*100/clip.speed
+   const frame=actor.sample(dir,act,seconds)
+   assert(frame,part+' '+act+' missing frame '+i)
+   assert.equal(frame.u,still?null:i/n,part+' '+act+' clock mismatch')
+   actor.draw(ctx,{get:u=>u},frame)
+   const game=ctx.commands
+   api.draw(ctx,part,dir,act,frame.u)
+   assert.deepEqual(game,ctx.commands,part+' '+dir+' '+act+' frame '+i)
+   samples++
+  }
+ }
+ console.log(part+' matched Playtest on '+samples+' frames.')
+}
 
 // A turn after a long run must change the rate from that moment, without
 // moving either foot to a different step. Test the serialized settings too.
@@ -276,7 +305,9 @@ async function checkReplay(){
    assert.deepEqual(api.project,before)
    assert.deepEqual(Object.values(play.neighborhoodCast),six)
    const more=['Jo','Sal','Spritz','Gus','Rat King','TV','Planet Head',
-    'Bea','Kit','Pip','Nico','Ace','Ollie','Inspector','Curator'].map(n=>n+' · Ink')
+    'Bea','Kit','Pip','Nico','Ace','Ollie','Inspector','Curator',
+    'Dee','Fry Guys','Rabbit','Windy Hat','Stoop Cat','Robot','Princess','Flower Dress',
+    'Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head'].map(n=>n+' · Ink')
    if(mode!=='six')assert.deepEqual(Object.values(play.reviewCast),more)
    assert.deepEqual(Object.keys(play.liveRigs),mode==='six'?six:[...six,...more])
    if(['soda209','cinema','arcade','tricks'].includes(mode))assert.equal(play.mode,mode)
@@ -291,12 +322,16 @@ async function checkReplay(){
    }
   }
  }
+ const roster=api.rigBatches.flat()
+ assert.equal(roster.length,new Set(roster).size,'Duplicate review character')
  for(const parts of api.rigBatches){
+  assert(parts.length>0&&parts.length<=10)
+  if(parts!==api.rigBatches.at(-1))assert.equal(parts.length,10)
   const point={parts,act:'Hop',dir:2,round:true}
   const {play,launch}=await api.launch('lineup',point)
   assert.deepEqual(launch,['lineup',point])
   assert.deepEqual(Object.keys(play.liveRigs),parts)
-  assert(play.lineup.round&&play.actors.length===10&&play.actors.every(a=>a.act==='Hop'&&a.dir===2))
+  assert(play.lineup.round&&play.actors.length===parts.length&&play.actors.every(a=>a.act==='Hop'&&a.dir===2))
   assert.deepEqual(api.project,before)
  }
  console.log('Scene, opening, Mrs. Bloom, 209, cinema, arcade, skateboard tricks and Meet the six launch and replay passed.')

@@ -1,8 +1,8 @@
 {
-  "build": "2.18.642",
-  "date": "2026-12-29T18:53:31-05:00",
-  "finding": "The fitted Walk and Run keep Bloom’s bag and Ollie’s board attached. Ollie now waves with the clear arm in profile and holds his board out of the way.",
-  "next": "Compare both profile Walk to Wave changes and watch the hand clear the skateboard.",
+  "build": "2.18.643",
+  "date": "2026-12-29T19:05:19-05:00",
+  "finding": "Alien’s saved hover, sleeve and foot motion matched all 2,016 sampled frames. Four walkers now roll off their toes while Flower Face keeps the original sleeve bend.",
+  "next": "Check Bear’s raised paw beside the muzzle and the long cuffs on Rain Cloud in both profile views.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
@@ -14,9 +14,9 @@
     "FEEDBACK_LOG.md": "3736e4cc4b368d1ca16c1dd4196912ed4126ca446737faca816bcdad004f7445"
   },
   "watch": {
-    "Laces/Animation-Lab.html": "23c68a58434bfe58283e362b7fd683860cc9f078a1fc9677b73cff1975957cad",
-    "Laces/Character Parts.html": "6b7769483564b579fa5f6fae9503b4f5526e119f2640eeab893c42dfdfdd4e4b",
-    "Laces/Mac/live-motion.js": "3623b66e964a09bc8f1161599b8a8cfd50bd828d3a888cc03b7df5aef051d8ee",
+    "Laces/Animation-Lab.html": "20eff74b7b936887766198b48c12d1b86c48c7810162ba29321a2d90e5d27226",
+    "Laces/Character Parts.html": "ddd4fec010c6befcf8512e69428dd86c48ba81338bee70c21a6bf1efe0931e7e",
+    "Laces/Mac/live-motion.js": "7c7763fc575fe77c0ce60f7015db8b3926629f57ccf8bb154a2719d6653360e5",
     "Laces/Mac/rig-review.js": "fad58d94f067cea5e06fd05ba8aaabf8d4b29a70e3685da3e61a1658f099a27b",
     "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
   }

@@ -93,7 +93,10 @@ function rigTuning(part,act,dir){
 // One roster for Characters, Rig Review and the disposable Playtest rows.
 const rigBatches=[
  ['Jo','Sal','Spritz','Gus','Rat King','Basketball Mouse','TV','Planet Head','Astronaut','Ghost'],
- ['Bea','Kit','Pip','Nico','Ace','Mrs. Bloom','Coffee Cop','Ollie','Inspector','Curator']
+ ['Bea','Kit','Pip','Nico','Ace','Mrs. Bloom','Coffee Cop','Ollie','Inspector','Curator'],
+ ['Dee','Fry Guys','Curly Boy','Cap Boy','Flower Cloud Girl','Rabbit','Curly Girl','Windy Hat','Stoop Cat','Striped Kid'],
+ ['Star Glasses','Robot','Hoodie Kid','Princess','Dog','Mushroom','Star Head','Flower Dress','Skeleton','Cowboy'],
+ ['Alien','Bear','Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head']
 ].map(group=>group.map(name=>name+' · Ink'))
 const rigViewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
 const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
@@ -1794,11 +1797,26 @@ function bipedMotion(view,time,act,motion,project){
  const planet=name==='Planet Head · Ink',astro=name==='Astronaut · Ink',tv=name==='TV · Ink'
  const spritz=name==='Spritz · Ink',gus=name==='Gus · Ink',king=name==='Rat King · Ink'
  const storyStride=gait&&/^(Mrs\. Bloom|Coffee Cop|Ollie|Inspector|Curator) · Ink$/.test(name)
- const fittedStride=storyStride||gait&&(spritz||gus||king||tv||planet||astro)
+ const dee=name==='Dee · Ink',fry=name==='Fry Guys · Ink',curly=name==='Curly Boy · Ink'
+ const capBoy=name==='Cap Boy · Ink',flowerCloud=name==='Flower Cloud Girl · Ink'
+ const mushroom=name==='Mushroom · Ink',starHead=name==='Star Head · Ink',flowerDress=name==='Flower Dress · Ink'
+ const skeleton=name==='Skeleton · Ink',cowboy=name==='Cowboy · Ink'
+ const leftTalk=mushroom||starHead||flowerDress||skeleton
+ const fishHead=name==='Fish Head · Ink',horned=name==='Horned Monster · Ink',highFive=name==='High Five · Ink'
+ const dino=name==='Dinosaur · Ink',house=name==='House Head · Ink'
+ const corner=fishHead||horned||highFive||dino||house
+ const neighbors=dee||fry||curly||capBoy||flowerCloud||leftTalk||cowboy||corner
+ const rabbit=name==='Rabbit · Ink',curls=name==='Curly Girl · Ink',cat=name==='Stoop Cat · Ink'
+ const parrot=name==='Windy Hat · Ink',frog=name==='Striped Kid · Ink'
+ const star=name==='Star Glasses · Ink',robot=name==='Robot · Ink',hoodie=name==='Hoodie Kid · Ink'
+ const princess=name==='Princess · Ink',dog=name==='Dog · Ink'
+ const bear=name==='Bear · Ink',blossom=name==='Flower Face · Ink',cyclops=name==='One Eye · Ink',rain=name==='Rain Cloud · Ink'
+ const townCast=bear||blossom||cyclops||rain||star||robot||hoodie||princess||dog||rabbit||curls||cat||parrot||frog
+ const fittedStride=townCast&&gait||neighbors&&gait||storyStride||gait&&(spritz||gus||king||tv||planet||astro)
  const rolling=gait&&broccoli
  const bloom=name==='Mrs. Bloom · Ink',heavy=/Rat King|Gus|Robot|Coffee Cop/.test(name)
  const light=/Astronaut|Flower Cloud|Rain Cloud|Planet Head/.test(name),musical=/Dee|Striped Kid|Curly/.test(name)
- const energy=bloom?.72:heavy?.83:musical?1.13:light?.92:1
+ const energy=gait&&townCast?(bear?.81:blossom?.96:cyclops?1.045:rain?.85:star?1.055:robot?.83:hoodie?.88:princess?.93:dog?1.05:rabbit?1.08:cat?.9:parrot?.84:frog?.94:1):bloom?.72:heavy?.83:musical?1.13:light?.92:1
  const free=freeHand(view,dir,name),beat=sin(2*p-.4),breath=sin(p)
  // The right profile has a shoulder behind center, but faces forward.
  const sign=broccoli&&(wave||talk)&&dir===2?1:free?.sign??side
@@ -1872,7 +1890,7 @@ function bipedMotion(view,time,act,motion,project){
   const align=new DOMMatrix().translate(hip.e,hip.f).rotate(bearing(ax,ay)).scale(1,len/span)
    .rotate(-bearing(ankle.e-start.e,ankle.f-start.f)).translate(-start.e,-start.f)
   out.set(leg,align.multiply(rest.get(leg)))
-  if(!amp(leg)||!original(leg,translated)||!original(foot,translated)||/^(Flower Dress|TV) · Ink$/.test(name))continue
+  if(!amp(leg)||!original(leg,translated)||!original(foot,translated)||tv||flowerDress&&(!(gait||hop)||amp(leg)!==1||amp(foot)!==1))continue
   const length=rolling||artist||fittedStride?span*(run?1.09:1.038):span
   const bend=Math.sqrt(max(0,length*length-len*len))*.5*ease((length-len)/3)
   const rear=dir===4&&(artist||fittedStride||broccoli&&(gait||hop))
@@ -1880,7 +1898,22 @@ function bipedMotion(view,time,act,motion,project){
    f*(bend+lift*3)-side*phase*abs(d)*bend*.22)*min(1,max(0,amp(leg)))
   const kx=(hip.e+x)*.5+knee*ay/len,ky=(hip.f+y)*.5-knee*ax/len
   const line='M'+hip.e+' '+hip.f+' L'+kx+' '+ky+' L'+x+' '+y
-  out.paths.set(leg,{line,outer:outer*abs(body.scale),inner:inner*abs(body.scale),fill})
+  if(flowerDress){
+   // Keep the flare, seam and tear on the shin even as the knee bends.
+   out.paths.set(leg,{line,jeans:[1,.92,.68,.92,1][v]*abs(body.scale),tear:suffix==='left'&&v<3})
+  }else out.paths.set(leg,{line,outer:outer*abs(body.scale),inner:inner*abs(body.scale),fill})
+ }
+ // The single cropped jeans drawing ends above the ankle. Keep both
+ // cuffs on the resolved shins, preserving every replacement or edit.
+ if(dino&&(gait||hop)&&['shorts','leg_left','leg_right','shoe_left','shoe_right'].every(id=>{
+  const l=by.get(id)
+  return l&&!l.hide&&amp(l)===1&&original(l)&&!usesBaseArt(l)
+ }))out.denim=view.filter(l=>l.id==='leg_left'||l.id==='leg_right')
+ if(house){
+  const stack=by.get('chimney'),smoke=by.get('smoke')
+  if([stack,smoke].every(l=>l&&!l.hide&&amp(l)===1&&original(l)&&!usesBaseArt(l))){
+   out.plume={sx:(smoke.x-stack.x)/12,phase:t*(act==='Idle'?2:1)}
+  }
  }
  const arms=free?[free.arm,free.fore,free.hand]:[]
  const greeting=wave&&free?greetingAngles(...arms,sign,dir,name):null
@@ -1895,6 +1928,15 @@ function bipedMotion(view,time,act,motion,project){
   return ref&&!l.hide&&amp(l)===1&&original({...l,r:ref.r},true)
    &&hypot(l.x-ref.x-free.arm.x+root.x,l.y-ref.y-free.arm.y+root.y)<.001
  })
+ // A seeded greeting uses three stock angles. Leave artist changes to
+ // any of the joints, including their rotation, alone.
+ // Bear may have an unposed arm with a custom sleeve. The petals
+ // and raincoat use full drawn sleeves instead of a bare elbow.
+ const townWave=townCast&&!rain&&!blossom&&greeting&&arms.every((l,i)=>
+  !l.hide&&amp(l)===1&&original({...l,r:0})&&Math.abs(l.r-(bear&&!raised?0:greeting[i]))<.05)
+ const coatWave=rain&&greeting&&arms.every((l,i)=>!l.hide&&amp(l)===1&&original({...l,r:0})&&abs(l.r-greeting[i])<.05)
+ if((townWave||coatWave)&&v<2&&greet>.55)
+  reflectPalm(out,free.hand,free.fore,l=>original({...l,r:0}))
  const turnPalm=(hand,fore)=>reflectPalm(out,hand,fore,original)
  const gesture=broccoli&&talk&&free&&view.some(l=>l.kind==='arm'&&usesBaseArt(l))
  const emphasis=gesture ? .75+.18*nod+.07*sin(p-.4) : 0
@@ -1969,6 +2011,44 @@ function bipedMotion(view,time,act,motion,project){
    out.sequence.splice(out.sequence.indexOf(by.get('head')),0,free.arm,cap)
   }
  }
+ // The cropped Talk wrist doubles back under the sleeve on both
+ // diagonals. Open it in the plane of the shoulder, preserving its grip.
+ const hiddenWrist=leftTalk?dir===1||dir===5:dir===3||dir===7
+ const castTalk=neighbors&&(!corner||dino||house)&&talk&&(hiddenWrist||v===2)&&baseView
+ const speaker=castTalk&&!cowboy&&(corner?['arm','forearm','hand']:['arm','forearm','hand','shoulder']).map(id=>by.get(id+(leftTalk?'_left':'_right')))
+ const checkTalk=(speaker||dee&&talk)&&stockRegistration(baseView.map(l=>jointForAction(l,act)),project)
+ const cable=dee&&by.get('cord_right'),cups=dee&&by.get('headwear')
+ const checkCable=cable&&cups&&[cable,cups,by.get('hand_right'),by.get('prop_right'),by.get('arm_right'),by.get('forearm_right')].every(l=>
+  l&&!l.hide&&!usesBaseArt(l)&&amp(l)===1&&(checkTalk||original)(l))
+ const castElbow=speaker&&(!dee||checkCable)&&speaker.every(l=>l&&!l.hide&&!usesBaseArt(l)&&amp(l)===1&&checkTalk(l))
+ // The cuff needs room below the cloud. Keep both the bird and the
+ // taper of the cap in silhouette as their owners turn to wave.
+ // The right-facing horse already has a fitted wrist and flipped face.
+ // Register the cuff with it instead of rotating the prop in isolation.
+ const pony=cowboy&&by.get('pony')
+ const puppet=pony&&['arm_left','forearm_left','shoulder_left','pony'].every(id=>{
+  const l=by.get(id)
+  if(!l||l.hide||amp(l)!==1)return false
+  if(dir!==2||id!=='pony'&&id!=='forearm_left')return original(l)
+  return l.r===(id==='pony'?-23:30)&&l.flip===(id==='pony')&&original({...l,flip:false,r:0})
+ })
+ // The existing right profile is flipped within its crop. Align
+ // the sewn cuff back over its own pivot without moving the wrist.
+ if(puppet&&dir===2)out.ponyGrip=pony
+ // Match the four unoutlined stars in Cast Review on their two planes.
+ if(starHead&&['stars_back','stars_front'].every(id=>{
+  const l=by.get(id)
+  return l&&!l.hide&&amp(l)===1&&original(l)
+ }))out.starPhase=t*(act==='Idle'?3:wave?2:1)
+ const waveCap=neighbors&&raised&&(horned||dino||house?body:by.get('shoulder_'+free.side))
+ const stockWave=waveCap&&!waveCap.hide&&original(waveCap)&&arms.every((l,i)=>!l.hide&&amp(l)===1&&original({...l,r:0})&&abs(l.r-greeting[i])<.06)
+ // Dee already cups his headphones in his neutral drawing. Only
+ // counter the straight-arm setup on a clean generated animation.
+ const ear=dee&&free?.side==='left'&&(gait||hop)&&arms.every((l,i)=>{
+  const facing=[0,.71,1,.71,0][v]*side
+  const angle=i===0?-sign*(hop?25:run?12:5):i===1?-(facing||sign)*(hop?14:run?30:8):0
+  return !l.hide&&amp(l)===1&&original({...l,r:0})&&abs(l.r-angle)<.06
+ })
  const blink=act==='Idle'?max(0,1-abs(t-.69)/.046):0
  function follow(l){
   if(out.has(l))return out.get(l)
@@ -1980,6 +2060,68 @@ function bipedMotion(view,time,act,motion,project){
    m=m.translate(side*4.5*amp(l),0)
   if(l.kind==='head')r=tilt*energy*(gait?f*(run?1.8:1.1)*beat+side*d*breath:
    sign*(talk?3*nod:musical?3*beat:1.8*sin(p-.55)+greet*1.6-jump*3))
+  // Let the bird peer out of the curls and catch up after each
+  // landing. The bill follows a smaller, slower nod from Cap Boy.
+  if(flowerCloud&&l.kind==='head'&&gait&&abs(l.r+f*(run?4:1.5))<.06&&original({...l,r:0}))
+   r+=side*tilt*1.8*sin(2*p-1.4)
+  if(curly&&l.id==='nest_bird'&&original(l))
+   r=side*tilt*(gait?5*sin(2*p-.86):hop?9*land-6*jump:7*(pulse(.2,.45)-pulse(.55,.84)))
+  if(capBoy&&l.id==='head'&&act==='Idle'&&original({...l,r:0})&&abs(l.r+sign*2.3)<.06)
+   r+=side*tilt*3.4*(pulse(.51,.8)-.4*pulse(.73,.93))
+  // The side-view sleeve is drawn with its cuff pointing down. Swing
+  // that cuff onto the raised arm, around its original shoulder pivot.
+  if(townWave&&v===2&&!parrot&&l.id==='shoulder_'+free.side&&original(l))
+   r=-sign*greet*40
+  // Ease the longer tips through the change in direction. Leave the
+  // roots and clips registered with the original head.
+  if((gait||hop)&&rabbit&&l.kind==='ear'&&original(l)){
+   const trailing=l.w>40
+   const pulse=gait?sin(2*p-(trailing?1.2:.7))*(run?1:.63):jump-1.1*land
+   r=tilt*(f*(gait?-(run?10:6):0)+(f||d*(l.id==='ear_left'?-1:1))*(trailing?7:4)*pulse)
+  }
+  if(bear&&gait&&l.kind==='head')r*=.52
+  // Petals follow the turn around their own centre. The cloud drifts
+  // slightly behind the shoulders. Keep its long cuffs in one piece.
+  if(blossom&&l.id==='petals'&&original(l))
+   r=tilt*side*(gait?(run?6:4)*sin(p-.9):hop?6*jump-3*land:wave?4*hello:0)
+  if(rain&&gait&&l.kind==='head')r+=tilt*side*2.7*sin(p-1)
+  // Keep the Robot's screen level. Let the antenna take the bounce.
+  if(robot&&gait&&l.kind==='head')r=tilt*(-.72*lean*energy+.6*side*sin(2*p-.8))
+  if(robot&&l.id==='antenna'&&original(l))
+   r=tilt*side*(gait?(run?8:4)*sin(2*p-.85):hop?jump*8-land*5:talk?2.7*nod:wave?4*hello:0)
+  // Each accessory works around its authored root, with the longer
+  // pieces following a little later than the body.
+  if(hoodie&&l.id.startsWith('cord_')&&original(l)){
+   const lag=l.id==='cord_left'?.55:.9
+   r=tilt*(gait?f*(run?6:3)+side*(run?7:4)*sin(p-lag):hop?f*jump*8:wave?side*hello*3:0)
+  }
+  if(princess&&l.id==='hair'&&original(l))
+   r=tilt*(gait?f*(run?3:1.5)+side*sin(p-.8)*1.6:hop?side*jump*3:0)
+  if(dog&&l.kind==='ear'&&original(l)){
+   const outward=Math.sign(l.x-by.get('head').x)
+   const flap=sin(2*p-(l.id==='ear_left'?.9:1.15))
+   r=tilt*(gait?f*(run?7:3)+outward*(run?7:3.5)*(1+flap):hop?outward*(jump*15-land*4):wave?outward*hello*2:0)
+  }
+  if(gait&&curls&&l.id==='hair'&&original(l))
+   r=tilt*(f*(run?4:2)+side*sin(p-.65)*(run?2.3:1.6))
+  // Keep the yellow fins rooted at their individual pivots. A tail
+  // flick leads the smaller dorsal fin by a fraction of a beat.
+  if(fishHead&&(l.id==='tail_fin'||l.id==='top_fin')&&original(l)){
+   const tail=l.id==='tail_fin',lag=tail?0:.78
+   const flick=gait?sin(2*p-lag):hop?land-jump:sin(2*p-lag)*(.5+.5*pulse(.1,.8))
+   r=side*tilt*flick*(tail?13:5)
+  }
+  if((highFive||horned)&&l.id==='head'&&(act==='Idle'||talk)&&
+     original({...l,r:0})&&abs(l.r-sign*(talk?2.3:-2.3))<.06){
+   const accent=highFive?5:-7
+   r+=side*tilt*accent*(talk?.55*nod+pulse(.24,.66):pulse(.23,.55)-.4*pulse(.62,.78))
+  }
+  if(mushroom&&l.id==='hat'&&original(l))
+   r=side*tilt*(hop?7*land-4*jump:gait?2.6*sin(2*p-.9):2.5*sin(p-.55))
+  if(flowerDress&&l.id==='flower_clip'&&original(l))
+   r=side*tilt*(hop?10*land-5*jump:gait?5*sin(2*p-.85):3*sin(p-.65))
+  if(skeleton&&l.id==='head'&&act==='Idle'&&original({...l,r:0})&&abs(l.r+sign*2.3)<.06)
+   r+=side*tilt*6*(pulse(.16,.5)-.66*pulse(.63,.91))
   if(l.id.startsWith('antenna_'))r=wave?hello*14:talk?nod*5:3*sin(p-.75)
   if(l.id==='tail')r=side*(gait?6*sin(2*p-.65):4*sin(p-.6)+jump*7)
   if(['arm','forearm','hand'].includes(l.kind)){
@@ -2001,6 +2143,24 @@ function bipedMotion(view,time,act,motion,project){
       m=m.translate(dx*reach,dy*reach)
      }
     }
+    // Flower Face waves with the whole sleeve. Lower the shoulder arc
+    // enough for the drawn cuff to pass below the petals in profile.
+    if(blossom&&v===2&&arms.every((q,i)=>!q.hide&&amp(q)===1&&original({...q,r:0})&&abs(q.r-greeting[i])<.05)){
+     if(upper)m=m.translate(10*sign*greet,11*greet)
+     r+=sign*greet*(upper?20:wrist?-2:-4)
+    }
+    if(townWave&&v===2&&!parrot){
+     // Make space below the cheek and whiskers. Keep the palm up.
+     r+=sign*greet*(upper?(frog?2:10):wrist?-20:1)
+    }
+    if(townWave&&robot&&wrist)r+=sign*(6*greet-12*hello)
+    if(townWave&&princess&&wrist)r-=sign*9*hello
+    if(townWave&&star&&wrist)r+=sign*4*hello
+    if(townWave&&upper&&v===1)r+=sign*greet*5
+    if(townWave&&!upper&&!wrist){
+     const extend=(v===2?parrot?6:20:v===1?12:8)*greet
+     m=new DOMMatrix().translate(sign*extend,0).multiply(m)
+    }
     if(planet&&(dir===0||v===1)){
      // Lower the cuff just clear of the orbit and keep the palm upright.
      r+=sign*greet*(upper?19:wrist?-34:0)
@@ -2016,6 +2176,26 @@ function bipedMotion(view,time,act,motion,project){
       v===2?[19,0,-18]:v===1?[18,15,-30]:[13,0,-17]
      r+=sign*greet*arc[index]
     }
+    if(stockWave){
+     const arc=fishHead?(v===2?[16,3,-27]:[6,22,-48]):
+      horned?(v===2?[6,-5,-15]:[-8,-4,0]):
+      highFive?(v===2?[17,3,-22]:[12,16,-47]):
+      dino?(v===2?[18,4,-27]:[6,11,-30]):
+      house?(v===2?[27,-6,-23]:[6,5,-16]):
+      starHead?(v===2?[28,-3,-28]:[13,3,-23]):
+      flowerDress?(v===2?[13,0,-16]:[4,-12,-10]):skeleton?[0,-12,4]:
+      mushroom?(v===2?[12,0,-17]:[-9,-16,6]):cowboy?(v===2?[9,0,-18]:[-7,-6,-3]):flowerCloud?(v===2?[26,-5,-25]:[18,-3,-24]):
+      dee?(v===2?[14,-10,-12]:[-3,-16,4]):fry?[-6,-9,3]:curly?[7,-5,-7]:[-3,-8,1]
+     r+=sign*greet*arc[index]
+    }
+   }else if(castElbow&&speaker.includes(l)){
+    const toward=hiddenWrist?(dir<4?-1:1):side
+    const arc=hiddenWrist?(dino?[-29,103,-26]:house?[-28,103,-30]:skeleton?[-30,108,-29]:starHead?[-35,128,-42]:dee?[-37,104,-42]:fry?[-43,104,-36]:flowerCloud?[-35,128,-41]:[-42,110,-34]):
+     dino?[6,28,-23]:house?[6,16,-17]:dee?[6,24,-16]:flowerCloud||starHead?[-6,40,-25]:flowerDress?[2,23,-14]:[3,14,-10]
+    r=toward*(arc[speaker.indexOf(l)]+(upper?2:wrist?6:-5)*nod)
+   }else if(ear&&index>=0){
+    const listen=gait?stride*sin(2*p-.55):jump-.35*land
+    r=-l.r+sign*(upper?3:wrist?5:-4)*listen
    }else if(openElbow&&voice.includes(l)){
     const toward=folded?(dir<4?-1:1):side
     const arc=folded?(curator?[-26,112,-31]:[-38,84,-25]):curator?[-4,32,-14]:[1,14,-9]
@@ -2048,6 +2228,15 @@ function bipedMotion(view,time,act,motion,project){
    }else if(broccoli&&hop&&f){
     // Both arms gather behind the body and travel forward together.
     r=f*(upper?22:wrist?-6:10)*(land*.52-jump+.08*breath)
+   }else if(fry&&fittedStride&&!f&&left){
+    // Fry already has a bent elbow. Keep the hand near the jacket.
+    r=d*stride*(upper?5:wrist?-6:7)*cos(p-.18)
+   }else if(neighbors&&fittedStride&&!f){
+    // Bring the short sleeves in at the shoulder as the elbow bends.
+    const edge=d*(left?-1:1),reach=-(l.beat||(left?1:-1))*cos(p-.15)
+    const lift=max(0,reach)**2,drive=run?14:10
+    const settle=run?10:5
+    r=edge*stride*(upper?settle+drive*reach:wrist?-lift*8:(run?12:5)+lift*(run?17:9))
    }else if(fittedStride&&!f){
     // From front and rear, trade the forward reach instead of opening
     // both arms at once. Keep the zapper steady and long cuffs unbroken.
@@ -2086,6 +2275,15 @@ function bipedMotion(view,time,act,motion,project){
     if(talk&&dir===2)r+=upper?-35:35
    }
   }
+  if(puppet&&(l===pony||l.id==='arm_left'||l.id==='forearm_left')){
+   // On the two narrow diagonals the hand doubles back across the
+   // chest. Swing the elbow out and counterrotate at the puppet cuff.
+   const far=dir===1||dir===5,show=far?(dir===1?1:-1):v===2?-side:0
+   const elbow=show*(far?43:31),lower=-show*(far?101:dir===6?59:30)
+   const lift=talk?7*nod:hop?9*jump-4*land:gait?3*stride*sin(2*p-.4):2.5*breath
+   const facing=dir<3||dir===7?1:-1
+   r=l===pony?-elbow-lower+facing*lift*.45:l.id==='arm_left'?elbow:lower+facing*lift
+  }
   if(l.kind==='forearm'&&longCuff(name))r=0
   if(r)m=m.translate(l.x,l.y).rotate(r*amp(l)).translate(-l.x,-l.y)
   // In profile the saved grip sits beneath the chin. Project it ahead
@@ -2098,8 +2296,37 @@ function bipedMotion(view,time,act,motion,project){
  }
  view.forEach(follow)
  if(deckCarry&&v===2)deckArm(out,by)
+ // An approaching hand comes around the hem. Leave the upper
+ // sleeves in the shirt and any manually ranked pose entirely alone.
+ if((flowerCloud||curly||capBoy||fry||leftTalk||cowboy||corner)&&gait&&dir===0&&stride&&abs(cos(p-.15))>.08&&
+    view.length===baseView.length&&view.every((l,i)=>l.id===baseView[i].id&&l.order?.[act]==null&&l.order?.Base==null)){
+  const side=cos(p-.15)>0?'right':'left',edge=side==='right'?-1:1
+  const reach=['arm','forearm','hand'].map(k=>by.get(k+'_'+side))
+  if(reach.every((l,i)=>l&&!l.hide&&amp(l)===1&&original({...l,r:0})&&
+     l.r===edge*(i===0?(run?12:5):i===1?(run?30:8):0))){
+   const group=view.filter(l=>l===reach[1]||l===reach[2]||l.id==='watch_'+side)
+   out.sequence=[...view.filter(l=>!group.includes(l)),...group]
+  }
+ }
+ // One end of Dee's headphone lead belongs to the earcup and
+ // the other to his wrist. Fit the existing drawing between both.
+ if(checkCable){
+  const x=240+[63,63,26,-62,-63,-63,17,62][dir],y=179
+  out.lead={cable,cups,x,y}
+  attachLead(out)
+  const stack=drawOrder(view,act)
+  const expected=stockWave&&v<3?[...baseView.filter(a=>a.id!==free.fore.id&&a.id!==free.hand.id),free.fore,free.hand]:baseView
+  if(stack.length===expected.length&&stack.every((l,i)=>l.id===expected[i].id&&l.order?.Base==null&&
+     (l.order?.[act]==null||stockWave)))out.sequence=[cable,...stack.filter(l=>l!==cable)]
+ }
  // Spritz's sleeved arm and forearm meet at an open end in the cutout.
  // Re-ink the join on the two stock pieces at the resolved elbow.
+ // Reuse the elbow bridge on stock greetings and the bent Talk
+ // forearm, matching the broad sweater and sleeveless ink independently.
+ if(corner&&(stockWave||castElbow)){
+  const fore=stockWave?free.fore:speaker[1]
+  out.cornerElbow={id:fore.id,outer:house?25:11.5,inner:house?18:5.5}
+ }
  if(spritz&&(gait||wave)){
   for(const suffix of ['left','right']){
    const chain=['arm','forearm','hand'].map(k=>by.get(k+'_'+suffix))
@@ -2107,8 +2334,9 @@ function bipedMotion(view,time,act,motion,project){
    ;(out.spritzElbows??=[]).push(chain[1].id)
   }
  }
- if(fitted){
+ if(fitted||townWave){
   out.waving=arms
+  if(townWave)out.cuffed=arms
   if(greet>0)connectWave(out)
  }
  if(rolling&&dir===0&&!view.some(l=>l.order?.[act]!=null)){
@@ -2119,6 +2347,15 @@ function bipedMotion(view,time,act,motion,project){
   }
  }
  return out
+}
+
+function attachLead(mats){
+ const {cable,cups,x,y}=mats.lead
+ const a=mats.get(cable).translate(cable.x,cable.y),b=mats.get(cups).translate(x,y)
+ const dx=x-cable.x,dy=y-cable.y,ax=b.e-a.e,ay=b.f-a.f
+ const angle=(x,y)=>Math.atan2(y,x)*180/Math.PI
+ mats.set(cable,new DOMMatrix().translate(a.e,a.f).rotate(angle(ax,ay))
+  .scale(Math.hypot(ax,ay)/Math.hypot(dx,dy),1).rotate(-angle(dx,dy)).translate(-cable.x,-cable.y))
 }
 
 // Bridge the carrying arm to the actual grip throughout a change of action.
@@ -2134,6 +2371,16 @@ function deckArm(mats,by){
 function connectWave(mats){
  const [arm,fore,hand]=mats.waving,pt=l=>mats.get(l).translate(l.x,l.y)
  const a=pt(arm),e=pt(fore),b=pt(hand)
+ if(mats.cuffed){
+  // Keep the shirt cuff above the upper arm, even if the hand has
+  // been brought forward in the saved stack.
+  const length=Math.hypot(a.e-e.e,a.f-e.f)||1
+  const joint=e.e+' '+e.f
+  const join='M'+joint+' L'+(e.e+6*(a.e-e.e)/length)+' '+(e.f+6*(a.f-e.f)/length)
+  mats.paths.set(arm,{line:'M'+a.e+' '+a.f+' L'+joint,outer:10.7,inner:5.4})
+  mats.paths.set(fore,{line:'M'+joint+' L'+b.e+' '+b.f,outer:10.7,inner:5.4,join,width:5.4/6.55})
+  return
+ }
  mats.paths.set(fore,{line:'M'+a.e+' '+a.f+' L'+e.e+' '+e.f+' L'+b.e+' '+b.f,outer:10.7,inner:5.4})
 }
 
@@ -2180,12 +2427,34 @@ function joinCastActions(from,to,progress){
  if((from.mats.deckCarry&&w<1||to.mats.deckCarry&&w>0)&&['forearm_right','hand_right'].every(id=>next.has(id)&&prev.get(id)?.k===next.get(id).k))
   deckArm(out,next)
  out.waving=to.mats.waving
+ const cuff=w>0&&to.mats.cuffed||w<1&&from.mats.cuffed
+ if(cuff&&cuff.every(l=>next.has(l.id)&&prev.get(l.id)?.k===next.get(l.id).k)){
+  out.waving=out.cuffed=cuff.map(l=>next.get(l.id))
+  connectWave(out)
+ }
  const prior=from.mats.waving
  if(prior&&out.waving&&out.waving[1].id===prior[1].id&&
     (from.mats.paths.has(prior[1])||w>0&&to.mats.paths.has(out.waving[1])))connectWave(out)
  out.palmTurn=w<.5?from.mats.palmTurn:to.mats.palmTurn
  if(to.mats.kidStack)out.sequence=to.mats.sequence
  out.spritzElbows=to.mats.spritzElbows
+ out.cornerElbow=to.mats.cornerElbow
+ if(to.mats.ponyGrip)out.ponyGrip=to.mats.ponyGrip
+ if(to.mats.denim)out.denim=to.mats.denim
+ if(to.mats.plume){
+  const {sx,phase}=to.mats.plume,a=from.mats.plume?.phase??phase
+  out.plume={sx,phase:mix(a,phase+Math.round(a-phase))}
+ }
+ if(to.mats.starPhase!=null){
+  const a=from.mats.starPhase??0,b=to.mats.starPhase
+  // A whole quarter turn gives the same four positions.
+  out.starPhase=mix(a,b+Math.round(a-b))
+ }
+ if(to.mats.lead){
+  out.lead=to.mats.lead
+  if(to.mats.sequence)out.sequence=to.mats.sequence
+  attachLead(out)
+ }
  out.dir=to.dir
  out.speech=to.mats.speech
  out.sleeves=to.mats.sleeves
@@ -2754,7 +3023,60 @@ function flightDrawing(mats,l,item,frame,draw){
  if(item===stock[l.k]||originalShorts){
   const local=()=>mats.get(l).translate(l.x,l.y).scale(l.flip?-1:1,1)
   const ink='#241d17',paper='#fff9ea'
-  if(mats.spritzElbows?.includes(l.id)){
+  if(mats.plume&&l.id==='smoke'){
+   // r30's three chimney puffs from Cast Review. Each loop advances
+   // a whole puff, so the changeover stays hidden on the shared arc.
+   const {sx,phase}=mats.plume,m=local().scale(sx,1)
+   for(let i=0;i<3;i++){
+    const u=((phase+i+.43)/3+1)%1
+    const size=(.48+.63*u)*Math.min(1,u*10,(1-u)*5)
+    if(size>.01)draw(m.translate(39*u*u-12,18-34*u).rotate(-13+16*u).scale(size),
+     'M-8 5C-16 4 -14 -6 -7 -6C-4 -14 8 -13 9 -5C19 -3 14 8 7 6C4 11 -5 10 -8 5Z',
+     Math.min(5,2.8/size),paper,ink)
+   }
+   return true
+  }
+  if(mats.denim&&l.id==='shorts'&&mats.denim.every(leg=>mats.paths.has(leg))){
+   // Rebuild the two cuffs of r32's baggy jeans from hip, knee and
+   // ankle positions. The knee crease and pocket travel with the cloth.
+   const base=new DOMMatrix(),angle=(x,y)=>Math.atan2(-x,y)*180/Math.PI
+   const pt=(m,x,y)=>{const p=m.translate(x,y);return p.e+' '+p.f}
+   for(const leg of mats.denim){
+    const [x,y,k,h,u,v]=mats.paths.get(leg).line.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
+    const a=angle(k-x,h-y),b=angle(u-k,v-h)
+    const hip=base.translate(x,y),knee=base.translate(k,h).rotate((a+b)/2)
+    const reach=.38+.08*Math.min(1,Math.abs(b-a)/90),cuff=base.translate(k+reach*(u-k),h+reach*(v-h)).rotate(b)
+    const top=base.translate(k,h).rotate(a),bottom=base.translate(k,h).rotate(b)
+    const radius=Math.min(23,15/Math.cos((b-a)*Math.PI/360))
+    // Round the outside of the bend and pinch the inside into a fold.
+    const edge=s=>{
+     const mid=pt(knee,radius*s,0)
+     if((b-a)*s<0)return 'L'+mid
+     const p=pt(top,15*s,0),q=pt(bottom,15*s,0)
+     return 'L'+(s<0?p:q)+'Q'+mid+' '+(s<0?q:p)
+    }
+    const cut='M'+pt(hip,-15,-14)+'Q'+pt(hip,-18,0)+' '+pt(top,-15,-12)+edge(-1)+
+     'L'+pt(cuff,-16,-6)+'L'+pt(cuff,-15,1)+'Q'+pt(cuff,0,5)+' '+pt(cuff,15,1)+
+     'L'+pt(cuff,16,-6)+edge(1)+'L'+pt(top,15,-12)+'Q'+pt(hip,18,0)+' '+pt(hip,15,-14)+'Z'
+    draw(base,cut,3.6,'#7496a1',ink)
+    draw(cuff,'M-16 -6Q0 -3 16 -7',1.8,'none',ink)
+    const side=leg.x<240?-1:1
+    draw(knee.scale(side,1),'M11 -2l-6 3',1.8,'none',ink)
+    if(Math.abs(leg.x-240)>10)draw(hip.scale(side,1),'M2 -5Q5 5 14 5',1.8,'none',ink)
+   }
+   return true
+  }
+  if(mats.starPhase!=null&&(l.id==='stars_back'||l.id==='stars_front')){
+   const spark='M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z'
+   const m=local()
+   for(let i=0;i<4;i++){
+    const a=.33+(i+mats.starPhase)*Math.PI/2,x=45*Math.cos(a),z=10*Math.sin(a)
+    if((z<0)===(l.id==='stars_back'))
+     draw(m.translate(x+3,z-.08*x).rotate(19-18*Math.cos(a)).scale(.58+z*.012),spark,0,'#ffca43','none')
+   }
+   return true
+  }
+  if(mats.spritzElbows?.includes(l.id)||l.id===mats.cornerElbow?.id){
    // Compute from the resolved joints so the ink also follows blended poses.
    const layers=[...mats.keys()],upper=layers.find(t=>t.id===l.parent)
    const palm=layers.find(t=>t.parent===l.id&&t.kind==='hand')
@@ -2762,9 +3084,10 @@ function flightDrawing(mats,l,item,frame,draw){
     const [a,e,w]=[upper,l,palm].map(t=>mats.get(t).translate(t.x,t.y))
     const line='M'+e.e+' '+e.f+'L'+w.e+' '+w.f
     const length=Math.hypot(e.e-a.e,e.f-a.f)||1
-    const join='M'+e.e+' '+e.f+'L'+(e.e+9*(a.e-e.e)/length)+' '+(e.f+9*(a.f-e.f)/length)
-    draw(new DOMMatrix(),line,15.408,'none',ink)
-    draw(new DOMMatrix(),line+' '+join,7.776,'none',paper)
+    const reach=mats.cornerElbow?mats.cornerElbow.outer*.57:9
+    const join='M'+e.e+' '+e.f+'L'+(e.e+reach*(a.e-e.e)/length)+' '+(e.f+reach*(a.f-e.f)/length)
+    draw(new DOMMatrix(),line,mats.cornerElbow?.outer??15.408,'none',ink)
+    draw(new DOMMatrix(),line+' '+join,mats.cornerElbow?.inner??7.776,'none',paper)
     return true
    }
   }
@@ -2805,6 +3128,21 @@ function flightDrawing(mats,l,item,frame,draw){
  }
  const limb=mats.court?.paths.get(l)||mats.paths?.get(l)
  if(limb&&item===stock[l.k]){
+  if(limb.jeans){
+   const [hx,hy,kx,ky,x,y]=limb.line.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
+   const angle=(u,v)=>Math.atan2(-u,v)*180/Math.PI
+   const a=angle(kx-hx,ky-hy),b=angle(x-kx,y-ky)
+   const base=new DOMMatrix(),basis=(u,v,r)=>base.translate(u,v).rotate(r).scale(limb.jeans,1)
+   const hip=basis(hx,hy,a),knee=basis(kx,ky,(a+b)/2),shin=basis(x,y,b)
+   const pt=(m,u,v)=>{const p=m.translate(u,v);return p.e+' '+p.f}
+   const hem='M'+pt(hip,-12,2)+'L'+pt(hip,12,2)+'L'+pt(knee,12,0)+
+    'Q'+pt(shin,12,-18)+' '+pt(shin,17,2)+'Q'+pt(shin,0,5)+' '+pt(shin,-17,2)+
+    'Q'+pt(shin,-12,-18)+' '+pt(knee,-12,0)+'Z'
+   draw(base,hem,3.6,'#7998a1','#241d17')
+   draw(shin,'M-15 -4Q0 -2 15 -4',1.8,'none','#241d17')
+   if(limb.tear)draw(shin,'M-9 -30Q-1 -34 7 -29L4 -24Q-3 -22 -8 -26Z',1.8,'#fff9ea','#241d17')
+   return true
+  }
   const m=new DOMMatrix()
   draw(m,limb.line,limb.outer??12.6*limb.width,'none','#241d17')
   if(limb.inner!==0)draw(m,limb.line,limb.inner??6.55*limb.width,'none',limb.fill||'#fff9ea')
@@ -2887,6 +3225,7 @@ function drawOrder(ls,action){
 }
 function drawingMatrix(mats,l){
  const palm=mats.palmTurn,m=mats.get(l)
+ if(l===mats.ponyGrip)return m.translate((2*l.px-1)*l.w,0)
  return palm&&palm.id===l.id&&palm.k===l.k&&!l.flip?
   m.translate(l.x,l.y).rotate(palm.angle).scale(-1,1).translate(-l.x,-l.y):m
 }

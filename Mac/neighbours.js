@@ -673,6 +673,29 @@ globalThis.LEND=(()=>{
   const f=smooth((age-.4)/.37)
   return phase==='hop'?f:phase==='out'?1-f:0
  }
+ function carryMail(g,x,y,n,step){
+  g.save();g.translate(x-14,y+2);g.rotate(step*.04)
+  g.lineJoin='round';g.strokeStyle='#241e1c'
+  for(let i=0;i<n;i++){
+   g.fillStyle='#d3a56e';g.lineWidth=3
+   g.fillRect(-22,-22,45,22);g.strokeRect(-22,-22,45,22)
+   g.fillStyle='#fff9ec';g.lineWidth=1.5
+   g.fillRect(-4,-22,8,10);g.strokeRect(-4,-22,8,10)
+   g.translate(0,-21)
+  }
+  g.restore()
+ }
+
+ // The yellow backpack stays on Kit through the race.
+ function carryPack(g,m,x,y,scale,shift){
+  g.save()
+  g.translate((m.a*x+m.c*y+m.e-240)*scale,(m.b*x+m.d*y+m.f-395)*scale+shift+12)
+  g.transform(m.a,m.b,m.c,m.d,0,0)
+  g.lineJoin='round';g.strokeStyle='#241e1c';g.fillStyle='#efb640';g.lineWidth=3
+  const bag=carryPack.bag??=new Path2D('M-24 -11V-51Q-17 -77 21 -59L26 -12Z')
+  g.fill(bag);g.stroke(bag);g.stroke(carryPack.zip??=new Path2D('M-17 -34H18M-10 -30V-25'))
+  g.restore()
+ }
  function paint(a,live){
   const {body,shade,ctx,texture,ankles,beginInk}=a.rig
   const on=live&&phase==='hop',off=live&&phase==='out',play=live&&(phase==='play'||phase==='inspection')
@@ -695,9 +718,29 @@ globalThis.LEND=(()=>{
   a.paint=clock
   const feet=join>.96?ankles(nx,nz,depth).map(([u,v])=>[u/scale,v/scale]):null
   beginInk(depth)
+  // The mission keeps all input, landing, heading and timing decisions.
+  if(['kid','mail','dance'].includes(a.key)&&!demo&&!away){
+   const dance=play&&a.key==='dance'
+   const back=a.key!=='dance'&&(play||on&&t>.67||off&&t<.26)
+   const act=a.speaking||live&&(phase==='ask'||phase==='thanks')?'Talk':
+    dance?'Wave':play&&shoeWalk>.1?'Walk':'Idle'
+   // Compensate for the existing x squash when turning into and out of the shoes.
+   const collars=feet&&a.key!=='dance'&&(on||off)?feet.map(([x,y])=>[x*(scale/body.scale.x),y]):feet
+   const wear={feet:collars,transfer:on?t:off?1-t:null,
+    step:dance?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
+    jump:play&&!P.grounded?1:jump}
+   if(a.key==='kid'&&back)wear.pack=carryPack
+   if(play&&a.key==='mail'&&round.load)wear.carry=(g,x,y)=>carryMail(g,x,y,round.load,wear.step)
+   if(window.paintNeighborRig?.(a.key,ctx,back?4:0,act,clock,wear)){
+    // Dee stays front-facing throughout the jump.
+    if(a.key==='dance')body.scale.x=scale
+    texture.needsUpdate=true
+    return
+   }
+  }
   // The same Ghost waits here while his street walker is away. Keep the
   // hand-animated flowers, borrowed shoes and farewell with their scene.
-  const dressed=['ghost','hoops','pizza','gus','king','mail','kid'].includes(a.key)||
+  const dressed=['ghost','hoops','pizza','gus','king'].includes(a.key)||
    a.key==='skater'&&a.holdBoard
   const waiting=dressed&&!away&&!demo&&
    (!live||phase==='ask')&&!(a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar')

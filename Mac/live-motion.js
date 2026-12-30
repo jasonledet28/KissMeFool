@@ -12,7 +12,7 @@ function liveActor(part,bundle){
  const $=()=>({value:act}),layers=()=>ls
  /*MATRIX*/
  const {clips:durations,actionBlendMs,sameStride}=window.labRig
- const clips={Rest:1,Float:1,Hop:1,...durations}
+ const clips={Rest:1,Float:1,Hop:1,...durations,...bundle.durations}
  const poses=new Map()
  let origin=0,key,shown,from,changedAt,motion
  function reset(){origin=0;act=key=shown=from=motion=undefined}

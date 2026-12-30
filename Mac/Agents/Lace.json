@@ -1,8 +1,8 @@
 {
-  "build": "2.18.642",
-  "date": "2026-12-29T18:53:31-05:00",
-  "finding": "The first ten ran front and rear in Playtest. The next ten matched 17,360 sampled drawings between Parts and review. Ollie now keeps his board on the same side of his face during a change of action.",
-  "next": "Check the second group on court and at normal story handoffs. Keep the original shooting wrist, loaded prop and any custom positions.",
+  "build": "2.18.643",
+  "date": "2026-12-29T19:05:19-05:00",
+  "finding": "Rounds 3 to 5 join Rig Review, Characters and Playtest. Kit, Bea and Dee keep their current costumes during the shoe transfer. Preserve the saucer clock, crowned heads, Flower Face sleeve clearance, moving denim and original save layers.",
+  "next": "Follow through on hand clearance and foot placement for each mouse and bird, then retest the packaged scenes.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -21,7 +21,7 @@
   },
   "watch": {
     "Laces/Mac/runtime.js": "6f673eea681f3fe38b476ec25bcd16d2ceafffe00debbb31d210b20ccc81a28a",
-    "Laces/Mac/editor.js": "346e050fb9c9a78b442a32b043cbbd05346d75b49e5eb87c37d1fbaa61acf2c1",
+    "Laces/Mac/editor.js": "f261698755ede95593e8fa78cb56dade824a29f9baace7fa817092069376e572",
     "Laces/Mac/shoe-store.js": "0beead5a2f224c045dcb406bd9f4816e2343557b6d3e988874139620d20677db",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"
   }
