@@ -623,3 +623,20 @@ F903, round 31296DF2. Compare the saved 2.18.667 views with Stand, Idle, Walk, R
 At larger scale the first pass showed a thin second line at the back of the neck. In 669 the band sits two units higher over the rear seam, two units lower in front and closer to the center of the neck in the four forward turns. The knot briefly touches the bill during the deepest scripted nod.
 
 Compared 3,472 samples with the 667 version. Only the two profile bows and the eight scarves changed. Both rigs retain their original foot and wing timing. Repeated setup and saved edits were checked on copies. Hands, shoes and held props are N/A. Continuous street encounters and exported strips remain untested.
+
+## 2.18.670–671 · Rear turns across the flock
+
+F904 extends F900 and F902. Round 46D6E8EB marked six birds in Stand. Jason clarified that every bird should follow the same rule across animations. The earlier test sampled marked headings and missed the rest of the flock. It also checked wing placement without verifying which wing led a wave.
+
+In Rear L, the screen-left wing sits over the body. The screen-right wing emerges from behind it. Rear R mirrors that arrangement. The mirrored drawings keep their existing layer IDs. Check screen position and paint order separately.
+
+| Cast reference | Checks 1–3, identity and ink | Checks 4–7, wing contact and depth | Checks 8–12, motion and playback |
+| --- | --- | --- | --- |
+| Cap Bird | Retained the original thin stroke and the older saved crop. | Added the second wing. Moved the far tip out 16 units to keep it visible behind the body. | Checked all 434 rear frames. Both strokes stay attached and the near wing leads the wave. |
+| b0 Pigeon, stored as Crown Goose | Kept the crown, collar and striped wing. | Reused the folded Back wing in front and tucked the long wing behind the body. | Both wings move independently. Checked the separate flight drawing. |
+| b1–8, b10 and b19 | Retained the individual contours, coloring and head details. | Separated the shoulders to fit each body. Square Chick keeps the extended tail. | Checked both rear turns through all seven actions. |
+| b9 and b11–18 | Retained the earlier nine fits and the scarf and bow changes. | Preserved the narrower far wing placement on Dot Triangle. | The visible wing now leads Wave and Talk. The other six directions keep their previous performance. |
+
+Checked 21 birds in 294 combinations of direction and action, including 9,114 rear frames. In 3,200 scripted samples, only the two rear turns on the eleven newly fitted flock birds differed. Copies of saved projects from 665 through 670 converged on the same 176 rigs. Reopening them left every layer unchanged. The protected edit test caught a reordered Cap Bird rig and the revised check preserves that order. Continuous street encounters and exported strips remain untested.
+
+In the running 671 app, verified both Spike Crest rear angles in Rig Review and restored Stand, Left, Solo. The working save matched all 42 rear views. The 21 packaged rigs matched Parts on 36,456 frames across eight directions. Checked the street renderer on another 2,880 idle, walk and dodge frames plus the handoff to scripted flight.

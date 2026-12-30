@@ -552,6 +552,132 @@ function separateAccessories(project){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=671)return 0
+ const interim=S.castFitVersion===670
+ let count=fitCastPass669(S)
+ // F904. Look for every active wing rig, including the two that used
+ // to have just one diagonal wing. Leave archived and private rigs alone.
+ const ref={cast:{},custom:{}}
+ for(const name of rigBatches.flat()){
+  const views=templates[name]
+  if(S.cast[name]&&views?.['Rear R']?.some(l=>l.kind==='wing'))
+   ref.cast[name]=structuredClone(views)
+ }
+ if(Object.keys(ref.cast).length)fitCastPass669(ref)
+ const previous=interim?structuredClone(ref):null
+ if(previous)fitCastPass670(previous)
+ for(const [name,views] of Object.entries(ref.cast)){
+  const cap=name==='Cap Bird · Ink',pigeon=name==='Crown Goose · Ink'
+  for(const side of [1,-1]){
+   const key=side===1?'Rear R':'Rear L',ls=S.cast[name][key],base=views[key]
+   if(!ls||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   const by=id=>base.find(l=>l.id===id)
+   const body=by('body'),far=by('wing_left')
+   let near=by('wing_right')
+   // The earlier Owl group already has the right depth and spacing.
+   if(!body||!far||near&&base.indexOf(far)<base.indexOf(body)&&base.indexOf(body)<base.indexOf(near))continue
+   if(cap){
+    // Older Cap Bird imports have a different crop and no gesture seeds.
+    // Preserve that crop, the individual cap and every non-wing layer.
+    const wing=ls.find(l=>l.id===far.id)
+    if(!wing||ls.some(l=>l.poseOnly||l.order)||!sameRegistration(ls.map(l=>l.id),base.map(l=>l.id))||
+       ls.find(l=>l.id==='body')?.x!==body.x)continue
+    const clean=structuredClone(far)
+    if(!wing.poses||Object.keys(wing.poses).every(a=>a==='Rest'))delete clean.poses
+    const legacy={...clean,w:28,h:35,px:(side===1?25.5:2.5)/28,py:2.5/35}
+    const match=l=>{
+     if(sameRegistration(wing,l))return true
+     if(!interim)return false
+     writePose([l],'Rest',[{...poseLayers([l],'Rest')[0],x:2*body.x-l.x,flip:true,px:1-l.px}])
+     return sameRegistration(wing,l)
+    }
+    if(!match(clean)&&!match(legacy))continue
+    const rear=structuredClone(wing)
+    if(rear.poses){
+     delete rear.poses.Rest
+     if(!Object.keys(rear.poses).length)delete rear.poses
+    }
+    near={...structuredClone(rear),id:'wing_right',x:2*body.x-rear.x,flip:true,px:1-rear.px}
+    for(const pose of Object.values(near.poses||{}))pose.r=-pose.r
+    // Let the tip peek out from behind the breast, even at rest.
+    rear.x-=side*16
+    ls[ls.indexOf(wing)]=near
+    ls.splice(ls.findIndex(l=>l.id==='body'),0,rear)
+   }else{
+    if(!sameRegistration(ls,base)&&!sameRegistration(ls,previous?.cast[name]?.[key]))continue
+    if(pigeon){
+     const folded=views.back.find(l=>l.id===(side===1?'wing_right':'wing_left'))
+     if(!folded||rigAsset(S,folded.k)!==stock[folded.k])continue
+     near={...folded,id:'wing_right'}
+     base.splice(base.indexOf(body),0,near)
+    }
+    if(!near)continue
+    far.x=body.x-side*body.w*(pigeon?.10:.30)
+    if(!pigeon)far.y-=body.h<100?12:22
+    near.x=body.x+side*body.w*.33
+    const i=base.indexOf(near),j=base.indexOf(far)
+    base[i]=far
+    base[j]=near
+    ls.splice(0,ls.length,...base)
+   }
+   count++
+  }
+ }
+ S.castFitVersion=671
+ return count
+}
+function fitCastPass670(S){
+ if(S.castFitVersion>=670)return 0
+ let count=fitCastPass669(S)
+ const ref={cast:{},custom:{}}
+ for(const label of ['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','Spike Crest','Cap Bird']){
+  const name=label+' · Ink'
+  if(S.cast[name]&&templates[name])ref.cast[name]=structuredClone(templates[name])
+ }
+ if(Object.keys(ref.cast).length)fitCastPass669(ref)
+ for(const [name,views] of Object.entries(ref.cast)){
+  for(const side of [1,-1]){
+   const key=side===1?'Rear R':'Rear L',ls=S.cast[name][key]
+   if(!ls||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   const pose=poseLayers(ls,'Rest'),by=id=>pose.find(l=>l.id===id)
+   const body=by('body'),far=by('wing_left')
+   if(name==='Cap Bird · Ink'){
+    // Earlier saves have a one-unit bleed around the same contour.
+    // Reflect the existing stroke and its pivot together.
+    const clean=poseLayers(views[key],'Rest').find(l=>l.id==='wing_left')
+    const legacy={...clean,w:28,h:35,px:(side===1?25.5:2.5)/28,py:2.5/35}
+    if(!far||!body||ls.some(l=>l.poseOnly||l.order||l.poses?.Rest)||
+       pose.filter(l=>l.kind==='wing').length!==1||body.x!==240||
+       (!sameRegistration(far,clean)&&!sameRegistration(far,legacy)))continue
+    far.x=2*body.x-far.x
+    far.flip=true
+    far.px=1-far.px
+   }else{
+    if(!sameRegistration(ls,views[key]))continue
+    let near=by('wing_right')
+    if(!near){
+     // Pigeon has only the long wing on the diagonal. Borrow the
+     // folded wing from Back for Stand alone.
+     const folded=views.back.find(l=>l.id===(side===1?'wing_right':'wing_left'))
+     if(!folded||rigAsset(S,folded.k)!==stock[folded.k])continue
+     near={...poseLayers([folded],'Rest')[0],id:'wing_right'}
+     pose.push(near)
+    }
+    const pigeon=name==='Crown Goose · Ink'
+    far.x=body.x-side*body.w*(pigeon?.10:.30)
+    if(!pigeon)far.y-=body.h<100?12:22
+    near.x=body.x+side*body.w*.33
+    far.order={Rest:pose.indexOf(body)-.5}
+    near.order={Rest:pose.length}
+   }
+   writePose(ls,'Rest',pose)
+   count++
+  }
+ }
+ S.castFitVersion=670
+ return count
+}
+function fitCastPass669(S){
  if(S.castFitVersion>=669)return 0
  let count=fitCastPass667(S)
  // F903. Reconstruct the exact previous registration before adjusting
@@ -2060,10 +2186,10 @@ function birdMotion(view,time,act,motion,project){
    if(l.kind==='tail')angle+=side*tilt*(walk?(spike?7:fluff?5:3)*sin(2*p-1.1):jump*6-land*5)
   }
   if(l.kind==='wing'){
-   // Both profiles use wing_left for the near wing. Mirror its arc, not
-   // its depth, so it lifts toward open air rather than across the eyes.
    const left=l.id==='wing_left',front=v===0||v===4
-   const near=front?(v===0?left:!left):left
+   // On a rear turn, wave with the exposed wing. The mirrored art
+   // carries the same layer IDs, so use the actual order for both sides.
+   const near=front?(v===0?left:!left):v===3?view.indexOf(l)>view.indexOf(body):left
    const reach=cap?(front?60:48):front?73:v===2?43:51
    angle=(left?side:-side)*((near?reach:8)*greeting+(float?(cap?21:42)+16*sin(2*p):jump*(cap?36:47)-land*7)
     +(talk?(near?18:7)*(1-cos(p))+.9*nod:walk?(run?11:4)+5*shift:2*shift))

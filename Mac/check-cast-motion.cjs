@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,fitCastPass642,fitCastPass655,fitCastPass664,fitCastPass667,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,fitCastPass642,fitCastPass655,fitCastPass664,fitCastPass667,fitCastPass669,fitCastPass670,rigBatches,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -168,7 +168,7 @@ for(const key of ['¾ R','¾ L']){
   by(old.cast[chick][key],'tail').x+=[0,17,11,15,0,-15,-11,-17][i]
  }
  const updated=structuredClone(old)
- assert.equal(fitCastPass(updated),18)
+ assert.equal(fitCastPass(updated),20)
  assert.equal(fitCastPass(updated),0)
  for(const part of [chick,owl]){
   assert.deepEqual(updated.cast[part],S.cast[part])
@@ -192,7 +192,7 @@ for(const key of ['¾ R','¾ L']){
  by(old.cast[chick].side,'tail').x++
  by(old.cast[owl].Left,'ear_right').poses={Wave:{x:205}}
  const edits=structuredClone(old.cast)
- assert.equal(fitCastPass(old),15)
+ assert.equal(fitCastPass(old),17)
  assert.deepEqual(old.cast[chick].side,edits[chick].side)
  assert.deepEqual(old.cast[owl].Left,edits[owl].Left)
 }
@@ -310,6 +310,85 @@ assert.equal(reviewed,32)
  assert.deepEqual(old.cast[part].Left,saved[part].Left)
  assert.deepEqual(old.cast[scarf],saved[scarf])
  assert.equal(fitCastPass(old),0)
+}
+// In 670 Stand alone changed the rear wing depth. Check the older Cap Bird
+// crop too, including a saved pivot that must keep its registration.
+for(const label of ['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','Spike Crest','Cap Bird']){
+ const name=label+' · Ink',project={cast:{[name]:structuredClone(templates[name])},custom:{}}
+ api.fitCastPass669(project)
+ const before=structuredClone(project.cast[name])
+ assert.equal(api.fitCastPass670(project),2)
+ for(const key of rigViewKeys){
+  const ls=project.cast[name][key],side=key==='Rear R'?1:key==='Rear L'?-1:0
+  if(!side){assert.deepEqual(ls,before[key]);continue}
+  for(const act of ['Base',...rigActions])if(act!=='Rest'){
+   const resolved=raw=>api.drawOrder(poseLayers(raw,act),act).map(({order,...l})=>l)
+   assert.deepEqual(resolved(ls),resolved(before[key]))
+  }
+  const pose=api.drawOrder(poseLayers(ls,'Rest'),'Rest'),body=pose.find(l=>l.id==='body')
+  const wings=pose.filter(l=>l.kind==='wing'&&!l.hide)
+  assert.equal(wings.length,label==='Cap Bird'?1:2)
+  assert((wings.at(-1).x-body.x)*side>0&&pose.indexOf(wings.at(-1))>pose.indexOf(body))
+  if(wings.length===2)assert((wings[0].x-body.x)*side<0&&pose.indexOf(wings[0])<pose.indexOf(body))
+  const edited=structuredClone(before[key]),wing=edited.find(l=>l.id==='wing_left')
+  if(label==='Cap Bird')Object.assign(wing,{w:28,h:35,px:(side===1?25.5:2.5)/28,py:2.5/35})
+  const copy=()=>({cast:{[name]:{[key]:structuredClone(edited)}},custom:{},castFitVersion:669})
+  assert.equal(api.fitCastPass670(copy()),1)
+  wing.px+=.01
+  const local=copy()
+  assert.equal(api.fitCastPass670(local),0)
+  assert.deepEqual(local.cast[name][key],edited)
+ }
+}
+// F904. Exercise the whole flock, including birds without individual
+// notes. Check the painted depth and the side of the actual wave.
+{
+ const birds=api.rigBatches.flat().filter(n=>templates[n]?.['Rear R']?.some(l=>l.kind==='wing'))
+ assert(birds.length>=21)
+ const saved={cast:Object.fromEntries(birds.map(n=>[n,structuredClone(templates[n])])),custom:{}}
+ api.fitCastPass669(saved)
+ const interim=structuredClone(saved)
+ api.fitCastPass670(interim)
+ for(const source of [saved,interim]){
+  const before=structuredClone(source.cast)
+  assert.equal(fitCastPass(source),24)
+  for(const name of birds)for(const [dir,key] of rigViewKeys.entries()){
+   const ls=source.cast[name][key]
+   assert.deepEqual(ls,S.cast[name][key])
+   if(dir!==3&&dir!==5){
+    assert.deepEqual(ls,before[name][key])
+    continue
+   }
+   const side=dir===3?1:-1
+   for(const act of rigActions){
+    const layers=poseLayers(ls,act),draw=api.drawOrder(layers,act)
+    const body=draw.find(l=>l.id==='body'),wings=draw.filter(l=>l.kind==='wing'&&!l.hide)
+    assert.equal(wings.length,2)
+    const [far,near]=wings
+    assert(draw.indexOf(far)<draw.indexOf(body)&&draw.indexOf(near)>draw.indexOf(body))
+    assert((far.x-body.x)*side<0&&(near.x-body.x)*side>0,[name,key,act].join(' '))
+    assert(wings.every(l=>l.parent==='body'))
+    if(act==='Wave'){
+     const m=api.frame(layers,{part:name,dir,act},.42,source)
+     const angle=l=>Math.atan2(m.get(l).b,m.get(l).a)
+     const turn=l=>Math.abs(Math.sin(angle(l)-angle(body)))
+     assert(turn(near)>turn(far)+.2,name+' '+key+' far wing waving')
+    }
+   }
+  }
+  assert.equal(fitCastPass(source),0)
+ }
+ // Preserve a private pose on either one-wing rig and a private layer order.
+ for(const name of ['Crown Goose · Ink','Cap Bird · Ink','Square Chick · Ink']){
+  const local={cast:{[name]:structuredClone(templates[name])},custom:{}}
+  api.fitCastPass670(local)
+  const views=local.cast[name]
+  views['Rear L'].find(l=>l.kind==='wing').poses={Walk:{x:202}}
+  views['Rear R'].reverse()
+  const prior=structuredClone(views)
+  assert.equal(fitCastPass(local),0)
+  assert.deepEqual(views,prior)
+ }
 }
 const snapshot=JSON.stringify(S.cast)
 assert.equal(fitCastPass(S),0)

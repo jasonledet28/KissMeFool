@@ -100,13 +100,14 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   }
   if(a.tip&&profile)a.tip.set((9*bow+cs*x-sn*(y-belly)+tx)/100,-(belly+sn*x+cs*(y-belly)+ty)/100,0)
   const yellow='#f2b840',slate='#474345',pale='#ede9df'
+  const rear=!a.layer&&v===3
   const flank=(s,near)=>{
    const flap=unit(s<0?a.wingL:a.wingR)
-   const px=straight?s*half*.78:near?6*reach+lean*7-2*bow:half*.32
+   const px=rear?(near?.33:-.10)*121.5/1.85:straight?s*half*.78:near?6*reach+lean*7-2*bow:half*.32
    const py=belly-11+5*squash+6*lean-12*bow
-   const length=straight? .35:near?.7+.3*reach:.42*unit((flap-.36)*4)
+   const length=straight||rear&&near? .35:near||rear?.7+.3*reach:.42*unit((flap-.36)*4)
    layer(s<0?'wing_left':'wing_right','wing',px,py)
-   at(px,py,-turn*.78,straight?s:near?-1:1,1,()=>at(0,0,-1.68*flap,length+.51*flap,1-.2*flap,()=>{
+   at(px,py,-turn*.78,straight||rear?s:near?-1:1,1,()=>at(0,0,-1.68*flap,length+.51*flap,1-.2*flap,()=>{
     const wing='M0 0 Q2 -9 16 -7 Q29 -5 41 14 Q35 22 19 19 Q1 15 0 0Z'
     path(wing,pale,0)
     path('M17 -7 Q13 5 1 7 L4 12 Q17 8 22 -5Z M27 -2 Q23 10 9 15 L16 18 Q27 13 32 3Z',slate,0)
@@ -127,7 +128,8 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
     at(-reach*23,belly+(straight?-2:10),straight?0:back?.72:1.04,1,1,()=>path('M-7 -3L-6 22Q-6 24 -4 24L6 23L8 -4Z',slate,3.7))
    }
    if(!back&&!straight)tailFeathers()
-   if(!straight&&a.wingR>.36)flank(1,false)
+   if(rear)flank(-1,false)
+   else if(!straight&&a.wingR>.36)flank(1,false)
    layer('body','body',0,belly,'')
    // Join the two arcs of the collar exactly at the contour.
    const n=r*.87,l=x-n,h=x+n,j=y+r*.63
@@ -190,7 +192,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
    if(back)tailFeathers()
    if(!a.grip||!profile){
     if(straight){flank(-1,true);flank(1,true)}
-    else flank(-1,true)
+    else flank(rear?1:-1,true)
    }
   })
   if(profile&&a.grip)knifeWing(half,belly,pale)
@@ -204,7 +206,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
  // Parts fits each heading after import. Match its placements for
  // scripted motion without baking them into the source layers twice.
  const owl=k===11&&!a.layer
- const rearPair=!a.layer&&v===3&&(k===9||k>=11&&k<=18)
+ const rearPair=!a.layer&&v===3
  const wing=s=>{
   const near=straight||s<0
   const flap=s<0?a.wingL:a.wingR
@@ -213,7 +215,7 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
   let y=cy-(separate?5:0)
   if(rearPair){
    // Dot Triangle narrows at the shoulder, so keep its far wing close.
-   const width=long?104:k===16?112:119
+   const width=long?104:separate||k===14?119:k===1?149:k===3||k===10?110.5:112
    x=(owl?(s<0?-40:44):width*(s>0?.33:k===14?-.19:-.30))/1.85
    if(s<0)y-=(separate?12:22)/1.85
   }else if(!a.layer&&k===16&&v===1&&s<0)x-=14/1.85
