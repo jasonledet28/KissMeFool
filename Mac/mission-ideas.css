@@ -1,0 +1,71 @@
+/* Mission notebook. Keep the existing character form styling in the other tab. */
+.mi-mode,.mi-mode>div,.mi-actions,.mi-layout button,.mi-task-top,.mi-step,.mi-reward,.mi-title,.mi-list button span{display:flex;align-items:center}
+.mi-mode{gap:10px 18px;flex-wrap:wrap;margin-bottom:20px}
+.mi-mode>div{border-radius:11px;padding:3px;border:1px solid var(--edge);background:#ebe7db}
+.mi-mode button{background:transparent;border-color:transparent;padding:7px 16px}
+.mi-mode button:hover{background:var(--white)}
+.mi-mode button[aria-pressed=true]{color:white;background:var(--green)}
+.mi-layout{grid-template-columns:minmax(0,1fr) clamp(260px,24vw,315px)}
+.mi-layout button{gap:6px;justify-content:center;line-height:1.3;padding:9px 12px}
+.mi-layout svg{flex:none}
+.mi-layout button,.mi-layout input,.mi-layout textarea{outline-offset:1px}
+.mi-layout :focus-visible{outline:2px solid var(--green)}
+.mi-detail{min-width:0}
+.mi-summary{border-top:4px solid #e9b844;padding:15px 21px 17px}
+.mi-actions{gap:6px}
+.mi-summary .kicker{margin:0}
+.mi-summary button[data-mi=complete]{color:var(--green);border-color:#b4cebf;background:#ecf5eb}
+.mi-summary button[data-mi=complete]:hover{background:#d7ebdd}
+.mi-layout button.mi-remove{padding:7px;color:#75796f;background:transparent;border-color:transparent;flex:none}
+.mi-layout button.mi-remove:hover{color:#9b3a26;background:#fae5db}
+.mi-title{position:relative;margin:4px 0 2px}
+.mi-title svg{position:absolute;right:9px;color:#707366;pointer-events:none}
+.mi-title input,.mi-layout textarea{margin:0;border:1px solid transparent;min-width:0;line-height:1.45;resize:none;overflow:hidden;min-height:0;background:none;padding:5px 7px;border-radius:6px}
+.mi-title input{font:700 30px/1.2 Georgia;letter-spacing:-.65px;padding:2px 32px 3px 6px}
+.mi-title,.mi-summary textarea{margin-left:-7px}
+.mi-summary textarea{color:#55594f}
+.mi-layout textarea:hover,.mi-title input:hover{background:#f5f2e9}
+.mi-layout textarea:focus,.mi-title input:focus{background:white}
+.mi-heading{margin:22px 0 12px}
+.mi-heading h2,.mi-list h2{margin:0}
+.mi-heading h2 span{font:600 13px system-ui;color:#65695e;vertical-align:middle;letter-spacing:0;margin-left:2px}
+.mi-task{border:1px solid var(--edge);border-radius:13px;background:var(--white);padding:15px 17px 11px;margin:0 0 12px}
+.mi-task-top{gap:10px}
+.mi-number{display:grid;place-items:center;color:#184d3b;background:#d7ebdd;border-radius:50%;font-size:13px;font-weight:700;flex:0 0 29px;height:29px}
+.mi-task-top textarea{font-size:16px;font-weight:650;flex:1}
+.mi-reward{margin:0;gap:5px;color:#60553b;font-size:12px}
+.mi-reward svg{color:#8c640b}
+.mi-reward input{width:clamp(118px,11vw,174px);margin:0 0 0 4px;color:#262920;padding:7px 9px;font-size:13px}
+.mi-steps{margin:6px 0 0 42px}
+.mi-step{gap:6px;margin:5px 0}
+.mi-step span{flex:none;font-size:12px;color:#606760;min-width:1.5em;text-align:right;font-variant-numeric:tabular-nums}
+.mi-step textarea{background:white;border-color:#e6e3d9;padding:7px 10px}
+.mi-layout .mi-add-step{padding:6px 5px 6px 1px;color:var(--green);background:transparent;border-color:transparent}
+.mi-layout .mi-add-step:hover{background:#ecf4e9}
+.mi-list{padding:17px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.mi-list .line{gap:8px}
+.mi-list button[data-mi=new-theme]{padding:8px 10px;color:var(--green)}
+.mi-group{margin-top:19px}
+.mi-group .kicker{margin:0 0 9px 2px;color:#64695e}
+.mi-group button{width:100%;text-align:left;justify-content:space-between;gap:7px;margin:6px 0 0;padding:12px 11px}
+.mi-group button span{min-width:0;gap:6px;overflow-wrap:anywhere}
+.mi-group button small{font-weight:500;white-space:nowrap}
+.mi-group button[aria-pressed=true]{border-color:#448664;background:#d7ebdd;color:#194c3b}
+.mi-group button[aria-pressed=true] small{color:#285841}
+.mi-group p{padding:0 2px;font-size:13px}
+.mi-empty{padding:38px}
+.mi-warning,#miRetry{background:#ffe1d0;color:#8a321e}
+#miRetry{border-radius:10px;padding:10px 15px;margin-bottom:12px}
+#miRetry button{margin-left:10px}
+@media(max-width:1070px){
+ .mi-task-top{display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:7px}
+ .mi-task-top .mi-remove{grid-row:1;grid-column:3}
+ .mi-reward{grid-column:2/-1;margin:0 0 5px 7px}
+ .mi-reward input{flex:1;min-width:0}
+ .mi-steps{margin-left:38px}
+}
+@media(max-width:840px){
+ .mi-layout{grid-template-columns:minmax(0,1fr)}
+ .mi-list{position:static;grid-row:1;max-height:250px}
+ .mi-steps{margin-left:0}
+}

@@ -123,6 +123,8 @@ editor=('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/G
 # The migration is conditional on older saved scenes, so a fresh launch alone misses this.
 if editor.index('const dialogueBook=') > editor.index('upgradeTreehouseWelcome(project)'):
     raise ValueError('Load dialogue defaults before upgrading saved treehouse scenes')
+editor=editor.replace('/*MISSION_IDEAS*/',Path('Mac/mission-ideas.js').read_text())
+shutil.copyfile('Mac/mission-ideas.css',out/'mission-ideas.css')
 editor=editor.replace('/*RIG_REVIEW*/',Path('Mac/rig-review.js').read_text())
 import team
 directory=team.snapshot()

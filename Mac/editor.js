@@ -4,7 +4,7 @@ const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="agents.css"><section></section>'
+root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="agents.css"><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
 // Keep thousands of nested layers out of WebKit's native object conversion.
 // The launch copy travels as one string. No changes to saved editor objects.
@@ -149,12 +149,13 @@ function banner(){
 function home(){
  const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
  return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${project.name==='Laces'?'<img class="lacesLogo" src="laces-logo.png" alt="Laces" width="2157" height="729">':esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
- <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Rig Review','Play the saved rigs from eight angles and leave feedback on individual frames.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Accessories Shop','Try on hats and preview socks in 3D.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Connect characters with a delivery quest.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
+ <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Rig Review','Play the saved rigs from eight angles and leave feedback on individual frames.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Accessories Shop','Try on hats and preview socks in 3D.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Plan tasks and rewards by theme or set up a character delivery.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
 }
 /*STUDY*/
 /*STREET*/
 // Saved world upgrades read the dialogue defaults during startup.
 /*DIALOGUE_EDITOR*/
+/*MISSION_IDEAS*/
 /*WORLD*/
 /*DESIGN*/
 /*SOUND_EDITOR*/
@@ -171,7 +172,7 @@ function actorPanel(a){
  ${field('Height in game units','height',a.height,'number','min=".4" max="5" step=".1"')}
  ${page==='World Editor'?btn('Resize all','resizeMatching'):''}
  <div class=line>${field('X','x',a.x,'number','step="0.001" min="-185" max="137"')}${field('Z','z',a.z,'number','step="0.001" min="-125" max="218"')}</div>
- <hr><div class=line>${btn('Dialogue','placed-dialogue')}${btn('Missions','Missions')}${btn('Remove','remove','danger')}</div>`
+ <hr><div class=line>${btn('Dialogue','placed-dialogue')}${btn('Missions','placed-missions')}${btn('Remove','remove','danger')}</div>`
 }
 function story(a){
  if(!a)return '<div class=card><h2>Who’s speaking?</h2><p>Place your first character to start writing.</p><br>'+btn('Choose character','Characters','primary')+'</div>'
@@ -219,13 +220,14 @@ function draw(){
  const a=activeActor()
  if(page==='Sound Studio'){soundStudio.draw();return}
  if(page==='Dialogue'){dialogueStudio.draw(a);return}
+ if(page==='Missions'){missionIdeas.open(a);return}
  if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
  if(page==='3D Object Study'){objectPage();return}
  if(page==='Building Editor'){area.innerHTML=buildingEditor();return}
  if(page==='Hands & Feet'){partsReview.draw();return}
  if(page==='Cast Study'){area.innerHTML=btn('‹ Characters','Characters')+(viewingTown?townSheet():studyPage());if(viewingTown)runTown();return}
  area.innerHTML=(page==='Home'?'':banner())+({
- 'Home':home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),'Missions':()=>story(a),
+ 'Home':home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),
  'Effects':()=>`<div class=card><h2>Rain</h2><p>Set the amount of rain over the game camera.</p><canvas style="background:#ded9c9;width:100%;height:300px;border-radius:12px;margin-top:18px" id=rain width=920 height=300></canvas>${field('Intensity','rain',project.rain,'range','min=0 max=100')}<b id=amount>${project.rain}%</b></div>`,
  'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Lab v${labBuild} · Local playtest based on 877b679. Edit building designs and the palette in Asset Library. Story, My scene and Waterfront use your map edits.</p></div>`
  })[page]()
@@ -259,6 +261,7 @@ async function restore(e){
 root.addEventListener('click',e=>{
  const op=e.target.closest('button')?.dataset.do;if(!op)return
  const value=op.slice(op.indexOf(':')+1)
+ if(op==='placed-missions'){window.labPage('Missions',true);return}
  if(op==='placed-dialogue'){window.labPage('Dialogue',true);return}
  if(op.startsWith('catalog-')){catalogAction(op.split(':')[0],value);return}
  if(op.startsWith('street-')){streetAction(op,value);return}
@@ -679,6 +682,7 @@ window.labPage=(name,placed=false)=>{
  if(name==='Street Study')name='Asset Library'
  if(name==='Playtest')soundStudio.pause()
  else soundStudio.stop()
+ if(name==='Missions')missionIdeas.deliveries=!!placed
  if(name==='Dialogue')dialogueStudio.enter(placed)
  if(name!=='Playtest')dialogueStudio.stop()
  if(name==='Playtest')return showPlaytest()
@@ -695,11 +699,11 @@ window.labPage=(name,placed=false)=>{
 window.replayLaunch=args=>playtest(...args)
 window.labNotice=note
 window.labRefreshState=()=>{
- if(rigReview.busy)return null
+ if(rigReview.busy||missionIdeas.unsaved)return null
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
  if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null
- return {page,people:catalogState.people,objects:catalogState.objects,animation:C.part||cast[C.who]+' · Ink',rig:window.rigModeContext(),act:C.act,dir:C.dir,selected}
+ return {page,deliveries:page==='Missions'&&missionIdeas.deliveries,people:catalogState.people,objects:catalogState.objects,animation:C.part||cast[C.who]+' · Ink',rig:window.rigModeContext(),act:C.act,dir:C.dir,selected}
 }
 const initialReviewTime=reviews.updated
 window.resumeLab=s=>{
@@ -710,5 +714,5 @@ window.resumeLab=s=>{
   if(s.rig||!Object.hasOwn(s,'rig'))openAnimation(s.animation,s.rig||undefined)
   else {C.act=s.act;C.dir=s.dir;C.who=animationTarget(s.animation).who}
  }
- window.labPage(s.page)
+ window.labPage(s.page,s.page==='Missions'&&s.deliveries)
 }
