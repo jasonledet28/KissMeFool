@@ -139,7 +139,8 @@ editorTest.tab=0
 for(const [id,oldVote,edition] of [
  ['princess','',1],['kiss-me-dog','redo',1],['graffiti-kid','',2],['domino','redo',2],
  ['mountain-guy','redo',2],['jo','redo',2],['cheese-slice','redo',3],['berry-softie','redo',3],
- ['little-liberty','redo',3],['vinyl','',3],['moon-hop','redo',3],['lucky-claw','redo',3]
+ ['little-liberty','redo',3],['vinyl','',3],['moon-hop','redo',3],['lucky-claw','redo',3],
+ ['mountain-guy','redo',3],['cheese-slice','redo',4],['berry-softie','redo',4],['vinyl','redo',4],['lucky-claw','redo',4]
 ]){
  const i=ids.indexOf(id),it=figures.items[i],key='toy:'+id
  assert(it.edition>edition)
