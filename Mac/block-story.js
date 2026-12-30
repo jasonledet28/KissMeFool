@@ -994,7 +994,10 @@ globalThis.BLOCK_STORY=(()=>{
    body.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z)
    Object.assign(a.shade,{x,z,jump})
    a.beginInk(body.position.distanceTo(cam.position))
-   neighbourInk(a.ctx,i?'buyer':'surveyor',{time:clock,back:run>0,jump,step:run?Math.sin(run*17):0,talk:job.dialog&&!run&&speaking===body.name,weight:0,load:0})
+   // The scene raises the whole wearer. Avoid a second jump inside the rig.
+   const role=i?'buyer':'surveyor',talk=job.dialog&&!run&&speaking===body.name
+   if(!window.paintNeighborRig?.(role,a.ctx,run?4:0,run?'Run':talk?'Talk':'Idle',clock))
+    neighbourInk(a.ctx,role,{time:clock,back:run>0,jump,step:run?Math.sin(run*17):0,talk,weight:0,load:0})
    a.texture.needsUpdate=true
   }
  }

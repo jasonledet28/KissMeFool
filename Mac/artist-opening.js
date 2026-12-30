@@ -48,8 +48,10 @@ function openingNight(R,frames,{tex,plane}){
  }
  // Her portrait and the in-room character share the same cap and round glasses.
  const curator=shoeWearer('Gallery curator')
+ let lastCurator=-1,liveCurator=false
  const portrait=new Image()
  portrait.onload=()=>{
+  if(liveCurator)return
   const g=curator.ctx
   g.drawImage(portrait,40,20,304,426)
   curator.texture.needsUpdate=true
@@ -143,6 +145,13 @@ function openingNight(R,frames,{tex,plane}){
    if(v.ch===-2){
     m.rotation.y=Math.atan2(cam.position.x-INTERIOR.O.x-p.x,cam.position.z-INTERIOR.O.z-p.z)
     Object.assign(curator.shade,{x:INTERIOR.O.x+p.x,z:INTERIOR.O.z+p.z})
+    if(elapsed-lastCurator>.075&&window.paintNeighborRig){
+     lastCurator=elapsed
+     curator.beginInk(Math.hypot(cam.position.x-curator.shade.x,cam.position.z-curator.shade.z))
+     liveCurator=window.paintNeighborRig('curator',curator.ctx,0,speaking===v?'Talk':'Idle',elapsed)
+     if(!liveCurator&&portrait.naturalWidth)curator.ctx.drawImage(portrait,-114,-321,228,319.5)
+     curator.texture.needsUpdate=true
+    }
     continue
    }
    const target=frames[v.slot].mesh.position
@@ -182,7 +191,7 @@ function openingNight(R,frames,{tex,plane}){
   for(const m of decorations)m.visible=show
   sign.visible=!!data.show
   sign.material.map=data.show?.length===10?soloSign:groupSign
-  elapsed=0;lastHost=-1;blend=0
+  elapsed=0;lastHost=lastCurator=-1;blend=0
   guests.forEach((v,i)=>{
    v.slot=v.first;v.wait=5+i*1.7;v.moving=false
    v.m.visible=v.ch===-2||show

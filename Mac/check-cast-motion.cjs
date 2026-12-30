@@ -705,6 +705,16 @@ for(const part of names){
     if(!m.paths.has(l))continue
     const line=m.paths.get(l).line,points=coords(line)
     assert(points.length>=6&&points.every(Number.isFinite)&&!/(NaN|undefined|Infinity)/.test(line),id+' broken limb')
+    if(l.kind==='forearm'&&m.deckCarry){
+     assert.equal(part,'Ollie · Ink')
+     assert.equal(l.id,'forearm_right')
+     const start=joint(frame,l),grip=joint(frame,at(frame,'hand_right'))
+     close(points[0],start.e,id+' deck sleeve x')
+     close(points[1],start.f,id+' deck sleeve y')
+     close(points[4],grip.e,id+' deck grip x')
+     close(points[5],grip.f,id+' deck grip y')
+     continue
+    }
     if(l.kind==='forearm'){
      assert.equal(l,m.waving[1])
      for(const [i,segment] of m.waving.entries()){

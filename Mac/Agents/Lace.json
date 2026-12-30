@@ -1,8 +1,8 @@
 {
-  "build": "2.18.641",
-  "date": "2026-12-29T18:44:42-05:00",
-  "finding": "The ten Round 1 rigs use the live project in Rig Review and their in-game lineup. Two helmet and ring intersections and an open elbow needed visual correction after matching playback tests. Keep the authored callbacks for shoe swaps, bikes and performance props.",
-  "next": "Check the running build, then compare the five new court and five story rigs in all directions. Verify the loaded rigs against the review and protect approved motion.",
+  "build": "2.18.642",
+  "date": "2026-12-29T18:53:31-05:00",
+  "finding": "The first ten ran front and rear in Playtest. The next ten matched 17,360 sampled drawings between Parts and review. Ollie now keeps his board on the same side of his face during a change of action.",
+  "next": "Check the second group on court and at normal story handoffs. Keep the original shooting wrist, loaded prop and any custom positions.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -21,7 +21,7 @@
   },
   "watch": {
     "Laces/Mac/runtime.js": "6f673eea681f3fe38b476ec25bcd16d2ceafffe00debbb31d210b20ccc81a28a",
-    "Laces/Mac/editor.js": "c1eee2fa0231de64f7ee6e2280d2f6e5471e417ffc554d2cf1bf5007fe3f86a5",
+    "Laces/Mac/editor.js": "346e050fb9c9a78b442a32b043cbbd05346d75b49e5eb87c37d1fbaa61acf2c1",
     "Laces/Mac/shoe-store.js": "0beead5a2f224c045dcb406bd9f4816e2343557b6d3e988874139620d20677db",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"
   }

@@ -181,7 +181,10 @@
    body.visible=true;body.position.set(x,h,z);body.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z)
    Object.assign(shade,{x,z,join:0,jump:lift})
    beginInk(Math.hypot(cam.position.x-x,cam.position.z-z))
-   drawJo(ctx,{time:clock,back:false,feet:null,step,jump:lift,talk:false,weight:0,raise:lift,dribble:1,playing:shooting,done:false,opponent:chapter})
+   // The authored shooter keeps the ball pinned to the raised wrist.
+   const waiting=!shooting&&r.visitorPath.elapsed>=r.visitorPath.duration
+   if(!waiting||!globalThis.paintNeighborRig?.(names[chapter].toLowerCase(),ctx,0,'Idle',clock))
+    drawJo(ctx,{time:clock,back:false,feet:null,step,jump:lift,talk:false,weight:0,raise:lift,dribble:1,playing:shooting,done:false,opponent:chapter})
    texture.needsUpdate=true
    if(!shooting)return
    if(!r.shot){

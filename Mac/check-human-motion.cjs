@@ -94,7 +94,7 @@ function pinned(base,frame,label){
  delete api.motions.Walk
  for(const item of [...Object.values(bundle.stock),...Object.values(bundle.custom)])
   for(const url of [item.url,item.talk?.url])if(url)images.set(url,images.size+1)
- // Compare joint paths at the same sampling rate, including generic Hop.
+ // Compare joint paths at the same sampling rate, including the inherited Hop.
  const reference=api.packLiveRig(stock)
  reference.settings.Hop.fps=bundle.settings.Hop.fps
  const actor=api.liveActor(part,bundle),ref=api.liveActor(stock,reference)
@@ -110,7 +110,7 @@ function pinned(base,frame,label){
     const t=i/n,frame=actor.sample(dir,act,i/24),source=ref.sample(dir,act,i/24)
     const label=dir+' '+act+' '+i
     assert(frame&&source,label+' missing frame, t='+t+', fps='+c.fps+' source '+!!source+' target '+!!frame)
-    if(act!=='Hop')assert(frame.mats.court?.paths.size===6,label+' missing joints')
+    assert(frame.mats.court?.paths.size===6,label+' missing joints')
     for(const l of frame.ls.filter(l=>['body','leg','foot','arm','forearm','hand','head'].includes(l.kind))){
      const b=source.ls.find(q=>q.id===l.id)
      assert.deepEqual(frame.mats.get(l),source.mats.get(b),label+' changed '+l.id)

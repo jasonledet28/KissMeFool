@@ -1,8 +1,8 @@
 {
-  "build": "2.18.641",
-  "date": "2026-12-29T18:28:29-05:00",
-  "finding": "Graffiti Kid shows the back of his gripping hand in all 12 Right Run frames. Jo and Sal point their raised thumbs outward in Front Wave, frame 25.",
-  "next": "Compare Jo and Sal’s raised thumbs with Broccoli, then review Spritz and Gus for shoe roll at both profile contacts.",
+  "build": "2.18.642",
+  "date": "2026-12-29T18:53:31-05:00",
+  "finding": "The fitted Walk and Run keep Bloom’s bag and Ollie’s board attached. Ollie now waves with the clear arm in profile and holds his board out of the way.",
+  "next": "Compare both profile Walk to Wave changes and watch the hand clear the skateboard.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
@@ -11,13 +11,13 @@
     "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
     "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
     "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "c40bcd7e0d6a2ee119f53db6f9943c87b877d45b7cf9f1e5571a2767f3b67ae1"
+    "FEEDBACK_LOG.md": "3736e4cc4b368d1ca16c1dd4196912ed4126ca446737faca816bcdad004f7445"
   },
   "watch": {
-    "Laces/Animation-Lab.html": "24b0147451ae5003f4a9aab52013cb39f301d3e9490a1eaba26a5ddbdf0f6ac2",
-    "Laces/Character Parts.html": "fbccc3a85aaac1c0143444875f6aa1ef1f775f89efa8360d225124ed9832ca28",
-    "Laces/Mac/live-motion.js": "100c0e76c1d0651372c4b606d7206426e5aed87e1abb47376d8dd304fa2db815",
-    "Laces/Mac/rig-review.js": "520672f46fd1509d4145c3976e7796adc4ff89ea07a95ac9045e940f9cdac219",
+    "Laces/Animation-Lab.html": "23c68a58434bfe58283e362b7fd683860cc9f078a1fc9677b73cff1975957cad",
+    "Laces/Character Parts.html": "6b7769483564b579fa5f6fae9503b4f5526e119f2640eeab893c42dfdfdd4e4b",
+    "Laces/Mac/live-motion.js": "3623b66e964a09bc8f1161599b8a8cfd50bd828d3a888cc03b7df5aef051d8ee",
+    "Laces/Mac/rig-review.js": "fad58d94f067cea5e06fd05ba8aaabf8d4b29a70e3685da3e61a1658f099a27b",
     "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
   }
 }

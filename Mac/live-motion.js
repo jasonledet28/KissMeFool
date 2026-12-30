@@ -106,8 +106,8 @@ function drawLiveActor(a,view,action,elapsed,images,audible){
 
 function stageLineup(data){
  const six=data.lineup.six===true,round=data.lineup.round===true
- const x=BBC.cx-4.8,z=six||round?-2.4:-.6
- const gap=six?1.46:1.28
+ const x=BBC.cx-(round?0:4.8),z=six||round?-2.4:-.6
+ const gap=round?1.61:six?1.46:1.28
  // Fit the full row, including the two outside gestures. Keep the
  // regular chase camera so the player can walk right up to the cast.
  let distance=3.3

@@ -75,6 +75,10 @@ function startResidents(data,liveImages){
  // For conversations on a shoeWearer canvas, beginInk() has already
  // established the sole as the origin. Keep that body and its quest cues.
  // The caller retains the original artist's timing for jumping into shoes.
+ // Height of the original art divided by the neutral rig height in pixels.
+ // Keep the eyes and shoes in place across a scripted handoff.
+ const wearerScale={bloom:1/1.24,ghost:.94,mail:.74,kid:.684,skater:.916,
+  surveyor:.784,pip:1.087,nico:1.038,ace:.903,hoops:.921,pizza:.791,curator:.94}
  window.paintNeighborRig=(role,ctx,dir,act,seconds)=>{
   const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
   if(!liveImages||!bundle||data.lineup?.six)return false
@@ -94,7 +98,7 @@ function startResidents(data,liveImages){
   }
   // Undo the scale in bloom-poses.cjs. Allow room for Ghost's original
   // floating motion and tilted crown above the wearer canvas's 336px rise.
-  const scale=role==='bloom'?1/1.24:role==='ghost'?.94:.88
+  const scale=wearerScale[role]??.88
   ctx.drawImage(canvas,-240*scale,-395*scale,480*scale,480*scale)
   return true
  }

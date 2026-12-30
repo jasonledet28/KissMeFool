@@ -275,7 +275,8 @@ async function checkReplay(){
    args=launch
    assert.deepEqual(api.project,before)
    assert.deepEqual(Object.values(play.neighborhoodCast),six)
-   const more=['Jo','Sal','Spritz','Gus','Rat King','TV','Planet Head','Astronaut'].map(n=>n+' · Ink')
+   const more=['Jo','Sal','Spritz','Gus','Rat King','TV','Planet Head',
+    'Bea','Kit','Pip','Nico','Ace','Ollie','Inspector','Curator'].map(n=>n+' · Ink')
    if(mode!=='six')assert.deepEqual(Object.values(play.reviewCast),more)
    assert.deepEqual(Object.keys(play.liveRigs),mode==='six'?six:[...six,...more])
    if(['soda209','cinema','arcade','tricks'].includes(mode))assert.equal(play.mode,mode)

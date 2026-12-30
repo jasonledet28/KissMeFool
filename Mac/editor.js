@@ -412,15 +412,26 @@ async function playtest(mode,point,focus,readerPreview){
    // Bikes, shoe sequences and other authored scenes retain their own art.
    if(!data.lineup){
     data.reviewCast={}
+    const roles=new Set(['pizza','hoops','spritz','gus','king','r21','r29',
+     'mail','kid','pip','nico','ace','skater','surveyor','curator'])
     for(const part of rigBatches.flat()){
      const role=castIndex[part]?.castId
-     if(!['pizza','hoops','spritz','gus','king','r21','r29','r13'].includes(role)||!viewsFor(part))continue
+     if(!roles.has(role)||!viewsFor(part))continue
      data.reviewCast[role]=part
      data.liveRigs[part]??=packLiveRig(part)
     }
    }
   }
   for(const a of data.actors){
+   // Old world instances have a native index but no part identifier.
+   // Do not promote residents, which borrow the same body templates.
+   if(!a.part&&a.resident==null&&a.motion?.resident==null&&[3,4,5].includes(a.who)&&data.reviewCast){
+    const id=({3:'Basketball Mouse',4:'TV',5:'Curly Boy'})[a.who]+' · Ink'
+    if(rigBatches.some(batch=>batch.includes(id))&&viewsFor(id)&&rigActionsFor(id).includes(a.act)){
+     data.liveRigs[id]??=packLiveRig(id)
+     a.part=id;a.view=viewKeys[a.dir??0];a.legacyCast=true
+    }
+   }
    if(!a.part&&[0,1].includes(a.who)&&rigActions.includes(a.act)){
     const saved=data.neighborhoodCast?.[a.who===0?'mountain':'ghost']
     if(saved){a.part=saved;a.view=viewKeys[a.dir??0];a.legacyCast=true}
