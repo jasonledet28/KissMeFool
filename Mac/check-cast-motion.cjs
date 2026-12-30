@@ -1544,7 +1544,7 @@ console.log('Separate head details followed saved poses and preserved private ar
   const point=id=>{const l=get(id);return m.get(l).translate(l.x,l.y)}
   return {m,get,point,ls}
  }
- // F988–990. Check the same direction in Stand and each moving clip.
+ // F988–993. Check the requested directions in Stand and each moving clip.
  for(const act of rigActions){
   const time=act==='Rest'?null:.31
   const rear=sample('Dee',3,act,time),profile=sample('Dee',2,act,time)
@@ -1560,20 +1560,34 @@ console.log('Separate head details followed saved poses and preserved private ar
   const quarter=sample('Cowboy',1,act,time)
   assert.equal(quarter.m.turnArt.flipAtWrist,quarter.get('pony'),'Horse faces right '+act)
   for(const dir of rigViewKeys.keys()){
-   const dog=sample('Dog',dir,act,time)
+   // Catch the high heel and the fully folded knee on either foot.
+   const times=act==='Run'?[2/48,.125,.31,.5+2/48,.625]:[time]
+   for(const t of times){
+    const dog=sample('Dog',dir,act,t)
+    for(const side of ['left','right']){
+     const leg=dog.get('leg_'+side),shoe=dog.get('shoe_'+side),lines=[]
+     assert.equal(dog.m.turnArt.cuffs.get(leg),shoe)
+     assert(dog.m.sequence.indexOf(shoe)<dog.m.sequence.indexOf(leg))
+     assert(api.flightDrawing(dog.m,leg,api.stock[leg.k],{},(...args)=>lines.push(args)))
+     const [cuff,hem]=lines.at(-1),ankle=dog.point(shoe.id)
+     assert(hem.endsWith('L14 2H-14Z'))
+     // Measure both ends. Checking only the middle missed cuffs that
+     // twisted off the shoe collar in the passing pose.
+     for(const x of [-13,13]){
+      const corner=cuff.translate(x,0),collar=ankle.translate(x,-15)
+      const label=['Dog cuff',act,dir,side,t,x].join(' ')
+      close(corner.e,collar.e,label+' x')
+      close(corner.f,collar.f,label+' y')
+     }
+    }
+   }
    for(const side of ['left','right']){
-    const leg=dog.get('leg_'+side),shoe=dog.get('shoe_'+side),lines=[]
-    assert.equal(dog.m.turnArt.cuffs.get(leg),shoe)
-    assert(dog.m.sequence.indexOf(shoe)<dog.m.sequence.indexOf(leg))
-    assert(api.flightDrawing(dog.m,leg,api.stock[leg.k],{},(...args)=>lines.push(args)))
-    const [cuff,hem]=lines.at(-1),ankle=cuff.translate(0,12)
-    assert(hem.endsWith('L14 2H-14Z'))
-    close(ankle.e,dog.point(shoe.id).e,'Dog cuff x '+act)
-    close(ankle.f,dog.point(shoe.id).f,'Dog cuff y '+act)
+    const moved=sample('Dog',dir,act,time,get=>{get('leg_'+side).x+=3})
+    const other=side==='left'?'right':'left'
+    assert(!moved.m.turnArt.cuffs.has(moved.get('leg_'+side)))
+    assert.equal(moved.m.turnArt.cuffs.get(moved.get('leg_'+other)),moved.get('shoe_'+other))
    }
   }
-  const moved=sample('Dog',0,act,time,get=>{get('leg_right').x+=3})
-  assert(!moved.m.turnArt.cuffs.has(moved.get('leg_right')))
   const cowboy=sample('Cowboy',5,act,time)
   const rearPose=cowboy.m.mirrorStand.mirror
   const drawn=id=>{

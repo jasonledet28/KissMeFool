@@ -8,6 +8,23 @@ const {rig,defaults,residents,shoe,E,P,black,white,palmPath,palmFolds,gripPath,g
  ';return {rig,defaults,residents,shoe,E,P,black,white,palmPath,palmFolds,gripPath,gripFolds,studyArt,partFamily}')()
 const shapes=s=>s.replace(/<\/?g\b[^>]*>/g,'').replace(/stroke-width="[^"]*"/g,'')
 const shoes=new Set([0,1,2,3,4].map(v=>shapes(shoe(v,1))))
+// The neighborhood bike atlas splits the near leg from the far leg.
+for(let dir=0;dir<8;dir++)for(let f=0;f<24;f++){
+ const ride={...defaults,resident:10,who:residents.template(10),dir,act:'Bicycle',worldRide:true,splitPedal:true}
+ const {parts,feet,nearLeg}=rig(ride,f/24)
+ const view=Math.min(dir,8-dir)
+ assert.equal(nearLeg.includes('#7998a1'),view>0&&view<4)
+ for(const foot of feet){
+  const leg=parts.find(l=>l.id==='leg_'+foot.name)
+  const shoe=parts.find(l=>l.id==='shoe_'+foot.name)
+  assert.equal(foot.lock,'pedal')
+  assert.equal(shoe.parent,leg.id)
+  assert.equal(shoe.x,foot.ax)
+  assert.equal(shoe.y,foot.ay)
+  assert(parts.indexOf(shoe)<parts.indexOf(leg))
+  assert(leg.art.includes('#7998a1')&&leg.art.includes('M-14 -7Q0 -6 14 -7'))
+ }
+}
 const approvedHands={
  mice:[P(palmPath+'Z',1.7,black),P(gripPath,1.6,black)].map(shapes),
  people:[P(palmPath,3.4,white)+P(palmFolds,2),P(gripPath,3.6,white)+P(gripFolds,2)].map(shapes)

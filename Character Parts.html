@@ -5339,7 +5339,7 @@ function drawTurnArt(mats,l,local,frame,draw){
  if(hidden.has(l))return true
  const shoe=mats.turnArt.cuffs?.get(l)
  if(shoe&&!mats.paths?.has(l)){
-  const m=local(),x=shoe.x-l.x,y=shoe.y-l.y-12
+  const m=local(),x=shoe.x-l.x,y=shoe.y-l.y-15
   const hem=m.translate(x,y)
   draw(m,'M-13 0Q0 -19 13 0L'+(x+13)+' '+y+'H'+(x-13)+'Z',3.6,'#7998a1',ink)
   drawDenimCuff(draw,hem)
@@ -5710,22 +5710,27 @@ function flightDrawing(mats,l,item,frame,draw){
  }
  const limb=mats.court?.paths.get(l)||mats.paths?.get(l)
  if(limb&&item===stock[l.k]){
-  const flatCuff=mats.turnArt?.cuffs?.has(l)
-  if(limb.jeans||flatCuff){
+  const cuffedShoe=mats.turnArt?.cuffs?.get(l)
+  if(limb.jeans||cuffedShoe){
    const [hx,hy,kx,ky,x,y]=limb.line.match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)
-   const angle=(u,v)=>Math.atan2(-u,v)*180/Math.PI
-   const a=angle(kx-hx,ky-hy),b=angle(x-kx,y-ky)
-   const base=new DOMMatrix(),basis=(u,v,r)=>base.translate(u,v).rotate(r).scale(limb.jeans??1,1)
-   const hip=basis(hx,hy,a),knee=basis(kx,ky,(a+b)/2),shin=basis(x,y,b)
+   const base=new DOMMatrix()
    const pt=(m,u,v)=>{const p=m.translate(u,v);return p.e+' '+p.f}
-   if(flatCuff){
-    const top=shin.translate(0,-12)
-    // A moving hem belongs to the shin. Follow the bent knee and stop at the ankle.
-    draw(base,'M'+pt(hip,-13,0)+'L'+pt(hip,13,0)+'L'+pt(knee,13,0)+'L'+pt(top,13,0)+
-     'L'+pt(top,-13,0)+'L'+pt(knee,-13,0)+'Z',3.6,'#7998a1','#241d17')
-    drawDenimCuff(draw,top)
+   if(cuffedShoe){
+    // The shoe rotates separately from the shin. Keep the cuff on its
+    // collar and round the knee even as the heel folds up under the hip.
+    const hem=mats.get(cuffedShoe).translate(cuffedShoe.x,cuffedShoe.y-15)
+    const k=hem.inverse().translate(kx,ky)
+    const line='M'+hx+' '+hy+'L'+pt(hem,k.e,Math.min(-16,k.f))+'L'+pt(hem,0,-13)
+    draw(base,line,29.6,'none','#241d17')
+    draw(hem,'M-13 -13V-3H13V-13',3.6,'#7998a1','#241d17')
+    draw(base,line,22.4,'none','#7998a1')
+    drawDenimCuff(draw,hem)
     return true
    }
+   const angle=(u,v)=>Math.atan2(-u,v)*180/Math.PI
+   const a=angle(kx-hx,ky-hy),b=angle(x-kx,y-ky)
+   const basis=(u,v,r)=>base.translate(u,v).rotate(r).scale(limb.jeans??1,1)
+   const hip=basis(hx,hy,a),knee=basis(kx,ky,(a+b)/2),shin=basis(x,y,b)
    const hem='M'+pt(hip,-12,2)+'L'+pt(hip,12,2)+'L'+pt(knee,12,0)+
     'Q'+pt(shin,12,-18)+' '+pt(shin,17,2)+'Q'+pt(shin,0,5)+' '+pt(shin,-17,2)+
     'Q'+pt(shin,-12,-18)+' '+pt(knee,-12,0)+'Z'

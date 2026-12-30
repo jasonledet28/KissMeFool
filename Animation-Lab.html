@@ -171,6 +171,8 @@ let ghost=i===1,bird=i===2,mouse=i===3,tv=i===4,wide=i===0||tv,b=config.bounce/1
 let u=still?0:(time%1+1)%1,p=T*u,s=sin(p),q=cos(p),tw=sin(2*p),up=abs(s)
 let rest=still||A==='Rest',walk=A==='Walk',run=A==='Run',fly=A==='Jump',dance=A==='Dance',sad=A==='Sad',joy=A==='Happy'||A==='Excited',wave=A==='Wave',sleep=A==='Sleep',sit=A==='Sit'||sleep,talk=A==='Talk',shock=A==='Surprised',bike=A==='Bicycle',board=A==='Skateboard',scoot=A==='Scooter',ride=bike||board||scoot
 const cycleScale=riderScale('Bicycle',i)/2,rideScale=riderScale(A,i)
+// Bicycle uses the pedal solver instead of the walking rig.
+const riderDenim=bike&&citizen===10&&!config.reader?'#7998a1':null
 const rideAngle=(config.rideView??v*3)*PI/12,along=sin(rideAngle),across=abs(cos(rideAngle))
 const deckY=-(board?15:14.5)*rideScale
 let L=[107,73,41,31,114,82,63,84,78,76][i],h=[145,163,151,108,115,208,165,169,213,177][i],w=mouse?.82:1,hipW=[21,19,13,13,22,14,13,14,15,15][i],sz=[1,.93,.64,.51,1,.76,.60,.78,.70,.70][i],step=(run?127:wide?112:82)*k*sz,contact=run?.36:.555
@@ -330,6 +332,13 @@ if(lock==='ankle'&&!ghost&&!ride){let corrected=min(ay,-max(heelPt[1],toePt[1]))
 let heelX=ax+heelPt[0],heelY=ay+heelPt[1],toeX=ax+toePt[0],toeY=ay+toePt[1]
 let line='M0 0 L'+R(kx-hx)+' '+R(ky-hy)+' L'+R(dx)+' '+R(dy)
 let name=j===1?'right':'left',leg=kid?P(line,8.5)+P(line,2.7,'none',white):wide?P(line,12.5)+P(line,4.7,'none',white):P(line,5)
+if(riderDenim){
+ // Keep the foot on the crank. End the pant leg at the high-top collar.
+ const [cx,cy]=rotPoint(0,-11*so,tilt),[tx,ty]=rotPoint(0,-24*so,tilt)
+ const seam='M0 0L'+R(kx-hx)+' '+R(ky-hy)+'L'+R(dx+tx)+' '+R(dy+ty)
+ const cuff=P('M-14 -7Q0 -6 14 -7V2H-14Z',4.2,riderDenim)
+ leg=P(seam,29.6*so)+P(seam,22.4*so,'none',riderDenim)+G(cuff,dx+cx,dy+cy,tilt,so)
+}
 if(config.reader){
  const style=config.reader.legs
  leg=style===1?P(line,12.5)+P(line,4.7,'none',white):style===2?P(line,5):leg
@@ -349,7 +358,16 @@ function inFront(f){
 }
 // Mirroring happens after compositing. Preserve the joint and telemetry indices.
 const drawFeet=v===1?[feet[1],feet[0]]:feet
-function legs(front){for(let f of drawFeet){if(inFront(f)!==front)continue;part('leg_'+f.name,'leg',f.leg,f.hx,f.hy,'body');part('shoe_'+f.name,'foot',f.foot,f.ax,f.ay,'leg_'+f.name)}}
+function legs(front){
+ for(const f of drawFeet){
+  if(inFront(f)!==front)continue
+  const id='leg_'+f.name
+  const shoeLayer=()=>part('shoe_'+f.name,'foot',f.foot,f.ax,f.ay,id)
+  if(riderDenim)shoeLayer()
+  part(id,'leg',f.leg,f.hx,f.hy,'body')
+  if(!riderDenim)shoeLayer()
+ }
+}
 legs(false)
 let eyeX=0,eyeTop=-70,gap=8,rx=4,ry=9,one=pr
 if(i===0){
@@ -517,6 +535,7 @@ if(kid){
  const turn=castTurn(n,v)
  const stitch=(d,dash)=>'<path d="'+d+'" fill="none" stroke="'+black+'" stroke-dasharray="'+dash+'" stroke-width=".95"/>'
  let shirt=turn.body||m.frontShirt||m.body
+ if(riderDenim)shirt=shirt.replace('fill="'+black+'"','fill="'+riderDenim+'"')
  if(config.sodaKid)shirt=shirt.replace(white,['','#78c7bf','#699a57'][config.sodaKid])
  if(citizen===31&&!turn.body){
   shirt+=stitch('M-22 -82Q-1 -78 22 -83','2.4 2.05')+stitch('M-11 -137Q0 -129 11 -137','1.6 1.85')+P('M-19 -95l.65 -1.8 M16 -89l3 4',1.1)

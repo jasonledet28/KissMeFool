@@ -1001,3 +1001,15 @@ Ace's profile jersey and rear hair changes also apply to Jo, Pip and Nico. Check
 | Cowboy | The horse switches sides in Rear L, stays upright and meets the wrist. | Round 4 |
 
 The court test sampled 6,144 frames across 160 clips. The separate profile checks include Stand and Hop, action blends and saved edits. The running Mac app showed Jo walking in the Round 1 lineup. Live inspection did not cover every conversation. Bicycle riders and the scripted basketball actions use separate artwork. Check those sequences independently of the lineup.
+
+### December 30 · Follow-up on Dog, Dee and Cowboy
+
+Check Stand, Idle, Walk, Run, Hop, Talk and Wave in all eight directions. These characters have no Float action. The checks below supersede the earlier Rear L horse placement and front-only denim treatment.
+
+| Character | What to check |
+| --- | --- |
+| Dog | Both cuffs stop at the sneaker collars. Scrub Run near ⅛ and ⅝ of the cycle in both profiles and front quarters. The knees stay rounded when the heel lifts. Move one leg in Parts and check that the other leg keeps its cuff. On the bike, follow both pedal strokes through a full turn. |
+| Dee | In Right, the thumb turns with the listening hand at the earcup. The player and cable stay on the same arm. Compare the liked Rear R before and after Wave. |
+| Cowboy | In ¾ R, the horse looks right and clears his face. In Rear L, his right hand holds the horse while his left arm hangs straight down at rest. Follow the left wrist through Wave and back into Idle. |
+
+The saved cast passed 5,208 offscreen Playtest frames and 1,584 transition samples. The separate bike renderer passed 768 Dog configurations with matching foot and pedal positions. Check the bike in the neighborhood for depth against the 3D frame. Dee's dance sequence faces forward, so use Rig Review or a placed actor to check her profile.
