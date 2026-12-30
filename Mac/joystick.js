@@ -59,14 +59,14 @@ const shoeStick=(()=>{
  document.head.appendChild(style)
  document.querySelector('#ui div').appendChild(pad)
  const knob=pad.querySelector('.cap'),digital=new Set()
- let pointer=null,dx=0,dy=0,active=false
+ let pointer=null,dx=0,dy=0,active=false,upHeld=false
  const hints={walk:'Push the joystick up to walk.',back:'Pull the joystick down to back up.',jump:'Tap the jump button on the right.',look:'Move the joystick left or right, or drag the screen.'}
  function hint(id,c){
   return active&&hints[id]&&c.hint===dialogueBook[id].cards.at(-1).hint?hints[id]:c.hint
  }
  function release(e){
   if(pointer===null||e?.pointerId!=null&&pointer!==e.pointerId)return
-  pointer=null;dx=dy=0
+  pointer=null;dx=dy=0;upHeld=false
   for(const k of ['L','R','F','B'])inp[k]=digital.has(k)
   pad.classList.remove('held');knob.removeAttribute('transform')
  }
@@ -79,7 +79,11 @@ const shoeStick=(()=>{
   const axis=n=>Math.sign(n)*clamp((Math.abs(n)-.22)/.78,0,1)
   dx=axis(x/Math.max(35,d));dy=axis(y/Math.max(35,d))
   inp.L=dx<0;inp.R=dx>0;inp.F=dy<0;inp.B=dy>0
-  if(typeof rememberSkateDirection==='function')rememberSkateDirection()
+  // Require a return to the neutral channel before another upward flick.
+  // Small pressure changes on a held throttle must not count as a trick.
+  const upPressed=dy<-.2&&!upHeld
+  upHeld=upPressed||upHeld&&dy<0
+  if(typeof rememberSkateDirection==='function')rememberSkateDirection(upPressed)
  }
  pad.addEventListener('pointerdown',e=>{
   if(!active||pointer!==null||e.button!==0)return

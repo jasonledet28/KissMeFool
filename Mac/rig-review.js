@@ -43,6 +43,11 @@ const rigReview=(()=>{
  let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false
  let info=null,resumeReview=false,submitting=false,timeout,localOnly=false,saving=false,warning='',saveTimer
  let pendingDrafts={},loadNotice='Loading rig rounds…'
+ // The native editor runs one task at a time. Keep the review filter
+ // (queue) independent of an explicit request to send a follow-up.
+ const followKey='scribble.rig-review.follow-up.v1'
+ let follow=null,followNotice=''
+ try{follow=JSON.parse(localStorage.getItem(followKey)||'null')}catch{}
  const requests=new Map(),attaching=new Set()
  const record=reviews.rigReview?.record||{}
  let useRevision=pref.useRevision!==false
@@ -131,7 +136,7 @@ const rigReview=(()=>{
     <div class="rr-attach"><button id="rrChoose">＋ Image</button><span>or paste with ⌘V</span><input type="file" id="rrFile" hidden accept="image/png,image/jpeg,image/webp"></div>
     <div id="rrSave" role="status"></div>
     <div id="rrRelated"></div>
-    <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrReport" hidden>Open Rig Rounds</button></div>
+    <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrCancelQueue" hidden>Cancel queue</button> <button id="rrReport" hidden>Open Rig Rounds</button></div>
    </aside></div>
    <dialog id="rrDialog"><div class="line"><h2 id="rrDialogTitle"></h2><button id="rrClose">Close</button></div><div id="rrDialogBody"></div></dialog>
   </div>`
@@ -585,6 +590,7 @@ const rigReview=(()=>{
   if(value.note||value.reference||value.vote)record[key]=value
   else delete record[key]
   saveNotes()
+  if(follow)checkFollow()
   if(!active)return
   // Text changes inside an existing draft leave queue membership intact.
   if(!('note' in patch&&patch.note.trim()&&old.note?.trim()))syncReview()
@@ -605,6 +611,7 @@ const rigReview=(()=>{
    if(reviews.rigReview.updated!==updated)return
    clearTimeout(saveTimer)
    saving=false;localOnly=!ok
+   if(follow)checkFollow()
    warning=ok?'':local?'Saved in the app only. Check Object Reviews.json.':'Save failed. Export your notes before closing.'
    if(active)roundUI()
   }
@@ -612,17 +619,71 @@ const rigReview=(()=>{
   window.reviewSaved=(time,ok)=>{if(time===updated)finish(ok)}
   send({reviews})
  }
+ function drafts(){
+  const pending=[],last=lastRound()
+  let missing
+  for(const key of Object.keys(record)){
+   const item=draft(key)
+   if(item.reference&&!item.note?.trim())missing??=key
+   if(item.note?.trim()||info?.retry&&last?.changes[key]&&record[key].note?.trim())pending.push(key)
+  }
+  const ready=!!info&&pending.length>0&&!missing&&!attaching.size&&!saving&&!localOnly&&!submitting
+  return {pending,missing,ready}
+ }
+ // A round contains every changed note on disk. Never let later typing,
+ // pins or attachments hitch a ride on an earlier click. Ignore changes
+ // to unrelated votes and the order of JSON keys after an app refresh.
+ function followStamp(keys){
+  return JSON.stringify(keys.slice().sort().map(key=>{
+   const {draftId,note,reference,frame,fps,lap,vote}=record[key]
+   return [key,draftId,note,reference,frame,fps,lap,vote]
+  }))
+ }
+ function cancelFollow(message){
+  follow=null;followNotice=message
+  try{localStorage.removeItem(followKey)}catch{}
+ }
+ function queueFollow(){
+  const {ready,pending}=drafts()
+  if(!ready||follow||!info.busy||!lastRound()?.id)return
+  const next={base:lastRound().id,stamp:followStamp(pending)}
+  try{
+   localStorage.setItem(followKey,JSON.stringify(next))
+   follow=next;followNotice=''
+  }catch{followNotice='Could not save the queue. Submit your saved drafts when this round finishes.'}
+  roundUI()
+ }
+ function checkFollow(){
+  if(!follow||!info)return
+  const last=lastRound(),{pending,ready,missing}=drafts()
+  if(last?.id!==follow.base||info.retry)
+   return cancelFollow('The previous round changed or stopped. Check your drafts before submitting.')
+  if(missing||followStamp(pending)!==follow.stamp)
+   return cancelFollow('Drafts changed. '+(info.busy?'Queue again':'Submit again')+' when ready.')
+  // An unrelated Like can still be flushing when the worker finishes.
+  if(saving)return
+  if(localOnly)return cancelFollow('Queue cancelled. Save your drafts before submitting.')
+  if(info.busy)return
+  if(!ready||last?.status!=='finished')
+   return cancelFollow('Check your saved drafts before submitting.')
+  // Consume before sending. A second completion, timeout or reload cannot
+  // start a second task. Native still checks the base ID and saved record.
+  cancelFollow('')
+  requestRounds('submit')
+ }
  function roundUI(){
-  const pending=Object.keys(record).filter(k=>draft(k).note?.trim()||
-   info?.retry&&lastRound()?.changes[k]&&record[k]?.note?.trim())
-  const missing=Object.keys(record).find(k=>draft(k).reference&&!draft(k).note?.trim())
-  const button=by('Submit')
-  button.disabled=!info||!pending.length||!!missing||attaching.size>0||saving||localOnly||submitting||info.busy
-  button.textContent=submitting?'Starting…':info?.busy?'In progress':(info?.retry?'Retry round':'Submit round')+(pending.length?' · '+pending.length:'')
+  const {pending,missing,ready}=drafts()
+  const button=by('Submit'),busy=info?.busy
+  button.disabled=!ready||!!follow
+  const label=follow?'Queued':busy?(pending.length?'Queue round':'In progress'):info?.retry?'Retry round':'Submit round'
+  button.textContent=submitting?'Starting…':label+(info&&pending.length?' · '+pending.length:'')
+  by('CancelQueue').hidden=!follow
   by('Report').hidden=!info?.report
   by('Save').textContent=warning||(saving?'Saving…':reviews.rigReview?'Saved to Object Reviews.json':'Notes save automatically')
   by('Save').classList.toggle('rr-error',!!warning)
-  by('Notice').textContent=missing?'Describe the image for '+title(record[missing])+' before submitting.':info?.notice||loadNotice
+  by('Notice').textContent=missing?'Describe the image for '+title(record[missing])+' before submitting.':
+   follow?'Queued for the end of this round. Editing drafts cancels the queue.':
+   followNotice||(busy&&pending.length?'A round is running. Queue these drafts to submit when it finishes.':info?.notice||loadNotice)
  }
  function voteUI(){
   for(const b of by('Votes').children)pressed(b,current().vote===votes[+b.dataset.index])
@@ -720,6 +781,7 @@ const rigReview=(()=>{
   clearTimeout(timeout)
   const was=lastRound()?.id
   info=state;submitting=false;pendingDrafts={}
+  if(follow)checkFollow()
   if(!active)return
   if(was!==lastRound()?.id||resumeReview){
    if(resumeReview)group=reviewing
@@ -732,8 +794,9 @@ const rigReview=(()=>{
   clearTimeout(timeout)
   const submit=action==='submit'
   if(submit){
-   if(!info||by('Submit').disabled)return
-   submitting=true;roundUI()
+   if(!drafts().ready||info.busy||follow)return
+   followNotice='';submitting=true
+   if(active)roundUI()
   }
   // Edits replace rows. Retain the outgoing tokens until the reply so that
   // a quick edit, including an unpin or image removal, stays a fresh draft.
@@ -893,7 +956,8 @@ const rigReview=(()=>{
   by('Note').oninput=e=>edit({note:e.target.value})
   by('Choose').onclick=()=>by('File').click()
   by('File').onchange=e=>{attach(e.target.files[0]);e.target.value=''}
-  by('Submit').onclick=()=>requestRounds('submit')
+  by('Submit').onclick=()=>info?.busy?queueFollow():requestRounds('submit')
+  by('CancelQueue').onclick=()=>{cancelFollow('Queue cancelled. Your drafts are still saved.');roundUI()}
   by('Report').onclick=()=>requestRounds('report')
   by('Inbox').onclick=inbox
   by('Close').onclick=()=>by('Dialog').close()
@@ -918,6 +982,8 @@ const rigReview=(()=>{
   window.removeEventListener('paste',paste)
   tiles=[];artwork=null;solo=null
  }
+ // Hot reload can return to another tool while the submitted round runs.
+ if(follow)requestRounds('load')
  return {open,leave,reference,select,portrait,clearPortraits:()=>portraits.clear(),refresh(){
   artwork=null
   if(active){syncReview();refresh()}

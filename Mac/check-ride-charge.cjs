@@ -167,7 +167,7 @@ function ollie(fps,hold=.6,kind='skate'){
 function trickKey(name,down){
  key[down?'keydown':'keyup']({key:name,preventDefault:noop})
 }
-const moves=[['','Kickflip',0,0],['ArrowUp','Heelflip',0,-1],['ArrowDown','360 Shove-it',0,1],
+const moves=[['','Kickflip',0,0],['ArrowUp','Kickflip',0,-1],['ArrowDown','360 Shove-it',0,1],
  ['ArrowLeft','Frontside 360',-1,0],['ArrowRight','Tre Flip',1,0]]
 // A release and the next press may arrive between the same two frames.
 for(const touchInput of [false,true]){
@@ -242,7 +242,7 @@ for(const fps of [30,60,120])for(const useStick of [false,true])for(const [name,
  assert(P.grounded&&!s.lift&&!s.shove&&!s.spin&&!s.flip&&!s.fullOllie)
  assert.deepEqual(landed,[title])
  assert.equal(s.landingName,title)
- assert.equal(flipped,title==='Heelflip'?-1:(title==='Kickflip'||title==='Tre Flip')?1:false)
+ assert.equal(flipped,(title==='Kickflip'||title==='Tre Flip')?1:false)
  assert.equal(shoved,title==='360 Shove-it'?1:title==='Tre Flip'?-1:false)
  assert.equal(spun,title==='Frontside 360')
 }
@@ -273,7 +273,10 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
   for(let i=0;i<Math.ceil(hold*fps);i++)tick()
   press(false);tick()
   assert(!P.grounded,context)
-  if(when==='rising'||when==='falling'){
+  if(when==='before'&&move[0]==='ArrowUp'){
+   assert(!s.trick,'Held throttle triggered '+context)
+   point(move,true);point(move,false);tick()
+  }else if(when==='rising'||when==='falling'){
    assert(!s.trick,context)
    if(when==='falling')while(P.vy>-.65)tick()
    point(move,true);point(move,false);tick()
@@ -293,6 +296,55 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
   assert.deepEqual(landed,[title],context)
   press(true);press(false);tick()
   assert(!P.grounded&&!s.trick,'Previous trick leaked into a neutral jump')
+ }
+ // Travel through a jump at speed with the throttle pinned. Repeating a
+ // key or rocking the stick across the trick threshold isn't a new press.
+ for(const name of (useStick?['stick']:['ArrowUp','w']))for(const hold of [0,.25,.6]){
+  const move=[name,'Kickflip',0,-1]
+  mount('skate');v.skating=s;P.y=.015;s.speed=2;landed=[]
+  point(move,true);tick()
+  press(true)
+  for(let i=0;i<Math.ceil(hold*fps);i++)tick()
+  press(false);tick()
+  assert(!P.grounded&&!s.trick&&!s.tapTrick&&s.speed>0,'Forward should keep rolling')
+  if(useStick){
+   for(const y of [21,49,24])stick.pointermove({pointerId:3,clientX:60,clientY:y})
+  }else key.keydown({key:name,repeat:true,preventDefault:noop})
+  tick()
+  assert(!s.trick&&!s.tapTrick,'Forward hold retriggered in the air')
+  // The entire release and re-press can fall between physics updates.
+  if(useStick){
+   for(const y of [60,20])stick.pointermove({pointerId:3,clientX:60,clientY:y})
+  }else{
+   point(move,false);point(move,true)
+  }
+  point(move,false);tick()
+  assert.equal(s.trick,'Kickflip')
+  point(moves[2],true);point(moves[2],false);tick()
+  for(let i=0;i<2*fps&&!P.grounded;i++)tick()
+  assert.deepEqual(landed,['Kickflip'])
+ }
+ // Continuous forward travel never spends the trick slot, even at the apex.
+ for(const turn of [false,true]){
+  mount('skate');v.skating=s;P.y=.015;s.speed=2;landed=[]
+  point(moves[1],true);press(true);press(false);tick()
+  if(turn){
+   if(useStick)stick.pointermove({pointerId:3,clientX:100,clientY:60})
+   else point(moves[4],true)
+  }
+  for(let i=0;i<2*fps&&!P.grounded;i++)tick()
+  assert.deepEqual(landed,[turn?'Tre Flip':''])
+  if(!turn){
+   for(const repeat of [false,true]){
+    press(true);press(false);tick()
+    assert(!P.grounded&&!s.trick,'Travel through consecutive ollies')
+    if(repeat){point(moves[1],false);point(moves[1],true)}
+    for(let i=0;i<2*fps&&!P.grounded;i++)tick()
+   }
+   assert.deepEqual(landed,['','','Kickflip'])
+  }
+  point(moves[1],false)
+  if(turn&&!useStick)point(moves[4],false)
  }
  // A quick flick during charge must survive later neutral updates.
  mount('skate');v.skating=s;P.y=.015;landed=[]
@@ -342,7 +394,7 @@ ollie(60);s.speed=2;space(true);s.drive(1/60,1,-1);space(false);inp.J=false
 world.skatePlaza.rails=[{stoop:true,top:1,x:0,z:0,dx:0,dz:-1,k:1,half:2,pitch:0}]
 P.y=1.02;P.vy=-.1
 assert(s.contact(1/60,.015,0,-1)&&s.rail&&!s.trick&&!s.fullOllie&&!s.shove&&!s.lift)
-ollie(60);s.drive(1/60,1,0);assert.equal(s.trick,'Heelflip')
+ollie(60);trickKey('ArrowUp',true);s.drive(1/60,1,0);trickKey('ArrowUp',false);assert.equal(s.trick,'Kickflip')
 wall=true;space(true)
 assert(stunt.plantStep(1/60,s,0)&&!s.fullOllie&&!s.trick)
 console.log('Directional ollie tricks passed · keyboard, stick, actual deck clearance, landings, lessons, wall plant and rail catch')

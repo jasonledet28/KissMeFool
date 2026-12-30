@@ -56,7 +56,7 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
  }})
  const get=id=>els[id]
  const reviews=clone(disk)
- const localStorage={getItem:k=>prefs[k],setItem:(k,v)=>{prefs[k]=v}}
+ const localStorage={getItem:k=>prefs[k],setItem:(k,v)=>{prefs[k]=v},removeItem:k=>{delete prefs[k]}}
  const setTimeout=(f,n)=>{timers.set(++timer,{f,n});return timer}
  const clearTimeout=t=>timers.delete(t)
  const wait=n=>{for(const [id,v] of [...timers])if(v.n<=n&&timers.has(id)){v.f();timers.delete(id)}}
@@ -85,6 +85,7 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
    assert.equal(m.rig,true)
    if(legacy)return
    if(m.castRound==='submit'){
+    assert(!state().busy,'native host refuses overlapping submissions')
     const prior=rounds.at(-1)
     assert.equal(m.base,prior?.id||'')
     assert.deepEqual(m.record,disk.rigReview.record)
@@ -707,4 +708,75 @@ async function applyToAllPoses(){
  console.log('pass: apply and undo all eight directions, partial settings, rig isolation, redraw, reopen, per-view reset and save failure')
 }
 
-check().then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).catch(err=>{console.error(err);process.exitCode=1})
+async function followUp(){
+ const make=async()=>{
+  const r=app()
+  await r.open()
+  r.change('Note','First round');await pause()
+  r.press('Submit');await pause()
+  for(const view of [7,4,6,3]){
+   r.press('Views',view);await pause()
+   r.change('Note','New note '+view);await pause()
+  }
+  assert.equal(r.rounds.length,1)
+  assert.equal(r.el('Submit').textContent,'Queue round · 4')
+  assert(!r.el('Submit').disabled)
+  return r
+ }
+ const a=await make()
+ a.finish(true);await pause()
+ assert.equal(a.rounds.length,1,'never send without a click')
+ assert.equal(a.el('Submit').textContent,'Submit round · 4')
+ const r=await make()
+ r.press('Submit');r.press('Submit')
+ assert.equal(r.rounds.length,1)
+ assert.equal(r.el('Submit').textContent,'Queued · 4')
+ assert(!r.el('CancelQueue').hidden)
+ r.press('CancelQueue')
+ assert(!r.el('Submit').disabled)
+ r.press('Submit')
+ r.api.leave()
+ const again=r.reload()
+ await again.open()
+ assert.equal(again.el('Submit').textContent,'Queued · 4')
+ again.api.leave()
+ again.finish(true);await pause()
+ assert.equal(again.rounds.length,2)
+ assert.equal(Object.keys(again.rounds[1].changes).length,4)
+ assert.equal(again.rounds[1].status,'running')
+ again.finish(true)
+ const finished=again.reload()
+ await finished.open()
+ assert(finished.el('Submit').disabled)
+ assert.equal(finished.rounds.length,2)
+ const edited=await make()
+ edited.press('Submit')
+ edited.change('Note','Still typing');await pause()
+ assert(!edited.el('Submit').disabled)
+ assert.match(edited.el('Notice').textContent,/changed/)
+ edited.finish(true);await pause()
+ assert.equal(edited.rounds.length,1)
+ assert.equal(edited.el('Note').value,'Still typing')
+ const voted=await make()
+ voted.press('Submit')
+ voted.press('Views',2);await pause()
+ voted.press('Votes',1)
+ voted.finish(true);await pause()
+ assert.equal(voted.rounds.length,2,'wait for an unrelated vote to finish saving')
+ assert.equal(Object.keys(voted.rounds[1].changes).length,4)
+ const failed=await make()
+ failed.press('Submit')
+ failed.finish(false);await pause()
+ assert.equal(failed.rounds.length,1)
+ assert.equal(failed.el('Submit').textContent,'Retry round · 5')
+ assert.equal(failed.el('Note').value,'New note 3')
+ const bad=await make()
+ bad.setSave(false)
+ bad.change('Note','Wait for disk');await pause()
+ assert(bad.el('Submit').disabled)
+ bad.finish(true)
+ assert.equal(bad.rounds.length,1)
+ console.log('pass: queue four saved drafts, cancel, reload, leave, send once on success, edit, save failure and retry')
+}
+
+check().then(followUp).then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).catch(err=>{console.error(err);process.exitCode=1})

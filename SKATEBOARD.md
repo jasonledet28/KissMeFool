@@ -25,20 +25,21 @@ After earning the board, start **Physical Activity → Skatepark** to mount the 
 | Tap Jump again beside a solid object such as a tree, bench, fence or step | Hold the second press to stay planted and steer. Release to spring in the new direction. The plant releases automatically at 0.75 seconds. Works on foot too. |
 | Tap Jump | Small ollie. |
 | Hold Jump, then release | The yellow meter fills below the board. Release for a higher ollie. The shoe tops dip slightly while the soles and deck stay down. |
-| Tap Jump again in open air during ascent | On shorter jumps or during lessons, kickflip or hold a turn for a spin. Full ollies unlock the directions below. |
+| Tap Jump again in the air with the stick centered | Kickflip. During lessons, hold a turn on this second tap for a spin. |
 | Jump along a rail or stoop | Catch automatically when close and aligned. Jump off or ride to the end. |
 | Tap the board or the exit under the watch | Hop off. The board keeps rolling until it stops. |
 
 On a keyboard, use W/S or Up/Down, A/D or Left/Right, and Space for Jump.
 
-## Full ollie tricks
+## Free skating tricks
 
-Fill the yellow meter, release Jump and tap Jump again on the way up in open air. Hold a direction on the stick or keyboard as you tap. The stronger axis wins on a diagonal. Left or right wins a tie, so you can keep holding forward.
+Keep holding Up or W through takeoff to ride forward into a plain ollie. To kickflip, release the key and press it again in the air. On a touch screen, recenter the stick and push it up again. If you started with the stick centered, tap Up after Jump.
+
+Pick one trick per jump, at any charge level. You can choose Down, Left or Right at takeoff or in the air. The stronger axis wins on a diagonal. Left or right wins a tie.
 
 | Direction | Trick | What to look for |
 | --- | --- | --- |
-| Center | Kickflip | The deck rolls under both shoes. |
-| Up | Heelflip | The deck rolls the other way. |
+| Fresh Up or a second Jump with the stick centered | Kickflip | The deck rolls under both shoes. |
 | Down | 360 Shove-it | The deck spins flat under the shoes. |
 | Left | Frontside 360 | Both shoes stay planted and turn with the board. |
 | Right | Tre Flip | The deck spins and flips at the same time. |
@@ -67,5 +68,6 @@ Use rounded upturned ends, dark grip tape, exposed honey-colored ply, orange whe
 2. Compare the idle, charged, airborne and landing poses from the side and from the chase camera. Check both quick taps and long holds.
 3. Ride the park rail and both stoop approaches. Repeat without jumping. Move or rotate a stair owner in the editor and check the contact again.
 4. Check the meter on a board, bike and scooter at partial and full charge. On a short screen, the bar can sit beside the wheels to clear the editor dock. Check that releasing, sliding, opening a menu, losing focus and getting off clear it. A canceled charge must never launch. Basketball keeps its own shot meter. Check touch controls on a device before signing off on mobile feel.
+5. Hold Up through two ollies. On the third, release and press Up in the air. Only that jump should flip. Repeat on W and the touch stick, then check that Tony Pigeon still does a heelflip on Up.
 
 Movement and poses live in `Mac/Game/neighborhood.html`. Look in `Mac/ink3d.js` for the board, `Mac/street-runtime.js` for editable park pieces, and `Mac/district-runtime.js` for neighborhood stairs.

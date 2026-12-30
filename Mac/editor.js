@@ -531,7 +531,7 @@ const playTabs=[
   ['scene','My scene','Start at the green pin.'],
   ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
   ...rigBatches.map((parts,i)=>['rigs-'+i,'Rig Review · Round '+(i+1),parts.map(p=>p.split(' ·')[0]).join(', ')]),
-  ['tricks','Skateboard tricks','Choose once at Jump or in the air. ↑ Heelflip, ↓ 360 shove-it, ← frontside 360, → tre flip. Tap again centered for a kickflip.'],
+  ['tricks','Skateboard tricks','One trick per jump. Release and tap ↑ again for a kickflip, or tap Jump again with the stick centered. ↓ 360 shove-it, ← frontside 360, → tre flip.'],
   ['cinema','Prospect Cinema','Walk through the doors for A Pigeon on the Roof.'],
   ['arcade','Arcade','Walk in to play the cabinets, pinball and prize claw.'],
   ['soda209','209 Soda Station','Walk toward the door. Pause to see it open a little, then walk in.'],

@@ -6153,20 +6153,23 @@ rideMeter.innerHTML=`<svg style="display:block;width:100%" viewBox="0 0 104 20" 
 </svg>`;
 document.body.appendChild(rideMeter);
 const rideFill=rideMeter.firstElementChild.lastElementChild;
-function boardTrick(dir,turn){
+function boardTrick(dir,turn,upPressed=false){
   // For diagonal keyboard chords, favor the steering key over forward.
   if(Math.max(Math.abs(turn),Math.abs(dir))<=.2)return '';
   if(Math.abs(turn)>=Math.abs(dir))return turn>0?'Frontside 360':'Tre Flip';
-  return dir>0?'Heelflip':'360 Shove-it';
+  // Forward is also the throttle. Only the input edge can request a
+  // kickflip, never the jump button or a held direction in a drive tick.
+  if(dir>0)return upPressed?'Kickflip':'';
+  return '360 Shove-it';
 }
 // Remember the first direction even when the key or thumb is up again
 // before the next frame. Commit it in physics, after wall and slide checks.
-function rememberSkateDirection(){
+function rememberSkateDirection(upPressed=false){
   const v=globalThis.WARDROBE?.ride,s=v?.motion;
   if(v?.kind!=='skate'||!s||s.rail||s.grind||s.trick||s.tapTrick)return;
   if(P.grounded ? !(inp.J||s.charge) : !s.freeOllie)return;
   const held=k=>inp[k]?shoeStick.weight(k):0;
-  s.tapTrick=boardTrick(held('F')-held('B'),held('L')-held('R'));
+  s.tapTrick=boardTrick(held('F')-held('B'),held('L')-held('R'),upPressed);
 }
 function pressJump(source){
   const v=globalThis.WARDROBE?.ride,s=v?.motion;
@@ -6257,8 +6260,9 @@ addEventListener('keydown',e=>{
   const m=keymap[k]; if(!m)return;
   if(m==='J'){if(!e.repeat)pressJump('space');}
   else{
+    const upPressed=m==='F'&&!inp.F;
     shoeStick.digital.add(m);inp[m]=true;
-    if(!e.repeat)rememberSkateDirection();
+    if(!e.repeat)rememberSkateDirection(upPressed);
   }
 });
 addEventListener('keyup',e=>{
@@ -6356,7 +6360,11 @@ document.querySelectorAll('#ui button').forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     e.preventDefault();
     if(state==='title'||state==='end'){begin();return}
-    if(k==='J'){pressJump(e.pointerId);b.setPointerCapture(e.pointerId)}else {inp[k]=true;rememberSkateDirection();}
+    if(k==='J'){pressJump(e.pointerId);b.setPointerCapture(e.pointerId)}
+    else{
+      const upPressed=k==='F'&&!inp.F;
+      inp[k]=true;rememberSkateDirection(upPressed);
+    }
   });
   const off=e=>{
     if(k!=='J'){inp[k]=false;return}
@@ -8640,7 +8648,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         }
       }else if(!s.trick){
         if(s.freeOllie){
-          s.trick=s.tapTrick||boardTrick(dir,turn)||(inp.J?'Kickflip':'');
+          s.trick=s.tapTrick||boardTrick(dir,turn)||(inp.J&&dir<=.2?'Kickflip':'');
         }else if(inp.J&&P.vy>-.4){
           // Ollie's lessons still ask for a second tap, with steering to spin.
           s.trick=bike?'Tuck':scooter?'Tailwhip':Math.abs(turn)>.2?'Spin':'Kickflip';
