@@ -2365,6 +2365,15 @@ function bipedMotion(view,time,act,motion,project){
  // arm. Roll it onto the upper arm and use the same elbow join as the
  // other town shirts when reaching past the star or cloud silhouette.
  const wideWave=stockWave&&v===2&&(starHead||flowerCloud)
+ // The crest of a rear greeting can tuck into the hair or petals.
+ // Keep the sleeve behind the head while opening the original arm.
+ const rearGreeting=raised&&v>=3&&(cowboy||blossom||curator||name==='Ollie · Ink')&&
+  baseView?.length===view.length&&view.every((l,i)=>{
+   const slot=arms.indexOf(l),base=baseView[i]
+   const angle=slot>=0?greeting[slot]:l.id==='head'?3*sign:base.r
+   return l.id===base.id&&l.hide===base.hide&&l.order?.Wave==null&&l.order?.Base==null&&
+    amp(l)===1&&!usesBaseArt(l)&&l.r===angle&&original({...l,r:base.r})
+  })
  // Dee already cups his headphones in his neutral drawing. Only
  // counter the straight-arm setup on a clean generated animation.
  const ear=dee&&free?.side==='left'&&(gait||hop)&&arms.every((l,i)=>{
@@ -2504,6 +2513,10 @@ function bipedMotion(view,time,act,motion,project){
      const arc=bloom?[-8,0,-29]:clearDeck?deckCarry?[128,100,48]:[29,-13,-20]:
       v===2?[19,0,-18]:v===1?[18,15,-30]:[13,0,-17]
      r+=sign*greet*arc[index]
+    }
+    if(rearGreeting){
+     const arc=cowboy?[7,26,-22]:blossom?[14,22,-32]:curator?[10,19,-19]:[7,17,-15]
+     r+=sign*greet*(v===4?.55:1)*arc[index]
     }
     if(stockWave){
      const arc=duck?(v===2?[18,2,-24]:[3,6,-20]):fishHead?(v===2?[16,3,-27]:v===1?[18,22,-60]:[6,22,-48]):

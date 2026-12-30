@@ -749,6 +749,25 @@ for(const [name,min] of [['Fry Guys',61],['Star Head',52],['Flower Cloud Girl',5
   }
  }
 }
+// The raised wrist clears the far ear, bob or petals. Keep the prop arm
+// behind the same shoulder and leave deliberate Wave changes alone.
+for(const [label,clearance] of [['Cowboy',68],['Flower Face',69],['Curator',100],['Ollie',78]]){
+ const part=label+' · Ink',act='Wave'
+ for(const dir of [3,4,5]){
+  const key=rigViewKeys[dir],ls=poseLayers(S.cast[part][key],act)
+  const {hand}=api.freeHand(ls,dir,part),head=ls.find(l=>l.id==='head')
+  const span=(j,project=S)=>{
+   const m=api.frame(ls,{part,dir,act},j/48,project)
+   const joint=l=>m.get(l).translate(l.x,l.y),w=joint(hand),h=joint(head)
+   return Math.hypot(w.e-h.e,w.f-h.f)
+  }
+  for(let j=14;j<34;j++)assert(span(j)>clearance,part+' '+key+' wrist tucked into head at '+(j+1))
+  const original=span(22,{...S,custom:{[hand.k]:{...api.stock[hand.k]}}})
+  assert(span(22)>original+1,part+' '+key+' private Wave')
+  hand.px+=.01
+  close(span(22),original,part+' '+key+' adjusted wrist')
+ }
+}
 // F663 / F692. Check the perch across the three headings formerly
 // missing it, including the stock gesture on the opposite arm.
 {

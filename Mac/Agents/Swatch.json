@@ -1,8 +1,8 @@
 {
-  "build": "2.18.654",
-  "date": "2026-12-29T19:48:19-05:00",
-  "finding": "In the headless review, all 19 flock birds have clearer eyes in both ¾ views. Toucan keeps his long bill in speech. Edited views and private artwork retain their saved fit.",
-  "next": "Check Toucan, Aviator and Dot Triangle in the standalone app at walking and conversation distances, turning into both profiles.",
+  "build": "2.18.655",
+  "date": "2026-12-29T19:58:00-05:00",
+  "finding": "Cowboy, Flower Face, Curator and Ollie wave more clearly from behind. In 1,536 replayed frames the same drawings and order held. The puppet and skateboard stayed with their original hands.",
+  "next": "Watch rear Wave in the app. At the crest, check the small overlap between Flower Face’s cuff and petals at conversation distance.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -14,8 +14,7 @@
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
     "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a",
     "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a",
-    "Laces/docs/BIRD_PERSONALITIES.md": "fd06712c7f16612fc67159447d77e73ec78c6fea44c4ad5e66ce7cb050302253"
+    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a"
   },
   "watch": {
     "Laces/Mac/street-art.js": "92e87d7235bab74b6b2aba3934563af62b559b30d7b76de1b7e2203e76a3e36d",
