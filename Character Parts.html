@@ -96,7 +96,10 @@ const rigBatches=[
  ['Bea','Kit','Pip','Nico','Ace','Mrs. Bloom','Coffee Cop','Ollie','Inspector','Curator'],
  ['Dee','Fry Guys','Curly Boy','Cap Boy','Flower Cloud Girl','Rabbit','Curly Girl','Windy Hat','Stoop Cat','Striped Kid'],
  ['Star Glasses','Robot','Hoodie Kid','Princess','Dog','Mushroom','Star Head','Flower Dress','Skeleton','Cowboy'],
- ['Alien','Bear','Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head']
+ ['Alien','Bear','Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head'],
+ ['Overalls Mouse','Flower Mouse','Bookworm Mouse','Hoodie Mouse','King Mouse','Chef Mouse','Musician Mouse','Explorer Mouse','Athlete Mouse','DJ Mouse'],
+ ['Student Mouse','Teacher Mouse','Doctor Mouse','Nurse Mouse','Officer Mouse','Firefighter Mouse','Builder Mouse','Shopkeeper Mouse','Barista Mouse','Librarian Mouse'],
+ ['Artist Mouse','Skater Mouse','Scientist Mouse','Gardener Mouse','Mail Carrier Mouse','Band Leader Mouse','Pastry Chef Mouse','Ranger Mouse','Space Mouse','Ghost Mouse']
 ].map(group=>group.map(name=>name+' · Ink'))
 const rigViewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
 const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
@@ -434,6 +437,45 @@ function fitBroccoli(S){
  return count
 }
 function fitCastPass(S){
+ if(S.castFitVersion>=649)return 0
+ let count=fitCastPass642(S)
+ // Register the eyes inside the original glasses and keep the DJ's
+ // nose off the far earcup. Match the whole heading including orders,
+ // pose overrides and pivots. The native save can reorder object keys.
+ const same=(a,b)=>a===b||(
+  a&&b&&typeof a==='object'&&typeof b==='object'&&
+  Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
+ )
+ const reference={cast:{},custom:{}}
+ for(const label of ['DJ','Bookworm','Teacher','Scientist','Librarian']){
+  const name=label+' Mouse · Ink'
+  if(S.cast[name]&&templates[name])reference.cast[name]=structuredClone(templates[name])
+ }
+ if(Object.keys(reference.cast).length)fitCastPass600(reference)
+ for(const [name,views] of Object.entries(reference.cast)){
+  const dj=name==='DJ Mouse · Ink',book=name==='Bookworm Mouse · Ink'
+  for(const dir of dj?[1,7]:book?[1,2,6,7]:[0,1,2,6,7]){
+   const key=rigViewKeys[dir],ls=S.cast[name][key]
+   if(!ls||!same(ls,views[key])||artworkKeys(ls).some(k=>!stock[k]||rigAsset(S,k)!==stock[k]))continue
+   const sign=dir>4?-1:1,by=id=>ls.find(l=>l.id===id),x=by('head').x
+   if(dj){
+    Object.assign(by('nose'),{x:x+sign*14.5,y:299})
+   }else if(dir===2||dir===6){
+    by('eyes').x=by('glasses').x+sign*1.25
+   }else{
+    const glasses=by('glasses')
+    if(!book&&dir)glasses.x-=sign*3
+    const center=glasses.x+(dir?sign*(book?-.75:2):1),span=book?6.5:8
+    by('eye_left').x=center-span
+    by('eye_right').x=center+span
+   }
+   count++
+  }
+ }
+ S.castFitVersion=649
+ return count
+}
+function fitCastPass642(S){
  if(S.castFitVersion>=642)return 0
  let count=fitCastPass607(S)
  // F645. The early television carried a tab. The later version had
@@ -1609,28 +1651,69 @@ function birdMotion(view,time,act,motion,project){
 
 // Start from the resolved pose, including hand edits and all parent pivots.
 // The same stride bends the stock ink shins or carries edited art intact.
+// Per-performance accents. The saved Speed, Stride, Bounce, Lift and Tilt
+// controls still drive each instance. Columns are step weight, reach,
+// wave arc, greeting delay in cycles, head accent and jump height.
+const mousePhrasing={
+ 'Overalls Mouse · Ink':           [1.03,1.03,1.02,0.02,0.94,1.04],
+ 'Flower Mouse · Ink':             [1.12,0.94,1.18,-0.02,1.18,1.06],
+ 'Bookworm Mouse · Ink':           [0.82,0.84,0.73,0.08,0.7,0.85],
+ 'Hoodie Mouse · Ink':             [0.93,1.12,0.85,0.055,1.03,1.02],
+ 'King Mouse · Ink':               [0.9,0.92,0.66,0.05,0.61,0.93],
+ 'Chef Mouse · Ink':               [1.04,0.96,0.98,0.02,0.78,0.97],
+ 'Musician Mouse · Ink':           [1.16,1.05,1.08,-0.035,1.21,1.05],
+ 'Explorer Mouse · Ink':           [1.02,1.14,1.05,0.03,0.9,1.04],
+ 'Athlete Mouse · Ink':            [1.21,1.2,1.15,-0.04,1.03,1.16],
+ 'DJ Mouse · Ink':                 [1.11,1.01,1.03,-0.015,1.27,1.01],
+ 'Student Mouse · Ink':            [1.14,0.91,1.22,-0.02,1.2,1.07],
+ 'Teacher Mouse · Ink':            [0.93,0.9,0.85,0.06,0.97,0.88],
+ 'Doctor Mouse · Ink':             [0.83,0.94,0.75,0.07,0.68,0.83],
+ 'Nurse Mouse · Ink':              [1.04,1.09,1.08,0.015,1.06,0.97],
+ 'Officer Mouse · Ink':            [0.96,1.07,0.79,0.035,0.82,1.02],
+ 'Firefighter Mouse · Ink':        [1.05,1.17,1.02,-0.04,0.83,1.1],
+ 'Builder Mouse · Ink':            [0.96,1.02,0.88,0.01,0.74,0.94],
+ 'Shopkeeper Mouse · Ink':         [1.02,0.9,1.13,-0.01,1.11,0.91],
+ 'Barista Mouse · Ink':            [1.12,0.97,1.07,-0.035,1.15,1.03],
+ 'Librarian Mouse · Ink':          [0.78,0.82,0.65,0.085,0.72,0.78],
+ 'Artist Mouse · Ink':             [1.08,1.02,1.21,0.015,1.26,1.04],
+ 'Skater Mouse · Ink':             [1.15,1.19,1.19,-0.035,1.21,1.14],
+ 'Scientist Mouse · Ink':          [0.88,0.9,0.87,0.065,1.05,0.92],
+ 'Gardener Mouse · Ink':           [0.93,1.05,0.91,0.02,0.88,0.96],
+ 'Mail Carrier Mouse · Ink':       [1.13,1.13,1.09,-0.025,0.94,1.12],
+ 'Band Leader Mouse · Ink':        [1.1,1.11,1.22,-0.04,1.12,1.09],
+ 'Pastry Chef Mouse · Ink':        [1.07,0.91,0.99,0.025,0.8,0.95],
+ 'Ranger Mouse · Ink':             [1.01,1.12,0.95,0.045,0.82,1.03],
+ 'Space Mouse · Ink':              [0.79,0.97,0.75,0.085,0.57,1.18],
+ 'Ghost Mouse · Ink':              [0.85,0.9,0.85,0.035,1.0,1.12]
+}
 function mouseMotion(view,time,act,motion,project){
  const rest=matrixList(null,motion,view,project),by=new Map(view.map(l=>[l.id,l])),body=by.get('body')
  if(!body||act==='Rest'||time==null)return rest
  const {PI,sin,cos,min,max,abs,hypot,atan2}=Math,name=motion.part,dir=motion.dir??0
  const v=min(dir,8-dir),side=dir>4?-1:1,f=[0,.71,1,.71,0][v]*side,d=[1,.71,0,-.71,-1][v]
  const source=templates[name]?.[rigViewKeys[dir]],ghost=!by.has('head')
- const basketball=name==='Basketball Mouse · Ink'&&(act==='Run'||act==='Walk')
+ const style=mousePhrasing[name]
+ const [weight,step,salute,delay,nodSize,height]=style||[null,1,1,0,1,1]
+ const trained=!!style||name==='Basketball Mouse · Ink'
  const lively=/Athlete|Basketball|Skater|Mail Carrier/.test(name),music=/Musician|Band Leader|DJ|Artist/.test(name)
  const measured=/Teacher|Bookworm|Scientist|Librarian|Doctor/.test(name),light=/Space/.test(name)||ghost
- const spring=lively?1.15:music?1.09:measured?.83:light?.88:1
+ const spring=weight??(lively?1.15:music?1.09:measured?.83:light?.88:1)
  const run=act==='Run',gait=run||act==='Walk',talk=act==='Talk',wave=act==='Wave',float=act==='Float',hop=act==='Hop'
  const t=time-Math.floor(time),p=2*PI*t,amp=l=>l.amp??1
  const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
  const ease=x=>{const a=min(1,max(0,x));return a*a*(3-2*a)}
  const pulse=(start,end)=>t<=start||t>=end?0:sin(PI*(t-start)/(end-start))**2
- const breath=sin(p),beat=sin(2*p-.7),nod=.7*beat+.3*sin(3*p+.1)
+ const breath=sin(p),beat=sin(2*p-.7),nod=style?(.68*sin(2*p-.7-8*delay)+.32*sin(3*p+.1))*nodSize:.7*beat+.3*sin(3*p+.1)
  const wavingArm=(v===1||v===2)?'left':'right'
  const raisedPose=wave&&['arm','forearm','hand'].some(k=>by.get(k+'_'+wavingArm)?.r)
- const greet=wave?ease((t-.07)/.21)*ease((.94-t)/.22):0,hello=greet*sin(4*p-.5)
- const jump=hop?max(0,1-((t-.475)/.285)**2):0,land=hop?pulse(0,.22)+pulse(.72,.99):0
+ const greet=wave?ease((t-.07-delay)/.21)*ease((.94-t)/.22):0
+ const hello=greet*salute*sin(4*p-.5-8*delay)
+ // A gentle lift under the helmet, a sharper launch on athletic feet.
+ const hang=style?(light?.335:lively?.31:measured?.253:.285):.285
+ const jump=hop?max(0,1-((t-.475)/hang)**2):0
+ const land=hop?(style?pulse(0,.495-hang)+pulse(.455+hang,.99):pulse(0,.22)+pulse(.72,.99)):0
  const contact=run?.36:.55,flight=run?max(0,1-((t%.5-.43)/.07)**2):0
- const air=bounce*(jump*(light?52:41)*spring+flight*6+(float?21-(light?11:7)*cos(p):0))
+ const air=bounce*(jump*(light?52:41)*(style?height:spring)+flight*6+(float?21-(light?11:7)*cos(p):0))
  const press=gait?(run?3:1.85)*sin(2*p+.18):land*4-greet*1.5+(talk?nod*1.6:music?beat*1.45:breath)
  const sway=gait?-side*d*sin(p+.35)*2.5:side*(music?1.6*breath:0)+side*greet*1.8
  const lean=gait?f*((run?6:2.3)+1.1*beat)+side*d*breath:side*(talk?1.5*nod:music?2*breath:.8*breath)+side*(greet*2+jump*3-land*2)
@@ -1652,8 +1735,22 @@ function mouseMotion(view,time,act,motion,project){
   return l&&unedited({...l,r:l.r-offset})
  }
  const backSign=side*(v>=3?1:-1)
- const curl=basketball&&v!==2&&fitted('tail',backSign*(run?18:7))
- const pump=basketball&&v!==2&&['left','right'].every(s=>{
+ // Follow the authored curl from the tail root. A replacement, changed
+ // pivot or edited action angle keeps the artist's original swing.
+ const seeded=gait?(run?18:7):wave?(ghost?13:v===1||v>=3?26:10):
+  hop||float?9:talk&&(v===1||v>=3)?25:0
+ const curl=trained&&v!==2&&(gait||style&&!ghost)&&fitted('tail',backSign*seeded)
+ // Leave private poses and replacement hands on their authored arcs.
+ const armFit=(suffix,upper,lower=0,wrist=0)=>['arm','forearm','hand'].every((kind,i)=>{
+  const id=kind+'_'+suffix,l=by.get(id)
+  return l&&!l.hide&&amp(l)===1&&fitted(id,[upper,lower,wrist][i])
+ })
+ const waveSide=(v===1?-1:1)*side
+ const openWave=style&&v!==2&&raisedPose&&armFit(wavingArm,-44*waveSide,-86*waveSide,-42*waveSide)
+ const profile=style&&v===2&&!ghost
+ const lead=profile&&(gait||wave||act==='Idle')&&armFit('right',side*(gait?(run?18:7):0),side*(gait?(run?-45:-16):0))
+ const farHop=profile&&hop&&armFit('left',16*side)
+ const pump=gait&&trained&&v!==2&&['left','right'].every(s=>{
   const sign=(s==='left'?-1:1)*side
   return fitted('arm_'+s,sign*(run?22:10))&&fitted('forearm_'+s,-sign*(run?34:14))&&fitted('hand_'+s)
  })
@@ -1667,11 +1764,11 @@ function mouseMotion(view,time,act,motion,project){
   const kick=float?.65+.24*sin(p+phase):jump,close=gait?phase*min(1,stride)*(v===2?7:0):0
   // Keep a lane for each small black foot. On the diagonal the full
   // lateral reach would swing both feet through the same ankle.
-  const narrow=basketball&&bendInk&&(v===1||v===3)
-  const reach=v===2?(run?21:13):narrow?(run?6:5):(run?15:10)
-  const lane=narrow?3.75*min(1,stride):0
+  const narrow=gait&&trained&&bendInk&&(v===1||v===3)
+  const reach=v===2?(run?21:13)*(bendInk?step:1):narrow?(run?6:5)*step:(run?15:10)
+  const lane=narrow?(style?4.3:3.75)*min(1,stride):0
   const dx=(f*(close+travel*reach-kick*(9+phase*5))-side*phase*(lane+abs(d)*(lift*2+kick*4)))*amp(leg)*(bendInk?1:.48)
-  const dy=air*amp(body)+((run?15:10)*lift*(motion.lift??100)/100+kick*(7+phase*3))*max(0,amp(leg))
+  const dy=air*amp(body)+((run?15:10)*(bendInk?step:1)*lift*(motion.lift??100)/100+kick*(7+phase*3))*max(0,amp(leg))
   const start=joint(leg),hip=move.multiply(start),ankle=joint(foot),x=ankle.e+dx,y=ankle.f-dy
   if(bendInk&&v===2&&gait)hip.e+=f*phase*6.5*min(1,stride)*min(1,amp(leg))
   const ax=x-hip.e,ay=y-hip.f
@@ -1695,16 +1792,30 @@ function mouseMotion(view,time,act,motion,project){
   const base=rest.get(l),parent=by.get(l.parent)
   let m=parent?follow(parent).multiply(rest.get(parent).inverse()).multiply(base):base
   let r=0
-  if(l.kind==='head')r=side*tilt*spring*(gait?1.85*beat:talk?3*nod:music?3*beat:2*sin(p-.5)+greet*1.5-jump*3)
+  if(l.kind==='head')r=side*tilt*spring*(gait?1.85*beat*nodSize:talk?3*nod:music?3*beat*nodSize:2*sin(p-.5)*nodSize+greet*1.5-jump*3)
   if(l.kind==='tail')r=side*(v>=3?-1:1)*(gait?7*sin(2*p-1.2):ghost&&wave?13*hello:5*sin(p-.7)+jump*7+3*nod)
+  if(style&&ghost&&l.kind==='tail'&&float&&fitted('tail',backSign*9))r+=side*6*sin(2*p-1.1)
   // Let the tail curl under the pumping fists, clear of their black ink.
-  if(curl&&l.kind==='tail')r+=backSign*(run?31:39)
+  if(curl&&l.kind==='tail'){
+   if(style){
+    // Lift the curl just clear of the returning foot. The sheet hangs
+    // lower than a shirt, so attach the root inside its hem during a stride.
+    const pitch=run?(v===3?28:35):gait?47:hop?51-15*jump:wave?49-4*greet:50
+    if(ghost&&gait)m=new DOMMatrix().translate(0,-12*amp(l)).multiply(m)
+    r=backSign*(pitch-seeded+4.5*sin((gait?2:1)*p-.9-5*delay))
+   }else r+=backSign*(run?31:39)
+  }
   if(['arm','forearm','hand'].includes(l.kind)){
    const upper=l.kind==='arm',wrist=l.kind==='hand',left=l.id.endsWith('_left'),outward=(left?-1:1)*side
    const active=l.id.endsWith('_'+wavingArm),sign=(v===1?-1:1)*side
    if(wave&&active){
     const raised=-sign*(upper?(v===2?36:44):wrist?42:v===2?62:86)
     r=raised*(greet-(raisedPose?1:0))+sign*(upper?4:wrist?18:12)*hello
+    // The visor and orange hood leave less room for a raised hand.
+    if(openWave){
+     const lower=name==='Space Mouse · Ink'?29:name==='Hoodie Mouse · Ink'?14:4
+     r+=sign*greet*(upper?lower:wrist?0:-lower*.42)
+    }
    }else if(gait){
     const swing=cos(p+.05)*(l.beat||(left?1:-1))*stride*spring
     r=(upper?1:wrist?-.25:.38)*swing*(f*(v===2?(run?34:21):(run?24:16))+side*(run?10:6)*abs(d))
@@ -1714,8 +1825,12 @@ function mouseMotion(view,time,act,motion,project){
      r=(upper?1:wrist?-.25:.38)*(swing*f*.28-backSign*beat)*(run?12:8)
      r+=outward*(upper?(run?4:2):wrist?0:(run?-61:-43))
     }
-   }else if(talk)r=wrist?0:outward*(upper?2:5)*nod
+   }else if(talk)r=wrist?0:outward*(upper?2:style?9:5)*nod
    else r=outward*(wrist?2:upper?3:4)*(float?sin(p-.8):breath-7*jump+2*land)
+   // Project the far fist forward in a leap. The near hand swings
+   // above the tail root on the return step.
+   if(farHop&&left&&upper)r-=side*72*jump
+   if(lead&&!left&&upper)r-=side*(run?24-17*cos(p):gait?32:15)
   }
   if(r)m=m.translate(l.x,l.y).rotate(r*amp(l)).translate(-l.x,-l.y)
   if(blink&&l.kind==='eyes')m=m.translate(l.x,l.y).scale(1,max(.08,1-blink*amp(l))).translate(-l.x,-l.y)

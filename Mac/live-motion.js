@@ -132,7 +132,10 @@ function stageLineup(data){
   }
  }
  const actions=['Idle','Walk','Run','Wave','Talk']
- if(round){actions.unshift('Rest');actions.splice(4,0,'Hop')}
+ if(round){
+  actions.unshift('Rest');actions.splice(4,0,'Hop')
+  if(data.actors.some(a=>a.canFloat))actions.push('Float')
+ }
  for(const act of actions){
   const button=document.createElement('button')
   button.textContent=act==='Rest'?'Stand':act

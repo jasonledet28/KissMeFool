@@ -935,7 +935,8 @@ window.runLab=async data=>{
      if(a.lastSample===sample&&a.texture)continue
      a.lastSample=sample
     }
-    const wanted=talk===a.id?'Talk':data.lineup?.act??a.act
+    const selected=data.lineup?.act??a.act
+    const wanted=talk===a.id?'Talk':data.lineup?.round&&selected==='Float'&&!a.canFloat?'Idle':selected
     drawLiveActor(a,view,wanted,elapsed,liveImages,!INTERIOR.on&&distanceToPlayer<8)
     showFrame(sprite,a.texture)
     continue

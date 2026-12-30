@@ -308,6 +308,15 @@ async function checkReplay(){
     'Bea','Kit','Pip','Nico','Ace','Ollie','Inspector','Curator',
     'Dee','Fry Guys','Rabbit','Windy Hat','Stoop Cat','Robot','Princess','Flower Dress',
     'Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head'].map(n=>n+' · Ink')
+   const mice=[
+    'Overalls Mouse', 'Flower Mouse', 'Bookworm Mouse', 'Hoodie Mouse', 'King Mouse',
+    'Chef Mouse', 'Musician Mouse', 'Explorer Mouse', 'Athlete Mouse', 'DJ Mouse',
+    'Student Mouse', 'Teacher Mouse', 'Doctor Mouse', 'Nurse Mouse', 'Officer Mouse',
+    'Firefighter Mouse', 'Builder Mouse', 'Shopkeeper Mouse', 'Barista Mouse', 'Librarian Mouse',
+    'Artist Mouse', 'Skater Mouse', 'Scientist Mouse', 'Gardener Mouse', 'Mail Carrier Mouse',
+    'Band Leader Mouse', 'Pastry Chef Mouse', 'Ranger Mouse', 'Space Mouse', 'Ghost Mouse'
+   ].map(n=>n+' · Ink')
+   more.push(...mice)
    if(mode!=='six')assert.deepEqual(Object.values(play.reviewCast),more)
    assert.deepEqual(Object.keys(play.liveRigs),mode==='six'?six:[...six,...more])
    if(['soda209','cinema','arcade','tricks'].includes(mode))assert.equal(play.mode,mode)
@@ -332,6 +341,11 @@ async function checkReplay(){
   assert.deepEqual(launch,['lineup',point])
   assert.deepEqual(Object.keys(play.liveRigs),parts)
   assert(play.lineup.round&&play.actors.length===parts.length&&play.actors.every(a=>a.act==='Hop'&&a.dir===2))
+  if(parts.some(p=>p.startsWith('Ghost'))){
+   const {play:ghosts}=await api.launch('lineup',{...point,act:'Float'})
+   assert(ghosts.actors.some(a=>a.canFloat))
+   for(const a of ghosts.actors)assert.equal(a.act,a.name.startsWith('Ghost')?'Float':'Idle')
+  }
   assert.deepEqual(api.project,before)
  }
  console.log('Scene, opening, Mrs. Bloom, 209, cinema, arcade, skateboard tricks and Meet the six launch and replay passed.')

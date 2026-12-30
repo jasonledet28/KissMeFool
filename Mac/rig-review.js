@@ -825,7 +825,7 @@ const rigReview=(()=>{
   by('Close').onclick=()=>by('Dialog').close()
   by('Lineup').onclick=()=>{
    if(batches.has(group)&&receivedRigLibrary)playtest('lineup',{
-    parts:subset.map(r=>r.part),dir,act:act==='Float'?'Idle':act,round:true
+    parts:subset.map(r=>r.part),dir,act,round:true
    })
   }
   by('Edit').onclick=()=>{

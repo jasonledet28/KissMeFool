@@ -8,7 +8,7 @@ const api=Function('DOMMatrix',[
  html.split('<script>')[1].split('</script>')[0],read('Mac/ink-library.js'),
  html.slice(html.indexOf('function matrixList('),html.indexOf('function render(')),
  `const field={},$=()=>field
- return {templates,stock,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
+ return {templates,stock,fitCastPass642,priorArtist,broccoliFit,writePose,freeHand,drawingMatrix,priorFeatures,splitHeadDetails,joinActions,courtPlayer,rigViewKeys,rigActions,validRig,poseLayers,drawOrder,fitCastPass,frameDrawing,flightDrawing,
  frame(ls,config,t,S){
   const {dir,act,part}=config
   field.value=act
@@ -56,6 +56,36 @@ for(const name of ['Mountain','Ghost','Alien','Astronaut','Jo','Pip','Nico','Ace
   }
  }
  assert.deepEqual(S.cast[part],expected,part+' changed protected rig')
+}
+// Repair only the stock registrations that actually crowd the headphone
+// cup or the glasses. Never re-fit over an artist's pose or private drawing.
+{
+ const parts=['DJ','Bookworm','Teacher','Scientist','Librarian'].map(s=>s+' Mouse · Ink')
+ const before={cast:Object.fromEntries(parts.map(k=>[k,structuredClone(templates[k])])),custom:{}}
+ api.fitCastPass642(before)
+ const after=structuredClone(before)
+ assert.equal(fitCastPass(after),21)
+ assert.equal(fitCastPass(after),0)
+ for(const part of parts)for(const key of rigViewKeys){
+  const ls=after.cast[part][key],original=before.cast[part][key]
+  if(JSON.stringify(ls)===JSON.stringify(original))continue
+  const by=id=>ls.find(l=>l.id===id)
+  if(part===parts[0]){
+   assert(Math.abs(by('nose').x-by('head').x)<16)
+   assert(Math.abs(by('nose').x-poseLayers(ls,'Talk').find(l=>l.id==='mouth').x)<1)
+  }else if(by('eyes'))assert(Math.abs(by('eyes').x-by('glasses').x)<2)
+  else for(const id of ['eye_left','eye_right'])assert(Math.abs(by(id).x-by('glasses').x)<=10)
+  for(const kind of ['pose','art','order']){
+   const view=structuredClone(original),layer=view.find(l=>l.id==='nose')
+   const project={cast:{[part]:{[key]:view}},custom:{},castFitVersion:642}
+   if(kind==='pose')(layer.poses??={}).Idle={x:layer.x+.01}
+   if(kind==='order')(layer.order??={}).Base=13
+   if(kind==='art')project.custom[layer.k]={...api.stock[layer.k]}
+   const prior=structuredClone(view)
+   assert.equal(fitCastPass(project),0)
+   assert.deepEqual(project.cast[part][key],prior)
+  }
+ }
 }
 // The speaking crops must clear both sides of the cup or stalk without
 // shifting the approved eye position when the mouth opens.

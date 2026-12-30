@@ -29,6 +29,9 @@ function startResidents(data,liveImages){
  // Select the actual walkers, never a copy of the same character in a
  // parade, on a bike, or carrying a prop. Ghost lends this mesh to the intro.
  const walkers=new Map(people.filter(p=>p.ch===5||p.ch===27||data.reviewCast?.['r'+p.ch]).map(p=>[p.m,p]))
+ // Only actual cemetery walkers. A jump rope, valve or
+ // prop may borrow the same template without using this movement.
+ for(const p of CEMETERY_MICE)if(data.reviewCast?.['r'+p.ch])walkers.set(p.m,p)
  const walking=new WeakMap(),wearers=new WeakMap()
  let livePlane
  function restoreWalker(m){
@@ -55,8 +58,9 @@ function startResidents(data,liveImages){
    livePlane??=new THREE.PlaneGeometry(1,1).translate(0,.5-83/480,0)
    m.geometry=livePlane
   }
-  // Keep the same world units per drawing unit as the original 400px card.
-  m.scale.setScalar(size*480/400)
+  // Mice used a cropped 224-unit card, people a 400-unit card.
+  // Expanding both to 480 must leave their apparent height unchanged.
+  m.scale.setScalar(size*480/(u.resident>=33?224:400))
   a.time+=dt
   if(!inView&&a.texture)return
   const tick=d>26?Math.floor(a.time*(d>50?3:8)):null
@@ -245,7 +249,8 @@ function startResidents(data,liveImages){
   const role=u.neighborRole||(walker?(walker.ch===5?'ghost':walker.ch===27?'broccoli':'r'+walker.ch):null)
   const part=role&&(data.neighborhoodCast?.[role]||data.reviewCast?.[role])
   const useRig=part&&liveImages&&data.liveRigs?.[part]&&!walker?.inWireScene&&m.parent===scene&&
-   !rope&&posePhase==null&&!u.parade&&!u.reader&&['Idle','Walk','Run','Talk','Wave'].includes(act)
+   !rope&&posePhase==null&&!u.parade&&!u.reader&&!u.valve&&!u.royalCrew&&
+   !(i>=33&&ROPE.demo?.mouse?.m===m)&&['Idle','Walk','Run','Talk','Wave'].includes(act)
   if(!useRig)restoreWalker(m)
   if(!u.releaseOnRemove){
    u.releaseOnRemove=true

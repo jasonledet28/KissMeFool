@@ -364,7 +364,8 @@ function lineupActors({parts,dir,act,six}){
  const names=['Mountain Guy','Ghost','Graffiti Kid','Mrs. Bloom','Coffee Cop','Broccoli']
  return parts.map((part,i)=>{
   const name=six?names[i]:part.split(' ·')[0]
-  return {id:'lineup-'+i,name,part,view:viewKeys[dir],act,height:1.85,lines:six?Object.values(sixLines)[i]:lines[name]||'Hello!',target:'',reward:1}
+  const canFloat=rigActionsFor(part).includes('Float')
+  return {id:'lineup-'+i,name,part,view:viewKeys[dir],canFloat,act:act==='Float'&&!canFloat?'Idle':act,height:1.85,lines:six?Object.values(sixLines)[i]:lines[name]||'Hello!',target:'',reward:1}
  })
 }
 async function playtest(mode,point,focus,readerPreview){
@@ -418,6 +419,8 @@ async function playtest(mode,point,focus,readerPreview){
      'mail','kid','pip','nico','ace','skater','surveyor','curator',
      'dance','buyer','r0','r2','r3','r7','r9','r15',
      'r23','r24','r25','r26','r28','r31','r32','r30'])
+    // Include the cemetery mice, including reserves for rope mode.
+    for(let i=33;i<=62;i++)roles.add('r'+i)
     for(const part of rigBatches.flat()){
      const role=castIndex[part]?.castId
      if(!roles.has(role)||!viewsFor(part))continue
