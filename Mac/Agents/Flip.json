@@ -1,8 +1,8 @@
 {
-  "build": "2.18.643",
-  "date": "2026-12-29T19:05:19-05:00",
-  "finding": "Alien’s saved hover, sleeve and foot motion matched all 2,016 sampled frames. Four walkers now roll off their toes while Flower Face keeps the original sleeve bend.",
-  "next": "Check Bear’s raised paw beside the muzzle and the long cuffs on Rain Cloud in both profile views.",
+  "build": "2.18.649",
+  "date": "2026-12-29T19:18:05-05:00",
+  "finding": "Flamingo pauses briefly on one foot. Dot Triangle’s near wing now clears the low eye in profile and three-quarter views. All 2,856 bird foot contacts passed.",
+  "next": "Check Flamingo’s foot lift at normal speed and Dot Triangle’s profile greeting.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb",
@@ -15,9 +15,9 @@
   },
   "watch": {
     "Laces/Animation-Lab.html": "20eff74b7b936887766198b48c12d1b86c48c7810162ba29321a2d90e5d27226",
-    "Laces/Character Parts.html": "ddd4fec010c6befcf8512e69428dd86c48ba81338bee70c21a6bf1efe0931e7e",
-    "Laces/Mac/live-motion.js": "7c7763fc575fe77c0ce60f7015db8b3926629f57ccf8bb154a2719d6653360e5",
-    "Laces/Mac/rig-review.js": "fad58d94f067cea5e06fd05ba8aaabf8d4b29a70e3685da3e61a1658f099a27b",
+    "Laces/Character Parts.html": "5c8659a20dc2827a4c9bf24f577053fa4d5df6ccc66d2ad93789344b1a25ab3f",
+    "Laces/Mac/live-motion.js": "c38aa7fd962552908c5d8f930f3c6040b1180c653cb04e1424bd071d3864f109",
+    "Laces/Mac/rig-review.js": "3b94714e2b250951614e265f7a737cb9d5b669c252599eef332ec82046650e69",
     "Laces/Mac/creator-model.js": "77e0bd68ed5033313ecd52df00fdf440456b60fb10db88e46f98f0af4c8b5576"
   }
 }

@@ -4253,6 +4253,7 @@ function birdRigAnim(b,g,dt){
   g.posed=true;
   // walk: the legs lift in turn, in time with the ground covered; a small bob (a fused bird bobs and rocks whole)
   if(!flying)g.ph+=dist/g.cyc;
+  g.groundClock=(g.groundClock||0)+dt;
   const s=Math.sin(TAU*g.ph), w=g.ww, c2=0.5-0.5*Math.cos(2*TAU*g.ph);
   let liftL=B.lift*Math.pow(Math.max(0,s),0.85)*w, liftR=B.lift*Math.pow(Math.max(0,-s),0.85)*w;
   let bodyY=-(B.head?1.2:2.2)*w*c2, bodyR=B.head?0:1.6*w*s, headR=0, headY=0, wingK=0;
@@ -4377,7 +4378,8 @@ function birdRigAnim(b,g,dt){
     birdTex[b.k].dispose();canvas.width=canvas.height=res;
     birdTex[b.k].generateMipmaps=false;birdTex[b.k].minFilter=THREE.LinearFilter;
   }
-  window.labRig.drawBird(canvas,b.k,view,pose);
+  if(!window.labRig.paintGroundBird?.(canvas,b,g,view,walking))
+    window.labRig.drawBird(canvas,b.k,view,pose);
   birdTex[b.k].needsUpdate=true;
 }
 function animPigeon(b,dt){

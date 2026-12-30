@@ -317,7 +317,17 @@ async function checkReplay(){
     'Band Leader Mouse', 'Pastry Chef Mouse', 'Ranger Mouse', 'Space Mouse', 'Ghost Mouse'
    ].map(n=>n+' · Ink')
    more.push(...mice)
-   if(mode!=='six')assert.deepEqual(Object.values(play.reviewCast),more)
+   const birds=['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','Spike Crest',
+    'Spotted Egg','Glasses Chick','Toucan','Scallop Egg','Tall Antenna','Square Chick',
+    'Owl','Flamingo','Broccoli Top','Dot Triangle','Flower Wing','Bowtie Bird','Fan Crest',
+    'Scarf Bird','Aviator'].map(n=>n+' · Ink')
+   const reviewed=api.rigBatches.flat()
+   if(mode!=='six'){
+    for(const [slot,name] of birds.entries())if(reviewed.includes(name))
+     assert.equal(play.reviewCast['b'+slot],name)
+    more.push(...reviewed.filter(part=>birds.includes(part)))
+    assert.deepEqual(Object.values(play.reviewCast),more)
+   }
    assert.deepEqual(Object.keys(play.liveRigs),mode==='six'?six:[...six,...more])
    if(['soda209','cinema','arcade','tricks'].includes(mode))assert.equal(play.mode,mode)
    if(mode==='six'){

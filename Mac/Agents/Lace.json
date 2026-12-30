@@ -1,8 +1,8 @@
 {
-  "build": "2.18.646",
-  "date": "2026-12-29T19:14:24-05:00",
-  "finding": "All 30 mouse performances are in review and playable. Hands clear the hood, bubble and tail. The DJ and four glasses fits leave edits alone. Cemetery walkers use their original world scale. Only the two ghosts float.",
-  "next": "Review the remaining 23 with their bird controls, protect scripted behavior, and compare the final group to Mountain.",
+  "build": "2.18.649",
+  "date": "2026-12-29T19:18:05-05:00",
+  "finding": "All 103 additional rigs are now in 11 review groups. Birds on the ground keep their saved poses, and their scripted flights and guide actions still use the authored scenes.",
+  "next": "Check each handoff at sidewalk scale and review the last group next to the Mountain reference.",
   "read": {
     "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
     "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
@@ -20,8 +20,8 @@
     "Laces/docs/ANIMATION_REVIEW.md": "4470687e622c72002b8883bb29cb872cac1781504b83f1318c69543c4c29ddbb"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "2b1f4a3c5950889c4ecb8f285fa6abcb5042857efdf48d981084c87d384a31df",
-    "Laces/Mac/editor.js": "f75b73a16ad74728272e56bd9750100d07ea25deca3db8e634a4b23a563e68d4",
+    "Laces/Mac/runtime.js": "a66d9706d05b2305b4203a753ad6320f8aaf7f87cbb793ac77f7b22e94a5c98a",
+    "Laces/Mac/editor.js": "ba4934c67a60dab4d4f8249b0b131de4542dfa0f7c1e4ea07b725f59fda6f985",
     "Laces/Mac/shoe-store.js": "0beead5a2f224c045dcb406bd9f4816e2343557b6d3e988874139620d20677db",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"
   }

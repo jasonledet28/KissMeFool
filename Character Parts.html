@@ -99,7 +99,10 @@ const rigBatches=[
  ['Alien','Bear','Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head'],
  ['Overalls Mouse','Flower Mouse','Bookworm Mouse','Hoodie Mouse','King Mouse','Chef Mouse','Musician Mouse','Explorer Mouse','Athlete Mouse','DJ Mouse'],
  ['Student Mouse','Teacher Mouse','Doctor Mouse','Nurse Mouse','Officer Mouse','Firefighter Mouse','Builder Mouse','Shopkeeper Mouse','Barista Mouse','Librarian Mouse'],
- ['Artist Mouse','Skater Mouse','Scientist Mouse','Gardener Mouse','Mail Carrier Mouse','Band Leader Mouse','Pastry Chef Mouse','Ranger Mouse','Space Mouse','Ghost Mouse']
+ ['Artist Mouse','Skater Mouse','Scientist Mouse','Gardener Mouse','Mail Carrier Mouse','Band Leader Mouse','Pastry Chef Mouse','Ranger Mouse','Space Mouse','Ghost Mouse'],
+ ['Cap Bird','Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','Spike Crest','Spotted Egg','Glasses Chick','Toucan','Scallop Egg'],
+ ['Tall Antenna','Square Chick','Owl','Flamingo','Broccoli Top','Dot Triangle','Flower Wing','Bowtie Bird','Fan Crest','Scarf Bird'],
+ ['Aviator','Duck','Mountain']
 ].map(group=>group.map(name=>name+' · Ink'))
 const rigViewKeys=['front','¾ R','side','Rear R','back','Rear L','Left','¾ L']
 const rigActions=['Rest','Idle','Walk','Run','Float','Hop','Wave','Talk']
@@ -1572,6 +1575,20 @@ function birdMotion(view,time,act,motion,project){
  const facing=[0,.71,1,.71,0][v]*side,depth=[1,.71,0,-.71,-1][v]
  const cap=by.has('bill'),guide=by.has('crown'),long=by.get('leg_left')?.h>56
  const run=act==='Run',walk=act==='Walk'||run,float=act==='Float',hop=act==='Hop',talk=act==='Talk'
+ // Feather timing and silhouette belong to the actor, even when a hat
+ // is swapped or removed. Never replace a rig drawing or a posed joint.
+ const bird=motion.part
+ const capBird=bird==='Cap Bird · Ink',goose=bird==='Crown Goose · Ink'
+ const fluff=bird==='Fluff Ball · Ink',flockCap=bird==='Flock Cap Bird · Ink'
+ const block=bird==='Stripe Block · Ink',spike=bird==='Spike Crest · Ink'
+ const spots=bird==='Spotted Egg · Ink',chick=bird==='Glasses Chick · Ink'
+ const toucan=bird==='Toucan · Ink',scallop=bird==='Scallop Egg · Ink'
+ const tall=bird==='Tall Antenna · Ink',square=bird==='Square Chick · Ink',owl=bird==='Owl · Ink'
+ const flamingo=bird==='Flamingo · Ink',top=bird==='Broccoli Top · Ink',dots=bird==='Dot Triangle · Ink'
+ const petals=bird==='Flower Wing · Ink',tie=bird==='Bowtie Bird · Ink',fan=bird==='Fan Crest · Ink',scarf=bird==='Scarf Bird · Ink'
+ const round=square||owl||dots||tie||fluff||block||spots||scallop
+ const aviator=bird==='Aviator · Ink'
+ const featured=aviator||tall||flamingo||top||petals||fan||scarf||capBird||goose||round||flockCap||spike||chick||toucan
  const stride=(motion.stride??100)/100,bounce=(motion.bounce??100)/100,tilt=(motion.tilt??100)/100
  const t=time-Math.floor(time),p=2*PI*t,amp=l=>l.amp??1
  const smooth=x=>{const u=min(1,max(0,x));return u*u*(3-2*u)}
@@ -1585,17 +1602,29 @@ function birdMotion(view,time,act,motion,project){
  // leaves a short flight between them. The belly drops just after contact.
  const contact=run?.36:.55
  const fly=run?max(0,1-((t%.5-.43)/.07)**2):0
- const air=bounce*(jump*45+fly*7+(float?19-8*cos(p):0))
+ // A measured glide for Goose and a springy launch for the smaller birds.
+ const spring=aviator?1.06:tall?1.04:square?.85:owl?.74:flamingo?1.12:top?1.1:dots?.96:
+  petals?1.18:tie?.89:fan?1.015:scarf?1.13:fluff?1.27:spike?1.16:spots?1.12:flockCap?1.06:capBird?1.09:
+  block?.79:goose?.88:chick?.91:toucan?.94:scallop?1.035:1
+ const air=bounce*((jump*45+fly*7)*spring+(float?19-8*cos(p):0))
  const press=walk?(run?3:1.9)*sin(2*p+.1):talk?1.5*nod:breath+land*4-1.6*wave
  const sway=walk?depth*shift*(run?3:2):wave*side*1.7
  const lean=walk?facing*((run?6:2.5)+1.3*sin(2*p))+.9*depth*shift:
   (talk?1.6*nod:breath*.85)+side*(wave*2.2+jump*3-land*2)
  const turn=(x,y,angle)=>new DOMMatrix().translate(x,y).rotate(angle).translate(-x,-y)
  const pivot=(l,x=l.x,y=l.y)=>rest.get(l).translate(x,y)
+ // Start the tilt a little before the feet change. For Talk the beak
+ // still changes at the original three beats. Gesture on the accents.
+ const accent=featured?(talk?arc(.06,.32)+.7*arc(.65,.90):0):0
+ const rock=featured&&walk?(dots?.22:owl?.35:tie?1.38:top?2.1:square?.67:block?.4:scallop?2.35:fluff?1.8:spots?1.4:goose?.52:1)*depth*sin(p-.9):0
+ // Flamingo tucks the far foot for a quiet beat, balanced on the
+ // near leg. Keep the planted leg on its existing support line.
+ const tuck=flamingo&&act==='Idle'?smooth((t-.12)/.22)*smooth((.84-t)/.19):0
+ const bodyTilt=lean+rock+tuck*depth*2+(featured?side*((block?3:1.4)*accent+land*(spike?4:2)):0)
  const center=pivot(body),out=new Map()
  out.paths=new Map()
- out.set(body,new DOMMatrix().translate(sway*amp(body),(bounce*press-air)*amp(body))
-  .multiply(turn(center.e,center.f,lean*tilt*amp(body))).multiply(rest.get(body)))
+ out.set(body,new DOMMatrix().translate(sway*amp(body),(bounce*press*(featured&&walk?spring:1)-air)*amp(body))
+  .multiply(turn(center.e,center.f,bodyTilt*tilt*amp(body))).multiply(rest.get(body)))
  // The flock uses a single cutout for shin and toes. Roll around the lower
  // edge, compensating for the forward-pointing tip. Cap Bird has separate
  // feet, which stay level through contact and follow the ankle on recovery.
@@ -1606,11 +1635,11 @@ function birdMotion(view,time,act,motion,project){
   const u=(t+(beat<0?.5:0))%1,swing=max(0,(u-contact)/(1-contact))
   const lift=walk?sin(PI*swing)**2:0
   const travel=walk?(swing?-cos(PI*swing):1-2*u/contact)*stride:0
-  const kick=float?.75+.2*sin(p+beat):jump
+  const kick=float?.75+.2*sin(p+beat):jump+(suffix==='right'?tuck*1.48:0)
   // Close the side-on stance to center both steps under the same breast.
   const close=walk?beat*min(1,stride)*(v===2?7:5):0
   const dx=(facing*(close+travel*(run?19:12)-kick*8)-depth*beat*(lift*2+kick*4))*amp(leg)
-  const dy=air*amp(body)+((run?12:9)*(long?1.45:1)*lift+kick*6)*max(0,amp(leg))
+  const dy=air*amp(body)+((run?12:9)*(long?1.45:1)*lift*spring+kick*6)*max(0,amp(leg))
   const joint=pivot(leg)
   const toe=foot?pivot(foot):pivot(leg,leg.x,leg.y+(1-leg.py)*leg.h*(leg.scaleY??1)-1.5)
   const angle=-Math.atan2(dx-facing*close*amp(leg),max(12,toe.f-joint.f))*180/PI*(foot?1:.69)
@@ -1621,7 +1650,7 @@ function birdMotion(view,time,act,motion,project){
   const move=new DOMMatrix().translate(dx,-dy-rim).multiply(turn(toe.e,toe.f,angle))
   out.set(leg,move.multiply(rest.get(leg)))
   if(foot&&foot.parent===leg.id)
-   out.set(foot,move.multiply(turn(toe.e,toe.f,(-angle+facing*lift*14)*amp(foot))).multiply(rest.get(foot)))
+   out.set(foot,move.multiply(turn(toe.e,toe.f,(-angle+facing*lift*(capBird?23*cos(PI*swing):14))*amp(foot))).multiply(rest.get(foot)))
  }
  const blink=act==='Idle'?max(0,1-Math.abs(t-.69)/.047):0
  function follow(l){
@@ -1631,6 +1660,22 @@ function birdMotion(view,time,act,motion,project){
   let angle=0
   if(l.kind==='head')angle=side*(guide?.45:1)*tilt*(walk?2.2*sin(2*p-.7)-(run?3:1):talk?3*nod:2.3*shift+2.5*wave-3*jump)
   if(l.kind==='tail')angle=side*(walk?5*sin(2*p-1.2):3*sin(p-.8)+5*jump)
+  if(featured&&!float){
+   // Keep the bill and glasses on their registered head. Let the crest
+   // recoil, the heavy bill follow late, and the crown stay poised.
+   if(l.kind==='head'){
+    const counter=aviator?.7:flamingo?.85:scarf?.52:top?.32:goose?.76:toucan?.66:chick?.5:flockCap?.36:0
+    angle+=tilt*(-counter*bodyTilt+(walk?facing*(tall?3.5:fan?2.95:spike?4:toucan?2.5:1.3)*sin(2*p-1.25):
+     side*(accent*(chick?5:3)+wave*(flockCap?5:2)+(land-jump*.4)*(spike?6:toucan?4:2))))
+   }
+   // Ace lowers the goggles once, then looks up into the hop. Turn
+   // the head at the neck so the lenses, eyes, bill and cap stay together.
+   if(aviator&&l.kind==='head'){
+    const glance=hop?11*arc(.015,.23)-7*jump:act==='Idle'?-7*arc(.22,.62):0
+    angle+=side*tilt*glance
+   }
+   if(l.kind==='tail')angle+=side*tilt*(walk?(spike?7:fluff?5:3)*sin(2*p-1.1):jump*6-land*5)
+  }
   if(l.kind==='wing'){
    // Both profiles use wing_left for the near wing. Mirror its arc, not
    // its depth, so it lifts toward open air rather than across the eyes.
@@ -1639,6 +1684,33 @@ function birdMotion(view,time,act,motion,project){
    const reach=cap?(front?60:48):front?73:v===2?43:51
    angle=(left?side:-side)*((near?reach:8)*greeting+(float?(cap?21:42)+16*sin(2*p):jump*(cap?36:47)-land*7)
     +(talk?(near?18:7)*(1-cos(p))+.9*nod:walk?(run?11:4)+5*shift:2*shift))
+   if(featured&&!float){
+    // The triangular body's eyes are low. Seat the original near
+    // wing just under them, preserving custom joints and drawings.
+    if(dots&&near&&(v===1||v===2)&&amp(l)===1){
+     const seed={Idle:1,Walk:2,Run:5,Hop:8,Wave:10,Talk:3}[act]
+     if(l.r===side*seed&&stockRegistration(templates[bird]?.[rigViewKeys[dir]],project)({...l,r:0}))
+      m=m.translate(-side*3,7)
+    }
+    const flap=left?side:-side
+    // Keep the near wing below the eyes on three-quarter greetings.
+    // The wide-faced birds need more room than the long-necked ones.
+    const clear=(v===1||v===2&&(dots||owl))&&near,open=aviator?(front?97:v===1?48:53):front?(capBird?68:goose?83:90):
+     clear?(round?25:goose?37:capBird?51:56):v===2?(goose?40:capBird?56:53):58
+    const count=aviator?2:petals||top||spike||flockCap||spots?4:fan||owl||tie||goose||chick||block?2:3
+    const flick=(petals?.28:owl?.1:square?.14:block?.12:fluff?.235:.18)*sin(count*p-.65)
+    const salute=wave*(1+flick)-(act==='Wave'?.12*arc(0,.17):0)
+    const spread=clear&&round?22:clear&&goose?33:capBird?44:front?62:52
+    const sweep=(run?12:5)+(scarf?10:flamingo?4:owl?2.5:block?3:spike?9:fluff?8:6)*sin(p-(left?.4:1.15))
+    const speak=(near?(clear&&round?9:15):5)*(1-cos(p))+(near?6:3)*accent
+    const idle=owl?.6:top?3.2:fluff?4:spike?3:block?1:2
+    // Flower Wing opens both flowers on the upbeat. Bowtie Bird
+    // answers with the opposite wing on the second syllable.
+    const reply=tie&&talk&&!near?15*arc(.29,.64):0
+    const flutter=aviator&&hop?jump*12*sin(3*p-.45):petals&&hop?jump*13*sin(4*p):0
+    angle=flap*((near?open:petals?29:9)*salute+jump*spread+flutter+reply-land*9+
+     (talk?speak:walk?sweep:idle*shift)+tuck*(near?12:8))
+   }
   }
   if(angle)m=m.translate(l.x,l.y).rotate(angle*amp(l)).translate(-l.x,-l.y)
   if(blink&&l.kind==='eyes')m=m.translate(l.x,l.y).scale(1,max(.09,1-blink*amp(l))).translate(-l.x,-l.y)
@@ -1919,7 +1991,8 @@ function bipedMotion(view,time,act,motion,project){
  const leftTalk=mushroom||starHead||flowerDress||skeleton
  const fishHead=name==='Fish Head · Ink',horned=name==='Horned Monster · Ink',highFive=name==='High Five · Ink'
  const dino=name==='Dinosaur · Ink',house=name==='House Head · Ink'
- const corner=fishHead||horned||highFive||dino||house
+ const duck=name==='Duck · Ink'
+ const corner=duck||fishHead||horned||highFive||dino||house
  const neighbors=dee||fry||curly||capBoy||flowerCloud||leftTalk||cowboy||corner
  const rabbit=name==='Rabbit · Ink',curls=name==='Curly Girl · Ink',cat=name==='Stoop Cat · Ink'
  const parrot=name==='Windy Hat · Ink',frog=name==='Striped Kid · Ink'
@@ -2155,6 +2228,10 @@ function bipedMotion(view,time,act,motion,project){
   const l=by.get(id)
   return l&&!l.hide&&amp(l)===1&&original(l)
  }))out.starPhase=t*(act==='Idle'?3:wave?2:1)
+ // The later r12 Like has a conversational palm at shoulder height.
+ // Use the near arm, retain the low shoulder and leave authored poses alone.
+ const quack=duck&&talk&&free&&[...arms,by.get('shoulder_'+free.side)].every(l=>
+  l&&!l.hide&&!usesBaseArt(l)&&amp(l)===1&&original(l))&&greetingAngles(...arms,sign,dir,name)
  const waveCap=neighbors&&raised&&(horned||dino||house?body:by.get('shoulder_'+free.side))
  const stockWave=waveCap&&!waveCap.hide&&original(waveCap)&&arms.every((l,i)=>!l.hide&&amp(l)===1&&original({...l,r:0})&&abs(l.r-greeting[i])<.06)
  // Dee already cups his headphones in his neutral drawing. Only
@@ -2221,6 +2298,8 @@ function bipedMotion(view,time,act,motion,project){
    r=tilt*(f*(run?4:2)+side*sin(p-.65)*(run?2.3:1.6))
   // Keep the yellow fins rooted at their individual pivots. A tail
   // flick leads the smaller dorsal fin by a fraction of a beat.
+  if(duck&&l.id==='tuft'&&original(l))
+   r=side*tilt*(hop?9*land-6*jump:gait?(run?6:3)*sin(2*p-.85):talk?4*sin(2*p-.95):0)
   if(fishHead&&(l.id==='tail_fin'||l.id==='top_fin')&&original(l)){
    const tail=l.id==='tail_fin',lag=tail?0:.78
    const flick=gait?sin(2*p-lag):hop?land-jump:sin(2*p-lag)*(.5+.5*pulse(.1,.8))
@@ -2292,7 +2371,7 @@ function bipedMotion(view,time,act,motion,project){
      r+=sign*greet*arc[index]
     }
     if(stockWave){
-     const arc=fishHead?(v===2?[16,3,-27]:[6,22,-48]):
+     const arc=duck?(v===2?[18,2,-24]:[3,6,-20]):fishHead?(v===2?[16,3,-27]:[6,22,-48]):
       horned?(v===2?[6,-5,-15]:[-8,-4,0]):
       highFive?(v===2?[17,3,-22]:[12,16,-47]):
       dino?(v===2?[18,4,-27]:[6,11,-30]):
@@ -2303,6 +2382,9 @@ function bipedMotion(view,time,act,motion,project){
       dee?(v===2?[14,-10,-12]:[-3,-16,4]):fry?[-6,-9,3]:curly?[7,-5,-7]:[-3,-8,1]
      r+=sign*greet*arc[index]
     }
+   }else if(quack&&index>=0){
+    const correction=v===2?[11,7,-20]:[23,-29,7]
+    r=quack[index]+sign*(correction[index]+(upper?3:wrist?6:-6)*nod)
    }else if(castElbow&&speaker.includes(l)){
     const toward=hiddenWrist?(dir<4?-1:1):side
     const arc=hiddenWrist?(dino?[-29,103,-26]:house?[-28,103,-30]:skeleton?[-30,108,-29]:starHead?[-35,128,-42]:dee?[-37,104,-42]:fry?[-43,104,-36]:flowerCloud?[-35,128,-41]:[-42,110,-34]):
@@ -2438,8 +2520,8 @@ function bipedMotion(view,time,act,motion,project){
  // Re-ink the join on the two stock pieces at the resolved elbow.
  // Reuse the elbow bridge on stock greetings and the bent Talk
  // forearm, matching the broad sweater and sleeveless ink independently.
- if(corner&&(stockWave||castElbow)){
-  const fore=stockWave?free.fore:speaker[1]
+ if(corner&&(stockWave||castElbow||quack)){
+  const fore=stockWave||quack?free.fore:speaker[1]
   out.cornerElbow={id:fore.id,outer:house?25:11.5,inner:house?18:5.5}
  }
  if(spritz&&(gait||wave)){

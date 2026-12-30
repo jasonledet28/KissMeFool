@@ -53,8 +53,8 @@ function liveActor(part,bundle){
   if(!still)classicMotion(shown.mats,ls,dir,act,u,motion,project,part)
   return {...shown,act,u,marker:(i%n)/n*Math.round(clips[act]*24)}
  }
- function draw(ctx,images,frame){
-  const {mats,u}=frame,base=new DOMMatrix().scale(ctx.canvas.width/480)
+ function draw(ctx,images,frame,base=new DOMMatrix().scale(ctx.canvas.width/480)){
+  const {mats,u}=frame
   ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
   const asset=k=>rigAsset(project,k)
   paintRigLayers(ctx,base,mats,frame.ls,frame.act,u,asset,
@@ -62,6 +62,42 @@ function liveActor(part,bundle){
  }
  const available=rigViewKeys.flatMap((key,i)=>views[key]?.length?[i]:[])
  return {sample,draw,reset,available}
+}
+
+// A passing bird uses its saved rig on the sidewalk. The original
+// performance owns every behavior, guide cue, flight and landing.
+// The shared canvas is repainted after every handoff, even at rest.
+function groundBirdPainter(data,images){
+ const actors=new WeakMap()
+ return (canvas,b,g,view,walking)=>{
+  const part=data.reviewCast?.['b'+b.k],bundle=data.liveRigs?.[part]
+  if(!bundle||!images||b.wild||b.guide||b.bh?.on||b.h>0||b.flee>0||g.fw>0||g.land<1||
+     g.act!=='walk'||b.striking||b.wireCard||b.repair||b.grip||b.strut!=null||
+     b.nestTime!=null||b.speaking){
+   actors.delete(b)
+   return false
+  }
+  let a=actors.get(b)
+  if(!a){
+   a={live:liveActor(part,bundle),last:g.groundClock,phase:g.ph,seconds:0}
+   actors.set(b,a)
+  }
+  if(!a.live.available.includes(view)){actors.delete(b);return false}
+  // Keep the original walk distance, including retreat and dodge.
+  // Idle follows elapsed game time. Never catch up a skipped cutscene.
+  const act=walking?(b.dodge>0?'Run':'Walk'):'Idle'
+  const duration=window.labRig.clips[act]
+  a.seconds+=walking?(g.ph-a.phase)*duration:g.groundClock-a.last
+  a.phase=g.ph;a.last=g.groundClock
+  const frame=a.live.sample(view,act,a.seconds)
+  if(frame)a.frame=frame
+  if(!a.frame)return false
+  // bird-layers.cjs records a 1.85x drawing with origin (240,395).
+  // drawBird places (0,0) on (100,188) in the same 200-unit plane.
+  const base=new DOMMatrix().scale(canvas.width/200).translate(100,188).scale(1/1.85).translate(-240,-395)
+  a.live.draw(canvas.getContext('2d'),images,a.frame,base)
+  return true
+ }
 }
 
 async function loadLiveImages(rigs){

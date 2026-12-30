@@ -292,6 +292,7 @@ window.runLab=async data=>{
  const {svg,rig,clips}=window.labRig
  const liveImages=await loadLiveImages(data.liveRigs)
  startResidents(data,liveImages)
+ window.labRig.paintGroundBird=groundBirdPainter(data,liveImages)
  window.sixPreview=!!data.lineup?.six
  if(data.lineup)stageLineup(data)
  // The stock idle Ghost on Montgomery duplicates the walking resident.

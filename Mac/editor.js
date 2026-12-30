@@ -423,7 +423,9 @@ async function playtest(mode,point,focus,readerPreview){
     for(let i=33;i<=62;i++)roles.add('r'+i)
     for(const part of rigBatches.flat()){
      const role=castIndex[part]?.castId
-     if(!roles.has(role)||!viewsFor(part))continue
+     // Only the flock has numeric bird slots. Cap Bird is a separate
+     // cast member and must not replace Flock Cap Bird in slot two.
+     if((!roles.has(role)&&!Number.isInteger(castIndex[part]?.bird))||!viewsFor(part))continue
      data.reviewCast[role]=part
      data.liveRigs[part]??=packLiveRig(part)
     }
@@ -432,8 +434,8 @@ async function playtest(mode,point,focus,readerPreview){
   for(const a of data.actors){
    // Old world instances have a native index but no part identifier.
    // Do not promote residents, which borrow the same body templates.
-   if(!a.part&&a.resident==null&&a.motion?.resident==null&&[3,4,5].includes(a.who)&&data.reviewCast){
-    const id=({3:'Basketball Mouse',4:'TV',5:'Curly Boy'})[a.who]+' · Ink'
+   if(!a.part&&a.resident==null&&a.motion?.resident==null&&[2,3,4,5].includes(a.who)&&data.reviewCast){
+    const id=({2:'Cap Bird',3:'Basketball Mouse',4:'TV',5:'Curly Boy'})[a.who]+' · Ink'
     if(rigBatches.some(batch=>batch.includes(id))&&viewsFor(id)&&rigActionsFor(id).includes(a.act)){
      data.liveRigs[id]??=packLiveRig(id)
      a.part=id;a.view=viewKeys[a.dir??0];a.legacyCast=true
