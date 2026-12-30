@@ -35,7 +35,7 @@ function collectionStudio(canvas){
   renderer.render(scene,camera)
   const ctx=out.getContext('2d')
   ctx.clearRect(0,0,out.width,out.height)
-  ctx.drawImage(renderer.domElement,0,660-pixels,pixels,pixels,0,0,out.width,out.height)
+  ctx.drawImage(renderer.domElement,0,renderer.domElement.height-pixels,pixels,pixels,0,0,out.width,out.height)
  }
  const draw=()=>paint(model,canvas,yaw,pitch)
  const reset=()=>{yaw=-.24;pitch=.22;draw()}
@@ -59,6 +59,7 @@ function collectionStudio(canvas){
    try{paint(mesh,out,-.25,.22,true)}
    finally{release(mesh);model.visible=true}
   },
+  room(out){return treehousePreview(T,renderer,out)},
   close(){if(model)release(model);renderer.dispose();renderer.forceContextLoss()}
  }
 }
@@ -108,7 +109,10 @@ const openCollectionShop=(()=>{
       <label><input type="checkbox" id="fcPair"> Preview together</label>
       <select id="fcMatch"></select>
      </div>
-     <button id="fcApply">Display in treehouse</button>
+     <div class="fc-home-actions">
+      <button id="fcVisit" class="primary" aria-haspopup="dialog">Preview in treehouse</button>
+      <button id="fcApply">Display in treehouse</button>
+     </div>
      <div class="fc-current"><small id="fcCurrent"></small> <button id="fcClear">Clear display</button></div>
     </article>
     <div class="fc-catalog">
@@ -121,6 +125,24 @@ const openCollectionShop=(()=>{
      <div id="fcGrid" aria-label="Catalog"></div>
     </div>
    </div>
+   <dialog id="fcHome" aria-labelledby="fcRoomTitle">
+    <div class="fc-home-head">
+     <div><div id="fcRoomInfo" class="kicker"></div><h2 id="fcRoomTitle"></h2></div>
+     <button id="fcDone" class="primary" autofocus>Done</button>
+    </div>
+    <div class="fc-room-frame">
+     <canvas width="1344" height="840" role="img" id="fcRoom"></canvas>
+     <button id="fcRoomPrev" aria-label="Previous item in treehouse">‹</button>
+     <button id="fcRoomNext" aria-label="Next item in treehouse">›</button>
+    </div>
+    <div class="fc-home-foot">
+     <div role="group" aria-label="Try a spot" id="fcSpots">
+      <button aria-pressed="true">Display spot</button><button aria-pressed="false">Center</button><button aria-pressed="false">By the bed</button>
+     </div>
+     <button id="fcZoom" aria-pressed="false">Close-up</button>
+    </div>
+    <small>Preview only. Display in treehouse saves the piece in its usual spot.</small>
+   </dialog>
    <dialog id="fcDialog" aria-labelledby="fcNoteTitle">
     <div class="fc-subject">
      <canvas id="fcSnapshot" width="180" height="180" aria-hidden="true"></canvas>
@@ -140,7 +162,7 @@ const openCollectionShop=(()=>{
   </div>`
   const grid=get('fcGrid'),hero=get('fcFigure'),status=get('fcStatus'),match=get('fcMatch')
   const find=get('fcFind'),filter=get('fcFilter'),series=get('fcCollection'),panel=get('fcShop')
-  let studio
+  let studio,room
   try{studio=collectionStudio(hero)}catch{panel.textContent='3D preview unavailable. Reopen Furniture & Collectibles to try again.';return}
   const dialog=get('fcDialog'),note=get('fcNote'),feedback=get('fcFeedback')
   const options=[...dialog.querySelectorAll('[data-choice]')]
@@ -157,13 +179,14 @@ const openCollectionShop=(()=>{
   },{root:grid,rootMargin:'160px'})
   dispose3=()=>{
    if(closed)return
+   leaveRoom()
    closed=true;observer.disconnect();cancelAnimationFrame(frame);queue.clear();cache.clear();studio.close()
    dispose3=()=>{}
   }
   const item=i=>catalog[i].items[states[i].index]
   const nameKey=(i,it)=>(i?'furniture:':'toy:')+it.id
   const state=()=>states[tab]
-  const pairing=()=>({furniture:item(1).id,toy:includeToy?item(0).id:''})
+  const pairing=()=>({furniture:item(1).id,toy:includeToy&&(!tab||together)?item(0).id:''})
   function thumbs(){
    frame=0
    let budget=3
@@ -273,6 +296,7 @@ const openCollectionShop=(()=>{
   function current(){
    const {toy,furniture}=pairing()
    const same=saved?.toy===toy&&saved?.furniture===furniture
+   get('fcVisit').disabled=!visible.length
    get('fcApply').disabled=same||!visible.length
    get('fcApply').textContent=same?'On display in treehouse':'Display in treehouse'
    get('fcClear').hidden=!saved
@@ -291,9 +315,10 @@ const openCollectionShop=(()=>{
    hero.setAttribute('aria-label',it.name+' · Drag to rotate')
    studio.show(together?ScribbleCollection.stand(THREE,pair):catalog[tab].make(THREE,it))
    get('fcPair').checked=together
-   match.value=tab?pair.toy:pair.furniture
+   match.value=tab?(includeToy?item(0).id:''):pair.furniture
    status.textContent=!visible.length?'No selection matches the current filters.':saveError
    current();showVote();mark()
+   if(room)showRoom()
   }
   function choose(index){
    if(!tab)includeToy=true
@@ -305,6 +330,50 @@ const openCollectionShop=(()=>{
    if(!visible.length)return
    const i=visible.indexOf(state().index)
    choose(visible[i<0?0:(i+delta+visible.length)%visible.length])
+  }
+  const home=get('fcHome'),spots=[...get('fcSpots').children],zoom=get('fcZoom')
+  function showRoom(){
+   const pair=pairing(),title=(pair.toy?item(0).name+' on ':'')+item(1).name
+   get('fcRoomTitle').textContent=title
+   get('fcRoomInfo').textContent='Treehouse preview · '+number(state().index)
+   get('fcRoom').setAttribute('aria-label',title+' in the treehouse')
+   get('fcRoomNext').disabled=get('fcRoomPrev').disabled=visible.length<2
+   room.show(pair)
+  }
+  function leaveRoom(){
+   if(!room)return
+   room.close();room=null
+  }
+  get('fcVisit').onclick=()=>{
+   if(!visible.length||room)return
+   try{
+    room=studio.room(get('fcRoom'))
+    zoom.setAttribute('aria-pressed',false)
+    spots.forEach((b,i)=>b.setAttribute('aria-pressed',i===0))
+    showRoom();home.showModal()
+   }catch(error){
+    leaveRoom()
+    status.textContent='Could not open the treehouse. Try reopening the collection.'
+    console.error(error)
+   }
+  }
+  spots.forEach((b,i)=>b.onclick=()=>{
+   spots.forEach(spot=>spot.setAttribute('aria-pressed',spot===b))
+   room.place(i)
+  })
+  zoom.onclick=()=>{
+   const on=zoom.getAttribute('aria-pressed')!=='true'
+   zoom.setAttribute('aria-pressed',on);room.zoom(on)
+  }
+  get('fcRoomNext').onclick=()=>skip(1)
+  get('fcRoomPrev').onclick=()=>skip(-1)
+  get('fcDone').onclick=()=>home.close()
+  home.onclose=leaveRoom
+  home.onkeydown=e=>{
+   e.stopPropagation()
+   if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    e.preventDefault();skip(e.key==='ArrowRight'?1:-1)
+   }
   }
   function matchesReview(it){
    const f=state().filter
@@ -388,10 +457,10 @@ const openCollectionShop=(()=>{
    try{ScribbleCollection.apply(value);saved=value;current();status.textContent=value?'Ready for your next Playtest.':'Display cleared.'}
    catch{status.textContent='Could not save the treehouse display.'}
   }
-  get('fcApply').onclick=()=>{together=true;preview();display(pairing())}
+  get('fcApply').onclick=()=>{const pair=pairing();display(pair);if(!tab&&!together){together=true;preview()}}
   get('fcClear').onclick=()=>display(null)
   panel.onkeydown=e=>{
-   if(dialog.open||e.target.matches('input, select, textarea')||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
+   if(dialog.open||home.open||e.target.matches('input, select, textarea')||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();skip(e.key==='ArrowRight'?1:-1)}
    if(e.key.toLowerCase()==='l'&&!e.repeat)vote('like')
   }

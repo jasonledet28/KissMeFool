@@ -984,7 +984,7 @@ const rigReview=(()=>{
  }
  // Hot reload can return to another tool while the submitted round runs.
  if(follow)requestRounds('load')
- return {open,leave,reference,select,portrait,clearPortraits:()=>portraits.clear(),refresh(){
+ return {open,leave,reference,jpg,select,portrait,clearPortraits:()=>portraits.clear(),refresh(){
   artwork=null
   if(active){syncReview();refresh()}
  },get busy(){return saving||attaching.size>0||submitting}}

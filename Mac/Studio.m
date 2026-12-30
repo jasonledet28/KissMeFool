@@ -2,6 +2,8 @@
 #import <WebKit/WebKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import "Team.h"
+typedef NS_ENUM(NSUInteger, ReviewKind) { CastKind, RigKind, AssetKind, ReviewKindCount };
+
 @interface Studio : NSObject <NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandler,WKNavigationDelegate,AVAudioPlayerDelegate>
 @end
 @implementation Studio {
@@ -10,7 +12,7 @@
  WKWebView *lab,*parts,*game; NSDictionary *session; NSString *backPage;
  NSData *reviewData;
  NSMutableDictionary<NSString *,NSURL *> *partEdits;
- NSTask *roundTask,*rigRoundTask;
+ NSTask *roundTasks[ReviewKindCount];
  NSView *active; NSInteger chosen; NSString *partName,*buildStamp,*displayVersion;
  BOOL updating; NSDictionary *resume; NSArray *pendingLaunch;
 }
@@ -452,7 +454,10 @@
   });
   return;
  }
- if(d[@"castRound"]&&message.webView==lab){[self handleCastRound:d];return;}
+ if((d[@"assetRound"]||d[@"castRound"])&&message.webView==lab){
+  if(!(d[@"assetRound"]&&d[@"castRound"]))[self handleReviewRound:d];
+  return;
+ }
  if(d[@"reviews"]&&message.webView==lab){
   NSDictionary *review=d[@"reviews"];
   if(![review isKindOfClass:NSDictionary.class]||![review[@"schema"] isEqual:@1]||

@@ -87,3 +87,19 @@ section:has(.fc-shop){padding-bottom:18px}
 .fc-shop #fcNote:focus{outline:2px solid var(--green);outline-offset:1px}
 .fc-review button{padding-inline:7px}
 @media(max-height:850px){.fc-stage canvas{width:min(100%,clamp(172px,calc(100vh - 557px),265px))}.fc-preview{padding:12px}#fcDetail{margin:5px 0}.fc-response{min-height:33px}.fc-pair{padding-block:7px}}
+.fc-home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fc-home-actions button,#fcVisit,#fcApply{font-size:13px;line-height:1.25;padding:9px 6px}
+#fcHome{color:var(--ink);background:var(--white);padding:18px;border:1px solid var(--edge);border-radius:18px;width:min(94vw,1040px,calc(155vh - 285px));min-width:min(94vw,500px);max-height:94vh;overflow:auto;box-shadow:0 14px 50px #17231933}
+#fcHome::backdrop{background:#11282099}
+.fc-home-head,.fc-home-foot,#fcSpots{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.fc-home-head h2{font-size:clamp(18px,2vw,25px);margin:4px 0 0;line-height:1.1}
+.fc-home-head .kicker{margin:0}
+.fc-room-frame{position:relative;margin:14px 0;background:#eee2cc;border-radius:12px;overflow:hidden}
+#fcRoom{display:block;width:100%;height:auto}
+.fc-room-frame button{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;font-size:28px;padding:0;line-height:1;background:var(--white);border-radius:50%;border:2px solid var(--ink)}
+#fcRoomPrev{left:12px}
+#fcRoomNext{right:12px}
+.fc-home-foot button{font-size:13px;padding:8px 12px}
+.fc-home-foot button[aria-pressed=true]{background:var(--mist);border-color:var(--green);color:var(--green)}
+#fcHome small{display:block;margin-top:9px;font-size:12px}
+@media(max-width:550px){#fcHome{padding:10px}.fc-home-foot,#fcSpots{gap:4px;flex-wrap:wrap}.fc-home-foot button{font-size:12px;padding:8px}}

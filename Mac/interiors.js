@@ -1231,7 +1231,13 @@ window.roomArt={
   const tin=bounds(-.63,wall+.34,-.21,wall+.79,.93)
   const fridge=bounds(1.21,wall+.04,1.99,wall+.71,1.04)
   // Leave the bed, round window, tin plant, refrigerator and door clear.
-  const display=globalThis.homeDisplay&&ScribbleCollection.stand(THREE,globalThis.homeDisplay)
+  if(api.previewStand){
+   sunlight()
+   // Playtest mounts this on the moving hinge. The preview keeps the
+   // door shut, so the hardware shares its fixed sash instead.
+   frames[cabinViews.findIndex(view=>view.door)].frame.add(R.doorFittings)
+  }
+  const display=api.previewStand||(globalThis.homeDisplay&&ScribbleCollection.stand(THREE,globalThis.homeDisplay))
   let standBox
   if(display){
    display.position.set(2.74,0,wall+.59)

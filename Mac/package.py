@@ -124,11 +124,28 @@ editor=('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/G
 # The migration is conditional on older saved scenes, so a fresh launch alone misses this.
 if editor.index('const dialogueBook=') > editor.index('upgradeTreehouseWelcome(project)'):
     raise ValueError('Load dialogue defaults before upgrading saved treehouse scenes')
-editor=editor.replace('/*COLLECTION_SHOP*/',collection+Path('Mac/collection-shop.js').read_text())
+# Bundle the same room definition, drawing kit and furniture mount used by
+# Playtest. Stop before its player-dependent decorations and inventory hooks.
+def snippet(text, start, end):
+    i=text.index(start)
+    return text[i:text.index(end,i)]
+interior=Path('Mac/interiors.js').read_text()
+cabin=('function buildPreviewHome(THREE,previewStand){\n'
+       +snippet(game,'const ROOMKIT=', '// A doorway owns')
+       +snippet(interior,'function roomPart(', '\n}\n')+'\n}\n'
+       +snippet(interior,'function roomWood(', 'window.roomArt={')
+       +'const roomArt={'+snippet(interior,' cabinWall,view:treehouseView,',' fridge(R){')+'};\n'
+       +'const def={'+snippet(game,' treehouse:{w:7','  R.api=api;if(globalThis.P2')+'}}}.treehouse;\n'
+       +'const R={...def,group:new THREE.Group(),blocks:[]};\n'
+       +snippet(game,'  const {PX,INK,rr,tex,planks}=ROOMKIT, group=R.group;', '  def.build(R,')
+       +'def.build(R,{...ROOMKIT,plane,card,group,previewStand});return R\n}\n')
+editor=editor.replace('/*COLLECTION_SHOP*/',collection+cabin+Path('Mac/treehouse-preview.js').read_text()+Path('Mac/collection-shop.js').read_text())
 shutil.copyfile('Mac/collection-shop.css',out/'collection-shop.css')
 editor=editor.replace('/*MISSION_IDEAS*/',Path('Mac/mission-ideas.js').read_text())
 shutil.copyfile('Mac/mission-ideas.css',out/'mission-ideas.css')
-editor=editor.replace('/*RIG_REVIEW*/',Path('Mac/rig-review.js').read_text())
+editor=editor.replace('/*RIG_REVIEW*/','\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('rig-review','asset-rounds','asset-review')))
+for style in ('asset-review.css','asset-rounds.css'):
+    shutil.copyfile('Mac/'+style,out/style)
 import team
 directory=team.snapshot()
 (out/'team.json').write_text(json.dumps({p['name']:json.loads((team.RECORDS/(p['name']+'.json')).read_text()) for p in directory}))

@@ -1,0 +1,6 @@
+#arInboxDialog{background:var(--white);color:var(--ink);border:0;border-radius:16px;padding:20px;width:min(730px,85vw);max-height:84vh;overflow:auto}
+#arInboxDialog::backdrop{background:#17241ecc}
+#arInboxDialog h2{margin:0}
+#arInboxDialog .line{padding-bottom:12px;border-bottom:1px solid var(--edge);margin-bottom:14px}
+#arInboxDialog .ar-entry{display:block;width:100%;text-align:left;margin-bottom:7px;font-size:14px;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
+#arInboxDialog strong{display:block;font-size:15px;margin:0 0 4px}

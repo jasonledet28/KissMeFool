@@ -70,6 +70,8 @@ node Mac/check-park-dogs.cjs "$res/Park.html"
 node Mac/check-mission-ideas.cjs "$res"
 node Mac/bake-collectibles.cjs --check
 node Mac/check-collection.cjs "$res"
+node Mac/check-asset-rounds.cjs "$res"
+node Mac/check-asset-review-ui.cjs "$res"
 node Mac/check-agents.cjs "$res"
 node Mac/check-game-start.cjs
 node Mac/check-live-motion.cjs "$res"

@@ -175,6 +175,32 @@ if(process.argv[2]){
   assert(runtime.includes(script(f)),f)
  }
  assert(editor.includes(script('collection-shop')))
+ assert(editor.includes(script('treehouse-preview')))
+ // Use actual Playtest geometry with a drawing sink. Door hardware belongs
+ // on its jamb, never at the scene origin between camera and product.
+ const brush=new Proxy({},{get:(obj,k)=>obj[k]||(()=>brush)})
+ const document={createElement:()=>({getContext:()=>brush})}
+ const preview=Function('document','Path2D','ScribbleCollection',
+  extract(editor,'function buildPreviewHome(','function collectionStudio(')+';return treehousePreview')(document,class{},collection)
+ const canvas={width:660,height:660},renderer={domElement:canvas,
+  setSize(width,height){Object.assign(canvas,{width,height})},setViewport(){},
+  render(scene,camera){
+   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true)
+   const handle=scene.getObjectByName('Treehouse door fittings')
+   assert(handle.getWorldPosition(new T.Vector3()).x>3)
+   assert(scene.getObjectByName('Shoebox bed'))
+   assert(Number.isFinite(camera.position.z)&&camera.position.z<3.5)
+  }}
+ const before=Array.from(map)
+ const home=preview(T,renderer,{width:1344,height:840,getContext:()=>brush})
+ for(const [i,f] of furniture.items.entries()){
+  home.show({furniture:f.id,toy:ids[i%ids.length]})
+  home.place(i%3);home.zoom(!!(i%2))
+ }
+ home.close()
+ assert.deepEqual(canvas,{width:660,height:660})
+ assert.deepEqual(Array.from(map),before)
+
  assert.equal(read('collection-shop.css'),source('collection-shop.css'))
  assert(read('navigation.js').includes('Furniture & Collectibles'))
  assert(runtime.includes('ScribbleCollection.stand(THREE,globalThis.homeDisplay)'))

@@ -4,7 +4,7 @@ const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="collection-shop.css"><link rel="stylesheet" href="agents.css"><section></section>'
+root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="collection-shop.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="asset-review.css"><link rel="stylesheet" href="asset-rounds.css"><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
 // Keep thousands of nested layers out of WebKit's native object conversion.
 // The launch copy travels as one string. No changes to saved editor objects.
@@ -723,7 +723,7 @@ window.labPage=(name,placed=false)=>{
 window.replayLaunch=args=>playtest(...args)
 window.labNotice=note
 window.labRefreshState=()=>{
- if(rigReview.busy||missionIdeas.unsaved)return null
+ if(rigReview.busy||assetReviews.busy||missionIdeas.unsaved)return null
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
  if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null

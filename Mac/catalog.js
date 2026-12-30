@@ -94,13 +94,14 @@ function bindCatalog(){
   const list=rows.filter(r=>r.group===group)
   if(!list.length)return ''
   return '<h2>'+group+' <small>'+list.length+'</small></h2><div class=shelfTiles>'+list.map(r=>{
-   const mark=!isPeople()&&subjects3[r.id]?({keep:'✓',revise:'↺'}[reviewStatus(r.id)]||''):''
-   const pick='<button data-do="catalog-pick:'+esc(r.id)+'" aria-pressed="'+(r.id===state.id)+'"><span>'+catalogArt(r)+'</span>'+esc(r.name)+(mark?'　'+mark:'')+'</button>'
+   const mark=!isPeople()&&!restoring?'<em class="ar-mark" aria-hidden="true"></em>':''
+   const pick='<button data-do="catalog-pick:'+esc(r.id)+'" data-name="'+esc(r.name)+'" aria-pressed="'+(r.id===state.id)+'"><span>'+catalogArt(r)+'</span>'+esc(r.name)+mark+'</button>'
    if(isPeople())return pick
    const action=restoring?'Restore':'Remove'
    return '<div class=shelfAsset>'+pick+'<button class="assetAction '+(restoring?'':'danger')+'" data-do="catalog-'+action.toLowerCase()+':'+esc(r.id)+'" aria-label="'+action+' '+esc(r.name)+'">'+action+'</button></div>'
   }).join('')+'</div>'
  }).join('')
+ if(!isPeople()&&!restoring)assetReviewUI.bind()
  showItem(row)
  grid.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
 }
@@ -110,7 +111,8 @@ function showItem(row){
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id,'primary'):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
- if(!people&&!assetAvailable(id))actions=btn('Restore to library','catalog-restore:'+id,'primary')
+ if(!people&&assetAvailable(id))return assetReviewUI.show(row,actions)
+ if(!people)actions=btn('Restore to library','catalog-restore:'+id,'primary')
  const sub=people?Object.keys(library.cast[id]).length+' views'+(row.reviewed?' · Rig Review · Stand':castPortrait(row)?' · Cast Review portrait':''):subjects3[id]?reviewStates.find(r=>r[0]===reviewStatus(id))?.[1]||'':''
  detail.innerHTML='<div class=kicker>'+group+'</div><div class=shelfHero>'+catalogArt(row)+'</div><h2>'+esc(name)+'</h2><small>'+sub+'</small><div class=stack>'+actions+'</div>'
  detail.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
