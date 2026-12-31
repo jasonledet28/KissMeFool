@@ -9,7 +9,52 @@ function makeTownLegs(root,body,parts,key){
  const color=inkPants[id]||paper
  // The shirt covers the waistband. Sweep the same hem around the back,
  // including a rise between the leg openings and saved torn edges.
- if(shorts){
+ const cuffs=id==='pizza'?{}:null
+ if(shorts&&id==='pizza'){
+  // Sal's cuffs share the coat's pivot but follow each thigh separately.
+  const {l,origin}=shorts,r=l.w*l.scale*.5,low=l.h*l.scale*(l.py-1)
+  const seat=group(body)
+  seat.position.copy(origin).sub(body.position)
+  for(const side of [-1,1]){
+   const cuff=cuffs[side]=group(seat,side*r*.49,0,0)
+   const pts=[],idx=[],n=48
+   for(let j=0;j<n;j++){
+    const a=TAU*j/n,x=sin(a),z=cos(a)
+    const edge=low+.2+5*x*x+3*max(0,-x)**6+2.5*z*z*x*x
+    const rows=[[0,edge+3],[.95,edge],[1,edge+1.5],[.985,-14],[.87,-6],[0,-6]]
+    rows.forEach(([s,y],k)=>{
+     pts.push(side*(x*.51*r*s+(k<3?0:k===3?-.6:-1.7)),y,z*29*s)
+     if(k){
+      const a=j*rows.length+k,b=((j+1)%n)*rows.length+k
+      idx.push(a-1,b-1,a,b-1,b,a)
+     }
+    })
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(idx)
+   const mesh=add(cuff,new T.Mesh(geo,mat(ink)))
+   mesh.name='Shorts'
+   // Inlay short stitches on the tapered wall. A raised tube poked
+   // through the silhouette when the leg passed the camera edge-on.
+   for(const center of [.21,PI/2,PI-.21]){
+    const band=[],faces=[]
+    for(let k=0;k<=12;k++){
+     const a=center+(k-6)*.078,x=sin(a),z=cos(a)
+     const start=low+1.7+5*x*x+3*max(0,-x)**6+2.5*z*z*x*x
+     for(const dy of [-1,1]){
+      const y=low+9.3+1.5*x+dy,t=(y-start)/(-14-start),scale=1.003-.015*t
+      band.push(side*(x*.51*r*scale-.6*t),y,z*29*scale)
+     }
+     const i=2*k
+     if(k)faces.push(i-2,i-1,i,i-1,i+1,i)
+    }
+    const ribbon=new T.BufferGeometry()
+    ribbon.setAttribute('position',new T.Float32BufferAttribute(band,3));ribbon.setIndex(faces)
+    add(cuff,new T.Mesh(ribbon,mat(paper)))
+   }
+  }
+  seat.traverse(o=>{if(o.isMesh)paintMesh(o,179)})
+ }else if(shorts){
   const {l,origin}=shorts,seat=group(body)
   seat.position.copy(origin).sub(body.position)
   const w=l.w*l.scale,h=l.h*l.scale,r=w*.5
@@ -190,6 +235,10 @@ function makeTownLegs(root,body,parts,key){
    const bend=.5*Math.sqrt(max(0,length*length-d*d))
    const amount=max(spread,min(.39*length,bend+step.fold*5))
    joint.position.lerpVectors(hip,pivot,.5).addScaledVector(forward,amount)
+   if(cuffs?.[side]){
+    const a=Math.atan2(hip.z-joint.position.z,max(.01,hip.y-joint.position.y))
+    cuffs[side].rotation.x=(a-body.rotation.x)*.44*max(g.weight,jump)
+   }
    between(shin,pivot,joint.position)
    between(thigh,joint.position,hip)
   }

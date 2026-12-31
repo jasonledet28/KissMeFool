@@ -22,14 +22,18 @@ function sculptTownHead(role,p,lead,skip){
   // Sal's temples wrap beneath a side part. The fringe sweeps back
   // into the sideburns and leaves an open crescent around each ear.
   depth=59
-  surface=(x,y)=>59*inside(1-(x/68)**2-(y/64)**2)
-  dot(skin,0,0,0,68,64,59)
+  // A broad jaw with rounded corners. Keep the eyes and mouth seated
+  // on the same cross sections as the cheeks throughout the turn.
+  const cheek=y=>y>0?68*inside(1-(y/64)**2):68*(1+.1*y/64)*max(0,1-abs(y/61)**3.35)**(1/3.35)
+  const reach=y=>59*inside(1-(y/(y<0?61:64))**2)
+  surface=(x,y)=>reach(y)*inside(1-(x/max(.01,cheek(y)))**2)
+  ring(node,tag,skin,Array.from({length:65},(_,i)=>(i>32?61:64)*cos(PI*i/64)),(y,a)=>V(cheek(y)*sin(a),y,reach(y)*cos(a)),80)
   // One swept crown. The first two rings tuck the hairline into the
   // forehead, then the combed section rolls forward over the temples.
   const crown=(row,a)=>{
    const x=sin(a),z=cos(a),side=abs(x),rear=ease((.03-z)/.62)
    const part=ease((side-.44)/.14)
-   const temple=mix(23+13*x*x-5*x,4+7*ease((side-.84)/.14),part*ease((side-.52)/.32))
+   const temple=mix(23+14*x*x-5*x,6+7*ease((side-.84)/.14),part*ease((side-.52)/.32))
    const edge=mix(temple,-59+14*side*side,rear)
    const r=inside(1-(edge/64)**2)
    const lift=10*x+9*exp(-(((x+.76)/.22)**2))*ease(z+.5)
@@ -38,9 +42,9 @@ function sculptTownHead(role,p,lead,skip){
     [edge,69*r,60*r,0],
     [edge+3,71*r+rear*7,64*r+rear*10,0],
     [mix(edge,51,.39),71,71,0],
-    [45+lift*.19,71,74,3],
-    [56+lift*.35,68,72,5],
-    [68+lift*.78,61,63,6,2],
+    [45+lift*.19,70,74,3],
+    [56+lift*.35,66,72,5],
+    [68+lift*.78,57,63,6,2],
     [77+lift*.72,46,44,9,4],
     [82+lift*.36,26,25,10,8],
     [83,0,0,10,10]
@@ -74,21 +78,22 @@ function sculptTownHead(role,p,lead,skip){
   for(const s of [-1,1]){
    streak(t=>[5.12+.87*sin(PI*t)-1.5*t*t,s*(1.21+.95*t)])
    streak(t=>[2.67+.75*t,s*(2.01+.1*sin(PI*t))])
-   dot(skin,s*66,-5,5,14,15,13,tag)
-   // Draw only the back and lower rim so the cheek flows into the ear.
-   line(1.8,Array.from({length:25},(_,i)=>{
-    const a=1.28+3.9*i/24
-    return V(s*70,-5+14.18*sin(a),5+12*cos(a))
-   }),black,tag)
-   line(1.75,Array.from({length:18},(_,i)=>{
-    const a=-.7+4.02*i/17,dy=6.1*sin(a),dz=5.9*cos(a)
-    const dx=inside(1-(dy/15)**2-(dz/13)**2)
-    return V(s*(66+14*(dx*.87-dz*.493/13)),dy-5,5+dz*.87+13*dx*.493)
-   }),black,tag)
-   const tuft=dot(black,15*s,-23,51,19,8.5,9.5)
-   tuft.rotation.set(0,s*.36,-s*.17,'YXZ')
+   // Carry a single open C over the front and side of the pinna.
+   dot(skin,s*68,-8,5,13,17,14)
+   line(2.3,Array.from({length:29},(_,i)=>{
+    const a=1.97+3.76*i/28
+    const x=2.5+5.7*cos(a)**2,r=inside(1-(x/13)**2)
+    return V(s*(68+x),-8+16*r*sin(a),5+13.3*r*cos(a))
+   }))
+   line(1.8,Array.from({length:23},(_,i)=>{
+    const a=-.32+3.68*i/22,dy=6*sin(a),dz=6*cos(a)
+    const dx=inside(1-(dy/17)**2-(dz/14)**2)
+    return V(s*(68+13*(dx*.69-dz*.724/14)),dy-8,5+dz*.69+14*dx*.724)
+   }))
+   const tuft=dot(black,15*s,-23,51,19,10,9.5)
+   tuft.rotation.set(0,s*.36,-s*.23,'YXZ')
    line(2.15,Array.from({length:11},(_,i)=>{
-    const x=s*(7+1.85*i),y=17-i*.74+1.3*sin(i*.35)
+    const x=s*(7+1.85*i),y=17-i*(s<0?.74:.45)+.35*sin(i*.35)
     return V(x,y,surface(x,y)+.7)
    }))
   }
