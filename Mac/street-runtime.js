@@ -454,9 +454,15 @@ function addStreetArt(data,texture){
    }
    if(kit.escape!=='off'){
     const {rows:floors,pitch}=kit,scale=w/242
-    const rails=streetModel3(THREE,'escape',{floors,pitch,tone:o.tone})
+    if(kit.escapePlan?.levels.some(q=>q.walk?.startsWith('wrap'))){
+     const angle=(o.turn||0)*Math.PI/2
+     const parcels=typeof lots==='undefined'?[]:lots
+     fitEscapeReturns(kit,{...o,nx:Math.round(Math.sin(angle)),nz:Math.round(Math.cos(angle))},
+      parcels.concat(Object.values(data.world||{}).filter(b=>b!==o&&b.layer==='Buildings')))
+    }
+    const opt=escapeOptions(kit,o.tone),rails=streetModel3(THREE,'escape',opt)
     rails.scale.setScalar(scale)
-    rails.position.set((kit.railX+60-128)*scale,(a.h-kit.top+10-floors*pitch)*scale,d/2+.01)
+    rails.position.set(opt.wallX*scale,(a.h-kit.top+10-floors*pitch)*scale,d/2+.01)
     group.add(rails)
    }
    solids.push({x,z,hx:o.w/2,hz:o.d/2})

@@ -39,7 +39,7 @@ function buildingPage(items){
  ${id==='canalCondo'?'':`
  ${row('Window frame','frame',{auto:'Street',...frameOptions},choice.frame||'auto')}
  ${id==='studio'?'':row('Window top','lintel',{flat:'Flat',arch:'Arch'},b.arch?'arch':'flat')}
- ${assetAvailable('escape')&&(b.home||b.shop)&&id!=='bay'?row('Fire escape','escape',{off:'Off',left:'Left',center:'Center',right:'Right'},b.escape):''}
+ ${assetAvailable('escape')&&(b.home||b.shop)&&id!=='bay'&&id!=='earlyCup'?row('Fire escape','escape',{off:'Off',left:'Left',center:'Center',right:'Right'},b.escape)+(id==='bodega'?'':btn('Open fire escape kit','street-escape')):''}
  ${row('Roof','roof',{plain:'Plain',tank:'Water tower'},b.tank?'tank':'plain')}`}
  <small>${kitSaved?'Saved locally · Placed copies keep their parts.':'Storage full · Changes kept in this session only.'}</small></aside></div>`
 }
@@ -54,6 +54,7 @@ function buildingEditor(){
 }
 function streetAction(op,value){
  const {block,tone,id,tab}=street
+ if(op==='street-escape')return openEscapeKit('escape',id)
  if(op==='street-walkkit'){playtest('street');return}
  if(op==='street-resetkit')delete street.kits[id]
  if(op==='street-part:'+value){

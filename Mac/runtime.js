@@ -80,8 +80,9 @@ function modelDetailControl(){
  }
  function apply(geo,entry){
   if(entry.percent===percent)return
-  const count=geo.attributes.position.count
-  let next=null
+  // Curve offsets refer to the original triangle stream, including indexed assemblies.
+  const count=entry.full?.count??geo.attributes.position.count
+  let next=entry.full
   if(percent<100){
    const idx=[]
    let cursor=0
@@ -91,7 +92,10 @@ function modelDetailControl(){
     cursor=start+pattern.src.length
    }
    while(cursor<count)idx.push(cursor++)
-   if(idx.length<count)next=idx
+   if(idx.length<count){
+    if(entry.full)for(let i=0;i<idx.length;i++)idx[i]=entry.full.array[idx[i]]
+    next=idx
+   }
   }
   if(geo.index)geo.dispose()
   geo.setIndex(next)
@@ -99,7 +103,7 @@ function modelDetailControl(){
  }
  function bind(geo,curves){
   if(!curves)return
-  const entry={curves,percent:100}
+  const entry={curves,percent:100,full:geo.index}
   parts.set(geo,entry);apply(geo,entry)
  }
  function sync(root){
@@ -112,7 +116,7 @@ function modelDetailControl(){
    const before=o.onBeforeRender
    o.onBeforeRender=function(...args){
     before.apply(this,args)
-    if(g.index)saved+=(g.attributes.position.count-g.index.count)/3*(this.isInstancedMesh?this.count:1)
+    if(g.index)saved+=((entry.full?.count??g.attributes.position.count)-g.index.count)/3*(this.isInstancedMesh?this.count:1)
    }
   })
  }

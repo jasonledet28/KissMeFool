@@ -1,7 +1,7 @@
 // Library keys stay independent of labels, filtering, and palette positions.
 const catalogState={people:{group:'All',q:'',id:'Mountain · Ink'},objects:{group:'All',q:'',id:'hydrant'}}
 const peopleGroups=['Quirky characters','People','Bird characters','Mice','Custom']
-const objectGroups=['Fences','Signs','Vehicles','Landmarks','Props','Trees','Buildings','Lighting','Street furniture','Plants','Ground details']
+const objectGroups=['Fences','Signs','Vehicles','Landmarks','Props','Trees','Buildings','Fire escapes','Lighting','Street furniture','Plants','Ground details']
 function characterItems(){
  const {artist,broccoli}=neighborhoodCast()
  return castChoices(library).map(id=>{
@@ -33,7 +33,7 @@ function isOriginal(id){
  return originals.get(id)
 }
 function objectItems(){
- return [...streetKit.list,{id:'escape',name:'Fire escape',layer:'Buildings'}].map(({id,name,layer})=>{
+ return [...streetKit.list,...Object.entries(escapeParts).map(([id,name])=>({id,name,layer:'Fire escapes'})),{id:'escape',name:'Fire escape',layer:'Buildings'}].map(({id,name,layer})=>{
   const group=['plazaArch','greenWood','glassTower','worksite'].includes(id)?'Landmarks':streetKit.fleet.some(v=>v.id===id)?'Vehicles':layer!=='Props'?layer:streetKit.groundArt.has(id)?'Ground details':
    streetKit.shelfGroup({id,layer})!=='Props'?streetKit.shelfGroup({id,layer}):
    ['lamp','globe','lantern'].includes(id)?'Lighting':
@@ -69,6 +69,7 @@ function catalogArt(row){
  if(isPeople()&&row.reviewed)return '<img data-catalog data-reviewed data-art="'+esc(row.id)+'" alt="">'
  if(castPortrait(row))return '<img src="Cast/'+esc(row.meta.castId)+'-thumb.png" alt="" loading="lazy">'
  if(isPeople())return '<img data-catalog data-art="'+esc(row.id)+'" alt="" class="'+(['Mice','Bird characters'].includes(row.group)?'smallcast':'')+'">'
+ if(Object.hasOwn(escapeParts,row.id))return '<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(escapePrint(escapeSample(row.id),true))+'">'
  if(row.id==='escape')return '<img alt="" src="data:image/png;base64,'+modelViews.escape[street.tone]+'">'
  return '<img alt="" src="'+streetSrc(streetSpec(row.id)).src+'">'
 }
@@ -112,6 +113,8 @@ function showItem(row){
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)
+ if(!people&&Object.hasOwn(escapeParts,id))actions=btn('Open fire escape kit','catalog-kit:'+id,'primary')
+ if(!people&&id==='escape')actions=btn('Open fire escape kit','catalog-kit:escape','primary')+actions
  if(!people&&assetAvailable(id)){
   assetReviewUI.show(row,actions)
   if(group==='Buildings'&&id!=='escape'){
@@ -147,6 +150,7 @@ function changeAssetMembership(id,remove){
 }
 function catalogAction(op,id){
  const state=browsing()
+ if(op==='catalog-kit')return openEscapeKit(id)
  if(op==='catalog-remove'||op==='catalog-restore')return changeAssetMembership(id,op==='catalog-remove')
  if(op==='catalog-creator'){send({view:'Character Parts.html',character:'creator:human',index:-1});return}
  if(op==='catalog-fittings')return openFittings(state.id)
@@ -176,7 +180,7 @@ function catalogAction(op,id){
   const index=palette().findIndex(p=>people?p.layer===category&&p.who===target.who&&p.part===target.part:p.artId===art)
   if(index<0&&!item?.backup){note('This item is unavailable.');return}
   window.labPage('World Editor')
-  if(id==='escape'){copySource={...target,editScale:placementSizeFor(project.placementScales,target),kit:{...target.kit,escape:'center'}};pendingTool='copy'}
+  if(id==='escape'){copySource={...target,editScale:placementSizeFor(project.placementScales,target),kit:{...target.kit,escape:'center',escapePlan:null}};pendingTool='copy'}
   else if(item?.backup){copySource={...target,originalRig:true};pendingTool='copy'}
   else pendingTool=index
   draw()

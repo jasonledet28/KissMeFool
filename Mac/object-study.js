@@ -176,19 +176,31 @@ function objectPage(){
  function build(){
   clear()
   const settings=s.match?streetLook(s.id,street.tone):{...s,tone:street.tone,pitch:120}
-  const model=streetModel3(T,s.id,settings)
+  let centerX=0
+  if(fire&&s.wall){
+   const flat=streetKit.building('flats',{escape:'center'})
+   const edges=escapeEdges(flat.bays)
+   // Keep the free-standing measurement. A wall preview spans complete bays.
+   const wide=settings.width>=144
+   const left=wide?edges[0]:edges[1],right=edges[3]
+   settings.width=right-left
+   centerX=-(left+right)/2
+   settings.pitch=(streetKit.defs.flats.h+120*(settings.floors-3)-189)/settings.floors
+   if(!s.match)get('o-width').textContent=settings.width+' · fitted'
+  }else if(fire&&!s.match)syncRange('width')
+  const model=streetModel3(T,s.id,{...settings,studyOutlines:true})
   scene3.add(model)
   const bounds=new T.Box3().setFromObject(model),dims=bounds.getSize(new T.Vector3())
   bounds.getCenter(focus);extent=Math.max(dims.x,dims.y,dims.z)
   if(fire&&s.wall){
    const H=550+120*(settings.floors-3),Y=20+settings.floors*settings.pitch-H/2
    const solid=new T.Mesh(new T.BoxGeometry(241,H-24,69),new T.MeshBasicMaterial({color:streetKit.colors(settings.bright?0:street.tone).red}))
-   solid.position.set(-4,Y-11,-36);scene3.add(solid)
+   solid.position.set(centerX,Y-11,-36);scene3.add(solid)
    const src=streetKit.doc(streetKit.facade('flats',settings.bright?0:street.tone,false,true,settings.floors,false,street.frame),256,H,3)
    const tex=new T.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src),render)
    tex.minFilter=T.LinearFilter
    const panel=new T.Mesh(new T.PlaneGeometry(256,H),new T.MeshBasicMaterial({map:tex,alphaTest:.5}))
-   panel.position.set(-4,Y,-.5)
+   panel.position.set(centerX,Y,-.5)
    scene3.add(panel)
    extent=Math.max(342,extent*1.09)
   }else if(!fire){

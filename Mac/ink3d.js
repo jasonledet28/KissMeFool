@@ -409,7 +409,7 @@ function streetModel3(T,id,opt={}){
  }
  function shape(make,c,b=1){
   add(make(0),c)
-  if(b&&k)add(make(b*k),ink,true,c)
+  if(b&&k&&(id!=='escape'||opt.studyOutlines))add(make(b*k),ink,true,c)
  }
  function bar(a,b,r=.7,c=ink,end=r,edge=0,n=7){
   const start=V(...a),finish=V(...b),axis=finish.clone().sub(start),mid=start.clone().lerp(finish,.5)
@@ -561,6 +561,8 @@ function streetModel3(T,id,opt={}){
   }
   board(0,58,-12.4,19,6,1,gold,-.205,.7)
   stroke([[-6,58,-11.7],[5,58,-11.7]],.7)
+ }else if(id==='escape'&&opt.escapePlan){
+  drawEscapeKit(opt,board,stroke,iron,ink)
  }else if(id==='escape'){
   const floors=opt.floors||3,w=opt.width||128,d=opt.depth||40,step=opt.pitch||110
   const edge=w/2,rail=30,dir=opt.reverse?-1:1,r=1.22
@@ -2932,6 +2934,7 @@ function streetModel3(T,id,opt={}){
   const a=home||opt.nestBranch?{w:270,h:345}:streetKit.defs[id]
   group.scale.set(a.w/270,a.h/345,a.w/270)
  }
+ if(id==='escape'&&typeof batchEscape3==='function')return batchEscape3(T,group,batches)
  for(const {p,color,back,runs,curves,leafBase,anchor:joint} of batches.values()){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))

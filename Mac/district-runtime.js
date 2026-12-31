@@ -48,8 +48,9 @@ function addDistrict(data,texture){
  function dressWindows(parent,id,kit,lot,blockStyle){
   // Sample the real recesses so alternate entries and custom kits stay aligned.
   const h=streetKit.defs[id].h,seed=Math.abs(Math.round(97*lot.x+173*lot.z))
+  const span=kit.escape!=='off'&&escapeOptions(kit,tone)
   const choices=windows.get(blockStyle?id+':montgomery':id).filter(q=>q.acClear&&q.r-q.x>=40&&
-   (q.b>h-159||kit.escape==='off'||q.r<kit.railX-4||q.x>kit.railX+124))
+   (q.b>h-159||kit.escape==='off'||q.r<span.left||q.x>span.right))
   for(const low of [true,false]){
    if(low?seed%4!==0:Math.floor(seed/7)%5>1)continue
    const row=choices.filter(q=>(q.b>h-159)===low)
@@ -88,9 +89,9 @@ function addDistrict(data,texture){
    if(distant)shopFronts.set(id,distant)
    windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true,distant))
    if(kit.escape!=='off'){
-    const rails=streetModel3(T,'escape',{floors:kit.rows,pitch:kit.pitch,tone})
+    const opt=escapeOptions(kit,tone),rails=streetModel3(T,'escape',opt)
     rails.scale.setScalar(k)
-    rails.position.set((kit.railX-68)*k,(h-kit.top+10-kit.rows*kit.pitch)*k,D/2+.01)
+    rails.position.set(opt.wallX*k,(h-kit.top+10-kit.rows*kit.pitch)*k,D/2+.01)
     b.add(rails)
    }
   }
@@ -219,8 +220,9 @@ function addDistrict(data,texture){
   const b=group()
   const blockStyle=kit.home||hasDistantShop(id)||id==='bodega'
   const cornerMarket=l.editId==='B88'&&id==='bodega'
+  const returns=kit.escapePlan?fitEscapeReturns(kit,l,parcels):''
   if(cornerMarket)bodegaLot(T,b,fw,depth,streetKit.colors(tone))
-  else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&(!far||hasDistantShop(id))?':montgomery':''),()=>house(id,kit,far,blockStyle)))
+  else for(const far of [false,true])b.add(instance(id+far+returns+(blockStyle&&(!far||hasDistantShop(id))?':montgomery':''),()=>house(id,kit,far,blockStyle)))
   if(kit.home)dressWindows(b.children[0],id,kit,l,blockStyle)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
    // Between the recessed pane and its sill. Ride with the actual parcel and its LOD.

@@ -152,6 +152,9 @@ const streetKit=(()=>{
   const entry=home?pick('entry',['left','right'],['bay','tile'].includes(id)?'right':'left'):null
   const rows=home?3:2,ground=defs[id].h-(home?159:166)
   const top=id==='studio'?54:30
+  // These upper windows also define the masonry anchors for every landing.
+  const bays=id==='studio'?{start:27,gap:108,width:94,count:2}:
+   id==='flats'||id==='deli'?{start:22,gap:57,width:40,count:4}:{start:28,gap:75,width:50,count:3}
   const escape=(home||shop)&&id!=='earlyCup'&&id!=='bay'?pick('escape',['off','left','right','center'],id==='flats'?'center':['deli','records'].includes(id)?'left':'off'):'off'
   // The tower feet must meet the roof deck behind the parapet.
   const roofY=Math.max(Math.ceil(defs[id].h*.09)+2,({studio:56,library:75,movies:52})[id]||0)
@@ -160,7 +163,7 @@ const streetKit=(()=>{
    band:pick('band',['stone','pine'],'stone'),
    penthouse:pick('penthouse',['denim','pine','brown'],'denim'),
    canopy:pick('canopy',['pine','red','off'],'pine')
-  }:{}),roofY,home,shop,entry,rows,escape,railX:({left:30,center:68,right:102})[escape],pitch:(ground-top)/rows,top,
+  }:{}),roofY,home,shop,entry,rows,bays,escape,escapePlan:choices?.escapePlan?.levels?.length?choices.escapePlan:null,railX:({left:30,center:68,right:102})[escape],pitch:(ground-top)/rows,top,
    shopTrim:shopFronts[id]?.[2],
    wall:pick('wall',[defs[id].wall,'brown','red','denim','mint','sand','green'],defs[id].wall),
    door:pick('door',['pine','red','yellow','denim','brown'],id==='bay'||id==='deli'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
@@ -906,7 +909,7 @@ const streetKit=(()=>{
     }
    }else if(factory){
     // Keep the workshop's four lights in each industrial opening.
-    for(const x of [27,135]){
+    for(const x of [kit.bays.start,kit.bays.start+kit.bays.gap]){
      if(openings)openings.push({x,y,r:x+94,b:y+b,stoneTrim:sand,reveal:brick?frameFor(pine):null})
      const frame=frameFor(pine)
      a+=box(x,y,94,b,open?glass:frame,3,brick?frame:ink)
@@ -918,12 +921,16 @@ const streetKit=(()=>{
     a+=windowBay(19,y,37,b,j+1)+windowBay(73,y,31,b,j)+windowBay(112,y-3,44,b+4,j+3)+windowBay(163,y,31,b,j+2)+windowBay(209,y,30,b,j)
     a+=box(61,y+b+6,144,7,paper,2.5)
    }else{
-    const n=id==='flats'||id==='deli'?4:3
-    a+=times(n,k=>windowBay(n===4?22+57*k:28+75*k,y,n===4?40:50,b,j*n+k+seed))
+    const {start,gap,width,count}=kit.bays
+    a+=times(count,k=>windowBay(start+gap*k,y,width,b,j*count+k+seed))
     if(j<rows-1&&home)a+=line('M10 '+(y+b+11)+'H247',2.3,shade)
    }
   }
-  if(!bare&&kit.escape!=='off')a+=fireEscape(kit.railX,first+pitch-10,rows,pitch)
+  if(!bare&&kit.escape!=='off'){
+   const opt=escapeOptions(kit,t)
+   if(kit.escapePlan)a+=g(escapePrint(opt),128+opt.wallX,ground-10)
+   else a+=g(fireEscape(-60,0,rows,pitch),128+opt.wallX,first+pitch-10,opt.width/128,0,1)
+  }
   if(home){
    const left=kit.entry==='left'
    a+=box(6,ground,244,8,trim,3)+box(7,h-39,242,37,shade,3)

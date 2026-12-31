@@ -10,7 +10,7 @@ function section(src,a,b){
  return src.slice(i,j)
 }
 const district=read('district-runtime.js'),game=read('Game/neighborhood.html')
-const modules=['blocks','district','street-art','ink3d','bodega','montgomery','carroll','carroll-venues','block-fixtures','corner','brooklyn','street-runtime']
+const modules=['escape-kit','escape-batch','blocks','district','street-art','ink3d','bodega','montgomery','carroll','carroll-venues','block-fixtures','corner','brooklyn','street-runtime']
 const source=modules.map(m=>read(m+'.js')).join('\n')
 const document={createElement:()=>({getContext:()=>new Proxy({measureText:text=>({width:String(text).length*6})},{get:(o,k)=>o[k]??(()=>{})})})}
 const run=Function('THREE','document','catalog','scene',source+'\n'+`
