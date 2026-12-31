@@ -1,8 +1,10 @@
 """Run with python3 Mac/QA/seventh-benchmark.py > /tmp/seventh.json.
 
+Use --cuts to stress instant camera reversals instead of held turn inputs.
 Mac WebKit only. The iOS exporter needs a saved scene with built-in actors.
 Close simulators and other GPU workloads first. No project or save writes.
 """
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -33,7 +35,7 @@ def check_quiet():
         raise SystemExit('Cannot verify simulator activity.')
 
 
-def prepare(folder):
+def prepare(folder, cuts=False):
     subprocess.run([sys.executable, str(IOS/'prepare.py'), str(folder)],
                    check=True, stdout=sys.stderr)
     # Use the unchanged Mac game shell with its normal renderer and controls.
@@ -48,6 +50,7 @@ def prepare(folder):
     if not scene.startswith('window.lacesScene=') or not scene.endswith('}'):
         raise ValueError('Unexpected exported scene format')
     script = scene + ';\nwindow.lacesScene.gameTools=' + json.dumps(settings) + ';\n'
+    script += 'window.seventhCuts=' + json.dumps(cuts) + ';\n'
     (folder/'route.js').write_text(script + (HERE/'seventh-route.js').read_text())
 
 
@@ -81,11 +84,14 @@ def benchmark(folder):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cuts', action='store_true', help='Use abrupt camera cuts.')
+    args = parser.parse_args()
     check_quiet()
     with tempfile.TemporaryDirectory(prefix='seventh-') as path:
         folder = Path(path)
         info = plistlib.loads((APP/'Info.plist').read_bytes())
-        prepare(folder)
+        prepare(folder, args.cuts)
         files = ('Park.html', 'runtime.js', 'three.min.js', 'shared-art.js')
         hashes = {f: hashlib.sha256((folder/f).read_bytes()).hexdigest() for f in files}
         result = benchmark(folder)

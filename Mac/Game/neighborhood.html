@@ -10865,6 +10865,7 @@ function monitorRenderScale(ms){
 }
 function frame(t){
   guardRideJump();
+  if(window.preparingStreet){last=t;requestAnimationFrame(frame);return}
   globalThis.gameSound?.tick()
   if(invBigEl.open||globalThis.beachStudio?.open){last=t;requestAnimationFrame(frame);return}
   if(speechFit!==1||cam.projectionMatrix.elements[9]!==0)cam.updateProjectionMatrix();

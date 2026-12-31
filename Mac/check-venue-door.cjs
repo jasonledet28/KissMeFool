@@ -24,7 +24,7 @@ const world={THREE,P,inp,scene,INTERIOR,solids:[],editableObjects:new Map(),WARD
 world.window=world
 if(park)assert(html.includes('season.visitFrame(dt)'))
 vm.runInNewContext([
- source('street-art'),source('corner'),section(source('interiors'),'function roomPart('),
+ source('street-art'),source('bodega'),source('montgomery'),source('carroll-venues'),source('corner'),section(source('interiors'),'function roomPart('),
  section(source('street-runtime'),'function buildingFooting('),section(read('blocks.js'),'function landmarkParcels('),
  'const AVE=[-140,-40],lots=[],H=()=>0,SWALK_LIFT=0,radians=v=>v*Math.PI/180,cacheEditableParts=()=>{},updateEditableParts=()=>{};let indexedSolids,hudBase',
  game('const arenaLot=','const northVenues='),game('const arenaInk=','const arenaPin='),

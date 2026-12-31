@@ -1,6 +1,8 @@
 // Use saved coordinates for movable fixtures and parcel IDs for buildings.
 function onInkBlock(x,z){
- return onMontgomeryBlock(x,z)||onCarrollBlock(x,z)
+ // North sidewalk of Carroll only, clear of the Eighth Avenue crossing.
+ const venues=z<=-49.49&&z>=-54.5&&((x>=-104.81&&x<=-24.29)||(x>=-15.11&&x<=65.41))
+ return venues||onMontgomeryBlock(x,z)||onCarrollBlock(x,z)
 }
 function hasDistantShop(id){
  return montgomeryShops.has(id)||carrollShops.has(id)
@@ -872,6 +874,7 @@ function addDistrict(data,texture){
    (i%4===1||i%4===2?box(2,87,71,132,'#415659',5)+box(9,95,57,92,'#658584',3)+
     line('M9 151h57',5,paper):''),75*i,0))
   glazedPair(b,tex(doc(lobby,900,220,2)),0,1.85,12.09,900,220,.02,375,87,150,132,false)
+  carrollVenue(T,b,c,'arena')
   put(b,x,H(x,z)+SWALK_LIFT,z,0,190,0,30,24)
   items.at(-1).cullSphere=new T.Box3().setFromObject(b).getBoundingSphere(new T.Sphere())
  }
@@ -888,6 +891,7 @@ function addDistrict(data,texture){
    box(0,213,210,87,'#334540',3)+times(5,i=>box(6+40*i,235,36,61,glass,3)+line('M'+(24+i*40)+' 235v61',2))
   const wallArt=tex(doc(brick,210,300,2))
   for(const s of [-1,1])panel(b,s*(d/2+.015),149*unit,-.1,w-.2,298*unit,wallArt,s*Math.PI/2)
+  carrollVenue(T,b,c,'cinema')
   put(b,x,H(x,z)+.092,z,0,160,0,d,w)
  }
  landmark('cinema',.092)
@@ -934,6 +938,7 @@ function addDistrict(data,texture){
    line('M3 42H173M88 4V42',5,ink)+line('M3 42H173M88 4V42',2.2,rust)+
    box(102,84,31,15,dark,1)+label('OPEN',117,88,7,aqua,2)
   glazedPair(b,tex(doc(glassArt,176,159,3)),-2.2,1.99,3.63,176,159,.025,33,44,110,112,true)
+  carrollVenue(T,b,c,'arcade')
   put(b,x,H(x,z)+SWALK_LIFT,z,0,160,0,w,d)
  }
  landmark('arcade')

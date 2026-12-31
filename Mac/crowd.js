@@ -59,6 +59,33 @@ function forgetInkTexture(){
  if(!uploadedInk.size)renderer.domElement.removeEventListener('webglcontextrestored',restoreInkTextures)
 }
 
+// Keep simultaneous SVG documents bounded while loading the district.
+// Moving actors and later edits keep their original immediate upload path.
+async function prepareStreetTextures(queue){
+ const deadline=performance.now()+3000
+ let next=0
+ async function worker(){
+  while(next<queue.length){
+   const [tex,src]=queue[next++]
+   await new Promise(resolve=>{
+    const image=tex.image,ready=image.onload
+    // A malformed drawing or an evicted texture must not block Play.
+    const finish=()=>{
+     clearTimeout(timer)
+     tex.removeEventListener('dispose',finish)
+     resolve()
+    }
+    const timer=setTimeout(finish,Math.max(0,deadline-performance.now()))
+    tex.addEventListener('dispose',finish)
+    image.onload=()=>{ready();finish()}
+    image.onerror=finish
+    loadInkTexture(tex,src)
+   })
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(queue.length,8)},worker))
+}
+
 // World heading survives stops and dialogue. Only the drawing depends on the
 // camera. One sector = 45 degrees clockwise from the actor's front view.
 function actorView(u,hx,hz,dx,dz){

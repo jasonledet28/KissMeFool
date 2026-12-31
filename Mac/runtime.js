@@ -281,6 +281,46 @@ function gameToolPreferences(saved){
 const shadowControls={
  worldShadow:{label:'Strength',min:0,max:100,step:1,initial:50,unit:'%'}
 }
+// Once the first world pass has populated matrices and uploaded visible
+// textures, prepare nearby canvas art behind the camera one map per frame.
+// Reserve space for RGBA mip levels. Larger or distant maps load on demand.
+function warmWorldCanvases(){
+ const near=new Map()
+ scene.traverseVisible(obj=>{
+  const mat=obj.material
+  if(!mat)return
+  collect(mat.map,obj)
+  if(mat.isShaderMaterial)for(const u of Object.values(mat.uniforms))collect(u.value,obj,u)
+ })
+ function collect(tex,obj,uniform){
+  if(!tex?.isCanvasTexture||!tex.version||renderer.properties.get(tex).__webglTexture)return
+  const m=obj.matrixWorld.elements
+  const d=(m[12]-cam.position.x)**2+(m[14]-cam.position.z)**2
+  if(d<scene.fog.far**2&&(!near.has(tex)||d<near.get(tex).d))near.set(tex,{obj,d,uniform})
+ }
+ const queue=[...near].sort((a,b)=>b[1].d-a[1].d)
+ let budget=64*1024*1024
+ function upload(){
+  if(renderer.getContext().isContextLost())return
+  while(queue.length){
+   const [tex,{obj,uniform}]=queue.pop()
+   if(!obj.parent||renderer.properties.get(tex).__webglTexture)continue
+   if(uniform?uniform.value!==tex||!Object.values(obj.material?.uniforms||{}).includes(uniform):obj.material?.map!==tex)continue
+   let {width,height}=tex.image,bytes=width*height*4
+   while(tex.generateMipmaps&&bytes&&(width>1||height>1)){
+    width=Math.max(1,width>>1);height=Math.max(1,height>>1)
+    bytes+=width*height*4
+   }
+   if(!bytes||bytes>budget)continue
+   budget-=bytes
+   renderer.initTexture(tex)
+   break
+  }
+  if(queue.length)requestAnimationFrame(upload)
+ }
+ if(queue.length)requestAnimationFrame(upload)
+}
+
 window.runLab=async data=>{
  // Also protect a running Mac process that predates automatic launch replay.
  if(window.labEditBridge&&data.editorBuild!=='__APP_VERSION__'){
@@ -419,12 +459,16 @@ window.runLab=async data=>{
   facadeSources.set(src,svg)
   return tintedSource(svg)
  }
+ let streetQueue=[]
  function texture(src){
   if(!images.has(src)){
    const image=new Image(),tex=new THREE.Texture(image)
    tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false
    image.onload=()=>tex.needsUpdate=true
-   loadInkTexture(tex,streetSource(src));images.set(src,tex)
+   const drawing=streetSource(src)
+   if(streetQueue&&drawing.startsWith(prefix))streetQueue.push([tex,drawing])
+   else loadInkTexture(tex,drawing)
+   images.set(src,tex)
    if(facadeSources.has(src)){
     const clean=new Image(),flat=new THREE.Texture(clean)
     flat.minFilter=THREE.LinearFilter;flat.generateMipmaps=false
@@ -522,6 +566,22 @@ window.runLab=async data=>{
  const updateHarbor=installWaterfront(THREE)
  const updatePool=installCityPool(THREE)
  const updateSoda=sodaStations(texture)
+ // Complete initial uploads before the simulation and its clocks start.
+ const pending=streetQueue
+ streetQueue=null
+ const holdInput=e=>{
+  if(e.target===exit)return
+  e.stopImmediatePropagation()
+  e.preventDefault()
+ }
+ window.preparingStreet=true
+ for(const type of ['keydown','pointerdown','wheel'])window.addEventListener(type,holdInput,{capture:true,passive:false})
+ try{
+  await prepareStreetTextures(pending)
+ }finally{
+  window.preparingStreet=false
+  for(const type of ['keydown','pointerdown','wheel'])window.removeEventListener(type,holdInput,true)
+ }
  // Keep the cart by the curb, off the crossing and out of the walking lane.
  if(!data.streetPreview){
   const z=zOf('1st')-RD_HALF_S-.48
@@ -1199,6 +1259,9 @@ window.runLab=async data=>{
    WEATHER.previewWet=true
   }
  }
+ // The title frame can run before the district exists. Apply the cutaway
+ // shaders on the first play frame instead of recompiling during a turn.
+ seeT=0
  window.labReset();window.labTick(0)
  const distance=a=>Math.hypot(a.x-P.x,a.z-P.z)
  const first=actors.slice().sort((a,b)=>distance(a)-distance(b))[0]
@@ -1209,6 +1272,7 @@ window.runLab=async data=>{
  if(data.activity)launchActivity(data.activity)
  if(typeof debugLabel!=='undefined')debugLabel.style.display='none'
  if(data.streetPreview){lookPitch=-REST_PITCH+.045;return null}
+ if(!data.lineup)requestAnimationFrame(warmWorldCanvases)
  return lots.map(l=>[l.x-l.w/2,l.z-l.d/2,l.w,l.d])
 }
 })()
