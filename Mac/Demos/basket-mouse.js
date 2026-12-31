@@ -120,7 +120,7 @@ const syncBasket3=(()=>{
    src.getWorldPosition(h.root.position)
    h.root.scale.setScalar(size)
    h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
-   pose(h,u,t,size)
+   if(!holdCastPose(h.root,src,t,u.dribble?'Dribble:'+u.act:u.act))pose(h,u,t,size)
   }
   for(const src of placed3){
    const u=src.userData,role=u.neighborRole

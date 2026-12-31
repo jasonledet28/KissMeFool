@@ -71,13 +71,20 @@ for(const act of ['Rest','Idle','Walk','Run','Wave','Talk','Walk','Idle']){
 }
 // Preserve the carry angle on a direct gait change, including an
 // interruption before the bag has finished turning.
-let previousAngle
+let previousAngle,previousSample,previousAct,lastPose
 for(const [act,frames] of [['Walk',20],['Run',6],['Walk',20],['Run',20],['Walk',20]]){
  for(let j=0;j<frames;j++){
   placed3[0].userData.act=act
   syncCast(time+=1/60,1/60,true,false)
   check()
-  if(previousAngle!==undefined)assert(Math.abs(bag.rotation.y-previousAngle)<.12,'Carry snapped')
+  // The .57 rad carry eases over .22 seconds. Bound the change by
+  // the maximum slope of smoothstep, accounting for actual held time.
+  const sample=Math.floor(time*12+1e-7)
+  if(previousAct!==act||sample!==previousSample){
+   if(previousAngle!==undefined)assert(Math.abs(bag.rotation.y-previousAngle)<=.57*1.5*(time-lastPose)/.22+1e-6,'Carry snapped')
+   lastPose=time
+  }else assert.equal(bag.rotation.y,previousAngle,'Bag moved during a held pose')
+  previousSample=sample;previousAct=act
   previousAngle=bag.rotation.y
  }
  if(frames===20)assert(Math.abs(previousAngle-(act==='Walk'?-.08:.49))<1e-6,'Carry did not settle')

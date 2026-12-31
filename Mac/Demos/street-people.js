@@ -661,6 +661,10 @@ const syncPeople3=(()=>{
   hidden.set(m,m.layers.mask);m.layers.mask=0
   root.visible=true
   m.getWorldPosition(root.position)
+  if(holdCastPose(root,m,t)){
+   if(!corner)root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
+   return
+  }
   if(!cop)return poseKid(model,u,t)
   const {seat,coffee,mouth}=model
   const out=corner?.out??1,look=corner?.look||0

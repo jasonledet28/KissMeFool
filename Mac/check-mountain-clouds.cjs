@@ -103,13 +103,18 @@ function checkMountainClouds(game,settings={}){
 
  const periods={Idle:6,Walk:5,Run:4.5,Talk:4.5,Wave:4}
  const clips={Idle:3,Walk:1,Run:.5,Talk:1.5,Wave:2}
- const count=180
  let samples=0
+ // Inspect the continuous solver for clearance, then test actual held
+ // gameplay poses on 60 Hz renders, including each orbit's closing frame.
+ for(const held of [false,true]){
+ if(held)delete ctx.review
+ else ctx.review={}
+
  for(const [act,period] of Object.entries(periods))for(let dir=0;dir<8;dir++){
   const angle=dir*Math.PI/4
   actor.userData={neighborRole:'mountain',actorHeight:1.35,hx:Math.sin(angle),hz:Math.cos(angle),
    act,castMotion:settings[act]||{}}
-  const initial=[],last=[]
+  const count=held?period*60:180,initial=[],last=[]
   for(let i=0;i<=count;i++){
    const t=i/count*period
    actor.userData.phase=t*(actor.userData.castMotion.speed??100)/100/clips[act]%1
@@ -120,7 +125,12 @@ function checkMountainClouds(game,settings={}){
     if(i===0)initial[j]=cloud.position.clone()
     if(i===count/2)assert(initial[j].distanceTo(cloud.position)>1,label+' stationary cloud')
     if(i===count)assert(initial[j].distanceTo(cloud.position)<1e-4,label+' open orbit')
-    if(i)assert(last[j].distanceTo(cloud.position)<4,label+' orbit jump')
+    if(i){
+     const delta=last[j].distanceTo(cloud.position)
+     if(!held)assert(delta<4,label+' orbit jump')
+     else if(i%5)assert.equal(delta,0,label+' changed between exposures')
+     else assert(delta>0&&delta<4*180/(period*12),label+' held orbit jump')
+    }
     last[j]=cloud.position.clone()
    })
    for(const {mesh,tree} of peaks){
@@ -131,6 +141,7 @@ function checkMountainClouds(game,settings={}){
    }
    samples++
   }
+ }
  }
  console.log('Mountain clouds cleared both summits in '+samples+' samples across five actions and eight views.')
 }

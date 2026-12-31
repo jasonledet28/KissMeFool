@@ -221,11 +221,16 @@ function startResidents(data,liveImages){
   const transfer=wear?.transfer
   const player=transfer==null?a.live:(a.hopper??=liveActor(part,bundle))
   if(a.player!==player||transfer!=null&&a.frame?.dir!==dir){
-   a.player=player
+   a.player=player;a.poseTick=null
    player.reset()
   }
-  const frame=transfer==null?player.sample(dir,act,seconds):
-   player.sample(dir,'Hop',Math.min(.999,transfer)*100/(bundle.byView?.Hop?.[dir]?.speed??bundle.settings.Hop.speed))
+  const tick=Math.floor(seconds*12+1e-7)
+  let frame
+  if(!a.frame||a.poseTick!==tick||a.poseAction!==act||a.frame.dir!==dir){
+   frame=transfer==null?player.sample(dir,act,seconds):
+    player.sample(dir,'Hop',Math.min(.999,transfer)*100/(bundle.byView?.Hop?.[dir]?.speed??bundle.settings.Hop.speed))
+   a.poseTick=tick;a.poseAction=act
+  }
   if(frame)a.frame=frame
   if(!a.frame)return false
   const seated=!!feet

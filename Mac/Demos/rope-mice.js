@@ -539,11 +539,16 @@ const syncRope3=(()=>{
   actor.root.scale.setScalar(unit)
   const {root,body,head3,eyes,feet,hands,tail,mouth,ears,headFlower}=actor
   const demo=i===2,sign=i?-1:1,still=src.userData.act==='Rest'
-  const exit=demo?ROPE.demo.exit:null
+  // Keep wrist constraints live against the physical rope on held frames.
+  if(!holdCastPose(root,src,t)){
+   actor.jumpSample={t,exit:demo?ROPE.demo.exit:null,phase:ROPE.ph}
+  }
+  t=actor.jumpSample.t
+  const exit=actor.jumpSample.exit
   const walking=demo&&!still&&exit!==null&&exit<.62
   // Flower finishes her last jump on the demo clock even after the
   // holders stop. The other two always follow the live ribbon.
-  const time=demo&&exit!==null?exit/ROPE.turn:ROPE.ph
+  const time=demo&&exit!==null?exit/ROPE.turn:actor.jumpSample.phase
   const phase=TAU*time,beat=cos(phase),swing=sin(phase)
   const skipping=demo&&!still&&(exit===null||exit<.34)
   const jump=skipping?max(0,1-(4*(time-Math.round(time)))**2):0

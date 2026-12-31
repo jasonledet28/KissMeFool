@@ -485,7 +485,7 @@ const syncFlock3=(()=>{
    const angle=native?native.dir+Math.acos(clamp(o?.spin??1,-1,1)):Math.atan2(u.hx??0,u.hz??1)
    const fall=bh?.gag==='pratfall'&&bh.st==='gag'?o?.rot||0:0
    h.root.rotation.set(0,angle,fall,'YXZ')
-   pose(h,u,t,size,native)
+   if(!holdCastPose(h.root,src,t,u.act))pose(h,u,t,size,native)
    if(fall){
     // In the sideways tumble both legs must come along for the ride.
     // Let the actual folded wing support the actor when he lands.

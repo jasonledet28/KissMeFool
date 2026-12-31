@@ -112,8 +112,12 @@ function groundBirdPainter(data,images){
   const duration=window.labRig.clips[act]
   a.seconds+=walking?(g.ph-a.phase)*duration:g.groundClock-a.last
   a.phase=g.ph;a.last=g.groundClock
-  const frame=a.live.sample(view,act,a.seconds)
-  if(frame)a.frame=frame
+  const tick=Math.floor(g.groundClock*12+1e-7)
+  if(!a.frame||a.tick!==tick||a.view!==view||a.act!==act){
+   const frame=a.live.sample(view,act,a.seconds)
+   if(frame)a.frame=frame
+   a.tick=tick;a.view=view;a.act=act
+  }
   if(!a.frame)return false
   // bird-layers.cjs records a 1.85x drawing with origin (240,395).
   // drawBird places (0,0) on (100,188) in the same 200-unit plane.

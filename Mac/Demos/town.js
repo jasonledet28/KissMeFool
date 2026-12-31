@@ -739,7 +739,7 @@ const syncTown3=(()=>{
     h.root.position.copy(at)
     h.root.scale.setScalar(size)
     h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
-    h.pose(u,t,!!u.actorHeight)
+    if(!holdCastPose(h.root,src,t))h.pose(u,t,!!u.actorHeight)
     h.root.visible=true;slots.used++
     hidden.set(src,src.layers.mask);src.layers.mask=0
    }catch(e){failed.add(key);console.warn('Using saved art for',key,e)}

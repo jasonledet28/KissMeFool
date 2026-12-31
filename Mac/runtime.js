@@ -1149,20 +1149,23 @@ window.runLab=async data=>{
    const dir=(data.lineup?.round?data.lineup.dir:null)??actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
    const view=a.views?.[dir]
    if(a.live){
-    if(range>26){
-     const sample=Math.floor(elapsed*(range>50?3:8))
-     if(a.lastSample===sample&&a.texture)continue
-     a.lastSample=sample
-    }
     const selected=data.lineup?.act??a.act
     const wanted=talk===a.id?'Talk':data.lineup?.round&&selected==='Float'&&!a.canFloat?'Idle':selected
+    // Keep distant drawing budgets and pass real elapsed time into the solver.
+    if(!window.labEditing&&!window.studySync){
+     const rate=range>50?3:range>26?8:12
+     const sample=Math.floor(elapsed*rate+1e-7)
+     if(a.texture&&a.lastSample===sample&&a.sampleRate===rate&&a.sampleView===view&&a.sampleAction===wanted)continue
+     a.lastSample=sample;a.sampleRate=rate;a.sampleView=view;a.sampleAction=wanted
+    }
     drawLiveActor(a,view,wanted,elapsed,liveImages,!INTERIOR.on&&distanceToPlayer<8)
     showFrame(sprite,a.texture)
     continue
    }
    const frames=view&&a.drawings[view.id]
    const m=a.motion,n=frames?frames.length:Math.round(clips[a.act]*m.fps)
-   const i=Math.floor(elapsed*(frames?(m?.frameRate??8)*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
+   const poseTime=window.labEditing||window.studySync?elapsed:Math.floor(elapsed*12+1e-7)/12
+   const i=Math.floor(poseTime*(frames?(m?.frameRate??8)*(m?.speed??100)/100:m.fps*m.speed/100))%(frames?n:n*window.labRig.orbitCycles(m))
    // Layered Stand, Hop and Float frames have no native clip duration.
    const markerTime=(i%n)/n*Math.round((clips[a.act]??1)*24)
    if(!INTERIOR.on&&distanceToPlayer<8&&a.markerTime!==null&&a.markerTime!==markerTime)

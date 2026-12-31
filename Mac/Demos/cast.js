@@ -234,23 +234,39 @@ const syncCast=(()=>{
   // his normal sidewalk behavior. Leave the rest of the flock alone.
   const placedBird=openingGame&&!b?.guide&&placed3.find(m=>m.userData.neighborRole==='pigeon'&&m.visible)
   if(placedBird){
-   const u=placedBird.userData,gait=streetGait(u,t,u.actorHeight/400,86,141)
-   if(standIn(placedBird,bird,u.actorHeight/400))guide({dir:atan2(u.hx,u.hz),openingPose:{
-    gait,act:u.act,dip:.075*sin(t*4)}},t,I)
-  }else if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,globalThis.labCastUnits?.b0*185/211||b.m.scale.y/217))guide(b,t,I)
+   const u=placedBird.userData
+   if(standIn(placedBird,bird,u.actorHeight/400)){
+    bird.root.rotation.y=atan2(u.hx,u.hz)
+    if(!holdCastPose(bird.root,placedBird,t)){
+     const gait=streetGait(u,t,u.actorHeight/400,86,141)
+     guide({dir:bird.root.rotation.y,openingPose:{gait,act:u.act,dip:.075*sin(t*4)}},t,I)
+    }
+   }
+  }else if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,globalThis.labCastUnits?.b0*185/211||b.m.scale.y/217)){
+   bird.root.rotation.y=b.striking?0:b.dir||0
+   if(!openingGame||!holdCastPose(bird.root,b.m,t,b.openingPose?.act))guide(b,t,I)
+  }
   if(!INTERIOR.on){
    if(openingGame){
     if(!mountain?.parent||!mountain.visible)mountain=scene.children.find(o=>o.visible&&(o.userData.openingRole==='mountain'||o.userData.neighborRole==='mountain'))||
      placed3.find(o=>o.visible&&o.userData.neighborRole==='mountain')
     if(story){
      const ghostSource=people.find(p=>p.ch===5)?.m
-     if(standIn(ghostSource,ghost,globalThis.labCastUnits?.ghost??2.07/400))ghostPose(ghostSource,t)
+     if(standIn(ghostSource,ghost,globalThis.labCastUnits?.ghost??2.07/400)){
+      const u=ghostSource.userData
+      ghost.root.rotation.y=Math.atan2(u.hx??-.35,u.hz??1)
+      if(!holdCastPose(ghost.root,ghostSource,t))ghostPose(ghostSource,t)
+     }
     }
    }else if(!mountain?.parent&&(I.hold||I.stage==='controls')){
     mountain=scene.children.find(o=>o.userData.studyMountain||
       (o.userData.castIndex===0&&o.userData.resident==null&&o.userData.isPerson))
    }
-   if(standIn(mountain,mt,mountain?.userData.actorHeight?mountain.userData.actorHeight/257:globalThis.labCastUnits?.mountain??2.2/400))mountainPose(mountain,t)
+   if(standIn(mountain,mt,mountain?.userData.actorHeight?mountain.userData.actorHeight/257:globalThis.labCastUnits?.mountain??2.2/400)){
+    const u=mountain.userData
+    mt.root.rotation.y=atan2(u.hx??.35,u.hz??-1)
+    if(!openingGame||!holdCastPose(mt.root,mountain,t))mountainPose(mountain,t)
+   }
    if(openingGame){
     const body=story&&globalThis.BLOOM?.openingBody
     if(body&&standIn(body,gran,globalThis.labCastUnits?.bloom??.00465))bloomPose(body,t)

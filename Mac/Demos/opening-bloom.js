@@ -263,11 +263,27 @@ const bloomPose=(()=>{
   bread.rotation.z=-.21+.042*walk+.012*sin(t*4)+.045*wave
   bag.position.set(0,74,2).multiply(bag.scale).applyQuaternion(bag.quaternion).negate().add(grip.position)
  }
+ let heldHop=0
  return function bloomPose(body,t){
   const u=body.userData,placed=!u.openingBloom,still=placed&&u.act==='Rest'
   const heading=Math.atan2(u.hx??0,u.hz??1)
+  const story=u.openingBloom
+  // While riding or tipping, the ankles and palm must track live external
+  // objects. Re-solve those constraints on every render of the handoff.
+  const contact=story&&(story.join>.86||story.tip?.visible)
+  if(!contact&&holdCastPose(root,body,t,story?.phase??u.act)){
+   if(story){
+    root.position.set(story.x,story.height,story.z)
+    if(story.phase==='walk')root.rotation.y=P.yaw+PI
+   }else{
+    root.position.y+=heldHop
+    root.rotation.y=heading
+   }
+   return
+  }
   const local=placed?streetGait(u,t,(u.actorHeight||1.86)*1.125/400*fit,106,150):null
   const hop=placed&&u.act==='Hop'?Math.max(0,sin(PI*clamp(((u.phase||0)-.16)/.66))):0
+  heldHop=.21*hop
   const q=u.openingBloom||{
    phase:u.act==='Talk'?'ask':'placed',clock:still?0:t,age:t,join:0,jump:hop,
    x:root.position.x,height:root.position.y+.21*hop,z:root.position.z,

@@ -1,3 +1,17 @@
+// Sample local poses on the game clock. World placement and the render
+// pass still run every frame. A pooled rig can change owners mid-exposure.
+const holdCastPose=(()=>{
+ const frames=new WeakMap()
+ return (root,src,t,action=src.userData.act)=>{
+  if(!openingGame||typeof review!=='undefined')return false
+  const tick=Math.floor(t*12+1e-7)
+  let f=frames.get(root)
+  if(!f){f={};frames.set(root,f)}
+  if(f.tick===tick&&f.src===src&&f.action===action)return true
+  f.tick=tick;f.src=src;f.action=action
+  return false
+ }
+})()
 // The cast shares contact keys, not a single performance. One cycle is two
 // steps. +Z is forward, the right-hand half-cycle begins on the other heel.
 function castGait(phase,run,weight,travel,motion){
@@ -29,7 +43,8 @@ const streetGait=(()=>{
   if(moving){
    if(onRoute&&c.x!=null){
     const ds=abs((u.x-c.x)*(u.hx||0)+(u.z-c.z)*(u.hz||0))
-    if(ds<.35)c.phase=(c.phase+ds/(size*travel))%1
+    // Leave room for a full running step between 12 Hz samples.
+    if(ds<Math.max(.35,dt*9))c.phase=(c.phase+ds/(size*travel))%1
    }else c.phase=u.phase??0
    c.run=run;c.travel=travel
   }
