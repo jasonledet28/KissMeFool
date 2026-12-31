@@ -13,7 +13,7 @@ target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
 const panel=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const paint=new T.ShaderMaterial({
  extensions:{fragDepth:true},
- uniforms:{shoeNib:{value:new T.Vector4(0,0,0,0)},shoeWeight:{value:1},castHeight:{value:0},castWidths:{value:new T.Vector3(.75,2,3.5)},art:{value:target.texture},depth:{value:target.depthTexture},stepXY:{value:new T.Vector2()},range:{value:new T.Vector2()}},
+ uniforms:{hemBox:{value:new T.Vector4()},shoeNib:{value:new T.Vector4(0,0,0,0)},shoeWeight:{value:1},castHeight:{value:0},castWidths:{value:new T.Vector3(.75,2,3.5)},art:{value:target.texture},depth:{value:target.depthTexture},stepXY:{value:new T.Vector2()},range:{value:new T.Vector2()}},
  vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`
  uniform sampler2D art,depth; uniform vec2 stepXY,range;
@@ -30,7 +30,7 @@ const paint=new T.ShaderMaterial({
  // carry their own rims. Only the forward surface owns a depth seam.
  uniform vec4 shoeNib; // texel x,y, world units per shoe unit, focal length in pixels
  uniform float shoeWeight,castHeight;
- uniform vec3 castWidths;
+ uniform vec3 castWidths; uniform vec4 hemBox;
  float shoeEdge(vec2 p,float id,float part,float z){
     float other=texture2D(art,p).a;
     float same=1.-step(.0031,abs(other-id));
@@ -64,10 +64,6 @@ const paint=new T.ShaderMaterial({
     float code=floor(id*255.+.5)-24.;
     if(code>=150. && code<=162. && abs(other-id)<.0031)return 0.;
     float dz=dist(texture2D(depth,p).x)-z;
-    // Join the thin leg directly to the underside of the ridge.
-    float neighbor=floor(other*255.+.5)-24.;
-    if((code==158.||code==162.)&&neighbor==156.)return step(.0031,abs(texture2D(art,mix(st,p,.32)).a-id));
-    if(code==156.&&(neighbor==158.||neighbor==162.))return 1.;
     float part=step(.0031,abs(other-id))*smoothstep(-.014,.004,dz);
     return detail*max(part,smoothstep(.04,.09,dz));
  }
@@ -80,6 +76,17 @@ const paint=new T.ShaderMaterial({
      vec2 a=.7071*(dx+dy),b=.7071*(dx-dy);
      pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
                      max(castEdge(st+b,id,z,detail),castEdge(st-b,id,z,detail))));
+    }
+    // The four inward turns of Mountain's hem need a round nib.
+    // Fill the gaps between the cardinal and diagonal samples only on
+    // this silhouette, only at close range and only outside solid ink.
+    if(abs(id*255.-180.)<.5 && r>4. && pen<1. && all(greaterThanEqual(st,hemBox.xy-r*shoeNib.xy)) && all(lessThanEqual(st,hemBox.zw+r*shoeNib.xy))){
+     vec2 a=.92388*dx+.38268*dy,b=.92388*dx-.38268*dy;
+     vec2 c=.38268*dx+.92388*dy,e=.38268*dx-.92388*dy;
+     pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
+                     max(castEdge(st+b,id,z,detail),castEdge(st-b,id,z,detail))));
+     pen=max(pen,max(max(castEdge(st+c,id,z,detail),castEdge(st-c,id,z,detail)),
+                     max(castEdge(st+e,id,z,detail),castEdge(st-e,id,z,detail))));
     }
     return pen;
  }
@@ -363,6 +370,19 @@ function fitFaces(){
   }
  }
 }
+// Keep the extra round-pen samples local to the projected hem.
+// Outline the ridge independently of legs and orbiting clouds. Their
+// overlap must not remove pixels from the slope or chop off a leg line.
+const ridgeLayer=29,ridgeBox=new T.Vector4(),corner=V(),oldScissor=new T.Vector4()
+if(openingGame)for(const part of [ridge,fir])part.traverse(o=>o.layers.set(ridgeLayer))
+function projectBox(out,object,x,y0,y1,z){
+ for(const i of [-1,1])for(const j of [y0,y1])for(const k of [-1,1]){
+  corner.set(i*x,j,k*z).applyMatrix4(object.matrixWorld).project(cam)
+  if(corner.z>1){out.set(0,0,1,1);return}
+  const u=.5+.5*corner.x,v=.5+.5*corner.y
+  out.set(min(out.x,u),min(out.y,v),max(out.z,u),max(out.w,v))
+ }
+}
 function drawActorLayer(){
  const W=rt.width|0,H=rt.height|0,r=max(1,Math.round(H/680))
  if(target.width!==W||target.height!==H)target.setSize(W,H)
@@ -376,15 +396,49 @@ function drawActorLayer(){
   paint.uniforms.shoeNib.value.set(1/W,1/H,shoes.visible?abs(pair[0].m.scale.y):0,.5*H*abs(cam.projectionMatrix.elements[5]))
  }
  const color=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha(),auto=renderer.autoClear
- renderer.setRenderTarget(target)
- renderer.setClearColor(0,0)
- renderer.clear()
- renderer.render(world,cam)
- renderer.setClearColor(color,alpha)
- renderer.setRenderTarget(rt)
- renderer.autoClear=false
- renderer.render(panel,lens)
- renderer.autoClear=auto
+ const mountain=openingGame&&mt.root.visible,mask=cam.layers.mask
+ const clipped=renderer.getScissorTest()
+ renderer.getScissor(oldScissor)
+ const hem=paint.uniforms.hemBox.value
+ function pass(x,y,w,h){
+  renderer.setRenderTarget(target)
+  renderer.setClearColor(0,0)
+  renderer.clear()
+  renderer.render(world,cam)
+  renderer.setRenderTarget(rt)
+  if(w){
+   const ratio=renderer.getPixelRatio()
+   renderer.setScissor(x/ratio,y/ratio,w/ratio,h/ratio)
+   renderer.setScissorTest(true)
+  }
+  renderer.render(panel,lens)
+ }
+ try{
+  renderer.autoClear=false
+  if(!mountain){pass();return}
+  cam.updateMatrixWorld()
+  mt.root.updateWorldMatrix(true,true)
+  projectBox(hem.set(1,1,0,0),ridgeForm,77,94,124,56)
+  cam.layers.disable(ridgeLayer)
+  pass()
+  // Composite against the existing scene depth, so the far cloud
+  // still disappears behind each peak and the near one hides its ink.
+  ridgeBox.set(1,1,0,0)
+  projectBox(ridgeBox,ridgeForm,77,94,258,56)
+  projectBox(ridgeBox,fir,14,-3,34,6)
+  const x=max(0,Math.floor(ridgeBox.x*W)-4),y=max(0,Math.floor(ridgeBox.y*H)-4)
+  const w=min(W,Math.ceil(ridgeBox.z*W)+4)-x,h=min(H,Math.ceil(ridgeBox.w*H)+4)-y
+  if(w<=0||h<=0)return
+  cam.layers.set(ridgeLayer)
+  pass(x,y,w,h)
+ }finally{
+  cam.layers.mask=mask
+  renderer.setClearColor(color,alpha)
+  renderer.autoClear=auto
+  renderer.setRenderTarget(rt)
+  renderer.setScissor(oldScissor)
+  renderer.setScissorTest(clipped)
+ }
 }
 let previous=0,useDrawings=false
 // Both modes use the same actors and input state. Restore their original

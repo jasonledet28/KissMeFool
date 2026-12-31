@@ -102,16 +102,17 @@ function mountainSculpt(){
  const body=group(p);body.name='Ridge'
  const form=group(body);form.userData.ridgeFeature='hem'
  const shape=new T.Shape()
- // Rounded points from the asymmetric lower edge, screen left to right.
+ // Ease the inside corners as well as the hanging points. A sharp
+ // notch makes a thick inner contour split into multiple tips.
  shape.moveTo(-76,110)
  shape.quadraticCurveTo(-76,102,-70,106)
- shape.lineTo(-48,121);shape.lineTo(-42,103)
+ shape.lineTo(-51,119);shape.quadraticCurveTo(-47,122,-46,118);shape.lineTo(-42,103)
  shape.quadraticCurveTo(-40,96,-33,101)
- shape.lineTo(-18,115);shape.lineTo(-4,99)
+ shape.lineTo(-21,113);shape.quadraticCurveTo(-18,116,-15,113);shape.lineTo(-4,99)
  shape.quadraticCurveTo(1,94,6,99)
- shape.lineTo(19,117);shape.lineTo(33,102)
+ shape.lineTo(16,114);shape.quadraticCurveTo(19,118,22,114);shape.lineTo(33,102)
  shape.quadraticCurveTo(39,96,42,103)
- shape.lineTo(50,121);shape.lineTo(71,107)
+ shape.lineTo(48,118);shape.quadraticCurveTo(49,122,53,119);shape.lineTo(71,107)
  shape.quadraticCurveTo(78,103,76,112)
  // Each meridian rises from the cut edge, forming a full volume with
  // gently bowed slopes and a rounded summit shifted to the right.
@@ -266,7 +267,7 @@ const strideMountain=(()=>{
   foot.position.z=0
   return {foot,home,shin,thigh,joint,shoe,side:i?1:-1}
  })
- const knees=[[26,38],[39,28],[27,35],[7,44],[-21,39],[-29,37],[-25,40],[-9,43],[13,40],[36,25],[44,12],[42,23]]
+ const knees=[[26,38],[39,28],[27,35],[7,44],[-21,39],[-29,37],[-22,40],[-4,43],[16,40],[36,25],[44,12],[42,23]]
  function sampleKnee(beat,k){
   const i=Math.floor(beat)
   return mix(knees[i][k],knees[(i+1)%12][k],beat-i)
@@ -345,13 +346,17 @@ const strideMountain=(()=>{
     shoe.position.y+=29*kick+4*wag+30*(1-cos(tilt))
     shoe.rotation.z=tilt
    }
-   const key=run?[sampleKnee(beat,0),sampleKnee(beat,1),weight]:null
-   bendCastLeg(leg,hipX,trunk.position.y+9,offset*(1-weight),side,bend,step.fold,key,greet)
+   // Bury the thigh cap inside the rocking ridge without lifting the knee.
+   const inset=run?12*weight:0
+   const key=run?[sampleKnee(beat,0),sampleKnee(beat,1)+inset,weight]:null
+   bendCastLeg(leg,hipX,trunk.position.y+9+inset,offset*(1-weight),side,bend,step.fold,key,greet)
   }
   clouds.forEach((c,i)=>{
    const a=orbit.laps*TAU+.37+i*PI,z=sin(a)
    c.scale.setScalar((i?.82:1)*(1+.1*z))
-   c.position.set(1+(i?36:39)*cos(a),sky[i].y-3*z-1.4*sin(2*a+i),42*z)
+   // The low cloud clears the slope at both ends of the orbit.
+   // Keep the summit behind the near pass and ahead of the far pass.
+   c.position.set(1+(i?36:46)*cos(a),sky[i].y-3*z-1.4*sin(2*a+i),52*z)
   })
  }
 })()
