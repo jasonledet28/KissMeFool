@@ -15,7 +15,7 @@ function section(start,end){
 }
 const world={THREE,scene:new THREE.Scene(),TREEHOUSE:{},furnFacing:()=>0}
 const items=vm.runInNewContext([
- source('street-art'),source('ink3d'),source('district'),
+ source('street-art'),source('ink3d'),source('district'),source('montgomery'),
  'const T=THREE,tone=3,masters=new Map(),items=[]',
  section(' function instance(key,create)',' const W=4.3125'),
  section(' function prop(id,x,z,angle',' // Procedural props'),

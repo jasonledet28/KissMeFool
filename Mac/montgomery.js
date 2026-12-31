@@ -1,0 +1,143 @@
+// 7th to 8th, Montgomery Place to 1st. Parcels keep their treatment when
+// moved. Curb furniture uses its actual saved position on launch.
+const montgomeryParcels=new Set([88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,107,108,109,110,115,116].map(n=>'B'+n))
+function onMontgomeryBlock(x,z){
+ return x>=-104.81&&x<=-24.29&&z>=2.74&&z<=44.01
+}
+
+// Short tapered ribbons in the same drawing coordinates as cornerPen.
+// The negative wall scale is handled by the district's normal winding pass.
+function blockInk(T,wall,palette){
+ const strokes=bodegaStrokes(T,wall,palette)
+ let seed=0
+ function mark(x,y,u,v,z,width,color){
+  const dx=u-x,dy=v-y,len=Math.hypot(dx,dy)
+  if(len<.1)return
+  const nx=-dy/len,ny=dx/len,phase=++seed*2.4,col=new T.Color(color)
+  const steps=Math.min(6,Math.max(2,Math.ceil(len/28)))
+  let last
+  for(let i=0;i<=steps;i++){
+   const f=i/steps,bow=Math.sin(f*Math.PI)*Math.sin(phase+f*5)*.39
+   const a=x+dx*f+nx*bow,b=y+dy*f+ny*bow
+   const r=width*(.51+.14*Math.cos(phase+i*1.6)-.26*f*f)
+   const pair=[-1,1].map(k=>[a+nx*r*k,b+ny*r*k,z,a,b,z,col])
+   if(last)for(const vertex of [last[0],pair[0],pair[1],last[0],pair[1],last[1]])strokes.vertex(...vertex)
+   last=pair
+  }
+ }
+ function rim(x,y,z,w,h,d,color,pressure){
+  if(pressure<=0||w<3||h<2||z<0)return
+  const l=x-w/2,r=x+w/2,t=y-h/2,b=y+h/2,face=z+d/2+.14
+  mark(l,b,r,b,face,pressure*1.85,color)
+  if(w>14){
+   mark(l,t,l+w*.62,t,face,pressure,color)
+   mark(l+w*.69,t,l+w*.83,t,face,pressure*.8,color)
+  }
+  if(h>4){
+   mark(l,t,l,b,face,pressure*1.3,color)
+   mark(r,t,r,b,face,pressure,color)
+  }
+ }
+ return {mark,rim,finish:strokes.finish}
+}
+
+// Build details into the existing face and ink batches. Leave the sign art,
+// interior triggers, moving door leaves and walkable stoop dimensions intact.
+function blockFront(pen,c,id,h,home,doorX,trim,openings){
+ const {box,rod,oval,mark}=pen
+ const {umber,brown,paper,sand,denim,yellow,clay,pine,red,ink}=c
+ function brick(x,y,col){
+  box(x,y,.32,16,.82,.42,col,0)
+  box(x+3,y+2.6,.32,.88,5,.42,col,0)
+  box(x+6,y+5,.32,14,.74,.42,col,0)
+  box(x-1,y+5,.32,1.4,.74,.42,col,0)
+ }
+ const seed=id.charCodeAt(0)+id.length
+ for(const [i,q] of openings.entries()){
+  const {x,r,y,b}=q
+  mark(x,y,x,b,.22,1.45,umber)
+  mark(r,y,r,b,.22,1.15,umber)
+  if((seed+i)%3===0)brick(x+9,b+14,paper)
+  if(q.acClear&&(i+seed)%4===1){
+   q.acClear=false // Reserve the sill for this planter.
+   const mid=(x+r)/2
+   box(mid,b-4,6,27,8,13,clay,.86)
+   for(let j=-1;j<=1;j++){
+    rod([mid+j*6,b-8,6],[mid+j*10,b-15+(j?1:-3),6],2.7,j?pine:c.green,0,1,5)
+   }
+   box(mid,b-7,7,29,2.5,14,sand,.68)
+  }
+ }
+ if(home){
+  const x=doorX+30
+  for(const sign of [-1,1])box(x+sign*32,h-91,1.4,4,79,7,umber,.85)
+  box(x,h-132,3,73,6,12,sand,1.35)
+  box(x,h-135,3,78,2,14,paper,.7)
+  brick(doorX>100?16:213,h-31,paper)
+  mark(x-32,h-3,x-9,h-3,86,.95,brown)
+  return
+ }
+ const top=h-166
+ if(id==='midCup'){
+  box(128,top+4,4,247,5,11,sand,1)
+  mark(10,top+6,12,h-8,1,1.7,brown)
+  mark(246,top+6,245,h-8,1,1.7,brown)
+  return
+ }
+ const soda=id==='soda209',left=id==='records',door=left?15:183,x=left?84:18
+ const bottom=top+(soda?30:42)
+ box(128,top+1,4,249,4,14,paper,1.35)
+ box(128,bottom,5,248,3,12,trim||brown,1.6)
+ for(const s of [11,245]){
+  box(s,top+21,8,3,27,2,trim||brown,.75)
+  for(const y of [top+10,bottom-5])oval(s,y,10,1.12,paper,0)
+ }
+ if(soda)return
+ for(const a of [door,door+58,x,x+154]){
+  const ht=a===door||a===door+58?110:90
+  box(a,top+53+ht/2,1,3.8,ht,6,trim||pine,1)
+ }
+ box(door+29,top+54,1,60,4,7,trim||pine,1)
+ box(door+29,h-2,4,60,3,10,sand,.9)
+ box(x+77,h-18,1,164,4,6,umber,.8)
+ mark(x+12,h-21,x+57,h-21,7.4,1.15,brown)
+ brick(x+21,h-14,sand)
+ // Small enamel blade signs. Their symbols read along both approaches.
+ const ax=left?231:25,ay=top+65
+ rod([ax,ay-19,0],[ax,ay-19,38],1.25,ink)
+ for(const z of [13,32])rod([ax,ay-19,z],[ax,ay-12,z],.8,ink)
+ box(ax,ay,23,3.6,25,26,umber,.55)
+ for(const side of [-1,1]){
+  const u=ax+side*2
+  box(u,ay,23,.6,22,23,trim||pine,0)
+  const bar=(y,z,w,l,col)=>box(u+side*.6,ay+y,23+z,.6,w,l,col,0)
+  if(id==='toolsShop'){bar(2,0,13,3,yellow);bar(-5,0,5,14,paper)}
+  if(id==='records'){oval(u+side,ay,23,1,ink,0,9,9);oval(u+side*2,ay,23,1,paper,0,3,3)}
+  if(id==='books')for(let j=-1;j<=1;j++)bar(j,5*j,14-2*j,3,[yellow,paper,clay][j+1])
+  if(id==='electronics'){bar(0,0,11,16,paper);box(u+side*1.3,ay,23,.6,8,13,denim,0);bar(7,0,2,8,paper)}
+  if(id==='pizza')for(let j=0;j<5;j++)bar(j*3-6,0,3,16-j*3,j?yellow:paper)
+ }
+}
+
+// Repeated classroom artwork shares four texture draws across the four wings.
+function schoolPanes(T,parent){
+ const batches=new Map()
+ function pane(map,x,y,z,width,height,face){
+  if(!batches.has(map))batches.set(map,{p:[],uv:[]})
+  const {p,uv}=batches.get(map)
+  face.updateMatrix()
+  for(const [a,b] of [[0,0],[1,0],[1,1],[1,1],[0,1],[0,0]]){
+   const q=new T.Vector3(x+(a-.5)*width,y+(b-.5)*height,z).applyMatrix4(face.matrix)
+   p.push(q.x,q.y,q.z);uv.push(a,b)
+  }
+ }
+ function finish(){
+  for(const [map,{p,uv}] of batches){
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   parent.add(new T.Mesh(geo,new T.MeshBasicMaterial({map,alphaTest:.45})))
+  }
+ }
+ return {pane,finish}
+}

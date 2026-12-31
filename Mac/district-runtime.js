@@ -42,10 +42,10 @@ function addDistrict(data,texture){
   pen.finish()
   return b
  }
- function dressWindows(parent,id,kit,lot){
+ function dressWindows(parent,id,kit,lot,blockStyle){
   // Sample the real recesses so alternate entries and custom kits stay aligned.
   const h=streetKit.defs[id].h,seed=Math.abs(Math.round(97*lot.x+173*lot.z))
-  const choices=windows.get(id).filter(q=>q.acClear&&q.r-q.x>=40&&
+  const choices=windows.get(blockStyle?id+':montgomery':id).filter(q=>q.acClear&&q.r-q.x>=40&&
    (q.b>h-159||kit.escape==='off'||q.r<kit.railX-4||q.x>kit.railX+124))
   for(const low of [true,false]){
    if(low?seed%4!==0:Math.floor(seed/7)%5>1)continue
@@ -58,7 +58,7 @@ function addDistrict(data,texture){
    parent.add(unit)
   }
  }
- function house(id,kit,far){
+ function house(id,kit,far,blockStyle){
   const b=group(),h=streetKit.defs[id].h,roof=h-kit.roofY
   const img=side=>tex(doc(streetKit.facade(id,tone,side,true,3,false,frame,null,kits[id]),256,h,1.5))
   // Leave room for the moving doors without moving the rear wall.
@@ -69,7 +69,7 @@ function addDistrict(data,texture){
   panel(b,0,h*k/2,-D/2,W*256/242,h*k,img('rear'),Math.PI)
   if(far)panel(b,0,h*k/2,D/2,W*256/242,h*k,img(false))
   else{
-   windows.set(id,makeCornerFront(b,{artId:id,tone,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true))
+   windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true))
    if(kit.escape!=='off'){
     const rails=streetModel3(T,'escape',{floors:kit.rows,pitch:kit.pitch,tone})
     rails.scale.setScalar(k)
@@ -199,10 +199,11 @@ function addDistrict(data,texture){
   const {x,z,nx,nz,w,d}=l,fw=nz?w:d,depth=nz?d:w,angle=Math.atan2(nx,nz)
   const fx=x+nx*depth/2,fz=z+nz*depth/2,y=H(fx,fz)+SWALK_LIFT+.015
   const b=group()
+  const blockStyle=montgomeryParcels.has(l.editId)
   const cornerMarket=l.editId==='B88'&&id==='bodega'
   if(cornerMarket)bodegaLot(T,b,fw,depth,streetKit.colors(tone))
-  else for(const far of [false,true])b.add(instance(id+far,()=>house(id,kit,far)))
-  if(kit.home)dressWindows(b.children[0],id,kit,l)
+  else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&!far?':montgomery':''),()=>house(id,kit,far,blockStyle)))
+  if(kit.home)dressWindows(b.children[0],id,kit,l,blockStyle)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
    // Between the recessed pane and its sill. Ride with the actual parcel and its LOD.
    panel(b.children[0],75*k,59*k,D/2-4*k,72*k,50.4*k,globalThis.DESIGNER_LACES.windowTexture())
@@ -537,7 +538,7 @@ function addDistrict(data,texture){
  }
  function school(){
   const b=group(),w=SCH_L,d=SCH_W,u=SCH_CX-ENV_SCH_DOOR_X
-  const art=schoolArt(tone),bays=art.bays.map(tex)
+  const art=schoolArt(tone),bays=art.bays.map(tex),panes=schoolPanes(T,b)
   const base=new T.MeshBasicMaterial({color:'#867565'})
   b.name='PS 112'
   buildingFooting(b,w,d,2,0,0,base)
@@ -549,13 +550,18 @@ function addDistrict(data,texture){
    const face=group(),trim=group()
    face.position.set(x,0,z);face.rotation.y=angle;b.add(face)
    trim.position.y=height;trim.scale.set(.02,-.02,.02);face.add(trim)
-   return {face,pen:cornerPen(trim,c)}
+   return {face,pen:cornerPen(trim,c,true)}
   }
   function wing(x,z,angle,length,n,seed){
    const {face,pen}=dress(x,z,angle,9),span=length/n,L=length*50
    for(let i=0;i<n;i++){
     const center=(i+.5)*span-length/2,X=center*50
-    panel(face,center,4.5,.012,span+.003,9,bays[(i+seed)%4])
+    panes.pane(bays[(i+seed)%4],center,4.5,.012,span+.003,9,face)
+    if((i+seed)%3===1){
+     pen.box(X-14,380,1,16,1,1,sand,0)
+     pen.box(X-10,383,1,1,6,1,sand,0)
+     pen.box(X-6,386,1,14,1,1,sand,0)
+    }
     for(let j=0;j<3;j++){
      const y=45+133*j
      if(j===0)pen.lintel(X-34,y,68,sand)
@@ -574,6 +580,7 @@ function addDistrict(data,texture){
   wing((w-right)/2,d/2,0,right,7,1)
   wing(0,-d/2,Math.PI,w,12,3)
   for(const s of [-1,1])wing(s*w/2,0,s*Math.PI/2,d,6,s+1)
+  panes.finish()
   const roof=cornerPen(b,c)
   roof.box(0,9,0,w+.32,.15,d+.32,paper,.022)
   roof.box(0,9.11,0,w+.43,.085,d+.43,pine,.02)
@@ -938,7 +945,11 @@ function addDistrict(data,texture){
   solids.push({x,z,r:.32})
  }
  function prop(id,x,z,angle,scale,y,opts={},key=id){
-  const m=instance(key,()=>streetModel3(T,id,{tone,...opts}))
+  const styled=onMontgomeryBlock(x,z)
+  const m=instance(styled?'montgomery:'+key:key,()=>{
+   const model=streetModel3(T,id,{tone,...opts})
+   return styled?blockFixture(T,model,id,c):model
+  })
   m.scale.multiplyScalar(scale)
   return put(m,x,y,z,angle,id==='plane'||streetKit.defs[id].layer==='Trees'?63:44,streetKit.defs[id].layer==='Trees'?.72:id==='guard'?.86:.21)
  }
@@ -954,7 +965,11 @@ function addDistrict(data,texture){
   const solid=foot&&{...foot,x:o.x,z:o.z}
   if(solid)solids.push(solid)
   if(o.edition!=null){
-   const i=o.edition,m=instance('news'+i,()=>streetModel3(T,'newsBox',{edition:i,tone}))
+   const i=o.edition,styled=onMontgomeryBlock(o.x,o.z)
+   const m=instance((styled?'montgomery:':'')+'news'+i,()=>{
+    const model=streetModel3(T,'newsBox',{edition:i,tone})
+    return styled?blockFixture(T,model,'newsBox',c):model
+   })
    m.name='Paper stand';m.scale.setScalar(scale)
    put(m,o.x,surfaceY(o.x,o.z)-.012,o.z,angle,42,.31)
   }else prop(id,o.x,o.z,angle,scale,o.x===x&&o.z===z?height:surfaceY(o.x,o.z))

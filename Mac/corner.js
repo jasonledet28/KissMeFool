@@ -1,31 +1,42 @@
 // Geometry in facade drawing units. X runs across the drawing, Y down from
-// the roof, Z out toward the curb. Bake colored parts and ink in two batches.
-function cornerPen(parent,palette,outlineColor){
+// the roof, Z out toward the curb. Batch the colored surfaces and drawn details together.
+function cornerPen(parent,palette,styled=false){
+ // Legacy landmark pens pass an ink color in slot three.
+ styled=styled===true
  const T=THREE,ink=palette.ink
- const sets=[{p:[],c:[]},{p:[],c:[]}]
- function add(geo,c,outline=false){
-  const {p, c:colors}=sets[+outline],col=new T.Color(c)
+ const p=[],colors=[],base=[]
+ const lines=styled&&blockInk(T,parent,palette)
+ function add(geo,c){
+  const col=new T.Color(c)
   const attr=geo.attributes.position
   for(let i=0;i<(geo.index||attr).count;i++){
    const j=geo.index?geo.index.getX(i):i
-   p.push(attr.getX(j),attr.getY(j),attr.getZ(j));colors.push(col.r,col.g,col.b)
+   p.push(attr.getX(j),attr.getY(j),attr.getZ(j))
+   let light=1
+   if(styled){
+    base.push(col.r,col.g,col.b)
+    const n=geo.attributes.normal
+    // +Y points down in the drawing. Keep the lit face at its palette value.
+    if(c!==ink&&n.getZ(j)<.45)light=n.getY(j)>.4?.60:n.getY(j)<-.4?1:.8
+   }
+   colors.push(col.r*light,col.g*light,col.b*light)
   }
   geo.dispose()
  }
- function draw(make,c,b){
+ function draw(make,c){
   add(make(0),c)
-  if(b)add(make(b),outlineColor??c,true)
  }
  function box(x,y,z,w,h,d,c,b=.78,rot=0){
+  if(lines&&!rot&&c!==ink)lines.rim(x,y,z,w,h,d,c,b)
   draw(a=>new T.BoxGeometry(w+2*a,h+2*a,d+2*a).rotateX(rot).translate(x,y,z),c,b)
  }
  function oval(x,y,z,r,c,b=.8,ry=r,rz=r){
-  draw(a=>new T.SphereGeometry(1,12,9).scale(r+a,ry+a,rz+a).translate(x,y,z),c,b)
+  draw(a=>new T.SphereGeometry(1,styled?8:12,styled?5:9).scale(r+a,ry+a,rz+a).translate(x,y,z),c,b)
  }
  function rod(from,to,r=1,c=ink,b=0,r2=r,n=8){
   const start=new T.Vector3(...from),end=new T.Vector3(...to),v=end.clone().sub(start),len=v.length(),mid=start.lerp(end,.5)
   const m=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()))
-  draw(a=>new T.CylinderGeometry(r2+a,r+a,len+2*a,n).applyMatrix4(m).translate(mid.x,mid.y,mid.z),c,b)
+  draw(a=>new T.CylinderGeometry(r2+a,r+a,len+2*a,styled?Math.min(5,n):n).applyMatrix4(m).translate(mid.x,mid.y,mid.z),c,b)
  }
  function stroke(points,r=1,c=ink){
   for(let i=1;i<points.length;i++)rod(points[i-1],points[i],r,c)
@@ -40,18 +51,23 @@ function cornerPen(parent,palette,outlineColor){
    profile.lineTo(w+3+a,2+a)
    profile.lineTo(-3-a,2+a)
    profile.closePath()
-   return new T.ExtrudeGeometry(profile,{depth:8+2*a,bevelEnabled:false,curveSegments:20}).translate(x,y,-3-a)
+   return new T.ExtrudeGeometry(profile,{depth:8+2*a,bevelEnabled:false,curveSegments:styled?7:20}).translate(x,y,-3-a)
   },c,1.15)
  }
  function finish(){
-  sets.forEach(({p,c},i)=>{
-   if(!p.length)return
-   const geo=new T.BufferGeometry()
-   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(c,3))
-   parent.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:i?T.BackSide:T.FrontSide})))
-  })
+  if(!p.length)return
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  const mat=new T.MeshBasicMaterial({vertexColors:true})
+  if(lines){
+   geo.setAttribute('unshaded',new T.Float32BufferAttribute(base,3))
+   globalThis.worldShadows?.bind(mat,'faces')
+   lines.finish()
+  }
+  parent.add(new T.Mesh(geo,mat))
  }
- return {box,oval,rod,stroke,lintel,finish}
+ return {box,oval,rod,stroke,lintel,finish,mark:lines?.mark}
 }
 
 function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
@@ -64,7 +80,8 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  const wall=new T.Group()
  wall.position.set(-128*k,h*k,d/2);wall.scale.set(k,-k,k);parent.add(wall)
  const c=streetKit.pen(o.tone),{ink,paper,red,brown,sand,clay,pine,green,yellow,umber}=c
- const {box,oval,rod,stroke,lintel,finish}=cornerPen(wall,c)
+ const pen=cornerPen(wall,c,o.blockStyle)
+ const {box,oval,rod,stroke,lintel,finish}=pen
  const openings=[]
  const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template&&id!=='movies'?2:4)
  const tex=s=>texture('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s))
@@ -462,6 +479,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   function woodColor(i){return i%2?sand:clay}
   solid(48*k,d/2+18*k,54*k,17*k)
  }
+ if(o.blockStyle)blockFront(pen,c,id,h,home,doorX,trim,openings)
  finish()
  return openings
 }

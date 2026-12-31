@@ -54,7 +54,7 @@ for(const native of [false,true]){
  const host=native?store():null,browser=store()
  const open=()=>launch(host,native?store():browser)
  const fresh=open()
- assert.equal(fresh.settings.worldShadow,40)
+ assert.equal(fresh.settings.worldShadow,50)
  const a=open()
  a.remember({worldShadow:0})
  assert.equal(a.outlines.textContent,'On');assert.equal(a.readout.textContent,'68%')

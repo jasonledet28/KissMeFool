@@ -279,7 +279,7 @@ function gameToolPreferences(saved){
  return {settings,remember}
 }
 const shadowControls={
- worldShadow:{label:'Strength',min:0,max:100,step:1,initial:40,unit:'%'}
+ worldShadow:{label:'Strength',min:0,max:100,step:1,initial:50,unit:'%'}
 }
 window.runLab=async data=>{
  // Also protect a running Mac process that predates automatic launch replay.
@@ -449,6 +449,7 @@ window.runLab=async data=>{
   if(lot.kind!=='build'||!lot.grp||lot.grp.getObjectByName('worksite'))continue
   const site=streetModel3(THREE,'worksite',{tone:window.roomTone})
   const width=lot.z1-lot.z0,depth=lot.x1-lot.x0,z=(lot.z0+lot.z1)/2
+  if(onMontgomeryBlock(lot.front,z))blockFixture(THREE,site,'worksite',streetKit.colors(window.roomTone))
   site.name='worksite'
   site.rotation.y=lot.nx*Math.PI/2
   site.position.set(lot.front-lot.nx*depth/2,H(lot.front,z),z)
