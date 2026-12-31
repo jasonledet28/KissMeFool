@@ -405,7 +405,7 @@ window.runLab=async data=>{
    const image=new Image(),tex=new THREE.Texture(image)
    tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false
    image.onload=()=>tex.needsUpdate=true
-   image.src=streetSource(src);images.set(src,tex)
+   loadInkTexture(tex,streetSource(src));images.set(src,tex)
    if(facadeSources.has(src)){
     const clean=new Image(),flat=new THREE.Texture(clean)
     flat.minFilter=THREE.LinearFilter;flat.generateMipmaps=false
@@ -1083,7 +1083,7 @@ window.runLab=async data=>{
      a.cache.delete(key);tex.dispose()
      if(sprite.userData.frame===key)sprite.userData.frame=null
     }
-    img.src=src
+    loadInkTexture(tex,src)
    }
    if(tex.version)showFrame(sprite,tex)
    if(!frames&&!tex.inkPixels){

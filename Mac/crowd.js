@@ -1,3 +1,64 @@
+// WebKit periodically invalidates styles in every live SVG document. Keep
+// the source text for recovery, but release the document after upload.
+const uploadedInk=new Map()
+const inkPrefix='data:image/svg+xml;charset=utf-8,'
+function loadInkTexture(tex,src){
+ if(!src.startsWith(inkPrefix)){tex.image.src=src;return}
+ if(!uploadedInk.size)renderer.domElement.addEventListener('webglcontextrestored',restoreInkTextures)
+ uploadedInk.set(tex,src)
+ tex.addEventListener('dispose',forgetInkTexture)
+ tex.onUpdate=releaseInkImage
+ decodeInkTexture(tex,src)
+}
+function decodeInkTexture(tex,src){
+ const image=tex.image,ready=image.onload,failed=image.onerror
+ // A revocable URL avoids keeping each decoded drawing in the image cache.
+ const svg=decodeURIComponent(src.slice(inkPrefix.length))
+ const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+ image.onerror=()=>{
+  URL.revokeObjectURL(url)
+  image.onerror=failed
+  image.src=src
+ }
+ image.onload=()=>{
+  URL.revokeObjectURL(url)
+  ready()
+  // A newly decoded pose may already have been evicted by the cache.
+  // Upload even off-camera art so it doesn't retain a live style tree.
+  if(tex.onUpdate&&!renderer.getContext().isContextLost())renderer.initTexture(tex)
+ }
+ image.src=url
+}
+function releaseInkImage(tex){
+ if(renderer.getContext().isContextLost())return
+ const image=tex.image
+ image.onload=image.onerror=null
+ image.removeAttribute('src')
+}
+function restoreInkTextures(){
+ for(const [tex,src] of uploadedInk){
+  const image=tex.image
+  if(image.hasAttribute('src')){
+   // Decode may have finished while the context was lost. Pending
+   // images still have their original ready and error callbacks.
+   if(tex.version&&image.complete&&image.naturalWidth)renderer.initTexture(tex)
+   continue
+  }
+  image.onload=()=>tex.needsUpdate=true
+  image.onerror=()=>image.removeAttribute('src')
+  decodeInkTexture(tex,src)
+ }
+}
+function forgetInkTexture(){
+ this.onUpdate=null
+ this.image.onload=this.image.onerror=null
+ if(this.image.src?.startsWith('blob:'))URL.revokeObjectURL(this.image.src)
+ this.image.removeAttribute('src')
+ uploadedInk.delete(this)
+ this.removeEventListener('dispose',forgetInkTexture)
+ if(!uploadedInk.size)renderer.domElement.removeEventListener('webglcontextrestored',restoreInkTextures)
+}
+
 // World heading survives stops and dialogue. Only the drawing depends on the
 // camera. One sector = 45 degrees clockwise from the actor's front view.
 function actorView(u,hx,hz,dx,dz){
@@ -232,7 +293,7 @@ function startResidents(data,liveImages){
     entry.grip=new THREE.Vector3(frame.side*hand.x/span,-hand.y/span,0)
    }
    const width=config.splitPedal?560:span
-   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(frame.art+(frame.nearLeg||''),[-span/2,-span*.92,width,span].join(' '),Math.round(size*width/span),size))
+   loadInkTexture(texture,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(frame.art+(frame.nearLeg||''),[-span/2,-span*.92,width,span].join(' '),Math.round(size*width/span),size)))
   }else pool.delete(key)
   pool.set(key,entry)
   if(entry.ready)show(m,entry)
