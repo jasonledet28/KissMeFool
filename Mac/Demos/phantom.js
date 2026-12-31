@@ -140,20 +140,18 @@ const ghost=resident(function(){
   [60,-41,62],[94,-30,59],[116,-24,59],[134,-17,57],
   [148,-8,52],[157,2,44],[162,11,35],[164,22,22]]
  const profile=new T.CatmullRomCurve3(rows.map(r=>V(...r)))
- // Sample the four uneven curls, with one independent wave per low point.
- const hemKeys=[[-70,17],[-68,9],[-65,5],[-60,3],[-52,5],[-43,10],
-  [-36,10],[-29,0],[-23,-8],[-16,-9],[-2,3],[4,4],[10,0],
-  [21,-6],[30,-4],[39,10],[51,3],[61,0],[67,4],[70,13]]
- const line=new T.CatmullRomCurve3(hemKeys.map(([x,y])=>V(x,y,0)))
- const profileHem=line.getPoints(256)
+ // Join the front and rear scallops around one continuous rim.
+ // Taller outer curls frame the two longer, uneven center folds.
+ const hem=[5,-7,10,-5,6,-4,10,-6,5,-6,10,-5,7,-5,10,-8]
+ function rim(a){
+  const u=a*hem.length/TAU,i=Math.floor(u)
+  return mix(hem[i],hem[(i+1)%hem.length],.5-.5*cos(PI*(u-i)))
+ }
  const pts=[],folds=[],faces=[],n=128
  profile.getPoints(54).forEach(({x:y,y:left,z:right},j)=>{
   for(let i=0;i<n;i++){
    const a=TAU*i/n,k=j*n+i,next=j*n+(i+1)%n
    const x=(right+left)/2+sin(a)*(right-left)/2
-   const h=profileHem.findIndex(v=>v.x>=x)
-   const lo=profileHem[max(0,h-1)],hi=profileHem[h<0?256:h]
-   const hem=h<0?hi.y:mix(lo.y,hi.y,(x-lo.x)/(hi.x-lo.x||1))
    const fade=max(0,1-y/55)**2
    const wave=(center,span)=>fade*max(0,1-((x-center)/span)**2)**2
    folds.push(wave(22,17),wave(-18,17),wave(-55,13))
@@ -163,10 +161,12 @@ const ghost=resident(function(){
    const trail=10*Math.exp(-((y-29)**2)/1600)
    // Round out the forehead so ink follows the turn into profile.
    const brow=13*Math.exp(-((x-21)**2)/145-((y-114)**2)/1720)
-   const z=front*(right-left)*.415-trail+8*(y/164)+max(0,front)**2*brow
-   const curl=6*cos(3*PI*front+.42)+2*front+10*front**8
-   const edge=mix(curl,hem,front**10)
-   pts.push(x,y+edge*fade,z)
+   // A round rim aligns the near and far folds on diagonal views.
+   const depth=.415+.085*max(0,1-y/56)**2
+   const z=front*(right-left)*depth-trail+8*(y/164)+max(0,front)**2*brow
+   // Roll the bottom edge inward instead of cutting a sharp corner.
+   const roll=9-Math.sqrt(max(0,81-max(0,9-y)**2))
+   pts.push(x-roll*side,y+rim(a)*fade,z-roll*front)
    if(j)faces.push(k-n,next-n,k,next-n,next,k)
   }
  })
