@@ -205,5 +205,4021 @@
     ],
     "moment": "He adds a crown to a faded flower on a shop wall. “My daughter painted that,” the owner says. “I liked it just the way she left it.” He listens, then helps clean off his crown. Next time he comes by with a sketch. “Could I paint this on your wall?” She shakes her head. He turns the page. “Want to see my dinosaur?”",
     "status": "Draft · Learning to ask"
+  },
+  {
+    "id": "mountain",
+    "name": "Mountain Guy",
+    "title": "The Gentle Giant",
+    "summary": "You can take all morning to tell him what’s wrong. He’s got time. He once waited several million years for a beach.",
+    "traits": [
+      "Patient enough to let a thought finish, even when it takes a while to find the words.",
+      "A little self-conscious about the space he takes up. Bump into him and he’ll apologize first.",
+      "Old enough to remember the ocean overhead. A butterfly landing on him can still make his whole day.",
+      "He gives a question the same careful thought whether it’s about eternity or lunch."
+    ],
+    "story": [
+      "The neighborhood has changed a lot in his time. He remembers Mrs. Bloom as a little girl. Ask him what she was like and he’ll tell you how fast she could run.",
+      "One trip he’d love to take is down to the ocean. He hasn’t seen it in ages, and he’s curious what it looks like from this side."
+    ],
+    "gestures": [
+      "Bend down to listen. Stay there through the silence, just in case there’s more.",
+      "Hold perfectly still for a butterfly. Follow it with just the eyes.",
+      "Let a cloud drift across his face when he’s embarrassed. When he’s disappointed, a single raindrop lands on his sneaker.",
+      "Duck under a sign, straighten up and wait for the cloud to catch up."
+    ],
+    "relationships": [
+      "Every morning he bends down to greet his best friend just as Ghost floats up. They reverse, miss each other again and finally meet halfway.",
+      "Ghost asks, “Do you think I’m frightening?” A long pause. “You’re taking an awfully long time.” Mountain Guy considers it. “I’m trying to say yes.”",
+      "He knows the birds who stop on his peak by name. Steven has a favorite spot.",
+      "He’s happy to stand beside you and watch Brooklyn go by. He never asks what you got done today."
+    ],
+    "lines": [
+      {
+        "cue": "Greeting the shoes",
+        "text": "Beautiful day at your elevation?"
+      },
+      {
+        "cue": "You jump onto him",
+        "text": "Oh! A hiker."
+      },
+      {
+        "cue": "Asked his age",
+        "text": "Are we counting the underwater years?"
+      },
+      {
+        "cue": "A bird lands",
+        "text": "Hello again, Steven."
+      },
+      {
+        "cue": "Someone bumps into him",
+        "text": "Oh, I’m sorry. I’ve been standing here a while."
+      }
+    ],
+    "moment": "Imagine walking him down to the shore. He stands very still while the first wave washes over his sneakers. For once, there’s something in front of him that fills his entire view. “It’s even bigger than I remembered.”",
+    "status": "Personality approved"
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "title": "The King of Almost Scary",
+    "summary": "He dreams of giving someone a magnificent fright. First he’d like to know if this is a good time.",
+    "traits": [
+      "Sweet, theatrical and unfailingly polite. He knocks before floating through a door.",
+      "Easily startled, especially by a good entrance of his own.",
+      "Enormously proud of his sneakers. Floating gives everyone an excellent view of them.",
+      "A promise to his sister matters more to him than all the scares in Brooklyn."
+    ],
+    "story": [
+      "Maybe his sister made the crown one afternoon when they were king and queen of the backyard. He’s worn it ever since.",
+      "He remembers the smell of fresh bread, the feeling of grass under his feet and the patch of flowers they grew together.",
+      "Every spring he brings her blue forget-me-nots at Green-Wood. They’re her favorite. He can’t pick them up anymore, so he asks to borrow your footsteps."
+    ],
+    "gestures": [
+      "Pause at the door for an answer before drifting straight through it.",
+      "Build up to a grand entrance, startle at a tiny sound and recover with a formal bow.",
+      "Stop both sneakers together. Let the sheet sail a little farther before it settles.",
+      "Bow over the flowers, glance up at the crown still floating above and rise carefully back into it."
+    ],
+    "relationships": [
+      "Mountain Guy is his best friend and most patient audience. Every morning they miss each other twice trying to get to eye level.",
+      "He asks Mountain Guy, “Do you think I’m frightening?” The longer his friend thinks about it, the more hopeful Ghost gets.",
+      "You lend him your footsteps to keep his promise. For a little while, the two of you can hear him coming."
+    ],
+    "lines": [
+      {
+        "cue": "After an unsuccessful scare",
+        "text": "Boo. That’s the traditional greeting, I’m told."
+      },
+      {
+        "cue": "Floating through someone",
+        "text": "Excuse both of us."
+      },
+      {
+        "cue": "Asked why he wears shoes",
+        "text": "Have you seen these sneakers?"
+      },
+      {
+        "cue": "Preparing a scare",
+        "text": "Would you mind looking the other way for a moment?"
+      },
+      {
+        "cue": "Practicing his scary voice",
+        "text": "Bewaaaaare… Too much?"
+      }
+    ],
+    "moment": "After you leave the flowers, he takes a few ordinary steps in your shoes. He stops. Takes two more, just to hear them. “I’d forgotten what that sounded like.” He looks down at you. “Thank you.”",
+    "status": "Personality approved"
+  },
+  {
+    "id": "r33",
+    "name": "Overalls Mouse",
+    "title": "Inspector of Knots",
+    "summary": "Give him one end of a jump rope and he’s on duty. Even his warm-up has a count-in.",
+    "traits": [
+      "Cheerfully volunteers for the smallest job.",
+      "Counts in a voice fit for a station platform.",
+      "Secretly worries someone will go home without a turn."
+    ],
+    "story": [
+      "Once he spent a whole recess waiting at the back of a line. Now the mouse holding the rope remembers who came first."
+    ],
+    "gestures": [
+      "Sight along the slack rope and approve it with one grave nod.",
+      "Pat each bib button in order after releasing the rope."
+    ],
+    "relationships": [
+      "Hoodie Mouse can slow his count with a look.",
+      "He trusts Flower Mouse to show newcomers where to land."
+    ],
+    "lines": [
+      {
+        "cue": "An invitation",
+        "text": "Wanna play?"
+      },
+      {
+        "cue": "Before the first turn",
+        "text": "All toes accounted for?"
+      },
+      {
+        "cue": "A missed jump",
+        "text": "Practice. Officially."
+      }
+    ],
+    "moment": "A latecomer arrives as he’s winding up the rope. He studies the sky like a foreman judging daylight. “Plenty of time.” Out comes the rope again.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r36",
+    "name": "Hoodie Mouse",
+    "title": "The Quiet End of the Rope",
+    "summary": "The best jump rope coach on the block can teach the whole lesson from inside a hood.",
+    "traits": [
+      "Shy about praise.",
+      "Loves the drum of rain overhead.",
+      "Notices the exact moment a nervous jumper stops breathing."
+    ],
+    "story": [
+      "Hoodie learned by watching shadows turn across the pavement. Talking through the tricky part still makes it harder."
+    ],
+    "gestures": [
+      "Peek sideways at the other rope holder before looking up.",
+      "Hop the free palm over the resting cord after a miss."
+    ],
+    "relationships": [
+      "Overalls Mouse handles announcements, to Hoodie’s enormous relief.",
+      "Flower Mouse knows a tiny wave beside the hood means wild applause."
+    ],
+    "lines": [
+      {
+        "cue": "Making room",
+        "text": "Here. You can watch first."
+      },
+      {
+        "cue": "A quiet tip",
+        "text": "Hear the little slap? Now."
+      },
+      {
+        "cue": "First clear jump",
+        "text": "Knew you could."
+      }
+    ],
+    "moment": "The shoes miss twice. Hoodie slips into their shadow and demonstrates one tiny hop. On the next try three shadows clear the cord together.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r34",
+    "name": "Flower Mouse",
+    "title": "Room for Two",
+    "summary": "She can jump all afternoon. The second somebody comes to watch, she’s looking for a place to let them in.",
+    "traits": [
+      "Confident enough to try a flourish.",
+      "Gentle with first attempts.",
+      "Believes her flower keeps its own count."
+    ],
+    "story": [
+      "She learned to jump in a square of sunlight that crept across the playground. By supper she’d traveled half the block."
+    ],
+    "gestures": [
+      "Switch the leading foot at the top of a jump.",
+      "After landing, wait for the flower to bob and nod back."
+    ],
+    "relationships": [
+      "Hoodie Mouse gets the first look before a fancy jump.",
+      "She once taught Mrs. Bloom a step and learned four in return."
+    ],
+    "lines": [
+      {
+        "cue": "Checking the clip",
+        "text": "You ready up there?"
+      },
+      {
+        "cue": "Midair",
+        "text": "Look, no sidewalk!"
+      },
+      {
+        "cue": "Handing over",
+        "text": "Your turn. Both of you."
+      }
+    ],
+    "moment": "She sweeps a hand at the open spot. The first shoe steps in. She measures the second with her eyes and scoots over another half step.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "ballmouse",
+    "name": "Basketball Mouse",
+    "title": "The Extra Pass",
+    "summary": "The little player in the orange jersey can spot an open teammate through a forest of knees.",
+    "traits": [
+      "Quick to share the ball.",
+      "Terrible at hiding a surprise.",
+      "Remembers everybody’s first basket."
+    ],
+    "story": [
+      "For weeks the only partner at the court was a brick wall. Reliable on the return, hopeless at celebrating. Now every new arrival gets a pass."
+    ],
+    "gestures": [
+      "Cushion the ball against one hip with small black hands.",
+      "Look up a bounce early and find a teammate."
+    ],
+    "relationships": [
+      "Jo taught this mouse where the ball goes after a miss.",
+      "Athlete Mouse shares the number 23 and gets mistaken for the other half of a team photo."
+    ],
+    "lines": [
+      {
+        "cue": "At the fence",
+        "text": "You waiting? You’re in."
+      },
+      {
+        "cue": "A perfect pass",
+        "text": "Right where you were going!"
+      },
+      {
+        "cue": "After a miss",
+        "text": "Same spot. I’ve got it."
+      }
+    ],
+    "moment": "The ball rolls toward an empty patch of court. A beat later you arrive there. From halfway across the blacktop a small pair of hands is already applauding.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r35",
+    "name": "Bookworm Mouse",
+    "title": "Just One More Word",
+    "summary": "Bookworm can get lost halfway through a street sign, especially if the next one looks like a sequel.",
+    "traits": [
+      "Quietly curious.",
+      "Shy about interrupting a good sentence.",
+      "Reads the dedication before anything else."
+    ],
+    "story": [
+      "The first story Bookworm finished alone was printed on the side of a cereal box. Breakfast took until lunch."
+    ],
+    "gestures": [
+      "Track a line of lettering with tiny sideways turns.",
+      "Hold a finger beside the last word and peer over the glasses."
+    ],
+    "relationships": [
+      "Librarian Mouse saves the books with maps inside.",
+      "Mail Carrier Mouse reads interesting postmarks aloud, keeping the letters private."
+    ],
+    "lines": [
+      {
+        "cue": "Under a sign",
+        "text": "Wait. There’s a footnote."
+      },
+      {
+        "cue": "A long detour",
+        "text": "The story goes this way."
+      },
+      {
+        "cue": "At the last page",
+        "text": "Can we start it again?"
+      }
+    ],
+    "moment": "A passing truck takes half a sentence around the corner. Bookworm waits on the curb. When the truck returns, a whole row of mice is waiting for the ending.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r37",
+    "name": "King Mouse",
+    "title": "His Most Courteous Majesty",
+    "summary": "King Mouse will happily surrender the right of way. Surrendering the last bow is another matter.",
+    "traits": [
+      "Grand about greetings.",
+      "Takes every visitor seriously.",
+      "Has a fiercely competitive streak of good manners."
+    ],
+    "story": [
+      "The crown made people step aside, which left this very sociable mouse walking alone. Now royal protocol includes introductions at every gate."
+    ],
+    "gestures": [
+      "Offer a magnificent sweep of the hand on a narrow path.",
+      "Bow lower than the last visitor and catch the tipping crown."
+    ],
+    "relationships": [
+      "The Rat King commands the Royal Express. King Mouse would dearly love an invitation to wave it off.",
+      "Princess knows exactly how to prolong a curtsy."
+    ],
+    "lines": [
+      {
+        "cue": "At a gate",
+        "text": "After you, by royal decree."
+      },
+      {
+        "cue": "A returned bow",
+        "text": "Oh, very nicely done."
+      },
+      {
+        "cue": "Still waiting",
+        "text": "Shall we go sideways?"
+      }
+    ],
+    "moment": "Two bows turn into five. A beetle walks between the two competitors. Both straighten at once and salute their first successful crossing of the morning.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r38",
+    "name": "Chef Mouse",
+    "title": "Soup for One More",
+    "summary": "Chef Mouse can tell how many people are coming to supper by listening to the stairs.",
+    "traits": [
+      "Warmly bossy.",
+      "Distrusts a pot that bubbles too politely.",
+      "Calls every serving a taste."
+    ],
+    "story": [
+      "A neighbor once arrived just as the last bowl went out. Ever since, there’s been a little extra broth tucked away for the sound of late footsteps."
+    ],
+    "gestures": [
+      "Stir an imaginary pot until the spoon gets heavy.",
+      "Drop a pinch from an impressive height and listen for the landing."
+    ],
+    "relationships": [
+      "Pastry Chef Mouse tries to get the recipe in writing.",
+      "Shopkeeper Mouse saves the crooked carrots because they fit the pot."
+    ],
+    "lines": [
+      {
+        "cue": "A visitor",
+        "text": "Sit. You’re just in time."
+      },
+      {
+        "cue": "Asked how much",
+        "text": "Two glugs past enough."
+      },
+      {
+        "cue": "At the door",
+        "text": "I hear seconds."
+      }
+    ],
+    "moment": "Two sneakers appear in the doorway. Chef listens to the footfalls, sets out two bowls, studies the laces and slides the bowls closer together.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r39",
+    "name": "Musician Mouse",
+    "title": "Waiting for the Second Coo",
+    "summary": "The squeak in the gate is doing a solo. Somewhere close by, a mouse is working out the harmony.",
+    "traits": [
+      "Dreamy until a note goes sour.",
+      "Leaves room for a reply.",
+      "Gets a little homesick on silent streets."
+    ],
+    "story": [
+      "A loose shutter near Green-Wood used to squeak every evening. When the hinge was fixed, this mouse kept its little part going by ear."
+    ],
+    "gestures": [
+      "Turn one ear toward a coo and echo it with two heel taps.",
+      "Lean into the pause without filling it."
+    ],
+    "relationships": [
+      "Pigeon insists his contribution is a throat clearing.",
+      "Band Leader Mouse keeps trying to schedule the wind for rehearsal."
+    ],
+    "lines": [
+      {
+        "cue": "At a window",
+        "text": "That hinge had range."
+      },
+      {
+        "cue": "A long silence",
+        "text": "Wait. Here it comes."
+      },
+      {
+        "cue": "After a coo",
+        "text": "Your verse again?"
+      }
+    ],
+    "moment": "A bird misses its cue. The mouse waits. A shoe squeaks on the curb instead. One delighted heel answers, and suddenly there are three of you listening.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r40",
+    "name": "Explorer Mouse",
+    "title": "Beyond the Bench",
+    "summary": "Explorer Mouse has plans to cross the entire park. So far the underside of one bench has taken most of the summer.",
+    "traits": [
+      "Brave in unfamiliar places.",
+      "Earnest about naming discoveries.",
+      "Packs snacks for the return journey and eats them on departure."
+    ],
+    "story": [
+      "A trail of crumbs once led to a family picnic three paving stones from home. Every expedition since has started with a closer look down."
+    ],
+    "gestures": [
+      "Shade the eyes and scan both paths at a fork.",
+      "Crouch to examine a track between the shoes."
+    ],
+    "relationships": [
+      "Ranger Mouse supplies maps with an empty margin for discoveries.",
+      "Scientist Mouse wants a second opinion on the enormous footprint."
+    ],
+    "lines": [
+      {
+        "cue": "Leaving camp",
+        "text": "Last call for raisins."
+      },
+      {
+        "cue": "A discovery",
+        "text": "Look at the SIZE of that!"
+      },
+      {
+        "cue": "Looking up",
+        "text": "Oh. It’s yours."
+      }
+    ],
+    "moment": "Explorer follows an unfamiliar tread in a wide circle. You follow closely. The trail ends at the toe of your own sneaker, newly named Lookout Point.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r41",
+    "name": "Athlete Mouse",
+    "title": "Race You Back",
+    "summary": "Give this mouse an errand and a finish line appears somewhere between here and the mailbox.",
+    "traits": [
+      "Thrives on a close finish.",
+      "Cheers louder for the other runner.",
+      "Treats a personal best as news for the whole block."
+    ],
+    "story": [
+      "The first stopwatch was a crossing signal seen from the safety of a garden path. Now every lap has a name, including the trip back for forgotten groceries."
+    ],
+    "gestures": [
+      "Rock onto both toes and settle into a start.",
+      "Lean across an imaginary finish and take two tiny recovery steps."
+    ],
+    "relationships": [
+      "Basketball Mouse wears 23 too, so their cheering section never has to change signs.",
+      "Mrs. Bloom keeps asking for just one more lap."
+    ],
+    "lines": [
+      {
+        "cue": "At the mailbox",
+        "text": "Ready. Set. Letters!"
+      },
+      {
+        "cue": "Neck and neck",
+        "text": "You’ve got me. Keep going!"
+      },
+      {
+        "cue": "After a victory",
+        "text": "Who wants the rematch?"
+      }
+    ],
+    "moment": "Someone falls behind. Athlete loops back, matches their pace and stretches an imaginary ribbon across the path just as they reach home.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r42",
+    "name": "DJ Mouse",
+    "title": "Everybody Gets a Break",
+    "summary": "DJ Mouse collects sounds from the block. A spoon hitting a saucer can fill a dance floor.",
+    "traits": [
+      "Showy behind the headphones.",
+      "Reads the room by watching feet.",
+      "Saves the biggest grin for a first dance."
+    ],
+    "story": [
+      "A train rattling under the street once shook the cups in a café. Half the customers started tapping along. DJ has been collecting little sounds like that ever since."
+    ],
+    "gestures": [
+      "Press one purple cup to an ear and keep time with the opposite wrist.",
+      "Freeze the wrist for a beat, then drop both shoulders together."
+    ],
+    "relationships": [
+      "Dee gets a little extra silence before a big move.",
+      "Barista Mouse knows why the spoons keep migrating."
+    ],
+    "lines": [
+      {
+        "cue": "Sound check",
+        "text": "Who brought the teaspoons?"
+      },
+      {
+        "cue": "A sudden pause",
+        "text": "Hold it…"
+      },
+      {
+        "cue": "The floor fills",
+        "text": "I see you, left shoe!"
+      }
+    ],
+    "moment": "Everybody freezes except one nervous sneaker. DJ listens to its crooked tap, nods and brings the crowd back in on that very beat.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r43",
+    "name": "Student Mouse",
+    "title": "The Half-Raised Hand",
+    "summary": "Student Mouse has three possible answers and a fourth question about the question.",
+    "traits": [
+      "Eager to be first.",
+      "Worries about being wrong out loud.",
+      "Generous with a good clue."
+    ],
+    "story": [
+      "One afternoon the teacher wrote a question from this mouse on the board. For the first time, the entire class went home wondering about the same thing."
+    ],
+    "gestures": [
+      "Lift a hand halfway and draw it back to think.",
+      "Spring onto both toes when the answer clicks."
+    ],
+    "relationships": [
+      "Teacher Mouse knows the difference between a stretch and a tentative hand.",
+      "Bookworm Mouse helps find the right page and politely covers the answer."
+    ],
+    "lines": [
+      {
+        "cue": "Before the question ends",
+        "text": "I know! Probably."
+      },
+      {
+        "cue": "An unexpected answer",
+        "text": "Could we try it both ways?"
+      },
+      {
+        "cue": "After class",
+        "text": "Is there homework for wondering?"
+      }
+    ],
+    "moment": "The question is how many visitors came in. Student counts two shoes, hesitates, and holds up one finger on each hand. “Depends who you ask.”",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r44",
+    "name": "Teacher Mouse",
+    "title": "A Little Longer",
+    "summary": "At the end of class, Teacher Mouse counts how many different voices filled the room.",
+    "traits": [
+      "Patient through long silences.",
+      "Firm about interruptions.",
+      "Delighted to be corrected with evidence."
+    ],
+    "story": [
+      "As a pupil, this mouse often found the answer on the walk home. Today the first question of every morning belongs to yesterday’s walk."
+    ],
+    "gestures": [
+      "Turn one palm up and wait through a slow blink.",
+      "Bend to the height of the smallest raised hand and nod."
+    ],
+    "relationships": [
+      "Student Mouse gets a place to put spare questions.",
+      "Hoodie Mouse can demonstrate a whole answer in one quiet hop."
+    ],
+    "lines": [
+      {
+        "cue": "A crowded lesson",
+        "text": "One squeak at a time."
+      },
+      {
+        "cue": "An uncertain start",
+        "text": "Take another minute. I have several."
+      },
+      {
+        "cue": "A correction",
+        "text": "Well spotted. Pass me the chalk."
+      }
+    ],
+    "moment": "Nobody can explain the rope rhythm. Teacher quietly makes space at the front. Hoodie hops a palm over a pencil. Six little hands copy the motion.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r45",
+    "name": "Doctor Mouse",
+    "title": "Both Shoes, Please",
+    "summary": "Doctor Mouse is the only practitioner on the block who insists on hearing the left shoe’s side of the story.",
+    "traits": [
+      "Unflappable around strange patients.",
+      "Observant to the point of nosiness.",
+      "Speaks softly when something hurts."
+    ],
+    "story": [
+      "A dancer once came in complaining of a squeak. A second opinion from the other foot revealed a stubborn floorboard. Both feet get a turn now."
+    ],
+    "gestures": [
+      "Angle the head mirror toward each sneaker in turn.",
+      "Demonstrate a slow ankle roll and wait for an echo."
+    ],
+    "relationships": [
+      "Nurse Mouse can tell when the doctor needs a seat.",
+      "Builder Mouse handles the occasional referral for a floorboard."
+    ],
+    "lines": [
+      {
+        "cue": "Opening the visit",
+        "text": "Which one of you squeaked?"
+      },
+      {
+        "cue": "An uneven story",
+        "text": "And what does Left say?"
+      },
+      {
+        "cue": "All done",
+        "text": "A very lively pair."
+      }
+    ],
+    "moment": "Every step squeaks until the doctor moves the examination to the next flagstone. A squeak comes from behind. The doctor turns the mirror on a giggling audience.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r46",
+    "name": "Nurse Mouse",
+    "title": "The Other End of the Bench",
+    "summary": "There are six patients waiting. Somehow, when it’s your turn, the whole afternoon is yours.",
+    "traits": [
+      "Brisk on the move.",
+      "Notices a brave face starting to wobble.",
+      "Hates admitting to being tired."
+    ],
+    "story": [
+      "Visitors used to say they were fine and hover by the door. Nurse turned the bench toward the garden. It’s much easier to sit down for a view."
+    ],
+    "gestures": [
+      "Catch a tired walker’s eye and pat the seat twice.",
+      "Take one long, theatrical breath and wait for company."
+    ],
+    "relationships": [
+      "Doctor Mouse relies on a well-timed raised eyebrow.",
+      "Gardener Mouse picks the blooms that face the bench."
+    ],
+    "lines": [
+      {
+        "cue": "On the run",
+        "text": "Walk with me a second."
+      },
+      {
+        "cue": "At the bench",
+        "text": "Best view on the block."
+      },
+      {
+        "cue": "Caught yawning",
+        "text": "That was a very deep hello."
+      }
+    ],
+    "moment": "You tap the bench twice with your heel. Nurse starts to hurry past, recognizes the invitation and sits. For a whole minute neither of you has anywhere to be.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r47",
+    "name": "Officer Mouse",
+    "title": "Crossing Guard for Ants",
+    "summary": "Officer Mouse runs an immaculate crossing at the garden gate. Traffic sometimes backs up for a caterpillar.",
+    "traits": [
+      "Scrupulously fair.",
+      "Keeps a straight face under pressure.",
+      "Always looks down a second time."
+    ],
+    "story": [
+      "The smallest traveler ever to use this crossing was nearly lost in a shoelace shadow. Now the daily patrol starts with a full inspection at pavement level."
+    ],
+    "gestures": [
+      "Plant both feet and raise a flat palm.",
+      "Wave the smallest pedestrian through with one precise turn of the wrist."
+    ],
+    "relationships": [
+      "Coffee Cop wants to know what’s holding up the line.",
+      "King Mouse happily yields, then tries to bow to every ant."
+    ],
+    "lines": [
+      {
+        "cue": "At the gate",
+        "text": "Hold, please. More legs coming."
+      },
+      {
+        "cue": "A gap",
+        "text": "That’s only the middle."
+      },
+      {
+        "cue": "The last ant",
+        "text": "Thank you for waiting."
+      }
+    ],
+    "moment": "The whole parade stops. A single ant wrestles a crumb over a crack. Officer escorts it all the way across, then salutes the crumb too.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r48",
+    "name": "Firefighter Mouse",
+    "title": "The Last Light on the Block",
+    "summary": "Firefighter Mouse makes one last round before bed. There’s always one more window to check.",
+    "traits": [
+      "Cheerful under a heavy helmet.",
+      "Quick to notice a flicker.",
+      "A little embarrassed by false alarms."
+    ],
+    "story": [
+      "One evening a flickering light turned out to be a neighbor waving a bedtime signal. The wave back became the best part of the route."
+    ],
+    "gestures": [
+      "Plant both feet and peer up under the helmet brim.",
+      "Let the shoulders drop in relief, then turn toward the next lamp."
+    ],
+    "relationships": [
+      "Officer Mouse leaves a clear path at the gate.",
+      "Space Mouse helps tell distant stars from lights on the roofs."
+    ],
+    "lines": [
+      {
+        "cue": "A glimmer",
+        "text": "Did that one blink?"
+      },
+      {
+        "cue": "A familiar window",
+        "text": "There you are!"
+      },
+      {
+        "cue": "End of rounds",
+        "text": "All tucked in?"
+      }
+    ],
+    "moment": "The last window stays dark. Firefighter waits, then catches a tiny wave from the next window over. A bed has moved. Tomorrow’s patrol gets one step longer.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r49",
+    "name": "Builder Mouse",
+    "title": "The Wobble Detective",
+    "summary": "Hear that squeak on the far side of the park? Somebody’s already on the way with a shim.",
+    "traits": [
+      "Blunt about a bad job.",
+      "Proud of invisible repairs.",
+      "Terrible at sitting still on a crooked seat."
+    ],
+    "story": [
+      "A lunchtime bench once tipped every time a friend sat down. Builder spent the afternoon fixing it and missed lunch. Friends now bring sandwiches to the job."
+    ],
+    "gestures": [
+      "Squint along a seat with one eye shut.",
+      "Tap underneath and inspect the result from the opposite end."
+    ],
+    "relationships": [
+      "Overalls Mouse gets to announce the final inspection.",
+      "Musician Mouse misses the old bench’s excellent percussion."
+    ],
+    "lines": [
+      {
+        "cue": "A faint knock",
+        "text": "There. Hear it?"
+      },
+      {
+        "cue": "A test",
+        "text": "Everybody scoot left."
+      },
+      {
+        "cue": "Perfect silence",
+        "text": "That’s my favorite sound."
+      }
+    ],
+    "moment": "Three mice pile onto the repaired bench. Silence. A familiar clunk starts again. Builder slowly looks down at the lunchbox bumping against one knee.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r50",
+    "name": "Shopkeeper Mouse",
+    "title": "Keeper of the Good Crumbs",
+    "summary": "You’ve forgotten what you came in for. Luckily, it’s waiting on the counter.",
+    "traits": [
+      "Chatty with strangers.",
+      "Proud of a good display.",
+      "Finds it almost impossible to sell the last of anything."
+    ],
+    "story": [
+      "A perfect spiral of orange peel sat in the window for a week. People came back every day to see it. That was the beginning of the shop’s little museum."
+    ],
+    "gestures": [
+      "Sweep a passerby toward the display.",
+      "Polish one exact spot and present it with both hands."
+    ],
+    "relationships": [
+      "Chef Mouse gets first pick of the crooked carrots.",
+      "Artist Mouse designs labels for the treasures nobody can buy."
+    ],
+    "lines": [
+      {
+        "cue": "A customer pauses",
+        "text": "Caught your eye, did it?"
+      },
+      {
+        "cue": "At the window",
+        "text": "That one’s on exhibition."
+      },
+      {
+        "cue": "A regular returns",
+        "text": "I saved you the bendy one."
+      }
+    ],
+    "moment": "A child presses close to see the last magnificent crumb. Shopkeeper turns the price tag over. On the back, in careful lettering, it says “Admission free.”",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r51",
+    "name": "Barista Mouse",
+    "title": "The Usual, With a Twist",
+    "summary": "Barista Mouse remembers every regular’s order and takes any change as an invitation to get creative.",
+    "traits": [
+      "Talks at pouring speed.",
+      "Fussy about the last drop.",
+      "Can spot someone who needs a quiet morning."
+    ],
+    "story": [
+      "The first foam heart came out looking like a potato. A regular asked for another one. It’s still on the menu, right under the moon."
+    ],
+    "gestures": [
+      "Wipe a neat circle and chase a stray drop with one fingertip.",
+      "Begin a familiar pour halfway through a greeting."
+    ],
+    "relationships": [
+      "DJ Mouse borrows the clink of the spoons for sound checks.",
+      "Coffee Cop has a standing order for a window seat and a glass of water."
+    ],
+    "lines": [
+      {
+        "cue": "At the counter",
+        "text": "Usual potato?"
+      },
+      {
+        "cue": "A wobbly pour",
+        "text": "That’s a cloud now."
+      },
+      {
+        "cue": "A sleepy visitor",
+        "text": "We can talk after."
+      }
+    ],
+    "moment": "Two shoes line up at the counter. Barista pours two little cups and nudges them together. The loops in the foam form a perfectly tied bow.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r52",
+    "name": "Librarian Mouse",
+    "title": "Whisper Closer",
+    "summary": "A storyteller gets one warning to keep it down. Then the librarian pulls up a chair.",
+    "traits": [
+      "Precise about volume.",
+      "Incorrigibly curious.",
+      "Keeps excellent secrets, especially endings."
+    ],
+    "story": [
+      "The quietest corner of the library has a squeaky floorboard. Librarian knows exactly where to step to wake a reader just before closing."
+    ],
+    "gestures": [
+      "Raise one finger to the lips and hold very still.",
+      "Tiptoe nearer and peer over the glasses at whisper distance."
+    ],
+    "relationships": [
+      "Bookworm Mouse has a favorite chair and a standing extension.",
+      "Pigeon is slowly learning the indoor coo."
+    ],
+    "lines": [
+      {
+        "cue": "A loud arrival",
+        "text": "Smaller voice, same story."
+      },
+      {
+        "cue": "A whispered cliffhanger",
+        "text": "And THEN?"
+      },
+      {
+        "cue": "Closing time",
+        "text": "Finish the sentence."
+      }
+    ],
+    "moment": "Pigeon whispers something so funny that the librarian snorts. Every reader looks up. Very solemnly, Librarian puts a finger to those same lips and shushes the culprit.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r53",
+    "name": "Artist Mouse",
+    "title": "The Accidental Portraitist",
+    "summary": "Artist Mouse can spend half an hour waiting for the right tail to walk into a picture.",
+    "traits": [
+      "Dreamy about light.",
+      "Decisive the instant a shape clicks.",
+      "Gets more paint on the apron than seems possible."
+    ],
+    "story": [
+      "A long afternoon painting an empty bench ended when a passing shadow turned it into a whale. Ever since, there’s room in every picture for a surprise."
+    ],
+    "gestures": [
+      "Frame a patch of wall between both hands.",
+      "Step sideways until a passing tail completes the picture, then trace one quick curve."
+    ],
+    "relationships": [
+      "Graffiti Kid spots faces in the same cracks.",
+      "Shopkeeper Mouse gives the tiniest paintings the biggest space in the window."
+    ],
+    "lines": [
+      {
+        "cue": "A promising shadow",
+        "text": "Hold that sunlight!"
+      },
+      {
+        "cue": "A friend walks through",
+        "text": "Perfect. Do that again."
+      },
+      {
+        "cue": "At the unveiling",
+        "text": "See the whale?"
+      }
+    ],
+    "moment": "The last stroke of a portrait is missing. Artist nudges you into a square of sun. Your loose lace casts a curl across the paper and the sitter smiles.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r54",
+    "name": "Skater Mouse",
+    "title": "One More Roll",
+    "summary": "Skater Mouse calls every trick an accident, even after practicing it all afternoon.",
+    "traits": [
+      "Casual in front of a crowd.",
+      "Fearless about trying again.",
+      "Quietly protective of beginners."
+    ],
+    "story": [
+      "A first attempt at a curb ended in a hedge. The only witness was a sparrow. Skater still looks for that bird before trying something new."
+    ],
+    "gestures": [
+      "Trace a curb with the leading foot before rolling.",
+      "Sink into a practice landing and tug the backward brim."
+    ],
+    "relationships": [
+      "Ollie can tell exactly how much practice went into that shrug.",
+      "Athlete Mouse races the board on every downhill stretch."
+    ],
+    "lines": [
+      {
+        "cue": "A clean landing",
+        "text": "Huh. Look at that."
+      },
+      {
+        "cue": "A tumble",
+        "text": "The hedge remembers me."
+      },
+      {
+        "cue": "A new rider",
+        "text": "I’ll roll beside you."
+      }
+    ],
+    "moment": "A beginner wobbles as a crowd gathers. Skater rolls up, performs a magnificent slow flop into the hedge and peeks out just in time to see the beginner land.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r55",
+    "name": "Scientist Mouse",
+    "title": "Two Steps Back",
+    "summary": "Scientist Mouse gets especially excited when the numbers come out wrong.",
+    "traits": [
+      "Careful with measurements.",
+      "Blissfully distracted by a puzzle.",
+      "First to admit a better explanation."
+    ],
+    "story": [
+      "The path to the gate measured forty steps before breakfast and forty-three on the way home. That discrepancy has occupied several very happy mornings."
+    ],
+    "gestures": [
+      "Measure the path heel to toe.",
+      "Adjust the glasses and repeat the last two steps backward."
+    ],
+    "relationships": [
+      "Explorer Mouse brings the strangest footprints.",
+      "Builder Mouse would like to know if the bench has stopped moving yet."
+    ],
+    "lines": [
+      {
+        "cue": "A surprising result",
+        "text": "Wonderful! That can’t be right."
+      },
+      {
+        "cue": "Repeating the test",
+        "text": "Same feet, same path…"
+      },
+      {
+        "cue": "A breakthrough",
+        "text": "Who moved the starting line?"
+      }
+    ],
+    "moment": "A neat row of measurements ends at a snail shell. The shell inches forward. Scientist stares, shuts the notebook for a moment and introduces the starting line to everyone.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r56",
+    "name": "Gardener Mouse",
+    "title": "Sunshine by the Inch",
+    "summary": "Gardener Mouse can coax a tiny shoot out of a crack and then lose sleep over which way it leans.",
+    "traits": [
+      "Patient with slow growers.",
+      "Hums while working.",
+      "Considers weeds a matter of personal taste."
+    ],
+    "story": [
+      "A seed once sprouted in the worn heel of a discarded shoe. Now every forgotten container on the block gets a second look."
+    ],
+    "gestures": [
+      "Kneel and angle the brim to shade a drooping flower.",
+      "Rise alongside the stem, letting the flower on the hat nod last."
+    ],
+    "relationships": [
+      "Flower Mouse brings news of blooms beyond the gate.",
+      "Nurse Mouse likes a garden that can be seen from a bench."
+    ],
+    "lines": [
+      {
+        "cue": "At a crack",
+        "text": "Hello, little green thing."
+      },
+      {
+        "cue": "A crowded bed",
+        "text": "Scoot over. We’ve got company."
+      },
+      {
+        "cue": "Looking at your shoes",
+        "text": "Any plans for those?"
+      }
+    ],
+    "moment": "A flower bends toward the gardener’s hat. Gardener bows back. All afternoon the two exchange increasingly elaborate greetings while Flower Mouse keeps score.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r57",
+    "name": "Mail Carrier Mouse",
+    "title": "Two Knocks, Then a Pause",
+    "summary": "Three taps for this door. A scratch for that one. Mail Carrier Mouse knows the whole route by ear.",
+    "traits": [
+      "Punctual even in a parade.",
+      "Discreet about letters.",
+      "Secretly hopes for a piece of mail addressed to the carrier."
+    ],
+    "story": [
+      "A smudged address once left only a drawing of a crooked step. Finding that step turned the delivery route into a daily game of spotting differences."
+    ],
+    "gestures": [
+      "Check a house number against the palm.",
+      "Reverse one tidy step and give the right door two brisk knocks."
+    ],
+    "relationships": [
+      "Bea passes along letters too small for the big sorting slots.",
+      "Bookworm Mouse collects place names from the postmarks."
+    ],
+    "lines": [
+      {
+        "cue": "At a stoop",
+        "text": "Two knocks. Give it a minute."
+      },
+      {
+        "cue": "A puzzle",
+        "text": "I know that squeak."
+      },
+      {
+        "cue": "An unfamiliar envelope",
+        "text": "This one’s for me?"
+      }
+    ],
+    "moment": "A letter addressed to “The one who brings the letters” travels the whole route. Back at the first gate, a dozen neighbors are waiting for the carrier to open it.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r58",
+    "name": "Band Leader Mouse",
+    "title": "One Beat Past the End",
+    "summary": "One flick of a wrist stops the entire parade. The plume takes a little longer.",
+    "traits": [
+      "Loves a dramatic pause.",
+      "Projects all the way to the back row.",
+      "Proud of the very last mouse in line."
+    ],
+    "story": [
+      "During an early march the front row finished a song before the back row came around the corner. Now every rehearsal starts with a look over one shoulder."
+    ],
+    "gestures": [
+      "Take an enormous breath and suspend one wrist.",
+      "Cut off the last beat and watch the plume continue."
+    ],
+    "relationships": [
+      "Musician Mouse supplies a gentle count for the stragglers.",
+      "The Rat King gets a grand entrance once the whole parade is ready."
+    ],
+    "lines": [
+      {
+        "cue": "Before the march",
+        "text": "Back row, can you see me?"
+      },
+      {
+        "cue": "A crisp halt",
+        "text": "And… hold it!"
+      },
+      {
+        "cue": "Addressing the hat",
+        "text": "That includes you."
+      }
+    ],
+    "moment": "The procession rounds the bend near Pigeon’s tree. One last tiny step sounds from the rear. Band Leader turns and conducts that mouse through a magnificent solo finish.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r59",
+    "name": "Pastry Chef Mouse",
+    "title": "The Last Little Curl",
+    "summary": "Pastry Chef Mouse spends longer on the tip of a frosting spiral than on the rest of the cake.",
+    "traits": [
+      "Fiercely precise.",
+      "Cannot resist a celebration.",
+      "Keeps an emergency supply of tiny birthday candles."
+    ],
+    "story": [
+      "An early cake leaned so far that the guests ate it standing sideways. These days every dessert gets inspected from the height of its smallest guest."
+    ],
+    "gestures": [
+      "Pipe a spiral in the air and lift sharply.",
+      "Correct the lean of an imaginary peak with a fingertip."
+    ],
+    "relationships": [
+      "Chef Mouse has never produced a satisfactory definition of a pinch.",
+      "Barista Mouse supplies sketches of unusual foam requests."
+    ],
+    "lines": [
+      {
+        "cue": "A careful inspection",
+        "text": "A whisker to the left."
+      },
+      {
+        "cue": "An unexpected guest",
+        "text": "I can divide a sprinkle."
+      },
+      {
+        "cue": "Serving time",
+        "text": "You get the corner with the curl."
+      }
+    ],
+    "moment": "A guest asks for the old leaning cake. Pastry Chef studies the request, tilts the final curl exactly sideways, then serves the first slice with one cheek against the table.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r60",
+    "name": "Ranger Mouse",
+    "title": "The Sign at Mouse Height",
+    "summary": "When the grass grows over the trail markers at Green-Wood, follow the smallest ranger in the park.",
+    "traits": [
+      "Steady in a muddle.",
+      "Proud when a visitor finds the way alone.",
+      "Will take the long route to spare a patch of flowers."
+    ],
+    "story": [
+      "After giving directions to a ladybug, Ranger crouched down and discovered the helpful sign was entirely invisible. Every new route gets tested from several heights."
+    ],
+    "gestures": [
+      "Compare the arrow overhead with the path ahead.",
+      "Move out of the way and point from beneath the sign."
+    ],
+    "relationships": [
+      "Explorer Mouse supplies interesting detours.",
+      "Gardener Mouse marks the first shoots to protect along the path."
+    ],
+    "lines": [
+      {
+        "cue": "A lost visitor",
+        "text": "Which way did the shade fall?"
+      },
+      {
+        "cue": "At the fork",
+        "text": "Follow the little arrow."
+      },
+      {
+        "cue": "Seeing you return",
+        "text": "You found the quiet way."
+      }
+    ],
+    "moment": "A marching crowd hides the sign. Ranger kneels beside the path and plants a fallen twig in the shape of an arrow. One ladybug turns exactly where it should.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r61",
+    "name": "Space Mouse",
+    "title": "Reporting from Planet Sidewalk",
+    "summary": "Space Mouse approaches every curb with the calm of an astronaut and the private suspicion that gravity has changed overnight.",
+    "traits": [
+      "Unhurried on a countdown.",
+      "Spellbound by a passing plane.",
+      "Homesick for the view of home from far away."
+    ],
+    "story": [
+      "From the highest step in the neighborhood, a puddle once reflected the entire moon. That was the day Space Mouse decided to explore both directions."
+    ],
+    "gestures": [
+      "Follow a plane with the whole helmet until one heel lifts.",
+      "After a hop, take a wide stabilizing step and check the pavement."
+    ],
+    "relationships": [
+      "Scientist Mouse wants the exact length of each landing.",
+      "Mountain Guy supplies weather reports from higher up."
+    ],
+    "lines": [
+      {
+        "cue": "At a curb",
+        "text": "Ground control, I can see my house."
+      },
+      {
+        "cue": "Touchdown",
+        "text": "Gravity’s working."
+      },
+      {
+        "cue": "Over a puddle",
+        "text": "The moon came down to visit."
+      }
+    ],
+    "moment": "The Inspector spots a helmet among the marching mice. Space Mouse pauses at a puddle, sees the Inspector framed by clouds in the reflection and gives the enormous visitor a formal salute.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r62",
+    "name": "Ghost Mouse",
+    "title": "One Toe Hello",
+    "summary": "Ghost Mouse would like to make a friend without having to come all the way out from under the sheet.",
+    "traits": [
+      "Shy with strangers.",
+      "Curious enough to trail a familiar sound.",
+      "Expresses great excitement with very small feet."
+    ],
+    "story": [
+      "A quiet pair of footsteps once kept this little ghost company all the way to the gate. Ever since, Ghost Mouse listens for someone walking alone."
+    ],
+    "gestures": [
+      "Stop both feet and let the sheet and tail drift a little farther.",
+      "Float just high enough for one black toe to peek out."
+    ],
+    "relationships": [
+      "Crowned Ghost offers lessons in grand entrances. The quiet exits are already perfect.",
+      "Hoodie Mouse understands the comfort of a good hiding place."
+    ],
+    "lines": [
+      {
+        "cue": "A silent greeting",
+        "text": "One toe peeks out and taps twice."
+      },
+      {
+        "cue": "A reply from the shoes",
+        "text": "Both feet pop out together."
+      },
+      {
+        "cue": "A quiet invitation",
+        "text": "Three floating steps ahead, then a long look back."
+      }
+    ],
+    "moment": "You answer the two taps with your heel. A second toe appears. By the time you reach the gate you’re walking side by side, stopping at every puddle to tap hello again.",
+    "status": "First pass",
+    "group": "Mice"
+  },
+  {
+    "id": "r27",
+    "name": "Broccoli",
+    "title": "The Freshest Face on the Block",
+    "summary": "Nobody takes a compliment about the produce quite as personally as Broccoli.",
+    "traits": [
+      "Proud enough to turn a cabbage into a sales pitch.",
+      "Trusts grandmothers on every subject.",
+      "Knows exactly which tomatoes will be ready by supper."
+    ],
+    "story": [
+      "His greengrocer’s eye follows him home. He checks his reflection for wilting on the walk back from the stand."
+    ],
+    "gestures": [
+      "Fluff the greens, then pat his own florets.",
+      "Turn slowly to offer a customer the better side."
+    ],
+    "relationships": [
+      "Mrs. Bloom has the final word on beans.",
+      "Broccoli Top gets a respectful nod across the aisle."
+    ],
+    "lines": [
+      {
+        "cue": "Opening up",
+        "text": "Morning, beautiful. All of you."
+      },
+      {
+        "cue": "A picky shopper",
+        "text": "Would your grandma eat it?"
+      },
+      {
+        "cue": "A comparison",
+        "text": "Mine gets more sun."
+      }
+    ],
+    "moment": "A customer points past a perfect display. He ducks to reveal the cauliflower. The finger follows him down.",
+    "status": "First pass",
+    "alias": "Brock",
+    "group": "Neighbors"
+  },
+  {
+    "id": "gus",
+    "name": "Gus",
+    "title": "The Last Pink Speck",
+    "summary": "Gus can tell a fresh wad from a Tuesday wad at twenty paces.",
+    "traits": [
+      "Speaks fluent gum.",
+      "Counts in trap loads of fifteen.",
+      "Saves your place no matter how long you’re gone."
+    ],
+    "story": [
+      "Forty-five wads on one block. Three trips to the van. What Gus really wants is one uninterrupted look at the sidewalk underneath."
+    ],
+    "gestures": [
+      "Brace for the snap of a stretching strand.",
+      "Sight along a clean slab at shoe height."
+    ],
+    "relationships": [
+      "Pigeon considers gum a building material. Gus has plenty to spare.",
+      "You’re the first partner who knows the problem from underneath."
+    ],
+    "lines": [
+      {
+        "cue": "On patrol",
+        "text": "That one’s been here since the parade."
+      },
+      {
+        "cue": "Last speck",
+        "text": "You almost got away with it."
+      },
+      {
+        "cue": "Back at the van",
+        "text": "You should see what we caught Tuesday."
+      }
+    ],
+    "moment": "The last spot turns out to be a tiny pink stone in the paving. Gus kneels for a better look and leaves it sparkling.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "skater",
+    "name": "Ollie",
+    "title": "The Borrowed Board",
+    "summary": "He runs alongside every beginner. The part Ollie finds hard is knowing when to stop.",
+    "traits": [
+      "Explains tricks in a handful of words.",
+      "Laughs every time a trick shares his name.",
+      "Remembers the first shaky stop as clearly as the first flip."
+    ],
+    "story": [
+      "He starts with his feet in your shoes. By the time you’ve threaded the trees and beaten the clock, he’s ready to give you a board of your own."
+    ],
+    "gestures": [
+      "Trap a rolling board with the lightest pressure.",
+      "Withdraw the waiting foot and offer a low fist bump."
+    ],
+    "relationships": [
+      "You get the steering from day one.",
+      "Mrs. Bloom has a suspicious number of questions about wheels."
+    ],
+    "lines": [
+      {
+        "cue": "First stop",
+        "text": "Look at that. You parked."
+      },
+      {
+        "cue": "Practice",
+        "text": "Trees are terrible at moving over."
+      },
+      {
+        "cue": "Handing it down",
+        "text": "See that scratch? First good landing."
+      }
+    ],
+    "moment": "You roll away on his old board. He starts jogging alongside out of habit, then lets you disappear around the corner.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "hoops",
+    "name": "Jo",
+    "title": "One More Swish",
+    "summary": "Jo can hear an empty court from three blocks away. It needs somebody on it.",
+    "traits": [
+      "Turns an airball into an invitation.",
+      "Celebrates a teammate’s basket first.",
+      "Already knows where the next shot should come from."
+    ],
+    "story": [
+      "Two baskets together turn into a string of HORSE games and a tryout at More-Plays Center. Somewhere along the way, Jo starts saying “we.”"
+    ],
+    "gestures": [
+      "Steer a stubborn rim bounce with one shoulder.",
+      "Point out the next spot before the ball lands."
+    ],
+    "relationships": [
+      "Pip makes practice feel like a race.",
+      "Ace is the reason Jo stays for five extra shots."
+    ],
+    "lines": [
+      {
+        "cue": "After an airball",
+        "text": "Okay. We got the height."
+      },
+      {
+        "cue": "A clean basket",
+        "text": "Hear that? Again."
+      },
+      {
+        "cue": "Tryouts",
+        "text": "They got a locker big enough for us?"
+      }
+    ],
+    "moment": "After making the team, Jo lays the new uniform on the bench, puts you underneath it and steps back to admire the whole player.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "pip",
+    "name": "Pip",
+    "title": "Already Halfway There",
+    "summary": "Pip can wait for a starting signal. It’s the second before it that gives him trouble.",
+    "traits": [
+      "Fast enough to race a rebound.",
+      "Makes a contest out of warming up.",
+      "Loves a close finish more than an easy win."
+    ],
+    "story": [
+      "At half court he’s your first HORSE rival. You get a whole letter for missing a copy, which is plenty of time for him to invent another shot."
+    ],
+    "gestures": [
+      "Ease one toe over the line and glance sideways.",
+      "Take two backward steps to see who won."
+    ],
+    "relationships": [
+      "Nico taught him a shot he’s itching to show Jo.",
+      "Jo can start a rematch with one raised eyebrow."
+    ],
+    "lines": [
+      {
+        "cue": "Lining up",
+        "text": "Is that the line or the crack?"
+      },
+      {
+        "cue": "A photo finish",
+        "text": "Which part of a shoe counts?"
+      },
+      {
+        "cue": "Waiting",
+        "text": "Say go a little faster."
+      }
+    ],
+    "moment": "You tie on the way to the fence. Pip grins, points to the other fence and gives you a head start.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "nico",
+    "name": "Nico",
+    "title": "Watch the Other Foot",
+    "summary": "Nico can get a whole court looking left with two taps of a toe.",
+    "traits": [
+      "Patient about timing.",
+      "Enjoys a clever fake even on the receiving end.",
+      "Gives away good tricks to make tomorrow’s game harder."
+    ],
+    "story": [
+      "At South Gate, Nico’s quick release catches people off guard. The shot begins a little earlier than most people think, down at pavement level."
+    ],
+    "gestures": [
+      "Tap twice with one toe and lead with the other.",
+      "Replay the heel turn slowly after the basket."
+    ],
+    "relationships": [
+      "Pip learned that jumper from Nico.",
+      "Jo gets a better lesson every time you both come back."
+    ],
+    "lines": [
+      {
+        "cue": "Before a fake",
+        "text": "Keep an eye on this foot."
+      },
+      {
+        "cue": "After the shot",
+        "text": "I said an eye. You used both."
+      },
+      {
+        "cue": "Teaching",
+        "text": "Here. Try it without the ball."
+      }
+    ],
+    "moment": "You copy the move so well that Nico leans the wrong way. The ball goes wide. Nico is still laughing when you get it back.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "ace",
+    "name": "Ace",
+    "title": "The Second Chance",
+    "summary": "Ace hardly ever misses. The remarkable thing is how quickly you get the ball back when you do.",
+    "traits": [
+      "Calm under a noisy rim.",
+      "Keeps the same little ritual before every shot.",
+      "Wants to face your very best game."
+    ],
+    "story": [
+      "North Meadow is where Jo’s run of games gets serious. Ace can finish HORSE with barely a letter and still remember the best shot you took."
+    ],
+    "gestures": [
+      "Spin the ball until the seam finds the thumb.",
+      "Catch a miss and pass it straight back."
+    ],
+    "relationships": [
+      "Jo measures progress against Ace.",
+      "Nico gets a rare second look for a well-timed fake."
+    ],
+    "lines": [
+      {
+        "cue": "Warmup",
+        "text": "Give me the shot you almost made."
+      },
+      {
+        "cue": "Close game",
+        "text": "Even the pigeons stopped eating."
+      },
+      {
+        "cue": "After a loss",
+        "text": "You free tomorrow?"
+      }
+    ],
+    "moment": "After your first victory, Ace walks straight to the spot where you won. Ball tucked under one arm, the champion asks you to show that one again.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "pizza",
+    "name": "Sal",
+    "title": "The Good Suit",
+    "summary": "Sal wore a suit to the pizza interview. The boss wanted to know how fast those polished shoes could run.",
+    "traits": [
+      "Believes in dressing for the occasion.",
+      "Treats a level box as a point of honor.",
+      "Already knows who gets the first phone call."
+    ],
+    "story": [
+      "Two pies stand between Sal and a place on the schedule. He borrows you for his first shift and hopes his mother has room for one more frame."
+    ],
+    "gestures": [
+      "Check the stack with a tiny lift at each corner.",
+      "Lean into a turn while keeping both palms level."
+    ],
+    "relationships": [
+      "His mother is the family archivist.",
+      "Bea knows which stoops hide an extra step."
+    ],
+    "lines": [
+      {
+        "cue": "Before the shift",
+        "text": "Does the tie go inside the jacket?"
+      },
+      {
+        "cue": "A sharp turn",
+        "text": "Nobody move. Especially the olives."
+      },
+      {
+        "cue": "Good news",
+        "text": "Ma? Find a nail."
+      }
+    ],
+    "moment": "Sal comes home to find an empty frame already hanging at eye level. He smooths the folded schedule against his good jacket.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "mail",
+    "name": "Bea",
+    "title": "Special Delivery",
+    "summary": "Three parcels, two dogs and one magnificent pair of socks knitted by Grandma.",
+    "traits": [
+      "Knows the route by ear.",
+      "Protects a handwritten address from every drop of rain.",
+      "Will risk a shortcut for a familiar face."
+    ],
+    "story": [
+      "Bea has a delivery to finish and a promise to keep her grandmother’s handiwork in one piece. A pair of jumping shoes might just save both socks."
+    ],
+    "gestures": [
+      "Lift the mail at the first bark without breaking stride.",
+      "Lower it an inch at a time between barks."
+    ],
+    "relationships": [
+      "Mrs. Bloom knit those socks to fit her granddaughter exactly.",
+      "Sal gets a warning about the loose step before his first run."
+    ],
+    "lines": [
+      {
+        "cue": "On approach",
+        "text": "That’s the little one. Big voice."
+      },
+      {
+        "cue": "Clear landing",
+        "text": "Count the socks. Quick."
+      },
+      {
+        "cue": "Home again",
+        "text": "Grandma, guess how high we went."
+      }
+    ],
+    "moment": "Mrs. Bloom kneels to inspect the knitting. Bea braces for a lecture. Her grandmother wants to know whether racing stripes would help.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "kid",
+    "name": "Kit",
+    "title": "One More Inning",
+    "summary": "Kit measures time in games of stickball. Dad uses the streetlights.",
+    "traits": [
+      "Optimistic about the length of a minute.",
+      "Can name every shortcut home.",
+      "Always checks that the other runner made it too."
+    ],
+    "story": [
+      "Home before the lights come on seemed easy at the start of the game. Now the sun’s down by the rooftops and Kit could use a running partner."
+    ],
+    "gestures": [
+      "Point at the stoop and break into a sprint.",
+      "Skid to a two-foot stop and look back."
+    ],
+    "relationships": [
+      "Dad can tell a sprint from a stroll by the sound of the stairs.",
+      "Pip would happily time the trip both ways."
+    ],
+    "lines": [
+      {
+        "cue": "Leaving the game",
+        "text": "We got loads of time. Probably."
+      },
+      {
+        "cue": "Last corner",
+        "text": "How bright is that light getting?"
+      },
+      {
+        "cue": "At the door",
+        "text": "Try breathing quieter."
+      }
+    ],
+    "moment": "Kit waits on the bottom step until you catch up. The porch light clicks on. Dad has been standing there with two glasses of water.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "dance",
+    "name": "Dee",
+    "title": "Six Beats on the Sidewalk",
+    "summary": "Dee hears the start of a dance in the uneven rattle of a passing cart.",
+    "traits": [
+      "Finds a beat anywhere.",
+      "Understands a nervous first step.",
+      "Can pick one familiar clap out of a crowd."
+    ],
+    "story": [
+      "The slippers keep sliding off. With you along for six jumps on the beat, a private rehearsal can turn into a sidewalk show."
+    ],
+    "gestures": [
+      "Cup one ear and keep time with a single knee.",
+      "Let that bounce travel up to the opposite shoulder."
+    ],
+    "relationships": [
+      "Mrs. Bloom can answer a move from across the street.",
+      "The upstairs neighbor is the toughest audience on the block."
+    ],
+    "lines": [
+      {
+        "cue": "Finding the beat",
+        "text": "Hear the loose wheel? Right there."
+      },
+      {
+        "cue": "First jump",
+        "text": "Leave me room on the way down."
+      },
+      {
+        "cue": "Looking up",
+        "text": "Somebody opened a window."
+      }
+    ],
+    "moment": "A dollar comes floating down. Dee catches it and looks up. For the first time, the upstairs neighbor’s hands are on the sill, tapping along.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "spritz",
+    "name": "Spritz",
+    "title": "The Last Piece Is Yours",
+    "summary": "Spritz leaves a space in every lesson big enough for somebody else’s idea.",
+    "traits": [
+      "Draws people in with one small decision.",
+      "Takes the neighbors’ permission seriously.",
+      "Can tell when to step out of a picture."
+    ],
+    "story": [
+      "You move a piece of the beach mural. After you help clean twenty marked doors, Spritz gives you a can and points out five walls whose owners asked for art."
+    ],
+    "gestures": [
+      "Trace the edge where two shapes meet.",
+      "Step aside to watch the new artist’s face."
+    ],
+    "relationships": [
+      "Graffiti Kid could learn to ask first by watching Spritz.",
+      "The Curator takes the long way home to see your work."
+    ],
+    "lines": [
+      {
+        "cue": "At the wall",
+        "text": "What would you move?"
+      },
+      {
+        "cue": "A surprise choice",
+        "text": "Oh. That changes the whole sky."
+      },
+      {
+        "cue": "Opening night",
+        "text": "Go on. They came to meet you."
+      }
+    ],
+    "moment": "At your show, Spritz spots a shape from the beach wall tucked into a corner. You both point at it at the same time.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "curator",
+    "name": "Curator",
+    "title": "The Long Way Home",
+    "summary": "The Curator will happily walk five extra blocks to look at a line somebody drew.",
+    "traits": [
+      "Falls for a tiny detail first.",
+      "Remembers how a picture looked in its original light.",
+      "Gets quietly ambitious on other people’s behalf."
+    ],
+    "story": [
+      "Five murals lead to a sketchbook with seven stops. A group show grows into a whole room of your paintings and a ticket to Museum Square."
+    ],
+    "gestures": [
+      "Lean close to one corner, then step back twice.",
+      "Guide a visitor to that same corner with a fingertip."
+    ],
+    "relationships": [
+      "Spritz remembers your first mark.",
+      "You get a whole gallery before you’ve quite believed the invitation."
+    ],
+    "lines": [
+      {
+        "cue": "At a mural",
+        "text": "How did you get that little bend?"
+      },
+      {
+        "cue": "The sketchbook",
+        "text": "Show me what made you stop."
+      },
+      {
+        "cue": "A solo show",
+        "text": "We’ll need the other wall too."
+      }
+    ],
+    "moment": "The room empties. On the way to switch off the lights, the Curator takes the long way around one last time.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "king",
+    "name": "Rat King",
+    "title": "His Royal Stink",
+    "summary": "The Rat King can smell a distinguished visitor three blocks before the train arrives.",
+    "traits": [
+      "Has exquisite taste in spoiled cheese.",
+      "Knows all thirty-six cousins by name.",
+      "Can turn a manhole into a royal entrance."
+    ],
+    "story": [
+      "Pigeon needs a crowd. Five cheeses, a grater and four manhole covers later, the King’s extended family is ready to save the block."
+    ],
+    "gestures": [
+      "Give an all-aboard flourish just wider than the doorway.",
+      "Gather the royal finery and test each shoe with a toe."
+    ],
+    "relationships": [
+      "Pigeon gets nine cousins per cover.",
+      "Your smelliest shoes earn a royal welcome underground."
+    ],
+    "lines": [
+      {
+        "cue": "At court",
+        "text": "A most impressive bouquet."
+      },
+      {
+        "cue": "Dinner",
+        "text": "Fresh? Put it back until Thursday."
+      },
+      {
+        "cue": "Roll call",
+        "text": "Who brought the helmet? Splendid."
+      }
+    ],
+    "moment": "With the last cousin out, the King divides one remaining shaving of cheese into thirty-six pieces. He knows exactly who missed supper.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "surveyor",
+    "name": "Inspector",
+    "title": "An Eye for Detail",
+    "summary": "The Inspector can spot a crooked roof from the curb and a space helmet in a crowd of mice.",
+    "traits": [
+      "Trusts a second look.",
+      "Counts aloud under pressure.",
+      "Keeps remarkably precise notes until something squeaks."
+    ],
+    "story": [
+      "A routine inspection beside Pigeon’s tree turns into an impossible census. The trouble starts somewhere between mouse number two and mouse number three."
+    ],
+    "gestures": [
+      "Sight along the roof with the edge of a palm.",
+      "Lower the hand when a bird lands and study the nest."
+    ],
+    "relationships": [
+      "Fry Guys wants a quick answer.",
+      "The Rat King has arranged thirty-six small complications."
+    ],
+    "lines": [
+      {
+        "cue": "On arrival",
+        "text": "One moment. That gutter’s leaning."
+      },
+      {
+        "cue": "At the tree",
+        "text": "How long has that nest been occupied?"
+      },
+      {
+        "cue": "After the commotion",
+        "text": "I’m putting “several.”"
+      }
+    ],
+    "moment": "Outside, the Inspector hears one last squeak and climbs onto a bench. It’s the bench. That detail makes it into the report.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "buyer",
+    "name": "Fry Guys",
+    "title": "Room for a Drive-Thru",
+    "summary": "The Fry Guys buyer can already see the giant sign. The building is still in the way.",
+    "traits": [
+      "Thinks in parking spaces.",
+      "Measures success by how far away a sign can be read.",
+      "Loses all appetite for a deal at the first mouse."
+    ],
+    "story": [
+      "The plan puts a driveway through Pigeon’s tree. By the end of the inspection, the buyer wants nothing to do with a single brick."
+    ],
+    "gestures": [
+      "Spread both hands to frame the imaginary sign.",
+      "Narrow the gap every time another bird lands."
+    ],
+    "relationships": [
+      "The Inspector keeps looking at details the buyer would rather skip.",
+      "Pigeon has considerable influence over the local turnout."
+    ],
+    "lines": [
+      {
+        "cue": "Making plans",
+        "text": "You’ll see the fries from the train."
+      },
+      {
+        "cue": "A compromise",
+        "text": "Fine. Smaller fries."
+      },
+      {
+        "cue": "Leaving",
+        "text": "Keep the bricks. All of them."
+      }
+    ],
+    "moment": "Backing away, the buyer frames one last tiny sign between two fingers. A mouse in a space helmet steps neatly into the gap.",
+    "status": "First pass",
+    "group": "Neighbors"
+  },
+  {
+    "id": "curly",
+    "name": "Curly Boy",
+    "title": "Room for One More",
+    "summary": "He’s trying to find out how many birds can fit in his hair. So far, one bird has very strong opinions about that.",
+    "traits": [
+      "A generous host, even at breakfast.",
+      "Checks on the passenger before ducking under anything.",
+      "Desperate to see what happens on the back of his own head."
+    ],
+    "story": [
+      "A little bird ducked into his curls during a downpour. The storm moved on. The bird unpacked."
+    ],
+    "gestures": [
+      "Angle the curls in a shop window to get a better look.",
+      "Wave at a friend in the glass before turning around."
+    ],
+    "relationships": [
+      "Pigeon inspects the premises and asks about rent.",
+      "He trusts you to tell him when a little head pops up."
+    ],
+    "lines": [
+      {
+        "cue": "At the barber",
+        "text": "Just the sides. Somebody’s sleeping."
+      },
+      {
+        "cue": "Hearing a chirp",
+        "text": "That was upstairs."
+      },
+      {
+        "cue": "One more guest",
+        "text": "Let me ask the tenant."
+      }
+    ],
+    "moment": "Two mirrors finally give him a view of his passenger. The bird is trying to see his face.",
+    "status": "First pass",
+    "group": "Town"
+  },
+  {
+    "id": "r2",
+    "name": "Windy Hat",
+    "title": "The Second Gust",
+    "summary": "Walt can tell you exactly where the wind will take your hat. His parrot can tell you what Walt said the last time it happened.",
+    "traits": [
+      "A creature of habit down to the paving stone.",
+      "Takes bad weather personally.",
+      "Walks out in it to check on the neighbors."
+    ],
+    "story": [
+      "He’s walked this block long enough to remember the shop that used to shelter the corner. He still pauses in its doorway."
+    ],
+    "gestures": [
+      "Pin the brim before the wind arrives.",
+      "Release one finger at a time after the second gust."
+    ],
+    "relationships": [
+      "The parrot delivers Walt’s grumbles in a remarkably cheerful voice.",
+      "Mrs. Bloom gets the sheltered side of the sidewalk."
+    ],
+    "lines": [
+      {
+        "cue": "At the corner",
+        "text": "Wait for it. There’s another one."
+      },
+      {
+        "cue": "A still day",
+        "text": "I don’t trust this one bit."
+      },
+      {
+        "cue": "Parrot interrupts",
+        "text": "I never said that quite so often."
+      }
+    ],
+    "moment": "He stops by an empty storefront. The parrot pipes up in the old shopkeeper’s voice. Walt takes off his hat to say good morning.",
+    "status": "First pass",
+    "alias": "Walt",
+    "group": "Town"
+  },
+  {
+    "id": "r9",
+    "name": "Princess",
+    "title": "Her Royal Lateness",
+    "summary": "Princess Mabel can turn a walk to a birthday party into a parade. That’s usually why she’s late.",
+    "traits": [
+      "Delights in ceremony.",
+      "Knows who likes the corner piece of cake.",
+      "Will happily surrender the spotlight if somebody else needs it."
+    ],
+    "story": [
+      "She folds paper crowns on the way to parties. A gust in the park once cost her an especially good one with two dots for jewels."
+    ],
+    "gestures": [
+      "Rise from a curtsy straight into a hurried skip.",
+      "At the door, settle the crown and stroll in magnificently."
+    ],
+    "relationships": [
+      "King Mouse is her favorite partner for a formal entrance.",
+      "Iris gets to choose the ribbon colors."
+    ],
+    "lines": [
+      {
+        "cue": "Running late",
+        "text": "How far away can you hear birthday singing?"
+      },
+      {
+        "cue": "At the arch",
+        "text": "The light here is extremely royal."
+      },
+      {
+        "cue": "Lost crown",
+        "text": "Three points. Two jewels. Quite a lot of tape."
+      }
+    ],
+    "moment": "The birthday kid freezes at the door. Mabel offers an arm and whispers that the whole parade is waiting for its leader.",
+    "status": "First pass",
+    "alias": "Mabel",
+    "group": "Town"
+  },
+  {
+    "id": "r15",
+    "name": "Flower Dress",
+    "title": "The Smallest Missing Thing",
+    "summary": "Iris has a very good hiding place for wishes. She wishes she’d put her loose tooth there, too.",
+    "traits": [
+      "Earnest about promises.",
+      "Patient enough to search a sidewalk one crack at a time.",
+      "An expert at spotting tiny things, except under pressure."
+    ],
+    "story": [
+      "She’d planned exactly how to tuck her tooth under the pillow. Then it came out somewhere between the park and home."
+    ],
+    "gestures": [
+      "Step carefully over a dandelion in the pavement.",
+      "Crouch to whisper a wish and track one drifting seed."
+    ],
+    "relationships": [
+      "Halo counts wishes. Iris insists the contents stay secret.",
+      "You’re already at the perfect height to help her look."
+    ],
+    "lines": [
+      {
+        "cue": "The search",
+        "text": "It’s white. A little smaller than this pebble."
+      },
+      {
+        "cue": "A possibility",
+        "text": "Wait. Do teeth sparkle?"
+      },
+      {
+        "cue": "At bedtime",
+        "text": "I made it a pillow of its own."
+      }
+    ],
+    "moment": "When the tooth turns up, she makes a little paper envelope for it. Then she makes two more, just your size, in case shoes ever lose anything.",
+    "status": "First pass",
+    "alias": "Iris",
+    "group": "Town"
+  },
+  {
+    "id": "r0",
+    "name": "Rabbit",
+    "title": "According to Rabbit Law",
+    "summary": "Hopper is late because every rabbit is late. It’s a rule. He’ll explain the other rules if you can keep up.",
+    "traits": [
+      "Brisk, breathless and absolutely certain.",
+      "Loves a good shortcut even when it takes longer.",
+      "Invents exceptions for anyone smaller than him."
+    ],
+    "story": [
+      "As a little rabbit he got lost on Seventh Avenue. He’s been making up directions that rhyme with landmarks ever since."
+    ],
+    "gestures": [
+      "Raise one finger and both ears to announce a rule.",
+      "Dart away from a landing bird and finish the explanation from there."
+    ],
+    "relationships": [
+      "Pigeon has challenged the entire chapter on wings.",
+      "Brock the greengrocer is his authority on carrots."
+    ],
+    "lines": [
+      {
+        "cue": "At a crossing",
+        "text": "Rule six. Ears first."
+      },
+      {
+        "cue": "Hopping back",
+        "text": "That was a practice departure."
+      },
+      {
+        "cue": "An exception",
+        "text": "You’ve got no ears. Go right ahead."
+      }
+    ],
+    "moment": "He doubles back to walk beside a nervous newcomer. Rule forty says the slowest person gets to set the pace. He’s just thought of it.",
+    "status": "First pass",
+    "alias": "Hopper",
+    "group": "Town"
+  },
+  {
+    "id": "r3",
+    "name": "Stoop Cat",
+    "title": "The Sunny Side of the Stoop",
+    "summary": "Pepper owns exactly as much of the stoop as the sun touches. Property lines change throughout the afternoon.",
+    "traits": [
+      "Chooses company carefully.",
+      "Works very hard at staying comfortable.",
+      "Takes a quiet visitor as a compliment."
+    ],
+    "story": [
+      "A square of light once followed Pepper all the way down the steps. Now every clear morning begins with a private appointment at the top."
+    ],
+    "gestures": [
+      "Send one paw ahead to test the next warm patch.",
+      "Lay the tail across the last vacant inch."
+    ],
+    "relationships": [
+      "Broccoli sends kale in a paper bag. Pepper has plans for the bag.",
+      "You earn a seat by knowing when to sit still."
+    ],
+    "lines": [
+      {
+        "cue": "At noon",
+        "text": "That step’s taken. So’s tomorrow’s."
+      },
+      {
+        "cue": "A delivery",
+        "text": "Leave the bag. You can keep the receipt."
+      },
+      {
+        "cue": "A quiet minute",
+        "text": "You’re very good at this."
+      }
+    ],
+    "moment": "The sun narrows to a strip just wide enough for two shoes. Pepper moves over, tucks in the tail and pretends to be asleep.",
+    "status": "First pass",
+    "alias": "Pepper",
+    "group": "Town"
+  },
+  {
+    "id": "r7",
+    "name": "Robot",
+    "title": "A Walk in Capital Letters",
+    "summary": "Bolt reads every sign aloud. A handwritten one is a particular treat because you can hear the person in it.",
+    "traits": [
+      "Literal enough to stop at every STOP.",
+      "Fussy about punctuation.",
+      "Thrilled to be trusted with directions."
+    ],
+    "story": [
+      "Bolt learned the neighborhood one street sign at a time. Now a favorite walk ends with a tiny hand-lettered notice in a bodega window."
+    ],
+    "gestures": [
+      "Scan each line with a precise turn of the head.",
+      "Tilt the whole body to read a crooked sign, then click upright."
+    ],
+    "relationships": [
+      "Bea brings reports of new signs on her route.",
+      "Graffiti Kid supplies examples of exceptionally curly lettering."
+    ],
+    "lines": [
+      {
+        "cue": "Greeting",
+        "text": "Beep. That means hello today."
+      },
+      {
+        "cue": "At a corner",
+        "text": "Lowercase. How friendly."
+      },
+      {
+        "cue": "On the way back",
+        "text": "May we read that one again?"
+      }
+    ],
+    "moment": "The bodega owner flips the CLOSED sign. Under OPEN, someone has squeezed in two handwritten words. WELCOME, BOLT.",
+    "status": "First pass",
+    "alias": "Bolt",
+    "group": "Town"
+  },
+  {
+    "id": "r21",
+    "name": "TV",
+    "title": "Live from the Sidewalk",
+    "summary": "Screen runs a one-channel neighborhood news station. The broadcast starts the instant somebody stops to watch.",
+    "traits": [
+      "A born announcer with terrible timing.",
+      "Happy to issue a correction on air.",
+      "Treats small victories as front-page news."
+    ],
+    "story": [
+      "Screen started with weather reports from the front step. The audience doubled the day two sneakers stopped in front of the screen."
+    ],
+    "gestures": [
+      "Square up and bring both hands together for a bulletin.",
+      "Feel one drop, glance skyward and revise the forecast."
+    ],
+    "relationships": [
+      "Drizzle has an excellent record for breaking weather news.",
+      "Screen gives you the sports desk after a particularly good jump."
+    ],
+    "lines": [
+      {
+        "cue": "Opening bulletin",
+        "text": "Good evening. It’s still afternoon. Good afternoon."
+      },
+      {
+        "cue": "Weather update",
+        "text": "Rain has reached the studio."
+      },
+      {
+        "cue": "Signing off",
+        "text": "We’ll be right back if you are."
+      }
+    ],
+    "moment": "A kid finally lands a trick after everyone leaves. Screen swivels toward the empty street and delivers the most excited play-by-play of the season.",
+    "status": "First pass",
+    "alias": "Screen",
+    "group": "Town"
+  },
+  {
+    "id": "r23",
+    "name": "Flower Face",
+    "title": "A Little More to the Left",
+    "summary": "Petal keeps turning the window boxes so every flower gets a fair share of sunshine. One stubborn tulip keeps turning back.",
+    "traits": [
+      "Patient with late bloomers.",
+      "Fussy about the exact angle of a flowerpot.",
+      "Gives very clear instructions without a word."
+    ],
+    "story": [
+      "Petal began writing garden advice on little stakes after a neighbor mistook a thoughtful nod for permission to water everything twice."
+    ],
+    "gestures": [
+      "Turn the white petals toward the light.",
+      "Show a backward blossom the same slow turn again."
+    ],
+    "relationships": [
+      "Moss brings seedlings by cargo bike.",
+      "Iris gets first look under the leaves whenever something tiny goes missing."
+    ],
+    "lines": [
+      {
+        "cue": "Garden marker",
+        "text": "A sip will do."
+      },
+      {
+        "cue": "Note on a pot",
+        "text": "This one likes to sleep in."
+      },
+      {
+        "cue": "Seed packet",
+        "text": "For a sunny place you visit often."
+      }
+    ],
+    "moment": "Petal follows the tulip’s gaze to a kitchen window. An older neighbor waves back from behind the glass. The pot stays exactly where it is.",
+    "status": "First pass",
+    "alias": "Petal",
+    "group": "Town"
+  },
+  {
+    "id": "r24",
+    "name": "One Eye",
+    "title": "The Blink That Cost a Parade",
+    "summary": "Blink can spot a dropped button from the arch. Ask what happened in the last half second and things get complicated.",
+    "traits": [
+      "A sharp, economical lookout.",
+      "Deeply proud of having only one eye to manage.",
+      "Hates missing the good part."
+    ],
+    "story": [
+      "Blink started keeping a tiny illustrated record of everything that passes the arch. A few pages have mysterious gaps."
+    ],
+    "gestures": [
+      "Track a passerby with the pupil alone.",
+      "Blink hard, then pivot on both heels to follow a second arrival."
+    ],
+    "relationships": [
+      "Screen fills in missing headlines.",
+      "You can leave a pair of prints as evidence of a particularly ambitious jump."
+    ],
+    "lines": [
+      {
+        "cue": "A penciled observation",
+        "text": "Two shoes. No knees. Interesting."
+      },
+      {
+        "cue": "On lookout duty",
+        "text": "Please do the trick twice."
+      },
+      {
+        "cue": "Under a blank panel",
+        "text": "I blinked. How many bands did I miss?"
+      }
+    ],
+    "moment": "An entire mouse parade slips through during one long blink. Blink finds a row of tiny flags tucked into the notebook, each with a different drawing of the event.",
+    "status": "First pass",
+    "alias": "Blink",
+    "group": "Town"
+  },
+  {
+    "id": "r25",
+    "name": "Rain Cloud",
+    "title": "A Hundred Percent Chance of Feelings",
+    "summary": "Drizzle cried when the bakery closed for the night. Then it opened in the morning and that was even worse.",
+    "traits": [
+      "Tender about beginnings and endings.",
+      "Can tell when rain is coming from a block away.",
+      "Genuinely enjoys a good happy cry."
+    ],
+    "story": [
+      "Drizzle used to duck into alleys when the tears started. Then someone put a thirsty geranium underneath the usual spot."
+    ],
+    "gestures": [
+      "Take a wobbly breath and raise both shoulders.",
+      "At the first kind word, dab both cheeks at once."
+    ],
+    "relationships": [
+      "Petal keeps a window box handy for especially moving occasions.",
+      "Screen asks whether today’s shower is local or personal."
+    ],
+    "lines": [
+      {
+        "cue": "A sunny morning",
+        "text": "It’s just so bright out."
+      },
+      {
+        "cue": "Watching a reunion",
+        "text": "They remembered each other!"
+      },
+      {
+        "cue": "Weather report",
+        "text": "This bit is mine. The rest is coming west."
+      }
+    ],
+    "moment": "You bring a little umbrella. Drizzle holds it above your shoes and cries all the way home, delighted to have a walking companion.",
+    "status": "First pass",
+    "alias": "Drizzle",
+    "group": "Town"
+  },
+  {
+    "id": "r26",
+    "name": "Fish Head",
+    "title": "An Ocean in a Paper Bag",
+    "summary": "Finn works the fish counter and misses the sea. Every puddle gets inspected for signs of a returning tide.",
+    "traits": [
+      "Brisk about freshness.",
+      "Generous with directions to the waterfront.",
+      "A terrible snob about bodies of water."
+    ],
+    "story": [
+      "The first sound Finn learned to recognize was the slap of water against a dock. A loose awning on Seventh comes surprisingly close."
+    ],
+    "gestures": [
+      "Circle a puddle to give each eye a look.",
+      "Tip the nose down to deliver a confidential opinion."
+    ],
+    "relationships": [
+      "Mountain Guy is keen to hear how the ocean looks today.",
+      "Dot the duck brings news from every puddle on the delivery route."
+    ],
+    "lines": [
+      {
+        "cue": "At the counter",
+        "text": "This morning. Practically still Tuesday out there."
+      },
+      {
+        "cue": "At the lake",
+        "text": "Perfectly respectable. A little short on salt."
+      },
+      {
+        "cue": "Hearing an awning",
+        "text": "Wait. There it is again."
+      }
+    ],
+    "moment": "A paper bag catches the breeze and crackles like surf. Finn holds it near your shoes. The two of you stand on the corner listening to the beach.",
+    "status": "First pass",
+    "alias": "Finn",
+    "group": "Town"
+  },
+  {
+    "id": "r28",
+    "name": "Horned Monster",
+    "title": "A Smile with Too Many Teeth",
+    "summary": "Grumble guards the park gate. The friendlier the smile, the more teeth everyone can see.",
+    "traits": [
+      "Shy about those splendid fangs.",
+      "Unfailingly courteous.",
+      "Takes pride in getting quiet visitors through a noisy entrance."
+    ],
+    "story": [
+      "Grumble tried practicing a smaller smile in the gatehouse window. A child on the other side grinned back with two missing teeth."
+    ],
+    "gestures": [
+      "Test the latch with one careful fingertip.",
+      "Duck the horns below the gate to greet a small visitor."
+    ],
+    "relationships": [
+      "Hank checks the latch from the other side.",
+      "Ghost comes by for lessons in looking fearsome. Grumble would like lessons in looking harmless."
+    ],
+    "lines": [
+      {
+        "cue": "At the gate",
+        "text": "Welcome. Sorry about the teeth."
+      },
+      {
+        "cue": "Seeing you",
+        "text": "Two little visitors or one?"
+      },
+      {
+        "cue": "At closing",
+        "text": "Take your time. I know the way out."
+      }
+    ],
+    "moment": "A nervous child asks to see the biggest possible grin. Soon a line forms. Grumble has to take a break because the cheeks hurt.",
+    "status": "First pass",
+    "alias": "Grumble",
+    "group": "Town"
+  },
+  {
+    "id": "r29",
+    "name": "Planet Head",
+    "title": "The Daylight Astronomer",
+    "summary": "Halo counts stars in broad daylight. Remembering where they were last night gets the count started.",
+    "traits": [
+      "Dreamy until someone interrupts a tally.",
+      "A little hurt that everybody admires the ring and overlooks the moons.",
+      "Keeps other people’s wishes private."
+    ],
+    "story": [
+      "Halo once counted five wishes from a single patch of sky. Now there’s always room in the count for a wish made before dark."
+    ],
+    "gestures": [
+      "Hold the count on one hand at dusk.",
+      "Step sideways to recover a star lost behind a rooftop."
+    ],
+    "relationships": [
+      "Iris supplies wishes in sealed envelopes.",
+      "Stella occasionally asks whether a star on a bicycle counts."
+    ],
+    "lines": [
+      {
+        "cue": "At noon",
+        "text": "I know you’re up there."
+      },
+      {
+        "cue": "A correction",
+        "text": "That one’s a moon. Give it some credit."
+      },
+      {
+        "cue": "Counting wishes",
+        "text": "Five. Yours can go first."
+      }
+    ],
+    "moment": "Five windows light up in a row before the first star appears. Halo quietly counts them too. Somebody downstairs is wishing on the same sky.",
+    "status": "First pass",
+    "alias": "Halo",
+    "group": "Town"
+  },
+  {
+    "id": "r30",
+    "name": "House Head",
+    "title": "The Wandering Brownstone",
+    "summary": "Hearth goes for a walk to admire the other houses. Getting back before anybody notices a gap in the row is half the fun.",
+    "traits": [
+      "Proud of a handsome cornice.",
+      "Loyal to a single block.",
+      "Slightly scandalized by the idea of moving."
+    ],
+    "story": [
+      "For years Hearth knew the house across the street better than the one next door. A short walk around the corner finally fixed that."
+    ],
+    "gestures": [
+      "Tilt the roof to compare two stoops.",
+      "Straighten up and let out one satisfied puff of chimney smoke."
+    ],
+    "relationships": [
+      "Walt remembers the original paint on the front door.",
+      "Hearth would love to know how the treehouse keeps your shoebox dry."
+    ],
+    "lines": [
+      {
+        "cue": "An introduction",
+        "text": "I’m the second place on the left."
+      },
+      {
+        "cue": "At a grand entrance",
+        "text": "Now that’s a staircase."
+      },
+      {
+        "cue": "Ready to go",
+        "text": "I’d better get home. I am home. You know."
+      }
+    ],
+    "moment": "Hearth comes back to find a child drawing the block in chalk. There’s a blank spot between two houses. “Stand still a minute,” the child asks.",
+    "status": "First pass",
+    "alias": "Hearth",
+    "group": "Town"
+  },
+  {
+    "id": "r32",
+    "name": "Dinosaur",
+    "title": "The Oldest Shortcut",
+    "summary": "Rex remembers a much quicker way through the park. Unfortunately, it’s been under a building for quite some time.",
+    "traits": [
+      "Slow to speak and quick to remember.",
+      "Protective of small drawings underfoot.",
+      "Takes a keen interest in new benches."
+    ],
+    "story": [
+      "Rex knew this stretch of Brooklyn when it was swamp. The best place to sit then was a warm rock. The best place now has a backrest."
+    ],
+    "gestures": [
+      "Hold one sneaker above a chalk picture while choosing a landing spot.",
+      "Look back and lift the tail clear too."
+    ],
+    "relationships": [
+      "Mountain Guy remembers the same swamp from a different angle.",
+      "Graffiti Kid can draw a whole street in the time Rex takes to cross it."
+    ],
+    "lines": [
+      {
+        "cue": "Directions",
+        "text": "Turn left where the fern was."
+      },
+      {
+        "cue": "On the new bench",
+        "text": "Oh. They’ve perfected sitting."
+      },
+      {
+        "cue": "A caution",
+        "text": "Mind my tail. It’s still yesterday back there."
+      }
+    ],
+    "moment": "Chalk artists work around a huge dusty footprint. When Rex comes back, it’s become a pond with tiny boats and a little dock.",
+    "status": "First pass",
+    "alias": "Rex",
+    "group": "Town"
+  },
+  {
+    "id": "r31",
+    "name": "High Five",
+    "title": "Hello, Both of You",
+    "summary": "Wave greets everyone, including buses. Once in a while a whole bus waves back.",
+    "traits": [
+      "Exuberant at a distance.",
+      "Gentle with anyone who hangs back.",
+      "Remembers how each neighbor likes to say hello."
+    ],
+    "story": [
+      "Wave started greeting the early bus because the first passenger always looked sleepy. Now each window has its own little ritual."
+    ],
+    "gestures": [
+      "Send the whole palm head through one broad arc.",
+      "Bend low and offer a smaller hand to a mouse."
+    ],
+    "relationships": [
+      "Hoodie Mouse gets a tiny movement of the little finger.",
+      "You get two greetings, one at each toe."
+    ],
+    "lines": [
+      {
+        "cue": "A card in the bus window",
+        "text": "Morning, back row!"
+      },
+      {
+        "cue": "A shy hello on a slip of paper",
+        "text": "A nod counts."
+      },
+      {
+        "cue": "On the back",
+        "text": "So does a toe wiggle."
+      }
+    ],
+    "moment": "A passenger with both arms full can’t wave today. Wave lifts a heel. One by one, shoes along the bottom of the bus windows lift in reply.",
+    "status": "First pass",
+    "alias": "Wave",
+    "group": "Town"
+  },
+  {
+    "id": "r1",
+    "name": "Curly Girl",
+    "title": "The Long Way Down",
+    "summary": "Dani can make one push on a skateboard last an entire conversation. She likes the quiet part after the wheels get going.",
+    "traits": [
+      "An easy rider with a habit of looking back.",
+      "Picks a route by the sound of the pavement.",
+      "Never rushes somebody learning to balance."
+    ],
+    "story": [
+      "Mud on both sneakers marks the day Dani took a detour around a snail. She checks that bend every time she passes."
+    ],
+    "gestures": [
+      "Look back along a long glide.",
+      "Turn forward and let the last curl catch up."
+    ],
+    "relationships": [
+      "Ollie taught her to push off. She’s trying to teach him to coast.",
+      "She’ll slow down so your footsteps can keep time with the wheels."
+    ],
+    "lines": [
+      {
+        "cue": "Notebook margin",
+        "text": "One push from here to the gate."
+      },
+      {
+        "cue": "A second attempt",
+        "text": "Wind counts. Friends pushing don’t."
+      },
+      {
+        "cue": "Beside a snail sketch",
+        "text": "Coast home with me?"
+      }
+    ],
+    "moment": "A wet wheel draws a long, looping line down the sidewalk. At the end Dani turns to admire it. A shiny little snail trail has been following the same curve.",
+    "status": "First pass",
+    "alias": "Dani",
+    "group": "Town"
+  },
+  {
+    "id": "r4",
+    "name": "Striped Kid",
+    "title": "The Frog’s Chauffeur",
+    "summary": "Teddy loves a bumpy ride. The frog tucked into Teddy’s elbow has requested a smoother service.",
+    "traits": [
+      "Bouncy even at a standstill.",
+      "Convinced the passenger gives excellent directions.",
+      "Perfectly willing to change plans for one small friend."
+    ],
+    "story": [
+      "Teddy used to count sidewalk seams by the clicks of the wheels. Now the challenge is to cross them without waking the frog."
+    ],
+    "gestures": [
+      "Dip the knees at each seam, keeping the stripes level.",
+      "After stopping, peek into the crook of the elbow."
+    ],
+    "relationships": [
+      "Dani shares the smoothest routes.",
+      "Teddy studies your jumps for hints about a softer landing."
+    ],
+    "lines": [
+      {
+        "cue": "Trip journal",
+        "text": "Passenger aboard. One. Possibly asleep."
+      },
+      {
+        "cue": "A bump",
+        "text": "That crack was new."
+      },
+      {
+        "cue": "A detour",
+        "text": "Pond again? Excellent choice."
+      }
+    ],
+    "moment": "At the smoothest stretch of pavement in Brooklyn the frog opens its eyes, hops once and settles back in. Teddy turns around for the bumps.",
+    "status": "First pass",
+    "alias": "Teddy",
+    "group": "Town"
+  },
+  {
+    "id": "r6",
+    "name": "Star Glasses",
+    "title": "One More for the Crowd",
+    "summary": "Milo can turn an accidental flash from those star glasses into a full afternoon’s performance.",
+    "traits": [
+      "A born show-off with a soft spot for an audience of one.",
+      "Practices looking surprised.",
+      "Gives credit to anyone who helped set up the trick."
+    ],
+    "story": [
+      "One afternoon a shop window caught the sun and lit both stars just as Milo rolled by. Every clear day since has been a rehearsal."
+    ],
+    "gestures": [
+      "At a stop, tilt one star into the light.",
+      "Turn the other cheek for an encore."
+    ],
+    "relationships": [
+      "Stella knows just how long to hold a finish.",
+      "You can applaud by tapping both heels. Milo knows the sound."
+    ],
+    "lines": [
+      {
+        "cue": "Poster copy",
+        "text": "Today only. Weather permitting."
+      },
+      {
+        "cue": "An imaginary introduction",
+        "text": "You’ve seen one star. Prepare for two."
+      },
+      {
+        "cue": "End credits",
+        "text": "Special thanks to the sun."
+      }
+    ],
+    "moment": "A cloud covers the sun before the big finish. Two little kids in the front row hold up paper stars. Milo bows so low the glasses nearly slide off.",
+    "status": "First pass",
+    "alias": "Milo",
+    "group": "Town"
+  },
+  {
+    "id": "r8",
+    "name": "Hoodie Kid",
+    "title": "A Hello in Passing",
+    "summary": "Noor finds it easier to greet somebody at scooter speed. By the time the shyness catches up, the hello is safely delivered.",
+    "traits": [
+      "Private, observant and quietly brave.",
+      "Practices greetings on empty blocks.",
+      "Remembers every person who waved back."
+    ],
+    "story": [
+      "A familiar face at the corner started leaving a little more time for Noor to reply each morning. Now Noor gets there a minute early."
+    ],
+    "gestures": [
+      "Tuck the chin into the hood when a friend comes into view.",
+      "Once stopped, peek around the handlebar with a grin."
+    ],
+    "relationships": [
+      "Wave knows a single raised finger is plenty.",
+      "Hoodie Mouse and Noor have a very quiet mutual admiration society."
+    ],
+    "lines": [
+      {
+        "cue": "A rehearsal",
+        "text": "Morning. Good morning. Morning’s fine."
+      },
+      {
+        "cue": "A note under a pebble",
+        "text": "I saw you wave yesterday."
+      },
+      {
+        "cue": "One more note",
+        "text": "I’ll stop tomorrow."
+      }
+    ],
+    "moment": "Noor rolls past you, circles back and plants both feet. For a minute you watch a leaf travel the length of the gutter together. Tomorrow the scooter stops on the first pass.",
+    "status": "First pass",
+    "alias": "Noor",
+    "group": "Town"
+  },
+  {
+    "id": "r20",
+    "name": "Flower Cloud Girl",
+    "title": "The Traveling Garden",
+    "summary": "Juno rides a scooter between window boxes, checking which flowers have opened since yesterday.",
+    "traits": [
+      "Gentle around growing things.",
+      "Persistent about visiting even an empty pot.",
+      "Saves a favorite corner for the ride home."
+    ],
+    "story": [
+      "A single flower on the way to school once opened between breakfast and the ride back. Juno started drawing the same window twice a day."
+    ],
+    "gestures": [
+      "Let the flower trail behind the cloud through a turn.",
+      "Stop and lean toward a blossom until the two flowers nearly meet."
+    ],
+    "relationships": [
+      "Petal can identify a plant from one of Juno’s sketches.",
+      "Drizzle gets a tiny thank-you drawing after a dry week ends."
+    ],
+    "lines": [
+      {
+        "cue": "Sketchbook, morning",
+        "text": "Still tucked in."
+      },
+      {
+        "cue": "Sketchbook, afternoon",
+        "text": "Somebody woke up!"
+      },
+      {
+        "cue": "Under an empty pot",
+        "text": "Check again tomorrow."
+      }
+    ],
+    "moment": "The window box disappears. Next morning a row of paper flowers has appeared inside the glass, each one copied from a drawing Juno left on the sill.",
+    "status": "First pass",
+    "alias": "Juno",
+    "group": "Town"
+  },
+  {
+    "id": "r22",
+    "name": "Cap Boy",
+    "title": "Race the Sunset",
+    "summary": "Cass knows exactly when the last patch of sun will leave the block. Getting the scooter there first is a daily event.",
+    "traits": [
+      "Competitive with things that can’t argue.",
+      "Loves a precise start.",
+      "Always saves a good view for a friend."
+    ],
+    "story": [
+      "Cass started chasing the colors on a favorite sunset shirt. A certain brick wall on the return route turns just the right shade for about a minute."
+    ],
+    "gestures": [
+      "Look down the return route before turning the wheels.",
+      "At a stop, lower the brim like a starting flag."
+    ],
+    "relationships": [
+      "Walt knows when a headwind will cost Cass a few seconds.",
+      "You get the sunny spot at the finish line."
+    ],
+    "lines": [
+      {
+        "cue": "Race plan",
+        "text": "Start when the bakery sign goes gold."
+      },
+      {
+        "cue": "A narrow loss",
+        "text": "The sun left early."
+      },
+      {
+        "cue": "Tomorrow’s invitation",
+        "text": "Two spots on the wall. Bring both feet."
+      }
+    ],
+    "moment": "Cass arrives just as the last gold patch slips away. Your sneakers catch the reflection from an upstairs window. Cass parks the scooter beside the tiny sunset.",
+    "status": "First pass",
+    "alias": "Cass",
+    "group": "Town"
+  },
+  {
+    "id": "r10",
+    "name": "Dog",
+    "title": "Somebody Count Again",
+    "summary": "Biscuit the dog walks four dogs from a bicycle. At every stop there’s a brief, terrible moment when the count comes to five.",
+    "traits": [
+      "Cheerful under pressure.",
+      "Knows every interesting smell on the route.",
+      "Has a habit of including the reflection in a shop window."
+    ],
+    "story": [
+      "Biscuit took on four regulars because each one was somebody else’s best friend. Splitting up the pack seemed out of the question."
+    ],
+    "gestures": [
+      "Plant both feet and count four noses.",
+      "Find the last dog behind the wheel and let both ears drop."
+    ],
+    "relationships": [
+      "Bea gets advance warning when the pack is coming.",
+      "Pepper permits one sniff of the bottom step per customer."
+    ],
+    "lines": [
+      {
+        "cue": "Roll call",
+        "text": "One, two, three… where’s the fluffy one?"
+      },
+      {
+        "cue": "At the window",
+        "text": "Oh. That’s me."
+      },
+      {
+        "cue": "Your arrival",
+        "text": "Two shoes! Everybody stay professional."
+      }
+    ],
+    "moment": "Every dog sits down at once. Biscuit looks around in astonishment. You’ve stopped beside a bakery window where four dog biscuits are cooling in a perfectly straight line.",
+    "status": "First pass",
+    "alias": "Biscuit",
+    "group": "Town"
+  },
+  {
+    "id": "r11",
+    "name": "Mushroom",
+    "title": "Shade to Go",
+    "summary": "Moss brings the garden home by cargo bike. Every seedling travels under the best little patch of shade on the avenue.",
+    "traits": [
+      "Takes the cool route, however long it takes.",
+      "Quietly proud of the tomatoes.",
+      "Leaves long pauses for plants to answer."
+    ],
+    "story": [
+      "A wilted seedling perked up under the spotted cap one hot afternoon. Moss has planned deliveries around moving shadows ever since."
+    ],
+    "gestures": [
+      "At a stop, lean the cap over the plants.",
+      "Wait for the building’s shadow to reach the basket before sitting up."
+    ],
+    "relationships": [
+      "Petal sends the most delicate passengers.",
+      "Broccoli insists on a progress report for every tomato."
+    ],
+    "lines": [
+      {
+        "cue": "At pickup",
+        "text": "Window seat or deep shade?"
+      },
+      {
+        "cue": "At the corner",
+        "text": "We can wait for that cloud."
+      },
+      {
+        "cue": "A first tomato",
+        "text": "Well, look who’s blushing."
+      }
+    ],
+    "moment": "The last stop is a bare sunny stoop. Moss stays until the first shadow arrives. The neighbor brings out two chairs and a glass of water for each of them.",
+    "status": "First pass",
+    "alias": "Moss",
+    "group": "Town"
+  },
+  {
+    "id": "r12",
+    "name": "Duck",
+    "title": "Absolutely This Way",
+    "summary": "Dot delivers by bicycle and knows exactly where to turn. The answer sometimes changes in the middle of a sentence.",
+    "traits": [
+      "Decisive, even when lost.",
+      "Keeps a separate quack for slow traffic.",
+      "Can recall an address by the puddle outside."
+    ],
+    "story": [
+      "Dot once found a customer by following a trail of wet footprints. Dry days have been a professional challenge ever since."
+    ],
+    "gestures": [
+      "Stop at a fork and point the bill firmly down one street.",
+      "Read the label and pivot just as firmly toward the other."
+    ],
+    "relationships": [
+      "Bea checks the house numbers before Dot sets off.",
+      "Finn always asks about the water along the route."
+    ],
+    "lines": [
+      {
+        "cue": "At the fork",
+        "text": "Left. My other left."
+      },
+      {
+        "cue": "Checking the label",
+        "text": "This street moved."
+      },
+      {
+        "cue": "Arrival",
+        "text": "Right on time for a later delivery."
+      }
+    ],
+    "moment": "A downpour washes the ink off a package. Dot recognizes the muddy half-circle on the bottom and pedals straight to the right doorstep.",
+    "status": "First pass",
+    "alias": "Dot",
+    "group": "Town"
+  },
+  {
+    "id": "r13",
+    "name": "Astronaut",
+    "title": "One Small Sandwich",
+    "summary": "Orbit treats a bicycle delivery across the street with the care of a moon landing. The pickle has its own checklist.",
+    "traits": [
+      "Meticulous about launches.",
+      "Calm in a crisis, deeply unsettled by a missing napkin.",
+      "Still takes the long way past a good view."
+    ],
+    "story": [
+      "On an early mission, a sandwich arrived upside down. Orbit spent the evening designing a much better way to pack lunch."
+    ],
+    "gestures": [
+      "Check boots, handlebars and horizon in order.",
+      "After landing one boot, give the arrival report into a cuff."
+    ],
+    "relationships": [
+      "Zed supplies difficult questions about Earth gravity.",
+      "Sal trusts Orbit with a pizza that has extra cheese."
+    ],
+    "lines": [
+      {
+        "cue": "Departure",
+        "text": "Control, we have lunch."
+      },
+      {
+        "cue": "At a bump",
+        "text": "Confirm pickle position."
+      },
+      {
+        "cue": "On arrival",
+        "text": "The eagle has landed. Your soup is upright."
+      }
+    ],
+    "moment": "A child at an upstairs window gives a solemn countdown. Orbit waits for zero, rolls six feet to the next stoop and reports a successful flight.",
+    "status": "First pass",
+    "alias": "Orbit",
+    "group": "Town"
+  },
+  {
+    "id": "r14",
+    "name": "Star Head",
+    "title": "One More Sunday",
+    "summary": "Stella rides to the park with a speaker and gives away a concert every Sunday. There’s always room in the set for a new sound.",
+    "traits": [
+      "A dramatic entrance is half the pleasure.",
+      "Loves an audience that interrupts in time.",
+      "Can hear a promising rhythm in a loose bicycle chain."
+    ],
+    "story": [
+      "Stella’s favorite show began when a bus hissed to a stop in the middle of a quiet passage. Now there’s a deliberate gap in every set."
+    ],
+    "gestures": [
+      "Take a little breath and lift the shoulders for the first note.",
+      "Turn the star edge-on before snapping back for the finale."
+    ],
+    "relationships": [
+      "Milo studies the timing of every bow.",
+      "You can fill a pause with a pair of heel taps."
+    ],
+    "lines": [
+      {
+        "cue": "At sound check",
+        "text": "Can the back bench hear me?"
+      },
+      {
+        "cue": "Taking requests",
+        "text": "Fast or slow today?"
+      },
+      {
+        "cue": "After a squeak",
+        "text": "Keep that bit."
+      }
+    ],
+    "moment": "Nobody claps after the last note. Then a stroller wheel squeaks, a bell rings and the whole front row starts tapping. Stella lets the street take the encore.",
+    "status": "First pass",
+    "alias": "Stella",
+    "group": "Town"
+  },
+  {
+    "id": "r16",
+    "name": "Skeleton",
+    "title": "Right on the Second",
+    "summary": "Bones is a bicycle messenger with a built-in rattle. You can set your watch by the sound coming round the corner.",
+    "traits": [
+      "Punctual to a fault.",
+      "Delighted by a good skeleton joke.",
+      "Can spot a lost key from halfway down a block."
+    ],
+    "story": [
+      "Bones learned the sound of every loose bolt on the bike by listening for the one rattle that kept going after the pedaling stopped."
+    ],
+    "gestures": [
+      "Check the wrist twice at a red light.",
+      "Let the knees go first and the elbows catch up in two clicks."
+    ],
+    "relationships": [
+      "Ghost thinks the rattle would improve a grand entrance.",
+      "Bea sends people to Bones when they’ve lost something small and shiny."
+    ],
+    "lines": [
+      {
+        "cue": "Early arrival",
+        "text": "I’ll be here in twelve seconds."
+      },
+      {
+        "cue": "A new noise",
+        "text": "That one’s the bicycle."
+      },
+      {
+        "cue": "Finding a key",
+        "text": "Anybody missing a little jingle?"
+      }
+    ],
+    "moment": "A neighbor drops a ring into a grate. Bones listens to the bounce, walks three steps downhill and points to the exact gap where it rolled out.",
+    "status": "First pass",
+    "alias": "Bones",
+    "group": "Town"
+  },
+  {
+    "id": "r17",
+    "name": "Cowboy",
+    "title": "The Last Honest Squirrel",
+    "summary": "Hank patrols the park by bicycle with a trusty horse puppet. Between them they’ve almost worked out who keeps opening the gate.",
+    "traits": [
+      "Courteous to every passerby, especially suspects.",
+      "Enjoys a long, improbable explanation.",
+      "Lets the horse ask the awkward questions."
+    ],
+    "story": [
+      "Hank once caught a squirrel slipping through a gap in the fence. Since then the two have maintained a very civil disagreement about park boundaries."
+    ],
+    "gestures": [
+      "After parking, check the latch with one cautious tug.",
+      "Let the horse peer around the gate before following."
+    ],
+    "relationships": [
+      "Grumble holds the gate while Hank examines the evidence.",
+      "Coffee Cop takes statements from both members of the patrol."
+    ],
+    "lines": [
+      {
+        "cue": "At the gate",
+        "text": "Howdy. Seen anybody carrying an acorn?"
+      },
+      {
+        "cue": "The horse weighs in",
+        "text": "My partner here has his doubts."
+      },
+      {
+        "cue": "Case closed",
+        "text": "Free to go, little fella."
+      }
+    ],
+    "moment": "A squirrel returns with an acorn and sets it at the horse’s feet. Hank thanks the witness. The horse asks for a second opinion.",
+    "status": "First pass",
+    "alias": "Hank",
+    "group": "Town"
+  },
+  {
+    "id": "r18",
+    "name": "Alien",
+    "title": "A Visitor’s Guide to Stairs",
+    "summary": "Zed can glide across a city in a saucer. A flight of six brownstone steps requires a lengthy investigation.",
+    "traits": [
+      "Politely curious about Earth customs.",
+      "Fascinated by trees, especially the ones growing through fences.",
+      "Wants to experience a very ordinary arrival."
+    ],
+    "story": [
+      "An early delivery went straight to a second-floor window. The recipient explained the pleasure of coming up the steps and ringing the bell. Zed has been practicing ever since."
+    ],
+    "gestures": [
+      "Hover beside the first step and compare it with a raised sole.",
+      "Rise one step too far, drift down and acknowledge the stair."
+    ],
+    "relationships": [
+      "Orbit explains gravity with the aid of lunch.",
+      "Zed follows your feet closely to learn the order of operations."
+    ],
+    "lines": [
+      {
+        "cue": "At the stoop",
+        "text": "Which foot goes first on your planet?"
+      },
+      {
+        "cue": "A discovery",
+        "text": "These are tiny floors!"
+      },
+      {
+        "cue": "At the top",
+        "text": "May I come up again?"
+      }
+    ],
+    "moment": "Zed finally reaches the bell one step at a time. A neighbor calls from the window to leave the package downstairs. Zed lights up. A whole new direction to try.",
+    "status": "First pass",
+    "alias": "Zed",
+    "group": "Town"
+  },
+  {
+    "id": "r19",
+    "name": "Bear",
+    "title": "Handle with Honey",
+    "summary": "Barnaby delivers honey by bicycle and apologizes to the jars every time they bump together.",
+    "traits": [
+      "Impeccable manners, even with the cargo.",
+      "Embarrassed by how interesting the bakery bins smell.",
+      "Knows which little kindness goes with each order."
+    ],
+    "story": [
+      "A neighbor once left a spoon beside a delivery tip. Now Barnaby keeps a collection of small spoons for people opening their very first jar."
+    ],
+    "gestures": [
+      "Once the bicycle stops, steady the jars before taking a breath.",
+      "Bow an apology to the carrier at the faintest clink."
+    ],
+    "relationships": [
+      "Mrs. Bloom always orders an extra jar for a neighbor.",
+      "Moss can identify the flowers behind a particular batch by scent."
+    ],
+    "lines": [
+      {
+        "cue": "A loud clink",
+        "text": "Pardon me, ladies and gentlemen."
+      },
+      {
+        "cue": "Outside the bakery",
+        "text": "I’m admiring the bins. Fine craftsmanship."
+      },
+      {
+        "cue": "At the door",
+        "text": "Would you like a spoon with that?"
+      }
+    ],
+    "moment": "The final delivery is addressed to Barnaby. Inside the box are warm biscuits and a note from the morning customers. Every one of them has brought a spoon.",
+    "status": "First pass",
+    "alias": "Barnaby",
+    "group": "Town"
+  },
+  {
+    "id": "capbird",
+    "name": "Cap Bird",
+    "title": "A Tip of the Cap",
+    "summary": "Cap Bird can make an entire sidewalk feel like regulars at a favorite counter.",
+    "traits": [
+      "Recognizes a neighbor by the way they walk.",
+      "A little formal on first acquaintance.",
+      "Delighted when somebody returns the greeting."
+    ],
+    "story": [
+      "The brim blocks half the view overhead. A passing shadow could be a cloud or an old friend, so it pays to look up."
+    ],
+    "gestures": [
+      "Lean back until the brim clears the view.",
+      "Dip the whole head to hide the eyes, then peek up."
+    ],
+    "relationships": [
+      "Flock Cap Bird turns every greeting into a starting signal.",
+      "Coffee Cop might appreciate a fellow student of hat etiquette."
+    ],
+    "lines": [
+      {
+        "cue": "A familiar step",
+        "text": "Morning, lefty. Morning, righty."
+      },
+      {
+        "cue": "A shadow",
+        "text": "That you up there?"
+      },
+      {
+        "cue": "Returning a nod",
+        "text": "Always a pleasure."
+      }
+    ],
+    "moment": "A line of schoolchildren goes past. By the last solemn hat tip, every child is bowing too.",
+    "status": "First pass",
+    "group": "Birds"
+  },
+  {
+    "id": "b1",
+    "name": "Fluff Ball",
+    "title": "The Narrowest Hiding Place",
+    "summary": "Pom would love to meet you once the lamp post has made a proper introduction.",
+    "traits": [
+      "Shy about being seen.",
+      "Deeply curious about what happens next.",
+      "Braver when nobody makes a fuss."
+    ],
+    "story": [
+      "The safest place on the block is behind a lamp post considerably narrower than Pom. A patient visitor might see a little more of the face each day."
+    ],
+    "gestures": [
+      "Scurry to cover and peek around one edge.",
+      "Pull in the puff still showing on the opposite side."
+    ],
+    "relationships": [
+      "Snug will share a sheltered spot.",
+      "Confetti is learning to greet Pom from a distance."
+    ],
+    "lines": [
+      {
+        "cue": "From cover",
+        "text": "How much of me can you see?"
+      },
+      {
+        "cue": "Checking again",
+        "text": "Is it less now?"
+      },
+      {
+        "cue": "One step out",
+        "text": "You can stay there."
+      }
+    ],
+    "moment": "You wait quietly. Pom comes halfway out. Next morning, you catch Pom rehearsing the same brave entrance for an empty street.",
+    "status": "First pass",
+    "alias": "Pom",
+    "group": "Birds"
+  },
+  {
+    "id": "b2",
+    "name": "Flock Cap Bird",
+    "title": "Last One to the Lamp Post",
+    "summary": "Skip sees a starting line wherever two sets of feet happen to be side by side.",
+    "traits": [
+      "Sporting about a loss.",
+      "Impatient with a long countdown.",
+      "Takes immense pride in a close finish."
+    ],
+    "story": [
+      "Every lamp post marks the end of one race and a possible start for another. Skip would race a bicycle just to see how long those legs could keep up."
+    ],
+    "gestures": [
+      "Crouch beside a walker until both toes line up.",
+      "Coast through the finish with one wing stretched out."
+    ],
+    "relationships": [
+      "Cap Bird provides an excellent starting nod.",
+      "Pip is willing to race all the way back."
+    ],
+    "lines": [
+      {
+        "cue": "On your mark",
+        "text": "That post. The tall one."
+      },
+      {
+        "cue": "Halfway",
+        "text": "You got another gear?"
+      },
+      {
+        "cue": "After a loss",
+        "text": "I had you at the tree."
+      }
+    ],
+    "moment": "A bicycle wins by most of a block. Skip hops for joy at the finish. Yesterday it won by the whole block.",
+    "status": "First pass",
+    "alias": "Skip",
+    "group": "Birds"
+  },
+  {
+    "id": "b3",
+    "name": "Stripe Block",
+    "title": "The Shadow with Stripes",
+    "summary": "Stripes is certain that a perfectly still bird counts as street furniture.",
+    "traits": [
+      "Lives for a secret mission.",
+      "Studies the rhythm of footsteps.",
+      "Finds it very hard to celebrate quietly."
+    ],
+    "story": [
+      "A passing pair of shoes offers the ideal test. Can Stripes follow all the way down the block without getting caught halfway through a step?"
+    ],
+    "gestures": [
+      "Copy each footfall a beat late.",
+      "Freeze on one foot and lower just the toes."
+    ],
+    "relationships": [
+      "Pom knows the best cover.",
+      "Specs has questions about the suspiciously mobile pavement."
+    ],
+    "lines": [
+      {
+        "cue": "Undercover",
+        "text": "Just another brick."
+      },
+      {
+        "cue": "Almost caught",
+        "text": "Bricks have toes."
+      },
+      {
+        "cue": "After a clean getaway",
+        "text": "You saw nothing."
+      }
+    ],
+    "moment": "A pedestrian passes without a glance. Stripes lets out one tiny victory hop. In the shop window, two familiar shoes hop back.",
+    "status": "First pass",
+    "alias": "Stripes",
+    "group": "Birds"
+  },
+  {
+    "id": "b4",
+    "name": "Spike Crest",
+    "title": "Defender of This Exact Spot",
+    "summary": "Spike has chosen a patch of pavement to defend. Whatever blows across it had better come prepared.",
+    "traits": [
+      "Fiercely territorial.",
+      "Quick to challenge anything that rustles.",
+      "Thoroughly satisfied by a peaceful retreat."
+    ],
+    "story": [
+      "A pair of sneakers looks enormous from down here. Spike plans to even the odds with two wide wings and some extremely emphatic jumping."
+    ],
+    "gestures": [
+      "Rush forward, stop well short and spread both wings.",
+      "Hop twice, letting the crest settle on the smaller hop."
+    ],
+    "relationships": [
+      "Stretch supplies advance warning.",
+      "Wobble gets an especially wide path around the display."
+    ],
+    "lines": [
+      {
+        "cue": "An intruder",
+        "text": "That’s my crack!"
+      },
+      {
+        "cue": "A second hop",
+        "text": "And that one!"
+      },
+      {
+        "cue": "All clear",
+        "text": "Thought so."
+      }
+    ],
+    "moment": "A fallen leaf lands on the disputed spot. Spike flaps furiously. The leaf retreats, catches a breeze and sneaks up from behind.",
+    "status": "First pass",
+    "alias": "Spike",
+    "group": "Birds"
+  },
+  {
+    "id": "b5",
+    "name": "Spotted Egg",
+    "title": "An Egg with Places to Be",
+    "summary": "Dot’s disguise would be flawless if eggs could resist following a good conversation.",
+    "traits": [
+      "A committed actor.",
+      "Terrible at ignoring gossip.",
+      "Quite comfortable tucked into a small space."
+    ],
+    "story": [
+      "When company approaches, Dot folds into a convincing spotted egg. The more interesting the footsteps, the farther that egg leans toward them."
+    ],
+    "gestures": [
+      "Tuck the feet away and fold the wings into the spots.",
+      "Catch a wobble with one quick toe."
+    ],
+    "relationships": [
+      "Stripes respects the disguise.",
+      "Specs would love to witness the exact moment this egg hatches."
+    ],
+    "lines": [
+      {
+        "cue": "Settling down",
+        "text": "Nothing hatched here."
+      },
+      {
+        "cue": "Listening",
+        "text": "And then what happened?"
+      },
+      {
+        "cue": "A slip",
+        "text": "That was the wind."
+      }
+    ],
+    "moment": "Dot falls asleep in disguise and rolls a quarter turn. One startled foot pops out, checks which way is down and quietly disappears again.",
+    "status": "First pass",
+    "alias": "Dot",
+    "group": "Birds"
+  },
+  {
+    "id": "b6",
+    "name": "Glasses Chick",
+    "title": "A Second Opinion",
+    "summary": "Specs has two lenses and likes to give each one a fair chance at the evidence.",
+    "traits": [
+      "Curious about tiny mechanisms.",
+      "Suspicious of an easy answer.",
+      "Happy to change a theory in public."
+    ],
+    "story": [
+      "A shoelace goes into a knot and comes out in two loops. Somewhere in there, Specs suspects, a very interesting thing has happened."
+    ],
+    "gestures": [
+      "Inspect one loop through the left lens.",
+      "Sidestep, try the right lens and tilt the other way."
+    ],
+    "relationships": [
+      "Dot is a long-running research project.",
+      "The Inspector might welcome help counting mice."
+    ],
+    "lines": [
+      {
+        "cue": "First look",
+        "text": "Where does this end go?"
+      },
+      {
+        "cue": "Second look",
+        "text": "That can’t be the same end."
+      },
+      {
+        "cue": "A discovery",
+        "text": "Could you do that slower?"
+      }
+    ],
+    "moment": "At a puddle, Specs finds another investigator studying the sky. Both tilt left. Both tilt right. A drop of rain interrupts the meeting.",
+    "status": "First pass",
+    "alias": "Specs",
+    "group": "Birds"
+  },
+  {
+    "id": "b7",
+    "name": "Toucan",
+    "title": "A Leaf for You",
+    "summary": "Mango has been looking all morning for something that goes with your shoes.",
+    "traits": [
+      "Generous with the finest finds.",
+      "Particular about presentation.",
+      "Quietly pleased when a gift travels on."
+    ],
+    "story": [
+      "Wait a little while and Mango might bring you a fallen leaf. Color matters, but so does the curve of the stem against a sneaker."
+    ],
+    "gestures": [
+      "Carry the leaf carefully by its stem.",
+      "Set it down, adjust the angle with the bill and step away."
+    ],
+    "relationships": [
+      "Posy knows which colors look good together.",
+      "Snug appreciates a leaf broad enough to block a draft."
+    ],
+    "lines": [
+      {
+        "cue": "Selecting",
+        "text": "Too crunchy."
+      },
+      {
+        "cue": "Presenting",
+        "text": "This one goes with both of you."
+      },
+      {
+        "cue": "A small adjustment",
+        "text": "There. Now it’s yours."
+      }
+    ],
+    "moment": "Mango tries to bring one leaf for each shoe and drops both. They land in a perfect matching pair. Mango takes a very modest step back.",
+    "status": "First pass",
+    "alias": "Mango",
+    "group": "Birds"
+  },
+  {
+    "id": "b8",
+    "name": "Scallop Egg",
+    "title": "Two Laps to Calm Down",
+    "summary": "Wobble has an escape route for every occasion. Most lead right back to the starting point.",
+    "traits": [
+      "Nervous about sudden arrivals.",
+      "Excellent at tight corners.",
+      "Relieved to find company still there."
+    ],
+    "story": [
+      "One lap to get away, one lap to check what happened. By then the world is spinning fast enough that standing still takes real concentration."
+    ],
+    "gestures": [
+      "Run two small circles with wings out for balance.",
+      "Stop the feet, coast a fraction farther and correct with a sideways hop."
+    ],
+    "relationships": [
+      "Spike gives Wobble plenty of room.",
+      "Hoot is a reassuringly stationary landmark."
+    ],
+    "lines": [
+      {
+        "cue": "A fright",
+        "text": "Which way’s away?"
+      },
+      {
+        "cue": "Second lap",
+        "text": "Have we met?"
+      },
+      {
+        "cue": "Regaining balance",
+        "text": "Hold the street still."
+      }
+    ],
+    "moment": "A shadow sets off one quick lap. Wobble stops in the shade beside you and waits for the shadow to catch up.",
+    "status": "First pass",
+    "alias": "Wobble",
+    "group": "Birds"
+  },
+  {
+    "id": "b9",
+    "name": "Tall Antenna",
+    "title": "First to Know",
+    "summary": "Stretch can spot a visitor at the far end of the block. Identifying the visitor takes a little longer.",
+    "traits": [
+      "Vigilant even at lunch.",
+      "Generous with advance warning.",
+      "Occasionally overestimates the size of a threat."
+    ],
+    "story": [
+      "From the top of two very straight legs, Stretch keeps an eye on the approach to the flock. One chirp brings every head around."
+    ],
+    "gestures": [
+      "Rise onto the toes and hold the antennae still.",
+      "Flick both tips toward the approaching shape."
+    ],
+    "relationships": [
+      "Spike is always ready to respond.",
+      "Hoot can acknowledge an alert with one ear."
+    ],
+    "lines": [
+      {
+        "cue": "Movement",
+        "text": "Something coming!"
+      },
+      {
+        "cue": "A better look",
+        "text": "Small something."
+      },
+      {
+        "cue": "Correction",
+        "text": "Very fast leaf."
+      }
+    ],
+    "moment": "The flock turns together to watch a tiny mouse pass. Every head swings back toward Stretch. The mouse waves, and Stretch waves back.",
+    "status": "First pass",
+    "alias": "Stretch",
+    "group": "Birds"
+  },
+  {
+    "id": "b10",
+    "name": "Square Chick",
+    "title": "One Perch Ahead",
+    "summary": "Pin gives directions by going with you until you know the way.",
+    "traits": [
+      "Knows every hydrant on the route.",
+      "Prefers a clear view to a grand entrance.",
+      "Never forgets to count the travelers."
+    ],
+    "story": [
+      "A bin, a railing and a hydrant make a perfectly good map. Pin leapfrogs from one landmark to the next, keeping you in sight between stops."
+    ],
+    "gestures": [
+      "Point the whole body toward the next perch.",
+      "Scoot to the near edge and look back for both shoes."
+    ],
+    "relationships": [
+      "Bea knows the route by door number.",
+      "Stretch can see the next turn from farther away."
+    ],
+    "lines": [
+      {
+        "cue": "Setting out",
+        "text": "See the red one?"
+      },
+      {
+        "cue": "Checking back",
+        "text": "Both still with me?"
+      },
+      {
+        "cue": "At the corner",
+        "text": "You lead this bit."
+      }
+    ],
+    "moment": "You turn the right way before Pin shows you. For the first time all morning, the little guide settles in behind you.",
+    "status": "First pass",
+    "alias": "Pin",
+    "group": "Birds"
+  },
+  {
+    "id": "b11",
+    "name": "Owl",
+    "title": "Wide Awake in One Ear",
+    "summary": "Hoot could give a remarkably accurate account of everything that happened during a nap.",
+    "traits": [
+      "Economical with movement.",
+      "Recognizes friends by sound.",
+      "Saves a full awakening for exceptional events."
+    ],
+    "story": [
+      "The neighborhood is full of excellent places to sleep and interesting things to hear. Hoot has found an arrangement that allows for both."
+    ],
+    "gestures": [
+      "Twitch a single ear at approaching footsteps.",
+      "Follow the shoes with a slow turn, then let the head sink."
+    ],
+    "relationships": [
+      "Stretch gets one ear for ordinary alarms.",
+      "Brock suspects the audience is asleep through every joke."
+    ],
+    "lines": [
+      {
+        "cue": "An interruption",
+        "text": "Still listening."
+      },
+      {
+        "cue": "A louder interruption",
+        "text": "Other ear’s off duty."
+      },
+      {
+        "cue": "Morning",
+        "text": "Already had one of those."
+      }
+    ],
+    "moment": "Brock finishes a three-part routine to apparent silence. As the comedian turns away, a sleepy little chuckle comes from the perch.",
+    "status": "First pass",
+    "alias": "Hoot",
+    "group": "Birds"
+  },
+  {
+    "id": "b12",
+    "name": "Flamingo",
+    "title": "Precisely This Close",
+    "summary": "Flora knows the perfect distance for a friendship and can maintain it on one leg.",
+    "traits": [
+      "Elegant about personal space.",
+      "Attentive to the smallest invitation.",
+      "Determined to recover gracefully from a wobble."
+    ],
+    "story": [
+      "Step closer and Flora steps back. Step away and she follows. After a few careful exchanges you might realize she’s been keeping you company the entire time."
+    ],
+    "gestures": [
+      "Unfold the tucked leg for one measured backward step.",
+      "Follow a retreat just far enough, then tuck again."
+    ],
+    "relationships": [
+      "Plume admires the balance.",
+      "Confetti is practicing a long-distance hello."
+    ],
+    "lines": [
+      {
+        "cue": "An approach",
+        "text": "Lovely to see you there."
+      },
+      {
+        "cue": "One step nearer",
+        "text": "A little more there."
+      },
+      {
+        "cue": "After a wobble",
+        "text": "That was a turn."
+      }
+    ],
+    "moment": "You settle on a bench. Flora measures the gap, folds one leg and stays beside you through the whole sunset.",
+    "status": "First pass",
+    "alias": "Flora",
+    "group": "Birds"
+  },
+  {
+    "id": "b13",
+    "name": "Broccoli Top",
+    "title": "The Hair Gets the Last Laugh",
+    "summary": "Brock has three terrific jokes and a tuft with impeccable comic timing.",
+    "traits": [
+      "Studies the audience between gags.",
+      "Can keep a straight face through almost anything.",
+      "Will try a whole new routine for one shy smile."
+    ],
+    "story": [
+      "If you stay for the first joke, Brock will happily do the next two. The biggest laugh usually comes when the show is supposed to be over."
+    ],
+    "gestures": [
+      "Shake the tuft loose and freeze in a very dignified pose.",
+      "Bow after the third gag. Let the hair come back up last."
+    ],
+    "relationships": [
+      "Hoot is the toughest room in Brooklyn.",
+      "Broccoli makes a wonderful double act without trying."
+    ],
+    "lines": [
+      {
+        "cue": "Opening",
+        "text": "Quick question. How’s my hair?"
+      },
+      {
+        "cue": "After a flop",
+        "text": "Saving that one for later."
+      },
+      {
+        "cue": "Taking a bow",
+        "text": "We’ve both been delighted."
+      }
+    ],
+    "moment": "Brock performs an entire set for a sleeping owl. At the first little chuckle, the tuft pops upright before the comedian can turn around.",
+    "status": "First pass",
+    "alias": "Brock",
+    "group": "Birds"
+  },
+  {
+    "id": "b14",
+    "name": "Dot Triangle",
+    "title": "The Welcome Committee",
+    "summary": "Confetti greets you like you’ve been away for years. You were tying a lace.",
+    "traits": [
+      "Delighted by a familiar face.",
+      "Equally delighted by an unfamiliar one.",
+      "Believes a proper hello requires room to turn."
+    ],
+    "story": [
+      "Three hops and a full circle are usually enough to explain how good it is to see you. Sometimes the occasion calls for a second round."
+    ],
+    "gestures": [
+      "Hop three times, each one a little higher.",
+      "Circle both shoes and land exactly where the greeting began."
+    ],
+    "relationships": [
+      "Pom gets a quieter welcome from across the street.",
+      "Flora prefers a circle with a generous radius."
+    ],
+    "lines": [
+      {
+        "cue": "A reunion",
+        "text": "You’re back!"
+      },
+      {
+        "cue": "A first meeting",
+        "text": "You’re here!"
+      },
+      {
+        "cue": "The next corner",
+        "text": "What a day!"
+      }
+    ],
+    "moment": "Confetti gives a lamp post the full welcome. From behind it comes one small answering hop. Pom was there the whole time.",
+    "status": "First pass",
+    "alias": "Confetti",
+    "group": "Birds"
+  },
+  {
+    "id": "b15",
+    "name": "Flower Wing",
+    "title": "The Answering Curtsy",
+    "summary": "Posy can turn a formal introduction into a private little joke with a single flower.",
+    "traits": [
+      "Sweet with strangers.",
+      "Attentive to a partner’s timing.",
+      "Enjoys surprising a friend who knows every step."
+    ],
+    "story": [
+      "Mr. Bow begins the greeting. Posy watches for the dip, then opens the flowered wings. The last little flourish is just for him."
+    ],
+    "gestures": [
+      "Wait for the bow before dipping into a curtsy.",
+      "On the rise, turn one flower toward the friend and hold it there."
+    ],
+    "relationships": [
+      "Mr. Bow makes room for two even on a narrow curb.",
+      "Mango consults Posy about the angle of a gift."
+    ],
+    "lines": [
+      {
+        "cue": "A visitor",
+        "text": "We have company."
+      },
+      {
+        "cue": "Waiting",
+        "text": "Whenever you’re ready."
+      },
+      {
+        "cue": "A private aside",
+        "text": "That was your best one."
+      }
+    ],
+    "moment": "After the last visitor leaves, Mr. Bow turns and bows to Posy. She gives him the grandest curtsy of the day. They both hop once.",
+    "status": "First pass",
+    "alias": "Posy",
+    "group": "Birds"
+  },
+  {
+    "id": "b16",
+    "name": "Bowtie Bird",
+    "title": "After You, Always",
+    "summary": "Mr. Bow can wait through an entire rush hour for the right partner to arrive.",
+    "traits": [
+      "Impeccably polite.",
+      "Exact about the spacing of feet.",
+      "Happiest when the audience notices Posy."
+    ],
+    "story": [
+      "His greeting takes two birds. Until Posy is beside him, he’ll keep a place open and welcome visitors with a friendly glance."
+    ],
+    "gestures": [
+      "Take one neat sidestep to clear a space.",
+      "Bow to the visitor and hold the dip until Posy joins in."
+    ],
+    "relationships": [
+      "Posy knows exactly how long he can hold a bow.",
+      "Cap Bird appreciates a well-timed greeting."
+    ],
+    "lines": [
+      {
+        "cue": "An early guest",
+        "text": "One moment, please."
+      },
+      {
+        "cue": "A full introduction",
+        "text": "May I present my very dear friend?"
+      },
+      {
+        "cue": "Afterward",
+        "text": "I think they saw the flower."
+      }
+    ],
+    "moment": "A crowd gathers on Posy’s side. Mr. Bow shifts over one tiny step at a time until she has the best light on the whole sidewalk.",
+    "status": "First pass",
+    "alias": "Mr. Bow",
+    "group": "Birds"
+  },
+  {
+    "id": "b17",
+    "name": "Fan Crest",
+    "title": "Both Good Sides",
+    "summary": "Plume is willing to walk an extra block so you can make an informed choice between profiles.",
+    "traits": [
+      "Proud of the sweep of that crest.",
+      "Treats every storefront as a dressing room.",
+      "Appreciates a little pageantry in others."
+    ],
+    "story": [
+      "Side by side with a walker, Plume tips the crest back and puts on a show. A quick turn offers a second view before anybody has to ask."
+    ],
+    "gestures": [
+      "Strut in profile with one wing extended.",
+      "Sweep through a half-circle and present the other side."
+    ],
+    "relationships": [
+      "Flora makes balance look effortless.",
+      "Brock’s hair has a freedom Plume secretly envies."
+    ],
+    "lines": [
+      {
+        "cue": "Passing by",
+        "text": "Catch the light on that?"
+      },
+      {
+        "cue": "The return trip",
+        "text": "Now consider this side."
+      },
+      {
+        "cue": "At the glass",
+        "text": "Excellent turnout."
+      }
+    ],
+    "moment": "Plume stops beside a shop window to admire a particularly handsome bird. A second passerby stops too. Suddenly the reflection has an audience.",
+    "status": "First pass",
+    "alias": "Plume",
+    "group": "Birds"
+  },
+  {
+    "id": "b18",
+    "name": "Scarf Bird",
+    "title": "The Warm Side of a Shoe",
+    "summary": "Snug can find the one warm paving stone on a whole December sidewalk.",
+    "traits": [
+      "Feels a draft before the leaves move.",
+      "Approaches new friends one inch at a time.",
+      "Remembers everyone who ever shared a sunny spot."
+    ],
+    "story": [
+      "The scarf helps, but a stationary sneaker can block the wind beautifully. Stand still long enough and the shivering beside you gradually settles."
+    ],
+    "gestures": [
+      "Shiver from the toes up and sink the chin into the scarf.",
+      "Shuffle close and let the sheltered side relax first."
+    ],
+    "relationships": [
+      "Pom knows a quiet spot behind the lamp post.",
+      "Mango brings the widest leaves on windy mornings."
+    ],
+    "lines": [
+      {
+        "cue": "Checking the weather",
+        "text": "Is that breeze staying?"
+      },
+      {
+        "cue": "Moving closer",
+        "text": "Room for a scarf?"
+      },
+      {
+        "cue": "Settling in",
+        "text": "Oh. Toasty."
+      }
+    ],
+    "moment": "A sneeze lifts both feet off the ground. When Snug lands, the other sneaker has moved over to make a sheltered corner.",
+    "status": "First pass",
+    "alias": "Snug",
+    "group": "Birds"
+  },
+  {
+    "id": "b19",
+    "name": "Aviator",
+    "title": "The Return Flight",
+    "summary": "Ace flies away so convincingly that the first pass back comes as a complete surprise.",
+    "traits": [
+      "Daring on a tight bank.",
+      "Careful about a companion’s pace.",
+      "Partial to a little ceremony on landing."
+    ],
+    "story": [
+      "An abrupt takeoff looks like goodbye. Then the aviator comes sweeping back and keeps station just behind one shoulder for a stretch of your walk."
+    ],
+    "gestures": [
+      "Bank away sharply and loop back into view.",
+      "Match the walker’s pace, land with a short skid and salute."
+    ],
+    "relationships": [
+      "Stretch can spot the return long before anyone else.",
+      "Skip likes a race with a finish line visible from the air."
+    ],
+    "lines": [
+      {
+        "cue": "Takeoff",
+        "text": "See you in a second."
+      },
+      {
+        "cue": "Coming alongside",
+        "text": "How’s the view down there?"
+      },
+      {
+        "cue": "Landing",
+        "text": "That last inch was tricky."
+      }
+    ],
+    "moment": "You stop to watch the sky. Ace circles back, lands beside your shoes and looks up too. For once you’re both watching somebody else fly.",
+    "status": "First pass",
+    "alias": "Ace",
+    "group": "Birds"
   }
 ]

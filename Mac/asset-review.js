@@ -1,14 +1,16 @@
 // Review the selection in the existing library. Walk the rendered tiles in
 // their actual category order, even with a search or group filter applied.
-const assetReviewUI=(()=>{
+function createReviewUI(assetReviews,development=false){
  const by=id=>get('ar'+id),attaching=new Set()
  const votes=[['Keep','Keep current'],['Like','Like it'],['Revise','Revise']]
- const active=()=>page==='Asset Library'&&!!by('Note')
+ let study=null
+ const active=()=>page===(development?'Character Development':study?'3D Object Study':'Asset Library')&&!!by('Note')
  const tiles=()=>Array.from(get('shelfGrid').querySelectorAll('button[data-do^="catalog-pick:"]'))
  const idOf=b=>b.dataset.do.slice('catalog-pick:'.length)
- const selected=()=>browsing().id
- const current=()=>catalogRows.find(r=>r.id===selected())
+ const selected=()=>study?.row.id??browsing().id
+ const current=()=>study?.row??catalogRows.find(r=>r.id===selected())
  function select(id){
+  if(study)return study.select(id)
   if(page!=='Asset Library'||!assetAvailable(id))return
   const b=tiles().find(b=>idOf(b)===id)
   if(b)catalogAction('catalog-pick',id)
@@ -20,6 +22,7 @@ const assetReviewUI=(()=>{
   get('shelfGrid').querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
  }
  function step(delta){
+  if(study)return study.step(delta)
   const list=tiles(),i=list.findIndex(b=>idOf(b)===selected())
   if(i<0||list.length<2)return
   select(idOf(list[(i+delta+list.length)%list.length]))
@@ -40,7 +43,7 @@ const assetReviewUI=(()=>{
    </div>
    <div id="arSave" role="status"></div><div id="arNotice" role="status"></div>
    <button id="arCancelQueue" hidden>Cancel queue</button>
-   <button id="arReport" hidden>Open Asset Rounds</button>`
+   <button id="arReport" hidden>Open ${development?'Character Development':'Asset'} Rounds</button>`
  }
  function roundUI(){
   const s=assetReviews.state()
@@ -89,6 +92,7 @@ const assetReviewUI=(()=>{
  async function attach(row,file){
   if(!row||!file||attaching.has(row.id))return
   attaching.add(row.id);assetReviews.attaching(row.id,true);refresh(row.id)
+  const view=study?.view?.()
   const url=URL.createObjectURL(file)
   try{
    const img=new Image();img.src=url;await img.decode()
@@ -102,7 +106,7 @@ const assetReviewUI=(()=>{
    if(image.length>4000000)throw Error()
    const id=crypto.randomUUID()
    await assetReviews.jpg(id,image)
-   edit(row,{reference:id})
+   edit(row,{reference:id},view)
   }catch{note('Could not attach the image to '+row.name+'. Try a smaller PNG or JPEG.')}
   finally{
    URL.revokeObjectURL(url)
@@ -130,12 +134,13 @@ const assetReviewUI=(()=>{
  function refresh(id){
   if(!active())return
   roundUI()
-  if(!id)tiles().forEach(mark)
+  if(study)study.refresh()
+  else if(!id)tiles().forEach(mark)
   else{
    const tile=tiles().find(b=>idOf(b)===id)
    if(tile)mark(tile)
-   if(id!==selected())return
   }
+  if(id&&id!==selected())return
   const row=current(),value=assetReviews.get(row.id)||{}
   for(const b of by('Votes').children)b.setAttribute('aria-pressed',b.dataset.vote===value.vote)
   // Updating a vote or receiving a save acknowledgement must not move the
@@ -144,8 +149,8 @@ const assetReviewUI=(()=>{
   attachment(row,value.reference)
   previous(row.id)
  }
- function edit(row,patch){
-  assetReviews.edit(row,patch)
+ function edit(row,patch,view=study?.row.id===row.id?study.view?.():null){
+  assetReviews.edit(row,view?{...patch,view}:patch)
   refresh(row.id)
  }
  function show(row,actions){
@@ -160,8 +165,16 @@ const assetReviewUI=(()=>{
    </div>
    <div class="shelfHero">${catalogArt(row)}</div>
    <h2>${esc(row.name)}</h2>
-   <div class="ar-notes">
-    <div id="arVotes" role="group" aria-label="Review this asset">${votes.map(([vote,label])=>'<button data-vote="'+vote+'">'+label+'</button>').join('')}</div>
+   ${controls()}
+   <div class="stack">${actions}</div>`
+  panel.scrollTop=0
+  by('Next').disabled=by('Prev').disabled=list.length<2
+  by('Next').onclick=()=>step(1);by('Prev').onclick=()=>step(-1)
+  connect(row)
+ }
+ function controls(){
+  return `   <div class="ar-notes">
+    <div id="arVotes" role="group" aria-label="Review this ${development?'character profile':'asset'}">${votes.map(([vote,label])=>'<button data-vote="'+vote+'">'+label+'</button>').join('')}</div>
     <div id="arPrevious"></div>
     <label for="arNote">New feedback</label>
     <textarea id="arNote" placeholder="What would you change?" rows="4"></textarea>
@@ -169,11 +182,9 @@ const assetReviewUI=(()=>{
     <div class="ar-attach"><button id="arChoose">＋ Image</button><span>or paste with ⌘V</span><input type="file" id="arFile" hidden accept="image/png,image/jpeg,image/webp"></div>
     ${tools()}
    </div>
-   <div class="stack">${actions}</div>
    <dialog id="arImageDialog" aria-label="Feedback image"><div class="line"><h2>Feedback image</h2><button id="arClose">Close</button></div><img alt="Feedback reference"></dialog>`
-  panel.scrollTop=0
-  by('Next').disabled=by('Prev').disabled=list.length<2
-  by('Next').onclick=()=>step(1);by('Prev').onclick=()=>step(-1)
+ }
+ function connect(row){
   by('Inbox').onclick=()=>assetReviews.inbox(select)
   by('Submit').onclick=()=>assetReviews.submit()
   by('Report').onclick=()=>assetReviews.report()
@@ -207,16 +218,27 @@ const assetReviewUI=(()=>{
    Array.from(e.clipboardData?.items||[]).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile()
   if(file){e.preventDefault();attach(current(),file)}
  }
- function bind(){
-  tiles().forEach(mark)
+ function listen(){
   assetReviews.load()
   window.addEventListener('keydown',keyboard)
   window.addEventListener('paste',paste)
-  dispose3=()=>{
+  return ()=>{
    window.removeEventListener('keydown',keyboard)
    window.removeEventListener('paste',paste)
-   dispose3=()=>{}
   }
  }
- return {show,bind,refresh,select}
-})()
+ function bind(){
+  tiles().forEach(mark)
+  const stop=listen()
+  dispose3=()=>{stop();dispose3=()=>{}}
+ }
+ function bindStudy(context){
+  study=context
+  get(development?'devFeedback':'studyFeedback').innerHTML=controls()
+  const stop=listen()
+  connect(context.row)
+  return ()=>{stop();study=null}
+ }
+ return {show,bind,bindStudy,refresh,select}
+}
+const assetReviewUI=createReviewUI(assetReviews)

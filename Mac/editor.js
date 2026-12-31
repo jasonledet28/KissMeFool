@@ -735,7 +735,7 @@ window.labPage=(name,placed=false)=>{
 window.replayLaunch=args=>playtest(...args)
 window.labNotice=note
 window.labRefreshState=()=>{
- if(rigReview.busy||assetReviews.busy||missionIdeas.unsaved)return null
+ if(rigReview.busy||assetReviews.busy||characterDevelopment.busy||missionIdeas.unsaved)return null
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
  if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null

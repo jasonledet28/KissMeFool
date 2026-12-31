@@ -1,4 +1,4 @@
-#development{max-width:1100px;margin:auto;font-size:15px;line-height:1.55}
+#development{max-width:1420px;margin:auto;font-size:15px;line-height:1.55}
 #development nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
 #development nav button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
 #development article{background:var(--white);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
@@ -20,3 +20,33 @@
 #development blockquote{margin:4px 0;white-space:pre-line;font:19px/1.4 Georgia}
 #development footer{background:#e7efe4;padding:22px 4%}
 @media(max-width:960px){#development .devGrid{display:block}#development .devGrid>div+div{margin-top:26px}}
+#development .devLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,25vw,340px);gap:18px;align-items:start}
+#development .devLayout>aside{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:18px;background:var(--white);border:1px solid var(--edge);border-radius:18px;line-height:1.4}
+#development .devName{font:bold 25px/1.12 Georgia;letter-spacing:-.6px;margin:5px 0}
+#development #arImage{flex-wrap:wrap}
+#development #arImageDialog img{max-width:100%}
+#development nav button[data-vote=Like]::after{content:' ✓'}
+#development nav button[data-vote=Keep]::after{content:' −'}
+#development nav button[data-vote=Revise]::after{content:' ↺'}
+@media(max-width:1250px){
+ #development .devGrid{display:block}
+ #development .devGrid>div+div{margin-top:26px}
+ #development .devIntro img{width:120px}
+ #development .devIntro{flex-wrap:wrap}
+}
+@media(max-width:890px){
+ #development .devLayout{display:flex;flex-direction:column}
+ #development .devLayout>aside{width:100%;position:static;max-height:none}
+ #development .devIntro{flex-wrap:nowrap}
+}
+
+#development [hidden]{display:none}
+#development header{margin-bottom:16px}
+#development .devTools,#development .devSteps{display:flex;align-items:center;gap:8px}
+#development .devTools{margin-bottom:12px;flex-wrap:wrap}
+#development .devTools input{flex:1;min-width:145px}
+#development .devSteps{font-size:13px;font-variant-numeric:tabular-nums}
+#development #devIndex{min-width:60px;text-align:center}
+#development nav{position:relative;max-height:91px;overflow-y:auto;gap:6px;scrollbar-width:thin}
+#development nav button{padding:7px 11px;min-height:40px}
+#development #devEmpty{padding:22px;background:var(--white);border-radius:12px}

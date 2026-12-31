@@ -8,20 +8,41 @@ assert(file('character-development.css').includes('#development'))
 const start=editor.indexOf('const characterDevelopment=(()=>{')
 assert(start>=0)
 const area={},buttons=profiles.map(p=>({dataset:{profile:p.id},setAttribute(k,v){this[k]=v}}))
-const article={},rail={},panel={querySelectorAll:()=>buttons,querySelector:name=>name==='nav'?rail:article}
+const article={},rail={querySelector:()=>buttons.find(b=>b['aria-pressed'])},panel={querySelectorAll:()=>buttons,querySelector:name=>name==='nav'?rail:article}
 const image={},requests=[]
-const castIndex={'Crown Goose · Ink':{castId:'b0'},'Coffee Cop · Ink':{castId:'cop'},'Mrs. Bloom · Ink':{castId:'bloom'},'Graffiti Kid · Ink':{castId:'artist'}}
+const castIndex=JSON.parse(editor.match(/^const castIndex=(.*);$/m)[1])
+const expectedParts={mountain:'Mountain · Ink',ghost:'Ghost · Ink',b0:'Crown Goose · Ink',cop:'Coffee Cop · Ink',bloom:'Mrs. Bloom · Ink',artist:'Graffiti Kid · Ink'}
+assert.equal(new Set(profiles.map(p=>p.id)).size,profiles.length,'Duplicate profile')
+for(const [id,part] of Object.entries(expectedParts)){
+ assert.equal(castIndex[part]?.castId,id)
+ assert(profiles.some(p=>p.id===id),'Missing profile '+id)
+}
+const ids=Object.values(castIndex).map(p=>p.castId).filter(Boolean)
+assert.deepEqual(profiles.map(p=>p.id).sort(),[...new Set(ids)].sort(),'One profile per cast identity')
 const revision='Graffiti Kid · Cast revision'
 let hasRevision=true
 const viewsFor=part=>part!==revision||hasRevision
 const placementRig=vm.runInNewContext(editor.slice(editor.indexOf('function placementRig('),editor.indexOf('function packLiveRig('))+'\nplacementRig',{viewsFor,rigActionsFor:()=>['Rest']})
 const rigReview={portrait:async part=>{requests.push(part);return 'stand'}}
-const get=id=>id==='developmentPortrait'?image:id==='development'?panel:id==='developmentStyle'?{}:null
+let cleared=false
+const controls={devFeedback:{replaceChildren(){cleared=true}}},prefs=new Map()
+const localStorage={getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v)}
+const get=id=>id==='developmentPortrait'?image:id==='development'?panel:(controls[id]??={value:''})
+let bound
+const createReviewRounds=()=>({get:()=>({})})
+const createReviewUI=()=>({bindStudy(context){bound=context;return ()=>{bound=null}}})
 const feature=vm.runInNewContext(editor.slice(start,editor.indexOf('\n})()',start)+5)+'\ncharacterDevelopment',
- {area,get,castIndex,placementRig,viewsFor,rigReview,receivedRigLibrary:true,esc:s=>s,window:{scrollTo(){}}})
+ {area,get,localStorage,createReviewRounds,createReviewUI,dispose3:()=>{},castIndex,placementRig,viewsFor,rigReview,receivedRigLibrary:true,esc:s=>s,window:{scrollTo(){}}})
 feature.open()
 for(const p of profiles){
- rail.onclick({target:buttons.find(b=>b.dataset.profile===p.id)})
+ const button=buttons.find(b=>b.dataset.profile===p.id)
+ assert(area.innerHTML.includes('data-profile="'+p.id+'">'+p.name+'</button>'))
+ const before=requests.length
+ rail.onclick({target:button})
+ assert.equal(bound.row.id,p.id)
+ assert.equal(bound.row.name,p.name)
+ assert.equal(requests.length,before+1,p.name+' portrait missing')
+ assert.equal(button['aria-pressed'],true)
  assert.equal(requests.at(-1),p.id==='artist'?revision:Object.keys(castIndex).find(key=>castIndex[key].castId===p.id))
  if(p.id==='artist'){
   hasRevision=false
@@ -34,6 +55,26 @@ for(const p of profiles){
   assert(text&&article.innerHTML.includes(text),p.name+' missing '+text)
  }
 }
+const search=get('devSearch'),group=get('devGroup')
+search.value='gHost';search.oninput()
+assert.equal(bound.row.id,'ghost')
+get('devNext').onclick()
+assert.equal(bound.row.id,'r62')
+get('devPrev').onclick()
+assert.equal(bound.row.id,'ghost')
+search.value='zzz000';search.oninput()
+assert(cleared&&get('devContent').hidden&&get('devNext').disabled)
+search.value='';group.value='Birds';group.onchange()
+assert.equal(bound.row.id,'capbird')
+bound.step(-1)
+assert.equal(bound.row.id,'b19')
+bound.select('mountain')
+assert.equal(group.value,'')
+assert.equal(bound.row.id,'mountain')
+get('devRemaining').onclick()
+assert.equal(bound.row.id,'ghost')
+feature.open()
+assert.equal(bound.row.id,'ghost')
 const messages=[],shadow={querySelectorAll:()=>[]}
 const win={webkit:{messageHandlers:{studio:{postMessage:m=>messages.push(m)}}},flushPartsForUpdate:async()=>false,publishCast(){}}
 vm.runInNewContext(nav,{location:{pathname:'/Character%20Parts.html'},document:{createElement:()=>({attachShadow:()=>shadow}),body:{prepend(){},style:{}}},window:win,msg(){}})

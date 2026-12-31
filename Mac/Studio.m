@@ -2,7 +2,7 @@
 #import <WebKit/WebKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import "Team.h"
-typedef NS_ENUM(NSUInteger, ReviewKind) { CastKind, RigKind, AssetKind, ReviewKindCount };
+typedef NS_ENUM(NSUInteger, ReviewKind) { CastKind, RigKind, AssetKind, DevelopmentKind, ReviewKindCount };
 
 @interface Studio : NSObject <NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandler,WKNavigationDelegate,AVAudioPlayerDelegate>
 @end
@@ -454,8 +454,9 @@ typedef NS_ENUM(NSUInteger, ReviewKind) { CastKind, RigKind, AssetKind, ReviewKi
   });
   return;
  }
- if((d[@"assetRound"]||d[@"castRound"])&&message.webView==lab){
-  if(!(d[@"assetRound"]&&d[@"castRound"]))[self handleReviewRound:d];
+ int roundRequests=(d[@"assetRound"]!=nil)+(d[@"castRound"]!=nil)+(d[@"developmentRound"]!=nil);
+ if(roundRequests&&message.webView==lab){
+  if(roundRequests==1)[self handleReviewRound:d];
   return;
  }
  if(d[@"reviews"]&&message.webView==lab){
