@@ -23,7 +23,11 @@ const pair=[makeFoot(1),makeFoot(-1)]
         'const HighTops='+fit+';',
         'const castRoles='+json.dumps({key:id for id,_,key in json.loads((src.parent/'volume-order.json').read_text())})+';',
         core,read('cast-gait.js'),read('opening-neck.js'),read('phantom.js'),read('opening-bloom.js'),
-        read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('basket-mouse.js'),read('town-limbs.js'),read('town.js'),read('flock.js'),read('street-people.js'),read('opening.js'),
+        read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('basket-mouse.js'),
+        read('town-limbs.js'),read('broccoli-body.js'),read('broccoli.js'),read('gus.js'),
+        read('town-arms.js'),read('town-fabric.js'),read('town-heads.js'),read('town-hair.js'),
+        read('ollie.js'),read('court.js'),read('king.js'),read('town.js'),
+        read('flock.js'),read('street-people.js'),read('opening.js'),
         '};'
     ])
 

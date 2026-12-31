@@ -226,7 +226,7 @@ const syncPeople3=(()=>{
    for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),y=pos.getY(i)
     coords.push(x,-y)
-    if(inkId===181||inkId===182){
+    if(inkId===181||inkId===182||inkId===211||inkId===212){
      // Taper the shared extrusion at the knuckles and wrist. Keep its
      // front drawing and UVs unchanged as the palm rolls edge-on.
      const depth=Math.sqrt(max(.06,1-((y-5)/11)**2-(x/16)**2))
@@ -711,7 +711,7 @@ const syncPeople3=(()=>{
    wrist.scale.set(-s*1.28,1.28,1.78+.62*sin(PI*lift)**4)
   }
  }
- return (t,active)=>{
+ function syncPeople3(t,active){
   for(const [m,mask] of hidden)m.layers.mask=mask
   hidden.clear()
   for(const role of ['artist','cop']){
@@ -729,4 +729,7 @@ const syncPeople3=(()=>{
   for(const m of placed3)neighbor(m)
   return hidden.size>0
  }
+ syncPeople3.openHand=(wrist,id)=>kidHand(wrist,false,id)
+ syncPeople3.gripHand=(wrist,id)=>kidHand(wrist,true,id)
+ return syncPeople3
 })()

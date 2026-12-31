@@ -1,0 +1,187 @@
+// Fixed-length upper arms, forearms and the shared palmPath. Shoulder
+// anchors and link lengths come from the saved front, in Parts units.
+function makeTownArms(key,body,parts,bundle,joints){
+ const id=castRoles[key]||key
+ const ollie=id==='skater',nico=id==='nico',ace=id==='ace',jo=id==='hoops',pip=id==='pip'
+ const court=nico||ace||jo||pip
+ const full=['kid','spritz','surveyor','curator','mail'].includes(id)
+ const bare=id==='r28'||id==='r32'
+ const regular=['curly','r0','r1','r3','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15','r16','r19','r22','r24','r26'].includes(id)
+ if(!(court||ollie||full||bare||regular))return null
+ const generic=!court&&!ollie,tee=full||regular||ollie
+ // Keep bespoke limbs and attachments in the saved fitter. In particular
+ // do not substitute an open palm on a prop, wristband or animal puppet.
+ if(generic){
+  const saved=bundle.original?.front
+  if(!saved)return null
+  for(const [name,p] of parts){
+   if(bundle.custom[p.l.k])return null
+   if(/^(arm|forearm|hand|shoulder)_/.test(name)){
+    const base=saved.find(l=>l.id===name)
+    if(!base||['k','x','y','r','flip','scale','parent','px','py'].some(k=>p.l[k]!==base[k]))return null
+   }else if(/^(arm|forearm|hand|shoulder)_/.test(p.l.parent))return null
+  }
+ }
+ const small=id==='r26'||id==='r32'
+ const fabric=({surveyor:0x332e2c,r7:0x72ada4,r8:0x72ada4,r16:0x241d17})[id]??0xfff9ea
+ const width=parts.get('body').l.w*.5
+ const wide=id==='curator'||id==='r1'||id==='r9'||id==='r15'
+ const bent=id==='kid'||id==='spritz'
+ const standWidth=width+(full?11:7)
+ const ids=['arm','forearm','hand']
+ if(tee)ids.push('shoulder')
+ const hip=parts.get('body').origin,arms=[]
+ for(const side of [-1,1]){
+  const end=side<0?'left':'right'
+  const pieces=ids.map(k=>parts.get(k+'_'+end))
+  // Edited art and nonstandard chains keep the original surface fitter.
+  if(pieces.some(p=>!p||bundle.custom[p.l.k]||!bundle.stock[p.l.k]))return null
+  arms.push({side,end,pieces})
+ }
+ function paint(m,tag){paintMesh(m,tag);return m}
+ const cream=0xfff9ea
+ for(const arm of arms){
+  const {side:s,end,pieces}=arm,tag=s<0?211:212
+  const [a,b,c]=pieces.map(p=>p.origin.clone().sub(hip))
+  const onHip=jo&&s>0||(ollie||bent)&&s<0
+  // The tucked palms rest against the fabric. Ace crosses the near
+  // forearm over the far one in depth, clear of the jersey number.
+  a.z=ace?6:0
+  if(id==='r32'){
+   // The drawing hides the top of the arm beneath the square jaw.
+   // Start the moving elbow chain at the actual edge of the tee.
+   a.y-=22;b.y-=14;c.y-=9
+  }
+  b.z=ace?(s<0?35:48):onHip?6:0
+  c.z=ace?b.z+4:onHip?(ollie?31:bent?34:21):nico?18:4
+  if(nico){
+   // The lean shifts the shoulder sockets. Keep matching limb lengths
+   // on each side instead of stretching the arm opposite the lean.
+   b.x=s<0?-46:53
+   b.y=a.y-Math.sqrt(42**2-(a.x-b.x)**2)
+   c.x=s<0?-42:46
+   c.y=b.y-Math.sqrt(38**2-(b.x-c.x)**2-(b.z-c.z)**2)
+  }
+  if(ace){
+   b.x=s*40
+   c.x=-s*10
+   b.y+=3
+   c.y+=3
+  }
+  if(jo&&s>0)b.x=59
+  if(generic&&!onHip){
+   // A wide skirt needs a little more room at the cuff. Keep the
+   // original socket and the wrist directly underneath the elbow.
+   b.x=s*max(abs(b.x),standWidth)
+   c.x=s*max(abs(c.x),standWidth+2)
+   c.z=full?6:10
+   if(wide)c.z=14
+   if(id==='mail'&&s>0){c.x+=6;b.x+=4;c.z=-5}
+  }
+  const upper=a.distanceTo(b),lower=b.distanceTo(c)
+  const shoulder=group(body,a.x,a.y,a.z),elbow=group(shoulder,0,-upper),wrist=group(elbow,0,-lower)
+  const r=ollie||full?7.1:small?4.7:jo?5.42:5.03
+  const nodes=[shoulder,elbow,wrist,shoulder]
+  for(let i=0;i<pieces.length;i++){
+   const node=nodes[i],part=pieces[i]
+   node.userData.bind=[a,b,c,a][i].clone().add(hip)
+   joints.set(part.l.id,node)
+  }
+  shoulder.name='Upper arm '+end
+  elbow.name='Elbow '+end
+  paint(egg(shoulder,cream,0,0,0,r,r,r,18),tag)
+  paint(rod(shoulder,cream,r,V(),V(0,-upper),r*.94,18),tag)
+  paint(egg(elbow,cream,0,0,0,r*.95,r*.95,r*.95,18),tag)
+  paint(rod(elbow,cream,r*.94,V(),V(0,-lower),r*.87,18),tag)
+  if(tee){
+   const cuff=upper*(ollie||full?.68:.79),radius=ollie||full?16:small?9.3:11.25
+   const seam=cuff-(full||ollie?6:4.7),cap=radius*.81
+   const trim=id==='r13'?0xd3583e:id==='r19'?0x54895f:fabric
+   paint(egg(shoulder,fabric,0,-5,0,cap,cap*1.26,cap,22),209)
+   paint(rod(shoulder,fabric,cap,V(0,-5),V(0,-seam),radius*.97,26),209)
+   paint(rod(shoulder,trim,radius*.97,V(0,-seam),V(0,-cuff),radius,26),210)
+  }
+  syncPeople3.openHand(wrist,tag)
+  wrist.name='Open hand '+end
+  const scale=ollie||full?1.25:small?.8:jo?1.03:.96
+  wrist.scale.set(-s*scale,scale,1.56*scale)
+  const angles=(start,end)=>ace?
+   [Math.atan2((end.x-start.x)*s,start.y-end.y),-Math.atan2(end.z-start.z,hypot(end.x-start.x,start.y-end.y))]:
+   [Math.atan2((end.x-start.x)*s,hypot(start.y-end.y,end.z-start.z)),-Math.atan2(end.z-start.z,start.y-end.y)]
+  Object.assign(arm,{shoulder,elbow,wrist,onHip,upper,lower,
+   top:angles(a,b),bottom:angles(b,c),spread:Math.asin(clamp(((generic?max(abs(b.x),standWidth+2):ollie?69:jo?55:51)+(nico?5*s:0)-abs(a.x))/upper,.16,.8))})
+ }
+ // Each segment rotates from a down axis. Cancel the parent's rotation,
+ // never its translation, so a moving elbow carries the entire forearm.
+ const direction=new T.Quaternion(),euler=new T.Euler()
+ function aim(node,parent,angle,pitch,roll=0){
+  direction.setFromEuler(euler.set(pitch,roll,angle,ace?'ZXY':'XZY'))
+  if(parent)node.quaternion.copy(parent).invert().multiply(direction)
+  else node.quaternion.copy(direction)
+  return direction
+ }
+ return function poseTownArms(g,t,u,hop){
+  const beat=TAU*t*(u.castMotion?.speed??100)/100
+  const weight=g.weight,run=g.runBlend,jump=clamp(hop/46)
+  const chat=u.act==='Talk'?.76+.14*sin(beat*2):0
+  const breathe=u.act==='Rest'?0:sin(.44*beat)*(1-weight)
+  for(const arm of arms){
+   const {side:s,shoulder,elbow,wrist,onHip,top,bottom,spread}=arm
+   const wave=s<0?g.wave:0,speak=(ollie||full?s>0:s<0)?chat:0
+   const flutter=wave*sin(beat*2-.6)
+   const swing=s*g.drive*(.5+.31*run)
+   let a=top[0],b=bottom[0],x=top[1],y=bottom[1]
+   let hand=onHip?b*.78:b*.51,roll=s*.51
+   if(ace){
+    // Unfold the forearms in front of the jersey before the elbow
+    // swings back. Retain the crossed pose through quiet conversation.
+    const unfold=clamp(weight+wave),out=ease(clamp(unfold*1.7))
+    const sweep=ease(clamp((unfold-.56)/.44))
+    a=mix(a,.46+1.04*wave,sweep)
+    b=mix(b,-.07+.21*run+2.36*wave+.1*flutter,out)
+    x=mix(x-.025*breathe,(swing+.24)*(1-wave),sweep)
+    y=mix(y,-.35*wave+(1-wave)*(swing-.68-.50*run),sweep)
+    hand=b+.2*flutter
+    roll=s*(.13+.25*weight-3.17*wave)
+   }else{
+    // Swing opposite the advancing foot. Move the elbow out before
+    // drawing the lower hand past the hip in the transition to stride.
+    a=mix(a,spread*(court?.82:1),weight)+.018*breathe+.25*jump
+    b=mix(b,.065-.04*run,Math.sqrt(weight))+.12*jump
+    x=mix(x,swing+.13,weight)-.42*jump
+    y=mix(y,swing-.35-.69*run,weight)-.63*jump
+    hand=mix(hand,.025,weight)+.2*jump
+    const raise=clamp(wave+speak*1.3)
+    a=mix(a,wave?1.53:ollie||full?.75:.83,raise)
+    b=mix(b,wave?2.36+.1*flutter:2.09+.26*speak,raise)
+    x=mix(x,-.18,raise);y=mix(y,-.31,raise)
+    if(small||id==='r28'){
+     // A small chest sits directly under the cheeks. Reach forward
+     // and out, with the wrist clear of the face as the palm rises.
+     a=mix(a,1.14,wave)
+     b=mix(b,2.29+.21*flutter,wave)
+     x=mix(x,-.80,wave)
+     y=mix(y,1.17,wave)
+    }
+    hand=mix(hand,b,raise)+.24*flutter
+    roll=s*(.48+.24*weight-3.5*raise)
+    if(small||id==='r28')roll+=s*.68*wave
+   }
+   if(weight>0){
+    // During the pass keep the fingers outside the shorts. Only open
+    // the elbow while the wrist is beside the hip, never at full reach.
+    const z=shoulder.position.z-arm.upper*sin(x)*(ace?1:cos(a))-arm.lower*sin(y)*(ace?1:cos(b))
+    const radius=(generic?width+(full?16:12):ollie?69:jo||ace?57:54)+(nico?4*s:0)
+    const inner=radius*Math.sqrt(max(0,1-(z/(generic?width+16:ollie?59:47))**2))
+    const span=s*shoulder.position.x+arm.upper*sin(a)*(ace?cos(x):1)
+    const fromHip=(inner-span)/(arm.lower*(ace?max(.35,cos(y)):1))
+    b=mix(b,max(b,Math.asin(clamp(fromHip,-.5,.75))),ease(clamp(weight*2)))
+   }
+   aim(shoulder,null,s*a,x)
+   const fore=aim(elbow,shoulder.quaternion,s*b,y)
+   wrist.quaternion.copy(fore).invert()
+   direction.setFromEuler(euler.set(y+.12,roll,s*hand,ace?'ZXY':'XZY'))
+   wrist.quaternion.multiply(direction)
+  }
+ }
+}

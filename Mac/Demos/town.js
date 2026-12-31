@@ -1,3 +1,25 @@
+// Placed residents only advance their walking phase. Start each gesture
+// on entry. The editor and street walkers already own an action clock.
+function townActionClock(){
+ const clocks=new WeakMap()
+ return (g,u,t,placed)=>{
+  let c=clocks.get(u)
+  if(!c||t<c.t||t-c.t>.35){
+   c={phase:0,t,wave:0}
+   clocks.set(u,c)
+  }
+  if(c.act!==u.act){c.phase=0;c.t=t;c.act=u.act}
+  const duration=u.act==='Wave'?2:1
+  c.phase=(c.phase+(t-c.t)*(u.castMotion?.speed??100)/(100*duration))%1
+  c.t=t
+  const f=placed?c.phase:(u.phase??0)
+  // Keep the last reach on exit. Otherwise an already lowered arm
+  // pops back up for one frame at the start of Idle.
+  if(u.act==='Wave')c.wave=ease((f-.07)/.22)*ease((.94-f)/.21)
+  g.wave*=c.wave
+  return f
+ }
+}
 // Build once from the saved Stand. The drawing remains in the original
 // rig, and each fitted component keeps a joint in three dimensions.
 function makeTown3(key,bundle,images,solver=liveActor){
@@ -10,8 +32,31 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const origin=V(m.e-240,397-m.f)
   parts.set(l.id,{l,m,f,origin,item,image:surface(images),order:parts.size})
  }
+ // Only fit the known stock shapes. A swapped part or imported
+ // drawing stays on its own saved surface in the general fitter.
+ const role=castRoles[key]
+ const source=new Map((bundle.original?.front||[]).map(l=>[l.id,l.k]))
+ const stock=[...parts.values()].every(p=>!bundle.custom[p.l.k]&&bundle.stock[p.l.k]&&
+    (!source.has(p.l.id)||source.get(p.l.id)===p.l.k))
+ const complete=names=>names.every(k=>parts.has(k))
+ const limbs=['left','right'].every(s=>['leg','shoe','arm','forearm','hand','eye'].every(k=>parts.has(k+'_'+s)))
+ if(stock&&limbs&&complete(['head','body','mouth','shorts'])){
+  const asset=id=>parts.get(id)?.l.k
+  if(role==='r27'&&parts.size===20&&asset('head')==='pose-d3374ad4bde184142c402b61'&&complete(['sprout','pocket']))
+   return makeBroccoli3(root,parts,key)
+  if(role==='gus'&&parts.size===26&&asset('head')==='pose-15fbdc59d07b04f80093ef35'&&
+     asset('prop_right')==='pose-907a7887ca2442d7870111fc')return makeGus3(root,parts,key)
+  if(role==='skater'&&parts.size===24&&asset('head')==='pose-4db2d40fc4954c42582b6b43'&&
+     asset('smiley_print')==='piece-cf0437b3f0df6636c327cc36'&&complete(['shoulder_left','shoulder_right','bolt_patch']))
+   return makeOllie3(root,parts,key,bundle)
+  if(['hoops','nico','pip','ace'].includes(role)&&parts.size===24&&
+     complete(['headband_patch','hair','hat','freckles','jersey_number','jersey_tag']))
+   return makeCourt3(root,parts,key,bundle)
+ }
  // Paint the saved rear costume onto the opposite half of each solid.
  // Keep heads separate from shirts so the neck can rotate independently.
+ const fittedHair=stock&&townSculptedHair.includes(role)&&['head','eye_left','eye_right'].every(id=>parts.has(id))&&
+  (parts.has('hair')||parts.has('hair_front'))&&(role!=='kid'||parts.has('hat')&&parts.has('cap_patch'))
  const back={}
  if(rig.available.includes(4)){
   rig.reset()
@@ -20,6 +65,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const c=document.createElement('canvas'),ctx=c.getContext('2d')
    c.width=c.height=768
    for(const l of rear.ls){
+    if(type==='head'&&fittedHair)continue
     if(l.hide||!rear.mats.has(l))continue
     // The back of an unadorned skull is already filled by the
     // shell. Its flat drawing would project a second contour across it.
@@ -45,8 +91,10 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const {l,f,m,image}=p,id=l.id
   if(!image)throw Error('Missing '+key+' '+id)
   const detail=/^(pony|hair_front|shoulder_left|shoulder_right)$/.test(id)
-  const w=clamp(Math.ceil(f.w*(detail?1.22:.73)),9,detail?158:86)
-  const h=clamp(Math.ceil(f.h*(detail?1.22:.73)),9,detail?158:90)
+  const lobes=id==='head'&&['r31','r14','r20','r25','r3','r26','r28','r32'].includes(role)
+  const stamp=anchor&&depth<=.11
+  const w=clamp(Math.ceil(f.w*(lobes?1.45:detail?1.22:stamp?.5:.91)),9,lobes?178:detail?158:108)
+  const h=clamp(Math.ceil(f.h*(lobes?1.45:detail?1.22:stamp?.5:.91)),9,lobes?192:detail?158:118)
   const tile=document.createElement('canvas'),n=w+2
   tile.width=n;tile.height=h+2
   const c=tile.getContext('2d');c.drawImage(image,1,1,w,h)
@@ -85,7 +133,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    }
    paint.putImageData(out,0,0)
   }
-  const loft=solid&&/^(head|body|hair|hat)$/.test(id)&&
+  const loft=solid&&!lobes&&/^(head|body|hair|hat)$/.test(id)&&
     !(id==='head'&&/High Five|Star Head/.test(name))&&
     !(id==='hair'&&p.order<skull.order)&&!(id==='hat'&&/Princess/.test(name))
   if(solid){
@@ -100,9 +148,21 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const [num,r,g,b]=[...count.values()].sort((a,b)=>b[0]-a[0])[0]||[1,255,248,230]
    paint.fillStyle=id==='head'&&name==='Astronaut'?'#fff8e6':'rgb('+[r,g,b].map(x=>Math.round(x/num)).join(',')+')'
    paint.fillRect(0,0,n,h+2)
+   if(stock&&role==='king'&&id==='body'){
+    // The king's belly and shirt are a single drawing. Continue the
+    // hem over the flank instead of filling both with the shirt colour.
+    const y=Math.round((.568*h)+1)
+    paint.fillStyle='#ffedcf';paint.fillRect(0,y,n,h+2-y)
+    paint.fillStyle='#291f1a';paint.fillRect(0,y-1,n,3)
+   }
   }
   const zMap=new Float32Array(d.length),inv=m.inverse()
-  const zMax=max(.55,radius*depth*hypot(m.a,m.b))
+  const zMax=stamp?0:lobes?min(30,radius*.59):max(.55,radius*depth*hypot(m.a,m.b))
+  // A raised print stays part of its underlying panel. Independent
+  // objects, such as ears and collars, keep a separate outside line.
+  p.tag=anchor?anchor.tag:id==='body'?221:id==='head'?224:
+   /^hair/.test(id)?226:/^(hat|headwear)$/.test(id)?227:
+   /^ear/.test(id)?225:/^(arm|hand|forearm|shoulder)_/.test(id)?(id.endsWith('left')?222:223):228
   p.radius=zMax
   p.zAt=(x,y)=>{
    const u=clamp(((x+240)*inv.a+(397-y)*inv.c+inv.e-f.x)/dx+.5,0,w+.99)
@@ -115,22 +175,24 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const index=j*n+i,u=(i-.5)/w,v=(j-.5)/h
    const a=f.x+u*f.w,b=f.y+v*f.h,x=m.a*a+m.c*b+m.e-240,y=397-(m.b*a+m.d*b+m.f)
    const r=d[index]/(radius||1),curve=r*(2-r)
-   const thick=zMax*(id==='head'?Math.sqrt(curve):.24*Math.sqrt(curve)+.76*curve)
+   const thickness=lobes?Math.sqrt(1-(1-clamp(d[index]/(role==='r31'?14:24)))**2):id==='head'?Math.sqrt(curve):.24*Math.sqrt(curve)+.76*curve
+   const thick=zMax*thickness
    const band=solid?1-ease((d[index]-min(3,radius*.32))/min(3.5,radius*.45)):0
    wall.push(band,band)
-   const z=offset+(anchor?max(anchor.radius*.23,anchor.zAt(x,y)):0)
+   const z=offset+(anchor?max(anchor.radius*.16,anchor.zAt(x,y)):0)
    zMap[index]=z+thick
    pos.push(x,y,z+thick,x,y,z-thick);uv.push(u,1-v,u,1-v)
    if(!i||!j||!(d[index]||d[index-1]||d[index-n]||d[index-n-1]))continue
    const A=2*index,B=A-2,C=A-2*n,D=C-2
-   tris.push(D,B,A,D,A,C,D+1,A+1,B+1,D+1,C+1,A+1)
+   tris.push(D,B,A,D,A,C)
+   if(!stamp)tris.push(D+1,A+1,B+1,D+1,C+1,A+1)
   }
   if(loft){
    // Follow the horizontal sections of the original silhouette. Front
    // pigments span a half-turn only. The rear keeps the costume color.
-   const rows=[],slices=48
+   const rows=[],slices=64
    const boxy=/TV|Spritz|House Head|Robot/.test(name)&&id!=='body'||name==='TV'
-   const depthRatio=(id==='body'?.68:id==='head'?.88:.8)
+   const depthRatio=(id==='body'?.68:id==='head'?.82:.8)
    const maxDepth=(id==='hat'?min(f.w*.49,f.h*.93):id==='body'?min(f.w*.35,f.h*.48):min(f.w*.455,f.h*.56))
    const cap=/^(hat|hair|headwear|hair_back|roof)$/.test(id)
    for(let j=1;j<=h;j++){
@@ -143,6 +205,16 @@ function makeTown3(key,bundle,images,solver=liveActor){
     rows.push({j,r,x,z:min(maxDepth,dx*r*depthRatio)})
    }
    if(rows.length>1){
+    // Smooth the sampled outline before both the shell and its
+    // attachments use it. Otherwise ink on the cheek can disappear
+    // into a different approximation of the same scanline.
+    const smooth=rows.map((q,i)=>{
+     const a=rows[max(0,i-1)],b=rows[min(rows.length-1,i+1)]
+     const c=rows[max(0,i-2)],e=rows[min(rows.length-1,i+2)]
+     const avg=k=>(6*q[k]+4*(a[k]+b[k])+c[k]+e[k])/16
+     return {j:q.j,r:avg('r'),z:avg('z'),x:avg('x')}
+    })
+    rows.splice(0,rows.length,...smooth)
     const first=rows[0],last=rows.at(-1)
     rows.unshift({...first,j:first.j-.5,r:0,z:0})
     rows.push({...last,j:last.j+.5,r:0,z:0})
@@ -150,8 +222,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
     p.radius=max(...rows.map(row=>row.z))
     const weights=(x)=>Math.sign(x)*Math.pow(abs(x),boxy?.39:.9)
     for(let k=0;k<rows.length;k++){
-     const row=rows[k],a=rows[max(0,k-1)],b=rows[min(rows.length-1,k+1)]
-     const r=(row.r*6+a.r+b.r)/8,z=(row.z*6+a.z+b.z)/8,x=(row.x*6+a.x+b.x)/8
+     const row=rows[k],{r,z,x}=row
      for(let q=0;q<slices;q++){
       const theta=q*TAU/slices,across=weights(sin(theta)),front=weights(cos(theta))
       const u=(x+across*r-.5)/w,v=(row.j-.5)/h
@@ -188,9 +259,9 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const color=solid?new T.Texture(fillTile):texture
   color.needsUpdate=true
   const material=new T.ShaderMaterial({side:T.DoubleSide,
-   uniforms:{rear:{value:back[id==='body'?'body':'head']||color},closed:{value:loft||(solid&&/^(pony|hair_front|hair_back|hair|head|petals|saucer|shoulder_left|shoulder_right)$/.test(id))},drawing:{value:texture},fill:{value:color},padding:{value:new T.Vector2(1/n,1/(h+2))},tag:{value:((solid?(id==="head"?164:163):184)+24)/255}},
+   uniforms:{rear:{value:back[id==='body'?'body':'head']||color},closed:{value:loft||(solid&&/^(pony|hair_front|hair_back|hair|head|petals|saucer|shoulder_left|shoulder_right)$/.test(id))},drawing:{value:texture},fill:{value:color},padding:{value:new T.Vector2(1/n,1/(h+2))},tag:{value:(p.tag+24)/255}},
    vertexShader:'attribute float rim; varying float border; varying vec2 st; varying vec2 reverseUV;void main(){border=rim;reverseUV=vec2(240.-position.x,83.+position.y)/480.;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying float border; varying vec2 st; varying vec2 reverseUV; uniform vec2 padding; uniform sampler2D rear;uniform sampler2D fill;uniform sampler2D drawing;uniform float tag;uniform bool closed;void main(){vec4 col=texture2D(drawing,st);if(col.a<.42&&!closed)discard;vec4 tint=texture2D(fill,padding+(1.-2.*padding)*st);vec3 wall=tint.a<.05?vec3(.99,.96,.89):tint.rgb/max(.01,tint.a);if(col.a<.65)col.rgb=wall;vec4 back=texture2D(rear,reverseUV);vec3 base=mix(col.rgb,wall,min(border,1.));gl_FragColor=vec4(mix(base,back.rgb,back.a*max(0.,border-1.)),tag);}'})
+   fragmentShader:'varying float border; varying vec2 st; varying vec2 reverseUV; uniform vec2 padding; uniform sampler2D rear;uniform sampler2D fill;uniform sampler2D drawing;uniform float tag;uniform bool closed;void main(){vec4 col=texture2D(drawing,st);if(col.a<.47&&!closed)discard;vec4 tint=texture2D(fill,padding+(1.-2.*padding)*st);vec3 wall=tint.a<.05?vec3(.99,.96,.89):tint.rgb;if(col.a<.65)col.rgb=wall;vec4 back=texture2D(rear,reverseUV);vec3 base=mix(col.rgb,wall,step(.71,border));gl_FragColor=vec4(mix(base,back.rgb,step(.52,back.a)*step(1.5,border)),tag);}'})
   const mesh=new T.Mesh(g,material);mesh.name=id;p.mesh=mesh
   return p
  }
@@ -205,26 +276,144 @@ function makeTown3(key,bundle,images,solver=liveActor){
   parent.add(p.mesh)
   p.mesh.position.copy(parent.userData.bind).negate()
  }
- fit(torso,.88);mount(torso,body)
+ const skip=new Set()
+ const cabinet=role==='r21'&&['body','eye_left','eye_right'].every(k=>{
+  const l=parts.get(k)?.l
+  return l&&!bundle.custom[l.k]&&source.get(k)===l.k
+ })
+ if(!(cabinet&&sculptTownHead(role,torso,0,skip)))fit(torso,.88)
+ mount(torso,body)
  const lead=skull===torso?0:max(8,torso.radius*.47)
- if(skull!==torso){fit(skull,.91,null,lead);mount(skull,head)}
+ const stockHead=stock&&skull!==torso&&[...parts.values()].every(({l})=>{
+  if(l.id!=='head'&&l.parent!=='head')return true
+  const saved=bundle.original?.front?.find(p=>p.id===l.id)
+  // The pilot's entire saved head is offset. Match each feature in
+  // head space, while retaining the actual saved skull transform.
+  if(role==='r18'&&saved){
+   const base=bundle.original.front.find(p=>p.id==='head')
+   return base&&['k','scale','r','flip','px','py','w','h'].every(k=>saved[k]===l[k])&&
+    ['x','y'].every(k=>abs(l[k]-skull.l[k]-saved[k]+base[k])<.001)
+  }
+  return saved&&['k','x','y','scale','r','flip','px','py','w','h'].every(k=>saved[k]===l[k])
+ })
+ const roundFace=stockHead&&(
+  role==='king'&&parts.size===23&&skull.l.k==='pose-34d37d837db8e59da9231b8d'&&
+    complete(['hat','ear_left','ear_right','eye_left','eye_right','whiskers','nose','mouth'])||
+  role==='r18'&&skull.l.k==='pose-097557d7ea6d23d3e9999899'&&complete(['eye_left','eye_right','mouth'])||
+  role==='r24'&&parts.size===18&&skull.l.k==='pose-c3306110ae1e325a50bd3bef'&&complete(['lashes','eyes'])||
+  role==='r12'&&parts.size===20&&skull.l.k==='pose-994a26a2be359ca6a28dbaeb'&&complete(['tuft','eye_left','eye_right','mouth']))
+ if(skull!==torso&&!roundFace){
+  if(!(stockHead&&sculptTownHead(role,skull,lead,skip)))fit(skull,.91,null,lead)
+  mount(skull,head)
+ }
  if(name==='Alien'){
   for(const sign of [-1,1]){
-   const tip=V(sign*30,126,lead)
-   rod(head,ink,1.75,V(sign*18,89,lead),tip)
-   egg(head,ink,tip.x,tip.y,tip.z,5)
+   const tip=V(sign*36,126+2*sign,lead)
+   rod(head,ink,1.75,V(sign*21,88,lead),tip)
+   egg(head,ink,tip.x,tip.y,tip.z,5.7)
   }
-  // A continuous hull and portholes, with no cut-out strip edge-on.
-  egg(body,0x6eb6b2,0,-6,0,81,13.5,62,48)
-  for(let i=0;i<14;i++){
-   const a=TAU*i/14
-   egg(body,gold,78*sin(a),-6,60*cos(a),4.2)
+  // A shallow circular cabin with the lamps seated in its outer wall.
+  const deck=group(body,0,-4,0)
+  const radial=([y,r],a)=>V(r*sin(a),y,r*cos(a))
+  townFabric.ring(deck,221,0xb9dbcc,[[-22,0],[-21,33],[-19,48],[-16,57],[-10,68]],radial,80)
+  townFabric.ring(deck,221,0x467a78,[[-10,68],[-9,78],[-7,82],[-4,83],[5,83],[8,81],[10,77]],radial,80)
+  townFabric.ring(deck,221,0xb9dbcc,[[10,77],[10,0]],radial,80)
+  for(const [y,r] of [[-10,68],[10,77]])townFabric.seam(deck,221,ink,1.9,a=>radial([y,r],a))
+  for(let i=0;i<20;i++){
+   const a=TAU*i/20
+   const lamp=egg(deck,gold,83*sin(a),.5,83*cos(a),4.65,4.4,.7,22)
+   lamp.rotation.y=a
+   paintMesh(lamp,221)
   }
  }
  const arms=[],eyes=[],accents=[]
+ const sculpt=fittedHair?townHeadAccents(role,parts,skull,head,lead,eyes):new Set()
+ if(skull.solidEyes)for(const id of ['eye_left','eye_right']){
+  const p=parts.get(id)
+  if(!p)continue
+  const {x,y}=p.origin,l=p.l
+  const eye=group(head,x-skull.origin.x,y-skull.origin.y,skull.zAt(x,y)-.27)
+  eye.name=id
+  const r=l.w*l.scale*.46
+  paintMesh(egg(eye,0x241d17,0,0,0,r,l.h*l.scale*.475,r*1.06,24),skull.tag)
+  eyes.push(eye);skip.add(id)
+ }
+ const pony=stock&&role==='r17'&&parts.get('pony')?.l.parent==='forearm_left'
+ const frog=stock&&role==='r4'&&parts.get('frog')?.l.parent==='hand_right'
+ const parrot=stock&&role==='r2'&&parts.get('prop')?.l.parent==='shoulder_right'
+ const watch=stock&&role==='pizza'&&parts.has('prop_right')
+ const plaid=stock&&role==='r10'&&parts.get('waist_shirt')?.l.k==='piece-6594136be551cd98796ce61b'
  let mouth
+ // Fitted facial volumes use the same saved attachment points as the
+ // drawing. Keep the bill hinge and eye pivots on the rotating head.
+ if(roundFace&&role==='king')mouth=makeKingHead(head,lead,eyes,accents,skip)
+ else if(roundFace){
+  skip.add('head')
+  const black=0x241d17,paper=0xfff9ea
+  const {dye,ring}=townFabric
+  function part(id,z){
+   skip.add(id)
+   const p=parts.get(id).origin.clone().sub(skull.origin)
+   const node=group(head,p.x,p.y,z)
+   node.name=id
+   return node
+  }
+  function oval(parent,tag,c,x,y,z,w,h,d){
+   const m=add(parent,new T.Mesh(new T.SphereGeometry(1,40,24),mat(c)),x,y,z)
+   m.scale.set(w,h,d)
+   return dye(m,tag)
+  }
+  function hair(parent,r,points){
+   const pts=points.map(v=>V(...v))
+   dye(path(parent,black,r,pts,14),224)
+   for(const p of [pts[0],pts[pts.length-1]])dye(egg(parent,black,p.x,p.y,p.z,r),224)
+  }
+  const width=skull.l.w*.5-.9,height=skull.l.h*.5-.9
+  const cy=(skull.l.py-.5)*skull.l.h,depth=width*.894
+  if(role==='r18'){
+   const form=[[-9,0],[-8,5],[-4,12],[5,23],[16,36],[28,47],[37,53],[46,57],[54,58.5],[61,58.6],[68,57.7],[76,54.6],[84,49],[91,41],[96,32],[100,20],[102,10],[102.5,0]]
+   ring(head,224,paper,form,([y,r],a)=>V(r*sin(a),y,lead+.9*r*cos(a)))
+   for(const s of [-1,1]){
+    const eye=part(s<0?'eye_left':'eye_right',lead+(s<0?47:48.6))
+    eye.rotation.set(-.24,s*.35,-s*.37,'YXZ')
+    oval(eye,224,black,0,0,0,10.7,15.3,5.9)
+    eyes.push(eye)
+   }
+   mouth=part('mouth',lead+35.4)
+   hair(mouth,1.75,[[-8,-1,.1],[-3,-1.7,.15],[3,-1,.2],[8,2.6,.9]])
+  }else{
+   oval(head,224,paper,0,cy,lead,width,height,depth)
+  }
+  if(role==='r24'){
+   const eye=part('eyes',lead+depth-6.5)
+   oval(eye,225,paper,0,0,0,21.9,24.6,10.8)
+   oval(eye,225,black,3.1,.75,9.65,9.7,13.8,6.8)
+   const lashes=part('lashes',lead)
+   for(const s of [-1,0,1])hair(lashes,1.58,[[s*9,0,0],[s*11,8,s*3],[s*13,14+(s===0?2:0),s*6]])
+  }else if(role!=='r18'){
+   for(const id of ['eye_left','eye_right']){
+    const p=parts.get(id).origin.clone().sub(skull.origin)
+    const z=lead+depth*Math.sqrt(max(0,1-(p.x/width)**2-((p.y-cy)/height)**2))
+    const eye=part(id,z-.12)
+    eye.position.y+=1.8
+    oval(eye,224,black,0,0,0,4.52,6.55,5.3)
+    eyes.push(eye)
+   }
+   const crest=part('tuft',lead)
+   for(const s of [-1,1])hair(crest,1.95,[[s*6,5,0],[s*11,17,s*3],[s*17,24,s*6],[s*21,23,s*8]])
+   hair(crest,2,[[0,6,0],[-1,19,1],[.5,28,2],[4,29,2]])
+   const beak=part('mouth',lead+depth-10)
+   beak.position.y-=.7
+   const bill=([z,w,high,y],a)=>V(w*sin(a),y+high*cos(a),z)
+   ring(beak,225,0xffc633,[[0,0,0,1],[3,21,8,2],[9,25,10,2.6],[14,25.6,9,2.3],[21,24,6.9,1],[28,19,5.3,.5],[32,12,4.4,.2],[34,6,3,0],[35,0,0,0]],bill)
+   mouth=group(beak,0,-4,0)
+   ring(mouth,228,0xf6ad33,[[3,0,0,0],[9,18,6,-.7],[15,21,5.8,-1],[23,19,5,-1.2],[29,13,4.5,-.9],[31,0,0,0]],bill)
+   for(const side of [-1,1])oval(beak,225,black,side*5.1,4.65,31.4,1.64,1.38,2.1)
+  }
+ }
  const joints=new Map()
- for(const side of [-1,1]){
+ const moveArms=['skater','hoops','ace','nico','pip'].includes(role)?null:makeTownArms(key,body,parts,bundle,joints)
+ if(!moveArms)for(const side of [-1,1]){
   const end=side<0?'left':'right'
   const arm=parts.get('arm_'+end),fore=parts.get('forearm_'+end),hand=parts.get('hand_'+end)
   if(!arm)continue
@@ -236,20 +425,52 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const sleeve=egg(shoulder,0xa694be,-side*2,0,-z*.55,9,8,z*.86,24)
    paintMesh(sleeve,163)
   }
-  const elbow=pivot(shoulder,(fore||hand||arm).origin.clone().setZ(z))
-  const wrist=pivot(elbow,(hand||fore||arm).origin.clone().setZ(z))
+  // The frog rests on a forearm carried in front of the shirt.
+  const pilot=stock&&name==='Alien',support=frog&&side>0,restZ=pilot?56:support?torso.radius+4:z
+  const elbow=pivot(shoulder,(fore||hand||arm).origin.clone().setZ(pilot?32:restZ))
+  const wrist=pivot(elbow,(hand||fore||arm).origin.clone().setZ(restZ))
   arms.push({side,shoulder,elbow,wrist})
   for(const [id,o] of [['arm',shoulder],['forearm',elbow],['hand',wrist],['shoulder',shoulder]]){
    const p=parts.get(id+'_'+end)
    if(!p)continue
-   mount(fit(p,id==='hand'?.72:.94,null,z+(id==='shoulder'?2:0)),o)
+   if(stock&&role==='king'&&id==='forearm'&&fore&&hand){
+    // Support the original fur and hand ink on a continuous core.
+    const tag=side<0?222:223,fur=0x9b644a
+    paintMesh(rod(elbow,fur,11.4,V(),wrist.position,9.5,24),tag)
+    paintMesh(egg(elbow,fur,0,0,0,11.4),tag)
+    paintMesh(egg(wrist,fur,0,0,0,9.5),tag)
+   }
+   if(pilot&&id!=='hand'){
+    // The sleeve and forearm slope forward to the circular rim.
+    const tag=side<0?222:223
+    if(id==='arm'){
+     const end=elbow.position.clone().multiplyScalar(.94)
+     paintMesh(rod(shoulder,0xfff9ea,12,V(),end,13,26),tag)
+     paintMesh(egg(shoulder,0xfff9ea,0,0,0,12),tag)
+     paintMesh(rod(shoulder,0x467a78,13.3,end.clone().multiplyScalar(.78),end.clone().multiplyScalar(.84),13.3,26),tag)
+    }else if(id==='forearm'){
+     paintMesh(egg(elbow,0xfff9ea,0,0,0,5.6),tag)
+     paintMesh(rod(elbow,0xfff9ea,5.6,V(),wrist.position,5.1,18),tag)
+    }
+    joints.set(p.l.id,o)
+    continue
+   }
+   mount(fit(p,id==='hand'?.72:.94,null,o.userData.bind.z+(id==='shoulder'?2:0)),o)
+   if(support&&id==='arm'){
+    const pos=p.mesh.geometry.attributes.position
+    for(let i=0;i<pos.count;i++){
+     const f=clamp((arm.origin.y-pos.getY(i))/(arm.origin.y-fore.origin.y))
+     pos.setZ(i,pos.getZ(i)+f*(restZ-z))
+    }
+   }
    joints.set(p.l.id,o)
   }
  }
  let level=0
  for(const [id,p] of parts){
+  if(sculpt.has(id))continue
   if(name==='Alien'&&(id==='saucer'||id==='rim'))continue
-  if(p.mesh||id==='shorts'||/^(shoe|leg)_/.test(id))continue
+  if(skip.has(id)||joints.has(id)||p.mesh||id==='shorts'||/^(shoe|leg)_/.test(id))continue
   const parent=p.l.parent
   const face=parent==='head'||/^(eye|ear|nose|mouth|hair|hat|muzzle|brow|mustache|tuft|glasses|whisker|lash|freckle|roof|chimney|smoke|horn|spike|top_fin|tail_fin|petals|ring|nest_bird|antenna|cap_patch|helmet_patch|headband_patch|flower_clip|postal_patch|bolt_patch|stars_|scar|nostrils|patch)/.test(id)
   const base=face?skull:torso
@@ -267,7 +488,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }else if(floating||rear){
    anchor=null;thick=.54;z=(face?lead:0)-(rear?base.radius*.56:0)
   }else{
-   z=.73+(++level)*.34
+   z=.72+(++level)*.16
    if(/^(hat|headwear|hair|hair_back)$/.test(id)){
     anchor=null;z=lead+(id==='hat'?7:1);thick=1
    }else if(/^(cap_patch|postal_patch|helmet_patch|headband_patch|bolt_patch)$/.test(id)&&parts.get('hat')?.mesh){
@@ -276,14 +497,29 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(/^(eye|nose|mouth|whisker)/.test(id)&&parts.has('muzzle'))z+=parts.get('muzzle').radius||0
   }
   if(name==='Gus'&&/^eye_/.test(id)){anchor=skull;z=9;thick=.06}
+  if(id==='paint_spots'&&parts.get('apron')?.mesh){anchor=parts.get('apron');z=.84}
   if(id==='flower_clip'){anchor=skull;z=16;thick=.17}
   if(id==='petals'){anchor=null;thick=.85;z=lead-3}
   if(id==='waist_shirt'){
-   // The shirt tails and cockpit sit outside the hips even below the torso.
-   anchor=null;thick=.24;z=torso.radius+18
+   anchor=null;thick=.24;z=plaid?0:torso.radius+18
   }
   if(id==='pony'){
-   z=torso.radius+39;thick=.92
+   // The puppet cuff and the end of the carrying arm share a centre.
+   z=pony&&limb?limb.userData.bind.z:torso.radius+39;thick=.92
+  }
+  if(pony&&limb&&id==='pony'){
+   target=pivot(limb,p.origin.clone().setZ(z))
+   target.rotation.y=.58
+  }
+  if(frog&&limb&&id==='frog'){z=limb.userData.bind.z-4.5;thick=.82}
+  if(parrot&&limb&&id==='prop'){z=limb.userData.bind.z+7;thick=.81}
+  if(watch&&id==='prop_right'&&limb){
+   // A solid strap wraps the wrist behind the saved watch face.
+   const center=V(-1.35,10,0)
+   const band=rod(limb,0x241d17,8.6,center.clone().add(V(.6,-6)),center.clone().add(V(-.6,6)),8.6,24)
+   band.name='Watch strap'
+   paintMesh(band,163)
+   z=limb.userData.bind.z+9;thick=.28
   }
   if(id==='hair_front'&&name==='Cowboy'){
    anchor=null;thick=1.38;z=lead+skull.radius*.28
@@ -293,6 +529,20 @@ function makeTown3(key,bundle,images,solver=liveActor){
    anchor=parts.get('hair')||skull;z=4;thick=.06
   }
   fit(p,thick,anchor,z)
+  if(plaid&&id==='waist_shirt'){
+   // Both saved sides use this same plaid. Bend the whole fitted volume
+   // around the belt and join the two halves at the hips.
+   const pos=p.mesh.geometry.attributes.position
+   const span=p.l.w*p.l.scale*.5
+   for(let i=0;i<pos.count;i++){
+    const u=(pos.getX(i)-p.origin.x)/span,angle=u*(1.12+.62*u*u)
+    const d=pos.getZ(i)
+    pos.setXYZ(i,p.origin.x+(44+d)*sin(angle),pos.getY(i),(torso.radius+3.25+d)*cos(angle))
+   }
+   const back=p.mesh.clone()
+   back.name='Plaid back';back.rotation.y=PI
+   mount({mesh:back},target)
+  }
   if(id==='hat'&&['Gus','Kit','Cap Boy'].includes(name)){
    const back=name==='Kit',r=skull.radius
    const visor=egg(head,back?0x377977:name==='Gus'?0xf1bb40:paper,
@@ -308,18 +558,48 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
   mount(p,target)
  }
- function pose(u,t){
+ const gesture=townActionClock()
+ // Dee's saved cord follows the player at its base and the moving
+ // right headphone at its tip. Keep the authored loop between them.
+ let followCord
+ const cord=parts.get('cord_right'),cups=parts.get('headwear')
+ if(stock&&role==='dance'&&cord?.mesh&&cups?.mesh&&joints.has('hand_right')){
+  const wrist=joints.get('hand_right')
+  const plug=V(68,219,cups.zAt(68,219)-2).sub(head.userData.bind)
+  const base=cord.origin.clone().setZ(wrist.userData.bind.z+5)
+  const tip=base.clone().add(V(3,111,0)).sub(wrist.userData.bind)
+  const shift=V(),m=cord.mesh.material
+  m.uniforms.cordShift={value:shift}
+  m.vertexShader='uniform vec3 cordShift;'+m.vertexShader.replace(
+   'vec4(position,1.)','vec4(position+cordShift*smoothstep(113.,215.,position.y),1.)')
+  followCord=()=>{
+   wrist.updateWorldMatrix(true,false)
+   head.updateWorldMatrix(true,false)
+   wrist.worldToLocal(head.localToWorld(shift.copy(plug))).sub(tip)
+  }
+ }
+ function pose(u,t,placed){
   // Timed accents keep the saved Stand untouched. The courier checks
   // the satchel, the inspector sizes you up and the cook sniffs the air.
-  const still=u.act==='Rest',talk=u.act==='Talk',hop=u.act==='Hop'?max(0,1-((u.phase-.47)/.29)**2)*46:0
   const g=streetGait(u,t,root.scale.x,116,182)
+  const phase=gesture(g,u,t,placed)
+  const still=u.act==='Rest',talk=u.act==='Talk',hop=u.act==='Hop'?max(0,1-((phase-.47)/.29)**2)*46:0
   const breath=still?0:sin(t*2.55)*(1-g.weight),chat=talk?sin(12*t):0
   const listen=still?0:(1-g.weight)*(.5+.5*sin(2.4*t-.55))**5
   body.position.set(hip.x+g.sway*2,hip.y+hop+g.rise*3+breath*1.15,0)
   body.rotation.set(g.lean,-.112*g.drive,g.roll)
   head.rotation.set(.042*chat+.03*g.rise,-.13*listen+.055*g.drive,.042*breath+.065*g.wave)
-  if(name==='Alien')body.position.y+=13
+  if(name==='Alien'){
+   // Keep the pilot seated through the glide. Only the craft banks.
+   body.position.set(hip.x,hip.y+hop+4,0)
+   body.rotation.set(.085+.037*g.runBlend,0,.023*g.weight*sin(t*2))
+  }
   if(!still){
+   // Look along the pavement as the weight moves from heel to toe.
+   // Both eyes travel with the head, even through a side-on pass.
+   if(skull!==torso){
+    head.rotation.y+=g.weight*.145*sin(g.phase*TAU-.6)+(talk?.31*sin(t*2.7):0)
+   }
    const beat=listen*(1-g.weight)
    if(name==='Bea'){head.rotation.x+=beat*.24;head.rotation.y+=beat*.26}
    if(name==='Inspector')head.rotation.z-=beat*.17
@@ -331,9 +611,16 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(name==='Gus')head.rotation.x+=.12*beat
   }
   legs(g,t,hop)
+  if(moveArms)moveArms(g,t,u,hop)
   for(const {side,shoulder,elbow,wrist} of arms){
-   const carrying=(side<0&&name==='Cowboy')||(side>0&&['Gus','Dee'].includes(name))
-   const wave=(side===(['Gus','Dee'].includes(name)?-1:1)?g.wave:0)
+   const carrying=(side<0&&name==='Cowboy')||(side>0&&(frog||parrot||['Gus','Dee'].includes(name)))
+   const wave=(side===(frog||parrot||['Gus','Dee'].includes(name)?-1:1)?g.wave:0)
+   if(name==='Alien'){
+    shoulder.rotation.z=.48*wave
+    elbow.rotation.z=(1.07+.17*sin(t*11))*wave
+    wrist.rotation.z=wave*(.4+.2*sin(t*11))
+    continue
+   }
    if(name==='Dee'&&side<0){
     // This arm already bends up to the ear cup in the saved Stand.
     shoulder.rotation.set(-.08*g.drive,0,-.16*wave)
@@ -359,8 +646,10 @@ function makeTown3(key,bundle,images,solver=liveActor){
    elbow.rotation.set(-g.runBlend*.86-.16*g.weight,0,side*(wave*(1.35+.21*sin(t*11))+.15*chat))
    wrist.rotation.z=wave*.32*sin(t*11)
   }
+  if(followCord)followCord()
   for(const eye of eyes)eye.scale.y=still?1:1-.92*max(0,1-abs(t%3.72-2.4)/.078)
-  if(mouth)mouth.scale.y=talk?1.25+.49*chat:1
+  if(roundFace&&role==='r12'&&mouth)mouth.rotation.x=talk?.135+.10*chat:0
+  else if(mouth)mouth.scale.y=talk?1.25+.49*chat:1
   for(const {target,id} of accents)target.rotation.z=still?0:(/left/.test(id)?-1:1)*(.05*breath+.06*g.drive+.003*hop)
  }
  world.add(root)
@@ -395,7 +684,7 @@ const syncTown3=(()=>{
     h.root.position.copy(at)
     h.root.scale.setScalar(size)
     h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
-    h.pose(u,t)
+    h.pose(u,t,!!u.actorHeight)
     h.root.visible=true;slots.used++
     hidden.set(src,src.layers.mask);src.layers.mask=0
    }catch(e){failed.add(key);console.warn('Using saved art for',key,e)}

@@ -63,13 +63,23 @@ const paint=new T.ShaderMaterial({
     // The folds, repair and sneaker markings share the pigment ID of
     // their surface. Only an actual silhouette gets the broad pen.
     float code=floor(id*255.+.5)-24.;
+    // The fitted cast has real curved faces. Depth gradients within a
+    // panel are not shadows. Prints and features carry the panel's ID,
+    // so only the one visible contour gets ink, even at grazing angles.
+    if(code>=221.){
+     float next=floor(other*255.+.5)-24.;
+     if(next==code || next==184.)return 0.;
+     if(next>=221.)return step(next,code);
+     return step(z,dist(texture2D(depth,p).x));
+    }
     // The eyes, nose and garment printing share the surface's ink ID.
     // Keep one contour where the mouse's ears, face and hood meet.
     // Flock plumage uses the same seam rule with the finer bird pen.
-    if((code>=134. && code<=139.)||(code>=201. && code<=207.)){
+    if((code>=134. && code<=139.)||(code>=201. && code<=220.)){
      float next=floor(other*255.+.5)-24.;
      if(next==code)return 0.;
-     if((next>=134. && next<=139.)||(next>=201. && next<=207.))return step(next,code);
+     if((code==215. || code==216.) && next==179.)return 0.;
+     if((next>=134. && next<=139.)||(next>=201. && next<=220.))return step(next,code);
      return step(z,dist(texture2D(depth,p).x));
     }
     // Pigeon's wing and bill own the seam where they meet the body.
@@ -107,7 +117,7 @@ const paint=new T.ShaderMaterial({
     float pen=max(max(castEdge(st+dx,id,z,detail),castEdge(st-dx,id,z,detail)),
                   max(castEdge(st+dy,id,z,detail),castEdge(st-dy,id,z,detail)));
     // The heavier Ghost pen needs diagonal taps at the rounded hem.
-    if((abs(id*255.-175.5)<2.||abs(id*255.-183.)<3.5||streetPart(floor(id*255.+.5)-24.)) && r>2. && pen<1.){
+    if((abs(id*255.-175.5)<2.||abs(id*255.-183.)<3.5||id*255.>232.5||streetPart(floor(id*255.+.5)-24.)) && r>2. && pen<1.){
      vec2 a=.7071*(dx+dy),b=.7071*(dx-dy);
      pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
                      max(castEdge(st+b,id,z,detail),castEdge(st-b,id,z,detail))));
@@ -132,7 +142,7 @@ const paint=new T.ShaderMaterial({
     // Pigment IDs include the 24 reserved codes. Small characters keep
     // their own scale even when they stand right beside a taller actor.
     float tag=floor(id*255.+.5)-24.;
-    float height=tag>=190.?castHeight:(tag>=134. && tag<=139.?.79:1.6);
+    float height=tag>=209.?1.6:tag>=190.?castHeight:(tag>=134. && tag<=139.?.79:1.6);
     // The closest weight is reserved for the foreground. A tall actor
     // across the road can fill the frame, but should still recede. The
     // shorter of the depth and projected-height limits owns the ink.
@@ -164,11 +174,13 @@ const paint=new T.ShaderMaterial({
     if(tag>=190. || (tag>=134. && tag<=139.)){
      float near=smoothstep(140.,480.,projected);
      width*=tag>=190.?mix(1.35,2.14,near):mix(1.65,3.05,near);
+     if(tag>=209.)width*=tag>=217.?.98:(tag==213. || tag==214.)?.66:.89;
      if(tag>=201. && tag<=206.)width*=1.+.32*smoothstep(110.,300.,projected);
      if(tag==134. || tag==136.)width*=1.+.2*smoothstep(90.,240.,projected);
      detail=max(detail,.8);
     }
     if(tag==163. || tag==164.){width*=mix(1.1,2.65,smoothstep(120.,560.,projected));detail=1.;}
+    if(tag==229.)return 0.; // Planet's solid gold orbit
     if(tag==184.)return 0.; // steam
     if(tag>=175. && tag<=183.){
      float near=smoothstep(165.,730.,projected);

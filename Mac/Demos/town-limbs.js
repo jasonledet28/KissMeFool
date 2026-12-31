@@ -34,7 +34,7 @@ function makeTownLegs(root,body,parts,key){
   }
   const cloth=new T.BufferGeometry()
   cloth.setAttribute('position',new T.Float32BufferAttribute(pts,3));cloth.setIndex(idx)
-  const panel=add(seat,new T.Mesh(cloth,mat(colors[id]||ink)))
+  const panel=add(seat,new T.Mesh(cloth,mat((id==='r27'||court)?0x241d17:colors[id]||ink)))
   panel.name='Shorts'
   function seam(side,line,radius,col){
    path(seat,col,radius,line.map(([u,y])=>{
@@ -94,7 +94,7 @@ function makeTownLegs(root,body,parts,key){
   const sx=w/(suit?62:53),sy=h/(suit?26:41)
   shoe.scale.set(sx,sy,sx)
   if(!suit){
-   shoe.userData.turnBow(-side*.22)
+   shoe.userData.turnBow(-side*(id==='r27'?.44:.22))
    const bow=shoe.children.find(o=>o.isGroup&&o.position.y>30)
    bow.rotation.y=-side*.57;bow.position.x=-side*7.2
    if(id==='r10'||id==='r15'){
@@ -111,10 +111,22 @@ function makeTownLegs(root,body,parts,key){
     }
    }
   }
-  const r=inkPants[id]?id==='gus'?10:15.5:court?6.7:clamp(leg.l.w*.49,5.7,8.4)
+  const r=id==='r27'?6:inkPants[id]?id==='gus'?10:15.5:court?(id==='pip'||id==='nico'?5.8:6.55):clamp(leg.l.w*.49,5.7,8.4)
+  if(alien){
+   // Dangle from the hull, with the ankle inside the collar. Both
+   // shoes inherit the craft transform instead of chasing a floor.
+   const ankle=V(foot.origin.x-body.position.x-side*3.25,foot.origin.y-body.position.y+1.25,side*10)
+   const leg=rod(body,color,5.4,V(side*19,-12,side*6),ankle,5.4,16)
+   paintMesh(leg,side<0?165:166)
+   body.add(shoe)
+   shoe.scale.y*=.85
+   shoe.rotation.set(.39,side*1.24,0,'YXZ')
+   shoe.position.copy(ankle).sub(V(0,30*shoe.scale.y,-sx).applyQuaternion(shoe.quaternion))
+   continue
+  }
   const thigh=rod(root,color,r,V(),V(0,1),r,16),shin=rod(root,color,r,V(),V(0,1),r,16)
   const joint=egg(root,color,0,0,0,r)
-  const tag=side<0?165:166
+  const tag=(id==='r27'||court)?(side<0?215:216):side<0?165:166
   for(const mesh of [thigh,shin,joint])paintMesh(mesh,tag)
   if(id==='r15'&&side<0){
    const rim=egg(shin,ink,0,.18,r-.52,8.5,.128,2,20)
@@ -133,7 +145,7 @@ function makeTownLegs(root,body,parts,key){
    sole.push(surface.getX(j)*sx,surface.getY(j)*sy,surface.getZ(j)*sx)
   }
   const ankleY=(suit?20:inkPants[id]?37:33)*sy,ankleZ=(suit?-14:-1)*sx
-  const turnout=id==='r21'?.42:suit?1.19:id==='king'?1.20:.94
+  const turnout=id==='pip'?1.1:id==='r21'?.42:suit?1.19:id==='king'?1.20:.94
   const x=foot.origin.x-ankleZ*sin(turnout)*side*(suit?.44:1)
   const length=max(18,leg.origin.y-ankleY)
   legs.push({side,hip,shoe,shin,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
@@ -143,8 +155,8 @@ function makeTownLegs(root,body,parts,key){
   for(const l of legs){
    const {side,shoe,thigh,shin,joint,sole,ankleY,ankleZ,turnout,length}=l
    const step=castStep(g,side,min(g.run?23:13,length*(g.run?.31:.18)))
-   const turn=side*mix(turnout,.07,g.weight)
-   const jump=hop/48,pitch=step.pitch*(court?.68:.85)+jump*(side<0?.24:-.16)
+   const turn=side*mix(turnout,court?.28:id==='r27'?.24:.07,g.weight)
+   const jump=hop/48,pitch=step.pitch*(court?.68:.85)+jump*(side<0?.24:-.16)+(side<0?(g.tap||0)*.34:0)
    const c=cos(turn),s=sin(turn),cy=cos(pitch),sy=sin(pitch)
    // Find the true supporting point as heel strike turns into toe-off.
    let low=Infinity,contact=0
@@ -153,14 +165,11 @@ function makeTownLegs(root,body,parts,key){
     const y=sole[j+1]*cy-depth*sy
     if(y<low){low=y;contact=depth*(1-cy)-sole[j+1]*sy}
    }
-   const stance=mix(l.x,side*max(abs(l.hip.x),shoe.scale.x*21),g.weight)
+   const lane=id==='nico'?24:id==='pip'?20:0
+   const stance=mix(l.x,side*max(lane,abs(l.hip.x),shoe.scale.x*(id==='r27'?25:21)),g.weight)
    shoe.position.set(stance+side*jump*3,hop+step.lift-low+jump*(side<0?12:7),
     step.z+contact+side*(6*(1-g.weight)+jump*10))
    shoe.rotation.set(pitch,turn,0)
-   if(alien){
-    shoe.position.set(l.x,body.position.y-82,side*4)
-    shoe.rotation.set(.14,side*.92,side*.48)
-   }
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
    hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)
    // Bend in the plane through the hip and ankle. Preserve the saved
@@ -169,7 +178,7 @@ function makeTownLegs(root,body,parts,key){
    const d=max(.001,axis.length())
    axis.divideScalar(d)
    const spread=(id==='nico'?12:id==='pip'?7:0)*(1-g.weight)
-   forward.set(side*spread,0,1+g.weight*14+jump*9)
+   forward.set(side*(id==='r27'?.7+g.weight*2.7:spread),0,1+g.weight*14+jump*9)
    forward.addScaledVector(axis,-forward.dot(axis)).normalize()
    const bend=.5*Math.sqrt(max(0,length*length-d*d))
    const amount=max(spread,min(.39*length,bend+step.fold*5))
