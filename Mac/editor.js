@@ -178,7 +178,7 @@ function actorPanel(a){
  ${field('Height in game units','height',a.height,'number','min=".4" max="5" step=".1"')}
  ${page==='World Editor'?btn('Resize all','resizeMatching'):''}
  <div class=line>${field('X','x',a.x,'number','step="0.001" min="-185" max="137"')}${field('Z','z',a.z,'number','step="0.001" min="-125" max="218"')}</div>
- <hr><div class=line>${btn('Dialogue','placed-dialogue')}${btn('Missions','placed-missions')}${btn('Remove','remove','danger')}</div>`
+ <hr><div class=line>${btn('Dialogue','placed-dialogue')}${btn('Message delivery','placed-missions')}${btn('Remove','remove','danger')}</div>`
 }
 function story(a){
  if(!a)return '<div class=card><h2>Who’s speaking?</h2><p>Place your first character to start writing.</p><br>'+btn('Choose character','Characters','primary')+'</div>'
@@ -553,7 +553,7 @@ const playTabs=[
    ['art3','The sketchbook','Draw at seven locations around Brooklyn.'],
    ['art4','Opening night','Preview the gallery and its opening night.']]]
  ]},
- {title:'Short Stories',unit:'Stage',groups:[
+ {title:'Character Stories',unit:'Stage',groups:[
   ['Mrs. Bloom',[
    ['bloom1','Cross the street','Help Mrs. Bloom reach the opposite sidewalk.'],
    ['bloom2','Run the track','Finish three laps together.']]],

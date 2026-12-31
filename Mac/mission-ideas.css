@@ -1,10 +1,6 @@
-/* Mission notebook. Keep the existing character form styling in the other tab. */
-.mi-mode,.mi-mode>div,.mi-actions,.mi-layout button,.mi-task-top,.mi-step,.mi-reward,.mi-title,.mi-list button span{display:flex;align-items:center}
-.mi-mode{gap:10px 18px;flex-wrap:wrap;margin-bottom:20px}
-.mi-mode>div{border-radius:11px;padding:3px;border:1px solid var(--edge);background:#ebe7db}
-.mi-mode button{background:transparent;border-color:transparent;padding:7px 16px}
-.mi-mode button:hover{background:var(--white)}
-.mi-mode button[aria-pressed=true]{color:white;background:var(--green)}
+/* Mission notebook. Keep the existing character form styling in the delivery editor. */
+.mi-actions,.mi-layout button,.mi-task-top,.mi-step,.mi-reward,.mi-title,.mi-list button span{display:flex;align-items:center}
+.mi-delivery{justify-content:flex-start;gap:14px;margin-bottom:18px}
 .mi-layout{grid-template-columns:minmax(0,1fr) clamp(260px,24vw,315px)}
 .mi-layout button{gap:6px;justify-content:center;line-height:1.3;padding:9px 12px}
 .mi-layout svg{flex:none}

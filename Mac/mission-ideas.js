@@ -5,8 +5,9 @@ const missionIdeas=(()=>{
  const sections={
   opening:['FTUE','Opening','First-time player experience. Teach movement, introduce Pigeon and guide the player from the wire to their first scooter ride.'],
   stories:['Story Missions','Story','Follow a major storyline across chapters. Keep each story in order while letting players switch between stories.'],
-  short:['Short Stories','Story','Give a character a small story arc. Link several tasks so each encounter changes what happens next.'],
+  short:['Character Stories','Story','Give a character a small story arc. Link several tasks so each encounter changes what happens next.'],
   side:['Side Stories','Story','Help a neighbor with one self-contained request. The player can finish it without advancing the main story.'],
+  careers:['Jobs & Careers','Career','Learn a trade through a series of jobs. Start with a basic skill, then take on more responsibility and earn new tools or privileges.'],
   mini:['Mini Tasks','Category','Group quick activities by what the player does. Use these when a clear goal and a result are enough.'],
   ideas:['Mission Ideas','Theme','Sketch a theme, its tasks and possible rewards. Use Move to when you know where the whole theme belongs.']
  }
@@ -31,6 +32,7 @@ const missionIdeas=(()=>{
  const theme=(name,tasks,notes='')=>({name,tasks,notes,complete:false})
  // Copy the picker once. Subsequent builds must never reset edited or removed chapters.
  function templates(section){
+  if(section==='careers')return []
   if(section==='opening')return [theme('Shoes on the wire',[
    chapter('Meet Pigeon',['Come down from the wire','Learn to move and jump']),
    chapter('Collect gum',['Stomp the first piece of gum (1/10)','Collect nine more pieces']),
@@ -61,7 +63,7 @@ const missionIdeas=(()=>{
    ['Rainy day','Puddle jumper','Worm helper','Snail spotter','Rainbow'],
    ['Lost and found','Find a lost item','Return it to the owner']
   ].map(([name,...titles])=>theme(name,titles.map(title=>chapter(title)),categoryNotes[name]))
-  const tab=playTabs.find(tab=>tab.title===(section==='stories'?'Stories':'Short Stories'))
+  const tab=playTabs.find(tab=>tab.title===(section==='stories'?'Stories':'Character Stories'))
   const groups=tab.groups.filter(([,rows])=>rows[0]?.[0]!=='wire').map(([name,rows])=>
    theme(name,rows.map(([id,title,description])=>chapter(title,playSteps[id]?.map(([,step])=>step)??[description]))))
   if(section==='short'){
@@ -91,6 +93,23 @@ const missionIdeas=(()=>{
   {title:'Repair a broken sewer line',reward:'',steps:['Dig a hole with the excavator','Clean off the pipe','Patch the pipe']}
  ]}]})
  const text=x=>typeof x==='string'
+ // The section itself records the migration, even after every career is moved or deleted.
+ function organizeCareers(root){
+  if(root.sections?.careers)return false
+  const selected=root.themes[root.selected]
+  const names=new Set(['construction','firefighter','interior designer'])
+  const careers=[],ideas=[]
+  for(const t of root.themes){
+   const destination=names.has(t.name.trim().toLowerCase())?careers:ideas
+   destination.push(t)
+  }
+  root.sections??={}
+  root.sections.careers={themes:careers,selected:Math.max(0,careers.indexOf(selected))}
+  root.themes=ideas
+  root.selected=Math.max(0,ideas.indexOf(selected))
+  if((root.section??'ideas')==='ideas'&&careers.includes(selected))root.section='careers'
+  return careers.length>0
+ }
  function read(){
   const raw=localStorage.getItem(key)
   const root=raw===null?initial():JSON.parse(raw)
@@ -101,14 +120,16 @@ const missionIdeas=(()=>{
      Array.isArray(t.tasks)&&t.tasks.every(a=>text(a.title)&&text(a.reward)&&Array.isArray(a.steps)&&a.steps.every(text))))throw Error('Invalid notebook')
    if(!Number.isInteger(data.selected)||!data.themes[data.selected])data.selected=0
   }
+  const moved=organizeCareers(root)
   notebook=root
   selectSection(root.section??'ideas')
+  if(moved&&raw!==null)save()
   return book
  }
  function status(){
   const badge=get('savedWorld')
   if(badge){
-   badge.textContent=!book?'Check storage':unsaved?'Ideas not saved':'Saved locally'
+   badge.textContent=!book?'Check storage':unsaved?'Plans not saved':'Plans saved locally'
    badge.classList.toggle('mi-warning',!book||unsaved)
   }
   const retry=get('miRetry')
@@ -120,7 +141,7 @@ const missionIdeas=(()=>{
   status()
  }
  const noun=()=>sections[notebook.section][1].toLowerCase()
- const plural=()=>({story:'Stories',category:'Categories',opening:'Openings',theme:'Themes'})[noun()]
+ const plural=()=>({story:'Stories',category:'Categories',opening:'Openings',theme:'Themes',career:'Careers'})[noun()]
  const rowName=()=>notebook.section==='stories'?'chapter':'task'
  const title=t=>t.name.trim()||'Untitled '+noun()
  const count=(n,word)=>n+' '+word+(n===1?'':'s')
@@ -172,7 +193,7 @@ const missionIdeas=(()=>{
    <div class="card mi-summary">
     <div class="line">
      <div class="mi-location"><span class="kicker">${t.complete?'Completed ':''}${unit}</span>
-      <select aria-label="Move this ${unit.toLowerCase()} to another section" id="miMove"><option value="">Move to…</option>${Object.entries(sections).filter(([id])=>id!==notebook.section).map(([id,[name]])=>`<option value="${id}">${name}</option>`).join('')}</select></div>
+      <select aria-label="Move this ${unit.toLowerCase()} to another section" id="miMove"><option value="">Move to…</option>${Object.entries(sections).filter(([id])=>id!==notebook.section).map(([id,[name]])=>`<option value="${id}">${esc(name)}</option>`).join('')}</select></div>
      <div class="mi-actions">
       <button data-mi="complete">${t.complete?icon('undo')+'Reopen '+noun():icon('check')+'Complete '+noun()}</button>
       ${remove('theme',noun())}
@@ -193,7 +214,7 @@ const missionIdeas=(()=>{
   const pane=get('miPanel'),t=book.themes[book.selected]
   const [,,hint]=sections[notebook.section]
   pane.innerHTML=`<div class="mi-sections" role="group" aria-label="Mission sections">
-    ${Object.entries(sections).map(([id,[name]])=>`<button data-mi="section" data-section="${id}" aria-pressed="${id===notebook.section}">${name}</button>`).join('')}
+    ${Object.entries(sections).map(([id,[name]])=>`<button data-mi="section" data-section="${id}" aria-pressed="${id===notebook.section}">${esc(name)}</button>`).join('')}
    </div><p class="mi-hint">${hint}</p>
    <div id="miRetry" role="alert" hidden>Changes are only in memory. <button data-mi="retry">Try saving again</button></div>
    <div class="layout mi-layout">${detail(t)}
@@ -283,8 +304,8 @@ const missionIdeas=(()=>{
   wrap.ondragend=clear
  }
  function act(op,el){
-  if(op==='ideas'||op==='deliveries'){
-   deliveries=op==='deliveries'
+  if(op==='ideas'){
+   deliveries=false
    draw()
    return
   }
@@ -340,13 +361,7 @@ const missionIdeas=(()=>{
  }
  function open(a){
   area.innerHTML=banner()+`<div id="miPanelWrap">
-   <div class="mi-mode">
-    <div role="group" aria-label="Mission tools">
-     <button data-mi="ideas" aria-pressed="${!deliveries}">Mission planner</button>
-     <button data-mi="deliveries" aria-pressed="${deliveries}">Character missions</button>
-    </div>
-    <small>${deliveries?'Set who receives a character’s message and what the player earns for returning.':'Local plans only · Changes stay out of Playtest.'}</small>
-   </div>
+   ${deliveries?'<div class="line mi-delivery"><button data-mi="ideas">← Back to missions</button><strong>Message delivery</strong></div>':''}
    <div id="miPanel"></div>
   </div>`
   const wrap=get('miPanelWrap'),pane=get('miPanel')
