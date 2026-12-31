@@ -42,8 +42,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
  const source=new Map((bundle.original?.front||[]).map(l=>[l.id,l.k]))
  // A replacement shoe carries its own surface. It must not switch
  // the wearer's face, hands, jacket and accessories to generic art.
- const independentShoes=['pizza','surveyor','buyer'].includes(role)
- const stock=[...parts.values()].every(p=>(independentShoes&&/^shoe_(left|right)$/.test(p.l.id))||
+ const sharedWearer=['pizza','surveyor','buyer'].includes(role)
+ const stock=[...parts.values()].every(p=>(sharedWearer&&/^(shoe|hand)_(left|right)$/.test(p.l.id))||
     !bundle.custom[p.l.k]&&bundle.stock[p.l.k]&&
     (!source.has(p.l.id)||source.get(p.l.id)===p.l.k))
  const complete=names=>names.every(k=>parts.has(k))
@@ -439,7 +439,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
  }
  const joints=new Map()
- const moveArms=['skater','hoops','ace','nico','pip'].includes(role)?null:makeTownArms(key,body,parts,bundle,joints)
+ const moveArms=['skater','hoops','ace','nico','pip'].includes(role)?null:makeTownArms(key,body,parts,bundle,joints,fit)
  if(!moveArms)for(const side of [-1,1]){
   const end=side<0?'left':'right'
   const arm=parts.get('arm_'+end),fore=parts.get('forearm_'+end),hand=parts.get('hand_'+end)
@@ -472,10 +472,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
      paintMesh(rod(elbow,paper,6.2,V(),wrist.position,5.5,24),tag)
      paintMesh(egg(elbow,paper,0,0,0,6.2),tag)
     }else if(id==='hand'){
-     const palm=group(wrist)
-     syncPeople3.openHand(palm,tag)
-     palm.scale.set(-side*1.07,1.08,1.55)
-     palm.rotation.y=side*.66
+     makeLinkedHand(wrist,tag,side,role,bundle,hand,fit)
     }
     joints.set(p.l.id,o)
     continue
@@ -730,6 +727,10 @@ function makeTown3(key,bundle,images,solver=liveActor){
    shoulder.rotation.set(-side*g.drive*(.6+.29*g.runBlend),0,side*(.046*breath+.014*hop+.98*wave))
    elbow.rotation.set(-g.runBlend*.86-.16*g.weight,0,side*(wave*(1.35+.21*sin(t*11))+.15*chat))
    wrist.rotation.z=wave*.32*sin(t*11)
+   if(stock&&role==='buyer'){
+    wrist.rotation.order='ZXY'
+    wrist.rotation.y=side*2.43*ease(clamp(wave/.72))
+   }
   }
   if(followCord)followCord()
   for(const eye of eyes)eye.scale.y=still?1:1-.92*max(0,1-abs(t%3.72-2.4)/.078)

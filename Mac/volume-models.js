@@ -88,5 +88,14 @@ function modelReview(T,canvas){
   release(engine.world);release(ball);engine.target.dispose()
   engine.paint.dispose();renderer.dispose();renderer.forceContextLoss()
  }
- return {load,draw,dispose}
+ // Frame each detail from the actual wrist, even during a watch check.
+ function handPoint(side){
+  for(const kind of ['Open','Saved']){
+   const node=active?.root.getObjectByName(kind+' hand_'+side)
+   if(!node)continue
+   const p=node.getWorldPosition(new T.Vector3()).project(cam)
+   return {x:size*(1+p.x)/2,y:size*(1-p.y)/2,linked:kind!=='Saved'}
+  }
+ }
+ return {load,draw,dispose,handPoint}
 }

@@ -1,7 +1,36 @@
+// The wrist belongs to the pose (and Sal's watch). Only the hand below
+// it receives the shared fit. Each drawing has its own saved pivot.
+function makeLinkedHand(wrist,tag,side,role,bundle,hand,fit){
+ const l=hand.l,base=bundle.original?.front?.find(p=>p.id===l.id)
+ const edited=bundle.custom[l.k]||!base||['k','x','y','r','flip','scale','px','py','w','h','scaleX','scaleY'].some(k=>base[k]!==l[k])
+ const palm=group(wrist)
+ if(edited&&fit&&hand.image){
+  const mesh=fit({...hand},.72).mesh
+  mesh.position.copy(hand.origin).negate()
+  // The layer matrix already includes mirroring, scale and rotation.
+  palm.scale.set(1,1,1).divide(wrist.scale)
+  palm.add(mesh)
+  palm.name='Saved '+l.id
+  return
+ }
+ const style=bundle.parts3D?.hand
+ const factor=v=>Number.isFinite(v)?clamp(v,.85,1.15):1
+ const size=factor(style?.size)*factor(bundle.parts3D?.handFit?.[role])
+ const depth=size*factor(style?.depth)
+ if(role==='buyer'){
+  palm.scale.set(-side*1.07*size,1.08*size,1.55*depth)
+  palm.rotation.y=side*.66
+ }else palm.scale.set(size,size,depth)
+ // These three poses use the free palm. Keep the can grip with its prop.
+ syncPeople3.openHand(palm,tag)
+ palm.name='Open '+l.id
+}
+
 // Fixed-length upper arms, forearms and the shared palmPath. Shoulder
 // anchors and link lengths come from the saved front, in Parts units.
-function makeTownArms(key,body,parts,bundle,joints){
+function makeTownArms(key,body,parts,bundle,joints,fit){
  const id=castRoles[key]||key
+ const linked=['pizza','surveyor','buyer'].includes(id)
  const ollie=id==='skater',nico=id==='nico',ace=id==='ace',jo=id==='hoops',pip=id==='pip'
  const court=nico||ace||jo||pip
  const full=['pizza','kid','spritz','surveyor','curator','mail'].includes(id)
@@ -16,7 +45,8 @@ function makeTownArms(key,body,parts,bundle,joints){
   const saved=bundle.original?.front
   if(!saved)return null
   for(const [name,p] of parts){
-   if(['pizza','surveyor','buyer'].includes(id)&&/^shoe_(left|right)$/.test(name))continue
+   if(linked&&/^shoe_(left|right)$/.test(name))continue
+   if(linked&&/^hand_(left|right)$/.test(name)&&p.l.parent===saved.find(l=>l.id===name)?.parent)continue
    if(bundle.custom[p.l.k])return null
    if(/^(arm|forearm|hand|shoulder)_/.test(name)){
     const base=saved.find(l=>l.id===name)
@@ -37,7 +67,7 @@ function makeTownArms(key,body,parts,bundle,joints){
   const end=side<0?'left':'right'
   const pieces=ids.map(k=>parts.get(k+'_'+end))
   // Edited art and nonstandard chains keep the original surface fitter.
-  if(pieces.some(p=>!p||bundle.custom[p.l.k]||!bundle.stock[p.l.k]))return null
+  if(pieces.some((p,i)=>!p||(!(linked&&i===2)&&(bundle.custom[p.l.k]||!bundle.stock[p.l.k]))))return null
   arms.push({side,end,pieces})
  }
  function paint(m,tag){paintMesh(m,tag);return m}
@@ -107,11 +137,12 @@ function makeTownArms(key,body,parts,bundle,joints){
    paint(rod(shoulder,fabric,cap,V(0,-5),V(0,-seam),radius*.97,26),209)
    paint(rod(shoulder,trim,radius*.97,V(0,-seam),V(0,-cuff),radius,26),210)
   }
-  syncPeople3.openHand(wrist,tag)
-  wrist.name='Open hand '+end
   const scale=id==='pizza'?1.06:ollie||full?1.25:small?.8:jo?1.03:.96
   const size=greeting?scale*1.13:scale
   wrist.scale.set(-s*size,size,(greeting?.99:id==='pizza'?1:1.56)*scale)
+  if(linked)makeLinkedHand(wrist,tag,s,id,bundle,pieces[2],fit)
+  else syncPeople3.openHand(wrist,tag)
+  wrist.name=(linked?'Wrist ':'Open hand ')+end
   const angles=(start,end)=>ace?
    [Math.atan2((end.x-start.x)*s,start.y-end.y),-Math.atan2(end.z-start.z,hypot(end.x-start.x,start.y-end.y))]:
    [Math.atan2((end.x-start.x)*s,hypot(start.y-end.y,end.z-start.z)),-Math.atan2(end.z-start.z,start.y-end.y)]
@@ -179,7 +210,13 @@ function makeTownArms(key,body,parts,bundle,joints){
      y=mix(y,1.17,wave)
     }
     hand=mix(hand,b,raise)+.24*flutter
-    roll=s*(.48+.24*weight-3.5*raise)
+    // Turn the palm before the hand clears the shoulder.
+    roll=s*(.48+.24*weight-3.5*(linked&&wave?ease(clamp(raise/.64)):raise))
+    if(linked&&wave){
+     a-=.21*wave
+     b+=.24*wave
+     hand+=.36*wave
+    }
     if(small||id==='r28')roll+=s*.68*wave
     if(greeting){
      hand=mix(hand,2.78+.25*flutter,wave)

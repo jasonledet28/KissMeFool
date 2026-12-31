@@ -171,3 +171,7 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
 #rrPartsPanel output{min-width:42px;font-variant-numeric:tabular-nums}
 #rrPartsPanel .sp-foot{margin-top:15px;font-size:13px;line-height:1.6}
 #rrPartsPanel #spApply:disabled{opacity:.48}
+
+#rrPartsPanel fieldset[hidden]{display:none}
+#rrPartsPanel #spTypes{margin-top:5px}
+#rrPartsPanel #spTypes [aria-pressed=true]{background:#155d50;color:white}
