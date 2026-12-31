@@ -1,0 +1,59 @@
+// Run with the packaged runtime. Use actual meshes and the placement clock,
+// including stationary gestures that receive no externally advanced stride.
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),vm=require('node:vm'),T=require('./Game/three.min.js')
+const src=fs.readFileSync(process.argv[2]||'Scribble Animator.app/Contents/Resources/runtime.js','utf8')
+const ctx=vm.createContext({THREE:T,scene:new T.Scene(),cam:new T.PerspectiveCamera(),
+ INTERIOR:{on:false},INTRO:{},sidewalkPeople:[],people:[]})
+ctx.window=ctx
+ctx.cam.position.set(0,1.1,5)
+const start=src.lastIndexOf('window.makeOpeningCast=')
+assert(start>=0,'Opening cast unavailable')
+const {mt,syncCast,placed3}=vm.runInContext(src.slice(start).replace('return rendererPass','return {mt,syncCast,placed3}')+'\nwindow.makeOpeningCast()',ctx)
+const sprite=new T.Sprite(),parent=new T.Group()
+ctx.scene.add(parent)
+parent.add(sprite)
+placed3.push(sprite)
+const boots=[]
+mt.body.traverse(o=>{if(/high-top$/i.test(o.name))boots.push(o)})
+assert.equal(boots.length,2)
+boots.sort((a,b)=>a.position.x-b.position.x)
+const inv=new T.Matrix4(),local=new T.Matrix4(),point=new T.Vector3()
+function bounds(mesh){
+ const box=new T.Box3(),pos=mesh.geometry.attributes.position
+ local.multiplyMatrices(inv,mesh.matrixWorld)
+ for(let i=0;i<pos.count;i++)box.expandByPoint(point.fromBufferAttribute(pos,i).applyMatrix4(local))
+ return box
+}
+function sample(t){
+ syncCast(t,0,true,false)
+ assert(mt.root.visible)
+ mt.root.updateMatrixWorld(true)
+ inv.copy(mt.body.matrixWorld).invert()
+ const [l,r]=boots.map(boot=>bounds(boot.children[0]))
+ assert(!l.intersectsBox(r),'Shoe shells overlap')
+ const sole=Math.min(l.min.y,r.min.y)
+ assert(sole>-.001,'Sole below pavement')
+ return sole
+}
+for(let i=0;i<8;i++){
+ const angle=i*Math.PI/4
+ for(const act of ['Rest','Walk','Run','Wave']){
+  const u=sprite.userData={neighborRole:'mountain',actorHeight:1.35,hx:Math.sin(angle),hz:Math.cos(angle),act,phase:0}
+  let flight=0,wave=0
+  for(let k=0;k<120;k++){
+   if(act==='Walk'||act==='Run')u.phase=k/120
+   const t=k/120*(act==='Run'?.5:act==='Wave'?2:1)
+   if(sample(t)>.01)flight++
+   if(act==='Rest'){
+    const top=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]
+    assert(Math.abs(bounds(top).max.y-257)<.5,'Stand summit height changed')
+    break
+   }
+   if(act==='Wave')wave=Math.max(wave,boots[1].position.x)
+  }
+  assert(act==='Run'?flight>10&&flight<38:!flight,act+' support')
+  if(act==='Wave')assert(wave>72,'Stationary Wave did not lift the right sneaker')
+ }
+}
+console.log('Mountain · summit, boot separation, sole contact, flight and placed Wave passed in eight views')

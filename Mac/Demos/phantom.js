@@ -1,3 +1,125 @@
+ function makeCastSneaker(side,mountain=false){
+  // Shared sneaker profile in Animation Lab units. Ghost wears the .93 size.
+  const shoe=new T.Group()
+  shoe.name=side<0?'Ghost left high-top':'Ghost right high-top'
+  shoe.scale.setScalar(.93)
+  const rows=[
+   [0,16,-12,38],[.45,18,-13.4,39.6],[1.8,19.1,-14,40.5],
+   [4,19.5,-14.4,41],[8,19.7,-14.6,41],[11,19.4,-14.6,40.6],
+   [14,18.9,-14.4,39.6],[17,18,-14,37.8],[20,17,-13.6,35],
+   [22,16.3,-13.3,31.7],[24,15.5,-13.1,26],[26,14.9,-13,19],
+   [28,14.5,-13,14.8],[30,14.1,-13,12.8],[35,13.6,-13,10.5],
+   [39,13.5,-13,9.4],[40.2,13,-12.7,9],[40.7,12,-12,8.4]]
+  const power=x=>Math.sign(x)*Math.pow(abs(x),.79)
+  function point([y,w,b,f],a){
+   const c=power(cos(a)),z=(b+f+(f-b)*c)/2
+   const roll=(.0023*(z-7)**2+.28*sin(a)**2)*min(1,y/5)*max(0,1-(y-9)/14)
+   return V(w*power(sin(a)),y+roll,z)
+  }
+  function surface(y,axis,value,sign){
+   const i=rows.findIndex(r=>r[0]>=y),lo=rows[max(0,i-1)],hi=rows[i]
+   const row=hi.map((v,k)=>mix(lo[k],v,(y-lo[0])/(hi[0]-lo[0]||1)))
+   const q=axis==='x'?value/row[1]:(2*value-row[2]-row[3])/(row[3]-row[2])
+   const a=Math.asin(Math.sign(q)*Math.pow(min(1,abs(q)),1/.79))
+   const v=point(row,axis==='x'?a:sign*(PI/2-a))
+   if(axis==='x')v.z+=.35
+   else v.x+=sign*.35
+   return v
+  }
+  const verts=[],faces=[],n=48
+  rows.forEach((row,j)=>{
+   for(let i=0;i<n;i++){
+    const k=j*n+i,l=j*n+(i+1)%n
+    verts.push(...point(row,TAU*i/n).toArray())
+    if(j)faces.push(k-n,l-n,k,l-n,l,k)
+   }
+  })
+  const top=n*(rows.length-1)
+  for(let i=1;i<n-1;i++)faces.push(0,i+1,i,top,top+i,top+i+1)
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  geometry.setIndex(faces)
+  add(shoe,new T.Mesh(geometry,mat(paper)))
+  const stroke=(r,pts,segments=12)=>path(shoe,ink,r,pts,segments)
+  stroke(1.24,Array.from({length:n+1},(_,i)=>point(rows[4],TAU*i/n)),n)
+  // Follow the toe dome from one side to the other.
+  const seam=[],badges=[]
+  for(let i=-18;i<=18;i++){
+   const q=i/18,y=9.3+13.65*(1-q*q),z=24+5*(1-q*q)**3
+   if(mountain){
+    seam.push(surface(10.4+6.8*(1-q*q),'x',q*15.2))
+   }else seam.push(i?surface(y,'z',z,Math.sign(i)):V(0,23.53,29.25))
+  }
+  stroke(.79,seam,42)
+  for(const s of [-1,1]){
+   const start=shoe.children.length
+   const mark=(z,y)=>surface(y,'z',z+(mountain?2.3:0),s)
+   stroke(.91,Array.from({length:29},(_,i)=>mark(-1.5+5.5*cos(i*PI/14),23.4+6.5*sin(i*PI/14))),28)
+   for(const z of [-3.17,.17]){
+    const v=mark(z,25)
+    egg(shoe,ink,v.x,v.y,v.z,.9,1.14,.91,10)
+   }
+   stroke(.61,[mark(-3.9,22.3),mark(-1.5,20.5),mark(.9,22.3)],8)
+   if(mountain){
+    const marks=shoe.children.slice(start),badge=group(shoe,0,0,0)
+    badge.add(...marks)
+    // Precompute the two quarter-view wraps on the sneaker surface.
+    // Interpolate the ink itself so it never cuts into the curved panel.
+    const strips=marks.map(m=>{
+     const attr=m.geometry.attributes.position,base=attr.array.slice()
+     const deltas=[-1,1].map(dir=>{
+      const offset=new Float32Array(attr.count)
+      for(let i=0;i<attr.count;i++){
+       const y=attr.getY(i)+m.position.y,z=attr.getZ(i)+m.position.z
+       offset[i]=surface(y,'z',z+dir*5,s).x-surface(y,'z',z,s).x+s*.65
+      }
+      return offset
+     })
+     m.frustumCulled=false
+     return {attr,base,deltas}
+    })
+    badges.push({badge,side:s,strips})
+   }
+  }
+  // Fold the bow around the cuff as the shoe turns. The loops remain
+  // open in profile, following the same pose as the Parts high-top.
+  const bow=group(shoe,0,31.5,13.5)
+  const knot=V()
+  for(const s of [-1,1]){
+   const loop=[knot,V(s*1.9,6,.15),V(s*6.4,9,.35),V(s*9.8,7,.5),
+    V(s*8.5,3.3,.4),V(s*4.6,1,.2),knot]
+   const shape=new T.Shape(new T.CatmullRomCurve3(loop).getPoints(24).map(v=>new T.Vector2(v.x,v.y)))
+   add(bow,new T.Mesh(new T.ShapeGeometry(shape),mat(paper)),0,0,-.3)
+   path(bow,ink,1.18,loop,24)
+   path(bow,ink,1.05,[knot,V(s*2.8,-3,.4),V(s*5.6,-6,1.2)],9)
+  }
+  for(const y of [25.8,22.5])stroke(1.1,Array.from({length:11},(_,i)=>surface(y+.09*(i-5),'x',i*1.5-7.5)),16)
+  const ties=group(bow)
+  for(const y of [-6,-9.5])path(ties,ink,1.03,[V(-5,y,0),V(0,y+.44,.18),V(5,y+1,0)],9)
+  shoe.userData.turnBow=a=>{
+   const s=sin(a),w=abs(s)
+   // Favor the facing side of the rounded quarter panel as the boot
+   // turns. Keep the smile clear of the rear contour and lace knot.
+   for(const patch of badges){
+    const {badge,side,strips}=patch
+    const turn=abs(sin(2*a))*Math.sign(cos(a))
+    badge.visible=side*s>.12
+    if(!badge.visible||abs(turn-patch.last)<.001)continue
+    patch.last=turn
+    for(const {attr,base,deltas} of strips){
+     const dx=deltas[turn<0?0:1]
+     for(let i=0;i<attr.count;i++)attr.setXYZ(i,base[3*i]+abs(turn)*dx[i],base[3*i+1],base[3*i+2]+turn*5)
+     attr.needsUpdate=true
+    }
+   }
+   bow.rotation.y=a
+   bow.position.set(16*s,mountain?33:31.5,13.5+(mountain?3.3:-1.8)*w)
+   ties.visible=w>.53
+   bow.visible=cos(a)>-.45
+  }
+  shoe.traverse(o=>{if(o.isMesh)paintMesh(o,side<0?152:153)})
+  return shoe
+ }
 // Ghost #006. Dimensions and timing are in the original 400-unit rig.
 // A rounded, flared sheet. Section centers drift toward the dome, and
 // both sides of the hem share the same fold line through the turn.
@@ -128,93 +250,8 @@ const ghostPose=(()=>{
     gl_FragColor=vec4(c,174./255.);
    }`
  })
- function makeGhostShoe(side){
-  // Shared sneaker profile in Animation Lab units. Ghost wears the .93 size.
-  const shoe=new T.Group()
-  shoe.name=side<0?'Ghost left high-top':'Ghost right high-top'
-  shoe.scale.setScalar(.93)
-  const rows=[
-   [0,16,-12,38],[.45,18,-13.4,39.6],[1.8,19.1,-14,40.5],
-   [4,19.5,-14.4,41],[8,19.7,-14.6,41],[11,19.4,-14.6,40.6],
-   [14,18.9,-14.4,39.6],[17,18,-14,37.8],[20,17,-13.6,35],
-   [22,16.3,-13.3,31.7],[24,15.5,-13.1,26],[26,14.9,-13,19],
-   [28,14.5,-13,14.8],[30,14.1,-13,12.8],[35,13.6,-13,10.5],
-   [39,13.5,-13,9.4],[40.2,13,-12.7,9],[40.7,12,-12,8.4]]
-  const power=x=>Math.sign(x)*Math.pow(abs(x),.79)
-  function point([y,w,b,f],a){
-   const c=power(cos(a)),z=(b+f+(f-b)*c)/2
-   const roll=(.0023*(z-7)**2+.28*sin(a)**2)*min(1,y/5)*max(0,1-(y-9)/14)
-   return V(w*power(sin(a)),y+roll,z)
-  }
-  function surface(y,axis,value,sign){
-   const i=rows.findIndex(r=>r[0]>=y),lo=rows[max(0,i-1)],hi=rows[i]
-   const row=hi.map((v,k)=>mix(lo[k],v,(y-lo[0])/(hi[0]-lo[0]||1)))
-   const q=axis==='x'?value/row[1]:(2*value-row[2]-row[3])/(row[3]-row[2])
-   const a=Math.asin(Math.sign(q)*Math.pow(min(1,abs(q)),1/.79))
-   const v=point(row,axis==='x'?a:sign*(PI/2-a))
-   if(axis==='x')v.z+=.35
-   else v.x+=sign*.35
-   return v
-  }
-  const verts=[],faces=[],n=48
-  rows.forEach((row,j)=>{
-   for(let i=0;i<n;i++){
-    const k=j*n+i,l=j*n+(i+1)%n
-    verts.push(...point(row,TAU*i/n).toArray())
-    if(j)faces.push(k-n,l-n,k,l-n,l,k)
-   }
-  })
-  const top=n*(rows.length-1)
-  for(let i=1;i<n-1;i++)faces.push(0,i+1,i,top,top+i,top+i+1)
-  const geometry=new T.BufferGeometry()
-  geometry.setAttribute('position',new T.Float32BufferAttribute(verts,3))
-  geometry.setIndex(faces)
-  add(shoe,new T.Mesh(geometry,mat(paper)))
-  const stroke=(r,pts,segments=12)=>path(shoe,ink,r,pts,segments)
-  stroke(1.24,Array.from({length:n+1},(_,i)=>point(rows[4],TAU*i/n)),n)
-  // Follow the toe dome from one side to the other.
-  const seam=[]
-  for(let i=-18;i<=18;i++){
-   const q=i/18,y=9.3+13.65*(1-q*q),z=24+5*(1-q*q)**3
-   seam.push(i?surface(y,'z',z,Math.sign(i)):V(0,23.53,29.25))
-  }
-  stroke(.79,seam,42)
-  for(const s of [-1,1]){
-   const mark=(z,y)=>surface(y,'z',z,s)
-   stroke(.91,Array.from({length:29},(_,i)=>mark(-1.5+5.5*cos(i*PI/14),23.4+6.5*sin(i*PI/14))),28)
-   for(const z of [-3.17,.17]){
-    const v=mark(z,25)
-    egg(shoe,ink,v.x,v.y,v.z,.9,1.14,.91,10)
-   }
-   stroke(.61,[mark(-3.9,22.3),mark(-1.5,20.5),mark(.9,22.3)],8)
-  }
-  // Fold the bow around the cuff as the shoe turns. The loops remain
-  // open in profile, following the same pose as the Parts high-top.
-  const bow=group(shoe,0,31.5,13.5)
-  const knot=V()
-  for(const s of [-1,1]){
-   const loop=[knot,V(s*1.9,6,.15),V(s*6.4,9,.35),V(s*9.8,7,.5),
-    V(s*8.5,3.3,.4),V(s*4.6,1,.2),knot]
-   const shape=new T.Shape(new T.CatmullRomCurve3(loop).getPoints(24).map(v=>new T.Vector2(v.x,v.y)))
-   add(bow,new T.Mesh(new T.ShapeGeometry(shape),mat(paper)),0,0,-.3)
-   path(bow,ink,1.18,loop,24)
-   path(bow,ink,1.05,[knot,V(s*2.8,-3,.4),V(s*5.6,-6,1.2)],9)
-  }
-  for(const y of [25.8,22.5])stroke(1.1,Array.from({length:11},(_,i)=>surface(y+.09*(i-5),'x',i*1.5-7.5)),16)
-  const ties=group(bow)
-  for(const y of [-6,-9.5])path(ties,ink,1.03,[V(-5,y,0),V(0,y+.44,.18),V(5,y+1,0)],9)
-  shoe.userData.turnBow=a=>{
-   const s=sin(a),w=abs(s)
-   bow.rotation.y=a
-   bow.position.set(16*s,31.5,13.5-1.8*w)
-   ties.visible=w>.53
-   bow.visible=cos(a)>-.45
-  }
-  shoe.traverse(o=>{if(o.isMesh)paintMesh(o,side<0?152:153)})
-  return shoe
- }
  const feet=ghost.body.children.filter(m=>m.name==='Shin').map((shin,i)=>{
-  const side=i?1:-1,shoe=makeGhostShoe(side)
+  const side=i?1:-1,shoe=makeCastSneaker(side)
   ghost.body.add(shoe)
   return {side,shoe,shin}
  })

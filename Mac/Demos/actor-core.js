@@ -62,8 +62,12 @@ const paint=new T.ShaderMaterial({
     // The folds, repair and sneaker markings share the pigment ID of
     // their surface. Only an actual silhouette gets the broad pen.
     float code=floor(id*255.+.5)-24.;
-    if(code>=150. && code<=154. && abs(other-id)<.0031)return 0.;
+    if(code>=150. && code<=162. && abs(other-id)<.0031)return 0.;
     float dz=dist(texture2D(depth,p).x)-z;
+    // Join the thin leg directly to the underside of the ridge.
+    float neighbor=floor(other*255.+.5)-24.;
+    if((code==158.||code==162.)&&neighbor==156.)return step(.0031,abs(texture2D(art,mix(st,p,.32)).a-id));
+    if(code==156.&&(neighbor==158.||neighbor==162.))return 1.;
     float part=step(.0031,abs(other-id))*smoothstep(-.014,.004,dz);
     return detail*max(part,smoothstep(.04,.09,dz));
  }
@@ -72,7 +76,7 @@ const paint=new T.ShaderMaterial({
     float pen=max(max(castEdge(st+dx,id,z,detail),castEdge(st-dx,id,z,detail)),
                   max(castEdge(st+dy,id,z,detail),castEdge(st-dy,id,z,detail)));
     // The heavier Ghost pen needs diagonal taps at the rounded hem.
-    if(abs(id*255.-175.5)<2. && r>2. && pen<1.){
+    if((abs(id*255.-175.5)<2.||abs(id*255.-183.)<3.5) && r>2. && pen<1.){
      vec2 a=.7071*(dx+dy),b=.7071*(dx-dy);
      pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
                      max(castEdge(st+b,id,z,detail),castEdge(st-b,id,z,detail))));
@@ -91,7 +95,7 @@ const paint=new T.ShaderMaterial({
     // At the wire the long lens pushes Ghost past the distance cap.
     // Keep his pen proportional to the visible sheet up to the close
     // preset. The far, middle and close weights still come from Studio.
-    if(tag>=150. && tag<=154.)projected=max(projected,min(350.,height*shoeNib.w/z));
+    if(tag>=150. && tag<=162.)projected=max(projected,min(350.,height*shoeNib.w/z));
     float width=mix(castWidths.x,castWidths.y,smoothstep(50.,185.,projected));
     width=mix(width,castWidths.z,smoothstep(185.,350.,projected));
     float detail=mix(.12,.80,smoothstep(38.,255.,projected));
@@ -101,6 +105,13 @@ const paint=new T.ShaderMaterial({
      float closeUp=smoothstep(240.,730.,projected);
      width*=tag==150.?mix(1.42,2.88,closeUp):
             tag==151.?mix(1.22,2.13,closeUp):mix(1.08,1.84,closeUp);
+     detail=1.;
+    }
+    if(tag>=156. && tag<=162.){
+     float near=smoothstep(225.,690.,projected);
+     width*=tag==156.?mix(1.56,3.24,near):
+            (tag==158.||tag==162.)?mix(1.03,1.92,near):
+            tag==159.?mix(.86,1.07,near):mix(.98,1.48,near);
      detail=1.;
     }
     float r=max(1.,floor(width));
@@ -224,7 +235,7 @@ function resident(make,height,scale,x,z,base=95){
  paintMesh(m,base+flag);i++}})
  return {root,body,shade:shadow(scale*.27,scale*.17)}
 }
-const mt=resident(cast.mountain,231.5,1.91,6.8,-1.88)
+const mt=resident(openingGame?mountainSculpt:cast.mountain,openingGame?257:231.5,1.91,6.8,-1.88)
 const gran=resident(cast.bloom,289,1.89,12.6,-1.99)
 const bird=resident(cast.pigeon,217,1.02,0,0,openingGame?200:95)
 const ridge=mt.body.getObjectByName('Ridge'),clouds=mt.body.children.filter(m=>m.name==='Cloud'),head=gran.body.getObjectByName('Head')
@@ -326,9 +337,13 @@ function fitFaces(){
  }
  if(mt.root.visible){
   mt.root.worldToLocal(lensOrigin.copy(cam.position))
-  const yaw=-Math.atan2(lensOrigin.x,lensOrigin.z),u=cos(yaw),v=sin(yaw),s=hypot(u,ridgeAspect*v)
+  const yaw=-Math.atan2(lensOrigin.x,lensOrigin.z),u=cos(yaw),v=sin(yaw),s=openingGame?1-(.272-.075*u)*v*v:hypot(u,ridgeAspect*v)
   ridgeForm.rotation.y=peaks.rotation.y=-yaw
-  ridgeForm.scale.set(s,1,1/s)
+  // The approved left views mirror the pine, small peak, cloud orbit
+  // and uneven hem together. Keep eye placement in camera space.
+  const hand=openingGame&&v<-.38?-1:1
+  ridgeForm.scale.set(hand*s,1,1/s)
+  peaks.scale.x=hand
   fir.position.x=firX*s
   for(const eye of mtEyes){
    const p=eyeBases.get(eye),side=eye.userData.eye
@@ -337,10 +352,12 @@ function fitFaces(){
    eye.position.x=p.x*cos(a)+p.z*sin(a)/ridgeAspect
    eye.position.z=p.z*cos(a)-p.x*sin(a)*ridgeAspect-6*inset
    if(openingGame){
-    // Keep the near eye on the rotated elliptical surface through profile.
-    const r=hypot(p.x,p.z/ridgeAspect)
-    const phi=Math.asin(p.x/r)+clamp(.89*yaw,-1.22,1.22)
-    eye.position.set(r*s*sin(phi),p.y,r*ridgeAspect*cos(phi)/s).applyAxisAngle(V(0,1),-yaw)
+    // Retain the approved offset at three quarters and a single
+    // inset oval in profile. Keep both eyes on the rounded face.
+    const x=28*v+side*(8-.75*abs(v))
+    const z=.72*Math.sqrt(max(0,44*44-(x-.5)**2))+1
+    eye.rotation.y=-yaw
+    eye.position.set(x*s,p.y,z/s).applyAxisAngle(V(0,1),-yaw)
     eye.visible=u>-.11&&(side*v<0||u>.58)
    }else eye.visible=u>-.11
   }
