@@ -127,14 +127,27 @@ function mountainSculpt(){
  }
  rim.push(cuts[cuts.length-1])
  const outline=[[128,69,0],[156,56,.2],[181,43.5,.5],[210,28.8,.9],[235,15.8,1.5],[251,7.1,2],[254,5.1,2],[256,3,2],[257,.1,2]]
+ // Shape the hem on both axes. The underside rises between each
+ // point so that the side view also shows the cut, even in mid-stride.
  const xyz=[],faces=[],n=2*(rim.length-1)
- for(let r=0;r<outline.length+2;r++)for(let j=0;j<n;j++){
+ function underside(y,z){
+  const side=97+21*(1-Math.sqrt(.012+cos(z*PI/34)**2))
+  return max(y,side)
+ }
+ for(let r=0;r<=outline.length;r++)for(let j=0;j<n;j++){
   const e=rim[j<rim.length?j:n-j],u=clamp(e.x/76,-1,1)
-  const [y,w,x]=r<2?[e.y,76,0]:outline[r-2]
+  const [y,w,x]=r?outline[r-1]:[e.y,76,0]
   const z=(j<rim.length?1:-1)*w*.72*Math.sqrt(1-u*u)
-  xyz.push(x+w*u,y,r?z:0)
+  xyz.push(x+w*u,r?y:underside(y,z),z)
   const k=r*n+j,l=r*n+(j+1)%n
   if(r)faces.push(k-n,l-n,k,k,l-n,l)
+ }
+ const base=xyz.length/3,rows=40
+ for(let j=0;j<rim.length;j++)for(let i=0;i<=rows;i++){
+  const z=xyz[3*j+2]*(2*i/rows-1)
+  xyz.push(rim[j].x,underside(rim[j].y,z),z)
+  const k=base+j*(rows+1)+i
+  if(j&&i)faces.push(k-rows-2,k-1,k,k,k-rows-1,k-rows-2)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(faces)
@@ -157,35 +170,84 @@ function mountainSculpt(){
    }
   }
  }
- trace([[-26,205],[-12,211],[-5,200],[5,211],[16,202],[22,210],[27,207]],1.22,ink)
- for(const pair of [[[-63,127],[-58,137]],[[-57,132],[-56,134]],[[-24,204],[-10,230]],[[48,161],[54,149]]])trace(pair,.47,0x958676)
- function solid(parent,s,depth,color,bevel){
-  return add(parent,new T.Mesh(new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3}),mat(color)),0,0,-depth/2)
+ // Wrap one continuous snow line over the shoulders and back.
+ function snow(ring){
+  const pts=[]
+  for(let i=0;i<ring.length;i++){
+   const [a,y]=ring[i],[b,h]=ring[(i+1)%ring.length]
+   // The two summit surfaces meet at y=197. Take the snow line
+   // around the outside of the shoulder between those intersections.
+   if(a===99.87){
+    const edge=[[-3.3,197],[39,204],[79,199],[119,206],[161,200],[207,204],[249.7,197]]
+    for(let j=1;j<edge.length;j++)for(let k=0;k<8;k++){
+     const [u,v]=edge[j-1],[x,y]=edge[j],t=k/8
+     const angle=mix(u,x,t)*PI/180,h=mix(v,y,t),f=max(0,(202-h)/17)
+     const size=7.45+7*f-max(0,h-202)*4/9
+     pts.push(V(37-3*f+size*sin(angle),h,-14+2*f+size*cos(angle)))
+    }
+    continue
+   }
+   for(let k=0;k<8;k++){
+    const angle=mix(a,i===ring.length-1?b+360:b,k/8)*PI/180
+    const level=mix(y,h,k/8),w=28.8+(210-level)*(level>210?.52:.507)
+    pts.push(V(.9+(level-210)*.02+(w+.45)*sin(angle),level,(w*.72+.45)*cos(angle)))
+   }
+  }
+  add(form,new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),pts.length*2,1.18,7,true),mat(ink)))
  }
- const minor=new T.Shape()
- minor.moveTo(18,190);minor.quadraticCurveTo(26,203,32,212);minor.quadraticCurveTo(34,216,36,211)
- minor.quadraticCurveTo(40,198,43,171);minor.lineTo(30,176);minor.closePath()
- const spur=group(form,0,0,-16)
- solid(spur,minor,8,paper,1.7)
- path(spur,ink,1,[V(26,201,6),V(30,203,6),V(33,199,6),V(36,203,6),V(39,201,6)])
+ snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[50,210],[72,201],[86,208],[99.87,197],[130.52,197],[148,209],[169,199],[190,210],[216,201]])
+ for(const pair of [[[-63,127],[-58,137]],[[-57,132],[-56,134]],[[-24,204],[-10,230]],[[48,161],[54,149]]])trace(pair,.47,0x958676)
+ // The secondary summit grows out of the ridge. Its foot is fully
+ // buried inside the mountain instead of leaving an exposed back plate.
+ const spur=group(form)
+ const pos=[],idx=[],steps=48
+ for(const [y,cx,cz,w] of [[150,28,-7,20],[170,32,-10,19],[185,34,-12,14],[202,37,-14,7],[211,37,-14,3],[214,37,-14,1.6],[214.6,37,-14,0]]){
+  const start=pos.length/3
+  for(let i=0;i<steps;i++){
+   const angle=i*TAU/steps,k=start+i,l=start+(i+1)%steps
+   pos.push(cx+w*sin(angle),y,cz+w*cos(angle))
+   if(start)idx.push(k-steps,l-steps,k,k,l-steps,l)
+  }
+ }
+ const shoulder=new T.BufferGeometry()
+ shoulder.setAttribute('position',new T.Float32BufferAttribute(pos,3));shoulder.setIndex(idx)
+ add(spur,new T.Mesh(shoulder,mat(paper)))
  form.traverse(o=>{if(o.isMesh)o.userData.pen=61})
- spur.traverse(o=>{if(o.isMesh)o.userData.pen=62})
+
  for(const side of [-1,1]){
   const eye=egg(body,ink,side*8,181,30,4.25,9.25,3.9)
   eye.userData.eye=side;eye.userData.pen=61
  }
  // The original separate green, hatched pine leans out from the slope.
- const pine=group(p,-47.6,168,-6);pine.name='Evergreen';pine.rotation.z=.384
- rod(pine,ink,1.38,V(0,-1,0),V(0,24,0))
- const tree=[[0,32],[-5,23],[-2,24],[-9,16],[-5,17],[-12,8],[-5,10],[-7,7],[1,9],[10,7],[6,12],[10,11],[4,19],[7,18],[2,25],[4,24]]
- solid(pine,new T.Shape(tree.map(([x,y])=>new T.Vector2(x,y))),5,0x89b361,.55)
- const hatch=[[-3,22],[1,25],[-4,18],[3,21],[-6,14],[4,17],[-6,11],[4,14],[-1,11]]
- for(let i=1;i<hatch.length;i++)rod(pine,0x40623e,.76,V(...hatch[i-1],3.25),V(...hatch[i],3.25))
- pine.traverse(o=>{if(o.isMesh)o.userData.pen=64})
+ const pine=group(p,-50.6,169,-10);pine.name='Evergreen';pine.rotation.z=.384
+ rod(pine,ink,1.85,V(0,-6,0),V(0,13,0),1.45,14)
+ // Three overlapping whorls, with an uneven skirt and short ink strokes.
+ for(const [level,radius,height] of [[8,11,15],[16,8.6,12],[23,5.4,9]]){
+  const tier=rod(pine,0x89b361,radius,V(0,level,0),V(0,level+height,0),.2,24)
+  const verts=tier.geometry.attributes.position
+  for(let k=0;k<verts.count;k++){
+   if(verts.getY(k)>0)continue
+   const a=Math.atan2(verts.getX(k),verts.getZ(k))
+   verts.setY(k,-.5+(.85*sin(5*a)+.52*cos(8*a))/height)
+  }
+  for(let j=0;j<6;j++){
+   const pts=[]
+   for(let k=0;k<=6;k++){
+    const a=j*PI/3-.39+.68*k/6,h=1.85+1.7*k/6,w=radius*(1-h/height)+.22
+    pts.push(V(w*sin(a),level+h,w*cos(a)))
+   }
+   path(pine,0x40623e,.82,pts,8)
+  }
+ }
+ pine.traverse(o=>{if(o.isMesh)o.userData.pen=o===pine.children[0]?61:64})
  for(const [i,y] of [224,240].entries()){
   const cloud=group(p,0,y,0);cloud.name='Cloud'
-  for(const [x,h,w,r] of [[0,-2,18,4],[-14,0,5.5,5.3],[-9,4,6,5.5],[0,6,8.3,8.4],[9,3,6,5.1],[15,-1,5,4.8]])egg(cloud,paper,x,h,0,w,r,6)
-  for(const x of [-12,-5])rod(cloud,ink,.46,V(x,-2,6),V(x+3,-2.6,6))
+  // Low shelf and satellite puffs around a taller billow. Both axes
+  // carry the cloud silhouette while its center circles the summit.
+  for(const [x,h0,z,w,h,d] of [[0,-2,0,18,4,16],[0,6,0,8.6,8.4,8.4],
+    [-14,0,0,5.5,5.3,6],[-9,4,2,6,5.5,6],[9,3,-1,6,5.5,7],[15,-1,0,5,4.8,6],
+    [-2,2,-10,7,6,6],[2,0,-14,6,4.8,4.6],[1,3,9,7,6,5.8],[-2,0,13,6,5,5]])
+   egg(cloud,paper,x,h0,z,w,h,d,22)
   cloud.traverse(o=>{if(o.isMesh)o.userData.pen=65+i})
  }
  return p
@@ -360,7 +422,7 @@ const strideMountain=(()=>{
    c.scale.setScalar((i?.82:1)*(1+.1*z))
    // The low cloud clears the slope at both ends of the orbit.
    // Keep the summit behind the near pass and ahead of the far pass.
-   c.position.set(1+(i?36:46)*cos(a),sky[i].y-3*z-1.4*sin(2*a+i),52*z)
+   c.position.set(1+(i?41:49)*cos(a),sky[i].y-3*z-1.4*sin(2*a+i),53*z)
   })
  }
 })()

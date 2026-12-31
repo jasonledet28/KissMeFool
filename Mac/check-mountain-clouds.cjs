@@ -54,6 +54,28 @@ function checkMountainClouds(game,settings={}){
  const lobes=clouds.map(cloud=>cloud.children.filter(o=>o.geometry?.type==='SphereGeometry'))
  for(const parts of lobes)assert(parts.length,'No solid cloud lobes found')
 
+ // F1133–35. Guard against the edge-on slab and single row of puffs.
+ // Geometry is only a first check. Review both profiles in All Poses.
+ const pine=mt.body.getObjectByName('Evergreen')
+ assert(pine,'Missing pine')
+ function localSize(part){
+  const bounds=new Box3()
+  for(const child of part.children){
+   child.updateMatrix()
+   child.geometry.computeBoundingBox()
+   bounds.union(child.geometry.boundingBox.clone().applyMatrix4(child.matrix))
+  }
+  return bounds.getSize(new Vector3())
+ }
+ const tree=localSize(pine)
+ assert(tree.z>tree.x*.65,'Pine is too thin in profile')
+ clouds.forEach((cloud,i)=>{
+  const size=localSize(cloud)
+  assert(Math.min(size.x,size.z)>size.y*1.4,'Cloud is too narrow in profile')
+  for(const axis of ['x','z'])for(const side of [-1,1])
+   assert(lobes[i].some(o=>o.position[axis]*side>size[axis]*.2),'Missing side puff')
+ })
+
  const inverse=new Matrix4(),matrix=new Matrix4(),box=new Box3()
  const center=new Vector3(),extent=new Vector3(),origin=new Vector3(),hit=new Vector3()
  const triangle=new Triangle()
