@@ -230,6 +230,5 @@ const syncCast=(()=>{
   }
   if(bird.root.visible)bird.root.updateMatrixWorld(true)
   if(mt.root.visible)mt.root.updateMatrixWorld(true)
-  fitFaces()
  }
 })()

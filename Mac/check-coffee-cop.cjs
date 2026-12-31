@@ -100,3 +100,52 @@ for(const act of ['Idle','Walk','Run','Talk','Wave','Car']){
  if(act==='Idle')assert(Math.abs(h-l-46)<2&&Math.abs(high-39)<2,"Front shoe proportions changed")
  assert(pen>-1e-6&&minGap>0&&knee>0&&inner>0)
 }
+
+// F1102: a frozen performance must survive a real camera orbit. Varying
+// the character heading here would also animate the officer's glance.
+const officer=worlds.map(scene=>scene.getObjectByName('Coffee Cop')).find(Boolean)
+const hat=officer.getObjectByName('Peaked patrol cap')
+assert(hat,'Missing cap')
+const seat=hat.parent,cup=seat.parent
+const face=cup.children.find(p=>p.children.some(m=>m.scale.x===7.2))
+const eyes=face.children.filter(m=>m.scale.x===7.2)
+assert.equal(eyes.length,2)
+for(const act of ['Rest','Idle','Walk','Run','Talk','Wave']){
+ actor.userData={neighborRole:'cop',act,hx:1,hz:0,phase:.36,castMotion:b.settings[act]}
+ context.now+=1
+ pass.sync()
+ officer.updateMatrixWorld(true)
+ const frozen=[]
+ officer.traverse(m=>frozen.push([m,m.visible,m.matrixWorld.clone()]))
+ for(let deg=0;deg<360;deg+=3){
+  const a=deg*Math.PI/180
+  context.cam.position.set(5*Math.sin(a),1,5*Math.cos(a))
+  context.cam.lookAt(0,1,0)
+  pass.sync()
+  officer.updateMatrixWorld(true)
+  for(const [part,visible,matrix] of frozen){
+   assert.equal(part.visible,visible,act+' camera toggled a part')
+   assert(part.matrixWorld.equals(matrix),act+' camera moved '+part.name)
+  }
+  assert(eyes.every(eye=>eye.visible&&eye.scale.x===7.2)&&face.visible)
+ }
+}
+// The liquid can move inside the cup, but its perimeter and the cap's
+// support stay seated. Measure motion separately from the camera sweep.
+const coffee=cup.children.find(o=>o.geometry?.attributes.position.count===15*64)
+const points=coffee.geometry.attributes.position
+const edge=points.array.slice(0,64*3),pivot=seat.position.clone()
+const swell=[],rock=[]
+actor.userData={neighborRole:'cop',act:'Walk',hx:1,hz:0}
+for(let i=0;i<48;i++){
+ context.now+=1/24
+ actor.userData.phase=i/48
+ pass.sync()
+ assert(seat.position.equals(pivot))
+ assert.deepEqual(points.array.slice(0,64*3),edge)
+ swell.push(points.getY(points.count-1))
+ rock.push(seat.rotation.z)
+}
+assert(Math.max(...swell)-Math.min(...swell)>.2)
+assert(Math.max(...rock)-Math.min(...rock)>.01&&Math.max(...rock.map(Math.abs))<.05)
+console.log('Frozen orbit, paired eyes, cap pivot and contained ripples passed')

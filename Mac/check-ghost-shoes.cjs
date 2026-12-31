@@ -13,31 +13,49 @@ assert(start>=0,'Missing opening cast')
 const {ghost,syncCast}=vm.runInContext(source.slice(start).replace('return rendererPass','return {ghost,syncCast}')+'\nwindow.makeOpeningCast()',ctx)
 const boots=ghost.body.children.filter(o=>/high-top$/.test(o.name))
 assert.equal(boots.length,2)
-const point=new T.Vector3()
-function bounds(boot,box){
- const mesh=boot.children[0],pos=mesh.geometry.attributes.position
- box.makeEmpty()
- for(let i=0;i<pos.count;i++){
-  box.expandByPoint(point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrix).applyMatrix4(boot.matrix))
+// A separating plane between the shells, soles and laces proves clearance
+// even when the shoes overlap in the camera projection.
+const point=new T.Vector3(),axis=new T.Vector3(),up=new T.Vector3(0,1,0)
+function extent(boot,sign){
+ let edge=-Infinity
+ boot.traverseVisible(mesh=>{
+  if(!mesh.isMesh)return
+  const pos=mesh.geometry.attributes.position
+  for(let i=0;i<pos.count;i++){
+   point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld)
+   edge=Math.max(edge,sign*axis.dot(point))
+  }
+ })
+ return sign*edge
+}
+const heels=boots.map(()=>new T.Vector3()),forward=new T.Vector3()
+let samples=0,minGap=Infinity
+for(const act of ['Idle','Walk','Run','Talk'])for(let i=0;i<48;i++){
+ const reference=boots.map(()=>new T.Vector3())
+ for(let deg=0;deg<360;deg+=3){
+  const yaw=deg*Math.PI/180
+  Object.assign(m.userData,{act,hx:Math.sin(yaw),hz:Math.cos(yaw),phase:i/48})
+  syncCast(i/24,0,true,true)
+  ghost.root.updateMatrixWorld(true)
+  assert(ghost.root.visible)
+  const pose=act+' '+deg+'° '+i+'/48'
+  forward.set(m.userData.hx,0,m.userData.hz)
+  for(const [j,boot] of boots.entries()){
+   // Track a heel and the toe direction in world space. Both must
+   // follow the character's heading, even at rear quarters (F1102).
+   heels[j].set(0,4,-14.4).applyMatrix4(boot.matrixWorld)
+   point.set(0,0,1).transformDirection(boot.matrixWorld)
+   assert(point.dot(forward)>.94,'Toe turned away from heading at '+pose)
+   if(!deg)reference[j].copy(heels[j]).sub(ghost.root.position)
+   point.copy(reference[j]).applyAxisAngle(up,yaw).add(ghost.root.position)
+   assert(point.distanceTo(heels[j])<1e-6,'Heel shifted with view at '+pose)
+  }
+  axis.subVectors(heels[1],heels[0]).normalize()
+  const gap=extent(boots[1],-1)-extent(boots[0],1)
+  minGap=Math.min(minGap,gap)
+  assert(gap>1e-6,'Check shoe clearance at '+pose+' gap '+gap)
+  samples++
  }
 }
-const left=new T.Box3(),right=new T.Box3()
-let samples=0
-for(const act of ['Idle','Walk','Run','Talk'])for(let deg=-180;deg<180;deg+=3)for(let i=0;i<48;i++){
- const yaw=deg*Math.PI/180
- Object.assign(m.userData,{act,hx:Math.sin(yaw),hz:Math.cos(yaw),phase:i/48})
- syncCast(i/24,0,true,true)
- ghost.root.updateMatrixWorld(true)
- assert(ghost.root.visible)
- bounds(boots[0],left)
- bounds(boots[1],right)
- const pose=act+' '+deg+'° '+i+'/48'
- assert(!left.intersectsBox(right),'Check shoe clearance at '+pose)
- // The visible heel changes sides between the saved front and rear quarters.
- if(Math.abs(deg)===135||Math.abs(deg)===45){
-  const rightNear=(deg>0)===(Math.abs(deg)===135)
-  assert(rightNear?right.min.z>left.max.z:left.min.z>right.max.z,'Wrong heel in front at '+pose)
- }
- samples++
-}
-console.log('Ghost high-tops clear in',samples,'poses with saved quarter-view overlap')
+assert.equal(samples,23040)
+console.log('Ghost high-tops clear and follow heading in',samples,'poses. Minimum separating gap',minGap)

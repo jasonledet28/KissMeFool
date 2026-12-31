@@ -353,49 +353,33 @@ const fir=mt.body.getObjectByName('Evergreen')
 for(const m of [...ridge.children])if(m.userData.ridgeFeature==='hem')ridgeForm.add(m)
 peaks.add(fir,...clouds)
 const mtEyes=ridge.children.filter(o=>o.userData.eye)
-const eyeBases=new Map([...eyes,...mtEyes].map(o=>[o,o.position.clone()]))
-const lensOrigin=V(),firX=fir.position.x
-const ridgeAspect=openingGame?.7575:.72
-function fitFaces(){
- if(bird.root.visible){
-  neck.worldToLocal(lensOrigin.copy(cam.position))
-  const yaw=-Math.atan2(lensOrigin.x,lensOrigin.z),u=cos(yaw),v=sin(yaw),a=-clamp(yaw,-.78,.78)
-  for(const eye of eyes){
-   const side=eye.userData.eye,p=eyeBases.get(eye)
-   const inset=clamp(((side*v>0?.64:-.06)-u)*3.2)
-   eye.position.x=p.x*cos(a)+p.z*sin(a)
-   eye.position.z=p.z*cos(a)-p.x*sin(a)-6*inset
-   eye.rotation.y=side*.405+a
-   eye.visible=u>-.08
+// Wrap the original ovals around the actual skin once, in head space.
+// Use the front intersection, never a test against the scene camera.
+function seatInk(mark,skin){
+ const surface=new T.Mesh(skin.geometry,skin.material)
+ surface.position.copy(skin.position)
+ surface.scale.copy(skin.scale)
+ surface.quaternion.copy(skin.quaternion)
+ surface.updateMatrixWorld(true)
+ const ray=new T.Raycaster(V(),V(0,0,-1)),pos=mark.geometry.attributes.position
+ const v=V(),hits=[]
+ for(let i=0;i<pos.count;i++){
+  v.fromBufferAttribute(pos,i).multiply(mark.scale).applyQuaternion(mark.quaternion).add(mark.position)
+  ray.ray.origin.set(v.x,v.y,150)
+  hits.length=0
+  ray.intersectObject(surface,false,hits)
+  if(hits.length){
+   v.z=hits[0].point.z+.25+.21*pos.getZ(i)
+   v.sub(mark.position).divide(mark.scale)
+   pos.setXYZ(i,v.x,v.y,v.z)
   }
  }
- if(mt.root.visible){
-  mt.root.worldToLocal(lensOrigin.copy(cam.position))
-  const yaw=-Math.atan2(lensOrigin.x,lensOrigin.z),u=cos(yaw),v=sin(yaw),s=openingGame?1-(.272-.075*u)*v*v:hypot(u,ridgeAspect*v)
-  ridgeForm.rotation.y=peaks.rotation.y=-yaw
-  // The approved left views mirror the pine, small peak, cloud orbit
-  // and uneven hem together. Keep eye placement in camera space.
-  const hand=openingGame&&v<-.38?-1:1
-  ridgeForm.scale.set(hand*s,1,1/s)
-  peaks.scale.x=hand
-  fir.position.x=firX*s
-  for(const eye of mtEyes){
-   const p=eyeBases.get(eye),side=eye.userData.eye
-   const a=side*v<0?.62*side*max(0,1-1.8*abs(u))**2:0
-   const inset=clamp(((side*v>0?.58:-.06)-u)*3.2)
-   eye.position.x=p.x*cos(a)+p.z*sin(a)/ridgeAspect
-   eye.position.z=p.z*cos(a)-p.x*sin(a)*ridgeAspect-6*inset
-   if(openingGame){
-    // Retain the approved offset at three quarters and a single
-    // inset oval in profile. Keep both eyes on the rounded face.
-    const x=28*v+side*(8-.75*abs(v))
-    const z=.72*Math.sqrt(max(0,44*44-(x-.5)**2))+1
-    eye.rotation.y=-yaw
-    eye.position.set(x*s,p.y,z/s).applyAxisAngle(V(0,1),-yaw)
-    eye.visible=u>-.11&&(side*v<0||u>.58)
-   }else eye.visible=u>-.11
-  }
- }
+ mark.rotation.set(0,0,0)
+ pos.needsUpdate=true
+}
+if(openingGame){
+ for(const eye of mtEyes)seatInk(eye,ridgeForm.children[0].children[0])
+ for(const eye of eyes)seatInk(eye,neck.getObjectByName('Head'))
 }
 // Keep the extra round-pen samples local to the projected hem.
 // Outline the ridge independently of legs and orbiting clouds. Their

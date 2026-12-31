@@ -8,6 +8,14 @@ For Stand feedback, start with the saved still and compare neighboring turns. Fi
 
 The December 30 still review covers Dee’s left headphone in ¾ L, the flower clips on Flower Mouse and Librarian Mouse in ¾ L and Rear R, Flower Mouse’s shirt in both profiles and Doctor Mouse’s white cross in both front quarters and profiles. Compare the full poses, including the hand at the ear. The approved Right ear flower and Front cross remain the references for those directions.
 
+## Improving a 3D character (F1102–F1104)
+
+Start with the approved Stand at equal scale. Name what the revision improves and which traits keep the character recognizable. Preserve the saved 2D drawings. Resolve missing volume and awkward image swaps in the model.
+
+Freeze the pose and orbit the camera through both profiles, the back and the angles between saved views. Eyes, seams and attachments stay on the same surface. Let depth hide the far side. Never switch off, shrink or slide an eye to recreate a drawing. Check blink and expression changes separately. A glance turns the head with its features. Coffee Cop’s badge belongs on the cap even when only its edge is visible.
+
+Play the turns in both directions at gameplay size and in close-up. Check silhouette, seams, moving props and contact on the frames between poses. Record the improvement, any regression and untested views.
+
 ## Before changing the rig
 
 1. Identify the character, action, direction and previous approved performance. Use **Original animation** in Animate for the original ten characters. Keep that comparison independent of the editable rig. Preserve the source and an example of the approved loop before replacing motion.

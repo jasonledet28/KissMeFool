@@ -3,7 +3,6 @@
 const syncPeople3=(()=>{
  const red=0xde6144,mint=0x62bba9,blue=0xb5d7e8,navy=0x284660
  const pool={artist:[],cop:[]},hidden=new Map(),used={artist:0,cop:0}
- const eyeView=V()
  // Graffiti Kid · B13929DB. Use the pre-1.4 Parts scale. Keep the
  // sneaker turned out about its ankle while it rolls in travel direction.
  // Coffee Cop · Ink has a wider stance and a 1.44 Parts scale.
@@ -278,7 +277,7 @@ const syncPeople3=(()=>{
   }
   // Keep separate ear lobes, side locks and fitted cap. The folded
   // knit band overhangs the temple rather than cutting into the face.
-  dot(head,168,cream,0,2,0,48.5,44.5,45,56)
+  const skin=dot(head,168,cream,0,2,0,48.5,44.5,45,56)
   const shell=group(head,0,2,0)
   const hair=dye(add(shell,new T.Mesh(new T.SphereGeometry(1,44,34,PI,PI),mat(black))),169)
   shell.scale.set(49.5,45.5,46.2)
@@ -293,7 +292,8 @@ const syncPeople3=(()=>{
    eyes.push(dot(face,168,black,s*12,1,43.6,4,5.7,2.5))
    cheeks.push(dot(face,168,0xf39672,s*28,-9,35.6,4.8,2.3,2));cheeks[cheeks.length-1].rotation.y=.58*s
   }
-  const smile=line(face,168,black,1.26,[-6,.8,-.42],[-3,-.9,0],[0,-1.5,.1],[4,-.7,0],[7,1.4,-.55])
+  for(const mark of [...eyes,...cheeks])seatInk(mark,skin)
+  const smile=line(face,168,black,1.05,[-6,.8,-.42],[-3,-.9,0],[0,-1.5,.1],[4,-.7,0],[7,1.4,-.55])
   smile.position.y=-16
   const grin=new T.Shape()
   grin.moveTo(-7,1);grin.quadraticCurveTo(-1,-1.2,7.5,2.3)
@@ -397,50 +397,14 @@ const syncPeople3=(()=>{
   cap.rotation.z=-.024*wave+.014*weight*sin(stride-.8)
   hood.rotation.x=.07*weight*sin(beat-1.6)
   head.updateWorldMatrix(true,false)
-  root.worldToLocal(eyeView.copy(cam.position))
-  const yaw=Math.atan2(eyeView.x,eyeView.z),profile=sin(yaw)**4
-  head.worldToLocal(eyeView.copy(cam.position))
-  const bearing=Math.atan2(eyeView.x,eyeView.z)
-  const rear=ease((abs(bearing)-1.6)/.48)
-  hood.scale.x=1-.28*rear
-  hood.position.y=48-6*rear
-  hair.rotation.y=rear*(bearing-Math.sign(bearing)*PI)-.24*sin(bearing)*profile*(1-rear)
-  for(const lock of locks){
-   lock.scale.y=1-ease((abs(bearing)-.9)/.4)
-   lock.position.y=14*(1-lock.scale.y)
-   lock.visible=lock.scale.y>.01
-  }
-  for(const ear of ears){
-   const side=Math.sign(ear.position.x)
-   ear.visible=abs(bearing)<.85||side*bearing>0||abs(bearing)>2.72
-   ear.position.z=mix(-2+10*profile,49*sin(abs(bearing)),rear)
-   ear.position.x=side*Math.sqrt(max(1,(48+4*profile)**2-ear.position.z**2))
-  }
-  for(const blush of cheeks){
-   blush.visible=blush.position.x*bearing>0||abs(bearing)<1.06
-   blush.position.x=Math.sign(blush.position.x)*(28-4*profile)
-   blush.position.z=35.6+3*profile
-   blush.scale.x=4.8*(1-.42*clamp(-blush.position.x*bearing/20))
-  }
-  face.rotation.y=.34*bearing
-  face.scale.z=1+.018*profile
-  for(const part of [smile,mouth]){
-   part.rotation.y=.22*bearing
-   part.position.x=12*profile*Math.sign(bearing)
-   part.position.z=42-2.6*profile
-  }
-  patch.rotation.y=.43*bearing
-  patch.scale.x=1-ease((abs(bearing)-1.5)/.36)
-  patch.visible=patch.scale.x>.01
-  face.visible=abs(bearing)<1.85
-  const turn=1-ease((abs(bearing)-1.59)/.26)
-  for(const blush of cheeks)blush.scale.x*=turn
+  const yaw=-root.rotation.y,profile=sin(yaw)**4
+  // Let the head mesh occlude the fixed eyes, cheeks and ears.
+  smile.position.z=40.85
+  mouth.position.z=41.3
   mouth.scale.y=.32+1.07*speech
   mouth.visible=speech>.07
   smile.visible=speech<.18
   for(const eye of eyes){
-   eye.scale.x=4*turn*(1-ease((-bearing*Math.sign(eye.position.x)-.83)/.28))
-   eye.visible=eye.scale.x>.01
    eye.scale.y=5.7*(1-(still?0:.88*Math.pow(max(0,cos(t*1.75+4)),90)))
   }
   for(const limb of limbs){
@@ -512,7 +476,7 @@ const syncPeople3=(()=>{
  // Coffee Cop · Ink. One unit is one saved stand unit at 1.44.
  function copModel(){
   const root=group(world),body=group(root),head=group(body,0,82,0)
-  const cup=group(head),face=group(cup),hat=group(cup),mist=[],eyes=[]
+  const cup=group(head),face=group(cup),seat=group(cup,63,82,20),hat=group(seat),mist=[],eyes=[]
   root.name='Coffee Cop'
   // Cross sections keep the flared cup and its inset coffee continuous.
   // The tilt of each ring is part of the drawing, independent of lens.
@@ -522,7 +486,7 @@ const syncPeople3=(()=>{
     const base=vertices.length/3
     for(let i=0;i<64;i++){
      const a=i*TAU/64,z=d*cos(a),j=base+i,k=base+(i+1)%64
-     vertices.push(w*sin(a),y-slope*z+peak*(1-abs(sin(a))),z)
+     vertices.push(w*sin(a),y-slope*z+peak*max(0,cos(a))*(1-abs(sin(a))),z)
      if(base)indices.push(j-64,k-64,j,j,k-64,k)
     }
    }
@@ -561,32 +525,100 @@ const syncPeople3=(()=>{
    dye(rod(pocket,black,1.4,V(0,0,2),V(s*11,8,2)),175)
    dye(rod(body,black,1.45,V(0,69-drop,35),V(s*12,81-drop,35)),175)
   }
-  rings(cup,176,cream,[[-drop,0],[-drop,56,56,.144],[3-drop,56,56,.13],[84,68,68,.19],[84,0]])
+  rings(cup,176,cream,[[-drop,0],[-drop,56,56,.144],[3-drop,56,56,.13],[84,68,68,.19],[79,0]])
   face.position.y=-drop/2
-  rings(cup,177,cream,[[81,0],[81,71,71,.19],[84,75,75,.19],[86,72,72,.19],[86,0]])
-  rings(cup,177,0x85472c,[[86.5,61,61,.19],[86.5,0]])
-  dye(path(cup,cream,1.05,[V(-43,83,22),V(-34,86,8),V(-22,87,2)]),177)
-  for(const s of [-1,1]){
-   eyes.push(dye(egg(face,black,s*17,45,61,7.2,11.6,3.6,24),176))
-   const curl=new T.Shape()
-   curl.moveTo(-1,25)
-   curl.bezierCurveTo(12,33,21,31,29,19)
-   curl.bezierCurveTo(24,11,10,9,-1,14)
-   const g=new T.ShapeGeometry(curl,16)
-   const p=g.attributes.position
-   for(let i=0;i<p.count;i++)p.setZ(i,Math.sqrt(63**2-p.getX(i)**2))
-   dye(add(face,new T.Mesh(g,mat(black))),176).scale.x=s
+  rings(cup,177,cream,[[79,0],[81,71,71,.19],[84,75,75,.19],[86,72,72,.19],[86,61,61,.19],[82,61,61,.19]])
+  // Leave the lip solid. Pin the liquid edge to the inner wall and
+  // carry the reflected strokes on the same wave as the coffee.
+  const rows=Array.from({length:15},(_,i)=>[86.5,61*(1-i/14),61*(1-i/14),.19])
+  const liquid=rings(cup,177,0x85472c,rows)
+  const surface=[liquid]
+  for(const [x,z,r,from,to,width] of [[-12,9,32,3.3,4.35,1.1],[-7,4,39,2.1,2.47,.7]]){
+   const arc=[]
+   for(let j=0;j<=14;j++){
+    const a=mix(from,to,j/14),depth=z+r*cos(a)
+    arc.push(V(x+r*sin(a),87.25-.19*depth,depth))
+   }
+   surface.push(dye(path(cup,cream,width,arc),177))
   }
-  const mouth=dye(egg(face,black,0,7,59.5,7,3,2),176)
-  rings(hat,178,navy,[[-3,0],[-2,37,29],[4,42,32],[16,44,34],[21,43,33,0,1],[25,39,30,0,3],[27,31,25,0,5],[30,18,16,0,2],[32,0]])
-  rings(hat,178,black,[[-3,0],[-2,40,32],[8,43,34],[8,0]])
-  rings(hat,178,0x527594,[[3,42,34],[6,43,35]])
-  dye(egg(hat,black,0,-8,31,37,10,25,32),178)
-  dye(path(hat,0x527594,1,[V(-24,-10,50),V(-13,-13,53),V(7,-14,54)]),178)
-  const capPin=shield(hat,178,0,12,36)
-  for(const s of [-1,1])dye(egg(hat,gold,31*s,1,25,2.6),178)
+  const coffee=surface.map(mesh=>{
+   const p=mesh.geometry.attributes.position
+   return {p,base:p.array.slice()}
+  })
+  for(const s of [-1,1]){
+   eyes.push(dye(egg(face,black,s*17,45,60.5,7.2,11.6,2.3,24),176))
+   eyes[eyes.length-1].rotation.y=s*.28
+   // Subdivide each lobe across the cone. A flat triangle would pass
+   // through the cup between its vertices, leaving a hollow moustache.
+   const g=new T.BufferGeometry(),vertices=[],tri=[]
+   const top=new T.CubicBezierCurve3(V(-1,25),V(12,33),V(21,31),V(29,19))
+   const bottom=new T.CubicBezierCurve3(V(-1,14),V(10,9),V(24,11),V(29,19))
+   for(let j=0;j<=24;j++){
+    for(const p of [top.getPoint(j/24),bottom.getPoint(j/24)]){
+     const radius=57.95+12*(p.y-drop/2+drop-3)/(81+drop)
+     vertices.push(s*p.x,p.y,Math.sqrt(radius*radius-p.x*p.x))
+    }
+    const k=j*2
+    if(j)tri.push(k-2,k-1,k,k-1,k+1,k)
+   }
+   g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+   g.setIndex(tri)
+   dye(add(face,new T.Mesh(g,mat(black))),176)
+  }
+  const mouth=dye(egg(face,black,0,7,60.55,7,3,2),176)
+  // The cap sits on the right of the rim. Its peak, band, badge and
+  // patent leather visor all share this one rigid mount.
+  hat.name='Peaked patrol cap'
+  hat.position.set(-31,14,1)
+  hat.rotation.set(.105,-.09,-.245,'ZXY')
+  const piping=0x577993
+  // Broad shoulders taper to the high point above the shield. The back
+  // is lower, with a small overhang above the fitted band.
+  rings(hat,178,navy,[[4,33,30],[9,37,33],[17,42,37,-.06,2],
+    [23,43,38,-.095,5],[27,41,36,-.11,7],[28,36,31,-.12,8],[30,19,16,-.14,6],[32,0]])
+  rings(hat,178,black,[[-17,0],[-14,32,27],[-9,35,30],[-3,36,31],[9,37,33],[9,0]])
+  rings(hat,178,piping,[[5,37,33],[7.7,37.5,33.4]])
+  // Three-dimensional crescent with a rolled lip and a curved inset shine.
+  const visorPoint=(a,f,h=0)=>V((35+4*f)*sin(a),-2-12*f*cos(a)**2+h,
+    (30+26*f)*cos(a))
+  const verts=[],tri=[]
+  for(let j=0;j<=8;j++)for(let i=0;i<=48;i++){
+   const p=visorPoint((i/48-.5)*2.94,j/8),k=verts.length/3
+   verts.push(p.x,p.y,p.z)
+   if(i&&j)tri.push(k-50,k-49,k,k-50,k,k-1)
+  }
+  const visor=new T.BufferGeometry()
+  visor.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  visor.setIndex(tri)
+  dye(add(hat,new T.Mesh(visor,mat(black))),178)
+  dye(path(hat,black,1.7,Array.from({length:33},(_,i)=>visorPoint((i/32-.5)*2.94,1)),48),178)
+  dye(path(hat,piping,.95,Array.from({length:15},(_,i)=>visorPoint(-.81+.068*i,.78,.8))),178)
+  // A convex, gilded shield follows the front of the band.
+  dye(path(hat,0xc99340,1.1,Array.from({length:19},(_,i)=>{
+   const a=(i-9)*.1
+   return V(36.8*sin(a),1.7-2.2*cos(a),32.4*cos(a))
+  }),24),178)
+  const capPin=shield(hat,178,0,12,35)
+  capPin.rotation.x=.23
+  for(const s of [-1,1])dye(egg(hat,gold,28*s,1,21,2.8),178)
+  // Tapered steam tubes start above the open half of the coffee.
+  // Reuse the same strip as each ripple rises and thins at the tip.
   for(let i=0;i<2;i++){
-   mist.push(dye(path(cup,cream,2.35,[V(0,0,0),V(5,9,0),V(-3,20,0),V(1,32,0)]),184))
+   const g=new T.BufferGeometry(),tris=[]
+   g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(33*8*3),3))
+   for(let r=1;r<=32;r++)for(let j=0;j<8;j++){
+    const k=8*r+j,n=8*r+(j+1)%8
+    tris.push(k-8,n-8,k,k,n-8,n)
+   }
+   g.setIndex(tris)
+   const vapor=dye(add(cup,new T.Mesh(g,mat(0xc2afa0)),-46+21*i,87,-6),184)
+   vapor.frustumCulled=false
+   const color=g.attributes.pigment
+   for(let j=0;j<color.count;j++){
+    const f=(Math.floor(j/8)/32)**1.8
+    color.setXYZ(j,196+47*f,178+58*f,160+66*f)
+   }
+   mist.push(vapor)
   }
   const limbs=[-1,1].map(s=>{
    const limb=kidFeet(root,s,true),id=s<0?181:182
@@ -599,7 +631,7 @@ const syncPeople3=(()=>{
    kidHand(wrist,false,id)
    return {...limb,arm,elbow,wrist}
   })
-  return {root,body,head,cup,face,mouth,hat,capPin,eyes,limbs,mist,shoulderHeight:77-drop}
+  return {root,body,head,cup,face,mouth,hat,capPin,seat,coffee,eyes,limbs,mist,shoulderHeight:77-drop}
  }
  function pose(m,role,t){
   if(!m?.visible||!m.parent||m.material?.visible===false||hidden.has(m))return
@@ -611,7 +643,7 @@ const syncPeople3=(()=>{
   root.visible=true
   m.getWorldPosition(root.position)
   if(!cop)return poseKid(model,u,t)
-  const {cup,face,hat,mouth}=model
+  const {seat,coffee,mouth}=model
   const out=corner?.out??1,look=corner?.look||0
   const run=corner?.run??(u.act==='Run'),talk=u.act==='Talk'
   const dip=corner?.dip||0,step=sin(PI*out)
@@ -630,36 +662,40 @@ const syncPeople3=(()=>{
   head.position.y=82-.84*weight*cos(beat-1.94)+.4*breath
   head.rotation.set(.14*dip-.08*look+.013*breath-.46*lean-.027*weight*cos(beat-1.8)+.045*chat*sin(2*phrase),
     .52*look+.06*drive-.12*reach,.13*look-.5*roll+.046*chat-.068*wave)
-  head.updateWorldMatrix(true,false)
-  root.worldToLocal(eyeView.copy(cam.position))
-  const yaw=Math.atan2(eyeView.x,eyeView.z)
-  head.worldToLocal(eyeView.copy(cam.position))
-  const bearing=Math.atan2(eyeView.x,eyeView.z)
-  cup.rotation.y=bearing
-  // Carry the features around the side before hiding them behind the cup.
-  face.rotation.y=-.32*bearing-Math.sign(bearing)*1.68*ease((abs(bearing)-1.69)/.59)
-  // Sink the raised ink into the cup before it crosses the silhouette.
-  const turnAway=ease((abs(bearing)-1.7)/.25)
-  face.scale.setScalar(1-.16*turnAway)
-  face.visible=turnAway<1
+  // A passing officer looks down the sidewalk as he walks. The glance
+  // follows travel direction, never the camera. Orbiting a frozen pose
+  // leaves every head-space transform intact.
+  const glance=corner?0:-(.96+.08*weight)*sin(root.rotation.y)**3*ease((cos(root.rotation.y)+1)/1)
+  head.rotateY(glance)
+  const yaw=-root.rotation.y
   const blink=u.act==='Rest'?0:Math.pow(max(0,cos(t*1.75+2)),90)
-  for(const eye of eyes){
-   const side=Math.sign(eye.position.x),far=ease((1.33+side*bearing)/.3)
-   eye.scale.set(7.2*far,11.6*(1-.88*blink),3.6)
-   eye.visible=far>.01
-  }
+  for(const eye of eyes)eye.scale.y=11.6*(1-.88*blink)
   mouth.visible=speech>.03
   mouth.scale.y=4.5*speech
-  const side=abs(cos(bearing))*(1-2*ease((bearing-.1)/.6)*(1-ease((bearing-1.7)/.6))-2*ease((-bearing-1.58)/.6)*(1-ease((-bearing-2.52)/.6)))
-  hat.position.set(36*side,97.8+.95*sin(bearing)**4-2.6*ease(-cos(bearing)*1.5)*sin(2*bearing)**2,42)
-  hat.rotation.set(.05,-bearing+.61*sin(bearing),-.28*side,'ZXY')
-  const pinView=ease((cos(hat.rotation.y)-.36)/.19)
-  model.capPin.visible=pinView>0
-  model.capPin.scale.setScalar(pinView)
-  model.capPin.position.z=32+4*pinView
+  // Let the cap settle after the footfall. The pivot stays on the rim
+  // even while the visor lifts. A still pose has no secondary motion.
+  const still=u.act==='Rest',pulse=weight*sin(beat-2.15)
+  const bob=still?0:.008*breath+(run?.037:.024)*pulse+.018*chat*sin(2*phrase-.65)
+  seat.rotation.set(.62*bob,0,bob+.012*wave)
+  const strength=still?0:.24+.52*weight+.18*chat+.16*wave
+  const rippleTime=t*4+weight*sin(beat-1.7)*.6
+  for(const {p,base} of coffee){
+   for(let j=0;j<p.count;j++){
+    const x=base[3*j],z=base[3*j+2],inside=max(0,1-(x*x+z*z)/(61*61))
+    const waveFront=.17*hypot(x-40,z-10)-rippleTime
+    p.setY(j,base[3*j+1]+inside*(1.85*strength*sin(waveFront)+bob*x))
+   }
+   p.needsUpdate=true
+  }
   mist.forEach((steam,i)=>{
-   steam.position.set(-33*side+(1-2*i)*10+3*sin(t*3+i),105+3*sin(t*3+i),-19)
-   steam.scale.y=.87-.18*i+.14*sin(t*3+i)
+   const pos=steam.geometry.attributes.position
+   for(let j=0;j<=32;j++){
+    const f=j/32,phase=9*f-3*t+2*i,r=2.35*(1-f**2)
+    const x=(2+3*f)*sin(phase)+4*f*(i?1:-1),z=2*cos(phase)
+    const y=f*(i?45:36)*(1+.09*sin(2*t+i))
+    for(let k=0;k<8;k++)pos.setXYZ(8*j+k,x+r*cos(k*PI/4),y,z+r*sin(k*PI/4))
+   }
+   pos.needsUpdate=true
   })
   for(const limb of limbs){
    const {s,arm,elbow,wrist}=limb
@@ -670,9 +706,9 @@ const syncPeople3=(()=>{
    arm.rotation.set(swing,s*.04,s*(.71+.72*lift+.42*explain))
    elbow.rotation.set(-.09-(run?.95:.25)*weight-.68*explain,0,s*(-.45+lift*(1.31+.22*sin(phase*TAU*3-.6))+.74*explain))
    wrist.rotation.set(.04,0,s*(.18*lift*sin(phase*TAU*3)-.08))
-   wrist.rotateY(yaw+PI*lift)
+   wrist.rotateY(yaw+PI*lift-s*.33*(1-lift))
    // Keep the palm broader than the forearm as the thumb rolls over.
-   wrist.scale.set(-s*1.28,1.28,1.28+1.12*sin(PI*lift)**4)
+   wrist.scale.set(-s*1.28,1.28,1.78+.62*sin(PI*lift)**4)
   }
  }
  return (t,active)=>{

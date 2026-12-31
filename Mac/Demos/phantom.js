@@ -164,16 +164,6 @@ const ghost=resident(function(){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pts,3))
  g.setAttribute('fold',new T.Float32BufferAttribute(folds,3))
- // Match the opposite meridian so turns can ease between handed poses
- // without flattening the mesh or abruptly reversing the entire rig.
- const opposite=[],otherFold=[]
- for(let i=0;i<pts.length;i+=3){
-  const k=i%(3*n),m=i-k+(3*n-k)%(3*n)
-  opposite.push(-pts[m],pts[m+1])
-  otherFold.push(folds[m],folds[m+1],folds[m+2])
- }
- g.setAttribute('opposite',new T.Float32BufferAttribute(opposite,2))
- g.setAttribute('otherFold',new T.Float32BufferAttribute(otherFold,3))
  g.setIndex(faces)
  add(cloth,new T.Mesh(g,mat(paper))).name='Drape'
  const crown=group(cloth,-19,166,0)
@@ -192,32 +182,25 @@ const ghost=resident(function(){
 ghost.shade.visible=ghost.root.visible=false
 const ghostPose=(()=>{
  const sheet=ghost.body.getObjectByName('Patched sheet'),crown=sheet.getObjectByName('Tilted crown')
- const view=new T.Vector4(),beat=new T.Vector4()
+ const beat=new T.Vector4()
  // Ink is registered on the mesh in drawing units. The repair has one
  // border, six thread marks, and no depth seams for the edge pass to ink.
  const drape=sheet.getObjectByName('Drape')
  drape.frustumCulled=false
  drape.material=new T.ShaderMaterial({
-  side:T.DoubleSide,extensions:{derivatives:true},uniforms:{view:{value:view},beat:{value:beat},speaking:{value:0},handed:{value:1}},
+  side:T.DoubleSide,extensions:{derivatives:true},uniforms:{beat:{value:beat},speaking:{value:0}},
   vertexShader:`
-   uniform vec4 view,beat;
-   uniform float handed;
-   attribute vec3 fold,otherFold;
-   attribute vec2 opposite;
-   varying vec2 xy;
+   uniform vec4 beat;
+   attribute vec3 fold;
+   varying vec3 sheetPoint;
    void main(){
-    float w=.5+.5*handed;
-    vec2 section=mix(opposite,position.xy,w);
-    float x=section.x,y=section.y;
-    // Rounded, unequal lobes. Ease out the folds above the lower skirt.
-    y-=dot(mix(otherFold,fold,w),beat.xyz)*.48;
-    xy=vec2(x,y);
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(x*view.x,y,position.z,1.);
+    sheetPoint=position;
+    sheetPoint.y-=dot(fold,beat.xyz)*.48;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(sheetPoint,1.);
    }`,
   fragmentShader:`
-   uniform vec4 view,beat;
-   uniform float handed;
-   varying vec2 xy;
+   uniform vec4 beat;
+   varying vec3 sheetPoint;
    uniform float speaking;
    float coverage(float d){float a=max(.08,.56*fwidth(d));return 1.-smoothstep(-a,a,d);}
    float line(vec2 p, vec2 a,vec2 b){
@@ -226,17 +209,15 @@ const ghostPose=(()=>{
    }
    void main(){
     vec3 ink=vec3(36.,29.,23.)/255.,c=vec3(255.,249.,234.)/255.;
-    vec2 p=xy;
-    if(handed<0.)p.x=-p.x;
+    vec2 p=sheetPoint.xy;
     float t=clamp((p.y-23.)/37.,0.,1.);
     float fold=length(vec2(p.x+44.-46.*t+21.*t*t,p.y-23.-37.*t));
-    // Leave a sliver of paper beside the repair in the opposite view.
-    if(view.z>.32 && view.w<0.)fold+=9.*smoothstep(22.,32.,p.y);
-    if(view.w>=0. || view.z<=.32)fold=min(fold,line(p,vec2(-17.,36.),vec2(-12.,45.)));
+    fold=min(fold,line(p,vec2(-17.,36.),vec2(-12.,45.)));
     fold=min(fold,line(p,vec2(24.,27.),vec2(23.,47.)));
     c=mix(c,vec3(148.,134.,120.)/255.,coverage(fold-.68));
-    if(view.z>.32){
-     vec2 q=mat2(.988,.156,-.156,.988)*vec2((p.x-view.w)*view.x,p.y-54.);
+    // Front and back share x/y. Ink belongs to the front cloth only.
+    if(sheetPoint.z>0.){
+     vec2 q=mat2(.988,.156,-.156,.988)*vec2(p.x-40.,p.y-54.);
      float w=9.5+.044*q.y;
      float d=max(abs(q.x)-w,abs(q.y)-11.5+.05*q.x);
      c=mix(c,vec3(189.,199.,181.)/255.,coverage(d));
@@ -244,12 +225,8 @@ const ghostPose=(()=>{
      a=min(a,min(line(q,vec2(-6.,-9.),vec2(-6.,-15.)),line(q,vec2(5.,-8.),vec2(5.,-14.))));
      a=min(a,min(line(q,vec2(-13.,-1.),vec2(-7.,-1.)),line(q,vec2(7.,0.),vec2(13.,0.))));
      c=mix(c,ink,coverage(min(abs(d)-.85,a-.78)));
-    }
-    if(view.z>-.12){
-     float angle=view.y;
-     float eyeX=(22.+9.*angle)*abs(handed);
-     vec2 e=vec2((p.x-eyeX)*view.x,p.y-119.-11.*abs(angle));
-     float gap=12.8*(1.-smoothstep(.72,1.,abs(angle)));
+     vec2 e=p-vec2(22.,119.);
+     float gap=12.8;
      float eye=length(vec2(abs(e.x)-gap,e.y*5.7/beat.w))-5.7;
      c=mix(c,ink,coverage(eye));
      if(speaking>.5){
@@ -265,7 +242,7 @@ const ghostPose=(()=>{
   ghost.body.add(shoe)
   return {side,shoe,shin}
  })
- const ankle=V(),hip=V(),camera=V(),up=V(0,1)
+ const ankle=V(),hip=V(),up=V(0,1)
  return function ghostPose(source,t){
   const u=source.userData,phase=(u.phase??t*.55)*TAU
   const talk=u.act==='Talk',run=u.act==='Run',moving=run||u.act==='Walk'
@@ -275,45 +252,25 @@ const ghostPose=(()=>{
   const lift=38+.93*b*12*s+(moving?b*(4*s-.93*step):0)+(talk?5.58*abs(sin(3*phase)):0)
   const lean=talk?5*sin(3*phase)+2*s:6+4*sin(phase-.6)+(moving?(run?11+4*s:3+2*s):1.3*s)
   const heading=Math.atan2(u.hx??-.35,u.hz??1)
-  camera.subVectors(cam.position,ghost.root.position)
-  const bearing=Math.atan2(camera.x,camera.z),yaw=heading-bearing
-  const front=cos(yaw),sideView=sin(yaw),profile=abs(sideView)
-  // The dome and crown are posed in the camera's horizontal basis just
-  // like the view keys in Parts. Keep full depth for steep street shots.
-  ghost.root.rotation.y=bearing
-  const width=1-.16*profile,mirror=1-2*ease((-sideView-.08)/.58)
-  sheet.position.set(moving?1.86*s*mirror:0,73+lift,0)
-  sheet.rotation.z=-mirror*lean*tilt*PI/180
-  // Keep the mended square on the same side as the saved quarter views.
-  const patch=sideView>=0?40+1.5*sideView:40+38*sideView
-  view.set(width,profile,front,mirror<0?-patch:patch)
-  drape.material.uniforms.handed.value=mirror
+  ghost.root.rotation.y=heading
+  sheet.position.set(moving?1.86*s:0,73+lift,0)
+  sheet.rotation.z=-lean*tilt*PI/180
   beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(phase/TAU-.68)/.05))
   drape.material.uniforms.speaking.value=talk?1:0
-  const reverse=ease(Math.acos(front)*4/PI-2)
-  crown.position.set(mirror*mix(-16,18,reverse),172+11*reverse+4*sin(phase-1.2),0)
-  crown.rotation.z=mirror*(mix(23,-23,reverse)-4*cos(phase))*PI/180
-  crown.rotation.y=.23*sideView
-  const angle=mix(.24,PI-.02,Math.acos(front)/PI)+.42*profile*front
-  const turn=front<0?PI+mirror*(angle-PI):mirror*angle
-  // The saved front quarter leads with the trailing toe. In profile and
-  // rear quarters the forward heel covers it. Step sideways before the
-  // boots exchange depth so the sole bands never cut through one another.
-  const order=mirror*(1-2*ease((front-.12)/.54))*ease((front+1)/.14)
-  const crossing=1-ease((abs(order)-.76)/.24)
+  crown.position.set(-16,172+4*sin(phase-1.2),0)
+  crown.rotation.z=(23-4*cos(phase))*PI/180
+  crown.rotation.y=.23
   for(const {side,shoe,shin} of feet){
-   const leg=side*mirror,swing=sin(phase-.8+leg*.45)
-   const dx=-13+11*sin(phase-.8+leg*.42)
-   const spread=19.6+1.8*profile+crossing*(7+8*profile)
-   const ax=side*spread+mirror*(dx-5*profile)
-   const ay=max(18,lift-8-4*swing)+27.9+(moving?max(0,-leg)*profile*(6+2*sin(phase-.8)):0)
-   const pitch=max(12+9*sin(phase+leg),profile*(-dx)*.59)*PI/180
-   shoe.rotation.set(0,turn+side*.035,-mirror*pitch,'ZXY')
+   const swing=sin(phase-.8+side*.45)
+   const ax=side*19.6-13+11*sin(phase-.8+side*.42)
+   const ay=max(18,lift-8-4*swing)+27.9
+   const pitch=(12+9*sin(phase+side))*PI/180
+   shoe.rotation.set(0,.24+side*.035,-pitch,'ZXY')
    shoe.userData.turnBow(-shoe.rotation.y)
-   const depth=side*order*32
+   const depth=-side*26
    ankle.set(ax,ay,depth)
    shoe.position.set(0,-27.9,0).applyQuaternion(shoe.quaternion).add(ankle)
-   hip.set(side*(19-7*profile),11,depth*.55).applyQuaternion(sheet.quaternion).add(sheet.position)
+   hip.set(side*19,11,depth*.55).applyQuaternion(sheet.quaternion).add(sheet.position)
    // Solid ink from the underside of the sheet into the cuff.
    shin.position.lerpVectors(ankle,hip,.5)
    shin.scale.y=hip.sub(ankle).length()
