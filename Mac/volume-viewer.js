@@ -3,7 +3,7 @@ function showFittings(list,read,initial=0){
  const d=document.createElement('dialog')
  d.setAttribute('aria-label','Cast fittings')
  d.innerHTML=`<style>
- .fittings{padding:0;border:0;border-radius:22px;color:#282421;background:#faf7ee;width:min(94vw,1150px);max-height:94vh;box-shadow:0 24px 80px #25160944;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
+ dialog.fittings{max-width:94vw;padding:0;border:0;border-radius:22px;color:#282421;background:#faf7ee;width:min(94vw,1150px);max-height:94vh;box-shadow:0 24px 80px #25160944;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
  .fittings::backdrop{background:#241f1db3}
  .fittings .tools{display:flex;align-items:center;gap:10px;padding:14px 20px;flex-wrap:wrap;background:#eee9dd}
  .fittings :is(button,select){font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;border:1px solid #d4cebd;border-radius:9px;padding:8px 13px;background:#fffdf8;color:#27221e;cursor:pointer;height:auto}
@@ -11,7 +11,7 @@ function showFittings(list,read,initial=0){
  .fittings .action{background:#155b50;color:white}
  .fittings .action:hover{background:#134a42}
  .fittings .space{flex:1}
- .fittings .twins{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:700;color:#16594e;padding:17px 0 0}
+ .fittings .twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;font-weight:700;color:#16594e;padding:17px 0 0}
  .fittings .twins div+div{border-left:1px solid #d7d1c3;color:#97481f}
  .fittings canvas{width:min(45vw,56vh,530px);height:auto;display:block;margin:0 auto;position:static;max-width:100%;background:none}
  .fittings .note{padding:10px 16px;text-align:center;font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
@@ -38,6 +38,7 @@ function showFittings(list,read,initial=0){
    c.clearRect(0,0,960,960);c.fillStyle='#dad6ca';c.fillRect(0,849,960,2)
    c.drawImage(i?stage:a,480-480*zoom,850-794*zoom,960*zoom,960*zoom)
   }
+  flat.parentElement.firstChild.nodeValue=act.value==='Dribble'?'Saved 2D · Idle':'Saved 2D'
   time.value=t
  }
  function loop(ms){
@@ -57,7 +58,7 @@ function showFittings(list,read,initial=0){
   const action=act.value||(id==='r62'?'Float':'Idle')
   act.replaceChildren()
   for(const a of ['Rest','Idle','Walk','Run','Wave','Talk','Hop',...(id==='r62'||/^b\d+$/.test(id)||id==='capbird'?['Float']:[]),...(id==='ballmouse'?['Dribble']:[])])act.add(new Option(a==='Rest'?'Stand':a,a))
-  act.value=id==='r62'?'Float':[...act.options].some(o=>o.value===action)?action:'Idle'
+  act.value=id==='ballmouse'&&action==='Idle'?'Dribble':id==='r62'?'Float':[...act.options].some(o=>o.value===action)?action:'Idle'
   note.textContent='Fitting '+name+'…'
   for(const c of pens)c.clearRect(0,0,960,960)
   try{

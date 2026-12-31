@@ -33,11 +33,20 @@ def preview_cast(src):
     body=opening_cast(src).split(';window.makeOpeningCast=()=>{',1)[1].split('return rendererPass',1)[0]
     # The reference is in orthographic Parts units, with a double-resolution
     # frame buffer. Keep world distances and both projections independent.
+    # Gameplay encodes the surface class in alpha. The transparent
+    # WebKit canvas needs opaque ink on the final pass and clear air.
+    for color,tag in [('shoeInk(a,part,z)','32'),('mix(a.rgb,vec3(.17,.131,.108),castInk(a.a,z))','33')]:
+        pixel='gl_FragColor=vec4('+color+','+tag+'./255.);'
+        assert pixel in body
+        body=body.replace(pixel,'gl_FragColor=vec4('+color+',1.);')
     body=body.replace('renderer.setRenderTarget(rt)','renderer.setRenderTarget(null)')
     body=body.replace('return range.x*range.y/(range.y-z*(range.y-range.x));','return mix(range.x,range.y,z);')
     body=body.replace('min(height*shoeNib.w,520.)/z','height*shoeNib.w*.5')
     body=body.replace('min(350.,height*shoeNib.w/z)','min(350.,height*shoeNib.w*.5/z)')
-    body=body.replace('float r=max(1.,floor(width));','width*=2.;float r=max(1.,floor(width));')
+    # The square stage shows the entire 480-unit drawing, including
+    # margins. A mouse spans only 224 of those units. Calibrate against
+    # the saved front contour before the viewer's shared zoom.
+    body=body.replace('float r=max(1.,floor(width));','width*=(tag>=134. && tag<=139.)?1.12:1.65;float r=max(1.,floor(width));')
     return """function fittingModels(THREE,renderer,cam,rt,practice){
     const scene=new THREE.Scene(),INTERIOR={on:false},sidewalkPeople=[],people=[]
     const window={labBasketball:practice,labRig:rigEngine}

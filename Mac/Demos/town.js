@@ -21,6 +21,9 @@ function makeTown3(key,bundle,images,solver=liveActor){
    c.width=c.height=768
    for(const l of rear.ls){
     if(l.hide||!rear.mats.has(l))continue
+    // The back of an unadorned skull is already filled by the
+    // shell. Its flat drawing would project a second contour across it.
+    if(l.id==='head'&&['Alien','Gus','Astronaut','Broccoli','Flower Face','One Eye','Robot','Rain Cloud','Star Head','Fish Head','High Five','Windy Hat','Rat King','Horned Monster','Planet Head','Dinosaur'].includes(name))continue
     const shirt=/^(body|jersey_number|suspender_|shirt_|satchel_strap|vest|safety_vest|belt|bandana|apron)/.test(l.id)
     if(type==='body'?!shirt:!(/^(hair|hat|head|flower_clip|ear_|patch_strap)/.test(l.id)))continue
     const {m,f,surface}=rig.volume(rear,l,bundle.custom[l.k]||bundle.stock[l.k])
@@ -41,7 +44,9 @@ function makeTown3(key,bundle,images,solver=liveActor){
  function fit(p,depth,anchor,offset=0){
   const {l,f,m,image}=p,id=l.id
   if(!image)throw Error('Missing '+key+' '+id)
-  const w=clamp(Math.ceil(f.w*.73),9,86),h=clamp(Math.ceil(f.h*.73),9,90)
+  const detail=/^(pony|hair_front|shoulder_left|shoulder_right)$/.test(id)
+  const w=clamp(Math.ceil(f.w*(detail?1.22:.73)),9,detail?158:86)
+  const h=clamp(Math.ceil(f.h*(detail?1.22:.73)),9,detail?158:90)
   const tile=document.createElement('canvas'),n=w+2
   tile.width=n;tile.height=h+2
   const c=tile.getContext('2d');c.drawImage(image,1,1,w,h)
@@ -183,7 +188,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const color=solid?new T.Texture(fillTile):texture
   color.needsUpdate=true
   const material=new T.ShaderMaterial({side:T.DoubleSide,
-   uniforms:{rear:{value:back[id==='body'?'body':'head']||color},closed:{value:loft||(solid&&/^(pony|hair_front|hair_back|hair|head|petals|saucer)$/.test(id))},drawing:{value:texture},fill:{value:color},padding:{value:new T.Vector2(1/n,1/(h+2))},tag:{value:((solid?(id==="head"?164:163):184)+24)/255}},
+   uniforms:{rear:{value:back[id==='body'?'body':'head']||color},closed:{value:loft||(solid&&/^(pony|hair_front|hair_back|hair|head|petals|saucer|shoulder_left|shoulder_right)$/.test(id))},drawing:{value:texture},fill:{value:color},padding:{value:new T.Vector2(1/n,1/(h+2))},tag:{value:((solid?(id==="head"?164:163):184)+24)/255}},
    vertexShader:'attribute float rim; varying float border; varying vec2 st; varying vec2 reverseUV;void main(){border=rim;reverseUV=vec2(240.-position.x,83.+position.y)/480.;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'varying float border; varying vec2 st; varying vec2 reverseUV; uniform vec2 padding; uniform sampler2D rear;uniform sampler2D fill;uniform sampler2D drawing;uniform float tag;uniform bool closed;void main(){vec4 col=texture2D(drawing,st);if(col.a<.42&&!closed)discard;vec4 tint=texture2D(fill,padding+(1.-2.*padding)*st);vec3 wall=tint.a<.05?vec3(.99,.96,.89):tint.rgb/max(.01,tint.a);if(col.a<.65)col.rgb=wall;vec4 back=texture2D(rear,reverseUV);vec3 base=mix(col.rgb,wall,min(border,1.));gl_FragColor=vec4(mix(base,back.rgb,back.a*max(0.,border-1.)),tag);}'})
   const mesh=new T.Mesh(g,material);mesh.name=id;p.mesh=mesh
@@ -223,8 +228,14 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const end=side<0?'left':'right'
   const arm=parts.get('arm_'+end),fore=parts.get('forearm_'+end),hand=parts.get('hand_'+end)
   if(!arm)continue
-  const z=torso.radius*(name==='Ace'?.84:arm.order>torso.order?1.02:.28)
+  const z=torso.radius*(name==='Ace'?.56:arm.order>torso.order?1.02:.28)
   const shoulder=pivot(body,arm.origin.clone().setZ(z))
+  if(name==='Ace'){
+   // The folded upper arms start out in front of the chest. Bridge
+   // that depth with a short rounded sleeve at each saved pivot.
+   const sleeve=egg(shoulder,0xa694be,-side*2,0,-z*.55,9,8,z*.86,24)
+   paintMesh(sleeve,163)
+  }
   const elbow=pivot(shoulder,(fore||hand||arm).origin.clone().setZ(z))
   const wrist=pivot(elbow,(hand||fore||arm).origin.clone().setZ(z))
   arms.push({side,shoulder,elbow,wrist})
