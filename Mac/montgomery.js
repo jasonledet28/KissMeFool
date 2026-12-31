@@ -1,13 +1,14 @@
 // 7th to 8th, Montgomery Place to 1st. Parcels keep their treatment when
 // moved. Curb furniture uses its actual saved position on launch.
 const montgomeryParcels=new Set([88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,107,108,109,110,115,116].map(n=>'B'+n))
+const montgomeryShops=new Set(['toolsShop','soda209','records','pizza','electronics','books','midCup'])
 function onMontgomeryBlock(x,z){
  return x>=-104.81&&x<=-24.29&&z>=2.74&&z<=44.01
 }
 
 // Short tapered ribbons in the same drawing coordinates as cornerPen.
 // The negative wall scale is handled by the district's normal winding pass.
-function blockInk(T,wall,palette){
+function blockInk(T,wall,palette,distant=null){
  const strokes=bodegaStrokes(T,wall,palette)
  let seed=0
  function mark(x,y,u,v,z,width,color){
@@ -15,13 +16,18 @@ function blockInk(T,wall,palette){
   if(len<.1)return
   const nx=-dy/len,ny=dx/len,phase=++seed*2.4,col=new T.Color(color)
   const steps=Math.min(6,Math.max(2,Math.ceil(len/28)))
-  let last
+  let last,anchor
   for(let i=0;i<=steps;i++){
    const f=i/steps,bow=Math.sin(f*Math.PI)*Math.sin(phase+f*5)*.39
    const a=x+dx*f+nx*bow,b=y+dy*f+ny*bow
    const r=width*(.51+.14*Math.cos(phase+i*1.6)-.26*f*f)
    const pair=[-1,1].map(k=>[a+nx*r*k,b+ny*r*k,z,a,b,z,col])
    if(last)for(const vertex of [last[0],pair[0],pair[1],last[0],pair[1],last[1]])strokes.vertex(...vertex)
+   // Thin out long strokes without changing pressure, breaks or phase.
+   if(distant&&len>=38&&(i%2===0||i===steps)){
+    if(anchor)for(const v of [anchor[0],pair[0],pair[1],anchor[0],pair[1],anchor[1]])distant.ink.vertex(...v)
+    anchor=pair
+   }
    last=pair
   }
  }
@@ -39,6 +45,51 @@ function blockInk(T,wall,palette){
   }
  }
  return {mark,rim,finish:strokes.finish}
+}
+
+// Retain the depth of the painted panels and their projecting trim. At
+// distance an open-backed strip is enough for a sill, hood or roof cap.
+function distantShop(T,far,wall,palette){
+ far.position.copy(wall.position)
+ far.scale.copy(wall.scale)
+ const ink=bodegaStrokes(T,far,palette),p=[],rgb=[],base=[]
+ function box(x,y,z,w,h,d,c,rot,sign){
+  const cloth=rot!==0,hem=w===20&&z===44
+  if(!cloth&&!hem&&(z<0||Math.max(w,h)<38))return
+  const color=new T.Color(c)
+  const l=x-w/2,r=x+w/2,t=y-h/2,b=y+h/2,a=z-d/2,f=z+d/2
+  function face(quad,light=1){
+   for(const i of [0,1,2,0,2,3]){
+    p.push(...quad[i])
+    base.push(color.r,color.g,color.b)
+    rgb.push(color.r*light,color.g*light,color.b*light)
+   }
+  }
+  if(cloth){
+   const rise=Math.sin(rot)*d/2,run=Math.cos(rot)*d/2
+   face([[l,y+rise,z-run],[r,y+rise,z-run],[r,y-rise,z+run],[l,y-rise,z+run]])
+   return
+  }
+  const bottom=hem?b+4:b
+  // The sign already has a painted face. A second fill behind it
+  // can win the depth test at street distance and erase the letters.
+  if(!sign)face([[l,t,f],[r,t,f],[r,bottom,f],[l,bottom,f]])
+  if(w>30&&d>3)face([[l,b,f],[r,b,f],[r,b,a],[l,b,a]],.6)
+  if(h>15&&d>3){
+   face([[l,t,a],[l,t,f],[l,b,f],[l,b,a]],.8)
+   face([[r,t,f],[r,t,a],[r,b,a],[r,b,f]],.8)
+  }
+ }
+ function finish(){
+  const g=new T.BufferGeometry(),m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setAttribute('unshaded',new T.Float32BufferAttribute(base,3))
+  globalThis.worldShadows?.bind(m,'faces')
+  far.add(new T.Mesh(g,m))
+  ink.finish()
+ }
+ return {box,finish,ink}
 }
 
 // Build details into the existing face and ink batches. Leave the sign art,

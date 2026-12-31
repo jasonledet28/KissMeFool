@@ -1,11 +1,11 @@
 // Geometry in facade drawing units. X runs across the drawing, Y down from
 // the roof, Z out toward the curb. Batch the colored surfaces and drawn details together.
-function cornerPen(parent,palette,styled=false){
+function cornerPen(parent,palette,styled=false,distant=null){
  // Legacy landmark pens pass an ink color in slot three.
  styled=styled===true
  const T=THREE,ink=palette.ink
  const p=[],colors=[],base=[]
- const lines=styled&&blockInk(T,parent,palette)
+ const lines=styled&&blockInk(T,parent,palette,distant)
  function add(geo,c){
   const col=new T.Color(c)
   const attr=geo.attributes.position
@@ -26,9 +26,14 @@ function cornerPen(parent,palette,styled=false){
  function draw(make,c){
   add(make(0),c)
  }
- function box(x,y,z,w,h,d,c,b=.78,rot=0){
+ function box(x,y,z,w,h,d,c,b=.78,rot=0,sign=false){
   if(lines&&!rot&&c!==ink)lines.rim(x,y,z,w,h,d,c,b)
-  draw(a=>new T.BoxGeometry(w+2*a,h+2*a,d+2*a).rotateX(rot).translate(x,y,z),c,b)
+  if(distant)distant.box(x,y,z,w,h,d,c,rot,sign)
+  const geo=new T.BoxGeometry(w,h,d).rotateX(rot).translate(x,y,z)
+  // The lettering panel is the face. Keep only the four returns behind
+  // it, since a parallel backing can hide the words at low depth precision.
+  if(distant&&sign)geo.setIndex(Array.from(geo.index.array).filter(i=>!geo.attributes.normal.getZ(i)))
+  add(geo,c)
  }
  function oval(x,y,z,r,c,b=.8,ry=r,rz=r){
   draw(a=>new T.SphereGeometry(1,styled?8:12,styled?5:9).scale(r+a,ry+a,rz+a).translate(x,y,z),c,b)
@@ -70,7 +75,7 @@ function cornerPen(parent,palette,styled=false){
  return {box,oval,rod,stroke,lintel,finish,mark:lines?.mark}
 }
 
-function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
+function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWall=null){
  const id=o.artId,home=['stoop','tile','bay','flats'].includes(id)
  const kit=streetKit.building(id,o.kit,windowFrame),right=kit.entry==='right',shop=kit.shop
  const turn=(o.turn||0)*Math.PI/2,cs=Math.round(Math.cos(turn)),sn=Math.round(Math.sin(turn))
@@ -80,10 +85,11 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  const wall=new T.Group()
  wall.position.set(-128*k,h*k,d/2);wall.scale.set(k,-k,k);parent.add(wall)
  const c=streetKit.pen(o.tone),{ink,paper,red,brown,sand,clay,pine,green,yellow,umber}=c
- const pen=cornerPen(wall,c,o.blockStyle)
+ const distant=farWall&&distantShop(THREE,farWall,wall,c)
+ const pen=cornerPen(wall,c,o.blockStyle,distant)
  const {box,oval,rod,stroke,lintel,finish}=pen
  const openings=[]
- const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template&&id!=='movies'?2:4)
+ const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template&&id!=='movies'?2:4) + (distant?'<!-- Montgomery storefront -->':'')
  const tex=s=>texture('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s))
  const p=[],uv=[]
  function panel(x,y,r,b,z){
@@ -339,7 +345,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   }
   holes.push({x:5,y:ground,r:251,b:ground+30})
   panel(5,ground,251,ground+30,7)
-  box(128,ground+15,2,245,29,6,brown,1)
+  box(128,ground+15,2,245,29,6,brown,1,0,true)
   box(102,ground+39,9,192,13,20,trim,1)
  }else if(shop){
   const left=['records','deli','studio'].includes(id),x=left?84:18,u=left?15:183
@@ -352,7 +358,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
   inset(x,ground+51,x+154,ground+(id==='unionMarket'?159:id==='firehouse'?164:142),7,id!=='firehouse',false,paper)
   holes.push({x:5,y:ground,r:251,b:ground+42})
   panel(5,ground,251,ground+42,7)
-  box(128,ground+21,1.8,245,42,5,trim,1)
+  box(128,ground+21,1.8,245,42,5,trim,1,0,true)
  }else{
   if(id!=='movies')inset(70,h-104,186,h-2,8,false)
   else{
@@ -393,7 +399,30 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- wall.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:tex(src),alphaTest:.4,side:T.DoubleSide})))
+ const artwork=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex(src),alphaTest:.4,side:T.DoubleSide}))
+ wall.add(artwork)
+ if(distant){
+  // Filter fine lettering across the whole approach. Both models use
+  // one texture and neighbouring lots retain their own sampling policy.
+  const map=artwork.material.map
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.anisotropy=4
+  // Only the close model has moving leaves. Cover their cutouts at
+  // the closed depth on the distant model using the same drawing.
+  for(const door of wall.children.filter(m=>m.userData.hinge)){
+   const {x,y,z}=door.position,{width,height}=door.geometry.parameters
+   const left=x+(door.userData.hinge<0?-width:0)
+   panel(left,y,left+width,y+height,z)
+  }
+  const farArt=artwork.clone()
+  if(p.length!==geo.attributes.position.array.length){
+   farArt.geometry=new T.BufferGeometry()
+   farArt.geometry.setAttribute('position',new T.Float32BufferAttribute(p,3))
+   farArt.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  }
+  farWall.add(farArt)
+ }
  if(!['studio','library','movies','earlyCup'].includes(id)){
   const top=home?(right?paper:sand):trim
   box(128,7,4,250,8,16,top,1.2)
@@ -481,6 +510,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false){
  }
  if(o.blockStyle)blockFront(pen,c,id,h,home,doorX,trim,openings)
  finish()
+ distant?.finish()
  return openings
 }
 

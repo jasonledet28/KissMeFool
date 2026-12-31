@@ -58,6 +58,7 @@ function addDistrict(data,texture){
    parent.add(unit)
   }
  }
+ const shopFronts=new Map()
  function house(id,kit,far,blockStyle){
   const b=group(),h=streetKit.defs[id].h,roof=h-kit.roofY
   const img=side=>tex(doc(streetKit.facade(id,tone,side,true,3,false,frame,null,kits[id]),256,h,1.5))
@@ -67,9 +68,12 @@ function addDistrict(data,texture){
   plainSides(b,W,D,roof*k,c[kit.wall])
   if(id==='lateCup')coffeeReturn(b,W,D,tone,texture)
   panel(b,0,h*k/2,-D/2,W*256/242,h*k,img('rear'),Math.PI)
-  if(far)panel(b,0,h*k/2,D/2,W*256/242,h*k,img(false))
+  if(far&&blockStyle&&shopFronts.has(id))b.add(shopFronts.get(id))
+  else if(far)panel(b,0,h*k/2,D/2,W*256/242,h*k,img(false))
   else{
-   windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true))
+   const distant=blockStyle&&montgomeryShops.has(id)?group():null
+   if(distant)shopFronts.set(id,distant)
+   windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true,distant))
    if(kit.escape!=='off'){
     const rails=streetModel3(T,'escape',{floors:kit.rows,pitch:kit.pitch,tone})
     rails.scale.setScalar(k)
@@ -202,7 +206,7 @@ function addDistrict(data,texture){
   const blockStyle=montgomeryParcels.has(l.editId)
   const cornerMarket=l.editId==='B88'&&id==='bodega'
   if(cornerMarket)bodegaLot(T,b,fw,depth,streetKit.colors(tone))
-  else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&!far?':montgomery':''),()=>house(id,kit,far,blockStyle)))
+  else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&(!far||montgomeryShops.has(id))?':montgomery':''),()=>house(id,kit,far,blockStyle)))
   if(kit.home)dressWindows(b.children[0],id,kit,l,blockStyle)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
    // Between the recessed pane and its sill. Ride with the actual parcel and its LOD.
@@ -1333,6 +1337,27 @@ function addDistrict(data,texture){
   stats.active=nearby.length
   stats.dormant=items.length-nearby.length
  }
+ // The segment runs from the player (origin) to the camera (dx,dz).
+ // Projecting only the building centre onto it misses oblique corners.
+ function blocksDistrictView(item,u,v,dx,dz,len){
+  const {w,d,r,facing}=item
+  if(!w){
+   const f=Math.min(1,Math.max(0,(dx*u+dz*v)/len))
+   const rx=f*dx-u,rz=f*dz-v
+   return f>0&&rx*rx+rz*rz<r*r
+  }
+  // Parcel dimensions already follow the street. Undo just the editor rotation.
+  if(facing){
+   const c=Math.cos(facing),s=Math.sin(facing)
+   const x=c*u-s*v,tx=c*dx-s*dz
+   v=s*u+c*v;u=x
+   dz=s*dx+c*dz;dx=tx
+  }
+  // Separating axes of the footprint and finite segment, without padding.
+  // A corner touch alone leaves the facade solid. A camera inside always hits.
+  if(Math.abs(2*u-dx)>=w+Math.abs(dx)||Math.abs(2*v-dz)>=d+Math.abs(dz))return false
+  return (dx===0&&dz===0)||2*Math.abs(u*dz-v*dx)<w*Math.abs(dz)+d*Math.abs(dx)
+ }
  const blend=T.MathUtils.smoothstep
  const frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere()
  return ()=>{
@@ -1356,12 +1381,7 @@ function addDistrict(data,texture){
    const grove=m.userData.grove
    sphere.center.set(x,m.position.y+(grove?8:w?4:2.5),z);sphere.radius=grove?11:w?Math.max(w,d)*.72+4:6
    if(!frustum.intersectsSphere(cullSphere||sphere))continue
-   const f=Math.min(1,Math.max(0,(dx*u+dz*v)/len))
-   const rx=f*dx-u,rz=f*dz-v
-   const c=item.facing?Math.cos(item.facing):1,s=item.facing?Math.sin(item.facing):0
-   const blocked=!editing&&!m.userData.isPerson&&(w?
-    Math.abs(c*rx-s*rz)<w/2&&Math.abs(s*rx+c*rz)<d/2:
-    f>0&&rx*rx+rz*rz<r*r)
+   const blocked=!editing&&!m.userData.isPerson&&blocksDistrictView(item,u,v,dx,dz,len)
    // During a stoop trick, clear the foreground trunk instead of stippling it over the board.
    if(blocked&&m.userData.streetTree&&globalThis.WARDROBE?.ride?.skating?.clearance?.y>.05)continue
    m.visible=true;stats.visible++
