@@ -130,6 +130,28 @@ if editor.index('const dialogueBook=') > editor.index('upgradeTreehouseWelcome(p
 def snippet(text, start, end):
     i=text.index(start)
     return text[i:text.index(end,i)]
+# Compile the library turntable from the same near-detail builders as Playtest.
+district=Path('Mac/district-runtime.js').read_text()
+street_runtime=Path('Mac/street-runtime.js').read_text()
+review=Path('Mac/building-review.js').read_text()
+for marker,source in {
+    'LANES': snippet(game,'const RD_HALF_S=', '\n')+'\n'+snippet(game,'const SWALK_W=', '\n')+'\n'
+        +snippet(game,'const FACE=1.2;', '\n')+'\n'+snippet(game,'const ROW_D=', '\n')+'\n'
+        +snippet(game,'const shopRear=', '\n});')+'\n});',
+    'SHOP_FONT': re.search(r'@font-face\{font-family:Nunito;font-weight:700;[^}]+\}',game)[0],
+    'BUILDERS': snippet(street_runtime,'function buildingFooting(', 'function seatTablePlayers(')
+        +snippet(Path('Mac/corner.js').read_text(),'function cornerPen(', 'function cornerWalk(')
+        +Path('Mac/carroll-venues.js').read_text()
+        +snippet(Path('Mac/brooklyn.js').read_text(),'function brooklynArt(', 'function chapelWall(')
+        +snippet(district,'function hasDistantShop(', '// A few reusable meshes')
+        +snippet(district,' const {tone=3,frame=', ' // The vacant lot on Eighth.'),
+    'CINEMA': snippet(game,'const cinemaLot=', '\n')
+        +snippet(district,'  const {x,z,w:d,d:w}=cinemaLot','  put(b,x,H(x,z)+.092'),
+    'FACADE_TEXTURE': snippet(Path('Mac/runtime.js').read_text(),' function streetSource(src)', ' let streetQueue='),
+    'SHADOW_SETTINGS': snippet(game,'globalThis.worldShadows=', '// Only the offscreen world').split('=',1)[1]
+}.items():
+    review=review.replace('/*'+marker+'*/',source)
+editor=editor.replace('/*BUILDING_REVIEW*/',review)
 interior=Path('Mac/interiors.js').read_text()
 cabin=('function buildPreviewHome(THREE,previewStand){\n'
        +snippet(game,'const ROOMKIT=', '// A doorway owns')
