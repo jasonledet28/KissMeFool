@@ -1,0 +1,22 @@
+#development{max-width:1100px;margin:auto;font-size:15px;line-height:1.55}
+#development nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+#development nav button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#development article{background:var(--white);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+#development .devIntro{display:flex;align-items:center;justify-content:space-between;padding:24px 4%;gap:16px;background:#f9d166}
+#development .devIntro>div{max-width:640px}
+#development .devIntro img{width:clamp(138px,18vw,210px);object-fit:contain}
+#development .devIntro .kicker{color:#59420d}
+#development h2{font:italic bold clamp(34px,4vw,50px)/1.06 Georgia;letter-spacing:-1.6px;margin-bottom:6px}
+#development strong{font-size:17px}
+#development p{color:inherit;margin-top:10px;white-space:pre-line}
+#development .devGrid{display:grid;grid-template-columns:1.08fr 1fr;gap:6%;padding:28px 4%}
+#development h3{font:bold 23px Georgia;letter-spacing:-.5px;margin:26px 0 12px}
+#development h3:first-child{margin-top:0}
+#development ul{padding-left:19px;margin:0}
+#development li{padding-left:3px;margin:0 0 10px}
+#development li::marker{color:var(--green)}
+#development figure{margin:0 0 16px;padding-left:15px;border-left:3px solid #e1ac2e}
+#development figcaption{font-size:13px;font-weight:650;color:var(--green)}
+#development blockquote{margin:4px 0;white-space:pre-line;font:19px/1.4 Georgia}
+#development footer{background:#e7efe4;padding:22px 4%}
+@media(max-width:960px){#development .devGrid{display:block}#development .devGrid>div+div{margin-top:26px}}

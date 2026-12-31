@@ -152,6 +152,10 @@ directory=team.snapshot()
 (out/'team.json').write_text(json.dumps({p['name']:json.loads((team.RECORDS/(p['name']+'.json')).read_text()) for p in directory}))
 editor=editor.replace('/*TEAM*/',Path('Mac/agents.js').read_text().replace('null/*TEAM_DATA*/',json.dumps(directory)))
 shutil.copyfile('Mac/agents.css',out/'agents.css')
+profiles=json.loads(Path('Mac/character-profiles.json').read_text())
+development=Path('Mac/character-development.js').read_text().replace('null/*PROFILES*/',json.dumps(profiles))
+editor=editor.replace('/*CHARACTER_DEVELOPMENT*/',development)
+shutil.copyfile('Mac/character-development.css',out/'character-development.css')
 # Use the same saved-pose solver in the fitting room and Playtest.
 fitting=live.split('// A passing bird')[0].replace('window.labRig','rigEngine')
 for module in ['volume-study','volume-viewer']:

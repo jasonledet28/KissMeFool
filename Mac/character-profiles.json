@@ -1,0 +1,209 @@
+[
+  {
+    "id": "b0",
+    "name": "Pigeon",
+    "title": "The Reluctant Best Friend",
+    "summary": "He’s the first person in Brooklyn who cares about you. He’d be mortified if you pointed that out.",
+    "traits": [
+      "Dry and resourceful. Give him a butter knife and ten pieces of gum and he can fix most things.",
+      "Proud of his tiny nest. A single twig out of place is a personal tragedy.",
+      "Fiercely loyal. He’ll complain the whole way over and stay until you’re safe."
+    ],
+    "story": [
+      "He’s lived here forever, knows everybody and wears a crown. Nobody knows why. Nobody asks.",
+      "He cuts you down from the wire. You help repair his nest. He finds you a treehouse with a shoebox that fits perfectly. When his tree is threatened, it’s your turn to save his home."
+    ],
+    "gestures": [
+      "Inspect the problem with one eye, then the other.",
+      "Take out the butter knife with the care of a master craftsman.",
+      "Straighten the crown after any embarrassment.",
+      "Walk away briskly after a kindness. Look back once to make sure they’re okay."
+    ],
+    "relationships": [
+      "Mrs. Bloom leaves him crumbs every morning. He insists he doesn’t need them. He’s there at eight sharp.",
+      "Coffee Cop gets a willing eyewitness who’d like to discuss payment first.",
+      "Graffiti Kid paints a familiar crown. Pigeon believes he’s owed royalties."
+    ],
+    "lines": [
+      {
+        "cue": "First rescue",
+        "text": "You live up here? Didn’t think so."
+      },
+      {
+        "cue": "Second rescue",
+        "text": "We talked about this."
+      },
+      {
+        "cue": "Third rescue",
+        "text": "I’m gonna leave the knife up here."
+      },
+      {
+        "cue": "Nest repairs",
+        "text": "Beautiful. Structural gum."
+      },
+      {
+        "cue": "The shoebox",
+        "text": "I got you a place. It’s small. But so are you."
+      }
+    ],
+    "moment": "At the pier, he checks the knot on your sail three times. “That’s a good knot. Nice and tight.” One more tug. “You know where I live.” Then he straightens his crown.",
+    "status": "Personality approved"
+  },
+  {
+    "id": "bloom",
+    "name": "Mrs. Bloom",
+    "title": "The Late Bloomer",
+    "summary": "She asks you to help her across one street. A few days later she wants to run the whole city with you.",
+    "traits": [
+      "Warm and mischievous. Even the person she’s about to overtake is “sweetheart.”",
+      "Quietly competitive. She’ll congratulate you on winning and immediately suggest a rematch.",
+      "Curious and fiercely independent. She’ll try anything once. Twice if she enjoys it.",
+      "There’s an appropriate pair of pearls for every occasion."
+    ],
+    "story": [
+      "She knew every dance, stayed until closing and wore through more shoes than she could count. After years of looking after everyone else, she got out of the habit of going dancing.",
+      "The crosswalk reminds her how good it feels to move. Three laps at the track turn into a run around the city. By the time she hands you her Lucky Laces, she’s already thinking about tomorrow."
+    ],
+    "gestures": [
+      "Push the glasses up before trying something daring.",
+      "Pat the grocery bag after a wild ride to check that everything survived.",
+      "Stretch with great seriousness before a race. Celebrate with a little disco step.",
+      "Straighten the flower and carry on."
+    ],
+    "relationships": [
+      "Pigeon lets her straighten his crown. Nobody else gets to do that.",
+      "Coffee Cop has been “sweetheart” since he was a little espresso.",
+      "Graffiti Kid wishes she’d throw out his early drawings. She keeps every original."
+    ],
+    "lines": [
+      {
+        "cue": "Waiting at the curb",
+        "text": "I’ve watched that light change six times. We’re practically dating."
+      },
+      {
+        "cue": "Before a race",
+        "text": "Now remember, sweetheart, it’s just for fun. I’m going to win."
+      },
+      {
+        "cue": "After three laps",
+        "text": "Was that three? Let’s pretend it was two."
+      },
+      {
+        "cue": "Asked to take it easy",
+        "text": "I did. Tuesday."
+      },
+      {
+        "cue": "Watching a skateboarder",
+        "text": "Oh, I’ve always wanted to try that."
+      }
+    ],
+    "moment": "She hands you her Lucky Laces. “I used to think these were what made me fast. Turns out, I just needed someone to run with.” You’re almost out of earshot when she calls, “Same time tomorrow?”",
+    "status": "Personality approved"
+  },
+  {
+    "id": "cop",
+    "name": "Coffee Cop",
+    "title": "Brooklyn’s Finest Roast",
+    "summary": "He believes he’s the last line of defense between Brooklyn and absolute chaos. It’s been a difficult week.",
+    "traits": [
+      "Suspicious and strictly by the book. He knows ordinances nobody’s enforced since 1923.",
+      "Permanently caffeinated. His thoughts are three sentences ahead of his mouth.",
+      "He notices every tiny detail and misses the obvious.",
+      "Desperate for respect. He’ll spend an hour helping a lost duck and call it official police business."
+    ],
+    "story": [
+      "His biggest case is the mysterious crown turning up all over the neighborhood. Picture a detective board covered in photos, red string and meticulous notes. Outside, Graffiti Kid is painting the station.",
+      "Play every joke straight. Keep the opening encounter silent. Even at a full sprint, he never spills a drop."
+    ],
+    "gestures": [
+      "Adjust the cap when challenged. Let it settle crooked again.",
+      "Narrow the eyes and lean toward the evidence. Let the coffee ripple just a little.",
+      "Write a tiny observation in an equally tiny notebook.",
+      "Look both ways before doing anything embarrassing."
+    ],
+    "relationships": [
+      "Graffiti Kid is his favorite suspect. The kid beams whenever Coffee Cop notices a new crown. Alone in front of the kid’s portrait of him, the officer straightens his cap and sneaks a photo.",
+      "Mrs. Bloom can make him feel five years old. He’s secretly impressed by her speed.",
+      "Pigeon claims to have seen the whole thing. Getting a straight answer is another matter.",
+      "The walking shoes start out highly suspicious. He might eventually pin an honorary deputy badge to their laces."
+    ],
+    "lines": [
+      {
+        "cue": "Questioning the shoes",
+        "text": "Hold it right there. Where’s the rest of you?"
+      },
+      {
+        "cue": "Inspecting fresh paint",
+        "text": "A crown. Again. We’re dealing with a repeat offender."
+      },
+      {
+        "cue": "Offered coffee",
+        "text": "That’s a very personal question."
+      },
+      {
+        "cue": "A suspicious noise",
+        "text": "Nobody move! Especially whatever that was."
+      },
+      {
+        "cue": "Deputy ceremony",
+        "text": "You’re good for this neighborhood. Don’t make me regret this."
+      }
+    ],
+    "moment": "On opening night at the club, one foot taps by the door. Come back later and he’s tearing up the dance floor with Mrs. Bloom. He spots you, adjusts his cap and resumes patrol. “Crowd control.”",
+    "status": "Personality approved"
+  },
+  {
+    "id": "artist",
+    "name": "Graffiti Kid",
+    "title": "One More Detail",
+    "summary": "He thinks a crown is a compliment. It takes him a while to realize that someone might love a wall exactly as it is.",
+    "traits": [
+      "Restlessly creative. A crack in the sidewalk is already halfway to being a monster.",
+      "Generous and earnest. He thinks painting someone’s wall is like leaving them a present.",
+      "He notices every little detail in a picture. He can miss how the person standing beside him feels.",
+      "He cares enough to listen, even when it hurts to hear what he got wrong."
+    ],
+    "story": [
+      "His sketchbook is full of moments most people miss, from Mrs. Bloom feeding Pigeon to Mountain Guy negotiating a doorway.",
+      "He paints crowns above things he thinks deserve a second look. A great slice of pizza. A favorite bench. A flower growing through the pavement. It never occurs to him that anyone might mind.",
+      "When he learns why someone wanted a wall left alone, he helps put it back the way it was. Next time he opens his sketchbook first and asks."
+    ],
+    "gestures": [
+      "Shake the can in rhythm while thinking. Trace a line in the air with a finger.",
+      "Step aside with a proud grin so the neighbor can see the surprise.",
+      "When the smile isn’t returned, lower the can and give the neighbor time to speak.",
+      "Later, hold up a sketch beside the wall and wait for an answer."
+    ],
+    "relationships": [
+      "Coffee Cop calls out behind him. The kid turns around, delighted that somebody noticed his work. When the officer is home sick, he gets a hand-drawn card signed with a crown.",
+      "Mrs. Bloom was his first fan. She calls his most embarrassing early drawing an original.",
+      "Pigeon wants royalties for the crown. The kid sketches three triangles and tries to work out how much each one costs.",
+      "Spritz teaches you how to make a mural. Graffiti Kid spots the elephant trunk in a rusty pipe.",
+      "He fills pages with drawings of your shoes. One day he shows you a sketch for a mural and asks where you’d like the crown."
+    ],
+    "lines": [
+      {
+        "cue": "Showing Coffee Cop",
+        "text": "You saw it! Stand over here. It lines up better."
+      },
+      {
+        "cue": "Meeting the player",
+        "text": "Yo. Sick shoes. Wait. You ARE the shoes?"
+      },
+      {
+        "cue": "Seeing your first drawing",
+        "text": "Hold up. You did that? I gotta step my game up."
+      },
+      {
+        "cue": "When the surprise falls flat",
+        "text": "Oh. I thought you’d like it. I’m sorry."
+      },
+      {
+        "cue": "A new idea",
+        "text": "Can I show you what I was thinking?"
+      }
+    ],
+    "moment": "He adds a crown to a faded flower on a shop wall. “My daughter painted that,” the owner says. “I liked it just the way she left it.” He listens, then helps clean off his crown. Next time he comes by with a sketch. “Could I paint this on your wall?” She shakes her head. He turns the page. “Want to see my dinosaur?”",
+    "status": "Draft · Learning to ask"
+  }
+]

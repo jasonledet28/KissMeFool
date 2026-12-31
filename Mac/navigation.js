@@ -20,6 +20,7 @@
  ['UI Editor','M3 4h18v16H3ZM3 9h18M10 9v11M14 13h4M14 16h2'],
  ['Texture Editor','M3 6q3-4 6 0t6 0t6 0M3 12q3-4 6 0t6 0t6 0M3 18q3-4 6 0t6 0t6 0'],
  ['Color Palette','M12 2a10 10 0 1 0 0 20c3 0 3-3 2-4s-1-4 2-4h3c5 0 3-12-7-12ZM7 10h1M11 6h1M16 8h1M7 15h1'],
+ ['Character Development','M4 3h10v4M4 3v18h16v-7M8 16l1-4L19 2l3 3-10 10Z'],
  ['Dialogue','M3 4h18v13h-9l-6 5v-5H3ZM7 9h10M7 13h6'],
  ['Missions','M5 22V3q5-3 9 0t7 0v11q-3 3-7 0t-9 0'],
  ['Sound Studio','M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4'],
@@ -46,7 +47,7 @@
   button{padding-block:5px}
   small{margin-block:9px 3px}
  }
- </style><section><strong>Scribble <em>Lab</em></strong><small>PARK SLOPE</small>`+entries.map(([name,d])=>(name==='World Editor'?'<small>BUILD</small>':name==='Color Palette'?'<small>STYLE GUIDE</small>':name==='Dialogue'?'<small>STORY & FX</small>':name==='Project'?'<div style="flex:1;min-height:20px"></div>':'')+`<button ${['Accessories Shop','Furniture & Collectibles'].includes(name)?'data-shop':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${name}</button>`).join('')+'<button class=play>▶　Playtest</button></section>'
+ </style><section><strong>Scribble <em>Lab</em></strong><small>PARK SLOPE</small>`+entries.map(([name,d])=>(name==='World Editor'?'<small>BUILD</small>':name==='Color Palette'?'<small>STYLE GUIDE</small>':name==='Character Development'?'<small>STORY & FX</small>':name==='Project'?'<div style="flex:1;min-height:20px"></div>':'')+`<button ${['Accessories Shop','Furniture & Collectibles'].includes(name)?'data-shop':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${name}</button>`).join('')+'<button class=play>▶　Playtest</button></section>'
  const buttons=[...shadow.querySelectorAll('button')]
  window.setSection=name=>buttons.forEach(b=>b.classList.toggle('on',b.textContent===({'Building Editor':'Asset Library','3D Object Study':'Asset Library','Cast Study':'Characters','Animation Lab':'Characters','Character Parts':'Characters'}[name]||name)))
  window.navigateLab=async name=>{

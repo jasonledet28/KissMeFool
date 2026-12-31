@@ -141,6 +141,7 @@ window.receiveCast=text=>{
  const context=library.openInAnimator
  delete library.openInAnimator
  if(context)openAnimation(context.name,context)
+ else if(page==='Character Development')characterDevelopment.portrait()
  else if(page==='Rig Review')rigReview.refresh()
  else if(page==='Animation Lab'&&C.part&&viewsFor(C.part))sync()
  if(page==='Characters'||page==='World Editor')draw()
@@ -165,6 +166,7 @@ function home(){
 /*SOUND_EDITOR*/
 /*RIG_REVIEW*/
 /*TEAM*/
+/*CHARACTER_DEVELOPMENT*/
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
  const choices=a.part?rigActionsFor(a.part):inkActions
@@ -200,6 +202,10 @@ function draw(){
  const shop=page==='Accessories Shop'
  area.classList.toggle('rig-page',page==='Rig Review')
  area.classList.toggle('reviewing',shop||page==='Cast Review'||page==='Color Palette')
+ if(page==='Character Development'){
+  area.classList.remove('editing')
+  return characterDevelopment.open()
+ }
  if(page==='Color Palette'){
   area.classList.remove('editing')
   area.innerHTML=`<iframe title="Color Palette" src="Color-Palette.html?tone=${encodeURIComponent(street.tone)}"></iframe>`
