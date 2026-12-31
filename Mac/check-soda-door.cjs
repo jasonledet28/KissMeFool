@@ -95,7 +95,7 @@ start(.38);P.yaw+=Math.PI;inp.F=false;inp.B=true;tick(45)
 assert(!I.busy,'Backing into the door')
 inp.B=false;inp.F=true;start(.38);world.INTRO.lockInput=true;tick(45)
 assert(!I.busy&&door.rotation.y===0)
-world.INTRO.lockInput=false;world.MISSIONS.active={};tick(30);assert(!I.busy)
+world.INTRO.lockInput=false;world.MISSIONS.active={};inp.F=false;tick(30);assert(door.rotation.y>0&&!I.busy);inp.F=true
 world.MISSIONS.active=null;inp.J=true;tick(15);assert(!P.grounded&&!I.busy)
 inp.F=false;tick(60);assert(P.grounded&&!I.busy)
 start();tick(30)
@@ -169,8 +169,8 @@ const d=street.gallery
 function standByGallery(depth,across=0){
  Object.assign(player,{x:d.x+d.nx*depth+d.nz*across,z:d.z+d.nz*depth-d.nx*across,yaw:d.yaw})
 }
-standByGallery(.36);street.forwardStride=.04;walkFrames()
-assert(!visits.length&&!gallery.lot.ajar,'Locked gallery')
+standByGallery(.36);street.forwardStride=0;walkFrames()
+assert(!visits.length&&gallery.lot.ajar===1,'Gallery opens before the artist chapter')
 street.unlocked=true;street.forwardStride=0;walkFrames()
 assert(!visits.length&&gallery.lot.ajar===1,'Unlocked gallery waits for walking')
 gallery.move({x:12,z:8,editAngle:38,editScale:.8})
@@ -193,22 +193,26 @@ I2.busy=false
 const data={step:3},signboard={visible:true},star={body:{visible:false}}
 Object.assign(street,{N:{x:0,z:0},solids:[],INTRO:{ui:{box:{style:{}}}},ink:'#251f1a',cream:'#fff8e7',gold:'#ffce42',
  muralKit:{make:()=>new THREE.Group()},data,signboard,star,owner:{m:{visible:false}},mounts:[],
- availableHere:()=>street.permitted,permitted:true,active:()=>street.playingChapter,playingChapter:true,
+ canExploreDoor:()=>!I2.busy&&!I2.on&&!street.modal,availableHere:()=>street.permitted,permitted:true,active:()=>street.playingChapter,playingChapter:true,
  outdoors:()=>!I2.on&&!I2.busy,near:(pt,r)=>dist(pt)<r,dist,document:world.document,mapBox:world.mapBox,
  tasksPanel:world.tasksPanel,playing:null,editor:null,speaking:false,talk:null,refresh:noop,brake:noop})
 vm.runInNewContext([
  section(chapter,' const sx=N.x+',' function stepAt(x,z){').split(' function stepAt(x,z){')[0],
  section(chapter,' function stepAt(x,z){','\n }'),
- venue.slice(venue.indexOf(' function goals(){'),venue.indexOf(' const previous=P2.drawMap')),
+ venue.slice(venue.indexOf(' function enterClub(){'),venue.indexOf(' const previous=P2.drawMap')),
  'this.frame=walkIntoClub;this.club={sx,sz,step,boards,clubDoor,clubLeaf};this.inside=()=>!!INTERIOR.on'
 ].join('\n'),street)
 const {sx,sz,step,clubDoor,clubLeaf}=street.club
 Object.assign(player,{x:sx+2,z:sz,yaw:Math.PI/2})
-street.forwardStride=.04;walkFrames();assert.equal(visits.length,2,'Owner has not sold the building')
+street.permitted=false;street.forwardStride=.04;walkFrames()
+assert.equal(visits.length,3,'A visit is possible before purchase')
+assert.equal(data.step,3,'Early entry does not buy the club')
+I2.busy=false;I2.cool=clubDoor;controls.F=true;walkFrames()
+controls.F=false;street.forwardStride=0
 for(const chapterStep of [4,7,8]){
  data.step=chapterStep;street.playingChapter=chapterStep!==8
- street.permitted=false;walkFrames();assert.equal(clubLeaf.rotation.y,0)
- street.permitted=true;step.visible=false;walkFrames();assert.equal(clubLeaf.rotation.y,0)
+ street.modal=true;walkFrames(36);assert.equal(clubLeaf.rotation.y,0)
+ street.modal=false;street.permitted=true;step.visible=false;walkFrames();assert(!I2.busy)
  step.visible=true;street.forwardStride=0;walkFrames();assert.equal(clubLeaf.rotation.y,.47)
  const n=visits.length
  street.forwardStride=.04;player.yaw=0;walkFrames();assert.equal(visits.length,n)
@@ -218,4 +222,4 @@ for(const chapterStep of [4,7,8]){
  I2.busy=false;I2.cool=clubDoor;controls.F=true;walkFrames();assert.equal(visits.length,n+1)
  controls.F=false;street.forwardStride=0
 }
-console.log('Foot Rocker, gallery and Underground passed: linked hinges, edited parcels, story gates, step, pass, tap, return and replay')
+console.log('Foot Rocker, gallery and Underground passed: linked hinges, edited parcels, open visits, step, pass, tap, return and replay')

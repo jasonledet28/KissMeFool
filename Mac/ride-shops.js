@@ -298,7 +298,7 @@ function installRideShops(data,contours,inkCenter){
    d.depth=dx*lot.nx+dz*lot.nz
    d.side=Math.abs(dx*lot.nz-dz*lot.nx)
    return !lot.editHidden&&d.depth>0&&d.depth<1.6&&d.side<d.half+.16&&
-    INTERIOR.cool!==lot&&INTRO.stage==='done'&&P2.canVisitShop()
+    INTERIOR.cool!==lot&&P2.canVisitShop()
   }
   function visit(){
    const back=CAM_BACK+.4
@@ -309,7 +309,7 @@ function installRideShops(data,contours,inkCenter){
    if(!INTERIOR.busy||INTERIOR.on)lot.entering=false
    if(INTERIOR.cool===lot&&!INTERIOR.busy&&(!inp.F&&!inp.B||!MH.near(d.x,d.z,CAM_BACK+1)))INTERIOR.cool=null
    if(streetDoor(lot,landing(),dt)&&forwardStride>0&&Math.cos(P.yaw-d.yaw)>.6&&
-      d.depth<=SHOE_CLEARANCE+.22&&d.side<d.half)visit()
+      d.depth<=SHOE_CLEARANCE+.22+(globalThis.doorReach?.()||0)&&d.side<d.half)visit()
   })
   MH.onTap(ray=>{
    if(!landing()||!lot.leaves?.some(leaf=>ray.intersectObject(leaf).length))return false

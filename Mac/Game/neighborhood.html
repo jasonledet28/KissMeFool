@@ -6942,8 +6942,7 @@ function tickRoomDoors(dt){
  const depth=site.plaza?R.d/2+z:side?R.w/2-x:R.d/2-z;
  const across=side?z:x;
  const near=depth<1.67&&Math.abs(across-D.c)<(site.plaza?1.17:D.hw)+.16;
- const welcome=I.roomKey==='treehouse'&&P2.welcomePending();
- const allowed=near&&!welcome&&!I.busy&&P.grounded&&state==='play'&&talk===null&&!window.labEditing;
+ const allowed=near&&!I.busy&&P.grounded&&state==='play'&&talk===null&&!window.labEditing;
  site.entering=!!(site.entering&&I.busy);
  streetDoor(site,allowed,dt);
  // Don't leave handles and edge strips floating in front of the cutaway.
@@ -7028,6 +7027,7 @@ const ROOM_DEFS={
     R.blocks.push([-2.5,-d/2,0.1,-d/2+1.35],[-w/2,0.95,-w/2+2.0,2.25],[-w/2,-1.2,-w/2+0.6,1.2]);   // sofa, armchair, the hearth
   }},
 };
+/*NEIGHBORHOOD_DOORS*/
 // the ink iris: closes on the shoes, swaps the place, opens again
 const irisEl=document.createElement('div');irisEl.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:20;display:none';document.body.appendChild(irisEl);
 function iris(after){
@@ -7043,15 +7043,16 @@ function iris(after){
 // the player's own pieces travel between the map's scene and the interior scene
 function interiorCarryPlayer(dest){for(const o of [player,shoeRoot])dest.add(o)}
 function enterRoom(key,exit,variant){
-  if(key==='treehouse'&&!globalThis.INTRO?.homeKnown())return;
-  if((globalThis.BLOOM?.active()||globalThis.LEND?.active()))return;
   const I=INTERIOR;if(I.on||I.busy)return;
+  if(globalThis.WARDROBE?.ride)globalThis.RIDE_API?.dismount();
   if(talk!==null)closeTalk();
   if(typeof ROPE!=='undefined'&&ROPE.mode!=='idle'){ROPE.mode='idle';ROPE.hit=0}
   iris(()=>{
+    I.exploringHome=key==='treehouse'&&!!homeClimb&&!homeClimb.firstVisit;
     if(homeClimb?.firstVisit)INTRO.B.guide=false;
     homeClimb=null;
     if(I.room)I.room.group.visible=false;
+    globalThis.visitRoomCache?.(key);
     const R=roomGet(key);if(!R)return;if(variant!==undefined&&R.variant!==variant&&key!=='treehouse'){   // a parlour in another colour: rebuild it
       I.scene.remove(R.group);delete I.rooms[key];ROOM_DEFS[key].variant=variant;}
     globalThis.gameSound?.hit('door');const RR=roomGet(key);RR.rehang?.();RR.beginShow?.();RR.group.visible=true;I.room=RR;I.roomKey=key;I.exit=exit;I.on=true;interiorCarryPlayer(I.scene);
@@ -7061,15 +7062,11 @@ function enterRoom(key,exit,variant){
     const [sx,sz,facing]=express?[2.5,0,0]:RR.spawn;
     if(express){RR.resetService();shoeView.returning=false;tiltKey=0;P.jumping=false}
     P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='cinema'?.16:(key==='sole'||key==='skateShop'||key==='antiqueShop'||key==='socksShop')?.2:.1;
-    I.firstTreehouseVisit=key==='treehouse'&&(P2.welcomePending()||P2.stage==='invited');
-    if(key==='treehouse')P2.welcomeBird();
+    I.firstTreehouseVisit=!I.exploringHome&&key==='treehouse'&&(P2.welcomePending()||P2.stage==='invited');
+    if(key==='treehouse'&&!I.exploringHome)P2.welcomeBird();
   });
 }
 function leaveRoom(){
-  if(INTERIOR.on&&INTERIOR.roomKey==='treehouse'&&P2.welcomePending()){
-    if(!INTERIOR.busy)P2.afterIntro();
-    return;
-  }
   if(INTERIOR.on&&!INTERIOR.busy&&INTERIOR.room?.portal&&!INTERIOR.room.portal.plaza)
     INTERIOR.room.portal.entering=true;
   if(globalThis.ART_LINE?.returnTrip())return;
@@ -7078,7 +7075,7 @@ function leaveRoom(){
   iris(()=>{
     if(I.roomKey==='treehouse'){
       INTRO.releasePerch();
-      if(I.firstTreehouseVisit)P2.startOuting();
+      if(I.firstTreehouseVisit&&!P2.welcomePending())P2.startOuting();
     }
     I.room?.resetService?.();I.on=false;interiorCarryPlayer(scene);inp.F=inp.B=inp.L=inp.R=false;const e=I.exit||{x:START.x,z:START.z,yaw:0};
     I.cool=e.door||null;   // you come out facing the door; it won't take you back in until you step off its landing
@@ -7095,8 +7092,7 @@ const TH_EXIT=()=>({x:TREEHOUSE.pit[0]+2.4,z:TREEHOUSE.pit[1]-.528,yaw:Math.PI/2
 let homeClimb=null;
 function startHomeClimb(){
   const m=TREEHOUSE.m;
-  if(homeClimb||INTERIOR.busy||INTERIOR.on||!INTRO.canClimb()||
-     globalThis.LEND?.active()||globalThis.BLOOM?.active()||!P.grounded)return;
+  if(homeClimb||INTERIOR.busy||INTERIOR.on||!INTRO.canClimb()||!P.grounded)return;
   if(!m?.userData.rungs?.length)return;
   const rungs=m.userData.rungs.slice(0,6).map(v=>m.localToWorld(new THREE.Vector3(...v)));
   const foot=rungs[0],dx=P.x-foot.x,dz=P.z-foot.z;
@@ -7104,6 +7100,7 @@ function startHomeClimb(){
   if(talk!==null)closeTalk();
   const start=foot.clone();start.x+=.24;start.y=surfaceY(start.x,start.z);
   const approach=.12+Math.hypot(start.x-P.x,start.z-P.z)/2.6;
+  if(globalThis.WARDROBE?.ride)globalThis.RIDE_API?.dismount();
   homeClimb={rungs,start,approach,t:0,phase:0,from:new THREE.Vector3(P.x,P.y,P.z),
     eye:cam.position.clone(),rotation:cam.quaternion.clone(),firstVisit:INTRO.stage==='ladder',target:0};
   inp.J=false;
@@ -7211,17 +7208,8 @@ function doorState(dr){   // where the shoes stand relative to a door: on its la
   const dx=P.x-dr.x,dz=P.z-dr.z, n=dx*dr.nx+dz*dr.nz, u=dx*dr.nz-dz*dr.nx;
   return {near:Math.hypot(dx,dz)<3.2, on:n>-0.05&&n<dr.depth&&Math.abs(u)<dr.hw&&P.y-BALL_R>dr.y-0.08};
 }
-function interiorFrame(){
-  const I=INTERIOR;
-  if(globalThis.LEND?.active()||I.on||I.busy||(state!=='play'&&state!=='near'))return;
-  for(const dr of I.doors){
-    const st=doorState(dr);
-    if(I.cool===dr){if(st.on)return;I.cool=null}
-    if(!st.near||!st.on)continue;
-    if(forwardStride>0&&Math.sin(P.yaw)*dr.nx+Math.cos(P.yaw)*dr.nz>.5)
-      enterRoom(dr.room,{x:dr.x+dr.nx*(dr.depth*.35),z:dr.z+dr.nz*(dr.depth*.35),yaw:Math.atan2(dr.nx,dr.nz),pitch:.3,door:dr},dr.variant);
-    return;
-  }
+function interiorFrame(dt){
+  streetVisits.tick(dt)
 }
 // a click or tap: on the treehouse goes in; on an open door (from its landing) goes in; inside, on the room's door goes out
 const _irRay=new THREE.Raycaster(),_irN=new THREE.Vector2();
@@ -9615,6 +9603,8 @@ missionRegister({id:'jobs.pigeons',group:'Jobs',title:'Keep Pigeons Away',desc:'
   progressText(){return ''}});
 // =================== jobs.airbnb ===================
 const BNB={guest:0,goal:3,messes:[],door:null,mk:null,t:0};
+// Many stoops share the same room mesh. Only the assigned address has a job.
+const inRental=()=>INTERIOR.on&&INTERIOR.roomKey==='parlour'&&INTERIOR.exit?.door===BNB.door;
 const MESS_SPOTS=[[-2.6,1.2],[2.8,-1.6],[0.5,-2.4],[3.2,1.8],[-3.4,-1.8],[1.4,2.4]];
 function messDraw(k){return (g,W,H)=>{g.strokeStyle=INKC;g.lineWidth=4;
   if(k===0){g.fillStyle='#c25b4a';g.beginPath();g.ellipse(W/2,H*0.7,W*0.35,H*0.18,0,0,7);g.fill();g.stroke();g.fillStyle='#f3e3c3';g.fillRect(W*0.3,H*0.55,W*0.15,H*0.2)}       // a pile of socks
@@ -9622,17 +9612,18 @@ function messDraw(k){return (g,W,H)=>{g.strokeStyle=INKC;g.lineWidth=4;
   else{for(let i=0;i<3;i++){g.fillStyle='#f4f1ea';g.beginPath();g.arc(W*(0.3+i*0.2),H*(0.7-((i%2)*0.1)),W*0.12,0,7);g.fill();g.stroke()}}}}   // crumpled paper
 missionRegister({id:'jobs.airbnb',group:'Jobs',title:'Run an Airbnb',desc:'Your parlour is an Airbnb: tidy up before each of three guests arrives',
   objective:'Go to your Airbnb (the arrow) and tidy up inside',
-  start(){BNB.guest=0;BNB.t=0;const d=nearest(INTERIOR.doors.map(o=>[o.x,o.z,o]),P.x,P.z)[0];BNB.door=d&&d[2];if(!BNB.door){MH.toast('No Airbnb door found');missionStop();return}
+  start(){BNB.guest=0;BNB.t=0;const d=nearest(INTERIOR.doors.filter(o=>!o.lot?.editHidden&&!o.root?.userData.editHidden).map(o=>[o.x,o.z,o]),P.x,P.z)[0];BNB.door=d&&d[2];if(!BNB.door){MH.toast('No Airbnb door found');missionStop();return}
     BNB.mk=MH.marker(BNB.door.x+BNB.door.nx*0.2,BNB.door.z+BNB.door.nz*0.2,BNB.door.y-surfaceY(BNB.door.x,BNB.door.z));bnbMess()},
   stop(){for(const m of BNB.messes)MH.remove(m.mesh);BNB.messes=[];MH.remove(BNB.mk);BNB.mk=null},
-  frame(dt){const inside=INTERIOR.on&&INTERIOR.roomKey==='parlour';
+  frame(dt){const inside=inRental();
+    for(const m of BNB.messes)if(m.mesh)m.mesh.visible=inside;
     if(inside){const R=INTERIOR.room;for(const m of BNB.messes){if(m.done)continue;if(!m.mesh||m.mesh.parent!==R.group){MH.remove(m.mesh);m.mesh=MH.card(messDraw(m.k),0.8,0.52,R.group.position.x+m.x,R.group.position.z+m.z,{y:INTERIOR.O.y,parent:INTERIOR.scene,billboard:false});m.mesh.position.set(m.x,0,m.z);R.group.add(m.mesh)}}
       if(BNB.mk)BNB.mk.visible=false;const left=BNB.messes.filter(m=>!m.done).length;MH.hud('Guest '+(BNB.guest+1)+' of '+BNB.goal+' arrives soon: tidy '+left+' more (tap each mess)')}
     else{if(BNB.mk)BNB.mk.visible=true;MH.hud('Guest '+(BNB.guest+1)+' of '+BNB.goal+': go into your Airbnb (the arrow) and tidy up')}
     if(!timedJobPaused())BNB.t+=dt},
   progressText(){return MH.load('jobs.airbnb.stars',0)+' ★ earned'}});
 function bnbMess(){for(const m of BNB.messes)MH.remove(m.mesh);const s=MESS_SPOTS.slice().sort(()=>rr()-0.5).slice(0,3);BNB.messes=s.map(([x,z],i)=>({x,z,k:(i+BNB.guest)%3,mesh:null,done:false}))}
-MH.onTap(ray=>{if(MISSIONS.active!==MISSIONS.byId['jobs.airbnb']||!INTERIOR.on)return false;
+MH.onTap(ray=>{if(MISSIONS.active!==MISSIONS.byId['jobs.airbnb']||!inRental())return false;
   for(const m of BNB.messes){if(m.done||!m.mesh)continue;if(MH.rayHits(m.mesh,ray)){m.done=true;MH.remove(m.mesh);m.mesh=null;
     if(BNB.messes.every(q=>q.done)){BNB.guest++;const stars=BNB.t<60?3:BNB.t<120?2:1;MH.save('jobs.airbnb.stars',MH.load('jobs.airbnb.stars',0)+stars);
       if(BNB.guest>=BNB.goal)missionDone('jobs.airbnb','Three happy guests. Your listing is a Superhost!');else{MH.toast('A guest checked in and left '+'★'.repeat(stars)+'. Next guest coming...');BNB.t=0;bnbMess()}}
@@ -9972,7 +9963,7 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
       if(!INTERIOR.on){
         const opening=subwaySteps(P.x,P.z);
         if(opening&&opening.depth>=.96&&P.grounded&&!INTERIOR.busy&&
-           (state==='play'||state==='near')&&!globalThis.LEND?.active()&&!globalThis.BLOOM?.active()){
+           (state==='play'||state==='near')&&!window.labEditing){
           const {x,z,nx,nz,scale}=opening.e,offset=1.2*scale+.66;
           enterRoom('subway',{x:x+nx*offset,z:z+nz*offset,yaw:Math.atan2(-nx,-nz),pitch:.25});
         }
@@ -10423,8 +10414,8 @@ function step(dt){
   const pace=climb?clamp(stairGait.run/SHOE_STEP,.62,.9):1;
   const luckyPace=!motion&&dir>0&&!climb&&globalThis.LUCKY_LACES?.equipped()?1.20:1;
   const stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*dir*dt;
-  if(!motion&&P.grounded&&!inp.J&&dir>0)forwardStride=stride;
-  if(!motion&&!INTERIOR.on&&!INTERIOR.busy&&dir>0&&fx<-.55&&P.grounded&&!inp.J&&INTRO.canClimb()&&TREEHOUSE.pit&&
+  if(P.grounded&&!inp.J&&dir>0)forwardStride=motion?Math.max(stride,.001):stride;
+  if(!INTERIOR.on&&!INTERIOR.busy&&dir>0&&fx<-.55&&P.grounded&&!inp.J&&INTRO.canClimb()&&TREEHOUSE.pit&&
      Math.abs(P.z-(TREEHOUSE.pit[1]-.528))<.32&&Math.abs(P.x-(TREEHOUSE.pit[0]+1.65))<.19){
     startHomeClimb();if(homeClimb)return;
   }
@@ -10963,7 +10954,7 @@ function frame(t){
   pierFrame(Math.min(0.05,dt));   // PIER: the water drifts
 
   footprintFrame(Math.min(0.05,dt));   // BEACH: prints in the sand
-  interiorFrame();   // INTERIOR: doors you can walk into
+  interiorFrame(dt);   // INTERIOR: doors you can walk into
   tickRoomDoors(dt);
   if(TREEHOUSE.portal){
     TREEHOUSE.portal.entering=!!homeClimb?.closing;
@@ -12562,7 +12553,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     if(I.stage==='follow'&&!I.ending&&!I.inCircle)task('Follow Pigeon to the treehouse',[collected,give],'Follow\nPigeon');
   };
   I.homeKnown=()=>I.stage==='done';
-  I.canClimb=()=>I.stage==='ladder'||I.homeKnown();
+  I.canClimb=()=>!I.hold&&!I.lockInput||I.stage==='ladder';
   // Keep him on the upper perch until the iris closes. Releasing him here
   // lets the ambient bird update put him on the ground during the climb.
   I.finishLadder=()=>{I.stage='done';save()};
@@ -12920,7 +12911,7 @@ const P2=(()=>{
   // coming home later with the scene unfinished starts it again
   let homeT=0;
   MISSIONS.stepHooks.push(dt=>{
-    if(inHome()&&!INTERIOR.busy&&!ST.running&&welcomePending()){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
+    if(inHome()&&!INTERIOR.exploringHome&&!INTERIOR.busy&&!ST.running&&welcomePending()){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
     // Other stories also use ST.running, even before the first visit in a playtest.
     if(welcoming&&!inHome()){welcoming=ST.running=false;ui().hush();choice.style.display='none'}
   });
@@ -13182,10 +13173,12 @@ const P2=(()=>{
     const label=snack.disabled?'Hot dog · $1':'Buy a hot dog · $1';
     if(snackLabel.textContent!==label)snackLabel.textContent=label
   });
-  ST.canVisitShop=()=>canShop(true)&&P.grounded&&!WARDROBE.sheet&&!INTRO.hold&&!INTRO.lockInput&&
-    !INTRO.allow&&!INTRO.wireFalling&&!INTRO.inConversation()&&!DAY.asleep&&!DAY.WR.on&&
-    !globalThis.STORY?.modal()&&!globalThis.BLOCK_STORY?.locked&&!globalThis.SKATE_LESSONS?.active();
-  const near={bodega:false,electronics:false};
+  ST.canVisitShop=()=>P.grounded&&!INTERIOR.on&&!INTERIOR.busy&&!window.labEditing&&
+    (state==='play'||state==='near')&&talk===null&&!INTRO.hold&&!INTRO.lockInput&&
+    !INTRO.inConversation()&&!DAY.asleep&&!DAY.WR.on&&!shopOpen&&!mapBox.classList.contains('big')&&
+    tasksPanel.style.display!=='block'&&!document.querySelector('dialog[open]')&&!globalThis.STORY?.modal();
+  globalThis.canExploreDoor=ST.canVisitShop;
+  const near={};
   function shopFrame(dt){
     const inside=INTERIOR.on&&INTERIOR.roomKey==='soda209';
     if(inside)INTERIOR.room.toys(dt,P.x-INTERIOR.O.x,P.z-INTERIOR.O.z);
@@ -13195,23 +13188,17 @@ const P2=(()=>{
       entry.entering=INTERIOR.busy;
     }
     const atTill=inside&&!INTERIOR.busy&&P.x-INTERIOR.O.x>1.02&&Math.abs(P.z-INTERIOR.O.z+.58)<1.32;
-    const counter=atTill?'soda209':!window.labEditing&&!INTERIOR.on&&!INTERIOR.busy&&window.sodaCounter==='lemonade'?'lemonade':null;
+    const till=INTERIOR.on&&!INTERIOR.busy&&INTERIOR.room?.till;
+    const atShop=till&&SHOPS[INTERIOR.roomKey]&&Math.hypot(P.x-INTERIOR.O.x-till.x,P.z-INTERIOR.O.z-till.z)<1.45;
+    const counter=atShop?INTERIOR.roomKey:atTill?'soda209':!window.labEditing&&!INTERIOR.on&&!INTERIOR.busy&&window.sodaCounter==='lemonade'?'lemonade':null;
     if(counter!==near.stand){
       if(shopOpen&&shopOpen===near.stand){shopOpen=null;shopEl.style.display='none'}
       near.stand=null
     }
-    if(counter&&!near.stand&&(atTill?ST.coinsOn&&!shopOpen&&state==='play':canShop())){
+    if(counter&&!near.stand&&(atTill||atShop?ST.coinsOn&&!shopOpen&&state==='play':canShop())){
       near.stand=counter;shopOpen=counter;shopRender();shopEl.style.display='block'
     }
-    if(globalThis.LEND?.active()||globalThis.BLOOM?.active()||globalThis.BLOOM?.testing||ST.running)return;
-    if(!ST.coinsOn||INTERIOR.on||WARDROBE.ride)return;
-    for(const k of ['bodega','electronics']){const S=SHOPS[k];if(!S)continue;
-      // B88 has a centered door. Follow the edited parcel, including rotation.
-      const l=S.lot,market=l.editId==='B88',reach=market?l.dep/2+1:0;
-      const d=market?(l.editHidden?Infinity:Math.hypot(P.x-l.x-l.nx*reach,P.z-l.z-l.nz*reach)):Math.hypot(P.x-S.x,P.z-S.z);
-      if(d<1.8&&!near[k]&&!shopOpen&&!D.on&&!T.on&&globalThis.WEATHER&&WEATHER.dirty()){near[k]=true;MH.toast('The shopkeeper points at your shoe. "Not in here with that!"')}
-      else if(d<1.8&&!near[k]&&!shopOpen&&!D.on&&!T.on){near[k]=true;shopOpen=k;shopRender();shopEl.style.display='block'}
-      if(d>3.5){near[k]=false;if(shopOpen===k){shopEl.style.display='none';shopOpen=null}}}
+
   }
   MISSIONS.stepHooks.push(shopFrame);
   ST.decorate=R=>{

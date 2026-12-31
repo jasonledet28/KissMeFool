@@ -14,6 +14,8 @@ globalThis.BLOCK_STORY=(()=>{
  const throne=local(0,-1.23),stairs=local(10.3,0),boarding=local(2.5,-2.94)
  const onboard=()=>INTERIOR.on&&INTERIOR.roomKey==='royalCar'
  const trainCalled=()=>busy()&&beat===1&&WEATHER.dirty()&&platform()&&stage==='seek'
+ // A parked car is open for sightseeing without calling the story reception.
+ const exploreTrain=()=>platform()&&!trainCalled()
  // Swap rooms under the usual iris without replacing the station's street exit.
  function transfer(key,x,z,yaw){
   const I=INTERIOR
@@ -31,7 +33,7 @@ globalThis.BLOCK_STORY=(()=>{
   transfer('subway',2.5,-1.42,Math.PI*.72)
  }
  function board(){
-  if(!trainCalled()||!INTERIOR.room.boardable||INTERIOR.busy||!P.grounded)return
+  if(!platform()||!INTERIOR.room.boardable||INTERIOR.busy||!P.grounded)return
   INTERIOR.room.closeWelcome()
   transfer('royalCar',...ROOM_DEFS.royalCar.spawn)
  }
@@ -140,11 +142,16 @@ globalThis.BLOCK_STORY=(()=>{
  }
  fence(ink,0,1.96,1.75,5.13,.107,.18)
  fence('#659178',0,1.978,1.85,5.05,.047,.022)
- fence(ink,0,.82,1.75,1.35,2.18,.1)
- fence('#286148',0,.83,1.81,1.25,2.11,.05)
- for(const y of [.18,1.7])fence('#609074',0,y,1.852,1.24,.098,.046)
- for(const y of [.24,1.65])fence(ink,-.53,y,1.89,.3,.072,.04)
- fence(ink,.49,.93,1.88,.11,.235,.06);fence(gold,.49,.92,1.93,.066,.083,.04)
+ // The temporary construction gate still opens onto the same doorstep.
+ const gateLeaf=new THREE.Group()
+ gateLeaf.position.set(-.675,0,1.75);gateLeaf.userData.hinge=1;boards.add(gateLeaf)
+ clubDoor.leaves.push(gateLeaf)
+ const gatePart=(color,x,y,z,w,h,d)=>boardPart(gateLeaf,color,x+.675,y,z-1.75,w,h,d)
+ gatePart(ink,0,.82,1.75,1.35,2.18,.1)
+ gatePart('#286148',0,.83,1.81,1.25,2.11,.05)
+ for(const y of [.18,1.7])gatePart('#609074',0,y,1.852,1.24,.098,.046)
+ for(const y of [.24,1.65])gatePart(ink,-.53,y,1.89,.3,.072,.04)
+ gatePart(ink,.49,.93,1.88,.11,.235,.06);gatePart(gold,.49,.92,1.93,.066,.083,.04)
  solids.push({x:sx,z:sz,hx:1.62,hz:2.34})
  // One level stone step. Sink the riser below the low corner of the slope.
  const step=new THREE.Group(),stepTop=.035,stepWidth=1.68,stepFront=2.16
@@ -229,7 +236,7 @@ globalThis.BLOCK_STORY=(()=>{
  function construction(on){
   if(on===boards.visible)return
   boards.visible=on
-  step.visible=!on
+  clubLeaf.visible=!on
   if(on){
    if(!boards.getObjectByName('Pigeon nest · timber guard'))protectNest()
    movers.push(barrier,treeBarrier)
@@ -573,7 +580,7 @@ globalThis.BLOCK_STORY=(()=>{
   const current=globalThis.SUBWAY_ENTRANCE
   const entrance=current&&[current.x,current.z]
   if(onboard()){
-   if(beat===1)aim(throne,'Talk to the Rat King')
+   if(beat===1&&WEATHER.dirty())aim(throne,'Talk to the Rat King')
    else aim(local(0,1.75),'Step back onto the platform')
    return
   }
@@ -1086,6 +1093,7 @@ globalThis.BLOCK_STORY=(()=>{
    showBin(c,(seeking||stage==='search')&&!INTERIOR.on&&collecting()&&!((beat-4)&c.bit))
    if(c.m.visible)dive.wisp(c.m,clock+c.index)
   }
+  if(exploreTrain()&&forwardStride>0&&Math.cos(P.yaw)>.5&&near(boarding,.78))board()
   const holding=receiving()
   if(holding||wasReceiving)brake()
   wasReceiving=holding
@@ -1109,7 +1117,7 @@ globalThis.BLOCK_STORY=(()=>{
   }
  })
  MH.onTap(ray=>{
-  if(!trainCalled()||!INTERIOR.room.boardable||!near(boarding,3.5)||INTERIOR.busy||!P.grounded)return false
+  if(!platform()||!INTERIOR.room.boardable||!near(boarding,3.5)||INTERIOR.busy||!P.grounded)return false
   if(!ray.intersectObject(INTERIOR.room.royalDoor).length)return false
   board();return true
  })
@@ -1209,5 +1217,5 @@ globalThis.BLOCK_STORY=(()=>{
   if(!preview&&!busy())venue.tasks(panel,add)
   return !!preview||busy()
  }
- return {briefingCamera,stepAt,playChapter:(n,step)=>n===2?venue.test(false,step):test(!!step&&step!=='shoes',step==='cheese',step==='royal',step),dumpsters:sites,buildDumpster:dive.build,tasks,callout,reset,showTools,get hasCrowbar(){return ownsBar()},disembark,get trainCalled(){return trainCalled()},accept,march,lead,inspect,camera,thanks,trafficGap,react,get marching(){return stage==='march'||stage==='gather'},get onCall(){return connected},get locked(){return connected||receiving()||venue.locked||slide.open||stage==='search'||stage==='plan'||stage==='subwayTalk'},get testing(){return venue.testing||!!preview}}
+ return {briefingCamera,stepAt,playChapter:(n,step)=>n===2?venue.test(false,step):test(!!step&&step!=='shoes',step==='cheese',step==='royal',step),dumpsters:sites,buildDumpster:dive.build,tasks,callout,reset,showTools,get hasCrowbar(){return ownsBar()},disembark,get trainCalled(){return trainCalled()},get exploreTrain(){return exploreTrain()},accept,march,lead,inspect,camera,thanks,trafficGap,react,get marching(){return stage==='march'||stage==='gather'},get onCall(){return connected},get locked(){return connected||receiving()||venue.locked||slide.open||stage==='search'||stage==='plan'||stage==='subwayTalk'},get testing(){return venue.testing||!!preview}}
 })()

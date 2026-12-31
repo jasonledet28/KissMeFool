@@ -1929,12 +1929,15 @@ window.roomArt={
     departure+=dt
     if(departure>=4){R.resetService();R.trainT=13}
    }
-   royal.visible=arrival>0
+   // Visitors can board the parked train without starting the chapter's
+   // music, welcome dialogue, crew or camera sequence.
+   const parked=!arrival&&globalThis.BLOCK_STORY?.exploreTrain
+   royal.visible=!!parked||arrival>0
    badge.visible=!royal.visible
-   const t=Math.min(1,arrival/3.10),slide=Math.max(0,(Math.min(3.86,arrival)-3.10-departure)/.76)
+   const t=parked?1:Math.min(1,arrival/3.10),slide=parked?1:Math.max(0,(Math.min(3.86,arrival)-3.10-departure)/.76)
    halves.forEach((door,i)=>door.position.x=(i?1:-1)*(.355+.71*slide*slide*(3-2*slide)))
    reception(called?arrival:0,dt)
-   R.boardable=called&&arrival>=8.53
+   R.boardable=!!parked||called&&arrival>=8.53
    const leaving=Math.max(0,departure-.76)/3.25
    R.train.position.x=royal.visible?2.5-23*(1-t)**2+19*leaving**2:position(R.trainT)
    R.returnTrain.position.x=-position((R.trainT+8)%22)

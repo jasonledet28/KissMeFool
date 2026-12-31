@@ -107,6 +107,7 @@ function buildCanalCondo(group,o,texture){
    shapes.set(key,geo)
   }
   const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map,color:[0xffffff,0xe1ddd5,0xeeeae4,0xf6f3eb][a]}))
+  if(lobby)m.userData.entryPrint=true
   m.name=upper?'Penthouse glazing':'Canal bays'
   m.position.y=upper?430*k:0;m.rotation.y=a*Math.PI/2;group.add(m)
  }
@@ -418,6 +419,7 @@ function addStreetArt(data,texture){
   const plane=(w,h,m)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:m,alphaTest:.42,side:THREE.DoubleSide}))
   if(o.artId==='canalCondo'){
    buildCanalCondo(group,o,texture)
+   globalThis.registerStreetVisit?.('canalCondo',group,o,{placed:true,w:o.turn%2?o.d:o.w,d:o.turn%2?o.w:o.d,h:430})
    solids.push({x,z,hx:o.w/2,hz:o.d/2})
   }else if(a.wall){
    const w=o.turn%2?o.d:o.w,d=o.turn%2?o.w:o.d,h=a.h*w/242
@@ -440,8 +442,10 @@ function addStreetArt(data,texture){
     const face=plane(w*256/242,h,map(o,rear?'rear':false))
     face.position.set(0,h/2,rear?-d/2:d/2)
     face.rotation.y=rear?Math.PI:0
+    if(!rear)face.userData.entryPrint=true
     group.add(face)
    }
+   if(o.artId!=='soda209')globalThis.registerStreetVisit?.(o.artId,group,o,{placed:true,w,d,h:a.h,home:kit.home,right:kit.entry==='right'})
    if(kit.tank&&!detail){
     const tank=streetModel3(THREE,'roof',{tone:o.tone})
     tank.scale.set(w/242,.9*w/242,w/242)
@@ -778,7 +782,7 @@ function sodaStations(texture){
    })
    if(lemonade)return 'lemonade'
    if(near&&v<.25+.9/k&&offset<24*unit){
-    entry.walkIn=open&&forwardStride>0&&Math.cos(P.yaw-a)>.65&&v*k<=SHOE_CLEARANCE+.17*k
+    entry.walkIn=open&&forwardStride>0&&Math.cos(P.yaw-a)>.65&&v*k<=SHOE_CLEARANCE+.17*k+(globalThis.doorReach?.()||0)
     P2.sodaEntrance=entry
     return 'soda209'
    }

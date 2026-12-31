@@ -375,6 +375,11 @@ function addDistrict(data,texture){
  // Keep the cached instance matrices, collision boxes and walkable steps together.
  function registerBuilding(lot,r){
   const {o,step,bounds}=r
+  const root=r.items[0].m
+  const positionDoor=globalThis.registerStreetVisit?.(r.modelId||o.kind||'meetingHome',root,lot,{
+   w:lot.fw,d:lot.dep,h:streetKit.defs[r.modelId]?.h,home:!!step,right:step&&(step.x-lot.x)*lot.nz-(step.z-lot.z)*lot.nx>0,
+   ...r.entrance
+  })
   // A story location keeps its original lot object through editor moves.
   // Keep references to the moving meshes out of serialized map records.
   if(r.landmark||r.modelId==='sole'||r.modelId==='gallery'||streetKit.shopDoors[r.modelId]){
@@ -494,6 +499,7 @@ function addDistrict(data,texture){
     item.cullSphere=box.getBoundingSphere(item.cullSphere||new T.Sphere())
     bounds.union(box)
    }
+   positionDoor?.()
   }
   r.move(o)
   editableObjects.set(o.id,r)
@@ -605,7 +611,7 @@ function addDistrict(data,texture){
   for(const s of [-1,1])for(const t of [-1,1])roof.box(s*w/2,4.35,t*d/2,.17,8.7,.17,c.umber,.015)
   roof.finish()
   const {face,pen}=dress(u,d/2+.5,0,10)
-  panel(face,0,5,.014,6,10,tex(art.entry))
+  panel(face,0,5,.014,6,10,tex(art.entry)).userData.entryPrint=true
   for(const s of [-1,1]){
    pen.box(s*141,250,1,17,490,9,c.umber,.85)
    pen.box(s*141,476,3,20,48,14,c.stone,1)
@@ -700,7 +706,7 @@ function addDistrict(data,texture){
   roof.finish()
   block(b,0,h/2,d/2-.6,6,h,2.2,color)
   const {face,pen}=dress(0,d/2+.53,0,6,tall,240,560)
-  panel(face,0,tall/2,0,6,tall,tex(meetingEntry(tone)))
+  panel(face,0,tall/2,0,6,tall,tex(meetingEntry(tone))).userData.entryPrint=true
   pen.box(120,116,4,244,8,12,paper,1)
   pen.box(120,317,5,206,6,15,paper,.95)
   pen.box(120,360,4,204,5,12,stone,.84)
@@ -728,7 +734,7 @@ function addDistrict(data,texture){
   b.scale.setScalar(CH_SCALE)
   put(b,x,H(x,z)+SWALK_LIFT,z,0,170,0,w*CH_SCALE,d*CH_SCALE)
   const lot={x,z,w:o.w,d:o.d,fw:o.w,dep:o.d,h:tall*CH_SCALE,nx:0,nz:1}
-  buildings.set(lot,{o,parcel:true,landmark:true,lift:SWALK_LIFT,label:b.name,items:[items.at(-1)],walls:[solid],bounds:new T.Box3()})
+  buildings.set(lot,{o,modelId:'meetingHome',entrance:{d,w},parcel:true,landmark:true,lift:SWALK_LIFT,label:b.name,items:[items.at(-1)],walls:[solid],bounds:new T.Box3()})
  }
  function landmark(kind,lift=SWALK_LIFT){
   const o=landmarkPoses.get(kind),walls=landmarkWalls[kind],item=items.at(-1)
@@ -739,7 +745,7 @@ function addDistrict(data,texture){
    for(const s of walls){const i=solids.indexOf(s);if(i>=0)solids.splice(i,1)}
    return
   }
-  buildings.set(lot,{o,parcel:true,landmark:true,lift,label:o.name,items:[item],walls,bounds:new T.Box3()})
+  buildings.set(lot,{o,modelId:kind,entrance:kind==='school'?{offset:SCH_CX-ENV_SCH_DOOR_X,d:SCH_W}:null,parcel:true,landmark:true,lift,label:o.name,items:[item],walls,bounds:new T.Box3()})
  }
  meetingHome()
  school()

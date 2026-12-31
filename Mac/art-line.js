@@ -6,7 +6,7 @@ globalThis.ART_LINE=(()=>{
  const here=key=>I.on&&I.roomKey===key
  const local=()=>[P.x-I.O.x,P.z-I.O.z]
  const hasPass=()=>globalThis.beachStudio?.museumTicket?.()
- const available=()=>here('subway')&&hasPass()&&!BLOCK_STORY.trainCalled&&!MISSIONS.active&&!P2.running
+ const available=()=>here('subway')
  const ticketArt='<svg viewBox="0 0 100 86" aria-hidden="true" stroke="#302722" stroke-width="4" stroke-linejoin="round"><g transform="rotate(-12 50 43)"><path fill="#ffca47" d="M6 18h88v18a7 7 0 0 0 0 14v18H6V50a7 7 0 0 0 0-14Z"/><path d="M72 19v48" stroke-dasharray="5 4"/><circle cx="38" cy="43" r="19" fill="#e66b4c"/><path d="M33 54V33h14M33 43h10" fill="none" stroke="#fff4da" stroke-width="6"/></g></svg>'
  function ticketItem(){
   if(!hasPass())return
@@ -41,13 +41,13 @@ globalThis.ART_LINE=(()=>{
  function visit(key){move(key,...ROOM_DEFS[key].spawn,key===plaza?.32:.23)}
  function returnTrip(){
   if(here(hall)){move(plaza,0,-4.65,pi,.24);return true}
-  if(here(plaza)){move('subway',3.45,-1.25,-pi/2,.19);return true}
+  if(here(plaza)){move('subway',-3.45,-1.25,-pi/2,.19);return true}
   return false
  }
  function cue(){
   if(I.busy||!P.grounded)return
   const [x,z]=local()
-  if(available()&&I.room.trainT>=4&&I.room.trainT<=9&&Math.hypot(x-3.45,z+3)<2.65)
+  if(available()&&(BLOCK_STORY.exploreTrain||BLOCK_STORY.trainCalled&&I.room.boardable||I.room.trainT>=4&&I.room.trainT<=9)&&Math.hypot(x+3.45,z+3)<2.65)
    return {key:'museumTrain',obj:I.room.museumSign,off:-.82,onSelect(){if(cue()?.key==='museumTrain')visit(plaza)}}
  }
  const label=(g,text,x,y,size,color,width)=>{
@@ -67,7 +67,7 @@ globalThis.ART_LINE=(()=>{
      const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}))
      m.position.set(...pos);r.group.add(m);return m
     }}
-    r.museumSign=sign(api,'F   Museum Square',3.25,.55,[3.45,2.72,-3.3],0,ink)
+    r.museumSign=sign(api,'F   Museum Square',3.25,.55,[-3.45,2.72,-3.3],0,ink)
     MH.toast('Museum Square · Board the F when it stops.')
    }
    if(r.museumSign)r.museumSign.visible=available()

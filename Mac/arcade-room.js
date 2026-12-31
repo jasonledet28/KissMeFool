@@ -57,7 +57,7 @@
   function landing(){
    if(!locate()||Math.hypot(P.x-entry.x,P.z-entry.z)>3.2*entry.k)return false
    entry.y=surfaceY(entry.x,entry.z)
-   return doorState(entry).on&&INTRO.stage==='done'&&P2.canVisitShop()
+   return doorState(entry).on&&P2.canVisitShop()
   }
   function visit(){
    const {x,z,nx,nz,yaw}=entry,back=CAM_BACK+.4
@@ -69,7 +69,7 @@
    const on=landing()
    if(INTERIOR.cool===entry&&!INTERIOR.busy&&(!on||!inp.F&&!inp.B))INTERIOR.cool=null
    if(streetDoor(lobby,on&&INTERIOR.cool!==entry,dt)&&forwardStride>0&&Math.cos(P.yaw-entry.yaw)>.6&&
-      (P.x-entry.x)*entry.nx+(P.z-entry.z)*entry.nz<=SHOE_CLEARANCE+.22)visit()
+      (P.x-entry.x)*entry.nx+(P.z-entry.z)*entry.nz<=SHOE_CLEARANCE+.22+(globalThis.doorReach?.()||0))visit()
   })
   MH.onTap(ray=>{
    if(!landing()||INTERIOR.cool===entry)return false

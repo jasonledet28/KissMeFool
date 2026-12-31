@@ -14,7 +14,7 @@ const galleries=lots.concat(EDGE_LOTS).filter(l=>l.fc?.shop==='gallery').map(l=>
  return door
 })
 function galleryCue(){
- if(!galleryUnlocked()||!P.grounded||asking||!free())return
+ if(!P.grounded||asking||!(globalThis.canExploreDoor?.()??free()))return
  return galleries.find(d=>!d.lot.editHidden&&MH.near(d.x,d.z,2.6)&&(P.x-d.x)*d.nx+(P.z-d.z)*d.nz>0)
 }
 function visitShow(d){
@@ -32,7 +32,7 @@ MH.onStep(dt=>{
   if(INTERIOR.cool===lot&&!INTERIOR.busy&&(!inp.F&&!inp.B||depth>3))INTERIOR.cool=null
   const ready=cue===d&&INTERIOR.cool!==lot&&depth<1.6&&side<d.half+.16
   if(streetDoor(lot,ready,dt)&&forwardStride>0&&Math.cos(P.yaw-d.yaw)>.6&&
-     depth<=SHOE_CLEARANCE+.22&&side<d.half)visitShow(d)
+     depth<=SHOE_CLEARANCE+.22+(globalThis.doorReach?.()||0)&&side<d.half)visitShow(d)
  }
 })
 function toGallery(){

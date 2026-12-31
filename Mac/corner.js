@@ -412,6 +412,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const artwork=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex(src),alphaTest:.4,side:T.DoubleSide}))
+ artwork.userData.entryPrint=true
  wall.add(artwork)
  if(distant){
   // Filter fine lettering across the whole approach. Both models use

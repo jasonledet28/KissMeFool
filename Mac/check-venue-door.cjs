@@ -68,13 +68,12 @@ for(const [key,center,z] of [['arcade',-2.2,3.63],['cinema',0,4-8*10/242],['aren
   site.editHidden=true;tick(24,1);assert(!INTERIOR.busy&&!door.rotation.y)
   assert.equal(world.venueApproach(key),null)
   site.editHidden=false
-  world.MISSIONS.active=true;tick(24,1);world.MISSIONS.active=false
+  world.MISSIONS.active=true;tick(24);assert(door.rotation.y>0);world.MISSIONS.active=false
   P.grounded=false;tick(24,1);P.grounded=true
   world.INTRO.stage='gum'
-  if(key!=='arena')tick(24,1)
+  tick(24);assert(door.rotation.y>0&&!INTERIOR.busy)
   world.INTRO.stage='done'
-  assert(!INTERIOR.busy&&!door.rotation.y)
-  if(key==='arena'){tick(24,1);assert(!INTERIOR.busy);world.P2.coinsOn=true}
+  start(4);tick(28);assert(!INTERIOR.busy&&!door.rotation.y)
   start(1.1);tick(10);assert(door.rotation.y>0&&door.rotation.y<.47)
   tick(20,1);assert(!INTERIOR.busy&&door.rotation.y===.47)
   start(3.8);tick(28);assert.equal(door.rotation.y,0)

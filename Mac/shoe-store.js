@@ -352,23 +352,17 @@ const STORY=(()=>{
     const {fx,fz,nx,nz}=S.shop;
     return {x:fx+nx*distance+nz*side,z:fz+nz*distance-nx*side,yaw:Math.atan2(-nx,-nz)}
   }
-  let dirtyNotice=false;
   function tryDoor(dt){
     const {lot,fx,fz,nx,nz,half}=S.shop,dx=P.x-fx,dz=P.z-fz;
     const depth=dx*nx+dz*nz,across=dx*nz-dz*nx;
     if(!INTERIOR.busy||INTERIOR.on)lot.entering=false;
     if(INTERIOR.cool===lot&&!INTERIOR.busy&&(!inp.F&&!inp.B||depth>3))INTERIOR.cool=null;
     const near=depth>=0&&depth<1.6&&Math.abs(across)<half+.14&&!lot.editHidden&&
-      !INTERIOR.on&&INTERIOR.cool!==lot&&P.grounded&&discovered()&&available()&&P2.canBrowseStreet();
-    const dirty=near&&globalThis.WEATHER?.dirty();
-    const open=streetDoor(lot,near&&!dirty,dt);
-    if(!near||Math.abs(across)>half){dirtyNotice=false;return}
+      !INTERIOR.on&&INTERIOR.cool!==lot&&P.grounded&&available();
+    const open=streetDoor(lot,near,dt);
+    if(!near||Math.abs(across)>half)return;
     if(forwardStride<=0||(Math.sin(P.yaw)*nx+Math.cos(P.yaw)*nz)<=.6)return;
-    if(dirty&&depth<.9){
-      if(!dirtyNotice)MH.toast('Muddy soles! Jump in a puddle to wash up first.');
-      dirtyNotice=true;return
-    }
-    if(open&&depth<=SHOE_CLEARANCE+.22){
+    if(open&&depth<=SHOE_CLEARANCE+.22+(globalThis.doorReach?.()||0)){
       enterRoom('sole',{...outside(),door:lot});
       lot.entering=INTERIOR.busy;
     }
@@ -418,7 +412,7 @@ const STORY=(()=>{
       mapBox.classList.remove('soleReceiving')
     }
     dismiss();prompt.hidden=true;
-    S.ch=1;progress('locked');dirtyNotice=false;
+    S.ch=1;progress('locked');
     if(INTERIOR.rooms.treehouse?.tag)INTERIOR.rooms.treehouse.tag.visible=false;
     WARDROBE.ownedSocks.length=0;MH.save('socksOwned',WARDROBE.ownedSocks);
     WARDROBE.equipSocks('none');laces.reset()

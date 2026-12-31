@@ -29,7 +29,7 @@
    enterRoom('arena',{x:dr.x+dr.nx*back,z:dr.z+dr.nz*back,yaw:dr.yaw+Math.PI,door:dr})
    lobby.entering=INTERIOR.busy
   }
-  const canEnter=()=>!INTERIOR.on&&!INTERIOR.busy&&ready()&&P.grounded&&!globalThis.SKATE_LESSONS?.active()
+  const canEnter=()=>P2.canVisitShop()
   MH.onTap(ray=>{
    if(!canEnter()||INTERIOR.cool===entry||!doorway()||!doorState(entry).on||!ray.intersectObject(entry.mesh).length)return false
    visit();return true
@@ -51,7 +51,7 @@
    }
    if(jo.rig.body.parent!==scene)scene.add(jo.rig.body)
    if(open&&forwardStride>0&&Math.cos(P.yaw-entry.yaw)>.6&&
-      (P.x-entry.x)*entry.nx+(P.z-entry.z)*entry.nz<=SHOE_CLEARANCE+.22)visit()
+      (P.x-entry.x)*entry.nx+(P.z-entry.z)*entry.nz<=SHOE_CLEARANCE+.22+(globalThis.doorReach?.()||0))visit()
   }
   function mapHome(a){
    if(a!==jo||current!==4)return a.home

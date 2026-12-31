@@ -284,6 +284,10 @@ const venue=(()=>{
   }
  }
  const exitPt=local(0,3.82)
+ function enterClub(){
+  brake();enterRoom('venue',{x:dest[0],z:dest[1],yaw:Math.PI/2,pitch:.25,door:clubDoor})
+  clubDoor.entering=INTERIOR.busy
+ }
  function goals(){
   const s=data.step
   const spot=(pt,obj,off,text,go)=>({pt,obj,off,text,go})
@@ -328,10 +332,7 @@ const venue=(()=>{
    })]
   })
   if(s===6)return only(dest,star.body,1.55,'Pick a poster with R.A.T.',designPoster)
-  return only(dest,signboard,1.48,s===4?'Enter and clean up the club':s===7?'Opening night! Go inside':'Visit The Underground',()=>{
-   brake();enterRoom('venue',{x:dest[0],z:dest[1],yaw:Math.PI/2,pitch:.25,door:clubDoor})
-   clubDoor.entering=INTERIOR.busy
-  })
+  return only(dest,signboard,1.48,s===4?'Enter and clean up the club':s===7?'Opening night! Go inside':'Visit The Underground',enterClub)
  }
  const nearest=()=>goals().sort((a,b)=>dist(a.pt)-dist(b.pt))[0]
  function wrongSide(goal){
@@ -353,17 +354,22 @@ const venue=(()=>{
    if(active()||data.step===8){goal.go();refresh()}
   }}
  }
- // Enter on the same story steps as the sign. Leave all dialogue, mission
- // checks and progress updates with the existing callout.
+ // Crossing the threshold visits the room. Only the chapter sign can
+ // advance a mission, even if R.A.T. or a worker is standing by the door.
  function walkIntoClub(dt){
   if(!INTERIOR.busy||INTERIOR.on)clubDoor.entering=false
   if(INTERIOR.cool===clubDoor&&!INTERIOR.busy&&(!inp.F&&!inp.B||!near(dest,3)))INTERIOR.cool=null
   const across=Math.abs(P.z-sz)
-  const cue=signboard.visible&&outdoors()&&INTERIOR.cool!==clubDoor&&P.x>sx+1.5&&
-    P.x<sx+3.24&&across<.76&&step.visible&&!mapBox.classList.contains('big')&&
-    tasksPanel.style.display!=='block'&&!document.querySelector('dialog[open]')&&callout()
-  const open=streetDoor(clubDoor,cue?.obj===signboard,dt)
-  if(open&&forwardStride>0&&Math.sin(P.yaw)>.65&&across<.53&&stepAt(P.x,P.z)!=null)cue.onSelect()
+  const ready=INTERIOR.cool!==clubDoor&&P.x>sx+1.5&&P.x<sx+3.24&&across<.76&&
+    !playing&&!speaking&&!editor&&!mapBox.classList.contains('big')&&
+    tasksPanel.style.display!=='block'&&!document.querySelector('dialog[open]')&&
+    globalThis.canExploreDoor?.()
+  const open=streetDoor(clubDoor,ready,dt)
+  if(open&&forwardStride>0&&Math.sin(P.yaw)>.65&&across<.53&&stepAt(P.x,P.z)!=null){
+   const cue=signboard.visible&&callout()
+   if(cue?.obj===signboard)cue.onSelect()
+   else enterClub()
+  }
  }
  const previous=P2.drawMap
  P2.drawMap=()=>{

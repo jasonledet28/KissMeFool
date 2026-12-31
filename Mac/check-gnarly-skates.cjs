@@ -65,7 +65,7 @@ assert(!world.rideShopCue()&&!I.busy&&leaf.rotation.y===.47,'Pause at door witho
 stand(2.5);tick(28);assert.equal(leaf.rotation.y,0)
 stand(-.4);tick(25);assert(!I.busy&&!leaf.rotation.y,'Wrong side')
 stand(.35,1.3);tick(25);assert(!leaf.rotation.y,'Window')
-stand(.4);world.MISSIONS.active={};tick(24);assert(!leaf.rotation.y)
+stand(.4);world.MISSIONS.active={};tick(24);assert(leaf.rotation.y>0)
 world.MISSIONS.active=null;shop.setPresent(false);tick(24);assert(!leaf.rotation.y)
 shop.setPresent(true);stand(.36);P.yaw+=Math.PI/2;inp.F=true;tick(30)
 assert(!I.busy,'Passing the shop')
