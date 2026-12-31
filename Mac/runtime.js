@@ -1029,7 +1029,7 @@ window.runLab=async data=>{
   const shop=data.mode==='soda209'&&Array.from(editableObjects.values()).find(r=>
    (r.modelId||r.o.artId)==='soda209'&&!r.hidden&&!r.o.deleted)
   const venue=data.mode==='cinema'||data.mode==='arcade'
-  const approach=venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
+  const approach=data.mode==='bodega'?bodegaApproach():venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
   const start=approach?{x:approach.x,z:approach.z}:preview==='grass'?{x:TREEHOUSE.pit[0]+5,z:TREEHOUSE.pit[1]}:preview&&preview!=='water'?{...START}:data.mode==='water'?{x:PIER.x,z:PIER.z0+5}:data.start
   const subject=readers[data.readerPreview]
   if(subject){
@@ -1060,7 +1060,11 @@ window.runLab=async data=>{
   if(data.activity)INTRO.pauseForTest()
   else INTRO.skip()
   P.y=surfaceY(P.x,P.z)+BALL_R
-  if(approach)P.yaw=approach.yaw
+  if(approach){
+   P.yaw=approach.yaw
+   if(data.mode==='bodega')lookPitch=approach.pitch
+  }
+  else if(data.mode==='bodega')MH.toast('No clear Bodega approach. Starting at your scene pin.')
   else if(venue)MH.toast('This entrance is missing from the scene.')
   else if(data.mode==='soda209')MH.toast('209 Soda Station is missing from this scene.')
   if(data.mode==='water')P.yaw=Math.PI

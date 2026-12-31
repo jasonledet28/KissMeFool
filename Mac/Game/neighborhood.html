@@ -13122,7 +13122,10 @@ const P2=(()=>{
     }
     if(globalThis.LEND?.active()||globalThis.BLOOM?.active()||globalThis.BLOOM?.testing||ST.running)return;
     if(!ST.coinsOn||INTERIOR.on||WARDROBE.ride)return;
-    for(const k of ['bodega','electronics']){const S=SHOPS[k];if(!S)continue;const d=Math.hypot(P.x-S.x,P.z-S.z);
+    for(const k of ['bodega','electronics']){const S=SHOPS[k];if(!S)continue;
+      // B88 has a centered door. Follow the edited parcel, including rotation.
+      const l=S.lot,market=l.editId==='B88',reach=market?l.dep/2+1:0;
+      const d=market?(l.editHidden?Infinity:Math.hypot(P.x-l.x-l.nx*reach,P.z-l.z-l.nz*reach)):Math.hypot(P.x-S.x,P.z-S.z);
       if(d<1.8&&!near[k]&&!shopOpen&&!D.on&&!T.on&&globalThis.WEATHER&&WEATHER.dirty()){near[k]=true;MH.toast('The shopkeeper points at your shoe. "Not in here with that!"')}
       else if(d<1.8&&!near[k]&&!shopOpen&&!D.on&&!T.on){near[k]=true;shopOpen=k;shopRender();shopEl.style.display='block'}
       if(d>3.5){near[k]=false;if(shopOpen===k){shopEl.style.display='none';shopOpen=null}}}

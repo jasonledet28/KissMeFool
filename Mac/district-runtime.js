@@ -199,14 +199,17 @@ function addDistrict(data,texture){
   const {x,z,nx,nz,w,d}=l,fw=nz?w:d,depth=nz?d:w,angle=Math.atan2(nx,nz)
   const fx=x+nx*depth/2,fz=z+nz*depth/2,y=H(fx,fz)+SWALK_LIFT+.015
   const b=group()
-  for(const far of [false,true])b.add(instance(id+far,()=>house(id,kit,far)))
+  const cornerMarket=l.editId==='B88'&&id==='bodega'
+  if(cornerMarket)bodegaLot(T,b,fw,depth)
+  else for(const far of [false,true])b.add(instance(id+far,()=>house(id,kit,far)))
   if(kit.home)dressWindows(b.children[0],id,kit,l)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
    // Between the recessed pane and its sill. Ride with the actual parcel and its LOD.
    panel(b.children[0],75*k,59*k,D/2-4*k,72*k,50.4*k,globalThis.DESIGNER_LACES.windowTexture())
   }
   l.muralSide={nz,color:c[kit.wall],height:(streetKit.defs[id].h-kit.roofY)*k}
-  b.scale.set(fw/W,1,depth/D)
+  if(cornerMarket)l.muralSide={nz,color:'#904931',height:5.92}
+  else b.scale.set(fw/W,1,depth/D)
   put(b,x,y,z,angle,158,0,w,d)
   items.at(-1).house=true
   const base=layoutByKey.get(l.source)||waterfront.get(l.source)
@@ -214,6 +217,9 @@ function addDistrict(data,texture){
    const o={...base,id:l.editId,index:mapBase.lots.indexOf(base),source:l.source,layer:'Buildings',editScale:1,editAngle:0,x,z,...data.world?.[l.editId]}
    buildings.set(l,{o,parcel:true,modelId:id,label:streetKit.defs[id].name,items:[],walls:[],bounds:new T.Box3()})
    attach(l,items.at(-1),parcelSolids.get(mapKey(x,z)))
+   if(cornerMarket)for(const s of bodegaSolids(l)){
+    solids.push(s);attach(l,null,s)
+   }
   }
   if(l===towerLot){
    const tower=streetModel3(T,'glassTower',{tone})

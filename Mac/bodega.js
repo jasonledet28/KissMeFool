@@ -1,0 +1,287 @@
+// Montgomery Place at 7th Avenue. Local +Z faces the sidewalk.
+// Keep the ink on the surfaces it describes, independent of camera distance.
+function bodegaFront(T,w,d){
+ const g=new T.Group()
+ const ink='#381f19',wall='#cd714e',cream='#ffe4b2',glass='#345861',shade='#904931',sun='#f5bd51'
+ function mesh(geo,x,y,z,color){
+  const m=new T.Mesh(geo,new T.MeshBasicMaterial(typeof color==='string'?{color}:{map:color,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
+  m.position.set(x,y,z);g.add(m)
+  return m
+ }
+ // Pen strokes follow a slightly bowed path. Pressure tapers independently
+ // of the solid geometry, with blunt starts and fine ends.
+ let seed=0
+ function pen(x,y,X,Y,z,r,color=ink){
+  const a=++seed,L=Math.hypot(X-x,Y-y),nx=(y-Y)/L,ny=(X-x)/L
+  const p=[],ix=[],steps=Math.max(3,Math.ceil(L*8))
+  for(let i=0;i<=steps;i++){
+   const f=i/steps,u=x+(X-x)*f,v=y+(Y-y)*f
+   const offset=r*.27*Math.sin(f*Math.PI)*(Math.sin(a+f*5)+.36*Math.sin(17*f+a))
+   const width=r*(1+.21*Math.sin(f*7+a)-.41*f*f)
+   for(const q of [offset-width/2,offset+width/2])p.push(u+nx*q,v+ny*q,z)
+   const j=i*2
+   if(i)ix.push(j-2,j,j-1,j-1,j,j+1)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(ix)
+  return mesh(geo,0,0,0,color)
+ }
+ function box(x,y,z,a,b,c,col,t=.026){
+  const part=mesh(new T.BoxGeometry(a,b,c),x,y,z,col)
+  if(t&&col!==ink){
+   const l=x-a/2,r=x+a/2,lo=y-b/2,hi=y+b/2,face=z+c/2+.002
+   pen(l,lo,r,lo,face,t)
+   pen(l,lo,l,hi,face,t*.84)
+   pen(r,hi,r,lo,face,t*.7)
+   pen(l,hi,l+a*.68,hi,face,t*.55)
+   pen(l+a*.72,hi,r,hi,face,t*.46)
+  }
+  return part
+ }
+ function paint(x,y,z,a,b,fn){
+ const c=document.createElement('canvas');c.width=a>3?1024:256;c.height=Math.round(c.width*b/a);let ctx=c.getContext('2d');ctx.scale(c.width/a,c.width/a);ctx.lineCap='round';fn(ctx);let map=new T.CanvasTexture(c);map.anisotropy=4;return mesh(new T.PlaneGeometry(a,b),x,y,z,map)}
+ box(0,2.96,-d/2,w-.025,5.92,d,shade,0)
+ box(0,3.04,.019,w-.04,5.75,.04,wall,.048)
+ box(0,.08,.02,w,.16,.11,shade)
+ box(0,5.85,-d/2,w+.1,.22,d+.36,cream,.055)
+ box(0,5.64,.052,w,.2,.05,shade,0)
+ box(-1.28,6,-.65,.56,.71,.5,wall,.05);box(-1.28,6.34,-.65,.68,.16,.61,wall,.045)
+ paint(0,2.93,.064,w,5.7,c=>{
+ function line(x,y,u,v,k,col){c.strokeStyle=col;c.lineWidth=k;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+u)/2+.007*Math.sin(y*31),(y+v)/2+.009*Math.cos(x*14),u,v);c.stroke()}
+ for(let [x,y] of [[.05,2.05],[1.12,.51],[1.68,2.19],[3.29,.29],[.27,5.26],[1.25,5.35],[2.93,5.32],[w-.56,4.27]]){
+ line(x,y,x+.43,y+.008,.029,cream);line(x+.14,y+.11,x+.55,y+.113,.023,cream);line(x+.32,y-.018,x+.32,y+.1,.019,cream);line(x+.11,y-.09,x+.11,y+.02,.013,cream)}
+ c.strokeStyle='#973c2a';c.lineWidth=.034;c.beginPath();c.moveTo(.15,5.46);c.bezierCurveTo(.45,4.9,.64,5.48,.27,5.44);c.bezierCurveTo(.02,5.42,.96,5.04,.66,5.37);c.stroke()
+ for(let j=0;j<26;j++)line(.16+.035*Math.sin(j*9),5.24+j*.01,.94+.035*Math.cos(j*4),5.18+j*.01,.016,'#ee8b5d')
+ })
+ for(let x of [-.365,-.122,.122,.365].map(v=>v*w)){
+ box(x+.06,3.94,.057,.84,.16,.02,shade,0)
+ box(x,4.65,.064,.715,1.27,.045,ink,0)
+ box(x,4.62,.092,.625,1.12,.02,glass,0)
+ box(x,4.96,.114,.62,.44,.025,cream)
+ box(x,4.01,.145,.86,.115,.285,cream,.035)
+ pen(x-.36,4.02,x-.22,4.024,.29,.012,'#936245')
+ pen(x+.34,4.013,x+.375,4.012,.29,.013)
+ box(x,5.64,.116,.13,.23,.19,cream)
+ }
+ box(0,2.27,.056,w-.04,.96,.024,shade,0)
+ for(let side of [-1,1]){
+ const x=side*w*.303,a=w*.31
+ box(x,1.43,.079,a,1.55,.06,ink)
+ box(x,1.43,.117,a-.09,1.43,.025,glass,0)
+ box(x,1.53,.168,a,.045,.07,ink,0)
+ box(x,1.42,.17,.046,1.5,.07,ink,0)
+ box(x,.65,.16,a+.1,.12,.29,cream,.035)
+ if(side<0)for(let i=0;i<4;i++)for(let j=0;j<2;j++){
+ let X=x+(i-1.5)*.305,Y=.92+j*.84
+ box(X,Y,.185,.245,.39,.105,[sun,cream,'#ef9133'][(i+j)%3],.021)
+ box(X,Y,.26,.175,.11,.02,(i+j)%3===1?sun:cream,0)
+ box(X,Y+.215,.185,.17,.065,.09,ink,0)}
+ else{box(x,1.81,.21,.91,.45,.05,cream,.045);paint(x,1.81,.248,.88,.4,c=>{c.fillStyle=ink;c.font='900 0.31px Nunito';c.textAlign='center';c.fillText('ATM',.44,.31)})}
+ }
+ box(0,1.12,.08,1.1,2.24,.12,ink);box(0,1.11,.151,.92,2.12,.03,'#26545a')
+ for(let s of [-1,1])box(.52*s,1.11,.157,.088,2.22,.25,shade)
+ box(0,1.48,.184,.56,.78,.05,cream,.048);box(.32,.96,.222,.065,.25,.07,sun)
+ box(0,.062,.26,1.18,.12,.54,cream,.036)
+ pen(-.53,.084,-.17,.082,.534,.009,'#9e6646')
+ pen(-.11,.081,.23,.083,.534,.008,'#9e6646')
+ pen(.26,.082,.36,.08,.534,.007,'#9e6646')
+ for(let side of [-1,1]){
+ const face=new T.Shape();face.moveTo(0,0);face.lineTo(.92,0);face.absellipse(0,0,.92,.578,0,Math.PI/2,false);face.closePath()
+ const cap=mesh(new T.ShapeGeometry(face),side*(w/2+.043),2.73,0,'#d68732')
+ cap.rotation.y=-Math.PI/2;cap.material.side=T.DoubleSide
+}
+for(let i=0;i<7;i++){
+ let a=(i+.5)*Math.PI/14
+ box(0,2.73+.58*Math.cos(a),.91*Math.sin(a),w+.08,.074,.226,i<3?'#ffd35a':i<6?'#ffc038':'#e79929',0).rotation.x=a
+ }
+ box(0,2.515,.906,w+.09,.49,.106,sun,.045)
+ box(0,2.315,.49,w,.04,.78,'#ad5627',0)
+ for(let sign of [-1,1]){
+ let a=w*.498*sign
+ box(a,2.53,.445,.05,.48,.9,'#df8829')
+ box(a*.96,2.08,.41,.045,.05,1.05,ink,0).rotation.x=-.52
+ }
+ pen(-w/2,2.29,w/2,2.29,.966,.049)
+ pen(-1.98,2.52,-1.85,2.57,.966,.017,'#a46937')
+ pen(-1.94,2.48,-1.89,2.5,.966,.011)
+ pen(1.86,2.42,1.99,2.41,.966,.014)
+ box(0,2.27,.901,w+.08,.062,.085,ink,0)
+ for(let i=-2;i<=2;i++)for(let j=0;j<7;j++){
+ let a=(j+.5)*Math.PI/14
+ box(i*(w/4+.025),2.73+.643*Math.cos(a),.953*Math.sin(a),i%2===0?.033:.014,.025,.213,i===0?sun:i%2===0?ink:'#ae6626',0).rotation.x=a
+ }
+ paint(0,2.54,.965,3.4,.56,c=>{c.fillStyle=ink;c.font='1000 0.51px Nunito';c.textAlign='center';[...'BODEGA'].forEach((l,i)=>{c.save();c.translate(.39+i*.52,.46);c.rotate(.046*Math.sin(i*4));c.strokeStyle=ink;c.lineWidth=.026;c.strokeText(l,0,0);c.fillText(l,0,0);c.restore()})})
+ for(let j=0;j<18;j++){
+ let x=2.13*Math.sin(24*j),z=1.26+.35*Math.sin(j*7)
+ box(x,-.008,z,.016+j%3*.012,.002,.02,'#815941',0)
+ }
+ for(let i=0;i<4;i++){
+ const x=(i-1.5)*w*.244
+ box(x,4.724,.136,.635,.045,.037,ink,0)
+ if(i===1||i===3){
+ box(x,4.22,.14,.25,.21,.044,'#b66c44')
+ for(let k=-1;k<2;k++)box(x+k*.096,4.4,.144,.091,.185,.025,'#859652',.015).rotation.z=-.67*k
+ }else box(x-.15,4.36,.124,.085,.32,.009,'#608181',0).rotation.z=-.56
+ box(x+.08,3.882,.083,.84,.10,.02,shade,0)
+}
+ for(let i=0;i<6;i++){
+  const x=-2.11+i*.72
+  const m=pen(x,0,x+.57+.09*Math.sin(i*12),.007,0,.014,'#926948')
+  m.rotation.x=-Math.PI/2;m.position.set(0,-.009,1.62)
+ }
+
+ // Batch the colored faces and strokes once. Keep textured lettering
+ // separate and share the same building silhouette across both distances.
+ const xyz=[],rgb=[],point=new T.Vector3()
+ for(const m of [...g.children]){
+  if(m.material.map)continue
+  m.updateMatrix()
+  const {index,attributes:{position}}=m.geometry
+  const count=index?index.count:position.count
+  for(let j=0;j<count;j++){
+   point.fromBufferAttribute(position,index?index.getX(j):j).applyMatrix4(m.matrix)
+   xyz.push(point.x,point.y,point.z);rgb.push(...m.material.color.toArray())
+  }
+  if(m.material.side===T.DoubleSide)for(let j=xyz.length-3,n=j-3*count;j>n;j-=3){
+   xyz.push(xyz[j],xyz[j+1],xyz[j+2]);rgb.push(...m.material.color.toArray())
+  }
+  g.remove(m);m.geometry.dispose();m.material.dispose()
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ g.add(new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true})))
+ g.position.z=d/2
+ return g
+}
+// One near-detail street mesh and one contact-shadow mesh per shop.
+// Bake the local ink rims into reversed triangles. No extra world pass.
+function bodegaProps(T,group){
+ const ink=0x39211b,stroke=new T.Color(ink),positions=[],rgb=[],shade=[]
+ let ox,oz,co,si
+ function start(x,z,w,d,yaw=0){
+  ox=x;oz=z;co=Math.cos(yaw);si=Math.sin(yaw)
+  const point=a=>[x+.049+w*Math.cos(a),.008,z-.024+d*Math.sin(a)]
+  for(let i=0;i<20;i++)shade.push(x+.049,.008,z-.024,...point((i+1)*Math.PI/10),...point(i*Math.PI/10))
+ }
+ // Use the same displacement for coincident vertices so each contour closes.
+ function draw(geo,x,y,z,c,t=.012){
+  const p=geo.attributes.position,n=geo.attributes.normal,idx=geo.index
+  const col=new T.Color(c),size=new T.Vector3()
+  geo.computeBoundingBox();geo.boundingBox.getSize(size)
+  const fill=[],rim=[]
+  for(let i=0;i<p.count;i++){
+   const a=p.getX(i),b=p.getY(i),d=p.getZ(i)
+   const wiggle=Math.sin(12*(x+a)+7*(y+b)+9*(z+d))+Math.sin(17*(x-a)+21*(b-y)-14*d)*.52
+   const r=t*(1+.19*wiggle)
+   const X=x+a,Y=y+b+t*.13*wiggle,Z=z+d
+   fill.push(ox+co*X+si*Z,Y,oz+co*Z-si*X)
+   if(t){
+    const dx=2*r*a/size.x,dz=2*r*d/size.z
+    rim.push(ox+co*(X+dx)+si*(Z+dz),Math.max(.001,Y+2*r*b/size.y),oz+co*(Z+dz)-si*(X+dx))
+   }
+  }
+  const at=i=>idx?idx.getX(i):i
+  for(let i=0;i<(idx?idx.count:p.count);i+=3){
+   const j=at(i),light=-n.getX(j)*.76+n.getY(j)*.64+n.getZ(j)*.32
+   const v=c===ink?1:light<-.08?.59:light<.14?.8:1
+   for(let k=0;k<3;k++){
+    const q=3*at(i+k)
+    positions.push(fill[q],fill[q+1],fill[q+2]);rgb.push(col.r*v,col.g*v,col.b*v)
+   }
+   if(t)for(let k=2;k>=0;k--){
+    const q=3*at(i+k)
+    positions.push(rim[q],rim[q+1],rim[q+2]);rgb.push(stroke.r,stroke.g,stroke.b)
+   }
+  }
+ }
+ const cyl=(x,y,z,r,h,c,t,b=r,axis)=>{const g=new T.CylinderGeometry(r,b,h,16);if(axis==='x')g.rotateZ(-Math.PI/2);if(axis==='z')g.rotateX(Math.PI/2);return draw(g,x,y,z,c,t)}
+ const ball=(x,y,z,r,h,c,t)=>draw(new T.SphereGeometry(r,14,9).scale(1,h/r,1),x,y,z,c,t)
+ const box=(x,y,z,w,h,d,c,t)=>draw(new T.BoxGeometry(w,h,d),x,y,z,c,t)
+ const line=(p,r,c=ink)=>draw(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a=>new T.Vector3(...a))),p.length*3,r,5,false),0,0,0,c,0)
+ start(-3.35,.66,.435,.35)
+ cyl(0,.449,0,.327,.838,0x85989b,.021,.263)
+ cyl(0,.038,0,.271,.051,0x62767b,.011)
+ ball(0,.878,0,.354,.159,0x91a3a5,.016)
+ cyl(0,.854,0,.362,.055,0x65777b,.014)
+ for(let k=0;k<10;k++){
+  const a=k*.628+.02,ys=[.14+.03*Math.sin(k*7),.32,k%2?.71:.51]
+  line(ys.map(y=>[(.265+.077*y)*Math.sin(a),y,(.265+.077*y)*Math.cos(a)]),.009)
+ }
+ line([[-.232,.642],[-.13,.6],[-.04,.65],[-.014,.716],[-.079,.691],[-.086,.603],[-.026,.581],[.121,.69],[.197,.661]].map(([x,y])=>[x,y,Math.sqrt((.278+.077*y)**2-x*x)]),.015,0x344954)
+ start(-2.1,1.30,.352,.289)
+ const red=0xf04730
+ cyl(0,.335,0,.181,.574,red,.026)
+ cyl(0,.052,0,.243,.074,red,.022)
+ ball(0,.621,0,.201,.142,red,.021)
+ cyl(0,.61,0,.217,.073,red,.019)
+ line([[-.14,.552,.118],[-.06,.544,.173],[.051,.551,.179],[.131,.546,.13]],.009)
+ line([[-.088,.703,.116],[-.072,.716,.112],[-.043,.725,.108]],.008,0xffac61)
+ cyl(0,.787,0,.068,.074,red,.019)
+ for(const sign of [-1,1]){
+  cyl(sign*.194,.426,0,.092,.142,0xd33122,.017,.092,'x')
+  cyl(sign*.263,.426,0,.106,.049,red,.018,.106,'x')
+  cyl(sign*.302,.426,0,.045,.036,0xcb3222,.008,.045,'x')
+ }
+ cyl(0,.372,.178,.078,.048,red,.017,.078,'z')
+ cyl(0,.372,.207,.038,.022,0xb6261a,.007,.038,'z')
+ start(3,.62,.875,.52,-.106)
+ box(0,.274,0,1.29,.525,.766,0x8f4526,.009)
+ for(let j=0;j<3;j++){
+  const y=.109+j*.189
+  for(const s of [-1,1]){
+   box(0,y,.434*s,1.43,.169,.072,[0xf5a23e,0xffb24b,0xffbb54][j],.012)
+   box(.674*s,y,0,.071,.17,.784,0xd88635,.011)
+  }
+  for(const x of [-.61,.61])cyl(x,y,.478,.014,.011,ink,0,.014,'z')
+  const x=[-.49,.18,-.26][j]
+  line([[x,y+.018,.475],[x+.128,y+.021,.475],[x+.29,y+.014,.475]],.006,0xa25626)
+ }
+ for(let row=0;row<3;row++)for(let i=0;i<(row===2?3:4);i++){
+  const x=(i-(row===2?1:1.5))*.314,z=[.189,-.165,.012][row],y=(row===2?.787:.578)+.015*Math.sin(i*4+row)
+  ball(x,y,z,.162,.156,[0xffaa12,0xff9314,0xffbb1d][(row+i)%3],.018)
+ }
+ function add(name,coords,opts,colors){
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+  if(colors)geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  const mesh=new T.Mesh(geo,new T.MeshBasicMaterial(opts))
+  mesh.name=name;group.add(mesh)
+ }
+ add('Bodega street props',positions,{vertexColors:true},rgb)
+ add('Bodega contact shadows',shade,{color:0x56372d,transparent:true,opacity:.36,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+}
+
+// B88 keeps its existing parcel, mural and market interaction. All fixtures
+// move, turn and disappear along with the parcel via registerBuilding.
+function bodegaLot(T,parent,w,d){
+ const near=bodegaFront(T,w,d),far=near.clone()
+ const props=new T.Group(),s=w/8.25
+ props.scale.setScalar(s);props.position.set(0,-.012,.22)
+ bodegaProps(T,props)
+ near.add(props)
+ parent.add(near,far)
+}
+function bodegaSolids(l){
+ const s=l.fw/8.25
+ return [
+  [-3.35*s,.22+.66*s,{r:.37*s}],
+  [-2.1*s,.22+1.3*s,{r:.305*s}],
+  [3*s,.22+.62*s,{hx:(l.nz?.76:.54)*s,hz:(l.nz?.54:.76)*s}],
+  [0,.26,{hx:l.nz?.59:.27,hz:l.nz?.27:.59}]
+ ].map(([u,v,shape])=>({
+  x:l.x+l.nx*(l.dep/2+v)+l.nz*u,
+  z:l.z+l.nz*(l.dep/2+v)-l.nx*u,...shape
+ }))
+}
+function bodegaApproach(){
+ const l=lots.find(o=>o.editId==='B88'&&!o.editHidden)
+ if(!l)return null
+ const fx=l.x+l.nx*l.dep/2,fz=l.z+l.nz*l.dep/2
+ // Look along the block from Montgomery Place, avoiding news boxes and trees.
+ for(const [u,v] of [[-3.65,2],[-3.1,1.85],[-2.6,2],[3,2],[0,1.8],[0,4.5]]){
+  const x=fx+l.nx*v+l.nz*u,z=fz+l.nz*v-l.nx*u
+  if(!blocked(x,z,.4))return {x,z,yaw:Math.atan2(x-fx,z-fz),pitch:.115}
+ }
+ return null
+}
