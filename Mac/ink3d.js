@@ -389,12 +389,13 @@ function streetModel3(T,id,opt={}){
  if(streetKit.skateParts[id])return skateModel(T,id,opt)
  if(id==='lotCourt')return lotCourtModel(T,opt)
  opt={...streetLook(id,opt.tone),...opt}
- let anchor=null
+ let anchor=null,mountMatrix=null
  const group=new T.Group(),batches=new Map(),V=(...xyz)=>new T.Vector3(...xyz)
  const k=opt.weight??.75,bright=opt.bright,accent=opt.accent!==false
  const ink='#302d29',ivory='#fff4da',wood=bright?'#ef9854':'#d79b70',red=bright?'#da543d':'#b5634c',iron='#536058'
  const gold=accent?'#ffbf21':wood,leaf=bright?'#41996a':'#859e69',dark=bright?'#29785a':'#6c885c'
  const add=(geo,color,back=false,fill=color)=>{
+  if(mountMatrix)geo.applyMatrix4(mountMatrix)
   const key=color+back+(anchor?.name||"")
   if(!batches.has(key))batches.set(key,{color,back,p:[],anchor})
   const arr=batches.get(key).p,v=geo.attributes.position
@@ -409,7 +410,7 @@ function streetModel3(T,id,opt={}){
  }
  function shape(make,c,b=1){
   add(make(0),c)
-  if(b&&k&&(id!=='escape'||opt.studyOutlines))add(make(b*k),ink,true,c)
+  if(b&&k&&(opt.studyOutlines||id!=='escape'&&!(typeof fixtureFamily==='function'&&fixtureFamily(id))))add(make(b*k),ink,true,c)
  }
  function bar(a,b,r=.7,c=ink,end=r,edge=0,n=7){
   const start=V(...a),finish=V(...b),axis=finish.clone().sub(start),mid=start.clone().lerp(finish,.5)
@@ -619,7 +620,7 @@ function streetModel3(T,id,opt={}){
    stroke(points,width,c)
   }
   // Short signs use actual ink strokes, with the reverse left blank.
-  const glyph={K:["0006","400346"],L:["000646"],M:["0600234046"],X:["0046","4006"],Z:["00400646"],J:["0040453606"],Q:["100105163645413010","2346"],"1":["112026","0646"],"2":["001041420646"],"3":["00402343453606"],"8":["100102334546160104033342413010"],C:['401001051646'],P:['06003041423303'],G:['401001051636444323'],'6':['40100105163645443303'],A:['06103046','1333'],B:['060030414230','033344453606'],D:['06003041453606'],E:['40000646','0333'],F:['400006','0333'],H:['0006','4046','0343'],I:['0040','2026','0646'],N:['06004640'],O:['100105163645413010'],R:['06003041423303','2346'],S:['40100102133344453606'],T:['0040','2026'],U:['000516364540'],V:['002640'],W:['0006234640'],Y:['002340','2326'],'7':['004016']}
+  const glyph={'0':['1001051636413010','0531'],'5':['400003334435361605'],'9':['061646403000033343'],K:["0006","400346"],L:["000646"],M:["0600234046"],X:["0046","4006"],Z:["00400646"],J:["0040453606"],Q:["100105163645413010","2346"],"1":["112026","0646"],"2":["001041420646"],"3":["00402343453606"],"8":["100102334546160104033342413010"],C:['401001051646'],P:['06003041423303'],G:['401001051636444323'],'6':['40100105163645443303'],A:['06103046','1333'],B:['060030414230','033344453606'],D:['06003041453606'],E:['40000646','0333'],F:['400006','0333'],H:['0006','4046','0343'],I:['0040','2026','0646'],N:['06004640'],O:['100105163645413010'],R:['06003041423303','2346'],S:['40100102133344453606'],T:['0040','2026'],U:['000516364540'],V:['002640'],W:['0006234640'],Y:['002340','2326'],'7':['004016']}
   function word(str,x,y,z,h,c=ink,aspect=1,weight=.69,project=null){
    const scale=h/6
    Array.from(str).forEach((ch,i)=>{
@@ -686,7 +687,83 @@ function streetModel3(T,id,opt={}){
   }
   // All road vehicles point down local +X. Each axle turns about its own Z axis.
   const car=streetKit.fleet.find(o=>o.id===id)
-  if(car){
+  function lightHead(id){
+   const black='#2a3934'
+   if(id==='lamp'){
+    oval(45,176,0,14,16,14,sun,1.2)
+    drum(45,0,180,13,21,pine,4);drum(45,0,179,3,21,iron)
+   }else if(id==='parkLight'){
+    drum(59,0,142,11,4,paper,8,1,8)
+    drum(59,0,153,10,10,black,3,.55,8)
+   }else{
+    if(id==='globe'){
+     drum(0,0,164,7,9,pine,13);dot(0,186,0,19,paper,1.6)
+     drum(0,0,199,7,14,iron,4);dot(0,208,0,3,iron)
+    }else{
+     drum(0,0,164,33,10,paper,16,1,6)
+     for(let i=0;i<6;i++){
+      const a=i*pi/3,x=Math.sin(a),z=Math.cos(a)
+      tube([10*x,164,10*z],[16*x,197,16*z],.96,iron,.48)
+     }
+     drum(0,0,196,12,21,pine,4,1,6);dot(0,211,0,3,iron)
+    }
+   }
+  }
+  function signFace(id){
+   if(id==='bus'){
+    board(0,142,4,44,43,4,paper)
+    for(const s of sides){
+     const z=4+s*3
+     disc(0,176,z,24,denim,3);board(0,177,z+2*s,27,23,3,paper)
+     board(0,180,z+4*s,22,10,2,blue)
+     for(const u of sides){
+      disc(u*9,170,z+4*s,2,sun)
+      board(u*9,163,z+2*s,5,5,2,ink)
+     }
+    }
+    word('B67',0,141,7,10,denim);board(0,128,7,42,7,2,red)
+    board(0,88,4,28,40,5,paper)
+    for(let i=0;i<4;i++){
+     disc(-8,100-i*8,7,1.8,i===0?red:pine,1,.3)
+     bar([-5,100-i*8,7],[9,100-i*8,7],.7,denim)
+    }
+    return
+   }
+    if(id==='stop'){
+     shape(a=>new T.CylinderGeometry(24+a,24+a,3+2*a,8).rotateY(pi/8).rotateX(pi/2).translate(0,135,4),red,1.3)
+     word('STOP',0,135,6,8,paper)
+    }else if(id==='yield'){
+     for(const [r,z,c] of [[30,4,red],[21,6,paper]])bar([0,135,z-1],[0,135,z+1],r,c,r,.85,3)
+    }else if(id==='cycle'){
+     board(0,135,4,47,39,3,pine)
+     for(const x of sides)arc(11*x,131,6,7,0,pi*2,1.55,paper)
+     stroke([[-11,131,6],[-5,142,6],[0,131,6],[-11,131,6],[7,141,6],[11,131,6]],1.55,paper)
+    }else{
+     if(id==='oneway'){
+      disc(0,135,4,23,red,3)
+      board(0,135,6,34,8,1,paper,0,0)
+     }else{
+      const enamel='#fff9ec',paint='#c34336'
+      rounded(0,135,4,36,52,2.4,3.8,enamel,.85)
+      rounded(0,135,5.3,33.8,49.8,.32,3,paint,0)
+      rounded(0,135,5.53,31.6,47.6,.22,2.3,enamel,0)
+      word('NO',0,141,5.77,9,paint,.78,.76)
+      word('PARKING',0,130,5.77,8,paint,.49,.61)
+      for(const y of [115,155])disc(0,y,5.8,.66,iron,.35,0)
+     }
+    }
+  }
+  function mount(angle,y,z,draw,x=0){
+   mountMatrix=new T.Matrix4().makeRotationY(angle*pi/180).multiply(new T.Matrix4().makeTranslation(x,y,z))
+   draw()
+   mountMatrix=null
+  }
+  if(opt.fixtureKit&&typeof fixtureFamily==='function'&&fixtureFamily(id)===opt.fixtureKit.kind){
+   const pen={T,V,board,bar,drum,dot,word,stroke,tube,oval,shape,iron,pine,paper,ink,clay,red,denim,stone,sand,brown,sun,pi,face:signFace,lightHead,mount,opt}
+   if(opt.fixtureKit.kind==='signs')drawSignAssembly(opt.fixtureKit,pen)
+   if(opt.fixtureKit.kind==='lights')group.userData.lightPole=drawLightAssembly(opt.fixtureKit,pen)
+   if(opt.fixtureKit.kind==='fences')drawFenceAssembly(id,opt.fixtureKit,pen)
+  }else if(car){
    const L=car.L*50,W=car.W*50,H=car.H*50,A=L/2,B=W/2
    const color=({compact:'#5b9ea3',jeep:'#91ad64',beetle:'#e39359',pickup:'#bf5845',minibus:mint,taxi:'#f3bf40',convertible:'#81c5b5',delivery:denim,iceCream:'#317db1',police:'#344b5d',fireEngine:'#ca493c',ambulance:paper,sports:'#dc5846',monster:pine,racer:'#efad32',camper:sand,schoolBus:'#e8ad39',tractor:green,garbage:pine,mixer:clay})[id]
    const rig=['delivery','iceCream','fireEngine','ambulance','camper','garbage','mixer'].includes(id)
@@ -976,17 +1053,7 @@ function streetModel3(T,id,opt={}){
     drum(0,0,1,6,13,pine);drum(0,0,7,32,9,iron,6)
     drum(0,0,39,130,4,pine,3)
     for(const y of [38,46,151,160])drum(0,0,y,4,7,iron)
-    if(id==='globe'){
-     drum(0,0,164,7,9,pine,13);dot(0,186,0,19,paper,1.6)
-     drum(0,0,199,7,14,iron,4);dot(0,208,0,3,iron)
-    }else{
-     drum(0,0,164,33,10,paper,16,1,6)
-     for(let i=0;i<6;i++){
-      const a=i*pi/3,x=Math.sin(a),z=Math.cos(a)
-      tube([10*x,164,10*z],[16*x,197,16*z],.96,iron,.48)
-     }
-     drum(0,0,196,12,21,pine,4,1,6);dot(0,211,0,3,iron)
-    }
+    lightHead(id)
     break
    }
    case 'trolley':case 'blueCart':{
@@ -1091,29 +1158,7 @@ function streetModel3(T,id,opt={}){
    }
    case 'stop':case 'yield':case 'oneway':case 'noPark':case 'cycle':{
     drum(0,0,0,145,2.5,iron);drum(0,0,0,6,6,pine)
-    if(id==='stop'){
-     shape(a=>new T.CylinderGeometry(24+a,24+a,3+2*a,8).rotateY(pi/8).rotateX(pi/2).translate(0,135,4),red,1.3)
-     word('STOP',0,135,6,8,paper)
-    }else if(id==='yield'){
-     for(const [r,z,c] of [[30,4,red],[21,6,paper]])bar([0,135,z-1],[0,135,z+1],r,c,r,.85,3)
-    }else if(id==='cycle'){
-     board(0,135,4,47,39,3,pine)
-     for(const x of sides)arc(11*x,131,6,7,0,pi*2,1.55,paper)
-     stroke([[-11,131,6],[-5,142,6],[0,131,6],[-11,131,6],[7,141,6],[11,131,6]],1.55,paper)
-    }else{
-     if(id==='oneway'){
-      disc(0,135,4,23,red,3)
-      board(0,135,6,34,8,1,paper,0,0)
-     }else{
-      const enamel='#fff9ec',paint='#c34336'
-      rounded(0,135,4,36,52,2.4,3.8,enamel,.85)
-      rounded(0,135,5.3,33.8,49.8,.32,3,paint,0)
-      rounded(0,135,5.53,31.6,47.6,.22,2.3,enamel,0)
-      word('NO',0,141,5.77,9,paint,.78,.76)
-      word('PARKING',0,130,5.77,8,paint,.49,.61)
-      for(const y of [115,155])disc(0,y,5.8,.66,iron,.35,0)
-     }
-    }
+    signFace(id)
     break
    }
    case 'parkStone':
@@ -1159,8 +1204,7 @@ function streetModel3(T,id,opt={}){
     tube([0,175,0],[62,175,0],1.65,black,.4)
     tube([59,175,0],[59,163,0],1.2,black,.3)
     arc(18,157,0,17,pi*.5,pi,1.2,black)
-    drum(59,0,142,11,4,paper,8,1,8)
-    drum(59,0,153,10,10,black,3,.55,8)
+    lightHead(id)
     break
    }
    case 'lamp':{
@@ -1168,8 +1212,7 @@ function streetModel3(T,id,opt={}){
     drum(0,0,37,143,3.2,iron)
     const curve=new T.CubicBezierCurve3(V(0,179,0),V(0,220,0),V(42,216,0),V(45,191,0))
     shape(a=>new T.TubeGeometry(curve,22,3.2+a,9,false),iron,1.2)
-    oval(45,176,0,14,16,14,sun,1.2)
-    drum(45,0,180,13,21,pine,4);drum(45,0,179,3,21,iron)
+    lightHead(id)
     break
    }
    case 'mail':
@@ -2085,22 +2128,7 @@ function streetModel3(T,id,opt={}){
     break
    case 'bus':
     drum(0,0,0,6,9,pine);drum(0,0,6,178,3,iron)
-    board(0,142,4,44,43,4,paper)
-    for(const s of sides){
-     const z=4+s*3
-     disc(0,176,z,24,denim,3);board(0,177,z+2*s,27,23,3,paper)
-     board(0,180,z+4*s,22,10,2,blue)
-     for(const u of sides){
-      disc(u*9,170,z+4*s,2,sun)
-      board(u*9,163,z+2*s,5,5,2,ink)
-     }
-    }
-    word('B67',0,141,7,10,denim);board(0,128,7,42,7,2,red)
-    board(0,88,4,28,40,5,paper)
-    for(let i=0;i<4;i++){
-     disc(-8,100-i*8,7,1.8,i===0?red:pine,1,.3)
-     bar([-5,100-i*8,7],[9,100-i*8,7],.7,denim)
-    }
+    signFace('bus')
     break
    case 'traffic':{
     const metal='#788184',shell='#e39930',offset=opt.mast===false?0:-289,y0=offset?279:195
@@ -2934,6 +2962,7 @@ function streetModel3(T,id,opt={}){
   const a=home||opt.nestBranch?{w:270,h:345}:streetKit.defs[id]
   group.scale.set(a.w/270,a.h/345,a.w/270)
  }
+ if(typeof batchFixture3==='function'&&batchFixture3(T,group,batches,id,opt))return group
  if(id==='escape'&&typeof batchEscape3==='function')return batchEscape3(T,group,batches)
  for(const {p,color,back,runs,curves,leafBase,anchor:joint} of batches.values()){
   const geo=new T.BufferGeometry()

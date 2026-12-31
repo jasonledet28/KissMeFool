@@ -103,10 +103,13 @@ function blockFixture(T,model,id,palette){
   for(const x of [-23,23])mark(x,22,x+.1,28,3.07,.86,denim)
  }else{
   const r={lamp:3.2,globe:3,lantern:3,parkLight:2.5,meter:3.8}[id]
-  const z=(x,y)=>Math.sqrt((r+(id==='globe'||id==='lantern'?1-(y-39)/130:id==='parkLight'?-.6*(y-33)/147:0))**2-x*x)+.05
+  const pole=model.userData.lightPole
+  const z=pole?(x,y)=>Math.sqrt((pole.r+(Math.min(pole.r,3)-pole.r)*(y-38)/pole.height)**2-x*x)+.05
+   :(x,y)=>Math.sqrt((r+(id==='globe'||id==='lantern'?1-(y-39)/130:id==='parkLight'?-.6*(y-33)/147:0))**2-x*x)+.05
   mark(-1.1,52,-1.15,60,z,.86,green)
   if(id!=='meter')mark(-1.15,63,-1.2,83,z,1.1,pine)
  }
+ if(typeof packLight3==='function')packLight3(T,model,id)
  strokes.finish()
  return model
 }

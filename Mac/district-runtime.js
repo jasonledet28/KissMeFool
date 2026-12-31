@@ -170,7 +170,7 @@ function addDistrict(data,texture){
   const {railLift:lift,railWidth:w}=o
   if(!solid){solid={};solids.push(solid)}
   const capScale=railCapScale(o),footScale=railFootScale(o)
-  const m=instance('fence'+capScale+':'+footScale.toFixed(6),()=>streetModel3(T,'fence',{tone,capScale,footScale}))
+  const m=instance('fence'+capScale+':'+footScale.toFixed(6)+(o.fixtureKit?JSON.stringify(o.fixtureKit):''),()=>streetModel3(T,'fence',{tone,capScale,footScale,fixtureKit:o.fixtureKit}))
   put(m,o.x,H(o.x,o.z)+lift,o.z,0,42,w/2)
   return registerRail(o,solid,items.at(-1))
  }
@@ -974,6 +974,7 @@ function addDistrict(data,texture){
   solids.push({x,z,r:.32})
  }
  function prop(id,x,z,angle,scale,y,opts={},key=id){
+  if(opts.fixtureKit)key+=':'+JSON.stringify(opts.fixtureKit)
   const m=instance('fixture:'+key,()=>{
    const model=streetModel3(T,id,{tone,...opts})
    return blockFixture(T,model,id,c)
@@ -1000,7 +1001,7 @@ function addDistrict(data,texture){
    })
    m.name='Paper stand';m.scale.setScalar(scale)
    put(m,o.x,surfaceY(o.x,o.z)-.012,o.z,angle,42,.31)
-  }else prop(id,o.x,o.z,angle,scale,o.x===x&&o.z===z?height:surfaceY(o.x,o.z))
+  }else prop(id,o.x,o.z,angle,scale,o.x===x&&o.z===z?height:surfaceY(o.x,o.z),{fixtureKit:o.fixtureKit})
   registerEditable(o,solid,[items.at(-1)])
  }
  // Dog beach furniture and the small copse joining the eastern woods.
@@ -1198,7 +1199,7 @@ function addDistrict(data,texture){
    return
   }
   const y=o.x===x&&o.z===z?grade(x,z):surfaceY(o.x,o.z)
-  prop(id,o.x,o.z,angle,.016,y,opts,key)
+  prop(id,o.x,o.z,angle,.016,y,o.fixtureKit?{...opts,fixtureKit:o.fixtureKit}:opts,key)
   solid.r=id==='traffic'?.205:id==='post'||id==='signal'?.11:.095
   registerEditable(o,solid,[items.at(-1)])
  }

@@ -395,7 +395,7 @@ function addStreetArt(data,texture){
   if(streetKit.shelfGroup(o)==='Fences'){
    const {x,z,artId}=o,art=railSize(artId)
    const panel={railWidth:art.w/56,railHeight:art.h/56,railDepth:1/56,railLift:.018,...o}
-   const m=streetModel3(THREE,artId,{tone:o.tone,footScale:railFootScale(panel),capScale:artId==='fence'?railCapScale(panel):undefined})
+   const m=streetModel3(THREE,artId,{tone:o.tone,fixtureKit:o.fixtureKit,footScale:railFootScale(panel),capScale:artId==='fence'?railCapScale(panel):undefined})
    const solid={x,z},item={group:m,m,x,z,o:panel}
    m.position.set(x,H(x,z)+panel.railLift,z)
    scene.add(m);drawn.push(item);solids.push(solid)
@@ -469,7 +469,7 @@ function addStreetArt(data,texture){
   }else if(!streetKit.groundArt.has(o.artId)){
    // The middle table was placed as a copy of the original fixture.
    const dominoes=o.artId==='dominoTable'&&o.id==='2b822f9a-6800-4b6a-afbf-5eab03a68880'
-   const model=streetModel3(THREE,o.edition!=null?'newsBox':o.artId,{tone:o.tone,edition:o.edition,dominoes,skateTexture:globalThis.skatePlaza?.texture})
+   const model=streetModel3(THREE,o.edition!=null?'newsBox':o.artId,{tone:o.tone,fixtureKit:o.fixtureKit,edition:o.edition,dominoes,skateTexture:globalThis.skatePlaza?.texture})
    blockFixture(THREE,model,o.edition!=null?'newsBox':o.artId,streetKit.colors(o.tone))
    const vehicle=streetKit.fleet.find(v=>v.id===o.artId)
    const gate=['greenWood','plazaArch'].includes(o.artId)

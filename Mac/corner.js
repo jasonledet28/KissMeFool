@@ -368,6 +368,13 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
    box(210,ground+106,-59,13,14,1,clay,.5)
   }else inset(u,ground+54,u+58,ground+164,9,false)
   inset(x,ground+51,x+154,ground+(id==='unionMarket'?159:id==='firehouse'?164:142),7,id!=='firehouse',false,paper)
+  // Snap optional modules inside the existing recess, clear of the door sweep.
+  if(kit.shelves&&kit.shelves!=='original'&&kit.shelves!=='empty'){
+   for(const y of [98,139])box(x+77,ground+y,-3,152,3,7,brown,.55)
+  }
+  if(kit.pane&&kit.pane!=='original'){
+   for(const dx of kit.pane==='split'?[77]:[51,103])box(x+dx,ground+96,-2,4,90,9,trim,.7)
+  }
   holes.push({x:5,y:ground,r:251,b:ground+42})
   panel(5,ground,251,ground+42,7)
   box(128,ground+21,1.8,245,42,5,trim,1,0,true)
@@ -500,7 +507,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   stroke([[240,204,0],[240,204,65],[240,211,65]],1.6)
   rod([240,204,28],[240,214,28],1.25)
   box(240,225,45,4,25,48,pine,1.25)
-  const sign=streetKit.doc(c.rect(0,0,46,23,pine,0)+c.label('DELI',23,7,9,'#ffcf4d',1.8),46,23,6)
+  const sign=streetKit.doc(c.rect(0,0,46,23,pine,0)+c.label(kit.shopName||'DELI',23,7,kit.shopName?Math.min(9,53/kit.shopName.length):9,'#ffcf4d',1.8),46,23,6)
   for(const side of [-1,1]){
    const face=new T.Mesh(new T.PlaneGeometry(46,23),new T.MeshBasicMaterial({map:tex(sign),side:T.DoubleSide}))
    face.scale.y=-1;face.rotation.y=side*Math.PI/2;face.position.set(240+side*3.8,225,45);wall.add(face)

@@ -117,7 +117,7 @@ rigBase=parts[parts.index('const rigViewKeys='):parts.index('function writePose(
 live=Path('Mac/live-motion.js').read_text().replace('/*RIG_BASE*/',rigBase).replace('/*MATRIX*/',matrix)
 views=subprocess.check_output(['node','Mac/model-previews.cjs'], text=True)
 reader_art=Path('Mac/reader-art.js').read_text()+'\n'
-street=views+Path('Mac/district.js').read_text()+'\n'+Path('Mac/escape-kit.js').read_text()+'\n'+Path('Mac/escape-batch.js').read_text()+'\n'+Path('Mac/street-art.js').read_text()+'\n'+Path('Mac/deck-prints.js').read_text()+'\n'+Path('Mac/grip-prints.js').read_text()+'\n'+Path('Mac/ink3d.js').read_text()+'\n'+Path('Mac/rider-previews.js').read_text()+'\n'
+street=views+Path('Mac/district.js').read_text()+'\n'+Path('Mac/escape-kit.js').read_text()+'\n'+Path('Mac/escape-batch.js').read_text()+'\n'+Path('Mac/fixture-kit.js').read_text()+'\n'+Path('Mac/fixture-batch.js').read_text()+'\n'+Path('Mac/street-art.js').read_text()+'\n'+Path('Mac/deck-prints.js').read_text()+'\n'+Path('Mac/grip-prints.js').read_text()+'\n'+Path('Mac/ink3d.js').read_text()+'\n'+Path('Mac/rider-previews.js').read_text()+'\n'
 for module in ('school-coop','harbor-liberty','laces-carousel','brooklyn-bridge','jax-lobsters','bridge-approach','west-pier','pool-bathhouse','city-pool','bodega','montgomery','carroll','carroll-venues','block-fixtures'):
     street+=Path('Mac/'+module+'.js').read_text()+'\n'
 collection='\n'.join(Path('Mac/'+name+'.js').read_text() for name in ('collectible-toys','display-furniture','furniture-house','furniture-goods','furniture-block','display-collection'))+'\n'
@@ -153,7 +153,7 @@ for marker,source in {
     'SHADOW_SETTINGS': snippet(game,'globalThis.worldShadows=', '// Only the offscreen world').split('=',1)[1]
 }.items():
     review=review.replace('/*'+marker+'*/',source)
-editor=editor.replace('/*BUILDING_REVIEW*/',review+'\n'+Path('Mac/escape-editor.js').read_text())
+editor=editor.replace('/*BUILDING_REVIEW*/',review+'\n'+Path('Mac/escape-editor.js').read_text()+'\n'+Path('Mac/fixture-parts.js').read_text()+'\n'+Path('Mac/fixture-editor.js').read_text())
 interior=Path('Mac/interiors.js').read_text()
 cabin=('function buildPreviewHome(THREE,previewStand){\n'
        +snippet(game,'const ROOMKIT=', '// A doorway owns')

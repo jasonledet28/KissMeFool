@@ -205,6 +205,7 @@ function inspector(o){
  ${['Props','Trees','Buildings'].includes(o.layer)?num('Scale','editScale',o.editScale??1,.5,2):''}
  ${worldSizeKey(o)?btn('Resize all','resizeMatching'):''}
  <label>Notes<textarea data-prop=note maxlength=500>${esc(o.note||'')}</textarea></label>
+ ${o.extra&&fixtureFamily(o.artId)?btn('Edit assembly','edit-fixture'):''}
  ${o.artId==='canalCondo'?btn('Apply current condo parts','apply-condo'):''}
  ${o.id===meetingHomeId||landmarks.has(o.id)||o.yardIndex!=null?'':btn('Duplicate','duplicate')} ${btn('Remove','erase','danger')} ${baseMap.has(o.id)&&project.world?.[o.id]?btn('Revert','revert'):''}`
 }
@@ -244,6 +245,7 @@ function worldAction(op,v){
   return true
  }
  if(page!=='World Editor')return false
+ if(op==='edit-fixture'){const o=current();if(o?.extra)openFixtureKit(o.artId,o);return true}
  if(op==='resizeMatching'){resizeMatching();return true}
  if(op.startsWith('place:')){pendingTool=+v;placing=false}
  else if(op==='spawn'){placing=!placing;pendingTool=null}

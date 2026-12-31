@@ -12,6 +12,22 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
     scene=read('scribble.world.877b679')
     if not scene or any(a.get('part') for a in scene['actors']) or scene.get('sound',{}).get('files'):
         raise ValueError('Expected a saved scene with built-in actors and bundled sounds')
+    # Studio stores district-wide storefront kits separately from map edits.
+    # Export only the playtest fields and let the runtime supply missing defaults.
+    try:
+        street=read('scribble.street.v1')
+    except json.JSONDecodeError:
+        street={}
+    if isinstance(street,dict):
+        district={}
+        if type(street.get('tone')) is int and street['tone'] in range(4):
+            district['tone']=street['tone']
+        if street.get('frame') in ('brick','sage','none','stone'):
+            district['frame']=street['frame']
+        if isinstance(street.get('kits'),dict):
+            district['kits']=street['kits']
+        if district:
+            scene['district']=district
     scene.update(mode='wire',noWorldEdit=True,motions=read('scribble.motion.v1'),
                  appearance=read('scribble.object-reviews.v1').get('appearance',{}))
 out.mkdir(parents=True,exist_ok=True)

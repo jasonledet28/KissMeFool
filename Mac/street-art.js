@@ -164,7 +164,9 @@ const streetKit=(()=>{
    penthouse:pick('penthouse',['denim','pine','brown'],'denim'),
    canopy:pick('canopy',['pine','red','off'],'pine')
   }:{}),roofY,home,shop,entry,rows,bays,escape,escapePlan:choices?.escapePlan?.levels?.length?choices.escapePlan:null,railX:({left:30,center:68,right:102})[escape],pitch:(ground-top)/rows,top,
-   shopTrim:shopFronts[id]?.[2],
+   shopTrim:pick('shopTrim',['pine','denim','red','yellow','sand','clay','brown'],shopFronts[id]?.[2]),
+   shopName:typeof choices?.shopName==='string'?choices.shopName.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,16).trim():'',
+   shelves:pick('shelves',['books','fruit','pots','empty'],'original'),pane:pick('pane',['split','three'],'original'),
    wall:pick('wall',[defs[id].wall,'brown','red','denim','mint','sand','green'],defs[id].wall),
    door:pick('door',['pine','red','yellow','denim','brown'],id==='bay'||id==='deli'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
    arch:id!=='studio'&&pick('lintel',['arch','flat'],['stoop','library'].includes(id)?'arch':'flat')==='arch',
@@ -1020,7 +1022,7 @@ const streetKit=(()=>{
   if(id==='puppetStage')return a+g(puppetFront(c),0,ground)
   if(id==='lateCup')return a+g(blankShop(c),0,ground)
   if(id==='midCup')return a+g(crankyFront(c),0,ground)
-  const title=shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
+  const title=kit.shopName||shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
   let z=box(7,0,242,h-ground-2,trim,3.6)
   if(cinema)return a+g(prospectLobby(c,title),0,ground)
   if(library){
@@ -1044,13 +1046,24 @@ const streetKit=(()=>{
    if(id==='bagel'||id==='deli')display=times(2,j=>times(5,i=>g(e(0,0,11,10,id==='bagel'?sand:[clay,lime,red][(i+j)%3],2.4)+(id==='bagel'?e(0,0,3.5,3.5,glass,2)+hatch(-5,-5,2):line('M0 -8l3 -6',3,pine)),17+30*i,50+j*26))+box(1,60+j*26,153,5,brown,2))
    if(id==='flowers')display=times(4,i=>pot(21+i*37,88,i%2?.67:1,i%2?yellow:pink,true))
    if(factory)display=times(3,i=>g(box(0,0,37,49,paper,2)+label('INK'[i],19,12,24,[red,pine,denim][i],2.8),9+48*i,36,1,i*4-4))
+   if(kit.shelves!=='original'){
+    display=kit.shelves==='empty'?'':times(2,j=>{
+     const y=45+41*j
+     let shelf=box(1,y,152,4,brown,1.5)
+     if(kit.shelves==='books')shelf+=times(12,i=>box(6+12*i,y-20-i%4*2,10,20+i%4*2,[red,mint,denim,yellow][(i+j)%4],1.3)+line('M'+(8+12*i)+' '+(y-7)+'h6',1.4,paper))
+     if(kit.shelves==='fruit')shelf+=times(3,i=>g(times(4,k=>e(7+k*10,-10-k%2*4,6.7,7,[green,red,clay][(i+j)%3],1.5))+box(0,-9,46,9,sand,1.6),5+49*i,y))
+     if(kit.shelves==='pots')shelf+=times(4,i=>pot(21+i*37,y,i%2?.51:.58,i%2?yellow:pink,true))
+     return shelf
+    })
+   }
+   if(kit.pane!=='original')for(const dx of kit.pane==='split'?[77]:[51,103])display+=box(dx-2,0,4,91,trim,1.4)
    z+=g(display,x,51);if(id!=='firehouse')z+=box(x-3,142,160,8,paper,2.5)
-   const dark=['pine','umber'].includes(kit.shopTrim)||['electronics','deli','flowers','laundry','books'].includes(id)
-   const size=shopFronts[id]?Math.min(20,220/title.length):id==='electronics'||id==='bagel'?17:20
+   const dark=choices?.shopTrim?['pine','umber','denim','brown','red'].includes(kit.shopTrim):['pine','umber'].includes(kit.shopTrim)||['electronics','deli','flowers','laundry','books'].includes(id)
+   const size=kit.shopName||shopFronts[id]?Math.min(20,220/title.length):id==='electronics'||id==='bagel'?17:20
    z+=box(4,0,248,43,trim,3.6)+label(title,128,(43-size)/2,size,dark?paper:ink,1.9)
-   if(id==='records')z+=e(43,21,17,17)+e(43,21,6,6,red)+label('VINYL',219,17,8)
-   if(id==='deli')z+=label('HOT',42,15,10,yellow)+label('COLD',210,15,10,yellow)
-   if(id==='flowers')z+=flower(21,21,1,pink)+flower(234,21,1,paper)
+   if(!kit.shopName&&id==='records')z+=e(43,21,17,17)+e(43,21,6,6,red)+label('VINYL',219,17,8)
+   if(!kit.shopName&&id==='deli')z+=label('HOT',42,15,10,yellow)+label('COLD',210,15,10,yellow)
+   if(!kit.shopName&&id==='flowers')z+=flower(21,21,1,pink)+flower(234,21,1,paper)
    if(!depthPass&&kit.awning!=='off')z+=times(12,i=>g(p('M0 0H20L24 21V26Q14 36 3 27V21Z',kit.awning==='striped'&&i%2?paper:id==='deli'?red:trim,2.3)+line('M3 21h20',1.6),6+20*i,41))
   }
   return a+g(z,0,ground)
