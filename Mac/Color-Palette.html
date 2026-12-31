@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laces · Color Palette</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#322c24;background:#faf8f1}
+body{margin:auto;max-width:1330px;padding:clamp(15px,3vw,38px)}
+header,nav,.bar,.row,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+small{color:#795339;letter-spacing:.15em;font-weight:750;font-size:11px}
+h1,h2{font:700 clamp(32px,4vw,47px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:4px 0}
+h2{font-size:26px}
+p{margin:5px 0 14px;color:#605949;max-width:84ch}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #d5d0c4;border-radius:9px;background:transparent;padding:7px 12px;font-weight:650}
+button:focus-visible,input:focus-visible{outline:3px solid #235690;outline-offset:3px}
+button:hover{border-color:#635746}
+nav{gap:3px;border:1px solid #ded7c9;background:#f0ece1;border-radius:12px;padding:4px}
+nav button{border-color:transparent;font-size:13px}
+nav [aria-pressed=true]{color:#fffcf3;background:#32372f}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,15px)}
+.tile{position:relative;text-align:left;overflow:hidden;background:#fffef9;padding:0 0 9px;border:1px solid #e2ddd1;border-radius:10px;font-weight:400}
+.fill{display:block;height:clamp(46px,5.6vw,85px);margin-bottom:6px;border-bottom:1px solid #2520110e}
+.tile b,.tile em,.tile code{display:block;padding:0 10px}
+.tile b{font-size:15px;text-transform:capitalize}
+.tile em{font-size:12px;color:#706654;font-style:normal}
+.tile code{font:600 12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.025em}
+.tile svg{position:absolute;right:8px;bottom:10px;width:14px;height:16px;opacity:.6}
+.tile:hover svg{opacity:1}
+#copyAll{background:#eeeadf;border:1px dashed #a59982;font-size:15px;display:grid;align-content:center;gap:5px}
+#copyAll span{font-weight:450;font-size:12px}
+section{margin-top:24px;border-top:1px solid #d7cfbe;padding:20px 0 0}
+.controls{font-size:13px}
+.controls input{width:130px;accent-color:#44644e}
+output{display:inline-block;font-weight:700;min-width:4ch;font-variant-numeric:tabular-nums}
+#examples{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));align-items:center;gap:6px 10px;text-align:center}
+#examples strong{text-align:left}
+#examples svg{display:block;width:100%;height:54px;border-radius:8px}
+#examples span{font-size:13px}
+#notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);border-radius:12px;background:#292f2a;color:#fff9ea;padding:10px 16px;font-weight:650;box-shadow:0 3px 18px #18180822;z-index:2}
+#notice:empty{display:none}
+#manual{width:min(480px,88vw);border:1px solid #968b7c;border-radius:12px;background:#fffdf7;color:inherit}
+#manual textarea{display:block;width:100%;height:120px;margin:10px 0;font-size:15px}
+@media(max-width:680px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{padding:7px}#examples{gap:5px}#examples span{font-size:11px}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#examples{font-size:12px}nav{font-size:12px}nav button{font-size:12px}#examples svg{height:37px}}
+</style>
+<header><div><small>LACES &nbsp;/&nbsp; ENVIRONMENT</small><h1>Color Palette</h1></div><nav aria-label="Palette"></nav></header>
+<p><span id="startingSet">Muted is the default.</span> Compare all four sets without changing the world. Select a swatch to copy its hex value.</p>
+<main id="colors" class="grid"></main>
+<section>
+<div class="bar"><h2>Bodega ink</h2>
+<div class="controls"><label for="alpha">Opacity</label><input type="range" id="alpha" min="0" max="100" value="65"><output for="alpha">65%</output><button id="reset">Reset</button></div></div>
+<p>Material darkens each surface color. Dark uses the set’s Ink. Compare the same marks at the same opacity. Try it in Playtest → Game tools → Environment Ink. This preview leaves game settings unchanged.</p>
+<div id="examples"></div>
+</section>
+<section><h2>Street fixtures</h2>
+<p>These fixed colors belong to the original 3D street models. The Bodega’s own sidewalk props use the street palette above.</p>
+<div id="fixtures" class="grid"></div></section>
+<section><h2>On the block</h2>
+<p>Keep large surfaces quiet. Save stronger color for details that need attention. Use flat color planes for depth, heavier edges around the silhouette and finer, broken lines inside. Leave tree crowns free of decorative squiggles. Check new objects beside their neighbors at shoe height.</p>
+<small>STREET-ART.JS &nbsp; / &nbsp; BODEGA.JS &nbsp; / &nbsp; INK3D.JS</small></section>
+<div role="status" id="notice"></div>
+<dialog id="manual"><b>Copy the selected text</b><textarea readonly aria-label="Color values"></textarea><form method="dialog"><button>Done</button></form></dialog>
+<script>
+const palettes=[{"name":"Afternoon","ink":"#30261f","paper":"#fff6dd","red":"#bd5840","clay":"#ef8c59","yellow":"#f5c451","green":"#498770","pine":"#254f50","mint":"#95c4b2","blue":"#76acbf","denim":"#47647d","pink":"#eaa397","brown":"#845d4d","umber":"#614339","sky":"#c8e4e4","stone":"#d9d1b9","road":"#89877f","sand":"#e9c594","lime":"#abc168","glass":"#dfeeec"},{"name":"Spring","ink":"#2d2a30","paper":"#fff9eb","red":"#c96c67","clay":"#eea278","yellow":"#eebc45","green":"#588b76","pine":"#305564","mint":"#b5d6ab","blue":"#8db9d0","denim":"#607c9b","pink":"#f4b7bd","brown":"#876559","umber":"#5b4850","sky":"#d3e7f5","stone":"#ede1cd","road":"#939398","sand":"#f4d6a7","lime":"#88bc78","glass":"#fff6ef"},{"name":"Dusk","ink":"#252439","paper":"#ffefc7","red":"#a45156","clay":"#eb8058","yellow":"#ffb63c","green":"#437774","pine":"#273e56","mint":"#79aca1","blue":"#6892a9","denim":"#485480","pink":"#e09088","brown":"#755165","umber":"#47334d","sky":"#f6b595","stone":"#c3a39b","road":"#655f78","sand":"#ca8e75","lime":"#8f9c60","glass":"#ffe293"},{"name":"Muted","ink":"#3b3630","paper":"#f7efdc","red":"#cc845d","clay":"#da9364","yellow":"#e1b76c","green":"#819769","pine":"#526d5e","mint":"#a5b89c","blue":"#a9c4c0","denim":"#72858a","pink":"#e8b6a3","brown":"#ab7959","umber":"#835e49","sky":"#f3eee2","stone":"#e1d7c7","road":"#aba595","sand":"#f1dab0","lime":"#adba87","glass":"#dce3d9"}]
+const uses={ink:'Contours and signs',paper:'Cream trim',red:'Wall and hydrant',clay:'Terracotta accents',yellow:'Awning',green:'Leaves',pine:'Door paint',mint:'Light trim',blue:'Bin lid',denim:'Window and bin',pink:'Blossom accents',brown:'Wood details',umber:'Deep shadows',sky:'Sky',stone:'Sidewalk',road:'Asphalt',sand:'Sunlit fabric',lime:'Light foliage',glass:'Pale reflections'}
+const fixtures={ink:['#302d29','Small details'],ivory:['#fff4da','Wear marks'],wood:['#d79b70','Bench slats'],red:['#b5634c','Hydrant'],iron:['#536058','Hardware']}
+const $=selector=>document.querySelector(selector)
+const wanted=new URLSearchParams(location.search).get('tone')
+let tone=/^[0-3]$/.test(wanted)?Number(wanted):3,timer
+if(/^[0-3]$/.test(wanted))$('#startingSet').textContent='District palette · '+palettes[tone].name+'.'
+async function copy(text,summary){
+ let success=false
+ try{await navigator.clipboard.writeText(text);success=true}catch{}
+ if(!success){
+  const target=document.activeElement,box=document.createElement('textarea')
+  box.style.cssText='position:fixed;top:0;left:0;opacity:0'
+  box.value=text;box.readOnly=true;document.body.append(box)
+  box.focus();box.select();box.setSelectionRange(0,text.length)
+  try{success=document.execCommand('copy')}catch{}
+  box.remove();target?.focus({preventScroll:true})
+ }
+ clearTimeout(timer)
+ if(success){
+  $('#notice').textContent='Copied '+summary
+  timer=setTimeout(()=>$('#notice').textContent='',1700)
+ }else{
+  $('#notice').textContent=''
+  const field=$('#manual textarea');field.value=text;$('#manual').showModal();field.focus();field.select()
+ }
+}
+function chip(name,hex,use){
+ const b=document.createElement('button'),value=hex.toUpperCase()
+ b.className='tile';b.title='Copy '+value;b.setAttribute('aria-label','Copy '+name+' '+value+' · '+use)
+ b.innerHTML='<span class="fill" style="background:'+value+'"></span><b>'+name+'</b><em>'+use+'</em><code>'+value+'</code><svg aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="11" rx="2"/><path d="M3 12H2V2h8v1"/></svg>'
+ b.onclick=()=>copy(value,value);return b
+}
+function compare(){
+ const p=palettes[tone],opacity=Number($('#alpha').value)/100
+ $('output').value=$('#alpha').value+'%'
+ const samples={red:'Wall',yellow:'Awning',pine:'Door',denim:'Bin'}
+ const board=$('#examples');board.innerHTML='<span></span>'+Object.values(samples).map(s=>'<span>'+s+'</span>').join('')
+ for(const mode of ['Material','Dark']){
+  board.insertAdjacentHTML('beforeend','<strong>'+mode+'</strong>')
+  for(const key of Object.keys(samples)){
+   const base=p[key],channels=base.slice(1).match(/../g).map((s,i)=>parseInt(s,16)*[.54,.48,.46][i])
+   const color=mode==='Material'?'rgb('+channels.join(',')+')':p.ink
+   board.insertAdjacentHTML('beforeend','<svg aria-hidden="true" style="background:'+base+'" viewBox="0 0 160 54" preserveAspectRatio="none"><g fill="none" stroke="'+color+'" opacity="'+opacity+'" stroke-linecap="round"><path d="M14 34Q54 31 93 34T146 33" stroke-width="6"/><path d="M16 21Q38 19 67 20M76 20l17 1M132 19l4 1M144 19h1" stroke-width="2.5"/></g></svg>')
+  }
+ }
+}
+function draw(){
+ const p=palettes[tone]
+ for(const b of $('nav').children)b.setAttribute('aria-pressed',String(Number(b.dataset.tone)===tone))
+ const keys=Object.keys(uses)
+ $('#colors').replaceChildren(...keys.map(k=>chip(k,p[k],uses[k])))
+ const all=document.createElement('button');all.id='copyAll';all.innerHTML='Copy '+p.name+'<span>19 names and hex values</span>'
+ all.onclick=()=>copy(keys.map(k=>k+' '+p[k].toUpperCase()).join('\n'),p.name+' palette')
+ $('#colors').append(all);compare()
+}
+for(const i of [3,0,1,2]){
+ const b=document.createElement('button');b.textContent=palettes[i].name;b.dataset.tone=i
+ b.onclick=()=>{tone=i;draw()};$('nav').append(b)
+}
+for(const [key,[hex,label]] of Object.entries(fixtures))$('#fixtures').append(chip(key,hex,label))
+$('#alpha').oninput=compare;$('#reset').onclick=()=>{$('#alpha').value='65';compare()}
+draw()
+</script></html>

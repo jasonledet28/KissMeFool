@@ -2634,22 +2634,21 @@ function streetModel3(T,id,opt={}){
      add(new T.SphereGeometry(1,8,6).scale(size*.74,size*(1+.3*Math.sin(i+b)),size*.74).translate(x+Math.cos(u)*(r-1.7),y+(b-1)*size,z+Math.sin(u)*(r-1.7)),i%3?'#a58a66':'#b89c72',false)
     }
    }
-   // Wrap each stroke around the foliage. The shadow follows a curved
-   // latitude instead of cutting across individual triangle faces.
+   // The canopy shadow follows a curved latitude across the faces.
    function streetTuft(x,y,z,w,h,d,seed){
     const far=opt.distant,n=far?16:32,rows=far?8:12
     const geo=new T.SphereGeometry(1,n,rows),v=geo.attributes.position
     const shade=rows/4,light=rows*3/4
     const sin=Math.sin,cos=Math.cos,phase=seed*2.399
     const spread=1.08+.065*sin(phase),lean=.14*cos(seed)
-    function point(a,t,edge=0){
+    function point(a,t){
      const u=cos(t),b=sin(t)
      const lobe=.065*sin(3*a+phase+1.7*b)+.045*cos(5*a-2*b+seed)
      const scallop=.046*cos(6*t+.9*sin(4*a+phase))+.015*sin(9*a+seed)
      const r=u*(1+u*(lobe+scallop)+.045*b)
-     return [x+w*(lean*b+spread*r*cos(a))+edge*u*cos(a),
-      y+h*(b+.095*u*sin(2*a+phase)+.058*u*u*cos(5*a+seed)+.042*sin(6*t))+edge*b,
-      z+(d*spread*r+edge*u)*sin(a)]
+     return [x+w*(lean*b+spread*r*cos(a)),
+      y+h*(b+.095*u*sin(2*a+phase)+.058*u*u*cos(5*a+seed)+.042*sin(6*t)),
+      z+d*spread*r*sin(a)]
     }
     for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
      const a=2*Math.PI*(i%n)/n
@@ -2674,11 +2673,6 @@ function streetModel3(T,id,opt={}){
      v.setXYZ(i,v.getX(i)+(v.getX(i)-x)*f/w,v.getY(i)+(v.getY(i)-y)*f/h,v.getZ(i)+(v.getZ(i)-z)*f/d)
     }
     add(geo,ink,true,foliage[1])
-    if(!far)for(let j=0;j<3;j++){
-     const a=phase+j*2.094,t=-.19+.3*sin(seed+4*j)
-     const pts=[[-.18,0],[-.1,.068],[0,.018],[.084,.092],[.16,.071]].map(([da,dt])=>V(...point(a+da,t+dt,.35)))
-     add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),8,.84*k,4,false),ink)
-    }
    }
    function tuft(x,y,z,w,h,d,seed){
     if(!home)return streetTuft(x,y,z,w,h,d,seed)
@@ -2925,14 +2919,6 @@ function streetModel3(T,id,opt={}){
     const a=i*2*Math.PI/9,x=Math.cos(a),z=Math.sin(a),y=201+Math.sin(i*5)*16
     oval(78*x,y,72*z,54,56,51,i%4===1&&id==='plane'?dark:tone,2.55)
     oval(56*x,263+13*Math.sin(i*4),50*z,53,50,49,tone,2.65)
-    // A single smooth wave follows the curved surface of the crown.
-    const wave=[]
-    for(let j=0;j<=24;j++){
-     const t=j/24,u=(t-.5)*24,v=3.1*Math.sin(2*Math.PI*t)
-     const r=Math.sqrt(1-(u/52)**2-(v/56)**2)
-     wave.push(V(78*x+54*x*r-z*u,y+v,72*z+51*z*r+x*u))
-    }
-    add(new T.TubeGeometry(new T.CatmullRomCurve3(wave),opt.distant?8:24,1.44*k,opt.distant?4:8,false),ink)
    }
    oval(-9,287,3,65,55,64,tone,2.9)
   }

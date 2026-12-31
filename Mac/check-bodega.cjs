@@ -7,10 +7,11 @@ const source=read('bodega.js')
 const l={editId:'B88',x:-96.1,z:7.209375,nx:-1,nz:0,fw:4.61875,dep:10.7}
 const document={createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>o[k]||(()=>{})})})}
 let reject=false
-const {bodegaApproach,bodegaLot,bodegaSolids}=Function('document','lots','blocked',
- source+'\nreturn {bodegaApproach,bodegaLot,bodegaSolids}')(document,[l],()=>reject)
+const {bodegaApproach,bodegaLot,bodegaSolids,updateBodegaInk,bodegaInkUniforms}=Function('document','lots','blocked',
+ source+'\nreturn {bodegaApproach,bodegaLot,bodegaSolids,updateBodegaInk,bodegaInkUniforms}')(document,[l],()=>reject)
 const group=new T.Group()
-bodegaLot(T,group,l.fw,l.dep)
+const colors=Function(read('street-art.js').split(' const paths=')[0].split('const streetKit=(()=>{')[1]+';return colors')()
+bodegaLot(T,group,l.fw,l.dep,colors(0))
 assert.equal(group.children.length,2)
 for(const [i,tier] of group.children.entries()){
  assert.equal(tier.position.z,l.dep/2)
@@ -22,8 +23,28 @@ for(const [i,tier] of group.children.entries()){
   assert(o.geometry.attributes.position.array.every(Number.isFinite))
   assert(o.material.isMeshBasicMaterial)
  })
- assert(meshes<=6)
+ assert(meshes<=8)
+ const ink=tier.getObjectByName('Bodega ink')
+ assert(ink.material.transparent&&!ink.material.depthWrite)
+ const attrs=ink.geometry.attributes
+ assert.equal(attrs.inkBase.count,attrs.position.count)
+ assert(attrs.inkBase.array.every(Number.isFinite))
+ assert(attrs.position.array.some((x,j)=>x!==attrs.inkBase.array[j]))
+ const shader={uniforms:{},vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader}
+ ink.material.onBeforeCompile(shader)
+ assert(shader.vertexShader.includes('mix(inkBase,position,bodegaWidth)'))
+ assert(shader.fragmentShader.includes('diffuseColor.a*=bodegaAlpha'))
+ assert.equal(shader.uniforms.bodegaWidth,bodegaInkUniforms.bodegaWidth)
 }
+function checkInk(bodegaColor,bodegaOpacity,bodegaWeight,expected){
+ updateBodegaInk({bodegaColor,bodegaOpacity,bodegaWeight})
+ const {bodegaTint,bodegaAlpha,bodegaWidth}=bodegaInkUniforms
+ assert.deepEqual([bodegaTint.value,bodegaAlpha.value,bodegaWidth.value],expected)
+}
+checkInk('material',65,100,[1,.65,1])
+checkInk('dark',100,150,[0,1,1.5])
+checkInk('material',0,100,[1,0,1])
+checkInk('dark',100,0,[0,0,0])
 const game=read('Game/neighborhood.html')
 const hits=Function(game.slice(game.indexOf('function hits('),game.indexOf('\n}',game.indexOf('function hits('))+2)+';return hits')()
 for(const [nx,nz] of [[-1,0],[0,1],[1,0],[0,-1]]){

@@ -17,6 +17,7 @@ package_review(out)
 for asset in ('accessory-poses.js', 'hat-collection.js', 'socks.js', 'sock-designs.js', 'shop-socks.js', 'designer-laces.js', 'shop-laces.js', 'designer-shoes.js', 'shop-shoes.js', 'deck-prints.js', 'grip-prints.js', 'shop-skateboards.js'):
     shutil.copyfile(Path('Mac')/asset, out/asset)
 (out/'Accessories-Shop.html').write_text(Path('Mac/Accessories-Shop.html').read_text().replace('src="ink3d.js"', 'src="Mac/ink3d.js"'))
+shutil.copyfile('Mac/Color-Palette.html',out/'Color-Palette.html')
 game=Path('Mac/Game/neighborhood.html').read_text()
 # Reuse the actual high-top frames, smile patch and gait timing for try-on.
 shoeData='\n'.join([game[game.index('const SHOE_IMG='):game.index('const PS=PLAYER_SHOES')],

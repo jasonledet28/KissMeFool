@@ -200,7 +200,7 @@ function addDistrict(data,texture){
   const fx=x+nx*depth/2,fz=z+nz*depth/2,y=H(fx,fz)+SWALK_LIFT+.015
   const b=group()
   const cornerMarket=l.editId==='B88'&&id==='bodega'
-  if(cornerMarket)bodegaLot(T,b,fw,depth)
+  if(cornerMarket)bodegaLot(T,b,fw,depth,streetKit.colors(tone))
   else for(const far of [false,true])b.add(instance(id+far,()=>house(id,kit,far)))
   if(kit.home)dressWindows(b.children[0],id,kit,l)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
@@ -208,7 +208,7 @@ function addDistrict(data,texture){
    panel(b.children[0],75*k,59*k,D/2-4*k,72*k,50.4*k,globalThis.DESIGNER_LACES.windowTexture())
   }
   l.muralSide={nz,color:c[kit.wall],height:(streetKit.defs[id].h-kit.roofY)*k}
-  if(cornerMarket)l.muralSide={nz,color:'#904931',height:5.92}
+  if(cornerMarket)l.muralSide={nz,color:c.umber,height:5.92}
   else b.scale.set(fw/W,1,depth/D)
   put(b,x,y,z,angle,158,0,w,d)
   items.at(-1).house=true

@@ -63,6 +63,8 @@ node Mac/check-cabinet-games.cjs "$res/Park.html"
 node Mac/check-cabinet-rounds.cjs "$res/Park.html"
 node Mac/check-park-games.cjs "$res/Park.html"
 node Mac/check-school-games.cjs "$res/Park.html"
+node Mac/check-color-palette.cjs "$res"
+node Mac/check-bodega.cjs
 node Mac/check-game-tools.cjs "$res/runtime.js"
 node Mac/check-tree-distance.cjs "$res/Park.html"
 node Mac/check-west-pier.cjs "$res/Park.html"

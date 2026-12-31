@@ -1,8 +1,46 @@
+// Only the authored outlines on B88 use these uniforms. Keep the fill,
+// lettering, graffiti and shadows in their original opaque/detail batches.
+const bodegaInkUniforms={
+ bodegaWidth:{value:1},bodegaTint:{value:1},bodegaAlpha:{value:.65}
+}
+function updateBodegaInk({bodegaColor,bodegaOpacity,bodegaWeight}){
+ bodegaInkUniforms.bodegaWidth.value=bodegaWeight/100
+ bodegaInkUniforms.bodegaTint.value=bodegaColor==='material'?1:0
+ bodegaInkUniforms.bodegaAlpha.value=bodegaWeight?bodegaOpacity/100:0
+}
+function bodegaStrokes(T,group,palette){
+ const positions=[],bases=[],colors=[]
+ function vertex(x,y,z,bx,by,bz,c){
+  positions.push(x,y,z);bases.push(bx,by,bz)
+  // Warm yellow becomes ochre, red becomes brick and cooler surfaces stay cool.
+  colors.push(c.r*.54,c.g*.48,c.b*.46)
+ }
+ function finish(){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  g.setAttribute('inkBase',new T.Float32BufferAttribute(bases,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false})
+  mat.customProgramCacheKey=()=>'bodegaInk'
+  mat.onBeforeCompile=shader=>{
+   Object.assign(shader.uniforms,bodegaInkUniforms,{bodegaDark:{value:new T.Color(palette.ink)}})
+   shader.vertexShader='attribute vec3 inkBase; uniform float bodegaWidth; uniform float bodegaTint; uniform vec3 bodegaDark;\n'+shader.vertexShader
+    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=mix(inkBase,position,bodegaWidth);')
+    .replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(bodegaDark,vColor.rgb,bodegaTint);')
+   shader.fragmentShader='uniform float bodegaAlpha;\n'+shader.fragmentShader
+    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=bodegaAlpha;')
+  }
+  const lines=new T.Mesh(g,mat)
+  lines.name='Bodega ink';group.add(lines)
+ }
+ return {vertex,finish}
+}
+
 // Montgomery Place at 7th Avenue. Local +Z faces the sidewalk.
 // Keep the ink on the surfaces it describes, independent of camera distance.
-function bodegaFront(T,w,d){
- const g=new T.Group()
- const ink='#381f19',wall='#cd714e',cream='#ffe4b2',glass='#345861',shade='#904931',sun='#f5bd51'
+function bodegaFront(T,w,d,palette){
+ const g=new T.Group(),strokes=bodegaStrokes(T,g,palette)
+ const {ink,red:wall,paper:cream,denim:glass,umber:shade,yellow:sun}=palette
  function mesh(geo,x,y,z,color){
   const m=new T.Mesh(geo,new T.MeshBasicMaterial(typeof color==='string'?{color}:{map:color,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
   m.position.set(x,y,z);g.add(m)
@@ -11,7 +49,7 @@ function bodegaFront(T,w,d){
  // Pen strokes follow a slightly bowed path. Pressure tapers independently
  // of the solid geometry, with blunt starts and fine ends.
  let seed=0
- function pen(x,y,X,Y,z,r,color=ink){
+ function pen(x,y,X,Y,z,r,color=ink,base=null){
   const a=++seed,L=Math.hypot(X-x,Y-y),nx=(y-Y)/L,ny=(X-x)/L
   const p=[],ix=[],steps=Math.max(3,Math.ceil(L*8))
   for(let i=0;i<=steps;i++){
@@ -22,6 +60,14 @@ function bodegaFront(T,w,d){
    const j=i*2
    if(i)ix.push(j-2,j,j-1,j-1,j,j+1)
   }
+  if(base){
+   const col=new T.Color(base)
+   for(const i of ix){
+    const j=i*3,k=(i^1)*3
+    strokes.vertex(p[j],p[j+1],z,(p[j]+p[k])/2,(p[j+1]+p[k+1])/2,z,col)
+   }
+   return
+  }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(ix)
   return mesh(geo,0,0,0,color)
@@ -30,11 +76,11 @@ function bodegaFront(T,w,d){
   const part=mesh(new T.BoxGeometry(a,b,c),x,y,z,col)
   if(t&&col!==ink){
    const l=x-a/2,r=x+a/2,lo=y-b/2,hi=y+b/2,face=z+c/2+.002
-   pen(l,lo,r,lo,face,t)
-   pen(l,lo,l,hi,face,t*.84)
-   pen(r,hi,r,lo,face,t*.7)
-   pen(l,hi,l+a*.68,hi,face,t*.55)
-   pen(l+a*.72,hi,r,hi,face,t*.46)
+   pen(l,lo,r,lo,face,t,ink,col)
+   pen(l,lo,l,hi,face,t*.84,ink,col)
+   pen(r,hi,r,lo,face,t*.7,ink,col)
+   pen(l,hi,l+a*.68,hi,face,t*.55,ink,col)
+   pen(l+a*.72,hi,r,hi,face,t*.46,ink,col)
   }
   return part
  }
@@ -50,8 +96,8 @@ function bodegaFront(T,w,d){
  function line(x,y,u,v,k,col){c.strokeStyle=col;c.lineWidth=k;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+u)/2+.007*Math.sin(y*31),(y+v)/2+.009*Math.cos(x*14),u,v);c.stroke()}
  for(let [x,y] of [[.05,2.05],[1.12,.51],[1.68,2.19],[3.29,.29],[.27,5.26],[1.25,5.35],[2.93,5.32],[w-.56,4.27]]){
  line(x,y,x+.43,y+.008,.029,cream);line(x+.14,y+.11,x+.55,y+.113,.023,cream);line(x+.32,y-.018,x+.32,y+.1,.019,cream);line(x+.11,y-.09,x+.11,y+.02,.013,cream)}
- c.strokeStyle='#973c2a';c.lineWidth=.034;c.beginPath();c.moveTo(.15,5.46);c.bezierCurveTo(.45,4.9,.64,5.48,.27,5.44);c.bezierCurveTo(.02,5.42,.96,5.04,.66,5.37);c.stroke()
- for(let j=0;j<26;j++)line(.16+.035*Math.sin(j*9),5.24+j*.01,.94+.035*Math.cos(j*4),5.18+j*.01,.016,'#ee8b5d')
+ c.strokeStyle=palette.umber;c.lineWidth=.034;c.beginPath();c.moveTo(.15,5.46);c.bezierCurveTo(.45,4.9,.64,5.48,.27,5.44);c.bezierCurveTo(.02,5.42,.96,5.04,.66,5.37);c.stroke()
+ for(let j=0;j<26;j++)line(.16+.035*Math.sin(j*9),5.24+j*.01,.94+.035*Math.cos(j*4),5.18+j*.01,.016,palette.clay)
  })
  for(let x of [-.365,-.122,.122,.365].map(v=>v*w)){
  box(x+.06,3.94,.057,.84,.16,.02,shade,0)
@@ -59,7 +105,7 @@ function bodegaFront(T,w,d){
  box(x,4.62,.092,.625,1.12,.02,glass,0)
  box(x,4.96,.114,.62,.44,.025,cream)
  box(x,4.01,.145,.86,.115,.285,cream,.035)
- pen(x-.36,4.02,x-.22,4.024,.29,.012,'#936245')
+ pen(x-.36,4.02,x-.22,4.024,.29,.012,palette.brown)
  pen(x+.34,4.013,x+.375,4.012,.29,.013)
  box(x,5.64,.116,.13,.23,.19,cream)
  }
@@ -73,60 +119,60 @@ function bodegaFront(T,w,d){
  box(x,.65,.16,a+.1,.12,.29,cream,.035)
  if(side<0)for(let i=0;i<4;i++)for(let j=0;j<2;j++){
  let X=x+(i-1.5)*.305,Y=.92+j*.84
- box(X,Y,.185,.245,.39,.105,[sun,cream,'#ef9133'][(i+j)%3],.021)
+ box(X,Y,.185,.245,.39,.105,[sun,cream,palette.clay][(i+j)%3],.021)
  box(X,Y,.26,.175,.11,.02,(i+j)%3===1?sun:cream,0)
  box(X,Y+.215,.185,.17,.065,.09,ink,0)}
  else{box(x,1.81,.21,.91,.45,.05,cream,.045);paint(x,1.81,.248,.88,.4,c=>{c.fillStyle=ink;c.font='900 0.31px Nunito';c.textAlign='center';c.fillText('ATM',.44,.31)})}
  }
- box(0,1.12,.08,1.1,2.24,.12,ink);box(0,1.11,.151,.92,2.12,.03,'#26545a')
+ box(0,1.12,.08,1.1,2.24,.12,ink);box(0,1.11,.151,.92,2.12,.03,palette.pine)
  for(let s of [-1,1])box(.52*s,1.11,.157,.088,2.22,.25,shade)
  box(0,1.48,.184,.56,.78,.05,cream,.048);box(.32,.96,.222,.065,.25,.07,sun)
  box(0,.062,.26,1.18,.12,.54,cream,.036)
- pen(-.53,.084,-.17,.082,.534,.009,'#9e6646')
- pen(-.11,.081,.23,.083,.534,.008,'#9e6646')
- pen(.26,.082,.36,.08,.534,.007,'#9e6646')
+ pen(-.53,.084,-.17,.082,.534,.009,palette.brown)
+ pen(-.11,.081,.23,.083,.534,.008,palette.brown)
+ pen(.26,.082,.36,.08,.534,.007,palette.brown)
  for(let side of [-1,1]){
  const face=new T.Shape();face.moveTo(0,0);face.lineTo(.92,0);face.absellipse(0,0,.92,.578,0,Math.PI/2,false);face.closePath()
- const cap=mesh(new T.ShapeGeometry(face),side*(w/2+.043),2.73,0,'#d68732')
+ const cap=mesh(new T.ShapeGeometry(face),side*(w/2+.043),2.73,0,palette.clay)
  cap.rotation.y=-Math.PI/2;cap.material.side=T.DoubleSide
 }
 for(let i=0;i<7;i++){
  let a=(i+.5)*Math.PI/14
- box(0,2.73+.58*Math.cos(a),.91*Math.sin(a),w+.08,.074,.226,i<3?'#ffd35a':i<6?'#ffc038':'#e79929',0).rotation.x=a
+ box(0,2.73+.58*Math.cos(a),.91*Math.sin(a),w+.08,.074,.226,i<3?palette.sand:i<6?palette.yellow:palette.clay,0).rotation.x=a
  }
  box(0,2.515,.906,w+.09,.49,.106,sun,.045)
- box(0,2.315,.49,w,.04,.78,'#ad5627',0)
+ box(0,2.315,.49,w,.04,.78,palette.brown,0)
  for(let sign of [-1,1]){
  let a=w*.498*sign
- box(a,2.53,.445,.05,.48,.9,'#df8829')
+ box(a,2.53,.445,.05,.48,.9,palette.clay)
  box(a*.96,2.08,.41,.045,.05,1.05,ink,0).rotation.x=-.52
  }
- pen(-w/2,2.29,w/2,2.29,.966,.049)
- pen(-1.98,2.52,-1.85,2.57,.966,.017,'#a46937')
+ pen(-w/2,2.29,w/2,2.29,.966,.049,ink,sun)
+ pen(-1.98,2.52,-1.85,2.57,.966,.017,palette.brown)
  pen(-1.94,2.48,-1.89,2.5,.966,.011)
  pen(1.86,2.42,1.99,2.41,.966,.014)
  box(0,2.27,.901,w+.08,.062,.085,ink,0)
  for(let i=-2;i<=2;i++)for(let j=0;j<7;j++){
  let a=(j+.5)*Math.PI/14
- box(i*(w/4+.025),2.73+.643*Math.cos(a),.953*Math.sin(a),i%2===0?.033:.014,.025,.213,i===0?sun:i%2===0?ink:'#ae6626',0).rotation.x=a
+ box(i*(w/4+.025),2.73+.643*Math.cos(a),.953*Math.sin(a),i%2===0?.033:.014,.025,.213,i===0?sun:i%2===0?ink:palette.brown,0).rotation.x=a
  }
  paint(0,2.54,.965,3.4,.56,c=>{c.fillStyle=ink;c.font='1000 0.51px Nunito';c.textAlign='center';[...'BODEGA'].forEach((l,i)=>{c.save();c.translate(.39+i*.52,.46);c.rotate(.046*Math.sin(i*4));c.strokeStyle=ink;c.lineWidth=.026;c.strokeText(l,0,0);c.fillText(l,0,0);c.restore()})})
  for(let j=0;j<18;j++){
  let x=2.13*Math.sin(24*j),z=1.26+.35*Math.sin(j*7)
- box(x,-.008,z,.016+j%3*.012,.002,.02,'#815941',0)
+ box(x,-.008,z,.016+j%3*.012,.002,.02,palette.umber,0)
  }
  for(let i=0;i<4;i++){
  const x=(i-1.5)*w*.244
  box(x,4.724,.136,.635,.045,.037,ink,0)
  if(i===1||i===3){
- box(x,4.22,.14,.25,.21,.044,'#b66c44')
- for(let k=-1;k<2;k++)box(x+k*.096,4.4,.144,.091,.185,.025,'#859652',.015).rotation.z=-.67*k
- }else box(x-.15,4.36,.124,.085,.32,.009,'#608181',0).rotation.z=-.56
+ box(x,4.22,.14,.25,.21,.044,palette.clay)
+ for(let k=-1;k<2;k++)box(x+k*.096,4.4,.144,.091,.185,.025,palette.green,.015).rotation.z=-.67*k
+ }else box(x-.15,4.36,.124,.085,.32,.009,palette.blue,0).rotation.z=-.56
  box(x+.08,3.882,.083,.84,.10,.02,shade,0)
 }
  for(let i=0;i<6;i++){
   const x=-2.11+i*.72
-  const m=pen(x,0,x+.57+.09*Math.sin(i*12),.007,0,.014,'#926948')
+  const m=pen(x,0,x+.57+.09*Math.sin(i*12),.007,0,.014,palette.brown)
   m.rotation.x=-Math.PI/2;m.position.set(0,-.009,1.62)
  }
 
@@ -151,13 +197,14 @@ for(let i=0;i<7;i++){
  geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
  geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  g.add(new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true})))
+ strokes.finish()
  g.position.z=d/2
  return g
 }
 // One near-detail street mesh and one contact-shadow mesh per shop.
 // Bake the local ink rims into reversed triangles. No extra world pass.
-function bodegaProps(T,group){
- const ink=0x39211b,stroke=new T.Color(ink),positions=[],rgb=[],shade=[]
+function bodegaProps(T,group,palette){
+ const ink=palette.ink,strokes=bodegaStrokes(T,group,palette),positions=[],rgb=[],shade=[]
  let ox,oz,co,si
  function start(x,z,w,d,yaw=0){
   ox=x;oz=z;co=Math.cos(yaw);si=Math.sin(yaw)
@@ -191,7 +238,7 @@ function bodegaProps(T,group){
    }
    if(t)for(let k=2;k>=0;k--){
     const q=3*at(i+k)
-    positions.push(rim[q],rim[q+1],rim[q+2]);rgb.push(stroke.r,stroke.g,stroke.b)
+    strokes.vertex(rim[q],rim[q+1],rim[q+2],fill[q],fill[q+1],fill[q+2],col)
    }
   }
  }
@@ -200,46 +247,46 @@ function bodegaProps(T,group){
  const box=(x,y,z,w,h,d,c,t)=>draw(new T.BoxGeometry(w,h,d),x,y,z,c,t)
  const line=(p,r,c=ink)=>draw(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a=>new T.Vector3(...a))),p.length*3,r,5,false),0,0,0,c,0)
  start(-3.35,.66,.435,.35)
- cyl(0,.449,0,.327,.838,0x85989b,.021,.263)
- cyl(0,.038,0,.271,.051,0x62767b,.011)
- ball(0,.878,0,.354,.159,0x91a3a5,.016)
- cyl(0,.854,0,.362,.055,0x65777b,.014)
+ cyl(0,.449,0,.327,.838,palette.denim,.021,.263)
+ cyl(0,.038,0,.271,.051,palette.pine,.011)
+ ball(0,.878,0,.354,.159,palette.blue,.016)
+ cyl(0,.854,0,.362,.055,palette.denim,.014)
  for(let k=0;k<10;k++){
   const a=k*.628+.02,ys=[.14+.03*Math.sin(k*7),.32,k%2?.71:.51]
   line(ys.map(y=>[(.265+.077*y)*Math.sin(a),y,(.265+.077*y)*Math.cos(a)]),.009)
  }
- line([[-.232,.642],[-.13,.6],[-.04,.65],[-.014,.716],[-.079,.691],[-.086,.603],[-.026,.581],[.121,.69],[.197,.661]].map(([x,y])=>[x,y,Math.sqrt((.278+.077*y)**2-x*x)]),.015,0x344954)
+ line([[-.232,.642],[-.13,.6],[-.04,.65],[-.014,.716],[-.079,.691],[-.086,.603],[-.026,.581],[.121,.69],[.197,.661]].map(([x,y])=>[x,y,Math.sqrt((.278+.077*y)**2-x*x)]),.015,palette.ink)
  start(-2.1,1.30,.352,.289)
- const red=0xf04730
+ const red=palette.red
  cyl(0,.335,0,.181,.574,red,.026)
  cyl(0,.052,0,.243,.074,red,.022)
  ball(0,.621,0,.201,.142,red,.021)
  cyl(0,.61,0,.217,.073,red,.019)
  line([[-.14,.552,.118],[-.06,.544,.173],[.051,.551,.179],[.131,.546,.13]],.009)
- line([[-.088,.703,.116],[-.072,.716,.112],[-.043,.725,.108]],.008,0xffac61)
+ line([[-.088,.703,.116],[-.072,.716,.112],[-.043,.725,.108]],.008,palette.sand)
  cyl(0,.787,0,.068,.074,red,.019)
  for(const sign of [-1,1]){
-  cyl(sign*.194,.426,0,.092,.142,0xd33122,.017,.092,'x')
+  cyl(sign*.194,.426,0,.092,.142,palette.red,.017,.092,'x')
   cyl(sign*.263,.426,0,.106,.049,red,.018,.106,'x')
-  cyl(sign*.302,.426,0,.045,.036,0xcb3222,.008,.045,'x')
+  cyl(sign*.302,.426,0,.045,.036,palette.umber,.008,.045,'x')
  }
  cyl(0,.372,.178,.078,.048,red,.017,.078,'z')
- cyl(0,.372,.207,.038,.022,0xb6261a,.007,.038,'z')
+ cyl(0,.372,.207,.038,.022,palette.umber,.007,.038,'z')
  start(3,.62,.875,.52,-.106)
- box(0,.274,0,1.29,.525,.766,0x8f4526,.009)
+ box(0,.274,0,1.29,.525,.766,palette.umber,.009)
  for(let j=0;j<3;j++){
   const y=.109+j*.189
   for(const s of [-1,1]){
-   box(0,y,.434*s,1.43,.169,.072,[0xf5a23e,0xffb24b,0xffbb54][j],.012)
-   box(.674*s,y,0,.071,.17,.784,0xd88635,.011)
+   box(0,y,.434*s,1.43,.169,.072,[palette.clay,palette.yellow,palette.sand][j],.012)
+   box(.674*s,y,0,.071,.17,.784,palette.clay,.011)
   }
   for(const x of [-.61,.61])cyl(x,y,.478,.014,.011,ink,0,.014,'z')
   const x=[-.49,.18,-.26][j]
-  line([[x,y+.018,.475],[x+.128,y+.021,.475],[x+.29,y+.014,.475]],.006,0xa25626)
+  line([[x,y+.018,.475],[x+.128,y+.021,.475],[x+.29,y+.014,.475]],.006,palette.umber)
  }
  for(let row=0;row<3;row++)for(let i=0;i<(row===2?3:4);i++){
   const x=(i-(row===2?1:1.5))*.314,z=[.189,-.165,.012][row],y=(row===2?.787:.578)+.015*Math.sin(i*4+row)
-  ball(x,y,z,.162,.156,[0xffaa12,0xff9314,0xffbb1d][(row+i)%3],.018)
+  ball(x,y,z,.162,.156,[palette.clay,palette.clay,palette.yellow][(row+i)%3],.018)
  }
  function add(name,coords,opts,colors){
   const geo=new T.BufferGeometry()
@@ -248,17 +295,18 @@ function bodegaProps(T,group){
   const mesh=new T.Mesh(geo,new T.MeshBasicMaterial(opts))
   mesh.name=name;group.add(mesh)
  }
+ strokes.finish()
  add('Bodega street props',positions,{vertexColors:true},rgb)
- add('Bodega contact shadows',shade,{color:0x56372d,transparent:true,opacity:.36,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ add('Bodega contact shadows',shade,{color:palette.ink,transparent:true,opacity:.36,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
 }
 
 // B88 keeps its existing parcel, mural and market interaction. All fixtures
 // move, turn and disappear along with the parcel via registerBuilding.
-function bodegaLot(T,parent,w,d){
- const near=bodegaFront(T,w,d),far=near.clone()
+function bodegaLot(T,parent,w,d,palette){
+ const near=bodegaFront(T,w,d,palette),far=near.clone()
  const props=new T.Group(),s=w/8.25
  props.scale.setScalar(s);props.position.set(0,-.012,.22)
- bodegaProps(T,props)
+ bodegaProps(T,props,palette)
  near.add(props)
  parent.add(near,far)
 }

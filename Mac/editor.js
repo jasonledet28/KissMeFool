@@ -199,7 +199,12 @@ function draw(){
  lazy.disconnect()
  const shop=page==='Accessories Shop'
  area.classList.toggle('rig-page',page==='Rig Review')
- area.classList.toggle('reviewing',shop||page==='Cast Review')
+ area.classList.toggle('reviewing',shop||page==='Cast Review'||page==='Color Palette')
+ if(page==='Color Palette'){
+  area.classList.remove('editing')
+  area.innerHTML=`<iframe title="Color Palette" src="Color-Palette.html?tone=${encodeURIComponent(street.tone)}"></iframe>`
+  return
+ }
  if(page==='Agents'){
   area.classList.remove('editing')
   teamPanel.open()
