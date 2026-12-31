@@ -2,23 +2,30 @@
 // moved. Curb furniture uses its actual saved position on launch.
 const montgomeryParcels=new Set([88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,107,108,109,110,115,116].map(n=>'B'+n))
 const montgomeryShops=new Set(['toolsShop','soda209','records','pizza','electronics','books','midCup'])
+// Seventh Avenue south of the Bodega. Each shop shares its near artwork
+// with a lighter distant front, including the door in its closed position.
+const firstShops=new Set(['antiqueShop','vintageShop','flowers','socksShop','iceShop','skateShop','burgerShop','petShop'])
+const secondShops=new Set(['gallery','puppetStage','artShop','comicShop','toysShop','laundry','instrumentShop','lateCup','studio'])
 function onMontgomeryBlock(x,z){
  return x>=-104.81&&x<=-24.29&&z>=2.74&&z<=44.01
 }
 
 // Short tapered ribbons in the same drawing coordinates as cornerPen.
 // The negative wall scale is handled by the district's normal winding pass.
-function blockInk(T,wall,palette,distant=null){
+function blockInk(T,wall,palette,distant=null,home=false,unit=1){
  const strokes=bodegaStrokes(T,wall,palette)
  let seed=0
  function mark(x,y,u,v,z,width,color){
   const dx=u-x,dy=v-y,len=Math.hypot(dx,dy)
-  if(len<.1)return
+  if(len<.1*unit)return
   const nx=-dy/len,ny=dx/len,phase=++seed*2.4,col=new T.Color(color)
-  const steps=Math.min(6,Math.max(2,Math.ceil(len/28)))
+  const steps=Math.min(6,Math.max(2,Math.ceil(len/(28*unit))))
+  // Keep the same tip position and pressure on tiny residential marks.
+  // Only their middle sample drops out. Shops share samples across tiers.
+  const stride=home&&!distant&&len<=20?2:1
   let last,anchor
-  for(let i=0;i<=steps;i++){
-   const f=i/steps,bow=Math.sin(f*Math.PI)*Math.sin(phase+f*5)*.39
+  for(let i=0;i<=steps;i+=stride){
+   const f=i/steps,bow=Math.sin(f*Math.PI)*Math.sin(phase+f*5)*.39*unit
    const a=x+dx*f+nx*bow,b=y+dy*f+ny*bow
    const r=width*(.51+.14*Math.cos(phase+i*1.6)-.26*f*f)
    const pair=[-1,1].map(k=>[a+nx*r*k,b+ny*r*k,z,a,b,z,col])
@@ -54,7 +61,7 @@ function distantShop(T,far,wall,palette,id){
  far.scale.copy(wall.scale)
  const ink=bodegaStrokes(T,far,palette),p=[],rgb=[],base=[]
  function box(x,y,z,w,h,d,c,rot,sign){
-  const cloth=rot!==0,hem=w===20&&z===44
+  const cloth=rot!==0,hem=w===20&&z===44||id==='socksShop'&&z===22&&w<11
   // Replace the deli's individual fruit slats (52 units) and thin legs
   // with a pair of crates below. Keep its projecting sign at both levels.
   const blade=id==='deli'&&d===48
@@ -73,7 +80,7 @@ function distantShop(T,far,wall,palette,id){
    face([[l,y+rise,z-run],[r,y+rise,z-run],[r,y-rise,z+run],[l,y-rise,z+run]])
    return
   }
-  const bottom=hem?b+4:b
+  const bottom=hem&&w===20?b+4:b
   // The sign already has a painted face. A second fill behind it
   // can win the depth test at street distance and erase the letters.
   if(!sign)face([[l,t,f],[r,t,f],[r,bottom,f],[l,bottom,f]])
@@ -163,7 +170,41 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
   mark(246,top+6,245,h-8,1,1.7,brown)
   return
  }
- const soda=id==='soda209',left=id==='records'||id==='deli',door=left?15:183,x=left?84:18
+ // Retain each custom door reveal and clear its swing. The wide antiques
+ // cornice, puppet windows and music shop risers replace the standard trim.
+ if(id==='antiqueShop'||id==='skateShop'||id==='socksShop'){
+  const antique=id==='antiqueShop',socks=id==='socksShop'
+  const start=antique?48:socks?57:52
+  for(const x of antique?[21,97]:[19,89]){
+   box(x,top+(start+164)/2,1,4,164-start,6,umber,1.1)
+   box(x,h-10,2,6,18,8,sand,.7)
+  }
+  mark(28,h-1,69,h-1,2,1.25,brown)
+  if(antique){
+   mark(-32,top-8,104,top-8,64.6,1.6,umber)
+   mark(126,top-8,218,top-8,64.6,1.1,umber)
+  }else{
+   box(128,top-1,3,245,3,10,sand,1.2)
+   brick(203,h-180,paper)
+  }
+  return
+ }
+ if(id==='instrumentShop'||id==='puppetStage'||id==='lateCup'){
+  const music=id==='instrumentShop',show=id==='puppetStage'
+  const [l,r,t,b]=music?[154,227,72,137]:show?[105,151,60,164]:[12,75,45,162]
+  const color=music?brown:show?c.blue:umber
+  for(const x of [l,r])box(x,top+(t+b)/2,1,4,b-t,7,color,1.15)
+  box((l+r)/2,top+t-2,2,r-l+6,4,9,color,1.1)
+  box(128,top-3,4,248,4,14,sand,1.25)
+  if(show)for(const x of [27,174]){
+   box(x+25,top+123,1,52,3,5,yellow,.7)
+   brick(x,h-24,paper)
+  }
+  if(music)mark(154,h-8,209,h-8,32.6,1.5,umber)
+  if(id==='lateCup')mark(84,h-29,149,h-29,7,1.4,brown)
+  return
+ }
+ const soda=id==='soda209',left=id==='records'||id==='deli'||id==='studio',door=left?15:183,x=left?84:18
  const bottom=top+(soda?30:42)
  box(128,top+1,4,249,4,14,paper,1.35)
  box(128,bottom,5,248,3,12,trim||brown,1.6)
@@ -199,7 +240,7 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
  box(x+77,h-18,1,164,4,6,umber,.8)
  mark(x+12,h-21,x+57,h-21,7.4,1.15,brown)
  brick(x+21,h-14,sand)
- if(id==='deli')return // Has a projecting lettered sign and produce stand.
+ if(id==='deli'||id==='studio'||id==='bodega')return // Has a projecting lettered sign and produce stand.
  // Small enamel blade signs. Their symbols read along both approaches.
  const ax=left?231:25,ay=top+65
  rod([ax,ay-19,0],[ax,ay-19,38],1.25,ink)
@@ -209,6 +250,45 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
   const u=ax+side*2
   box(u,ay,23,.6,22,23,trim||pine,0)
   const bar=(y,z,w,l,col)=>box(u+side*.6,ay+y,23+z,.6,w,l,col,0)
+  // Small two-sided emblems are part of the facade batch, with no
+  // additional texture or draw per shop. Read from either end of Seventh.
+  const dot=(y,z,r,color)=>oval(u+side,ay+y,23+z,1,color,0,r,r)
+  if(id==='flowers'){
+   bar(3,0,11,1.8,pine)
+   for(const [y,z] of [[-3,-4],[-3,4],[-7,0],[1,0]])dot(y,z,3,paper)
+   dot(-3,0,2,yellow)
+  }
+  if(id==='vintageShop'){
+   bar(-3,0,5,16,paper);bar(2,0,11,9,paper);bar(4,0,2,9,red)
+  }
+  if(id==='iceShop'){
+   for(let j=0;j<4;j++)bar(j*2+1,0,2,9-2*j,brown)
+   dot(-3,0,5,paper)
+  }
+  if(id==='burgerShop'){
+   bar(-4,0,5,14,yellow);bar(0,0,3,16,umber);bar(4,0,4,14,yellow)
+  }
+  if(id==='petShop'){
+   dot(3,0,4.5,paper)
+   for(const z of [-5,0,5])dot(z?-3:-6,z,2,paper)
+  }
+  if(id==='gallery'){
+   bar(0,0,13,15,brown);box(u+side*1.3,ay,23,.6,10,12,sand,0)
+   box(u+side*2,ay+2,22,.6,4,8,clay,0)
+  }
+  if(id==='artShop')for(let j=-1;j<=1;j++){
+   bar(1,5*j,11,3,[red,yellow,pine][j+1]);bar(-6,5*j,3,2,paper)
+  }
+  if(id==='comicShop'){
+   bar(-2,0,10,16,paper);bar(4,-4,4,3,paper)
+   for(const z of [-4,0,4])box(u+side*1.4,ay-2,23+z,.6,2,2,ink,0)
+  }
+  if(id==='toysShop'){
+   bar(-4,0,7,7,yellow);bar(4,-4,7,7,red);bar(4,4,7,7,pine)
+  }
+  if(id==='laundry'){
+   bar(0,0,17,14,paper);dot(1,0,5,denim);bar(-6,-3,1,3,pine)
+  }
   if(id==='barber')for(let j=-2;j<=2;j++)bar(j*3,0,3,7,j%2?paper:j?red:denim)
   if(id==='bagel'||id==='cycleFix'||id==='tireShop'){
    oval(u+side,ay,23,1, id==='bagel'?sand:ink,0,9,9)

@@ -1,11 +1,12 @@
 // Geometry in facade drawing units. X runs across the drawing, Y down from
 // the roof, Z out toward the curb. Batch the colored surfaces and drawn details together.
-function cornerPen(parent,palette,styled=false,distant=null){
+function cornerPen(parent,palette,styled=false,distant=null,home=false){
  // Legacy landmark pens pass an ink color in slot three.
- styled=styled===true
+ const meters=styled==='meters'
+ styled=styled===true||meters
  const T=THREE,ink=palette.ink
  const p=[],colors=[],base=[]
- const lines=styled&&blockInk(T,parent,palette,distant)
+ const lines=styled&&blockInk(T,parent,palette,distant,home,meters?.018:1)
  function add(geo,c){
   const col=new T.Color(c)
   const attr=geo.attributes.position
@@ -17,7 +18,8 @@ function cornerPen(parent,palette,styled=false,distant=null){
     base.push(col.r,col.g,col.b)
     const n=geo.attributes.normal
     // +Y points down in the drawing. Keep the lit face at its palette value.
-    if(c!==ink&&n.getZ(j)<.45)light=n.getY(j)>.4?.60:n.getY(j)<-.4?1:.8
+    const down=n.getY(j)*(meters?-1:1)
+    if(c!==ink&&n.getZ(j)<.45)light=down>.4?.60:down<-.4?1:.8
    }
    colors.push(col.r*light,col.g*light,col.b*light)
   }
@@ -27,21 +29,30 @@ function cornerPen(parent,palette,styled=false,distant=null){
   add(make(0),c)
  }
  function box(x,y,z,w,h,d,c,b=.78,rot=0,sign=false){
-  if(lines&&!rot&&c!==ink)lines.rim(x,y,z,w,h,d,c,b)
+  if(lines&&!rot&&c!==ink){
+   if(!meters)lines.rim(x,y,z,w,h,d,c,b)
+   else if(!sign&&b>=.005&&b<=.05&&h>=.055&&w>=.4){
+    // Keep the passage and painted signs clear. Break the lower edge on broad trim.
+    const foot=y-h/2+.007,face=z+d/2+.003
+    lines.mark(x-w*.46,foot,x-w*.09,foot+.003,face,b*1.5,c)
+    lines.mark(x+w*.06,foot,x+w*.42,foot,face,b,c)
+   }
+  }
   if(distant)distant.box(x,y,z,w,h,d,c,rot,sign)
   const geo=new T.BoxGeometry(w,h,d).rotateX(rot).translate(x,y,z)
   // The lettering panel is the face. Keep only the four returns behind
   // it, since a parallel backing can hide the words at low depth precision.
-  if(distant&&sign)geo.setIndex(Array.from(geo.index.array).filter(i=>!geo.attributes.normal.getZ(i)))
+  if(meters&&sign)geo.setIndex(Array.from(geo.index.array).filter(i=>geo.attributes.normal.getZ(i)<=0))
+  else if(distant&&sign)geo.setIndex(Array.from(geo.index.array).filter(i=>!geo.attributes.normal.getZ(i)))
   add(geo,c)
  }
  function oval(x,y,z,r,c,b=.8,ry=r,rz=r){
-  draw(a=>new T.SphereGeometry(1,styled?8:12,styled?5:9).scale(r+a,ry+a,rz+a).translate(x,y,z),c,b)
+  draw(a=>new T.SphereGeometry(1,styled&&!meters?8:12,styled&&!meters?5:9).scale(r+a,ry+a,rz+a).translate(x,y,z),c,b)
  }
  function rod(from,to,r=1,c=ink,b=0,r2=r,n=8){
   const start=new T.Vector3(...from),end=new T.Vector3(...to),v=end.clone().sub(start),len=v.length(),mid=start.lerp(end,.5)
   const m=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()))
-  draw(a=>new T.CylinderGeometry(r2+a,r+a,len+2*a,styled?Math.min(5,n):n).applyMatrix4(m).translate(mid.x,mid.y,mid.z),c,b)
+  draw(a=>new T.CylinderGeometry(r2+a,r+a,len+2*a,styled&&!meters?Math.min(5,n):n).applyMatrix4(m).translate(mid.x,mid.y,mid.z),c,b)
  }
  function stroke(points,r=1,c=ink){
   for(let i=1;i<points.length;i++)rod(points[i-1],points[i],r,c)
@@ -86,7 +97,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
  wall.position.set(-128*k,h*k,d/2);wall.scale.set(k,-k,k);parent.add(wall)
  const c=streetKit.pen(o.tone),{ink,paper,red,brown,sand,clay,pine,green,yellow,umber}=c
  const distant=farWall&&distantShop(THREE,farWall,wall,c,id)
- const pen=cornerPen(wall,c,o.blockStyle,distant)
+ const pen=cornerPen(wall,c,o.blockStyle,distant,home)
  const {box,oval,rod,stroke,lintel,finish}=pen
  const openings=[]
  const src=streetKit.doc(streetKit.facade(o.artId,o.tone,false,true,3,true,windowFrame,openings,o.kit),256,h,template&&id!=='movies'?2:4) + (distant?'<!-- Montgomery storefront -->':'')
@@ -148,11 +159,12 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   inset(102,ground+46,238,ground+138,6,false,false,paper,steel)
   holes.push({x:11,y:ground+1,r:245,b:ground+40})
   panel(11,ground+1,245,ground+40,8)
-  box(128,ground+20,3,232,38,8,wine,.45)
+  box(128,ground+20,3,232,38,8,wine,.45,0,true)
   const side=new T.Mesh(new T.PlaneGeometry(354,166),new T.MeshBasicMaterial({
    map:tex(streetKit.doc(streetKit.antiques(c,true),354,166,3)),side:T.DoubleSide}))
   side.position.set(6,h-83,-177);side.scale.y=-1;side.rotation.y=-Math.PI/2
   wall.add(side)
+  if(farWall)farWall.add(side.clone())
   // Turn each trim course around the same outside corner. The warm
   // underside sits above the painted signs, including the side return.
   const canopy=ground-10,bronze='#563e35',brass='#e2b065',soffit='#bd8156'
@@ -246,7 +258,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   inset(103,ground+59,237,ground+161,10,false,false,paper,steel)
   holes.push({x:8,y:ground,r:248,b:ground+38})
   panel(8,ground,248,ground+38,10)
-  box(128,ground+19,4,239,37,9,steel,.4)
+  box(128,ground+19,4,239,37,9,steel,.4,0,true)
   box(170,ground+63,1,145,3,6,steel,.6)
   box(170,ground+162,1,139,4,5,steel,.5)
   // The sidewalk sign stands beyond the window, clear of the door swing.
@@ -268,7 +280,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   // Project the sign face and cap it with a shallow, warm metal return.
   holes.push({x:5,y:ground-3,r:251,b:ground+52})
   panel(5,ground-3,251,ground+52,12)
-  box(128,ground+24.5,5.5,245,54,11,'#d36b50',.6)
+  box(128,ground+24.5,5.5,245,54,11,'#d36b50',.6,0,true)
   for(const x of [34,90,168,224])box(x,ground+52,5,2,2,10,frame,.3)
   // Three brick risers follow the right-hand door. The base runs down
   // past sidewalk level so the downhill end never floats.

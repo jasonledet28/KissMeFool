@@ -7,7 +7,7 @@ const code=['street-art','district','ink3d','bodega','montgomery','carroll','cor
  if(bundle)assert(bundle.includes(js),'Stale '+name)
  return js
 }).join('\n')
-const {carrollVenue,streetKit,onInkBlock}=Function('THREE',code+';return {carrollVenue,streetKit,onInkBlock}')(T)
+const {carrollVenue,streetKit}=Function('THREE',code+';return {carrollVenue,streetKit}')(T)
 const counts={}
 for(let tone=0;tone<4;tone++)for(const [kind,x0,x1,y0,y1] of [
  ['arena',-60,60,-92.4,0],['cinema',76,180,251,346],['arcade',-143,-33,-115.1,0]
@@ -41,6 +41,5 @@ for(let tone=0;tone<4;tone++)for(const [kind,x0,x1,y0,y1] of [
  assert(Math.abs(b.max.x-37-1.25*a.max.z)<1e-5)
  assert(Math.abs(b.min.z+82+1.25*a.max.x)<1e-5)
 }
-for(const x of [-82,-51,35,50])assert(onInkBlock(x,-51))
-for(const [x,z] of [[-19.7,-51],[0,-46.75],[-51,-59],[35,-42],[69,-51]])assert(!onInkBlock(x,z))
+assert(code.includes("blockFixture(T,model,'newsBox',c)"))
 console.log('Carroll venue trim, four palettes, two meshes each, clear doors and saved transforms.',counts)

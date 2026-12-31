@@ -18,8 +18,8 @@ function libraryBuilding(THREE,id,district,texture){
   model.remove(model.children[1])
   return model
  }
- const styled=lot?montgomeryParcels.has(lot.editId)||carrollParcels.has(lot.editId):hasDistantShop(id)
  const kit=streetKit.building(id,kits[id],frame)
+ const styled=kit.home||hasDistantShop(id)||id==='bodega'
  const front=house(id,kit,false,styled)
  if(kit.home&&lot)dressWindows(front,id,kit,lot,styled)
  model.add(front)

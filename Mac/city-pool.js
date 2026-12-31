@@ -5,7 +5,7 @@ function installCityPool(T){
  deck.name='City pool deck'
  deck.position.set(x,base,z)
  const ink='#2a3840',iron='#36585b',blue='#24799a',deep='#235371',cream='#fff5d9',sun='#ffca47',red='#df5042',aqua='#4bbaaf'
- const {box,rod,oval,finish}=cornerPen(deck,{ink},ink)
+ const {box,rod,oval,finish}=cornerPen(deck,{ink},'meters')
  const grade=(u,v)=>H(x+u,z+v)-level
  const blockers=poolBarriers()
  function obstacle(u,v,hx,hz){blockers.push({x:x+u,z:z+v,hx,hz})}

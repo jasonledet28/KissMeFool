@@ -8,7 +8,7 @@ function jaxLobsters(T){
  const base=floor(0,0),kiosk=jaxKiosk(T)
  place.position.set(x,base,z)
  place.add(kiosk)
- const {rod,box,finish}=cornerPen(place,{ink},ink)
+ const {rod,box,finish}=cornerPen(place,{ink},'meters')
  box(0,-.11,0,5.11,.24,2.975,'#675350',.012)
  const wall=(u,v,hx,hz)=>solids.push({x:x+u,z:z+v,hx,hz})
  wall(0,0,2.565,1.49)
@@ -129,7 +129,7 @@ function jaxKiosk(T){
  const kiosk=new T.Group()
  kiosk.name="Jax's Lobsters"
  const ink='#302b29',iron='#28343a',teal='#174449',milk='#fff1d1',sun='#ffbd52',red='#f05139'
- const {box,rod,finish}=cornerPen(kiosk,{ink},ink)
+ const {box,rod,finish}=cornerPen(kiosk,{ink},'meters')
  const sides=[-1,1],pi=Math.PI
  // One atlas for the masonry, the enamel signs, and the chalk menu.
  const canvas=document.createElement('canvas')

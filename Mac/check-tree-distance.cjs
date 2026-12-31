@@ -16,8 +16,8 @@ function section(start,end){
 const world={THREE,scene:new THREE.Scene(),TREEHOUSE:{},furnFacing:()=>0}
 const items=vm.runInNewContext([
  source('street-art'),source('ink3d'),source('district'),source('montgomery'),source('carroll'),
- section('function onInkBlock(', 'function hasDistantShop('),
- 'const T=THREE,tone=3,masters=new Map(),items=[]',
+ source('bodega'),source('block-fixtures'),
+ 'const T=THREE,tone=3,c=streetKit.pen(tone),masters=new Map(),items=[]',
  section(' function instance(key,create)',' const W=4.3125'),
  section(' function prop(id,x,z,angle',' // Procedural props'),
  section(' function tree(x,z,v,s,y',' // Separate seed'),

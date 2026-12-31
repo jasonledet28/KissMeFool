@@ -1,11 +1,5 @@
-// Use saved coordinates for movable fixtures and parcel IDs for buildings.
-function onInkBlock(x,z){
- // North sidewalk of Carroll only, clear of the Eighth Avenue crossing.
- const venues=z<=-49.49&&z>=-54.5&&((x>=-104.81&&x<=-24.29)||(x>=-15.11&&x<=65.41))
- return venues||onMontgomeryBlock(x,z)||onCarrollBlock(x,z)
-}
 function hasDistantShop(id){
- return montgomeryShops.has(id)||carrollShops.has(id)
+ return montgomeryShops.has(id)||carrollShops.has(id)||firstShops.has(id)||secondShops.has(id)
 }
 // A few reusable meshes per design. Parcel keys, mission targets and save IDs stay in the game.
 function addDistrict(data,texture){
@@ -73,8 +67,18 @@ function addDistrict(data,texture){
   const img=side=>tex(doc(streetKit.facade(id,tone,side,true,3,false,frame,null,kits[id]),256,h,1.5))
   // Leave room for the moving doors without moving the rear wall.
   const recess=!far&&(['soda209','sole','gallery'].includes(id)||streetKit.shopDoors[id])?68*k-.255:0
-  block(b,0,roof*k/2,-.12-recess/2,W-.026,roof*k,D-.27-recess,c[kit.wall])
-  plainSides(b,W,D,roof*k,c[kit.wall])
+  // Batch the fixed-color shell across styles and tiers. Its front moves
+  // back for the near door recess. Side planes always span the full lot.
+  const color=c[kit.wall]
+  const core=instance('core:'+color,()=>block(group(),0,0,0,1,1,1,color))
+  core.scale.set(W-.026,roof*k,D-.27-recess)
+  core.position.set(0,roof*k/2,-.12-recess/2)
+  b.add(core)
+  b.add(instance('walls:'+color+':'+roof,()=>{
+   const walls=group()
+   plainSides(walls,W,D,roof*k,color)
+   return walls
+  }))
   if(id==='lateCup')coffeeReturn(b,W,D,tone,texture)
   panel(b,0,h*k/2,-D/2,W*256/242,h*k,img('rear'),Math.PI)
   if(far&&blockStyle&&shopFronts.has(id))b.add(shopFronts.get(id))
@@ -213,7 +217,7 @@ function addDistrict(data,texture){
   const {x,z,nx,nz,w,d}=l,fw=nz?w:d,depth=nz?d:w,angle=Math.atan2(nx,nz)
   const fx=x+nx*depth/2,fz=z+nz*depth/2,y=H(fx,fz)+SWALK_LIFT+.015
   const b=group()
-  const blockStyle=montgomeryParcels.has(l.editId)||carrollParcels.has(l.editId)
+  const blockStyle=kit.home||hasDistantShop(id)||id==='bodega'
   const cornerMarket=l.editId==='B88'&&id==='bodega'
   if(cornerMarket)bodegaLot(T,b,fw,depth,streetKit.colors(tone))
   else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&(!far||hasDistantShop(id))?':montgomery':''),()=>house(id,kit,far,blockStyle)))
@@ -647,7 +651,7 @@ function addDistrict(data,texture){
    face.position.set(x,0,z);face.rotation.y=angle;b.add(face)
    trim.position.set(-width/2,height,0);trim.scale.set(width/cols,-height/rows,width/cols)
    face.add(trim)
-   return {face,trim,pen:cornerPen(trim,c)}
+   return {face,trim,pen:cornerPen(trim,c,true)}
   }
   const front=tex(chapelWall(tone,false)),sideMap=tex(chapelWall(tone,true))
   function wall(x,z,angle,side,entry=false){
@@ -962,10 +966,9 @@ function addDistrict(data,texture){
   solids.push({x,z,r:.32})
  }
  function prop(id,x,z,angle,scale,y,opts={},key=id){
-  const styled=onInkBlock(x,z)
-  const m=instance(styled?'montgomery:'+key:key,()=>{
+  const m=instance('fixture:'+key,()=>{
    const model=streetModel3(T,id,{tone,...opts})
-   return styled?blockFixture(T,model,id,c):model
+   return blockFixture(T,model,id,c)
   })
   m.scale.multiplyScalar(scale)
   return put(m,x,y,z,angle,id==='plane'||streetKit.defs[id].layer==='Trees'?63:44,streetKit.defs[id].layer==='Trees'?.72:id==='guard'?.86:.21)
@@ -982,10 +985,10 @@ function addDistrict(data,texture){
   const solid=foot&&{...foot,x:o.x,z:o.z}
   if(solid)solids.push(solid)
   if(o.edition!=null){
-   const i=o.edition,styled=onInkBlock(o.x,o.z)
-   const m=instance((styled?'montgomery:':'')+'news'+i,()=>{
+   const i=o.edition
+   const m=instance('fixture:news'+i,()=>{
     const model=streetModel3(T,'newsBox',{edition:i,tone})
-    return styled?blockFixture(T,model,'newsBox',c):model
+    return blockFixture(T,model,'newsBox',c)
    })
    m.name='Paper stand';m.scale.setScalar(scale)
    put(m,o.x,surfaceY(o.x,o.z)-.012,o.z,angle,42,.31)

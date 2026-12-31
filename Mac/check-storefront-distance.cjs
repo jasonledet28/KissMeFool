@@ -7,8 +7,8 @@ const code=['street-art','district','ink3d','bodega','montgomery','corner'].map(
  if(bundle)assert(bundle.includes(js),'Stale '+name)
  return js
 }).join('\n')
-const {makeCornerFront,districtDefaults,montgomeryShops}=Function('THREE',code+
- '\nreturn {makeCornerFront,districtDefaults,montgomeryShops}')(T)
+const {makeCornerFront,districtDefaults,montgomeryShops,firstShops,secondShops}=Function('THREE',code+
+ '\nreturn {makeCornerFront,districtDefaults,montgomeryShops,firstShops,secondShops}')(T)
 const count=o=>(o.geometry.index||o.geometry.attributes.position).count/3
 const keys=a=>{
  const out=[]
@@ -16,7 +16,8 @@ const keys=a=>{
  return out
 }
 let close=0,distant=0,bytes=0
-for(const id of montgomeryShops)for(let tone=0;tone<4;tone++){
+const shops=new Set([...montgomeryShops,...firstShops,...secondShops])
+for(const id of shops)for(let tone=0;tone<4;tone++){
  const parent=new T.Group(),far=new T.Group(),maps=new Map()
  const texture=src=>{
   if(!maps.has(src))maps.set(src,new T.Texture())
@@ -37,14 +38,14 @@ for(const id of montgomeryShops)for(let tone=0;tone<4;tone++){
   const src=a.geometry.attributes[key].array
   const dst=b.geometry.attributes[key].array
   assert.deepEqual(dst.subarray(0,src.length),src,id)
-  assert.equal(dst.length-src.length,id==='soda209'?6*a.geometry.attributes[key].itemSize:0,id)
+  assert.equal(dst.length-src.length,['soda209','gallery','antiqueShop','socksShop','skateShop'].includes(id)?6*a.geometry.attributes[key].itemSize:0,id)
  }
- assert.equal(near.children.filter(m=>m.userData.hinge).length,id==='soda209'?1:0)
+ assert.equal(near.children.filter(m=>m.userData.hinge).length,['soda209','gallery','antiqueShop','socksShop','skateShop'].includes(id)?1:0)
  const ink=wall=>wall.children.find(m=>m.geometry?.attributes.inkBase)
  const samples=new Set(keys(ink(near).geometry.attributes))
  for(const v of keys(ink(far).geometry.attributes))assert(samples.has(v),id+' changed pen pressure or stroke position')
  assert(count(ink(far))<count(ink(near))*.4,id)
- assert.equal(far.children.length,3)
+ assert.equal(far.children.length,id==='antiqueShop'?4:3,id)
  const total=far.children.reduce((sum,m)=>sum+count(m),0)
  assert(total<=450,id+' distant front '+total)
  // A redundant coloured backing can erase lettering when the depth
@@ -63,4 +64,4 @@ for(const id of montgomeryShops)for(let tone=0;tone<4;tone++){
    for(const attr of Object.values(m.geometry.attributes))bytes+=attr.array.byteLength
  }
 }
-console.log(montgomeryShops.size+' shop fronts × 4 palettes. Shared sign art and exact pen samples passed. Close '+close+', distant '+distant+' triangles, '+bytes+' extra attribute bytes.')
+console.log(shops.size+' shop fronts × 4 palettes. Shared sign art and exact pen samples passed. Close '+close+', distant '+distant+' triangles, '+bytes+' extra attribute bytes.')

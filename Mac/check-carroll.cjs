@@ -9,8 +9,8 @@ const code=['street-art','district','ink3d','bodega','montgomery','carroll','cor
  return js
 }).join('\n')
 const {makeCornerFront,districtDefaults,districtLot,compactCatalog,carrollShops,carrollParcels,
- onInkBlock,carrollFence,streetKit,hasDistantShop,montgomeryParcels}=Function('THREE',code+
- '\nreturn {makeCornerFront,districtDefaults,districtLot,compactCatalog,carrollShops,carrollParcels,onInkBlock,carrollFence,streetKit,hasDistantShop,montgomeryParcels}')(T)
+ carrollFence,streetKit,hasDistantShop,montgomeryParcels}=Function('THREE',code+
+ '\nreturn {makeCornerFront,districtDefaults,districtLot,compactCatalog,carrollShops,carrollParcels,carrollFence,streetKit,hasDistantShop,montgomeryParcels}')(T)
 const {lots,trees}=compactCatalog(require('./Game/catalog.json'))
 // Engine 3's bay runs from x=18 to 172 in the 242-unit facade.
 const engine=lots[73],tree=trees[37]
@@ -31,8 +31,9 @@ assert.deepEqual(carrollParcels,ids)
 assert.deepEqual(carrollShops,shops)
 assert.equal(ids.size,36)
 for(const key of ids)assert(!montgomeryParcels.has(key))
-for(const [x,z,inside] of [[-103,-40,true],[-26,-4,true],[-26,4,true],[-25,0,false],[-23,-27,false],[-110,-7,false],[-60,-46,false]])
- assert.equal(onInkBlock(x,z),inside)
+// Neighborhood fixtures now share their treatment on both sides of a crossing.
+assert(!code.includes('onInkBlock('))
+assert(code.includes('blockFixture(T,model,id,c)'))
 const lot={front:-27.65,nx:1,z0:-32.6125,z1:-23.375,grp:new T.Group()}
 carrollFence(T,lot,(x,z)=>.03*x+.018*z,streetKit.pen(3))
 const wall=lot.grp.children[0],mesh=wall.children[0]

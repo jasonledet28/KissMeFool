@@ -4,7 +4,7 @@ function bridgeApproach(T){
  const group=new T.Group(),cx=BRIDGE_RAMP.x,half=BRIDGE_RAMP.half
  group.name='Brooklyn Bridge approach'
  const ink='#302f30',steel='#526663',sand='#d7bda0',paper='#fff6db',orange='#f1763a',amber='#ffbf40'
- const {box,rod,finish}=cornerPen(group,{ink},ink)
+ const {box,rod,finish}=cornerPen(group,{ink},'meters')
  const stop=PARK_ZN-EDGE_GRASS_D,start=GZ0-RD_HALF_S,end=stop-65
  const cycle=stop+1.4
  const lift=.091
@@ -72,9 +72,10 @@ function bridgeApproach(T){
   canvas.width=960;canvas.height=Math.round(960*h/w)
   const c=canvas.getContext('2d')
   c.fillStyle=color;c.fillRect(0,0,960,canvas.height);draw(c,canvas.height)
-  box(x,y,z,w,h,.061,color,.016)
+  // Use the painted board itself as the front face to avoid depth bands.
+  box(x,y,z,w,h,.061,color,.016,0,true)
   const board=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas)}))
-  board.position.set(x,y,z+.034);group.add(board)
+  board.position.set(x,y,z+.0305);group.add(board)
  }
  const z=stop+.22,sign=cx+1.7,y=H(sign,z)+lift
  for(const side of [-1,1]){

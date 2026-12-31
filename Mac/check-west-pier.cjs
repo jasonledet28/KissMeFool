@@ -46,6 +46,7 @@ const g=vm.runInNewContext([
  part('function localContact(','// pen hatching for roads'),part('function surfaceY(','function isRoad('),
  part('const streetGrid=new Map()','function walkable('),part('const stairGait=','// the shared drawing kit'),
  part('function beachWade(','const FOLLOW_SCALE='),
+ moduleText('bodega.js'),moduleText('montgomery.js'),
  part('function cornerPen(','function makeCornerFront(',park?runtime:local('corner.js')),
  ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','jax-lobsters.js','bridge-approach.js','west-pier.js','pool-bathhouse.js','city-pool.js'].map(f=>moduleText(f)),
  'const update=installWaterfront(THREE),poolUpdate=installCityPool(THREE);indexStreet();',
@@ -163,7 +164,16 @@ walk(cx-2.105,cz+4.56,true)
 // Reach the barricade from Carroll, but never cross it. The bike path
 // continues through the intersection in either direction.
 const rampX=g.BRIDGE_RAMP.x
-assert(scene.getObjectByName('Brooklyn Bridge approach'))
+const approach=scene.getObjectByName('Brooklyn Bridge approach')
+const boards=approach.children.filter(m=>m.material?.map?.isCanvasTexture)
+assert.equal(boards.length,4)
+for(const board of boards){
+ // A colored face immediately behind the canvas erases rows of text at street distance.
+ const origin=board.getWorldPosition(new THREE.Vector3())
+ origin.z+=.01
+ const ray=new THREE.Raycaster(origin,new THREE.Vector3(0,0,-1),0,.02)
+ assert(ray.intersectObject(approach,true).every(hit=>hit.object===board),'Duplicate construction sign face')
+}
 for(const dx of [-2.93,-1.6,1.6,2.93])assert(blocked(rampX+dx,-58.62,r),'Construction cone needs collision')
 for(const u of [rampX-2.1,rampX,rampX+2.1]){
  place(u,-49.55);walk(u,-60.2,true)

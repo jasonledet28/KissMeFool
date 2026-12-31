@@ -424,7 +424,7 @@ function addStreetArt(data,texture){
    const kit=streetKit.building(o.artId,o.kit,data.windowFrame),detail=(corner&&!o.turn)||!!o.kit||o.artId==='soda209'
    if(detail){
     if(corner)group.position.y=H(x,z+d/2)+SWALK_LIFT+.026
-    makeCornerFront(group,onInkBlock(x,z)&&(kit.home||hasDistantShop(o.artId))?{...o,blockStyle:true}:o,texture,group.position.y,data.windowFrame)
+    makeCornerFront(group,(kit.home||hasDistantShop(o.artId)||o.artId==='bodega')?{...o,blockStyle:true}:o,texture,group.position.y,data.windowFrame)
    }
    group.rotation.y=o.turn*Math.PI/2
    const body=new THREE.Mesh(new THREE.BoxGeometry(w-.035,h*.91,d-.04),new THREE.MeshBasicMaterial({color:streetKit.colors(o.tone)[kit.wall]}))
@@ -460,7 +460,7 @@ function addStreetArt(data,texture){
    // The middle table was placed as a copy of the original fixture.
    const dominoes=o.artId==='dominoTable'&&o.id==='2b822f9a-6800-4b6a-afbf-5eab03a68880'
    const model=streetModel3(THREE,o.edition!=null?'newsBox':o.artId,{tone:o.tone,edition:o.edition,dominoes,skateTexture:globalThis.skatePlaza?.texture})
-   if(onInkBlock(x,z))blockFixture(THREE,model,o.edition!=null?'newsBox':o.artId,streetKit.colors(o.tone))
+   blockFixture(THREE,model,o.edition!=null?'newsBox':o.artId,streetKit.colors(o.tone))
    const vehicle=streetKit.fleet.find(v=>v.id===o.artId)
    const gate=['greenWood','plazaArch'].includes(o.artId)
    model.scale.multiplyScalar(o.fixtureScale??(gate?.05:vehicle?1/70:o.artId==='subway' ? .015 : o.artId==='hydrant'?.014:o.artId==='fountain'?1/60:1/56))

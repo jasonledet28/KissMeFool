@@ -1,4 +1,4 @@
-// Only the authored outlines on B88 use these uniforms. Keep the fill,
+// Authored neighborhood outlines use these uniforms. Keep the fill,
 // lettering, graffiti and shadows in their original opaque/detail batches.
 const bodegaInkUniforms={
  bodegaWidth:{value:1},bodegaTint:{value:1},bodegaAlpha:{value:.65}
@@ -16,6 +16,7 @@ function bodegaStrokes(T,group,palette){
   colors.push(c.r*.54,c.g*.48,c.b*.46)
  }
  function finish(){
+  if(!positions.length)return
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   g.setAttribute('inkBase',new T.Float32BufferAttribute(bases,3))

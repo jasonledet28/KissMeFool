@@ -6,7 +6,7 @@ function westPier(T){
  pier.rotation.y=-Math.PI/2
  pier.position.set(WEST_FENCE_X,0,p.z)
  const ink='#413a31',iron='#385452',brass='#e1a444',pine='#40635c'
- const {box,rod,oval,finish}=cornerPen(pier,{ink},ink)
+ const {box,rod,oval,finish}=cornerPen(pier,{ink},'meters')
  const {neck,half,run,walk,reach}=p,end=run+half*2,inner=run-walk,span=reach+neck
  const top=(x,d)=>westPierY(WEST_FENCE_X-d,p.z+x)
  const pos=[],colors=[]

@@ -4,7 +4,7 @@ function poolBathhouse(T,width=16.8){
  const hall=new T.Group()
  hall.name='No P in Pool-Pool'
  const ink='#332c30',steel='#273e49',milk='#fff2d1',stone='#e6c49b',shade='#b68769',mortar='#c47e62',blue='#205274',aqua='#65cac6',sun='#fbc455',red='#cf4736'
- const {box,finish}=cornerPen(hall,{ink},ink)
+ const {box,finish}=cornerPen(hall,{ink},'meters')
  const sheet=document.createElement('canvas')
  sheet.width=2048;sheet.height=1024
  const c=sheet.getContext('2d'),pi=Math.PI
