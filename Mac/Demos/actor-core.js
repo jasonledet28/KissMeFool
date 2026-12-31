@@ -63,12 +63,25 @@ const paint=new T.ShaderMaterial({
     // The folds, repair and sneaker markings share the pigment ID of
     // their surface. Only an actual silhouette gets the broad pen.
     float code=floor(id*255.+.5)-24.;
+    // Pigeon's wing and bill own the seam where they meet the body.
+    // Inking both sides leaves a second, broken contour on the breast.
+    if(code>=191. && code<=200.){
+     float next=floor(other*255.+.5)-24.;
+     if((code==199. || code==191. || code==193. || code==198.) && next==200.)return 1.;
+     if(code==200. && (next==199. || next==191. || next==193. || next==198.))return 0.;
+     if(code==next && (code==193. || code==198.))return 0.;
+    }
     if(((code>=150. && code<=162.)||streetPart(code)) && abs(other-id)<.0031)return 0.;
     // Kid details are painted directly on their parent surface.
     // At a joint the front part alone owns the contour.
     if(streetPart(code)){
      float next=floor(other*255.+.5)-24.;
      if(streetPart(next)){
+      // At the grocery bag and sneaker overlap, the nearer surface owns
+      // the ink. Keeping it inside the bag prevents a step at the shoe.
+      if((code==169. && (next==187. || next==188.)) ||
+         (next==169. && (code==187. || code==188.)))
+       return step(z,dist(texture2D(depth,p).x));
       // Keep the cup line continuous across both sleeves.
       if(code==176. && next==183.)return 1.;
       if(code==183. && next==176.)return 0.;
@@ -386,11 +399,22 @@ function seatInk(mark,skin){
 }
 if(openingGame){
  for(const eye of mtEyes)seatInk(eye,ridgeForm.children[0].children[0])
+ const cheek=neck.getObjectByName('Head')
+ const skin=cheek.geometry.attributes.position
+ // Narrow the bridge above the bill and round into the cheeks. Keep
+ // the collar and crown rings unchanged when seating the ink.
+ for(let i=0;i<skin.count;i++){
+  const x=skin.getX(i),y=skin.getY(i),z=skin.getZ(i)
+  const band=ease((y-149)/9)*ease((182-y)/10)
+  const round=ease(abs(x)/15)*ease((z-21)/13)
+  skin.setZ(i,z-4.6*band*round)
+ }
+ skin.needsUpdate=true
  for(const eye of eyes){
   // Set the eyes farther around the rounded cheeks before wrapping
   // the ink so the profile oval clears the beak and forehead contour.
-  eye.position.x=eye.userData.eye*18.5
-  seatInk(eye,neck.getObjectByName('Head'))
+  eye.position.x=eye.userData.eye*14.75
+  seatInk(eye,cheek)
  }
 }
 // Keep the extra round-pen samples local to the projected hem.

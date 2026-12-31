@@ -14,13 +14,21 @@ const syncCast=(()=>{
  const bill=neck.getObjectByName('Orange bill'),billPoint=V(0,4.9,18.2)
  const billBase=bill.position.clone(),mouth=V(),target=V()
  const crownY=crest.position.y
+ const tail=cowl.getObjectByName('Tail')
  const stance=feet.map(foot=>foot.position.clone())
  const rockFeet=mountainFeet.map(foot=>foot.position.z)
  const sky=clouds.map(c=>c.position.clone())
  if(openingGame)billPoint.fromBufferAttribute(bill.children[0].geometry.attributes.position,6)
  const wings=plumage.map((wing,i)=>{
   const side=i?1:-1,anchor=V(side*52,78,10)
-  return {wing,side,rest:wing.quaternion.clone(),anchor,offset:wing.position.clone().sub(anchor)}
+  // The last quill ring closes at the shoulder. Register that same
+  // vertex on both mirrored wings, independent of camera and flap.
+  const surface=wing.children[wing.children.length-1].geometry.attributes.position
+  const root=V().fromBufferAttribute(surface,surface.count-1)
+  const tip=V().fromBufferAttribute(wing.children[0].geometry.attributes.position,0)
+  const reach=tip.sub(root).applyQuaternion(wing.quaternion).normalize()
+  const joint=V(side*44,71,15)
+  return {wing,side,root,joint,reach,rest:wing.quaternion.clone(),anchor,offset:wing.position.clone().sub(anchor)}
  })
  const smallSteps=gran.body.children.filter(o=>o.isGroup&&/high-top/i.test(o.name))
  const moveFoot=smallSteps[0],curbLeg=gran.body.children.find(o=>o.geometry?.type==='CylinderGeometry')
@@ -93,6 +101,15 @@ const syncCast=(()=>{
    gait=castGait(wire?2*b.strut:b.rg.ph,false,a.stride,distance*217/b.m.scale.y)
   }
   const nod=gait?gait.weight*sin(gait.phase*TAU*2-.4):0
+  // A pigeon leads each step with its head, then briefly holds it
+  // steady as the chest catches up. The tail counters on a delay.
+  const beat=gait?gait.phase*TAU*2:0
+  const strut=openingGame&&gait?gait.weight:0
+  const thrust=strut*(sin(beat+.55)+.28*sin(2*beat+1.1))
+  if(openingGame){
+   tail.rotation.x=.13+.065*strut*cos(beat-.6)+.06*syllable+.06*wave
+   tail.position.set(0,-35,-18)
+  }
   // Hold a listening tilt for a beat, then answer with a quick double
   // wave. The rescue and knife handoff keep their authored gestures.
   const listen=placed&&!still?(1-gait.weight)*(1-wave)*(.5+.5*sin(TAU*t*.38-.8))**4:0
@@ -116,6 +133,7 @@ const syncCast=(()=>{
   neck.rotation.y=-.24*listen+.16*wave-.86*check
   neck.rotation.x+=(1.28-turn-neck.rotation.x)*bow
   neck.position.y=110-(a.headY||0)*.59+2.2*wave+1.7*syllable
+  neck.position.z=19+3.6*thrust+1.8*listen
   if(openingGame)stitchNeck()
   bill.position.copy(billBase);bill.rotation.x=.14*voice;bill.scale.y=1+.23*voice
   // The 3D bill has a fixed length. Solve the tiny forward shift of
@@ -135,26 +153,32 @@ const syncCast=(()=>{
   eyes.forEach((o,i)=>o.scale.y=eyeY[i]*(1-.88*blink))
   feet.forEach((foot,i)=>{
    const side=i?1:-1,lift=i?a.liftR:a.liftL
+   if(openingGame){
+    // Splay the broad toes at rest, then toe forward into the strut.
+    // Rotate about the same ankle that drives the rolling sole.
+    foot.rotation.y=side*(.83-.68*(gait?.weight||0))
+    foot.scale.y=1.22
+   }
    foot.position.y=(lift||0)*1.9
    foot.position.z=stance[i].z-side*22*(a.step||0)
    if(gait){
     const f=castStep(gait,side,gait.run?13:8,true)
     foot.position.y=f.lift
-    foot.position.z=f.z+(1-gait.weight)*stance[i].z
+    foot.position.z=f.z+(1-gait.weight)*(placed?-side*8:stance[i].z)
     rollCastFoot(foot,f.pitch,true)
    }else foot.rotation.x=0
    const shin=legs[i]
    if(!shin)return
    legStart.set(0,4,0).applyQuaternion(foot.quaternion).add(foot.position)
-   legEnd.set(stance[i].x,shin.geometry.parameters.height-26+12*bow,stance[i].z+23*bow).applyQuaternion(cowl.quaternion).add(cowl.position)
+   legEnd.set(stance[i].x,shin.geometry.parameters.height-26+12*bow,(placed?-side*8:stance[i].z)+23*bow).applyQuaternion(cowl.quaternion).add(cowl.position)
    direction.copy(legEnd).sub(legStart)
    shin.position.lerpVectors(legStart,legEnd,.5)
    shin.scale.y=direction.length()/shin.geometry.parameters.height
    shin.quaternion.setFromUnitVectors(axisY,direction.normalize())
   })
   spread(g)
-  for(const {wing,side,rest,anchor,offset} of wings){
-   const gesture=placed?.055+(side>0?.645*wave+.22*flick:.08*wave)+syllable*(side>0?.35:.15):(side<0?a.wingL:a.wingR)||0
+  for(const {wing,side,root,joint,reach,rest,anchor,offset} of wings){
+   const gesture=placed?.145+(side>0?.49*wave+.2*flick:.07*wave)+syllable*(side>0?.24:.11):(side<0?a.wingL:a.wingR)||0
    const angle=gesture+(gait?(gait.run?.16:.045)*gait.weight*(1+side*gait.drive):0)
    const hold=side<0&&g?g.lift:0
    // Keep the striped wing rigid. The grip seats against the underside
@@ -164,15 +188,22 @@ const syncCast=(()=>{
    flap.multiply(twist.setFromAxisAngle(axisX,angle*.43))
    if(hold){
     direction.copy(gripGroup.position).sub(cowl.position)
-     .applyQuaternion(twist.copy(cowl.quaternion).invert()).sub(anchor)
-    const r=atan2(-37*direction.z+84*direction.y,-37*direction.y-84*direction.z)
-    flap.slerp(twist.setFromAxisAngle(axisX,r),hold)
+     .applyQuaternion(twist.copy(cowl.quaternion).invert()).sub(openingGame?joint:anchor)
+    if(openingGame)flap.slerp(twist.setFromUnitVectors(reach,direction.normalize()),hold)
+    else{
+     const r=atan2(-37*direction.z+84*direction.y,-37*direction.y-84*direction.z)
+     flap.slerp(twist.setFromAxisAngle(axisX,r),hold)
+    }
    }
-   wing.position.copy(offset).applyQuaternion(flap).add(anchor)
-   const tuck=sin(angle*PI/2)*(1-hold)
-   wing.position.x-=side*13*tuck+6*hold
-   wing.position.y-=13*tuck
    wing.quaternion.multiplyQuaternions(flap,rest)
+   if(openingGame){
+    wing.position.copy(joint).sub(direction.copy(root).applyQuaternion(wing.quaternion))
+   }else{
+    wing.position.copy(offset).applyQuaternion(flap).add(anchor)
+    const tuck=sin(angle*PI/2)*(1-hold)
+    wing.position.x-=side*13*tuck+6*hold
+    wing.position.y-=13*tuck
+   }
   }
  }
  function mountainPose(m,t){

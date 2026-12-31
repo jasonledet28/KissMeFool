@@ -22,7 +22,7 @@ const streetGait=(()=>{
   const travel=(run?runLength:walkLength)/pace
   let c=clocks.get(u)
   if(!c||t<c.t||t-c.t>.35){
-   c={t,x:u.x,z:u.z,phase:u.phase??0,w:+moving,wave:+wave,run,travel}
+   c={t,x:u.x,z:u.z,phase:u.phase??0,w:+moving,wave:+wave,run,travel,runBlend:+run}
    clocks.set(u,c)
   }
   const dt=t-c.t
@@ -36,8 +36,12 @@ const streetGait=(()=>{
   c.x=u.x;c.z=u.z;c.t=t
   c.w=clamp(c.w+(moving?1:-1)*dt/.14)
   c.wave=clamp(c.wave+(wave?1:-1)*dt/.23)
+  // A direct Walk/Run switch leaves the stride weight at one. Ease
+  // carried props independently without disturbing the planted foot.
+  c.runBlend=clamp(c.runBlend+(run?1:-1)*dt/.22)
   const gait=castGait(c.phase,c.run,ease(c.w),c.travel,motion)
   gait.wave=ease(c.wave)
+  gait.runBlend=ease(c.runBlend)
   return gait
  }
 })()

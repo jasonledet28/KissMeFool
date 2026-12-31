@@ -9,7 +9,7 @@ const stitchNeck=(()=>{
  const source=H.array.slice(0,80*3),p=V(),inv=new T.Quaternion()
  const seam=new T.Quaternion(),throat=new T.Quaternion()
  return ()=>{
-  const dy=neck.position.y-110
+  const dy=neck.position.y-110,dz=neck.position.z-19
   inv.copy(neck.quaternion).invert()
   // Ease the entire head turn through the collar, including a curious
   // sideways cock. Only the pitch changes during the knot strike.
@@ -20,8 +20,10 @@ const stitchNeck=(()=>{
    const w=i<40?.48:.75
    p.fromArray(source,i*3).add(head.position).applyQuaternion(i<40?seam:throat)
    p.y+=dy*w
+   p.z+=dz*w
    if(i<40)A.setXYZ(i+40,p.x,p.y+140,p.z+19)
    p.y-=dy
+   p.z-=dz
    p.applyQuaternion(inv).sub(head.position)
    H.setXYZ(i,p.x,p.y,p.z)
   }

@@ -19,12 +19,31 @@ bird.body.traverse(obj=>{if(obj.name==='Folded wing')wings.push(obj)})
 assert.equal(wings.length,2)
 const featherShapes=wings.map(w=>w.children.map(part=>part.geometry))
 const handle=new T.Vector3(),grip=new T.Vector3()
+// Check the drawn loops too. Correct bag placement alone cannot catch
+// a rear loop passing outside the fist as the arm rotates.
+const loops=bag.children.filter(o=>o.geometry?.parameters?.radius===1.28)
+assert.equal(loops.length,2)
+const invGrip=new T.Matrix4(),point=new T.Vector3()
+const centers=loops.map(loop=>{
+ const {radialSegments:n,tubularSegments:m}=loop.geometry.parameters
+ const pos=loop.geometry.attributes.position
+ return Array.from({length:m+1},(_,i)=>{
+  const center=new T.Vector3()
+  for(let j=0;j<n;j++)center.add(point.fromBufferAttribute(pos,i*(n+1)+j))
+  return center.multiplyScalar(1/n)
+ })
+})
 function check(){
  world.updateMatrixWorld(true)
  if(gran.root.visible){
-  bag.localToWorld(handle.set(0,74,5))
+  bag.localToWorld(handle.set(0,74,2))
   fist.getWorldPosition(grip)
   assert(handle.distanceTo(grip)<1e-6,'Grocery handles slipped')
+  invGrip.copy(fist.matrixWorld).invert()
+  loops.forEach((loop,i)=>assert(centers[i].some(center=>{
+   point.copy(center).applyMatrix4(loop.matrixWorld).applyMatrix4(invGrip)
+   return Math.abs(point.x)<7&&Math.abs(point.y)<6&&Math.abs(point.z)<5
+  }),'Grocery loop missed the palm'))
  }
  if(bird.root.visible)wings.forEach((w,i)=>{
   assert.equal(w.children.length,featherShapes[i].length)
@@ -49,6 +68,19 @@ for(const act of ['Rest','Idle','Walk','Run','Wave','Talk','Walk','Idle']){
   assert(gran.root.visible&&bird.root.visible)
   check()
  }
+}
+// Preserve the carry angle on a direct gait change, including an
+// interruption before the bag has finished turning.
+let previousAngle
+for(const [act,frames] of [['Walk',20],['Run',6],['Walk',20],['Run',20],['Walk',20]]){
+ for(let j=0;j<frames;j++){
+  placed3[0].userData.act=act
+  syncCast(time+=1/60,1/60,true,false)
+  check()
+  if(previousAngle!==undefined)assert(Math.abs(bag.rotation.y-previousAngle)<.12,'Carry snapped')
+  previousAngle=bag.rotation.y
+ }
+ if(frames===20)assert(Math.abs(previousAngle-(act==='Walk'?-.42:.49))<1e-6,'Carry did not settle')
 }
 syncCast(time,0,false)
 for(const obj of placed3)assert.equal(obj.layers.mask,1)

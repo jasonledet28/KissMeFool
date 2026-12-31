@@ -115,8 +115,24 @@ function pigeon(){
   [106,43,45,10],[110,40,42,11],[115,37,39,12],[126,31,33,14],[136,29,29.5,15],
   [148,29.5,31,15],[158,32,32,15],[170,31,31,15],[181,25,25,14],[188,15,15,14],[191,0,0,14]])
  for(const [a,b,c] of [[0,13,paper],[13,14,tint(0xd8b6c3,0xdfb7c2)],[14,15,tint(0x86b2a6,0x88bbb6)],[15,21,paper]]){
-  const section=skin(p,c,body.slice(a,b+1),([y,x,z,d],angle,_,i)=>{
-   const bow=a+i>=13&&a+i<=15?5.5*(1-t):0
+  // Ease the breast and crown of the head between the drawn profiles.
+  // Keep both collar bands and the two animated neck rings intact.
+  const rows=[]
+  for(let j=a;j<=b;j++){
+   const bow=j>=13&&j<=15?5.5*(1-t):0
+   rows.push([...body[j],bow])
+   if(j===b||j>=13&&j<=15)continue
+   for(const u of [1/3,2/3]){
+    const row=body[j].map((v,k)=>{
+     const end=body[j+1][k]
+     const startSlope=j?(end-body[j-1][k])/2:end-v
+     const endSlope=j+2<body.length?(body[j+2][k]-v)/2:end-v
+     return v+(end-v)*u*u*(3-2*u)+u*(1-u)*((1-u)*startSlope-u*endSlope)
+    })
+    rows.push([...row,j===12?5.5*(1-t)*u:0])
+   }
+  }
+  const section=skin(p,c,rows,([y,x,z,d,bow],angle)=>{
    return [x*sin(angle),y-bow*(.43+.57*cos(angle)**2),d+z*cos(angle)]
   },40)
   if(a===15)section.name='Head'

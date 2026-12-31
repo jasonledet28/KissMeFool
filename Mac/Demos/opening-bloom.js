@@ -30,10 +30,10 @@ const bloomPose=(()=>{
  const coat=find('Coat'),skirt=find('Skirt'),bread=find('Baguette')
  const pupils=head.children.filter(m=>abs(m.userData.eye)===.5)
  const mouth=head.children.filter(m=>abs(m.userData.eye)===1)
- const speaking=egg(head,ink,0,-20,34,3.7,2,2.4)
+ const speaking=egg(head,ink,0,-20.5,35.4,4,2,.88)
+ speaking.rotation.x=.45
  paintMesh(speaking,175)
- pen(rig,166)
- pen(skirt,165)
+ pen(rig,168)
  pen(find('Collar'),179)
  pen(head,175)
  pen(hair,176)
@@ -51,8 +51,22 @@ const bloomPose=(()=>{
   }
  }
  pen(bun,167)
- pen(flower,178)
- pen(flower.children.at(-1),180)
+ // Broader rounded petals leave a cushion of paper around each gold disk.
+ function daisy(part,id){
+  pen(part,id)
+  for(const petal of part.children.slice(0,-1)){
+   petal.scale.x=8.15
+   petal.scale.y=10.3
+   petal.position.multiplyScalar(1.05)
+  }
+  const disk=part.children.at(-1)
+  disk.scale.set(6.9,6.9,3.6)
+  pen(disk,id+1)
+ }
+ flower.scale.multiplyScalar(1.085)
+ flower.position.x-=1.5
+ flower.rotation.y=-.29
+ daisy(flower,179)
  pen(find('Glasses'),177)
  for(const e of pupils)seatInk(e,head.children[0])
  for(const m of head.children)if(m.isMesh&&m.scale.x===6)pen(m,181)
@@ -68,31 +82,65 @@ const bloomPose=(()=>{
  }
  for(const s of [-1,1]){
   stroke(head,177,.68,[V(s*30,-9,37),V(s*27,-5,38)])
-  stroke(coat,166,.74,[V(s*48,96,24),V(s*45,104,25)])
+  stroke(coat,168,.74,[V(s*48,96,24),V(s*45,104,25)])
  }
- // Rounded underskirt, scalloped continuously around the back too.
- const hem=skirt.children[0].geometry.attributes.position
- for(let i=0;i<hem.count;i++){
-  const a=Math.atan2(hem.getX(i),hem.getZ(i)/.74)
-  const r=Math.hypot(hem.getX(i),hem.getZ(i)/.74)
-  if(r>40&&r<52)hem.setY(i,70+6*(1-Math.sqrt(abs(cos(a*6)))))
+ // Round the petticoat in depth. A turned-under edge keeps each
+ // scallop distinct where the hem comes in front of the stockings.
+ const panel=skirt.children[0],vertices=[],indices=[],count=192
+ for(let j=0;j<count;j++){
+  const a=TAU*j/count,x=sin(a),z=cos(a)
+  const edge=75+2.8*x*x-6.6*Math.sqrt(.07+cos(6*a)**2)
+  for(const [r,y] of [[0,83],[45,edge+3],[49,edge],[51,edge+.9],[53,89],[0,91]]){
+   vertices.push(x*r,y,.74*z*r)
+  }
+  for(let k=0;k<5;k++){
+   const l=j*6+k,r=((j+1)%count)*6+k
+   indices.push(l,r,l+1,r,r+1,l+1)
+  }
+ }
+ panel.geometry.dispose()
+ panel.geometry=new T.BufferGeometry()
+ panel.geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ panel.geometry.setIndex(indices)
+ panel.material=mat(paper)
+ paintMesh(panel,167)
+ // Bow the hem and broaden the collar lobes, leaving the neckline attached.
+ for(const mesh of coat.children){
+  const pos=mesh.geometry.attributes.position
+  if(mesh.name==='Collar'){
+   for(let j=0;j<pos.count;j++){
+    const x=pos.getX(j),y=pos.getY(j)
+    const spread=clamp((165-y)/13)
+    pos.setXYZ(j,x*(1+.21*spread),y+.55*spread,pos.getZ(j)-.005*x*x*spread)
+   }
+  }else if(mesh.geometry.type==='BufferGeometry'||mesh.geometry.type==='TubeGeometry'){
+   for(let j=0;j<pos.count;j++){
+    const y=pos.getY(j)
+    if(y<95)pos.setY(j,y+3.8*(pos.getX(j)/57)**2)
+   }
+  }
  }
  bag.scale.set(1.12,1.05,1.08)
- bread.position.x=14
+ bread.position.x=12.5
  bread.scale.y=1.23
  bread.rotation.x=-.18
- pen(bag,168)
+ pen(bag,169)
  pen(bread,170)
  for(const child of bag.children){
   if(child.name==='Daisy'){
-   pen(child,181)
-   pen(child.children.at(-1),182)
+   daisy(child,181)
   }else if(child.geometry?.type==='SphereGeometry'){
-   pen(child,169)
+   pen(child,171)
    child.position.y-=2
   }else if(child.geometry?.parameters?.radius===1.58){
-   pen(child,169)
-   child.scale.z=.77
+   // The two loops leave opposite bag faces and meet inside her fist.
+   const side=Math.sign(child.geometry.parameters.path.points[0].z)
+   const loop=[V(-12,44,side*16),V(-12,58,side*15),V(-9,69,2+side*5),
+    V(0,74,2+side*1.15),V(8,70,2+side*4),V(12,60,side*14),V(12,44,side*16)]
+   child.geometry.dispose()
+   child.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(loop),30,1.28,8)
+   child.material=mat(ink)
+   paintMesh(child,171)
   }
  }
  // Animation Lab gripPath, curved knuckles around the top of both handles.
@@ -105,12 +153,18 @@ const bloomPose=(()=>{
  const palm=add(grip,new T.Mesh(new T.ExtrudeGeometry(outline,{depth:10,bevelSize:1.3,bevelThickness:1.7,bevelSegments:4,curveSegments:9}),mat(paper)),0,0,-5)
  paintMesh(palm,182)
  for(const s of [-1,1])for(const x of [-2,5]){
-  stroke(grip,182,.8,[V(x,-10,5*s),V(x-.6,-7,6.8*s),V(x,-4,6.8*s)])
+  stroke(grip,182,.8,[V(x,-10.6,6.6*s),V(x-.6,-7.5,6.8*s),V(x,-4.8,6.8*s)])
  }
  for(let i=0;i<2;i++){
   pen(arms[i],181+i)
-  pen(sleeves[i],179+i)
-  pen(shins[i],185+i)
+  const sleeve=sleeves[i]
+  pen(sleeve,179+i)
+  sleeve.scale.x=1.09
+  sleeve.scale.z=1.09
+  const side=i?1:-1
+  sleeve.position.x+=side*1.6
+  stroke(sleeve,179+i,.69,[V(-side*4,-25,13.5),V(-side*1,-26,14.2),V(side*2,-26.5,14.1)])
+  pen(shins[i],165+i)
  }
  pen(hand,181)
  hand.scale.z=1.6
@@ -118,7 +172,13 @@ const bloomPose=(()=>{
   rig.remove(old)
   const shoe=makeCastSneaker(i?1:-1,true,true)
   shoe.scale.setScalar(.735)
-  shoe.userData.turnBow(i?-.64:.64)
+  // Keep the round patch on the quarter panel and fan the bow across
+  // the tongue. Both stay seated as the entire shoe steps forward.
+  shoe.userData.turnBow(i?-.23:.23)
+  const bow=shoe.children.find(o=>o.isGroup&&o.position.y>30)
+  bow.rotation.y=i?-.57:.57
+  bow.position.x=i?-7.2:7.2
+  bow.rotation.x=-.10
   rig.add(shoe)
   high[i]=shoe
  })
@@ -127,9 +187,14 @@ const bloomPose=(()=>{
   if(part===torso||high.includes(part)||shins.includes(part))continue
   torso.add(part);part.position.y-=96
  }
+ // Cache the actual lower sneaker rings once for heel and toe contact.
+ const sole=[],profile=high[0].children[0].geometry.attributes.position
+ for(let i=0;i<profile.count;i++){
+  if(profile.getY(i)<5)sole.push(profile.getX(i),profile.getY(i),profile.getZ(i))
+ }
  const legs=shins.map((shin,i)=>{
   const thigh=shin.clone(),joint=egg(rig,paper,0,0,0,4.6)
-  rig.add(thigh);paintMesh(joint,185+i)
+  rig.add(thigh);paintMesh(joint,165+i)
   return {shin,thigh,joint,shoe:high[i],scale:high[i].scale.clone(),side:i?1:-1}
  })
  const axis=V(0,1),dir=V(),hip=V(),ankle=V(),cuff=V(),sample=V(),tipOffset=V()
@@ -167,14 +232,15 @@ const bloomPose=(()=>{
   mesh.quaternion.setFromUnitVectors(axis,dir.normalize())
  }
  const angle=(a,b,f)=>a+Math.atan2(sin(b-a),cos(b-a))*f
- function armsAt(walk,jump,worry,swing,wave,toss,t){
+ function armsAt(walk,jump,worry,swing,wave,toss,t,carry){
   for(let i=0;i<2;i++){
    const sleeve=sleeves[i],wrist=i?grip:hand
    // Connect the wrist to a point *inside* the cuff in every pose.
    sleeve.rotation.set(i?-.09-.19*walk+swing:.09+.46*walk-.9*toss,
-    0,i?.57+.18*jump+.12*worry:-.52-.27*jump-.25*worry-.74*toss-wave*(1.69+.12*sin(t*12)),'ZXY')
+    0,i?.55-.036*wave+.18*jump+.12*worry:-.52-.27*jump-.25*worry-.74*toss-wave*(1.49+.10*sin(t*12)),'ZXY')
    cuff.set(0,-33,0).applyQuaternion(sleeve.quaternion).add(sleeve.position)
-   wrist.position.set(i?18:-3,i?-65:-54,i?17:0).applyQuaternion(sleeve.quaternion).add(sleeve.position)
+   wrist.position.set(i?17:-2,i?-66:-54,i?17:0).applyQuaternion(sleeve.quaternion).add(sleeve.position)
+   if(i)wrist.position.y+=9*carry
    link(arms[i],cuff,wrist.position)
    if(!i){
     hand.quaternion.copy(sleeve.quaternion)
@@ -182,10 +248,10 @@ const bloomPose=(()=>{
     hand.rotateY(-.46-(PI-.46)*wave)
    }
   }
-  grip.rotation.set(.1,.14,.68+.13*walk)
-  bag.rotation.set(.14*walk+.43*swing,-.42,-.065-.08*jump+.035*walk)
-  bread.rotation.z=-.27+.042*walk+.009*sin(t*4)
-  bag.position.set(0,74,5).multiply(bag.scale).applyQuaternion(bag.quaternion).negate().add(grip.position)
+  grip.rotation.set(.04,-.28,.48+.10*walk)
+  bag.rotation.set(.14*walk+.43*swing,-.42+.91*carry,-.065-.08*jump+.035*walk)
+  bread.rotation.z=-.21+.042*walk+.012*sin(t*4)+.045*wave
+  bag.position.set(0,74,2).multiply(bag.scale).applyQuaternion(bag.quaternion).negate().add(grip.position)
  }
  return function bloomPose(body,t){
   const u=body.userData,placed=!u.openingBloom,still=placed&&u.act==='Rest'
@@ -224,22 +290,27 @@ const bloomPose=(()=>{
    torso.position.set(3.1*gait.sway,96+3.15*gait.rise+.55*sway,0)
    torso.rotation.set(gait.lean,-.042*gait.drive,gait.roll)
   }
-  head.rotation.set(.048*sin(clock*2)+.11*worry+(chatting?.054+.022*sin(clock*14):0),
+  head.rotation.set(.048*sin(clock*2)+.11*worry+(chatting?.012+.023*sin(clock*14):0),
     .66*(c?.head||0)+.05*walk,.035*sin(clock*1.9))
   // She tilts her head before the wave. Her bun, daisy and bread
   // follow with a small delay, anchored at their respective sockets.
   const greeting=chatting?sin(PI*clamp(age/.86)):0
+  // A little answering tilt and a settling flower on the second wave.
   const bob=sin(4*clock)*wave
+  head.rotation.z+=.023*bob
+  head.rotation.y+=.068*wave*sin(2*clock-.3)
+  bun.rotation.x=.027*sin(4*clock-.7)*wave
   head.rotation.z+=.078*greeting-.068*wave
-  head.rotation.x+=.052*greeting
+  head.rotation.x+=.026*greeting
   bun.rotation.z=.032*walk+.032*bob
   flower.rotation.z=.29+.056*bob+.034*walk
   flower.rotation.x=.043*walk+.054*greeting
   const blink=still?0:Math.pow(max(0,cos(clock*1.84+2)),94)
   for(const eye of pupils)eye.scale.y=7.56*(1-.91*blink)
   for(const line of mouth)line.visible=!chatting
-  speaking.visible=chatting;speaking.scale.y=1.9+2.1*abs(sin(clock*15))
-  armsAt(walk,jump,worry,c?.swing||0,wave,toss,clock)
+  speaking.visible=chatting;speaking.scale.y=1.9+1.57*abs(sin(clock*15))
+  // Lift and turn the bag clear of her stride as she picks up speed.
+  armsAt(walk,jump,worry,c?.swing||0,wave,toss,clock,local?.runBlend??0)
   const borrow=ease((join-.86)/.14)
   if(borrow){
    rig.updateWorldMatrix(true,false)
@@ -253,13 +324,18 @@ const bloomPose=(()=>{
    shoe.scale.copy(scale).multiplyScalar(max(.001,size))
    shoe.position.set(side*(20+6*jump),raise*17+jump*(lead?22:11)+(foot?.lift||0),
      (step*.35-weight*.23)/(.00465*fit)+(foot?foot.z:side*walk*34))
-   shoe.rotation.set(-.17*raise+.19*jump,side*(.64-.58*(gait?.weight||0)),0)
+   shoe.rotation.set(-.17*raise+.19*jump,side*(.94-.88*(gait?.weight||0)),0)
    if(placed)shoe.position.z+=side*7*(1-gait.weight)
    if(foot){
     const turn=shoe.rotation.y,c=cos(turn)
     const anchor=(13*c+Math.sign(foot.pitch)*Math.hypot(18*sin(turn),26.5*c))*shoe.scale.z
     shoe.rotation.x=foot.pitch
-    shoe.position.y+=anchor*sin(foot.pitch)
+    const cy=cos(foot.pitch),sy=sin(foot.pitch),s=sin(turn)
+    let floor=Infinity
+    for(let i=0;i<sole.length;i+=3){
+     floor=min(floor,sole[i+1]*cy-(sole[i+2]*c-sole[i]*s)*sy)
+    }
+    shoe.position.y-=floor*shoe.scale.y
     shoe.position.z+=anchor*(1-cos(foot.pitch))
    }
    // The little shoes contract around the cuff, never away from the ankle.

@@ -196,16 +196,18 @@ function stageLineup(data){
  const six=data.lineup.six===true,round=data.lineup.round===true
  const x=BBC.cx-(round?0:4.8),z=six||round?-2.4:-.6
  const gap=round?1.61:six?1.46:1.28
+ // In Meet the six, leave room between Bloom's bread and Cop's waving hand.
+ const clearance=six && !round ? .18 : 0
  // Fit the full row, including the two outside gestures. Keep the
  // regular chase camera so the player can walk right up to the cast.
  let distance=3.3
  if(six||round){
-  const width=gap*data.actors.length
+  const width=gap*data.actors.length+clearance
   const span=2*Math.tan(cam.fov*Math.PI/360)*cam.aspect
   distance=Math.max(distance,width/(.83*span)-CAM_BACK)
  }
  data.focus={x,z};data.start={x,z:z+distance}
- data.actors.forEach((a,i)=>Object.assign(a,{x:x+(i-(data.actors.length-1)/2)*gap,z}))
+ data.actors.forEach((a,i)=>Object.assign(a,{x:x+(i-(data.actors.length-1)/2)*gap+(i<4?-.5:.5)*clearance,z}))
  const bar=document.createElement('nav')
  bar.setAttribute('aria-label','Lineup actions')
  bar.style='position:fixed;z-index:2000;top:var(--ui-top,16px);left:50%;transform:translateX(-50%);background:#fffbef;border:2px solid #29251e;border-radius:14px;display:flex;gap:2px;padding:4px;max-width:70vw;overflow:auto;pointer-events:auto'
