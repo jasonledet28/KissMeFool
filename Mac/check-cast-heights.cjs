@@ -52,3 +52,53 @@ for(const [id,[,,top]] of Object.entries(actors)){
  assert(Math.abs(all.castUnits[id]*stand-1)<1e-9,id)
 }
 console.log('Verified ruler measurements for',Object.keys(actors).length,'characters, default and custom placements, saved height, invalid inputs, lock, write failure and reset.')
+
+// Exercise the ruler's lineup controls with a repeatable random sequence.
+// Rendering and the Studio message bridge are independent of the shuffle.
+const controls={}
+function element(){
+ return {children:[],add(){},setAttribute(){},insertAdjacentHTML(){},
+  replaceChildren(){this.children=[]},append(child){this.children.push(child)}}
+}
+let seed=42
+const math=Object.create(Math)
+math.random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296)
+const panel={actors,Math:math,Option:class{},document:{createElement:element,
+ getElementById:id=>controls[id]??=element()},draw(){}}
+vm.runInNewContext(ruler.slice(ruler.indexOf('const ids='),ruler.indexOf('const actionNote='))+
+ ruler.slice(ruler.indexOf('function show(n,'),ruler.indexOf('mode.onchange='))+
+ `show(0,'artist');saved.artist=1.08;drafts.set('artist',1.12)
+ this.state=()=>({row:[...current],focus:active(),draft:value('artist'),height:saved.artist})`,panel)
+const click=id=>controls[id].onclick()
+const initial=panel.state()
+let last=initial.row
+const seen=new Set(last)
+for(let i=0;i<1000;i++){
+ click('shuffle')
+ const {row,draft,height}=panel.state()
+ assert.equal(new Set(row).size,6)
+ for(const id of row){
+  assert(actors[id]&&!last.includes(id))
+  if(seen.size<Object.keys(actors).length)assert(!seen.has(id))
+  seen.add(id)
+ }
+ assert.equal(height,1.08)
+ assert.equal(draft,1.12)
+ last=row
+}
+assert.equal(seen.size,Object.keys(actors).length)
+click('restore')
+assert.deepEqual(panel.state(),initial)
+click('kids')
+const select=controls.labels.children[2].children[0]
+select.value='ghost';select.onchange()
+const custom=panel.state()
+click('shuffle');click('restore')
+assert.deepEqual(panel.state(),custom)
+click('opening');click('prev')
+const end=panel.state()
+click('shuffle');click('next')
+assert.deepEqual(panel.state().row,initial.row)
+click('shuffle');click('prev')
+assert.deepEqual(panel.state(),end)
+console.log('1,000 shuffles passed. Full cast coverage, unique rows, drafts, saved heights, custom restore and page wrap checked.')
