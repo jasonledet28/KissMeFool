@@ -80,7 +80,7 @@ for(const [act,frames] of [['Walk',20],['Run',6],['Walk',20],['Run',20],['Walk',
   if(previousAngle!==undefined)assert(Math.abs(bag.rotation.y-previousAngle)<.12,'Carry snapped')
   previousAngle=bag.rotation.y
  }
- if(frames===20)assert(Math.abs(previousAngle-(act==='Walk'?-.42:.49))<1e-6,'Carry did not settle')
+ if(frames===20)assert(Math.abs(previousAngle-(act==='Walk'?-.08:.49))<1e-6,'Carry did not settle')
 }
 syncCast(time,0,false)
 for(const obj of placed3)assert.equal(obj.layers.mask,1)

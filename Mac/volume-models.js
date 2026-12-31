@@ -34,6 +34,12 @@ function modelReview(T,canvas){
   }
   await Promise.all([...pool.values()].map(im=>im.decode()))
   return ()=>{
+   // Bloom's bun rises past the source texture on Hop. Give both
+   // cameras matching headroom about the existing ground line.
+   const fit=id==='bloom'?.87:1
+   cam.zoom=fit
+   cam.position.y=157*unit*(1/fit-1)
+   cam.updateProjectionMatrix()
    release(active?.root)
    rig=liveActor(key,b);images=pool;prior=null
    const mouse=/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(id)||id==='ballmouse'
@@ -53,7 +59,11 @@ function modelReview(T,canvas){
    rig.reset();u={neighborRole:id,actorHeight:unit*480/1.35}
   }
   const frame=rig.sample(view,act,t)
-  if(frame)rig.draw(ctx,images,frame)
+  if(frame){
+   const base=id==='bloom'?new DOMMatrix().scale(sheet.width/480)
+    .translate(240,397).scale(cam.zoom).translate(-240,-397):undefined
+   rig.draw(ctx,images,frame,base)
+  }
   prior={dir:view,t,action}
   const motion=b.byView?.[act]?.[view]??b.settings?.[act]??{}
   const phase=(t*(motion.speed??100)/100/(b.durations?.[act]||rigEngine.clips[act]||1))%1

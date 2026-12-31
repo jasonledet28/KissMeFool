@@ -46,8 +46,8 @@ const bloomPose=(()=>{
  }
  for(const part of rig.children){
   if(part.geometry?.type==='ExtrudeGeometry'&&part.position.z<-30){
-   part.scale.z=2.3
-   part.position.z+=1.7
+   part.scale.z=1.35
+   part.position.z+=3.1
   }
  }
  pen(bun,167)
@@ -81,7 +81,7 @@ const bloomPose=(()=>{
   stroke(bun,167,.79,points)
  }
  for(const s of [-1,1]){
-  stroke(head,177,.68,[V(s*30,-9,37),V(s*27,-5,38)])
+  stroke(head,177,.68,[V(s*30,-9,31),V(s*27,-5,34)])
   stroke(coat,168,.74,[V(s*48,96,24),V(s*45,104,25)])
  }
  // Round the petticoat in depth. A turned-under edge keeps each
@@ -123,7 +123,7 @@ const bloomPose=(()=>{
  bag.scale.set(1.12,1.05,1.08)
  bread.position.x=12.5
  bread.scale.y=1.23
- bread.rotation.x=-.18
+ bread.rotation.x=-.42
  pen(bag,169)
  pen(bread,170)
  for(const child of bag.children){
@@ -232,24 +232,34 @@ const bloomPose=(()=>{
   mesh.quaternion.setFromUnitVectors(axis,dir.normalize())
  }
  const angle=(a,b,f)=>a+Math.atan2(sin(b-a),cos(b-a))*f
- function armsAt(walk,jump,worry,swing,wave,toss,t,carry){
+ const offerRotation=new T.Quaternion(),offerAngles=new T.Euler()
+ function armsAt(walk,jump,worry,swing,wave,toss,t,carry,explain){
   for(let i=0;i<2;i++){
    const sleeve=sleeves[i],wrist=i?grip:hand
    // Connect the wrist to a point *inside* the cuff in every pose.
    sleeve.rotation.set(i?-.09-.19*walk+swing:.09+.46*walk-.9*toss,
-    0,i?.55-.036*wave+.18*jump+.12*worry:-.52-.27*jump-.25*worry-.74*toss-wave*(1.49+.10*sin(t*12)),'ZXY')
+    0,i?.55-.036*wave+.18*jump+.12*worry:-.52-.27*jump-.25*worry-.74*toss,'ZXY')
+   // Sweep out from the shoulder into the space ahead of the chin.
+   const offer=wave+explain
+   if(!i)sleeve.position.z=14*offer
+   if(!i&&offer){
+    sleeve.rotation.set(sleeve.rotation.x*(1-offer)-1.88*wave-1.38*explain,
+      0,sleeve.rotation.z+(.07+.08*sin(t*8))*wave-.08*explain,'XYZ')
+   }
    cuff.set(0,-33,0).applyQuaternion(sleeve.quaternion).add(sleeve.position)
    wrist.position.set(i?17:-2,i?-66:-54,i?17:0).applyQuaternion(sleeve.quaternion).add(sleeve.position)
    if(i)wrist.position.y+=9*carry
    link(arms[i],cuff,wrist.position)
    if(!i){
     hand.quaternion.copy(sleeve.quaternion)
-    hand.rotateZ(.12-wave*(.36+.22*sin(t*12)))
-    hand.rotateY(-.46-(PI-.46)*wave)
+    hand.rotateZ(.12)
+    hand.rotateY(-.46)
+    if(offer)hand.quaternion.slerp(offerRotation.setFromEuler(offerAngles.set(
+      wave?-2.74:-2.26,wave?-.54:-.69,wave?-.03+.29*sin(t*12):-.37,'YXZ')),offer)
    }
   }
-  grip.rotation.set(.04,-.28,.48+.10*walk)
-  bag.rotation.set(.14*walk+.43*swing,-.42+.91*carry,-.065-.08*jump+.035*walk)
+  grip.rotation.set(.04,-.55,.48+.10*walk)
+  bag.rotation.set(.14*walk+.43*swing,-.08+.57*carry,-.065-.08*jump+.035*walk)
   bread.rotation.z=-.21+.042*walk+.012*sin(t*4)+.045*wave
   bag.position.set(0,74,2).multiply(bag.scale).applyQuaternion(bag.quaternion).negate().add(grip.position)
  }
@@ -298,7 +308,8 @@ const bloomPose=(()=>{
   // A little answering tilt and a settling flower on the second wave.
   const bob=sin(4*clock)*wave
   head.rotation.z+=.023*bob
-  head.rotation.y+=.068*wave*sin(2*clock-.3)
+  const explain=chatting?(1-wave)*ease(age/.22)*(.83-.17*cos(6*clock)):0
+  head.rotation.y+=.068*wave*sin(2*clock-.3)-.24*explain
   bun.rotation.x=.027*sin(4*clock-.7)*wave
   head.rotation.z+=.078*greeting-.068*wave
   head.rotation.x+=.026*greeting
@@ -310,7 +321,7 @@ const bloomPose=(()=>{
   for(const line of mouth)line.visible=!chatting
   speaking.visible=chatting;speaking.scale.y=1.9+1.57*abs(sin(clock*15))
   // Lift and turn the bag clear of her stride as she picks up speed.
-  armsAt(walk,jump,worry,c?.swing||0,wave,toss,clock,local?.runBlend??0)
+  armsAt(walk,jump,worry,c?.swing||0,wave,toss,clock,local?.runBlend??0,explain)
   const borrow=ease((join-.86)/.14)
   if(borrow){
    rig.updateWorldMatrix(true,false)

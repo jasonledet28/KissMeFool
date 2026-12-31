@@ -290,8 +290,27 @@ const ghostPose=(()=>{
   return {side,shoe,shin,sole}
  })
  const ankle=V(),hip=V(),up=V(0,1)
+ // The wire pair resets its source phase whenever the speaker changes.
+ // Carry the hover through that reset, retaining each clip's authored rate.
+ let wire
  return function ghostPose(source,t){
-  const u=source.userData,phase=(u.phase??t*.55)*TAU
+  const u=source.userData,raw=u.phase??t*.55
+  let cycle=raw,mix=1
+  if(!u.actorHeight&&u.openingRole==='ghost'){
+   if(!wire||wire.source!==source||t<wire.t||t-wire.t>.25)
+    wire={source,t,act:u.act,offset:0,start:t-1}
+   if(wire.act!==u.act){
+    wire.act=u.act
+    wire.offset=wire.cycle-raw
+    wire.start=t
+    wire.from=wire.last
+   }
+   wire.t=t
+   cycle=wire.cycle=(raw+wire.offset+1)%1
+   const f=min(1,(t-wire.start)/.18)
+   mix=f*f*(3-2*f)
+  }
+  const phase=cycle*TAU
   const talk=u.act==='Talk',run=u.act==='Run',moving=run||u.act==='Walk'
   const s=sin(phase),b=(u.castMotion?.bounce??100)/100,tilt=(u.castMotion?.tilt??100)/100
   // The wire performance and explicit Float keep their classic hover.
@@ -301,13 +320,23 @@ const ghostPose=(()=>{
   const ground=rest?0:moving?(run?3-5*cos(2*phase-.7):2-3*cos(2*phase-.7)):2.2*s+3*abs(nod)
   const sway=moving?1.5*sin(phase-.35):0
   const step=run?13*sin(2*phase)-3:8*sin(2*phase)+3*cos(2*phase)+1
-  const lift=!hover?ground*b:38+.93*b*12*s+(moving?b*(4*s-.93*step):0)+(talk?5.58*abs(sin(3*phase)):0)
-  const lean=!hover?(rest?0:talk?5*nod+2*s:moving?3*s:1.8*s):talk?5*sin(3*phase)+2*s:6+4*sin(phase-.6)+(moving?(run?11+4*s:3+2*s):1.3*s)
+  let lift=!hover?ground*b:38+.93*b*12*s+(moving?b*(4*s-.93*step):0)+(talk?5.58*abs(sin(3*phase)):0)
+  let lean=!hover?(rest?0:talk?5*nod+2*s:moving?3*s:1.8*s):talk?5*sin(3*phase)+2*s:6+4*sin(phase-.6)+(moving?(run?11+4*s:3+2*s):1.3*s)
+  let drift=hover?(moving?1.86*s:0):sway
+  lean*=tilt
+  if(!u.actorHeight&&u.openingRole==='ghost'){
+   if(mix<1){
+    lift+=(wire.from.lift-lift)*(1-mix)
+    lean+=(wire.from.lean-lean)*(1-mix)
+    drift+=(wire.from.drift-drift)*(1-mix)
+   }
+   wire.last={lift,lean,drift}
+  }
   const heading=Math.atan2(u.hx??-.35,u.hz??1)
   ghost.root.rotation.y=heading
-  sheet.position.set(hover?(moving?1.86*s:0):sway,73+lift,0)
+  sheet.position.set(drift,73+lift,0)
   const pitch=hover||rest?0:talk?3+3*nod:moving?(run?11:3)+2*s:1.2*s
-  sheet.rotation.set(pitch*tilt*PI/180,0,-lean*tilt*PI/180)
+  sheet.rotation.set(pitch*tilt*PI/180,0,-lean*PI/180)
   beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(phase/TAU-.68)/.05))
   drape.material.uniforms.speaking.value=talk?1:0
   crown.position.set(-16,181+4*sin(phase-1.2),4)
