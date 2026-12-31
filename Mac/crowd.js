@@ -293,6 +293,14 @@ function startResidents(data,liveImages){
    config.rope=dir===1?-1:1
    config.ropeX=46*Math.abs(Math.sin(dir*Math.PI/4))
   }
+  // The opening Ghost is a scripted resident while on the wire and a
+  // live walker after departure. Keep the saved cadence on both paths.
+  const storyGhost=role==='ghost'&&window.openingCast?.includeCast
+  if(storyGhost||u.neighborRole&&useRig){
+   const bundle=data.liveRigs?.[part]
+   u.castMotion=bundle?.byView?.[act]?.[dir]??bundle?.settings?.[act]
+   if(storyGhost)config.speed=u.castMotion?.speed??config.speed
+  }
   const length=clips[act]||1
   if(u.act!==act){u.act=act;u.phase=((i??who)*.382)%1}
   // A timed action must stay on the prop's beat, even across distance tiers.
