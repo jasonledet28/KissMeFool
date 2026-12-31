@@ -1,4 +1,4 @@
-const rigReview=(()=>{
+function createMotionReview(animation){
 
  // Read the published Parts project. Review never changes the motion bank,
  // Parts selection, Cast Review votes or any of the underlying rigs.
@@ -38,6 +38,7 @@ const rigReview=(()=>{
  let row=rows.find(r=>r.id===(pref.id||'r27'))||rows[0],dir=directions[pref.dir]?+pref.dir:2
  let act=rigActions.includes(pref.act)?pref.act:'Run',group=groups.includes(pref.group)?pref.group:'All'
  let layout=modes.includes(pref.layout)?pref.layout:'Solo'
+ let cadence=0, exposure=0
  let speed=[.25,.5,1,1.5].includes(pref.speed)?pref.speed:1
  let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0
  let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false
@@ -106,6 +107,7 @@ const rigReview=(()=>{
       <input id="rrScrub" aria-label="Frame" type="range" min="0" value="0" step="1">
       <button id="rrForward" title="Next frame (.)" aria-label="Next frame">›</button>
       <output id="rrFrame"></output>
+      ${animation?'<select id="rrCadence" aria-label="Pose rate" title="Preview only · held poses at 1× speed"><option value="0">Native</option><option value="8">8 fps</option><option value="12">12 fps</option><option value="18">18 fps</option><option value="24">24 fps</option></select>':''}
       <select aria-label="Playback speed" id="rrSpeed">${options([.25,.5,1,1.5].map(n=>[n,n+'×']),speed)}</select>
      </div>
     </div>
@@ -376,10 +378,19 @@ const rigReview=(()=>{
   if(!active||!ready||!playing)return
   const dt=last?Math.min(80,Math.max(0,now-last)):0
   last=now
+  // One exposure clock for every tile. Retain fractional holds, including
+  // at 18 fps, without changing source timing, pins or the game clock.
+  let elapsed=dt*speed
+  if(cadence){
+   exposure+=elapsed*cadence
+   const ticks=Math.floor((exposure+1e-6)/1000)
+   exposure-=ticks*1000
+   elapsed=ticks*1000/cadence
+  }
   // Keep the scrubber on the selected tile. Others can have different
   // speeds and cycle lengths, even when showing the same action.
   for(const tile of tiles)if(tile.c.act!=='Rest'){
-   tile.phase+=dt*speed*tile.c.speed/(100000*tile.seconds)
+   tile.phase+=elapsed*tile.c.speed/(100000*tile.seconds)
   }
   phase=solo.phase
   paint(dt);schedule()
@@ -389,7 +400,7 @@ const rigReview=(()=>{
   for(const tile of tiles){
    const {c,frames,phase:u}=tile
    const n=frameAtPhase(u,frames)
-   const time=c.act==='Rest'?null:n/frames+(c.part==='Mountain · Ink'?Math.floor(u)%orbitCycles(c):0)
+   const time=c.act==='Rest'?null:cadence&&playing?u:n/frames+(c.part==='Mountain · Ink'?Math.floor(u)%orbitCycles(c):0)
    if(tile.last===time&&!tile.blend)continue
    if(tile.blend)tile.blend.progress+=dt/actionBlendMs
    const result=window.characterPose(c,time,false,time===null,tile.blend,tile)
@@ -944,6 +955,10 @@ const rigReview=(()=>{
    delete previews[keyFor()]
    tune()
   }
+  if(animation)by('Cadence').onchange=e=>{
+   cadence=Number(e.target.value);exposure=0;last=0
+   paint(0)
+  }
   by('Speed').onchange=e=>{speed=+e.target.value;persistPrefs()}
   for(const b of by('Actions').children)b.onclick=()=>change(row,rigActions[+b.dataset.index],dir)
   for(const b of by('Modes').children)b.onclick=()=>{layout=modes[+b.dataset.index];refresh()}
@@ -989,4 +1004,6 @@ const rigReview=(()=>{
   if(active){syncReview();refresh()}
  },get busy(){return saving||attaching.size>0||submitting}}
 
-})()
+}
+
+const rigReview=createMotionReview(false)

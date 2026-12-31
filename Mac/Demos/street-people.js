@@ -299,6 +299,10 @@ const syncPeople3=(()=>{
   grin.moveTo(-7,1);grin.quadraticCurveTo(-1,-1.2,7.5,2.3)
   grin.bezierCurveTo(5,-5.8,-3,-6.2,-7,1)
   const mouth=dye(add(face,new T.Mesh(new T.ShapeGeometry(grin,12),mat(black)),0,-16,41),168)
+  // Keep the two corners of his smile on the curved cheek in profile.
+  smile.position.z=40.85
+  seatInk(smile,skin)
+  seatInk(mouth,skin)
   const cap=group(head,0,27,0)
   dot(cap,171,coral,0,-1,0,46,38.25,44,56)
   const rim=band(cap,172,coral,-14,23,51,50.5,.96)
@@ -325,9 +329,10 @@ const syncPeople3=(()=>{
    band(upper,167,black,-14,1.65,12.35,12.35)
    const armId=s<0?170:189
    const arm=dye(rod(body,cream,5.45,V(),V(0,1)),armId)
-   const lower=dye(rod(body,cream,5.45,V(),V(0,1)),armId)
+   const lower=dye(rod(body,cream,5.45,V(),V(0,1),5.95,16),armId)
    const elbow=dot(body,armId,cream,0,0,0,5.48),wrist=group(body)
    kidHand(wrist,s<0)
+   if(s>0)wrist.scale.set(1.08,1.08,1.24)
    let can
    if(s<0){
     can=group(body)
@@ -390,17 +395,19 @@ const syncPeople3=(()=>{
   root.rotation.y=corner?corner.yaw:Math.atan2(u.hx??0,u.hz??1)
   body.position.set((fast?2.2:3.6)*shift+1.8*wave,56-8*(dip+1-out)+rise+.82*breath,9*reach)
   body.rotation.set(lean+.32*dip+.04*reach+.66*(1-out),-.095*drive-.052*wave,roll-.036*wave)
+  // A walker facing along the avenue is not necessarily in profile.
+  // Measure the view from the actor, keeping the choreographed spray fixed.
+  const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
+  const yaw=bearing-root.rotation.y,profile=sin(yaw)**4
+  const glance=.36*sin(yaw)*profile*(1-dip)
   head.rotation.set(.14*dip-.08*look+.016*breath-.54*lean-.03*weight*cos(beat-1.94)+nod,
-    .52*look+.088*drive-.12*reach-.06*chat*sin(phrase),
+    .52*look+glance+.088*drive-.12*reach-.06*chat*sin(phrase),
     .13*look-.64*roll+.052*chat-.082*wave)
   head.position.y=93-.74*weight*cos(beat-1.95)+.36*breath
   cap.rotation.z=-.024*wave+.014*weight*sin(stride-.8)
   hood.rotation.x=.07*weight*sin(beat-1.6)
   head.updateWorldMatrix(true,false)
-  const yaw=-root.rotation.y,profile=sin(yaw)**4
   // Let the head mesh occlude the fixed eyes, cheeks and ears.
-  smile.position.z=40.85
-  mouth.position.z=41.3
   mouth.scale.y=.32+1.07*speech
   mouth.visible=speech>.07
   smile.visible=speech<.18
@@ -409,7 +416,7 @@ const syncPeople3=(()=>{
   }
   for(const limb of limbs){
    const {s,arm,lower,elbow,upper,wrist,can}=limb
-   poseKidFoot(limb,body,castStep(gait,s,gait.run?16:8),gait,dip,out,step,yaw)
+   poseKidFoot(limb,body,castStep(gait,s,gait.run?16:8),gait,dip,out,step,-root.rotation.y)
    // Keep both links at their drawn lengths. Angles swing forward in
    // the direction of travel and open outward from the shoulder.
    const a=upper.position,b=elbow.position,c=wrist.position
@@ -438,11 +445,12 @@ const syncPeople3=(()=>{
     // The elbow leads the open hand into the greeting. Keep the hand
     // moving on its own smaller arc after the upper arm settles.
     // Send the palm ahead of the brim before turning it upright.
-    a.z+=14*lift+10*phrase
-    spread=mix(.49-.13*weight+.1*phrase,.78+.09*flick,lift)
-    pitch=mix(-.12-.48*nearPalm*pace*weight*max(0,push)-.03*breath+(.61+.38*pace)*push-.46*pace*weight+1.24*phrase,1.03,lift)
-    open=mix(.19+.2*phrase,.46+.15*flick,lift)
-    bend=mix(.29-.34*nearPalm*pace*weight*max(0,trail)+.05*breath+(.55+.26*pace)*trail+.79*pace*weight+1.67*phrase,2.03,lift)
+    a.z+=(14-18*max(0,sin(2*yaw))*ease(2*cos(yaw)))*lift+10*phrase
+    const reachSide=max(0,sin(2*yaw))*ease(2*cos(yaw))
+    spread=mix(.49-.13*weight+.1*phrase, .78+.09*flick+.57*reachSide,lift)
+    pitch=mix(-.12-.48*nearPalm*pace*weight*max(0,push)-.03*breath+(.61+.38*pace)*push-.46*pace*weight+1.24*phrase,1.29,lift)
+    open=mix(.19+.2*phrase,.46+.15*flick+.34*reachSide,lift)
+    bend=mix(.29-.34*nearPalm*pace*weight*max(0,trail)+.05*breath+(.55+.26*pace)*trail+.79*pace*weight+1.67*phrase,2.48,lift)
    }
    b.set(a.x+s*25*sin(spread),a.y-25*cos(spread)*cos(pitch),a.z+25*cos(spread)*sin(pitch))
    c.set(b.x+s*22*sin(open),b.y-22*cos(open)*cos(bend),b.z+22*cos(open)*sin(bend))
@@ -462,11 +470,12 @@ const syncPeople3=(()=>{
     can.position.set(0,-1,14).applyQuaternion(wrist.quaternion).add(c)
    }else{
     // Keep the thumb readable as the relaxed arm turns through profile.
-    const inward=ease((sin(yaw)-.14)/.45)
+    // Blend periodic angles, never a fraction of a wrapped heading.
+    const relaxed=.08+.91*sin(yaw)+.65*sin(2*yaw)
     const speak=chat*(1-lift)
-    wrist.rotation.set(-.44*bend*(1-lift-speak)-1.47*speak-2.42*lift,
-     0,open*(1-lift-speak)+.38*speak+lift*(.08+.29*sin(3*TAU*phase-1.2)))
-    wrist.rotateY((yaw+.09-.16*sin(2*yaw)-PI*inward)*(1-lift-speak)-.66*lift-1.24*speak)
+    wrist.rotation.set(-.44*bend*(1-lift-speak)-1.27*speak-2.73*lift,
+     0,open*(1-lift-speak)+.38*speak+lift*(.08+.29*sin(3*TAU*phase-1.2)-.79*max(0,sin(2*yaw))*ease(2*cos(yaw))))
+    wrist.rotateY(relaxed*(1-lift-speak)-(.16+1.55*sin(yaw)*(1-.88*cos(yaw)))*lift-(.86+.42*profile)*speak)
    }
 
   }
