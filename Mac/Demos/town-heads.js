@@ -18,22 +18,83 @@ function sculptTownHead(role,p,lead,skip){
  let depth,surface
  // The original ink landmarks stay in the saved head frame. Raised
  // eyes and attachments share its turn and never change with the camera.
- if(['kid','r0','r26','r28','r32'].includes(role)){
+ if(role==='r10'||role==='buyer'||role==='r16'){
+  const dog=role==='r10',bones=role==='r16'
+  const rx=w*.49,ry=bones?51:h*.49,cy=bones?9:0
+  depth=rx*.86
+  const radius=(x,y)=>depth*inside(1-(x/rx)**2-((y-cy)/ry)**2)
+  surface=radius
+  dot(skin,0,cy,0,rx,ry,depth)
+  if(dog){
+   // Pendant ears curve around the sides. The spot is a curved patch
+   // of fur, and the nose and mouth sit on a separate projecting muzzle.
+   for(const s of [-1,1]){
+    const ear=group(node,s*40,s<0?38:33,-3)
+    ear.rotation.z=s*.26
+    ring(ear,tag,black,[[1,0,0],[0,8,6],[-8,13,10],[-30,16,14],[-52,19,17],[-65,17,14],[-72,10,9],[-75,0,0]],([y,r,d],a)=>V(s*min(8,-y*.32)+r*sin(a),y,d*cos(a)))
+   }
+   ring(node,tag,black,[0,.25,.5,.75,1],(r,a)=>{
+    const x=-15+16*r*sin(a),y=6+17*r*cos(a)
+    return V(x,y,radius(x,y)+.55)
+   })
+   dot(skin,-2,-21,40,25,18,19,225)
+   dot(black,-1,-14,58,10,6,6,225)
+   for(const id of ['nose','ear_left','ear_right','eye_spot','muzzle'])skip.add(id)
+   surface=(x,y)=>y<-13?40+19*inside(1-((x+2)/25)**2-((y+21)/18)**2):radius(x,y)
+  }else if(bones){
+   // Curve the teeth around the jaw instead of projecting the bars
+   // across a flat chin. The fracture continues over the forehead.
+   const rows=[[-59,0,0],[-58,25,28],[-55,30,34],[-51,32,36],[-24,33,38],[-15,32,34],[0,0,0]]
+   const jaw=([y,r,d],a)=>V(r*pow(sin(a),.59),y,9+d*pow(cos(a),.59))
+   const chin=group(node)
+   p.chin=chin
+   ring(chin,tag,skin,rows,jaw)
+   for(const a of [-.96,-.31,0,.31,.96])dye(path(chin,black,1.65,[-48,-41,-35].map(y=>jaw([y,32.8,37.5],a))),tag)
+   dye(path(chin,black,1.56,Array.from({length:25},(_,i)=>jaw([-41,33,37.6],(i-12)*.105))),tag)
+   line(1.06,[[-15,57],[-8,49],[-12,46],[-5,39]].map(([x,y])=>V(x,y,radius(x,y)+.56)))
+   surface=(x,y)=>max(radius(x,y),y<-23?46:0)
+   const nose=new T.Shape()
+   nose.moveTo(0,4);nose.lineTo(5,-4);nose.lineTo(-5,-4);nose.closePath()
+   dye(add(node,new T.Mesh(new T.ExtrudeGeometry(nose,{depth:10,bevelEnabled:false}),mat(black)),0,-19,38),tag)
+   skip.add('mouth');skip.add('nose')
+  }else{
+   dot(black,0,14,-26,65,55,39)
+   for(const s of [-1,1]){
+    dot(black,57*s,16,-3,10,29,26)
+    dot(skin,61*s,-5,10,9,13,10,225)
+   }
+   // Two swept halves meet under the nose. Anchor each to the cheek.
+   for(const side of [-1,1]){
+    const tuft=dot(black,side*13,-24,50,16,6.8,10)
+    tuft.rotation.z=-side*.23
+    tuft.rotation.y=side*.36
+   }
+   skip.add('mustache');skip.add('mustache_right')
+  }
+ }else if(['kid','r0','r26','r28','r32'].includes(role)){
   const rabbit=role==='r0',fish=role==='r26',dino=role==='r32',monster=role==='r28'
   const rx=w*.49,ry=h*.49,off=w*(.5-l.px)
   depth=rx*(fish?.77:.88)
-  const n=dino?3.1:monster||rabbit?2.16:2
-  surface=(x,y)=>depth*max(0,1-abs((x-off)/rx)**n-abs(y/ry)**n)**(1/n)
+  // The jaw leads the forehead. Round the cheeks across the face
+  // while preserving the broader, squared silhouette in front.
+  const n=dino?2.84:monster||rabbit?2.16:2
+  const jaw=y=>dino?8*ease((-y+1)/22):0
+  const bend=dino?1.52:n
+  surface=(x,y)=>{
+   const r=max(0,1-abs(y/ry)**n)**(1/n)
+   return jaw(y)+depth*r*max(0,1-abs((x-off)/(rx*r||1))**bend)**(1/bend)
+  }
   const rows=Array.from({length:41},(_,i)=>-PI*.5+PI*i/40)
   ring(node,tag,skin,rows,(b,a)=>{
    const latitude=pow(cos(b),2/n)
-   return V(off+rx*pow(sin(a),2/n)*latitude,ry*pow(sin(b),2/n),depth*pow(cos(a),2/n)*latitude)
+   const y=ry*pow(sin(b),2/n)
+   return V(off+rx*pow(sin(a),2/bend)*latitude,y,jaw(y)+depth*pow(cos(a),2/bend)*latitude)
   },64)
   const gold=0xffc242
   if(dino||monster){
    for(const side of [-1,1]){
     const id=(dino?'spike_':'horn_')+(side<0?'left':'right')
-    const base=group(node,dino?(side<0?-26:12):side*30,ry-18,side*2)
+    const base=group(node,dino?(side<0?-26:12):side*30,ry-18,side*(dino?12:2))
     const horn=dino?[[0,0,14],[12,0,13],[25,-2,7],[39,-4,1],[40,-4,0]]:
      [[-11,-5,13,.88],[-3,4,13,.82],[3,10,10.5,.65],[10,14,8,.46],[19,16,5,.19],[29,16,2.2,-.08],[37,14,0,-.14]]
     const arc=([y,x,r,t=0],a)=>V(side*(x+r*sin(a)*cos(t)),y-r*sin(a)*sin(t),.88*r*cos(a))
@@ -232,7 +293,7 @@ function sculptTownHead(role,p,lead,skip){
   ring(orbit,229,0xffc340,[[0,68,68],[-3.6,75,75],[0,80,80],[3.6,75,75],[0,68,68]],shape,96)
   skip.add('ring');skip.add('ring_back')
  }else return false
- p.solidEyes=['kid','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
+ p.solidEyes=['r10','buyer','r16','kid','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
  p.radius=depth
  p.zAt=(x,y)=>lead+surface(x-origin.x,y-mid)
  p.tag=tag

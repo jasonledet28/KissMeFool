@@ -120,7 +120,8 @@ function makeTownLegs(root,body,parts,key){
    paintMesh(leg,side<0?165:166)
    body.add(shoe)
    shoe.scale.y*=.85
-   shoe.rotation.set(.39,side*1.24,0,'YXZ')
+   // Keep the relaxed turnout while countering the saucer's forward tilt.
+   shoe.rotation.set(.085,side*1.02,0,'YXZ')
    shoe.position.copy(ankle).sub(V(0,30*shoe.scale.y,-sx).applyQuaternion(shoe.quaternion))
    continue
   }

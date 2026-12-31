@@ -1003,15 +1003,6 @@ window.runLab=async data=>{
   peakFrame=frames=0;lastSample=time
  }
  const lookup=id=>actors.find(a=>a.id===id)
-  if(placed3&&!data.lineup?.round&&!a.originalRig){
-   const role=a.part?(roles3[a.part]??window.openingCast?.roles?.[a.part]):a.who===0?'mountain':null
-   if(role&&(['Idle','Rest','Walk','Run','Wave','Talk'].includes(a.act)||
-      (a.act==='Hop'&&window.openingCast.roles?.[a.part])||(a.act==='Float'&&role==='r62'))){
-    Object.assign(sprite.userData,{neighborRole:role,hx:a.hx,hz:a.hz,act:a.act,phase:0,actorHeight:a.height})
-    if(role==='ballmouse')sprite.userData.dribble=true
-    placed3.push(sprite)
-   }
-  }
  window.labWatchSteps=add=>{
   for(const a of actors){
    if(a.stage!==1&&a.stage!==2)continue
@@ -1051,19 +1042,18 @@ window.runLab=async data=>{
   a.sprite=sprite;a.cache=new Map()
   const heading=(a.dir??0)*Math.PI/4
   a.hx=Math.sin(heading);a.hz=Math.cos(heading)
+  if(placed3&&!data.lineup?.round&&!a.originalRig){
+   const role=a.part?(roles3[a.part]??window.openingCast?.roles?.[a.part]):a.who===0?'mountain':null
+   if(role&&(['Idle','Rest','Walk','Run','Wave','Talk'].includes(a.act)||
+      (a.act==='Hop'&&window.openingCast.roles?.[a.part])||(a.act==='Float'&&role==='r62'))){
+    Object.assign(sprite.userData,{neighborRole:role,hx:a.hx,hz:a.hz,act:a.act,phase:0,actorHeight:a.height})
+    if(role==='ballmouse')sprite.userData.dribble=true
+    placed3.push(sprite)
+   }
+  }
   if(a.part){
    // Prefer an exact view, then its mirror, then the closest available art.
    const available=a.live?.available??Object.keys(a.drawings).map(Number)
-   if(sprite.userData.neighborRole){
-    const u=sprite.userData
-    u.act=talk===a.id?'Talk':data.lineup?.act??a.act
-    // Use the same view and final motion overrides as the saved 2D rig.
-    // Integrate the new rate on turns without changing the planted foot.
-    const dir=actorView(u,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
-    const bundle=data.liveRigs?.[a.part]
-    u.castMotion=bundle?.byView?.[u.act]?.[dir]??bundle?.settings?.[u.act]??a.motion
-    if(u.act==='Walk'||u.act==='Run')u.phase=(u.phase+dt*(u.castMotion?.speed??100)/100/(clips[u.act]||1))%1
-   }
    a.views=Array.from({length:8},(_,dir)=>{
     let best=Infinity,choice
     for(const id of available)for(const flip of [false,true]){
@@ -1104,6 +1094,20 @@ window.runLab=async data=>{
   }
   for(const a of actors){
    const sprite=a.sprite
+   if(sprite.userData.neighborRole){
+    const u=sprite.userData
+    u.act=talk===a.id?'Talk':data.lineup?.act??a.act
+    // Use the same view and final motion overrides as the saved 2D rig.
+    // Integrate the new rate on turns without changing the planted foot.
+    const dir=actorView(u,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
+    const bundle=data.liveRigs?.[a.part]
+    u.castMotion=bundle?.byView?.[u.act]?.[dir]??bundle?.settings?.[u.act]??a.motion
+    const floating=u.neighborRole==='r62'&&u.act==='Float'
+    if(u.act==='Walk'||u.act==='Run'||floating){
+     const duration=(floating&&bundle?.durations?.Float)||clips[u.act]||1
+     u.phase=(u.phase+dt*(u.castMotion?.speed??100)/100/duration)%1
+    }
+   }
    const distanceToCamera=Math.hypot(cam.position.x-a.x,cam.position.z-a.z)
    const distanceToPlayer=Math.hypot(P.x-a.x,P.z-a.z)
    // Authored residents keep quest progress and clocks outside the active

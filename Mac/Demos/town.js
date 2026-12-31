@@ -8,6 +8,10 @@ function townActionClock(){
    c={phase:0,t,wave:0}
    clocks.set(u,c)
   }
+  // A placed speaker eases into and out of the conversational turn.
+  const target=u.act==='Talk'?1:0
+  c.voice=(c.voice??target)+(target-(c.voice??target))*min(1,(t-c.t)*10)
+  g.voice=placed?c.voice:target
   if(c.act!==u.act){c.phase=0;c.t=t;c.act=u.act}
   const duration=u.act==='Wave'?2:1
   c.phase=(c.phase+(t-c.t)*(u.castMotion?.speed??100)/(100*duration))%1
@@ -331,11 +335,17 @@ function makeTown3(key,bundle,images,solver=liveActor){
  if(skull.solidEyes)for(const id of ['eye_left','eye_right']){
   const p=parts.get(id)
   if(!p)continue
-  const {x,y}=p.origin,l=p.l
-  const eye=group(head,x-skull.origin.x,y-skull.origin.y,skull.zAt(x,y)-.27)
+  const l=p.l,dino=role==='r32',y=p.origin.y+(dino?4:0)
+  const x=dino?skull.origin.x+(id==='eye_left'?-19:18):p.origin.x
+  const eye=group(head,x-skull.origin.x,y-skull.origin.y,skull.zAt(x,y)-(dino?.55:.27))
   eye.name=id
-  const r=l.w*l.scale*.46
-  paintMesh(egg(eye,0x241d17,0,0,0,r,l.h*l.scale*.475,r*1.06,24),skull.tag)
+  const r=l.w*l.scale*(dino?.64:.46)
+  if(role==='buyer'||role==='r10')eye.position.z+=1.6
+  if(role==='r10'&&id==='eye_left')eye.position.z+=1
+  if(dino)eye.rotation.y=id==='eye_left'?-.66:.66
+  if(role==='r16'||role==='buyer'||role==='r10')eye.rotation.y=id==='eye_left'?-.47:.47
+  const spot=role==='r10'&&id==='eye_left'
+  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
   eyes.push(eye);skip.add(id)
  }
  const pony=stock&&role==='r17'&&parts.get('pony')?.l.parent==='forearm_left'
@@ -433,12 +443,45 @@ function makeTown3(key,bundle,images,solver=liveActor){
   for(const [id,o] of [['arm',shoulder],['forearm',elbow],['hand',wrist],['shoulder',shoulder]]){
    const p=parts.get(id+'_'+end)
    if(!p)continue
-   if(stock&&role==='king'&&id==='forearm'&&fore&&hand){
-    // Support the original fur and hand ink on a continuous core.
+   if(stock&&role==='buyer'&&fore&&hand){
+    const tag=side<0?222:223
+    if(id==='arm'){
+     const cuff=elbow.position.clone().multiplyScalar(.72)
+     paintMesh(rod(shoulder,0xd67858,15,V(),cuff,17,24),tag)
+     paintMesh(egg(shoulder,0xd67858,0,0,0,15),tag)
+     paintMesh(rod(shoulder,0x241d17,17.3,cuff.clone().multiplyScalar(.88),cuff.clone().multiplyScalar(.94),17.3,24),tag)
+     paintMesh(rod(shoulder,paper,6.4,cuff,elbow.position,6.2,24),tag)
+    }else if(id==='forearm'){
+     paintMesh(rod(elbow,paper,6.2,V(),wrist.position,5.5,24),tag)
+     paintMesh(egg(elbow,paper,0,0,0,6.2),tag)
+    }else if(id==='hand'){
+     const palm=group(wrist)
+     syncPeople3.openHand(palm,tag)
+     palm.scale.set(-side*1.07,1.08,1.55)
+     palm.rotation.y=side*.66
+    }
+    joints.set(p.l.id,o)
+    continue
+   }
+   if(stock&&role==='king'&&fore&&hand&&(id==='forearm'||id==='hand')){
+    // Taper to the saved wrist. Keep the shared palm's own finger ink.
     const tag=side<0?222:223,fur=0x9b644a
-    paintMesh(rod(elbow,fur,11.4,V(),wrist.position,9.5,24),tag)
-    paintMesh(egg(elbow,fur,0,0,0,11.4),tag)
-    paintMesh(egg(wrist,fur,0,0,0,9.5),tag)
+    if(id==='forearm'){
+     paintMesh(rod(elbow,fur,11.4,V(),wrist.position,6.8,24),tag)
+     paintMesh(egg(elbow,fur,0,0,0,11.4),tag)
+    }else{
+     const palm=group(wrist),color=pigment(fur,tag)
+     syncPeople3.openHand(palm,tag)
+     palm.scale.set(-side*1.2,1.2,1.75)
+     palm.rotation.set(0,side*.62,side*.19)
+     palm.traverse(m=>{
+      if(!m.isMesh)return
+      const a=m.geometry.attributes.pigment.array
+      for(let i=0;i<a.length;i+=4)a.set(color,i)
+     })
+    }
+    joints.set(p.l.id,o)
+    continue
    }
    if(pilot&&id!=='hand'){
     // The sleeve and forearm slope forward to the circular rim.
@@ -497,6 +540,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(/^(eye|nose|mouth|whisker)/.test(id)&&parts.has('muzzle'))z+=parts.get('muzzle').radius||0
   }
   if(name==='Gus'&&/^eye_/.test(id)){anchor=skull;z=9;thick=.06}
+  if(stock&&role==='r10'&&id==='mouth')z=1.3
   if(id==='paint_spots'&&parts.get('apron')?.mesh){anchor=parts.get('apron');z=.84}
   if(id==='flower_clip'){anchor=skull;z=16;thick=.17}
   if(id==='petals'){anchor=null;thick=.85;z=lead-3}
@@ -598,7 +642,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    // Look along the pavement as the weight moves from heel to toe.
    // Both eyes travel with the head, even through a side-on pass.
    if(skull!==torso){
-    head.rotation.y+=g.weight*.145*sin(g.phase*TAU-.6)+(talk?.31*sin(t*2.7):0)
+    head.rotation.y+=g.weight*.145*sin(g.phase*TAU-.6)+g.voice*.31*sin(t*2.7)
    }
    const beat=listen*(1-g.weight)
    if(name==='Bea'){head.rotation.x+=beat*.24;head.rotation.y+=beat*.26}
@@ -648,6 +692,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
   if(followCord)followCord()
   for(const eye of eyes)eye.scale.y=still?1:1-.92*max(0,1-abs(t%3.72-2.4)/.078)
+  if(skull.chin)skull.chin.position.y=talk?-3.6*chat:0
   if(roundFace&&role==='r12'&&mouth)mouth.rotation.x=talk?.135+.10*chat:0
   else if(mouth)mouth.scale.y=talk?1.25+.49*chat:1
   for(const {target,id} of accents)target.rotation.z=still?0:(/left/.test(id)?-1:1)*(.05*breath+.06*g.drive+.003*hop)

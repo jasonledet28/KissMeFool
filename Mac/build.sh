@@ -83,6 +83,7 @@ node Mac/check-asset-review-ui.cjs "$res"
 node Mac/check-agents.cjs "$res"
 node Mac/check-character-development.cjs "$res"
 node Mac/check-game-start.cjs
+node Mac/check-ghost-mouse-float.cjs "$res/runtime.js"
 node Mac/check-live-motion.cjs "$res"
 node Mac/check-mountain-clouds.cjs "$res/runtime.js"
 ditto Mac/Original-Likes "$res/Original-Likes"

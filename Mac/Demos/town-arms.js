@@ -123,7 +123,7 @@ function makeTownArms(key,body,parts,bundle,joints){
  return function poseTownArms(g,t,u,hop){
   const beat=TAU*t*(u.castMotion?.speed??100)/100
   const weight=g.weight,run=g.runBlend,jump=clamp(hop/46)
-  const chat=u.act==='Talk'?.76+.14*sin(beat*2):0
+  const chat=(g.voice??(u.act==='Talk'?1:0))*(.76+.14*sin(beat*2))
   const breathe=u.act==='Rest'?0:sin(.44*beat)*(1-weight)
   for(const arm of arms){
    const {side:s,shoulder,elbow,wrist,onHip,top,bottom,spread}=arm

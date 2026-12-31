@@ -368,10 +368,13 @@ const syncRope3=(()=>{
   const pts=[],idx=[],n=96
   for(let j=0;j<n;j++){
    const a=TAU*j/n,x=sin(a),z=cos(a)
-   const drop=-85+5.4*(1-abs(j%8-4)/2)
-   const rows=[[0,drop+5],[31,drop+1],[34,drop],[32,-65],[31,-36]]
-   for(let y=-21;y<=3;y+=3)rows.push([31.3,y])
-   for(let k=1;k<=18;k++)rows.push([31.3*cos(k*PI/36),3+30*sin(k*PI/36)])
+   // Pair the front and back notches so the far edge never fills
+   // the near edge's four openings in the standing silhouette.
+   const fold=abs(x)*4
+   const drop=-89+11*abs(fold-2*Math.round(fold*.5))
+   const rows=[[0,-50],[31,drop+1],[34,drop],[32,-65],[31,-36]]
+   for(let y=-21;y<=3;y+=3)rows.push([31.3,y-6])
+   for(let k=1;k<=18;k++)rows.push([31.3*cos(k*PI/36),-3+30*sin(k*PI/36)])
    rows.forEach(([r,y],k)=>{
     const bridge=z>0?6.7*Math.exp(-((x*r)**2/24+(y+3)**2/312)):0
     pts.push(r*x,y,4+z*r*.93+bridge)
@@ -410,9 +413,9 @@ const syncRope3=(()=>{
   const eyes=[],ears=[],feet=[],hands=[],tail=group(body,0,12,-20)
   // Trace the low curl back from the hem. Keep the entire tail behind
   // the dress as the front silhouette becomes a side view.
-  const curl=[V(),V(-5,-9,-18),V(-15,-17,-32),V(-32,-15,-49),V(-41,-8,-57),V(-46,-10,-61),V(-45,-16,-63)]
+  const curl=ghost?[V(),V(-17,-6,-16),V(-34,-9,-21),V(-48,-4,-26),V(-58,7,-34),V(-64,6,-36),V(-65,-3,-37)]:[V(),V(-5,-9,-18),V(-15,-17,-32),V(-32,-15,-49),V(-41,-8,-57),V(-46,-10,-61),V(-45,-16,-63)]
   path(tail,ink,1.93,curl,35)
-  egg(tail,ink,-45,-16,-63,1.94)
+  egg(tail,ink,...curl[curl.length-1].toArray(),1.94)
   if(ghost)tail.traverse(o=>{if(o.isMesh)o.userData.line=3})
   const z=orange?10:4
   const cheeks=ghost?ghostSheet(head3):add(head3,new T.Mesh(new T.SphereGeometry(1,64,36),mat(paper)),0,orange?-3:0,z)
@@ -463,7 +466,7 @@ const syncRope3=(()=>{
     lobe.userData.line=orange?3:side<0?2:1
     ears.push(ear)
    }
-   const eye=egg(head3,ink,side*7.9,orange?-3:-1,z+29.5,2.48,4.7,1.4,20)
+   const eye=egg(head3,ink,side*7.9,ghost?-9:orange?-3:-1,z+29.5,2.48,4.7,1.4,20)
    eye.userData.line=2
    seatInk(eye,cheeks)
    eyes.push(eye)
@@ -521,7 +524,7 @@ const syncRope3=(()=>{
    egg(body,ink,0,26,front(0,26),3.38,3.38,1.18)
    egg(body,trim,0,26,front(0,26)+1.05,2.04,2.04,.48)
   }
-  egg(head3,ink,0,orange?-12:-9.6,z+33.6,4.08,3.72,4.1,20).userData.line=2
+  egg(head3,ink,0,ghost?-17:orange?-12:-9.6,z+(ghost?31.8:33.6),4.08,3.72,4.1,20).userData.line=2
   const mouth=ghost?group(head3):egg(head3,ink,0,orange?-19:-16,z+27.4,3,2,1.42)
   mouth.userData.line=2
   const glasses=eyewear(ch,head3),hat=wardrobe(ch,head3,fabric)

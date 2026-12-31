@@ -42,6 +42,13 @@ function makeCourt3(root,parts,key,bundle){
    const f=(y-p[0])/(q[0]-p[0]),w=mix(p[1],q[1],f),d=mix(p[2],q[2],f)
    return V(cx(y)+side*(w*Math.sqrt(1-(z/d)**2)+.58),hip.y+y,z)
   }
+  if(ace){
+   // A stitched edge remains on the jersey as the shoulder rolls.
+   // The only exposed skin should belong to the actual moving arm.
+   const lip=Array.from({length:23},(_,i)=>opening(.95,1.3+i*.164))
+   dye(path(torso,pen,1.18,lip,30),209).name='Armhole binding'
+   continue
+  }
   ring(torso,209,cream,[0,.25,.5,.75,1],opening).name='Armhole'
   seam(torso,209,pen,1.38,a=>opening(1,a))
  }
