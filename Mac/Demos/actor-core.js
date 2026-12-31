@@ -55,7 +55,7 @@ const paint=new T.ShaderMaterial({
  }
  // Draw the outer edge inside the model, leaving the silhouette and
  // background intact. A seam belongs to the nearer of its two surfaces.
- bool kidPart(float tag){return (tag>=165. && tag<=174.)||(tag>=185. && tag<=188.);}
+ bool kidPart(float tag){return (tag>=165. && tag<=174.)||(tag>=185. && tag<=189.);}
  float castEdge(vec2 p,float id,float z,float detail){
     float other=texture2D(art,p).a;
     if(other<.02)return 1.;
@@ -134,7 +134,7 @@ const paint=new T.ShaderMaterial({
     }
     if(kidPart(tag)){
      float near=smoothstep(165.,730.,projected);
-     width*=tag==173.?mix(.72,1.42,near):tag>=187.?mix(.95,2.18,near):
+     width*=tag==189.?mix(1.,2.45,near):tag==173.?mix(.72,1.42,near):tag>=187.?mix(.95,2.18,near):
       (tag==185.||tag==186.||tag==170.)?mix(1.,2.45,near):mix(1.25,2.95,near);
      detail=1.;
     }

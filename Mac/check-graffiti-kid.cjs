@@ -84,9 +84,10 @@ for(const act of ['Walk','Run']){
 // Interrupt each gesture at every frame. Resetting its clock on exit
 // used to snap the free hand to the hip instead of finishing its arc.
 const body=worlds.map(scene=>scene.getObjectByName('Graffiti Kid')).find(Boolean).children[0]
-const wrists=body.children.filter(node=>node.children[0]?.children[0]?.geometry?.type==='ExtrudeGeometry')
-assert.equal(wrists.length,2)
-const hand=wrists[1]
+const hand=body.getObjectByName('Free hand')
+const grip=body.getObjectByName('Spray grip')
+const can=body.getObjectByName('Spray can')
+assert(hand&&grip&&can)
 for(const act of ['Talk','Wave']){
  let worst=0
  for(let stop=1;stop<=48;stop++){
@@ -101,3 +102,34 @@ for(const act of ['Talk','Wave']){
  console.log(act,'maximum wrist travel on exit',worst)
  assert(worst>0&&worst<22,act+' wrist moved more than a forearm length in one frame')
 }
+
+// Check the fingertips in each ear's unit sphere, including the inward
+// part of Wave. Measure the can in wrist space to catch a sliding grip.
+const ears=['Left ear','Right ear'].map(name=>body.getObjectByName(name))
+const palm=hand.children[0].children[0],points=palm.geometry.attributes.position
+const localToEar=new T.Matrix4()
+let clearance=Infinity
+for(const act of ['Wave','Talk','Walk','Run']){
+ for(let dir=0;dir<8;dir++){
+  const u=actor.userData={neighborRole:'artist',act,hx:Math.sin(dir*Math.PI/4),hz:Math.cos(dir*Math.PI/4),
+   castMotion:b.byView?.[act]?.[dir]??b.settings[act]}
+  for(let i=0;i<96;i++){
+   u.phase=i/96
+   context.now+=1/24
+   pass.sync()
+   body.updateWorldMatrix(true,true)
+   v.copy(can.position).sub(grip.position).applyQuaternion(grip.quaternion.clone().invert())
+   assert(Math.hypot(v.x,v.y+1,v.z-14)<1e-5,act+' can slipped')
+   if(act!=='Wave')continue
+   for(const ear of ears)if(ear.visible){
+    localToEar.copy(ear.matrixWorld).invert().multiply(palm.matrixWorld)
+    for(let k=0;k<points.count;k++){
+     v.fromBufferAttribute(points,k).applyMatrix4(localToEar)
+     clearance=Math.min(clearance,v.lengthSq())
+    }
+   }
+  }
+ }
+}
+assert(Number.isFinite(clearance)&&clearance>1,'Wave touched ear')
+console.log('Grip registered, Wave cleared ears in eight directions')

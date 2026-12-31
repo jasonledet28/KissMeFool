@@ -141,13 +141,69 @@ const syncPeople3=(()=>{
    p.quadraticCurveTo(5.5,15,6,9);p.lineTo(6,6)
    p.bezierCurveTo(9,10,14,6,11,2);p.quadraticCurveTo(10,0,7,-2);p.lineTo(4.7,-5)
   }
-  const palm=group(wrist)
-  palm.scale.set(.8,-.8,.8)
-  const mesh=new T.Mesh(new T.ExtrudeGeometry(p,{depth:6,bevelSize:1.45,bevelThickness:1.45,bevelSegments:3,curveSegments:7}),mat(cream))
-  dye(add(palm,mesh,0,0,-3),170)
-  const folds=closed?[[-2,-9,-3,-6,-2,-3],[5,-8,4,-5,5,-2]]:[[-4.6,12,-5.6,10,-5,7],[.7,13,-.7,11,-.3,7.5]]
-  for(const z of [-4.5,4.5])for(const [a,b,c,d,e,f] of folds)
-   dye(path(palm,black,.92,[V(a,b,z),V(c,d,z),V(e,f,z)],5),170)
+  wrist.name=closed?"Spray grip":"Free hand"
+  const palm=group(wrist),inkId=closed?170:189
+  // Curl the approved grip around the cylinder. The fingertips turn
+  // toward the outside of the can, leaving its front label exposed.
+  const geom=new T.ExtrudeGeometry(p,{depth:6,bevelSize:1.2,bevelThickness:1.2,bevelSegments:4,curveSegments:10})
+  const mark=(points,r=.76)=>dye(path(palm,black,r,points,10),inkId)
+  if(closed){
+   const wrap=(x,y,z)=>{
+    const a=(9.36-y)*.067,r=14.65+.67*z
+    return V(-r*sin(a),-x*.79,14-r*cos(a))
+   }
+   // Split the broad faces so their chords cannot cut through the can.
+   const pos=geom.attributes.position,vertices=[]
+   // Cut every shared edge at matching heights before bending it.
+   // This keeps the knuckle surface closed even at close range.
+   function strip(a,b,c){
+    const lo=min(a.y,b.y,c.y),hi=max(a.y,b.y,c.y)
+    const y=(Math.floor(lo/3)+1)*3
+    if(y>=hi-1e-5){
+     for(const v of [a,c,b])vertices.push(...wrap(v.x,v.y,v.z-3).toArray())
+     return
+    }
+    if((a.y<y)===(b.y<y)){const t=a;a=c;c=b;b=t}
+    else if((a.y<y)===(c.y<y)){const t=a;a=b;b=c;c=t}
+    const cut=v=>a.clone().lerp(v,(y-a.y)/(v.y-a.y)).setY(y)
+    const ab=cut(b),ac=cut(c)
+    strip(a,ab,ac)
+    if(b.y!==y)strip(ab,b,c)
+    if(c.y!==y)strip(ab,c,ac)
+   }
+   const vertex=i=>V().fromBufferAttribute(pos,i)
+   for(let i=0;i<pos.count;i+=3)strip(vertex(i),vertex(i+1),vertex(i+2))
+   const grip=new T.BufferGeometry()
+   grip.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+   grip.computeVertexNormals()
+   dye(add(palm,new T.Mesh(grip,mat(cream)),0,0,0),170)
+   geom.dispose()
+   // Lift the thumb fold from gripFolds onto the opposite side of
+   // the can. Its base overlaps the palm at the wrist.
+   const thumb=new T.Shape()
+   thumb.moveTo(-9,-3);thumb.bezierCurveTo(-6,-5,1,-4,0,0)
+   thumb.quadraticCurveTo(0,3,-5,3);thumb.lineTo(-10,3)
+   const pad=new T.ExtrudeGeometry(thumb,{depth:4,bevelSize:1.15,bevelThickness:1.15,bevelSegments:4,curveSegments:9})
+   const xyz=pad.attributes.position
+   for(let i=0;i<xyz.count;i++){
+    const x=xyz.getX(i),y=xyz.getY(i),r=14.8+xyz.getZ(i)-2
+    const a=(x+10)*.108
+    xyz.setXYZ(i,r*sin(a),3-y*.85+.23*x,14-r*cos(a))
+   }
+   pad.computeVertexNormals()
+   dye(add(palm,new T.Mesh(pad,mat(cream)),0,0,0),170)
+   // A short crease separates the thumb from the heel of the hand.
+   mark([.46,.57,.68].map((a,i)=>V(17.94*sin(a),-.92+.32*i*i,14-17.94*cos(a))),.57)
+   for(const [x,y] of [[-2,-9],[5,-8]])
+    mark([wrap(x,y,4.25),wrap(x-1,y+3,4.25),wrap(x,y+6,4.25)])
+  }else{
+   palm.scale.set(.94,-.94,1.02)
+   dye(add(palm,new T.Mesh(geom,mat(cream)),0,0,-3),inkId)
+   for(const z of [-4.25,4.25]){
+    mark([V(-4.6,12,z),V(-5.6,10,z),V(-5,7,z)])
+    mark([V(.7,13,z),V(-.7,11,z),V(-.3,7.5,z)])
+   }
+  }
  }
  function kidModel(){
   const root=group(world),body=group(root),head=group(body,0,93,8)
@@ -196,7 +252,9 @@ const syncPeople3=(()=>{
   shell.scale.set(49.5,45.5,46.2)
   const face=group(head),eyes=[],ears=[],cheeks=[],locks=[]
   for(const s of [-1,1]){
-   ears.push(dot(head,168,cream,s*48,-6,-2,10.6,8.2,7.5))
+   const ear=dot(head,168,cream,s*48,-6,-2,10.6,8.2,7.5)
+   ear.name=s<0?"Right ear":"Left ear"
+   ears.push(ear)
    const tuft=new T.Shape([[-10,12],[-3,8],[1,11],[6,6],[11,12]].map(([x,y])=>new T.Vector2(x,y)))
    const lock=dye(add(head,new T.Mesh(new T.ExtrudeGeometry(tuft,{depth:3,bevelEnabled:false}),mat(black)),s*36,0,28),169)
    lock.scale.x=s;lock.rotation.y=.80*s;locks.push(lock)
@@ -233,13 +291,15 @@ const syncPeople3=(()=>{
    band(upper,167,teal,-19,21,12,11)
    dot(upper,167,teal,0,0,0,11,9,11,28)
    band(upper,167,black,-14,1.65,12.35,12.35)
-   const arm=dye(rod(body,cream,5.45,V(),V(0,1)),170)
-   const lower=dye(rod(body,cream,5.45,V(),V(0,1)),170)
-   const elbow=dot(body,170,cream,0,0,0,5.48),wrist=group(body)
+   const armId=s<0?170:189
+   const arm=dye(rod(body,cream,5.45,V(),V(0,1)),armId)
+   const lower=dye(rod(body,cream,5.45,V(),V(0,1)),armId)
+   const elbow=dot(body,armId,cream,0,0,0,5.48),wrist=group(body)
    kidHand(wrist,s<0)
    let can
    if(s<0){
     can=group(body)
+    can.name="Spray can"
     band(can,174,0xffc43b,-19,36,12.3,12.3)
     band(can,174,coral,-11,7,12.5,12.5)
     for(const y of [-16,-11,-4])band(can,174,black,y,1.6,12.6,12.6)
@@ -361,22 +421,25 @@ const syncPeople3=(()=>{
    const phrase=chat*(.5-.5*cos(PI*time))
    const flick=sin(3*TAU*phase-.7)
    a.set(s*30,44,4)
+   const quarterReach=max(0,-sin(2*yaw))*ease(2*cos(yaw))*(1-dip)
+   const nearPalm=profile*max(0,sin(yaw))
    let spread,pitch,open,bend
    if(can){
     // Carry the can ahead of the hip. The forearm takes the bounce
     // out of the stride and extends to spray on the car beat.
-    const quarter=sin(2*yaw)*max(0,cos(yaw))*(1-dip)
+    const behind=max(0,-sin(2*yaw))*ease(-cos(yaw)*2)*(1-dip)
+    const quarter=sin(2*yaw)*max(0,cos(yaw))*(1-dip)-.92*behind
     spread=.57-.43*quarter-.16*weight-.17*dip
-    pitch=.21+.43*quarter+.21*weight+.052*breath+(.39+.14*pace)*push+.27*phrase+.46*dip+.18*reach
+    pitch=.21+.43*quarter-.4*quarterReach+.32*nearPalm*(1-dip)+.21*weight+.052*breath+(.39+.14*pace)*push+.27*phrase+.46*dip+.18*reach
     open=.64-.88*quarter-.31*weight-.41*dip
     bend=1.31+.12*weight+.14*pace*weight+.29*trail+.42*phrase+.42*dip+.18*reach
    }else{
     // The elbow leads the open hand into the greeting. Keep the hand
     // moving on its own smaller arc after the upper arm settles.
     spread=mix(.49-.13*weight+.18*phrase,1.48+.07*flick,lift)
-    pitch=mix(-.12-.03*breath+(.61+.38*pace)*push-.46*pace*weight+.34*phrase,.23,lift)
-    open=mix(.19+.36*phrase,2.60+.32*flick,lift)
-    bend=mix(.29+.05*breath+(.55+.26*pace)*trail+.79*pace*weight+1.29*phrase,-.15,lift)
+    pitch=mix(-.12-.48*nearPalm*pace*weight*max(0,push)-.03*breath+(.61+.38*pace)*push-.46*pace*weight+.34*phrase,.23,lift)
+    open=mix(.19+.36*phrase,2.48+.30*flick,lift)
+    bend=mix(.29-.34*nearPalm*pace*weight*max(0,trail)+.05*breath+(.55+.26*pace)*trail+.79*pace*weight+1.29*phrase,-.15,lift)
    }
    b.set(a.x+s*25*sin(spread),a.y-25*cos(spread)*cos(pitch),a.z+25*cos(spread)*sin(pitch))
    c.set(b.x+s*22*sin(open),b.y-22*cos(open)*cos(bend),b.z+22*cos(open)*sin(bend))
@@ -384,13 +447,21 @@ const syncPeople3=(()=>{
    upper.quaternion.copy(arm.quaternion)
    upper.rotateX(PI)
    if(can){
-    const tilt=.29+.06*trail-.17*phrase-.26*dip
+    const tilt=.36+.06*trail-.17*phrase-.26*dip
     const tip=.21+.14*push-.075*trail+.035*breath+1.18*dip
     can.rotation.set(tip,0,tilt)
-    can.position.set(-10,-1,6).applyQuaternion(can.quaternion).add(c)
-    wrist.rotation.set(tip,.48+.45*sin(yaw),PI*.5+tilt)
+    // The wrist and paint can share one axis, even in the spray crouch.
+    wrist.quaternion.copy(can.quaternion)
+    const cradle=(1-profile)*(1-dip)
+    // Ease the can away from the forearm on the inward swing.
+    const clear=.72*max(0,sin(2*yaw))*ease(2*cos(yaw))*(.3+.7*weight)*(1-dip)
+    wrist.rotateY(-1.13*cradle-1.04*quarterReach+clear)
+    can.position.set(0,-1,14).applyQuaternion(wrist.quaternion).add(c)
    }else{
-    wrist.rotation.set(-.34*bend*(1-lift),.16*(1-lift)+.82*sin(yaw)*cos(yaw)*2,open+lift*.14*sin(3*TAU*phase-1.2))
+    wrist.rotation.set(-.44*bend*(1-lift),0,open+lift*.14*sin(3*TAU*phase-1.2))
+    // Keep the thumb readable as the relaxed arm turns through profile.
+    const inward=ease((sin(yaw)-.14)/.45)
+    wrist.rotateY(yaw+.09*(1-lift)-.16*sin(2*yaw)-PI*inward)
    }
 
   }
