@@ -60,7 +60,7 @@ function browseCatalog(){
   return count||g==='All'?btn(g+'  '+count,'catalog-group:'+g,state.group===g?'active':''):''
  }).join('')
  return '<div class="line shelfbar"><input type=search aria-label="Search library" placeholder="Find '+(people?'a character':'an object')+'…" id=catalogSearch value="'+esc(state.q)+'">'+
- (people?btn('Character Creator','catalog-creator','primary')+btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
+ (people?btn('Character Creator','catalog-creator','primary')+btn('3D fittings','catalog-fittings')+btn('Court lineup','catalog-lineup')+btn('Neighbors','catalog-neighbors')+btn('Hands & Feet','Hands & Feet')+btn('Compare art styles','Cast Study'):btn('Building Editor','Building Editor'))+'</div><div class=shelftabs>'+tabs+'</div><div class=shelf><div id=shelfGrid></div><aside class="card shelfDetail" id=shelfDetail></aside></div>'
 }
 function castPortrait(row){
  return isPeople()&&!row.reviewed&&row.meta?.castId&&isOriginal(row.id)
@@ -134,6 +134,7 @@ function catalogAction(op,id){
  const state=browsing()
  if(op==='catalog-remove'||op==='catalog-restore')return changeAssetMembership(id,op==='catalog-remove')
  if(op==='catalog-creator'){send({view:'Character Parts.html',character:'creator:human',index:-1});return}
+ if(op==='catalog-fittings')return openFittings(state.id)
  if(op==='catalog-lineup')return showCourtLineup()
  if(op==='catalog-neighbors')return showCourtLineup('Neighbors')
  if(op==='catalog-group'){state.group=id;state.q='';draw();return}
@@ -388,4 +389,11 @@ window.characterPose=(c,time,show,still,handoff,review)=>{
  // Ground contact belongs to the preview. Exports consume only the artwork.
  const shadow=sample?.shadow||(mats.court?.shadowWidth?E(0,4,mats.court.shadowWidth,4,'#372a191a'):'')
  return {sampled:mats.court||mats.paths||mats.flight||mats.classic?{mats,ls,dir:c.dir,part:c.part,act:action}:null,art:(sample?.vehicle?G(sample.vehicle,0,0,0,sample.side,1):'')+G(art+pins,-240,-395),side:c.dir>4?-1:1,shadow,distance:sample?.distance??(mats.court?.distance??140)*c.stride/100}
+}
+
+function openFittings(selected){
+ const rigEngine={rig,defaults,clips,sameStride,actionBlendMs,orbitCycles}
+ /*FITTING_TOOLS*/
+ const list=/*FIT_LIST*/[].filter(([,name,key])=>library.cast[key]?.front?.length)
+ if(list.length)showFittings(list,(id,key)=>packLiveRig(key),Math.max(0,list.findIndex(a=>a[2]===selected)))
 }

@@ -75,7 +75,13 @@ const syncCast=(()=>{
   }
  }
  function guide(b,t,I){
-  const a=(openingGame?b.openingPose:b.studyPose)||{},g=b.grip,flight=a.flight||0,voice=b.mouth||b.repair?.mouth||0
+  const a=(openingGame?b.openingPose:b.studyPose)||{},g=b.grip,flight=a.flight||0
+  const placed=openingGame&&!!a.gait,still=placed&&a.act==='Rest'
+  const wave=placed?a.gait.wave||0:0,talking=placed&&a.act==='Talk'
+  // The placed actor's distance clock only advances on Walk and Run.
+  const phrase=TAU*t*.82,speech=TAU*t*.79
+  const syllable=talking?(.52+.48*sin(speech*3))*(.72+.28*cos(speech)):0
+  const voice=b.mouth||b.repair?.mouth||syllable
   const bow=b.striking?b.peck||0:0,proud=a.proud||0
   const tilt=I.cam?.lean||0
   // Dialogue and the knot strike own their entire pose. On the ground
@@ -87,18 +93,29 @@ const syncCast=(()=>{
    gait=castGait(wire?2*b.strut:b.rg.ph,false,a.stride,distance*217/b.m.scale.y)
   }
   const nod=gait?gait.weight*sin(gait.phase*TAU*2-.4):0
+  // Hold a listening tilt for a beat, then answer with a quick double
+  // wave. The rescue and knife handoff keep their authored gestures.
+  const listen=placed&&!still?(1-gait.weight)*(1-wave)*(.5+.5*sin(TAU*t*.38-.8))**4:0
+  const flick=wave*sin(2*phrase-.36)
+  // Follow the existing pinky-promise gesture down to the near wing.
+  // Its tilt pulse is already timed to the check before the shrug.
+  const check=b.wireCard===3&&!b.striking?max(0,a.tilt||0):0
+  const startle=b.wireCard===1&&!b.striking?a.alert||0:0
+  const cock=.21*listen-.15*wave+.045*flick+.38*check-.12*startle
   bird.root.rotation.y=b.striking?0:b.dir||0
   const turn=2.06*bow+.34*flight+.13*(a.inspect||0)-.13*proud+tilt
   cowl.rotation.x=turn+(gait?.lean||0)*.63
-  cowl.rotation.z=gait?.roll||0
+  cowl.rotation.z=(gait?.roll||0)+.075*wave
   cowl.position.set(0,30-(a.bodyY||0)*1.35-7*(a.squash||0),0)
   if(gait){
    cowl.position.x+=gait.sway*3
    cowl.position.y+=gait.rise*2.45
   }
-  neck.rotation.x=.067*nod+(a.tilt||0)*.7+.31*(a.dip||0)-.16*proud+.08*voice
+  neck.rotation.x=(openingGame?.118:.067)*nod+(a.tilt||0)*.7+.31*(still?0:a.dip||0)-.16*proud+.08*voice-.115*wave
+  neck.rotation.z=cock
+  neck.rotation.y=-.24*listen+.16*wave-.86*check
   neck.rotation.x+=(1.28-turn-neck.rotation.x)*bow
-  neck.position.y=110-(a.headY||0)*.59
+  neck.position.y=110-(a.headY||0)*.59+2.2*wave+1.7*syllable
   if(openingGame)stitchNeck()
   bill.position.copy(billBase);bill.rotation.x=.14*voice;bill.scale.y=1+.23*voice
   // The 3D bill has a fixed length. Solve the tiny forward shift of
@@ -111,10 +128,11 @@ const syncCast=(()=>{
    cowl.position.lerp(target,bow)
    cowl.position.y+=8*sin(PI*bow)
   }
-  crest.rotation.z=.15+.04*sin(t*4)
+  crest.rotation.z=.15+(still?0:.04*sin(t*4))-.24*cock-.038*wave*cos(2*phrase)
   crest.rotation.x=(a.crownTilt||0)-.052*nod
   crest.position.y=crownY+(a.crownLift||0)
-  eyes.forEach((o,i)=>o.scale.y=eyeY[i]*((a.blink||t%3.55<.09)?.12:1))
+  const blink=a.blink?1:still?0:max(0,1-Math.abs((t%3.55)-.09)/.09)
+  eyes.forEach((o,i)=>o.scale.y=eyeY[i]*(1-.88*blink))
   feet.forEach((foot,i)=>{
    const side=i?1:-1,lift=i?a.liftR:a.liftL
    foot.position.y=(lift||0)*1.9
@@ -136,23 +154,21 @@ const syncCast=(()=>{
   })
   spread(g)
   for(const {wing,side,rest,anchor,offset} of wings){
-   const angle=((side<0?a.wingL:a.wingR)||0)+(gait?(gait.run?.16:.045)*gait.weight*(1+side*gait.drive):0)
+   const gesture=placed?.055+(side>0?.645*wave+.22*flick:.08*wave)+syllable*(side>0?.35:.15):(side<0?a.wingL:a.wingR)||0
+   const angle=gesture+(gait?(gait.run?.16:.045)*gait.weight*(1+side*gait.drive):0)
    const hold=side<0&&g?g.lift:0
-   // Swing about the shoulder. Angle and span meet the moving grip
-   // without detaching the folded stripes from the feather surface.
+   // Keep the striped wing rigid. The grip seats against the underside
+   // of the feather as the shoulder turns through the knife stroke.
    flap.setFromAxisAngle(axisZ,side*(angle*1.08))
    flap.multiply(twist.setFromAxisAngle(axisY,-side*(angle*1.02)))
    flap.multiply(twist.setFromAxisAngle(axisX,angle*.43))
-   let span=1
    if(hold){
     direction.copy(gripGroup.position).sub(cowl.position)
      .applyQuaternion(twist.copy(cowl.quaternion).invert()).sub(anchor)
     const r=atan2(-37*direction.z+84*direction.y,-37*direction.y-84*direction.z)
     flap.slerp(twist.setFromAxisAngle(axisX,r),hold)
-    span+=hold*(max(.71,min(1.35,(hypot(direction.y,direction.z)+6)/92))-1)
    }
-   wing.scale.setScalar(span)
-   wing.position.copy(offset).multiplyScalar(span).applyQuaternion(flap).add(anchor)
+   wing.position.copy(offset).applyQuaternion(flap).add(anchor)
    const tuck=sin(angle*PI/2)*(1-hold)
    wing.position.x-=side*13*tuck+6*hold
    wing.position.y-=13*tuck
@@ -189,8 +205,7 @@ const syncCast=(()=>{
   if(placedBird){
    const u=placedBird.userData,gait=streetGait(u,t,u.actorHeight/400,86,141)
    if(standIn(placedBird,bird,u.actorHeight/400))guide({dir:atan2(u.hx,u.hz),openingPose:{
-    gait,
-    dip:.075*sin(t*4),wingR:gait.wave*(.68+.23*sin(t*10))}},t,I)
+    gait,act:u.act,dip:.075*sin(t*4)}},t,I)
   }else if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,b.m.scale.y/217))guide(b,t,I)
   if(!INTERIOR.on){
    if(openingGame){
@@ -208,6 +223,10 @@ const syncCast=(()=>{
    if(openingGame){
     const body=story&&globalThis.BLOOM?.openingBody
     if(body&&standIn(body,gran,.00465))bloomPose(body,t)
+    else if(!body){
+     const placed=placed3.find(m=>m.userData.neighborRole==='bloom'&&m.visible)
+     if(placed&&standIn(placed,gran,placed.userData.actorHeight*1.35/480))bloomPose(placed,t)
+    }
    }else{
    const body=globalThis.BLOOM?.waitingBody
    const curb=body?.userData.studyCurb

@@ -1027,3 +1027,7 @@ Check Stand, Idle, Walk, Run, Hop, Talk and Wave in all eight directions. These 
 | Cowboy | In ¾ R, the horse looks right and clears his face. In Rear L, his right hand holds the horse while his left arm hangs straight down at rest. Follow the left wrist through Wave and back into Idle. |
 
 The saved cast passed 5,208 offscreen Playtest frames and 1,584 transition samples. The separate bike renderer passed 768 Dog configurations with matching foot and pedal positions. Check the bike in the neighborhood for depth against the 3D frame. Dee's dance sequence faces forward, so use Rig Review or a placed actor to check her profile.
+
+## Bird wings in 3D (F1108)
+
+Pick one shape for each bird from its saved Stand. Mirror that wing at the opposite shoulder. Turn the joints through the full gesture, including recovery. Check the outline and prop grip on both sides. A change in perspective may shorten the visible wing. Avoid swapping drawings or stretching the mesh to imitate a 2D pose. Preserve the original saved 2D actions.

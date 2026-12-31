@@ -323,7 +323,13 @@ window.runLab=async data=>{
   return false
  })
  const neighbors=neighborhoodWalkers(data,actors)
- const images=new Map(),facadeSources=new Map()
+ // Keep every source rig available to the editor and Rig Review. In
+ // gameplay the 3D pass borrows only the named stock performances.
+ const placed3=window.openingCast?.placed3
+ if(placed3)placed3.length=0
+ const roles3={'Mountain · Ink':'mountain','Coffee Cop · Ink':'cop','Graffiti Kid · Ink':'artist',
+  'Graffiti Kid · Cast revision':'artist','Crown Goose · Ink':'pigeon','Mrs. Bloom · Ink':'bloom'}
+ const images=new Map()
  const prefix='data:image/svg+xml;charset=utf-8,'
  const {settings,remember}=gameToolPreferences(data.gameTools)
  let inkOn=settings.worldOutlines,blackInk=settings.blackInk
@@ -339,6 +345,19 @@ window.runLab=async data=>{
   m.onBeforeCompile=function(shader,renderer){
    previous.call(this,shader,renderer)
    shader.uniforms.inkCenter=inkCenter
+ // The high-tops and street cast follow every playable start. Ghost
+ // and Mrs. Bloom still use their special rigs only in the opening.
+ const opening=data.mode==='wire'||/^(wire|bloom1)(?:\.|$)/.test(data.activity||'')
+ window.openingCast?.sync(false)
+ if(!window.studySync&&window.makeOpeningCast){
+  try{
+   window.openingCast??=window.makeOpeningCast()
+   window.openingCast.includeCast=opening&&!data.lineup&&!data.streetPreview
+  }catch(error){
+   console.warn('Opening models unavailable, keeping drawn actors.',error)
+   window.openingCast=null
+  }
+ }else window.openingCast=null
    shader.uniforms.inkRange=inkRange
    if(flat)shader.uniforms.flatInkMap={value:flat}
    shader.vertexShader='varying vec2 inkWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`
@@ -923,6 +942,13 @@ window.runLab=async data=>{
   peakFrame=frames=0;lastSample=time
  }
  const lookup=id=>actors.find(a=>a.id===id)
+  if(placed3&&!data.lineup?.round&&!a.originalRig){
+   const role=a.part?roles3[a.part]:a.who===0?'mountain':null
+   if(role&&['Idle','Rest','Walk','Run','Wave','Talk'].includes(a.act)){
+    Object.assign(sprite.userData,{neighborRole:role,hx:a.hx,hz:a.hz,act:a.act,phase:0,actorHeight:a.height})
+    placed3.push(sprite)
+   }
+  }
  window.labWatchSteps=add=>{
   for(const a of actors){
    if(a.stage!==1&&a.stage!==2)continue
@@ -965,6 +991,16 @@ window.runLab=async data=>{
   if(a.part){
    // Prefer an exact view, then its mirror, then the closest available art.
    const available=a.live?.available??Object.keys(a.drawings).map(Number)
+   if(sprite.userData.neighborRole){
+    const u=sprite.userData
+    u.act=talk===a.id?'Talk':data.lineup?.act??a.act
+    // Use the same view and final motion overrides as the saved 2D rig.
+    // Integrate the new rate on turns without changing the planted foot.
+    const dir=actorView(u,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
+    const bundle=data.liveRigs?.[a.part]
+    u.castMotion=bundle?.byView?.[u.act]?.[dir]??bundle?.settings?.[u.act]??a.motion
+    if(u.act==='Walk'||u.act==='Run')u.phase=(u.phase+dt*(u.castMotion?.speed??100)/100/(clips[u.act]||1))%1
+   }
    a.views=Array.from({length:8},(_,dir)=>{
     let best=Infinity,choice
     for(const id of available)for(const flip of [false,true]){

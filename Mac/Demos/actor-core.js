@@ -137,6 +137,13 @@ const paint=new T.ShaderMaterial({
             tag==159.?mix(.86,1.07,near):mix(.98,1.48,near);
      detail=1.;
     }
+    // Pigeon and the rope mice occupy a smaller part of the frame.
+    // Keep the edge legible without filling in the daisy or the beak.
+    if(tag>=190. || (tag>=134. && tag<=139.)){
+     float near=smoothstep(140.,480.,projected);
+     width*=tag>=190.?mix(1.35,2.14,near):mix(1.65,3.05,near);
+     detail=max(detail,.8);
+    }
     if(tag==184.)return 0.; // steam
     if(tag>=175. && tag<=183.){
      float near=smoothstep(165.,730.,projected);
@@ -379,7 +386,12 @@ function seatInk(mark,skin){
 }
 if(openingGame){
  for(const eye of mtEyes)seatInk(eye,ridgeForm.children[0].children[0])
- for(const eye of eyes)seatInk(eye,neck.getObjectByName('Head'))
+ for(const eye of eyes){
+  // Set the eyes farther around the rounded cheeks before wrapping
+  // the ink so the profile oval clears the beak and forehead contour.
+  eye.position.x=eye.userData.eye*18.5
+  seatInk(eye,neck.getObjectByName('Head'))
+ }
 }
 // Keep the extra round-pen samples local to the projected hem.
 // Outline the ridge independently of legs and orbiting clouds. Their

@@ -152,5 +152,16 @@ directory=team.snapshot()
 (out/'team.json').write_text(json.dumps({p['name']:json.loads((team.RECORDS/(p['name']+'.json')).read_text()) for p in directory}))
 editor=editor.replace('/*TEAM*/',Path('Mac/agents.js').read_text().replace('null/*TEAM_DATA*/',json.dumps(directory)))
 shutil.copyfile('Mac/agents.css',out/'agents.css')
+# Use the same saved-pose solver in the fitting room and Playtest.
+fitting=live.split('// A passing bird')[0].replace('window.labRig','rigEngine')
+for module in ['volume-study','volume-viewer']:
+    fitting+='\n'+Path('Mac/'+module+'.js').read_text()
+editor=editor.replace('/*FITTING_TOOLS*/',fitting).replace('/*FIT_LIST*/[]',Path('Mac/volume-order.json').read_text().strip())
 (out/'editor.js').write_text(editor)
 shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
+
+# Load gameplay geometry only in the live game, after packaging the standalone
+# studies so their opening still uses its own actors and drawing controls.
+from Demos.pack_opening import opening_cast
+with (out/'runtime.js').open('a') as runtime:
+    runtime.write('/* LIVE_OPENING_CAST */\n'+opening_cast(Path('Mac/Demos')))

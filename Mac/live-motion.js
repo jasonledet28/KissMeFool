@@ -67,7 +67,24 @@ function liveActor(part,bundle){
    (k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),im=>im)
  }
  const available=rigViewKeys.flatMap((key,i)=>views[key]?.length?[i]:[])
- return {sample,draw,reset,available}
+ function volume(frame,l,item,wing){
+  const f=frameDrawing(wing||l,item,wing?null:frame.u,false,frame.mats.court)
+  const m=drawingMatrix(frame.mats,l).translate(l.x,l.y).scale((wing||l).flip?-1:1,1)
+  // Reuse Parts' registered replacement print (Doctor's plain white
+  // cross, for example) without baking any change into the saved layer.
+  function surface(images){
+   if(wing||(!frame.mats.retouch?.has(l)&&!mouseShirtPrint(doctorTunicKeyForPrint(l.k))))return images.get(f.url)
+   const c=document.createElement('canvas')
+   c.width=Math.ceil(3*f.w);c.height=Math.ceil(3*f.h)
+   const base=new DOMMatrix().scale(c.width/f.w,c.height/f.h).translate(-f.x,-f.y).multiply(m.inverse())
+   const asset=k=>rigAsset(project,k)
+   paintRigLayers(c.getContext('2d'),base,frame.mats,frame.ls,frame.act,frame.u,asset,
+    (k,talk)=>images.get(talk?asset(k).talk.url:asset(k).url),im=>im,l)
+   return c
+  }
+  return {m,f,surface}
+ }
+ return {sample,draw,reset,available,volume}
 }
 
 // A passing bird uses its saved rig on the sidewalk. The original
