@@ -82,7 +82,7 @@ function createMotionReview(animation){
  const title=value=>[value.name,label(value.pose),directions[viewKeys.indexOf(value.view)],value.frame?'Frame '+value.frame:''].filter(Boolean).join(' · ')
  const chip=(name,i)=>`<button data-index="${i}">${esc(name)}</button>`
  function markup(){
-  return `<div class="rr">
+  return `<div class="rr${animation?' rr-animation':''}">
    <div class="rr-head"><h1>Rig Review</h1>
     <select id="rrGroup" aria-label="Cast group"></select>
     <select id="rrWho" aria-label="Character"></select>
@@ -108,7 +108,10 @@ function createMotionReview(animation){
       <input id="rrScrub" aria-label="Frame" type="range" min="0" value="0" step="1">
       <button id="rrForward" title="Next frame (.)" aria-label="Next frame">›</button>
       <output id="rrFrame"></output>
-      ${animation?'<select id="rrCadence" aria-label="Pose rate" title="Preview only · held poses at 1× speed"><option value="0">Native</option><option value="8">8 fps</option><option value="12">12 fps</option><option value="18">18 fps</option><option value="24">24 fps</option></select>':''}
+      ${animation?`<div id="rrCadence" role="group" aria-label="Preview frames per second">
+       <span>FPS</span>
+       ${[8,12,18,24,0].map(rate=>`<button type="button" data-fps="${rate}" aria-pressed="${cadence===rate}" aria-label="${rate?rate+' fps':'Native frame rate'}" title="${rate?rate+' held poses per second at 1×':'Use original frame timing'}">${rate||'Native'}</button>`).join('')}
+      </div>`:''}
       <select aria-label="Playback speed" id="rrSpeed">${options([.25,.5,1,1.5].map(n=>[n,n+'×']),speed)}</select>
      </div>
     </div>
@@ -361,7 +364,7 @@ function createMotionReview(animation){
   by('Scrub').value=frameAtPhase(phase,solo.frames)
  }
  function seek(i,lap=Math.floor(phase)){
-  playing=false
+  playing=false;exposure=0
   const n=solo.frames
   phase=lap+((i%n+n)%n)/n
   for(const tile of tiles){tile.blend=null;tile.orbitOffset=undefined;tile.last=undefined;tile.phase=phase}
@@ -381,17 +384,19 @@ function createMotionReview(animation){
  }
  function loop(now){
   if(!active||!ready||!playing)return
-  const dt=last?Math.min(80,Math.max(0,now-last)):0
+  const delta=last?Math.max(0,now-last):0
+  const dt=animation?delta:Math.min(80,delta)
   last=now
   // One exposure clock for every tile. Retain fractional holds, including
   // at 18 fps, without changing source timing, pins or the game clock.
-  let elapsed=dt*speed
+  // Carry unshown milliseconds across live rate changes, including Native.
+  let elapsed=dt*speed+exposure
   if(cadence){
-   exposure+=elapsed*cadence
-   const ticks=Math.floor((exposure+1e-6)/1000)
-   exposure-=ticks*1000
-   elapsed=ticks*1000/cadence
-  }
+   const ticks=Math.floor((elapsed*cadence+1e-6)/1000)
+   const shown=ticks*1000/cadence
+   exposure=Math.max(0,elapsed-shown)
+   elapsed=shown
+  }else exposure=0
   // Keep the scrubber on the selected tile. Others can have different
   // speeds and cycle lengths, even when showing the same action.
   for(const tile of tiles)if(tile.c.act!=='Rest'){
@@ -976,9 +981,12 @@ function createMotionReview(animation){
    delete previews[keyFor()]
    tune()
   }
-  if(animation)by('Cadence').onchange=e=>{
-   cadence=Number(e.target.value);exposure=0;last=0
-   paint(0)
+  if(animation){
+   const rates=by('Cadence').querySelectorAll('button[data-fps]')
+   for(const button of rates)button.onclick=()=>{
+    cadence=Number(button.dataset.fps)
+    for(const choice of rates)choice.setAttribute('aria-pressed',String(choice===button))
+   }
   }
   by('Speed').onchange=e=>{speed=+e.target.value;persistPrefs()}
   for(const b of by('Actions').children)b.onclick=()=>change(row,rigActions[+b.dataset.index],dir)

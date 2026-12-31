@@ -261,11 +261,53 @@ function draw(){
  if(get('map'))bindMap()
  if(get('restore'))get('restore').onchange=restore
 }
+// Cast height overrides use the ruler's 3x stand captures, floor y=1191.
+// Graffiti Kid uses the exact mesh measurement (213.25 * 1.4 * 3).
+const castStandPixels=Object.freeze({"ghost":897,"mountain":771,"artist":895.65,"cop":932,"bloom":1075,"b0":554,"r33":439,"r36":439,"r34":439,"ballmouse":439,"r35":439,"r37":459,"r38":488,"r39":439,"r40":450,"r41":439,"r42":454,"r43":450,"r44":439,"r45":439,"r46":444,"r47":453,"r48":452,"r49":452,"r50":439,"r51":450,"r52":439,"r53":449,"r54":450,"r55":470,"r56":450,"r57":439,"r58":507,"r59":488,"r60":447,"r61":585,"r62":396,"r27":862,"gus":1005,"skater":966,"hoops":961,"pip":816,"nico":857,"ace":979,"pizza":994,"mail":1030,"kid":1010,"dance":1013,"spritz":966,"curator":1017,"king":1002,"surveyor":1006,"buyer":988,"curly":951,"r2":808,"r9":888,"r15":828,"r0":977,"r3":837,"r7":923,"r21":803,"r23":857,"r24":893,"r25":770,"r26":830,"r28":868,"r29":809,"r30":1026,"r32":808,"r31":949,"r1":913,"r4":902,"r6":901,"r8":844,"r20":915,"r22":850,"r10":849,"r11":861,"r12":864,"r13":841,"r14":861,"r16":904,"r17":987,"r18":883,"r19":801,"capbird":694,"b1":525,"b2":528,"b3":510,"b4":585,"b5":510,"b6":516,"b7":501,"b8":510,"b9":601,"b10":462,"b11":552,"b12":534,"b13":568,"b14":522,"b15":495,"b16":510,"b17":594,"b18":507,"b19":534})
+const validCastHeight=(id,h)=>Object.hasOwn(castStandPixels,id)&&Number.isFinite(h)&&h>=.1&&h<=2.25&&Math.abs(h*100-Math.round(h*100))<1e-7
+function readCastHeights(world){
+ return Object.fromEntries(Object.entries(world.castHeights||{}).filter(([id,h])=>validCastHeight(id,h)))
+}
+window.addEventListener('message',event=>{
+ const msg=event.data
+ if(!['castHeightRead','castHeightApply'].includes(msg?.type))return
+ const frame=page==='Cast Height Ruler'?area.querySelector('iframe'):page==='Animation Review'?get('rrRulerDialog')?.querySelector('iframe'):null
+ if(!frame||event.source!==frame.contentWindow||frame.getAttribute('src').split('#')[0]!=='Cast-Ruler.html')return
+ const reply=extra=>event.source.postMessage({type:'castHeights',heights:readCastHeights(project),...extra},'*')
+ if(msg.type==='castHeightRead')return reply()
+ const {id,height}=msg
+ if(typeof id!=='string'||!Object.hasOwn(castStandPixels,id)||(height!==null&&!validCastHeight(id,height)))return reply({error:'Check the character and height.'})
+ if(locked)return reply({error:'This project is locked.'})
+ const next={...project,castHeights:{...project.castHeights}}
+ if(height===null)delete next.castHeights[id]
+ else next.castHeights[id]=height
+ if(!Object.keys(next.castHeights).length)delete next.castHeights
+ try{localStorage.setItem(key,JSON.stringify(next))}
+ catch{return reply({error:'Could not save the height. Your preview is still here.'})}
+ checkpoint();project=next;sceneDirty=true;remember()
+ if(typeof showSceneState==='function')showSceneState(false)
+ reply({savedId:id})
+})
+function prepareCastHeights(data){
+ data.castHeights=readCastHeights(data)
+ data.castUnits=Object.fromEntries(Object.entries(data.castHeights).map(([id,h])=>[id,3*h/castStandPixels[id]]))
+}
+function sizeCastPlacement(data,a){
+ // Only generated lineups and untouched new placements inherit a default.
+ if(!data.lineup&&(a.castDefaultHeight!==a.height||a.castDefaultHeight==null))return
+ const role=a.part==='Graffiti Kid · Cast revision'?'artist':castIndex[a.part]?.castId
+ const unit=data.castUnits[role]
+ if(!unit)return
+ a.height=unit*(role==='mountain'?257:role==='b0'?400*185/211:480/1.35)
+ a.castHeight=data.castHeights[role]
+}
 function add(name,who,part,location){
  const id=crypto.randomUUID()
  change(()=>{
   const views=Object.keys(viewsFor(part)||{})
   project.actors.push({id,name,who,part,view:views.includes('front')?'front':views[0]||'',dir:0,act:'Idle',height:project.placementScales?.[actorSizeKey({who,part})]??(part==='Graffiti Kid · Cast revision'||part==='Graffiti Kid · Ink'?480/(1.35*1.4*213.25):1.65),x:+Math.max(-183,Math.min(137,project.start.x+(project.start.x>115?-1:1)*(1.6+project.actors.length%5*3))).toFixed(3),z:Math.min(218,project.start.z+Math.floor(project.actors.length/5)*2),lines:'Hi there!',target:'',ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!',reward:1})
+  const placed=project.actors.at(-1)
+  if(part&&project.placementScales?.[actorSizeKey(placed)]==null)placed.castDefaultHeight=placed.height
   lastPoint=null;if(location)Object.assign(project.actors.at(-1),location);selected=id;page='World Editor';placing=false;focusMap(12);hidden.delete('Characters');window.setSection(page);send({title:page})
  })
  window.scrollTo(0,0)
@@ -433,6 +475,7 @@ async function playtest(mode,point,focus,readerPreview){
  try{
   soundStudio.pause()
   const data=structuredClone(project)
+  prepareCastHeights(data)
   if(mode==='six'){
    point={parts:Object.values(neighborhoodCast()),six:true,act:'Idle',dir:0}
    mode='lineup'
@@ -489,6 +532,7 @@ async function playtest(mode,point,focus,readerPreview){
   }
   for(const a of data.actors){
    if(a.part)a.part=placementRig(a)
+   sizeCastPlacement(data,a)
    // Old world instances have a native index but no part identifier.
    // Do not promote residents, which borrow the same body templates.
    if(!a.part&&a.resident==null&&a.motion?.resident==null&&[2,3,4,5].includes(a.who)&&data.reviewCast){

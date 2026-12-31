@@ -76,7 +76,7 @@ function ropeGrip3(h,phase){
  const m=h.m
  if(!m?.visible||!m.layers.mask||m.parent!==scene||INTERIOR.on||
     cam.position.distanceToSquared(m.position)>32*32)return null
- const angle=phase*TAU,s=.79/224,beat=sin(angle)
+ const angle=phase*TAU,s=globalThis.labCastUnits?.['r'+h.ch]??.79/224,beat=sin(angle)
  return [m.position.x+s*h.side*(44+4*beat),
          m.position.y+s*(78-12*cos(angle)),m.position.z+s*(34+12*beat)]
 }

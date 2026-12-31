@@ -134,3 +134,18 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
 #rrRulerTitle{margin:0;font:700 28px Georgia;letter-spacing:-.6px}
 #rrRulerClose{background:#205d4e;color:white}
 #rrRulerDialog iframe{width:100%;border:0;flex:1;min-height:0}
+
+.rr-animation .rr-screen{container-type:inline-size}
+#rrCadence{display:flex;align-items:center;gap:4px;flex:none}
+#rrCadence span{font-size:12px;font-weight:750;letter-spacing:.055em;margin-right:3px}
+.rr-animation #rrCadence button[data-fps]{width:auto;min-width:40px;padding:7px 9px;font-size:14px;background:#fffdf6;color:#284238;border:1px solid #bebdab;border-radius:8px}
+.rr-animation #rrCadence button[data-fps]:hover{background:#e0eee4;border-color:#326d57}
+.rr-animation #rrCadence button[aria-pressed=true]{background:#205d4e;color:white;border-color:#205d4e}
+@container(max-width:710px){
+ .rr-animation .rr-transport{display:grid;grid-template-columns:auto auto minmax(42px,1fr) auto auto;gap:7px}
+ .rr-animation #rrScrub{width:calc(100% - 10px)}
+ #rrCadence{grid-column:1/4;justify-self:start}
+ .rr-animation #rrSpeed{grid-column:4/6}
+}
+
+@media(max-width:1000px) and (max-height:670px){.rr-animation #rrStage{height:clamp(225px,calc(100vh - 313px),360px)}}

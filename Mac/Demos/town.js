@@ -747,7 +747,7 @@ const syncTown3=(()=>{
   for(const src of placed3)show(src,keys.get(src.userData.neighborRole),src.userData.actorHeight*1.35/480)
   for(const list of [people,sidewalkPeople])for(const {m} of list){
    const key=m?.userData.townPart
-   if(key&&keys.get(castRoles[key])===key)show(m,key,m.scale.x/480)
+   if(key&&keys.get(castRoles[key])===key)show(m,key,globalThis.labCastUnits?.[castRoles[key]]??m.scale.x/480)
   }
   return hidden.size>0
  }

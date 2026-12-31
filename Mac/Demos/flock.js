@@ -512,7 +512,7 @@ const syncFlock3=(()=>{
    const g=bird.rg,src=bird.m
    if(cam.position.distanceToSquared(src.position)>60*60)continue
    const act=g.ww>.01?(bird.dodge>0?'Run':'Walk'):'Idle'
-   show(src,'b'+bird.k,{act,phase:g.ph},src.scale.x/185,bird)
+   show(src,'b'+bird.k,{act,phase:g.ph},globalThis.labCastUnits?.['b'+bird.k]??src.scale.x/185,bird)
   }
   return hidden.size>0
  }

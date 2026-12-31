@@ -535,6 +535,8 @@ const syncRope3=(()=>{
   const src=h?.m
   if(!src?.parent||!src.visible||!src.layers.mask||src.parent!==scene||cam.position.distanceToSquared(src.position)>32*32)return false
   const actor=actors[i]??(actors[i]=make(h.ch))
+  const unit=globalThis.labCastUnits?.['r'+h.ch]??scale
+  actor.root.scale.setScalar(unit)
   const {root,body,head3,eyes,feet,hands,tail,mouth,ears,headFlower}=actor
   const demo=i===2,sign=i?-1:1,still=src.userData.act==='Rest'
   const exit=demo?ROPE.demo.exit:null
@@ -546,7 +548,7 @@ const syncRope3=(()=>{
   const skipping=demo&&!still&&(exit===null||exit<.34)
   const jump=skipping?max(0,1-(4*(time-Math.round(time)))**2):0
   const distance=walking?.86*T.MathUtils.smoothstep(exit,0,.62):0
-  const gait=walking?castGait(distance/(scale*86),false,ease((exit-.3)/.07)*ease((.62-exit)/.1),86):null
+  const gait=walking?castGait(distance/(unit*86),false,ease((exit-.3)/.07)*ease((.62-exit)/.1),86):null
   const step=gait?.drive||0,speaking=src.userData.act==='Talk'
   const turning=!demo&&!still
   const load=turning?beat:0,drive=turning?swing:0

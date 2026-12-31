@@ -379,7 +379,7 @@ const syncPeople3=(()=>{
   const step=sin(PI*out),reach=dip*(2*(corner?.sweep??.5)-1),run=corner?.run??(u.act==='Run')
   // The front Stand measures 213.25 local units from sole to cap.
   // Review and hand-placed actors supply their own canvas scale.
-  const scale=!corner&&u.actorHeight?1.4*u.actorHeight*1.35/480:1/213.25
+  const scale=!corner&&u.actorHeight?1.4*u.actorHeight*1.35/480:(globalThis.labCastUnits?.artist*1.4||1/213.25)
   // The chase clock measures distance in the original .00644-scale steps.
   // Shorten each step with the model without changing the route or spray cue.
   const stepRatio=scale/(1.4*.0046)
@@ -666,7 +666,7 @@ const syncPeople3=(()=>{
   const out=corner?.out??1,look=corner?.look||0
   const run=corner?.run??(u.act==='Run'),talk=u.act==='Talk'
   const dip=corner?.dip||0,step=sin(PI*out)
-  const size=corner?.00505:u.actorHeight?u.actorHeight*1.35/480:1.91/400
+  const size=!corner&&u.actorHeight?u.actorHeight*1.35/480:globalThis.labCastUnits?.cop??(corner?.00505:1.91/400)
   const gait=corner?castGait((corner.phase||0)/TAU,run,(corner.weight||0)*(1-dip),
     (run?1.12:.81)/size):streetGait(u,t,size,146,212)
   const {weight,drive,sway,lean,roll}=gait

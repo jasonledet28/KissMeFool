@@ -26,6 +26,8 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  section(lab,'const motionId=','\n'),
  section(editor,'const originals=new Map()','function objectItems('),
  section(editor,'function animationTarget(','window.animationTarget='),
+ section(editor,'const castStandPixels=',"window.addEventListener('message'"),
+ section(editor,'function prepareCastHeights(','function add(name,who,part,location)'),
  section(editor,'let testing=false','// The initial routes'),
  section(game,'function liveActor(','async function loadLiveImages('),
  `window.labRig={actionBlendMs,sameStride,clips,defaults,rig,orbitCycles}

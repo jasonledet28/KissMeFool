@@ -24,6 +24,8 @@ const api=Function('DOMMatrix','Path2D','window','images',[
  section(catalog,'const originals=new Map()','function objectItems('),
  section(catalog,'function animationTarget(','window.rigModeContext='),
  catalog.slice(catalog.indexOf('window.characterRecipe=')).replace('/*MATRIX*/',()=>matrix),
+ section(editor,'const castStandPixels=',"window.addEventListener('message'"),
+ section(editor,'function prepareCastHeights(','function add(name,who,part,location)'),
  section(editor,'let testing=false','// The initial routes'),
  section(read('Mac/live-motion.js'),'function liveActor(','async function loadLiveImages(')
   .replace('/*RIG_BASE*/',()=>rigBase).replace('/*MATRIX*/',()=>matrix),

@@ -130,7 +130,7 @@ const syncBasket3=(()=>{
   if(typeof CEMETERY_MICE!=='undefined')for(const {m,ch} of CEMETERY_MICE){
    if(ch<33||ch>62||m.parent!==scene||!m.visible||cam.position.distanceToSquared(m.position)>32*32)continue
    if(typeof ROPE!=='undefined'&&ROPE.demo?.mouse?.m===m)continue
-   show(m,ch,.79/224)
+   show(m,ch,globalThis.labCastUnits?.['r'+ch]??.79/224)
   }
   return hidden.size>0
  }

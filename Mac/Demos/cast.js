@@ -237,23 +237,23 @@ const syncCast=(()=>{
    const u=placedBird.userData,gait=streetGait(u,t,u.actorHeight/400,86,141)
    if(standIn(placedBird,bird,u.actorHeight/400))guide({dir:atan2(u.hx,u.hz),openingPose:{
     gait,act:u.act,dip:.075*sin(t*4)}},t,I)
-  }else if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,b.m.scale.y/217))guide(b,t,I)
+  }else if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,globalThis.labCastUnits?.b0*185/211||b.m.scale.y/217))guide(b,t,I)
   if(!INTERIOR.on){
    if(openingGame){
     if(!mountain?.parent||!mountain.visible)mountain=scene.children.find(o=>o.visible&&(o.userData.openingRole==='mountain'||o.userData.neighborRole==='mountain'))||
      placed3.find(o=>o.visible&&o.userData.neighborRole==='mountain')
     if(story){
      const ghostSource=people.find(p=>p.ch===5)?.m
-     if(standIn(ghostSource,ghost,2.07/400))ghostPose(ghostSource,t)
+     if(standIn(ghostSource,ghost,globalThis.labCastUnits?.ghost??2.07/400))ghostPose(ghostSource,t)
     }
    }else if(!mountain?.parent&&(I.hold||I.stage==='controls')){
     mountain=scene.children.find(o=>o.userData.studyMountain||
       (o.userData.castIndex===0&&o.userData.resident==null&&o.userData.isPerson))
    }
-   if(standIn(mountain,mt,mountain?.userData.actorHeight?mountain.userData.actorHeight/257:2.2/400))mountainPose(mountain,t)
+   if(standIn(mountain,mt,mountain?.userData.actorHeight?mountain.userData.actorHeight/257:globalThis.labCastUnits?.mountain??2.2/400))mountainPose(mountain,t)
    if(openingGame){
     const body=story&&globalThis.BLOOM?.openingBody
-    if(body&&standIn(body,gran,.00465))bloomPose(body,t)
+    if(body&&standIn(body,gran,globalThis.labCastUnits?.bloom??.00465))bloomPose(body,t)
     else if(!body){
      const placed=placed3.find(m=>m.userData.neighborRole==='bloom'&&m.visible)
      if(placed&&standIn(placed,gran,placed.userData.actorHeight*1.35/480))bloomPose(placed,t)
