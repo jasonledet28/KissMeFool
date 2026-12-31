@@ -11165,6 +11165,29 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
  html body #introBox.streetLesson:not(.huntLesson):not(.nestTalk){bottom:calc(var(--ui-bottom) + 82px)}
  html.stickMode body #introBox.streetLesson:not(.huntLesson):not(.nestTalk){bottom:calc(var(--ui-bottom) + 132px)}
 }
+@media(orientation:landscape){
+ /* Leave 40px beyond the painted edge. The flipped scallops extend 7px
+    past the box, plus the outline and displacement filter. */
+ html body :is(#introBox,#bubble.open,#shoeSpeech:not(.taskAlert)){
+   --cloud-bottom:max(56px,var(--ui-bottom));
+   bottom:var(--cloud-bottom)
+ }
+ html body #introBox{
+   max-width:min(var(--ui-width),100vw - 112px);
+   --ui-height:calc(var(--screen-height) - var(--cloud-bottom) - 56px)
+ }
+ @media(max-height:460px){
+   /* Three lines at the saved 22px type plus the speaker name. */
+   html body #introBox.wireTalk .tx{max-height:min(120px,var(--ui-height) - 48px)}
+ }
+ /* Keep the opening scale overshoot and the saved 102% speech size inside. */
+ html body #bubble.open{max-width:calc(100vw - 144px)}
+ /* This 63px SVG extends below its 56px line box. */
+ html body #ewSpeech{bottom:max(63px,var(--ui-bottom))}
+ html body #introBox:is(.wireTalk,.streetLesson)>:is(.cloud,.in){
+   translate:0 min(var(--card-rise,0px),var(--cloud-bottom) - 56px)
+ }
+}
 #introBox button[aria-label="Next"] svg{animation:arrowNudge 1.6s ease-in-out infinite}
 @keyframes arrowNudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}`;
   document.head.appendChild(css);
