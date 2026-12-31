@@ -4,7 +4,7 @@ function makeTownArms(key,body,parts,bundle,joints){
  const id=castRoles[key]||key
  const ollie=id==='skater',nico=id==='nico',ace=id==='ace',jo=id==='hoops',pip=id==='pip'
  const court=nico||ace||jo||pip
- const full=['kid','spritz','surveyor','curator','mail'].includes(id)
+ const full=['pizza','kid','spritz','surveyor','curator','mail'].includes(id)
  const greeting=['kid','r9','r15'].includes(id)
  const bare=id==='r28'||id==='r32'
  const regular=['curly','r0','r1','r3','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15','r16','r19','r22','r24','r26'].includes(id)
@@ -20,14 +20,14 @@ function makeTownArms(key,body,parts,bundle,joints){
    if(/^(arm|forearm|hand|shoulder)_/.test(name)){
     const base=saved.find(l=>l.id===name)
     if(!base||['k','x','y','r','flip','scale','parent','px','py'].some(k=>p.l[k]!==base[k]))return null
-   }else if(/^(arm|forearm|hand|shoulder)_/.test(p.l.parent))return null
+   }else if(/^(arm|forearm|hand|shoulder)_/.test(p.l.parent)&&!(id==='pizza'&&name==='prop_right'&&saved.some(l=>l.id===name&&l.k===p.l.k)))return null
   }
  }
  const small=id==='r26'||id==='r32'
- const fabric=({surveyor:0x332e2c,r7:0x72ada4,r8:0x72ada4,r16:0x241d17})[id]??0xfff9ea
+ const fabric=({pizza:0x453f40,surveyor:0x332e2c,r7:0x72ada4,r8:0x72ada4,r16:0x241d17})[id]??0xfff9ea
  const width=parts.get('body').l.w*.5
  const wide=id==='curator'||id==='r1'||id==='r9'||id==='r15'
- const bent=id==='kid'||id==='spritz'
+ const bent=id==='kid'||id==='spritz'||id==='pizza'
  const standWidth=width+(full?11:7)
  const ids=['arm','forearm','hand']
  if(tee)ids.push('shoulder')
@@ -55,6 +55,10 @@ function makeTownArms(key,body,parts,bundle,joints){
   }
   b.z=ace?(s<0?35:48):onHip?6:0
   c.z=ace?b.z+4:onHip?(ollie?31:bent?34:21):nico?18:4
+  if(id==='pizza'&&onHip){c.x-=4;c.z=22}
+  if(id==='spritz'&&onHip){
+   c.x-=3;c.z=21
+  }
   if(nico){
    // The lean shifts the shoulder sockets. Keep matching limb lengths
    // on each side instead of stretching the arm opposite the lean.
@@ -104,9 +108,9 @@ function makeTownArms(key,body,parts,bundle,joints){
   }
   syncPeople3.openHand(wrist,tag)
   wrist.name='Open hand '+end
-  const scale=ollie||full?1.25:small?.8:jo?1.03:.96
+  const scale=id==='pizza'?1.06:ollie||full?1.25:small?.8:jo?1.03:.96
   const size=greeting?scale*1.13:scale
-  wrist.scale.set(-s*size,size,(greeting?.99:1.56)*scale)
+  wrist.scale.set(-s*size,size,(greeting?.99:id==='pizza'?1:1.56)*scale)
   const angles=(start,end)=>ace?
    [Math.atan2((end.x-start.x)*s,start.y-end.y),-Math.atan2(end.z-start.z,hypot(end.x-start.x,start.y-end.y))]:
    [Math.atan2((end.x-start.x)*s,hypot(start.y-end.y,end.z-start.z)),-Math.atan2(end.z-start.z,start.y-end.y)]
@@ -196,10 +200,19 @@ function makeTownArms(key,body,parts,bundle,joints){
     shoulder.position.z=wave*(full?10:8)
     roll-=s*.86*weight
    }
+   let wristPitch=y+.12
+   if(id==='pizza'&&s>0&&u.act==='Idle'){
+    const phase=g.phaseCheck
+    const glance=ease((phase-.22)/.16)*ease((.86-phase)/.18)
+    a=mix(a,.54,glance);b=mix(b,-.77,glance)
+    x=mix(x,-.54,glance);y=mix(y,-2.12,glance)
+    hand=mix(hand,-1.03,glance);roll=mix(roll,-.08,glance)
+    wristPitch=mix(wristPitch,-.45,glance)
+   }
    aim(shoulder,null,s*a,x)
    const fore=aim(elbow,shoulder.quaternion,s*b,y)
    wrist.quaternion.copy(fore).invert()
-   direction.setFromEuler(euler.set(greeting?mix(y+.12,.45,wave):y+.12,roll,s*hand,ace?'ZXY':'XZY'))
+   direction.setFromEuler(euler.set(greeting?mix(y+.12,.45,wave):wristPitch,roll,s*hand,ace?'ZXY':'XZY'))
    wrist.quaternion.multiply(direction)
   }
  }

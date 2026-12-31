@@ -18,7 +18,39 @@ function sculptTownHead(role,p,lead,skip){
  let depth,surface
  // The original ink landmarks stay in the saved head frame. Raised
  // eyes and attachments share its turn and never change with the camera.
- if(role==='r10'||role==='buyer'||role==='r16'){
+ if(role==='pizza'){
+  // Sal's temples wrap beneath a side part. The fringe sweeps back
+  // into the sideburns and leaves an open crescent around each ear.
+  depth=59
+  surface=(x,y)=>59*inside(1-(x/68)**2-(y/64)**2)
+  dot(skin,0,0,0,68,64,59)
+  ring(node,tag,black,Array.from({length:29},(_,i)=>[i/28]),([f],a)=>{
+   const fringe=24+3*sin(a*3)-31*ease((abs(sin(a))-.51)/.46)-71*ease(-cos(a)*1.35)
+   const t=mix(Math.asin(fringe/69),PI/2,f),u=cos(t)
+   return V(71*u*sin(a)-3*f,69*sin(t),64*u*cos(a)-2)
+  },84)
+  const lock=dot(black,-5,54,23,58,28,36)
+  lock.rotation.z=.11
+  dot(black,-37,66,8,19,12,21).rotation.z=-.48
+  for(const [y,x0,x1] of [[53,-31,29],[42,-12,26]]){
+   line(1.3,Array.from({length:16},(_,i)=>{
+    const x=mix(x0,x1,i/15),h=y+5*sin(PI*i/15)
+    const dx=x+5,dy=h-54,c=cos(.11),s=sin(.11)
+    return V(x,h,23+36*inside(1-((dx*c+dy*s)/58)**2-((dy*c-dx*s)/28)**2)+.4)
+   }),0x786055)
+  }
+  for(const s of [-1,1]){
+   dot(skin,s*65,-5,6,14,15,13,225)
+   line(1.5,[V(s*77,-3,12),V(s*75,0,15),V(s*70,-1,18.8),V(s*69,-6,18.9)])
+   const tuft=dot(black,15*s,-23,51,19,8.5,9.5)
+   tuft.rotation.set(0,s*.36,-s*.17,'YXZ')
+   line(2.15,Array.from({length:11},(_,i)=>{
+    const x=s*(7+1.85*i),y=17-i*.74+1.3*sin(i*.35)
+    return V(x,y,surface(x,y)+.7)
+   }))
+  }
+  for(const id of ['hair','ear_left','ear_right','brow_left','brow_right','mustache'])skip.add(id)
+ }else if(role==='r10'||role==='buyer'||role==='r16'){
   const dog=role==='r10',bones=role==='r16'
   const rx=w*.49,ry=bones?51:h*.49,cy=bones?9:0
   depth=rx*.86
@@ -204,10 +236,18 @@ function sculptTownHead(role,p,lead,skip){
   seam(node,226,black,1.25,a=>drip(1,a))
   surface=x=>46*inside(1-(x/51)**2)
   for(const [x,y,r,c] of [[30,-20,4.25,0xffc83d],[24,-16,1.65,0xe26643],[34,-13,1.6,0x76b5aa]])
-   dot(c,x,y,surface(x,y),r,r,1.85)
-  dye(box(node,0xffc83d,0,72,0,30,22,25),227)
-  dot(black,0,72,12,5,5,1.5,227)
-  dot(skin,0,72,13.5,2.3,2.3,1,227)
+   dot(c,x,y,surface(x,y),r,r,.74).rotation.y=Math.asin(x/51)
+  // A rounded actuator with a raised outlet and a paper label wrapped
+  // around the back of the can. Both travel with the original head.
+  const button=group(node,-3,74,0)
+  ring(button,227,0xffc83d,[[-12,0,0],[-12,16,14],[10,16,14],[12,14,12],[12,0,0]],
+   ([y,r,d],a)=>V(r*pow(sin(a),.35),y,d*pow(cos(a),.35)))
+  dot(black,-3,75,14,5.6,5.6,2.6,227)
+  dot(skin,-3,75,16.3,2.55,2.55,1,227)
+  const back=(x,y)=>V(x,y,-surface(x)-.45)
+  for(const y of [-30,-3])line(1,[-21,-14,-7,0,7,14,21].map(x=>back(x,y)))
+  for(const x of [-21,21])line(1,[back(x,-30),back(x,-3)])
+  for(const x of [-15,-11,-5,-1,5,10,15])line(x===-5||x===10?1.55:.83,[back(x,-25),back(x,-8)])
   skip.add('nozzle')
  }else if(role==='r31'){
   // Four independent rounded fingers and a turned thumb. Join each
@@ -298,7 +338,7 @@ function sculptTownHead(role,p,lead,skip){
   ring(orbit,229,0xffc340,[[0,68,68],[-3.6,75,75],[0,80,80],[3.6,75,75],[0,68,68]],shape,96)
   skip.add('ring');skip.add('ring_back')
  }else return false
- p.solidEyes=['r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
+ p.solidEyes=['pizza','r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
  p.radius=depth
  p.zAt=(x,y)=>lead+surface(x-origin.x,y-mid)
  p.tag=tag

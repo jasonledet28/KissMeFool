@@ -21,7 +21,7 @@ const syncFlock3=(()=>{
   ['owl',102,126,21.25,102,sage,.74],
   ['tall',91,157,7.75,100,mist,1.12],
   ['short',70,118,10.5,82,rust,1.1],
-  ['triangle',102,115,10.5,90,sun,.96],
+  ['triangle',102,117,10.5,103,sun,.96],
   ['short',70,135,10.5,80,sea,1.18],
   ['egg',102,126,18.5,102,blue,.89],
   ['tall',63,130,7.75,76,apricot,1.015],
@@ -90,12 +90,14 @@ const syncFlock3=(()=>{
     const tall=kind==='tall',w=tall?42:50,d=tall?54:62,h=tall?31:38,upper=tall?27:26
     return surface(p,paper,lift([[-h,0,0],[-h*.9,w*.5,d*.5],[-h*.63,w*.83,d*.83],[-h*.27,w*.99,d*.99],[upper*.16,w*.98,d*.98],[upper*.66,w*.76,d*.76],[upper*.92,w*.46,d*.46],[upper,0,0]]))
    }
-   case 'egg':return surface(p,paper,lift([[-70,0,0],[-68,25,21],[-60,45,40],[-42,55,48],[-16,56,51],[15,51,47],[41,41,39],[60,26,26],[68,14,14],[70,0,0]]))
+   case 'egg':
+    if(k===8)return surface(p,paper,lift([[-72,0,0],[-69,26,22],[-62,45,39],[-48,54,47],[-29,57,51],[-7,56,50],[17,51,46],[38,44,40],[56,33,30],[68,18,16],[71,10,9],[72,0,0]]),1,72)
+    return surface(p,paper,lift([[-70,0,0],[-68,25,21],[-60,45,40],[-42,55,48],[-16,56,51],[15,51,47],[41,41,39],[60,26,26],[68,14,14],[70,0,0]]))
    case 'block':{
     const h=k===3?70:62
     return surface(p,paper,lift([[-h,0,0],[4-h,38,34],[12-h,54,48],[22-h,56,50],[-12,55,49],[4,54,48],[15,53,47],[26,52,46],[h-26,52,46],[h-13,48,40],[h-4,34,30],[h,0,0]]),.66)
    }
-   case 'triangle':return surface(p,paper,lift([[-67,0,0],[-65,32,30],[-59,60,55],[-55,59,54],[-2,37,34],[10,31,29],[21,26,24],[37,19,18],[61,8,8],[72,3,3],[74,0,0]]))
+   case 'triangle':return surface(p,paper,lift([[-72,0,0],[-70,34,32],[-65,59,55],[-63,61,57],[-61,60.3,56.3],[-48,54.8,51.2],[-16,41.6,39],[0,35,33],[16,28.4,27],[32,21.8,20.8],[59,10.7,10.3],[78,3,3],[80,0,0]]))
    case 'owl':return surface(p,paper,lift([[-70,0,0],[-67,20,19],[-52,44,40],[-30,60,55],[0,66,60],[28,61,55],[50,46,43],[66,24,23],[70,0,0]]))
    case 'puff':{
     const shape=surface(p,paper,lift([[-65,0,0],[-60,26,23],[-44,48,45],[-23,61,57],[0,65,61],[23,61,57],[44,48,45],[60,26,23],[65,0,0]]))
@@ -124,24 +126,45 @@ const syncFlock3=(()=>{
   return path(p,ink,r,points.map(([x,y])=>V(x,y,skin.front(x,y)+.25)),max(16,points.length*2))
  }
  function breast(p,k,body,y,color){
-  if(k===3||k===8){
-   const scallop=k===8
-   for(let j=0;j<(scallop?2:4);j++){
+  if(k===8){
+   // Two continuous rows of scallops follow the egg around to the tail.
+   for(const offset of [-3,-36]){
+    const pts=[]
+    for(let i=0;i<=144;i++){
+     const angle=TAU*i/144,h=y+offset-8*abs(sin(angle*6))
+     const [w,d]=body.ring(h)
+     pts.push(V((w-.74)*sin(angle),h,(d-.74)*cos(angle)+max(0,cos(angle))*(body.front(w*sin(angle),h)-d*abs(cos(angle)))))
+    }
+    path(p,ink,1.36,pts,216)
+   }
+  }
+  if(k===3){
+   for(let j=0;j<4;j++){
     const pts=[]
     for(let i=0;i<=40;i++){
      const f=i/40
-     pts.push([(f-.5)*(scallop?92:100),y-(scallop?j*33-5+8*abs(sin(f*PI*4)):j*13+4-7*(f-.5)**2)])
+     pts.push([(f-.5)*100,y-(j*13+4-7*(f-.5)**2)])
     }
     mark(p,body,1.6,pts)
    }
   }
   if(k===5||k===14)for(const [x,h] of [[-17,5],[17,0],[-29,-24],[0,-28],[29,-22]]){
-   const yy=y+h-(k===14?16:0),z=body.front(x,yy)
+   const yy=y+h-(k===14?20:0),z=body.front(x,yy)
    const spot=group(p,x,yy,z)
-   spot.rotation.y=x*.016
+   spot.rotation.y=k===14?Math.asin(x/body.ring(yy)[0]):x*.016
    spot.rotation.x=k===14?-.39:0
+   if(k===14){
+    spot.rotation.order='YXZ'
+    spot.scale.z=.42
+   }
    egg(spot,ink,0,0,0,6.9,7.4,2.4,20)
    egg(spot,color,0,0,1.92,4.3,4.9,1.5,20)
+   if(k===14&&x){
+    const rear=spot.clone()
+    rear.position.z=-z
+    rear.rotation.y=PI-spot.rotation.y
+    p.add(rear)
+   }
   }
   if(k===16){
    const bow=tag(group(p,0,y-11,body.front(0,y-11)+1),205)
@@ -226,7 +249,7 @@ const syncFlock3=(()=>{
   // leaves actual cheek area between the pupil and the profile contour.
   if(!owl&&!chick&&!aviator){
    const pos=skin.mesh.geometry.attributes.position
-   const depth=(x,h)=>([3,10,14].includes(k)?12.5:8.5)*exp(-((x/(dx*.76))**2)-((h-y+3)/16)**2)
+   const depth=(x,h)=>(k===8?7.1:k===14?3.7:[3,10].includes(k)?12.5:8.5)*exp(-((x/(dx*.76))**2)-((h-y+3)/16)**2)
    for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),h=pos.getY(i),z=pos.getZ(i)
     if(z>skin.ring(h)[2])pos.setZ(i,z+depth(x,h))
@@ -235,8 +258,9 @@ const syncFlock3=(()=>{
    skin.front=(x,h)=>front(x,h)+depth(x,h)
   }
   for(const side of sides){
-   const x=side*dx
-   const socket=group(node,x,y,skin.front(x,y)+(owl?4.5:chick?1.25:-.85))
+   const x=side*(k===14?18.2:k===8?23.5:dx)
+   const socket=group(node,x,y,skin.front(x,y)+(owl?4.5:chick?1.25:k===14?.55:k===8?.68:-.85))
+   if(k===14){socket.rotation.x=-.38;socket.position.z-=1.18}
    socket.rotation.y=side*(owl?.46:chick?.5:aviator?.64:.65)
    if(chick||owl||aviator){
     const radius=owl?21:chick?14:10.5
@@ -245,11 +269,11 @@ const syncFlock3=(()=>{
     ellipse(frame,aviator?blue:paper,0,0,2,radius-1.6,radius-1.6,4)
    }
    const eye=group(socket,0,0,chick||owl||aviator?6:0)
-   egg(eye,ink,0,0,0,k?4.6:3.3,k?4.95:3.5,3.3,20)
+   egg(eye,ink,0,0,0,k===8?5.4:k?4.6:3.3,k===8?5.68:k?4.95:3.5,k===8?4.05:3.3,20)
    eyes.push(eye)
   }
   const by=y-(k===7?21:k===11?20:k?17:11),z=skin.front(0,by)
-  const bill=tag(group(node,0,by,z-7),207)
+  const bill=tag(group(node,0,by,z-(k===14?3:7)),207)
   bill.name='Upper bill'
   const lower=group(bill,0,-2,0)
   lower.name='Lower bill'
@@ -262,15 +286,30 @@ const syncFlock3=(()=>{
    surface(ridge,sun,[[-4,0,0],[0,11,9,-2],[12,13,10,-3],[36,10,9,-3],[46,9,7,-3],[47,0,0]])
    surface(ridge,ink,[[42,0,0],[43,7,5,1],[52,6,4,2],[61,3,3,5],[64,0,0,9]])
   }else{
-   const w=k?12:10
+   const w=k===14?10:k?12:10
    const top=surface(ridge,sun,[[-6,0,0],[2,w-1,6,-2],[10,w,6,-2],[20,w*.62,4,1],[29,0,0,6]])
    // Bow the top ridge and draw the lower edge to a point.
    const pos=top.mesh.geometry.attributes.position
    for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)+3.8*(pos.getX(i)/w)**2)
   }
+  if(k===8){
+   bill.scale.set(.98,1.02,1.14)
+   bill.position.y+=1.4
+   ridge.scale.z=.94
+   lower.position.y-=1.4
+  }
+  if(k===14){
+   // The lower point folds under a short, broad orange upper bill.
+   ridge.scale.set(1,.93,1.24)
+   lower.position.y-=1.6
+  }
   const jaw=group(lower)
   jaw.rotation.x=PI/2
   surface(jaw,sun,[[-4,0,0],[0,9,4,0],[10,9,4,1],[20,4,4,3],[k===7?43:26,0,0,4]])
+  if(k===8){
+   jaw.scale.set(1.08,.89,1.44)
+   jaw.rotation.x-=.14
+  }
   if(k===13||k===17){
    bill.position.y+=2.5
    jaw.scale.z=1.72
@@ -280,9 +319,32 @@ const syncFlock3=(()=>{
  }
  function feathers(parent,k,torso,sy,col){
   const cap=!k,[w,d]=torso.ring(sy)
-  const tail=tag(group(parent,0,sy-(k===14?32:k===17?16:23),-d*(k===17||k===13?.52:.72)),202)
+  const tail=tag(group(parent,0,sy-(k===14?25:k===17?16:23),-d*(k===17||k===13?.52:.72)),202)
   tail.name='Tail'
-  if(!cap){
+  if(k===8){
+   tail.position.set(0,sy-39,-d*.64)
+   tail.scale.set(1.08,1,.65)
+  }
+  if(k===14||k===8){
+   // A folded fan, wider at the lower edge. Seat the top inside the
+   // taper and keep the feather marks on the same surface as it lifts.
+   const fan=surface(tail,col,[[-14,0,0,-38],[-13,20,19,-38],[-10,20,24,-34],
+    [8,14,22,-32],[20,10,12,-26],[21,0,0,-26]],.62,32)
+   for(const s of sides){
+    const pts=[]
+    for(let i=0;i<=12;i++){
+     const y=-11+i*1.6,x=s*(6.5-.1*y)
+     const [w,d,z]=fan.ring(y)
+     pts.push(V(x,y,z-d*(1-(abs(x)/w)**(2/.62))**.31))
+    }
+    path(tail,ink,1.2,pts)
+    for(const y of [-4,6]){
+     const [w,d,z]=fan.ring(y)
+     path(tail,ink,k===8?.85:1.05,(k===8?[-.81,-.68,-.55,-.42,-.29]:[-.73,-.57,-.41,-.25,-.09]).map(f=>
+      V(s*w*(1-abs(f)**(2/.62))**.31,y,z+d*f)))
+    }
+   }
+  }else if(!cap){
    if(k===17||k===13)ellipse(tail,col,0,0,-6,11,11,17)
    const blades=group(tail)
    blades.rotation.x=-PI/2+.24
@@ -323,11 +385,13 @@ const syncFlock3=(()=>{
    }
   }
   for(const side of sides){
-   const hinge=group(parent,side*(w*(cap?.78:k===14?.93:.79)),sy+(cap?1:5),d*(cap?.68:.63))
+   const hinge=group(parent,side*(w*(cap?.78:k===14?.95:k===8?.85:.79)),sy+(cap?1:5),d*(cap?.68:k===14?.45:k===8?.31:.63))
    hinge.name=side<0?'Left wing':'Right wing'
    const panel=side<0?wing.clone():wing
    hinge.add(panel)
    panel.scale.set(side*(cap?.81:1),cap?.77:.86,cap?.68:1.06)
+   if(k===8)panel.scale.set(side*1.08,.87,1.02)
+   if(k===14)panel.scale.set(side*1.04,.81,.90)
    if(k===13||k===17)panel.scale.set(side*1.14,.92,1.03)
    wings.push({hinge,side})
   }
@@ -349,6 +413,8 @@ const syncFlock3=(()=>{
    const foot=tag(group(root),202)
    if(k){
     surface(foot,sun,[[0,0,0,5],[.28,9,14,5],[2,9.4,15,5],[5,8.8,12,3],[9,7,8,0],[12,4,5,0],[13,0,0,0]],.93,22)
+    if(k===8)foot.children[0].geometry.scale(1.09,.96,1.03)
+    if(k===14)foot.children[0].geometry.scale(1.14,.94,1.02)
     if(k===13||k===17)foot.children[0].geometry.scale(1.12,1.16,1.06)
    }else{
     const arch=[]
@@ -415,6 +481,12 @@ const syncFlock3=(()=>{
   const bend=peck*(pivot?.22:.39)+airborne*.31
   body.position.set(2.5*gait.sway-3.5*tuck,y+air+bounce*press-6*hit-peck*5-(o?.bodyY??0),3*peck)
   body.rotation.set(bend+gait.lean+.036*accent-.04*jump,0,tilt*(gait.roll+.017*breath+.04*wave+.045*jump+.04*tuck)+(fall?0:o?.rot||0))
+  // A curious double take, followed by a delayed tail flick.
+  const glance=k===8&&act==='Idle'?arc(.04,.44)-.65*arc(.46,.85):0
+  if(k===8){
+   body.rotation.y=.18*glance+.07*accent
+   body.rotation.z+=tilt*(.097*glance+.085*wave+.045*accent)
+  }
   const bob=w*sin(2*p-.85)
   if(pivot)pivot.rotation.set(.46*peck-.16*look+.08*accent+.048*bob-.11*jump+
    (k===19&&act==='Idle'?-.13*arc(.22,.62):0),.31*look+.053*shift,.054*wave+.045*nod)
@@ -432,6 +504,7 @@ const syncFlock3=(()=>{
    ear.rotation.z=-tilt*PI/180
   }
   tail.rotation.x=.15*bob+.054*shift+.16*jump-.09*land
+  if(k===8)tail.rotation.x+=.14*arc(.25,.59)*(act==='Idle'?1:0)+.11*accent+.12*wave*sin(3*p)
   const blink=act==='Idle'?max(0,1-abs(f-.69)/.047):0
   for(const eye of eyes)eye.scale.y=1-.93*blink
   lower.rotation.x=talk?.48*(.5-.5*cos(3*p))+.1*accent:0
@@ -441,11 +514,11 @@ const syncFlock3=(()=>{
    const beat=w*((run?.21:.09)+.135*sin(p-(near?.4:1.15)))
    const chat=talk?(near?.27:.1)*(1-cos(p))+.09*accent+(k===16&&!near?.26*arc(.29,.64):0):0
    const flutter=(o?(near?o.w0:o.w1):0)||0
-   const spread=salute+beat+chat+jump*(1+(k===15?.22*sin(4*p):0))-.14*land+
+   const spread=(k===8?max(0,side*glance)*.28:0)+salute+beat+chat+jump*(1+(k===15?.22*sin(4*p):0))-.14*land+
     .039*shift+.19*tuck+max(flap,flutter)*1.44+.32*hit
    // Both joints swivel forward to clear the flank as they open. The
    // same vane folds to the tail again without swapping profile art.
-   const fold=k===13||k===17?.55:k===0?.37:.43
+   const fold=k===13||k===17?.55:k===0?.37:k===14?.52:.43
    hinge.rotation.set(.04+spread*.36,side*(.08-.48*spread),side*(fold+spread),'ZYX')
   }
   for(const {side,leg,foot} of feet){
@@ -459,8 +532,8 @@ const syncFlock3=(()=>{
    let floor=Infinity
    for(const [y,z] of foot.userData.sole)floor=min(floor,c*y-s*z)
    foot.position.set(x+side*(2*step.fold+3*jump),air+step.lift+6*jump+27*fold+max(10*airborne,14*kick)-floor,
-    step.z+side*5*(1-w)-jump*8+fold*15-airborne*12)
-   a.set(x,(k===12?68:k?42:51)-y,0).applyQuaternion(body.quaternion).add(body.position)
+    step.z+side*(k===8?9:k===14?7:5)*(1-w)-jump*8+fold*15-airborne*12)
+   a.set(x,(k===12?68:k?42:51)-y,k===14||k===8?side*5*(1-w):0).applyQuaternion(body.quaternion).add(body.position)
    b.set(0,k?9:10,k?0:3).applyQuaternion(foot.quaternion).add(foot.position)
    between(leg,a,b)
   }

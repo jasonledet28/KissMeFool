@@ -332,6 +332,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
  }
  const arms=[],eyes=[],accents=[]
  const sculpt=fittedHair?townHeadAccents(role,parts,skull,head,lead,eyes):new Set()
+ if(role==='spritz'&&stockHead&&complete(['eye_left','eye_right']))skull.solidEyes=true
  if(skull.solidEyes)for(const id of ['eye_left','eye_right']){
   const p=parts.get(id)
   if(!p)continue
@@ -344,12 +345,20 @@ function makeTown3(key,bundle,images,solver=liveActor){
    eye.rotation.y=id==='eye_left'?-.46:.46
    eye.position.z+=1.4
   }
+  if(role==='spritz'){
+   eye.rotation.y=id==='eye_left'?-.26:.26
+   eye.position.z+=.42
+  }
+  if(role==='pizza'){
+   eye.rotation.y=id==='eye_left'?-.28:.28
+   eye.position.z+=.16
+  }
   if(role==='buyer'||role==='r10')eye.position.z+=1.6
   if(role==='r10'&&id==='eye_left')eye.position.z+=1
   if(dino)eye.rotation.y=id==='eye_left'?-.66:.66
   if(role==='r16'||role==='buyer'||role==='r10')eye.rotation.y=id==='eye_left'?-.47:.47
   const spot=role==='r10'&&id==='eye_left'
-  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
+  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='pizza'?1.38:role==='spritz'?2.25:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
   eyes.push(eye);skip.add(id)
  }
  const pony=stock&&role==='r17'&&parts.get('pony')?.l.parent==='forearm_left'
@@ -637,6 +646,24 @@ function makeTown3(key,bundle,images,solver=liveActor){
   body.position.set(hip.x+g.sway*2,hip.y+hop+g.rise*3+breath*1.15,0)
   body.rotation.set(g.lean,-.112*g.drive,g.roll)
   head.rotation.set(.042*chat+.03*g.rise,-.13*listen+.055*g.drive,.042*breath+.065*g.wave)
+  if(role==='pizza')g.phaseCheck=placed&&u.act==='Idle'?t*(u.castMotion?.speed??100)/300%1:phase
+  if(role==='pizza'&&stockHead){
+   const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
+   const angle=bearing-root.rotation.y
+   head.rotation.y+=.31*sin(angle)**3*ease((cos(angle)+.8)/.8)
+   // A quick look at his watch, a beat of worry, then back to work.
+   const check=u.act==='Idle'?ease((g.phaseCheck-.26)/.16)*ease((.81-g.phaseCheck)/.15):0
+   head.rotation.y+=.4*check
+   head.rotation.x+=.34*check
+   head.rotation.z-=.056*check
+  }
+  if(role==='spritz'&&stockHead){
+   // The can tips toward the listener, then rights itself on the beat.
+   head.rotation.z+=.045+.062*g.voice*sin(4*PI*phase)
+   const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
+   const glance=sin(bearing-root.rotation.y)
+   head.rotation.y+=.085*g.wave+1.02*glance**3*ease((cos(bearing-root.rotation.y)+.83)/.83)
+  }
   if(name==='Alien'){
    // Keep the pilot seated through the glide. Only the craft banks.
    body.position.set(hip.x,hip.y+hop+4,0)

@@ -175,7 +175,7 @@ function makeTownLegs(root,body,parts,key){
    const lane=id==='nico'?24:id==='pip'?20:0
    const stance=mix(l.x,side*max(lane,abs(l.hip.x),shoe.scale.x*(id==='r27'?25:21)),g.weight)
    shoe.position.set(stance+side*jump*3,hop+step.lift-low+jump*(side<0?12:7),
-    step.z+contact+side*(6*(1-g.weight)+jump*10))
+    step.z+contact+side*((id==='pizza'?13:6)*(1-g.weight)+jump*10))
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
    hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)

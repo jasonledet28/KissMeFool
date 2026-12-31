@@ -277,13 +277,26 @@ const syncRope3=(()=>{
     break
    }
    case 42:{
+    // The single black headband bows back over the ears, then seats
+    // in the top of each cup. Keep the inner pad against the cheek.
+    hat.name='DJ headphones'
     const band=[]
-    for(let i=0;i<=36;i++){
-     const a=i*PI/36
-     band.push([32*cos(a),4+40*sin(a),9+2*sin(a)])
+    for(let i=0;i<=48;i++){
+     const a=i*PI/48
+     band.push([32*cos(a),3+45*sin(a),17+4*sin(2*a)**2-7*sin(a)**4+15*cos(a)*sin(a)**2])
     }
-    stroke(band,2.19)
-    for(const side of [-1,1])oval(c,side*30,4,11,9.3,13.8,10.4,4)
+    stroke(band,2.25,ink,3)
+    for(const side of [-1,1]){
+     const cup=oval(c,side*26,3,20,15,14,15,4)
+     cup.name=side<0?'Left earcup':'Right earcup'
+     const p=cup.geometry.attributes.position
+     for(let i=0;i<p.count;i++){
+      const x=side*p.getX(i)
+      if(x<0)p.setX(i,side*x*.06)
+      if(p.getZ(i)>0)p.setZ(i,p.getZ(i)*.08)
+     }
+     cup.geometry.computeVertexNormals()
+    }
     break
    }
    case 43:
@@ -413,7 +426,8 @@ const syncRope3=(()=>{
   const eyes=[],ears=[],feet=[],hands=[],tail=group(body,0,12,-20)
   // Trace the low curl back from the hem. Keep the entire tail behind
   // the dress as the front silhouette becomes a side view.
-  const curl=ghost?[V(),V(-17,-6,-16),V(-34,-9,-21),V(-48,-4,-26),V(-58,7,-34),V(-64,6,-36),V(-65,-3,-37)]:[V(),V(-5,-9,-18),V(-15,-17,-32),V(-32,-15,-49),V(-41,-8,-57),V(-46,-10,-61),V(-45,-16,-63)]
+  const curl=ch===42?[V(),V(-9,-9,-17),V(-23,-17,-32),V(-38,-15,-48),
+   V(-54,-9,-62),V(-61,-11,-67),V(-59,-19,-70)]:ghost?[V(),V(-17,-6,-16),V(-34,-9,-21),V(-48,-4,-26),V(-58,7,-34),V(-64,6,-36),V(-65,-3,-37)]:[V(),V(-5,-9,-18),V(-15,-17,-32),V(-32,-15,-49),V(-41,-8,-57),V(-46,-10,-61),V(-45,-16,-63)]
   path(tail,ink,1.93,curl,35)
   egg(tail,ink,...curl[curl.length-1].toArray(),1.94)
   if(ghost)tail.traverse(o=>{if(o.isMesh)o.userData.line=3})

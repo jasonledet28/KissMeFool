@@ -51,7 +51,17 @@ const syncBasket3=(()=>{
    switch(h.ch){
     case 35:case 43:case 52: head3.rotation.x+=.17*accent;break
     case 37:case 47:case 60: head3.rotation.x-=.105*accent;break
-    case 39:case 42:case 54: head3.rotation.z+=.137*sin(look);break
+    case 42:{
+     // A two-count nod. The tail catches the upbeat after the head.
+     const bar=TAU*t, pulse=(.5-.5*cos(bar*2))**3
+     head3.rotation.z+=.123*sin(bar)
+     head3.rotation.x+=.115*pulse*(1-.58*weight)
+     head3.rotation.y+=.065*sin(bar-.44)*(1-weight)
+     tail.rotation.y+=.105*sin(bar-.78)
+     tail.rotation.x+=.042*sin(2*bar-1.25)
+     break
+    }
+    case 39:case 54: head3.rotation.z+=.137*sin(look);break
     case 40:case 48:case 61: head3.rotation.y+=.24*accent;break
     case 41:case 49:case 57: head3.rotation.x+=.085*rise;break
     case 62:tail.rotation.y+=.2*sin(look);head3.rotation.z+=.038*sin(look);break
