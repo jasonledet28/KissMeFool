@@ -173,22 +173,23 @@ function mountainSculpt(){
   }
  }
  // Wrap one continuous snow line over the shoulders and back.
- // Give the small summit enough paper between its crease and the
- // outer ink at street scale. Keep the saddle and buried base fixed.
- function shoulderX(x,y){return x+.34*max(0,x-36)*clamp((y-168)/23)}
+ // The little peak leans into the main ridge. Use the same straight
+ // generators for the paper and snow so the ink follows the surface.
+ function spurPoint(angle,y,offset=0){
+  const drop=216-y,r=.6*drop+offset
+  return V(36-.32*drop+r*sin(angle),y,-7+r*cos(angle))
+ }
  function snow(ring){
   const pts=[]
   for(let i=0;i<ring.length;i++){
    const [a,y]=ring[i],[b,h]=ring[(i+1)%ring.length]
    // The two summit surfaces meet at y=197. Take the snow line
    // around the outside of the shoulder between those intersections.
-   if(a===97.86){
-    const edge=[[-12.1,197],[39,204],[79,199],[119,206],[161,200],[207,204],[234.2,197]]
-    for(let j=1;j<edge.length;j++)for(let k=0;k<8;k++){
-     const [u,v]=edge[j-1],[x,y]=edge[j],t=k/8
-     const angle=mix(u,x,t)*PI/180,h=mix(v,y,t),f=max(0,(202-h)/17)
-     const size=7.45+7*f-max(0,h-202)*4/9
-     pts.push(V(shoulderX(37-3*f+size*sin(angle),h),h,-14+2*f+size*cos(angle)))
+   if(a===83.95){
+    const edge=[[22.82,197],[104,200],[184.62,197]]
+    for(let j=1;j<edge.length;j++)for(let k=0;k<16;k++){
+     const [u,v]=edge[j-1],[x,y]=edge[j],t=k/16
+     pts.push(spurPoint(mix(u,x,t)*PI/180,mix(v,y,t),.25))
     }
     continue
    }
@@ -204,23 +205,31 @@ function mountainSculpt(){
   const pos=snowInk.attributes.position
   for(let i=0;i<pos.count;i++){
    const y=pos.getY(i),x=pos.getX(i)-axis(y),z=pos.getZ(i)
-   if(x>24&&z<0)continue
+   if(x>24&&z<7){
+    const drop=216-y,cx=36-.32*drop,dx=x+axis(y)-cx,dz=z+7
+    const scale=min(1,(.6*drop+.13)/Math.hypot(dx,dz))
+    if(Math.hypot(x,z)-radius(y)>Math.hypot(dx,dz)-.6*drop){
+     pos.setXYZ(i,cx+dx*scale,y,-7+dz*scale)
+     continue
+    }
+   }
    const scale=min(1,(radius(y)+.13)/Math.hypot(x,z))
    pos.setXYZ(i,axis(y)+x*scale,y,z*scale)
   }
   add(form,new T.Mesh(snowInk,mat(ink)))
  }
- snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[50,210],[72,201],[86,208],[97.86,197],[124.2,197],[148,209],[169,199],[190,210],[216,201]])
+ snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[55,210],[83.95,197],[123.49,197],[148,209],[169,199],[190,210],[216,201]])
  for(const pair of [[[-63,127],[-58,137]],[[-57,132],[-56,134]],[[-24,204],[-10,230]],[[47,161],[53,149]]])trace(pair,.47,0x958676)
  // The secondary summit grows out of the ridge. Its foot is fully
  // buried inside the mountain instead of leaving an exposed back plate.
  const spur=group(form)
  const pos=[],idx=[],steps=48
- for(const [y,cx,cz,w] of [[150,28,-7,20],[170,32,-10,19],[185,34,-12,14],[202,37,-14,7],[211,37,-14,3],[214,37,-14,1.6],[214.6,37,-14,0]]){
+ for(const y of [145,175,200,214,216]){
   const start=pos.length/3
   for(let i=0;i<steps;i++){
    const angle=i*TAU/steps,k=start+i,l=start+(i+1)%steps
-   pos.push(shoulderX(cx+w*sin(angle),y),y,cz+w*cos(angle))
+   const point=spurPoint(angle,y,y===214?.42:0)
+   pos.push(point.x,y,point.z)
    if(start)idx.push(k-steps,l-steps,k,k,l-steps,l)
   }
  }
@@ -229,8 +238,8 @@ function mountainSculpt(){
  add(spur,new T.Mesh(shoulder,mat(paper)))
  // Follow the front crease where the two slopes meet, from the
  // saddle into the shoulder. The back stays a single continuous form.
- const crease=path(spur,ink,1.9,[V(32.4,201,-5),V(34.55,197,-4),
-  V(37.7,191,-.9),V(40.55,185,1.4),V(43.35,179,2.7),V(47.15,171,3.5)],24)
+ const crease=path(spur,ink,1.25,[V(28.8,208.7,-6.2),V(31.5,204,.4),
+  V(34.75,197,3.8),V(37.9,190,5.5),V(41.5,182,6)],24)
  const tubing=crease.geometry,verts=tubing.attributes.position
  for(let i=16;i<=24;i++){
   const center=tubing.parameters.path.getPointAt(i/24)
