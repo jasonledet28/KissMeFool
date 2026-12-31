@@ -48,6 +48,28 @@ function checkHem(axis,span,pose){
   assert(Number.isFinite(cut)&&cut>4,pose+' '+axis+' lost valley '+k+' '+Array.from(profile).map(Math.round))
  }
 }
+// F1156. At either diagonal, corresponding front and side tips must
+// project together. A narrower depth produces two dips at each corner.
+function checkQuarterFolds(){
+ const pos=skin.geometry.attributes.position
+ for(const radius of [37,75]){
+  const tips=[]
+  for(const axis of ['x','z'])for(const sign of [-1,1]){
+   let low=Infinity,reach
+   for(let i=0;i<pos.count;i++){
+    point.fromBufferAttribute(pos,i)
+    const d=sign*point[axis]
+    if(Math.abs(point[axis==='x'?'z':'x'])<.01&&Math.abs(d-radius)<5&&point.y<low){
+     low=point.y
+     reach=d
+    }
+   }
+   tips.push(reach)
+  }
+  assert((Math.max(...tips)-Math.min(...tips))*Math.SQRT1_2<1,'Split quarter fold '+tips)
+ }
+}
+checkQuarterFolds()
 function sample(t){
  syncCast(t,0,true,false)
  assert(mt.root.visible)
@@ -73,7 +95,7 @@ for(let i=0;i<8;i++){
    if(act==='Walk'||act==='Run')u.phase=k/120
    const t=k/120*(act==='Run'?.5:act==='Wave'?2:act==='Talk'?1.5:act==='Idle'?3:1)
    if(sample(t)>.01)flight++
-   if(i===2||i===6)checkHem('z',67,act+' '+k)
+   if(i===2||i===6)checkHem('z',75,act+' '+k)
    if(i===0||i===4)checkHem('x',75,act+' '+k)
    if(act==='Rest'){
     const top=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]

@@ -138,10 +138,11 @@ function mountainSculpt(){
     const f=clamp(fold*r/49)
     const y=h+(123-6*fold**8*(r/76)**2-h)*f*f*(3-2*f)+s*r*.014
     const w=r*(1-max(0,y-108)*.0046)
-    xyz.push(s*w,y,.89*c*w)
+    // Equal radii keep corresponding fold tips aligned at 45 degrees.
+    xyz.push(s*w,y,c*w)
    }else{
     const [y,w,x]=outline[j-rings.length]
-    xyz.push(x+s*w,y,(y===128?.86:y===156?.77:.72)*c*w)
+    xyz.push(x+s*w,y,(y===128?.96:y===156?.79:.72)*c*w)
    }
    const k=j*n+i,l=j*n+(i+1)%n
    if(j)faces.push(k-n,l-n,k,k,l-n,l)
@@ -169,6 +170,9 @@ function mountainSculpt(){
   }
  }
  // Wrap one continuous snow line over the shoulders and back.
+ // Give the small summit enough paper between its crease and the
+ // outer ink at street scale. Keep the saddle and buried base fixed.
+ function shoulderX(x,y){return x+.34*max(0,x-36)*clamp((y-168)/23)}
  function snow(ring){
   const pts=[]
   for(let i=0;i<ring.length;i++){
@@ -181,7 +185,7 @@ function mountainSculpt(){
      const [u,v]=edge[j-1],[x,y]=edge[j],t=k/8
      const angle=mix(u,x,t)*PI/180,h=mix(v,y,t),f=max(0,(202-h)/17)
      const size=7.45+7*f-max(0,h-202)*4/9
-     pts.push(V(37-3*f+size*sin(angle),h,-14+2*f+size*cos(angle)))
+     pts.push(V(shoulderX(37-3*f+size*sin(angle),h),h,-14+2*f+size*cos(angle)))
     }
     continue
    }
@@ -203,13 +207,25 @@ function mountainSculpt(){
   const start=pos.length/3
   for(let i=0;i<steps;i++){
    const angle=i*TAU/steps,k=start+i,l=start+(i+1)%steps
-   pos.push(cx+w*sin(angle),y,cz+w*cos(angle))
+   pos.push(shoulderX(cx+w*sin(angle),y),y,cz+w*cos(angle))
    if(start)idx.push(k-steps,l-steps,k,k,l-steps,l)
   }
  }
  const shoulder=new T.BufferGeometry()
  shoulder.setAttribute('position',new T.Float32BufferAttribute(pos,3));shoulder.setIndex(idx)
  add(spur,new T.Mesh(shoulder,mat(paper)))
+ // Follow the front crease where the two slopes meet, from the
+ // saddle into the shoulder. The back stays a single continuous form.
+ const crease=path(spur,ink,1.9,[V(33,201,-4),V(35.65,197,-1.8),
+  V(39,191,-.7),V(42,185,-.5),V(45,179,-.3),V(48.8,171,-1.6)],24)
+ const tubing=crease.geometry,verts=tubing.attributes.position
+ for(let i=16;i<=24;i++){
+  const center=tubing.parameters.path.getPointAt(i/24)
+  for(let j=0;j<=6;j++){
+   const k=i*7+j,pt=V().fromBufferAttribute(verts,k).lerp(center,((i-16)/8)**2)
+   verts.setXYZ(k,pt.x,pt.y,pt.z)
+  }
+ }
  form.traverse(o=>{if(o.isMesh)o.userData.pen=61})
 
  for(const side of [-1,1]){
