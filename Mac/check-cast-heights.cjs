@@ -102,3 +102,30 @@ assert.deepEqual(panel.state().row,initial.row)
 click('shuffle');click('prev')
 assert.deepEqual(panel.state(),end)
 console.log('1,000 shuffles passed. Full cast coverage, unique rows, drafts, saved heights, custom restore and page wrap checked.')
+
+// A reviewed local batch applies once to the expected lineup. A changed
+// project, manual reset or failed save must never silently receive it again.
+const request={before:{artist:1},changes:{artist:.95,r4:1.26}}
+const initialWorld={castHeights:{artist:1},actors:[{part:'Striped Kid · Ink',height:1.87}]}
+const store=new Map()
+Object.assign(ctx,{labBuild:'test',project:structuredClone(initialWorld),note(){},
+ localStorage:{getItem:key=>store.get(key),setItem:(key,v)=>store.set(key,v),removeItem:key=>store.delete(key)}})
+const applyBatch=()=>ctx.applyHeightEdit(request)
+store.set(ctx.key,JSON.stringify({...initialWorld,castHeights:{artist:1.01}}))
+applyBatch()
+assert.equal(store.size,1)
+assert.equal(JSON.parse(store.get(ctx.key)).castHeights.artist,1.01)
+store.set(ctx.key,JSON.stringify(initialWorld))
+const setItem=ctx.localStorage.setItem
+ctx.localStorage.setItem=(k,v)=>{if(k===ctx.key)throw Error('full');setItem(k,v)}
+applyBatch()
+assert.equal(store.size,1)
+assert.deepEqual(ctx.project,initialWorld)
+ctx.localStorage.setItem=setItem
+applyBatch()
+assert.deepEqual(JSON.parse(store.get(ctx.key)),{...initialWorld,castHeights:request.changes})
+assert.equal(ctx.project.castHeights.r4,1.26)
+store.set(ctx.key,JSON.stringify(initialWorld))
+applyBatch()
+assert.deepEqual(JSON.parse(store.get(ctx.key)),initialWorld)
+console.log('Approved height batch passed. Checked changed project, quota failure, custom placement and one-time application.')

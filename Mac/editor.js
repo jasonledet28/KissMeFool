@@ -288,6 +288,28 @@ window.addEventListener('message',event=>{
  if(typeof showSceneState==='function')showSceneState(false)
  reply({savedId:id})
 })
+// Apply an approved batch once, only to the exact saved cast it was reviewed
+// against. Future manual changes, resets and restored backups take precedence.
+function applyHeightEdit(request){
+ if(!request||locked)return
+ const {before,changes}=request
+ const receipt='scribble.height-edit.'+labBuild
+ try{
+  if(localStorage.getItem(receipt))return
+  const world=JSON.parse(localStorage.getItem(key))
+  const old=world?.castHeights
+  if(!old||!before||!changes||Object.keys(old).length!==Object.keys(before).length||
+     !Object.entries(before).every(([id,h])=>validCastHeight(id,h)&&old[id]===h)||
+     !Object.entries(changes).every(([id,h])=>validCastHeight(id,h)))return
+  const castHeights={...old,...changes}
+  localStorage.setItem(receipt,'1')
+  try{localStorage.setItem(key,JSON.stringify({...world,castHeights}))}
+  catch(error){localStorage.removeItem(receipt);throw error}
+  checkpoint()
+  project.castHeights=castHeights
+ }catch{note('Could not apply the reviewed heights. Check project storage.')}
+}
+applyHeightEdit(null/*APPROVED_HEIGHT_EDIT*/)
 function prepareCastHeights(data){
  data.castHeights=readCastHeights(data)
  data.castUnits=Object.fromEntries(Object.entries(data.castHeights).map(([id,h])=>[id,3*h/castStandPixels[id]]))

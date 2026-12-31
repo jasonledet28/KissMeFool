@@ -187,6 +187,12 @@ fitting+='\n'+preview_cast(demo)+'\n'+Path('Mac/volume-models.js').read_text()
 for module in ['volume-study','volume-viewer']:
     fitting+='\n'+Path('Mac/'+module+'.js').read_text()
 editor=editor.replace('/*FITTING_TOOLS*/',fitting).replace('/*FIT_LIST*/[]',Path('Mac/volume-order.json').read_text().strip())
+# Only an explicitly requested local build includes an approved ruler edit.
+# Normal builds carry no project-specific heights.
+import os
+if os.environ.get('SCRIBBLE_HEIGHT_EDIT'):
+    request=json.loads(Path(os.environ['SCRIBBLE_HEIGHT_EDIT']).read_text())
+    editor=editor.replace('null/*APPROVED_HEIGHT_EDIT*/',json.dumps(request,allow_nan=False))
 (out/'editor.js').write_text(editor)
 shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
 
