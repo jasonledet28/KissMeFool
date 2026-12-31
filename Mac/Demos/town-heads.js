@@ -24,24 +24,67 @@ function sculptTownHead(role,p,lead,skip){
   depth=59
   surface=(x,y)=>59*inside(1-(x/68)**2-(y/64)**2)
   dot(skin,0,0,0,68,64,59)
-  ring(node,tag,black,Array.from({length:29},(_,i)=>[i/28]),([f],a)=>{
-   const fringe=24+3*sin(a*3)-31*ease((abs(sin(a))-.51)/.46)-71*ease(-cos(a)*1.35)
-   const t=mix(Math.asin(fringe/69),PI/2,f),u=cos(t)
-   return V(71*u*sin(a)-3*f,69*sin(t),64*u*cos(a)-2)
-  },84)
-  const lock=dot(black,-5,54,23,58,28,36)
-  lock.rotation.z=.11
-  dot(black,-37,66,8,19,12,21).rotation.z=-.48
-  for(const [y,x0,x1] of [[53,-31,29],[42,-12,26]]){
-   line(1.3,Array.from({length:16},(_,i)=>{
-    const x=mix(x0,x1,i/15),h=y+5*sin(PI*i/15)
-    const dx=x+5,dy=h-54,c=cos(.11),s=sin(.11)
-    return V(x,h,23+36*inside(1-((dx*c+dy*s)/58)**2-((dy*c-dx*s)/28)**2)+.4)
-   }),0x786055)
+  // One swept crown. The first two rings tuck the hairline into the
+  // forehead, then the combed section rolls forward over the temples.
+  const crown=(row,a)=>{
+   const x=sin(a),z=cos(a),side=abs(x),rear=ease((.03-z)/.62)
+   const part=ease((side-.44)/.14)
+   const temple=mix(23+13*x*x-5*x,4+7*ease((side-.84)/.14),part*ease((side-.52)/.32))
+   const edge=mix(temple,-59+14*side*side,rear)
+   const r=inside(1-(edge/64)**2)
+   const lift=10*x+9*exp(-(((x+.76)/.22)**2))*ease(z+.5)
+   const [y,w,d,c,dx=0]=[
+    [edge,64*r,56*r,0],
+    [edge,69*r,60*r,0],
+    [edge+3,71*r+rear*7,64*r+rear*10,0],
+    [mix(edge,51,.39),71,71,0],
+    [45+lift*.19,71,74,3],
+    [56+lift*.35,68,72,5],
+    [68+lift*.78,61,63,6,2],
+    [77+lift*.72,46,44,9,4],
+    [82+lift*.36,26,25,10,8],
+    [83,0,0,10,10]
+   ][row]
+   return V(w*x+dx,y,d*z+c)
   }
+  function comb(f,a){
+   const i=min(8,Math.floor(f))
+   const p=crown(i,a),q=crown(i+1,a),t=f-i
+   const u=q.clone().sub(crown(max(0,i-1),a)),v=crown(min(9,i+2),a).sub(p)
+   const pt=p.lerp(q,ease(t)).addScaledVector(u,.5*t*(1-t)**2).addScaledVector(v,-.5*t*t*(1-t))
+   if(f>=1&&pt.y<0){
+    const radius=inside(1-(pt.y/64)**2)
+    const k=max(1,radius/hypot(pt.x/70,pt.z/62))
+    pt.x*=k;pt.z*=k
+   }
+   return pt
+  }
+  ring(node,tag,black,Array.from({length:37},(_,i)=>i/4),comb,112)
+  // The short rolled end of the part tucks into the longer wave.
+  const curl=dot(black,-37,67,14,19,12,20)
+  curl.rotation.z=-.42
+  function streak(fn){
+   line(1.15,Array.from({length:37},(_,i)=>{
+    const [f,a]=fn(i/36)
+    return comb(f,a).add(V(.42*sin(a),0,.42*cos(a)))
+   }),0x806957)
+  }
+  streak(t=>[4.71+.66*sin(t*PI),-.55+1.00*t])
+  streak(t=>[4.22+.24*sin(t*PI),-.12+.54*t])
   for(const s of [-1,1]){
-   dot(skin,s*65,-5,6,14,15,13,225)
-   line(1.5,[V(s*77,-3,12),V(s*75,0,15),V(s*70,-1,18.8),V(s*69,-6,18.9)])
+   streak(t=>[5.12+.87*sin(PI*t)-1.5*t*t,s*(1.21+.95*t)])
+   streak(t=>[2.67+.75*t,s*(2.01+.1*sin(PI*t))])
+   dot(skin,s*66,-5,5,14,15,13,tag)
+   // Draw only the back and lower rim so the cheek flows into the ear.
+   line(1.8,Array.from({length:25},(_,i)=>{
+    const a=1.28+3.9*i/24
+    return V(s*70,-5+14.18*sin(a),5+12*cos(a))
+   }),black,tag)
+   line(1.75,Array.from({length:18},(_,i)=>{
+    const a=-.7+4.02*i/17,dy=6.1*sin(a),dz=5.9*cos(a)
+    const dx=inside(1-(dy/15)**2-(dz/13)**2)
+    return V(s*(66+14*(dx*.87-dz*.493/13)),dy-5,5+dz*.87+13*dx*.493)
+   }),black,tag)
    const tuft=dot(black,15*s,-23,51,19,8.5,9.5)
    tuft.rotation.set(0,s*.36,-s*.17,'YXZ')
    line(2.15,Array.from({length:11},(_,i)=>{
