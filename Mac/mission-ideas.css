@@ -61,7 +61,7 @@
 .mi-step textarea{background:white;border-color:#e6e3d9;padding:7px 10px}
 .mi-layout .mi-add-step{padding:6px 5px 6px 1px;color:var(--green);background:transparent;border-color:transparent}
 .mi-layout .mi-add-step:hover{background:#ecf4e9}
-.mi-list{padding:17px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.mi-list{padding:17px;position:sticky;top:16px;max-height:calc(100vh - 132px);overflow:auto}
 .mi-list .line{gap:8px}
 .mi-list button[data-mi=new-theme]{padding:8px 10px;color:var(--green)}
 .mi-group{margin-top:19px}
@@ -89,3 +89,11 @@
  .mi-list{position:static;grid-row:1;max-height:250px}
  .mi-steps{margin-left:0}
 }
+.mi-sections,.mi-location{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.mi-sections{border-bottom:1px solid var(--edge);gap:4px}
+.mi-sections button{border:0;background:transparent;color:#54584e;border-radius:8px 8px 0 0;padding:10px 15px}
+.mi-sections button:hover{background:#edece1}
+.mi-sections button[aria-pressed=true]{background:#d7ebdd;color:#184d3b;box-shadow:inset 0 -3px var(--green)}
+.mi-hint{margin:10px 0 18px;color:#55594f;font-size:14px}
+.mi-location select{width:auto;margin:0;padding:6px 8px;font-size:13px;color:var(--green)}
+.mi-summary>.line,.mi-list>.line{flex-wrap:wrap;gap:6px}

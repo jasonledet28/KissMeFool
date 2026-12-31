@@ -2,6 +2,90 @@
 const missionIdeas=(()=>{
  const key='scribble.mission-ideas.v1'
  let book,unsaved=false,deliveries=false
+ const sections={
+  opening:['FTUE','Opening','First-time player experience. Teach movement, introduce Pigeon and guide the player from the wire to their first scooter ride.'],
+  stories:['Story Missions','Story','Follow a major storyline across chapters. Keep each story in order while letting players switch between stories.'],
+  short:['Short Stories','Story','Give a character a small story arc. Link several tasks so each encounter changes what happens next.'],
+  side:['Side Stories','Story','Help a neighbor with one self-contained request. The player can finish it without advancing the main story.'],
+  mini:['Mini Tasks','Category','Group quick activities by what the player does. Use these when a clear goal and a result are enough.'],
+  ideas:['Mission Ideas','Theme','Sketch a theme, its tasks and possible rewards. Use Move to when you know where the whole theme belongs.']
+ }
+ const categoryNotes={
+  Cleanup:'Remove gum or tags and leave the street visibly cleaner.',
+  Find:'Follow a clue to a specific object, such as a missing tooth or a message in a bottle.',
+  Collectables:'Build a collection over several outings. Track what the player has found and what is missing.',
+  Customization:'Change how the shoes or their wearer look. Give the player a choice they can revisit.',
+  Rideables:'Find a ride, get on and try a new way to travel around the neighborhood.',
+  Subway:'Explore stations, ride the train and discover what is underground.',
+  'Physical Activity':'Practice a movement skill or beat a personal target for laps, jumps or tricks.',
+  Jobs:'Take on a shift or a service for someone else, from delivering food to walking a dog.',
+  Sports:'Play a match with rules, a score and an opponent.',
+  'Scavenger Hunt':'Search several places for a set of targets. Show how many are left.',
+  Art:'Visit art spaces and try a creative activity outside the main Artist storyline.',
+  Goals:'Work toward a longer-term milestone, such as saving for the treehouse fridge.',
+  'Rainy day':'Look for opportunities during or just after rain, from rescuing worms to spotting a rainbow.',
+  'Lost and found':'Match a lost item to its owner. The task ends when the player brings it back.'
+ }
+ let notebook
+ const chapter=(title,steps=[],reward='')=>({title,steps,reward})
+ const theme=(name,tasks,notes='')=>({name,tasks,notes,complete:false})
+ // Copy the picker once. Subsequent builds must never reset edited or removed chapters.
+ function templates(section){
+  if(section==='opening')return [theme('Shoes on the wire',[
+   chapter('Meet Pigeon',['Come down from the wire','Learn to move and jump']),
+   chapter('Collect gum',['Stomp the first piece of gum (1/10)','Collect nine more pieces']),
+   chapter('Bring gum to Pigeon',['Return to the nest','Help Pigeon repair the nest']),
+   chapter('Follow Pigeon to the treehouse',['Climb the ladder','Meet Pigeon inside and learn about coins'],'Treehouse'),
+   chapter('Pigeon gives you a scooter',['Step outside for the gift','Start exploring the neighborhood'],'Scooter')
+  ],'Mrs. Bloom can appear during the gum hunt. Her story is optional.')]
+  if(section==='side')return [
+   theme('Mabel’s Lost Crown',[chapter('Find the paper crown',['Talk to Mabel','Search the park grass east of the playground','Bring the crown back to Mabel'],'Birthday ribbon')],'Mabel lost her crown on the way to a party.'),
+   theme('Kale for Pepper',[chapter('Deliver the kale',['Pick up Pepper’s order from Brock','Look for Pepper near the stoop','Hand Pepper the bag of kale'],'Paw sticker')]),
+   theme('Halo’s Five Wishes',[chapter('Collect five dandelions',['Talk to Halo','Pick five dandelions along 8th Avenue between Garfield Place and 1st Street','Bring the flowers back to Halo'],'Wish seed')]),
+   theme('Bolt’s Sign Walk',[chapter('Follow the route slip',['Get the route slip from Bolt','Visit Garfield Place at 8th Avenue','Visit Montgomery Place at 8th Avenue','Find the 8th Avenue sign before 1st Street','Return to Bolt'],'Street-name card')],'Bolt reads each sign aloud. Visit the three signs in order.'),
+   theme('Stella’s Sunday Set',[chapter('Help Stella find her note',['Talk to Stella','Find the pitch pipe in the park or the songbook by the cemetery gate','Bring either item to Stella'],'Star sticker or folded song sheet')],'The pitch pipe earns a star sticker. The songbook earns a folded song sheet.')
+  ]
+  if(section==='mini')return [
+   ['Cleanup','Gum Cleanup','Tag Cleanup'],
+   ['Find','Missing Tooth','Message in a Bottle'],
+   ['Collectables','Shoe Decorations','Graffiti Photos'],
+   ['Customization','Different Shoes','Fun Socks','Bedsheet Ghost'],
+   ['Rideables','Scooter','Bike','Skateboard','Wagon'],
+   ['Subway','Explore the Subway'],
+   ['Physical Activity','Track Mile','Marathon Training','Jump Rope Goal','Skatepark','Skate lessons','Tree slalom'],
+   ['Jobs','Food Deliveries','Parking Meters','Crossing Guard','Keep Pigeons Away','Run an Airbnb','Dog Walker'],
+   ['Sports','Soccer'],
+   ['Scavenger Hunt','Butterfly Chalk','Missing Pets'],
+   ['Art','Museum Square'],
+   ['Goals','Mini fridge for the treehouse'],
+   ['Rainy day','Puddle jumper','Worm helper','Snail spotter','Rainbow'],
+   ['Lost and found','Find a lost item','Return it to the owner']
+  ].map(([name,...titles])=>theme(name,titles.map(title=>chapter(title)),categoryNotes[name]))
+  const tab=playTabs.find(tab=>tab.title===(section==='stories'?'Stories':'Short Stories'))
+  const groups=tab.groups.filter(([,rows])=>rows[0]?.[0]!=='wire').map(([name,rows])=>
+   theme(name,rows.map(([id,title,description])=>chapter(title,playSteps[id]?.map(([,step])=>step)??[description]))))
+  if(section==='short'){
+   groups.find(t=>t.name==='Mrs. Bloom')?.tasks.push(chapter('City run with Mrs. Bloom',['Meet again after the track run','Finish the city route together'],'Lucky Laces'))
+   groups.push(theme('In your shoes',[
+    chapter('Sal · Dressed for the job',['Deliver two hot pies on 7th Avenue']),
+    chapter('Jo · Nothing but net',['Make two jump shots at the park court']),
+    chapter('Bea · Special delivery',['Get past the dogs on 1st Street']),
+    chapter('Kit · Before the lights',['Race home on Montgomery Place']),
+    chapter('Dee · Sidewalk shuffle',['Land six beats in the park']),
+    chapter('Ghost · Forget-me-nots',['Keep a promise at Green-Wood'])
+   ],'Each neighbor has a separate story.'))
+  }
+  return groups
+ }
+ function sectionBook(id){
+  if(id==='ideas')return notebook
+  notebook.sections??={}
+  return notebook.sections[id]??={selected:0,themes:templates(id)}
+ }
+ function selectSection(id){
+  notebook.section=id
+  book=sectionBook(id)
+ }
  const initial=()=>({selected:0,themes:[{name:'Construction',notes:'',complete:false,tasks:[
   {title:'Repair potholes',reward:'X',steps:[]},
   {title:'Repair a broken sewer line',reward:'',steps:['Dig a hole with the excavator','Clean off the pipe','Patch the pipe']}
@@ -9,12 +93,17 @@ const missionIdeas=(()=>{
  const text=x=>typeof x==='string'
  function read(){
   const raw=localStorage.getItem(key)
-  if(raw===null)return initial()
-  const data=JSON.parse(raw)
-  if(!Array.isArray(data?.themes)||!data.themes.every(t=>text(t.name)&&text(t.notes)&&typeof t.complete==='boolean'&&
+  const root=raw===null?initial():JSON.parse(raw)
+  if(root.section!=null&&(!text(root.section)||!Object.hasOwn(sections,root.section)))throw Error('Unknown section')
+  if(root.sections!=null&&(Array.isArray(root.sections)||typeof root.sections!=='object'))throw Error('Invalid sections')
+  for(const data of [root,...Object.values(root.sections??{})]){
+   if(!Array.isArray(data?.themes)||!data.themes.every(t=>text(t.name)&&text(t.notes)&&typeof t.complete==='boolean'&&
      Array.isArray(t.tasks)&&t.tasks.every(a=>text(a.title)&&text(a.reward)&&Array.isArray(a.steps)&&a.steps.every(text))))throw Error('Invalid notebook')
-  if(!Number.isInteger(data.selected)||!data.themes[data.selected])data.selected=0
-  return data
+   if(!Number.isInteger(data.selected)||!data.themes[data.selected])data.selected=0
+  }
+  notebook=root
+  selectSection(root.section??'ideas')
+  return book
  }
  function status(){
   const badge=get('savedWorld')
@@ -26,11 +115,14 @@ const missionIdeas=(()=>{
   if(retry)retry.hidden=!unsaved
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(book));unsaved=false}
+  try{localStorage.setItem(key,JSON.stringify(notebook));unsaved=false}
   catch{unsaved=true}
   status()
  }
- const title=t=>t.name.trim()||'Untitled theme'
+ const noun=()=>sections[notebook.section][1].toLowerCase()
+ const plural=()=>({story:'Stories',category:'Categories',opening:'Openings',theme:'Themes'})[noun()]
+ const rowName=()=>notebook.section==='stories'?'chapter':'task'
+ const title=t=>t.name.trim()||'Untitled '+noun()
  const count=(n,word)=>n+' '+word+(n===1?'':'s')
  const icons={
   up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',
@@ -41,18 +133,18 @@ const missionIdeas=(()=>{
   star:'M12 2l3 6.4 7 .9-5 5 1.2 7-6.2-3.2-6.2 3.2 1.2-7-5-5 7-.9Z'
  }
  const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="${k==='star'?'#ffd361':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
- const remove=(type,label)=>`<button class="mi-remove" data-mi="remove-${type}" title="Remove ${type}" aria-label="Remove ${label}">${icon(type==='step'?'close':'bin')}</button>`
+ const remove=(type,label)=>`<button class="mi-remove" data-mi="remove-${type}" title="Remove ${type==='theme'?noun():type}" aria-label="Remove ${label}">${icon(type==='step'?'close':'bin')}</button>`
  function themes(complete){
   const rows=book.themes.map((t,i)=>t.complete!==complete?'':`
    <button data-mi="pick" data-index="${i}" aria-pressed="${i===book.selected}">
-    <span>${complete?icon('check'):''}<b>${esc(title(t))}</b></span><small>${count(t.tasks.length,'task')}</small>
+    <span>${complete?icon('check'):''}<b>${esc(title(t))}</b></span><small>${count(t.tasks.length,rowName())}</small>
    </button>`).join('')
   if(!rows&&complete)return ''
-  return `<div class="mi-group"><div class="kicker">${complete?'Completed':'Active'}</div>${rows||'<p>No active themes</p>'}</div>`
+  return `<div class="mi-group"><div class="kicker">${complete?'Completed':'Active'}</div>${rows||'<p>No active '+plural().toLowerCase()+'</p>'}</div>`
  }
  function controls(type,label,index,length){
   const move=dir=>`<button data-mi="${type}-${dir}" title="Move ${type} ${dir}" aria-label="Move ${label} ${dir}"${index===(dir==='up'?0:length-1)?' disabled':''}>${icon(dir)}</button>`
-  const caption=type==='task'?'<span class="mi-move-label">Move task</span>':''
+  const caption=type==='task'?`<span class="mi-move-label">Move ${rowName()}</span>`:''
   return `<div class="mi-controls">${length>1?`<div class="mi-order">${caption}${move('up')}${move('down')}</div>`:''}${remove(type,label)}</div>`
  }
  function task(a,i,tasks){
@@ -74,20 +166,22 @@ const missionIdeas=(()=>{
   </article>`
  }
  function detail(t){
-  if(!t)return `<div class="card mi-empty"><h2>Start a mission idea</h2><button class="primary" data-mi="new-theme">${icon('plus')}New theme</button></div>`
+  const unit=sections[notebook.section][1]
+  if(!t)return `<div class="card mi-empty"><h2>Start a new ${noun()}</h2><button class="primary" data-mi="new-theme">${icon('plus')}New ${noun()}</button></div>`
   return `<div class="mi-detail">
    <div class="card mi-summary">
     <div class="line">
-     <div class="kicker">${t.complete?'Completed theme':'Theme'}</div>
+     <div class="mi-location"><span class="kicker">${t.complete?'Completed ':''}${unit}</span>
+      <select aria-label="Move this ${unit.toLowerCase()} to another section" id="miMove"><option value="">Move to…</option>${Object.entries(sections).filter(([id])=>id!==notebook.section).map(([id,[name]])=>`<option value="${id}">${name}</option>`).join('')}</select></div>
      <div class="mi-actions">
-      <button data-mi="complete">${t.complete?icon('undo')+'Reopen theme':icon('check')+'Complete theme'}</button>
-      ${remove('theme','theme')}
+      <button data-mi="complete">${t.complete?icon('undo')+'Reopen '+noun():icon('check')+'Complete '+noun()}</button>
+      ${remove('theme',noun())}
      </div>
     </div>
-    <label class="mi-title"><input data-idea="name" aria-label="Theme name" value="${esc(t.name)}" placeholder="Name this theme">${icon('edit')}</label>
-    <textarea data-idea="notes" rows="1" aria-label="Theme notes" placeholder="Jot down an idea for this theme…">${esc(t.notes)}</textarea>
+    <label class="mi-title"><input data-idea="name" aria-label="${unit} name" value="${esc(t.name)}" placeholder="Name this ${noun()}">${icon('edit')}</label>
+    <textarea data-idea="notes" rows="1" aria-label="${unit} notes" placeholder="Jot down an idea for this ${noun()}…">${esc(t.notes)}</textarea>
    </div>
-   <div class="line mi-heading"><h2>Tasks <span>${t.tasks.length}</span></h2><button data-mi="add-task" class="primary">${icon('plus')}Add task</button></div>
+   <div class="line mi-heading"><h2>${rowName()==='chapter'?'Chapters':'Tasks'} <span>${t.tasks.length}</span></h2><button data-mi="add-task" class="primary">${icon('plus')}Add ${rowName()}</button></div>
    ${t.tasks.map(task).join('')}
   </div>`
  }
@@ -97,15 +191,29 @@ const missionIdeas=(()=>{
  }
  function render(){
   const pane=get('miPanel'),t=book.themes[book.selected]
-  pane.innerHTML=`<div id="miRetry" role="alert" hidden>Changes are only in memory. <button data-mi="retry">Try saving again</button></div>
+  const [,,hint]=sections[notebook.section]
+  pane.innerHTML=`<div class="mi-sections" role="group" aria-label="Mission sections">
+    ${Object.entries(sections).map(([id,[name]])=>`<button data-mi="section" data-section="${id}" aria-pressed="${id===notebook.section}">${name}</button>`).join('')}
+   </div><p class="mi-hint">${hint}</p>
+   <div id="miRetry" role="alert" hidden>Changes are only in memory. <button data-mi="retry">Try saving again</button></div>
    <div class="layout mi-layout">${detail(t)}
     <aside class="card mi-list">
-     <div class="line"><h2>Themes</h2><button data-mi="new-theme">${icon('plus')}New theme</button></div>
+     <div class="line"><h2>${plural()}</h2><button data-mi="new-theme">${icon('plus')}New ${noun()}</button></div>
      ${themes(false)}${themes(true)}
     </aside>
    </div>`
   status()
   pane.querySelectorAll('textarea').forEach(fit)
+  revealSelection(pane)
+ }
+ // Keep a late category visible without scrolling the entire editor.
+ function revealSelection(pane){
+  const list=pane.querySelector('.mi-list')
+  const row=pane.querySelector('[data-mi=pick][aria-pressed=true]')
+  if(!row?.getBoundingClientRect)return
+  const frame=list.getBoundingClientRect(),item=row.getBoundingClientRect()
+  if(item.top<frame.top||item.bottom>frame.bottom)
+   list.scrollTop+=item.top-frame.top+(item.height-frame.height)/2
  }
  function edit(e){
   const el=e.target,field=el.dataset.idea
@@ -187,6 +295,7 @@ const missionIdeas=(()=>{
   const a=t?.tasks[i]
   let focus
   switch(op){
+   case 'section':selectSection(el.dataset.section);break
    case 'new-theme':
     book.selected=themes.push({name:'',notes:'',complete:false,tasks:[]})-1
     focus='[data-idea=name]'
@@ -227,16 +336,16 @@ const missionIdeas=(()=>{
   save()
   render()
   if(focus)get('miPanel').querySelector(focus).focus()
-  else if(op==='pick'&&get('miPanel').getBoundingClientRect().top<0)get('miPanel').scrollIntoView({block:'start'})
+  else if((op==='pick'||op==='section')&&get('miPanel').getBoundingClientRect().top<0)get('miPanel').scrollIntoView({block:'start'})
  }
  function open(a){
   area.innerHTML=banner()+`<div id="miPanelWrap">
    <div class="mi-mode">
     <div role="group" aria-label="Mission tools">
-     <button data-mi="ideas" aria-pressed="${!deliveries}">Mission ideas</button>
+     <button data-mi="ideas" aria-pressed="${!deliveries}">Mission planner</button>
      <button data-mi="deliveries" aria-pressed="${deliveries}">Character missions</button>
     </div>
-    ${deliveries?'':'<small>Ideas are for planning only and stay out of Playtest.</small>'}
+    <small>${deliveries?'Set who receives a character’s message and what the player earns for returning.':'Local plans only · Changes stay out of Playtest.'}</small>
    </div>
    <div id="miPanel"></div>
   </div>`
@@ -252,6 +361,17 @@ const missionIdeas=(()=>{
    return
   }
   taskDragging(wrap)
+  pane.onchange=e=>{
+   const id=e.target.value
+   if(e.target.id!=='miMove'||!Object.hasOwn(sections,id)||id===notebook.section)return
+   const dest=sectionBook(id)
+   const [item]=book.themes.splice(book.selected,1)
+   book.selected=Math.max(0,Math.min(book.selected,book.themes.length-1))
+   dest.selected=dest.themes.push(item)-1
+   selectSection(id)
+   save()
+   render()
+  }
   pane.oninput=edit
   pane.onkeydown=e=>{
    const field=e.target.dataset.idea
@@ -266,6 +386,7 @@ const missionIdeas=(()=>{
    if(width===pane.clientWidth)return
    width=pane.clientWidth
    pane.querySelectorAll('textarea').forEach(fit)
+   revealSelection(pane)
   })
   observer.observe(pane)
  }
