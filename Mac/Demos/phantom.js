@@ -157,21 +157,44 @@ const ghost=resident(function(){
    const fade=max(0,1-y/55)**2
    const wave=(center,span)=>fade*max(0,1-((x-center)/span)**2)**2
    folds.push(wave(22,17),wave(-18,17),wave(-55,13))
-   pts.push(x,y+hem*fade,cos(a)*(right-left)*.415)
+   // Carry the skirt around the sides. The back corner trails the head
+   // and the scallops meet the front folds at the two side seams.
+   const side=sin(a),front=cos(a)
+   const trail=10*Math.exp(-((y-29)**2)/1600)
+   // Round out the forehead so ink follows the turn into profile.
+   const brow=13*Math.exp(-((x-21)**2)/145-((y-114)**2)/1720)
+   const z=front*(right-left)*.415-trail+8*(y/164)+max(0,front)**2*brow
+   const curl=6*cos(3*PI*front+.42)+2*front+10*front**8
+   const edge=mix(curl,hem,front**10)
+   pts.push(x,y+edge*fade,z)
    if(j)faces.push(k-n,next-n,k,next-n,next,k)
   }
  })
  const g=new T.BufferGeometry()
+ // Tuck the lining up inside the sheet so the scallops stay visible.
+ const center=pts.length/3
+ pts.push(0,25,0);folds.push(0,0,0)
+ for(let i=0;i<n;i++)faces.push(i,(i+1)%n,center)
  g.setAttribute('position',new T.Float32BufferAttribute(pts,3))
  g.setAttribute('fold',new T.Float32BufferAttribute(folds,3))
  g.setIndex(faces)
  add(cloth,new T.Mesh(g,mat(paper))).name='Drape'
  const crown=group(cloth,-19,166,0)
  crown.name='Tilted crown'
- const shape=new T.Shape([[-23,-3],[-31,29],[-10,14],[2,39],[13,16],[32,29],[22,-3]].map(([x,y])=>new T.Vector2(x,y)))
- const band=new T.ExtrudeGeometry(shape,{depth:8,bevelEnabled:false})
- add(crown,new T.Mesh(band.translate(0,0,-4),mat(0xffc83d)))
- for(const x of [-31,2,32])egg(crown,0xffc83d,x,x===2?39:29,0,5.6)
+ // The saved three-point outline has a high central ornament and
+ // lower tips at either edge. Carry the same silhouette around the back.
+ const gold=0xffc83d,cap=group(crown,0,3.5,0)
+ cap.rotation.y=-.23;cap.rotation.x=.21
+ const band=new T.CylinderGeometry(26,22,17,36)
+ band.scale(1,1,.91)
+ add(cap,new T.Mesh(band,mat(gold)),0,5.5,0)
+ const tip=(x,y,z,r)=>{
+  const foot=V(x*.55,10,z*.55),top=V(x,y,z)
+  rod(cap,gold,r,foot,top,1.85,24)
+  egg(cap,gold,x,y,z,5.6,5.6,5.6,20)
+ }
+ for(const side of [-1,1]){tip(30*side,29,0,9);tip(0,29,29*side,9)}
+ tip(2,39,0,14)
  crown.traverse(m=>{if(m.isMesh)m.userData.pen=1})
  for(const side of [-1,1]){
   const shin=rod(p,0x241d17,1.99,V(side*19,26),V(side*19,91))
@@ -216,7 +239,9 @@ const ghostPose=(()=>{
     fold=min(fold,line(p,vec2(24.,27.),vec2(23.,47.)));
     c=mix(c,vec3(148.,134.,120.)/255.,coverage(fold-.68));
     // Front and back share x/y. Ink belongs to the front cloth only.
-    if(sheetPoint.z>0.){
+    // Keep derivatives defined on both sides of the material seam.
+    vec3 plain=c;
+    {
      vec2 q=mat2(.988,.156,-.156,.988)*vec2(p.x-40.,p.y-54.);
      float w=9.5+.044*q.y;
      float d=max(abs(q.x)-w,abs(q.y)-11.5+.05*q.x);
@@ -225,8 +250,8 @@ const ghostPose=(()=>{
      a=min(a,min(line(q,vec2(-6.,-9.),vec2(-6.,-15.)),line(q,vec2(5.,-8.),vec2(5.,-14.))));
      a=min(a,min(line(q,vec2(-13.,-1.),vec2(-7.,-1.)),line(q,vec2(7.,0.),vec2(13.,0.))));
      c=mix(c,ink,coverage(min(abs(d)-.85,a-.78)));
-     vec2 e=p-vec2(22.,119.);
-     float gap=12.8;
+     vec2 e=p-vec2(21.,119.);
+     float gap=14.;
      float eye=length(vec2(abs(e.x)-gap,e.y*5.7/beat.w))-5.7;
      c=mix(c,ink,coverage(eye));
      if(speaking>.5){
@@ -234,43 +259,86 @@ const ghostPose=(()=>{
       c=mix(c,ink,coverage(length(vec2(e.x-u,e.y+21.-.075*u*u))-1.2));
      }
     }
-    gl_FragColor=vec4(c,174./255.);
+    gl_FragColor=vec4(sheetPoint.z>0.?c:plain,174./255.);
    }`
  })
+ // Keep the hidden upper ends of both shins behind the far folds.
+ // Shift only depth, never the shape or the actual cuff connection.
+ const legInk=toon.clone()
+ legInk.vertexShader=`
+  attribute vec4 pigment;
+  varying vec4 tint;
+  varying vec3 vP;
+  void main(){
+   tint=pigment;
+   vec4 pt=modelViewMatrix*vec4(position,1.);
+   vP=pt.xyz;
+   gl_Position=projectionMatrix*pt;
+   float inset=188.*length(modelViewMatrix[0].xyz)*max(0.,position.y+.5);
+   vec4 back=projectionMatrix*(pt-vec4(0.,0.,inset,0.));
+   gl_Position.z=back.z*gl_Position.w/back.w;
+  }`
  const feet=ghost.body.children.filter(m=>m.name==='Shin').map((shin,i)=>{
+  shin.material=legInk
   const side=i?1:-1,shoe=makeCastSneaker(side)
   ghost.body.add(shoe)
-  return {side,shoe,shin}
+  // Store both ends of each sole ring, in the sneaker's own units.
+  const pos=shoe.children[0].geometry.attributes.position,sole=[]
+  for(let i=0;i<pos.count;i+=48){
+   for(const j of [i,i+24])sole.push([pos.getY(j)*.93,pos.getZ(j)*.93])
+  }
+  return {side,shoe,shin,sole}
  })
  const ankle=V(),hip=V(),up=V(0,1)
  return function ghostPose(source,t){
   const u=source.userData,phase=(u.phase??t*.55)*TAU
   const talk=u.act==='Talk',run=u.act==='Run',moving=run||u.act==='Walk'
   const s=sin(phase),b=(u.castMotion?.bounce??100)/100,tilt=(u.castMotion?.tilt??100)/100
-  // Echo the saved classic hover, keeping ankle swing independent of tilt.
+  // The wire performance and explicit Float keep their classic hover.
+  // The review uses the saved, speed-adjusted phase for each action.
+  const hover=!u.actorHeight||u.act==='Float',rest=u.act==='Rest'
+  const nod=talk?sin(3*phase):0
+  const ground=rest?0:moving?(run?3-5*cos(2*phase-.7):2-3*cos(2*phase-.7)):2.2*s+3*abs(nod)
+  const sway=moving?1.5*sin(phase-.35):0
   const step=run?13*sin(2*phase)-3:8*sin(2*phase)+3*cos(2*phase)+1
-  const lift=38+.93*b*12*s+(moving?b*(4*s-.93*step):0)+(talk?5.58*abs(sin(3*phase)):0)
-  const lean=talk?5*sin(3*phase)+2*s:6+4*sin(phase-.6)+(moving?(run?11+4*s:3+2*s):1.3*s)
+  const lift=!hover?ground*b:38+.93*b*12*s+(moving?b*(4*s-.93*step):0)+(talk?5.58*abs(sin(3*phase)):0)
+  const lean=!hover?(rest?0:talk?5*nod+2*s:moving?3*s:1.8*s):talk?5*sin(3*phase)+2*s:6+4*sin(phase-.6)+(moving?(run?11+4*s:3+2*s):1.3*s)
   const heading=Math.atan2(u.hx??-.35,u.hz??1)
   ghost.root.rotation.y=heading
-  sheet.position.set(moving?1.86*s:0,73+lift,0)
-  sheet.rotation.z=-lean*tilt*PI/180
+  sheet.position.set(hover?(moving?1.86*s:0):sway,73+lift,0)
+  const pitch=hover||rest?0:talk?3+3*nod:moving?(run?11:3)+2*s:1.2*s
+  sheet.rotation.set(pitch*tilt*PI/180,0,-lean*tilt*PI/180)
   beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(phase/TAU-.68)/.05))
   drape.material.uniforms.speaking.value=talk?1:0
-  crown.position.set(-16,172+4*sin(phase-1.2),0)
+  crown.position.set(-16,181+4*sin(phase-1.2),4)
   crown.rotation.z=(23-4*cos(phase))*PI/180
   crown.rotation.y=.23
-  for(const {side,shoe,shin} of feet){
+  const gait=castGait(phase/TAU,run,+moving,run?155:112,u.castMotion)
+  for(const {side,shoe,shin,sole} of feet){
+   if(!hover){
+    // Independent lanes let the far shoe pass behind its partner.
+    const step=castStep(gait,side,run?13:10)
+    const pitch=step.pitch*.62,c=cos(pitch),sn=sin(pitch)
+    let low=Infinity
+    for(const [y,z] of sole)low=min(low,y*c-z*sn)
+    shoe.rotation.set(pitch,0,0,'ZXY')
+    shoe.position.set(side*20,step.lift-low,step.z+side*4)
+    shoe.userData.turnBow(0)
+    ankle.set(0,27.9,0).applyQuaternion(shoe.quaternion).add(shoe.position)
+    hip.set(side*19,34,side*4).applyQuaternion(sheet.quaternion).add(sheet.position)
+    between(shin,ankle,hip)
+    continue
+   }
    const swing=sin(phase-.8+side*.45)
    const ax=side*19.6-13+11*sin(phase-.8+side*.42)
    const ay=max(18,lift-8-4*swing)+27.9
    const pitch=(12+9*sin(phase+side))*PI/180
    shoe.rotation.set(0,.24+side*.035,-pitch,'ZXY')
    shoe.userData.turnBow(-shoe.rotation.y)
-   const depth=-side*26
+   const depth=-side*32
    ankle.set(ax,ay,depth)
    shoe.position.set(0,-27.9,0).applyQuaternion(shoe.quaternion).add(ankle)
-   hip.set(side*19,11,depth*.55).applyQuaternion(sheet.quaternion).add(sheet.position)
+   hip.set(side*16,34,depth*.28).applyQuaternion(sheet.quaternion).add(sheet.position)
    // Solid ink from the underside of the sheet into the cuff.
    shin.position.lerpVectors(ankle,hip,.5)
    shin.scale.y=hip.sub(ankle).length()

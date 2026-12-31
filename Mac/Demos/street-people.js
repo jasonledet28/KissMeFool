@@ -418,7 +418,7 @@ const syncPeople3=(()=>{
    const trail=-s*weight*cos(beat-.52)
    const lift=can?0:wave
    const time=clock.talkTime
-   const phrase=chat*(.5-.5*cos(PI*time))
+   const phrase=can?0:chat*(.81-.19*cos(TAU*time/1.5))
    const flick=sin(3*TAU*phase-.7)
    a.set(s*30,44,4)
    const quarterReach=max(0,-sin(2*yaw))*ease(2*cos(yaw))*(1-dip)
@@ -432,14 +432,17 @@ const syncPeople3=(()=>{
     spread=.57-.43*quarter-.16*weight-.17*dip
     pitch=.21+.43*quarter-.4*quarterReach+.32*nearPalm*(1-dip)+.21*weight+.052*breath+(.39+.14*pace)*push+.27*phrase+.46*dip+.18*reach
     open=.64-.88*quarter-.31*weight-.41*dip
-    bend=1.31+.12*weight+.14*pace*weight+.29*trail+.42*phrase+.42*dip+.18*reach
+    pitch-=.45*chat+.26*wave
+    bend=1.31-.36*chat-.47*wave+.12*weight+.14*pace*weight+.29*trail+.42*phrase+.42*dip+.18*reach
    }else{
     // The elbow leads the open hand into the greeting. Keep the hand
     // moving on its own smaller arc after the upper arm settles.
-    spread=mix(.49-.13*weight+.18*phrase,1.48+.07*flick,lift)
-    pitch=mix(-.12-.48*nearPalm*pace*weight*max(0,push)-.03*breath+(.61+.38*pace)*push-.46*pace*weight+.34*phrase,.23,lift)
-    open=mix(.19+.36*phrase,2.48+.30*flick,lift)
-    bend=mix(.29-.34*nearPalm*pace*weight*max(0,trail)+.05*breath+(.55+.26*pace)*trail+.79*pace*weight+1.29*phrase,-.15,lift)
+    // Send the palm ahead of the brim before turning it upright.
+    a.z+=14*lift+10*phrase
+    spread=mix(.49-.13*weight+.1*phrase,.78+.09*flick,lift)
+    pitch=mix(-.12-.48*nearPalm*pace*weight*max(0,push)-.03*breath+(.61+.38*pace)*push-.46*pace*weight+1.24*phrase,1.03,lift)
+    open=mix(.19+.2*phrase,.46+.15*flick,lift)
+    bend=mix(.29-.34*nearPalm*pace*weight*max(0,trail)+.05*breath+(.55+.26*pace)*trail+.79*pace*weight+1.67*phrase,2.03,lift)
    }
    b.set(a.x+s*25*sin(spread),a.y-25*cos(spread)*cos(pitch),a.z+25*cos(spread)*sin(pitch))
    c.set(b.x+s*22*sin(open),b.y-22*cos(open)*cos(bend),b.z+22*cos(open)*sin(bend))
@@ -458,10 +461,12 @@ const syncPeople3=(()=>{
     wrist.rotateY(-1.13*cradle-1.04*quarterReach+clear)
     can.position.set(0,-1,14).applyQuaternion(wrist.quaternion).add(c)
    }else{
-    wrist.rotation.set(-.44*bend*(1-lift),0,open+lift*.14*sin(3*TAU*phase-1.2))
     // Keep the thumb readable as the relaxed arm turns through profile.
     const inward=ease((sin(yaw)-.14)/.45)
-    wrist.rotateY(yaw+.09*(1-lift)-.16*sin(2*yaw)-PI*inward)
+    const speak=chat*(1-lift)
+    wrist.rotation.set(-.44*bend*(1-lift-speak)-1.47*speak-2.42*lift,
+     0,open*(1-lift-speak)+.38*speak+lift*(.08+.29*sin(3*TAU*phase-1.2)))
+    wrist.rotateY((yaw+.09-.16*sin(2*yaw)-PI*inward)*(1-lift-speak)-.66*lift-1.24*speak)
    }
 
   }
@@ -703,10 +708,16 @@ const syncPeople3=(()=>{
    const lift=s<0?wave:0,explain=s<0?chat*(.6-.4*cos(phrase)):0
    const swing=s*drive*(gait.run?.86:.51)+s*.38*dip-.32*step
    arm.position.y=model.shoulderHeight-7*sin(yaw)**4
-   arm.rotation.set(swing,s*.04,s*(.71+.72*lift+.42*explain))
-   elbow.rotation.set(-.09-(run?.95:.25)*weight-.68*explain,0,s*(-.45+lift*(1.31+.22*sin(phase*TAU*3-.6))+.74*explain))
-   wrist.rotation.set(.04,0,s*(.18*lift*sin(phase*TAU*3)-.08))
-   wrist.rotateY(yaw+PI*lift-s*.33*(1-lift))
+   // A forward shoulder sweep clears the cup on either side. Keep
+   // the forearm links intact and turn the open palm at its own joint.
+   const say=s<0?chat*(1-lift):0,raise=say+lift
+   arm.position.x=s*(42-4*lift-4*say)
+   arm.position.z=-4+26*lift+16*say
+   arm.rotation.set(swing-1.13*lift-.74*say-.28*explain,s*.04,s*(.71-.05*lift-.15*say))
+   elbow.rotation.set(-.09-(run?.95:.25)*weight-.37*lift-.77*say-.22*explain,0,
+    s*(-.45+.71*lift+.16*lift*sin(phase*TAU*3-.6)+.26*say))
+   wrist.rotation.set(.04-1.28*lift+.22*say,0,s*(.26*lift*sin(phase*TAU*3)-.08))
+   wrist.rotateY((yaw-s*.33)*(1-raise)+.06*lift-1.29*say)
    // Keep the palm broader than the forearm as the thumb rolls over.
    wrist.scale.set(-s*1.28,1.28,1.78+.62*sin(PI*lift)**4)
   }
