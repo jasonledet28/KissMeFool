@@ -387,6 +387,26 @@ function H(x,z){
   return dogPond.level+(h-dogPond.level)*t*t*(3-2*t)
 }
 // ---- scene ----
+// Only tagged environment materials respond. Keep actor hatching, palette
+// colors and the postprocess independent. District batching chains this hook.
+globalThis.worldShadows=(()=>{
+ const strength={value:.4}
+ function bind(mat,mode,base){
+  mat.customProgramCacheKey=()=>'worldShadow:'+mode
+  mat.onBeforeCompile=shader=>{
+   shader.uniforms.worldShade=strength
+   if(mode==='contact'){
+    shader.fragmentShader='uniform float worldShade;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=worldShade;')
+   }else if(mode==='canopy'){
+    shader.uniforms.leafBase={value:new THREE.Color(base)}
+    shader.fragmentShader='uniform float worldShade; uniform vec3 leafBase;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(leafBase,diffuseColor.rgb,worldShade);')
+   }else{
+    shader.vertexShader='attribute vec3 unshaded; uniform float worldShade;\n'+shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(unshaded,vColor.rgb,worldShade);')
+   }
+  }
+ }
+ return {bind,set(percent){strength.value=percent/100}}
+})()
 // Only the offscreen world needs MSAA. The final pass is a fullscreen quad.
 const renderer=new THREE.WebGLRenderer({antialias:false});
 let pr=Math.min(devicePixelRatio||1,1.5);
@@ -3243,6 +3263,7 @@ const skGeo={
 // the hinted shadow: a soft flat footprint on the ground under each car, drawn in the ink colour (see updateCar)
 const carShadowTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(26,26,26,0.42)');gr.addColorStop(0.6,'rgba(26,26,26,0.22)');gr.addColorStop(1,'rgba(26,26,26,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)})();
 const carShadowMat=new THREE.MeshBasicMaterial({map:carShadowTex,transparent:true,depthWrite:false});
+worldShadows.bind(carShadowMat,'contact');
 const carShadowGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 function trafficBody(d){
   const m=new THREE.Group();m.userData.design=d
@@ -7451,6 +7472,7 @@ const PIER_V={t:0};
   const ball=new THREE.Mesh(sphere,new THREE.MeshBasicMaterial({vertexColors:true}));
   ball.rotation.z=.69;ball.name='Beach ball';ball.userData.seeFlat=true;scene.add(ball);
   const shade=new THREE.Mesh(new THREE.CircleGeometry(rad,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x865e36,transparent:true,opacity:.22,depthWrite:false}));
+  globalThis.worldShadows?.bind(shade.material,'contact');
   shade.userData.seeFlat=true;scene.add(shade);
   const b=ball.position;b.set(bx,sandY(bx,bz)+rad,bz);
   let vx=0,vz=0,vy=0,cool=0;

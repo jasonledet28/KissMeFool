@@ -20,6 +20,11 @@ for(const [i,tier] of group.children.entries()){
  tier.traverse(o=>{
   if(!o.isMesh)return
   meshes++
+  const {unshaded,color}=o.geometry.attributes
+  if(unshaded){
+   assert.equal(unshaded.count,color.count)
+   assert(unshaded.array.some((x,i)=>x!==color.array[i]))
+  }
   assert(o.geometry.attributes.position.array.every(Number.isFinite))
   assert(o.material.isMeshBasicMaterial)
  })

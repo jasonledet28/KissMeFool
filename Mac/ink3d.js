@@ -2663,7 +2663,7 @@ function streetModel3(T,id,opt={}){
     for(let i=0;i<idx.length;i+=3){
      const row=Math.floor(Math.min(idx[i],idx[i+1],idx[i+2])/(n+1))
      const color=foliage[row<shade?0:row<light?1:2],key=color+false
-     if(!batches.has(key))batches.set(key,{color,back:false,p:[]})
+     if(!batches.has(key))batches.set(key,{color,back:false,p:[],leafBase:color===foliage[0]?foliage[1]:null})
      const arr=batches.get(key).p
      for(let j=i;j<i+3;j++)arr.push(v.getX(idx[j]),v.getY(idx[j]),v.getZ(idx[j]))
     }
@@ -2691,7 +2691,7 @@ function streetModel3(T,id,opt={}){
     for(let i=0;i<idx.length;i+=3){
      const level=(shades[idx[i]]+shades[idx[i+1]]+shades[idx[i+2]])/3
      const color=foliage[level<-.4?0:level>.61?2:1],key=color+false
-     if(!batches.has(key))batches.set(key,{color,back:false,p:[]})
+     if(!batches.has(key))batches.set(key,{color,back:false,p:[],leafBase:color===foliage[0]?foliage[1]:null})
      const arr=batches.get(key).p
      for(let j=i;j<i+3;j++)arr.push(v.getX(idx[j]),v.getY(idx[j]),v.getZ(idx[j]))
     }
@@ -2932,7 +2932,7 @@ function streetModel3(T,id,opt={}){
   const a=home||opt.nestBranch?{w:270,h:345}:streetKit.defs[id]
   group.scale.set(a.w/270,a.h/345,a.w/270)
  }
- for(const {p,color,back,runs,curves,anchor:joint} of batches.values()){
+ for(const {p,color,back,runs,curves,leafBase,anchor:joint} of batches.values()){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
   if(joint)geo.translate(-joint.position.x,-joint.position.y,-joint.position.z)
@@ -2948,6 +2948,7 @@ function streetModel3(T,id,opt={}){
    mat.vertexColors=true
    globalThis.styleWorldContour(mat)
   }
+  if(leafBase)globalThis.worldShadows?.bind(mat,'canopy',leafBase)
   if(typeof detailControl!=='undefined')detailControl.bind(geo,curves)
   ;(joint||group).add(new T.Mesh(geo,mat))
  }

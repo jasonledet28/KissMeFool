@@ -263,6 +263,9 @@ function gameToolPreferences(saved){
   'shoeStance.v2':read('shoeStance.v2',160,range(50,200,5)),
   joystick:read('joystick','B',v=>['auto','A','B','C'].includes(v))
  }
+ for(const [key,control] of Object.entries(shadowControls)){
+  settings[key]=read(key,control.initial,range(control.min,control.max,control.step))
+ }
  function remember(changes){
   let dirty=false
   for(const [key,value] of Object.entries(changes)){
@@ -274,6 +277,9 @@ function gameToolPreferences(saved){
    window.webkit.messageHandlers.studio.postMessage({worldEdit:{gameTools:{...settings}},request:-1})
  }
  return {settings,remember}
+}
+const shadowControls={
+ worldShadow:{label:'Strength',min:0,max:100,step:1,initial:40,unit:'%'}
 }
 window.runLab=async data=>{
  // Also protect a running Mac process that predates automatic launch replay.
@@ -775,6 +781,86 @@ window.runLab=async data=>{
  hideWalk.onclick=()=>showWalk(false)
  for(const name of ['pointerdown','pointerup','click','touchstart','touchend'])paceMeter.addEventListener(name,e=>e.stopPropagation())
  launch.append(walkButton);document.body.append(paceMeter)
+ style.textContent+=`
+ .liveTuning:not([hidden]){display:block;position:fixed;z-index:9800;top:min(202px,30vh);right:var(--ui-side,40px);box-sizing:border-box;width:min(264px,var(--ui-width,90vw));max-height:calc(100% - min(202px,30vh) - var(--ui-bottom,40px));overflow:auto;overscroll-behavior:contain;padding:10px 15px 14px;border-radius:15px;background:#242b26f5;color:#fff9e6;font:700 14px/1.25 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+ .liveTuning header,.liveTuning footer,.liveTuning label{display:flex;align-items:center;gap:8px}
+ .liveTuning header{border-bottom:1px solid #fff9e635;padding-bottom:6px;margin-bottom:10px}
+ .liveTuning h2{font:900 17px/1.1 Nunito,system-ui,sans-serif;color:inherit;margin:0 auto 0 0}
+ .liveTuning button{font:inherit;font-size:13px;padding:6px 8px;border:0;border-radius:8px;background:#ffffff20;color:inherit;cursor:pointer;touch-action:manipulation}
+ .liveTuning button:hover{background:#ffffff35}
+ .liveTuning button.closeTuning{font:22px/1 system-ui;padding:2px;width:28px;height:28px}
+ .liveTuning footer{margin-top:5px}
+ .liveTuning footer button{flex:1;padding:8px 2px}
+ .liveTuning output{color:#ffcf3f;margin-left:auto}
+ .liveTuning input{display:block;width:100%;height:29px;accent-color:#ffcf3f;margin:0 0 3px;cursor:pointer;touch-action:none}
+ .liveTuning :focus-visible{outline:2px solid #ffcf3f;outline-offset:2px}
+ @media(max-height:560px){
+  .liveTuning:not([hidden]){top:var(--ui-top,40px);right:calc(var(--ui-side,40px) + var(--watch-width,96px) + 10px);max-height:var(--ui-height,calc(100vh - 80px));padding:8px 12px;width:240px;font-size:13px}
+  .liveTuning header{margin-bottom:5px;padding-bottom:4px}
+  .liveTuning input{height:25px;margin:0}
+  .liveTuning footer button{padding:6px 0}
+ }
+ @media(max-width:690px){.liveTuning:not([hidden]){right:var(--ui-side,40px)}}
+ `
+ // These panels stay beside the game so the same pose can be judged in
+ // motion. Only one occupies the space below the watch at a time.
+ let activePanel
+ function tuningPanel(id,title,controls,update,extraDefaults={}){
+  const button=document.createElement('button'),panel=document.createElement('section')
+  button.className='go';panel.id=id;panel.className='liveTuning previewTool'
+  panel.setAttribute('aria-labelledby',id+'Title')
+  button.setAttribute('aria-controls',id)
+  panel.innerHTML=`<header><h2 id="${id}Title">${title}</h2>
+   <button type="button" class="reset">Reset</button>
+   <button type="button" class="closeTuning" aria-label="Close ${title.toLowerCase()}">×</button></header>
+   <div class="tuningRows"></div>`
+  const rows=panel.querySelector('.tuningRows'),fields=new Map(),defaults={...extraDefaults}
+  for(const [key,{label:caption,min,max,step,initial,unit}] of Object.entries(controls)){
+   const input=document.createElement('input'),label=document.createElement('label'),out=document.createElement('output')
+   input.id=key==='shoeStance.v2'?'shoeStance':'tune-'+key
+   input.type='range';input.min=min;input.max=max;input.step=step
+   label.htmlFor=input.id;out.setAttribute('for',input.id)
+   input.setAttribute('aria-label',caption)
+   label.append(caption,out);rows.append(label,input)
+   defaults[key]=initial
+   fields.set(key,value=>{
+    input.value=value
+    out.value=key==='worldShadow'&&value===0?'Off':value+unit
+    input.setAttribute('aria-valuetext',out.value)
+   })
+   input.oninput=input.onchange=()=>apply({...extraDefaults,[key]:input.valueAsNumber})
+   input.onpointerup=()=>input.blur()
+  }
+  function apply(changes){
+   if(changes)remember(changes)
+   for(const [key,refresh] of fields)refresh(settings[key])
+   update()
+  }
+  function show(on){
+   if(on){
+    activePanel?.(false);toggleMeter(false)
+    activePanel=show
+   }else if(activePanel===show)activePanel=null
+   panel.hidden=!on
+   button.textContent=on?'Hide '+title.toLowerCase():title
+   button.setAttribute('aria-expanded',String(on))
+  }
+  function hide(){show(false);more.focus({preventScroll:true})}
+  button.onclick=()=>{menu.close();show(panel.hidden)}
+  panel.querySelector('.closeTuning').onclick=hide
+  panel.querySelector('.reset').onclick=()=>apply(defaults)
+  panel.onkeydown=e=>{
+   if(e.key==='Escape'){hide();e.stopPropagation()}
+   if(e.key===' '||e.key==='Enter'||(e.target.type==='range'&&e.key.startsWith('Arrow')))e.stopPropagation()
+  }
+  for(const name of ['pointerdown','pointerup','click','touchstart','touchend'])panel.addEventListener(name,e=>e.stopPropagation())
+  launch.append(button);document.body.append(panel)
+  apply();show(false)
+  return {panel,rows,apply,show,button}
+ }
+ tuningPanel('worldShadowSettings','World shadow',shadowControls,()=>{
+  globalThis.worldShadows?.set(settings.worldShadow)
+ })
  let previousDevice='iphone',currentDevice='desktop'
  const devices=[
   ['iphone','iPhone landscape (844 × 390)','<rect x="1" y="5" width="24" height="12" rx="3"/><path d="M4 10v2"/>'],

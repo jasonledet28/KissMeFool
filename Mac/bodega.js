@@ -90,7 +90,7 @@ function bodegaFront(T,w,d,palette){
  box(0,3.04,.019,w-.04,5.75,.04,wall,.048)
  box(0,.08,.02,w,.16,.11,shade)
  box(0,5.85,-d/2,w+.1,.22,d+.36,cream,.055)
- box(0,5.64,.052,w,.2,.05,shade,0)
+ box(0,5.64,.052,w,.2,.05,shade,0).userData.unshaded=wall
  box(-1.28,6,-.65,.56,.71,.5,wall,.05);box(-1.28,6.34,-.65,.68,.16,.61,wall,.045)
  paint(0,2.93,.064,w,5.7,c=>{
  function line(x,y,u,v,k,col){c.strokeStyle=col;c.lineWidth=k;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+u)/2+.007*Math.sin(y*31),(y+v)/2+.009*Math.cos(x*14),u,v);c.stroke()}
@@ -100,7 +100,7 @@ function bodegaFront(T,w,d,palette){
  for(let j=0;j<26;j++)line(.16+.035*Math.sin(j*9),5.24+j*.01,.94+.035*Math.cos(j*4),5.18+j*.01,.016,palette.clay)
  })
  for(let x of [-.365,-.122,.122,.365].map(v=>v*w)){
- box(x+.06,3.94,.057,.84,.16,.02,shade,0)
+ box(x+.06,3.94,.057,.84,.16,.02,shade,0).userData.unshaded=wall
  box(x,4.65,.064,.715,1.27,.045,ink,0)
  box(x,4.62,.092,.625,1.12,.02,glass,0)
  box(x,4.96,.114,.62,.44,.025,cream)
@@ -109,7 +109,7 @@ function bodegaFront(T,w,d,palette){
  pen(x+.34,4.013,x+.375,4.012,.29,.013)
  box(x,5.64,.116,.13,.23,.19,cream)
  }
- box(0,2.27,.056,w-.04,.96,.024,shade,0)
+ box(0,2.27,.056,w-.04,.96,.024,shade,0).userData.unshaded=wall
  for(let side of [-1,1]){
  const x=side*w*.303,a=w*.31
  box(x,1.43,.079,a,1.55,.06,ink)
@@ -168,7 +168,7 @@ for(let i=0;i<7;i++){
  box(x,4.22,.14,.25,.21,.044,palette.clay)
  for(let k=-1;k<2;k++)box(x+k*.096,4.4,.144,.091,.185,.025,palette.green,.015).rotation.z=-.67*k
  }else box(x-.15,4.36,.124,.085,.32,.009,palette.blue,0).rotation.z=-.56
- box(x+.08,3.882,.083,.84,.10,.02,shade,0)
+ box(x+.08,3.882,.083,.84,.10,.02,shade,0).userData.unshaded=wall
 }
  for(let i=0;i<6;i++){
   const x=-2.11+i*.72
@@ -178,25 +178,29 @@ for(let i=0;i<7;i++){
 
  // Batch the colored faces and strokes once. Keep textured lettering
  // separate and share the same building silhouette across both distances.
- const xyz=[],rgb=[],point=new T.Vector3()
+ const xyz=[],rgb=[],unshaded=[],point=new T.Vector3()
  for(const m of [...g.children]){
   if(m.material.map)continue
   m.updateMatrix()
   const {index,attributes:{position}}=m.geometry
+  const base=m.userData.unshaded?new T.Color(m.userData.unshaded):m.material.color
   const count=index?index.count:position.count
   for(let j=0;j<count;j++){
    point.fromBufferAttribute(position,index?index.getX(j):j).applyMatrix4(m.matrix)
-   xyz.push(point.x,point.y,point.z);rgb.push(...m.material.color.toArray())
+   xyz.push(point.x,point.y,point.z);rgb.push(...m.material.color.toArray());unshaded.push(...base.toArray())
   }
   if(m.material.side===T.DoubleSide)for(let j=xyz.length-3,n=j-3*count;j>n;j-=3){
-   xyz.push(xyz[j],xyz[j+1],xyz[j+2]);rgb.push(...m.material.color.toArray())
+   xyz.push(xyz[j],xyz[j+1],xyz[j+2]);rgb.push(...m.material.color.toArray());unshaded.push(...base.toArray())
   }
   g.remove(m);m.geometry.dispose();m.material.dispose()
  }
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
  geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- g.add(new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true})))
+ geometry.setAttribute('unshaded',new T.Float32BufferAttribute(unshaded,3))
+ const facade=new T.MeshBasicMaterial({vertexColors:true})
+ globalThis.worldShadows?.bind(facade,'faces')
+ g.add(new T.Mesh(geometry,facade))
  strokes.finish()
  g.position.z=d/2
  return g
@@ -204,7 +208,7 @@ for(let i=0;i<7;i++){
 // One near-detail street mesh and one contact-shadow mesh per shop.
 // Bake the local ink rims into reversed triangles. No extra world pass.
 function bodegaProps(T,group,palette){
- const ink=palette.ink,strokes=bodegaStrokes(T,group,palette),positions=[],rgb=[],shade=[]
+ const ink=palette.ink,strokes=bodegaStrokes(T,group,palette),positions=[],rgb=[],unshaded=[],shade=[]
  let ox,oz,co,si
  function start(x,z,w,d,yaw=0){
   ox=x;oz=z;co=Math.cos(yaw);si=Math.sin(yaw)
@@ -234,7 +238,7 @@ function bodegaProps(T,group,palette){
    const v=c===ink?1:light<-.08?.59:light<.14?.8:1
    for(let k=0;k<3;k++){
     const q=3*at(i+k)
-    positions.push(fill[q],fill[q+1],fill[q+2]);rgb.push(col.r*v,col.g*v,col.b*v)
+    positions.push(fill[q],fill[q+1],fill[q+2]);rgb.push(col.r*v,col.g*v,col.b*v);unshaded.push(col.r,col.g,col.b)
    }
    if(t)for(let k=2;k>=0;k--){
     const q=3*at(i+k)
@@ -293,6 +297,8 @@ function bodegaProps(T,group,palette){
   geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
   if(colors)geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   const mesh=new T.Mesh(geo,new T.MeshBasicMaterial(opts))
+  if(colors)geo.setAttribute('unshaded',new T.Float32BufferAttribute(unshaded,3))
+  globalThis.worldShadows?.bind(mesh.material,colors?'faces':'contact')
   mesh.name=name;group.add(mesh)
  }
  strokes.finish()

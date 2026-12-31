@@ -91,6 +91,7 @@ const sockKit=(()=>{
     const mat=fabric(key);group.traverse(m=>{if(m.userData.sock)m.material=mat})
   }
   const shade=new THREE.MeshBasicMaterial({color:'#502f21',transparent:true,opacity:.29,depthWrite:false});
+  globalThis.worldShadows?.bind(shade,'contact')
   function pair(key){
     const group=new THREE.Group();
     const spin=new THREE.Group();

@@ -354,6 +354,7 @@ globalThis.BLOCK_STORY=(()=>{
   const geo=new THREE.PlaneGeometry(2.25,1.44,8,4).rotateX(-Math.PI/2)
 
   const shade=site.shade=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:shoeTex('shadow'),transparent:true,depthWrite:false,opacity:.68}))
+  globalThis.worldShadows?.bind(shade.material,'contact')
   m.userData.fitGrade(...pt,site.yaw,1);shade.visible=false;scene.add(shade)
   site.home=pt.slice()
   site.collider={x:pt[0],z:pt[1],hx:.56,hz:.98}
