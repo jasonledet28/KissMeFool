@@ -183,10 +183,10 @@ function mountainSculpt(){
   const pts=[]
   for(let i=0;i<ring.length;i++){
    const [a,y]=ring[i],[b,h]=ring[(i+1)%ring.length]
-   // The two summit surfaces meet at y=197. Take the snow line
-   // around the outside of the shoulder between those intersections.
-   if(a===83.95){
-    const edge=[[22.82,197],[104,200],[184.62,197]]
+   // Cross the front divider at y=207 and the rear at y=197. Wrap
+   // the shoulder without tracing the divider and trapping a sliver.
+   if(a===95.64){
+    const edge=[[-38.91,207],[92,196],[151,201],[184.62,197]]
     for(let j=1;j<edge.length;j++)for(let k=0;k<16;k++){
      const [u,v]=edge[j-1],[x,y]=edge[j],t=k/16
      pts.push(spurPoint(mix(u,x,t)*PI/180,mix(v,y,t),.25))
@@ -200,14 +200,14 @@ function mountainSculpt(){
    }
   }
   const snowInk=new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),pts.length*2,1.18,7,true)
-  // Flatten only the relief above the main cone. Preserve the width of
+  // Flatten the relief onto the nearer of the two cones. Preserve the width of
   // the zigzags on the surface and the wrap around the second summit.
   const pos=snowInk.attributes.position
   for(let i=0;i<pos.count;i++){
    const y=pos.getY(i),x=pos.getX(i)-axis(y),z=pos.getZ(i)
-   if(x>24&&z<7){
+   if(x>20&&z<7){
     const drop=216-y,cx=36-.32*drop,dx=x+axis(y)-cx,dz=z+7
-    const scale=min(1,(.6*drop+.13)/Math.hypot(dx,dz))
+    const scale=min(1,(.6*drop+.2)/Math.hypot(dx,dz))
     if(Math.hypot(x,z)-radius(y)>Math.hypot(dx,dz)-.6*drop){
      pos.setXYZ(i,cx+dx*scale,y,-7+dz*scale)
      continue
@@ -218,13 +218,13 @@ function mountainSculpt(){
   }
   add(form,new T.Mesh(snowInk,mat(ink)))
  }
- snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[55,210],[83.95,197],[123.49,197],[148,209],[169,199],[190,210],[216,201]])
+ snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[55,210],[72,207],[95.64,207],[123.49,197],[148,209],[169,199],[190,210],[216,201]])
  for(const pair of [[[-63,127],[-58,137]],[[-57,132],[-56,134]],[[-24,204],[-10,230]],[[47,161],[53,149]]])trace(pair,.47,0x958676)
  // The secondary summit grows out of the ridge. Its foot is fully
  // buried inside the mountain instead of leaving an exposed back plate.
  const spur=group(form)
  const pos=[],idx=[],steps=48
- for(const y of [145,175,200,214,216]){
+ for(const y of [145,175,200,211,214,216]){
   const start=pos.length/3
   for(let i=0;i<steps;i++){
    const angle=i*TAU/steps,k=start+i,l=start+(i+1)%steps
