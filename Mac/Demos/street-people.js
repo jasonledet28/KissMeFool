@@ -127,6 +127,33 @@ const syncPeople3=(()=>{
  // before its 1.4 drawing scale. The waistband is the movement pivot.
  const teal=0x70b8ab,coral=0xdc6044,black=0x241d17,cream=0xfff9ea
  function dye(mesh,id){paintMesh(mesh,id);return mesh}
+ // Draw each separation in the flat hand's own coordinates. Extending
+ // the outer end through the entire bevel lets the silhouette clip
+ // it exactly at the finger notch, even when the grip turns edge-on.
+ const fingerInk=new T.ShaderMaterial({side:T.DoubleSide,extensions:{derivatives:true},
+  vertexShader:'varying vec2 handPoint;'+shadeVertex.replace('tint=pigment;','handPoint=uv;tint=pigment;'),
+  fragmentShader:`
+   varying vec2 handPoint;
+   varying vec4 tint;
+   float fold(vec2 p,vec2 notch,vec2 control,vec2 endPoint){
+    float t=clamp((p.y-notch.y)/(endPoint.y-notch.y),0.,1.);
+    float x=mix(mix(notch.x,control.x,t),mix(control.x,endPoint.x,t),t);
+    float d=length(vec2(p.x-x,max(0.,p.y-endPoint.y)));
+    return d-mix(.94,.71,t);
+   }
+   void main(){
+    float d;
+    if(abs(tint.a*255.-194.)<.5){ // spray grip pigment 24 + 170
+     d=min(fold(handPoint,vec2(-2.,-9.),vec2(-3.,-6.),vec2(-2.,-4.)),
+           fold(handPoint,vec2(6.2,-8.5),vec2(4.,-6.),vec2(5.,-3.5)));
+    }else{
+     d=min(fold(handPoint,vec2(-4.6,-12.),vec2(-5.6,-10.),vec2(-5.,-7.)),
+           fold(handPoint,vec2(.7,-13.),vec2(-.7,-11.),vec2(-.3,-7.5)));
+    }
+    float aa=clamp(.5*fwidth(d),.025,.65);
+    gl_FragColor=vec4(mix(vec3(.14,.114,.09),tint.rgb,smoothstep(-aa,aa,d)),tint.a);
+   }`
+ })
  function kidHand(wrist,closed){
   // Animation Lab palmPath and gripPath, in wrist coordinates.
   const p=new T.Shape()
@@ -146,7 +173,12 @@ const syncPeople3=(()=>{
   // Curl the approved grip around the cylinder. The fingertips turn
   // toward the outside of the can, leaving its front label exposed.
   const geom=new T.ExtrudeGeometry(p,{depth:6,bevelSize:1.2,bevelThickness:1.2,bevelSegments:4,curveSegments:10})
-  const mark=(points,r=.76)=>dye(path(palm,black,r,points,10),inkId)
+  const coords=[]
+  function drawHand(surface,z){
+   surface.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
+   const mesh=dye(add(palm,new T.Mesh(surface,mat(cream)),0,0,z),inkId)
+   mesh.material=fingerInk
+  }
   if(closed){
    const wrap=(x,y,z)=>{
     const a=(9.36-y)*.067,r=14.65+.67*z
@@ -160,7 +192,10 @@ const syncPeople3=(()=>{
     const lo=min(a.y,b.y,c.y),hi=max(a.y,b.y,c.y)
     const y=(Math.floor(lo/3)+1)*3
     if(y>=hi-1e-5){
-     for(const v of [a,c,b])vertices.push(...wrap(v.x,v.y,v.z-3).toArray())
+     for(const v of [a,c,b]){
+      coords.push(v.x,v.y)
+      vertices.push(...wrap(v.x,v.y,v.z-3).toArray())
+     }
      return
     }
     if((a.y<y)===(b.y<y)){const t=a;a=c;c=b;b=t}
@@ -176,7 +211,7 @@ const syncPeople3=(()=>{
    const grip=new T.BufferGeometry()
    grip.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
    grip.computeVertexNormals()
-   dye(add(palm,new T.Mesh(grip,mat(cream)),0,0,0),170)
+   drawHand(grip,0)
    geom.dispose()
    // Lift the thumb fold from gripFolds onto the opposite side of
    // the can. Its base overlaps the palm at the wrist.
@@ -192,17 +227,11 @@ const syncPeople3=(()=>{
    }
    pad.computeVertexNormals()
    dye(add(palm,new T.Mesh(pad,mat(cream)),0,0,0),170)
-   // A short crease separates the thumb from the heel of the hand.
-   mark([.46,.57,.68].map((a,i)=>V(17.94*sin(a),-.92+.32*i*i,14-17.94*cos(a))),.57)
-   for(const [x,y] of [[-2,-9],[5,-8]])
-    mark([wrap(x,y,4.25),wrap(x-1,y+3,4.25),wrap(x,y+6,4.25)])
   }else{
    palm.scale.set(.94,-.94,1.02)
-   dye(add(palm,new T.Mesh(geom,mat(cream)),0,0,-3),inkId)
-   for(const z of [-4.25,4.25]){
-    mark([V(-4.6,12,z),V(-5.6,10,z),V(-5,7,z)])
-    mark([V(.7,13,z),V(-.7,11,z),V(-.3,7.5,z)])
-   }
+   const pos=geom.attributes.position
+   for(let i=0;i<pos.count;i++)coords.push(pos.getX(i),-pos.getY(i))
+   drawHand(geom,-3)
   }
  }
  function kidModel(){
