@@ -1,4 +1,4 @@
- function makeCastSneaker(side,mountain=false){
+ function makeCastSneaker(side,mountain=false,kid=false){
   // Shared sneaker profile in Animation Lab units. Ghost wears the .93 size.
   const shoe=new T.Group()
   shoe.name=side<0?'Ghost left high-top':'Ghost right high-top'
@@ -10,7 +10,13 @@
    [22,16.3,-13.3,31.7],[24,15.5,-13.1,26],[26,14.9,-13,19],
    [28,14.5,-13,14.8],[30,14.1,-13,12.8],[35,13.6,-13,10.5],
    [39,13.5,-13,9.4],[40.2,13,-12.7,9],[40.7,12,-12,8.4]]
-  const power=x=>Math.sign(x)*Math.pow(abs(x),.79)
+  // The Kid's rounded canvas toe rises higher than the long Mountain boot.
+  if(kid){
+   rows[8][3]=39;rows[9][3]=36.7;rows[10][3]=34
+   rows[11][3]=29;rows[12][3]=21
+  }
+  const exponent=kid?1:.79
+  const power=x=>Math.sign(x)*Math.pow(abs(x),exponent)
   function point([y,w,b,f],a){
    const c=power(cos(a)),z=(b+f+(f-b)*c)/2
    const roll=(.0023*(z-7)**2+.28*sin(a)**2)*min(1,y/5)*max(0,1-(y-9)/14)
@@ -20,7 +26,7 @@
    const i=rows.findIndex(r=>r[0]>=y),lo=rows[max(0,i-1)],hi=rows[i]
    const row=hi.map((v,k)=>mix(lo[k],v,(y-lo[0])/(hi[0]-lo[0]||1)))
    const q=axis==='x'?value/row[1]:(2*value-row[2]-row[3])/(row[3]-row[2])
-   const a=Math.asin(Math.sign(q)*Math.pow(min(1,abs(q)),1/.79))
+   const a=Math.asin(Math.sign(q)*Math.pow(min(1,abs(q)),1/exponent))
    const v=point(row,axis==='x'?a:sign*(PI/2-a))
    if(axis==='x')v.z+=.35
    else v.x+=sign*.35
@@ -41,19 +47,23 @@
   geometry.setIndex(faces)
   add(shoe,new T.Mesh(geometry,mat(paper)))
   const stroke=(r,pts,segments=12)=>path(shoe,ink,r,pts,segments)
-  stroke(1.24,Array.from({length:n+1},(_,i)=>point(rows[4],TAU*i/n)),n)
+  stroke(kid?1.58:1.24,Array.from({length:n+1},(_,i)=>{
+   const p=point(rows[4],TAU*i/n)
+   if(kid){p.x*=.96;p.z=12+(p.z-12)*.962}
+   return p
+  }),n)
   // Follow the toe dome from one side to the other.
   const seam=[],badges=[]
   for(let i=-18;i<=18;i++){
-   const q=i/18,y=9.3+13.65*(1-q*q),z=24+5*(1-q*q)**3
-   if(mountain){
+   const q=i/18,y=(kid?12.5:9.3)+(kid?10.45:13.65)*(1-q*q),z=24+5*(1-q*q)**3
+   if(mountain&&!kid){
     seam.push(surface(10.4+6.8*(1-q*q),'x',q*15.2))
    }else seam.push(i?surface(y,'z',z,Math.sign(i)):V(0,23.53,29.25))
   }
-  stroke(.79,seam,42)
+  stroke(kid?1.12:.79,seam,42)
   for(const s of [-1,1]){
    const start=shoe.children.length
-   const mark=(z,y)=>surface(y,'z',z+(mountain?2.3:0),s)
+   const mark=(z,y)=>surface(y,'z',z+(kid?6:mountain?2.3:0),s)
    stroke(.91,Array.from({length:29},(_,i)=>mark(-1.5+5.5*cos(i*PI/14),23.4+6.5*sin(i*PI/14))),28)
    for(const z of [-3.17,.17]){
     const v=mark(z,25)
@@ -117,7 +127,7 @@
    ties.visible=w>.53
    bow.visible=cos(a)>-.45
   }
-  shoe.traverse(o=>{if(o.isMesh)paintMesh(o,side<0?152:153)})
+  shoe.traverse(o=>{if(o.isMesh)paintMesh(o,kid?(side<0?187:188):(side<0?152:153))})
   return shoe
  }
 // Ghost #006. Dimensions and timing are in the original 400-unit rig.
