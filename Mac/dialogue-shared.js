@@ -1,6 +1,6 @@
 // Both the studio and the game use the same defaults and playback rules.
 const dialogueBook=/*DIALOGUE_BOOK*/null
-const dialogueButtons=[['next','Next →'],['check','Confirm ✓'],['continue','Continue'],['custom','Custom label'],['auto','Automatic']]
+const dialogueButtons=[['next','Next →'],['check','Done ✓'],['continue','Continue'],['custom','Custom label'],['auto','Automatic']]
 function validDialogue(id,cards){
  const base=dialogueBook[id]?.cards
  if(!base||!Array.isArray(cards)||!cards.length)return false

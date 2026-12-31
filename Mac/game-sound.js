@@ -174,7 +174,7 @@ globalThis.gameSound=(()=>{
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button,[data-sound]')
-  if(!b||b.disabled||b.closest('#pocketButton,#pocketClose,#mapClose'))return
+  if(!b||b.disabled||b.closest('#pocketButton,#pocketClose,#mapClose,.soleClose'))return
   ui(b.dataset.sound||(b.closest('.watchApps')?'section':b.closest('#pocketContents')?'item':'button'))
  },true)
  function markers(key,from,to){

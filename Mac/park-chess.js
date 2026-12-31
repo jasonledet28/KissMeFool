@@ -176,8 +176,12 @@ globalThis.parkChess=(()=>{
   ui.querySelector('.leave').onclick=leave;
   addEventListener('keydown',e=>{
     if(!seat)return;
+    if(e.key==='Tab')return;
+    e.stopImmediatePropagation();
+    // Let the focused table button activate natively without jumping in the street.
+    if((e.key===' '||e.key==='Enter')&&e.target?.closest?.('.tableView button'))return;
+    e.preventDefault();
     if(e.key==='Escape')leave();
-    if(e.key!=='Tab'&&e.key!=='Enter'){e.preventDefault();e.stopImmediatePropagation()}
   },true);
   function sit(t){
     if(seat)return;

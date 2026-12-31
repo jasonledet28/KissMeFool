@@ -1,6 +1,6 @@
 const designIcons=null/*ICONS*/,waterFragment=null/*WATER*/
 /*BUBBLE*/
-const [nextIcon,boilFilter,nudgeStyle]=null/*TALK*/
+const [nextIcon,boilFilter,nudgeStyle,checkIcon]=null/*TALK*/
 const dialogueApproval={
  introBox:'Keep the scalloped ink cloud, animated outline, yellow name and round cream button. The opening arrow stays at the lower right.',
  talkCue:'Keep the compact black bubble, centered point and three cream dots above the mouse. The line moves slightly while the bubble holds its position.'

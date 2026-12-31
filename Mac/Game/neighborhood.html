@@ -176,7 +176,7 @@ body:has(.taskAlert:not([hidden])) :is(#watchTask,#gumCount,#mHud .t,#mHud b,#qu
 body:has(#mapBox.big) .taskAlert{display:none!important}
 body:has(.taskAlert:not([hidden])) #mHud{
  left:auto;right:var(--ui-side);top:calc(var(--task-top) + 76px)!important;
- transform:none;background:none;min-width:0;width:36px;height:36px;padding:0;box-shadow:none
+ transform:none;background:none;min-width:0;width:56px;height:40px;padding:0;box-shadow:none
 }
 html body #shoeSpeech.taskAlert{
  /* Center the 40px alert text on the same axis as the 3.28em task. */
@@ -194,7 +194,7 @@ body:not(.bloomRace) #mHud,body #p2Timer{
  max-width:min(440px,var(--ui-width));white-space:normal;
 }
 body #mHud b,body #p2Timer{color:var(--task-gold)}
-body #mHud .x{color:#221f1c}
+body:has(.taskAlert:not([hidden])) #mHud .missionAction{top:0;right:0}
 @media(min-width:491px){
  body:not(.lending):not(.bloomRace) #mHud,body #p2Timer{max-width:min(440px,100vw - 2 * (var(--ui-side) + var(--watch-width) + 10px))}
 }
@@ -8065,8 +8065,11 @@ function missionDone(id,msg){const m=MISSIONS.byId[id];if(!m)return;globalThis.g
   MH.toast(msg||('Done: '+m.title));missionCelebrate(m.title);tasksRender()}
 // ---- the HUD: title, objective, progress ----
 const missionCSS=document.createElement('style');missionCSS.textContent=`
-#mHud{position:fixed;top:var(--ui-top);left:50%;transform:translateX(-50%);display:none;min-width:200px;max-width:min(440px,80vw);padding:8px 40px 8px 16px;border:2px solid #1a1a1a;border-radius:12px;background:rgba(252,250,244,.95);font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:9;text-align:center}
-#mHud b{display:block;font-size:16px;margin-bottom:2px}#mHud .x{position:absolute;right:8px;top:8px;width:24px;height:24px;border:2px solid #1a1a1a;border-radius:50%;background:#fcfaf4;font:bold 13px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;line-height:18px;padding:0}
+#mHud{position:fixed;top:var(--ui-top);left:50%;transform:translateX(-50%);display:none;min-width:200px;max-width:min(440px,80vw);padding:8px 72px 8px 16px;min-height:52px;border:2px solid #1a1a1a;border-radius:12px;background:rgba(252,250,244,.95);font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:9;text-align:center}
+#mHud b{display:block;font-size:16px;margin-bottom:2px}
+#mHud .missionAction{position:absolute;right:8px;top:6px;width:56px;height:40px;border:2px solid #241e19;border-radius:12px;background:#fcfaf4;color:#241e19;font:900 15px Nunito,ui-rounded,sans-serif;cursor:pointer;padding:0;touch-action:manipulation}
+#mHud .hideDirections{width:40px}
+#mHud:has(.hideDirections){padding-right:56px}
 #tasksBtn{position:fixed;top:80px;left:16px;width:56px;height:56px;border-radius:50%;border:none;background:#4a4440;color:#fcfaf4;font:bold 11px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;z-index:9;opacity:.92}
 #tasksPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:30}
 :is(#tasksPanel,#gameTools){width:min(560px,92vw);max-height:84vh;overflow:auto;padding:16px 24px;border:2px solid #1a1a1a;border-radius:16px;background:rgba(252,250,244,.97);font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif}
@@ -8081,9 +8084,22 @@ const missionCSS=document.createElement('style');missionCSS.textContent=`
 :is(#tasksPanel,#gameTools) .close{position:absolute;right:16px;top:16px;width:36px;height:36px}`;
 document.head.appendChild(missionCSS);
 const mHud=document.createElement('div');mHud.id='mHud';document.body.appendChild(mHud);
-function missionHud(title,text){if(!title){mHud.style.display='none';return}mHud.innerHTML='';const b=document.createElement('b');b.textContent=title;mHud.appendChild(b);
+function missionHud(title,text,hideDirections){if(!title){mHud.style.display='none';return}mHud.innerHTML='';const b=document.createElement('b');b.textContent=title;mHud.appendChild(b);
   const t=document.createElement('div');t.className='t';t.textContent=text||'';mHud.appendChild(t);
-  const x=document.createElement('button');x.className='x';x.textContent='✕';x.title='Stop this mission';x.onclick=e=>{e.stopPropagation();missionStop()};mHud.appendChild(x);mHud.style.display='block'}
+  const action=document.createElement('button');
+  action.className='missionAction';
+  if(hideDirections){
+    action.classList.add('hideDirections');
+    action.innerHTML=document.getElementById('mapClose').innerHTML;
+    action.setAttribute('aria-label','Hide directions');
+  }else{
+    action.textContent='Stop';
+    action.setAttribute('aria-label','Stop this mission');
+  }
+  action.onpointerdown=action.onpointerup=e=>e.stopPropagation();
+  action.onclick=e=>{e.stopPropagation();if(hideDirections)hideDirections();else missionStop()};
+  mHud.appendChild(action);mHud.style.display='block';
+}
 // ---- the debug Tasks list ----
 const tasksBtn=document.createElement('button');tasksBtn.id='tasksBtn';tasksBtn.textContent='TASKS';document.body.appendChild(tasksBtn);
 const tasksPanel=document.createElement('div');tasksPanel.id='tasksPanel';document.body.appendChild(tasksPanel);
@@ -8264,6 +8280,9 @@ function missionCelebrate(title){
   clearTimeout(mCele._t);mCele._t=setTimeout(()=>{mCele.style.display='none';mCele.innerHTML=''},3200);
 }
 let _mT=0;
+// The expanded watch blocks movement. Keep timed challenges and their penalties
+// on playable time while the street and map continue to update.
+function timedJobPaused(){return mapBox.classList.contains('big')}
 function missionsFrame(dt){
   missionCompass();
   _mT+=dt;
@@ -9509,13 +9528,14 @@ missionRegister({id:'jobs.delivery',group:'Jobs',title:'Food Deliveries',desc:'P
   start(){DEL.n=0;DEL.stage=0;delNext()},
   stop(){MH.remove(DEL.mk);MH.remove(DEL.box);DEL.mk=DEL.box=null},
   frame(dt){
+    if(timedJobPaused())return;
     if(DEL.stage===0){if(MH.near(DEL.from[0],DEL.from[1],1.3)){DEL.stage=1;MH.remove(DEL.mk);DEL.box=carryMake(pizzaBox);DEL.mk=MH.marker(DEL.to[0],DEL.to[1]);
         const d=dist(P.x,P.z,DEL.to[0],DEL.to[1]);DEL.t=Math.round(d/WALK*1.6+15);MH.toast('Order up! Get it there before the timer runs out.')}
       else MH.hud('Order '+(DEL.n+1)+' of '+DEL.goal+': pick it up at the '+DEL.shop+' (follow the arrow)')}
     else{carryFollow(DEL.box);DEL.t-=dt;
       if(MH.near(DEL.to[0],DEL.to[1],1.3)){DEL.n++;MH.remove(DEL.box);MH.remove(DEL.mk);DEL.box=DEL.mk=null;
-        if(DEL.n>=DEL.goal){MH.save('jobs.delivery.best',Math.max(DEL.n,MH.load('jobs.delivery.best',0)));missionDone('jobs.delivery','All 3 delivered, still hot! Tips in your shoes.')}
-        else{MH.toast('Delivered! A nice tip.');DEL.stage=0;delNext()}}
+        if(DEL.n>=DEL.goal){MH.save('jobs.delivery.best',Math.max(DEL.n,MH.load('jobs.delivery.best',0)));missionDone('jobs.delivery','All three delivered hot!')}
+        else{MH.toast(DEL.n===1?'Delivered! Two to go.':'Delivered! One to go.');DEL.stage=0;delNext()}}
       else if(DEL.t<=0){MH.toast('Too slow, the pizza went cold. Try that one again.');MH.remove(DEL.box);MH.remove(DEL.mk);DEL.box=DEL.mk=null;DEL.stage=0;delNext()}
       else MH.hud('Order '+(DEL.n+1)+' of '+DEL.goal+': deliver to the door with the arrow, '+Math.ceil(DEL.t)+' s left')}
   }});
@@ -9586,7 +9606,7 @@ missionRegister({id:'jobs.pigeons',group:'Jobs',title:'Keep Pigeons Away',desc:'
     }
     PIG.birds=[];PIG.grp=null;FLOCK.t=Math.min(PIG.ft||5,5)
   },
-  frame(dt){if(!PIG.npc)return;npcPlace(PIG.npc,dt,PIG.spot[0],PIG.spot[1]);PIG.t+=dt;PIG.grp.x=PIG.spot[0]+0.45;PIG.grp.z=PIG.spot[1];
+  frame(dt){if(!PIG.npc||timedJobPaused())return;npcPlace(PIG.npc,dt,PIG.spot[0],PIG.spot[1]);PIG.t+=dt;PIG.grp.x=PIG.spot[0]+0.45;PIG.grp.z=PIG.spot[1];
     const at=PIG.birds.some(b=>b.flee<=0&&dist(b.x,b.z,PIG.grp.x,PIG.grp.z)<1.4);
     if(at){PIG.bite+=dt;if(PIG.bite>2.2){PIG.bite=0;PIG.slices--;MH.toast('A pigeon got a bite!')}}else PIG.bite=Math.max(0,PIG.bite-dt);
     if(PIG.slices<=0){missionDone('jobs.pigeons','The pigeons ate the whole pizza. Try again!');MISSIONS.byId['jobs.pigeons'].state='idle';MH.save('done.jobs.pigeons',false);tasksRender();return}
@@ -9609,7 +9629,7 @@ missionRegister({id:'jobs.airbnb',group:'Jobs',title:'Run an Airbnb',desc:'Your 
     if(inside){const R=INTERIOR.room;for(const m of BNB.messes){if(m.done)continue;if(!m.mesh||m.mesh.parent!==R.group){MH.remove(m.mesh);m.mesh=MH.card(messDraw(m.k),0.8,0.52,R.group.position.x+m.x,R.group.position.z+m.z,{y:INTERIOR.O.y,parent:INTERIOR.scene,billboard:false});m.mesh.position.set(m.x,0,m.z);R.group.add(m.mesh)}}
       if(BNB.mk)BNB.mk.visible=false;const left=BNB.messes.filter(m=>!m.done).length;MH.hud('Guest '+(BNB.guest+1)+' of '+BNB.goal+' arrives soon: tidy '+left+' more (tap each mess)')}
     else{if(BNB.mk)BNB.mk.visible=true;MH.hud('Guest '+(BNB.guest+1)+' of '+BNB.goal+': go into your Airbnb (the arrow) and tidy up')}
-    BNB.t+=dt},
+    if(!timedJobPaused())BNB.t+=dt},
   progressText(){return MH.load('jobs.airbnb.stars',0)+' ★ earned'}});
 function bnbMess(){for(const m of BNB.messes)MH.remove(m.mesh);const s=MESS_SPOTS.slice().sort(()=>rr()-0.5).slice(0,3);BNB.messes=s.map(([x,z],i)=>({x,z,k:(i+BNB.guest)%3,mesh:null,done:false}))}
 MH.onTap(ray=>{if(MISSIONS.active!==MISSIONS.byId['jobs.airbnb']||!INTERIOR.on)return false;
@@ -9715,7 +9735,7 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
     frame(dt,MH){if(!trS)return;const dx=(P.x-TR.cx)/TR.ax,dz=(P.z-TR.cz)/TR.az,r=Math.hypot(dx,dz),a=Math.atan2(dz,dx);
       const on=Math.abs(TR.distance(P.x,P.z))<TR.band/2;
       if(on){if(trS.a!==null)trS.prog+=wrapA(a-trS.a);if(!trS.run&&Math.abs(trS.prog)>0.02){trS.run=true;if(trS.mk)MH.remove(trS.mk);trS.mk=null}}
-      trS.a=on?a:null;if(trS.run)trS.t+=dt;
+      trS.a=on?a:null;if(trS.run&&!timedJobPaused())trS.t+=dt;
       const laps=Math.floor(Math.abs(trS.prog)/(Math.PI*2));
       MH.hud(trS.run?('Lap '+Math.min(TR.laps,laps+1)+' of '+TR.laps+' · '+fmt(trS.t)+(on?'':' · back on the track!')):'Get on the track at START and run');
       if(laps>=TR.laps){const best=MH.load('track.best',null),t=trS.t;if(best===null||t<best)MH.save('track.best',t);
@@ -9732,7 +9752,7 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
     start(MH){const k=Math.min(MAR.length-1,MH.load('mar.session',0));maS={k,i:0,d:0,lx:P.x,lz:P.z,mk:null,t:0};const p=MAR[k].pts[0];maS.mk=MH.marker(p[0],p[1]);
       MH.toast('Training run '+(k+1)+' of 3: '+MAR[k].name)},
     stop(MH){if(maS&&maS.mk)MH.remove(maS.mk);maS=null},
-    frame(dt,MH){if(!maS)return;const R=MAR[maS.k],p=R.pts[maS.i];maS.t+=dt;
+    frame(dt,MH){if(!maS)return;const R=MAR[maS.k],p=R.pts[maS.i];if(!timedJobPaused())maS.t+=dt;
       const step=Math.hypot(P.x-maS.lx,P.z-maS.lz);if(step<1)maS.d+=step;maS.lx=P.x;maS.lz=P.z;
       if(Math.hypot(P.x-p[0],P.z-p[1])<1.6){maS.i++;if(maS.mk)MH.remove(maS.mk);maS.mk=null;
         if(maS.i>=R.pts.length){const tot=MH.load('mar.dist',0)+maS.d;MH.save('mar.dist',tot);const k=maS.k+1;MH.save('mar.session',k);
@@ -12019,7 +12039,17 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
   function animateGum(now){
     gumFrameId=null;
     // One layout read per frame for all pickups, even when the HUD moves mid-flight.
-    const r=gumIcon.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
+    const r=gumIcon.getBoundingClientRect();
+    // The watch can hide the badge mid-flight. Settle all banked pickups once,
+    // without aiming at the hidden icon or disturbing the sticky shoe release.
+    if(!r.width||!r.height){
+      let count=0;
+      for(const fx of gumFlights){fx.layer.remove();count=Math.max(count,fx.count)}
+      gumFlights.clear();
+      if(count&&cnt.style.display!=='none')setGumCount(count);
+      return;
+    }
+    const tx=r.left+r.width/2,ty=r.top+r.height/2;
     for(const fx of gumFlights){
       const {x,y,size,bits}=fx;
       let done=true;
@@ -12967,7 +12997,7 @@ const P2=(()=>{
       U.play('retry',null,{reason:why})}
   }
   function testFrame(dt){
-    if(!T.on)return;
+    if(!T.on||timedJobPaused())return;
     T.t+=dt;
     if(!(globalThis.WARDROBE&&WARDROBE.ride)){testEnd(false,"You got off the scooter!");return}
     // bumps: touching a person or a car (each touch counts once)
@@ -13048,6 +13078,7 @@ const P2=(()=>{
     ui().play(late?'late':stinky?'stinky':rainy?'rainy':'ontime',()=>MH.toast('+$'+pay+'. Head back to the pizza place for another order.'),{tip});
   }
   function deliveryFrame(dt){
+    if(D.on&&timedJobPaused())return;
     if(D.on){
       D.t+=dt;
       if(globalThis.WARDROBE&&WARDROBE.ride)WALK_MULS.ride=RIDE_MUL;
@@ -13099,14 +13130,21 @@ const P2=(()=>{
   function shopRender(){
     const k=shopOpen;if(!k)return;shopEl.innerHTML='';
     const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:16px';
-    head.innerHTML='<b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#f2d35c">'+SHOPS[k].name+'</b><span>You have $'+ST.coins+'</span>';shopEl.appendChild(head);
+    head.innerHTML='<b style="flex:1;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#f2d35c">'+SHOPS[k].name+'</b><span>You have $'+ST.coins+'</span>';
+    const close=document.createElement('button');
+    close.innerHTML=document.getElementById('mapClose').innerHTML;
+    close.setAttribute('aria-label','Close '+SHOPS[k].name);
+    close.style.cssText='width:44px;height:44px;flex:none;margin-left:12px';
+    close.onclick=()=>{shopEl.style.display='none';shopOpen=null};
+    head.appendChild(close);shopEl.appendChild(head);
     for(const it of STOCK[k]){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:16px;margin:8px 0';
       row.appendChild(iconOf(it.id));const nm=document.createElement('span');nm.style.flex='1';nm.textContent=it.name+(it.note?' · '+it.note:'');row.appendChild(nm);
       const owned=it.once&&OWN[it.id];const b=document.createElement('button');
       b.style.cssText='min-width:88px;padding:8px 16px;border-radius:8px;border:2px solid #f5efe0;font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;'+(owned||ST.coins<it.price?'background:#3a3a3a;color:#9a958a;cursor:default':'background:#f2d35c;color:#1a1a1a');
-      b.textContent=owned?'Owned':'$'+it.price;b.disabled=owned||ST.coins<it.price;b.onclick=()=>buy(k,it);row.appendChild(b);shopEl.appendChild(row)}
-    const close=document.createElement('button');close.textContent='Done';close.style.cssText='margin-top:16px;width:100%;padding:8px;border-radius:8px;border:2px solid #f5efe0;background:transparent;color:#f5efe0;font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer';
-    close.onclick=()=>{shopEl.style.display='none';shopOpen=null};shopEl.appendChild(close);
+      const short=it.price-ST.coins;
+      b.textContent=owned?'Owned':short>0?'Need $'+short+' more':'Buy · $'+it.price;
+      if(!owned&&short>0)nm.textContent+=' · $'+it.price;
+      b.disabled=owned||short>0;b.onclick=()=>buy(k,it);row.appendChild(b);shopEl.appendChild(row)}
   }
   function buy(k,it){if(ST.coins<it.price)return;ST.addCoins(-it.price);
     if(it.once){OWN[it.id]=true;MH.save('p2own',OWN);const R=INTERIOR.rooms&&INTERIOR.rooms.treehouse;if(R)ST.decorate(R);MH.toast('The mini fridge is in your treehouse!')}

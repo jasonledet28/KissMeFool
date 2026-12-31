@@ -172,7 +172,7 @@ const STORY=(()=>{
       if(t<1){requestAnimationFrame(animate);return}
       c.remove();flight=null;mapBox.classList.remove('soleReceiving');
       hud.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:320});
-      globalThis.gameSound?.hit('coin');
+      globalThis.gameSound?.ui('section');
     }
     f.start=performance.now();requestAnimationFrame(animate)
   }

@@ -555,11 +555,7 @@ globalThis.BLOCK_STORY=(()=>{
  const receiving=()=>trainCalled()&&!INTERIOR.room.boardable
  function showDirections(on){
   directions=on
-  missionHud(on?'Save the Block':null,'')
-  if(on){
-   const close=mHud.querySelector('.x')
-   close.title='Hide directions';close.onclick=e=>{e.stopPropagation();showDirections(false)}
-  }
+  missionHud(on?'Save the Block':null,'',()=>showDirections(false))
  }
  function seek(){
   stage='seek';noticeBirds(false);freeBird()

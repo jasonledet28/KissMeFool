@@ -92,10 +92,11 @@ water=game.split('const wShader=')[1].split('fragmentShader:`')[1].split('`')[0]
 # Source the UI review shapes and timing from the same game used by Playtest.
 bubble=game[game.index('const bubbleD='):game.index("// the bubble's own line boil")]
 arrow=game.split("const ICON_ARROW='")[1].split("',ICON_CHECK")[0]
+check_icon=game.split(",ICON_CHECK='",1)[1].split("';",1)[0]
 boil=game[game.index('<filter id="bubBoil"'):game.index('</filter>',game.index('<filter id="bubBoil"'))+9]
 nudge=game.split('#introBox button[aria-label="Next"] svg{')[1].split('`')[0]
 gumArt=game.split(':root{--gum-art:',1)[1].split('}',1)[0]
-panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('/*GUM_ART*/',gumArt).replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge]))
+panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('/*GUM_ART*/',gumArt).replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge,check_icon]))
 blocks=Path('Mac/blocks.js').read_text()
 patch('/*BLOCKS*/',blocks)
 patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','domino-rules','domino-table','park-chess','arcade-games','arcade-pinball','arcade-play']))

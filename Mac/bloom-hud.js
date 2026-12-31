@@ -28,9 +28,9 @@ function bloomRunHUD(){
   canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10';
   const css=document.createElement('style');
   css.textContent=`
-  body.bloomRace #mHud{top:var(--ui-top);left:auto;right:var(--ui-side);transform:none;min-width:0;width:36px;height:36px;border:none;padding:0;background:none}
+  body.bloomRace #mHud{top:var(--ui-top);left:auto;right:var(--ui-side);transform:none;min-width:0;width:56px;height:40px;min-height:0;border:none;padding:0;background:none}
   body.bloomRace #mHud :is(.t,b){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  body.bloomRace #mHud .x{inset:0;width:36px;height:36px;font-size:17px}
+  body.bloomRace #mHud .missionAction{inset:0}
   body.bloomRace :is(#mapBox,.previewTool){visibility:hidden!important}
   @media(max-width:620px){body.bloomRace #coinCount{visibility:hidden!important}}
   `;

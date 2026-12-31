@@ -96,7 +96,7 @@ const dialogueStudio=(()=>{
   ${badge(cardReaction(id,list,index))}
   <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
     <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span><span id=dlRest></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>
-    ${wait||auto?'':`<button id=dlNext aria-label="${esc(label||(c.button==='check'?'Confirm':'Next'))}">${label?esc(label):c.button==='check'?'✓':nextIcon}</button>`}</div></div>
+    ${wait||auto?'':`<button id=dlNext aria-label="${esc(label||(c.button==='check'?'Done':'Next'))}">${label?esc(label):c.button==='check'?checkIcon:nextIcon}</button>`}</div></div>
   <p id=dlStatus>${wait?'Waiting for the player to act':auto?'Automatic · '+c.seconds+' s after typing':index===list.length-1?'Last card · finishes this sequence':'Press the bubble button to advance'}</p>
   <div class=dlTools><button data-edit=replay>▶ From start</button><button data-edit=read>Replay card</button></div>
   <hr><button data-edit=reset ${changed(id)?'':'disabled'}>Reset sequence</button>

@@ -64,7 +64,7 @@ globalThis.LEND=(()=>{
  .lendMeter em{background:#8cdbc1}.lendMeter i.dot{width:15px;height:15px;top:-4px;transform:translateX(-50%);border:2px solid #241e1c}
  @media(max-width:720px){
   .lending :is(#mapBox:not(.big),#coinCount){visibility:hidden!important}
-  .lending #mHud{width:min(354px,calc(var(--ui-width) - 2 * (var(--watch-width) * 1.1 + 10px)));font-size:12px;padding:6px 34px 6px 8px}
+  .lending #mHud{width:min(354px,calc(var(--ui-width) - 2 * (var(--watch-width) * 1.1 + 10px)));font-size:12px;padding:6px 68px 6px 8px}
   .lending .previewDock{left:auto!important;right:var(--ui-side);top:var(--ui-top);bottom:auto!important;transform:none!important;gap:4px!important}
   .lending .previewDock #gameToolsButton{display:none}
   .lending .previewDock :is(.previewExit,#tasksBtn){width:38px;height:38px;padding:0!important}
