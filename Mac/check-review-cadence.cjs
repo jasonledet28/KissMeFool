@@ -6,6 +6,7 @@ const file=process.argv[2]||'Mac/rig-review.js'
 const src=fs.readFileSync(file,'utf8').split('function createMotionReview(animation){')[1]
 assert(src,'Missing Studio motion review')
 const block=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);assert(i>=0&&j>i,a);return src.slice(i,j)}
+const initial=src.match(/let cadence=([^,]+), exposure=0/)[1]
 const frame=src.match(/function frameAtPhase[^\n]+/)[0]
 const transport=block(' function seek(',' function tile(')
 const controls=block("  if(animation){\n   const rates=by('Cadence')", "  by('Speed').onchange=")
@@ -15,7 +16,7 @@ const make=new Function('animation','speed','tiles',`
 const buttons=[8,12,18,24,0].map(fps=>({dataset:{fps},setAttribute(k,v){this[k]=v}}))
 const dom=animation?{Cadence:{querySelectorAll(){return buttons}}}:{},by=name=>dom[name]??={},noop=()=>{}
 const ready=true,active=true,solo=tiles[0],layout='All poses',act=solo.c.act
-let raf=0,last=0,phase=0,playing=true,cadence=0,exposure=0
+let raf=0,last=0,phase=0,playing=true,cadence=${initial},exposure=0
 const cancelAnimationFrame=noop,requestAnimationFrame=noop,transport=noop,pinUI=noop
 const stage={},copy=noop,engine={draw(a,t,yaw,opts){dom[a]??=[];dom[a].push(t)}}
 const projection={${projection}}
@@ -27,6 +28,9 @@ return {loop,seek,togglePlay,dom,change:n=>{const b=buttons.find(b=>b.dataset.fp
 `)
 const close=(a,b,label)=>assert(Math.abs(a-b)<1e-7,label+' '+a+' vs '+b)
 const tile=(act,seconds,speed,thumb=false)=>({c:Object.freeze({act,dir:2,speed,bounce:124,tilt:100}),frames:Math.round(24*seconds),seconds,thumb,phase:0})
+const startup=make(true,1,[tile('Walk',1,100)])
+for(let i=0;i<=60;i++)startup.loop(100+i*1000/60)
+assert.equal(startup.dom.Walk.length,13,'initial pose plus twelve exposures in one second')
 let runs=0
 for(const hz of [60,120])for(const fps of [8,12,18,24])for(const speed of [.5,1,1.5]){
  const tiles=[tile('Walk',1,96),tile('Run',.5,68),tile('Talk',1.5,100),tile('Wave',2,100),tile('Idle',3,125),tile('Rest',1,100),tile('Thumbnail',1,100,true)]

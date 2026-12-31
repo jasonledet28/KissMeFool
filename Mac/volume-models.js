@@ -47,6 +47,13 @@ function modelReview(T,canvas){
    active=mouse?engine.syncRope3.makeMouse(id==='ballmouse'?id:Number(id.slice(1))):
     bird?engine.syncFlock3.make(id):engine.makeTown3(key,b,pool)
    active.root.visible=true;active.root.scale.setScalar(unit)
+   // Orthographic review portraits share a drawing canvas. Compensate
+   // for the size at which that canvas is placed on the world ruler.
+   const height=typeof project==='undefined'?null:project.castHeights?.[id]
+   const pixels=typeof castStandPixels==='undefined'?null:castStandPixels[id]
+   const ref=mouse?.00353:bird?.00225:.00465
+   engine.paint.uniforms.inkFit.value=height>0&&pixels?
+    Math.max(.88,Math.min(1.10,Math.pow(ref*pixels/(3*height),.38))):1
    player={id,b,mouse,bird}
   }
  }

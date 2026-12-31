@@ -13,7 +13,7 @@ target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
 const panel=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const paint=new T.ShaderMaterial({
  extensions:{fragDepth:true},
- uniforms:{hemDepth:{value:0},hemBox:{value:new T.Vector4()},shoeNib:{value:new T.Vector4(0,0,0,0)},shoeWeight:{value:1},castHeight:{value:0},castWidths:{value:new T.Vector3(.75,2,3.5)},art:{value:target.texture},depth:{value:target.depthTexture},stepXY:{value:new T.Vector2()},range:{value:new T.Vector2()}},
+ uniforms:{inkFit:{value:1},hemDepth:{value:0},hemBox:{value:new T.Vector4()},shoeNib:{value:new T.Vector4(0,0,0,0)},shoeWeight:{value:1},castHeight:{value:0},castWidths:{value:new T.Vector3(.75,2,3.5)},art:{value:target.texture},depth:{value:target.depthTexture},stepXY:{value:new T.Vector2()},range:{value:new T.Vector2()}},
  vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`
  uniform sampler2D art,depth; uniform vec2 stepXY,range;
@@ -29,7 +29,7 @@ const paint=new T.ShaderMaterial({
  // actual render resolution. The enamel and printed graphics already
  // carry their own rims. Only the forward surface owns a depth seam.
  uniform vec4 shoeNib; // texel x,y, world units per shoe unit, focal length in pixels
- uniform float shoeWeight,castHeight;
+ uniform float shoeWeight,castHeight,inkFit;
  uniform vec3 castWidths; uniform vec4 hemBox; uniform float hemDepth;
  float shoeEdge(vec2 p,float id,float part,float z){
     float other=texture2D(art,p).a;
@@ -59,6 +59,12 @@ const paint=new T.ShaderMaterial({
  float castEdge(vec2 p,float id,float z,float detail){
     float other=texture2D(art,p).a;
     if(other<.02)return 1.;
+    // The outside pen only sees air or a separate figure behind this one.
+    // Keep occlusion edges between parts on the fine pass below.
+    if(detail<0.){
+     if(abs(other-id)<.0031)return 0.;
+     return step(.52,dist(texture2D(depth,p).x)-z);
+    }
     if(shoePart(other)>=0.)return 0.;
     // The folds, repair and sneaker markings share the pigment ID of
     // their surface. Only an actual silhouette gets the broad pen.
@@ -117,7 +123,7 @@ const paint=new T.ShaderMaterial({
     float pen=max(max(castEdge(st+dx,id,z,detail),castEdge(st-dx,id,z,detail)),
                   max(castEdge(st+dy,id,z,detail),castEdge(st-dy,id,z,detail)));
     // The heavier Ghost pen needs diagonal taps at the rounded hem.
-    if((abs(id*255.-175.5)<2.||abs(id*255.-183.)<3.5||id*255.>232.5||streetPart(floor(id*255.+.5)-24.)) && r>2. && pen<1.){
+    if(r>1. && pen<1.){
      vec2 a=.7071*(dx+dy),b=.7071*(dx-dy);
      pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
                      max(castEdge(st+b,id,z,detail),castEdge(st-b,id,z,detail))));
@@ -147,63 +153,49 @@ const paint=new T.ShaderMaterial({
     return pen;
  }
  float castInk(float id,float z){
-    // Pigment IDs include the 24 reserved codes. Small characters keep
-    // their own scale even when they stand right beside a taller actor.
     float tag=floor(id*255.+.5)-24.;
-    float height=tag>=209.?1.6:tag>=190.?castHeight:(tag>=134. && tag<=139.?.79:1.6);
-    // The closest weight is reserved for the foreground. A tall actor
-    // across the road can fill the frame, but should still recede. The
-    // shorter of the depth and projected-height limits owns the ink.
+    if(tag==229. || tag==184.)return 0.; // solid orbit and steam
+    // Characters at the same depth share a nib. Smaller species have
+    // narrower limbs and less space between features.
+    bool mouse=tag>=134. && tag<=139.;
+    bool wing=tag>=190. && tag<=208.;
+    float height=mouse?.79:(wing?.65:1.6);
     float projected=min(height*shoeNib.w,520.)/z;
-    // At the wire the long lens pushes Ghost and Kid past the distance cap.
-    // Keep the pen proportional to each silhouette up to the close
-    // preset. The far, middle and close weights still come from Studio.
-    if((tag>=150. && tag<=162.)||streetPart(tag))projected=max(projected,min(350.,height*shoeNib.w/z));
     float width=mix(castWidths.x,castWidths.y,smoothstep(50.,185.,projected));
     width=mix(width,castWidths.z,smoothstep(185.,350.,projected));
-    float detail=mix(.12,.80,smoothstep(38.,255.,projected));
-    if(tag>=150. && tag<=154.){
-     // Match the 4.29-unit sheet contour at inspection scale without
-     // swallowing the line legs and laces at the gameplay camera.
-     float closeUp=smoothstep(240.,730.,projected);
-     width*=tag==150.?mix(1.42,2.88,closeUp):
-            tag==151.?mix(1.22,2.13,closeUp):mix(1.08,1.84,closeUp);
-     detail=1.;
-    }
-    if(tag>=156. && tag<=162.){
-     float near=smoothstep(225.,690.,projected);
-     width*=tag==156.?mix(1.56,3.24,near):
-            (tag==158.||tag==162.)?mix(1.03,1.92,near):
-            tag==159.?mix(.86,1.07,near):mix(.98,1.48,near);
-     detail=1.;
-    }
-    // Pigeon and the rope mice occupy a smaller part of the frame.
-    // Keep the edge legible without filling in the daisy or the beak.
-    if(tag>=190. || (tag>=134. && tag<=139.)){
-     float near=smoothstep(140.,480.,projected);
-     width*=tag>=190.?mix(1.35,2.14,near):mix(1.65,3.05,near);
-     if(tag>=209.)width*=tag>=217.?.98:(tag==213. || tag==214.)?.66:.89;
-     if(tag>=201. && tag<=206.)width*=1.+.32*smoothstep(110.,300.,projected);
-     if(tag==134. || tag==136.)width*=1.+.2*smoothstep(90.,240.,projected);
-     detail=max(detail,.8);
-    }
-    if(tag==163. || tag==164.){width*=mix(1.1,2.65,smoothstep(120.,560.,projected));detail=1.;}
-    if(tag==229.)return 0.; // Planet's solid gold orbit
-    if(tag==184.)return 0.; // steam
-    if(tag>=175. && tag<=183.){
-     float near=smoothstep(165.,730.,projected);
-     width*=tag>=179.?mix(1.,2.15,near):mix(1.35,3.36,near);
-     detail=1.;
-    }else if(streetPart(tag)){
-     float near=smoothstep(165.,730.,projected);
-     width*=tag==189.?mix(1.,2.45,near):tag==173.?mix(.72,1.42,near):tag>=187.?mix(.95,2.18,near):
-      (tag==185.||tag==186.||tag==170.)?mix(1.,2.45,near):mix(1.25,2.95,near);
-     detail=1.;
-    }
+    float detail=mix(.76,1.,smoothstep(38.,190.,projected));
+    float closeUp=smoothstep(165.,690.,projected);
+    float nib=mix(1.28,2.60,closeUp);
+    if(mouse)nib=mix(1.54,2.64,smoothstep(110.,445.,projected));
+    if(wing)nib=mix(1.25,1.96,smoothstep(95.,400.,projected));
+    // Preserve the open spaces at ankles, cuffs, laces and headwear.
+    bool leg=tag==158. || tag==162. || tag==165. || tag==166. ||
+             tag==179. || tag==180. || tag==185. || tag==186. ||
+             tag==215. || tag==216.;
+    // Leave paper and gold visible inside the small birds' feet and crown.
+    if(tag==194. || tag==202.)nib*=.47;
+    if(tag==198. || tag==191. || tag==207.)nib*=.68;
+    if(leg)nib*=.69;
+    if(tag==160. || tag==161.)nib*=.55; // Mountain clouds
+    if(tag==156. || tag==150.)nib*=1.1;
+    if(tag==228.)nib*=.71; // small freestanding details including tails
+    if(tag==225.)nib*=.87;
+    if(tag==151. || tag==159. || tag==173. || tag==213. || tag==214.)nib*=.61;
+    if(tag==187. || tag==188. || tag==189. || tag==152. || tag==153. || tag==154.)nib*=.80;
+    if(tag==211. || tag==212. || tag==222. || tag==223.)nib*=.76;
+    width*=nib*inkFit;
     float r=max(1.,floor(width));
-    float pen=castRing(r,id,z,detail);
-    if(width>1.)pen=mix(pen,castRing(r+1.,id,z,detail),fract(width));
-    return pen*min(width,1.);
+    float outer=castRing(r,id,z,-1.);
+    if(width>1. && outer<1.)outer=mix(outer,castRing(r+1.,id,z,-1.),fract(width));
+    outer*=min(width,1.);
+    if(outer>=1.)return 1.;
+    // Preserve the nearest material's ownership of a seam. Reduce its
+    // actual radius, rather than fading dark lines to grey at full width.
+    float seam=min(width,max(1.,width*.53));
+    float q=max(1.,floor(seam));
+    float inner=castRing(q,id,z,detail);
+    if(seam>1. && inner<1.)inner=mix(inner,castRing(q+1.,id,z,detail),fract(seam));
+    return max(outer,inner*min(seam,1.));
  }
  float line(vec2 p,float id,float z){
     vec4 b=texture2D(art,p);

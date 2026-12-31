@@ -38,7 +38,7 @@ function createMotionReview(animation){
  let row=rows.find(r=>r.id===(pref.id||'r27'))||rows[0],dir=directions[pref.dir]?+pref.dir:2
  let act=rigActions.includes(pref.act)?pref.act:'Run',group=groups.includes(pref.group)?pref.group:'All'
  let layout=modes.includes(pref.layout)?pref.layout:'Solo'
- let cadence=0, exposure=0
+ let cadence=animation?12:0, exposure=0
  let speed=[.25,.5,1,1.5].includes(pref.speed)?pref.speed:1
  let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0
  let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false

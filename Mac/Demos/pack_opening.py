@@ -45,12 +45,13 @@ def preview_cast(src):
         body=body.replace(pixel,'gl_FragColor=vec4('+color+',1.);')
     body=body.replace('renderer.setRenderTarget(rt)','renderer.setRenderTarget(null)')
     body=body.replace('return range.x*range.y/(range.y-z*(range.y-range.x));','return mix(range.x,range.y,z);')
-    body=body.replace('min(height*shoeNib.w,520.)/z','height*shoeNib.w*.5')
-    body=body.replace('min(350.,height*shoeNib.w/z)','min(350.,height*shoeNib.w*.5/z)')
+    # The fixed orthographic view has no distance falloff. Keep the
+    # small species on their own nib even at a very small review zoom.
+    body=body.replace('min(height*shoeNib.w,520.)/z','max(400.,height*shoeNib.w*960.*shoeNib.y)')
     # The square stage shows the entire 480-unit drawing, including
     # margins. A mouse spans only 224 of those units. Calibrate against
     # the saved front contour before the viewer's shared zoom.
-    body=body.replace('float r=max(1.,floor(width));','width*=(tag>=134. && tag<=139.)?1.12:1.65;float r=max(1.,floor(width));')
+    body=body.replace('float r=max(1.,floor(width));','width*=((tag>=134. && tag<=139.)?1.12:1.65)/(1920.*shoeNib.y);float r=max(1.,floor(width));')
     return """function fittingModels(THREE,renderer,cam,rt,practice){
     const scene=new THREE.Scene(),INTERIOR={on:false},sidewalkPeople=[],people=[]
     const window={labBasketball:practice,labRig:rigEngine}
