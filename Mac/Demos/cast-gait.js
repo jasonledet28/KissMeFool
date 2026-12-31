@@ -110,6 +110,8 @@ const bendCastLeg=(()=>{
 
 // The approved Mountain Stand is drawn about a hip at 107. Keep that
 // drawing space for the ridge, tree and orbit, independent of heel roll.
+function mountainRadius(y){return 76-.48*(y-108)}
+function mountainAxis(y){return .014*(y-108)}
 function mountainSculpt(){
  const p=cast.mountain()
  for(const o of [...p.children]){
@@ -120,7 +122,11 @@ function mountainSculpt(){
  }
  const body=group(p);body.name='Ridge'
  const form=group(body);form.userData.ridgeFeature='hem'
- const outline=[[128,69,0],[156,56,.2],[181,43.5,.5],[210,28.8,.9],[235,15.8,1.5],[251,7.1,2],[254,5.1,2],[256,3,2],[257,.1,2]]
+ // A single taper in both axes keeps the profile straight as it turns.
+ // Only the very top rounds off. The slight lean is linear as well.
+ const radius=mountainRadius,axis=mountainAxis
+ const outline=[156,181,210,235,251].map(y=>[y,radius(y),axis(y)])
+ outline.push([254,5.5,2],[256,3.25,2],[257,.1,2])
  // Build each skirt fold along the meridians. Keep both outer
  // corners tucked into the slopes rather than projecting separate tabs.
  const xyz=[],faces=[],n=112
@@ -137,12 +143,12 @@ function mountainSculpt(){
     const fold=abs(sin(2*a))
     const f=clamp(fold*r/49)
     const y=h+(123-6*fold**8*(r/76)**2-h)*f*f*(3-2*f)+s*r*.014
-    const w=r*(1-max(0,y-108)*.0046)
+    const w=r*radius(y)/76
     // Equal radii keep corresponding fold tips aligned at 45 degrees.
-    xyz.push(s*w,y,c*w)
+    xyz.push(axis(y)*r/76+s*w,y,c*w)
    }else{
     const [y,w,x]=outline[j-rings.length]
-    xyz.push(x+s*w,y,(y===128?.96:y===156?.79:.72)*c*w)
+    xyz.push(x+s*w,y,c*w)
    }
    const k=j*n+i,l=j*n+(i+1)%n
    if(j)faces.push(k-n,l-n,k,k,l-n,l)
@@ -152,11 +158,8 @@ function mountainSculpt(){
  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(faces)
  add(form,new T.Mesh(g,mat(paper)))
  function surface(x,y){
-  let i=1
-  while(i<outline.length-1&&outline[i][0]<y)i++
-  const [a,b,c]=outline[i-1],[d,e,f]=outline[i],q=(y-a)/(d-a)
-  const w=mix(b,e,q),dx=x-mix(c,f,q)
-  return V(x,y,.72*Math.sqrt(max(0,w*w-dx*dx))+.55)
+  const w=radius(y),dx=x-axis(y)
+  return V(x,y,Math.sqrt(max(0,w*w-dx*dx))+.55)
  }
  function trace(points,r,col){
   const line=[]
@@ -179,8 +182,8 @@ function mountainSculpt(){
    const [a,y]=ring[i],[b,h]=ring[(i+1)%ring.length]
    // The two summit surfaces meet at y=197. Take the snow line
    // around the outside of the shoulder between those intersections.
-   if(a===99.87){
-    const edge=[[-3.3,197],[39,204],[79,199],[119,206],[161,200],[207,204],[249.7,197]]
+   if(a===97.86){
+    const edge=[[-12.1,197],[39,204],[79,199],[119,206],[161,200],[207,204],[234.2,197]]
     for(let j=1;j<edge.length;j++)for(let k=0;k<8;k++){
      const [u,v]=edge[j-1],[x,y]=edge[j],t=k/8
      const angle=mix(u,x,t)*PI/180,h=mix(v,y,t),f=max(0,(202-h)/17)
@@ -191,14 +194,24 @@ function mountainSculpt(){
    }
    for(let k=0;k<8;k++){
     const angle=mix(a,i===ring.length-1?b+360:b,k/8)*PI/180
-    const level=mix(y,h,k/8),w=28.8+(210-level)*(level>210?.52:.507)
-    pts.push(V(.9+(level-210)*.02+(w+.45)*sin(angle),level,(w*.72+.45)*cos(angle)))
+    const level=mix(y,h,k/8),w=radius(level)
+    pts.push(V(axis(level)+(w+.45)*sin(angle),level,(w+.45)*cos(angle)))
    }
   }
-  add(form,new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),pts.length*2,1.18,7,true),mat(ink)))
+  const snowInk=new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),pts.length*2,1.18,7,true)
+  // Flatten only the relief above the main cone. Preserve the width of
+  // the zigzags on the surface and the wrap around the second summit.
+  const pos=snowInk.attributes.position
+  for(let i=0;i<pos.count;i++){
+   const y=pos.getY(i),x=pos.getX(i)-axis(y),z=pos.getZ(i)
+   if(x>24&&z<0)continue
+   const scale=min(1,(radius(y)+.13)/Math.hypot(x,z))
+   pos.setXYZ(i,axis(y)+x*scale,y,z*scale)
+  }
+  add(form,new T.Mesh(snowInk,mat(ink)))
  }
- snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[50,210],[72,201],[86,208],[99.87,197],[130.52,197],[148,209],[169,199],[190,210],[216,201]])
- for(const pair of [[[-63,127],[-58,137]],[[-57,132],[-56,134]],[[-24,204],[-10,230]],[[48,161],[54,149]]])trace(pair,.47,0x958676)
+ snow([[-118,210],[-96,201],[-75,210],[-54,204],[-27,211],[-10,200],[9,211],[28,202],[50,210],[72,201],[86,208],[97.86,197],[124.2,197],[148,209],[169,199],[190,210],[216,201]])
+ for(const pair of [[[-63,127],[-58,137]],[[-57,132],[-56,134]],[[-24,204],[-10,230]],[[47,161],[53,149]]])trace(pair,.47,0x958676)
  // The secondary summit grows out of the ridge. Its foot is fully
  // buried inside the mountain instead of leaving an exposed back plate.
  const spur=group(form)
@@ -216,8 +229,8 @@ function mountainSculpt(){
  add(spur,new T.Mesh(shoulder,mat(paper)))
  // Follow the front crease where the two slopes meet, from the
  // saddle into the shoulder. The back stays a single continuous form.
- const crease=path(spur,ink,1.9,[V(33,201,-4),V(35.65,197,-1.8),
-  V(39,191,-.7),V(42,185,-.5),V(45,179,-.3),V(48.8,171,-1.6)],24)
+ const crease=path(spur,ink,1.9,[V(32.4,201,-5),V(34.55,197,-4),
+  V(37.7,191,-.9),V(40.55,185,1.4),V(43.35,179,2.7),V(47.15,171,3.5)],24)
  const tubing=crease.geometry,verts=tubing.attributes.position
  for(let i=16;i<=24;i++){
   const center=tubing.parameters.path.getPointAt(i/24)
@@ -333,18 +346,18 @@ function rollMountainShoe(shoe,pitch){
 // ridge and its tree on the same pivot as he leans into his next step.
 const strideMountain=(()=>{
  const trunk=group(mt.body,0,112,0)
- // Pitch from the hips. Leave the cut edge nearly level as the summit
- // tips into a run. Always start from the unposed vertices.
+ // Level the folds along the straight generators of the cone. Rotating
+ // whole lower rings independently kinks the outline on each stride.
  const skirt=ridgeForm.children[0].children[0].geometry.attributes.position
  const cut=skirt.array.slice(),level=new T.Quaternion(),v=V()
  function settleHem(){
-  level.identity().slerp(trunk.quaternion,.88).invert()
+  level.identity().slerp(trunk.quaternion,.72).invert()
   for(let j=0;j<cut.length;j+=3){
-   const y=cut[j+1]
-   if(y>=156)continue
-   const t=clamp((156-y)/36)
-   v.set(cut[j],y-112,cut[j+2]).applyQuaternion(level)
-   skirt.setXYZ(j/3,mix(cut[j],v.x,t),mix(y,v.y+112,t),mix(cut[j+2],v.z,t))
+   const x=cut[j],y=cut[j+1],z=cut[j+2]
+   if(y>=156)break
+   const dy=clamp(v.set(x,y-112,z).applyQuaternion(level).y+112-y,-22,22)
+   const scale=mountainRadius(y+dy)/mountainRadius(y)
+   skirt.setXYZ(j/3,(x-mountainAxis(y))*scale+mountainAxis(y+dy),y+dy,z*scale)
   }
   skirt.needsUpdate=true
  }

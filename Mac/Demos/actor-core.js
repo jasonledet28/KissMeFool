@@ -524,10 +524,10 @@ function drawActorLayer(){
   if(!mountain){pass();return}
   cam.updateMatrixWorld()
   mt.root.updateWorldMatrix(true,true)
-  projectBox(hem.set(1,1,0,0),ridgeForm,77,90,130,78)
+  projectBox(hem.set(1,1,0,0),ridgeForm,90,72,147,90)
   // Use the projected far edge, valid for both editor and game cameras.
   let back=0
-  for(const x of [-77,77])for(const z of [-78,78])for(const y of [90,130])
+  for(const x of [-90,90])for(const z of [-90,90])for(const y of [72,147])
    back=max(back,corner.set(x,y,z).applyMatrix4(ridgeForm.matrixWorld).project(cam).z*.5+.5)
   paint.uniforms.hemDepth.value=back
   cam.layers.disable(ridgeLayer)
@@ -535,7 +535,7 @@ function drawActorLayer(){
   // Composite against the existing scene depth, so the far cloud
   // still disappears behind each peak and the near one hides its ink.
   ridgeBox.set(1,1,0,0)
-  projectBox(ridgeBox,ridgeForm,77,90,258,78)
+  projectBox(ridgeBox,ridgeForm,90,72,258,90)
   projectBox(ridgeBox,fir,14,-3,34,6)
   const x=max(0,Math.floor(ridgeBox.x*W)-4),y=max(0,Math.floor(ridgeBox.y*H)-4)
   const w=min(W,Math.ceil(ridgeBox.z*W)+4)-x,h=min(H,Math.ceil(ridgeBox.w*H)+4)-y

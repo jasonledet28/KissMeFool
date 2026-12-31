@@ -32,15 +32,23 @@ assert.equal(links.length,2)
 // a missing notch. Sample both slopes, all five tips and four valleys.
 const skin=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]
 const profile=new Float64Array(9)
-function checkHem(axis,span,pose){
+function checkHem(axis,pose){
  profile.fill(Infinity)
  const pos=skin.geometry.attributes.position
  local.multiplyMatrices(inv,skin.matrixWorld)
+ // A leaning cone has unequal projected half-widths. Sample each side
+ // from the lowest tip to its actual corner instead of a fixed box.
+ let left=0,right=0
+ for(let i=0;i<pos.count;i++){
+  const x=point.fromBufferAttribute(pos,i).applyMatrix4(local)[axis]
+  left=Math.max(left,-x)
+  right=Math.max(right,x)
+ }
  for(let i=0;i<pos.count;i++){
   point.fromBufferAttribute(pos,i).applyMatrix4(local)
-  const offset=point[axis]/span*4
+  const offset=point[axis]/(point[axis]<0?left:right)*4
   const lane=Math.round(offset)
-  if(Math.abs(lane)<=4&&Math.abs(lane-offset)<.165)
+  if(Math.abs(lane)<=4&&Math.abs(lane-offset)<.10)
    profile[lane+4]=Math.min(profile[lane+4],point.y)
  }
  for(let k=1;k<9;k+=2){
@@ -59,7 +67,8 @@ function checkQuarterFolds(){
    for(let i=0;i<pos.count;i++){
     point.fromBufferAttribute(pos,i)
     const d=sign*point[axis]
-    if(Math.abs(point[axis==='x'?'z':'x'])<.01&&Math.abs(d-radius)<5&&point.y<low){
+    // Allow the small lateral offset from the leaning center line.
+    if(Math.abs(point[axis==='x'?'z':'x'])<.3&&Math.abs(d-radius)<5&&point.y<low){
      low=point.y
      reach=d
     }
@@ -70,6 +79,26 @@ function checkQuarterFolds(){
  }
 }
 checkQuarterFolds()
+// F1158. Compare every meridian of the moving cone with a straight
+// guide from the outer rim to the last ring before the rounded cap.
+const ringSize=skin.geometry.index.array[2]
+const positions=skin.geometry.attributes.position
+const topRing=positions.count-4*ringSize
+const rim=topRing-5*ringSize
+const guide=new T.Line3(),nearest=new T.Vector3()
+function checkSlopes(pose){
+ assert(ringSize>0&&rim>0)
+ for(let i=0;i<ringSize;i++){
+  guide.start.fromBufferAttribute(positions,rim+i)
+  guide.end.fromBufferAttribute(positions,topRing+i)
+  assert(guide.start.y<150&&guide.end.y>250,pose+' missing slope endpoints')
+  for(let j=rim+ringSize;j<topRing;j+=ringSize){
+   point.fromBufferAttribute(positions,j+i)
+   guide.closestPointToPoint(point,true,nearest)
+   assert(point.distanceTo(nearest)<.05,pose+' bent slope at '+i)
+  }
+ }
+}
 function sample(t){
  syncCast(t,0,true,false)
  assert(mt.root.visible)
@@ -95,8 +124,9 @@ for(let i=0;i<8;i++){
    if(act==='Walk'||act==='Run')u.phase=k/120
    const t=k/120*(act==='Run'?.5:act==='Wave'?2:act==='Talk'?1.5:act==='Idle'?3:1)
    if(sample(t)>.01)flight++
-   if(i===2||i===6)checkHem('z',75,act+' '+k)
-   if(i===0||i===4)checkHem('x',75,act+' '+k)
+   if(k%5===0)checkSlopes(act+' '+k)
+   if(i===2||i===6)checkHem('z',act+' '+k)
+   if(i===0||i===4)checkHem('x',act+' '+k)
    if(act==='Rest'){
     const top=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]
     assert(Math.abs(bounds(top).max.y-257)<.5,'Stand summit height changed')
