@@ -5,6 +5,7 @@ function makeTownArms(key,body,parts,bundle,joints){
  const ollie=id==='skater',nico=id==='nico',ace=id==='ace',jo=id==='hoops',pip=id==='pip'
  const court=nico||ace||jo||pip
  const full=['kid','spritz','surveyor','curator','mail'].includes(id)
+ const greeting=['kid','r9','r15'].includes(id)
  const bare=id==='r28'||id==='r32'
  const regular=['curly','r0','r1','r3','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15','r16','r19','r22','r24','r26'].includes(id)
  if(!(court||ollie||full||bare||regular))return null
@@ -104,7 +105,8 @@ function makeTownArms(key,body,parts,bundle,joints){
   syncPeople3.openHand(wrist,tag)
   wrist.name='Open hand '+end
   const scale=ollie||full?1.25:small?.8:jo?1.03:.96
-  wrist.scale.set(-s*scale,scale,1.56*scale)
+  const size=greeting?scale*1.13:scale
+  wrist.scale.set(-s*size,size,(greeting?.99:1.56)*scale)
   const angles=(start,end)=>ace?
    [Math.atan2((end.x-start.x)*s,start.y-end.y),-Math.atan2(end.z-start.z,hypot(end.x-start.x,start.y-end.y))]:
    [Math.atan2((end.x-start.x)*s,hypot(start.y-end.y,end.z-start.z)),-Math.atan2(end.z-start.z,start.y-end.y)]
@@ -155,12 +157,13 @@ function makeTownArms(key,body,parts,bundle,joints){
     a=mix(a,wave?1.53:ollie||full?.75:.83,raise)
     b=mix(b,wave?2.36+.1*flutter:2.09+.26*speak,raise)
     x=mix(x,-.18,raise);y=mix(y,-.31,raise)
-    if(id==='r9'||id==='r15'||id==='kid'){
-     // Swing in front of the side locks before opening the palm.
-     a=mix(a,id==='kid'?1.01:.82,wave)
-     b=mix(b,2.54+.14*flutter,wave)
-     x=mix(x,-1.23,wave)
-     y=mix(y,1.33,wave)
+    if(greeting){
+     // Reach out first, then lift the fingers clear of the hair.
+     const lift=ease(clamp((wave-.22)/.78))
+     a=mix(a,id==='kid'?.91:id==='r9'?1.02:.85,wave)
+     b=mix(b,(id==='r9'?2.26:2.50)+.08*flutter,lift)
+     x=mix(x,-1.29,wave)
+     y=mix(y,id==='r9'?1.31:1.08,lift)
     }
     if(small||id==='r28'){
      // A small chest sits directly under the cheeks. Reach forward
@@ -173,10 +176,9 @@ function makeTownArms(key,body,parts,bundle,joints){
     hand=mix(hand,b,raise)+.24*flutter
     roll=s*(.48+.24*weight-3.5*raise)
     if(small||id==='r28')roll+=s*.68*wave
-    if(id==='r9'||id==='r15'||id==='kid'){
-     hand=mix(hand,2.32+.29*flutter,wave)
-     roll+=s*.40*wave
-     if(id==='kid')y=mix(y,1.1,wave)
+    if(greeting){
+     hand=mix(hand,2.78+.25*flutter,wave)
+     roll=mix(roll,-s*2.84,wave)
     }
    }
    if(weight>0){
@@ -189,10 +191,15 @@ function makeTownArms(key,body,parts,bundle,joints){
     const fromHip=(inner-span)/(arm.lower*(ace?max(.35,cos(y)):1))
     b=mix(b,max(b,Math.asin(clamp(fromHip,-.5,.75))),ease(clamp(weight*2)))
    }
+   if(greeting){
+    // A small forward shoulder reach keeps the elbow bend natural.
+    shoulder.position.z=wave*(full?10:8)
+    roll-=s*.86*weight
+   }
    aim(shoulder,null,s*a,x)
    const fore=aim(elbow,shoulder.quaternion,s*b,y)
    wrist.quaternion.copy(fore).invert()
-   direction.setFromEuler(euler.set(y+.12,roll,s*hand,ace?'ZXY':'XZY'))
+   direction.setFromEuler(euler.set(greeting?mix(y+.12,.45,wave):y+.12,roll,s*hand,ace?'ZXY':'XZY'))
    wrist.quaternion.multiply(direction)
   }
  }

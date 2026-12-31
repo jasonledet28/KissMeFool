@@ -659,6 +659,12 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(name==='Gus')head.rotation.x+=.12*beat
   }
   legs(g,t,hop)
+  if(moveArms&&(role==='r9'||role==='r15'||role==='kid')){
+   // Let the head counterbalance the reach, opening a little space
+   // between the fingertips and the lower curls.
+   head.rotation.z-=g.wave*(role==='r9'?.28:.19)
+   head.rotation.x-=g.wave*.16
+  }
   if(moveArms)moveArms(g,t,u,hop)
   for(const {side,shoulder,elbow,wrist} of arms){
    const carrying=(side<0&&name==='Cowboy')||(side>0&&(frog||parrot||['Gus','Dee'].includes(name)))
