@@ -23,6 +23,25 @@ const pair=[makeFoot(1),makeFoot(-1)]
         'const HighTops='+fit+';',
         'const castRoles='+json.dumps({key:id for id,_,key in json.loads((src.parent/'volume-order.json').read_text())})+';',
         core,read('cast-gait.js'),read('opening-neck.js'),read('phantom.js'),read('opening-bloom.js'),
-        read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('basket-mouse.js'),read('street-people.js'),read('opening.js'),
+        read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('basket-mouse.js'),read('town-limbs.js'),read('town.js'),read('flock.js'),read('street-people.js'),read('opening.js'),
         '};'
     ])
+
+
+def preview_cast(src):
+    """Use the gameplay models in the editor without running a game session."""
+    body=opening_cast(src).split(';window.makeOpeningCast=()=>{',1)[1].split('return rendererPass',1)[0]
+    # The reference is in orthographic Parts units, with a double-resolution
+    # frame buffer. Keep world distances and both projections independent.
+    body=body.replace('renderer.setRenderTarget(rt)','renderer.setRenderTarget(null)')
+    body=body.replace('return range.x*range.y/(range.y-z*(range.y-range.x));','return mix(range.x,range.y,z);')
+    body=body.replace('min(height*shoeNib.w,520.)/z','height*shoeNib.w*.5')
+    body=body.replace('min(350.,height*shoeNib.w/z)','min(350.,height*shoeNib.w*.5/z)')
+    body=body.replace('float r=max(1.,floor(width));','width*=2.;float r=max(1.,floor(width));')
+    return """function fittingModels(THREE,renderer,cam,rt,practice){
+    const scene=new THREE.Scene(),INTERIOR={on:false},sidewalkPeople=[],people=[]
+    const window={labBasketball:practice,labRig:rigEngine}
+    """+body+"""
+    shoes.visible=false
+    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3}
+    }"""

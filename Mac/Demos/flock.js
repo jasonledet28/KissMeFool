@@ -1,0 +1,500 @@
+// The 19 sidewalk birds and Cap Bird. Heights, pivots and feather colours
+// use the 1.85x Bird Parts drawings, with the pavement at drawing y=395.
+// Slot zero is the story Pigeon and stays in cast.js.
+const syncFlock3=(()=>{
+ const hidden=new Map(),pool=new Map(),sides=[-1,1]
+ const blue=0x80aaba,sage=0xa5b596,sea=0xa9c4b6,apricot=0xe3a372
+ const rust=0xd39e88,mist=0xb2c0d0,sun=0xf2ba4b,coral=0xe77c57
+ // Kind, torso pivot, eye height & spacing, shoulder, plumage, spring.
+ const profiles=[
+  ['cap',93,171,13,101,paper,1.09],
+  ['puff',102,126,21.25,102,sea,1.27],
+  ['short',70,128,10.5,80,blue,1.06],
+  ['block',102,126,18.5,102,apricot,.79],
+  ['tall',63,141,7.75,72,sage,1.16],
+  ['egg',102,126,18.5,102,mist,1.12],
+  ['short',70,131,14.25,80,rust,.91],
+  ['tall',63,146,7.75,72,sun,.94],
+  ['egg',102,126,18.5,102,sea,1.035],
+  ['tall',63,152,7.75,72,blue,1.04],
+  ['block',94,118,18.5,94,apricot,.85],
+  ['owl',102,126,21.25,102,sage,.74],
+  ['tall',91,157,7.75,100,mist,1.12],
+  ['short',70,118,10.5,80,rust,1.1],
+  ['triangle',102,115,10.5,90,sun,.96],
+  ['short',70,135,10.5,80,sea,1.18],
+  ['egg',102,126,18.5,102,blue,.89],
+  ['tall',63,128,7.75,72,apricot,1.015],
+  ['short',70,139,10.5,80,sage,1.13],
+  ['short',70,130,10.5,80,mist,1.06]
+ ]
+ // Each surface turns through the full circle. A row gives height, width
+ // radius, depth radius and displacement towards the beak. Use the same
+ // interpolated rings for the eye seats, chest printing and wing roots.
+ function surface(p,col,rows,roundness=1,n=48){
+  const rings=[]
+  for(let j=1;j<rows.length;j++){
+   const a=rows[max(j-2,0)],b=rows[j-1],c=rows[j],d=rows[min(j+1,rows.length-1)]
+   for(let q=0;q<3;q++){
+    const f=q/3
+    rings.push([0,1,2,3].map(i=>{
+     const v=b[i]||0,w=c[i]||0
+     if(i===0)return mix(v,w,f)
+     const tangent=(w-(a[i]||0))*(c[0]-b[0])/(c[0]-a[0])
+     const next=((d[i]||0)-v)*(c[0]-b[0])/(d[0]-b[0])
+     return mix(v,w,ease(f))+f*(1-f)*((1-f)*tangent-f*next)
+    }))
+   }
+  }
+  rings.push(rows.at(-1))
+  const pos=[],idx=[],soft=x=>Math.sign(x)*abs(x)**roundness
+  rings.forEach(([y,w,r,z=0],i)=>{
+   for(let j=0;j<n;j++){
+    const u=j*TAU/n
+    pos.push(w*soft(sin(u)),y,z+r*soft(cos(u)))
+    if(i){
+     const a=(i-1)*n+j,b=(i-1)*n+(j+1)%n
+     idx.push(a,b,b+n,a,b+n,a+n)
+    }
+   }
+  })
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx)
+  const mesh=add(p,new T.Mesh(geo,mat(col)))
+  function ring(y){
+   const i=max(1,rings.findIndex(row=>row[0]>=min(y,rows.at(-1)[0])))
+   const a=rings[i-1],b=rings[i],u=clamp((y-a[0])/(b[0]-a[0]))
+   return [mix(a[1],b[1],u),mix(a[2],b[2],u),mix(a[3]||0,b[3]||0,u)]
+  }
+  function front(x,y){
+   const [w,d,z]=ring(y)
+   return z+d*max(0,1-(abs(x)/max(w,.001))**(2/roundness))**(roundness/2)
+  }
+  return {mesh,front,ring}
+ }
+ function ellipse(p,c,x,y,z,w,h,d){
+  const o=add(p,new T.Mesh(new T.SphereGeometry(1,28,20),mat(c)),x,y,z)
+  o.scale.set(w,h,d)
+  return o
+ }
+ function panel(p,col,points,z,depth=6){
+  const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+  return add(p,new T.Mesh(new T.ExtrudeGeometry(shape,{depth,bevelThickness:1,bevelSize:.7,bevelSegments:3}),mat(col)),0,0,z-depth*.5)
+ }
+ function tag(p,id){p.userData.flock=id;return p}
+ function plumage(p,k,kind,y){
+  const lift=rows=>rows.map(([h,...row])=>[y+h,...row])
+  switch(kind){
+   case 'cap':return surface(p,paper,[[40,0,0],[42,17,14],[48,32,25],[60,41,32],[75,43,36],[94,37,31],[120,25,23],[137,21,20],[152,27,24],[169,34,31],[186,30,28],[197,18,18],[201,0,0]])
+   case 'tall':case 'short':{
+    const tall=kind==='tall',w=tall?42:50,d=tall?54:62,h=tall?31:38,upper=tall?27:26
+    return surface(p,paper,lift([[-h,0,0],[-h*.9,w*.5,d*.5],[-h*.63,w*.83,d*.83],[-h*.27,w*.99,d*.99],[upper*.16,w*.98,d*.98],[upper*.66,w*.76,d*.76],[upper*.92,w*.46,d*.46],[upper,0,0]]))
+   }
+   case 'egg':return surface(p,paper,lift([[-70,0,0],[-68,25,21],[-60,45,40],[-42,55,48],[-16,56,51],[15,51,47],[41,41,39],[60,26,26],[68,14,14],[70,0,0]]))
+   case 'block':{
+    const h=k===3?70:62
+    return surface(p,paper,lift([[-h,0,0],[4-h,38,34],[12-h,54,48],[22-h,56,50],[-12,55,49],[4,54,48],[15,53,47],[26,52,46],[h-26,52,46],[h-13,48,40],[h-4,34,30],[h,0,0]]),.66)
+   }
+   case 'triangle':return surface(p,paper,lift([[-67,0,0],[-65,32,30],[-59,60,55],[-55,59,54],[-2,37,34],[10,31,29],[21,26,24],[37,19,18],[61,8,8],[72,3,3],[74,0,0]]))
+   case 'owl':return surface(p,paper,lift([[-70,0,0],[-67,20,19],[-52,44,40],[-30,60,55],[0,66,60],[28,61,55],[50,46,43],[66,24,23],[70,0,0]]))
+   case 'puff':{
+    const shape=surface(p,paper,lift([[-65,0,0],[-60,26,23],[-44,48,45],[-23,61,57],[0,65,61],[23,61,57],[44,48,45],[60,26,23],[65,0,0]]))
+    for(let i=0;i<12;i++){
+     const f=i*TAU/12
+     ellipse(p,paper,52*sin(f),y+51*cos(f),0,23+1.6*sin(i*4),22+2*cos(i*4),37)
+    }
+    return shape
+   }
+  }
+ }
+ function makeHead(p,k,kind,y,eyeY,torso){
+  const tall=kind==='tall',jointed=tall||kind==='short'
+  if(!jointed)return {node:p,skin:torso}
+  const pivot=group(p,0,y,0),node=group(pivot,0,-y,0)
+  pivot.name='Neck'
+  const z=tall?28:17,r=tall?23:k===6?43:32
+  const rows=[[y-12,0,0],[y,16,16,8]]
+  const start=eyeY-.8*r
+  if(start>y+10)rows.push([start,16,16,z*.86])
+  for(const [u,w] of [[-.62,.78],[-.34,.94],[0,1],[.42,.91],[.76,.65],[.94,.34],[1,0]])
+   rows.push([eyeY+r*u,w*r,w*r,z])
+  return {node,pivot,skin:surface(node,paper,rows)}
+ }
+ function mark(p,skin,r,points){
+  return path(p,ink,r,points.map(([x,y])=>V(x,y,skin.front(x,y)+.25)),max(16,points.length*2))
+ }
+ function breast(p,k,body,y,color){
+  if(k===3||k===8){
+   const scallop=k===8
+   for(let j=0;j<(scallop?2:4);j++){
+    const pts=[]
+    for(let i=0;i<=40;i++){
+     const f=i/40
+     pts.push([(f-.5)*(scallop?92:100),y-(scallop?j*33-5+8*abs(sin(f*PI*4)):j*13+4-7*(f-.5)**2)])
+    }
+    mark(p,body,1.6,pts)
+   }
+  }
+  if(k===5||k===14)for(const [x,h] of [[-17,5],[17,0],[-29,-24],[0,-28],[29,-22]]){
+   const yy=y+h-(k===14?16:0),z=body.front(x,yy)
+   const spot=group(p,x,yy,z)
+   spot.rotation.y=x*.016
+   spot.rotation.x=k===14?-.39:0
+   egg(spot,ink,0,0,0,6.9,7.4,2.4,20)
+   egg(spot,color,0,0,1.92,4.3,4.9,1.5,20)
+  }
+  if(k===16){
+   const bow=tag(group(p,0,y-11,body.front(0,y-11)+1),205)
+   for(const side of sides)panel(bow,coral,[[0,2],[side*22,12],[side*22,-12],[0,-2]],0,9).rotation.y=side*.14
+   tag(egg(bow,sun,0,0,6,6,6,4),206)
+  }
+ }
+ function millinery(p,k,y,color){
+  const z=[0,4,7,9,12,17].includes(k)?(k?28:0):17
+  const crest=group(p,0,y,z)
+  crest.name='Headwear'
+  if(k===0||k===2||k===19){
+   const c=k===0?0x83acc2:k===2?sun:mist
+   const cap=tag(group(crest,0,k===0?12:11,0),204)
+   const dome=surface(cap,c,[[-1,0,0],[0,35,35],[12,34,34],[24,30,30],[32,24,24],[38,13,13],[39,0,0]])
+   if(k===19){
+    for(const s of sides)ellipse(cap,c,s*31,-12,1,8,19,16)
+    ellipse(cap,c,0,0,0,35,4,35)
+   }else{
+    const peak=ellipse(cap,c,0,k?0:1,27,k?36:47,k?4.8:5.1,41)
+    peak.rotation.x=k?.025:-.07
+    if(!k){
+     egg(cap,c,0,39,0,4.1,3,4.1)
+     const line=[]
+     for(let i=0;i<39;i++)line.push([.15*(36-i),i])
+     mark(cap,dome,1,line)
+    }
+   }
+  }
+  if(k===4){
+   // Three tapered, swept quills. Their tips fan in depth as well as
+   // across the brow, keeping a pointed crest when seen from the side.
+   for(const [x,z,dx,dz,h] of [[-9,-5,-31,-22,35],[0,0,-10,0,46],[8,4,12,19,43]]){
+    const vane=group(crest,x,10,z)
+    const axis=V(dx,h,dz)
+    vane.quaternion.setFromUnitVectors(V(0,1,0),axis.clone().normalize())
+    const l=axis.length()
+    surface(vane,paper,[[-10,0,0],[-4,12,12],[2,14,14],[l*.45,10,10],[l*.9,3,3],[l,0,0]],1,16)
+   }
+  }
+  if(k===9)for(const s of sides){
+   const tip=V(s*18,45,0)
+   rod(crest,ink,1.7,V(s*7,16,5),tip)
+   egg(crest,ink,...tip.toArray(),5.4)
+  }
+  if(k===11)for(const s of sides){
+   const ear=tag(group(crest,s*36,31,0),204)
+   panel(ear,color,[[s*20,-16],[-s*17,4],[s*18,28]],0,16)
+   ear.rotation.y=s*.42
+  }
+  if(k===13){
+   const tuft=tag(group(crest,0,33,0),204),leaf=0x95ae73
+   ellipse(tuft,leaf,0,0,0,44,22,36)
+   for(let i=-2;i<=2;i++)ellipse(tuft,leaf,16*i,13-5*i*i,2,16,18,29)
+  }
+  if(k===17)for(let i=-2;i<=2;i++){
+   const quill=tag(group(crest,i*6,13,2-abs(i)),205+(i&1))
+   quill.rotation.z=-i*.426;quill.rotation.x=i*.45
+   surface(quill,color,[[-3,0,0],[2,4,4],[31,10,8],[45,9,7],[52,5,4],[54,0,0]],1,16)
+  }
+  if(k===18){
+   const scarf=tag(group(p,0,y-37,20),204)
+   scarf.rotation.z=.09
+   ellipse(scarf,coral,0,0,0,30,7,29)
+   panel(scarf,coral,[[-16,5],[-27,-19],[-17,-24],[-8,1]],28).rotation.x=-.52
+  }
+  return crest
+ }
+ function face(node,skin,k,y,dx){
+  const eyes=[],owl=k===11,chick=k===6,aviator=k===19
+  // Round the forehead into the base of the beak. A small central ridge
+  // leaves actual cheek area between the pupil and the profile contour.
+  if(!owl&&!chick&&!aviator){
+   const pos=skin.mesh.geometry.attributes.position
+   const depth=(x,h)=>([3,10,14].includes(k)?12.5:8.5)*exp(-((x/(dx*.76))**2)-((h-y+3)/16)**2)
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),h=pos.getY(i),z=pos.getZ(i)
+    if(z>skin.ring(h)[2])pos.setZ(i,z+depth(x,h))
+   }
+   const front=skin.front
+   skin.front=(x,h)=>front(x,h)+depth(x,h)
+  }
+  for(const side of sides){
+   const x=side*dx
+   const socket=group(node,x,y,skin.front(x,y)+(owl?4.5:chick?1.25:-.85))
+   socket.rotation.y=side*(owl?.46:chick?.5:aviator?.64:.65)
+   if(chick||owl||aviator){
+    const radius=owl?21:chick?14:10.5
+    const frame=group(socket,0,0,1)
+    ellipse(frame,ink,0,0,0,radius+1.7,radius+1.7,5)
+    ellipse(frame,aviator?blue:paper,0,0,2,radius-1.6,radius-1.6,4)
+   }
+   const eye=group(socket,0,0,chick||owl||aviator?6:0)
+   egg(eye,ink,0,0,0,k?4.6:3.3,k?4.95:3.5,3.3,20)
+   eyes.push(eye)
+  }
+  const by=y-(k===7?21:k===11?20:k?17:11),z=skin.front(0,by)
+  const bill=tag(group(node,0,by,z-7),207)
+  bill.name='Upper bill'
+  const lower=group(bill,0,-2,0)
+  lower.name='Lower bill'
+  if(!k){bill.scale.set(1,.63,.83)}
+  // Sweep cross sections out from the face. The long toucan tip has
+  // a separate dark hook, aligned to the last orange section.
+  const ridge=group(bill)
+  ridge.rotation.x=PI/2
+  if(k===7){
+   surface(ridge,sun,[[-4,0,0],[0,11,9,-2],[12,13,10,-3],[36,10,9,-3],[46,9,7,-3],[47,0,0]])
+   surface(ridge,ink,[[42,0,0],[43,7,5,1],[52,6,4,2],[61,3,3,5],[64,0,0,9]])
+  }else{
+   const w=k?12:10
+   const top=surface(ridge,sun,[[-6,0,0],[2,w-1,6,-2],[10,w,6,-2],[20,w*.62,4,1],[29,0,0,6]])
+   // Bow the top ridge and draw the lower edge to a point.
+   const pos=top.mesh.geometry.attributes.position
+   for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)+3.8*(pos.getX(i)/w)**2)
+  }
+  const jaw=group(lower)
+  jaw.rotation.x=PI/2
+  surface(jaw,sun,[[-4,0,0],[0,9,4,0],[10,9,4,1],[20,4,4,3],[k===7?43:26,0,0,4]])
+  return {eyes,lower}
+ }
+ function feathers(parent,k,torso,sy,col){
+  const cap=!k,[w,d]=torso.ring(sy)
+  const tail=tag(group(parent,0,sy-(k===14?32:23),-d*.72),202)
+  tail.name='Tail'
+  if(!cap){
+   const blades=group(tail)
+   blades.rotation.x=-PI/2+.24
+   surface(blades,col,[[0,0,0],[2,13,12],[36,23,22,7],[43,24,20,9],[46,0,0,10]],.73,20)
+   for(const s of sides){
+    path(blades,ink,1.12,[V(s*6,34,27),V(s*7,40,30),V(s*8,44,29),V(s*8,46,20),V(s*8,46,10)])
+    for(const side of sides){
+     const x=side*22
+     path(blades,ink,.94,[V(.9*x,27,6+s*6),V(x,34,7+s*7),V(x*1.06,40,8+s*8)])
+    }
+   }
+  }
+  // Rotate each mirrored shoulder around the same socket. Both sides
+  // share the complete loft and the two short feather marks.
+  const wings=[]
+  const wing=tag(group(parent),204)
+  const shell=surface(wing,col,[[-51,0,0,-39],[-47,8,17,-37],[-39,13,26,-29],[-25,16,34,-21],[-11,15,32,-17],[-3,10,22,-14],[2,0,0,-10]],.9,26)
+  shell.mesh.rotation.x=-.11
+  const front=group(wing)
+  front.rotation.x=-.11
+  if(k===15){
+   const daisy=tag(group(front,5,-22,12.6),205)
+   daisy.rotation.y=-1.46
+   for(let i=0;i<6;i++){
+    const t=i*TAU/6
+    egg(daisy,paper,0,7*cos(t),7*sin(t),3.8,5.7,5.7)
+   }
+   tag(egg(daisy,sun,3,0,0,4.5,5.9,5.9),206)
+  }else if(!cap){
+   for(const offset of [-7,3]){
+    const marks=[]
+    for(let j=0;j<=8;j++){
+     const h=-37+j,z=-31+offset+j
+     const [r,d,c]=shell.ring(h)
+     marks.push(V(r*max(0,1-abs((z-c)/d)**(2/.9))**.45,h,z))
+    }
+    path(front,ink,.87,marks,8)
+   }
+  }
+  for(const side of sides){
+   const hinge=group(parent,side*(w*(cap?.78:k===14?.93:.79)),sy+(cap?1:5),d*(cap?.68:.63))
+   hinge.name=side<0?'Left wing':'Right wing'
+   const panel=side<0?wing.clone():wing
+   hinge.add(panel)
+   panel.scale.set(side*(cap?.81:1),cap?.77:.86,cap?.68:1.06)
+   wings.push({hinge,side})
+  }
+  return {wings,tail}
+ }
+ function make(role){
+  const k=role==='capbird'?0:Number(role.slice(1))
+  const [kind,y,eyeY,dx,sy,color,spring]=profiles[k]
+  const root=group(world),body=group(root,0,y,0),chest=group(body,0,-y,0)
+  root.name=role
+  const torso=plumage(chest,k,kind,y)
+  const {node,pivot,skin}=makeHead(chest,k,kind,y,eyeY,torso)
+  const crest=millinery(node,k,eyeY,color)
+  const {eyes,lower}=face(node,skin,k,eyeY,dx)
+  breast(chest,k,torso,y,color)
+  const {wings,tail}=feathers(chest,k,torso,sy,color)
+  const feet=[]
+  for(const side of sides){
+   const foot=tag(group(root),202)
+   if(k){
+    surface(foot,sun,[[0,0,0,5],[.28,9,14,5],[2,9.4,15,5],[5,8.8,12,3],[9,7,8,0],[12,4,5,0],[13,0,0,0]],.93,22)
+   }else{
+    const arch=[]
+    for(let i=-10;i<=10;i++)arch.push(V(1.32*i,1.8+8.2*(1-(i/10)**2),3+.9*i*side))
+    path(foot,ink,1.8,arch,20)
+   }
+   const leg=tag(rod(root,ink,1.9,V(),V(0,1)),201)
+   const pos=foot.children[0].geometry.attributes.position
+   const sole=foot.userData.sole=[]
+   // Retain only the lowest vertex at each depth.
+   const lowest=new Map()
+   for(let i=0;i<pos.count;i++){
+    const z=pos.getZ(i)
+    lowest.set(z,min(lowest.get(z)??Infinity,pos.getY(i)))
+   }
+   for(const [z,y] of lowest)sole.push([y,z])
+   feet.push({side,leg,foot})
+  }
+  // Keep painted details seamless with the surface underneath. Feather
+  // groups carry a distinct line where they overlap the breast.
+  root.traverse(m=>{
+   if(!m.isMesh)return
+   let p=m
+   while(p.parent&&p.userData.flock===undefined)p=p.parent
+   paintMesh(m,p.userData.flock??203)
+  })
+  return {root,body,feet,wings,pivot,crest,eyes,tail,lower,k,y,spring}
+ }
+ const a=V(),b=V()
+ function pose(h,u,t,size,native){
+  const {body,feet,wings,pivot,crest,eyes,tail,lower,k,y,spring}=h
+  const act=u.act,rest=act==='Rest',moving=act==='Walk'||act==='Run',run=act==='Run'
+  const motion=u.castMotion,tempo=(motion?.speed??100)/100
+  const tilt=(motion?.tilt??100)/100,bounce=(motion?.bounce??100)/100
+  const clock=t*tempo/(window.labRig?.clips?.[act]||({Idle:3,Wave:2,Talk:1.5})[act]||1)
+  const phase=rest?0:(moving?(native?2*u.phase:u.phase??0):clock)
+  const f=phase-Math.floor(phase),p=TAU*f
+  const arc=(l,r)=>sin(PI*clamp((f-l)/(r-l)))**2
+  const wave=act==='Wave'?ease((f-.08)/.22)*ease((.91-f)/.22):0
+  const talk=act==='Talk',accent=talk?arc(.06,.32)+.7*arc(.65,.90):0
+  const tuck=k===12&&act==='Idle'?ease((f-.12)/.22)*ease((.84-f)/.19):0
+  const jump=act==='Hop'?max(0,1-((f-.48)/.28)**2):0
+  const land=act==='Hop'?arc(.01,.22)+arc(.73,.96):0
+  const g=native?.rg,o=native?.bh?.on?native.bh.o:null
+  const airborne=g?.fw??(act==='Float'?1:0)
+  const flap=airborne*(.56-.44*cos(g?.fp??2*p))
+  const hit=g&&g.land<1?sin(PI*g.land)*(1-g.land):0
+  const pecking=g?.act==='peck'&&g.at>.2&&g.at<.2+.46*g.n
+  const q=pecking?((g.at-.2)/.46)%1:0
+  const peck=o?.head??(pecking?ease(q/.28)*ease((1-q)/.6):0)
+  const look=g?.act==='look'?ease(g.at/.22)*ease((g.dur-g.at)/.28):0
+  // The original sidewalk phase covers a long shuffle in world units.
+  // Two steps per half-turn keep each planted toe within leg reach.
+  const travel=native?g.cyc/(2*size):(run?106:44)*(motion?.stride??100)/100
+  const gait=g?castGait(2*g.ph,run,g.ww,travel):streetGait(u,t,size,travel,travel)
+  const w=gait.weight,breath=rest?0:sin(p),nod=rest?0:sin(3*p-.65)
+  const shift=rest?0:sin(p-.4)
+  const air=bounce*(jump*45*spring+(act==='Float'?19-8*cos(p):0))
+  const press=1.95*gait.rise*spring-(talk?1.5*nod:breath+land*4-1.6*wave)*(1-w)
+  const fall=native?.bh?.gag==='pratfall'&&native.bh.st==='gag'&&o?.rot
+  const bend=peck*(pivot?.22:.39)+airborne*.31
+  body.position.set(2.5*gait.sway-3.5*tuck,y+air+bounce*press-6*hit-peck*5-(o?.bodyY??0),3*peck)
+  body.rotation.set(bend+gait.lean+.036*accent-.04*jump,0,tilt*(gait.roll+.017*breath+.04*wave+.045*jump+.04*tuck)+(fall?0:o?.rot||0))
+  const bob=w*sin(2*p-.85)
+  if(pivot)pivot.rotation.set(.46*peck-.16*look+.08*accent+.048*bob-.11*jump+
+   (k===19&&act==='Idle'?-.13*arc(.22,.62):0),.31*look+.053*shift,.054*wave+.045*nod)
+  crest.rotation.z=(k===9||k===17||k===13?.085:.024)*(bob+.41*shift+.62*land)
+  const extra=g?.pr?.pose
+  if(k===13){
+   // Peekaboo slides Broccoli's tuft over his eyes, then back on top.
+   const hair=extra?.broccoli
+   crest.position.y=profiles[k][2]-1.85*(hair?.y||0)
+   crest.position.z=17+.65*(hair?.y||0)
+   crest.rotation.z-=(hair?.r||0)*PI/180
+  }
+  if(k===11)for(const [i,ear] of crest.children.entries()){
+   const tilt=extra?.[i?'ear_right':'ear_left']?.r||0
+   ear.rotation.z=-tilt*PI/180
+  }
+  tail.rotation.x=.15*bob+.054*shift+.16*jump-.09*land
+  const blink=act==='Idle'?max(0,1-abs(f-.69)/.047):0
+  for(const eye of eyes)eye.scale.y=1-.93*blink
+  lower.rotation.x=talk?.48*(.5-.5*cos(3*p))+.1*accent:0
+  for(const {side,hinge} of wings){
+   const near=side<0,count=[2,4,5,13,15].includes(k)?4:[3,6,11,16,17,19].includes(k)?2:3
+   const salute=wave*(near?(k===0?1.15:1.5):k===15?.54:.16)*(1+.16*sin(count*p-.65))
+   const beat=w*((run?.21:.09)+.135*sin(p-(near?.4:1.15)))
+   const chat=talk?(near?.27:.1)*(1-cos(p))+.09*accent+(k===16&&!near?.26*arc(.29,.64):0):0
+   const flutter=(o?(near?o.w0:o.w1):0)||0
+   const spread=salute+beat+chat+jump*(1+(k===15?.22*sin(4*p):0))-.14*land+
+    .039*shift+.19*tuck+max(flap,flutter)*1.44+.32*hit
+   // Both joints swivel forward to clear the flank as they open. The
+   // same vane folds to the tail again without swapping profile art.
+   hinge.rotation.set(.04+spread*.36,side*(.08-.48*spread),side*(.43+spread),'ZYX')
+  }
+  for(const {side,leg,foot} of feet){
+   const step=castStep(gait,side,(run?12:9)*spring*(k===12?1.45:1))
+   const fold=side>0?tuck:0,kick=o?(side<0?o.legL:o.legR)||0:0
+   const pitch=foot.rotation.x=(k?.65*step.pitch:step.fold*.21)+.49*fold+.42*airborne
+   const x=side*(k?18.5:13)
+   // Support on the actual sole vertices, including Cap Bird's arched
+   // toes, through heel roll and takeoff. Keep the two pivots independent.
+   const c=cos(pitch),s=sin(pitch)
+   let floor=Infinity
+   for(const [y,z] of foot.userData.sole)floor=min(floor,c*y-s*z)
+   foot.position.set(x+side*(2*step.fold+3*jump),air+step.lift+6*jump+27*fold+max(10*airborne,14*kick)-floor,
+    step.z+side*5*(1-w)-jump*8+fold*15-airborne*12)
+   a.set(x,(k===12?68:k?42:51)-y,0).applyQuaternion(body.quaternion).add(body.position)
+   b.set(0,k?9:10,k?0:3).applyQuaternion(foot.quaternion).add(foot.position)
+   between(leg,a,b)
+  }
+ }
+ function syncFlock3(t,active){
+  for(const [src,mask] of hidden)src.layers.mask=mask
+  hidden.clear()
+  for(const actors of pool.values()){
+   for(let i=0;i<actors.used;i++)actors[i].root.visible=false
+   actors.used=0
+  }
+  if(!active||INTERIOR.on)return false
+  function show(src,role,u,size,native){
+   if(!src?.visible||!src.parent||!src.layers.mask||src.material?.visible===false||hidden.has(src)||!(size>0))return
+   if(!pool.has(role))pool.set(role,Object.assign([],{used:0}))
+   const actors=pool.get(role),h=actors[actors.used++]??=make(role)
+   hidden.set(src,src.layers.mask);src.layers.mask=0
+   src.getWorldPosition(h.root.position)
+   h.root.visible=true
+   h.root.scale.setScalar(size)
+   const bh=native?.bh,o=bh?.on?bh.o:null
+   const angle=native?native.dir+Math.acos(clamp(o?.spin??1,-1,1)):Math.atan2(u.hx??0,u.hz??1)
+   const fall=bh?.gag==='pratfall'&&bh.st==='gag'?o?.rot||0:0
+   h.root.rotation.set(0,angle,fall,'YXZ')
+   pose(h,u,t,size,native)
+   if(fall){
+    // In the sideways tumble both legs must come along for the ride.
+    // Let the actual folded wing support the actor when he lands.
+    h.root.updateMatrixWorld(true)
+    let bottom=Infinity
+    h.root.traverse(m=>{
+     if(!m.isMesh)return
+     const matrix=m.matrixWorld.elements,pos=m.geometry.attributes.position
+     for(let i=0;i<pos.count;i++)
+      bottom=min(bottom,matrix[1]*pos.getX(i)+matrix[5]*pos.getY(i)+matrix[9]*pos.getZ(i)+matrix[13])
+    })
+    h.root.position.y+=max(0,src.position.y-(o?.hop||0)-bottom)
+   }
+  }
+  for(const src of placed3){
+   const u=src.userData,role=u.neighborRole
+   if(role==='capbird'||/^b(?:[1-9]|1[0-9])$/.test(role))
+    show(src,role,u,u.actorHeight*1.35/480)
+  }
+  // Native cards are 2 world units wide before scaling. The source
+  // packs a 1.85x drawing into a 200-unit plane, so 2 / 370 = 1 / 185.
+  if(typeof pigeons!=='undefined')for(const bird of pigeons){
+   if(!bird.rg||!bird.k||bird.k>19||bird.guide||bird.wild||bird.wireCard||bird.repair||bird.grip||bird.striking||bird.nestTime!=null)continue
+   const g=bird.rg,src=bird.m
+   if(cam.position.distanceToSquared(src.position)>60*60)continue
+   const act=g.ww>.01?(bird.dodge>0?'Run':'Walk'):'Idle'
+   show(src,'b'+bird.k,{act,phase:g.ph},src.scale.x/185,bird)
+  }
+  return hidden.size>0
+ }
+ syncFlock3.make=make
+ syncFlock3.pose=pose
+ return syncFlock3
+})()

@@ -5,7 +5,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(),ball=new T.Group()
 const w={THREE:T,scene,cam,labBasketball:ball,INTERIOR:{on:false},INTRO:{},people:[],sidewalkPeople:[],CEMETERY_MICE:[]}
 w.window=w
 const code=src.slice(src.lastIndexOf('window.makeOpeningCast='))
- .replace('return rendererPass','return {...rendererPass,world,syncBasket3,syncRope3}')
+ .replace('return rendererPass','return {...rendererPass,world,syncBasket3,syncRope3,syncFlock3}')
 const cast=vm.runInNewContext(code+'\nwindow.makeOpeningCast()',w)
 assert.equal(cast.roles['Basketball Mouse · Ink'],'ballmouse')
 const srcBall=new T.Mesh(new T.SphereGeometry(.13),new T.MeshBasicMaterial({color:0xff6611}))
@@ -39,3 +39,24 @@ assert(!srcBall.geometry.getAttribute('pigment'))
 assert.equal(srcBall.parent,ball)
 assert.deepEqual(ball.position.toArray(),[4,1,-7])
 console.log('Basketball Mouse:',frames,'frames, all actions, ball ownership, restoration and turns passed.')
+const rows=require('./volume-order.json')
+assert.equal(Object.keys(cast.roles).length,rows.length)
+let checked=0
+for(const [id,name,key] of rows){
+ assert.equal(cast.roles[key],id)
+ const bird=/^b\d+$/.test(id)||id==='capbird'
+ if(!bird&&id!=='ballmouse'&&!/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(id))continue
+ const update=bird?cast.syncFlock3:cast.syncBasket3
+ for(const act of ['Rest','Idle','Walk','Run','Talk','Wave','Hop',...(bird||id==='r62'?['Float']:[])]){
+  for(let n=0;n<8;n++){
+   Object.assign(u,{neighborRole:id,act,phase:n/8,hx:Math.sin(n*Math.PI/4),hz:Math.cos(n*Math.PI/4)})
+   time+=1/24
+   assert(update(time,true),name+' '+act)
+   assert.equal(sprite.layers.mask,0)
+   update(time,false)
+   assert.equal(sprite.layers.mask,5)
+   checked++
+  }
+ }
+}
+console.log('All mouse and bird layers restored across',checked,'action and angle samples.')

@@ -65,10 +65,11 @@ const paint=new T.ShaderMaterial({
     float code=floor(id*255.+.5)-24.;
     // The eyes, nose and garment printing share the surface's ink ID.
     // Keep one contour where the mouse's ears, face and hood meet.
-    if(code>=134. && code<=139.){
+    // Flock plumage uses the same seam rule with the finer bird pen.
+    if((code>=134. && code<=139.)||(code>=201. && code<=207.)){
      float next=floor(other*255.+.5)-24.;
      if(next==code)return 0.;
-     if(next>=134. && next<=139.)return step(next,code);
+     if((next>=134. && next<=139.)||(next>=201. && next<=207.))return step(next,code);
      return step(z,dist(texture2D(depth,p).x));
     }
     // Pigeon's wing and bill own the seam where they meet the body.
@@ -163,9 +164,11 @@ const paint=new T.ShaderMaterial({
     if(tag>=190. || (tag>=134. && tag<=139.)){
      float near=smoothstep(140.,480.,projected);
      width*=tag>=190.?mix(1.35,2.14,near):mix(1.65,3.05,near);
+     if(tag>=201. && tag<=206.)width*=1.+.32*smoothstep(110.,300.,projected);
      if(tag==134. || tag==136.)width*=1.+.2*smoothstep(90.,240.,projected);
      detail=max(detail,.8);
     }
+    if(tag==163. || tag==164.){width*=mix(1.1,2.65,smoothstep(120.,560.,projected));detail=1.;}
     if(tag==184.)return 0.; // steam
     if(tag>=175. && tag<=183.){
      float near=smoothstep(165.,730.,projected);

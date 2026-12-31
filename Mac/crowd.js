@@ -123,6 +123,7 @@ function startResidents(data,liveImages){
  const walking=new WeakMap(),wearers=new WeakMap()
  let livePlane
  function restoreWalker(m){
+  m.userData.townPart=null
   const a=walking.get(m)
   if(!a)return
   m.geometry=a.geometry
@@ -148,6 +149,7 @@ function startResidents(data,liveImages){
   }
   // Mice used a cropped 224-unit card, people a 400-unit card.
   // Expanding both to 480 must leave their apparent height unchanged.
+  u.townPart=part
   m.scale.setScalar(size*480/(u.resident>=33?224:400))
   a.time+=dt
   if(!inView&&a.texture)return

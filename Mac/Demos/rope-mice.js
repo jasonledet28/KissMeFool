@@ -77,13 +77,330 @@ const syncRope3=(()=>{
    for(const v of [pts[0],pts.at(-1)])egg(body,trim,v.x,v.y,v.z,1.17)
   }
  }
+ // IDs follow residents.mouse, including the separate r41 jersey fitting.
+ const fabrics=[
+  0x598697,scarlet,0x779468,0xdd8b40,0x9668a2,0xc35939,0x488c83,0xb28446,0xf36428,0x7063ab,
+  0xb36748,0x577784,0x539fa9,0xd96970,0x476482,0xdb4e32,0xeaa63e,0x779755,0x986046,0x609e99,
+  0xe07843,0x718ea6,0x50928b,0x779337,0x4c86ae,0xbd555e,0xdf9480,0x577d59,0x6586a9,0x957bb1
+ ]
+ // Project printed shapes and their lettering onto the same curved cloth.
+ function printShirt(ch,body){
+  function stroke(pts,r=1,c=ink,z=.52){
+   const arc=[]
+   for(let i=1;i<pts.length;i++){
+    const [x,y]=pts[i-1],[u,v]=pts[i]
+    const n=Math.ceil(hypot(u-x,v-y)/2)
+    for(let j=0;j<=n;j++){
+     if(i>1&&!j)continue
+     const a=mix(x,u,j/n),b=mix(y,v,j/n)
+     arc.push(V(a,b,front(a,b)+z))
+    }
+   }
+   path(body,c,r,arc,arc.length-1)
+  }
+  function patch(points,color=trim,outline=true){
+   const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+   const geom=new T.ShapeGeometry(shape),pos=geom.attributes.position
+   // Subdivide the broad front faces so their centers cannot disappear
+   // inside the tunic when a page or apron crosses the center line.
+   const vertices=[],index=geom.index
+   function split(a,b,c,depth){
+    if(!depth){
+     for(const {x,y} of [a,b,c])vertices.push(x,y,front(x,y)+.37)
+     return
+    }
+    const ab=a.clone().lerp(b,.5),bc=b.clone().lerp(c,.5),ca=c.clone().lerp(a,.5)
+    split(a,ab,ca,depth-1);split(ab,b,bc,depth-1)
+    split(ca,bc,c,depth-1);split(ab,bc,ca,depth-1)
+   }
+   const point=i=>V().fromBufferAttribute(pos,index.getX(i))
+   for(let i=0;i<index.count;i+=3)split(point(i),point(i+1),point(i+2),3)
+   geom.setIndex(null)
+   geom.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+   geom.deleteAttribute('normal');geom.deleteAttribute('uv')
+   add(body,new T.Mesh(geom,mat(color)))
+   if(outline)stroke([...points,points[0]],1.03)
+  }
+  function pin(x,y,r,color=trim){
+   egg(body,ink,x,y,front(x,y),r,r,2)
+   egg(body,color,x,y,front(x,y)+1.88,r-1.8,r-1.8,.55)
+  }
+  switch(ch){
+   case 35:
+    patch([[-11,33],[0,29],[11,33],[11,19],[0,15],[-11,19]])
+    stroke([[0,29],[0,15]])
+    break
+   case 38:pin(0,24,4);pin(0,14,4);break
+   case 39:
+    stroke([[-3,22],[-3,34],[9,37],[9,25]],1.25)
+    pin(-6,22,4);pin(6,24,4);break
+   case 42:egg(body,ink,0,25,front(0,25),10,10,3,24);egg(body,trim,0,25,front(0,25)+3,2);break
+   case 43:
+    stroke([[-19,15],[19,15]],1.16,trim,0)
+    stroke([[-18,27],[18,27]],1.16,trim,0)
+    patch([[-9,33],[10,33],[10,23],[7,18],[1,16],[-6,18],[-9,22]],ink)
+    stroke([[-10,27],[10,27]],1.22,ink,1)
+    add(body,new T.Mesh(new T.ShapeGeometry(new T.Shape([[-4,22],[1,30],[6,22]].map(p=>new T.Vector2(...p)))),mat(trim)),0,0,24)
+    break
+   case 44:patch([[-11,37],[0,32],[11,37],[11,24],[0,30],[-11,24]],ink);break
+   case 45:
+    patch([[-2,32],[2,32],[2,27],[7,27],[7,23],[2,23],[2,18],[-2,18],[-2,23],[-7,23],[-7,27],[-2,27]],0xffffff,false)
+    break
+   case 50:
+    patch([[-16,11],[-12,35],[12,35],[16,11]])
+    stroke([[-6,27],[6,27]])
+    break
+   case 51:
+    patch([[-8,31],[7,31],[5,17],[-6,17]])
+    stroke([[-9,34],[8,34]],1.25)
+    break
+   case 53:pin(-6,20,4,gold);pin(6,30,4,0x81aac1);break
+   case 57:
+    patch([[-13,32],[13,32],[13,17],[-13,17]])
+    stroke([[-13,32],[0,23],[13,32]])
+    break
+   case 59:
+    patch([[-9,27],[9,27],[6,15],[-6,15]])
+    egg(body,ink,0,29,front(0,29)+1,11,5.8,2,24)
+    egg(body,trim,0,29,front(0,29)+2.75,9.25,4.05,.83,24)
+    break
+  }
+ }
+ function eyewear(ch,head){
+  if(![35,44,52,55].includes(ch))return null
+  const glasses=group(head)
+  glasses.name='Glasses'
+  const h=ch===35?8.6:7
+  for(const side of [-1,1]){
+   const lens=[]
+   for(let j=0;j<=32;j++){
+    const a=j*TAU/32,x=side*(8.9+7.35*cos(a))
+    lens.push(V(x,h*sin(a),40-.042*x*x))
+   }
+   path(glasses,ink,1.09,lens,36)
+   path(glasses,ink,1.02,[V(16*side,1,29),V(24*side,3,24),V(31*side,5,12),V(31*side,7,0)])
+  }
+  path(glasses,ink,1.1,[V(-2,1,40),V(0,2,40),V(2,1,40)])
+  glasses.traverse(m=>{if(m.isMesh)m.userData.line=3})
+  return glasses
+ }
+ // All headwear lives on its own joint. A cap can come off without
+ // taking the ears, face or spectacles along with it.
+ function wardrobe(ch,head,c){
+  const hat=group(head)
+  hat.name='Hat'
+  function mark(o,line=3){o.userData.line=line;return o}
+  const oval=(color,x,y,z,w,h,d,line)=>mark(egg(hat,color,x,y,z,w,h,d,28),line)
+  function stroke(points,r=1,color=ink,line){
+   return mark(path(hat,color,r,points.map(p=>V(...p)),20),line)
+  }
+  // Profiles run from the lower edge to the crown, closing at the axis.
+  function lathe(color,rows,d=1,line){
+   const pts=rows.map(([y,r])=>new T.Vector2(r,y))
+   const shell=mark(add(hat,new T.Mesh(new T.LatheGeometry(pts,48),mat(color))),line)
+   shell.scale.z=d
+   return shell
+  }
+  function band(color,lo=20,hi=27,r=23,line=4){
+   return lathe(color,[[lo,0],[lo,r-1],[lo+.6,r],[hi-.8,r],[hi,r-1],[hi,0]],1.05,line)
+  }
+  function cap(color){
+   lathe(color,[[20,0],[20,22.3],[27,22.6],[32,21.7],[37,19.4],[41,15.4],[44,9],[45,0]],1.04)
+  }
+  function brim(color,radius,depth=1){
+   const cap=lathe(color,[[14,0],[14,radius*.73],[15,radius*.93],[18,radius],[23,radius*.97],[25,radius*.87],[25,0]],depth,5)
+   cap.rotation.x=.065
+   return cap
+  }
+  function bill(color,backward=false){
+   const brim=oval(color,0,19,16,24.6,5.7,23.5,4)
+   if(backward)brim.position.z=-16
+   brim.rotation.x=backward?-.095:.095
+   if(ch===51||ch===57){
+    oval(ink,0,24,-24.6,7,5,1.3,4)
+    oval(color,0,24,-25,5,3.1,1.5,4)
+   }
+  }
+  function flower(x,y,z){
+   const bloom=group(hat,x,y,z)
+   bloom.name='Daisy clip'
+   for(let i=0;i<5;i++){
+    const angle=TAU*i/5+.36
+    const petal=mark(egg(bloom,c,6.6*sin(angle),6.6*cos(angle),0,5,6,2.9,20),4)
+    petal.rotation.z=-angle
+   }
+   mark(egg(bloom,trim,0,0,3,4.5,4.5,2.8),5)
+   return bloom
+  }
+  function pin(color,y,r,z,x=0){
+   return oval(color,x,y,z,r,r,2.35,5)
+  }
+  switch(ch){
+   case 37:case 55:{
+    const royal=ch===37,r=royal?21:19
+    const points=[],idx=[],n=60
+    for(let i=0;i<n;i++){
+     const angle=i*TAU/n,x=sin(angle),z=cos(angle)
+     const tip=34+(royal?14:16)*(1-abs((i+6)%12-6)/6)
+     const j=i*4,k=((i+1)%n)*4
+     for(const [rad,y] of [[r,21],[r+3,tip],[r+1,tip],[r-2,21]])points.push(rad*x,y,rad*z)
+     for(let m=0;m<4;m++){
+      const next=(m+1)%4
+      idx.push(j+m,k+m,k+next,j+m,k+next,j+next)
+     }
+    }
+    const geometry=new T.BufferGeometry()
+    geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));geometry.setIndex(idx)
+    mark(add(hat,new T.Mesh(geometry,mat(royal?gold:trim))))
+    if(royal)pin(c,33,4.5,22)
+    else hat.rotation.z=.09
+    break
+   }
+   case 38:case 59:
+    band(trim,21,35,19,3)
+    for(const s of [-1,1]){
+     oval(trim,s*15,41,0,12.5,11,16)
+     stroke([[s*6,31,20],[s*7,36,19],[s*8,40,18.4]],.88)
+    }
+    oval(trim,0,44,0,15,13.8,20)
+    stroke([[-18,31,6],[-13,31,14.8],[0,31,20],[13,31,14.8],[18,31,6]],1)
+    break
+   case 40:case 60:{
+    const explorer=ch===40
+    lathe(explorer?0xdba85b:c,[[21,0],[21,23],[29,21],[41,explorer?19:14],[44,13],[43,6],[42,0]],1.04)
+    if(explorer){
+     band(0x315f53,24,33,22.6)
+     stroke([[-13,38,14],[-14,36,14],[-14.6,34,14]],.75)
+     hat.rotation.z=.082
+    }else pin(gold,34,5.85,20.7)
+    brim(explorer?0xe9be72:trim,explorer?37:35,.92)
+    break
+   }
+   case 42:{
+    const band=[]
+    for(let i=0;i<=36;i++){
+     const a=i*PI/36
+     band.push([32*cos(a),4+40*sin(a),9+2*sin(a)])
+    }
+    stroke(band,2.19)
+    for(const side of [-1,1])oval(c,side*30,4,11,9.3,13.8,10.4,4)
+    break
+   }
+   case 43:
+    cap(trim);bill(0x235342)
+    stroke([[-6,39,16.8],[-10,34,20],[-11,27,20.4],[-11,23,20.4]],.74)
+    stroke([[0,37,20.4],[-1,32,23],[-1,28,23.6],[7,28,22.8]],1.09,0x235342)
+    stroke([[6,36,20.3],[6,32,22],[12,32,19.1]],1.09,0x235342)
+    hat.rotation.z=.07
+    break
+   case 45:
+    band(c,19,30,26,3)
+    pin(trim,26,11.25,30,4)
+    oval(ink,4,26,32.4,2.45,2.45,1,5)
+    break
+   case 46:
+    lathe(trim,[[20,0],[20,16],[40,22],[42,17],[43,0]],1.05)
+    stroke([[-7,32,19],[0,32,20.6],[7,32,19]],2.45,c)
+    stroke([[0,25,18.5],[0,32,20.6],[0,39,22.6]],2.45,c)
+    break
+   case 47:
+    lathe(c,[[20,0],[20,21],[35,28],[46,0]],.91)
+    bill(trim);pin(gold,33,6,24)
+    break
+   case 48:case 49:
+    cap(c);band(c,20,26,23)
+    brim(c,30,.92)
+    for(const s of [-1,1])stroke([[s*7,26,22.3],[s*7,34,20.3],[s*6,41,15],[s*5,44,8],[s*5,44.8,0]],.91)
+    if(ch===48)pin(gold,33,7.9,23)
+    break
+   case 51:case 54:
+    cap(c);band(c);bill(trim,ch===54)
+    if(ch===54)hat.rotation.z=-.085
+    break
+   case 52:flower(-21,25,23);break
+   case 53:
+    oval(ink,-4,29,3,22.3,10.5,22).rotation.z=-.13
+    stroke([[-6,37,3],[-5,40,4],[-2,44,5]],1.33)
+    break
+   case 56:cap(c);brim(gold,35,.89);flower(-20,25,28);break
+   case 57:band(c,20,30,24,3);bill(trim);break
+   case 58:
+    band(c,22,49,18,3);band(c,19,29,23)
+    oval(gold,0,54,16,6.2,10,5,5)
+    break
+   case 61:{
+    // Draw the grazing edge of a clear spherical shell. Discard its
+    // interior pixels, leaving the ears and face visible through it.
+    const glass=add(hat,new T.Mesh(new T.SphereGeometry(60,56,36),mat(ink)),0,30,0)
+    glass.userData.visor=true
+    // Both glints are physically attached to the clear dome. Reuse
+    // the unoutlined fine pigment so they remain pale at a distance.
+    for(const [lo,hi] of [[.41,1.03],[1.08,1.17]]){
+     const shine=[]
+     for(let i=0;i<=14;i++){
+      const a=mix(lo,hi,i/14)
+      shine.push([-54*cos(a),30+54*sin(a),26])
+     }
+     stroke(shine,1.22,0x80bad5,50)
+    }
+    lathe(trim,[[-37,0],[-37,27],[-35,29],[-26,26],[-25,0]],1,4)
+    stroke([[-19,-31,21],[-11,-32,26],[1,-32,28]],.8,ink,4)
+    oval(c,16,-31,23.7,2.7,2.7,1.7,4)
+    break
+   }
+   default:head.remove(hat);return null
+  }
+  return hat
+ }
+ function clearDome(mesh){
+  mesh.material=new T.ShaderMaterial({
+   vertexShader:`varying vec3 n,v;
+    void main(){n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);
+     v=isOrthographic?vec3(0.,0.,1.):-p.xyz;gl_Position=projectionMatrix*p;}`,
+   fragmentShader:`varying vec3 n,v;
+    void main(){if(dot(normalize(n),normalize(v))>.32)discard;
+     gl_FragColor=vec4(.17,.13,.10,161./255.);}`
+  })
+ }
+ // Ghost Mouse keeps the tail and little black feet. A single sheet
+ // replaces the face, clothing and arms, with a continuous jagged hem.
+ function ghostSheet(head){
+  const pts=[],idx=[],n=96
+  for(let j=0;j<n;j++){
+   const a=TAU*j/n,x=sin(a),z=cos(a)
+   const drop=-85+5.4*(1-abs(j%8-4)/2)
+   const rows=[[0,drop+5],[31,drop+1],[34,drop],[32,-65],[31,-36]]
+   for(let y=-21;y<=3;y+=3)rows.push([31.3,y])
+   for(let k=1;k<=18;k++)rows.push([31.3*cos(k*PI/36),3+30*sin(k*PI/36)])
+   rows.forEach(([r,y],k)=>{
+    const bridge=z>0?6.7*Math.exp(-((x*r)**2/24+(y+3)**2/312)):0
+    pts.push(r*x,y,4+z*r*.93+bridge)
+    if(k){
+     const u=j*rows.length+k,v=((j+1)%n)*rows.length+k
+     idx.push(u-1,v-1,u,v-1,v,u)
+    }
+   })
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(idx)
+  const sheet=add(head,new T.Mesh(g,mat(trim)))
+  sheet.name='Sheet'
+  for(const s of [-1,1]){
+   const line=path(head,ink,.82,[V(s*20,-69,0),V(s*20.8,-73,0),V(s*22,-77,0)],8)
+   line.position.z=28
+   line.userData.line=2
+   seatInk(line,sheet)
+  }
+  return sheet
+ }
  function make(ch){
   const root=group(world),body=group(root),head3=group(body,0,74,0)
   root.scale.setScalar(scale)
-  const orange=ch===36,flower=ch===34
+  const orange=ch===36,flower=ch===34,ghost=ch===62
   const ball=ch===41||ch==='ballmouse'
-  const fabric=ball?0xf36428:orange?0xdd8b40:flower?scarlet:0x598697
-  tunic(body,fabric)
+  const fabric=ball?0xf36428:fabrics[ch-33]
+  if(!ghost)tunic(body,fabric)
+  printShirt(ch,body)
   if(ball){
    jersey(body)
    const back=group(body)
@@ -96,15 +413,16 @@ const syncRope3=(()=>{
   const curl=[V(),V(-5,-9,-18),V(-15,-17,-32),V(-32,-15,-49),V(-41,-8,-57),V(-46,-10,-61),V(-45,-16,-63)]
   path(tail,ink,1.93,curl,35)
   egg(tail,ink,-45,-16,-63,1.94)
+  if(ghost)tail.traverse(o=>{if(o.isMesh)o.userData.line=3})
   const z=orange?10:4
-  const cheeks=add(head3,new T.Mesh(new T.SphereGeometry(1,64,36),mat(paper)),0,orange?-3:0,z)
-  cheeks.scale.set(31.8,29,29)
+  const cheeks=ghost?ghostSheet(head3):add(head3,new T.Mesh(new T.SphereGeometry(1,64,36),mat(paper)),0,orange?-3:0,z)
+  if(!ghost)cheeks.scale.set(31.8,29,29)
   // A narrow raised bridge lets the ink wrap down the sides of the
   // muzzle. The head and its eyes are fixed through the whole orbit.
   const skin=cheeks.geometry.attributes.position
   for(let j=0;j<skin.count;j++){
    const x=skin.getX(j)*31.8,y=skin.getY(j)*29
-   if(skin.getZ(j)>0)skin.setZ(j,skin.getZ(j)+.231*Math.exp(-(x*x/24+(y+3)**2/312)))
+   if(!ghost&&skin.getZ(j)>0)skin.setZ(j,skin.getZ(j)+.231*Math.exp(-(x*x/24+(y+3)**2/312)))
   }
   cheeks.userData.line=2
   if(orange){
@@ -136,13 +454,15 @@ const syncRope3=(()=>{
   }
   if(ch===33)stitch(-10,26,10,26)
   for(const side of [-1,1]){
-   const ear=group(head3,side*30,21,-5)
-   ear.name=side<0?'Left ear':'Right ear'
-   const lobe=add(ear,new T.Mesh(new T.SphereGeometry(1,32,22),mat(paper)))
-   lobe.scale.set(19.7,20.3,12.9)
-   lobe.rotation.y=side*.37
-   lobe.userData.line=orange?3:side<0?2:1
-   ears.push(ear)
+   if(!ghost){
+    const ear=group(head3,side*30,21,-5)
+    ear.name=side<0?'Left ear':'Right ear'
+    const lobe=add(ear,new T.Mesh(new T.SphereGeometry(1,32,22),mat(paper)))
+    lobe.scale.set(19.7,20.3,12.9)
+    lobe.rotation.y=side*.37
+    lobe.userData.line=orange?3:side<0?2:1
+    ears.push(ear)
+   }
    const eye=egg(head3,ink,side*7.9,orange?-3:-1,z+29.5,2.48,4.7,1.4,20)
    eye.userData.line=2
    seatInk(eye,cheeks)
@@ -158,10 +478,11 @@ const syncRope3=(()=>{
     egg(body,ink,x,26,front(x,26),3.13,3.13,2.3)
     egg(body,trim,x,26,front(x,26)+2.1,1.42,1.42,.74)
    }
-   egg(body,ink,side*16.5,37,11,1.97)
    const foot=group(root)
    egg(foot,ink,0,5,3,10,5,11,22)
    feet.push({side,foot,leg:rod(root,ink,1.95,V(),V(0,1))})
+   if(ghost)continue
+   egg(body,ink,side*16.5,37,11,1.97)
    const hand=group(root)
    const palm=add(hand,new T.Mesh(mitt(false),mat(ink)))
    palm.scale.set(-side*.66,.66,.66)
@@ -201,10 +522,11 @@ const syncRope3=(()=>{
    egg(body,trim,0,26,front(0,26)+1.05,2.04,2.04,.48)
   }
   egg(head3,ink,0,orange?-12:-9.6,z+33.6,4.08,3.72,4.1,20).userData.line=2
-  const mouth=egg(head3,ink,0,orange?-19:-16,z+27.4,3,2,1.42)
+  const mouth=ghost?group(head3):egg(head3,ink,0,orange?-19:-16,z+27.4,3,2,1.42)
   mouth.userData.line=2
-  root.traverse(o=>{if(o.isMesh)paintMesh(o,134+(o.userData.line||0))})
-  return {root,body,head3,eyes,feet,hands,tail,mouth,ears,headFlower,ch,hat:null,glasses:null}
+  const glasses=eyewear(ch,head3),hat=wardrobe(ch,head3,fabric)
+  root.traverse(o=>{if(o.userData.visor)clearDome(o);else if(o.isMesh)paintMesh(o,134+(o.userData.line||0))})
+  return {root,body,head3,eyes,feet,hands,tail,mouth,ears,headFlower,ch,hat,glasses}
  }
  function place(h,i,t){
   const src=h?.m

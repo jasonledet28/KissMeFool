@@ -1,5 +1,4 @@
-// A disposable fitting room. Only the saved front rig drives these studies.
-// Restrict the turn to the part of the shell supported by that drawing.
+// A disposable fitting room for the saved views and game models.
 function showFittings(list,read,initial=0){
  const d=document.createElement('dialog')
  d.setAttribute('aria-label','Cast fittings')
@@ -19,8 +18,8 @@ function showFittings(list,read,initial=0){
  .fittings input{accent-color:#166056;width:132px}
  </style>
  <div class="tools"><button aria-label="Previous character">←</button><select aria-label="Character"></select><button aria-label="Next character">→</button><span class="space"></span><select aria-label="Action"></select><button class="action">Pause</button><button>Close</button></div>
- <div class="twins"><div>Saved 2D · Front<canvas width="960" height="960"></canvas></div><div>3D · First fitting<canvas width="960" height="960"></canvas></div></div>
- <div class="tools"><label>Time <input aria-label="Time" type="range" min="0" max="6" value="0" step=".025"></label><span class="space"></span><label>Turn <input aria-label="Turn" type="range" min="-32" max="32" value="12"></label><button>Front</button><button>Full screen</button></div>
+ <div class="twins"><div>Saved 2D<canvas width="960" height="960"></canvas></div><div>3D · Game model<canvas width="960" height="960"></canvas></div></div>
+ <div class="tools"><label>Time <input aria-label="Time" type="range" min="0" max="6" value="0" step=".025"></label><span class="space"></span><label>Turn <input aria-label="Turn" type="range" min="-180" max="180" value="0"></label><button>Front</button><button>Full screen</button></div>
  <div class="note" role="status"></div>`
  d.className='fittings';document.body.append(d);d.showModal()
  const all=k=>d.querySelectorAll(k)
@@ -30,7 +29,7 @@ function showFittings(list,read,initial=0){
  let job,engine,serial=0,last=0,t=0,zoom=1,running=true,ready=false
  const stop=()=>{cancelAnimationFrame(job);serial++;engine?.dispose();d.remove()}
  d.onclose=stop;close.onclick=()=>d.close()
- try{engine=volumeStudy(THREE,stage)}catch(e){note.textContent='3D preview unavailable. '+e.message;return}
+ try{engine=modelReview(THREE,stage)}catch(e){note.textContent='3D preview unavailable. '+e.message;return}
  list.forEach(([id,name],i)=>pick.add(new Option((i+1)+' / '+list.length+'   ·   '+name,i)))
  function render(){
   if(!ready)return
@@ -57,12 +56,12 @@ function showFittings(list,read,initial=0){
   const [id,name,key]=list[i]
   const action=act.value||(id==='r62'?'Float':'Idle')
   act.replaceChildren()
-  for(const a of ['Rest','Idle','Walk','Run','Wave','Talk','Hop',...(id==='r62'?['Float']:[])])act.add(new Option(a==='Rest'?'Stand':a,a))
-  act.value=id==='r62'?'Float':action==='Float'?'Idle':action
+  for(const a of ['Rest','Idle','Walk','Run','Wave','Talk','Hop',...(id==='r62'||/^b\d+$/.test(id)||id==='capbird'?['Float']:[]),...(id==='ballmouse'?['Dribble']:[])])act.add(new Option(a==='Rest'?'Stand':a,a))
+  act.value=id==='r62'?'Float':[...act.options].some(o=>o.value===action)?action:'Idle'
   note.textContent='Fitting '+name+'…'
   for(const c of pens)c.clearRect(0,0,960,960)
   try{
-   const install=await engine.load(key,await read(id,key))
+   const install=await engine.load(key,await read(id,key),id)
    if(token!==serial)return
    install()
    const ref=engine.draw('Rest',0,0).getContext('2d').getImageData(0,0,960,960).data
@@ -71,8 +70,8 @@ function showFittings(list,read,initial=0){
     width=Math.max(width,Math.abs((p>>2)%960-480))
     height=Math.max(height,794-Math.floor((p>>2)/960))
    }
-   zoom=Math.min(750/height,344/width,3)
-   note.textContent='Same scale and baseline  ·  Rounded parts from the saved front pose  ·  Limited turn study  ·  Gameplay unchanged'
+   zoom=Math.min(690/(height+65),350/(width+36),2.35)
+   note.textContent='Same scale and baseline  ·  Turn through 360°  ·  Saved views on the left'
    ready=true;t=last=0;render()
   }catch(e){if(token===serial)note.textContent='Could not fit '+name+'. '+e.message}
  }

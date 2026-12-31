@@ -180,6 +180,8 @@ editor=editor.replace('/*CHARACTER_DEVELOPMENT*/',development)
 shutil.copyfile('Mac/character-development.css',out/'character-development.css')
 # Use the same saved-pose solver in the fitting room and Playtest.
 fitting=live.split('// A passing bird')[0].replace('window.labRig','rigEngine')
+from Demos.pack_opening import preview_cast
+fitting+='\n'+preview_cast(demo)+'\n'+Path('Mac/volume-models.js').read_text()
 for module in ['volume-study','volume-viewer']:
     fitting+='\n'+Path('Mac/'+module+'.js').read_text()
 editor=editor.replace('/*FITTING_TOOLS*/',fitting).replace('/*FIT_LIST*/[]',Path('Mac/volume-order.json').read_text().strip())

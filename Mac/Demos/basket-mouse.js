@@ -2,7 +2,7 @@
 // Only his dribble borrows the court model. Never move a live physics ball
 // or add the actor shader's pigment attribute to the game's shared mesh.
 const syncBasket3=(()=>{
- const hidden=new Map(),pool=[],a=V(),joint=V(),wrist=V(),b=V()
+ const hidden=new Map(),pool=new Map(),a=V(),joint=V(),wrist=V(),b=V()
  const radius=17
  function basketball(h){
   const src=window.labBasketball
@@ -34,13 +34,30 @@ const syncBasket3=(()=>{
    h.ball.rotation.set(.31,PI*t/.6,.23)
   }
   const hop=u.act==='Hop'?max(0,1-((t%1-.475)/.285)**2):0
+  const float=h.ch===62&&u.act==='Float'
+  const bob=float?16-10*cos(TAU*(u.phase??t/2)):0
   const breath=still?0:sin(t*TAU/3)*(1-weight)
   const hello=wave*sin(t*TAU*2),chat=talk?.5+.5*sin(t*11):0
   const follow=rise+.42*breath+hop-dip
-  body.position.set(1.85*sway+3*dip+1.3*wave,31+.85*breath+1.8*rise+47.15*hop-4*dip,0)
+  body.position.set(1.85*sway+3*dip+1.3*wave,31+bob+.85*breath+1.8*rise+47.15*hop-4*dip,0)
   body.rotation.set(lean+.08*dip-.045*hop,-.12*drive,roll-.065*dip-.04*wave)
   head3.rotation.set(.044*follow+.21*dip+.075*chat,-.057*drive+.19*dip-.09*wave,.04*breath+.075*wave-.038*hello)
   tail.rotation.set(.073*follow,.145*drive-.066*breath+.085*hop,0)
+  // The same shoulder and foot pivots carry the whole crew. Vary
+  // attention, head carriage and the timing of a reply by role.
+  if(!still&&typeof h.ch==='number'){
+   const look=t*(h.ch===42?5.4:2.2)+h.ch*1.73
+   const beat=(.5+.5*sin(look))**4*(1-weight),accent=beat*(talk?1.4:1)
+   switch(h.ch){
+    case 35:case 43:case 52: head3.rotation.x+=.17*accent;break
+    case 37:case 47:case 60: head3.rotation.x-=.105*accent;break
+    case 39:case 42:case 54: head3.rotation.z+=.137*sin(look);break
+    case 40:case 48:case 61: head3.rotation.y+=.24*accent;break
+    case 41:case 49:case 57: head3.rotation.x+=.085*rise;break
+    case 62:tail.rotation.y+=.2*sin(look);head3.rotation.z+=.038*sin(look);break
+    default:head3.rotation.z+=.086*accent*(h.ch%2?1:-1)
+   }
+  }
   for(const [n,ear] of ears.entries())ear.rotation.z=(n?1:-1)*(.05*follow+.024*hello)
   if(headFlower)headFlower.rotation.z=.126*follow+.05*hello
   mouth.visible=talk&&h.ch!==62
@@ -50,7 +67,7 @@ const syncBasket3=(()=>{
    const step=castStep(gait,side,9+7*runBlend)
    const pitch=foot.rotation.x=.75*step.pitch+hop*(.18-side*.21)
    const c=cos(pitch),s=sin(pitch)
-   foot.position.set(side*13,step.lift+hop*(50.15+side*3)+hypot(5*c,11*s)-5*c+3*s,
+   foot.position.set(side*13,bob+step.lift+hop*(50.15+side*3)+hypot(5*c,11*s)-5*c+3*s,
     step.z+side*(8*hop+4*(1-weight)))
    a.set(side*13,6,0).applyQuaternion(body.quaternion).add(body.position)
    b.set(0,5,0).applyQuaternion(foot.quaternion).add(foot.position)
@@ -87,19 +104,33 @@ const syncBasket3=(()=>{
  function syncBasket3(t,active){
   for(const [src,mask] of hidden)src.layers.mask=mask
   hidden.clear()
-  for(const h of pool)h.root.visible=false
+  for(const slots of pool.values()){
+   for(let i=0;i<slots.used;i++)slots[i].root.visible=false
+   slots.used=0
+  }
   if(!active||INTERIOR.on)return false
-  for(const src of placed3){
+  function show(src,ch,size){
+   if(!src?.parent||!src.visible||!src.layers.mask||src.material?.visible===false||hidden.has(src))return
    const u=src.userData
-   if(u.neighborRole!=='ballmouse'||!src.parent||!src.visible||src.material?.visible===false||hidden.has(src))continue
-   const h=pool[hidden.size]??=syncRope3.makeMouse('ballmouse')
+   if(!pool.has(ch))pool.set(ch,Object.assign([],{used:0}))
+   const slots=pool.get(ch)
+   const h=slots[slots.used++]??=syncRope3.makeMouse(ch)
    hidden.set(src,src.layers.mask);src.layers.mask=0
-   const size=u.actorHeight?u.actorHeight*1.35/480:.79/224
    h.root.visible=true
    src.getWorldPosition(h.root.position)
    h.root.scale.setScalar(size)
    h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
    pose(h,u,t,size)
+  }
+  for(const src of placed3){
+   const u=src.userData,role=u.neighborRole
+   if(role==='ballmouse'||/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(role))
+    show(src,role==='ballmouse'?role:Number(role.slice(1)),u.actorHeight*1.35/480)
+  }
+  if(typeof CEMETERY_MICE!=='undefined')for(const {m,ch} of CEMETERY_MICE){
+   if(ch<33||ch>62||m.parent!==scene||!m.visible||cam.position.distanceToSquared(m.position)>32*32)continue
+   if(typeof ROPE!=='undefined'&&ROPE.demo?.mouse?.m===m)continue
+   show(m,ch,.79/224)
   }
   return hidden.size>0
  }

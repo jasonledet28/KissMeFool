@@ -1,0 +1,75 @@
+// A private 3D stage. Load actual saved drawings for the left frame and
+// never modify the library, the current selection or the live game scene.
+function modelReview(T,canvas){
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
+ const size=1920,rt={width:size,height:size},unit=.79/224
+ renderer.setSize(size,size,false)
+ const cam=new T.OrthographicCamera(-240*unit,240*unit,397*unit,-83*unit,.1,30)
+ cam.position.z=12
+ const ball=new T.Group(),art=streetModel3(T,'ball')
+ const bounds=new T.Box3().setFromObject(art)
+ ball.userData.radius=bounds.getSize(new T.Vector3()).x/2
+ bounds.getCenter(art.position).negate();ball.add(art)
+ const engine=fittingModels(T,renderer,cam,rt,ball)
+ const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d')
+ sheet.width=sheet.height=960
+ let active,rig,images,player,prior,u
+ function release(group){
+  if(!group)return
+  group.parent?.remove(group)
+  group.traverse(o=>{
+   o.geometry?.dispose()
+   const mat=o.material
+   if(!mat)return
+   for(const a of Object.values(mat.uniforms||{}))if(a.value?.isTexture)a.value.dispose()
+   mat.dispose()
+  })
+ }
+ async function load(key,b,id){
+  const pool=new Map()
+  for(const item of [...Object.values(b.stock),...Object.values(b.custom)]){
+   for(const url of [item.url,item.talk?.url])if(url&&!pool.has(url)){
+    const im=new Image();im.src=url;pool.set(url,im)
+   }
+  }
+  await Promise.all([...pool.values()].map(im=>im.decode()))
+  return ()=>{
+   release(active?.root)
+   rig=liveActor(key,b);images=pool;prior=null
+   const mouse=/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(id)||id==='ballmouse'
+   const bird=/^b\d+$/.test(id)||id==='capbird'
+   active=mouse?engine.syncRope3.makeMouse(id==='ballmouse'?id:Number(id.slice(1))):
+    bird?engine.syncFlock3.make(id):engine.makeTown3(key,b,pool)
+   active.root.visible=true;active.root.scale.setScalar(unit)
+   player={id,b,mouse,bird}
+  }
+ }
+ function draw(action,t,yaw=0){
+  const {id,b,mouse,bird}=player
+  const act=action==='Dribble'?'Idle':action
+  const dir=(8+Math.round(yaw*4/Math.PI))%8
+  const view=rig.available.includes(dir)?dir:rig.available[0]
+  if(!prior||t<prior.t||action!==prior.action||view!==prior.dir){
+   rig.reset();u={neighborRole:id,actorHeight:unit*480/1.35}
+  }
+  const frame=rig.sample(view,act,t)
+  if(frame)rig.draw(ctx,images,frame)
+  prior={dir:view,t,action}
+  const motion=b.byView?.[act]?.[view]??b.settings?.[act]??{}
+  const phase=(t*(motion.speed??100)/100/(b.durations?.[act]||rigEngine.clips[act]||1))%1
+  Object.assign(u,{act,phase,castMotion:motion,hx:Math.sin(yaw),hz:Math.cos(yaw),dribble:action==='Dribble'})
+  active.root.rotation.y=yaw
+  active.root.position.y=bird?-2*unit:0
+  if(mouse)engine.syncBasket3.pose(active,u,t,unit)
+  else if(bird)engine.syncFlock3.pose(active,u,t,unit)
+  else active.pose(u,t)
+  renderer.setRenderTarget(null);renderer.setClearColor(0,0);renderer.clear()
+  engine.drawActorLayer()
+  return sheet
+ }
+ function dispose(){
+  release(engine.world);release(ball);engine.target.dispose()
+  engine.paint.dispose();renderer.dispose();renderer.forceContextLoss()
+ }
+ return {load,draw,dispose}
+}

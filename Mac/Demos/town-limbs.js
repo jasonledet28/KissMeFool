@@ -1,0 +1,181 @@
+// Saved Stand origins are in drawing units. Only the outer actor converts
+// them to sidewalk coordinates. A shoe always rolls about the actual sole.
+function makeTownLegs(root,body,parts,key){
+ const id=castRoles[key]||key,legs=[],shorts=parts.get('shorts')
+ const inkPants={gus:0x494541,r10:0x7998a1,r15:0x7998a1}
+ const colors={...inkPants,curly:0x314852,r2:0x455968,r4:0x72ada4,r11:0x72ada4,r16:0x7998a1,r28:0x7496a1,r32:0x7496a1}
+ const alien=id==='r18',court=['hoops','pip','nico','ace'].includes(id)
+ const suit=['pizza','surveyor','buyer'].includes(id)
+ const color=inkPants[id]||paper
+ // The shirt covers the waistband. Sweep the same hem around the back,
+ // including a rise between the leg openings and saved torn edges.
+ if(shorts){
+  const {l,origin}=shorts,seat=group(body)
+  seat.position.copy(origin).sub(body.position)
+  const w=l.w*l.scale,h=l.h*l.scale,r=w*.5
+  const shirt=parts.get('body').l
+  const hem=body.position.y-origin.y-(1-shirt.py)*shirt.h*shirt.scale
+  const top=hem+5,low=id==='r32'?-19:id==='r24'?-22:h*(l.py-1)
+  const waist=mix(low,top,.65)
+  const torn=id==='r24'||id==='r16'
+  const d=min(r*.66,32),pts=[],idx=[],n=80
+  for(let j=0;j<n;j++){
+   const angle=TAU*j/n,x=sin(angle),z=cos(angle)
+   const rip=torn?3.4*cos(20*angle):0
+   const edge=low+min(9,h*.23)*max(0,1-abs(x)*7)+2*x*x+rip
+   const rows=[[0,edge+3],[.94,edge],[1,edge+1.6],[.94,waist],[.73,top],[0,top]]
+   rows.forEach(([s,y],k)=>{
+    pts.push(x*r*s,y,z*d*s)
+    if(k){
+     const a=j*rows.length+k,b=((j+1)%n)*rows.length+k
+     idx.push(a-1,b-1,a,b-1,b,a)
+    }
+   })
+  }
+  const cloth=new T.BufferGeometry()
+  cloth.setAttribute('position',new T.Float32BufferAttribute(pts,3));cloth.setIndex(idx)
+  const panel=add(seat,new T.Mesh(cloth,mat(colors[id]||ink)))
+  panel.name='Shorts'
+  function seam(side,line,radius,col){
+   path(seat,col,radius,line.map(([u,y])=>{
+    const size=mix(1,.94,clamp((y-low)/(waist-low)))
+    return V(side*r*u,y,d*Math.sqrt(max(0,size*size-u*u))+.25)
+   }),16)
+  }
+  for(const s of [-1,1]){
+   if(court)seam(s,[[.79,1],[.81,low*.36],[.84,low+6]],1.55,paper)
+   if(suit||id==='skater')seam(s,[[.39,low+7],[.5,low+7],[.65,low+7],[.8,low+7],[.88,low+7]],1.22,paper)
+   if(torn){
+    seam(s,[[.54,-3],[.68,-6],[.81,-6]],.97,ink)
+    path(seat,ink,.88,[V(.83*s*r,low+3,11),V(.87*s*r,low-2,12),V(.86*s*r,low-6,14)])
+   }
+   if(id==='r32')seam(s,[[.51,3],[.59,-6],[.72,-12],[.88,-14]],1.08,ink)
+  }
+  seat.traverse(o=>{if(o.isMesh)paintMesh(o,179)})
+ }
+ // Low black slip-ons on Sal, the inspector and the buyer. The piping
+ // follows the toe in depth and leaves the heel plain.
+ function slipOn(side){
+  const shoe=group(root)
+  const rows=[[0,15,0,31],[1,16,0,32],[4,16,0,32],[8,16,0,31],[12,15,-1,29],[15,14,-4,24],[19,13,-9,18],[24,13,-14,14],[26,12,-14,13]]
+  const points=[],indices=[],n=40
+  function rim(row,a,extra=0){
+   const [y,w,m,d]=row
+   return V((w+extra)*sin(a),y,(d+extra)*cos(a)+m)
+  }
+  rows.forEach((row,j)=>{
+   for(let i=0;i<n;i++){
+    points.push(...rim(row,TAU*i/n).toArray())
+    const a=j*n+i,b=j*n+(i+1)%n
+    if(j)indices.push(a-n,b-n,a,b-n,b,a)
+   }
+  })
+  for(let i=1;i<n-1;i++){
+   const k=n*(rows.length-1)
+   indices.push(0,i,i+1,k,k+i,k+i+1)
+  }
+  const geom=new T.BufferGeometry()
+  geom.setAttribute('position',new T.Float32BufferAttribute(points,3));geom.setIndex(indices)
+  add(shoe,new T.Mesh(geom,mat(ink)))
+  path(shoe,paper,.84,Array.from({length:25},(_,i)=>rim([5.6,16,0,31.6],(i-12)*.143,.15)),24)
+  for(const s of [-1,1]){
+   path(shoe,paper,.95,[rim(rows[5],s*1.03,.3),rim(rows[6],s*.96,.3),rim(rows[7],s*.87,.3)])
+  }
+  shoe.traverse(o=>{if(o.isMesh)paintMesh(o,side<0?187:188)})
+  return shoe
+ }
+ for(const side of [-1,1]){
+  const suffix=side<0?'left':'right'
+  const leg=parts.get('leg_'+suffix),foot=parts.get('shoe_'+suffix)
+  if(!leg||!foot)continue
+  const shoe=suit?slipOn(side):add(root,makeCastSneaker(side,true,true))
+  shoe.name=key+' '+suffix+' shoe'
+  const h=foot.l.h*foot.l.scale,w=foot.l.w*foot.l.scale
+  const sx=w/(suit?62:53),sy=h/(suit?26:41)
+  shoe.scale.set(sx,sy,sx)
+  if(!suit){
+   shoe.userData.turnBow(-side*.22)
+   const bow=shoe.children.find(o=>o.isGroup&&o.position.y>30)
+   bow.rotation.y=-side*.57;bow.position.x=-side*7.2
+   if(id==='r10'||id==='r15'){
+    bow.position.set(-side*6,26,21)
+    bow.rotation.y=-side*.37
+   }
+   if(id==='king'){
+    // Rat King's gold patch and boot have no tied bow.
+    bow.visible=false
+    const badge=shoe.children.find(o=>o.isGroup&&o.visible&&o!==bow)
+    if(badge){
+     const patch=egg(badge,gold,-side*14.4,23.4,6.6,1.6,6.25,5.42,22)
+     paintMesh(patch,side<0?187:188)
+    }
+   }
+  }
+  const r=inkPants[id]?id==='gus'?10:15.5:court?6.7:clamp(leg.l.w*.49,5.7,8.4)
+  const thigh=rod(root,color,r,V(),V(0,1),r,16),shin=rod(root,color,r,V(),V(0,1),r,16)
+  const joint=egg(root,color,0,0,0,r)
+  const tag=side<0?165:166
+  for(const mesh of [thigh,shin,joint])paintMesh(mesh,tag)
+  if(id==='r15'&&side<0){
+   const rim=egg(shin,ink,0,.18,r-.52,8.5,.128,2,20)
+   const tear=egg(shin,paper,0,.18,r-.3,6.8,.086,2.1,20)
+   paintMesh(rim,tag);paintMesh(tear,tag)
+  }
+  if(id==='r32'){
+   const cuff=rod(thigh,colors[id],18,V(0,-.81,0),V(0,.43,0),17.8,22)
+   const rim=add(thigh,new T.Mesh(new T.CylinderGeometry(18.4,18.4,.052,22),mat(ink)),0,-.6,0)
+   paintMesh(cuff,side<0?173:174);paintMesh(rim,side<0?173:174)
+  }
+  const hip=leg.origin.clone().sub(body.position)
+  // Contact points only need to be gathered once, in scaled shoe space.
+  const surface=shoe.children[0].geometry.attributes.position,sole=[]
+  for(let j=0;j<surface.count;j++)if(surface.getY(j)<10){
+   sole.push(surface.getX(j)*sx,surface.getY(j)*sy,surface.getZ(j)*sx)
+  }
+  const ankleY=(suit?20:inkPants[id]?37:33)*sy,ankleZ=(suit?-14:-1)*sx
+  const turnout=id==='r21'?.42:suit?1.19:id==='king'?1.20:.94
+  const x=foot.origin.x-ankleZ*sin(turnout)*side*(suit?.44:1)
+  const length=max(18,leg.origin.y-ankleY)
+  legs.push({side,hip,shoe,shin,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
+ }
+ const pivot=V(),hip=V(),forward=V(),axis=V()
+ return function pose(g,t,hop=0){
+  for(const l of legs){
+   const {side,shoe,thigh,shin,joint,sole,ankleY,ankleZ,turnout,length}=l
+   const step=castStep(g,side,min(g.run?23:13,length*(g.run?.31:.18)))
+   const turn=side*mix(turnout,.07,g.weight)
+   const jump=hop/48,pitch=step.pitch*(court?.68:.85)+jump*(side<0?.24:-.16)
+   const c=cos(turn),s=sin(turn),cy=cos(pitch),sy=sin(pitch)
+   // Find the true supporting point as heel strike turns into toe-off.
+   let low=Infinity,contact=0
+   for(let j=0;j<sole.length;j+=3){
+    const depth=sole[j+2]*c-sole[j]*s
+    const y=sole[j+1]*cy-depth*sy
+    if(y<low){low=y;contact=depth*(1-cy)-sole[j+1]*sy}
+   }
+   const stance=mix(l.x,side*max(abs(l.hip.x),shoe.scale.x*21),g.weight)
+   shoe.position.set(stance+side*jump*3,hop+step.lift-low+jump*(side<0?12:7),
+    step.z+contact+side*(6*(1-g.weight)+jump*10))
+   shoe.rotation.set(pitch,turn,0)
+   if(alien){
+    shoe.position.set(l.x,body.position.y-82,side*4)
+    shoe.rotation.set(.14,side*.92,side*.48)
+   }
+   pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
+   hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)
+   // Bend in the plane through the hip and ankle. Preserve the saved
+   // outward knee silhouettes of Pip and Nico as the stance settles.
+   axis.subVectors(pivot,hip)
+   const d=max(.001,axis.length())
+   axis.divideScalar(d)
+   const spread=(id==='nico'?12:id==='pip'?7:0)*(1-g.weight)
+   forward.set(side*spread,0,1+g.weight*14+jump*9)
+   forward.addScaledVector(axis,-forward.dot(axis)).normalize()
+   const bend=.5*Math.sqrt(max(0,length*length-d*d))
+   const amount=max(spread,min(.39*length,bend+step.fold*5))
+   joint.position.lerpVectors(hip,pivot,.5).addScaledVector(forward,amount)
+   between(shin,pivot,joint.position)
+   between(thigh,joint.position,hip)
+  }
+ }
+}
