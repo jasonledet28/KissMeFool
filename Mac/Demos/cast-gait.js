@@ -75,19 +75,34 @@ const bendCastLeg=(()=>{
   mesh.scale.y=(dir.length()+1)/mesh.geometry.parameters.height
   mesh.quaternion.setFromUnitVectors(axis,dir.normalize())
  }
- return ({thigh,shin,shoe,joint},x,y,z,side,extra,fold,key,wave=0)=>{
+ return ({thigh,shin,shoe,joint},x,y,z,side,extra,fold,key,wave,goal,prior,blend)=>{
   hip.set(x,y,z)
   if(shoe.userData.soleProfile)ankle.set(0,40.7,-1.5)
   else ankle.set(0,22*shoe.scale.y,0)
   ankle.applyQuaternion(shoe.quaternion).add(shoe.position)
   knee.lerpVectors(hip,ankle,.5)
   knee.z+=extra;knee.x+=side*(fold*3+wave*4)
+  if(side>0)knee.x-=7*wave
   if(key){
    // The approved recovery sends the knee forward before the toe comes up.
    const [forward,down,w]=key
    knee.z=mix(knee.z,forward,w)
    knee.y=mix(knee.y,hip.y-down,w)
   }
+  if(prior)knee.lerpVectors(prior.goal,knee,blend)
+  goal.copy(knee)
+  // Solve upward from the planted boot. After accounting for lateral
+  // spread, the two links have fixed radii in the forward/up plane.
+  // The top of the thigh can travel inside the mountain as it crouches.
+  const shinReach=Math.sqrt(max(0,43**2-(knee.x-ankle.x)**2))
+  const thighReach=Math.sqrt(max(0,58**2-(knee.x-hip.x)**2))
+  const depth=hip.z-ankle.z
+  // Stop short of locking the knee or reversing its bend on recovery.
+  const straight=shinReach*depth/(shinReach+thighReach)
+  const forward=clamp(knee.z-ankle.z,straight+.8,.956*shinReach)
+  knee.z=ankle.z+forward
+  knee.y=ankle.y+Math.sqrt(max(0,shinReach**2-forward**2))
+  hip.y=knee.y+Math.sqrt(max(0,thighReach**2-(depth-forward)**2))
   joint.position.copy(knee)
   segment(thigh,hip,knee);segment(shin,knee,ankle)
  }
@@ -130,22 +145,29 @@ function mountainSculpt(){
  // Shape the hem on both axes. The underside rises between each
  // point so that the side view also shows the cut, even in mid-stride.
  const xyz=[],faces=[],n=2*(rim.length-1)
- function underside(y,z){
+ function underside(x,y,z){
   const side=97+21*(1-Math.sqrt(.012+cos(z*PI/34)**2))
-  return max(y,side)
+  // Raise the off-axis folds so they recede behind the primary
+  // points instead of filling every gap in a three-quarter view.
+  return min(120,max(y,side)+.65*min(abs(x),abs(z)))
+ }
+ function hemPoint(e,z){
+  const h=underside(e.x,e.y,z),taper=1-max(0,h-112)*.0057
+  xyz.push(e.x*taper,h,z*taper)
  }
  for(let r=0;r<=outline.length;r++)for(let j=0;j<n;j++){
   const e=rim[j<rim.length?j:n-j],u=clamp(e.x/76,-1,1)
   const [y,w,x]=r?outline[r-1]:[e.y,76,0]
   const z=(j<rim.length?1:-1)*w*.72*Math.sqrt(1-u*u)
-  xyz.push(x+w*u,r?y:underside(y,z),z)
+  if(r)xyz.push(x+w*u,y,z)
+  else hemPoint(e,z)
   const k=r*n+j,l=r*n+(j+1)%n
   if(r)faces.push(k-n,l-n,k,k,l-n,l)
  }
  const base=xyz.length/3,rows=40
  for(let j=0;j<rim.length;j++)for(let i=0;i<=rows;i++){
-  const z=xyz[3*j+2]*(2*i/rows-1)
-  xyz.push(rim[j].x,underside(rim[j].y,z),z)
+  const z=76*.72*Math.sqrt(max(0,1-(rim[j].x/76)**2))*(2*i/rows-1)
+  hemPoint(rim[j],z)
   const k=base+j*(rows+1)+i
   if(j&&i)faces.push(k-rows-2,k-1,k,k,k-rows-1,k-rows-2)
  }
@@ -373,7 +395,9 @@ const strideMountain=(()=>{
   const greet=gait.wave*ease((uWave-.03)/.13)*(1-ease((uWave-.72)/.21))
   const wag=sin(3*beat)*greet
   trunk.position.set(2*sway,112+mix(2.4*breath*bounce+6*(abs(speak)+abs(wag)),-drop*bounce,weight),0)
-  trunk.rotation.set(weight*angle*gait.tilt*PI/180,0,roll-(1-weight)*gait.tilt*(5*speak+(talk?2:1.3)*breath-8*greet+4*wag)*PI/180)
+  // A small nod carries the rhythm of speech into both side views.
+  const nod=talk?(3.5+3.5*speak)*(1-weight):0
+  trunk.rotation.set((weight*angle+nod)*gait.tilt*PI/180,0,roll-(1-weight)*gait.tilt*(5*speak+(talk?2:1.3)*breath-8*greet+4*wag)*PI/180)
   // A change of pace keeps its ground contacts. Ease the hip and
   // summit into the new lean so the orbit does not jump with the trunk.
   const blend=ease((t-orbit.change)/.14)
@@ -381,10 +405,13 @@ const strideMountain=(()=>{
    trunk.position.lerpVectors(orbit.from.p,trunk.position,blend)
    trunk.quaternion.slerp(orbit.from.q,1-blend)
   }else orbit.from=null
-  if(!orbit.last||orbit.from===orbit.last)orbit.last={p:V(),q:new T.Quaternion()}
+  if(!orbit.last||orbit.from===orbit.last)orbit.last={p:V(),q:new T.Quaternion(),
+   legs:legs.map(()=>({p:V(),q:new T.Quaternion(),goal:V()}))}
   orbit.last.p.copy(trunk.position)
   orbit.last.q.copy(trunk.quaternion)
-  fir.rotation.z=branch+.035*sway+gait.wave*(.3+.26*sin(t*8))
+  fir.rotation.z=branch+.035*sway+greet*(.09+.08*sin(beat*3-.5))
+  if(orbit.from)fir.rotation.z=mix(orbit.from.branch,fir.rotation.z,blend)
+  orbit.last.branch=fir.rotation.z
   const view=mt.root.rotation.y-Math.atan2(cam.position.x-mt.root.position.x,cam.position.z-mt.root.position.z)
   for(const leg of legs){
    const {shoe,side,home}=leg,step=castStep(gait,side,run?26:18)
@@ -401,21 +428,37 @@ const strideMountain=(()=>{
    shoe.position.z-=recovery*50
    // Hold the trailing shoe a little longer while its heel recovers.
    if(!run)shoe.position.z-=step.fold*max(0,1-ease((beat-9)/2))*25
-   const bend=8*greet+4*weight-2.4*rise+step.fold*(run?27:24)
+   const bend=(side>0?10:7)*greet+4*weight-2.4*rise+step.fold*(run?27:24)
    // Mountain waves with a sneaker. Turn around the ankle inside
    // the cuff and leave the other sole on its normal support point.
    const hipX=side*21.3+trunk.position.x
    const kick=side>0?greet:0
    const tilt=kick?(13*greet-12*wag)*PI/180:0
-   shoe.position.x=side*21.3+54*kick+30*sin(tilt)
+   shoe.position.x=side*21.3+42*kick+30*sin(tilt)
    if(kick){
+    // Lift on a diagonal so the raised toe clears the supporting shin.
+    shoe.position.z+=-43*kick+4*wag
     shoe.position.y+=29*kick+4*wag+30*(1-cos(tilt))
     shoe.rotation.z=tilt
    }
+   // Cache each actor's pre-solve targets so a gesture can be interrupted
+   // midway without snapping a foot or borrowing another actor's pose.
+   const index=side>0?1:0,last=orbit.last.legs[index],prior=orbit.from?.legs[index]
+   if(prior){
+    shoe.position.lerpVectors(prior.p,shoe.position,blend)
+    shoe.quaternion.slerp(prior.q,1-blend)
+    // The low point moves from heel to toe as the boot rotates.
+    shoe.updateMatrix()
+    const m=shoe.matrix.elements
+    for(const [y,z] of shoe.userData.soleProfile)
+     shoe.position.y=max(shoe.position.y,-m[5]*y-m[9]*z)
+   }
+   last.p.copy(shoe.position)
+   last.q.copy(shoe.quaternion)
    // Bury the thigh cap inside the rocking ridge without lifting the knee.
    const inset=run?12*weight:0
    const key=run?[sampleKnee(beat,0),sampleKnee(beat,1)+inset,weight]:null
-   bendCastLeg(leg,hipX,trunk.position.y+9+inset,offset*(1-weight),side,bend,step.fold,key,greet)
+   bendCastLeg(leg,hipX,trunk.position.y+9+inset,offset*(1-weight),side,bend,step.fold,key,greet,last.goal,prior,blend)
   }
   clouds.forEach((c,i)=>{
    const a=orbit.laps*TAU+.37+i*PI,z=sin(a)

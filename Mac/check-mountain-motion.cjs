@@ -25,10 +25,18 @@ function bounds(mesh){
  for(let i=0;i<pos.count;i++)box.expandByPoint(point.fromBufferAttribute(pos,i).applyMatrix4(local))
  return box
 }
+const links=mt.body.children.filter(o=>o.name==='Footing').map(foot=>
+ foot.children.filter(o=>o.geometry?.type==='CylinderGeometry'))
+assert.equal(links.length,2)
 function sample(t){
  syncCast(t,0,true,false)
  assert(mt.root.visible)
  mt.root.updateMatrixWorld(true)
+ for(const [shin,thigh] of links){
+  // The meshes overlap by one unit at a joint.
+  for(const [link,span] of [[shin,43],[thigh,58]])
+   assert(Math.abs(link.geometry.parameters.height*link.scale.y-1-span)<.001,'Leg length changed')
+ }
  inv.copy(mt.body.matrixWorld).invert()
  const [l,r]=boots.map(boot=>bounds(boot.children[0]))
  assert(!l.intersectsBox(r),'Shoe shells overlap')
@@ -38,12 +46,12 @@ function sample(t){
 }
 for(let i=0;i<8;i++){
  const angle=i*Math.PI/4
- for(const act of ['Rest','Walk','Run','Wave']){
+ for(const act of ['Rest','Idle','Walk','Run','Wave','Talk']){
   const u=sprite.userData={neighborRole:'mountain',actorHeight:1.35,hx:Math.sin(angle),hz:Math.cos(angle),act,phase:0}
   let flight=0,wave=0
   for(let k=0;k<120;k++){
    if(act==='Walk'||act==='Run')u.phase=k/120
-   const t=k/120*(act==='Run'?.5:act==='Wave'?2:1)
+   const t=k/120*(act==='Run'?.5:act==='Wave'?2:act==='Talk'?1.5:act==='Idle'?3:1)
    if(sample(t)>.01)flight++
    if(act==='Rest'){
     const top=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]
@@ -57,3 +65,15 @@ for(let i=0;i<8;i++){
  }
 }
 console.log('Mountain · summit, boot separation, sole contact, flight and placed Wave passed in eight views')
+
+for(const from of ['Wave','Walk','Run'])for(const to of ['Talk','Run','Walk']){
+ if(from===to)continue
+ const u=sprite.userData={neighborRole:'mountain',actorHeight:1.35,hx:1,hz:0,act:from}
+ for(let i=0;i<=30;i++){u.phase=i/120;sample(i/60)}
+ const before=boots.map(o=>o.position.clone())
+ u.act=to
+ sample(.5)
+ boots.forEach((o,i)=>assert(o.position.distanceTo(before[i])<.001,'Interrupted boot snapped'))
+ for(let i=1;i<=18;i++){u.phase+=1/120;sample(.5+i/120)}
+}
+console.log('Mountain · fixed links and interruption continuity passed')

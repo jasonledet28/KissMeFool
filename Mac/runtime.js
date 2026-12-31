@@ -1047,7 +1047,10 @@ window.runLab=async data=>{
   sprite.material.visible=false
   if(a.part&&!a.drawings&&data.liveRigs?.[a.part])a.live=liveActor(a.part,data.liveRigs[a.part])
   sprite.center.set(.5,a.part?79/480:32/420)
-  sprite.scale.setScalar(a.height*(a.legacyCast?1.65*480/420:a.part?1.35:1.65))
+  // Mountain's live drawing occupies 257 units of the 480-unit sheet.
+  // Keep his fallback at the placed model height, including Hop → Talk.
+  const mountainSheet=a.live&&a.part==='Mountain · Ink'&&!a.originalRig&&!data.lineup?.round
+  sprite.scale.setScalar(a.height*(a.legacyCast?1.65*480/420:mountainSheet?480/257:a.part?1.35:1.65))
   group.add(sprite);scene.add(group);trackCharacter(sprite)
   a.sprite=sprite;a.cache=new Map()
   const heading=(a.dir??0)*Math.PI/4
