@@ -30,7 +30,7 @@ const teamPanel=(()=>{
   Lace:'product team coordination',Lady:'business pricing partnerships',Scout:'independent research evidence sources',
   Swatch:'art direction feedback log',Poppy:'expression faces',Riggs:'rigging shared parts',Flip:'motion review',
   Thread:'clothes clothing fashion',Brick:'buildings environment',Quill:'writing narrative missions',Joy:'minigames pinball',
-  Pixel:'UI UX interaction',Echo:'audio music',Patch:'programming developer',Loupe:'QA playtesting testing',Folio:'website'
+  Pixel:'UI UX interaction',Echo:'audio music',Patch:'programming developer engineering performance fps memory loading polygons optimization stability iOS iPhone iPad',Loupe:'QA playtesting testing quality review',Folio:'website'
  }
  function matches(){
   const allowed=list.filter(p=>!filter||needs(p)),q=query.trim().toLowerCase().replace(/^laces\//,'')

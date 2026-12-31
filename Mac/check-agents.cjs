@@ -32,7 +32,7 @@ for(const name of people){
  click('agent-copy')
  assert(copy.includes('team.py check '+name))
 }
-for(const [query,name] of Object.entries({UI:'Pixel',QA:'Loupe',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/navigation.js':'Pixel',Lace:'Lace'})){
+for(const [query,name] of Object.entries({UI:'Pixel',QA:'Loupe',performance:'Patch',FPS:'Patch',memory:'Patch','polygon budgets':'Patch',iOS:'Patch',iPhone:'Patch',iPad:'Patch',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/navigation.js':'Pixel',Lace:'Lace'})){
  search(query);assert.equal(count(),1);assert.equal(get('agent-person').dataset.name,name)
 }
 search('Business strategy');assert.equal(count(),1);assert.equal(get('agent-person').dataset.name,'Lady')

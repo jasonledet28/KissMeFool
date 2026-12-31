@@ -2,6 +2,14 @@
 
 Jason directs the game. Lace coordinates the specialists. The **Agents** tab in Scribble Animator is the directory. Search by name, responsibility or file. Select a person to see their partners, latest evidence, next check, reviewed documents and game files. **Copy chat prompt** prepares text for a chat in this project. Paste it there and add your question. It does not send anything.
 
+## QA and performance
+
+**Lace** prioritizes issues, coordinates fixes and decides when a build is ready for Jason’s review.
+
+**Patch** owns engineering, bug fixes and stability. Track frame rate, memory usage and loading times on iPhone and iPad. For 3D scenes, set polygon budgets and check optimizations against the same route and camera on each target device.
+
+**Loupe** finds and reproduces bugs, tests gameplay, missions and controls, and checks visuals and animation for regressions. Independently repeat the failing steps on Patch’s fixed build. Report the device, build, settings, result and untested cases to Lace. Label desktop previews separately from measurements on iPhone and iPad.
+
 ## Before every assignment
 
 Read the workspace AGENTS.md and follow its specialist assignments. From the studio workspace or its Laces checkout run the following, replacing Flip with the assigned name.

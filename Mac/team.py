@@ -17,7 +17,7 @@ RECORDS = MAC / 'Agents'
 
 # Keep in the order of the studio directory. Paths without a slash are Mac scripts.
 ROLES = {
-    'Lace': ('Product lead', 'Coordinate the team, set priorities and check how the story, tools and game fit together.', 'Lady Pixel Loupe', 'runtime editor shoe-store lucky-laces'),
+    'Lace': ('Product lead', 'Prioritize issues, coordinate fixes and decide when a build is ready for Jason’s review. Check how the story, tools and game fit together.', 'Lady Pixel Patch Loupe', 'runtime editor shoe-store lucky-laces'),
     'Lady': ('Business strategy', 'Evaluate pricing, partnerships and the player experience with Scout’s research.', 'Scout Lace Folio', 'shoe-store shop-laces lucky-laces crossing'),
     'Scout': ('Research', 'Check sources, test assumptions and flag gaps before Lady makes a recommendation.', 'Lady Quill', 'lucky-laces crossing shoe-store'),
     'Swatch': ('Art direction', 'Track visual decisions and compare the world, characters and props with approved artwork.', 'Poppy Brick Thread', 'street-art world shared-art'),
@@ -30,8 +30,8 @@ ROLES = {
     'Joy': ('Arcade & games', 'Develop arcade machines, controls, scoring and rewards that fit the neighborhood.', 'Brick Patch Echo', 'arcade-games arcade-room arcade-play arcade-pinball'),
     'Pixel': ('Interface design', 'Make controls, feedback and navigation clear in the game and the standalone tools.', 'Lace Patch Loupe', 'navigation editor design design-editor joystick agents Mac/agents.css'),
     'Echo': ('Sound design', 'Check music, effects, timing and transitions across Sound Studio and gameplay.', 'Joy Quill Patch', 'game-sound sound-editor sound-shared Mac/Studio.m'),
-    'Patch': ('Engineering', 'Keep gameplay, editor data, saves and the standalone build working together.', 'Riggs Pixel Loupe', 'runtime editor parts Mac/Studio.m Mac/package.py Mac/Team.h Mac/team.py'),
-    'Loupe': ('Quality review', 'Independently test changes, reproduce failures and name the paths that still need a playtest.', 'Patch Pixel Lace', 'runtime editor parts Mac/build.sh'),
+    'Patch': ('Engineering & Performance', 'Fix bugs and keep gameplay, editor data, saves and builds stable. Track frame rate, memory usage and loading times on iPhone and iPad. Optimize 3D scenes and set polygon budgets.', 'Riggs Pixel Loupe Lace', 'runtime editor parts Mac/Studio.m Mac/package.py Mac/Team.h Mac/team.py'),
+    'Loupe': ('QA & Playtesting', 'Find and reproduce bugs. Test gameplay, missions and controls. Catch visual and animation regressions, independently verify Patch’s fixes and report untested paths.', 'Patch Pixel Lace', 'runtime editor parts Mac/build.sh'),
     'Folio': ('Portfolio', 'Connect case studies and demonstrations to what players can actually do in the current build.', 'Lady Scout Lace', 'runtime shoe-store lucky-laces character-creator')
 }
 
