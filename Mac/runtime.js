@@ -237,7 +237,7 @@ function neighborhoodWalkers(data,actors){
    }
    p.m.userData.neighborRole=role
    p.m.userData.castIndex=role==='mountain'?0:5
-   const cue={key:p.ch,obj:p.m,off:role==='mountain'?1.82:1.61}
+   const cue={key:p.ch,obj:p.m,off:role==='mountain'?1.82:role==='artist'?1.18:1.61}
    movers.push(p.col);talkers.push(cue)
    active.set(role,{p,cue,owned,lines:data.neighborLines[role].split('\n'),index:0})
   }
@@ -1077,7 +1077,7 @@ window.runLab=async data=>{
     return choice
    })
   }
-  talkers.push({key:a.id,obj:group,off:a.height+.15})
+  talkers.push({key:a.id,obj:group,off:(sprite.userData.neighborRole==='artist'?a.height*1.35*1.4*213.25/480:a.height)+.15})
   if(a.target)MISSION_GIVERS[a.id]=()=>a.stage!==3
  }
  let fx

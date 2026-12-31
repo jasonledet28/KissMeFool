@@ -125,3 +125,12 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
  .rr-control{grid-template-columns:1fr}
  .rr-control label{margin-bottom:3px}
 }
+
+#rrRuler{color:#155d50;background:#e3f0e8}
+#rrRulerDialog{width:min(96vw,1480px);height:min(94vh,852px);max-width:none;max-height:none;padding:0;border:0;border-radius:18px;overflow:hidden;background:#f7f3e8;color:var(--ink)}
+#rrRulerDialog[open]{display:flex;flex-direction:column}
+#rrRulerDialog::backdrop{background:#181f1bd1}
+#rrRulerDialog .line{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
+#rrRulerTitle{margin:0;font:700 28px Georgia;letter-spacing:-.6px}
+#rrRulerClose{background:#205d4e;color:white}
+#rrRulerDialog iframe{width:100%;border:0;flex:1;min-height:0}

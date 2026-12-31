@@ -201,10 +201,15 @@ function draw(){
  lazy.disconnect()
  const shop=page==='Accessories Shop'
  area.classList.toggle('rig-page',page==='Rig Review')
- area.classList.toggle('reviewing',shop||page==='Cast Review'||page==='Color Palette')
+ area.classList.toggle('reviewing',shop||page==='Cast Review'||page==='Color Palette'||page==='Cast Height Ruler')
  if(page==='Character Development'){
   area.classList.remove('editing')
   return characterDevelopment.open()
+ }
+ if(page==='Cast Height Ruler'){
+  area.classList.remove('editing')
+  area.innerHTML='<iframe title="Cast Height Ruler" src="Cast-Ruler.html"></iframe>'
+  return
  }
  if(page==='Color Palette'){
   area.classList.remove('editing')
@@ -260,7 +265,7 @@ function add(name,who,part,location){
  const id=crypto.randomUUID()
  change(()=>{
   const views=Object.keys(viewsFor(part)||{})
-  project.actors.push({id,name,who,part,view:views.includes('front')?'front':views[0]||'',dir:0,act:'Idle',height:project.placementScales?.[actorSizeKey({who,part})]??1.65,x:+Math.max(-183,Math.min(137,project.start.x+(project.start.x>115?-1:1)*(1.6+project.actors.length%5*3))).toFixed(3),z:Math.min(218,project.start.z+Math.floor(project.actors.length/5)*2),lines:'Hi there!',target:'',ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!',reward:1})
+  project.actors.push({id,name,who,part,view:views.includes('front')?'front':views[0]||'',dir:0,act:'Idle',height:project.placementScales?.[actorSizeKey({who,part})]??(part==='Graffiti Kid · Cast revision'||part==='Graffiti Kid · Ink'?480/(1.35*1.4*213.25):1.65),x:+Math.max(-183,Math.min(137,project.start.x+(project.start.x>115?-1:1)*(1.6+project.actors.length%5*3))).toFixed(3),z:Math.min(218,project.start.z+Math.floor(project.actors.length/5)*2),lines:'Hi there!',target:'',ask:'Can you pass along a message?',reply:'Thanks for letting me know!',thanks:'You made my day!',reward:1})
   lastPoint=null;if(location)Object.assign(project.actors.at(-1),location);selected=id;page='World Editor';placing=false;focusMap(12);hidden.delete('Characters');window.setSection(page);send({title:page})
  })
  window.scrollTo(0,0)
@@ -416,7 +421,7 @@ function lineupActors({parts,dir,act,six}){
  return parts.map((part,i)=>{
   const name=six?names[i]:part.split(' ·')[0]
   const canFloat=rigActionsFor(part).includes('Float')
-  return {id:'lineup-'+i,name,part,view:viewKeys[dir],canFloat,act:act==='Float'&&!canFloat?'Idle':act,height:1.85,lines:six?Object.values(sixLines)[i]:lines[name]||'Hello!',target:'',reward:1}
+  return {id:'lineup-'+i,name,part,view:viewKeys[dir],canFloat,act:act==='Float'&&!canFloat?'Idle':act,height:part==='Graffiti Kid · Cast revision'||part==='Graffiti Kid · Ink'?480/(1.35*1.4*213.25):1.85,lines:six?Object.values(sixLines)[i]:lines[name]||'Hello!',target:'',reward:1}
  })
 }
 async function playtest(mode,point,focus,readerPreview){

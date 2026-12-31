@@ -98,6 +98,7 @@ function createMotionReview(animation){
        <select id="rrClip" aria-label="Poses in review"></select>
        <button id="rrLater" aria-label="Next review note">›</button>
       </div>
+      ${animation?'<button id="rrRuler" aria-label="Cast Height Ruler" aria-haspopup="dialog">Height ruler</button>':''}
       <button id="rrLineup" hidden>In game ↗</button>
       <button id="rrEdit">Edit in Parts ↗</button></div>
      <div id="rrStage"></div><div id="rrLoading" role="status"></div>
@@ -140,6 +141,10 @@ function createMotionReview(animation){
     <div id="rrRelated"></div>
     <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrCancelQueue" hidden>Cancel queue</button> <button id="rrReport" hidden>Open Rig Rounds</button></div>
    </aside></div>
+   ${animation?`<dialog id="rrRulerDialog" aria-labelledby="rrRulerTitle">
+    <div class="line"><h2 id="rrRulerTitle">Cast Height Ruler</h2><button id="rrRulerClose" autofocus>Back to review</button></div>
+    <iframe title="Cast height comparison"></iframe>
+   </dialog>`:''}
    <dialog id="rrDialog"><div class="line"><h2 id="rrDialogTitle"></h2><button id="rrClose">Close</button></div><div id="rrDialogBody"></div></dialog>
   </div>`
  }
@@ -372,7 +377,7 @@ function createMotionReview(animation){
  }
  function schedule(){
   cancelAnimationFrame(raf)
-  if(active&&ready&&playing&&(act!=='Rest'||layout==='All poses'))raf=requestAnimationFrame(loop)
+  if(active&&ready&&playing&&!(animation&&by('RulerDialog')?.open)&&(act!=='Rest'||layout==='All poses'))raf=requestAnimationFrame(loop)
  }
  function loop(now){
   if(!active||!ready||!playing)return
@@ -906,8 +911,24 @@ function createMotionReview(animation){
   const op={ArrowLeft:'Prev',ArrowRight:'Next',Comma:'Back',Period:'Forward',Space:'Play'}[e.code]
   if(op){e.preventDefault();by(op).click()}
  }
+ function rulerMessage(e){
+  const dialog=by('RulerDialog')
+  if(dialog?.open&&e.data==='close-cast-ruler'&&e.source===dialog.querySelector('iframe').contentWindow)dialog.close()
+ }
  function open(){
   active=true;area.innerHTML=markup()
+  if(animation){
+   const dialog=by('RulerDialog')
+   by('Ruler').onclick=()=>{
+    cancelAnimationFrame(raf)
+    const frame=dialog.querySelector('iframe')
+    if(!frame.hasAttribute('src'))frame.src='Cast-Ruler.html#'+encodeURIComponent(row.id)
+    dialog.showModal()
+   }
+   by('RulerClose').onclick=()=>dialog.close()
+   dialog.onclose=()=>{if(active){last=0;schedule()}}
+   window.addEventListener('message',rulerMessage)
+  }
   collectReview()
   selectOptions()
   by('Group').onchange=e=>{
@@ -993,6 +1014,7 @@ function createMotionReview(animation){
  function leave(){
   if(!active)return
   active=false;ready=false;serial++;cancelAnimationFrame(raf)
+  window.removeEventListener('message',rulerMessage)
   window.removeEventListener('keydown',keyboard)
   window.removeEventListener('paste',paste)
   tiles=[];artwork=null;solo=null

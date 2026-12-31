@@ -16,6 +16,24 @@ const actor=new T.Group(),v=new T.Vector3()
 context.scene.add(actor)
 pass.placed3.push(actor)
 const b=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8'))[0]:{settings:{}}
+// Measure visible vertices in world space, including the cap and soles.
+// Explicit heights still describe a Parts canvas, including its margins.
+function standHeight(actorHeight){
+ actor.userData={neighborRole:'artist',act:'Rest',hx:0,hz:1,actorHeight}
+ pass.sync()
+ const root=worlds.map(scene=>scene.getObjectByName('Graffiti Kid')).find(Boolean)
+ assert(root?.visible)
+ root.updateWorldMatrix(true,true)
+ const box=new T.Box3()
+ root.traverseVisible(mesh=>{
+  const p=mesh.geometry?.attributes.position
+  if(p)for(let i=0;i<p.count;i++)box.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld))
+ })
+ assert(Math.abs(box.min.y)<1e-5,'Stand sole moved off the street')
+ return box.max.y-box.min.y
+}
+assert(Math.abs(standHeight()-1)<1e-5,'Street Stand must be one world unit')
+assert(Math.abs(standHeight(1.85)-1.85*1.35*1.4*213.25/480)<1e-5,'Saved height overridden')
 const samples=120
 const lengths=new Map()
 const axis=new T.Vector3(),local=new T.Vector3()

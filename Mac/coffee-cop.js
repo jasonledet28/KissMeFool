@@ -310,7 +310,7 @@ const coffeeCorner=(()=>{
   // Approach from the left sidewalk, cross behind the rear bumper, then
   // crouch in the opposite lane. Drive the feet from actual street distance.
   const tagStart=4.22,tagEnd=5.54,leave=5.84,tagX=8.65,tagZ=1.84;
-  const kidScale=.0046,tagScale=.0038,tagOffset=.72;
+  const kidScale=1/297,tagScale=.0038,tagOffset=.72;
   const sprayProgress=t=>ramp(t,tagStart,tagEnd);
   function kidRoute(t){
     const remaining=Math.max(0,4.06-t);
@@ -496,7 +496,7 @@ const coffeeCorner=(()=>{
   function drawKid(t){
     const {angle,walk,travel}=kidRoute(t),run=t>leave;
     const crouch=ramp(t,3.78,tagStart)-ramp(t,tagEnd,leave);
-    const phase=(run?travel/.56:-walk/.405)*Math.PI;
+    const phase=(run?travel/.56:-walk/.405)*Math.PI*(.0046/kidScale);
     const look=kidRoute(t+.09).angle;
     graffitiKid(t,angle,run?'Run':'Walk',phase,ease((walk+travel)/.25)*(1-crouch),crouch,look);
   }

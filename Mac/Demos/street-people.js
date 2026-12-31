@@ -377,8 +377,13 @@ const syncPeople3=(()=>{
   const {root,body,head,face,hair,hood,locks,cap,patch,eyes,cheeks,ears,mouth,smile,limbs,mist}=model
   const corner=u.corner3,out=corner?.out??1,dip=corner?.dip||0,look=corner?.look||0
   const step=sin(PI*out),reach=dip*(2*(corner?.sweep??.5)-1),run=corner?.run??(u.act==='Run')
-  const scale=1.4*(corner?.0046:u.actorHeight?u.actorHeight*1.35/480:1.91/400)
-  const gait=corner?castGait((corner.phase||0)/TAU,run,(corner.weight||0)*(1-dip),(run?1.12:.81)/scale):
+  // The front Stand measures 213.25 local units from sole to cap.
+  // Review and hand-placed actors supply their own canvas scale.
+  const scale=!corner&&u.actorHeight?1.4*u.actorHeight*1.35/480:1/213.25
+  // The chase clock measures distance in the original .00644-scale steps.
+  // Shorten each step with the model without changing the route or spray cue.
+  const stepRatio=scale/(1.4*.0046)
+  const gait=corner?castGait((corner.phase||0)/(TAU*stepRatio),run,(corner.weight||0)*(1-dip),(run?1.12:.81)*stepRatio/scale):
     streetGait(u,t,scale,94,148)
   const {weight,drive}=gait,still=u.act==='Rest',talk=u.act==='Talk'
   const {clock,chat,phase,wave,phrase,speech}=gesture(u,t,gait,talk)

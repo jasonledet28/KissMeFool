@@ -1,0 +1,238 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cast height ruler · Scribble Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efebe2;color:#282320;font:16px/1.45 system-ui}main{max-width:1480px;margin:auto;padding:24px 3vw}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.055em;margin:8px 0;line-height:1.1}a{color:#145e53;font-weight:700;text-decoration:none}a:hover{text-decoration:underline}p{margin:8px 0 16px;color:#625a50}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}button,select{border:1px solid #c9c0b1;border-radius:11px;color:inherit;font:600 15px system-ui;padding:9px 13px;cursor:pointer;background:#fffdf8;max-width:100%}button:hover,select:hover{border-color:#145e53}button[aria-pressed=true]{background:#145e53;color:white;border-color:#145e53}section{background:#fffdf8;border:1px solid #dcd4c7;border-radius:19px;padding:18px;margin-top:15px}label{font-weight:650}input{accent-color:#a64626;width:clamp(130px,21vw,310px);cursor:pointer}#reading{color:#a64626;font-weight:750;font-variant-numeric:tabular-nums;min-width:140px}small{font-size:14px;color:#665e56}#scroller{overflow:auto}#chart{position:relative;min-width:860px;margin:0 auto}#field{position:relative;overflow:hidden;aspect-ratio:8.4/2.46}#field img{position:absolute;pointer-events:none}#field span{position:absolute;left:4.5%;right:1%;border-top:1px solid #dfd7cb}#field b{position:absolute;right:101%;transform:translateY(-55%);color:#675b4e;font-size:13px;font-variant-numeric:tabular-nums}#field .kid{border-top:2px dashed #b75233}#field .ground{border-top:2px solid #40372f}#labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 1% 0 4.5%;text-align:center}#labels select{background:transparent;border:1px solid transparent;text-align:center;font-size:clamp(12px,1.1vw,16px);padding:5px 0;width:96%;text-overflow:ellipsis}#labels select:hover{border-color:#c9c0b1}#labels strong{display:block;font-size:17px;font-variant-numeric:tabular-nums}#labels a{font-weight:500;font-size:13px}footer{border-top:1px solid #e3dccf;padding-top:14px;margin-top:16px}#note{font-size:14px;margin-bottom:2px}.key{font-size:12px;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:#685e50}#pages{max-width:260px}#mode{color:#145e53} @media(max-width:770px){section{padding:10px}#pages{max-width:190px}}
+
+body{background:#f7f3e8;font-size:14px}
+main{padding:0 18px 16px;max-width:1460px}
+.intro{margin:0 0 12px}
+button,select{padding:7px 10px;font-size:13px}
+section{padding:12px;margin-top:10px}
+#labels button{background:none;border:0;color:#145e53;padding:0 12px}
+#labels button:hover{text-decoration:underline}
+#labels select{border-color:#e9e3d7;background:#fffdf8;padding:5px 1px}
+#detail{border:0;border-radius:16px;background:#fffdf8;max-width:96vw;max-height:96vh}
+#detail::backdrop{background:#231f1ca8}
+#detail form{display:flex;align-items:center;justify-content:space-between}
+#detail img{width:min(84vh,86vw);display:block}
+#chart{min-width:552px}
+#field b{right:100.35%;font-size:clamp(10px,1.34vw,13px);letter-spacing:-.3px}
+@media(max-width:820px){
+ #labels select{appearance:none;-webkit-appearance:none;font:600 10px system-ui;padding:6px 0;text-align:center;cursor:pointer;background:#f1eee6}
+ #labels strong{font-size:15px}
+ #labels button{padding:1px 5px}
+ #field b{font:600 10px Arial,sans-serif}
+ #note,small,.intro{font-size:12px}
+ button,select{font-size:12px;padding:6px 8px}
+ section{margin-top:7px}
+ footer{margin-top:6px;padding-top:6px}
+}
+#note,small{font-size:13px}
+footer{margin-top:10px;padding-top:9px}
+@media(max-width:900px){#pages{max-width:172px}main{padding:0 9px 8px}input{width:160px}}
+</style>
+<main>
+<p class="intro">Stock front views · 105 characters · heights in world units, including headwear. Saved scene overrides stay separate.</p>
+<div class="row spread">
+<div class="row"><button id="opening">Opening cast</button><button id="kids">Compare kids</button>
+<select id="mode" aria-label="Scale reference"><option value="street">Street scale</option><option value="corner">Corner scene</option><option value="placed">Placed lineup</option></select></div>
+<div class="row"><button id="prev" aria-label="Previous page">←</button><select id="pages" aria-label="Cast page"></select><button id="next" aria-label="Next page">→</button></div>
+</div>
+<section>
+<div class="row spread"><div class="row"><label for="size">Graffiti Kid</label><input type="range" id="size" min="60" max="125" value="100"><output id="reading" for="size"></output><button id="reset">Reset size</button></div><small>The dashed line marks his cap. Preview only.</small></div>
+<div id="scroller"><div id="chart"><div id="field"></div><div id="labels"></div></div></div>
+<footer><div class="row spread"><small>Choose any name to swap characters. Click a height to enlarge the character.</small><button id="restore">Restore lineup</button></div><p id="note"></p></footer>
+</section>
+<dialog id="detail"><form method="dialog"><strong></strong><button>Close</button></form><img alt=""></dialog></main>
+<script>
+const actors={
+ "ghost": ["Ghost", 513, 294, 931, 1191],
+ "mountain": ["Mountain Guy", 488, 420, 949, 1191],
+ "artist": ["Graffiti Kid", 360, 295, 973, 1191],
+ "cop": ["Coffee Cop", 457, 259, 983, 1191],
+ "bloom": ["Mrs. Bloom", 418, 116, 1196, 1191],
+ "b0": ["Pigeon", 517, 637, 923, 1191],
+ "r33": ["Overalls Mouse", 572, 752, 868, 1191],
+ "r36": ["Hoodie Mouse", 572, 752, 868, 1191],
+ "r34": ["Flower Mouse", 572, 752, 868, 1191],
+ "ballmouse": ["Basketball Mouse", 572, 752, 868, 1191],
+ "r35": ["Bookworm Mouse", 572, 752, 868, 1191],
+ "r37": ["King Mouse", 572, 732, 868, 1191],
+ "r38": ["Chef Mouse", 572, 703, 868, 1191],
+ "r39": ["Musician Mouse", 572, 752, 868, 1191],
+ "r40": ["Explorer Mouse", 572, 741, 868, 1191],
+ "r41": ["Athlete Mouse", 572, 752, 868, 1191],
+ "r42": ["DJ Mouse", 572, 737, 868, 1191],
+ "r43": ["Student Mouse", 572, 741, 868, 1191],
+ "r44": ["Teacher Mouse", 572, 752, 868, 1191],
+ "r45": ["Doctor Mouse", 572, 752, 868, 1191],
+ "r46": ["Nurse Mouse", 572, 747, 868, 1191],
+ "r47": ["Officer Mouse", 572, 738, 868, 1191],
+ "r48": ["Firefighter Mouse", 572, 739, 868, 1191],
+ "r49": ["Builder Mouse", 572, 739, 868, 1191],
+ "r50": ["Shopkeeper Mouse", 572, 752, 868, 1191],
+ "r51": ["Barista Mouse", 572, 741, 868, 1191],
+ "r52": ["Librarian Mouse", 572, 752, 868, 1191],
+ "r53": ["Artist Mouse", 572, 742, 868, 1191],
+ "r54": ["Skater Mouse", 572, 741, 868, 1191],
+ "r55": ["Scientist Mouse", 572, 721, 868, 1191],
+ "r56": ["Gardener Mouse", 572, 741, 868, 1191],
+ "r57": ["Mail Carrier Mouse", 572, 752, 868, 1191],
+ "r58": ["Band Leader Mouse", 572, 684, 868, 1191],
+ "r59": ["Pastry Chef Mouse", 572, 703, 868, 1191],
+ "r60": ["Ranger Mouse", 572, 744, 868, 1191],
+ "r61": ["Space Mouse", 540, 606, 900, 1191],
+ "r62": ["Ghost Mouse", 519, 795, 822, 1191],
+ "r27": ["Broccoli", 527, 329, 911, 1191],
+ "gus": ["Gus", 433, 186, 1123, 1191],
+ "skater": ["Ollie", 441, 225, 985, 1191],
+ "hoops": ["Jo", 517, 230, 912, 1191],
+ "pip": ["Pip", 481, 375, 959, 1191],
+ "nico": ["Nico", 529, 334, 957, 1191],
+ "ace": ["Ace", 547, 212, 885, 1191],
+ "pizza": ["Sal", 438, 197, 987, 1191],
+ "mail": ["Bea", 455, 161, 1004, 1191],
+ "kid": ["Kit", 359, 181, 987, 1191],
+ "dance": ["Dee", 397, 178, 1050, 1191],
+ "spritz": ["Spritz", 441, 225, 985, 1191],
+ "curator": ["Curator", 364, 174, 1076, 1191],
+ "king": ["Rat King", 396, 189, 1139, 1191],
+ "surveyor": ["Inspector", 455, 185, 985, 1191],
+ "buyer": ["Fry Guys", 442, 203, 979, 1191],
+ "curly": ["Curly Boy", 520, 240, 928, 1191],
+ "r2": ["Windy Hat", 526, 383, 963, 1191],
+ "r9": ["Princess", 439, 303, 1001, 1191],
+ "r15": ["Flower Dress", 511, 363, 929, 1191],
+ "r0": ["Rabbit", 539, 214, 906, 1191],
+ "r3": ["Stoop Cat", 524, 354, 925, 1191],
+ "r7": ["Robot", 530, 268, 910, 1191],
+ "r21": ["TV", 532, 388, 1032, 1191],
+ "r23": ["Flower Face", 520, 334, 917, 1191],
+ "r24": ["One Eye", 539, 298, 901, 1191],
+ "r25": ["Rain Cloud", 519, 421, 921, 1191],
+ "r26": ["Fish Head", 519, 361, 901, 1191],
+ "r28": ["Horned Monster", 563, 323, 877, 1191],
+ "r29": ["Planet Head", 494, 382, 946, 1191],
+ "r30": ["House Head", 547, 165, 921, 1191],
+ "r32": ["Dinosaur", 566, 383, 874, 1191],
+ "r31": ["High Five", 543, 242, 897, 1191],
+ "r1": ["Curly Girl", 519, 278, 926, 1191],
+ "r4": ["Striped Kid", 529, 289, 942, 1191],
+ "r6": ["Star Glasses", 521, 290, 924, 1191],
+ "r8": ["Hoodie Kid", 539, 347, 901, 1191],
+ "r20": ["Flower Cloud Girl", 463, 276, 973, 1191],
+ "r22": ["Cap Boy", 539, 341, 921, 1191],
+ "r10": ["Dog", 477, 342, 963, 1191],
+ "r11": ["Mushroom", 514, 330, 931, 1191],
+ "r12": ["Duck", 539, 327, 901, 1191],
+ "r13": ["Astronaut", 505, 350, 935, 1191],
+ "r14": ["Star Head", 504, 330, 936, 1191],
+ "r16": ["Skeleton", 539, 287, 901, 1191],
+ "r17": ["Cowboy", 310, 204, 929, 1191],
+ "r18": ["Alien", 469, 308, 971, 1128],
+ "r19": ["Bear", 522, 390, 920, 1191],
+ "capbird": ["Cap Bird", 576, 497, 864, 1197],
+ "b1": ["Fluff Ball", 491, 666, 949, 1197],
+ "b2": ["Flock Cap Bird", 537, 663, 903, 1197],
+ "b3": ["Stripe Block", 516, 681, 924, 1197],
+ "b4": ["Spike Crest", 552, 606, 888, 1197],
+ "b5": ["Spotted Egg", 517, 681, 923, 1197],
+ "b6": ["Glasses Chick", 537, 675, 903, 1197],
+ "b7": ["Toucan", 552, 690, 888, 1197],
+ "b8": ["Scallop Egg", 517, 681, 923, 1197],
+ "b9": ["Tall Antenna", 552, 590, 888, 1197],
+ "b10": ["Square Chick", 516, 729, 924, 1197],
+ "b11": ["Owl", 488, 639, 952, 1197],
+ "b12": ["Flamingo", 552, 657, 888, 1197],
+ "b13": ["Broccoli Top", 524, 623, 916, 1197],
+ "b14": ["Dot Triangle", 530, 669, 910, 1197],
+ "b15": ["Flower Wing", 536, 696, 904, 1197],
+ "b16": ["Bowtie Bird", 517, 681, 923, 1197],
+ "b17": ["Fan Crest", 541, 597, 899, 1197],
+ "b18": ["Scarf Bird", 537, 684, 903, 1197],
+ "b19": ["Aviator", 537, 657, 903, 1197]
+}
+const ids=Object.keys(actors),$=id=>document.getElementById(id),pages=$('pages'),mode=$('mode'),size=$('size'),field=$('field'),labels=$('labels')
+const groups=Array.from({length:Math.ceil(ids.length/6)},(_,n)=>ids.slice(n*6,n*6+6))
+groups.forEach((a,n)=>pages.add(new Option((n+1)+' / '+groups.length+' · '+actors[a[0]][0],n)))
+pages.add(new Option('Kids','kids'))
+const children=['artist','skater','kid','r4','r8','r22']
+let current=[]
+// The guide is fixed to Graffiti Kid as a reference, even on other pages.
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('detail').open&&window.parent!==window){
+  e.preventDefault()
+  window.parent.postMessage('close-cast-ruler','*')
+ }
+})
+function scale(id){
+ const placed={mountain:1.85/771,b0:1.85*211/185/1200}[id]||1.85*1.35/1440
+ if(id==='artist')return [1/(1191-actors.artist[2]),false]
+ if(mode.value==='placed')return [placed,false]
+ if(mode.value==='corner'&&id==='cop')return [.00505/3,false]
+ const street={cop:1.91/1200,ghost:2.07/1200,mountain:2.2/1200,bloom:.00465/3,ballmouse:.79/672}
+ if(/^b\d+$/.test(id)){
+ const i=+id.slice(1),h=[.57,.3,.42,.38,.49,.32,.32,.4,.36,.53,.36,.33,.45,.51,.34,.35,.37,.52,.36,.43][i]
+ return [h*.85/(i?555:651)*(i?1:211/185),false]
+ }
+ if(street[id])return [street[id],false]
+ if(/^r\d+$/.test(id)){
+ const i=+id.slice(1),t=({5:1,20:7,21:4,22:6,29:9,30:8})[i]??([1,9,15,23,25].includes(i)?7:[2,4,6,13,16,17,19,28,32].includes(i)?5:6)
+ return [i>=33?.79/672:({1:2.07,4:2.06,5:1.91,6:2.05,7:2.08,8:1.94,9:2.01})[t]/1200,false]
+ }
+ return [placed,true]
+}
+function draw(){
+ const mult=+size.value/100,cap=(1191-actors.artist[2])*scale('artist')[0]*mult
+ $('reading').textContent=size.value+'% · '+cap.toFixed(2)+(Math.abs(cap-1)<.001?' unit':' units')
+ field.replaceChildren()
+ function guide(y,cls=''){let g=document.createElement('span');g.className=cls;g.style.bottom=(y+.08)/2.46*100+'%';if(cls!=='kid')g.innerHTML='<b>'+y.toFixed(2)+'</b>';field.append(g)}
+ for(let n=0;n<=9;n++)guide(n/4,n?'':'ground')
+ guide(cap,'kid')
+ let any=false
+ current.forEach((id,i)=>{
+ const [name,l,t,r,b]=actors[id],[k,ref]=scale(id),v=k*(id==='artist'?mult:1),img=new Image()
+ img.alt=name;img.src='Cast-Ruler/'+id+'.png'
+ img.style.width=1440*v/8.4*100+'%'
+ img.style.left=4.5+(i+.5)*15.75-(l+r)/2*v/8.4*100+'%'
+ img.style.top=(2.38-1191*v)/2.46*100+'%'
+ field.append(img)
+ const link=labels.children[i].querySelector('button')
+ link.onclick=()=>{
+  const d=$('detail')
+  d.querySelector('img').src=img.src
+  d.querySelector('img').alt=name
+  d.querySelector('strong').textContent=name+' · '+((1191-t)*v).toFixed(2)+(Math.abs((1191-t)*v-1)<.001?' world unit':' world units')
+  d.showModal()
+ }
+ link.firstChild.textContent=((1191-t)*v).toFixed(2)+(ref?' *':'')
+ any||=ref
+ })
+ $('note').textContent=({street:'Street walkers and story characters use their in-game scales.',corner:'Coffee Cop uses his scripted corner size. Graffiti Kid stays at his street height.',placed:'New Graffiti Kid placements and the opening lineup default to 1.00 world unit. Existing custom heights stay as saved.'})[mode.value]+(any?'  * Placed size is shown for characters without one fixed street height.':'')+' Floating poses retain their clearance.'
+ $('opening').setAttribute('aria-pressed',current.join()===groups[0].join())
+ $('kids').setAttribute('aria-pressed',current.join()===children.join())
+}
+function show(n){
+ pages.value=n;current=[...(n==='kids'?children:groups[n])];labels.replaceChildren()
+ current.forEach((id,i)=>{
+ const slot=document.createElement('div'),pick=document.createElement('select')
+ pick.setAttribute('aria-label','Character '+(i+1))
+ for(const key of ids)pick.add(new Option(actors[key][0],key))
+ pick.value=id
+ pick.onchange=()=>{current[i]=pick.value;draw()}
+ slot.append(pick);slot.insertAdjacentHTML('beforeend','<button title="Open full resolution"><strong></strong></button>');labels.append(slot)
+ })
+ draw()
+}
+$('prev').onclick=()=>show(pages.value==='kids'?0:(+pages.value+groups.length-1)%groups.length)
+$('next').onclick=()=>show(pages.value==='kids'?0:(+pages.value+1)%groups.length)
+$('opening').onclick=()=>show(0)
+$('kids').onclick=()=>show('kids')
+$('restore').onclick=()=>show(pages.value)
+pages.onchange=()=>show(pages.value)
+mode.onchange=size.oninput=draw
+$('reset').onclick=()=>{size.value=100;draw()}
+if(!location.hash)document.querySelector('main').insertAdjacentHTML('afterbegin','<h1 style="font:700 32px Georgia;letter-spacing:-1px;padding-top:16px">Cast Height Ruler</h1>')
+const selected=decodeURIComponent(location.hash.slice(1))
+show(Math.max(0,groups.findIndex(group=>group.includes(selected))))
+</script></html>

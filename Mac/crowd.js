@@ -352,7 +352,7 @@ function startResidents(data,liveImages){
   const bank=data.motions?.[act],config={...defaults,fps:8,...bank?.base,...bank?.players?.[who],...bank?.players?.[data.residentKeys?.[i]],who,resident:i,act,rope,reader:u.reader,royalCrew:u.royalCrew,sodaKid:u.sodaKid}
   m.getWorldPosition(pos)
   const dx=cam.position.x-pos.x,dz=cam.position.z-pos.z,d=Math.hypot(dx,dz)
-  const size=i>=33?.79:({0:2.2,1:2.07,3:2.13,4:2.06,5:1.91,6:2.05,7:2.08,8:1.94,9:2.01})[who]
+  const size=role==='artist'?400/(1.4*213.25):i>=33?.79:({0:2.2,1:2.07,3:2.13,4:2.06,5:1.91,6:2.05,7:2.08,8:1.94,9:2.01})[who]
   m.scale.setScalar(size)
   m.lookAt(cam.position.x,pos.y,cam.position.z)
   const dir=actorView(u,hx,hz,dx,dz)
