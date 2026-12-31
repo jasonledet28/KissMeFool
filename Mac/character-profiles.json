@@ -1648,15 +1648,17 @@
       "Already knows where the next shot should come from."
     ],
     "story": [
-      "Two baskets together turn into a string of HORSE games and a tryout at More-Plays Center. Somewhere along the way, Jo starts saying “we.”"
+      "Jo, Pip, Nico and Ace are brothers. They picked four different courts so each could make a name for himself. Give any of them a scrap of paper and an empty wastebasket and you’ll see the same little wrist flick.",
+      "Jo practices on the full court at the park. Make two baskets together and he takes you to play his brothers at HORSE. His dream is to run a team where everyone gets a shot.",
+      "Team ideas · Jo roots for the Brooklyn Bridges because all five players touch the ball. He and the shoes earn a spot on the Prospect Sparks at the More-Plays Center tryout."
     ],
     "gestures": [
       "Steer a stubborn rim bounce with one shoulder.",
       "Point out the next spot before the ball lands."
     ],
     "relationships": [
-      "Pip makes practice feel like a race.",
-      "Ace is the reason Jo stays for five extra shots."
+      "Pip makes practice feel like a race. Nico taught Jo how to spot the fake, then changed it.",
+      "Ace is the reason Jo stays for five extra shots. He’s also the brother who tells Jo he’s ready for tryouts."
     ],
     "lines": [
       {
@@ -1670,11 +1672,16 @@
       {
         "cue": "Tryouts",
         "text": "They got a locker big enough for us?"
+      },
+      {
+        "cue": "At the family table",
+        "text": "Who moved the basket? That was my good corner."
       }
     ],
     "moment": "After making the team, Jo lays the new uniform on the bench, puts you underneath it and steps back to admire the whole player.",
     "status": "First pass",
-    "group": "Neighbors"
+    "group": "Neighbors",
+    "alias": "Basketball brothers"
   },
   {
     "id": "pip",
@@ -1687,15 +1694,17 @@
       "Loves a close finish more than an easy win."
     ],
     "story": [
-      "At half court he’s your first HORSE rival. You get a whole letter for missing a copy, which is plenty of time for him to invent another shot."
+      "Pip picked Park Half Court to get out from under his brothers’ shadows. He wants to be the fastest guard in Brooklyn. A shorter court means he gets to turn around and do it again sooner.",
+      "He’s your first HORSE rival. Waiting for Jo to copy a shot gives him just enough time to invent the next one.",
+      "Team ideas · Pip cheers for the Queens Comets and their lightning breaks. He plays for the Seventh Avenue Streaks."
     ],
     "gestures": [
       "Ease one toe over the line and glance sideways.",
       "Take two backward steps to see who won."
     ],
     "relationships": [
-      "Nico taught him a shot he’s itching to show Jo.",
-      "Jo can start a rematch with one raised eyebrow."
+      "Jo can start a rematch with one sideways glance. Nico taught Pip the jumper he’s itching to show him.",
+      "Ace claims Pip rushes the family wastebasket shot. Pip points out that they use exactly the same wrist flick."
     ],
     "lines": [
       {
@@ -1709,11 +1718,16 @@
       {
         "cue": "Waiting",
         "text": "Say go a little faster."
+      },
+      {
+        "cue": "Asked why he left first",
+        "text": "I said I’d meet my brothers there. I’m there."
       }
     ],
     "moment": "You tie on the way to the fence. Pip grins, points to the other fence and gives you a head start.",
     "status": "First pass",
-    "group": "Neighbors"
+    "group": "Neighbors",
+    "alias": "Basketball brothers"
   },
   {
     "id": "nico",
@@ -1726,15 +1740,16 @@
       "Gives away good tricks to make tomorrow’s game harder."
     ],
     "story": [
-      "At South Gate, Nico’s quick release catches people off guard. The shot begins a little earlier than most people think, down at pavement level."
+      "Nico chose South Gate so he could work out a move none of his brothers had ever seen. His quick release starts down at pavement level, a little earlier than most people think.",
+      "Team ideas · He follows the Harlem Switchbacks for their footwork. He plays for the South Gate Foxes, where he’s drawing up plays of his own."
     ],
     "gestures": [
       "Tap twice with one toe and lead with the other.",
       "Replay the heel turn slowly after the basket."
     ],
     "relationships": [
-      "Pip learned that jumper from Nico.",
-      "Jo gets a better lesson every time you both come back."
+      "Pip learned that jumper from Nico. Jo gets a better lesson every time you both come back.",
+      "Ace can read every fake Nico tries at the kitchen wastebasket. Underneath all that footwork is the same wrist flick all four brothers use."
     ],
     "lines": [
       {
@@ -1748,11 +1763,16 @@
       {
         "cue": "Teaching",
         "text": "Here. Try it without the ball."
+      },
+      {
+        "cue": "Teaching his brothers",
+        "text": "I showed you that one. This one’s mine till Sunday."
       }
     ],
     "moment": "You copy the move so well that Nico leans the wrong way. The ball goes wide. Nico is still laughing when you get it back.",
     "status": "First pass",
-    "group": "Neighbors"
+    "group": "Neighbors",
+    "alias": "Basketball brothers"
   },
   {
     "id": "ace",
@@ -1765,15 +1785,16 @@
       "Wants to face your very best game."
     ],
     "story": [
-      "North Meadow is where Jo’s run of games gets serious. Ace can finish HORSE with barely a letter and still remember the best shot you took."
+      "Ace went to North Meadow for the quiet. He wants a shot he can count on with a whole gym shouting. In HORSE he can finish with barely a letter and still remember the best shot you took.",
+      "Team ideas · He roots for the Bronx Beacons and studies their last-minute comebacks. He plays for the North Meadow Owls and wants the ball when the clock runs down."
     ],
     "gestures": [
       "Spin the ball until the seam finds the thumb.",
       "Catch a miss and pass it straight back."
     ],
     "relationships": [
-      "Jo measures progress against Ace.",
-      "Nico gets a rare second look for a well-timed fake."
+      "His brothers keep him honest. Pip rushes him, Nico can still fool him and Jo stays for five extra shots.",
+      "When Jo and the shoes beat him, Ace is the first to point them toward More-Plays Center."
     ],
     "lines": [
       {
@@ -1787,11 +1808,16 @@
       {
         "cue": "After a loss",
         "text": "You free tomorrow?"
+      },
+      {
+        "cue": "At the kitchen door",
+        "text": "You calling glass on that, Pip?"
       }
     ],
-    "moment": "After your first victory, Ace walks straight to the spot where you won. Ball tucked under one arm, the champion asks you to show that one again.",
+    "moment": "At home the four brothers are arguing about whose team plays the best basketball. Pip tosses a crumpled napkin at the wastebasket. Four wrists flick in unison. All four lean left to help it in.",
     "status": "First pass",
-    "group": "Neighbors"
+    "group": "Neighbors",
+    "alias": "Basketball brothers"
   },
   {
     "id": "pizza",

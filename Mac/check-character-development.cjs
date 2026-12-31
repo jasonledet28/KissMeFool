@@ -56,6 +56,8 @@ for(const p of profiles){
  }
 }
 const search=get('devSearch'),group=get('devGroup')
+search.value='brothers';search.oninput()
+assert.deepEqual(buttons.filter(b=>!b.hidden).map(b=>b.dataset.profile),['hoops','pip','nico','ace'])
 search.value='gHost';search.oninput()
 assert.equal(bound.row.id,'ghost')
 get('devNext').onclick()
