@@ -113,6 +113,8 @@ function compactCatalog(c){
  // Saved overrides still resolve against the original station and tree IDs.
  for(const stop of c.props.subway||[])if(stop.z===-49.75)stop.z=-50.7
  if(c.trees[15]?.v===3&&c.trees[15].z===-50)c.trees[15].z=-54
+ // Keep the Engine 3 bay clear. User placements override this stock position.
+ if(c.trees[37]?.v===6&&c.trees[37].z===-3.25)c.trees[37].x=-86.72
  // Clear two stock trees at the bridge slip road. Keep their IDs so
  // edited placements still override the catalog in both views.
  for(const tree of c.trees)if(tree.z===-50&&Math.abs(tree.x-BRIDGE_RAMP.x)<BRIDGE_RAMP.half+.4)tree.deleted=true

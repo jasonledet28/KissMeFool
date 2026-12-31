@@ -1,3 +1,10 @@
+// Use saved coordinates for movable fixtures and parcel IDs for buildings.
+function onInkBlock(x,z){
+ return onMontgomeryBlock(x,z)||onCarrollBlock(x,z)
+}
+function hasDistantShop(id){
+ return montgomeryShops.has(id)||carrollShops.has(id)
+}
 // A few reusable meshes per design. Parcel keys, mission targets and save IDs stay in the game.
 function addDistrict(data,texture){
  const {tone=3,frame='brick',kits=districtDefaults}=data.district||{}
@@ -71,7 +78,7 @@ function addDistrict(data,texture){
   if(far&&blockStyle&&shopFronts.has(id))b.add(shopFronts.get(id))
   else if(far)panel(b,0,h*k/2,D/2,W*256/242,h*k,img(false))
   else{
-   const distant=blockStyle&&montgomeryShops.has(id)?group():null
+   const distant=blockStyle&&hasDistantShop(id)?group():null
    if(distant)shopFronts.set(id,distant)
    windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true,distant))
    if(kit.escape!=='off'){
@@ -89,6 +96,7 @@ function addDistrict(data,texture){
   if(lot.kind!=='open'||!lot.grp||!lot.nx)continue
   const {front,nx,z0,z1}=lot,mid=(z0+z1)/2,span=(z1-z0)/2-.7
   if(span<2)continue
+  carrollFence(T,lot,H,c)
   const x=front-nx*.25,z=mid+(.7+span-.3)/2
   const rail=group()
   rail.position.set(x,H(x,z),z);rail.rotation.y=nx*Math.PI/2
@@ -203,10 +211,10 @@ function addDistrict(data,texture){
   const {x,z,nx,nz,w,d}=l,fw=nz?w:d,depth=nz?d:w,angle=Math.atan2(nx,nz)
   const fx=x+nx*depth/2,fz=z+nz*depth/2,y=H(fx,fz)+SWALK_LIFT+.015
   const b=group()
-  const blockStyle=montgomeryParcels.has(l.editId)
+  const blockStyle=montgomeryParcels.has(l.editId)||carrollParcels.has(l.editId)
   const cornerMarket=l.editId==='B88'&&id==='bodega'
   if(cornerMarket)bodegaLot(T,b,fw,depth,streetKit.colors(tone))
-  else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&(!far||montgomeryShops.has(id))?':montgomery':''),()=>house(id,kit,far,blockStyle)))
+  else for(const far of [false,true])b.add(instance(id+far+(blockStyle&&(!far||hasDistantShop(id))?':montgomery':''),()=>house(id,kit,far,blockStyle)))
   if(kit.home)dressWindows(b.children[0],id,kit,l,blockStyle)
   if(id==='sole'&&globalThis.STORY?.locate(l)){
    // Between the recessed pane and its sill. Ride with the actual parcel and its LOD.
@@ -949,7 +957,7 @@ function addDistrict(data,texture){
   solids.push({x,z,r:.32})
  }
  function prop(id,x,z,angle,scale,y,opts={},key=id){
-  const styled=onMontgomeryBlock(x,z)
+  const styled=onInkBlock(x,z)
   const m=instance(styled?'montgomery:'+key:key,()=>{
    const model=streetModel3(T,id,{tone,...opts})
    return styled?blockFixture(T,model,id,c):model
@@ -969,7 +977,7 @@ function addDistrict(data,texture){
   const solid=foot&&{...foot,x:o.x,z:o.z}
   if(solid)solids.push(solid)
   if(o.edition!=null){
-   const i=o.edition,styled=onMontgomeryBlock(o.x,o.z)
+   const i=o.edition,styled=onInkBlock(o.x,o.z)
    const m=instance((styled?'montgomery:':'')+'news'+i,()=>{
     const model=streetModel3(T,'newsBox',{edition:i,tone})
     return styled?blockFixture(T,model,'newsBox',c):model

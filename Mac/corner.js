@@ -85,7 +85,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
  const wall=new T.Group()
  wall.position.set(-128*k,h*k,d/2);wall.scale.set(k,-k,k);parent.add(wall)
  const c=streetKit.pen(o.tone),{ink,paper,red,brown,sand,clay,pine,green,yellow,umber}=c
- const distant=farWall&&distantShop(THREE,farWall,wall,c)
+ const distant=farWall&&distantShop(THREE,farWall,wall,c,id)
  const pen=cornerPen(wall,c,o.blockStyle,distant)
  const {box,oval,rod,stroke,lintel,finish}=pen
  const openings=[]
@@ -320,7 +320,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   }
   holes.push({x:4,y:ground,r:252,b:ground+48})
   panel(4,ground,252,ground+48,9)
-  box(128,ground+24,3,246,46,10,steel,.9)
+  box(128,ground+24,3,246,46,10,steel,.9,0,true)
   for(const x of [53,203])box(x,ground+159,1,80,4,7,steel,.7)
  }else if(id==='soda209'){
   for(const [x,y,r,b] of [[15,51,95,146],[157,51,197,146],[201,34,244,163]])inset(x,ground+y,r,ground+b,6,false)

@@ -24,7 +24,7 @@ function blockInk(T,wall,palette,distant=null){
    const pair=[-1,1].map(k=>[a+nx*r*k,b+ny*r*k,z,a,b,z,col])
    if(last)for(const vertex of [last[0],pair[0],pair[1],last[0],pair[1],last[1]])strokes.vertex(...vertex)
    // Thin out long strokes without changing pressure, breaks or phase.
-   if(distant&&len>=38&&(i%2===0||i===steps)){
+   if(distant&&len>=distant.minStroke&&(i%2===0||i===steps)){
     if(anchor)for(const v of [anchor[0],pair[0],pair[1],anchor[0],pair[1],anchor[1]])distant.ink.vertex(...v)
     anchor=pair
    }
@@ -49,13 +49,16 @@ function blockInk(T,wall,palette,distant=null){
 
 // Retain the depth of the painted panels and their projecting trim. At
 // distance an open-backed strip is enough for a sill, hood or roof cap.
-function distantShop(T,far,wall,palette){
+function distantShop(T,far,wall,palette,id){
  far.position.copy(wall.position)
  far.scale.copy(wall.scale)
  const ink=bodegaStrokes(T,far,palette),p=[],rgb=[],base=[]
  function box(x,y,z,w,h,d,c,rot,sign){
   const cloth=rot!==0,hem=w===20&&z===44
-  if(!cloth&&!hem&&(z<0||Math.max(w,h)<38))return
+  // Replace the deli's individual fruit slats (52 units) and thin legs
+  // with a pair of crates below. Keep its projecting sign at both levels.
+  const blade=id==='deli'&&d===48
+  if(!cloth&&!hem&&!blade&&(z<0||Math.max(w,h)<(id==='deli'?53:38)))return
   const color=new T.Color(c)
   const l=x-w/2,r=x+w/2,t=y-h/2,b=y+h/2,a=z-d/2,f=z+d/2
   function face(quad,light=1){
@@ -81,6 +84,13 @@ function distantShop(T,far,wall,palette){
   }
  }
  function finish(){
+  if(id==='deli'){
+   for(const x of [149,204]){
+    box(x,346,29,53,11,12,x===149?'#ef984a':'#a1ad58',0)
+    box(x,358,18,54,23,32,palette.clay,0)
+    box(x,358,34,53,6,2,palette.sand,0)
+   }
+  }
   const g=new T.BufferGeometry(),m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
   g.setAttribute('position',new T.Float32BufferAttribute(p,3))
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
@@ -89,7 +99,7 @@ function distantShop(T,far,wall,palette){
   far.add(new T.Mesh(g,m))
   ink.finish()
  }
- return {box,finish,ink}
+ return {box,finish,ink,minStroke:id==='deli'?55:38}
 }
 
 // Build details into the existing face and ink batches. Leave the sign art,
@@ -129,13 +139,31 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
   return
  }
  const top=h-166
+ if(id==='earlyCup'){
+  // One storey. Follow the two planted bays below the existing frieze.
+  for(const x of [10,159]){
+   box(x+43.5,52,1,87,2,5,umber,.7)
+   box(x+43.5,135,1,84,3,6,brown,.8)
+   mark(x+5,138,x+49,138,1,1.4,sand)
+  }
+  box(128,153,2,55,3,8,sand,.95)
+  return
+ }
+ if(id==='sole'){
+  // Frame both moving leaves and keep the custom shoe display clear.
+  box(128,top+2,8,248,4,9,sand,1)
+  box(128,top+48,8,248,4,9,denim,1.3)
+  for(const x of [12,94,162,244])box(x,top+106,2,4,109,9,denim,1.1)
+  mark(97,h-2,137,h-2,2,1.2,brown)
+  return
+ }
  if(id==='midCup'){
   box(128,top+4,4,247,5,11,sand,1)
   mark(10,top+6,12,h-8,1,1.7,brown)
   mark(246,top+6,245,h-8,1,1.7,brown)
   return
  }
- const soda=id==='soda209',left=id==='records',door=left?15:183,x=left?84:18
+ const soda=id==='soda209',left=id==='records'||id==='deli',door=left?15:183,x=left?84:18
  const bottom=top+(soda?30:42)
  box(128,top+1,4,249,4,14,paper,1.35)
  box(128,bottom,5,248,3,12,trim||brown,1.6)
@@ -144,6 +172,24 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
   for(const y of [top+10,bottom-5])oval(s,y,10,1.12,paper,0)
  }
  if(soda)return
+ if(id==='firehouse'){
+  // Engine 3 has a full-height rolling bay instead of a shop sill.
+  box(95,top+48,4,165,6,12,sand,1.3)
+  for(const u of [16,174,242]){
+   box(u,top+107,2,5,114,9,umber,1.4)
+   box(u,h-13,4,7,23,10,sand,.85)
+   box(u,top+51,5,9,7,12,paper,.8)
+  }
+  box(212,top+52,3,59,5,9,sand,1)
+  // Pair of hooded bay lamps above the red door.
+  for(const u of [34,156]){
+   box(u,top+50,11,10,6,6,umber,.7)
+   box(u,top+51,15,7,3,3,yellow,.4)
+  }
+  mark(20,h-2,93,h-2,1,1.3,brown)
+  mark(104,h-2,166,h-2,1,.95,brown)
+  return
+ }
  for(const a of [door,door+58,x,x+154]){
   const ht=a===door||a===door+58?110:90
   box(a,top+53+ht/2,1,3.8,ht,6,trim||pine,1)
@@ -153,6 +199,7 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
  box(x+77,h-18,1,164,4,6,umber,.8)
  mark(x+12,h-21,x+57,h-21,7.4,1.15,brown)
  brick(x+21,h-14,sand)
+ if(id==='deli')return // Has a projecting lettered sign and produce stand.
  // Small enamel blade signs. Their symbols read along both approaches.
  const ax=left?231:25,ay=top+65
  rod([ax,ay-19,0],[ax,ay-19,38],1.25,ink)
@@ -162,6 +209,16 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
   const u=ax+side*2
   box(u,ay,23,.6,22,23,trim||pine,0)
   const bar=(y,z,w,l,col)=>box(u+side*.6,ay+y,23+z,.6,w,l,col,0)
+  if(id==='barber')for(let j=-2;j<=2;j++)bar(j*3,0,3,7,j%2?paper:j?red:denim)
+  if(id==='bagel'||id==='cycleFix'||id==='tireShop'){
+   oval(u+side,ay,23,1, id==='bagel'?sand:ink,0,9,9)
+   oval(u+side*2,ay,23,1,id==='bagel'?brown:paper,0,id==='bagel'?3:6,id==='bagel'?3:6)
+   if(id==='cycleFix')rod([u+side*3,ay-5,18],[u+side*3,ay+5,28],1,red)
+  }
+  if(id==='bagBakery'){
+   oval(u+side,ay,23,1,clay,0,6,10)
+   for(const z of [19,23,27])rod([u+side*2,ay-4,z+1],[u+side*2,ay,z-1],.8,sand)
+  }
   if(id==='toolsShop'){bar(2,0,13,3,yellow);bar(-5,0,5,14,paper)}
   if(id==='records'){oval(u+side,ay,23,1,ink,0,9,9);oval(u+side*2,ay,23,1,paper,0,3,3)}
   if(id==='books')for(let j=-1;j<=1;j++)bar(j,5*j,14-2*j,3,[yellow,paper,clay][j+1])
