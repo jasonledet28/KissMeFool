@@ -31,7 +31,7 @@ function sculptTownHead(role,p,lead,skip){
   // One swept crown. The first two rings tuck the hairline into the
   // forehead, then the combed section rolls forward over the temples.
   const crown=(row,a)=>{
-   const x=sin(a),z=cos(a),side=abs(x),rear=ease((.03-z)/.62)
+   const x=sin(a),z=cos(a),side=abs(x),rear=ease((.311-z)/.685)
    const part=ease((side-.44)/.14)
    const temple=mix(23+14*x*x-5*x,6+7*ease((side-.84)/.14),part*ease((side-.52)/.32))
    const edge=mix(temple,-59+14*side*side,rear)
@@ -78,17 +78,29 @@ function sculptTownHead(role,p,lead,skip){
   for(const s of [-1,1]){
    streak(t=>[5.12+.87*sin(PI*t)-1.5*t*t,s*(1.21+.95*t)])
    streak(t=>[2.67+.75*t,s*(2.01+.1*sin(PI*t))])
-   // Carry a single open C over the front and side of the pinna.
-   dot(skin,s*68,-8,5,13,17,14)
-   line(2.3,Array.from({length:29},(_,i)=>{
-    const a=1.97+3.76*i/28
-    const x=2.5+5.7*cos(a)**2,r=inside(1-(x/13)**2)
-    return V(s*(68+x),-8+16*r*sin(a),5+13.3*r*cos(a))
-   }))
-   line(1.8,Array.from({length:23},(_,i)=>{
-    const a=-.32+3.68*i/22,dy=6*sin(a),dz=6*cos(a)
-    const dx=inside(1-(dy/17)**2-(dz/14)**2)
-    return V(s*(68+13*(dx*.69-dz*.724/14)),dy-8,5+dz*.69+14*dx*.724)
+   // The temple runs behind the ear. The rim opens toward the cheek
+   // and the smaller fold follows the skin independently of view.
+   const cy=-5,cz=4
+   // Hollow the bowl under the fold, keeping the outside edge full.
+   const bowl=(y,z)=>z-5*ease((z+8)/15)*ease((14-abs(y))/8)
+   const ear=dot(skin,s*68,cy,cz,13,15.5,14)
+   const vertices=ear.geometry.attributes.position
+   for(let i=0;i<vertices.count;i++){
+    vertices.setZ(i,bowl(15.5*vertices.getY(i),14*vertices.getZ(i))/14)
+   }
+   const rim=Array.from({length:37},(_,i)=>{
+    const a=.595+(TAU-1.15)*i/36
+    const x=3.8-1.53*sin(a)**2
+    const r=inside(1-(x/13)**2)
+    return V(s*(68+x),cy+15.1*r*sin(a),cz+14.7*r*cos(a))
+   })
+   line(2.5,rim.slice(0,11))
+   line(2.5,rim.slice(24))
+   for(const p of [rim[0],rim[rim.length-1]])dot(black,p.x,p.y,p.z,2.5,2.5,2.5)
+   line(1.63,Array.from({length:23},(_,i)=>{
+    const a=.96+2.72*i/22,dy=4.45*sin(a)-1.64,dz=6.4*cos(a)+1.05
+    const dx=inside(1-(dy/15.5)**2-(dz/14)**2)
+    return V(s*(68+13*(dx*.63-dz*.7766/14)),cy+dy,cz+bowl(dy,dz*.63+14*dx*.7766))
    }))
    const tuft=dot(black,15*s,-23,51,19,10,9.5)
    tuft.rotation.set(0,s*.36,-s*.23,'YXZ')
