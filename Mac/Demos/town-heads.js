@@ -71,7 +71,7 @@ function sculptTownHead(role,p,lead,skip){
    }
    skip.add('mustache');skip.add('mustache_right')
   }
- }else if(['kid','r0','r26','r28','r32'].includes(role)){
+ }else if(['kid','r9','r15','r0','r26','r28','r32'].includes(role)){
   const rabbit=role==='r0',fish=role==='r26',dino=role==='r32',monster=role==='r28'
   const rx=w*.49,ry=h*.49,off=w*(.5-l.px)
   depth=rx*(fish?.77:.88)
@@ -80,15 +80,20 @@ function sculptTownHead(role,p,lead,skip){
   const n=dino?2.84:monster||rabbit?2.16:2
   const jaw=y=>dino?8*ease((-y+1)/22):0
   const bend=dino?1.52:n
+  // Roll both cheeks into a shallow bridge so the near eye has paper
+  // beyond it in profile. Use the identical surface for the face ink.
+  const rounded=['kid','r9','r15'].includes(role)
+  const bridge=(x,y)=>rounded?9.8*Math.exp(-((x/9)**2)-((y+2)/21)**2):0
   surface=(x,y)=>{
    const r=max(0,1-abs(y/ry)**n)**(1/n)
-   return jaw(y)+depth*r*max(0,1-abs((x-off)/(rx*r||1))**bend)**(1/bend)
+   return jaw(y)+bridge(x-off,y)+depth*r*max(0,1-abs((x-off)/(rx*r||1))**bend)**(1/bend)
   }
   const rows=Array.from({length:41},(_,i)=>-PI*.5+PI*i/40)
   ring(node,tag,skin,rows,(b,a)=>{
    const latitude=pow(cos(b),2/n)
    const y=ry*pow(sin(b),2/n)
-   return V(off+rx*pow(sin(a),2/bend)*latitude,y,jaw(y)+depth*pow(cos(a),2/bend)*latitude)
+   const x=rx*pow(sin(a),2/bend)*latitude
+   return V(off+x,y,jaw(y)+depth*pow(cos(a),2/bend)*latitude+(cos(a)>0?bridge(x,y):0))
   },64)
   const gold=0xffc242
   if(dino||monster){
@@ -293,7 +298,7 @@ function sculptTownHead(role,p,lead,skip){
   ring(orbit,229,0xffc340,[[0,68,68],[-3.6,75,75],[0,80,80],[3.6,75,75],[0,68,68]],shape,96)
   skip.add('ring');skip.add('ring_back')
  }else return false
- p.solidEyes=['r10','buyer','r16','kid','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
+ p.solidEyes=['r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
  p.radius=depth
  p.zAt=(x,y)=>lead+surface(x-origin.x,y-mid)
  p.tag=tag

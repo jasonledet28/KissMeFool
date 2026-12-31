@@ -129,6 +129,12 @@ function makeTownLegs(root,body,parts,key){
   const joint=egg(root,color,0,0,0,r)
   const tag=(id==='r27'||court)?(side<0?215:216):side<0?165:166
   for(const mesh of [thigh,shin,joint])paintMesh(mesh,tag)
+  if(id==='r15'){
+   // Keep the denim over the sneaker collar through knee flexion.
+   const cuff=rod(shin,color,18.8,V(0,-1.03,0),V(0,-.29,0),15.5,32)
+   paintMesh(cuff,tag)
+   paintMesh(rod(shin,ink,18.6,V(0,-.94,0),V(0,-.89,0),18.5,32),tag)
+  }
   if(id==='r15'&&side<0){
    const rim=egg(shin,ink,0,.18,r-.52,8.5,.128,2,20)
    const tear=egg(shin,paper,0,.18,r-.3,6.8,.086,2.1,20)

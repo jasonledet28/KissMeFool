@@ -155,6 +155,13 @@ function makeTownArms(key,body,parts,bundle,joints){
     a=mix(a,wave?1.53:ollie||full?.75:.83,raise)
     b=mix(b,wave?2.36+.1*flutter:2.09+.26*speak,raise)
     x=mix(x,-.18,raise);y=mix(y,-.31,raise)
+    if(id==='r9'||id==='r15'||id==='kid'){
+     // Swing in front of the side locks before opening the palm.
+     a=mix(a,id==='kid'?1.01:.82,wave)
+     b=mix(b,2.54+.14*flutter,wave)
+     x=mix(x,-1.23,wave)
+     y=mix(y,1.33,wave)
+    }
     if(small||id==='r28'){
      // A small chest sits directly under the cheeks. Reach forward
      // and out, with the wrist clear of the face as the palm rises.
@@ -166,6 +173,11 @@ function makeTownArms(key,body,parts,bundle,joints){
     hand=mix(hand,b,raise)+.24*flutter
     roll=s*(.48+.24*weight-3.5*raise)
     if(small||id==='r28')roll+=s*.68*wave
+    if(id==='r9'||id==='r15'||id==='kid'){
+     hand=mix(hand,2.32+.29*flutter,wave)
+     roll+=s*.40*wave
+     if(id==='kid')y=mix(y,1.1,wave)
+    }
    }
    if(weight>0){
     // During the pass keep the fingers outside the shorts. Only open

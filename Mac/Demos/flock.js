@@ -7,7 +7,7 @@ const syncFlock3=(()=>{
  const rust=0xd39e88,mist=0xb2c0d0,sun=0xf2ba4b,coral=0xe77c57
  // Kind, torso pivot, eye height & spacing, shoulder, plumage, spring.
  const profiles=[
-  ['cap',93,171,13,101,paper,1.09],
+  ['cap',93,177,13,105,paper,1.09],
   ['puff',102,126,21.25,102,sea,1.27],
   ['short',70,128,10.5,80,blue,1.06],
   ['block',102,126,18.5,102,apricot,.79],
@@ -20,11 +20,11 @@ const syncFlock3=(()=>{
   ['block',94,118,18.5,94,apricot,.85],
   ['owl',102,126,21.25,102,sage,.74],
   ['tall',91,157,7.75,100,mist,1.12],
-  ['short',70,118,10.5,80,rust,1.1],
+  ['short',70,118,10.5,82,rust,1.1],
   ['triangle',102,115,10.5,90,sun,.96],
   ['short',70,135,10.5,80,sea,1.18],
   ['egg',102,126,18.5,102,blue,.89],
-  ['tall',63,128,7.75,72,apricot,1.015],
+  ['tall',63,130,7.75,76,apricot,1.015],
   ['short',70,139,10.5,80,sage,1.13],
   ['short',70,130,10.5,80,mist,1.06]
  ]
@@ -85,7 +85,7 @@ const syncFlock3=(()=>{
  function plumage(p,k,kind,y){
   const lift=rows=>rows.map(([h,...row])=>[y+h,...row])
   switch(kind){
-   case 'cap':return surface(p,paper,[[40,0,0],[42,17,14],[48,32,25],[60,41,32],[75,43,36],[94,37,31],[120,25,23],[137,21,20],[152,27,24],[169,34,31],[186,30,28],[197,18,18],[201,0,0]])
+   case 'cap':return surface(p,paper,[[42,0,0],[44,17,14],[50,32,25],[62,42,33],[76,44,36],[96,38,32],[122,26,24],[141,21,20],[157,28,25],[175,34,31],[192,31,29],[203,18,18],[207,0,0]])
    case 'tall':case 'short':{
     const tall=kind==='tall',w=tall?42:50,d=tall?54:62,h=tall?31:38,upper=tall?27:26
     return surface(p,paper,lift([[-h,0,0],[-h*.9,w*.5,d*.5],[-h*.63,w*.83,d*.83],[-h*.27,w*.99,d*.99],[upper*.16,w*.98,d*.98],[upper*.66,w*.76,d*.76],[upper*.92,w*.46,d*.46],[upper,0,0]]))
@@ -156,7 +156,8 @@ const syncFlock3=(()=>{
   if(k===0||k===2||k===19){
    const c=k===0?0x83acc2:k===2?sun:mist
    const cap=tag(group(crest,0,k===0?12:11,0),204)
-   const dome=surface(cap,c,[[-1,0,0],[0,35,35],[12,34,34],[24,30,30],[32,24,24],[38,13,13],[39,0,0]])
+   const dome=surface(cap,c,k?[[-1,0,0],[0,35,35],[12,34,34],[24,30,30],[32,24,24],[38,13,13],[39,0,0]]:
+    [[-1,0,0],[0,34,35],[11,33,34],[23,29,30],[32,22,23],[38,13,14],[40,6,6],[40.5,0,0]])
    if(k===19){
     for(const s of sides)ellipse(cap,c,s*31,-12,1,8,19,16)
     ellipse(cap,c,0,0,0,35,4,35)
@@ -164,7 +165,13 @@ const syncFlock3=(()=>{
     const peak=ellipse(cap,c,0,k?0:1,27,k?36:47,k?4.8:5.1,41)
     peak.rotation.x=k?.025:-.07
     if(!k){
-     egg(cap,c,0,39,0,4.1,3,4.1)
+     tag(peak,205)
+     peak.scale.set(48,5.25,44)
+     ellipse(cap,c,0,41,0,4.1,3.4,4.1)
+     // Rear cap opening follows the dome, with a narrow band below.
+     const opening=tag(group(cap,0,0,-35.8),205)
+     surface(opening,paper,[[0,12,3.2],[4,11,3.3],[8,8,3.4],[10,5,3.1],[11,0,0]],1,32)
+     tag(ellipse(cap,c,0,.6,-35.2,14,1.55,2.4),206)
      const line=[]
      for(let i=0;i<39;i++)line.push([.15*(36-i),i])
      mark(cap,dome,1,line)
@@ -194,13 +201,16 @@ const syncFlock3=(()=>{
   }
   if(k===13){
    const tuft=tag(group(crest,0,33,0),204),leaf=0x95ae73
-   ellipse(tuft,leaf,0,0,0,44,22,36)
-   for(let i=-2;i<=2;i++)ellipse(tuft,leaf,16*i,13-5*i*i,2,16,18,29)
+   // Overlapping florets give the same scalloped brow on a full turn.
+   ellipse(tuft,leaf,0,4,0,39,20,35)
+   for(const [x,y,z,r] of [[-31,3,1,16],[-24,14,-9,15],[-6,22,2,17],[17,17,-2,18],[31,5,1,17],
+    [-15,4,21,16],[8,3,22,16],[25,8,16,13],[-12,7,-20,17],[15,6,-20,16]])
+    ellipse(tuft,leaf,x,y,z,r,r*1.08,r)
   }
   if(k===17)for(let i=-2;i<=2;i++){
-   const quill=tag(group(crest,i*6,13,2-abs(i)),205+(i&1))
-   quill.rotation.z=-i*.426;quill.rotation.x=i*.45
-   surface(quill,color,[[-3,0,0],[2,4,4],[31,10,8],[45,9,7],[52,5,4],[54,0,0]],1,16)
+   const quill=tag(group(crest,i*6,11,2-abs(i)),205+(i&1))
+   quill.rotation.z=-i*.395;quill.rotation.x=i*.39
+   surface(quill,color,[[-4,0,0],[2,5,5],[31,10.5,10],[46,11,10],[53,9.3,8.5],[57,6,5.6],[59,0,0]],1,24)
   }
   if(k===18){
    const scarf=tag(group(p,0,y-37,20),204)
@@ -261,13 +271,19 @@ const syncFlock3=(()=>{
   const jaw=group(lower)
   jaw.rotation.x=PI/2
   surface(jaw,sun,[[-4,0,0],[0,9,4,0],[10,9,4,1],[20,4,4,3],[k===7?43:26,0,0,4]])
+  if(k===13||k===17){
+   bill.position.y+=2.5
+   jaw.scale.z=1.72
+   jaw.rotation.x+=.11
+  }
   return {eyes,lower}
  }
  function feathers(parent,k,torso,sy,col){
   const cap=!k,[w,d]=torso.ring(sy)
-  const tail=tag(group(parent,0,sy-(k===14?32:23),-d*.72),202)
+  const tail=tag(group(parent,0,sy-(k===14?32:k===17?16:23),-d*(k===17||k===13?.52:.72)),202)
   tail.name='Tail'
   if(!cap){
+   if(k===17||k===13)ellipse(tail,col,0,0,-6,11,11,17)
    const blades=group(tail)
    blades.rotation.x=-PI/2+.24
    surface(blades,col,[[0,0,0],[2,13,12],[36,23,22,7],[43,24,20,9],[46,0,0,10]],.73,20)
@@ -284,7 +300,7 @@ const syncFlock3=(()=>{
   const wings=[]
   const wing=tag(group(parent),204)
   const shell=surface(wing,col,[[-51,0,0,-39],[-47,8,17,-37],[-39,13,26,-29],[-25,16,34,-21],[-11,15,32,-17],[-3,10,22,-14],[2,0,0,-10]],.9,26)
-  shell.mesh.rotation.x=-.11
+  shell.mesh.rotation.x=cap?-.26:-.11
   const front=group(wing)
   front.rotation.x=-.11
   if(k===15){
@@ -312,6 +328,7 @@ const syncFlock3=(()=>{
    const panel=side<0?wing.clone():wing
    hinge.add(panel)
    panel.scale.set(side*(cap?.81:1),cap?.77:.86,cap?.68:1.06)
+   if(k===13||k===17)panel.scale.set(side*1.14,.92,1.03)
    wings.push({hinge,side})
   }
   return {wings,tail}
@@ -332,19 +349,23 @@ const syncFlock3=(()=>{
    const foot=tag(group(root),202)
    if(k){
     surface(foot,sun,[[0,0,0,5],[.28,9,14,5],[2,9.4,15,5],[5,8.8,12,3],[9,7,8,0],[12,4,5,0],[13,0,0,0]],.93,22)
+    if(k===13||k===17)foot.children[0].geometry.scale(1.12,1.16,1.06)
    }else{
     const arch=[]
     for(let i=-10;i<=10;i++)arch.push(V(1.32*i,1.8+8.2*(1-(i/10)**2),3+.9*i*side))
     path(foot,ink,1.8,arch,20)
+    path(foot,ink,1.8,[V(0,10,3),V(.6*side,7,9),V(side,1.8,15)],10)
    }
    const leg=tag(rod(root,ink,1.9,V(),V(0,1)),201)
-   const pos=foot.children[0].geometry.attributes.position
    const sole=foot.userData.sole=[]
    // Retain only the lowest vertex at each depth.
    const lowest=new Map()
-   for(let i=0;i<pos.count;i++){
-    const z=pos.getZ(i)
-    lowest.set(z,min(lowest.get(z)??Infinity,pos.getY(i)))
+   for(const toe of foot.children){
+    const pos=toe.geometry.attributes.position
+    for(let i=0;i<pos.count;i++){
+     const z=pos.getZ(i)
+     lowest.set(z,min(lowest.get(z)??Infinity,pos.getY(i)))
+    }
    }
    for(const [z,y] of lowest)sole.push([y,z])
    feet.push({side,leg,foot})
@@ -424,7 +445,8 @@ const syncFlock3=(()=>{
     .039*shift+.19*tuck+max(flap,flutter)*1.44+.32*hit
    // Both joints swivel forward to clear the flank as they open. The
    // same vane folds to the tail again without swapping profile art.
-   hinge.rotation.set(.04+spread*.36,side*(.08-.48*spread),side*(.43+spread),'ZYX')
+   const fold=k===13||k===17?.55:k===0?.37:.43
+   hinge.rotation.set(.04+spread*.36,side*(.08-.48*spread),side*(fold+spread),'ZYX')
   }
   for(const {side,leg,foot} of feet){
    const step=castStep(gait,side,(run?12:9)*spring*(k===12?1.45:1))

@@ -340,6 +340,10 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const eye=group(head,x-skull.origin.x,y-skull.origin.y,skull.zAt(x,y)-(dino?.55:.27))
   eye.name=id
   const r=l.w*l.scale*(dino?.64:.46)
+  if(['kid','r15','r9'].includes(role)){
+   eye.rotation.y=id==='eye_left'?-.46:.46
+   eye.position.z+=1.4
+  }
   if(role==='buyer'||role==='r10')eye.position.z+=1.6
   if(role==='r10'&&id==='eye_left')eye.position.z+=1
   if(dino)eye.rotation.y=id==='eye_left'?-.66:.66
