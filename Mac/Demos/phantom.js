@@ -211,15 +211,18 @@ const ghostPose=(()=>{
  const drape=sheet.getObjectByName('Drape')
  drape.frustumCulled=false
  drape.material=new T.ShaderMaterial({
-  side:T.DoubleSide,extensions:{derivatives:true},uniforms:{beat:{value:beat},speaking:{value:0}},
+  side:T.DoubleSide,extensions:{derivatives:true},uniforms:{beat:{value:beat},trail:{value:0},speaking:{value:0}},
   vertexShader:`
    uniform vec4 beat;
+   uniform float trail;
    attribute vec3 fold;
    varying vec3 sheetPoint;
    void main(){
     sheetPoint=position;
     sheetPoint.y-=dot(fold,beat.xyz)*.48;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(sheetPoint,1.);
+    vec3 cloth=sheetPoint;
+    cloth.z-=trail*(1.-smoothstep(-8.,78.,sheetPoint.y));
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(cloth,1.);
    }`,
   fragmentShader:`
    uniform vec4 beat;
@@ -282,96 +285,83 @@ const ghostPose=(()=>{
   shin.material=legInk
   const side=i?1:-1,shoe=makeCastSneaker(side)
   ghost.body.add(shoe)
-  // Store both ends of each sole ring, in the sneaker's own units.
-  const pos=shoe.children[0].geometry.attributes.position,sole=[]
-  for(let i=0;i<pos.count;i+=48){
-   for(const j of [i,i+24])sole.push([pos.getY(j)*.93,pos.getZ(j)*.93])
-  }
-  return {side,shoe,shin,sole}
+  return {side,shoe,shin}
  })
- const ankle=V(),hip=V(),up=V(0,1)
- // The wire pair resets its source phase whenever the speaker changes.
- // Carry the hover through that reset, retaining each clip's authored rate.
- let wire
+ const ankle=V(),hip=V()
+ // Only continuous play has a previous velocity. Keep the pose picker and
+ // frame seeks deterministic, including when orbiting a frozen frame.
+ let flight
  return function ghostPose(source,t){
   const u=source.userData,raw=u.phase??t*.55
-  let cycle=raw,mix=1
-  if(!u.actorHeight&&u.openingRole==='ghost'){
-   if(!wire||wire.source!==source||t<wire.t||t-wire.t>.25)
-    wire={source,t,act:u.act,offset:0,start:t-1}
-   if(wire.act!==u.act){
-    wire.act=u.act
-    wire.offset=wire.cycle-raw
-    wire.start=t
-    wire.from=wire.last
-   }
-   wire.t=t
-   cycle=wire.cycle=(raw+wire.offset+1)%1
-   const f=min(1,(t-wire.start)/.18)
-   mix=f*f*(3-2*f)
-  }
-  const phase=cycle*TAU
   const talk=u.act==='Talk',run=u.act==='Run',moving=run||u.act==='Walk'
-  const s=sin(phase),b=(u.castMotion?.bounce??100)/100,tilt=(u.castMotion?.tilt??100)/100
-  // The wire performance and explicit Float keep their classic hover.
-  // The review uses the saved, speed-adjusted phase for each action.
-  const hover=!u.actorHeight||u.act==='Float',rest=u.act==='Rest'
-  const nod=talk?sin(3*phase):0
-  const ground=rest?0:moving?(run?3-5*cos(2*phase-.7):2-3*cos(2*phase-.7)):2.2*s+3*abs(nod)
-  const sway=moving?1.5*sin(phase-.35):0
-  const step=run?13*sin(2*phase)-3:8*sin(2*phase)+3*cos(2*phase)+1
-  let lift=!hover?ground*b:38+.93*b*12*s+(moving?b*(4*s-.93*step):0)+(talk?5.58*abs(sin(3*phase)):0)
-  let lean=!hover?(rest?0:talk?5*nod+2*s:moving?3*s:1.8*s):talk?5*sin(3*phase)+2*s:6+4*sin(phase-.6)+(moving?(run?11+4*s:3+2*s):1.3*s)
-  let drift=hover?(moving?1.86*s:0):sway
-  lean*=tilt
-  if(!u.actorHeight&&u.openingRole==='ghost'){
-   if(mix<1){
-    lift+=(wire.from.lift-lift)*(1-mix)
-    lean+=(wire.from.lean-lean)*(1-mix)
-    drift+=(wire.from.drift-drift)*(1-mix)
+  const rest=u.act==='Rest',float=u.act==='Float'
+  const b=Math.min(1.5,(u.castMotion?.bounce??100)/100),tilt=(u.castMotion?.tilt??100)/100
+  let cycle=rest?0:raw,mix=1,coast=0,catchUp=0
+  const live=!u.actorHeight
+  if(live){
+   if(!flight||flight.source!==source||t<flight.t||t-flight.t>.25)
+    flight={source,t,act:u.act,offset:0,start:t-1}
+   if(flight.act!==u.act){
+    const old=flight.act
+    flight.stop=!moving&&(old==='Run'?1.35:old==='Walk'?1:0)
+    flight.act=u.act
+    flight.offset=flight.cycle-raw
+    flight.start=t
+    flight.from=flight.last
    }
-   wire.last={lift,lean,drift}
+   flight.t=t
+   cycle=flight.cycle=(raw+flight.offset+1)%1
+   const dt=t-flight.start,f=min(1,dt/(flight.stop ? .34 : .2))
+   mix=f*f*(3-2*f)
+   if(flight.stop){
+    // A small surge, delayed pendulum swing, then a quiet recovery.
+    const p=min(1,dt/.56)
+    coast=flight.stop*14*sin(PI*p)*(1-p)
+    catchUp=flight.stop*16*sin(PI*p)**2
+   }
   }
-  const heading=Math.atan2(u.hx??-.35,u.hz??1)
-  ghost.root.rotation.y=heading
-  sheet.position.set(drift,73+lift,0)
-  const pitch=hover||rest?0:talk?3+3*nod:moving?(run?11:3)+2*s:1.2*s
-  sheet.rotation.set(pitch*tilt*PI/180,0,-lean*PI/180)
-  beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(phase/TAU-.68)/.05))
+  const phase=cycle*TAU,s=sin(phase),lag=sin(phase-.82)
+  const nod=talk?sin(2*phase):0
+  const lift=rest?0:float?38+11*b*s:moving?(run?36:34)+(run?10:16)*b*s:27+6*b*s+2*nod
+  // Base pitch belongs to the silhouette even with the saved tilt at zero.
+  const pitch=rest?0:(run?13:moving?5:talk?2+3*nod:1)+tilt*1.8*lag
+  const roll=rest?0:(float?6:0)+tilt*(talk?3*nod+2*s:3*lag)
+  const swing=rest?0:sin(phase-1.1)
+  const trailing=run?38:moving?18:float?9:3
+  const pose={lift,pitch,roll,drift:rest?0:2*s,
+   stream:run?16+3*lag:moving?6+2*lag:0,
+   crownY:rest?0:4*sin(phase-1.2)+2*nod,
+   crownZ:rest?0:-pitch*.8+2*lag,
+   crownTilt:rest?0:4*sin(phase-1.65)+5*nod,
+   z:coast,trail:rest?0:-trailing+(moving?10:6)*swing,
+   drop:rest?0:3*(lag-s),toe:rest?0:(run?14.5:moving?13:8)+3*swing,
+   spread:rest?4:float?34:moving?17:14,
+   flutter:rest?0:sin(phase-.65),rock:rest?0:cos(phase-.65)}
+  if(live){
+   if(mix<1)for(const key in pose)pose[key]+=(flight.from[key]-pose[key])*(1-mix)
+   pose.trail+=catchUp
+   flight.last=pose
+  }
+  ghost.root.rotation.y=Math.atan2(u.hx??-.35,u.hz??1)
+  sheet.position.set(pose.drift,73+pose.lift,pose.z)
+  sheet.rotation.set(pose.pitch*PI/180,0,-pose.roll*PI/180)
+  beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(cycle-.68)/.05))
+  drape.material.uniforms.trail.value=pose.stream
   drape.material.uniforms.speaking.value=talk?1:0
-  crown.position.set(-16,181+4*sin(phase-1.2),4)
-  crown.rotation.z=(23-4*cos(phase))*PI/180
+  crown.position.set(-16,181+pose.crownY,4+pose.crownZ)
+  crown.rotation.z=(23+pose.crownTilt)*PI/180
   crown.rotation.y=.23
-  const gait=castGait(phase/TAU,run,+moving,run?155:112,u.castMotion)
-  for(const {side,shoe,shin,sole} of feet){
-   if(!hover){
-    // Independent lanes let the far shoe pass behind its partner.
-    const step=castStep(gait,side,run?13:10)
-    const pitch=step.pitch*.62,c=cos(pitch),sn=sin(pitch)
-    let low=Infinity
-    for(const [y,z] of sole)low=min(low,y*c-z*sn)
-    shoe.rotation.set(pitch,0,0,'ZXY')
-    shoe.position.set(side*20,step.lift-low,step.z+side*4)
-    shoe.userData.turnBow(0)
-    ankle.set(0,27.9,0).applyQuaternion(shoe.quaternion).add(shoe.position)
-    hip.set(side*19,34,side*4).applyQuaternion(sheet.quaternion).add(sheet.position)
-    between(shin,ankle,hip)
-    continue
-   }
-   const swing=sin(phase-.8+side*.45)
-   const ax=side*19.6-13+11*sin(phase-.8+side*.42)
-   const ay=max(18,lift-8-4*swing)+27.9
-   const pitch=(12+9*sin(phase+side))*PI/180
-   shoe.rotation.set(0,.24+side*.035,-pitch,'ZXY')
-   shoe.userData.turnBow(-shoe.rotation.y)
-   const depth=-side*32
-   ankle.set(ax,ay,depth)
+  for(const {side,shoe,shin} of feet){
+   // Both shoes trail the same current with staggered height and depth.
+   // The legs remain single ink strokes ending inside the sneaker cuffs.
+   const toe=(pose.toe+side*2*pose.rock)*PI/180
+   shoe.rotation.set(toe,0,0,'ZXY')
+   shoe.userData.turnBow(0)
+   ankle.set(side*(rest?20:22)+pose.drift*.5,27.9+pose.lift+pose.drop+side*3*pose.flutter,
+    pose.z+pose.trail+side*(pose.spread+3*pose.rock))
    shoe.position.set(0,-27.9,0).applyQuaternion(shoe.quaternion).add(ankle)
-   hip.set(side*16,34,depth*.28).applyQuaternion(sheet.quaternion).add(sheet.position)
-   // Solid ink from the underside of the sheet into the cuff.
-   shin.position.lerpVectors(ankle,hip,.5)
-   shin.scale.y=hip.sub(ankle).length()
-   shin.quaternion.setFromUnitVectors(up,hip.normalize())
+   hip.set(side*19,34,side*4).applyQuaternion(sheet.quaternion).add(sheet.position)
+   between(shin,ankle,hip)
   }
  }
 })()

@@ -10,7 +10,7 @@ ctx.scene.add(m)
 ctx.cam.position.set(0,1.1,5)
 const start=source.lastIndexOf('window.makeOpeningCast=')
 assert(start>=0,'Missing opening cast')
-const {ghost,syncCast}=vm.runInContext(source.slice(start).replace('return rendererPass','return {ghost,syncCast}')+'\nwindow.makeOpeningCast()',ctx)
+const {ghost,syncCast,ghostPose}=vm.runInContext(source.slice(start).replace('return rendererPass','return {ghost,syncCast,ghostPose}')+'\nwindow.makeOpeningCast()',ctx)
 const boots=ghost.body.children.filter(o=>/high-top$/.test(o.name))
 assert.equal(boots.length,2)
 // A separating plane between the shells, soles and laces proves clearance
@@ -59,3 +59,22 @@ for(const act of ['Idle','Walk','Run','Talk'])for(let i=0;i<48;i++){
 }
 assert.equal(samples,23040)
 console.log('Ghost high-tops clear and follow heading in',samples,'poses. Minimum separating gap',minGap)
+
+// The opening used to float while the editor planted the same sneakers.
+// Exercise the review signature independently, including zero gait tilt.
+for(const act of ['Idle','Walk','Run','Float','Talk']){
+ const sheet=ghost.body.getObjectByName('Patched sheet')
+ for(let i=0;i<48;i++){
+  ghostPose({userData:{actorHeight:1.85,act,phase:i/48,castMotion:{tilt:0}}},i/24)
+  ghost.body.updateMatrixWorld(true)
+  if(act==='Run')assert(sheet.rotation.x>.1,'Run lost its forward lean')
+  for(const boot of boots){
+   const points=boot.children[0].geometry.attributes.position
+   for(let j=0;j<points.count;j++){
+    point.fromBufferAttribute(points,j).applyMatrix4(boot.matrix)
+    assert(point.y>0,act+' touched the floor at '+i+'/48')
+   }
+  }
+ }
+}
+console.log('Ghost stays airborne in every moving review pose.')

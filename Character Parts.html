@@ -4909,7 +4909,12 @@ function joinActions(from,to,progress,project){
  // performance. Carry those joints through a change without inheriting
  // the body transform a second time. Preserve the destination's stack.
  if(from.mats.classic&&to.mats.classic){
-  const t=Math.max(0,progress),w=t*t*(3-2*t),mix=(x,y)=>x+w*(y-x)
+  // Ease the whole Ghost through a stop, including each ankle and
+  // its connecting line. Keep the saved destination and the clock intact.
+  const stop=to.mats.classic.sheetPath&&['Walk','Run'].includes(from.act)&&['Idle','Talk'].includes(to.act)
+  const t=Math.max(0,progress),smooth=u=>u*u*(3-2*u)
+  const w=stop?(t<.69?1.07*smooth(t/.69):1+.07*smooth((1-t)/.31)):smooth(t)
+  const mix=(x,y)=>x+w*(y-x)
   const old=new Map(from.ls.map(l=>[l.id,l]))
   const out=Object.assign(new Map(to.mats),to.mats,{legs:new Map(to.mats.legs)})
   for(const l of to.ls){
@@ -6498,7 +6503,7 @@ function frameDrawing(l,item,time,stillTalk=false,court=false){
 // The neutral drawings stay editable. Transfer the original motion relative
 // to each stock pivot, including any saved offset, resize or rotation.
 function classicMotion(mats,ls,dir,act,time,motion,project,name){
- if(!['Mountain · Ink','Ghost · Ink'].includes(name)||['Float','Hop'].includes(act))return
+ if(!['Mountain · Ink','Ghost · Ink'].includes(name)||act==='Hop'||act==='Float'&&name!=='Ghost · Ink')return
  const ghost=name==='Ghost · Ink'
  const sample=sampleClassic(ghost?1:0,dir,act,time,motion),side=sample.side
  const originals=templates[name][['front','¾ R','side','Rear R','back','Rear L','Left','¾ L'][dir]]

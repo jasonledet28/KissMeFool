@@ -81,6 +81,12 @@ for(const [who,part] of ['Mountain · Ink','Ghost · Ink'].entries()){
   assert(play(api.library),'an equivalent stock registration lost its knee')
   assert(!play({custom:{[leg.k]:{url:'custom'}}}),'custom leg replaced by procedural ink')
  }
+ if(who===1)for(const act of ['Idle','Walk','Run','Float','Talk']){
+  for(let dir=0;dir<8;dir++)for(let i=0;i<48;i++){
+   const pose=api.rig({...c,dir,act,tilt:0},i/48)
+   for(const f of pose.feet)assert(Math.max(f.heelY,f.toeY)<0,act+' grounded at '+dir+' '+i)
+  }
+ }
  const l=views.side.find(l=>l.id==='shoe_right')
  l.poses={Run:{x:l.x+7}}
  api.originals.clear()

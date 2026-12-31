@@ -211,6 +211,18 @@ if(kid){
  if(n===3){rot*=.64;y=-L+(y+L)*(walk||run?.77:1)}
 }
 rot*=lean
+// The crowned Ghost glides even at zero gait tilt. Keep the travelling
+// pitch separate from the adjustable rocking of the sheet.
+const glide=ghost&&!rest&&(walk||run||talk||A==='Idle'||A==='Float')
+if(glide){
+ const facing=[0,.72,1,.72,0][v],float=A==='Float'
+ const height=float?38:run?36:walk?34:27
+ const amplitude=float?11:run?10:walk?16:6
+ const nod=talk?sin(2*p):0
+ y=-L-height-amplitude*b*s-2*nod
+ x=(walk||run?2:1.1)*s
+ rot=(run?12:walk?4:0)*facing+lean*((talk?1.7:2.4)*s+4.6*nod)
+}
 let parts=[],nodes=[],fx='',vehicle='',sheetPath=''
 function part(id,kind,art,X,Y,parent='',angle=0){
  parts.push({id,kind,parent,x:X,y:Y,angle,art:G(castInk(art,kind),X,Y,angle)})
@@ -226,10 +238,16 @@ let feet=[]
 for(let j of [-1,1]){
 let z=(u+(j<0?.5:0))%1,near=j===(v===1?-1:1),anchor=bodyPos(j*(pr&&walk&&wide?2:separation),-9),[hx,hy]=anchor,fx0=j*separation,fy=near?0:-3*abs(facing),tilt=0
 if(ghost&&!ride&&!sit){fy=y+L+8+4*sin(p-.8+j*.45);fx0=j*separation-13+11*sin(p-.8+j*.42);tilt=12+9*sin(p+j);if(rest){fy=0;fx0=j*separation;tilt=0}}
+if(glide){
+ const swing=sin(p-.84+j*.45),trail=run?28:walk?16:5
+ fx0=x+j*separation-facing*trail+(run?7:walk?9:4)*swing
+ fy=y+L+3+3*swing
+ tilt=facing*(run?20:walk?13:6)+5*sin(p-.9+j*.45)
+}
 // Let the trailing high-top float above its partner. Preserve the
 // sheet's cadence, the saved lean and the original ankle oscillation.
-if(ghost&&!rest&&(walk||run)&&(pr||diag)){
- fx0+=j*(pr?(run?11:10):3)
+if(glide&&(pr||diag)){
+ fx0+=j*(pr?(A==='Float'?27:run?11:10):3)
  if(j<0)fy-=pr?6+2*sin(p-.8):3
 }
 if(fly&&!ghost){fy-=bodyLift;fx0+=air*j*sz*15;tilt+=18*air}
@@ -401,7 +419,7 @@ if(ghost){
  body+=P('M-70 -11 Q-54 -47 -41 -69 L-55 -36Z M-32 0L-19 -13L-28 -5Z',0,black)
  part('body','body',G(body,0,0,0,f,compress),x,y,'',rot)
  let crown=P('M-23 3 L-31 -29 L-10 -14 L2 -39 L13 -16 L32 -29 L22 3Z',4.5,gold)+[-31,2,32].map(j=>E(j,j===2?-39:-29,5,5,gold,4)).join('')
- local('crown','accessory',crown,back?17:-19,-166+(rest?0:4*sin(p-1.2)),(back?23:-23)+(rest?0:4*q))
+ local('crown','accessory',crown,back?17:-19,-166+(rest?0:4*sin(p-1.2))-(talk?3*sin(2*p-.55):0),(back?23:-23)+(rest?0:4*q)+(talk?5*sin(2*p-.7):0))
  eyeX=pr?30:diag?22:10;eyeTop=-130;rx=5.7;ry=12;gap=12
 }
 if(bird){
