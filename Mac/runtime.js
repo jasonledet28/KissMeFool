@@ -749,7 +749,7 @@ window.runLab=async data=>{
  menu.id='gameTools';menu.setAttribute('aria-labelledby','gameToolsTitle')
  more.setAttribute('aria-controls',menu.id);more.setAttribute('aria-expanded','false')
  more.innerHTML='<svg viewBox="0 0 26 10" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="5" r="2.5"/><circle cx="13" cy="4.7" r="2.7"/><circle cx="22" cy="5" r="2.5"/></g></svg>'
- menu.innerHTML=`<header><h2 id="gameToolsTitle">Game tools</h2><button type="button" class="close" aria-label="Close game tools">×</button></header>
+ menu.innerHTML=`<header><h2 id="gameToolsTitle">Game tools</h2><button type="button" class="close" aria-label="Close game tools">${document.getElementById('mapClose').innerHTML}</button></header>
  <h3>Quick actions</h3>
  <div class="launchers"><button class="go">Performance</button></div>
  <h3 class="outlineHeading">World outlines</h3>`
@@ -823,7 +823,7 @@ window.runLab=async data=>{
  walkButton.setAttribute('aria-controls',paceMeter.id)
  walkButton.setAttribute('aria-expanded','false')
  paceMeter.innerHTML=`<label for="walkSpeed">Walk</label><output for="walkSpeed"></output>
-  <button type="button" aria-label="Close walk speed">×</button>
+  <button type="button" aria-label="Close walk speed">${document.getElementById('mapClose').innerHTML}</button>
   <input id="walkSpeed" type="range" min="75" max="200" step="5" aria-label="Walking speed">
   <button type="button" title="Original speed">100%</button><button type="button" title="Default speed">${DEFAULT_WALK_PERCENT}%</button>`
  style.textContent+=`
@@ -833,7 +833,7 @@ window.runLab=async data=>{
  #walkMeter output{color:#ffcf3f}
  #walkMeter input{grid-column:1/-1;grid-row:2;min-width:0;width:100%;margin:0;height:32px;accent-color:#ffcf3f;touch-action:none}
  #walkMeter button{font:inherit;border:0;border-radius:8px;padding:4px 8px;background:#ffffff20;color:inherit;cursor:pointer}
- #walkMeter button:first-of-type{font-size:20px;line-height:20px;background:none}
+ #walkMeter button:first-of-type{width:32px;height:32px}
  #walkMeter button:last-child{grid-column:2/4}
  `
  const walkSlider=paceMeter.querySelector('input'),walkValue=paceMeter.querySelector('output')
@@ -869,7 +869,7 @@ window.runLab=async data=>{
  .liveTuning h2{font:900 17px/1.1 Nunito,system-ui,sans-serif;color:inherit;margin:0 auto 0 0}
  .liveTuning button{font:inherit;font-size:13px;padding:6px 8px;border:0;border-radius:8px;background:#ffffff20;color:inherit;cursor:pointer;touch-action:manipulation}
  .liveTuning button:hover{background:#ffffff35}
- .liveTuning button.closeTuning{font:22px/1 system-ui;padding:2px;width:28px;height:28px}
+ .liveTuning button.closeTuning{width:32px;height:32px;flex:none}
  .liveTuning footer{margin-top:5px}
  .liveTuning footer button{flex:1;padding:8px 2px}
  .liveTuning output{color:#ffcf3f;margin-left:auto}
@@ -893,7 +893,7 @@ window.runLab=async data=>{
   button.setAttribute('aria-controls',id)
   panel.innerHTML=`<header><h2 id="${id}Title">${title}</h2>
    <button type="button" class="reset">Reset</button>
-   <button type="button" class="closeTuning" aria-label="Close ${title.toLowerCase()}">×</button></header>
+   <button type="button" class="closeTuning" aria-label="Close ${title.toLowerCase()}">${document.getElementById('mapClose').innerHTML}</button></header>
    <div class="tuningRows"></div>`
   const rows=panel.querySelector('.tuningRows'),fields=new Map(),defaults={...extraDefaults}
   for(const [key,{label:caption,min,max,step,initial,unit}] of Object.entries(controls)){

@@ -91,7 +91,8 @@ const dialogueStudio=(()=>{
   const list=cards(),c=list[index],wait=c.button==='wait',auto=c.button==='auto'
   const text=dialogueText(c.text.trim()||'…',examples)
   const label=dialogueLabel(c)
-  el.innerHTML=`<div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
+  el.innerHTML=`<style>#dlNext[aria-label="Next"]:enabled svg{${nudgeStyle}</style>
+  <div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
   ${badge(cardReaction(id,list,index))}
   <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
     <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span><span id=dlRest></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>

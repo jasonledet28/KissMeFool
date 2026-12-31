@@ -151,7 +151,7 @@ function dumpsterDive(){
  #dumpsterDive output{display:block;color:#ffdb62;font-size:.84em}
  #dumpsterDive button{position:absolute;cursor:pointer;transform:translate(-50%,-50%);background:none;border:0;padding:0;touch-action:manipulation}
  #dumpsterDive button:focus-visible{outline:3px dashed #ffe267;outline-offset:2px;border-radius:12px}
- #dumpsterDive .close{transform:none;background:#fff8e4;color:#271f1a;border:3px solid;border-radius:50%;right:max(40px,env(safe-area-inset-right));top:max(40px,env(safe-area-inset-top));width:46px;height:46px;font:900 26px Nunito,system-ui;z-index:2}
+ #dumpsterDive .close{transform:none;right:max(40px,env(safe-area-inset-right));top:max(40px,env(safe-area-inset-top));width:46px;height:46px;z-index:2}
  `
  document.head.append(css);document.body.append(box)
  const view=new T.Scene(),eye=new T.OrthographicCamera(-2,2,1,-1,.01,20)
@@ -180,7 +180,7 @@ function dumpsterDive(){
   cancel=()=>finish(false)
   if(!renderer3)renderer3=new T.WebGLRenderer({alpha:true,antialias:true})
   const overlay=document.createElement('canvas'),g=overlay.getContext('2d')
-  box.innerHTML='<header id="binTitle">'+site.tag+' · '+count+'/5<output aria-live="polite">Tap the lid to open</output></header><button class="close" aria-label="Close dumpster">×</button>'
+  box.innerHTML='<header id="binTitle">'+site.tag+' · '+count+'/5<output aria-live="polite">Tap the lid to open</output></header><button class="close" aria-label="Close dumpster">' + document.getElementById('mapClose').innerHTML + '</button>'
   box.prepend(renderer3.domElement,overlay)
   box.querySelector('.close').onclick=cancel
   const hint=box.querySelector('output'),bin=site.m.clone(),lid=bin.getObjectByName('Hinge')

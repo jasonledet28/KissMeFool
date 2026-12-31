@@ -113,14 +113,14 @@ book.innerHTML=`<style>
 #artistBook .page{display:block;justify-self:center;width:100%;max-width:calc((100dvh - 205px)*1.6);aspect-ratio:1.6;touch-action:none;cursor:crosshair;background:#fff9e9;border-radius:6px;box-shadow:0 0 0 2px #281e19,0 3px #fff2cd}
 #artistBook button{border:2px solid #281e19;color:inherit;font:inherit;background:#fff8e5;min-width:38px;height:38px;border-radius:14px;cursor:pointer;padding:0 8px}
 #artistBook button:disabled{opacity:.45}
-#artistBook button[aria-pressed=true],#artistBook .closeBook{background:#ffda55}
+#artistBook button[aria-pressed=true]{background:#ffda55}
 #artistBook strong{font-size:.88em;line-height:1.06}
 #artistBook aside{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:5px;min-height:0}
 #artistBook aside button{height:auto;min-height:0;position:relative;padding:0;min-width:0}
 #artistBook aside canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
 #artistBook aside .ink{background:var(--ink);border-radius:40px;height:auto}
 #artistBook aside .ink[aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff9e9}
-#artistBook .closeBook{margin-left:auto;border-radius:50%;font-size:23px}
+#artistBook .closeBook{margin-left:auto;border:0;padding:0;background:none;aspect-ratio:1}
 #artistBook footer button{font-size:clamp(14px,2.3vmin,19px)}
 @media(max-height:385px){#artistBook .page{max-width:calc((100dvh - 184px)*1.6)}#artistBook article{width:min(100vw - 112px,max(370px,(100dvh - 190px)*1.6 + 108px));gap:6px 12px;padding:8px}#artistBook button{min-width:30px;height:31px;padding:0 4px}#artistBook header,#artistBook footer{gap:3px}#artistBook header strong{display:none}}
 </style><article><header><strong>Sketchbook</strong></header><aside></aside><canvas class="page" width="960" height="600" aria-label="Draw here"></canvas><footer></footer></article>`
@@ -192,7 +192,9 @@ function turn(n){
 const prev=button(bar,'Previous page',()=>turn(-1),'‹')
 const more=button(bar,'Next page',()=>turn(1),'›')
 const submit=button(bar,'Finish',finishPage,'Finish')
-button(bar,'Close sketchbook',()=>book.close(),'×').className='closeBook'
+const closeBook=button(bar,'Close sketchbook',()=>book.close(),'')
+closeBook.className='closeBook'
+closeBook.innerHTML=document.getElementById('mapClose').innerHTML
 function refresh(){
  renderPage(pen,sheetPage(),paintingMode)
  renderControls()

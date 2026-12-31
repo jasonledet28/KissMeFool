@@ -766,10 +766,10 @@ globalThis.BLOCK_STORY=(()=>{
  #coverSlide .eyes{position:absolute;inset:0 50% 0 0;display:grid;place-items:center;color:#fff7de;font:900 7vmin/1 system-ui}
  #coverSlide .arrow{position:absolute;left:59%;top:43%;width:32%;animation:barHint .7s ease-in-out infinite alternate}
  @keyframes barHint{to{transform:translateX(12%)}}
- #coverSlide .close{position:absolute;right:var(--ui-side);bottom:var(--ui-bottom);background:#fff8e8;color:#241c19;border:3px solid;border-radius:50%;width:48px;height:48px;cursor:pointer;font:900 30px/1 Nunito,system-ui}
+ #coverSlide .close{position:absolute;right:var(--ui-side);bottom:var(--ui-bottom);width:48px;height:48px}
  </style><div class="rail"><h2>Slide the cover to the right</h2><canvas></canvas><span class="eyes" aria-hidden="true">• •</span>
  <svg class="arrow" viewBox="0 0 180 60" fill="none" stroke="#75ffab" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M10 32Q90 28 168 30M141 7L169 30L140 53"/></svg>
- <div id="coverGrip" tabindex="0" role="slider" aria-label="Crowbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas>${barArt}</div></div><button class="close" aria-label="Leave manhole">×</button>`
+ <div id="coverGrip" tabindex="0" role="slider" aria-label="Crowbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas>${barArt}</div></div><button class="close" aria-label="Leave manhole">${document.getElementById('mapClose').innerHTML}</button>`
  document.body.append(slide)
  const grip=slide.querySelector('#coverGrip')
  for(const [i,canvas] of slide.querySelectorAll('canvas').entries()){

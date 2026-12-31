@@ -114,9 +114,13 @@ body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
 }
 #mapBox.big #map{cursor:default}
 #mapClose{display:none}
-#mapClose,#pocketClose,.soleClose{position:fixed;right:var(--ui-side);bottom:var(--ui-bottom);width:var(--close-size);height:var(--close-size);border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none;filter:url(#bubBoil)}
+#mapClose,#pocketClose,.soleClose{position:fixed;right:var(--ui-side);bottom:var(--ui-bottom);width:var(--close-size);height:var(--close-size);border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none}
 #mapClose svg,#pocketClose svg,.soleClose svg{display:block;margin:auto;width:var(--close-art);height:var(--close-art);overflow:visible;pointer-events:none}
 #mapBox.big #mapClose{display:block}
+/* Copy mapClose's SVG into any dismiss button. Keep the hit area stationary. */
+body button:has(> .gameCloseArt){filter:url(#bubBoil)!important;cursor:pointer;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+button > svg.gameCloseArt{display:block;pointer-events:none;overflow:visible;width:100%;height:100%;margin:auto}
+body button:has(> .gameCloseArt):focus-visible{outline:3px solid #3083dc;outline-offset:2px;border-radius:50%}
 /* Brass clip, ruled paper and the same gum artwork as the compact counter. */
 #mapBox .taskBoard{
  background:#d99864;border-radius:5% 6% 5% 6%;padding:6% 4.2% 4.5%;container-type:inline-size;
@@ -278,7 +282,7 @@ body.storyLoading::after{content:"Loading Laces…";display:grid;place-items:cen
 <path stroke-width="2" d="M104 -36h6 M104 -28h6 M104 -20h6 M104 -12h6"/>
 <rect x="-109" y="-98" width="208" height="208" rx="55" fill="#231f1b"/>
 <rect x="-109" y="-104" width="208" height="208" rx="55" stroke-width="9.22"/>
-</svg><canvas id="map" width="1056" height="1056"></canvas><button id="mapClose" aria-label="Close map"><svg viewBox="0 0 48 48"><path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6" stroke-linejoin="round"/><path d="M16.2 16.6 C19.4 19.2 28.6 28.4 32.2 31.8 M31.8 16.2 C28.4 19.6 19.8 28.2 16 32" fill="none" stroke="#2a2118" stroke-width="4.2" stroke-linecap="round"/></svg></button></div>
+</svg><canvas id="map" width="1056" height="1056"></canvas><button id="mapClose" aria-label="Close map"><svg class="gameCloseArt" aria-hidden="true" viewBox="0 0 48 48"><path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6" stroke-linejoin="round"/><path d="M16.2 16.6 C19.4 19.2 28.6 28.4 32.2 31.8 M31.8 16.2 C28.4 19.6 19.8 28.2 16 32" fill="none" stroke="#2a2118" stroke-width="4.2" stroke-linecap="round"/></svg></button></div>
 <div id="where"></div>
 <button id="homeBtn" aria-label="Go home to the treehouse"><svg viewBox="0 0 68 68"><defs><mask id="uiMH"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 33 L34 19 L50 33"/><path d="M23 31 L23 48 L45 48 L45 31"/></g><rect x="30" y="37" width="8" height="11" fill="#fff"/></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMH)"/></svg></button><div id="ui"><div><button data-k="L" aria-label="Turn left"><svg viewBox="0 0 68 68"><defs><mask id="uiML"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34 L41 23.5 L41 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiML)"/></svg></button><button data-k="R" aria-label="Turn right"><svg viewBox="0 0 68 68"><defs><mask id="uiMR"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 34 L27 23.5 L27 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMR)"/></svg></button></div><div><button data-k="F" aria-label="Walk"><svg viewBox="0 0 68 68"><defs><mask id="uiMF"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 23 L45 41 L23 41 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMF)"/></svg></button><button data-k="J" aria-label="Jump"><svg viewBox="0 0 68 68"><defs><mask id="uiMJ"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 27 L43.5 40 L37 40 L37 48 L31 48 L31 40 L24.5 40 Z"/><path d="M24 21 L44 21" fill="none"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMJ)"/></svg></button></div></div>
 <div id="count"></div>
@@ -6434,7 +6438,20 @@ const bubbleD=(w,h,open,tail=true)=>{
     +` L${cx+tw} ${yb} L${cx} ${tip} L${cx-tw} ${yb}`+bump(cx-tw,yb,x0,yb,0,1)+bump(x0,yb,x0,y0,-1,0)+' Z';
 };
 // the bubble's own line boil: a new wobble nine times a second, in step with the drawing's
-{const bn=document.getElementById('bubBoilN');let bs=1;setInterval(()=>{if(document.getElementById('shoeSpeech')?.hidden===false||bubbleEl.style.display!=='none'||(globalThis.INTRO?.ui.box.style.display==='block'&&!document.body.classList.contains('opening'))||document.getElementById('mapBox').classList.contains('big')){bs=bs%7+1;bn.setAttribute('seed',bs)}},111)}
+{
+ const bn=document.getElementById('bubBoilN'),icons=document.getElementsByClassName('gameCloseArt');
+ // Include dynamically opened panels. Don't animate when every close control is hidden.
+ function showingClose(){
+   for(const icon of icons)if(icon.parentElement.getClientRects().length)return true;
+   return false;
+ }
+ let bs=1;
+ setInterval(()=>{
+   if(document.getElementById('shoeSpeech')?.hidden===false||bubbleEl.style.display!=='none'||(globalThis.INTRO?.ui.box.style.display==='block'&&!document.body.classList.contains('opening'))||showingClose()){
+     bs=bs%7+1;bn.setAttribute('seed',bs);
+   }
+ },111)
+}
 function sizeBubble(){
   const w=Math.round(bubbleEl.offsetWidth), h=Math.round(bubbleEl.offsetHeight), open=bubbleEl.classList.contains('open');
   if(w===bubW&&h===bubH&&open===bubOpen)return;
@@ -8061,7 +8078,7 @@ const missionCSS=document.createElement('style');missionCSS.textContent=`
 #tasksPanel .bloomTest{padding:8px 0}
 #tasksPanel .bloomTest button{min-height:34px}
 #tasksPanel{box-sizing:border-box}
-:is(#tasksPanel,#gameTools) .close{position:absolute;right:16px;top:16px;width:32px;height:32px;border:2px solid #1a1a1a;border-radius:50%;background:#fcfaf4;font:bold 16px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer}`;
+:is(#tasksPanel,#gameTools) .close{position:absolute;right:16px;top:16px;width:36px;height:36px}`;
 document.head.appendChild(missionCSS);
 const mHud=document.createElement('div');mHud.id='mHud';document.body.appendChild(mHud);
 function missionHud(title,text){if(!title){mHud.style.display='none';return}mHud.innerHTML='';const b=document.createElement('b');b.textContent=title;mHud.appendChild(b);
@@ -8076,7 +8093,7 @@ tasksPanel.addEventListener('pointerdown',e=>e.stopPropagation());
 function tasksRender(){
   if(tasksPanel.style.display!=='block')return;tasksPanel.innerHTML='';
   const h=document.createElement('h2');h.textContent='Brooklyn tasks';tasksPanel.appendChild(h);
-  const c=document.createElement('button');c.className='close';c.textContent='✕';c.onclick=()=>{tasksPanel.style.display='none'};tasksPanel.appendChild(c);
+  const c=document.createElement('button');c.className='close';c.setAttribute('aria-label','Close tasks');c.innerHTML=document.getElementById('mapClose').innerHTML;c.onclick=()=>{tasksPanel.style.display='none'};tasksPanel.appendChild(c);
   tasksPanel.scrollTop=0;
   if(globalThis.beachStudio?.testing){beachStudio.tasks(tasksPanel);return}
   if(globalThis.BLOCK_STORY?.testing){BLOCK_STORY.tasks(tasksPanel);return}
@@ -9307,11 +9324,11 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
 #wardrobe .opts{display:flex;flex-wrap:wrap;gap:8px}#wardrobe .opt{width:96px;padding:8px;border:2px solid #1a1a1a;border-radius:8px;background:#fcfaf4;cursor:pointer;text-align:center;font:12px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif}
 #wardrobe .opt.on{background:#f2d35c}#wardrobe .opt canvas,#wardrobe .opt img{display:block;width:64px;height:48px;margin:0 auto 4px;object-fit:contain}
 #wardrobe .slot{width:96px;padding:8px;border:2px dashed #1a1a1a;border-radius:8px;text-align:center;font:12px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;opacity:.6}
-#wardrobe .close{position:absolute;right:16px;top:16px;width:32px;height:32px;border:2px solid #1a1a1a;border-radius:50%;background:#fcfaf4;font:bold 16px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer}`;document.head.appendChild(wpCSS);
+#wardrobe .close{position:absolute;right:16px;top:16px;width:36px;height:36px}`;document.head.appendChild(wpCSS);
   const wp=document.createElement('div');wp.id='wardrobe';document.body.appendChild(wp);wp.addEventListener('pointerdown',e=>e.stopPropagation());
   function wardrobe(open){wp.style.display=open?'block':'none';if(!open)return;wp.innerHTML='';
     const h=document.createElement('h2');h.textContent='Wardrobe';wp.appendChild(h);
-    const x=document.createElement('button');x.className='close';x.textContent='✕';x.onclick=()=>wardrobe(false);wp.appendChild(x);
+    const x=document.createElement('button');x.className='close';x.setAttribute('aria-label','Close wardrobe');x.innerHTML=document.getElementById('mapClose').innerHTML;x.onclick=()=>wardrobe(false);wp.appendChild(x);
     const h3=document.createElement('h3');h3.textContent='Socks';wp.appendChild(h3);const so=document.createElement('div');so.className='opts';wp.appendChild(so);
     for(const k of ['none',...W.ownedSocks]){const b=document.createElement('div');b.className='opt'+(W.socks===k?' on':'');
       b.appendChild(swatch(k));
@@ -9469,7 +9486,7 @@ const posterView=document.createElement('div');
 posterView.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(26,26,26,.35);z-index:28';
 posterView.innerHTML='<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:16px"><canvas width="540" height="720" style="width:min(64vh,82vw);height:auto;max-height:76vh"></canvas>'+
   '<button class="take" style="font:bold 18px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;padding:8px 24px;border:3px solid #1a1a1a;border-radius:12px;background:#f2d35c;cursor:pointer">Take the job</button>'+
-  '<button class="x" title="Close" style="position:absolute;right:-16px;top:-16px;width:48px;height:48px;border:3px solid #1a1a1a;border-radius:50%;background:#fcfaf4;font:bold 22px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;line-height:40px;padding:0">✕</button></div>';
+  '<button class="x" aria-label="Close job poster" style="position:absolute;right:-16px;top:-16px;width:48px;height:48px">' + document.getElementById('mapClose').innerHTML + '</button></div>';
 document.body.appendChild(posterView);
 for(const ev of ['pointerdown','pointerup','click'])posterView.addEventListener(ev,e=>e.stopPropagation());
 let posterCur=null;
@@ -9629,7 +9646,7 @@ const skPanel=document.createElement('div');skPanel.style.cssText='position:fixe
 function sketchShow(){skBtn.style.display=pagesLoad().length?'block':'none'}
 skBtn.addEventListener('pointerdown',e=>e.stopPropagation());skPanel.addEventListener('pointerdown',e=>e.stopPropagation());
 skBtn.addEventListener('click',e=>{e.stopPropagation();if(skPanel.style.display==='block'){skPanel.style.display='none';return}
-  skPanel.innerHTML='<b style="font-size:18px">Sketchbook</b> <button style="float:right;border:2px solid #1a1a1a;border-radius:50%;width:32px;height:32px;background:#fcfaf4">✕</button><div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px"></div>';
+  skPanel.innerHTML='<b style="font-size:18px">Sketchbook</b> <button aria-label="Close sketchbook" style="float:right;width:36px;height:36px">' + document.getElementById('mapClose').innerHTML + '</button><div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px"></div>';
   skPanel.querySelector('button').onclick=()=>{skPanel.style.display='none'};const box=skPanel.querySelector('div');for(const u of pagesLoad()){const im=new Image();im.src=u;im.style.width='240px';box.appendChild(im)}skPanel.style.display='block'});
 sketchShow();
 globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};

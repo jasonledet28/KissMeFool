@@ -379,6 +379,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
  #liveEdit .filters button{font-size:12px;padding:6px 8px}
  #liveEdit section [hidden]{display:none}
  #liveEdit aside b{flex:1;font-size:16px}
+ #liveEdit aside button:has(> .gameCloseArt){width:32px;height:32px;flex:none}
  #liveEdit input{font:inherit;background:#fff9eb;color:#242b26;border:0;border-radius:8px;padding:10px;min-width:0}
  #liveEdit .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto;align-content:start;gap:6px}
  #liveEdit .shelf button{padding:6px 3px;background:#fff8e8;color:#272921;font-size:11px;min-height:100px}
@@ -398,7 +399,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
  <select aria-label="Selection layer"><option value="">All layers</option><option>Buildings</option><option>Ground</option><option>Trees</option><option>Props</option><option>Fences</option><option>Signs</option><option>Rides</option></select>
  <button>Reset view</button><button aria-pressed="false">Collisions</button><button>Overhead</button></header>
  <i hidden></i>
- <aside hidden><div><b>Place an object</b><button aria-label="Close library">×</button></div>
+ <aside hidden><div><b>Place an object</b><button aria-label="Close library">${document.getElementById('mapClose').innerHTML}</button></div>
  <input type="search" aria-label="Find an object" placeholder="Search objects">
  <div class="filters"><button>All</button><button>Props</button><button>Trees</button><button>Fences</button><button>Buildings</button><button>Signs</button><button>Ground</button></div>
  <div class="shelf"></div></aside>
