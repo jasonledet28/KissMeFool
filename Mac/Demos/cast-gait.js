@@ -399,6 +399,9 @@ const strideMountain=(()=>{
   const angle=run?sample([14,17,16,12,10,11]):3+2*sin(phase)
   const speak=talk?sin(3*beat):0
   const uWave=beat/TAU%1
+  // Match the saved Idle, Talk and Wave pulse on the gesture clock.
+  blinkMountain(talk||u.act==='Idle'||u.act==='Wave'
+   ?ease((uWave-.63)/.04)*(1-ease((uWave-.69)/.045)):0)
   const greet=gait.wave*ease((uWave-.03)/.13)*(1-ease((uWave-.72)/.21))
   const wag=sin(3*beat)*greet
   trunk.position.set(2*sway,112+mix(2.4*breath*bounce+6*(abs(speak)+abs(wag)),-drop*bounce,weight),0)

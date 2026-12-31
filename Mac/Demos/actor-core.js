@@ -433,8 +433,30 @@ function seatInk(mark,skin){
  mark.rotation.set(0,0,0)
  pos.needsUpdate=true
 }
+// Seat both ends of the blink on the slope. Compressing a seated oval
+// with scale.y alone would leave its upper half inside the mountain.
+const mountainLids=[]
+function blinkMountain(amount){
+ for(const lid of mountainLids){
+  if(lid.amount===amount)continue
+  const {pos,open,closed}=lid
+  if(!amount)pos.array.set(open)
+  else for(let i=0;i<open.length;i++)pos.array[i]=mix(open[i],closed[i],amount)
+  pos.needsUpdate=true
+  lid.amount=amount
+ }
+}
 if(openingGame){
- for(const eye of mtEyes)seatInk(eye,ridgeForm.children[0].children[0])
+ const slope=ridgeForm.children[0].children[0]
+ for(const eye of mtEyes){
+  const pos=eye.geometry.attributes.position,oval=pos.array.slice()
+  for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)*.13)
+  seatInk(eye,slope)
+  const closed=pos.array.slice()
+  pos.array.set(oval)
+  seatInk(eye,slope)
+  mountainLids.push({pos,open:pos.array.slice(),closed,amount:0})
+ }
  const cheek=neck.getObjectByName('Head')
  const skin=cheek.geometry.attributes.position
  // Narrow the bridge above the bill and round into the cheeks. Keep

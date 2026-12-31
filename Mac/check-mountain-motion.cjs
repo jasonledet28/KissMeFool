@@ -121,3 +121,25 @@ for(const from of ['Wave','Walk','Run'])for(const to of ['Talk','Run','Walk']){
  for(let i=1;i<=18;i++){u.phase+=1/120;sample(.5+i/120)}
 }
 console.log('Mountain · fixed links and interruption continuity passed')
+
+// The paired lids follow the saved gesture pulse. A closed lid still
+// needs enough ink to survive the normal street camera.
+const eyes=[]
+mt.body.getObjectByName('Ridge').traverse(o=>{if(o.userData.eye)eyes.push(o)})
+assert.equal(eyes.length,2)
+for(const [act,duration] of Object.entries({Idle:3,Wave:2,Talk:1.5,Rest:1,Walk:1,Run:.5})){
+ const blink=['Idle','Wave','Talk'].includes(act)
+ const u=sprite.userData={neighborRole:'mountain',actorHeight:1.35,hx:0,hz:1,act}
+ for(let k=0;k<=100;k++){
+  u.phase=k/100
+  sample(u.phase*duration)
+  for(const eye of eyes){
+   const pos=eye.geometry.attributes.position
+   const height=new T.Box3().setFromBufferAttribute(pos).getSize(new T.Vector3()).y*eye.scale.y
+   assert(eye.visible&&height>2,act+' lost eye ink')
+   if(!blink||k<=63||k>=74)assert(Math.abs(height-18.5)<.01,act+' failed to open')
+   if(blink&&k>=67&&k<=69)assert(height<3,act+' missed blink')
+  }
+ }
+}
+console.log('Mountain · paired gesture blinks and open travel eyes passed')
