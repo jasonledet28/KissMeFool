@@ -39,7 +39,7 @@ function neighborhoodRoom(id){
  }[id]
  if(!profile)return null
  const [title,paint,stock,feature,layout]=profile
- return {w:6.8,d:7.4,h:3.6,door:{side:'+z',c:0,hw:.79},spawn:[0,1.38,0],build}
+ return {playtestLabel:title,w:6.8,d:7.4,h:3.6,door:{side:'+z',c:0,hw:.79},spawn:[0,1.38,0],build}
  function build(R,{plane,tex}){
   const T=THREE,c=streetKit.colors(window.roomTone??3)
   const {ink,paper,sand,green,pine,blue,denim,brown,umber,pink,red,yellow,mint,glass,stone}=c

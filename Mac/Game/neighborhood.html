@@ -5403,6 +5403,7 @@ function watchTasks(){
   if(!m&&intro&&(['hang','controls','problem'].includes(intro.stage)||(intro.stage==='first'&&!intro.first)))return rows;
   // Resolve potentially expensive searches at the task refresh rate, rotate every frame.
   const missionRow=(title,next,done,short)=>{
+    globalThis.lacesPlaytest?.checkpoint(done?.length??0);
     const target=MISSIONS.target||missionGoal();
     add(title,next,done,short,()=>target);
   };
@@ -6719,7 +6720,7 @@ function ropeFrame(dt){
     // The first scored pass is half a turn after Go, even on a slow frame.
     ROPE.cd=Math.max(0,ROPE.cd-dt);
     ROPE.ph=Math.max(0,.5-ROPE.cd/ROPE.turn);
-    if(!ROPE.cd)ROPE.mode='play';
+    if(!ROPE.cd){ROPE.mode='play';globalThis.lacesPlaytest?.activity('Jump rope')}
   }
   else if(ROPE.mode==='over'&&ROPE.hitPh!==undefined)ROPE.ph=ROPE.hitPh;   // ROPE STOP: held where it caught the shoes
   else if(!demoTurning){const d=((1-ROPE.ph)%1);ROPE.ph=d<0.02||ROPE.ph<0.02?0:(ROPE.ph+Math.min(d,dt/ROPE.turn))%1}   // not playing: the rope comes round to rest on the ground and stays
@@ -8044,12 +8045,13 @@ function missionStart(id){
   if((globalThis.BLOOM?.active()||globalThis.LEND?.active())){MH.toast('Finish helping your neighbour first.');return}
   const m=MISSIONS.byId[id];if(!m||m.planned||m.available&&!m.available())return;
   if(MISSIONS.active&&MISSIONS.active!==m)missionStop();
+  globalThis.lacesPlaytest?.mission(id,'start');
   MISSIONS.active=m;m.state='active';missionHud(m.title,m.objective||m.desc||'');
   try{m.start&&m.start(MH)}catch(e){console.warn('mission start',id,e)}
   tasksRender();
 }
-function missionStop(){const m=MISSIONS.active;if(!m)return;try{m.stop&&m.stop(MH)}catch(e){}if(m.state==='active')m.state='idle';MISSIONS.active=null;missionHud(null);tasksRender()}
-function missionDone(id,msg){const m=MISSIONS.byId[id];if(!m)return;globalThis.gameSound?.hit('complete');try{m.stop&&m.stop(MH)}catch(e){}m.state='done';MH.save('done.'+id,true);if(MISSIONS.active===m){MISSIONS.active=null;missionHud(null)}
+function missionStop(){const m=MISSIONS.active;if(!m)return;globalThis.lacesPlaytest?.mission(m.id,'abandon');try{m.stop&&m.stop(MH)}catch(e){}if(m.state==='active')m.state='idle';MISSIONS.active=null;missionHud(null);tasksRender()}
+function missionDone(id,msg,won=true){const m=MISSIONS.byId[id];if(!m)return;globalThis.lacesPlaytest?.mission(id,won?'complete':'failed');globalThis.gameSound?.hit('complete');try{m.stop&&m.stop(MH)}catch(e){}m.state='done';MH.save('done.'+id,true);if(MISSIONS.active===m){MISSIONS.active=null;missionHud(null)}
   MH.toast(msg||('Done: '+m.title));missionCelebrate(m.title);tasksRender()}
 // ---- the HUD: title, objective, progress ----
 const missionCSS=document.createElement('style');missionCSS.textContent=`
@@ -8900,6 +8902,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     if(v.kind==='skate'&&!lesson?.canRide()){MH.toast('Meet Ollie at the skatepark to earn a board.');return}
   }
   if(W.ride)dismount();if(W.sheet)WARDROBE_SHEET.off(true);v.ridden=true;W.ride=v;WALK_MULS.ride=v.K.mul;
+  globalThis.lacesPlaytest?.riding(v.kind);
   v.motion=rideMotion(v);
   if(v.homeSpot&&Math.hypot(v.x-v.homeSpot.x,v.z-v.homeSpot.z)<.03&&v.m.rotation.x<-.2&&Math.hypot(P.x-v.homeSpot.x,P.z-v.homeSpot.z)<3.1){
     // Face the path. Round off the turn on approach, only until the rider steers.
@@ -9597,7 +9600,7 @@ missionRegister({id:'jobs.pigeons',group:'Jobs',title:'Keep Pigeons Away',desc:'
   frame(dt){if(!PIG.npc||timedJobPaused())return;npcPlace(PIG.npc,dt,PIG.spot[0],PIG.spot[1]);PIG.t+=dt;PIG.grp.x=PIG.spot[0]+0.45;PIG.grp.z=PIG.spot[1];
     const at=PIG.birds.some(b=>b.flee<=0&&dist(b.x,b.z,PIG.grp.x,PIG.grp.z)<1.4);
     if(at){PIG.bite+=dt;if(PIG.bite>2.2){PIG.bite=0;PIG.slices--;MH.toast('A pigeon got a bite!')}}else PIG.bite=Math.max(0,PIG.bite-dt);
-    if(PIG.slices<=0){missionDone('jobs.pigeons','The pigeons ate the whole pizza. Try again!');MISSIONS.byId['jobs.pigeons'].state='idle';MH.save('done.jobs.pigeons',false);tasksRender();return}
+    if(PIG.slices<=0){missionDone('jobs.pigeons','The pigeons ate the whole pizza. Try again!',false);MISSIONS.byId['jobs.pigeons'].state='idle';MH.save('done.jobs.pigeons',false);tasksRender();return}
     if(PIG.t>=PIG.dur){missionDone('jobs.pigeons','Pizza saved! "Here, have the crust."');return}
     MH.hud('Pizza left: '+'●'.repeat(PIG.slices)+'  ·  '+Math.ceil(PIG.dur-PIG.t)+' s to go')},
   progressText(){return ''}});
@@ -9930,7 +9933,7 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
       S.ball.position.set(S.bx,pitchY(S.bx,S.bz,true)+matchRadius,S.bz);
       MH.hud('You '+S.you+' – '+S.them+' Kids · first to 3 · shoot east');
       if(S.you>=3){MH.missionDone('sports.soccer','You beat the neighbourhood kids '+S.you+' – '+S.them+'!')}
-      else if(S.them>=3){MH.toast('The kids win '+S.them+' – '+S.you+'. Rematch!');S.you=0;S.them=0;socReset()}},
+      else if(S.them>=3){MH.toast('The kids win '+S.them+' – '+S.you+'. Rematch!');globalThis.lacesPlaytest?.mission('sports.soccer','start');S.you=0;S.them=0;socReset()}},
     progressText(MH){return MH.load('done.sports.soccer',false)?'won':'not won yet'}});
   // ================= SUBWAY =================
   // Watch markers, the story and street interaction use the live entrance list.
@@ -10877,6 +10880,7 @@ function renderGameView(){
   renderer.setRenderTarget(rt);renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);/* INTERIOR: its own scene */renderer.setRenderTarget(null);
   sketchMat.uniforms.royalShade.value=INTERIOR.on?(INTERIOR.room?.royalShade||0):0;
   renderer.render(postScene,postCam);
+  globalThis.lacesPlaytest?.frame();
 }
 // Reduce fill cost only after two sustained slow windows. Keep the DOM HUD
 // at native resolution and never reallocate back and forth during a playtest.
@@ -10898,6 +10902,7 @@ function monitorRenderScale(ms){
 }
 function frame(t){
   guardRideJump();
+  if(globalThis.playtestDashboard?.isOpen()){last=t;requestAnimationFrame(frame);return}
   if(window.preparingStreet){last=t;requestAnimationFrame(frame);return}
   globalThis.gameSound?.tick()
   if(invBigEl.open||globalThis.beachStudio?.open){last=t;requestAnimationFrame(frame);return}
@@ -11888,6 +11893,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     if(!I.hold||C?.mode!=='intro'||!iris.hidden||C.reveal!=null||(key!=='L'&&key!=='R'))return;
     if(C.kickAt==null||C.t-C.kickAt>.21)globalThis.gameSound?.hit('wiggle');
     C.kickAt=C.t;
+    if(!C.moves)globalThis.lacesPlaytest?.milestone('shoes');
     C.moves++;
     C.direction=key==='L'?-1:1;
     C.kicks.push({n:C.moves,at:C.t,dir:C.direction});
@@ -12579,7 +12585,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
   I.canClimb=()=>!I.hold&&!I.lockInput||I.stage==='ladder';
   // Keep him on the upper perch until the iris closes. Releasing him here
   // lets the ambient bird update put him on the ground during the climb.
-  I.finishLadder=()=>{I.stage='done';save()};
+  I.finishLadder=()=>{I.stage='done';save();globalThis.lacesPlaytest?.milestone('tutorial')};
   I.drawMap=()=>{
     if(globalThis.P2&&P2.drawMap)P2.drawMap();
     if(['gum','handoff','follow','first','controls'].includes(I.stage)&&B.guide){

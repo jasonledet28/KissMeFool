@@ -194,4 +194,6 @@ shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
 # studies so their opening still uses its own actors and drawing controls.
 from Demos.pack_opening import opening_cast
 with (out/'runtime.js').open('a') as runtime:
+    for module in ('playtest-dashboard','playtest-hooks'):
+        runtime.write('\n'+Path('Mac/'+module+'.js').read_text()+'\n')
     runtime.write('/* LIVE_OPENING_CAST */\n'+opening_cast(Path('Mac/Demos')))

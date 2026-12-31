@@ -125,6 +125,7 @@ globalThis.SKATE_LESSONS=(()=>{
    if(!started&&Math.hypot(P.x-previous[0],P.z-previous[1])<.12)return
    started=true;remaining-=dt
    function retry(message){
+     globalThis.lacesPlaytest?.mission(drill,'start')
      target(null);clearPreview();giveBack();slalom(message)
    }
    if(remaining<=0){retry('Time’s up');return}

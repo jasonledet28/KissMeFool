@@ -1225,6 +1225,7 @@ globalThis.cabinetGame=(index,canvas)=>{
    text(action+(ready?' TO START':' TO RETRY'),168,157,16,ink,143)
   }
  }
+ function playRound(){reset();phase='play';globalThis.lacesPlaytest?.activity(title)}
  reset();paint()
  return {
   title,saveBest,
@@ -1243,7 +1244,7 @@ globalThis.cabinetGame=(index,canvas)=>{
   },
   tap(){
    if(phase==='fail')return
-   if(phase!=='play'){reset();phase='play'}
+   if(phase!=='play'){playRound()}
    else game.tap()
    paint()
   },
@@ -1251,14 +1252,14 @@ globalThis.cabinetGame=(index,canvas)=>{
    if(phase==='fail')return
    if(phase!=='play'){
     if(releasing||!x&&!y)return
-    reset();phase='play'
+    playRound()
    }
    game.steer(x,y,releasing)
    paint()
   }:null,
   direction(dir){
    if(phase==='fail'||!directions.includes(dir))return
-   if(phase!=='play'){reset();phase='play'}
+   if(phase!=='play'){playRound()}
    if(game.direction)game.direction(dir)
    else if(dir==='up')game.tap()
    paint()

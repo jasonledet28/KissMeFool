@@ -41,6 +41,7 @@ globalThis.parkChess=(()=>{
     if(!seat||leaving)return;
     move=null;wait=0;selected=-1;options=[];
     choices.hidden=true;choices.replaceChildren();
+    globalThis.lacesPlaytest?.table(seat.name);
     if(seat.variant)return seat.variant.restart();
     seat.game=rules.start();seat.last=null;
     paint();
@@ -185,6 +186,7 @@ globalThis.parkChess=(()=>{
   },true);
   function sit(t){
     if(seat)return;
+    globalThis.lacesPlaytest?.table(t.name);
     seat=t;t.width=0;leaving=false;blend=0;move=null;selected=-1;options=[];wait=.62;
     clearInput();bubbleEl.style.display='none';talkNear=null;
     t.feet=SHOES.map(({card,shadow})=>({origin:card.position.clone(),shadow:shadow.visible}));

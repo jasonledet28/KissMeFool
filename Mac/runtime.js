@@ -8,6 +8,7 @@ dock.style='position:fixed;z-index:10000;bottom:var(--ui-bottom,40px);left:50%;t
 exit.style='background:#242b26;color:white;border:0;border-radius:9px;padding:10px 18px;font:600 14px system-ui;cursor:pointer'
 exit.onclick=()=>{
  if(window.resumeUnsavedEdit?.())return
+ window.lacesPlaytest?.end()
  window.webkit.messageHandlers.studio.postMessage({exit:true})
 }
 exit.classList.add('previewExit');dock.append(exit);document.body.append(dock)
@@ -327,6 +328,7 @@ window.runLab=async data=>{
   window.webkit.messageHandlers.studio.postMessage({exit:true})
   return
  }
+ window.lacesPlaytest?.start(data)
  window.homeDisplay=ScribbleCollection.selection(data.homeDisplay)
  if(window.labEditBridge){
   if(Array.isArray(data.clawPrizes))MH.save('arcade.claw.won',data.clawPrizes)
@@ -979,6 +981,10 @@ window.runLab=async data=>{
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)menu.close()
  }
  for(const type of ['keydown','keyup','pointerdown','pointerup','click'])menu.addEventListener(type,e=>e.stopPropagation())
+ const playtest=document.createElement('button')
+ playtest.type='button';playtest.className='go';playtest.textContent='Playtest'
+ playtest.onclick=()=>{menu.close();activePanel?.(false);window.openPlaytestDashboard?.()}
+ launch.append(playtest)
  performanceButton.onclick=()=>{menu.close();toggleMeter(metrics.hidden)}
 
  const countLabel=n=>Math.round(n).toLocaleString('en-US')
@@ -1279,6 +1285,7 @@ window.runLab=async data=>{
  if(data.activity)launchActivity(data.activity)
  if(typeof debugLabel!=='undefined')debugLabel.style.display='none'
  if(data.streetPreview){lookPitch=-REST_PITCH+.045;return null}
+ window.lacesPlaytest?.ready()
  if(!data.lineup)requestAnimationFrame(warmWorldCanvases)
  return lots.map(l=>[l.x-l.w/2,l.z-l.d/2,l.w,l.d])
 }

@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import MetricKit
 
 @main
 final class LacesApp: UIResponder, UIApplicationDelegate {
@@ -25,14 +26,29 @@ final class GameScene: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-final class GameController: UIViewController, WKNavigationDelegate {
+final class GameController: UIViewController, WKNavigationDelegate,
+                            UIGestureRecognizerDelegate, MXMetricManagerSubscriber {
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
+
+    // Only counts cross into the page. No diagnostic payloads, device IDs or
+    // individual crash records are stored. The dashboard owns local persistence.
+    private enum Diagnostic: String { case memoryWarning, webTermination, crash }
+    private var pending: [Diagnostic: Int] = [:]
+    private var pageReady = false
+    private var delivering = false
 
     override func loadView() {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        var family = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+        #if targetEnvironment(simulator)
+        family += " simulator"
+        #endif
+        config.userContentController.addUserScript(WKUserScript(
+            source: "window.lacesDeviceFamily = '\(family)'",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let game = WKWebView(frame: .zero, configuration: config)
         game.navigationDelegate = self
         game.isOpaque = false
@@ -44,18 +60,99 @@ final class GameController: UIViewController, WKNavigationDelegate {
         #if DEBUG
         if #available(iOS 16.4, *) { game.isInspectable = true }
         #endif
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(showDashboard(_:)))
+        hold.minimumPressDuration = 0.8
+        hold.numberOfTouchesRequired = 2
+        hold.delaysTouchesBegan = false
+        hold.delaysTouchesEnded = false
+        hold.cancelsTouchesInView = false
+        hold.delegate = self
+        game.addGestureRecognizer(hold)
         view = game
         start(game)
     }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        MXMetricManager.shared.add(self)
+    }
+
+    deinit { MXMetricManager.shared.remove(self) }
+
+    // A held joystick and Jump are a normal two-finger gesture in the lower HUD.
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let surface = gestureRecognizer.view else { return false }
+        return gestureRecognizer.location(in: surface).y < surface.bounds.midY
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    @objc private func showDashboard(_ sender: UILongPressGestureRecognizer) {
+        guard sender.state == .began, let game = sender.view as? WKWebView else { return }
+        game.evaluateJavaScript("window.openPlaytestDashboard?.()")
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        record(.memoryWarning)
+    }
+
+    // Subscribe to new deliveries only. Never replay pastDiagnosticPayloads
+    // on launch or treat a backgrounded session as a crash.
+    nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        let count = payloads.reduce(0) { $0 + ($1.crashDiagnostics?.count ?? 0) }
+        guard count > 0 else { return }
+        DispatchQueue.main.async { [weak self] in self?.record(.crash, count: count) }
+    }
+
+    private func record(_ kind: Diagnostic, count: Int = 1) {
+        pending[kind, default: 0] += count
+        deliverPending()
+    }
+
+    // Script listeners are installed before didFinish. Keep only undelivered
+    // counts while WebKit reloads, including signals arriving during a send.
+    private func deliverPending() {
+        guard pageReady, !delivering, let (kind, count) = pending.first,
+              let game = viewIfLoaded as? WKWebView else { return }
+        delivering = true
+        let script = """
+        !!window.playtestDashboard && window.dispatchEvent(new CustomEvent('laces-diagnostic',
+            {detail:{type:'\(kind.rawValue)',count:\(count)}}))
+        """
+        game.evaluateJavaScript(script) { [weak self] result, _ in
+            guard let self else { return }
+            self.delivering = false
+            guard result as? Bool == true else { return }
+            let remaining = (self.pending[kind] ?? 0) - count
+            self.pending[kind] = remaining > 0 ? remaining : nil
+            self.deliverPending()
+        }
+    }
+
     private func start(_ game: WKWebView) {
+        pageReady = false
         guard let entry = Bundle.main.url(forResource: "Park", withExtension: "html", subdirectory: "Game") else {
             preconditionFailure("Run iOS/prepare.py before building Laces")
         }
         game.loadFileURL(entry, allowingReadAccessTo: entry.deletingLastPathComponent())
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        pageReady = false
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        pageReady = true
+        deliverPending()
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageReady = false
+        record(.webTermination)
         start(webView)
     }
 }

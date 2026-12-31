@@ -31,6 +31,7 @@ globalThis.arcadePlay=(()=>{
       sign(null);
     }
     function start(){
+      globalThis.lacesPlaytest?.activity('Prize claw');
       // Prefer unclaimed figures even after a partial round. Once the set is
       // complete, replay the full catalog without changing the saved order.
       const batch=items.filter(item=>!collection.has(item.id)).slice(0,count);

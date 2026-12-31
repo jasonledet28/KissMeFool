@@ -56,6 +56,7 @@ globalThis.pinballGame=(index,canvas)=>{
   function tap(){
     if(phase==='over'){score=0;balls=3;double=0;recordSet=false;resetBank();resetBall()}
     if(phase==='ready'){
+      if(active&&balls===3)globalThis.lacesPlaytest?.activity(name)
       phase='play';vy=-pulls[3-balls]
     }else if(stroke<=0||stroke>.132)stroke=.0001
   }
