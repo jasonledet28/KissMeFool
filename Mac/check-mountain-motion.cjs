@@ -28,6 +28,26 @@ function bounds(mesh){
 const links=mt.body.children.filter(o=>o.name==='Footing').map(foot=>
  foot.children.filter(o=>o.geometry?.type==='CylinderGeometry'))
 assert.equal(links.length,2)
+// F1144. Project the posed ridge alone so a leg cannot fill in
+// a missing notch. Sample both slopes, all five tips and four valleys.
+const skin=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]
+const profile=new Float64Array(9)
+function checkHem(axis,span,pose){
+ profile.fill(Infinity)
+ const pos=skin.geometry.attributes.position
+ local.multiplyMatrices(inv,skin.matrixWorld)
+ for(let i=0;i<pos.count;i++){
+  point.fromBufferAttribute(pos,i).applyMatrix4(local)
+  const offset=point[axis]/span*4
+  const lane=Math.round(offset)
+  if(Math.abs(lane)<=4&&Math.abs(lane-offset)<.165)
+   profile[lane+4]=Math.min(profile[lane+4],point.y)
+ }
+ for(let k=1;k<9;k+=2){
+  const cut=profile[k]-Math.max(profile[k-1],profile[k+1])
+  assert(Number.isFinite(cut)&&cut>4,pose+' '+axis+' lost valley '+k+' '+Array.from(profile).map(Math.round))
+ }
+}
 function sample(t){
  syncCast(t,0,true,false)
  assert(mt.root.visible)
@@ -53,6 +73,8 @@ for(let i=0;i<8;i++){
    if(act==='Walk'||act==='Run')u.phase=k/120
    const t=k/120*(act==='Run'?.5:act==='Wave'?2:act==='Talk'?1.5:act==='Idle'?3:1)
    if(sample(t)>.01)flight++
+   if(i===2||i===6)checkHem('z',67,act+' '+k)
+   if(i===0||i===4)checkHem('x',75,act+' '+k)
    if(act==='Rest'){
     const top=mt.body.getObjectByName('Ridge').children.find(o=>o.isGroup).children[0].children[0]
     assert(Math.abs(bounds(top).max.y-257)<.5,'Stand summit height changed')

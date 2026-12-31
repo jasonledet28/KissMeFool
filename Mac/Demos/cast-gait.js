@@ -120,56 +120,32 @@ function mountainSculpt(){
  }
  const body=group(p);body.name='Ridge'
  const form=group(body);form.userData.ridgeFeature='hem'
- const shape=new T.Shape()
- // Ease the inside corners as well as the hanging points. A sharp
- // notch makes a thick inner contour split into multiple tips.
- shape.moveTo(-76,110)
- shape.quadraticCurveTo(-76,102,-70,106)
- shape.lineTo(-51,119);shape.quadraticCurveTo(-47,122,-46,118);shape.lineTo(-42,103)
- shape.quadraticCurveTo(-40,96,-33,101)
- shape.lineTo(-21,113);shape.quadraticCurveTo(-18,116,-15,113);shape.lineTo(-4,99)
- shape.quadraticCurveTo(1,94,6,99)
- shape.lineTo(16,114);shape.quadraticCurveTo(19,118,22,114);shape.lineTo(33,102)
- shape.quadraticCurveTo(39,96,42,103)
- shape.lineTo(48,118);shape.quadraticCurveTo(49,122,53,119);shape.lineTo(71,107)
- shape.quadraticCurveTo(78,103,76,112)
- // Each meridian rises from the cut edge, forming a full volume with
- // gently bowed slopes and a rounded summit shifted to the right.
- const cuts=shape.getPoints(8),rim=[]
- for(let i=1;i<cuts.length;i++){
-  const a=cuts[i-1],b=cuts[i],n=Math.max(1,Math.ceil(a.distanceTo(b)/2))
-  for(let j=0;j<n;j++)rim.push(a.clone().lerp(b,j/n))
- }
- rim.push(cuts[cuts.length-1])
  const outline=[[128,69,0],[156,56,.2],[181,43.5,.5],[210,28.8,.9],[235,15.8,1.5],[251,7.1,2],[254,5.1,2],[256,3,2],[257,.1,2]]
- // Shape the hem on both axes. The underside rises between each
- // point so that the side view also shows the cut, even in mid-stride.
- const xyz=[],faces=[],n=2*(rim.length-1)
- function underside(x,y,z){
-  const side=97+21*(1-Math.sqrt(.012+cos(z*PI/34)**2))
-  // Raise the off-axis folds so they recede behind the primary
-  // points instead of filling every gap in a three-quarter view.
-  return min(120,max(y,side)+.65*min(abs(x),abs(z)))
- }
- function hemPoint(e,z){
-  const h=underside(e.x,e.y,z),taper=1-max(0,h-112)*.0057
-  xyz.push(e.x*taper,h,z*taper)
- }
- for(let r=0;r<=outline.length;r++)for(let j=0;j<n;j++){
-  const e=rim[j<rim.length?j:n-j],u=clamp(e.x/76,-1,1)
-  const [y,w,x]=r?outline[r-1]:[e.y,76,0]
-  const z=(j<rim.length?1:-1)*w*.72*Math.sqrt(1-u*u)
-  if(r)xyz.push(x+w*u,y,z)
-  else hemPoint(e,z)
-  const k=r*n+j,l=r*n+(j+1)%n
-  if(r)faces.push(k-n,l-n,k,k,l-n,l)
- }
- const base=xyz.length/3,rows=40
- for(let j=0;j<rim.length;j++)for(let i=0;i<=rows;i++){
-  const z=76*.72*Math.sqrt(max(0,1-(rim[j].x/76)**2))*(2*i/rows-1)
-  hemPoint(rim[j],z)
-  const k=base+j*(rows+1)+i
-  if(j&&i)faces.push(k-rows-2,k-1,k,k,k-rows-1,k-rows-2)
+ // Build each skirt fold along the meridians. Keep both outer
+ // corners tucked into the slopes rather than projecting separate tabs.
+ const xyz=[],faces=[],n=112
+ const knots=[[0,96.5],[.035,97.5],[.21,113],[.25,115],[.285,113],
+  [.45,101],[.49,99.5],[.53,101.5],[.60,118],[.65,120],
+  [.70,118],[.96,105],[.99,105],[1,108]]
+ const section=new T.CatmullRomCurve3(knots.map(([r,y])=>V(76*r,y,0)))
+ const rings=section.getPoints(52)
+ for(let j=0;j<rings.length+outline.length;j++){
+  for(let i=0;i<n;i++){
+   const a=TAU*i/n,s=sin(a),c=cos(a)
+   if(j<rings.length){
+    const {x:r,y:h}=rings[j]
+    const fold=abs(sin(2*a))
+    const f=clamp(fold*r/49)
+    const y=h+(123-6*fold**8*(r/76)**2-h)*f*f*(3-2*f)+s*r*.014
+    const w=r*(1-max(0,y-108)*.0046)
+    xyz.push(s*w,y,.89*c*w)
+   }else{
+    const [y,w,x]=outline[j-rings.length]
+    xyz.push(x+s*w,y,(y===128?.86:y===156?.77:.72)*c*w)
+   }
+   const k=j*n+i,l=j*n+(i+1)%n
+   if(j)faces.push(k-n,l-n,k,k,l-n,l)
+  }
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(faces)
@@ -341,6 +317,21 @@ function rollMountainShoe(shoe,pitch){
 // ridge and its tree on the same pivot as he leans into his next step.
 const strideMountain=(()=>{
  const trunk=group(mt.body,0,112,0)
+ // Pitch from the hips. Leave the cut edge nearly level as the summit
+ // tips into a run. Always start from the unposed vertices.
+ const skirt=ridgeForm.children[0].children[0].geometry.attributes.position
+ const cut=skirt.array.slice(),level=new T.Quaternion(),v=V()
+ function settleHem(){
+  level.identity().slerp(trunk.quaternion,.88).invert()
+  for(let j=0;j<cut.length;j+=3){
+   const y=cut[j+1]
+   if(y>=156)continue
+   const t=clamp((156-y)/36)
+   v.set(cut[j],y-112,cut[j+2]).applyQuaternion(level)
+   skirt.setXYZ(j/3,mix(cut[j],v.x,t),mix(y,v.y+112,t),mix(cut[j+2],v.z,t))
+  }
+  skirt.needsUpdate=true
+ }
  for(const part of [ridge,peaks]){trunk.add(part);part.position.y-=112}
  const legs=mt.body.children.filter(f=>f.name==='Footing').map((foot,i)=>{
   const shoe=makeMountainShoe(foot,i?1:-1)
@@ -409,6 +400,7 @@ const strideMountain=(()=>{
    legs:legs.map(()=>({p:V(),q:new T.Quaternion(),goal:V()}))}
   orbit.last.p.copy(trunk.position)
   orbit.last.q.copy(trunk.quaternion)
+  settleHem()
   fir.rotation.z=branch+.035*sway+greet*(.09+.08*sin(beat*3-.5))
   if(orbit.from)fir.rotation.z=mix(orbit.from.branch,fir.rotation.z,blend)
   orbit.last.branch=fir.rotation.z

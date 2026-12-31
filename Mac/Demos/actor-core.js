@@ -136,6 +136,14 @@ const paint=new T.ShaderMaterial({
      pen=max(pen,max(max(castEdge(st+c,id,z,detail),castEdge(st-c,id,z,detail)),
                      max(castEdge(st+e,id,z,detail),castEdge(st-e,id,z,detail))));
     }
+    // At high zoom fill spaces between radial taps around the cut.
+    if(r>5. && pen<1. && abs(id*255.-180.)<.5 &&
+       all(greaterThanEqual(st,hemBox.xy-r*shoeNib.xy)) && all(lessThanEqual(st,hemBox.zw+r*shoeNib.xy))){
+     for(int j=0;j<32;j++){
+      float t=(float(j)+.5)*.19634954;
+      if(texture2D(art,st+vec2(cos(t),sin(t))*r*shoeNib.xy).a<.02)return 1.;
+     }
+    }
     return pen;
  }
  float castInk(float id,float z){
@@ -494,10 +502,10 @@ function drawActorLayer(){
   if(!mountain){pass();return}
   cam.updateMatrixWorld()
   mt.root.updateWorldMatrix(true,true)
-  projectBox(hem.set(1,1,0,0),ridgeForm,77,94,124,56)
+  projectBox(hem.set(1,1,0,0),ridgeForm,77,94,124,70)
   // Use the projected far edge, valid for both editor and game cameras.
   let back=0
-  for(const x of [-77,77])for(const z of [-56,56])for(const y of [94,124])
+  for(const x of [-77,77])for(const z of [-70,70])for(const y of [94,124])
    back=max(back,corner.set(x,y,z).applyMatrix4(ridgeForm.matrixWorld).project(cam).z*.5+.5)
   paint.uniforms.hemDepth.value=back
   cam.layers.disable(ridgeLayer)
@@ -505,7 +513,7 @@ function drawActorLayer(){
   // Composite against the existing scene depth, so the far cloud
   // still disappears behind each peak and the near one hides its ink.
   ridgeBox.set(1,1,0,0)
-  projectBox(ridgeBox,ridgeForm,77,94,258,56)
+  projectBox(ridgeBox,ridgeForm,77,94,258,70)
   projectBox(ridgeBox,fir,14,-3,34,6)
   const x=max(0,Math.floor(ridgeBox.x*W)-4),y=max(0,Math.floor(ridgeBox.y*H)-4)
   const w=min(W,Math.ceil(ridgeBox.z*W)+4)-x,h=min(H,Math.ceil(ridgeBox.w*H)+4)-y
