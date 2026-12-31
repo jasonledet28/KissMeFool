@@ -6681,6 +6681,9 @@ ropeAskEl.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown'
 }));
 const _rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rP=new THREE.Vector3(),_rS=new THREE.Vector3(),_rD=new THREE.Vector3();
 function ropeHand(h){
+  const cast=window.openingCast;
+  const modeled=cast?.inGame?.()&&cast.ropeGrip3?.(h,ROPE.ph);
+  if(modeled)return modeled;
   // Anchor to the visible drawing, including while a new view is decoding.
   const grip=h.m.userData.current?.grip;
   if(grip&&h.m.material.visible)return h.m.localToWorld(_rP.copy(grip)).toArray();
@@ -6722,7 +6725,9 @@ function ropeFrame(dt){
     const slope=Math.PI*Math.cos(Math.PI*t);
     _rS.subVectors(_rB,_rA);
     _rS.y+=slope*lift;_rS.z+=slope*swing;
-    _rS.cross(_rD.subVectors(cam.position,_rP)).normalize().multiplyScalar(.017);
+    // Narrow the ends inside the grips. Preserve the full stroke at the jump.
+    const radius=.008+.009*Math.min(1,2*bow);
+    _rS.cross(_rD.subVectors(cam.position,_rP)).normalize().multiplyScalar(radius);
     P0.setXYZ(2*i,_rP.x-_rS.x,_rP.y-_rS.y,_rP.z-_rS.z);P0.setXYZ(2*i+1,_rP.x+_rS.x,_rP.y+_rS.y,_rP.z+_rS.z);
   }
   P0.needsUpdate=true;

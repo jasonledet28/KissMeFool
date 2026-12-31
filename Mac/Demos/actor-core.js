@@ -63,6 +63,14 @@ const paint=new T.ShaderMaterial({
     // The folds, repair and sneaker markings share the pigment ID of
     // their surface. Only an actual silhouette gets the broad pen.
     float code=floor(id*255.+.5)-24.;
+    // The eyes, nose and garment printing share the surface's ink ID.
+    // Keep one contour where the mouse's ears, face and hood meet.
+    if(code>=134. && code<=139.){
+     float next=floor(other*255.+.5)-24.;
+     if(next==code)return 0.;
+     if(next>=134. && next<=139.)return step(next,code);
+     return step(z,dist(texture2D(depth,p).x));
+    }
     // Pigeon's wing and bill own the seam where they meet the body.
     // Inking both sides leaves a second, broken contour on the breast.
     if(code>=191. && code<=200.){
@@ -155,6 +163,7 @@ const paint=new T.ShaderMaterial({
     if(tag>=190. || (tag>=134. && tag<=139.)){
      float near=smoothstep(140.,480.,projected);
      width*=tag>=190.?mix(1.35,2.14,near):mix(1.65,3.05,near);
+     if(tag==134. || tag==136.)width*=1.+.2*smoothstep(90.,240.,projected);
      detail=max(detail,.8);
     }
     if(tag==184.)return 0.; // steam

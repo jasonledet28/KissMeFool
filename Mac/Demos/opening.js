@@ -63,5 +63,16 @@ const wireCotton=new T.ShaderMaterial({
    gl_FragColor=vec4(color,32./255.);
   }`
 })
-const rendererPass={placed3,sync,draw,wireCotton,ordinaryPair,streetStride,inGame,includeCast:false}
+// The projected hand in the sprite changes sides as the camera turns.
+// A modeled grip instead describes one circle in the same world space
+// as the ribbon. Keep the sprite anchor for distant or hidden actors.
+function ropeGrip3(h,phase){
+ const m=h.m
+ if(!m?.visible||!m.layers.mask||m.parent!==scene||INTERIOR.on||
+    cam.position.distanceToSquared(m.position)>32*32)return null
+ const angle=phase*TAU,s=.79/224,beat=sin(angle)
+ return [m.position.x+s*h.side*(44+4*beat),
+         m.position.y+s*(78-12*cos(angle)),m.position.z+s*(34+12*beat)]
+}
+const rendererPass={placed3,sync,draw,wireCotton,ordinaryPair,streetStride,inGame,ropeGrip3,includeCast:false}
 return rendererPass
