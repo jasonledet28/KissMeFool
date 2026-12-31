@@ -13,13 +13,17 @@ const group=new T.Group()
 const colors=Function(read('street-art.js').split(' const paths=')[0].split('const streetKit=(()=>{')[1]+';return colors')()
 bodegaLot(T,group,l.fw,l.dep,colors(0))
 assert.equal(group.children.length,2)
+const triangles=o=>(o.geometry.index||o.geometry.attributes.position).count/3
+const budgets=[9500,350]
+const counts=[]
 for(const [i,tier] of group.children.entries()){
  assert.equal(tier.position.z,l.dep/2)
  assert.equal(!!tier.getObjectByName('Bodega street props'),i===0)
- let meshes=0
+ assert.equal(!!tier.getObjectByName('Bodega contact shadows'),i===0)
+ let meshes=0,total=0
  tier.traverse(o=>{
   if(!o.isMesh)return
-  meshes++
+  meshes++;total+=triangles(o)
   const {unshaded,color}=o.geometry.attributes
   if(unshaded){
    assert.equal(unshaded.count,color.count)
@@ -28,7 +32,9 @@ for(const [i,tier] of group.children.entries()){
   assert(o.geometry.attributes.position.array.every(Number.isFinite))
   assert(o.material.isMeshBasicMaterial)
  })
- assert(meshes<=8)
+ assert(meshes<=(i===0?8:4))
+ assert(total<=budgets[i],`Bodega tier ${i} exceeds ${budgets[i]} triangles (${total})`)
+ counts.push(total)
  const ink=tier.getObjectByName('Bodega ink')
  assert(ink.material.transparent&&!ink.material.depthWrite)
  const attrs=ink.geometry.attributes
@@ -41,6 +47,24 @@ for(const [i,tier] of group.children.entries()){
  assert(shader.fragmentShader.includes('diffuseColor.a*=bodegaAlpha'))
  assert.equal(shader.uniforms.bodegaWidth,bodegaInkUniforms.bodegaWidth)
 }
+for(const name of ['Bodega lettering','Bodega ATM']){
+ const [near,far]=group.children.map(t=>t.getObjectByName(name))
+ assert(near.material.map&&far.material===near.material&&far.geometry===near.geometry)
+ assert(near.position.equals(far.position))
+}
+const facadeBounds=group.children.map(t=>{
+ const box=new T.Box3()
+ // Pavement flecks on the near tier extend past the awning at ground level.
+ const point=new T.Vector3()
+ for(const part of t.children)if(part.isMesh){
+  const vertices=part.geometry.attributes.position
+  for(let j=0;j<vertices.count;j++)if(vertices.getY(j)>.05)
+   box.expandByPoint(point.fromBufferAttribute(vertices,j).applyMatrix4(part.matrix))
+ }
+ return box
+})
+for(const end of ['min','max'])assert(facadeBounds[0][end].distanceTo(facadeBounds[1][end])<.04)
+console.log('Bodega triangles · near',counts[0],'far',counts[1])
 function checkInk(bodegaColor,bodegaOpacity,bodegaWeight,expected){
  updateBodegaInk({bodegaColor,bodegaOpacity,bodegaWeight})
  const {bodegaTint,bodegaAlpha,bodegaWidth}=bodegaInkUniforms
@@ -73,3 +97,5 @@ assert.equal(bodegaApproach(),null)
 assert(read('editor.js').includes("['bodega','Bodega'"))
 assert(read('runtime.js').includes("data.mode==='bodega'?bodegaApproach()"))
 console.log('Bodega · both distances, four orientations, props, walking lane, step, approach and fallback passed')
+
+require('./check-bodega-distance.cjs')(T,group,read('district-runtime.js'))
