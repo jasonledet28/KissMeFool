@@ -55,7 +55,7 @@ const paint=new T.ShaderMaterial({
  }
  // Draw the outer edge inside the model, leaving the silhouette and
  // background intact. A seam belongs to the nearer of its two surfaces.
- bool kidPart(float tag){return (tag>=165. && tag<=174.)||(tag>=185. && tag<=189.);}
+ bool streetPart(float tag){return tag>=165. && tag<=189.;}
  float castEdge(vec2 p,float id,float z,float detail){
     float other=texture2D(art,p).a;
     if(other<.02)return 1.;
@@ -63,12 +63,17 @@ const paint=new T.ShaderMaterial({
     // The folds, repair and sneaker markings share the pigment ID of
     // their surface. Only an actual silhouette gets the broad pen.
     float code=floor(id*255.+.5)-24.;
-    if(((code>=150. && code<=162.)||kidPart(code)) && abs(other-id)<.0031)return 0.;
+    if(((code>=150. && code<=162.)||streetPart(code)) && abs(other-id)<.0031)return 0.;
     // Kid details are painted directly on their parent surface.
     // At a joint the front part alone owns the contour.
-    if(kidPart(code)){
+    if(streetPart(code)){
      float next=floor(other*255.+.5)-24.;
-     if(kidPart(next))return step(next,code);
+     if(streetPart(next)){
+      // Keep the cup line continuous across both sleeves.
+      if(code==176. && next==183.)return 1.;
+      if(code==183. && next==176.)return 0.;
+      return step(next,code);
+     }
      return step(z,dist(texture2D(depth,p).x));
     }
     float dz=dist(texture2D(depth,p).x)-z;
@@ -80,7 +85,7 @@ const paint=new T.ShaderMaterial({
     float pen=max(max(castEdge(st+dx,id,z,detail),castEdge(st-dx,id,z,detail)),
                   max(castEdge(st+dy,id,z,detail),castEdge(st-dy,id,z,detail)));
     // The heavier Ghost pen needs diagonal taps at the rounded hem.
-    if((abs(id*255.-175.5)<2.||abs(id*255.-183.)<3.5||kidPart(floor(id*255.+.5)-24.)) && r>2. && pen<1.){
+    if((abs(id*255.-175.5)<2.||abs(id*255.-183.)<3.5||streetPart(floor(id*255.+.5)-24.)) && r>2. && pen<1.){
      vec2 a=.7071*(dx+dy),b=.7071*(dx-dy);
      pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
                      max(castEdge(st+b,id,z,detail),castEdge(st-b,id,z,detail))));
@@ -113,7 +118,7 @@ const paint=new T.ShaderMaterial({
     // At the wire the long lens pushes Ghost and Kid past the distance cap.
     // Keep the pen proportional to each silhouette up to the close
     // preset. The far, middle and close weights still come from Studio.
-    if((tag>=150. && tag<=162.)||kidPart(tag))projected=max(projected,min(350.,height*shoeNib.w/z));
+    if((tag>=150. && tag<=162.)||streetPart(tag))projected=max(projected,min(350.,height*shoeNib.w/z));
     float width=mix(castWidths.x,castWidths.y,smoothstep(50.,185.,projected));
     width=mix(width,castWidths.z,smoothstep(185.,350.,projected));
     float detail=mix(.12,.80,smoothstep(38.,255.,projected));
@@ -132,7 +137,12 @@ const paint=new T.ShaderMaterial({
             tag==159.?mix(.86,1.07,near):mix(.98,1.48,near);
      detail=1.;
     }
-    if(kidPart(tag)){
+    if(tag==184.)return 0.; // steam
+    if(tag>=175. && tag<=183.){
+     float near=smoothstep(165.,730.,projected);
+     width*=tag>=179.?mix(1.,2.15,near):mix(1.35,3.36,near);
+     detail=1.;
+    }else if(streetPart(tag)){
      float near=smoothstep(165.,730.,projected);
      width*=tag==189.?mix(1.,2.45,near):tag==173.?mix(.72,1.42,near):tag>=187.?mix(.95,2.18,near):
       (tag==185.||tag==186.||tag==170.)?mix(1.,2.45,near):mix(1.25,2.95,near);

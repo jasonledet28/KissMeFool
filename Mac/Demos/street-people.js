@@ -4,36 +4,30 @@ const syncPeople3=(()=>{
  const red=0xde6144,mint=0x62bba9,blue=0xb5d7e8,navy=0x284660
  const pool={artist:[],cop:[]},hidden=new Map(),used={artist:0,cop:0}
  const eyeView=V()
- const sneakers=mt.body.children.filter(o=>o.name==='Footing')
-  .map(o=>o.userData.streetShoe||o.children.find(m=>/high-top/i.test(m.name)))
- function badge(p,x,y,z,r){
-  const pts=[]
-  for(let i=0;i<10;i++){
-   const a=i*PI/5,d=i%2?r*.53:r
-   pts.push(new T.Vector2(d*sin(a),d*cos(a)))
-  }
-  add(p,new T.Mesh(new T.ShapeGeometry(new T.Shape(pts)),mat(gold)),x,y,z)
- }
  // Graffiti Kid · B13929DB. Use the pre-1.4 Parts scale. Keep the
  // sneaker turned out about its ankle while it rolls in travel direction.
- function kidFeet(root,s){
+ // Coffee Cop · Ink has a wider stance and a 1.44 Parts scale.
+ function kidFeet(root,s,cop=false){
   const shoe=add(root,makeCastSneaker(s,true,true))
-  shoe.name=s<0?'Artist left high-top':'Artist right high-top'
-  shoe.scale.set(.64,.63,.64)
-  const thigh=rod(root,paper,5.5,V(),V(0,1),5.5,14)
-  const shin=rod(root,paper,5.5,V(),V(0,1),5.5,14)
-  const joint=egg(root,paper,0,0,0,5.55)
-  const cuff=egg(root,paper,0,0,0,5.5)
+  shoe.name=(cop?'Coffee Cop':'Artist')+(s<0?' left high-top':' right high-top')
+  if(cop)shoe.scale.set(.63*1.44,.63*1.44,.63*1.44)
+  else shoe.scale.set(.64,.63,.64)
+  const color=cop?0x283f54:paper,r=cop?9.36:5.5
+  const thigh=rod(root,color,r,V(),V(0,1),r,14)
+  const shin=rod(root,color,r,V(),V(0,1),r,14)
+  const joint=egg(root,color,0,0,0,r+.05)
+  const cuff=egg(root,color,0,0,0,r)
   cuff.visible=false // Collar registration only, no floating ankle joint.
-  for(const part of [thigh,shin,joint,cuff])paintMesh(part,s<0?185:186)
+  for(const part of [thigh,shin,joint,cuff])paintMesh(part,(cop?179:185)+(s>0?1:0))
   // A ring has one heel and one toe extremum in the direction of
   // travel. Cache contact hulls for the small range of turnout from
   // the splayed front pose into the parallel quarter and profile poses.
-  return {s,shoe,thigh,shin,joint,cuff,hip:V(),support:V()}
+  return {s,cop,shoe,thigh,shin,joint,cuff,hip:V(),support:V()}
  }
- const kidRims=[]
- function kidRim(shoe,index){
-  if(kidRims[index])return kidRims[index]
+ const kidRims=[],copRims=[]
+ function kidRim(shoe,index,cop){
+  const rims=cop?copRims:kidRims
+  if(rims[index])return rims[index]
   const turn=index*.89/32,c=cos(turn),sn=sin(turn)
   // The lowest vertex can change during heel strike and toe release.
   const points=[]
@@ -41,7 +35,7 @@ const syncPeople3=(()=>{
    const a=mesh.geometry.attributes.position
    for(let i=0;i<a.count;i++){
     if(a.getY(i)>11)continue
-    points.push([a.getY(i)*.63,(a.getZ(i)*c-a.getX(i)*sn)*.64])
+    points.push([a.getY(i)*shoe.scale.y,(a.getZ(i)*c-a.getX(i)*sn)*shoe.scale.z])
    }
   }
   const rim=[]
@@ -60,12 +54,12 @@ const syncPeople3=(()=>{
    const a=rim[i-dir],b=rim[i]
    b[2]=a[2]+dir*hypot(b[0]-a[0],b[1]-a[1])
   }
-  return kidRims[index]=rim
+  return rims[index]=rim
  }
  function poseKidFoot(limb,body,foot,gait,dip,out,step,yaw){
-  const {s,shoe,thigh,shin,joint,cuff,hip,support}=limb
+  const {s,cop,shoe,thigh,shin,joint,cuff,hip,support}=limb
   const index=Math.round(32*(1-ease(abs(sin(yaw))/.69)))
-  const turn=s*index*.89/32,rim=kidRim(shoe,index)
+  const turn=s*index*.89/32,rim=kidRim(shoe,index,cop)
   const f=gait.phase+(s<0?.5:0),beat=f-Math.floor(f)
   // Hold the heel up through toe release, then carry it back under
   // the seat. The toes pass level before the next heel comes forward.
@@ -83,31 +77,31 @@ const syncPeople3=(()=>{
   }
   // In profile stagger the resting feet without shifting the support
   // point of a traveling step as the camera pans.
-  const stagger=s*9*abs(sin(yaw))**6*(1-gait.weight)
+  const stagger=s*(cop?10.08*out:9)*abs(sin(yaw))**6*(1-gait.weight)
   shoe.rotation.set(pitch,turn,0,'XYZ')
   shoe.userData.turnBow(yaw-turn)
-  shoe.position.set(s*(14.2+3.4*sin(2*yaw)**2),foot.lift-low+(s<0?step*9:0),
-    foot.z+advance+stagger-s*dip*16)
+  shoe.position.set(s*(cop?24.48:14.2+3.4*sin(2*yaw)**2),foot.lift-low+(s<0?step*(cop?8:9):0),
+    foot.z+advance+stagger-s*dip*16-(cop?13*(1-out):0))
   // Release the toe before the heel sweeps back. Preserve the
   // grounded path exactly, including the shared opening chase clock.
   const recovery=weight*ease(swing/.25)*(1-ease((swing-.26)/.51))
   shoe.position.z-=recovery*(run?4:2)
-  hip.set(s*15,0,s*5*abs(sin(yaw))**6).applyQuaternion(body.quaternion).add(body.position)
-  const ankle=cuff.position.set(0,40.7*.63,-1.5*.64).applyQuaternion(shoe.quaternion).add(shoe.position)
+  hip.set(s*(cop?23.04:15),0,cop?16*(1-out):s*5*abs(sin(yaw))**6).applyQuaternion(body.quaternion).add(body.position)
+  const ankle=cuff.position.set(0,40.7*shoe.scale.y,-1.5*shoe.scale.z).applyQuaternion(shoe.quaternion).add(shoe.position)
   // Ease into clearance under the shorts instead of snapping to a fixed
   // ceiling. Keep a little independent toe lift even at the lowest hip.
   const clearance=hip.y-ankle.y-(ankle.z-hip.z)*sin(body.rotation.x)
-  const room=max(0,clearance+foot.lift-20)
+  const room=max(0,clearance+foot.lift-(cop?36:20))
   const lower=foot.lift*(1-.68*room/hypot(room,foot.lift||.001))
   ankle.y-=lower
   shoe.position.y-=lower
   // The ankle hinge sits inside the canvas, below the cuff. Aim
   // two fixed links toward the pelvis with the fold pointing forward.
-  const pivot=support.set(0,-6.1,0).applyQuaternion(shoe.quaternion).add(ankle)
-  const thighLength=26.5,shinLength=16.5
+  const pivot=support.set(0,cop?-7:-6.1,0).applyQuaternion(shoe.quaternion).add(ankle)
+  const thighLength=cop?38:26.5,shinLength=cop?32:16.5
   const load=weight*sin(PI*clamp(beat/(plant*.62)))**2
   const pass=weight*sin(PI*swing)**2
-  const bend=.035+weight*.055+load*(run?.35:.27)+pass*(run?.50:.37)+.22*recovery+.27*dip
+  const bend=.035+weight*.055+load*(run?.35:.27)+pass*(run?.50:.37)+.22*recovery+.27*dip+(cop?.85*(1-out):0)
   const up=hip.y-pivot.y,forward=hip.z-pivot.z
   const aim=Math.atan2(forward,up)
   const shinAngle=pitch+.50*Math.tanh((aim+bend-pitch)/.50)
@@ -154,7 +148,7 @@ const syncPeople3=(()=>{
     gl_FragColor=vec4(mix(vec3(.14,.114,.09),tint.rgb,smoothstep(-aa,aa,d)),tint.a);
    }`
  })
- function kidHand(wrist,closed){
+ function kidHand(wrist,closed,inkId=closed?170:189){
   // Animation Lab palmPath and gripPath, in wrist coordinates.
   const p=new T.Shape()
   if(closed){
@@ -169,7 +163,7 @@ const syncPeople3=(()=>{
    p.bezierCurveTo(9,10,14,6,11,2);p.quadraticCurveTo(10,0,7,-2);p.lineTo(4.7,-5)
   }
   wrist.name=closed?"Spray grip":"Free hand"
-  const palm=group(wrist),inkId=closed?170:189
+  const palm=group(wrist)
   // Curl the approved grip around the cylinder. The fingertips turn
   // toward the outside of the can, leaving its front label exposed.
   const geom=new T.ExtrudeGeometry(p,{depth:6,bevelSize:1.2,bevelThickness:1.2,bevelSegments:4,curveSegments:10})
@@ -230,7 +224,16 @@ const syncPeople3=(()=>{
   }else{
    palm.scale.set(.94,-.94,1.02)
    const pos=geom.attributes.position
-   for(let i=0;i<pos.count;i++)coords.push(pos.getX(i),-pos.getY(i))
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i)
+    coords.push(x,-y)
+    if(inkId===181||inkId===182){
+     // Taper the shared extrusion at the knuckles and wrist. Keep its
+     // front drawing and UVs unchanged as the palm rolls edge-on.
+     const depth=Math.sqrt(max(.06,1-((y-5)/11)**2-(x/16)**2))
+     pos.setZ(i,3+(pos.getZ(i)-3)*depth)
+    }
+   }
    drawHand(geom,-3)
   }
  }
@@ -341,22 +344,15 @@ const syncPeople3=(()=>{
   })
   return {root,body,head,face,hair,hood,locks,cap,patch,eyes,cheeks,ears,mouth,smile,limbs,mist}
  }
- const kidClocks=new WeakMap()
- function poseKid(model,u,t){
-  const {root,body,head,face,hair,hood,locks,cap,patch,eyes,cheeks,ears,mouth,smile,limbs,mist}=model
-  const corner=u.corner3,out=corner?.out??1,dip=corner?.dip||0,look=corner?.look||0
-  const step=sin(PI*out),reach=dip*(2*(corner?.sweep??.5)-1),run=corner?.run??(u.act==='Run')
-  const scale=1.4*(corner?.0046:u.actorHeight?u.actorHeight*1.35/480:1.91/400)
-  const gait=corner?castGait((corner.phase||0)/TAU,run,(corner.weight||0)*(1-dip),(run?1.12:.81)/scale):
-    streetGait(u,t,scale,94,148)
-  const {weight,drive}=gait,still=u.act==='Rest',talk=u.act==='Talk'
+ const gestureClocks=new WeakMap()
+ function gesture(u,t,gait,talk){
   // Time gestures from the start of the action. A late street encounter
   // should never begin halfway through a wave. Keep clocks with the actor
   // so a hidden or recycled mesh cannot inherit its neighbour's gesture.
-  let clock=kidClocks.get(u)
+  let clock=gestureClocks.get(u)
   if(!clock||t<clock.last){
    clock={last:t,act:u.act,waveTime:0,talkTime:0,chat:+talk}
-   kidClocks.set(u,clock)
+   gestureClocks.set(u,clock)
   }
   const dt=t-clock.last
   // Continue interrupted gestures along their arc while fading them out.
@@ -370,6 +366,17 @@ const syncPeople3=(()=>{
   const wave=(gait.wave||0)*ease((phase-.02)/.2)*(1-ease((phase-.72)/.25))
   const phrase=TAU*(clock.talkTime/1.5%1)
   const speech=chat*ease(.53+.38*sin(phrase*4-.6)+.21*sin(phrase*7))
+  return {clock,chat,phase,wave,phrase,speech}
+ }
+ function poseKid(model,u,t){
+  const {root,body,head,face,hair,hood,locks,cap,patch,eyes,cheeks,ears,mouth,smile,limbs,mist}=model
+  const corner=u.corner3,out=corner?.out??1,dip=corner?.dip||0,look=corner?.look||0
+  const step=sin(PI*out),reach=dip*(2*(corner?.sweep??.5)-1),run=corner?.run??(u.act==='Run')
+  const scale=1.4*(corner?.0046:u.actorHeight?u.actorHeight*1.35/480:1.91/400)
+  const gait=corner?castGait((corner.phase||0)/TAU,run,(corner.weight||0)*(1-dip),(run?1.12:.81)/scale):
+    streetGait(u,t,scale,94,148)
+  const {weight,drive}=gait,still=u.act==='Rest',talk=u.act==='Talk'
+  const {clock,chat,phase,wave,phrase,speech}=gesture(u,t,gait,talk)
   const breath=still?0:sin(t*TAU/3)*(1-weight)
   // Weight lands on one hip, compresses, then lifts into the next
   // stride. The sternum leads the chin and the loose hood follows.
@@ -502,62 +509,97 @@ const syncPeople3=(()=>{
    }
   })
  }
+ // Coffee Cop · Ink. One unit is one saved stand unit at 1.44.
  function copModel(){
-  const cloth=blue
-  const root=group(world),body=group(root),head=group(body,0,69,0)
+  const root=group(world),body=group(root),head=group(body,0,82,0)
+  const cup=group(head),face=group(cup),hat=group(cup),mist=[],eyes=[]
   root.name='Coffee Cop'
-  // The local body pivot is the waistband. Each sleeve swings from its
-  // shoulder, with a separate forearm for reaching down to the crown.
-  function drum(parent,color,y,height,base,top,z=0){
-   return rod(parent,color,base,V(0,y,z),V(0,y+height,z),top,24)
+  // Cross sections keep the flared cup and its inset coffee continuous.
+  // The tilt of each ring is part of the drawing, independent of lens.
+  function rings(parent,id,color,rows){
+   const vertices=[],indices=[],g=new T.BufferGeometry()
+   for(const [y,w,d=w,slope=0,peak=0] of rows){
+    const base=vertices.length/3
+    for(let i=0;i<64;i++){
+     const a=i*TAU/64,z=d*cos(a),j=base+i,k=base+(i+1)%64
+     vertices.push(w*sin(a),y-slope*z+peak*(1-abs(sin(a))),z)
+     if(base)indices.push(j-64,k-64,j,j,k-64,k)
+    }
+   }
+   g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+   g.setIndex(indices)
+   return dye(add(parent,new T.Mesh(g,mat(color))),id)
   }
-  drum(body,navy,-16,21,36,36).scale.z=.74
-  drum(body,cloth,0,61,40,31).scale.z=.74
-  egg(body,cloth,0,55,0,33,14,24)
-  const eyes=[],mist=[]
-  drum(body,ink,-3,9,40,40).scale.z=.76
-  box(body,gold,0,1,31,15,9,3)
-  for(const h of [18,33,47])egg(body,ink,0,h,30-h*.106,2.6)
-  badge(body,-17,36,25,10)
-  box(body,blue,17,30,24,15,12,3).rotation.y=.45
-  drum(body,blue,56,19,19,15)
-  drum(head,paper,0,84,45,57)
-  drum(head,paper,80,8,60,60)
-  drum(head,0x794329,88,1,52,52)
+  function patch(parent,id,color,pts,z){
+   const shape=new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)))
+   return dye(add(parent,new T.Mesh(new T.ShapeGeometry(shape),mat(color)),0,0,z),id)
+  }
+  function shield(parent,id,x,y,z){
+   const pin=group(parent,x,y,z)
+   const edge=[[0,11],[5,5],[12,4],[9,-5],[0,-11],[-9,-5],[-12,4],[-5,5]]
+   patch(pin,id,black,edge,0)
+   patch(pin,id,gold,edge,.45).scale.setScalar(.73)
+   dye(egg(pin,black,0,0,1,2.4,2.4,.6),id)
+   return pin
+  }
+  rings(body,175,navy,[[-16,0],[-15,39,29],[-12,51,35],[1,51,35]])
+  // Transfer 17 units of shirt height to the lower cup wall. Keep the
+  // lip, coffee, cap pivot and waistband at the saved standing height.
+  const drop=17
+  rings(body,175,blue,[[0,54,37],[29,53,36],[56,49,34],[82-drop,44,32],[88-drop,0]])
+  rings(body,175,black,[[-11,0],[-10,53,37],[-8,57,39],[2,57,39],[4,54,38],[4,0]])
+  dye(box(body,gold,0,-3,40,14,11,2),175)
+  dye(box(body,black,0,-3,41,8,6,1),175)
+  dye(rod(body,black,1.35,V(0,3,37),V(0,79-drop,34)),175)
+  for(const h of [10,22,34])dye(egg(body,black,-1,h,37-.04*h,2.4),175)
+  shield(body,175,-22,33,34).rotation.y=-.31
+  const pocket=group(body,22,33,34)
+  pocket.rotation.y=.31
+  dye(box(pocket,black,0,0,0,26,21,1),175)
+  dye(box(pocket,blue,0,0,1,21,16,1),175)
   for(const s of [-1,1]){
-   eyes.push(egg(head,ink,s*15,42,49,5.5,10,3))
-   egg(head,ink,s*11,23,47,14,5.8,4.8).rotation.z=-s*.28
+   dye(rod(pocket,black,1.4,V(0,0,2),V(s*11,8,2)),175)
+   dye(rod(body,black,1.45,V(0,69-drop,35),V(s*12,81-drop,35)),175)
   }
-  const hat=group(head,34,94,0)
-  hat.rotation.z=-.29
-  drum(hat,navy,0,18,31,36)
-  drum(hat,navy,18,12,36,5)
-  drum(hat,0x517b93,1,7,32,34)
-  egg(hat,ink,0,1,29,34,4,24)
-  badge(hat,0,14,36,9)
+  rings(cup,176,cream,[[-drop,0],[-drop,56,56,.144],[3-drop,56,56,.13],[84,68,68,.19],[84,0]])
+  face.position.y=-drop/2
+  rings(cup,177,cream,[[81,0],[81,71,71,.19],[84,75,75,.19],[86,72,72,.19],[86,0]])
+  rings(cup,177,0x85472c,[[86.5,61,61,.19],[86.5,0]])
+  dye(path(cup,cream,1.05,[V(-43,83,22),V(-34,86,8),V(-22,87,2)]),177)
+  for(const s of [-1,1]){
+   eyes.push(dye(egg(face,black,s*17,45,61,7.2,11.6,3.6,24),176))
+   const curl=new T.Shape()
+   curl.moveTo(-1,25)
+   curl.bezierCurveTo(12,33,21,31,29,19)
+   curl.bezierCurveTo(24,11,10,9,-1,14)
+   const g=new T.ShapeGeometry(curl,16)
+   const p=g.attributes.position
+   for(let i=0;i<p.count;i++)p.setZ(i,Math.sqrt(63**2-p.getX(i)**2))
+   dye(add(face,new T.Mesh(g,mat(black))),176).scale.x=s
+  }
+  const mouth=dye(egg(face,black,0,7,59.5,7,3,2),176)
+  rings(hat,178,navy,[[-3,0],[-2,37,29],[4,42,32],[16,44,34],[21,43,33,0,1],[25,39,30,0,3],[27,31,25,0,5],[30,18,16,0,2],[32,0]])
+  rings(hat,178,black,[[-3,0],[-2,40,32],[8,43,34],[8,0]])
+  rings(hat,178,0x527594,[[3,42,34],[6,43,35]])
+  dye(egg(hat,black,0,-8,31,37,10,25,32),178)
+  dye(path(hat,0x527594,1,[V(-24,-10,50),V(-13,-13,53),V(7,-14,54)]),178)
+  const capPin=shield(hat,178,0,12,36)
+  for(const s of [-1,1])dye(egg(hat,gold,31*s,1,25,2.6),178)
   for(let i=0;i<2;i++){
-   const x=-10-i*20
-   mist.push(path(head,paper,2.6,[V(x,91,0),V(x-4,99,0),V(x+2,108,0),V(x-3,116+i*9,0)],9))
+   mist.push(dye(path(cup,cream,2.35,[V(0,0,0),V(5,9,0),V(-3,20,0),V(1,32,0)]),184))
   }
-  const limbs=sneakers.map((boot,i)=>{
-   const s=i?1:-1
-   const arm=group(body,s*31,48,0),wrist=group(arm,0,-28,0)
-   rod(arm,cloth,12,V(),V(0,-28,0),14)
-   rod(arm,cloth,14,V(0,-24,0),V(0,-28,0))
-   rod(wrist,paper,6,V(),V(0,-32,0))
-   egg(wrist,paper,0,-35,0,10,11,9)
-   egg(wrist,paper,-6*s,-31,6,5)
-   const thigh=rod(root,navy,5,V(),V(0,1,0))
-   const shin=rod(root,navy,5,V(),V(0,1,0))
-   const joint=egg(root,navy,0,0,0,5.1)
-   const shoe=add(root,boot.clone())
-   shoe.scale.multiplyScalar(.96)
-   return {s,arm,wrist,thigh,shin,joint,shoe}
+  const limbs=[-1,1].map(s=>{
+   const limb=kidFeet(root,s,true),id=s<0?181:182
+   const arm=group(body,s*42,77-drop,-4),elbow=group(arm,0,-39,0),wrist=group(elbow,0,-22,0)
+   dye(rod(arm,cream,7,V(),V(0,-39,0)),id)
+   dye(egg(elbow,cream,0,0,0,7),id)
+   dye(rod(elbow,cream,7,V(),V(0,-23,0)),id)
+   rings(arm,183,blue,[[-27,0],[-27,18],[-5,16],[0,11],[3,0]])
+   rings(arm,183,black,[[-22,18],[-20,18]])
+   kidHand(wrist,false,id)
+   return {...limb,arm,elbow,wrist}
   })
-  root.traverse(m=>{
-   if(m.isMesh&&m.material!==toon)paintMesh(m,175+([paper,ink,gold,red,mint,blue,navy,0x517b93,0x794329,0xf19474].indexOf(m.material.color.getHex())))
-  })
-  return {root,body,head,eyes,limbs,mist}
+  return {root,body,head,cup,face,mouth,hat,capPin,eyes,limbs,mist,shoulderHeight:77-drop}
  }
  function pose(m,role,t){
   if(!m?.visible||!m.parent||m.material?.visible===false||hidden.has(m))return
@@ -569,53 +611,69 @@ const syncPeople3=(()=>{
   root.visible=true
   m.getWorldPosition(root.position)
   if(!cop)return poseKid(model,u,t)
+  const {cup,face,hat,mouth}=model
   const out=corner?.out??1,look=corner?.look||0
   const run=corner?.run??(u.act==='Run'),talk=u.act==='Talk'
   const dip=corner?.dip||0,step=sin(PI*out)
-  const size=corner?(.00505):u.actorHeight?u.actorHeight/(272):1.91/400
-  // The opening chase supplies radians and metres for its fixed beats.
-  // Ordinary street and placed characters keep their own motion settings.
+  const size=corner?.00505:u.actorHeight?u.actorHeight*1.35/480:1.91/400
   const gait=corner?castGait((corner.phase||0)/TAU,run,(corner.weight||0)*(1-dip),
     (run?1.12:.81)/size):streetGait(u,t,size,146,212)
-  const {weight,drive,sway,rise,lean,roll}=gait
-  const reach=dip*(2*(corner?.sweep??.5)-1)
+  const {weight,drive,sway,lean,roll}=gait
+  const {chat,phase,wave,phrase,speech}=gesture(u,t,gait,talk)
+  const reach=dip*(2*(corner?.sweep??.5)-1),beat=gait.phase*2*TAU
+  const breath=u.act==='Rest'?0:sin(t*TAU/3)*(1-weight)
+  const rise=-weight*cos(beat-1)*(run?3.5:2)*clamp((u.castMotion?.bounce??100)/100,.2,1.6)
   root.scale.setScalar(size)
   root.rotation.y=corner?(-PI/2+1.22*(1-out)*(1-2*corner.turn)+.29*look):Math.atan2(u.hx??0,u.hz??1)
-  body.position.set((3)*sway,(82)-30*dip-30*(1-out)+
-    rise*(3.35)+sin(t*3)*(1-weight),12*reach)
-  body.rotation.set(lean+.42*dip+.09*reach+.66*(1-out),-.07*drive,roll)
-  // The rim trails the heel strike.
-  head.rotation.set(.14*dip-.08*look+.025*sin(t*(talk?13:3))-.38*lean+.023*rise,
-    .52*look+.06*drive-.12*reach,.13*look-.45*roll)
-  const blink=Math.pow(max(0,cos(t*1.75+(2))),90)
-  // Carry the nearer eye around the rounded face as in the profile art.
-  // The counter-swing of the shoulders should never blink it out.
-  head.worldToLocal(eyeView.copy(cam.position))
+  body.position.set(3*sway,94-30*dip-26*(1-out)+rise+breath,12*reach)
+  body.rotation.set(lean+.42*dip+.09*reach+.66*(1-out),-.07*drive,roll-.032*wave)
+  head.position.y=82-.84*weight*cos(beat-1.94)+.4*breath
+  head.rotation.set(.14*dip-.08*look+.013*breath-.46*lean-.027*weight*cos(beat-1.8)+.045*chat*sin(2*phrase),
+    .52*look+.06*drive-.12*reach,.13*look-.5*roll+.046*chat-.068*wave)
+  head.updateWorldMatrix(true,false)
+  root.worldToLocal(eyeView.copy(cam.position))
   const yaw=Math.atan2(eyeView.x,eyeView.z)
+  head.worldToLocal(eyeView.copy(cam.position))
+  const bearing=Math.atan2(eyeView.x,eyeView.z)
+  cup.rotation.y=bearing
+  // Carry the features around the side before hiding them behind the cup.
+  face.rotation.y=-.32*bearing-Math.sign(bearing)*1.68*ease((abs(bearing)-1.69)/.59)
+  // Sink the raised ink into the cup before it crosses the silhouette.
+  const turnAway=ease((abs(bearing)-1.7)/.25)
+  face.scale.setScalar(1-.16*turnAway)
+  face.visible=turnAway<1
+  const blink=u.act==='Rest'?0:Math.pow(max(0,cos(t*1.75+2)),90)
   for(const eye of eyes){
-   const side=Math.sign(eye.position.x)
-   const slide=ease((side*yaw-.54)/.94)
-   const x=(15)+slide*(12)
-   eye.position.x=side*x
-   eye.position.z=(51)*Math.sqrt(1-(x/(51))**2)
-   eye.rotation.y=side*.54*slide
-   eye.scale.y=(10)*(1-.88*blink)
-   const far=ease((1.27+side*yaw)/.26)
-   eye.scale.x=(5.5)*max(.005,far)
-   eye.visible=abs(yaw)<1.85&&far>0
+   const side=Math.sign(eye.position.x),far=ease((1.33+side*bearing)/.3)
+   eye.scale.set(7.2*far,11.6*(1-.88*blink),3.6)
+   eye.visible=far>.01
   }
+  mouth.visible=speech>.03
+  mouth.scale.y=4.5*speech
+  const side=abs(cos(bearing))*(1-2*ease((bearing-.1)/.6)*(1-ease((bearing-1.7)/.6))-2*ease((-bearing-1.58)/.6)*(1-ease((-bearing-2.52)/.6)))
+  hat.position.set(36*side,97.8+.95*sin(bearing)**4-2.6*ease(-cos(bearing)*1.5)*sin(2*bearing)**2,42)
+  hat.rotation.set(.05,-bearing+.61*sin(bearing),-.28*side,'ZXY')
+  const pinView=ease((cos(hat.rotation.y)-.36)/.19)
+  model.capPin.visible=pinView>0
+  model.capPin.scale.setScalar(pinView)
+  model.capPin.position.z=32+4*pinView
+  mist.forEach((steam,i)=>{
+   steam.position.set(-33*side+(1-2*i)*10+3*sin(t*3+i),105+3*sin(t*3+i),-19)
+   steam.scale.y=.87-.18*i+.14*sin(t*3+i)
+  })
   for(const limb of limbs){
-   const {s,arm,wrist,shoe}=limb
-   const foot=castStep(gait,s,gait.run?(28):(13))
-   shoe.position.set(s*21,foot.lift+(s<0?step*14:0),foot.z-s*dip*24)
-   rollCastFoot(shoe,foot.pitch)
-   const flex=weight*3.6-2.4*rise+foot.fold*(gait.run?22:13)+dip*20+18*(1-out)
-   bendCastLeg(limb,body.position.x+s*17,body.position.y,body.position.z,s,flex,foot.fold)
-   arm.rotation.z=s*.34+(s>0?(gait.wave||0)*(2.01+.18*sin(t*6)):0)
-   arm.rotation.x=s*drive*(gait.run?.89:.53)+(s*.38*dip)-.32*step
-   wrist.rotation.x=-mix(.06,.86,gait.run?weight:0)-.11*weight*(1-s*sway)-(talk?.26*(1+sin(t*5)):0)
+   const {s,arm,elbow,wrist}=limb
+   poseKidFoot(limb,body,castStep(gait,s,gait.run?28:13),gait,dip,out,step,yaw)
+   const lift=s<0?wave:0,explain=s<0?chat*(.6-.4*cos(phrase)):0
+   const swing=s*drive*(gait.run?.86:.51)+s*.38*dip-.32*step
+   arm.position.y=model.shoulderHeight-7*sin(yaw)**4
+   arm.rotation.set(swing,s*.04,s*(.71+.72*lift+.42*explain))
+   elbow.rotation.set(-.09-(run?.95:.25)*weight-.68*explain,0,s*(-.45+lift*(1.31+.22*sin(phase*TAU*3-.6))+.74*explain))
+   wrist.rotation.set(.04,0,s*(.18*lift*sin(phase*TAU*3)-.08))
+   wrist.rotateY(yaw+PI*lift)
+   // Keep the palm broader than the forearm as the thumb rolls over.
+   wrist.scale.set(-s*1.28,1.28,1.28+1.12*sin(PI*lift)**4)
   }
-  mist.forEach((steam,i)=>steam.position.x=3*sin(t*4+i))
  }
  return (t,active)=>{
   for(const [m,mask] of hidden)m.layers.mask=mask
