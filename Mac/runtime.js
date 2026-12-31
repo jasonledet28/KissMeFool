@@ -1003,9 +1003,11 @@ window.runLab=async data=>{
  }
  const lookup=id=>actors.find(a=>a.id===id)
   if(placed3&&!data.lineup?.round&&!a.originalRig){
-   const role=a.part?roles3[a.part]:a.who===0?'mountain':null
-   if(role&&['Idle','Rest','Walk','Run','Wave','Talk'].includes(a.act)){
+   const role=a.part?(roles3[a.part]??window.openingCast?.roles?.[a.part]):a.who===0?'mountain':null
+   if(role&&(['Idle','Rest','Walk','Run','Wave','Talk'].includes(a.act)||
+      (a.act==='Hop'&&role==='ballmouse'))){
     Object.assign(sprite.userData,{neighborRole:role,hx:a.hx,hz:a.hz,act:a.act,phase:0,actorHeight:a.height})
+    if(role==='ballmouse')sprite.userData.dribble=true
     placed3.push(sprite)
    }
   }

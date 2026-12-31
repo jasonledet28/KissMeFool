@@ -1,12 +1,13 @@
 // Borrow the original actor layers for just one render pass. The editor,
 // mirrors and other scene renders see the ordinary playable meshes.
 const placed3=[]
-let enabled=false,ropeVisible=false,peopleVisible=false
+let enabled=false,basketVisible=false,ropeVisible=false,peopleVisible=false
 function restore(){
  enabled=false
  syncFeet(false)
  syncCast(now,0,false)
  syncRope3(now,false)
+ syncBasket3(now,false)
  syncPeople3(now,false)
 }
 function fallback(error){
@@ -22,6 +23,7 @@ function sync(active=true){
   enabled=true
   syncFeet()
   syncCast(now,0,true,rendererPass.includeCast)
+  basketVisible=syncBasket3(now,true)
   ropeVisible=syncRope3(now,true)
   peopleVisible=syncPeople3(now,true)
  }catch(error){
@@ -32,7 +34,7 @@ function sync(active=true){
 function draw(){
  if(!enabled)return
  try{
-  if(shoes.visible||ropeVisible||peopleVisible||bird.root.visible||mt.root.visible||gran.root.visible||ghost.root.visible)drawActorLayer()
+  if(shoes.visible||basketVisible||ropeVisible||peopleVisible||bird.root.visible||mt.root.visible||gran.root.visible||ghost.root.visible)drawActorLayer()
  }catch(error){
   fallback(error)
  }finally{
@@ -74,5 +76,5 @@ function ropeGrip3(h,phase){
  return [m.position.x+s*h.side*(44+4*beat),
          m.position.y+s*(78-12*cos(angle)),m.position.z+s*(34+12*beat)]
 }
-const rendererPass={placed3,sync,draw,wireCotton,ordinaryPair,streetStride,inGame,ropeGrip3,includeCast:false}
+const rendererPass={roles:castRoles,placed3,sync,draw,wireCotton,ordinaryPair,streetStride,inGame,ropeGrip3,includeCast:false}
 return rendererPass

@@ -1,4 +1,5 @@
 """Assemble a lazy production renderer without the standalone study controls."""
+import json
 from .pack_scale import middle_factory
 
 
@@ -20,7 +21,8 @@ const pair=[makeFoot(1),makeFoot(-1)]
         'const middle='+middle+';',bill,
         'const createOpeningModels=T=>clearBill(middle(T,.625));',
         'const HighTops='+fit+';',
+        'const castRoles='+json.dumps({key:id for id,_,key in json.loads((src.parent/'volume-order.json').read_text())})+';',
         core,read('cast-gait.js'),read('opening-neck.js'),read('phantom.js'),read('opening-bloom.js'),
-        read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('street-people.js'),read('opening.js'),
+        read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('basket-mouse.js'),read('street-people.js'),read('opening.js'),
         '};'
     ])

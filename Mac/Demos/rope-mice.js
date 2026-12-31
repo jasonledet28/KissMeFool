@@ -63,12 +63,33 @@ const syncRope3=(()=>{
    for(const end of [rim[0],rim[24]])egg(body,trim,end.x,end.y,end.z,.83)
   }
  }
+ // Basketball Mouse and r41 (Athlete) wear the same saved number.
+ function jersey(body){
+  const digits=[
+   [[-13,30],[-11,33],[-7,33.5],[-4,31],[-4.5,27],[-8,23],[-13,19],[-7,19],[-3,19]],
+   [[3,32], [8,34],[11.5,32],[11,29],[7,26],[11,25],[13,22],[11,19],[7.5,18.5],[3,20]]
+  ]
+  for(const digit of digits){
+   const curve=new T.CatmullRomCurve3(digit.map(([x,y])=>V(x,y)))
+   const pts=curve.getPoints(32)
+   for(const v of pts)v.z=front(v.x,v.y)+.15
+   path(body,trim,1.17,pts,32)
+   for(const v of [pts[0],pts.at(-1)])egg(body,trim,v.x,v.y,v.z,1.17)
+  }
+ }
  function make(ch){
   const root=group(world),body=group(root),head3=group(body,0,74,0)
   root.scale.setScalar(scale)
   const orange=ch===36,flower=ch===34
-  const fabric=orange?0xdd8b40:flower?scarlet:0x598697
+  const ball=ch===41||ch==='ballmouse'
+  const fabric=ball?0xf36428:orange?0xdd8b40:flower?scarlet:0x598697
   tunic(body,fabric)
+  if(ball){
+   jersey(body)
+   const back=group(body)
+   back.rotation.y=PI
+   jersey(back)
+  }
   const eyes=[],ears=[],feet=[],hands=[],tail=group(body,0,12,-20)
   // Trace the low curl back from the hem. Keep the entire tail behind
   // the dress as the front silhouette becomes a side view.
@@ -113,7 +134,7 @@ const syncRope3=(()=>{
    }
    path(body,ink,r,pts,12)
   }
-  if(!orange&&!flower)stitch(-10,26,10,26)
+  if(ch===33)stitch(-10,26,10,26)
   for(const side of [-1,1]){
    const ear=group(head3,side*30,21,-5)
    ear.name=side<0?'Left ear':'Right ear'
@@ -130,7 +151,7 @@ const syncRope3=(()=>{
     const x=side*6
     stitch(x,44,x,31+side,1.02)
     egg(body,ink,x,31+side,front(x,31+side),1.12)
-   }else if(!flower){
+   }else if(ch===33){
     const x=side*10
     stitch(side*14,47,x,26)
     stitch(x,26,side*14,9)
@@ -147,7 +168,7 @@ const syncRope3=(()=>{
    palm.rotation.y=-side*.66
    const grip=add(hand,new T.Mesh(mitt(true),mat(ink)))
    grip.scale.set(-side*.6,.6,.71)
-   grip.visible=ch!==34&&side===(orange?1:-1)
+   grip.visible=(ch===33||orange)&&side===(orange?1:-1)
    palm.visible=!grip.visible
    hand.userData={palm,grip}
    hands.push({side,hand,upper:rod(root,ink,1.97,V(),V(0,1)),lower:rod(root,ink,1.97,V(),V(0,1)),elbow:egg(root,ink,0,0,0,2)})
@@ -183,7 +204,7 @@ const syncRope3=(()=>{
   const mouth=egg(head3,ink,0,orange?-19:-16,z+27.4,3,2,1.42)
   mouth.userData.line=2
   root.traverse(o=>{if(o.isMesh)paintMesh(o,134+(o.userData.line||0))})
-  return {root,body,head3,eyes,feet,hands,tail,mouth,ears,headFlower}
+  return {root,body,head3,eyes,feet,hands,tail,mouth,ears,headFlower,ch,hat:null,glasses:null}
  }
  function place(h,i,t){
   const src=h?.m
@@ -279,7 +300,7 @@ const syncRope3=(()=>{
   }
   return true
  }
- return function syncRope3(t,active){
+ function syncRope3(t,active){
   for(const [src,mask] of hidden)src.layers.mask=mask
   hidden.clear()
   for(const actor of actors)if(actor)actor.root.visible=false
@@ -289,4 +310,6 @@ const syncRope3=(()=>{
   if(ROPE.demo&&place(ROPE.demo.mouse,2,t))drawn=true
   return drawn
  }
+ syncRope3.makeMouse=make
+ return syncRope3
 })()
