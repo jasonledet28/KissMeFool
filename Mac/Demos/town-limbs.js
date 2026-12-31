@@ -1,6 +1,45 @@
+// Shared low slip-on. Fit, turnout and gait belong to the wearer.
+// Return local references so neither shoe depends on mesh order.
+function makeCastSlipOn(root,side,style={}){
+ const paint=(c,fallback)=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?parseInt(c.slice(1),16):fallback
+ const color=paint(style?.color,ink),trim=paint(style?.trim,paper)
+ const toe=Number.isFinite(style?.toe)?clamp(style.toe,.9,1.1):1
+ const shoe=group(root)
+ const rows=[[0,15,0,31],[1,16,0,32],[4,16,0,32],[8,16,0,31],[12,15,-1,29],[15,14,-4,24],[19,13,-9,18],[24,13,-14,14],[26,12,-14,13]]
+ const points=[],indices=[],n=40
+ function rim(row,a,extra=0){
+  const [y,w,m,d]=row
+  // Widen the forefoot and its piping together, leaving the heel fixed.
+  const z=(d+extra)*cos(a)+m
+  return V((w+extra)*sin(a)*(1+(toe-1)*ease(z/20)),y,z)
+ }
+ rows.forEach((row,j)=>{
+  for(let i=0;i<n;i++){
+   points.push(...rim(row,TAU*i/n).toArray())
+   const a=j*n+i,b=j*n+(i+1)%n
+   if(j)indices.push(a-n,b-n,a,b-n,b,a)
+  }
+ })
+ for(let i=1;i<n-1;i++){
+  const k=n*(rows.length-1)
+  indices.push(0,i,i+1,k,k+i,k+i+1)
+ }
+ const geom=new T.BufferGeometry()
+ geom.setAttribute('position',new T.Float32BufferAttribute(points,3));geom.setIndex(indices)
+ const sole=add(shoe,new T.Mesh(geom,mat(color)))
+ shoe.name='Slip-on'
+ sole.name='Sole'
+ path(shoe,trim,.84,Array.from({length:25},(_,i)=>rim([5.6,16,0,31.6],(i-12)*.143,.15)),24)
+ for(const s of [-1,1]){
+  path(shoe,trim,.95,[rim(rows[5],s*1.03,.3),rim(rows[6],s*.96,.3),rim(rows[7],s*.87,.3)])
+ }
+ shoe.traverse(o=>{if(o.isMesh)paintMesh(o,side<0?187:188)})
+ return {shoe,sole,ankle:V(0,20,-14),width:62,height:26}
+}
+
 // Saved Stand origins are in drawing units. Only the outer actor converts
 // them to sidewalk coordinates. A shoe always rolls about the actual sole.
-function makeTownLegs(root,body,parts,key){
+function makeTownLegs(root,body,parts,key,bundle,fit){
  const id=castRoles[key]||key,legs=[],shorts=parts.get('shorts')
  const inkPants={gus:0x494541,r10:0x7998a1,r15:0x7998a1}
  const colors={...inkPants,curly:0x314852,r2:0x455968,r4:0x72ada4,r11:0x72ada4,r16:0x7998a1,r28:0x7496a1,r32:0x7496a1}
@@ -98,45 +137,51 @@ function makeTownLegs(root,body,parts,key){
   }
   seat.traverse(o=>{if(o.isMesh)paintMesh(o,179)})
  }
- // Low black slip-ons on Sal, the inspector and the buyer. The piping
- // follows the toe in depth and leaves the heel plain.
- function slipOn(side){
-  const shoe=group(root)
-  const rows=[[0,15,0,31],[1,16,0,32],[4,16,0,32],[8,16,0,31],[12,15,-1,29],[15,14,-4,24],[19,13,-9,18],[24,13,-14,14],[26,12,-14,13]]
-  const points=[],indices=[],n=40
-  function rim(row,a,extra=0){
-   const [y,w,m,d]=row
-   return V((w+extra)*sin(a),y,(d+extra)*cos(a)+m)
+ // Keep each drawing attached to its own saved ankle. A shared style
+ // and wearer size apply independently to each linked stock shoe.
+ const original=name=>bundle?.original?.front?.find(l=>l.id===name)
+ const replaced=l=>l&&(bundle?.custom?.[l.k]||original(l.id)&&original(l.id).k!==l.k)
+ const style=suit?bundle?.parts3D?.slipOn:null
+ const factor=suit?bundle?.parts3D?.fit?.[id]:1
+ const size=Number.isFinite(factor)?clamp(factor,.85,1.15):1
+ function drawnShoe(foot,side){
+  // The general fitter already applies the layer matrix, pivot, flip
+  // and texture. Turn its relief into a longitudinal shoe volume.
+  const fitted=fit({...foot},1.27)
+  const sole=fitted.mesh
+  // The transparent margin closes the front and rear surfaces.
+  // Fill the bevel there so it stays opaque when viewed end-on.
+  sole.material.uniforms.closed.value=true
+  const pos=sole.geometry.attributes.position
+  // Include the closed bevel but exclude the unused transparent grid.
+  const contact=new Set(sole.geometry.index.array)
+  let bottom=Infinity
+  for(const i of contact)bottom=min(bottom,pos.getY(i))
+  if(!Number.isFinite(bottom))return null
+  const shoe=group(root),ankle=V(0,foot.origin.y-bottom,0)
+  add(shoe,sole)
+  for(let i=0;i<pos.count;i++){
+   const z=side*(pos.getX(i)-foot.origin.x)
+   // Use a broad shoulder at the top of the shoe. A thin relief
+   // pinches at the collar and exposes the shin through the heel.
+   const relief=pos.getZ(i)
+   const half=Math.sign(relief)*fitted.radius*(abs(relief)/fitted.radius)**.36
+   pos.setXYZ(i,-side*half,max(0,pos.getY(i)-bottom),z)
   }
-  rows.forEach((row,j)=>{
-   for(let i=0;i<n;i++){
-    points.push(...rim(row,TAU*i/n).toArray())
-    const a=j*n+i,b=j*n+(i+1)%n
-    if(j)indices.push(a-n,b-n,a,b-n,b,a)
-   }
-  })
-  for(let i=1;i<n-1;i++){
-   const k=n*(rows.length-1)
-   indices.push(0,i,i+1,k,k+i,k+i+1)
-  }
-  const geom=new T.BufferGeometry()
-  geom.setAttribute('position',new T.Float32BufferAttribute(points,3));geom.setIndex(indices)
-  add(shoe,new T.Mesh(geom,mat(ink)))
-  path(shoe,paper,.84,Array.from({length:25},(_,i)=>rim([5.6,16,0,31.6],(i-12)*.143,.15)),24)
-  for(const s of [-1,1]){
-   path(shoe,paper,.95,[rim(rows[5],s*1.03,.3),rim(rows[6],s*.96,.3),rim(rows[7],s*.87,.3)])
-  }
-  shoe.traverse(o=>{if(o.isMesh)paintMesh(o,side<0?187:188)})
-  return shoe
+  return {shoe,sole,ankle,contact}
  }
  for(const side of [-1,1]){
   const suffix=side<0?'left':'right'
   const leg=parts.get('leg_'+suffix),foot=parts.get('shoe_'+suffix)
   if(!leg||!foot)continue
-  const shoe=suit?slipOn(side):add(root,makeCastSneaker(side,true,true))
+  const base=suit&&original(foot.l.id)
+  const drawn=suit&&fit&&foot.image&&replaced(foot.l)&&drawnShoe(foot,side)
+  const slip=suit?(drawn||makeCastSlipOn(root,side,style)):null
+  const shoe=slip?.shoe||add(root,makeCastSneaker(side,true,true))
   shoe.name=key+' '+suffix+' shoe'
   const h=foot.l.h*foot.l.scale,w=foot.l.w*foot.l.scale
-  const sx=w/(suit?62:53),sy=h/(suit?26:41)
+  const sx=drawn?1:slip?w*size*(foot.l.scaleX??1)/slip.width:w/53
+  const sy=drawn?1:slip?h*size*(foot.l.scaleY??1)/slip.height:h/41
   shoe.scale.set(sx,sy,sx)
   if(!suit){
    shoe.userData.turnBow(-side*(id==='r27'?.44:.22))
@@ -192,15 +237,16 @@ function makeTownLegs(root,body,parts,key){
   }
   const hip=leg.origin.clone().sub(body.position)
   // Contact points only need to be gathered once, in scaled shoe space.
-  const surface=shoe.children[0].geometry.attributes.position,sole=[]
-  for(let j=0;j<surface.count;j++)if(surface.getY(j)<10){
+  const surface=(slip?.sole||shoe.children[0]).geometry.attributes.position,sole=[]
+  for(let j=0;j<surface.count;j++)if(drawn?drawn.contact.has(j):surface.getY(j)<10){
    sole.push(surface.getX(j)*sx,surface.getY(j)*sy,surface.getZ(j)*sx)
   }
-  const ankleY=(suit?20:inkPants[id]?37:33)*sy,ankleZ=(suit?-14:-1)*sx
+  const ankleY=(slip?slip.ankle.y:inkPants[id]?37:33)*sy,ankleZ=(slip?slip.ankle.z:-1)*sx
+  const dx=base?foot.l.x-base.x:0,dy=base?max(0,base.y-foot.l.y):0
   const turnout=id==='pip'?1.1:id==='r21'?.42:suit?1.19:id==='king'?1.20:.94
   const x=foot.origin.x-ankleZ*sin(turnout)*side*(suit?.44:1)
   const length=max(18,leg.origin.y-ankleY)
-  legs.push({side,hip,shoe,shin,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
+  legs.push({side,dx,dy,hip,shoe,shin,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
  }
  const pivot=V(),hip=V(),forward=V(),axis=V()
  return function pose(g,t,hop=0){
@@ -219,7 +265,7 @@ function makeTownLegs(root,body,parts,key){
    }
    const lane=id==='nico'?24:id==='pip'?20:0
    const stance=mix(l.x,side*max(lane,abs(l.hip.x),shoe.scale.x*(id==='r27'?25:21)),g.weight)
-   shoe.position.set(stance+side*jump*3,hop+step.lift-low+jump*(side<0?12:7),
+   shoe.position.set(stance+l.dx*g.weight+side*jump*3,hop+l.dy+step.lift-low+jump*(side<0?12:7),
     step.z+contact+side*((id==='pizza'?13:6)*(1-g.weight)+jump*10))
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)

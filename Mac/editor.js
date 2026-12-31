@@ -462,7 +462,8 @@ function packLiveRig(part){
  // The UFO has its own cycle lengths, including the two-second Walk.
  const durations=part==='Alien · Ink'?Object.fromEntries(Object.keys(settings).map(act=>[act,clipSeconds({part,act})])):undefined
  const reference=original&&Object.fromEntries(Object.entries(original).map(([key,ls])=>[key,referenceLayers(ls,views[key])]))
- return {views,original:reference,motionSource,stock:art,custom,settings,byView,durations}
+ const parts3D=['pizza','surveyor','buyer'].includes(castIndex[part]?.castId)?project.parts3D:undefined
+ return {views,original:reference,motionSource,stock:art,custom,settings,byView,durations,parts3D}
 }
 // Both the neighborhood and the disposable group preview resolve the same
 // current Parts project. Leave earlier edits on the artist's Ink rig intact.

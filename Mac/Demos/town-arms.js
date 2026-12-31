@@ -16,6 +16,7 @@ function makeTownArms(key,body,parts,bundle,joints){
   const saved=bundle.original?.front
   if(!saved)return null
   for(const [name,p] of parts){
+   if(['pizza','surveyor','buyer'].includes(id)&&/^shoe_(left|right)$/.test(name))continue
    if(bundle.custom[p.l.k])return null
    if(/^(arm|forearm|hand|shoulder)_/.test(name)){
     const base=saved.find(l=>l.id===name)

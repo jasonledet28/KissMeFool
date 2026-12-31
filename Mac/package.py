@@ -168,7 +168,7 @@ editor=editor.replace('/*COLLECTION_SHOP*/',collection+cabin+Path('Mac/treehouse
 shutil.copyfile('Mac/collection-shop.css',out/'collection-shop.css')
 editor=editor.replace('/*MISSION_IDEAS*/',Path('Mac/mission-ideas.js').read_text())
 shutil.copyfile('Mac/mission-ideas.css',out/'mission-ideas.css')
-editor=editor.replace('/*RIG_REVIEW*/','\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('rig-review','asset-rounds','asset-review')))
+editor=editor.replace('/*RIG_REVIEW*/','\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('shared-parts','rig-review','asset-rounds','asset-review')))
 for style in ('asset-review.css','asset-rounds.css'):
     shutil.copyfile('Mac/'+style,out/style)
 import team

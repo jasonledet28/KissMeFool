@@ -40,7 +40,11 @@ function makeTown3(key,bundle,images,solver=liveActor){
  // drawing stays on its own saved surface in the general fitter.
  const role=castRoles[key]
  const source=new Map((bundle.original?.front||[]).map(l=>[l.id,l.k]))
- const stock=[...parts.values()].every(p=>!bundle.custom[p.l.k]&&bundle.stock[p.l.k]&&
+ // A replacement shoe carries its own surface. It must not switch
+ // the wearer's face, hands, jacket and accessories to generic art.
+ const independentShoes=['pizza','surveyor','buyer'].includes(role)
+ const stock=[...parts.values()].every(p=>(independentShoes&&/^shoe_(left|right)$/.test(p.l.id))||
+    !bundle.custom[p.l.k]&&bundle.stock[p.l.k]&&
     (!source.has(p.l.id)||source.get(p.l.id)===p.l.k))
  const complete=names=>names.every(k=>parts.has(k))
  const limbs=['left','right'].every(s=>['leg','shoe','arm','forearm','hand','eye'].every(k=>parts.has(k+'_'+s)))
@@ -88,7 +92,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
  const torso=parts.get('body'),skull=parts.get('head')||torso
  const hip=torso.origin,body=group(root,hip.x,hip.y,0),neck=skull.origin.clone().sub(hip)
  const head=group(body,neck.x,neck.y,0)
- const legs=makeTownLegs(root,body,parts,key)
+ const legs=makeTownLegs(root,body,parts,key,bundle,fit)
  // Round each silhouette from an interior distance field. A narrow lobe
  // (a tuft or the tip of a finger) has a smaller radius than its base.
  function fit(p,depth,anchor,offset=0){

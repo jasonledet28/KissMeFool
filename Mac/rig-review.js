@@ -87,7 +87,7 @@ function createMotionReview(animation){
     <select id="rrGroup" aria-label="Cast group"></select>
     <select id="rrWho" aria-label="Character"></select>
     <div class="rr-nav"><button aria-label="Previous character" id="rrPrev" title="Previous character (←)">←</button><span id="rrCount"></span><button aria-label="Next character" id="rrNext" title="Next character (→)">→</button></div>
-    <div class="rr-tools"><button id="rrInbox">Notes</button><button id="rrSubmit" class="primary" disabled>Submit round</button></div>
+    <div class="rr-tools">${animation?'<button id="rrParts3D" aria-haspopup="dialog">3D parts</button>':''}<button id="rrInbox">Notes</button><button id="rrSubmit" class="primary" disabled>Submit round</button></div>
    </div>
    <div class="rr-grid"><div class="rr-player">
     <div id="rrActions" role="group" aria-label="Pose">${rigActions.map((a,i)=>chip(label(a),i)).join('')}</div>
@@ -144,7 +144,7 @@ function createMotionReview(animation){
     <div id="rrRelated"></div>
     <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrCancelQueue" hidden>Cancel queue</button> <button id="rrReport" hidden>Open Rig Rounds</button></div>
    </aside></div>
-   ${animation?`<dialog id="rrRulerDialog" aria-labelledby="rrRulerTitle">
+   ${animation?`<dialog id="rrPartsPanel" aria-labelledby="partsTitle"></dialog><dialog id="rrRulerDialog" aria-labelledby="rrRulerTitle">
     <div class="line"><h2 id="rrRulerTitle">Cast Height Ruler</h2><button id="rrRulerClose" autofocus>Back to review</button></div>
     <iframe title="Cast height comparison"></iframe>
    </dialog>`:''}
@@ -380,7 +380,7 @@ function createMotionReview(animation){
  }
  function schedule(){
   cancelAnimationFrame(raf)
-  if(active&&ready&&playing&&!(animation&&by('RulerDialog')?.open)&&(act!=='Rest'||layout==='All poses'))raf=requestAnimationFrame(loop)
+  if(active&&ready&&playing&&!(animation&&(by('RulerDialog')?.open||by('PartsPanel')?.open))&&(act!=='Rest'||layout==='All poses'))raf=requestAnimationFrame(loop)
  }
  function loop(now){
   if(!active||!ready||!playing)return
@@ -924,6 +924,15 @@ function createMotionReview(animation){
   active=true;area.innerHTML=markup()
   if(animation){
    const dialog=by('RulerDialog')
+   by('Parts3D').onclick=()=>{
+    cancelAnimationFrame(raf)
+    openSharedParts(by('PartsPanel'),rows,row.id,changed=>{
+     if(!active)return
+     last=0
+     if(changed){artwork=null;refresh()}
+     else schedule()
+    })
+   }
    by('Ruler').onclick=()=>{
     cancelAnimationFrame(raf)
     const frame=dialog.querySelector('iframe')
@@ -1022,6 +1031,7 @@ function createMotionReview(animation){
  function leave(){
   if(!active)return
   active=false;ready=false;serial++;cancelAnimationFrame(raf)
+  if(animation&&by('PartsPanel')?.open)by('PartsPanel').close()
   window.removeEventListener('message',rulerMessage)
   window.removeEventListener('keydown',keyboard)
   window.removeEventListener('paste',paste)
@@ -1032,7 +1042,7 @@ function createMotionReview(animation){
  return {open,leave,reference,jpg,select,portrait,clearPortraits:()=>portraits.clear(),refresh(){
   artwork=null
   if(active){syncReview();refresh()}
- },get busy(){return saving||attaching.size>0||submitting}}
+ },get busy(){return saving||attaching.size>0||submitting||!!(active&&animation&&by('PartsPanel')?.open)}}
 
 }
 
