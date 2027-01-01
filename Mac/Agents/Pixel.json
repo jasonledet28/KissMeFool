@@ -1,22 +1,22 @@
 {
-  "build": "2.18.914",
-  "date": "2027-01-01T11:18:30-05:00",
-  "finding": "In the packaged game and isolated iOS export, lifting the view leveled the camera without losing heading. Letting go of the stick held the tilt. Street paint and pavement stayed solid. Phone at 150% and Tablet at 100% passed all five Jump swipes, steering, plain release and keyboard checks.",
-  "next": "Test real thumb reach and pointer capture on iPhone and iPad. Hold a turn while charging, then slide off Jump toward the screen edge. Verify one launch and a clean landing.",
+  "build": "2.18.919",
+  "date": "2027-01-01T11:43:13-05:00",
+  "finding": "On phone and tablet layouts, Debug changed Run speed immediately without affecting walking or stamina. The lightning and Jump cutouts stayed aligned and five skateboard swipes passed. After looking, walking leveled the camera twice as quickly. At 568 px, every Debug tab measured at least 44 px wide.",
+  "next": "Check thumb reach, pointer capture and safe-area spacing on physical devices. Compare 150% and 180% Run on a level block, then mount the board and swipe up-left from Jump. The smallest Debug panel scrolls for the status message.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "9e026721dca1578480203c68e318cfc9533cfd3176743712a4915f99e3185e8d",
-    "FEEDBACK_LOG.md": "bd5faf960b19042461ad99a3403c56152d86c08da4d58ad0e9baacd1494649ad",
+    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
+    "FEEDBACK_LOG.md": "e4b84459e482045d0e9e1ccf93cbc2891cb37e218bc240e404b8f0bd8b8f8068",
     "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
     "Laces/SKATEBOARD.md": "541102c70a00ad2e752ea98c0f695085d48af4f0966a033aa5b235fcceeb220a",
-    "UX_STANDARDS.md": "400ba28c7d8360dea99922c9de1545adf962789ba12b77e01b7b66ae3a91e942"
+    "UX_STANDARDS.md": "61f9ed938973ca6102f6cd348310e998448eba7240d3effaa2f51d1212f2ec5c"
   },
   "watch": {
     "Laces/Mac/navigation.js": "04b1926125cedf90bf21d0b1a2a4b41cd2abf723fd1bb3110efab37d58116944",
-    "Laces/Mac/editor.js": "aebebae905ce0efcc72b92ed914ab9bbb45de2a62c88546f9e1b63092cd551c6",
-    "Laces/Mac/design.js": "002b2603e5f4b2b0018dc7a73e6d4f9b927a317a48b168cd5bbd6a2ab77d3e33",
-    "Laces/Mac/design-editor.js": "d37590f4fc38e7562e4311ae4a306fd92ec1597421be88075218949f06b083c7",
+    "Laces/Mac/editor.js": "f19136a7b5d1705b143307c19f5a99be37117d899d4b51e160a6d08055029498",
+    "Laces/Mac/design.js": "e406ec9ee5577a6b3e062f501d7b56fa78240ae9af5bcf81e1738adbf15145b9",
+    "Laces/Mac/design-editor.js": "aa7ab586ff069655caac0095aa3788b13d71d9c28e6bfdba1177963cf497e0ac",
     "Laces/Mac/joystick.js": "6c9bb2bcaf33e561299d77a0f52d1dbba1f00c2b1e09b32a9edd327f16a93f3a",
     "Laces/Mac/agents.js": "266758dc7adbbc3946464a58512d16137e9642f14ca9fd9795e65bfd4138151c",
     "Laces/Mac/agents.css": "d57da8e56641738a11acfb8891a8dc36f855f83152a6323ffde0e40aa9e283f2"
