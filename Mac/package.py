@@ -181,7 +181,8 @@ editor=editor.replace('/*MISSION_IDEAS*/',Path('Mac/mission-ideas.js').read_text
 shutil.copyfile('Mac/mission-ideas.css',out/'mission-ideas.css')
 editor=editor.replace('/*GAME_PLAN*/',Path('Mac/game-plan-opening.js').read_text()+'\n'+Path('Mac/game-plan.js').read_text())
 shutil.copyfile('Mac/game-plan.css',out/'game-plan.css')
-editor=editor.replace('/*RIG_REVIEW*/','\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('shared-parts','rig-review','asset-rounds','asset-review')))
+performances=json.loads(Path('Mac/character-performances.json').read_text())
+editor=editor.replace('/*RIG_REVIEW*/','const castStories='+json.dumps(performances,separators=(',',':'))+';\n'+'\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('shared-parts','rig-review','asset-rounds','asset-review')))
 for style in ('asset-review.css','asset-rounds.css'):
     shutil.copyfile('Mac/'+style,out/style)
 import team

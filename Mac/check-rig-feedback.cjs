@@ -47,7 +47,7 @@ function app({animation=false,rigTuning,disk=initial(),prefs={},rounds=[],images
  const area=new El('div'),els={}
  Object.defineProperty(area,'innerHTML',{set(v){
    for(const [,id] of v.matchAll(/id="(rr\w+)"/g))els[id]=new El(id)
-   for(const id of ['rrActions','rrModes','rrVotes']){
+   for(const id of ['rrActions','rrModes','rrVotes',...(animation?['rrStories']:[])]){
      const section=v.split('id="'+id+'"')[1].split('</div>')[0]
      for(const [,index,name] of section.matchAll(/<button data-index="(\d+)">([^<]+)<\/button>/g)){
       const b=new El('button');b.dataset.index=index;b.textContent=name;els[id].append(b)
@@ -104,6 +104,7 @@ function app({animation=false,rigTuning,disk=initial(),prefs={},rounds=[],images
    respond(()=>reply(response))
  }
  const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:!waitingForParts,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100,bounce:100,tilt:100}),requestAnimationFrame:f=>{animate=f;return 1},cancelAnimationFrame(){animate=null},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
+ ctx.castStories=JSON.parse(fs.readFileSync('Mac/character-performances.json','utf8'))
  const notices=[]
  ctx.note=message=>notices.push(message)
  ctx.packLiveRig=()=>({})
@@ -866,4 +867,25 @@ async function animationFeedback(){
  console.log('pass: Animation Review navigation, Parts save guard, pinned feedback, Like, submit, 2D notes and preferences isolated')
 }
 
-check().then(followUp).then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).then(animationFeedback).catch(err=>{console.error(err);process.exitCode=1})
+async function characterPerformances(){
+ const a=app({animation:true}),sheet=JSON.parse(fs.readFileSync('Mac/character-performances.json','utf8'))
+ await a.open()
+ a.change('Who','mountain');await pause()
+ assert.deepEqual(a.el('Stories').children.map(b=>b.textContent),sheet.mountain.map(c=>c[0]))
+ a.press('Stories',1);await pause()
+ assert(a.el('Tune').hidden)
+ assert(a.el('Edit').hidden)
+ assert.equal(a.el('StoryHint').textContent,sheet.mountain[1][1])
+ assert(a.painted.some(frame=>frame.act==='Story2'))
+ a.press('Modes',2);await pause()
+ assert.equal(a.el('Stage').children.length,5)
+ a.change('Who','ghost');await pause()
+ assert.equal(a.el('StoryHint').textContent,sheet.ghost[1][1])
+ a.press('Actions',rigActions.indexOf('Walk'));await pause()
+ assert(!a.el('Edit').hidden)
+ assert(!a.el('Tune').hidden)
+ assert.equal(a.el('Stage').children.length,rigActionsFor('Ghost · Ink').filter(a=>!['Hop','Wave'].includes(a)).length)
+ a.api.leave()
+ console.log('pass: five named performances, changing cast, classic poses and tuning isolation')
+}
+check().then(followUp).then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).then(animationFeedback).then(characterPerformances).catch(err=>{console.error(err);process.exitCode=1})

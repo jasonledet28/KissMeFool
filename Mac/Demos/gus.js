@@ -195,5 +195,5 @@ function makeGus3(root,parts,key){
   connect()
  }
  world.add(root)
- return {root,pose,baseline:397}
+ return {root,pose,baseline:397,performance:{body,head:collar,legs,eyes:eyes.map(e=>e.lids),arms,after:connect}}
 }

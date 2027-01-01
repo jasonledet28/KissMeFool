@@ -1,0 +1,737 @@
+{
+  "b0": [
+    ["One Eye at a Time", "He gives a suspicious knot the benefit of both eyes.", "4:p.65 b.59;7:y1 z-.93 b.94 t.36 l.28;13:y1 z-.93 b.94 t.36 l.28;15:p-.75 b-.6;18:y-1 z1 b.9 t-.51 r.34;25:y-1 z1 b.9 t-.51 r.34;28:b1 p.99 l.42 r.44;31:p-.8 b-.77 k-.44;36:"],
+    ["Nothing to See", "He recovers his royal bearing after an undignified wobble.", "3:p.68 b.54;6:s1 z.89 k1 l.96 r.33;9:s-.96 z-1 k-.95 r1 l.45;12:s.61 z.58 k.8 l.72 r.62;15:p1 b.84 k-.87 l.23 r.25;18:p-.88 b-.95 k.57;23:p-.82 b-.92 y.53;31:p-.82 b-.92 y.53;36:"],
+    ["Eight Sharp", "He pretends to overlook Mrs. Bloom’s crumbs until his first quick peck.", "4:y-1 t-.71 p-.72 b-.46;12:y-1 t-.71 p-.72 b-.46;14:y.84 p.64 b.2;16:p1 b1 l.41 r.34 k.53;19:p-.59 b-.75;22:y.36 b1 p1 l.41 r.34 k.53;25:p-.73 b-.68;28:y-1 t-.63 p-.83;34:y-1 t-.63 p-.83;38:"],
+    ["Both Shoes Safe", "He turns to leave and checks on each shoe before going.", "5:y1 t.81 s.41 f-.4;10:y1 t1 s.87 r.59;13:y-1 t.91 s.78 r.56 p.63 z-.72;19:y-1 t.91 s.78 r.56 p.63 z-.72;22:y-.18 p1 b.67 z.65 t.6 s.39;28:y-.18 p1 b.67 z.65 t.6 s.39;31:y1 t.88 r.74 p-.53;35:y.91 t.8 r.29;39:"],
+    ["Witness Fee", "He offers the officer one wing and waits pointedly for payment.", "4:b-.77 y-.82 l.17;9:l.68 f.74 w.9 y.72 p-.47 s.41;16:l.68 f.74 w.9 y.72 p-.47 s.41;19:l.39 f.42 w-.93 y-.82 p.84;22:l.78 f.7 w1 y.74 p-.62 z.53;25:l.43 f.4 w-.9 y-.81 p.88;28:l.82 f.65 w1 y.77 p-.75 z.61;34:l.82 f.65 w1 y.77 p-.75 z.61;38:"]
+  ],
+  "bloom": [
+    ["Race Day", "Her serious warmup slips into a disco flourish.", "4:p-.68 b-.48 l.55 r.24;9:b.94 p.78 s-.43 f.67 r.23;14:b.94 p.78 s-.43 f.67 r.23;17:s-.92 l.36 c.45 y-.74;21:s.89 t-.84 l.94 w.86 p-.69 y-.69 r.54 k-.81;25:s-.82 t.52 l.27 w-.9 b.52 k.69;29:s.92 t-.78 l.96 w.95 p-.76 y-.71 r.49 k-.69;35:s.92 t-.78 l.96 w.95 p-.76 y-.71 r.49 k.33;40:"],
+    ["Grocery Roll Call", "She tips the bag forward for a careful count after a bumpy ride.", "4:r.24 g-.18 y.76 p.57;9:r.57 g.86 d.66 v-.55 b.82 p.93 y.81 l.44;13:r.57 g.86 d.66 v-.55 b.82 p.93 y.81 l.44;16:r.57 g.85 d.61 v-.48 b-.6 p-.76 l.73 k-.7;19:r.51 g.85 d.6 b.91 p.86 y.63 z-.64 l.41;23:r.51 g.85 d.6 b.91 p.86 y.63 z-.64 l.41;26:r.42 g.75 d.51 b-.51 p-.49 l.38;30:r.34 p.54 b.39 k.5;35:"],
+    ["Royal Inspection", "Pigeon gets the one crown adjustment he’ll allow.", "4:y-.95 z-.81 p.42;8:y-.85 z.77 p.43 s-.43;12:y-.74 b.78 s-.65 l.54 f.89 w1;15:y-.74 b.78 s-.65 l.54 f.89 w-1;18:y-.74 b.78 s-.65 l.54 f.89 w.42;22:b-.66 y-.79 p-.32 l.27 c.68;26:b-.66 y-.79 p-.32 l.27 c.68;29:y-.78 p.76 b.44;35:"],
+    ["Just One Block", "She tests the crossing twice before inviting you along.", "4:y-1 t-.69 s-.66;8:y-1 t-.69 s-.66;11:y1 t.74 s.69;15:y1 t.74 s.69;18:y-.89 t-.6;22:l.56 f.88 w.65 p.46 s-.44;25:l.46 c.91 f.19 w-.84 p-.44;29:l.6 f.8 w.82 b.44;32:l.43 c.84 f.19 w-.92 p-.51;38:"],
+    ["Still Got It", "She holds her finish pose until the flower stops dancing.", "4:s-.84 t.63 l.27 b.61 p.43 k.78;8:s.92 t-.92 l.97 w.91 p-.85 y-.67 r.73 k-1;12:s.92 t-.92 l.97 w.91 p-.85 y-.67 r.73 k.96;16:s.92 t-.92 l.97 w.91 p-.85 y-.67 r.73 k-.71;21:s.92 t-.92 l.97 w.91 p-.85 y-.67 r.73 k.3;27:s.92 t-.92 l.97 w.91 p-.85 y-.67 r.73;30:b.82 p.74 l.59 r.39;34:b-.46 p-.51;38:"]
+  ],
+  "cop": [
+    ["Cap Trouble", "He squares up for inspection and his cap settles crooked again.", "4:y.65 p-.51 b-.54 k.89;8:p.68 b.62 l.44 r.37 k-1;11:p-.56 b-.78 t.31 k.5;15:p-.41 b-.78;20:p-.41 b-.78;22:p-.41 b-.78 k1;26:y.91 p-.78 z-.37 k1;33:y.91 p-.78 z-.37 k1;38:"],
+    ["Closer Inspection", "He leans over a tiny clue and eases upright without spilling.", "5:p-.36 y.79 b-.43;9:p.58 y-.96 b.66 s-.61 t-.68 f-.63 g-.63;14:p.58 y-.96 b.66 s-.61 t-.68 f-.63 g-.63;18:y.63 p.51 s.78 b.81 t.83 f-.7 g-.83;23:y.63 p.51 s.78 b.81 t.83 f-.7 g-.83;26:b.91 p.68 y-.18 l.61 r.66;30:b.91 p.68 y-.18 l.61 r.66;36:p-.42 b-.64 k.44;42:"],
+    ["Evidence of Good Taste", "He admires the crown’s curve before turning the flourish into a stern point.", "4:l.26 f.56 p.39 y-.64;9:l.87 f.32 w.91 p-.62 y-.78 s-.42;14:l.58 f.64 w-.92 y-.94 t-.75;18:l.79 w1 y-.98 p-.45;21:l.79 w1 y.93 p-.27;24:l.19 f1 w-.31 b.61 p.46 t.77 y.75 d.81 r.31;32:l.19 f1 w-.31 b.61 p.46 t.77 y.75 d.81 r.31;39:"],
+    ["Coast Clear", "He checks both ends of the block before a delighted little bounce.", "3:y-1 t-.95 s-.74;9:y-1 t-.95 s-.74;12:y1 t.98 s.74;17:y1 t.98 s.74;20:b.66 p.46 c.83 d.71;24:h.59 l.81 r.86 p-.37 b-.35 k.74;27:b.66 p.53 l.48 r.39 k-.77;30:p-.31 b-.63 y-.91 k.28;36:p-.31 b-.63 y-.91;40:"],
+    ["A Tiny Infraction", "He measures a very small violation and finds it extremely serious.", "4:l.68 r.72 p-.29;8:f.59 g.64 c.71 d.69 p.59 b.61;13:f.59 g.64 c.71 d.69 p.59 b.61;16:f.69 g.64 c.67 d.71 w.92 v-.84 p.48 z-.47;21:f.69 g.64 c.67 d.71 w.92 v-.84 p.48 z-.47;24:b-.76 p-.49 y-.94 t-.81 r.55 l.49;28:b-.75 p-.31 c.71 d.73 t-.58 y-.88;34:b-.75 p-.31 c.71 d.73 t-.58 y-.88;39:"]
+  ],
+  "artist": [
+    ["One More Shake", "He gives the can two quick shakes and a third afterthought.", "4:l.08 p.69 s-.44 w-.85;7:l.42 f.31 c.06 w1 p-.51 s.37 r.33;10:l.05 w-1 p.62 s-.51;13:l.43 f.31 c.07 w1 p-.62 s.41 r.37;16:l.06 w-.94 p.64 s-.43;21:l.18 y.88 z.44;25:l.18 y.88 z.44;28:l.4 f.25 c.06 w.94 p-.52 y-.49 r.46;31:l.11 w-.63 p.52;35:"],
+    ["Three Little Points", "He traces the peaks of a crown with his free hand.", "4:r.14 g.68 t-.61 y-.83 p.51 l.28;8:r.76 g.52 v.79 t-.71 y-.67 p-.57 l.24;11:r.32 g.76 v-.87 t-.36 y-.32 p.31;15:r.98 g.43 v.86 t-.17 p-.94 l.47;18:r.35 g.79 v-.88 t.32 y.53 p.32;22:r.79 g.53 v1 t.66 y.93 p-.59 s.45;25:r.37 g.38 v-.69 t.72 y.86 p.43;28:y.71 z.58 p-.37;32:"],
+    ["Look What I Made", "He leans aside to give the neighbor a better view and beams up for approval.", "4:b.71 p.53 t-.54 r.26 d.77 l.22;8:h.56 l.41 r.76 v.94 p-.59 s-.61;11:b.58 s-.91 t.63 r.69 p.32;14:s-.97 t.69 r.82 g.36 v.83 p-.87 y.57 l.31 b-.49;23:s-.97 t.69 r.82 g.36 v.83 p-.87 y.57 l.31 b-.49;27:s-.95 t.46 r.6 y.77 p-.91 z.69;32:s-.39 b.46 p.51;37:"],
+    ["Somebody Noticed", "He hears Coffee Cop behind him and turns with an eager wave.", "4:l.36 c.13 y-.71 p.42;7:l.36 c.13 y1 p-.51;11:l.36 c.13 y1 p-.51;14:t-.98 y.8 p-.58 b-.3 r.79 g.95 v.82 l.23 s-.21;17:t-.8 y.88 p-.41 b-.11 r.59 g.76 v-.74 l.23 s-.27;20:t-.97 y.81 p-.56 b-.28 r.81 g1 v.76 s-.42;23:t-.8 y.88 p-.41 b-.11 r.59 g.76 v-.74 l.23 s-.27;26:t-.98 y.72 p-.58 b-.3 r.79 g.95 v.64 l.23 s-.27;31:"],
+    ["Your Wall", "He lowers the can and gives the owner time to answer.", "4:l.42 f.2 y-.77 t-.73 r.41 p-.35;8:l.42 f.2 y.92 t-.61 r.41 p-.33;12:l.42 f.2 y.92 t-.61 r.41 p-.33;16:l.06 y.68 t.47 b.48 r.52 g.63 v.83 z.44;27:l.06 y.68 t.47 b.48 r.52 g.63 v.83 z.44;31:y.58 p.86 b.71 r.23;35:y.46 p-.25;39:"]
+  ],
+  "mountain": [
+    ["Still Listening", "He bends a little farther into a long silence in case there’s more.", "5:p-.57 b-.45 y.57;10:b.76 p.69 t.49 y.54 s.38 k-.68;19:b.76 p.69 t.49 y.54 s.38;23:b.23 p-.25 t.43 y.73;26:b1 p.94 t.67 y.65 s.79 z.53 k-.75;39:b1 p.94 t.67 y.65 s.79 z.53;44:b1 p.97 s.41 t.42 y.64;50:b-.39 k.64;54:"],
+    ["Butterfly Watch", "He freezes when a butterfly lands on his shoulder, then ducks as it doubles back.", "4:y-1 p-.36 t.19 b-.28 s-.57 z-.48;9:y-1 p.19 t.19 b-.28 s-.57 z-.48;13:y-.52 p-.94 t-.29 b-.8 s-.57 k-.65;15:y0 p-1 t-.11 b-.68 s-.39;19:y.68 p-.54 t-.68 s-.16 z.43;21:y.94 p-.22 t-.95 s-.16 z.43;27:y.94 p-.22 t-.95 s-.16 z.43;31:y.94 p-.91 t-.83 s.32;34:y.46 p.39 b.98 t-.69 s.97 z.77 k.9;38:y-.62 p-.21 b.98 t.37 s.97 z.77;41:y-.74 b-.54 t.31 s-.34 k-.71;44:"],
+    ["Meet Me Halfway", "He ducks as Ghost rises, misses again on the way up and meets his friend halfway.", "5:b-.63 p-.65 s-.28;11:b1 p1 s.74 z.32 k-.94;16:b1 p1 s.74 z.32 k.26;22:b-1 p-.96 s-.61 z-.33 k1;26:b-1 p-.96 s-.61 z-.33 k-.21;32:b.58 p.49 s.35 z.16 k-.58;37:b.58 p.49 s.35 z.16 k.15;41:b.35 p.22;44:"],
+    ["Low Clearance", "He clears a low sign and waits for the last cloud to catch up.", "5:p-1 b-.61;9:b1 p.88 s-.85 k1;14:b1 p.88 s-.85 k.22;19:b.94 p.83 s.92 k-.84;22:b-.96 p-.85 k1;27:b-.53 y-1 t-.86 z-.39 k-.78;34:b-.53 y-1 t-.86 z-.39;38:y-.57 p.74 b.42 k.68;42:b-.26 k-.31;46:"],
+    ["Rain Check", "He looks down at one damp sneaker and offers a brave little shrug.", "5:p-.89 y.81;8:b-.76 p-.96 s.66 k.94;12:b.91 p1 y-.87 s-.72 k-.77;20:b.91 p1 y-.87 s-.72;24:b.96 p.92 y-.89 z.69 s-.61;28:b-.81 p-.48 z.8 s.71 k.93;31:b.27 s-.34 z-.39 k-.68;36:b-.55 p-.48 z.49 k.29;43:"]
+  ],
+  "ghost": [
+    ["May I Scare You?", "He leans in to ask and waits for permission before the big rise.", "4:h.41 s-.73 y-.63 b-.54;8:h.22 p.76 b.91 z.76 s.69 y.74 k-.78;19:h.22 p.76 b.91 z.76 s.69 y.74 k.16;23:h.06 p1 b1 s-.29 k.88;26:h1 b-.98 p-.88 k-1;30:h.96 b-.71 p-.62 k.77;34:h.39 z-.64 s-.49 k-.61;38:h.21 z.32 k.33;42:"],
+    ["The Fright Is Mutual", "His grand entrance ends in a fright of his own and a very proper bow.", "5:b-.87 p-.79 h.72 s.49 k-.84;10:b.93 p.65 h.38 s-.63 k.83;13:h1 y-1 z-.94 s-.98 b-.87 k-1;17:h.99 y-1 z-.94 s-.98 b-.87 k.42;21:h.57 y-.94 t-.73 z.37;24:h.53 p-.67 b-.77 k-.47;28:h.12 b1 p1 k.96;35:h.12 b1 p1 k.44;39:h.27 p-.33 k-.42;42:"],
+    ["Missed You Again", "He rises just as Mountain dips and they finally meet halfway.", "5:h.13 p.87 b.79 s.21;11:h1 p.96 b.61 s-.78 z-.44 k-.96;16:h1 p.96 b.61 s-.78 z-.44 k.39;22:h.07 p-1 b-.78 s.68 z.41 k1;26:h.07 p-1 b-.78 s.68 z.41 k-.27;32:h.55 p-.38 s-.36 k-.48;37:h.55 p.49 b.28 s-.36 k.32;41:h.39 p-.25 k-.26;44:"],
+    ["Sneakers First", "His shoes find the stopping point a little before the rest of him.", "4:h.52 s-.72 y.74 z-.54 k-.62;8:h.31 s.45 y1 t.58 b.58 k-.78;11:h.07 s1 z.93 b.93 k-1;14:h.09 s1 z.97 b.72 k.78;17:h.27 s-.84 z-.76 b-.63 k.94;21:h.19 s.48 z.47 k-.69;25:h.12 s-.24 z-.27 k.38;31:"],
+    ["Forget-Me-Nots", "He lingers over the flowers and looks up to find his crown again.", "6:h.49 p.54 y-.58 s-.28;13:h.08 p.99 b1 k.96;23:h.08 p.99 b1 k.57;27:h.12 p-1 b.47 z.69 k.92;31:h.12 p-1 b.47 z.69 k.92;35:h.67 p-.81 b-.44 k-.56;38:h.59 p.47 k.67;43:h.29 p.38 b.34 k-.19;49:"]
+  ],
+  "r33": [
+    ["The Long View", "He sights down the line and approves it with one solemn nod.", "5:t-.34 y-.45;11:t-.78 y-.9 s-.7 p.54 b.53 r.5;17:t-.78 y-.9 s-.7 p.54 b.53 r.5;23:p-.34 b-.22;26:p.85 b.31;32:"],
+    ["Button Check", "After a shift he checks off his two overall buttons in order.", "4:p.73;8:p.9 z-.27 l.21 c1 f.35 b.7 s.4;11:p.9 z-.27 l.21 c1 f.35 b.7 s.4;14:p.73;18:p.81 z.27 r.21 d1 g.35;22:p.73;26:b-.56 p-.25;31:"],
+    ["Hoodie’s Tempo", "A glance from Hoodie turns the brisk count into a patient one.", "4:l.66 w.6;7:l.28 w-.6;11:l.9 y.99 w.9 s.6;17:l.71 y.99 z.36;25:l.26 w-.45 p.34;33:l.7 w.5;41:l.21 p.39;46:"],
+    ["End of the Line", "He remembers waiting last and waves the farthest player forward.", "5:y-.52 t-.34;11:y.99 t.75 p-.37;15:y.99 t.8 p-.37 r.8 g.6;20:y.73 r.6 g.83 d.36;25:y.67 r.85 g.28;29:y.58 r.49 d.6 g.76;36:"],
+    ["Off Duty", "Even his first stretch after work lands on a count.", "5:b.56 p.45;10:l.9 r.9 f.47 g-.22 p-.7 b-.47;17:l.9 r.9 f.47 g-.22 p-.7 b-.47;21:l.54 r.5 p-.13;25:l.19 r.16 p.2;29:p.54;34:"]
+  ],
+  "r36": [
+    ["Hooded Hello", "Hoodie checks the other holder’s face before peeking up at you.", "6:p.75 b.27;11:p.5 y-.9 s-.36 z.6 b.6;16:p.5 y-.9 s-.36 z.6 b.6;23:y-.11 p-.58 z.29;27:r.39 v.58 p-.39;33:"],
+    ["Palm Hop", "A silent demonstration with the free hand makes a miss feel fixable.", "6:r.32 g.62 p.47 y.4;9:r.18 g.52 b.39 p.78;14:r.8 g.6 v.9 y.5;19:r.28 g.72 v-.28 p.58;25:r.28 g.72 p-.22;32:"],
+    ["Shadow Lesson", "Hoodie learned the turn from shadows and still follows them underfoot.", "5:p.91 y-.78;10:p.9 y-.8 s-.5;16:p.76 y.84 s.49;23:p1 s.15;28:p.69 y-.76 s-.41;36:"],
+    ["No Speeches", "At the first sign of a speech Hoodie hands the floor to Overalls.", "4:b-.37 p-.39;8:p.48 z.24 c.8 d.8;13:t-.7 y-.78 l.8 f.5 w.51;20:t-.7 y-.78 l.8 f.5 w.51;25:p.66 s.3;31:"],
+    ["Secret Cheer", "A good jump earns two small pumps tucked beneath the hood.", "6:b.41 p.28 c.6 d.64;9:b-.6 l.4 r.5 c.98 d.97 p-.29;12:b.22 c.45 d.54;15:b-.54 l.27 r.25 c1 d1;21:p.37 y.54;28:"]
+  ],
+  "r34": [
+    ["Switch at the Top", "She tips from the leading side to the other at the top of a fancy jump.", "5:b.69 s-.4 f-.41 g-.4;9:h.82 s-.46 t-.57 l.83 r.5;11:h.9 t.17 l.9 r.8;14:h.55 s.45 t.6 l.49 r.87;17:b.59 s.28 l.27 r.36;24:"],
+    ["Petal Reply", "She waits for the flower to settle before nodding back.", "4:b.47;9:h.87 l.57 r.58 k.51;13:b.63 p.57 k-.78;17:p-.8 z-.8 k.9;21:p-.46 z-.41 k-.28;26:p.68 z-.18;32:"],
+    ["Watch This", "Hoodie gets a private preview of the next trick.", "4:y.94 t.36;9:y.9 r.68 v.71;12:y.84 r.66 v-.61;16:b.48 y.68;21:h1 t-.8 l.9 r.5 y.47;26:b.52 t.35;31:y.93 z.44;37:"],
+    ["Sunny Square", "She tests the corners of the moving patch of sunlight where she learned.", "5:p.88 y-.94 s-.35;10:h.59 t-.49 r.65;14:p.87 s-.81 y.15;19:p.87 y.9 s.17 r.6 z.5;23:h.62 t.56 l.62;28:p.83 s.81;35:"],
+    ["Your Turn", "She clears a generous space for both shoes and invites them in.", "5:y-.58 p.45;11:s.81 t-.63 l.59 f.72;17:s.81 t-.63 l.59 f.72;21:s.46 p.78;26:s.9 y-.7 l.8 w.67 b.24;32:s.9 y-.7 l.8 w.67 b.24;39:"]
+  ],
+  "ballmouse": [
+    ["Hip Safe", "Both small hands sweep to one hip to shield a crowded catch.", "2:b.36;5:l.35 r.46 f.66 g.75;9:t.9 s.7 b.53 c.57 d.34 y-.34 p.5;14:t.9 s.7 b.53 c.57 d.34 y-.34 p.5;19:t.59 y-.92 p-.35;26:"],
+    ["Early Look", "His eyes find the open player before the low hand comes back up.", "4:p.72 r.33 g.62;8:p.72 r.14 g.38 v-.62;11:y-.9 p-.7 r.14 g.38 s.5;15:y-.99 p-.45 r.34 d.53;24:"],
+    ["Jo’s Rebound", "Jo taught him to lean toward the miss before springing for it.", "2:b.32 t.25;5:p-1 s.36;9:p-.81 y-.71 b.52 s-.49;14:h.9 p-.71 l.9 r.8;19:b.69 c.83 d.92;26:"],
+    ["Forest of Knees", "A low weave finds a clear lane between much taller players.", "2:s.31 t.25;5:b.74 s-.81 y-.67;10:b.64 t.7 y.9 l.5;14:b.75 s.94 y.71;19:b.38 f.76 g-.44;24:p-.5;30:"],
+    ["The Extra Pass", "He changes a shot into a quick pass to the side.", "2:b.32 t-.25;5:c.82 d.84 p-.57;9:l.79 r.84 f.32 g.44 p-.74;12:y1 l.79 r.84 f.32 g.44;16:t.9 y.9 f.97 g.93 v-.6 w-.61 r.6;18:t.9 y.9 f.97 g.93 v-.6 w-.61 r.6;22:t.74 y.92;29:"]
+  ],
+  "r35": [
+    ["One More Word", "Tiny sideways turns run to the end of a long line.", "2:s.31;5:y-.91 p.37;9:y-.47 p.39;13:y-.13 p.41;17:y.37 p.4;21:y.81 p.41;27:y.9 p.6 s.7;30:y.9 p.6 s.7;34:"],
+    ["Save My Place", "One hand holds the line while Bookworm peers over the glasses.", "2:b-.32 t.25;5:b.4 p.69;10:l.38 f.91 p.76 y-.46;15:l.6 f.8 b.8 p-.28;22:l.6 f.8 b.8 p-.28;27:l.38 f.91 p.76 y-.46;34:"],
+    ["Map Inside", "A tip from Librarian sends the reader tracing the whole route.", "2:b-.32 t-.25;5:p.45 g.56;9:p.24 r.52 g.82 y.48;13:p-.7 r.8 g.5 y.76;15:p-.7 r.8 g.5 y.76;19:t-.49 y-.53 g.86;24:p-.74 z-.5;30:"],
+    ["Breakfast Again", "An absorbed reader nearly finishes breakfast before the last word.", "6:p.59 t-.43 y-.64;11:p.5 d.98 g.28;16:d.98 g.28 y.81 p.45;22:d.98 g.28 s.7 p.23 l.4;25:b-.43 p-.5;31:"],
+    ["A Sequel", "Bookworm starts away and spots another fascinating sign.", "2:s-.31 t.25;5:t.76 y.84 s.54;9:t.9 s.73 y-.85;14:t.9 s.73 y-.85;19:t-.8 y-1 p-.47 s-.8 l.6;21:t-.8 y-1 p-.47 s-.8 l.6;25:s-.81 y-1 p-.64;33:"]
+  ],
+  "r37": [
+    ["After You", "A wide royal gesture clears a very narrow path.", "2:b-.25 t-.25;5:r.21 d.8 b-.32;11:s-.8 r.8 g.68 v.8 y.73;16:s-.8 r.8 g.68 v.8 y.73;23:s-.58 r.47 b.52;30:"],
+    ["Last Bow", "He tries a deeper bow and has to rescue his crown.", "2:b-.32 t-.25;5:b.5 p.55;11:b.25 p-.47;17:b1 p.82 k.78;20:b.92 p.7 l.8 r.8 c.79 d.81 k.7;22:b.92 p.7 l.8 r.8 c.79 d.81 k.7;26:b.2 c.75 d.69 k.3;34:"],
+    ["Royal Express", "He rehearses a sendoff for the Rat King’s train.", "4:y-.99 p-.56;9:l1 w.68 s-.29 y-.86;14:l.9 w-.9 s.6;19:l.98 w.67 y.6;24:t.87 y1 l.84 w-.58;31:"],
+    ["Walk With Me", "When a neighbor steps aside he coaxes them back alongside.", "4:y.75;8:y.81 b-.59 z.6;13:y.8 r.8 g.74 t.5;17:y.76 r.31 d.83;22:y.62 r.42 s-.65;29:"],
+    ["All Clear", "Alone again he tests how far the crown can tilt.", "2:s.31;5:y-.9;10:y.83;15:z.44 k-.35;20:z.9 k-.8 s-.5;23:z-.22 k.7 l.57 r.39;29:p.35 k-.22;34:"]
+  ],
+  "r38": [
+    ["Thick Soup", "Stirring gets harder as the batch grows.", "2:b-.32;5:g.54 p.45;9:r.48 g.53 y.47;14:g.88 b.57;21:t-.8 g.8 b.81 p.8;24:t-.8 g.8 b.81 p.8;28:r.63 g.62 b-.32;35:"],
+    ["One Pinch", "A lofty seasoning gesture ends with an ear tipped down to listen.", "2:b-.32 t-.25;5:p.5 d.72;11:r.9 v.38 p-.8 s-.6;15:r1 v-.88;20:b.9 z-.94 p.38;26:b.9 z-.94 p.38;32:"],
+    ["How Much", "Two wildly different pinches leave Pastry Chef guessing.", "2:b-.25 t.25;5:l.16 c.86;9:l.31 f.59 w.43;14:y.77 z.54;19:l.9 r.8 b-.7;24:p.46 c.81 d.8;31:"],
+    ["One More Step", "He counts arriving feet by ear and perks up at an extra tread.", "3:b-.25 z.23;6:y-.46 z-.68;10:p.41 z-.65;14:p-.13 z-.6;18:p.43 z-.56;24:p-.8 z.9 r.7;27:p-.8 z.9 r.7;31:"],
+    ["Supper for All", "He stretches the welcome wider for a late neighbor.", "2:b-.25 t-.25;5:f.51 g.49 c.38 d.41;10:l.47 r.52 p.3;15:y-.9 l.8 r.9;17:y-.9 l.8 r.9;21:s-.53 l1 r.65 y-.85;27:b.55 l.43 r.48;34:"]
+  ],
+  "r39": [
+    ["Two Coos", "An ear turns toward Pigeon and two sharp dips echo him.", "3:s.31 z-.23;6:z.9 y.8 s-.5;11:z.9 y.8 s-.5;14:b.43 s-.37;17:b-.27;20:b.46 s.43;26:"],
+    ["Rest Bar", "Musician leans into a pause and leaves it perfectly empty.", "2:b.32 t.25;5:l.4 p-.44;9:r.64 p.48;14:b.7 y-.8 z-.8 l.24;24:b.7 y-.8 z-.8 l.24;33:"],
+    ["Back Row", "Band Leader gets a discreet count for the stragglers.", "4:y-.93 t-.84;8:y-.9 t-.67 r.41 v.61;13:r.9 v-.8 p.36 t-.7;18:r.41 v.59;23:r.38 v-.72 p.36;29:"],
+    ["Missing Squeak", "The repaired gate leaves a musician waiting for the old note.", "3:s-.31 t-.25;6:y.92 p-.34;10:y.99 p.44;16:y.99 p.44;21:z.8 c.58 d.62 l.38 r.4 s.7;24:z.8 c.58 d.62 l.38 r.4 s.7;29:"],
+    ["Solo Shutter", "He finds the lost rhythm in his own swaying shoulders.", "2:s.31 t-.25;5:s-.6 t-.4;8:s.35 t.36;13:s-.77 t-.65 l.56;16:s.9 t.8 r.8;21:s-.88 l.87 p-.65;28:"]
+  ],
+  "r40": [
+    ["Fork in the Path", "A shading hand stays up through a careful sweep of both paths.", "3:b.32 t.25;6:l.78 c.72 p-.41;12:l.78 c.72 y-1 t-.57;21:l.7 c.72 y.9 t.7;24:l.7 c.72 y.9 t.7;28:p.44;34:"],
+    ["Between Boots", "A surprising track lies exactly between the explorer’s feet.", "2:s-.31 t.25;5:p.47 y.73;11:p.9 b.8 l.6 r.48;13:p.9 b.8 l.6 r.48;17:p1 b.86 z-.46;21:b-.52 p.45;27:"],
+    ["Map Margin", "The explorer traces a route beyond the edge Ranger expected.", "2:b-.32 t-.25;5:p.57 f.54 g.47;10:p.54 r.43 g.72 f.51;15:r.8 g.6 y.9;17:r.8 g.6 y.9;21:s1 r.82 y1 t.52;28:"],
+    ["Under the Bench", "A low sideways peek opens up a whole new expedition.", "2:s.31;5:b.43 s-.46;11:b.8 s-.8 z-.8 y.44;17:b.8 s-.8 z-.8 y.44;21:b.4 p-.66 l.31 f.74;29:"],
+    ["Crumb Trail", "Three close discoveries give way to an enormous picnic.", "4:y-.57 p.76;8:y-.18 p.94 b.44;13:y.69 p.84 b.72;18:p-.8 l.8 r.7 b-.59;21:p-.8 l.8 r.7 b-.59;25:"]
+  ],
+  "r41": [
+    ["On the Mark", "Two forward rocks settle into a sprinter’s start.", "2:b-.32;5:b.63 f.39 g-.41;9:b-.25;13:b.8 f.6 g-.6;20:b.8 f.6 g-.6;24:t.76 g.72 f-.75;31:"],
+    ["By a Nose", "Athlete lunges across the finish and catches a wobble.", "4:t-.56 g.61;8:b1 p-.54 f-.83 g-.87;11:s.9 l.8 z-.5;15:s-.47 r.57;24:"],
+    ["Twenty Three", "A jersey salute becomes a cheer for Basketball Mouse.", "2:b-.32 t-.25;5:p.75 c.91 d.93;10:y.93 c.83 d.81;15:l.9 r.9 b-.7;19:l.59 r.52;23:l1 r1;29:"],
+    ["Signal Watch", "An impatient racer keeps checking for the start.", "2:s-.31;5:p-.84 y.58;8:p.41 t.45;12:p-.96 y.6;15:b.44 p.11;20:p-.7 y.9 s.8;23:p-.7 y.9 s.8;28:"],
+    ["Return Sprint", "Before recovering from one race Athlete challenges the return trip.", "3:b-.32 t.25;6:b.86 p.76;12:b.63 p.59;16:y-.96 t-.35;21:y-.9 t-.8 l.8;26:t-.78 b.6 g.67;33:"]
+  ],
+  "r42": [
+    ["Cue the Block", "One headphone stays pressed in while the opposite wrist counts.", "5:l.61 c.88 z-.35 r.6 v.8 s.4;9:l.61 c.88 z-.35 r.4 v-.8;13:l.61 c.88 z-.35 r.6 v.8 s.4;17:l.61 c.88 z-.35 r.4 v-.8;24:"],
+    ["Drop Together", "The beat hangs on one wrist before both shoulders drop.", "2:s.31 t-.25;5:r.7 v.89 p-.7 b-.41 s-.6;12:r.7 v.89 p-.7 b-.41 s-.6;15:b.83 p.56 r.14 v-.88;20:b-.27;26:"],
+    ["Dee’s Break", "A deliberate opening makes room for Dee’s big move.", "4:s.54 l.5;8:s-.74 r.68;12:s-.9 r.9 y.9 w.51 v.61;23:s-.9 r.9 y.9 w.51 v.61;28:l.9 r1 p-.49;35:"],
+    ["Train Rattle", "A vibration underfoot travels up into a groove.", "4:p.87;7:s-.37 p.8;10:s.46 p.73;13:s-.62 t.5 l.47;16:s.9 t-.8 r.8;21:t.83 l.65 r.63;27:"],
+    ["Spoon Check", "DJ samples a clink and answers it with a precise wrist flick.", "3:s-.31 z-.23;6:y.74 z.93;11:y.74 z.93;15:l.56 w-.8 p.35;18:l.8 w.9 p-.6;20:l.8 w.9 p-.6;24:p.53;29:"]
+  ],
+  "r43": [
+    ["Halfway Up", "An answer almost makes it out before a second thought.", "3:b-.25 t-.25;6:r.27;11:r.8 v.8 p-.35 s-.4;16:r.8 v.8 p-.35 s-.4;22:r.19 d.88 p.53 z.35;29:"],
+    ["It Clicked", "The right answer lifts the whole student off the ground.", "2:b-.32 t-.25;5:b.54 p.58;9:p-.63 b-.35;13:h.9 r.9 l.36 p-.6;17:b.31 r1;23:r1;30:"],
+    ["Just Stretching", "Student disguises a tentative question as a stretch.", "2:b.36 t.25;5:l.6;10:y.93 l.68;14:l.9 r.8 z-.37 b-.6;17:l.9 r.8 z-.37 b-.6;21:s.62 l.98 r.66;28:"],
+    ["Three Answers", "Each possibility gets its own place before a fourth appears.", "4:y-.78 l.52;9:f.64 p.4;14:y.9 r.9 s.5;16:y.9 r.9 s.5;20:p-.87 c.67 d.72;25:r.99 p-.64;32:"],
+    ["On the Board", "Seeing a personal question up front brings out a shy glow.", "3:s.31;6:p-.69 y-.88;12:p-.8 y.9 s.6;17:c.93 d.91 b-.44;23:p.59 z.44 s-.35;30:"]
+  ],
+  "r44": [
+    ["Plenty of Time", "One open palm holds a long quiet invitation.", "3:b.36 t.25;6:l.41 f.56 w.69;13:l.7 f.6 w.8 p.24;23:l.7 f.6 w.8 p.24;30:b.37 p.52;36:"],
+    ["Smallest Hand", "A low bend and a nod give the smallest student the room.", "2:s-.31;5:y.67 p.56;11:y.58 s.8 b.7 p.8;18:y.58 s.8 b.7 p.8;22:p.67 s.57 b.81;29:"],
+    ["Was That a Stretch", "Teacher gently mirrors Student’s cover before inviting a reply.", "2:s.31 z-.23;5:y-.74 z.57;11:l.81 r.78 b-.25;16:y-.8 l.8 f.6 w.67;22:y-.8 l.8 f.6 w.67;29:"],
+    ["Count the Voices", "Teacher marks who got to speak across the whole room.", "4:y-.97 l.58;9:y-.41 l.32 f.44;14:y.38 r.35 g.44;19:y.9 r.9 s.7;21:y.9 r.9 s.7;25:c.78 d.82 p.45;32:"],
+    ["On the Way Home", "An answer arrives just after Teacher turns away.", "3:s-.31 t-.25;6:s.6 y.91 t.78;11:s.6 t.74 p-.68;15:t-.9 y-.9 r.6;18:t-.9 y-.9 r.6;22:y-.68 z-.32 p.44;29:"]
+  ],
+  "r45": [
+    ["Both Shoes", "The doctor angles the head mirror down at one sneaker and then the other.", "2:s.31;5:p.8 y-.8 s-.7;11:p.8 y-.8 s-.7;17:p.46;23:p.81 y.77 s.6;30:"],
+    ["Your Turn Now", "A slow wrist circle demonstrates the roll before waiting for a patient.", "2:b-.32 t-.25;5:p.57 r.35 g.54 v-.67;10:r.7 g.7 v.33 s.5;14:r.33 g.52 v.86;20:p.5 z.4;27:p.5 z.4;34:"],
+    ["Take a Seat", "A long shift ends with a sheepish response to Nurse’s look.", "3:s-.31;6:y.78 p-.52 b-.38;12:y.9 z.8 s-.5;17:p.49 b.44;24:b.88 p.67 c.37 d.38;32:"],
+    ["Where’s That Squeak", "A tilted ear tests each side of a dancer’s step.", "2:s.31 z.23;5:b.64 z-.85 y-.54;10:b.64 z-.85 y-.54;15:b.7 z.9 y.9;19:b.7 z.9 y.9;24:p-.68;30:"],
+    ["Clean Bill", "Two separate checks earn two emphatic approvals.", "2:b.36 t-.25;5:y-.48 f.72 l.44;9:y-.48 p.67 l.41;14:y.54 g.67 r.42;18:y.54 p.71 r.4;23:l.8 r.9 w.9 v.46;25:l.8 r.9 w.9 v.46;29:"]
+  ],
+  "r46": [
+    ["Sit Here", "Two small pats offer a tired visitor the next seat.", "2:s-.31 t.25;5:y.82;9:s-.7 l.7 w.8;12:s-.5 l.18 w-.6;15:s-.7 l.7 w.8;18:s-.5 l.18 w-.6;24:y.69 z.32;30:"],
+    ["Breathe With Me", "Nurse makes a deep breath easy to follow.", "3:b.32 t.25;9:b-.8 p-.8 l.7 r.52;14:b-.8 p-.8 l.7 r.52;25:b.43 p.41 l.14 r.15;32:z.46;39:"],
+    ["Doctor’s Orders", "One sideways look reminds the doctor to rest too.", "2:s.31;5:y-.81;11:y-.9 z.8 b-.27 s.5;17:y-.9 z.8 b-.27 s.5;22:y-.68 r.32 v-.51 p.47;29:"],
+    ["By the Door", "A gentle beckon brings a hesitant visitor a little closer.", "3:s-.31 t-.25;6:t.69 y.91;12:r.8 g.7 y.9;17:r.26 d.76 y.57;23:r.47 g.67;29:d.62 p.26;36:"],
+    ["Garden View", "A slow turn from the waiting line offers a quieter view.", "3:b-.32 t.25;6:s.32 b.45 p.45;14:t-.8 y-.9 l.8 w.47;21:t-.8 y-.9 l.8 w.47;29:p-.62 z-.36;38:"]
+  ],
+  "r47": [
+    ["Everybody Stop", "A planted stance and a flat palm bring the block to a halt.", "4:b.27 t-.38;7:l.8 f.7 w.8 b-.37;15:l.8 f.7 w.8 b-.37;21:l.65 f.75 p.65;28:"],
+    ["Ant Crossing", "A precise low sweep ushers the tiniest pedestrian through.", "2:s-.31 t-.25;5:p.92 y.63;10:b.8 p.9 r.6 v.59;13:b.8 p.9 r.6 v.59;17:b.8 p.62 g.88 t-.64 y-.67 v-.51;23:p.8 y-.95;30:"],
+    ["Please Wait Officer", "One palm holds off Coffee Cop as the other guides traffic.", "4:y-.84 p-.91;9:l.82 f.88 w.66 p-.76;14:l.8 f.6 w.9 p.6 r.39;19:l.82 f.88 w.66 p.69 g.71;27:"],
+    ["Shoelace Shadow", "A sudden shadow prompts a careful check underneath.", "4:b-.68 p-.81;9:b.99 y-.69 p.69 s-.67;17:b1 y.78 p.55 s.78;23:l.8 r.7 p.8;26:l.8 r.7 p.8;30:"],
+    ["Long Caterpillar", "The officer thinks traffic can go twice before the last feet clear.", "2:b.36 t.25;5:l.6 f.82;10:l.16 y.49 p.63;13:l.65 f.91;19:l.26 y.85 p.58;22:l.8 f.6 s.7;25:l.8 f.6 s.7;29:y.99 z.53;35:"]
+  ],
+  "r48": [
+    ["Last Window", "A firefighter stretches tall to inspect the upstairs light.", "3:b.32 t-.25;6:b-.39 p-.92;12:b-.8 p-.9 s.7 r.71 d.62;19:b-.8 p-.9 s.7 r.71 d.62;27:p.27;33:"],
+    ["Next Lamp", "Relief lasts just until another light catches the eye.", "2:b.32;5:l.5 r.47 p-.48;12:b.6 p.47;16:b.6 p.47;20:t-.8 y-.9 p-.7;22:t-.8 y-.9 p-.7;26:"],
+    ["Bedtime Signal", "A flicker gets a high wave back from the sidewalk.", "2:s-.31 t-.25;5:y.59 p-.86;10:y.59 p-.86 r1 v-.76;14:r.9 v.8 p-.8;18:r1 v-.79 p-.81;24:r.52 p-.52;30:"],
+    ["Gate Clear", "A sharp salute thanks Officer Mouse for a clear route.", "4:t-.75 y-.71;8:y-.69 l.64 c.83 r.4 s-.5;13:y-.69 l.64 c.83 r.4 s-.5;16:l.62 f.67 y-.64;22:t.83 f.64 g-.58;28:"],
+    ["Helmet Slip", "One sleepy dip almost brings the brim down over both eyes.", "3:b-.32;9:p.68 b.48;15:p.9 b.8 k.8;18:p-.49 k-.7 c.82 l.63;23:z-.36 l.56 c.74;30:"]
+  ],
+  "r49": [
+    ["Level Enough", "Builder sights along a surface from a very low angle.", "3:s-.31;6:b.66 y.74;12:b.7 s-.9 z-.8 y.94 g.69;20:b.7 s-.9 z-.8 y.94 g.69;26:p.48;32:"],
+    ["Tap Test", "Two taps underneath are followed by a check from the opposite side.", "4:b.68 s-.67 p.43;7:b.63 s-.62 l.44 w.68;10:b.69 s-.72;13:b.7 s-.8 l.7 w.74;16:b.7 s-.8 l.7 w.74;20:b.75 s.84 y-.96 z.57;27:"],
+    ["Final Inspection", "The bench is ready for Overalls to make the announcement.", "2:b-.32 t-.25;5:p.75 b.41;10:y1 t.56;14:r.8 y.9 v.9;18:r.44 d.67 y.82;25:l.7 f.47 b.35;32:"],
+    ["Found the Wobble", "The telltale tilt travels all the way up the builder.", "2:b-.25 t-.25;5:s-.26;9:s.45 z.31;13:s-.9 z-.8 r.8;17:s.92 z.75 l.8;23:p.87 s-.36;30:"],
+    ["Lunch Break", "A hesitant test ends in the pleasure of staying perfectly level.", "3:s-.31 t.25;6:s.48 y-.68;12:s-.56 y.58;19:b-.5 l.9 r.8;24:b-.5 l.9 r.8;31:p-.47 b-.57;38:"]
+  ],
+  "r50": [
+    ["Window Welcome", "A passing visitor is swept toward the best display.", "2:s.31 t.25;5:y-.88 t-.68;10:l.9 y-.9 w.8;13:l.9 y-.9 w.8;17:f.9 t.65 y.78 r.55;23:r.58 y.77 b.37;30:"],
+    ["One Exact Spot", "Shopkeeper polishes one spot and presents it grandly.", "4:p.62 g.63;8:p.6 r.47 g.44;12:p.63 t-.4 g.79;16:p.62 r.7 g.7 s.5;18:p.62 r.7 g.7 s.5;22:l.51 r.49 f.47 g.46 b-.32;29:"],
+    ["Crooked Carrots", "Chef gets first choice of the delightfully bent ones.", "2:s-.31 z-.23;5:y.96 z.48;10:p.58 s-.53;15:s.8 z-.9 r.7 v-.74;20:s.8 z-.9 r.7 v-.74;26:g.81 y.82;32:"],
+    ["Where Did It Go", "A missing crumb sends two hands searching in opposite directions.", "4:p.77 f.81;9:p.8 y-.77 l.58;14:p.81 y.83 r.7 g.41;19:l.9 r.9 z.6;24:p1 b.74;30:"],
+    ["Orange Peel", "Shopkeeper retraces a favorite spiral with a shrinking flourish.", "2:s.31 t.25;5:y-.67 l.82;10:p-.8 l.9 f.33 s-.6;15:t.6 f.89 y.46;20:l.42 f.59 p.57;25:l.6 f.68 w.73;31:"]
+  ],
+  "r51": [
+    ["Last Drop", "A tidy wipe follows a stray drop all the way to the edge.", "4:p.48 g.83;9:r.58 g.48 y.53;14:t-.6 g.78 y-.6;18:g.67 p.81;23:r.8 g.6 s.8 p.78;26:r.8 g.6 s.8 p.78;30:"],
+    ["Already Underway", "One hand greets the regular while the other starts the pour.", "4:l.74 w.71 y-.47 s-.71;8:l.81 w-.64 r.48 d.51 s-.62;13:l.8 r.8 v-.8 g.51 p.48 s.89 b.7;16:l.8 r.8 v-.8 g.51 p.48 s.89 b.7;20:r.6 v-.86 g.51 p.48 s.41;23:b-.43;26:"],
+    ["Sound Check", "DJ gets a pair of crisp clinks and a listening pause.", "2:s-.31;5:y.87 l.43 r.44;8:f.78 g.79 w.73 v-.73;11:l.41 r.42;14:f.76 g.76 w.73 v-.73;20:z.8 y.9 s-.5;23:z.8 y.9 s-.5;27:"],
+    ["Potato Heart", "The barista studies a lopsided result and offers it anyway.", "2:b-.32;5:b.62 p.77;11:b.66 p.54 z-.84;16:b.8 p.8 z.8;21:b-.35 c.61 d.58;27:g.91 f.91 p.26;34:"],
+    ["Change the Usual", "A surprise request interrupts the familiar move and inspires a flourish.", "2:b-.32 t-.25;5:r.52 v-.71 p.48;8:r.8 v-.8 p-.7 z.57;14:r.8 v-.8 p-.7 z.57;19:t-.69 f.66 g.52;24:r.92 v.76 l.6 b-.45;30:"]
+  ],
+  "r52": [
+    ["Library Voice", "A raised hand by the mouth asks for absolute stillness.", "5:y-.51;9:c1 l.28 f.46 p.34 r.3 s.4;21:c1 l.28 f.46 p.34 r.3 s.4;27:p.31;32:"],
+    ["Whisper Closer", "Curiosity brings the librarian closer in two careful increments.", "3:b-.25;6:s.37 b.32 y.43;10:s.37 b.32 y.43;15:s.8 b.8 y.8;17:s.8 b.8 y.8;21:s.83 b.91 p-.39 z.53;29:"],
+    ["Standing Extension", "An indulgent nod gives Bookworm a little more time.", "2:s-.31 t-.25;5:y.92 b-.43;10:y.91 z.66 c.68;16:y.71 p.6;22:r.7 g.7 v.8;25:r.7 g.7 v.8;29:"],
+    ["Squeaky Board", "A sudden freeze gives away the library’s loudest floorboard.", "3:s.31 t-.25;6:s-.6 t-.43;9:s-.8 l.7 r.9 p.78;18:s-.8 l.7 r.9 p.78;24:s.62 y-.75 p.58;31:"],
+    ["Then What", "The keeper of quiet can barely wait for the next part.", "3:b-.32 z.23;6:z-.58 b.41;10:c.86 d.89 b.59;15:l.9 r.8 w.8 v.66 b.88;21:l.9 r.8 w.8 v.66 b.88;28:"]
+  ],
+  "r53": [
+    ["A Good Corner", "Two outstretched hands find the edges of a picture.", "2:s-.31 z-.23;5:y.72 z.4;11:f.6 g.76 l.8 r.7 w.69 v-.67;16:f.72 g.76 l.62 r.59 w.69 v-.67 z-.55;23:f.68 g.73 l.39 r.43;29:"],
+    ["Perfect Tail", "A sideways shift lines up the tail and one stroke records the curve.", "2:s.31 t-.25;5:y-.86 s-.65;11:y.76 s.81;15:r.33 g.85 p.59;19:r.8 g.7 y.9;23:g.9 v.84 p-.39;29:"],
+    ["Same Face", "Artist spots what Graffiti Kid sees and copies its crooked grin with a tilt.", "4:t-.5 y-.76;9:p.64 z.58;15:z-.9 s.8 l.7 r.71;20:z-.9 s.8 l.7 r.71;26:y-.88;32:"],
+    ["Wait for It", "Artist keeps a frame ready for a moving subject that nearly slips by.", "2:b.36;5:l.44 r.49 f.67 g.68;13:l.44 r.49 f.67 g.68;16:l.44 r.49 f.67 g.68 y1;20:t.8 s.8 f.6 g.77;23:t.8 s.8 f.6 g.77;27:"],
+    ["A Whale", "A familiar bench suddenly becomes enormous in the artist’s eyes.", "3:b-.32 t-.25;6:p.48 b.52;11:p.29 z-.64;16:b-.7 l.9 r.9 p-.83;18:b-.7 l.9 r.9 p-.83;22:l.73 r.72 y.93;30:"]
+  ],
+  "r54": [
+    ["Curb Reader", "Skater follows a curb from the near foot to its far end.", "3:s.31;6:p.83 y-.85 s-.57;11:p.85 z-.43;18:p.7 y.9 s.8 t.53;23:b.6 g-.56 f.5;30:"],
+    ["Clean Landing", "A low practice landing finishes with a tug at the brim.", "4:b.81 l.57 r.46;8:h.9 t.59 l.9 r.8;12:b.97 p.44 l.48 r.41;18:r.68 d.71 p.48;24:p-.26;30:"],
+    ["Total Accident", "Ollie gets an unconvincingly casual shrug after a trick.", "2:s.31 t.25;5:y-.85 b-.43;10:y-.9 l.9 r.8 c.54 d.49 z.49;16:y-.9 l.9 r.8 c.54 d.49 z.49;23:t.64 p.56;29:"],
+    ["Only a Sparrow", "An old tumble still has Skater checking for witnesses.", "4:s.87 p.77 l.79;9:s-.41 r.54;14:y-.9 p-.8 s.6;19:y1 p-.63 t.5;24:p.69 z.45;31:"],
+    ["One More Try", "The practiced balance improves on a second weight shift.", "2:s.31 t.25;5:t-.71 s-.71 r.58;9:t.9 s.9 l.8;13:s-.53 r.62;19:t-.65 s-.4 r.5;24:t.65 s.39 l.48;31:"]
+  ],
+  "r55": [
+    ["Exact Distance", "Each weight shift gets an equally precise downward look.", "5:s-.8 p.8 y-.9;10:s.55 p.85 y.49;15:s-.8 p.8 y-.9;20:s.55 p.85 y.49;26:z.66 p.59;32:"],
+    ["Two Steps Back", "A glasses adjustment precedes two backward checks.", "5:p.41 r.41 d.92;11:y-.91 t-.81 s.59 b-.35;16:y-.9 t-.8 s-.8 b-.53;22:p.74;29:"],
+    ["Strange Tracks", "Explorer’s latest find sends the scientist down for another look.", "4:y.69 p.32;10:b.97 z.86 p.57;14:y.88 p-.46;19:b.7 z-.8 p.8 f.56;25:b1 z-.76 p.52 f.56;32:"],
+    ["Forty Three", "An unexpected result turns a careful tally into a leap.", "5:l.38 p.47;9:r.43 p.46;14:l.41 r.5 b.69;19:h.9 l.9 r.9 p-.57;24:b.49;30:"],
+    ["Once More", "A private attempt to reproduce a wobble gets bigger each time.", "5:z.3 s-.32;9:z-.4 s.4;14:z.64 s-.6;18:z-.9 s.9 r.5;24:c.78 d.64 p.57;30:"]
+  ],
+  "r56": [
+    ["Little Shade", "Gardener angles the brim to shelter a drooping shoot.", "3:s-.31;6:p.87 y.59;12:b.8 s.7 z-.8 p.54;19:b.8 s.7 z-.8 p.54;25:b.83 s.49 z-.43;33:"],
+    ["Along the Stem", "A slow upward stretch leaves the hat flower nodding last.", "3:b-.32 t.25;6:b.92 p.68;14:b.32 l.32 r.38;21:p-.9 b-.8 l.8 r.72 k.67;26:p.32 k-.79;31:k.36;37:"],
+    ["Beyond the Gate", "Flower’s news draws an eager look past the garden wall.", "3:s.31 z.23;6:y-.88 z-.48;10:t-.56 p-.44;16:s.8 p-.7 y.9 r.7 d.67;21:s.8 p-.7 y.9 r.7 d.67;28:"],
+    ["Which Way", "Gardener tests two angles before choosing the slightest lean.", "3:s.31 z.23;6:z-.87 s-.5;12:z.9 s.8 l.5;14:z.9 s.8 l.5;18:z-.43 s-.27;24:z.21 s.13;29:p.59 z.21;35:"],
+    ["Heel Garden", "The memory of a lucky seed prompts a check behind each heel.", "2:s.31;5:p.82 t-.82 y-.91;10:p.82 t-.82 y-.91;17:p.8 t.8 y.9;22:b-.63 p-.35 r.63;29:"]
+  ],
+  "r57": [
+    ["House Number", "Mail Carrier compares the palm with a number overhead.", "4:p.64 l.31 c.74 f.47;9:p-.8 y.9 l.31 c.74 f.47 s.6;14:p.64 l.31 c.74 f.47;20:y.5 p-.77;26:"],
+    ["Two Knocks", "A quick reversal puts the carrier at exactly the right doorstep.", "3:s-.31;6:t.76 s.69 y-.96;10:t-.8 s-.8 y-.8 d.6;13:g.89;16:d.63;19:g.9;25:z.64 y-.68;32:"],
+    ["From Bea", "A careful two-handed greeting receives the smallest deliveries.", "2:s.31 t-.25;5:y-.74 p-.55;12:f.8 g.8 l.6 r.6 b.35;16:f.8 g.8 l.6 r.6 b.35;21:c.94 d.89 p.76;27:p.43;33:"],
+    ["Crooked Step", "A familiar tilt solves a smudged address.", "2:b-.32 t.25;5:l.39 p.6 f.54;10:p.83 z.78;15:s.8 z-.9 t.36 l.6;20:l.42 f.61 z.8;24:r.78 y.75;30:"],
+    ["Wrong Rhythm", "The third tap stops short while the carrier listens for a reply.", "4:f.77;7:c.68;10:f.8;13:c.71;17:c.71 y.9 z.8 s-.5;25:c.71 y.9 z.8 s-.5;32:"]
+  ],
+  "r58": [
+    ["Upbeat", "A huge breath suspends a single wrist above the parade.", "5:b.55 p.47;11:b-.7 p-.7 r.9 v.71;20:b-.7 p-.7 r.9 v.71;23:g.86 b.45 v-.82;30:"],
+    ["Last Plume", "The parade stops a beat before the leader’s plume.", "5:l.78 r.75 k-.47;10:l.8 r.9 k.9;13:g.89 f.85 p.6 k-1;17:g.89 f.85 p-.75 k.87;22:g.89 f.85 p-.75 k-.35;29:"],
+    ["Back Row First", "Musician gets a private cue to bring in the stragglers.", "5:y-.96 t-.76;10:y-.9 t-.8 l.8 w.84;15:y-.93 t-.74 l.49 w-.61;19:y-.91 t-.71 l.59 w.81;25:l.83 r.82;31:"],
+    ["Around the Corner", "A backward check interrupts a grand march.", "5:t-.57 f.68;10:t.65 g.73;15:t-.63 f.68 y1;20:y.9 t.9 s.8;26:l.75 f.75 w.81;33:"],
+    ["After the End", "A final flourish sneaks out after a formal bow.", "6:b.97 p.63;12:b.97 p.63;19:b-.31;25:b-.31;28:r.8 v.9 z.6;34:"]
+  ],
+  "r59": [
+    ["Last Curl", "A tightening spiral ends in a sharp upward lift.", "4:r.59 g.49 p.43;9:g.83 y-.43;14:r.44 g.63 p.68;19:g.69 v.76;22:r.9 v-.9 p-.8;25:r.9 v-.9 p-.8;29:"],
+    ["A Little Straighter", "The pastry chef nudges a tiny lean back toward center.", "2:b-.32 z-.23;5:z.81 p.56;10:z.8 l.7 f.7 w.54;14:z.37 f.75 l.35 w-.37;20:p.52;26:"],
+    ["Define a Pinch", "Chef’s ever-changing measures earn a very skeptical comparison.", "2:s.31 z.23;5:y-.8 z-.46;10:l.16 r.17 f.74 g.71;15:l.9 r.9 b-.7;20:y-1 z.88;27:"],
+    ["Sideways Cake", "One precarious angle brings back a whole party leaning together.", "3:s-.31 z-.23;6:z.46 s.43;12:s.9 z.7 l.8 r.31;19:s.9 z.7 l.8 r.31;23:s-.54 r.87;30:"],
+    ["All Around", "Every finished peak gets a close inspection from both sides.", "3:s.31;6:s-.75 y.74 b.83;12:s-.75 y.74 b.83;18:s.9 y-.9 b.8;23:b.53 p.59;29:l.55 r.48 w.67 v.67;35:"]
+  ],
+  "r60": [
+    ["Read the Arrow", "Ranger checks the sign overhead against the path below.", "2:s-.31 t-.25;5:p-.99 y.6;11:p.68 t.6 y.83;16:p-.93 y.6;21:y.9 r.8 g.7;23:y.9 r.8 g.7;27:"],
+    ["Down Here", "A low pointing gesture makes directions visible at mouse height.", "2:s.31;5:s-.73 t.46;10:s-.9 b.8 p.8;12:s-.9 b.8 p.8;16:s-.77 b.76 p.54 r.59 g.71;23:s-.77 b.76 p.54 r.59 g.71;30:"],
+    ["Interesting Detour", "Explorer earns a curious second look down the less obvious trail.", "2:s.31 t-.25;5:l.65 y-.93;10:l.65 y.87;16:t.76 y1 s.57 z.59;21:r.8 g.7 y.9;24:r.8 g.7 y.9;28:"],
+    ["Ladybug View", "Ranger discovers how tall the grass looks from below.", "2:b-.32 t.25;5:b.77 p.85;11:b.96 p-.57 z-.63;16:b.93 p-.8 z.64;21:b-.8 l.9 r.8;24:b-.8 l.9 r.8;28:"],
+    ["Clear the Way", "Ranger parts overgrowth and checks that the marker shows again.", "2:b-.32 t-.25;5:f.73 g.72 p.63;11:l.78 r.8 b.48;16:l.8 r.9 p-.8;21:l.8 r.82 p.74;28:"]
+  ],
+  "r61": [
+    ["Overflight", "A distant plane pulls the entire helmet off center.", "2:s.31 t.25;5:y-1 p-.37 s-.54;11:p-1;18:y.9 p-.9 s.8 l.56;23:s-.3 r.58;30:"],
+    ["Gravity Check", "A tiny test hop gets a surprisingly broad recovery.", "2:b-.32 t-.25;5:b.54 p.81;10:h.9 l.9 r.9;14:b.71 s-.81 r.88;18:s.64 l.81 p.6;24:p1;30:"],
+    ["Landing Report", "Scientist gets an exact demonstration of the distance covered.", "2:s.31 t-.25;5:y-.76;10:p.81 f.72 g.69;16:p.9 l.8 r.8;20:l.55 r.64 y-.93;26:p.41;32:"],
+    ["Two Moons", "A reflection sends the astronaut looking straight down and straight up.", "2:b.32 t.25;5:p-1;11:b.8 p1;15:b.8 p1;20:p-.9 b-.8 l.5;22:p-.9 b-.8 l.5;26:p.94 z-.43;32:"],
+    ["Planet Sidewalk", "A proud salute fades into one last suspicious look at the pavement.", "6:b-.41 r.59 d.92;12:b-.41 r.59 d.92;17:r.8 v.8 s.5;22:p.68 y.55;28:p.75 y-.64;35:"]
+  ],
+  "r62": [
+    ["One Toe Hello", "The shyest greeting is barely high enough to reveal a toe.", "6:p.62 z-.44;13:h.44 s-.8 t.46 p.59 z.8 k.6;18:h.44 s-.8 t.46 p.59 z.8 k.6;25:h.16 p-.35;32:"],
+    ["Late Tail", "The little ghost stops while the tail keeps traveling.", "5:h.39 t.68 s.64 k-.58;9:s.6 t-.36 k.9 z-.7;13:k-.82 y.86;18:k.54 y.94;25:"],
+    ["Royal Rehearsal", "A grand entrance learned from Ghost shrinks into a tiny bow.", "6:b.59 p.69;13:h.9 l.89 r.87 p-.9 k.8;17:h.89 z.55 l.44 r.48;23:b.48 p.52;29:"],
+    ["Matching Steps", "A quiet walker gets a companion drifting in time alongside.", "5:y-.87 z-.5;10:s-.52 h.35;15:s.35 h.19 y-.6;20:s-.9 h.6 k.6;25:s.43 h.21 y-.68;32:"],
+    ["Very Quiet Exit", "A last look back gives away an otherwise silent retreat.", "6:h.3 t.62 s.44;13:h.7 t.9 s.9 y-.8;20:h.7 t.9 s.9 y-.8;26:h.33 p.55;33:"]
+  ],
+  "r27": [
+    ["Freshest Side", "Broccoli offers his best floret to a shopper.", "5:p.33 s.56 z.44 n.56;9:y-.89 t-.56 l.78 s-.89 z-.56 e.56;12:y-.89 t-.56 l.78 s-.89 z-.56 e.56;19:y-1 t-.78 l.56 w.44;24:y-.89 t-.56 l.44 p.33;30:t.11 p-.06 b-.12;33:"],
+    ["Produce Check", "He fluffs the left half, tests the right and approves.", "3:n.32 s.3 b.24;6:l.78 y.33 s-.67;10:l.89 z.44 w.67;16:r.89 y-.33 s.78;19:r.89 z-.44 v.67;23:p.67 b1 n.67 m.89;26:p.67 b1 n.67 m.89;31:p-.13 b-.19;34:"],
+    ["Cauliflower Too", "He ducks out of the way and discovers the finger is following him.", "3:n.32 s.25 z-.15 b.24;6:y-.44 z.33 s-.56;10:s1 n1 b.78 l.67;13:s1 n1 b.78 l.67;21:s.89 n.78 y.56 p-.33;26:s-1 n.56 y-.78 z-.67 r.56;33:s.19 z.13 b-.12 r.09;36:"],
+    ["Bloom's Verdict", "He offers the beans and braces for a very serious appraisal.", "7:f.56 g.56 b-.44 n.67;14:f.78 g.78 p.33 b.89 l.33 r.33;22:f.78 g.78 p-.44 z.22;27:b-.89 l.78 r.67 i1;30:b-.89 l.78 r.67 i1;32:b.17 l.09 r.09;35:"],
+    ["Little Sprout", "He quietly demonstrates how a seedling uncurls.", "6:b1 p.89 c.22 d.22 n1;14:b.56 f.44 g.44 n.78;23:p-.33 l.56 r.56;28:p-.89 l1 r1 z.33 b-.44 m1;31:p-.89 l1 r1 z.33 b-.44 m1;35:p.17 z-.06 b.08 l.09 r.09;38:"]
+  ],
+  "gus": [
+    ["Pink Stone", "Gus nearly cleans a tiny pebble before recognizing it.", "5:p.67 b-.44;10:b1 s.89 p.67 f.56 n.89;13:b1 s.89 p.67 f.56 n.89;20:b.89 s.33 p.67 f.56 z.67;24:b-.56 c.56 p-.33 l.56 z-.89;31:b.11 p.06 z.17 l.09;34:"],
+    ["Last Strand", "He braces against a strand that gives way much too easily.", "6:b.44 f.89;16:b-.44 f.44 c.33 n.89;21:b-1 c.89 a1 z-.44 s-.78 l.78;24:n.89 l.33 r.33;29:b-.12;32:"],
+    ["Perfect Slab", "Checking the paving at shoe height demands a second angle.", "8:b.78 p.56 y-.89 s-.89 n.67;18:b.78 p.56 y.89 s.89 n.67;21:b.78 p.56 y.89 s.89 n.67;25:b.67 p.22 y.67 z.56;32:p.67 b.89;37:"],
+    ["Pigeon Rate", "He offers a little gum to his best building customer.", "2:n.32 s.3 p.2 b.24;5:y-.67 p-.44 s-.67;10:t.56 g.67 p.33 b-.33;14:t.56 g.67 v.56 p.56 s.78 b.78 l.56;17:t.56 g.67 v.56 p.56 s.78 b.78 l.56;24:t.44 g.78 v.89;29:t-.08 b-.12;32:"],
+    ["Spotless", "He brushes a sleeve and finds another spot on the other side.", "5:y.67 p.44 f.44 c.44;9:f.78 c.67 p.44 s.78 n.44;14:f.44 w.67;18:y-.78 p.44 g.56 d.44 s-.89;24:g.78 v.78 p.33 b.67 r.56;31:"]
+  ],
+  "skater": [
+    ["Feather Brake", "Ollie only needs the lightest touch to stop a board.", "5:p.56 y.67 b.67 n.67;10:e1 s-.89 l.78 b-.44;14:e.22 p.78 s-.33;23:p.44 z.44 g.22 b.67;30:"],
+    ["Down Low", "He waits for the learner to return a low bump.", "6:y-.44 b-.56;10:b1 f.56 p.33 s-.67 n.89 l.44;13:b1 f.56 p.33 s-.67 n.89 l.44;19:b.67 f.56 p.33;22:b.56 f.89 w.44 l.67 m.89;28:b-.22 y-.44;34:"],
+    ["Let Go", "He starts to run alongside and realizes the rider is ready.", "5:n.78 b.44;9:a.56 g.67 f-.33 b.56 s-.56;14:e.44 f.67 g-.33 y.56 s.56;17:y.89 t.56 r.89 b-.67 l.67;20:y.89 t.56 r.89 b-.67 l.67;31:y.78 z.33;37:z-.06 b-.12;40:"],
+    ["Quiet Coast", "Dani has taught him to let the quiet stretch last.", "6:n.78 s.33;10:s1 l.78 r.33;13:s1 l.78 r.33;24:s-.89 l.33 r.78 p-.33;33:s-.33 l.22 r.33 i.67;39:s.06 b-.12;42:"],
+    ["Soft Landing", "A small practice pop ends in an exaggeratedly soft catch.", "6:n1 b.78 f.22 g.22;10:h1 l.89 r.78 a.67 p-.67;14:n1 b.89 l.67 r.56;20:n.56 p.44;27:p-.08 b-.12;30:"]
+  ],
+  "hoops": [
+    ["Roll In", "Jo tries to steer a rim bounce with his shoulder.", "5:p-.67 y-.44 n.67;10:p-.89 s.89 r.33;14:p-.67 s-1 l.33;18:p-.78 s1 r.78 a.67;21:p-.78 s1 r.78 a.67;24:p-.56 s.78;29:p.11 s-.15 b.15;32:"],
+    ["I See You", "Jo calls the next spot before the pass is caught.", "3:n.32 s.25 t.15 b.24;6:y-.78 t-.33 s-.56;10:y.78 t.67 g.67 r.44 s.56;15:y.89 t.67 g.89 r.67 v.78 s.89 p-.56;18:y.89 t.67 g.89 r.67 v.78 s.89 p-.56;22:p.44 t.44 r.33 n.56;28:"],
+    ["Jersey Fit", "He pictures the shoes completing his new uniform.", "6:f.56 g.56 p.56 n.67;10:f.67 g.67 s.78;17:b-.89 p.67 l.78 r.78;20:b-.89 p.67 l.78 r.78;27:b-.44 p.67 z.56 m1;34:b.08 p-.13 z-.11;37:"],
+    ["Side Bet", "A sideways look is enough to start a race with Pip.", "3:n.32 s-.2 z-.2 b.24;6:y-.56 z.44 s.44;10:y-1 c.56 s-.78 z-.67;18:y-1 c.56;22:y-.67 n1 b.44;25:b1 e.89 f.56 l.44;28:b1 e.89 f.56 l.44;33:b-.19;36:"],
+    ["Wastebasket Assist", "The brothers lean together to guide a paper shot.", "5:n1 c.44 d.56;10:g1 d.44 p-.67 b-.44 r.56;13:g.89 d.33 v.89 p-.78 r.89;19:s-1 p-.56 l.78 z-.67;24:s-1 p-.56 l.78 z-.67;27:s-1 p-.56 l.78 z-.67;29:s.19 p.11 z.13 b.15 l.09;32:"]
+  ],
+  "pip": [
+    ["Line Thief", "Pip sneaks a toe forward while watching his brother.", "5:p.44 n.78;11:a.89 s.78 p.67;14:a.89 y.89 s.89 l.56;17:a.89 y.89 s.89 l.56;21:y.89 s.33;27:y-.44 z.56 s-.78 i.89;32:"],
+    ["Who Won", "Two quick backward checks settle a disputed finish.", "4:b.56 n.56;8:b-.33 a.44 l.33 s-.56;13:b-.33 e.56 r.44 s.67;17:b-.56 y-.89 s-.89 t-.78 l.67;20:b-.56 y-.89 s-.89 t-.78 l.67;24:b-.44 y.89 s.78 t.78;30:b.08 s-.15 t-.15;33:"],
+    ["Other Fence", "He spots the perfect tie breaker at the other end.", "3:n.32 s.3 p-.15 b.24;6:y-.67 p.33 s-.67;9:y.89 t.67 s.56;14:r.89 y.89 t.56 v.67 s.89 a.67;17:r.89 y.89 t.56 v.67 s.89 a.67;21:r.56 y.78 g.44;26:b-.12 r.09;29:"],
+    ["Head Start", "Pip waves a rival ahead and fights the urge to chase.", "5:n.89 b.44;9:l1 y-.67 s-.78;14:f.89 w.67 y-.33 s-.67 l.56;19:n.78 b.89 a.78;24:n.67 b.56;30:b-.11;33:"],
+    ["Paper Jumper", "Pip floats a little longer than his brothers on the release.", "4:n1 d.56 c.33 b.67;9:h1 g.89 d.44 p-.67 r.56 l.67;12:h.44 g1 v.89 p-.78 r.89;15:n.89 p-.67;19:s-1 p-.56 l.56 z-.78;24:s-1 p-.56 l.56 z-.78;27:s-1 p-.56 l.56 z-.78;29:s.19 p.11 z.15 b.15 l.09;32:"]
+  ],
+  "nico": [
+    ["Wrong Foot", "Two toe feints sell the opposite lead.", "4:a.33 s.67;7:p.22;10:a.44 s.78;13:y-.67 s.44;17:e1 s-1 y.78 g.33 r.78 l.56;20:e1 s-1 y.78 g.33 r.78 l.56;23:y.67 t-.44;30:"],
+    ["Slow Replay", "Nico slows his turn down so the next kid can see it.", "3:n.32 s-.35 p-.2 b.24;6:y.56 p.44 s.78;16:e.89 s-.78 p.78 l.44;26:t-1 y-.89 e.78 l.78;29:t-1 y-.89 e.78 l.78;32:t-.56 y-.56 p.22;39:t.11 p-.04 b-.12;42:"],
+    ["Fooled Myself", "His pupil copies the fake so well he loses his balance.", "3:n.32 s-.3 b.24;6:y-.89 s.67;10:s-.89 l.33;14:s1 a1 l.89 r.78;19:n1 b.89 i.89;23:n.33 b.33;27:b.56 i.67;32:b-.11;35:"],
+    ["Read the Hips", "He teaches Jo where to look before a defender commits.", "6:p.78 g.44 n.89;12:s-1 p.56 f.56 b.67 l.67;16:s1 p.56 g.67 b.67 r.67;19:s1 p.56 g.67 b.67 r.67;25:z-.78 p.33 c.44 d.44;32:"],
+    ["Double Clutch", "His paper shot hesitates on the way up.", "4:n.89 c.56 d.44;7:p-.56 g.67 r.56;10:n.89 g.33 d.67;14:p-.89 g1 v.78 r.89 b-.67;19:s-1 p-.56 r.22 l.78;24:s-1 p-.56 r.22 l.78;27:s-1 p-.56 r.22 l.78;29:s.19 p.11 b.15 l.09;32:"]
+  ],
+  "ace": [
+    ["Find the Seam", "Ace rolls a wrist until his thumb finds the grip.", "5:p.44 g.33 b-.44;10:g.56 v.89 p.67 s.89 b.56 r.56;13:g.56 v-.89 p.67 s.89 b.56 r.56;16:g.56 v-.89 p.67 s.89 b.56 r.56;21:g.56 v.44 p.67 z-.78;26:p-.13 z.15 b-.12;29:"],
+    ["Right Back", "He cushions a miss and returns it in one motion.", "6:p-.67 y.56 g.56 b-.67;10:f.78 g.78 b-.89 l.56 r.44;14:n1 c.67 d.67;18:b1 f1 g1 l.44 r.44;22:b.44 f.67 g.67;27:b-.08;30:"],
+    ["Check the Team", "He checks each brother before taking his own spot.", "4:n.32 s.35 t.2 b.24;7:y-1 t-.44 s-.78;12:y-.33 p.33 b.67;18:y.44 p-.44;23:y1 t.56 s.89;26:y1 t.56 s.89;29:n.78 b.33;36:"],
+    ["No Easy Basket", "He opens up to block Pip and shuts the lane a beat later.", "5:p.33 n1;9:l.89 r.89 n.56;13:s-1 l1 r.44 a.33;16:s1 r1 l.44 e.33;19:s1 r1 l.44 e.33;26:n.33;32:"],
+    ["Older Brother", "Even Ace cannot keep still when the family shoots for the bin.", "6:z.33 p-.22 n.67;10:f.89 p-.67 c.33 b-.56 l.67;13:f.89 w.89 p-.67 l.89;19:s-1 p-.56 y-.33 z-.78 r.67;24:s-1 p-.56 y-.33 z-.78 r.67;27:s-1 p-.56 y-.33 z-.78 r.67;29:s.19 p.11 z.15 b.15 r.09;32:"]
+  ],
+  "pizza": [
+    ["Four Corners", "Sal checks the level of a stack one corner at a time.", "2:n.32 s.25 p-.25 b.24;5:f.56 p.56 s-.56;10:g.56 p.56 s.56;15:f.78 p.56 y-.56 s-.89 b.67;20:g.78 p.56 y.56 s.89 b.67;23:g.78 p.56 y.56 s.89 b.67;26:f.56 g.56 p.22 b-.56;33:"],
+    ["Take the Bend", "He leans through a turn and counterbalances his delivery.", "6:g.56 f.56 n.67;13:s1 t-.44 l.78 f.56 g.67 e.67;17:s-1 t.44 r.78 g.56 f.67 a.67;20:s-1 t.44 r.78 g.56 f.67 a.67;26:n.33 g.44 f.44;32:b-.12;35:"],
+    ["Frame at Home", "The empty frame is already waiting for his first schedule.", "6:p-.56 z.44 n.56;10:p-.67 l.89 r.89 g.4 b-.78 m.89;13:p-.67 l.89 r.89 g.4 b-.78 m.89;20:c.47 g.52 d.57 p.44 b.56;27:c.44 d.46 g.3 z-.78;34:z.15 b-.12;37:"],
+    ["Minute Hand", "He tries to hurry the clock along with a second look.", "2:n.32 s.25 p-.25 b.24;5:y-.67 p.56 c.67 s-.56;11:p-.44 y.44 b-.56;15:y-.78 p.67 c.78 w.33 s-1 b.56 l.44;20:y-.78 p.67 c.78 w.89;26:n.33 b.89 e.78;33:"],
+    ["Last Slice", "He offers the last piece and slides it closer to the shy taker.", "7:f.67 b-.44;16:f.67 b.33 y-.33 s-.56;19:f1 b.89 s-.89 l.56;22:f1 b.89 s-.89 l.56;26:p.44 z-.78;31:p-.08 z.15 b-.12;34:"]
+  ],
+  "mail": [
+    ["One Bark", "Bea lifts the post high at the first warning.", "5:y-.44 n.67;8:b-.89 l1 f.33 r.56 i.89;13:l1 f.33 y-.67 s-.89;19:l.67 f.44 p.44;26:l.33 p.33 b.67;33:"],
+    ["Quiet on the Route", "She lowers the letters by inches until the next bark.", "4:l.78 f.22 s-.67;10:l.56 y-.56;16:l.33 p.44 n.78;19:l1 b-.89 r.44;22:l1 b-.89 r.44;25:l.67 z.44 s-.56;32:z-.08 s.11 b-.12 l.09;35:"],
+    ["Racing Stripes", "Bea studies Grandma’s knitting and tests the faster foot.", "6:p.67 n.56;10:b.89 p.56 e.89 s-.78;13:b.89 p.56 e.89 s-.78;18:p-.44 y.67 b-.56;22:a.56 g.44 s.78;25:e.67 f.56 s-.78;32:"],
+    ["Twice at the Door", "She gives Mail Carrier Mouse the right knock for this house.", "5:g.44 d.44 s-.56 n.67 t-.38;8:g.89 s.78 b.56 r.44 t-.44;9:g.89 s.78 b.56 r.44 t-.44;11:g.44 d.44 s-.56 b-.33 t-.4;14:g.89 v.89 s1 b.67 r.56 t-.47;16:g.89 v.89 s1 b.67 r.56 t-.47;20:g.44 d.33 s-.44 t-.35;26:z-.89 y-.44 s-.89;31:z.17 s.17 b-.12;34:"],
+    ["Bag Count", "She checks the strap, feels the weight and sets off satisfied.", "3:n.32 s-.25 p-.2 b.24;6:y.56 p.44 s.56;10:p.78 d.56 g.33 b.67;13:p.67 d.56 s1 n.89;16:p.67 d.56 s1 n.89;20:b-.67 s-.67 l.67;24:p.56;30:"]
+  ],
+  "kid": [
+    ["That Stoop", "Kit points out the finish before anyone agrees to race.", "4:p-.44 y.67 n.56;9:y.89 r.89 g.33 s.67;14:n1 b.44;18:b1 e.89 f.78 g-.44 l.56;21:b1 e.89 f.78 g-.44 l.56;24:b.33;31:"],
+    ["Porch Brake", "He throws his weight back and peeks around for the other runner.", "5:b.56 n.78;10:b-1 a1 g.56 f.44 l.67 r.67;14:n1;20:y-1 t-.67 s-.89;26:y-.78 z.56;31:z-.11 b-.12;34:"],
+    ["Two Glasses", "Kit counts two drinks on the porch and signals back.", "2:n.32 s.25 p.25 b.24;5:p-.56 y-.33 s-.56;9:p-.56 y.44 s.56;14:p-.67 r1 v.67 s.89 a.67;19:p-.44 r.67 v-.56;26:l.67 r.67;32:"],
+    ["Step Patrol", "He listens to Dad guessing which foot is next.", "2:n.32 s-.35 b.24;5:a.89 s.78 r.44;8:z.44;12:e1 s-.89 l.67;16:z-.89 y.33 s.67;23:a1 p.44 s.89 r.56;26:p.56 b.67;31:p-.11 b-.13;34:"],
+    ["Wait Up", "He resists another dash and holds a place for you instead.", "4:b.56 n.89;9:a.89 f.44 s.67;14:y-.89 t-.44 s-.56;17:y-.89 l.78 w.56 s-.89 e.56;20:y-.89 l.78 w.56 s-.89 e.56;27:y-.56 p.44 l.44;33:p-.08 b-.12;36:"]
+  ],
+  "dance": [
+    ["Sidewalk Rhythm", "Dee checks the beat against the sound on the block.", "6:l.33 c.56 z-.44 n.67;12:l.33 c.56 z-.44 n.89 r.67;16:l.22 c.67 p.44 n.67 r.89 v.89;19:l.22 c.67 p.44 n.67 r.89 v.89;22:l.33 c.56 z.44 r.44 v.89;27:p.56;34:"],
+    ["Crossfade", "A knee pulse travels to the opposite shoulder.", "4:a.67 n.89;7:s.89 r.78;10:p.44 z.44;14:e.67 n.89;17:s-1 l.78;21:z-.44 p-.33;26:z.08 p.06 b.15;29:"],
+    ["Upstairs Tip", "Dee catches a little surprise and looks for the generous neighbor.", "2:n.32 s.25 p.35 b.24;5:p-.78 s-.56;11:y.78 p-.44 s.56;15:g.78 r.56 n.89 p.33;21:g.67 p.67;24:p-.89 r1 v.44 b-.56 s.67;27:p-.89 r1 v.44 b-.56 s.67;33:p.17 b.11 s-.13 r.09;36:"],
+    ["Bloom's Reply", "Two low dips make room for a disco answer across the street.", "5:n.89 s-.78;9:p.33;13:n.89 s.78;18:p-.67 r1 l.56 s.89 a.67;23:p-.67 r1 l.56 s.89 a.67;26:p-.67 r1 l.56 s.89 a.67;29:z.56;36:"],
+    ["Silent Eight", "The headphones freeze while Dee marks the missing count.", "5:n.78 v.56;9:b-.67 v-.67;12:c.33 d.56 s-.67 z-.67;20:c.33 d.56 s-.67 z-.67;24:n1 g.56 l.78 p.56 b.89;27:n1 g.56 l.78 p.56 b.89;29:p-.11 b-.17 l.09;32:"]
+  ],
+  "spritz": [
+    ["Wet Edge", "Spritz follows a join between two colors with a steady hand.", "3:n.32 s.3 b.24;6:f.56 y-.56 s-.67;12:f.89 y-.67 p-.44 s-.89 l.44;19:f.89 y.56 p.22 w.56 s.78 l.67;24:f.67 y.67 p.56 s.89 n.67;27:f.67 y.67 p.56 s.89 n.67;30:p-.11 s-.17 b-.12;33:"],
+    ["Your Idea", "He makes space to see what the new painter thinks.", "7:g.56 r.33 n.67;13:s-1 t.56 r.89 y.56 z-.56;18:s-1 t.56 r.89 y.56 z-.56;21:s-1 t.56 r.89 y.56 z-.56;28:s-.78 y.44 z.33;34:s.15 z-.06 b-.12;37:"],
+    ["Same Corner", "Spritz recognizes a familiar shape just when you do.", "5:p.33 y-.44 n.78 s-.56;10:y.78 p-.44 b-.56;13:g1 r.78 y.89 s.89 a.67;18:g1 r.78 y.89 s.89 a.67;22:p.44 z.44;27:p-.08 z-.08 b-.12;30:"],
+    ["May I", "He waits for permission before approaching a blank wall.", "6:c.44 f.33 n.56;13:f.56 w.44 z-.78 s-.78 l.56;18:f.56 w.44 z-.78 s-.78 l.56;21:f.56 w.44 z-.78 s-.78 l.56;26:p.56;31:b.89 f.78;38:"],
+    ["Gallery Distance", "A broad sweep becomes a tiny adjustment at the far edge.", "6:l.44 y-.44 n.67;12:r.56 g.44 y.78 s-.89 l.89;15:r.56 g.44 y.78 s-.89 l.89;21:g.67 v.78 y.78;24:g.67 v-.44 y.78 z.44 s.89 r.56;28:g.67 v.44 b.78;33:b-.15;36:"]
+  ],
+  "curator": [
+    ["Tiny Corner", "One detail earns a close look and two measured retreats.", "7:b.67 p.56 s.67 n.67;11:b1 p.56 s.89 z.44 n.89;14:b1 p.56 s.89 z.44 n.89;19:b-.33 e.44;23:a.78 b-.78 l.67 r.67;30:b-.44 z.67;35:b.08 z-.13;38:"],
+    ["Follow My Finger", "The Curator guides a visitor to the smallest mark.", "3:n.32 s.25 b.24;6:y-.89 s-.56;11:y.67 t.33 s.67;16:g.89 r.67 v.56 p.44 s.89 b.56;19:g.89 r.67 v.56 p.44 s.89 b.56;25:g.89 r.67 v.56 y-.67 s.89;31:s-.17 b-.12 r.09;34:"],
+    ["Long Way Round", "One final look keeps the lights on a little longer.", "2:n.32 s-.3 b.24;5:y.56 g.33 s.67;11:t-.33 y-1;19:t-.89 y-.89 s-.89 l.67;30:t-.89 y-.89 s-.89 l.67;33:t-.89 y-.89 s-.89 l.67;39:y-.44 z.33;45:"],
+    ["Big Room", "A tiny work earns a wall of its own.", "5:p.56 f.44 g.44 n1 b.67;12:p-.56 l.56 r.56 b-.67;15:p-.89 l1 r1 m1;18:p-.89 l1 r1 m1;24:p.33 c.44 d.44;31:p-.06 b-.12;34:"],
+    ["Opening Night", "The host starts a bow, then passes the attention to the artist.", "7:b.67 p.33 n.78;12:b1 y.78 s-.56;19:y-.44 t.56 r1 g.33 s.89;24:y-.44 t.56 r1 g.33 s.89;27:y-.44 t.56 r1 g.33 s.89;32:t-.11 s-.17 b-.12 r.09;35:"]
+  ],
+  "king": [
+    ["All Aboard", "A grand invitation is just wider than the doorway.", "6:c.67 d.67 n.89 b.56;13:l.67 r.67 p-.44 b-.56;17:l1 r1 p-.78;22:n.89 l.33 r.33 p.67;29:p-.13 b-.12;32:"],
+    ["Shoe Census", "He tests the two royal shoes before leading the line.", "6:p.56 l.33 r.33 n.67;10:a.89 s.89 p.78 l.67;15:p.44;19:e.89 s-.89 p.67 r.67;23:p.56;28:p-.11 b-.12;31:"],
+    ["Thirty Six", "A final sliver must stretch to the very last cousin.", "2:n.32 s.25 p-.25 b.24;5:f.56 g.44 p.56 s-.56;9:f.56 g.78 p.67;13:f.56 g.44 p.56 s.78;17:f.56 g.78 p.67 b.89;22:y-.78 s-.78 z-.67;25:y-.78 s-.78 z-.67;28:b1 f.67 y-.56;34:b-.19;37:"],
+    ["Regal Arrival", "A manhole deserves a proper entrance too.", "6:n1 p.67 b.67;12:h.89 l.78 r.67;16:n.89 l.67 r.67 p-.44;21:p-.78 l.89 r.89 b-.56;24:p-.78 l.89 r.89 b-.56;30:p.15 b.11 l.09 r.09;33:"],
+    ["Vintage", "He savors a scent strong enough to clear the room.", "7:f.56 c.44 n.67;14:p-.56 c.78 z.56 i.67 s-.56;19:b-.89 p-.56 c.67 i1 l.56 e.67;22:b-.89 p-.56 c.67 i1 l.56 e.67;27:p.67 b.78;32:p-.33 i.56;37:p.06 b.15;40:"]
+  ],
+  "surveyor": [
+    ["True Level", "A steady palm measures the roof from end to end.", "2:n.32 s-.25 p.25 b.24;5:r.38 p-.56 y-.56 s.56;12:g.65 r.68 d.24 p-.56 y-.89 s-.89 l.78;20:g.65 r.68 d.24 p-.56 y.89 s.89 l.78;23:g.65 r.68 d.24 p-.56 y.89 s.89 l.78;29:y.78 p-.67 z.33 b-.67;36:p.13 z-.06 b.13;39:"],
+    ["Occupied", "A new tenant lands in the middle of the inspection.", "3:n.32 s-.3 p.2 b.24;6:g.78 p-.44 s.67;12:g.78 p-.67 y-.44 n.56;15:b-1 p-.89 l.67 r.67;18:b-1 p-.89 l.67 r.67;21:b.78 p-.44 z.67 s.78;28:p.44;33:p-.08 b-.12;36:"],
+    ["Bench Report", "The final squeak comes from directly underfoot.", "2:n.32 s.3 z.2 b.24;5:z-.44 y-.56 s-.67;11:z.67 y.78 s.89;15:b-.78 e.78;19:p.89 b.89 n.89;22:p.89 b.89 n.89;26:n.44 f.44 c.33 p.67;32:p-.13 b-.12;35:"],
+    ["Second Opinion", "He checks the same crooked roof from the other end.", "4:n.32 s.45 p.2 z.2 b.24;7:p-.44 s-1 z-.44 l.56;14:p-.33 s-1 z-.44 l.56;19:p.33 n.89;24:p-.44 s1 z.56 r.67;27:p-.44 s1 z.56 r.67;34:p.56;40:"],
+    ["Hold That Thought", "The buyer must wait until the survey is done.", "2:n.32 s.35 b.24;5:y.89 s-.78;10:r.54 g.53 d.37 v.78 y.56 l.89;15:r.54 g.53 d.37 v.78 y-.78 s-.78 l.89;22:r.54 g.53 d.37 v.78 p-.67 s-.89 l.89;25:r.54 g.53 d.37 v.78 p-.67 s-.89 l.89;32:p.33;38:"]
+  ],
+  "buyer": [
+    ["Future Sign", "The buyer shows off the space imagined above the street.", "7:p-.67 n.67;13:p-.56 l.44 r.44 f.33 g.33 b-.44;17:p-.78 l1 r1;20:p-.78 l1 r1;28:b-.44 y.44 l.67 r.67 s.67;34:b.08 s-.13 l.09 r.09;37:"],
+    ["Less Room", "Each bird takes another piece of frontage.", "5:p-.44 l1 r1;10:p-.44 y-.44 l.56 r.56 s-.56;15:p-.67 y.44 l.44 r.44 s.56;21:p-.56 y-.67 l.33 r.33 s-.56;24:p.44 c.56 d.56 n.89 b.78 i.89;27:p.44 c.56 d.56 n.89 b.78 i.89;33:p-.08 b-.15;36:"],
+    ["Helmet in the Gap", "A mouse in a space helmet fits the last opening perfectly.", "6:f.67 g.67 p.33 n.56;13:f.67 g.67 p.78 b.78;18:z.56 p.89 s.78;21:b-1 a1 l.89 r.89;26:b-.67 l.33 r.33;33:b.13;36:"],
+    ["Parking Math", "He measures a row in deliberately generous strides.", "4:p.44 n.67;10:s-.89 a1 f.56 r.56;16:p.44 l.33;19:s.89 e1 g.56 l.56;22:s.89 e1 g.56 l.56;27:p.33 r.44;32:p-.06 b-.12;35:"],
+    ["This Way Please", "A nervous sweep tries to steer the Inspector away.", "3:n.32 s.3 p-.25 b.24;6:p.56 y-.67 s-.67;10:y.89 s.78;13:l1 r.67 t-.67 s-.89;16:l1 r.67 t-.67 s-.89;20:l.89 f.67 y-.78 s-.89;25:y.89 z.44 s.67;31:z-.08 s-.13 b-.12;34:"]
+  ],
+  "curly": [
+    ["Shop Window", "He angles the curls to see who is riding up top.", "4:n.32 s.3 p.2 z.25 b.24;7:y-.67 p-.44 z-.56 k.44 s-.67;13:y.67 p-.56 z.67 k-.44 s.89;16:p-.89 z.44 k.56 b-.78 l.56 r.56;19:p-.89 z.44 k.56 b-.78 l.56 r.56;28:p.22 i.67 b.56;35:"],
+    ["Wrong Hello", "He waves at a reflection before finding the real friend.", "5:z.44 n.56;10:r1 v.56 s.67;14:r1 v-.67 s.67;17:r.67 p-.33;20:t-.89 y-1 r.33 s-1 i.89;23:t-.89 y-1 r.33 s-1 i.89;31:y-.67 l.78 s-.78;36:s.15 b-.12 l.09;39:"],
+    ["Two Mirrors", "Host and passenger finally catch a glimpse of one another.", "4:n.32 s-.3 t-.25 b.24;7:y.78 t.56 s.67;13:y-.89 t.44 p-.44 k.56 s-.89 l.44;19:y-.89 t.44 p-.44 k-.78 s-.89 l.44;22:y-.89 t.44 p-.44 k-.78 s-.89 l.44;26:p-.33 k.33;33:p.44 k.78 b.67;40:"],
+    ["Nest Service", "A small bow makes breakfast easier for the passenger.", "6:g.67 d.33 n.56;11:p-.56 g.78 r.33 b-.56;18:b1 p.33 k.67 s-.67;21:b1 p.33 k-.44 s-.67;24:b1 p.33 k-.44 s-.67;32:p-.33;37:p.06 b.15;40:"],
+    ["Rent Question", "Pigeon’s estimate makes him take the measure of his hair.", "5:y-.67 p-.33 n.67;11:b-.78 z-.56 s-.56;14:l1 r1 k.33 p-.78;17:l1 r1 k.33 p-.78;23:l.67 r.67 p-.56;28:p.67 b.78;34:"]
+  ],
+  "r2": [
+    ["First Gust", "Walt braces his monocle before the wind catches up.", "4:y.67 s.56;8:l1 f.33 k.67 s-.89;11:l.89 k-.44 s-1 i.67 n.78 e.67;14:l.89 k-.44 s-1 i.67 n.78 e.67;20:l.78 k.33 s-.22;25:k-.06 s.04 b-.12 l.09;28:"],
+    ["False Calm", "A second gust catches him just as he starts to relax.", "2:n.32 s.35 z.15 b.24;5:l.89 z-.33 s-.78;10:l.56 s.44;14:l1 k-.78 s1 a.89;17:l1 k-.78 s1 a.89;20:l.89 k.33 s.33;26:l.67 z.33 s-.56;31:l.33;36:b-.12;39:"],
+    ["Familiar Voice", "The parrot brings an old shopkeeper back for a moment.", "3:n.32 s-.3 z-.15 b.24;6:y.78 z.33 s.67;13:y.89 p.33 k-.67 s.89 b.56;21:y-.78 p-.56 s-.78 b-.56;26:l.78 b1 p.33;29:l.78 b1 p.33;37:b-.19 p-.06 l.09;40:"],
+    ["Weather Round", "He looks up at every neighbor’s window in a storm.", "3:n.32 s.35 p.2 b.24;6:s-.78 p-.44 y-.78;13:s-.89 p-.78 y.33 k.56;20:s.89 y.89 p-.33 k-.44;25:y.89 l.89 w.67 s.78;28:y.89 l.89 w.67 s.78;31:s-.15 b-.12 l.09;34:"],
+    ["Right Stone", "Walt checks the paving twice before trusting his route.", "7:p.67 n.56;12:a.89 p.78 s.89 l.67;16:a.89 p.67 y-.56 s.89 l.67;19:a.89 p.67 y-.56 s.89 l.67;24:p.44;29:p.67 b.89;36:"]
+  ],
+  "r9": [
+    ["Royal Hurry", "Mabel turns a ceremonial dip into a hurried skip.", "7:n1 p.44 l.33 r.33;11:n1 p.56 l.44 r.44;16:h1 a1 l.89 r.67;20:n.89 e.33;25:b.33 e.56;32:"],
+    ["Doorway Composure", "One quick crown adjustment gives her back the room.", "6:b.78 n.89;10:b-.78 k.78;13:l1 r.89 k-.33 p-.67;16:l1 r.89 k-.33 p-.67;21:p-.56 k.22 s.67;30:p-.56 t.44;35:p.11 t-.08 b.15;38:"],
+    ["Your Parade", "The birthday guest gets the first place in line.", "3:n.32 s-.25 z-.2 b.24;6:y.78 z.44 s.56;13:r.67 d.67 y.67 s.89;20:r.44 d.67 y-.44 s-.67;24:r.44 d.67 l1 p-.33 s-.78;27:r.44 d.67 l1 p-.33 s-.78;31:p.06 s.15 b.15 l.09;34:"],
+    ["Street Fanfare", "One person can start a parade from a single step.", "4:a.56 g.56 s-.67;9:e.67 f.67 s.78;14:a.67 g.78 s-.78;17:l1 r.89 p-.67 b-.67;20:l1 r.89 p-.67 b-.67;28:p.33 l.33 r.33;33:p-.06 b-.12;36:"],
+    ["Save a Wish", "She lowers the ceremony to Iris’s whispering height.", "4:n.32 s.25 p-.15 b.24;7:y-.67 p.33 s-.56;16:b1 n1 y-.56 s-.78;21:b1 n1 z-.67 s-.78 l.56;24:b1 n1 z-.67 s-.78 l.56;30:b.67 p.44 i.89;37:b-.13 p-.08;40:"]
+  ],
+  "r15": [
+    ["Dandelion Crossing", "Iris lifts a sneaker well clear of a single flower.", "5:p.67 n.56;11:a1 p.78 s.89 l.78;15:a1 p.56 s.89 l.78;18:a1 p.56 s.89 l.78;23:p.78 n.33;28:p.44 z-.78;33:p-.08 z.15 b-.12;36:"],
+    ["Wish in Flight", "A whispered wish sails up to the next window.", "8:b.78 n.89 p.67;15:b1 n1 p.67 c.56 s-.56;21:b.78 p.22 f.56;28:y.89 p-1 f.67 s.89 r.78;31:y.89 p-1 f.67 s.89 r.78;39:p.19 s-.17 b.15 r.09;42:"],
+    ["Tooth Check", "One missing tooth sends her searching the pavement.", "3:n.32 s.25 b.24;6:d.78 g.33 s-.56;10:z.56 d.67 s.67;14:b-.89 l.67 r.67;19:b.78 y-.89 p.78 s-.78 n.67;25:b.78 y.89 p.78 s.78 n.67;30:b-.15 p-.15 s-.15;33:"],
+    ["Two Tiny Envelopes", "She folds a spare wish for each of the shoes.", "6:f.44 g.44 p.56 n.78;11:f.67 w.67 p.67 s-.67;15:g.67 v.67 p.67 s.67;21:b.56 y-.44 f.56 s-.89 l.56;24:b.56 y.44 g.56 s.89 r.56;27:b.56 y.44 g.56 s.89 r.56;34:b-.11 s-.17 r.09;37:"],
+    ["Star Mail", "Iris picks the right place to send Halo’s wish.", "5:c.44 d.44 n.78;11:y-.78 p-.44 s-.56;16:y.56 p-.78 s.67;20:r1 v.44 p-.89 s.89 a.78;23:r1 v.44 p-.89 s.89 a.78;28:r.67 v.89 p-.56;35:p.11 b.15 r.09;38:"]
+  ],
+  "r0": [
+    ["New Rule", "Hopper lifts a hand and both ears before issuing a ruling.", "4:n1 p.44;8:r1 k.67 p-.44 b-.67 a.78;11:r1 k.67 p-.44 b-.67 a.78;14:r1 k.56 s.78;19:r.78 p.67 k-.33 b.78;24:p-.13 k.06 b-.15 r.09;27:"],
+    ["Air Traffic", "He dodges a landing bird and finishes the sentence anyway.", "6:g.56 d.33 n.56;10:p-.78 y-.67 s-.67;14:h.89 s1 e.67 l.89 k.89;18:n1 s.67 k-.67;23:r.67 g.44 s.56 p.33;29:s-.11 p-.06 b-.12 r.09;32:"],
+    ["Rule Forty", "Hopper slows right down to match the newest arrival.", "4:a.56 g.67 s-.89;8:e.56 f.67 s.78;12:y-.89 t-.56 s-.89 r.56;16:a.67 y-.67 s-.89;19:a.67 y-.67 s-.89;27:e.33 y-.56;33:b-.12;36:"],
+    ["Late Again", "He checks both ways before springing into a start.", "4:p.67 f.44 n.78;8:y-.78 s-.78;11:y.89 s.78;15:n1 k.78;19:h1 a1 r.89;23:n.56 k-.56;29:"],
+    ["Exception Granted", "He quietly waves somebody smaller past the rule.", "3:n.32 s-.25 p.15 b.24;6:r.67 p-.33 s.56;11:p.78 y-.56 s-.67;19:b1 f.56 w.67 s-.78 l.44;24:b.89 l.89 y-.67 s-.67;27:b.89 l.89 y-.67 s-.67;32:z-.44 i.56;39:"]
+  ],
+  "r3": [
+    ["Warm Enough", "Pepper tests the edge of a moving patch of sunlight.", "3:n.32 s.25 p-.25 b.24;6:p.56 y-.67 s-.56;13:s-.89 f.67 b.78 l.44;17:s-.89 f.56 w.56 b.78 l.56;22:c.44 z-.56 b-.56 i1;28:f.67 b.33;38:"],
+    ["Property Line", "A sweep of the tail claims the very last inch.", "3:n.32 s-.4 t-.25 b.24;6:y.67 t.56 s.89;13:t.67 k-.89 s.89 r.44;20:t-.44 k.89 p-.44 s-.89 l.56;23:t-.44 k.89 p-.44 s-.89 l.56;26:k.56 i.78 b-.67;34:"],
+    ["Only Sleeping", "Pepper makes room for two shoes and denies the whole thing.", "7:p.56 y-.67 n.67;16:s1 e.78 k-.67;19:s1 e.78 k-.67;22:s.89 k.33 z.44 i1 n.89;32:s.89 k.33 z.44 i1 n.89;41:"],
+    ["Slow Blink", "An invitation to stay comes with very few conditions.", "3:n.32 s.35 z.35 b.24;6:z-.78 y-.44 s-.78;13:z-.78 y-.44 i1 s-.78 n.78;18:z-.78 y-.44 i1 s-.78 n.78;21:z-.78 y-.44 i1 s-.78 n.78;25:p-.44 k.44 b-.56;32:"],
+    ["Sunset Stretch", "Both paws reach for the warmth as it slips away.", "6:n1;13:b.89 f.78 g.78 k-.56 n.67;20:b1 f1 g1 i.89 n.78 l.56 r.56;27:b-.89 p-.78 k.56 l.67 r.67;30:b-.89 p-.78 k.56 l.67 r.67;37:"]
+  ],
+  "r7": [
+    ["Fine Print", "Bolt scans the lettering one line at a time.", "4:y-.89 p-.33 s-.78;11:y.89 p-.33 s.78;13:y-.89 p.22 s-.78;20:y.89 p.22 s.78;22:y-.89 p.56 s-.89 n.78;26:y.89 p.56 s.89 n.78;29:y.89 p.56 s.89 n.78;34:"],
+    ["Crooked Sign", "The machine levels its entire body with the lettering.", "2:n.1 s.3 z.2 b.24;5:z-.44 s-.67;12:s1 z1 a.78 l.67;16:s1 z1 a.78 l.67;19:s1 z1 a.78 l.67;21:s-.44 z-.22;24:"],
+    ["Full Stop", "Even a practice step must obey the sign.", "4:e.67 f.56 s.56;7:e1 f.56 p-.33 s-.89 l.67 b-.56;13:e1 f.56 p-.33 s-.89 l.67 b-.56;16:e1 f.56 p-.33 s-.89 l.67 b-.56;20:p.56 b.67;25:"],
+    ["Welcome Bolt", "The two handwritten words take a second reading.", "2:n.1 s.3 p-.1 b.24;5:y-.56 p.22 s-.67;10:y.56 p.22 s.67;13:y-.56 p.67 s-.78 n.56;20:y.44 p.67 s.78 n.56;25:c.67 d.67 b-.78 r.67 l.67;32:z.56 c.67 d.67;39:"],
+    ["Route Confirmed", "He checks the bearing before giving a precise direction.", "2:n.1 s.3 b.24;5:y-.78 s-.67;8:y.78 s.67;11:t.67 y.78 r1 s.89;17:t.67 y.78 r1 s.89;20:t.67 y.78 r1 s.89;23:p.44 b.89;28:"]
+  ],
+  "r21": [
+    ["Breaking News", "Screen squares up the instant somebody stops to listen.", "2:n.1 s-.4 z-.3 b.24;5:y.67 z.67 s.89;8:b-.35 f.55 g.55 d.7 s-.67 p-.56 r.78;13:b-.35 f.55 g.55 d.7 s-.67 p-.56 r.78;16:b-.35 f.55 g.55 d.7 s-.67 p-.56 r.78;20:p.56 d.56 b.78 n.78;29:"],
+    ["Forecast Update", "One drop on the end of the cord changes the entire report.", "3:n.1 s.35 b.24;6:g.67 r.22 s-.78;11:p.67 y.56 g.67 s.89 n.67;16:p-.89 g.56 s.78 b-.56;21:p-.78 y-.56 s-.78;27:l.56 r.56 z.78;36:"],
+    ["Empty Grandstand", "A perfect landing still deserves a full broadcast.", "3:n.1 s.35 b.24;6:y-1 s-.78;11:y.78 p.67 b.33 s.78 n.67;14:h.89 r.89 l.67 p-.67;18:n1 r.56;24:t-.78 y-.89 l.67 s-.67;31:t.67 y.89 r.56 s.67;38:"],
+    ["Correspondent", "He throws a question to Blink and waits for the answer.", "2:n.1 s-.3 b.24;5:c.44 d.33 s.67;12:t-.67 y-.78 l.56 f.44 s-1 z-.78 n.56;18:t-.67 y-.78 l.56 f.44 s-1 z-.78 n.56;21:t-.67 y-.78 l.56 f.44 s-1 z-.78 n.56;27:z-.56 y-.67 b-.56;36:"],
+    ["Off Air", "The antennae are the very last things to settle.", "6:f.44 g.44 p-.33 b-.67;10:p.67 k-.67 s.67;13:z.89 k.78 s.89 n.78;16:z.89 k.78 s.89 n.78;20:z-.78 k-.56 s-.89;25:k.33 n1 b.89;34:"]
+  ],
+  "r23": [
+    ["Turn to Light", "Petal lets the white petals catch the morning sun.", "8:p.33 y-.78 s-.78 n.67;17:p-.67 y.67 t.56 s.78 b-.67 r.67;23:p-.78 y.67 t.56 i.67 s.89 b-.67 r.67;26:p-.78 y.67 t.56 i.67 s.89 b-.67 r.67;33:p.15 t-.11 s-.17 b.13 r.09;36:"],
+    ["One More Time", "She demonstrates a slow turn to a stubborn tulip twice.", "2:n.32 s.35 b.24;5:y-.67 l.78 s-.78;13:y.78 r.78 s.78;17:p.56 n.78;22:y-.67 l.78 s-.89;29:y.78 r.89 s.89;32:y.78 r.89 s.89;39:"],
+    ["Kitchen Window", "She discovers who the tulip has been looking at.", "6:b.56 p.67 n.78;12:z.56 b.44 s-.67;20:p-.67 y.89 s.89 b-.56;23:p-.67 y.89 r1 v.67 s.89;26:p-.67 y.89 r1 v.67 s.89;31:p-.56 r.67 v-.67;37:p.11 b.15 r.09;40:"],
+    ["Leave It Be", "A hand reaches to fix the pot and thinks better of it.", "8:f.78 g.67 p.56 b.78;14:f.78 g.67 p-.44 b-.78 r.44 l.44;19:c.44 d.44 z-.78 s-.78;22:c.44 d.44 z-.78 s-.78;27:p.33 i.44 b.56;33:p-.06 b-.11;36:"],
+    ["Equal Shares", "Both sides of the box get exactly the same attention.", "3:n.32 b-.2 s.4;6:b.44 y-.67 f.67 s-.89 l.56;10:b.56 y-.67 w.44 s-.89 l.56;17:b.44 y.67 g.67 s.89 r.56;21:b.56 y.67 v.44 s.89 r.56;24:b.56 y.67 v.44 s.89 r.56;28:b-.67 p.44;34:"]
+  ],
+  "r24": [
+    ["Watch the Curb", "Blink follows one walker from the arch to the corner.", "3:n.32 s.45 t-.15 b.24;6:y-1 s-1 t.33 l.44;18:y.44 s.56;21:y.78 p.56 s1 b.89 n.89 r.67;24:y.78 p.56 s1 b.89 n.89 r.67;28:y1 p-.33 s.78 b-.67;33:p.06 s-.15 b.13;36:"],
+    ["The Missing Half Second", "A very solid blink hides the start of a parade.", "5:p.44 n.78;8:i1 b.89 n.89;11:i1 b.89 n.89;14:i1 b.89 n.89;16:y1 s.89 b-.78;21:t-.89 y-1 r.67 s-1;26:t.17 s.19 b-.12 r.09;29:"],
+    ["Two Arrivals", "He spots a second visitor just behind him.", "3:n.32 s.35 t.2 b.24;6:y-.89 t-.44 s-.78;11:z-.56 y-.67 s-.89;14:i.98 n.78;18:y.94 t.74 l.89 s1;21:y.94 t.74 l.89 s1;25:y.89 p.56 s.78 b.67;31:p-.11 s-.15 b-.13;34:"],
+    ["Dropped Button", "A tiny glint brings his whole body down for a closer look.", "2:n.32 s.25 p-.15 b.24;5:y.33 p.33 s-.56;10:s.89 p.67;13:b1 p.67 n1 g.67 s.89 l.67;16:b1 p.67 n1 g.67 s.89 l.67;22:b1 p.67 v.56 s.89 n.89;29:b-.19 p-.13 s-.17;32:"],
+    ["Flag Collection", "He checks each tiny drawing before saluting the marchers.", "2:n.32 s.35 p-.2 b.24;5:f.56 p.44 y-.56 s-.78;11:p.67 b.78;17:g.56 p.56 y.44 s.78;20:r1 p.22 s.89 a.67;23:r1 p.22 s.89 a.67;27:r.78 v.44;32:b-.12 r.09;35:"]
+  ],
+  "r25": [
+    ["Here It Comes", "Drizzle tries to hold back a very happy shower.", "6:b-.67 l.22 r.22;10:p.33 n.67;14:b-.78 l.56 r.56;17:p.56 i.78 n.89;21:b-.89 l.78 r.78;24:b-.89 l.78 r.78;27:n1 b1 i1;32:b-.19;35:"],
+    ["Both Cheeks", "Drizzle catches a happy tear with each hand.", "2:n.32 s.35 z-.2 b.24;5:z.44 s-.78;10:c.78 d.78 f.33 g.33 b-.56 l.44 r.44;14:c.89 d.89 i.89 s1 n.78;18:c.67 d.67 b-.78;22:c.89 d.89 i.78 s-1 n.78;25:c.89 d.89 i.78 s-1 n.78;27:s.19 b-.12;30:"],
+    ["Bakery Hours", "Closing time is tragic and opening time is overwhelming.", "7:y-.44 p.67 b.44 s-.78 n.67;14:y-.44 p.67 b.44 i.89 s-.78 n.67;18:p-.67 b-.78;21:r1 l1 p-.67;24:r1 l1 p-.67;28:p.56 c.67 d.67 i.78 b.78 n.78;33:p-.11 b-.15;36:"],
+    ["Room Under Here", "Drizzle offers a sheltering hand to both shoes.", "6:p.67 n.89;12:r1 p-.44 b-.67;20:b.89 g.78 r.44 p.56 s.78 l.67;27:b.89 g.78 r.44 z.56 s.78 l.67;30:b.89 g.78 r.44 z.56 s.78 l.67;36:b-.17 z-.11 s-.15 l.09;39:"],
+    ["Window Box", "Drizzle very carefully aims a small shower at Petal’s flowers.", "5:n.32 s-.25 p-.2 b.24;8:y.78 p.44 s.56;16:s1 p.67 b.89 i.67 l.67;21:s.67 p.44;24:s1 p.67 b.89 i.78 l.67;27:s1 p.67 b.89 i.78 l.67;30:b-.67 i.44;36:b.13;39:"]
+  ],
+  "r26": [
+    ["Puddle Patrol", "Each eye gets its own angle on the water.", "6:p.56 n.78;12:b.78 s-1 y.78 p.44 r.56;17:b.78 s1 y-.78 p.44 l.56;20:b.78 s1 y-.78 p.44 l.56;28:p.67 z.44 b.67;35:"],
+    ["Between Us", "Finn only shares this tide report at whispering distance.", "2:n.32 s.35 b.24;5:y-.67 s-.78;9:y.78 s.89;17:b1 p.44 c.44 z.56 s-.78 n.67;22:b1 p.44 c.44 z.56 s-.78 n.67;25:b1 p.44 c.44 z.56 s-.78 n.67;32:i.56 p.33;38:"],
+    ["Paper Surf", "The sound of the sea travels from his ear to your shoes.", "3:n.32 s.4 z.25 b.24;6:c.67 l.56 z-.56 s-.89;15:c.67 l.56 z-.56 i1 s-.89;22:p.56 f.56 b-.67;26:b1 f.78 p.44 l.67 s.67;29:b1 f.78 p.44 l.67 s.67;36:b-.19 p-.08 s-.13 l.09;39:"],
+    ["High Water", "He shows Mountain Guy the height of a memorable wave.", "5:p-.78 b-.56;11:g.44 p.33 n.89;19:g.56 r.67 p-.56 s.67;24:h.78 r1 p-.89 l.78 s.78;28:n.89 g.56;35:b-.12;38:"],
+    ["Counter Call", "His practiced welcome turns into a wistful look out to sea.", "2:n.32 s-.35 b.24;5:r.89 y.67 s.78;11:g.67 v.67 s.78;16:y-.56 s-.56;25:y-.89 p-.44 t-.44 s-1 l.67;28:y-.89 p-.44 t-.44 s-1 l.67;34:p.08 t.08 s.19 b.15 l.09;37:"]
+  ],
+  "r28": [
+    ["Latch Test", "Grumble barely touches the catch before testing it again.", "6:p.33 g.44 n.67;11:g.89 v.33 p.44 s.89 r.56;15:g.44 d.33 b-.67 s-.56;19:g.89 v-.44 p.44 z.44 s1 r.67 b.67;22:g.89 v-.44 p.44 z.44 s1 r.67 b.67;28:p-.08 z-.08 s-.19 b-.13 r.09;31:"],
+    ["Mind the Horns", "A big neighbor folds down to a small visitor’s height.", "6:p-.67 b-.56;12:n.89 p.44;20:b1 n1 f.44 l.67 s-.67;23:b1 n1 w.67 s-.67 l.67;26:b1 n1 w.67 s-.67 l.67;33:b-.19 s.13 l.09;36:"],
+    ["Smile Practice", "He tries three sizes of smile and rests his cheeks.", "5:m.33 n.67;10:m.67 z.33 s.78;13:m1 p-.44 l.89 r.89 b-.78;16:m1 p-.44 l.89 r.89 b-.78;24:c.78 d.78 i.67 b.78 n.78;31:p.44;37:p-.08 b-.12;40:"],
+    ["You First Hank", "He holds the gate and checks that the puppet gets through too.", "3:n.32 s.35 b.24;6:y-.89 l.67 s-.78;15:t-.56 y-.67 l.89 g.44 s-.89;20:p.67 l.67 b.78 n.67;24:b.89 y-.56 l.78 p.44 s-.78;27:b.89 y-.56 l.78 p.44 s-.78;34:b-.17 p-.08 s.15 l.09;37:"],
+    ["Queue Again", "The line for his toothiest grin just keeps growing.", "3:n.32 s.3 b.24;6:m.78 y-.56 s-.67;12:y.67 m.56 s.67;19:y1 t.67 p-.44 s.89 r.67;23:b-.89 z.56;26:n.78 m1 l.89 r.89;29:n.78 m1 l.89 r.89;35:b-.12 l.09 r.09;38:"]
+  ],
+  "r29": [
+    ["Daylight Count", "Halo keeps one hand on the count even in full sun.", "5:p-.56 r.33 n.56;12:p-.89 r.78 v.44 y-.67 s-.89;17:p-.67 r.56 v-.33 s.44;21:p-.89 r.78 v.67 y.67 s.89 a.67;24:p-.89 r.78 v.67 y.67 s.89 a.67;30:p.17 s-.17 b.15 r.09;33:"],
+    ["Missing Star", "He moves around a rooftop to recover a lost point of light.", "5:n.32 s.3 p.3 z-.2 b.24;8:p-.67 z.44 s-.67;15:s.89 p-.78 y-.44 e.78;18:s1 p-.89 y-.56 e.78 l.67;21:s1 p-.89 y-.56 e.78 l.67;25:s.89 p-.56 g.56 r.56;31:s-.17 p.11 b.15 r.09;34:"],
+    ["Five Windows", "One window after another joins the sky.", "2:n.32 s.4 p.2 b.24;5:p-.44 y-.89 s-.89;9:p-.44 y-.44 r.22 s-.56;13:p-.44 r.33 b-.67;17:p-.44 y.44 r.44 s.56;21:p-.44 y.89 r.89 s.89;24:p-.44 y.89 r.89 s.89;29:p.44 b.78;36:"],
+    ["Wish Received", "He accepts Iris’s wish and aims it high.", "6:p.67 b.44 f.56 g.44 n.78;14:p.44 c.56 d.56 b.78;20:p-.78 r1 g.44 s.78 b-.67;23:p-.78 r1 g.44 s.78 b-.67;28:p-.89 r1 v.89 s.89;35:p.17 s-.17 b.15 r.09;38:"],
+    ["Orbit Lesson", "A slow sweep shows how the light comes around again.", "3:n.32 s.4 b.24;6:y-.67 l.78 s-.89;15:p-.67 f.56 g.44 b-.78 l.44 r.56;21:y.67 r.78 s.89;24:y.67 r.78 s.89;31:p.56 g.67 b.78 n.67;39:y-.67 l.78 s-.78;46:"]
+  ],
+  "r30": [
+    ["Stoop Survey", "Hearth compares the angles of two neighboring roofs.", "3:n.32 s.25 b.24;6:y-.56 s-.56;12:y-.67 z-.89 s-.89 r.44;17:y.78 z.89 s.89 l.44;20:y.78 z.89 s.89 l.44;26:y.78 z.56 p.44 s.67;32:z-.11 p-.08 s-.13 b-.12;35:"],
+    ["Satisfied Puff", "One last adjustment and a puff from the chimney.", "7:n1 p.44 z-.44 b.78;11:b-.89 p-.67 k.78 l.78 r.78;14:b-.89 p-.67 k.78 l.78 r.78;19:p-.33 k-.67 b-.56;24:k.44 b.56;29:k-.08 b-.11;32:"],
+    ["Mind the Gap", "He looks back at the space he left in the block.", "3:n.32 s-.3 b.24;6:y.67 s.67;13:t-.89 y-1 s-.89;17:t-.89 y-1 b-.67 s-1 l.67;20:t-.89 y-1 b-.67 s-1 l.67;25:n.78 a.89 g.33;31:b-.12;34:"],
+    ["Chalk Portrait", "He freezes for the child sketching the missing house.", "6:p.67 y.44 b.67 n.67;10:z.44 c.33 s-.67;16:p-.22 l.67 r.56 s.78 z-.56;30:p-.22 l.67 r.56 s.78 z-.56;33:p-.22 l.67 r.56 s.78 z-.56;38:p.44 k.67 b.78;45:"],
+    ["Original Paint", "Walt remembers a color Hearth can barely see.", "2:n.32 s.3 z.15 b.24;5:y-.67 z-.33 s-.67;12:p.67 n.78;20:b.78 s.89 p.78;23:b.78 s-.89 p.78;26:b.78 s-.89 p.78;32:y-.56 z.56 b-.56;37:z-.11 b.11;40:"]
+  ],
+  "r32": [
+    ["Chalk Crossing", "Rex holds a big foot above a very small drawing.", "6:p.56 n.78;12:a1 s.89 p.78 l.67;17:a1 s.89 p.78 l.67;20:a1 s.89 p.78 l.67;25:a.89 s1 y-.67;31:n.89 p.56;38:"],
+    ["Tail Clearance", "He remembers to check the back half as well.", "5:e.44 p.44 n.67;13:y1 t.78 p.44 k-.89 s.89 r.56;18:y1 t.78 k.78 s.89 l.67 p-.44;21:y1 t.78 k.78 s.89 l.67 p-.44;26:y.67 p-.33 b-.78;33:p.06 b.15;36:"],
+    ["Once a Shortcut", "An assured point stops at a building that used to be a path.", "3:n.32 s.35 b.24;6:l.89 y-.89 s-.78;11:a.89 b.78 f.67;15:b-1 p-.89 l.78 r.67;18:b-1 p-.89 l.78 r.67;21:p-.67 y.78 s.78;28:z-.67 l.33 r.33;34:z.13 b-.12;37:"],
+    ["Little Harbor", "A dusty footprint has become a pond full of boats.", "3:n.32 s.25 p-.35 b.24;6:p.78 y-.33 s-.56;14:n1 b1 p.56;21:n1 b1 p.44 y.78 s.67;24:n1 b1 p.44 y.78 s.67;30:n.67 f.56 p.44 b.78 l.56;35:p-.08 b-.15 l.09;38:"],
+    ["Old Map", "He traces the edge of the swamp for an equally old friend.", "3:n.32 s.25 p.35 b.24;6:p-.78 y-.44 s-.56;14:l.67 f.67 p.33 s-.78;23:g.78 p.67 b.78 r.56;27:r.89 y.67 s.89;30:r.89 y.67 s.89;39:p-.56 y-.44 s-.89;45:"]
+  ],
+  "r31": [
+    ["Whole Hand Hello", "The great palm draws one slow arc across the street.", "3:n.32 s.45 z.4 b.24;6:z-.89 s-1 l.56;13:p-.44 b-.67;17:z1 s1 r.67;20:z1 s1 r.67;26:z.56 s.67;33:"],
+    ["Mouse Edition", "A little neighbor gets the smallest hand and a long pause.", "6:p.56 n.78;14:n1 b1 f.56 s-.67 l.44;18:n1 b1 f.56 w.78 s-.67 l.56;21:n1 b1 f.56 w-.56 s-.67 l.56;24:n1 b1 f.56 w-.56 s-.67 l.56;31:p.44;36:p-.08 b-.12;39:"],
+    ["Bus Reply", "Busy passengers can still say hello with a heel.", "3:n.32 s-.3 p.2 b.24;6:y.78 p-.44 s.67;11:a1 s.89 l.67;16:a.33 s.44 n.67;20:a1 s.89 l.78;25:y-.67 p.22 s-.78;31:p-.04 s.15 b-.12;34:"],
+    ["Everybody Waved", "The response from a bus takes Wave completely by surprise.", "5:l.78 r.89 p-.56;11:b-.89 p-.67 n.78;15:h1 l1 r1;19:n1 l.56 r.56;26:z.56 r.89 v.78 s.78;33:"],
+    ["Tiny Hello", "Wave saves a tiny flick of the wrist for Hoodie Mouse.", "5:p.56 z-.44 s-.89 n.56;10:f.44 b.78;16:f.44 w.78 s-.67 b.89 l.44;20:f.44 w-.56 s-.67 b.89 l.44;23:f.44 w-.56 s-.67 b.89 l.44;26:z-.67 i.56 s.67;33:"]
+  ],
+  "r1": [
+    ["Long Glide", "Dani looks back while keeping the rest of her body quiet.", "9:n.67 s.78 l.33;19:n.67 s1 l.78 t-.56 y-1 r.44;31:n.67 s1 l.78 t-.56 y-1 r.44;34:n.67 s1 l.78 t-.56 y-1 r.44;42:"],
+    ["Trailing Curl", "She turns back and waits for her hair to follow.", "4:n.32 s-.35 t-.3 b.24;7:y.89 t.67 s.78;13:y.89 t.67 k.67 s.89 r.67;18:y-.44 k-1 s-1 l.56;23:k.67 z.44 s.78;30:k-.33 s-.44;37:"],
+    ["Snail Trail", "Two matching marks on the sidewalk deserve a second look.", "3:n.32 s.25 b.24;6:y-.78 s-.56;13:y-.78 p.78 b.78 s-.89;19:y-.56 p.67 z.67 s-.89 b.78 n.78;22:y-.56 p.67 z.67 s-.89 b.78 n.78;28:y.56 p.78 b.78 g.33 s.89;36:"],
+    ["One Push", "She teaches Ollie to stretch one push into a long coast.", "6:n1 b.67;10:a1 s.78 g.44 r.44;15:b-.56 l.78 r.78 s-.67;30:b-.56 l.78 r.78 s-.67;33:b-.56 l.78 r.78 s-.67;39:"],
+    ["Quiet Lesson", "A drifting hand reminds the eager rider to let the wheels work.", "3:n.32 s-.25 b.24;6:y.67 s.56;13:r.67 g.44 v.56 s1 b.56;22:g.56 v-.56 z.33 s1 b.56 r.67;25:g.56 v-.56 z.33 s1 b.56 r.67;29:i.67 p-.33 s-.67 z-.67;39:"]
+  ],
+  "r4": [
+    ["Seam Test", "Teddy practices keeping a passenger level over three bumps.", "5:n.78 g.33 s-.67;9:g.33 b-.56;14:n1 g.33 s.78;18:g.33 b-.67;23:n.78 g.33 s-.67;29:y.56 p.56 k.44 s.67;34:p-.11 k-.08 s-.13 b-.12;37:"],
+    ["Still Asleep", "He checks his elbow without disturbing the frog.", "3:n.32 s-.3 p-.25 b.24;6:y.56 p.56 s.67;13:b.78 y.89 p.67 d.33 s.89 n.56;19:b.78 y.89 p.67 d.33 s.89 n.56;22:b.78 y.89 p.67 d.33 s.89 n.56;27:i1 p.33 s-.44;32:p-.06 s.08 b-.12;35:"],
+    ["Passenger Hop", "The smallest jolt comes from the passenger himself.", "6:p.44 y.67 s.67 n.67;11:k.89 r.33 s-.89 b-.67 l.67;14:k-.56 b.78 n.89;18:k.44 b-.67 s.78;24:y.67 p.67 z.56 b.67;29:p-.13 z-.11 b-.13;32:"],
+    ["Take the Smooth Way", "He points Dani away from a promising row of bumps.", "2:n.32 s.3 b.24;5:y-.67 s-.67;11:p.67 y.44 s.78;17:y-.89 l.89 s-.89;20:f.78 w.56 y-.44 s-.89 l.67 b.67;23:f.78 w.56 y-.44 s-.89 l.67 b.67;30:p.56 b.67;37:"],
+    ["Back for Bumps", "The minute the frog is awake he changes course.", "4:n.32 s-.35 p-.2 b.24;7:y.67 p.44 k.67 s.78;11:p-.44 b-.56;15:t-.89 y-1 s-.89;20:a.89 f.56 l.33 s.78;25:e.89 b.56 s-.78;28:e.89 b.56 s-.78;30:b-.11 s.15;33:"]
+  ],
+  "r6": [
+    ["First Flash", "Milo turns one star into a patch of sun.", "3:n.32 s.3 p.2 b.24;6:y-.67 p-.44 s-.67;12:t-.67 z-.67 p-.56 s-.89 l.67 e.67;17:t-.67 z-.67 p-.56 s-.89 l.67 e.67;21:b-.78 i1;26:b.15;29:"],
+    ["Encore Cheek", "He saves the opposite star for the audience.", "2:n.32 s.3 b.24;5:y-.56 l.44 s-.67;13:t.78 y.78 z.67 p-.56 s.89 r.67 a.67;18:t.78 y.78 z.67 p-.56 s.89 r.67 a.67;21:t.78 y.78 z.67 p-.56 s.89 r.67 a.67;27:l.89 r.89;32:b-.12 l.09 r.09;35:"],
+    ["Cloud Cover", "He tries to catch light from three directions as the cloud passes.", "2:n.32 s.3 p.25 b.24;5:y-.67 p-.56 s-.67;10:y.89 p-.67 s.78;13:p-.89 b-.89 l.67 r.67;16:p-.89 b-.89 l.67 r.67;22:p.56 i.67 n.89 b.67;27:p-.11 b-.13;30:"],
+    ["Paper Stars", "Two handmade stars earn a bow that nearly costs him his glasses.", "6:p.44 n.67;12:f.67 g.56 b-.56;17:b1 p.67 n1 l.44 r.44;20:b1 p.67 n1 l.44 r.44;25:b.78 c.78 d.78 s-.67;31:c.56 d.56 b-.67;37:b.13;40:"],
+    ["Stella’s Finish", "He holds a final pose one beat longer than expected.", "6:n.89;12:s1 r1 l.67 p-.67 a.78;24:s1 r1 l.67 p-.67 a.78;27:s1 r1 l.67 p-.67 a.78;30:v.89 r.89;35:b-.12 r.09;38:"]
+  ],
+  "r8": [
+    ["Hood First", "Noor ducks inside the hood as soon as a friend appears.", "2:n.32 s-.3 b.24;5:y.67 s.67;10:n.89 p.78 z.44 s-.89 b.67;16:n.89 p.78 z.44 s-.89 b.67;19:n.89 p.78 z.44 s-.89 b.67;24:y.67 z.67 s.89;29:z-.13 s-.17 b-.12;32:"],
+    ["Parked Hello", "A small greeting arrives after the wheels have stopped.", "6:n.78;12:s1 y.44;15:s1 y.44 r.78 v.78;18:s1 y.44 r.78 v.78;23:s.89 r.67 v-.44;29:s-.17 b-.12 r.09;32:"],
+    ["Second Pass", "The hello gets braver the second time around.", "2:n.32 s.3 b.24;5:l.56 y-.67 s-.67;11:p.56 b.78;17:y.78 t.67 s.89;20:l.78 f.56 w.67 s-.89;23:l.78 f.56 w.67 s-.89;28:z.44 s.56;33:z-.08 s-.11 b-.12;36:"],
+    ["Gutter Leaf", "Noor settles beside the shoes to follow a drifting leaf.", "4:n.32 s.3 p-.3 b.24;7:p.67 y-.67 s-.67;18:b.89 p.67 n.78;25:b.78 p.67 y.89 s.89;28:b.78 p.67 y.89 s.89;36:y.67 z.44 s.78;42:z-.08 s-.15 b-.12;45:"],
+    ["Tomorrow", "This time the scooter stops at the first sign of a friend.", "5:b.78 e.89;9:b-.89 l.78 r.78;13:n1;19:y.67 r.78 s.89;26:r.78 v.67 p.33 s.78;31:p-.06 s-.15 b-.12 r.09;34:"]
+  ],
+  "r20": [
+    ["Traveling Garden", "The little flower follows Juno around the corner a beat late.", "3:n.32 s.4 t.2 b.24;6:y-.78 t-.44 s-.89;11:y.89 t.67 k-.78 s.89 r.56;14:y.89 t.67 k-.78 s.89 r.56;19:y.67 k.89 s.78 z-.67;25:k-.44 z.44 s-.67;31:k.08 z-.08 s.13 b-.12;34:"],
+    ["Almost Touching", "Two flowers draw close enough for a quiet introduction.", "6:p.44 y.44 n.78;17:b1 s.89 p.56 k.56 l.56;20:b1 s.89 p.56 k-.56 l.56;23:b1 s.89 p.56 k-.56 l.56;32:z.44 p.33 s-.56;37:z-.08 p-.06 s.11 b-.12;40:"],
+    ["Window Round", "She checks the new blossoms from the bottom box to the top.", "6:b.78 p.44 n.67;13:y-.56 s-.78;20:y.67 p-.67 s.89 b-.56;25:g.56 p-.78 s.78 r.78;28:g.56 p-.78 s.78 r.78;30:p.15 s-.15 b.15 r.09;33:"],
+    ["Missing Box", "Her usual stop looks different this morning.", "3:n.32 s-.25 p.25 b.24;6:p-.56 y.67 s.56;12:p-.56 z.67 s-.56;19:s-1 p-.78 l.67;23:s1 p-.78 r.67;26:s1 p-.78 r.67;34:p.44 b.78;39:p-.08 b-.15;42:"],
+    ["Paper Garden", "A whole window of paper flowers gets a delighted answer.", "4:n.32 s.35 p.25 b.24;7:p-.56 y-.78 s-.78;14:p-.56 y.78 s.78 n.67;18:h.78 r.89 l.78;22:n1 k.67;29:p-.56 r.89 v.67 s.78;35:p.11 s-.15 b.15 r.09;38:"]
+  ],
+  "r22": [
+    ["Return Route", "Cass checks the route home before choosing a starting line.", "3:n.32 s-.3 p.15 b.24;6:p-.33 s.67;12:t-.67 y-1 s-1 l.78;17:t-.67 y-1 s-1 l.78;20:t-.67 y-1 s-1 l.78;23:y.67 n.89 s.78;29:s-.15 b-.12;32:"],
+    ["Brim Flag", "The brim drops like a starting flag.", "4:n.32 b.35 s.25 p.25;7:p-.56 b-.78 s-.56;15:p-.56 b-.78 s-.56;18:p.89 b.89 n.89;22:b.89 e.89 f.67 l.67;25:b.89 e.89 f.67 l.67;29:"],
+    ["Catch the Gold", "Cass races the last bit of light toward the corner.", "2:n.32 s.3 p-.15 b.24;5:y-.78 p.33 s-.67;10:a.89 b.56 g.67 s.78;15:e.89 b.67 f.56 s-.89;19:g.78 b.78 p.56 s.78;23:n1 p.78;29:p-.15 b-.12;32:"],
+    ["Tiny Sunset", "The last light turns up on the shoes.", "6:p.67 i.56 n.78;11:p.78 z.56 s-.67;16:b1 p.67 g.56 s.78 r.44;19:b1 p.67 g.56 s.78 r.44;26:b-.56 p-.33;32:b.11 p.06;35:"],
+    ["Wind Allowance", "Walt’s weather report changes the start by a few seconds.", "2:n.32 s.35 b.24;5:y-.67 s-.78;10:l.89 s-.89;14:l.78 s1 i.67 a.78;17:l.78 s1 i.67 a.78;23:l.56 n.89 p.44;29:e.78 b.78;36:"]
+  ],
+  "r10": [
+    ["Four Noses", "Biscuit counts each dog from left to right.", "2:n.32 s.45 p-.2 b.24;5:y-.89 p.44 s-1;10:y-.33 p.67 s-.56 n.78;15:y.33 p.67 s.56 n.78;20:y.89 p.44 s1;25:z-.89;32:"],
+    ["Behind the Wheel", "One missing dog gets both ears up, then both come down.", "3:n.32 s.4 b.24;6:y-.89 k.89 s-.89;12:y1 k.89 s.89;17:b1 p.78 y.56 n.89 s.67;22:k-.89 i.67 b-.67;27:k.17 b.13;30:"],
+    ["Early Warning", "He signals Bea before the pack can start barking.", "3:n.32 s-.25 p.15 b.24;6:y.67 p-.33 s.56;10:r1 v.67 s.89;14:r.89 v-.67 s.89;19:p.67 g.56 b.78;24:y-.67 l.78 s-.89;29:s.17 b-.12 l.09;32:"],
+    ["Sit Together", "Four dogs sit at once and nobody looks more surprised.", "3:n.32 s.3 p-.2 b.24;6:p.44 y-.67 s-.67;10:n1 p.67 b.67;14:b-.89 p-.67 l.78 r.78 k.78;17:b-.89 p-.67 l.78 r.78 k.78;22:p.67 z.67 s.78 b.56;28:p-.13 z-.13 s-.15 b-.11;31:"],
+    ["Bakery Arithmetic", "He checks the biscuits against the number of hungry faces.", "3:n.32 s.35 p.15 b.24;6:y-.78 p-.33 s-.78;13:y.89 p-.33 s.89;17:p.67 y.67 s.67 b.56;23:p.56 y-.78 s-.89 b.56;28:l.89 r.89 p-.44 b-.67;31:l.89 r.89 p-.44 b-.67;33:p.08 b.13 l.09 r.09;36:"]
+  ],
+  "r11": [
+    ["Portable Shade", "Moss tilts his cap into a parasol for the seedlings.", "4:n.32 s.35 p.3 b.24;7:p-.67 y-.44 s-.78;15:b.89 s1 p.44 z-.67 l.78;26:b.89 s1 p.44 z-.67 l.78;29:b.89 s1 p.44 z-.67 l.78;33:b-.17 s-.19 p-.08 z.13 l.09;36:"],
+    ["Wait for Shadow", "He watches the building’s shadow catch up before straightening.", "6:b.67 p.56 n.67;14:b.89 y-.67 p.33 s-.89;26:b.89 y.78 p.33 s.89;29:b.89 y.78 p.33 s.89;32:p-.67 b-.78;38:p.13 b.15;41:"],
+    ["Delicate Cargo", "The newest plant gets a very gentle landing.", "6:n.56 f.67 g.67;17:n1 b.78 p.56 f.78 g.78 l.44 r.44;23:n1 b.78 p.56 f.78 g.78 l.44 r.44;26:n1 b.78 p.56 f.78 g.78 l.44 r.44;29:n.44 l.67 r.67;36:b-.12 l.09 r.09;39:"],
+    ["Two Chairs", "A neighbor's second chair turns the stop into a visit.", "3:n.32 s.35 p-.2 b.24;6:y-.67 p.44 s-.78;10:y.67 p.44 s.89;15:y.78 z.78 s.89;22:n1 c.56 d.44 b-.78;25:n1 c.56 d.44 b-.78;30:i.78 n.89;37:b-.12;40:"],
+    ["Sun Check", "He checks the sun from both edges of the cap.", "4:n.32 s.45 p.35 b.24;7:s-1 p-.78 y-.56;13:i.89 s-.89 l.67;20:s1 p-.89 y.67;25:i.78 s.89 r.67;30:s-.17 b-.12 r.09;33:"]
+  ],
+  "r12": [
+    ["Absolutely Left", "Dot points the bill with magnificent certainty.", "5:p.44 n.78;10:y-1 t-.78 l.89 s-1;16:y-1 t-.78 l.89 s-1;19:y-1 t-.78 l.89 s-1;24:p.44 y-.78 s-.78 b.67;29:p-.08 s.15 b-.13;32:"],
+    ["Other Left", "One look at the label reverses the entire decision.", "3:n.32 s.4 b.24;6:y-1 l.78 s-.89;11:f.56 p.67 n.67;15:z.67 p.67 s-.56;19:y1 t.78 r1 s1;24:y1 t.78 r1 s1;27:y1 t.78 r1 s1;34:"],
+    ["Rain Test", "He looks up from the shrinking address and tries to cover it.", "6:f.67 g.44 p.44 b.67;12:p-.78 f.56 g.44 b-.78 l.56 r.56;16:b.89 c.56 d.56 i.78 n.89;19:b.89 c.56 d.56 i.78 n.89;23:b.44 p.78 s.78;29:b-.08 p-.15 s-.15;32:"],
+    ["Mud Print", "A curved mark on the bottom tells him exactly where to go.", "3:n.32 s.25 p-.25 b.24;6:f.67 p.56 s-.56;13:f.56 w.78 z-.67 p.44 s-.89 l.67;20:f.56 w-.78 z.56 s.78 l.56;23:p-.44 b-.67;27:r.78 y.89 s.89;30:r.78 y.89 s.89;32:s-.17 b-.12 r.09;35:"],
+    ["Number Check", "Bea's house number gets a solemn double confirmation.", "3:n.32 s.35 b.24;6:y-.67 s-.78;10:p.67 y-.44 s-.78 b.56;14:f.44 p.44 n.78;19:y.67 p-.44 s.89 b-.56;23:p.67 y.67 s.78 b.67;28:p-.13 s-.15 b-.13;31:"]
+  ],
+  "r13": [
+    ["Flight Check", "Orbit checks boots, controls and horizon in that order.", "6:p.84 b.67 n.89;12:f.62 g.62 p.14 l.56 r.56;15:f.52 g.52 p-.44 b-.67 l.67 r.67;18:f.52 g.52 p-.44 b-.67 l.67 r.67;25:p-.78 i.56 s.67;31:p.15 s-.13 b.15;34:"],
+    ["Touchdown Report", "The first boot to land earns a formal report into the cuff.", "2:n.32 s-.35 p-.25 b.24;5:a.89 p.56 s.78;10:n1 p.56;17:c.78 f.44 z-.44 s-.78 l.56;22:c.78 f.44 p.44 s-.78 b.67;30:p-.44 b-.78;37:"],
+    ["Six Foot Mission", "He waits through a child's countdown and launches past one stoop.", "5:p-.67 b-.56;11:p-.67 n.67 r.32;17:p-.67 n1 r.53 s-.56;20:b.89 a1 g.73 r.56;23:b.89 a1 g.73 r.56;27:n.78 l.78 r.78;32:b-.12 l.09 r.09;35:"],
+    ["Pickle Protocol", "He gives the tiniest passenger its own safety check.", "6:f.44 g.44 p.56 n.67;10:f.44 g.44 p.78 z.67 s.89 b.67 r.56;13:f.44 g.44 p.78 z.67 s.89 b.67 r.56;18:f.44 v.67 p.67 s-.78 l.67;22:p.67 b.78;27:p-.13 b-.15;30:"],
+    ["Gravity Briefing", "He explains a falling lunch to an increasingly interested Zed.", "2:n.32 s-.3 b.24;5:y.63 s.67;10:p-.67 r.8 b-.56 s-.67 l.89;13:p-.67 r.8 b-.56 s-.67 l.89;17:p.69 g.56 n.89 r.42 b.78;23:y.85 l.44 z.33 s.89 r.56;29:p-.55 r.8 s-.78 l.89;34:p.1 s.15 b.15 l.09 r.09;37:"]
+  ],
+  "r14": [
+    ["First Note", "Stella fills the star with air before the first note.", "8:b-.67 p-.56 l.67 r.67;13:b-.67 p-.56 l.67 r.67;21:f.67 g.67 m.89 b.67 l.56 r.56;25:r.89 m.78 s.78;28:r.89 m.78 s.78;33:s-.15 b-.12 r.09;36:"],
+    ["Sunday Finish", "She turns to a sliver and opens to the whole park.", "4:n.32 s.4 t.4 b.24;7:y-1 t-.89 s-.89 l.67;15:y-1 t-.89 s-.89 l.67;19:l1 r1 p-.67 m1 b-.67;24:l1 r1 p-.67 m1 b-.67;27:l1 r1 p-.67 m1 b-.67;34:p.13 b.13 l.09 r.09;37:"],
+    ["Stroller Solo", "She holds the last note until a stroller wheel answers.", "3:n.32 s-.4 p.2 b.24;6:r.89 p-.44 m.89 s.89;14:r.89 p-.44 m.89 s.89;17:r.89 p-.44 m.89 s.89;21:c.44 d.44 b.67 n.78;28:z-.67 y-.78 s-.89;33:z.13 s.17 b-.12;36:"],
+    ["Your Encore", "The audience gets to lead the second chorus.", "3:n.32 s.4 b.24;6:y-.78 l.78 s-.89;12:y.78 r.78 s.89;15:l.89 r.89 g.33 f.33;18:l.89 r.89 g.33 f.33;23:n.89 p.44 b.78;27:l.78 r.78;32:b-.12 l.09 r.09;35:"],
+    ["Front Row", "She draws the smallest listener into the show.", "7:p.56 b.44 n.67;10:b1 f.56 m.56 s-.78 l.56;13:b1 f.56 m.56 s-.78 l.56;18:b.67 l.78 w.67 s-.78;24:b-.67 r.89 p-.44 m.78 s.67;29:b.13 p.08 s-.13 r.09;32:"]
+  ],
+  "r16": [
+    ["Second Hand", "Bones checks the wrist twice while waiting for green.", "5:c.78 p.56 y-.44 s-.67 n.67;11:y.78 s.89;14:c.78 p.67 y-.44 s-.89 l.56;18:c.78 p.67 y-.44 s-.89 l.56;23:b.89 e.89;26:b.89 e.89;30:"],
+    ["Two Clicks", "His knees start the rattle and the elbows finish it.", "5:n1 s-.56;8:n.56 c.67 s.78 l.67;11:d.78 c.67 s-.78 r.67;14:n1 l.78 r.78;18:c.67 s.67;21:d.67 c.56 s-.67;26:s.13 b-.12;29:"],
+    ["Downhill Echo", "He listens for the bounce before following the missing ring.", "3:n.32 s.35 p-.25 z.3 b.24;6:p.56 z-.67 s-.78;12:z.67 p.67 s.78;16:a.89 g.44 s.89;20:e.89 f.44 s-.89;24:a.78 g.44 s.78;29:g.89 b.89 p.67 r.56;35:b-.17 p-.13 r.09;38:"],
+    ["Ghost Lesson", "He demonstrates a more dramatic way to make an entrance.", "3:n.32 s.3 p.2 b.24;6:y-.78 p-.44 s-.67;11:n1 c.56 d.56;16:h1 l.89 r.89;20:n1 i.67 b.67;24:b-.78 l.78 r.78;29:b.15 l.09 r.09;32:"],
+    ["Exactly On Time", "He carries the last delivery right up to the appointed second.", "6:f.56 g.56 p.44 n.67;12:c.67 y-.56 p.44 s-.89 l.56;19:c.67 y-.56 p.44 s-.89 l.56;22:b1 f.89 g.89 l.44 r.44;25:b1 f.89 g.89 l.44 r.44;27:b-.19;30:"]
+  ],
+  "r17": [
+    ["Easy Latch", "Hank checks the gate with one careful tug.", "4:n.32 s-.35 b.24;7:y.67 g.89 s.78 r.56;12:y.67 g.89 v.44 s.89 r.67;17:b-.78 d.67 p.33 s-.67;23:g.56 z.44 s.67;28:z-.08 s-.13 b-.12;31:"],
+    ["Horse First", "The puppet investigates a corner before the cowboy follows.", "3:n.32 s.25 b.24;6:l.26 w.43 s-.56;13:l.78 w.64 t-.52 s-.78;17:l.78 w.48 t-.44 s-.89 y-.75 r.56;20:l.78 w.48 t-.44 s-.89 y-.75 r.56;28:y-.56 z-.67 s-.67;33:z.13 s.13 b-.12;36:"],
+    ["Last Witness", "Hank looks from the acorn to the squirrel and waits.", "6:p.78 g.33 n.89 b.56;13:y.89 p-.67 s1 r.67;19:y.89 p-.67 s1 r.67;22:y.89 p-.67 s1 r.67;28:p.56 b.78;35:"],
+    ["The Horse Objects", "The horse disagrees politely with his first conclusion.", "6:p.67 n.67;10:y-.78 l.33 s-.67;14:l.78 w.89 y-.67 s-.89;17:l.67 w-.89 y-.67 s.67;21:l.78 w.67 y-.67 s-.78;26:b-.89 z.56 r.67;32:b.17 z-.11 r.09;35:"],
+    ["Gate Courtesy", "He thanks Grumble and the horse insists on a bow too.", "3:n.32 s-.35 b.24;6:y.78 r.78 s.78;13:b.89 p.44 n.67;17:y-.67 l.67 s-.89;20:y-.67 l.67 s-.89;26:l.67 w-.78 p.44 s-.78;32:l.67 w.44 s-.78;39:"]
+  ],
+  "r18": [
+    ["Step One", "Zed measures a single step from two different heights.", "6:p.67 b.67;14:s1 h.78 p.78 l.67;21:s-1 h.44 p.78 r.67;27:h.67 z-.78 p.33;37:"],
+    ["Overshoot", "The saucer rises one step too far and apologizes.", "6:n.33 p.33 b.78;13:h1 p-.89 l.89 r.89;19:h.67 p.78 s.78 r.56;24:h.44 b.89 p.56;33:"],
+    ["Downstairs", "A change of destination opens up an exciting new direction.", "6:p-.78 h.44 s-.67;12:y.67 p-.67 h.67 s.78;16:z.78 h1 l.67 r.67;21:p.89 h.44 b.78;28:f.67 g.67 p.67 b.89 r.56 l.56;37:"],
+    ["Earth Gravity", "Zed tests Orbit’s theory and seems delighted by the result.", "3:n.1 s.25 p-.25 b.24;6:f.67 p.56 s-.56;13:h1 l.89 r.89;16:h1 l.89 r.89;21:n.44 p.67 b1;27:h.44 z.56 r.89 s.89;36:"],
+    ["Six Steps", "He plots a staircase with a series of tiny rises.", "5:p.55 h.16 s-.56;10:p.44 h.32 s.78;15:p.33 h.49 s-.78;20:p-.33 h.66 s.89;26:p-.66 h.83 g.66 s-.78 l.56 r.89;31:p-.67 h1 g.67 s-.78 l.56 r.89;40:"]
+  ],
+  "r19": [
+    ["Precious Cargo", "Barnaby steadies the jars before remembering to breathe.", "5:n.78 f.67 g.67 p.56;13:f.67 g.67 p.56 b.67 l.44 r.44;16:b-.89 p-.44 l.67 r.67;19:b-.89 p-.44 l.67 r.67;26:p.33 i.78 b.67;31:p-.06 b-.13;34:"],
+    ["Pardon the Clink", "The faintest sound earns the jars an immediate apology.", "2:n.32 s.35 z.25 b.24;5:y-.56 z-.56 s-.78;9:f.44 g.44 b-.56;16:b1 p.67 f.44 g.44 n.89 l.44 r.44;19:b1 p.67 f.44 g.44 n.89 l.44 r.44;22:b1 p.67 f.44 g.44 n.89 l.44 r.44;28:b-.19 p-.13;31:"],
+    ["Extra Jar", "He remembers Mrs. Bloom always orders one more.", "2:n.32 s-.35 b.24;5:g.67 y.44 s.78 r.56;10:p.44 g.44 b.67;15:z-.67 p-.33 b-.78 s-.67;19:f.78 g.56 b.78 s-.89 l.56;22:f.78 g.56 b.78 s-.89 l.56;28:p.56;35:"],
+    ["My Name", "The address on the very last delivery looks oddly familiar.", "6:p.56 c.44 d.44 n.78;13:p.78 z.56 f.44 g.44 s.78 b.56;16:b-.78 c.78 d.78 l.56 r.56;19:b-.78 c.78 d.78 l.56 r.56;24:y.78 s.78;30:y-.78 p-.33 s-.78;35:p.06 s.15 b.15;38:"],
+    ["Everybody Brought Spoons", "A private smile turns into an invitation to the whole block.", "6:p.44 i.67 n.78;12:y.67 s.89;19:y-.89 s-.89;24:b-.78 l1 r1 m.78;27:b-.78 l1 r1 m.78;31:f.67 g.67 m.67 b.67 l.44 r.44;37:b-.13;40:"]
+  ],
+  "capbird": [
+    ["Under the Brim", "He leans back until he can tell who’s overhead.", "2:b.32 t.25;5:p-.45;11:b-.8 p-.9 y-.34 l.6;18:b-.8 p-.9 y-.34 l.6;22:b-.45 p-.56 y.45;30:"],
+    ["Just a Peek", "The brim drops over his eyes before a shy sideways hello.", "3:b-.32;6:b.67 p.9 k.46;13:b.67 p.9 k.46;17:b.7 p.22 y.9 z.9;19:b.7 p.22 y.9 z.9;23:r.34 v.6 y.67;31:"],
+    ["On Your Mark", "Skip gets a long warning and one crisp starting nod.", "3:b.32 t-.25;7:p-.45 l.68;16:p-.45 l.68;19:b.9 p.8 l.23 r.6;23:p-.34 l.11;30:"],
+    ["Hat Inspector", "He tries Coffee Cop’s stern posture and almost loses his cap.", "3:b.32 t-.25;6:b-.56 p-.22;13:b-.56 p-.22;16:z.9 k.9 r.7;20:z-.45 k-.46 l.34;26:b-.22;34:"],
+    ["Regulars", "He tips left to a familiar face and right to a new one.", "4:y-.56;8:y-.56 p.67 l.34;13:p-.34;19:y.67 z.34;25:y.9 p.8 r.7;28:y.9 p.8 r.7;33:"]
+  ],
+  "b1": [
+    ["Narrow Cover", "Pom hides in a hurry and peeks around one edge.", "4:b-.34 p-.45;8:s-.9 t-.8 y-.9 r.6;16:s-.9 t-.8 y-.9 r.6;21:s-.67 y.9 z.78;29:"],
+    ["Last Puff", "Pom pulls the last bit of fluff back into hiding.", "3:s-.31 t-.25;6:s.78 t.56 l.34;11:s.9 y-.9 p.8 l.34 r.6;14:s.9 y-.78 p.45;21:s.9 y-.78 p.45;30:"],
+    ["Room for Snug", "Pom cautiously opens a wing to share a sheltered corner.", "3:b-.25 t.25;7:p.34 y-.45;14:t-.34 l.8 f.3 y-.9 s.7;21:t-.34 l.8 f.3 y-.9 s.7;25:t-.34 l.68 y-.22;34:"],
+    ["Quiet Hello", "Confetti gets a tiny answering tip from a safe distance.", "3:b.62 t-.25 s-.5;6:b-.58 y.45;14:b-.58 y.45;17:l.86 f.23 w-.38 t-.52 y.21 z-.5 s.9;20:l.86 f.23 w-.38 t-.52 y.21 z-.5 s.9;22:l.38 w-.72 y.56 s-.33;25:b.51;29:"],
+    ["False Alarm", "A sudden flinch melts into a slow puff of relief.", "4:b.45 p.56;7:h.7 b-.8 z-.9 r.8 l.6;11:b.67 p.78;18:b.67 p.78;26:p-.34;36:"]
+  ],
+  "b2": [
+    ["Toe the Line", "Skip sights along two rows of toes and inches forward.", "3:b-.32 t.25;6:p.67 b.67 y-.45;12:p.67 b.67 y.56;17:b.9 p.34 s.6 l.7;24:b.9 p.34 s.6 l.7;32:"],
+    ["Photo Finish", "One last wing stretch could win a very close race.", "4:b-.34;10:b.9 t-.9 l.9 r.4;14:b1 t-.67 l.65 f.32 y-.67;20:b1 t-.67 l.65 f.32 y-.67;29:"],
+    ["False Start", "He catches himself halfway through Cap Bird’s warning.", "3:b-.32 t.25;6:b.56 p-.34;10:b.9 p-.34 l.34 r.34;13:b-.9 p.8 s.8 l.7;18:b-.45 p.22 y-.67;23:b.45;32:"],
+    ["Race You Back", "Pip barely reaches the finish before Skip turns for home.", "3:s-.31 t.25;6:t.78 y.67 b.45;10:t.9 y.9;15:y-.9 t-.9 l.8;19:y-.9 t-.78 l.57 w-.4;25:t-.78 y-.56 b.67;33:"],
+    ["Bicycle Pace", "He tracks a passing bicycle and accepts the challenge.", "2:s.31 t-.25;5:y-.9 p-.45;12:p-.67;16:y.9 p-.56;20:y.9 t.9 b.8 r.8;25:y.78 t.78 b.9 l-.23 r-.23;31:"]
+  ],
+  "b3": [
+    ["One Beat Late", "Stripes echoes the walker’s alternating shoulders after a careful pause.", "5:y-.56 p.34;10:y-.56 p.34;14:s.9 t-.8 l.8 r.1;19:s-.9 t.8 r.8 l.1;24:s.9 t-.8 l.8 r.1;30:"],
+    ["Street Furniture", "He arrests a wobble and holds his best statue pose.", "4:s.9 l.8;8:s-.8 r.9;11:s.4 r.3 p-.6;28:s.4 r.3 p-.6;35:"],
+    ["Caught Moving", "Specs gets a perfectly innocent look from the suspicious pavement.", "7:t.67 y.56 b.56;10:t-.22 y-.9 s-.6 r.6;20:t-.22 y-.9 s-.6 r.6;27:y-.34 p-.56;34:"],
+    ["Borrowed Cover", "He studies Pom’s hiding technique and copies the wrong side.", "5:y-.78;12:y-.78 z.45;17:s.9 t.9 l.8;22:s.78 t.67 y-.67;27:s-.9 t-.8 r.8;36:"],
+    ["The Only Witness", "He lets a single wing twitch once everyone has gone.", "6:b-.34 p-.22;16:b-.34 p-.22;19:b-.34 p-.22 l.8 w.9 s-.4;22:b-.34 p-.22 l.4 w-.7;30:b-.34 p-.22;38:"]
+  ],
+  "b4": [
+    ["This Far", "Spike charges, brakes short and claims the pavement with both wings.", "2:b-.32 t-.25;5:b.67 p.34;9:b1 l-.34 r-.34;12:b-.8 l.9 r.9;18:b-.8 l.9 r.9;22:b.34 l.68 r.68;31:"],
+    ["Two Warnings", "The second warning is smaller and the crest settles last.", "4:b.56;8:h.91 p-.45 l.68 r.68 k.68;12:b.56 p.45 k-.46;16:h.9 l.9 r.9 k.57 p-.8;19:b.34 p.34 k-.34;24:k.23;30:"],
+    ["All Stations", "Stretch’s warning sends Spike scanning for the intruder.", "4:p-.67 z.45;9:y-1 t-.56 l.34;14:y.9 t.9 r.9;18:y.9 t.9 r.9;23:b.45 l.46 r.46;32:"],
+    ["Wide Berth", "He makes a generous gap for Wobble without dropping his guard.", "3:s-.31 t-.25;6:s.78 y-.67 r.68;11:s.9 y-.9 r.9 l.23;14:s.9 y-.9 r.9 l.23;19:s.9 y.45 r.8 l.23;25:s.56 y.67 r.34;33:"],
+    ["Victory Over Lint", "He looks down to see how little trouble he actually defeated.", "2:b.32 t-.25;5:b-.8 p-.34 l.9 r.9;8:b-.8 p-.34 l.9 r.9;12:p.78 y-.45 l.46 r.46;19:b.78 p1 z.45;25:b.78 p1 z.45;30:b-.45 k.57;38:"]
+  ],
+  "b5": [
+    ["Just an Egg", "Dot tucks the wings tight and commits to the disguise.", "2:b-.25;5:r.34 l.34 p.34;10:b.8 p.9 z.6;25:b.8 p.9 z.6;31:b.56 p.45 y-.34;39:"],
+    ["One Quick Catch", "A near roll ends with one sharp balancing flick.", "3:s-.31 z-.23;8:s.56 z.45;13:s1 z.9;16:s.8 z-.9 l.9;21:s.22 r.23;29:"],
+    ["Interesting Footsteps", "The egg leans farther with each new scrap of conversation.", "3:b-.32 t.25;6:p.56;11:y-.34 s-.22 p.45;17:y-.56 s-.56 p.22;24:y-.9 s-.9 p-.34 l.5;31:y-.9 s-.9 p-.34 l.5;40:"],
+    ["Hatching Soon", "Dot starts to unfold for Specs and reconsiders.", "2:b-.32 t.25;5:b.67 p.67;11:b.67 p.67;16:p-.34 l.23 r.34;20:p-.8 l.8 r.7;23:p.78 b.67;30:"],
+    ["Perfectly Still", "Dot and Stripes compete for the longest unbroken freeze.", "4:t-.45 s.34;8:t-.8 s.8 p.5 l.4;24:t-.8 s.8 p.5 l.4;27:t-.45 s.34 p.34 v.9 r.8;34:t-.8 s.8 p.5 l.4;42:"]
+  ],
+  "b6": [
+    ["Left Lens", "Specs isolates one lace loop and studies it from above.", "3:b-.32 t-.25;6:p.45 y-.45;13:b.8 y-.9 z.9 r.5;21:b.8 y-.9 z.9 r.5;25:b.9 p.56 y-.34;34:"],
+    ["A Second Opinion", "The right lens gets an independent look from the other side.", "2:b-.25 t.25;5:s.34 t-.45;10:s.9 y.9 z-.8 l.6;12:s.9 y.9 z-.8 l.6;16:s.78 y.56 z-.56 b.56;23:s.78 y.56 z-.56 b.56;29:p.67;37:"],
+    ["Egg Watch", "Specs settles in for what might be a very long wait for Dot.", "3:b-.32 t-.25;7:b.34 p.45;13:b.9 p.8 l.34 r.5 z.7;24:b.9 p.8 l.34 r.5 z.7;28:p-.34 z.67;34:b.56 p.67;43:"],
+    ["Counting Mice", "He counts each passing mouse until one comes back.", "4:y-.78 p.34;8:y-.45 p.67;12:p.34;16:y.45 p.67;20:y.78 p.34;23:y-.9 z-.7 l.8;28:y-.9 z-.7 l.8;35:"],
+    ["The Knot", "He follows the crossing laces and ends up gloriously puzzled.", "3:b-.25 z-.23;6:z.67 y.45;12:z-.67 y-.45;17:p.78;22:p-.8 z.8 r.34 l.6;28:p-.8 z.8 r.34 l.6;38:"]
+  ],
+  "b7": [
+    ["Delicate Delivery", "Mango lowers the long bill with the care a fragile gift deserves.", "3:b-.25 t-.25;7:p-.34 t-.34;15:b.9 p.9 l.4 r.5;18:b.9 p.9 l.4 r.5;22:b.78 p.78 l.34 r.23;28:b.45 p.34;37:"],
+    ["Finishing Touch", "A tiny sideways nudge puts the final angle right.", "3:s.31 t.25;6:p.56 y-.56;10:b.8 p.9 y-.8 l.5;14:b.78 p.56 y.22;17:b.78 p.56 y-.11;23:b-.34 p.34;31:"],
+    ["Color Expert", "Mango turns to Posy before committing to a choice.", "3:b-.32 z-.23;6:p.45 z.34;11:y.9 t.9 r.7;21:y.9 t.9 r.7;25:y.67 p.56;30:p.22 y-.34;37:"],
+    ["Enough Shade", "He tests the span needed to shelter Snug from the wind.", "2:s.31 t.25;5:y-.56 p.45;13:l.68 f.5 y-.45;18:l.9 r.8 p.7;25:l.9 r.8 p.7;31:l.34 p.45;40:"],
+    ["For You", "He draws back so the recipient can have a good look.", "2:b-.32 t-.25;5:b.45 p.45;12:s-.9 b-.7 y.9 r.7;14:s-.9 b-.7 y.9 r.7;18:s-.67 b-.45 y.67 r.57 g.5;26:s-.67 b-.45 y.67 r.57 g.5;32:s-.45 p.34;41:"]
+  ],
+  "b8": [
+    ["First Lap", "Wobble banks hard away from the first sign of trouble.", "4:p-.67;7:b.67 s-.78 t-.78 l.46 r.91;13:s.9 t.9 l.9 r.46;15:s.9 t.9 l.9 r.46;19:t-.78 y-.67 s-.56 l.57 r.68;24:p.45 b.56;32:"],
+    ["Second Lap", "Curiosity sends Wobble back for a slower look.", "3:s.31 z-.23;6:y-.78 z.34;11:t-.67 s-.67 l.57 r.68;19:t.9 s.78 l.8 r.34 y-.45;25:y.9 b-.8 l.34 r.9;32:y.9 b-.8 l.34 r.9;42:"],
+    ["Overrun", "The feet stop before the rest of Wobble catches up.", "2:b-.32 t.25;5:b.56;10:b.9 p.34 l.9 r.8;13:b-.67 p-.45 l.68 r.68;17:s.45 b.34;21:h.46 s-.45 z-.45 l.34 r.46;25:p.45;31:"],
+    ["Find Hoot", "Wobble locks onto the only still thing in a spinning world.", "2:s-.31 z.23;5:s.9 z-.7 l.9;10:s-.9 z.8 y-.9 r.9;15:s.7 z-.6 y-.9 l.6;21:s-.4 y-.9 r.4;27:y-.67;36:"],
+    ["Pardon Me", "Spike gets a wide and very apologetic detour.", "3:s.31 t-.25;6:y-.56 b.56;11:s.78 y-.78 l.34 r.68;18:s.9 y-.8 p.7 l.5 r.9;20:s.9 y-.8 p.7 l.5 r.9;24:s.78 y-.45 p-.34;29:s.34 t.56;38:"]
+  ],
+  "b9": [
+    ["Above the Crowd", "Stretch rises into a long still lookout pose.", "2:b-.32 t.25;5:p.34 b.45;11:b-.9 p-.9 k.8 l.6;25:b-.9 p-.9 k.8 l.6;32:b-.45 p-.34;40:"],
+    ["Signal Found", "The antennae lead a quick turn toward a distant shape.", "3:b.32 t-.25;7:y-.45 p-.56;11:y-.9 p-.8 k-.9 r.7;14:y.45 p-.34 k.91;17:y.78 t.45 k-.34;24:y.78 t.45;31:"],
+    ["Warn Spike", "A distant sighting gets an urgent double nod toward the guard.", "3:b.32 t.25;6:b-.34 p-.78;10:y-.9 t-.56;14:y-.9 t-.56 p.56 l.46;17:y-.9 t-.8 p.7 l.9;20:y-.9 t-.56 p.67 l.46;27:y-.67;34:"],
+    ["Is Hoot Awake?", "Stretch checks for the smallest possible acknowledgement.", "3:s-.31 t-.25;6:p.34 y.67;13:b.8 y.9 z-.8 r.5;23:b.8 y.9 z-.8 r.5;26:b-.34 k.68;31:p.34 y.34;39:"],
+    ["False Positive", "A grand alert subsides as the shape turns out to be familiar.", "2:b.32 t-.25;5:b-.56 p-.67 k.57;10:l.9 r.9 p-.9;15:y-.45 l.8 r.8;21:y-.45 l.34 r.23 z.56;28:p.56;37:"]
+  ],
+  "b10": [
+    ["Next Perch", "Pin points from the toes to the tip of one wing.", "2:b-.25 t.25;5:p.34 y.34;10:t.8 y.9 s.8 l.8;14:t.9 y.9 s.56 r.8 g.4;22:t.9 y.9 s.56 r.8 g.4;32:"],
+    ["Both Still There", "Pin checks each shoe separately before moving on.", "3:s-.31 t-.25;6:s.67 y.67;11:s.9 t-.7 y-.9 p.7 r.7;17:s.9 t-.7 y-.9 p.7 r.7;21:s.78 t-.45 y-.22 p.67;27:s.78 t-.45 y-.22 p.67;35:"],
+    ["Door Number", "Bea gets a second look up at the address and a confirming nod.", "2:s.31 t-.25;5:y-.67;12:y-.34 p-.9 b-.34 r.8 s.7;20:y-.34 p-.9 b-.34 r.8 s.7;25:y-.56 p.56 l.34;30:y-.45 p-.22;37:"],
+    ["From Here to There", "Pin maps the route in three precise beats.", "2:s.31 t-.25;5:l.57 y-.67 p.34;10:l.57 y-.67 p.34;14:p-.45 r.34;19:y.9 r.9 p-.22 s.6;24:y.9 r.9 p-.22 s.6;31:"],
+    ["Wait at the Edge", "A small nearly launched hop turns into an invitation to catch up.", "2:b-.32 t.25;5:b.67 l.46 r.46;8:b-.56 p-.34;13:t-.9 y-.9 l.9 f.4;18:t-.78 y-.78 l.46 w-.6;23:t-.78 y-.78 l.57 w.4;30:"]
+  ],
+  "b11": [
+    ["One Ear Open", "A single little twitch gives away Hoot’s excellent hearing.", "7:p.78 b.34;17:p.78 b.34;20:p.7 b.34 k.9 z.7 l.5;23:p.78 b.34 k-.34;31:p.78 b.34;39:"],
+    ["Sleep Tracking", "The head follows the passing shoes while the body dozes.", "7:p.67 y-.67;14:p.45 y-.22;22:p.45 y.56;29:p.8 y.9 s.7;36:p.9 y.34 b.34;45:"],
+    ["Message Received", "Stretch gets the smallest acknowledgement Hoot can manage.", "5:p.76 z.38 b.35;14:p.76 z.38 b.35;17:p-.7 y-.63 b-.75 s-.68 l.76;21:p-.7 y-.63 b-.75 s-.68 l.76;24:p.89 y-.31 b.93;29:p.67 z.34;37:"],
+    ["Tough Crowd", "He lets Brock wait through a long pause before quietly shaking with laughter.", "6:p.56;20:p.56;23:p.5 z.7 l.6;26:p.8 z-.7 r.6;29:p.5 z.7 l.6;34:p.56;42:"],
+    ["Last Blink", "Hoot fights one final nod and surrenders to the nap.", "8:p.56;11:p-.45 b-.34;17:p.34;23:p.78;29:p.9 b.8 z-.7 l.4;40:p.9 b.8 z-.7 l.4;50:"]
+  ],
+  "b12": [
+    ["Precisely There", "Flora withdraws by the smallest amount needed to restore her space.", "3:b-.32 t-.25;6:p.45;12:b-.9 s-.9 r.7;21:b-.9 s-.9 r.7;26:b-.45 s-.34 z.34;34:"],
+    ["Alongside", "She matches a retreat and stops just within company.", "3:b-.25 t.25;6:y-.45;14:t-.9 y-.9 b.8 l.7;20:t-.9 y-.9 b.8 l.7;25:t-.34 y-.67 b-.22;35:"],
+    ["Without a Wobble", "Plume gets a demonstration of balance with only one wing open.", "3:s-.31 z.23;8:s.45 z-.45;14:s.9 z-.9 l.8;28:s.9 z-.9 l.8;34:s.34 z-.34 l.34;43:"],
+    ["Long Distance Hello", "A delicate wing tip answers Confetti across a comfortable gap.", "3:s-.31 t-.25;7:b-.34 y.78;12:b-.34 y.9 r.9 v.8;16:b-.34 y.78 r.57 v-.4;21:b-.34 y.78 r.57 v.4;30:"],
+    ["A Little Closer", "Flora surprises herself by choosing a slightly smaller gap.", "3:s.31 t-.25;7:b-.45 s-.56;14:b-.45 s-.56;19:s.22 p.34;27:s.9 t.8 y.9 r.7;35:s.9 t.8 y.9 r.7;45:"]
+  ],
+  "b13": [
+    ["Loose Tuft", "Brock shakes his hair loose and assumes a pose of great dignity.", "2:b-.32 t.25;5:p.45;8:y-.9 z.9 k.9 l.6;11:y.67 z-.56 k-.8;14:y-.45 z.34 k.57;18:b-.56 p-.34 k-.23;30:b-.56 p-.34;38:"],
+    ["Third Gag", "The jokes get bigger and the final bow goes all the way down.", "5:l.34 y-.45;9:p.34;13:r.57 y.56;17:p.45;21:r.9 l.9 p-.9;26:b1 p.9 k-.46;32:b1 p.9 k-.46;40:"],
+    ["Waiting for Hoot", "He leans toward his toughest audience in search of a reaction.", "3:s-.31 t-.25;6:r.46 g.4 y.56;13:b.67 y.67 z-.56;24:b.67 y.67 z-.56;28:p-.9 l.9 r.9;31:p-.9 l.9 r.9;35:b-.45 k.46;43:"],
+    ["Family Resemblance", "Brock lines up beside Broccoli and compares their matching tops.", "3:s.31 t.25;6:s-.45 y-.67;12:s-.9 p-.8 y-.9 l.7;19:s-.9 p-.8 y-.9 l.7;24:p-.67 y.56;29:z.56 k.68;37:"],
+    ["The Last Laugh", "His tuft takes an extra beat to come out of the bow.", "3:b-.32 t-.25;7:b.9 p.67 k-.68;13:b.9 p.67 k-.68;18:b-.9 p-.34 k-.9 r.8;22:b-.34 p-.22 k1;26:k-.46;31:p-.56 y-.34;39:"]
+  ],
+  "b14": [
+    ["Three Cheers", "Confetti’s greeting gets higher with each hop.", "3:b.45;6:h.34 l.34 r.34;9:b.45;13:h.68 l.68 r.57;17:b.56;22:h.9 l.9 r.9 p-.7;27:p.56 b.45;34:"],
+    ["Round Both Shoes", "She sweeps her attention around both sneakers and lands on the starting beat.", "5:y-.67 p.45;10:y-.9 t-.78 s-.67 l.46;15:p-.34 b-.45 l.68 r.68;20:y.9 t.8 s.9 r.8;25:p.67 b.56;30:h.46 l.57 r.57;34:p.34;41:"],
+    ["Hello Pom", "Confetti shrinks a whole celebration into one small wing tip.", "2:b.32 t.25;5:p-.45 l.68 r.68;9:p.56 l.11 r.11;14:y-.9 z.34 l.8 w.9;18:y-.56 z.34 l.23 w-.4;22:y-.56 z.34 l.23 w.5;30:"],
+    ["Plenty of Room", "She opens a generous space for Flora and waves from the far edge.", "3:s-.31 t.25;6:s.67 y-.56;12:s.9 y-.78 r.68;18:s.9 y-.9 l.9 w.6 r.46;23:s.9 y-.78 l.57 w-.4 r.46;29:s.78 y-.56;38:"],
+    ["You’re Back Already", "The end of an ordinary greeting becomes the start of another.", "2:b.36 t-.25;5:l.57 r.68 p-.34;12:p.67 b.56;18:p.34 b.34;21:y.67 p-.56;25:h.9 l.9 r.9 z.56 y.8;29:b.45 p.45;37:"]
+  ],
+  "b15": [
+    ["Second Count", "Posy waits for Mr. Bow’s dip before answering with her own.", "6:y-.56;12:y-.56;18:b.9 p.8 l.8 r.5;24:b.9 p.8 l.8 r.5;30:y-.56 l.8 w.5 r.34;36:y-.56 l.8 w.5 r.34;44:"],
+    ["Choose a Flower", "She offers one flowered wing and changes her mind at the last moment.", "6:l.57 y-.45;12:l.68 y-.56 w.6;17:p.45 l.34;21:r.9 y.9 v.9;29:r.9 y.9 v.9;37:"],
+    ["Just So", "She helps Mango find the perfect angle with one precise tilt.", "6:p.56 z.45;11:p.56 z-.56;17:p.8 z-.34 r.8 g.6;22:p.67 z-.34 r.46 g.4 v.4;28:p.22 z-.34;36:"],
+    ["The Private Joke", "One wing gives a sly extra flourish while the other stays formal.", "7:b.45 l.57 r.57;13:b.45 l.57 r.57;17:b.5 l.6 r.9 v-.7 y.8;21:b.45 l.57 r.57 v.6 y.56;27:b.45 l.57 r.57;35:"],
+    ["Side by Side", "She leans into the space saved for her on the narrow curb.", "6:y-.56 p-.34;13:s-.56 y-.56 r.46;21:s-.9 z.8 r.7;28:s-.9 z.8 r.7;34:s-.45 p.45;41:"]
+  ],
+  "b16": [
+    ["First Count", "Mr. Bow dips on the first count and waits for Posy to answer.", "6:y.45 l.46;12:b.9 p.9 l.6 r.7;18:b.9 p.9 l.6 r.7;24:b.9 p.9 l.6 r.7;30:y.56 b-.34;36:y.56 b-.34;44:"],
+    ["A Place for Two", "He draws one wing in and extends the other to make room.", "5:y.56 p.34;11:s-.9 y.8 r.34 l.9;18:s-.78 y.56 l.8;26:s-.78 y.56 l.8;33:s-.34 p.45;40:"],
+    ["Two Gentlemen", "Cap Bird gets a restrained nod followed by a surprisingly deep bow.", "6:y-.56 p.45;11:y-.56 p-.22;17:t-.34 y-.34 p.9 b.9 r.8;25:t-.34 y-.34 p.9 b.9 r.8;34:"],
+    ["Still Waiting", "He checks the curb twice and resumes his patient vigil.", "8:y.9 s.6 l.5;16:y.9 s.6 l.5;21:p.8 s.8 l.7;26:p-.6 y.9 r.6;33:p-.6 y.9 r.6;42:b-.34;51:"],
+    ["An Extra Inch", "He catches his balance at the edge without dropping the welcome.", "6:s-.56 l.34;10:s-.9 z.9 r.9;14:s-.67 z.34 r.68;21:s-.67 y.56 r.57 g.4;29:s-.67 y.56 r.57 g.4;38:"]
+  ],
+  "b17": [
+    ["Good Side", "Plume turns into profile and holds a wing out for the audience.", "3:s.31 t.25;6:y-.56 p-.22;13:t-.9 y-.9 l.9 w.3;23:t-.9 y-.9 l.9 w.3;28:t-.9 y-.78 p-.34 l.68 k.46;37:"],
+    ["Better Side", "One sweeping turn makes an equally strong case for the other profile.", "3:s.31 t-.25;7:t-.78 y-.67 l.57;13:b-.45 p-.56 l.57 r.57;21:t.9 y.9 r.9 v.6;29:t.9 y.9 r.9 v.6;39:"],
+    ["The Flora Test", "Plume attempts Flora’s balance and recruits both wings to help.", "3:s-.31 z.23;6:s.56 z-.34;12:s.78 z-.67 l.46;16:s-.9 z.9 r.9 l.8;18:s-.9 z.9 r.9 l.8;22:s.22 l.57 r.46;30:b-.34 p-.34;38:"],
+    ["Secret Shake", "Plume tries Brock’s carefree hair toss when nobody seems to be looking.", "4:y-.78;10:y.9;14:z-.9 k-.9 l.6;17:z.78 k.91;20:z-.34 k-.46;26:b-.56 p-.34;36:"],
+    ["One More Look", "A departing admirer gets one last view over the shoulder.", "3:s-.31 t-.25;8:t.67 y.67;15:t.9 y-.67 p-.34;21:t.9 y-.67 p-.34;25:t.9 y-.9 p-.34 r.8 k.57;28:t.9 y-.9 p-.34 r.8 k.57;34:t.45 y-.34;42:"]
+  ],
+  "b18": [
+    ["From the Toes", "A small shiver works upward until the chin disappears into the scarf.", "4:s-.22;7:s.34;10:s-.34 t.34;13:s.6 t-.7 l.23 r.6;16:z-.56 k.57;20:p.78 b.45 k-.46;30:p.78 b.45;40:"],
+    ["Warm Side", "Snug tests the wind and lets the sheltered wing relax first.", "5:z-.45 l.46 r.46;11:s.9 z-.34 l.9 r.7;17:s.78 z-.34 l.46;25:s.78 p.45 l.23;34:s.56 p.45;43:"],
+    ["Half for Pom", "A little shuffle opens the warmest corner for a friend.", "5:p.56 y-.67;9:s.34 t-.34;14:s.9 y-.8 l.8;22:s.9 y-.8 l.8;27:s.78 p.45;36:"],
+    ["Wind Check", "Snug peers around Mango’s shelter and quickly ducks back.", "7:p.56 s-.45;14:y.9 z.8 p-.22 r.7;18:y.9 z.8 p-.22 r.7;21:s-.78 p.78 l.34 k-.57;27:s-.56 p.67;37:"],
+    ["The Perfect Stone", "Snug compares two patches of pavement and sinks into the warmer one.", "7:s-.45 y-.56 p.56;13:s-.45 y-.56 p.56;20:s.9 y.9 p.7 r.6;26:s.9 y.9 p.7 r.6;33:s.67 p.9 b.45;43:"]
+  ],
+  "b19": [
+    ["Clean Break", "Ace dips into a sharp takeoff that looks exactly like goodbye.", "2:b-.32 t-.25;5:b.67 p.34;10:h.68 t-.67 y-.78 l.8 r.57;16:h.9 t-.9 y-.9 s-.9 l.8 r.9;22:h.57 t-.78 y-.67 l.68 r.68;29:b.45;36:"],
+    ["Surprise Return", "A bank away turns into a sudden sweep back to your shoulder.", "6:h.46 t.67 y.78 l.68 r.57;12:h.91 t.9 s.78 l.91 r.46;20:h.91 t.9 s.78 l.91 r.46;24:h.8 y-.9 t-.9 s.9 l.34 r.9;30:h.46 y-.56 l.68 r.68;36:b.34;43:"],
+    ["Wingman", "Ace matches the walker’s pace with two measured wingbeats.", "5:h.34 l.8 r.8;10:h.57 l.34 r.34 y-.45;15:h.7 l.9 r.9 y-.45;20:h.57 l.34 r.34 y-.45;26:h.46 l.68 r.68 y-.45;33:b.34 p.34;41:"],
+    ["Short Runway", "A little skid ends in a crisp salute.", "6:h.57 l.8 r.8;12:b-.78 p-.34 l.57 r.57;17:b.34 p.45;22:r.9 v.9 y-.7;28:r.9 v.9 y-.7;35:"],
+    ["Beat the Lookout", "Ace tests whether a feint can fool Stretch on the next pass.", "3:s.31 t.25;6:y-.9 t-.9 l.9;11:y.78 t.67 r.68;15:y-.9 t-.67 l.68;19:y-.9 t-.67 l.68;24:b-.45 p-.56 r.46;31:p.56;38:"]
+  ]
+}

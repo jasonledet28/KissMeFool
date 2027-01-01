@@ -228,7 +228,9 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
   else node.quaternion.copy(direction)
   return direction
  }
- return function poseTownArms(g,t,u,hop){
+ poseTownArms.joints=arms
+ return poseTownArms
+ function poseTownArms(g,t,u,hop){
   const beat=TAU*t*(u.castMotion?.speed??100)/100
   const weight=g.weight,run=g.runBlend,jump=clamp(hop/46)
   const voice=g.voice??(u.act==='Talk'?1:0)
@@ -604,6 +606,7 @@ function makeDeeArms(body,head,parts,bundle,fit){
    if(raise>0)shoulder.quaternion.premultiply(q.setFromEuler(e.set(0,(.88-.22*wave-.82*open)*raise,0)))
   }
  }
+ pose.joints=arms
  return pose
 }
 

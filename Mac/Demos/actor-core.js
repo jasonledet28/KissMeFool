@@ -13,7 +13,7 @@ target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
 const panel=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const paint=new T.ShaderMaterial({
  extensions:{fragDepth:true},
- uniforms:{inkFit:{value:1},hemDepth:{value:0},hemBox:{value:new T.Vector4()},shoeNib:{value:new T.Vector4(0,0,0,0)},shoeWeight:{value:1},castHeight:{value:0},castWidths:{value:new T.Vector3(.75,2,3.5)},art:{value:target.texture},depth:{value:target.depthTexture},stepXY:{value:new T.Vector2()},range:{value:new T.Vector2()}},
+ uniforms:{inkFit:{value:1},hemBox:{value:new T.Vector4()},shoeNib:{value:new T.Vector4(0,0,0,0)},shoeWeight:{value:1},castHeight:{value:0},castWidths:{value:new T.Vector3(.75,2,3.5)},art:{value:target.texture},depth:{value:target.depthTexture},stepXY:{value:new T.Vector2()},range:{value:new T.Vector2()}},
  vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`
  uniform sampler2D art,depth; uniform vec2 stepXY,range;
@@ -30,7 +30,7 @@ const paint=new T.ShaderMaterial({
  // carry their own rims. Only the forward surface owns a depth seam.
  uniform vec4 shoeNib; // texel x,y, world units per shoe unit, focal length in pixels
  uniform float shoeWeight,castHeight,inkFit;
- uniform vec3 castWidths; uniform vec4 hemBox; uniform float hemDepth;
+ uniform vec3 castWidths; uniform vec4 hemBox;
  float shoeEdge(vec2 p,float id,float part,float z){
     float other=texture2D(art,p).a;
     float same=1.-step(.0031,abs(other-id));
@@ -247,11 +247,9 @@ const paint=new T.ShaderMaterial({
      return;
     }
     if(castHeight>0.){
-     // At a raked angle the back folds can project across a nearer
-     // shin. Keep just the two leg inks behind the separate hem pass.
-     float code=floor(a.a*255.+.5)-24.;
-     bool leg=(code==158. || code==162.) && all(greaterThanEqual(st,hemBox.xy)) && all(lessThanEqual(st,hemBox.zw));
-     gl_FragDepthEXT=leg?max(z0,hemDepth):z0;
+     // The hem box bounds ink sampling only. Keep the actual leg depth
+     // so a fence behind the boot cannot erase the shin above it.
+     gl_FragDepthEXT=z0;
      gl_FragColor=vec4(mix(a.rgb,vec3(.17,.131,.108),castInk(a.a,z)),33./255.);
      return;
     }
@@ -481,6 +479,7 @@ function projectBox(out,object,x,y0,y1,z){
  }
 }
 function drawActorLayer(){
+ if(openingGame&&ghost.root.visible)faceGhostCrown()
  const W=rt.width|0,H=rt.height|0,r=max(1,Math.round(H/680))
  if(target.width!==W||target.height!==H)target.setSize(W,H)
  paint.uniforms.stepXY.value.set(r/W,r/H)
@@ -497,7 +496,6 @@ function drawActorLayer(){
  const clipped=renderer.getScissorTest()
  renderer.getScissor(oldScissor)
  const hem=paint.uniforms.hemBox.value
- paint.uniforms.hemDepth.value=0
  function pass(x,y,w,h){
   renderer.setRenderTarget(target)
   renderer.setClearColor(0,0)
@@ -517,11 +515,6 @@ function drawActorLayer(){
   cam.updateMatrixWorld()
   mt.root.updateWorldMatrix(true,true)
   projectBox(hem.set(1,1,0,0),ridgeForm,90,72,147,90)
-  // Use the projected far edge, valid for both editor and game cameras.
-  let back=0
-  for(const x of [-90,90])for(const z of [-90,90])for(const y of [72,147])
-   back=max(back,corner.set(x,y,z).applyMatrix4(ridgeForm.matrixWorld).project(cam).z*.5+.5)
-  paint.uniforms.hemDepth.value=back
   cam.layers.disable(ridgeLayer)
   pass()
   // Composite against the existing scene depth, so the far cloud

@@ -1,23 +1,23 @@
 {
-  "build": "2.18.880",
-  "date": "2027-01-01T02:34:27-05:00",
-  "finding": "F1291. Packaged 880 offscreen WebKit sampled 99 saved rigs across actions and both profiles, 68,976 poses with zero 12fps hold failures. Only Jo, Pip, Nico and Flower Cloud Girl changed from prebuild profiles. All ten protected signatures matched 877.",
-  "next": "Check free-roam, non-front diagonal overrides and 2D fallback in context. r42, b8 and b14 keep original late Hop entry, airborne at some timestamps.",
+  "build": "2.18.890",
+  "date": "2027-01-01T08:57:52-05:00",
+  "finding": "F1306. Staged 891 fixed rear-view direction flips. Ghost’s spread, bent toes, crown bounce and three marks read in all eight directions. Two 42-frame loops, 72 seeks and 40 interrupted switches matched exactly. F1304 Cap Trouble retained visor contact in four directions.",
+  "next": "Verify packaged Studio playback on a new launch. No live Playtest or device tests. Check rear-angle recovery if rotation handling changes.",
   "read": {
-    "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
+    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "36aabd76ed74e14e7acce929f67ad273c2b3512e7c187661000f17652e5ef68b",
-    "QA_CHECKLIST.md": "cf23719ca574b3b9785cdfb0229e68e53f8b3a743f29dd06985f507932ecf5b9",
-    "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
+    "FEEDBACK_LOG.md": "a66db1b72545437c31f4bfb402c280bbdf25181d91af0ce333b0514cde29435a",
+    "QA_CHECKLIST.md": "32fab481341993c5a9337731732e48826ff85ab72cc4af98dcb6ed41a5e02d3e",
+    "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
-    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669",
+    "Laces/docs/AGENT_GUIDE.md": "4777fecf4cb8122cace945bc0f304f515c0b50d3d9a7ce70fc58b7c4ac3acee2",
     "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },
   "watch": {
     "Laces/Animation-Lab.html": "5f8c81d5369698cb95e13f51b85c6feda56e9800a882f8cf13db51eb1d4b3580",
     "Laces/Character Parts.html": "e670cbdf8c437f77a27fb17e1079db4ebf2f6efcd12afdd64be99bdccb00ff84",
     "Laces/Mac/live-motion.js": "eab64c8df52b6c609e60bbb24c4e2dffd384c8c4a8039999ba70686ae53a40b9",
-    "Laces/Mac/rig-review.js": "eda4ad963195834c5b67acbcf7186d7f59addb307c03d3aab76222e6a6c39a66",
+    "Laces/Mac/rig-review.js": "54b13f4c5e479edc818149a1afaddb834839b47aa7cb3648d642407a9a967379",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1"
   }
 }

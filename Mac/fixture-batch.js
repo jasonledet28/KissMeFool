@@ -54,7 +54,7 @@ function batchFixture3(T,group,batches,id,opt){
   }
   return false
  }
- if(singleFixtureIds.has(id)||furnitureIds.has(id)){
+ if(singleFixtureIds.has(id)||furnitureIds.has(id)||(id==='roof'&&!opt.studyOutlines)){
   if(!opt.studyOutlines&&batches.size){
    const ranges=[]
    for(const b of batches.values()){

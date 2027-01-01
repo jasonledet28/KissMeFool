@@ -17,8 +17,8 @@ const api=Function('localStorage','gameToolsKey',shared+'\n'+lighting+
  '\nreturn {reviewLighting,reviewFixture,streetKit,streetModel3,streetLook,blockFixture,hasBlockFixture}')(
  {getItem:()=>JSON.stringify(settings)},'test')
 const ids=api.streetKit.list.map(row=>row.id).filter(api.hasBlockFixture)
-assert.equal(ids.length,52)
-assert(ids.includes('guard'))
+assert.equal(ids.length,54)
+for(const id of ['guard','shrub','roof'])assert(ids.includes(id),id)
 for(const id of ['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale','chessTable','dominoTable','fountain','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])assert(ids.includes(id),id)
 const light=api.reviewLighting(T)
 const bindings=new Set()
@@ -110,12 +110,16 @@ console.log('Skatepark and fleet materials, anchors and geometry passed across f
  const source=between(runtime,'function modelDetailControl()','const detailControl=modelDetailControl()')
  const {make,detail}=Function('scene',source+'\nconst detailControl=modelDetailControl()\n'+shared+
    '\nreturn {make:streetModel3,detail:detailControl}')(scene)
- for(const id of ['pear','blossom'])for(const distant of [false,true]){
-  const model=make(T,id,{tone:3,distant,worldShadows:light.shadows})
+ const samples=[['shrub'],...['pear','blossom'].flatMap(id=>[[id],[id,true]]),
+  ...['spruce','plane','pear','ginkgo'].map(id=>[id,true,true])]
+ for(const [id,distant=false,grove=false] of samples){
+  const model=make(T,id,{tone:3,distant,grove,worldShadows:light.shadows})
   scene.add(model)
   const crowns=model.children.filter(m=>m.geometry?.attributes.unshaded)
   assert.equal(crowns.length,1,id+' crown batch')
   const g=crowns[0].geometry,{color,position}=g.attributes
+  // The bottom spruce skirt dips by up to 7% of its 142-unit height.
+  const floor=id==='shrub'?0:id==='spruce'?55:grove?90:100
   for(const pct of [100,40,65,25,100]){
    detail.set(pct)
    const index=i=>g.index?g.index.getX(i):i
@@ -126,11 +130,11 @@ console.log('Skatepark and fleet materials, anchors and geometry passed across f
     bands.add(shade)
     assert.equal(rgb(index(i+1)),shade,id+' mixed band')
     assert.equal(rgb(index(i+2)),shade,id+' mixed band')
-    assert(position.getY(index(i))>100,id+' detached crown point')
+    for(let j=i;j<i+3;j++)assert(position.getY(index(j))>=floor,id+' detached crown point')
    }
    assert.equal(bands.size,3,id+' lost a band at '+pct)
   }
   scene.remove(model)
  }
- console.log('Pear and blossom · solid crown bands at both distances and four detail settings')
+ console.log('Street crowns, shrubs and woodland · solid paint bands through detail changes')
 }

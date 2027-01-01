@@ -85,6 +85,7 @@ const syncCast=(()=>{
    speck.scale.set(k,k,k*1.35);speck.rotation.x=age*spin
   }
  }
+ bird.beatRig={cowl,neck,crest,tail,wings,legs,feet}
  function guide(b,t,I){
   const a=(openingGame?b.openingPose:b.studyPose)||{},g=b.grip,flight=a.flight||0
   const placed=openingGame&&!!a.gait,still=placed&&a.act==='Rest'

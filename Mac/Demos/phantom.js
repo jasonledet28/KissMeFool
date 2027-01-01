@@ -184,6 +184,7 @@ const ghost=resident(function(){
  // The saved three-point outline has a high central ornament and
  // lower tips at either edge. Carry the same silhouette around the back.
  const gold=0xffc83d,cap=group(crown,0,3.5,0)
+ cap.name='Crown face'
  cap.rotation.y=-.23;cap.rotation.x=.21
  const band=new T.CylinderGeometry(26,22,17,36)
  band.scale(1,1,.91)
@@ -203,6 +204,25 @@ const ghost=resident(function(){
  return p
 },285,1.48,0,0,150)
 ghost.shade.visible=ghost.root.visible=false
+// The animated socket still follows the sheet. Aim only its gold child
+// every render, even when the 12 fps pose is held during a camera turn.
+const faceGhostCrown=(()=>{
+ const socket=ghost.body.getObjectByName('Tilted crown')
+ const cap=socket.getObjectByName('Crown face')
+ const eye=V(),parent=new T.Quaternion()
+ return ()=>{
+  socket.getWorldQuaternion(parent)
+  if(cam.isOrthographicCamera){
+   cam.getWorldQuaternion(cap.quaternion)
+   cap.quaternion.premultiply(parent.invert())
+  }else{
+   cam.getWorldPosition(eye)
+   cap.lookAt(eye)
+  }
+  cap.rotateZ(socket.rotation.z)
+  cap.rotateX(.21)
+ }
+})()
 const ghostPose=(()=>{
  const sheet=ghost.body.getObjectByName('Patched sheet'),crown=sheet.getObjectByName('Tilted crown')
  const beat=new T.Vector4()
@@ -291,6 +311,7 @@ const ghostPose=(()=>{
  // Only continuous play has a previous velocity. Keep the pose picker and
  // frame seeks deterministic, including when orbiting a frozen frame.
  let flight
+ ghost.beatRig={sheet,crown,feet}
  return function ghostPose(source,t){
   const u=source.userData,raw=u.phase??t*.55
   const talk=u.act==='Talk',run=u.act==='Run',moving=run||u.act==='Walk'

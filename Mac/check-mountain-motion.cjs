@@ -3,12 +3,17 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm'),T=require('./Game/three.min.js')
 const src=fs.readFileSync(process.argv[2]||'Scribble Animator.app/Contents/Resources/runtime.js','utf8')
-const ctx=vm.createContext({THREE:T,scene:new T.Scene(),cam:new T.PerspectiveCamera(),
+// Sample each authored phase in review mode. The street's 12 Hz hold can
+// otherwise skip the entire flight interval and repeat a previous blink.
+const ctx=vm.createContext({review:true,THREE:T,scene:new T.Scene(),cam:new T.PerspectiveCamera(),
  INTERIOR:{on:false},INTRO:{},sidewalkPeople:[],people:[]})
 ctx.window=ctx
 ctx.cam.position.set(0,1.1,5)
 const start=src.lastIndexOf('window.makeOpeningCast=')
 assert(start>=0,'Opening cast unavailable')
+// F1300. A projected hem depth hid the near shin behind the sidewalk.
+const castPass=src.slice(start).match(/if\(castHeight>0\.\)\s*\{([^{}]*castInk\(a\.a,z\)[^{}]*)\}/)
+assert(castPass && /gl_FragDepthEXT\s*=\s*z0;/.test(castPass[1]),'Cast must preserve visible fragment depth')
 const {mt,syncCast,placed3}=vm.runInContext(src.slice(start).replace('return rendererPass','return {mt,syncCast,placed3}')+'\nwindow.makeOpeningCast()',ctx)
 const sprite=new T.Sprite(),parent=new T.Group()
 ctx.scene.add(parent)

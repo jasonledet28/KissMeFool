@@ -43,3 +43,30 @@ for(const item of items){
  assert(Math.abs(bounds[0].min.y-bounds[1].min.y)<.01,'Trunk lifted off the ground')
 }
 console.log('Street and park trees keep their dimensions and ground contact through the distance blend.')
+
+// A tank belongs to the roof on both sides of the facade blend. Compare
+// its baked socket with the original inverted wall, including plain roofs.
+{
+ const corner=source('corner')
+ const mount=corner.slice(corner.indexOf(' if(kit.tank){'),corner.indexOf(" if(kit.awning!=='off'){"))
+ const tanks=vm.runInNewContext(`(()=>{
+  const W=4.3125,D=10.7,k=W/242,h=467,o={tone},parts=instance
+  return [true,false].map(enabled=>{
+   const kit={tank:enabled,roofY:31},roof=h-kit.roofY,far=true
+   const wall=new T.Group(),b=new T.Group()
+   wall.position.set(-128*k,h*k,D/2)
+   wall.scale.set(k,-k,k)
+   ${mount}
+   ${section('  if(far&&kit.tank){','  if(far&&blockStyle&&shopFronts.has(id))')}
+   return [wall,b]
+  })
+ })()`,world)
+ for(const group of tanks[1])assert.equal(group.children.length,0)
+ const [a,b]=tanks[0].map(group=>new THREE.Box3().setFromObject(group))
+ assert(!a.isEmpty()&&!b.isEmpty())
+ assert(a.min.distanceTo(b.min)<.001&&a.max.distanceTo(b.max)<.001,'Roof tank socket shifted')
+ let tris=0
+ tanks[0][1].traverse(m=>{if(m.isMesh)tris+=(m.geometry.index||m.geometry.attributes.position).count/3})
+ assert(tris>0&&tris<=240,'Distant tank budget')
+ console.log('Water tower · both roof sockets aligned, plain roofs clear,',tris,'distant triangles')
+}

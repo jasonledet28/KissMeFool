@@ -934,6 +934,17 @@ function streetModel3(T,id,opt={}){
   }
   geo.dispose()
  }
+ // Use a single opaque draw for leaf paint and its unshaded base.
+ function addLeafBand(geo,color,band,highlight=.25,shade=.67){
+  add(geo,color)
+  const batch=batches.get(color+'false')
+  if(!batch.leafPaint){
+   const base=new T.Color(color)
+   batch.leafPaint=[base.clone().lerp(new T.Color(ivory),highlight),base,base.clone().multiplyScalar(shade)]
+   batch.leafBands=[]
+  }
+  batch.leafBands.push([batch.p.length,band])
+ }
  function shape(make,c,b=1){
   add(make(0),c)
   if(b&&shell)add(make(b*shell),ink,true)
@@ -2588,19 +2599,61 @@ function streetModel3(T,id,opt={}){
     for(const j of [-1,0,1])bar([-32+2*j,22,17],[-32+3*j,26,17],1.7,yellow,.3,.35)
     break
    }
-   case 'roof':
+   case 'roof':{
+    // Keep the roof socket and silhouette. Lay tapered stave seams directly
+    // on the drum facets so they stay attached at every detail setting.
+    const {umber,pine,denim,brown,sand,ink}=streetKit.colors(opt.tone)
+    const steel='#'+new T.Color(pine).lerp(new T.Color(ink),.58).getHexString()
+    const grain='#'+new T.Color(brown).lerp(new T.Color(sand),.48).getHexString()
     for(const s of sides)for(const q of sides){
-     tube([s*33,1,q*27],[s*33,56,q*27],2.2)
-     tube([s*33,4,q*27],[-s*33,52,q*27],1.1)
+     if(opt.distant){
+      board(s*31,26,q*26,5,52,5,steel,0,0)
+      continue
+     }
+     board(s*31,2,q*26,7,4,7,steel,0,.5)
+     brace([s*31,2,q*26],[s*31,53,q*26],2.45,steel,6)
+     brace([s*31,5,q*26],[-s*31,52,q*26],1.24,pine,5)
     }
-    drum(0,0,51,79,44,brown,46)
-    for(let i=0;i<20;i++){
-     const a=i*pi/10
-     tube([44*Math.sin(a),52,44*Math.cos(a)],[46*Math.sin(a),128,46*Math.cos(a)],.62,iron,0)
+    const n=opt.distant?12:16,radius=y=>44+(y-51)*2/79
+    function course(y,h,r,top,c,open=false){
+     shape(a=>new T.CylinderGeometry(top+a,r+a,h+2*a,n,1,open).translate(0,y+h/2,0).toNonIndexed(),c,.6)
     }
-    for(const y of [65,107,129])hoop(0,y,0,44+y*.02,1.6,ink,true)
-    drum(0,0,130,34,56,denim,1)
+    if(opt.distant){
+     // Keep the skyline and two dark bands as the facade blends out.
+     // Open collars sit over a solid drum without buried caps.
+     course(51,79,44,46,brown)
+     for(const y of [65,107])course(y-1.6,3.2,radius(y)+1.25,radius(y)+1.25,steel,true)
+     course(128,3.9,56,56,steel)
+     course(131.9,32.1,56,0,denim,true)
+     break
+    }
+    course(51,79,44,46,brown)
+    for(let i=0;i<n;i++){
+     const a=i*2*pi/n,b=(i+1)*2*pi/n
+     function seam(y,end,u,v,w,c){
+      function at(h,t){
+       const r=radius(h)+.16
+       return [r*((1-t)*Math.sin(a)+t*Math.sin(b)),h,r*((1-t)*Math.cos(a)+t*Math.cos(b))]
+      }
+      const p=at(y,u),q=at(y,u+w),s=at(end,v),t=at(end,v+w*.48)
+      const g=new T.BufferGeometry()
+      g.setAttribute('position',new T.Float32BufferAttribute([...p,...q,...s,...s,...q,...t],3))
+      add(g,c)
+     }
+     seam(51.1,85+3*(i%4),.04,.067,.078,umber)
+     seam(88+3*(i%4),128,.067,.04,.056,umber)
+     if(i%3!==1)seam(69+i%5,77+i%7,.32,.29,.075,grain)
+     if(i%4===1)seam(111,122,.64,.68,.11,grain)
+    }
+    for(const y of [65,107,128]){
+     const r=radius(y)
+     course(y-1.6,3.2,r+1.25,r+1.25,steel)
+    }
+    course(129.6,2.3,56,56,steel)
+    course(131.9,32.1,56,1,denim,true)
+    course(162,2,4.3,2,steel)
     break
+   }
    case 'ball':{
     oval(0,16,0,15,15,15,clay,1.4)
     // Eight panels: two great circles and two bowed channels. Each channel
@@ -2669,27 +2722,23 @@ function streetModel3(T,id,opt={}){
     break
    }
    case 'shrub':{
-    // One low, lobed mass, with a few ink curls that follow the surface.
-    const hedge=(a,t,b=0)=>{
-     const u=Math.sin(a)*Math.cos(t),v=Math.sin(t),w=Math.cos(a)*Math.cos(t)
-     const soft=x=>Math.sign(x)*Math.pow(Math.abs(x),.63)
-     const bump=1+.053*Math.sin(9*u+2*v)*Math.cos(6*w)+.044*Math.sin(8*w-4*v)+.024*Math.cos(11*v+4*w)
-     return [soft(u)*(62+b)*bump,Math.max(-b,28+soft(v)*(28+b)*bump+3*Math.sin(u*5)+1.8*Math.cos(w*6)),soft(w)*(30+b)*bump]
-    }
-    shape(b=>{
-     const geo=new T.SphereGeometry(1,96,48),p=geo.attributes.position
+    // Low, rounded hedge. Let the painted edges dip between the lobes.
+    // All three strips meet on the same vertices, even at reduced detail.
+    const cols=32,soft=x=>Math.sign(x)*Math.pow(Math.abs(x),.67)
+    const paint=bright?leaf:'#'+new T.Color(green).lerp(new T.Color(lime),.32).getHexString()
+    function hedge(pad,rows,start,end){
+     const g=new T.SphereGeometry(1,cols,rows,0,2*pi,start,end-start),p=g.attributes.position
      for(let i=0;i<p.count;i++){
-      const a=Math.atan2(p.getX(i),p.getZ(i)),t=Math.asin(p.getY(i))
-      p.setXYZ(i,...hedge(a,t,b))
+      const u=p.getX(i),v=p.getY(i),w=p.getZ(i)
+      const bump=1+.058*Math.sin(9*u+2*v)*Math.cos(6*w)+.04*Math.cos(8*w-4*v)
+      const lift=4*Math.sin(8*u+2*w)+2.6*Math.cos(6*w-4*u)+1.7*Math.sin(12*u)
+      p.setXYZ(i,soft(u)*(62+pad)*bump,Math.max(-pad,28+soft(v)*(28+pad)+lift*(1-v*v)),soft(w)*(30+pad)*bump)
      }
-     return geo
-    },leaf,1.5)
-    for(let j=0;j<15;j++){
-     const a=j*2.4,t=.21+.48*Math.sin(j*4.1)
-     const pts=[]
-     for(let i=0;i<=14;i++)pts.push(hedge(a+(i-7)*.013,t+.095*Math.sin(i*pi/7),.54))
-     stroke(pts,1.12,j%3?dark:ink)
+     return g
     }
+    const cuts=[0,1.03,1.89,pi]
+    for(let i=0;i<3;i++)addLeafBand(hedge(0,4,cuts[i],cuts[i+1]),paint,i,.28,.62)
+    if(shell)add(hedge(1.5*shell,12,0,pi),ink,true)
     break
    }
    case 'box':{
@@ -3344,14 +3393,7 @@ function streetModel3(T,id,opt={}){
    const cuts=[0,high,low,Math.PI],rows=opt.distant?[2,2,2]:[2,4,2]
    for(let i=0;i<3;i++){
     const g=lobe(0,rows[i],cuts[i],cuts[i+1])
-    add(g,color)
-    const batch=batches.get(color+'false')
-    if(!batch.leafPaint){
-     const base=new T.Color(color)
-     batch.leafPaint=[base.clone().lerp(new T.Color(ivory),blush?.32:.25),base,base.clone().multiplyScalar(blush?.73:.67)]
-     batch.leafBands=[]
-    }
-    batch.leafBands.push([batch.p.length,i])
+    addLeafBand(g,color,i,blush?.32:.25,blush?.73:.67)
    }
    if(shell)add(lobe(edge*shell,10,0,Math.PI),ink,true)
   }
@@ -3366,17 +3408,42 @@ function streetModel3(T,id,opt={}){
    oval(58,-6,-199,4,7,10,'#90a55d',1.25)
    oval(72,5,-190,6,10,5,'#acba6a',1.25)
   }else if(opt.grove){
-   // A handful of rounded masses per distant crown, sharing the street palette.
-   const bark='#977456'
+   // Woodland silhouettes share a trunk and a single painted crown draw.
+   // Staggered rings keep the broken paint edge attached at every detail.
+   const bark='#977456',spruce=id==='spruce',palette=streetKit.colors(opt.tone)
    limb([[0,-5,0,16],[-3,69,3,12],[7,202,0,6]],bark,2)
-   if(id==='spruce'){
-    for(let j=0;j<3;j++)bar([0,65+j*64,0],[0,207+j*69,0],131-23*j,'#56796c',4,2.5,10)
-   }else{
-    const green=id==='ginkgo'?'#d5b459':id==='plane'?'#839958':'#9bad70'
-    for(const s of [-1,1])bar([0,71,0],[s*68,172,s*18],7,bark,3,1.5,6)
-    for(const [x,y,z,r] of [[-56,186,12,80],[57,198,-8,76],[6,244,0,95],[0,190,50,65],[-8,175,-53,61]]){
-     shape(a=>new T.SphereGeometry(1,10,7).scale(r+a,r+a,r+a).translate(x,y,z),green,2.8)
+   const color=spruce?palette.pine:id==='ginkgo'?palette.yellow:id==='plane'?palette.green:palette.lime
+   const base=new T.Color(color)
+   const crown={color,back:false,p:[],leafBands:[],leafPaint:[
+    base.clone().multiplyScalar(.66),base,base.clone().lerp(new T.Color(spruce?palette.mint:palette.paper),.24)
+   ]}
+   batches.set(color+'false',crown)
+   function tuft(x,y,z,r,h,seed){
+    const n=spruce?7:6,phase=seed*2.399
+    const ring=(j,height,width)=>Array.from({length:n},(_,i)=>{
+     const a=phase+(i+.36*j)*2*Math.PI/n
+     const radius=r*width*(1+.07*Math.cos(3*a+seed))
+     return [x+radius*Math.cos(a),y+h*(height+.11*width*Math.sin(2*a+phase)),z+radius*Math.sin(a)]
+    })
+    let lower=ring(0,spruce?0:-1,0)
+    const bands=spruce?[[.04,1,0],[.43,.68,1],[1,0,2]]:[[-.55,.85,0],[0,1.05,1],[.61,.86,1],[1,0,2]]
+    for(const [j,[height,width,paint]] of bands.entries()){
+     const upper=ring(j+1,height,width)
+     for(let i=0;i<n;i++){
+      const next=(i+1)%n
+      if(j)crown.p.push(...lower[i],...upper[i],...lower[next])
+      if(width)crown.p.push(...lower[next],...upper[i],...upper[next])
+     }
+     crown.leafBands.push([crown.p.length,paint])
+     lower=upper
     }
+   }
+   if(spruce){
+    for(let j=0;j<3;j++)tuft(0,65+j*64,0,131-23*j,142+j*5,j)
+   }else{
+    for(const s of [-1,1])bar([0,71,0],[s*68,172,s*18],7,bark,3,1.5,6)
+    const lobes=[[-56,186,12,80],[57,198,-8,76],[6,244,0,95],[0,190,50,65],[-8,175,-53,61]]
+    for(const [i,[x,y,z,r]] of lobes.entries())tuft(x,y,z,r,r,i)
    }
   }else if(home||summer||id==='plane'||id==='ginkgo'){
    // London plane and golden ginkgo. Draw in the round, with an uneven
@@ -3728,8 +3795,8 @@ function streetModel3(T,id,opt={}){
   if(typeof detailControl!=='undefined')detailControl.bind(geo,curves)
   ;(joint||group).add(new T.Mesh(geo,mat))
  }
- // Apply the same finish to shop and rider variants with articulated pedals.
- if(id==='bike'&&opt.ridePedals&&!opt.studyOutlines&&typeof blockFixture==='function'&&typeof bodegaStrokes==='function')
+ // Roof sockets and articulated bicycles also mount outside the fixture loop.
+ if((id==='roof'||(id==='bike'&&opt.ridePedals))&&!opt.studyOutlines&&typeof blockFixture==='function'&&typeof bodegaStrokes==='function')
   blockFixture(T,group,id,streetKit.colors(opt.tone),opt.worldShadows)
  if(id==='pigeon')group.getObjectByName('Eyes').position.sub(group.getObjectByName('Head').position)
  return group

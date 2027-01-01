@@ -82,6 +82,13 @@ function addDistrict(data,texture){
   }))
   if(id==='lateCup')coffeeReturn(b,W,D,tone,texture)
   panel(b,0,h*k/2,-D/2,W*256/242,h*k,img('rear'),Math.PI)
+  if(far&&kit.tank){
+   // Same socket as makeCornerFront after its inverted wall transform.
+   const tank=instance('roof-far:'+tone,()=>streetModel3(T,'roof',{tone,distant:true}))
+   tank.position.set(28*k,roof*k,D/2-70*k)
+   tank.scale.set(k,.9*k,k)
+   b.add(tank)
+  }
   if(far&&blockStyle&&shopFronts.has(id))b.add(shopFronts.get(id))
   else if(far)panel(b,0,h*k/2,D/2,W*256/242,h*k,img(false))
   else{
@@ -1087,7 +1094,7 @@ function addDistrict(data,texture){
     if(inWater(x,z)||inBeach(x,z)||onPier(x,z)||x<WEST_WATER_X+5||z>GROUND_Z1-7)continue
     const mix=groveRandom()+.14*Math.sin(t*.16+row*.3)
     const id=mix<.28?'spruce':mix<.63?'plane':mix<.96?'pear':'ginkgo'
-    const m=instance('grove-'+id,()=>streetModel3(T,id,{tone,grove:true}))
+    const m=instance('grove-'+id,()=>blockFixture(T,streetModel3(T,id,{tone,grove:true,distant:true}),id,c,globalThis.worldShadows,true))
     const size=1.18+groveRandom()*.65+.14*row
     m.scale.multiplyScalar(.01785*size)
     m.scale.y*=.9+groveRandom()*.28

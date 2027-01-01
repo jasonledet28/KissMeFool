@@ -1,18 +1,17 @@
 {
-  "build": "2.18.880",
-  "date": "2027-01-01T02:38:40-05:00",
-  "finding": "F1291. 92 revised performances, 13 protected. Checked street lineups and selected profiles including Broccoli and the Wave shoulder fixes. Packaged 880 and zip verified. 5,320 view and action pairs rendered. Previews/Cast-880.html plays in Chrome with the saved drawings.",
-  "next": "Check spontaneous interactions and intermediate turns in a fresh session. Existing Studio window unavailable to inspect. DJ Mouse, Dot Triangle and Scallop Egg retain their prior mid-Hop entry. See Previews/Cast-880/Review.html for individual coverage.",
+  "build": "2.18.887",
+  "date": "2027-01-01T08:44:45-05:00",
+  "finding": "F1300–1301. Restored Mountain Guy’s actual shin depth at the opening fence. The packaged WebKit scene showed both sneakers connected. Ghost’s crown tracks the camera and keeps its animated tilt. The 886 performance review remains in Previews/Performances-886.",
+  "next": "Check the departure route on a fresh run. Isolated fence tests covered staged strides and camera turns. The existing Playtest stayed open.",
   "read": {
     "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "36aabd76ed74e14e7acce929f67ad273c2b3512e7c187661000f17652e5ef68b",
-    "QA_CHECKLIST.md": "cf23719ca574b3b9785cdfb0229e68e53f8b3a743f29dd06985f507932ecf5b9",
+    "FEEDBACK_LOG.md": "636fc9894716de263e5246610898958282d4dcfbc2b3e9bdd02304d2928c7904",
+    "QA_CHECKLIST.md": "361cede26e1b7be390b0e162fb35c2c064c2fee7fe7917b3b1db1ef53df3f302",
     "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
     "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
     "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
     "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a"
   },
   "watch": {

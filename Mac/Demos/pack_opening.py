@@ -89,7 +89,7 @@ def preview_cast(src):
      const actor=person?review.person(src,id,0):({mountain:mt,ghost,b0:bird,bloom:gran})[id]
      const {root}=actor
      root.visible=true
-     return {root,detach(){
+     return {root,actor,detach(){
       root.visible=false
       if(person)syncPeople3(0,false)
       scene.remove(src)
@@ -108,5 +108,6 @@ def preview_cast(src):
       }
      }}
     }
-    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3,openingActor}
+    """+(src/'story-families.js').read_text()+'\n'+(src/'story-performances.js').read_text()+"""
+    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3,openingActor,performStory,restoreStory}
     }"""

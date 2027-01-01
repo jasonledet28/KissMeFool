@@ -1,6 +1,6 @@
 // Stock library models that use the district's surface shading and pen.
 const fixtureTrees=new Set(['blossom','pear','sycamore','plane','ginkgo','winter','spruce'])
-const fixtureProps=new Set(['worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant','guard',
+const fixtureProps=new Set(['shrub','roof','worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant','guard',
  'lamp','globe','lantern','mail','postbox','pay','meter','rack','cone','trafficBarrel','pot','tub','planter',
  'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale','chessTable','dominoTable','fountain','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
 function hasBlockFixture(id){
@@ -15,6 +15,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows,distant
  if(model.userData.blockFixture)return model
  if(model.userData.binBody)id=({wire:'litter',steel:'can',cart:'trolley'})[model.userData.binBody]||id
  model.userData.blockFixture=true
+ if(id==='shrub')return model // Leaf bands already carry both lighting states.
  const strokes=bodegaStrokes(T,model,palette)
  // Keep the original geometry and reversible detail indices. A pair of
  // packed RGB attributes carries the two lighting states without new draws.
@@ -374,7 +375,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows,distant
  else if(id==='trafficBarrel')mark(-1,38,-.6,45,(_,y)=>19.5-(y-35)*.5/13+.08,1,clay)
  else if(id==='rack'){
   for(const x of [-23,23])mark(x,22,x+.1,28,3.07,.86,denim)
- }else{
+ }else if(['lamp','globe','lantern','parkLight','meter'].includes(id)){
   const r={lamp:3.2,globe:3,lantern:3,parkLight:2.5,meter:3.8}[id]
   const pole=model.userData.lightPole
   const z=pole?(x,y)=>Math.sqrt((pole.r+(Math.min(pole.r,3)-pole.r)*(y-38)/pole.height)**2-x*x)+.05

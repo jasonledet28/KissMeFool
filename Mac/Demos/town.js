@@ -754,7 +754,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   if(role==='r24'){
    const eye=part('eyes',lead+depth-6.5)
    oval(eye,225,paper,0,0,0,21.9,24.6,10.8)
-   oval(eye,225,black,3.1,.75,9.65,9.7,13.8,6.8)
+   eye.userData.tracker=oval(eye,225,black,3.1,.75,9.65,9.7,13.8,6.8)
    const lashes=part('lashes',lead)
    for(const s of [-1,0,1])hair(lashes,1.58,[[s*9,0,0],[s*11,8,s*3],[s*13,14+(s===0?2:0),s*6]])
   }else if(role!=='r18'){
@@ -1255,7 +1255,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
  }
  world.add(root)
- return {root,pose,baseline:397}
+ return {root,pose,baseline:397,performance:{body,head,legs,eyes,mouth,accents,listen:dee?moveArms:null,iris:role==='r24'?head.getObjectByName('eyes'):null,arms:moveArms?.joints||arms,after:followCord}}
 }
 
 // Only borrow a sprite during its ordinary saved-rig pass. Vehicles,

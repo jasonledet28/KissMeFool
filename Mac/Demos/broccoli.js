@@ -136,5 +136,5 @@ function makeBroccoli3(root,parts,key){
   legs(g,t,hop);upper(g,t,u,hop)
  }
  world.add(root)
- return {root,pose,baseline:397}
+ return {root,pose,baseline:397,performance:{body,head:neck,legs,eyes,arms:upper.joints}}
 }

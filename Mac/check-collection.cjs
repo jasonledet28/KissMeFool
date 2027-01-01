@@ -252,6 +252,46 @@ assert.equal(map.size,2)
  assert(backdrop.material.fragmentShader.includes(dots)&&ink.includes(dots))
  assert(!backdrop.material.depthWrite&&!backdrop.frustumCulled)
 }
+// Walk behind two displays, then orbit, decorate and remove the stack.
+{
+ const world=source('Game/neighborhood.html'),room=script('interiors')
+ const base={furniture:'stoop-table',x:0,z:1,a:0,toy:''}
+ const layout=[base,{...base,furniture:'book-stack',on:base.furniture,toy:ids[0]},
+  {...base,furniture:'barber-stand',z:2},{...base,furniture:'tube-tv',z:-1}]
+ const R={blocks:[],group:new T.Group(),sill:{},box:{}},cam={position:new T.Vector3(0,.55,3)}
+ vm.runInNewContext(extract(world,'const obstructionDots=','// Walls face inward only')+
+  extract(world,'const obstructionInk=', 'let OCC_ON=')+
+  extract(world,'function seeWhole(base)','const _seeB=')+
+  extract(room,'  let stands=[],stacks=[]','\n },\n fridge(R)'),{
+   THREE:T,ScribbleCollection:collection,api:{},R,cam,INTERIOR:{O:new T.Vector3()},
+   window:{treehouseFurniture:layout},P:new T.Vector3(),wall:-3,sunlight(){},frames:[],bed:new T.Box3()
+  })
+ const [table,books,barber,tv]=R.furnitureGroup.children
+ const parts=[table,books,books.children[0],barber],normal=parts.map(p=>p.material),clear=tv.material
+ R.cutaway()
+ const marked=parts.map(p=>p.material)
+ assert(parts.every((p,i)=>p.visible&&p.material!==normal[i]&&p.material.userData.see))
+ assert(tv.visible&&tv.material===clear)
+ const shader={...T.ShaderLib.basic}
+ marked[0].onBeforeCompile(shader)
+ assert(shader.fragmentShader.includes('if(!inkDot)discard;')&&shader.fragmentShader.includes('vPen'))
+ cam.position.z=-.1
+ R.cutaway()
+ assert(parts.every((p,i)=>p.material===normal[i]))
+ cam.position.z=3
+ R.cutaway()
+ assert(parts.every((p,i)=>p.material===marked[i]))
+ R.decorating=true
+ R.cutaway()
+ assert(parts.every((p,i)=>p.material===normal[i]))
+ R.decorating=false
+ R.cutaway()
+ let released=0
+ marked.forEach(m=>m.addEventListener('dispose',()=>released++))
+ assert(R.setFurniture([base]))
+ assert(table.material===normal[0]&&released===3)
+ assert(R.setFurniture([])&&released===4)
+}
 // Exercise the shop's actual save path against a private review document.
 // Figure #001 and furniture #001 must never share a key.
 const shop=script('collection-shop')

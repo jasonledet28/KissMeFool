@@ -83,5 +83,5 @@ function makeOllie3(root,parts,key,bundle){
   legs(g,t,hop);arms(g,t,u,hop)
  }
  world.add(root)
- return {root,pose,baseline:397}
+ return {root,pose,baseline:397,performance:{body,head,legs,eyes:eyes.map(a=>a[0]),arms:arms.joints}}
 }

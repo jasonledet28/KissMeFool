@@ -210,3 +210,12 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
 #rrPartsPanel fieldset[hidden]{display:none}
 #rrPartsPanel #spTypes{margin-top:5px}
 #rrPartsPanel #spTypes [aria-pressed=true]{background:#155d50;color:white}
+
+/* Keep the five named performances independent of the standard pose row. */
+.rr-character{padding-top:6px}
+#rrStories{display:flex;flex-wrap:wrap;gap:5px}
+#rrStories button{flex:1 1 auto;padding:8px 9px;color:#19564d;background:#edf5eb;border-color:#bbd0c1;font-size:12px}
+#rrStories button[aria-pressed=true]{color:white;background:#195c51;border-color:#174e44}
+#rrStoryHint{color:#485b51;padding:7px 3px 2px;font-size:13px;line-height:1.3}
+#rrStage.rr-stories-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#rrStage.rr-stories-grid .rr-cell span{max-width:100%;white-space:normal;line-height:1.15}

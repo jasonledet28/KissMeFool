@@ -10,7 +10,7 @@ ctx.scene.add(m)
 ctx.cam.position.set(0,1.1,5)
 const start=source.lastIndexOf('window.makeOpeningCast=')
 assert(start>=0,'Missing opening cast')
-const {ghost,syncCast,ghostPose}=vm.runInContext(source.slice(start).replace('return rendererPass','return {ghost,syncCast,ghostPose}')+'\nwindow.makeOpeningCast()',ctx)
+const {ghost,syncCast,ghostPose,faceGhostCrown}=vm.runInContext(source.slice(start).replace('return rendererPass','return {ghost,syncCast,ghostPose,faceGhostCrown}')+'\nwindow.makeOpeningCast()',ctx)
 const boots=ghost.body.children.filter(o=>/high-top$/.test(o.name))
 assert.equal(boots.length,2)
 // A separating plane between the shells, soles and laces proves clearance
@@ -78,3 +78,27 @@ for(const act of ['Idle','Walk','Run','Float','Talk']){
  }
 }
 console.log('Ghost stays airborne in every moving review pose.')
+
+// Orbit independently while the pose is held. Only the crown face may turn.
+const socket=ghost.beatRig.crown,cap=socket.getObjectByName('Crown face')
+for(const camera of [new T.PerspectiveCamera(),new T.OrthographicCamera()]){
+ ctx.cam=camera
+ for(const act of ['Idle','Walk','Run','Talk']){
+  ghostPose({userData:{actorHeight:1.85,act,phase:.35,castMotion:{tilt:0}}},.35)
+  const anchor=socket.getWorldPosition(new T.Vector3())
+  const pose=socket.getWorldQuaternion(new T.Quaternion())
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12
+   camera.position.set(5*Math.sin(a),2+Math.sin(3*a),5*Math.cos(a))
+   camera.lookAt(0,1,0)
+   faceGhostCrown()
+   const normal=new T.Vector3(0,0,1).applyQuaternion(cap.getWorldQuaternion(new T.Quaternion()))
+   const aim=camera.isOrthographicCamera?camera.getWorldDirection(new T.Vector3()).negate():
+    camera.position.clone().sub(cap.getWorldPosition(new T.Vector3())).normalize()
+   assert(Math.abs(normal.dot(aim)-Math.cos(.21))<1e-6,'Crown lost its viewing angle')
+   assert(socket.getWorldPosition(point).distanceTo(anchor)<1e-7,'Crown socket moved')
+   assert(pose.angleTo(socket.getWorldQuaternion(new T.Quaternion()))<1e-6,'Camera changed the pose')
+  }
+ }
+}
+console.log('Ghost crown held its tilt and socket through both camera orbits.')

@@ -197,6 +197,6 @@ function makeCourt3(root,parts,key,bundle){
   if(g.ballGrip)model.grip=g.ballGrip
  }
  world.add(root)
- const model={root,pose,baseline:397}
+ const model={root,pose,baseline:397,performance:{body,head,legs,eyes:eyes.map(a=>a[0]),arms:arms.joints}}
  return model
 }

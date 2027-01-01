@@ -265,6 +265,7 @@ const bloomPose=(()=>{
   bag.position.set(0,74,2).multiply(bag.scale).applyQuaternion(bag.quaternion).negate().add(grip.position)
  }
  let heldHop=0
+ gran.beatRig={torso,head,sleeves,arms,link,hand,grip,bag,flower}
  return function bloomPose(body,t){
   const u=body.userData,placed=!u.openingBloom,still=placed&&u.act==='Rest'
   const heading=Math.atan2(u.hx??0,u.hz??1)

@@ -1295,6 +1295,24 @@ window.roomArt={
    frames[cabinViews.findIndex(view=>view.door)].frame.add(R.doorFittings)
   }
   let stands=[],stacks=[]
+  // Use the street's screen-aligned dots across the whole display, including
+  // anything resting on top. Swap materials only when the sightline changes.
+  const furnitureScreens=new WeakMap()
+  function screenStack(stack,blocked){
+   if(stack.blocked===blocked)return
+   stack.blocked=blocked
+   for(const mesh of stack.members)mesh.traverse(part=>{
+    if(!part.isMesh)return
+    let pair=furnitureScreens.get(part)
+    if(!pair){
+     const normal=part.material,screen=seeWhole(normal)
+     normal.addEventListener('dispose',()=>screen.dispose())
+     pair={normal,screen}
+     furnitureScreens.set(part,pair)
+    }
+    part.material=blocked?pair.screen:pair.normal
+   })
+  }
   if(api.previewStand){
    api.previewStand.position.set(2.74,0,wall+.59)
    api.previewStand.rotation.y=-.14
@@ -1319,6 +1337,8 @@ window.roomArt={
      const i=spare.findIndex(({entry:t})=>t.furniture===e.furniture&&t.toy===e.toy)
      s.mesh=i>=0?spare.splice(i,1)[0].mesh:legacy?ScribbleCollection.stand(THREE,globalThis.homeDisplay):ScribbleCollection.stand(THREE,e)
     }
+    // A saved edit can split a previously screened stack or reuse its base.
+    for(const stack of stacks)screenStack(stack,false)
     const old=new Set(stacks.map(s=>s.block))
     R.blocks=R.blocks.filter(b=>!old.has(b))
     R.furnitureGroup.clear()
@@ -1343,7 +1363,7 @@ window.roomArt={
      }
      const {min,max}=base.mesh.geometry.boundingBox.clone().applyMatrix4(base.mesh.matrix)
      const block=[min.x-.12,min.z-.12,max.x+.12,max.z+.12]
-     stacks.push({box,members,block})
+     stacks.push({box,members,block,blocked:false})
      R.blocks.push(block)
     }
     for(const {mesh} of stands){
@@ -1372,10 +1392,7 @@ window.roomArt={
    if(R.guide)R.guide.visible=R.sill.visible
    if(R.lights)R.lights.visible=R.earned>=5&&z>wall+.38
    if(R.sprout)R.sprout.visible=R.earned>=3&&z>wall&&!blocks(tin)
-   for(const {box,members} of stacks){
-    const visible=!blocks(box)
-    for(const mesh of members)mesh.visible=visible
-   }
+   for(const stack of stacks)screenStack(stack,!!blocks(stack.box))
    if(R.fridge)R.fridge.visible=R.blocks.includes(R.fridgeBlock)&&z>wall&&!blocks(fridge)
   }
  },

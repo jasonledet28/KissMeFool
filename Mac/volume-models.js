@@ -40,6 +40,7 @@ function modelReview(T,canvas,size=1920){
    cam.zoom=fit
    cam.position.y=157*unit*(1/fit-1)
    cam.updateProjectionMatrix()
+   engine.restoreStory()
    if(active?.detach)active.detach()
    else release(active?.root)
    if(id==='artist-revision')id='artist'
@@ -65,6 +66,13 @@ function modelReview(T,canvas,size=1920){
  }
  function draw(action,t,yaw=0,override){
   const {id,b,mouse,bird,opening,local}=player
+  engine.restoreStory()
+  const clipIndex=Number(action.match(/^Story([1-5])$/)?.[1])-1
+  const score=clipIndex>=0?castStories[id]?.[clipIndex]:null
+  const localTime=t
+  // Character performances borrow the saved neutral drawing. Existing
+  // poses and view-specific overrides keep their own independent clocks.
+  if(score)action='Rest'
   if(action==='Rest')t=0
   const act=action==='Dribble'?'Idle':action
   const dir=(8+Math.round(yaw*4/Math.PI))%8
@@ -85,18 +93,22 @@ function modelReview(T,canvas,size=1920){
   prior={dir:view,t,action,signature}
   const phase=(t*(motion.speed??100)/100/(b.durations?.[act]||rigEngine.clips[act]||1))%1
   Object.assign(u,{act,phase,castMotion:motion,hx:Math.sin(yaw),hz:Math.cos(yaw),dribble:action==='Dribble'})
-  active.root.rotation.y=yaw
+  // Restoring a quaternion past 90° can leave half turns on X and Z.
+  // Set the entire viewing rotation so rear poses never alternate sides.
+  active.root.rotation.set(0,yaw,0)
   active.root.position.y=bird?-2*unit:0
   const clock=t*(motion.speed??100)/100
   if(opening)active.pose(u,clock)
   else if(mouse)engine.syncBasket3.pose(active,u,override?clock:t,unit)
   else if(bird)engine.syncFlock3.pose(active,u,t,unit)
   else active.pose(u,override?clock:t)
+  if(score)engine.performStory(id,active.actor||active,score,localTime,clipIndex)
   renderer.setRenderTarget(null);renderer.setClearColor(0,0);renderer.clear()
   engine.drawActorLayer()
   return sheet
  }
  function dispose(){
+  engine.restoreStory()
   release(engine.world);release(ball);engine.target.dispose()
   engine.paint.dispose();renderer.dispose();renderer.forceContextLoss()
  }

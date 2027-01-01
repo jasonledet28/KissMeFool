@@ -102,7 +102,9 @@ function makeBroccoliBody(body,parts,key){
   wrist.scale.set(-s*.78,1,1.68)
   arms.push({s,shoulder,elbow,wrist,angle:Math.atan2(abs(middle.x-start.x),start.y-middle.y)})
  }
- return function poseBroccoliBody(g,t,u,hop){
+ poseBroccoliBody.joints=arms
+ return poseBroccoliBody
+ function poseBroccoliBody(g,t,u,hop){
   const rest=u.act==='Rest',talk=u.act==='Talk',jump=clamp(hop/46)
   const phase=t*TAU*(u.castMotion?.speed??100)/100
   const nod=talk?sin(2*phase-.4):0,breath=rest?0:sin(phase/3)*(1-g.weight)

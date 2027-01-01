@@ -405,6 +405,9 @@ const strideMountain=(()=>{
   return mix(knees[i][k],knees[(i+1)%12][k],beat-i)
  }
  const orbits=new WeakMap()
+ const pupils=[]
+ trunk.traverse(m=>{if(m.userData.eye)pupils.push(m)})
+ mt.beatRig={trunk,settleHem,fir,clouds,pupils}
  const sky=clouds.map(c=>c.position.clone()),branch=fir.rotation.z
  return (u,t)=>{
   const gait=streetGait(u,t,mt.body.scale.y*mt.root.scale.y,177,266)

@@ -296,6 +296,13 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    const {side,shoe,thigh,shin,joint,sole,ankleY,ankleZ,turnout,length}=l
    // Kit picks his knee up early. Only the airborne part gains height.
    const step=castStep(g,side,min(g.run?23:kit?17:id==='mail'?16:13,length*(g.run?.31:kit?.26:.18)))
+   if(g.performance){
+    const lift=side<0?g.performance.a:g.performance.e
+    step.lift+=min(20,length*.24)*lift
+    step.z+=13*lift
+    step.pitch-=.22*lift
+    step.fold+=.3*lift
+   }
    const turn=side*mix(turnout,kit?.16:court?.28:id==='r27'?.24:.07,g.weight)
    const jump=hop/48,pitch=step.pitch*(court?.68:.85)+jump*(side<0?.24:-.16)+(side<0?(g.tap||0)*.34:0)
    const c=cos(turn),s=sin(turn),cy=cos(pitch),sy=sin(pitch)
