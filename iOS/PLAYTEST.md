@@ -1,5 +1,13 @@
 # Device playtest handoff
 
+## Apple TV screen mirroring
+
+The device game uses one application window. Leave external displays to UIKit. After building, run `python3 iOS/check-mirroring.py /path/to/Laces.app` from the checkout to check the packaged scene configuration.
+
+For the device check, mirror before launch and enter Free Explore. Compare movement, jumping and opening Pocket on both displays. Disconnect and reconnect during gameplay. The TV should follow the current run without starting Home again. Repeat with FTUE and return to the menu. The package check alone cannot verify AirPlay playback.
+
+## Debug controls
+
 Tap **Sound** in the Debug header to turn music and effects on or off. Each run starts with sound off. Make Default leaves audio alone. Debug events include the sound switch state for comparing performance during a run.
 
 Use the bug button beside Pocket. Adjust the Debug sliders, then tap **Make Default**. **Saved ✓** means this installation saved all twelve percentages. **Reset** restores the current tab to the saved values. If you see **Save failed · Retry**, the previous defaults are still in effect.

@@ -2,23 +2,18 @@ import UIKit
 import WebKit
 import MetricKit
 
+// Info.plist declares only the application scene. Let UIKit mirror the same
+// window over AirPlay or a cable instead of starting a second game on the TV.
 @main
-final class LacesApp: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                     configurationForConnecting session: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
-        configuration.delegateClass = GameScene.self
-        return configuration
-    }
-}
+final class LacesApp: UIResponder, UIApplicationDelegate {}
 
 final class GameScene: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
-        guard let scene = scene as? UIWindowScene else { return }
+        // Also reject any external session restored from an older build.
+        guard session.role == .windowApplication, let scene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: scene)
         window.rootViewController = GameController()
         self.window = window
