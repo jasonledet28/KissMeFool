@@ -6,6 +6,10 @@ function extract(start,end){
  assert(i>=0&&j>i,start)
  return code.slice(i,j)
 }
+const scenes=vm.runInNewContext(extract('const playTabs=', 'function playCard(')+
+ "\nplayTabs.find(tab=>tab.title==='Scenes').groups.flatMap(([,rows])=>rows.map(([id])=>id))",
+ {rigBatches:[['Test · Ink']]})
+assert.deepEqual([...scenes],['scene','treehouse','bodega','tricks','cinema','arcade','soda209','water','example'])
 const item=x=>({artId:'bench',layer:'Props',x})
 const messages=[],writes=[]
 const c=vm.createContext({project:{world:{P1:item(1),P2:item(2)}},page:'Home',testing:false,locked:false,

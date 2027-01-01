@@ -1,0 +1,51 @@
+// Run after prepare.py. Exercise every exported start against the saved map.
+const assert = require('node:assert/strict')
+const vm = require('node:vm')
+const read = name => require('node:fs').readFileSync(__dirname + '/Game/' + name, 'utf8')
+const starts = read('starts.js')
+const scene = read('scene.js')
+const route = read('route.js')
+const play = read('play.js')
+const sample = read('sample.js')
+const {playTabs, playSteps} = vm.runInNewContext(starts + '\n;({playTabs, playSteps})')
+async function check(id, mode, activity) {
+  let result
+  const c = vm.createContext({
+    URLSearchParams, location:{search:'?start=' + encodeURIComponent(id)},
+    START:{x:1, z:2}, labRig:{defaults:{}}, runLab:data => { result = data },
+    document:{createElement:()=>({}), head:{append(script){
+      assert.equal(script.src, 'sample.js')
+      vm.runInContext(sample, c)
+      script.onload()
+    }}}
+  })
+  c.window = c
+  vm.runInContext(scene + starts + '\n' + route, c)
+  const pin = JSON.stringify(c.lacesScene.start)
+  await vm.runInContext(play, c)
+  assert.equal(result.mode, mode, id)
+  assert.equal(result.activity, activity, id)
+  assert.equal(c.labOpening, mode === 'wire', id)
+  assert.equal(c.labWorld, result.world)
+  if (id === 'example') {
+    assert.equal(Object.keys(result.world).length, 0)
+    assert.equal(result.actors[0].target, result.actors[1].id)
+    assert(result.liveRigs[result.actors[1].part].views.front.length)
+  } else assert.equal(JSON.stringify(result.start), pin)
+}
+async function main() {
+  let count = 0
+  for (const tab of playTabs) for (const [,rows] of tab.groups) for (const [key] of rows) {
+    assert(!/^(six|rigs-)/.test(key))
+    for (const [step] of playSteps[key] || [['']]) {
+      const id = step ? key + '.' + step : key
+      if (id === 'wire') await check(id, 'wire')
+      else if (tab.title === 'Scenes') await check(id, id === 'example' ? 'scene' : id)
+      else await check(id, 'scene', id)
+      count++
+    }
+  }
+  await check('rigs-0', 'wire')
+  console.log(count, 'device starts and invalid route fallback passed')
+}
+main().catch(error => { console.error(error); process.exitCode = 1 })

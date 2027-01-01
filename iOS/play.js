@@ -1,5 +1,28 @@
 (async () => {
   const scene = window.lacesScene
+  if (scene.mode === 'example') {
+    scene.mode = 'scene'
+    scene.start = {...START}
+    scene.rain = 0
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'sample.js'
+      script.onload = resolve
+      script.onerror = reject
+      document.head.append(script)
+    })
+    const mouse = window.sampleMouse
+    for (const act of ['Idle', 'Talk', 'Walk', 'Run', 'Wave', 'Hop']) {
+      mouse.settings[act] = {...labRig.defaults, ...scene.motions[act]?.base, act, who:3}
+    }
+    scene.liveRigs['Artist Mouse · Ink'] = mouse
+    const base = {act:'Idle', dir:0, height:1.65, z:START.z, lines:'Hi there!', target:'',
+      reward:1, ask:'Can you pass along a message?', reply:'Thanks for letting me know!', thanks:'You made my day!'}
+    scene.actors = [
+      {...base, id:'demo-a', name:'Mountain', who:0, x:START.x+1.6, target:'demo-b'},
+      {...base, id:'demo-b', name:'Artist Mouse', part:'Artist Mouse · Ink', view:'front', who:3, x:START.x+4.6}
+    ]
+  }
   for (const a of scene.actors) {
     const bank = scene.motions[a.act]
     a.motion = {...labRig.defaults, fps:a.act==='Run'?24:8,

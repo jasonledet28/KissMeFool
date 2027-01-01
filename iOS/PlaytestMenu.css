@@ -1,0 +1,150 @@
+/* Standalone device launcher. Keep the task sheet's rules, ink and orange underline. */
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: repeating-linear-gradient(transparent 0 31px, #91b8c433 31px 33px), #fffbee;
+  color: #261f1b;
+  font: 800 clamp(15px, 2.35vh, 20px)/1.25 Nunito, ui-rounded, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#devicePicker {
+  position: fixed;
+  inset: max(40px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right))
+         max(40px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
+  max-width: 920px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1.4vh, 14px);
+}
+#devicePicker header, #devicePicker nav, #devicePicker h2 {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  margin: 0;
+}
+#devicePicker header { justify-content: space-between; }
+#devicePicker header small { text-align: right; max-width: 28em; }
+#devicePicker h1 {
+  position: relative;
+  margin: .04em 6px .14em;
+  font-size: clamp(24px, 6vh, 46px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  transform: rotate(-1.6deg);
+}
+#devicePicker h1::after {
+  content: "";
+  position: absolute;
+  bottom: -.08em;
+  left: -4%;
+  width: 108%;
+  height: .19em;
+  background: #efa15b;
+  clip-path: polygon(0 38%,25% 10%,87% 0,100% 30%,96% 75%,57% 64%,3% 100%);
+}
+#devicePicker button, #devicePicker summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(48px, 3em);
+  padding: .48em .8em;
+  border: 2px solid #261f1b;
+  border-radius: .72em .6em .8em .65em;
+  background: #fffef9;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#devicePicker nav { gap: .42em; }
+#devicePicker [data-back], #devicePicker [data-more] {
+  width: auto;
+  background: #f5e9cd;
+  padding-inline: 1.2em;
+}
+#devicePicker nav button {
+  flex: 1 0 auto;
+  width: auto;
+  justify-content: center;
+  padding: .4em;
+  background: #f5e9cd;
+}
+#devicePicker nav [aria-pressed="true"] { background: #28221e; color: #fff9e9; }
+#devicePicker section {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding-right: 5px;
+}
+#devicePicker h2 {
+  font-size: .9em;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #694025;
+  margin: .95em 0 .3em;
+}
+#devicePicker h2:first-child { margin-top: .2em; }
+#devicePicker h2::after { content: ""; flex: 1; border-top: 2px dashed #9b775a88; }
+#devicePicker section > :is(button,details) { margin-bottom: .4em; }
+#devicePicker strong { font-weight: 900; }
+#devicePicker small { display: block; font-weight: 700; font-size: .86em; color: #57493e; }
+#devicePicker b { white-space: nowrap; color: #216248; font-size: .9em; }
+#devicePicker summary::-webkit-details-marker { display: none; }
+#devicePicker summary b::after {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin: 0 .15em .2em .65em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#devicePicker details[open] summary { background: #f9d398; }
+#devicePicker details[open] summary b::after { transform: rotate(225deg); margin-bottom: 0; }
+#devicePicker details button {
+  width: 95%;
+  margin: .28em 0 0 auto;
+  border-color: #aec3af;
+  background: #f4f8e9;
+}
+#devicePicker.home { max-width: 790px; }
+#devicePicker.home section {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: clamp(10px, 3vh, 26px);
+  align-content: center;
+  padding: 0;
+}
+#devicePicker.home section button { margin: 0; }
+#devicePicker.home [data-start] {
+  min-height: clamp(106px, 30vh, 210px);
+  padding: .8em 1em;
+  box-shadow: 0 4px #28221e;
+  background: #f9d398;
+}
+#devicePicker.home [data-start]:first-child { background: #bfdfc6; }
+#devicePicker.home strong { font-size: clamp(20px, 4.5vh, 36px); letter-spacing: -.03em; }
+#devicePicker.home section small { font-size: .95em; margin-top: .25em; color: #332c25; }
+#devicePicker.home b {
+  display: grid;
+  place-items: center;
+  background: #28221e;
+  color: #fffbee;
+  border-radius: 50%;
+  min-width: 2em;
+  height: 2em;
+}
+#devicePicker.home [data-more] { grid-column: 1 / -1; justify-self: center; }
+#devicePicker :is(button,summary):active { filter: brightness(.9); }
+#devicePicker :is(button,summary):focus-visible { outline: 3px solid #ce7211; outline-offset: -5px; }

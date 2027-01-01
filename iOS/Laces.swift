@@ -92,7 +92,18 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     @objc private func showDashboard(_ sender: UILongPressGestureRecognizer) {
         guard sender.state == .began, let game = sender.view as? WKWebView else { return }
-        game.evaluateJavaScript("window.openPlaytestDashboard?.()")
+        guard game.url?.lastPathComponent == "Park.html", presentedViewController == nil else { return }
+        let options = UIAlertController(title: "Playtest", message: nil, preferredStyle: .alert)
+        options.addAction(UIAlertAction(title: "Resume", style: .cancel))
+        options.addAction(UIAlertAction(title: "Dashboard", style: .default) { _ in
+            game.evaluateJavaScript("window.openPlaytestDashboard?.()")
+        })
+        options.addAction(UIAlertAction(title: "End run and return to menu", style: .destructive) { [weak self] _ in
+            game.evaluateJavaScript("window.lacesPlaytest?.end()") { _, _ in
+                self?.start(game)
+            }
+        })
+        present(options, animated: true)
     }
 
     override func didReceiveMemoryWarning() {
@@ -135,7 +146,7 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     private func start(_ game: WKWebView) {
         pageReady = false
-        guard let entry = Bundle.main.url(forResource: "Park", withExtension: "html", subdirectory: "Game") else {
+        guard let entry = Bundle.main.url(forResource: "Menu", withExtension: "html", subdirectory: "Game") else {
             preconditionFailure("Run iOS/prepare.py before building Laces")
         }
         game.loadFileURL(entry, allowingReadAccessTo: entry.deletingLastPathComponent())

@@ -857,8 +857,6 @@ const playTabs=[
   ['scene','My scene','Start at the green pin.'],
   ['treehouse','Treehouse','Tap the cream chair at the top of the screen to decorate.'],
   ['bodega','Bodega','Walk around the storefront at 7th Avenue and Montgomery Place.'],
-  ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
-  ...rigBatches.map((parts,i)=>['rigs-'+i,'Rig Review · Round '+(i+1),parts.map(p=>p.split(' ·')[0]).join(', ')]),
   ['tricks','Skateboard tricks','One trick per jump. Release and tap ↑ again for a kickflip, or tap Jump again with the stick centered. ↓ 360 shove-it, ← frontside 360, → tre flip.'],
   ['cinema','Prospect Cinema','Walk through the doors for A Pigeon on the Roof.'],
   ['arcade','Arcade','Walk in to play the cabinets, pinball and prize claw.'],
@@ -918,8 +916,7 @@ function showPlaytest(){
   }
   d.close()
   const id=btn.dataset.start
-  if(id?.startsWith('rigs-'))return playtest('lineup',{parts:rigBatches[Number(id.slice(5))],act:'Idle',dir:0,round:true})
-  if(id)playtest(['wire','scene','water','example','six','soda209','cinema','arcade','tricks','bodega','treehouse'].includes(id)?id:'activity:'+id)
+  if(id)playtest(['wire','scene','water','example','soda209','cinema','arcade','tricks','bodega','treehouse'].includes(id)?id:'activity:'+id)
  }
  d.onkeydown=e=>{
   if(e.target.getAttribute('role')!=='tab')return
