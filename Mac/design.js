@@ -43,7 +43,7 @@ const labDesign=(()=>{
  ui('prompt','Action prompt',hud,'Interaction hints above the movement controls.','Tap to talk',panel(15,cream,0,90))
  ui('talkCue','Talk indicator',story,'Three dots above a character before a conversation.','•••',{...text(26,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',4,1,8]},{selector:'#bubble:not(.open)'})
  ui('bubble','Speech bubble',story,'Open conversations at bottom center.','Wanna play?',{...text(22,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',3,1,8]},{selector:'#bubble.open'})
- ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),typeDelay:['Typing speed',60,15,90,1,'ms'],nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],edge:['Outline',black]})
+ ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),typeDelay:['Typing speed',75,15,90,1,'ms'],nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],edge:['Outline',black]})
  ui('p2Choice','Story choice',story,'Decision cards in the second chapter.','<b>ONE MORE THING</b>Ready to go?',{...dark(17),alpha:['Fill opacity',94,0,100,1,'%'],accent:['Speaker','#f2d35c']})
  ui('quest','Quest prompt',missions,'Objective at the top of the screen.','Find the lost things',panel(15,cream,0,90))
  ui('mHud','Mission progress',missions,'Current mission and progress.','Puddle jumper　3 / 10',panel(15,paper,12,95))
@@ -122,6 +122,54 @@ const labDesign=(()=>{
  // Reset. Existing controls keep their pointer capture, focus and handlers.
  let styles
  let typeDelay=defaults.introBox.typeDelay
+ // Keep the full line and its actions in layout. Hidden actions cannot
+ // take a tap, keyboard focus or start the Next arrow's animation.
+ const actionBeat=250
+ const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter():null
+ function typeSpeech(line,text,{buttons=[],delay=typeDelay,lead=0,onLetter,onFinish}={}){
+  const units=segmenter?Array.from(segmenter.segment(text),s=>s.segment):Array.from(text)
+  const letters=units.map(ch=>{
+   const span=document.createElement('span')
+   span.textContent=ch
+   span.style.visibility='hidden'
+   return span
+  })
+  line.replaceChildren(...letters)
+  let index=0,timer,typing=true,waiting=false
+  function actions(show){
+   for(const button of buttons){
+    button.disabled=!show
+    button.style.visibility=show?'':'hidden'
+   }
+  }
+  function finish(){
+   if(!typing)return
+   clearTimeout(timer)
+   typing=false
+   globalThis.gameSound?.endSpeech?.(units)
+   // A skip reveals the remaining text without playing its spoken beats.
+   while(index<letters.length)letters[index++].style.visibility=''
+   if(buttons.length){
+    waiting=true
+    timer=setTimeout(()=>{waiting=false;actions(true)},actionBeat)
+   }
+   onFinish?.()
+  }
+  function tick(){
+   if(index<letters.length){
+    globalThis.gameSound?.speechLetter?.(units,index)
+    onLetter?.(units,index)
+    letters[index++].style.visibility=''
+   }
+   if(index===letters.length)finish()
+   else timer=setTimeout(tick,delay)
+  }
+  actions(false)
+  if(lead)timer=setTimeout(tick,lead)
+  else tick()
+  return {finish,get typing(){return typing},get waiting(){return waiting},
+   cancel(){clearTimeout(timer);typing=waiting=false;globalThis.gameSound?.endSpeech?.(units)}}
+ }
  function applyUI(bank){
   const paints={}
   const rules=[]
@@ -159,5 +207,5 @@ const labDesign=(()=>{
    }
   }
  }
- return {get typeDelay(){return typeDelay},items,defaults,textureIds,uiIds,read,css,paint,water,apply,applyUI,buttonGroups,buttonCSS,speechButtons}
+ return {typeSpeech,get typeDelay(){return typeDelay},items,defaults,textureIds,uiIds,read,css,paint,water,apply,applyUI,buttonGroups,buttonCSS,speechButtons}
 })()

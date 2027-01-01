@@ -1,15 +1,15 @@
 {
-  "build": "2.18.939",
-  "date": "2027-01-01T14:53:12-05:00",
-  "finding": "Verified 49 matching audio files embedded in packaged Park. Loupe verified ten Storybook clips in an isolated sandbox. Pace checked all 32 A/B samples and 24 typing options with muted playback.",
-  "next": "Listen in a fresh run for repetitive footsteps and station fades. Compare typing at 60 ms with silence before selecting a cue.",
+  "build": "2.18.942",
+  "date": "2027-01-01T15:11:37-05:00",
+  "finding": "Set A trial. Isolated muted Chrome tested the packaged game. All four Music and SFX states passed. Music resumed at the same playhead and the existing mix stayed intact. Loupe checked 52 WAVs and no typing after skip. Pixel confirmed both layouts.",
+  "next": "Listen in a fresh Playtest run with SFX only. Check the quiet speech taps and neighborhood balance, then add Music. Native speaker balance is unverified.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
     "GAMEPLAY_STANDARDS.md": "a5972fbdcacca493326c6baedc8c087c72c657ef6d93826422a85a088e6c61b1",
-    "UX_STANDARDS.md": "2e3e0f8935558f20a1f602dadad622b431431892ba3df35e2ebfe2f6f345d333",
-    "QA_CHECKLIST.md": "a6160467fdd43b1aebd4d1b5f9ada0859631f1434523a1184413a03365a8d7e1",
-    "FEEDBACK_LOG.md": "d87b0c9b05481c90762c28dac9bab2036ae6b1a55cc535317731d4c2dc9e2420",
+    "UX_STANDARDS.md": "9d614cbe164ffb162dd0023265c9e0acf4c07baffb61c8be7d7668df43a516e1",
+    "QA_CHECKLIST.md": "bf00939898008e5b687b10e355afc01f815af0c6e16890720221ade1e941864d",
+    "FEEDBACK_LOG.md": "a1605c5988344bb5a88070105e58014b34333fa4ba40e6b5c2d8a637b5fca614",
     "Laces/README.md": "f1d65be03aef81bd2fb36b755e4bd1bb00eec8a7d0d94ab8ba74f10d931a09b3",
     "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4",
     "Laces/docs/HOW_LACES_UNFOLDS.md": "2eb6776c2112de81d0edd3ff77f668f29bd17dba926002bdf0c1c8e7485064c9",
@@ -17,9 +17,9 @@
     "Laces/docs/Investor-Script.md": "19be8f140063c48615700821c8574a27cab041010225eee51c46b78c2ee7c1e2"
   },
   "watch": {
-    "Laces/Mac/game-sound.js": "ff2ec6ceda05c512ad25ad80c7e6c6283037946979727a4592753752a3ff61f5",
-    "Laces/Mac/sound-editor.js": "cde32976cfdd0d849f1b82f3dac51c96690bbd2545f844abb0a2d2b679975d98",
-    "Laces/Mac/sound-shared.js": "36e92a8658f88827f797edae0211413e865303403b58af668bda2f7a105d571e",
+    "Laces/Mac/game-sound.js": "db13d3cbc4e1e94cb9a7bfb21c5304e10e05a0d96dc5d0597a7831c629c1567d",
+    "Laces/Mac/sound-editor.js": "690dbc8ac4bd06702066da395aec0174c2f5bb02fd298b17faac2dcc2f707d7f",
+    "Laces/Mac/sound-shared.js": "c18b47821dc23711b8e7740aa45d3e99774c5229e1cc2fc901ae17541e716ec1",
     "Laces/Mac/Studio.m": "0c05d147a4343c877792f9b640d89eb997157edf4b2af0f4ba0e2f9a0cdaef1f"
   }
 }

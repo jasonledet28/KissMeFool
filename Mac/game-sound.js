@@ -39,6 +39,7 @@ globalThis.gameSound=(()=>{
   const voice={pause(){src.stop()}}
   src.onended=()=>{voices.delete(voice);src.disconnect();level.disconnect()}
   roomForVoice();src.start(at);voices.add(voice)
+  return voice
  }
  // Outdoor ambience shares the effects context and decoder. Loops have their
  // own voices so a burst of footsteps cannot evict the background.
@@ -105,25 +106,24 @@ globalThis.gameSound=(()=>{
   if(localArea!==area){localArea=area;nextLocal=now+4+Math.random()*6}
   for(const v of ambience.values())v.level=0
   if(!inside){
-   ambientVoice('ambWind',area==='shore' ? .026:.043,true)
-   if(area==='park')ambientVoice('ambPark',.11,true)
-   if(area==='shore')ambientVoice('ambShore',.15,true)
-   if(area==='pool'||area==='city')ambientVoice('ambVoices',area==='pool' ? .095:.056,true)
+   ambientVoice('ambWind',area==='shore' ? .018:.027,true)
+   if(area==='park')ambientVoice('ambPark',.067,true)
+   if(area==='shore')ambientVoice('ambShore',.088,true)
+   if(area==='pool'||area==='city')ambientVoice('ambVoices',area==='pool' ? .052:.036,true)
   }
   if(!passing){
    if(station&&now>=nextTrain){
     passing='ambTrain';nextTrain=now+40+Math.random()*35
     nextLocal=now+17+Math.random()*9
-   }else if(!inside&&now>=nextLocal){
-    passing=({city:'ambCar',park:'ambBark',shore:'ambGull',pool:'ambSplash'})[area]
-    nextLocal=now+(area==='pool'?8:16)+Math.random()*18
+   }else if(area==='pool'&&now>=nextLocal){
+    passing='ambSplash'
+    nextLocal=now+14+Math.random()*18
    }
    if(passing)ambientVoice(passing,1,false)
   }
   if(passing){
-   const [place,level]=({ambCar:['city',.092],ambBark:['park',.081],ambGull:['shore',.072],
-    ambSplash:['pool',.115],ambTrain:['station',inside ? .126:.108*Math.max(0,1-dist/9)]})[passing]
-   if(place==='station'?station:area===place)ambience.get(passing).level=level
+   if(passing==='ambTrain'&&station)ambience.get(passing).level=inside ? .065:.044*Math.max(0,1-dist/9)
+   if(passing==='ambSplash'&&area==='pool')ambience.get(passing).level=.041
   }
   for(const [id,v] of ambience){
    if(v.level){
@@ -144,6 +144,7 @@ globalThis.gameSound=(()=>{
  }
  function quietEffects(){
   stopRing();stopAmbience()
+  endSpeech()
   generation++
   for(const a of voices)a.pause()
   voices.clear()
@@ -176,6 +177,7 @@ globalThis.gameSound=(()=>{
   if(gain(mix,'step'))for(const id of step==='fx_step1'?takes.map(t=>'fx_'+t):[step]){
    warm(id)
   }
+  if(gain(mix,'typing'))typingTakes.forEach(warm)
   const gum=cue(mix,'gum').id
   warm(gum)
   // Avoid losing the first kick to the cold decoder's late-cue cutoff.
@@ -279,13 +281,33 @@ globalThis.gameSound=(()=>{
   }
   active=k
  }
+ // Set A. Follow revealed word starts, never schedule taps for skipped text.
+ let lastTap=-Infinity,tap=0,speechOwner,speechVoice,speechGeneration=0
+ function endSpeech(units){
+  if(units&&units!==speechOwner)return
+  speechGeneration++
+  if(voices.has(speechVoice)){speechVoice.pause();voices.delete(speechVoice)}
+  speechVoice=speechOwner=null
+ }
+ function speechLetter(units,i){
+  if(!ready||effectsPaused||document.hidden||window.labEditing)return
+  if(!/^[\p{L}\p{N}]/u.test(units[i])||i&&/[\p{L}\p{N}’']/u.test(units[i-1]))return
+  const now=performance.now()
+  if(now-lastTap<180||i===units.length-1)return
+  const r=cue(mix,'typing'),volume=gain(mix,'typing')
+  if(!volume)return
+  const n=tap++%3
+  lastTap=now
+  endSpeech();speechOwner=units
+  hit('typing',r.id===typingTakes[0]?{id:typingTakes[n]}:r,volume*[.85,.60,.76][n])
+ }
  function ui(k){
   const r=uiCue(mix,k)
   hit(k,r,r.muted?0:r.level*(mix?.ui??100)/10000)
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button,[data-sound]')
-  if(!b||b.disabled||b.closest('#pocketButton,#pocketClose,#mapClose,.soleClose'))return
+  if(!b||b.disabled||b.closest('#lacesDebug,#pocketButton,#pocketClose,#mapClose,.soleClose'))return
   ui(b.dataset.sound||(b.closest('.watchApps')?'section':b.closest('#pocketContents')?'item':'button'))
  },true)
  function markers(key,from,to){
@@ -327,18 +349,21 @@ globalThis.gameSound=(()=>{
   if(id.startsWith('fx_')&&(k==='step'||k==='peck'||k==='counter'||k==='wiggle'||k==='land')){
    rate*=.957+Math.random()*.086
   }
+  const speech=k==='typing',stamp=speechGeneration
+  function remember(voice){if(speech)speechVoice=voice}
   const loading=loadEffect(id)
   if(loading&&context.state==='running'){
    const epoch=generation,requested=performance.now()
    loading.then(buffer=>{
+    if(speech&&stamp!==speechGeneration)return
     if(epoch!==generation||effectsPaused||document.hidden||window.labEditing||performance.now()-requested>150)return
     if(buffer&&context.state==='running'){
-     try{playBuffer(buffer,volume,rate,tug);return}catch{}
+     try{remember(playBuffer(buffer,volume,rate,tug));return}catch{}
     }
     if(tug?.delay)return
-    playMedia(id,volume,rate)
+    remember(playMedia(id,volume,rate))
    })
-  }else playMedia(id,volume,rate)
+  }else remember(playMedia(id,volume,rate))
  }
  function playMedia(id,volume,rate){
   const primed=markerPlayers.get(id)
@@ -349,6 +374,7 @@ globalThis.gameSound=(()=>{
   a.volume=volume;a.preservesPitch=false;a.playbackRate=rate;voices.add(a)
   a.onended=a.onerror=()=>voices.delete(a)
   a.play().catch(()=>voices.delete(a))
+  return a
  }
  function show(room,set){
   showStart=performance.now();pausedAt=null
@@ -381,7 +407,8 @@ globalThis.gameSound=(()=>{
   // Temporary playtest default. Leave the saved Sound Studio mix untouched.
   stopRing();bypass=effectsPaused=true;primedEffects=false
   if(context?.state==='running')context.suspend().catch(()=>{})
-  ready=true
+  lastTap=-Infinity;tap=0;ready=true
+  window.dispatchEvent(new Event('laces-audio-change'))
  }
  function resumeEffects(){
   if(!effectsPaused&&!document.hidden&&context&&context.state!=='running')context.resume().catch(()=>{})
@@ -398,6 +425,14 @@ globalThis.gameSound=(()=>{
   return !bypass&&(active==='boombox'||active==='royalCar')&&bedId==='rat3'&&bed&&!bed.error&&!bed.ended?bed.currentTime:null
  }
  // Temporary playtest control. Pause media instead of setting its volume to zero.
+ function channels(){return {music:!bypass,sfx:!effectsPaused}}
+ function setChannel(channel,enabled){
+  if(channel!=='music'&&channel!=='sfx')return
+  const state=channels()
+  state[channel]=!!enabled
+  setBypass(!state.music&&!state.sfx,state.music&&state.sfx?'both':state.music?'music':'effects')
+  window.dispatchEvent(new Event('laces-audio-change'))
+ }
  function setBypass(all,mode='both'){
   const value=all||mode==='effects'
   const quiet=all||mode==='music'
@@ -440,6 +475,6 @@ globalThis.gameSound=(()=>{
   a.onended=a.onerror=done
   a.play().catch(done)
  }
- return {stopAmbience,leafCrunch,ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
+ return {channels,setChannel,speechLetter,endSpeech,stopAmbience,leafCrunch,ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
   status:()=>[bypass?'Music paused':bed?.token?'Mac music':'WebKit music',effectsPaused?'effects paused':context?.state==='running'?'buffered effects':'media effects'].join(' · ')}
 })()

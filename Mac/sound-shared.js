@@ -25,9 +25,9 @@ const foley={
  squish:['Step in poop',41], splat:['Jump in poop',48], water:['Puddle splash',35], wash:['Clean shoes',27],
  door:['Enter a room',28], coin:['Collect coins',24], talk:['Start a conversation',19],
  flyer:['Post a flyer',27], complete:['Finish a mission',36],
- button:['Button tap',20], map:['Open watch',22], mapClose:['Close watch',18,'close'],
- pocket:['Open pocket',24], pocketClose:['Close pocket',18,'close'], next:['Advance dialogue',17],
- dismiss:['Dismiss dialogue',16,'close'], item:['Select item',20], section:['Switch tabs',18,'item']
+ typing:['Dialogue taps',6,'type1'], button:['Button tap',16], map:['Open watch',18,'pocket'], mapClose:['Close watch',18,'close'],
+ pocket:['Open pocket',19], pocketClose:['Close pocket',18,'close'], next:['Advance dialogue',14,'item'],
+ dismiss:['Dismiss dialogue',16,'close'], item:['Select item',16], section:['Switch tabs',14,'item']
 }
 const takes=['step1','step2','step3','step4']
 for(const [k,[name,,file=k]] of Object.entries(foley)){
@@ -35,10 +35,12 @@ for(const [k,[name,,file=k]] of Object.entries(foley)){
  stockAudio[id]??={name:file==='close'?'Soft close':name,url:'Foley/'+file+'.wav'}
 }
 takes.forEach((file,i)=>stockAudio['fx_'+file]={name:i?'Sneaker step · '+(i+1):'Sneaker steps · rotation',url:'Foley/'+file+'.wav'})
+const typingTakes=['fx_type1','fx_type2','fx_type3']
+typingTakes.forEach((id,i)=>stockAudio[id]={name:'Dialogue tap · '+(i+1),url:'Foley/type'+(i+1)+'.wav'})
 stockAudio.fx_leaf={name:'Leaf crunch',url:'Foley/leaf.wav'}
 stockAudio.fx_phone={name:'Incoming call',url:'Foley/phone.wav'}
 const cues={
- ui:{button:'Button tap',map:'Open watch',mapClose:'Close watch',pocket:'Open pocket',pocketClose:'Close pocket',section:'Switch tabs',next:'Advance dialogue',dismiss:'Dismiss dialogue',item:'Select item'},
+ ui:{typing:'Dialogue taps',button:'Button tap',map:'Open watch',mapClose:'Close watch',pocket:'Open pocket',pocketClose:'Close pocket',section:'Switch tabs',next:'Advance dialogue',dismiss:'Dismiss dialogue',item:'Select item'},
  music:{intro:'Story opening',brooklyn:'Brooklyn',night:'After dark',beach:'Waterfront',indoors:'Indoors',treehouse:'Treehouse',subway:'Subway',boombox:'Royal Express · Boomboxes',royalCar:'Royal train',gallery:'Gallery',venue:'Venue',streetShow:'Street performance',opening:'Opening night'},
  effects:{gum:'Collect gum',mice:'Gather mice'}
 }

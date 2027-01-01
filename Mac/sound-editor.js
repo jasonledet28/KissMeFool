@@ -169,12 +169,13 @@ const soundStudio=(()=>{
   needs('UI controls','Reuse the soft tap or close where it fits. One cue per action.','Confirm choice|Cancel or back|Unavailable action|Toggle switch|Task accept|Task stop|New task alert|Answer call|Decline call|Hang up|Purchase confirmed|Insufficient funds|Equip item|Unequip item|Photo shutter|Album page|Save design|Rotate furniture|Place furniture|Undo edit')
   needs('Transitions','Keep the music continuous where possible. Avoid a second button tap.','Title to street|Dialogue to play|Enter shop|Exit to street|Open overlay|Close overlay|Pause|Resume|Day to night|Sleep and wake|Mount ride|Dismount ride|Board train|Leave train|Street show start|Return from performance|Minigame start|Round restart|Return to world')
   for(const [label,detail] of [
-   ['Street chatter','Distant voices in the city and around the pool.'],['Passing traffic','Occasional car on city streets.'],
-   ['Park birds','Tree cover, playgrounds and gardens.'],['Distant bark','Occasional dog in the park.'],
+   ['Street chatter','Distant voices in the city and around the pool.'],
+   ['Park birds','Tree cover, playgrounds and gardens.'],
    ['Outdoor breeze','Soft wind underneath outdoor areas.'],['Pool splash','Water activity around the pool.'],
    ['Subway rumble','Train approaches and recedes near station stairs and platforms.'],
-   ['Waterfront waves','Shore and pier.'],['Distant gull','Occasional call over the water.']
+   ['Waterfront waves','Shore and pier.'],
   ])add('Ambience',label,'Built-in',detail+' Uses effects volume.')
+  needs('Ambience','Set A keeps these accents out of the mix.','Passing traffic|Distant bark|Distant gull')
   needs('Ambience','Leave room for nearby actions.','Night street|Crosswalk signal|Shop interior|Treehouse breeze|Arcade room|Venue crowd')
   needs('Missions','Keep the objective and outcome distinct.','First gum release|Nest finished|Treehouse floor flex|Shutters open|Stool move|Shoebox lid|Mrs. Bloom shoe handoff|Crossing complete|Lap finish|Delivery bag|Door knock|Parking meter|Dog leash|Dog bark|Pigeon raid|Guest check-in|Lost item found|Item returned|Bin rummage|Street tips|Audience applause|Deadline warning|Mission failed|Retry')
   needs('Art and cleanup','Use short start and release sounds around continuous work.','Gum scrape|Poster press|Tag scrub|Spray can shake|Spray release|Paint stroke|Deck customization')

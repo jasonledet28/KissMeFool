@@ -689,20 +689,22 @@ window.runLab=async data=>{
  if(settings.modelDetail!==100)detailControl.set(settings.modelDetail)
  restore.textContent='Reset'
  restore.style='float:right;border:0;color:#efd38d;background:none;font:inherit;cursor:pointer'
- const pauseSound=document.createElement('input'),audioLabel=document.createElement('label')
- pauseSound.type='checkbox';pauseSound.checked=true
- const soundMode=document.createElement('select')
- soundMode.setAttribute('aria-label','Audio test')
- soundMode.style='width:100%;margin:4px 0 8px'
- for(const [value,label] of [['both','Music and effects'],['music','Music only'],['effects','Effects only']])soundMode.add(new Option(label,value))
- soundMode.value='both';soundMode.disabled=true
- pauseSound.onchange=soundMode.onchange=()=>{
-  soundMode.disabled=pauseSound.checked
-  window.gameSound?.setBypass(pauseSound.checked,soundMode.value)
-  lastSample=frames=0
+ const audioControls=document.createElement('div')
+ audioControls.style='display:flex;gap:18px;margin:4px 0 8px'
+ const audioChecks={}
+ for(const [key,name] of [['music','Music'],['sfx','SFX']]){
+  const label=document.createElement('label'),input=document.createElement('input')
+  input.type='checkbox';input.dataset.channel=key
+  input.onchange=()=>window.gameSound.setChannel(key,input.checked)
+  audioChecks[key]=input
+  label.append(input,' '+name);audioControls.append(label)
  }
- audioLabel.append(pauseSound,' Pause audio for testing')
- metrics.append(readings,audioLabel,soundMode,restore,level,detail)
+ function syncAudioChecks(){
+  const {music,sfx}=window.gameSound.channels()
+  audioChecks.music.checked=music;audioChecks.sfx.checked=sfx
+ }
+ syncAudioChecks()
+ metrics.append(readings,audioControls,restore,level,detail)
  const stickLabel=document.createElement('label'),stickChoice=document.createElement('select')
  stickLabel.textContent='Joystick '
  for(const [value,text] of [['auto','Auto'],['A','A · Outline'],['B','B · Arrows'],['C','C · Smiley']])stickChoice.add(new Option(text,value))
@@ -715,6 +717,10 @@ window.runLab=async data=>{
  meter.append(meterButton,metrics);document.body.append(meter)
  for(const event of ['pointerdown','pointerup','click'])meter.addEventListener(event,e=>e.stopPropagation())
  let lastSample=0,lastFrame=0,peakFrame=0,frames=0,pendingDetail
+ window.addEventListener('laces-audio-change',()=>{
+  syncAudioChecks()
+  lastSample=frames=0
+ })
  function applyDetail(){
   clearTimeout(pendingDetail)
   detailControl.set(Number(detail.value))
