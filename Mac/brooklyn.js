@@ -163,7 +163,7 @@ function schoolArt(tone){
  }
  const clock=e(150,126,65,65,shade,0)+e(150,122,64,64,paper,3.4)+e(150,122,56,56,pine,3)+
   e(150,122,50,50,paper,2.6)+times(12,i=>g(line('M0 -44v'+(i%3?5:9),i%3?2.7:4),150,122,1,i*30))+
-  line('M149 88L150 122L175 137',5)+e(150,122,5.5,5.5,yellow,2.5)
+  e(150,122,5.5,5.5,yellow,2.5)
  const door=i=>box(0,0,73,154,pine,3)+box(7,8,59,83,frame,2)+box(11,12,51,75,glass,0)+
   p('M11 12H62V26L11 59Z',blue,0)+shine(17,21,1.15)+line('M36 12V87M10 48H62',3.2,frame)+
   box(9,105,55,38,pine,2.5)+box(2,146,69,7,umber,1.3)+
@@ -179,4 +179,43 @@ function schoolArt(tone){
   box(27,240,246,59,paper,3.5)+box(33,246,234,47,paper,1.5,umber)+
   label('PS 112',150,255,29,ink,1.63)+star(51,270,.8,yellow)+star(249,270,.8,yellow)
  return {bays:[0,1,2,3].map(bay),entry:doc(entry,300,500,2)}
+}
+
+// Keep the masonry and dial in the static print. Three skips this small
+// overlay when the school is asleep or the dial is outside the frustum.
+function schoolClockHands(T,tone){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=160
+ const map=new T.CanvasTexture(canvas)
+ map.generateMipmaps=false;map.minFilter=T.LinearFilter
+ const hands=new T.Mesh(new T.PlaneGeometry(1.6,1.6),new T.MeshBasicMaterial({map,alphaTest:.45}))
+ hands.name='PS 112 clock hands'
+ hands.position.set(0,7.56,.035)
+ const {ink,yellow}=streetKit.pen(tone)
+ let minuteKey,shown
+ hands.onBeforeRender=(_renderer,_scene,camera)=>{
+  // Back-facing planes still get render callbacks.
+  const m=hands.matrixWorld.elements,p=camera.matrixWorld.elements
+  if((p[12]-m[12])*m[8]+(p[13]-m[13])*m[9]+(p[14]-m[14])*m[10]<=0)return
+  const now=Date.now(),key=Math.floor(now/60000)
+  if(key===minuteKey)return
+  minuteKey=key
+  const date=new Date(now),minutes=date.getMinutes(),time=date.getHours()%12*60+minutes
+  if(shown===time)return
+  shown=time
+  const ctx=canvas.getContext('2d')
+  ctx.setTransform(2,0,0,2,80,80)
+  ctx.clearRect(-40,-40,80,80)
+  ctx.lineCap='round';ctx.strokeStyle=ink;ctx.lineWidth=tone===3?3.8:5
+  ctx.beginPath()
+  for(const [turn,length] of [[time/720,27],[minutes/60,34]]){
+   const angle=turn*2*Math.PI
+   ctx.moveTo(0,0);ctx.lineTo(Math.sin(angle)*length,-Math.cos(angle)*length)
+  }
+  ctx.stroke()
+  ctx.beginPath();ctx.arc(0,0,5.5,0,2*Math.PI)
+  ctx.fillStyle=yellow;ctx.fill()
+  map.needsUpdate=true
+ }
+ return hands
 }

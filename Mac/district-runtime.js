@@ -620,6 +620,7 @@ function addDistrict(data,texture){
   roof.finish()
   const {face,pen}=dress(u,d/2+.5,0,10)
   panel(face,0,5,.014,6,10,tex(art.entry)).userData.entryPrint=true
+  face.add(schoolClockHands(T,tone))
   for(const s of [-1,1]){
    pen.box(s*141,250,1,17,490,9,c.umber,.85)
    pen.box(s*141,476,3,20,48,14,c.stone,1)
