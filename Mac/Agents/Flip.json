@@ -1,23 +1,22 @@
 {
-  "build": "2.18.917",
-  "date": "2027-01-01T11:34:56-05:00",
-  "finding": "F1357 staged 918 corrected the raised foot pickup. Isolated WebKit matched the .002 gate on 240 walking phases and 240 forced landings. Right-only, left-only, both, neither in air and sock dry-out rendered correctly. The 960 stride samples still match 915.",
-  "next": "Check natural jump routes and imported gear on device. Scratch fountain fixture only, no live Playtest.",
+  "build": "2.18.921",
+  "date": "2027-01-01T11:53:18-05:00",
+  "finding": "F1367. The Knock Knock Lab stencil lands tilted, squares up and sprays twice. Fifteen still frames at 30 fps precede the LAB stroke. Compared the full opening against 920 and checked skip and replay on the packaged editor with copied scene data.",
+  "next": "Check the 4.85-second opening at native frame rate on a physical device. Isolated phone and tablet views passed.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
     "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
-    "FEEDBACK_LOG.md": "a4ea5327fb40daee40589b20373dbe7805b67a8c678855a6345adaa2647dc202",
-    "QA_CHECKLIST.md": "d25df0bb8f4511c96596487c4fe8b6e69082d85d70f31319834d04a1169629fd",
+    "FEEDBACK_LOG.md": "fcef3349688c7e878eb491162a143718d8163d9c96840c72199865009aa17d95",
+    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
     "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5"
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },
   "watch": {
     "Laces/Animation-Lab.html": "5f8c81d5369698cb95e13f51b85c6feda56e9800a882f8cf13db51eb1d4b3580",
     "Laces/Character Parts.html": "e670cbdf8c437f77a27fb17e1079db4ebf2f6efcd12afdd64be99bdccb00ff84",
-    "Laces/Mac/live-motion.js": "eab64c8df52b6c609e60bbb24c4e2dffd384c8c4a8039999ba70686ae53a40b9",
+    "Laces/Mac/live-motion.js": "2c917643149e718284ea4238e15cdef82f51e7396b4f0ba60559252aaac4a75a",
     "Laces/Mac/rig-review.js": "b15bdceb4c663433a2cb1e24324a075c93770bdbfaa2962b1e0cbc4d83ddee8f",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1",
     "Laces/Mac/construction-kit.js": "eacaeb56934530c847a6201064faf562c9ffa9e6b5fc2f6215e542b6bc300239",

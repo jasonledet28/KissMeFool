@@ -81,9 +81,12 @@ function playKnockIntro(){
  const fog=mist.createRadialGradient(140,140,0,140,140,140)
  fog.addColorStop(0,'#100f0eaf');fog.addColorStop(.55,'#100f0e38');fog.addColorStop(1,'#100f0e00')
  mist.fillStyle=fog;mist.fillRect(0,0,280,280)
- const passes=[[1.14,.56,-14,603,70,126],[1.74,.55,603,-14,230,126],[2.36,.32,-6,211,357,72]]
+ // Two quick sweeps, a full beat of stillness, then the short LAB accent.
+ const passes=[[1.49,.42,-14,603,70,126],[2.01,.42,603,-14,230,126],[2.93,.29,-6,211,357,72]]
+ const lift=3.34,clear=lift+.51,fade=clear+.59,end=fade+.41
  let stamps=0
  function spray(t){
+  const before=stamps
   while(stamps<passes.length*101){
    const [start,duration,from,to,y,r]=passes[Math.floor(stamps/101)]
    const u=stamps%101/100
@@ -97,6 +100,7 @@ function playKnockIntro(){
    }
    stamps++
   }
+  if(before===stamps)return
   card.globalCompositeOperation='copy'
   card.drawImage(blank.canvas,-105,-104,800,600)
   card.globalCompositeOperation='source-atop'
@@ -107,8 +111,8 @@ function playKnockIntro(){
  let tick=-1,zero
  function draw(now){
   zero??=now
-  const elapsed=(now-zero)/1000,t=still?3.6:elapsed
-  if(elapsed>=(still ? .85 : 4.35))return finish()
+  const elapsed=(now-zero)/1000,t=still?clear:elapsed
+  if(elapsed>=(still ? .85 : end))return finish()
   const ratio=Math.min(2,devicePixelRatio,2048/screen.clientWidth)
   const w=Math.round(screen.clientWidth*ratio),h=Math.round(screen.clientHeight*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -133,12 +137,12 @@ function playKnockIntro(){
   const scale=Math.min(w/1010,h/790)
   c.save()
   c.translate(w/2,h/2);c.scale(scale,scale)
-  if(t>=1.14){
+  if(t>=passes[0][0]){
    if(!still&&stamps<passes.length*101)spray(t)
    c.save()
    c.translate(-295,-196)
    c.strokeStyle=c.fillStyle=ink
-   if(still||t>=2.84)knockMark(c)
+   if(still||t>=lift)knockMark(c)
    else{
     // The moving paint front is seen through the stencil.
     c.beginPath();c.rect(-95,-95,780,580);c.clip()
@@ -146,15 +150,18 @@ function playKnockIntro(){
    }
    c.restore()
   }
-  if(!still&&t>.54&&t<3.35){
-   const travel=w/(2*scale)+460,enter=ease((t-.54)/.53),leave=ease((t-2.84)/.51)
-   c.translate(travel*(enter-1+leave)+6*Math.sin(enter*Math.PI),-24*leave)
-   c.rotate(.049*(1-enter)-.068*leave)
+  if(!still&&t>.54&&t<clear){
+   // Land at center while still tilted. Hold contact before squaring up.
+   const approach=1-ease((t-.54)/.51),square=ease((t-1.17)/.23)
+   const leave=ease((t-lift)/(clear-lift))
+   c.translate((w/(2*scale)+500)*approach+(w/(2*scale)+460)*leave,
+               (h/(2*scale)+420)*approach-24*leave)
+   c.rotate(.24*(1-square)-.068*leave)
    c.shadowColor='#311e1366';c.shadowBlur=10*scale;c.shadowOffsetY=7*scale
    c.drawImage(card.canvas,-400,-300,800,600)
   }
   c.restore()
-  screen.style.opacity=1-ease(still?(elapsed-.65)/.2:(t-3.94)/.41)
+  screen.style.opacity=1-ease(still?(elapsed-.65)/.2:(t-fade)/(end-fade))
   frame=requestAnimationFrame(draw)
  }
  frame=requestAnimationFrame(draw)
