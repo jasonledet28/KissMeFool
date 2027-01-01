@@ -141,7 +141,7 @@ globalThis.beachStudio=(()=>{
   try{
    if(native)window.webkit.messageHandlers.studio.postMessage({graffiti:data})
    else localStorage.setItem(storage,data)
-  }catch{MH.toast('Could not save this sticker. Try again.');return false}
+  }catch{console.warn('Could not save this sticker. Try again.');return false}
   owned.add(id);return true
  }
  function stamp(g,id,size,locked=false,outline=false){

@@ -112,7 +112,7 @@ function renderInventoryPage(panel,button){
           showAppHint(invBigEl,'Try outside between activities.',2000);return
         }
         toggleInv();
-        if(ride===v)RIDE_API.hopOff();else RIDE_API.mount(v);
+        if(ride===v)RIDE_API.hopOff();else RIDE_API.hopOn(v,true);
       }:null);
     }
     if(!body.children.length)display(icon(),'No rides yet');

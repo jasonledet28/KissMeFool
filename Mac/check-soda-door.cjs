@@ -25,7 +25,7 @@ const world={THREE,P,inp,scene,cam,player:new THREE.Group(),shoeRoot:new THREE.G
  day:1,DAY:{WR:{}},INTRO:{inConversation:()=>false,canClimb:()=>false,holdStep:()=>false,startGumJump:noop,landOnGum:noop},
  P2:{},WARDROBE:{},MISSIONS:{stepHooks:[]},mapBox:{classList:{contains:()=>false}},tasksPanel:{style:{}},
  state:'play',talk:null,solids:[],movers:[],pieces:[],COUPLE:{x:0,z:0},homeClimb:null,stairGait:{},
- shoeStick:{weight:()=>1},shoeRun:{held:false,update:noop},bumpT:0,bumpHeld:false,bumpMsgT:0,BUMP_T:.2,lookYaw:0,lookPitch:0,
+ shoeStick:{weight:()=>1},shoeRun:{held:false,update:noop},bumpT:0,bumpHeld:false,BUMP_T:.2,lookYaw:0,lookPitch:0,
  footPlant:null,plantStep:()=>false,crawlPressure:()=>0,shoeCrawl:0,edgeWestMin:()=>-200,WX1:200,PARK_Z0:-200,
  CEM_BACK:200,streetWet:()=>false,tryTakeTooth:noop,subwaySteps:()=>null,surfaceY:()=>0,playerGround:()=>0,
  SHOPS:{},shopEl:{style:{}},shopRender:noop,editableObjects:new Map(),INTERIOR:{O:new THREE.Vector3(5000,0,5000),rooms:{},scene:new THREE.Scene()},

@@ -29,7 +29,7 @@ const q={THREE,scene,cam:new THREE.PerspectiveCamera(),document:{createElement:(
  ENV_STATS:{fence:{}},EDGE_PLOTS:[],solids:[],movers:[],data:{},fixture:()=>({}),tone:3,putRail:noop,
  P,state:'play',INTERIOR:{on:false},FI:{},homeClimb:null,talk:null,INTRO:{holdStep:noop,canClimb:noop},
  shoeRun:{held:false,update:noop},mapBox:{classList:{contains:()=>false}},tasksPanel:{style:{}},
- inp:{F:true},lookYaw:0,bumpT:0,bumpMsgT:0,bumpHeld:false,BUMP_T:.22,shoeStick:{weight:()=>1},
+ inp:{F:true},lookYaw:0,bumpT:0,bumpHeld:false,BUMP_T:.22,shoeStick:{weight:()=>1},
  plantStep:noop,footPlant:null,wearerStance:noop,plazaSurface:noop,CEM_BACK:220,pieces:[],tryTakeTooth:noop}
 q.window=q
 const g=vm.runInNewContext([

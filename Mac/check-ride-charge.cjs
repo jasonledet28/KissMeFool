@@ -500,13 +500,13 @@ assert(stunt.plantStep(1/60,s,0)&&!s.fullOllie&&!s.trick)
 console.log('Directional ollie tricks passed · keyboard, stick, actual deck clearance, landings, lessons, wall plant and rail catch')
 
 // The practice shortcut borrows the mission's launch point without starting
-// or advancing the five-air challenge. Keep the move name in its progress toast.
+// or advancing the five-air challenge. The mission HUD still counts each landing.
 const startup=process.argv[2]?fs.readFileSync(path.join(path.dirname(process.argv[2]),'runtime.js'),'utf8'):fs.readFileSync(path.join(__dirname,'runtime.js'),'utf8')
 const trial=code("if(data.mode==='tricks')", 'if(data.activity)',startup)
-let mission,after,point,toast
+let mission,after,point,progress,completed
 const rig={kind:'skate',motion:{},m:new THREE.Group()}
 const practice={data:{mode:'tricks'},P:{},MISSIONS:{},WARDROBE:{},INTERIOR:{},SK:{x0:0,x1:24,z0:0,z1:20},
- MH:{onStep:f=>after=f,toast:t=>toast=t},missionRegister:m=>mission=m,tp:(...pos)=>point=pos,
+ MH:{onStep:f=>after=f,hud:t=>progress=t,missionDone:id=>completed=id},missionRegister:m=>mission=m,tp:(...pos)=>point=pos,
  RIDES:[rig],RIDE_API:{mount:b=>practice.WARDROBE.ride=b},skatePlaza:{rails:[{group:new THREE.Group(),x:10,z:6,dx:1,dz:0}]}}
 vm.runInNewContext(code('const skS={air:false,count:0}', '// ================= SOCCER')+trial,practice)
 assert.equal(practice.WARDROBE.ride,rig)
@@ -516,8 +516,66 @@ function land(){
  practice.P.grounded=false;after()
  practice.P.grounded=true;after()
 }
-land();assert.equal(toast,undefined)
+land();mission.frame(0,practice.MH);assert.match(progress,/0 of 5/)
 practice.MISSIONS.active=mission;mission.start()
 rig.motion.landingName='Tre Flip';land()
-assert.equal(toast,'Tre Flip! 1 of 5')
-console.log('Skateboard practice starts mounted, scoring stays separate and the park counts named landings.')
+mission.frame(0,practice.MH)
+assert.match(progress,/1 of 5/)
+for(let i=1;i<5;i++)land()
+mission.frame(0,practice.MH)
+assert.match(progress,/5 of 5/)
+assert.equal(completed,'phys.skatepark')
+
+// No passive text boxes on the street, even when missions call the old hook.
+for(const marker of ['id="prompt"','id="count"','Blocked. Walk around it.', 'questToast','toastEl','debugLabel','bumpMsgT'])
+ assert(!source.includes(marker),'Retired gameplay UI returned: '+marker)
+const hooks=vm.runInNewContext('({'+code('  hud(text){if(MISSIONS.active)', '  near(x,z,r)')+'})')
+for(const text of ['Kickflip!','You found the tooth.'])hooks.toast(text)
+console.log('Skateboard practice starts mounted, the park counts five landings and boxed messages stay retired.')
+
+// A button mount is a visual hop onto a parked ride, not a scoring jump.
+const mountFunctions=code('function hopOn(v,summon=false){',process.argv[2]?'// Loose rides':'/*RIDE_EXIT*/')
+for(const kind of ['skate','bike','scooter'])for(const fps of [30,60,120]){
+ for(const approach of ['street','blocked','pocket']){
+  if(kind!=='skate'&&approach==='pocket')continue
+  const sounds=[],P={x:0,y:.015,z:0,yaw:0,grounded:true},W={}
+  const SHOES=[0,1].map(j=>{
+   const card=new THREE.Group(),pv=new THREE.Group(),art=new THREE.Group()
+   card.userData={card:art,pv};art.userData.n='still';card.position.set(j?.1:-.1,.015,0)
+   card.rotation.y=.65
+   return {card,stepYaw:.65}
+  })
+  const ctx={P,W,SHOES,THREE,INTERIOR:{},homeClimb:null,BALL_R:.015,SHOE_CLEARANCE:.235,
+   SHOE_L:.24,SHOE_PU:.001,PS:world.PS,PSF:world.PSF,SHOE_META:{still:{h:1}},
+   clamp:THREE.MathUtils.clamp,playerGround:()=>0,streetWet:()=>false,WALK_MULS:{},
+   openGround:x=>approach!=='blocked'||x<.6,SKATE_LESSONS:{active:()=>false,canRide:()=>true},
+   rideMotion:()=>({charge:0,air:0,trick:''}),cancelRideJump:noop,gameSound:{hit:k=>sounds.push(k)}}
+  const board=vm.runInNewContext(mountFunctions+'\nhopOn',ctx)
+  const v={kind,m:new THREE.Group(),x:1.2,z:0,available:()=>true,K:{mul:1.5}}
+  v.m.position.x=v.x
+  board(v,approach==='pocket')
+  assert.equal(W.ride,v)
+  const {motion}=v,entry=motion.boarding
+  board(v)
+  assert.equal(motion.boarding,entry,'Double tap restarted mount')
+  let peak=0
+  for(let i=0;motion.boarding&&i<fps;i++){
+   entry.step(1/fps)
+   if(!motion.boarding)break
+   entry.vehicle(v.m)
+   for(let j=0;j<2;j++){
+    const g=SHOES[j].card
+    g.position.copy(v.m.position);g.position.y+=.12
+    g.rotation.set(0,0,0);g.scale.set(kind==='bike'&&j?-1:1,1,1)
+    entry.foot(g,j)
+    assert(Number.isFinite(g.position.x+g.rotation.y+g.scale.x))
+    peak=Math.max(peak,g.position.y)
+   }
+  }
+  assert(peak>.38&&P.grounded&&!motion.boarding&&motion.land===1)
+  assert.equal(P.x,approach==='pocket'?0:approach==='blocked'?.48:1.2)
+  assert.deepEqual(sounds,['jump','land'])
+  assert(!motion.charge&&!motion.air&&!motion.trick&&!motion.landingName)
+ }
+}
+console.log('Ride mounts passed on board, bike and scooter · street, blocked approach, Pocket and double tap at 30, 60 and 120 Hz')

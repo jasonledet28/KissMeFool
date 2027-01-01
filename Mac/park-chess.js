@@ -8,7 +8,7 @@ globalThis.parkChess=(()=>{
   const ui=document.createElement('div');
   ui.id='chessSeat';ui.className='tableView';ui.hidden=true;
   ui.innerHTML=`<style>
-  body.atTable :is(#watchTask,#ui,#where,#tasksBtn,#bubble,#count,#prompt,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn,#mapBox,#homeBtn){display:none!important}
+  body.atTable :is(#watchTask,#ui,#where,#tasksBtn,#bubble,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn,#mapBox,#homeBtn){display:none!important}
   .tableView{position:fixed;inset:0;z-index:10100;touch-action:none;user-select:none;cursor:pointer;font:900 clamp(14px,2.2vh,21px) Nunito,sans-serif}
   .tableView button{border:0;padding:0;cursor:pointer;background:none;color:inherit;font:inherit}
   .tableView{--control:clamp(44px,7vh,64px);--paper:#fcfaf4;--ink:#241f1b}

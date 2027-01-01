@@ -184,13 +184,13 @@ body button:has(> .gameCloseArt):focus-visible{outline:3px solid #3083dc;outline
  font:900 clamp(14px,1.55vw,19px)/1.06 Nunito,ui-rounded,sans-serif;text-transform:uppercase;
 }
 #watchTask{display:flex;padding:.16em .8em .16em .16em}
-#watchTask[hidden],#mapBox.big #watchTask,body:has(#mapBox.big) :is(#gumCount,#mHud,#p2Timer,#quest,#mCompass),
+#watchTask[hidden],#mapBox.big #watchTask,body:has(#mapBox.big) :is(#gumCount,#mHud,#p2Timer,#mCompass),
 body:has(:is(#mHud,#p2Timer,#p2Shop)[style*="display: block"]) #watchTask,
 body.kingCue #watchTask{display:none!important}
 /* The top slot belongs to the current instruction. A route warning
    temporarily replaces it without destroying progress or stop controls. */
 body:has(#watchTask:not([hidden])) #gumCount,
-body:has(.taskAlert:not([hidden])) :is(#watchTask,#gumCount,#mHud .t,#mHud b,#quest),
+body:has(.taskAlert:not([hidden])) :is(#watchTask,#gumCount,#mHud .t,#mHud b),
 body:has(#mapBox.big) .taskAlert{display:none!important}
 body:has(.taskAlert:not([hidden])) #mHud{
  left:auto;right:var(--ui-side);top:calc(var(--task-top) + 76px)!important;
@@ -215,9 +215,6 @@ body #mHud b,body #p2Timer{color:var(--task-gold)}
 body:has(.taskAlert:not([hidden])) #mHud .missionAction{top:0;right:0}
 @media(min-width:491px){
  body:not(.lending):not(.bloomRace) #mHud,body #p2Timer{max-width:min(440px,100vw - 2 * (var(--ui-side) + var(--watch-width) + 10px))}
-}
-body:has(#watchTask:not([hidden]),#gumCount[style*="display: flex"],#mHud[style*="display: block"]) #quest{
- top:calc(var(--task-top) + clamp(70px,7vw,88px));white-space:normal;max-width:var(--ui-width);text-align:center
 }
 /* Watch app previews. */
 /*ALBUM_CSS*/
@@ -267,10 +264,6 @@ html.stickMode #ui .jumpCluster button[data-k=J]{margin-bottom:0}
 #ui #shoeRun:disabled circle{fill:#1a1a1a!important;fill-opacity:1!important}
 #ui #shoeRun:disabled .stamina{stroke:#1a1a1a!important}
 @media(prefers-reduced-motion:reduce){#ui #shoeRun{transition:none}}
-#count{position:fixed;top:var(--ui-top);left:var(--ui-side);display:none;font-size:15px;padding:4px 10px;border:2px solid #1a1a1a;background:rgba(243,238,228,.85);pointer-events:none}
-#count.flash{animation:countFlash .5s ease-out}
-@keyframes countFlash{0%{background:#1a1a1a;color:#f3eee4}100%{background:rgba(243,238,228,.85);color:#1a1a1a}}
-#prompt{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);display:none;white-space:nowrap;font-size:15px;padding:6px 14px;background:rgba(243,238,228,.9);border:2px solid #1a1a1a;pointer-events:none}
 /* Idle cues follow a character. Open speech is docked below. */
 #bubble{position:fixed;left:0;top:0;display:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:26px;letter-spacing:3px;padding:15px 24px 31px;min-width:84px;background:none;border:0;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;animation:bubbleBob 1.8s ease-in-out infinite}
 #bubbleBody{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
@@ -329,8 +322,7 @@ body.storyLoading::after{content:"Loading Laces…";display:grid;place-items:cen
 <path d="M-11.8 85.7 A71.35 71.35 0 0 1 50 -21.35" stroke="#1a1a1a" stroke-opacity=".48"/>
 <path class="stamina" d="M-11.8 85.7 A71.35 71.35 0 0 1 50 -21.35" stroke="#7bef76" pathLength="100" stroke-dasharray="100 100"/>
 </g></svg></button></span></div></div>
-<div id="count"></div>
-<div id="ropeCount" style="position:fixed;display:none;transform:translateY(-100%);align-items:center;gap:10px;padding:3px 12px;border:3px solid #241f1c;border-radius:18px;box-shadow:0 3px #241f1c;background:#fff6df;white-space:nowrap;font:bold 46px/1 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#241f1c;pointer-events:none;z-index:5"><span></span><span style="font-size:17px;line-height:1.15"></span></div><div id="prompt"></div>
+<div id="ropeCount" style="position:fixed;display:none;transform:translateY(-100%);align-items:center;gap:10px;padding:3px 12px;border:3px solid #241f1c;border-radius:18px;box-shadow:0 3px #241f1c;background:#fff6df;white-space:nowrap;font:bold 46px/1 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#241f1c;pointer-events:none;z-index:5"><span></span><span style="font-size:17px;line-height:1.15"></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bubBoil" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence id="bubBoilN" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="bubble"><svg id="bubbleBody" aria-hidden="true"><path id="bubblePath" d=""/></svg><svg id="tkIdle" class="tk" viewBox="0 0 30 30" preserveAspectRatio="none"><path d="M16 27 L5 19 M22 19 L15 8 M28 13 L27 3"/></svg><svg id="tkOpen" class="tk" viewBox="0 0 48 28" preserveAspectRatio="none"><path d="M8 27 L4 12 M24 27 L24 4 M40 27 L44 12"/></svg><svg id="tkSide" class="tk" viewBox="0 0 26 48" preserveAspectRatio="none"><path d="M3 10 L24 4 M3 24 L25 24 M3 38 L24 44"/></svg><span id="bubbleLabel"><img id="boardShoe" class="boardShoe" alt=""><span class="chatDots">•••</span><svg class="bedIcon" viewBox="0 0 48 32" aria-hidden="true" fill="currentColor">
 <path d="M3.5 5Q3.5 3 5.5 3T7.5 5V20H41V13Q41 11 43 11T45 13V28Q45 30 43 30T41 28V24H7.5V28Q7.5 30 5.5 30T3.5 28Z"/>
 <path d="M10 17V13Q10 10 13 10H17Q20 10 20 13V17Z M22.5 17V8.5Q30 8 35 10Q39 11 39 17Z"/>
@@ -5822,10 +5814,6 @@ hud.addEventListener('click',e=>{
 // This listener is added before the enlarge listener below, so a click that opens the map does not also jump.
 // DEBUG JUMP (remove before launch): on by default. The backtick key switches it off.
 let debugJump=true;
-const debugLabel=document.createElement('div');
-debugLabel.textContent='DEBUG: click the map to jump  (` turns this off)';
-debugLabel.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;padding:4px 8px;font:12px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;white-space:nowrap;background:#fcfaf4;border:2px solid #1a1a1a;display:block;pointer-events:none;z-index:9';
-document.body.appendChild(debugLabel);
 hud.addEventListener('click',e=>{
   if(INTERIOR.on||INTERIOR.busy||!debugJump||!mapBox.classList.contains('big')) return;
   const r=hud.getBoundingClientRect();
@@ -5836,7 +5824,7 @@ hud.addEventListener('click',e=>{
   e.stopImmediatePropagation();
 });
 window.addEventListener('keydown',e=>{
-  if(e.key==='`'&&!globalThis.INTRO?.hold){ debugJump=!debugJump; debugLabel.style.display=debugJump?'block':'none'; }
+  if(e.key==='`'&&!globalThis.INTRO?.hold)debugJump=!debugJump;
 });
 mapBox.addEventListener('click',e=>{if(!mapBox.classList.contains('big')&&!e.target.closest('#mapClose')){mapBox.classList.add('big');globalThis.gameSound?.ui('map')}});
 document.getElementById('mapClose').addEventListener('click',e=>{e.stopPropagation();mapBox.classList.remove('big');globalThis.gameSound?.ui('mapClose')});
@@ -6328,10 +6316,9 @@ function reset(){
   globalThis.compactRide?.reset();
   P.x=START.x;P.z=START.z;P.y=H(START.x,START.z)+BALL_R;P.vy=0;P.grounded=true;P.yaw=0;lookYaw=0;lookPitch=0;tiltKey=0;shoeView.returning=false;   // the view goes back to the start heading and the start tilt
   pieces.forEach(m=>{m.userData.got=false;m.visible=true;m.scale.set(1,1,1)});
-  closeTalk();bumpT=0;bumpMsgT=0;bumpHeld=false;talkNear=null;
-  bubbleEl.style.display='none';promptEl.style.display='none';
+  closeTalk();bumpT=0;bumpHeld=false;talkNear=null;
+  bubbleEl.style.display='none';
   resetQuest();
-  showCount();
 }
 function begin(){if(state==='title'||state==='end'){reset();state='play';hide();if(globalThis.INTRO)INTRO.onBegin()}}
 // ---- input ----
@@ -6705,7 +6692,6 @@ const shoeRun=(()=>{
   };
 })();
 
-const countEl=document.getElementById('count'), promptEl=document.getElementById('prompt');
 const bubbleEl=document.getElementById('bubble'), bubbleTextEl=document.getElementById('bubbleText');
 // the bubble's outline: a soft cloud with a tail at the bottom centre (the tip sits on the head); redrawn when its size changes
 const bubbleBody=document.getElementById('bubbleBody'), bubblePath=document.getElementById('bubblePath');
@@ -6753,7 +6739,7 @@ function sizeBubble(){
 }
 const msgEl=document.getElementById('msg');
 const POP_T=0.4, BUMP_T=0.22, TALK_R=3, HEAD_H=1.18;   /* was 1.35: the bubble's tail now touches the top of the head (owner 20 Dec) */   // pickup pop and bump squash (seconds), talk range (units), a bubble's height above a walker's feet (a person is 1.2 units tall)
-let bumpT=0, bumpMsgT=0, bumpHeld=false;   // squash left after a bump, prompt time left after a bump, and whether the scribble is still pressed against a blocker
+let bumpT=0, bumpHeld=false;   // Squash once on contact until the player moves away.
 let talk=null;      // the key of the character in the open dialogue (0 to 62, or 'couple'), or null
 let talkNear=null;  // the nearest talker within TALK_R, or null
 let msgWas='';      // the couple's message card, hidden while a dialogue is open and shown again after
@@ -8084,11 +8070,6 @@ const talkers=[
   ...(ROPE.ok?ROPE.hs.filter(h=>TALK_LINES[h.ch]!==undefined).map(h=>({key:h.ch,obj:h.m,off:HEAD_H*CEM_MOUSE_SCALE*CHAR_SCALE})):[])   // JUMP ROPE holders
 ];
 const _tp=new THREE.Vector3(), _cv=new THREE.Vector3(), _sv=new THREE.Vector3();
-function showCount(){countEl.textContent=`Pieces ${pieces.filter(m=>m.userData.got).length} of ${pieces.length}`}
-function pieceTaken(){
-  showCount();
-  countEl.classList.remove('flash');void countEl.offsetWidth;countEl.classList.add('flash');   // restart the flash
-}
 // Street conversations open with a short pop before the first letter.
 let streetLine=null;
 function typeStop(){streetLine?.cancel();streetLine=null}
@@ -8174,7 +8155,7 @@ function boardCallout(){
   if(!board)return;
   return {obj:board.m,rideModel:board.kind==='scooter'?board.shopModel:board.cycle,rideName:board.kind==='skate'?'skateboard':board.kind,key:'skateboard',off:board.h*board.editScale+.24,onSelect(){
     if(!parkedBoard(board)||globalThis.WARDROBE?.ride)return;
-    bubbleEl.style.display='none';talkNear=null;RIDE_API.mount(board);
+    bubbleEl.style.display='none';talkNear=null;RIDE_API.hopOn(board);
   }};
 }
 function tapSleep(){
@@ -8191,9 +8172,9 @@ bubbleEl.addEventListener('pointerdown',e=>{
   if(talk===null||!(streetLine?.typing||streetLine?.waiting))return;
   e.preventDefault();e.stopPropagation();streetLine.finish();
 },true);
-// once a frame: the nearest talker, the bubble above their head, and the prompt line
+// once a frame: the nearest talker, the bubble above their head and any open dialogue
 function updateTalkUI(){
-  if(globalThis.compactRide?.active){talkNear=null;bubbleEl.style.display="none";promptEl.style.display="none";return}
+  if(globalThis.compactRide?.active){talkNear=null;bubbleEl.style.display="none";return}
   if(talk!==null){const tt=talkers.find(q=>q.key===talk);let far=false;   /* TALK WALK: walking away ends the talk */
     if(tt){tt.obj.getWorldPosition(_tp);far=Math.hypot(_tp.x-P.x,_tp.z-P.z)>TALK_R+1}
     if(far||inp.F||inp.B){const y=TALK_CAM.yaw;closeTalk();P.yaw=y;lookYaw=0}}
@@ -8273,18 +8254,6 @@ function updateTalkUI(){
     }
     bubbleEl.style.top=Math.max(minY,Math.min(innerHeight-44,(1-_sv.y)/2*innerHeight))+'px';
   }
-  // the prompt: a blocker just hit or straight ahead, then a piece close by, then the arch
-  let text='';
-  if(state==='play'&&talk===null){
-    const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
-    const ahead=inp.F&&solids.some(o=>hits(P.x+fx*0.9,P.z+fz*0.9,o,0.2));
-    if((bumpMsgT>0||ahead)&&!INTERIOR.approach&&!INTERIOR.busy)text='Blocked. Walk around it.';
-    else if(pieces.some(m=>!m.userData.got&&Math.hypot(P.x-m.userData.x,P.z-m.userData.z)<4.5))text='A torn piece of the map is close.';
-    else if(Math.hypot(P.x-ARCH.x,P.z-ARCH.z)<9)text='The arch at Grand Army Plaza.';
-  }
-  if(promptEl.textContent!==text)promptEl.textContent=text;
-  promptEl.style.display=text?'block':'none';
-  countEl.style.display='none';   // no pieces, so no counter
 }
 // ---- the quest: a child has lost a tooth, and the inventory that carries it ----
 // The values are in one place here. The giver is cast key 15 (Iris), a walker who talks, chosen for the most child-like silhouette on the sheet.
@@ -8304,7 +8273,6 @@ const MISSION_GIVERS=Object.create(null);
 let questStage=0;
 let questAsked=false;               // true once the talk with the tooth's giver has opened: the tooth can be picked up only after that                   // 0: the tooth is still on the sidewalk; 1: the scribble holds it; 2: given back, candy handed over (finished, once)
 const inv={tooth:0,candy:0,hotdog:0,lemonade:0};        // item counts; changed only by invAdd and invTake
-let toastTimer=0;
 // ink-and-paper item drawings, in a 64 x 64 box, with the same SK_INK and SK_PAPER as the characters
 function drawTooth(x){
   x.beginPath();
@@ -8351,23 +8319,18 @@ const INV_DEFS=[
   {id:'tooth',name:'Tooth',desc:'A small white tooth from the sidewalk. Its owner wants it back.',draw:drawTooth},
   {id:'candy',name:'Candy',desc:'A small wrapped sweet, a thank-you for the tooth.',draw:drawCandy}
 ];
-const questCSS=document.createElement('style');
-questCSS.textContent=`
-#quest{position:fixed;top:var(--ui-top);left:50%;transform:translateX(-50%);display:none;white-space:nowrap;font-size:15px;padding:6px 14px;background:rgba(243,238,228,.9);border:2px solid #1a1a1a;pointer-events:none}`;
-document.head.appendChild(questCSS);
-const toastEl=document.createElement('div');toastEl.id='quest';document.body.appendChild(toastEl);
 function invIcon(d){const c=document.createElement('canvas');c.width=192;c.height=192;const x=c.getContext('2d');x.setTransform(3,0,0,3,0,0);x.lineJoin='round';x.lineCap='round';d.draw(x);return c}
 const coinArt='<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#f2c94c" stroke="#1a1a1a" stroke-width="2.5"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#c99a1f" stroke-width="2"/><text x="16" y="21" text-anchor="middle" font-family="Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif" font-weight="bold" font-size="13" fill="#1a1a1a">$</text></svg>';
 /*POCKET_JS*/
 function invAdd(id){inv[id]=(inv[id]??0)+1;renderInv()}
 function invTake(id){inv[id]=Math.max(0,inv[id]-1);renderInv()}
-function questToast(msg){toastEl.textContent=msg;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastEl.style.display='none'},2600)}
+
 
 // the pick-up, once a frame in step: the same distance and height as the map pieces; only while the tooth is still out there
 function tryTakeTooth(){
   if(questStage!==0||!questAsked)return;
   if(Math.hypot(P.x-QUEST.toothX,P.z-QUEST.toothZ)>=QUEST.pickR||Math.abs(P.y-toothMesh.position.y)>=QUEST.pickY)return;
-  questStage=1;toothMesh.visible=false;invAdd('tooth');questToast('You found the tooth.');
+  questStage=1;toothMesh.visible=false;invAdd('tooth');
 }
 // the giver's line when a talk opens: null for everyone else (a line from their own TALK_LINES set is used). Handing over the tooth happens here, once.
 function questTalk(key){
@@ -8379,7 +8342,6 @@ function questTalk(key){
 // a new visit (reset): the tooth is back on the sidewalk, and the pack is empty
 function resetQuest(){
   questStage=0;questAsked=false;inv.tooth=0;inv.candy=0;toothMesh.visible=true;if(invBigEl.open)invBigEl.close();
-  clearTimeout(toastTimer);toastEl.style.display='none';
   renderInv();
 }
 renderInv();
@@ -8551,7 +8513,9 @@ function flexAttentionArrow(m,dt){
 const MH={
   get P(){return P}, scene, cam, H, surfaceY,
   hud(text){if(MISSIONS.active){const t=mHud.querySelector('.t');if(t)t.textContent=text}},
-  toast(msg){questToast(msg)},
+  // Existing missions call this hook alongside their rewards and progress updates.
+  // Keep those scripts compatible without creating a boxed notification.
+  toast(){},
   near(x,z,r){return Math.hypot(P.x-x,P.z-z)<r},
   rnd(seed){let s=seed||1;return ()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}},
   save(k,v){try{localStorage.setItem('scribble.'+k,JSON.stringify(v))}catch(e){}},
@@ -8897,7 +8861,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     if(v.parkHome)v.parkHome();else v.updatePose(x,z);VEH.push(v);
   }
   globalThis.RIDES=VEH;
-  globalThis.RIDE_API={mount:v=>mount(v),dismount:()=>dismount(),hopOff:()=>dismount(true)};   /* fix_phase2 */
+  globalThis.RIDE_API={mount,hopOn,dismount:()=>dismount(),hopOff:()=>dismount(true)};   /* fix_phase2 */
   // Use the shoe controls and street collision step. Riding momentum is local to this mount.
   // Resolve the top surface, including pavement laid over a grass sheet.
   function rideSurface(x,z,kind){
@@ -8970,6 +8934,10 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     const s={speed:0,lean:0,push:0,air:0,land:0,pitch:0,flip:0,spin:0,rail:null,
       slide:0,slideHeld:false,whip:0,lockout:0,trick:'',trickTime:0,grind:false,view:0,charge:0,fullOllie:false,freeOllie:false,tapTrick:'',swipe:null,buttonAir:false,shove:0,lift:0};
     if(bike)s.balance=bikeBalance(s);
+    if(!board)s.tie=(j,point)=>{
+      const cord=rideCords[j];
+      if(cord.m.visible)drapeCord(cord,cord.pts[wrapSteps+dropSteps].copy(point),bike?1:v.editScale);
+    };
     let clearTime=1;
     s.bump=(speed,dt)=>{
       // Require separation before another bump, even with throttle held.
@@ -9195,7 +9163,6 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         s.land=1;
         if(board)globalThis.SKATE_LESSONS?.land(s.trick);
         s.landingName=s.grind?'Rail grind':s.trick;
-        if(s.landingName)MH.toast(s.landingName+'!');
         s.grind=s.fullOllie=s.freeOllie=s.buttonAir=false;s.trick=s.tapTrick='';s.air=s.flip=s.spin=s.whip=s.shove=s.lift=0;
       }
       const wheel=(board?.235:scooter?.4:.34*v.w)*v.editScale;
@@ -9235,6 +9202,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     m.rotation.set(0,yaw,nose,'YXZ');
     m.rotateX(bank);
     m.position.set(P.x,P.y-BALL_R,P.z);
+    s.boarding?.vehicle(m);
     shoeRoot.position.y=0;
     // The deck's trucks are at ±29%. Keep the soles on the grip tape,
     // releasing only the back foot during the drive and both for a flip.
@@ -9265,6 +9233,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       pv.position.set(0,0,0);
       pv.rotation.z=(nose*along+bank*side)*(1-(back?press:0))-face*.1*kick;
       shoeShow(g,frame,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
+      v.motion.boarding?.foot(g,j);
       impactShoe(v,j);S.wx=g.position.x;S.wz=g.position.z;
       const shadow=S.shadow,ink=shadow.userData.card;
       shadow.visible=PS.shadow.show;
@@ -9285,6 +9254,93 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     if(s.impact?.tether)deckCords(v,deck);
     else for(const cord of rideCords)cord.m.visible=false;
     sockFrame();
+  }
+  // Street taps move the shoes to the ride. A board called from Pocket
+  // rolls under them instead. Scripted starts still place the rider directly.
+  function hopOn(v,summon=false){
+    if(!P.grounded||W.ride?.motion?.boarding||INTERIOR.on||INTERIOR.busy||v.m.userData.editHidden)return;
+    const from=new THREE.Vector3(P.x,P.y,P.z),to=from.clone();
+    const parked=v.m.position.clone(),rotation=v.m.quaternion.clone();
+    const ease=THREE.MathUtils.smoothstep;
+    if(!summon){
+      // A ride may be leaning on a rack, or behind a fence. Stop the
+      // approach at the last clear point and bring the ride the rest of the way.
+      const dx=v.x-P.x,dz=v.z-P.z,n=Math.ceil(Math.hypot(dx,dz)/.12);
+      for(let i=1;i<=n;i++){
+        const x=from.x+dx*i/n,z=from.z+dz*i/n;
+        if(!openGround(x,z,SHOE_CLEARANCE))break;
+        const y=playerGround(x,z)+BALL_R;
+        if(Math.abs(y-to.y)>.16)break;
+        to.set(x,y,z);
+      }
+    }else{
+      parked.set(P.x-.82*Math.sin(P.yaw),P.y-BALL_R,P.z-.82*Math.cos(P.yaw));
+      rotation.setFromAxisAngle(v.m.up,P.yaw+Math.PI/2);
+    }
+    if(!mount(v))return;
+    const s=v.motion;
+    cancelRideJump();
+    // Walking pivots at the toe or heel. Match the middle of the painted
+    // sole before blending into the deck or the two moving pedal contacts.
+    const feet=SHOES.map(({card:g,stepYaw})=>{
+      const {card,pv}=g.userData,n=card.userData.n,F=PSF[n]||PSF[PS.idleFrame];
+      const point=new THREE.Vector3(((F.toe[0]+F.heel[0])*.5-F.dx)*SHOE_PU,
+        (SHOE_META[n].h-F.toe[1]+F.dy)*SHOE_PU,0).add(card.position);
+      pv.updateMatrix();g.updateMatrix();
+      if(stepYaw!=null)point.set(-SHOE_L*.5,0,0);
+      else point.applyMatrix4(pv.matrix);
+      point.applyMatrix4(g.matrix);
+      return {point,scale:g.scale.clone(),angle:pv.rotation.z,yaw:g.rotation.y,model:stepYaw!=null};
+    });
+    const distance=from.distanceTo(to);
+    const flight=.37+Math.min(.16,distance*.065);
+    const height=.38+Math.min(.18,distance*.075)+(v.kind==='bike'?.12:0);
+    let elapsed=0,t=0;
+    s.boarding={
+      get view(){return ease(t,0,.76)},
+      get tether(){return ease(t,.68,.95)},
+      step(dt){
+        const previous=elapsed;
+        elapsed+=dt;
+        t=(elapsed-.06)/flight;
+        const u=ease(t,0,1);
+        P.x=from.x+(to.x-from.x)*u;P.z=from.z+(to.z-from.z)*u;
+        P.y=playerGround(P.x,P.z)+BALL_R;
+        if(previous<.06&&elapsed>=.06)globalThis.gameSound?.hit('jump');
+        if(t>=1){
+          s.boarding=null;
+          s.land=1;
+          globalThis.gameSound?.hit('land');
+        }
+      },
+      vehicle(m){
+        const u=ease(t,-.08,.67);
+        m.position.lerpVectors(parked,to,u);
+        m.position.y-=BALL_R*u;
+        m.quaternion.slerp(rotation,1-u);
+      },
+      foot(g,j){
+        const start=feet[j],u=clamp((t-(j?0:.065))/.935,0,1);
+        const arc=4*u*(1-u),blend=ease(u,0,1);
+        const squash=(1-ease(Math.abs(t),0,.15))*.13;
+        const facing=Math.sign(start.scale.x),target=Math.sign(g.scale.x);
+        // The stock high-tops can turn through a rear view. Keep flat
+        // wardrobe drawings readable instead of rotating them edge-on.
+        const face=start.model||u>=.5?target:facing;
+        if(start.model){
+          const yaw=start.yaw+(facing===target?0:Math.PI);
+          const delta=g.rotation.y-yaw;
+          g.rotation.y=yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*blend;
+        }
+        g.position.lerp(start.point,1-blend);
+        g.position.y+=height*arc*(j?1:.9);
+        g.scale.x=face*THREE.MathUtils.lerp(Math.abs(start.scale.x),Math.abs(g.scale.x),blend);
+        g.scale.y=THREE.MathUtils.lerp(start.scale.y,g.scale.y,blend)*(1-squash);
+        g.scale.z=THREE.MathUtils.lerp(start.scale.z,g.scale.z,blend);
+        const pv=g.userData.pv;
+        pv.rotation.z=THREE.MathUtils.lerp(start.angle,pv.rotation.z,blend)+face*(j?.19:-.24)*arc;
+      }
+    };
   }
   function mount(v){
   if(!v.available()||homeClimb)return;
@@ -9308,12 +9364,8 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     lookYaw=0;
   }
   v.m.rotation.x=0;
-  if(v.kind==='skate'){
-    v.skating=v.motion;if(lesson?.issuing)return;
-    MH.toast('Release Jump to ollie · Swipe off for a trick · Hold for height');
-    return;
-  }
-  if(!globalThis.P2?.running)MH.toast(v.kind==='bike'?'Tap Back to wheelie · Forward and Back to balance':'Swipe off Jump to tailwhip · Exit below the watch');
+  if(v.kind==='skate')v.skating=v.motion;
+  return true;
   }
   /*RIDE_EXIT*/
   function dismount(hop=false){
@@ -9340,11 +9392,12 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   }}
   MH.onTap(ray=>{
     if(INTERIOR.on)return false;
+    if(W.ride?.motion?.boarding)return true;
     if(W.ride&&ray.intersectObject(W.ride.m,true).length){if(!globalThis.SKATE_LESSONS?.active())dismount(true);return true}
     for(const v of VEH){
       if(!v.available()||v.free||v.ridden||!v.m.visible||v.m.userData.editHidden)continue;
       if(Math.hypot(P.x-v.x,P.z-v.z)>3+v.w*.5*(v.editScale-1))continue;
-      if(ray.intersectObject(v.m,true).length){mount(v);return true}
+      if(ray.intersectObject(v.m,true).length){hopOn(v);return true}
     }
     return false});
   // Pedals stay level as the crank rotates. Bind each sole and cord to the
@@ -9388,7 +9441,10 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         if(d>eyeDepth-.035)p.lerp(cam.position,tension*nearKnot*(d-eyeDepth+.035)/Math.max(.1,d));
       }
     }
-    cord.draw((.009+.003*tension)*k);
+    // Wrap the grips once the ride is upright and the shoes descend.
+    const wrap=W.ride.motion.boarding?.tether??1;
+    if(wrap)cord.draw((.009+.003*tension)*k*wrap);
+    else cord.m.visible=false;
   }
   function scooterCords(model,k){
     // The T-bar belongs to the fixed fork. Only the deck spins in a tailwhip.
@@ -9424,6 +9480,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       g.scale.set(k*facing,k,k);
       g.userData.pv.position.set(0,0,0);g.userData.pv.rotation.z=0;
       shoeShow(g,frame,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
+      v.motion.boarding?.foot(g,j);
       impactShoe(v,j);S.wx=g.position.x;S.wz=g.position.z;
       S.shadow.visible=false;
       // Helix around the slanted rubber grip, with a soft drape to the eyelet.
@@ -9451,6 +9508,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     m.position.set(P.x,P.y-BALL_R+.112*k*tuck,P.z);
     m.rotation.set(0,yaw,pitch,'YXZ');
     m.rotateX(bank);
+    s.boarding?.vehicle(m);
     shoeRoot.position.y=0;
     if(bike){
       wheelieMeter.hidden=!s.balance.active||mapBox.classList.contains('big')||!!globalThis.rideShopOpen;
@@ -9508,6 +9566,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         pv.rotation.z=(pitch*along+bank*side)*(1-(back?down:0));
         pv.rotation.z+=face*(back?-.10:.07)*(clear+load+spring);
         shoeShow(g,frame,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
+        v.motion.boarding?.foot(g,j);
         impactShoe(v,j);S.wx=g.position.x;S.wz=g.position.z;
       }
       if(hinge)scooterCords(hinge.parent,k);
@@ -9528,7 +9587,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     const v=W.ride;
     if(!v){lastX=null;return}
     if(INTERIOR.on){dismount();return}
-    const dd=lastX===null?0:Math.hypot(P.x-lastX,P.z-lastZ);
+    const dd=lastX===null||v.motion.boarding?0:Math.hypot(P.x-lastX,P.z-lastZ);
     if(dd<2)v.dist+=dd;
     const hit=v.motion.impact;
     if(hit&&(hit.age+=dt)>(hit.tether?.8:.54))v.motion.impact=null;
@@ -9538,9 +9597,9 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     // The ride selects its own frame after the walking pass.
     for(const S of SHOES){
       if(S.card.userData.card.geometry!==chargePlane)
-        flexLaces(S,dt,!P.grounded&&!v.motion.rail,0);
+        flexLaces(S,dt,!!v.motion.boarding||(!P.grounded&&!v.motion.rail),0);
     }
-    lastX=P.x;lastZ=P.z;
+    lastX=v.motion.boarding?null:P.x;lastZ=P.z;
     const m=MISSIONS.active;if(m&&m.id===v.K.id){MH.hud('Ride the '+v.K.name+': '+Math.min(60,Math.floor(v.dist))+' / 60');if(v.dist>=60)missionDone(m.id,'You rode the '+v.K.name+' 60 units!')}
   });
   for(const kind of ['scooter','bike','skate']){const K=KINDS[kind],v=VEH.find(u=>u.kind===kind);
@@ -10244,11 +10303,7 @@ globalThis.JOBS_ART={DEL,MET,CRS,PIG,BNB,DOG,posters};
   MH.onStep(()=>{
     if(INTERIOR.on||!globalThis.WARDROBE?.ride?.motion){skS.air=false;return}
     if(!P.grounded){skS.air=true;return}
-    if(skS.air&&MISSIONS.active?.id==='phys.skatepark'){
-      skS.count++;
-      const move=WARDROBE.ride.motion.landingName;
-      MH.toast((move?move+'!':['Ollie!','Nice air!','Big air!','Smooth landing!','Sick!'][skS.count%5])+' '+skS.count+' of 5');
-    }
+    if(skS.air&&MISSIONS.active?.id==='phys.skatepark')skS.count++;
     skS.air=false;
   });
   RIDE_API.startSkatepark=()=>{
@@ -10802,7 +10857,7 @@ function stepPlayer(dt){
   if(globalThis.SKATE_LESSONS?.hold()||globalThis.LEND?.hold(dt)||globalThis.BLOOM?.hold(dt))return;
   if(globalThis.INTRO&&INTRO.holdStep(dt))return;   /* INTRO: hanging from the wire */
   if((inp.F||inp.B)&&Math.abs(lookYaw)>0.001){P.yaw+=lookYaw;lookYaw=0}   /* fix_lookwalk: walking goes where the view looks */
-  bumpT=Math.max(0,bumpT-dt);bumpMsgT=Math.max(0,bumpMsgT-dt);
+  bumpT=Math.max(0,bumpT-dt);
   if(state==='near'&&inp.J){inp.J=false;sit();return}
   if(state!=='play'&&state!=='near')return;
   const turn=(inp.L?shoeStick.weight('L'):0)-(inp.R?shoeStick.weight('R'):0);
@@ -10810,6 +10865,11 @@ function stepPlayer(dt){
   if(!motion)P.yaw+=turn*2.2*dt;
   const dir=(inp.F?shoeStick.weight('F'):0)-(inp.B?shoeStick.weight('B'):0);
   if(motion&&mapBox.classList.contains('big')){motion.charge=0;return}
+  if(motion?.boarding){
+    cancelRideJump();
+    motion.boarding.step(dt);
+    return;
+  }
   if(plantStep(dt,motion,turn))return;
   // Ease out of the held pose in real time. Slow travel and vertical
   // integration together so a rebound keeps its height and landing arc.
@@ -10905,10 +10965,10 @@ function stepPlayer(dt){
   }
   // Charge only for steps that actually got past the collision solver.
   shoeRun.walking=shoeRun.eligible&&walkDir>0&&((P.x-rampX)*fx+(P.z-rampZ)*fz)>1e-5;
-  // walking into a blocker: one short squash on first contact, and a prompt; the collision itself is unchanged
+  // One short squash on first contact with a blocker.
   if(motion)motion.bump(impactSpeed,dt);
   if(motion&&pushed){motion.speed*=Math.exp(-9*dt);motion.balance?.stop()}
-  if(pushed&&!bumpHeld){bumpT=BUMP_T;bumpMsgT=1.2}
+  if(pushed&&!bumpHeld)bumpT=BUMP_T;
   bumpHeld=pushed;
   const onRamp=ramp&&P.grounded&&!pushed;
   if(inp.J&&P.grounded){P.vy=motion?motion.takeoff():(globalThis.LEND?.jumpSpeed()??JUMP_V);P.grounded=false;P.jumping=true;globalThis.gameSound?.hit('jump')}
@@ -10938,7 +10998,7 @@ function stepPlayer(dt){
   }
   for(const m of pieces){
     const u=m.userData;
-    if(!u.got&&Math.hypot(P.x-u.x,P.z-u.z)<2.6&&Math.abs(P.y-m.position.y)<3.5){u.got=true;u.popT=0;pieceTaken()}   // the frame loop pops it, then hides it
+    if(!u.got&&Math.hypot(P.x-u.x,P.z-u.z)<2.6&&Math.abs(P.y-m.position.y)<3.5){u.got=true;u.popT=0}   // the frame loop pops it, then hides it
   }
   tryTakeTooth();
   const d=Math.hypot(P.x-COUPLE.x,P.z-COUPLE.z);
@@ -11564,7 +11624,7 @@ const INTRO=(()=>{
 body.opening #introBox .cloud{filter:none}
 body.opening #introBox .t{min-height:2.9em}
 #introBox button{background:#f5efe0!important;border-color:#f5efe0!important}
-body.opening :is(#mapBox,#ui,#where,#tasksBtn,#bubble,#count,#prompt,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn){display:none!important}
+body.opening :is(#mapBox,#ui,#where,#tasksBtn,#bubble,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn){display:none!important}
 body.opening #introBox{width:min(480px,var(--ui-width))!important;box-sizing:border-box}
 @media(max-height:520px){body.opening #introBox{padding:10px 22px!important;font-size:16px!important}}
 /* Spoken lines sit below. Route alerts must never inherit dialogue positioning. */
@@ -14179,7 +14239,7 @@ globalThis.P2=P2;
 // PLACEHOLDER art: the night tint, the clock, the extra wires and poles.
 const DAY=(()=>{
   const D={};
-  try{debugLabel.style.display='none'}catch(e){}   /* the DEBUG label is gone (owner, 22 Dec 2026) */
+
   const MORNING=7*60, EVE1=20*60, EVE2=23*60, SLEEP=25*60;   // minutes from midnight; past 24:00 is the small hours
   const RATE=(SLEEP-MORNING)/600;                            // 18 game hours in 10 real minutes
   const sv=MH.load('day',null)||{};

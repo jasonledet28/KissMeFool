@@ -42,8 +42,9 @@ function streetStride(S,weight,k,height){
 // Keep perspective between feet and full 3D rotation within each step.
 const streetInk=shoeToon.clone()
 // Cloning uniforms would freeze the finish at the instant the game starts.
-streetInk.uniforms=shoeToon.uniforms
+streetInk.uniforms={...shoeToon.uniforms,rideView:{value:0}}
 streetInk.vertexShader=`
+ uniform float rideView;
  attribute vec4 pigment;
  attribute vec4 soleUV;
  varying vec4 tint;
@@ -65,7 +66,10 @@ streetInk.vertexShader=`
    // Keep the toe on the visible side of the pavement at low angles.
    vec4 surface=projectionMatrix*(anchor+vec4(0.,0.,depth*.12,0.));
    clip.z=surface.z*clip.w/surface.w;
-   gl_Position=clip;
+   // Ease into the deck camera while the feet lift off the street.
+   vec4 eye=modelViewMatrix*vec4(position,1.);
+   vP=mix(vP,eye.xyz,rideView);
+   gl_Position=mix(clip,projectionMatrix*eye,rideView);
  }`
 function walkFoot(S,m,attr){
  const side=S.o.side>0?1:-1
@@ -137,7 +141,10 @@ function syncFeet(active=true){
  const wardrobe=globalThis.WARDROBE,ride=wardrobe?.ride
  const skating=!wire&&ride?.kind==='skate'&&ride.skating
  // Special footwear carries its own artwork and child meshes.
- if((ride&&!skating&&!wire)||!ordinaryPair())return
+ if(!ordinaryPair())return
+ // Keep the same 3D high-tops from takeoff through pedal or deck contact.
+ const boarding=!wire&&ride?.motion?.boarding
+ streetInk.uniforms.rideView.value=boarding?boarding.view:0
  for(let j=0;j<2;j++){
   const S=SHOES[j],g=S.card,{card:plane,pv}=g.userData,n=plane.userData.n
   const {m,attr,anchor}=pair[j]
@@ -147,7 +154,7 @@ function syncFeet(active=true){
    m.material=streetInk
    walkFoot(S,m,attr)
   }else{
-   m.material=shoeToon
+   m.material=boarding?streetInk:shoeToon
    const bow=!wire&&!skating&&S.bow?.active===n?S.bow:null
    // Airborne cards share the jump drawing. On the wire the whole high-top
    // swings about the eyelet, with the same flat side profile as standing.
@@ -157,7 +164,7 @@ function syncFeet(active=true){
    m.scale.copy(g.scale).multiplyScalar(SHOE_PU)
    const roll=Math.sign(g.scale.x)*(pv.rotation.z-(wire?hangingPitch:0))
    m.quaternion.copy(g.quaternion).multiply(footRoll.setFromAxisAngle(rollAxis,roll))
-   if(skating)skateFoot(ride,j,m,attr,plane)
+   if(skating&&!boarding)skateFoot(ride,j,m,attr,plane)
    if(wire){
     // Attach the actual top eyelet to the end of the original hanging lace.
     footOffset.fromBufferAttribute(attr,anchor).multiply(m.scale).applyQuaternion(m.quaternion)
@@ -173,6 +180,21 @@ function syncFeet(active=true){
     footOffset.set(plane.position.x+HighTops.origin(n)*SHOE_PU,0,0)
     pv.updateWorldMatrix(true,false)
     pv.localToWorld(m.position.copy(footOffset))
+   }
+  }
+  if(!wire&&ride?.motion?.tie){
+   // Use a vertex on the animated knot. The 2D lace drawing sits higher,
+   // especially when the scooter's pushing foot rolls onto its toe.
+   const foot=pair[j]
+   if(foot.knot===undefined){
+    const {pieces,tri}=HighTops.model,part=pieces.findIndex(p=>p.name==='Bow knot')
+    const i=tri.findIndex((id,k)=>k%4===3&&id===part)
+    foot.knot=i<0?-1:tri[i-3]
+   }
+   if(foot.knot>=0){
+    // Three r128 localToWorld reads the cached transform until render.
+    m.updateWorldMatrix(true,false)
+    ride.motion.tie(j,m.localToWorld(footOffset.fromBufferAttribute(attr,foot.knot)))
    }
   }
   attr.needsUpdate=true

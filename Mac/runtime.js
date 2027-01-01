@@ -442,7 +442,7 @@ window.runLab=async data=>{
   if(Array.isArray(data.clawPrizes))MH.save('arcade.claw.won',data.clawPrizes)
   window.saveClawPrizes=clawPrizes=>{
    try{window.webkit.messageHandlers.studio.postMessage({worldEdit:{clawPrizes},request:-2})}
-   catch{MH.toast('Could not save your claw prizes.')}
+   catch{console.warn('Could not save your claw prizes.')}
   }
  }
  // The high-tops and street cast follow every playable start. Ghost
@@ -667,9 +667,9 @@ window.runLab=async data=>{
   const worldSaved=window.playEditSaved
   window.playEditSaved=(ok,id,reason)=>{
    if(pendingFurniture&&id===pendingFurniture.request){pendingFurniture.finish(ok,reason);return}
-   if(id===-2){if(!ok)MH.toast('Could not save your claw prizes.');return}
+   if(id===-2){if(!ok)console.warn('Could not save your claw prizes.');return}
    if(id!==-1)return worldSaved?.(ok,id,reason)
-   if(!ok)MH.toast('Game tools could not be saved on this device.')
+   if(!ok)console.warn('Game tools could not be saved on this device.')
   }
  }
  if(!data.streetPreview)refreshMuralSides()
@@ -1318,9 +1318,9 @@ window.runLab=async data=>{
    P.yaw=approach.yaw
    if(data.mode==='bodega')lookPitch=approach.pitch
   }
-  else if(data.mode==='bodega')MH.toast('No clear Bodega approach. Starting at your scene pin.')
-  else if(venue)MH.toast('This entrance is missing from the scene.')
-  else if(data.mode==='soda209')MH.toast('209 Soda Station is missing from this scene.')
+  else if(data.mode==='bodega')console.warn('No clear Bodega approach. Starting at your scene pin.')
+  else if(venue)console.warn('This entrance is missing from the scene.')
+  else if(data.mode==='soda209')console.warn('209 Soda Station is missing from this scene.')
   if(data.mode==='water')P.yaw=Math.PI
   if(preview==='grass')P.yaw=Math.PI/2
   if(preview==='puddle'){
@@ -1342,7 +1342,6 @@ window.runLab=async data=>{
  if(data.mode==='tricks')RIDE_API.startSkatepark()
  if(data.mode==='treehouse')enterHome()
  if(data.activity)launchActivity(data.activity)
- if(typeof debugLabel!=='undefined')debugLabel.style.display='none'
  if(data.streetPreview){lookPitch=-REST_PITCH+.045;return null}
  window.lacesPlaytest?.ready()
  if(!data.lineup)requestAnimationFrame(warmWorldCanvases)

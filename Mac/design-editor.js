@@ -26,9 +26,7 @@ const uiPatterns=[
  ]],
  ['Prompts and choices',[
   ['talkCue','Talk indicator','Above a character who is ready to talk.','Three dots invite a tap. The outline can move gently while the bubble stays still.'],
-  ['p2Choice','Story choice','A decision during a story.','Name the choices clearly. Wait for an answer before advancing.'],
-  ['prompt','Action prompt','Near a place or object that offers an action.','Show a short hint while the action is available. Clear it when the player moves away.'],
-  ['quest','Quest prompt','The active objective at the top of the screen.','Give the player one clear task. Let a temporary alert take its place, then restore it.']
+  ['p2Choice','Story choice','A decision during a story.','Name the choices clearly. Wait for an answer before advancing.']
  ]],
  ['Location and time',[
   ['where','Street name','Below the small map.','Update the name as the player moves. Keep the label short enough to clear other controls.'],
@@ -38,7 +36,6 @@ const uiPatterns=[
  ['Counters and progress',[
   ['gumCount','Gum counter','The top center during the gum hunt.','Count a stomp once, as the gum reaches the counter. Give the last pickup time to register before the next instruction.'],
   ['coinCount','Coin counter','On Pocket when the player earns or spends money.','Pulse the balance when it changes. A cancelled purchase leaves it alone.'],
-  ['count','Pieces counter','A collection challenge with a fixed goal.','Show the collected amount and the goal together. Flash once when a piece is added.'],
   ['ropeCount','Jump rope score','During jump rope and at the end of the round.','Count a successful jump once. Keep the final score visible long enough to read.'],
   ['mHud','Mission progress','A task that tracks several steps.','Pair the current action with its progress. Update the numbers without covering the watch.']
  ]],
@@ -51,7 +48,7 @@ const uiGuide=new Map(uiPatterns.flatMap(([group,rows])=>rows.map(([id,name,wher
 const guideCategories=['All','Dialogue','Controls','Tasks','Watch & Pocket','Shops','Create','Games']
 function categoryFor(id){
  if(['introBox','bubble','talkCue','p2Choice'].includes(id))return 'Dialogue'
- if(['tasksBtn','tasksPanel','quest','p2Timer'].includes(id))return 'Tasks'
+ if(['tasksBtn','tasksPanel','p2Timer'].includes(id))return 'Tasks'
  if(['mapBox','pocketButton','invBig','coinCount'].includes(id))return 'Watch & Pocket'
  if(id==='decorateHome')return 'Create'
  if(id==='ropeCount')return 'Games'
