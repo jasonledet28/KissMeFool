@@ -1,0 +1,31 @@
+// Isolate Studio's saved profiles from real preferences and from device debug changes.
+const assert=require('node:assert/strict'),fs=require('node:fs')
+const window={},key='scribble.deviceSettings.v1'
+let raw
+const storage={
+ getItem(k){assert.equal(k,key);return raw},
+ setItem(k,v){assert.equal(k,key);raw=v}
+}
+Function('window','localStorage',fs.readFileSync(__dirname+'/device-settings.js','utf8'))(window,storage)
+const profiles=window.lacesDeviceSettings
+const defaults={phone:{distance:70,height:110,shoes:150,joystick:100,jump:100},tablet:{distance:100,height:100,shoes:100,joystick:100,jump:100}}
+assert.deepEqual(profiles.read(),defaults)
+raw='invalid JSON'
+assert.deepEqual(profiles.read(),defaults)
+const edited=profiles.read()
+edited.phone.distance=155
+edited.phone.joystick=135
+edited.tablet.jump=75
+edited.tablet.height=80
+edited.tablet.shoes=130
+assert.equal(profiles.save(edited),true)
+assert.deepEqual(profiles.read(),edited)
+const snapshot=profiles.normalize(edited)
+snapshot.phone.distance=100
+assert.deepEqual(profiles.read(),edited)
+assert.deepEqual(profiles.normalize({phone:{height:145,shoes:149,distance:'85'},tablet:null}),defaults)
+assert.deepEqual(profiles.normalize({phone:{height:140,shoes:70,distance:170}}).phone,{height:140,shoes:70,distance:170,joystick:100,jump:100})
+storage.setItem=()=>{throw Error('full')}
+assert.equal(profiles.save(defaults),false)
+assert.deepEqual(profiles.read(),edited)
+console.log('Device settings defaults, range checks, isolation, persistence and write failure passed.')

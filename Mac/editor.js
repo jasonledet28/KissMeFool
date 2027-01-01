@@ -444,6 +444,7 @@ function draw(){
  if(page==='Dialogue'){dialogueStudio.draw(a);return}
  if(page==='Game Plan'){gamePlan.draw();return}
  if(page==='Missions'){missionIdeas.open(a);return}
+ if(page==='Device Settings'){deviceSettingsPage(area);return}
  if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
  if(page==='3D Object Study'){objectPage();return}
  if(page==='Building Editor'){area.innerHTML=buildingEditor();return}
@@ -818,6 +819,7 @@ async function playtest(mode,point,focus,readerPreview,study){
   try{data.homeDisplay=ScribbleCollection.read()}catch{}
   try{data.treehouseFurniture=ScribbleCollection.readFurniture()}
   catch{data.treehouseFurniture=null;data.treehouseFurnitureUnreadable=true}
+  data.deviceSettings=window.lacesDeviceSettings?.read()
   data.editorBuild=labBuild
   data.removedAssets=[...removedAssets]
   try{data.gameTools=JSON.parse(localStorage.getItem(gameToolsKey)||'{}')}catch{data.gameTools={}}

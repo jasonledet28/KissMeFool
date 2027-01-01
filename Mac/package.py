@@ -107,6 +107,7 @@ boil=game[game.index('<filter id="bubBoil"'):game.index('</filter>',game.index('
 nudge=game.split('#introBox button[aria-label="Next"] svg{')[1].split('`')[0]
 gumArt=game.split(':root{--gum-art:',1)[1].split('}',1)[0]
 panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('/*GUM_ART*/',gumArt).replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge,check_icon]))
+panels+='\n'+Path('Mac/device-settings.js').read_text()+'\n'+Path('Mac/device-settings-editor.js').read_text()+'\n'
 blocks=Path('Mac/blocks.js').read_text()
 patch('/*BLOCKS*/',blocks)
 patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','domino-rules','domino-table','park-chess','arcade-games','arcade-pinball','arcade-play']))
@@ -234,6 +235,6 @@ shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
 # studies so their opening still uses its own actors and drawing controls.
 from Demos.pack_opening import opening_cast
 with (out/'runtime.js').open('a') as runtime:
-    for module in ('playtest-dashboard','playtest-hooks','playtest-debug'):
+    for module in ('playtest-dashboard','playtest-hooks','device-settings','playtest-debug'):
         runtime.write('\n'+Path('Mac/'+module+'.js').read_text()+'\n')
     runtime.write('/* LIVE_OPENING_CAST */\n'+opening_cast(demo))

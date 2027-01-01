@@ -11,12 +11,13 @@ const shoeStick=(()=>{
  <g class="smile"><path d="M50 62Q59 77 70 61M55 54L55 57M65 54L65 57"/></g></g></g></svg>`
  style.textContent=`
  #shoeStick{display:none}
+ html:not(.stickMode) #ui button[data-k=J]{width:max(44px,calc(var(--phone-key,68px) * var(--jump-scale,1)));height:max(44px,calc(var(--phone-key,68px) * var(--jump-scale,1)))}
  html.stickMode #ui{align-items:flex-end;bottom:var(--ui-bottom);padding-inline:var(--ui-side)}
  html.stickMode #ui button:not([data-k=J]){display:none}
- html.stickMode{--jump-size:clamp(68px,12vmin,86px);--jump-gap:12px}
+ html.stickMode{--jump-size:calc(clamp(68px,12vmin,86px) * var(--jump-scale,1));--jump-gap:12px}
  html.stickMode #ui button[data-k=J]{width:var(--jump-size);height:var(--jump-size);margin-bottom:var(--jump-gap);opacity:.7}
  html.stickMode #ui button[data-k=J]:active{opacity:1}
- html.stickMode #shoeStick{display:block;width:clamp(118px,23vmin,158px);aspect-ratio:1;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;opacity:.52;transition:opacity .18s}
+ html.stickMode #shoeStick{display:block;width:calc(clamp(118px,23vmin,158px) * var(--joystick-scale,1));aspect-ratio:1;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;opacity:.52;transition:opacity .18s}
  #shoeStick svg{width:100%;height:100%;pointer-events:none;overflow:visible;stroke-linejoin:round;stroke-linecap:round}
  html.stickMode #shoeStick.held{opacity:.76;cursor:grabbing}
  #shoeStick .rim{fill:none;stroke:#211f1a;stroke-opacity:.61;stroke-width:2}

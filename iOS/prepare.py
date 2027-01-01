@@ -12,6 +12,17 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
     scene=read('scribble.world.877b679')
     if not scene or any(a.get('part') for a in scene['actors']) or scene.get('sound',{}).get('files'):
         raise ValueError('Expected a saved scene with built-in actors and bundled sounds')
+    # Only export numeric profile fields. The game validates ranges and supplies defaults.
+    try:
+        profiles=read('scribble.deviceSettings.v1')
+    except json.JSONDecodeError:
+        profiles={}
+    scene['deviceSettings']={}
+    for device in ('phone','tablet'):
+        row=profiles.get(device) if isinstance(profiles,dict) else None
+        if isinstance(row,dict):
+            scene['deviceSettings'][device]={k:row[k] for k in ('distance','height','shoes','joystick','jump')
+                if type(row.get(k)) is int and 70<=row[k]<=170 and row[k]%5==0}
     # Studio stores district-wide storefront kits separately from map edits.
     # Export only the playtest fields and let the runtime supply missing defaults.
     try:

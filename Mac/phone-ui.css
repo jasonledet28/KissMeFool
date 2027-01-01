@@ -13,10 +13,10 @@
  html body #ui div{gap:var(--phone-gap)}
  html body #ui button{width:var(--phone-key);height:var(--phone-key)}
  html:root.stickMode{
-  --jump-size:clamp(54px,16vmin,70px);
+  --jump-size:max(44px,calc(clamp(54px,16vmin,70px) * var(--jump-scale,1)));
   --jump-gap:4px;
  }
- html:root.stickMode #ui #shoeStick{width:clamp(96px,27vmin,118px)}
+ html:root.stickMode #ui #shoeStick{width:calc(clamp(96px,27vmin,118px) * var(--joystick-scale,1))}
  /* The editor uses inline styles. Leave its visibility under game control
     so iOS, full-screen play, dialogue, maps and cutscenes can hide it. */
  html:root body .previewDock>button{

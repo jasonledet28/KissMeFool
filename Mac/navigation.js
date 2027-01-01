@@ -33,13 +33,14 @@
    ['Effects','M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10ZM19 2v5m-2-2h5'],
    ['Sound Studio','M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4']]],
   ['STYLE GUIDE',[
+   ['Device Settings','M3 4h13v5M3 4v15h6M12 10h9v11h-9zM15 18h3M6 16h2'],
    ['Color Palette','M12 2a10 10 0 1 0 0 20c3 0 3-3 2-4s-1-4 2-4h3c5 0 3-12-7-12ZM7 10h1M11 6h1M16 8h1M7 15h1'],
    ['Bodega Style','M3 10v11h18V10M2 8l2-5h16l2 5q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM7 21v-7h4v7M15 14h3v3h-3Z'],
    ['Furniture Style','M5 12V5q0-2 2-2h10q2 0 2 2v7M6 16V12a2 2 0 0 0-4 0v5q0 2 2 2h16q2 0 2-2v-5a2 2 0 0 0-4 0v4ZM5 19v3m14-3v3']]],
  ]
  const labels={Agents:'Team'}
  const parents={'Building Editor':'Asset Library','3D Object Study':'Asset Library','Rig Review':'Characters','Cast Review':'Characters','Hands & Feet':'Characters','Cast Study':'Characters','Animation Lab':'Characters','Character Parts':'Characters'}
- const item=([name,d])=>`<button data-page="${name}" ${name.length>15?'data-compact':''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${labels[name]||name}</button>`
+ const item=([name,d])=>`<button data-page="${name}" ${name.length>15||name==='Device Settings'?'data-compact':''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${labels[name]||name}</button>`
  shadow.innerHTML=`<style>
  *{box-sizing:border-box}
  div{height:100%;display:flex;flex-direction:column;padding:0 9px;color:#fff9e9;font:13px/1.25 -apple-system,system-ui,sans-serif}

@@ -26,17 +26,68 @@ final class GameScene: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-final class GameController: UIViewController, WKNavigationDelegate,
-                            UIGestureRecognizerDelegate, MXMetricManagerSubscriber {
-    override var prefersStatusBarHidden: Bool { true }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
+// MetricKit can process subscriber removal asynchronously, after a controller
+// has gone away. Keep one subscriber and its pending counts for the app lifetime.
+@MainActor
+private final class GameDiagnostics: NSObject, MXMetricManagerSubscriber {
+    static let shared = GameDiagnostics()
+    weak var controller: GameController?
+
+    private override init() {
+        super.init()
+        MXMetricManager.shared.add(self)
+    }
 
     // Only counts cross into the page. No diagnostic payloads, device IDs or
     // individual crash records are stored. The dashboard owns local persistence.
-    private enum Diagnostic: String { case memoryWarning, webTermination, crash }
+    enum Diagnostic: String { case memoryWarning, webTermination, crash }
     private var pending: [Diagnostic: Int] = [:]
-    private var pageReady = false
     private var delivering = false
+
+    // Subscribe to new deliveries only. Never replay pastDiagnosticPayloads
+    // on launch or treat a backgrounded session as a crash.
+    nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        let count = payloads.reduce(0) { $0 + ($1.crashDiagnostics?.count ?? 0) }
+        guard count > 0 else { return }
+        DispatchQueue.main.async { [weak self] in self?.record(.crash, count: count) }
+    }
+
+    func record(_ kind: Diagnostic, count: Int = 1) {
+        pending[kind, default: 0] += count
+        deliverPending()
+    }
+
+    // Script listeners are installed before didFinish. Keep only undelivered
+    // counts while WebKit reloads, including signals arriving during a send.
+    func deliverPending() {
+        guard controller?.pageReady == true, !delivering, let (kind, count) = pending.first,
+              let game = controller?.viewIfLoaded as? WKWebView else { return }
+        delivering = true
+        let script = """
+        !!window.playtestDashboard && window.dispatchEvent(new CustomEvent('laces-diagnostic',
+            {detail:{type:'\(kind.rawValue)',count:\(count)}}))
+        """
+        game.evaluateJavaScript(script) { [weak self, weak game] result, _ in
+            guard let self else { return }
+            self.delivering = false
+            guard result as? Bool == true else {
+                if self.controller?.viewIfLoaded !== game { self.deliverPending() }
+                return
+            }
+            let remaining = (self.pending[kind] ?? 0) - count
+            self.pending[kind] = remaining > 0 ? remaining : nil
+            self.deliverPending()
+        }
+    }
+}
+
+final class GameController: UIViewController, WKNavigationDelegate,
+                            UIGestureRecognizerDelegate {
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+
+    fileprivate var pageReady = false
+    private let diagnostics = GameDiagnostics.shared
 
     override func loadView() {
         let config = WKWebViewConfiguration()
@@ -74,10 +125,8 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        MXMetricManager.shared.add(self)
+        diagnostics.controller = self
     }
-
-    deinit { MXMetricManager.shared.remove(self) }
 
     // A held joystick and Jump are a normal two-finger gesture in the lower HUD.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
@@ -116,40 +165,7 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     override func didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning()
-        record(.memoryWarning)
-    }
-
-    // Subscribe to new deliveries only. Never replay pastDiagnosticPayloads
-    // on launch or treat a backgrounded session as a crash.
-    nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
-        let count = payloads.reduce(0) { $0 + ($1.crashDiagnostics?.count ?? 0) }
-        guard count > 0 else { return }
-        DispatchQueue.main.async { [weak self] in self?.record(.crash, count: count) }
-    }
-
-    private func record(_ kind: Diagnostic, count: Int = 1) {
-        pending[kind, default: 0] += count
-        deliverPending()
-    }
-
-    // Script listeners are installed before didFinish. Keep only undelivered
-    // counts while WebKit reloads, including signals arriving during a send.
-    private func deliverPending() {
-        guard pageReady, !delivering, let (kind, count) = pending.first,
-              let game = viewIfLoaded as? WKWebView else { return }
-        delivering = true
-        let script = """
-        !!window.playtestDashboard && window.dispatchEvent(new CustomEvent('laces-diagnostic',
-            {detail:{type:'\(kind.rawValue)',count:\(count)}}))
-        """
-        game.evaluateJavaScript(script) { [weak self] result, _ in
-            guard let self else { return }
-            self.delivering = false
-            guard result as? Bool == true else { return }
-            let remaining = (self.pending[kind] ?? 0) - count
-            self.pending[kind] = remaining > 0 ? remaining : nil
-            self.deliverPending()
-        }
+        diagnostics.record(.memoryWarning)
     }
 
     private func start(_ game: WKWebView) {
@@ -166,12 +182,12 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageReady = true
-        deliverPending()
+        diagnostics.deliverPending()
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         pageReady = false
-        record(.webTermination)
+        diagnostics.record(.webTermination)
         start(webView)
     }
 }

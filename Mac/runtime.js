@@ -836,7 +836,7 @@ window.runLab=async data=>{
  `
  // These panels stay beside the game so the same pose can be judged in
  // motion. Only one occupies the space below the watch at a time.
- let activePanel
+ let activePanel,deviceShoeScale
  function tuningPanel(id,title,controls,update,extraDefaults={}){
   const button=document.createElement('button'),panel=document.createElement('section')
   button.className='go';panel.id=id;panel.className='liveTuning previewTool'
@@ -864,8 +864,15 @@ window.runLab=async data=>{
    input.onpointerup=()=>input.blur()
   }
   function apply(changes){
+   // Device previews and native playtests must never save their shoe size
+   // into the desktop game tools when another setting is adjusted.
+   if(deviceShoeScale!=null&&changes?.shoeScalePercent!=null){
+    const {shoeScalePercent,...rest}=changes
+    deviceShoeScale=shoeScalePercent
+    changes=rest
+   }
    if(changes)remember(changes)
-   for(const [key,refresh] of fields)refresh(settings[key])
+   for(const [key,refresh] of fields)refresh(key==='shoeScalePercent'?deviceShoeScale??settings[key]:settings[key])
    update()
   }
   function show(on){
@@ -924,7 +931,7 @@ window.runLab=async data=>{
  })
  const shoeTools=tuningPanel('shoeSettings','Shoe settings',shoeControls,()=>{
   globalThis.shoeStanceScale=settings['shoeStance.v2']/100
-  globalThis.shoeScalePercent=settings.shoeScalePercent
+  globalThis.shoeScalePercent=deviceShoeScale??settings.shoeScalePercent
   globalThis.shoeForwardAngle=settings.shoeForwardAngle
   globalThis.shoeToeOut=settings.shoeToeOut
   globalThis.shoeLineWeight=settings.shoeLineWeight
@@ -970,6 +977,7 @@ window.runLab=async data=>{
    const selected=currentDevice!==id?id:id==='desktop'?previousDevice:'desktop'
    if(selected!=='desktop')previousDevice=selected
    currentDevice=selected
+   switchDevice?.(selected)
    window.webkit.messageHandlers.studio.postMessage({previewDevice:selected})
    deviceButtons.forEach((item,i)=>item.setAttribute('aria-pressed',String(devices[i][0]===selected)))
    button.blur()
@@ -996,7 +1004,10 @@ window.runLab=async data=>{
  playtest.type='button';playtest.className='go';playtest.textContent='Playtest'
  playtest.onclick=()=>{menu.close();activePanel?.(false);window.openPlaytestDashboard?.()}
  launch.append(playtest)
- window.installPlaytestDebug?.({menu,launch,shoeTools,settings,version:'__APP_VERSION__'})
+ const switchDevice=window.installPlaytestDebug?.({
+  menu,launch,shoeTools,profiles:data.deviceSettings,version:'__APP_VERSION__',
+  setDeviceShoes(value){deviceShoeScale=value;shoeTools.apply()}
+ })
  performanceButton.onclick=()=>{menu.close();activePanel?.(false);toggleMeter(metrics.hidden)}
 
  const countLabel=n=>Math.round(n).toLocaleString('en-US')
