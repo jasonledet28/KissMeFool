@@ -13,7 +13,12 @@ from pathlib import Path
 
 # Match Mac/device-settings.js. Never silently substitute a different setting.
 LIMITS = {"distance": (70, 170), "height": (70, 140), "shoes": (70, 150),
-          "joystick": (75, 150), "jump": (75, 150)}
+          "joystick": (75, 150), "jump": (75, 150), "runSpeed": (100, 250),
+          "pocket": (75, 150), "watch": (75, 150),
+          "pocketTop": (0, 200), "pocketEdge": (0, 200),
+          "watchTop": (0, 200), "watchEdge": (0, 200)}
+SIZES = {"pocket", "watch"}
+INSETS = {"pocketTop", "pocketEdge", "watchTop", "watchEdge"}
 
 
 def read_defaults(row):
@@ -28,11 +33,22 @@ def read_defaults(row):
         profile = row.get(name)
         if not isinstance(profile, dict):
             return None
+        # Older records omit whole groups. Never invent missing choices.
+        optional = {"runSpeed"}
+        if INSETS.isdisjoint(profile):
+            optional.update(INSETS)
+            if SIZES.isdisjoint(profile):
+                optional.update(SIZES)
+        result[name] = {}
         for field, (low, high) in LIMITS.items():
+            if field in optional and field not in profile:
+                continue
             n = profile.get(field)
             if type(n) is not int or not low <= n <= high or n % 5:
                 return None
-        result[name] = {field: profile[field] for field in LIMITS}
+            result[name][field] = n
+    if result["base"].keys() != result["settings"].keys():
+        return None
     return result
 
 

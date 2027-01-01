@@ -49,6 +49,39 @@ class ReaderTests(unittest.TestCase):
                     self.save("laces.defaults.v1", dict(row, **{key: dict(base, **{field: value})}))
                     self.assertEqual(self.snapshot(), legacy)
 
+    def test_run_speed(self):
+        current = dict(row, base=dict(base, runSpeed=150), settings=dict(settings, runSpeed=215))
+        self.save("laces.defaults.v1", current)
+        self.assertEqual(self.snapshot()["defaults"], current)
+        self.save("laces.defaults.v1", dict(current, settings=settings))
+        self.assertIsNone(self.snapshot())
+
+    def test_sizes_and_insets(self):
+        sizes = dict(pocket=75, watch=150)
+        insets = dict(pocketTop=0, pocketEdge=200, watchTop=5, watchEdge=195)
+        full = dict(sizes, **insets, runSpeed=150)
+        for additions in ({}, sizes, dict(sizes, runSpeed=250), full):
+            current = dict(row, base=dict(base, **dict.fromkeys(additions, 100)),
+                           settings=dict(settings, **additions))
+            self.save("laces.defaults.v1", current)
+            self.assertEqual(self.snapshot()["defaults"], current)
+        current = dict(row, base=dict(base, **dict.fromkeys(full, 100)), settings=dict(settings, **full))
+        for field in full:
+            for key in ("settings", "base"):
+                partial = dict(current[key])
+                del partial[field]
+                self.save("laces.defaults.v1", dict(current, **{key: partial}))
+                self.assertIsNone(self.snapshot())
+                low, high = reader["LIMITS"][field]
+                for value in (low-5, high+5, low+1, True, str(low)):
+                    invalid = dict(partial, **{field: value})
+                    self.save("laces.defaults.v1", dict(current, **{key: invalid}))
+                    self.assertIsNone(self.snapshot())
+        for fields in (dict(watch=100), insets, dict(sizes, pocketEdge=100)):
+            self.save("laces.defaults.v1", dict(row, base=dict(base, **fields),
+                                               settings=dict(settings, **fields)))
+            self.assertIsNone(self.snapshot())
+
     def test_output(self):
         self.save("other", {"secret": "omitted"})
         self.save("laces.defaults.v1", dict(row, extra=True, settings=dict(settings, extra=True)))

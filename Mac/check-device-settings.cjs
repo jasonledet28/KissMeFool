@@ -8,13 +8,17 @@ const storage={
 }
 Function('window','localStorage',fs.readFileSync(__dirname+'/device-settings.js','utf8'))(window,storage)
 const profiles=window.lacesDeviceSettings
-const defaults={phone:{distance:70,height:110,shoes:150,joystick:150,jump:150},tablet:{distance:100,height:100,shoes:100,joystick:100,jump:100}}
+const defaults={phone:{distance:70,height:110,shoes:150,joystick:150,jump:150,pocket:100,pocketTop:100,pocketEdge:100,watch:100,watchTop:100,watchEdge:100},tablet:{distance:100,height:100,shoes:100,joystick:100,jump:100,pocket:100,pocketTop:100,pocketEdge:100,watch:100,watchTop:100,watchEdge:100}}
 assert.deepEqual(profiles.read(),defaults)
 raw='invalid JSON'
 assert.deepEqual(profiles.read(),defaults)
 const edited=profiles.read()
 edited.phone.distance=155
 edited.phone.joystick=135
+edited.phone.pocketTop=0
+edited.phone.watchEdge=200
+edited.tablet.watch=75
+edited.tablet.pocket=150
 edited.tablet.jump=75
 edited.tablet.height=80
 edited.tablet.shoes=130
@@ -24,7 +28,7 @@ const snapshot=profiles.normalize(edited)
 snapshot.phone.distance=100
 assert.deepEqual(profiles.read(),edited)
 assert.deepEqual(profiles.normalize({phone:{height:145,shoes:149,distance:'85'},tablet:null}),defaults)
-assert.deepEqual(profiles.normalize({phone:{height:140,shoes:70,distance:170}}).phone,{height:140,shoes:70,distance:170,joystick:150,jump:150})
+assert.deepEqual(profiles.normalize({phone:{height:140,shoes:70,distance:170}}).phone,{height:140,shoes:70,distance:170,joystick:150,jump:150,pocket:100,pocketTop:100,pocketEdge:100,watch:100,watchTop:100,watchEdge:100})
 storage.setItem=()=>{throw Error('full')}
 assert.equal(profiles.save(defaults),false)
 assert.deepEqual(profiles.read(),edited)

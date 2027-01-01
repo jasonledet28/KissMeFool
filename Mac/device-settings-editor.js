@@ -7,7 +7,13 @@ function deviceSettingsPage(area){
   ['height','Camera height',70,140],
   ['shoes','High-top scale',70,150],
   ['joystick','Joystick scale',75,150],
-  ['jump','Jump scale',75,150]
+  ['jump','Jump scale',75,150],
+  ['pocket','Pocket size',75,150],
+  ['pocketTop','Pocket top',0,200],
+  ['pocketEdge','Pocket left',0,200],
+  ['watch','Watch size',75,150],
+  ['watchTop','Watch top',0,200],
+  ['watchEdge','Watch right',0,200]
  ]
  const card=([id,title,platform])=>`
   <article class="card" aria-labelledby="device-${id}">
@@ -20,13 +26,12 @@ function deviceSettingsPage(area){
    </header>
    ${controls.map(([key,label,min,max])=>{
     const field='device-'+id+'-'+key
-    return `<div class="deviceRow">
+    return `<div class="deviceRow" data-setting="${key}">
      <div class="line"><label for="${field}">${label}</label><output for="${field}"></output></div>
-     <input id="${field}" type="range" aria-label="${title} ${label.toLowerCase()}" min="${min}" max="${max}" step="5">
+     <input id="${field}" type="range" aria-label="${title} ${label.toLowerCase()}" min="${min}" max="${max}" step="5"${min===0?' aria-describedby="device-placement"':''}>
      <div class="line" aria-hidden="true"><span>${min}%</span><span>${max}%</span></div>
     </div>`
    }).join('')}
-   <p>${platform} defaults · ${controls.map(([key])=>store.defaults[id][key]+'%').join(' / ')}</p>
   </article>`
  area.innerHTML=`<div class="styleBook deviceSettings">
   <style>
@@ -34,27 +39,39 @@ function deviceSettingsPage(area){
    .deviceSettings h2{display:flex;gap:12px;align-items:center;margin:0}
    .deviceSettings h2 svg{width:36px;color:var(--green)}
    .deviceSettings .deviceRow{padding:10px 0;border-top:1px solid var(--edge)}
+   .deviceSettings .deviceRow:is([data-setting=pocket],[data-setting=watch]){border-top:2px solid #90ac9d}
    .deviceSettings article header{margin-bottom:16px}
    .deviceSettings label{font-size:15px;margin:0}
    .deviceSettings output{color:var(--green);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
    .deviceSettings input{display:block;width:100%;height:26px;margin:3px 0 0;cursor:pointer}
-   .deviceSettings .deviceRow span,.deviceSettings article p{font-size:12px;color:#63665b}
-   .deviceSettings article p{border-top:1px solid var(--edge);padding-top:14px}
+   .deviceSettings .deviceRow span{font-size:12px;color:#63665b}
    .deviceSettings [role=status]{color:var(--green);font-weight:600}
    .deviceSettings [role=status].failed{color:#9f3929}
-   @media(max-height:750px){
+   @media(max-height:1280px){
     .deviceSettings .lead{font-size:14px;margin-bottom:15px}
     .deviceSettings .deviceRow{padding:5px 0}
     .deviceSettings .deviceRow .line[aria-hidden]{display:none}
     .deviceSettings .deviceRow input{height:23px;margin:0}
-    .deviceSettings article p{display:none}
     .deviceSettings article{padding:14px}
     .deviceSettings article header{margin-bottom:8px}
+   }
+   @media(max-height:925px){
+    .deviceSettings .deviceRow{display:grid;grid-template-columns:clamp(108px,13vw,156px) minmax(0,1fr) 42px;align-items:center;gap:5px;padding:clamp(2px,calc(1.5vh - 6.5px),6px) 0}
+    .deviceSettings .deviceRow .line:first-child{display:contents}
+    .deviceSettings .deviceRow label{font-size:13px}
+    .deviceSettings .deviceRow output{grid-column:3;grid-row:1;text-align:right;font-size:14px}
+    .deviceSettings .deviceRow input{grid-column:2;grid-row:1;min-width:0}
+   }
+   @media(max-height:625px){
+    .deviceSettings .deviceRow{padding:1px 0}
+    .deviceSettings .deviceRow label{line-height:1.1}
+    .deviceSettings article{padding:9px 12px}
+    .deviceSettings .lead{margin-bottom:9px}
    }
   </style>
   <header><div><small>STYLE GUIDE</small><h1>Device Settings</h1></div>
    <div role="status">Changes save automatically</div></header>
-  <p class="lead">Set the follow camera, high-tops and touch controls for each device. New builds use these settings. Story shots keep their own framing.</p>
+  <p id="device-placement" class="lead">New builds use these settings. For placement, 0% puts the button at the safe edge, 100% keeps the usual gap and 200% doubles it.</p>
   <div class="devices">${devices.map(card).join('')}</div>
  </div>`
  const status=area.querySelector('[role=status]')

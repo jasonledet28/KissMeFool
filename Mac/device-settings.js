@@ -2,17 +2,18 @@
 ;window.lacesDeviceSettings=(()=>{
  const key='scribble.deviceSettings.v1'
  const defaults=Object.freeze({
-  phone:Object.freeze({distance:70,height:110,shoes:150,joystick:150,jump:150}),
-  tablet:Object.freeze({distance:100,height:100,shoes:100,joystick:100,jump:100})
+  phone:Object.freeze({distance:70,height:110,shoes:150,joystick:150,jump:150,pocket:100,pocketTop:100,pocketEdge:100,watch:100,watchTop:100,watchEdge:100}),
+  tablet:Object.freeze({distance:100,height:100,shoes:100,joystick:100,jump:100,pocket:100,pocketTop:100,pocketEdge:100,watch:100,watchTop:100,watchEdge:100})
  })
- const limits={distance:170,height:140,shoes:150,joystick:150,jump:150}
+ const limits={distance:170,height:140,shoes:150,joystick:150,jump:150,pocket:150,pocketTop:200,pocketEdge:200,watch:150,watchTop:200,watchEdge:200}
  function normalize(value){
   const profiles={}
   for(const [id,base] of Object.entries(defaults)){
    const row=profiles[id]={}
    for(const [field,max] of Object.entries(limits)){
     const n=value?.[id]?.[field]
-    row[field]=Number.isInteger(n)&&n>=(field==='joystick'||field==='jump'?75:70)&&n<=max&&n%5===0?n:base[field]
+    const min=/Top$|Edge$/.test(field)?0:['joystick','jump','pocket','watch'].includes(field)?75:70
+    row[field]=Number.isInteger(n)&&n>=min&&n<=max&&n%5===0?n:base[field]
    }
   }
   return profiles

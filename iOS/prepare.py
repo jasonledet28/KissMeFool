@@ -21,8 +21,10 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
     for device in ('phone','tablet'):
         row=profiles.get(device) if isinstance(profiles,dict) else None
         if isinstance(row,dict):
-            scene['deviceSettings'][device]={k:row[k] for k in ('distance','height','shoes','joystick','jump')
-                if type(row.get(k)) is int and 70<=row[k]<=170 and row[k]%5==0}
+            scene['deviceSettings'][device]={k:row[k] for k in ('distance','height','shoes','joystick','jump','runSpeed',
+                'pocket','pocketTop','pocketEdge','watch','watchTop','watchEdge')
+                if type(row.get(k)) is int and row[k]%5==0
+                and (100<=row[k]<=250 if k=='runSpeed' else 0<=row[k]<=200 if k.endswith(('Top','Edge')) else 70<=row[k]<=170)}
     # Studio stores district-wide storefront kits separately from map edits.
     # Export only the playtest fields and let the runtime supply missing defaults.
     try:
