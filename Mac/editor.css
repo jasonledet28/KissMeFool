@@ -405,3 +405,13 @@ section.reviewing{max-width:none;padding:0;height:100vh}section.reviewing iframe
 .styleBook .paints b{display:block;margin:5px 0 1px;color:#322c24;font-size:12px}
 @media(max-width:930px){.styleBook .spread{grid-template-columns:1fr}.styleBook .study{max-width:560px;width:100%;margin:auto}}
 .styleBook .turns button[aria-label]{font:700 19px/1.1 system-ui;color:#283e34;min-width:38px}
+
+.sndOverview{justify-content:flex-start;margin-bottom:16px}
+.sndInventory p{margin:4px 0 16px}
+.sndFilters{justify-content:flex-start;background:var(--white);padding:10px 0}
+.sndFilters input{flex:1 1 190px;min-width:0}
+.sndInventory h3{background:#e3eee5;color:var(--green);padding:10px 12px;border-radius:8px;margin-top:18px}
+.sndEntry{display:grid;grid-template-columns:minmax(120px,1fr) 90px 2fr 70px;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.sndEntry span{font-size:12px;font-weight:600;color:var(--green)}
+.sndEntry button{padding:6px}
+@media(max-width:900px){.sndEntry{grid-template-columns:1fr auto}.sndEntry small{grid-column:1}}

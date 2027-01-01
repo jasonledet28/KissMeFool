@@ -125,6 +125,93 @@ const soundStudio=(()=>{
   const r=resolved(k)
   return r.muted?0:r.level*(project.sound?.[tab]??100)/10000
  }
+ // Keep proposed sounds outside the saved mixer and the scene import schema.
+ const inventoryFilter={query:'',category:'',status:''}
+ function soundInventoryRows(){
+  const rows=[],mix=project.sound,files=new Map(all().map(f=>[f.id,f.name]))
+  function add(category,label,status,detail,bank='',key=''){
+   rows.push({category,label,status,detail,bank,key})
+  }
+  const opening=['underline','crown','carDoor','spray','wiggle','wings','peck','cut','wireLand']
+  const movement=['step','jump','land','squish','splat','water','wash']
+  const hints={
+   wiggle:'Five stages of tension. A custom clip repeats unchanged.',
+   peck:'Three impacts, then leave a beat for the knife.',
+   wings:'Pigeon wakes on the fifth tug.',step:'The stock rotation uses four takes.',
+   counter:'Time to the gum reaching the counter.',complete:'Check success and failure separately.',
+   next:'Keep quick dialogue taps light.',coin:'Reserve for real transactions.'
+  }
+  for(const bank of ['effects','ui','music']){
+   for(const [key,label] of Object.entries(cues[bank])){
+    const category=bank==='ui'?'UI controls':bank==='music'?'Music':opening.includes(key)?'Opening':
+     movement.includes(key)?'Movement':key==='door'?'Transitions':'Missions'
+    const r=bank==='ui'?uiCue(mix,key):cue(mix,key)
+    const fallback=bank==='music'&&!['intro','brooklyn','streetShow','opening'].includes(key)
+    const status=r.muted?'Muted':!r.id?(fallback?'Background':'Empty'):!files.has(r.id)?'Missing':
+     !r.level||mix?.[bank]===0?'Silent':stockAudio[r.id]?'Built-in':'Imported'
+    const source=r.id?(files.get(r.id)||'Unknown clip'):fallback?'Use background':'No clip'
+    add(category,label,status,[source,hints[key]].filter(Boolean).join(' · '),bank,key)
+   }
+  }
+  for(const track of new Set([knifeTrack,...Object.keys(mix?.markers||{})])){
+   const markers=markersFor(mix,track)
+   if(!markers.length&&track===knifeTrack)add('Opening',track,'Empty','No timeline marker')
+   for(const m of markers)add(track===knifeTrack?'Opening':'Animation',track+' · frame '+m.frame,'Timeline',
+    m.ids.map(id=>files.get(id)||'Unknown clip').join(' / '))
+  }
+  add('Movement','Leaf crunch','Generated','Uses the sneaker step volume.')
+  add('UI controls','Incoming call','Generated','Two trills at UI volume. Stop on answer.')
+  function needs(category,detail,items,status='Planned'){
+   for(const label of items.split('|'))add(category,label,status,detail)
+  }
+  needs('Opening','Record separate layers. Build from a twitch to a struggle.','Lace creak|Rubber squeak|Wire strain')
+  needs('Movement','Vary contact by surface and weight.','Run on pavement|Wooden floor|Sand steps|Grass steps|Wet steps|Skid and stop|Heavy stomp|Climb ladder|Shoelace untie|Retie knot')
+  needs('UI controls','Reuse the soft tap or close where it fits. One cue per action.','Confirm choice|Cancel or back|Unavailable action|Toggle switch|Task accept|Task stop|New task alert|Answer call|Decline call|Hang up|Purchase confirmed|Insufficient funds|Equip item|Unequip item|Photo shutter|Album page|Save design|Rotate furniture|Place furniture|Undo edit')
+  needs('Transitions','Keep the music continuous where possible. Avoid a second button tap.','Title to street|Dialogue to play|Enter shop|Exit to street|Open overlay|Close overlay|Pause|Resume|Day to night|Sleep and wake|Mount ride|Dismount ride|Board train|Leave train|Street show start|Return from performance|Minigame start|Round restart|Return to world')
+  needs('Ambience','Loop quietly with room for nearby actions.','Brooklyn daytime|Night street|Passing traffic|Crosswalk signal|Park birds|Playground crowd|Waterfront waves|Shop interior|Treehouse breeze|Subway platform|Arcade room|Venue crowd')
+  needs('Missions','Keep the objective and outcome distinct.','First gum release|Nest finished|Treehouse floor flex|Shutters open|Stool move|Shoebox lid|Mrs. Bloom shoe handoff|Crossing complete|Lap finish|Delivery bag|Door knock|Parking meter|Dog leash|Dog bark|Pigeon raid|Guest check-in|Lost item found|Item returned|Bin rummage|Street tips|Audience applause|Deadline warning|Mission failed|Retry')
+  needs('Art and cleanup','Use short start and release sounds around continuous work.','Gum scrape|Poster press|Tag scrub|Spray can shake|Spray release|Paint stroke|Deck customization')
+  needs('Transit and rides','Match speed and surface. Fade moving loops at rest.','Train approach|Brake squeal|Train doors open|Train doors close|Train departure|Carriage rattle|F train ticket|Royal Express arrival|Scooter wheels|Bike chain|Bike freewheel|Skateboard roll|Board pop|Rail grind|Board landing|Wagon rattle')
+  needs('Sports and tables','Time impacts to contact.','Basketball dribble|Shot release|Rim hit|Net swish|Shot miss|Soccer kick|Goal|Jump rope swish|Rope catch|Slalom gate|Timed beat|Missed beat|Chess move|Chess capture|Checkers jump|Checkers crown|Domino draw|Domino slap')
+  needs('Arcade','Keep idle cabinets quiet.','Cabinet select|Countdown|MAC-MAN bite|MAC-MAN chase|Other Side hop|Other Side crossing|Tony Pigeon Skate trick|Tony Pigeon Skate bail|Moon Hop and Lucky Claw plunger|Flipper|Bumper|Ball drain|Claw motor|Claw grip|Empty return|Prize drop|High score|Game over')
+  needs('Voices','Audition against a wordless take. Keep dialogue skippable and the shoes silent.','Pigeon wakes up|Pigeon offers a deal|Pigeon explains the nest','Optional')
+  return rows
+ }
+ function drawInventory(){
+  stop()
+  const rows=soundInventoryRows(),filter=inventoryFilter
+  const values=k=>[...new Set(rows.map(r=>r[k]))].sort()
+  const picker=(k,label)=>`<select data-filter="${k}" aria-label="${label}">${options([['',label],...values(k).map(s=>[s,s])],filter[k])}</select>`
+  area.innerHTML=banner()+`<div class="card sndInventory">
+   <div class=line><div><div class=kicker>Production</div><h2>Sound list</h2></div><button id=soundBack>Back to mixer</button></div>
+   <p>Clip labels reflect this scene’s assignments. Planned sounds are ideas for recording, reuse or transitions. Playback still needs a listening check.</p>
+   <div class="line sndFilters"><input type=search id=soundSearch aria-label="Search sounds" placeholder="Search sounds or clips" value="${esc(filter.query)}">${picker('category','All categories')}${picker('status','All statuses')}<button id=soundClear>Clear</button><strong id=soundCount aria-live=polite></strong></div>
+   <div id=soundResults></div></div>`
+  function render(){
+   const matches=rows.filter(r=>(!filter.category||r.category===filter.category)&&(!filter.status||r.status===filter.status)&&
+    [r.category,r.label,r.status,r.detail].join(' ').toLowerCase().includes(filter.query.trim().toLowerCase()))
+   get('soundCount').textContent=matches.length+' of '+rows.length
+   get('soundResults').innerHTML=[...new Set(matches.map(r=>r.category))].map(category=>{
+    const group=matches.filter(r=>r.category===category)
+    return `<h3>${esc(category)} · ${group.length}</h3>`+group.map(r=>
+     `<div class=sndEntry><strong>${esc(r.label)}</strong><span>${r.status}</span><small>${esc(r.detail)}</small>${r.bank?`<button data-jump="${r.key}" data-bank="${r.bank}" aria-label="Mix ${esc(r.label)}">Mix ↗</button>`:''}</div>`).join('')
+   }).join('')||'<p>No sounds match. Clear the filters to see the full list.</p>'
+  }
+  get('soundSearch').oninput=e=>{filter.query=e.target.value;render()}
+  for(const el of area.querySelectorAll('[data-filter]'))el.onchange=()=>{filter[el.dataset.filter]=el.value;render()}
+  get('soundClear').onclick=()=>{filter.query=filter.category=filter.status='';drawInventory();get('soundSearch').focus()}
+  get('soundBack').onclick=()=>{drawStudio();get('soundInventory').focus()}
+  get('soundResults').onclick=e=>{
+   const b=e.target.closest('[data-jump]')
+   if(!b)return
+   tab=b.dataset.bank
+   drawStudio()
+   const field=area.querySelector('[data-route="'+b.dataset.jump+'"]')
+   field.focus();field.scrollIntoView({block:'center'})
+  }
+  render()
+  get('soundSearch').focus()
+ }
  function drawStudio(){
   const files=all(),mix=project.sound,group=cues[tab],master=mix?.[tab]??100
   if(!files.some(f=>f.id===selectedClip))selectedClip=files[0].id
@@ -136,7 +223,7 @@ const soundStudio=(()=>{
     ${slider(k,label,r.level)}<button data-mute="${k}" aria-label="Mute ${label}" aria-pressed="${!!r.muted}">${r.muted?'Unmute':'Mute'}</button>
     <button data-listen="${k}" title="Preview ${label}" aria-label="Preview ${label}" ${!resolved(k).id||resolved(k).muted?'disabled':''}>▶</button></div>`
   }).join('')
-  area.innerHTML=banner()+`<div id=soundDesk>
+  area.innerHTML=banner()+`<div class="line sndOverview"><button id=soundInventory class=primary>Sound list</button><small>Browse assignments and planned sounds across the game.</small></div><div id=soundDesk>
    <div class="card sndFiles"><div class=kicker>Scene audio</div><h2>Clip library</h2>
     <input hidden multiple type=file accept=".wav,.mp3,.m4a" id=soundImport><button class=primary id=soundPick>＋ Import audio</button>
     <p id=soundStatus>Drop MP3, WAV or M4A files here.</p>
@@ -150,6 +237,7 @@ const soundStudio=(()=>{
     <p>${tab==='music'?'Brooklyn Bounce times the title. Brooklyn Bounce (2) rotates with Bounce (1) and Brooklyn Afternoon (1). Notoriously R (3) starts as the Royal Express pulls in and continues on board. A room takes priority over Indoors, then After dark, then Brooklyn. Performances pause the background.':tab==='ui'?'Choose a clip for each action, or choose Use button sound to share the main tap.':'Sneaker steps cycles through four takes during play. Preview plays the first take.'}</p>
     ${rows}<div class=line><small>▶ previews the assigned clip at game volume.</small><button id=soundReset>Reset ${tab==='ui'?'UI':names[tab].toLowerCase()}</button></div>
    </div></div>`
+  get('soundInventory').onclick=drawInventory
   const desk=get('soundDesk')
   get('knifeDemo').onclick=()=>{window.labPage('Animation Lab');window.animationClock.knife(true)}
   get('soundPick').onclick=()=>get('soundImport').click()
