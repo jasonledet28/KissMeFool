@@ -26,6 +26,8 @@ body {
   margin: 0;
 }
 #devicePicker header { justify-content: space-between; }
+#devicePicker header div { display: flex; gap: .5em; white-space: nowrap; }
+#devicePicker header div button { width: auto; }
 #devicePicker header small { text-align: right; max-width: 28em; }
 #devicePicker h1 {
   position: relative;

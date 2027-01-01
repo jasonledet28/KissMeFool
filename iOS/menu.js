@@ -23,12 +23,18 @@
     root.replaceChildren()
     const header = add(root, 'header')
     add(header, 'h1', 'More starts')
-    const back = add(header, 'button', 'Back')
+    const actions = add(header, 'div')
+    const replay = add(actions, 'button', 'Replay intro')
+    const back = add(actions, 'button', 'Back')
     back.dataset.back = ''
     back.onclick = () => {
       root.classList.add('home')
       root.replaceChildren(...home)
       root.querySelector('[data-more]').focus()
+    }
+    replay.onclick = () => {
+      back.click()
+      playKnockIntro()
     }
     const nav = add(root, 'nav')
     const list = add(root, 'section')

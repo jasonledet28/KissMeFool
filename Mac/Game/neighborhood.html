@@ -15318,6 +15318,7 @@ const SIDEWALK_PUP=(()=>{
 initOcclusion();
 globalThis.compactRide=createCompactRide();
 reset();
-// The editor starts the selected Playtest mode after the world is ready.
-requestAnimationFrame(frame);
+// The packaged runtime supplies roomArt for the first frame's fallen leaves.
+// A slow script load must not let the frame loop start before that dependency.
+document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame),{once:true});
 </script></body></html>

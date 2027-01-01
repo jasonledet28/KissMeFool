@@ -7,10 +7,25 @@ const scene = read('scene.js')
 const route = read('route.js')
 const play = read('play.js')
 const sample = read('sample.js')
+const park = read('Park.html')
+// The first leaf batch uses roomArt, which comes from the external runtime.
+assert(park.includes("document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame)"))
+assert(park.indexOf('src="runtime.js"') < park.indexOf('src="play.js"'))
+const catalog = park.slice(park.indexOf('const stockAudio={'), park.indexOf('const cues={',park.indexOf('const stockAudio={')))
+const sounds = vm.runInNewContext(catalog + '\n;stockAudio')
+const bank = JSON.parse(park.match(/const bank=(\{"fx_.*?\}),buffers=new Map/)[1])
+for (const [id,{url}] of Object.entries(sounds)) {
+  if (url.startsWith('data:')) continue
+  const file = require('node:fs').readFileSync(__dirname + '/Game/' + url)
+  assert(file.length, url)
+  if (url.startsWith('Foley/')) assert.equal(file.toString('base64'),bank[id],id)
+}
 const {playTabs, playSteps} = vm.runInNewContext(starts + '\n;({playTabs, playSteps})')
 async function check(id, mode, activity) {
   let result
+  const saved = new Map([['intro','done']])
   const c = vm.createContext({
+    MH:{load:key=>saved.get(key), save:(key,value)=>saved.set(key,value)},
     URLSearchParams, location:{search:'?start=' + encodeURIComponent(id)},
     START:{x:1, z:2}, labRig:{defaults:{}}, runLab:data => { result = data },
     document:{createElement:()=>({}), head:{append(script){
@@ -23,6 +38,12 @@ async function check(id, mode, activity) {
   vm.runInContext(scene + starts + '\n' + route, c)
   const pin = JSON.stringify(c.lacesScene.start)
   await vm.runInContext(play, c)
+  assert.equal(c.MH.load('intro',null),null)
+  c.MH.save('intro',{stage:'gum'})
+  assert.equal(c.MH.load('intro').stage,'gum')
+  assert.equal(saved.get('intro'),'done')
+  c.MH.save('other',42)
+  assert.equal(saved.get('other'),42)
   assert.equal(result.mode, mode, id)
   assert.equal(result.activity, activity, id)
   assert.equal(c.labOpening, mode === 'wire', id)

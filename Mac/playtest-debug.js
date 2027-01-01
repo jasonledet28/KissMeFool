@@ -10,6 +10,10 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  #lacesDebug button{appearance:none;cursor:pointer;border:0;border-radius:12px;background:#414941;color:inherit;font:inherit;min-height:44px;padding:0 12px;touch-action:manipulation}
  #lacesDebug .makeDefault{background:#fff9e9;color:#242b26;flex:1}
  #lacesDebug .makeDefault.saved{background:#bee7bf}
+ body.lacesDeviceDebug #lacesDebug header button{padding:0 6px;min-width:44px;font-size:13px}
+ #lacesDebug .sound{min-width:58px;background:#414941;line-height:1.15}
+ #lacesDebug .sound span{display:block;font-weight:800}
+ #lacesDebug .sound[aria-checked=true]{background:#bee7bf;color:#242b26}
  #lacesDebug .flag{background:#ffcf3f;color:#211f1a;border:2px solid #211f1a}
  /* Size the actual hit boxes. The inventory dialog and expanded watch use
     their own layout. Keep the treehouse alignment at the original settings. */
@@ -65,7 +69,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   <path d="M16 16v8" stroke="black" stroke-width="1.6" stroke-linecap="round"/>
  </svg></button>
  <section id="debugPanel" aria-label="Debug" hidden>
- <header><strong>Debug · ${version}</strong><button class="makeDefault" hidden>Make Default</button><button class="done">Done</button></header>
+ <header><strong>Debug · ${version}</strong><button class="makeDefault" hidden>Make Default</button><button class="sound" role="switch" aria-label="Sound" aria-checked="false" hidden>Sound <span aria-hidden="true">Off</span></button><button class="done">Done</button></header>
  <nav aria-label="Debug settings"><button aria-pressed="true">View</button><button aria-pressed="false">Controls</button><button aria-pressed="false">Pocket</button><button aria-pressed="false">Watch</button></nav>
  <div class="viewSliders"></div><div class="controlSliders" hidden></div>
  <div class="pocketSliders" hidden></div><div class="watchSliders" hidden></div>
@@ -82,9 +86,22 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  const family=/^iPad/.test(window.lacesDeviceFamily)?'tablet':'phone'
  const defaultsKey='laces.defaults.v1',base={...saved[family]}
  const makeDefault=get('.makeDefault')
+ // configure() starts each run paused. Sound is a test switch only, separate
+ // from Make Default, the saved mix and the Mac performance controls.
+ let soundEnabled=false
  if(mobile){
   get('header strong').hidden=true
   makeDefault.hidden=false
+  const sound=get('.sound')
+  sound.hidden=false
+  sound.onclick=()=>{
+   const enabled=!soundEnabled
+   window.gameSound.setBypass(!enabled,'both')
+   soundEnabled=enabled
+   sound.setAttribute('aria-checked',String(enabled))
+   sound.querySelector('span').textContent=enabled?'On':'Off'
+   capture('sound')
+  }
   try{
    const record=JSON.parse(localStorage.getItem(defaultsKey))
    if(record?.device===family){
@@ -173,6 +190,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
    hud:visible(ui),stick:visible(document.getElementById('shoeStick')),jump:visible(ui?.querySelector('[data-k="J"]')),watch:!!document.querySelector('#mapBox.big'),
    dashboard:!!window.playtestDashboard?.isOpen(),ride:window.WARDROBE?.ride?.kind||null,
    zoom:round(cam.zoom),fov:round(cam.fov),pageZoom:round(window.visualViewport?.scale||1)}
+  if(mobile)mode.sound=soundEnabled
   const sig=JSON.stringify(mode),now=Date.now()
   if(!panel.hidden)get('.detail').textContent=[mobile?version:null,mode.stage,mode.hud?'HUD visible':'HUD hidden',mode.zoom+'× camera',mode.pageZoom+'× page'].filter(Boolean).join(' · ')
   if(event==='state'&&(sig===last||now-lastSave<1000))return

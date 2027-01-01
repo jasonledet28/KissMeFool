@@ -1,5 +1,7 @@
 # Device playtest handoff
 
+Tap **Sound** in the Debug header to turn music and effects on or off. Each run starts with sound off. Make Default leaves audio alone. Debug events include the sound switch state for comparing performance during a run.
+
 Use the bug button beside Pocket. Adjust the Debug sliders, then tap **Make Default**. **Saved ✓** means this installation saved all twelve percentages. **Reset** restores the current tab to the saved values. If you see **Save failed · Retry**, the previous defaults are still in effect.
 
 The saved choice remains on that device across runs and updates, even after the rolling event history expires or the tester clears playtest totals. To replace it, adjust the sliders and tap Make Default again. A different installation starts with the profile included in its build.

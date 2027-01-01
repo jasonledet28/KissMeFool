@@ -1,5 +1,17 @@
 (async () => {
   const scene = window.lacesScene
+  // Each device picker launch is a separate test. Free Explore calls skip(),
+  // which otherwise saves "done" over the wire checkpoint and redirects FTUE
+  // into the treehouse. Keep in-run restores without touching the existing save.
+  const {load, save} = window.MH
+  let intro
+  window.MH.load = (key, fallback) => key === 'intro'
+    ? (intro === undefined ? fallback : JSON.parse(intro))
+    : load(key, fallback)
+  window.MH.save = (key, value) => {
+    if (key === 'intro') intro = JSON.stringify(value)
+    else save(key, value)
+  }
   if (scene.mode === 'example') {
     scene.mode = 'scene'
     scene.start = {...START}

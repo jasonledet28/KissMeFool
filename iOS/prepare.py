@@ -55,7 +55,8 @@ if 'nico' in scene.get('castHeights',{}):
 out.mkdir(parents=True,exist_ok=True)
 for name in ['three.min.js','runtime.js','shared-art.js','laces-logo.png']:
     shutil.copyfile(source/name,out/name)
-shutil.copytree(source/'Songs',out/'Songs',dirs_exist_ok=True)
+for folder in ('Songs','Foley'):
+    shutil.copytree(source/folder,out/folder,dirs_exist_ok=True)
 (out/'scene.js').write_text('window.lacesScene='+json.dumps(scene,separators=(',',':'))+';\n')
 html=(source/'Park.html').read_text()
 # Use the same offline choices and checkpoints as the packaged Mac editor.
