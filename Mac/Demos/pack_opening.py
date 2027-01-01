@@ -1,5 +1,6 @@
 """Assemble a lazy production renderer without the standalone study controls."""
 import json
+import xml.etree.ElementTree as ET
 from .pack_scale import middle_factory
 
 
@@ -45,7 +46,14 @@ const pair=[makeFoot(1),makeFoot(-1)]
 
 def preview_cast(src):
     """Use the gameplay models in the editor without running a game session."""
+    # Reuse the actual lettering from the Kids 09 jersey on the curved shirt.
+    jersey = json.loads((src.parent/'Kids-09/details.json').read_text())['jersey'][3]
+    letters = [(p.get('d'),float(p.get('stroke-width'))) for p in ET.fromstring(jersey).iter('path')]
     body=opening_cast(src).split(';window.makeOpeningCast=()=>{',1)[1].split('return rendererPass',1)[0]
+    # Art review only. Do not promote these studies to the game roster.
+    body+='\nconst frankieLetters='+json.dumps(letters)+';\n'
+    body+='\n'.join((src/file).read_text() for file in (
+        'neighborhood-faces.js','neighborhood-hair.js','nell-toy.js','neighborhood-models.js'))
     # The reference is in orthographic Parts units, with a double-resolution
     # frame buffer. Keep world distances and both projections independent.
     # Gameplay encodes the surface class in alpha. The transparent
@@ -120,5 +128,5 @@ def preview_cast(src):
      }}
     }
     """+(src/'story-families.js').read_text()+'\n'+(src/'story-performances.js').read_text()+"""
-    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3,openingActor,performStory,restoreStory}
+    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3,makeNeighborhoodKid,openingActor,performStory,restoreStory}
     }"""

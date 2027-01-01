@@ -1,7 +1,9 @@
 from pathlib import Path
 import re,json,sys, plistlib, subprocess
-import shutil
+import shutil,base64
 out=Path(sys.argv[1])
+shutil.copytree('Mac/Catie',out/'Catie',dirs_exist_ok=True)
+inspector=Path('Mac/object-inspector.js').read_text()
 shutil.copyfile('Mac/Posters.html',out/'Posters.html')
 shutil.copytree('Mac/Posters',out/'Posters',dirs_exist_ok=True)
 # Existing placements keep their art. Only the new press writes the active catalog.
@@ -156,6 +158,7 @@ catalog=json.loads(Path('Mac/Game/catalog.json').read_text())
 patch('/*MAP_DATA*/',json.dumps({k:catalog[k] for k in ['lots','trees','props','edge','reach']},separators=(',',':')))
 for marker, block in zip(['/*LOT_EDITS*/','/*TREE_EDITS*/','/*PROP_EDITS*/'],Path('Mac/environment.js').read_text().split('// NEXT STAGE')):
  patch(marker,block)
+patch('globalThis.LOST=LOST;', 'globalThis.LOST=LOST;\n'+inspector+'\n'+Path('Mac/catie-book.js').read_text()+'\n'+Path('Mac/catie-quest.js').read_text().replace('Catie/Cover.webp','data:image/webp;base64,'+base64.b64encode((out/'Catie/Cover.webp').read_bytes()).decode())+'\n')
 patch('</body>', '<script src="runtime.js"></script></body>')
 (out/'Park.html').write_text(game)
 rig=Path('Mac/residents.js').read_text()+'\n'+Path('Mac/study-art.js').read_text()+'\n'+lab.split('<script>')[1].split('</script>')[0]
@@ -275,10 +278,12 @@ for section,prefix in [('Posters','poster'),('Vinyl','vinyl')]:
 editor=editor.replace('const catalogState=', 'const wallCatalogs='+json.dumps(wallCatalogs)+'\nconst catalogState=',1)
 # Studio shares the device Home artwork and buttons without running device navigation.
 device=Path(__file__).resolve().parents[1]/'iOS'
+for image in ('home-left.svg','home-right.svg'):
+    shutil.copyfile(device/image,out/image)
 home=re.search(r'<main id="devicePicker".*?</main>',(device/'Menu.html').read_text(),re.S)[0]
 home_css=(device/'PlaytestMenu.css').read_text().replace('body {',':host {')
 editor=editor.replace("/*GAME_HOME*/''",json.dumps('<style>'+home_css+'</style>'+home))
-(out/'editor.js').write_text(Path('Mac/knock-intro.js').read_text()+'\n'+editor)
+(out/'editor.js').write_text(Path('Mac/knock-intro.js').read_text()+'\n'+editor+'\n'+inspector)
 shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
 
 # Load gameplay geometry only in the live game, after packaging the standalone

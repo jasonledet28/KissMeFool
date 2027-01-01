@@ -5,7 +5,7 @@ const poseRide3=(()=>{
  const hip=V(),ankle=V(),axis=V(),bend=V(),tip=V(),mid=V(),dir=V()
  const inv=new T.Quaternion(),turn=new T.Quaternion()
  const down=V(0,-1,0),xAxis=V(1,0,0)
- function grip(arm,body,x,y,z){
+ function grip(arm,body,x,y,z,open=false){
   const {shoulder,elbow,wrist,side}=arm
   // A saved attachment can have an angled pivot, unlike a stock sleeve.
   const a=elbow.position.length(),b=wrist.position.length()
@@ -28,6 +28,7 @@ const poseRide3=(()=>{
   elbow.quaternion.copy(shoulder.quaternion).invert().multiply(turn)
   // Reuse the closed Animation Lab grip, rotated to wrap a horizontal
   // tube. Keep custom art and objects already attached to edited wrists.
+  if(open)return
   if(wrist.name.startsWith('Open hand ')){
    if(!arm.rideGrip){
     arm.rideGrip=group(elbow)
@@ -44,7 +45,9 @@ const poseRide3=(()=>{
    wrist.rotateX(-PI/2)
   }
  }
- return function poseRide3(h,src,u,t,size){
+ poseRide3.reach=grip
+ return poseRide3
+ function poseRide3(h,src,u,t,size){
   const model=src.userData.rideModel3,rig=h.performance
   if(!model||!rig||!(size>0))return
   const {body,head,arms,legs}=rig

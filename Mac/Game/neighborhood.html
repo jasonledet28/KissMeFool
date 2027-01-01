@@ -43,6 +43,8 @@ canvas{display:block;touch-action:none}
 #rideExit svg{display:block;width:100%;height:100%;pointer-events:none}
 #rideExit:active{transform:translate(-50%,2px) scale(.95)}
 #rideExit:active circle{fill-opacity:.76}
+/* Inspect the object against the street, with gameplay controls out of the way. */
+body:has(>#objectInspector[open]) > :not(canvas,dialog,#dayTint){visibility:hidden!important}
 #rideExit[hidden],#mapBox:is(.big,.incoming) #rideExit,body:has(#invBig[open]) #rideExit{display:none}
 #answerPigeon{display:none}
 #mapBox.incoming:not(.big){animation:watchBuzz 2.7s 3}
@@ -258,6 +260,9 @@ html.stickMode #ui .jumpCluster button[data-k=J]{margin-bottom:0}
 #ui #shoeRun.visible:enabled{pointer-events:auto}
 #ui #shoeRun:before{content:"";position:absolute;inset:min(0px,50% - 22px);border-radius:50%}
 #ui #shoeRun[aria-pressed=true] circle{fill-opacity:.8}
+@media(prefers-reduced-motion:no-preference){
+ #ui #shoeRun:not(.placementPreview) circle{transition:fill-opacity .16s ease-out}
+}
 /* Apply the inactive opacity once to the whole control, including its gauge. */
 #ui #shoeRun:disabled circle{fill:#1a1a1a!important;fill-opacity:1!important}
 #ui #shoeRun:disabled .stamina{stroke:#1a1a1a!important}
@@ -5836,7 +5841,8 @@ window.addEventListener('keydown',e=>{
 mapBox.addEventListener('click',e=>{if(!mapBox.classList.contains('big')&&!e.target.closest('#mapClose')){mapBox.classList.add('big');globalThis.gameSound?.ui('map')}});
 document.getElementById('mapClose').addEventListener('click',e=>{e.stopPropagation();mapBox.classList.remove('big');globalThis.gameSound?.ui('mapClose')});
 const mapLegendKey=document.createElement('div');
-mapLegendKey.id='mapLegendKey';mapLegendKey.hidden=true;mapLegendKey.textContent='!  Help a neighbor   ·   Tap the treehouse to go home';
+mapLegendKey.id='mapLegendKey';mapLegendKey.hidden=true;
+mapLegendKey.innerHTML='<span>! Help a neighbor</span> <span class="separator">·</span> Tap the treehouse to go home';
 mapBox.appendChild(mapLegendKey);
 const where=document.getElementById('where');
 // A single north-up projection for the watch, expanded map and tap targets.
@@ -6506,8 +6512,9 @@ function basePitch(){
 }
 const PITCH_LIM=Math.PI/2-0.03;           // about 88 degrees either way; lookPitch is an offset from REST_PITCH
 let tiltKey=0;                            // +1 while Shift + up arrow is held, -1 for Shift + down arrow
-// The view finger owns tilt even when it stops moving. Only travel without
-// that finger levels the shoes' view. Stopping cancels any unfinished ease.
+// Radians relative to the normal walking view. Looking up moves the shoes
+// off the bottom edge sooner. Settle inside the band without flattening the view.
+const shoeTilt={up:.10,down:-.24,settleUp:.035,settleDown:-.16,wait:.7,ease:.5};
 const shoeView={returning:false,pointer:null,ballPitch:0};
 function walkingView(){return !!(inp.F||inp.B)&&(state==='play'||state==='near')}
 function freeShoeView(){
@@ -6518,8 +6525,10 @@ function followShoes(dt,d,h,framing=0){
   const v=shoeView;
   if(talk!==null||(state!=='play'&&state!=='near')){v.returning=false;return}
   const free=freeShoeView();
+  if(v.free!==free){v.free=free;v.returning=false}
   if(free){
-    if(dragging||tiltKey||!!inp.F===!!inp.B||!lookPitch){v.returning=false;return}
+    if(dragging||tiltKey||!!inp.F===!!inp.B){v.returning=false;return}
+    if(!v.returning&&lookPitch>=shoeTilt.down&&lookPitch<=shoeTilt.up)return;
   }else{
     // Rides and wearers keep their existing trailing-foot safety margin.
     if(lookPitch<=0){v.returning=false;return}
@@ -6531,13 +6540,20 @@ function followShoes(dt,d,h,framing=0){
     }
   }
   if(!v.returning){
-    v.returning=true;v.start=lookPitch;v.elapsed=0;
-    const tilt=Math.abs(lookPitch);
-    v.duration=free ? .16+Math.min(.11,tilt*.075) : .30+Math.min(.25,tilt*.15);
+    v.returning=true;
+    v.target=free ? (lookPitch>0 ? shoeTilt.settleUp : shoeTilt.settleDown) : 0;
+    // Count only uninterrupted walking. Carry any fraction of the last
+    // waiting frame into the ease so that the timing is frame-rate independent.
+    v.elapsed=free ? -shoeTilt.wait : 0;
+    v.duration=free ? shoeTilt.ease : .30+Math.min(.25,Math.abs(lookPitch)*.15);
   }
+  // A fast downward swipe can end before updateCam clamps the visible tilt.
+  // Start from the angle actually on screen when the wait expires.
+  if(v.elapsed<=0)v.start=lookPitch;
   v.elapsed+=dt;
+  if(v.elapsed<=0)return;
   const t=Math.min(1,v.elapsed/v.duration);
-  lookPitch=v.start*(1-t)*(1-t)*(1+2*t);
+  lookPitch=v.target+(v.start-v.target)*(1-t)*(1-t)*(1+2*t);
   if(t===1)v.returning=false;
 }
 function lookAround(dyaw,dpitch){
@@ -6545,6 +6561,7 @@ function lookAround(dyaw,dpitch){
   if(globalThis.BLOCK_STORY?.locked||globalThis.beachStudio?.washing||globalThis.beachStudio?.talking||globalThis.BLOOM?.locksInput()||globalThis.LEND?.locksInput())return;
   if(globalThis.INTRO?.inConversation?.()||(globalThis.INTRO?.allow&&!INTRO.allow.look))return;
   if(talk!==null)return;                  // TALK: no looking around while talking
+  if(dyaw&&freeShoeView())shoeView.returning=false;
   P.yaw-=dyaw*(LOOK_FLIP_X?-1:1);         // Keep this heading when the view levels.
   let tilt=dpitch*(LOOK_FLIP_Y?-1:1);
   if(tilt){
@@ -6590,7 +6607,7 @@ function releaseShoeLook(e){
   if(e.pointerId!==shoeView.pointer)return;
   dragging=false;shoeView.pointer=null;
 }
-function clearShoeLook(){dragging=false;shoeView.pointer=null;tiltKey=0}
+function clearShoeLook(){dragging=false;shoeView.pointer=null;tiltKey=0;shoeView.returning=false}
 addEventListener('pointercancel',releaseShoeLook);
 renderer.domElement.addEventListener('lostpointercapture',releaseShoeLook);
 for(const event of ['blur','resize','pagehide'])addEventListener(event,clearShoeLook);
@@ -7865,10 +7882,7 @@ const PIER_V={t:0};
     shade.rotation.z=Math.atan((surfaceY(b.x+.1,b.z)-surfaceY(b.x-.1,b.z))*5);
   };
   }
-  const printT=canvasTex(128,240,g=>{
-    g.fillStyle='#fff';g.beginPath();g.moveTo(64,7);
-    g.bezierCurveTo(123,7,126,83,99,146);g.bezierCurveTo(90,169,120,231,64,231);
-    g.bezierCurveTo(7,231,39,171,26,134);g.bezierCurveTo(3,67,7,9,64,7);g.fill();
+  function cutTread(g){
     g.globalCompositeOperation='destination-out';g.lineWidth=7;g.lineCap='round';
     for(const y of [27,48,114,137,162,185,208]){
       g.beginPath();g.moveTo(7,y-9);g.lineTo(64,y+6);g.lineTo(121,y-9);g.stroke()
@@ -7876,6 +7890,17 @@ const PIER_V={t:0};
     for(const x of [53,75]){g.beginPath();g.arc(x,72,5,0,TAU);g.fill()}
     g.beginPath();g.arc(64,76,21,.22,Math.PI-.22);g.stroke();
     for(let i=0;i<640;i++)g.fillRect(i*83.76%128,i*i*.331%240,1+i%4,2)
+  }
+  // Street prints use the same grooves, smile and flecks. Their perimeter
+  // comes from each shoe, while the original beach drawing stays intact.
+  PIER_V.streetTread=canvasTex(128,240,g=>{
+    g.fillStyle='#fff';g.fillRect(0,0,128,240);cutTread(g)
+  });
+  const printT=canvasTex(128,240,g=>{
+    g.fillStyle='#fff';g.beginPath();g.moveTo(64,7);
+    g.bezierCurveTo(123,7,126,83,99,146);g.bezierCurveTo(90,169,120,231,64,231);
+    g.bezierCurveTo(7,231,39,171,26,134);g.bezierCurveTo(3,67,7,9,64,7);g.fill();
+    cutTread(g)
   });
   const PN=400, pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);
   const pm=new THREE.MeshBasicMaterial({map:printT,opacity:.69,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -8064,24 +8089,13 @@ function pieceTaken(){
   showCount();
   countEl.classList.remove('flash');void countEl.offsetWidth;countEl.classList.add('flash');   // restart the flash
 }
-// TYPE-OUT: use the UI Guide speed for each new line, with a breath after commas and full stops
-const TYPE_PAUSE={',':0.16,'.':0.3,'!':0.3,'?':0.3,';':0.2,':':0.2,'\n':0.25};
-let typeTxt='', typeN=0, typeTimer=null, typeDue=0, typeDelayMs;
-const typeShown=document.createElement('span'), typeRest=document.createElement('span'); typeRest.style.visibility='hidden';
-function typeDraw(){typeShown.textContent=typeTxt.slice(0,typeN);typeRest.textContent=typeTxt.slice(typeN)}
-function typeBusy(){return typeTimer!==null}
-function typeStop(){if(typeTimer!==null){clearTimeout(typeTimer);typeTimer=null}}
-function typeFinish(){typeStop();typeN=typeTxt.length;typeDraw()}
-function typeTick(){
-  typeTimer=null; const now=performance.now();
-  while(typeN<typeTxt.length&&now>=typeDue){const ch=typeTxt[typeN]; typeN++; typeDue+=typeDelayMs+1000*(TYPE_PAUSE[ch]||0)}   // by the clock, so a slow frame catches up
-  typeDraw();
-  if(typeN<typeTxt.length)typeTimer=setTimeout(typeTick,Math.max(8,typeDue-performance.now()));
-}
+// Street conversations open with a short pop before the first letter.
+let streetLine=null;
+function typeStop(){streetLine?.cancel();streetLine=null}
 function typeStart(text){
-  typeStop(); typeTxt=String(text||''); typeN=0; typeDelayMs=labDesign.typeDelay;
-  bubbleTextEl.textContent=''; bubbleTextEl.appendChild(typeShown); bubbleTextEl.appendChild(typeRest); typeDraw();
-  typeDue=performance.now()+260; typeTimer=setTimeout(typeTick,260);   // after the bubble has popped open
+  typeStop();
+  const buttons=ropeAskEl.style.display==='flex' ? ropeAskEl.querySelectorAll('button') : [document.getElementById('bubbleClose')];
+  streetLine=labDesign.typeSpeech(bubbleTextEl,String(text||''),{buttons,lead:260});
 }
 // TALK: the camera's heading while talking turns to face the person, and holds; otherwise it is the scribble's heading plus the look
 const TALK_CAM={yaw:0};
@@ -8173,7 +8187,10 @@ bubbleEl.addEventListener('keydown',e=>{
 });
 bubbleEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(sleepCue)tapSleep();else if(talk===null)openTalk(talkNear)});   // TALK: a tap on the bubble
 document.getElementById('bubbleClose').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();closeTalk()});
-bubbleEl.addEventListener('pointerdown',()=>{if(talk!==null&&typeBusy())typeFinish()},true);   // a tap on the bubble while it types shows the whole line
+bubbleEl.addEventListener('pointerdown',e=>{
+  if(talk===null||!(streetLine?.typing||streetLine?.waiting))return;
+  e.preventDefault();e.stopPropagation();streetLine.finish();
+},true);
 // once a frame: the nearest talker, the bubble above their head, and the prompt line
 function updateTalkUI(){
   if(globalThis.compactRide?.active){talkNear=null;bubbleEl.style.display="none";promptEl.style.display="none";return}
@@ -8987,7 +9004,8 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       const height=bike?.22+.72*power:scooter?.26+.89*power:.27+1.09*power;
       return Math.sqrt(2*upGravity*height);
     };
-    s.drive=(dt,dir,turn)=>{
+    s.drive=(dt,dir,turn,runHeld=false)=>{
+      s.canBoost=false;
       if(turn||dir<0||!P.grounded){delete s.departure;delete s.pathEntry}
       if(s.departure!==undefined){
         const next=Math.min(1,(s.turnTime||0)+dt/.38);
@@ -9046,7 +9064,13 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         const direction=Math.sign(dir),pressure=Math.abs(dir);
         const speed=Math.abs(s.speed),braking=dir*s.speed<0;
         // Keep the pizza route's timed speed and jump rules.
-        const maxSpeed=timed?WALK*WALK_MULS.ride:bike?5.6:scooter?4.15:4.55;
+        s.canBoost=(board||scooter||bike)&&dir>0&&!braking&&!timed&&!sliding&&
+          !s.balance?.active&&!s.impact?.tether&&!s.charge&&!inp.J;
+        const boost=s.canBoost&&runHeld;
+        // Speed up the push, not the clock for steering, tricks or gravity.
+        // The crank already follows the distance the bike actually travels.
+        const cadence=boost?1.5:1;
+        const maxSpeed=timed?WALK*WALK_MULS.ride:(bike?5.6:scooter?4.15:4.55)*(boost?1.25:1);
         const surface=rideSurface(P.x,P.z,v.kind);
         const cap=(s.speed<0?(board?3:2.45):maxSpeed)*surface;
         const limit=(direction<0?(board?3:2.45):maxSpeed)*pressure*surface;
@@ -9064,16 +9088,19 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
           const target=braking?0:direction*limit;
           // On one wheel only green drives. Brake at the band edges, even
           // on a slower surface. Two-wheel riding keeps its normal coast.
-          const rate=s.balance.active?9*surface:braking?9:direction?4.8*surface:.72/surface;
+          const rate=s.balance.active?9*surface:braking?9:direction?4.8*cadence*surface:.72/surface;
           s.speed+=clamp(target-s.speed,-rate*dt,rate*dt);
         }else if(direction&&!braking&&!inp.J&&(!s.push||s.pushDirection===direction)){
-          if(!s.push&&speed<limit*.9){s.push=.001;s.pushDirection=direction}
+          // Ease back to cruising speed after a boost. Finish the current
+          // stroke without restarting the back shoe on press or release.
+          if(direction>0&&speed>cap)s.speed=Math.max(cap,speed-3*dt);
+          if(!s.push&&(boost||speed<limit*.9)){s.push=.001;s.pushDirection=direction}
           if(s.push){
-            s.push+=dt/(scooter?.44:.56);
+            s.push+=dt*cadence/(scooter?.44:.56);
             const power=Math.sin(Math.PI*clamp((s.push-.12)/.62,0,1));
-            s.speed+=direction*Math.min(Math.max(0,limit-speed),dt*pressure*surface*(scooter?2.7+power*10:1.9+power*8));
+            s.speed+=direction*Math.min(Math.max(0,limit-speed),dt*cadence*pressure*surface*(scooter?2.7+power*10:1.9+power*8));
             if(s.push>=1)s.push=0;
-          }else s.speed=direction*Math.max(0,speed-.42*dt);
+          }else if(speed<=cap)s.speed=direction*Math.max(0,speed-.42*dt);
         }else{
           if(s.push&&(s.push+=dt/.38)>=1)s.push=0;
           s.speed=Math.sign(s.speed)*Math.max(0,speed-dt*(braking?8:.88/surface));
@@ -10748,6 +10775,13 @@ function streetWet(x,z,wade=false){
 // a cutscene, a jump, a turn or the iris as the shoes come back outside.
 let forwardStride=0;
 function step(dt){
+  // A held finger belongs to one set of controls. Carry stamina, never
+  // a press, across mounting, switching rides and dismounting.
+  const mount=globalThis.WARDROBE?.ride?.motion;
+  if(mount!==shoeRun.mount){
+    if(shoeRun.held)shoeRun.hide();
+    shoeRun.mount=mount;
+  }
   shoeRun.eligible=shoeRun.walking=false;
   stepPlayer(dt);
   shoeRun.update(dt);
@@ -10781,7 +10815,9 @@ function stepPlayer(dt){
   // integration together so a rebound keeps its height and landing arc.
   if(footPlant?.launched&&footPlant.t<PLANT_RELEASE+.34)
     dt*=.38+.62*THREE.MathUtils.smoothstep(footPlant.t-PLANT_RELEASE,0,.34);
-  const roll=motion?.drive(dt,dir,turn);
+  const canRun=!INTERIOR.busy&&talk===null&&!mapBox.classList.contains('big')&&
+    tasksPanel.style.display!=='block'&&!(globalThis.INTRO?.firstGum&&INTRO.stage==='first');
+  const roll=motion?.drive(dt,dir,turn,canRun&&shoeRun.held);
   // The camera keeps this heading while followShoes handles vertical framing.
   const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
   // move in four sub-steps, pushing out of every collider after each, so a fast ball cannot tunnel through a thin wall
@@ -10794,9 +10830,7 @@ function stepPlayer(dt){
   // Just the first fifth of travel past neutral eases into a walk.
   // Steering, riding and gesture detection still use the raw stick axes.
   const walkDir=clamp(dir*5,-1,1);
-  shoeRun.eligible=freeShoeView()&&!climb&&!shoeCrawl&&!INTERIOR.busy&&talk===null&&
-    !mapBox.classList.contains('big')&&tasksPanel.style.display!=='block'&&
-    !(globalThis.INTRO?.firstGum&&INTRO.stage==='first');
+  shoeRun.eligible=canRun&&(motion?motion.canBoost:freeShoeView()&&!climb&&!shoeCrawl);
   const running=shoeRun.eligible&&walkDir>0&&shoeRun.held;
   let stride=motion?roll*dt:WALK*(running?shoeRun.speed:1)*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*walkDir*dt;
   if(!motion&&globalThis.INTRO?.firstGum&&INTRO.stage==='first')
@@ -11299,7 +11333,7 @@ function frame(t){
   guardRideJump();
   if(globalThis.playtestDashboard?.isOpen()||window.preparingStreet){globalThis.gameSound?.stopAmbience?.();shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   globalThis.gameSound?.tick()
-  if(invBigEl.open||globalThis.beachStudio?.open){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
+  if(invBigEl.open||globalThis.beachStudio?.open||globalThis.objectInspectionOpen?.()){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   if(speechFit!==1||cam.projectionMatrix.elements[9]!==0)cam.updateProjectionMatrix();
   if(window.labEditing){shoeRun.hide();last=t;window.renderEdits();requestAnimationFrame(frame);return}
   const activity=globalThis.parkChess.active?globalThis.parkChess:globalThis.arcadePlay;
@@ -11386,7 +11420,7 @@ addEventListener('resize',()=>{
   rt.setSize(innerWidth*pr,innerHeight*pr);
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   // Resizing clears the canvas. Paint once without advancing the paused simulation.
-  if(invBigEl.open||globalThis.beachStudio?.open)renderGameView();
+  if(invBigEl.open||globalThis.beachStudio?.open||globalThis.objectInspectionOpen?.())renderGameView();
 });
 
 // ======== FIRST-TIME GAMEPLAY (fix_intro): the shoes on the wire, the pigeon, 10 pieces of gum, the nest, the treehouse ========
@@ -11623,32 +11657,16 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(!onExit)return;
     const cancel=onExit;hush();cancel();
   }
-  // Lay out each card once. A moving text split can change kerning and line breaks.
-  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter():null;
-  function typeLine(text){
-    const units=segmenter?Array.from(segmenter.segment(text),s=>s.segment):Array.from(text);
-    const letters=units.map(unit=>{
-      const span=document.createElement('span');
-      span.textContent=unit;span.style.visibility='hidden';return span;
-    });
-    boxT.replaceChildren(...letters);
-    let shown=0;
-    return (all=false)=>{
-      const end=all?letters.length:Math.min(shown+1,letters.length);
-      // Approximate spoken beats from vowel groups in the actual edited line.
-      // Revealing the whole line at once must not fire all the remaining beats.
-      if(!all&&G.speaking&&shown<end){
-        const ch=units[shown],vowel=/[aeiouy]/i;
-        const onset=vowel.test(ch)&&!vowel.test(units[shown-1]||'');
-        const silentE=/^e$/i.test(ch)&&shown>=2&&vowel.test(units[shown-2])&&!/[a-z]/i.test(units[shown+1]||'');
-        if(((onset&&!silentE)||/[0-9]/.test(ch))&&G.speechTime-G.beatAt>=.10){
-          G.beatAt=G.speechTime;
-          G.accent=shown<2||/[!?]/.test(units[shown+1]||'')?1:.74+.18*Math.sin(shown);
-        }
-      }
-      while(shown<end)letters[shown++].style.visibility='';
-      return shown===letters.length;
-    };
+  // Animate only the syllables revealed by the clock, never those skipped.
+  function spokenBeat(units,shown){
+    if(!G.speaking)return;
+    const ch=units[shown],vowel=/[aeiouy]/i;
+    const onset=vowel.test(ch)&&!vowel.test(units[shown-1]||'');
+    const silentE=/^e$/i.test(ch)&&shown>=2&&vowel.test(units[shown-2])&&!/[a-z]/i.test(units[shown+1]||'');
+    if(((onset&&!silentE)||/[0-9]/.test(ch))&&G.speechTime-G.beatAt>=.10){
+      G.beatAt=G.speechTime;
+      G.accent=shown<2||/[!?]/.test(units[shown+1]||'')?1:.74+.18*Math.sin(shown);
+    }
   }
   // the Yes / No under "Wanna play?": a check and an X
   {const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
@@ -11734,9 +11752,9 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   const gumN=()=>I.got.length+(I.first?1:0);
   const ICON_ARROW='<svg class="speechNext" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   // ---- the line box: one line at a time, typed out; Next (or Enter) moves on ----
-  let typeT=null,autoT=null,full='',onNext=null,waitForAction=false,finishTyping=null;
+  let speech=null,autoT=null,onNext=null,waitForAction=false;
   function say(text,advance,opts={}){
-    clearInterval(typeT);clearTimeout(autoT);
+    speech?.cancel();clearTimeout(autoT);
     clearGuideReaction();
     // Lay out the whole card before the first paint, including the new button and hint.
     box.classList.toggle('nestTalk',I.stage==='handoff'||(I.stage==='follow'&&I.ending));
@@ -11746,10 +11764,10 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     box.style.visibility='hidden';
     onExit=opts.onExit||null;
     decline.style.display=opts.offer?'flex':'none';
-    full=text;const reveal=typeLine(full);onNext=advance;waitForAction=!!opts.noBtn;
+    onNext=advance;waitForAction=!!opts.noBtn;
     box.querySelector('b').textContent=opts.name||'Pigeon';
     G.speaking=B.guide&&(opts.name||'Pigeon')==='Pigeon';
-    G.speechTime=0;G.beatAt=-Infinity;reveal();
+    G.speechTime=0;G.beatAt=-Infinity;
     B.wireCard=G.speaking?opts.wireCard:0;
     if(G.speaking){
       G.emote=opts.cue==='none'?null:opts.cue||pigeonReaction(null,text,G.lastCue);
@@ -11761,33 +11779,31 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     boxBtn.classList.toggle('word',!!opts.label);
     boxBtn.setAttribute('aria-label',opts.offer?'Yes':opts.label||(opts.check?'Done':'Next'));
     boxBtn.style.display=waitForAction||opts.seconds?'none':'flex';
+    const buttons=waitForAction||opts.seconds?[]:opts.offer?[boxBtn,decline]:[boxBtn];
+    speech=labDesign.typeSpeech(boxT,text,{buttons,onLetter:spokenBeat,
+      onFinish(){if(opts.seconds)autoT=setTimeout(next,opts.seconds*1000)}
+    });
     box.style.display='block';
     boxT.parentElement.scrollTop=0;
     fitCloud();
     box.style.visibility='visible';
-    function finish(){
-      clearInterval(typeT);typeT=null;reveal(true);
-      if(opts.seconds)autoT=setTimeout(next,opts.seconds*1000);
-    }
-    typeT=setInterval(()=>{if(reveal())finish()},labDesign.typeDelay);
-    finishTyping=finish;
   }
   function clearGuideReaction(){
     for(const e of BIRD_EMO.pool)if(e.b===B&&e.fan){e.b=null;e.m.visible=false}
     B.wireCard=0;G.emote=null;
   }
   function hush(){
-    clearInterval(typeT);clearTimeout(autoT);typeT=autoT=null;
+    speech?.cancel();clearTimeout(autoT);speech=autoT=null;
     clearGuideReaction();
     decline.style.display='none';onExit=null;box.classList.remove('streetLesson','huntLesson','wireTalk');
-    cardRoom=1;G.speaking=false;box.style.display='none';onNext=finishTyping=null;I.task=null;
+    cardRoom=1;G.speaking=false;box.style.display='none';onNext=null;I.task=null;
   }
   function next(){
-    if(typeT){finishTyping();return}
-    if(waitForAction)return;
+    if(speech?.typing){speech.finish();return}
+    if(speech?.waiting||waitForAction)return;
     const f=onNext;hush();if(f)f();
   }
-  boxT.addEventListener('click',()=>{if(typeT)finishTyping()});
+  box.addEventListener('click',e=>{if(!e.target.closest('button'))speech?.finish()},true);
   boxBtn.addEventListener('click',next);
   addEventListener('keydown',e=>{
     if(box.style.display!=='block')return;
@@ -13646,12 +13662,18 @@ const P2=(()=>{
   // ---- the sock choice: the ones you have on, or checkered lime-green ----
   const choice=document.createElement('div');choice.id='p2Choice';document.body.appendChild(choice);
   for(const ev of ['pointerdown','pointerup','click'])choice.addEventListener(ev,e=>e.stopPropagation());
+  let sockLine=null;
+  function closeSockChoice(){sockLine?.cancel();sockLine=null;choice.style.display='none'}
   function sockChoice(done){
+    closeSockChoice();
     const W=globalThis.WARDROBE, cur=(W&&W.socks)||'none';
     choice.innerHTML='<b>Pigeon</b><div>Pick a pair. The ones you have on, or these checkered lime-green ones?</div><div class="opts"></div>';
     const opts=choice.querySelector('.opts');
     for(const [key,label] of [[cur,'Keep mine'],['limechecks','Lime checks']]){const b=document.createElement('button');b.appendChild(globalThis.sockSwatch(key));const t=document.createElement('span');t.textContent=label;b.appendChild(t);
-      b.onclick=()=>{choice.style.display='none';if(W){W.socks=key;MH.save('custom.socks',key)}done(key==='limechecks'&&cur!=='limechecks')};opts.appendChild(b)}
+      b.onclick=()=>{closeSockChoice();if(W){W.socks=key;MH.save('custom.socks',key)}done(key==='limechecks'&&cur!=='limechecks')};opts.appendChild(b)}
+    const line=choice.querySelector('div');
+    sockLine=labDesign.typeSpeech(line,line.textContent,{buttons:opts.children});
+    line.onclick=()=>sockLine?.finish();
     ui().hush();choice.style.display='block';
   }
   // ---- the job flyer ----
@@ -13712,9 +13734,9 @@ const P2=(()=>{
   MISSIONS.stepHooks.push(dt=>{
     if(inHome()&&!INTERIOR.exploringHome&&!INTERIOR.busy&&!ST.running&&welcomePending()){homeT+=dt;if(homeT>1.2){homeT=0;homeScene()}}else homeT=0;
     // Other stories also use ST.running, even before the first visit in a playtest.
-    if(welcoming&&!inHome()){welcoming=ST.running=false;ui().hush();choice.style.display='none'}
+    if(welcoming&&!inHome()){welcoming=ST.running=false;ui().hush();closeSockChoice()}
   });
-  ST.reset=()=>{giftPreview=false;welcoming=false;HYDRANT_MOMENT.reset();SIDEWALK_PUP.reset();globalThis.SKATE_LESSONS?.reset();globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;
+  ST.reset=()=>{giftPreview=false;welcoming=false;HYDRANT_MOMENT.reset();SIDEWALK_PUP.reset();globalThis.SKATE_LESSONS?.reset();globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();globalThis.catieQuest?.reset();for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;
   const home=INTERIOR.rooms.treehouse;
   if(home)floorSocksMesh(home);
   if(home?.fridge){home.fridge.visible=false;home.blocks=home.blocks.filter(b=>b!==home.fridgeBlock)}
@@ -13722,7 +13744,7 @@ const P2=(()=>{
   RIDES.find(v=>v.kind==='scooter')?.parkHome?.();
   for(const c of COINS)MH.remove(c.m);
   COINS.length=0;coinT=40;ST.pathCoinTaken=false;outingLeft=0;
-  ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();hideBalance();choice.style.display='none';flyer.style.display='none'};
+  ST.stage='none';ST.coinsOn=false;ST.running=false;ST.coins=0;MH.save('coins',0);save();hideBalance();closeSockChoice();flyer.style.display='none'};
   ST.skipHome=()=>{INTRO.skip();ST.reset();if(INTERIOR.on)ST.afterIntro();else{enterHome();setTimeout(()=>ST.afterIntro(),1400)}};
   // ================= PART 2: the pizza place and the scooter test =================
   // the pizza place: the shop on 7th Ave between Montgomery Pl and 1st St (an existing shop drawing); the boss stands at its door
@@ -13992,6 +14014,9 @@ const P2=(()=>{
     if(counter!==near.stand){
       if(shopOpen&&shopOpen===near.stand){shopOpen=null;shopEl.style.display='none'}
       near.stand=null
+    }
+    if(counter==='lemonade'&&globalThis.catieQuest?.carrying&&canShop(true)&&ST.canVisitShop()){
+      near.stand=counter;globalThis.catieQuest.returnBook(saveInv);return
     }
     if(counter&&!near.stand&&(atTill||atShop?ST.coinsOn&&!shopOpen&&state==='play':canShop())){
       near.stand=counter;shopOpen=counter;shopRender();shopEl.style.display='block'
@@ -14518,27 +14543,120 @@ const WEATHER=(()=>{
     for(const g of GAPS)if(g.kind==='garden'&&g.grp?.visible&&x>=g.x0&&x<=g.x1&&z>=g.z0&&z<=g.z1)return true;
     return false;
   }
-  // Street treads share the beach sole drawing, but have their own short
-  // lifetimes. One transparent draw below the moving contact hatching.
+  // Street treads share the beach grooves. Each keeps its own outline
+  // and lifetime in one transparent draw below the contact hatching.
   const trailLimit=64;
   let trails=null,trailTime=0,walkers=new WeakMap(),streetActive=false;
+  // A sole profile stores the two edges at each station from heel to toe.
+  // Work in rest space once. Each planted foot keeps a snapshot even if its
+  // rig is reused, its outfit changes or the player turns the camera.
+  const treadRows=49,soleCache=new WeakMap();
+  function soleProfile(edges){
+    let lo=Infinity,hi=-Infinity,heel=Infinity,toe=-Infinity;
+    for(let i=0;i<edges.length;i+=2){
+      const x=edges[i],z=edges[i+1];
+      lo=Math.min(lo,x);hi=Math.max(hi,x);heel=Math.min(heel,z);toe=Math.max(toe,z);
+    }
+    const width=hi-lo,length=toe-heel;
+    if(!(width>0&&length>0))return null;
+    const row=new Uint8Array(treadRows*4);
+    for(let j=0;j<treadRows;j++){
+      const z=heel+length*j/(treadRows-1);
+      let left=Infinity,right=-Infinity;
+      for(let i=0;i<edges.length;i+=4){
+        const a=edges[i],b=edges[i+1],c=edges[i+2],d=edges[i+3];
+        if(z<Math.min(b,d)-1e-6||z>Math.max(b,d)+1e-6)continue;
+        if(Math.abs(d-b)<1e-6){left=Math.min(left,a,c);right=Math.max(right,a,c)}
+        else{
+          const x=a+(c-a)*Math.min(1,Math.max(0,(z-b)/(d-b)));
+          left=Math.min(left,x);right=Math.max(right,x);
+        }
+      }
+      if(right>=left){
+        row[4*j]=Math.round(255*(left-lo)/width);
+        row[4*j+1]=Math.round(255*(right-lo)/width);
+        row[4*j+2]=255;
+      }
+    }
+    return {x:(lo+hi)*.5,z:(heel+toe)*.5,width,length,row};
+  }
+  function castProfile(shoe){
+    const geo=shoe.children[0].geometry;
+    if(soleCache.has(geo))return soleCache.get(geo);
+    const pos=geo.attributes.position,idx=geo.index,edges=[];
+    // Stock shoes have an explicit bottom ring. Imported drawings have a
+    // bevel. Slice just inside it, using only vertices referenced by the
+    // faces so transparent padding cannot widen a stamp.
+    const count=idx?idx.count:pos.count,vertex=i=>idx?idx.getX(i):i;
+    let bottom=Infinity,top=-Infinity;
+    for(let i=0;i<count;i++){
+      const y=pos.getY(vertex(i));bottom=Math.min(bottom,y);top=Math.max(top,y);
+    }
+    const cut=bottom+(top-bottom)*(shoe.userData.drawnSole?.08:0);
+    for(let i=0;i<count;i+=3){
+      const start=edges.length;
+      for(let j=0;j<3;j++){
+        const a=vertex(i+j),b=vertex(i+(j+1)%3);
+        const ya=pos.getY(a),yb=pos.getY(b);
+        if((ya<=cut)===(yb<=cut))continue;
+        const t=(cut-ya)/(yb-ya);
+        // Local +Z faces forward, the print plane points along -Z.
+        edges.push(-pos.getX(a)*(1-t)-pos.getX(b)*t,pos.getZ(a)*(1-t)+pos.getZ(b)*t);
+      }
+      if(edges.length-start!==4)edges.length=start;
+    }
+    const profile=soleProfile(edges);
+    soleCache.set(geo,profile);
+    return profile;
+  }
+  function playerTread(s,v){
+    const flat=s.stepYaw==null,sc=s.card.scale;
+    const rim=globalThis.openingCast?.soleRims?.[flat?0:1];
+    let shape=rim&&soleCache.get(rim);
+    if(rim&&!shape){shape=soleProfile(rim);soleCache.set(rim,shape)}
+    if(!shape)return;
+    // A drawn shoe is a camera-facing card pivoted at the toe. Its yaw
+    // on the ground follows travel, its length comes from the pose anchors.
+    // The articulated high-top uses the same 21 px pivot as walkFoot.
+    const scale=flat?SHOE_L/shape.length:SHOE_PU;
+    const length=shape.length*scale*Math.abs(sc.x);
+    const width=shape.width*scale*Math.abs(sc.z);
+    const yaw=flat?P.yaw:s.stepYaw-Math.PI/2;
+    const heading=flat?s.card.rotation.y:s.stepYaw;
+    const offset=(SHOE_L*.5+(flat?0:(21-shape.z)*SHOE_PU))*sc.x;
+    leaveTread(v,s.wx-Math.cos(heading)*offset,s.wz+Math.sin(heading)*offset,yaw,width,length,shape);
+  }
   function makeTrails(){
     const geometry=PIER_V.prints.mesh.geometry.clone();
+    // One 12 KB table for the entire pool. Linear filtering interpolates
+    // between neighboring cross sections without changing another print.
+    const bounds=new THREE.DataTexture(new Uint8Array(treadRows*4*trailLimit),treadRows,trailLimit);
+    bounds.minFilter=bounds.magFilter=THREE.LinearFilter;
+    const rows=new THREE.InstancedBufferAttribute(new Float32Array(trailLimit),1);
+    for(let i=0;i<trailLimit;i++)rows.setX(i,(i+.5)/trailLimit);
+    geometry.setAttribute('stamp',rows);
     const tint=new THREE.InstancedBufferAttribute(new Float32Array(4*trailLimit),4);
     geometry.setAttribute('tread',tint.setUsage(THREE.DynamicDrawUsage));
     const material=new THREE.ShaderMaterial({
-      uniforms:{sole:{value:PIER_V.prints.mesh.material.map}},
+      uniforms:{sole:{value:PIER_V.streetTread},bounds:{value:bounds},stations:{value:treadRows}},
+      blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+      blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,
       transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
-      vertexShader:`attribute vec4 tread;varying vec2 st;varying vec4 ink;
-        void main(){st=uv;ink=tread;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
-      fragmentShader:`uniform sampler2D sole;varying vec2 st;varying vec4 ink;
-        void main(){gl_FragColor=vec4(ink.rgb,ink.a*texture2D(sole,st).a);}`
+      vertexShader:`attribute vec4 tread;attribute float stamp;varying vec3 st;varying vec4 ink;
+        void main(){st=vec3(uv,stamp);ink=tread;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+      fragmentShader:`uniform sampler2D sole,bounds;uniform float stations;varying vec3 st;varying vec4 ink;
+        void main(){
+          vec3 edge=texture2D(bounds,vec2((.5+st.y*(stations-1.))/stations,st.z)).rgb;
+          float margin=min(st.x-edge.r,edge.g-st.x);
+          float mask=edge.b*smoothstep(-.008,.008,margin);
+          gl_FragColor=vec4(ink.rgb,ink.a*mask*texture2D(sole,st.xy).a);
+        }`
     });
     const mesh=new THREE.InstancedMesh(geometry,material,trailLimit);
     mesh.name='Street footprints';mesh.frustumCulled=false;mesh.userData.seeFlat=true;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.count=0;mesh.renderOrder=-2;
     scene.add(mesh);
-    return {mesh,tint,next:0,life:new Float32Array(trailLimit),born:new Float64Array(trailLimit),
+    return {mesh,tint,bounds,next:0,life:new Float32Array(trailLimit),born:new Float64Array(trailLimit),
       strength:new Float32Array(trailLimit),pos:new THREE.Vector3(),size:new THREE.Vector3()};
   }
   function clearTrails(){
@@ -14559,7 +14677,7 @@ const WEATHER=(()=>{
     tint.needsUpdate=true;mesh.visible=active;
     if(!active)trails.next=mesh.count=0;
   }
-  function leaveTread(v,x,z,yaw,width,length){
+  function leaveTread(v,x,z,yaw,width,length,shape){
     const mud=v.x>0,amount=mud?v.x:v.y;
     if(amount<.06||!PIER_V.prints||onBeachSand(x,z)||wetHeight(x,z,W.wet())!=null)return;
     const F=trails??=makeTrails(),i=F.next;
@@ -14573,12 +14691,12 @@ const WEATHER=(()=>{
     e[1]=gx*e[0]+gz*e[2];e[9]=gx*e[8]+gz*e[10];
     F.mesh.setMatrixAt(i,_fpM);F.mesh.instanceMatrix.needsUpdate=true;
     F.born[i]=trailTime;F.life[i]=mud?3.6:2.1;
-    F.strength[i]=(mud?.88:.82)*amount;
+    F.bounds.image.data.set(shape.row,i*treadRows*4);F.bounds.needsUpdate=true;
+    F.strength[i]=(mud?.88:.46)*amount;
     if(mud)F.tint.setXYZW(i,.37,.19,.105,F.strength[i]);
-    // Reflect the sky against asphalt. On pale concrete use the blue of
-    // the damp sole, so a fading print remains distinct from the shadow.
-    else if(isRoad(x,z))F.tint.setXYZW(i,.61,.84,.93,F.strength[i]);
-    else F.tint.setXYZW(i,.13,.34,.45,F.strength[i]);
+    // Wetness is a reduction in the existing floor color, including
+    // paint and grain. Preserve the surface ID in destination alpha.
+    else F.tint.setXYZW(i,0,0,0,F.strength[i]);
     F.tint.needsUpdate=true;
   }
   function decayFinish(v,dt){
@@ -14615,7 +14733,7 @@ const WEATHER=(()=>{
     const travel=a?Math.hypot(root.position.x-a.x,root.position.z-a.z):0;
     const moving=travel>.0001&&travel<1.2&&dt>0&&dt<.4;
     for(const shoe of feet){
-      const {treadSide:side,treadLift:lift,treadSize}=shoe.userData;
+      const {treadSide:side,treadLift:lift}=shoe.userData;
       const coat=shoe.children[0].material.uniforms?.uCastCoat?.value;
       // The pool shows the root after posing. A reader hides the original
       // shoes under a donor, which owns the same two contact slots.
@@ -14635,13 +14753,14 @@ const WEATHER=(()=>{
         f.swing=null;
         shoe.updateWorldMatrix(true,false);
         const e=shoe.matrixWorld.elements;
-        const [center,width,length]=treadSize;
-        const x=e[12]+center*e[8],z=e[14]+center*e[10];
-        const l=length*Math.hypot(e[8],e[9],e[10]);
+        const shape=castProfile(shoe);
+        if(!shape){f.raised=false;continue}
+        const x=e[12]+shape.z*e[8]-shape.x*e[0],z=e[14]+shape.z*e[10]-shape.x*e[2];
+        const l=shape.length*Math.hypot(e[8],e[9],e[10]);
         if(Math.abs(e[13]-surfaceY(x,z))<Math.max(.09,l*.65)){
           const patch=pickUp(f.v,x,z,W.wet());
           if(patch!=='water'&&patch!=='sand'){
-            leaveTread(f.v,x,z,Math.atan2(-e[8],-e[10]),width*Math.hypot(e[0],e[1],e[2]),l);
+            leaveTread(f.v,x,z,Math.atan2(-e[8],-e[10]),shape.width*Math.hypot(e[0],e[1],e[2]),l,shape);
           }
         }
       }
@@ -14666,10 +14785,7 @@ const WEATHER=(()=>{
         if(Math.hypot(x-P.x,z-P.z)<.65){
           const patch=pickUp(v,x,z,wet);
           if((settling||landed)&&(v.x||v.y)&&patch!=='water'&&patch!=='sand'&&!DIRT_U.value&&!GUM_U.value){
-            const k=Math.abs(s.card.scale.z),length=SHOE_L*k;
-            const yaw=s.stepYaw==null?P.yaw:s.stepYaw-Math.PI/2;
-            const toe=s.stepYaw==null?0:length*.5;
-            leaveTread(v,x+Math.sin(yaw)*toe,z+Math.cos(yaw)*toe,yaw,.133*k/PLAYER_SHOE_SCALE,length*1.1);
+            playerTread(s,v);
           }
           if(patch)continue;
         }

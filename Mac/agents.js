@@ -20,6 +20,7 @@ const teamPanel=(()=>{
   Echo:['#f4b7c1','M3 15V11A9 9 0 0 1 21 11V15M3 13Q3 11 7 12V20Q3 21 3 18ZM21 13Q21 11 17 12V20Q21 21 21 18Z'],
   Patch:['#c8caed','M12 5L3 13L10 21L21 11L13 4ZM7 13L9 11M13 8L14 7M10 16L11 17M16 13L18 11'],
   Loupe:['#b4ddcf','M1 12Q11 -3 23 12Q12 27 1 12ZM8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12M12 11V12'],
+  Reel:['#91d6cf','M3 8H21V20H3ZM3 8L2 5L20 2L21 5ZM7 4L10 7M14 3L17 6M10 11L16 14L10 17Z'],
   Folio:['#f1bc87','M3 6H10L12 9H21L20 20H4ZM5 6L5 3H18V8M9 14H15']
  }
  function icon(name){
@@ -32,6 +33,7 @@ const teamPanel=(()=>{
   Lace:'product team coordination studio editor',Pace:'game designer gameplay mechanics tuning systems balance progression difficulty pacing rules player experience',Lady:'business pricing partnerships',Scout:'independent research evidence sources',
   Swatch:'art direction feedback log',Nib:'illustration drawing deck art skateboards decals graphics',Poppy:'expression faces',Riggs:'rigging shared parts',Flip:'motion review effects animation',
   Thread:'clothes clothing fashion',Brick:'buildings environment effects',Quill:'writing narrative missions',Joy:'minigames pinball',
+  Reel:'video videos video_director filmmaking video editor video editing trailer trailers promo promotional videos app store videos app store previews gameplay capture social media teaser reels pitch film movie',
   Pixel:'UI UX interaction',Echo:'audio music',Patch:'programming developer engineering performance fps memory loading polygons optimization stability iOS iPhone iPad',Loupe:'QA playtesting testing quality review',Folio:'web website portfolio websites responsive accessibility case studies HTML CSS Ledet'
  }
  function matches(){
@@ -45,6 +47,7 @@ const teamPanel=(()=>{
  const person=()=>list.find(p=>p.name===current)
  function prompt(p){
   if(p.name==='Nib')return `Bring in Nib as illustrator. Read AGENTS.md and run python3 Mac/team.py check Nib. Review my references and existing approvals. Work with Swatch on art direction and Thread on print placement. Preserve approved designs. Check the artwork at the size players see it. My request is `
+  if(p.name==='Reel')return `Bring in Reel as video_director. Run python3 Mac/team.py check Reel. Read AGENTS.md and Laces/docs/VIDEO_DIRECTOR.md. Review existing footage and the current game. Plan the hook, capture and edit for the intended audience. For App Store previews verify current Apple requirements and use device footage. Check the exported cut muted and with sound, and ask Loupe to review. Jason approves publication. My request is `
   if(p.name==='Folio')return `Bring in Folio for web and portfolio design. Read AGENTS.md and PORTFOLIO_WEBSITE.md and run python3 Mac/team.py check Folio. Review the current site and stay within the requested pages. Work with Pixel on usability and Swatch on visual direction. Check desktop and mobile layouts, keyboard access and accessibility. Verify game details only when relevant to a case study. Jason approves publication. My request is `
   const scope=p.name==='Pace'?'Jason has final say. Lead the gameplay design with Pixel and Quill. Define the player goal, rules, feedback, success, failure and retry. Coordinate implementation with the specialists and ask Loupe to test the intended experience. ':p.name==='Lace'?'Jason has final say. Lead Scribble Studio and coordinate the team. Bring in Pace for game design decisions. ':''
   return `Bring in ${p.name} for ${p.role.toLowerCase()} on Laces. ${scope}Read AGENTS.md and run python3 Mac/team.py check ${p.name}. Read the relevant documents and feedback and compare the latest working files, saved edits and installed game before answering. Tell me what changed, what you verified and what still needs a playtest. My request is `

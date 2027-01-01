@@ -1,5 +1,11 @@
 # Device playtest handoff
 
+## Montgomery street test
+
+After exporting, run `node iOS/check-street.cjs` from the checkout. On device, start Free Explore and wait 15 seconds. Turn in place, walk along Montgomery toward 8th Ave, turn back at the curb and return to 7th. Repeat in the same run and check that the controls still respond. Watch the device report for foreground terminations. A block label is the nearest intersection. It does not locate the player at the curb.
+
+Start FTUE separately. Check Pigeon, the chase and nearby walkers. Phones and tablets draw background walkers and readers out to 40 world units. Keep the chase runner visible beyond that range. Check for flat drawings, missing props and abrupt changes when approaching people.
+
 ## Restart the tutorial
 
 Choose **FTUE** on iPhone or iPad. Once the title clears, tap the small circular arrow at bottom left to replay the opening. This starts a fresh tutorial on the wire and keeps saved Debug defaults and other story saves. If you move the joystick into the corner, the arrow sits just to its right.

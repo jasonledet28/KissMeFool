@@ -1844,6 +1844,8 @@ window.roomArt={
  station(R,api){
   const {w,d,h}=R,{plane,tex}=api,green='#405a55',dark='#303e3b',trim='#e3d6b4'
   const edge=3.4,axis=edge+1
+  // Keep the Royal Express threshold at the same platform stop as the F.
+  const royalScale=.45,royalAxis=axis-.859*(1-royalScale)
   const label=(text,width,height,base='#303935',fg='#fff5da')=>tex(width,height,({g,W,H})=>{
    g.fillStyle=base;g.fillRect(0,0,W,H);g.fillStyle=fg
    g.font='bold '+Math.round(H*.58)+'px Nunito,sans-serif'
@@ -1918,6 +1920,9 @@ window.roomArt={
    benches.push(roomProp(R,'bench',x,0,s*1.58,2.55,s<0?Math.PI:0))
    R.blocks.push([x-1.43,s*1.58-.54,x+1.43,s*1.58+.54])
   }
+  const royalRails=roomPart(R.group,'Royal Express rails',0,0,0,box=>{
+   for(const offset of [-.4,.4])box(0,.03,-royalAxis+offset*royalScale,w,.06,.08*royalScale,'#928d81')
+  })
   roomPart(R.group,'Rails and beams',0,0,0,(box)=>{
    for(const s of [-1,1]){
     for(const offset of [-.4,.4])box(0,.03,s*axis+offset,w,.06,.08,'#928d81')
@@ -2146,6 +2151,7 @@ window.roomArt={
    add(new THREE.CylinderGeometry(.085,.085,1.34,20).rotateZ(Math.PI/2),'#ac3237')
    for(const s of [-1,1])add(new THREE.CylinderGeometry(.09,.09,.047,20).rotateZ(Math.PI/2).translate(s*.55,0,0),'#ffd358')
   })
+  rug.scale.x=roll.scale.x=royalScale
   // Low steam rolls out under the doors, then splits around the runner.
   const mist=[0,1,2].map(k=>tex(2.1,.96,({g,W,H})=>{
    for(let i=0;i<8;i++){
@@ -2199,7 +2205,7 @@ window.roomArt={
     INTRO.ui.play('royalWelcome',()=>{speaking=false})
    }
    const open=smooth((t-3.10)/.76)
-   spill.visible=open>0;spill.scale.x=open;spill.material.opacity=open
+   spill.visible=open>0;spill.scale.x=open*royalScale;spill.material.opacity=open
    R.royalDolly=.68*smooth((t-1.56)/2.3)*(1-smooth((t-6.2)/2.33))
    R.royalShade=(t?.52+.48*smooth(t/.85):0)*(1-.46*smooth((t-7.76)/1.54))
    R.boombox=t>0
@@ -2208,7 +2214,7 @@ window.roomArt={
     m.visible=radio.visible=note.visible=u>0
     if(!m.visible)continue
     const beat=pulse*2*Math.PI+s*.18
-    m.position.set(2.5+s*(.24+.81*u),.24*(1-u),-3.51+1.17*u)
+    m.position.set(2.5+s*(1.05*u+.24*royalScale*(1-u)),.24*royalScale*(1-u),-3.51+1.17*u)
     rigUpdate(a,dt,s<0&&speaking,s*(.23-.46*u),1,u<1)
     m.userData.inDialogue=speaking
     m.scale.setScalar(1.24)
@@ -2258,6 +2264,11 @@ window.roomArt={
    const parked=!arrival&&globalThis.BLOCK_STORY?.exploreTrain
    royal.visible=!!parked||arrival>0
    badge.visible=!royal.visible
+   royalRails.visible=royal.visible
+   R.train.scale.setScalar(royal.visible?royalScale:1)
+   R.train.position.z=royal.visible?-royalAxis:-axis
+   // Wheel bottoms sit .056 above the unscaled car origin.
+   R.train.position.y=royal.visible?.056*(1-royalScale):0
    const t=parked?1:Math.min(1,arrival/3.10),slide=parked?1:Math.max(0,(Math.min(3.86,arrival)-3.10-departure)/.76)
    halves.forEach((door,i)=>door.position.x=(i?1:-1)*(.355+.71*slide*slide*(3-2*slide)))
    reception(called?arrival:0,dt)

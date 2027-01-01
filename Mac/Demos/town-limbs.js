@@ -484,13 +484,8 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    sole.push(surface.getX(j)*sx,surface.getY(j)*sy,surface.getZ(j)*sx)
   }
   if(slip){
-   // A fitted drawing may have a different ankle origin than a high-top.
-   let lo=Infinity,hi=-Infinity,wide=0
-   for(let j=0;j<sole.length;j+=3){
-    lo=min(lo,sole[j+2]);hi=max(hi,sole[j+2]);wide=max(wide,abs(sole[j]))
-   }
    shoe.userData.treadSide=side
-   shoe.userData.treadSize=[(hi+lo)*.5/sx,2*wide/sx,(hi-lo)/sx]
+   shoe.userData.drawnSole=!!drawn
   }
   const ankleY=(slip?slip.ankle.y:inkPants[id]?37:33)*sy,ankleZ=(slip?slip.ankle.z:-1)*sx
   const dx=base?foot.l.x-base.x:0,dy=base?max(0,base.y-foot.l.y):0

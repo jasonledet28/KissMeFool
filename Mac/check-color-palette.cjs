@@ -101,6 +101,17 @@ assert.match(apply(values('buy','base')),/p2Shop.*:disabled.*soleBuy:enabled/)
 assert.match(apply(values('introBox','button')),/\[aria-label="Next"\]:not\(\.word\)/)
 assert.match(apply(values('bubble','buttonInk')),/bubbleClose.*aria-label="Done"/)
 assert.equal(apply({introBox:{notes:'Feedback only'}}),'')
+assert.equal(uiGuide.get('foundObjects').group,'Watch and Pocket')
+assert.match(apply(values('pageArrows','base')),/#objectInspector.*Previous /)
+assert.match(apply(values('foundObjects','edge')),/#objectInspector \.inspectCover:focus-visible/)
+const sample=guide.slice(guide.indexOf('function designSample('))
+const target={},host={attachShadow:()=>({querySelector:()=>target})}
+let previews=0
+const preview=Function('labDesign','document','globalThis',sample+'\nreturn designSample')(labDesign,{createElement:()=>host},{inspectCatieBook:()=>previews++})
+preview({replaceChildren(){}},'foundObjects',labDesign.defaults.foundObjects)
+assert.equal(previews,0)
+target.onclick()
+assert.equal(previews,1)
 if(process.argv[2]){
  for(const page of ['Park.html','Brooklyn-3D.html'])assert(read(page,dir).includes(design),page)
  assert(editor.includes(design))

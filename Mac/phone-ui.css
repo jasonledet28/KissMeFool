@@ -56,3 +56,32 @@
 @media (max-width:500px) and (max-height:1000px){
  body:has(.previewDock .devicePreview) #wheelieMeter{left:67%!important}
 }
+
+/* Expanded watch map on landscape phones. Put the clock and help key
+   beside the square so revealing the key never moves a destination. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ #mapBox.big:has(#map ~ .sectionPreview[hidden]){
+  /* Leave each side 106px for a two-digit clock or hint, plus a 10px gap. */
+  --map-gutter:116px;
+  --map-size:min(var(--ui-height) - 6px,var(--ui-width) - 2 * var(--map-gutter));
+  top:calc(var(--ui-center) - var(--map-size) / 2);
+ }
+ #mapBox.big:has(.sectionPreview[hidden]) #mapTime{
+  left:var(--ui-side);transform:none;
+  padding:0 8px;gap:4px;font-size:14px;
+ }
+ #mapBox.big:has(.sectionPreview[hidden]) #mapLegendKey:not([hidden]){
+  position:fixed;top:var(--ui-top);left:auto;right:var(--ui-side);transform:none;
+  max-width:calc((var(--ui-width) - var(--map-size)) / 2 - 10px);
+  box-sizing:border-box;padding:4px 6px;text-align:center;white-space:normal;
+  text-wrap:balance;line-height:1.16;
+ }
+ #mapLegendKey span{display:block}
+ #mapLegendKey .separator{display:none}
+ body.lacesDeviceDebug:has(#mapBox.big .sectionPreview[hidden]) #debugToggle{
+  left:calc(var(--ui-side) + 56px);top:calc(var(--ui-top) + 38px);
+ }
+ #mapBox.big:has(.sectionPreview[hidden]) #playtestWatch{
+  left:var(--ui-side);bottom:var(--ui-bottom);padding:0 10px;
+ }
+}

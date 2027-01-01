@@ -149,6 +149,7 @@ function openingNight(R,frames,{tex,plane}){
      lastCurator=elapsed
      curator.beginInk(Math.hypot(cam.position.x-curator.shade.x,cam.position.z-curator.shade.z))
      liveCurator=window.paintNeighborRig('curator',curator.ctx,0,speaking===v?'Talk':'Idle',elapsed)
+     globalThis.followCast3?.(m,'curator',speaking===v?'Talk':'Idle',elapsed,speaking===v?m.rotation.y:Math.atan2(-p.x,4.5-p.z))
      if(!liveCurator&&portrait.naturalWidth)curator.ctx.drawImage(portrait,-114,-321,228,319.5)
      curator.texture.needsUpdate=true
     }
@@ -180,6 +181,7 @@ function openingNight(R,frames,{tex,plane}){
     if(elapsed-lastHost>.09){
      lastHost=elapsed;host.beginInk(distance)
      neighbourInk(host.ctx,'spritz',{time:elapsed,back:hx*dx+hz*dz<0,step:0,jump:0,talk:speaking===v,weight:0,load:0})
+     globalThis.followCast3?.(m,'spritz',speaking===v?'Talk':'Idle',elapsed,Math.atan2(hx,hz))
      host.texture.needsUpdate=true
     }
    }else rigUpdate(v,dt,speaking===v,hx,hz,v.moving&&!speaking)

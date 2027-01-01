@@ -138,7 +138,7 @@ const syncCast=(()=>{
   const syllable=talking?(.52+.48*sin(speech*3))*(.72+.28*cos(speech)):0
   const voice=b.mouth||b.repair?.mouth||syllable
   const bow=b.striking?b.peck||0:0,proud=a.proud||0
-  const tilt=I.cam?.lean||0
+  const tilt=I?.cam?.lean||0
   // Dialogue and the knot strike own their entire pose. On the ground
   // keep the guide on the original distance clock, including the wire strut.
   let gait=a.gait
@@ -296,10 +296,12 @@ const syncCast=(()=>{
    }else if(role==='bloom'&&standIn(m,gran,size)){
     bloomPose(m,t)
     globalThis.WEATHER?.shoeFinish?.cast?.(m,gran.root)
-   }else if(role==='pigeon'&&standIn(m,bird,u.actorHeight/400)){
-    bird.root.rotation.y=atan2(u.hx,u.hz)
+   }else if((role==='pigeon'||role==='b0')&&m!==b?.m){
+    const unit=u.modelUnit3||u.actorHeight/400
+    if(!(unit>0)||!standIn(m,bird,unit))continue
+    bird.root.rotation.y=atan2(u.hx??0,u.hz??1)
     if(!holdCastPose(bird.root,m,t)){
-     const gait=streetGait(u,t,u.actorHeight/400,86,141)
+     const gait=streetGait(u,t,unit,86,141)
      greet(gait,u,t,true)
      guide({dir:bird.root.rotation.y,openingPose:{gait,act:u.act,dip:.075*sin(t*4)}},t,I)
     }

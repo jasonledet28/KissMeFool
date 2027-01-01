@@ -19,6 +19,7 @@ After earning the board, start **Physical Activity → Skatepark** to mount the 
 | Input | Result |
 | --- | --- |
 | Forward | Push to accelerate. Release to coast. |
+| Hold Run while riding forward | Kick faster on a skateboard or scooter, or pedal faster on a bike. The green arc shows the same stamina you use on foot. |
 | Back | Brake, then roll backward. From rest, reverse immediately. |
 | Left or Right | Carve. Steering reverses with travel direction, including while coasting backward. |
 | Hold Jump and turn while rolling | Wheel slide. Straighten out to restore grip. On the touchscreen, Jump keeps charging. A keyboard skid uses the current Space press. |
@@ -51,7 +52,7 @@ The bike and scooter use the same five swipe directions. Each triggers that ride
 
 ## Timing and contact
 
-- At full input, forward speed reaches 4.55 world units per second. Reverse reaches 3. Grass caps riding speed at 30% of pavement speed and sand at 20%. A push lasts 0.56 seconds. Releasing mid-push lets the rear foot finish without adding power.
+- At full input, forward speed reaches 4.55 world units per second. Reverse reaches 3. Grass caps riding speed at 30% of pavement speed and sand at 20%. A push lasts 0.56 seconds. The first Run tuning increases kick cadence by 50% and forward speed limits by 25%. Jumps, grinds, slides, wheelies and timed pizza deliveries keep their existing controls. Releasing mid-push lets the rear foot finish without adding power.
 - Jump power rises smoothly from 0.09 to 0.55 seconds of hold. Tap height is 0.27 units and full height is 1.36. A flat landing takes about 0.38 or 0.85 seconds respectively. Gravity rises from 13.6 on ascent to 17 on descent.
 - The front shoe keeps its width and height during a push. Charge lowers only the upper by up to 8.5% of the artwork height. Restore the upper on release. Save the short compression and rebound for impact.
 - Rail assistance needs speed of at least 1 unit per second and alignment within about 39 degrees. At normal scale the lateral tolerance is 0.39 units on the park rail and 0.47 on a stoop. Match the actual edited location and slope.

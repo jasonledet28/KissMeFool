@@ -139,28 +139,48 @@ function constructionKit(T,preset=pigeonRepairPreset,shadows=globalThis.worldSha
   function smoke(age){
     const core=ease(age/.17)*(1-ease((age-span-.46)/.37));
     if(!core)return;
+    // Billow outward on each strike. Keep the tall lobes behind Pigeon
+    // and leave a low saddle in the near rim for the wing beats.
+    const pulse=arc((age%preset.interval)/.67);
+    const swell=core*(1+.055*pulse);
+    const dip=18*arc((age-span+.04)/.31);
     for(let i=0;i<8;i++){
       const a=i*Math.PI/4+age*.43;
-      parts.puff(134*Math.cos(a),33+87*Math.sin(a),-85,88*core,true);
-      parts.puff(146*Math.cos(a),115+49*Math.sin(a),158+17*Math.sin(a*3),83*core,false);
+      parts.puff(159*Math.cos(a),32+95*Math.sin(a),-100,(99+9*Math.sin(3*a))*swell,true);
+      const side=Math.cos(a);
+      parts.puff(184*side,123+57*Math.sin(a)-37*side*side+dip*(1-side*side),138+25*Math.sin(a*3),
+        (87+16*Math.cos(3*a))*swell,false);
     }
-    parts.puff(0,119,174,101*core,false);
-    for(let i=-1;i<=1;i++)parts.puff(i*87+11*Math.sin(age*12),-23+13*Math.cos(age*8+i),-108,102*core,true);
+    for(let i=-1;i<=1;i++)parts.puff(i*112+10*Math.sin(age*8),-33+16*Math.cos(age*6+i),-117,
+      (i?94:120)*swell,true);
+    // Close the gap between layers when the preview rotates past the nest.
+    for(let side=-1;side<=1;side+=2)parts.puff(side*124,102,22,94*swell,true);
+    // Overlap two rounded lobes against one warm underside. Reuse the
+    // same two fills as the rest of the cloud, even at full shadow.
+    const drift=12*Math.sin(age*4);
+    parts.puff(drift-25,155+dip,120,132*swell,true);
+    parts.puff(drift-25,142+dip,216,113*swell,false);
+    parts.puff(drift+94,146+dip*.5,178,85*swell,false);
   }
   function burst(u,side,final,all){
     if(u<=0||u>1.12)return;
     const k=final?1.1:1;
     if(all||layer==='chips')for(let i=0;i<20;i++){
-      const q=u/(.52+.1*(i%6)),s=arc(q);if(!s)continue;
-      parts.chip(k*(i%2?1:-1)*(143+7*i)*ease(q*1.85),k*(57-(24+i%6*33)*s+90*q),
-        111+116*Math.sin(i*4+q),k*13*s*(.4+i%4*.18),i+4*q);
+      // Deterministic splinters so scrubbing and replay follow the same arcs.
+      const seed=i*2.4+side+(final?3:0),drift=Math.sin(seed);
+      const q=(u-.045*(1+drift))/(.68+.24*Math.cos(seed*1.7)),s=arc(q);if(!s)continue;
+      const reach=(246+65*drift)*(1-(1-q)**3);
+      const lift=119+84*Math.sin(seed*.83);
+      const spin=i+(i%2?1:-1)*(3+2*drift)*q;
+      parts.chip(k*((i%2?1:-1)*reach+side*16*s),k*(57-lift*s+116*q),
+        143+133*Math.sin(seed+q),k*(8+3.5*Math.cos(seed*2.3))*s,spin,i+q*(4+2*drift));
     }
     if(all||layer==='smoke')for(let i=0;i<15;i++){
       const q=u-i%3*.035;if(q<=0)continue;
       const a=i*2.4,r=k*((141+i%4*23)*ease(q/.22)+62*q);
       const size=ease(q/.12)*(1-ease((q-.34-i%4*.06)/.56));
       const z=Math.sin(a)<0&&Math.abs(Math.cos(a))<.62?-95:118+125*Math.sin(a*3+q);
-      if(size>.01)parts.puff(Math.cos(a)*r,(77-95*q)*k+Math.sin(a)*r*.7,z,49*k*size*(1+i%3*.18),z<100);
+      if(size>.01)parts.puff(Math.cos(a)*r*1.1,(77-95*q)*k+Math.sin(a)*r*.76,z,56*k*size*(1+i%3*.18),Math.sin(a)<0);
     }
     // One tool at a time. Each throw starts and ends inside the smoke.
     const q=(u-.035)/(final ? .76:.86);
@@ -246,22 +266,21 @@ function constructionGum(T,shadows=globalThis.worldShadows){
   const geo=new T.IcosahedronGeometry(1,1),p=geo.attributes.position;
   const base=new Uint8Array(p.count*3),lit=new Uint8Array(p.count*3);
   const pink=['#d56591','#f791b7','#ffb4ce','#fff1df'].map(hex=>new T.Color(hex).toArray());
-  const soft=v=>Math.sign(v)*Math.pow(Math.abs(v),.78);
+  // Fold one edge over a pinched waist. Shared vertices get identical
+  // color so a rolling wad doesn't flash a row of triangular highlights.
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-    const r=1+.082*Math.sin(4*x+3*z)*Math.cos(4*y)-.056*Math.cos(5*x-2*y);
-    p.setXYZ(i,.078*(soft(x)*r+.07*y),.068*(soft(y)*r+.09*x),.064*soft(z)*r);
-  }
-  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  for(let i=0;i<p.count;i+=3){
-    a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);
-    const n=b.sub(a).cross(c.sub(a)).normalize();
-    const sun=-.56*n.x+.66*n.y+.48*n.z;
-    const tone=sun>.935?3:sun>.58?2:sun<-.42?0:1;
-    for(let j=0;j<9;j++){
-      const v=pink[tone][j%3]*255;
+    const waist=1-.26*Math.exp(-13*(x+.14*y-.12)**2);
+    const fold=.21*x*x+.11*z-.09;
+    const r=1+.1*Math.sin(4*x+3*z)*Math.cos(4*y)-.09*Math.cos(5*z-2*y);
+    p.setXYZ(i,.081*(x*r+.12*y),.07*(y*r*waist+fold),.064*(z*r*waist-.1*y));
+    const sun=-.56*x+.66*y+.48*z;
+    const edge=sun>.9?2:sun>.4?1:0;
+    const mix=edge===2?(sun-.9)*10:edge===1?(sun-.4)*2:Math.min(1,(sun+1)*1.4);
+    for(let j=0;j<3;j++){
+      const v=(pink[edge][j]*(1-mix)+pink[edge+1][j]*mix)*255;
       base[3*i+j]=Math.round(v);
-      lit[3*i+j]=Math.round(v*(sun<-.42?.72:sun<.08?.87:1));
+      lit[3*i+j]=Math.round(v*(1+.18*Math.min(0,sun)));
     }
   }
   geo.setAttribute('color',new T.Uint8BufferAttribute(lit,3,true));
@@ -272,21 +291,23 @@ function constructionGum(T,shadows=globalThis.worldShadows){
   const root=new T.InstancedMesh(geo,mat,5),pose=new T.Object3D();
   root.name='Gum for nest';root.frustumCulled=false;
   root.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  // Rest centers, extra separation at the apex, size and turn.
+  // Rest center, fan offset, three proportions, roll and lead.
   const pieces=[
-    [-.137,.023,-.016,-.113,.071,-.047,.94,-1.3],
-    [-.053,-.086,.014,-.074,-.055,.045,.88,1.85],
-    [.004,.047,.055,.002,.022,.062,.99,-.95],
-    [.065,.102,-.053,.062,.076,-.036,.89,1.28],
-    [.128,-.032,.002,.121,-.042,.018,.98,-1.64]
+    [-.137,.023,-.016,-.113,.071,-.047,1.19,.76,.91,-1.3,.42],
+    [-.053,-.086,.014,-.074,-.055,.045,.78,1.07,.86,1.85,-.35],
+    [.004,.047,.055,.002,.022,.062,.98,1.12,.96,-.95,.08],
+    [.065,.102,-.053,.062,.076,-.036,1.11,.72,.85,1.28,-.46],
+    [.128,-.032,.002,.121,-.042,.018,.88,1.05,1.08,-1.64,.26]
   ];
   function update(u){
-    const spread=4*u*(1-u);
     for(let i=0;i<5;i++){
       const q=pieces[i];
+      // Individual pieces open at slightly different times, all returning
+      // to the same compact handful at the original catch.
+      const t=u+q[10]*u*(1-u),spread=4*t*(1-t);
       pose.position.set(q[0]+spread*q[3],q[1]+spread*q[4],q[2]+spread*q[5]);
-      pose.rotation.set(.26*Math.sin(i+u*4),.36*Math.cos(i*4+u*3),i*.71+u*q[7]);
-      pose.scale.setScalar(q[6]);
+      pose.rotation.set(.44*Math.sin(i+t*4),.61*Math.cos(i*4+t*3),i*.71+t*q[9]);
+      pose.scale.set(q[6],q[7],q[8]);
       pose.updateMatrix();root.setMatrixAt(i,pose.matrix);
     }
     root.instanceMatrix.needsUpdate=true;

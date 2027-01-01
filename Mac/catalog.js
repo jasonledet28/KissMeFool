@@ -251,7 +251,7 @@ function showItem(row){
  let actions=people?
   (motion?btn('Animation Review','catalog-motion:'+id,'primary'):'')+
   btn('Parts','catalog-parts:'+id)+btn('Animate','catalog-animate:'+id,motion?'':'primary')+
-  (row.meta?.castId?btn('Rig Review','catalog-rig:'+id):''):
+  (row.meta?.castId||rigReview.supports(id)?btn('Rig Review','catalog-rig:'+id):''):
  subjects3[id]?btn('Review in 3D','catalog-review:'+id,'primary'):group==='Buildings'?btn('Edit building','catalog-building:'+id):''
  actions+=btn(id==='escape'?'Place with flats':'Place in World Editor','catalog-place:'+id)
  if(!people&&id!=='escape')actions+=btn('Export SVG','catalog-export:'+id)

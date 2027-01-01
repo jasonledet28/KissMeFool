@@ -26,6 +26,10 @@ node --check Mac/creator-model.js
 node --check Mac/human-fittings.js
 node Mac/check-human-fittings.cjs
 node Mac/check-human-motion.cjs
+node Mac/check-neighborhood-install.cjs
+cp Mac/neighborhood-kids.js "$res/Mac/"
+mkdir -p "$res/Mac/Kids-09"
+cp Mac/Kids-09/*.png "$res/Mac/Kids-09/"
 cp Mac/character-creator.{css,js} Mac/creator-model.js Mac/human-fittings.js "$res/Mac/"
 node Mac/check-library-fit.cjs
 node Mac/check-parts-save.cjs

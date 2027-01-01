@@ -175,6 +175,8 @@ let receivedRigLibrary=false
 window.receiveCast=text=>{
  receivedRigLibrary=true
  library=JSON.parse(text);upgradeParts(library);fitCastPass(library);separateAccessories(library);originals.clear();images.clear();rigReview.clearPortraits()
+ rigReview.receiveKids()
+ animationReview.receiveKids()
  const context=library.openInAnimator
  delete library.openInAnimator
  if(context)openAnimation(context.name,context)
@@ -869,6 +871,7 @@ const playTabs=[
  {title:'Scenes',groups:[['Quick starts',[
   ['scene','My scene','Start at the green pin.'],
   ['treehouse','Treehouse','Tap the cream chair at the top of the screen to decorate.'],
+  ['playground','Playground','Find Catie’s sketchbook beside the swings on 8th Avenue.'],
   ['bodega','Bodega','Walk around the storefront at 7th Avenue and Montgomery Place.'],
   ['tricks','Skateboard tricks','Slide off Jump. ← Frontside 360, ↖ Shove-it, ↑ Kickflip, ↗ Heelflip, → Tre Flip. On keyboard, use Space and arrows.'],
   ['cinema','Prospect Cinema','Walk through the doors for A Pigeon on the Roof.'],
@@ -944,7 +947,7 @@ function showPlaytest(){
   }
   d.close()
   const id=btn.dataset.start
-  if(id)playtest(['wire','scene','water','example','soda209','cinema','arcade','tricks','bodega','treehouse'].includes(id)?id:'activity:'+id)
+  if(id)playtest(['wire','scene','water','example','soda209','cinema','arcade','tricks','bodega','playground','treehouse'].includes(id)?id:'activity:'+id)
  }
  d.onkeydown=e=>{
   if(e.target.getAttribute('role')!=='tab')return

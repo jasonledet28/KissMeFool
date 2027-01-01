@@ -1,19 +1,19 @@
 {
-  "build": "2.18.923",
-  "date": "2027-01-01T12:03:04-05:00",
-  "finding": "Working isolated renders show readable wet prints on asphalt and concrete. End frames and logs show marks fading to zero for player, Graffiti Kid, Star Head, Mountain Guy, Coffee Cop and Mrs. Bloom. Original camera only shows the freshest prints.",
-  "next": "Verify turn, jump, wash and wearer changes on packaged gameplay. Check slope and curb contact at shoe height.",
+  "build": "2.18.939",
+  "date": "2027-01-01T14:53:09-05:00",
+  "finding": "F1423 · Packaged 939 runtime in isolated WebKit, copied map, 852×393 viewport. Checked all 20 Green-Wood memorial variants at shoe height. Hearts, daisies, paired leaves and books clear without stars, crosses or crescents. 324 headstones and 10 mausoleums in map, no errors.",
+  "next": "Review distant carvings on physical phones during normal traversal. This check used selected camera positions and a copied scene.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
-    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
-    "FEEDBACK_LOG.md": "c438352355c7b8a5832b8ee2752c85728b166388fd76ec14022b4bf1d911cdea",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
+    "QA_CHECKLIST.md": "a6160467fdd43b1aebd4d1b5f9ada0859631f1434523a1184413a03365a8d7e1",
+    "FEEDBACK_LOG.md": "d87b0c9b05481c90762c28dac9bab2036ae6b1a55cc535317731d4c2dc9e2420",
     "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "d2fefc91a8a5ae541212a647cbda8b7218a44cb286c39034103905596ee342d3",
-    "Laces/Mac/editor.js": "94b5c87c020fc68b8365decc3cb8d2f2ad020373c621bfd97143d02bcef5d144",
-    "Laces/Character Parts.html": "e670cbdf8c437f77a27fb17e1079db4ebf2f6efcd12afdd64be99bdccb00ff84",
-    "Laces/Mac/build.sh": "07bbd1f7f23799872b6757b8bc7152156234339f7a727bb05836a9e7052b5d8d"
+    "Laces/Mac/runtime.js": "e075806ce3a9129b1858b20c8ada3e973826f5f3fd01bb7390c86352012d5282",
+    "Laces/Mac/editor.js": "a0b4cc4455ae068cbea4f3acde73ec5eccd67c80de52c6f0dcd274c76c446865",
+    "Laces/Character Parts.html": "5fe53eb62a40e4c68a122a25dd35d41c08c0898e320ab32f8669d64178460c74",
+    "Laces/Mac/build.sh": "1816c303e339649bd3008271c7206b7c2e81044a19bf0ffa04013cdc8f078d6d"
   }
 }

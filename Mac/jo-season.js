@@ -209,13 +209,20 @@
    Object.assign(shade,{x,z,join:0,jump:lift})
    beginInk(Math.hypot(cam.position.x-x,cam.position.z-z))
    // The authored shooter keeps the ball pinned to the raised wrist.
-   const waiting=!shooting&&r.visitorPath.elapsed>=r.visitorPath.duration
-   if(!waiting||!globalThis.paintNeighborRig?.(names[chapter].toLowerCase(),ctx,0,'Idle',clock))
+   const role=names[chapter].toLowerCase(),path=r.visitorPath
+   const moving=path.elapsed<path.duration,waiting=!shooting&&!moving
+   if(!waiting||!globalThis.paintNeighborRig?.(role,ctx,0,'Idle',clock))
     drawJo(ctx,{time:clock,back:false,feet:null,step,jump:lift,talk:false,weight:0,raise:lift,dribble:1,playing:shooting,done:false,opponent:chapter})
    texture.needsUpdate=true
+   // The ball and 3D wrist share the authored shot axis through release.
+   const yaw=shooting?body.rotation.y:moving?Math.atan2(path.tx-x,path.tz-z):Math.atan2(P.x-x,P.z-z)
+   const wrist=shooting&&!r.shot?joWrist(lift,1):null
+   const wear=wrist?(rival.gather??={wrist:body.position.clone()}):null
+   if(wrist)wear.wrist.set(x+wrist.x*.00465*Math.cos(yaw),h-wrist.y*.00465,z-wrist.x*.00465*Math.sin(yaw))
+   globalThis.followCast3?.(body,role,moving?'Run':'Idle',clock,yaw,wear)
    if(!shooting)return
    if(!r.shot){
-    const wrist=joWrist(lift,1),radius=r.ball.userData.radius+.022
+    const radius=r.ball.userData.radius+.022
     const reach=wrist.x*.00465+radius*Math.cos(.14+lift*.89)
     r.ball.position.set(x+reach*Math.cos(body.rotation.y),h-wrist.y*.00465+radius*Math.sin(-.14+lift*1.17),z-reach*Math.sin(body.rotation.y))
     if(r.wind>=.84){

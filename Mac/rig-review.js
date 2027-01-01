@@ -311,7 +311,7 @@ function createMotionReview(animation){
   remaining.onclick=next
  }
  function configFor(pose,index,subject=row,part=currentPart(subject)){
-  const who=castIndex[subject.part].who??2
+  const who=castIndex[subject.part]?.who??2
   const cfg={part,who,dir:index,act:pose}
   const clip=story(subject.id,pose)
   if(clip){
@@ -348,6 +348,39 @@ function createMotionReview(animation){
  // Share the live Stand renderer with Characters. Loading a portrait must not
  // switch the selected review, change its version picker or write preferences.
  const portraits=new Map()
+ // Both reviews resolve the same saved reference. Keep stable model IDs
+ // separate from user-editable names and from the original Cap Boy.
+ const kidGroup='Neighborhood kids'
+ let firstLibrary=true
+ function receiveKids(){
+  const ids=[]
+  for(const kid of ['Cass','Lottie','Giz','Frankie','Nell']){
+   const part=library.kids09?.[kid],id='kids09-'+kid.toLowerCase()
+   const index=rows.findIndex(r=>r.id===id)
+   if(typeof part!=='string'||!Object.hasOwn(library.cast,part)||castIndex[part]){
+    if(index>=0)rows.splice(index,1)
+    continue
+   }
+   const entry=index>=0?rows[index]:{id,kid,group:kidGroup}
+   entry.part=entry.name=part
+   if(index<0)rows.push(entry)
+   ids.push(part)
+  }
+  if(ids.length){
+   if(!batches.has(kidGroup))groups.push(kidGroup)
+   batches.set(kidGroup,ids)
+   rows.sort((a,b)=>a.name.localeCompare(b.name))
+   if(firstLibrary&&pref.id?.startsWith('kids09-')){
+    row=rows.find(r=>r.id===pref.id)||row
+    if(pref.group===kidGroup)group=kidGroup
+   }
+  }else if(batches.delete(kidGroup)){
+   groups.splice(groups.indexOf(kidGroup),1)
+   if(group===kidGroup)group='All'
+  }
+  firstLibrary=false
+  if(!rows.includes(row))row=rows[0]
+ }
  async function frontStand(part){
   const subject=rows.find(r=>r.part===part||part===revision&&r.id==='artist')
   if(!subject)throw Error('Unknown rig')
@@ -521,18 +554,19 @@ function createMotionReview(animation){
   const like=originalLikes[row.id],img=new Image()
   const ref=document.createElement('button'),crop=document.createElement('canvas')
   crop.width=crop.height=960
-  const caption=like?'Original Like':'Cast Review'
+  const caption=row.kid?'Kids 09 concept':like?'Original Like':'Cast Review'
   ref.className='rr-reference'
   ref.title='Enlarge the full reference'
   ref.innerHTML=`<span>${caption} ↗</span>`
   ref.prepend(crop);stage.append(ref)
-  img.src=like?'Original-Likes/'+like.path:'Cast/'+row.id+'.png'
+  img.src=row.kid?'Mac/Kids-09/'+(row.kid==='Lottie'?'Front':row.kid)+'.png':
+   like?'Original-Likes/'+like.path:'Cast/'+row.id+'.png'
   img.alt=row.name+' · '+caption
   ref.onclick=()=>dialog(img.alt,img)
   img.decode().then(()=>{
    if(token!==serial)return
-   const panel=/^b\d+$/.test(row.id)?([0,4].includes(dir)?2:1):act==='Talk'?2:1
-   const w=img.naturalWidth/3
+   const panel=row.kid?0:/^b\d+$/.test(row.id)?([0,4].includes(dir)?2:1):act==='Talk'?2:1
+   const w=row.kid?img.naturalWidth:img.naturalWidth/3
    const ctx=crop.getContext('2d')
    // Align the approved drawing to the height and footline of this
    // character's front Stand. Stay still while the live pose moves.
@@ -1152,7 +1186,7 @@ function createMotionReview(animation){
  }
  // Hot reload can return to another tool while the submitted round runs.
  if(follow)requestRounds('load')
- return {open,openNotes:inbox,leave,reference,jpg,select,portrait,supports:part=>rows.some(r=>r.part===part||part===revision&&hasRevision(r)),clearPortraits:()=>portraits.clear(),refresh(){
+ return {open,openNotes:inbox,leave,reference,jpg,select,portrait,receiveKids,supports:part=>rows.some(r=>r.part===part||part===revision&&hasRevision(r)),clearPortraits:()=>portraits.clear(),refresh(){
   artwork=null
   if(active){syncReview();refresh()}
  },get busy(){return saving||attaching.size>0||submitting||!!(active&&animation&&by('PartsPanel')?.open)}}
@@ -1206,7 +1240,7 @@ function motionProjection(){
     const text=document.createElement('span')
     text.textContent=label;text.className='rr-caption';box.append(text)
    }
-   caption(parent.firstElementChild,'3D · Game model')
+   caption(parent.firstElementChild,character.startsWith('kids09-')?'3D · Art study':'3D · Game model')
    caption(flat,/^Story[1-5]$/.test(act)?'Saved 2D · Stand':act==='Dribble'?'Saved 2D · Idle':'Saved 2D')
    parent.prepend(flat)
    this.compare=canvas.getContext('2d')

@@ -401,12 +401,12 @@ globalThis.LEND=(()=>{
   r.lift=smooth((age-.28)/.34)*(1-smooth((age-.78)/.39))
   const t=(age-.62)/.87,radius=r.ball.userData.radius
   // Keep the demo ball next to Jo's palm in the sideline camera.
-  const side=.62-.05*r.lift
-  if(t<0)p.set(x+.933*side,y+.48+r.lift*.83+.265*Math.sin(Math.PI*clamp((age-.26)/.69,0,1)),z+.359*side)
+  const side=.58-.15*r.lift
+  if(t<0)p.set(x+.933*side,y+.48+r.lift*.59+.265*Math.sin(Math.PI*clamp((age-.26)/.69,0,1)),z+.359*side)
   else{
    const rim=rimAt(x),u=Math.min(t,1),short=rim.x-1.15
    if(t<=1){
-    p.set(mix(x+.532,short,u),y+radius+(1.575-radius)*(1-u)+4.65*u*(1-u),mix(z+.205,0,u))
+    p.set(mix(x+.401,short,u),y+radius+(1.334-radius)*(1-u)+4.65*u*(1-u),mix(z+.154,0,u))
    }else{
     // The first bounce travels back to the exact resting grip before the cut.
     const b=clamp((age-1.49)/.53,0,1)
@@ -736,6 +736,18 @@ globalThis.LEND=(()=>{
   body.position.set(x-nx*.50*join,cam.position.y+(y-cam.position.y)*projection,z-nz*.50*join)
   body.rotation.y=Math.atan2(nx,nz);body.scale.setScalar(scale);body.visible=residentInRange(body,d)
   if(!body.visible)return
+  if(a.key==='skater'){
+   const hold=a.holdBoard&&!away&&(!live||phase==='ask')
+   if(hold&&!a.deck){
+    const deck=a.deck=window.labRig.ollieBoard()
+    deck.name='Ollie’s board'
+    deck.scale.setScalar(.0081)
+    deck.rotation.set(-Math.PI/2,0,Math.PI/2,'ZXY')
+    deck.position.set(.41,.41,.06)
+    body.add(deck)
+   }
+   if(a.deck)a.deck.visible=hold&&!!window.openingCast?.inGame()
+  }
   if(on||off)body.scale.x*=1-.38*Math.exp(-Math.pow((t-(on?.67:.26))/.12,2))
   Object.assign(shade,{x,z,join,jump})
   if(!live&&clock-a.paint<.10)return
@@ -766,18 +778,53 @@ globalThis.LEND=(()=>{
   // hand-animated flowers, borrowed shoes and farewell with their scene.
   const dressed=['ghost','hoops','pizza','gus','king'].includes(a.key)||
    a.key==='skater'&&a.holdBoard
-  const waiting=dressed&&!away&&!demo&&
+  const waiting=dressed&&!away&&!demo&&!(live&&a.key==='hoops')&&
    (!live||phase==='ask')&&!(a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar')
-  if(waiting&&window.paintNeighborRig?.(a.key,ctx,0,live||a.speaking?'Talk':'Idle',clock)){
+  let gear
+  if(waiting&&a.deck?.visible){
+   const wrist=(a.wrist??=new THREE.Vector3()).set(.37,.79,.06)
+   body.updateWorldMatrix(true,false)
+   gear={wrist:body.localToWorld(wrist)}
+  }
+  if(waiting&&window.paintNeighborRig?.(a.key,ctx,0,live||a.speaking?'Talk':'Idle',clock,gear)){
    texture.needsUpdate=true
    return
   }
   const dancing=play&&a.key==='dance'
-  neighbourInk(ctx,a.key,{time:clock,downbeat:INTERIOR.on&&INTERIOR.room?.downbeat||0,mic:a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar',stride:play?shoeWalk*Math.cos(shoePh*TAU):0,back:demo||away||play&&!dancing||on&&t>.67||off&&t<.26,feet,
+  const back=demo||away||play&&!dancing||on&&t>.67||off&&t<.26
+  const talk=a.speaking||live&&(phase==='ask'||phase==='thanks')&&(a.key!=='king'||INTRO.ui.box.querySelector('b').textContent==='Rat King')
+  const mic=a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar'
+  const load=play?round.load:0,dribble=play?Math.abs(Math.sin(round.t*6)):1,raise=live&&round?round.lift:0
+  const wear={feet,mic,downbeat:mic?INTERIOR.room.downbeat:0,flowers:a.key==='ghost'?load:0,pizzas:a.key==='pizza'?load:0}
+  const yaw=demo?Math.PI-.367:body.rotation.y+(back?Math.PI:0)
+  if(a.key==='hoops'&&(play||demo||on||live&&phase==='ask')){
+   wear.anchor=(a.anchor??=new THREE.Vector3()).set(x,y,z)
+   const hand=joWrist(raise||0,dribble),right=body.rotation.y
+   const wrist=wear.wrist=(a.wrist??=new THREE.Vector3())
+   wrist.set(x+Math.cos(right)*hand.x*.00465,y-hand.y*.00465,z-Math.sin(right)*hand.x*.00465)
+   if(demo&&age<.62){
+    // At release the ball is above the hand, not beyond a straight arm.
+    const up=round.lift*.92,radius=round.ball.userData.radius
+    const reach=radius*Math.sqrt(1-up*up)
+    wrist.copy(round.ball.position)
+    wrist.x-=.933*reach;wrist.y-=radius*up;wrist.z-=.359*reach
+   }else if(demo){
+    // Keep the follow-through on the launch axis as the ball leaves.
+    const reach=.35-.05*round.lift
+    wrist.set(x+.933*reach,y+.50+.35*round.lift,z+.359*reach)
+   }else if(!play){
+    round.ball.position.copy(wrist)
+    round.ball.position.x+=Math.cos(right)*round.ball.userData.radius
+    round.ball.position.z-=Math.sin(right)*round.ball.userData.radius
+   }
+  }
+  const act=talk?'Talk':away?'Walk':dancing?'Wave':play&&shoeWalk>.1?'Walk':'Idle'
+  window.followCast3?.(body,a.key,act,clock,yaw,wear,undefined,back?4:0)
+  neighbourInk(ctx,a.key,{time:clock,downbeat:INTERIOR.on&&INTERIOR.room?.downbeat||0,mic,stride:play?shoeWalk*Math.cos(shoePh*TAU):0,back,feet,
     step:away?Math.sin(clock*8):dancing?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
-    jump:play&&!P.grounded?1:jump,talk:a.speaking||live&&(phase==='ask'||phase==='thanks')&&(a.key!=='king'||INTRO.ui.box.querySelector('b').textContent==='Rat King'),
+    jump:play&&!P.grounded?1:jump,talk,
     weight:on||off?Math.sin(Math.PI*clamp(age/.22,0,1)):0,
-    load:play?round.load:0,playing:demo||play,holdBoard:a.holdBoard,dribble:play?Math.abs(Math.sin(round.t*6)):1,raise:live&&round?round.lift:0,done:a.done||phase==='thanks'&&live})
+    load,playing:demo||play,holdBoard:a.holdBoard,dribble,raise,done:a.done||phase==='thanks'&&live})
   texture.needsUpdate=true
  }
  const eye=new THREE.Vector3(),old=new THREE.Vector3(),q=new THREE.Quaternion()
@@ -1001,8 +1048,7 @@ globalThis.LEND=(()=>{
   if(phase==='demo')airball(round,dt)
   else if(actor.key==='hoops'&&(phase==='ask'||phase==='hop')){
    round.lift=0
-   const f=phase==='hop'?smooth((age-.22)/.57):0
-   round.ball.position.set(mix(base[0],P.x,f),playerGround(...base)+.5+.53*4*f*(1-f),mix(base[1],P.z,f)+.65)
+   // The borrower pose keeps the ball on the palm through this transfer.
   }
   if(phase==='hop'&&age>1.34)begin()
   if(phase==='play'){

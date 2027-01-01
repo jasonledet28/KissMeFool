@@ -90,7 +90,7 @@ out.mkdir(parents=True,exist_ok=True)
 (out/'runtime.js').write_text(runtime)
 for name in ['three.min.js','shared-art.js','laces-logo.png','home-left.svg','home-right.svg']:
     shutil.copyfile(source/name,out/name)
-for folder in ('Songs','Foley'):
+for folder in ('Songs','Foley','Catie'):
     shutil.copytree(source/folder,out/folder,dirs_exist_ok=True)
 (out/'scene.js').write_text('window.lacesScene='+json.dumps(scene,separators=(',',':'))+';\n')
 # Only Park loads the art. Keep the picker and route tests lightweight.

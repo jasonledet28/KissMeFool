@@ -10,7 +10,7 @@ The December 30 still review covers Dee’s left headphone in ¾ L, the flower c
 
 ## Improving a 3D character (F1102–F1104)
 
-Start with the approved Stand at equal scale. Name what the revision improves and which traits keep the character recognizable. Preserve the saved 2D drawings. Resolve missing volume and awkward image swaps in the model.
+For new characters, compare the 3D Stand directly with the approved sketch at equal scale (F1401). For conversions, start with the existing approved Stand at equal scale. Name what the revision improves and which traits keep the character recognizable. Preserve the saved 2D drawings. Resolve missing volume and awkward image swaps in the model.
 
 Freeze the pose and orbit the camera through both profiles, the back and the angles between saved views. Eyes, seams and attachments stay on the same surface. Let depth hide the far side. Never switch off, shrink or slide an eye to recreate a drawing. Check blink and expression changes separately. A glance turns the head with its features. Coffee Cop’s badge belongs on the cap even when only its edge is visible.
 

@@ -446,6 +446,7 @@ const venue=(()=>{
   if(clock-paint>.065){
    paint=clock;star.beginInk(body.position.distanceTo(cam.position))
    neighbourInk(star.ctx,'king',{time:clock,back:false,jump:0,step:playing ? .8*Math.sin(phase) : 0,talk:speaking||!!playing,weight:0,load:0,mic:s===2||inRoom})
+   globalThis.followCast3?.(body,'king',speaking||playing?'Talk':'Idle',clock,inRoom?0:Math.atan2(P.x-x,P.z-z),{mic:s===2||inRoom})
    star.texture.needsUpdate=true
   }
   if(inRoom||playing){

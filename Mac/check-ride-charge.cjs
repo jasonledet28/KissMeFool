@@ -127,7 +127,7 @@ for(const [kind,lo,hi] of [['skate',.27,1.36],['bike',.22,.94],['scooter',.26,1.
  mount(kind);space(true);space(false);step();space(true);step()
  assert(s.trick==={skate:'Kickflip',bike:'Tuck',scooter:'Tailwhip'}[kind]&&rideMeter.hidden)
 }
-mount('scooter');world.P2.blockJump=true;space(true)
+mount('scooter');world.WALK_MULS.ride=1.8;world.P2.blockJump=true;space(true)
 for(let n=0;n<45;n++)step()
 space(false);step();assert(P.grounded&&rideMeter.hidden)
 console.log('Ride charge passed on skate, bike and scooter. Tap, power, cancellation, skids and tricks checked at four sizes and frame rates.')
@@ -159,6 +159,39 @@ const stunt=vm.runInNewContext([joystick+';',fs.readFileSync(path.join(__dirname
  '({stick:shoeStick,plantStep,skatePose,flight,model:streetModel3(THREE,"skate")})'
 ].join('\n'),world)
 world.P2.blockJump=false
+// Boost cadence and speed, without advancing the jump or steering clocks.
+for(const fps of [24,60,120])for(const [kind,limit,period] of [['skate',4.55,.56],['scooter',4.15,.44],['bike',5.6,0]]){
+ const dt=1/fps
+ for(const held of [false,true]){
+  mount(kind)
+  let peak=0,firstKick=0
+  for(let i=1;i<=fps*3;i++){
+   peak=Math.max(peak,s.drive(dt,1,0,held))
+   assert(s.canBoost)
+   if(period&&!s.push&&!firstKick)firstKick=i*dt
+  }
+  assert(Math.abs(peak-limit*(held?1.25:1))<1e-6,kind+' top speed')
+  if(period)assert(Math.abs(firstKick-period/(held?1.5:1))<=dt,kind+' kick duration')
+  for(let i=0;i<fps;i++)s.drive(dt,1,0,false)
+  assert(s.speed<=limit+.001,kind+' cruise speed on release')
+  for(const dir of [0,-1]){
+   s.drive(dt,dir,0,true)
+   assert(!s.canBoost,kind+' coast or brake')
+  }
+  P.grounded=false
+  const speed=s.speed
+  assert.equal(s.drive(dt,1,0,true),speed)
+  assert(!s.canBoost)
+  mount(kind);space(true);s.drive(dt,1,0,true)
+  assert(!s.canBoost&&s.charge===dt)
+  space(false)
+ }
+}
+mount('scooter');world.WALK_MULS.ride=1.8;world.P2.blockJump=true
+for(let n=0;n<180;n++)s.drive(1/60,1,0,true)
+assert(!s.canBoost&&s.speed<=world.WALK*world.WALK_MULS.ride)
+world.P2.blockJump=false
+console.log('Ride Run passed · forward caps, kick times, coast, brake, air, Jump charge and timed scooter')
 function ollie(fps,hold=.6,kind='skate'){
  Object.assign(P,{y:.015,jumping:false});landed=[]
  mount(kind);v.skating=s
@@ -257,7 +290,7 @@ for(const [x,y,move] of [[0,-1,'Kickflip'],[-1,0,'Spin'],[1,0,'Spin']]){
  assert.equal(s.trick,move);pointer('pointerup')
 }
 lesson=false
-mount('scooter');world.P2.blockJump=true
+mount('scooter');world.WALK_MULS.ride=1.8;world.P2.blockJump=true
 pointer('pointerdown');pointer('pointermove',0,-1);step();pointer('pointerup');step()
 assert(P.grounded&&!s.trick);world.P2.blockJump=false
 console.log('Jump swipes passed · all directions, scales, steering, charge, timing, interruption, lessons and timed scooter')

@@ -5,8 +5,8 @@ const [nextIcon,boilFilter,nudgeStyle,checkIcon]=null/*TALK*/
 // records, so opening an example never migrates a review or changes Playtest.
 const uiPatterns=[
  ['Buttons',[
-  ['introBox','Next','Dialogue with another line, including Pigeon’s opening and the gum lesson.','A tap completes the line while it types. Tap again to advance. The arrow moves right and back over 1.6 seconds by default. Keep the 48 px circle anchored at the bottom right as the text wraps.'],
-  ['bubble','Done','The last line of a conversation.','Use a steady checkmark when the conversation ends. A tap returns control to the player. Keep the X out of speech bubbles.'],
+  ['introBox','Next','Dialogue with another line, including Pigeon’s opening and the gum lesson.','Tap the bubble to complete the line. After a short beat, tap Next to advance. The arrow moves right and back over 1.6 seconds by default. Keep the 48 px circle anchored at the bottom right as the text wraps.'],
+  ['bubble','Done','The last line of a conversation.','Show the steady checkmark a beat after the last letter. A tap returns control to the player. Keep the X out of speech bubbles.'],
   ['dismiss','Close','The watch, Pocket and panels that can be put away.','The hand-drawn X wiggles inside a fixed target. A tap dismisses the view once. Closing directions leaves the task running.']
  ]],
  ...labDesign.buttonGroups,
@@ -21,7 +21,7 @@ const uiPatterns=[
   ['walkKey','Walk','The directional controls along the bottom edge.','Hold to walk forward. Stop on release and leave the floor ahead visible.'],
   ['leftKey','Turn left','The left turn control in the arrow layout.','Hold to turn left. Keep the curve and touch area paired with Turn right.'],
   ['rightKey','Turn right','The right turn control in the arrow layout.','Hold to turn right. Keep the curve and touch area paired with Turn left.'],
-  ['runKey','Run','Above and left of Jump while walking.','Hold to run. The green arc drains and refills after a short rest. If it empties, wait for a full arc and press again. Run fades away on a ride.'],
+  ['runKey','Run','Above and left of Jump.','Hold while moving forward to run, kick faster on a skateboard or scooter, or pedal faster on a bike. The green arc refills after a short rest. If it empties, wait for a full arc and press again. Run turns gray when unavailable. Adjust inactive opacity in Debug → Controls → Run.'],
   ['jumpKey','Jump','The action button beside the movement controls.','Tap to jump on foot. On a ride, hold for height. Lift for a plain jump or slide off the top or sides for a trick. The other thumb steers.']
  ]],
  ['Prompts and choices',[
@@ -98,7 +98,7 @@ function designPage(){
  <div>${isTex?'':'<div class=kicker>'+pattern.group+'</div>'}<h2>${pattern.name}</h2></div>
  <div class=line>${isTex&&id!=='puddle'?'<button id=dsTile>Tile</button>':''}<button id=dsCompare>Original</button>
  ${isTex?'':'<button id=dsEdit aria-expanded="false" aria-controls="dsInspector">Edit</button>'}</div></div>
- <div id=dsStage inert></div>
+ <div id=dsStage ${id==='foundObjects'?'':'inert'}></div>
  ${typing?`<div id=dsTyping><label class=dsRange><span>Typing delay<output id=val-typeDelay></output></span>
  <input type=range aria-label="Typing delay" data-param=typeDelay min=15 max=90 step=1>
  <span><small>Faster</small><small>Slower</small></span></label><button id=dsReplay>Replay line</button></div>`:''}
@@ -216,7 +216,7 @@ function designPage(){
   get('dsCompare').textContent=S.original?'Show edits':'Original'
   get('dsCompare').classList.toggle('active',S.original)
   get('dsCaption').textContent=(S.original?'Original':'Current')+'　·　'+(isTex?(id==='puddle'?'On edited sidewalk':S.repeat+' × '+S.repeat+' tile preview'):'Edits save automatically and update every use in Playtest.')
-  if(!isTex){disposable=designSample(stage,id,v);return}
+  if(!isTex){disposable=designSample(stage,id,v,D.read('introBox',bank).typeDelay);return}
   const tile=D.paint(id,v),n=S.repeat
   if(get('dsTile'))get('dsTile').textContent=n===1?'Tile 3 × 3':'Single tile'
   if(id==='water'&&window.THREE){
@@ -302,11 +302,23 @@ function designWater(stage,layers,o,n){
  loop(performance.now())
  return ()=>{cancelAnimationFrame(frame);geom.dispose();mat.dispose();textures.forEach(t=>t.dispose())}
 }
-function designSample(stage,id,v){
+function designSample(stage,id,v,delay){
  const card=labDesign.items[id],host=document.createElement('div')
  stage.replaceChildren(host)
  const dom=host.attachShadow({mode:'open'})
  let sample=card.sample
+ if(card.shape==='inspection'){
+  dom.innerHTML=`<style>
+   :host{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);display:grid;place-items:center;width:100%;height:100%;min-height:0}
+   button{box-sizing:border-box;min-height:0;width:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;height:100%;max-width:100%;padding:14px;background:none;border:0;cursor:pointer}
+   img{min-width:0;min-height:0;width:100%;height:100%;object-fit:contain}
+   span{background:#fff8e5;color:#261f1b;font:800 15px/1.2 ui-rounded,system-ui;padding:8px 16px;border:2px solid;border-radius:16px;outline:3px solid;outline-offset:3px}
+   button:focus-visible{outline:3px solid #261f1b;outline-offset:-5px}
+   ${labDesign.buttonCSS(id,v,'span',true)}
+  </style><button type="button" aria-haspopup="dialog"><img src="Catie/Cover.webp" alt=""><span>${sample}</span></button>`
+  dom.querySelector('button').onclick=()=>globalThis.inspectCatieBook()
+  return
+ }
  if(card.shape){
   const art=designIcons[id],kind=card.shape
   let markup=art||sample
@@ -408,23 +420,15 @@ function designSample(stage,id,v){
   const resize=new ResizeObserver(fit);resize.observe(stage);fit()
   let seed=1
   const tick=matchMedia('(prefers-reduced-motion: reduce)').matches?0:setInterval(()=>noise.setAttribute('seed',seed=seed%7+1),111)
-  let typingTimer
-  if(intro){
-   const line=box.querySelector('.t')
-   const letters=Array.from(line.textContent,ch=>{
-    const span=document.createElement('span')
-    span.textContent=ch;span.style.visibility='hidden'
-    return span
+  let speech
+  if(!idle){
+   const line=box.querySelector(intro?'.t':'#bubbleText')
+   speech=labDesign.typeSpeech(line,line.textContent,{
+    delay:intro?v.typeDelay:delay,buttons:box.querySelectorAll('button')
    })
-   line.replaceChildren(...letters)
-   let index=0
-   function reveal(){
-    letters[index++].style.visibility=''
-    if(index<letters.length)typingTimer=setTimeout(reveal,v.typeDelay)
-   }
-   reveal();fit()
+   fit()
   }
-  return ()=>{clearTimeout(typingTimer);clearInterval(tick);resize.disconnect()}
+  return ()=>{speech?.cancel();clearInterval(tick);resize.disconnect()}
  }
  dom.innerHTML=`<style>
  :host{display:grid;place-content:center;place-items:center;position:relative;width:100%;height:100%;pointer-events:none}

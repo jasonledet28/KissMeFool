@@ -589,6 +589,7 @@ globalThis.beachStudio=(()=>{
   const talk=asking&&!document.body.classList.contains('curatorTalk')
   if(!window.paintNeighborRig?.('spritz',rig.ctx,0,talk?'Talk':'Idle',time))
    neighbourInk(rig.ctx,'spritz',{time,back:false,step:0,jump:0,talk,weight:0,load:0})
+  globalThis.followCast3?.(rig.body,'spritz',talk?'Talk':'Idle',time,talk?rig.body.rotation.y:-Math.PI/2)
   rig.texture.needsUpdate=true
  })
  function tasks(panel){

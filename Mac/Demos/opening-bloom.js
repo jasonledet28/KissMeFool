@@ -271,6 +271,7 @@ const bloomPose=(()=>{
   const u=body.userData,placed=!u.openingBloom,still=placed&&u.act==='Rest'
   const heading=Math.atan2(u.hx??0,u.hz??1)
   const story=u.openingBloom
+  bag.visible=!story?.track
   // While riding or tipping, the ankles and palm must track live external
   // objects. Re-solve those constraints on every render of the handoff.
   const contact=story&&(story.join>.86||story.tip?.visible)
@@ -302,15 +303,15 @@ const bloomPose=(()=>{
   const walk=riding?shoeWalk*sin(shoePh*TAU):gait?-gait.drive:0
   const bend=on||off?sin(PI*clamp(age/.22))+.85*sin(PI*clamp((age-.79)/.21)):0
   const weight=c?.weight||0,worry=c?.worry||0,sway=sin(clock*2.65)
-  const wave=placed?local.wave:phase==='waving'?ease(age/.25):depart?1-ease(age/.31):0
+  const wave=placed?local.wave:phase==='waving'?ease(age/.25):phase==='waiting'&&q.track?ease((sin(clock*2)+.2)*1.4):depart?1-ease(age/.31):0
   const toss=q.tip?ease((age-.08)/.24)-ease((age-.38)/.42)-.15*sin(PI*clamp(age/.16)):0
-  let yaw=-PI/2
+  let yaw=q.track?q.askYaw:-PI/2
   if(phase==='ask'||on||phase==='decline'){
    yaw=angle(yaw,q.askYaw,ease(q.curbTimeInShot/.36)*(phase==='decline'?1-ease(age/.56):1))
-   if(on)yaw=angle(yaw,-PI/2,ease((age-.24)/.49))
+   if(on)yaw=angle(yaw,q.track?P.yaw+PI:-PI/2,ease((age-.24)/.49))
   }else if(riding)yaw=P.yaw+PI
   else if(off)yaw=angle(P.yaw+PI,q.thanksYaw,ease((age-.23)/.49))
-  else if(depart)yaw=angle(q.thanksYaw,PI,ease(age/.44))
+  else if(depart)yaw=angle(q.thanksYaw,PI+(q.exitYaw||0),ease(age/.44))
   else if(phase!=='waiting')yaw=q.thanksYaw
   root.position.set(q.x,q.height,q.z)
   root.rotation.y=yaw

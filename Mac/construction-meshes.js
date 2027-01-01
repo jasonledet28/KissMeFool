@@ -33,24 +33,36 @@ function constructionMeshes(T,shadows=globalThis.worldShadows){
   }
   const material=new T.MeshBasicMaterial({vertexColors:true});
   shadows?.bind(material,'faces');
-  function pool(name,count,build){
-    const mesh=new T.InstancedMesh(solid(build),material,count);
+  function pool(name,count,geometry){
+    const mesh=new T.InstancedMesh(geometry,material,count);
     mesh.name=name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     root.add(mesh);
     return mesh;
   }
+  // Face the widest ring toward the viewer. Each overlapping puff has
+  // one flat fill, with just one warm shadow for the whole rear layer.
   function smoke(color){
-    return add=>add(new T.SphereGeometry(1,10,6).scale(1,.96,.84),color);
+    const g=new T.SphereGeometry(1,16,4).rotateX(Math.PI/2).scale(1,.96,.84);
+    g.deleteAttribute('normal');g.deleteAttribute('uv');
+    function fill(hex){
+      const rgb=new T.Color(hex).toArray().map(v=>Math.round(v*255));
+      const data=new Uint8Array(g.attributes.position.count*3);
+      for(let i=0;i<data.length;i+=3)data.set(rgb,i);
+      return new T.Uint8BufferAttribute(data,3,true);
+    }
+    g.setAttribute('unshaded',fill('#fff8e6'));
+    g.setAttribute('color',fill(color));
+    return g;
   }
   const front=pool('Dust',72,smoke('#fff8e6'));
-  const back=pool('Dust in shade',72,smoke('#d6c9b4'));
-  const chips=pool('Wood chips',40,add=>{
+  const back=pool('Dust in shade',72,smoke('#e1ceb4'));
+  const chips=pool('Wood chips',40,solid(add=>{
     const path=new T.Shape();
     path.moveTo(-1,-.08);path.lineTo(-.38,.69);path.lineTo(.62,.54);
     path.lineTo(1,-.31);path.lineTo(.08,-.69);path.lineTo(-.85,-.46);path.closePath();
     add(extrude(path,.59),'#da9c5e','#865034');
-  });
+  }));
   const tool=new T.Mesh(solid(add=>{
     const grip=new T.Shape();
     grip.moveTo(-9,30);grip.lineTo(-12,-50);grip.quadraticCurveTo(0,-57,10,-50);
@@ -79,9 +91,10 @@ function constructionMeshes(T,shadows=globalThis.worldShadows){
     matrix.makeScale(r,r,r).setPosition(x,-y,z);
     m.setMatrixAt(m.count++,matrix);
   }
-  function chip(x,y,z,r,angle){
+  const turn=new T.Euler();
+  function chip(x,y,z,r,angle,tumble=0){
     if(!(r>0)||chips.count>=40)return;
-    matrix.makeRotationZ(-angle).scale(a.setScalar(r)).setPosition(x,-y,z);
+    matrix.makeRotationFromEuler(turn.set(tumble,.62*tumble,-angle)).scale(a.setScalar(r)).setPosition(x,-y,z);
     chips.setMatrixAt(chips.count++,matrix);
   }
   function hammer(x,y,z,size,angle){

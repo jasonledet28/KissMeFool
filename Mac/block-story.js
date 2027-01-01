@@ -448,6 +448,8 @@ globalThis.BLOCK_STORY=(()=>{
    const glance=t%(4+k*.07)<.95
    const x=glance?P.x-m.position.x:-dx,z=glance?P.z-m.position.z:-dz
    const view=window.labRig.actorView(m.userData,x,z,cam.position.x-m.position.x,cam.position.z-m.position.z)
+   const role='b'+k
+   globalThis.followCast3?.(m,role,'Idle',t,Math.atan2(x,z),null,globalThis.labCastUnits?.[role]??m.scale.x/185)
    const nod=Math.max(0,Math.sin(t*(1.7+.03*k)))**8
    const tex=m.material.map
    window.labRig.drawBird(tex.image,k,view,{bodyY:1.3*Math.sin(t*3),headY:2*nod,tilt:.08*Math.sin(t*1.7),
@@ -1005,6 +1007,7 @@ globalThis.BLOCK_STORY=(()=>{
    const role=i?'buyer':'surveyor',talk=job.dialog&&!run&&speaking===body.name
    if(!window.paintNeighborRig?.(role,a.ctx,run?4:0,run?'Run':talk?'Talk':'Idle',clock))
     neighbourInk(a.ctx,role,{time:clock,back:run>0,jump,step:run?Math.sin(run*17):0,talk,weight:0,load:0})
+   globalThis.followCast3?.(body,role,run?'Run':talk?'Talk':'Idle',clock,run?Math.atan2(1,side*3):body.rotation.y)
    a.texture.needsUpdate=true
   }
  }

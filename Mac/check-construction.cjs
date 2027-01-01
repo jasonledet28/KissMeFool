@@ -51,6 +51,19 @@ const widths=[0,.5,1].map(t=>{
   return Math.max(...x)-Math.min(...x)
 })
 assert(widths[1]>widths[0]&&widths[0]===widths[2])
+// Scrubbing back to the toss must reproduce the same five pieces.
+handful.update(.5)
+const mid=storage.slice()
+handful.update(.85)
+handful.update(.5)
+assert.deepEqual(storage,mid)
+const dimensions=new T.Vector3(),transform=new T.Matrix4(),shapes=new Set()
+for(let i=0;i<5;i++){
+  handful.root.getMatrixAt(i,transform)
+  dimensions.setFromMatrixScale(transform)
+  shapes.add(dimensions.toArray().map(n=>n.toFixed(2)).join(','))
+}
+assert(shapes.size>1,'Gum pieces need varied proportions')
 console.log('One five-piece gum throw, buffer bytes',bytes(buffers(handful.root)))
 handful.dispose()
 assert.equal(scene.children.length,0)
@@ -73,6 +86,17 @@ for(let j=0;j<96;j++){pool.puff(1,2,3,5,j%2);pool.chip(1,2,3,4,.5)}
 pool.end()
 const counts=pool.root.children.filter(m=>m.isInstancedMesh).map(m=>m.count)
 assert.deepEqual(counts,[36,36,40])
+// One cream fill and a single rear shadow. No face-by-face tint changes.
+const dust=pool.root.children.filter(m=>m.name.startsWith('Dust'))
+function uniformTint(attr){
+  const rgb=attr.array.slice(0,3)
+  assert(attr.array.every((v,i)=>v===rgb[i%3]),'Dust should not show shaded facets')
+  return rgb
+}
+const [front,rear]=dust.map(m=>m.geometry.attributes)
+assert.deepEqual(uniformTint(front.unshaded),uniformTint(rear.unshaded))
+assert.deepEqual(uniformTint(front.color),uniformTint(front.unshaded))
+assert.notDeepEqual(uniformTint(rear.color),uniformTint(front.color))
 pool.begin();pool.end();assert(!pool.root.visible);pool.dispose()
 for(let run=0;run<2;run++){
   const kit=api.constructionKit(T,p,shadows)

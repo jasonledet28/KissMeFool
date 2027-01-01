@@ -1,13 +1,13 @@
 // The selection and preview clock are editor state. Only changed scripts go in the scene.
 const dialogueStudio=(()=>{
- let id='wire',index=0,filter='',timer,libraryY=0
+ let id='wire',index=0,filter='',timer,speech,libraryY=0
  const book=dialogueBook
  const examples={count:3,limit:90,penalty:3,time:'1:24',reason:'Time ran out.',address:'82 Carroll Street',tip:3}
  const cards=()=>dialogueCards(id,project.dialogue)
  const title=()=>book[id].title
  const number=i=>String(i+1).padStart(2,'0')
  const changed=k=>!!project.dialogue?.[k]
- const stop=()=>clearTimeout(timer)
+ const stop=()=>{clearTimeout(timer);speech?.cancel();speech=null}
  function edit(){
   project.dialogue??={}
   if(!changed(id))project.dialogue[id]=structuredClone(book[id].cards)
@@ -98,46 +98,41 @@ const dialogueStudio=(()=>{
   <div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
   ${badge(cardReaction(id,list,index))}
   <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
-    <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span><span id=dlRest></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>
+    <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>
     ${wait||auto?'':`<button id=dlNext aria-label="${choice?'Yes':esc(label||(c.button==='check'?'Done':'Next'))}">${label?esc(label):c.button==='check'?checkIcon:nextIcon}</button>`}${choice?`<button id=dlNo aria-label="No thanks"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>`:''}</div></div>
   <p id=dlStatus>${wait?'Waiting for the player to act':auto?'Automatic · '+c.seconds+' s after typing':id==='gumHelp'&&index===list.length-1?'In play, accept the guide or decline to keep exploring.':index===list.length-1?'Last card · finishes this sequence':'Press the bubble button to advance'}</p>
   <div class=dlTools><button data-edit=replay>▶ From start</button><button data-edit=read>Replay card</button></div>
   <hr><button data-edit=reset ${changed(id)?'':'disabled'}>Reset sequence</button>
   <p>Reset restores the original dialogue and icons for this sequence.</p>`
-  const words=get('dlWords'),rest=get('dlRest'),cloud=el.querySelector('.dlCloud')
+  const words=get('dlWords'),cloud=el.querySelector('.dlCloud')
   const bank=reviews.appearance||{}
   const sizes=labDesign.read('introBox',bank)
   const action=choice?'acceptChoice':label?'wordChoice':c.button==='check'?'bubble':'introBox'
   const style=(id,target)=>labDesign.buttonCSS(id,labDesign.read(id,bank),target)
   el.querySelector('style').textContent+=style(action,'#dlNext')+style('declineChoice','#dlNo')
   cloud.querySelector('b').style.fontSize=sizes.nameSize+'px'
-  words.style.fontSize=rest.style.fontSize=sizes.size+'px'
-  const ends=typeof Intl.Segmenter==='function'
-   ?Array.from(new Intl.Segmenter().segment(text),s=>s.index+s.segment.length)
-   :Array.from({length:text.length},(_,i)=>i+1)
-  let n=animate?1:ends.length
+  words.style.fontSize=sizes.size+'px'
   function advance(){
    stop()
    if(index+1<list.length){index++;refresh(true)}
    else if(choice){finishChoice('Follow Pigeon')}
    else{get('dlStatus').textContent='Sequence complete';if(get('dlNext'))get('dlNext').disabled=true}
   }
-  function type(){
-   const end=ends[n-1]??text.length
-   words.textContent=text.slice(0,end);rest.textContent=text.slice(end)
-   if(n<ends.length)timer=setTimeout(()=>{n++;type()},sizes.typeDelay)
-   else if(auto&&animate)timer=setTimeout(advance,c.seconds*1000)
-  }
-  type();observer.disconnect();observer.observe(cloud)
+  const next=get('dlNext'),no=get('dlNo')
+  // Keep the editing view immediate. Replay uses the game's real line clock.
+  if(animate){
+   speech=labDesign.typeSpeech(words,text,{delay:sizes.typeDelay,buttons:cloud.querySelectorAll('button'),
+    onFinish(){if(auto)timer=setTimeout(advance,c.seconds*1000)}
+   })
+   cloud.addEventListener('click',e=>{if(!e.target.closest('button'))speech?.finish()},true)
+  }else words.textContent=text
+  observer.disconnect();observer.observe(cloud)
   function finishChoice(message){
-   stop();n=ends.length;type()
-   get('dlStatus').textContent=message
-   get('dlNext').disabled=get('dlNo').disabled=true
+   stop();get('dlStatus').textContent=message
+   next.disabled=no.disabled=true
   }
-  if(choice)get('dlNo').onclick=()=>finishChoice('Keep exploring')
-  if(get('dlNext'))get('dlNext').onclick=()=>{
-   if(n<ends.length){stop();n=ends.length;type()}else advance()
-  }
+  if(choice)no.onclick=()=>finishChoice('Keep exploring')
+  if(next)next.onclick=advance
   if(auto&&!animate)get('dlStatus').textContent+=' · Replay to test'
  }
  const observer=new ResizeObserver(entries=>{

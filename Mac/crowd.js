@@ -202,17 +202,20 @@ function startResidents(data,liveImages){
   }
   ctx.restore()
  }
+ // Scripted scenes own the anchor, gait and props just like street residents.
+ // Register even without a drawing (e.g. a native flock or mouse model).
+ window.followCast3=(body,role,act,seconds,yaw=body.rotation.y,wear=null,unit,dir=0)=>{
+  const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
+  const scale=unit||data.castUnits?.[role]||.00465*(wearerScale[role]??.88)
+  Object.assign(body.userData,{act,wear3:wear,phase:seconds%1,hx:Math.sin(yaw),hz:Math.cos(yaw),
+   castMotion:bundle?.byView?.[act]?.[dir]??bundle?.settings?.[act]})
+  window.openingCast?.follow?.(body,role,scale)
+ }
  window.paintNeighborRig=(role,ctx,dir,act,seconds,wear)=>{
   const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
-  if(!liveImages||!bundle||data.lineup?.six)return false
-  // Authored shoe transfers keep their own ankle/hand constraints.
   const body=ctx.castSource
-  if(body&&role!=='bloom'){
-   const yaw=body.rotation.y+dir*Math.PI/4
-   Object.assign(body.userData,{act,wear3:wear,phase:seconds%1,hx:Math.sin(yaw),hz:Math.cos(yaw),
-    castMotion:bundle.byView?.[act]?.[dir]??bundle.settings?.[act]})
-   window.openingCast?.follow?.(body,role,data.castUnits?.[role]||.00465*body.scale.y*(wearerScale[role]??.88))
-  }
+  if(body&&role!=='bloom')window.followCast3(body,role,act,seconds,body.rotation.y+dir*Math.PI/4,wear,undefined,dir)
+  if(!liveImages||!bundle||data.lineup?.six)return false
   if(liveImages.ready?.(part)===false)return false
   let a=wearers.get(ctx)
   if(!a||a.part!==part){
@@ -388,7 +391,12 @@ function startResidents(data,liveImages){
    draw(m,config,Math.floor(u.phase*count),count,192)
    return
   }
-  if(!residentInRange(m,d)){release(m);const ride=residentRides.get(m);if(ride)ride.visible=false;return}
+  // Restrict the outdoor background crowd before either render pass.
+  // Reuse the street fade at 40 units on device. Keep quests, performers,
+  // dialogue, rides and interiors on their usual ranges.
+  const ambient=globalThis.lacesDeviceFamily&&(walker||u.reader)&&regular&&
+   !u.inDialogue&&!u.wear3&&!u.royalCrew&&m.parent===scene&&!INTERIOR.on
+  if(!residentInRange(m,ambient?d*(96/40):d)){release(m);const ride=residentRides.get(m);if(ride)ride.visible=false;return}
   if(u.current)m.material.visible=true
   config.dir=dir
   if(rope){

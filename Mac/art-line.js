@@ -69,7 +69,7 @@ globalThis.ART_LINE=(()=>{
      m.position.set(...pos);r.group.add(m);return m
     }}
     r.museumSign=sign(api,'F   Museum Square',3.25,.55,[-3.45,2.72,-3.3],0,ink)
-    MH.toast('Museum Square · Board the F when it stops.')
+    if(!BLOCK_STORY.trainCalled)MH.toast('Museum Square · Board the F when it stops.')
    }
    if(r.museumSign)r.museumSign.visible=available()
   }

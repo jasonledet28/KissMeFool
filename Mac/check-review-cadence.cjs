@@ -18,7 +18,7 @@ const dom=animation?{Cadence:{querySelectorAll(){return buttons}}}:{},by=name=>d
 const ready=true,active=true,solo=tiles[0],layout='All poses',act=solo.c.act
 let raf=0,last=0,phase=0,playing=true,cadence=${initial},exposure=0
 const cancelAnimationFrame=noop,requestAnimationFrame=noop,transport=noop,pinUI=noop
-const stage={},copy=noop,engine={draw(a,t,yaw,opts){dom[a]??=[];dom[a].push(t)}}
+const stage={},character='pizza',zoom=1,copy=noop,engine={draw(a,t,yaw,opts){dom[a]??=[];dom[a].push(t)}}
 const projection={${projection}}
 const window={characterPose(c,t){dom[c.act]??=[];dom[c.act].push(t);return {}}}
 ${frame}

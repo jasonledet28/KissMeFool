@@ -447,11 +447,12 @@ const BLOOM=(()=>{
     if(on||off)body.scale.x*=1-.35*Math.exp(-Math.pow((t-(on?.67:.26))/.125,2));
     body.visible=residentInRange(body,d);
     Object.assign(shade,{x,z:zz,join,jump});
-    body.userData.openingBloom=track||exitSpot?null:streetPose;
+    body.userData.openingBloom=streetPose;
     if(body.visible&&body.userData.openingBloom){
-      const askYaw=approach??-Math.PI/2;
+      const askYaw=track?Math.atan2(nx,nz):approach??-Math.PI/2;
       Object.assign(streetPose,{x,z:zz,height,phase,age,clock,curbAct,join,jump,askYaw,curbTimeInShot,
-        thanksYaw:Math.atan2(stop-goodbyeX,z-goodbyeZ),departWalking,travel:goodbyeZ-departZ,
+        track,exitYaw:exitSpot?.yaw,thanksYaw:track||exitSpot?Math.atan2(nx,nz):Math.atan2(stop-goodbyeX,z-goodbyeZ),
+        departWalking:!!exitSpot||departWalking,travel:exitSpot?age:(track?lineZ:goodbyeZ)-departZ,
         tip:phase==='toss'?tip:null,windup,flight,release});
     }
     if(!body.visible||(phase!=='toss'&&!walking&&!on&&!off&&clock-paintTime<1/15))return;
@@ -690,6 +691,6 @@ const BLOOM=(()=>{
       'Follow the green crosswalk',target);
   }
   return {watchSteps,test,callout,get waitingBody(){return phase==='waiting'&&shown()?body:null},
-    get openingBody(){return body.visible&&body.userData.openingBloom&&!running&&!trackExit&&!waitingAtTrack()?body:null},
+    get openingBody(){return body.visible&&body.userData.openingBloom?body:null},
     get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
 })();

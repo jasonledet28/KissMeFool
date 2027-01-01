@@ -113,7 +113,7 @@ function app({animation=false,rigTuning,disk=initial(),prefs={},rounds=[],images
   draw(act,t,angle){painted.push({act,t,angle});return canvas}
  })
  api=Function(...Object.keys(ctx),source+`;return {...${animation?'animationReview':'rigReview'},receiveParts(next){
-  library=next;receivedRigLibrary=true;rigReview.refresh()
+  library=next;receivedRigLibrary=true;rigReview.receiveKids();rigReview.refresh()
  }}`)(...Object.values(ctx))
  const el=k=>els['rr'+k]
  const change=(k,v)=>{const e=el(k);e.value=v;(e.oninput||e.onchange)({target:e})}
@@ -133,6 +133,29 @@ function app({animation=false,rigTuning,disk=initial(),prefs={},rounds=[],images
 }
 
 async function check(){
+ {
+  const prefs={'scribble.rig-review.v1':JSON.stringify({id:'kids09-lottie',group:'Neighborhood kids',act:'Wave',dir:2})}
+  const r=app({waitingForParts:true,prefs})
+  await r.open()
+  const cast={Lottie:{},'Lottie · Study 2':{},'Cass · Kids 09':{}}
+  const kids09={Lottie:'Lottie · Study 2',Cass:'Cass · Kids 09'}
+  r.api.receiveParts({cast,kids09});await pause()
+  assert.equal(r.el('Group').value,'Neighborhood kids')
+  assert.equal(r.painted.at(-1).c.part,kids09.Lottie)
+  assert(!r.api.supports('Lottie'))
+  assert(r.api.supports(kids09.Cass))
+  assert(!r.el('Lineup').hidden)
+  r.change('Note','Check glasses');await pause()
+  assert.equal(r.reviews.rigReview.record['kids09-lottie|Wave|side'].note,'Check glasses')
+  r.api.receiveParts({cast:{Renamed:{}},kids09:{Lottie:'Renamed'}});await pause()
+  assert.equal(r.painted.at(-1).c.part,'Renamed')
+  assert.equal(r.el('Note').value,'Check glasses')
+  assert(!r.api.supports(kids09.Cass))
+  r.api.receiveParts({cast:{}});await pause()
+  assert.equal(r.el('Group').value,'All')
+  assert(!r.api.supports('Renamed'))
+  console.log('pass: neighborhood rig list, name collision, saved selection, notes, rename and project switch')
+ }
  {
   const key='scribble.rig-review.v1',clip='r27|Run|side'
   const values={speed:68,bounce:90,tilt:145}

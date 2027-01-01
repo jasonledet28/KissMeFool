@@ -36,7 +36,7 @@ function modelReview(T,canvas,size=1920){
   return ()=>{
    // Bloom's bun rises past the source texture on Hop. Give both
    // cameras matching headroom about the existing ground line.
-   const fit=id==='bloom'?.87:1
+   const fit=id==='bloom'?.87:id==='kids09-nell'?.86:1
    cam.zoom=fit
    cam.position.y=157*unit*(1/fit-1)
    cam.updateProjectionMatrix()
@@ -51,7 +51,8 @@ function modelReview(T,canvas,size=1920){
    rig=liveActor(key,local);images=pool;prior=null
    const mouse=/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(id)||id==='ballmouse'
    const bird=/^b\d+$/.test(id)||id==='capbird'
-   active=opening?engine.openingActor(id,unit):mouse?engine.syncRope3.makeMouse(id==='ballmouse'?id:Number(id.slice(1))):
+   active=id.startsWith('kids09-')?engine.makeNeighborhoodKid(id.slice(7)):
+    opening?engine.openingActor(id,unit):mouse?engine.syncRope3.makeMouse(id==='ballmouse'?id:Number(id.slice(1))):
     bird?engine.syncFlock3.make(id):engine.makeTown3(key,b,pool)
    active.root.visible=true;active.root.scale.setScalar(unit)
    // Orthographic review portraits share a drawing canvas. Compensate
@@ -86,7 +87,7 @@ function modelReview(T,canvas,size=1920){
   }
   const frame=rig.sample(view,act,t)
   if(frame){
-   const base=id==='bloom'?new DOMMatrix().scale(sheet.width/480)
+   const base=cam.zoom!==1?new DOMMatrix().scale(sheet.width/480)
     .translate(240,397).scale(cam.zoom).translate(-240,-397):undefined
    rig.draw(ctx,images,frame,base)
   }
@@ -96,6 +97,8 @@ function modelReview(T,canvas,size=1920){
   // Restoring a quaternion past 90° can leave half turns on X and Z.
   // Set the entire viewing rotation so rear poses never alternate sides.
   active.root.rotation.set(0,yaw,0)
+  // Frame Nell and her cart as one silhouette without altering the rig.
+  cam.position.x=id==='kids09-nell'?(104*Math.cos(yaw)-43*Math.sin(yaw))*unit:0
   active.root.position.y=bird?-2*unit:0
   const clock=t*(motion.speed??100)/100
   if(opening)active.pose(u,clock)

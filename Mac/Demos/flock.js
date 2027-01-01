@@ -673,7 +673,7 @@ const syncFlock3=(()=>{
    for(let i=0;i<actors.used;i++)actors[i].root.visible=false
    actors.used=0
   }
-  if(!active||INTERIOR.on)return false
+  if(!active)return false
   function show(src,role,u,size,native){
    if(!castSourceVisible(src)||hidden.has(src)||!(size>0))return
    if(!pool.has(role))pool.set(role,Object.assign([],{used:0}))
@@ -709,14 +709,16 @@ const syncFlock3=(()=>{
    }
   }
   for(const src of placed3){
-   const u=src.userData,role=u.neighborRole
+   const u=src.userData,role=u.modelRole3||u.neighborRole
    if(role==='capbird'||/^b(?:[1-9]|1[0-9])$/.test(role))
-    show(src,role,u,u.actorHeight*1.35/480)
+    show(src,role,u,u.modelUnit3||u.actorHeight*1.35/480)
   }
   // Native cards are 2 world units wide before scaling. The source
   // packs a 1.85x drawing into a 200-unit plane, so 2 / 370 = 1 / 185.
-  if(typeof pigeons!=='undefined')for(const bird of pigeons){
-   if(!bird.rg||!bird.k||bird.k>19||bird.guide||bird.wild||bird.wireCard||bird.repair||bird.grip||bird.striking||bird.nestTime!=null)continue
+  // Slot zero and the active guide use cast.js for the crown, grip and
+  // nest cues. The pizza flock already uses articulated street models.
+  if(!INTERIOR.on&&typeof pigeons!=='undefined')for(const bird of pigeons){
+   if(!bird.rg||!bird.k||bird.k>19||bird===globalThis.INTRO?.B||bird.wild)continue
    const g=bird.rg,src=bird.m
    if(!castSourceVisible(src))continue
    const act=g.ww>.01?(bird.dodge>0?'Run':'Walk'):'Idle'

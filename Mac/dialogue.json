@@ -1313,6 +1313,23 @@
       }
     ]
   },
+  "catieReturn": {
+    "group": "Lost & found",
+    "title": "Return · Catie’s sketchbook",
+    "event": "Give one lemonade",
+    "cards": [
+      {
+        "text": "My sketchbook! I knew I left something by the swings.",
+        "speaker": "Catie",
+        "button": "next"
+      },
+      {
+        "text": "You saw the part I crossed out, right? One lemonade. Extra lemon.",
+        "speaker": "Catie",
+        "button": "check"
+      }
+    ]
+  },
   "catthanks": {
     "group": "Lost & found",
     "title": "Return · Biscuit",

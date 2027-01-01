@@ -1979,6 +1979,89 @@ function fitSaucerViews(views){
   hull.flightFitted=true
  }
 }
+// A v1 fit is eligible for replacement only with its original name, all
+// eight views, layer order, poses and every referenced drawing intact.
+function kids09Fingerprint(project,views){
+ const keys=[...new Set(artworkKeys(Object.values(views).flat()))].sort()
+ if(keys.some(k=>!project.custom[k]&&rigAsset(project,k)!==stock[k]))return null
+ // Native saves can reorder object keys, but array order is part of the rig.
+ const text=JSON.stringify([views,...keys.map(k=>project.custom[k])],(_,value)=>
+  value&&typeof value==='object'&&!Array.isArray(value)?
+   Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value)
+ let a=2166136261,b=5381,c=0x9e3779b9,d=0x85ebca6b
+ for(let i=0;i<text.length;i++){
+  const n=text.charCodeAt(i)
+  a=Math.imul(a^n,16777619)
+  b=Math.imul(b^n,2246822519)
+  c=Math.imul(c+n,3266489917)
+  d=Math.imul(d+n,668265263)
+ }
+ return [text.length,a>>>0,b>>>0,c>>>0,d>>>0].join('-')
+}
+function installNeighborhoodKids(project,kit){
+ if(!kit)return
+ const previous=project.kids09?(project.kids09Version??1):0,version=kit.version??1
+ // The lettering revision is local to three unedited shirt layers. Keep
+ // the old drawings for copies and leave all custom art and poses in place.
+ if(previous===2&&version===2&&project.kids09.Frankie==='Frankie'){
+  const original={
+   front:'18058-1600190706-3212877950-2339600452-3495162272',
+   '¾ R':'15734-852836645-1645925561-3013264361-382434653',
+   '¾ L':'15758-2176458864-2191594712-3953306584-4018384474'
+  }
+  for(const [dir,sig] of Object.entries(original)){
+   const layer=project.cast.Frankie?.[dir]?.find(l=>l.id==='shirt_print')
+   const next=kit.cast.Frankie?.[dir]?.find(l=>l.id==='shirt_print')
+   const art=project.custom[layer?.k],print=kit.custom[next?.k]
+   if(!art||!print||art.svg===print.svg)continue
+   // Installed asset names may have numeric suffixes following a v1 upgrade.
+   const sample={custom:{[next.k]:art}}
+   if(kids09Fingerprint(sample,{front:[{...layer,k:next.k}]})!==sig)continue
+   let key=next.k
+   for(let i=2;rigAsset(project,key);i++)key=next.k+'-'+i
+   project.custom[key]=structuredClone(print)
+   Object.assign(layer,{k:key,w:next.w,h:next.h,px:next.px,py:next.py})
+  }
+ }
+ if(previous>=version)return
+ const originals={
+  'Lottie':'1305221-28864693-2925582005-86991899-142707525',
+  'Giz':'1455760-1683953346-2630832330-55217590-3045203628',
+  'Frankie':'1171009-1718543458-119097758-1151268700-2507899408',
+  'Nell':'2110825-3757694110-3564403110-1388581454-3813699568',
+  'Cass · Kids 09':'945498-3608290206-3654544850-658313602-1811497618',
+ }
+ const assigned={},keys=new Map(),replace=new Set()
+ if(previous===1&&version===2){
+  for(const [name,signature] of Object.entries(originals)){
+   const id=project.kids09[name.split(' ·')[0]]
+   if(id===name&&project.cast[id]&&kids09Fingerprint(project,project.cast[id])===signature)replace.add(id)
+  }
+ }
+ // Never reuse editable drawings from a previous installation. A retained
+ // rig or a user-created copy may still refer to those keys.
+ for(const [key,art] of Object.entries(kit.custom)){
+  let fresh=key
+  for(let i=2;rigAsset(project,fresh);i++)fresh=key+'-'+i
+  project.custom[fresh]=structuredClone(art)
+  keys.set(key,fresh)
+ }
+ for(const [name,views] of Object.entries(kit.cast)){
+  const base=previous&&!replace.has(name)?name+' · Sketch':name
+  let id=base
+  if(!replace.has(name))for(let i=2;Object.hasOwn(project.cast,id);i++)id=base+' · Study '+i
+  const copy=structuredClone(views)
+  for(const layers of Object.values(copy))for(const layer of layers){
+   for(const item of [layer,...Object.values(layer.poses||{})]){
+    if(keys.has(item.k))item.k=keys.get(item.k)
+   }
+  }
+  project.cast[id]=copy
+  assigned[name.split(' ·')[0]]=id
+ }
+ project.kids09=assigned
+ project.kids09Version=version
+}
 function upgradeParts(S){
  for(const [name,next] of Object.entries(castAliases)){
   if(!Object.hasOwn(S.cast,name))continue
@@ -2029,7 +2112,7 @@ function upgradeParts(S){
  }
  if(S.cast[S.name]&&!S.cast[S.name][S.view])S.view=Object.keys(S.cast[S.name])[0]
 }
-</script><script src="Mac/ink-library.js"></script><script src="Mac/part-vectors.js"></script><script>
+</script><script src="Mac/ink-library.js"></script><script src="Mac/part-vectors.js"></script><script src="Mac/neighborhood-kids.js"></script><script>
 const $=id=>document.getElementById(id),copy=structuredClone,uid=()=>crypto.randomUUID(),btn=(label,fn,cls='')=>{let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b},opts=(el,list)=>el.replaceChildren(...list.map(x=>new Option(el.id==='cast'?x.replace(/^Crown Goose · Ink$/,'Pigeon · Ink').replace(/^Mountain · Ink$/,'Mountain Guy · Ink'):x,x))),dirs=rigViewKeys,roles=[...new Set(Object.values({...retiredParts,...stock}).map(a=>a.kind)),'other'].sort()
 let S={cast:copy(templates),custom:{},name:'Alien · Ink',view:'front'},sel='cap',adding=false,playing=false,t=null,drag=null,editPivot=false,guides=true,db,historyList=[],future=[],timer,toastTimer,cache=new Map(),pose={},start=0
 const character=()=>S.cast[S.name],selected=()=>layers().find(a=>a.id===sel),asset=k=>rigAsset(S,k),ctx=$('art').getContext('2d')
@@ -2203,7 +2286,9 @@ function prepareInk(im){
   entry={}
   entry.ready=readyImage(im).then(async source=>{
    let bitmap=source
-   if(typeof createImageBitmap==='function'){
+   // In the native editor WebKit can resolve a full-sized but transparent
+   // bitmap after a saved project loads. Keep its decoded drawing instead.
+   if(!globalThis.webkit?.messageHandlers?.studio&&typeof createImageBitmap==='function'){
     try{bitmap=await createImageBitmap(source)}catch{/* Decoded image is a valid fallback. */}
    }
    entry.bitmap=bitmap
@@ -5123,6 +5208,30 @@ function blendMirror(from,to,progress,project){
  const right=frame=>({dir:8-frame.dir,act:frame.act,ls:frame.mats.mirrorStand.ls,mats:frame.mats.mirrorStand.mirror})
  return {...to.mats.mirrorStand,mirror:joinActions(right(from),right(to),progress,project).mats}
 }
+// Fit the painted trouser, sock and tattoo layers to the actual joints.
+// Stretch only along the limb, retaining transverse thickness and the
+// existing shoe and hand matrices. Refit after interpolating actions too.
+function fitKidLimbs(map,byId){
+ if(byId.get('body')?.neighborhoodKid!==true)return
+ function fit(a,b){
+  if(!a||!b||b.parent!==a.id||!map.has(a)||!map.has(b))return
+  const m=map.get(a),p=m.translate(a.x,a.y),q=m.translate(b.x,b.y)
+  const end=map.get(b).translate(b.x,b.y)
+  const x=q.e-p.e,y=q.f-p.f,dx=end.e-p.e,dy=end.f-p.f
+  const length=Math.hypot(x,y),reach=Math.hypot(dx,dy)
+  if(length<1e-5||reach<1e-5)return
+  const align=new DOMMatrix().translate(p.e,p.f)
+   .rotate(Math.atan2(dy,dx)*180/Math.PI).scale(reach/length,1)
+   .rotate(-Math.atan2(y,x)*180/Math.PI).translate(-p.e,-p.f)
+  map.set(a,align.multiply(m))
+ }
+ for(const side of ['left','right']){
+  const l=part=>byId.get(part+'_'+side)
+  fit(l('leg'),l('shoe'))
+  fit(l('arm'),l('forearm'))
+  fit(l('forearm'),l('hand'))
+ }
+}
 function joinActions(from,to,progress,project){
  if(!from||to.dir!==from.dir||progress>=1)return to
  if(from.mats.flight&&to.mats.flight)return joinSaucerActions(from,to,Math.max(0,progress))
@@ -5227,7 +5336,7 @@ function joinActions(from,to,progress,project){
   if(!parent||!child||child.parent!==parent.id)return
   const old=before.get(parent.id),tip=before.get(child.id)
   if(!old||!tip||tip.parent!==old.id||old.parent!==parent.parent)return
-  if(!from.mats.court.paths.has(old)&&!to.mats.court.paths.has(parent))return
+  if(!after.get('body')?.neighborhoodKid&&!from.mats.court.paths.has(old)&&!to.mats.court.paths.has(parent))return
   const a=vector(from,old,tip),b=vector(to,parent,child),turn=b.angle-a.angle
   // With a sleeve, interpolate the signed elbow bend relative to the
   // upper arm. Opposite bends unfold through straight instead of folding
@@ -5257,6 +5366,18 @@ function joinActions(from,to,progress,project){
   const arm=after.get('arm_'+side),forearm=after.get('forearm_'+side),hand=after.get('hand_'+side)
   const upper=bend(arm,forearm,to.ls.filter(l=>l.parent===arm?.id&&l!==forearm))
   bend(forearm,hand,to.ls.filter(l=>l.parent===hand?.id),after.has('shoulder_'+side)&&upper)
+ }
+ fitKidLimbs(m,after)
+ // Carry local ink with its solved limb instead of cutting the corner
+ // between two widely separated wrist or knee positions.
+ if(after.get('body')?.neighborhoodKid)for(const l of to.ls){
+  if(!/^transfer_|^sock_|^knee_strip$|^mud$|^cuff_|^rolled_cuff_|^gum$/.test(l.id))continue
+  const old=before.get(l.id),parent=after.get(l.parent),prior=before.get(l.parent)
+  if(!parent||!prior||old?.parent!==l.parent)continue
+  const a=from.mats.get(prior).inverse().multiply(from.mats.get(old))
+  const b=to.mats.get(parent).inverse().multiply(to.mats.get(l))
+  if(['a','b','c','d','e','f'].every(k=>Math.abs(a[k]-b[k])<1e-6))
+   m.set(l,m.get(parent).multiply(b))
  }
  const path=(a,b)=>'M'+a.join(' ')+'L'+b.join(' ')
  for(const l of to.ls){
@@ -5296,6 +5417,14 @@ function courtMotion(view,time,act,motion,project,index,inherited){
  const byId=new Map(view.map(l=>[l.id,l])),body=byId.get('body')
  if(!source||!body)return null
  const ref=new Map(poseLayers(source,act).map(l=>[l.id,l]))
+ // Keep the sketch registration separate from the user's posed pivots.
+ // An edited layer still receives its own placement through still below.
+ const sketch=body.sketchFit===true&&body.neighborhoodKid===true
+ if(sketch)for(const l of view){
+  const p=l.kidsPivot
+  if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))
+   ref.set(l.id,{...l,x:p[0],y:p[1]})
+ }
  const still=matrixList(null,motion,view),out=new Map(),paths=new Map()
  const {sin,cos,PI,abs,hypot,atan2}=Math,rad=PI/180
  const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -5329,7 +5458,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
  // Sal checks his watch. Kit reaches around to scratch twice, then
  // settles back onto his hip. Both accents start and end in the rig.
  const check=sal&&act==='Idle'?ease((u-.24)/.17)*ease((.78-u)/.18):0
- const satchel=bea&&act==='Idle'?ease((u-.14)/.2)*ease((.76-u)/.18):0
+ const satchel=bea&&!body.neighborhoodKid&&act==='Idle'?ease((u-.14)/.2)*ease((.76-u)/.18):0
  const scratch=kit&&(act==='Idle'||talk)?ease((u-.28)/.12)*ease((.79-u)/.14):0
  const sway=hop?(sal?-2:4)*d*arc:gait?-d*(run?3:5)*sin(p+.15):d*(wave*3+breath*(pip?2.8:1.7))
  const y=hop?(sal||bea||nico?10:15)*squash-height*arc:gait?press*[1,1.13,.76,.94,.75,1.03,1.1][index]:talk?beat*1.7:breath*(pip?2.8:bea?2.2:1.4)-wave*3
@@ -5383,7 +5512,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   if(hop){
    const lead=s<0,fold=arc*arc
    const travel=sal?(lead?12:-18):bea?(lead?21:-22):kit?(lead?16:-36):nico?(lead?20:-17):(lead?19:-27)
-   x=fold*(v===2?240-ankle.x+f*travel:f*.32*travel+s*d*(sal?4:9))
+   x=fold*(v===2?(sketch?h.x:240)-ankle.x+f*travel:f*.32*travel+s*d*(sal?4:9))
    y=-lift-fold*(sal?(lead?7:11):bea||nico?(lead?11:8):kit?(lead?9:23):pip?(lead?20:16):(lead?23:12))
    roll=f*arc*(sal||bea||nico?(lead?-8:18):kit?(lead?-5:46):(lead?9:36))
   }else if(gait){
@@ -5397,7 +5526,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
      roll:mix(a.roll,b.roll,ease((r-.35)/.57))+f*lift*(run?21:13)}
    }
    // Narrow the defensive stance into two lanes, with no lateral kick in front view.
-   x=shoe.x+240+s*d*(neighbor?(sal?27:24):(nico?22:18)*scale)-ankle.x
+   x=sketch?shoe.x:shoe.x+240+s*d*(neighbor?(sal?27:24):(nico?22:18)*scale)-ankle.x
    y=shoe.y
    roll=shoe.roll
   }
@@ -5408,6 +5537,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   const dx=end.x-hip.x,dy=end.y-hip.y,len=hypot(dx,dy)||1
   const restAngle=atan2(ankle.y-h.y,ankle.x-h.x)
   out.set(a,turn(hip.x,hip.y,(atan2(dy,dx)-restAngle)/rad).multiply(move).multiply(still.get(a)))
+  if(body.neighborhoodKid===true)return
   let knee
   if(hop){
    // Fold toward the toe in profile and slightly outward in depth views.
@@ -5446,6 +5576,9 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   const a=byId.get('arm_'+name),b=byId.get('forearm_'+name),hand=byId.get('hand_'+name)
   if(!a||!b||!hand||a.parent!=='body'||b.parent!==a.id||hand.parent!==b.id)return
   const shoulder=ref.get(a.id),elbow=ref.get(b.id),wrist=ref.get(hand.id)
+  // Preserve Frankie's authored hand on the hip during quiet actions.
+  // Inherit the body's motion without disturbing her saved arm transforms.
+  if(sketch&&s<0&&(act==='Idle'||talk)&&(body.handOnHip===true||byId.has('shirt_print')))return
   const direction=(q,r)=>atan2(r.y-q.y,r.x-q.x)
   const swing=(q,angle,r)=>({x:q.x+r*cos(angle),y:q.y+r*sin(angle)})
   // On the two foreshortened diagonals the talking wrist folds
@@ -5474,7 +5607,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
    }
    mid=swingArm(shoulder,shoulder,elbow,upper,(neighbor?45:pip?31:37)+(v===2&&high?9:0))
    end=swingArm(mid,elbow,wrist,lower,neighbor?36:pip?27:34)
-   if(bea&&s>0&&v<2){
+   if(bea&&!body.neighborhoodKid&&s>0&&v<2){
     // Bea braces the flap as the satchel comes up.
     mid.x=mix(mid.x,240+82*d+18*f,reach)
     end={x:mix(end.x,240+53*d+20*f,reach),y:mix(end.y,247,reach)}
@@ -5489,7 +5622,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
    mid={x:shoulder.x+length*(out+f*sin(upper)),y:shoulder.y+length*(cos(upper)+d*sin(upper)*.18)}
    end={x:mid.x+length*(f*sin(lower)+out*(run?-.55:.28)-s*d*lead*.18),
     y:mid.y+length*(cos(lower)+d*sin(lower)*.18)}
-  }else if(act==='Wave'&&s===(sal?1:-sign)){
+  }else if(act==='Wave'&&s===(byId.get('chameleon')?.towHand?-1:sal?1:-sign)){
    // Sal always waves with the watch hand, even across view changes.
    // The elbow opens first. The wrist fans outside the hair,
    // then trails the elbow back to the exact saved pose.
@@ -5552,6 +5685,14 @@ function courtMotion(view,time,act,motion,project,index,inherited){
    const gesture=talk?beat*9:sin(p-.5)*2.5
    end=swing(mid,direction(mid,wrist)+gesture*rad*s,hypot(wrist.x-mid.x,wrist.y-mid.y))
   }else return
+  // Keep the gesture angles but use this child's own segment lengths.
+  // Capture both angles before relocating the elbow. Nell waves with the
+  // free left arm via the existing towHand branch above.
+  if(sketch){
+   const upper=direction(shoulder,mid),lower=direction(mid,end)
+   mid=swing(shoulder,upper,hypot(elbow.x-shoulder.x,elbow.y-shoulder.y))
+   end=swing(mid,lower,hypot(wrist.x-elbow.x,wrist.y-elbow.y))
+  }
   const r=(direction(shoulder,mid)-direction(shoulder,elbow))/rad
   const t=(direction(mid,end)-direction(elbow,wrist))/rad
   const start=place(a,shoulder,shoulder,r)
@@ -5564,6 +5705,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   // In a profile its wrist projects forward, reversing that axis.
   else if(unchanged&&(farSwing||(greeting?v>2:neighbor||v===2)))
    reflectPalm(out,hand,b,stockRegistration([wrist],project))
+  if(body.neighborhoodKid===true)return
   const len=hypot(start.x-joint.x,start.y-joint.y)||1
   const join={x:joint.x+(start.x-joint.x)*7/len,y:joint.y+(start.y-joint.y)*7/len}
   stroke(a,'M'+xy(start)+'L'+xy(joint))
@@ -5573,6 +5715,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
   const name=s===1?'right':'left'
   leg(s,name);arm(s,name)
  }
+ fitKidLimbs(out,byId)
  const head=byId.get('head')
  if(head){
   const nod=hop?f*(squash*3-reach*4):talk?sin(2*p-.3)*3+beat:wave*3+sin(p-.46)*(gait?1.2:1.7)+check*(d*5+f*7)-scratch*d*2+satchel*(d*3+f*4)
@@ -5582,6 +5725,11 @@ function courtMotion(view,time,act,motion,project,index,inherited){
  // write sampled values into the rig, including action-only accessories.
  function follow(l){
   if(out.has(l))return out.get(l)
+  if(l.towHand&&body.neighborhoodKid){
+   // A pull toy rolls along the ground while its owner bobs or jumps.
+   out.set(l,still.get(l))
+   return still.get(l)
+  }
   const parent=byId.get(l.parent)
   let m=parent?follow(parent).multiply(still.get(parent).inverse()).multiply(still.get(l)):move.multiply(still.get(l))
   if(!gait&&l.kind==='eyes'){
@@ -5597,7 +5745,7 @@ function courtMotion(view,time,act,motion,project,index,inherited){
  // In Wave, Ace's folded arm opens around the edge of the jersey.
  // Keep the authored stack so it never crosses the number on his back.
  if((gait||neighbor)&&!view.some(l=>l.order?.[act]!=null||l.order?.Base!=null)){
-  const foreground=l=>l.kind==='forearm'||l.kind==='hand'||(sal&&l.id==='prop_right')
+  const foreground=l=>l.kind==='forearm'||l.kind==='hand'||(sal&&l.id==='prop_right')||body.neighborhoodKid&&l.parent?.startsWith('forearm_')
   const behind=l=>l.kind==='arm'||foreground(l)
   const stack=drawOrder(view,act)
   // The numbered tank and satchel now end above the last accessory.
@@ -6837,6 +6985,18 @@ for(let a of mats.sequence||drawOrder(ls,act)){
   })
   continue
  }
+ if(a.towHand){
+  const hand=ls.find(l=>l.id===a.towHand&&!l.hide)
+  if(hand){
+   const grip=drawingMatrix(mats,hand).translate(hand.x,hand.y+11)
+   const hook=drawingMatrix(mats,a).translate(a.x,a.y)
+   const x=(grip.e+hook.e)/2,y=Math.min(398,(grip.f+hook.f)/2+24)
+   c.setTransform(base)
+   c.strokeStyle='#271e19'
+   c.lineWidth=3.2
+   c.stroke(new Path2D('M'+grip.e+' '+grip.f+'Q'+x+' '+y+' '+hook.e+' '+hook.f))
+  }
+ }
  const leg=mats.legs?.get(a)
  if(leg){
   c.setTransform(base)
@@ -7059,7 +7219,19 @@ function choose(keep=false){if(!keep||!selected())sel=layers().find(l=>l.id==='h
 function sourceForCast(){$('source').value='Matching';$('cat').value='All parts';$('search').value=''}
 $('cast').onchange=e=>{rememberPart();sourceForCast();restorePart(e.target.value);refresh()}
 function nameFor(s){let n=prompt('Character name',s)?.trim();if(!n||n===S.name)return;if(n in S.cast){msg('Choose another name');return}return n}
-for(let id of ['clone','newChar','rename'])$(id).onclick=()=>{let name=nameFor(id==='newChar'?'New character':S.name+(id==='clone'?' copy':''));if(name)edit(()=>{S.cast[name]=id==='newChar'?{front:[]}:copy(character());if(id==='rename')delete S.cast[S.name];S.name=name;if(id==='newChar')S.view='front';choose()})}
+for(let id of ['clone','newChar','rename'])$(id).onclick=()=>{
+ const name=nameFor(id==='newChar'?'New character':S.name+(id==='clone'?' copy':''))
+ if(name)edit(()=>{
+  S.cast[name]=id==='newChar'?{front:[]}:copy(character())
+  if(id==='rename'){
+   for(const [kid,part] of Object.entries(S.kids09||{}))if(part===S.name)S.kids09[kid]=name
+   delete S.cast[S.name]
+  }
+  S.name=name
+  if(id==='newChar')S.view='front'
+  choose()
+ })
+}
 function angle(v){$('angleTitle').textContent='Create an angle';opts($('dest'),dirs.filter(d=>d!==S.view));if(v)$('dest').value=v;$('angles').showModal()}
 function mirror(ls){for(let a of ls){a.x=480-a.x;a.flip=!a.flip;a.r=-a.r;a.px=1-a.px}}
 $('copyView').onclick=()=>angle();$('mirror').onclick=()=>edit(()=>mirror(layers()))
@@ -7352,6 +7524,9 @@ function filterGear(on){
 $('gearLayers').onclick=()=>filterGear(true)
 $('allLayers').onclick=()=>filterGear(false)
 function refresh(){stop();syncPoseMenus();syncTrace()
+ const towing=layers().some(l=>l.towHand)
+ $('mini').style.top=towing?'10px':''
+ $('mini').style.bottom=towing?'auto':'' 
  if((creatorMotionSource(layers())||templates[designKey()]&&!['Alien · Ink','Mountain · Ink','Ghost · Ink'].includes(S.name)||action()==='Run')&&!$('fps').dataset.manual)$('fps').value='24 fps'
  if(!selected()){sel=layers().find(l=>l.id==='head')?.id||layers().at(-1)?.id||'';adding=!sel}
  updateOverrideControls()
@@ -7454,7 +7629,7 @@ for(const [act,patch] of Object.entries(a.poses||{})){
 }}
 if(!validRig(ls))throw Error()}}
 if(one){splitSavedEyes({cast,custom});splitStockHeads({cast,custom,masters:S.masters});splitBirdLenses({cast,custom,masters:S.masters});splitHeadDetails({cast,custom,masters:S.masters});for(const ls of Object.values(data.views))separateView(ls,{custom,masters:S.masters});let name=data.name;if(name in S.cast)name=nameFor(name+' import');if(!name)return;edit(()=>{S.cast[name]=data.views;Object.assign(S.custom,custom);S.name=name;S.view=data.view;choose()})}
-else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked,castFitVersion:data.castFitVersion};upgradeParts(S);separateAccessories(S);cache.clear();restorePart(S.name)})}
+else if(confirm('Restore this project and replace the open workspace?')){const masters=await restoreMasters(data.masters);edit(()=>{S={cast,masters,name:data.name,view:data.view,custom,kids09:data.kids09,kids09Version:data.kids09Version,mouseNoseVersion:data.mouseNoseVersion,editing:data.editing,lastPose:data.lastPose,localRigVersion:data.localRigVersion,alienStandChecked:data.alienStandChecked,castFitVersion:data.castFitVersion};upgradeParts(S);separateAccessories(S);installNeighborhoodKids(S,window.neighborhoodKids);cache.clear();restorePart(S.name)})}
 }catch{msg('Open a valid Parts Studio character or project JSON.')}}
 for(let id of ['png','sheet'])$(id).onclick=async()=>{if(id==='sheet')selectMotion();let time=t;try{await Promise.all(standImages(layers(),S.view).flatMap(l=>[readyImage(image(l.k)),...(($('motion').value==='Talk'||$('expression').value==='Talk')&&asset(l.k).talk?[readyImage(image(l.k,true))]:[])]))}catch{return msg('An image is missing. Check the layers.')}
 let n=id==='png'?1:12,c=document.createElement('canvas'),cell=document.createElement('canvas');cell.width=cell.height=480;c.width=480*n;c.height=480
@@ -7466,6 +7641,7 @@ function init(){
  const kept=refreshLocalCast(S)
  fitCastPass(S)
  separateAccessories(S)
+ installNeighborhoodKids(S,window.neighborhoodKids)
  if(kept?.length)msg('Older rigs saved in Characters → Custom as “Previous rig”.')
  restorePart(S.name)
  let name=location.hash.slice(1)

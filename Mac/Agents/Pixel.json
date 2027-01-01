@@ -1,24 +1,23 @@
 {
-  "build": "2.18.919",
-  "date": "2027-01-01T11:43:13-05:00",
-  "finding": "On phone and tablet layouts, Debug changed Run speed immediately without affecting walking or stamina. The lightning and Jump cutouts stayed aligned and five skateboard swipes passed. After looking, walking leveled the camera twice as quickly. At 568 px, every Debug tab measured at least 44 px wide.",
-  "next": "Check thumb reach, pointer capture and safe-area spacing on physical devices. Compare 150% and 180% Run on a level block, then mount the board and swipe up-left from Jump. The smallest Debug panel scrolls for the status message.",
+  "build": "2.18.946",
+  "date": "2027-01-01T15:47:54-05:00",
+  "finding": "946 · Found objects in Watch & Pocket opens the game viewer in isolated WebKit. The full grey cover and Inspect sketchbook fit after the clipping fix. Loupe confirmed tap and walk pickup, seven pages, Pocket reopen, two reloads, and one lemonade at 209.",
+  "next": "Check swipes, safe areas and first image decode on a phone. Walk from the Playground to 209 without transferring between test locations. Keep the owner clue inside the cover.",
   "read": {
-    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
-    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
-    "FEEDBACK_LOG.md": "e4b84459e482045d0e9e1ccf93cbc2891cb37e218bc240e404b8f0bd8b8f8068",
-    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
-    "Laces/SKATEBOARD.md": "541102c70a00ad2e752ea98c0f695085d48af4f0966a033aa5b235fcceeb220a",
-    "UX_STANDARDS.md": "61f9ed938973ca6102f6cd348310e998448eba7240d3effaa2f51d1212f2ec5c"
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
+    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
+    "FEEDBACK_LOG.md": "fb703e3c30fb11f19a5d6d06532d7663560347159d85ce5c3fa154037379a882",
+    "UX_STANDARDS.md": "8119ae3a9cd98b4d005de031743c030cce7bc893af00241bb1eefb856aee638a",
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224"
   },
   "watch": {
     "Laces/Mac/navigation.js": "04b1926125cedf90bf21d0b1a2a4b41cd2abf723fd1bb3110efab37d58116944",
-    "Laces/Mac/editor.js": "f19136a7b5d1705b143307c19f5a99be37117d899d4b51e160a6d08055029498",
-    "Laces/Mac/design.js": "e406ec9ee5577a6b3e062f501d7b56fa78240ae9af5bcf81e1738adbf15145b9",
-    "Laces/Mac/design-editor.js": "aa7ab586ff069655caac0095aa3788b13d71d9c28e6bfdba1177963cf497e0ac",
-    "Laces/Mac/joystick.js": "6c9bb2bcaf33e561299d77a0f52d1dbba1f00c2b1e09b32a9edd327f16a93f3a",
-    "Laces/Mac/agents.js": "266758dc7adbbc3946464a58512d16137e9642f14ca9fd9795e65bfd4138151c",
+    "Laces/Mac/editor.js": "5b3cf4cb2b69aa2b0f2dec96d05e6bfae1f140bb6c349531c6577ab6b9a9dc0a",
+    "Laces/Mac/design.js": "8670c1cb3a71d64301a0c2bc755e8ffa2d617206d491380defae0cf9b2724f63",
+    "Laces/Mac/design-editor.js": "d8c1819cbfb3f1539bdca260b9d3c2ff3af5937f159fc8b064565527006c452e",
+    "Laces/Mac/joystick.js": "428dd049e1199478252f352652ec39fb995cbec8a123e72c6940540f1b546a18",
+    "Laces/Mac/agents.js": "86e873fa1ecbf46e6775418660cb673ff320b64516bdf3148f730a7336317ae6",
     "Laces/Mac/agents.css": "d57da8e56641738a11acfb8891a8dc36f855f83152a6323ffde0e40aa9e283f2"
   }
 }

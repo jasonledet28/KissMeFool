@@ -1,0 +1,23 @@
+{
+  "build": "2.18.945",
+  "date": "2027-01-01T15:43:01-05:00",
+  "finding": "Gum-Stomp.mp4 shows the shoes landing, pink fragments and a 1/15 to 2/15 counter, then a half-speed replay. Both the source and packaged game now use 10. The 90-second Laces-Reel.mp4 ends with a private demo invitation. Keep both as pitch references.",
+  "next": "Recapture the first stomp on device from the current opening. Keep the jump, burst and 1/10 credit in one real-time shot. Watch muted at phone size, then check the impact sound. Current hardware playback remains untested.",
+  "read": {
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
+    "FEEDBACK_LOG.md": "fb703e3c30fb11f19a5d6d06532d7663560347159d85ce5c3fa154037379a882",
+    "GAMEPLAY_STANDARDS.md": "a5972fbdcacca493326c6baedc8c087c72c657ef6d93826422a85a088e6c61b1",
+    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224",
+    "Laces/docs/VIDEO_DIRECTOR.md": "52396062f62a8b863536caaceba83200aa4fe282a56070cbf910d533256f9903",
+    "Laces/docs/Investor-Reel.md": "f9a81522e7cbe3f25690ca948aa36690c159e680c6d78a9bd737ca134e47112d",
+    "Laces/docs/Investor-Script.md": "19be8f140063c48615700821c8574a27cab041010225eee51c46b78c2ee7c1e2"
+  },
+  "watch": {
+    "Laces/iOS/Menu.html": "812f67b7ed9546e05950301557575fbea1b2d81ac06153d35122786b2f5ba2eb",
+    "Laces/Mac/knock-intro.js": "17d091e46d359a34b1311b0ae3e3de11b32654e56ed59cbbd4a1caf734a0c133",
+    "Laces/Mac/runtime.js": "0d4b08dd64fc99002f5d6cc047825e2722c231ab6455df881a3c58dd3200863b",
+    "Laces/Mac/game-sound.js": "db13d3cbc4e1e94cb9a7bfb21c5304e10e05a0d96dc5d0597a7831c629c1567d"
+  }
+}

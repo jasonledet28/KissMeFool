@@ -1,18 +1,17 @@
 {
-  "build": "2.18.925",
-  "date": "2027-01-01T12:08:32-05:00",
-  "finding": "F1357 & F1368 · Verified temporary shoe prints in packaged 2.18.925 with saved game data and staged walks. Graffiti Kid and Star Head finish the last swing after stopping. Water fades in 2.1 s and mud in 3.6 s. The jump left no airborne marks. The usual camera shows the latest one or two steps.",
-  "next": "Footprints.html has the movie and play camera stills. Check imported shoes, Reader outfits and mission handoffs on longer routes. Borrowing and donor guards have isolated tests only.",
+  "build": "2.18.948",
+  "date": "2027-01-01T15:59:38-05:00",
+  "finding": "Lottie 01. All seven actions matched the saved rig’s framing in eight views. Flip checked 324 moving exposures. Loupe rechecked both three-quarter lenses after the far ear line was fixed. Studio showed the paired study, both grids and Walk stepping with copied data.",
+  "next": "Review the alternating winks, short run and high striped socks in Lottie 01. In exact profile a reflection crosses the edge of her eye. Keep scene placement and device checks for after art approval.",
   "read": {
-    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
-    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "83ad80bc90d290983481c8bccbc97865ac9dddc44b664112860659f272d7ed02",
-    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
-    "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
-    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
-    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
-    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a"
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
+    "CHARACTER_STANDARDS.md": "0590dd9cd80a2d32e9277b71c3403722eaf37b8b12883b230975ff5b35abacb7",
+    "FEEDBACK_LOG.md": "0c530aa6d0732fdb2244c20d4389f21f3ad15428a72115990fd4e7a73d8c0a52",
+    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
+    "Laces/docs/CHARACTER_PARTS.md": "b617004d78868cd55e59fd01e27ccba4954ec3cb13ea73f8665079f9706a0229",
+    "Laces/docs/ANIMATION_REVIEW.md": "61830d702eda12b039d9bee6341e322106dc102bb25986ea070ee4b26786c892",
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224"
   },
   "watch": {
     "Laces/Mac/character-creator.js": "50d1b048fe3efe5a08b6b0fbdeef6397a79a8210291d86eadb5e50fad7d7b4f5",

@@ -158,8 +158,57 @@ function residentBusiness(id,root,body,head){
 
 // Build once from the saved Stand. The drawing remains in the original
 // rig, and each fitted component keeps a joint in three dimensions.
-function makeTown3(key,bundle,images,solver=liveActor){
+// The lemonade stand borrows r15's performance, with the look of the
+// original sodaKid portrait. Keep both the model and its pool slot local.
+function catieUniform(torso){
+ const {ring,dye}=townFabric,thread=0x2b231c,mint=0x78c7bf
+ const tee=group(torso.mesh=new T.Group(),torso.origin.x,torso.origin.y,0)
+ torso.radius=28;torso.tag=209
+ torso.zAt=x=>28*Math.sqrt(max(0,1-((x-torso.origin.x)/37)**2))
+ const section=([y,r,z],a)=>V(r*sin(a),y,z*cos(a))
+ const rows=[[4,0,0],[4,35,26],[14,37,28],[17,37,28],[33,37,28],[36,37,28],[52,35,26],[55,35,26],[65,31,22],[69,22,16],[70,0,0]]
+ for(let i=1;i<rows.length;i++){
+  const stripe=i===3||i===5||i===7
+  ring(tee,209,stripe?thread:mint,[rows[i-1],rows[i]],section,32).name='Catie tee'
+ }
+ ring(tee,210,paper,[[9,0,0],[9,36,27],[0,36,27],[-14,37,27],[-15,0,0]],section,32)
+ for(const s of [-1,1]){
+  const cuff=group(tee,s*20,0,0)
+  ring(cuff,210,paper,[[-31,0,0],[-31,18,23],[-11,20,26],[2,18,24],[2,0,0]],section,24)
+  ring(cuff,210,thread,[[-26,18.9,24],[-24,19.1,24.4]],section,24)
+  const strap=group(tee,s*17,0,0)
+  strap.name='Catie suspender'
+  dye(path(strap,paper,4,[V(0,9,26),V(0,38,26),V(0,58,23),V(0,66,17),V(0,67,-16),V(0,55,-22),V(0,32,-26),V(0,9,-26)],24),211)
+  dye(egg(strap,paper,0,9,27,5,5,3,16),212)
+ }
+}
+function catiePigtails(skull,head,lead){
+ const {l}=skull,w=l.w*l.scale*.5,h=l.h*l.scale*.5
+ const g=group(head,w*(1-2*l.px),h*(2*l.py-1),lead)
+ const {ring,dye}=townFabric,honey=0xdda661
+ // The fringe sits above the eyes. The two little notches rise with the bangs.
+ const notch=(x,k)=>max(0,1-abs(x-k)/.11)
+ ring(g,226,honey,[0,.025,.15,.32,.5,.67,.81,.94,1],(t,a)=>{
+  const x=sin(a),z=cos(a)
+  const hem=z<0?z*.75:.21-.30*abs(x)**5+.22*notch(x,.06)+.26*notch(x,.54)
+  const b=Math.asin(hem)*(1-t)+t*PI*.5,r=cos(b)
+  return V(w*1.05*r*x,h*1.055*sin(b),w*r*z*(z>0?.98+.12*Math.exp(-25*x*x):.98))
+ },64).name='Catie bangs'
+ for(const s of [-1,1]){
+  const tail=group(g,s*w*.91,h*.47,-w*.16)
+  tail.name=s<0?'Left pigtail':'Right pigtail'
+  ring(tail,226,honey,[[-.99,.33,0],[-.86,.33,.12],[-.59,.33,.20],[-.24,.27,.22],[-.05,.17,.21],[.06,.08,.14],[.09,0,0]],
+    ([y,x,r],a)=>V(w*(s*x+r*sin(a)),h*y,w*r*cos(a)),24)
+  dye(egg(tail,0x6dbdb3,s*3,0,13,10,11,15,20),227)
+ }
+ return new Set(['hair_front','hair_back','flower_clip','freckles_left','freckles_right'])
+}
+function makeTown3(key,bundle,images,solver=liveActor,catie=false){
  const rig=solver(key,bundle),frame=rig.sample(0,'Rest',0)
+ // The phone and tablet fit the same saved drawings on a lighter 3D mesh.
+ // Keep the rig coordinates and original front texture at full precision.
+ const mobile=!!globalThis.lacesDeviceFamily
+ const samples=n=>mobile?max(9,Math.ceil(n*.64)):n
  const parts=new Map(),root=new T.Group(),name=key.split(' ·')[0]
  for(const l of frame.ls){
   if(l.hide||!frame.mats.has(l))continue
@@ -261,8 +310,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
     const {m,f,surface}=rig.volume(rear,l,bundle.custom[l.k]||bundle.stock[l.k])
     const img=surface(images)
     if(!img)continue
-    if(c.width===1)c.width=c.height=768
-    ctx.setTransform(new DOMMatrix().scale(1.6).multiply(m))
+    if(c.width===1)c.width=c.height=mobile?288:768
+    ctx.setTransform(new DOMMatrix().scale(c.width/480).multiply(m))
     ctx.drawImage(img,f.x,f.y,f.w,f.h)
    }
    back[type]=new T.Texture(c);back[type].needsUpdate=true
@@ -272,7 +321,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
  const head=group(body,neck.x,neck.y,0)
  // An altered garment keeps its drawing and its own pivot.
  const savedShorts=(kit||role==='dance'||spritz)&&parts.has('shorts')&&!unchanged('shorts')
- const legs=makeTownLegs(root,body,parts,key,bundle,fit,savedShorts)
+ const legs=makeTownLegs(root,body,parts,catie?'catie':key,bundle,fit,savedShorts)
  // Round each silhouette from an interior distance field. A narrow lobe
  // (a tuft or the tip of a finger) has a smaller radius than its base.
  function fit(p,depth,anchor,offset=0){
@@ -281,8 +330,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const detail=/^(pony|hair_front|shoulder_left|shoulder_right)$/.test(id)
   const lobes=id==='head'&&['r31','r14','r20','r25','r3','r26','r28','r32'].includes(role)
   const stamp=anchor&&depth<=.11
-  const w=clamp(Math.ceil(f.w*(lobes?1.45:detail?1.22:stamp?.5:.91)),9,lobes?178:detail?158:108)
-  const h=clamp(Math.ceil(f.h*(lobes?1.45:detail?1.22:stamp?.5:.91)),9,lobes?192:detail?158:118)
+  const w=samples(clamp(Math.ceil(f.w*(lobes?1.45:detail?1.22:stamp?.5:.91)),9,lobes?178:detail?158:108))
+  const h=samples(clamp(Math.ceil(f.h*(lobes?1.45:detail?1.22:stamp?.5:.91)),9,lobes?192:detail?158:118))
   const tile=document.createElement('canvas'),n=w+2
   tile.width=n;tile.height=h+2
   const c=tile.getContext('2d');c.drawImage(image,1,1,w,h)
@@ -378,7 +427,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   if(loft){
    // Follow the horizontal sections of the original silhouette. Front
    // pigments span a half-turn only. The rear keeps the costume color.
-   const rows=[],slices=64
+   const rows=[],slices=mobile?32:64
    const boxy=/TV|Spritz|House Head|Robot/.test(name)&&id!=='body'||name==='TV'
    const depthRatio=(id==='body'?.68:id==='head'?.82:.8)
    const maxDepth=(id==='hat'?min(f.w*.49,f.h*.93):id==='body'?min(f.w*.35,f.h*.48):min(f.w*.455,f.h*.56))
@@ -485,7 +534,10 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const l=parts.get(k)?.l
   return l&&!bundle.custom[l.k]&&source.get(k)===l.k
  })
- if(dee){
+ if(catie){
+  catieUniform(torso)
+  skip.add('shirt_print')
+ }else if(dee){
   makeDeeShirt(torso,parts.get('shirt_print'))
   skip.add('shirt_print')
  }else if(kitShirt||apron){
@@ -663,7 +715,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
  }
  const arms=[],eyes=[]
- const sculpt=fittedHair?townHeadAccents(role,parts,skull,head,lead,eyes,bundle.original?.front):new Set()
+ const sculpt=catie?catiePigtails(skull,head,lead):fittedHair?townHeadAccents(role,parts,skull,head,lead,eyes,bundle.original?.front):new Set()
  if(role==='spritz'&&stockHead&&complete(['eye_left','eye_right']))skull.solidEyes=true
  if(skull.solidEyes)for(const id of ['eye_left','eye_right']){
   const p=parts.get(id)
@@ -1293,6 +1345,64 @@ function fitBorrower3(h,u){
  }
 }
 
+// The mission owns the ball trajectory. Fit the same linked arm used at
+// handlebars to the release point, retaining the player's own palm.
+function performanceProps3(h,u,t){
+ const wear=u.wear3,rig=h.performance
+ if(!rig?.arms)return
+ const target=h.handTarget??=V()
+ let arm
+ if(wear?.wrist){
+  h.root.updateWorldMatrix(true,false)
+  h.root.worldToLocal(target.copy(wear.wrist))
+  arm=rig.arms.find(a=>a.side===(target.x<0?-1:1))
+ }else if(wear?.mic){
+  arm=rig.arms.find(a=>a.side===-1)
+  target.set(-87,205+4*(wear.downbeat||sin(t*6)),72)
+ }else if(wear?.pizzas){
+  arm=rig.arms.find(a=>a.side===1)
+  target.set(69,125,68)
+ }
+ if(arm?.wrist&&arm.elbow&&arm.shoulder){
+  poseRide3.reach(arm,rig.body,target.x,target.y,target.z,true)
+  h.heldArm=arm
+  if(wear.mic&&!h.mic){
+   const mic=h.mic=group(h.root,0,0,0)
+   mic.name='Royal microphone'
+   const hand=group(mic,0,-2,-3)
+   hand.scale.set(1.12,1.15,.95)
+   syncPeople3.gripHand(hand,222)
+   hand.traverse(m=>{
+    if(!m.isMesh)return
+    const colors=m.geometry.attributes.pigment?.array
+    if(colors)for(let i=0;i<colors.length;i+=4)colors.set(pigment(0x9b644a,222),i)
+   })
+   paintMesh(rod(mic,0x63565a,4,V(0,-26,0),V(0,17,0),6),210)
+   paintMesh(egg(mic,0xb5aba3,0,22,0,12,13,12),211)
+   paintMesh(rod(mic,ink,12,V(0,20,0),V(0,23,0)),212)
+  }
+  if(wear.pizzas&&!h.trays){
+   h.trays=group(h.root,0,0,0)
+   for(let i=0;i<2;i++){
+    const tray=group(h.trays,0,19*i,0)
+    paintMesh(box(tray,0xfff3d6,0,0,0,105,16,78),212)
+    paintMesh(box(tray,0xc95539,0,6,0,108,4,80),213)
+   }
+  }
+ }
+ if(h.mic){
+  h.mic.visible=!!wear?.mic
+  if(arm&&h.mic.visible){arm.wrist.visible=false;h.hiddenHand=arm.wrist}
+  h.mic.position.copy(target)
+  h.mic.rotation.z=u.act==='Talk'?-.48:-.72
+ }
+ if(h.trays){
+  h.trays.visible=!!wear?.pizzas
+  h.trays.position.copy(target);h.trays.position.y+=12
+  h.trays.children.forEach((tray,i)=>tray.visible=i<wear?.pizzas)
+ }
+}
+
 // Resolve named models by identity. Reordering the Studio list must never
 // change which renderer a character uses. Discard fits on a new Playtest.
 const syncTown3=(()=>{
@@ -1314,22 +1424,27 @@ const syncTown3=(()=>{
    const at=src.getWorldPosition(V())
    const u=src.userData,donor=u.reader&&keys.get(readerBody3(u.reader))
    if(donor&&(images.modelReady||images.ready)?.(donor)===false)return
-   const slot=u.reader?key+'#reader'+u.readerId:key
+   const catie=u.sodaKid===1&&key===keys.get('r15')
+   const slot=catie?key+'#catie':u.reader?key+'#reader'+u.readerId:key
    if(failed.has(slot))return
    if(!pool.has(slot))pool.set(slot,Object.assign([],{used:0}))
    const slots=pool.get(slot)
    try{
-    const h=slots[slots.used]??=makeTown3(key,rigs[key],images,solver)
+    const h=slots[slots.used]??=makeTown3(key,rigs[key],images,solver,catie)
     h.root.visible=false
     h.root.position.copy(at)
-    if(u.wear3?.feet)h.root.position.set(P.x,P.y+.105,P.z)
+    if(u.wear3?.anchor)h.root.position.copy(u.wear3.anchor)
+    else if(u.wear3?.feet)h.root.position.set(P.x,P.y+.105,P.z)
     h.root.scale.setScalar(size)
     h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
     if(u.wear3||h.wearing||isRide3(u.act)||!holdCastPose(h.root,src,t)){
      if(u.wear3||h.wearing)fitBorrower3(h,u)
      h.wearing=!!u.wear3
      h.releaseRide?.()
+     if(h.hiddenHand){h.hiddenHand.visible=true;h.hiddenHand=null}
+     if(h.heldArm){h.heldArm.shoulder.scale.setScalar(1);h.heldArm=null}
      h.pose(u,t,!!u.actorHeight)
+     if(u.wear3||h.mic||h.trays)performanceProps3(h,u,t)
      if(isRide3(u.act))poseRide3(h,src,u,t,size)
      if(u.reader)poseReader3(h,src,u,t,size,role=>makeTown3(keys.get(role),rigs[keys.get(role)],images,solver))
     }

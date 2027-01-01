@@ -31,7 +31,7 @@ const labDesign=(()=>{
  for(const [id,name,key] of [['homeBtn','Home',''],['walkKey','Walk','F'],['jumpKey','Jump','J'],['leftKey','Turn left','L'],['rightKey','Turn right','R']]){
   ui(id,name,controls,key?'Touch control along the lower edge of the game.':'Returns to the treehouse once it is unlocked.','',{base:['Button color',black],alpha:['Button opacity',58,10,100,1,'%']},{icon:true,selector:key?'#ui button[data-k="'+key+'"]':'#homeBtn'})
  }
- ui('runKey','Run',controls,'Hold while walking to run until the green arc empties.','',{base:['Button color',black],alpha:['Button opacity',50,10,100,1,'%'],gauge:['Stamina','#7bef76']},{icon:true,selector:'#shoeRun'})
+ ui('runKey','Run',controls,'Hold while moving forward to run, kick faster or pedal faster.','',{base:['Button color',black],alpha:['Button opacity',50,10,100,1,'%'],gauge:['Stamina','#7bef76']},{icon:true,selector:'#shoeRun'})
  ui('tasksBtn','Tasks button',controls,'Opens the mission list.','TASKS',{...text(11,paper),base:base('#4a4440')})
  ui('mapBox','Mini map',hud,'The small map in the upper right. The expanded map has its own layout.','',{opacity:['Opacity',100,25,100,1,'%']},{selector:'#mapBox:not(.big)'})
  ui('where','Street name',hud,'Location label under the mini map.','Montgomery Pl',{...text(13),opacity:['Opacity',70,20,100,1,'%']})

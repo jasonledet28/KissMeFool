@@ -48,8 +48,8 @@ function build(blend){
  // Design coordinates follow the idle ink at one unit per pixel, Y from ground.
  // Keep the original heel / toe pivots for the articulated step.
  const origin=112
- function sole(a){
-  const x=109*signed(cos(a),.73),z=(blend?48:54)*signed(sin(a),.81)*(1-.115*Math.exp(-((x+14)**2)/1480)+.042*x/109)
+ function sole(a,long=blend){
+  const x=109*signed(cos(a),.73),z=(long?48:54)*signed(sin(a),.81)*(1-.115*Math.exp(-((x+14)**2)/1480)+.042*x/109)
   return [x,z]
  }
  const bell=(x,c,r)=>Math.exp(-(((x-c)/r)**2))
@@ -59,17 +59,28 @@ function build(blend){
  const rise=blend?x=>3+6.1*bell(x,-65,76)+10*smooth((x-64)/45)+4*smooth((-x-100)/9):x=>4+13.3*bell(x,-71,67)+5*smooth((x-73)/37)+3*smooth((-x-100)/9)
  // Add forefoot length before drawing seams, vents and eyelets. That
  // way the small details keep their diameter and the toe still rounds off.
- const extend=x=>blend?39*smooth((x-53)/48):0
+ const extend=(x,long=blend)=>long?39*smooth((x-53)/48):0
  function band(a,v,d=1){
   const [x,z]=sole(a)
   return [x*d+extend(x)+smooth((x-28)/81)*(-1.7+(blend?8.7:10.78)*sin(v*PI)**.65-2.9*v*v),rise(x)+v*(edge(x)-rise(x)),z*d]
  }
  const rows=[[0,.944],[.042,.976],[.14,.996],[.3,1],[.6,1],[.92,.994],[1,.973]]
  mesh('Rubber midsole',rubber,rows.length-1,80,(u,v)=>band(TAU*v,...rows[round(u*(rows.length-1))]))
- mesh('Gum sole',tan,18,80,(u,v)=>{
-  const [x,z]=sole(v*TAU)
-  return [x*.944*u+extend(x)*u-1.7*smooth((x*u-28)/81),lerp(1.5*smooth((x*u-44)/65),rise(x),u**5),z*.944*u]
- },1)
+ function gumPoint(u,v,long=blend){
+  const [x,z]=sole(v*TAU,long)
+  return [x*.944*u+extend(x,long)*u-1.7*smooth((x*u-28)/81),lerp(1.5*smooth((x*u-44)/65),rise(x),u**5),z*.944*u]
+ }
+ mesh('Gum sole',tan,18,80,gumPoint,1)
+ // Outsole edges in (across, forward) order for the original drawing
+ // and the long-toe model. Share the actual gum geometry with gameplay.
+ const soleRims=[false,true].map(long=>{
+  const edges=[]
+  for(let i=0;i<80;i++){
+   const [x,,z]=gumPoint(1,i/80,long),[x1,,z1]=gumPoint(1,(i+1)/80,long)
+   edges.push(z,x,z1,x1)
+  }
+  return edges
+ })
  pipe('Sole edge',ink,blend?1.86:2.6,t=>band(t*TAU,0,.944),88)
  pipe('Sole piping',ink,blend?2.45:3.1,u=>band(u*TAU,.992,.983),88)
  const cap=blend?1.006:1.07
@@ -196,7 +207,7 @@ function build(blend){
  pipe('Grin',ink,2.32,grin,22)
  for(const i of [0,1])ball('Grin tip',ink,grin(i),2.32,2.32,2.32)
  }
- return {tie,p:new Float32Array(points),tri:new Int32Array(facets),pieces}
+ return {tie,soleRims,p:new Float32Array(points),tri:new Int32Array(facets),pieces}
 }
 const modes=['Idle','Walk','Run','Jump']
 const periods=[2.4,1,.68,1.6], travel=[0,782,1100,0]

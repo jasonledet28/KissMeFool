@@ -1,6 +1,8 @@
 # Character Parts — preparing and rebuilding Laces rigs
 
-**The standalone Scribble Animator app owns the working rigs.** Use Characters → Character Parts to edit a character. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
+**New characters go directly from approved sketches to 3D modeling and animation.** Convert existing 2D characters to 3D and retain their original artwork. This guide covers the existing 2D library.
+
+**The standalone Scribble Animator app owns the saved 2D rigs.** Use Characters → Character Parts for legacy artwork. Save a project backup before replacing artwork or testing a migration. A browser preview has its own storage. Never use a preview to overwrite a working save.
 
 ## Accessories
 

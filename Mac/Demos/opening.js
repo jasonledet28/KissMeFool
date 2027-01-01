@@ -112,5 +112,5 @@ function ropeGrip3(h,phase){
  return [m.position.x+s*h.side*(44+4*beat),
          m.position.y+s*(78-12*cos(angle)),m.position.z+s*(34+12*beat)]
 }
-const rendererPass={setTown,follow,modelParts:syncTown3.parts,roles:castRoles,placed3,sync,draw,wireCotton,ordinaryPair,streetStride,inGame,ropeGrip3,includeCast:false}
+const rendererPass={setTown,follow,modelParts:syncTown3.parts,roles:castRoles,placed3,sync,draw,wireCotton,ordinaryPair,soleRims:HighTops.model.soleRims,streetStride,inGame,ropeGrip3,includeCast:false}
 return rendererPass

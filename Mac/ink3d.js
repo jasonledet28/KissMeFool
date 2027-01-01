@@ -979,20 +979,42 @@ function streetModel3(T,id,opt={}){
   const trim='#e6d9be',cut='#736e60',slate='#606e68'
   // Relief is confined to the face looking toward a walk. The back is plain stone.
   function emblem(y,z,r){
-   if(k%3===0){
-    board(0,y,z,3,2*r,1.5,cut,0,0)
-    board(0,y+r*.3,z,1.45*r,3,1.5,cut,0,0)
-   }else if(k%3===1){
-    for(let j=0;j<5;j++){
-     const a=j*Math.PI*.4
-     oval(Math.sin(a)*r*.65,y+Math.cos(a)*r*.65,z,r*.4,r*.4,1,cut,0)
+   // Low relief in the same stone batches. Round petals keep the daisy
+   // distinct from a pointed star when the face is only a few pixels tall.
+   const mark=k%4
+   if(mark===0){
+    const heart=new T.Shape()
+    heart.moveTo(0,-r)
+    heart.bezierCurveTo(-.3*r,-.68*r,-r,-.24*r,-r,.38*r)
+    heart.bezierCurveTo(-r,r,-.34*r,1.13*r,0,.53*r)
+    heart.bezierCurveTo(.4*r,1.18*r,r,.94*r,r,.36*r)
+    heart.bezierCurveTo(r,-.2*r,.38*r,-.62*r,0,-r)
+    outline(heart,0,y,z,1.5,cut,0)
+   }else if(mark===1){
+    const disk=(x,h,size,depth,color)=>add(new T.CylinderGeometry(size,size,1.5,12)
+     .rotateX(Math.PI/2).translate(x,y+h,z+depth),color)
+    for(let j=0;j<6;j++){
+     const a=j*Math.PI/3
+     disk(Math.sin(a)*r*.62,Math.cos(a)*r*.62,r*.43,0,cut)
     }
-    oval(0,y,z+1,r*.37,r*.37,1,trim,0)
-   }else{
-    const moon=new T.Shape()
-    moon.moveTo(0,r);moon.bezierCurveTo(-1.5*r,r,-1.2*r,-1.5*r,r,-r*.53)
-    moon.bezierCurveTo(0,-r*.6,-r*.35,r*.2,0,r)
-    outline(moon,0,y,z,1.4,cut,0)
+    disk(0,0,r*.32,.6,trim)
+   }else for(const side of [-1,1]){
+    const face=new T.Shape(),w=r*side
+    if(mark===2){
+     // Two leaves, one just beginning to unfurl.
+     const h=side>0?r:.52*r
+     face.moveTo(.06*w,-.76*r)
+     face.quadraticCurveTo(-.08*w,h,.99*w,h)
+     face.quadraticCurveTo(w,-.64*r,.06*w,-.76*r)
+    }else{
+     // Leave a strip of stone between the pages of the reader's book.
+     face.moveTo(.08*w,-.73*r)
+     face.quadraticCurveTo(.49*w,-.42*r,1.15*w,-.52*r)
+     face.lineTo(1.15*w,.69*r)
+     face.quadraticCurveTo(.51*w,.82*r,.08*w,.49*r)
+     face.closePath()
+    }
+    outline(face,0,y,z,1.5,cut,0)
    }
   }
   if(id==='headstone'){

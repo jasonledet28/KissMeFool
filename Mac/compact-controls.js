@@ -24,7 +24,7 @@ function compactControls(api){
     :is(#compactView,#rideExit[data-compact]) svg>circle{fill:#231f1b;fill-opacity:1}
     :is(#compactView,#rideExit[data-compact]):active svg>circle{fill:#483b32}
     #compactView[hidden],#mapBox:is(.big,.incoming) #compactView,body:has(#invBig[open]) #compactView,
-    body.compactDriving #ui [data-k=J]{display:none!important}
+    body.compactDriving #ui [data-k=J],body.compactDriving #ui #shoeRun{display:none!important}
     @media(max-width:490px){
       #compactView{left:50%;top:calc(100% + clamp(7px,1.4vh,14px) + var(--size) + 10px)}
       body.compactDriving #watchTask{max-width:calc(100% - 2 * (var(--ui-side) + var(--watch-width)))}

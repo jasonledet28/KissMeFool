@@ -6,7 +6,7 @@ const start=editor.indexOf('const teamPanel=(()=>{'),end=editor.indexOf('\n})()'
 assert(start>=0&&end>start)
 assert(editor.includes("if(page==='Agents')"))
 assert(editor.includes('href="agents.css"')&&file('agents.css').includes('.agent-layout'))
-const people=['Lace','Pace','Lady','Scout','Swatch','Nib','Poppy','Riggs','Flip','Thread','Brick','Quill','Joy','Pixel','Echo','Patch','Loupe','Folio']
+const people=['Lace','Pace','Lady','Scout','Swatch','Nib','Poppy','Riggs','Flip','Thread','Brick','Quill','Joy','Pixel','Echo','Patch','Loupe','Reel','Folio']
 const manifest=JSON.parse(file('team.json'))
 assert.deepEqual(Object.keys(manifest),people)
 const elements={},get=id=>elements[id]??={dataset:{},setAttribute(){},querySelector(){},querySelectorAll(){return []},getBoundingClientRect(){return {top:100}}}
@@ -37,6 +37,14 @@ for(const name of people){
   assert(copy.includes('Nib as illustrator')&&copy.includes('Preserve approved designs'))
  }
  if(['Swatch','Thread'].includes(name))assert(card.includes('data-partner="Nib"'))
+ if(name==='Reel'){
+  assert(card.includes('Video director')&&card.includes('App Store previews'))
+  assert(copy.includes('Reel as video_director')&&copy.includes('Laces/docs/VIDEO_DIRECTOR.md'))
+  assert(copy.includes('device footage')&&copy.includes('Jason approves publication'))
+  assert(manifest.Reel.read['Laces/docs/VIDEO_DIRECTOR.md'])
+  for(const peer of ['Lace','Flip','Echo','Lady','Folio','Loupe'])assert(card.includes('data-partner="'+peer+'"'))
+ }
+ if(['Lace','Flip','Echo','Lady','Folio','Loupe'].includes(name))assert(card.includes('data-partner="Reel"'))
  if(name==='Folio'){
   assert(card.includes('Web &amp; Portfolio Design')||card.includes('Web & Portfolio Design'))
   assert(card.includes('data-partner="Pixel"')&&copy.includes('PORTFOLIO_WEBSITE.md'))
@@ -48,7 +56,7 @@ for(const name of people){
  }
  if(['Pixel','Quill','Lace'].includes(name))assert(card.includes('data-partner="Pace"'))
 }
-for(const [query,name] of Object.entries({illustrator:'Nib',skateboard:'Nib','grip tape':'Nib',posters:'Nib','deck-prints.js':'Nib',web:'Folio',portfolio:'Folio',website:'Folio',responsive:'Folio','game designer':'Pace','Lead Game Designer':'Pace',mechanics:'Pace','Scribble Studio Lead':'Lace',UI:'Pixel',QA:'Loupe',performance:'Patch',FPS:'Patch',memory:'Patch','polygon budgets':'Patch',iOS:'Patch',iPhone:'Patch',iPad:'Patch',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/design-editor.js':'Pixel',Lace:'Lace'})){
+for(const [query,name] of Object.entries({video:'Reel',trailer:'Reel',promo:'Reel','App Store':'Reel','app store videos':'Reel','promo videos':'Reel','video editor':'Reel','video_director':'Reel',illustrator:'Nib',skateboard:'Nib','grip tape':'Nib',posters:'Nib','deck-prints.js':'Nib',web:'Folio',portfolio:'Folio',website:'Folio',responsive:'Folio','game designer':'Pace','Lead Game Designer':'Pace',mechanics:'Pace','Scribble Studio Lead':'Lace',UI:'Pixel',QA:'Loupe',performance:'Patch',FPS:'Patch',memory:'Patch','polygon budgets':'Patch',iOS:'Patch',iPhone:'Patch',iPad:'Patch',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/design-editor.js':'Pixel',Lace:'Lace'})){
  search(query);assert.equal(count(),1,query);assert.equal(get('agent-person').dataset.name,name)
 }
 search('effects');assert.equal(count(),2)

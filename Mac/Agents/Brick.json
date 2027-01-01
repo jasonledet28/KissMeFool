@@ -1,24 +1,25 @@
 {
-  "build": "2.18.923",
-  "date": "2027-01-01T12:01:31-05:00",
-  "finding": "923 signed, 1515 ZIP files matched. F1366/1369/1370/1372. Isolated WebKit with local scene, leaf gathering and landing, both shore pickups, skipping, shell retention and outline-free puddles passed. Lace handoff covers leaves, cabin, shore, inventory, sound, package, surface and street art tests.",
-  "next": "Check crunch mix and frame pacing on physical devices. New Playtest needed for live verification. Source advanced to 924 after 923 packaged.",
+  "build": "2.18.944",
+  "date": "2027-01-01T15:26:04-05:00",
+  "finding": "F1436. Signed 944 and matching ZIP. Larger rounded cloud lobes, bridge and final dip. 24–28% more visible area on strikes, same five draws. Loupe checked 26 Design and 21 gameplay frames. Flip verified face clearance.",
+  "next": "Physical devices and full tutorial handoff untested. Existing POW briefly overlaps right eye during flight.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
-    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "c438352355c7b8a5832b8ee2752c85728b166388fd76ec14022b4bf1d911cdea",
-    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
+    "FEEDBACK_LOG.md": "d0bc5e2e5d176e739e59b0affffc52946bba19db0a96f679d4b2f434e4479bf2",
+    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
     "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
+    "Laces/docs/CHARACTER_PARTS.md": "b617004d78868cd55e59fd01e27ccba4954ec3cb13ea73f8665079f9706a0229",
+    "Laces/docs/ANIMATION_REVIEW.md": "61830d702eda12b039d9bee6341e322106dc102bb25986ea070ee4b26786c892"
   },
   "watch": {
     "Laces/Mac/world.js": "d33fa72aa27a4c39b01554ead425a1d12630e0c7eac3e3462746d3cb3433bdfa",
     "Laces/Mac/district.js": "e2e795b281ef65feaa04089571d9517e063f50eec48056d6cade7fda96353ba5",
     "Laces/Mac/street-runtime.js": "4117d9bcd8e8d7cf7ad22787a5419a7bfadaff3e846850266e98764bcae8d669",
-    "Laces/Mac/interiors.js": "0d12aed3a4850a542235d2e97a66503ca9065d679577a4aea1b4ff2896fc2618",
+    "Laces/Mac/interiors.js": "150fe53b05010ed539c13ad7313ec91855cce64549f5cd6a034be0e2081d5f90",
     "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d",
-    "Laces/Mac/construction-meshes.js": "55d1d51f03da9e6afb1da418908db68920a4000a83b5b1e6bfb8bac415d8f068",
-    "Laces/Mac/construction-kit.js": "eacaeb56934530c847a6201064faf562c9ffa9e6b5fc2f6215e542b6bc300239",
+    "Laces/Mac/construction-meshes.js": "d699ab1bf7eda0b25bd7b1855d61e7c151b7215e84c7ca450dbf23429c4f1f96",
+    "Laces/Mac/construction-kit.js": "fa68161904736b882afd0a57037145459a1e71540e850613efb3a60771da5c0a",
     "Laces/Mac/effect-list.js": "2070e8025f8008e653f7915b230f3b848c06d2cdb3e52840e0aae5ed62c6ffc8",
     "Laces/Mac/nest-repair.js": "e9eab97e794929212cd787b5f02afa278f3cadc2c2c546137f1e4e7cdddd9151"
   }

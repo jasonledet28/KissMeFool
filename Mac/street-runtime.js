@@ -712,7 +712,8 @@ function sodaStations(texture){
   }
   box(-135,112,10,143,5,22,brown)
   for(let i=0;i<5;i++)cactus(-192+i*30,115,12,i)
-  cactus(-198,55,95,5);cactus(-151,55,92,6)
+  // Keep both children's faces clear. Tuck the toys behind the cups and pitcher.
+  cactus(-87,55,90,5);cactus(-39,55,90,6)
   // A pot of sidewalk flowers beside the apartment entrance.
   rod([186,1,34],[186,28,34],12,sand,1,17)
   rod([186,24,34],[186,29,34],18,sand,.9)

@@ -174,6 +174,7 @@ function startPizzaPigeons(){
 
 window.labRig.readerColors=readerColors
 window.labRig.birdScale=streetKit.propScale.pigeon[0]
+window.labRig.ollieBoard=()=>streetModel3(THREE,'skate',{print:0})
 function launchActivity(route){
  const [id,step]=route.split('.')
  if(id==='wire')return INTRO.playStep(step)
@@ -614,6 +615,7 @@ window.runLab=async data=>{
  const updateHarbor=installWaterfront(THREE)
  const updatePool=installCityPool(THREE)
  const updateSoda=sodaStations(facadeTexture)
+ if(!data.lineup&&!data.streetPreview)globalThis.catieQuest?.start()
  // Complete initial uploads before the simulation and its clocks start.
  const pending=streetQueue
  streetQueue=null
@@ -1132,7 +1134,7 @@ window.runLab=async data=>{
   neighbors?.update()
   if(!INTERIOR.on)approachCanvases?.()
 
-  updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed);updateHarbor(dt,elapsed);updatePool(dt,elapsed)
+  updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed);updateHarbor(dt,elapsed);updatePool(dt,elapsed);globalThis.catieQuest?.tick()
   elapsed+=dt
   for(const pose of perches)pose(elapsed)
   for(const {sparkle,x,z} of fountainGlints){
@@ -1281,7 +1283,7 @@ window.runLab=async data=>{
   const shop=data.mode==='soda209'&&Array.from(editableObjects.values()).find(r=>
    (r.modelId||r.o.artId)==='soda209'&&!r.hidden&&!r.o.deleted)
   const venue=data.mode==='cinema'||data.mode==='arcade'
-  const approach=data.mode==='bodega'?bodegaApproach():venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
+  const approach=data.mode==='playground'?globalThis.catieQuest.approach:data.mode==='bodega'?bodegaApproach():venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
   const start=approach?{x:approach.x,z:approach.z}:preview==='grass'?{x:TREEHOUSE.pit[0]+5,z:TREEHOUSE.pit[1]}:preview&&preview!=='water'?{...START}:data.mode==='water'?{x:PIER.x,z:PIER.z0+5}:data.start
   const subject=readers[data.readerPreview]
   if(subject){

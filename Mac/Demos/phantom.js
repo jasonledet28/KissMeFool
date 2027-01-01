@@ -2,7 +2,6 @@
   // Shared sneaker profile in Animation Lab units. Ghost wears the .93 size.
   const shoe=new T.Group()
   shoe.userData.treadSide=side
-  shoe.userData.treadSize=[13,40,58]
   shoe.name=side<0?'Ghost left high-top':'Ghost right high-top'
   shoe.scale.setScalar(.93)
   const rows=[
@@ -328,6 +327,14 @@ const ghostPose=(()=>{
  // Only continuous play has a previous velocity. Keep the pose picker and
  // frame seeks deterministic, including when orbiting a frozen frame.
  let flight
+ // Build the bouquet before any duplicate snapshots of Ghost are made.
+ const flowers=openingGame?Array.from({length:3},(_,i)=>{
+  const f=group(sheet,38-i*15,26+(i%2)*14,-58)
+  f.visible=false
+  for(let n=0;n<5;n++)egg(f,0x89bada,10*cos(n*TAU/5),10*sin(n*TAU/5),0,6)
+  egg(f,0xffcb45,0,0,-3,5)
+  return f
+ }):[]
  ghost.beatRig={sheet,crown,feet}
  return function ghostPose(source,t){
   const u=source.userData,raw=u.phase??t*.55
@@ -391,7 +398,10 @@ const ghostPose=(()=>{
   crown.position.set(-16,181+pose.crownY,4+pose.crownZ)
   crown.rotation.z=(23+pose.crownTilt)*PI/180
   crown.rotation.y=.23
+  flowers.forEach((f,i)=>f.visible=i<u.wear3?.flowers)
+  if(u.wear3?.feet)ghost.root.position.set(P.x,P.y+.105,P.z)
   for(const {side,shoe,shin} of feet){
+   shoe.visible=!u.wear3?.feet
    // Both shoes trail the same current with staggered height and depth.
    // The legs remain single ink strokes ending inside the sneaker cuffs.
    const toe=(pose.toe+side*2*pose.rock)*PI/180
@@ -401,6 +411,7 @@ const ghostPose=(()=>{
     pose.z+pose.trail+side*(pose.spread+3*pose.rock))
    shoe.position.set(0,-27.9,0).applyQuaternion(shoe.quaternion).add(ankle)
    hip.set(side*19,34,side*4).applyQuaternion(sheet.quaternion).add(sheet.position)
+   if(u.wear3?.feet)gran.shoeOpening(side<0?0:1,ankle,ghost.body)
    between(shin,ankle,hip)
   }
  }
