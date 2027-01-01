@@ -86,6 +86,8 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     override func loadView() {
         let config = WKWebViewConfiguration()
+        // Holds belong to the game. CSS alone doesn't disable WebKit's selection loupe.
+        config.preferences.isTextInteractionEnabled = false
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         var family = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"

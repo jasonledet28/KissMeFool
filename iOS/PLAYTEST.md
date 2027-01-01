@@ -8,6 +8,8 @@ For the device check, mirror before launch and enter Free Explore. Compare movem
 
 ## Debug controls
 
+Hold a finger on the street for two seconds, then drag to look around. Repeat on the joystick, Run and Jump. Check that no text magnifier or selection menu appears, and that each control releases normally. A two-finger hold in the top half should still open the playtest menu. Drag a Debug slider and scroll the panel to check that both still work.
+
 Tap **Sound** in the Debug header to turn music and effects on or off. Each run starts with sound off. Make Default leaves audio alone. Debug events include the sound switch state for comparing performance during a run.
 
 Use the bug button beside Pocket. Adjust the Debug sliders, then tap **Make Default**. **Saved ✓** means this installation saved all twelve percentages. **Reset** restores the current tab to the saved values. If you see **Save failed · Retry**, the previous defaults are still in effect.
