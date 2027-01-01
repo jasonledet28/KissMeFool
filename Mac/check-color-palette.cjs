@@ -16,3 +16,16 @@ assert(!/localStorage|sessionStorage|postMessage/.test(script))
 assert.match(read('navigation.js',dir),/\['DESIGN',[\s\S]*?\['Color Palette',/)
 assert(read('editor.js',dir).includes('Color-Palette.html?tone=${encodeURIComponent(street.tone)}'))
 console.log('Style Guide · all 76 street colors, swatch labels and district palette link match.')
+assert(page.includes('src="display-furniture.js"')&&script.includes('ScribbleFurniture.swatches(p)'))
+assert.equal(read('display-furniture.js',dir),read('display-furniture.js'))
+const furniture=Function(read('display-furniture.js',dir)+';return ScribbleFurniture')()
+for(const p of palettes){
+ const rows=furniture.swatches(p)
+ assert.equal(new Set(rows.map(v=>v.name)).size,36)
+ for(const {name,key,hex} of rows){
+  assert.match(hex,/^#[a-f0-9]{6}$/i)
+  const edited={...p,[key]:'#000000'}
+  assert.notEqual(furniture.swatches(edited).find(v=>v.name===name).hex,hex,name)
+ }
+}
+console.log('Furniture guide · 36 linked finishes across all four district palettes passed.')

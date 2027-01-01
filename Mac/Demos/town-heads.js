@@ -388,28 +388,70 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit){
    line(1.6,pts,skin)
   }
  }else if(role==='spritz'){
-  // Cylindrical paint can with rolled metal lips, domed lid and drips.
-  depth=49
-  ring(node,tag,skin,[[-66,0,0],[-66,51,46],[49,51,46],[49,0,0]],shape)
-  for(const y of [-62,47])ring(node,225,skin,[[y-5,49,45],[y-5,57,51],[y+5,57,51],[y+5,49,45]],shape)
-  dot(0x76b5aa,0,48,0,41,19,38)
-  const drip=(t,a)=>shape([42-t*(10+10*(.5+.5*sin(5*a+.65))**2),51.5,46.5],a)
-  ring(node,226,0xe26643,[0,.5,1],drip,80)
-  seam(node,226,black,1.25,a=>drip(1,a))
-  surface=x=>46*inside(1-(x/51)**2)
-  for(const [x,y,r,c] of [[30,-20,4.25,0xffc83d],[24,-16,1.65,0xe26643],[34,-13,1.6,0x76b5aa]])
-   dot(c,x,y,surface(x,y),r,r,.74).rotation.y=Math.asin(x/51)
-  // A rounded actuator with a raised outlet and a paper label wrapped
-  // around the back of the can. Both travel with the original head.
+  // A continuous painted cylinder, closed under both rolled rims.
+  // Separate the button, lid and can so the nozzle keeps its own pivot.
+  depth=51
+  const tin=ring(node,tag,skin,[[-60,0,0],[-60,52,50],[48,52,50],[48,0,0]],shape,80)
+  tin.name='Can'
+  for(const y of [-59,47]){
+   ring(node,225,skin,[[y-4.8,0,0],[y-4.8,56,54],[y-4.2,57.3,55.3],
+    [y+4.2,57.3,55.3],[y+4.8,56,54],[y+4.8,0,0]],shape,80).name='Rolled rim'
+  }
+  ring(node,tag,0x76b5aa,[[49,43,41],[54,41.2,39.2],[58,38,36],[61,34,32],
+   [63.4,29,27],[65.3,22,20],[66,14,12],[66,0,0]],shape,72).name='Lid'
+  // A narrow central drop between two much wider scallops, as in Stand.
+  const drip=(t,a)=>{
+   const u=sin(3*a),v=cos(3*a)
+   const scallop=6.5+11.6*u*u+14*Math.exp(-18*(1-v))
+   return shape([43-t*scallop,52.4,50.4],a)
+  }
+  ring(node,226,0xe26643,[0,.5,1],drip,156)
+  const edge=new T.CatmullRomCurve3(Array.from({length:156},(_,i)=>drip(1,i*TAU/156)),true)
+  dye(add(node,new T.Mesh(new T.TubeGeometry(edge,180,1,7,true),mat(black))),226)
+  surface=x=>50*inside(1-(x/52)**2)
+  // The warm strip of reflected light on the approved can wraps with
+  // its paint, stopping under the red edge and behind the bottom bead.
+  const glint=dye(add(node,new T.Mesh(new T.PlaneGeometry(1,1,10,1),mat(0xe9dcc6))),tag)
+  const shine=glint.geometry.attributes.position
+  for(let i=0;i<shine.count;i++){
+   const a=-1.065+.263*shine.getX(i)
+   shine.setXYZ(i,52.22*sin(a),-9+94*shine.getY(i),50.2*cos(a))
+  }
+  // Rest the drops on the curved metal rather than beneath a tangent plane.
+  for(const [x,y,r,c] of [[30,-20,4.25,0xffc83d],[24,-16,1.65,0xe26643],[34,-13,1.6,0x76b5aa]]){
+   ring(node,tag,c,[0,.5,1],(t,a)=>{
+    const u=x+r*t*sin(a)
+    return V(u,y+r*t*cos(a),surface(u)+.45)
+   },24)
+  }
   const button=group(node,-3,74,0)
-  ring(button,227,0xffc83d,[[-12,0,0],[-12,16,14],[10,16,14],[12,14,12],[12,0,0]],
-   ([y,r,d],a)=>V(r*pow(sin(a),.35),y,d*pow(cos(a),.35)))
-  dot(black,-3,75,14,5.6,5.6,2.6,227)
-  dot(skin,-3,75,16.3,2.55,2.55,1,227)
-  const back=(x,y)=>V(x,y,-surface(x)-.45)
-  for(const y of [-30,-3])line(1,[-21,-14,-7,0,7,14,21].map(x=>back(x,y)))
-  for(const x of [-21,21])line(1,[back(x,-30),back(x,-3)])
-  for(const x of [-15,-11,-5,-1,5,10,15])line(x===-5||x===10?1.55:.83,[back(x,-25),back(x,-8)])
+  button.name='nozzle'
+  const square=([y,w,d],a)=>V(w*pow(sin(a),.32),y,d*pow(cos(a),.32))
+  ring(button,227,0xffc83d,[[-10,0,0],[-10,16,14],[10,16,14],[12,14,12],[12,0,0]],square)
+  dye(rod(button,black,5.9,V(0,1,13),V(0,1,16.5),5.5,32),227)
+  dye(rod(button,skin,2.55,V(0,1,16),V(0,1,17),2.55,28),227)
+  // The barcode and the spot of overspray around the far side turn
+  // with the face. Keep the near paint dots on their original side.
+  // The barcode is printed ink. Conform each bar to the same wall
+  // so the far edge never puts a ridge in the silhouette.
+  const stripe=(x,y,w,h)=>{
+   const panel=new T.PlaneGeometry(w,h,Math.ceil(w/2.5),1)
+   const points=panel.attributes.position
+   for(let i=0;i<points.count;i++){
+    const u=x+points.getX(i)
+    points.setXYZ(i,u,y+points.getY(i),-surface(u)-.19)
+   }
+   dye(add(node,new T.Mesh(panel,mat(black))),tag)
+  }
+  for(const y of [-32,0])stripe(0,y,48.5,2.5)
+  for(const x of [-23,23])stripe(x,-16,2.5,32)
+  for(const x of [-17,-12,-6,-2,5,10,16])stripe(x,-16,x===-6||x===10?3.3:2,20)
+  for(const [x,y,r,c] of [[-29,-23,3.45,0xffc83d],[-31,-16,1.52,0x76b5aa]]){
+   ring(node,tag,c,[0,.5,1],(t,a)=>{
+    const u=x+r*t*sin(a)
+    return V(u,y+r*t*cos(a),-surface(u)-.19)
+   },24)
+  }
   skip.add('nozzle')
  }else if(role==='r31'){
   // Four independent rounded fingers and a turned thumb. Join each
@@ -506,4 +548,105 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit){
  p.tag=tag
  p.mesh=mesh
  return true
+}
+
+// Dee's knit cap, headband and pads are separate solids on the same
+// head pivot. The pad centres are also the anchors for Idle and the cord.
+function makeDeeHead(p,parts,skip,eyes){
+ const {ring,dye}=townFabric,black=0x241d17,tag=216
+ const mesh=p.mesh=new T.Group(),node=group(mesh,p.origin.x,p.origin.y,0)
+ p.mesh.name='Dee'
+ const curve=(o,id,c,r,points)=>dye(path(o,c,r,points,22),id)
+ const zAt=(x,y)=>50*Math.sqrt(max(0,1-(x/52)**2-((y-47)/59)**2))
+ p.zAt=(x,y)=>zAt(x-p.origin.x,y-p.origin.y)
+ p.tag=tag;p.radius=50
+ const cheek=add(node,new T.Mesh(new T.SphereGeometry(1,64,48),mat(paper)),0,47,0)
+ cheek.scale.set(52,59,50);dye(cheek,tag).name='head'
+ const hair=group(node)
+ hair.name='hair'
+ ring(hair,tag,black,[-1,...Array.from({length:27},(_,i)=>i/26)],(v,a)=>{
+  const fringe=ease((cos(a)-.13)/.68)
+  const y=mix(-8+72*fringe+2*sin(3*a),82,max(0,v))
+  const r=Math.sqrt(max(0,1-((y-47)/59)**2))
+  return v<0?V(45*r*sin(a),y,45*r*cos(a)):V(54*r*sin(a),y,54*r*cos(a)-2)
+ },80)
+ for(const id of ['eye_left','eye_right']){
+  const pos=parts.get(id).origin.clone().sub(p.origin)
+  const eye=group(node,pos.x,pos.y,zAt(pos.x,pos.y))
+  eye.name=id;eyes.push(eye)
+  ring(eye,tag,black,[0,.35,.7,1],(v,a)=>{
+   const x=5*v*cos(a)+.7*v*sin(a),y=7.65*v*sin(a)
+   return V(x,y,zAt(pos.x+x,pos.y+y)-eye.position.z+.55)
+  },32)
+ }
+ const smile=group(node,-2.75,20.4,0)
+ smile.name='mouth'
+ const lip=[-10,-7,-3,0,4,7,10].map(x=>{
+  const y=.019*x*x-.1*x-1.5
+  return V(x,y,zAt(x-2.75,y+20.4)+.55)
+ })
+ curve(smile,tag,black,1.62,lip)
+ for(const i of [0,6])dye(egg(smile,black,...lip[i].toArray(),1.62),tag)
+ const hat=group(node)
+ hat.name='hat'
+ const dome=(v,a)=>V(59.5*cos(v)*sin(a),76+61*sin(v),57*cos(v)*cos(a))
+ ring(hat,222,paper,Array.from({length:23},(_,j)=>PI*j/44),dome,72)
+ for(const a of [.55,-.55,PI-.55,PI+.55]){
+  const seam=Array.from({length:21},(_,i)=>dome(.1+i*.058,a+.06*sin(i*.15)))
+  curve(hat,222,black,.97,seam)
+ }
+ const fold=([y,w,d],a)=>V(w*sin(a),y+2.35*sin(a)**2,d*cos(a))
+ ring(hat,223,paper,[[59,0,0],[59,60,58],[61,62,60],[80,62,60],[82,60,58],[82,0,0]],fold,72)
+ for(let j=0;j<44;j++){
+  const a=j*TAU/44
+  dye(rod(hat,black,.88,fold([64,62,60],a),fold([77,62,60],a+.018),.88),223)
+ }
+ const phones=group(node)
+ phones.name='headwear'
+ // Wrap a broad, thin strap over the crown and turn down into each pad.
+ const hoop=[-.25,-.1,...Array.from({length:53},(_,j)=>j*PI/52),PI+.1,PI+.25]
+ ring(phones,220,black,hoop,(a,b)=>{
+  const r=63.25+5.75*cos(b)
+  return V(r*cos(a),76+(r+1.4)*sin(a),8*sin(b))
+ },16)
+ for(const s of [-1,1]){
+  const cup=group(phones,s*69,46,0)
+  cup.name=s<0?'Right earcup':'Left earcup'
+  const cap=([x,y,z],a)=>V(s*x,y*cos(a),z*sin(a))
+  ring(cup,220,black,[[-23,0,0],[-21,21,19],[-18,25,22],[-9,25,22],[-6,21,19],[-6,0,0]],cap)
+  ring(cup,219,0xf0aa31,[[-10,0,0],[-10,23,20],[-6,23,21],[3,22,20],[8,19,17],[11,14,13],[12,8,7],[12,0,0]],cap)
+  curve(cup,219,paper,1.1,Array.from({length:12},(_,i)=>{
+   const a=.05+i*.104
+   return V(s*11.4,13.4*cos(a),12.4*sin(a))
+  }))
+ }
+ for(const id of ['hair','hat','headwear','brow_left','eye_left','eye_right','mouth'])skip.add(id)
+ return smile
+}
+
+// Wrap both saved expressions onto the can. The smile opens on the
+// nod, then settles back into the narrow ink line from Stand.
+function makeSpritzSmile(head,skull,part,images){
+ const {origin,item,l}=part
+ const talk=item.talk,art=images.get(talk?.url)
+ if(!art)return null
+ const pos=origin.clone().sub(skull.origin)
+ const smile=group(head,pos.x,pos.y,0)
+ smile.name='mouth'
+ const paint=(name,art,w,h,x,y)=>{
+  const layer=group(smile)
+  townFabric.print(layer,skull.tag,name,art,(u,v)=>{
+   const dx=x+w*u
+   return V(dx,y+h*v,skull.zAt(origin.x+dx,origin.y)+.48)
+  })
+  return layer
+ }
+ const line=paint('Stand',part.image,l.w,l.h,0,0)
+ const grin=paint('Talk',art,talk.w,talk.h,talk.dx,-talk.dy)
+ return (speaking,chat,pleased)=>{
+  const open=speaking?.72+.26*chat:pleased*.88
+  grin.visible=open>.31
+  line.visible=!grin.visible
+  grin.scale.y=open
+ }
 }

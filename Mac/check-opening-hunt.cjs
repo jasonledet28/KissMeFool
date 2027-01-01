@@ -100,14 +100,14 @@ assert(gate('jobs.delivery')&&gate('ride.scooter')&&!gate('phys.rope')&&!gate('j
 for(const accept of [false,true]){
  const target={x:12,z:4},P={x:0,z:4,yaw:-Math.PI/2,grounded:true}
  const I={gum:[target]},G={fly:false,x:30,z:4,y:1},calls=[],inp={}
- const env={P,I,G,inp,NEST:{x:30,z:4,y:1},W:{zc:0},N_GUM:10,gumN:()=>1,
+ const env={P,I,G,inp,B:{dir:Math.PI/2},WALK:1.5,walkPercent:110,BALL_R:.015,edgeWestMin:()=>-100,NEST:{x:30,z:4,y:1},W:{zc:0},N_GUM:10,gumN:()=>1,
   SWALK_W:2.15,RD_HALF_S:2.75,document:{hidden:false},state:'play',INTERIOR:{},
   MISSIONS:{},talk:null,box:{style:{}},mapBox:{classList:{contains:()=>false}},
   tasksPanel:{style:{}},invBigEl:{},ROPE:{mode:'idle'},tug:null,trailPan:null,
   gumFlights:new Set(),dragging:false,chase:null,lookYaw:0,blocked:()=>false,
   inWater:()=>false,surfaceY:()=>0,save(){},play:(id,yes,values,onWait,no)=>calls.push({id,yes,no}),
   flyTo(x,z,y,speed,done){Object.assign(G,{x,z,y,tx:[x,z,y],fly:false});done?.()}}
- const tick=vm.runInNewContext(slice('let searchTime=0','function offerGumHelp(dt)')+';guideSearch',env)
+ const tick=vm.runInNewContext(slice('  function route(ax,az,bx,bz)','  I.route=route;')+slice('let searchTime=0','function offerGumHelp(dt)')+';guideSearch',env)
  function advance(n){for(let i=0;i<n*32;i++)tick(1/32)}
  env.BLOOM={active:()=>true};advance(60);env.BLOOM.active=()=>false
  advance(44);assert.equal(calls.length,0)
@@ -115,22 +115,36 @@ for(const accept of [false,true]){
  advance(1);assert.equal(calls.length,1)
  inp.F=false;advance(1);assert.equal(calls[0].id,'gumHelp')
  if(accept){
-  calls[0].yes();advance(1)
-  assert(G.x<target.x-3)
-  for(let i=0;i<4;i++){P.x=G.x;P.z=G.z;advance(1)}
+  env.flyTo=()=>assert.fail('Accepted guide should walk')
+  calls[0].yes()
+  const start=G.x
+  advance(3)
+  assert(G.x>start&&G.x<target.x-3)
+  const wait=G.x
+  advance(3);assert.equal(G.x,wait)
+  env.B.dir=-Math.PI/2
+  P.x=G.x-1;advance(.5);assert.equal(G.x,wait)
+  env.B.dir=Math.PI/2
+  for(let i=0;i<320;i++){
+   P.x=G.x-1;P.z=G.z
+   const {x,z}=G
+   tick(1/32)
+   assert(Math.hypot(G.x-x,G.z-z)<.06)
+   assert(!G.fly&&G.y===0&&!G.hop)
+  }
   assert(Math.abs(Math.hypot(G.x-target.x,G.z-target.z)-.68)<.001)
  }else{calls[0].no();assert.equal(G.x,30)}
  advance(90);assert.equal(calls.length,1);assert.equal(I.gum.length,1)
 }
-console.log('Nine More Pieces passed. Job gating, nest responses, paused clock, single invitation, decline and short flights.')
+console.log('Nine More Pieces passed. Job gating, nest responses, paused clock, single invitation, decline, grounded guidance and catch-up pauses.')
 // Check motion relative to the walking shoes, including a late approach
 // beyond the old trigger window. Projection here is only the visibility gate.
-for(const side of [-1,1])for(const walkPercent of [75,110,200]){
+for(const side of [-1,1])for(const walkPercent of [75,110,200])for(const stopped of [false,true]){
  class Vector3{
   set(x,y,z){Object.assign(this,{x,y,z});return this}
   normalize(){return this}
-  copy(){return this}
-  project(){return this.set(0,0,0)}
+  copy(v){return this.set(v.x,v.y,v.z)}
+  project(){return this.set(0,0,this.x<P.x-2?2:0)}
  }
  class Group{
   position=new Vector3()
@@ -143,14 +157,14 @@ for(const side of [-1,1])for(const walkPercent of [75,110,200]){
   laneZ:4,oppositeZ:-4,escort:null,huntBusy:()=>false,trailPan:null,tug:null,gumFlights:new Set(),
   gumN:()=>1,N_GUM:10,W:{x:0},PARK_X0:96,inp:{F:true},lookYaw:0,cam:{},
   window:{openingCast:{},labBasketball:{children:[{clone(){}}],userData:{radius:.3}}},
-  THREE:{Group,Vector3},surfaceY:()=>0,scene:{add(){}},now:0,WALK:1.5,walkPercent,
+  THREE:{Group,Vector3},surfaceY:()=>0,scene:{add(){},remove(...parts){this.removed=parts}},now:0,WALK:1.5,walkPercent,
   shoeStick:{weight:()=>1},ease:t=>t*t*(3-2*t),save:()=>saves.push(env.now)}
  I.inConversation=()=>false
  if(side<0)env.labCastUnits={ballmouse:.004}
  const step=vm.runInNewContext(slice('let chase=null;','let searchTime=0')+';dt=>{chaseFrame(dt);return chase}',env)
  let c,crossed=false
  for(let j=0;j<110;j++){
-  env.now+=1/30;P.x+=env.WALK*walkPercent/3000;c=step(1/30)
+  env.now+=1/30;if(!stopped||j<14)P.x+=env.WALK*walkPercent/3000;c=step(1/30)
   if(!j)assert((c.ball.position.z-P.z)*side<0&&!I.sawChase)
   if(!crossed&&(c.ball.position.z-P.z)*side>=0){
    assert(c.ball.position.x>P.x&&c.mouse.position.x<c.ball.position.x)
@@ -160,5 +174,24 @@ for(const side of [-1,1])for(const walkPercent of [75,110,200]){
  assert(crossed&&I.sawChase&&saves.length===1&&saves[0]>=.45)
  assert.equal(c.mouse.userData.size,side<0?.004:.79/224)
  assert.equal(c.mouse.userData.act,'Dribble')
+ assert(c.duration>=3.4&&c.duration<=3.7)
+ const {mouse,ball}=c
+ assert.equal(ball.visible,false)
+ let returned=false
+ for(let j=0;j<330&&c;j++){
+  env.now+=1/30
+  if(!stopped)P.x+=env.WALK*walkPercent/3000
+  const x=mouse.position.x
+  c=step(1/30)
+  if(mouse.userData.act==='Run'){
+   assert(mouse.userData.carry)
+   if(mouse.position.x<x)returned=true
+   assert(Math.hypot(mouse.position.x-P.x,mouse.position.z-P.z)>.5)
+  }
+ }
+ assert(returned&&!c&&!I.chaseMouse)
+ assert(env.scene.removed.includes(ball)&&env.scene.removed.includes(mouse))
+ assert.equal(step(1/30),null)
+ assert.equal(saves.length,1)
 }
-console.log('Basketball crossed ahead on both sidewalks at 75%, 110% and 200%, including a saved height.')
+console.log('Basketball crossed ahead on both sidewalks at 75%, 110% and 200%, including a saved height, turn, carried return and offscreen exit while walking or stopped.')

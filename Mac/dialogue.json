@@ -700,7 +700,7 @@
   "gumHelp": {
     "group": "FTUE",
     "title": "Pigeon offers to help",
-    "event": "After 45 seconds of active searching without a pickup, Pigeon returns even while you walk. He offers once per hunt. Choose ✓ to follow Pigeon or × to keep exploring.",
+    "event": "After 45 seconds of active searching without a pickup, Pigeon returns even while you walk. He offers once per hunt. Choose ✓ to follow Pigeon on foot or × to keep exploring.",
     "cards": [
       {
         "text": "Still looking? I spotted a piece. Want me to show you?",

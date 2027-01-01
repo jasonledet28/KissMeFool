@@ -54,6 +54,12 @@ output{display:inline-block;font-weight:700;min-width:4ch;font-variant-numeric:t
 <p>Material darkens each surface color. Dark uses the set’s Ink. Compare the same marks at the same opacity. Try it in Playtest → Game tools → Environment Ink. This preview leaves game settings unchanged.</p>
 <div id="examples"></div>
 </section>
+<section><h2>Placeable furniture</h2>
+<p>Pick one bright finish for the piece and use wood or cream to frame the collectible. Each finish follows the district color named on its card. These are the base colors before shading.</p>
+<div id="furniture" class="grid"></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650;padding:6px 0">More finishes and materials</summary>
+<div id="materials" class="grid"></div></details>
+</section>
 <section><h2>Street fixtures</h2>
 <p>These fixed colors belong to the original 3D street models. The Bodega’s own sidewalk props use the street palette above.</p>
 <div id="fixtures" class="grid"></div></section>
@@ -62,6 +68,7 @@ output{display:inline-block;font-weight:700;min-width:4ch;font-variant-numeric:t
 <small>STREET-ART.JS &nbsp; / &nbsp; BODEGA.JS &nbsp; / &nbsp; INK3D.JS</small></section>
 <div role="status" id="notice"></div>
 <dialog id="manual"><b>Copy the selected text</b><textarea readonly aria-label="Color values"></textarea><form method="dialog"><button>Done</button></form></dialog>
+<script src="display-furniture.js"></script>
 <script>
 const palettes=[{"name":"Afternoon","ink":"#30261f","paper":"#fff6dd","red":"#bd5840","clay":"#ef8c59","yellow":"#f5c451","green":"#498770","pine":"#254f50","mint":"#95c4b2","blue":"#76acbf","denim":"#47647d","pink":"#eaa397","brown":"#845d4d","umber":"#614339","sky":"#c8e4e4","stone":"#d9d1b9","road":"#89877f","sand":"#e9c594","lime":"#abc168","glass":"#dfeeec"},{"name":"Spring","ink":"#2d2a30","paper":"#fff9eb","red":"#c96c67","clay":"#eea278","yellow":"#eebc45","green":"#588b76","pine":"#305564","mint":"#b5d6ab","blue":"#8db9d0","denim":"#607c9b","pink":"#f4b7bd","brown":"#876559","umber":"#5b4850","sky":"#d3e7f5","stone":"#ede1cd","road":"#939398","sand":"#f4d6a7","lime":"#88bc78","glass":"#fff6ef"},{"name":"Dusk","ink":"#252439","paper":"#ffefc7","red":"#a45156","clay":"#eb8058","yellow":"#ffb63c","green":"#437774","pine":"#273e56","mint":"#79aca1","blue":"#6892a9","denim":"#485480","pink":"#e09088","brown":"#755165","umber":"#47334d","sky":"#f6b595","stone":"#c3a39b","road":"#655f78","sand":"#ca8e75","lime":"#8f9c60","glass":"#ffe293"},{"name":"Muted","ink":"#3b3630","paper":"#f7efdc","red":"#cc845d","clay":"#da9364","yellow":"#e1b76c","green":"#819769","pine":"#526d5e","mint":"#a5b89c","blue":"#a9c4c0","denim":"#72858a","pink":"#e8b6a3","brown":"#ab7959","umber":"#835e49","sky":"#f3eee2","stone":"#e1d7c7","road":"#aba595","sand":"#f1dab0","lime":"#adba87","glass":"#dce3d9"}]
 const uses={ink:'Contours and signs',paper:'Cream trim',red:'Wall and hydrant',clay:'Terracotta accents',yellow:'Awning',green:'Leaves',pine:'Door paint',mint:'Light trim',blue:'Bin lid',denim:'Window and bin',pink:'Blossom accents',brown:'Wood details',umber:'Deep shadows',sky:'Sky',stone:'Sidewalk',road:'Asphalt',sand:'Sunlit fabric',lime:'Light foliage',glass:'Pale reflections'}
@@ -118,6 +125,9 @@ function draw(){
  const all=document.createElement('button');all.id='copyAll';all.innerHTML='Copy '+p.name+'<span>19 names and hex values</span>'
  all.onclick=()=>copy(keys.map(k=>k+' '+p[k].toUpperCase()).join('\n'),p.name+' palette')
  $('#colors').append(all);compare()
+ const finishes=ScribbleFurniture.swatches(p).map(({name,key,hex})=>chip(name,hex,'From '+key))
+ $('#furniture').replaceChildren(...finishes.slice(0,10))
+ $('#materials').replaceChildren(...finishes.slice(10))
 }
 for(const i of [3,0,1,2]){
  const b=document.createElement('button');b.textContent=palettes[i].name;b.dataset.tone=i

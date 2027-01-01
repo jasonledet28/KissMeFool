@@ -25,6 +25,7 @@ for asset in ('accessory-poses.js', 'hat-collection.js', 'socks.js', 'sock-desig
     shutil.copyfile(Path('Mac')/asset, out/asset)
 (out/'Accessories-Shop.html').write_text(Path('Mac/Accessories-Shop.html').read_text().replace('src="ink3d.js"', 'src="Mac/ink3d.js"'))
 shutil.copyfile('Mac/Color-Palette.html',out/'Color-Palette.html')
+shutil.copyfile('Mac/display-furniture.js',out/'display-furniture.js')
 game=Path('Mac/Game/neighborhood.html').read_text()
 # Reuse the actual high-top frames, smile patch and gait timing for try-on.
 shoeData='\n'.join([game[game.index('const SHOE_IMG='):game.index('const PS=PLAYER_SHOES')],
@@ -111,7 +112,7 @@ patch('/*BLOCKS*/',blocks)
 patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','domino-rules','domino-table','park-chess','arcade-games','arcade-pinball','arcade-play']))
 patch('/*BIKE_WHEELIE*/',Path('Mac/bike-wheelie.js').read_text())
 patch('/*RIDE_EXIT*/',Path('Mac/ride-exit.js').read_text())
-patch('function frame(t){\n  guardRideJump();',Path('Mac/decor-scenes.js').read_text()+'\n'+Path('Mac/decor-illustrations.js').read_text()+'\n'+Path('Mac/treehouse-decor.js').read_text()+'\nfunction frame(t){\n  guardRideJump();\n  if(treehouseDecor.frame()){last=t;requestAnimationFrame(frame);return}')
+patch('function frame(t){\n  guardRideJump();',Path('Mac/decor-scenes.js').read_text()+'\n'+Path('Mac/treehouse-decor.js').read_text()+'\nfunction frame(t){\n  guardRideJump();\n  if(treehouseDecor.frame()){last=t;requestAnimationFrame(frame);return}')
 patch('/*CANAL*/',Path('Mac/canal.js').read_text())
 catalog=json.loads(Path('Mac/Game/catalog.json').read_text())
 patch('/*MAP_DATA*/',json.dumps({k:catalog[k] for k in ['lots','trees','props','edge','reach']},separators=(',',':')))

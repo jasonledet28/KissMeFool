@@ -35,6 +35,39 @@ for(const act of ['Rest','Idle','Wave','Walk','Run','Hop','Talk','Rest']){
   frames++
  }
 }
+// The chase runner and the ordinary placed mouse can share the same pool.
+// Keep the palm registered while carrying, then release the slot without
+// leaking a practice ball onto the next actor.
+const runner=new T.Group()
+scene.add(runner);w.INTRO.chaseMouse=runner
+const chase=runner.userData
+Object.assign(chase,{size:.79/224,hx:1,hz:0,x:0,z:0,act:'Dribble'})
+for(let i=0;i<150;i++){
+ time+=1/60
+ chase.catchAge=i/60
+ chase.carry=chase.catchAge>=.3
+ const turn=Math.min(1,Math.max(0,(chase.catchAge-.25)/.5))
+ chase.hx=Math.cos(Math.PI*turn);chase.hz=Math.sin(Math.PI*turn)
+ if(chase.catchAge>.48){
+  chase.act='Run';chase.x+=1.85*chase.hx/60;chase.z+=1.85*chase.hz/60
+ }
+ runner.position.set(chase.x,0,chase.z)
+ cast.syncBasket3(time,true)
+ const copy=cast.world.getObjectByName('Practice ball')
+ assert(copy.visible)
+ if(chase.carry){
+  const wrist=copy.parent.children.find(m=>m.userData.palm&&m.position.x>0)
+  assert(wrist?.userData.palm.visible)
+  assert(Math.abs(wrist.position.y-copy.position.y-24.83)<1e-6)
+  assert(Math.abs(wrist.position.x-copy.position.x+6)<1e-6)
+  assert.equal(wrist.position.z,copy.position.z)
+ }
+ cast.syncBasket3(time,false)
+}
+scene.remove(runner);w.INTRO.chaseMouse=null
+cast.syncBasket3(time+.1,true)
+assert(!cast.world.getObjectByName('Practice ball').visible)
+cast.syncBasket3(time+.1,false)
 assert(!srcBall.geometry.getAttribute('pigment'))
 assert.equal(srcBall.parent,ball)
 assert.deepEqual(ball.position.toArray(),[4,1,-7])

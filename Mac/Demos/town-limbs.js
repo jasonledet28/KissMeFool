@@ -45,12 +45,13 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
  const colors={...inkPants,curly:0x314852,r2:0x455968,r4:0x72ada4,r11:0x72ada4,r16:0x7998a1,r28:0x7496a1,r32:0x7496a1}
  const alien=id==='r18',court=['hoops','pip','nico','ace'].includes(id)
  const suit=['pizza','surveyor','buyer'].includes(id)
- const kit=id==='kid'
+ const kit=id==='kid',dee=id==='dance',spritz=id==='spritz'
+ const customShoes=suit||kit||dee||spritz
  const color=inkPants[id]||paper
  // The shirt covers the waistband. Sweep the same hem around the back,
  // including a rise between the leg openings and saved torn edges.
  // Straight shorts share a waistband pivot and two thigh-driven cuffs.
- const cut={kid:{radius:.48,stitch:false,rise:3.8},pizza:{radius:.5,stitch:true},mail:{radius:.424,stitch:false,rise:1}}[id]
+ const cut={spritz:{radius:.464,stitch:false,rise:3},dance:{radius:.472,stitch:false,rise:3.4},kid:{radius:.48,stitch:false,rise:3.8},pizza:{radius:.5,stitch:true},mail:{radius:.424,stitch:false,rise:1}}[id]
  const cuffs=shorts&&cut?{}:null
  if(cuffs)straightShorts(cut)
  else if(shorts)panelShorts()
@@ -58,8 +59,8 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const {l,origin}=shorts,r=l.w*l.scale*radius,low=l.h*l.scale*(l.py-1)
   const seat=group(body)
   seat.position.copy(origin).sub(body.position)
-  if(kit){
-   townFabric.ring(seat,179,ink,[[1,0,0],[1,43,26],[-12,49,31],[-20,49,31],[-23,0,0]],
+  if(kit||dee||spritz){
+   townFabric.ring(seat,179,ink,[[1,0,0],[1,43,26],[-12,dee?42:49,31],[-20,dee?42:49,31],[-23,0,0]],
     ([y,w,z],a)=>V(w*sin(a),y,z*cos(a)),48)
   }
   for(const side of [-1,1]){
@@ -70,7 +71,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
     const edge=low+.2+rise*x*x+(8-rise)*max(0,-x)**6+rise*.5*z*z*x*x
     const rows=[[0,edge+3],[.95,edge],[1,edge+1.5],[.985,-14],[.87,-6],[0,-6]]
     rows.forEach(([s,y],k)=>{
-     pts.push(side*(x*.51*r*s+(k<3?0:k===3?-.6:-1.7)),y,z*29*s)
+     pts.push(side*(x*.51*r*s+(k<3?0:k===3?-.6:-1.7)),y,z*(dee||spritz?25:29)*s)
      if(k){
       const a=j*rows.length+k,b=((j+1)%n)*rows.length+k
       idx.push(a-1,b-1,a,b-1,b,a)
@@ -184,14 +185,14 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const suffix=side<0?'left':'right'
   const leg=parts.get('leg_'+suffix),foot=parts.get('shoe_'+suffix)
   if(!leg||!foot)continue
-  const base=(suit||kit)&&original(foot.l.id)
-  const drawn=(suit||kit)&&fit&&foot.image&&replaced(foot.l)&&drawnShoe(foot,side)
+  const base=customShoes&&original(foot.l.id)
+  const drawn=customShoes&&fit&&foot.image&&replaced(foot.l)&&drawnShoe(foot,side)
   const slip=drawn||(suit?makeCastSlipOn(root,side,style):null)
   const shoe=slip?.shoe||add(root,makeCastSneaker(side,true,true))
   shoe.name=key+' '+suffix+' shoe'
   const h=foot.l.h*foot.l.scale,w=foot.l.w*foot.l.scale
-  const sx=drawn?1:slip?w*size*(foot.l.scaleX??1)/slip.width:w/53*(kit?foot.l.scaleX??1:1)
-  const sy=drawn?1:slip?h*size*(foot.l.scaleY??1)/slip.height:h/41*(kit?foot.l.scaleY??1:1)
+  const sx=drawn?1:slip?w*size*(foot.l.scaleX??1)/slip.width:w/53*(kit||dee||spritz?foot.l.scaleX??1:1)
+  const sy=drawn?1:slip?h*size*(foot.l.scaleY??1)/slip.height:h/41*(kit||dee||spritz?foot.l.scaleY??1:1)
   shoe.scale.set(sx,sy,sx)
   if(!slip){
    shoe.userData.turnBow(-side*(id==='r27'?.44:.22))
@@ -286,7 +287,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    axis.subVectors(pivot,hip)
    const d=max(.001,axis.length())
    axis.divideScalar(d)
-   const spread=(id==='nico'?12:id==='pip'?7:0)*(1-g.weight)
+   const spread=dee&&side<0?(g.tap||0)*1.25:(id==='nico'?12:id==='pip'?7:0)*(1-g.weight)
    forward.set(side*(id==='r27'?.7+g.weight*2.7:spread),0,1+g.weight*14+jump*9)
    forward.addScaledVector(axis,-forward.dot(axis)).normalize()
    const bend=.5*Math.sqrt(max(0,length*length-d*d))
@@ -294,7 +295,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    joint.position.lerpVectors(hip,pivot,.5).addScaledVector(forward,amount)
    if(cuffs?.[side]){
     const a=Math.atan2(hip.z-joint.position.z,max(.01,hip.y-joint.position.y))
-    cuffs[side].rotation.x=(a-body.rotation.x)*.44*max(g.weight,jump)
+    cuffs[side].rotation.x=(a-body.rotation.x)*(dee||spritz?.31:.44)*max(g.weight,jump)
    }
    between(shin,pivot,joint.position)
    between(thigh,joint.position,hip)

@@ -300,11 +300,39 @@ const castControls={
  castInkMid:{label:'Middle',initial:2,min:.5,max:5,step:.25,unit:' px'},
  castInkNear:{label:'Close',initial:3.5,min:1,max:8,step:.25,unit:' px'}
 }
-// Once the first world pass has populated matrices and uploaded visible
-// textures, prepare nearby canvas art behind the camera one map per frame.
-// Reserve space for RGBA mip levels. Larger or distant maps load on demand.
+// Cap speculative RGBA storage, including mip levels. This is separate
+// from the maps already needed for drawings the player has seen.
+const streetCanvasBudget=64*1024*1024
+let streetCanvasRemaining=streetCanvasBudget
+function canvasBytes(tex){
+ let {width,height}=tex.image,bytes=width*height*4
+ while(tex.generateMipmaps&&bytes&&(width>1||height>1)){
+  width=Math.max(1,width>>1);height=Math.max(1,height>>1)
+  bytes+=width*height*4
+ }
+ return bytes
+}
+// Only the two park courts and placed lot courts. Reserve at least half
+// the existing prefetch allowance for nearby signs and other street art.
+function prepareCourtMaps(){
+ let remaining=streetCanvasBudget
+ if(!renderer.getContext().isContextLost())scene.traverseVisible(obj=>{
+  const tex=obj.material?.map
+  if(!tex?.streetCourt||renderer.properties.get(tex).__webglTexture)return
+  const bytes=canvasBytes(tex)
+  if(!bytes||remaining-bytes<streetCanvasBudget/2)return
+  renderer.initTexture(tex)
+  remaining-=bytes
+ })
+ return remaining
+}
+let approachCanvases
 function warmWorldCanvases(){
- const near=new Map()
+ // Index once. Reconsider deferred art after travel, never rescan the scene
+ // every frame. A first actual draw moves a map out of speculative storage.
+ const pending=new Map()
+ let budget=streetCanvasRemaining,queued=false
+ let {x,z}=cam.position
  scene.traverseVisible(obj=>{
   const mat=obj.material
   if(!mat)return
@@ -314,30 +342,59 @@ function warmWorldCanvases(){
  function collect(tex,obj,uniform){
   if(!tex?.isCanvasTexture||!tex.version||renderer.properties.get(tex).__webglTexture)return
   const m=obj.matrixWorld.elements
-  const d=(m[12]-cam.position.x)**2+(m[14]-cam.position.z)**2
-  if(d<scene.fog.far**2&&(!near.has(tex)||d<near.get(tex).d))near.set(tex,{obj,d,uniform})
+  const d=(m[12]-x)**2+(m[14]-z)**2
+  if(!pending.has(tex)||d<pending.get(tex).d)pending.set(tex,{obj,d,uniform})
  }
- const queue=[...near].sort((a,b)=>b[1].d-a[1].d)
- let budget=64*1024*1024
+ function schedule(){
+  if(!pending.size||queued)return
+  queued=true
+  requestAnimationFrame(upload)
+ }
  function upload(){
+  queued=false
   if(renderer.getContext().isContextLost())return
-  while(queue.length){
-   const [tex,{obj,uniform}]=queue.pop()
-   if(!obj.parent||renderer.properties.get(tex).__webglTexture)continue
-   if(uniform?uniform.value!==tex||!Object.values(obj.material?.uniforms||{}).includes(uniform):obj.material?.map!==tex)continue
-   let {width,height}=tex.image,bytes=width*height*4
-   while(tex.generateMipmaps&&bytes&&(width>1||height>1)){
-    width=Math.max(1,width>>1);height=Math.max(1,height>>1)
-    bytes+=width*height*4
+  let best,closest=Infinity
+  for(const [tex,{obj,uniform}] of pending){
+   if(!obj.parent||renderer.properties.get(tex).__webglTexture||
+      (uniform?uniform.value!==tex||!Object.values(obj.material?.uniforms||{}).includes(uniform):obj.material?.map!==tex)){
+    pending.delete(tex);continue
    }
-   if(!bytes||bytes>budget)continue
-   budget-=bytes
-   renderer.initTexture(tex)
-   break
+   const m=obj.matrixWorld.elements
+   const d=(m[12]-x)**2+(m[14]-z)**2
+   const range=scene.fog.far+(tex.approachLead||0)
+   if(d>=range*range||d>=closest||canvasBytes(tex)>budget)continue
+   closest=d;best=tex
   }
-  if(queue.length)requestAnimationFrame(upload)
+  if(!best)return
+  const {obj}=pending.get(best)
+  pending.delete(best)
+  const bytes=canvasBytes(best)
+  if(bytes){
+   budget-=bytes
+   renderer.initTexture(best)
+   const after=obj.onAfterRender
+   let credited=false
+   obj.onAfterRender=function drawn(...args){
+    if(!credited){
+     credited=true
+     obj.onAfterRender=after
+     budget+=bytes
+     // A player can stop on arrival and turn without taking another step.
+     schedule()
+    }
+    after?.apply(this,args)
+   }
+  }
+  schedule()
  }
- if(queue.length)requestAnimationFrame(upload)
+ approachCanvases=()=>{
+  if(!pending.size){approachCanvases=null;return}
+  if((x-cam.position.x)**2+(z-cam.position.z)**2<64)return
+  x=cam.position.x
+  z=cam.position.z
+  schedule()
+ }
+ schedule()
 }
 
 window.runLab=async data=>{
@@ -558,7 +615,9 @@ window.runLab=async data=>{
  window.preparingStreet=true
  for(const type of ['keydown','pointerdown','wheel'])window.addEventListener(type,holdInput,{capture:true,passive:false})
  try{
-  await prepareStreetTextures(pending)
+  const loading=prepareStreetTextures(pending)
+  streetCanvasRemaining=data.lineup||data.streetPreview?streetCanvasBudget:prepareCourtMaps()
+  await loading
  }finally{
   window.preparingStreet=false
   for(const type of ['keydown','pointerdown','wheel'])window.removeEventListener(type,holdInput,true)
@@ -1041,6 +1100,7 @@ window.runLab=async data=>{
  window.labTick=dt=>{
   window.updateEditButton?.()
   neighbors?.update()
+  if(!INTERIOR.on)approachCanvases?.()
 
   updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed);updateHarbor(dt,elapsed);updatePool(dt,elapsed)
   elapsed+=dt

@@ -161,7 +161,7 @@ function lotCourtModel(T,opt){
  const g=canvas.getContext('2d')
  g.translate(canvas.width/2,canvas.height/2);g.scale(canvas.width/w,canvas.height/d)
  paintLotCourt(g,true)
- const map=new T.CanvasTexture(canvas);map.anisotropy=8
+ const map=new T.CanvasTexture(canvas);map.anisotropy=8;map.streetCourt=true
  const geo=new T.PlaneGeometry(w*56,d*56,92,51).rotateX(-Math.PI/2)
  const floor=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
  floor.userData.seeFlat=true;model.add(floor)

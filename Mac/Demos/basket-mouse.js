@@ -23,15 +23,20 @@ const syncBasket3=(()=>{
   const still=u.act==='Rest',talk=u.act==='Talk'
   const gait=streetGait(u,t,size,82,124)
   const {weight,drive,runBlend,wave,rise,sway,lean,roll}=gait
-  const dribble=h.ch==='ballmouse'&&(u.act==='Dribble'||(u.act==='Idle'&&u.dribble))
+  const carrying=h.ch==='ballmouse'&&u.carry
+  const dribble=carrying||h.ch==='ballmouse'&&(u.act==='Dribble'||(u.act==='Idle'&&u.dribble))
   if(dribble&&!h.ball)h.ball=basketball(h)
   const practicing=dribble&&!!h.ball
-  const f=t/.6-Math.floor(t/.6),bounce=practicing?4*f*(1-f):0
+  // The returning runner gathers at the apex and keeps the palm and ball
+  // together through the stride. Placed actors keep their own dribble clock.
+  const beat=(u.catchAge??t)/.6,f=beat-Math.floor(beat)
+  const bounce=carrying?1:practicing?4*f*(1-f):0
+  const lift=26*bounce+(carrying?1.8*rise:0)
   const dip=practicing?1-bounce:0
   if(h.ball){
    h.ball.visible=!!practicing
-   h.ball.position.set(48,radius+26*bounce,22)
-   h.ball.rotation.set(.31,PI*t/.6,.23)
+   h.ball.position.set(48,radius+lift,22)
+   h.ball.rotation.set(.31,PI*(carrying?.5:beat),.23)
   }
   const hop=u.act==='Hop'?max(0,1-((t%1-.475)/.285)**2):0
   const float=h.ch===62&&u.act==='Float'
@@ -90,7 +95,7 @@ const syncBasket3=(()=>{
    if(practicing&&side>0){
     // Release through the low part of each bounce. Catch the rising
     // ball with the same palm, then guide it back down to the pavement.
-    wrist.set(42,2*radius+26*bounce+7.83+10*dip**3,22)
+    wrist.set(42,2*radius+lift+7.83+10*dip**3,22)
     b.subVectors(wrist,a).normalize()
     joint.set(.7,-1,-.44)
     joint.addScaledVector(b,-joint.dot(b)).normalize()
@@ -130,7 +135,7 @@ const syncBasket3=(()=>{
    src.getWorldPosition(h.root.position)
    h.root.scale.setScalar(size)
    h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
-   if(!holdCastPose(h.root,src,t,u.dribble?'Dribble:'+u.act:u.act))pose(h,u,t,size)
+   if(!holdCastPose(h.root,src,t,u.carry?'Carry:'+u.act:u.dribble?'Dribble:'+u.act:u.act))pose(h,u,t,size)
   }
   const runner=globalThis.INTRO?.chaseMouse
   if(runner)show(runner,'ballmouse',runner.userData.size)

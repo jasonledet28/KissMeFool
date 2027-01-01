@@ -1,21 +1,21 @@
 {
-  "build": "2.18.863",
-  "date": "2027-01-01T00:27:44-05:00",
-  "finding": "Dee C isolated playback samples show the listening palm on the earcup in Front and Right, naturally hidden in Left. The wrist player follows the other arm through Talk. Each link remains 41 or 42 units. Reviewed staged renders against saved art, not a live or packaged build.",
-  "next": "Check the cable loop at Rear Left during Run and the hand edge in both profiles, then verify personalized arms still use saved artwork in the editor.",
+  "build": "2.18.866",
+  "date": "2027-01-01T00:53:30-05:00",
+  "finding": "Spritz C cleared the can on the rise, but Right Wave frame 250 still grazed the rim. D extends through the return. A simulated 4,032-pose sweep kept links at 48.38 and 33.94 units. Kit matrices matched baseline at 72 samples in C. Reviewed staged images, not the installed game.",
+  "next": "Recheck D at Right 236, 237 and 250, both Run profiles and diagonal Walk. Check custom arm art and gameplay separately from staged review.",
   "read": {
-    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
     "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
     "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
     "Laces/docs/RIG_SPEC.md": "b4b6346ebd51e08a402867ab897a8e9ab9f43a1d66e619f66fb73361b8d92146",
-    "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873",
+    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
     "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
     "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a",
     "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "FEEDBACK_LOG.md": "adc3158e2d0baea2375345572b01d587cec1d103f0a76902ef48f3358468f808",
-    "QA_CHECKLIST.md": "d6b130ce062de359ae4df194890fbc097ce7c66ac03ec4074f02e51c133b18d2"
+    "FEEDBACK_LOG.md": "29ac0f26c4832e14149f3952c17de1d7d2e32661382c38128e361a0ee64b7ad5",
+    "QA_CHECKLIST.md": "801507819630c96a839b247447d6b3dc94b2837a922bd1fbc85bf6ffd9a84108"
   },
   "watch": {
     "Laces/Character Parts.html": "5f0a391aaab4c294f1d262a0944adea8657b5f434263726101a9c7cf6b26c68d",

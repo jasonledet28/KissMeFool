@@ -6,14 +6,16 @@ const treehouseDecor=(()=>{
  chair.id='decorateHome'
  chair.hidden=true
  chair.setAttribute('aria-label','Decorate treehouse')
- chair.innerHTML='<svg viewBox="0 0 60 60" fill="#ffbd44" stroke="#252126" stroke-width="3.4" stroke-linejoin="round"><path fill="#fffaf0" d="M30 2C65 2 67 58 30 58S-7 2 30 2Z"/><path d="M16 32L15 19Q15 9 30 10T45 19L44 32M18 40v8m24-8v8"/><path d="M12 39V28Q18 21 22 29V33H38V28Q42 21 48 28V40Q32 44 12 39Z"/></svg>'
- chair.append('Decorate')
+ // Reuse the watch's hand-inked rim, keeping its X specific to dismissals.
+ const rim=document.querySelector('#mapClose svg path').outerHTML
+ const round=icon=>'<svg class="roundArt" aria-hidden="true" viewBox="0 0 48 48">'+rim+
+  '<g transform="translate(10 10)"><svg width="28" height="28">'+icon+'</svg></g></svg>'
+ chair.innerHTML=round(decorCategoryIcons['Living room'])
  panel.id='decorateRoom'
  panel.setAttribute('aria-label','Decorate treehouse')
  const controls=(()=>{
   const pen=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
   return {
-   undo:pen('M9 4L3 9.5 9 15M4 9.5C13 9 21 8 20 19.5'),
    turn:pen('M20 10C18 1 6 1 4 9S10 25 18 18M14 9L20.5 11 21 4.5'),
    away:pen('M12 3L12 12M8 8L12 12 16 8M3 12L3.5 20.5Q12 21 20.5 20L21 12M3 12L6 15.5H18L21 12'),
    minus:pen('M4.5 12.2Q12 11.7 19.5 12'),
@@ -28,52 +30,47 @@ const treehouseDecor=(()=>{
 
  const checkmark=document.getElementById('bubbleClose').innerHTML
  panel.innerHTML=`<style>
- #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:var(--ui-top,12px);min-height:48px;cursor:pointer;background:#fffaf0;color:#252126;border:3px solid;border-radius:28px;padding:0 16px 0 4px;font:900 clamp(16px,2vw,20px) Nunito,system-ui,sans-serif;touch-action:manipulation}
- #decorateHome:not([hidden]){display:flex;gap:4px;align-items:center}
+ #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:max(40px,var(--ui-top,40px));width:52px;height:52px;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
  body:has(#watchTask:not([hidden]),.taskAlert:not([hidden]),#gumCount[style*="display: flex"],#mHud[style*="display: block"],#p2Timer[style*="display: block"]) #decorateHome{top:calc(var(--task-top,var(--ui-top,12px)) + 72px)}
- #decorateHome svg{width:40px;height:40px;filter:url(#bubBoil)}
- #decorateHome svg path:first-child{display:none}
+ #decorateHome>svg,#decorateRoom button>svg.roundArt{display:block;width:100%;height:100%;pointer-events:none}
  #decorateHome:active{transform:translateX(-50%) scale(.96)}
- #decorateRoom{--paper:#fcfaf4;--ink:#1a1a1a;--cream:#f3eee4;--gold:#ffda68;--mint:#97e4aa;--side:max(40px,var(--ui-side,40px));--top:max(40px,var(--ui-top,40px));--bottom:max(40px,var(--ui-bottom,40px));--tray:clamp(222px,32vw,386px);margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:var(--paper);color:var(--ink);border:0;padding:0;font:900 clamp(14px,1.6vw,17px)/1.12 Nunito,ui-rounded,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
- #decorateRoom[open]{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--tray) + var(--side))}
+ #decorateRoom{--paper:#fcfaf4;--ink:#1a1a1a;--gold:#ffda68;--mint:#97e4aa;--side:max(40px,var(--ui-side,40px));--top:max(40px,var(--ui-top,40px));--bottom:max(40px,var(--ui-bottom,40px));--tray:clamp(222px,32vw,386px);margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:var(--paper);color:var(--ink);border:0;padding:0;font:900 clamp(14px,1.6vw,17px)/1.12 Nunito,ui-rounded,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
+ #decorateRoom[open]{display:grid;grid-template-columns:minmax(0,1fr) var(--tray)}
  #decorateRoom *{box-sizing:border-box}
  #decorateRoom button{font:inherit;color:inherit;cursor:pointer;border:2.5px solid;border-radius:22px 24px 21px 25px;background:var(--paper);padding:0 12px;min-height:44px;touch-action:manipulation}
  #decorateRoom button:disabled{color:#82786b;background:#ece3d2;border-color:#746758}
- #decorateRoom button:active{transform:scale(.95)}
+ #decorateRoom button:active{scale:.95}
  #decorateRoom button:focus-visible{outline:3px solid #13694e;outline-offset:-4px}
  #decorateRoom button[aria-pressed=true]{background:var(--gold);border-color:var(--ink)}
  #decorateRoom main{position:relative;min-width:0;min-height:0;overflow:visible}
- #decorateRoom nav,#decorateRoom footer{display:flex;align-items:center;position:absolute;z-index:1;pointer-events:none;left:var(--side);right:12px;gap:6px}
- #decorateRoom main button{pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 0 var(--ink)}
+ #decorateRoom nav,#decorateRoom footer{display:flex;align-items:center;position:absolute;z-index:1;pointer-events:none;left:var(--side);right:var(--side);gap:6px}
+ #decorateRoom main button,#decorateRoom .trayToggle{pointer-events:auto;flex:none;display:block;width:clamp(48px,5vw,56px);aspect-ratio:1;background:none;color:#2a2118;border:0;padding:0;border-radius:50%}
  #decorateRoom main button[hidden]{display:none}
- #decorateRoom main button:disabled{box-shadow:0 2px 0 #746758}
- #decorateRoom main button:active{box-shadow:none}
- #decorateRoom main button svg{width:23px;height:23px;flex:none}
+ #decorateRoom main button:disabled svg{opacity:.65}
+ #decorateRoom main button:disabled .roundArt>path{fill:#e5dbcb}
  #decorateRoom nav{top:var(--top);justify-content:space-between}
- #decorateRoom .lens{display:flex;border:2.5px solid;background:var(--paper);border-radius:26px 24px 25px 22px;box-shadow:0 2px 0 var(--ink)}
- #decorateRoom .lens button{position:relative;width:44px;height:44px;padding:0;border:0;background:none;box-shadow:none}
- #decorateRoom .resetView:before,#decorateRoom .resetView:after{content:"";position:absolute;left:0;top:10px;height:24px;border-left:2px solid #cabea8;transform:rotate(3deg)}
- #decorateRoom .resetView:after{left:100%}
+ #decorateRoom .lens{display:flex;gap:4px}
+ #decorateRoom .notice{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #decorateRoom button.problem .roundArt>path{fill:#ffd6c8;stroke:#b83731}
  #decorateRoom .view{cursor:grab;position:absolute;inset:0;touch-action:none}
  #decorateRoom .view:active{cursor:grabbing}
  #decorateRoom .view canvas,#decorateRoom .view svg{position:absolute;width:100%;height:100%;inset:0}
  #decorateRoom .view svg{pointer-events:none}
- #decorateRoom .done{background:var(--mint);gap:2px;padding-left:8px}
- #decorateRoom footer{justify-content:center;bottom:calc(var(--bottom) + 2px)}
- #decorateRoom output{font:800 clamp(13px,1.45vw,16px)/1.15 Nunito,ui-rounded,sans-serif;text-align:center;padding:7px 13px;background:var(--cream);border-radius:19px 16px 18px 15px}
- #decorateRoom aside{position:relative;z-index:2;margin:var(--top) var(--side) var(--bottom) 0;min-height:0;min-width:0;border:3px solid #29221f;border-radius:24px 21px 25px 22px;background:var(--paper);display:flex;flex-direction:column;padding:11px;gap:9px}
- #decorateRoom aside:before{content:"";position:absolute;inset:4px;pointer-events:none;border-radius:18px 15px 19px 16px;border:1.5px dashed #b89a73}
- #decorateRoom:is(.trayHidden,.carrying) aside{transform:translateX(calc(100% + var(--side)))}
+ #decorateRoom footer{justify-content:center;bottom:var(--bottom)}
+ /* The drawer and controls move independently of the camera's viewport. */
+ #decorateRoom aside{--pad:12px;position:relative;z-index:2;min-height:0;min-width:0;border-left:3px solid #29221f;background:var(--paper);display:flex;flex-direction:column;gap:9px;padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) var(--pad)}
+ #decorateRoom aside:before{content:"";position:absolute;inset:0 auto 0 4px;pointer-events:none;border-left:1.5px dashed #b89a73}
+ #decorateRoom:is(.trayHidden,.carrying) aside{transform:translateX(100%)}
+ #decorateRoom:is(.trayHidden,.carrying) .done{transform:translateX(var(--tray))}
+ #decorateRoom:is(.trayHidden,.carrying) footer{transform:translateX(calc(var(--tray) / 2))}
  #decorateRoom.carrying aside{pointer-events:none}
  #decorateRoom.carrying .trayToggle{visibility:hidden}
- #decorateRoom .trayToggle{position:absolute;right:100%;top:calc(50% - 24px);width:48px;height:48px;padding:0;display:grid;place-items:center;background:var(--gold);border:3px solid;border-radius:24px 0 0 24px}
- #decorateRoom.trayHidden .trayToggle{translate:calc(-3px - var(--side)) 0;border-radius:24px}
- #decorateRoom .trayToggle svg{width:28px;height:28px}
- #decorateRoom.trayHidden .trayToggle svg{transform:rotate(180deg)}
+ #decorateRoom .trayToggle{position:absolute;right:100%;top:50%;margin-top:-24px;width:48px;display:block}
+ #decorateRoom.trayHidden .trayToggle{translate:calc(-3px - var(--side)) 0}
  @media(prefers-reduced-motion:no-preference){
- #decorateRoom aside,#decorateRoom footer{transition:transform 210ms cubic-bezier(.2,.75,.25,1)}
- #decorateRoom .trayToggle{transition:translate 210ms cubic-bezier(.2,.75,.25,1),border-radius 210ms}
- #decorateRoom.carrying aside,#decorateRoom.carrying footer{transition-duration:155ms}
+ #decorateRoom aside,#decorateRoom .done,#decorateRoom footer{transition:transform 210ms cubic-bezier(.2,.75,.25,1)}
+ #decorateRoom .trayToggle{transition:translate 210ms cubic-bezier(.2,.75,.25,1)}
+ #decorateRoom.carrying aside,#decorateRoom.carrying .done,#decorateRoom.carrying footer{transition-duration:155ms}
  }
  #decorateRoom header{--tab:51px;display:flex;gap:5px;flex:none}
  #decorateRoom .categories{display:flex;gap:5px;overflow-x:auto;padding-right:2px;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -83,85 +80,51 @@ const treehouseDecor=(()=>{
  #decorateRoom header button[aria-pressed=true] svg{width:90%;height:90%}
  #decorateRoom section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;gap:5px;scrollbar-width:none;border-radius:8px 8px 12px 12px}
  #decorateRoom section button{position:relative;width:100%;height:100%;padding:0;touch-action:pan-y;border:none;background:none;border-radius:10px}
- #decorateRoom section button:after{content:"";position:absolute;left:0;right:-5px;bottom:-3px;border-bottom:1.5px dashed #d8c9ae;pointer-events:none}
- #decorateRoom section button:nth-child(3n):after{right:0}
  #decorateRoom section canvas{display:block;width:100%;height:100%;pointer-events:none;touch-action:pan-y;border-radius:10px}
  #decorateRoom .placed svg{position:absolute;right:1px;top:1px;width:clamp(19px,2.4vw,26px);height:auto;background:var(--mint);border:2px solid #26211d;border-radius:50% 47% 53% 48%;pointer-events:none}
- #decorateRoom section p{grid-column:1/-1;text-align:center;font-size:clamp(14px,1.5vw,17px);line-height:1.25;margin:0;padding:12px 8px}
- #decorateRoom section p svg{width:clamp(64px,11vw,108px);display:block;margin:0 auto 10px}
- #decorateRoom .livingScene{position:relative;flex:none;isolation:isolate;overflow:hidden;border-radius:14px 16px 13px 15px;background:#d8efe1;border:2px solid #372d29}
- #decorateRoom .livingScene:not([hidden]){display:flex;height:clamp(68px,min(10vw,21vh),126px)}
- #decorateRoom .nook{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
- #decorateRoom .livingScene button{position:relative;flex:1;min-width:0;border:0;padding:0;background:none}
- #decorateRoom .livingScene button svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#332730;stroke-width:2.9;stroke-linejoin:round;stroke-linecap:round}
- #decorateRoom .livingScene.filtered button[aria-pressed=false] svg{stroke:#497566}
- #decorateRoom .livingScene.filtered button[aria-pressed=false] [fill]:not([fill=none]){fill:#f9fff2}
- #decorateRoom .livingScene button[aria-pressed=true] .rays{display:block}
- #decorateRoom .livingScene .rays{display:none;stroke:#197457;stroke-width:4}
+ #decorateRoom .empty{display:grid;place-items:center;grid-column:1/-1}
+ #decorateRoom .empty svg{width:clamp(64px,11vw,108px);max-height:100%}
  @media(prefers-reduced-motion:no-preference){
- #decorateRoom header button[aria-pressed=true] svg{animation:nookTap 240ms ease-out;transform-origin:center}
- #decorateRoom .livingScene button[aria-pressed=true] svg{animation:nookTap 240ms ease-out;transform-origin:50% 85%}
+ #decorateRoom header button[aria-pressed=true] svg{animation:decorTabTap 240ms ease-out;transform-origin:center}
  }
- @keyframes nookTap{0%{transform:scale(.95)}52%{transform:scale(1.055)}}
+ @keyframes decorTabTap{0%{transform:scale(.95)}52%{transform:scale(1.055)}}
  @media(max-height:440px){
- #decorateRoom aside{padding:9px;gap:6px}
- #decorateRoom aside:before{inset:3px}
+ #decorateRoom aside{--pad:10px;gap:6px}
  #decorateRoom header{--tab:50px}
- #decorateRoom button{font-size:14px;padding:0 9px}
- #decorateRoom output{font-size:13px;padding:6px 9px}
- }
- @media(max-width:740px){
- #decorateRoom :is(.undo,.turn){width:44px;padding:0}
- #decorateRoom :is(.undo,.turn) span{display:none}
- #decorateRoom nav,#decorateRoom footer{gap:4px;right:8px}
- #decorateRoom .done{padding:0 7px 0 4px}
- #decorateRoom .away{padding:0 8px}
- #decorateRoom .away svg{display:none}
- }
- @media(max-width:595px){
- #decorateRoom nav{gap:3px}
- #decorateRoom .done{padding:0 5px 0 3px}
- }
- @media(max-width:565px){
- #decorateRoom .done{width:44px;padding:0}
- #decorateRoom .done span{display:none}
  }
  @media(max-aspect-ratio:1/1){
- #decorateRoom[open]{--trayHeight:calc(clamp(254px,34vh,310px) + var(--bottom));grid-template-columns:1fr;grid-template-rows:1fr var(--trayHeight)}
- #decorateRoom:is(.trayHidden,.carrying) aside{transform:translateY(calc(100% + var(--bottom)))}
+ #decorateRoom[open]{--trayHeight:calc(160px + env(safe-area-inset-bottom));grid-template-columns:1fr;grid-template-rows:1fr var(--trayHeight)}
+ #decorateRoom:is(.trayHidden,.carrying) aside{transform:translateY(100%)}
  #decorateRoom:is(.trayHidden,.carrying) footer{transform:translateY(var(--trayHeight))}
- #decorateRoom .livingScene:not([hidden]){height:clamp(62px,34vh - 192px,105px)}
- #decorateRoom nav{right:var(--side)}
+ #decorateRoom:is(.trayHidden,.carrying) .done{transform:none}
  #decorateRoom footer{right:calc(var(--side) + 56px);bottom:8px}
  #decorateRoom:is(.trayHidden,.carrying) footer{bottom:calc(var(--bottom) + 2px)}
- #decorateRoom .trayToggle{right:0;top:auto;bottom:100%;border-radius:24px 24px 0 0}
+ #decorateRoom .trayToggle{right:var(--side);top:auto;bottom:100%}
  #decorateRoom.trayHidden .trayToggle{translate:0 calc(-3px - var(--bottom))}
- #decorateRoom .trayToggle svg{transform:rotate(90deg)}
- #decorateRoom.trayHidden .trayToggle svg{transform:rotate(-90deg)}
- #decorateRoom aside{margin:0 var(--side) var(--bottom);padding:9px;gap:6px}
+ #decorateRoom .trayToggle .roundArt{transform:rotate(90deg)}
+
+ #decorateRoom aside{border:0;border-top:3px solid #29221f;--pad:10px;gap:6px}
+ #decorateRoom aside:before{inset:4px 0 auto;border:0;border-top:1.5px dashed #b89a73}
  #decorateRoom section{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80px;grid-template-rows:80px;overflow-x:auto}
  #decorateRoom section button,#decorateRoom section canvas{touch-action:pan-x}
- #decorateRoom section button:after{display:none}
- #decorateRoom section p{display:flex;align-items:center;gap:8px;grid-column:span 3;padding:0}
- #decorateRoom section p svg{margin:0;flex:none}
- }
- </style><main><nav><button class="undo" aria-label="Undo" title="Undo">${controls.undo}<span>Undo</span></button>
- <div class="lens"><button class="out" aria-label="Zoom out" title="Zoom out">${controls.minus}</button>
- <button class="resetView" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><circle cx="12" cy="12" r="3.5"/></svg></button>
- <button class="in" aria-label="Zoom in" title="Zoom in">${controls.plus}</button></div><button class="done" aria-label="Done" title="Done">${checkmark}<span>Done</span></button></nav>
+ #decorateRoom .empty{grid-column:span 3}
+ </style><main><nav><div class="lens">
+ <button class="out" aria-label="Zoom out">${round(controls.minus)}</button>
+ <button class="in" aria-label="Zoom in">${round(controls.plus)}</button></div>
+ <button class="done" aria-label="Done">${round(checkmark)}</button></nav>
+ <div class="notice" role="status"></div>
  <div class="view"><canvas></canvas><svg><polygon fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/></svg></div>
- <footer><output aria-live="polite"></output><button class="turn" aria-label="Turn" title="Turn">${controls.turn}<span>Turn</span></button><button class="away">${controls.away}Put away</button></footer></main>
- <aside><button class="trayToggle" aria-controls="decorCategories decorIllustration decorFurniture">
- <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 5Q15 9 19 14Q15 19 10 23" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <footer><button class="turn" aria-label="Turn">${round(controls.turn)}</button><button class="away" aria-label="Put away">${round(controls.away)}</button></footer></main>
+ <aside><button class="trayToggle" aria-controls="decorCategories decorFurniture">
+ ${round('<svg class="arrow" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path/></svg>')}
  </button><header id="decorCategories" role="group" aria-label="Furniture categories"></header>
- <div class="livingScene" id="decorIllustration" role="group" hidden></div>
  <section id="decorFurniture"></section></aside>`
  document.body.append(chair,panel)
  const $=s=>panel.querySelector(s),view=$('.view'),canvas=$('canvas'),guide=$('polygon'),tray=$('section'),tabs=$('header')
  const camera=new T.PerspectiveCamera(60,1,.04,40),ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),-O.y)
- const draft=new T.Group(),sizes=new Map(),undo=[],scroll=new Map()
+ const draft=new T.Group(),sizes=new Map(),scroll=new Map()
  let room,rows,selected=-1,drag,dirty=false,saving=false,groups,category=1,observer,rect,opening,returnTimer
- const tell=t=>$('output').textContent=t
+ const tell=t=>{const el=$('.notice');if(el.textContent!==t)el.textContent=t}
  function dispose(m){m.traverse(c=>{c.geometry?.dispose();c.material?.dispose()});m.parent?.remove(m)}
  function update(){
   draft.children.forEach((m,i)=>{
@@ -187,12 +150,11 @@ const treehouseDecor=(()=>{
   }
   update()
   $('.turn').hidden=$('.away').hidden=selected<0
-  $('.undo').disabled=!undo.length
   for(const b of tray.querySelectorAll('button')){
    const placed=rows.some(e=>e.furniture===b.dataset.id||e.toy===b.dataset.id)
    if(placed===b.classList.contains('placed'))continue
    b.classList.toggle('placed',placed)
-   b.setAttribute('aria-label',placed?b.title+', in the room':b.title)
+   b.setAttribute('aria-label',placed?b.dataset.name+', in the room':b.dataset.name)
    if(placed)b.insertAdjacentHTML('beforeend',checkmark)
    else b.querySelector('svg')?.remove()
   }
@@ -235,8 +197,7 @@ const treehouseDecor=(()=>{
  }
  // Orbit the same spot and heading as Walk. The game camera stays parked
  // until Done or Cancel, including its pitch and any saved look offsets.
- const hint='Drag the room to look around'
- let heading,yaw,tilt,zoom
+ let yaw,tilt,zoom
  const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
  function positionCamera(){
   const radius=2.65*Math.pow(1.25,zoom)
@@ -250,14 +211,9 @@ const treehouseDecor=(()=>{
   $('.in').disabled=zoom===-2
   dirty=true
  }
- function resetView(){
-  yaw=heading;tilt=zoom=0
-  positionCamera()
- }
- for(const [selector,delta] of [['.in',-1],['.out',1],['.resetView',0]]){
+ for(const [selector,delta] of [['.in',-1],['.out',1]]){
   $(selector).onclick=()=>{
    if(drag||saving)return
-   if(!delta)return resetView()
    zoom=limit(zoom+delta,-2,4)
    positionCamera()
   }
@@ -339,35 +295,11 @@ const treehouseDecor=(()=>{
    icons.set(item.id,cache)
   }else c.getContext('2d').drawImage(icons.get(item.id),0,0)
  }
- const illustration=$('.livingScene')
- let series=''
- const scrollKey=()=>series||category
- // Keep the controls mounted while switching filters so the tapped drawing
- // retains keyboard focus and only the new selection plays its accent.
- function showIllustration(name,filter){
-  const art=decorRoomArt[name]
-  if(illustration.dataset.room!==name){
-   illustration.dataset.room=name
-   illustration.hidden=!art
-   illustration.style.backgroundColor=art?.wall||''
-   illustration.setAttribute('aria-label',name+' furniture. Tap the selected drawing again to see all.')
-   illustration.innerHTML=art?.html||''
-  }
-  series=art?filter:''
-  illustration.classList.toggle('filtered',!!series)
-  for(const b of illustration.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.series===series)
- }
- illustration.onclick=e=>{
-  const b=e.target.closest('button[data-series]')
-  if(b&&!drag&&!saving)browse(category,series===b.dataset.series?'':b.dataset.series)
- }
- function browse(i,filter=''){
+ function browse(i){
   observer?.disconnect()
-  if(tray.childElementCount)scroll.set(scrollKey(),[tray.scrollLeft,tray.scrollTop])
+  if(tray.childElementCount)scroll.set(category,[tray.scrollLeft,tray.scrollTop])
   category=i
-  const group=groups[i],toy=i===groups.length-1
-  showIllustration(group.name,filter)
-  const items=series?group.items.filter(it=>it.series===series):group.items
+  const items=groups[i].items,toy=i===groups.length-1
   tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
   tray.replaceChildren()
   const list=new Map(items.map(it=>[it.id,it]))
@@ -379,14 +311,14 @@ const treehouseDecor=(()=>{
   },{root:tray})
   for(const it of items){
    const b=document.createElement('button')
-   b.title=it.name;b.setAttribute('aria-label',it.name);b.dataset.id=it.id
+   b.dataset.name=it.name;b.setAttribute('aria-label',it.name);b.dataset.id=it.id
    b.innerHTML='<canvas width="128" height="128"></canvas>'
    b.onpointerdown=e=>start(e,it,toy)
    b.onclick=e=>{if(!e.detail&&!saving&&!drag)choose(it,toy)}
    tray.append(b);observer.observe(b)
   }
-  if(!list.size)tray.innerHTML='<p>'+controls.prizes+'Win a friend at the claw machine to bring it home.</p>'
-  tray.scroll(...(scroll.get(scrollKey())||[0,0]))
+  if(!list.size)tray.innerHTML='<div class="empty" role="img" aria-label="Win a friend at the claw machine to bring it home.">'+controls.prizes+'</div>'
+  tray.scroll(...(scroll.get(category)||[0,0]))
   // Fill the first visible rows before WebKit delivers its first intersection.
   // Only paint the rest as they enter view, even for the full catalog.
   const sideways=matchMedia('(max-aspect-ratio:1/1)').matches
@@ -398,17 +330,10 @@ const treehouseDecor=(()=>{
    observer.unobserve(b)
    thumbnail(b,items[j],toy)
   }
-  tell(selected<0?hint:'Drag to move')
   sync()
  }
  const snapshot=()=>rows.map(e=>({...e}))
- function record(before){
-  if(JSON.stringify(before)===JSON.stringify(rows))return
-  undo.push(before)
-  if(undo.length>60)undo.shift()
- }
  function choose(item,toy){
-  const before=snapshot()
   if(toy){
    if(selected<0){tell('Pick a piece of furniture first');return}
    const e=rows[selected],remove=e.toy===item.id
@@ -430,11 +355,11 @@ const treehouseDecor=(()=>{
      e.x=p.x;e.z=p.z
      if(!invalid(selected)){found=true;break search}
     }
-    if(!found){rows=before;selected=-1;sync();tell('Make some room first');return}
+    if(!found){rows.pop();selected=-1;sync();tell('Make some room first');return}
    }
    tell(item.name)
   }
-  record(before);sync()
+  sync()
  }
  // The mesh tracks the finger every frame. Only the landing guide uses
  // the room grid. Cross the midpoint plus a small margin before switching.
@@ -466,10 +391,10 @@ const treehouseDecor=(()=>{
  const trayToggle=$('.trayToggle')
  function setTrayHidden(hidden){
   panel.classList.toggle('trayHidden',hidden)
-  tabs.inert=illustration.inert=tray.inert=hidden
+  tabs.inert=tray.inert=hidden
   trayToggle.setAttribute('aria-expanded',String(!hidden))
-  trayToggle.title=hidden?'Show furniture tray':'Hide furniture tray'
-  trayToggle.setAttribute('aria-label',trayToggle.title)
+  trayToggle.querySelector('.arrow path').setAttribute('d',hidden?'M18 5Q13 9 9 14Q13 19 18 23':'M10 5Q15 9 19 14Q15 19 10 23')
+  trayToggle.setAttribute('aria-label',hidden?'Show furniture tray':'Hide furniture tray')
  }
  trayToggle.onclick=()=>{
   if(!drag&&!saving)setTrayHidden(!panel.classList.contains('trayHidden'))
@@ -551,7 +476,7 @@ const treehouseDecor=(()=>{
   drag=null
   if(d.view){
    if(cancel){yaw=d.yaw;tilt=d.tilt;positionCamera()}
-   else if(!d.moved){selected=-1;sync();tell(hint)}
+   else if(!d.moved){selected=-1;sync()}
    return
   }
   if(d.carrying)endCarry(!cancel&&!d.error&&d.i>=0?260:0)
@@ -560,7 +485,7 @@ const treehouseDecor=(()=>{
    if(d.item){if(!d.browsing)choose(d.item,d.toy);return}
    selected=d.index;tell('Drag to move')
   }else{
-   record(d.before);tell('Placed')
+   tell('Placed')
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)settle={start:performance.now(),mesh:draft.children[selected],from:d.pointer,to:d.landing}
   }
   sync()
@@ -575,21 +500,16 @@ const treehouseDecor=(()=>{
   e.a=(e.a+1)%4
   const error=invalid(selected)
   if(error)rows=before
-  else record(before)
   tell(error||'Turned');sync()
  }
  $('.away').onclick=()=>{
   if(drag||saving)return
-  record(snapshot());rows.splice(selected,1);selected=-1;tell('Put away');sync()
- }
- $('.undo').onclick=()=>{
-  if(drag||saving||!undo.length)return
-  rows=undo.pop();selected=-1;tell('Undone');sync()
+  rows.splice(selected,1);selected=-1;tell('Put away');sync()
  }
  function close(){
   endCarry()
   observer.disconnect()
-  scroll.set(scrollKey(),[tray.scrollLeft,tray.scrollTop]);tray.replaceChildren()
+  scroll.set(category,[tray.scrollLeft,tray.scrollTop]);tray.replaceChildren()
   for(const m of [...draft.children])dispose(m)
   room.group.remove(draft)
   room.furnitureGroup.visible=true;room.decorating=false;room.decorEye=null;room.cutaway()
@@ -600,7 +520,7 @@ const treehouseDecor=(()=>{
  panel.oncancel=e=>{e.preventDefault();cancel()}
  $('.done').onclick=async()=>{
   if(drag||saving)return
-  if(!undo.length){close();return}
+  if(JSON.stringify(rows)===JSON.stringify(room.getFurniture())){close();return}
   for(let i=0;i<rows.length;i++){
    const error=invalid(i)
    if(error){selected=i;sync();tell(error);return}
@@ -609,13 +529,18 @@ const treehouseDecor=(()=>{
   try{
    await window.saveTreehouseFurniture(rows)
    room.setFurniture(rows);close()
-  }catch(err){tell(err.message)}
+  }catch(err){
+   $('.done').classList.add('problem')
+   tell(err.message)
+  }
   finally{saving=false}
  }
  chair.onclick=()=>{
   room=INTERIOR.room
   if(!room?.getFurniture||INTERIOR.busy||panel.open)return
-  rows=room.getFurniture();selected=-1;undo.length=0;settle=null
+  rows=room.getFurniture();selected=-1;settle=null
+  $('.done').classList.remove('problem')
+  tell('')
   const items=ScribbleFurniture.items
   groups=[{name:'All',items},...globalThis.decorScenes(items)]
   const prizes=new Set(rows.map(r=>r.toy))
@@ -634,7 +559,6 @@ const treehouseDecor=(()=>{
   tabs.replaceChildren(strip)
   groups.forEach(({name},i)=>{
    const b=document.createElement('button')
-   b.title=name
    b.setAttribute('aria-label',name)
    b.innerHTML=decorCategoryIcons[name]
    b.onclick=()=>{
@@ -646,11 +570,10 @@ const treehouseDecor=(()=>{
    else tabs.prepend(b)
   })
   chair.hidden=true;room.decorating=true
-  heading=Math.atan2(cam.position.x-P.x,cam.position.z-P.z)
-  yaw=heading;tilt=zoom=0
+  yaw=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);tilt=zoom=0
   room.furnitureGroup.visible=false;room.group.add(draft)
   setTrayHidden(false)
-  panel.showModal();resize();browse(category,series)
+  panel.showModal();resize();browse(category)
   if(category)strip.children[category-1].scrollIntoView({block:'nearest',inline:'center'})
  }
  window.addEventListener('resize',()=>{if(panel.open){finish(null,true);endCarry();resize()}})

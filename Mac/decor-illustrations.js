@@ -16,7 +16,7 @@ const decorRoomArt=(()=>{
   const svg='<svg class="nook" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="'+trim+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+background+'</svg>'
   const controls=drawings.map(([series,label,art,x=68,y=22])=>{
    const rays='<path class="rays" transform="translate('+x+' '+y+')'+(name==='Living room'?'':' scale(.68)')+'" d="M0 0l-5-6M9-3l1-8M18 0l6-6"/>'
-   return '<button aria-label="'+label+'" title="'+label+'" data-series="'+series+'" aria-controls="decorFurniture">'+
+   return '<button aria-label="'+label+'" data-series="'+series+'" aria-controls="decorFurniture">'+
     '<svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+art+rays+'</svg></button>'
   })
   rooms[name]={wall,html:svg+controls.join('')}

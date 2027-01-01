@@ -1672,6 +1672,8 @@ function pitchChalk(cx,cz,halfWidth,halfLength,sideways=false){
     g.fillRect((rand()-.5)*w,(rand()-.5)*d,.018+rand()*.056,.02+rand()*.033);
   }
   const tex=new THREE.CanvasTexture(canvas);tex.anisotropy=4;
+  // The long park pitch enters a turn from Eighth Avenue a block early.
+  if(!sideways)tex.approachLead=48;
   const geo=new THREE.PlaneGeometry(w,d,Math.ceil(w),Math.ceil(d)).rotateX(-Math.PI/2);
   if(sideways)geo.rotateY(Math.PI/2);
   const p=geo.attributes.position;
@@ -1741,7 +1743,7 @@ bbSurf.rotateX(-Math.PI/2);
 {const sp=bbSurf.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i)+BBC.cx,z=sp.getZ(i);sp.setX(i,x);sp.setY(i,parkY(x,z));sp.setZ(i,z)}}
 bbSurf.computeVertexNormals();
 // Bake paint and lines together so markings follow the ground at grazing angles.
-function courtPaint(half=false,style={}){
+function courtPaint(half=false,style={},parkCourt=false){
   const width=half?14:28,left=14-width
   const c=document.createElement('canvas');const px=style.deep?40:64;c.width=px*width;c.height=px*15
   const g=c.getContext('2d'),chalk='#fff1cc',deep=style.deep||'#345d59',gold='#efbc54',ink='#302922'
@@ -1797,9 +1799,10 @@ function courtPaint(half=false,style={}){
     g.fillStyle=i%2?light:dark
     g.fillRect(width*rand()+left,15*rand()-7.5,.018+.048*rand(),.024)
   }
-  const tex=new THREE.CanvasTexture(c);tex.anisotropy=8;return tex
+  const tex=new THREE.CanvasTexture(c);tex.anisotropy=8;
+  tex.streetCourt=parkCourt;return tex
 }
-scene.add(new THREE.Mesh(bbSurf,new THREE.MeshBasicMaterial({map:courtPaint()})))
+scene.add(new THREE.Mesh(bbSurf,new THREE.MeshBasicMaterial({map:courtPaint(false,{},true)})))
 function bbHoopSetup(ex,dir,z=0){
   const fx=ex+dir*BB_POLE_A;
   parkEquipment.push({id:'tubing',x:fx,z,dir});
@@ -1817,7 +1820,7 @@ const halfCourtZ=-17
     const x=BBC.cx+BBC.hl/2+position.getX(i),z=halfCourtZ+position.getZ(i)
     position.setXYZ(i,x,parkY(x,z),z)
   }
-  const court=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:courtPaint(true)}))
+  const court=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:courtPaint(true,{},true)}))
   court.name='Practice half-court';scene.add(court)
   bbHoopSetup(BBX1,-1,halfCourtZ)
   groundLifts.push({x0:BBC.cx-1,x1:BBX1+1,z0:halfCourtZ-BBC.hw-1,z1:halfCourtZ+BBC.hw+1,lift:PARK_LIFT})
@@ -3288,7 +3291,26 @@ function trafficBody(d){
   const sh=new THREE.Mesh(carShadowGeo,carShadowMat);sh.renderOrder=-1;scene.add(sh);m.userData.shadow=sh
   return m
 }
-function pigeonSprite(k){return new THREE.Mesh(skGeo.bird,birdMats[k])}
+// Keep animation sampling independent of GPU visibility. Upload the latest
+// canvas only when the card draws. Three allocates on first use, resize or
+// context recovery. Same-size updates reuse storage and the same mip policy.
+const birdOrigin=new THREE.Vector2(0,0);
+const birdDirty=new Uint8Array(BIRD_N);
+// A street prefetch can upload the latest painting before the first draw.
+birdTex.forEach((tex,k)=>{tex.onUpdate=()=>{birdDirty[k]=0}});
+function pigeonSprite(k){
+  const mesh=new THREE.Mesh(skGeo.bird,birdMats[k]);
+  mesh.onBeforeRender=function(r,scene,camera,geometry,material){
+    const tex=birdTex[k];
+    if(!birdDirty[k]||material.map!==tex)return;
+    const state=r.properties.get(tex);
+    if(state.__webglTexture&&state.__version===tex.version&&r.copyTextureToTexture){
+      r.copyTextureToTexture(birdOrigin,tex,tex);
+    }else tex.needsUpdate=true;
+    birdDirty[k]=0;
+  };
+  return mesh;
+}
 // turn a drawing to face the camera, keeping it upright; with a heading (hx,hz) it flips so the drawing faces the way it travels
 const _wp=new THREE.Vector3(), _ax=new THREE.Vector3();
 function faceCamera(m,hx,hz){
@@ -4435,7 +4457,7 @@ function birdRigAnim(b,g,dt){
   }
   if(!window.labRig.paintGroundBird?.(canvas,b,g,view,walking))
     window.labRig.drawBird(canvas,b.k,view,pose);
-  birdTex[b.k].needsUpdate=true;
+  birdDirty[b.k]=1;
 }
 function animPigeon(b,dt){
   if(window.labRig?.drawBird)birdRigAnim(b,birdRig(b),dt);
@@ -11613,6 +11635,9 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
         const [tx,tz]=trip.path[trip.index]||[trip.perch.x,trip.perch.z];
         hx=tx-G.x;hz=tz-G.z;
       }else if(Math.hypot(G.x-x,G.z-z)>.0001){hx=G.x-x;hz=G.z-z}
+    }else if(escort?.leading&&!escort.waiting&&!escort.arrived){
+      const [x,z]=escort.path[escort.index];
+      hx=x-G.x;hz=z-G.z;
     }else if(G.glide){
       // Dive after the shoes, then brake into a level, feet-first landing.
       const a=G.glide,p=I.spot;
@@ -11633,7 +11658,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     b.m.position.set(G.x,G.y+hopY,G.z);
     if(Math.hypot(hx,hz)>.001){
       const theta=Math.atan2(hx,hz);
-      if(trip?.phase==='walk'&&Number.isFinite(b.dir)){
+      if((trip?.phase==='walk'||escort?.leading)&&Number.isFinite(b.dir)){
         // Turn through the rig's intermediate views, tracking the shoes while stopped.
         const turn=Math.atan2(Math.sin(theta-b.dir),Math.cos(theta-b.dir));
         b.dir+=clamp(turn,-8*dt,8*dt);
@@ -12308,29 +12333,52 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       ball.scale.setScalar(r/window.labBasketball.userData.radius);
       mouse.userData={size,act:'Run',hx:1,hz:0};
       scene.add(mouse,ball);
-      // Keep the catch ahead at the selected walking pace and line it up
-      // with the first grounded frame of the actor's dribble.
-      const duration=2.45+(.6-(now+2.45)%.6)%.6;
+      // Give the roll room to read. Keep the catch ahead at the selected pace.
+      const duration=3.55;
       const pace=WALK*(walkPercent/100)*shoeStick.weight('F');
-      chase={mouse,ball,t:0,r,x,z,side,duration,travel:Math.max(3,pace*duration+.35),
+      chase={mouse,ball,t:0,r,x,z,side,duration,travel:Math.max(3,pace*duration-.25),
         visibleTime:0,view,axis:new THREE.Vector3()};
     }
     const c=chase,{mouse,ball,x,z,side,r,travel}=c,u=mouse.userData;
-    if(u.act==='Dribble')return;
     c.t+=dt;
+    if(u.catchAge!=null){
+      // Gather on the first bounce. Turn away from the walking line
+      // and keep to the outside on the way back, clear of the shoes.
+      u.catchAge+=dt;
+      const age=u.catchAge;
+      u.carry=age>=.3;
+      const turn=ease(Math.min(1,Math.max(0,(age-.25)/.5)));
+      const heading=Math.PI/2-side*Math.PI*turn;
+      u.hx=Math.sin(heading);u.hz=Math.cos(heading);
+      if(age>.48){
+        u.act='Run';
+        const stride=1.85*ease(Math.min(1,(age-.48)/.45))*dt;
+        u.x+=stride*u.hx;
+        u.z+=stride*u.hz;
+        // Retire both only after they leave the camera together.
+        mouse.position.set(u.x,surfaceY(u.x,u.z),u.z);
+        const v=c.view.set(u.x,mouse.position.y+70*u.size,u.z).project(cam);
+        const outside=v.z>1||v.z< -1||Math.abs(v.x)>1.4||Math.abs(v.y)>1.5;
+        c.away=outside?(c.away||0)+dt:0;
+        if(c.away>.35&&Math.hypot(P.x-u.x,P.z-u.z)>3.5){
+          scene.remove(ball,mouse);chase=I.chaseMouse=null;
+        }
+      }
+      return;
+    }
     const t=Math.min(c.t/c.duration,1);
     const roll=t*(1.7-.7*t);
     const run=t<.86?t/.93:1-(1-t)**2/(.28*.93);
-    const endZ=z+side*.55;
+    const endZ=z+side*.65;
     const bx=x+(travel+22*u.size)*roll;
-    const bz=z-side*1.95+(side*2.5-48*u.size)*ease(Math.min(1,roll*1.7));
+    const bz=z-side*1.95+(side*2.6-48*u.size)*ease(Math.min(1,roll*1.7));
     if(c.t>dt){
       const dx=bx-ball.position.x,dz=bz-ball.position.z;
       ball.rotateOnWorldAxis(c.axis.set(dz,0,-dx).normalize(),Math.hypot(dx,dz)/r);
     }
     ball.position.set(bx,surfaceY(bx,bz)+r,bz);
-    u.x=x-2.8+(travel+2.8)*run;
-    u.z=endZ-side*2.5*(1-ease(Math.min(1,run*1.27)));
+    u.x=x-2.15+(travel+2.15)*run;
+    u.z=endZ-side*2.6*(1-ease(Math.min(1,run*1.27)));
     u.hz=side*.63*Math.sin(Math.PI*Math.min(1,run*1.27));
     mouse.position.set(u.x,surfaceY(u.x,u.z),u.z);
     if(!I.sawChase){
@@ -12340,7 +12388,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     }
     if(t===1){
       ball.visible=false;
-      u.act='Dribble';
+      u.act='Dribble';u.catchAge=0;
       if(!I.sawChase){scene.remove(ball,mouse);chase=I.chaseMouse=null}
     }
   }
@@ -12365,27 +12413,28 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(!I.gum.length||gumN()>=N_GUM)return;
     if(huntBusy()||trailPan||tug||gumFlights.size){quietTime=0;return}
     if(escort?.leading){
-      const target=escort.target;
-      if(G.fly||!I.gum.includes(target))return;
+      const a=escort;
+      if(a.arrived||!I.gum.includes(a.target))return;
+      // Look back when the shoes fall behind, then turn before stepping off.
       const gap=Math.hypot(G.x-P.x,G.z-P.z);
-      if(gap>12){sendHome();return}
-      if(gap>2.8||escort.waiting)return;
-      const dx=target.x-G.x,dz=target.z-G.z,d=Math.hypot(dx,dz);
-      if(d<=.95){escort.waiting=true;G.hop=.32;return}
-      // Fly ahead in short arcs, then wait. Stay beside the pink spot.
-      const last=d<=4.2,step=last?d-.68:3.4;
-      const x=G.x+dx*step/d,z=G.z+dz*step/d;
-      const y=surfaceY(x,z),midX=(G.x+x)/2,midZ=(G.z+z)/2;
-      const high=Math.max(y,G.y)+.78;
-      flyTo(midX,midZ,high,3.8,()=>flyTo(x,z,y+(last?0:.32),3.4,()=>{
-        if(escort){escort.waiting=last;G.hop=.3}
-      }));
+      const [x,z]=a.path[a.index],dx=x-G.x,dz=z-G.z,d=Math.hypot(dx,dz);
+      const lastStep=a.index===a.path.length-1&&d<=.5;
+      if(gap>=3.6&&!lastStep)a.waiting=true;
+      if(a.waiting){
+        if(gap>2.1)return;
+        a.waiting=false;
+      }
+      if(d>.001&&Math.cos(Math.atan2(dx,dz)-B.dir)<.92)return;
+      const speed=Math.min(2.1,Math.max(1.1,WALK*walkPercent/100+.12));
+      const f=d?Math.min(1,Math.min(dt,.05)*speed/d):1;
+      G.x+=dx*f;G.z+=dz*f;G.y=surfaceY(G.x,G.z);
+      if(f===1&&++a.index===a.path.length)a.arrived=true;
       return;
     }
     if(I.offeredHelp)return;
     searchTime+=dt;
     // A steady walk is a quiet moment too. Don't require a release of the stick.
-    const clear=P.grounded&&!inp.J&&!dragging&&(!chase||chase.mouse.userData.act==='Dribble');
+    const clear=P.grounded&&!inp.J&&!dragging&&(!chase||chase.mouse.userData.catchAge!=null);
     quietTime=clear?quietTime+dt:0;
     // The original trip to the nest may still be in flight on slow devices.
     if(searchTime<45)return;
@@ -12396,12 +12445,21 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       I.offeredHelp=true;save();
       play('gumHelp',()=>{
         if(!escort)return;
-        escort.leading=true;G.hop=.32;
-        // Reuse the lesson's interruptible pan if the next flight goes out of view.
+        // Stand beside the gum, leaving the player's approach and jump clear.
         const {x,z}=escort.target,from=P.yaw+lookYaw;
+        const heading=Math.atan2(x-G.x,z-G.z);
+        const sides=[Math.PI/2,-Math.PI/2,Math.PI,0];
+        const stops=sides.map(turn=>[x+.68*Math.sin(heading+turn),z+.68*Math.cos(heading+turn)]);
+        const [sx,sz]=stops.find(([px,pz])=>!blocked(px,pz,.22)&&!inWater(px,pz))||stops[2];
+        const path=route(G.x,G.z,sx,sz);
+        // Replace the rounded final grid cell with the actual stopping point.
+        path.splice(Math.max(0,path.length-1),1,[sx,sz]);
+        Object.assign(escort,{leading:true,path,index:0});
+        G.hop=0;
+        // Ease off the conversation angle so forward leads toward the gum.
         const delta=Math.atan2(P.x-x,P.z-z)-from;
         const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
-        if(Math.abs(turn)>.52){
+        if(Math.abs(turn)>.02){
           trailPan={from,pitch:lookPitch,turn,t:0,yaw:from,lastPitch:lookPitch};
           lookYaw=0;P.yaw=from;
         }

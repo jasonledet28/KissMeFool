@@ -44,11 +44,11 @@ const gamePlanOpening=[
   recommendation:'Let players spot the second piece themselves. As you walk, a basketball rolls past with someone chasing it. Keep playing or follow along.',
   trigger:'After the first pickup and Pigeon’s joke, nearby activities open. Later missions wait until the shoes have a home.',
   objective:'Bring the total to ten for Pigeon’s nest.',
-  action:'Stomp nine more pieces on either sidewalk of the starting street. Watch a basketball roll across your path with Basketball Mouse chasing it. Mrs. Bloom waits by the church on Montgomery Place.',
+  action:'Stomp nine more pieces on either sidewalk of the starting street. Basketball Mouse chases a ball across your path, gathers it on the bounce and runs back out of sight. Mrs. Bloom waits by the church on Montgomery Place.',
   reward:'Build the pickup feedback at 5, 9 and 10 without stopping movement.',
   next:'Find your way back to Pigeon at ten. On early visits he responds differently at 1–4, 5–8 and 9.',
-  retry:'Keep progress through detours. After 45 seconds of active searching without a pickup, Pigeon flies back even while you walk, lands ahead and offers help once per hunt. Choose ✓ and he leads in short flights, then waits beside gum for your stomp. Choose × to keep exploring. Tap the gum counter to pulse the nearest gum on each sidewalk on the map. Keep help markers hidden until after the treehouse.',
-  test:'Find 2/10 unaided. Finish on either sidewalk. Try map help and early returns at 4, 5, 8 and 9. See the ball cross ahead on either sidewalk and the mouse catch it without blocking play. Reset the timer with a pickup at 44 seconds. Accept and decline on separate runs. Check that the offer never interrupts Mrs. Bloom or repeats.',
+  retry:'Keep progress through detours. After 45 seconds of active searching without a pickup, Pigeon flies back even while you walk, lands ahead and offers help once per hunt. Choose ✓ and he walks ahead, waits if you fall behind and stops beside the gum for your stomp. Choose × to keep exploring. Tap the gum counter to pulse the nearest gum on each sidewalk on the map. Keep help markers hidden until after the treehouse.',
+  test:'Find 2/10 unaided. Finish on either sidewalk. Try map help and early returns at 4, 5, 8 and 9. See the ball cross ahead on either sidewalk and the mouse turn and run back with it. Watch him leave while standing still and while walking. Reset the timer with a pickup at 44 seconds. Accept and decline on separate runs. Check that the offer never interrupts Mrs. Bloom or repeats.',
   dialogue:['hunt','gumHelp','count','countMid','countLast']
  },
  {

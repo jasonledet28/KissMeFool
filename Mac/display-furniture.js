@@ -29,64 +29,67 @@ globalThis.ScribbleFurniture=(()=>{
    makers.set(id,draw)
   }
  }
- // Match the district wood, enamel and metal families. Use the same finish in play
- // and on the turntable. Mixed shades keep adjacent strips distinguishable.
+ // Placeable furniture only. Each row gives the finish, district color,
+ // brighter pigment, pigment fraction and original paint IDs. Geometry and
+ // saved pieces keep their IDs. The guide and all 3D views use this table.
+ const finishesByPaint=[
+  ['Jade','pine','#009d82',.80,jade,'#638462'],
+  ['Mint','mint','#68e4b7',.74,mint],
+  ['Tomato','red','#ff413a',.80,red,'#af4738','#b84b38'],
+  ['Sunshine','yellow','#ffbe13',.82,gold,'#ec9f31'],
+  ['Lake','denim','#2279cc',.78,blue],
+  ['Guava','pink','#ff6766',.76,'#ed8f7f','#e48d91','#ee8497','#f49a76'],
+  ['Bubblegum','pink','#ff4a98',.75,'#df7091'],
+  ['Clementine','clay','#ff8415',.78,'#eb913d','#ecaa53','#c75c38'],
+  ['Lime','lime','#b8e837',.70,'#c3ed89','#cdd846'],
+  ['Leaf','green','#68b33f',.72,'#7a893f','#72a748'],
+  ['Grape','denim','#a367d6',.78,'#8771a1'],
+  ['Plum','pink','#702754',.83,'#653957','#693856','#763a55'],
+  ['Turquoise','blue','#00bbb9',.78,'#53b9b9','#74b9b2'],
+  ['Pool','blue','#43c6ed',.76,'#72bed1','#87bec6'],
+  ['Peacock','pine','#076a85',.82,'#255560','#205269'],
+  ['Cherry','red','#aa1e32',.81,'#9d3931','#962f39','#a03829','#aa3433','#963934','#a02d31'],
+  ['Rose','red','#eb3f65',.77,'#bd5251'],
+  ['Lemon','yellow','#ffe771',.76,'#ffda6c','#f6c679'],
+  ['Fir','pine','#075345',.70,'#174a41','#194644','#21584b','#1d4944','#164f52'],
+  ['Deep teal','ink','#103e43',.78,'#163f43'],
+  ['Maple','sand','#f1a045',.72,wood],
+  ['Oak','brown','#c86a32',.60,oak,'#845031'],
+  ['Walnut','umber','#733829',.59,walnut,'#924532'],
+  ['Cocoa','ink','#512e23',.67,'#432c29','#47372b'],
+  ['Cane','sand','#e6a651',.64,'#edb772','#ebbc73','#e6b274','#e7af7a','#cba879','#d4b789'],
+  ['Brass','yellow','#d48313',.78,'#c28a32'],
+  ['Steel','blue','#8bbac7',.50,steel],
+  ['Iron','ink','#203757',.74,'#243855','#263d50','#38404a','#394355','#232f35','#34383e'],
+  ['Slate','denim','#405d7d',.65,'#596874','#4085a4'],
+  ['Glaze','glass','#c5f1d9',.64,'#d6e4ce','#d9e9ba'],
+  ['Cream','paper','#ffeaba',.54,cream],
+  ['Ivory','paper','#fffbec',.55,'#fff8e6','#fff9dc','#fff9e8'],
+  ['Stone','stone','#ded0ad',.45,'#cec8ae'],
+  ['Clay tile','brown','#958779',.55,'#947e6c'],
+  ['Grout','road','#3c3437',.76,'#605450'],
+  ['Ink','ink',null,0,ink]
+ ]
+ function swatches(p){
+  return finishesByPaint.map(([name,key,pigment,amount])=>{
+   const base=p[key]
+   const hex=pigment?base.replace(/[a-f0-9]{2}/gi,(channel,i)=>{
+    const a=parseInt(channel,16),b=parseInt(pigment.slice(i,i+2),16)
+    return Math.round(a+(b-a)*amount).toString(16).padStart(2,'0')
+   }):base
+   return {name,key,hex}
+  })
+ }
  const finishCache=new Map()
  function finishes(T,p){
-  if(finishCache.has(p.name))return finishCache.get(p.name)
-  const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t)
-  const iron=mix(p.denim,p.ink,.56),brick=mix(p.red,'#b5634c',.64)
-  const dark=mix(p.umber,p.ink,.52),map=new Map()
-  function coat(tint,...paints){
-   for(const key of paints)map.set(key,new T.Color(tint))
-  }
-  // Accent paints on the original twelve, including the TV test bars,
-  // locker vents, spool windings and the ribbon on the stack of books.
-  coat(dark,'#47372b')
-  coat(mix(p.pine,p.ink,.46),'#1d4944','#164f52')
-  coat(mix(p.pine,p.ink,.74),'#163f43')
-  coat(p.glass,'#d9e9ba')
-  coat(mix(brick,dark,.42),'#a03829','#aa3433','#963934','#a02d31')
-  coat(mix(p.sand,p.brown,.35),'#e6b274','#e7af7a','#cba879')
-  coat(p.denim,'#596874')
-  coat(p.pink,'#df7091','#f49a76')
-  coat(iron,'#232f35','#34383e','#205269')
-  coat(p.brown,'#845031')
-  coat(p.blue,'#74b9b2')
-  coat(mix(p.blue,p.denim,.55),'#4085a4')
-  coat(mix(iron,brick,.36),'#653957')
-  coat(p.ink,ink)
-  coat(p.brown,oak)
-  coat('#d79b70',wood)
-  coat(p.umber,walnut,'#924532')
-  coat(p.paper,cream)
-  coat(p.yellow,gold,'#ec9f31')
-  coat(p.pine,jade,'#638462')
-  coat(p.mint,mint)
-  coat(brick,red,'#af4738','#b84b38')
-  coat(p.blue,steel,'#87bec6')
-  coat(p.denim,blue)
-  coat(p.green,'#7a893f','#72a748')
-  coat(p.lime,'#c3ed89','#cdd846')
-  coat(p.pink,'#ed8f7f','#e48d91','#ee8497')
-  coat(p.sand,'#edb772','#ebbc73')
-  coat(p.stone,'#cec8ae')
-  coat(p.glass,'#d6e4ce')
-  coat('#fff4da','#fff8e6','#fff9dc','#fff9e8')
-  coat(iron,'#243855','#263d50','#38404a','#394355')
-  coat(dark,'#432c29')
-  coat(p.clay,'#eb913d','#ecaa53','#c75c38')
-  coat(mix(p.yellow,p.brown,.48),'#c28a32')
-  coat(mix(p.sand,p.yellow,.46),'#ffda6c','#f6c679')
-  coat(mix(p.pine,p.ink,.46),'#174a41','#194644','#21584b')
-  coat(mix(p.pine,iron,.36),'#255560')
-  coat(mix(p.blue,p.pine,.48),'#53b9b9')
-  coat(mix(p.blue,p.denim,.27),'#72bed1')
-  coat(mix(brick,dark,.42),'#9d3931','#962f39')
-  coat(mix(brick,p.pink,.24),'#bd5251')
-  coat(mix(p.pink,iron,.68),'#8771a1')
-  coat(mix(iron,brick,.36),'#693856','#763a55')
-  finishCache.set(p.name,map)
+  const signature=JSON.stringify(p),cached=finishCache.get(p.name)
+  if(cached?.signature===signature)return cached.map
+  const map=new Map()
+  swatches(p).forEach(({hex},i)=>{
+   const color=new T.Color(hex)
+   for(const paint of finishesByPaint[i].slice(4))map.set(paint,color)
+  })
+  finishCache.set(p.name,{signature,map})
   return map
  }
 
@@ -487,5 +490,5 @@ globalThis.ScribbleFurniture=(()=>{
   mesh.name=item.name
   return mesh
  }
- return {items,make,addSeries}
+ return {items,make,addSeries,swatches}
 })()

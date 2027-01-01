@@ -1,14 +1,14 @@
 {
-  "build": "2.18.863",
-  "date": "2027-01-01T00:28:01-05:00",
-  "finding": "862 desktop WebKit in six trials. Prototype reduced median cold playground turn 30 to 21 ms. Route p95 remained 15 ms. Loupe matched 68 views. Lot court still stalled, courtyard lettering was displaced. 863 relevant functions matched. No runtime changes.",
-  "next": "Test moving already queued courts into loading while preserving lettering capacity. Compare both turns on iPhone and iPad.",
+  "build": "2.18.865",
+  "date": "2027-01-01T00:42:26-05:00",
+  "finding": "865 signed, ZIP matched 1,514 files. Courts prepared at load, approach prefetch and bird storage reuse. 62 packaged shots and 2,500 paired bird frames matched. Courtyard 43/45 to 31/34 ms. Route p95 12 to 13 ms. Follow-up bird transfer total 18% lower. Desktop WebKit only.",
+  "next": "Check jumps and smooth approaches on iPhone and iPad with native audio. Investigate the single 28 ms bird transfer and sustained frame pacing. Begin a new Playtest for the changes.",
   "read": {
-    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "d6b130ce062de359ae4df194890fbc097ce7c66ac03ec4074f02e51c133b18d2",
-    "FEEDBACK_LOG.md": "adc3158e2d0baea2375345572b01d587cec1d103f0a76902ef48f3358468f808",
-    "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873"
+    "QA_CHECKLIST.md": "91dfdac85f653bf5235171bff6bca2aaa11a8e51a2840a5dd2c2216e1cd9c3be",
+    "FEEDBACK_LOG.md": "f3f224b544241307ff9ba0d4cfe29701c7c82ecf7acf209eefe90862245d3669",
+    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669"
   },
   "watch": {
     "Laces/Mac/world.js": "d33fa72aa27a4c39b01554ead425a1d12630e0c7eac3e3462746d3cb3433bdfa",

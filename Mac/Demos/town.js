@@ -1,6 +1,6 @@
 // Placed residents only advance their walking phase. Start each gesture
 // on entry. The editor and street walkers already own an action clock.
-function townActionClock(){
+function townActionClock(listening=false,painter=false){
  const clocks=new WeakMap()
  return (g,u,t,placed)=>{
   let c=clocks.get(u)
@@ -13,7 +13,7 @@ function townActionClock(){
   c.voice=(c.voice??target)+(target-(c.voice??target))*min(1,(t-c.t)*10)
   g.voice=placed?c.voice:target
   if(c.act!==u.act){c.phase=0;c.t=t;c.act=u.act}
-  const duration=u.act==='Wave'?2:1
+  const duration=u.act==='Wave'?2:(listening||painter)&&u.act==='Idle'?3:1
   c.phase=(c.phase+(t-c.t)*(u.castMotion?.speed??100)/(100*duration))%1
   c.t=t
   const f=placed?c.phase:(u.phase??0)
@@ -21,6 +21,25 @@ function townActionClock(){
   // pops back up for one frame at the start of Idle.
   if(u.act==='Wave')c.wave=ease((f-.07)/.22)*ease((.94-f)/.21)
   g.wave*=c.wave
+  if(listening){
+   // If a passerby interrupts the touch, finish lowering the arm.
+   // Each actor has its own clock even when a model slot is reused.
+   if(u.act==='Idle'){
+    c.touch=ease((f-.19)/.20)*ease((.80-f)/.20)
+    c.touched=t
+   }
+   g.listen=c.touch?c.touch*ease(1-(t-c.touched)/.25):0
+  }
+  if(painter){
+   // Preserve the last brush angle while the wrist comes down when
+   // the player interrupts Idle with a question or greeting.
+   if(u.act==='Idle'){
+    c.brush=ease((f-.22)/.16)*ease((.77-f)/.18)
+    c.stroke=f;c.painted=t
+   }
+   g.trace=c.brush?c.brush*ease(1-(t-c.painted)/.27):0
+   g.phaseCheck=g.trace?c.stroke:f
+  }
   return f
  }
 }
@@ -47,7 +66,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
  // independent wrist, watch and hand fittings on the original skeleton.
  const mail=role==='mail'
  const kit=role==='kid'
- const independentFeature=id=>kit&&/^(hand|shoe)_(left|right)$/.test(id)||
+ const spritz=role==='spritz'
+ const independentFeature=id=>(kit||role==='dance'||spritz)&&/^(hand|shoe)_(left|right)$/.test(id)||
    mail&&/^(satchel(_strap)?|hand_left|hand_right|hat|postal_patch|earring_left|earring_right)$/.test(id)||
    (mail||role==='surveyor')&&id==='glasses'||(mail||role==='pizza'||role==='surveyor')&&/^ear_(left|right)$/.test(id)
  const stock=[...parts.values()].every(p=>independentFeature(p.l.id)||(sharedWearer&&/^(shoe|hand)_(left|right)$/.test(p.l.id))||
@@ -91,12 +111,16 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const l=parts.get(id)?.l,ref=bundle.original?.front?.find(p=>p.id===id)
   return l&&ref&&!bundle.custom[l.k]&&['parent','k','x','y','r','scale','scaleX','scaleY','w','h','px','py','flip'].every(k=>l[k]===ref[k])
  }
+ const dee=role==='dance'&&limbs&&stockHead&&
+  ['head','hair','hat','headwear','mouth','brow_left','eye_left','eye_right','body','shirt_print','prop_right','cord_right',
+   'arm_left','arm_right','shoulder_left','shoulder_right','forearm_left','forearm_right'].every(unchanged)
  const courier=mail&&stockHead&&complete(['head','eye_left','eye_right','mouth'])
  const postalHat=courier&&parts.get('hat')?.l
  const hatRef=postalHat&&bundle.original?.front?.find(p=>p.id==='hat')
  const postCap=hatRef&&postalHat.k===hatRef.k&&postalHat.parent===hatRef.parent&&
    !bundle.custom[postalHat.k]&&unchanged('postal_patch')
  const postFit=postCap&&!unchanged('hat')?{l:postalHat,ref:hatRef}:null
+ const apron=spritz&&['body','shirt_stripes','apron','paint_spots'].every(unchanged)
  const kitShirt=kit&&stock&&unchanged('body')&&unchanged('shirt_stripes')
  const satchel=mail&&['body','satchel_strap','satchel'].every(unchanged)
  // Paint the saved rear costume onto the opposite half of each solid.
@@ -131,8 +155,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
  const hip=torso.origin,body=group(root,hip.x,hip.y,0),neck=skull.origin.clone().sub(hip)
  const head=group(body,neck.x,neck.y,0)
  // An altered garment keeps its drawing and its own pivot.
- const kitShorts=kit&&parts.has('shorts')&&!unchanged('shorts')
- const legs=makeTownLegs(root,body,parts,key,bundle,fit,kitShorts)
+ const savedShorts=(kit||role==='dance'||spritz)&&parts.has('shorts')&&!unchanged('shorts')
+ const legs=makeTownLegs(root,body,parts,key,bundle,fit,savedShorts)
  // Round each silhouette from an interior distance field. A narrow lobe
  // (a tuft or the tip of a finger) has a smaller radius than its base.
  function fit(p,depth,anchor,offset=0){
@@ -343,25 +367,13 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const l=parts.get(k)?.l
   return l&&!bundle.custom[l.k]&&source.get(k)===l.k
  })
- if(kitShirt){
-  // The saved front and back strips used to end at the side seams.
-  // Turn the four grey bands with the shirt, following its curved hem.
-  torso.mesh=new T.Group()
-  const tee=group(torso.mesh,hip.x,hip.y,0)
-  torso.radius=34
-  torso.zAt=x=>34*Math.sqrt(max(0,1-((x-hip.x)/51)**2))
-  torso.tag=221
-  const shape=([y,r,z],a)=>V(r*sin(a),y+3.6*sin(a)**2,z*cos(a))
-  const rows=[[-23,0,0],[-23,51,32],[-17,51,33],[-15,51,33],
-   [-4,51,33],[4,51,34],[16,50.5,34],[24,50,34],
-   [36,49,33],[44,48,32],[56,46,31],[64,44,30],
-   [70,42,28],[76,35,25],[78,0,0]]
-  for(let i=1;i<rows.length;i++){
-   const band=i>=5&&i<=11&&i%2
-   const color=band?0xccc8c1:i===3?0x241d17:paper
-   townFabric.ring(tee,221,color,[rows[i-1],rows[i]],shape,48).name=band?'shirt_stripes':'body'
-  }
+ if(dee){
+  makeDeeShirt(torso,parts.get('shirt_print'))
+  skip.add('shirt_print')
+ }else if(kitShirt||apron){
+  makeTownStripedTee(torso,apron&&parts.get('apron'),parts.get('paint_spots'))
   skip.add('shirt_stripes')
+  if(apron){skip.add('apron');skip.add('paint_spots')}
  }else if(!(cabinet&&sculptTownHead(role,torso,0,skip)))fit(torso,.88)
  mount(torso,body)
  // The stock satchel is a single moving assembly. Keep edited drawings
@@ -469,14 +481,14 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
  }
 
- const lead=skull===torso?0:max(8,torso.radius*.47)
+ const lead=skull===torso?0:spritz&&stockHead?3:max(8,torso.radius*.47)
  const roundFace=stockHead&&(
   role==='king'&&parts.size===23&&skull.l.k==='pose-34d37d837db8e59da9231b8d'&&
     complete(['hat','ear_left','ear_right','eye_left','eye_right','whiskers','nose','mouth'])||
   role==='r18'&&skull.l.k==='pose-097557d7ea6d23d3e9999899'&&complete(['eye_left','eye_right','mouth'])||
   role==='r24'&&parts.size===18&&skull.l.k==='pose-c3306110ae1e325a50bd3bef'&&complete(['lashes','eyes'])||
   role==='r12'&&parts.size===20&&skull.l.k==='pose-994a26a2be359ca6a28dbaeb'&&complete(['tuft','eye_left','eye_right','mouth']))
- if(skull!==torso&&!roundFace){
+ if(skull!==torso&&!roundFace&&!dee){
   if(!(stockHead&&(!mail||courier)&&(role!=='surveyor'||inspector)&&sculptTownHead(role,skull,lead,skip,postCap?parts.get('postal_patch').image:null,postFit)))fit(skull,.91,null,lead)
   mount(skull,head)
   const fittings=['ear_left','ear_right']
@@ -542,7 +554,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const eye=group(head,x-skull.origin.x,y-skull.origin.y,skull.zAt(x,y)-(dino?.55:.27))
   eye.name=id
   const r=l.w*l.scale*(dino?.64:.46)
-  if(kit){
+  if(kit||spritz){
    // Fit the entire ink oval to the cheek instead of letting an eye
    // sphere stick out above the silhouette as Kit turns his head.
    const h=l.h*l.scale*.475
@@ -557,10 +569,6 @@ function makeTown3(key,bundle,images,solver=liveActor){
    eye.rotation.y=id==='eye_left'?-.46:.46
    eye.position.z+=1.4
   }
-  if(role==='spritz'){
-   eye.rotation.y=id==='eye_left'?-.26:.26
-   eye.position.z+=.42
-  }
   if(role==='pizza'){
    eye.rotation.y=id==='eye_left'?-.28:.28
    eye.position.z+=.16
@@ -574,7 +582,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   if(dino)eye.rotation.y=id==='eye_left'?-.66:.66
   if(role==='r16'||role==='buyer'||role==='r10')eye.rotation.y=id==='eye_left'?-.47:.47
   const spot=role==='r10'&&id==='eye_left'
-  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='pizza'?1.38:role==='surveyor'||courier?1.8:role==='spritz'?2.25:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
+  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='pizza'?1.38:role==='surveyor'||courier?1.8:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
   eyes.push(eye);skip.add(id)
  }
  const pony=stock&&role==='r17'&&parts.get('pony')?.l.parent==='forearm_left'
@@ -582,10 +590,13 @@ function makeTown3(key,bundle,images,solver=liveActor){
  const parrot=stock&&role==='r2'&&parts.get('prop')?.l.parent==='shoulder_right'
  const watch=stock&&role==='pizza'&&parts.has('prop_right')
  const plaid=stock&&role==='r10'&&parts.get('waist_shirt')?.l.k==='piece-6594136be551cd98796ce61b'
+ const smile=spritz&&stockHead&&unchanged('mouth')&&makeSpritzSmile(head,skull,parts.get('mouth'),images)
+ if(smile)skip.add('mouth')
  let mouth
  // Fitted facial volumes use the same saved attachment points as the
  // drawing. Keep the bill hinge and eye pivots on the rotating head.
- if(roundFace&&role==='king')mouth=makeKingHead(head,lead,eyes,accents,skip)
+ if(dee)mouth=makeDeeHead(skull,parts,skip,eyes)
+ else if(roundFace&&role==='king')mouth=makeKingHead(head,lead,eyes,accents,skip)
  else if(roundFace){
   skip.add('head')
   const black=0x241d17,paper=0xfff9ea
@@ -651,7 +662,12 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
  }
  const joints=new Map()
- const moveArms=['skater','hoops','ace','nico','pip'].includes(role)?null:makeTownArms(key,body,parts,bundle,joints,fit)
+ if(dee){
+  mount(skull,head)
+  for(const id of parts.keys())if(/^(arm|forearm|hand|shoulder)_(left|right)$/.test(id))skip.add(id)
+  skip.add('prop_right');skip.add('cord_right')
+ }
+ const moveArms=dee?makeDeeArms(body,head,parts,bundle,fit):['skater','hoops','ace','nico','pip'].includes(role)?null:makeTownArms(key,body,parts,bundle,joints,fit)
  if(!moveArms)for(const side of [-1,1]){
   const end=side<0?'left':'right'
   const arm=parts.get('arm_'+end),fore=parts.get('forearm_'+end),hand=parts.get('hand_'+end)
@@ -739,7 +755,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
  for(const [id,p] of parts){
   if(sculpt.has(id))continue
   if(name==='Alien'&&(id==='saucer'||id==='rim'))continue
-  if(skip.has(id)||joints.has(id)||p.mesh||id==='shorts'&&!kitShorts||/^(shoe|leg)_/.test(id))continue
+  if(skip.has(id)||joints.has(id)||p.mesh||id==='shorts'&&!savedShorts||/^(shoe|leg)_/.test(id))continue
   const parent=p.l.parent
   const face=parent==='head'||/^(eye|ear|nose|mouth|hair|hat|muzzle|brow|mustache|tuft|glasses|whisker|lash|freckle|roof|chimney|smoke|horn|spike|top_fin|tail_fin|petals|ring|nest_bird|antenna|cap_patch|helmet_patch|headband_patch|flower_clip|postal_patch|bolt_patch|stars_|scar|nostrils|patch)/.test(id)
   const base=face?skull:torso
@@ -766,7 +782,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(/^(eye|nose|mouth|whisker)/.test(id)&&parts.has('muzzle'))z+=parts.get('muzzle').radius||0
   }
   if(name==='Gus'&&/^eye_/.test(id)){anchor=skull;z=9;thick=.06}
-  if((inspector||courier||kit&&stockHead)&&id==='mouth')z=.18
+  if((inspector||courier||(kit||spritz)&&stockHead)&&id==='mouth')z=.18
   if(stock&&role==='r10'&&id==='mouth')z=1.3
   if(id==='paint_spots'&&parts.get('apron')?.mesh){anchor=parts.get('apron');z=.84}
   if(id==='flower_clip'){anchor=skull;z=16;thick=.17}
@@ -829,10 +845,10 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
   mount(p,target)
  }
- const gesture=townActionClock()
+ const gesture=townActionClock(dee,spritz)
  // Dee's saved cord follows the player at its base and the moving
  // right headphone at its tip. Keep the authored loop between them.
- let followCord
+ let followCord=dee?makeDeeCord(body,head,moveArms.cord):null
  const cord=parts.get('cord_right'),cups=parts.get('headwear')
  if(stock&&role==='dance'&&cord?.mesh&&cups?.mesh&&joints.has('hand_right')){
   const wrist=joints.get('hand_right')
@@ -892,12 +908,26 @@ function makeTown3(key,bundle,images,solver=liveActor){
    head.rotation.x+=.34*check
    head.rotation.z-=.056*check
   }
-  if(role==='spritz'&&stockHead){
-   // The can tips toward the listener, then rights itself on the beat.
-   head.rotation.z+=.045+.062*g.voice*sin(4*PI*phase)
+  if(spritz){
+   // Lean away to judge the wall, follow the rising stroke, then
+   // give it a single satisfied nod. No spray until the mural reveal.
+   const f=g.phaseCheck,stroke=ease((f-.39)/.18)
+   const study=u.act==='Idle'?ease((f-.09)/.15)*ease((.86-f)/.13):0
+   const nod=u.act==='Idle'?sin(PI*clamp((f-.65)/.16))**2:0
    const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
-   const glance=sin(bearing-root.rotation.y)
-   head.rotation.y+=.085*g.wave+1.02*glance**3*ease((cos(bearing-root.rotation.y)+.83)/.83)
+   const angle=bearing-root.rotation.y
+   g.offer=sin(2*angle)**2;g.profile=sin(angle)**2
+   body.position.x+=2.5*g.sway-3.8*study
+   body.position.y-=2.15*study+2.2*nod
+   body.rotation.x-=.072*study
+   body.rotation.z+=.031*study-.016*g.sway
+   body.rotation.y+=.071*g.trace-.049*g.drive
+   if(stockHead){
+    head.position.y=neck.y+3.2
+    head.rotation.z+=.052+.047*g.voice*sin(4*PI*phase)-.115*study+.055*g.trace*stroke
+    head.rotation.y=.64*sin(angle)**3*ease((cos(angle)+.77)/.77)+.11*g.trace+.044*g.drive-g.profile*body.rotation.y
+    head.rotation.x+=.029*g.drive+.12*nod+.077*g.trace*(1-2*stroke)
+   }
   }
   if(name==='Alien'){
    // Keep the pilot seated through the glide. Only the craft banks.
@@ -908,7 +938,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    // Look along the pavement as the weight moves from heel to toe.
    // Both eyes travel with the head, even through a side-on pass.
    if(skull!==torso){
-    head.rotation.y+=g.weight*.145*sin(g.phase*TAU-.6)+g.voice*.31*sin(t*2.7)
+    head.rotation.y+=(g.weight*.145*sin(g.phase*TAU-.6)+g.voice*.31*sin(t*2.7))*(spritz?.43:1)
    }
    const beat=listen*(1-g.weight)
    if(mail){
@@ -952,6 +982,33 @@ function makeTown3(key,bundle,images,solver=liveActor){
   if(stock&&sharedWearer){
    head.position.z=neck.z-7*g.wave
    head.rotation.x-=.07*g.wave
+  }
+  if(dee){
+   // Let Dee look towards the listener as he goes by. All of the face,
+   // hair and headphones turn as one assembly about the neckline.
+   const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
+   const turn=bearing-root.rotation.y
+   const glance=sin(turn)**3*ease((cos(turn)+.78)/.78)
+   head.position.z=14
+   head.rotation.y+=.56*glance
+   g.offer=sin(2*turn)**2
+   head.rotation.z-=.038
+   // A toe finds the rhythm. The shoulder and the listening nod follow
+   // in succession while the same two soles continue to meet the ground.
+   const f=phase
+   const pause=u.act==='Idle'?ease(f/.14)*ease((1-f)/.14):0
+   const beat=(delay)=>pause*(.5-.5*cos(TAU*(4*f-delay)))**2
+   const dip=beat(0),answer=beat(.16),nod=beat(.32)
+   const listenIn=pause*ease((f-.24)/.14)*ease((.80-f)/.19)
+   head.rotation.y-=.30*glance*g.listen
+   g.tap=.60*dip
+   body.position.x+=-3.6*listenIn+2*g.sway
+   body.position.y+=-5.8*dip+.4*g.rise
+   body.rotation.z+=.049*answer+.021*g.sway-.036*g.wave
+   body.rotation.y+=.084*answer-.066*g.drive
+   head.rotation.z+=.075*listenIn+.03*answer-.05*g.sway+.051*g.wave
+   head.rotation.x+=.125*nod-.035*listenIn-.052*g.wave+.038*g.drive
+   head.rotation.y+=.045*g.wave-.058*g.drive
   }
   if(delivery)delivery(g,hop)
   legs(g,t,hop)
@@ -1007,8 +1064,13 @@ function makeTown3(key,bundle,images,solver=liveActor){
     wrist.rotation.y=side*2.59*ease(clamp(wave/.72))
    }
   }
-  if(followCord)followCord()
+  if(followCord)followCord(g)
   for(const eye of eyes)eye.scale.y=still?1:1-.92*max(0,1-abs(t%3.72-2.4)/.078)
+  if(smile){
+   const f=g.phaseCheck
+   const pleased=u.act==='Idle'?ease((f-.61)/.11)*ease((.91-f)/.13):0
+   smile(talk,chat,pleased)
+  }
   if(skull.chin)skull.chin.position.y=talk?-3.6*chat:0
   if(roundFace&&role==='r12'&&mouth)mouth.rotation.x=talk?.135+.10*chat:0
   else if(mouth)mouth.scale.y=talk?1.25+.49*chat:1
