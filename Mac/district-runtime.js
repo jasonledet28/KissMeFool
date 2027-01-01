@@ -257,7 +257,7 @@ function addDistrict(data,texture){
    if(rail&&buildings.has(l)&&!data.world?.[rail.o.id])buildings.get(l).rail={rail,dx:rx-x,dz:rz-z}
    const sx=rx,sz=rz+nz*.36
    if(!salePlaced&&nz&&Math.abs(fz-zOf('1st'))<7&&Math.abs(x-AVE[1])<36&&span>1.8&&!blocked(sx,sz+nz*.6,.38)){
-    const sale=streetModel3(T,'stoopSale',{tone})
+    const sale=blockFixture(T,streetModel3(T,'stoopSale',{tone}),'stoopSale',c)
     sale.name='Stoop sale';sale.scale.setScalar(.016)
     put(sale,sx,H(sx,sz)+SWALK_LIFT,sz,angle,55,.24)
     solids.push({x:sx,z:sz+.08*nz,hx:.78,hz:.33,h:1.4});salePlaced=true
@@ -979,6 +979,16 @@ function addDistrict(data,texture){
    return blockFixture(T,model,id,c)
   })
   m.scale.multiplyScalar(scale)
+  // Fit the rigid cart to the four wheel contacts after any saved move, turn or resize.
+  if(id==='pretzelCart'||id==='iceCreamCart'){
+   m.userData.fitGrade=(px,pz,yaw)=>{
+    const sx=54*m.scale.x,sz=23*m.scale.z,cos=Math.cos(yaw),sin=Math.sin(yaw)
+    const height=(u,v)=>surfaceY(px+u*cos+v*sin,pz+v*cos-u*sin,true)
+    const a=height(-sx,-sz),b=height(sx,-sz),d=height(-sx,sz),e=height(sx,sz)
+    m.rotation.set(Math.atan2(a+b-d-e,4*sz),yaw,Math.atan2(b+e-a-d,4*sx),'YXZ')
+    m.position.y=(a+b+d+e)/4-.8*m.scale.y
+   }
+  }
   return put(m,x,y,z,angle,id==='plane'||streetKit.defs[id].layer==='Trees'?63:44,streetKit.defs[id].layer==='Trees'?.72:id==='guard'?.86:.21)
  }
  // Procedural props need stable addresses independent of the current pose.

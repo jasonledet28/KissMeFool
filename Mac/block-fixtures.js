@@ -2,7 +2,7 @@
 const fixtureTrees=new Set(['blossom','pear','sycamore','plane','ginkgo','winter','spruce'])
 const fixtureProps=new Set(['worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant',
  'lamp','globe','lantern','mail','postbox','pay','meter','rack','cone','trafficBarrel','pot','tub','planter',
- 'crate','fruit','table','parasol'])
+ 'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])
 function hasBlockFixture(id){
  return fixtureTrees.has(id)||fixtureProps.has(id)
 }
@@ -10,7 +10,7 @@ function hasBlockFixture(id){
 // are in the original drawing units, so every mark moves with its fixture.
 function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
  // The park light and edition-specific paper box are gameplay variants.
- const tree=fixtureTrees.has(id)
+ const tree=fixtureTrees.has(id),foodCart=id==='pretzelCart'||id==='iceCreamCart'
  if(!hasBlockFixture(id)&&id!=='newsBox'&&id!=='parkLight')return model
  if(model.userData.blockFixture)return model
  if(model.userData.binBody)id=({wire:'litter',steel:'can',cart:'trolley'})[model.userData.binBody]||id
@@ -26,7 +26,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   if(tree&&!['977456','ac8554','cdb58b'].includes(hex))continue
   // Fold the light fabric into shade so it stays visible against the sky.
   if(['302d29','fff4da',palette.ink.slice(1)].includes(hex))continue
-  if(hex===palette.paper.slice(1)&&id!=='fruit'&&id!=='parasol')continue
+  if(hex===palette.paper.slice(1)&&id!=='fruit'&&id!=='parasol'&&!foodCart)continue
   const fill=new Uint8Array(3*p.count),base=new Uint8Array(3*p.count)
   const color=mat.color.toArray().map(c=>Math.round(c*255))
   for(let i=0;i<p.count;i+=3){
@@ -48,7 +48,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
  function mark(x,y,X,Y,z,width,color){
   const c=new T.Color(color),dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)
   // The nail heads and short grain marks only need a tapered quad.
-  const steps=(id==='crate'||id==='fruit')&&L<19?1:3
+  const steps=(id==='crate'||id==='fruit'||foodCart||id==='stoopSale')&&L<19?1:3
   let previous
   for(let i=0;i<=steps;i++){
    const t=i/steps,a=x+dx*t,b=y+dy*t,h=typeof z==='function'?z(a,b):z
@@ -110,11 +110,51 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   }
   rim(17,8,7,12,0,12,()=>72.7,1.45,pine)
   rim(17,8,7,12,-3,2,()=>61.2,.85,brown)
- }else if(id==='parasol'){
+ }else if(id==='parasol'||foodCart){
+  const ice=id==='iceCreamCart'
+  const stripe=ice?palette.pink:foodCart?palette.yellow:red
+  const cy=foodCart?118:108
   for(let i=0;i<12;i++){
    const start=i*8+(i%2?1:2)
-   rim(0,0,74,96,start,4,j=>107-6*Math.sin((j%8)*Math.PI/8),.84,i%2?palette.paper:red)
+   rim(foodCart?-3:0,foodCart?-13:0,74,96,start,4,j=>cy-1-6*Math.sin((j%8)*Math.PI/8),.84,i%2?palette.paper:stripe)
   }
+  if(foodCart){
+   // Follow the counter lip and the enamel sign, leaving the type clear.
+   const body=ice?palette.mint:red,sign=ice?palette.paper:palette.yellow
+   seam(-76,67,152,24.64,palette.paper,1.6)
+   seam(-59,56.3,119,24.64,sign,1.24)
+   seam(-58,31.9,118,24.64,sign,1.58)
+   for(const x of [-58.7,58.7]){
+    mark(x,32,x+.08,55,24.64,1.18,sign)
+    for(const y of [35,53])mark(x*.94,y,x*.94+1.3,y+.12,24.64,1.9,brown)
+   }
+   for(const side of [-1,1]){
+    // Wheel wells sit proud of the kick plate on both faces.
+    mark(-38*side,22,9*side,22.2,21.64*side,1.4,body)
+    mark(13*side,22,34*side,21.84,21.64*side,1.05,body)
+   }
+   // Service hatch and louvres on the vendor side.
+   mark(75,67,-74,66.94,-24.64,1.4,palette.paper)
+   mark(58,58,-58,58.1,-21.64,1.18,body)
+   mark(58,32,-58,31.95,-21.64,1.35,body)
+   for(const x of [-58,0,58])mark(x,58,x+.1,32,-21.64,1.12,body)
+   for(const y of [40,44,48])mark(-32,y,-50,y-.1,-21.64,1.72,body)
+   for(const x of [-9,9])mark(x,51,x+.08,42,-21.64,2.2,body)
+  }
+ }else if(id==='stoopSale'){
+  // Trace the paper edges under the tape, outside the original lettering.
+  seam(-26,65.4,53,-10.94,palette.paper,.78)
+  mark(-26.6,66,-27,90,-10.94,.86,palette.paper)
+  mark(26.3,89,26.2,65,-10.94,.82,palette.paper)
+  mark(-19,93,18,93.15,-10.94,.71,palette.paper)
+  seam(-32,34.22,64,14.12,brown,.96)
+  mark(31,34.3,-30,34.16,-14.12,1,brown)
+  // Dog-eared record bin and picture frame. Keep the price card legible.
+  for(const y of [2,14.92])seam(22,y,26,24.61,brown,.88)
+  for(const x of [23,46])mark(x,12.6,x+.95,12.5,24.61,1.26,brown)
+  mark(-45.1,1,-45,31,14.61,.94,brown)
+  seam(-45,31,25,14.61,brown,.87)
+  mark(-44,1,-21,1.12,14.61,.89,brown)
  }else if(id==='worksite'){
   // A few chips on the covered walkway and a broken edge on the concrete.
   seam(-261,134,137,193.2,pine,2.4)

@@ -20,11 +20,19 @@ upgrade()
 const cards=k=>logic.dialogueCards(k,scene.dialogue)
 assert.equal(cards('wire').at(-1).label,'Deal!')
 assert.equal(cards('hunt').length,2)
-assert.match(cards('hunt')[1].text,/nine more/i)
+const lesson=['walk','jump','hunt'].flatMap(cards)
+assert.deepEqual(lesson.map(c=>c.text),[
+ 'My nest is falling apart! I need some gum to patch it up.',
+ 'See that gum? Walk over to it…',
+ 'Now jump on the gum!',
+ 'Perfect! Bring me nine more. I’ll be at the nest!',
+ 'Maybe now I can sit in my nest without falling through.'
+])
+assert.deepEqual(lesson.map(c=>c.button),['next','wait','wait','next','check'])
 assert.match(cards('tree')[0].text,/fixed my place/i)
 assert(!scene.dialogue.coins)
 for(const id of ['walk','jump'])assert.equal(cards(id).at(-1).button,'wait')
-for(const [id,archived] of Object.entries(scene.openingArchive||{})){
+for(const [id,archived] of Object.entries({...scene.openingArchive,...scene.nestLessonArchive})){
  const custom=structuredClone(archived)
  custom[0].text+='!'
  const other={dialogue:{[id]:custom}}

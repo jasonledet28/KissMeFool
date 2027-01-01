@@ -6,6 +6,9 @@ class Scene extends T.Scene {constructor(){super();worlds.push(this)}}
 const context=vm.createContext({THREE:{...T,Scene},cam:new T.PerspectiveCamera(),scene:new T.Scene(),
  console:{warn:(...args)=>{throw args.at(-1)}},INTERIOR:{on:false},INTRO:{},sidewalkPeople:[],people:[],
  shoeRoot:new T.Group(),state:'play',now:0})
+// Measure authored poses at all 120 phases. Holding each pose for the
+// game's 12 Hz exposure aliases the short flight interval in Run.
+context.review=true
 context.window=context
 context.cam.position.set(0,1,5)
 const r=fs.readFileSync(process.argv[2]||'Scribble Animator.app/Contents/Resources/runtime.js','utf8'),start=r.lastIndexOf('window.makeOpeningCast=')
@@ -40,6 +43,22 @@ for(const act of ['Idle','Walk','Run','Talk','Wave','Car']){
    assert(root?.visible)
    root.updateMatrixWorld(true)
    const body=root.children[0],q=body.quaternion.clone().invert()
+   if(act==='Car'&&dir<2){
+    // F1244. The patrol car is 1.986 wide and 1.54 high before the
+    // street's 1/1.4 conversion. Include the cap, visor and cup rim.
+    const side=1.986/2.8,roof=(1.54*50-7)/70
+    const doorZ=side-.39+1.24*u.corner3.out
+    const cup=root.getObjectByName('Peaked patrol cap').parent.parent
+    cup.traverseVisible(m=>{
+     if(!m.isMesh)return
+     const p=m.geometry.attributes.position
+     for(let j=0;j<p.count;j++){
+      v.fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld)
+      if(Math.abs(doorZ+v.z)<=side-6/70)
+       assert(v.y<roof-.03,'Patrol roof contact at direction '+dir+' sample '+i)
+     }
+    })
+   }
    const shoes=root.children.filter(o=>/high-top$/i.test(o.name))
    assert.equal(shoes.length,2)
    let low=Infinity

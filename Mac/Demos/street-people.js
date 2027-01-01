@@ -661,7 +661,7 @@ const syncPeople3=(()=>{
   hidden.set(m,m.layers.mask);m.layers.mask=0
   root.visible=true
   m.getWorldPosition(root.position)
-  if(holdCastPose(root,m,t)){
+  if(!(cop&&corner)&&holdCastPose(root,m,t)){
    if(!corner)root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
    return
   }
@@ -679,11 +679,19 @@ const syncPeople3=(()=>{
   const breath=u.act==='Rest'?0:sin(t*TAU/3)*(1-weight)
   const rise=-weight*cos(beat-1)*(run?3.5:2)*clamp((u.castMotion?.bounce??100)/100,.2,1.6)
   root.scale.setScalar(size)
-  root.rotation.y=corner?(-PI/2+1.22*(1-out)*(1-2*corner.turn)+.29*look):Math.atan2(u.hx??0,u.hz??1)
-  body.position.set(3*sway,94-30*dip-26*(1-out)+rise+breath,12*reach)
-  body.rotation.set(lean+.42*dip+.09*reach+.66*(1-out),-.07*drive,roll-.032*wave)
+  // Turn at the door and tuck before the rim crosses the jamb. The car
+  // hides the seated part of the move. Reverse the same path on exit.
+  const tuck=ease((1-out)/.45)
+  if(corner){
+   const faceCar=ease((1-out)/.26)
+   root.rotation.y=-PI/2-PI/2*faceCar+.29*look
+   root.position.x+=.27*faceCar
+   root.position.z+=1.24*(ease(out/.58)-out)+.23*tuck
+  }else root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
+  body.position.set(3*sway,94-30*dip-13*tuck+rise+breath,12*reach)
+  body.rotation.set(lean+.42*dip+.09*reach+1.02*tuck,-.07*drive,roll-.032*wave)
   head.position.y=82-.84*weight*cos(beat-1.94)+.4*breath
-  head.rotation.set(.14*dip-.08*look+.013*breath-.46*lean-.027*weight*cos(beat-1.8)+.045*chat*sin(2*phrase),
+  head.rotation.set(.78*tuck+.14*dip-.08*look+.013*breath-.46*lean-.027*weight*cos(beat-1.8)+.045*chat*sin(2*phrase),
     .52*look+.06*drive-.12*reach,.13*look-.5*roll+.046*chat-.068*wave)
   // A passing officer looks down the sidewalk as he walks. The glance
   // follows travel direction, never the camera. Orbiting a frozen pose

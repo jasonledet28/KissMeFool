@@ -401,7 +401,7 @@ window.runLab=async data=>{
  }else window.openingCast=null
  window.gameSound.configure(data)
  if(!data.lineup&&!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
- const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive,dealArchive:data.dealArchive}
+ const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive,dealArchive:data.dealArchive,nestLessonArchive:data.nestLessonArchive}
  upgradeGumLesson(story)
  upgradeTreehouseWelcome(story)
  upgradeOpening(story)

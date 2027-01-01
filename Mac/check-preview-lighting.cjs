@@ -17,8 +17,8 @@ const api=Function('localStorage','gameToolsKey',shared+'\n'+lighting+
  '\nreturn {reviewLighting,reviewFixture,streetKit,streetModel3,streetLook,blockFixture,hasBlockFixture}')(
  {getItem:()=>JSON.stringify(settings)},'test')
 const ids=api.streetKit.list.map(row=>row.id).filter(api.hasBlockFixture)
-assert.equal(ids.length,33)
-for(const id of ['crate','fruit','table','parasol'])assert(ids.includes(id),id)
+assert.equal(ids.length,36)
+for(const id of ['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])assert(ids.includes(id),id)
 const light=api.reviewLighting(T)
 const bindings=new Set()
 function snapshot(model){

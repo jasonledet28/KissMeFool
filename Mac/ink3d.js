@@ -1111,9 +1111,9 @@ function streetModel3(T,id,opt={}){
   function parasol(x,y,z,r,base=0,stripe=red){
    const peak=y+r*.52
    drum(x,z,base,peak-base,1.8,iron)
-   // On the patio, sew each edge with one shared four-sided profile
-   // instead of capping a new cylinder at every sample. Keep cart art intact.
-   const patio=id==='parasol',thread=[]
+   // Sew each edge with one shared four-sided profile
+   // instead of capping a new cylinder at every sample. Keep the original hot dog cart intact.
+   const patio=id==='parasol'||id==='pretzelCart'||id==='iceCreamCart',thread=[]
    function seam(a,b,start,radius){
     function ring([u,v,w],t){
      const dx=radius*Math.sin(t),dz=radius*Math.cos(t)
@@ -1148,11 +1148,17 @@ function streetModel3(T,id,opt={}){
    if(patio)add(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(thread,3)),ink)
    dot(x,peak+2,z,3,sun)
   }
-  function wheel(x,y,z,r){
-   hoop(x,y,z,r,1.7,ink)
-   hoop(x,y,z,r-2.5,.7,stone)
-   for(let i=0;i<8;i++)bar([x,y,z],[x+r*Math.cos(i*pi/4),y+r*Math.sin(i*pi/4),z],.44,iron)
-   disc(x,y,z,2.5,iron,6)
+  function wheel(x,y,z,r,light=false){
+   if(light){
+    // Preserve both rims and all eight spokes at pavement height.
+    shape(a=>new T.TorusGeometry(r,1.7+a,4,20).toNonIndexed().translate(x,y,z),ink,.72)
+    shape(a=>new T.TorusGeometry(r-2.5,.7+a,4,20).toNonIndexed().translate(x,y,z),stone,.72)
+   }else{
+    hoop(x,y,z,r,1.7,ink)
+    hoop(x,y,z,r-2.5,.7,stone)
+   }
+   for(let i=0;i<8;i++)bar([x,y,z],[x+r*Math.cos(i*pi/4),y+r*Math.sin(i*pi/4),z],.44,iron,.44,0,light?4:7)
+   bar([x,y,z-3],[x,y,z+3],2.5,iron,2.5,.8,light?8:20)
   }
   function flowers(x,y,z,size){
    for(let i=0;i<7;i++){
@@ -2295,6 +2301,8 @@ function streetModel3(T,id,opt={}){
     break
    }
    case 'stoopSale':{
+    // Keep the scallops, finial and portrait beads small relative to the shade.
+    const bead=(x,y,z,r,c,b)=>shape(a=>new T.SphereGeometry(r+a,6,4).translate(x,y,z),c,b)
     const hues=[denim,red,leaf,yellow,pink,blue]
     for(const s of sides)for(const q of sides)tube([s*29,1,q*12],[s*23,35,q*10],1.6,brown)
     board(0,35,0,66,3,28,wood)
@@ -2304,13 +2312,13 @@ function streetModel3(T,id,opt={}){
      board(-17+i%2,38+i*3.3,10.1,12,1,.4,ivory,0,0)
     }
     // Flea-market lamp with a scalloped shade.
-    drum(19,0,37,2,8,iron)
-    drum(19,0,39,16,1.4,iron)
-    oval(19,43,0,5,6,5,mint)
+    drum(19,0,36.5,2.5,8,iron,8,1,12)
+    drum(19,0,39,16,1.4,iron,1.4,1,8)
+    shape(a=>new T.SphereGeometry(1,12,8).scale(5+a,6+a,5+a).translate(19,43,0),mint)
     drum(19,0,53,11,11,ivory,6)
-    for(let i=0;i<14;i++)dot(19+9.6*Math.cos(i*pi/7),53,9.6*Math.sin(i*pi/7),2,ivory,.4)
-    dot(19,65,0,1.8,wood)
-    board(0,48,-12,2,45,2,brown)
+    for(let i=0;i<14;i++)bead(19+9.6*Math.cos(i*pi/7),53,9.6*Math.sin(i*pi/7),2,ivory,.4)
+    bead(19,65,0,1.8,wood,.65)
+    board(0,48,-12,2,45,1.6,brown)
     // Marker strokes on the front of the taped card, shared by every stoop.
     const card=new T.Shape()
     card.moveTo(-27,59.7);card.lineTo(-27.7,88.1);card.quadraticCurveTo(2,89.4,27.3,88.4)
@@ -2356,9 +2364,9 @@ function streetModel3(T,id,opt={}){
     word('1',35,9,26,4)
     board(-33,16,13,26,32,3,brown)
     board(-33,16,15,22,28,1,denim)
-    oval(-34,11,16,7,7,1.3,ivory)
+    shape(a=>new T.SphereGeometry(1,12,8).scale(7+a,7+a,1.3+a).translate(-34,11,16),ivory)
     disc(-32,18,16,5,ivory)
-    dot(-30,19,17.5,.8,ink,0)
+    bead(-30,19,17.5,.8,ink,0)
     bar([-28,17,17],[-24,16,17],1.6,yellow,.1,.4)
     for(const j of [-1,0,1])bar([-32+2*j,22,17],[-32+3*j,26,17],1.7,yellow,.3,.35)
     break
@@ -2478,21 +2486,25 @@ function streetModel3(T,id,opt={}){
     break
    case 'iceCreamCart':
    case 'pretzelCart':{
-    const ice=id==='iceCreamCart',stripe=ice?'#e98793':sun
-    for(const x of [-54,54])for(const z of sides)wheel(x,15,z*23,12.5)
-    board(0,43,0,146,48,43,ice?'#8acbbd':red)
+    const ice=id==='iceCreamCart',stripe=ice?pink:sun
+    for(const x of [-54,54])for(const z of sides)wheel(x,15,z*23,12.5,true)
+    board(0,43,0,146,48,43,ice?mint:red)
     board(0,68,0,154,4,49,paper)
     board(0,44,23,119,26,3,ice?paper:sun)
     word(ice?'ICE CREAM':'PRETZELS',0,44,25.6,10.5)
     if(ice){
-     for(const x of [-42,42])board(x,72,0,43,4,34,iron)
-     drum(0,8,70,22,2,'#d89755',11)
+     for(const x of [-42,42]){
+      board(x,72,0,43,4,34,iron)
+      for(const s of sides)board(x+5*s,75.5,0,2,3,2,iron)
+      board(x,78,0,12,2,2,stone)
+     }
+     drum(0,8,70,22,2,clay,11,1,12)
      dot(0,96,8,12,stripe);dot(0,107,8,9,paper);dot(1,116,8,3,red)
     }else{
      for(const x of [-38,0,38]){
       const loop=[[10,73],[-9,92],[-15,89],[-15,81],[-10,76],[0,73],[10,76],[15,81],[15,89],[9,92],[-10,73]]
-      stroke(loop.map(([a,b])=>[x+a,b,6]),2.7,'#b76732')
-      for(const a of [-12,12])dot(x+a,86,8.6,1,paper,0)
+      stroke(loop.map(([a,b])=>[x+a,b-1.25,6]),2.7,'#b56c3c')
+      for(const a of [-15,15])shape(r=>new T.SphereGeometry(1+r,6,4).translate(x+a,84.75,7.95),paper,0)
      }
     }
     parasol(-3,118,-13,74,69,stripe)

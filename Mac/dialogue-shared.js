@@ -26,6 +26,27 @@ function dialogueLabel(card){
 // speaker or control is an authored variant and remains playable.
 function upgradeOpening(scene){
  const d=scene.dialogue
+ // The motivation moves ahead of the walk. Recognize both the former stock
+ // hunt and the saved request-first take, even in previously migrated scenes.
+ if(d&&!scene.nestLessonArchive){
+  const old={},walk=d.walk?.[0],hunt=d.hunt
+  if(validDialogue('walk',d.walk)&&d.walk.length===1&&walk.speaker==='Pigeon'&&
+    walk.text==='Walk over to this gum…'&&Object.keys(walk).length===4){
+   old.walk=d.walk
+   d.walk=dialogueBook.walk.cards.map(c=>c.button==='wait'?{...c,hint:walk.hint}:{...c})
+  }
+  if(validDialogue('hunt',hunt)&&hunt.length===2&&hunt[0].button==='next'&&hunt[1].button==='check'){
+   const request='Bring me nine more. I’ll be at the nest!'
+   const joke='Perfect! Maybe now I can sit in my nest without falling through.'
+   const [ask,quip]=hunt[0].text===request?hunt:[hunt[1],hunt[0]]
+   if(ask.text===request&&quip.text===joke&&ask.speaker==='Pigeon'&&quip.speaker==='Pigeon'&&
+     ask.icon==='exclaim'&&Object.keys(ask).length===4&&Object.keys(quip).length===3){
+    old.hunt=hunt
+    delete d.hunt
+   }
+  }
+  if(Object.keys(old).length)scene.nestLessonArchive=old
+ }
  // A saved no-hint lesson can outlive the defaults. Preserve its control,
  // hint and any authored variants. Run independently of earlier archives.
  if(d&&!scene.dealArchive){

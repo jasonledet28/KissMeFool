@@ -1,19 +1,19 @@
 {
-  "build": "2.18.851",
-  "date": "2026-12-31T22:24:46-05:00",
-  "finding": "851 isolated WebKit passed all four produce and café previews. Standalone ink3d and the embedded runtime and editor sources agree on the mint cup. At 40% detail, tabletop ink stays attached and the umbrella hem closes from both sides.",
-  "next": "Physical phone and live app remain untested. The review used a saved world copy with temporary sidewalk placements.",
+  "build": "2.18.853",
+  "date": "2026-12-31T22:35:48-05:00",
+  "finding": "853 packaged WebKit passed three street models in narrow and wide Studio, thumbnails and saved gameplay at 40 and 100% detail. Pretzel and ice cream wheel contacts measured within 0.0001 m. Hot dog screenshot identical to baseline.",
+  "next": "Check physical phone and live app separately. Canal railing still obscures the saved ice cream label from straight across the railing. Its text reads on the sidewalk approach.",
   "read": {
     "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "5479bc6af8da0b97e4720e199a24833a39e3c3da6a12ee5466d083e8a5fc97bc",
-    "QA_CHECKLIST.md": "eda03808a50a85d53427d0c0a1979ba3cef4b6ad9f4e2d7bf8118faf3a104a28",
-    "GAMEPLAY_STANDARDS.md": "b60a727782b8df23cc0281863a30c00f055235308cd3acc0b13f78a0c88010e2",
+    "FEEDBACK_LOG.md": "888dd3d8ed15695a6a67f0b63899ca4c3f0845f31f082d9512473adfe83a0e66",
+    "QA_CHECKLIST.md": "335686f36534112da299b9fbaf1af2cb69782ad2788de5fb4048d45bfdf7f220",
+    "GAMEPLAY_STANDARDS.md": "eb17dd90eaef1d6970052772c8a64b929f3ae6f390d9a9292e24511e1d4a0340",
     "UX_STANDARDS.md": "9e7508f29f89efdba6b3c14012b51c8c5ed285abc840233632fc6f5ed7650886",
     "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "b95242793309dd383a31af472ddc74b0c8e7f73ffdf0916709b06e36aa32174b",
+    "Laces/Mac/runtime.js": "d5c8b855334b537950703c7855ca6c908fed08e088f035710cac4d84d928bdd6",
     "Laces/Mac/editor.js": "74fff380e32a35456b451348895d6479df31184ecda578a4dddc1a29054b6408",
     "Laces/Character Parts.html": "5f0a391aaab4c294f1d262a0944adea8657b5f434263726101a9c7cf6b26c68d",
     "Laces/Mac/build.sh": "c0e3daa4f2e5b70573f9278f951f3065ba315b0e334b6fad7726651d59608e64"

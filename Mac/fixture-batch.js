@@ -5,7 +5,7 @@ const packedFixtureIds=new Set(['board','stop','yield','oneway','noPark','cycle'
  'fence','chainFence','chainGap','woodFence','stoneFence','roof'])
 const fixtureLightIds=new Set(['lamp','globe','lantern','parkLight'])
 const furnitureIds=new Set(['bench','litter','can','recycle','trolley','blueCart','cone','trafficBarrel','news','postbox',
- 'crate','fruit','table','parasol'])
+ 'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])
 const fixtureCurveRanges=new WeakMap()
 // Match the grade fitter in addStreetArt. Any material reaching the ground
 // needs its own position buffer for each placement, even on a level street.
@@ -87,7 +87,8 @@ function packLight3(T,group,id,shadows=globalThis.worldShadows){
   // Keep individual pick extents on carts and steel cans. Their wheels,
   // lettering and lids otherwise expand the box at diagonal angles.
   if(group.userData.binBody==='cart'||group.userData.binBody==='steel')end=start+1
-  else if(furnitureIds.has(id)){
+  // Keep each sale in one local solid batch instead of alternating five base and upper draws.
+  else if(furnitureIds.has(id)&&id!=='stoopSale'){
    const graded=atGrade3(children[start].geometry)
    end=start+1
    while(end<children.length&&atGrade3(children[end].geometry)===graded)end++

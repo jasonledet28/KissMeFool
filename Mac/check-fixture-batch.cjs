@@ -92,7 +92,7 @@ function check(id,opt={},count=1,shade=false,grade=false,active=true){
   assert.deepEqual(x.faces,y.faces,id+' at '+pct+'%')
   if(active){
    // At-grade boards and feet stay editable separately from fixed surfaces.
-   const gradeRun=['crate','fruit','table','parasol'].includes(id)
+   const gradeRun=['crate','fruit','table','parasol','pretzelCart','iceCreamCart'].includes(id)
    assert(y.calls<=1+Number(!!opt.studyOutlines)+Number(shade)+Number(gradeRun),id+' calls '+y.calls)
    assert(y.bytes<x.bytes,id+' bytes '+y.bytes+' vs '+x.bytes)
   }else assert.equal(y.calls,x.calls,id)
@@ -135,7 +135,7 @@ for(const id of ['traffic','signal'])check(id,{tone:0,live:true},1,false,false,f
 const sign=compact.fixtureDefault('post')
 sign.faces[2]={face:'parking',angle:180,y:78,text:'2 HR'}
 check('post',{tone:1,fixtureKit:sign},4)
-measure('Market',['crate','fruit','table','parasol'],true)
+measure('Market',['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'],true)
 measure('Lights',['lamp','globe','lantern','parkLight'],true)
 for(const pole of ['green','park','iron']){
  const lamp={...compact.fixtureDefault('globe'),pole,arm:'curve',banner:'left',angle:90,head:'parkLight'}

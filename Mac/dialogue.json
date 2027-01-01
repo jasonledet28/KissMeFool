@@ -595,10 +595,15 @@
   "walk": {
     "group": "FTUE",
     "title": "Walk to the gum",
-    "event": "Approach the first piece",
+    "event": "Learn why Pigeon needs gum, then approach the first piece",
     "cards": [
       {
-        "text": "Walk over to this gum…",
+        "text": "My nest is falling apart! I need some gum to patch it up.",
+        "speaker": "Pigeon",
+        "button": "next"
+      },
+      {
+        "text": "See that gum? Walk over to it…",
         "speaker": "Pigeon",
         "button": "wait",
         "hint": "Press W or ↑ to walk."
@@ -624,15 +629,15 @@
     "event": "Gum hunt begins",
     "cards": [
       {
-        "text": "Perfect! Maybe now I can sit in my nest without falling through.",
+        "text": "Perfect! Bring me nine more. I’ll be at the nest!",
         "speaker": "Pigeon",
-        "button": "next"
+        "button": "next",
+        "icon": "exclaim"
       },
       {
-        "text": "Bring me nine more. I’ll be at the nest!",
+        "text": "Maybe now I can sit in my nest without falling through.",
         "speaker": "Pigeon",
-        "button": "check",
-        "icon": "exclaim"
+        "button": "check"
       }
     ]
   },
