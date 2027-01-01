@@ -52,7 +52,7 @@ function playKnockIntro(){
  }
  document.body.append(screen)
  screen.showModal()
- timeout=setTimeout(finish,6000)
+ timeout=setTimeout(finish,7000)
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  function layer(w,h){
   const el=document.createElement('canvas')
@@ -83,7 +83,7 @@ function playKnockIntro(){
  mist.fillStyle=fog;mist.fillRect(0,0,280,280)
  // Two quick sweeps, a full beat of stillness, then the short LAB accent.
  const passes=[[1.49,.42,-14,603,70,126],[2.01,.42,603,-14,230,126],[2.93,.29,-6,211,357,72]]
- const lift=3.34,clear=lift+.51,fade=clear+.59,end=fade+.41
+ const lift=3.34,clear=lift+.51,retune=clear+.59,cut=retune+.31,end=cut+.48
  let stamps=0
  function spray(t){
   const before=stamps
@@ -116,23 +116,48 @@ function playKnockIntro(){
   const ratio=Math.min(2,devicePixelRatio,2048/screen.clientWidth)
   const w=Math.round(screen.clientWidth*ratio),h=Math.round(screen.clientHeight*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  c.fillStyle=paper;c.fillRect(0,0,w,h)
-  if(t<.69){
+  // Cut to Home under full static. Clear individual blocks so the menu
+  // comes through the interference without a white frame or a ghost logo.
+  if(t>=cut){
+   screen.style.background='transparent'
+   c.clearRect(0,0,w,h)
+  }else{
+   c.fillStyle=paper;c.fillRect(0,0,w,h)
+  }
+  if(t<.69||t>=retune){
+   const returning=t>=retune
    // Coarse warm two-tone blocks, breaking up in rolling horizontal bands.
    const n=Math.floor(t*22)
    if(n!==tick){
     tick=n
     snow.canvas.width=Math.ceil(w/Math.max(w,h)*144)
     snow.canvas.height=Math.ceil(h/Math.max(w,h)*144)
-    snow.fillStyle='#251f19'
+    const dark='#251f19'
+    snow.fillStyle=dark
     for(let y=0;y<snow.canvas.height;y++){
+     if(returning){
+      const band=.18*Math.sin(y*.28+t*27)
+      const coverage=t<cut ? ease((t-retune)/.18+band) : 1-ease((t-cut-.06)/.34+band)
+      for(let x=0;x<snow.canvas.width;x++)if(Math.random()<coverage){
+       snow.fillStyle=Math.random()<.51?dark:paper
+       snow.fillRect(x,y,1,1)
+      }
+      continue
+     }
      const density=.51*(1-ease((t-.32)/.29+.22*Math.sin(y*.28+t*27)))
      for(let x=0;x<snow.canvas.width;x++)if(Math.random()<density)snow.fillRect(x,y,1,1)
     }
    }
+   if(returning&&t<cut){
+    // Draw the solid mark below the incoming snow.
+    const scale=Math.min(w/1010,h/790)
+    c.save();c.translate(w/2,h/2);c.scale(scale,scale);c.translate(-295,-196)
+    c.strokeStyle=c.fillStyle=ink;knockMark(c);c.restore()
+   }
    c.imageSmoothingEnabled=false
    c.drawImage(snow.canvas,0,0,w,h)
    c.imageSmoothingEnabled=true
+   if(returning){frame=requestAnimationFrame(draw);return}
   }
   const scale=Math.min(w/1010,h/790)
   c.save()
@@ -161,7 +186,7 @@ function playKnockIntro(){
    c.drawImage(card.canvas,-400,-300,800,600)
   }
   c.restore()
-  screen.style.opacity=1-ease(still?(elapsed-.65)/.2:(t-fade)/(end-fade))
+  if(still)screen.style.opacity=1-ease((elapsed-.65)/.2)
   frame=requestAnimationFrame(draw)
  }
  frame=requestAnimationFrame(draw)

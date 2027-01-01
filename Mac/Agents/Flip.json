@@ -1,13 +1,13 @@
 {
-  "build": "2.18.921",
-  "date": "2027-01-01T11:53:18-05:00",
-  "finding": "F1367. The Knock Knock Lab stencil lands tilted, squares up and sprays twice. Fifteen still frames at 30 fps precede the LAB stroke. Compared the full opening against 920 and checked skip and replay on the packaged editor with copied scene data.",
-  "next": "Check the 4.85-second opening at native frame rate on a physical device. Isolated phone and tablet views passed.",
+  "build": "2.18.923",
+  "date": "2027-01-01T11:59:54-05:00",
+  "finding": "F1371. The logo disappears under a second burst of snow and the last blocks clear to the illustrated Home at 5.23 seconds. Tested the full sequence, safe-area layouts, original menu routes and packaged Studio More starts, Back and Replay using copied data.",
+  "next": "Check physical phone and tablet pacing and touch controls. The live editor was reserved for the director.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
     "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
-    "FEEDBACK_LOG.md": "fcef3349688c7e878eb491162a143718d8163d9c96840c72199865009aa17d95",
+    "FEEDBACK_LOG.md": "c438352355c7b8a5832b8ee2752c85728b166388fd76ec14022b4bf1d911cdea",
     "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
     "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",

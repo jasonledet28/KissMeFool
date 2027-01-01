@@ -900,12 +900,25 @@ let playTab=0,shownKnockIntro=false
 function showPlaytest(){
  const d=document.createElement('dialog')
  d.className='card playPicker'
- d.setAttribute('aria-labelledby','playTitle')
  d.innerHTML=`<header><div><h2 id="playTitle">Playtest</h2><small>${esc(project.name)} · Scribble Studio v${labBuild}</small></div>
- <div><button data-replay>Replay intro</button> <button aria-label="Close" data-close>×</button></div></header>
+ <div><button data-home>Back</button> <button data-replay>Replay intro</button> <button aria-label="Close" data-close>×</button></div></header>
  <div role="tablist" aria-label="Playtest categories">${playTabs.map((tab,i)=>`<button role="tab" id="playTab${i}" data-tab="${i}" aria-controls="playList">${tab.title}</button>`).join('')}</div>
  <div role="tabpanel" id="playList"></div>`
  const tabs=[...d.querySelectorAll('[role=tab]')],list=d.querySelector('#playList')
+ // Share the device title screen, retaining Studio's full picker for More starts.
+ const cover=document.createElement('div')
+ cover.className='playCover'
+ const home=cover.attachShadow({mode:'open'})
+ home.innerHTML=/*GAME_HOME*/''
+ home.querySelector('[data-return-hint]').textContent='Use Back to editor to return to Studio.'
+ d.prepend(cover)
+ function showHome(active){
+  d.classList.toggle('atHome',active)
+  cover.hidden=!active
+  d.setAttribute('aria-label',active?'Laces':'Playtest')
+  if(active)home.querySelector('[data-start="wire"]').focus()
+  else tabs[playTab].focus()
+ }
  function select(i){
   playTab=i
   const {groups,unit}=playTabs[i]
@@ -917,9 +930,11 @@ function showPlaytest(){
   list.scrollTop=0
  }
  d.onclick=e=>{
-  const btn=e.target.closest('button')
+  const btn=e.composedPath().find(node=>node.tagName==='BUTTON')
   if(!btn)return
-  if(btn.hasAttribute('data-replay'))return playKnockIntro()
+  if(btn.hasAttribute('data-more'))return showHome(false)
+  if(btn.hasAttribute('data-home'))return showHome(true)
+  if(btn.hasAttribute('data-replay')){showHome(true);return playKnockIntro()}
   if(btn.dataset.tab!=null)return select(+btn.dataset.tab)
   if(btn.hasAttribute('aria-expanded')){
    const rows=btn.nextElementSibling,open=rows.hidden
@@ -938,8 +953,8 @@ function showPlaytest(){
   if(i!=null){e.preventDefault();select(i);tabs[i].focus()}
  }
  d.onclose=()=>d.remove()
- select(playTab);tabs[playTab].autofocus=true
- root.append(d);d.showModal()
+ select(playTab)
+ root.append(d);d.showModal();showHome(true)
  if(!shownKnockIntro){shownKnockIntro=true;playKnockIntro()}
 }
 const oldKey=document.onkeydown

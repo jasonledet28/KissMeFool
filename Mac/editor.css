@@ -322,6 +322,11 @@ dialog.openingDemo{inset:0;width:100vw;height:100vh;max-width:none;max-height:no
 .openingDemo button:hover{background:var(--green)}
 dialog.playPicker{width:min(610px,94vw);max-width:94vw;max-height:90vh;color:inherit;padding:0;overflow:hidden}
 .playPicker[open]{display:flex;flex-direction:column}
+dialog.playPicker.atHome{inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}
+.playPicker.atHome>:is([role=tablist],#playList),.playPicker.atHome>header>:first-child,.playPicker.atHome [data-home]{display:none}
+.playPicker.atHome>header{position:absolute;top:12px;right:16px;z-index:5;padding:0}
+.playPicker.atHome>header button{vertical-align:middle;background:#fffbee;color:#261f1b;border:2px solid currentColor;border-radius:12px;line-height:22px;padding:4px 12px}
+.playPicker.atHome>header button:hover{background:#ffd053}
 .playPicker::backdrop{background:#30291d42}
 .playPicker header{display:flex;align-items:center;justify-content:space-between;padding:19px 22px 14px}
 .playPicker h2{margin:0 0 3px}

@@ -272,6 +272,11 @@ for section,prefix in [('Posters','poster'),('Vinyl','vinyl')]:
     entries=json.loads((out/'Posters'/(section.lower()+'.js')).read_text().split('=',1)[1])
     wallCatalogs[section]=[dict(r,group=section,id=prefix+'-'+Path(r['src']).stem) for r in entries]
 editor=editor.replace('const catalogState=', 'const wallCatalogs='+json.dumps(wallCatalogs)+'\nconst catalogState=',1)
+# Studio shares the device Home artwork and buttons without running device navigation.
+device=Path(__file__).resolve().parents[1]/'iOS'
+home=re.search(r'<main id="devicePicker".*?</main>',(device/'Menu.html').read_text(),re.S)[0]
+home_css=(device/'PlaytestMenu.css').read_text().replace('body {',':host {')
+editor=editor.replace("/*GAME_HOME*/''",json.dumps('<style>'+home_css+'</style>'+home))
 (out/'editor.js').write_text(Path('Mac/knock-intro.js').read_text()+'\n'+editor)
 shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
 

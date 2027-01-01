@@ -117,25 +117,62 @@ body {
   border-color: #aec3af;
   background: #f4f8e9;
 }
-#devicePicker.home { max-width: 790px; }
-#devicePicker.home section {
-  flex: 1;
+/* Full-bleed scenery with a safe, stationary hit area over the street. */
+#devicePicker.home {
+  max-width: none;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: clamp(10px, 3vh, 26px);
-  align-content: center;
-  padding: 0;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  gap: 0;
+  overflow: hidden;
+  background: #97d6e7;
+  padding: max(10vh,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) 0 max(5vw,env(safe-area-inset-left));
+  color: #261f1b;
+  font: 800 clamp(15px,2.35vh,20px)/1.25 Nunito,ui-rounded,system-ui,sans-serif;
+  isolation: isolate;
 }
-#devicePicker.home section button { margin: 0; }
+#devicePicker.home svg { position: absolute; pointer-events: none; z-index: -1; }
+#devicePicker.home .neighborhood { width: 100%; height: 100%; inset: 0; }
+#devicePicker.home .sneakers {
+  top: calc(7.7% - min(.7vw,1vh));
+  left: 80%;
+  transform: translateX(-50%);
+  width: min(20vw,30vh);
+  overflow: visible;
+}
+#devicePicker.home h1 {
+  width: min(54vw,87vh);
+  margin: 0;
+  align-self: center;
+  transform: rotate(-4deg);
+  line-height: 0;
+  filter: drop-shadow(0 .09em #31271f);
+}
+#devicePicker.home h1::after { content: none; }
+#devicePicker.home img { width: 100%; height: auto; }
+#devicePicker.home section {
+  width: min(100%,clamp(458px,62vw,850px));
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(9px,2.4vh,22px) clamp(12px,2vw,24px);
+  padding: 0 4px clamp(12px,3vh,28px);
+  overflow: visible;
+}
+#devicePicker.home section button {
+  margin: 0;
+  border: clamp(2px,.48vh,4px) solid #291f1a;
+  box-shadow: 0 clamp(3px,.75vh,6px) #291f1a;
+}
 #devicePicker.home [data-start] {
-  min-height: clamp(106px, 30vh, 210px);
-  padding: .8em 1em;
-  box-shadow: 0 4px #28221e;
-  background: #f9d398;
+  min-height: clamp(72px,19vh,145px);
+  padding: .48em .9em;
+  background: #ffca62;
+  border-radius: 1em .82em 1em .9em;
 }
-#devicePicker.home [data-start]:first-child { background: #bfdfc6; }
-#devicePicker.home strong { font-size: clamp(20px, 4.5vh, 36px); letter-spacing: -.03em; }
-#devicePicker.home section small { font-size: .95em; margin-top: .25em; color: #332c25; }
+#devicePicker.home [data-start]:first-child { background: #a6e2bc; }
+#devicePicker.home strong { font-size: clamp(20px,4vh,36px); letter-spacing: -.03em; }
+#devicePicker.home section small { font-size: clamp(13px,2.35vh,18px); margin-top: .14em; color: #332c25; }
 #devicePicker.home b {
   display: grid;
   place-items: center;
@@ -145,6 +182,38 @@ body {
   min-width: 2em;
   height: 2em;
 }
-#devicePicker.home [data-more] { grid-column: 1 / -1; justify-self: center; }
+#devicePicker.home [data-more] {
+  grid-column: 1 / -1;
+  justify-self: center;
+  border-radius: 2em;
+  background: #fff9ea;
+  min-height: max(44px,2.6em);
+}
+#devicePicker.home [data-return-hint] {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 8.4vh;
+  padding: 0 0 env(safe-area-inset-bottom);
+  color: #fff9ea;
+  font-size: clamp(12px,2.12vh,18px);
+  text-align: center;
+}
+#devicePicker.home [data-return-hint]::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: #54463f;
+  border-top: max(2px,.45vh) solid #30251f;
+}
+@media (max-aspect-ratio: 1/1) {
+  #devicePicker.home { padding-top: 15vh; }
+  #devicePicker.home h1 { width: 84vw; }
+  #devicePicker.home section { grid-template-columns: 1fr; width: min(80vw,420px); }
+  #devicePicker.home [data-start] { min-height: 78px; }
+  #devicePicker.home .sneakers { width: 25vw; }
+}
 #devicePicker :is(button,summary):active { filter: brightness(.9); }
 #devicePicker :is(button,summary):focus-visible { outline: 3px solid #ce7211; outline-offset: -5px; }
