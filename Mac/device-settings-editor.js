@@ -7,8 +7,15 @@ function deviceSettingsPage(area){
   ['height','Camera height',70,140],
   ['shoes','High-top scale',70,150],
   ['joystick','Joystick scale',75,150],
+  ['joystickX','Joystick horizontal',-100,100],
+  ['joystickY','Joystick vertical',-100,100],
   ['jump','Jump scale',75,150],
+  ['jumpX','Jump horizontal',-100,100],
+  ['jumpY','Jump vertical',-100,100],
   ['runSpeed','Run speed (% of walk)',100,250],
+  ['runOpacity','Inactive Run opacity',5,100],
+  ['runX','Run horizontal',-100,100],
+  ['runY','Run vertical',-100,100],
   ['pocket','Pocket size',75,150],
   ['pocketTop','Pocket top',0,200],
   ['pocketEdge','Pocket left',-100,200],
@@ -40,7 +47,7 @@ function deviceSettingsPage(area){
    .deviceSettings h2{display:flex;gap:12px;align-items:center;margin:0}
    .deviceSettings h2 svg{width:36px;color:var(--green)}
    .deviceSettings .deviceRow{padding:10px 0;border-top:1px solid var(--edge)}
-   .deviceSettings .deviceRow:is([data-setting=pocket],[data-setting=watch]){border-top:2px solid #90ac9d}
+   .deviceSettings .deviceRow:is([data-setting=joystick],[data-setting=jump],[data-setting=runSpeed],[data-setting=pocket],[data-setting=watch]){border-top:2px solid #90ac9d}
    .deviceSettings article header{margin-bottom:16px}
    .deviceSettings label{font-size:15px;margin:0}
    .deviceSettings output{color:var(--green);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -72,7 +79,7 @@ function deviceSettingsPage(area){
   </style>
   <header><div><small>STYLE GUIDE</small><h1>Device Settings</h1></div>
    <div role="status">Changes save automatically</div></header>
-  <p id="device-placement" class="lead">New builds use these settings. Sides reach the screen edge at −100%. For all insets, 0% is the safe edge and 100% is the usual gap.</p>
+  <p id="device-placement" class="lead">New builds use these settings. Controls start at 0%. Raise the value to move right or up. Pocket and Watch side insets reach the safe area at 0% and the screen edge at −100%.</p>
   <div class="devices">${devices.map(card).join('')}</div>
  </div>`
  const status=area.querySelector('[role=status]')

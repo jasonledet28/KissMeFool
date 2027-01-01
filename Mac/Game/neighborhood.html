@@ -253,11 +253,14 @@ html.stickMode #ui .jumpCluster{margin-bottom:var(--jump-gap)}
 #ui .jumpCluster button[data-k=J]{display:block}
 html.stickMode #ui .jumpCluster button[data-k=J]{margin-bottom:0}
 #ui #shoeRun{display:block;position:absolute;left:-60%;top:-52.7%;width:68.3%;height:68.3%;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .16s ease-out,visibility 0s .16s}
-#ui #shoeRun.visible{opacity:1;visibility:visible;transition-delay:0s}
+#ui #shoeRun.visible{opacity:1;visibility:inherit;transition-delay:0s}
+#ui #shoeRun.visible:disabled{opacity:var(--run-inactive-opacity,.15)}
 #ui #shoeRun.visible:enabled{pointer-events:auto}
 #ui #shoeRun:before{content:"";position:absolute;inset:min(0px,50% - 22px);border-radius:50%}
 #ui #shoeRun[aria-pressed=true] circle{fill-opacity:.8}
-#ui #shoeRun:disabled circle{fill-opacity:.28}
+/* Apply the inactive opacity once to the whole control, including its gauge. */
+#ui #shoeRun:disabled circle{fill:#1a1a1a!important;fill-opacity:1!important}
+#ui #shoeRun:disabled .stamina{stroke:#1a1a1a!important}
 @media(prefers-reduced-motion:reduce){#ui #shoeRun{transition:none}}
 #count{position:fixed;top:var(--ui-top);left:var(--ui-side);display:none;font-size:15px;padding:4px 10px;border:2px solid #1a1a1a;background:rgba(243,238,228,.85);pointer-events:none}
 #count.flash{animation:countFlash .5s ease-out}
@@ -6640,9 +6643,9 @@ const shoeRun=(()=>{
     owner=null;button.setAttribute('aria-pressed','false');
     if(button.hasPointerCapture(id))button.releasePointerCapture(id);
   }
-  function show(on){
-    button.classList.toggle('visible',on);
-    const disabled=!on||exhausted;
+  function show(visible){
+    button.classList.toggle('visible',visible);
+    const disabled=!visible||!linger||exhausted;
     if(button.disabled!==disabled)button.disabled=disabled;
   }
   function hide(){release();linger=0;show(false)}
@@ -6663,12 +6666,9 @@ const shoeRun=(()=>{
     // steps can return early without leaving an active boost behind.
     eligible:false,walking:false,speed:1.5,
     update(dt){
-      if(!this.eligible)hide();
-      else{
-        linger=this.walking ? .32 : Math.max(0,linger-dt);
-        if(!linger)release();
-        show(linger>0);
-      }
+      // Normal gameplay keeps a dim, touch-through Run beside Jump, even on a ride.
+      linger=!this.eligible ? 0 : this.walking ? .32 : Math.max(0,linger-dt);
+      if(!linger)release();
       const before=charge;
       if(this.walking&&owner!==null){
         charge=Math.max(0,charge-dt/seconds);
@@ -6679,6 +6679,7 @@ const shoeRun=(()=>{
         charge=Math.min(1,charge+dt/recovery);
         if(charge>1-1e-6){charge=1;exhausted=false;show(linger>0)}
       }
+      show(true);
       if(before!==charge){
         arc.style.strokeDashoffset=String(100*(1-charge));
         arc.style.visibility=charge?'':'hidden';

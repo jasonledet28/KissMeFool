@@ -54,7 +54,7 @@ for(const hz of [24,60,120]){
   close(parseFloat(arc.style.strokeDashoffset),0)
   fire('pointerdown')
   close(travel(3),walk*2)
-  assert(button.disabled&&!run.held&&capture===null)
+  assert(button.visible&&button.disabled&&!run.held&&capture===null)
   close(travel(.5),walk)
   assert.equal(arc.style.visibility,'hidden')
   close(travel(2),walk)
@@ -71,10 +71,16 @@ for(const hz of [24,60,120]){
   fire('pointerdown')
   world.WARDROBE.ride={}
   close(travel(.25),walk)
-  assert(!run.held&&!button.visible&&button.disabled)
+  assert(!run.held&&button.visible&&button.disabled)
   world.WARDROBE.ride=null
   inp.F=false
   travel(.5)
-  assert(!button.visible)
+  assert(button.visible&&button.disabled)
+  fire('pointerdown')
+  assert(!run.held&&capture===null)
+  run.hide()
+  assert(!button.visible&&button.disabled)
+  travel(.25)
+  assert(button.visible&&button.disabled)
 }
 console.log('Run passed at 24, 60 and 120 Hz. Checked speed changes, walls, charge, recovery, cancellation and mounting.')

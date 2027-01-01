@@ -64,6 +64,24 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  #lacesDebug.tuningControls[data-group=pocket]{left:60%}
  #lacesDebug.tuningControls[data-group=watch]{left:40%}
  #lacesDebug nav button[aria-pressed=true]{background:#fff9e9;color:#242b26}
+ #lacesDebug .controlPicker{display:flex;gap:4px;margin-bottom:4px}
+ #lacesDebug .controlPicker button{flex:1;min-width:0;padding:0 2px;font-size:13px}
+ #lacesDebug .controlPicker button[aria-pressed=true]{background:#ffcf3f;color:#211f1a}
+ #lacesDebug.tuningControls[data-group=control]{left:max(28%,calc(130px + env(safe-area-inset-left,0px)))}
+ #lacesDebug.tuningControls[data-group=control][data-control=joystick]{left:min(72%,calc(100% - 130px - env(safe-area-inset-right,0px)))}
+ #lacesDebug[data-group=control] section{box-sizing:border-box}
+ #lacesDebug[data-group=control] .detail{display:none}
+ @media(max-height:440px){
+  #lacesDebug[data-group=control] label{font-size:13px;line-height:15px}
+  #lacesDebug .controlSliders input{height:28px}
+  #lacesDebug[data-control=run] .runSliders input{height:24px}
+  #lacesDebug[data-control=run][data-group=control] label{line-height:13px}
+ }
+ @media(max-height:360px){
+  #lacesDebug[data-group=control] :is(header,nav,.controlPicker){margin-bottom:2px}
+  #lacesDebug[data-group=control] label{font-size:12px;line-height:13px}
+  #lacesDebug .controlSliders input{height:24px}
+ }
  #lacesDebug.tuningControls{left:50%;translate:-50% 0}
  #lacesDebug.tuningControls section{width:clamp(248px,40vw,260px)}
  @media(max-width:600px){#lacesDebug nav button{font-size:11px}}
@@ -77,7 +95,15 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  <section id="debugPanel" aria-label="Debug" hidden>
  <header><strong>Debug · ${version}</strong><button class="makeDefault" hidden>Make Default</button><button class="sound" role="switch" aria-label="Sound" aria-checked="false" hidden>Sound <span aria-hidden="true">Off</span></button><button class="done">Done</button></header>
  <nav aria-label="Debug settings"><button aria-pressed="true">View</button><button aria-pressed="false">Controls</button><button aria-pressed="false">Pocket</button><button aria-pressed="false">Watch</button></nav>
- <div class="viewSliders"></div><div class="controlSliders" hidden></div>
+ <div class="viewSliders"></div>
+ <div class="controlSliders" hidden>
+  <div class="controlPicker" role="group" aria-label="Choose a control">
+   <button data-control="joystick" aria-pressed="true">Joystick</button>
+   <button data-control="jump" aria-pressed="false">Jump</button>
+   <button data-control="run" aria-pressed="false">Run</button>
+  </div>
+  <div class="joystickSliders"></div><div class="jumpSliders" hidden></div><div class="runSliders" hidden></div>
+ </div>
  <div class="pocketSliders" hidden></div><div class="watchSliders" hidden></div>
  <footer><button class="reset">Reset</button><button class="flag">Mark bug</button></footer>
  <p class="status" role="status"></p><p class="detail"></p></section>`
@@ -126,6 +152,22 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  const values={},fields={}
  const tabs=root.querySelectorAll('nav button')
  const groups=['view','control','pocket','watch']
+ const choices=root.querySelectorAll('.controlPicker button')
+ root.dataset.control='joystick'
+ function positionControls(){
+  const preview=!panel.hidden&&root.dataset.group==='control'&&root.dataset.control==='run'
+  globalThis.positionPlayControls?.(values,preview)
+ }
+ window.addEventListener('resize',positionControls)
+ for(const button of choices)button.onclick=()=>{
+  root.dataset.control=button.dataset.control
+  for(const item of choices){
+   item.setAttribute('aria-pressed',String(item===button))
+   get('.'+item.dataset.control+'Sliders').hidden=item!==button
+  }
+  panel.scrollTop=0
+  positionControls()
+ }
  function selectGroup(index){
   root.dataset.group=groups[index]
   root.classList.toggle('tuningControls',index!==0)
@@ -136,6 +178,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   restoreLabel()
   get('.status').textContent=index>=2?'Sides reach the screen at −100% and the safe area at 0%.':mobile?'Make Default saves all tabs.':'Reset restores this tab.'
   panel.scrollTop=0
+  positionControls()
  }
  tabs.forEach((tab,i)=>tab.onclick=()=>selectGroup(i))
  function slider(name,title,min,max,value,apply,group='.viewSliders'){
@@ -145,20 +188,30 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   function set(v){values[name]=v;input.value=v;out.value=v+'%';input.setAttribute('aria-valuetext',out.value)}
   set(value)
   input.oninput=()=>{
-   restoreLabel();set(input.valueAsNumber);apply(values[name])
+   restoreLabel();set(input.valueAsNumber);apply?.(values[name])
+   if(root.dataset.group!=='view')positionControls()
    if(mobile)get('.status').textContent='Make Default saves all tabs.'
   }
   input.onchange=()=>capture('adjust')
-  fields[name]=v=>{set(v);apply(v)}
+  fields[name]=v=>{set(v);apply?.(v)}
   return set
  }
  slider('distance','Camera distance',70,170,100,v=>window.debugDistance=v/100)
  slider('height','Camera height',70,140,100,v=>window.debugHeight=v/100)
  const syncShoes=slider('shoes','High-top scale',70,150,window.shoeScalePercent,v=>shoeTools.apply({shoeScalePercent:v}))
- for(const [id,label] of [['joystick','Joystick scale'],['jump','Jump button scale']]){
-  slider(id,label,75,150,100,v=>document.documentElement.style.setProperty('--'+id+'-scale',v/100),'.controlSliders')
+ const offsets=[]
+ for(const [id,label] of [['joystick','Joystick scale'],['jump','Jump button scale'],['run','Run speed']]){
+  const group='.'+id+'Sliders'
+  if(id==='run'){
+   slider('runSpeed',label,100,250,150,v=>shoeRun.speed=v/100,group)
+   slider('runOpacity','Inactive opacity',5,100,15,v=>document.documentElement.style.setProperty('--run-inactive-opacity',v/100),group)
+  }
+  else slider(id,label,75,150,100,v=>document.documentElement.style.setProperty('--'+id+'-scale',v/100),group)
+  for(const [axis,title] of [['X','Left ↔ Right'],['Y','Down ↔ Up']]){
+   offsets.push(id+axis)
+   slider(id+axis,title,-100,100,0,null,group)
+  }
  }
- slider('runSpeed','Run speed',100,250,150,v=>shoeRun.speed=v/100,'.controlSliders')
  const hudFields=[]
  for(const id of ['pocket','watch']){
   for(const [suffix,label] of [['','Size'],['Top','Top inset'],['Edge',id==='pocket'?'Left inset':'Right inset']]){
@@ -167,14 +220,20 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
    slider(name,label,suffix==='Edge'?-100:suffix?0:75,suffix?200:150,100,v=>document.documentElement.style.setProperty('--'+name,v/100),'.'+id+'Sliders')
   }
  }
+ function restoreControls(){
+  fields.joystick(profile?.joystick??100)
+  fields.jump(profile?.jump??100)
+  fields.runSpeed(profile?.runSpeed??150)
+  fields.runOpacity(profile?.runOpacity??15)
+  for(const name of offsets)fields[name](profile?.[name]??0)
+  positionControls()
+ }
  function switchDevice(id){
   profile=id==='iphone'?saved.phone:id==='ipad'?saved.tablet:null
   for(const name of hudFields)fields[name](profile?.[name]??100)
   fields.distance(profile?.distance??100)
   fields.height(profile?.height??100)
-  fields.joystick(profile?.joystick??100)
-  fields.jump(profile?.jump??100)
-  fields.runSpeed(profile?.runSpeed??150)
+  restoreControls()
   setDeviceShoes(profile?.shoes)
   syncShoes(window.shoeScalePercent)
  }
@@ -215,7 +274,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  function show(on){
   panel.hidden=!on;toggle.hidden=on||!mobile
   if(!on)selectGroup(0)
-  if(on){syncShoes(window.shoeScalePercent);get('.status').textContent=mobile?'Make Default saves all tabs.':'Follow camera only · Marks stay on device.';capture('open')}
+  if(on){positionControls();syncShoes(window.shoeScalePercent);get('.status').textContent=mobile?'Make Default saves all tabs.':'Follow camera only · Marks stay on device.';capture('open')}
  }
  if(!mobile){
   toggle.hidden=true
@@ -250,8 +309,8 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
    return
   }
   const controls=group==='control'
-  for(const name of controls?['joystick','jump']:['distance','height','shoes'])fields[name](profile?.[name]??100)
-  if(controls)fields.runSpeed(profile?.runSpeed??150)
+  if(controls)restoreControls()
+  else for(const name of ['distance','height','shoes'])fields[name](profile?.[name]??100)
   if(!controls&&(state==='play'||state==='near')&&talk===null&&!window.INTRO?.lockInput&&!window.INTRO?.hold){
    lookPitch=lookYaw=tiltKey=0;shoeView.returning=false
   }

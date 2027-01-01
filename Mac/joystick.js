@@ -11,6 +11,7 @@ const shoeStick=(()=>{
  <g class="smile"><path d="M50 62Q59 77 70 61M55 54L55 57M65 54L65 57"/></g></g></g></svg>`
  style.textContent=`
  #shoeStick{display:none}
+ #ui #shoeRun.placementPreview{transition:none;pointer-events:none}
  html:not(.stickMode) #ui button[data-k=J]{width:max(44px,calc(var(--phone-key,68px) * var(--jump-scale,1)));height:max(44px,calc(var(--phone-key,68px) * var(--jump-scale,1)))}
  html.stickMode #ui{align-items:flex-end;bottom:var(--ui-bottom);padding-inline:var(--ui-side)}
  html.stickMode #ui button:not([data-k=J]){display:none}
@@ -59,6 +60,64 @@ const shoeStick=(()=>{
  `
  document.head.appendChild(style)
  document.querySelector('#ui div').appendChild(pad)
+ // Move the actual hit targets independently. Run is a sibling of Jump.
+ // Measure after layout so device rotation, scale and safe insets are included.
+ let layoutFrame=0,controls
+ globalThis.positionPlayControls=(values,preview=false)=>{
+  const jump=document.querySelector('#ui [data-k=J]'),run=document.getElementById('shoeRun')
+  if(!jump||!run)return
+  run.classList.toggle('placementPreview',preview)
+  if(!controls){
+   controls={joystick:pad,jump,run}
+   // The HUD may be display:none during startup or a story. Retry when it returns.
+   if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(()=>globalThis.positionPlayControls(values,run.classList.contains('placementPreview')))
+    for(const el of Object.values(controls))observer.observe(el)
+   }
+  }
+  if(layoutFrame)return
+  layoutFrame=requestAnimationFrame(()=>{
+   layoutFrame=0
+   for(const el of Object.values(controls))el.style.translate=''
+   if(!Object.keys(controls).some(k=>values[k+'X']||values[k+'Y']))return
+   const width=innerWidth,height=innerHeight,reach=Math.min(width*.28,height*.42)
+   const bottomOf=selector=>document.querySelector(selector)?.getBoundingClientRect().bottom||0
+   const pocket=bottomOf('#pocketButton'),watch=bottomOf('#mapBox:not(.big)')
+   const boxes={}
+   for(const [name,el] of Object.entries(controls)){
+    const r=el.getBoundingClientRect()
+    if(!r.width)continue
+    const x=r.left+r.width/2,y=r.top+r.height/2,stick=name==='joystick'
+    const radius=Math.max(22,r.width/2),mid=width/2
+    const left=stick?radius:mid+radius+2,right=stick?mid-radius-2:width-radius
+    const halfHeight=Math.max(22,r.height/2)
+    const top=(stick?pocket:watch)+5+halfHeight+(name==='run'?r.width*.3:0)
+    const bottom=height-halfHeight
+    const dx=(values[name+'X']||0)/100,dy=(values[name+'Y']||0)/100
+    const cx=x+dx*Math.min(reach,Math.max(0,dx<0?x-left:right-x))
+    const cy=y-dy*Math.min(reach,Math.max(0,dy<0?bottom-y:y-top))
+    boxes[name]={el,x,y,radius,left,right,top,bottom,cx,cy}
+   }
+   const a=boxes.jump,b=boxes.run
+   if(a&&b){
+    // Find the nearest accessible Run position when the two discs would overlap.
+    const gap=a.radius+b.radius+5
+    if(Math.hypot(a.cx-b.cx,a.cy-b.cy)<gap){
+     let best=Infinity,bx=b.cx,by=b.cy
+     for(let i=0;i<72;i++){
+      const t=i*Math.PI/36,x=a.cx+gap*Math.cos(t),y=a.cy+gap*Math.sin(t)
+      if(x<b.left||x>b.right||y<b.top||y>b.bottom)continue
+      const d=(x-b.cx)**2+(y-b.cy)**2
+      if(d<best){best=d;bx=x;by=y}
+     }
+     b.cx=bx;b.cy=by
+    }
+   }
+   for(const {el,x,y,cx,cy} of Object.values(boxes)){
+    el.style.translate=(cx-x)+'px '+(cy-y)+'px'
+   }
+  })
+ }
  const knob=pad.querySelector('.cap'),digital=new Set()
  let pointer=null,dx=0,dy=0,active=false,upHeld=false
  const hints={walk:'Push the joystick up to walk.',back:'Pull the joystick down to back up.',jump:'Tap the jump button on the right.',look:'Move the joystick left or right, or drag the screen.'}

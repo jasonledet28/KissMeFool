@@ -12,7 +12,7 @@ Hold a finger on the street for two seconds, then drag to look around. Repeat on
 
 Tap **Sound** in the Debug header to turn music and effects on or off. Each run starts with sound off. Make Default leaves audio alone. Debug events include the sound switch state for comparing performance during a run.
 
-Use the bug button beside Pocket. Adjust the Debug sliders, then tap **Make Default**. **Saved ✓** means this installation saved all twelve percentages. **Reset** restores the current tab to the saved values. If you see **Save failed · Retry**, the previous defaults are still in effect.
+Use the bug button beside Pocket. Adjust the Debug sliders, then tap **Make Default**. **Saved ✓** means this installation saved all eighteen percentages. **Reset** restores the current tab to the saved values. If you see **Save failed · Retry**, the previous defaults are still in effect.
 
 The saved choice remains on that device across runs and updates, even after the rolling event history expires or the tester clears playtest totals. To replace it, adjust the sliders and tap Make Default again. A different installation starts with the profile included in its build.
 
@@ -28,7 +28,9 @@ The reader takes a temporary copy of the app’s WebKit store and its separate l
 
 Use the report’s `defaults` field. It contains the phone or tablet profile, source build, time in Unix milliseconds, selected percentages in `settings`, and the original exported values in `base`. A null value means no valid explicit choice is available. Slider events and bug marks alone do not indicate a choice.
 
-The original five fields are `distance`, `height`, `shoes`, `joystick` and `jump`. Newer records include `runSpeed` (100–250%) and button sizes `pocket` and `watch` (75–150%). Top insets `pocketTop` and `watchTop` use 0–200%. Side insets `pocketEdge` and `watchEdge` use −100–200%. Slide below 0% to move from the safe area toward the physical screen edge at −100%. Rounded corners and the camera cutout can obscure artwork there. At 100% the button keeps its original inset from that edge. Each slider moves in five percentage point increments.
+The original five fields are `distance`, `height`, `shoes`, `joystick` and `jump`. Newer records include `runSpeed` (100–250%), `runOpacity` (inactive Run opacity, 5–100%) and button sizes `pocket` and `watch` (75–150%). Top insets `pocketTop` and `watchTop` use 0–200%. Side insets `pocketEdge` and `watchEdge` use −100–200%. Slide below 0% to move from the safe area toward the physical screen edge at −100%. Rounded corners and the camera cutout can obscure artwork there. At 100% the button keeps its original inset from that edge. Each slider moves in five percentage point increments.
+
+Joystick, Jump and Run positions are saved together as `joystickX`, `joystickY`, `jumpX`, `jumpY`, `runX` and `runY`. Each ranges from −100% to 100% in 5% steps. Positive X moves right and positive Y moves up. Zero keeps the original placement. The game uses zero offsets for older profiles with no placement settings.
 
 Older records omit unavailable settings. Leave those settings unchanged. The reader rejects incomplete size or placement groups and mismatched fields between `settings` and `base`.
 

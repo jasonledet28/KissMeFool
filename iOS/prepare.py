@@ -17,9 +17,14 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
         profiles=read('scribble.deviceSettings.v1')
     except json.JSONDecodeError:
         profiles={}
+    offsets=('joystickX','joystickY','jumpX','jumpY','runX','runY')
     def valid_setting(key,value):
         if type(value) is not int or value%5:
             return False
+        if key=='runOpacity':
+            return 5<=value<=100
+        if key in offsets:
+            return -100<=value<=100
         if key.endswith('Edge'):
             return -100<=value<=200
         if key.endswith('Top'):
@@ -29,9 +34,12 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
     for device in ('phone','tablet'):
         row=profiles.get(device) if isinstance(profiles,dict) else None
         if isinstance(row,dict):
-            scene['deviceSettings'][device]={k:row[k] for k in ('distance','height','shoes','joystick','jump','runSpeed',
+            scene['deviceSettings'][device]={k:row[k] for k in ('distance','height','shoes','joystick','jump','runSpeed','runOpacity',
                 'pocket','pocketTop','pocketEdge','watch','watchTop','watchEdge')
                 if valid_setting(k,row.get(k))}
+            # Keep the three control positions together. Legacy profiles use the game's zero offsets.
+            if all(valid_setting(k,row.get(k)) for k in offsets):
+                scene['deviceSettings'][device].update({k:row[k] for k in offsets})
     # Studio stores district-wide storefront kits separately from map edits.
     # Export only the playtest fields and let the runtime supply missing defaults.
     try:

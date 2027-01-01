@@ -12,11 +12,13 @@ from pathlib import Path
 
 
 # Match Mac/device-settings.js. Never silently substitute a different setting.
+OFFSETS = ("joystickX", "joystickY", "jumpX", "jumpY", "runX", "runY")
 LIMITS = {"distance": (70, 170), "height": (70, 140), "shoes": (70, 150),
-          "joystick": (75, 150), "jump": (75, 150), "runSpeed": (100, 250),
+          "joystick": (75, 150), "jump": (75, 150), "runSpeed": (100, 250), "runOpacity": (5, 100),
           "pocket": (75, 150), "watch": (75, 150),
           "pocketTop": (0, 200), "pocketEdge": (-100, 200),
-          "watchTop": (0, 200), "watchEdge": (-100, 200)}
+          "watchTop": (0, 200), "watchEdge": (-100, 200),
+          **dict.fromkeys(OFFSETS, (-100, 100))}
 SIZES = {"pocket", "watch"}
 INSETS = {"pocketTop", "pocketEdge", "watchTop", "watchEdge"}
 
@@ -34,7 +36,9 @@ def read_defaults(row):
         if not isinstance(profile, dict):
             return None
         # Older records omit whole groups. Never invent missing choices.
-        optional = {"runSpeed"}
+        optional = {"runSpeed", "runOpacity"}
+        if not any(field in profile for field in OFFSETS):
+            optional.update(OFFSETS)
         if INSETS.isdisjoint(profile):
             optional.update(INSETS)
             if SIZES.isdisjoint(profile):

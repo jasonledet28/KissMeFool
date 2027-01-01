@@ -49,6 +49,14 @@ class ReaderTests(unittest.TestCase):
                     self.save("laces.defaults.v1", dict(row, **{key: dict(base, **{field: value})}))
                     self.assertEqual(self.snapshot(), legacy)
 
+    def test_inactive_opacity(self):
+        for value in (5, 15, 100):
+            current = dict(row, base=dict(base, runOpacity=15), settings=dict(settings, runOpacity=value))
+            self.save("laces.defaults.v1", current)
+            self.assertEqual(self.snapshot()["defaults"], current)
+        self.save("laces.defaults.v1", dict(current, settings=settings))
+        self.assertIsNone(self.snapshot())
+
     def test_run_speed(self):
         current = dict(row, base=dict(base, runSpeed=150), settings=dict(settings, runSpeed=215))
         self.save("laces.defaults.v1", current)
@@ -81,6 +89,31 @@ class ReaderTests(unittest.TestCase):
             self.save("laces.defaults.v1", dict(row, base=dict(base, **fields),
                                                settings=dict(settings, **fields)))
             self.assertIsNone(self.snapshot())
+
+    def test_control_positions(self):
+        offsets = dict(joystickX=-100, joystickY=5, jumpX=100, jumpY=-5, runX=0, runY=75)
+        hud = dict(runSpeed=150, pocket=120, pocketTop=90, pocketEdge=-100,
+                   watch=130, watchTop=65, watchEdge=0)
+        older = dict(row, base=dict(base, **hud), settings=dict(settings, **hud))
+        self.save("laces.defaults.v1", older)
+        self.assertEqual(self.snapshot()["defaults"], older)
+        for device in ("phone", "tablet"):
+            current = dict(older, device=device, settings=dict(older["settings"], **offsets),
+                           base=dict(older["base"], **dict.fromkeys(offsets, 0)))
+            self.save("laces.defaults.v1", current)
+            self.assertEqual(self.snapshot()["defaults"], current)
+        for name in ("settings", "base"):
+            self.save("laces.defaults.v1", dict(current, **{name: older[name]}))
+            self.assertIsNone(self.snapshot())
+            for field in offsets:
+                partial = current[name].copy()
+                del partial[field]
+                self.save("laces.defaults.v1", dict(current, **{name: partial}))
+                self.assertIsNone(self.snapshot())
+                for value in (-105, 105, 1, -1, 0.5, "0", False, None):
+                    invalid = dict(partial, **{field: value})
+                    self.save("laces.defaults.v1", dict(current, **{name: invalid}))
+                    self.assertIsNone(self.snapshot())
 
     def test_output(self):
         self.save("other", {"secret": "omitted"})
