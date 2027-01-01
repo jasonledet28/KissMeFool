@@ -7120,16 +7120,25 @@ function playerGround(x,z,gait=null){
 // the shared drawing kit for rooms: canvas textures in the game's ink style
 const ROOMKIT=(function(){
   const PX=110, INK='#1a1a1a';let seed=11;const rr=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
-  const tex=(wu,hu,draw)=>{const W=Math.round(wu*PX),H=Math.round(hu*PX);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  // Keep the painters' original coordinates, including lettering and board seams.
+  // Draw directly into the smaller backing store, without a full-size staging canvas.
+  const mobile=!!globalThis.lacesDeviceFamily, painted=new WeakSet();
+  const tex=(wu,hu,draw)=>{const W=Math.round(wu*PX),H=Math.round(hu*PX);
+    const scale=mobile?Math.min(1,1536/Math.max(W,H),Math.sqrt(524288/(W*H))):1;
+    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.floor(W*scale));cv.height=Math.max(1,Math.floor(H*scale));
+    const g=cv.getContext('2d');
+    if(scale<1){g.save();g.scale(cv.width/W,cv.height/H)}
     const X=u=>u*PX, Y=v=>H-v*PX;
     const ink=(pts,w)=>{g.strokeStyle=INK;g.lineWidth=w||4;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach(([x,y],i)=>{const px=X(x)+(rr()-0.5)*2,py=Y(y)+(rr()-0.5)*2;i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke()};
     const box=(x0,y0,x1,y1,c,w)=>{g.fillStyle=c;g.fillRect(X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1));ink([[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],w)};
     const disc=(x,y,r,c,w)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),Y(y),r*PX,0,Math.PI*2);g.fill();g.strokeStyle=INK;g.lineWidth=w||4;g.stroke()};
-    draw({g,X,Y,ink,box,disc,W,H,wu,hu,rr});const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t};
+    draw({g,X,Y,ink,box,disc,W,H,wu,hu,rr});
+    if(scale<1)g.restore();
+    const t=new THREE.CanvasTexture(cv);t.anisotropy=4;painted.add(t);return t};
   const planks=(o,c1,c2,vertical)=>{const {g,ink,wu,hu}=o;g.fillStyle=c1;g.fillRect(0,0,o.W,o.H);
     if(vertical){for(let x=0.45;x<wu;x+=0.45)ink([[x,0],[x+0.01,hu]],2.5)}else for(let y=0.32;y<hu;y+=0.32)ink([[0,y],[wu,y+0.01]],2.5);
     g.strokeStyle=c2;g.lineWidth=1.5;for(let i=0;i<wu*hu*14;i++){const x=rr()*wu,y=rr()*hu;g.beginPath();g.moveTo(o.X(x),o.Y(y));g.lineTo(o.X(x+(vertical?0.005:0.12)),o.Y(y+(vertical?0.12:0.005)));g.stroke()}};
-  return {PX,INK,rr,tex,planks};
+  return {PX,INK,rr,tex,planks,mobile,painted};
 })();
 // A doorway owns its leaves, so approaching another copy never moves this one.
 // Reverse from the current angle on retreat. The full swing follows a visit.
@@ -7249,6 +7258,40 @@ function treehouseBackdrop(){
   return backdrop;
 }
 // Walls face inward only, so the camera can stand outside a wall and look in through it.
+// Keep the station and train together for transfers. Only discard them on
+// returning to the street. Crew use pooled art and the shared actor plane.
+function releaseRoom(key){
+  const I=INTERIOR,R=I.rooms[key];
+  if(!R||I.on&&I.room===R)return;
+  const resources=new Set(),crew=[];
+  R.group.traverse(m=>{
+    if(m.userData.royalCrew){crew.push(m);return}
+    if(!m.isMesh)return;
+    resources.add(m.geometry);
+    for(const mat of [].concat(m.material)){
+      resources.add(mat);
+      if(ROOMKIT.painted.has(mat.map))resources.add(mat.map);
+    }
+  });
+  for(const m of crew){
+    m.parent.remove(m); // releases shadow registration and the resident's atlas reference
+    if(!m.userData.releaseOnRemove)m.material.dispose();
+  }
+  I.scene.remove(R.group);
+  for(const res of resources){
+    res.dispose();
+    if(ROOMKIT.painted.has(res))res.image.width=res.image.height=0;
+  }
+  delete I.rooms[key];
+  if(I.room===R){I.room=null;I.roomKey=''}
+}
+function releaseStreetRooms(){
+  const I=INTERIOR;
+  if(!ROOMKIT.mobile||I.on)return;
+  for(const key of Object.keys(I.rooms)){
+    if(['subway','royalCar','museumHall','museumPlaza','parlour'].includes(key)||I.rooms[key].exploration)releaseRoom(key);
+  }
+}
 function roomGet(key){
   const I=INTERIOR;if(I.rooms[key])return I.rooms[key];const def=ROOM_DEFS[key];if(!def)return null;
   const R=Object.assign({},def,{group:new THREE.Group(),blocks:[]});R.group.position.set(I.O.x,I.O.y,I.O.z);R.group.visible=false;I.scene.add(R.group);
@@ -7344,6 +7387,7 @@ function iris(after){
 function interiorCarryPlayer(dest){for(const o of [player,shoeRoot])dest.add(o)}
 function enterRoom(key,exit,variant){
   const I=INTERIOR;if(I.on||I.busy)return;
+  globalThis.lacesPlaytest?.transition?.('entering',key);
   if(globalThis.WARDROBE?.ride)globalThis.RIDE_API?.dismount();
   if(talk!==null)closeTalk();
   if(typeof ROPE!=='undefined'&&ROPE.mode!=='idle'){ROPE.mode='idle';ROPE.hit=0}
@@ -7353,8 +7397,11 @@ function enterRoom(key,exit,variant){
     homeClimb=null;
     if(I.room)I.room.group.visible=false;
     globalThis.visitRoomCache?.(key);
-    const R=roomGet(key);if(!R)return;if(variant!==undefined&&R.variant!==variant&&key!=='treehouse'){   // a parlour in another colour: rebuild it
-      I.scene.remove(R.group);delete I.rooms[key];ROOM_DEFS[key].variant=variant;}
+    if(variant!==undefined&&ROOM_DEFS[key]&&key!=='treehouse'){
+      if(I.rooms[key]&&I.rooms[key].variant!==variant)releaseRoom(key);
+      ROOM_DEFS[key].variant=variant;
+    }
+    if(!ROOM_DEFS[key])return;
     globalThis.gameSound?.hit('door');const RR=roomGet(key);RR.rehang?.();RR.beginShow?.();RR.group.visible=true;I.room=RR;I.roomKey=key;I.exit=exit;I.on=true;interiorCarryPlayer(I.scene);
     inp.F=inp.B=inp.L=inp.R=false;
     const express=key==='subway'&&globalThis.BLOCK_STORY?.trainCalled;
@@ -7372,12 +7419,14 @@ function leaveRoom(){
   if(globalThis.ART_LINE?.returnTrip())return;
   if(INTERIOR.on&&INTERIOR.roomKey==='royalCar'){BLOCK_STORY.disembark();return}
   const I=INTERIOR;if(!I.on||I.busy)return;
+  globalThis.lacesPlaytest?.transition?.('leaving','',I.exit);
   iris(()=>{
     if(I.roomKey==='treehouse'){
       INTRO.releasePerch();
       if(I.firstTreehouseVisit&&!P2.welcomePending())P2.startOuting();
     }
     I.room?.resetService?.();I.on=false;interiorCarryPlayer(scene);inp.F=inp.B=inp.L=inp.R=false;const e=I.exit||{x:START.x,z:START.z,yaw:0};
+    releaseStreetRooms();
     I.cool=e.door||null;   // you come out facing the door; it won't take you back in until you step off its landing
     P.x=e.x;P.z=e.z;P.y=surfaceY(P.x,P.z)+BALL_R;P.vy=0;P.grounded=true;P.yaw=e.yaw;lookYaw=0;lookPitch=e.pitch!==undefined?e.pitch+LESSON_PITCH-REST_PITCH:0});
 }
@@ -13327,6 +13376,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     }
     if(INTERIOR.on){
       I.releasePerch();INTERIOR.room?.resetService?.();INTERIOR.on=false;
+      releaseStreetRooms();
       interiorCarryPlayer(scene);
     }
     P2.resetCabin?.();P2.reset();reset();state='play';hide();I.restart();

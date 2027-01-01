@@ -5,7 +5,7 @@ import runpy
 import sqlite3
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
@@ -102,6 +102,38 @@ class ReaderTests(unittest.TestCase):
                 else:
                     self.assertEqual(reader["main"](), 0)
                     self.assertEqual(json.loads(output.getvalue()), first)
+
+    def test_native_when_webkit_is_unavailable(self):
+        place = dict(at=1000, version="2.18.934", phase="transfer",
+                     **{"from": "Subway Station", "to": "Royal Express"})
+        stop = dict(at=1500, event="webTermination", background=False, location=place)
+        def copy(device, *args):
+            self.assertEqual(args[:4], ("copy", "from", "--source",
+                                        "Library/Application Support/laces-locations-v1.json"))
+            Path(args[-1]).write_text(json.dumps(dict(background=False, history=[stop])))
+
+        with patch.dict(reader["fetch"].__globals__, device_command=copy,
+                        fetch_webkit=unittest.mock.Mock(side_effect=sqlite3.Error())), redirect_stderr(io.StringIO()):
+            self.assertEqual(reader["fetch"]("mock"),
+                             dict(totals=None, events=None, defaults=None,
+                                  diagnostics=dict(current=None, background=False, history=[stop])))
+
+    def test_independent_location_snapshot(self):
+        legacy = dict(totals={"plays": 1}, defaults=None, events=None)
+        def copy(device, *args):
+            Path(args[-1]).write_text(content)
+
+        with patch.dict(reader["fetch"].__globals__, device_command=copy,
+                        fetch_webkit=lambda device: legacy.copy()):
+            for content in ("", "{", "null", "{}", '{"history":{}}', " " * 140000):
+                self.assertEqual(reader["fetch"]("mock"), legacy)
+            content = json.dumps(dict(current=None, background=False, history=list(range(30))))
+            report = reader["fetch"]("mock")
+            self.assertEqual(report["totals"], legacy["totals"])
+            self.assertEqual(report["diagnostics"]["history"], list(range(6, 30)))
+        with patch.dict(reader["fetch"].__globals__, device_command=unittest.mock.Mock(side_effect=RuntimeError()),
+                        fetch_webkit=lambda device: legacy.copy()):
+            self.assertEqual(reader["fetch"]("mock"), legacy)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-// Keep location and game state in the game. The dashboard receives only counters
-// and built-in labels, never coordinates, edited names or dialogue.
+// The dashboard and local iOS incident log receive built-in game labels only,
+// never coordinates, edited names or dialogue.
 ;(()=>{
  const dashboard=window.playtestDashboard
  if(!dashboard||typeof AVE_NAMES==='undefined')return
@@ -43,6 +43,27 @@
  }
  let running=false,ready=false,loaded=false,previous=0,frames=0,elapsed=0,slow=0,worst=0
  let current='',point='',lastRoom='',lastArea='',nextSample=0
+ let version='',place='',changing=false
+ const roomName=key=>rooms[key]||globalThis.INTERIOR?.rooms?.[key]?.playtestLabel||
+  (typeof ROOM_DEFS!=='undefined'&&ROOM_DEFS[key]?.playtestLabel)||'Other interior'
+ function location(phase,from,to){
+  if(!running||!version)return
+  try{window.webkit?.messageHandlers?.lacesLocation?.postMessage({version,phase,from,to})}
+  catch{} // Diagnostics must never prevent a doorway or train swap.
+ }
+ // Post before the iris closes, so allocation failures still leave a destination.
+ function transition(phase,key,exit){
+  if(!running)return
+  const from=INTERIOR.on?roomName(INTERIOR.roomKey):area(P.x,P.z)
+  const to=key?roomName(key):exit?area(exit.x,exit.z):'Street'
+  place=from;changing=true
+  location(phase,from,to)
+ }
+ function playing(name){
+  if(!changing&&place===name)return
+  location('playing',place,name)
+  place=name;changing=false
+ }
  const interrupted=new Set()
  function flush(){
   if(frames)record('frames',{count:frames,ms:elapsed,drops:slow,worstMs:worst})
@@ -70,10 +91,11 @@
   if(current)mission(current,'abandon')
   pause();record('end');running=false
  }
- function start(data){
+ function start(data,build){
   end()
   if(data.streetPreview||data.lineup||window.studySync)return
   running=true;ready=loaded=false;previous=nextSample=0;lastArea=lastRoom='';interrupted.clear()
+  version=build;place='';changing=false
   record('start',{device,blocks:catalog,onboarding:data.mode==='wire'})
  }
  function frame(){
@@ -94,15 +116,17 @@
   if(room!==lastRoom){
    lastRoom=room
    if(room){
-    const name=rooms[room]||INTERIOR.room?.playtestLabel||'Other interior'
+    const name=roomName(room)
     record('building',{name})
     if(room==='treehouse')milestone('treehouse')
    }
   }
-  if(!room&&now>=nextSample&&!INTERIOR.busy&&!globalThis.INTRO?.hold){
+  if(room&&!INTERIOR.busy&&(changing||!place||place!==roomName(room)))playing(roomName(room))
+  if(!room&&(changing||now>=nextSample)&&!INTERIOR.busy){
    nextSample=now+350
    const name=area(P.x,P.z)
-   if(name!==lastArea){lastArea=name;record('block',{name})}
+   playing(name)
+   if(!globalThis.INTRO?.hold&&name!==lastArea){lastArea=name;record('block',{name})}
   }
  }
  function open(){
@@ -135,7 +159,7 @@
  const css=document.createElement('style')
  css.textContent='#playtestWatch,#playtestOpening{display:none} #mapBox.big #playtestWatch,body.opening:has(#storyIris[hidden]) #playtestOpening{display:block;position:fixed;left:max(42px,var(--ui-side));bottom:max(42px,var(--ui-bottom));height:44px;padding:0 16px;border:2px solid #241f1b;border-radius:24px;background:#fff9e9;color:#241f1b;font:bold 16px Nunito,sans-serif;cursor:pointer;pointer-events:auto} body.opening #playtestOpening{bottom:auto!important;top:max(42px,env(safe-area-inset-top));z-index:10001}'
  document.head.append(css);mapBox.append(button)
- window.lacesPlaytest={start,ready(){ready=true},frame,mission,activity,milestone,end,
+ window.lacesPlaytest={start,ready(){ready=true},frame,mission,activity,milestone,end,transition,
   checkpoint(done){if(current&&Number.isInteger(done))point='Step '+(done+1)},
   riding(kind){activity(({skate:'Skateboarding',scooter:'Scooter',bike:'Cycling',wagon:'Wagon'})[kind])},
   table(kind){activity(({chess:'Chess',checkers:'Checkers',dominoes:'Dominoes'})[kind])}

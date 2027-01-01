@@ -30,6 +30,7 @@ globalThis.ART_LINE=(()=>{
  })
  function move(key,x,z,yaw,pitch){
   if(I.busy)return
+  globalThis.lacesPlaytest?.transition?.('transfer',key)
   iris(()=>{
    const next=roomGet(key)
    I.room.group.visible=false;I.roomKey=key;I.room=next;next.group.visible=true
@@ -192,7 +193,7 @@ globalThis.ART_LINE=(()=>{
       ctx.arc(170+j*156,310+110*Math.sin(n+j),140-j*12,0,7);ctx.fill()
      }
     }
-    const art=new THREE.CanvasTexture(image);art.anisotropy=4
+    const art=new THREE.CanvasTexture(image);art.anisotropy=4;ROOMKIT.painted.add(art)
     plane(2.64,1.79,tex(2.64,1.79,({box})=>{
      box(0,0,2.64,1.79,'#8d5435',7);box(.06,.06,2.58,1.73,paper,4)
     }),at(1.88,.032),a)

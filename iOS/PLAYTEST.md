@@ -24,7 +24,7 @@ On the paired development Mac, run the following from the Laces checkout. Substi
 python3 iOS/read-playtest.py --device "<paired device>"
 ```
 
-The reader takes a temporary copy of the app’s WebKit store. Add `--watch` to check for changes every five seconds while the command runs. No service runs after the command exits. Saving does not send a chat message or upload anything.
+The reader takes a temporary copy of the app’s WebKit store and its separate location history. Add `--watch` to check for changes every five seconds while the command runs. No service runs after the command exits. Saving does not send a chat message or upload anything.
 
 Use the report’s `defaults` field. It contains the phone or tablet profile, source build, time in Unix milliseconds, selected percentages in `settings`, and the original exported values in `base`. A null value means no valid explicit choice is available. Slider events and bug marks alone do not indicate a choice.
 
@@ -33,3 +33,17 @@ The original five fields are `distance`, `height`, `shoes`, `joystick` and `jump
 Older records omit unavailable settings. Leave those settings unchanged. The reader rejects incomplete size or placement groups and mismatched fields between `settings` and `base`.
 
 Compare the timestamp and values with the previous read before reporting a new choice. If applying it to future builds, compare `base` with **Style Guide → Device Settings** first so a later Studio edit is visible. Update only the selected device family. Reading the report leaves Studio and the device unchanged.
+
+## Investigating a stopped run
+
+Use the same command. The optional `diagnostics.current` field gives the last game location received by the native app. Look at `from`, `to`, `phase`, `version` and `at` to distinguish playing inside a room from entering, leaving or transferring between rooms. Times are Unix milliseconds. These are game labels only.
+
+`diagnostics.history` keeps the most recent 24 incidents, oldest first. Each includes a timestamp, background status and the last known location when available. The native app saves this file separately so a WebKit restart cannot erase it.
+
+- `webTermination` means iOS reported the web content process ended. Check the saved location before the app returned to the menu. This event alone cannot explain the cause.
+- `memoryWarning` records an iOS warning. Play may continue.
+- `interruptedForeground` means a previous foreground game had no recorded exit. The incident time is when the next launch detected it. The location time is the previous checkpoint. A forced quit or interrupted test could also leave this evidence. Returning to the menu or backgrounding the app before it closes avoids this flag.
+
+MetricKit crash counts may arrive later and stay separate. Never assign them to the room open at delivery. Older builds and unavailable location files omit `diagnostics`. Clearing playtest data clears the incident history and keeps tracking the active location.
+
+For an independent check, enter a building, return to the street, visit the station and board and leave the Royal Express while watching the report. Check that the current place follows the route. Return to the menu and verify the checkpoint clears. Run `python3 iOS/check-locations.py` and `python3 iOS/check-read-playtest.py` for offline recovery tests.

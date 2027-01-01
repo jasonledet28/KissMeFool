@@ -10,6 +10,14 @@ final class LacesApp: UIResponder, UIApplicationDelegate {}
 final class GameScene: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        if window != nil { GameDiagnostics.shared.locations.setBackground(true) }
+    }
+
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        if window != nil { GameDiagnostics.shared.locations.setBackground(false) }
+    }
+
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         // Also reject any external session restored from an older build.
@@ -21,20 +29,116 @@ final class GameScene: UIResponder, UIWindowSceneDelegate {
     }
 }
 
+// Survives a dead web process even if its pending localStorage writes were lost.
+// The only positions here are game labels. Never record device coordinates.
+private final class PlaytestLocations {
+    private struct Place: Codable {
+        let at: Int64
+        let from, to, phase, version: String
+    }
+    private struct Incident: Codable {
+        let at: Int64
+        let event: String
+        let background: Bool
+        let location: Place?
+    }
+    private struct State: Codable {
+        var current: Place?
+        var background = false
+        var history: [Incident] = []
+    }
+    private let file: URL
+    private var state: State
+    private var now: Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+
+    init(file: URL = URL.applicationSupportDirectory.appendingPathComponent("laces-locations-v1.json")) {
+        self.file = file
+        let data = try? Data(contentsOf: file)
+        state = data.flatMap { try? JSONDecoder().decode(State.self, from: $0) } ?? State()
+        // A previous foreground checkpoint alone cannot prove a crash.
+        if state.current != nil && !state.background {
+            record("interruptedForeground")
+        } else if state.background {
+            state.current = nil
+            state.background = false
+            save()
+        }
+    }
+
+    func update(_ fields: [String: String]) {
+        guard let phase = fields["phase"] else { return }
+        if phase == "menu" { clearCurrent(); return }
+        guard ["entering", "transfer", "leaving", "playing"].contains(phase),
+              let from = fields["from"], let to = fields["to"], !to.isEmpty,
+              from.utf8.count <= 320, to.utf8.count <= 320, from.count <= 80, to.count <= 80,
+              let version = fields["version"], version.utf8.count <= 32, !version.isEmpty else { return }
+        if let old = state.current, old.phase == phase, old.from == from,
+           old.to == to, old.version == version { return }
+        state.current = Place(at: now, from: from, to: to, phase: phase, version: version)
+        save()
+    }
+
+    func setBackground(_ value: Bool) {
+        guard state.background != value else { return }
+        state.background = value
+        save()
+    }
+
+    func record(_ event: String) {
+        let incident = Incident(at: now, event: event, background: state.background, location: state.current)
+        state.history = Array(state.history.suffix(23)) + [incident]
+        if event != "memoryWarning" { state.current = nil }
+        save()
+    }
+
+    func clearCurrent() {
+        guard state.current != nil else { return }
+        state.current = nil
+        save()
+    }
+
+    func clearHistory() {
+        state.history.removeAll()
+        save()
+    }
+
+    private func save() {
+        do {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(state).write(to: file, options: .atomic)
+            var local = file
+            var flags = URLResourceValues()
+            flags.isExcludedFromBackup = true
+            try local.setResourceValues(flags)
+        } catch {
+            NSLog("Laces could not save the playtest location history.")
+        }
+    }
+}
+
 // MetricKit can process subscriber removal asynchronously, after a controller
 // has gone away. Keep one subscriber and its pending counts for the app lifetime.
 @MainActor
-private final class GameDiagnostics: NSObject, MXMetricManagerSubscriber {
+private final class GameDiagnostics: NSObject, MXMetricManagerSubscriber, WKScriptMessageHandler {
     static let shared = GameDiagnostics()
     weak var controller: GameController?
+    let locations = PlaytestLocations()
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.webView === controller?.viewIfLoaded,
+              let url = message.frameInfo.request.url, url.isFileURL,
+              ["Park.html", "Menu.html"].contains(url.lastPathComponent) else { return }
+        if message.body as? String == "clear" { locations.clearHistory() }
+        else if let fields = message.body as? [String: String] { locations.update(fields) }
+    }
 
     private override init() {
         super.init()
         MXMetricManager.shared.add(self)
     }
 
-    // Only counts cross into the page. No diagnostic payloads, device IDs or
-    // individual crash records are stored. The dashboard owns local persistence.
+    // Only counts cross into the page. A delayed MetricKit report cannot
+    // identify which room was active when the crash happened.
     enum Diagnostic: String { case memoryWarning, webTermination, crash }
     private var pending: [Diagnostic: Int] = [:]
     private var delivering = false
@@ -48,6 +152,7 @@ private final class GameDiagnostics: NSObject, MXMetricManagerSubscriber {
     }
 
     func record(_ kind: Diagnostic, count: Int = 1) {
+        if kind != .crash { locations.record(kind.rawValue) }
         pending[kind, default: 0] += count
         deliverPending()
     }
@@ -94,8 +199,12 @@ final class GameController: UIViewController, WKNavigationDelegate,
         #if targetEnvironment(simulator)
         family += " simulator"
         #endif
+        config.userContentController.add(diagnostics, name: "lacesLocation")
         config.userContentController.addUserScript(WKUserScript(
-            source: "window.lacesDeviceFamily = '\(family)'",
+            source: """
+            window.lacesDeviceFamily = '\(family)';
+            window.addEventListener('laces-clear-playtest', () => window.webkit.messageHandlers.lacesLocation.postMessage('clear'));
+            """,
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let game = WKWebView(frame: .zero, configuration: config)
         game.navigationDelegate = self
@@ -166,6 +275,7 @@ final class GameController: UIViewController, WKNavigationDelegate,
     }
 
     private func start(_ game: WKWebView, coldLaunch: Bool = false) {
+        diagnostics.locations.clearCurrent()
         pageReady = false
         guard let entry = Bundle.main.url(forResource: "Menu", withExtension: "html", subdirectory: "Game") else {
             preconditionFailure("Run iOS/prepare.py before building Laces")
@@ -180,6 +290,7 @@ final class GameController: UIViewController, WKNavigationDelegate,
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if webView.url?.lastPathComponent == "Menu.html" { diagnostics.locations.clearCurrent() }
         pageReady = true
         diagnostics.deliverPending()
     }

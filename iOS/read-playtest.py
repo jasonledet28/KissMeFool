@@ -1,4 +1,4 @@
-"""Read Laces totals, recent events and the latest device defaults (percent) from a paired device."""
+"""Read playtest totals, recent events, location diagnostics and defaults from a paired device."""
 import argparse
 import json
 import re
@@ -80,7 +80,7 @@ def read_snapshot(path):
         return report
 
 
-def fetch(device):
+def fetch_webkit(device):
     root = "Library/WebKit"
     listing = device_command(device, "info", "files", "--subdirectory", root)
     # WebKit uses random origin directories. Ignore the empty legacy LocalStorage folder.
@@ -101,6 +101,40 @@ def fetch(device):
     if len(reports) > 1:
         raise RuntimeError("Multiple playtest stores found. Cannot identify the active one.")
     return reports[0]
+
+
+def fetch_locations(device):
+    # Independent of the WebKit container. Older builds do not create this file.
+    with tempfile.TemporaryDirectory(prefix="laces-locations-") as temp:
+        target = Path(temp) / "locations.json"
+        device_command(device, "copy", "from", "--source",
+                       "Library/Application Support/laces-locations-v1.json", "--destination", str(target))
+        if target.stat().st_size > 128 * 1024:
+            raise ValueError("Oversized location history")
+        state = json.loads(target.read_bytes())
+    if not isinstance(state, dict) or not isinstance(state.get("history"), list):
+        raise ValueError("Invalid location history")
+    return dict(current=state.get("current"), background=state.get("background"),
+                history=state["history"][-24:])
+
+
+def fetch(device):
+    # Keep the native report available after a renderer crash even if there is
+    # no readable WebKit store. A missing native file must not hide older data.
+    try:
+        locations = fetch_locations(device)
+    except (OSError, RuntimeError, ValueError, RecursionError, subprocess.TimeoutExpired):
+        locations = None
+    try:
+        report = fetch_webkit(device)
+    except (OSError, RuntimeError, ValueError, sqlite3.Error, subprocess.TimeoutExpired):
+        if locations is None:
+            raise
+        report = dict(totals=None, events=None, defaults=None)
+        print("Laces WebKit data unavailable. Showing native location diagnostics only.", file=sys.stderr)
+    if locations is not None:
+        report["diagnostics"] = locations
+    return report
 
 
 def main():

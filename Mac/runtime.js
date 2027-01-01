@@ -436,7 +436,7 @@ window.runLab=async data=>{
   window.treehouseFurniture=treehouseFurniture
   return true
  }
- window.lacesPlaytest?.start(data)
+ window.lacesPlaytest?.start(data,'__APP_VERSION__')
  if(window.labEditBridge){
   if(Array.isArray(data.clawPrizes))MH.save('arcade.claw.won',data.clawPrizes)
   window.saveClawPrizes=clawPrizes=>{

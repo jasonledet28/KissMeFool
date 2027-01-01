@@ -19,6 +19,8 @@ globalThis.BLOCK_STORY=(()=>{
  // Swap rooms under the usual iris without replacing the station's street exit.
  function transfer(key,x,z,yaw){
   const I=INTERIOR
+  if(I.busy)return
+  globalThis.lacesPlaytest?.transition?.('transfer',key)
   iris(()=>{
    I.room.group.visible=false
    I.room=roomGet(key);I.roomKey=key;I.room.group.visible=true
