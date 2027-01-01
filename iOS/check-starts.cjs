@@ -8,6 +8,12 @@ const route = read('route.js')
 const play = read('play.js')
 const sample = read('sample.js')
 const park = read('Park.html')
+const viewports = [...park.matchAll(/<meta name="viewport" content="([^"]+)"/g)]
+assert.equal(viewports.length,1)
+const viewport = Object.fromEntries(viewports[0][1].split(',').map(pair=>pair.split('=')))
+for (const key of ['initial-scale','minimum-scale','maximum-scale']) assert.equal(viewport[key],'1',key)
+assert.equal(viewport['user-scalable'],'no')
+assert.equal(viewport['viewport-fit'],'cover')
 // The first leaf batch uses roomArt, which comes from the external runtime.
 assert(park.includes("document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(frame)"))
 assert(park.indexOf('src="runtime.js"') < park.indexOf('src="play.js"'))

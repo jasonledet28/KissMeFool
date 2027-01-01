@@ -18,7 +18,7 @@ The reader takes a temporary copy of the app’s WebKit store. Add `--watch` to 
 
 Use the report’s `defaults` field. It contains the phone or tablet profile, source build, time in Unix milliseconds, selected percentages in `settings`, and the original exported values in `base`. A null value means no valid explicit choice is available. Slider events and bug marks alone do not indicate a choice.
 
-The original five fields are `distance`, `height`, `shoes`, `joystick` and `jump`. Newer records include `runSpeed` (100–250%) and button sizes `pocket` and `watch` (75–150%). Placement uses `pocketTop`, `pocketEdge`, `watchTop` and `watchEdge` (0–200%). At 100% the button keeps its original inset from that edge. Each slider moves in five percentage point increments.
+The original five fields are `distance`, `height`, `shoes`, `joystick` and `jump`. Newer records include `runSpeed` (100–250%) and button sizes `pocket` and `watch` (75–150%). Top insets `pocketTop` and `watchTop` use 0–200%. Side insets `pocketEdge` and `watchEdge` use −100–200%. Slide below 0% to move from the safe area toward the physical screen edge at −100%. Rounded corners and the camera cutout can obscure artwork there. At 100% the button keeps its original inset from that edge. Each slider moves in five percentage point increments.
 
 Older records omit unavailable settings. Leave those settings unchanged. The reader rejects incomplete size or placement groups and mismatched fields between `settings` and `base`.
 

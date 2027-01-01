@@ -60,7 +60,7 @@ class ReaderTests(unittest.TestCase):
         sizes = dict(pocket=75, watch=150)
         insets = dict(pocketTop=0, pocketEdge=200, watchTop=5, watchEdge=195)
         full = dict(sizes, **insets, runSpeed=150)
-        for additions in ({}, sizes, dict(sizes, runSpeed=250), full):
+        for additions in ({}, sizes, dict(sizes, runSpeed=250), full, dict(full, pocketEdge=-100, watchEdge=-45)):
             current = dict(row, base=dict(base, **dict.fromkeys(additions, 100)),
                            settings=dict(settings, **additions))
             self.save("laces.defaults.v1", current)

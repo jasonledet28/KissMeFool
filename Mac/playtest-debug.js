@@ -20,24 +20,30 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  body{
   --pocket-home:var(--ui-side);
   --pocket-width:calc(var(--watch-width) * 214 / 228 * 64 / 55 * var(--pocket,1));
-  --pocket-left:max(env(safe-area-inset-left,0px),calc(var(--pocket-home) * var(--pocketEdge,1)));
+  /* Preserve 0–200% positions. Negative values move through the safe inset. */
+  --pocket-safe:calc(env(safe-area-inset-left,0px) * (1 + min(0,var(--pocketEdge,1))));
+  --watch-safe:calc(env(safe-area-inset-right,0px) * (1 + min(0,var(--watchEdge,1))));
+  --pocket-left:max(var(--pocket-safe),calc(var(--pocket-home) * var(--pocketEdge,1)));
   --pocket-y:max(env(safe-area-inset-top,0px),calc(var(--ui-top) * var(--pocketTop,1)));
   --watch-y:max(env(safe-area-inset-top,0px),calc(var(--ui-top) * var(--watchTop,1)));
  }
  body.lacesDeviceDebug{--pocket-home:max(var(--ui-side),calc(env(safe-area-inset-left,0px) + 48px))}
  body #pocketButton{width:var(--pocket-width);left:var(--pocket-left);top:var(--pocket-y)}
+ /* The outline starts at x=6 minus half its 2.37 stroke in the 64-unit SVG.
+    Move just the drawing so the entire tap target stays on screen. */
+ body #pocketButton>svg{translate:calc(100% * 4.815 / 64 * min(0,var(--pocketEdge,1))) 0}
  body:has(> #decorateHome:not([hidden])){
   --pocket-y:max(env(safe-area-inset-top,0px),calc((var(--ui-top) + var(--watch-width) * 140 / 228 - var(--pocket-width) * 30.5 / 64) * var(--pocketTop,1)))
  }
  body:has(> #decorateHome:not([hidden])) #pocketButton{top:var(--pocket-y);translate:none}
  #mapBox:not(.big){
   width:calc(var(--watch-width) * var(--watch,1));top:var(--watch-y);
-  right:max(env(safe-area-inset-right,0px),calc(var(--ui-side) * var(--watchEdge,1)))
+  right:max(var(--watch-safe),calc(var(--ui-side) * var(--watchEdge,1)))
  }
  /* When there is no room on the left, park Debug beside the other edge. */
  body.lacesDeviceDebug #debugToggle{
   --flip:clamp(0px,calc((env(safe-area-inset-left,0px) + 44px - var(--pocket-left)) * 10000),calc(44px + var(--pocket-width)));
-  position:fixed;left:calc(var(--pocket-left) - 44px + var(--flip));
+  position:fixed;left:max(env(safe-area-inset-left,0px),calc(var(--pocket-left) - 44px + var(--flip)));
   top:max(env(safe-area-inset-top,0px),calc(var(--pocket-y) + var(--pocket-width) * 30.5 / 64 - 22px));
   width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;color:white
  }
@@ -128,7 +134,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
    tab.setAttribute('aria-pressed',String(i===index))
   })
   restoreLabel()
-  get('.status').textContent=index>=2?'0% is the safe edge. 100% is the original inset.':mobile?'Make Default saves all tabs.':'Reset restores this tab.'
+  get('.status').textContent=index>=2?'Sides reach the screen at −100% and the safe area at 0%.':mobile?'Make Default saves all tabs.':'Reset restores this tab.'
   panel.scrollTop=0
  }
  tabs.forEach((tab,i)=>tab.onclick=()=>selectGroup(i))
@@ -158,7 +164,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   for(const [suffix,label] of [['','Size'],['Top','Top inset'],['Edge',id==='pocket'?'Left inset':'Right inset']]){
    const name=id+suffix
    hudFields.push(name)
-   slider(name,label,suffix?0:75,suffix?200:150,100,v=>document.documentElement.style.setProperty('--'+name,v/100),'.'+id+'Sliders')
+   slider(name,label,suffix==='Edge'?-100:suffix?0:75,suffix?200:150,100,v=>document.documentElement.style.setProperty('--'+name,v/100),'.'+id+'Sliders')
   }
  }
  function switchDevice(id){

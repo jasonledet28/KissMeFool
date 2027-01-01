@@ -17,14 +17,21 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
         profiles=read('scribble.deviceSettings.v1')
     except json.JSONDecodeError:
         profiles={}
+    def valid_setting(key,value):
+        if type(value) is not int or value%5:
+            return False
+        if key.endswith('Edge'):
+            return -100<=value<=200
+        if key.endswith('Top'):
+            return 0<=value<=200
+        return 100<=value<=250 if key=='runSpeed' else 70<=value<=170
     scene['deviceSettings']={}
     for device in ('phone','tablet'):
         row=profiles.get(device) if isinstance(profiles,dict) else None
         if isinstance(row,dict):
             scene['deviceSettings'][device]={k:row[k] for k in ('distance','height','shoes','joystick','jump','runSpeed',
                 'pocket','pocketTop','pocketEdge','watch','watchTop','watchEdge')
-                if type(row.get(k)) is int and row[k]%5==0
-                and (100<=row[k]<=250 if k=='runSpeed' else 0<=row[k]<=200 if k.endswith(('Top','Edge')) else 70<=row[k]<=170)}
+                if valid_setting(k,row.get(k))}
     # Studio stores district-wide storefront kits separately from map edits.
     # Export only the playtest fields and let the runtime supply missing defaults.
     try:
@@ -59,6 +66,13 @@ for folder in ('Songs','Foley'):
     shutil.copytree(source/folder,out/folder,dirs_exist_ok=True)
 (out/'scene.js').write_text('window.lacesScene='+json.dumps(scene,separators=(',',':'))+';\n')
 html=(source/'Park.html').read_text()
+# Pinch is already disabled in the native wrapper. Also prevent WebKit's
+# page zoom from cropping the fixed HUD, without changing the 3D camera.
+viewport='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+if html.count(viewport)!=1:
+    raise ValueError('Check the device gameplay viewport before exporting')
+html=html.replace(viewport,viewport.replace('initial-scale=1,',
+    'initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,'))
 # Use the same offline choices and checkpoints as the packaged Mac editor.
 editor=(source/'editor.js').read_text()
 choices=editor[editor.index('const playTabs='):editor.index('function playCard(')]

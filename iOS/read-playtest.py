@@ -15,8 +15,8 @@ from pathlib import Path
 LIMITS = {"distance": (70, 170), "height": (70, 140), "shoes": (70, 150),
           "joystick": (75, 150), "jump": (75, 150), "runSpeed": (100, 250),
           "pocket": (75, 150), "watch": (75, 150),
-          "pocketTop": (0, 200), "pocketEdge": (0, 200),
-          "watchTop": (0, 200), "watchEdge": (0, 200)}
+          "pocketTop": (0, 200), "pocketEdge": (-100, 200),
+          "watchTop": (0, 200), "watchEdge": (-100, 200)}
 SIZES = {"pocket", "watch"}
 INSETS = {"pocketTop", "pocketEdge", "watchTop", "watchEdge"}
 

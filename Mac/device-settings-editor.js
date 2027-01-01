@@ -11,10 +11,10 @@ function deviceSettingsPage(area){
   ['runSpeed','Run speed (% of walk)',100,250],
   ['pocket','Pocket size',75,150],
   ['pocketTop','Pocket top',0,200],
-  ['pocketEdge','Pocket left',0,200],
+  ['pocketEdge','Pocket left',-100,200],
   ['watch','Watch size',75,150],
   ['watchTop','Watch top',0,200],
-  ['watchEdge','Watch right',0,200]
+  ['watchEdge','Watch right',-100,200]
  ]
  const card=([id,title,platform])=>`
   <article class="card" aria-labelledby="device-${id}">
@@ -29,7 +29,7 @@ function deviceSettingsPage(area){
     const field='device-'+id+'-'+key
     return `<div class="deviceRow" data-setting="${key}">
      <div class="line"><label for="${field}">${label}</label><output for="${field}"></output></div>
-     <input id="${field}" type="range" aria-label="${title} ${label.toLowerCase()}" min="${min}" max="${max}" step="5"${min===0?' aria-describedby="device-placement"':''}>
+     <input id="${field}" type="range" aria-label="${title} ${label.toLowerCase()}" min="${min}" max="${max}" step="5"${min<=0?' aria-describedby="device-placement"':''}>
      <div class="line" aria-hidden="true"><span>${min}%</span><span>${max}%</span></div>
     </div>`
    }).join('')}
@@ -72,7 +72,7 @@ function deviceSettingsPage(area){
   </style>
   <header><div><small>STYLE GUIDE</small><h1>Device Settings</h1></div>
    <div role="status">Changes save automatically</div></header>
-  <p id="device-placement" class="lead">New builds use these settings. For placement, 0% puts the button at the safe edge, 100% keeps the usual gap and 200% doubles it.</p>
+  <p id="device-placement" class="lead">New builds use these settings. Sides reach the screen edge at −100%. For all insets, 0% is the safe edge and 100% is the usual gap.</p>
   <div class="devices">${devices.map(card).join('')}</div>
  </div>`
  const status=area.querySelector('[role=status]')
