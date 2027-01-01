@@ -910,7 +910,6 @@ function showPlaytest(){
  cover.className='playCover'
  const home=cover.attachShadow({mode:'open'})
  home.innerHTML=/*GAME_HOME*/''
- home.querySelector('[data-return-hint]').textContent='Use Back to editor to return to Studio.'
  d.prepend(cover)
  function showHome(active){
   d.classList.toggle('atHome',active)
