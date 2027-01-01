@@ -1,20 +1,20 @@
 {
-  "build": "2.18.865",
-  "date": "2027-01-01T00:42:26-05:00",
-  "finding": "865 signed, ZIP matched 1,514 files. Courts prepared at load, approach prefetch and bird storage reuse. 62 packaged shots and 2,500 paired bird frames matched. Courtyard 43/45 to 31/34 ms. Route p95 12 to 13 ms. Follow-up bird transfer total 18% lower. Desktop WebKit only.",
-  "next": "Check jumps and smooth approaches on iPhone and iPad with native audio. Investigate the single 28 ms bird transfer and sustained frame pacing. Begin a new Playtest for the changes.",
+  "build": "2.18.876",
+  "date": "2027-01-01T02:03:23-05:00",
+  "finding": "876 world treatment. Pear and blossom use 5968 vs 15596 full-detail triangles. Loupe checked 19 library views and 26 transition samples. Four palettes and 52 fixture previews passed at 50% shadow.",
+  "next": "Check shade edge stippling at tree distance changes and hydrant detail cost on iPhone and iPad. Verified in isolated WebKit only.",
   "read": {
     "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "91dfdac85f653bf5235171bff6bca2aaa11a8e51a2840a5dd2c2216e1cd9c3be",
-    "FEEDBACK_LOG.md": "f3f224b544241307ff9ba0d4cfe29701c7c82ecf7acf209eefe90862245d3669",
+    "FEEDBACK_LOG.md": "905dfc44ad95a26e2459b8813d7af6fd12a9eb89c5c61cc6a6e149f2deda708d",
+    "QA_CHECKLIST.md": "f29a76c7e18e2ab0256672208c8530777bdc0a7ddd5fd914967ad5a456660b63",
     "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669"
   },
   "watch": {
     "Laces/Mac/world.js": "d33fa72aa27a4c39b01554ead425a1d12630e0c7eac3e3462746d3cb3433bdfa",
     "Laces/Mac/district.js": "e2e795b281ef65feaa04089571d9517e063f50eec48056d6cade7fda96353ba5",
     "Laces/Mac/street-runtime.js": "4117d9bcd8e8d7cf7ad22787a5419a7bfadaff3e846850266e98764bcae8d669",
-    "Laces/Mac/interiors.js": "785b4e866dfab6e05994f791f662f73f1570caf8bc30d8d58bf2806c75b21e4d",
+    "Laces/Mac/interiors.js": "ac4918bd9ce4d5f7de64710aec8d81a5fcf3e7c0a6f1e2f40d83b71d771c4e36",
     "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d"
   }
 }

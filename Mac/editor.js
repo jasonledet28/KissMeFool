@@ -312,6 +312,68 @@ function story(a){
  ${field('Request','ask',a.ask)}${field('Recipient’s reply','reply',a.reply)}${field('Return dialogue','thanks',a.thanks)}${field('Reward · playtest stars','reward',a.reward,'number','min=0 max=999')}
  <p>Enabled when you choose a recipient. Progress resets each time you play.</p>`}</div><div class="card stack"><h3>Characters</h3>${project.actors.map(p=>btn(p.name,'pick:'+p.id,p===a?'active':'')).join('')}${btn('+ Add','Characters')}</div></div>`
 }
+// Read-only studies. Reuse the library's model builders and release them on navigation.
+function openStyleGuide(furniture){
+ const palette=streetKit.colors(street.tone)
+ const samples=furniture?[
+  ['Stoop sale','stoop-table','The drawer pull stands out against jade paint. A slim rim frames the clear tabletop.'],
+  ['Early delivery','milk-crate','Look through the crate openings. A solid maple lid gives a collectible a level place to sit.'],
+  ['Channel zero','tube-tv','The test pattern carries the strongest colors. The case and feet hold together as one simple shape.']
+ ]:[
+  ['Storefront',0,'The yellow awning draws the eye to the shop. The quieter upper story gives the lettering room.'],
+  ['Doorway',1,'Follow the strong door frame down to the step. The finer scuffs break off before the corner.'],
+  ['Fruit crate',2,'The fruit rises above the slats. Small nail heads and a broken grain line describe the wood.']
+ ]
+ const rules=furniture?[
+  ['Start with the silhouette','Give each piece a shape you can recognize in the Decorate tray. Round the corners and keep feet, handles and joins easy to read.'],
+  ['Choose a bright finish','Pull a brighter finish from the district palette. Pair a playful drawer or seat with wood or cream. Keep the little collectibles in their own colors.'],
+  ['Turn it in the room','Carry the finish around the sides and back. Check all four turns, floor contact and a clear display surface in the treehouse.']
+ ]:[
+  ['Build real depth','Set doors behind their frames. Give awnings an underside and let sills project. Check both approaches from shoe height.'],
+  ['Vary the pen pressure','Use a darker shade of each material for the outside edge. Taper the seams and leave gaps. A few mortar strokes or a broken roller mark are enough.'],
+  ['Keep the street quiet','Use flat planes of light and shade. Save strong color for the entrance or sign. Check near and far at 50% World shadow. Keep tree crowns free of squiggles.']
+ ]
+ const colors=furniture?ScribbleFurniture.swatches(palette).filter(c=>['Jade','Lake','Tomato','Sunshine','Maple'].includes(c.name)):
+  ['red','pine','yellow','denim','paper'].map(key=>({name:key[0].toUpperCase()+key.slice(1),hex:palette[key]}))
+ area.innerHTML=`<div class="styleBook">
+  <header><div><small>STYLE GUIDE &nbsp; / &nbsp; ${palette.name.toUpperCase()}</small><h1>${page}</h1></div>
+   <button class="paletteLink">Color Palette ↗</button></header>
+  <p class="lead">${furniture?'For placeable furniture in the treehouse. Give each piece one memorable shape and a brighter finish.':'For buildings, trees and street props. Give solid shapes the uneven lines of a drawing.'}</p>
+  <div class="spread"><div class="study">
+   <div class="art">${furniture?'<canvas width="660" height="660"></canvas>':'<img alt="Bodega on Seventh Avenue">'}</div>
+   <div class="choices">${samples.map(([name])=>`<button class="sample">${name}</button>`).join('')}</div>
+   <p aria-live="polite"></p>
+   ${furniture?'<div class="turns"><button aria-label="Turn left">↶</button> Drag to rotate <button aria-label="Turn right">↷</button><button>Reset</button></div>':''}
+  </div><div class="notes">
+   ${rules.map(([title,body],i)=>`<div><small>0${i+1}</small><h2>${title}</h2><p>${body}</p></div>`).join('')}
+   <h3>${furniture?'Linked finishes':'Storefront colors'}</h3>
+   <div class="paints">${colors.map(({name,hex,key})=>`<div><i style="background:${hex}"></i><b>${name}</b>${key?'from '+key:hex.toUpperCase()}</div>`).join('')}</div>
+  </div></div>
+ </div>`
+ const book=area.querySelector('.styleBook'),canvas=book.querySelector('canvas')
+ book.querySelector('.paletteLink').onclick=()=>window.labPage('Color Palette')
+ const studio=furniture?collectionStudio(canvas):null
+ const buttons=book.querySelectorAll('.sample')
+ function select(i){
+  const [name,id,caption]=samples[i]
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  book.querySelector('.study p').textContent=caption
+  if(studio){
+   canvas.setAttribute('aria-label',name)
+   studio.show(ScribbleFurniture.make(THREE,ScribbleFurniture.items.find(it=>it.id===id)))
+  }else{
+   const img=book.querySelector('img')
+   img.alt='Bodega on Seventh Avenue · '+name
+   img.dataset.building='guide-B88-'+id
+  }
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>select(i))
+ book.querySelectorAll('.turns button').forEach((b,i)=>b.onclick=()=>i===2?studio.reset():studio.turn(i?Math.PI/2:-Math.PI/2))
+ select(0)
+ const stop=studio?()=>studio.close():startBuildingTiles(book)
+ dispose3=()=>{stop();dispose3=()=>{}}
+}
+
 function draw(){
  area.dataset.workspace=page
  teamPanel.leave()
@@ -341,6 +403,10 @@ function draw(){
   area.classList.remove('editing')
   area.innerHTML='<iframe title="Cast Height Ruler" src="Cast-Ruler.html"></iframe>'
   return
+ }
+ if(page==='Bodega Style'||page==='Furniture Style'){
+  area.classList.remove('editing')
+  return openStyleGuide(page==='Furniture Style')
  }
  if(page==='Color Palette'){
   area.classList.remove('editing')

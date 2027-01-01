@@ -480,7 +480,10 @@ const syncRope3=(()=>{
     lobe.userData.line=orange?3:side<0?2:1
     ears.push(ear)
    }
-   const eye=egg(head3,ink,side*7.9,ghost?-9:orange?-3:-1,z+29.5,2.48,4.7,1.4,20)
+   // Seat the dots farther along the curved cheek so the near one
+   // stays distinct from the muzzle in profile. Keep fitted lenses.
+   const wide=ch>=37&&ch<=40
+   const eye=egg(head3,ink,side*(wide?10.2:7.9),ghost?-9:orange?-3:-1,z+29.5,wide?2.8:2.48,4.7,1.4,20)
    eye.userData.line=2
    seatInk(eye,cheeks)
    eyes.push(eye)
@@ -577,6 +580,8 @@ const syncRope3=(()=>{
   const settle=demo&&!still&&(exit===null||exit<.49)?max(0,-cos(2*phase))**2:0
   const landing=settle*(swing>0?1:.7)*(exit===null?1:ease((.49-exit)/.13))
   const lift=jump*48
+  src.userData.modelSpan=64*unit
+  src.userData.modelLift=Infinity
   hidden.set(src,src.layers.mask);src.layers.mask=0
   root.position.copy(src.position)
   root.visible=true
@@ -602,7 +607,9 @@ const syncRope3=(()=>{
    const pitchX=foot.rotation.x=(f?.pitch||0)*.75+jump*(.18-side*.21)
    const c=cos(pitchX),s=sin(pitchX)
    const offset=hypot(5*c,11*s)-5*c+3*s
-   foot.position.set(side*13,lift+(f?.lift||0)+max(0,side)*jump*6+offset,(f?.z||0)+side*(8*jump+4*(1-(gait?.weight||0))))
+   const clearance=lift+(f?.lift||0)+max(0,side)*jump*6
+   src.userData.modelLift=Math.min(src.userData.modelLift,clearance*unit)
+   foot.position.set(side*13,clearance+offset,(f?.z||0)+side*(8*jump+4*(1-(gait?.weight||0))))
    a.set(side*13,6,0).applyQuaternion(body.quaternion).add(body.position)
    b.set(0,5,0).applyQuaternion(foot.quaternion).add(foot.position)
    between(leg,a,b)

@@ -339,3 +339,28 @@ section.reviewing{max-width:none;padding:0;height:100vh}section.reviewing iframe
 #business-plans input{flex:none;width:19px;height:19px;padding:0;margin:2px 0;accent-color:var(--green);cursor:pointer}
 #business-plans input:checked+span{color:var(--green)}
 #business-plans small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+
+/* Style Guide */
+.styleBook{max-width:1140px;margin:auto}
+.styleBook header{margin:0}
+.styleBook small{font-size:11px;letter-spacing:.15em;color:#805332;font-weight:750}
+.styleBook h1{font-size:clamp(32px,4vw,47px);margin:4px 0}
+.styleBook .lead{font-size:16px;margin:6px 0 25px;max-width:78ch}
+.styleBook .spread{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,62px);align-items:start}
+.styleBook .study{background:#f1ebdc;border-radius:16px;padding:12px 18px 18px;text-align:center}
+.styleBook .art>*{display:block;width:100%;height:clamp(245px,43vh,460px);object-fit:contain}
+.styleBook canvas{touch-action:none;cursor:grab}
+.styleBook canvas:active{cursor:grabbing}
+.styleBook .choices,.styleBook .turns{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;align-items:center}
+.styleBook .turns{margin-top:12px;font-size:12px;gap:10px}
+.styleBook button{padding:7px 11px}
+.styleBook button[aria-pressed=true]{background:#283e34;border-color:#283e34;color:#fffdf7}
+.styleBook .study p{max-width:46ch;margin:12px auto 0;color:#534c40}
+.styleBook .notes>div:not(.paints){position:relative;padding:0 0 16px 34px;border-bottom:1px solid var(--edge);margin-bottom:16px}
+.styleBook .notes small{position:absolute;left:0;top:5px}
+.styleBook h2{margin:0 0 6px}
+.styleBook .paints{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;font-size:11px;color:#625a50}
+.styleBook .paints i{display:block;height:40px;border-radius:6px;border:1px solid #25201114}
+.styleBook .paints b{display:block;margin:5px 0 1px;color:#322c24;font-size:12px}
+@media(max-width:930px){.styleBook .spread{grid-template-columns:1fr}.styleBook .study{max-width:560px;width:100%;margin:auto}}
+.styleBook .turns button[aria-label]{font:700 19px/1.1 system-ui;color:#283e34;min-width:38px}

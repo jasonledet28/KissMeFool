@@ -61,7 +61,7 @@ def preview_cast(src):
         assert body.count(old)==1, old
         body=body.replace(old,new)
     hook('return function syncCast(t,dt,active=true,story=true){',
-         'review.guide=guide;return function syncCast(t,dt,active=true,story=true){')
+         'review.greet=greet;review.guide=guide;return function syncCast(t,dt,active=true,story=true){')
     hook('return syncPeople3\n', """review.person=(src,id,t)=>{
       syncPeople3(t,false)
       pose(src,id,t)
@@ -103,6 +103,7 @@ def preview_cast(src):
       if(id==='bloom')bloomPose(src,t)
       if(id==='b0'){
        const gait=streetGait(u,t,unit,86,141)
+       review.greet(gait,u,t,false)
        review.guide({dir:root.rotation.y,openingPose:{gait,act:u.act,dip:.075*sin(t*4)}},t,{})
       }
      }}

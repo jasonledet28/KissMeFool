@@ -117,6 +117,7 @@ function makeBroccoliBody(body,parts,key){
    // hands forward together for the hop. Roll a raised palm inwards.
    shoulder.rotation.set(swing-.43*jump-.15*speak-.15*reach,0,
     s*(angle+.028+.015*breath-.055*g.weight+.68*reach+.48*speak+.13*jump),'XYZ')
+   if(active)shoulder.rotateOnWorldAxis(V(0,1,0),(.54+.57*g.presentSide)*(reach+.76*speak))
    elbow.rotation.set(-.15*g.weight-.57*g.runBlend-.21*jump-.31*speak-.30*reach,0,
     s*(-angle+.093+.235*g.weight+1.43*reach+1.45*speak+(active?.14*hello:0)),'XYZ')
    wrist.rotation.set(.16+.095*g.runBlend,s*(.61+.25*g.weight)+3.58*reach+4.24*speak,

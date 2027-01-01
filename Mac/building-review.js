@@ -315,7 +315,14 @@ async function renderBuildingTile(renderer,key){
   const detail=/^kit(Shop|Building)/.test(key)
   const id=detail?(key.startsWith('kitShop')?'deli':'stoop'):key
   let model,view={}
-  if(streetKit.defs[id]?.layer==='Buildings'&&id!=='escape'){
+  if(key.startsWith('guide-B88-')){
+   // Frame the original storefront independently of moved or deleted lots.
+   model=libraryBuilding(T,'bodega',{...street,lot:null},texture)
+   const [x,y,z,span,yaw,pitch]=[
+    [0,2.87,.45,7.25,10,5],[0,1.17,.22,2.82,-23,6],[1.65,.34,.59,1.32,23,16]
+   ][Number(key.slice(-1))]
+   view={center:new T.Vector3(x,y,model.children[0].position.z+z),span,yaw,pitch}
+  }else if(streetKit.defs[id]?.layer==='Buildings'&&id!=='escape'){
    const lot=reviewLot(id)
    const settings={...street,lot}
    if(detail){

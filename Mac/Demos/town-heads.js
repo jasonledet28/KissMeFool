@@ -1,6 +1,6 @@
 // Stock fittings whose outer contours cannot be turned as a single
 // stack of horizontal ellipses. All surfaces use the saved bind space.
-function sculptTownHead(role,p,lead,skip,stamp,postFit){
+function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
  const {ring,seam,dye}=townFabric
  const skin=0xfff9ea,black=0x241d17,tag=role==='r21'?221:224
  const {origin,l}=p,h=l.h*l.scale,w=l.w*l.scale
@@ -533,6 +533,147 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit){
   }
   surface=(x,y)=>max(...shells.map(([u,v,a,b,d])=>d*inside(1-((x-u)/a)**2-((y-v)/b)**2)))
   if(!rain)for(const [x,y] of [[-58,-4],[-53,-7],[43,-11]])line(1.02,[0,2,4].map(t=>V(x+t,y+t,surface(x+t,y+t)+.25)))
+ }else if(['r3','r19','r22','r2','r17','r4'].includes(role)){
+  // Give simple cream cheeks one continuous surface. Turning a stack
+  // of inked scanlines made a black wedge at both poles in profile.
+  const cat=role==='r3',bear=role==='r19',cap=role==='r22'
+  const rx=w*.484,ry=h*(bear?.46:.48),cy=bear?-3:0
+  depth=rx*(cat?.71:.91)
+  const power=cat?2.5:2
+  const radius=v=>max(0,1-abs(v)**power)**(1/power)
+  surface=(x,y)=>depth*max(0,1-abs(x/rx)**power-abs((y-cy)/ry)**power)**(1/power)
+  ring(node,tag,skin,Array.from({length:41},(_,i)=>i*PI/40-PI/2),(e,a)=>{
+   const r=radius(sin(e)),k=2/power
+   return V(rx*r*pow(sin(a),k),cy+ry*sin(e),depth*r*pow(cos(a),k))
+  },60)
+  for(const side of [-1,1]){
+   const id=side<0?'ear_left':'ear_right'
+   const ear=parts.get(id)
+   if(!ear||!accents)continue
+   const seat=group(node,ear.origin.x-origin.x,ear.origin.y-mid,-3)
+   seat.name=id
+   if(cat){
+    const top=side<0?23:30
+    ring(seat,tag,skin,[[-27,0,0,-side*7],[-19,11,13,-side*5],[-3,15.5,12,-side*2],[9,9.5,8,side*2],[top-3,2.2,2,side*11],[top,0,0,side*12]],
+     ([y,r,d,x],a)=>V(x+r*sin(a),y,d*cos(a)),32)
+   }else if(bear){
+    const inset=group(seat,side*10,9)
+    inset.rotation.y=side*.46
+    dye(egg(inset,skin,0,0,0,20,20,12,32),225)
+    dye(egg(inset,black,0,0,10.7,9,9,2.5,28),225)
+    if(side>0)line(1.8,[V(49,47,3),V(58,51,4)])
+   }else{
+    seat.rotation.y=side*.6
+    dye(egg(seat,skin,0,0,0,11.5,10,7.5,28),tag)
+   }
+   accents.push({id,target:seat})
+   skip.add(id)
+  }
+  if(bear){
+   // Two tufts break the crown but leave the eye-patch strap alone.
+   for(const x of [-10,1])dye(rod(node,skin,7,V(x,50,0),V(x+6,60,0),1.2,12),tag)
+  }
+  if(cap&&parts.has('hat')){
+   const crown=group(node,-4,22,1)
+   crown.rotation.z=.192
+   const green=0x22584a
+   const rows=[[-4,0,0],[-4,41,41],[1,41,41],[11,40,40],[21,36,36],[30,29,29],[36,22,22],[40,14,14],[42,6,6],[42,0,0]]
+   ring(crown,227,skin,rows,shape)
+   seam(crown,227,black,1.55,a=>V(41*sin(a),-2,41*cos(a)))
+   for(const a of [-.72,1.05,PI]){
+    const pts=rows.slice(2,-1).map(([y,r])=>V(r*sin(a),y,r*cos(a)))
+    dye(path(crown,black,1.27,pts,26),227)
+   }
+   dye(egg(crown,black,0,42,0,5,2.35,5,18),227)
+   const brim=group(crown,24,-1.8,30)
+   brim.rotation.y=.47;brim.rotation.x=.056
+   dye(egg(brim,green,0,0,0,46,3.5,34,48),228)
+   seam(brim,228,black,1.38,a=>V(46*sin(a),0,34*cos(a)))
+   // Reuse the saved green emblem, cropped clear of the original bill.
+   const image=parts.get('hat').image
+   const inkTile=document.createElement('canvas')
+   inkTile.width=91;inkTile.height=52
+   const ctx=inkTile.getContext('2d')
+   ctx.drawImage(image,46,32,91,52,0,0,91,52)
+   const pixels=ctx.getImageData(0,0,91,52)
+   for(let k=0;k<pixels.data.length;k+=4)
+    if(pixels.data[k+1]-pixels.data[k]<16)pixels.data[k+3]=0
+   ctx.putImageData(pixels,0,0)
+   townFabric.print(crown,227,'Cap embroidery',inkTile,(u,v)=>{
+    const y=19+22*v,a=.16+1.18*u
+    const r=inside(42.3**2-y*y)
+    return V(r*sin(a),y,r*cos(a))
+   })
+   skip.add('hat')
+  }
+ }else if(role==='r11'&&parts?.get('hat')?.l.k==='pose-90ce74b679c9241c288833dd'){
+  // Mushroom's three saved spots sit on the dome. Close the underside
+  // so the brim still reads when she tips her head over the plants.
+  depth=40
+  dot(skin,0,0,0,43,45,depth)
+  surface=(x,y)=>depth*inside(1-(x/43)**2-(y/45)**2)
+  const hat=group(node,0,7,0),red=0xd76044
+  hat.rotation.z=.078
+  const dome=(v,a)=>V(67*cos(v)*sin(a),61*sin(v),60*cos(v)*cos(a))
+  ring(hat,227,red,Array.from({length:31},(_,i)=>i*PI/60),dome,80)
+  ring(hat,227,skin,[[0,67,60],[-1.2,63,57],[-1.2,0,0]],shape,80)
+  seam(hat,227,black,1.43,a=>dome(0,a))
+  for(const [x,y,r] of [[-40,19,10],[-8,39,11.5],[33,27,9]]){
+   ring(hat,227,skin,[0,.33,.66,1],(f,a)=>{
+    const u=x+r*f*sin(a),v=y+r*.91*f*cos(a)
+    return V(u,v,60*inside(1-(u/67)**2-(v/61)**2)+.5)
+   },36)
+  }
+  skip.add('hat')
+ }else if(role==='r30'){
+  // Keep edited or missing layers in the ordinary saved-art fitter.
+  // The two windows remain the original independent eye drawings.
+  const stock=[
+   ['head','pose-c9ac092fd2afbf8eacb812f8'],
+   ['roof','pose-d4efc4b463911e74380f6970'],
+   ['chimney','pose-5c96b7adc8d5515d5c7db5a6'],
+   ['smoke','pose-8ef7de8bd15611f7008c5ddd']
+  ]
+  if(!accents||!stock.every(([id,key])=>{
+   const layer=parts?.get(id)?.l
+   return layer?.k===key&&layer.parent===(id==='head'?'body':'head')&&
+    (layer.scaleX??1)===1&&(layer.scaleY??1)===1
+  }))return false
+  depth=34
+  surface=()=>depth
+  // Extrude a complete gable and one folded roof sheet. Both slopes
+  // continue to the back wall, with a narrow overhang on all four sides.
+  function gable(name,color,id,outline,d){
+   const face=new T.Shape(outline.map(([x,y])=>new T.Vector2(x,y)))
+   const geo=new T.ExtrudeGeometry(face,{depth:2*d,bevelEnabled:false})
+   const part=dye(add(node,new T.Mesh(geo,mat(color)),0,0,-d),id)
+   part.name=name
+  }
+  const eave=w/2-1,base=w/2-3
+  gable('House',skin,tag,[[-base,-h/2],[base,-h/2],[eave,6],[0,h/2],[-eave,6]],depth)
+  const roof=parts.get('roof'),span=roof.l.w/2-1
+  const ridge=roof.origin.y-mid+roof.l.py*roof.l.h-1
+  gable('roof',0xce5235,225,[[-span,5],[0,ridge],[span,5],[span-5,0],[0,ridge-10],[-span+5,0]],depth+5)
+  for(const x of [-32,29])line(1.2,[V(x,-39,depth),V(x+2,-36.5,depth),V(x+4,-34,depth)])
+  const stack=parts.get('chimney'),cx=stack.origin.x-origin.x
+  const top=stack.origin.y-mid+stack.l.py*stack.l.h
+  // The stack penetrates the slope without poking through the gable.
+  const chimney=group(node,cx,top,-6)
+  chimney.name='chimney'
+  dye(box(chimney,skin,0,-24,0,15,39,16),226)
+  dye(box(chimney,skin,0,-4.5,0,24,9,23),227)
+  dye(box(chimney,black,0,.05,0,16,.25,15),227)
+  // Pivot at the flue so the existing answering gesture moves all three
+  // puffs without dragging their source away from the chimney.
+  const smoke=group(node,cx,top,-6)
+  smoke.name='smoke'
+  for(const [x,y,z,r] of [[1,9,0,5.4],[10,20,-5,8],[25,32,-13,10.5]]){
+   for(const [dx,dy,dz,s] of [[0,.1,0,1],[-.86,-.12,.12,.59],[.84,-.15,-.08,.65],[.1,-.22,.69,.59]]){
+    dye(egg(smoke,skin,x+dx*r,y+dy*r,z+dz*r,r*s,r*s*.9,r*s,16),228)
+   }
+  }
+  accents.push({id:'smoke',target:smoke})
+  for(const id of ['roof','chimney','smoke'])skip.add(id)
  }else if(role==='r29'){
   depth=54
   dot(skin,0,0,0,54,52.4,54)
@@ -542,7 +683,7 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit){
   ring(orbit,229,0xffc340,[[0,68,68],[-3.6,75,75],[0,80,80],[3.6,75,75],[0,68,68]],shape,96)
   skip.add('ring');skip.add('ring_back')
  }else return false
- p.solidEyes=['mail','surveyor','pizza','r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
+ p.solidEyes=['mail','surveyor','pizza','r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31','r3','r22','r2','r17','r4'].includes(role)
  p.radius=depth
  p.zAt=(x,y)=>lead+surface(x-origin.x,y-mid)
  p.tag=tag

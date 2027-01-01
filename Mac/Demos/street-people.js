@@ -397,6 +397,7 @@ const syncPeople3=(()=>{
   const lean=gait.lean*.84,roll=-shift*(fast?.037:.028)
   const nod=chat*(.056*sin(phrase-.45)+.022*sin(3*phrase))
   root.scale.setScalar(scale)
+  u.modelSpan=109*scale
   root.rotation.y=corner?corner.yaw:Math.atan2(u.hx??0,u.hz??1)
   body.position.set((fast?2.2:3.6)*shift+1.8*wave,56-8*(dip+1-out)+rise+.82*breath,9*reach)
   body.rotation.set(lean+.32*dip+.04*reach+.66*(1-out),-.095*drive-.052*wave,roll-.036*wave)
@@ -679,6 +680,7 @@ const syncPeople3=(()=>{
   const breath=u.act==='Rest'?0:sin(t*TAU/3)*(1-weight)
   const rise=-weight*cos(beat-1)*(run?3.5:2)*clamp((u.castMotion?.bounce??100)/100,.2,1.6)
   root.scale.setScalar(size)
+  u.modelSpan=146*size
   // Turn at the door and tuck before the rim crosses the jamb. The car
   // hides the seated part of the move. Reverse the same path on exit.
   const tuck=ease((1-out)/.45)
@@ -696,7 +698,8 @@ const syncPeople3=(()=>{
   // A passing officer looks down the sidewalk as he walks. The glance
   // follows travel direction, never the camera. Orbiting a frozen pose
   // leaves every head-space transform intact.
-  const glance=corner?0:-(.96+.08*weight)*sin(root.rotation.y)**3*ease((cos(root.rotation.y)+1)/1)
+  const turn=(typeof review==='undefined'?PI:0)-root.rotation.y
+  const glance=corner?0:(.96+.08*weight)*sin(turn)**3*ease(cos(turn)+1)
   head.rotateY(glance)
   const yaw=-root.rotation.y
   const blink=u.act==='Rest'?0:Math.pow(max(0,cos(t*1.75+2)),90)
@@ -707,7 +710,12 @@ const syncPeople3=(()=>{
   // even while the visor lifts. A still pose has no secondary motion.
   const still=u.act==='Rest',pulse=weight*sin(beat-2.15)
   const bob=still?0:.008*breath+(run?.037:.024)*pulse+.018*chat*sin(2*phrase-.65)
-  seat.rotation.set(.62*bob,0,bob+.012*wave)
+  // On a quiet beat, he notices the steam and eases back upright.
+  // The cap rocks on the rim a moment after the cup comes to rest.
+  const warm=!corner&&u.act==='Idle'?(.5-.5*cos(t*TAU/3))**4:0
+  head.rotation.x-=.079*warm
+  head.rotation.z+=.064*warm
+  seat.rotation.set(.62*bob,0,bob+.012*wave-.028*warm)
   const strength=still?0:.24+.52*weight+.18*chat+.16*wave
   const rippleTime=t*4+weight*sin(beat-1.7)*.6
   for(const {p,base} of coffee){

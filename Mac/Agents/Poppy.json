@@ -1,16 +1,19 @@
 {
-  "build": "2.18.868",
-  "date": "2027-01-01T01:01:17-05:00",
-  "finding": "Spritz #49 F1272. Apron and both saved smiles on a fitted can, shared striped shirt, hands, shorts and shoes. Idle traces a stroke, nods and grins. Flip and Loupe rechecked. Chrome played the review. All 872 packaged 3D frames matched. Signed 2.18.868 verified, 1514 archive files matched. Studio on Home.",
-  "next": "Review Previews/Spritz-Review.html. Live editor playback and scene checks deferred. The beach mural and gallery opening use separate art.",
+  "build": "2.18.880",
+  "date": "2027-01-01T02:38:40-05:00",
+  "finding": "F1291. 92 revised performances, 13 protected. Checked street lineups and selected profiles including Broccoli and the Wave shoulder fixes. Packaged 880 and zip verified. 5,320 view and action pairs rendered. Previews/Cast-880.html plays in Chrome with the saved drawings.",
+  "next": "Check spontaneous interactions and intermediate turns in a fresh session. Existing Studio window unavailable to inspect. DJ Mouse, Dot Triangle and Scallop Egg retain their prior mid-Hop entry. See Previews/Cast-880/Review.html for individual coverage.",
   "read": {
     "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "051fb6c600532ac7319ec9be20e5b8de47a31af5f7621cf3f96ca6d5f4d8470c",
+    "FEEDBACK_LOG.md": "36aabd76ed74e14e7acce929f67ad273c2b3512e7c187661000f17652e5ef68b",
+    "QA_CHECKLIST.md": "cf23719ca574b3b9785cdfb0229e68e53f8b3a743f29dd06985f507932ecf5b9",
     "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
-    "QA_CHECKLIST.md": "801507819630c96a839b247447d6b3dc94b2837a922bd1fbc85bf6ffd9a84108",
     "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
-    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1"
+    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
+    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669",
+    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
+    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a"
   },
   "watch": {
     "Laces/Mac/character-creator.js": "50d1b048fe3efe5a08b6b0fbdeef6397a79a8210291d86eadb5e50fad7d7b4f5",

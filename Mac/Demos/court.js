@@ -42,15 +42,10 @@ function makeCourt3(root,parts,key,bundle){
    const f=(y-p[0])/(q[0]-p[0]),w=mix(p[1],q[1],f),d=mix(p[2],q[2],f)
    return V(cx(y)+side*(w*Math.sqrt(1-(z/d)**2)+.58),hip.y+y,z)
   }
-  if(ace){
-   // A stitched edge remains on the jersey as the shoulder rolls.
-   // The only exposed skin should belong to the actual moving arm.
-   const lip=Array.from({length:23},(_,i)=>opening(.95,1.3+i*.164))
-   dye(path(torso,pen,1.18,lip,30),209).name='Armhole binding'
-   continue
-  }
-  ring(torso,209,cream,[0,.25,.5,.75,1],opening).name='Armhole'
-  seam(torso,209,pen,1.38,a=>opening(1,a))
+  // The skin belongs to the moving arm. A static disk here used
+  // to leave a second shoulder behind when a player waved.
+  const lip=Array.from({length:23},(_,i)=>opening(.95,1.3+i*.164))
+  dye(path(torso,pen,1.18,lip,30),209).name='Armhole binding'
  }
  // Binding follows the scooped collar. A separate neck extends inside
  // the vest and leans toward the actual centre of the head.
@@ -184,6 +179,8 @@ function makeCourt3(root,parts,key,bundle){
   body.position.set(hip.x+g.sway*1.8,hip.y+hop+g.rise*2.74+breath+lift,0)
   body.rotation.set(g.lean,-.11*g.drive+.09*look,g.roll+(jo?-.07:ace?.042:0)*look)
   head.rotation.set(.038*chat+(jo?-.16:ace?.062:-.055)*look,.11*g.drive+look*(pip?.34:ace?-.22:.18),tilt+.029*breath-.086*g.wave)
+  // Keep the catch aimed at the live ball during the chase.
+  if(!u.reach)streetLook(id,root,body,head,g)
   for(const [eye,h] of eyes)eye.scale.y=h*(rest?1:1-.89*max(0,cos(a/3-2.8))**245)
   smile.visible=!talk;mouth.visible=talk;mouth.scale.y=3.4+2*chat
   cap.position.y=bandY+.48*g.rise+.025*hop
@@ -191,8 +188,15 @@ function makeCourt3(root,parts,key,bundle){
   ends[1].rotation.set(-.63+.14*g.rise,-.68+.18*g.drive,-.48)
   if(nico&&idle)g.tap=look*(.5-.5*cos(2*a))
   legs(g,t,hop)
+  if(nico&&u.reach){
+   const bend=u.reach*(1-ease(clamp((u.catchAge??0)/.32)))
+   body.rotation.x+=.88*bend
+   head.rotation.y+=.45*sin(PI*clamp(((u.catchAge??0)-.4)/.55))
+  }
   arms(g,t,u,hop)
+  if(g.ballGrip)model.grip=g.ballGrip
  }
  world.add(root)
- return {root,pose,baseline:397}
+ const model={root,pose,baseline:397}
+ return model
 }

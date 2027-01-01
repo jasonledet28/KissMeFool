@@ -470,6 +470,8 @@ window.runLab=async data=>{
  if(typeof data.liveRigs==='string')data.liveRigs=JSON.parse(data.liveRigs)
  const initial=new Set(data.actors.map(a=>a.part).filter(Boolean))
  if(data.mode==='wire')for(const role of ['ghost','mountain'])initial.add(data.neighborhoodCast?.[role])
+ // The chase is the first on-screen appearance of this court rig.
+ if(data.liveRigs?.['Nico · Ink'])initial.add('Nico · Ink')
  const liveImages=await loadLiveImages(data.liveRigs,initial)
  window.openingCast?.setTown?.(data.liveRigs,liveImages,liveActor)
  startResidents(data,liveImages)
@@ -585,6 +587,7 @@ window.runLab=async data=>{
  cart.scale.setScalar(.01)
  window.labWagon.add(cart)
  const fountain=streetModel3(THREE,'fountain',{tone:window.roomTone})
+ blockFixture(THREE,fountain,'fountain',streetKit.colors(window.roomTone))
  for(const [slot,{x,z,solid,water}] of drinkingFountains.entries()){
   const base=fixture(slot,'fountain',x,z,data.district?.tone??3,.22)
   const o=data.world?.[base.id]||base

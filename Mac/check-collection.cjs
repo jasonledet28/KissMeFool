@@ -50,6 +50,78 @@ assert.deepEqual(Array.from(furniture.items.slice(0,12),a=>a.id),[
 ])
 const district=vm.runInNewContext(script('street-art')+';streetKit')
 furniture.palette=()=>district.colors(3)
+const decor=script('treehouse-decor')
+// A gap stays scroll-only when a touch browser redirects pointerdown to
+// a neighboring button. Check both tray orientations and pointer release.
+assert.doesNotMatch(decor,/aria-label="Zoom (in|out)"/)
+for(const bottom of [false,true]){
+ const panel={},tile={},tray={scrollLeft:7,scrollTop:12,
+  addEventListener(type,handle,capture){
+   assert.equal(type,'pointerdown')
+   assert.equal(capture,true)
+   this.press=handle
+  },
+  setPointerCapture(id){assert.equal(id,5)}
+ }
+ let hit=tray,stopped=false
+ const ev={clientX:110,clientY:125,pointerId:5,button:0,target:tile,stopPropagation(){stopped=true}}
+ const state=vm.runInNewContext(
+  'let drag=null; const saving=false;'+
+  extract(decor,' function trayGesture(d)',' function start(ev')+
+  extract(decor,' panel.onpointermove=',' panel.onpointercancel=')+
+  ';()=>drag',
+  {tray,panel,preview:{},clearTimeout,matchMedia:()=>({matches:bottom}),document:{elementFromPoint:()=>hit}})
+ tray.press(ev)
+ assert(stopped)
+ panel.onpointerup(ev)
+ assert.equal(state(),null)
+ assert.deepEqual([tray.scrollLeft,tray.scrollTop],[7,12])
+ tray.press(ev)
+ hit=tile
+ panel.onpointermove({...ev,clientX:48,clientY:45})
+ panel.onpointerup(ev)
+ assert.equal(state(),null)
+ assert.deepEqual([tray.scrollLeft,tray.scrollTop],bottom?[69,12]:[7,92])
+ stopped=false
+ tray.press(ev)
+ assert(!stopped&&state()===null,'A thumbnail must keep its own tap and hold actions')
+}
+// Test the held model independently of the snapped guide and final save.
+const moving={furniture:'moving',x:0,z:0,a:0},sizes=new Map()
+const room={w:7,d:7,decorBounds:[]}
+const {constrainDrag:constrain,invalid:placementError}=vm.runInNewContext(
+ extract(decor,' function bounds(e)',' // Orbit the same')+
+ extract(decor,' const limit=',' function positionCamera')+
+ extract(decor,' const wallX=',' const cell=.25')+';({constrainDrag,invalid})',
+ {room,rows:[moving],sizes,P:{x:0,z:1.2},O:{x:0,z:0}})
+// Floor socks reserve their landing area but a held piece can pass over them.
+room.floorSocks=true
+sizes.set('moving',[.35,.35])
+const across=constrain({i:0,landing:{x:-.5,z:-2}},{x:-.5,z:.25})
+assert.equal(across.z,.25,'Held furniture snagged on the socks')
+moving.z=-1.2
+assert.equal(placementError(0),'Leave the socks clear')
+moving.z=0
+room.floorSocks=false
+function checkDrag(box){
+ const w=Math.max(-box.min.x,box.max.x),h=Math.max(-box.min.z,box.max.z)
+ sizes.set('moving',[w,h])
+ for(moving.a=0;moving.a<4;moving.a++){
+  const [halfX,halfZ]=moving.a%2?[h,w]:[w,h]
+  for(const x of [-12,0,12])for(const z of [-12,0,12]){
+   const d={i:0,landing:{x:0,z:0}}
+   const q=constrain(d,{x,z})
+   assert(Math.abs(q.x)+halfX<=3.451&&Math.abs(q.z)+halfZ<=3.451)
+   const back=constrain({...d,pointer:q},{x:0,z:0})
+   assert(Math.hypot(back.x,back.z)<.001)
+  }
+  room.decorBounds=[[1,-1,1.15,1]]
+  const stop=constrain({i:0,landing:{x:0,z:0}},{x:3,z:0})
+  assert(stop.x>0&&stop.x+halfX<1)
+  assert.equal(constrain({i:0},{x:1,z:0}),null)
+  room.decorBounds=[]
+ }
+}
 for(const catalog of [figures,furniture]){
  const shapes=new Set()
  assert.equal(new Set(catalog.items.map(a=>a.id)).size,catalog.items.length)
@@ -65,6 +137,7 @@ for(const catalog of [figures,furniture]){
   const points=Array.from({length:50},(_,i)=>sample.getY(Math.floor(sample.count*i/50)))
   shapes.add([sample.count,...size.toArray(),...points].join(','))
   if(catalog===furniture){
+   checkDrag(bounds)
    const {penPoint,penSize,color}=geom.attributes
    assert.equal(penPoint.count,sample.count,a.id)
    assert.equal(penSize.count,sample.count,a.id)
@@ -129,6 +202,50 @@ for(const toy of ids.slice(100)){
 }
 collection.apply(null)
 assert.equal(map.size,2)
+// Exercise the same stack links that travel from Playtest to the editor.
+// Heights come from the current models, never from the serialized draft.
+{
+ const {measure,fits}=vm.runInNewContext(extract(decor,' function measure(g)',' const above=e=>')+';({measure,fits})')
+ const base={furniture:'stoop-table',x:-.5,z:.25,a:0,toy:''}
+ const top={...base,furniture:'book-stack',on:base.furniture}
+ const profile=e=>measure(collection.stand(T,e).geometry)
+ const table=profile(base),books=profile(top)
+ assert(fits(table,books,0))
+ assert(!fits(table,books,1),'Rotated books overhang the table')
+ assert(!fits(books,table,0),'The table cannot stand on the books')
+ assert(ctx.savePlayEdits({treehouseFurniture:[top,base]}))
+ const saved=collection.readFurniture()
+ assert.deepEqual(JSON.parse(JSON.stringify(saved)),[top,base])
+ assert(Math.abs(collection.stackY(saved,saved[0])-table.height)<.0001)
+ const extra={...top,furniture:'tube-tv'}
+ for(const bad of [[top],[base,top,extra],[base,{...top,x:1}],
+                  [{...base,on:top.furniture},top],[{...base,toy:ids[0]},top]]){
+  assert(!ctx.savePlayEdits({treehouseFurniture:bad}))
+  assert.deepEqual(collection.readFurniture(),saved)
+ }
+ assert(ctx.savePlayEdits({treehouseFurniture:[base]}))
+ assert.deepEqual(JSON.parse(JSON.stringify(collection.readFurniture())),[base])
+}
+// The camera can move outside the walls. Only the furniture is clamped.
+{
+ const O=new T.Vector3(5000,0,5000),P=O.clone().add(new T.Vector3(0,.015,3.15))
+ const camera=new T.PerspectiveCamera(60,844/390,.04,40)
+ const room={cutaway(){}}
+ const orbit=vm.runInNewContext(extract(decor,' const limit=',' function aim(')+
+  ';angle=>{yaw=angle;positionCamera()}',{P,O,room,camera,tilt:0})
+ for(const yaw of [0,Math.PI/4,Math.PI]){
+  orbit(yaw)
+  assert(Math.abs(Math.hypot(camera.position.x-P.x,camera.position.z-P.z)-2.65)<1e-6)
+  assert.equal(room.decorEye.y,1.3)
+ }
+ const src=source('Game/neighborhood.html')
+ const {backdrop,dots,ink}=vm.runInNewContext(
+  extract(src,'const obstructionDots=','// Walls face inward only')+
+  extract(src,'const obstructionInk=', 'let OCC_ON=')+
+  ';({backdrop:treehouseBackdrop(),dots:obstructionDots,ink:obstructionInk})',{THREE:T})
+ assert(backdrop.material.fragmentShader.includes(dots)&&ink.includes(dots))
+ assert(!backdrop.material.depthWrite&&!backdrop.frustumCulled)
+}
 // Exercise the shop's actual save path against a private review document.
 // Figure #001 and furniture #001 must never share a key.
 const shop=script('collection-shop')

@@ -1,23 +1,22 @@
 {
-  "build": "2.18.869",
-  "date": "2027-01-01T01:04:43-05:00",
-  "finding": "F1275. The 868 front Talk clip at 12 fps repeats a six-frame reach cycle three times. Hand edge varies 63 px against 16 px saved. Front Wave frames 16 to 17 extend 40 px and 34 to 35 retreat 37 px. Prior joint continuity checks missed repeated reach and timing.",
-  "next": "Compare both complete gestures and recovery with revised candidate and saved reference, including the profiles. No live session inspection.",
+  "build": "2.18.880",
+  "date": "2027-01-01T02:34:27-05:00",
+  "finding": "F1291. Packaged 880 offscreen WebKit sampled 99 saved rigs across actions and both profiles, 68,976 poses with zero 12fps hold failures. Only Jo, Pip, Nico and Flower Cloud Girl changed from prebuild profiles. All ten protected signatures matched 877.",
+  "next": "Check free-roam, non-front diagonal overrides and 2D fallback in context. r42, b8 and b14 keep original late Hop entry, airborne at some timestamps.",
   "read": {
     "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "684f2e4a85f6c8b4c11c588b97e0105049f0250416ba74e24e255557bd961d12",
-    "QA_CHECKLIST.md": "801507819630c96a839b247447d6b3dc94b2837a922bd1fbc85bf6ffd9a84108",
+    "FEEDBACK_LOG.md": "36aabd76ed74e14e7acce929f67ad273c2b3512e7c187661000f17652e5ef68b",
+    "QA_CHECKLIST.md": "cf23719ca574b3b9785cdfb0229e68e53f8b3a743f29dd06985f507932ecf5b9",
     "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
     "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5"
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },
   "watch": {
     "Laces/Animation-Lab.html": "5f8c81d5369698cb95e13f51b85c6feda56e9800a882f8cf13db51eb1d4b3580",
-    "Laces/Character Parts.html": "5f0a391aaab4c294f1d262a0944adea8657b5f434263726101a9c7cf6b26c68d",
-    "Laces/Mac/live-motion.js": "c81e66c97bc342dd60555049fc9bdee964ad01afb9b3eaf9ab3e8b7db326408f",
+    "Laces/Character Parts.html": "e670cbdf8c437f77a27fb17e1079db4ebf2f6efcd12afdd64be99bdccb00ff84",
+    "Laces/Mac/live-motion.js": "eab64c8df52b6c609e60bbb24c4e2dffd384c8c4a8039999ba70686ae53a40b9",
     "Laces/Mac/rig-review.js": "eda4ad963195834c5b67acbcf7186d7f59addb307c03d3aab76222e6a6c39a66",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1"
   }

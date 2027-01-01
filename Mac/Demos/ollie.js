@@ -76,6 +76,7 @@ function makeOllie3(root,parts,key,bundle){
   body.position.set(hip.x+g.sway*2-check*3,hip.y+hop+g.rise*2.8+breath-check,0)
   body.rotation.set(g.lean,-.106*g.drive+.075*check,g.roll+.026*check)
   head.rotation.set(.035*chat+.09*check,.085*g.drive-.28*check+(talk?.34*sin(a/3):0),tilt-.013*breath-.065*g.wave+.06*check)
+  streetLook('skater',root,body,head,g)
   for(const [eye,h] of eyes)eye.scale.y=h*(rest?1:1-.93*max(0,cos(a/3-1.53))**245)
   expression.scale.y=talk?-1.35-.45*chat:1
   hat.position.y=43+.47*g.rise+.016*hop

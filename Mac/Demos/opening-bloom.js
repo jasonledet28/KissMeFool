@@ -1,6 +1,7 @@
 // Keep the street rig on the crossing's authored marks. The track uses its
 // own sportswear. Only these joints move, never the gameplay drawing or P.
 const bloomPose=(()=>{
+ const greet=townActionClock()
  const root=gran.root,rig=new T.Group(),find=name=>rig.getObjectByName(name)
  rig.add(...gran.body.children)
  gran.body.add(rig)
@@ -282,7 +283,8 @@ const bloomPose=(()=>{
    return
   }
   const local=placed?streetGait(u,t,(u.actorHeight||1.86)*1.125/400*fit,106,150):null
-  const hop=placed&&u.act==='Hop'?Math.max(0,sin(PI*clamp(((u.phase||0)-.16)/.66))):0
+  const phaseAt=placed?greet(local,u,t,typeof review==='undefined'):0
+  const hop=placed&&u.act==='Hop'?Math.max(0,sin(PI*clamp((phaseAt-.16)/.66))):0
   heldHop=.21*hop
   const q=u.openingBloom||{
    phase:u.act==='Talk'?'ask':'placed',clock:still?0:t,age:t,join:0,jump:hop,
@@ -325,6 +327,10 @@ const bloomPose=(()=>{
   const bob=sin(4*clock)*wave
   head.rotation.z+=.023*bob
   const explain=chatting?(1-wave)*ease(age/.22)*(.83-.17*cos(6*clock)):0
+  if(placed){
+   const turn=(typeof review==='undefined'?PI:0)-heading
+   head.rotation.y+=.51*sin(turn)**3*ease((cos(turn)+.75)/.75)
+  }
   head.rotation.y+=.068*wave*sin(2*clock-.3)-.24*explain
   bun.rotation.x=.027*sin(4*clock-.7)*wave
   head.rotation.z+=.078*greeting-.068*wave

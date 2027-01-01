@@ -84,7 +84,31 @@ function liveActor(part,bundle){
   }
   return {m,f,surface}
  }
- return {sample,draw,reset,available,volume}
+ // Read the approved front stance once. The print stays put when the
+ // actor turns, changes shoes in a pose, or takes a long stride.
+ const left=views.front?.find(p=>p.id==='shoe_left'),right=views.front?.find(p=>p.id==='shoe_right')
+ const shoeWidth=l=>l.w*(l.scale??1)*(l.scaleX??1)
+ const legOnly=!left&&!right&&views.front?.filter(l=>l.kind==='leg')
+ // Flock drawings include the feet on the leg layers.
+ const footSpan=left&&right?1.32*(Math.abs(right.x-left.x)+.62*(shoeWidth(left)+shoeWidth(right))):
+  legOnly?.length===2?Math.abs(legOnly[1].x-legOnly[0].x)+shoeWidth(legOnly[0])+shoeWidth(legOnly[1])+26:0
+ function footLift(frame){
+  const {mats,ls}=frame,feet=mats.classic?.feet
+  if(feet?.length)return Math.max(0,-Math.max(...feet.map(f=>Math.max(f.heelY,f.toeY))))/480
+  // Measure the lower edge in drawing space after the saved pivot,
+  // scale, pose and blend. Use the toe end of a bird's combined leg.
+  let bottom=-Infinity
+  for(const l of ls){
+   if(l.hide||l.kind!=='foot'&&!(legOnly?.length&&l.kind==='leg'))continue
+   const m=drawingMatrix(mats,l)
+   if(!m)continue
+   const w=l.w*(l.scaleX??1),h=l.h*(l.scaleY??1)
+   const x=l.x+(.5-l.px)*w,y=l.y+(1-l.py)*h
+   bottom=Math.max(bottom,m.b*x+m.d*y+m.f+Math.abs(m.b)*w*.38)
+  }
+  return Number.isFinite(bottom)?Math.max(0,393+(mats.court?.clearance||0)-bottom)/480:0
+ }
+ return {sample,draw,reset,available,volume,footSpan,footLift}
 }
 
 // A passing bird uses its saved rig on the sidewalk. The original
@@ -186,7 +210,12 @@ function drawLiveActor(a,view,action,elapsed,images,audible){
  a.texture.repeat.x=view.flip?-1:1
  a.texture.offset.x=view.flip?1:0
  if(!frame)return
+ const u=a.sprite.userData
+ u.placedFlight=!!frame.mats.flight
+ if(u.placedFlight)frame.mats.streetShadow=true
  a.live.draw(a.ctx,images,frame)
+ u.footSpan=a.live.footSpan
+ if(a.sprite.isSprite)u.placedLift=a.live.footLift(frame)
  // Art baseline at 395 plus a two-pixel ink margin on the 480 board.
  if(a.sprite.center)a.sprite.center.y=(83-(frame.mats.court?.clearance||0))/480
  a.texture.needsUpdate=true

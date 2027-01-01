@@ -13,7 +13,11 @@ for(const [i,p] of palettes.entries()){
  assert.deepEqual(Object.keys(uses).sort(),Object.keys(p).filter(k=>k!=='name').sort())
 }
 assert(!/localStorage|sessionStorage|postMessage/.test(script))
-assert.match(read('navigation.js',dir),/\['DESIGN',[\s\S]*?\['Color Palette',/)
+const nav=read('navigation.js',dir),editor=read('editor.js',dir)
+assert.match(nav,/\['STYLE GUIDE',[\s\S]*?\['Color Palette',[\s\S]*?\['Bodega Style',[\s\S]*?\['Furniture Style',/)
+assert(editor.includes("page==='Bodega Style'||page==='Furniture Style'"))
+assert(editor.includes("openStyleGuide(page==='Furniture Style')"))
+assert(read('building-review.js').includes("libraryBuilding(T,'bodega',{...street,lot:null}"))
 assert(read('editor.js',dir).includes('Color-Palette.html?tone=${encodeURIComponent(street.tone)}'))
 console.log('Style Guide · all 76 street colors, swatch labels and district palette link match.')
 assert(page.includes('src="display-furniture.js"')&&script.includes('ScribbleFurniture.swatches(p)'))
@@ -29,3 +33,9 @@ for(const p of palettes){
  }
 }
 console.log('Furniture guide · 36 linked finishes across all four district palettes passed.')
+
+for(const id of ['stoop-table','milk-crate','tube-tv']){
+ assert(furniture.items.some(item=>item.id===id),id)
+ assert(editor.includes("'"+id+"'"),id)
+}
+console.log('Style Guide · sidebar routes, B88 reference and three furniture examples passed.')

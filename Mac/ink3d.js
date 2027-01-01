@@ -916,7 +916,8 @@ function streetModel3(T,id,opt={}){
  let anchor=null,mountMatrix=null
  const group=new T.Group(),batches=new Map(),V=(...xyz)=>new T.Vector3(...xyz)
  const k=opt.weight??.75,bright=opt.bright,accent=opt.accent!==false
- const ink='#302d29',ivory='#fff4da',wood=bright?'#ef9854':'#d79b70',red=bright?'#da543d':'#b5634c',iron='#536058'
+ const ink='#302d29',ivory='#fff4da',wood=bright?'#ef9854':'#d79b70',iron='#536058'
+ const red=bright?'#da543d':id==='hydrant'?streetKit.colors(opt.tone).red:'#b5634c'
  const gold=accent?'#ffbf21':wood,leaf=bright?'#41996a':'#859e69',dark=bright?'#29785a':'#6c885c'
  // Only an explicit asset study can request a second, expanded mesh.
  // Keep the original weight for lettering and hand-drawn details.
@@ -1061,11 +1062,16 @@ function streetModel3(T,id,opt={}){
   group.scale.set(sx,sy,sx)
   const ring=(lo,hi,r,c,top=r,n=24)=>bar([0,lo,0],[0,hi,0],r,c,top,.87,n)
   ring(1,5,14,red,13);ring(5,38,10.8,red,11.3)
-  ring(6,8,11.6,red);oval(0,39,0,12,11,12,red)
+  // Tuck the cap into the collar. The buried lower hemisphere never shows.
+  ring(6,8,11.6,red)
+  shape(a=>new T.SphereGeometry(1,20,8,0,Math.PI*2,0,Math.PI/2).scale(12+a,11+a,12+a).translate(0,39,0),red,2)
+  ring(47.9,50.2,6.1,red,5.6,12)
   ring(37,40,13.6,red);ring(49,54,4,accent?'#ffb224':red,3.6,6)
   for(const [x,z] of [[1,0],[-1,0],[0,1]]){
    const port=(a,b,r,c,n=18)=>bar([x*a,25,z*a],[x*b,25,z*b],r,c,r,.92,n)
-   port(7,15,6+z,red);port(14,18,7+z,red);port(18,20,3,accent?'#ffc42b':iron,6)
+   port(7,15,6+z,red);port(14,18,7+z,red)
+   port(17.8,18.6,4.45+z*.4,red,12)
+   port(18,20,3,accent?'#ffc42b':iron,6)
   }
   for(let i=0;i<6;i++){
    const a=i*Math.PI/3
@@ -3278,7 +3284,7 @@ function streetModel3(T,id,opt={}){
   // Sweep one continuous bark surface along each limb. Internal cylinder
   // caps show through the bark as ink rings, especially looking uphill.
   function limb(path,bark,edge=1.94){
-   const points=path.map(([x,y,z])=>V(x,y,z)),n=14
+   const points=path.map(([x,y,z])=>V(x,y,z)),n=opt.distant?8:14
    const axes=points.map((p,i)=>{
     const dir=V()
     if(i)dir.add(p.clone().sub(points[i-1]).normalize())
@@ -3314,6 +3320,40 @@ function streetModel3(T,id,opt={}){
    const last=(points.length-1)*n
    for(let j=1;j<n-1;j++)faces.push(0,j+1,j,last,last+j,last+j+1)
    add(mesh(pos),bark)
+  }
+  // Break the round silhouette with broad lobes. Place the paint boundary
+  // on the sphere's own rows so every tier remains a single crown draw.
+  function paintedCrown(x,y,z,w,h,d,color,seed,edge){
+   const cols=opt.distant?7:17
+   const phase=seed*2.399,blush=id==='blossom'
+   function lobe(pad,rows,start,end){
+    const g=new T.SphereGeometry(1,cols,rows,0,Math.PI*2,start,end-start),v=g.attributes.position
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+     const k=j*(cols+1)+i,a=2*Math.PI*(i%cols)/cols
+     const u=v.getY(k),belt=1-u*u
+     const r=1+belt*(.054*Math.sin(3*a+phase)+.032*Math.cos(5*a+2*u-phase))
+     const lift=.085*Math.sin(2*a+phase)+.046*Math.cos(5*a-phase)
+     v.setXYZ(k,x+(w+pad)*(r*v.getX(k)+u*.042*Math.sin(phase)),
+       y+(h+pad)*(u+belt*lift),z+(d+pad)*r*v.getZ(k))
+    }
+    return g
+   }
+   // Each strip owns its boundary vertices. The reversible detail index
+   // can skip columns without mixing paint across a shade boundary.
+   const high=Math.PI*(seed%3===1?1:2)/7,low=Math.PI*4/7
+   const cuts=[0,high,low,Math.PI],rows=opt.distant?[2,2,2]:[2,4,2]
+   for(let i=0;i<3;i++){
+    const g=lobe(0,rows[i],cuts[i],cuts[i+1])
+    add(g,color)
+    const batch=batches.get(color+'false')
+    if(!batch.leafPaint){
+     const base=new T.Color(color)
+     batch.leafPaint=[base.clone().lerp(new T.Color(ivory),blush?.32:.25),base,base.clone().multiplyScalar(blush?.73:.67)]
+     batch.leafBands=[]
+    }
+    batch.leafBands.push([batch.p.length,i])
+   }
+   if(shell)add(lobe(edge*shell,10,0,Math.PI),ink,true)
   }
   const home=id==='treehouse'
   const summer=id==='sycamore'
@@ -3643,13 +3683,13 @@ function streetModel3(T,id,opt={}){
   }else if(id==='spruce'){
    for(let i=0;i<3;i++)bar([0,89+i*60,0],[0,224+i*60,0],112-i*21,tone,3,3,14)
   }else{
-   oval(0,228,0,103,86,93,tone,2.8)
+   paintedCrown(0,228,0,103,86,93,tone,19,2.8)
    for(let i=0;i<9;i++){
     const a=i*2*Math.PI/9,x=Math.cos(a),z=Math.sin(a),y=201+Math.sin(i*5)*16
-    oval(78*x,y,72*z,54,56,51,i%4===1&&id==='plane'?dark:tone,2.55)
-    oval(56*x,263+13*Math.sin(i*4),50*z,53,50,49,tone,2.65)
+    paintedCrown(78*x,y,72*z,54,56,51,tone,i,2.55)
+    paintedCrown(56*x,263+13*Math.sin(i*4),50*z,53,50,49,tone,i+9,2.65)
    }
-   oval(-9,287,3,65,55,64,tone,2.9)
+   paintedCrown(-9,287,3,65,55,64,tone,18,2.9)
   }
   }
   if(accent){
@@ -3663,11 +3703,27 @@ function streetModel3(T,id,opt={}){
  }
  if(typeof batchFixture3==='function'&&batchFixture3(T,group,batches,id,opt))return group
  if(id==='escape'&&typeof batchEscape3==='function')return batchEscape3(T,group,batches)
- for(const {p,color,back,curves,leafBase,anchor:joint} of batches.values()){
+ for(const {p,color,back,curves,leafBase,leafBands,leafPaint,anchor:joint} of batches.values()){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
   if(joint)geo.translate(-joint.position.x,-joint.position.y,-joint.position.z)
   const mat=new T.MeshBasicMaterial({color,side:back?T.BackSide:T.FrontSide})
+  if(leafBands){
+   const tint=new Uint8Array(p.length),base=new Uint8Array(p.length)
+   const paints=leafPaint.map(c=>c.toArray().map(v=>Math.round(v*255)))
+   let start=0
+   for(const [end,band] of leafBands){
+    for(let j=start;j<end;j++){
+     tint[j]=paints[band][j%3]
+     base[j]=paints[1][j%3]
+    }
+    start=end
+   }
+   geo.setAttribute('color',new T.BufferAttribute(tint,3,true))
+   geo.setAttribute('unshaded',new T.BufferAttribute(base,3,true))
+   mat.color.set(0xffffff);mat.vertexColors=true
+   ;(opt.worldShadows??globalThis.worldShadows)?.bind(mat,'faces')
+  }
   if(leafBase)(opt.worldShadows??globalThis.worldShadows)?.bind(mat,'canopy',leafBase)
   if(typeof detailControl!=='undefined')detailControl.bind(geo,curves)
   ;(joint||group).add(new T.Mesh(geo,mat))

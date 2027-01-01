@@ -13,6 +13,7 @@ const syncCast=(()=>{
  const mountainFeet=mt.body.children.filter(o=>o.name==='Footing')
  const bill=neck.getObjectByName('Orange bill'),billPoint=V(0,4.9,18.2)
  const billBase=bill.position.clone(),mouth=V(),target=V()
+ const greet=openingGame?townActionClock():null
  const crownY=crest.position.y
  const tail=cowl.getObjectByName('Tail')
  const stance=feet.map(foot=>foot.position.clone())
@@ -42,6 +43,8 @@ const syncCast=(()=>{
   actor.root.visible=true
   source.getWorldPosition(actor.root.position)
   actor.root.scale.setScalar(size/actor.body.scale.y)
+  // Neutral stance plus a small fringe of ink, in each model's own units.
+  source.userData.modelSpan=size*(actor===bird?122:actor===mt?123:actor===gran?151:117)
   return true
  }
  // Keep the original spreader, including the butter and daisy, on the
@@ -239,6 +242,7 @@ const syncCast=(()=>{
     bird.root.rotation.y=atan2(u.hx,u.hz)
     if(!holdCastPose(bird.root,placedBird,t)){
      const gait=streetGait(u,t,u.actorHeight/400,86,141)
+     greet(gait,u,t,true)
      guide({dir:bird.root.rotation.y,openingPose:{gait,act:u.act,dip:.075*sin(t*4)}},t,I)
     }
    }

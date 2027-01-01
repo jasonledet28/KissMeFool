@@ -169,6 +169,7 @@ function makeGus3(root,parts,key){
   // In conversation his lids lift and he looks from side to side.
   const glance=talk?.43*sin(beat/3-.2):0
   collar.rotation.set(.04*chat+.092*look,.07*g.drive+.36*look+glance,.022*breath-.095*look)
+  streetLook('gus',root,body,collar,g)
   mouth.scale.y=talk?-1:1
   speech.visible=talk
   speech.scale.y=3.6+2.6*chat
@@ -182,8 +183,9 @@ function makeGus3(root,parts,key){
   }
   const free=arms[0],grip=arms[1],reach=wave+(talk?.41+.085*chat:0)
   free.start.rotation.set(.62*g.drive,-.1,-.48-.29*reach)
-  free.elbow.rotation.set(-.31*run-.12*g.weight,0,.26-2.01*reach)
+  free.elbow.rotation.set(-.31*run-.12*g.weight,0,.26-2.01*reach+.53*g.presentSide*wave)
   free.wrist.rotation.set(.09,-.24+3.4*wave+.62*Number(talk),-.12+.33*wave*sin(beat*2)-.16*Number(talk))
+  free.start.rotateOnWorldAxis(V(0,1,0),(.49+1.03*g.presentSide)*reach)
   grip.start.rotation.set(-.03-.14*g.drive,.18,.73)
   grip.elbow.rotation.set(-1.02-.12*look-.075*g.drive,0,-.42)
   tool.position.set(0,8,15)

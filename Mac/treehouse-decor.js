@@ -17,9 +17,7 @@ const treehouseDecor=(()=>{
   const pen=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
   return {
    turn:pen('M20 10C18 1 6 1 4 9S10 25 18 18M14 9L20.5 11 21 4.5'),
-   away:pen('M12 3L12 12M8 8L12 12 16 8M3 12L3.5 20.5Q12 21 20.5 20L21 12M3 12L6 15.5H18L21 12'),
-   minus:pen('M4.5 12.2Q12 11.7 19.5 12'),
-   plus:pen('M4.5 12.2Q12 11.7 19.5 12M12.2 4.5Q11.7 11 12 19.5'),
+   away:pen('M3.5 6.5Q12 6 20.5 6.5M9 6L9.5 3H14.5L15 6M5.5 7L6.6 20Q12 21.5 17.6 20L18.6 7M10 10.5L10.3 16.7M14.2 10.5L14 16.7'),
    prizes:'<svg aria-hidden="true" viewBox="0 0 66 48" fill="none" stroke="#352735" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+
     '<path d="M33 2V12M29 11C15 16 14 27 22 33M37 11C50 16 52 27 44 33"/>'+
     '<path fill="#82dfbd" d="M26 8Q33 6.5 40 8V15Q35 16.5 26 15Z"/>'+
@@ -30,26 +28,28 @@ const treehouseDecor=(()=>{
 
  const checkmark=document.getElementById('bubbleClose').innerHTML
  panel.innerHTML=`<style>
- #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:max(40px,var(--ui-top,40px));width:52px;height:52px;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+ /* Keep the same cutout controls readable over the dark exterior. */
+ #ui button.overCharcoal svg>circle{fill:#fffbed}
+ #ui #shoeStick.overCharcoal[data-art=B] .rim{fill:#fffbed;fill-opacity:.34}
+ #ui #shoeStick.overCharcoal[data-art=B] .ticks{opacity:.9}
+ #ui #shoeStick.overCharcoal[data-art=B] .cap{stroke-opacity:.85}
+ #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:max(40px,var(--ui-top,40px));width:var(--ui-button-primary);height:var(--ui-button-primary);cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
  body:has(#watchTask:not([hidden]),.taskAlert:not([hidden]),#gumCount[style*="display: flex"],#mHud[style*="display: block"],#p2Timer[style*="display: block"]) #decorateHome{top:calc(var(--task-top,var(--ui-top,12px)) + 72px)}
  #decorateHome>svg,#decorateRoom button>svg.roundArt{display:block;width:100%;height:100%;pointer-events:none}
- #decorateHome:active{transform:translateX(-50%) scale(.96)}
+ #decorateHome:active>svg{scale:.96}
  #decorateRoom{--paper:#fcfaf4;--ink:#1a1a1a;--gold:#ffda68;--mint:#97e4aa;--side:max(40px,var(--ui-side,40px));--top:max(40px,var(--ui-top,40px));--bottom:max(40px,var(--ui-bottom,40px));--tray:clamp(222px,32vw,386px);margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:var(--paper);color:var(--ink);border:0;padding:0;font:900 clamp(14px,1.6vw,17px)/1.12 Nunito,ui-rounded,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
  #decorateRoom[open]{display:grid;grid-template-columns:minmax(0,1fr) var(--tray)}
  #decorateRoom *{box-sizing:border-box}
  #decorateRoom button{font:inherit;color:inherit;cursor:pointer;border:2.5px solid;border-radius:22px 24px 21px 25px;background:var(--paper);padding:0 12px;min-height:44px;touch-action:manipulation}
- #decorateRoom button:disabled{color:#82786b;background:#ece3d2;border-color:#746758}
- #decorateRoom button:active{scale:.95}
+ #decorateRoom aside button:active,#decorateRoom main button:active>svg{scale:.95}
  #decorateRoom button:focus-visible{outline:3px solid #13694e;outline-offset:-4px}
  #decorateRoom button[aria-pressed=true]{background:var(--gold);border-color:var(--ink)}
  #decorateRoom main{position:relative;min-width:0;min-height:0;overflow:visible}
  #decorateRoom nav,#decorateRoom footer{display:flex;align-items:center;position:absolute;z-index:1;pointer-events:none;left:var(--side);right:var(--side);gap:6px}
- #decorateRoom main button,#decorateRoom .trayToggle{pointer-events:auto;flex:none;display:block;width:clamp(48px,5vw,56px);aspect-ratio:1;background:none;color:#2a2118;border:0;padding:0;border-radius:50%}
+ #decorateRoom main button,#decorateRoom .trayToggle{pointer-events:auto;flex:none;display:block;width:var(--ui-button-secondary);aspect-ratio:1;background:none;color:#2a2118;border:0;padding:0;border-radius:50%}
+ #decorateRoom .done{width:var(--ui-button-primary)}
  #decorateRoom main button[hidden]{display:none}
- #decorateRoom main button:disabled svg{opacity:.65}
- #decorateRoom main button:disabled .roundArt>path{fill:#e5dbcb}
- #decorateRoom nav{top:var(--top);justify-content:space-between}
- #decorateRoom .lens{display:flex;gap:4px}
+ #decorateRoom nav{top:var(--top);justify-content:flex-end}
  #decorateRoom .notice{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  #decorateRoom button.problem .roundArt>path{fill:#ffd6c8;stroke:#b83731}
  #decorateRoom .view{cursor:grab;position:absolute;inset:0;touch-action:none}
@@ -57,6 +57,11 @@ const treehouseDecor=(()=>{
  #decorateRoom .view canvas,#decorateRoom .view svg{position:absolute;width:100%;height:100%;inset:0}
  #decorateRoom .view svg{pointer-events:none}
  #decorateRoom footer{justify-content:center;bottom:var(--bottom)}
+ #decorateRoom .turnLeft>svg{transform:scaleX(-1)}
+ #decorateRoom .grabPreview[hidden]{display:none}
+ #decorateRoom .grabPreview{position:absolute;pointer-events:none;z-index:3;width:72px;height:72px;transform:translate(-50%,-75%);background:var(--paper);border:3px solid var(--ink);border-radius:50%;box-shadow:0 4px 0 #291f1833}
+ #decorateRoom.carrying{cursor:grabbing}
+ #decorateRoom.carrying footer{visibility:hidden}
  /* The drawer and controls move independently of the camera's viewport. */
  #decorateRoom aside{--pad:12px;position:relative;z-index:2;min-height:0;min-width:0;border-left:3px solid #29221f;background:var(--paper);display:flex;flex-direction:column;gap:9px;padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) var(--pad)}
  #decorateRoom aside:before{content:"";position:absolute;inset:0 auto 0 4px;pointer-events:none;border-left:1.5px dashed #b89a73}
@@ -65,11 +70,11 @@ const treehouseDecor=(()=>{
  #decorateRoom:is(.trayHidden,.carrying) footer{transform:translateX(calc(var(--tray) / 2))}
  #decorateRoom.carrying aside{pointer-events:none}
  #decorateRoom.carrying .trayToggle{visibility:hidden}
- #decorateRoom .trayToggle{position:absolute;right:100%;top:50%;margin-top:-24px;width:48px;display:block}
- #decorateRoom.trayHidden .trayToggle{translate:calc(-3px - var(--side)) 0}
+ #decorateRoom .trayToggle{position:absolute;right:calc(100% + 3px);top:50%;margin-top:-30px;width:48px;height:60px;aspect-ratio:auto;display:grid;place-items:center;background:var(--gold);border:3px solid var(--ink);border-right:0;border-radius:21px 0 0 21px}
+ #decorateRoom .trayToggle:active{scale:1;background:#ffc849}
+ #decorateRoom .trayToggle .arrow{width:28px;height:28px;pointer-events:none}
  @media(prefers-reduced-motion:no-preference){
  #decorateRoom aside,#decorateRoom .done,#decorateRoom footer{transition:transform 210ms cubic-bezier(.2,.75,.25,1)}
- #decorateRoom .trayToggle{transition:translate 210ms cubic-bezier(.2,.75,.25,1)}
  #decorateRoom.carrying aside,#decorateRoom.carrying .done,#decorateRoom.carrying footer{transition-duration:155ms}
  }
  #decorateRoom header{--tab:51px;display:flex;gap:5px;flex:none}
@@ -78,9 +83,9 @@ const treehouseDecor=(()=>{
  #decorateRoom header button{display:grid;place-items:center;flex:0 0 var(--tab);height:var(--tab);padding:0;touch-action:pan-x;border-radius:50%;border:2px solid #cfbc9c;background:#f7efdc}
  #decorateRoom header svg{display:block;width:84%;height:84%;pointer-events:none}
  #decorateRoom header button[aria-pressed=true] svg{width:90%;height:90%}
- #decorateRoom section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;gap:5px;scrollbar-width:none;border-radius:8px 8px 12px 12px}
- #decorateRoom section button{position:relative;width:100%;height:100%;padding:0;touch-action:pan-y;border:none;background:none;border-radius:10px}
- #decorateRoom section canvas{display:block;width:100%;height:100%;pointer-events:none;touch-action:pan-y;border-radius:10px}
+ #decorateRoom section{touch-action:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;gap:5px;scrollbar-width:none;border-radius:8px 8px 12px 12px}
+ #decorateRoom section button{position:relative;width:100%;height:100%;padding:0;border:none;background:none;border-radius:10px}
+ #decorateRoom section canvas{display:block;width:100%;height:100%;pointer-events:none;border-radius:10px}
  #decorateRoom .placed svg{position:absolute;right:1px;top:1px;width:clamp(19px,2.4vw,26px);height:auto;background:var(--mint);border:2px solid #26211d;border-radius:50% 47% 53% 48%;pointer-events:none}
  #decorateRoom .empty{display:grid;place-items:center;grid-column:1/-1}
  #decorateRoom .empty svg{width:clamp(64px,11vw,108px);max-height:100%}
@@ -99,38 +104,95 @@ const treehouseDecor=(()=>{
  #decorateRoom:is(.trayHidden,.carrying) .done{transform:none}
  #decorateRoom footer{right:calc(var(--side) + 56px);bottom:8px}
  #decorateRoom:is(.trayHidden,.carrying) footer{bottom:calc(var(--bottom) + 2px)}
- #decorateRoom .trayToggle{right:var(--side);top:auto;bottom:100%}
- #decorateRoom.trayHidden .trayToggle{translate:0 calc(-3px - var(--bottom))}
- #decorateRoom .trayToggle .roundArt{transform:rotate(90deg)}
+ #decorateRoom .trayToggle{right:var(--side);top:auto;bottom:calc(100% + 3px);width:56px;height:48px;margin:0;border:3px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0}
+ #decorateRoom .trayToggle .arrow{transform:rotate(90deg)}
 
  #decorateRoom aside{border:0;border-top:3px solid #29221f;--pad:10px;gap:6px}
  #decorateRoom aside:before{inset:4px 0 auto;border:0;border-top:1.5px dashed #b89a73}
  #decorateRoom section{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80px;grid-template-rows:80px;overflow-x:auto}
- #decorateRoom section button,#decorateRoom section canvas{touch-action:pan-x}
  #decorateRoom .empty{grid-column:span 3}
- </style><main><nav><div class="lens">
- <button class="out" aria-label="Zoom out">${round(controls.minus)}</button>
- <button class="in" aria-label="Zoom in">${round(controls.plus)}</button></div>
+ }
+ #decorateRoom section button.grabbable{-webkit-touch-callout:none;cursor:grab}
+ </style><main><nav>
  <button class="done" aria-label="Done">${round(checkmark)}</button></nav>
  <div class="notice" role="status"></div>
  <div class="view"><canvas></canvas><svg><polygon fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/></svg></div>
- <footer><button class="turn" aria-label="Turn">${round(controls.turn)}</button><button class="away" aria-label="Put away">${round(controls.away)}</button></footer></main>
+ <footer>
+ <button class="turnLeft" aria-label="Rotate left">${round(controls.turn)}</button>
+ <button class="turnRight" aria-label="Rotate right">${round(controls.turn)}</button>
+ <button class="away" aria-label="Remove furniture">${round(controls.away)}</button>
+ </footer></main>
+ <canvas class="grabPreview" width="128" height="128" hidden></canvas>
  <aside><button class="trayToggle" aria-controls="decorCategories decorFurniture">
- ${round('<svg class="arrow" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path/></svg>')}
+ <svg class="arrow" aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path/></svg>
  </button><header id="decorCategories" role="group" aria-label="Furniture categories"></header>
  <section id="decorFurniture"></section></aside>`
  document.body.append(chair,panel)
  const $=s=>panel.querySelector(s),view=$('.view'),canvas=$('canvas'),guide=$('polygon'),tray=$('section'),tabs=$('header')
  const camera=new T.PerspectiveCamera(60,1,.04,40),ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),-O.y)
- const draft=new T.Group(),sizes=new Map(),scroll=new Map()
+ const draft=new T.Group(),sizes=new Map(),profiles=new Map(),scroll=new Map()
  let room,rows,selected=-1,drag,dirty=false,saving=false,groups,category=1,observer,rect,opening,returnTimer
  const tell=t=>{const el=$('.notice');if(el.textContent!==t)el.textContent=t}
  function dispose(m){m.traverse(c=>{c.geometry?.dispose();c.material?.dispose()});m.parent?.remove(m)}
+ // Contact points come from the actual flat bottom and lid triangles.
+ // Work in local space so a turned piece uses exactly the same drawing.
+ function measure(g){
+  const {min,max}=g.boundingBox,attr=g.getAttribute('position')
+  const feet=new Map(),lid=[]
+  for(let i=0;i<attr.count;i+=3){
+   let top=true
+   for(let j=i;j<i+3;j++){
+    if(attr.getY(j)<max.y-.0001)top=false
+    if(attr.getY(j)>min.y+.0001)continue
+    const x=attr.getX(j),z=attr.getZ(j)
+    feet.set(x+','+z,[x,z])
+   }
+   if(top){
+    const x=attr.getX(i),z=attr.getZ(i)
+    const u=attr.getX(i+1)-x,v=attr.getZ(i+1)-z,s=attr.getX(i+2)-x,t=attr.getZ(i+2)-z
+    const det=u*t-v*s
+    if(Math.abs(det)>1e-10)lid.push([x,z,u,v,s,t,det])
+   }
+  }
+  return {feet:[...feet.values()],lid,height:max.y,half:[Math.max(-min.x,max.x),Math.max(-min.z,max.z)]}
+ }
+ function fits(base,top,turn){
+  const [w,h]=base.half,[x,z]=top.half
+  if((turn%2?z:x)>w+.001||(turn%2?x:z)>h+.001)return false
+  return top.feet.every(([a,b])=>{
+   // Allow a few millimetres of rounding along a bevelled rim.
+   const px=[a,b,-a,-b][turn]*.99,pz=[b,-a,-b,a][turn]*.99
+   return base.lid.some(([x,z,u,v,s,t,det])=>{
+    const i=((px-x)*t-(pz-z)*s)/det,j=((pz-z)*u-(px-x)*v)/det
+    return i>=-.0001&&j>=-.0001&&i+j<=1.0001
+   })
+  })
+ }
+ const above=e=>rows.find(r=>r.on===e.furniture)
+ const elevation=e=>ScribbleCollection.stackY(rows,e)
+ const profile=e=>profiles.get(e.furniture)
+ function column(e){
+  const parts=[]
+  for(;e;e=above(e))parts.push(e)
+  return parts
+ }
+ function rise(parts){
+  return parts.reduce((h,e)=>h+profile(e).rise,0)
+ }
+ function supportError(base,parts){
+  const e=parts[0]
+  if(!base||base.toy||above(base)&&above(base)!==e)return 'Needs an empty surface'
+  if(!fits(profile(base),profile(e),(e.a-base.a+4)%4))return 'Needs a wider surface'
+  if(elevation(base)+profile(base).height+rise(parts)>room.h-.01)return 'Too high'
+  return ''
+ }
  function update(){
   draft.children.forEach((m,i)=>{
    const e=rows[i]
-   const held=drag?.i===i?drag.pointer:null
-   m.position.set(held?.x??e.x,held ? .53 : 0,held?.z??e.z)
+   const motion=drag?.pointer?drag:settle
+   const held=motion?.group.includes(e)?motion.pointer:null
+   const lift=held?held.y-elevation(motion.group[0]):0
+   m.position.set(held?.x??e.x,elevation(e)+lift,held?.z??e.z)
    m.rotation.y=e.a*Math.PI/2
   })
   dirty=true
@@ -143,13 +205,15 @@ const treehouseDecor=(()=>{
     m=ScribbleCollection.stand(T,e)
     m.name=e.furniture;m.userData.prize=e.toy
     m.geometry.computeBoundingBox()
-    const {min,max}=m.geometry.boundingBox
-    sizes.set(m.name,[Math.max(-min.x,max.x),Math.max(-min.z,max.z)])
+    const shape=measure(m.geometry)
+    shape.rise=e.toy?new T.Box3().setFromObject(m).max.y:shape.height
+    profiles.set(m.name,shape)
+    sizes.set(m.name,shape.half)
    }
    draft.add(m)
   }
   update()
-  $('.turn').hidden=$('.away').hidden=selected<0
+  for(const b of panel.querySelectorAll('footer button'))b.hidden=selected<0
   for(const b of tray.querySelectorAll('button')){
    const placed=rows.some(e=>e.furniture===b.dataset.id||e.toy===b.dataset.id)
    if(placed===b.classList.contains('placed'))continue
@@ -164,7 +228,7 @@ const treehouseDecor=(()=>{
   return [e.x-x,e.z-z,e.x+x,e.z+z]
  }
  const hit=(a,b,g=0)=>a[0]<b[2]+g&&a[2]>b[0]-g&&a[1]<b[3]+g&&a[3]>b[1]-g
- const blocks=i=>room.decorBounds.concat(rows.filter((e,j)=>j!==i).map(bounds))
+ const blocks=i=>room.decorBounds.concat(rows.filter((e,j)=>j!==i&&!e.on).map(bounds))
  // Flood the same padded floor the player can walk on. A row of legal
  // individual placements must never close off the bed, spawn or exit.
  function connected(){
@@ -187,6 +251,8 @@ const treehouseDecor=(()=>{
   return bed&&mask[cell(3,0)]===2&&queue.some(i=>Math.hypot((i%n-21)*.15-x,(Math.floor(i/n)-21)*.15-z)<.24)
  }
  function invalid(i){
+  const e=rows[i]
+  if(e.on)return supportError(rows.find(r=>r.furniture===e.on),column(e))
   const a=bounds(rows[i]),x=P.x-O.x,z=P.z-O.z
   if(a.some(v=>Math.abs(v)>3.485))return 'Stay on the floor'
   if(room.floorSocks&&hit(a,[-.68,-1.58,.08,-.82]))return 'Leave the socks clear'
@@ -197,26 +263,17 @@ const treehouseDecor=(()=>{
  }
  // Orbit the same spot and heading as Walk. The game camera stays parked
  // until Done or Cancel, including its pitch and any saved look offsets.
- let yaw,tilt,zoom
+ let yaw,tilt
  const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
  function positionCamera(){
-  const radius=2.65*Math.pow(1.25,zoom)
-  const rise=limit(1.3+tilt*2.2+.18*zoom,.83,2.94)
+  const radius=2.65
+  const rise=limit(1.3+tilt*2.2,.83,2.94)
   camera.position.set(P.x+Math.sin(yaw)*radius,O.y+rise,P.z+Math.cos(yaw)*radius)
   camera.rotation.set(-(.20+tilt),yaw,0,'YXZ')
   camera.updateMatrixWorld()
   room.decorEye=camera.position.clone().sub(O)
   room.cutaway()
-  $('.out').disabled=zoom===4
-  $('.in').disabled=zoom===-2
   dirty=true
- }
- for(const [selector,delta] of [['.in',-1],['.out',1]]){
-  $(selector).onclick=()=>{
-   if(drag||saving)return
-   zoom=limit(zoom+delta,-2,4)
-   positionCamera()
-  }
  }
  function aim(x,y){
   ray.setFromCamera({x:(x-rect.left)*2/rect.width-1,y:1-(y-rect.top)*2/rect.height},camera)
@@ -224,8 +281,8 @@ const treehouseDecor=(()=>{
   if(ray.ray.direction.y>=-.02)return null
   return ray.ray.intersectPlane(floor,new T.Vector3())?.sub(O)
  }
- function project(x,z){
-  return new T.Vector3(O.x+x,O.y,O.z+z).project(camera)
+ function project(x,z,y=0){
+  return new T.Vector3(O.x+x,O.y+y,O.z+z).project(camera)
  }
  function pick(){
   const obj=ray.intersectObjects(draft.children,true)[0]?.object
@@ -260,7 +317,8 @@ const treehouseDecor=(()=>{
   canvas.getContext('2d').drawImage(renderer.domElement,0,0,canvas.width,canvas.height)
   if(selected<0||drag?.i===selected&&!drag.landing){guide.removeAttribute('points');return}
   const [x,z,r,b]=bounds(rows[selected])
-  const corners=[[x,z],[r,z],[r,b],[x,b]].map(([a,c])=>project(a,c))
+  const level=elevation(rows[selected])+.005
+  const corners=[[x,z],[r,z],[r,b],[x,b]].map(([a,c])=>project(a,c,level))
   if(corners.some(p=>p.z>1||p.z< -1)){guide.removeAttribute('points');return}
   guide.setAttribute('points',corners.map(p=>[(p.x+1)*rect.width/2,(1-p.y)*rect.height/2].join(',')).join(' '))
   guide.setAttribute('stroke',drag?.error?'#cf3535':'#137653')
@@ -313,6 +371,7 @@ const treehouseDecor=(()=>{
    const b=document.createElement('button')
    b.dataset.name=it.name;b.setAttribute('aria-label',it.name);b.dataset.id=it.id
    b.innerHTML='<canvas width="128" height="128"></canvas>'
+   if(!toy)b.classList.add('grabbable')
    b.onpointerdown=e=>start(e,it,toy)
    b.onclick=e=>{if(!e.detail&&!saving&&!drag)choose(it,toy)}
    tray.append(b);observer.observe(b)
@@ -337,6 +396,8 @@ const treehouseDecor=(()=>{
   if(toy){
    if(selected<0){tell('Pick a piece of furniture first');return}
    const e=rows[selected],remove=e.toy===item.id
+   if(!remove&&above(e)){tell('Pick an empty surface');return}
+   if(!remove&&elevation(e)+profile(e).height+.46>room.h-.01){tell('Too high');return}
    for(const r of rows)if(r.toy===item.id)r.toy=''
    e.toy=remove?'':item.id
    tell(remove?'Prize put away':item.name)
@@ -363,27 +424,91 @@ const treehouseDecor=(()=>{
  }
  // The mesh tracks the finger every frame. Only the landing guide uses
  // the room grid. Cross the midpoint plus a small margin before switching.
+ // The floor is centered on O. Reserve 5 cm of trim on each side for
+ // the moving model as well as for the snapped footprint.
+ const wallX=()=>room.w/2-.05,wallZ=()=>room.d/2-.05
+ function constrainDrag(d,p){
+  const [l,t,r,b]=bounds(rows[d.i]),w=(r-l)/2,h=(b-t)/2
+  const x=limit(p.x,w-wallX(),wallX()-w),z=limit(p.z,h-wallZ(),wallZ()-h)
+  const start=d.pointer||d.landing
+  // Expand obstacles by the rotated piece's footprint. Sweep each axis
+  // so even a single large pointer move stops at the face and slides along it.
+  const obstacles=blocks(d.i)
+  // Socks lie flat. Only invalid() reserves their spot for a drop.
+  obstacles.push([2.74,-.53,room.w/2,.53])
+  if(!start||start.on){
+   return obstacles.some(o=>hit([x-w,z-h,x+w,z+h],o,.019))?null:{x,z}
+  }
+  let px=start.x,pz=start.z
+  const n=Math.max(1,Math.ceil(Math.max(Math.abs(x-px),Math.abs(z-pz))/.1))
+  for(let j=1;j<=n;j++){
+   let nx=start.x+(x-start.x)*j/n,nz=start.z+(z-start.z)*j/n
+   for(const [left,top,right,bottom] of obstacles){
+    if(pz+h<=top-.019||pz-h>=bottom+.019)continue
+    if(px+w<=left-.019)nx=Math.min(nx,left-w-.0191)
+    else if(px-w>=right+.019)nx=Math.max(nx,right+w+.0191)
+   }
+   for(const [left,top,right,bottom] of obstacles){
+    if(nx+w<=left-.019||nx-w>=right+.019)continue
+    if(pz+h<=top-.019)nz=Math.min(nz,top-h-.0191)
+    else if(pz-h>=bottom+.019)nz=Math.max(nz,bottom+h+.0191)
+   }
+   px=nx;pz=nz
+  }
+  return {x:limit(px,w-wallX(),wallX()-w),z:limit(pz,h-wallZ(),wallZ()-h)}
+ }
  const cell=.25
- function landingAxis(value,old,half,edges){
+ function landingAxis(value,old,edges){
   if(old!=null&&Math.abs(value-old)<cell*.72)return old
   const grid=Math.round(value/cell)*cell
   const edge=edges.reduce((a,b)=>Math.abs(value-a)<Math.abs(value-b)?a:b)
-  return Math.abs(value-edge)<=.11?edge:limit(grid,-3.45+half,3.45-half)
+  return limit(Math.abs(value-edge)<=.11?edge:grid,edges[0],edges[1])
+ }
+ // The contact plane, not the floor ray, owns a drop on a tabletop.
+ // Test the projected quad with a small touch margin even at a low angle.
+ function surfaceAt(d,x,y){
+  const moving=d.group||column(rows[d.index])
+  let best=null,depth=Infinity
+  for(const e of rows){
+   if(moving.includes(e)||above(e)&&above(e)!==moving[0])continue
+   const top=elevation(e)+profile(e).height
+   if(top>=camera.position.y-O.y)continue
+   const [l,t,r,b]=bounds(e)
+   const corners=[[l,t],[r,t],[r,b],[l,b]].map(([a,c])=>project(a,c,top))
+   if(corners.some(p=>p.z>1||p.z< -1))continue
+   const pts=corners.map(p=>[rect.left+(1+p.x)*rect.width/2,rect.top+(1-p.y)*rect.height/2])
+   let low=Infinity,high=-Infinity
+   for(let j=0;j<4;j++){
+    const [u,v]=pts[j],[s,t]=pts[(j+1)%4]
+    const dist=((s-u)*(y-v)-(t-v)*(x-u))/(Math.hypot(s-u,t-v)||1)
+    low=Math.min(low,dist);high=Math.max(high,dist)
+   }
+   if(low< -12&&high>12)continue
+   const center=project(e.x,e.z,top)
+   if(center.z<depth){best=e;depth=center.z}
+  }
+  return best
+ }
+ function placeColumn(d,point){
+  for(const e of d.group){e.x=point.x;e.z=point.z}
+  if(point.on)d.group[0].on=point.on
+  else delete d.group[0].on
  }
  function advanceGuide(d,p){
   const e=rows[d.i],a=bounds(e),w=(a[2]-a[0])/2,h=(a[3]-a[1])/2
-  const xs=[-3.45+w,3.45-w],zs=[-3.45+h,3.45-h]
+  const xs=[w-wallX(),wallX()-w],zs=[h-wallZ(),wallZ()-h]
   for(const [l,t,r,b] of blocks(d.i)){
    if(p.z+h>=t-.95&&p.z-h<=b+.95)xs.push(l-w-.05,r+w+.05,l+w,r-w,(l+r)/2)
    if(p.x+w>=l-.95&&p.x-w<=r+.95)zs.push(t-h-.05,b+h+.05,t+h,b-h,(t+b)/2)
   }
-  const x=landingAxis(p.x,d.landing?.x,w,xs),z=landingAxis(p.z,d.landing?.z,h,zs)
-  if(d.landing?.x===x&&d.landing?.z===z)return ''
+  const last=d.landing?.on?null:d.landing
+  const x=landingAxis(p.x,last?.x,xs),z=landingAxis(p.z,last?.z,zs)
+  if(last?.x===x&&last?.z===z)return ''
   // Never publish an obstructed footprint, including one that seals the exit.
-  const oldX=e.x,oldZ=e.z
-  e.x=x;e.z=z
+  const old={x:e.x,z:e.z,on:e.on}
+  placeColumn(d,{x,z})
   const reason=invalid(d.i)
-  if(reason){e.x=oldX;e.z=oldZ}
+  if(reason)placeColumn(d,old)
   else d.landing={x,z}
   return reason
  }
@@ -405,15 +530,47 @@ const treehouseDecor=(()=>{
   if(delay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)returnTimer=setTimeout(restore,delay)
   else restore()
  }
+ const preview=$('.grabPreview')
+ function beginCarry(d){
+  clearTimeout(d.hold)
+  clearTimeout(returnTimer)
+  panel.classList.add('carrying')
+  d.carrying=true
+ }
+ function grab(d,button){
+  if(drag!==d||d.moved)return
+  beginCarry(d)
+  const ctx=preview.getContext('2d')
+  ctx.drawImage(button.querySelector('canvas'),0,0)
+  preview.style.left=d.sx+'px';preview.style.top=d.sy+'px'
+  preview.hidden=false
+  tell(d.item.name+', grabbed')
+ }
+ function trayGesture(d){
+  d.bottom=matchMedia('(max-aspect-ratio:1/1)').matches
+  d.axis=d.bottom?'scrollLeft':'scrollTop'
+  d.scroll=tray[d.axis]
+ }
+ // A press in the grid gutters can only scroll, even after crossing a tile.
+ // Touch browsers may redirect a gap press to the nearest button. Check
+ // the actual point before that button can arm its hold or tap action.
+ tray.addEventListener('pointerdown',ev=>{
+  if(saving||drag||ev.button!==0||document.elementFromPoint(ev.clientX,ev.clientY)!==tray)return
+  ev.stopPropagation()
+  tray.setPointerCapture(ev.pointerId)
+  drag={id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,browsing:true}
+  trayGesture(drag)
+ },true)
  function start(ev,item=null,toy=false){
   if(saving||drag||ev.button!==0)return
+  if(settle){settle=null;update()}
   const sx=ev.clientX,sy=ev.clientY,id=ev.pointerId
   const p=aim(sx,sy)
   let i=item?rows.findIndex(e=>e.furniture===item.id):pick()
   if(!item&&i<0&&p){
    i=rows.findIndex(e=>{
     const [x,z,r,b]=bounds(e)
-    return p.x>=x&&p.x<=r&&p.z>=z&&p.z<=b
+    return !e.on&&p.x>=x&&p.x<=r&&p.z>=z&&p.z<=b
    })
   }
   ev.currentTarget.setPointerCapture(id)
@@ -423,16 +580,21 @@ const treehouseDecor=(()=>{
    return
   }
   // Preserve the screen offset to the base, even for a grip above the horizon.
-  const e=rows[i],base=item?null:project(e.x,e.z)
-  const dx=item?0:rect.left+(1+base.x)*rect.width/2-sx
-  const dy=item?0:rect.top+(1-base.y)*rect.height/2-sy
-  drag={id,item,toy,before:snapshot(),old:selected,i:-1,index:i,dx,dy,landing:item?null:{x:e.x,z:e.z},sx,sy}
+  const e=rows[i],base=item||e.on?null:project(e.x,e.z)
+  const dx=!base?0:rect.left+(1+base.x)*rect.width/2-sx
+  const dy=!base?0:rect.top+(1-base.y)*rect.height/2-sy
+  const d=drag={id,item,toy,before:snapshot(),old:selected,i:-1,index:i,dx,dy,landing:item?null:{x:e.x,z:e.z,on:e.on},sx,sy}
+  if(item){
+   trayGesture(d)
+   const button=ev.currentTarget
+   if(!toy)d.hold=setTimeout(()=>grab(d,button),300)
+  }
  }
  view.onpointerdown=e=>start(e)
  panel.onpointermove=ev=>{
   if(!drag||drag.id!==ev.pointerId)return
   const d=drag,x=ev.clientX,y=ev.clientY
-  if(d.toy||!d.moved&&Math.hypot(x-d.sx,y-d.sy)<5)return
+  if(!d.moved&&Math.hypot(x-d.sx,y-d.sy)<5)return
   d.moved=true
   if(d.view){
    yaw=d.yaw-(x-d.sx)*.008*(LOOK_FLIP_X?-1:1)
@@ -441,30 +603,54 @@ const treehouseDecor=(()=>{
    return
   }
   if(!d.carrying){
-   // Starting a scroll along the inventory should never dismiss it.
-   if(d.item){
-    const bottom=matchMedia('(max-aspect-ratio:1/1)').matches
-    const inward=bottom?d.sy-y:d.sx-x,along=bottom?x-d.sx:y-d.sy
-    const inTray=bottom?y>=opening.bottom:x>=opening.right
-    if(inward<5||(inTray&&inward<Math.abs(along))){d.browsing=true;return}
+   // Lock a swipe to browsing until release. Once grabbed, either axis
+   // moves the item, including over the space vacated by the drawer.
+   if(d.browsing||d.item){
+    clearTimeout(d.hold)
+    const inward=d.bottom?d.sy-y:d.sx-x,along=d.bottom?x-d.sx:y-d.sy
+    if(d.browsing||d.toy||inward<5||inward<Math.abs(along)){
+     d.browsing=true
+     tray[d.axis]=d.scroll-along
+     return
+    }
    }
-   clearTimeout(returnTimer)
-   panel.classList.add('carrying')
-   d.carrying=true
+   beginCarry(d)
   }
+  if(!preview.hidden){
+   preview.style.left=x+'px';preview.style.top=y+'px'
+  }
+  const outside=x<rect.left||x>rect.right||y<rect.top||y>rect.bottom
+  const base=outside?null:surfaceAt(d,x,y)
   const p=aim(x+d.dx,y+d.dy)
-  if(!p||Math.max(Math.abs(p.x),Math.abs(p.z))>4.5){
+  if(!base&&!p&&d.landing)return
+  if(!base&&(!p||d.i<0&&d.item&&Math.max(Math.abs(p.x),Math.abs(p.z))>4.5)){
    d.error='Drag onto the floor';tell(d.error);dirty=true
    return
   }
   if(d.i<0){
-   settle=null
    if(d.index<0)d.index=rows.push({furniture:d.item.id,toy:'',x:0,z:0,a:0})-1
-   d.i=selected=d.index;sync()
+   d.i=selected=d.index
+   d.group=column(rows[d.i])
+   sync()
   }
-  d.pointer=p
-  const outside=x<rect.left||x>rect.right||y<rect.top||y>rect.bottom
-  const reason=outside?'Drag into the room':advanceGuide(d,p)
+  const error=base?supportError(base,d.group):''
+  const held=base?{x:base.x,z:base.z,on:base.furniture}:constrainDrag(d,p)
+  if(error||!held){
+   if(d.i>=d.before.length&&!d.landing)draft.children[d.i].visible=false
+   d.error=error||'Needs more space';tell(d.error);dirty=true
+   return
+  }
+  draft.children[d.i].visible=true
+  preview.hidden=true
+  const level=base?elevation(base)+profile(base).height:0
+  d.pointer={...held,y:Math.min(level+(base ? .18 : .53),room.h-.01-rise(d.group))}
+  if(base){
+   placeColumn(d,held)
+   d.landing=held
+   d.error='';tell('Release to stack');update()
+   return
+  }
+  const reason=outside?'Drag into the room':advanceGuide(d,held)
   d.error=outside||!d.landing?reason:''
   tell(d.error||(reason?'Release on the dashes':'Release to place'))
   update()
@@ -473,20 +659,25 @@ const treehouseDecor=(()=>{
  function finish(ev,cancel){
   const d=drag
   if(!d||ev&&ev.pointerId!==d.id)return
+  clearTimeout(d.hold)
+  preview.hidden=true
   drag=null
+  if(d.browsing)return
   if(d.view){
    if(cancel){yaw=d.yaw;tilt=d.tilt;positionCamera()}
    else if(!d.moved){selected=-1;sync()}
    return
   }
+  if(d.i>=0)draft.children[d.i].visible=true
   if(d.carrying)endCarry(!cancel&&!d.error&&d.i>=0?260:0)
-  if(cancel||d.error){rows=d.before;selected=d.old;tell(d.error||'Drag to move')}
+  if(cancel||d.error||d.carrying&&!d.moved){rows=d.before;selected=d.old;tell(d.error||'Canceled')}
   else if(d.i<0){
-   if(d.item){if(!d.browsing)choose(d.item,d.toy);return}
+   if(d.item){choose(d.item,d.toy);return}
    selected=d.index;tell('Drag to move')
   }else{
    tell('Placed')
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)settle={start:performance.now(),mesh:draft.children[selected],from:d.pointer,to:d.landing}
+   if(d.pointer&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    settle={start:performance.now(),group:d.group,from:d.pointer,pointer:d.pointer,to:{...d.landing,y:elevation(rows[d.i])}}
   }
   sync()
  }
@@ -494,19 +685,31 @@ const treehouseDecor=(()=>{
  panel.onpointercancel=e=>finish(e,true)
  panel.onlostpointercapture=e=>finish(e,true)
  window.addEventListener('blur',()=>finish(null,true))
- $('.turn').onclick=()=>{
-  if(drag||saving)return
+ // Positive Y is counterclockwise when viewed from above.
+ for(const [button,step] of [['.turnLeft',1],['.turnRight',-1]])$(button).onclick=()=>{
+  if(drag||saving||selected<0)return
   const before=snapshot(),e=rows[selected]
-  e.a=(e.a+1)%4
+  settle=null
+  for(const part of column(e))part.a=(part.a+step+4)%4
   const error=invalid(selected)
   if(error)rows=before
-  tell(error||'Turned');sync()
+  tell(error||(step>0?'Rotated left':'Rotated right'));sync()
  }
  $('.away').onclick=()=>{
-  if(drag||saving)return
-  rows.splice(selected,1);selected=-1;tell('Put away');sync()
+  if(drag||saving||selected<0)return
+  settle=null
+  const before=snapshot(),e=rows[selected],child=above(e)
+  rows.splice(selected,1)
+  if(child){
+   if(e.on)child.on=e.on
+   else delete child.on
+   const error=invalid(rows.indexOf(child))
+   if(error){rows=before;tell(error);sync();return}
+  }
+  selected=-1;tell('Removed from room');sync()
  }
  function close(){
+  settle=null
   endCarry()
   observer.disconnect()
   scroll.set(category,[tray.scrollLeft,tray.scrollTop]);tray.replaceChildren()
@@ -569,8 +772,9 @@ const treehouseDecor=(()=>{
    if(i)strip.append(b)
    else tabs.prepend(b)
   })
+  resetContrast()
   chair.hidden=true;room.decorating=true
-  yaw=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);tilt=zoom=0
+  yaw=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);tilt=0
   room.furnitureGroup.visible=false;room.group.add(draft)
   setTrayHidden(false)
   panel.showModal();resize();browse(category)
@@ -580,23 +784,48 @@ const treehouseDecor=(()=>{
  for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
   if(panel.open)e.stopImmediatePropagation()
  },true)
+ // The camera can look through the back of a wall. Test each control
+ // against the room volume, without sampling pixels or moving the camera.
+ const walkControls=[...document.querySelectorAll('#shoeStick,#ui button[data-k=J]')]
+ const shell=new T.Box3(),sight=new T.Raycaster()
+ let targets
+ function resetContrast(){
+  if(!targets)return
+  for(const el of walkControls)el.classList.remove('overCharcoal')
+  targets=null
+ }
+ window.addEventListener('resize',resetContrast)
+ function updateContrast(){
+  const r=INTERIOR.room
+  if(!INTERIOR.on||INTERIOR.roomKey!=='treehouse'||!r)return resetContrast()
+  shell.min.set(O.x-r.w/2,O.y,O.z-r.d/2)
+  shell.max.set(O.x+r.w/2,O.y+r.h,O.z+r.d/2)
+  if(shell.containsPoint(cam.position))return resetContrast()
+  targets??=walkControls.map(el=>{
+   const b=el.getBoundingClientRect()
+   return {x:(b.left+b.right)/innerWidth-1,y:1-(b.top+b.bottom)/innerHeight}
+  })
+  walkControls.forEach((el,i)=>{
+   sight.setFromCamera(targets[i],cam)
+   el.classList.toggle('overCharcoal',!sight.ray.intersectsBox(shell))
+  })
+ }
  return {frame(){
   if(!panel.open){
    const show=INTERIOR.on&&INTERIOR.roomKey==='treehouse'&&!INTERIOR.busy&&state==='play'&&talk===null&&!window.labEditing&&!P2.running&&!globalThis.STORY?.modal()&&!mapBox.classList.contains('big')&&!invBigEl.open&&!globalThis.playtestDashboard?.isOpen()
+   // This hook runs before Walk moves the camera. Read its rendered
+   // matrices at the end of the frame, before the browser paints the HUD.
+   if(show)queueMicrotask(updateContrast)
+   else resetContrast()
    if(chair.hidden===show)chair.hidden=!show
    return false
   }
   if(settle){
-   const m=settle.mesh,t=Math.min(1,(performance.now()-settle.start)/185)
-   // Looking around during a drop must not leave a piece suspended.
-   const grabbed=drag?.i>=0&&draft.children[drag.i]===m
-   if(!grabbed){
-    const {from,to}=settle,k=(1-t)**3
-    const lift=t>=1?0:.53*k+.036*Math.sin(Math.PI*Math.max(0,(t-.48)/.52))
-    m.position.set(to.x+(from.x-to.x)*k,lift,to.z+(from.z-to.z)*k)
-   }
-   if(t>=1||grabbed||m.parent!==draft)settle=null
-   dirty=true
+   const {from,to}=settle,t=Math.min(1,(performance.now()-settle.start)/185)
+   const k=(1-t)**3,bounce=.036*Math.sin(Math.PI*Math.max(0,(t-.48)/.52))
+   settle.pointer={x:to.x+(from.x-to.x)*k,z:to.z+(from.z-to.z)*k,y:to.y+(from.y-to.y)*k+bounce}
+   if(t>=1)settle=null
+   update()
   }
   if(dirty)draw()
   return true

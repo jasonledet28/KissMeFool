@@ -92,7 +92,7 @@ function townHeadAccents(role,parts,skull,head,lead,eyes,original){
  }
  if(princess||curator){
   for(const s of [-1,1]){
-   tuft(s*.85*w,0,-.34*w,.52*w,.98*h,.52*w)
+   tuft(s*.85*w,0,(curator?-.42:-.34)*w,(curator?.44:.52)*w,.98*h,(curator?.43:.52)*w)
    for(let i=0;i<(princess?3:1);i++){
     const tip=tuft(s*1.16*w,(-.59+.65*i)*h,-.45*w,.56*w,.26*h,.49*w,s*(i===2?.52:-.24))
     const p=tip.geometry.attributes.position

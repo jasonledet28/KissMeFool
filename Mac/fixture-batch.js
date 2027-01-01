@@ -4,7 +4,7 @@
 const packedFixtureIds=new Set(['board','stop','yield','oneway','noPark','cycle','post','streetPair','bus',
  'fence','chainFence','chainGap','woodFence','stoneFence','roof'])
 // A single shaded solid draw plus a separate adjustable ink pass.
-const singleFixtureIds=new Set(['lamp','globe','lantern','parkLight','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
+const singleFixtureIds=new Set(['hydrant','pot','tub','planter','lamp','globe','lantern','parkLight','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
 const furnitureIds=new Set(['bench','litter','can','recycle','trolley','blueCart','cone','trafficBarrel','news','postbox',
  'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])
 const fixtureCurveRanges=new WeakMap()

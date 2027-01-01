@@ -43,6 +43,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
  const id=castRoles[key]||key,legs=[],shorts=!savedShorts&&parts.get('shorts')
  const inkPants={gus:0x494541,r10:0x7998a1,r15:0x7998a1}
  const colors={...inkPants,curly:0x314852,r2:0x455968,r4:0x72ada4,r11:0x72ada4,r16:0x7998a1,r28:0x7496a1,r32:0x7496a1}
+ const dangling=[]
  const alien=id==='r18',court=['hoops','pip','nico','ace'].includes(id)
  const suit=['pizza','surveyor','buyer'].includes(id)
  const kit=id==='kid',dee=id==='dance',spritz=id==='spritz'
@@ -224,6 +225,12 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    // Keep the relaxed turnout while countering the saucer's forward tilt.
    shoe.rotation.set(.085,side*1.02,0,'YXZ')
    shoe.position.copy(ankle).sub(V(0,30*shoe.scale.y,-sx).applyQuaternion(shoe.quaternion))
+   // These soles bank with the hull. Cache the low rim in hull space
+   // so clearance follows the lower sneaker even on a banked glide.
+   shoe.updateMatrix()
+   const rim=shoe.children[0].geometry.attributes.position
+   for(let j=0;j<rim.count;j++)if(rim.getY(j)<10)
+    dangling.push(V().fromBufferAttribute(rim,j).applyMatrix4(shoe.matrix))
    continue
   }
   const thigh=rod(root,color,r,V(),V(0,1),r,16),shin=rod(root,color,r,V(),V(0,1),r,16)
@@ -259,8 +266,32 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const length=max(18,leg.origin.y-ankleY)
   legs.push({side,dx,dy,hip,shoe,shin,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
  }
+ // Fit the print to both outer toes in Stand, using the actual soles
+ // (including custom shoes). Keep it stable through a stride or turn.
+ let edge=0,reach=0
+ for(const {x,sole,turnout,side} of legs){
+  const c=cos(turnout),s=sin(turnout)*side
+  for(let j=0;j<sole.length;j+=3){
+   edge=max(edge,abs(x+sole[j]*c+sole[j+2]*s))
+   reach=max(reach,abs(sole[j+2]*c-sole[j]*s)+6)
+  }
+ }
+ for(const p of dangling){
+  edge=max(edge,abs(body.position.x+p.x))
+  reach=max(reach,abs(p.z))
+ }
+ // Pad the toe edges just enough to leave some ink visible outermost.
+ // In profile allow room for the passing foot without a wide empty tail.
+ root.userData.stanceWidth=2*edge*1.32
+ root.userData.profileWidth=min(root.userData.stanceWidth,max(2*reach*1.28,root.userData.stanceWidth*.82))
  const pivot=V(),hip=V(),forward=V(),axis=V()
  return function pose(g,t,hop=0){
+  root.userData.soleLift=Infinity
+  if(dangling.length){
+   body.updateMatrix()
+   const m=body.matrix.elements
+   for(const p of dangling)root.userData.soleLift=min(root.userData.soleLift,m[1]*p.x+m[5]*p.y+m[9]*p.z+m[13])
+  }
   for(const l of legs){
    const {side,shoe,thigh,shin,joint,sole,ankleY,ankleZ,turnout,length}=l
    // Kit picks his knee up early. Only the airborne part gains height.
@@ -279,6 +310,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    const stance=mix(l.x,side*max(lane,abs(l.hip.x),shoe.scale.x*(id==='r27'?25:21)),g.weight)
    shoe.position.set(stance+l.dx*g.weight+side*jump*3,hop+l.dy+step.lift-low+jump*(side<0?12:7),
     step.z+contact+side*((id==='pizza'?13:id==='mail'?10:6)*(1-g.weight)+jump*10))
+   root.userData.soleLift=min(root.userData.soleLift,shoe.position.y+low)
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
    hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)

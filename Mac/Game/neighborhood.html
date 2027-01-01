@@ -13,6 +13,8 @@ canvas{display:block;touch-action:none}
 /* Keep controls inside the playable screen, including landscape cutouts. */
 :root{
  --ui-margin:40px;
+ --ui-button-secondary:48px;
+ --ui-button-primary:calc(var(--ui-button-secondary) + 16px);
  --watch-width:clamp(80px,10vw,min(144px,24vh));
  --screen-height:100vh;
  --edge-x:clamp(var(--ui-margin),4vw,72px);
@@ -23,6 +25,9 @@ canvas{display:block;touch-action:none}
  --ui-width:calc(100vw - 2 * var(--ui-side));
  --ui-height:calc(var(--screen-height) - var(--ui-top) - var(--ui-bottom));
  --ui-center:calc(var(--ui-top) + var(--ui-height) / 2)
+}
+@media(min-width:600px) and (min-height:600px){
+ :root{--ui-button-secondary:56px}
 }
 @supports(height:100dvh){
  :root{--screen-height:100dvh;--edge-y:clamp(var(--ui-margin),5dvh,64px)}
@@ -2120,7 +2125,7 @@ const gtLoad=(uri,m,mesh)=>new THREE.TextureLoader().load(uri,t=>{t.minFilter=TH
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx);
   g.computeBoundingSphere();
   const m=new THREE.MeshBasicMaterial({transparent:true,opacity:0.87,alphaTest:0.04,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  const mesh=new THREE.Mesh(g,m); mesh.name="P.S. 112 • painted schoolyard"; mesh.renderOrder=-1; scene.add(mesh);
+  const mesh=new THREE.Mesh(g,m); mesh.name="P.S. 112 • painted schoolyard"; mesh.renderOrder=-3; scene.add(mesh);
   globalThis.CHALK_DRAWINGS={mesh,list:CK_Q,names:['hopscotch','U.S. map']};
   {
     const board=document.createElement('canvas')
@@ -3165,19 +3170,44 @@ function trackCharacter(m,width){
 }
 let castShade;
 const shadeMatrix=new THREE.Matrix4(),shadeFeet=new THREE.Vector3();
+// One open patch of pencil strokes for a pair of feet. Keep the shoe ink
+// and slant, but round the ends and give the middle room for both soles.
+// Draw once, independent of the game RNG, and reuse across batch resizes.
+function characterHatch(){
+  // Both densities use the same ink and one draw. The shorter row keeps
+  // the paper showing between strokes when a bird fits under a sneaker.
+  const paper=document.createElement('canvas');
+  paper.width=512;paper.height=256;
+  const pen=paper.getContext('2d');
+  pen.scale(2,2);pen.lineCap='round';pen.strokeStyle='#25180d';
+  const wobble=[0,-1,1,-.5,1.5,-1.5,.5];
+  for(const count of [19,10]){
+    const small=count===10,mid=small?96:32;
+    for(let i=0;i<count;i++){
+      const u=(2*i+1-count)/(count-.1),half=27*Math.sqrt(1-u*u);
+      const x=128+u*(small?119:123)+wobble[i%7],dx=half*(small?1.3:1.09);
+      pen.lineWidth=(small?9:5.1)+wobble[(i+4)%7]*.42;
+      pen.beginPath();
+      pen.moveTo(x-dx,mid+half+wobble[(i+2)%7]);
+      pen.quadraticCurveTo(x+wobble[(i+1)%7],mid,x+dx,mid-half+wobble[(i+3)%7]);
+      pen.stroke();
+    }
+  }
+  const map=new THREE.CanvasTexture(paper);
+  map.anisotropy=4;
+  return map;
+}
 function createCastShadows(capacity){
-  // Reuse the exact organic hatch drawn for the high-tops. Fade each instance
-  // independently without changing the shoe texture or adding separate draws.
   const geo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-  geo.setAttribute('strength',new THREE.InstancedBufferAttribute(new Float32Array(capacity),1).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('strength',new THREE.InstancedBufferAttribute(new Float32Array(capacity*2),2).setUsage(THREE.DynamicDrawUsage));
   const mat=new THREE.ShaderMaterial({
-    uniforms:{hatch:{value:shoeTex('shadow')}},transparent:true,depthWrite:false,
-    vertexShader:`attribute float strength;
+    uniforms:{hatch:{value:castShade?.material.uniforms.hatch.value??characterHatch()}},transparent:true,depthWrite:false,
+    vertexShader:`attribute vec2 strength;
       varying vec2 hatchUV;
       varying float ink;
       void main(){
-        hatchUV=uv;
-        ink=strength;
+        hatchUV=vec2(uv.x,(uv.y+1.-strength.y)*.5);
+        ink=strength.x;
         gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
       }`,
     fragmentShader:`uniform sampler2D hatch;
@@ -3191,6 +3221,7 @@ function createCastShadows(capacity){
   const next=new THREE.InstancedMesh(geo,mat,capacity);
   next.name='Character shadows';next.userData.seeFlat=true;
   next.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // Paint (-3), then contact (-2), then props and the actors themselves.
   next.frustumCulled=false;next.renderOrder=-2;
   if(castShade){
     castShade.parent?.remove(castShade);castShade.geometry.dispose();castShade.material.dispose();castShade.dispose();
@@ -3204,29 +3235,52 @@ function characterShadows(){
   if(castShade.parent!==world)world.add(castShade);
   const strengths=castShade.geometry.getAttribute('strength');
   for(const m of shadowCast){
-    if(!m.visible||m.material&&(!m.material.visible||!m.material.map))continue;
+    if(!m.visible)continue;
     let root=m;
     while(root.parent&&root.parent!==world&&root.parent.visible)root=root.parent;
     if(root.parent!==world)continue;
     const u=m.userData,wear=u.wearerShadow;
-    if(wear&&wear.join>=.98)continue;
+    // The 3D pass masks its source only while it has a visible replacement.
+    const modeled=m.layers.mask===0;
+    if(!modeled&&m.material&&(!m.material.visible||!m.material.map))continue;
+    if((wear&&wear.join>=.98)||(m.chaseBall&&!modeled))continue;
     m.getWorldPosition(shadeFeet);
     const x=wear?wear.x:shadeFeet.x,z=wear?wear.z:shadeFeet.z;
     const dx=cam.position.x-x,dz=cam.position.z-z,d=Math.hypot(dx,dz);
     if(d>64)continue;
     const y=INTERIOR.on?INTERIOR.O.y:u.perched?shadeFeet.y:surfaceY(x,z);
-    const height=wear?wear.jump*.8:Math.max(0,shadeFeet.y-y-.012)+(u.current?.footLift||0)*m.scale.y;
-    const lift=clamp(height/.8,0,1);
-    const alpha=(.68-.36*lift)*(1-(wear?.join||0))*clamp(2-height,0,1)*clamp((64-d)/14,0,1)*(u.streetAlpha??1);
-    if(alpha<.01)continue;
+    const localLift=modeled?u.modelLift||0:(u.current?.footLift??u.placedLift??0)*m.scale.y;
+    const height=wear?wear.jump*.8:Math.max(0,shadeFeet.y-y-.012)+localLift;
     const bike=u.act==='Bicycle',rolling=bike||u.act==='Scooter'||u.act==='Skateboard';
-    const wide=u.castIndex===0||u.castIndex===4||u.resident===21;
-    const span=u.hatchWidth||(rolling?(bike?1.07:.84):u.resident>=33?.23:m.isSprite?clamp(m.scale.x*.24,.18,.89):wide?.62:.41);
-    const width=span*(1-PS.shadow.shrinkWhenLifted*lift);
-    // A flat ground print foreshortens when seen at street level. Compensate
-    // only within the footprint so it stays compact at grazing camera angles.
+    // Use the neutral stance so a turn or a passing foot cannot pump the
+    // width. Legacy cards use 400 drawing units for people and 224 for mice.
+    const mouse=u.resident>=33,wide=u.castIndex===0||u.castIndex===4||u.resident===21;
+    const span=(modeled&&u.modelSpan)||u.hatchWidth||(rolling?(bike?1.07:.84):
+      (u.townPart||m.isSprite)&&u.footSpan?u.footSpan*m.scale.x/480:
+      m.scale.x*(mouse?68/224:wide?135/400:125/400));
+    // Choose the stroke count at rest, never halfway through a jump.
+    // A short hop is a full jump for a mouse. The transfer uses the
+    // player's jump curve while the individual shoe shadows take over.
+    const small=span<.40;
+    const lift=clamp(height/(wear ? .8:clamp(span*1.26,.20,.8)),0,1);
+    const alpha=(.78-.46*lift)*(1-(wear?.join||0))*clamp(2-height,0,1)*clamp((64-d)/14,0,1)*(u.streetAlpha??1);
+    if(alpha<.01)continue;
+    // Ease towards the neutral shoe length when both shoes overlap
+    // in profile. Direction changes are continuous, even on held poses.
+    let fit=span;
+    if(modeled&&u.profileSpan&&Number.isFinite(u.hx)&&Number.isFinite(u.hz)&&d>.001){
+      const side=clamp((u.hx*dz-u.hz*dx)/d,-1,1);
+      fit+=(u.profileSpan-span)*side*side;
+    }
+    const width=fit*(1-PS.shadow.shrinkWhenLifted*lift);
+    // Allow for foreshortening at shoe height. Limit the footprint on
+    // both the low street camera and the downward view from the wire.
     const eye=Math.abs(cam.position.y-y);
-    const depth=width*(SHOE_META.shadow.h/SHOE_META.shadow.w)/Math.max(.32,eye/Math.max(.01,Math.hypot(eye,d)));
+    const foreshorten=Math.hypot(eye,d)/Math.max(.01,eye);
+    // The drawn saucer swings a toe very close to the back edge.
+    // Keep a shallow footprint there without changing its saved flight.
+    const maxDepth=!modeled&&u.placedFlight ? .46 : .88;
+    const depth=width*(small?clamp(.31*foreshorten,.58,1.26):clamp(.23*foreshorten,.36,maxDepth));
     const angle=rolling?Math.atan2(u.hz,u.hx):Math.atan2(-dx,dz);
     const c=Math.cos(angle),s=Math.sin(angle);
     // Follow smooth slopes, never interpolate across a curb or step.
@@ -3241,7 +3295,7 @@ function characterShadows(){
     shadeMatrix.set(c*width,0,-s*depth,x,
       (sx*c+sz*s)*width,1,(sz*c-sx*s)*depth,y+.009,
       s*width,0,c*depth,z,0,0,0,1);
-    strengths.setX(castShade.count,alpha);
+    strengths.setXY(castShade.count,alpha,small?1:0);
     castShade.setMatrixAt(castShade.count++,shadeMatrix);
   }
   if(castShade.count)strengths.needsUpdate=castShade.instanceMatrix.needsUpdate=true;
@@ -5137,7 +5191,7 @@ const CW0=2.9, CW1=4.7;
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);
   const marks=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xf2c565,side:THREE.DoubleSide,transparent:true,opacity:.88,depthWrite:false}));
-  marks.name='Street centerlines';marks.userData.seeFlat=true;scene.add(marks);
+  marks.name='Street centerlines';marks.renderOrder=-3;marks.userData.seeFlat=true;scene.add(marks);
 }
 
 // zebra crossings, as a list (layout tool): t 'a' = across an avenue (bars run along the traffic, north-south), 's' = across a street.
@@ -5215,7 +5269,7 @@ const crossingTints=new Map();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
   const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.91,depthWrite:false}));
-  m.name='Painted crossings';m.userData.seeFlat=true;scene.add(m);
+  m.name='Painted crossings';m.renderOrder=-3;m.userData.seeFlat=true;scene.add(m);
 }
 globalThis.CROSSWALKS=CROSSWALKS;
 // Each crossing belongs to one stream of vehicle traffic. A walker approaches
@@ -5245,6 +5299,11 @@ function canEnterCrossing(b){
 function walkGap(c){
   const road=roadOf(c);
   let gap=Infinity;
+  const lane=globalThis.INTRO?.chaseLane;
+  if(lane&&c.alongX&&road===lane.road){
+    const stop=(lane.center-c.s)*c.dir-c.hA-lane.width;
+    if(stop>=0)gap=stop;
+  }
   for(const b of walkBands){
     if(b.alongX!==c.alongX||b.road!==road)continue;
     const toLine=(b.center-c.s)*c.dir-c.hA-b.width;
@@ -6999,6 +7058,29 @@ function tickRoomDoors(dt){
  site.frame.visible=inside&&(!!R.doorFittings||site.ajar>0||site.swing>0);
 }
 // a room: def {w,d,h, door:{side:'+x'|'+z', c, hw}, spawn:[x,z,yaw], build(R,api)} built once into its own group in the interior scene.
+// Keep the same screen of dots on foreground obstructions and behind
+// the open treehouse walls. It stays fixed while the camera turns.
+const obstructionDots=`
+  vec2 pixel=floor(gl_FragCoord.xy);
+  pixel.x+=3.0*mod(floor(pixel.y/6.0),2.0);
+  vec2 cell=mod(pixel,6.0)-vec2(2.5);
+  bool inkDot=dot(cell,cell)<=4.5;`;
+function treehouseBackdrop(){
+  const material=new THREE.ShaderMaterial({
+    depthWrite:false,
+    vertexShader:`void main(){gl_Position=vec4(position.xy,1.0,1.0);}`,
+    fragmentShader:`void main(){
+      ${obstructionDots}
+      gl_FragColor=vec4(vec3(inkDot ? .275 : .17),1.0);
+    }`
+  });
+  // Draw at the far plane of either camera, behind room art and shoes.
+  const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
+  backdrop.name='Treehouse cutaway';
+  backdrop.frustumCulled=false;
+  backdrop.raycast=()=>{};
+  return backdrop;
+}
 // Walls face inward only, so the camera can stand outside a wall and look in through it.
 function roomGet(key){
   const I=INTERIOR;if(I.rooms[key])return I.rooms[key];const def=ROOM_DEFS[key];if(!def)return null;
@@ -7009,6 +7091,7 @@ function roomGet(key){
   const card=(w,h,t,pos,rotY)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,transparent:true,alphaTest:0.3}));
     m.position.set(...pos);m.rotation.set(0,rotY||0,0);group.add(m);return m};
   def.build(R,{PX,INK,rr,tex,planks,plane,card,group});
+  if(key==='treehouse')group.add(treehouseBackdrop());
   fitRoomDoor(R,key);
   R.half={x:R.w/2-0.35,z:R.d/2-0.35};I.rooms[key]=R;return R;
 }
@@ -10707,10 +10790,8 @@ window.LEAF_STATS={leaves:LEAF_COUNT,verts:leafPos.length/3,tris:leafIdx.length/
 // Use one screen-aligned ink screen across overlapping foreground surfaces.
 // Open pixels reveal the shoes through all layers, while dots retain depth.
 const obstructionInk=`{
-  vec2 pixel=floor(gl_FragCoord.xy);
-  pixel.x+=3.0*mod(floor(pixel.y/6.0),2.0);
-  vec2 cell=mod(pixel,6.0)-vec2(2.5);
-  if(dot(cell,cell)>4.5)discard;
+  ${obstructionDots}
+  if(!inkDot)discard;
   float tone=dot(gl_FragColor.rgb,vec3(.299,.587,.114));
   gl_FragColor.rgb=vec3(.26+.49*tone);
 }`;
@@ -10938,6 +11019,8 @@ function frameSpeech(dt){
 }
 function renderGameView(){
   window.openingCast?.sync();
+  // Use the stance and lift sampled for this exposure before drawing the street.
+  characterShadows();
   renderer.setRenderTarget(rt);renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);window.openingCast?.draw();/* INTERIOR: its own scene */renderer.setRenderTarget(null);
   sketchMat.uniforms.royalShade.value=INTERIOR.on?(INTERIOR.room?.royalShade||0):0;
   renderer.render(postScene,postCam);
@@ -11032,7 +11115,6 @@ function frame(t){
     streetDoor(TREEHOUSE.portal,!!homeClimb&&homeClimb.phase>0,dt);
   }
   frameSpeech(dt);
-  characterShadows();
   globalThis.compactRide?.pose(dt);
   seeFrame(dt);   // SEE-THROUGH
   if(INTERIOR.on)INTERIOR.room?.cutaway?.(dt);
@@ -12307,89 +12389,120 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   // A passing ball belongs to this little sidewalk scene. The playable court
   // balls keep their physics, ownership and position throughout the chase.
   let chase=null;
+  function clearChase(){
+    if(chase)scene.remove(chase.ball,chase.runner);
+    chase=I.chaseRunner=I.chaseLane=null;
+  }
   function resetChase(){
-    if(chase)scene.remove(chase.ball,chase.mouse);
-    chase=I.chaseMouse=null;
+    clearChase();
     I.sawChase=false;
   }
   function chaseFrame(dt){
+    if(!chase)I.chaseLane=null;
     if(INTERIOR.on||INTERIOR.busy||I.inConversation()||globalThis.BLOOM?.active()||
        (state!=='play'&&state!=='near')||mapBox.classList.contains('big'))return;
     if(!chase){
-      const side=Math.abs(P.z-laneZ)<Math.abs(P.z-oppositeZ)?1:-1;
-      const z=side===1?laneZ:oppositeZ;
-      if(I.sawChase||escort||huntBusy()||trailPan||tug||gumFlights.size||gumN()>=N_GUM||
-         P.x<W.x+3||P.x>PARK_X0-10||Math.abs(P.z-z)>1.35||!inp.F||!P.grounded||
-         Math.sin(P.yaw)>-.65||Math.sin(P.yaw+lookYaw)>-.82||
+      // A fixed stretch of Montgomery, independent of stick pressure.
+      // A jump, a gum pickup or releasing Forward cannot skip the corner.
+      const x=AVE[1]-SW_OFF_A,z=W.zc,ahead=x-P.x;
+      if(I.sawChase||huntBusy()||trailPan||gumN()>=N_GUM||
+         ahead>8.5||ahead<.85||Math.abs(P.z-z)>SW_OFF_S+1.35||
+         Math.sin(P.yaw+lookYaw)>-.72||
          !window.openingCast||!window.labBasketball?.children.length)return;
-      // Start in front of the shoes, crossing in from the curb. Wait for
-      // a clear view instead of consuming the encounter during a camera turn.
-      const x=P.x+2.35;
-      const view=new THREE.Vector3(x,surfaceY(x,z)+.1,z).project(cam);
-      if(view.z>1||view.z< -1||Math.abs(view.x)>.63||Math.abs(view.y)>.66)return;
-      const mouse=I.chaseMouse=new THREE.Group(),ball=new THREE.Group();
-      const size=globalThis.labCastUnits?.ballmouse??.79/224,r=17*size;
+      const view=new THREE.Vector3(x,surfaceY(x,P.z)+.1,P.z).project(cam);
+      if(view.z>1||view.z< -1||Math.abs(view.x)>.78||Math.abs(view.y)>.72)return;
+      // Give approaching drivers time to yield before the ball rolls.
+      // A driver already stopped short of the crossing is safe to pass.
+      const lane={road:z,center:x,width:.9};
+      if(inp.F)I.chaseLane=lane;
+      // Two half-second beats for the rolling ball. Keep the approach
+      // open after the trigger so stops and stick changes cannot skip it.
+      if(ahead>7.55)return;
+      if(cars.concat(bikes).some(v=>{
+        if(v.away||!v.alongX||roadOf(v)!==z)return false;
+        const gap=(x-v.s)*v.dir;
+        return gap>=-v.hA-lane.width&&gap<v.hA+lane.width+.15+2*speedOf(v);
+      }))return;
+      // Start just to the right of the walking line. Shorten the lead-in
+      // on a fast or delayed approach, never accelerate Nico's stride.
+      const speed=2.35,delay=1.08,pace=WALK*(walkPercent/100);
+      const lead=Math.min(3.35,Math.max(1.05,((ahead-1.45)/pace-delay)*speed));
+      const startZ=P.z+lead,endZ=Math.min(oppositeZ-1.55,P.z-5);
+      const distance=startZ-endZ,duration=delay+distance/(speed*.95);
+      I.chaseLane=lane;
+      const runner=I.chaseRunner=new THREE.Group(),ball=new THREE.Group();
+      const size=globalThis.labCastUnits?.nico??1.85/480,r=31*size;
       for(const mesh of window.labBasketball.children)ball.add(mesh.clone());
       ball.scale.setScalar(r/window.labBasketball.userData.radius);
-      mouse.userData={size,act:'Run',hx:1,hz:0};
-      scene.add(mouse,ball);
-      // Give the roll room to read. Keep the catch ahead at the selected pace.
-      const duration=3.55;
-      const pace=WALK*(walkPercent/100)*shoeStick.weight('F');
-      chase={mouse,ball,t:0,r,x,z,side,duration,travel:Math.max(3,pace*duration-.25),
-        visibleTime:0,view,axis:new THREE.Vector3()};
+      runner.userData={size,act:'Run',hx:0,hz:-1};
+      // This anchor has no fallback drawing. Only print while the live rig is shown.
+      trackCharacter(runner,148*size);
+      runner.chaseBall=ball;runner.chaseRadius=r;
+      scene.add(runner,ball);
+      chase={runner,ball,t:0,r,x,z,duration,startZ,distance,delay,visibleTime:0,view,axis:new THREE.Vector3()};
     }
-    const c=chase,{mouse,ball,x,z,side,r,travel}=c,u=mouse.userData;
+    const c=chase,{runner,ball,x,z,r,duration,startZ,distance,delay}=c,u=runner.userData;
     c.t+=dt;
     if(u.catchAge!=null){
-      // Gather on the first bounce. Turn away from the walking line
-      // and keep to the outside on the way back, clear of the shoes.
-      u.catchAge+=dt;
-      const age=u.catchAge;
-      u.carry=age>=.3;
-      const turn=ease(Math.min(1,Math.max(0,(age-.25)/.5)));
-      const heading=Math.PI/2-side*Math.PI*turn;
-      u.hx=Math.sin(heading);u.hz=Math.cos(heading);
-      if(age>.48){
+      const age=u.catchAge+=dt;
+      // Share a single clock between the pushing hand and the ball.
+      // Each bounce goes from palm to pavement and back in 0.6 seconds.
+      u.dribbling=age>=.41;
+      const phase=Math.max(0,age-.41)/.6%1;
+      u.bounce=1-Math.abs(2*phase-1);
+      // Carry on to screen left without turning back into the camera.
+      if(age>.41){
         u.act='Run';
-        const stride=1.85*ease(Math.min(1,(age-.48)/.45))*dt;
+        // Keep going even after leaving the frame. The player can turn
+        // left at their own pace and watch the run to Carroll Street.
+        const corner=zOf('Carroll')+SW_OFF_S;
+        const angle=Math.acos(Math.max(0,Math.min(1,(u.z-corner)/.8)));
+        const stride=2.05*ease(Math.min(1,(age-.41)/.38))*dt;
+        u.hx=-Math.sin(angle);u.hz=-Math.cos(angle);
         u.x+=stride*u.hx;
-        u.z+=stride*u.hz;
-        // Retire both only after they leave the camera together.
-        mouse.position.set(u.x,surfaceY(u.x,u.z),u.z);
-        const v=c.view.set(u.x,mouse.position.y+70*u.size,u.z).project(cam);
-        const outside=v.z>1||v.z< -1||Math.abs(v.x)>1.4||Math.abs(v.y)>1.5;
-        c.away=outside?(c.away||0)+dt:0;
-        if(c.away>.35&&Math.hypot(P.x-u.x,P.z-u.z)>3.5){
-          scene.remove(ball,mouse);chase=I.chaseMouse=null;
-        }
+        u.z=Math.max(corner,u.z+stride*u.hz);
+        ball.rotateOnWorldAxis(c.axis.set(u.hz,0,-u.hx),stride/(3*r));
       }
+      runner.position.set(u.x,surfaceY(u.x,u.z),u.z);
+      // Land ahead of the outside foot, following the slope around the bend.
+      const side=88*u.size,front=78*u.size;
+      u.bounceX=u.x+side*u.hz+front*u.hx;
+      u.bounceZ=u.z-side*u.hx+front*u.hz;
+      u.bounceY=surfaceY(u.bounceX,u.bounceZ)+r;
+      const v=c.view.set(u.x,runner.position.y+.64,u.z).project(cam);
+      const outside=v.z>1||v.z< -1||Math.abs(v.x)>1.4||Math.abs(v.y)>1.5;
+      c.away=outside?(c.away||0)+dt:0;
+      const distanceToShoes=Math.hypot(P.x-u.x,P.z-u.z);
+      if((age>9&&c.away>1&&distanceToShoes>12)||distanceToShoes>56)clearChase();
       return;
     }
-    const t=Math.min(c.t/c.duration,1);
-    const roll=t*(1.7-.7*t);
-    const run=t<.86?t/.93:1-(1-t)**2/(.28*.93);
-    const endZ=z+side*.65;
-    const bx=x+(travel+22*u.size)*roll;
-    const bz=z-side*1.95+(side*2.6-48*u.size)*ease(Math.min(1,roll*1.7));
+    const t=Math.min(c.t/duration,1);
+    const roll=t*(1.32-.32*t);
+    const f=Math.min(1,Math.max(0,(c.t-delay)/(duration-delay)));
+    const run=f<.9?f/.95:1-(1-f)**2/.19;
+    const bx=x-.25,bz=startZ-.36-(distance-.08)*roll;
     if(c.t>dt){
       const dx=bx-ball.position.x,dz=bz-ball.position.z;
       ball.rotateOnWorldAxis(c.axis.set(dz,0,-dx).normalize(),Math.hypot(dx,dz)/r);
     }
     ball.position.set(bx,surfaceY(bx,bz)+r,bz);
-    u.x=x-2.15+(travel+2.15)*run;
-    u.z=endZ-side*2.6*(1-ease(Math.min(1,run*1.27)));
-    u.hz=side*.63*Math.sin(Math.PI*Math.min(1,run*1.27));
-    mouse.position.set(u.x,surfaceY(u.x,u.z),u.z);
+    u.reach=ease(Math.max(0,1-(duration-c.t)/.28));
+    u.x=x;u.z=startZ-distance*run;
+    runner.visible=c.t>=delay;
+    runner.position.set(u.x,surfaceY(u.x,u.z),u.z);
+    if(u.z<z-3.1)I.chaseLane=null;
     if(!I.sawChase){
-      const v=c.view.copy(ball.position).project(cam);
-      if(v.z>=-1&&v.z<=1&&Math.abs(v.x)<.88&&Math.abs(v.y)<.78)c.visibleTime+=dt;
-      if(c.visibleTime>=.45){I.sawChase=true;save()}
+      // Wait for Nico himself near the shoes' sightline. The ball can
+      // project into the frame while the building still hides the runner.
+      const v=c.view.set(u.x,runner.position.y+.6,u.z).project(cam);
+      if(runner.visible&&Math.abs(u.z-P.z)<1.45&&v.z>=-1&&v.z<=1&&
+         Math.abs(v.x)<.72&&Math.abs(v.y)<.8)c.visibleTime+=dt;
+      if(c.visibleTime>=.2&&u.modelSpan!=null){I.sawChase=true;save()}
     }
     if(t===1){
-      ball.visible=false;
-      u.act='Dribble';u.catchAge=0;
-      if(!I.sawChase){scene.remove(ball,mouse);chase=I.chaseMouse=null}
+      u.act='Idle';u.catchAge=0;
+      runner.pickup=ball.position.clone();
+      if(!I.sawChase)clearChase();
     }
   }
   // A real pickup restarts the clock. Looking at the map or accepting a
@@ -12434,7 +12547,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(I.offeredHelp)return;
     searchTime+=dt;
     // A steady walk is a quiet moment too. Don't require a release of the stick.
-    const clear=P.grounded&&!inp.J&&!dragging&&(!chase||chase.mouse.userData.catchAge!=null);
+    const clear=P.grounded&&!inp.J&&!dragging&&(!chase||chase.runner.userData.catchAge!=null);
     quietTime=clear?quietTime+dt:0;
     // The original trip to the nest may still be in flight on slow devices.
     if(searchTime<45)return;

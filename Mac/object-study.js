@@ -15,13 +15,13 @@ const startingRules=[
  'Keep the outer silhouette clear. Use finer lines inside.',
  'Remove loose highlights and seams at joins.',
  'Give solid objects depth from every angle. Keep them planted on slopes.',
- 'Use a single soft wave for foliage marks. Avoid sharp repeating Vs.',
+ 'Use broad planes of light and shade on foliage. Keep the crowns free of ink waves.',
  'Check scale against a character, a door and neighboring props.'
 ].join('\n')
 const priorNotes={
  bench:'Smaller seat, legs and arms near the ends. No loose highlights on slats.',
  hydrant:'Keep the narrower silhouette. Check the side outlets from both directions.',
- pear:'Single rounded wave on the foliage. Keep branch joins free of horizontal seams.',
+ pear:'Rounded clusters with clean, unmarked foliage. Keep branch joins free of horizontal seams.',
  plane:'Mottled bark, branching silhouette and irregular crowns. No rings across the trunk.',
  ginkgo:'Keep gaps in the canopy and visible forks. Avoid straight highlight stripes.',
  pigeon:'Keep the smaller scale and check its feet at curb level.'

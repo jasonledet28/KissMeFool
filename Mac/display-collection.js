@@ -27,16 +27,44 @@
   if(d&&!selection(d))throw Error('Unknown furniture')
   localStorage.setItem(displayKey,JSON.stringify(selection(d)))
  }
+ // Support IDs survive reordering. Recompute height from the catalog so a
+ // revised model carries everything above it to its new landing plane.
+ function stackY(rows,entry){
+  let y=0
+  for(let n=0;entry.on!==undefined;n++){
+   const base=rows.find(r=>r.furniture===entry.on)
+   if(!base||n>=rows.length-1)throw Error('Invalid furniture support.')
+   y+=furniture.items.find(f=>f.id===base.furniture).height
+   entry=base
+  }
+  return y
+ }
  // Missing means use Studio's single display. An intentionally empty room
  // is a saved arrangement, independent of both Display and prize ownership.
  function layout(rows){
   if(!Array.isArray(rows)||rows.length>furniture.items.length)throw Error('Invalid furniture arrangement.')
-  return Array.from(rows,row=>{
+  const pieces=new Map(),prizes=new Set(),occupied=new Set()
+  const result=Array.from(rows,row=>{
    const pair=selection(row)
    if(!pair||pair.toy!==row.toy||!Number.isFinite(row.x)||!Number.isFinite(row.z)||
       !Number.isInteger(row.a)||row.a<0||row.a>3)throw Error('Invalid furniture placement.')
-   return {...pair,x:row.x,z:row.z,a:row.a}
+   if(pieces.has(pair.furniture)||prizes.has(pair.toy))throw Error('Duplicate furniture or prize.')
+   if(pair.toy)prizes.add(pair.toy)
+   const e={...pair,x:row.x,z:row.z,a:row.a}
+   if(row.on!==undefined){
+    if(typeof row.on!=='string'||!row.on||occupied.has(row.on))throw Error('Invalid furniture support.')
+    occupied.add(row.on)
+    e.on=row.on
+   }
+   pieces.set(e.furniture,e)
+   return e
   })
+  for(const e of result)if(e.on){
+   const base=pieces.get(e.on)
+   if(!base||base.toy||base.x!==e.x||base.z!==e.z)throw Error('Invalid furniture support.')
+   stackY(result,e) // Also reject loops before touching a save.
+  }
+  return result
  }
  function readFurniture(){
   const raw=localStorage.getItem(furnitureKey)
@@ -58,5 +86,5 @@
   }
   return mesh
  }
- globalThis.ScribbleCollection={read,apply,stand,wins,addWins,selection,layout,readFurniture,saveFurniture}
+ globalThis.ScribbleCollection={read,apply,stand,wins,addWins,selection,layout,stackY,readFurniture,saveFurniture}
 })();

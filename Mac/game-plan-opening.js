@@ -41,10 +41,10 @@ const gamePlanOpening=[
  {
   id:'hunt', title:'Nine more pieces',
   question:'Can I choose my own route?',
-  recommendation:'Let players spot the second piece themselves. As you walk, a basketball rolls past with someone chasing it. Keep playing or follow along.',
+  recommendation:'Let players spot the second piece themselves. On the approach to 8th Avenue, give the rolling ball two beats on its own before Nico appears. Pausing for gum should still let you see the chase. Keep walking or turn left to watch him dribble down the street.',
   trigger:'After the first pickup and Pigeon’s joke, nearby activities open. Later missions wait until the shoes have a home.',
   objective:'Bring the total to ten for Pigeon’s nest.',
-  action:'Stomp nine more pieces on either sidewalk of the starting street. Basketball Mouse chases a ball across your path, gathers it on the bounce and runs back out of sight. Mrs. Bloom waits by the church on Montgomery Place.',
+  action:'Stomp nine more pieces on either sidewalk of the starting street. At the end of the first block a basketball rolls across your path from right to left. Nico runs past in profile, scoops up the ball and dribbles as he runs left along 8th Avenue toward Carroll Street. You control the camera throughout. Mrs. Bloom waits by the church on Montgomery Place.',
   reward:'Build the pickup feedback at 5, 9 and 10 without stopping movement.',
   next:'Find your way back to Pigeon at ten. On early visits he responds differently at 1–4, 5–8 and 9.',
   retry:'Keep progress through detours. After 45 seconds of active searching without a pickup, Pigeon flies back even while you walk, lands ahead and offers help once per hunt. Choose ✓ and he walks ahead, waits if you fall behind and stops beside the gum for your stomp. Choose × to keep exploring. Tap the gum counter to pulse the nearest gum on each sidewalk on the map. Keep help markers hidden until after the treehouse.',

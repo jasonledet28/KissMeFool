@@ -1,6 +1,6 @@
 // Stock library models that use the district's surface shading and pen.
 const fixtureTrees=new Set(['blossom','pear','sycamore','plane','ginkgo','winter','spruce'])
-const fixtureProps=new Set(['worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant',
+const fixtureProps=new Set(['worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant','guard',
  'lamp','globe','lantern','mail','postbox','pay','meter','rack','cone','trafficBarrel','pot','tub','planter',
  'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale','chessTable','dominoTable','fountain','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
 function hasBlockFixture(id){
@@ -8,7 +8,7 @@ function hasBlockFixture(id){
 }
 // Dress a fresh streetModel3 master before cloning or batching. Coordinates
 // are in the original drawing units, so every mark moves with its fixture.
-function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
+function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows,distant=false){
  // The park light and edition-specific paper box are gameplay variants.
  const tree=fixtureTrees.has(id),foodCart=id==='pretzelCart'||id==='iceCreamCart'
  if(!hasBlockFixture(id)&&id!=='newsBox'&&id!=='parkLight')return model
@@ -25,7 +25,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   if(!part.isMesh||part.material.side!==T.FrontSide||part.material.map)continue
   const mat=part.material,hex=mat.color.getHexString(),p=part.geometry.attributes.position
   if(id==='worksite'&&['254e85','ffcf42'].includes(hex))continue // Protect the IDEA badge.
-  if(tree&&!['977456','ac8554','cdb58b'].includes(hex))continue
+  if(tree&&!['977456','ac8554','cdb58b','638777'].includes(hex))continue
   // Fold the light fabric into shade so it stays visible against the sky.
   if(['302d29','fff4da',palette.ink.slice(1)].includes(hex))continue
   if(hex===palette.paper.slice(1)&&id!=='fruit'&&id!=='parasol'&&!foodCart&&id!=='barrier'&&id!=='steam')continue
@@ -45,6 +45,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   mat.color.set(0xffffff);mat.vertexColors=true
   shadows?.bind(mat,'faces')
  }
+ if(distant)return model // Match bark shading without carrying brush marks across the block.
  // Short tapering ribbons hug the front surface. Leave breaks between
  // strokes, well clear of headlines and moving parts.
  function mark(x,y,X,Y,z,width,color){
@@ -286,15 +287,29 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   mark(64,141,98,142,193.2,1.8,pine)
   seam(-91,243,148,93.18,palette.sand,2)
  }else if(tree){
-  // Two dry bark fragments below the forks, never on the leaves.
+  // Dry bark fragments below the forks, never on the leaves.
   const plane=id==='plane'||id==='sycamore'||id==='ginkgo'
   const surface=(x,y)=>{
+   if(plane&&y>47){
+    const t=(y-47)/48
+    return 1-4*t+Math.sqrt((14-2*t)**2-(x+3-6*t)**2)
+   }
    const t=plane?(y+3)/50:y/83
    const cx=plane?-3*t:-5*t,cz=plane?t:3*t,r=plane?17-3*t:15-4.5*t
    return cz+Math.sqrt(r*r-(x-cx)**2)
   }
   mark(-7,24,-7.6,34,surface,1.8,brown)
   mark(-7.5,37,-7.8,41,surface,1.2,brown)
+  mark(3,49,3.6,57,surface,1.6,brown)
+  mark(3.4,59,3.1,62,surface,.91,brown)
+ }else if(id==='guard'){
+  // Broken lower edge of the rails, on both sidewalk approaches.
+  for(const s of [-1,1]){
+   for(const x of [-65,7]){
+    const edge=(u,v)=>mark(s*u,30.5,s*v,30.33,s*35.52,.94,pine)
+    edge(x,x+21);edge(x+24,x+31)
+   }
+  }
  }else if(id==='newsBox'){
   seam(-17,45,34,20.16,denim,1.3)
   mark(-18.55,48,-18.45,74,20.14,1.05,denim)
@@ -308,8 +323,25 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
    seam(x,y,32,(_,v)=>-11-2.3*i+2.56-.208*(v-36-i*11),brown,1.35)
   }
  }else if(id==='hydrant'){
-  const rim=x=>Math.sqrt(13.6**2-x*x)+.08
-  seam(-9,38,18,rim,red,.95)
+  // Cast lip, foot and outlet plates. Track the facets around the body
+  // so the broken seams stay attached from either side of the street.
+  for(const start of [-4,8]){
+   rim(0,0,13.6,24,start,6,i=>37.64+.1*Math.sin(i),1.15,red)
+   rim(0,0,13.6,24,start+7,3,()=>37.7,.76,red)
+   rim(0,0,13.55,24,start+1,8,()=>3.1,.97,red)
+  }
+  for(const [x,z] of [[1,0],[-1,0],[0,1]]){
+   const tint=new T.Color(red)
+   let prev
+   for(let i=0;i<=10;i++){
+    const a=i*Math.PI/9+.18,r=6.35+z
+    const u=x*18.08+z*r*Math.cos(a),v=25-r*Math.sin(a),w=z*18.08-x*r*Math.cos(a)
+    const t=i===0?.28:i===10?.14:.45+.08*Math.sin(i)
+    const row=[-t,t].map(d=>[u+z*d*Math.cos(a),v-d*Math.sin(a),w-x*d*Math.cos(a),u,v,w,tint])
+    if(prev)for(const q of [prev[0],row[0],prev[1],prev[1],row[0],row[1]])strokes.vertex(...q)
+    prev=row
+   }
+  }
   mark(5,30,5.4,35,(x,y)=>Math.sqrt((10.8+(y-5)/66)**2-x*x)+.08,1,red)
  }else if(id==='mail'||id==='postbox'){
   const mail=id==='mail'
@@ -322,9 +354,21 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   const r=id==='litter'?20.14:19.44
   seam(-9,id==='litter'?49:52,18,x=>Math.sqrt(r*r-x*x),pine,1.1)
  }else if(id==='pot'||id==='tub'){
-  const r=id==='pot'?27:37
-  seam(-12,id==='pot'?28:38,24,x=>Math.sqrt(r*r-x*x)+.09,clay,1.2)
- }else if(id==='planter')seam(-42,27,82,19.12,clay,1.55)
+  const pot=id==='pot',r=pot?27:37,y=pot?28:38,tint=pot?clay:brown
+  for(const start of [-4,6]){
+   rim(0,0,r,20,start,5,()=>y,1.42,tint)
+   rim(0,0,r,20,start+6,2,()=>y+.14,.82,tint)
+  }
+  const body=(x,h)=>Math.sqrt(((r-2)*(.76+.24*(h-1)/y))**2-x*x)+.12
+  mark(-10,9,-11,17,body,1.45,tint)
+  mark(-11,19,-11.4,22,body,.94,tint)
+ }else if(id==='planter'){
+  for(const s of [-1,1]){
+   seam(-42,27,82,s*19.12,clay,1.55)
+   mark(-44*s,12,-43.5*s,20,s*19.12,1.25,clay)
+   mark(26*s,8,39*s,8.25,s*19.12,.89,clay)
+  }
+ }
  else if(id==='pay')seam(-9,45,18,11.64,denim)
  else if(id==='cone')mark(-1,8,-.6,14,(_,y)=>15-(y-4)*3.8/13+.05,.8,clay)
  else if(id==='trafficBarrel')mark(-1,38,-.6,45,(_,y)=>19.5-(y-35)*.5/13+.08,1,clay)

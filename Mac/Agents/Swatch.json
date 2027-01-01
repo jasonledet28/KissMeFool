@@ -1,26 +1,18 @@
 {
-  "build": "2.18.729",
-  "date": "2026-12-30T20:49:04-05:00",
-  "finding": "In installed 2.18.729, Mountain Guy and the street walkers move shoes up and forward without rolling them. The study has a heel strike and a toe push. Reviewed code and references only.",
-  "next": "Watch three NPC strides in game, including Coffee Cop and Graffiti Kid. Check heel roll, delayed knee bend, arm opposition and Run flight. Leave player movement unchanged.",
+  "build": "2.18.878",
+  "date": "2027-01-01T02:21:14-05:00",
+  "finding": "878 signed and ZIP matched. Style Guide groups Color Palette, Bodega Style and Furniture Style. Loupe verified six examples, rotation, reset, palette links and narrow screens in packaged WebKit with copied saves. Live Studio title confirmed 878 without changing pages.",
+  "next": "Review the shrub curls and distant woodland palette alongside street canopies. Physical pointer capture on the furniture turntable remains untested.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "FEEDBACK_LOG.md": "03c38fe23577d1f0b4687da276a8b401baf778c9d939bb5d35db7c07f533d920",
-    "QA_CHECKLIST.md": "8fcabdf7f69427b6a5cb0d0385bb94e6f3865b59d3e0c42fd98f45dd451a2ac5",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
-    "Laces/docs/ANIMATION_REVIEW.md": "ee899e623a1d1a32b6c018dbfc887d6f47ce4ce360a5583766668734786d20fc",
-    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a",
-    "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
-    "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa"
+    "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
+    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
+    "FEEDBACK_LOG.md": "36aabd76ed74e14e7acce929f67ad273c2b3512e7c187661000f17652e5ef68b",
+    "QA_CHECKLIST.md": "2c5ed9a751c41486337bf1ae98444be70c2c81b5a99917ec0994f69785d910e7",
+    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669"
   },
   "watch": {
-    "Laces/Mac/street-art.js": "92e87d7235bab74b6b2aba3934563af62b559b30d7b76de1b7e2203e76a3e36d",
-    "Laces/Mac/world.js": "27b79dc9a3027a9d64f2e9995ef00b0270ff47db7f9ba5e925e6c84ca901ecc7",
+    "Laces/Mac/street-art.js": "b28b3749b409ff43c17838adc5190717f70a1d5ab3acdaa5a8b1c3f2feaef99a",
+    "Laces/Mac/world.js": "d33fa72aa27a4c39b01554ead425a1d12630e0c7eac3e3462746d3cb3433bdfa",
     "Laces/Mac/shared-art.js": "6a169fb2efd901f819b08569e3f77d788188651546796a6f4d583f763eeb0d28"
   }
 }

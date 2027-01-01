@@ -110,7 +110,9 @@ for(const accept of [false,true]){
  const tick=vm.runInNewContext(slice('  function route(ax,az,bx,bz)','  I.route=route;')+slice('let searchTime=0','function offerGumHelp(dt)')+';guideSearch',env)
  function advance(n){for(let i=0;i<n*32;i++)tick(1/32)}
  env.BLOOM={active:()=>true};advance(60);env.BLOOM.active=()=>false
- advance(44);assert.equal(calls.length,0)
+ env.chase={runner:{userData:{act:"Run"}}}
+ advance(4);env.chase=null
+ advance(40);assert.equal(calls.length,0)
  inp.F=true;advance(.9);assert.equal(calls.length,0)
  advance(1);assert.equal(calls.length,1)
  inp.F=false;advance(1);assert.equal(calls[0].id,'gumHelp')
@@ -137,14 +139,15 @@ for(const accept of [false,true]){
  advance(90);assert.equal(calls.length,1);assert.equal(I.gum.length,1)
 }
 console.log('Nine More Pieces passed. Job gating, nest responses, paused clock, single invitation, decline, grounded guidance and catch-up pauses.')
-// Check motion relative to the walking shoes, including a late approach
-// beyond the old trigger window. Projection here is only the visibility gate.
+// Eastbound on either sidewalk. A missed frame must not start the chase
+// at the wire or let Nico overtake the rolling ball.
 for(const side of [-1,1])for(const walkPercent of [75,110,200])for(const stopped of [false,true]){
  class Vector3{
   set(x,y,z){Object.assign(this,{x,y,z});return this}
+  clone(){return new Vector3().copy(this)}
   normalize(){return this}
   copy(v){return this.set(v.x,v.y,v.z)}
-  project(){return this.set(0,0,this.x<P.x-2?2:0)}
+  project(){return this.set(0,0,this.x<P.x-2||this.z< -14?2:0)}
  }
  class Group{
   position=new Vector3()
@@ -152,46 +155,92 @@ for(const side of [-1,1])for(const walkPercent of [75,110,200])for(const stopped
   add(){}
   rotateOnWorldAxis(){}
  }
- const I={},P={x:20,z:side*4,grounded:true,yaw:-Math.PI/2},saves=[]
- const env={I,P,INTERIOR:{},state:'play',mapBox:{classList:{contains:()=>false}},
+ const I={},P={x:-65,z:side*4,grounded:true,yaw:-Math.PI/2},saves=[]
+ const env={I,P,trackCharacter(m,w){env.contact=m;env.span=w},INTERIOR:{},state:'play',mapBox:{classList:{contains:()=>false}},
   laneZ:4,oppositeZ:-4,escort:null,huntBusy:()=>false,trailPan:null,tug:null,gumFlights:new Set(),
-  gumN:()=>1,N_GUM:10,W:{x:0},PARK_X0:96,inp:{F:true},lookYaw:0,cam:{},
+  gumN:()=>1,N_GUM:10,W:{zc:0},AVE:[-109.4,-19.7],SW_OFF_A:5.675,SW_OFF_S:3.825,zOf:()=>-46.75,cars:[],bikes:[],roadOf:()=>0,speedOf:v=>v.speed,inp:{F:true},lookYaw:0,cam:{},
   window:{openingCast:{},labBasketball:{children:[{clone(){}}],userData:{radius:.3}}},
   THREE:{Group,Vector3},surfaceY:()=>0,scene:{add(){},remove(...parts){this.removed=parts}},now:0,WALK:1.5,walkPercent,
   shoeStick:{weight:()=>1},ease:t=>t*t*(3-2*t),save:()=>saves.push(env.now)}
  I.inConversation=()=>false
- if(side<0)env.labCastUnits={ballmouse:.004}
+ if(side<0)env.labCastUnits={nico:.004}
  const step=vm.runInNewContext(slice('let chase=null;','let searchTime=0')+';dt=>{chaseFrame(dt);return chase}',env)
- let c,crossed=false
- for(let j=0;j<110;j++){
-  env.now+=1/30;if(!stopped||j<14)P.x+=env.WALK*walkPercent/3000;c=step(1/30)
-  if(!j)assert((c.ball.position.z-P.z)*side<0&&!I.sawChase)
-  if(!crossed&&(c.ball.position.z-P.z)*side>=0){
-   assert(c.ball.position.x>P.x&&c.mouse.position.x<c.ball.position.x)
+ const pace=env.WALK*walkPercent/100
+ const corner=env.AVE[1]-env.SW_OFF_A
+ assert.equal(step(1/30),null)
+ // Keep a fixed entrance distance even as the player changes stick pressure.
+ for(const ahead of [11,9,8,7.6]){
+  P.x=corner-ahead
+  env.shoeStick.weight=()=>ahead>7?.45:1
+  assert.equal(step(1/30),null)
+ }
+ P.x=corner-7.55
+ if(stopped)env.inp.F=false
+ else {P.grounded=false;env.gumFlights.add({})}
+ env.cars.push({s:corner-3,hA:1,alongX:true,dir:1,speed:5})
+ assert.equal(step(1/30),null)
+ env.cars.length=0
+ // Ball-only playback must not consume the encounter. Let the renderer
+ // return on the next approach, even when a vehicle is yielding nearby.
+ if(stopped){
+  let unseen=step(1/30)
+  assert(unseen)
+  for(let j=0;j<300&&unseen;j++)unseen=step(1/30)
+  assert(!unseen&&!I.sawChase&&!I.chaseRunner&&saves.length===0)
+  env.cars.push({s:corner-3,hA:1,alongX:true,dir:1,speed:0})
+ }
+ let c,prevBall=Infinity,prevRunner=Infinity,led=false,crossed=false
+ for(let j=0;j<300;j++){
+  env.now+=1/30;if(!stopped)P.x+=pace/30
+  c=step(1/30)
+  const {runner,ball}=c
+  assert.equal(env.contact,runner)
+  assert.equal(env.span,148*runner.userData.size)
+  if(!j)assert(ball.position.z>P.z&&!runner.visible&&!I.sawChase&&I.chaseLane)
+  if(j===10){env.gumFlights.clear();P.grounded=true}
+  if(c.t<=1)assert(!runner.visible&&!I.sawChase)
+  if(c.t>=1.15)assert(runner.visible)
+  if(!runner.visible||runner.position.z>P.z+1.45)assert(!I.sawChase)
+  // The live body supplies this only when the renderer shows Nico.
+  if(runner.visible)runner.userData.modelSpan=.3
+  assert(ball.position.z<=prevBall&&runner.position.z<=prevRunner)
+  assert.equal(runner.position.x,corner)
+  assert.equal(runner.userData.hx,0)
+  assert.equal(runner.userData.hz,-1)
+  if(ball.position.z<P.z&&runner.position.z>P.z)led=true
+  if(runner.position.z<=P.z&&!crossed){
+   assert(led&&ball.position.z<P.z&&runner.position.x>P.x)
+   if(!stopped)assert(runner.position.x-P.x>1&&runner.position.x-P.x<5)
    crossed=true
   }
+  prevBall=ball.position.z;prevRunner=runner.position.z
+  if(runner.pickup)break
  }
- assert(crossed&&I.sawChase&&saves.length===1&&saves[0]>=.45)
- assert.equal(c.mouse.userData.size,side<0?.004:.79/224)
- assert.equal(c.mouse.userData.act,'Dribble')
- assert(c.duration>=3.4&&c.duration<=3.7)
- const {mouse,ball}=c
- assert.equal(ball.visible,false)
- let returned=false
- for(let j=0;j<330&&c;j++){
+ assert(led&&crossed&&I.sawChase&&saves.length===1&&saves[0]>=.45)
+ assert.equal(I.chaseLane,null)
+ const {runner,ball}=c
+ assert.equal(runner.userData.size,side<0?.004:1.85/480)
+ assert.equal(runner.userData.act,'Idle')
+ assert(runner.position.z< -4&&runner.pickup)
+ let continued=false,landings=0,atFloor=false
+ for(let j=0;j<440&&c;j++){
   env.now+=1/30
-  if(!stopped)P.x+=env.WALK*walkPercent/3000
-  const x=mouse.position.x
+  if(!stopped)P.x+=pace/30
+  const z=runner.position.z
   c=step(1/30)
-  if(mouse.userData.act==='Run'){
-   assert(mouse.userData.carry)
-   if(mouse.position.x<x)returned=true
-   assert(Math.hypot(mouse.position.x-P.x,mouse.position.z-P.z)>.5)
+  if(runner.userData.act==='Run'){
+   const u=runner.userData
+   assert(u.dribbling&&u.bounce>=0&&u.bounce<=1)
+   assert.equal(u.bounceY,runner.chaseRadius)
+   if(u.bounce>.93&&!atFloor)landings++
+   atFloor=u.bounce>.93
+   if(runner.position.z<z)continued=true
+   if(j<240)assert(c&&runner.position.x===corner&&runner.userData.hz===-1)
   }
  }
- assert(returned&&!c&&!I.chaseMouse)
- assert(env.scene.removed.includes(ball)&&env.scene.removed.includes(mouse))
+ assert(continued&&landings>=10&&!c&&!I.chaseRunner)
+ assert(env.scene.removed.includes(ball)&&env.scene.removed.includes(runner))
  assert.equal(step(1/30),null)
  assert.equal(saves.length,1)
 }
-console.log('Basketball crossed ahead on both sidewalks at 75%, 110% and 200%, including a saved height, turn, carried return and offscreen exit while walking or stopped.')
+console.log('Nico followed the ball after two beats, crossed in profile and dribbled left on both approaches at 75%, 110% and 200%, including traffic, saved height, catch and exit while walking or stopped.')

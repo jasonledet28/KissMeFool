@@ -343,6 +343,8 @@ const ghostPose=(()=>{
    flight.last=pose
   }
   ghost.root.rotation.y=Math.atan2(u.hx??-.35,u.hz??1)
+  // Ghost floats inside a floor-level root. Follow the lower trailing sole.
+  u.modelLift=max(0,pose.lift+pose.drop-3*abs(pose.flutter))*ghost.root.scale.y*ghost.body.scale.y
   sheet.position.set(pose.drift,73+pose.lift,pose.z)
   sheet.rotation.set(pose.pitch*PI/180,0,-pose.roll*PI/180)
   beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(cycle-.68)/.05))

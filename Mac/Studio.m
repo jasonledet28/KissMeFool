@@ -275,7 +275,30 @@ static NSString *const endPlaytestMessage=@"End this playtest?";
  }
  BOOL story=[name isEqual:@"Park.html"] && [session[@"mode"] isEqual:@"wire"];
  if(story)[cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:@"window.labOpening=true" injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
- if([name isEqual:@"Park.html"] && session[@"world"]){
+ if(playing && session[@"treehousePosters"]){
+  // Canvas textures must stay origin-clean in file-based WebKit. Give this
+  // run only the selected SVGs, from its own pinned resource snapshot.
+  NSMutableDictionary *art=[NSMutableDictionary dictionary];
+  id prints=session[@"treehousePosters"];
+  if([prints isKindOfClass:NSArray.class]){
+   NSURL *folder=[base URLByAppendingPathComponent:@"Posters" isDirectory:YES];
+   for(NSUInteger i=0;i<MIN((NSUInteger)8,[prints count]);i++){
+    id item=prints[i];
+    if(![item isKindOfClass:NSDictionary.class])continue;
+    NSString *key=item[@"src"];
+    if(![key isKindOfClass:NSString.class]||key.length>100||art[key])continue;
+    if([key rangeOfString:@"^[-a-zA-Z0-9_]{1,96}[.]svg$" options:NSRegularExpressionSearch].length!=key.length||!key.length)continue;
+    NSData *svg=[NSData dataWithContentsOfURL:[folder URLByAppendingPathComponent:key]];
+    if(svg.length)art[key]=[svg base64EncodedStringWithOptions:0];
+   }
+  }
+  if(art.count){
+   NSData *json=[NSJSONSerialization dataWithJSONObject:art options:0 error:nil];
+   NSString *init=[@"window.labPosterArt=" stringByAppendingString:[[NSString alloc]initWithData:json encoding:NSUTF8StringEncoding]];
+   [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:init injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
+  }
+ }
+ if(playing && session[@"world"]){
   NSData *data=[NSJSONSerialization dataWithJSONObject:session[@"world"] options:0 error:nil];
   NSString *source=[@"window.labEditBridge=true;window.labSaveIds=true;window.labWorld=" stringByAppendingString:[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding]];
   [cfg.userContentController addUserScript:[[WKUserScript alloc]initWithSource:source injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];

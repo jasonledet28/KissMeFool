@@ -22,7 +22,16 @@ function shoeWearer(name,bodyScale=1){
       return [(ankle.x*nz-ankle.z*nx)/unit,-ankle.y/unit];
     }).sort((a,b)=>a[0]-b[0]);
   }
+  // A wearer can alternate between a fitted rig and a scripted drawing.
+  // Convert its neutral stance once per paint, independent of backing
+  // resolution, projection during transfer, and the current stride.
+  const fallbackSpan=body.userData.hatchWidth;
+  ctx.fitWearerShadow=span=>{
+    if(Number.isFinite(span)&&span>0)body.userData.hatchWidth=span*unit*bodyScale;
+  };
   function beginInk(depth){
+    // Keep the existing width as the player's two shoe prints take over.
+    if(!shade.join)body.userData.hatchWidth=fallbackSpan;
     const h=window.labRig.inkResolution(body.userData,384*unit*body.scale.y,depth,256,1536);
     if(canvas.height!==h){
       texture.dispose();

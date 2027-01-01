@@ -161,8 +161,7 @@ function startResidents(data,liveImages){
   const view=available.includes(dir)?{id:dir}:available.includes(mirror)?{id:mirror,flip:true}:{id:available[0]}
   const frame=drawLiveActor(a,view,act,a.time,liveImages,false)
   if(!frame)return
-  const feet=frame.mats.classic?.feet
-  if(feet?.length)u.current.footLift=Math.max(0,-Math.max(...feet.map(f=>Math.max(f.heelY,f.toeY))))/480
+  u.current.footLift=a.live.footLift(frame)
   if(!m.material.map)m.material.needsUpdate=true
   m.material.map=a.texture;m.material.visible=true
  }
@@ -261,6 +260,8 @@ function startResidents(data,liveImages){
    drawCollars(ctx,a.fit.legs,scale,wear,shift)
   }
   ctx.drawImage(canvas,-240*scale,-395*scale+shift,480*scale,480*scale)
+  // Bloom's curb and crossing poses already share a fitted width.
+  if(role!=='bloom')ctx.fitWearerShadow?.(a.live.footSpan*scale)
   if(wear?.pack){
    const body=a.frame.ls.find(l=>l.id==='body')
    if(body)wear.pack(ctx,a.frame.mats.get(body),body.x,body.y,scale,shift)

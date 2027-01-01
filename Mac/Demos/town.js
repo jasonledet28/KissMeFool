@@ -1,6 +1,6 @@
 // Placed residents only advance their walking phase. Start each gesture
 // on entry. The editor and street walkers already own an action clock.
-function townActionClock(listening=false,painter=false){
+function townActionClock(listening=false,painter=false,business=false){
  const clocks=new WeakMap()
  return (g,u,t,placed)=>{
   let c=clocks.get(u)
@@ -10,16 +10,19 @@ function townActionClock(listening=false,painter=false){
   }
   // A placed speaker eases into and out of the conversational turn.
   const target=u.act==='Talk'?1:0
-  c.voice=(c.voice??target)+(target-(c.voice??target))*min(1,(t-c.t)*10)
+  const dt=t-c.t
+  c.voice=(c.voice??target)+(target-(c.voice??target))*min(1,dt*10)
   g.voice=placed?c.voice:target
   if(c.act!==u.act){c.phase=0;c.t=t;c.act=u.act}
-  const duration=u.act==='Wave'?2:(listening||painter)&&u.act==='Idle'?3:1
+  const duration=u.act==='Wave'?2:(listening||painter||business)&&u.act==='Idle'?3:1
   c.phase=(c.phase+(t-c.t)*(u.castMotion?.speed??100)/(100*duration))%1
   c.t=t
   const f=placed?c.phase:(u.phase??0)
   // Keep the last reach on exit. Otherwise an already lowered arm
   // pops back up for one frame at the start of Idle.
-  if(u.act==='Wave')c.wave=ease((f-.07)/.22)*ease((.94-f)/.21)
+  if(u.act==='Wave')c.wave=painter
+   ?ease((f-.025)/.32)*ease((.975-f)/.32)
+   :ease((f-.07)/.22)*ease((.94-f)/.21)
   g.wave*=c.wave
   if(listening){
    // If a passerby interrupts the touch, finish lowering the arm.
@@ -30,6 +33,16 @@ function townActionClock(listening=false,painter=false){
    }
    g.listen=c.touch?c.touch*ease(1-(t-c.touched)/.25):0
   }
+  if(painter&&placed){
+   // Hold the elbow up if conversation interrupts a high wave.
+   // Ease back to rest independently of the two-frame speech cue.
+   const step=dt/.54
+   const keepRaised=u.act==='Wave'&&f<.35&&c.lift>g.wave
+   const goal=target||keepRaised?1:g.wave
+   const lift=c.lift??goal
+   c.lift=lift+clamp(goal-lift,-step,step)
+   g.present=ease(c.lift)
+  }
   if(painter){
    // Preserve the last brush angle while the wrist comes down when
    // the player interrupts Idle with a question or greeting.
@@ -37,12 +50,112 @@ function townActionClock(listening=false,painter=false){
     c.brush=ease((f-.22)/.16)*ease((.77-f)/.18)
     c.stroke=f;c.painted=t
    }
-   g.trace=c.brush?c.brush*ease(1-(t-c.painted)/.27):0
+   // A question during the stroke starts at the current hand height.
+   const release=target?.95:.27
+   g.trace=c.brush?c.brush*ease(1-(t-c.painted)/release):0
    g.phaseCheck=g.trace?c.stroke:f
   }
   return f
  }
 }
+// The full head turns on the neck, including the far eye, hat and hair.
+// The opening varies with the depth of the face. Leave neutral front
+// and rear views alone. Never turn the feet off the direction of travel.
+const streetLooks={
+ r27:.76,gus:.68,skater:.52,hoops:.49,pip:.49,nico:.49,ace:.49,
+ curator:.68,king:.34,curly:.55,r2:.67,r9:.51,r15:.51,r0:.59,r3:.58,r7:.54,r21:.39,
+ r23:.68,r24:.52,r25:.61,r26:.52,r28:.63,r29:.61,r30:.46,r32:.44,r31:.76,
+ r1:.55,r4:.55,r6:.68,r8:.75,r20:.61,r22:.62,r10:.43,r11:.54,r12:.45,r13:.64,
+ r14:.73,r16:.54,r17:.64,r18:.49,r19:.65
+}
+function streetLook(id,root,body,head,g){
+ // The street faces -Z and Studio faces +Z. A frozen pose must
+ // stay fixed as the player orbits, including the far eye and hand.
+ const angle=(typeof review==='undefined'?PI:0)-root.rotation.y
+ const side=sin(angle),turn=side**3*ease((cos(angle)+.71)/.71)
+ // At the side, keep the glance within the readable arc. Leave room
+ // for the head to lead a change of direction or a conversation.
+ if(head!==body){
+  const offset=head.rotation.y+body.rotation.y
+  head.rotation.y+=streetLooks[id]*turn-.71*offset*abs(turn)
+ }else body.rotation.y+=streetLooks[id]*turn
+ g.presentSide=side*side
+}
+
+// Three seconds at the saved Idle speed. A gesture leads with the eyes
+// and settles through the shoulders. Its tail can overlap the beginning
+// of a new action but never survives a seek, a new owner or Stand.
+function residentBusiness(id,root,body,head){
+ if(!streetLooks[id])return null
+ const screen=id==='r21',history=new WeakMap()
+ return (u,g,t,f)=>{
+  let c=history.get(u)
+  if(u.act==='Idle'){
+   c={t,f};history.set(u,c)
+  }else if(c&&(t<c.t||t-c.t>=.25||u.act==='Rest')){
+   history.delete(u);c=null
+  }
+  const release=c?ease(1-(t-c.t)/.25):0
+  const at=c?c.f:0
+  // Each beat has an approach, a short hold and a separate return.
+  const beat=(start,peak,hold,end)=>release*ease((at-start)/(peak-start))*ease((end-at)/(end-hold))
+  const a=beat(.09,.29,.42,.62),b=beat(.43,.60,.68,.92)
+  const nod=beat(.55,.63,.66,.79),lift=beat(.23,.38,.53,.74)
+  const scan=beat(.15,.25,.41,.53)-beat(.47,.57,.73,.87)
+  let yaw=0,pitch=0,tip=0,lean=0,rise=0,offer=0
+  switch(id){
+   case 'curator': // Step back from a canvas, then agree with the framing.
+    tip=.19*a;pitch=-.10*a+.135*nod;lean=-.04*a;offer=.27*b;break
+   case 'king': // The whiskers lead a double sniff under the crown.
+    pitch=-.105*(beat(.18,.26,.28,.39)+beat(.39,.47,.49,.60))+.05*b
+    yaw=-.18*b;rise=1.7*lift;break
+   case 'curly': tip=.185*a-.085*b;pitch=-.15*lift;break
+   case 'r2': yaw=.36*b;tip=-.14*b;lean=.078*a;pitch=.17*b;break
+   case 'r9': rise=-6.5*lift;pitch=.125*lift-.10*b;tip=.13*b;offer=.42*lift;break
+   case 'r15': yaw=-.21*a;tip=.14*lift;lean=.036*b;offer=.39*b;break
+   case 'r0': yaw=.32*scan;pitch=-.13*b;rise=2.6*b;break
+   case 'r3': pitch=-.16*lift;tip=.11*b;rise=3.2*lift;offer=.5*lift;break
+   case 'r7': // Two discrete stops, with an extra tick for the last word.
+    yaw=.31*(beat(.14,.22,.41,.5)-beat(.43,.51,.7,.78));pitch=.14*nod;break
+   case 'r21': lean=-.064*a+.04*b;rise=1.8*b;break
+   case 'r23': yaw=.31*scan;pitch=-.17*lift;tip=-.11*a;break
+   case 'r24': yaw=.36*scan;tip=.11*b;break
+   case 'r25': rise=3.7*a-2.2*b;pitch=-.14*a+.14*b;lean=.025*b;break
+   case 'r26': pitch=.21*a;tip=-.16*a; yaw=.29*b;offer=.27*b;break
+   case 'r28': rise=-2.8*a;pitch=.12*a-.08*b;offer=.57*b;break
+   case 'r29': pitch=-.24*a;tip=-.135*b;yaw=.29*b;break
+   case 'r30': yaw=-.29*a;tip=.12*lift;pitch=-.11*b;break
+   case 'r32': pitch=.21*lift; yaw=.18*scan;rise=-2.8*lift;break
+   case 'r31': tip=.225*scan+.125*g.wave;lean=.036*scan;break
+   case 'r1': yaw=-.34*a;tip=-.13*b;lean=-.05*lift;offer=.26*b;break
+   case 'r4': yaw=.33*a;pitch=.19*a-.09*b;tip=-.08*a;break
+   case 'r6': pitch=-.14*lift;tip=.18*scan;rise=1.9*b;break
+   case 'r8': pitch=.16*a-.115*b;rise=-3*a;offer=.46*b;break
+   case 'r20': yaw=.28*a;tip=-.155*b;lean=.058*lift;break
+   case 'r22': yaw=.38*scan;pitch=.11*nod;lean=-.032*a;break
+   case 'r10': yaw=.29*scan;tip=-.16*nod;break
+   case 'r11': tip=.22*lift;lean=.065*lift;pitch=-.09*b;offer=.32*a;break
+   case 'r12': yaw=-.36*a+.17*b;pitch=.15*nod;break
+   case 'r13': pitch=.235*a-.13*b;yaw=.18*scan;rise=2*b;break
+   case 'r14': rise=3.4*a;pitch=-.12*lift;tip=.127*b;offer=.4*b;break
+   case 'r16': pitch=.18*a;yaw=-.26*a;offer=.68*lift;break
+   case 'r17': yaw=.3*scan;pitch=.14*nod;tip=.09*a;break
+   case 'r18': pitch=.175*a;tip=-.143*b;break
+   case 'r19': rise=3*a-.9*b;pitch=-.125*a+.065*b;tip=.124*lift;break
+  }
+  body.rotation.z+=lean
+  body.position.y+=rise
+  if(!screen){
+   head.rotation.x+=pitch
+   head.rotation.y+=yaw
+   head.rotation.z+=tip
+  }
+  streetLook(id,root,body,screen?body:head,g)
+  g.offerHand=offer
+  g.answer=b
+ }
+}
+
 // Build once from the saved Stand. The drawing remains in the original
 // rig, and each fitted component keeps a joint in three dimensions.
 function makeTown3(key,bundle,images,solver=liveActor){
@@ -136,6 +249,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    c.width=c.height=768
    for(const l of rear.ls){
     if(type==='head'&&(fittedHair||inspector||courier))continue
+    if(type==='head'&&stockHead&&(role==='r8'||role==='r11')&&/^(head|hat)$/.test(l.id))continue
     if(satchel&&l.id.startsWith('satchel'))continue
     if(l.hide||!rear.mats.has(l))continue
     // The back of an unadorned skull is already filled by the
@@ -301,7 +415,9 @@ function makeTown3(key,bundle,images,solver=liveActor){
       const xx=f.x+u*f.w,yy=f.y+v*f.h
       pos.push(m.a*xx+m.c*yy+m.e-240,397-(m.b*xx+m.d*yy+m.f),offset+front*z)
       uv.push(u,1-v)
-      wall.push(front<0?1+ease((-front-.44)/.31):1-ease((front-.44)/.31))
+      const hideRim=stockHead&&((id==='head'&&role==='r8')||(id==='hat'&&role==='r11'))
+      const pole=hideRim&&(k<rows.length*.11||k>rows.length*.93)
+      wall.push(pole?1:front<0?1+ease((-front-.44)/.31):1-ease((front-.44)/.31))
       if(k){
        const top=(k-1)*slices+q,next=(k-1)*slices+(q+1)%slices
        tris.push(top,top+slices,next,next,next+slices,top+slices)
@@ -482,6 +598,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
  }
 
  const lead=skull===torso?0:spritz&&stockHead?3:max(8,torso.radius*.47)
+ const accents=[]
  const roundFace=stockHead&&(
   role==='king'&&parts.size===23&&skull.l.k==='pose-34d37d837db8e59da9231b8d'&&
     complete(['hat','ear_left','ear_right','eye_left','eye_right','whiskers','nose','mouth'])||
@@ -489,7 +606,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
   role==='r24'&&parts.size===18&&skull.l.k==='pose-c3306110ae1e325a50bd3bef'&&complete(['lashes','eyes'])||
   role==='r12'&&parts.size===20&&skull.l.k==='pose-994a26a2be359ca6a28dbaeb'&&complete(['tuft','eye_left','eye_right','mouth']))
  if(skull!==torso&&!roundFace&&!dee){
-  if(!(stockHead&&(!mail||courier)&&(role!=='surveyor'||inspector)&&sculptTownHead(role,skull,lead,skip,postCap?parts.get('postal_patch').image:null,postFit)))fit(skull,.91,null,lead)
+  if(!(stockHead&&(!mail||courier)&&(role!=='surveyor'||inspector)&&sculptTownHead(role,skull,lead,skip,postCap?parts.get('postal_patch').image:null,postFit,parts,accents)))fit(skull,.91,null,lead)
   mount(skull,head)
   const fittings=['ear_left','ear_right']
   if(inspector||courier)fittings.push('glasses')
@@ -543,7 +660,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    paintMesh(lamp,221)
   }
  }
- const arms=[],eyes=[],accents=[]
+ const arms=[],eyes=[]
  const sculpt=fittedHair?townHeadAccents(role,parts,skull,head,lead,eyes,bundle.original?.front):new Set()
  if(role==='spritz'&&stockHead&&complete(['eye_left','eye_right']))skull.solidEyes=true
  if(skull.solidEyes)for(const id of ['eye_left','eye_right']){
@@ -688,6 +805,29 @@ function makeTown3(key,bundle,images,solver=liveActor){
   for(const [id,o] of [['arm',shoulder],['forearm',elbow],['hand',wrist],['shoulder',shoulder]]){
    const p=parts.get(id+'_'+end)
    if(!p)continue
+   // Fit only the empty arm. The parrot's perch, frog cradle and
+   // puppet sleeve retain their individual sockets and grip drawings.
+   const free=side<0?(frog||parrot):pony
+   if(free&&fore&&hand&&['arm','forearm','hand','shoulder'].every(k=>unchanged(k+'_'+end))){
+    const tag=side<0?222:223
+    if(id==='arm'){
+     const edge=elbow.position.clone().multiplyScalar(.74)
+     paintMesh(egg(shoulder,paper,0,0,0,10),tag)
+     paintMesh(rod(shoulder,paper,10,V(),edge,12,24),tag)
+     paintMesh(rod(shoulder,0x241d17,12,edge.clone().multiplyScalar(.8),edge.clone().multiplyScalar(.89),12,24),tag)
+     paintMesh(rod(shoulder,paper,5.3,edge,elbow.position,5.1,18),tag)
+    }else if(id==='forearm'){
+     paintMesh(rod(elbow,paper,5.1,V(),wrist.position,4.8,18),tag)
+     paintMesh(egg(elbow,paper,0,0,0,5.2),tag)
+    }else if(id==='hand'){
+     const palm=group(wrist)
+     palm.scale.set(-side,1,1.37)
+     palm.rotation.y=side*.5
+     syncPeople3.openHand(palm,tag)
+    }
+    joints.set(p.l.id,o)
+    continue
+   }
    if(stock&&role==='buyer'&&fore&&hand){
     const tag=side<0?222:223
     if(id==='arm'){
@@ -781,6 +921,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    }else if(/^(hair_front|roof|muzzle|satchel|prop|saucer|pon[y]|ring)$/.test(id))thick=.19
    if(/^(eye|nose|mouth|whisker)/.test(id)&&parts.has('muzzle'))z+=parts.get('muzzle').radius||0
   }
+  if(stockHead&&role==='r19'&&id==='patch_strap')z=.33
   if(name==='Gus'&&/^eye_/.test(id)){anchor=skull;z=9;thick=.06}
   if((inspector||courier||(kit||spritz)&&stockHead)&&id==='mouth')z=.18
   if(stock&&role==='r10'&&id==='mouth')z=1.3
@@ -796,9 +937,13 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
   if(pony&&limb&&id==='pony'){
    target=pivot(limb,p.origin.clone().setZ(z))
-   target.rotation.y=.58
+   target.rotation.y=.24
   }
-  if(frog&&limb&&id==='frog'){z=limb.userData.bind.z-4.5;thick=.82}
+  if(frog&&limb&&id==='frog'){
+   z=limb.userData.bind.z+2;thick=.94
+   target=pivot(limb,p.origin.clone().setZ(z))
+   target.rotation.y=.81
+  }
   if(parrot&&limb&&id==='prop'){z=limb.userData.bind.z+7;thick=.81}
   if(watch&&id==='prop_right'&&limb){
    // A solid strap wraps the wrist behind the saved watch face.
@@ -810,6 +955,21 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
   if(id==='hair_front'&&name==='Cowboy'){
    anchor=null;thick=1.38;z=lead+skull.radius*.28
+  }
+  if(stockHead){
+   // A standing curl, feather and chimney need thickness even when
+   // the front paint is edge on. Keep each original pivot and drawing.
+   if(role==='curly'&&id==='nest_bird'){
+    anchor=null;z=lead+6;thick=1.24
+   }
+   if(role==='r23'&&id==='petals')thick=1.15
+   if(role==='r2'&&parrot&&id==='prop'){
+    thick=1.21
+    z+=7
+    target=pivot(limb,p.origin.clone().setZ(z))
+    target.rotation.y=.73
+   }
+   if(role==='r17'&&id==='hair_front')thick=.93
   }
   if(id==='headwear'){anchor=skull;z=5;thick=.05}
   if(id==='hat'&&['Jo','Pip','Nico','Ace'].includes(name)){
@@ -845,7 +1005,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
   }
   mount(p,target)
  }
- const gesture=townActionClock(dee,spritz)
+ const business=(stock||cabinet)&&residentBusiness(role,root,body,head)
+ const gesture=townActionClock(dee,spritz,!!business)
  // Dee's saved cord follows the player at its base and the moving
  // right headphone at its tip. Keep the authored loop between them.
  let followCord=dee?makeDeeCord(body,head,moveArms.cord):null
@@ -917,6 +1078,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
    const angle=bearing-root.rotation.y
    g.offer=sin(2*angle)**2;g.profile=sin(angle)**2
+   g.farPalm=max(0,-sin(2*angle))**2
    body.position.x+=2.5*g.sway-3.8*study
    body.position.y-=2.15*study+2.2*nod
    body.rotation.x-=.072*study
@@ -1010,6 +1172,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    head.rotation.x+=.125*nod-.035*listenIn-.052*g.wave+.038*g.drive
    head.rotation.y+=.045*g.wave-.058*g.drive
   }
+  if(business)business(u,g,t,phase)
   if(delivery)delivery(g,hop)
   legs(g,t,hop)
   if(moveArms&&(role==='r9'||role==='r15'||role==='kid')){
@@ -1023,7 +1186,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const carrying=(side<0&&name==='Cowboy')||(side>0&&(frog||parrot||['Gus','Dee'].includes(name)))
    const wave=(side===(frog||parrot||['Gus','Dee'].includes(name)?-1:1)?g.wave:0)
    if(name==='Alien'){
-    shoulder.rotation.z=.48*wave
+    shoulder.rotation.set(0,0,.48*wave)
+    if(business)shoulder.rotateOnWorldAxis(V(0,1,0),-.94*wave)
     elbow.rotation.z=(1.07+.17*sin(t*11))*wave
     wrist.rotation.z=wave*(.4+.2*sin(t*11))
     continue
@@ -1044,14 +1208,21 @@ function makeTown3(key,bundle,images,solver=liveActor){
     continue
    }
    if(carrying){
-    shoulder.rotation.set(-side*.12*g.drive,0,side*(.03*breath+.002*hop))
+    shoulder.rotation.set(-side*.12*g.drive,pony?.12+1.04*g.presentSide+.15*g.answer:0,side*(.03*breath+.002*hop))
     elbow.rotation.set(-.09*g.runBlend,0,side*.05*chat)
+    if(pony)shoulder.rotation.z+=.31*g.presentSide
     wrist.rotation.z=.05*breath
     continue
    }
    shoulder.rotation.set(-side*g.drive*(.6+.29*g.runBlend),0,side*(.046*breath+.014*hop+.98*wave))
    elbow.rotation.set(-g.runBlend*.86-.16*g.weight,0,side*(wave*(1.35+.21*sin(t*11))+.15*chat))
    wrist.rotation.z=wave*.32*sin(t*11)
+   if(business&&wave){
+    const reach=g.presentSide*wave
+    shoulder.rotation.z-=side*.24*wave
+    elbow.rotation.z-=side*.33*reach
+    shoulder.rotateOnWorldAxis(V(0,1,0),-side*(.38+.87*g.presentSide)*wave)
+   }
    if(stock&&role==='buyer'){
     shoulder.position.z=shoulder.userData.bind.z+wave*19
     if(wave){
@@ -1074,7 +1245,14 @@ function makeTown3(key,bundle,images,solver=liveActor){
   if(skull.chin)skull.chin.position.y=talk?-3.6*chat:0
   if(roundFace&&role==='r12'&&mouth)mouth.rotation.x=talk?.135+.10*chat:0
   else if(mouth)mouth.scale.y=talk?1.25+.49*chat:1
-  for(const {target,id} of accents)target.rotation.z=still?0:(/left/.test(id)?-1:1)*(.05*breath+.06*g.drive+.003*hop)
+  for(const {target,id} of accents){
+   const sign=/left/.test(id)?-1:1
+   target.rotation.z=still?0:sign*(.05*breath+.06*g.drive+.003*hop)
+   if(!business)continue
+   if(id==='nest_bird'||id==='prop'||id==='frog')target.rotation.z-=.16*g.answer
+   if(id==='smoke')target.rotation.z+=.21*g.answer
+   if((role==='r3'||role==='r0')&&id==='ear_left')target.rotation.z+=.20*g.answer
+  }
  }
  world.add(root)
  return {root,pose,baseline:397}
@@ -1099,7 +1277,9 @@ const syncTown3=(()=>{
    if(!key||!rigs?.[key]?.views?.front||failed.has(key)||hidden.has(src)||
      !src.parent||!src.visible||!src.layers.mask||src.material?.visible===false)return
    const at=src.getWorldPosition(V())
-   if(cam.position.distanceToSquared(at)>26*26||images.ready?.(key)===false)return
+   // Nico can still be watched down the avenue after the player turns.
+   const range=src.chaseBall?64:26
+   if(cam.position.distanceToSquared(at)>range*range||images.ready?.(key)===false)return
    if(!pool.has(key))pool.set(key,Object.assign([],{used:0}))
    const slots=pool.get(key),u=src.userData
    try{
@@ -1109,10 +1289,32 @@ const syncTown3=(()=>{
     h.root.scale.setScalar(size)
     h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
     if(!holdCastPose(h.root,src,t))h.pose(u,t,!!u.actorHeight)
+    const {stanceWidth,soleLift}=h.root.userData
+    u.modelSpan=(stanceWidth||0)*size
+    u.profileSpan=h.root.userData.profileWidth*size
+    u.modelLift=Number.isFinite(soleLift)?Math.max(0,soleLift)*size:0
+    if(src.pickup&&src.chaseBall){
+     const ball=src.chaseBall
+     const grip=h.grip||h.root
+     grip.updateWorldMatrix(true,false)
+     const palm=grip.localToWorld(h.grip?V(0,-13,0):V(70,150,54))
+     palm.y-=src.chaseRadius
+     if(u.dribbling){
+      // Follow the hand at the apex and release into a parabolic bounce.
+      // Blend out the running arm's sideways swing before ground contact.
+      const drop=u.bounce*u.bounce
+      ball.position.copy(palm).lerp(V(u.bounceX,u.bounceY,u.bounceZ),drop)
+     }else{
+      palm.y=max(palm.y,src.pickup.y)
+      ball.position.copy(src.pickup).lerp(palm,ease(clamp(u.catchAge/.32)))
+     }
+    }
     h.root.visible=true;slots.used++
     hidden.set(src,src.layers.mask);src.layers.mask=0
    }catch(e){failed.add(key);console.warn('Using saved art for',key,e)}
   }
+  const runner=globalThis.INTRO?.chaseRunner
+  if(runner)show(runner,keys.get('nico'),runner.userData.size)
   for(const src of placed3)show(src,keys.get(src.userData.neighborRole),src.userData.actorHeight*1.35/480)
   for(const list of [people,sidewalkPeople])for(const {m} of list){
    const key=m?.userData.townPart

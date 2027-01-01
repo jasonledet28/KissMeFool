@@ -30,10 +30,12 @@
   ['DESIGN',[
    ['UI Editor','M3 4h18v16H3ZM3 9h18M10 9v11M14 13h4M14 16h2'],
    ['Texture Editor','M3 6q3-4 6 0t6 0t6 0M3 12q3-4 6 0t6 0t6 0M3 18q3-4 6 0t6 0t6 0'],
-   ['Color Palette','M12 2a10 10 0 1 0 0 20c3 0 3-3 2-4s-1-4 2-4h3c5 0 3-12-7-12ZM7 10h1M11 6h1M16 8h1M7 15h1'],
    ['Effects','M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10ZM19 2v5m-2-2h5'],
    ['Sound Studio','M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4']]],
-
+  ['STYLE GUIDE',[
+   ['Color Palette','M12 2a10 10 0 1 0 0 20c3 0 3-3 2-4s-1-4 2-4h3c5 0 3-12-7-12ZM7 10h1M11 6h1M16 8h1M7 15h1'],
+   ['Bodega Style','M3 10v11h18V10M2 8l2-5h16l2 5q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM7 21v-7h4v7M15 14h3v3h-3Z'],
+   ['Furniture Style','M5 12V5q0-2 2-2h10q2 0 2 2v7M6 16V12a2 2 0 0 0-4 0v5q0 2 2 2h16q2 0 2-2v-5a2 2 0 0 0-4 0v4ZM5 19v3m14-3v3']]],
  ]
  const labels={Agents:'Team'}
  const parents={'Building Editor':'Asset Library','3D Object Study':'Asset Library','Rig Review':'Characters','Cast Review':'Characters','Hands & Feet':'Characters','Cast Study':'Characters','Animation Lab':'Characters','Character Parts':'Characters'}

@@ -57,8 +57,8 @@ function makeBroccoli3(root,parts,key){
   }
  }
  const eyes=['eye_left','eye_right'].map(k=>{
-  const p=parts.get(k).origin,x=(p.x-origin.x)*.91,y=p.y
-  const eye=mark(egg(head,pen,x,y,skin(x,y)+.37,3.22,5.65,1.28,24),217)
+  const p=parts.get(k).origin,x=(p.x-origin.x)*1.03,y=p.y
+  const eye=mark(egg(head,pen,x,y,skin(x,y)+.76,3.27,5.65,1.82,24),217)
   eye.name=k;eye.rotation.y=x/52
   return eye
  })
@@ -124,6 +124,7 @@ function makeBroccoli3(root,parts,key){
   // follow the nod a fraction later, then settle against the crown.
   const glance=talk?.48*sin(beat/3-.25)+.07*sin(beat/1.5):0
   neck.rotation.set(-.094*proud+.044*chat+.017*g.rise,.11*g.drive-.29*proud+glance,.03*breath+.067*g.wave-.08*proud)
+  streetLook('r27',root,body,neck,g)
   const recoil=g.weight*sin(g.phase*TAU*2-.7)+hop*.025+.46*chat
   crest.position.y=258+.83*recoil+1.55*proud
   sides.forEach((f,i)=>{f.rotation.z=(i?1:-1)*(.074*recoil-.045*breath)+.055*g.drive})

@@ -404,16 +404,26 @@ function treehousePosters(R,api){
    const map=api.tex(384/api.PX,(square?384:512)/api.PX,()=>{})
    const mesh=api.plane(w,height/190,map,[x,y,-R.d/2+.009+index*.002])
    mesh.name='Wall print · '+item.src
+   // The free camera can see a print from across the entire cabin.
+   // Bias the decal toward the lens so low-precision depth buffers keep
+   // the wall behind it without moving the saved artwork off its surface.
+   mesh.material.polygonOffset=true
+   mesh.material.polygonOffsetUnits=-2
    mesh.visible=false
    prints.push(mesh)
    image.onload=()=>{
     if(!mesh.parent)return
     const canvas=map.image
-    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(image,0,0,canvas.width,canvas.height)
+    // A running older Studio may still supply a file URL. Never upload
+    // a tainted canvas, which WebKit would render as an opaque black plane.
+    if(!data){try{ctx.getImageData(0,0,1,1)}catch{return}}
     map.needsUpdate=true
     mesh.visible=true
    }
-   image.src='Posters/'+item.src
+   const data=window.labPosterArt?.[item.src]
+   image.src=data?'data:image/svg+xml;base64,'+data:'Posters/'+item.src
   }
  }
  refresh()
@@ -1284,7 +1294,7 @@ window.roomArt={
    // door shut, so the hardware shares its fixed sash instead.
    frames[cabinViews.findIndex(view=>view.door)].frame.add(R.doorFittings)
   }
-  let stands=[]
+  let stands=[],stacks=[]
   if(api.previewStand){
    api.previewStand.position.set(2.74,0,wall+.59)
    api.previewStand.rotation.y=-.14
@@ -1299,36 +1309,44 @@ window.roomArt={
    R.getFurniture=()=>stands.map(s=>({...s.entry}))
    R.setFurniture=layout=>{
     const legacy=layout==null&&globalThis.homeDisplay
-    const rows=legacy?[{...legacy,x:2.74,z:wall+.59,a:0}]:(layout??[])
-    if(!Array.isArray(rows))return false
-    const next=[]
-    for(const row of rows){
-     const pair=ScribbleCollection.selection(row)
-     if(!pair||!Number.isFinite(row.x)||!Number.isFinite(row.z)||!Number.isInteger(row.a))return false
-     next.push({entry:{...pair,x:row.x,z:row.z,a:row.a}})
-    }
+    let rows
+    try{rows=ScribbleCollection.layout(legacy?[{...legacy,x:2.74,z:wall+.59,a:0}]:(layout??[]))}
+    catch{return false}
+    const next=rows.map(entry=>({entry}))
     const spare=stands.slice()
     for(const s of next){
      const e=s.entry
      const i=spare.findIndex(({entry:t})=>t.furniture===e.furniture&&t.toy===e.toy)
      s.mesh=i>=0?spare.splice(i,1)[0].mesh:legacy?ScribbleCollection.stand(THREE,globalThis.homeDisplay):ScribbleCollection.stand(THREE,e)
     }
-    const old=new Set(stands.map(s=>s.block))
+    const old=new Set(stacks.map(s=>s.block))
     R.blocks=R.blocks.filter(b=>!old.has(b))
     R.furnitureGroup.clear()
     for(const s of spare)s.mesh.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
     stands=next
+    stacks=[]
+    const above=new Map(stands.filter(s=>s.entry.on).map(s=>[s.entry.on,s]))
     for(const s of stands){
      const {mesh,entry:e}=s
      mesh.visible=true
-     mesh.position.set(e.x,0,e.z)
+     mesh.position.set(e.x,ScribbleCollection.stackY(rows,e),e.z)
      mesh.rotation.y=e.a*Math.PI/2
-     // Measure before parenting, so the world offset never enters local
-     // collision data. Only the camera test needs the prize on top.
-     s.box=new THREE.Box3().setFromObject(mesh)
-     const {min,max}=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrix)
-     s.block=[min.x-.12,min.z-.12,max.x+.12,max.z+.12]
-     R.blocks.push(s.block)
+    }
+    // Measure the whole column for cutaways and only its foot for walking.
+    // Keep both in room space by measuring before parenting.
+    for(const base of stands){
+     if(base.entry.on)continue
+     const box=new THREE.Box3(),members=[]
+     for(let s=base;s;s=above.get(s.entry.furniture)){
+      box.expandByObject(s.mesh)
+      members.push(s.mesh)
+     }
+     const {min,max}=base.mesh.geometry.boundingBox.clone().applyMatrix4(base.mesh.matrix)
+     const block=[min.x-.12,min.z-.12,max.x+.12,max.z+.12]
+     stacks.push({box,members,block})
+     R.blocks.push(block)
+    }
+    for(const {mesh} of stands){
      R.furnitureGroup.add(mesh)
     }
     R.furnitureGroup.updateWorldMatrix(true,true)
@@ -1354,7 +1372,10 @@ window.roomArt={
    if(R.guide)R.guide.visible=R.sill.visible
    if(R.lights)R.lights.visible=R.earned>=5&&z>wall+.38
    if(R.sprout)R.sprout.visible=R.earned>=3&&z>wall&&!blocks(tin)
-   for(const s of stands)s.mesh.visible=!blocks(s.box)
+   for(const {box,members} of stacks){
+    const visible=!blocks(box)
+    for(const mesh of members)mesh.visible=visible
+   }
    if(R.fridge)R.fridge.visible=R.blocks.includes(R.fridgeBlock)&&z>wall&&!blocks(fridge)
   }
  },
