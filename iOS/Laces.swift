@@ -247,8 +247,15 @@ final class GameController: UIViewController, WKNavigationDelegate,
 
     @objc private func showDashboard(_ sender: UILongPressGestureRecognizer) {
         guard sender.state == .began, let game = sender.view as? WKWebView else { return }
-        guard game.url?.lastPathComponent == "Park.html", presentedViewController == nil else { return }
-        let options = UIAlertController(title: "Playtest", message: nil, preferredStyle: .alert)
+        guard let url = game.url, url.lastPathComponent == "Park.html", presentedViewController == nil else { return }
+        game.evaluateJavaScript("window.canRestartTutorial?.() ?? false") { [weak self] result, _ in
+            guard let self = self, game.url == url, self.presentedViewController == nil else { return }
+            self.presentTools(for: game, tutorial: result as? Bool == true)
+        }
+    }
+
+    private func presentTools(for game: WKWebView, tutorial: Bool) {
+        let options = UIAlertController(title: tutorial ? "Tutorial" : "Playtest", message: nil, preferredStyle: .alert)
         options.addAction(UIAlertAction(title: "Resume", style: .cancel))
         options.addAction(UIAlertAction(title: "Debug", style: .default) { _ in
             // Open the existing panel once without pinning its shortcut to the HUD.
@@ -265,6 +272,12 @@ final class GameController: UIViewController, WKNavigationDelegate,
         options.addAction(UIAlertAction(title: "Dashboard", style: .default) { _ in
             game.evaluateJavaScript("window.openPlaytestDashboard?.()")
         })
+        if tutorial {
+            options.addAction(UIAlertAction(title: "Restart tutorial", style: .default) { _ in
+                // The game may have finished the tutorial while the menu was open.
+                game.evaluateJavaScript("if (window.canRestartTutorial?.()) location.reload()")
+            })
+        }
         options.addAction(UIAlertAction(title: "End run and return to menu", style: .destructive) { [weak self] _ in
             game.evaluateJavaScript("window.lacesPlaytest?.end()") { _, _ in
                 self?.start(game)

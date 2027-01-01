@@ -151,13 +151,8 @@
  const button=document.createElement('button')
  button.id='playtestWatch';button.textContent='Playtest';button.type='button'
  button.onclick=e=>{e.stopPropagation();open()}
- if(window.lacesDeviceFamily){
-  const opening=button.cloneNode(true)
-  opening.id='playtestOpening';opening.onclick=button.onclick
-  document.body.append(opening)
- }
  const css=document.createElement('style')
- css.textContent='#playtestWatch,#playtestOpening{display:none} #mapBox.big #playtestWatch,body.opening:has(#storyIris[hidden]) #playtestOpening{display:block;position:fixed;left:max(42px,var(--ui-side));bottom:max(42px,var(--ui-bottom));height:44px;padding:0 16px;border:2px solid #241f1b;border-radius:24px;background:#fff9e9;color:#241f1b;font:bold 16px Nunito,sans-serif;cursor:pointer;pointer-events:auto} body.opening #playtestOpening{bottom:auto!important;top:max(42px,env(safe-area-inset-top));z-index:10001}'
+ css.textContent='#playtestWatch{display:none} #mapBox.big #playtestWatch{display:block;position:fixed;left:max(42px,var(--ui-side));bottom:max(42px,var(--ui-bottom));height:44px;padding:0 16px;border:2px solid #241f1b;border-radius:24px;background:#fff9e9;color:#241f1b;font:bold 16px Nunito,sans-serif;cursor:pointer;pointer-events:auto}'
  document.head.append(css);mapBox.append(button)
  window.lacesPlaytest={start,ready(){ready=true},frame,mission,activity,milestone,end,transition,
   checkpoint(done){if(current&&Number.isInteger(done))point='Step '+(done+1)},

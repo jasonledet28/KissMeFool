@@ -12,6 +12,11 @@ const runtime = read('runtime.js')
 const build = runtime.match(/version:'(\d+\.\d+\.\d+)'/)?.[1]
 assert(build && read('Menu.html').includes('aria-pressed="false">v'+build+'</button>'))
 assert(park.includes('html:not(.debugShortcut) #debugToggle{display:none!important}'))
+assert(!runtime.includes('playtestOpening') && !play.includes('ftueRestart'))
+assert(runtime.includes("button.id='playtestWatch'"))
+const swift = require('node:fs').readFileSync(__dirname + '/Laces.swift', 'utf8')
+const restartAction = swift.match(/game\.evaluateJavaScript\("(if \(window\.canRestartTutorial[^"]+)"/)?.[1]
+assert(restartAction && swift.includes('title: "Restart tutorial"'))
 for (const marker of ['lacesLocation','lacesDeviceDebug','window.lacesPlaytest=','window.makeOpeningCast='])
   assert(runtime.includes(marker),'Missing game module: '+marker)
 // Returning from a run reconstructs Home in the same WebView. A new app
@@ -60,20 +65,16 @@ for (const [id,{url}] of Object.entries(sounds)) {
 }
 const {playTabs, playSteps} = vm.runInNewContext(starts + '\n;({playTabs, playSteps})')
 async function check(id, mode, activity, family = 'iPhone') {
-  let result, restart, step, reloaded = 0
-  class Observer {
-    observe() {}
-    disconnect() {}
-  }
+  let result, reloaded = 0
   const saved = new Map([['intro','done']])
   const c = vm.createContext({
-    lacesDeviceFamily:family, ResizeObserver:Observer, MutationObserver:Observer,
+    lacesDeviceFamily:family,
     INTRO:{stage:'hang',ftueOn:()=>false}, // An old save may already have the clock running.
-    MH:{load:key=>saved.get(key), save:(key,value)=>saved.set(key,value), onStep:fn=>{step=fn}},
+    MH:{load:key=>saved.get(key), save:(key,value)=>saved.set(key,value)},
     URLSearchParams, location:{search:'?start=' + encodeURIComponent(id),reload(){ reloaded++ }},
     START:{x:1, z:2}, labRig:{defaults:{}}, runLab:data => { result = data },
-    document:{getElementById:()=>({}),body:{append(node){ restart=node }},
-      createElement:()=>({style:{},setAttribute(){},addEventListener(){},remove(){ restart=null }}),
+    document:{body:{append(){ assert.fail('Unexpected device HUD overlay') }},
+      createElement:()=>({style:{}}),
       head:{append(script){
       assert.equal(script.src, 'sample.js')
       vm.runInContext(sample, c)
@@ -95,15 +96,21 @@ async function check(id, mode, activity, family = 'iPhone') {
   assert.equal(c.labOpening, mode === 'wire', id)
   assert.equal(c.labWorld, result.world)
   if (family && mode === 'wire') {
-    assert.equal(restart.id,'ftueRestart')
-    step()
-    restart.onclick({stopPropagation(){}})
+    assert.equal(c.canRestartTutorial(),true)
+    vm.runInContext(restartAction,c)
     assert.equal(reloaded,1)
     assert.equal(saved.get('intro'),'done')
     c.INTRO.stage='done'
-    step()
-    assert.equal(restart,null)
-  } else assert.equal(restart,undefined,id)
+    assert.equal(c.canRestartTutorial(),false)
+    vm.runInContext(restartAction,c)
+    assert.equal(reloaded,1,'Stale menu must not restart a finished tutorial')
+    c.INTRO.ftueOn=()=>true
+    assert.equal(c.canRestartTutorial(),true,'Tutorial continues until day starts')
+  } else {
+    assert.equal(c.canRestartTutorial,undefined,id)
+    vm.runInContext(restartAction,c)
+    assert.equal(reloaded,0,id)
+  }
   if (id === 'example') {
     assert.equal(Object.keys(result.world).length, 0)
     assert.equal(result.actors[0].target, result.actors[1].id)

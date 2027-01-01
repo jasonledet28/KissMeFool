@@ -48,7 +48,6 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   top:max(env(safe-area-inset-top,0px),calc(var(--pocket-y) + var(--pocket-width) * 30.5 / 64 - 22px));
   width:44px;height:44px;display:grid;place-items:center;padding:0;background:transparent;color:white
  }
- body.lacesDeviceDebug.opening:has(#storyIris[hidden]) #playtestOpening{left:var(--pocket-home)}
  body.lacesDeviceDebug.opening #debugToggle{left:calc(var(--pocket-home) - 44px);top:var(--ui-top)}
  #debugToggle svg{display:block;width:32px;height:32px;pointer-events:none;background:#000;border-radius:50%}
  #debugToggle:active svg{transform:scale(.91)}

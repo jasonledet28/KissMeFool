@@ -8,9 +8,9 @@ Start FTUE separately. Check Pigeon, the chase and nearby walkers. Phones and ta
 
 ## Restart the tutorial
 
-Choose **FTUE** on iPhone or iPad. Once the title clears, tap the small circular arrow at bottom left to replay the opening. This starts a fresh tutorial on the wire and keeps saved Debug defaults and other story saves. If you move the joystick into the corner, the arrow sits just to its right.
+Choose **FTUE** on iPhone or iPad. Hold two fingers in the upper half of the screen for about a second and choose **Restart tutorial**. This works with the Debug shortcut hidden. The tutorial restarts on the wire with the same device settings and other story saves.
 
-Test once while Pigeon speaks and once after collecting gum. Check for a fresh opening with no gum, then verify the arrow is absent in Free Explore and individual checkpoints.
+Check that neither Playtest nor Restart appears on the tutorial HUD. Test the gesture while Pigeon speaks and again after collecting gum. Check for a fresh opening with no gum. Verify that the menu omits Restart after the tutorial ends, in Free Explore and at individual checkpoints. Dashboard and Mark bug should still work.
 
 ## Apple TV screen mirroring
 
