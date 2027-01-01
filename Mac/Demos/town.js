@@ -1331,6 +1331,7 @@ const syncTown3=(()=>{
      if(isRide3(u.act))poseRide3(h,src,u,t,size)
      if(u.reader)poseReader3(h,src,u,t,size,role=>makeTown3(keys.get(role),rigs[keys.get(role)],images,solver))
     }
+    globalThis.WEATHER?.shoeFinish?.cast?.(src,h.root)
     const {stanceWidth,soleLift}=h.root.userData
     u.modelSpan=(stanceWidth||0)*size
     u.profileSpan=h.root.userData.profileWidth*size

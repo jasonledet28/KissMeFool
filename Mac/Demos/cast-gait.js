@@ -471,6 +471,7 @@ const strideMountain=(()=>{
    // Ease into the authored heel path only after the planted toe releases.
    const recovery=run?weight*ease((beat-4.68)/1.32)*(1-ease((beat-7)/3)):0
    const tuck=run?weight*ease((beat-5)/2)*(1-ease((beat-8)/2.5)):0
+   shoe.userData.treadLift=step.lift
    shoe.position.y=step.lift*(1-.35*tuck)
    // Open the quarter Stand a little so the second cuff stays visible.
    const offset=home*(1-abs(sin(2*view)))+side*5*sin(2*view)

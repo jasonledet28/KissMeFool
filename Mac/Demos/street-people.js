@@ -93,6 +93,7 @@ const syncPeople3=(()=>{
   const lower=foot.lift*(1-.68*room/hypot(room,foot.lift||.001))
   ankle.y-=lower
   shoe.position.y-=lower
+  shoe.userData.treadLift=foot.lift
   // The ankle hinge sits inside the canvas, below the cuff. Aim
   // two fixed links toward the pelvis with the fold pointing forward.
   const pivot=support.set(0,cop?-7:-6.1,0).applyQuaternion(shoe.quaternion).add(ankle)
@@ -653,6 +654,11 @@ const syncPeople3=(()=>{
   return {root,body,head,cup,face,mouth,hat,capPin,seat,coffee,eyes,limbs,mist,shoulderHeight:77-drop}
  }
  function pose(m,role,t){
+  const index=used[role]
+  poseModel(m,role,t)
+  if(used[role]>index)globalThis.WEATHER?.shoeFinish?.cast?.(m,pool[role][index].root)
+ }
+ function poseModel(m,role,t){
   if(!m?.visible||!m.parent||hidden.has(m))return
   const u=m.userData,corner=u.corner3,cop=role==='cop'
   if((u.streetAlpha??1)<=0)return

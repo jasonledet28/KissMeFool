@@ -44,20 +44,10 @@ ST.resetCabin=(()=>{
       for(let j=0;j<count;j++){
         const n=leaves.length,a=n*2.4,r=.146*Math.sqrt(j);
         const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
-        const colors=[['#d58336','#f8b844'],['#ae5330','#e27642'],['#9a963d','#c6ba54'],['#be6c36','#e8a044']][n%4];
-        const m=part(group,'Fallen leaf',x,.009+.004*(j%3),z,(box,disk,add)=>{
-          const pts=[[0,-.132],[-.039,-.056],[-.073,-.071],[-.06,-.008],[-.1,-.006],[-.043,.064],[0,.086],[.046,.06],[.093,-.015],[.055,-.011],[.075,-.078],[.033,-.056]];
-          for(let k=0;k<pts.length;k++){
-            const [x,z]=pts[k],[u,v]=pts[(k+1)%pts.length];
-            const g=new T.BufferGeometry();
-            g.setAttribute('position',new T.Float32BufferAttribute([0,.024,0,x,k%2?0:.013,z,u,k%2?.013:0,v],3));
-            g.computeVertexNormals();add(g,colors[+(x+u>0)]);
-          }
-          add(new T.BoxGeometry(.009,.008,.226).rotateX(.115).translate(0,.018,.027),'#81502c');
-        });
+        const m=part(group,'Fallen leaf',x,.009+.004*(j%3),z,(_,__,add)=>groundLeaves.shape(add,n));
         m.material.side=T.DoubleSide;
         m.rotation.y=a;m.scale.setScalar(.69+(n*13%11)*.047);
-        m.userData={x,z,n,age:0};leaves.push(m);
+        m.userData={x,z,n,y:m.position.y,scale:m.scale.x,yaw:a};leaves.push(m);
       }
     }
     let airborne=false,swing=+!fixed.shutters;
@@ -93,24 +83,6 @@ ST.resetCabin=(()=>{
         const target=(fixed.boards&(1<<i))||over&&P.grounded?0:-(i?.064:.072);
         b.rotation.x+=(target-b.rotation.x)*(dt?Math.min(1,dt*22):1);
       }
-      if(!active)return;
-      for(const m of leaves){
-        if(!m.visible)continue;
-        const f=m.userData;
-        if(!f.age){
-          const dx=f.x-x,dz=f.z-z,d=Math.hypot(dx,dz);
-          if(!P.grounded||d>.34)continue;
-          const a=d>.04?Math.atan2(dx,dz):P.yaw+Math.PI;
-          f.dx=.66*Math.sin(a);f.dz=.66*Math.cos(a);
-          fixed.swept=(fixed.swept||0)|(1<<f.n);save();
-        }
-        f.age+=dt;
-        const t=Math.min(1,f.age/.63);
-        m.position.set(f.x+f.dx*t,.012+.32*4*t*(1-t),f.z+f.dz*t);
-        m.rotation.y+=dt*8;m.rotation.z=t*5;
-        if(t>.68)m.scale.setScalar((1-t)*3);
-        if(t>=1)m.visible=false;
-      }
     }
     function tap(ray){
       if(!R.sill.visible||fixed.shutters)return false;
@@ -121,7 +93,7 @@ ST.resetCabin=(()=>{
       fixed.shutters=true;save();return true;
     }
     layout();update(0,0,false);
-    return {fixed,shutters,leaves,boards,plank:boards[0],group,layout,update,tap};
+    return {fixed,shutters,leaves,loose:groundLeaves.cabin(leaves),active,boards,plank:boards[0],group,layout,update,tap};
   }
   function active(){
     return inHome()&&!INTERIOR.busy&&!INTERIOR.room.decorating&&!ST.running&&state==='play'&&!globalThis.INTRO?.inConversation?.();

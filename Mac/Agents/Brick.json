@@ -1,14 +1,13 @@
 {
-  "build": "2.18.918",
-  "date": "2027-01-01T11:40:52-05:00",
-  "finding": "F1356 · 918 signed, 1515 ZIP entries matched. Shared play cast from current Studio models on launch. Flip checked duplicates and Ghost clips. Loupe saw the same Bea edit twice, all 20 readers and street riders. Lace handoff: editor, runtime, crowd, live-motion, crossing, neighbours, Demos cast and tests.",
-  "next": "Check player shoe transfers and physical devices. Saved Ollie 2D Talk reference differs from Parts in both 915 and 918. Fresh launch with saved data and archived Bea passed. Scripted drawings separate from 3D rig placements remain.",
+  "build": "2.18.923",
+  "date": "2027-01-01T12:01:31-05:00",
+  "finding": "923 signed, 1515 ZIP files matched. F1366/1369/1370/1372. Isolated WebKit with local scene, leaf gathering and landing, both shore pickups, skipping, shell retention and outline-free puddles passed. Lace handoff covers leaves, cabin, shore, inventory, sound, package, surface and street art tests.",
+  "next": "Check crunch mix and frame pacing on physical devices. New Playtest needed for live verification. Source advanced to 924 after 923 packaged.",
   "read": {
     "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "e4b84459e482045d0e9e1ccf93cbc2891cb37e218bc240e404b8f0bd8b8f8068",
+    "FEEDBACK_LOG.md": "c438352355c7b8a5832b8ee2752c85728b166388fd76ec14022b4bf1d911cdea",
     "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
-    "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
     "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
     "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },

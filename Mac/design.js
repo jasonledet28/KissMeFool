@@ -14,7 +14,7 @@ const labDesign=(()=>{
  define('water','Water','Water','Harbor and shore. Both wave layers, current speed and shimmer feed the water shader.',{
   base:base('#93bfc2'),ink:['Wave color','#6e9ea4'],waves:['Base waves',26,0,80],marks:['Floating marks',19,0,60],weight:['Line width',30,5,65,1,'tenths'],flow:['Current speed',100,0,200,5,'%'],shimmer:['Shimmer',100,0,200,5,'%']})
  define('puddle','Puddles','Water','Rain pools on the sidewalks. Editing the artwork leaves the jump and splash zones intact.',{
-  base:base('#788caa'),ink:['Outline','#1a1a1a'],shine:['Reflection','#ffffff'],opacity:['Water opacity',78,0,100,1,'%'],weight:['Outline width',6,0,14],glint:['Reflection opacity',75,0,100,1,'%']})
+  base:base('#788caa'),shine:['Reflection','#ffffff'],opacity:['Water opacity',78,0,100,1,'%'],glint:['Reflection opacity',75,0,100,1,'%']})
  define('street','Streets','Ground','Asphalt on streets and avenues. Road markings stay in place.',{
   base:base('#797f82'),patches:patches(16),grain:grain(820),hatch:['Hatching',100,0,100,1,'%'],cracks:['Cracks',5,0,20]})
  define('sidewalk','Sidewalk','Ground','Sidewalks, paved paths and yards. Joints apply to sidewalk slabs only.',{

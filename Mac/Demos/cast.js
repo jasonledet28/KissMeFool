@@ -43,6 +43,12 @@ const syncCast=(()=>{
   const pool=doubles.get(actor)
   function duplicate(src){
    const dst=src.isMesh?new T.Mesh(src.geometry,src.material):new T.Group()
+   // Only the coating varies per pair in this frozen copy. Reuse the
+   // approved pattern and all other material uniforms.
+   if(src.material?.uniforms?.uCastCoat){
+    dst.material=src.material.clone()
+    dst.material.uniforms={...src.material.uniforms,uCastCoat:{value:src.material.uniforms.uCastCoat.value.clone()}}
+   }
    dst.name=src.name
    for(const child of src.children)dst.add(duplicate(child))
    return dst
@@ -50,6 +56,7 @@ const syncCast=(()=>{
   function copy(src,dst){
    dst.position.copy(src.position);dst.scale.copy(src.scale);dst.quaternion.copy(src.quaternion)
    dst.visible=src.visible;dst.renderOrder=src.renderOrder
+   if(src.material?.uniforms?.uCastCoat)dst.material.uniforms.uCastCoat.value.copy(src.material.uniforms.uCastCoat.value)
    const p=src.geometry?.attributes.position
    if(p?.version){
     if(dst.geometry===src.geometry){
@@ -282,11 +289,13 @@ const syncCast=(()=>{
    if(role==='mountain'&&standIn(m,mt,u.modelUnit3||u.actorHeight/257)){
     if(!holdCastPose(mt.root,m,t))mountainPose(m,t)
     mt.root.rotation.y=atan2(u.hx??.35,u.hz??-1)
+    globalThis.WEATHER?.shoeFinish?.cast?.(m,mt.root)
    }else if(role==='ghost'&&standIn(m,ghost,size)){
     ghost.root.rotation.y=atan2(u.hx??0,u.hz??1)
     if(!holdCastPose(ghost.root,m,t))ghostPose(m,t)
    }else if(role==='bloom'&&standIn(m,gran,size)){
     bloomPose(m,t)
+    globalThis.WEATHER?.shoeFinish?.cast?.(m,gran.root)
    }else if(role==='pigeon'&&standIn(m,bird,u.actorHeight/400)){
     bird.root.rotation.y=atan2(u.hx,u.hz)
     if(!holdCastPose(bird.root,m,t)){
@@ -319,10 +328,14 @@ const syncCast=(()=>{
     const u=mountain.userData
     mt.root.rotation.y=atan2(u.hx??.35,u.hz??-1)
     if(!openingGame||!holdCastPose(mt.root,mountain,t))mountainPose(mountain,t)
+    if(openingGame)globalThis.WEATHER?.shoeFinish?.cast?.(mountain,mt.root)
    }
    if(openingGame){
     const body=globalThis.BLOOM?.openingBody
-    if(body&&standIn(body,gran,globalThis.labCastUnits?.bloom??.00465))bloomPose(body,t)
+    if(body&&standIn(body,gran,globalThis.labCastUnits?.bloom??.00465)){
+     bloomPose(body,t)
+     globalThis.WEATHER?.shoeFinish?.cast?.(body,gran.root)
+    }
    }else{
    const body=globalThis.BLOOM?.waitingBody
    const curb=body?.userData.studyCurb

@@ -1230,7 +1230,7 @@ const streetKit=(()=>{
   }
   const {ink,paper,blue,road,umber,pink,p,line,e,rect}=pen(t)
   switch(id){
-   case 'puddle':return p('M4 12Q7 7 31 8C48 -4 97 4 82 10Q122 21 45 20Q-5 21 4 12Z',blue,2)+line('M18 14h27m13 -4h9',2,paper)
+   case 'puddle':return p('M4 12Q7 7 31 8C48 -4 97 4 82 10Q122 21 45 20Q-5 21 4 12Z',blue,0)+line('M18 14h27m13 -4h9',2,paper)
    case 'cover':return e(35,10,33,8,umber,2)+times(7,i=>line('M'+(15+i*7)+' 7l-3 6',1.8,road))
    case 'chalk':return times(5,i=>times(i%2?2:1,j=>rect(4+i*15,16+(i%2?j*18-9:0),14,16,'none',2,1,i%2?paper:pink)))
   }

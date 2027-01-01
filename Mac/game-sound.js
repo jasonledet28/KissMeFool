@@ -40,6 +40,27 @@ globalThis.gameSound=(()=>{
   src.onended=()=>{voices.delete(voice);src.disconnect();level.disconnect()}
   roomForVoice();src.start(at);voices.add(voice)
  }
+ // Short bursts of dry, high-passed noise through the Sneaker steps mix.
+ let leafBuffer
+ function leafCrunch(){
+  if(!ready||effectsPaused||document.hidden||window.labEditing||context?.state!=='running')return
+  const volume=gain(mix,'step')
+  if(!volume)return
+  if(!leafBuffer){
+   const hz=context.sampleRate
+   leafBuffer=context.createBuffer(1,Math.ceil(.126*hz),hz)
+   const samples=leafBuffer.getChannelData(0)
+   let prev=0,seed=921
+   for(let i=0;i<samples.length;i++){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0
+    const noise=seed/2147483648-1,t=i/hz
+    const crack=s=>t<s?0:Math.exp(-(t-s)*170)
+    samples[i]=(noise-prev)*(.24*Math.exp(-t*32)+.27*crack(.014)+.21*crack(.037)+.11*crack(.067))
+    prev=noise
+   }
+  }
+  playBuffer(leafBuffer,volume*.84,1+.08*Math.sin(context.currentTime*7))
+ }
  function quietEffects(){
   generation++
   for(const a of voices)a.pause()
@@ -342,6 +363,6 @@ globalThis.gameSound=(()=>{
    o.start(t);o.stop(t+.4)
   }
  }
- return {ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
+ return {leafCrunch,ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
   status:()=>[bypass?'Music paused':bed?.token?'Mac music':'WebKit music',effectsPaused?'effects paused':context?.state==='running'?'buffered effects':'media effects'].join(' · ')}
 })()

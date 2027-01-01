@@ -146,12 +146,13 @@ function dressHighTop(shoe,look,map,side,badge){
  const rgb=n=>new T.Vector3(n>>16,n>>8&255,n&255).multiplyScalar(1/255)
  const ground=map?parseInt(townCatalog.styles.find(s=>s.id===look.print).colors[0].slice(1),16):
   side>0&&look.other!=null?look.other:look.upper
- const upper=shoe.children[0]
+ const upper=shoe.children[0],finish=globalThis.WEATHER?.shoeFinish
  upper.material=new T.ShaderMaterial({
   side:T.DoubleSide,defines:map?{SHOP_PRINT:1,TEAM_NUMBER:look.print==='home-team'?1:0,
    PINE_PANEL:look.print==='evergreen'?1:0}:look.mud?{MUD:1}:{},
   uniforms:{canvasColor:{value:rgb(ground??0xfff9ea)},smileColor:{value:rgb(look.smile)},
-   badge:{value:badge},printMap:{value:map}},
+   badge:{value:badge},printMap:{value:map},
+   uDirt:{value:0},uGum:{value:0},uCastCoat:{value:new T.Vector4(0,0,0,side)}},
   vertexShader:`
    attribute vec4 pigment;
    varying vec4 tint;
@@ -161,6 +162,8 @@ function dressHighTop(shoe,look,map,side,badge){
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
+   ${finish?.glsl||''}
+   uniform vec4 uCastCoat;
    varying vec4 tint;
    varying vec3 pt;
    uniform vec3 canvasColor,smileColor;
@@ -203,6 +206,7 @@ function dressHighTop(shoe,look,map,side,badge){
         distance(pt.zy,vec2(-7.,11.))<3.2)color=vec3(161.,96.,58.)/255.;
      #endif
     }
+    ${finish?'color=streetFinish(color,vec3((pt.z-13.)*4.7+21.,(pt.y-roll)*4.8,pt.x*2.65),uCastCoat,1.);':''}
     gl_FragColor=vec4(color,tint.a);
    }`
  })
@@ -479,6 +483,15 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   for(let j=0;j<surface.count;j++)if(drawn?drawn.contact.has(j):surface.getY(j)<10){
    sole.push(surface.getX(j)*sx,surface.getY(j)*sy,surface.getZ(j)*sx)
   }
+  if(slip){
+   // A fitted drawing may have a different ankle origin than a high-top.
+   let lo=Infinity,hi=-Infinity,wide=0
+   for(let j=0;j<sole.length;j+=3){
+    lo=min(lo,sole[j+2]);hi=max(hi,sole[j+2]);wide=max(wide,abs(sole[j]))
+   }
+   shoe.userData.treadSide=side
+   shoe.userData.treadSize=[(hi+lo)*.5/sx,2*wide/sx,(hi-lo)/sx]
+  }
   const ankleY=(slip?slip.ankle.y:inkPants[id]?37:33)*sy,ankleZ=(slip?slip.ankle.z:-1)*sx
   const dx=base?foot.l.x-base.x:0,dy=base?max(0,base.y-foot.l.y):0
   const turnout=id==='pip'?1.1:id==='r21'?.42:suit?1.19:id==='king'?1.20:.94
@@ -537,6 +550,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    const stance=mix(l.x,side*max(lane,abs(l.hip.x),shoe.scale.x*(id==='r27'?25:21)),g.weight)
    shoe.position.set(stance+l.dx*g.weight+side*jump*3,hop+l.dy+step.lift-low+jump*(side<0?12:7),
     step.z+contact+side*((id==='pizza'?13:id==='mail'?10:6)*(1-g.weight)+jump*10))
+   shoe.userData.treadLift=shoe.position.y+low
    root.userData.soleLift=min(root.userData.soleLift,shoe.position.y+low)
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)

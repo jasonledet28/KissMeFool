@@ -356,6 +356,7 @@ const bloomPose=(()=>{
    const foot=gait&&gait.weight?castStep(gait,side,gait.run?24:13):null
    const size=1-ease((join-.44)/.24)
    shoe.visible=size>.12
+   shoe.userData.treadLift=raise*17+jump*(lead?22:11)+(foot?.lift||0)
    shoe.scale.copy(scale).multiplyScalar(max(.001,size))
    shoe.position.set(side*(20+6*jump),raise*17+jump*(lead?22:11)+(foot?.lift||0),
      (step*.35-weight*.23)/(.00465*fit)+(foot?foot.z:side*walk*34))

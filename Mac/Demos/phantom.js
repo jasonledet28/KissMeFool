@@ -1,6 +1,8 @@
  function makeCastSneaker(side,mountain=false,kid=false,owner=null){
   // Shared sneaker profile in Animation Lab units. Ghost wears the .93 size.
   const shoe=new T.Group()
+  shoe.userData.treadSide=side
+  shoe.userData.treadSize=[13,40,58]
   shoe.name=side<0?'Ghost left high-top':'Ghost right high-top'
   shoe.scale.setScalar(.93)
   const rows=[

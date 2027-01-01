@@ -1,10 +1,10 @@
 // Exercise real repair meshes with disposable player progress.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path')
 const T=require('./Game/three.min.js'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
-const repair=read('cabin-repairs.js'),art=read('interiors.js'),ink=read('ink3d.js')
+const scatter=read('fallen-leaves.js'),repair=read('cabin-repairs.js'),art=read('interiors.js'),ink=read('ink3d.js')
 if(process.argv[2]){
  const bundle=f=>fs.readFileSync(path.join(process.argv[2],f),'utf8')
- assert(bundle('Park.html').includes(repair))
+ assert(bundle('Park.html').includes(repair)&&bundle('Park.html').includes(scatter))
  const runtime=bundle('runtime.js')
  assert(runtime.includes(art)&&runtime.includes(ink))
 }
@@ -12,7 +12,8 @@ let saved,step,tap,exterior
 function room(){
  const R={w:7,d:7,group:new T.Group(),blocks:[],sill:{visible:true},furnitureGroup:new T.Group()}
  const P={x:0,z:1.2,yaw:0,grounded:true},ST={}
- const env={THREE:T,ST,P,INTERIOR:{on:true,O:{x:0,z:0},room:R,rooms:{treehouse:R}},inHome:()=>true,state:'play',now:1,
+ const shoe={wx:0,wz:0,q:{lift:0},card:{scale:{y:1}}}
+ const env={THREE:T,ST,P,SHOES:[shoe],homeClimb:null,shoeWalk:1,SHOE_PU:.003,INTERIOR:{on:true,roomKey:'treehouse',O:{x:0,z:0},room:R,rooms:{treehouse:R}},inHome:()=>true,state:'play',now:1,
   TREEHOUSE:{m:{userData:{updateShutters(t,done){exterior=done}}}},
   MH:{onStep:f=>step=f,onTap:f=>tap=f,load:()=>structuredClone(saved),save:(key,v)=>{assert.equal(key,'home.repairs.v1');saved=structuredClone(v)}}}
  const part=art.slice(art.indexOf('function roomPart('),art.indexOf('\n}\n')+2)
@@ -27,7 +28,14 @@ function room(){
  roomWood({g,W:770,H:770,rr:()=>.5},'#c09060',true,loosePlanks)
  cabinBoards(floor,true,'floor')`,{THREE:T,g,floor,cabinViews:[]})
  assert.equal(floor.seats.length,2)
- vm.runInNewContext(part+'\nconst roomArt={part:roomPart};\n'+repair,env)
+ vm.runInNewContext(part+'\nconst roomArt={part:roomPart};\n'+scatter+'\n'+repair+'\nthis.frame=groundLeaves.frame',env)
+ const tick=step
+ let x=P.x,z=P.z
+ step=dt=>{
+  tick(dt);shoe.wx=P.x;shoe.wz=P.z
+  env.frame(dt,Math.hypot(P.x-x,P.z-z))
+  x=P.x;z=P.z
+ }
  step(.04)
  return {R,P,ST,a:R.repairs}
 }
@@ -55,7 +63,20 @@ for(const [i,b] of a.boards.entries()){
  P.grounded=true;P.jumping=false;advance()
  assert(a.fixed.boards&(1<<i));assert(Math.abs(b.rotation.x)<1e-6)
 }
-stand(a.leaves[0]);assert(!a.leaves[0].visible)
+// A close pass gathers a reusable pile. A real landing scatters it once.
+P.x=-.28;P.z=1.94;advance()
+for(let i=0;i<22;i++){P.x-=.066;step(.033)}
+advance()
+const pile=a.loose.filter(f=>f.piled)
+assert(pile.length>=3)
+assert(pile.some(f=>f.lift>.07))
+P.grounded=false;P.jumping=true;advance()
+assert(!pile.some(f=>f.flight))
+P.grounded=true;P.jumping=false;step(.033)
+assert(pile.some(f=>f.flight))
+advance()
+assert(!pile.some(f=>f.flight))
+assert(a.leaves.every(m=>m.visible)&&!a.fixed.swept)
 function aim(m){
  R.group.updateMatrixWorld(true)
  const target=new T.Box3().setFromObject(m).getCenter(new T.Vector3())
@@ -66,11 +87,15 @@ R.decorating=true;step(.04);assert(R.shell.floor.seats.every(m=>m.visible));asse
 assert(tap(aim(a.shutters[0])))
 advance();assert(exterior)
 assert(a.shutters.every(m=>m.rotation.y===0))
+// Existing cleanup still hides the old leaves but never the loose scatter.
+saved.swept=(1<<22)-1
 const {R:r,ST,a:restored}=room()
+assert(restored.leaves.every(m=>!m.visible))
+assert(r.group.getObjectByName('Loose leaves').count>=3)
 assert.equal(restored.fixed.boards,3)
 assert(!restored.leaves[0].visible);assert.equal(restored.shutters[0].rotation.y,0)
 const block=[-3,-3,3,3]
 r.blocks.push(block);restored.layout();assert(restored.boards.every(b=>!b.visible&&b.userData.seat.visible))
 ST.resetCabin();assert.deepEqual(r.blocks,[block]);assert.equal(r.repairs,null);step(.05)
 assert(!exterior);assert.equal(r.repairs.leaves.length,22)
-console.log('Treehouse repairs passed both boards, leaf sweep, taps, exterior sync, furniture clearance, reload and reset.')
+console.log('Treehouse repairs passed both boards, leaf gathering and landing, taps, exterior sync, furniture clearance, reload and reset.')

@@ -7,14 +7,18 @@ function section(a,b){
  assert(i>=0&&j>i,a)
  return game.slice(i,j)
 }
-const right={wx:0,wz:0,q:{lift:0},card:{scale:{y:1}}}
+const right={wx:0,wz:0,q:{lift:0},card:{scale:{y:1,z:1}}}
 const left={...right,wx:.21,q:{lift:50}}
-const env={THREE,P:{x:0,z:0,grounded:true},SHOES:[right,left],SHOE_PU:.001,shoeWalk:1,
+const env={THREE,P:{x:0,z:0,grounded:true,yaw:0},SHOES:[right,left],SHOE_PU:.001,shoeWalk:1,
  WARDROBE:{},INTERIOR:{},DAY:{WR:{}},INTRO:{},shoeRoot:{visible:true},homeClimb:null,
+ DIRT_U:{value:0},GUM_U:{value:0},SHOE_L:.2,PLAYER_SHOE_SCALE:1,state:'play',
+ _fpM:new THREE.Matrix4(),_fpQ:new THREE.Quaternion(),_fpY:new THREE.Vector3(0,1,0),
+ PIER_V:{prints:{mesh:new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2))}},
+ scene:new THREE.Scene(),surfaceY:()=>0,isRoad:()=>false,W:{wet:()=>1},
  WATER:[],GAPS:[],mapDiamonds:[[0,13/Math.SQRT2]],wetHeight:()=>null,
  onBeachSand:()=>false,sandPrintSurface:()=>true}
 const fx=vm.runInNewContext(section('function onInfield(','function infield(')+
- section('const finishFeet=','let waterX,waterZ')+';({trackSoles,clearFinish,finishFeet})',env)
+ section('const finishFeet=','let waterX,waterZ')+';({trackSoles,clearFinish,finishFeet,ageTrails,castSoles,clearTrails})',env)
 const values=()=>Array.from(fx.finishFeet,f=>f.value.toArray().slice(0,3))
 const clean=[[0,0,0],[0,0,0]],mud=[[1,0,0],[0,0,0]]
 function step(wet=1,land=false){fx.trackSoles(1/60,true,wet,!land,land)}
@@ -43,3 +47,59 @@ for(const [i,seconds] of [[0,12],[1,3],[2,6]]){
 }
 env.sandPrintSurface=()=>false;step();assert.deepEqual(values(),clean,'Gravel stays clean')
 console.log('Independent shoe contact, swing, rinse, exclusions, garden, sand and all three fades passed.')
+// The two actors can trade the same pooled model without exchanging dirt.
+fx.clearTrails();env.onBeachSand=()=>false
+const tracks=env.scene.getObjectByName('Street footprints')
+assert(tracks&&!tracks.visible)
+const root=new THREE.Group(),shoe=new THREE.Group(),coat=new THREE.Vector4()
+const upper=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.ShaderMaterial({uniforms:{uCastCoat:{value:coat}}}))
+root.add(shoe);shoe.add(upper)
+Object.assign(shoe.userData,{treadSide:1,treadSize:[13,40,58]})
+root.scale.setScalar(.004)
+const one={userData:{act:'Walk'}},two={userData:{act:'Walk'}}
+function pose(src,lift,dx=.08){
+ root.position.x+=dx;shoe.userData.treadLift=lift
+ fx.ageTrails(1/12);fx.castSoles(src,root)
+}
+env.GAPS.push({kind:'garden',grp:{visible:true},x0:-1,x1:1,z0:-1,z1:1})
+pose(one,8);assert.equal(tracks.count,0)
+pose(one,0);assert.equal(tracks.count,1);assert.equal(coat.x,1)
+const first=tracks.instanceMatrix.array.slice(0,16),ink=tracks.geometry.attributes.tread
+pose(one,0);pose(one,5,0);pose(one,0,0)
+assert.equal(tracks.count,1,'A held pose or stationary gesture must not repeat the stamp')
+assert.deepEqual(first,tracks.instanceMatrix.array.slice(0,16))
+assert(ink.getW(0)>0&&ink.getW(0)<.88)
+pose(two,4);assert.equal(coat.x,0)
+pose(one,6);assert(coat.x>0)
+one.userData.wear3={feet:true};pose(one,0);assert.equal(tracks.count,1)
+delete one.userData.wear3
+env.wetHeight=()=>0;pose(one,5);pose(one,0)
+assert.equal(tracks.count,1);assert.equal(coat.y,1)
+env.GAPS.length=0;env.wetHeight=()=>null
+pose(one,5);pose(one,0);assert.equal(tracks.count,2)
+assert(ink.getZ(1)>ink.getX(1))
+fx.ageTrails(2.11);assert.equal(ink.getW(1),0);assert(ink.getW(0)>0)
+fx.ageTrails(1.6);assert.equal(tracks.count,0);assert(!tracks.visible)
+fx.clearTrails();left.q.lift=50;right.q.lift=0
+env.wetHeight=x=>x===0?0:null
+step();right.q.lift=50;step();env.wetHeight=()=>null;step()
+assert.equal(tracks.count,0);right.q.lift=0;step()
+assert.equal(tracks.count,1);step();assert.equal(tracks.count,1)
+fx.clearTrails()
+assert.equal(tracks.count,0)
+console.log('Moving contacts, dry steps, held poses, borrowed shoes, separate actors, fixed tread positions and independent fades passed.')
+// Town walkers are posed just before the pool makes the root visible.
+// A hidden original under a reader outfit must not clear the donor's foot.
+root.visible=false
+const hidden=shoe.clone()
+hidden.visible=false;root.add(hidden)
+root.position.x=0;env.wetHeight=()=>0
+pose(one,7);pose(one,0);env.wetHeight=()=>null
+pose(one,8);pose(one,2,0);pose(one,0,0)
+assert.equal(tracks.count,1,'Finish the last moving swing while the body stops')
+pose(one,4,0);pose(one,0,0)
+assert.equal(tracks.count,1,'An idle tap is not a step')
+pose(one,8);pose(one,4,2);pose(one,0,0)
+assert.equal(tracks.count,1,'Do not bridge a teleport')
+fx.clearTrails()
+console.log('Pooled root, donor shoes, last walking step, idle tap and teleport passed.')

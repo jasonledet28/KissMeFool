@@ -11276,6 +11276,7 @@ function frame(t){
   animScribble(moved,dt,kBall);
   shoesFrame(globalThis.compactRide?.active?0:moved,dt,pxPerUnit);   // PLAYER SHOES
   WEATHER.contactFrame(dt,moved);
+  groundLeaves.frame(dt,moved);
   for(const m of pieces){
     const u=m.userData;
     if(u.got){   // a piece just taken pops up (scale 1 to 1.6 and back), then is hidden
@@ -14466,6 +14467,138 @@ const WEATHER=(()=>{
     for(const g of GAPS)if(g.kind==='garden'&&g.grp?.visible&&x>=g.x0&&x<=g.x1&&z>=g.z0&&z<=g.z1)return true;
     return false;
   }
+  // Street treads share the beach sole drawing, but have their own short
+  // lifetimes. One transparent draw below the moving contact hatching.
+  const trailLimit=64;
+  let trails=null,trailTime=0,walkers=new WeakMap(),streetActive=false;
+  function makeTrails(){
+    const geometry=PIER_V.prints.mesh.geometry.clone();
+    const tint=new THREE.InstancedBufferAttribute(new Float32Array(4*trailLimit),4);
+    geometry.setAttribute('tread',tint.setUsage(THREE.DynamicDrawUsage));
+    const material=new THREE.ShaderMaterial({
+      uniforms:{sole:{value:PIER_V.prints.mesh.material.map}},
+      transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+      vertexShader:`attribute vec4 tread;varying vec2 st;varying vec4 ink;
+        void main(){st=uv;ink=tread;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+      fragmentShader:`uniform sampler2D sole;varying vec2 st;varying vec4 ink;
+        void main(){gl_FragColor=vec4(ink.rgb,ink.a*texture2D(sole,st).a);}`
+    });
+    const mesh=new THREE.InstancedMesh(geometry,material,trailLimit);
+    mesh.name='Street footprints';mesh.frustumCulled=false;mesh.userData.seeFlat=true;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.count=0;mesh.renderOrder=-2;
+    scene.add(mesh);
+    return {mesh,tint,next:0,life:new Float32Array(trailLimit),born:new Float64Array(trailLimit),
+      strength:new Float32Array(trailLimit),pos:new THREE.Vector3(),size:new THREE.Vector3()};
+  }
+  function clearTrails(){
+    walkers=new WeakMap();
+    if(trails){trails.next=trails.mesh.count=0;trails.mesh.visible=false}
+    clearFinish();
+  }
+  function ageTrails(dt){
+    trailTime+=dt;
+    if(!trails?.mesh.visible)return;
+    const {mesh,tint,born,life,strength}=trails;
+    let active=false;
+    for(let i=0;i<mesh.count;i++){
+      const t=Math.min(1,(trailTime-born[i])/life[i]);
+      tint.setW(i,strength[i]*(1-t*t*(3-2*t)));
+      if(t<1)active=true;
+    }
+    tint.needsUpdate=true;mesh.visible=active;
+    if(!active)trails.next=mesh.count=0;
+  }
+  function leaveTread(v,x,z,yaw,width,length){
+    const mud=v.x>0,amount=mud?v.x:v.y;
+    if(amount<.06||!PIER_V.prints||onBeachSand(x,z)||wetHeight(x,z,W.wet())!=null)return;
+    const F=trails??=makeTrails(),i=F.next;
+    F.next=(i+1)%trailLimit;
+    F.mesh.visible=true;F.mesh.count=Math.max(F.mesh.count,i+1);
+    _fpQ.setFromAxisAngle(_fpY,yaw);
+    _fpM.compose(F.pos.set(x,surfaceY(x,z)+.017,z),_fpQ,F.size.set(width,1,length));
+    // Match the local slope, with a cap at a sharp step or curb.
+    const slope=d=>Math.max(-.42,Math.min(.42,d*5));
+    const e=_fpM.elements,gx=slope(surfaceY(x+.1,z)-surfaceY(x-.1,z)),gz=slope(surfaceY(x,z+.1)-surfaceY(x,z-.1));
+    e[1]=gx*e[0]+gz*e[2];e[9]=gx*e[8]+gz*e[10];
+    F.mesh.setMatrixAt(i,_fpM);F.mesh.instanceMatrix.needsUpdate=true;
+    F.born[i]=trailTime;F.life[i]=mud?3.6:2.1;
+    F.strength[i]=(mud?.88:.82)*amount;
+    if(mud)F.tint.setXYZW(i,.37,.19,.105,F.strength[i]);
+    // Reflect the sky against asphalt. On pale concrete use the blue of
+    // the damp sole, so a fading print remains distinct from the shadow.
+    else if(isRoad(x,z))F.tint.setXYZW(i,.61,.84,.93,F.strength[i]);
+    else F.tint.setXYZW(i,.13,.34,.45,F.strength[i]);
+    F.tint.needsUpdate=true;
+  }
+  function decayFinish(v,dt){
+    v.x=Math.max(0,v.x-dt/12);v.y=Math.max(0,v.y-dt/3);v.z=Math.max(0,v.z-dt/6);
+  }
+  function pickUp(v,x,z,wet){
+    let rinse=wetHeight(x,z,wet)!=null;
+    if(!rinse)for(const w of WATER)if(w.what==='fountain'&&Math.hypot(x-w.x,z-w.z)<w.r){rinse=true;break}
+    if(rinse){v.set(0,1,0,v.w);return 'water'}
+    if(wet>.02&&wetSoil(x,z)){v.set(1,0,0,v.w);return 'mud'}
+    if(onBeachSand(x,z)&&sandPrintSurface(x,z)){v.set(0,0,1,v.w);return 'sand'}
+    return '';
+  }
+  // The model pool reuses a pair for different walkers. Keep the coating
+  // on the source actor and apply it to the visible pair at each render.
+  const rigFeet=new WeakMap();
+  function castSoles(src,root){
+    let feet=rigFeet.get(root);
+    if(!feet){
+      feet=[];
+      root.traverse(o=>{if(o.userData.treadSide)feet.push(o)});
+      rigFeet.set(root,feet);
+    }
+    if(!feet.length)return;
+    const u=src.userData;
+    const skip=INTERIOR.on||state!=='play'||INTRO.hold||u.wear3?.feet||u.corner3?.out<1||
+      ['Skateboard','Scooter','Bicycle','Jump','Float'].includes(u.act);
+    let a=walkers.get(src);
+    if(!a&&!skip){
+      a={t:trailTime,x:root.position.x,z:root.position.z,feet:{}};
+      walkers.set(src,a);
+    }
+    const dt=a?trailTime-a.t:0;
+    const travel=a?Math.hypot(root.position.x-a.x,root.position.z-a.z):0;
+    const moving=travel>.0001&&travel<1.2&&dt>0&&dt<.4;
+    for(const shoe of feet){
+      const {treadSide:side,treadLift:lift,treadSize}=shoe.userData;
+      const coat=shoe.children[0].material.uniforms?.uCastCoat?.value;
+      // The pool shows the root after posing. A reader hides the original
+      // shoes under a donor, which owns the same two contact slots.
+      if(skip||!shoe.visible){
+        if(coat)coat.set(0,0,0,side);
+        if(skip&&a)delete a.feet[side];
+        continue;
+      }
+      const f=a.feet[side]??={v:new THREE.Vector4(0,0,0,side),raised:false};
+      decayFinish(f.v,dt);
+      // A walking foot can settle for two 12 Hz poses after the body
+      // stops. Only a swing observed in travel can finish that step.
+      if(moving&&lift>.02)f.swing=trailTime;
+      if(travel>=1.2)f.swing=null;
+      const settling=travel<=.0001&&f.swing!=null&&trailTime-f.swing<=.2;
+      if((moving||settling)&&f.raised&&lift<=.02){
+        f.swing=null;
+        shoe.updateWorldMatrix(true,false);
+        const e=shoe.matrixWorld.elements;
+        const [center,width,length]=treadSize;
+        const x=e[12]+center*e[8],z=e[14]+center*e[10];
+        const l=length*Math.hypot(e[8],e[9],e[10]);
+        if(Math.abs(e[13]-surfaceY(x,z))<Math.max(.09,l*.65)){
+          const patch=pickUp(f.v,x,z,W.wet());
+          if(patch!=='water'&&patch!=='sand'){
+            leaveTread(f.v,x,z,Math.atan2(-e[8],-e[10]),width*Math.hypot(e[0],e[1],e[2]),l);
+          }
+        }
+      }
+      f.raised=lift>.02;
+      if(coat)coat.copy(f.v);
+    }
+    if(a){a.x=root.position.x;a.z=root.position.z;a.t=trailTime}
+  }
   function trackSoles(dt,active,wet,moving,landed){
     if(INTERIOR.on||INTRO.hold||DAY.WR?.on||!shoeRoot.visible){clearFinish();return}
     if(!active)return;
@@ -14480,15 +14613,18 @@ const WEATHER=(()=>{
       if(grounded&&(moving||landed||settling)&&lift<.002){
         const x=s.wx,z=s.wz;
         if(Math.hypot(x-P.x,z-P.z)<.65){
-          let rinse=wetHeight(x,z,wet)!=null;
-          if(!rinse)for(const w of WATER)if(w.what==='fountain'&&Math.hypot(x-w.x,z-w.z)<w.r){rinse=true;break}
-          if(rinse){v.set(0,1,0,v.w);continue}
-          if(wet>.02&&wetSoil(x,z)){v.set(1,0,0,v.w);continue}
-          if(onBeachSand(x,z)&&sandPrintSurface(x,z)){v.set(0,0,1,v.w);continue}
+          const patch=pickUp(v,x,z,wet);
+          if((settling||landed)&&(v.x||v.y)&&patch!=='water'&&patch!=='sand'&&!DIRT_U.value&&!GUM_U.value){
+            const k=Math.abs(s.card.scale.z),length=SHOE_L*k;
+            const yaw=s.stepYaw==null?P.yaw:s.stepYaw-Math.PI/2;
+            const toe=s.stepYaw==null?0:length*.5;
+            leaveTread(v,x+Math.sin(yaw)*toe,z+Math.cos(yaw)*toe,yaw,.133*k/PLAYER_SHOE_SCALE,length*1.1);
+          }
+          if(patch)continue;
         }
       }
       // Keep washing out in the air and at rest. Never sample ground while riding.
-      v.x=Math.max(0,v.x-dt/12);v.y=Math.max(0,v.y-dt/3);v.z=Math.max(0,v.z-dt/6);
+      decayFinish(v,dt);
     }
   }
   let waterX,waterZ,lastPlant,inWet=false
@@ -14619,6 +14755,8 @@ const WEATHER=(()=>{
   let hit=null,airborne=false,landed=false;
   W.contactFrame=(dt,moved)=>{
     landed=airborne&&P.grounded;airborne=!P.grounded&&P.jumping;
+    if(INTERIOR.on||INTRO.hold){if(streetActive)clearTrails();streetActive=false}
+    else if(state==='play'){streetActive=true;ageTrails(dt)}
     // Only sample after shoesFrame has resolved both contacts for THIS step.
     trackSoles(dt,state==='play',W.wet(),moved>.0001&&moved<1.2,landed);
     if(!hit)return;
@@ -14722,7 +14860,7 @@ const WEATHER=(()=>{
       return mix(c,mix(vec3(.91,.73,.47),vec3(.64,.42,.24),grit),grain*paper*smoothstep(0.,.7,coat.z));
     }
   `;
-  W.shoeFinish={glsl:soleFinishGLSL,uniforms:{uDirt:DIRT_U,uGum:GUM_U,uRight:finishFeet[0],uLeft:finishFeet[1]},clear:clearFinish};
+  W.shoeFinish={glsl:soleFinishGLSL,uniforms:{uDirt:DIRT_U,uGum:GUM_U,uRight:finishFeet[0],uLeft:finishFeet[1]},clear:clearTrails,cast:castSoles};
   function shoeColor(){
     DIRT_U.value=dirty>=0?1:0;
     GUM_U.value=globalThis.GUM_STATE?.stuck||['gum','handoff'].includes(globalThis.INTRO?.stage)?1:0;
@@ -14877,7 +15015,7 @@ const WEATHER=(()=>{
     for(const G of GOALS){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=G.name;const sm=document.createElement('small');
       sm.textContent=G.desc+' · '+Math.min(RG[G.k]||0,G.n)+' of '+G.n+' · reward $'+G.pay;sp.appendChild(sm);r.appendChild(sp);
       const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';const done=(RG[G.k]||0)>=G.n;ch.textContent=done?'done':'rain';ch.style.background=done?'#9fd18a':'#fcfaf4';r.appendChild(ch);panel.appendChild(r)}}}
-  W.reset=()=>{clearFinish();RG.splash=0;RG.worms=0;RG.snails=0;RG.rainbow=0;RG.paid={};saveRG();W.force=null;setDirty(-1);pv.day=-1;pv.gone=[];MH.save('poopDay',pv);pileDay=-1;toldFirst=false;MH.save('poopTold',false)};
+  W.reset=()=>{clearTrails();RG.splash=0;RG.worms=0;RG.snails=0;RG.rainbow=0;RG.paid={};saveRG();W.force=null;setDirty(-1);pv.day=-1;pv.gone=[];MH.save('poopDay',pv);pileDay=-1;toldFirst=false;MH.save('poopTold',false)};
   W.testButtons=mk=>{if(!DAY.started)return;
     mk(W.raining()?'Stop the rain':'Make it rain',()=>{W.after=false;W.force=!W.raining()});
     mk(W.after?'Dry the streets':'Morning after rain',()=>{W.after=!W.after;W.force=null});
@@ -14891,6 +15029,7 @@ globalThis.WEATHER=WEATHER;
 /*DESIGNER_LACES*/
 /*SHOE_MEMORY*/
 /*SHOE_STORE*/
+/*FALLEN_LEAVES*/
 /*GAME_SOUND*/;
 /*BLOCK_STORY*/
 /*GUM_BUSTERS*/

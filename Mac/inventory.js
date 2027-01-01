@@ -133,7 +133,7 @@ function inventoryItem(d,caption=false){
   item.append(invIcon(d));
   const label=(caption?d.name:'')+(inv[d.id]>1?' ×'+inv[d.id]:'');
   if(label)item.append(label);
-  item.onclick=()=>showAppHint(invBigEl,item.title,3200);
+  item.onclick=d.use||(()=>showAppHint(invBigEl,item.title,3200));
   return item;
 }
 const pocketContents=document.getElementById('pocketContents');

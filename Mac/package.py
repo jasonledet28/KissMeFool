@@ -37,6 +37,7 @@ def patch(a,b):
  global game
  assert game.count(a)==1,a
  game=game.replace(a,b)
+patch('/*FALLEN_LEAVES*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ('fallen-leaves','shore-finds','stone-skipping')))
 patch('/*CABIN_REPAIRS*/',Path('Mac/cabin-repairs.js').read_text())
 patch('/*NEIGHBORHOOD_DOORS*/',Path('Mac/neighborhood-doors.js').read_text())
 patch('/*SCHOOL_PAINT*/',Path('Mac/school-paint.js').read_text())

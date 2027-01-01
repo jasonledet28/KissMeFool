@@ -62,5 +62,5 @@ return [baseT,inkT]}
 function puddle(o){
  const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d')
  g.beginPath();g.moveTo(30,80);g.bezierCurveTo(20,30,90,18,140,26);g.bezierCurveTo(200,14,246,50,232,88);g.bezierCurveTo(224,128,170,146,120,138);g.bezierCurveTo(70,148,36,120,30,80);g.closePath();
-    g.fillStyle=o.base;g.globalAlpha=o.opacity/100;g.fill();g.lineWidth=o.weight;g.strokeStyle=o.ink;g.globalAlpha=1;if(o.weight)g.stroke();
+    g.fillStyle=o.base;g.globalAlpha=o.opacity/100;g.fill();
     g.strokeStyle=o.shine;g.globalAlpha=o.glint/100;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(80,60);g.quadraticCurveTo(110,48,140,52);g.stroke();g.beginPath();g.moveTo(160,96);g.lineTo(184,92);g.stroke();return c}
