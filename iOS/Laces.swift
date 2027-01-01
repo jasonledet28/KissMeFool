@@ -95,6 +95,14 @@ final class GameController: UIViewController, WKNavigationDelegate,
         guard game.url?.lastPathComponent == "Park.html", presentedViewController == nil else { return }
         let options = UIAlertController(title: "Playtest", message: nil, preferredStyle: .alert)
         options.addAction(UIAlertAction(title: "Resume", style: .cancel))
+        options.addAction(UIAlertAction(title: "Mark bug", style: .default) { _ in
+            game.evaluateJavaScript("window.markLacesBug?.()") { [weak self] result, _ in
+                let title = result as? Bool == true ? "Bug marked on this device" : "Could not save bug mark"
+                let notice = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+                notice.addAction(UIAlertAction(title: "Resume", style: .default))
+                self?.present(notice, animated: true)
+            }
+        })
         options.addAction(UIAlertAction(title: "Dashboard", style: .default) { _ in
             game.evaluateJavaScript("window.openPlaytestDashboard?.()")
         })

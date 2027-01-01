@@ -996,6 +996,7 @@ window.runLab=async data=>{
  playtest.type='button';playtest.className='go';playtest.textContent='Playtest'
  playtest.onclick=()=>{menu.close();activePanel?.(false);window.openPlaytestDashboard?.()}
  launch.append(playtest)
+ window.installPlaytestDebug?.({menu,launch,shoeTools,settings,version:'__APP_VERSION__'})
  performanceButton.onclick=()=>{menu.close();activePanel?.(false);toggleMeter(metrics.hidden)}
 
  const countLabel=n=>Math.round(n).toLocaleString('en-US')

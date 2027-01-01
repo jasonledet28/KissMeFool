@@ -251,10 +251,11 @@ function render(){
  status.setAttribute('role','status')
  button(footer,'Clear data',()=>{
   footer.replaceChildren(status)
-  status.textContent='Clear all local playtest totals?'
+  status.textContent='Clear all local playtest totals and debug marks?'
   button(footer,'Cancel',()=>{render();body.querySelector('footer button').focus()}).focus()
   button(footer,'Clear all',()=>{
    if(!model.clear()){status.textContent='Could not clear local data.';return}
+   window.dispatchEvent(new Event('laces-clear-playtest'))
    render()
    body.querySelector('footer span').textContent='Cleared. Counting resumes when you return to play.'
    body.querySelector('footer button').focus()

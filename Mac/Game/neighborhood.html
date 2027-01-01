@@ -6432,7 +6432,7 @@ let tiltKey=0;                            // +1 while Shift + up arrow is held, 
 // Keep the chosen pitch at rest. Walking starts the ease, even for a short step.
 const shoeView={returning:false,pointer:null,ballPitch:0};
 function walkingView(){return !!(inp.F||inp.B)&&(state==='play'||state==='near')}
-function followShoes(dt,d,h){
+function followShoes(dt,d,h,framing=0){
   const v=shoeView;
   if(talk!==null||(state!=='play'&&state!=='near')){v.returning=false;return}
   if(!v.returning&&!walkingView())return;
@@ -6440,7 +6440,7 @@ function followShoes(dt,d,h){
   const footAngle=Math.atan2(-h,d-SHOE_R);
   const safePitch=footAngle+Math.atan(.90*Math.tan(cam.fov*Math.PI/360));
   if(!v.returning){
-    if(basePitch()+lookPitch<=safePitch)return;
+    if(basePitch()+lookPitch+framing<=safePitch)return;
     v.returning=true;v.start=lookPitch;v.elapsed=0;
     v.duration=.30+Math.min(.25,lookPitch*.15);
   }
@@ -10709,14 +10709,19 @@ function updateCam(dt){
   // Pull back and lift with the landing so the pavement ahead stays visible.
   const wearer=wearerStance();
   const distanceScale=1+.55*wearer+(skating?skating.view*(.12+.026*Math.abs(skating.speed)):0);
-  const d=CAM_BACK*distanceScale,h=1.1*FOLLOW_SCALE*distanceScale+.19*wearer;
-  followShoes(dt,d,h);
+  const followScale=distanceScale*(talk===null?(globalThis.debugDistance??1):1);
+  const d=CAM_BACK*followScale,h=1.1*FOLLOW_SCALE*followScale*(talk===null?(globalThis.debugHeight??1):1)+.19*wearer;
+  // Keep the shoes in frame as the debug camera rises. Do not change
+  // the player's stored look angle or the scripted camera.
+  const framing=talk===null&&globalThis.debugHeight&&globalThis.debugHeight!==1
+    ?Math.atan2(1.1*FOLLOW_SCALE*followScale+.19*wearer,d)-Math.atan2(h,d):0;
+  followShoes(dt,d,h,framing);
   const dolly=INTERIOR.on?(INTERIOR.room?.royalPush?.(dt)||INTERIOR.room?.royalDolly||0):0;
   // Offset the chase view so the front shoe stays readable over the rear truck.
   const behind=yaw-.17*shoulder;
   cam.position.set(P.x+Math.sin(behind)*(d-dolly),P.y+h+.14*shoulder,P.z+Math.cos(behind)*(d-dolly));
   // aim: the heading yaw, and the tilt REST_PITCH + lookPitch (positive looks up); the camera itself never tilts
-  let pit=Math.min(PITCH_LIM,basePitch()+lookPitch);
+  let pit=Math.min(PITCH_LIM,basePitch()+lookPitch+framing);
   const pitMin=Math.atan2(PS.size*0.5-h,d);   // PLAYER SHOES: no lower than looking straight at the shoes' middle
   if(pit<pitMin){lookPitch+=pitMin-pit;pit=pitMin}
   // Ease the view down over the whole ball without changing the player's look offset.
