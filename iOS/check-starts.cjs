@@ -27,14 +27,22 @@ for (const [id,{url}] of Object.entries(sounds)) {
   if (url.startsWith('Foley/')) assert.equal(file.toString('base64'),bank[id],id)
 }
 const {playTabs, playSteps} = vm.runInNewContext(starts + '\n;({playTabs, playSteps})')
-async function check(id, mode, activity) {
-  let result
+async function check(id, mode, activity, family = 'iPhone') {
+  let result, restart, step, reloaded = 0
+  class Observer {
+    observe() {}
+    disconnect() {}
+  }
   const saved = new Map([['intro','done']])
   const c = vm.createContext({
-    MH:{load:key=>saved.get(key), save:(key,value)=>saved.set(key,value)},
-    URLSearchParams, location:{search:'?start=' + encodeURIComponent(id)},
+    lacesDeviceFamily:family, ResizeObserver:Observer, MutationObserver:Observer,
+    INTRO:{stage:'hang',ftueOn:()=>false}, // An old save may already have the clock running.
+    MH:{load:key=>saved.get(key), save:(key,value)=>saved.set(key,value), onStep:fn=>{step=fn}},
+    URLSearchParams, location:{search:'?start=' + encodeURIComponent(id),reload(){ reloaded++ }},
     START:{x:1, z:2}, labRig:{defaults:{}}, runLab:data => { result = data },
-    document:{createElement:()=>({}), head:{append(script){
+    document:{getElementById:()=>({}),body:{append(node){ restart=node }},
+      createElement:()=>({style:{},setAttribute(){},addEventListener(){},remove(){ restart=null }}),
+      head:{append(script){
       assert.equal(script.src, 'sample.js')
       vm.runInContext(sample, c)
       script.onload()
@@ -54,6 +62,16 @@ async function check(id, mode, activity) {
   assert.equal(result.activity, activity, id)
   assert.equal(c.labOpening, mode === 'wire', id)
   assert.equal(c.labWorld, result.world)
+  if (family && mode === 'wire') {
+    assert.equal(restart.id,'ftueRestart')
+    step()
+    restart.onclick({stopPropagation(){}})
+    assert.equal(reloaded,1)
+    assert.equal(saved.get('intro'),'done')
+    c.INTRO.stage='done'
+    step()
+    assert.equal(restart,null)
+  } else assert.equal(restart,undefined,id)
   if (id === 'example') {
     assert.equal(Object.keys(result.world).length, 0)
     assert.equal(result.actors[0].target, result.actors[1].id)
@@ -73,6 +91,8 @@ async function main() {
     }
   }
   await check('rigs-0', 'wire')
+  await check('wire', 'wire', undefined, 'iPad')
+  await check('wire', 'wire', undefined, null)
   console.log(count, 'device starts and invalid route fallback passed')
 }
 main().catch(error => { console.error(error); process.exitCode = 1 })

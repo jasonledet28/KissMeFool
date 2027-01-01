@@ -1,5 +1,11 @@
 # Device playtest handoff
 
+## Restart the tutorial
+
+Choose **FTUE** on iPhone or iPad. Once the title clears, tap the small circular arrow at bottom left to replay the opening. This starts a fresh tutorial on the wire and keeps saved Debug defaults and other story saves. If you move the joystick into the corner, the arrow sits just to its right.
+
+Test once while Pigeon speaks and once after collecting gum. Check for a fresh opening with no gum, then verify the arrow is absent in Free Explore and individual checkpoints.
+
 ## Apple TV screen mirroring
 
 The device game uses one application window. Leave external displays to UIKit. After building, run `python3 iOS/check-mirroring.py /path/to/Laces.app` from the checkout to check the packaged scene configuration.
