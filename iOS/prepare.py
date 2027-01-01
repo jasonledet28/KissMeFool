@@ -1,17 +1,27 @@
 """Export the latest packaged Lab game and saved map for offline device play."""
 from pathlib import Path
-import json, sqlite3, shutil, subprocess, sys
+import base64, json, plistlib, sqlite3, shutil, subprocess, sys
+from parts_snapshot import saved_parts
+from cast_assets import write_cast
 here = Path(__file__).resolve().parent
 source = here.parents[1] / 'Scribble Animator.app/Contents/Resources'
 out = Path(sys.argv[1]) if len(sys.argv)>1 else here/'Game'
+# Studio appends the playtest tools and opening cast at the end of packaging.
+# Never export an intermediate script just because its version already changed.
+version = plistlib.loads((source.parent/'Info.plist').read_bytes())['CFBundleShortVersionString']
+runtime = (source/'runtime.js').read_text()
+if not all(marker in runtime for marker in (f"version:'{version}'", 'window.lacesCastURL',
+        'lacesLocation', 'lacesDeviceDebug', 'window.makeOpeningCast=',
+        'return rendererPass')) or not runtime.rstrip().endswith('};'):
+    raise ValueError('Studio runtime incomplete or out of date. Finish the Studio build before exporting.')
 db, = Path.home().glob('Library/WebKit/com.jasonledet.scribble.animator/WebsiteData/Default/**/localstorage.sqlite3')
 with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
     def read(key):
         row=conn.execute('SELECT value FROM ItemTable WHERE key=?',(key,)).fetchone()
         return json.loads(row[0]) if row else {}
     scene=read('scribble.world.877b679')
-    if not scene or any(a.get('part') for a in scene['actors']) or scene.get('sound',{}).get('files'):
-        raise ValueError('Expected a saved scene with built-in actors and bundled sounds')
+    if not scene or scene.get('sound',{}).get('files'):
+        raise ValueError('Expected a saved scene with bundled sounds')
     # Only export numeric profile fields. The game validates ranges and supplies defaults.
     try:
         profiles=read('scribble.deviceSettings.v1')
@@ -58,22 +68,45 @@ with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
             scene['district']=district
     scene.update(mode='wire',noWorldEdit=True,motions=read('scribble.motion.v1'),
                  appearance=read('scribble.object-reviews.v1').get('appearance',{}))
-# Scene-only exports lack Studio's transient playtest rigs. Keep any
-# supplied Nico and use the packaged court fit only for a missing one.
-if 'Nico · Ink' not in scene.setdefault('liveRigs',{}):
-    scene['liveRigs']['Nico · Ink']=json.loads(subprocess.check_output(
-        ['node',here/'pack-nico.cjs',source]))
+# Resolve Studio's current roster at export time. Send only the fields its
+# packer needs. Never copy the Parts library or unrelated imports to Game.
+snapshot = dict(library=saved_parts(db.parent.parent), motions=scene['motions'],
+                project={k:scene[k] for k in ('castHeights','parts3D') if k in scene})
+snapshot['project']['actors'] = [
+    {k:a[k] for k in ('part','act','height','castDefaultHeight','originalRig','name') if k in a}
+    for a in scene['actors']]
+packed=json.loads(subprocess.check_output(['node',here/'pack-cast.cjs',source],
+                  input=json.dumps(snapshot,allow_nan=False).encode()))
+del snapshot
+for actor, placement in zip(scene['actors'],packed['cast'].pop('actors')):
+    if placement.get('part'):
+        actor.pop('drawings',None)
+    actor.update(placement)
+scene.update(packed['cast'])
+scene.setdefault('liveRigs',{})
 # Load the stock sample only for the isolated delivery example.
 sample=subprocess.check_output(['node',here/'pack-nico.cjs',source,'sample'],text=True)
-if 'nico' in scene.get('castHeights',{}):
-    scene.setdefault('castUnits',{}).setdefault('nico',3*scene['castHeights']['nico']/857)
 out.mkdir(parents=True,exist_ok=True)
-for name in ['three.min.js','runtime.js','shared-art.js','laces-logo.png']:
+(out/'runtime.js').write_text(runtime)
+for name in ['three.min.js','shared-art.js','laces-logo.png','home-left.svg','home-right.svg']:
     shutil.copyfile(source/name,out/name)
 for folder in ('Songs','Foley'):
     shutil.copytree(source/folder,out/folder,dirs_exist_ok=True)
 (out/'scene.js').write_text('window.lacesScene='+json.dumps(scene,separators=(',',':'))+';\n')
+# Only Park loads the art. Keep the picker and route tests lightweight.
+write_cast(out, packed)
+del packed
 html=(source/'Park.html').read_text()
+# Keep the two long built-in recordings as local files like the other
+# music. Don't make WebKit parse megabytes of audio on every launch.
+for name, path in [('cheesyBrooklyn', 'Audio/cheesy-brooklyn.wav'), ('venue', 'venue.wav')]:
+    raw = (here.parent/'Mac'/path).read_bytes()
+    url = 'data:audio/wav;base64,' + base64.b64encode(raw).decode()
+    if html.count(url) != 1:
+        raise ValueError('Check the packaged audio for ' + name)
+    target = 'Songs/' + name + '.wav'
+    (out/target).write_bytes(raw)
+    html = html.replace(url, target)
 # Pinch is already disabled in the native wrapper. Also prevent WebKit's
 # page zoom from cropping the fixed HUD, without changing the 3D camera.
 viewport='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
@@ -92,12 +125,14 @@ shutil.copyfile(here.parent/'Mac/knock-intro.js',out/'knock-intro.js')
 for name in ['PlaytestMenu.css','menu.js','route.js']:
     shutil.copyfile(here/name,out/name)
 font=html[html.index('<style>/* fix_font: Nunito'):html.index('</style>')+8]
-(out/'Menu.html').write_text((here/'Menu.html').read_text().replace('</head>',font+'</head>'))
+menu=(here/'Menu.html').read_text().replace('</head>',font+'</head>')
+(out/'Menu.html').write_text(menu.replace('<!--DEVICE_VERSION-->',version))
 assert html.count('</head>')==html.count('</body>')==1
 html=html.replace('</head>','''<style>
 .previewDock,.previewTool,#gameTools{display:none!important}
+html:not(.debugShortcut) #debugToggle{display:none!important}
 body{-webkit-user-select:none;-webkit-touch-callout:none}
-</style><script src="scene.js"></script><script src="starts.js"></script><script src="route.js"></script><script src="shared-art.js"></script>
+</style><script src="scene.js"></script><script src="cast.js"></script><script src="starts.js"></script><script src="route.js"></script><script src="shared-art.js"></script>
 <script>window.castArt.load({})</script></head>''')
 html=html.replace('</body>','<script src="play.js"></script></body>')
 (out/'Park.html').write_text(html)

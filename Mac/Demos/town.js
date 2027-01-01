@@ -246,7 +246,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const rear=rig.sample(4,'Rest',0)
   for(const type of ['body','head']){
    const c=document.createElement('canvas'),ctx=c.getContext('2d')
-   c.width=c.height=768
+   // Empty backs still need a transparent sampler, but no full-size buffer.
+   c.width=c.height=1
    for(const l of rear.ls){
     if(type==='head'&&(fittedHair||inspector||courier))continue
     if(type==='head'&&stockHead&&(role==='r8'||role==='r11')&&/^(head|hat)$/.test(l.id))continue
@@ -260,6 +261,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
     const {m,f,surface}=rig.volume(rear,l,bundle.custom[l.k]||bundle.stock[l.k])
     const img=surface(images)
     if(!img)continue
+    if(c.width===1)c.width=c.height=768
     ctx.setTransform(new DOMMatrix().scale(1.6).multiply(m))
     ctx.drawImage(img,f.x,f.y,f.w,f.h)
    }

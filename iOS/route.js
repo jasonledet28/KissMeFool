@@ -1,7 +1,9 @@
 // Set the world and opening flag before Park builds any scenery.
 ;(() => {
   const scene = window.lacesScene
-  const id = new URLSearchParams(location.search).get('start') || 'wire'
+  const params = new URLSearchParams(location.search)
+  const id = params.get('start') || 'wire'
+  if (params.get('debug') === '1') document.documentElement.classList.add('debugShortcut')
   const tab = playTabs.find(tab => tab.groups.some(([, rows]) => rows.some(([key]) =>
     id === key || playSteps[key]?.some(([step]) => step && id === key + '.' + step))))
   delete scene.activity

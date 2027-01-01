@@ -162,8 +162,12 @@ async function loadLiveImages(rigs,initial){
    const {url,resolve,reject}=queue.shift()
    active++
    const img=new Image()
-   img.src=url
-   img.decode().then(()=>{images.set(url,img);resolve()},reject).finally(()=>{
+   // The offline player keeps a stable key even when it pages in the PNG.
+   async function decode(){
+    img.src=window.lacesCastURL?await window.lacesCastURL(url):url
+    await img.decode()
+   }
+   decode().then(()=>{images.set(url,img);resolve()},reject).finally(()=>{
     active--;pending.delete(url);pump()
    })
   }

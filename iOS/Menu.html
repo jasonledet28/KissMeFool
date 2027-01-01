@@ -5,64 +5,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Laces · Playtest</title>
 <link rel="stylesheet" href="PlaytestMenu.css">
+<style>
+#devicePicker:not(.home) + #deviceVersion { display: none; }
+#deviceVersion {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  right: max(8px, env(safe-area-inset-right) - 12px);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+  font: 800 clamp(13px, 2.2vh, 18px)/1.2 Nunito, system-ui, sans-serif;
+  color: #604320;
+}
+#deviceVersion[aria-pressed="true"]::before { content: "Debug on · "; }
+</style>
 </head>
 <body>
 <main id="devicePicker" class="home">
-  <svg class="neighborhood" aria-hidden="true" viewBox="0 0 1200 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" stroke="#30251f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <defs>
-      <g id="sash">
-        <path fill="#475759" d="M1 0L38 1L39 64L0 63Z"/>
-        <path fill="#f9d398" stroke="none" d="M6 8H33V31H6ZM6 36H33V59H6Z"/>
-        <path fill="#ffedcb" d="M-4 62L43 61V69H-4Z"/>
-      </g>
-      <g id="windows">
-        <use href="#sash"/><use href="#sash" x="62"/><use href="#sash" x="124"/>
-      </g>
-      <g id="front">
-        <path fill="currentColor" d="M-6 8L218 6L220 450H-8Z"/>
-        <path fill="#754d43" d="M-10 7H225V23L-10 26Z"/>
-        <path fill="#ffdfb4" d="M-14 0L228-2L227 10L-14 12Z"/>
-        <use href="#windows" x="24" y="49"/><use href="#windows" x="24" y="155"/><use href="#windows" x="24" y="261"/>
-        <path stroke-width="3" fill="none" opacity=".54" d="M6 35h16m-8 6h17m-5 89h13m88 12h23m-12-7h22m32 96h15m-26 7h17M2 251h18m47-93h11M138 305h4m-79 45h17"/>
-      </g>
-    </defs>
-    <path fill="#ebae55" stroke="none" d="M0 434H267V384H288V352H314V384H367V419H456V390H521V348H575V300H589V344H632V423H674V384H715V330H737V309H779V333H810V406H847V372H925V432H1200V700H0Z"/>
-    <use href="#front" color="#dda66e" transform="translate(162 378) rotate(-1)"/>
-    <use href="#front" color="#c97550" transform="translate(853 399) rotate(1.4)"/>
-    <use href="#front" color="#c86b4b" transform="translate(-69 266) rotate(-2) scale(1.16)"/>
-    <use href="#front" color="#e6aa75" transform="translate(1011 304) rotate(1.6) scale(1.15)"/>
-    <g transform="translate(1054 182)">
-      <path fill="none" stroke-width="6" d="M6 119L15 71L82 116M7 115L77 72L82 119"/>
-      <path fill="#996348" d="M0 10L91 9L89 83Q44 90 3 83Z"/>
-      <path stroke-width="3" fill="none" d="M20 14L21 81M41 19L42 83M64 11L63 82M78 13L77 80"/>
-      <path fill="#667975" d="M-6 16L44-9L97 16ZM1 34H90V41H1ZM2 64H89V71H2Z"/>
-    </g>
-    <path fill="none" d="M-10-12Q600 147 1210 0M-10 8Q600 176 1210 20"/>
-  </svg>
-  <svg class="sneakers" aria-hidden="true" viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg" stroke="#241d17" stroke-linejoin="round" stroke-linecap="round">
-    <defs><g id="homeShoe">
-<path d="M-13 -39 Q-7 -42 8 -40 L13 -29 Q22 -25 28 -24 Q41 -22 41 -7 L40 -2 Q27 2 -13 -1 Q-16 -5 -13 -19Z" fill="#fff9ea" stroke="#241d17" stroke-width="4.2"/>
-<path d="M-14 -9 Q5 -6 41 -10" fill="none" stroke="#241d17" stroke-width="2.8"/>
-<g transform="translate(11 -1) rotate(-12) scale(1 1)">
-<path d="M0 -30 Q-10 -33 -9 -38 C-8 -43 -1 -38 0 -32 C5 -44 12 -39 9 -35 Q6 -31 0 -31 L-4 -24 M1 -31L8 -25 M-2 -25L6 -26 M1 -21L8 -23" fill="#fff9ea" stroke="#241d17" stroke-width="2.4"/>
-</g>
-<path d="M24 -10 Q22 -17 29 -22" fill="none" stroke="#241d17" stroke-width="1.65"/>
-<ellipse cx="-5" cy="-23" rx="4.9" ry="6" fill="#fff9ea" stroke-width="1.9" stroke="#241d17"/>
-<ellipse cx="-6.4" cy="-24.5" rx="0.8" ry="1" fill="#241d17" stroke-width="0" stroke="#241d17"/>
-<ellipse cx="-3.6" cy="-24.5" rx="0.8" ry="1" fill="#241d17" stroke-width="0" stroke="#241d17"/>
-<path d="M-7 -22 Q-5 -19 -3 -22" fill="none" stroke="#241d17" stroke-width="1"/>
-    </g></defs>
-    <path stroke-width="4" fill="none" d="M35 69Q57 34 86 7Q90 1 93 8L133 78"/>
-    <use href="#homeShoe" transform="translate(57 109) rotate(-11) scale(-1.32 1.32)"/>
-    <use href="#homeShoe" transform="translate(109 118) rotate(16) scale(1.32)"/>
-  </svg>
+  <img class="cast left" src="home-left.svg" alt="">
+  <img class="cast right" src="home-right.svg" alt="">
   <h1><img src="laces-logo.png" alt="Laces"></h1>
   <section>
-    <button data-start="wire"><span><strong>FTUE</strong><small>Start with the shoes on the wire.</small></span><b aria-hidden="true">▶</b></button>
-    <button data-start="scene"><span><strong>Free Explore</strong><small>Jump straight into the neighborhood.</small></span><b aria-hidden="true">▶</b></button>
+    <button data-start="wire">FTUE</button>
+    <button data-start="scene">Free Explore</button>
     <button data-more>More starts</button>
   </section>
 </main>
+<button id="deviceVersion" type="button" aria-pressed="false">v<!--DEVICE_VERSION--></button>
 <script src="starts.js"></script>
 <script src="menu.js"></script>
 <script src="knock-intro.js"></script>

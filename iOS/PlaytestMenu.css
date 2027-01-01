@@ -119,84 +119,92 @@ body {
   border-color: #aec3af;
   background: #f4f8e9;
 }
-/* Full-bleed scenery with a safe, stationary hit area over the street. */
+/* Home D. Keep the stills on the edges and the real buttons in the clear center. */
 #devicePicker.home {
   max-width: none;
   inset: 0;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  justify-items: center;
+  align-items: center;
   gap: 0;
   overflow: hidden;
-  background: #ffda73;
-  padding: max(10vh,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) 0 max(5vw,env(safe-area-inset-left));
-  color: #261f1b;
-  font: 800 clamp(15px,2.35vh,20px)/1.25 Nunito,ui-rounded,system-ui,sans-serif;
-  isolation: isolate;
+  background: #ffdb78;
+  color: #2c211c;
 }
-#devicePicker.home svg { position: absolute; pointer-events: none; z-index: -1; }
-#devicePicker.home .neighborhood { width: 100%; height: 100%; inset: 0; }
-#devicePicker.home .sneakers {
-  top: calc(7.7% - min(.7vw,1vh));
-  left: 80%;
-  transform: translateX(-50%);
-  width: min(20vw,30vh);
-  overflow: visible;
+#devicePicker.home .cast {
+  position: absolute;
+  bottom: 0;
+  width: min(35.55vw, 76.93vh);
+  pointer-events: none;
 }
+#devicePicker.home .left { left: 0; }
+#devicePicker.home .right { right: 0; }
 #devicePicker.home h1 {
-  width: min(54vw,87vh);
-  margin: 0;
-  align-self: center;
-  transform: rotate(-4deg);
-  line-height: 0;
-  filter: drop-shadow(0 .09em #31271f);
-}
-#devicePicker.home h1::after { content: none; }
-#devicePicker.home img { width: 100%; height: auto; }
-#devicePicker.home section {
-  width: min(100%,clamp(458px,62vw,850px));
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: clamp(9px,2.4vh,22px) clamp(12px,2vw,24px);
-  padding: 0 4px max(9vh,calc(14px + env(safe-area-inset-bottom)));
-  overflow: visible;
-}
-#devicePicker.home section button {
-  margin: 0;
-  border: clamp(2px,.48vh,4px) solid #291f1a;
-  box-shadow: 0 clamp(3px,.75vh,6px) #291f1a;
-}
-#devicePicker.home [data-start] {
-  min-height: clamp(72px,19vh,145px);
-  padding: .48em .9em;
-  background: #ffca62;
-  border-radius: 1em .82em 1em .9em;
-}
-#devicePicker.home [data-start]:first-child { background: #a6e2bc; }
-#devicePicker.home strong { font-size: clamp(20px,4vh,36px); letter-spacing: -.03em; }
-#devicePicker.home section small { font-size: clamp(13px,2.35vh,18px); margin-top: .14em; color: #332c25; }
-#devicePicker.home b {
   display: grid;
   place-items: center;
-  background: #28221e;
-  color: #fffbee;
-  border-radius: 50%;
-  min-width: 2em;
-  height: 2em;
+  width: min(53vw, 90.26vh, calc(160vh - 280px));
+  height: 50vh;
+  margin: 0;
+  flex: none;
+  transform: rotate(-4deg);
 }
+#devicePicker.home h1::after { content: none; }
+#devicePicker.home h1 img { width: 100%; }
+#devicePicker.home section {
+  position: relative;
+  width: min(31vw, 58.72vh);
+  margin-top: -1.8vh;
+  padding: 0;
+  overflow: visible;
+  display: grid;
+  gap: 3.08vh;
+}
+#devicePicker.home section button {
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  min-height: 44px;
+  height: min(13.85vh, 8vw);
+  background: #fff8e7;
+  font-weight: 900;
+  font-size: clamp(17px, min(3.45vw, 5.38vh), 40px);
+  letter-spacing: -.02em;
+}
+#devicePicker.home [data-start="wire"] { color: #fff8e7; background: #2c211c; }
 #devicePicker.home [data-more] {
-  grid-column: 1 / -1;
   justify-self: center;
-  border-radius: 2em;
-  background: #fff9ea;
-  min-height: max(44px,2.6em);
+  width: 100%;
+  background: transparent;
+  height: 10vh;
+  font-size: clamp(15px, min(2.8vw, 4.36vh), 32px);
+}
+#devicePicker.home [data-more]::after {
+  content: "";
+  width: .34em;
+  height: .34em;
+  border: solid currentColor;
+  border-width: .14em .14em 0 0;
+  transform: rotate(45deg);
+}
+/* On shorter phones, reserve the full 40px below the last tap target. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #devicePicker.home section {
+    position: absolute;
+    bottom: max(40px, env(safe-area-inset-bottom));
+    gap: 2.2vh;
+  }
+}
+@media (max-aspect-ratio: 5/3) {
+  #devicePicker.home .cast { width: 42vw; }
+  #devicePicker.home .left { left: -8vw; }
+  #devicePicker.home .right { right: -8vw; }
 }
 @media (max-aspect-ratio: 1/1) {
-  #devicePicker.home { padding-top: 15vh; }
-  #devicePicker.home h1 { width: 84vw; }
-  #devicePicker.home section { grid-template-columns: 1fr; width: min(80vw,420px); }
-  #devicePicker.home [data-start] { min-height: 78px; }
-  #devicePicker.home .sneakers { width: 25vw; }
+  #devicePicker.home h1 { width: 76vw; height: 35vh; }
+  #devicePicker.home section { width: 56vw; gap: 1.5vh; }
+  #devicePicker.home .cast { width: min(48vw, 33vh); }
+  #devicePicker.home .left { left: 0; }
+  #devicePicker.home .right { right: 0; }
 }
 #devicePicker :is(button,summary):active { filter: brightness(.9); }
 #devicePicker :is(button,summary):focus-visible { outline: 3px solid #ce7211; outline-offset: -5px; }

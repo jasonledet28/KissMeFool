@@ -8,6 +8,38 @@ const route = read('route.js')
 const play = read('play.js')
 const sample = read('sample.js')
 const park = read('Park.html')
+const runtime = read('runtime.js')
+const build = runtime.match(/version:'(\d+\.\d+\.\d+)'/)?.[1]
+assert(build && read('Menu.html').includes('aria-pressed="false">v'+build+'</button>'))
+assert(park.includes('html:not(.debugShortcut) #debugToggle{display:none!important}'))
+for (const marker of ['lacesLocation','lacesDeviceDebug','window.lacesPlaytest=','window.makeOpeningCast='])
+  assert(runtime.includes(marker),'Missing game module: '+marker)
+// Returning from a run reconstructs Home in the same WebView. A new app
+// session starts clean and a restart keeps the launch URL.
+function launchShortcut(storage, tap, expected) {
+  let click, target, enabled = false
+  const label = {textContent:'v'+build,setAttribute(key,value){this[key]=value}}
+  const root = {children:[],querySelector:()=>({}),addEventListener(_,fn){click=fn}}
+  vm.runInNewContext(read('menu.js'), {
+    document:{getElementById:()=>label, querySelector:()=>root},
+    sessionStorage:{getItem:key=>storage.get(key), setItem:(key,value)=>storage.set(key,value)},
+    location:{replace:url=>{target=url}}
+  })
+  if (tap) label.onclick()
+  assert.equal(label['aria-pressed'],String(expected))
+  click({target:{closest:()=>({dataset:{start:'wire'}})}})
+  const ctx={window:{lacesScene:{}},URLSearchParams,location:new URL(target,'file:///Game/'),
+    document:{documentElement:{classList:{add:name=>{enabled=name==='debugShortcut'}}}}}
+  vm.runInNewContext(starts+'\n'+route,ctx)
+  assert.equal(enabled,expected)
+  assert.equal(ctx.window.lacesScene.mode,'wire')
+}
+const session=new Map()
+launchShortcut(session,false,false)
+launchShortcut(session,true,true)
+launchShortcut(session,false,true)
+launchShortcut(new Map(),false,false)
+launchShortcut(session,true,false)
 const viewports = [...park.matchAll(/<meta name="viewport" content="([^"]+)"/g)]
 assert.equal(viewports.length,1)
 const viewport = Object.fromEntries(viewports[0][1].split(',').map(pair=>pair.split('=')))
