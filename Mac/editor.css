@@ -131,6 +131,13 @@ section.editing{padding:16px;max-width:none;height:100vh;display:flex;flex-direc
 @media(max-width:941px){.dsLayout{grid-template-columns:1fr 232px}.ds .dsRail{position:static;grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;align-items:center}#dsList{grid-column:1/-1;display:flex;min-height:0;gap:7px}#dsList button{width:auto;flex-shrink:0}#dsList .kicker{display:none}}
 
 /* UI Guide. Read the behavior and review the example before opening Appearance. */
+.uiGuide #dsCategories{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.uiGuide #dsCategories button{flex:1 0 auto;min-height:45px;font-size:15px;padding:8px 14px}
+.uiGuide #dsCategories button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.uiGuide #dsTyping{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.uiGuide #dsTyping label{flex:1 1 205px;margin:0}
+.uiGuide #dsTyping span{flex-wrap:wrap}
+.uiGuide #dsTyping button{min-height:38px}
 .uiGuide .dsLayout{grid-template-columns:clamp(205px,20vw,280px) minmax(0,1fr)}
 .uiGuide.isEditing .dsLayout{grid-template-columns:clamp(195px,17vw,250px) minmax(0,1fr) clamp(228px,20vw,290px)}
 .uiGuide #dsStage{height:clamp(184px,28vh,316px)}

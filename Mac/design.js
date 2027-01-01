@@ -43,7 +43,7 @@ const labDesign=(()=>{
  ui('prompt','Action prompt',hud,'Interaction hints above the movement controls.','Tap to talk',panel(15,cream,0,90))
  ui('talkCue','Talk indicator',story,'Three dots above a character before a conversation.','•••',{...text(26,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',4,1,8]},{selector:'#bubble:not(.open)'})
  ui('bubble','Speech bubble',story,'Open conversations at bottom center.','Wanna play?',{...text(22,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',3,1,8]},{selector:'#bubble.open'})
- ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],edge:['Outline',black]})
+ ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),typeDelay:['Typing speed',60,15,90,1,'ms'],nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],edge:['Outline',black]})
  ui('p2Choice','Story choice',story,'Decision cards in the second chapter.','<b>ONE MORE THING</b>Ready to go?',{...dark(17),alpha:['Fill opacity',94,0,100,1,'%'],accent:['Speaker','#f2d35c']})
  ui('quest','Quest prompt',missions,'Objective at the top of the screen.','Find the lost things',panel(15,cream,0,90))
  ui('mHud','Mission progress',missions,'Current mission and progress.','Puddle jumper　3 / 10',panel(15,paper,12,95))
@@ -121,11 +121,13 @@ const labDesign=(()=>{
  // One stylesheet per game. Replacing it also clears the last override on
  // Reset. Existing controls keep their pointer capture, focus and handlers.
  let styles
+ let typeDelay=defaults.introBox.typeDelay
  function applyUI(bank){
   const paints={}
   const rules=[]
   for(const id of uiIds){
    const values=read(id,bank)
+   if(id==='introBox')typeDelay=values.typeDelay
    if(items[id].shape==='canvas'){
     paints[id]={}
     for(const [field,value] of Object.entries(values)){
@@ -157,5 +159,5 @@ const labDesign=(()=>{
    }
   }
  }
- return {items,defaults,textureIds,uiIds,read,css,paint,water,apply,applyUI,buttonGroups,buttonCSS,speechButtons}
+ return {get typeDelay(){return typeDelay},items,defaults,textureIds,uiIds,read,css,paint,water,apply,applyUI,buttonGroups,buttonCSS,speechButtons}
 })()

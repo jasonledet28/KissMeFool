@@ -48,17 +48,30 @@ const uiPatterns=[
  ]]
 ]
 const uiGuide=new Map(uiPatterns.flatMap(([group,rows])=>rows.map(([id,name,where,behavior])=>[id,{group,name,where,behavior}])))
+const guideCategories=['All','Dialogue','Controls','Tasks','Watch & Pocket','Shops','Create','Games']
+function categoryFor(id){
+ if(['introBox','bubble','talkCue','p2Choice'].includes(id))return 'Dialogue'
+ if(['tasksBtn','tasksPanel','quest','p2Timer'].includes(id))return 'Tasks'
+ if(['mapBox','pocketButton','invBig','coinCount'].includes(id))return 'Watch & Pocket'
+ if(id==='decorateHome')return 'Create'
+ if(id==='ropeCount')return 'Games'
+ return ({Answers:'Dialogue','Tasks and activities':'Tasks','Counters and progress':'Tasks',
+  'Watch and Pocket':'Watch & Pocket','Location and time':'Watch & Pocket',
+  'Shops and equipment':'Shops',Decorate:'Create','Making art':'Create','Tables and arcade':'Games'})[uiGuide.get(id).group]||'Controls'
+}
 
 const dialogueApproval={
  introBox:'Keep the scalloped ink cloud, animated outline, yellow name and round cream button. The opening arrow stays at the lower right.',
  talkCue:'Keep the compact black bubble, centered point and three cream dots above the mouse. The line moves slightly while the bubble holds its position.'
 }
-const designState={texture:'grass',ui:'introBox',filter:'all',search:'',repeat:1,original:false,undo:new Map()}
+const designState={texture:'grass',ui:'introBox',category:'All',filter:'all',search:'',repeat:1,original:false,undo:new Map()}
 let stopDesign=()=>{}
 function designPage(){
  const S=designState,D=labDesign,isTex=page==='Texture Editor',kind=isTex?'texture':'ui'
  if(S.kind!==kind){S.filter='all';S.search='';S.kind=kind}
- const ids=isTex?D.textureIds:[...uiGuide.keys()],id=S[kind],item=D.items[id],bank=reviews.appearance||{}
+ const ids=isTex?D.textureIds:[...uiGuide.keys()].filter(k=>S.category==='All'||categoryFor(k)===S.category),id=S[kind],item=D.items[id],bank=reviews.appearance||{}
+ const typing=id==='introBox'
+ const appearanceFields=Object.entries(item.fields).filter(([k])=>k!=='typeDelay')
  const entry=k=>isTex?D.items[k]:uiGuide.get(k),pattern=entry(id)
  let editing=isTex
  const record=bank[id]??{status:dialogueApproval[id]?'keep':'new',notes:dialogueApproval[id]||'',values:{}}
@@ -77,6 +90,7 @@ function designPage(){
   `<label class="dsRange"><span>${label}<output id="val-${key}">${showValue(o[key],unit)}</output></span><input type=range data-param="${key}" min="${min}" max="${max}" step="${step}" value="${o[key]}"></label>`
  area.innerHTML=`<div class="ds${isTex?'':' uiGuide'}"><header><div><div class=kicker>${isTex?'THE SCRIBBLE　 /　 ART DIRECTION':'STYLE GUIDE'}</div><h1>${page}</h1></div>
  <div class=line><small id=dsSave role=status>Autosaves on this Mac</small><button id=dsRetry hidden>Retry save</button><button id=dsExport>Export log</button><button class=primary id=dsPlay>▶ Test edits</button></div></header>
+ ${isTex?'':`<div id=dsCategories role=group aria-label="UI categories">${guideCategories.map(c=>`<button data-category="${esc(c)}" aria-pressed="${S.category===c}">${esc(c)}</button>`).join('')}</div>`}
  <div class=dsLayout><aside class="card dsRail"><div class=line><b>${isTex?'Surfaces':'Patterns'}</b><small id=dsCount></small></div>
  <input id=dsSearch type=search aria-label="Search ${isTex?'textures':'UI patterns'}" placeholder="Find ${isTex?'a texture':'a pattern'}" value="${esc(S.search)}">
  <select id=dsFilter aria-label="Filter by review status">${options([['all','All items'],['edited','Edited'],...reviewStates],S.filter)}</select><div id=dsList></div></aside>
@@ -85,13 +99,16 @@ function designPage(){
  <div class=line>${isTex&&id!=='puddle'?'<button id=dsTile>Tile</button>':''}<button id=dsCompare>Original</button>
  ${isTex?'':'<button id=dsEdit aria-expanded="false" aria-controls="dsInspector">Edit</button>'}</div></div>
  <div id=dsStage inert></div>
+ ${typing?`<div id=dsTyping><label class=dsRange><span>Typing delay<output id=val-typeDelay></output></span>
+ <input type=range aria-label="Typing delay" data-param=typeDelay min=15 max=90 step=1>
+ <span><small>Faster</small><small>Slower</small></span></label><button id=dsReplay>Replay line</button></div>`:''}
  ${isTex?'<p>'+item.description+'</p>':`<dl class=uiUsage><dt>Where</dt><dd>${pattern.where}</dd><dt>Behavior</dt><dd>${pattern.behavior}</dd></dl>`}
  <small id=dsCaption></small></article>
  <div class="card dsNotes"><div class=line><h2>${isTex?'Review':'Feedback'}</h2><select id=dsDecision aria-label="Review status">${options(reviewStates,record.status)}</select></div>
  <textarea id=dsNotes aria-label="Review notes" placeholder="What should change?" rows=3>${esc(record.notes||'')}</textarea>
  <div class=line><small id=dsWhen></small><button id=dsNext>Next unreviewed ›</button></div></div></div>
  <aside id=dsInspector class="card dsEdit"><div class=line><h2>Appearance</h2><button id=dsReset>Reset</button></div>
- <div id=dsParams>${Object.entries(item.fields).map(field).join('')}</div><div class=line><small id=dsChanged></small><button id=dsUndo>Undo</button></div></aside></div></div>`
+ <div id=dsParams>${appearanceFields.map(field).join('')}</div><div class=line><small id=dsChanged></small><button id=dsUndo>Undo</button></div></aside></div></div>`
  const stage=get('dsStage'),saveLabel=get('dsSave'),list=get('dsList')
  function showEdit(open){
   editing=open
@@ -107,9 +124,19 @@ function designPage(){
   get('dsEdit').onclick=()=>showEdit(!editing)
  }
  const pick=k=>{if(!k)return;S[kind]=k;S.original=false;draw()}
+ if(!isTex)get('dsCategories').onclick=e=>{
+  const c=e.target.dataset.category
+  if(!c)return
+  S.category=c
+  const members=[...uiGuide.keys()].filter(k=>c==='All'||categoryFor(k)===c)
+  const match=members.find(matches)
+  if(!match){S.filter='all';S.search=''}
+  pick(c==='All'&&matches(id)?id:match||members[0])
+  get('dsCategories').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
  function matches(k){
   const it=entry(k)
-  const text=[it.name,it.group,it.where,it.behavior,D.items[k].name,bank[k]?.notes??dialogueApproval[k]].join(' ')
+  const text=[it.name,it.group,it.where,it.behavior,D.items[k].name,k==='introBox'?'typing speed typing delay':'',bank[k]?.notes??dialogueApproval[k]].join(' ')
   return (S.filter==='all'||(S.filter==='edited'?edited(k):status(k)===S.filter))&&text.toLowerCase().includes(S.search.trim().toLowerCase())
  }
  function nextItem(){
@@ -180,6 +207,12 @@ function designPage(){
  function render(){
   stopPreview()
   const v=S.original?d:o
+  if(typing){
+   const slider=get('dsTyping').querySelector('input')
+   slider.value=v.typeDelay
+   slider.setAttribute('aria-valuetext',v.typeDelay+' milliseconds per character')
+   get('val-typeDelay').textContent=v.typeDelay+' ms / character'
+  }
   get('dsCompare').textContent=S.original?'Show edits':'Original'
   get('dsCompare').classList.toggle('active',S.original)
   get('dsCaption').textContent=(S.original?'Original':'Current')+'　·　'+(isTex?(id==='puddle'?'On edited sidewalk':S.repeat+' × '+S.repeat+' tile preview'):'Edits save automatically and update every use in Playtest.')
@@ -222,10 +255,15 @@ function designPage(){
   refresh()
  }
  params.onchange=()=>{changeStart=null}
+ if(typing){
+  get('dsTyping').oninput=params.oninput
+  get('dsTyping').onchange=get('dsTyping').onfocusout=params.onchange
+  get('dsReplay').onclick=render
+ }
  params.onfocusout=e=>{const k=e.target.dataset.hex;if(k)e.target.value=o[k];changeStart=null}
  function restore(values){
   Object.assign(o,values)
-  params.innerHTML=Object.entries(item.fields).map(field).join('')
+  params.innerHTML=appearanceFields.map(field).join('')
   changeStart=null;refresh()
  }
  get('dsUndo').onclick=()=>restore(undo.pop())
@@ -370,7 +408,23 @@ function designSample(stage,id,v){
   const resize=new ResizeObserver(fit);resize.observe(stage);fit()
   let seed=1
   const tick=matchMedia('(prefers-reduced-motion: reduce)').matches?0:setInterval(()=>noise.setAttribute('seed',seed=seed%7+1),111)
-  return ()=>{clearInterval(tick);resize.disconnect()}
+  let typingTimer
+  if(intro){
+   const line=box.querySelector('.t')
+   const letters=Array.from(line.textContent,ch=>{
+    const span=document.createElement('span')
+    span.textContent=ch;span.style.visibility='hidden'
+    return span
+   })
+   line.replaceChildren(...letters)
+   let index=0
+   function reveal(){
+    letters[index++].style.visibility=''
+    if(index<letters.length)typingTimer=setTimeout(reveal,v.typeDelay)
+   }
+   reveal();fit()
+  }
+  return ()=>{clearTimeout(typingTimer);clearInterval(tick);resize.disconnect()}
  }
  dom.innerHTML=`<style>
  :host{display:grid;place-content:center;place-items:center;position:relative;width:100%;height:100%;pointer-events:none}

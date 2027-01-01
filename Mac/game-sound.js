@@ -31,7 +31,7 @@ globalThis.gameSound=(()=>{
   const src=context.createBufferSource(),level=context.createGain()
   src.buffer=buffer;src.playbackRate.value=rate;level.gain.value=volume
   const at=context.currentTime+(tug?.delay??0)
-  if(tug){
+  if(tug?.slide){
    src.playbackRate.setValueAtTime(rate,at)
    src.playbackRate.exponentialRampToValueAtTime(tug.end,at+tug.slide)
   }
@@ -40,28 +40,110 @@ globalThis.gameSound=(()=>{
   src.onended=()=>{voices.delete(voice);src.disconnect();level.disconnect()}
   roomForVoice();src.start(at);voices.add(voice)
  }
- // Short bursts of dry, high-passed noise through the Sneaker steps mix.
- let leafBuffer
- function leafCrunch(){
-  if(!ready||effectsPaused||document.hidden||window.labEditing||context?.state!=='running')return
-  const volume=gain(mix,'step')
-  if(!volume)return
-  if(!leafBuffer){
-   const hz=context.sampleRate
-   leafBuffer=context.createBuffer(1,Math.ceil(.126*hz),hz)
-   const samples=leafBuffer.getChannelData(0)
-   let prev=0,seed=921
-   for(let i=0;i<samples.length;i++){
-    seed=(Math.imul(1664525,seed)+1013904223)>>>0
-    const noise=seed/2147483648-1,t=i/hz
-    const crack=s=>t<s?0:Math.exp(-(t-s)*170)
-    samples[i]=(noise-prev)*(.24*Math.exp(-t*32)+.27*crack(.014)+.21*crack(.037)+.11*crack(.067))
-    prev=noise
+ // Outdoor ambience shares the effects context and decoder. Loops have their
+ // own voices so a burst of footsteps cannot evict the background.
+ const ambience=new Map()
+ let nextAreaCheck=0,nextLocal=0,nextTrain=0,localArea='',passing='',nearStation=false
+ function removeAmbience(id,v){
+  if(ambience.get(id)!==v)return
+  ambience.delete(id)
+  if(passing===id)passing=''
+  if(v.src){
+   v.src.onended=null
+   v.src.stop();v.src.disconnect();v.node.disconnect()
+  }
+ }
+ function stopAmbience(){
+  for(const [id,v] of ambience)removeAmbience(id,v)
+  nextAreaCheck=nextLocal=nextTrain=0;localArea=passing='';nearStation=false
+ }
+ function ambientMuted(){
+  return !ready||effectsPaused||document.hidden||window.labEditing||showing||
+   context?.state!=='running'||!((mix?.effects??100)>0)||globalThis.INTRO?.hold||
+   (typeof invBigEl!=='undefined'&&invBigEl.open)||globalThis.beachStudio?.open||
+   globalThis.playtestDashboard?.isOpen?.()||window.preparingStreet||globalThis.arcadePlay?.active
+ }
+ function ambientVoice(id,level,loop){
+  let v=ambience.get(id)
+  if(v){v.level=level;return}
+  v={level,created:context.currentTime}
+  ambience.set(id,v)
+  const loading=loadEffect('fx_'+id)
+  if(!loading){removeAmbience(id,v);return}
+  loading.then(buffer=>{
+   if(ambience.get(id)!==v)return
+   if(!buffer||!v.level||ambientMuted()||(!loop&&context.currentTime-v.created>.8)){
+    removeAmbience(id,v);return
+   }
+   const src=context.createBufferSource(),node=context.createGain()
+   src.buffer=buffer;src.loop=loop
+   node.gain.value=0
+   src.connect(node);node.connect(context.destination)
+   v.src=src;v.node=node
+   src.onended=()=>removeAmbience(id,v)
+   src.start(0,loop?Math.random()*buffer.duration:0)
+   v.target=v.level*(mix?.effects??100)/100
+   node.gain.setTargetAtTime(v.target,context.currentTime,loop ? .38 : .015)
+  }).catch(()=>removeAmbience(id,v))
+ }
+ function updateAmbience(suspended){
+  if(suspended||ambientMuted()){if(ambience.size||nextAreaCheck)stopAmbience();return}
+  const now=context.currentTime
+  if(now<nextAreaCheck)return
+  nextAreaCheck=now+.16
+  const {x,z}=P,inside=INTERIOR.on
+  const inRect=r=>r&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1
+  const area=inside?'inside':poolParcel(P)?'pool':
+   inBeach(x,z)||onPier(x,z)||(z>=YARD_END&&z<=SHORE_Z&&x>=BW.x0&&x<=WATER_X1)?'shore':
+   (z>=PARK_Z0&&z<=PARK_Z1&&x>=parkEdgeX(z)&&x<=PARK_X1)||inRect(globalThis.M_PHYS?.SK)||
+   globalThis.GAPS?.some(g=>(g.kind==='play'||g.kind==='garden')&&g.grp?.visible&&inRect(g))?'park':'city'
+  const e=!inside&&globalThis.SUBWAY_ENTRANCE
+  const dist=e?Math.hypot(x-e.x,z-e.z)/(e.scale||1):Infinity
+  const station=inside?INTERIOR.roomKey==='subway'&&!INTERIOR.room?.boombox:dist<9
+  if(station&&!nearStation&&!nextTrain)nextTrain=now+2+Math.random()*4
+  nearStation=station
+  if(localArea!==area){localArea=area;nextLocal=now+4+Math.random()*6}
+  for(const v of ambience.values())v.level=0
+  if(!inside){
+   ambientVoice('ambWind',area==='shore' ? .026:.043,true)
+   if(area==='park')ambientVoice('ambPark',.11,true)
+   if(area==='shore')ambientVoice('ambShore',.15,true)
+   if(area==='pool'||area==='city')ambientVoice('ambVoices',area==='pool' ? .095:.056,true)
+  }
+  if(!passing){
+   if(station&&now>=nextTrain){
+    passing='ambTrain';nextTrain=now+40+Math.random()*35
+    nextLocal=now+17+Math.random()*9
+   }else if(!inside&&now>=nextLocal){
+    passing=({city:'ambCar',park:'ambBark',shore:'ambGull',pool:'ambSplash'})[area]
+    nextLocal=now+(area==='pool'?8:16)+Math.random()*18
+   }
+   if(passing)ambientVoice(passing,1,false)
+  }
+  if(passing){
+   const [place,level]=({ambCar:['city',.092],ambBark:['park',.081],ambGull:['shore',.072],
+    ambSplash:['pool',.115],ambTrain:['station',inside ? .126:.108*Math.max(0,1-dist/9)]})[passing]
+   if(place==='station'?station:area===place)ambience.get(passing).level=level
+  }
+  for(const [id,v] of ambience){
+   if(v.level){
+    v.fadeAt=null
+    const target=v.level*(mix?.effects??100)/100
+    if(v.node&&target!==v.target){
+     v.node.gain.setTargetAtTime(target,now,.3);v.target=target
+    }
+   }else if(!v.node||(v.fadeAt!=null&&now-v.fadeAt>1.6))removeAmbience(id,v)
+   else if(v.fadeAt==null){
+    v.node.gain.setTargetAtTime(0,now,.22);v.fadeAt=now;v.target=0
    }
   }
-  playBuffer(leafBuffer,volume*.84,1+.08*Math.sin(context.currentTime*7))
+ }
+
+ function leafCrunch(){
+  hit(null,{id:'fx_leaf'},gain(mix,'step')*.84,1+.035*Math.sin(performance.now()/510))
  }
  function quietEffects(){
+  stopRing();stopAmbience()
   generation++
   for(const a of voices)a.pause()
   voices.clear()
@@ -139,6 +221,7 @@ globalThis.gameSound=(()=>{
   if(!ready)return
   const suspended=document.hidden||window.labEditing||
    (active==='boombox'||title)&&(typeof invBigEl!=='undefined'&&invBigEl.open||globalThis.beachStudio?.open)
+  updateAmbience(suspended)
   if(showing){
    if(suspended||typeof invBigEl!=='undefined'&&invBigEl.open||globalThis.beachStudio?.open){
     if(pausedAt===null){pausedAt=performance.now();showPlayer?.pause()}
@@ -214,14 +297,13 @@ globalThis.gameSound=(()=>{
  function knife(previous,current){
   markers(knifeTrack,(previous+knifeStartOffset)*24,(current+knifeStartOffset)*24)
  }
- // Shape the baked lace rub and rubber squeak to each kick. The answering
- // pulls follow wireReaction's second toe at 185 ms and trailing foot at 150 ms.
+ // Natural pitches with a quiet answering pull on the second and third kicks.
  const tugs=[
-  [{level:.57,rate:1.27,end:1.05,slide:.08}],
-  [{level:.62,rate:1.45,end:1.18,slide:.07},{level:.48,rate:1.18,end:1.55,slide:.08,delay:.185}],
-  [{level:.71,rate:1.02,end:1.42,slide:.09},{level:.63,rate:1.36,end:.88,slide:.12,delay:.15}],
-  [{level:.91,rate:.72,end:1.61,slide:.23}],
-  [{level:1,rate:1.62,end:.74,slide:.13}]
+  [{level:.5,rate:1.05}],
+  [{level:.62,rate:1.03},{level:.4,rate:.98,delay:.185}],
+  [{level:.7,rate:.98},{level:.55,rate:1.04,delay:.15}],
+  [{level:.85,rate:.96}],
+  [{level:1,rate:1}]
  ]
  function wireKick(n){
   if(!tugs[n-1])return
@@ -345,24 +427,19 @@ globalThis.gameSound=(()=>{
   }
  }
  let bell=null
- function stopRing(){bell?.disconnect();bell=null}
+ function stopRing(){
+  if(bell){bell.pause();voices.delete(bell);bell=null}
+ }
  function ring(){
   stopRing()
-  if(!context||effectsPaused||document.hidden||window.labEditing)return
-  bell=context.createGain()
-  bell.gain.value=(mix?.ui??100)/100*.065
-  bell.connect(context.destination)
-  // Two short, bright telephone trills with a softer upper partial.
-  for(const start of [0,.44])for(const ratio of [1,2.05]){
-   const o=context.createOscillator(),v=context.createGain(),t=context.currentTime+start
-   o.connect(v);v.connect(bell)
-   for(let i=0;i<7;i++)o.frequency.setValueAtTime((i%2?950:790)*ratio,t+.045*i)
-   v.gain.setValueAtTime(0,t)
-   v.gain.linearRampToValueAtTime(ratio===1?1:.18,t+.01)
-   v.gain.exponentialRampToValueAtTime(.001,t+.39)
-   o.start(t);o.stop(t+.4)
-  }
+  const volume=(mix?.ui??100)/100*.13
+  if(!ready||!volume||effectsPaused||document.hidden||window.labEditing)return
+  const a=bell=new Audio(source('fx_phone'))
+  roomForVoice();voices.add(a);a.volume=volume
+  const done=()=>{voices.delete(a);if(bell===a)bell=null}
+  a.onended=a.onerror=done
+  a.play().catch(done)
  }
- return {leafCrunch,ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
+ return {stopAmbience,leafCrunch,ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
   status:()=>[bypass?'Music paused':bed?.token?'Mac music':'WebKit music',effectsPaused?'effects paused':context?.state==='running'?'buffered effects':'media effects'].join(' · ')}
 })()

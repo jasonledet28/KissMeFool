@@ -8064,9 +8064,9 @@ function pieceTaken(){
   showCount();
   countEl.classList.remove('flash');void countEl.offsetWidth;countEl.classList.add('flash');   // restart the flash
 }
-// TYPE-OUT: the line appears a letter at a time, about 32 a second, with a breath after commas and full stops
-const TYPE_CPS=32, TYPE_PAUSE={',':0.16,'.':0.3,'!':0.3,'?':0.3,';':0.2,':':0.2,'\n':0.25};
-let typeTxt='', typeN=0, typeTimer=null, typeDue=0;
+// TYPE-OUT: use the UI Guide speed for each new line, with a breath after commas and full stops
+const TYPE_PAUSE={',':0.16,'.':0.3,'!':0.3,'?':0.3,';':0.2,':':0.2,'\n':0.25};
+let typeTxt='', typeN=0, typeTimer=null, typeDue=0, typeDelayMs;
 const typeShown=document.createElement('span'), typeRest=document.createElement('span'); typeRest.style.visibility='hidden';
 function typeDraw(){typeShown.textContent=typeTxt.slice(0,typeN);typeRest.textContent=typeTxt.slice(typeN)}
 function typeBusy(){return typeTimer!==null}
@@ -8074,12 +8074,12 @@ function typeStop(){if(typeTimer!==null){clearTimeout(typeTimer);typeTimer=null}
 function typeFinish(){typeStop();typeN=typeTxt.length;typeDraw()}
 function typeTick(){
   typeTimer=null; const now=performance.now();
-  while(typeN<typeTxt.length&&now>=typeDue){const ch=typeTxt[typeN]; typeN++; typeDue+=1000*(1/TYPE_CPS+(TYPE_PAUSE[ch]||0))}   // by the clock, so a slow frame catches up
+  while(typeN<typeTxt.length&&now>=typeDue){const ch=typeTxt[typeN]; typeN++; typeDue+=typeDelayMs+1000*(TYPE_PAUSE[ch]||0)}   // by the clock, so a slow frame catches up
   typeDraw();
   if(typeN<typeTxt.length)typeTimer=setTimeout(typeTick,Math.max(8,typeDue-performance.now()));
 }
 function typeStart(text){
-  typeStop(); typeTxt=String(text||''); typeN=0;
+  typeStop(); typeTxt=String(text||''); typeN=0; typeDelayMs=labDesign.typeDelay;
   bubbleTextEl.textContent=''; bubbleTextEl.appendChild(typeShown); bubbleTextEl.appendChild(typeRest); typeDraw();
   typeDue=performance.now()+260; typeTimer=setTimeout(typeTick,260);   // after the bubble has popped open
 }
@@ -8412,7 +8412,7 @@ function missionStart(id){
   tasksRender();
 }
 function missionStop(){const m=MISSIONS.active;if(!m)return;globalThis.lacesPlaytest?.mission(m.id,'abandon');try{m.stop&&m.stop(MH)}catch(e){}if(m.state==='active')m.state='idle';MISSIONS.active=null;missionHud(null);tasksRender()}
-function missionDone(id,msg,won=true){const m=MISSIONS.byId[id];if(!m)return;globalThis.lacesPlaytest?.mission(id,won?'complete':'failed');globalThis.gameSound?.hit('complete');try{m.stop&&m.stop(MH)}catch(e){}m.state='done';MH.save('done.'+id,true);if(MISSIONS.active===m){MISSIONS.active=null;missionHud(null)}
+function missionDone(id,msg,won=true){const m=MISSIONS.byId[id];if(!m)return;globalThis.lacesPlaytest?.mission(id,won?'complete':'failed');if(won)globalThis.gameSound?.hit('complete');try{m.stop&&m.stop(MH)}catch(e){}m.state='done';MH.save('done.'+id,true);if(MISSIONS.active===m){MISSIONS.active=null;missionHud(null)}
   MH.toast(msg||('Done: '+m.title));missionCelebrate(m.title);tasksRender()}
 // ---- the HUD: title, objective, progress ----
 const missionCSS=document.createElement('style');missionCSS.textContent=`
@@ -11297,7 +11297,7 @@ let playFrameSeconds=0,skipHuntDelta=false;
 document.addEventListener('visibilitychange',()=>{skipHuntDelta=true});
 function frame(t){
   guardRideJump();
-  if(globalThis.playtestDashboard?.isOpen()||window.preparingStreet){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
+  if(globalThis.playtestDashboard?.isOpen()||window.preparingStreet){globalThis.gameSound?.stopAmbience?.();shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   globalThis.gameSound?.tick()
   if(invBigEl.open||globalThis.beachStudio?.open){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   if(speechFit!==1||cam.projectionMatrix.elements[9]!==0)cam.updateProjectionMatrix();
@@ -11769,7 +11769,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       clearInterval(typeT);typeT=null;reveal(true);
       if(opts.seconds)autoT=setTimeout(next,opts.seconds*1000);
     }
-    typeT=setInterval(()=>{if(reveal())finish()},28);
+    typeT=setInterval(()=>{if(reveal())finish()},labDesign.typeDelay);
     finishTyping=finish;
   }
   function clearGuideReaction(){

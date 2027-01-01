@@ -112,7 +112,10 @@ const dialogueStudio=(()=>{
   el.querySelector('style').textContent+=style(action,'#dlNext')+style('declineChoice','#dlNo')
   cloud.querySelector('b').style.fontSize=sizes.nameSize+'px'
   words.style.fontSize=rest.style.fontSize=sizes.size+'px'
-  let n=animate?0:text.length
+  const ends=typeof Intl.Segmenter==='function'
+   ?Array.from(new Intl.Segmenter().segment(text),s=>s.index+s.segment.length)
+   :Array.from({length:text.length},(_,i)=>i+1)
+  let n=animate?1:ends.length
   function advance(){
    stop()
    if(index+1<list.length){index++;refresh(true)}
@@ -120,19 +123,20 @@ const dialogueStudio=(()=>{
    else{get('dlStatus').textContent='Sequence complete';if(get('dlNext'))get('dlNext').disabled=true}
   }
   function type(){
-   words.textContent=text.slice(0,n);rest.textContent=text.slice(n)
-   if(n<text.length)timer=setTimeout(()=>{n++;type()},28)
+   const end=ends[n-1]??text.length
+   words.textContent=text.slice(0,end);rest.textContent=text.slice(end)
+   if(n<ends.length)timer=setTimeout(()=>{n++;type()},sizes.typeDelay)
    else if(auto&&animate)timer=setTimeout(advance,c.seconds*1000)
   }
   type();observer.disconnect();observer.observe(cloud)
   function finishChoice(message){
-   stop();n=text.length;type()
+   stop();n=ends.length;type()
    get('dlStatus').textContent=message
    get('dlNext').disabled=get('dlNo').disabled=true
   }
   if(choice)get('dlNo').onclick=()=>finishChoice('Keep exploring')
   if(get('dlNext'))get('dlNext').onclick=()=>{
-   if(n<text.length){stop();n=text.length;type()}else advance()
+   if(n<ends.length){stop();n=ends.length;type()}else advance()
   }
   if(auto&&!animate)get('dlStatus').textContent+=' · Replay to test'
  }

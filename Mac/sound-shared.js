@@ -35,6 +35,8 @@ for(const [k,[name,,file=k]] of Object.entries(foley)){
  stockAudio[id]??={name:file==='close'?'Soft close':name,url:'Foley/'+file+'.wav'}
 }
 takes.forEach((file,i)=>stockAudio['fx_'+file]={name:i?'Sneaker step · '+(i+1):'Sneaker steps · rotation',url:'Foley/'+file+'.wav'})
+stockAudio.fx_leaf={name:'Leaf crunch',url:'Foley/leaf.wav'}
+stockAudio.fx_phone={name:'Incoming call',url:'Foley/phone.wav'}
 const cues={
  ui:{button:'Button tap',map:'Open watch',mapClose:'Close watch',pocket:'Open pocket',pocketClose:'Close pocket',section:'Switch tabs',next:'Advance dialogue',dismiss:'Dismiss dialogue',item:'Select item'},
  music:{intro:'Story opening',brooklyn:'Brooklyn',night:'After dark',beach:'Waterfront',indoors:'Indoors',treehouse:'Treehouse',subway:'Subway',boombox:'Royal Express · Boomboxes',royalCar:'Royal train',gallery:'Gallery',venue:'Venue',streetShow:'Street performance',opening:'Opening night'},

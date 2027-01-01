@@ -8,20 +8,29 @@ const canWalk=()=>['lesson','stomp','hunt','return','follow','roam'].includes(mo
 const point=new T.Vector3(),view=new T.Vector3()
 const project=v=>{let p=v.clone().project(camera);return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2]}
 const keys=new Set(),pad={x:0,z:0},drag={id:-1}
-let total=0,shown=0,toastAt=-99,lastPick=-50,fly=[],goal=0,zoomAmt=1,heldCamera=0,pan=0,skip=false,firstHit=-1,detour=null,afterClose=null,bubble='',speaker,fxSound
+let total=0,shown=0,toastAt=-99,lastPick=-50,fly=[],goal=0,zoomAmt=1,heldCamera=0,pan=0,skip=false,firstHit=-1,detour=null,afterClose=null,bubble='',speaker
 const voice=$('voice'),task=$('task'),menu=$('menu'),canvas=$('play')
-function sound(type){
- if(!fxSound||mute)return
- const a=fxSound,o=a.createOscillator(),g=a.createGain(),now=a.currentTime
- const [start,end,d]=({kick:[180,83,.13],flap:[95,50,.09],tap:[440,220,.07],slice:[990,80,.18],pop:[420,1290,.14],land:[118,48,.12],jump:[138,492,.19],chat:[342,308,.06],thud:[215,100,.096],button:[404,505,.07]})[type]
- o.type=type==='land'||type==='flap'||type==='kick'?'triangle':'sine'
- o.frequency.setValueAtTime(start,now);o.frequency.exponentialRampToValueAtTime(end,now+d)
- g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(.096,now+.009);g.gain.exponentialRampToValueAtTime(.001,now+d)
- o.connect(g);g.connect(a.destination);o.start();o.stop(now+d+.01)
+// Storybook keeps its own mute switch but shares the game's recorded effects.
+const storyFoley=/*STORY_FOLEY*/{}
+const storyClips=new Map(Object.entries({
+ kick:['wiggle',.23],flap:['wings',.28],tap:['peck',.32],slice:['cut',.38],
+ pop:['counter',.20],land:['land',.32],jump:['jump',.29],thud:['wireLand',.14],
+ chat:['talk',.19],button:['button',.20]
+}).map(([type,[file,volume]])=>{
+ const player=new Audio(storyFoley[file])
+ player.volume=volume
+ return [type,player]
+}))
+function stopStorySounds(){
+ for(const player of storyClips.values())player.pause()
 }
-function unlock(){
- try{if(!fxSound&&!mute)fxSound=new (window.AudioContext||window.webkitAudioContext)()
- if(fxSound?.state==='suspended')fxSound.resume()}catch{}
+function sound(type){
+ if(mute||document.hidden)return
+ const player=storyClips.get(type)
+ // The wings recording already contains several flaps.
+ if(!player.paused&&type==='flap')return
+ player.currentTime=0
+ player.play().catch(()=>{})
 }
 function stopKeys(){keys.clear();pad.x=pad.z=0;$('nub').style.transform='';drag.id=-1}
 const modeTo=m=>{mode=m;age=0;prev=0;document.body.dataset.scene=m}
@@ -48,6 +57,7 @@ function setTask(){
  if(task.dataset.val!==String(shown)){task.dataset.val=String(shown);task.querySelector('b').innerHTML=shown+'<small> / 10</small>'}
 }
 function start(next){
+ stopStorySounds()
  stopKeys();paused=false;menu.hidden=true;dialog=null;afterClose=null;showLine('');modeTo(next)
  iris.hidden=mode!=='title';if(!iris.hidden)titleFrame(0)
  Object.assign(P,{x:0,z:0,face:0,speed:0,walk:0,j:-1,launch:null})
@@ -71,6 +81,7 @@ function paintMap(){
 }
 const paperCSS='#fff9e9'
 function pause(how){
+ stopStorySounds()
  paused=true;stopKeys();menu.hidden=false
  const map=how==='map',end=how==='end'
  $('minimap').hidden=!map;if(map)paintMap()
@@ -84,7 +95,7 @@ $('resume').onclick=resume
 $('restart').onclick=()=>start('wire');$('intro').onclick=()=>start('title')
 $('ground').onclick=()=>start('lesson')
 $('pause').onclick=()=>pause('controls');$('map').onclick=()=>pause('map')
-$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'Sound off':'Sound on';unlock();sound('tap')}
+$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'Sound off':'Sound on';if(mute)stopStorySounds();else sound('tap')}
 function beat(dir){
  if(mode==='title'){start('wire');return}
  if(mode!=='wire'||paused)return
@@ -110,7 +121,7 @@ function land(){
  const [x,y]=project(V(P.x,.38,P.z))
  fly.push({x,y,at:t,n:total})
  if(total===1){modeTo('celebrate');firstHit=t;stopKeys();P.speed=0;showLine('')}
- if(total===10){modeTo('return');sound('pop')}
+ if(total===10)modeTo('return')
 }
 function talk(){
  if(paused||P.j>=0||!canWalk()||!detour)return
@@ -126,7 +137,7 @@ window.addEventListener('keydown',e=>{
  const k=e.code
  if(!/^(Space|Key[EWASDPM]|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|ShiftLeft|ShiftRight|Enter|Escape)$/.test(k))return
  if(paused){if(k==='Escape'||k==='KeyP'||k==='KeyM'){resume();e.preventDefault()}return}
- e.preventDefault();unlock();if(e.repeat)return
+ e.preventDefault();if(e.repeat)return
  if(mode==='title'){start('wire');return}
  if(k==='KeyP'||k==='Escape'){pause('controls');return}
  if(dialog){if(['Space','KeyE','Enter'].includes(k))advance();return}
@@ -137,8 +148,8 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('blur',stopKeys)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopKeys()})
-document.addEventListener('pointerdown',unlock,true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopKeys();stopStorySounds()}})
+window.addEventListener('pagehide',stopStorySounds)
 iris.onpointerdown=e=>{e.preventDefault();start('wire')}
 canvas.tabIndex=-1
 canvas.onpointerdown=e=>{
