@@ -1,21 +1,22 @@
 {
-  "build": "2.18.861",
-  "date": "2027-01-01T00:18:06-05:00",
-  "finding": "861 package in isolated WebKit with copied saves at 50% shadow. Nine full-size models and five narrow views passed street matching and saved-data checks. Mixer clears inset at 800×530. Bike mount, skate start and low-detail ice cream van sign visible.",
-  "next": "Verify sustained frame times and touch handling on physical iPhone and iPad. Running Studio and live Playtest untouched.",
+  "build": "2.18.912",
+  "date": "2027-01-01T11:13:09-05:00",
+  "finding": "Working footwear study, 39 characters in five paired views. Coffee Cop and Graffiti Kid show smiles in both walking profiles. Matched six capture logs. Earlier 912 swipe study found five exits launched one trick each on three rides, plain release stayed neutral and Ollie’s lesson advanced twice.",
+  "next": "Verify final packaged help text, physical swipe capture, and timed scooter braking on device. Recheck the arcade cabinet independently. Check packaged footwear, custom shoe changes and player separation.",
   "read": {
-    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "b203eb3f0bdb8b5d907a6b0541434deec991460f879f69e5ac26df893c58c721",
-    "QA_CHECKLIST.md": "163aa4a34b892b4fb0cd6309c192775098fb0e88c561b052d43e06417745dffb",
-    "GAMEPLAY_STANDARDS.md": "b3c71927af98cfc696f541e6f80abba355c40f63777831681c6c103123a3e34c",
-    "UX_STANDARDS.md": "90ed2f112c05c91f500466590f92a7cdebb61fa4344c18d60a438503ff1a567d",
-    "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873"
+    "FEEDBACK_LOG.md": "5366061dceccc89475a9172bb69823f63c1a99259a1dd0fa357330fb1395462d",
+    "QA_CHECKLIST.md": "94d1d7fe76c4fe06ba5c3a5309e630b2e84c0f2bbd6808dca65f0fdaee47474f",
+    "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
+    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
+    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "d5c8b855334b537950703c7855ca6c908fed08e088f035710cac4d84d928bdd6",
-    "Laces/Mac/editor.js": "74fff380e32a35456b451348895d6479df31184ecda578a4dddc1a29054b6408",
-    "Laces/Character Parts.html": "5f0a391aaab4c294f1d262a0944adea8657b5f434263726101a9c7cf6b26c68d",
-    "Laces/Mac/build.sh": "c0e3daa4f2e5b70573f9278f951f3065ba315b0e334b6fad7726651d59608e64"
+    "Laces/Mac/runtime.js": "b4da552519d02cf1ce95041a69e830da9d4b1427df4e612d22e51514478ffd71",
+    "Laces/Mac/editor.js": "e8928ad0bb9282dafdf8421f34456fff6f021a0bce94e648248eb87b8119668c",
+    "Laces/Character Parts.html": "e670cbdf8c437f77a27fb17e1079db4ebf2f6efcd12afdd64be99bdccb00ff84",
+    "Laces/Mac/build.sh": "07bbd1f7f23799872b6757b8bc7152156234339f7a727bb05836a9e7052b5d8d"
   }
 }

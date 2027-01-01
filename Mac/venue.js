@@ -40,6 +40,7 @@ const venue=(()=>{
  function designPoster(){
   brake()
   const box=editor=document.createElement('dialog')
+  box.id='posterPicker'
   box.style.cssText='background:#fff9e9;color:#251e19;border:3px solid;border-radius:20px;padding:16px;max-width:calc(100vw - 120px);max-height:calc(100dvh - 120px);text-align:center;font:900 20px Nunito,sans-serif'
   box.innerHTML='<div>Pick an opening poster</div><div style="display:flex;gap:12px;margin:12px 0"></div><button style="background:transparent;font:inherit;border:none;cursor:pointer">Cancel</button>'
   colors.forEach((color,i)=>{
@@ -511,7 +512,7 @@ const venue=(()=>{
   add('h3','Chapter 2 · The Underground')
   const row=add('div','',panel,'row bloomTest');row.style.flexWrap='wrap'
   const button=(name,fn,disabled=false)=>{
-   const b=add('button',name,row,'go');b.disabled=disabled;b.onclick=()=>{panel.style.display='none';fn()}
+   const b=add('button',name,row,name==='Stop'?'go stopTask':'go');b.disabled=disabled;b.onclick=()=>{panel.style.display='none';fn()}
   }
   add('span',active()?data.step===8?'Show complete':nearest()?.text||title:beat!==3?'After Chapter 1':data.step===8?'Club open':'R.A.T.',row)
   if(active()){

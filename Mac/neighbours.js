@@ -114,7 +114,7 @@ globalThis.LEND=(()=>{
    if(actor&&actor!==a)continue
    const row=el('div','row','',panel),s=el('span','',a.name+'  ·  '+a.title,row)
    el('small','',a.hint,s)
-   const b=el('button','go',actor?'Stop':a===jo&&season.pending()?'Meet':a.done?'✓ Replay':'Meet',row)
+   const b=el('button',actor?'go stopTask':'go',actor?'Stop':a===jo&&season.pending()?'Meet':a.done?'✓ Replay':'Meet',row)
    b.onclick=()=>{panel.style.display='none';if(actor)missionStop();else meet(a)}
   }
  }
@@ -750,7 +750,7 @@ globalThis.LEND=(()=>{
     dance?'Wave':play&&shoeWalk>.1?'Walk':'Idle'
    // Compensate for the existing x squash when turning into and out of the shoes.
    const collars=feet&&a.key!=='dance'&&(on||off)?feet.map(([x,y])=>[x*(scale/body.scale.x),y]):feet
-   const wear={feet:collars,transfer:on?t:off?1-t:null,
+   const wear={feet:collars,parcels:play&&a.key==='mail'?round.load:0,transfer:on?t:off?1-t:null,
     step:dance?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
     jump:play&&!P.grounded?1:jump}
    if(a.key==='kid'&&back)wear.pack=carryPack

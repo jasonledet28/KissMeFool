@@ -273,9 +273,9 @@ const syncBasket3=(()=>{
    for(let i=0;i<slots.used;i++)slots[i].root.visible=false
    slots.used=0
   }
-  if(!active||INTERIOR.on)return false
+  if(!active)return false
   function show(src,ch,size){
-   if(!src?.parent||!src.visible||!src.layers.mask||src.material?.visible===false||hidden.has(src))return
+   if(!castSourceVisible(src)||hidden.has(src))return
    const u=src.userData
    if(!pool.has(ch))pool.set(ch,Object.assign([],{used:0}))
    const slots=pool.get(ch)
@@ -290,12 +290,12 @@ const syncBasket3=(()=>{
   const runner=globalThis.INTRO?.chaseMouse
   if(runner)show(runner,'ballmouse',runner.userData.size)
   for(const src of placed3){
-   const u=src.userData,role=u.neighborRole
+   const u=src.userData,role=u.modelRole3||u.neighborRole
    if(role==='ballmouse'||/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(role))
-    show(src,role==='ballmouse'?role:Number(role.slice(1)),u.actorHeight*1.35/480)
+    show(src,role==='ballmouse'?role:Number(role.slice(1)),u.modelUnit3||u.actorHeight*1.35/480)
   }
-  if(typeof CEMETERY_MICE!=='undefined')for(const {m,ch} of CEMETERY_MICE){
-   if(ch<33||ch>62||m.parent!==scene||!m.visible||cam.position.distanceToSquared(m.position)>32*32)continue
+  if(!INTERIOR.on&&typeof CEMETERY_MICE!=='undefined')for(const {m,ch} of CEMETERY_MICE){
+   if(ch<33||ch>62||m.parent!==scene||!m.visible||!castSourceVisible(m))continue
    if(typeof ROPE!=='undefined'&&ROPE.demo?.mouse?.m===m)continue
    show(m,ch,globalThis.labCastUnits?.['r'+ch]??.79/224)
   }

@@ -1,17 +1,17 @@
 {
-  "build": "2.18.887",
-  "date": "2027-01-01T08:44:45-05:00",
-  "finding": "F1300–1301. Restored Mountain Guy’s actual shin depth at the opening fence. The packaged WebKit scene showed both sneakers connected. Ghost’s crown tracks the camera and keeps its animated tilt. The 886 performance review remains in Previews/Performances-886.",
-  "next": "Check the departure route on a fresh run. Isolated fence tests covered staged strides and camera turns. The existing Playtest stayed open.",
+  "build": "2.18.915",
+  "date": "2027-01-01T11:24:09-05:00",
+  "finding": "F1348 · All 39 new pairs reviewed in five street views. Three new socks. Confined Evergreen to the quarters and anchored the bows. All 1,920 car contacts clear.",
+  "next": "Review Sidewalk-Shoes.html and confirm the styling. Check full live encounters, scripted appearances outside 3D, and devices separately.",
   "read": {
-    "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
+    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "636fc9894716de263e5246610898958282d4dcfbc2b3e9bdd02304d2928c7904",
-    "QA_CHECKLIST.md": "361cede26e1b7be390b0e162fb35c2c064c2fee7fe7917b3b1db1ef53df3f302",
-    "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
+    "FEEDBACK_LOG.md": "55e17ec4641553bd1349d613d8bbca186388895b10a01b8a3713fb8770753d6a",
+    "QA_CHECKLIST.md": "9e026721dca1578480203c68e318cfc9533cfd3176743712a4915f99e3185e8d",
+    "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
+    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
     "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
-    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
     "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a"
   },
   "watch": {

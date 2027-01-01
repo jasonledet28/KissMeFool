@@ -8,6 +8,7 @@ function deviceSettingsPage(area){
   ['shoes','High-top scale',70,150],
   ['joystick','Joystick scale',75,150],
   ['jump','Jump scale',75,150],
+  ['runSpeed','Run speed (% of walk)',100,250],
   ['pocket','Pocket size',75,150],
   ['pocketTop','Pocket top',0,200],
   ['pocketEdge','Pocket left',0,200],

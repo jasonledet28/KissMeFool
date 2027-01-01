@@ -746,6 +746,7 @@ globalThis.BLOCK_STORY=(()=>{
    item.style.cssText='flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center'
    if(use){
     item.style.cssText+=';background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;position:relative;z-index:1;font:inherit;color:inherit'
+    item.className='pocketTool'
     item.onclick=use
    }
    item.innerHTML=art+'<small>'+name+'</small>'

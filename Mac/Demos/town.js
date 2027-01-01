@@ -1258,11 +1258,44 @@ function makeTown3(key,bundle,images,solver=liveActor){
  return {root,pose,baseline:397,performance:{body,head,legs,eyes,mouth,accents,listen:dee?moveArms:null,iris:role==='r24'?head.getObjectByName('eyes'):null,arms:moveArms?.joints||arms,after:followCord}}
 }
 
-// Only borrow a sprite during its ordinary saved-rig pass. Vehicles,
-// sequences with held objects, custom replacements and distant actors
-// keep the original painter and all of its interaction coordinates.
+// Reuse the crossing's two real shoe openings. A transfer moves the
+// character, while the gameplay shoes continue to own the stride.
+function fitBorrower3(h,u){
+ const {root,performance:rig}=h,wear=u.wear3
+ if(!rig?.legs?.rideLegs)return
+ const collars=wear?.feet?(h.collars??=[V(),V()]):null
+ if(collars){
+  root.updateWorldMatrix(true,false)
+  for(let i=0;i<2;i++)gran.shoeOpening(i,collars[i],root)
+ }
+ root.userData.borrowedShoes=collars
+ for(const l of rig.legs.rideLegs)l.shoe.visible=!collars
+ if(wear?.pack&&!h.pack){
+  h.pack=group(rig.body,0,32,-36)
+  paintMesh(egg(h.pack,0xefb640,0,0,0,30,38,16),174)
+  paintMesh(box(h.pack,ink,0,-6,-15,37,3,3),175)
+ }
+ if(h.pack)h.pack.visible=!!wear?.pack
+ const n=wear?.parcels||0
+ if(n&&!h.load){
+  const hand=rig.arms?.find?.(arm=>arm.side>0)?.wrist
+  h.load=group(hand||rig.body,hand?0:65,hand?0:10,hand?0:38)
+ }
+ if(h.load){
+  while(h.load.children.length<n){
+   const parcel=group(h.load,0,13+26*h.load.children.length,0)
+   paintMesh(box(parcel,0xd3a56e,0,0,0,54,25,38),177)
+   paintMesh(box(parcel,paper,0,8,0,10,11,40),178)
+  }
+  h.load.children.forEach((child,i)=>child.visible=i<n)
+ }
+}
+
+// Resolve named models by identity. Reordering the Studio list must never
+// change which renderer a character uses. Discard fits on a new Playtest.
 const syncTown3=(()=>{
- const keys=new Map(Object.entries(castRoles).slice(31,79).map(([k,id])=>[id,k]))
+ const keys=new Map(Object.entries(castRoles).filter(([,id])=>!(/^(?:ballmouse|capbird|b\d+|r(?:3[3-9]|[45]\d|6[0-2]))$/.test(id))).map(([k,id])=>[id,k]))
+ syncTown3.parts=[...keys.values()]
  const pool=new Map(),hidden=new Map(),failed=new Set()
  let rigs,images,solver
  function syncTown3(t,active){
@@ -1272,23 +1305,32 @@ const syncTown3=(()=>{
    for(let i=0;i<slots.used;i++)slots[i].root.visible=false
    slots.used=0
   }
-  if(!active||!solver||INTERIOR.on)return false
+  if(!active||!solver)return false
   function show(src,key,size){
-   if(!key||!rigs?.[key]?.views?.front||failed.has(key)||hidden.has(src)||
-     !src.parent||!src.visible||!src.layers.mask||src.material?.visible===false)return
+   if(!key||!rigs?.[key]?.views?.front||hidden.has(src)||
+      !castSourceVisible(src)||(images.modelReady||images.ready)?.(key)===false)return
    const at=src.getWorldPosition(V())
-   // Nico can still be watched down the avenue after the player turns.
-   const range=src.chaseBall?64:26
-   if(cam.position.distanceToSquared(at)>range*range||images.ready?.(key)===false)return
-   if(!pool.has(key))pool.set(key,Object.assign([],{used:0}))
-   const slots=pool.get(key),u=src.userData
+   const u=src.userData,donor=u.reader&&keys.get(readerBody3(u.reader))
+   if(donor&&(images.modelReady||images.ready)?.(donor)===false)return
+   const slot=u.reader?key+'#reader'+u.readerId:key
+   if(failed.has(slot))return
+   if(!pool.has(slot))pool.set(slot,Object.assign([],{used:0}))
+   const slots=pool.get(slot)
    try{
     const h=slots[slots.used]??=makeTown3(key,rigs[key],images,solver)
     h.root.visible=false
     h.root.position.copy(at)
+    if(u.wear3?.feet)h.root.position.set(P.x,P.y+.105,P.z)
     h.root.scale.setScalar(size)
     h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
-    if(!holdCastPose(h.root,src,t))h.pose(u,t,!!u.actorHeight)
+    if(u.wear3||h.wearing||isRide3(u.act)||!holdCastPose(h.root,src,t)){
+     if(u.wear3||h.wearing)fitBorrower3(h,u)
+     h.wearing=!!u.wear3
+     h.releaseRide?.()
+     h.pose(u,t,!!u.actorHeight)
+     if(isRide3(u.act))poseRide3(h,src,u,t,size)
+     if(u.reader)poseReader3(h,src,u,t,size,role=>makeTown3(keys.get(role),rigs[keys.get(role)],images,solver))
+    }
     const {stanceWidth,soleLift}=h.root.userData
     u.modelSpan=(stanceWidth||0)*size
     u.profileSpan=h.root.userData.profileWidth*size
@@ -1311,17 +1353,31 @@ const syncTown3=(()=>{
     }
     h.root.visible=true;slots.used++
     hidden.set(src,src.layers.mask);src.layers.mask=0
-   }catch(e){failed.add(key);console.warn('Using saved art for',key,e)}
+   }catch(e){
+    failed.add(slot)
+    if(slots[slots.used])slots[slots.used].root.visible=false
+    console.warn('Using saved art for',slot,e)
+   }
   }
   const runner=globalThis.INTRO?.chaseRunner
   if(runner)show(runner,keys.get('nico'),runner.userData.size)
-  for(const src of placed3)show(src,keys.get(src.userData.neighborRole),src.userData.actorHeight*1.35/480)
-  for(const list of [people,sidewalkPeople])for(const {m} of list){
-   const key=m?.userData.townPart
-   if(key&&keys.get(castRoles[key])===key)show(m,key,globalThis.labCastUnits?.[castRoles[key]]??m.scale.x/480)
+  for(const src of placed3){
+   const u=src.userData
+   const unit=u.sodaKid?src.scale.x/400:u.modelUnit3||u.actorHeight*1.35/480
+   show(src,keys.get(u.modelRole3||u.neighborRole),unit)
   }
   return hidden.size>0
  }
- syncTown3.setup=(r,i,s)=>{rigs=r;images=i;solver=s}
+ syncTown3.setup=(r,i,s)=>{
+  for(const slots of pool.values())for(const h of slots){
+   h.root.parent?.remove(h.root)
+   h.root.traverse(m=>{
+    m.geometry?.dispose()
+    for(const mat of [m.material].flat())if(mat){mat.map?.dispose();mat.dispose()}
+   })
+  }
+  pool.clear();failed.clear()
+  rigs=r;images=i;solver=s
+ }
  return syncTown3
 })()

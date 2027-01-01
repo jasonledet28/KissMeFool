@@ -675,7 +675,7 @@ const syncFlock3=(()=>{
   }
   if(!active||INTERIOR.on)return false
   function show(src,role,u,size,native){
-   if(!src?.visible||!src.parent||!src.layers.mask||src.material?.visible===false||hidden.has(src)||!(size>0))return
+   if(!castSourceVisible(src)||hidden.has(src)||!(size>0))return
    if(!pool.has(role))pool.set(role,Object.assign([],{used:0}))
    const actors=pool.get(role),h=actors[actors.used++]??=make(role)
    hidden.set(src,src.layers.mask);src.layers.mask=0
@@ -718,7 +718,7 @@ const syncFlock3=(()=>{
   if(typeof pigeons!=='undefined')for(const bird of pigeons){
    if(!bird.rg||!bird.k||bird.k>19||bird.guide||bird.wild||bird.wireCard||bird.repair||bird.grip||bird.striking||bird.nestTime!=null)continue
    const g=bird.rg,src=bird.m
-   if(cam.position.distanceToSquared(src.position)>60*60)continue
+   if(!castSourceVisible(src))continue
    const act=g.ww>.01?(bird.dodge>0?'Run':'Walk'):'Idle'
    show(src,'b'+bird.k,{act,phase:g.ph},globalThis.labCastUnits?.['b'+bird.k]??src.scale.x/185,bird)
   }

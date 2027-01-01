@@ -94,7 +94,9 @@ function dominoTable(t,status){
     return {x:544+(i%cols-(cols-1)/2)*gap,y:hand?107:rows===1?935:855+123*Math.floor(i/cols),w,a:0};
   }
   function hit(x,y,w,h,fn){hits.push({x,y,w,h,fn})}
+  let buttonPaint;
   function paint(){
+    buttonPaint=globalThis.scribbleButtonPaint;
     const {hands,turn,chain,stock,winner}=t.game,over=winner!==null;
     const moves=over||turn?[]:rules.moves(t.game);
     const legal=moves.filter(m=>m.index===selected);
@@ -160,9 +162,11 @@ function dominoTable(t,status){
           continue;
         }
         const r=Math.max(16,Math.min(34,.35*p.w));
-        dot(x,y,r+4,ink);dot(x,y,r,gold);
-        box(x-r*.62,y-r*.15,r*1.24,r*.30,2,ink,null);
-        box(x-r*.15,y-r*.62,r*.30,r*1.24,2,ink,null);
+        const base=buttonPaint?.('dominoPlace','base',gold)??gold;
+        const mark=buttonPaint?.('dominoPlace','ink',ink)??ink;
+        dot(x,y,r+4,mark);dot(x,y,r,base);
+        box(x-r*.62,y-r*.15,r*1.24,r*.30,2,mark,null);
+        box(x-r*.15,y-r*.62,r*.30,r*1.24,2,mark,null);
         hit(x,y,158,158,()=>travel(m));
         if(legal.filter(q=>q.parent===end.parent).length===1)
           hit(p.x,p.y,p.d%2?p.w:2*p.w,p.d%2?2*p.w:p.w,()=>travel(m));
@@ -172,8 +176,11 @@ function dominoTable(t,status){
       const total=h=>h.reduce((n,[a,b])=>n+(a<0?7:a)+(b<0?7:b),0);
       text('Pips left   '+total(hands[0])+'  /  '+total(hands[1]),544,191,27);
     }else if(!turn&&!moves.length){
-      box(402,663,284,105,40,gold);
-      text(stock.length?'Draw  ·  '+stock.length:'Pass',544,715,44,ink);
+      const action=stock.length?'dominoDraw':'dominoPass';
+      const base=buttonPaint?.(action,'base',gold)??gold;
+      const label=buttonPaint?.(action,'ink',ink)??ink;
+      box(402,663,284,105,40,base,label);
+      text(stock.length?'Draw  ·  '+stock.length:'Pass',544,715,44,label);
       hit(544,715,310,132,()=>{rules.draw(t.game);selected=-1;timer=.74;paint()});
     }else if(!chain.length)text('Smileys are wild',544,666,34,gold);
     if(flight){
@@ -189,6 +196,7 @@ function dominoTable(t,status){
   }
   function frame(dt){
     if(!flight){
+      if(buttonPaint!==globalThis.scribbleButtonPaint)paint();
       if(t.game.winner!==null||!t.game.turn||(timer-=dt)>0)return;
       const m=rules.choose(t.game);
       if(m)travel(m);

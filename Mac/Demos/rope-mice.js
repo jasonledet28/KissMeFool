@@ -550,7 +550,7 @@ const syncRope3=(()=>{
  }
  function place(h,i,t){
   const src=h?.m
-  if(!src?.parent||!src.visible||!src.layers.mask||src.parent!==scene||cam.position.distanceToSquared(src.position)>32*32)return false
+  if(!src?.parent||!src.visible||!src.layers.mask||src.parent!==scene||!castSourceVisible(src))return false
   const actor=actors[i]??(actors[i]=make(h.ch))
   const unit=globalThis.labCastUnits?.['r'+h.ch]??scale
   actor.root.scale.setScalar(unit)

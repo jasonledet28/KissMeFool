@@ -1,6 +1,8 @@
 // Foot Rocker samples. Artwork is registered to the moving upper on the
 // fourteen player drawings. Never modify the shared shoe or its laces.
-globalThis.DESIGNER_SHOES=(()=>{
+// Shared print recipes. The cast uses the original canvas drawings without
+// loading the player's fitting room, pose masks or equipped accessories.
+function makeShoePrintCatalog(){
  const milk='#fff5da',sun='#ffcb3d',chili='#ec573c',blue='#2769ae',sea='#408d8c',pine='#195549',
   mint='#96dbbd',rust='#b04634',rose='#fc9cab',berry='#b53859',denim='#344f72',leaf='#7d9941',
   sky='#91c5de',lime='#bfdc51',gold='#dc8a30',lilac='#b7a4dc',plum='#633d72',night='#34314e',coal='#383638'
@@ -404,6 +406,11 @@ globalThis.DESIGNER_SHOES=(()=>{
   for(const [x,y] of [[15,23],[68,57],[25,110],[65,144],[81,116],[132,32],[34,77],[143,154]])dot(x,y,6)
  },sky)
 
+ return {styles,collections,printKit}
+}
+
+globalThis.DESIGNER_SHOES=(()=>{
+ const {styles,collections,printKit}=makeShoePrintCatalog()
  // Foxing stripe and lower band y at x=85, then axes of the quarter
  // panel in the source. Its origin travels with the yellow smile patch.
  const panels={

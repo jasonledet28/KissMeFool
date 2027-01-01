@@ -94,7 +94,7 @@ const dialogueStudio=(()=>{
   const text=dialogueText(c.text.trim()||'…',{...examples,count:id==='countLast'?9:id==='countMid'?6:examples.count})
   const choice=id==='gumHelp'&&index===list.length-1
   const label=dialogueLabel(c)
-  el.innerHTML=`<style>#dlNo{display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:#f5efe0;padding:8px}#dlNo svg{width:24px;height:24px}#dlNext[aria-label="Next"]:enabled svg{${nudgeStyle}</style>
+  el.innerHTML=`<style>#dlNo{display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:#f5efe0;padding:8px}#dlNo svg{width:24px;height:24px}${nudgeStyle}</style>
   <div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
   ${badge(cardReaction(id,list,index))}
   <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
@@ -105,7 +105,11 @@ const dialogueStudio=(()=>{
   <hr><button data-edit=reset ${changed(id)?'':'disabled'}>Reset sequence</button>
   <p>Reset restores the original dialogue and icons for this sequence.</p>`
   const words=get('dlWords'),rest=get('dlRest'),cloud=el.querySelector('.dlCloud')
-  const sizes=labDesign.read('introBox',reviews.appearance||{})
+  const bank=reviews.appearance||{}
+  const sizes=labDesign.read('introBox',bank)
+  const action=choice?'acceptChoice':label?'wordChoice':c.button==='check'?'bubble':'introBox'
+  const style=(id,target)=>labDesign.buttonCSS(id,labDesign.read(id,bank),target)
+  el.querySelector('style').textContent+=style(action,'#dlNext')+style('declineChoice','#dlNo')
   cloud.querySelector('b').style.fontSize=sizes.nameSize+'px'
   words.style.fontSize=rest.style.fontSize=sizes.size+'px'
   let n=animate?0:text.length
@@ -220,6 +224,7 @@ const dialogueStudio=(()=>{
  let placed=false
  return {
   stop(){stop();observer.disconnect()},
+  glyph,
   selectScript(key){id=key;index=0;filter=''},
   enter(fromWorld){placed=fromWorld},
   draw(a){

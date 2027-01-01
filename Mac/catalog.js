@@ -52,7 +52,7 @@ const assetSections={
  Furniture:[],Collectibles:[],Posters:[],Vinyl:[],
  Buildings:['Buildings','Landmarks','Fire escapes'],
  Exterior:['Street furniture','Lighting','Fences','Signs','Ground details','Kit parts'],
- Nature:['Trees','Plants'],Vehicles:['Vehicles'],Props:['Props']
+ Nature:['Trees','Plants'],Vehicles:['Vehicles'],Props:['Props'],Effects:[]
 }
 const collectionSection=s=>s==='Furniture'||s==='Collectibles'
 const wallGroups=['Posters','Vinyl']
@@ -60,7 +60,7 @@ const wallEntries=()=>typeof wallCatalogs==='undefined'?[]:wallGroups.flatMap(gr
 const removedPrints=()=>wallEntries().filter(r=>!assetAvailable(r.id))
 function assetCategoryBar(items=objectItems()){
  const active=items.filter(r=>assetAvailable(r.id))
- const counts={Posters:100,Vinyl:100,Furniture:ScribbleFurniture.items.length,Collectibles:ScribbleToys.items.length,Removed:items.length-active.length}
+ const counts={Effects:6,Posters:100,Vinyl:100,Furniture:ScribbleFurniture.items.length,Collectibles:ScribbleToys.items.length,Removed:items.length-active.length}
  if(typeof wallCatalogs!=='undefined'){
   for(const group of wallGroups)counts[group]=wallCatalogs[group].filter(r=>assetAvailable(r.id)).length
   counts.Removed+=removedPrints().length
@@ -139,6 +139,7 @@ function openWallDialog(state,room){
  dialog.append(view);dialog.showModal()
 }
 function browseCatalog(){
+ if(!isPeople()&&browsing().section==='Effects')return assetCategoryBar()+constructionShelf()
  const state=browsing(),people=isPeople()
  if(!people&&['Posters','Vinyl'].includes(state.section))return wallShelf(state)
  if(people&&state.group==='Custom'&&!Object.keys(library.cast).some(k=>!castIndex[k]))state.group='All'
@@ -193,6 +194,7 @@ function filterCatalog(value){
 }
 function bindCatalog(){
  stopCatalogTiles()
+ if(!isPeople()&&browsing().section==='Effects'){lazy.disconnect();return bindConstructionReview()}
  lazy.disconnect()
  const tools=get('characterTools')
  if(tools)tools.onchange=()=>{

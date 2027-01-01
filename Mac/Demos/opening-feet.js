@@ -41,11 +41,13 @@ function streetStride(S,weight,k,height){
 // perspective view looks down inside the collar and obscures the heel.
 // Keep perspective between feet and full 3D rotation within each step.
 const streetInk=shoeToon.clone()
+// Cloning uniforms would freeze the finish at the instant the game starts.
+streetInk.uniforms=shoeToon.uniforms
 streetInk.vertexShader=`
  attribute vec4 pigment;
- attribute vec3 soleUV;
+ attribute vec4 soleUV;
  varying vec4 tint;
- varying vec3 vP,outsole;
+ varying vec3 vP;varying vec4 outsole;
  void main(){
    tint=pigment;outsole=soleUV;
    vec3 center=vec3(21.,0.,0.);

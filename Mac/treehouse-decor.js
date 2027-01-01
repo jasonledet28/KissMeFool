@@ -7,17 +7,32 @@ const treehouseDecor=(()=>{
  chair.hidden=true
  chair.setAttribute('aria-label','Decorate treehouse')
  chair.innerHTML=decorateChairArt
- // Done and the selection controls keep the shared round rim.
- const rim=document.querySelector('#mapClose svg path').outerHTML
- const round=icon=>'<svg class="roundArt" aria-hidden="true" viewBox="0 0 48 48">'+rim+
-  '<g transform="translate(10 10)"><svg width="28" height="28">'+icon+'</svg></g></svg>'
  panel.id='decorateRoom'
  panel.setAttribute('aria-label','Decorate treehouse')
+ // Share the hand-drawn shape and line boil without the close button's rim.
+ const face=document.querySelector('#mapClose svg path').getAttribute('d')
+ const checkmark=document.querySelector('#bubbleClose svg')
  const controls=(()=>{
-  const pen=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+  const arrow='M31.5 34.2C22 41 10.5 34.4 11.4 23.3C12.1 11 29.5 6.9 34.7 21M26.5 18.4L35 22L36.8 13.8'
+  const turn=id=>`<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+   <defs><mask id="${id}">
+    <rect width="48" height="48" fill="white"/>
+    <path d="${arrow}" stroke="black" stroke-width="5.2" fill="none"/>
+   </mask></defs>
+   <circle cx="24" cy="24" r="22.5" fill="#292725" mask="url(#${id})"/>
+  </svg>`
   return {
-   turn:pen('M20 10C18 1 6 1 4 9S10 25 18 18M14 9L20.5 11 21 4.5'),
-   away:pen('M3.5 6.5Q12 6 20.5 6.5M9 6L9.5 3H14.5L15 6M5.5 7L6.6 20Q12 21.5 17.6 20L18.6 7M10 10.5L10.3 16.7M14.2 10.5L14 16.7'),
+   done:`<svg class="gameCloseArt" viewBox="2 2 44 44" aria-hidden="true"><path d="${face}"/>
+    <g transform="translate(6 6) scale(1.125)">${checkmark.querySelector('path').outerHTML}</g>
+   </svg>`,
+   turn,
+   away:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" fill="#fff9e9" stroke="#261f1b" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17.6 11.2C17.3 4 17.7 3.4 23.5 3.2 29.3 3 30 3.8 30.3 11Z"/>
+  <path d="M8 14.2Q8.6 26 10.3 40.4C10.7 44.2 12.6 44.8 23.7 44.9 35.7 45 37.1 44 37.6 40.1Q39.2 27.3 40 13.9Z"/>
+  <path fill="#efdfbf" stroke="none" d="M10.1 16 38 15.8 37.4 22Q25 20.4 10.4 21.7Z"/>
+  <path d="M4 15.8C4 11.5 6.4 9.9 10.8 9.6Q23.7 8.4 36.6 9.2C41.3 9.5 43.9 11.2 44 15.7Q44.1 17.1 42.2 17Q24 16.5 5.7 17.4 3.9 17.4 4 15.8Z"/>
+  <path fill="none" stroke-width="2.7" d="M16.6 24Q17 31 17.7 37.4M24 23.7 24.1 38.1M31.5 23.8Q31.1 31 30.5 37.2"/>
+</svg>`,
    prizes:'<svg aria-hidden="true" viewBox="0 0 66 48" fill="none" stroke="#352735" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+
     '<path d="M33 2V12M29 11C15 16 14 27 22 33M37 11C50 16 52 27 44 33"/>'+
     '<path fill="#82dfbd" d="M26 8Q33 6.5 40 8V15Q35 16.5 26 15Z"/>'+
@@ -26,16 +41,19 @@ const treehouseDecor=(()=>{
   }
  })()
 
- const checkmark=document.getElementById('bubbleClose').innerHTML
  panel.innerHTML=`<style>
  /* Keep the same cutout controls readable over the dark exterior. */
- #ui button.overCharcoal svg>circle{fill:#fffbed}
+ #ui button.overCharcoal svg>circle,#decorateRoom footer.overCharcoal svg>circle{fill:#fffbed}
  #ui #shoeStick.overCharcoal[data-art=B] .rim{fill:#fffbed;fill-opacity:.34}
  #ui #shoeStick.overCharcoal[data-art=B] .ticks{opacity:.9}
  #ui #shoeStick.overCharcoal[data-art=B] .cap{stroke-opacity:.85}
- #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:max(40px,var(--ui-top,40px));width:var(--ui-button-primary);height:var(--ui-button-primary);cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+ /* The watch face sits at y=140 in its 228-wide viewBox. Pocket's
+    outline spans y=5 to 56 of 64. Align the drawings in Walk only. */
+ body:has(> #decorateHome:not([hidden])){--decor-row-y:calc(var(--ui-top) + var(--watch-width) * 140 / 228)}
+ body:has(> #decorateHome:not([hidden])) #pocketButton{top:var(--decor-row-y);translate:0 calc(-100% * 30.5 / 64)}
+ #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:calc(var(--decor-row-y) - var(--ui-button-primary) / 2);width:var(--ui-button-primary);height:var(--ui-button-primary);cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
  body:has(#watchTask:not([hidden]),.taskAlert:not([hidden]),#gumCount[style*="display: flex"],#mHud[style*="display: block"],#p2Timer[style*="display: block"]) #decorateHome{top:calc(var(--task-top,var(--ui-top,12px)) + 72px)}
- #decorateHome>svg,#decorateRoom button>svg.roundArt{display:block;width:100%;height:100%;pointer-events:none}
+ #decorateHome>svg,#decorateRoom footer button>svg{display:block;width:100%;height:100%;pointer-events:none}
  #decorateHome>svg{filter:drop-shadow(0 3px 1px #2c231744)}
  #decorateHome:active>svg{scale:.96}
  #decorateRoom{--paper:#fcfaf4;--ink:#1a1a1a;--gold:#ffda68;--mint:#97e4aa;--side:max(40px,var(--ui-side,40px));--top:max(40px,var(--ui-top,40px));--bottom:max(40px,var(--ui-bottom,40px));--tray:clamp(222px,32vw,386px);margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:var(--paper);color:var(--ink);border:0;padding:0;font:900 clamp(14px,1.6vw,17px)/1.12 Nunito,ui-rounded,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -48,17 +66,23 @@ const treehouseDecor=(()=>{
  #decorateRoom main{position:relative;min-width:0;min-height:0;overflow:visible}
  #decorateRoom nav,#decorateRoom footer{display:flex;align-items:center;position:absolute;z-index:1;pointer-events:none;left:var(--side);right:var(--side);gap:6px}
  #decorateRoom main button,#decorateRoom .trayToggle{pointer-events:auto;flex:none;display:block;width:var(--ui-button-secondary);aspect-ratio:1;background:none;color:#2a2118;border:0;padding:0;border-radius:50%}
- #decorateRoom .done{width:var(--ui-button-primary)}
+ #decorateRoom .done{width:calc(var(--ui-button-primary) + 16px)}
+ #decorateRoom .done svg>path{fill:#209753}
+ #decorateRoom .done g path{stroke:#fff;stroke-width:4.2}
+ #decorateRoom .done.problem svg>path{fill:#b83731}
+ @media(prefers-reduced-motion:reduce){
+ #decorateRoom button.done{filter:none!important}
+ }
  #decorateRoom main button[hidden]{display:none}
- #decorateRoom nav{top:var(--top);justify-content:flex-end}
+ #decorateRoom nav{top:var(--top);justify-content:flex-start;z-index:4}
  #decorateRoom .notice{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- #decorateRoom button.problem .roundArt>path{fill:#ffd6c8;stroke:#b83731}
  #decorateRoom .view{cursor:grab;position:absolute;inset:0;touch-action:none}
  #decorateRoom .view:active{cursor:grabbing}
  #decorateRoom .view canvas,#decorateRoom .view svg{position:absolute;width:100%;height:100%;inset:0}
  #decorateRoom .view svg{pointer-events:none}
  #decorateRoom footer{justify-content:center;bottom:var(--bottom)}
  #decorateRoom .turnLeft>svg{transform:scaleX(-1)}
+ #decorateRoom .away{border-radius:8px;margin-left:6px}
  #decorateRoom .grabPreview[hidden]{display:none}
  #decorateRoom .grabPreview{position:absolute;pointer-events:none;z-index:3;width:72px;height:72px;transform:translate(-50%,-75%);background:var(--paper);border:3px solid var(--ink);border-radius:50%;box-shadow:0 4px 0 #291f1833}
  #decorateRoom.carrying{cursor:grabbing}
@@ -67,7 +91,6 @@ const treehouseDecor=(()=>{
  #decorateRoom aside{--pad:12px;position:relative;z-index:2;min-height:0;min-width:0;border-left:3px solid #29221f;background:var(--paper);display:flex;flex-direction:column;gap:9px;padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) var(--pad)}
  #decorateRoom aside:before{content:"";position:absolute;inset:0 auto 0 4px;pointer-events:none;border-left:1.5px dashed #b89a73}
  #decorateRoom:is(.trayHidden,.carrying) aside{transform:translateX(100%)}
- #decorateRoom:is(.trayHidden,.carrying) .done{transform:translateX(var(--tray))}
  #decorateRoom:is(.trayHidden,.carrying) footer{transform:translateX(calc(var(--tray) / 2))}
  #decorateRoom.carrying aside{pointer-events:none}
  #decorateRoom.carrying .trayToggle{visibility:hidden}
@@ -75,8 +98,8 @@ const treehouseDecor=(()=>{
  #decorateRoom .trayToggle:active{scale:1;background:#ffc849}
  #decorateRoom .trayToggle .arrow{width:28px;height:28px;pointer-events:none}
  @media(prefers-reduced-motion:no-preference){
- #decorateRoom aside,#decorateRoom .done,#decorateRoom footer{transition:transform 210ms cubic-bezier(.2,.75,.25,1)}
- #decorateRoom.carrying aside,#decorateRoom.carrying .done,#decorateRoom.carrying footer{transition-duration:155ms}
+ #decorateRoom aside,#decorateRoom footer{transition:transform 210ms cubic-bezier(.2,.75,.25,1)}
+ #decorateRoom.carrying aside,#decorateRoom.carrying footer{transition-duration:155ms}
  }
  #decorateRoom header{--tab:51px;display:flex;gap:5px;flex:none}
  #decorateRoom .categories{display:flex;gap:5px;overflow-x:auto;padding-right:2px;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -102,7 +125,6 @@ const treehouseDecor=(()=>{
  #decorateRoom[open]{--trayHeight:calc(160px + env(safe-area-inset-bottom));grid-template-columns:1fr;grid-template-rows:1fr var(--trayHeight)}
  #decorateRoom:is(.trayHidden,.carrying) aside{transform:translateY(100%)}
  #decorateRoom:is(.trayHidden,.carrying) footer{transform:translateY(var(--trayHeight))}
- #decorateRoom:is(.trayHidden,.carrying) .done{transform:none}
  #decorateRoom footer{right:calc(var(--side) + 56px);bottom:8px}
  #decorateRoom:is(.trayHidden,.carrying) footer{bottom:calc(var(--bottom) + 2px)}
  #decorateRoom .trayToggle{right:var(--side);top:auto;bottom:calc(100% + 3px);width:56px;height:48px;margin:0;border:3px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0}
@@ -115,13 +137,13 @@ const treehouseDecor=(()=>{
  }
  #decorateRoom section button.grabbable{-webkit-touch-callout:none;cursor:grab}
  </style><main><nav>
- <button class="done" aria-label="Done">${round(checkmark)}</button></nav>
+ <button class="done" aria-label="Done">${controls.done}</button></nav>
  <div class="notice" role="status"></div>
  <div class="view"><canvas></canvas><svg><polygon fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/></svg></div>
  <footer>
- <button class="turnLeft" aria-label="Rotate left">${round(controls.turn)}</button>
- <button class="turnRight" aria-label="Rotate right">${round(controls.turn)}</button>
- <button class="away" aria-label="Remove furniture">${round(controls.away)}</button>
+ <button class="turnLeft" aria-label="Rotate left">${controls.turn('decorTurnLeft')}</button>
+ <button class="turnRight" aria-label="Rotate right">${controls.turn('decorTurnRight')}</button>
+ <button class="away" aria-label="Remove furniture">${controls.away}</button>
  </footer></main>
  <canvas class="grabPreview" width="128" height="128" hidden></canvas>
  <aside><button class="trayToggle" aria-controls="decorCategories decorFurniture">
@@ -220,7 +242,7 @@ const treehouseDecor=(()=>{
    if(placed===b.classList.contains('placed'))continue
    b.classList.toggle('placed',placed)
    b.setAttribute('aria-label',placed?b.dataset.name+', in the room':b.dataset.name)
-   if(placed)b.insertAdjacentHTML('beforeend',checkmark)
+   if(placed)b.append(checkmark.cloneNode(true))
    else b.querySelector('svg')?.remove()
   }
  }
@@ -263,7 +285,7 @@ const treehouseDecor=(()=>{
   return connected()?'':'Leave a path to the bed and door'
  }
  // Orbit the same spot and heading as Walk. The game camera stays parked
- // until Done or Cancel, including its pitch and any saved look offsets.
+ // until Done, including its pitch and any saved look offsets.
  let yaw,tilt
  const limit=(v,a,b)=>Math.max(a,Math.min(b,v))
  function positionCamera(){
@@ -517,6 +539,7 @@ const treehouseDecor=(()=>{
  const trayToggle=$('.trayToggle')
  function setTrayHidden(hidden){
   panel.classList.toggle('trayHidden',hidden)
+  requestAnimationFrame(updateTurnContrast)
   tabs.inert=tray.inert=hidden
   trayToggle.setAttribute('aria-expanded',String(!hidden))
   trayToggle.querySelector('.arrow path').setAttribute('d',hidden?'M18 5Q13 9 9 14Q13 19 18 23':'M10 5Q15 9 19 14Q15 19 10 23')
@@ -720,8 +743,8 @@ const treehouseDecor=(()=>{
   inp.F=inp.B=inp.L=inp.R=false
   panel.close();chair.hidden=false
  }
- function cancel(){if(!saving){finish(null,true);close()}}
- panel.oncancel=e=>{e.preventDefault();cancel()}
+ // Escape or system Back may cancel a grab. Only Done exits the room editor.
+ panel.oncancel=e=>{e.preventDefault();if(drag)finish(null,true)}
  $('.done').onclick=async()=>{
   if(drag||saving)return
   if(JSON.stringify(rows)===JSON.stringify(room.getFurniture())){close();return}
@@ -796,11 +819,28 @@ const treehouseDecor=(()=>{
   targets=null
  }
  window.addEventListener('resize',resetContrast)
+ function setRoomBounds(r){
+  shell.min.set(O.x-r.w/2,O.y,O.z-r.d/2)
+  shell.max.set(O.x+r.w/2,O.y+r.h,O.z+r.d/2)
+ }
+ // Sample the lower arc where the cutout first meets the dark edge.
+ // Switch both discs together, leaving the arrows transparent.
+ const footer=$('footer'),turnButtons=[$('.turnLeft'),$('.turnRight')]
+ function updateTurnContrast(){
+  if(!panel.open||selected<0||panel.classList.contains('carrying'))return
+  setRoomBounds(room)
+  const dark=!shell.containsPoint(camera.position)&&turnButtons.some(el=>{
+   const b=el.getBoundingClientRect()
+   sight.setFromCamera({x:(b.left+b.right)/rect.width-1,y:1-2*(b.top+b.height*.78)/rect.height},camera)
+   return !sight.ray.intersectsBox(shell)
+  })
+  footer.classList.toggle('overCharcoal',dark)
+ }
+ footer.ontransitionend=updateTurnContrast
  function updateContrast(){
   const r=INTERIOR.room
   if(!INTERIOR.on||INTERIOR.roomKey!=='treehouse'||!r)return resetContrast()
-  shell.min.set(O.x-r.w/2,O.y,O.z-r.d/2)
-  shell.max.set(O.x+r.w/2,O.y+r.h,O.z+r.d/2)
+  setRoomBounds(r)
   if(shell.containsPoint(cam.position))return resetContrast()
   targets??=walkControls.map(el=>{
    const b=el.getBoundingClientRect()
@@ -828,7 +868,7 @@ const treehouseDecor=(()=>{
    if(t>=1)settle=null
    update()
   }
-  if(dirty)draw()
+  if(dirty){updateTurnContrast();draw()}
   return true
  }}
 })()

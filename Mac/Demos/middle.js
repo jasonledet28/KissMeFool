@@ -187,6 +187,7 @@ function pigeon(){
  return p
 }
 function bloom(){
+ const silver=0xd0d1ce,marigold=0xf2b84e
  const f=(a,b)=>a+(b-a)*t
  const p=group(null,'Mrs. Bloom')
  for(const s of [-1,1]){
@@ -202,7 +203,7 @@ function bloom(){
  },96)
  const coat=group(p,'Coat')
  const rows=[[85,0,0],[85,f(64,55),f(43,42)],[87,f(63,57),f(42.5,44)],[93,f(59,56),f(39.8,44)],[f(125,124),46,f(31,36)],[f(153,151),f(39,40),f(26.3,30)],[f(161,160),f(34,36.5),f(23,28)],[f(168,166),f(22,25),f(15,22)],[f(169,167),0,0]]
- skin(coat,milk,rows,([y,r,d],a)=>[r*sin(a),y+(y<94?4*(1-t)*sin(a)**2:0),d*cos(a)],56)
+ skin(coat,marigold,rows,([y,r,d],a)=>[r*sin(a),y+(y<94?4*(1-t)*sin(a)**2:0),d*cos(a)],56)
  if(t<.75)collar(coat,rows,t)
  const rim=t>.5?cocoa:ink
  rope(coat,rim,f(1.48,.8),Array.from({length:48},(_,i)=>{let a=TAU*i/48;return [f(64,56.7)*sin(a),f(85+4*sin(a)**2,91.7),f(43.4,44.7)*cos(a)]}),true,true)
@@ -217,7 +218,7 @@ function bloom(){
   sleeve.rotation.z=s*f(s===1?.65:.505,.53)
   sleeve.rotation.x=f(s===1?-.35:.36,0)
   const cuff=f(-40,-37),w=14+t
-  accent(lathe(sleeve,milk,[[cuff,0],[cuff,w],[cuff+4,w],[-12,f(13.3,14.5)],[2,f(12.7,13.5)],[9,9.5],[13,5],[14,0]],24),-4)
+  accent(lathe(sleeve,marigold,[[cuff,0],[cuff,w],[cuff+4,w],[-12,f(13.3,14.5)],[2,f(12.7,13.5)],[9,9.5],[13,5],[14,0]],24),-4)
   accent(lathe(sleeve,rim,[[cuff+5,w+.4],[cuff+6.3,w+.4]],24),-4)
   if(t<.5)accent(rope(sleeve,ink,.65,[[-s*10,-26,10],[-s*4,-27,13.2]]),-4)
   const by=f(117,124)
@@ -251,22 +252,22 @@ function bloom(){
  accent(ball(head,milk,0,-t,f(3,1),45,f(42,41),39,36),-5)
  const hair=group(head,'Hair')
  // The nape recedes as the outer ring of curls becomes more pronounced.
- accent(ball(hair,milk,0,f(12,15),-12,f(54,50),f(49,45),f(43,39),32),-9)
+ accent(ball(hair,silver,0,f(12,15),-12,f(54,50),f(49,45),f(43,39),32),-9)
  for(let j=0;j<13;j++){
   const a=j*TAU/13
-  accent(ball(hair,milk,sin(a)*f(41,40),f(10,15)+f(39,35)*cos(a),f(-22,-13),f(15.5,14),f(15,14),f(23,19),18),-9)
+  accent(ball(hair,silver,sin(a)*f(41,40),f(10,15)+f(39,35)*cos(a),f(-22,-13),f(15.5,14),f(15,14),f(23,19),18),-9)
  }
  const bun=group(hair,'Bun',f(5,0),f(59,57),f(-24,-18))
- accent(ball(bun,milk,f(-7,0),f(4,0),f(2,0),f(23,34),f(23,25),f(23,28),28),-8)
+ accent(ball(bun,silver,f(-7,0),f(4,0),f(2,0),f(23,34),f(23,25),f(23,28),28),-8)
  for(let j=0;j<6;j++){
   const a=j*TAU/6
-  accent(ball(bun,milk,22*sin(a),f(9,16)*cos(a),-2,f(15,13),f(10,12),f(17,13),18),-8)
+  accent(ball(bun,silver,22*sin(a),f(9,16)*cos(a),-2,f(15,13),f(10,12),f(17,13),18),-8)
  }
  for(const s of [-1,1]){
-  accent(ball(hair,milk,s*f(10,14),f(43,35),f(25,16),f(21,25),f(20,17),f(19,16),24),-9).rotation.z=-s*.18*t
-  accent(ball(hair,milk,s*33,f(37,27),f(20,14),19,f(17,15),f(19,16),24),-9).rotation.z=-s*.44*t
-  accent(ball(hair,milk,s*f(43,44),f(20,16),f(16,9),f(15,11),f(16,14),f(15,11),18),-9)
-  if(t<.5)accent(ball(hair,milk,s*46,9,10,10,11,13,18),-9)
+  accent(ball(hair,silver,s*f(10,14),f(43,35),f(25,16),f(21,25),f(20,17),f(19,16),24),-9).rotation.z=-s*.18*t
+  accent(ball(hair,silver,s*33,f(37,27),f(20,14),19,f(17,15),f(19,16),24),-9).rotation.z=-s*.44*t
+  accent(ball(hair,silver,s*f(43,44),f(20,16),f(16,9),f(15,11),f(16,14),f(15,11),18),-9)
+  if(t<.5)accent(ball(hair,silver,s*46,9,10,10,11,13,18),-9)
   ball(head,milk,44*s,f(-5,-4),f(7,-1),f(8.5,7),9,7.8,18)
   rod(head,ink,1.1,[47*s,-4,f(13,2)],[s*f(50,46),-14,f(13,3)])
   accent(ball(head,yellow,s*f(50,46),f(-14,-15),f(13,3),6,7-t,5.7))

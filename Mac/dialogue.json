@@ -57,7 +57,7 @@
       },
       {
         "speaker": "Ollie",
-        "text": "Jump, then tap Jump again on the way up. That’ll flip the board. Then we’ll try a spin.",
+        "text": "Slide your thumb up off Jump to flip the board. Then we’ll try a spin.",
         "button": "check"
       }
     ]
@@ -743,6 +743,20 @@
         "text": "One more piece and I can sit down!",
         "speaker": "Pigeon",
         "button": "check"
+      }
+    ]
+  },
+  "nestReturn": {
+    "group": "FTUE",
+    "title": "Pigeon returns · 10/10",
+    "event": "After the last pickup, Pigeon lands in front of the shoes and leads them back on foot.",
+    "cards": [
+      {
+        "text": "Ya did it! Follow me to my nest...",
+        "speaker": "Pigeon",
+        "button": "auto",
+        "seconds": 3,
+        "icon": "star"
       }
     ]
   },

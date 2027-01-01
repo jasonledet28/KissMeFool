@@ -171,7 +171,7 @@ const bloomPose=(()=>{
  hand.scale.z=1.6
  high.forEach((old,i)=>{
   rig.remove(old)
-  const shoe=makeCastSneaker(i?1:-1,true,true)
+  const shoe=makeCastSneaker(i?1:-1,true,true,'bloom')
   shoe.scale.setScalar(.735)
   // Keep the round patch on the quarter panel and fan the bow across
   // the tongue. Both stay seated as the entire shoe steps forward.
@@ -213,7 +213,7 @@ const bloomPose=(()=>{
   }
  }
  lip.sort((a,b)=>a-b)
- function opening(index,out){
+ function opening(index,out,space=rig){
   const f=pair[index],shoe=SHOES[index]
   if(shoes.visible&&f.m.visible&&lip.length>8){
    out.set(0,0,0)
@@ -225,8 +225,9 @@ const bloomPose=(()=>{
    shoe.card.userData.card.updateWorldMatrix(true,false)
    WARDROBE.shoeOpening(shoe,out)
   }
-  rig.worldToLocal(out)
+  space.worldToLocal(out)
  }
+ gran.shoeOpening=opening
  function link(mesh,a,b){
   mesh.position.lerpVectors(a,b,.5)
   mesh.scale.y=(dir.subVectors(b,a).length()+1)/mesh.geometry.parameters.height

@@ -54,6 +54,14 @@ async function test(){
  input.play.mode='scene'
  const scene=await begin(input)
  assert.equal(scene.size,72)
+ const model={views:{front:[{k:'face'}]},stock:{face:{url:'front',talk:{url:'voice'}},back:{url:'rear'}},custom:{}}
+ bridge.openingCast={roles:{B:'r1'},modelParts:['B','B']}
+ const warmed=await begin({play:{actors:[],liveRigs:{B:model}}})
+ assert(warmed.modelReady('B')&&warmed.has('front')&&warmed.has('voice')&&!warmed.has('rear'))
+ model.stock.face.url='edited'
+ const edited=await begin({play:{actors:[],liveRigs:{B:model}}})
+ assert(edited.has('edited')&&!edited.has('front')&&warmed.has('front'))
+ delete bridge.openingCast
  input.play.liveRigs.A.custom.mouth.url='broken'
  await assert.rejects(begin(input),/bad drawing/)
  console.log('Game startup passed • opening actors, deferred art, decode limit, shared drawings, launch isolation and failures')

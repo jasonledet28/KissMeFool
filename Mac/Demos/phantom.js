@@ -1,4 +1,4 @@
- function makeCastSneaker(side,mountain=false,kid=false){
+ function makeCastSneaker(side,mountain=false,kid=false,owner=null){
   // Shared sneaker profile in Animation Lab units. Ghost wears the .93 size.
   const shoe=new T.Group()
   shoe.name=side<0?'Ghost left high-top':'Ghost right high-top'
@@ -53,7 +53,11 @@
    return p
   }),n)
   // Follow the toe dome from one side to the other.
-  const seam=[],badges=[]
+  const seam=[],badges=[],center=kid?4.5:mountain?.8:-1.5
+  // The floating and corner pairs have a fixed mark on each panel.
+  // On the other high-tops one turn drives both ink and fill.
+  const wrapped=mountain&&owner!=='artist'&&owner!=='cop'
+  const badgeFit=shoe.userData.badge=new T.Vector2(wrapped?0:2,center)
   for(let i=-18;i<=18;i++){
    const q=i/18,y=(kid?12.5:9.3)+(kid?10.45:13.65)*(1-q*q),z=24+5*(1-q*q)**3
    if(mountain&&!kid){
@@ -63,14 +67,14 @@
   stroke(kid?1.12:.79,seam,42)
   for(const s of [-1,1]){
    const start=shoe.children.length
-   const mark=(z,y)=>surface(y,'z',z+(kid?6:mountain?2.3:0),s)
+   const mark=(z,y)=>surface(y,'z',z+center+1.5,s)
    stroke(.91,Array.from({length:29},(_,i)=>mark(-1.5+5.5*cos(i*PI/14),23.4+6.5*sin(i*PI/14))),28)
    for(const z of [-3.17,.17]){
     const v=mark(z,25)
     egg(shoe,ink,v.x,v.y,v.z,.9,1.14,.91,10)
    }
    stroke(.61,[mark(-3.9,22.3),mark(-1.5,20.5),mark(.9,22.3)],8)
-   if(mountain){
+   if(wrapped){
     const marks=shoe.children.slice(start),badge=group(shoe,0,0,0)
     badge.add(...marks)
     // Precompute the two quarter-view wraps on the sneaker surface.
@@ -108,11 +112,12 @@
   for(const y of [-6,-9.5])path(ties,ink,1.03,[V(-5,y,0),V(0,y+.44,.18),V(5,y+1,0)],9)
   shoe.userData.turnBow=a=>{
    const s=sin(a),w=abs(s)
+   const turn=abs(sin(2*a))*Math.sign(cos(a))
+   if(wrapped)badgeFit.set(w>.12?Math.sign(s):0,center+turn*5)
    // Favor the facing side of the rounded quarter panel as the boot
    // turns. Keep the smile clear of the rear contour and lace knot.
    for(const patch of badges){
     const {badge,side,strips}=patch
-    const turn=abs(sin(2*a))*Math.sign(cos(a))
     badge.visible=side*s>.12
     if(!badge.visible||abs(turn-patch.last)<.001)continue
     patch.last=turn
@@ -127,7 +132,17 @@
    ties.visible=w>.53
    bow.visible=cos(a)>-.45
   }
+  if(kid&&!wrapped){
+   // Seat the two corner characters' knots on the tongue. They clear
+   // the trousers during the car tuck and stay fixed in a camera orbit.
+   shoe.userData.turnBow(-side*.72)
+   bow.position.set(-side*7.2,31,14.8)
+  }
   shoe.traverse(o=>{if(o.isMesh)paintMesh(o,kid?(side<0?187:188):(side<0?152:153))})
+  if(owner){
+   const look=townFootwear[owner]
+   dressHighTop(shoe,look,look.print?townFabricMap(look.print,false):null,side,badgeFit)
+  }
   return shoe
  }
 // Ghost #006. Dimensions and timing are in the original 400-unit rig.
@@ -303,7 +318,7 @@ const ghostPose=(()=>{
   }`
  const feet=ghost.body.children.filter(m=>m.name==='Shin').map((shin,i)=>{
   shin.material=legInk
-  const side=i?1:-1,shoe=makeCastSneaker(side)
+  const side=i?1:-1,shoe=makeCastSneaker(side,false,false,'ghost')
   ghost.body.add(shoe)
   return {side,shoe,shin}
  })

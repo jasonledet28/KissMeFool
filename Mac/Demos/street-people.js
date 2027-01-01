@@ -7,7 +7,7 @@ const syncPeople3=(()=>{
  // sneaker turned out about its ankle while it rolls in travel direction.
  // Coffee Cop · Ink has a wider stance and a 1.44 Parts scale.
  function kidFeet(root,s,cop=false){
-  const shoe=add(root,makeCastSneaker(s,true,true))
+  const shoe=add(root,makeCastSneaker(s,true,true,cop?'cop':'artist'))
   shoe.name=(cop?'Coffee Cop':'Artist')+(s<0?' left high-top':' right high-top')
   if(cop)shoe.scale.set(.63*1.44,.63*1.44,.63*1.44)
   else shoe.scale.set(.64,.63,.64)
@@ -78,7 +78,6 @@ const syncPeople3=(()=>{
   // point of a traveling step as the camera pans.
   const stagger=s*(cop?10.08*out:9)*abs(sin(yaw))**6*(1-gait.weight)
   shoe.rotation.set(pitch,turn,0,'XYZ')
-  shoe.userData.turnBow(yaw-turn)
   shoe.position.set(s*(cop?24.48:14.2+3.4*sin(2*yaw)**2),foot.lift-low+(s<0?step*(cop?8:9):0),
     foot.z+advance+stagger-s*dip*16-(cop?13*(1-out):0))
   // Release the toe before the heel sweeps back. Preserve the
@@ -654,9 +653,9 @@ const syncPeople3=(()=>{
   return {root,body,head,cup,face,mouth,hat,capPin,seat,coffee,eyes,limbs,mist,shoulderHeight:77-drop}
  }
  function pose(m,role,t){
-  if(!m?.visible||!m.parent||m.material?.visible===false||hidden.has(m))return
+  if(!m?.visible||!m.parent||hidden.has(m))return
   const u=m.userData,corner=u.corner3,cop=role==='cop'
-  if((u.streetAlpha??1)<.12)return
+  if((u.streetAlpha??1)<=0)return
   const index=used[role]++,model=pool[role][index]??=(cop?copModel():kidModel())
   const {root,body,head,eyes,limbs,mist}=model
   hidden.set(m,m.layers.mask);m.layers.mask=0

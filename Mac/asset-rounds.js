@@ -178,7 +178,7 @@ function createReviewRounds({profiles,refresh,shop}){
   dialog.querySelector('button').onclick=()=>dialog.close()
   const groups={Drafts:[],Submitted:[],Votes:[]}
   const prints=typeof wallCatalogs==='undefined'?[]:Object.values(wallCatalogs).flat()
-  for(const {id,name,artist} of profiles||[...objectItems(),...prints]){
+  for(const {id,name,artist} of profiles||[...objectItems(),...prints,...(typeof effectReviewRows==='function'?effectReviewRows():[])]){
    if(!available(id))continue
    const {note,vote,reference}=get(id),earlier=history(id)
    if(!note&&!vote&&!reference&&!earlier.length)continue

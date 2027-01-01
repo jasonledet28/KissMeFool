@@ -1196,7 +1196,10 @@ globalThis.cabinetGame=(index,canvas)=>{
   }
  }
  function reset(){recordRun=false;failTime=failDuration=time=score=0;game=[mac,cross,skate][index]()}
+ // applyUI replaces the paint function when the guide changes.
+ let buttonPaint
  function paint(){
+  buttonPaint=globalThis.scribbleButtonPaint
   game.draw(time,false)
   rect(0,0,320,20,night);rect(0,211,320,21,night)
   text('SCORE  '+score,66,11,15,cream,116);text('BEST  '+best,254,11,15,gold,116)
@@ -1220,9 +1223,11 @@ globalThis.cabinetGame=(index,canvas)=>{
    text(ready?title:'GAME OVER',160,98,25,accent,259)
    const result=(recordRun?'NEW BEST!  ':'SCORE  ')+score
    text(ready?game.goal:result,160,123,15,cream,264)
-   plate(68,141,184,31,15,accent)
-   fill([[87,150],[87,163],[97,156.5]],ink)
-   text(action+(ready?' TO START':' TO RETRY'),168,157,16,ink,143)
+   const face=buttonPaint?.('arcadeStart','base',accent)??accent
+   const label=buttonPaint?.('arcadeStart','ink',ink)??ink
+   plate(68,141,184,31,15,face)
+   fill([[87,150],[87,163],[97,156.5]],label)
+   text(action+(ready?' TO START':' TO RETRY'),168,157,16,label,143)
   }
  }
  function playRound(){reset();phase='play';globalThis.lacesPlaytest?.activity(title)}
@@ -1265,7 +1270,10 @@ globalThis.cabinetGame=(index,canvas)=>{
    paint()
   },
   frame(dt){
-   if(phase!=='play'&&phase!=='fail')return
+   if(phase!=='play'&&phase!=='fail'){
+    if(buttonPaint!==globalThis.scribbleButtonPaint)paint()
+    return
+   }
    // Use the same clock for the last jump, impact and recovery.
    for(let left=min(.12,dt);left>0&&phase!=='over';){
     const step=min(left,1/120)

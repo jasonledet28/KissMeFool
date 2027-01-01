@@ -61,6 +61,62 @@ function butterflyWatch(r,t){
  const fold=mix(.68+.56*cos(frame*PI*.64),.22+.14*cos(frame*1.1),perch)
  for(const {side,hinge}of wings)hinge.rotation.y=-side*fold
 }
+// The Fright Is Mutual. Bend the canvas and its two pen strokes together
+// from the ball of the foot. Keep the laces and ankle behind the bend.
+let activeFright=null
+function ghostFright(h,r,t){
+ const frame=12*t
+ const spread=ease((frame-10)/3)*ease((23-frame)/5)
+ const bounce=(start,duration)=>{
+  const q=clamp((frame-start)/duration)
+  return 4*q*(1-q)
+ }
+ r.crown.position.y+=34*bounce(12,8)+10*bounce(20,5)
+ if(!spread)return 0
+ if(!r.fright){
+  const marks=group(h.body),toes=[]
+  marks.name='Three startle marks'
+  for(const [x,y,u,v] of [[60,33,74,52],[68,17,96,26],[68,1,89,-3]]){
+   const a=V(x,y,0),b=V(u,v,0)
+   paintMesh(rod(marks,0x241d17,2.35,a,b,1.94),217)
+   paintMesh(egg(marks,0x241d17,x,y,0,2.35),217)
+   paintMesh(egg(marks,0x241d17,u,v,0,1.94),217)
+  }
+  for(const {shoe} of r.feet)for(const mesh of shoe.children){
+   const pos=mesh.geometry?.attributes.position
+   if(!pos||!pos.array.some((v,i)=>i%3===2&&v>17))continue
+   const base=pos.array.slice(),points=[]
+   for(let i=0;i<pos.count;i++){
+    const f=max(0,(pos.getZ(i)-17)/24)
+    if(f>0)points.push([i,f*f])
+   }
+   toes.push({pos,base,points})
+  }
+  r.fright={marks,toes}
+ }
+ const {marks,toes}=activeFright=r.fright
+ const curl=ease((frame-11)/3)*ease((22-frame)/4)
+ for(const {pos,base,points} of toes){
+  for(const [i,f] of points)pos.setXYZ(i,base[3*i],base[3*i+1]+10*f*curl,base[3*i+2]-2.8*f*curl)
+  pos.needsUpdate=true
+ }
+ // A single fan of three ink strokes, readable from either profile.
+ const flash=ease((frame-11)/2)*ease((19-frame)/2)
+ marks.visible=flash>0
+ if(flash){
+  h.body.getWorldQuaternion(marks.quaternion)
+  marks.quaternion.invert().multiply(cam.quaternion)
+  marks.scale.setScalar(.95+.05*flash)
+  marks.position.copy(V(17,123,0).applyQuaternion(r.sheet.quaternion)).add(r.sheet.position)
+ }
+ return spread
+}
+function clearFright(){
+ if(!activeFright)return
+ activeFright.marks.visible=false
+ for(const {pos,base} of activeFright.toes){pos.array.set(base);pos.needsUpdate=true}
+ activeFright=null
+}
 function familyBeat(id,h,p,t,index=-1){
  const r=h.beatRig
  function tip(node,x,y,z){
@@ -180,6 +236,7 @@ function familyBeat(id,h,p,t,index=-1){
   r.sheet.position.x+=17*p.s
   r.sheet.position.y+=7*(abs(p.s)+abs(p.z))+5*abs(p.b)
   tip(r.crown,.12*p.k,0,.28*p.k)
+  const startle=index===1?ghostFright(h,r,t):0
   for(const {side,shoe,shin} of r.feet){
    // Let the trailing sneaker catch up late. Both soles are back at
    // their own rest positions as soon as the float reaches the ground.
@@ -189,6 +246,14 @@ function familyBeat(id,h,p,t,index=-1){
    shoe.position.y+=7*max(0,-drift)
    const ankle=V(0,27.9,0).applyQuaternion(shoe.quaternion).add(shoe.position)
    const hip=V(side*19,34,side*4).applyQuaternion(r.sheet.quaternion).add(r.sheet.position)
+   if(startle){
+    // Swing out at the hip. Splay in depth too, so the sneakers
+    // separate even in profile, and rotate each foot at its cuff.
+    const kick=V(side*58,-78+side*3,side*24)
+    ankle.lerp(hip.clone().add(kick),startle)
+    shoe.quaternion.slerp(rotate(-.49,side*1.14,side*.06),startle)
+    shoe.position.copy(V(0,-27.9,0).applyQuaternion(shoe.quaternion)).add(ankle)
+   }
    between(shin,ankle,hip)
   }
  }else if(id==='b0'){
@@ -237,7 +302,15 @@ function familyBeat(id,h,p,t,index=-1){
  }else if(h.limbs){
   const cop=id==='cop'
   hop(cop?47:32);lean(h.body,.72);look(h.head,.82)
-  tip(cop?h.hat:h.cap,.095*p.k,0,.13*p.k)
+  if(cop&&index===0){
+   // Cap Trouble. Let the whole patrol cap slide across the near lip,
+   // then roll off square while he holds himself at attention.
+   const k=p.k,square=max(0,-k),slip=max(0,k)
+   h.hat.position.x+=11*slip-24*square
+   h.hat.position.z+=24*square+6*slip
+   h.hat.position.y+=-2.6*square+8*slip
+   tip(h.hat,.355*slip+.075*square,.09*square-.36*slip,.515*slip-.245*square)
+  }else tip(cop?h.hat:h.cap,.095*p.k,0,.13*p.k)
   for(const {s,upper,arm:link,lower,elbow,wrist,can} of h.limbs){
    const a=arm(s),q=swing(s,a,can?.68:1)
    if(cop){

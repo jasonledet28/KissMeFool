@@ -6,10 +6,10 @@ const studioHome=(()=>{
   ['collectionReview','Furniture & Collectibles','Thread'],['skateboardReview','Skateboards','Thread'],
   ['developmentReview','Character Development','Poppy'],['rigReview','Rig Review','Riggs'],['castReview','Cast Review','Poppy']
  ]
- const routes=['World Editor','Characters','Accessories Shop','UI Editor','Device Settings','Texture Editor','Color Palette','Bodega Style','Furniture Style','Dialogue','Game Plan','Missions','Sound Studio','Effects','Hands & Feet','3D Object Study','Building Editor',...tools.map(t=>t[1])]
+ const routes=['World Editor','Characters','Accessories Shop','UI Guide','Device Settings','Texture Editor','Color Palette','Bodega Style','Furniture Style','Dialogue','Game Plan','Missions','Sound Studio','Effects','Hands & Feet','3D Object Study','Building Editor',...tools.map(t=>t[1])]
  const trailKey='scribble.studio.recent.v1'
  let trail=[],summary=null,filter='All',timeout,unavailable=false
- try{trail=JSON.parse(localStorage.getItem(trailKey)||'[]').filter(n=>routes.includes(n))}catch{}
+ try{trail=[...new Set(JSON.parse(localStorage.getItem(trailKey)||'[]').map(n=>n==='UI Editor'?'UI Guide':n).filter(n=>routes.includes(n)))]}catch{}
  function rememberPage(name){
   if(!routes.includes(name)||name==='Skateboards')return
   trail=[name,...trail.filter(n=>n!==name)].slice(0,4)

@@ -46,10 +46,10 @@ const gamePlanOpening=[
   objective:'Bring the total to ten for Pigeon’s nest.',
   action:'Stomp nine more pieces on either sidewalk of the starting street. At the end of the first block a basketball rolls across your path from right to left. Nico runs past in profile, scoops up the ball and dribbles as he runs left along 8th Avenue toward Carroll Street. You control the camera throughout. Mrs. Bloom waits by the church on Montgomery Place.',
   reward:'Build the pickup feedback at 5, 9 and 10 without stopping movement.',
-  next:'Find your way back to Pigeon at ten. On early visits he responds differently at 1–4, 5–8 and 9.',
+  next:'At 10/10 Pigeon flies back, lands and invites you to his nest. He walks ahead and waits if you fall behind. On early visits he responds differently at 1–4, 5–8 and 9.',
   retry:'Keep progress through detours. After 45 seconds of active searching without a pickup, Pigeon flies back even while you walk, lands ahead and offers help once per hunt. Choose ✓ and he walks ahead, waits if you fall behind and stops beside the gum for your stomp. Choose × to keep exploring. Tap the gum counter to pulse the nearest gum on each sidewalk on the map. Keep help markers hidden until after the treehouse.',
-  test:'Find 2/10 unaided. Finish on either sidewalk. Try map help and early returns at 4, 5, 8 and 9. See the ball cross ahead on either sidewalk and the mouse turn and run back with it. Watch him leave while standing still and while walking. Reset the timer with a pickup at 44 seconds. Accept and decline on separate runs. Check that the offer never interrupts Mrs. Bloom or repeats.',
-  dialogue:['hunt','gumHelp','count','countMid','countLast']
+  test:'Find 2/10 unaided. Finish on either sidewalk with or without help. Check for one invitation, a walking lead and a pause if you stop. Try map help and early returns at 4, 5, 8 and 9. See the ball cross ahead on either sidewalk and the mouse turn and run back with it. Watch him leave while standing still and while walking. Reset the timer with a pickup at 44 seconds. Accept and decline on separate runs. Check that the offer never interrupts Mrs. Bloom or repeats.',
+  dialogue:['hunt','gumHelp','count','countMid','countLast','nestReturn']
  },
  {
   id:'bloom', title:'Mrs. Bloom at the curb',
@@ -68,7 +68,7 @@ const gamePlanOpening=[
   id:'repair', title:'Patch the nest',
   question:'Did the gum actually help?',
   recommendation:'Show the repair before Pigeon invites you to follow.',
-  trigger:'Enter the circle at the nest with ten pieces.',
+  trigger:'Follow Pigeon back with ten pieces. He flies up to the nest as you reach the circle.',
   objective:'Keep Pigeon from falling through his nest.',
   action:'Hand over the gum and watch Pigeon patch the bottom.',
   reward:'Pigeon has a home again.',

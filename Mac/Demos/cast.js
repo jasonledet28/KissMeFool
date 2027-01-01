@@ -33,11 +33,47 @@ const syncCast=(()=>{
  })
  const smallSteps=gran.body.children.filter(o=>o.isGroup&&/high-top/i.test(o.name))
  const moveFoot=smallSteps[0],curbLeg=gran.body.children.find(o=>o.geometry?.type==='CylinderGeometry')
+ // Story actors normally occur once. Snapshot their posed transforms when
+ // another placement needs the same performer in the very same frame.
+ // Share materials and static geometry. Copy only deforming vertex buffers.
+ const doubles=new Map()
+ function keepPose(actor){
+  if(actor===ghost)faceGhostCrown()
+  if(!doubles.has(actor))doubles.set(actor,Object.assign([],{used:0}))
+  const pool=doubles.get(actor)
+  function duplicate(src){
+   const dst=src.isMesh?new T.Mesh(src.geometry,src.material):new T.Group()
+   dst.name=src.name
+   for(const child of src.children)dst.add(duplicate(child))
+   return dst
+  }
+  function copy(src,dst){
+   dst.position.copy(src.position);dst.scale.copy(src.scale);dst.quaternion.copy(src.quaternion)
+   dst.visible=src.visible;dst.renderOrder=src.renderOrder
+   const p=src.geometry?.attributes.position
+   if(p?.version){
+    if(dst.geometry===src.geometry){
+     dst.geometry=src.geometry.clone()
+    }else{
+     dst.geometry.attributes.position.array.set(p.array)
+     dst.geometry.attributes.position.needsUpdate=true
+    }
+   }
+   for(let i=0;i<src.children.length;i++)copy(src.children[i],dst.children[i])
+  }
+  if(!pool[pool.used]){
+   const root=duplicate(actor.root)
+   pool.push(root);world.add(root)
+  }
+  copy(actor.root,pool[pool.used++])
+ }
  let mountain=null
  function standIn(source,actor,size){
   if(!source||!source.visible||!source.parent)return false
-  const parent=source.userData.actorHeight?source.parent.parent:source.parent
-  if(parent!==(INTERIOR.on?INTERIOR.scene:scene))return false
+  if(openingGame){
+   if(displaced.has(source)||!castSourceVisible(source))return false
+   if(actor.root.visible)keepPose(actor)
+  }else if(source.parent!==(INTERIOR.on?INTERIOR.scene:scene))return false
   displaced.set(source,source.layers.mask)
   source.layers.mask=0
   actor.root.visible=true
@@ -230,34 +266,46 @@ const syncCast=(()=>{
  return function syncCast(t,dt,active=true,story=true){
   for(const [m,mask] of displaced)m.layers.mask=mask
   displaced.clear()
+  for(const pool of doubles.values()){
+   for(let i=0;i<pool.used;i++)pool[i].visible=false
+   pool.used=0
+  }
   mt.root.visible=gran.root.visible=bird.root.visible=false
   if(openingGame)ghost.root.visible=false
   const I=globalThis.INTRO,b=I?.B
-  if(!I||!active)return
+  if(!active||(!I&&!openingGame))return
   // The crowned Pigeon keeps his model after handing control back to
   // his normal sidewalk behavior. Leave the rest of the flock alone.
-  const placedBird=openingGame&&!b?.guide&&placed3.find(m=>m.userData.neighborRole==='pigeon'&&m.visible)
-  if(placedBird){
-   const u=placedBird.userData
-   if(standIn(placedBird,bird,u.actorHeight/400)){
+  if(openingGame)for(const m of placed3){
+   const u=m.userData,role=u.modelRole3||u.neighborRole
+   const size=u.modelUnit3||u.actorHeight*1.35/480
+   if(role==='mountain'&&standIn(m,mt,u.modelUnit3||u.actorHeight/257)){
+    if(!holdCastPose(mt.root,m,t))mountainPose(m,t)
+    mt.root.rotation.y=atan2(u.hx??.35,u.hz??-1)
+   }else if(role==='ghost'&&standIn(m,ghost,size)){
+    ghost.root.rotation.y=atan2(u.hx??0,u.hz??1)
+    if(!holdCastPose(ghost.root,m,t))ghostPose(m,t)
+   }else if(role==='bloom'&&standIn(m,gran,size)){
+    bloomPose(m,t)
+   }else if(role==='pigeon'&&standIn(m,bird,u.actorHeight/400)){
     bird.root.rotation.y=atan2(u.hx,u.hz)
-    if(!holdCastPose(bird.root,placedBird,t)){
+    if(!holdCastPose(bird.root,m,t)){
      const gait=streetGait(u,t,u.actorHeight/400,86,141)
      greet(gait,u,t,true)
      guide({dir:bird.root.rotation.y,openingPose:{gait,act:u.act,dip:.075*sin(t*4)}},t,I)
     }
    }
-  }else if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,globalThis.labCastUnits?.b0*185/211||b.m.scale.y/217)){
+  }
+  if(b&&(openingGame||b.guide&&!b.repair)&&standIn(b.m,bird,globalThis.labCastUnits?.b0*185/211||b.m.scale.y/217)){
    bird.root.rotation.y=b.striking?0:b.dir||0
    if(!openingGame||!holdCastPose(bird.root,b.m,t,b.openingPose?.act))guide(b,t,I)
   }
   if(!INTERIOR.on){
    if(openingGame){
-    if(!mountain?.parent||!mountain.visible)mountain=scene.children.find(o=>o.visible&&(o.userData.openingRole==='mountain'||o.userData.neighborRole==='mountain'))||
-     placed3.find(o=>o.visible&&o.userData.neighborRole==='mountain')
-    if(story){
+    mountain=scene.children.find(o=>o.visible&&o.userData.openingRole==='mountain')
+    {
      const ghostSource=people.find(p=>p.ch===5)?.m
-     if(standIn(ghostSource,ghost,globalThis.labCastUnits?.ghost??2.07/400)){
+     if(standIn(ghostSource,ghost,ghostSource?.userData.actorHeight*1.35/480||globalThis.labCastUnits?.ghost||2.07/400)){
       const u=ghostSource.userData
       ghost.root.rotation.y=Math.atan2(u.hx??-.35,u.hz??1)
       if(!holdCastPose(ghost.root,ghostSource,t))ghostPose(ghostSource,t)
@@ -273,12 +321,8 @@ const syncCast=(()=>{
     if(!openingGame||!holdCastPose(mt.root,mountain,t))mountainPose(mountain,t)
    }
    if(openingGame){
-    const body=story&&globalThis.BLOOM?.openingBody
+    const body=globalThis.BLOOM?.openingBody
     if(body&&standIn(body,gran,globalThis.labCastUnits?.bloom??.00465))bloomPose(body,t)
-    else if(!body){
-     const placed=placed3.find(m=>m.userData.neighborRole==='bloom'&&m.visible)
-     if(placed&&standIn(placed,gran,placed.userData.actorHeight*1.35/480))bloomPose(placed,t)
-    }
    }else{
    const body=globalThis.BLOOM?.waitingBody
    const curb=body?.userData.studyCurb

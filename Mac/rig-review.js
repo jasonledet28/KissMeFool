@@ -1167,11 +1167,11 @@ const animationReview=createMotionReview(true)
 // that model at its own heading before the next cell turns it.
 function motionProjection(){
  const stage=document.createElement('canvas'),engine=openFittings(null,stage)
- let zoom=1
- function copy(ctx,source){
+ let zoom=1,character
+ function copy(ctx,source,scale){
   const size=ctx.canvas.width
   ctx.clearRect(0,0,size,size)
-  ctx.drawImage(source,(1-zoom)*size/2,(.85-zoom*397/480)*size,zoom*size,zoom*size)
+  ctx.drawImage(source,(1-scale)*size/2,(.85-scale*397/480)*size,scale*size,scale*size)
  }
  return {
   compare:null,
@@ -1180,6 +1180,7 @@ function motionProjection(){
    // Install only after the review verifies the selection is still current.
    return ()=>{
     install()
+    character=id
     zoom=1
     const sheet=engine.draw('Rest',0,0)
     // Keep the same 2D/3D framing at every point of the stride, allowing
@@ -1214,8 +1215,11 @@ function motionProjection(){
    const {speed,bounce,tilt}=c
    const t=(phase??0)*seconds*100/speed
    const original=engine.draw(c.act,t,c.dir*Math.PI/4,{speed,bounce,tilt})
-   copy(ctx,stage)
-   if(this.compare&&!thumb)copy(this.compare,original)
+   // The crown springs above Ghost’s usual silhouette. Hold one
+   // framing for the whole startle, shared by both sides of Compare.
+   const scale=character==='ghost'&&c.act==='Story2'?zoom*.94:zoom
+   copy(ctx,stage,scale)
+   if(this.compare&&!thumb)copy(this.compare,original,scale)
   },
   dispose:()=>engine.dispose()
  }

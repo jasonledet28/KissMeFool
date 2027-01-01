@@ -374,6 +374,8 @@ function openStyleGuide(furniture){
  dispose3=()=>{stop();dispose3=()=>{}}
 }
 
+/*EFFECT_PREVIEWS*/
+let designEffect='Construction'
 function draw(){
  area.dataset.workspace=page
  teamPanel.leave()
@@ -382,7 +384,7 @@ function draw(){
  soundStudio.stop()
  dialogueStudio.stop()
  stopDesign()
- stopCatalogTiles();clearInterval(castTimer)
+ stopConstructionReview();stopCatalogTiles();clearInterval(castTimer)
  dispose3()
  sizeObserver.disconnect();if(page==='Animation Lab')return
  lazy.disconnect()
@@ -445,17 +447,29 @@ function draw(){
  if(page==='Game Plan'){gamePlan.draw();return}
  if(page==='Missions'){missionIdeas.open(a);return}
  if(page==='Device Settings'){deviceSettingsPage(area);return}
- if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
+ if(page==='UI Guide'||page==='Texture Editor'){designPage();return}
  if(page==='3D Object Study'){objectPage();return}
  if(page==='Building Editor'){area.innerHTML=buildingEditor();return}
  if(page==='Hands & Feet'){partsReview.draw();return}
  if(page==='Cast Study'){area.innerHTML=btn('‹ Characters','Characters')+(viewingTown?townSheet():studyPage());if(viewingTown)runTown();return}
  area.innerHTML=(page==='Home'?'':banner())+({
  'Home':studioHome.home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),
- 'Effects':()=>`<div class=card><h2>Rain</h2><p>Set the amount of rain over the game camera.</p><canvas style="background:#ded9c9;width:100%;height:300px;border-radius:12px;margin-top:18px" id=rain width=920 height=300></canvas>${field('Intensity','rain',project.rain,'range','min=0 max=100')}<b id=amount>${project.rain}%</b></div>`,
+ 'Effects':()=>`<nav class="asset-categories" aria-label="Effects">
+  ${['Construction','Guidance','Reactions','Rain'].map(name=>`<button data-effect="${name}" aria-pressed="${designEffect===name}">${name}</button>`).join('')}
+ </nav>`+(designEffect==='Construction'?constructionShelf():effectGroups[designEffect]?effectList(designEffect):`<div class=card><h2>Rain</h2><p>Set the amount of rain over the game camera.</p><canvas style="background:#ded9c9;width:100%;height:300px;border-radius:12px;margin-top:18px" id=rain width=920 height=300></canvas>${field('Intensity','rain',project.rain,'range','min=0 max=100')}<b id=amount>${project.rain}%</b></div>`),
  'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Studio v${labBuild} · Local playtest based on 877b679. Edit building designs and the palette in Asset Library. Story, My scene and Waterfront use your map edits.</p></div>`
  })[page]()
  root.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
+ if(page==='Effects'){
+  for(const tab of area.querySelectorAll('[data-effect]'))tab.onclick=()=>{
+   if(designEffect===tab.dataset.effect)return
+   designEffect=tab.dataset.effect;draw()
+   area.querySelector('[data-effect][aria-pressed=true]')?.focus({preventScroll:true})
+  }
+  if(designEffect==='Construction')bindConstructionReview()
+  else if(effectGroups[designEffect])bindEffectList(designEffect)
+  else effectFeedback('Rain','rain',get('rain').parentNode,null,()=>({intensity:project.rain}))
+ }
  if(page==='Home')studioHome.activate()
  if(page==='Characters'||page==='Asset Library')bindCatalog()
  if(get('map'))bindMap()
@@ -737,7 +751,7 @@ async function playtest(mode,point,focus,readerPreview,study){
    data.mode='scene';data.start=start;data.rain=0
    data.actors=[{...base,id:'demo-a',name:'Mountain',who:0,x:start.x+1.6,target:'demo-b'},{...base,id:'demo-b',name:'Artist Mouse',part:'Artist Mouse · Ink',view:'front',x:start.x+4.6}]
   }
-  if((!data.noWorldEdit&&!data.surfaceTest&&!Number.isInteger(data.readerPreview))||data.lineup?.six){
+  if(!data.lineup||data.lineup.six){
    data.neighborhoodCast=neighborhoodCast()
    data.neighborLines=sixLines
    data.liveRigs={}
@@ -746,28 +760,25 @@ async function playtest(mode,point,focus,readerPreview,study){
     if(!viewsFor(id)&&!data.lineup){delete data.neighborhoodCast[role];continue}
     data.liveRigs[id]=packLiveRig(id)
    }
-   // Only preload artwork for roles the neighborhood actually draws.
-   // Bikes, shoe sequences and other authored scenes retain their own art.
+   // Resolve the current library for each launch. Old scene snapshots never
+   // own model geometry, motion or a second copy of the shared part settings.
    if(!data.lineup){
     data.reviewCast={}
-    const roles=new Set(['pizza','hoops','spritz','gus','king','r21','r29',
-     'mail','kid','pip','nico','ace','skater','surveyor','curator',
-     'dance','buyer','r0','r2','r3','r7','r9','r15',
-     'r23','r24','r25','r26','r28','r31','r32','r30'])
-    // Include the cemetery mice, including reserves for rope mode.
-    for(let i=33;i<=62;i++)roles.add('r'+i)
     for(const part of rigBatches.flat()){
      const role=castIndex[part]?.castId
-     // Only the flock has numeric bird slots. Cap Bird is a separate
-     // cast member and must not replace Flock Cap Bird in slot two.
-     if((!roles.has(role)&&!Number.isInteger(castIndex[part]?.bird))||!viewsFor(part))continue
+     if(!role||data.neighborhoodCast[role]||!viewsFor(part))continue
      data.reviewCast[role]=part
      data.liveRigs[part]??=packLiveRig(part)
     }
    }
   }
   for(const a of data.actors){
-   if(a.part)a.part=placementRig(a)
+   if(a.part){
+    const current=a.part.replace(/ · (Previous rig|Before split)(?: \d+)?$/,' · Ink')
+    if(!data.lineup?.round&&viewsFor(current))a.part=current
+    if(!data.lineup&&a.part==='Ghost Mouse'&&viewsFor('Ghost Mouse · Ink'))a.part='Ghost Mouse · Ink'
+    a.part=placementRig(a)
+   }
    sizeCastPlacement(data,a)
    // Old world instances have a native index but no part identifier.
    // Do not promote residents, which borrow the same body templates.
@@ -792,7 +803,7 @@ async function playtest(mode,point,focus,readerPreview,study){
     if(hover)a.motion.frameRate=12
     const views=viewsFor(id),count=a.motion.frameRate?Math.round(a.motion.frameRate*clipSeconds(clip)):a.act==='Idle'||a.act==='Rest'?1:8
     a.dir=Math.max(0,viewKeys.indexOf(a.view))
-    if(data.liveRigs?.[id]&&rigActions.includes(a.act)){a.part=id;delete a.drawings;continue}
+    if(data.liveRigs?.[id]&&(rigActions.includes(a.act)||data.reviewCast&&castIndex[id]?.castId)){a.part=id;delete a.drawings;continue}
     if(!target.layered&&Object.hasOwn(clips,a.act)){
      a.part='';a.who=target.who;a.motion.resident=target.resident
      if(target.core)a.motion=config(a)
@@ -859,7 +870,7 @@ const playTabs=[
   ['scene','My scene','Start at the green pin.'],
   ['treehouse','Treehouse','Tap the cream chair at the top of the screen to decorate.'],
   ['bodega','Bodega','Walk around the storefront at 7th Avenue and Montgomery Place.'],
-  ['tricks','Skateboard tricks','One trick per jump. Release and tap ↑ again for a kickflip, or tap Jump again with the stick centered. ↓ 360 shove-it, ← frontside 360, → tre flip.'],
+  ['tricks','Skateboard tricks','Slide off Jump. ← Frontside 360, ↖ Shove-it, ↑ Kickflip, ↗ Heelflip, → Tre Flip. On keyboard, use Space and arrows.'],
   ['cinema','Prospect Cinema','Walk through the doors for A Pigeon on the Roof.'],
   ['arcade','Arcade','Walk in to play the cabinets, pinball and prize claw.'],
   ['soda209','209 Soda Station','Walk toward the door. Pause to see it open a little, then walk in.'],
@@ -885,13 +896,13 @@ function playCard(id,title,detail,badge){
  <div id="steps-${id}" role="group" aria-label="${title}" hidden>${steps.map(([step,label],i)=>
   `<button data-start="${step?id+'.'+step:id}"><span>${i+1}</span>${label}${play}</button>`).join('')}</div></div>`
 }
-let playTab=0
+let playTab=0,shownKnockIntro=false
 function showPlaytest(){
  const d=document.createElement('dialog')
  d.className='card playPicker'
  d.setAttribute('aria-labelledby','playTitle')
  d.innerHTML=`<header><div><h2 id="playTitle">Playtest</h2><small>${esc(project.name)} · Scribble Studio v${labBuild}</small></div>
- <button aria-label="Close" data-close>×</button></header>
+ <div><button data-replay>Replay intro</button> <button aria-label="Close" data-close>×</button></div></header>
  <div role="tablist" aria-label="Playtest categories">${playTabs.map((tab,i)=>`<button role="tab" id="playTab${i}" data-tab="${i}" aria-controls="playList">${tab.title}</button>`).join('')}</div>
  <div role="tabpanel" id="playList"></div>`
  const tabs=[...d.querySelectorAll('[role=tab]')],list=d.querySelector('#playList')
@@ -908,6 +919,7 @@ function showPlaytest(){
  d.onclick=e=>{
   const btn=e.target.closest('button')
   if(!btn)return
+  if(btn.hasAttribute('data-replay'))return playKnockIntro()
   if(btn.dataset.tab!=null)return select(+btn.dataset.tab)
   if(btn.hasAttribute('aria-expanded')){
    const rows=btn.nextElementSibling,open=rows.hidden
@@ -928,6 +940,7 @@ function showPlaytest(){
  d.onclose=()=>d.remove()
  select(playTab);tabs[playTab].autofocus=true
  root.append(d);d.showModal()
+ if(!shownKnockIntro){shownKnockIntro=true;playKnockIntro()}
 }
 const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
@@ -1007,6 +1020,7 @@ window.addEventListener('message',event=>{
 window.labPage=(name,placed=false)=>{
  if(name==='Playtest'&&window.playWindowOpen)return send({focusPlaytest:true})
  root.querySelector('dialog.openingDemo[open]')?.close()
+ if(name==='UI Editor')name='UI Guide'
  if(name==='Street Study'){setAssetSection('World');name='Asset Library'}
  if(name==='Furniture & Collectibles'){setAssetSection('Collectibles');name='Asset Library'}
  if(name!=='Playtest')studioHome.rememberPage(name)
@@ -1016,7 +1030,7 @@ window.labPage=(name,placed=false)=>{
  if(name==='Dialogue')dialogueStudio.enter(placed)
  if(name!=='Playtest')dialogueStudio.stop()
  if(name==='Playtest')return showPlaytest()
- stopCatalogTiles();clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
+ stopConstructionReview();stopCatalogTiles();clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
  const animate=page==='Animation Lab'
  if(animate){rigReview.leave();animationReview.leave();teamPanel.leave()}
  else window.animationClock.leave()

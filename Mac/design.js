@@ -31,6 +31,7 @@ const labDesign=(()=>{
  for(const [id,name,key] of [['homeBtn','Home',''],['walkKey','Walk','F'],['jumpKey','Jump','J'],['leftKey','Turn left','L'],['rightKey','Turn right','R']]){
   ui(id,name,controls,key?'Touch control along the lower edge of the game.':'Returns to the treehouse once it is unlocked.','',{base:['Button color',black],alpha:['Button opacity',58,10,100,1,'%']},{icon:true,selector:key?'#ui button[data-k="'+key+'"]':'#homeBtn'})
  }
+ ui('runKey','Run',controls,'Hold while walking to run until the green arc empties.','',{base:['Button color',black],alpha:['Button opacity',50,10,100,1,'%'],gauge:['Stamina','#7bef76']},{icon:true,selector:'#shoeRun'})
  ui('tasksBtn','Tasks button',controls,'Opens the mission list.','TASKS',{...text(11,paper),base:base('#4a4440')})
  ui('mapBox','Mini map',hud,'The small map in the upper right. The expanded map has its own layout.','',{opacity:['Opacity',100,25,100,1,'%']},{selector:'#mapBox:not(.big)'})
  ui('where','Street name',hud,'Location label under the mini map.','Montgomery Pl',{...text(13),opacity:['Opacity',70,20,100,1,'%']})
@@ -42,23 +43,34 @@ const labDesign=(()=>{
  ui('prompt','Action prompt',hud,'Interaction hints above the movement controls.','Tap to talk',panel(15,cream,0,90))
  ui('talkCue','Talk indicator',story,'Three dots above a character before a conversation.','•••',{...text(26,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',4,1,8]},{selector:'#bubble:not(.open)'})
  ui('bubble','Speech bubble',story,'Open conversations at bottom center.','Wanna play?',{...text(22,'#f5efe0'),base:base('#1f1d1b'),edge:['Outline',black],weight:['Outline width',3,1,8]},{selector:'#bubble.open'})
- ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],button:['Next button','#f5efe0'],edge:['Outline',black]})
+ ui('introBox','Pigeon dialogue',story,'Shared story dialogue, including the opening and gum lesson.','<b>PIGEON</b>Follow me!',{...text(17,'#f5efe0'),nameSize:['Character name size',13,9,32,1,'px'],size:['Dialogue size',17,10,54,1,'px'],base:base('#1f1d1b'),accent:['Speaker','#f2d35c'],edge:['Outline',black]})
  ui('p2Choice','Story choice',story,'Decision cards in the second chapter.','<b>ONE MORE THING</b>Ready to go?',{...dark(17),alpha:['Fill opacity',94,0,100,1,'%'],accent:['Speaker','#f2d35c']})
  ui('quest','Quest prompt',missions,'Objective at the top of the screen.','Find the lost things',panel(15,cream,0,90))
  ui('mHud','Mission progress',missions,'Current mission and progress.','Puddle jumper　3 / 10',panel(15,paper,12,95))
  ui('p2Timer','Mission timer',missions,'Time remaining during a timed challenge.','0:42',dark(18))
  ui('tasksPanel','Tasks panel',missions,'Task list and progress rows.','<strong>Tasks</strong><br>Find the lost things　2 / 3',panel(15,paper,16,97))
  ui('invBig','Inventory panel',missions,'Expanded list of collected items.','<strong>Inventory</strong><br>Tickets　× 2',panel(16,cream,0,94))
+ // These guide entries style the artwork only. The game's touch targets stay fixed.
+ define('dismiss','Close',controls,'The shared X on the watch, Pocket and other overlays.',{
+  face:['Face','#fcfaf4'],line:['Ink','#2a2118'],weight:['X stroke',4.2,2,6,.1,'px'],wiggle:['Wiggle',true]},{selector:'svg.gameCloseArt[data-dismiss]'})
+ for(const [id,name,description] of [
+  ['pocketButton','Pocket','Inventory shortcut at the top left during play.'],
+  ['decorateHome','Decorate','The cream chair at the top of the treehouse.']
+ ])define(id,name,controls,description,{scale:['Artwork size',100,80,110,1,'%']},{selector:'#'+id+'>svg'})
+ /*BUTTONS*/
  const uiIds=Object.keys(items).filter(id=>!textureIds.includes(id))
  function read(id,bank){
   const out={...defaults[id]}
   for(const [key,[,v,min,max]] of Object.entries(items[id].fields)){
    const n=bank?.[id]?.values?.[key]
-   if(typeof v==='string'?typeof n==='string'&&/^#[a-f0-9]{6}$/i.test(n):Number.isFinite(n)&&n>=min&&n<=max)out[key]=n
+   if(typeof v==='boolean'){
+    if(typeof n==='boolean')out[key]=n
+   }else if(typeof v==='string'?typeof n==='string'&&/^#[a-f0-9]{6}$/i.test(n):Number.isFinite(n)&&n>=min&&n<=max)out[key]=n
   }
   return out
  }
  function css(id,o,s=items[id].selector,preview=false){
+  if(items[id].shape)return s?buttonCSS(id,o,s,preview):''
   const d=defaults[id],r=[]
   let extra=''
   const edit=key=>o[key]!=null&&(preview||o[key]!==d[key])
@@ -73,13 +85,24 @@ const labDesign=(()=>{
   }else if(edit('size'))set('font-size',o.size+'px')
   if(edit('ink'))set('color',o.ink)
   if(edit('radius'))set('border-radius',o.radius+'px')
-  if(items[id].icon){
+  if(id==='dismiss'){
+   if(edit('face'))rule('path:first-child','fill',o.face)
+   if(edit('line'))rule('path','stroke',o.line)
+   if(edit('weight'))rule('path:last-child','stroke-width',o.weight)
+   if(o.wiggle===false){
+    // The filter is on the parent in play. The green check and speech
+    // outlines share its definition, so never modify the filter itself.
+    const owner=preview?s:'body button:has(> svg.gameCloseArt[data-dismiss])'
+    extra+=owner+'{filter:none!important}'
+   }
+  }else if(items[id].icon){
+   if(edit('gauge'))rule('.stamina','stroke',o.gauge)
    if(edit('base'))rule('svg > circle','fill',o.base)
    if(edit('alpha'))rule('svg > circle','fill-opacity',o.alpha/100)
   }else if(id==='bubble'||id==='talkCue'||id==='introBox'){
    const shape=id==='introBox'?'.cloud path':'#bubbleBody path'
    if(edit('ink')&&id!=='introBox')rule(id==='bubble'?'#bubbleText':'#bubbleLabel','color',o.ink)
-   if(edit('button')){rule('button','background-color',o.button);rule('button','border-color',o.button)}
+   if(speechButtons[id])extra+=buttonCSS(id,o,preview?s+' button':speechButtons[id],preview)
    if(edit('base'))rule(shape,'fill',o.base)
    if(edit('edge'))rule(shape,'stroke',o.edge)
    if(edit('weight'))rule(shape,'stroke-width',o.weight)
@@ -95,11 +118,32 @@ const labDesign=(()=>{
  }
  /*DRAWING*/
  const paint=(id,o=defaults[id])=>({street,grass,sidewalk,puddle,water})[id](o)
+ // One stylesheet per game. Replacing it also clears the last override on
+ // Reset. Existing controls keep their pointer capture, focus and handlers.
+ let styles
+ function applyUI(bank){
+  const paints={}
+  const rules=[]
+  for(const id of uiIds){
+   const values=read(id,bank)
+   if(items[id].shape==='canvas'){
+    paints[id]={}
+    for(const [field,value] of Object.entries(values)){
+     if(value!==defaults[id][field])paints[id][field]=value
+    }
+   }else rules.push(css(id,values))
+  }
+  globalThis.scribbleButtonPaint=(id,key,original)=>paints[id]?.[key]??original
+  if(!styles){
+   styles=document.createElement('style')
+   styles.id='uiGuideStyles'
+   document.head.append(styles)
+  }
+  styles.textContent=rules.filter(Boolean).join('\n')
+ }
  function apply(bank){
+  applyUI(bank)
   if(!bank)return
-  const styles=document.createElement('style')
-  styles.textContent=uiIds.map(id=>css(id,read(id,bank))).join('\n')
-  document.head.append(styles)
   const update=(texture,canvas)=>{texture.image=canvas;texture.needsUpdate=true}
   for(const id of textureIds){
    if(!Object.keys(bank[id]?.values||{}).length)continue
@@ -113,5 +157,5 @@ const labDesign=(()=>{
    }
   }
  }
- return {items,defaults,textureIds,uiIds,read,css,paint,water,apply}
+ return {items,defaults,textureIds,uiIds,read,css,paint,water,apply,applyUI,buttonGroups,buttonCSS,speechButtons}
 })()

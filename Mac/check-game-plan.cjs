@@ -26,6 +26,10 @@ assert.match(area.innerHTML,/0 \/ 8 approved/)
 assert.equal(raw,null)
 for(const step of ['wire','deal','stomp','hunt','bloom','repair','home','scooter']){
  click({step});act('play')
+ if(step==='hunt'){
+  assert.match(area.innerHTML,/data-script="nestReturn"/)
+  assert(area.innerHTML.includes(JSON.parse(src('dialogue.json')).nestReturn.cards[0].text))
+ }
 }
 assert.deepEqual(plays,['wire','wire','wire','activity:wire.collect','activity:bloom1','activity:wire.bring','activity:wire.follow','activity:wire.gift'])
 click({step:'deal'});act('approve');verify()

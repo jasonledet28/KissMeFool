@@ -1,5 +1,7 @@
 // Ollie's board is borrowed only for the duration of each lesson.
 globalThis.SKATE_LESSONS=(()=>{
+ const flipHint='Swipe up off Jump for a kickflip.'
+ const spinHint='Swipe left off Jump for a spin.'
  const id='skate.lessons', park=M_PHYS.SK, x=(park.x0+park.x1)/2
  const street=SZ[SZ.length-1], walk=street+SW_OFF_S, east=-Math.PI/2
  const ollie={key:'skater',name:'Ollie',title:'Sidewalk basics',hint:'Skatepark',rig:shoeWearer('Ollie'),
@@ -69,7 +71,7 @@ globalThis.SKATE_LESSONS=(()=>{
    if(progress.stage===1)speak('skaterPark',()=>{
      place([x,park.z0+1.6],Math.PI)
      phase='park';if(!borrow())return
-     missionHud('Ollie  ·  Park tricks','Jump, then tap Jump again in the air for a kickflip.')
+     missionHud('Ollie  ·  Park tricks',flipHint)
    })
    else if(progress.slalom)speak('skaterRace',race)
    else speak('skaterSlalom',()=>slalom())
@@ -169,7 +171,7 @@ globalThis.SKATE_LESSONS=(()=>{
        loan.motion.speed=0;place([x,park.z0+1.6],Math.PI);MH.toast('Keep the loaner in the park.')
      }
      if(task===2){giveBack();save(2);speak('skaterParkDone');return}
-     const text=!inPark()?'Ride back inside the skatepark.':task?'Turn in the air and tap Jump again to land a spin.':'Jump, then tap Jump again in the air for a kickflip.'
+     const text=!inPark()?'Ride back inside the skatepark.':task?spinHint:flipHint
      if(text!==caption){MH.hud(text);caption=text}
    }
    if(phase!=='race')return

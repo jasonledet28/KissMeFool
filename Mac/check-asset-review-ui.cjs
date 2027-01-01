@@ -9,6 +9,8 @@ if(process.argv[2]){
  const editor=read('editor.js')
  assert(editor.includes(script)&&editor.includes(rounds)&&editor.includes('asset-review.css'))
  assert.equal(read('asset-review.css'),src('asset-review.css'))
+ assert(editor.includes(src('effect-feedback.js')),'Missing Effects feedback controller')
+ assert(editor.includes(src('construction-review.js'))&&editor.includes("effectFeedback('Rain'")&&editor.includes('effectFeedback(group,key'),'Missing effect review bindings')
 }
 const dom={},listeners={},root={querySelector(q){return q==='dialog[open]'?this.dialog:null}},references=new Map()
 const rows=[{id:'lamp',name:'Lamp',group:'Lighting'},{id:'paint',name:'Paint',group:'Ground details'}]
@@ -83,6 +85,44 @@ function paste(png){
 function type(note){
  const input=get('arNote')
  input.focus();input.value=note;input.oninput({target:input})
+}
+async function effects(api,png){
+ const original=JSON.stringify(api.get('lamp'))
+ const cueCode=src('effect-list.js')
+ const sheet=vm.runInContext("const pigeonRepairPreset={name:'Pigeon’s Nest Repair'};let designEffect='Rain';"+
+  cueCode.slice(cueCode.indexOf('const effectGroups='),cueCode.indexOf('function effectList('))+
+  src('effect-feedback.js')+'\neffectReviewRows()',ctx)
+ assert.equal(new Set(sheet.map(r=>r.id)).size,20)
+ for(const id of ['effect-construction-gum','effect-guidance-gumArrow','effect-reactions-heart','effect-rain-rain'])
+  assert(sheet.some(r=>r.id===id))
+ const [preset,gum]=sheet
+ let stop,frame=.49
+ const open=(row,page='Effects')=>{
+  stop?.();ctx.page=page
+  dom.effectFeedback=new Node()
+  stop=ui.bindStudy({page,row,panel:'effectFeedback',view:()=>({time:frame,yaw:.3,pitch:.1}),refresh(){},step(){},select(){}})
+ }
+ open(gum)
+ type('Separate the pieces')
+ assert.equal(api.get(gum.id).vote,'Revise')
+ assert.equal(api.get(gum.id).view.time,.49)
+ assert(paste(png))
+ frame=2.1;open(preset)
+ await new Promise(setImmediate)
+ assert.equal(get('arNote').value,'')
+ assert.equal(api.get(preset.id).reference,undefined)
+ assert(references.has(api.get(gum.id).reference))
+ assert.equal(api.get(gum.id).view.time,.49)
+ open(gum,'Asset Library')
+ assert.equal(get('arNote').value,'Separate the pieces')
+ ctx.window.labPage=page=>assert.equal(page,'Effects')
+ get('arInbox').click()
+ root.dialog.children.find(b=>b.className==='ar-entry'&&b.children[0].textContent.startsWith('Gum toss')).click()
+ assert.equal(vm.runInContext('effectReturn.id',ctx),gum.id)
+ assert.equal(vm.runInContext('designEffect',ctx),'Construction')
+ stop();assert.deepEqual(listeners,{})
+ assert.equal(JSON.stringify(api.get('lamp')),original)
+ console.log('Effects · 20 unique IDs, votes, frame and image ownership, shared library notes and inbox routing passed')
 }
 async function study(api,png){
  const {shelfGrid,shelfDetail}=dom
@@ -269,6 +309,7 @@ async function test(){
  assert.equal(get('arPrevious').children.length,1)
  assert.deepEqual(calls,[])
  ctx.dispose3();assert.deepEqual(listeners,{})
+ await effects(api,png)
  await development(png)
  console.log('Asset Library and 3D Object Study · shared votes, notes, navigation, paste, file choice, delayed image ownership, removal and cleanup passed')
 }

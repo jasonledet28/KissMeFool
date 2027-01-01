@@ -172,6 +172,7 @@ function startPizzaPigeons(){
  FLOCK.t=0
 }
 
+window.labRig.readerColors=readerColors
 window.labRig.birdScale=streetKit.propScale.pigeon[0]
 function launchActivity(route){
  const [id,step]=route.split('.')
@@ -444,9 +445,10 @@ window.runLab=async data=>{
   }
  }
  // The high-tops and street cast follow every playable start. Ghost
- // and Mrs. Bloom still use their special rigs only in the opening.
+ // and Mrs. Bloom retain their story cues wherever they appear.
  const opening=data.mode==='wire'||/^(wire|bloom1)(?:\.|$)/.test(data.activity||'')
  window.openingCast?.sync(false)
+ window.WEATHER?.shoeFinish?.clear()
  if(!window.studySync&&window.makeOpeningCast){
   try{
    window.openingCast??=window.makeOpeningCast()
@@ -466,6 +468,7 @@ window.runLab=async data=>{
  window.roomTone=data.district?.tone??3
  ScribbleFurniture.palette=()=>streetKit.colors(window.roomTone)
  labDesign.apply(data.appearance)
+ window.applyGuideAppearance=labDesign.applyUI
  const {svg,rig,clips}=window.labRig
  if(typeof data.liveRigs==='string')data.liveRigs=JSON.parse(data.liveRigs)
  const initial=new Set(data.actors.map(a=>a.part).filter(Boolean))
@@ -473,6 +476,9 @@ window.runLab=async data=>{
  // The chase is the first on-screen appearance of this court rig.
  if(data.liveRigs?.['Nico · Ink'])initial.add('Nico · Ink')
  const liveImages=await loadLiveImages(data.liveRigs,initial)
+ if(window.openingCast?.roles&&!data.lineup?.round){
+  await liveImages.warmModels(window.openingCast.modelParts||[])
+ }
  window.openingCast?.setTown?.(data.liveRigs,liveImages,liveActor)
  startResidents(data,liveImages)
  window.labRig.paintGroundBird=groundBirdPainter(data,liveImages)
@@ -489,11 +495,11 @@ window.runLab=async data=>{
   return false
  })
  const neighbors=neighborhoodWalkers(data,actors)
- // Keep every source rig available to the editor and Rig Review. In
- // gameplay the 3D pass borrows only the named stock performances.
+ // Bind placements by character identity, independent of the saved action.
+ // The explicit 2D review lineup still presents its editable source art.
  const placed3=window.openingCast?.placed3
  if(placed3)placed3.length=0
- const roles3={'Mountain · Ink':'mountain','Coffee Cop · Ink':'cop','Graffiti Kid · Ink':'artist',
+ const roles3={'Ghost · Ink':'ghost','Mountain · Ink':'mountain','Coffee Cop · Ink':'cop','Graffiti Kid · Ink':'artist',
   'Graffiti Kid · Cast revision':'artist','Crown Goose · Ink':'pigeon','Mrs. Bloom · Ink':'bloom'}
  const images=new Map()
  const prefix='data:image/svg+xml;charset=utf-8,'
@@ -521,6 +527,7 @@ window.runLab=async data=>{
  installRideShops(data)
  for(const [id,x,z] of [['greenWood',CEM_CX,CEM_Z],['plazaArch',ARCH.x,ARCH.z]]){
   const monument=streetModel3(THREE,id,{tone:window.roomTone})
+  blockFixture(THREE,monument,id,streetKit.colors(window.roomTone))
   if(id==='greenWood'){
    const leaves=monument.children.filter(m=>m.userData.hinge)
    const gates=solids.filter(o=>o.gateSide)
@@ -1074,10 +1081,12 @@ window.runLab=async data=>{
   a.sprite=sprite;a.cache=new Map()
   const heading=(a.dir??0)*Math.PI/4
   a.hx=Math.sin(heading);a.hz=Math.cos(heading)
-  if(placed3&&!data.lineup?.round&&!a.originalRig){
-   const role=a.part?(roles3[a.part]??window.openingCast?.roles?.[a.part]):a.who===0?'mountain':null
-   if(role&&(['Idle','Rest','Walk','Run','Wave','Talk'].includes(a.act)||
-      (a.act==='Hop'&&window.openingCast.roles?.[a.part])||(a.act==='Float'&&role==='r62'))){
+  if(placed3&&!data.lineup?.round){
+   const resident=a.resident??a.motion?.resident
+   const role=a.part?(roles3[a.part]??window.openingCast.roles[a.part]):
+    Number.isInteger(resident)?(resident===5?'ghost':'r'+resident):
+    ['mountain','ghost','capbird','ballmouse','r21','curly'][a.who]
+   if(role){
     Object.assign(sprite.userData,{neighborRole:role,hx:a.hx,hz:a.hz,act:a.act,phase:0,actorHeight:a.height})
     if(role==='ballmouse')sprite.userData.dribble=true
     placed3.push(sprite)
@@ -1135,8 +1144,9 @@ window.runLab=async data=>{
     const bundle=data.liveRigs?.[a.part]
     u.castMotion=bundle?.byView?.[u.act]?.[dir]??bundle?.settings?.[u.act]??a.motion
     const floating=u.neighborRole==='r62'&&u.act==='Float'
-    if(u.act==='Walk'||u.act==='Run'||floating){
-     const duration=(floating&&bundle?.durations?.Float)||clips[u.act]||1
+    if(u.act==='Walk'||u.act==='Run'||floating||u.act==='Hop'||
+       (u.neighborRole==='ghost'&&u.act!=='Rest')||/^(Bicycle|Skateboard|Scooter)$/.test(u.act)){
+     const duration=bundle?.durations?.[u.act]||clips[u.act]||1
      u.phase=(u.phase+dt*(u.castMotion?.speed??100)/100/duration)%1
     }
    }
@@ -1166,6 +1176,17 @@ window.runLab=async data=>{
    // requested drawing for everyone until the reviewer frees the camera.
    const dir=(data.lineup?.round?data.lineup.dir:null)??actorView(sprite.userData,a.hx,a.hz,cam.position.x-a.x,cam.position.z-a.z)
    const view=a.views?.[dir]
+   // Keep the original actor for interaction, map editing and recovery,
+   // but stop rasterizing a second animated performance behind its model.
+   const u=sprite.userData
+   if(u.neighborRole&&window.openingCast?.inGame()){
+    if(/^(Bicycle|Skateboard|Scooter)$/.test(u.act))
+     poseResidentRide(sprite,u.act,a.who??a.motion?.who,a.resident??a.motion?.resident??0,a.hx,a.hz,u.phase,480)
+    if(u.presented3&&sprite.material.map){
+     u.presented3=false
+     continue
+    }
+   }
    if(a.live){
     const selected=data.lineup?.act??a.act
     const wanted=talk===a.id?'Talk':data.lineup?.round&&selected==='Float'&&!a.canFloat?'Idle':selected

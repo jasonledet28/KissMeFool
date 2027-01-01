@@ -4,12 +4,13 @@ function createReviewUI(assetReviews,development=false){
  const by=id=>get('ar'+id),attaching=new Set()
  const votes=[['Keep','Keep current'],['Like','Like it'],['Revise','Revise']]
  let study=null
- const active=()=>page===(development?'Character Development':study?'3D Object Study':'Asset Library')&&!!by('Note')
+ const active=()=>page===(development?'Character Development':study?(study.page||'3D Object Study'):'Asset Library')&&!!by('Note')
  const tiles=()=>Array.from(get('shelfGrid').querySelectorAll('button[data-do^="catalog-pick:"]'))
  const idOf=b=>b.dataset.do.slice('catalog-pick:'.length)
  const selected=()=>study?.row.id??browsing().id
  const current=()=>study?.row??catalogRows.find(r=>r.id===selected())
  function select(id){
+  if(!development&&id.startsWith('effect-')&&typeof openEffectNote==='function'&&openEffectNote(id))return
   if(study)return study.select(id)
   if(page!=='Asset Library'||!assetAvailable(id))return
   const b=tiles().find(b=>idOf(b)===id)
@@ -264,7 +265,7 @@ function createReviewUI(assetReviews,development=false){
  }
  function bindStudy(context){
   study=context
-  get(development?'devFeedback':'studyFeedback').innerHTML=controls()
+  get(context.panel||(development?'devFeedback':'studyFeedback')).innerHTML=controls()
   const stop=listen()
   connect(context.row)
   return ()=>{stop();study=null}

@@ -97,7 +97,7 @@ function check(id,opt={},count=1,shade=false,grade=false,active=true){
   }else if(active){
    // At-grade boards and feet stay editable separately from fixed surfaces.
    const gradeRun=['crate','fruit','table','parasol','pretzelCart','iceCreamCart'].includes(id)
-   const joints=id==='chessTable'?4:id==='dominoTable'?3:0
+   const joints=id==='chessTable'||id==='greenWood'?4:id==='dominoTable'?3:0
    assert(y.calls<=1+joints+Number(!!opt.studyOutlines)+Number(shade)+Number(gradeRun),id+' calls '+y.calls)
    assert(y.bytes<x.bytes,id+' bytes '+y.bytes+' vs '+x.bytes)
   }else assert.equal(y.calls,x.calls,id)
@@ -141,6 +141,7 @@ const sign=compact.fixtureDefault('post')
 sign.faces[2]={face:'parking',angle:180,y:78,text:'2 HR'}
 check('post',{tone:1,fixtureKit:sign},4)
 measure('Market',['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'],true)
+for(const id of ['parkStone','parkPier','plazaArch','greenWood'])check(id,{tone:3},1,true)
 for(const [id,dominoes] of [['chessTable',false],['dominoTable',false],['dominoTable',true],['fountain',false]]){
  const stats=check(id,{tone:3,dominoes},1,true,true)
  console.log(dominoes?'Dominoes':id,stats.triangles,'triangles',stats.draws,'→',stats.packedDraws,'draws')

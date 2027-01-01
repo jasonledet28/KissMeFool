@@ -2,6 +2,8 @@
 const decorateChairArt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="#261f1b" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
   <path fill="#b96c47" d="M16.5 61 15 73.5l7.6.5 4.2-12.5m26.7.5 4.4 12 7.4-.9-2.1-12Z"/>
   <path fill="#fff9e9" d="M12 39C11.4 11.5 13.3 6.2 37.4 5.7 63 5 67.7 8 67.4 38L62 56H17Z"/>
+  <path stroke-width="1.68" stroke-dasharray="3.6 4.5" d="M18 27C18 15.5 19 12.2 38 11.8 57.7 11 61 13.9 61.2 27"/>
+  <path stroke="#967d5e" stroke-width="1.6" d="M24 29l3.5-3.5M26 32.5l6-6M49 31l4.5-4.5"/>
   <path stroke="none" fill="#efdfbf" d="M15 31Q23.4 28 26.6 38.7C34 36.7 45 37.2 53.6 38.3Q57 28.2 65 30.3L60.6 47H18Z"/>
   <path fill="#fff9e9" d="M9 49.1C-3.2 38 11.8 24.2 20 34.3 22.7 37.5 22.8 46 23.3 52.6L56.8 52C57.1 44.5 57 36 61.4 33.1 71.7 26.4 82.5 40.1 71.4 49.5L70.6 59.1Q70 65.8 63.6 66C48 67 32 67.2 16.6 66Q9.6 65.8 9.5 58.6Z"/>
   <path stroke="none" fill="#efdfbf" d="M11.4 49.4Q16 51.2 18.6 47.2Q18.2 54 11.4 53ZM69 49.4Q64 51.2 61.8 47.2Q62.2 53.8 69 53ZM20.5 51Q19.3 59.4 28 59.5L52 59Q60 58.9 59.6 51Z"/>

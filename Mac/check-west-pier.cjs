@@ -28,6 +28,7 @@ const ink=new Proxy({},{get:()=>noop})
 const q={THREE,scene,cam:new THREE.PerspectiveCamera(),document:{createElement:()=>({getContext:()=>ink})},
  ENV_STATS:{fence:{}},EDGE_PLOTS:[],solids:[],movers:[],data:{},fixture:()=>({}),tone:3,putRail:noop,
  P,state:'play',INTERIOR:{on:false},FI:{},homeClimb:null,talk:null,INTRO:{holdStep:noop,canClimb:noop},
+ shoeRun:{held:false,update:noop},mapBox:{classList:{contains:()=>false}},tasksPanel:{style:{}},
  inp:{F:true},lookYaw:0,bumpT:0,bumpMsgT:0,bumpHeld:false,BUMP_T:.22,shoeStick:{weight:()=>1},
  plantStep:noop,footPlant:null,wearerStance:noop,plazaSurface:noop,CEM_BACK:220,pieces:[],tryTakeTooth:noop}
 q.window=q
@@ -45,7 +46,7 @@ const g=vm.runInNewContext([
  part('function railing(x,z,ux,uz','function putRail(',district),line('for(const a of districtRails)railing(',district),
  part('function localContact(','// pen hatching for roads'),part('function surfaceY(','function isRoad('),
  part('const streetGrid=new Map()','function walkable('),part('const stairGait=','// the shared drawing kit'),
- part('function beachWade(','const FOLLOW_SCALE='),
+ part('function freeShoeView(','function followShoes('),part('function beachWade(','const FOLLOW_SCALE='),
  moduleText('bodega.js'),moduleText('montgomery.js'),
  part('function cornerPen(','function makeCornerFront(',park?runtime:local('corner.js')),
  ...['harbor-liberty.js','laces-carousel.js','brooklyn-bridge.js','jax-lobsters.js','bridge-approach.js','west-pier.js','pool-bathhouse.js','city-pool.js'].map(f=>moduleText(f)),

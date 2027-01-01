@@ -51,6 +51,8 @@ for(const name of people){
 for(const [query,name] of Object.entries({illustrator:'Nib',skateboard:'Nib','grip tape':'Nib',posters:'Nib','deck-prints.js':'Nib',web:'Folio',portfolio:'Folio',website:'Folio',responsive:'Folio','game designer':'Pace','Lead Game Designer':'Pace',mechanics:'Pace','Scribble Studio Lead':'Lace',UI:'Pixel',QA:'Loupe',performance:'Patch',FPS:'Patch',memory:'Patch','polygon budgets':'Patch',iOS:'Patch',iPhone:'Patch',iPad:'Patch',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/design-editor.js':'Pixel',Lace:'Lace'})){
  search(query);assert.equal(count(),1,query);assert.equal(get('agent-person').dataset.name,name)
 }
+search('effects');assert.equal(count(),2)
+for(const owner of ['Brick','Flip'])assert(get('agent-list').innerHTML.includes('data-member="'+owner+'"'))
 search('Laces/Mac/navigation.js');assert.equal(count(),2);assert.match(get('agent-list').innerHTML,/data-member="Lace".*data-member="Pixel"/s)
 search('Business strategy');assert.equal(count(),1);assert.equal(get('agent-person').dataset.name,'Lady')
 click('',{partner:'Scout'});assert.equal(get('agent-person').dataset.name,'Scout')

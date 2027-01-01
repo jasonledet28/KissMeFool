@@ -48,18 +48,18 @@ assert.equal(new Set(spots.map(s=>s[2])).size,18)
 const sorted=spots.slice().sort((a,b)=>a[0]-b[0])
 for(const route of [sorted.filter(s=>s[1]>0),sorted.filter(s=>s[1]<0),sorted.filter((_,i)=>i%2)]){
  assert.equal(route.length,9)
- let returns=0
+ let cleared=0
  const I={stage:'gum',got:[],first:true,gum:sorted.map(([x,z,i])=>({x,z,i,m:{parent:true}}))}
  const P={}
  vm.runInNewContext('let launchGum=null,missPulse=null;'+slice('const takeoffRadius=.45','function gumFrame(dt)'),
- {I,P,N_GUM:10,gumN:()=>1+I.got.length,save(){},collectGum(){},clearMounds(){},markNestCircle(){returns++}})
+ {I,P,N_GUM:10,gumN:()=>1+I.got.length,save(){},collectGum(){},clearMounds(){cleared++},markNestCircle(){assert.fail('Wait for Pigeon before marking the nest')}})
  for(const [x,z,id] of route){
    Object.assign(P,{x,z})
    I.startGumJump()
    I.landOnGum()
    assert.equal(I.got.at(-1),id)
  }
- assert.equal(returns,1)
+ assert.equal(cleared,1)
  assert.equal(I.gum.length,9)
 }
 for(const stage of ['none','home','tips','invite']){
@@ -77,7 +77,7 @@ for(let n=1;n<=10;n++){
  const seen=[],I={inConversation:()=>false}
  const sim={I,P:{x:0,z:0},NEST:{x:0,z:0},G:{fly:false},N_GUM:10,gumN:()=>n,
   playFrameSeconds:1/30,chaseFrame(){},guideSearch(){},offerGumHelp(){},escort:null,missPulse:null,
-  trailPan:null,tug:null,gumFlights:new Set(),landing:{contains:()=>true},
+  trailPan:null,tug:null,gumFlights:new Set(),huntBusy:()=>false,landing:{contains:()=>true},
   play:id=>seen.push(id),handoff:()=>seen.push('repair')}
  const tick=vm.runInNewContext(slice('function gumFrame(dt)','function handoff()')+';gumFrame',sim)
  sim.gumFlights.add(1);tick(.03);assert.equal(seen.length,0)
@@ -85,6 +85,49 @@ for(let n=1;n<=10;n++){
  if(n<10)tick(.03)
  assert.deepEqual(seen,[n<5?'count':n<9?'countMid':n===9?'countLast':'repair'])
 }
+const invitation=logic.dialogueCards('nestReturn',{})[0]
+assert.equal(invitation.text,'Ya did it! Follow me to my nest...')
+assert.equal(invitation.button,'auto')
+assert.equal(invitation.speaker,'Pigeon')
+{
+ const I={stage:'gum'},P={x:0,z:0},G={x:90,z:0}
+ vm.runInNewContext(slice('  I.watchSteps=add=>{','  I.homeKnown='),{I,P,G,gumN:()=>10,N_GUM:10})
+ // watchSteps populates the task list by callback even when the HUD stays quiet.
+ let quiet
+ const read=()=>{I.watchSteps((title,next,done,short,pigeon,gum)=>{quiet=gum});return quiet}
+ assert.equal(read(),true)
+ I.nestInvited=true;G.x=3.6;assert.equal(read(),true)
+ G.x=7;assert.equal(read(),false)
+}
+
+for(const resumed of [false,true]){
+ const P={x:0,z:4,yaw:-Math.PI/2,grounded:true}
+ const I={stage:'gum',gum:[],offeredHelp:true,nestInvited:resumed}
+ const G={fly:false,x:30,z:4,y:2},calls=[]
+ let saved=false,markers=0
+ const env={P,I,G,inp:{},B:{dir:Math.PI/2},WALK:1.5,walkPercent:110,BALL_R:.015,
+  edgeWestMin:()=>-100,solids:[],indexedSolids:-1,indexStreet(){env.indexedSolids=0},PARK_X0:24,W:{zc:2},NEST:{x:30,z:4,y:2},N_GUM:10,gumN:()=>10,document:{hidden:false},state:'play',
+  INTERIOR:{},MISSIONS:{},talk:null,box:{style:{}},mapBox:{classList:{contains:()=>false}},
+  tasksPanel:{style:{}},invBigEl:{},ROPE:{mode:'idle'},tug:null,trailPan:null,landing:null,
+  fullGumTimer:1,gumFlights:new Set(),dragging:false,chase:null,lookYaw:0,lookPitch:0,
+  blocked:()=>false,inWater:()=>false,surfaceY:()=>0,save(){saved=I.nestInvited},
+  play:(id,done)=>{calls.push(id);done()},markNestCircle(){markers++;env.landing={}},
+  flyTo(x,z,y){Object.assign(G,{x,z,y,tx:[x,z,y],fly:false})}}
+ const tick=vm.runInNewContext(slice('  function route(ax,az,bx,bz)','  I.route=route;')+
+  slice('let searchTime=0','function offerGumHelp(dt)')+';guideSearch',env)
+ function advance(n){for(let i=0;i<n*32;i++)tick(1/32)}
+ advance(2);assert.equal(G.x,30)
+ env.fullGumTimer=null;env.MISSIONS.active=true;advance(2);assert.equal(G.x,30)
+ env.MISSIONS.active=false;advance(1)
+ assert.deepEqual(calls,resumed?[]:['nestReturn']);assert(saved)
+ env.trailPan=null;advance(5)
+ const wait=G.x;assert(wait>3&&wait<6)
+ advance(3);assert.equal(G.x,wait)
+ for(let i=0;i<800&&!markers;i++){P.x=G.x-1;P.z=G.z;tick(1/32)}
+ advance(1);assert.equal(markers,1);assert.equal(G.x,30);assert.equal(G.y,2.305)
+ assert.equal(calls.length,resumed?0:1)
+}
+console.log('Pigeon returns after 10/10, leads, waits, perches and resumes without repeating the invitation.')
 assert.equal(cards('gumHelp').at(-1).button,'check')
 assert.equal(cards('gumHelp').at(-1).label,undefined)
 const priorOffer={gumHelp:[{speaker:'Pigeon',text:'My edited offer',button:'custom',label:'Show me!',icon:'question'}]}

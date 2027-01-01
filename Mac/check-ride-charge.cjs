@@ -11,7 +11,9 @@ function code(a,b,s=source){
 }
 const noop=()=>{},key={},touch={},on=group=>(k,f)=>group[k]=f
 const field=()=>({style:{},setAttribute(k,v){this[k]=v}})
-const button={addEventListener:on(touch),dataset:{k:'J'},setPointerCapture:noop}
+let jumpSize=68
+const button={addEventListener:on(touch),dataset:{k:'J'},setPointerCapture:noop,
+ getBoundingClientRect:()=>({left:100-jumpSize/2,top:100-jumpSize/2,width:jumpSize,height:jumpSize})}
 let dialog=false,map=false,gap=0,dockHeight=36,look=0
 const document={createElement:()=>({...field(),firstElementChild:{lastElementChild:field()}}),
  body:{appendChild:noop},addEventListener:noop,querySelectorAll:()=>[button],
@@ -38,7 +40,8 @@ const api=vm.runInNewContext([
 ].join('\n'),world)
 const {rideMeter,rideFill}=api
 const space=(down,repeat=false)=>key[down?'keydown':'keyup']({key:' ',repeat,preventDefault:noop})
-const pointer=type=>touch[type]({type,pointerId:7,preventDefault:noop})
+const pointer=(type,x=0,y=0,id=7)=>touch[type]({type,pointerId:id,preventDefault:noop,
+ clientX:100+x*jumpSize/2,clientY:100+y*jumpSize/2})
 let v,s,yFloor
 function screen(w,h){
  world.innerWidth=w;world.innerHeight=h;yFloor=h-Math.max(40,.05*h)-36
@@ -180,7 +183,7 @@ for(const touchInput of [false,true]){
  step(.05,-1)
  assert(!P.grounded&&s.fullOllie&&inp.J,'A rapid second press swallowed the ollie')
  press(false);step(.05) // steering released before the first airborne update
- assert.equal(s.trick,'Tre Flip')
+ assert.equal(s.trick,touchInput?'':'Tre Flip')
 }
 // A short chord can finish between updates, including the tick of takeoff.
 for(const fps of [20,30,60,120])for(const useStick of [false,true])
@@ -198,25 +201,89 @@ for(const rapid of [true,false])for(const [name,title,dx,dy] of moves){
  else if(name)trickKey(name,false)
  if(rapid)step(dt)
  step(dt)
- assert.equal(s.trick,title,`Lost second tap direction: ${title} at ${fps}fps, stick=${useStick}, rapid=${rapid}`)
+ assert.equal(s.trick,useStick?'':title,`Unexpected second tap direction: ${title} at ${fps}fps, stick=${useStick}, rapid=${rapid}`)
 }
+// A swipe must commit on exit, including a flick between ticks. A second
+// finger, returning inside, cancellation after launch and lift cannot change it.
+const swipes=[[-1,0,'Frontside 360'],[-.8,-.8,'360 Shove-it'],[0,-1,'Kickflip'],
+ [.8,-.8,'Heelflip'],[1,0,'Tre Flip']]
+for(const size of [51,68,129])for(const kind of ['skate','bike','scooter'])
+for(const hold of [0,.25,.6])for(const [x,y,title] of [...swipes,[0,0,'']]){
+ jumpSize=size
+ const expected=title?({skate:title,bike:'Tuck',scooter:'Tailwhip'})[kind]:''
+ mount(kind);s.speed=2;P.y=.015;landed=[]
+ const steer=dir=>stick.pointermove({pointerId:3,clientX:60+40*dir,clientY:60})
+ stick.pointerdown({clientX:100,clientY:60,button:0,pointerId:3,preventDefault:noop,stopPropagation:noop})
+ pointer('pointerdown')
+ pointer('pointermove',0,-1.3,3)
+ pointer('pointermove',x*.7,y*.7)
+ let slid=false
+ for(let n=0;n<hold*60;n++){step(1/60,-1);slid ||= Math.abs(s.slide)>.01}
+ assert(P.grounded&&api.jumpSources.size===1)
+ const power=s.jumpPower()
+ if(hold)assert(power>0&&slid,'Steering lost the slide or the jump charge '+[size,kind,hold,title,power,slid])
+ if(title)pointer('pointermove',x,y)
+ else pointer('pointerup')
+ assert.equal(api.jumpSources.size,0)
+ step(1/60,-1)
+ assert(!P.grounded&&rideMeter.hidden)
+ assert.equal(s.trick,expected)
+ const [base,boost]={skate:[.27,1.09],bike:[.22,.72],scooter:[.26,.89]}[kind]
+ assert(Math.abs(P.vy**2/(2*s.gravity())-base-power*boost)<1e-6)
+ pointer('pointermove');pointer('pointermove',-1,0)
+ pointer('pointercancel');pointer('lostpointercapture')
+ steer(-1)
+ for(let i=0;i<90&&!P.grounded;i++){
+  s.drive(1/60,0,1);api.jump(s);stunt.flight(s,1/60)
+  if(!P.grounded)assert.equal(s.trick,expected)
+ }
+ stick.pointerup({pointerId:3})
+ assert(P.grounded&&!s.trick&&!s.swipe&&!s.buttonAir)
+ assert.equal(s.landingName,expected)
+ pointer('pointerup');step()
+ assert(P.grounded&&!s.charge)
+ pointer('pointerdown');pointer('pointerup');step()
+ assert(!P.grounded&&!s.trick)
+}
+jumpSize=68
+for(const [x,y,move] of [[.9,-1,'Kickflip'],[.99,0,''],[0,1.2,'']]){
+ mount('skate')
+ pointer('pointerdown',.9,0);pointer('pointerup',x,y);step()
+ assert(!P.grounded);assert.equal(s.trick,move)
+}
+lesson=true
+for(const [x,y,move] of [[0,-1,'Kickflip'],[-1,0,'Spin'],[1,0,'Spin']]){
+ mount('skate');pointer('pointerdown');pointer('pointermove',x,y);step()
+ assert.equal(s.trick,move);pointer('pointerup')
+}
+lesson=false
+mount('scooter');world.P2.blockJump=true
+pointer('pointerdown');pointer('pointermove',0,-1);step();pointer('pointerup');step()
+assert(P.grounded&&!s.trick);world.P2.blockJump=false
+console.log('Jump swipes passed · all directions, scales, steering, charge, timing, interruption, lessons and timed scooter')
 const ray=new THREE.Raycaster(),up=new THREE.Vector3(0,1,0),down=new THREE.Vector3(0,-1,0)
-for(const fps of [30,60,120])for(const useStick of [false,true])for(const [name,title,dx,dy] of moves){
+for(const fps of [30,60,120])for(const swipe of [false,true])
+for(const [name,title,dx,dy] of swipe?swipes.map(([x,y,t])=>['',t,x,y]):moves){
  const dt=1/fps
- ollie(fps)
- v.editScale=useStick?.8:1.2
+ if(swipe){
+  mount('skate');v.skating=s;P.y=.015;landed=[]
+  pointer('pointerdown')
+  for(let i=0;i<Math.ceil(.6*fps);i++)step(dt)
+  pointer('pointermove',dx,dy);step(dt);pointer('pointerup')
+ }else{
+  ollie(fps)
+  // Check a late keyboard trick too.
+  while(P.vy>0)stunt.flight(s,dt)
+  if(name)trickKey(name,true)
+  space(true)
+  const weight=k=>inp[k]?stunt.stick.weight(k):0
+  s.drive(dt,weight('F')-weight('B'),weight('L')-weight('R'));api.jump(s)
+  if(name)trickKey(name,false)
+  space(false)
+ }
+ v.editScale=swipe?.8:1.2
  v.m.scale.setScalar(v.editScale)
  stunt.model.scale.setScalar(v.w/100);v.m.add(stunt.model)
- // Check both immediate tricks and the last safe instant at the apex.
- if(useStick)while(P.vy>0)stunt.flight(s,dt)
- if(useStick){
-  stick.pointerdown({clientX:60+40*dx,clientY:60+40*dy,button:0,pointerId:3,preventDefault:noop,stopPropagation:noop})
-  pointer('pointerdown')
- }else{if(name)trickKey(name,true);space(true)}
- const weight=k=>inp[k]?stunt.stick.weight(k):0
- s.drive(dt,weight('F')-weight('B'),weight('L')-weight('R'));api.jump(s)
- if(useStick){stick.pointerup({pointerId:3});pointer('pointerup')}
- else{if(name)trickKey(name,false);space(false)}
  assert.equal(s.trick,title)
  let flipped=false,shoved=false,spun=false,prior=null
  for(let i=0;i<fps&&!P.grounded;i++){
@@ -242,7 +309,7 @@ for(const fps of [30,60,120])for(const useStick of [false,true])for(const [name,
  assert(P.grounded&&!s.lift&&!s.shove&&!s.spin&&!s.flip&&!s.fullOllie)
  assert.deepEqual(landed,[title])
  assert.equal(s.landingName,title)
- assert.equal(flipped,(title==='Kickflip'||title==='Tre Flip')?1:false)
+ assert.equal(flipped,title==='Heelflip'?-1:(title==='Kickflip'||title==='Tre Flip')?1:false)
  assert.equal(shoved,title==='360 Shove-it'?1:title==='Tre Flip'?-1:false)
  assert.equal(spun,title==='Frontside 360')
 }
@@ -264,7 +331,7 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
  }
  for(const move of moves.slice(1))for(const hold of [0,.25,.6])
  for(const when of ['before','after','rising','falling']){
-  const title=move[1],context=[fps,useStick,hold,title,when].join(' ')
+  const title=useStick?'':move[1],context=[fps,useStick,hold,title,when].join(' ')
   mount('skate');v.skating=s;s.speed=hold?0:2;P.y=.015;landed=[]
   if(when==='before')point(move,true)
   press(true)
@@ -292,7 +359,7 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
     settled ||= !s.lift&&[s.flip,s.spin,s.shove].some(n=>Math.abs(n)===1)
    }
   }
-  assert(P.grounded&&settled&&!s.freeOllie&&!s.trick&&!s.tapTrick,context)
+  assert(P.grounded&&(useStick||settled)&&!s.freeOllie&&!s.trick&&!s.tapTrick,context)
   assert.deepEqual(landed,[title],context)
   press(true);press(false);tick()
   assert(!P.grounded&&!s.trick,'Previous trick leaked into a neutral jump')
@@ -319,10 +386,10 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
    point(move,false);point(move,true)
   }
   point(move,false);tick()
-  assert.equal(s.trick,'Kickflip')
+  assert.equal(s.trick,useStick?'':'Kickflip')
   point(moves[2],true);point(moves[2],false);tick()
   for(let i=0;i<2*fps&&!P.grounded;i++)tick()
-  assert.deepEqual(landed,['Kickflip'])
+  assert.deepEqual(landed,[useStick?'':'Kickflip'])
  }
  // Continuous forward travel never spends the trick slot, even at the apex.
  for(const turn of [false,true]){
@@ -333,7 +400,7 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
    else point(moves[4],true)
   }
   for(let i=0;i<2*fps&&!P.grounded;i++)tick()
-  assert.deepEqual(landed,[turn?'Tre Flip':''])
+  assert.deepEqual(landed,[turn&&!useStick?'Tre Flip':''])
   if(!turn){
    for(const repeat of [false,true]){
     press(true);press(false);tick()
@@ -341,7 +408,7 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
     if(repeat){point(moves[1],false);point(moves[1],true)}
     for(let i=0;i<2*fps&&!P.grounded;i++)tick()
    }
-   assert.deepEqual(landed,['','','Kickflip'])
+   assert.deepEqual(landed,['','',useStick?'':'Kickflip'])
   }
   point(moves[1],false)
   if(turn&&!useStick)point(moves[4],false)
@@ -353,11 +420,11 @@ for(const fps of [20,30,60,120])for(const useStick of [false,true]){
  for(let i=0;i<fps/4;i++)tick()
  press(false);tick()
  for(let i=0;i<2*fps&&!P.grounded;i++)tick()
- assert.deepEqual(landed,['Frontside 360'])
- // The existing neutral double tap works even between frames.
+ assert.deepEqual(landed,[useStick?'':'Frontside 360'])
+ // Only a keyboard double tap can add a kickflip between frames.
  mount('skate');v.skating=s;P.y=.015
  press(true);press(false);press(true);press(false)
- tick();tick();assert.equal(s.trick,'Kickflip')
+ tick();tick();assert.equal(s.trick,useStick?'':'Kickflip')
 }
 // A longer frame just before landing must still leave both soles
 // on the tape. Exercise a late input from each part of the frame pattern.

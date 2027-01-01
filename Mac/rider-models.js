@@ -16,8 +16,12 @@ function poseResidentRide(card,act,who,id,hx,hz,phase,span){
   card.parent.add(model)
   card.addEventListener('removed',()=>model.parent?.remove(model))
   residentRides.set(card,model)
+  // The cast renderer has its own scope. Share the actual grip and
+  // pedal transforms without serializing another vehicle with the rider.
+  Object.defineProperty(card.userData,'rideModel3',{value:model,configurable:true})
  }
- model.visible=card.visible&&card.material.visible
+ // The game can display a fitted rider before the fallback card decodes.
+ model.visible=card.visible&&(card.material.visible||!!(card.userData.modelRole3&&window.openingCast?.inGame()))
  const yaw=Math.atan2(-hz,hx)
  model.rotation.y=yaw
  model.scale.setScalar(window.labRig.riderScale(act,who)*card.scale.y/span)

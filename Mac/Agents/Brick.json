@@ -1,21 +1,26 @@
 {
-  "build": "2.18.885",
-  "date": "2027-01-01T08:37:04-05:00",
-  "finding": "885 signed, 1515 ZIP entries matched. F1298 uses seeWhole on blocking displays. Loupe verified saved and stacked pieces, a prize, overlaps, turns and Decorate across 58 isolated WebKit samples. Live title confirmed 885. No live playtest used.",
-  "next": "Check alternate wearers and physical phones. Fresh cut stayed dotted slightly past the visible edge at one angle due to the existing box test.",
+  "build": "2.18.918",
+  "date": "2027-01-01T11:40:52-05:00",
+  "finding": "F1356 · 918 signed, 1515 ZIP entries matched. Shared play cast from current Studio models on launch. Flip checked duplicates and Ghost clips. Loupe saw the same Bea edit twice, all 20 readers and street riders. Lace handoff: editor, runtime, crowd, live-motion, crossing, neighbours, Demos cast and tests.",
+  "next": "Check player shoe transfers and physical devices. Saved Ollie 2D Talk reference differs from Parts in both 915 and 918. Fresh launch with saved data and archived Bea passed. Scripted drawings separate from 3D rig placements remain.",
   "read": {
-    "AGENTS.md": "a4aaea4ad3c2b00d9409188a28b8e23e67010b4dbe9ed0dcf79c1ad2e5793584",
+    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "298ffa8427ffee2e31c9a7ce1e12404a16c8f562e5e5235a360eb1d4152586b0",
-    "QA_CHECKLIST.md": "a5ee87d0de4f6c99b1aeef30ea8894f59a363714d2833e9756fce52b849d322b",
-    "UX_STANDARDS.md": "c36f437ad8eaf9d04c6add7ded5bc04b364d30dfbaa1935c6b94100b17d3bf10",
-    "Laces/docs/AGENT_GUIDE.md": "d5e3f404bd011e94391aeb7722be0f7c940675393d46c7b1abd0710ed3151669"
+    "FEEDBACK_LOG.md": "e4b84459e482045d0e9e1ccf93cbc2891cb37e218bc240e404b8f0bd8b8f8068",
+    "QA_CHECKLIST.md": "fab85a4b55b945f83b9041ed77fd2eb9cc9f267a2770f35daa0f353d881631a6",
+    "CHARACTER_STANDARDS.md": "1096b06e1d1ca46a26d12ad596967234aa9b1f362d0e44e16c99dedcd0bcc5f7",
+    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },
   "watch": {
     "Laces/Mac/world.js": "d33fa72aa27a4c39b01554ead425a1d12630e0c7eac3e3462746d3cb3433bdfa",
     "Laces/Mac/district.js": "e2e795b281ef65feaa04089571d9517e063f50eec48056d6cade7fda96353ba5",
     "Laces/Mac/street-runtime.js": "4117d9bcd8e8d7cf7ad22787a5419a7bfadaff3e846850266e98764bcae8d669",
-    "Laces/Mac/interiors.js": "24704ae3b0c793afdde4617d72694c28ac707cb80cdd6ce6d9a41a2072c04e93",
-    "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d"
+    "Laces/Mac/interiors.js": "0d12aed3a4850a542235d2e97a66503ca9065d679577a4aea1b4ff2896fc2618",
+    "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d",
+    "Laces/Mac/construction-meshes.js": "55d1d51f03da9e6afb1da418908db68920a4000a83b5b1e6bfb8bac415d8f068",
+    "Laces/Mac/construction-kit.js": "eacaeb56934530c847a6201064faf562c9ffa9e6b5fc2f6215e542b6bc300239",
+    "Laces/Mac/effect-list.js": "2070e8025f8008e653f7915b230f3b848c06d2cdb3e52840e0aae5ed62c6ffc8",
+    "Laces/Mac/nest-repair.js": "e9eab97e794929212cd787b5f02afa278f3cadc2c2c546137f1e4e7cdddd9151"
   }
 }

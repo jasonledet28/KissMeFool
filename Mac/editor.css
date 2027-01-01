@@ -130,6 +130,42 @@ section.editing{padding:16px;max-width:none;height:100vh;display:flex;flex-direc
 @media(max-width:1070px){.dsLayout{gap:9px}.ds .card{padding:12px}.ds header{gap:10px}}
 @media(max-width:941px){.dsLayout{grid-template-columns:1fr 232px}.ds .dsRail{position:static;grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;align-items:center}#dsList{grid-column:1/-1;display:flex;min-height:0;gap:7px}#dsList button{width:auto;flex-shrink:0}#dsList .kicker{display:none}}
 
+/* UI Guide. Read the behavior and review the example before opening Appearance. */
+.uiGuide .dsLayout{grid-template-columns:clamp(205px,20vw,280px) minmax(0,1fr)}
+.uiGuide.isEditing .dsLayout{grid-template-columns:clamp(195px,17vw,250px) minmax(0,1fr) clamp(228px,20vw,290px)}
+.uiGuide #dsStage{height:clamp(184px,28vh,316px)}
+.uiGuide .dsArt .kicker{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--green);margin:0 0 4px}
+.uiGuide .dsArt h2{font-size:25px}
+.uiGuide .dsArt>.line,.uiGuide .dsNotes>.line{flex-wrap:wrap}
+.uiGuide #dsEdit{padding-inline:16px;color:var(--green);border-color:#8aac99}
+.uiGuide #dsEdit[aria-expanded=true]{background:var(--green);color:white}
+.uiGuide .uiUsage{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin:2px 0 0;font-size:14px;line-height:1.45}
+.uiGuide dt{color:var(--green);font-weight:650}
+.uiGuide dd{margin:0;max-width:76ch}
+.uiGuide #dsList button{line-height:1.25}
+.uiGuide #dsList .kicker:first-child{margin-top:2px}
+.uiGuide .dsNotes textarea{margin:0;min-height:68px}
+.uiGuide .dsNotes{gap:10px}
+.uiGuide .dsRail{gap:10px}
+.uiGuide .dsRail>.line{flex-wrap:wrap}
+.uiGuide .dsRail input{margin:0}
+.uiGuide #dsList{max-height:calc(100vh - 279px)}
+@media(max-width:1070px){
+ .uiGuide .dsLayout{gap:10px}
+ .uiGuide.isEditing .dsLayout{grid-template-columns:184px minmax(0,1fr) 210px}
+ .uiGuide .uiUsage{gap:6px 12px;font-size:13px}
+ .uiGuide .dsArt>.line>.line{flex-wrap:wrap}
+}
+@media(max-width:941px){
+ .uiGuide .dsLayout{grid-template-columns:1fr}
+ .uiGuide.isEditing .dsLayout{grid-template-columns:minmax(0,1fr) 222px}
+ .uiGuide .dsRail{grid-template-columns:auto minmax(130px,1fr) auto}
+ .uiGuide #dsList{display:block;max-height:134px}
+ .uiGuide #dsList .kicker{display:block;margin:6px}
+ .uiGuide #dsList button{display:inline-flex;padding:6px 8px}
+ .uiGuide .dsRail>.line{flex-direction:column;align-items:start;gap:0}
+}
+
 .shelfbar input{width:min(360px,62%);background:#fffdf7;border-radius:20px;padding:10px 18px}
 .shelftabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 24px;padding-bottom:16px;border-bottom:1px solid var(--edge)}
 .shelftabs button{font-size:12px;border-radius:20px;padding:7px 12px;white-space:pre}

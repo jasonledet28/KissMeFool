@@ -20,11 +20,26 @@ const filter=Number(section('<filter id="bubBoil"','</filter>').match(/scale="([
 const fixture=`<!doctype html><html class="stickMode"><style>${styles}</style><body>
  <div id="introBox" style="display:block"><svg class="cloud"><path/></svg>
  <div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div></div>
- <button style="display:flex">Next</button></div></div>
+ <button aria-label="Next" style="display:flex">${section("const ICON_ARROW='","',ICON_CHECK").split("'")[1]}</button></div></div>
  <div id="bubble" class="open" style="display:block"><svg id="bubbleBody"><path/></svg>
  <div id="bubbleText"></div><button id="bubbleClose">X</button></div>`
 function test(doc,draw,displacement){
  const w=doc.documentElement.clientWidth,h=doc.documentElement.clientHeight
+ // Test the effective cascade. Having the keyframes in the file was not
+ // sufficient when a more specific layout rule froze every button SVG.
+ const button=doc.querySelector('#introBox button'),arrow=button.querySelector('svg')
+ function checkNext(){
+  const animation=arrow.getAnimations().find(a=>a.animationName==='arrowNudge')
+  if(!animation||animation.effect.getTiming().duration!==1600)throw Error('Next arrow motion missing')
+  const start=button.getBoundingClientRect()
+  animation.pause()
+  for(const [time,x] of [[0,-2],[800,4],[1600,-2]]){
+   animation.currentTime=time
+   const b=button.getBoundingClientRect(),a=arrow.getBoundingClientRect()
+   if(b.x!==start.x||b.y!==start.y||Math.abs(a.x+a.width/2-b.x-b.width/2-x)>.1)
+    throw Error('Next arrow or button moved out of position')
+  }
+ }
  let margin=Infinity
  for(const type of ['wireTalk','streetLesson','nestTalk','open']){
   const open=type==='open',box=doc.getElementById(open?'bubble':'introBox')
@@ -46,6 +61,7 @@ function test(doc,draw,displacement){
       if(tx.scrollHeight>tx.clientHeight)throw Error([w,h,line,tx.scrollHeight,tx.clientHeight].join(' '))
      }
     }else text.textContent='Hello from the block! '.repeat(n)
+    if(!open&&doc.defaultView.matchMedia('(prefers-reduced-motion:no-preference)').matches)checkNext()
     svg.setAttribute('viewBox','0 0 '+box.offsetWidth+' '+box.offsetHeight)
     curve.setAttribute('d',draw(box.offsetWidth,box.offsetHeight,true,false))
     const animation=box.getAnimations()[0]
@@ -61,6 +77,8 @@ function test(doc,draw,displacement){
    }
   }
  }
+ button.setAttribute('aria-label','Done')
+ if(arrow.getAnimations().length)throw Error('Unexpected motion on Done')
  return margin.toFixed(1)
 }
 const sizes=[[568,320],[667,375],[844,390],[874,402],[956,440],[1024,768],[1180,820],[1366,1024]]

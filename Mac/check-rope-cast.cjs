@@ -42,9 +42,15 @@ for(const hz of [30,60,120]){
   assert(mice.every(h=>h.m.layers.mask))
  }
  assert(peak>45)
+ // A distant camera no longer sends the rope back to a flat drawing.
  cam.position.y=50
+ assert(c.ropeGrip3(R.hs[0],R.ph))
+ assert(c.syncRope3(4,true))
+ assert(R.hs.every(h=>h.m.layers.mask===0))
+ c.syncRope3(4,false)
+ R.hs[0].m.visible=false
  assert.equal(c.ropeGrip3(R.hs[0],R.ph),null)
  w.labEditing=true
  assert.equal(c.inGame(),false)
- console.log(hz+' Hz: both grips, planted feet, jump, sprite restoration and fallback passed')
+ console.log(hz+' Hz: both grips, planted feet, jump, source restoration, distant model and hidden holder passed')
 }

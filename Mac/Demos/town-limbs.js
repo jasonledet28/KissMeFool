@@ -39,6 +39,214 @@ function makeCastSlipOn(root,side,style={}){
 
 // Saved Stand origins are in drawing units. Only the outer actor converts
 // them to sidewalk coordinates. A shoe always rolls about the actual sole.
+// Stock looks are opt-in. No player wardrobe or saved layer is written here.
+// Keep a cuff on a leg only when the character has space above the shoe.
+const townFootwear={
+ r21:{smile:0xffcb3d},
+ mail:{smile:0xf47c63,sock:{top:.14,cloth:0xfdf1d4,bands:[0x437684,0xf47c63]}},
+ r27:{upper:0x478365,smile:0xf4de75},
+ ace:{upper:0xd65a44,smile:0xfff9ea,sock:{top:.29,cloth:0xfff9ea,bands:[0x303547,0xd65a44]}},
+ r20:{print:'daisy-chain',smile:0xffda69},
+ skater:{print:'taxi-check',smile:0xfff9ea},
+ spritz:{print:'street-art',smile:0x98dfc3},
+ dance:{sock:{top:.24,print:'sportNotes'}},
+ pizza:{sock:{top:.18,print:'slice'}},
+ hoops:{print:'home-team',smile:0xffcb3d},
+ kid:{smile:0x70b7ab},
+ r25:{print:'rainy-commute',smile:0xfff5da},
+ r26:{print:'ocean-swell',smile:0x94d8d7},
+ r29:{print:'stargazer',smile:0xffd974},
+
+ // The opening five keep their individual lasts, turns and gait.
+ artist:{upper:0xde6144,other:0x55afa0,smile:0xffcf49},
+ cop:{upper:0x527897,smile:0xffc545},
+ ghost:{upper:0xc4d6c9,smile:0xffd260},
+ mountain:{print:'evergreen',smile:0xffcd55},
+ bloom:{upper:0xc2afd7,smile:0xffcb3d},
+ gus:{upper:0x475659,smile:0xf48baa},
+
+ // Court, gallery and work shoes. Keep the Rat King's gold patch.
+ nico:{upper:0x415274,smile:0xff996a},
+ pip:{smile:0x78bca1,sock:{top:.26,print:'court'}},
+ curator:{print:'pinstripe',smile:0xf0836d},
+ king:{upper:0x6c4c75,smile:0xffcb3d},
+ surveyor:{slip:{trim:'#ffbd42'}},
+ buyer:{slip:{color:'#874936',trim:'#ffdb88'}},
+
+ // Boards and scooters. Dani keeps the mud from the approved Stand.
+ r1:{smile:0xffce5d,mud:true},
+ r4:{upper:0x77a559,smile:0xfff3ca},
+ r6:{print:'disco-floor',smile:0xffd340},
+ r8:{upper:0x446864,smile:0x97dfcf},
+ r22:{print:'daybreak',smile:0xfff6de},
+ r31:{print:'crosstown',smile:0xffcb3d},
+ curly:{print:'park-pigeon',smile:0xfff7df},
+
+ r0:{print:'sprint',smile:0xfff6de},
+ r3:{upper:0xc85e47,smile:0xffd568},
+ r7:{print:'checkerboard',smile:0x78d8ce},
+ r2:{smile:0xe97254,sock:{top:.18,print:'sportKite'}},
+ r9:{print:'confetti',smile:0xffda69},
+ r15:{upper:0xf3a49a,smile:0xffedb8},
+ r23:{print:'ivy-league',smile:0xffce46},
+ r24:{upper:0x7998cb,smile:0xfff9ea},
+ r28:{upper:0xeeb741,smile:0xfff9ea},
+ r30:{print:'blueprint',smile:0xffba7e},
+ r32:{upper:0xaf644c,smile:0xcfdd93},
+ r11:{upper:0xe57557,smile:0xfff9ea},
+ r19:{print:'honeycomb',smile:0xfff9ea},
+
+ r10:{upper:0x49576c,smile:0xffc34a},
+ r12:{smile:0x6cb4d4,sock:{top:.19,print:'sportBike'}},
+ r13:{print:'satellite',smile:0xfff9ea},
+ r14:{print:'vinyl',smile:0xffd54e},
+ r16:{upper:0x434146,smile:0xfff9ea},
+ r17:{upper:0xa96335,smile:0xffce56},
+ r18:{upper:0x69b9aa,smile:0xffce49}
+}
+
+// Cache the shop artwork per renderer. Each fitted pair owns its texture,
+// which Animation Review releases when switching characters.
+const townPrints=new Map()
+let townCatalog,townSocks
+function townFabricMap(id,sock){
+ if(typeof document==='undefined'||typeof Path2D==='undefined')return null
+ const key=(sock?'sock/':'shoe/')+id
+ if(!townPrints.has(key)){
+  let canvas
+  if(sock){
+   townSocks??=castSockFabrics()
+   if(!townSocks.designs[id])return null
+   canvas=townSocks.wrap(id)
+  }else{
+   townCatalog??=makeShoePrintCatalog()
+   const style=townCatalog.styles.find(s=>s.id===id)
+   if(!style)return null
+   canvas=document.createElement('canvas')
+   canvas.width=canvas.height=512
+   const g=canvas.getContext('2d')
+   g.scale(2,2)
+   g.fillStyle=style.colors[0];g.fillRect(0,0,256,256)
+   const kit=townCatalog.printKit(g,style)
+   style.paint(kit)
+   if(id==='home-team'){
+    // The shop's 1 ends at the patch. Jo's badge sits farther forward,
+    // so finish the downstroke to match the 21 on the jersey.
+    kit.pen('M94 68V112',kit.a,7)
+   }
+  }
+  townPrints.set(key,canvas)
+ }
+ const map=new T.CanvasTexture(townPrints.get(key))
+ if(sock)map.wrapS=T.RepeatWrapping
+ return map
+}
+
+function dressHighTop(shoe,look,map,side,badge){
+ const rgb=n=>new T.Vector3(n>>16,n>>8&255,n&255).multiplyScalar(1/255)
+ const ground=map?parseInt(townCatalog.styles.find(s=>s.id===look.print).colors[0].slice(1),16):
+  side>0&&look.other!=null?look.other:look.upper
+ const upper=shoe.children[0]
+ upper.material=new T.ShaderMaterial({
+  side:T.DoubleSide,defines:map?{SHOP_PRINT:1,TEAM_NUMBER:look.print==='home-team'?1:0,
+   PINE_PANEL:look.print==='evergreen'?1:0}:look.mud?{MUD:1}:{},
+  uniforms:{canvasColor:{value:rgb(ground??0xfff9ea)},smileColor:{value:rgb(look.smile)},
+   badge:{value:badge},printMap:{value:map}},
+  vertexShader:`
+   attribute vec4 pigment;
+   varying vec4 tint;
+   varying vec3 pt;
+   void main(){
+    pt=position;tint=pigment;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   varying vec4 tint;
+   varying vec3 pt;
+   uniform vec3 canvasColor,smileColor;
+   uniform vec2 badge;
+   uniform sampler2D printMap;
+   void main(){
+    // Follow the rolled sole on the shared high-top. Preserve the ink ID in alpha.
+    float roll=.0023*(pt.z-7.)*(pt.z-7.)+.28*pt.x*pt.x/(19.7*19.7);
+    vec3 color=tint.rgb;
+    if(pt.y>8.+roll){
+     #ifdef SHOP_PRINT
+      vec2 st=vec2(32.+(pt.z+13.)*3.52,96.+(pt.y-8.)*4.55)/256.;
+      #if PINE_PANEL
+       // Two complete trees across each side. End in the gap between
+       // repeats before the pattern can stretch across the heel or toe.
+       st.x=(53.+pt.z*3.)/256.;
+      #endif
+      #if TEAM_NUMBER
+       // Face the number forward on both sides and keep it clear of the smile.
+       float numberX=70.-sign(pt.x)*(pt.z+5.3)*4.75;
+       st.x=clamp(numberX,37.,130.)/256.;
+      #endif
+      color=texture2D(printMap,st).rgb;
+      #if PINE_PANEL
+       if(st.x<23./256. || st.x>115./256.)color=canvasColor;
+      #endif
+      #if TEAM_NUMBER
+       // Stop the mirrored print at the toe and heel center seams.
+       if(pt.z>1.5 || abs(pt.x)<3.)color=canvasColor;
+      #endif
+     #else
+      color=canvasColor;
+     #endif
+     vec2 d=(pt.zy-vec2(badge.y,23.4))/vec2(5.52,6.6);
+     if((badge.x==2. || pt.x*badge.x>0.) && dot(d,d)<1.)color=smileColor;
+     #ifdef MUD
+      // Two flat, unoutlined spatters from the saved toe and heel.
+      vec2 spot=(pt.zy-vec2(24.,12.))/vec2(7.,3.6);
+      if(dot(spot,spot)<1. || distance(pt.zy,vec2(17.,17.))<1.9 ||
+        distance(pt.zy,vec2(-7.,11.))<3.2)color=vec3(161.,96.,58.)/255.;
+     #endif
+    }
+    gl_FragColor=vec4(color,tint.a);
+   }`
+ })
+}
+
+function dressShin(shin,r,tag,sock,map){
+ // Local Y ranges from -.5 at the ankle to .5 at the knee.
+ const {top,cloth,bands}=sock
+ if(sock.print&&!map)return
+ const sleeve=(color,a,b,width)=>{
+  const piece=rod(shin,color,r+width,V(0,a,0),V(0,b,0),r+width,32)
+  paintMesh(piece,tag)
+  return piece
+ }
+ const cuff=sleeve(cloth??paper,-.49,top,2.2)
+ cuff.name='Crew sock · '+(sock.print||'stripes')
+ if(map){
+  // Start at the front motif, leaving the shop's heel below the collar.
+  // The tall sneaker hides more of the print than Sal's slip-on.
+  cuff.material=new T.ShaderMaterial({
+   side:T.DoubleSide,uniforms:{printMap:{value:map},rows:{value:sock.print==='slice'?171:191}},
+   vertexShader:`
+    attribute vec4 pigment;
+    uniform float rows;
+    varying vec2 st;
+    varying float inkId;
+    void main(){
+     st=vec2(uv.x+1./6.,1.-(1.-uv.y)*rows/512.);
+     inkId=pigment.a;
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,
+   fragmentShader:`
+    uniform sampler2D printMap;
+    varying vec2 st;
+    varying float inkId;
+    void main(){gl_FragColor=vec4(texture2D(printMap,st).rgb,inkId);}`
+  })
+ }else{
+  sleeve(ink,top-.035,top+.012,2.7)
+  sleeve(bands[0],top-.135,top-.065,2.5)
+  sleeve(bands[1],top-.235,top-.165,2.5)
+ }
+}
+
 function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
  const id=castRoles[key]||key,legs=[],shorts=!savedShorts&&parts.get('shorts')
  const inkPants={gus:0x494541,r10:0x7998a1,r15:0x7998a1}
@@ -48,6 +256,8 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
  const suit=['pizza','surveyor','buyer'].includes(id)
  const kit=id==='kid',dee=id==='dance',spritz=id==='spritz'
  const customShoes=suit||kit||dee||spritz
+ const look=townFootwear[id]
+ let shoeMap,sockMap
  const color=inkPants[id]||paper
  // The shirt covers the waistband. Sweep the same hem around the back,
  // including a rise between the leg openings and saved torn edges.
@@ -153,7 +363,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
  // and wearer size apply independently to each linked stock shoe.
  const original=name=>bundle?.original?.front?.find(l=>l.id===name)
  const replaced=l=>l&&(bundle?.custom?.[l.k]||original(l.id)&&original(l.id).k!==l.k)
- const style=suit?bundle?.parts3D?.slipOn:null
+ const style=suit?(bundle?.parts3D?.slipOn??look?.slip):null
  const factor=suit?bundle?.parts3D?.fit?.[id]:1
  const size=Number.isFinite(factor)?clamp(factor,.85,1.15):1
  function drawnShoe(foot,side){
@@ -187,7 +397,8 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const leg=parts.get('leg_'+suffix),foot=parts.get('shoe_'+suffix)
   if(!leg||!foot)continue
   const base=customShoes&&original(foot.l.id)
-  const drawn=customShoes&&fit&&foot.image&&replaced(foot.l)&&drawnShoe(foot,side)
+  const edited=replaced(foot.l)
+  const drawn=(customShoes||look)&&fit&&foot.image&&edited&&drawnShoe(foot,side)
   const slip=drawn||(suit?makeCastSlipOn(root,side,style):null)
   const shoe=slip?.shoe||add(root,makeCastSneaker(side,true,true))
   shoe.name=key+' '+suffix+' shoe'
@@ -196,7 +407,12 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const sy=drawn?1:slip?h*size*(foot.l.scaleY??1)/slip.height:h/41*(kit||dee||spritz?foot.l.scaleY??1:1)
   shoe.scale.set(sx,sy,sx)
   if(!slip){
-   shoe.userData.turnBow(-side*(id==='r27'?.44:.22))
+   const angle=-side*(id==='r27'?.44:.22)
+   if(look?.smile!=null&&!edited){
+    if(look.print)shoeMap??=townFabricMap(look.print,false)
+    dressHighTop(shoe,look,shoeMap,side,shoe.userData.badge)
+   }
+   shoe.userData.turnBow(angle)
    const bow=shoe.children.find(o=>o.isGroup&&o.position.y>30)
    bow.rotation.y=-side*.57;bow.position.x=-side*7.2
    if(id==='r10'||id==='r15'){
@@ -237,6 +453,10 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const joint=egg(root,color,0,0,0,r)
   const tag=(id==='r27'||court)?(side<0?215:216):side<0?165:166
   for(const mesh of [thigh,shin,joint])paintMesh(mesh,tag)
+  if(look?.sock&&!edited&&!replaced(leg.l)){
+   if(look.sock.print)sockMap??=townFabricMap(look.sock.print,true)
+   dressShin(shin,r,tag,look.sock,sockMap)
+  }
   if(id==='r15'){
    // Keep the denim over the sneaker collar through knee flexion.
    const cuff=rod(shin,color,18.8,V(0,-1.03,0),V(0,-.29,0),15.5,32)
@@ -285,7 +505,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
  root.userData.stanceWidth=2*edge*1.32
  root.userData.profileWidth=min(root.userData.stanceWidth,max(2*reach*1.28,root.userData.stanceWidth*.82))
  const pivot=V(),hip=V(),forward=V(),axis=V()
- return function pose(g,t,hop=0){
+ function pose(g,t,hop=0){
   root.userData.soleLift=Infinity
   if(dangling.length){
    body.updateMatrix()
@@ -320,6 +540,11 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    root.userData.soleLift=min(root.userData.soleLift,shoe.position.y+low)
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
+   const collars=root.userData.borrowedShoes
+   if(collars){
+    const left=collars[0].x<collars[1].x
+    pivot.copy(collars[left===(side<0)?0:1])
+   }
    hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)
    // Bend in the plane through the hip and ankle. Preserve the saved
    // outward knee silhouettes of Pip and Nico as the stance settles.
@@ -340,4 +565,6 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    between(thigh,joint.position,hip)
   }
  }
+ pose.rideLegs=legs
+ return pose
 }

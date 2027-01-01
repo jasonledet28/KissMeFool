@@ -580,6 +580,18 @@ static NSString *const endPlaytestMessage=@"End this playtest?";
   BOOL unchanged=disk?[disk isEqualToData:reviewData]:(!reviewData&&![NSFileManager.defaultManager fileExistsAtPath:url.path]);
   BOOL ok=unchanged&&[next writeToURL:url options:NSDataWritingAtomic error:nil];
   if(ok)reviewData=next;
+  // Send only a successful, explicit guide edit to an open Playtest. A
+  // feedback note or another project save must never replace its UI.
+  if(ok && game && session && [d[@"guideEdit"] isEqual:@YES] &&
+     [review[@"appearance"] isKindOfClass:NSDictionary.class]){
+   NSDictionary *appearance=review[@"appearance"];
+   NSMutableDictionary *updated=[session mutableCopy];
+   updated[@"appearance"]=appearance;
+   session=updated;
+   [game callAsyncJavaScript:@"window.applyGuideAppearance?.(appearance)"
+                   arguments:@{@"appearance":appearance} inFrame:nil
+              inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
+  }
   [lab callAsyncJavaScript:@"window.reviewSaved?.(time,ok)" arguments:@{@"time":review[@"updated"],@"ok":@(ok)} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:nil];
   return;
  }

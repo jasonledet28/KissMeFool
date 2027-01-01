@@ -34,6 +34,7 @@ ctx.window=ctx
 const run=code=>vm.runInContext(code,ctx)
 for(const file of ['street-art','collectible-toys','display-furniture','furniture-house','furniture-goods','furniture-block','display-collection'])run(read(file))
 run([
+ read('construction-kit'),read('construction-review'),
  read('fixture-kit'),read('fixture-parts'),read('fixture-editor'),
  section('escape-kit','const escapeParts=','function escapeLevel'),
  section('editor','function banner()','// Pass a disposable'),
@@ -63,7 +64,7 @@ function draw(){
   controls.shelfGrid=grid
   controls.shelfDetail={replaceChildren(){},querySelector:()=>hero,querySelectorAll:()=>[]}
   markup=run('banner()+browseCatalog()')
-  ctx.bindCatalog()
+  if(objects.section!=='Effects'||ctx.page!=='Asset Library')ctx.bindCatalog()
   const titles=[...grid.innerHTML.matchAll(/<h2>([^<]+) <small>(\d+)<\/small><\/h2>(.*?)(?=<h2>|$)/gs)]
   for(const [,name,count,items] of titles)assert.equal(+count,items.match(/data-do="catalog-pick:/g)?.length,name+' title count')
   if(!markup.includes('wallShelf'))assert.equal(titles.reduce((n,m)=>n+Number(m[2]),0),visible().length)
@@ -72,7 +73,7 @@ function draw(){
  if(ctx.page==='Asset Library')checkTabs()
 }
 function checkTabs(){
- const ids=['World','Furniture','Collectibles','Posters','Vinyl','Buildings','Exterior','Nature','Vehicles','Props']
+ const ids=['World','Furniture','Collectibles','Posters','Vinyl','Buildings','Exterior','Nature','Vehicles','Props','Effects']
  const removed=ctx.readRemovedAssets()
  if(removed.size)ids.push('Removed')
  const tabs=[...markup.matchAll(/data-do="catalog-section:(\w+)" aria-pressed="(true|false)">([^<]+) <span>(\d+)<\/span>/g)]
@@ -80,11 +81,16 @@ function checkTabs(){
  assert.deepEqual(tabs.filter(m=>m[2]==='true').map(m=>m[1]),[objects.section])
  for(const [,id,,label,count] of tabs){
   assert.equal(label,id==='World'?'All world':id)
-  const total=ctx.wallCatalogs?.[id]?ctx.wallCatalogs[id].filter(r=>!removed.has(r.id)).length:id==='Posters'?100:id==='Vinyl'?100:id==='Removed'?removed.size:id==='Furniture'?ctx.ScribbleFurniture.items.length:
+  const total=ctx.wallCatalogs?.[id]?ctx.wallCatalogs[id].filter(r=>!removed.has(r.id)).length:id==='Effects'?6:id==='Posters'?100:id==='Vinyl'?100:id==='Removed'?removed.size:id==='Furniture'?ctx.ScribbleFurniture.items.length:
    id==='Collectibles'?ctx.ScribbleToys.items.length:
    catalog.filter(r=>!removed.has(r.id)&&sections[id].includes(r.group)).length
   assert.equal(+count,total,label+' total')
   if(objects.section===id&&objects.group!=='All'&&id!=='Removed')continue
+  if(id==='Effects'&&objects.section===id){
+   assert.equal([...markup.matchAll(/data-fx="/g)].length,+count)
+   assert(markup.includes('Pigeon’s Nest Repair')&&markup.includes('fxReplay')&&markup.includes('fxTime'))
+   continue
+  }
   if(id===objects.section&&!objects.q&&!objects.rating&&!run('collectionSection(catalogState.objects.section)'))assert.equal(+count,visible().length)
  }
 }
@@ -114,6 +120,10 @@ assert.deepEqual(names(catalog),all)
 assert.equal(new Set(all).size,all.length)
 assert.deepEqual(visible(),all,'All world must include presets and kit parts')
 assert.deepEqual(paletteIds(),palette)
+choose('Effects')
+assert.deepEqual(paletteIds(),palette,'Effect presets stay outside the placement palette')
+choose('World')
+assert.deepEqual(visible(),all)
 const seen=[]
 for(const category of ['Buildings','Exterior','Nature','Vehicles','Props']){
  ctx.filterCatalog('no match')

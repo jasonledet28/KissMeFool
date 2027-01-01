@@ -30,8 +30,8 @@ const teamPanel=(()=>{
  const needs=p=>p.pending||p.changed.length+p.missing.length>0
  const tags={
   Lace:'product team coordination studio editor',Pace:'game designer gameplay mechanics tuning systems balance progression difficulty pacing rules player experience',Lady:'business pricing partnerships',Scout:'independent research evidence sources',
-  Swatch:'art direction feedback log',Nib:'illustration drawing deck art skateboards decals graphics',Poppy:'expression faces',Riggs:'rigging shared parts',Flip:'motion review',
-  Thread:'clothes clothing fashion',Brick:'buildings environment',Quill:'writing narrative missions',Joy:'minigames pinball',
+  Swatch:'art direction feedback log',Nib:'illustration drawing deck art skateboards decals graphics',Poppy:'expression faces',Riggs:'rigging shared parts',Flip:'motion review effects animation',
+  Thread:'clothes clothing fashion',Brick:'buildings environment effects',Quill:'writing narrative missions',Joy:'minigames pinball',
   Pixel:'UI UX interaction',Echo:'audio music',Patch:'programming developer engineering performance fps memory loading polygons optimization stability iOS iPhone iPad',Loupe:'QA playtesting testing quality review',Folio:'web website portfolio websites responsive accessibility case studies HTML CSS Ledet'
  }
  function matches(){

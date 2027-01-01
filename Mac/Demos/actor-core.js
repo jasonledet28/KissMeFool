@@ -335,11 +335,14 @@ box(blade,0xfffaf0,2.2,5,50,.7,2,41)
 blade.traverse(m=>{if(m.isMesh)paintMesh(m,145)})
 const shoes=group(world),unit=.00315
 // Map the original diagonal tread to the rubber itself, before the shoe bends.
+const finish=openingGame&&globalThis.WEATHER?.shoeFinish
 const shoeToon=new T.ShaderMaterial({side:T.DoubleSide,extensions:{derivatives:true},
- vertexShader:'attribute vec3 soleUV;varying vec3 outsole;'+shadeVertex.replace('tint=pigment;', 'outsole=soleUV;tint=pigment;'),
- fragmentShader:'varying vec3 outsole;'+shadeFragment.replace('gl_FragColor=vec4(c,tint.a);',`
-   if(outsole.z>.5){
-     vec2 q=(outsole.x+vec2(.67,-.67)*outsole.y)*.183;
+ uniforms:finish?finish.uniforms:{},
+ vertexShader:'attribute vec4 soleUV;varying vec4 outsole;'+shadeVertex.replace('tint=pigment;', 'outsole=soleUV;tint=pigment;'),
+ fragmentShader:'varying vec4 outsole;'+(finish?finish.glsl+'uniform vec4 uRight,uLeft;':'')+shadeFragment.replace('gl_FragColor=vec4(c,tint.a);',`
+   ${finish?'c=streetFinish(c,outsole.xyz,outsole.w>0.?uRight:uLeft,outsole.y/215.);':''}
+   if(abs(outsole.w)>1.5){
+     vec2 q=(outsole.x+vec2(.67,-.67)*outsole.z)*.183;
      vec2 aa=clamp(fwidth(q)*.5,.025,.45);
      vec2 d=smoothstep(vec2(.2)-aa,vec2(.2)+aa,abs(sin(q)));
      c=mix(vec3(.17,.13,.10),c,min(d.x,d.y));
@@ -350,18 +353,20 @@ function makeFoot(side){
  const {model}=HighTops,attr=new T.BufferAttribute(new Float32Array(model.p.length*3/5),3).setUsage(T.DynamicDrawUsage)
  const toe=model.pieces.findIndex(p=>p.name==='Toe seam')
  const tongue=model.pieces.findIndex(p=>p.name==='Tongue')
- const pig=new Uint8Array(attr.count*4),soleUV=new Float32Array(attr.count*3),idx=[]
+ const pig=new Uint8Array(attr.count*4),soleUV=new Float32Array(attr.count*4),idx=[]
  for(let i=0;i<model.tri.length;i+=4){
   const part=model.tri[i+3],{color,seam,name}=model.pieces[part]
   if(openingGame&&(name==='Placket'||(name==='Stitch'&&part>toe&&part<tongue)))continue
   const rgba=pigment(openingGame&&name==='Vent rim'?0x978778:color,(side>0?0:43)+seam)
   for(let j=0;j<3;j++){const k=model.tri[i+j];idx.push(k);pig.set(rgba,k*4)
-   if(color===0xc3a076){soleUV[k*3]=model.p[k*5];soleUV[k*3+1]=model.p[k*5+2];soleUV[k*3+2]=1}
+   // Keep film and tread in the last's rest space throughout every flex.
+   soleUV[k*4]=model.p[k*5];soleUV[k*4+1]=model.p[k*5+1];soleUV[k*4+2]=model.p[k*5+2]
+   soleUV[k*4+3]=side*(color===0xc3a076?2:1)
   }
  }
  const geo=new T.BufferGeometry();geo.setAttribute('position',attr);geo.setIndex(idx)
  geo.setAttribute('pigment',new T.Uint8BufferAttribute(pig,4,true))
- geo.setAttribute('soleUV',new T.BufferAttribute(soleUV,3))
+ geo.setAttribute('soleUV',new T.BufferAttribute(soleUV,4))
  const m=add(shoes,new T.Mesh(geo,shoeToon));m.frustumCulled=false;m.scale.setScalar(unit)
  const q=HighTops.pose(0,0,side);q.x=q.z=q.turn=q.pitch=q.squash=q.loop=q.tug=0
  HighTops.transform(q,attr.array)

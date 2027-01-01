@@ -43,9 +43,10 @@ function railMaster3(T,cache,id,opt){
 function batchFixture3(T,group,batches,id,opt){
  // Wait for blockFixture to shade the original, non-indexed triangles.
  // Keep the curve ranges so the detail control can still simplify them.
- // Table pieces hide or move by named parent. Pack each local coordinate
- // space separately so the player can sit down and leave mid-turn.
- if(id==='chessTable'||id==='dominoTable'||id==='fountain'||(id==='bike'&&opt.ridePedals)){
+ // Keep hinged gate leaves, table pieces and bike pedals in local space.
+ // Each named part retains its own transform when the solid faces merge.
+ if(id==='greenWood'||id==='plazaArch'||id==='parkPier'||id==='parkStone'||
+    id==='chessTable'||id==='dominoTable'||id==='fountain'||(id==='bike'&&opt.ridePedals)){
   if(opt.studyOutlines)return false
   for(const b of batches.values()){
    const owner=b.anchor||group

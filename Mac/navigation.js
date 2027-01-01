@@ -28,11 +28,11 @@
    ['Dialogue','M3 4h18v13h-9l-6 5v-5H3ZM7 9h10M7 13h6'],
    ['Missions','M5 22V3q5-3 9 0t7 0v11q-3 3-7 0t-9 0']]],
   ['DESIGN',[
-   ['UI Editor','M3 4h18v16H3ZM3 9h18M10 9v11M14 13h4M14 16h2'],
    ['Texture Editor','M3 6q3-4 6 0t6 0t6 0M3 12q3-4 6 0t6 0t6 0M3 18q3-4 6 0t6 0t6 0'],
    ['Effects','M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10ZM19 2v5m-2-2h5'],
    ['Sound Studio','M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4']]],
   ['STYLE GUIDE',[
+   ['UI Guide','M3 4h18v16H3ZM3 9h18M10 9v11M14 13h4M14 16h2'],
    ['Device Settings','M3 4h13v5M3 4v15h6M12 10h9v11h-9zM15 18h3M6 16h2'],
    ['Color Palette','M12 2a10 10 0 1 0 0 20c3 0 3-3 2-4s-1-4 2-4h3c5 0 3-12-7-12ZM7 10h1M11 6h1M16 8h1M7 15h1'],
    ['Bodega Style','M3 10v11h18V10M2 8l2-5h16l2 5q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM7 21v-7h4v7M15 14h3v3h-3Z'],

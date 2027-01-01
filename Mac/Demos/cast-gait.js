@@ -309,7 +309,7 @@ function makeMountainShoe(foot,side){
  const original=foot.children.find(m=>/high-top/i.test(m.name))
  foot.remove(original)
  foot.userData.streetShoe=original
- const shoe=makeCastSneaker(side,true)
+ const shoe=makeCastSneaker(side,true,false,'mountain')
  shoe.name=side<0?'Mountain left high-top':'Mountain right high-top'
  shoe.scale.setScalar(1)
  add(foot,shoe,side*21.3,0,0)

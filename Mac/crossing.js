@@ -37,9 +37,11 @@ function shoeWearer(name,bodyScale=1){
       texture.dispose();
       canvas.width=h*.75;canvas.height=h;
     }
+    window.openingCast?.follow?.(body,null);
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,h);
     ctx.setTransform(h/384,0,0,h/384,h*.375,h*.875);
   }
+  ctx.castSource=body;
   return {body,shade,ctx,texture,ankles,beginInk,bodyScale};
 }
 // Mrs. Bloom starts at the church on the northeast corner of Montgomery and Eighth.
@@ -151,6 +153,7 @@ const BLOOM=(()=>{
     title.appendChild(small);row.appendChild(title);
     if(ready||running){
       const button=document.createElement('button');button.className='go';
+      if(running)button.className+=' stopTask';
       button.textContent=running?'Stop run':nextCity?'Meet in town':'Meet at track';
       button.onclick=()=>{
         tasksPanel.style.display='none';

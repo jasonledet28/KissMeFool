@@ -1160,6 +1160,8 @@ function streetModel3(T,id,opt={}){
   // face in object space, including the lettering and the wheel spokes.
   const {pine,blue,denim,mint,sand,clay,brown,paper,yellow,stone,green,lime,pink}=streetKit.colors(bright?0:(opt.tone??3))
   const sun=accent?'#ffc437':yellow,pi=Math.PI
+  // Sample the neighborhood palette for cut stone and aged copper.
+  const stoneMix=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString()
   const sides=[-1,1]
   const tube=(a,b,r=1.6,c=iron,e=.84,end=r)=>bar(a,b,r,c,end,e,10)
   const drum=(x,z,y,h,r,c,top=r,b=1,n=20)=>bar([x,y,z],[x,y+h,z],r,c,top,b,n)
@@ -1923,11 +1925,12 @@ function streetModel3(T,id,opt={}){
     break
    }
    case 'parkStone':
-    drum(0,0,-4,20,5.8,'#c3b39b',5.2,.65,10)
-    dot(0,16,0,5.2,'#daceb4',.65)
+    drum(0,0,-4,20,5.8,stoneMix(stone,brown,.29),5.2,.65,10)
+    // Only the upper hemisphere clears the collar.
+    shape(a=>new T.SphereGeometry(5.2+a,10,3,0,2*pi,0,pi/2).translate(0,16,0),stoneMix(stone,sand,.45),.65)
     break
    case 'parkPier':{
-    const cream='#e9dabc',buff='#ceba9a',shade='#a48d72',jade='#527568',dark='#314943'
+    const cream=stoneMix(sand,paper,.28),buff=stoneMix(stone,brown,.28),shade=stoneMix(brown,stone,.2),jade=pine,dark=stoneMix(pine,ink,.55)
     board(0,1,0,52,11,52,shade,0,.85)
     board(0,17,0,48,23,48,buff,0,.86)
     board(0,30,0,49,5,49,cream,0,.8)
@@ -1950,9 +1953,10 @@ function streetModel3(T,id,opt={}){
     drum(0,0,175,6,8,cream,14,.7,12)
     drum(0,0,181,3,14,buff,14,.7,12)
     for(const s of sides){
-     for(const t of sides)bar([s*5,184,t*5],[s*4,199,t*4],.9,dark)
-     tube([s*5,186,-5],[-s*4,197,-4],.55,jade,0)
-     arc(s*8,204,0,3,0,2*pi,.85,dark)
+     for(const t of sides)bar([s*5,184,t*5],[s*4,199,t*4],.9,dark,.9,0,5)
+     bar([s*5,186,-5],[-s*4,197,-4],.55,jade,.55,0,5)
+     // One continuous lantern curl instead of fourteen capped strokes.
+     add(new T.TorusGeometry(3,.85*k,4,12).translate(s*8,204,0),dark)
     }
     drum(0,0,198,6,5,jade,10,.85,14)
     drum(0,0,204,2,10,dark,10,.48,14)
@@ -2936,28 +2940,32 @@ function streetModel3(T,id,opt={}){
     break
    }
    case 'plazaArch':case 'greenWood':{
-    const plaza=id==='plazaArch',rock=plaza?'#d3c3a7':'#ab8268',light=plaza?'#efdfbf':'#dbb996'
-    const shadow=plaza?'#ac9e86':'#805f52',bronze='#38534c',patina='#648378',deep='#283b39'
+    const plaza=id==='plazaArch',rock=plaza?stoneMix(stone,brown,.22):stoneMix(brown,stone,.09),light=plaza?stoneMix(sand,paper,.35):stoneMix(brown,sand,.64)
+    const shadow=plaza?stoneMix(brown,stone,.27):stoneMix(brown,ink,.43),bronze=stoneMix(pine,ink,.39),patina=stoneMix(pine,mint,.21),deep=stoneMix(ink,pine,.19)
+    // Small reliefs keep their full depth on both sides, including moving
+    // gate leaves. Spend more segments on the large wheels and rose windows.
+    const bead=(x,y,z,r,c,b=.65)=>shape(a=>new T.SphereGeometry(r+a,8,4).translate(x,y,z),c,b)
+    const relief=(x,y,z,r,c,d=2,b=.8)=>bar([x,y,z-d/2],[x,y,z+d/2],r,c,r,b,r>=10?16:12)
     const column=(x,z,y,h,r,c)=>drum(x,z,y,h,r,c,r,.88,10)
     const spire=(x,y,z,h,r)=>{
      bar([x,y,z],[x,y+h,z],r,bronze,1,1.1,8)
-     for(const f of [.25,.5,.75])drum(x,z,y+h*f,2,r*(1-f)+1,patina)
-     dot(x,y+h,z,2.7,light)
+     for(const f of [.25,.5,.75])drum(x,z,y+h*f,2,r*(1-f)+1,patina,r*(1-f)+1,1,r>5?16:10)
+     bead(x,y+h,z,2.7,light)
     }
     function medallion(x,y,z,r){
-     disc(x,y,z,r,shadow,3)
-     disc(x,y,z,r*.84,light,4)
-     disc(x,y,z,r*.49,bronze,5)
+     relief(x,y,z,r,shadow,3)
+     relief(x,y,z,r*.84,light,4)
+     relief(x,y,z,r*.49,bronze,5)
      for(let j=0;j<8;j++){
       const a=j*pi/4
-      dot(x+Math.cos(a)*r*.65,y+Math.sin(a)*r*.65,z,1.6,rock,0)
+      bead(x+Math.cos(a)*r*.65,y+Math.sin(a)*r*.65,z,1.6,rock,0)
      }
     }
     if(plaza){
      function smilePatch(x,y,z,r,f){
-      disc(x,y,z,r,deep,1.6,0)
-      disc(x,y,z+f,r*.84,light,1,0)
-      for(const dx of [-.3,.3])dot(x+dx*r,y+.22*r,z+1.65*f,.115*r,deep,0)
+      relief(x,y,z,r,deep,1.6,0)
+      relief(x,y,z+f,r*.84,light,1,0)
+      for(const dx of [-.3,.3])bead(x+dx*r,y+.22*r,z+1.65*f,.115*r,deep,0)
       arc(x,y,z+1.75*f,.49*r,1.08*pi,1.92*pi,r*.09,deep)
      }
      // Leave the middle open all the way through. The feet extend below the slope.
@@ -2980,19 +2988,19 @@ function streetModel3(T,id,opt={}){
        const z=106*f
        board(x,147,z,68,7,17,bronze)
        // Winged sneaker relief on each pier.
-       rounded(x,164,z,54,19,10,8,rock)
-       rounded(x-12*s,176,z,29,27,10,5,rock)
+       rounded(x,164,z,54,19,10,8,shadow)
+       rounded(x-12*s,176,z,29,27,10,5,shadow)
        board(x,157,z,57,5,12,light)
        smilePatch(x-17*s,179,z+6*f,7.6,f)
        for(let i=0;i<3;i++){
-        tube([x-12*s,177+i*3,z],[x-s*(26+i*7),189+i*7,z],4,shadow,.8,1)
+        tube([x-12*s,177+i*3,z],[x-s*(26+i*7),189+i*7,z],4,light,.8,1)
         bar([x+s*(-6+i*5),175,z+6*f],[x+s*(-2+i*5),169,z+6*f],1.35,deep)
        }
        arc(x,187,z,35,.13,pi-.13,3,bronze)
        medallion(x,226,z,8)
       }
      }
-     for(let j=-2;j<=2;j++)add(new T.TorusGeometry(76,1.2,6,36,pi).translate(0,134,j*38),shadow)
+     for(let j=-2;j<=2;j++)add(new T.TorusGeometry(76,1.2,4,32,pi).translate(0,134,j*38),shadow)
      for(const f of sides){
       for(const [r,c,t] of [[78,light,4],[83,shadow,2],[87,light,2]])arc(0,134,98*f,r,0,pi,t,c)
       if(f>0)for(let j=1;j<12;j++){
@@ -3010,9 +3018,9 @@ function streetModel3(T,id,opt={}){
      board(0,330,0,137,8,88,bronze)
      // The stone chariot is a high-top with two wheels and a very important passenger.
      for(const s of sides){
-      disc(-21,348,16*s,15,bronze,8)
-      disc(-21,348,21*s,8,patina,3)
-      disc(32,344,16*s,11,bronze,7)
+      relief(-21,348,16*s,15,bronze,8)
+      relief(-21,348,21*s,8,patina,3)
+      relief(32,344,16*s,11,bronze,7)
      }
      rounded(0,364,0,100,26,34,11,rock)
      rounded(-21,381,0,48,37,34,6,rock)
@@ -3025,7 +3033,7 @@ function streetModel3(T,id,opt={}){
      oval(-13,406,0,20,19,16,bronze)
      oval(0,423,0,15,15,14,bronze)
      bar([11,421,0],[29,419,0],6,sun,.4,.7,6)
-     for(const s of sides)dot(5,425,s*13,2.4,light)
+     for(const s of sides)bead(5,425,s*13,2.4,light)
      for(let j=-1;j<=1;j++)bar([j*7,436,0],[j*12,446+(j===0?5:0),0],5,sun,.8,1,5)
      board(0,436,0,25,5,12,sun)
     }else{
@@ -3059,36 +3067,36 @@ function streetModel3(T,id,opt={}){
        for(let j=0;j<=6;j++){
         const t=1.2+j*6.24,px=at(t),top=54+11*Math.sin(j*pi/12)
         board(px,(top+2)/2,0,j===0||j===6?2.3:1.35,top-2,1.7,deep,0,0)
-        dot(px,top,0,1.65,bronze,0)
+        bead(px,top,0,1.65,bronze,0)
         if(j)tube([at(t-6.24),top-4-11*(Math.sin(j*pi/12)-Math.sin((j-1)*pi/12)),0],[px,top-4,0],1,bronze,0)
        }
        for(const y of [12,46])board(hinge,y,0,6,3,4,patina,0,0)
-       disc(at(36),30,0,3.3,bronze,3,0)
-       disc(at(36),30,0,1.65,light,4,0)
+       relief(at(36),30,0,3.3,bronze,3,0)
+       relief(at(36),30,0,1.65,light,4,0)
        anchor=null
       }
       p.moveTo(-42,57);p.quadraticCurveTo(-41,87,0,110);p.quadraticCurveTo(41,87,42,57)
       p.lineTo(42,122);p.lineTo(0,207);p.lineTo(-42,122);p.closePath()
       outline(p,x,0,0,25,rock,1.15)
-      dot(x,207,0,4,light)
+      bead(x,207,0,4,light)
       for(const f of sides){
        const z=14*f
        for(const a of sides){
         tube([x+a*41,122,z],[x,207,z],2.5,light)
-        for(let j=0;j<7;j++)dot(x+a*(40-5*j),126+10*j,z,2.2,light)
+        for(let j=0;j<7;j++)bead(x+a*(40-5*j),126+10*j,z,2.2,light)
         for(let k=0;k<2;k++){
          const curve=new T.QuadraticBezierCurve3(V(x+a*41,57+k*7,z),V(x+a*40,87+k*7,z),V(x,110+k*7,z))
-         add(new T.TubeGeometry(curve,16,2.2,7,false),k?shadow:light)
+         add(new T.TubeGeometry(curve,12,2.2,5,false),k?shadow:light)
         }
-        disc(x+22*a,123,z,7,bronze)
+        relief(x+22*a,123,z,7,bronze)
        }
-       disc(x,142,z,20,bronze,3)
+       relief(x,142,z,20,bronze,3)
        for(let j=0;j<6;j++){
         const t=j*pi/3
-        disc(x+12*Math.cos(t),142+12*Math.sin(t),z+2*f,5,patina,2)
+        relief(x+12*Math.cos(t),142+12*Math.sin(t),z+2*f,5,patina,2)
        }
-       disc(x,142,z+3*f,6,light,2)
-       disc(x,171,z,6,bronze)
+       relief(x,142,z+3*f,6,light,2)
+       relief(x,171,z,6,bronze)
       }
      }
      for(const f of sides){
@@ -3096,7 +3104,7 @@ function streetModel3(T,id,opt={}){
       oval(0,182,z,16,20,5,bronze)
       for(const s of sides){
        bar([s*9,193,z],[s*16,207,z],6,bronze,.5,1,6)
-       disc(s*7,185,z+f*5,6,light,2)
+       relief(s*7,185,z+f*5,6,light,2)
        arc(s*7,186,z+f*7,3.7,pi,2*pi,1.45,ink)
       }
       bar([0,180,z+f*6],[0,174,z+f*7],3,sun,.5,0,4)
@@ -3649,6 +3657,54 @@ function streetModel3(T,id,opt={}){
      board(-23,169,z+s*3.5,2,27,1,ivory,0,.6)
      board(-23,169,z+s*3.5,27,2,1,ivory,0,.6)
     }
+    // A narrow, salvaged pair flanks the front porthole. Swing off the
+    // wall on the inside edges, clear of the sill, door and ladder.
+    const shutters=[]
+    for(const side of [-1,1]){
+     const x=-23+side*18.7
+     anchor=new T.Group()
+     anchor.name=side<0?'Left porthole shutter':'Right porthole shutter'
+     anchor.position.set(x,169,50)
+     group.add(anchor);shutters.push(anchor)
+     board(x+4.3*side,169,50,8.6,28,2.2,teal,0,.65)
+     board(x+6.35*side,169,51.18,3.9,27.9,.35,oldPaint,0,0)
+     for(const y of [159.6,178.4]){
+      board(x+4.3*side,y,51.9,8.85,2.45,1.2,oldPaint,0,.44)
+      board(x+1.2*side,y,52.76,3.65,1.42,.65,walnut,0,0)
+      board(x+2.1*side,y,53.21,.87,.83,.35,pine,0,0)
+     }
+     anchor=null
+    }
+    // Chipped paint on the leaves moves with the hinge. Loose splinters
+    // hang from the worn edge of the sill until the pair is put right.
+    const wear=[]
+    for(const side of [-1,1]){
+     const x=-23+side*18.7
+     anchor=new T.Group();anchor.name='Flaking paint '+side
+     anchor.position.set(x,169,50)
+     group.add(anchor);wear.push(anchor)
+     board(x+7*side,168+side*3,51.5,2.9,7.8,.55,cedar,0,0)
+     board(x+7.6*side,169+side*3,51.85,1.7,11.6,.24,pine,0,0)
+     board(x+2.4*side,165-side*4,51.36,1.2,5.8,.3,pine,0,0)
+     anchor=null
+    }
+    anchor=new T.Group();anchor.name='Loose sill trim'
+    group.add(anchor);wear.push(anchor)
+    patchBoard(-31,149.9,53.4,21,2.8,.21,oldPaint)
+    anchor=null
+    group.userData.updateShutters=(time,fixed)=>{
+     // A brief gust catches the loose left shutter first. Avoid a
+     // synchronized pendulum, particularly while Pigeon is speaking.
+     const gust=fixed?0:Math.pow(.5+.5*Math.sin(time*1.19),4)
+     for(let i=0;i<2;i++){
+      const side=i?1:-1,leaf=shutters[i]
+      const turn=fixed?0:i?.29+.13*Math.sin(time*2.1-.65)+.22*gust:.52+.17*Math.sin(time*2.6)+.46*gust
+      leaf.rotation.set(0,-side*turn,fixed?0:i?-.033:.128,'YXZ')
+      wear[i].quaternion.copy(leaf.quaternion)
+     }
+     for(const piece of wear)piece.visible=!fixed
+    }
+    group.userData.updateShutters(0,false)
     rounded(23,154,46,36,60,4,4,ivory)
     rounded(23,153,48,30,56,1,3,'#49372c')
     anchor=new T.Group();anchor.name='Treehouse door'

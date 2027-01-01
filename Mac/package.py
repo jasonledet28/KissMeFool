@@ -37,11 +37,14 @@ def patch(a,b):
  global game
  assert game.count(a)==1,a
  game=game.replace(a,b)
+patch('/*CABIN_REPAIRS*/',Path('Mac/cabin-repairs.js').read_text())
 patch('/*NEIGHBORHOOD_DOORS*/',Path('Mac/neighborhood-doors.js').read_text())
 patch('/*SCHOOL_PAINT*/',Path('Mac/school-paint.js').read_text())
 patch('/*JO_COURTS*/',Path('Mac/jo-courts.js').read_text())
 patch('/*COFFEE_COP*/',Path('Mac/coffee-cop.js').read_text())
 patch('/*SOCK_KIT*/',Path('Mac/socks.js').read_text()+'\n'+Path('Mac/sock-designs.js').read_text())
+construction='\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['construction-meshes','construction-kit'])+'\n'
+patch('/*CONSTRUCTION_KIT*/',construction)
 patch('/*NEST_REPAIR*/',Path('Mac/nest-repair.js').read_text())
 patch('/*ALBUM_JS*/',Path('Mac/photo-album.js').read_text())
 patch('/*ALBUM_CSS*/',Path('Mac/photo-album.css').read_text())
@@ -92,19 +95,52 @@ patch('renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);','renderer.render(
 patch('  resetQuest();','  resetQuest();window.labReset?.();')
 for feature in ('globalThis.INTRO=INTRO','globalThis.LOST=LOST','globalThis.WEATHER=WEATHER','WATER_U','AVE_SP=146*BLK-4*4.3-blockCut','W.laces.forEach','fix_phase2'):
  assert feature in game,feature
-design=Path('Mac/design.js').read_text().replace('/*DRAWING*/',Path('Mac/surfaces.js').read_text())
+design=Path('Mac/design.js').read_text().replace('/*DRAWING*/',Path('Mac/surfaces.js').read_text()).replace('/*BUTTONS*/',Path('Mac/game-buttons.js').read_text())
 patch('<script>\n/* Couple','<script>\n'+design+';\n/* Couple')
 # Share the actual controls and water shader with their editor previews.
 icons=re.findall(r'<button (?:id="homeBtn"|data-k="[LRFJ]")[^>]*>(.*?)</button>',game.split('/* Couple')[0])
 assert len(icons)==5
 icons=dict(zip(['homeBtn','leftKey','rightKey','walkKey','jumpKey'],icons))
+icons['runKey']=game.split('<button id="shoeRun"',1)[1].split('>',1)[1].split('</button>',1)[0]
 water=game.split('const wShader=')[1].split('fragmentShader:`')[1].split('`')[0]
 # Source the UI review shapes and timing from the same game used by Playtest.
 bubble=game[game.index('const bubbleD='):game.index("// the bubble's own line boil")]
 arrow=game.split("const ICON_ARROW='")[1].split("',ICON_CHECK")[0]
 check_icon=game.split(",ICON_CHECK='",1)[1].split("';",1)[0]
 boil=game[game.index('<filter id="bubBoil"'):game.index('</filter>',game.index('<filter id="bubBoil"'))+9]
-nudge=game.split('#introBox button[aria-label="Next"] svg{')[1].split('`')[0]
+nudge=game.split('/* Shared Next motion */',1)[1].split('`',1)[0]
+icons['dismiss']=game.split('<button id="mapClose"',1)[1].split('>',1)[1].split('</button>',1)[0]
+icons['pocketButton']=game.split('function appIcon(art){return `',1)[1].split('`',1)[0].replace('${art}',game.split('const pocketArt=`',1)[1].split('`',1)[0])
+icons['decorateHome']=Path('Mac/decor-scenes.js').read_text().split('const decorateChairArt=`',1)[1].split('`',1)[0]
+frame=game.split('function appIcon(art){return `',1)[1].split('`',1)[0]
+icons['appTile']=[frame.replace('${art}',game.split("['"+name+"',`",1)[1].split('`',1)[0]) for name in ('Jobs','Camera')]
+# Reuse the small artwork factories in the game so guide samples keep
+# their masks, proportions and strokes when the source drawings change.
+decor=Path('Mac/treehouse-decor.js').read_text()
+check_path=re.search(r'<button id="bubbleClose".*?(<path [^>]+>)',game)[1]
+compact=Path('Mac/compact-controls.js').read_text()
+preview_shapes='\n'.join([
+ Path('Mac/decor-scenes.js').read_text(),
+ 'const face='+json.dumps(re.search(r'<path d="([^"]+)"',icons['dismiss'])[1]),
+ 'const checkmark={querySelector:()=>({outerHTML:'+json.dumps(check_path)+'})}',
+ decor[decor.index(' const controls='):decor.index(' panel.innerHTML=')],
+ compact[compact.index('function icon(id,art)'):compact.index('  const enterIcon=')],
+ 'const camera={}',
+ compact[compact.index('  camera.innerHTML=icon('):].splitlines()[0],
+ "console.log(JSON.stringify({decorTurn:controls.turn('guideTurn'),decorDone:controls.done,decorAway:controls.away,decorCategory:[decorCategoryIcons.All,decorCategoryIcons['Living room']],compactView:camera.innerHTML}))"
+])
+icons.update(json.loads(subprocess.check_output(['node','-e',preview_shapes],text=True)))
+icons['decorTile']=game.split('<button id="bubbleClose"',1)[1].split('>',1)[1].split('</button>',1)[0]
+for key,label in [('artTool','Undo'),('artDelete','Delete')]:
+    mural=Path('Mac/beach-studio.js').read_text()
+    tool_path=mural.split("tool('"+label+"','",1)[1].split("'",1)[0]
+    icons[key]=mural.split("b.innerHTML='",1)[1].split("'",1)[0]+tool_path+'"/></svg>'
+icons['acceptChoice']=check_icon
+icons['declineChoice']=check_icon.replace('M5 12.5l4.5 4.5L19 7',game.split('decline.innerHTML=icon(\'',1)[1].split('\'',1)[0])
+icons['rideExit']=game.split("exitRide.innerHTML='",1)[1].split("'",1)[0]
+icons['chessRestart']=Path('Mac/park-chess.js').read_text().split('aria-label="Restart chess game">',1)[1].split('</button>',1)[0].strip()
+tab_path=re.search(r"querySelector\('\.arrow path'\).*?:'([^']+)'",decor)[1]
+icons['decorTab']=re.search(r'<svg class="arrow".*?</svg>',decor)[0].replace('<path/>','<path d="'+tab_path+'"/>')
 gumArt=game.split(':root{--gum-art:',1)[1].split('}',1)[0]
 panels=design+';\n'+Path('Mac/design-editor.js').read_text().replace('/*GUM_ART*/',gumArt).replace('null/*ICONS*/',json.dumps(icons)).replace('null/*WATER*/',json.dumps(water)).replace('/*BUBBLE*/',bubble).replace('null/*TALK*/',json.dumps([arrow,boil,nudge,check_icon]))
 panels+='\n'+Path('Mac/device-settings.js').read_text()+'\n'+Path('Mac/device-settings-editor.js').read_text()+'\n'
@@ -113,7 +149,7 @@ patch('/*BLOCKS*/',blocks)
 patch('/*PARK_CHESS*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ['chess-rules','chess-art','checkers-rules','checkers-table','domino-rules','domino-table','park-chess','arcade-games','arcade-pinball','arcade-play']))
 patch('/*BIKE_WHEELIE*/',Path('Mac/bike-wheelie.js').read_text())
 patch('/*RIDE_EXIT*/',Path('Mac/ride-exit.js').read_text())
-patch('function frame(t){\n  guardRideJump();',Path('Mac/decor-scenes.js').read_text()+'\n'+Path('Mac/treehouse-decor.js').read_text()+'\nfunction frame(t){\n  guardRideJump();\n  if(treehouseDecor.frame()){last=t;requestAnimationFrame(frame);return}')
+patch('function frame(t){\n  guardRideJump();',Path('Mac/decor-scenes.js').read_text()+'\n'+Path('Mac/treehouse-decor.js').read_text()+'\nfunction frame(t){\n  guardRideJump();\n  if(treehouseDecor.frame()){shoeRun.hide();last=t;requestAnimationFrame(frame);return}')
 patch('/*CANAL*/',Path('Mac/canal.js').read_text())
 catalog=json.loads(Path('Mac/Game/catalog.json').read_text())
 patch('/*MAP_DATA*/',json.dumps({k:catalog[k] for k in ['lots','trees','props','edge','reach']},separators=(',',':')))
@@ -134,7 +170,7 @@ for module in ('school-coop','harbor-liberty','laces-carousel','brooklyn-bridge'
     street+=Path('Mac/'+module+'.js').read_text()+'\n'
 collection='\n'.join(Path('Mac/'+name+'.js').read_text() for name in ('collectible-toys','display-furniture','furniture-house','furniture-goods','furniture-block','display-collection'))+'\n'
 (out/'runtime.js').write_text(collection+'(()=>{'+rig+'\nwindow.labRig={residents,svg,rig,riderScale,clips,actionBlendMs,sameStride,defaults,gripPath,gripFolds,studyPalm,orbitCycles};})();\n'+Path('Mac/runtime.js').read_text().replace('/*LIVE_RIG*/',live).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STREET*/',street+reader_art+Path('Mac/ride-shops.js').read_text()+'\n'+Path("Mac/live-edit.js").read_text()+"\n"+Path('Mac/interiors.js').read_text()+'\n'+Path('Mac/neighborhood-rooms.js').read_text()+'\nglobalThis.neighborhoodRoom=neighborhoodRoom;\n'+Path('Mac/cinema.js').read_text()+'\n'+Path('Mac/jo-arena.js').read_text()+'\n'+Path('Mac/arcade-room.js').read_text()+'\n'+Path('Mac/gnarly-skates.js').read_text()+'\n'+Path('Mac/antique-shop.js').read_text()+'\n'+Path('Mac/sock-hole.js').read_text()+'\n'+Path('Mac/rider-models.js').read_text()+'\n'+Path('Mac/crowd.js').read_text()+'\n'+Path('Mac/readers.js').read_text()+'\n'+Path('Mac/birds.js').read_text()+'\n'+Path('Mac/corner.js').read_text()+'\n'+Path('Mac/brooklyn.js').read_text()+'\n'+Path('Mac/district-runtime.js').read_text()+'\n'+Path('Mac/street-runtime.js').read_text()))
-editor=('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/Game/catalog.json').read_text()+');\n'+Path('Mac/editor.js').read_text().replace('/*SOUND_EDITOR*/',audioModule('sound-editor').replace('/*MARKER_LAB*/',timeline)).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STUDY*/',reader_art+Path('Mac/study.js').read_text()+'\n'+Path('Mac/parts-study.js').read_text()).replace('/*STREET*/',partDecl+partViews+street+Path('Mac/street.js').read_text()+'\n'+Path('Mac/object-study.js').read_text()).replace('/*WORLD*/',Path('Mac/world.js').read_text()+'\n'+Path('Mac/catalog.js').read_text()).replace('/*MATRIX*/',matrix).replace('/*DESIGN*/',panels).replace('/*DIALOGUE_EDITOR*/',dialogue+'\n'+Path('Mac/dialogue-editor.js').read_text())+'\n})();')
+editor=('(()=>{'+stock+'\n'+blocks+'\nconst catalog=compactCatalog('+Path('Mac/Game/catalog.json').read_text()+');\n'+Path('Mac/editor.js').read_text().replace('/*SOUND_EDITOR*/',audioModule('sound-editor').replace('/*MARKER_LAB*/',timeline)).replace('__APP_VERSION__',plistlib.loads(Path('Mac/Info.plist').read_bytes())['CFBundleShortVersionString']).replace('/*STUDY*/',reader_art+Path('Mac/study.js').read_text()+'\n'+Path('Mac/parts-study.js').read_text()).replace('/*STREET*/',partDecl+partViews+street+Path('Mac/street.js').read_text()+'\n'+Path('Mac/object-study.js').read_text()).replace('/*WORLD*/',Path('Mac/world.js').read_text()+'\n'+construction+Path('Mac/construction-review.js').read_text()+'\n'+Path('Mac/catalog.js').read_text()).replace('/*MATRIX*/',matrix).replace('/*DESIGN*/',panels).replace('/*DIALOGUE_EDITOR*/',dialogue+'\n'+Path('Mac/dialogue-editor.js').read_text())+'\n})();')
 
 # The migration is conditional on older saved scenes, so a fresh launch alone misses this.
 if editor.index('const dialogueBook=') > editor.index('upgradeTreehouseWelcome(project)'):
@@ -144,6 +180,14 @@ if editor.index('const dialogueBook=') > editor.index('upgradeTreehouseWelcome(p
 def snippet(text, start, end):
     i=text.index(start)
     return text[i:text.index(end,i)]
+# Reuse the gameplay marker painters and reaction choreography in Design.
+raw_game=Path('Mac/Game/neighborhood.html').read_text()
+effects=Path('Mac/effect-list.js').read_text()
+effects=effects.replace('/*GUIDANCE_ART*/',snippet(raw_game,'  function attentionArrow(', '/*CONSTRUCTION_KIT*/')+snippet(raw_game,'function crossingArrow(', 'const INTRO='))
+effects=effects.replace('/*REACTION_MOTION*/',snippet(raw_game,'function birdSS(', '\n')+'\n'+snippet(raw_game,'const reactionBeats=', 'function birdEmotesUpdate('))
+startle=Path('Mac/Demos/story-families.js').read_text().split("marks.name='Three startle marks'",1)[1]
+effects=effects.replace('/*STARTLE_STROKES*/',json.dumps(json.loads(snippet(startle,'[[','){'))))
+editor=editor.replace('/*EFFECT_PREVIEWS*/',effects)
 # Compile the library turntable from the same near-detail builders as Playtest.
 district=Path('Mac/district-runtime.js').read_text()
 street_runtime=Path('Mac/street-runtime.js').read_text()
@@ -183,7 +227,7 @@ shutil.copyfile('Mac/mission-ideas.css',out/'mission-ideas.css')
 editor=editor.replace('/*GAME_PLAN*/',Path('Mac/game-plan-opening.js').read_text()+'\n'+Path('Mac/game-plan.js').read_text())
 shutil.copyfile('Mac/game-plan.css',out/'game-plan.css')
 performances=json.loads(Path('Mac/character-performances.json').read_text())
-editor=editor.replace('/*RIG_REVIEW*/','const castStories='+json.dumps(performances,separators=(',',':'))+';\n'+'\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('shared-parts','rig-review','asset-rounds','asset-review')))
+editor=editor.replace('/*RIG_REVIEW*/','const castStories='+json.dumps(performances,separators=(',',':'))+';\n'+'\n'.join(Path('Mac/'+module+'.js').read_text() for module in ('shared-parts','rig-review','asset-rounds','asset-review','effect-feedback')))
 for style in ('asset-review.css','asset-rounds.css'):
     shutil.copyfile('Mac/'+style,out/style)
 import team
@@ -228,7 +272,7 @@ for section,prefix in [('Posters','poster'),('Vinyl','vinyl')]:
     entries=json.loads((out/'Posters'/(section.lower()+'.js')).read_text().split('=',1)[1])
     wallCatalogs[section]=[dict(r,group=section,id=prefix+'-'+Path(r['src']).stem) for r in entries]
 editor=editor.replace('const catalogState=', 'const wallCatalogs='+json.dumps(wallCatalogs)+'\nconst catalogState=',1)
-(out/'editor.js').write_text(editor)
+(out/'editor.js').write_text(Path('Mac/knock-intro.js').read_text()+'\n'+editor)
 shutil.copyfile('Mac/rig-review.css',out/'rig-review.css')
 
 # Load gameplay geometry only in the live game, after packaging the standalone

@@ -10,6 +10,15 @@ def opening_cast(src):
     bill=scale[scale.index('function clearBill('):scale.index('function engine(')]
     core=read('actor-core.js')
     shoes=read('shoes.js')
+    # Both Animation Review and gameplay build the same stock characters.
+    # Only the game page already includes Sock Hole's fabric catalog.
+    prints, marker, _ = read('../designer-shoes.js').partition('globalThis.DESIGNER_SHOES=')
+    assert marker and 'function makeShoePrintCatalog()' in prints
+    fabrics = """function castSockFabrics(){
+        if(typeof sockKit!=='undefined')return sockKit
+        return build()
+        function build(){
+    """ + read('../socks.js') + '\n' + read('../sock-designs.js') + '\nreturn sockKit\n}\n}'
     # Only one fit in gameplay, no style picker, studio canvas or second pair.
     fit=shoes[shoes.index('globalThis.HighTops=')+len('globalThis.HighTops='):shoes.index('function studio(create)')]
     fit+='return {pose,transform,model,stepInto,origin:n=>steps[n][6]}\n}\nreturn makeFit(true)\n})()'
@@ -22,11 +31,13 @@ const pair=[makeFoot(1),makeFoot(-1)]
         'const createOpeningModels=T=>clearBill(middle(T,.625));',
         'const HighTops='+fit+';',
         'const castRoles='+json.dumps({key:id for id,_,key in json.loads((src.parent/'volume-order.json').read_text())})+';',
-        core,read('cast-gait.js'),read('opening-neck.js'),read('phantom.js'),read('opening-bloom.js'),
+        # The opening actors fit their own high-tops during construction.
+        core,prints,fabrics,read('town-limbs.js'),
+        read('cast-gait.js'),read('opening-neck.js'),read('phantom.js'),read('opening-bloom.js'),
         read('opening-feet.js'),read('cast.js'),read('rope-mice.js'),read('basket-mouse.js'),
-        read('town-limbs.js'),read('broccoli-body.js'),read('broccoli.js'),read('gus.js'),
+        read('broccoli-body.js'),read('broccoli.js'),read('gus.js'),
         read('town-arms.js'),read('town-fabric.js'),read('town-heads.js'),read('town-hair.js'),
-        read('ollie.js'),read('court.js'),read('king.js'),read('town.js'),
+        read('ollie.js'),read('court.js'),read('king.js'),read('ride-pose.js'),read('reader-pose.js'),read('town.js'),
         read('flock.js'),read('street-people.js'),read('opening.js'),
         '};'
     ])

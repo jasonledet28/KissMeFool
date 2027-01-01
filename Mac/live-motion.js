@@ -189,6 +189,27 @@ async function loadLiveImages(rigs,initial){
   if(!actors.has(part))load(part)?.catch(error=>console.warn('Using resident art for',part,error))
   return false
  }
+ // The fitted models need only their front Stand and speaking artwork.
+ // Warm those shared surfaces before a teleport can reveal a flat frame.
+ // All other views still decode lazily for editing or scripted recovery.
+ const fitted=new Set()
+ images.warmModels=async parts=>{
+  const waiting=[]
+  for(const part of new Set(parts)){
+   const bundle=rigs?.[part]
+   if(!bundle?.views?.front||ready.has(part))continue
+   const urls=new Set()
+   for(const layer of bundle.views.front){
+    const item=bundle.custom[layer.k]||bundle.stock[layer.k]
+    for(const url of [item?.url,item?.talk?.url])if(url&&!images.has(url))urls.add(url)
+   }
+   waiting.push(Promise.all([...urls].map(request)).then(()=>fitted.add(part),
+    error=>console.warn('Could not prepare 3D surfaces for',part,error)))
+  }
+  pump()
+  await Promise.all(waiting)
+ }
+ images.modelReady=part=>fitted.has(part)||images.ready(part)
  await Promise.all([...initial].map(load))
  return images
 }

@@ -46,16 +46,29 @@ function roomProp(R,id,x,y,z,w,angle){
  m.scale.multiplyScalar(s);m.position.set(x,y-bounds.min.y*s,z);m.rotation.y=angle
  m.name=id;R.group.add(m);return m
 }
-function roomWood(o,base,vertical){
+function roomWood(o,base,vertical,loose=[]){
  const {g,W,H,rr}=o
  g.fillStyle=base;g.fillRect(0,0,W,H)
  g.save()
  if(vertical){g.translate(W,0);g.rotate(Math.PI/2)}
  const width=vertical?H:W,height=vertical?W:H
+ const seams=[]
+ if(g.canvas)g.canvas.cabinJoins=seams
  for(let y=0;y<height;y+=44){
+  const cuts=[];seams.push(cuts)
   g.fillStyle=rr()<.5?'#66412a0b':'#fff3d210';g.fillRect(0,y,width,44)
   g.fillStyle='#714c354d';g.fillRect(0,y,width,1.6)
   for(let x=55+rr()*210;x<width;x+=210+rr()*120){
+   cuts.push(x/110)
+  }
+  // Keep the random grain sequence while placing the two working joints.
+  const plank=loose.find(b=>b.row===y/44)
+  if(plank){
+   const {start,end}=plank
+   cuts.splice(0,cuts.length,...cuts.filter(t=>t<start-.6),start,end,...cuts.filter(t=>t>end+.6))
+  }
+  for(const t of cuts){
+   const x=t*110
    g.fillRect(x,y,1.5,44)
    for(const dy of [10,32]){g.beginPath();g.arc(x-6,y+dy,1.3,0,7);g.fill()}
   }
@@ -323,10 +336,21 @@ function cabinFrames(R){
 }
 
 const shoeboxScale=.73
+// Distances along a run from the back wall, in repair save order.
+const loosePlanks=[{row:12,start:2.92,end:4.56},{row:6,start:.93,end:2.25}]
 function treehouseFloor(o,base){
- roomWood(o,base,true)
+ roomWood(o,base,true,loosePlanks)
  cabinOpening(o.g,'floor')
  const {g,X}=o
+ // Layer narrow contact shadows where the skirting meets the floor.
+ g.save()
+ for(let i=0;i<4;i++){
+  g.translate(o.W,0);g.rotate(Math.PI/2)
+  for(const [width,color] of [[50,'#5928170b'],[33,'#5928170d'],[24,'#5928171c'],[17,'#59281743']]){
+   g.fillStyle=color;g.fillRect(0,0,o.W,width)
+  }
+ }
+ g.restore()
  // Window light breaks around the muntins on the worn boards.
  {
   g.save();g.translate(2,X(3.28));g.transform(1,-.29,0,1,0,0)
@@ -353,24 +377,177 @@ function treehouseFloor(o,base){
  }
  g.restore()
 }
+// Match the existing grain and nail locations. Faces stay at the gameplay
+// floor and wall planes, with the bevels recessed into each joint.
+function cabinBoards(mesh,vertical,wall){
+ const T=THREE,{width:w,height:h}=mesh.geometry.parameters
+ const across=vertical?w:h,length=vertical?h:w
+ const joins=mesh.material.map?.image?.cabinJoins||[]
+ const pos=[],uv=[],colors=[]
+ const vertex=([x,y,z],c)=>{
+  const u=vertical?w-y:x,v=vertical?h-x:h-y
+  pos.push(u-w/2,v-h/2,z)
+  uv.push(u/w,v/h)
+  colors.push(c,c,c)
+ }
+ const quad=(a,b,c,d,k)=>{
+  for(const p of [a,d,c,a,c,b])vertex(p,k)
+ }
+ // Recess the glass behind the sashes. Split the boards around each
+ // opening, so their grooves never continue across the painted skyline.
+ const openings=cabinViews.filter(v=>v.wall===wall&&!v.door).map(v=>({
+  l:v.u-v.w/2,r:v.u+v.w/2,t:h-v.y-v.h/2,b:h-v.y+v.h/2
+ }))
+ for(const {l,r,t,b} of openings){
+  const a=[l,t,-.105],u=[r,t,-.105],c=[r,b,-.105],d=[l,b,-.105]
+  quad(a,u,c,d,1)
+  quad([l,t,0],[r,t,0],u,a,.47)
+  quad(u,[r,t,0],[r,b,0],c,.68)
+  quad(d,c,[r,b,0],[l,b,0],.81)
+  quad([l,t,0],a,d,[l,b,0],.58)
+ }
+ // Ease the wall bevels toward the face tone. Keep floor and ceiling unchanged.
+ const wallEdge=wall==='ceiling'?1:.74
+ const width=44/110
+ if(vertical)mesh.seats=[]
+ for(let row=0;row*width<across;row++){
+  const y=row*width,end=Math.min(y+width,across)
+  const cuts=[0,...(joins[row]||[]).filter(x=>x<length-.06),length]
+  const pieces=[]
+  for(let i=1;i<cuts.length;i++){
+   let from=cuts[i-1],to=cuts[i]
+   for(const gap of openings){
+    if(end<=gap.t||y>=gap.b||from>=gap.r||to<=gap.l)continue
+    if(from<gap.l)pieces.push([from,gap.l,y,end])
+    const start=Math.max(from,gap.l),stop=Math.min(to,gap.r)
+    if(y<gap.t)pieces.push([start,stop,y,gap.t])
+    if(end>gap.b)pieces.push([start,stop,gap.b,end])
+    from=gap.r
+   }
+   if(from<to)pieces.push([from,to,y,end])
+  }
+  for(const [i,[x,r,top,bottom]] of pieces.entries()){
+   const lip=Math.min(vertical?.009:.013,(r-x)/3,(bottom-top)/3)
+   const z=-(vertical?.003:.008)*((row*11+i*7)%5)/4
+   const a=[x+lip,top+lip,z],b=[r-lip,top+lip,z],c=[r-lip,bottom-lip,z],d=[x+lip,bottom-lip,z]
+   const base=vertical?-.010:-.034
+   const A=[x,top,base],B=[r,top,base],C=[r,bottom,base],D=[x,bottom,base]
+   const tone=1.025-.026*((row*7+i*3)%5)
+   quad(a,b,c,d,tone)
+   quad(A,B,b,a,vertical?.80:1-.48*wallEdge)
+   quad(b,B,C,c,vertical?.82:1-.37*wallEdge)
+   quad(d,c,C,D,vertical?1.09:1+.18*wallEdge)
+   quad(A,a,d,D,vertical?.94:1-.12*wallEdge)
+   // Keep this exact beveled face and UVs for the moving board. The fixed
+   // floor carries only the shaded bottom of its socket.
+   const slot=vertical?loosePlanks.findIndex(b=>b.row===row&&b.start===x&&b.end===r):-1
+   if(slot>=0){
+    const face=new T.BufferGeometry()
+    for(const [key,values,n] of [['position',pos,3],['color',colors,3],['uv',uv,2]])
+     face.setAttribute(key,new T.Float32BufferAttribute(values.splice(-30*n),n))
+    face.computeVertexNormals()
+    const seat=new T.Mesh(face,mesh.material)
+    seat.name='Seated floorboard'
+    seat.userData={x:w/2-(top+bottom)/2,z:(x+r-h)/2,len:r-x,width:bottom-top}
+    mesh.seats[slot]=seat
+    mesh.add(seat)
+    quad(A,B,C,D,.43)
+   }
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.parameters={width:w,height:h}
+ for(const [name,data,n] of [['position',pos,3],['uv',uv,2],['color',colors,3]])
+  geo.setAttribute(name,new T.Float32BufferAttribute(data,n))
+ geo.computeVertexNormals()
+ mesh.geometry.dispose();mesh.geometry=geo;mesh.material.vertexColors=true
+ mesh.name='Timber · '+wall
+}
+function cabinStructure(R){
+ const {w,h,d}=R
+ for(const [key,mesh] of Object.entries(R.shell)){
+  cabinBoards(mesh,key==='floor',key)
+  if(key==='floor'||key==='ceiling')continue
+  roomPart(mesh,'Framing · '+key,0,0,0,(box,disk)=>{
+   const dark='#54392a',beam='#a46b43',warm='#c58c58',sun='#dfaa6e'
+   // Straight headers meet the upright posts at the ceiling.
+   box(0,h/2-.101,.10,w,.202,.20,dark)
+   box(0,h/2-.089,.112,w-.012,.162,.218,beam)
+   box(0,h/2-.05,.224,w-.02,.062,.012,warm)
+   box(0,h/2-.217,.052,w,.035,.104,'#785133')
+   for(const s of [-1,1]){
+    const x=s*(w/2-.119)
+    box(x,-.09,.118,.239,h-.18,.236,dark)
+    box(x,-.09,.127,.198,h-.18,.248,warm)
+    box(x-s*.075,-.09,.254,.02,h-.18,.012,sun)
+    for(const y of [-1.32,-.56,.39,.96])disk(x,y,.26,.02,.017,dark)
+    const span=key==='right'?(w-1.31)/2:w/2
+    const mid=s*(w-span)/2
+    box(mid,-h/2+.085,.048,span,.17,.096,dark)
+    box(mid,-h/2+.078,.059,span,.14,.101,beam)
+    box(mid,-h/2+.151,.065,span,.027,.123,sun)
+    box(mid,-h/2+.014,.083,span,.026,.14,'#805235')
+   }
+   // Keep the old split by the door but raise the board that patches it.
+   if(key==='right'){
+    const x=619/110-w/2,y=h/2-286/110
+    box(x,y,.051,2.29,.224,.086,dark,-.12)
+    box(x,y,.072,2.24,.18,.095,'#d7a16c',-.12)
+    for(const s of [-1,1])disk(x+s*.998,y-s*.12,.13,.032,.02,dark)
+   }
+  })
+ }
+}
+// One draw behind the porthole. The wall masks the view and the flared
+// sky well closes the far edge even from a grazing angle.
+function cabinDepthView(R){
+ const T=THREE,view=new T.Group()
+ view.name='Porthole neighborhood'
+ view.position.set(0,2,-R.d/2)
+ R.group.add(view)
+ roomPart(view,'Rooftops and water tank',0,0,0,(box,disk,add)=>{
+  const sky='#c5dadd',cream='#fff0cd',ink='#574237'
+  // Reverse the shell winding to show only its inside.
+  add(new T.CylinderGeometry(.632,1.05,.96,48,1,true).scale(-1,1,1).rotateX(Math.PI/2).translate(0,0,-.48),sky)
+  add(new T.CircleGeometry(1.052,48).translate(0,0,-.96),sky)
+  const puff=(x,y,z,w,h,d,c)=>add(new T.SphereGeometry(1,10,6).scale(w,h,d).translate(x,y,z),c)
+  puff(-.30,.34,-.87,.29,.055,.044,'#fff8e5')
+  puff(-.38,.38,-.87,.11,.064,.038,'#fff8e5')
+  puff(-.21,.36,-.87,.09,.072,.042,'#fff8e5')
+  for(const [x,top,z,c] of [[-.47,-.025,-.56,'#c58768'],[-.048,-.145,-.42,'#dda573'],[.374,.04,-.51,'#b96e50']]){
+   box(x,top-.37,z-.116,.416,.74,.232,c)
+   box(x,top-.04,z,.43,.035,.029,ink)
+   box(x,top-.012,z,.438,.04,.05,cream)
+   for(const col of [-1,0,1])for(let row=0;row<3;row++){
+    const u=x+.126*col,y=top-.137-.162*row
+    box(u,y,z,.076,.112,.017,'#6e837c')
+    box(u,y+.06,z,.094,.015,.032,cream)
+    box(u,y+.013,z+.01,.076,.011,.008,'#d0a17c')
+   }
+  }
+  // Water tank above the right-hand cornice.
+  for(const side of [-1,1]){
+   box(.337+.075*side,.122,-.575,.018,.166,.025,ink)
+   box(.337,.122,-.55,.014,.211,.018,ink,side*.77)
+  }
+  const drum=(top,base,h,y,c)=>add(new T.CylinderGeometry(top,base,h,14).translate(.337,y,-.58),c)
+  drum(.114,.114,.215,.306,'#b99068')
+  for(const y of [.211,.333,.404])drum(.12,.12,.012,y,'#6c5950')
+  drum(0,.153,.104,.468,'#6c5950')
+  // Close leaves cross the facades as the camera moves.
+  for(const [x,y,z,r,c] of [[-.49,-.23,-.242,.201,'#95aa6b'],[-.3,-.444,-.164,.218,'#bac06f'],[.496,-.334,-.236,.216,'#96a256'],[.246,-.556,-.154,.206,'#aab46b']]){
+   puff(x,y,z,r,r,.092,c)
+   puff(x-.072,y+.105,z+.019,r*.61,r*.63,.069,c)
+  }
+ })
+ return view
+}
+
 function treehouseView({g,X,Y},w){
- // A tiny slice of the neighborhood visible through the crossbars.
- const r=X(.62)
- g.save();g.translate(X(w/2),Y(2));g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.clip()
- g.fillStyle='#c5dadd';g.fillRect(-r,-r,2*r,2*r)
- g.fillStyle='#fff8e5';g.beginPath();g.ellipse(-27,-34,28,7,0,0,7);g.fill()
- g.strokeStyle='#493c31';g.lineWidth=1.8
- for(const [x,y,c] of [[-72,6,'#c58768'],[-30,16,'#dda573'],[15,1,'#b96e50']]){
-  g.fillStyle=c;g.fillRect(x,y,50,80);g.strokeRect(x,y,50,80)
-  g.fillStyle='#fff0cd';g.fillRect(x-1,y-3,53,4);g.strokeRect(x-1,y-3,53,4)
-  for(let i=0;i<3;i++)for(let j=0;j<2;j++){g.fillStyle='#6e837c';g.fillRect(x+6+14*i,y+7+j*20,8,13);g.strokeRect(x+6+14*i,y+7+j*20,8,13)}
- }
- g.stroke(new Path2D('M26 0L43 -18M44 0L27 -18M26 0V-20M44 0V-20'))
- g.fillStyle='#b99068';g.fillRect(23,-39,24,24);g.strokeRect(23,-39,24,24)
- g.fillStyle='#6c5950';const roof=new Path2D('M19 -39L35 -51L51 -39Z');g.fill(roof);g.stroke(roof)
- for(const [x,y,c] of [[-58,19,'#95aa6b'],[-32,39,'#bac06f'],[58,32,'#96a256'],[27,59,'#aab46b']]){
-  g.fillStyle=c;g.beginPath();g.arc(x,y,26,0,7);g.fill();g.stroke()
- }
+ g.save()
+ g.globalCompositeOperation='destination-out'
+ g.fillStyle='#000'
+ g.beginPath();g.arc(X(w/2),Y(2),X(.61),0,Math.PI*2);g.fill()
  g.restore()
 }
 // The live room is cached across visits. Only an explicitly published layout
@@ -1191,6 +1368,8 @@ window.roomArt={
  wood:roomWood,
  home(R,api){
   const wall=-R.d/2
+  cabinStructure(R)
+  R.depthView=cabinDepthView(R)
   const frames=cabinFrames(R),sunlight=cabinSunlight(R,api)
   if(!api.previewStand)treehousePosters(R,api)
   R.sill=roomPart(R.group,'Round window',0,2,wall+.035,(box,disk,add)=>{
@@ -1370,6 +1549,7 @@ window.roomArt={
      R.furnitureGroup.add(mesh)
     }
     R.furnitureGroup.updateWorldMatrix(true,true)
+    R.repairs?.layout()
     return true
    }
    if(!R.setFurniture(window.treehouseFurniture))R.setFurniture(null)
@@ -1389,9 +1569,23 @@ window.roomArt={
    const trim=R.decorEye ? .36 : 0
    for(const {frame,side} of frames)frame.visible=side?side*x>-R.w/2+trim:z<R.d/2-trim
    R.sill.visible=z>wall+trim
+   if(R.shell){
+    R.shell.back.visible=R.depthView.visible=R.sill.visible
+    R.shell.front.visible=z<R.d/2-trim
+    R.shell.left.visible=x>-R.w/2+trim
+    R.shell.right.visible=x<R.w/2-trim
+    R.shell.ceiling.visible=(R.decorEye||eye).y<R.h
+   }
    if(R.guide)R.guide.visible=R.sill.visible
    if(R.lights)R.lights.visible=R.earned>=5&&z>wall+.38
    if(R.sprout)R.sprout.visible=R.earned>=3&&z>wall&&!blocks(tin)
+   if(R.repairs){
+    const a=R.repairs
+    a.group.visible=!R.decorating
+    for(const b of a.boards)b.userData.seat.visible=R.decorating||!b.visible
+    for(const s of a.shutters)s.visible=R.sill.visible
+
+   }
    for(const stack of stacks)screenStack(stack,!!blocks(stack.box))
    if(R.fridge)R.fridge.visible=R.blocks.includes(R.fridgeBlock)&&z>wall&&!blocks(fridge)
   }

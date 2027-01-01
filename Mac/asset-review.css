@@ -68,3 +68,22 @@
 .wallDialog .line{justify-content:space-between;margin-bottom:12px}
 .wallDialog iframe,.wallDialog img{display:block;width:92vw;height:80vh;border:none;object-fit:contain}
 .wallDialog img{width:min(80vh,82vw)}
+
+/* Keep the review outside the preview renderer and its selection buttons. */
+.effectReviewLayout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;min-width:0;container-type:inline-size}
+.effectReviewLayout>div{min-width:0;flex:100 1 560px}
+.effectReviewCard{min-width:0;flex:1 1 300px;position:sticky;top:8px;max-height:calc(100vh - 20px);overflow:auto;padding:14px}
+.effectReviewCard .ar-head{flex-wrap:wrap}
+.effectReviewCard .ar-nav[hidden],.effectReviewCard #effectRemaining[hidden]{display:none}
+.effectReviewCard small{display:block;line-height:1.4;color:#566359;margin-top:6px;font-size:12px}
+#effectRemaining{font-size:12px;margin:6px 0;padding:4px 8px}
+#effectFeedback #arVotes{margin:8px 0}
+#effectFeedback #arImage{flex-wrap:wrap}
+.effectReviewLayout button[data-rating]:not([data-rating=""])::after{content:'●';font-size:11px;float:right;margin-left:auto}
+.effectReviewLayout button[data-rating=Like]::after{content:'✓'}
+.effectReviewLayout button[data-rating=Revise]::after{content:'↺'}
+.effectReviewLayout button[data-rating=Keep]::after{content:'−'}
+@container (max-width:875px){
+ .effectReviewCard{position:static;max-height:none}
+ .effectReviewCard .ar-head{justify-content:flex-start;gap:15px}
+}

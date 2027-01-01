@@ -251,7 +251,9 @@ globalThis.pinballGame=(index,canvas)=>{
     if(surface){g=surface;field();g=glass}
     else print=null
   }
+  let buttonPaint
   function draw(demo){
+    buttonPaint=globalThis.scribbleButtonPaint
     g.save()
     g.scale(canvas.width/360,canvas.height/600)
     g.lineJoin=g.lineCap='round';g.textAlign='center';g.textBaseline='middle'
@@ -315,12 +317,19 @@ globalThis.pinballGame=(index,canvas)=>{
       text('GAME OVER',161,237,31,cream,237)
       text((recordSet?'NEW BEST  ':'BEST  ')+best,161,273,24,gold,241)
     }
-    line([[50,564],[272,564]],ink,34)
+    // The idle marquee is artwork, not a playable control.
+    const action=phase==='over'?'pinballReplay':phase==='ready'?'pinballLaunch':'pinballFlip'
+    const face=demo?ink:buttonPaint?.(action,'base',ink)??ink
+    const label=demo?lit:buttonPaint?.(action,'ink',lit)??lit
+    line([[50,564],[272,564]],face,34)
     const input=globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(any-pointer: coarse)').matches?'PRESS':'TAP'
-    text(demo?name:input+' TO '+(phase==='over'?'REPLAY':phase==='ready'?'LAUNCH':'FLIP'),161,565,22,lit,244)
+    text(demo?name:input+' TO '+(phase==='over'?'REPLAY':phase==='ready'?'LAUNCH':'FLIP'),161,565,22,label,244)
     g.restore()
   }
   resetBall();draw(false)
-  return {saveBest,tap(){active=true;tap();draw(false)},frame(dt){if(phase==='play')advance(dt,false)},
+  return {saveBest,tap(){active=true;tap();draw(false)},frame(dt){
+      if(phase==='play')advance(dt,false)
+      else if(buttonPaint!==globalThis.scribbleButtonPaint)draw(false)
+    },
     demo(t){advance(demoTime===undefined?0.06:Math.max(0,t-demoTime),true);demoTime=t}}
 }

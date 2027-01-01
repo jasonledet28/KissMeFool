@@ -1,6 +1,6 @@
 // Stock library models that use the district's surface shading and pen.
 const fixtureTrees=new Set(['blossom','pear','sycamore','plane','ginkgo','winter','spruce'])
-const fixtureProps=new Set(['shrub','roof','worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant','guard',
+const fixtureProps=new Set(['parkStone','parkPier','greenWood','plazaArch','shrub','roof','worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant','guard',
  'lamp','globe','lantern','mail','postbox','pay','meter','rack','cone','trafficBarrel','pot','tub','planter',
  'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale','chessTable','dominoTable','fountain','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
 function hasBlockFixture(id){
@@ -21,7 +21,7 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows,distant
  // packed RGB attributes carries the two lighting states without new draws.
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3()
  // Include the carved pieces at rest, before street actors are attached.
- const faces=id==='chessTable'?model.children.flatMap(m=>m.isGroup?m.children:[m]):model.children
+ const faces=id==='chessTable'||id==='greenWood'?model.children.flatMap(m=>m.isGroup?m.children:[m]):model.children
  for(const part of faces){
   if(!part.isMesh||part.material.side!==T.FrontSide||part.material.map)continue
   const mat=part.material,hex=mat.color.getHexString(),p=part.geometry.attributes.position
@@ -98,7 +98,40 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows,distant
    edge(left+w*.48,y+h*.48,left+w*.57,y+h*.44,.8,brown)
   }
  }
- if(id==='crate')crateInk(0,0,65,28)
+ // Short, staggered joints on the two exposed faces. Leave clear space
+ // for the gate travel, medallions and lettering.
+ function masonry(x,y,w,z,depth){
+  for(const side of [-1,1]){
+   const u=x-side*w*.5
+   seam(u,y,w*side,z*side,brown,depth)
+   const joint=x+side*w*.14
+   mark(joint,y,joint+.19*side,y+side*w*.23,z*side,depth*.86,palette.sand)
+   mark(u+w*.13*side,y-2.3,u+w*.31*side,y-2.06,z*side,depth*.72,palette.paper)
+  }
+ }
+ if(id==='parkStone'){
+  for(const i of [0,5])rim(0,0,5.44,10,i,3,()=>8,.59,brown)
+ }else if(id==='parkPier'){
+  masonry(0,19,42,24.12,1.26)
+  masonry(-7,10,25,24.12,.81)
+  for(const i of [1,9])rim(0,0,9.17,16,i,5,()=>52,.92,brown)
+ }else if(id==='plazaArch'){
+  for(const side of [-1,1]){
+   const x=123*side
+   for(const dx of [-17,17]){
+    masonry(x+dx,54,22,102.16,1.47)
+    masonry(x+dx,98,22,102.16,1.16)
+   }
+   masonry(x,223,72,102.16,1.66)
+   masonry(x+side*19,207,35,102.16,1.13)
+  }
+ }else if(id==='greenWood'){
+  for(const x of [-114,0,114]){
+   masonry(x,76,15,15.14,1.04)
+   masonry(x,98,19,15.14,.91)
+   masonry(x,111,26,15.14,1.14)
+  }
+ }else if(id==='crate')crateInk(0,0,65,28)
  else if(id==='fruit'){
   for(const y of [9,51])for(const x of [-30,30])crateInk(x,y,57,23)
   for(let i=0;i<6;i++){

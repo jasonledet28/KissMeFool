@@ -55,7 +55,8 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  #lacesDebug.tuningControls[data-group=watch]{left:40%}
  #lacesDebug nav button[aria-pressed=true]{background:#fff9e9;color:#242b26}
  #lacesDebug.tuningControls{left:50%;translate:-50% 0}
- #lacesDebug.tuningControls section{width:min(260px,40vw)}
+ #lacesDebug.tuningControls section{width:clamp(248px,40vw,260px)}
+ @media(max-width:600px){#lacesDebug nav button{font-size:11px}}
  @media(max-height:440px){#lacesDebug section{padding:6px 12px}#lacesDebug input{height:32px}#lacesDebug header,#lacesDebug nav{margin-bottom:3px}#lacesDebug p{margin:3px 0}}
  </style><button id="debugToggle" aria-label="Debug" title="Debug" aria-controls="debugPanel">
  <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
@@ -134,6 +135,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  for(const [id,label] of [['joystick','Joystick scale'],['jump','Jump button scale']]){
   slider(id,label,75,150,100,v=>document.documentElement.style.setProperty('--'+id+'-scale',v/100),'.controlSliders')
  }
+ slider('runSpeed','Run speed',100,250,150,v=>shoeRun.speed=v/100,'.controlSliders')
  const hudFields=[]
  for(const id of ['pocket','watch']){
   for(const [suffix,label] of [['','Size'],['Top','Top inset'],['Edge',id==='pocket'?'Left inset':'Right inset']]){
@@ -149,6 +151,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   fields.height(profile?.height??100)
   fields.joystick(profile?.joystick??100)
   fields.jump(profile?.jump??100)
+  fields.runSpeed(profile?.runSpeed??150)
   setDeviceShoes(profile?.shoes)
   syncShoes(window.shoeScalePercent)
  }
@@ -224,6 +227,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   }
   const controls=group==='control'
   for(const name of controls?['joystick','jump']:['distance','height','shoes'])fields[name](profile?.[name]??100)
+  if(controls)fields.runSpeed(profile?.runSpeed??150)
   if(!controls&&(state==='play'||state==='near')&&talk===null&&!window.INTRO?.lockInput&&!window.INTRO?.hold){
    lookPitch=lookYaw=tiltKey=0;shoeView.returning=false
   }

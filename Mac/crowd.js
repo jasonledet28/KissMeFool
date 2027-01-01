@@ -204,7 +204,16 @@ function startResidents(data,liveImages){
  }
  window.paintNeighborRig=(role,ctx,dir,act,seconds,wear)=>{
   const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
-  if(!liveImages||!bundle||data.lineup?.six||liveImages.ready?.(part)===false)return false
+  if(!liveImages||!bundle||data.lineup?.six)return false
+  // Authored shoe transfers keep their own ankle/hand constraints.
+  const body=ctx.castSource
+  if(body&&role!=='bloom'){
+   const yaw=body.rotation.y+dir*Math.PI/4
+   Object.assign(body.userData,{act,wear3:wear,phase:seconds%1,hx:Math.sin(yaw),hz:Math.cos(yaw),
+    castMotion:bundle.byView?.[act]?.[dir]??bundle.settings?.[act]})
+   window.openingCast?.follow?.(body,role,data.castUnits?.[role]||.00465*body.scale.y*(wearerScale[role]??.88))
+  }
+  if(liveImages.ready?.(part)===false)return false
   let a=wearers.get(ctx)
   if(!a||a.part!==part){
    const canvas=document.createElement('canvas')
@@ -342,7 +351,9 @@ function startResidents(data,liveImages){
    // A hidden drawing alone would still intercept dialogue and collisions.
    m.visible=false;walker.col.x=1e6;return
   }
-  const role=u.neighborRole||(walker?(walker.ch===5?'ghost':walker.ch===27?'broccoli':'r'+walker.ch):null)
+  // A quest can temporarily borrow a resident outside the walker list.
+  const residentRole=Number.isInteger(i)&&i>=0&&i<=62?(i===5?'ghost':'r'+i):null
+  const role=u.neighborRole||(walker?(walker.ch===5?'ghost':walker.ch===27?'broccoli':'r'+walker.ch):residentRole)
   const part=role&&(data.neighborhoodCast?.[role]||data.reviewCast?.[role])
   const useRig=part&&liveImages&&data.liveRigs?.[part]&&!walker?.inWireScene&&m.parent===scene&&
    !rope&&posePhase==null&&!u.parade&&!u.reader&&!u.valve&&!u.royalCrew&&
@@ -360,12 +371,17 @@ function startResidents(data,liveImages){
   const dx=cam.position.x-pos.x,dz=cam.position.z-pos.z,d=Math.hypot(dx,dz)
   const unit=data.castUnits?.[role||'r'+i]
   const size=unit?unit*(i>=33?224:400):role==='artist'?400/(1.4*213.25):i>=33?.79:({0:2.2,1:2.07,3:2.13,4:2.06,5:1.91,6:2.05,7:2.08,8:1.94,9:2.01})[who]
+  // Special rope and wire performers already own independent 3D passes.
+  const model=role==='broccoli'?'r27':role
+  const regular=!rope&&!walker?.inWireScene&&!(i>=33&&ROPE.demo?.mouse?.m===m)
+  window.openingCast?.follow?.(m,regular&&model,unit||size/(i>=33?224:400))
   m.scale.setScalar(size)
   m.lookAt(cam.position.x,pos.y,cam.position.z)
   const dir=actorView(u,hx,hz,dx,dz)
   // Short, reusable cycles keep the entire parade inside the resident ink cache.
   // Height here is the full canvas, including the generous head and foot margins.
   if(u.parade){
+   u.act=act
    config.dir=(2*Math.round(dir/2))%8
    const count=act==='Walk'?4:1
    u.phase=((u.phase??i*.382)+dt*2.35)%1
@@ -393,7 +409,7 @@ function startResidents(data,liveImages){
   // The opening Ghost is a scripted resident while on the wire and a
   // live walker after departure. Keep the saved cadence on both paths.
   const storyGhost=role==='ghost'&&window.openingCast?.includeCast
-  if(storyGhost||u.neighborRole&&useRig){
+  if(storyGhost||part){
    const bundle=data.liveRigs?.[part]
    u.castMotion=bundle?.byView?.[act]?.[dir]??bundle?.settings?.[act]
    if(storyGhost)config.speed=u.castMotion?.speed??config.speed
@@ -406,7 +422,12 @@ function startResidents(data,liveImages){
   // ordinary street walkers behind the camera. Keep the last pose for turns.
   const inView=m.parent!==scene||rope||posePhase!=null||u.inDialogue||
      window.labEditing||inkInView(pos.x,pos.y,pos.z)
-  if(useRig){
+  if(regular&&u.presented3&&m.material.map&&window.openingCast?.inGame()){
+   u.presented3=false
+   if(m.parent.userData.design)poseResidentRide(m,act,who,i,u.hx,u.hz,u.phase,400)
+   return
+  }
+  if(useRig&&(!regular||!window.openingCast?.inGame())){
    if(!inView&&!walking.has(m))return
    if(liveImages.ready?.(part)!==false)return paintWalker(m,part,dir,act,dt*rate,size,d,inView)
   }
@@ -419,6 +440,6 @@ function startResidents(data,liveImages){
    config.rideView=riderView(u,dx,dz,dir)
   }
   draw(m,config,Math.floor(u.phase*count)%count,count,inkResolution(u,size,d))
-  if(design)poseResidentRide(m,act,who,i,u.hx,u.hz,u.current?.phase??u.phase,400)
+  if(design)poseResidentRide(m,act,who,i,u.hx,u.hz,window.openingCast?.inGame()?u.phase:u.current?.phase??u.phase,400)
  }
 }

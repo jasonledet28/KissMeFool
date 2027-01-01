@@ -134,6 +134,7 @@ body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
 #mapBox.big #mapClose{display:block}
 /* Copy mapClose's SVG into any dismiss button. Keep the hit area stationary. */
 body button:has(> .gameCloseArt){filter:url(#bubBoil)!important;cursor:pointer;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){body button:has(> svg.gameCloseArt[data-dismiss]){filter:none!important}}
 button > svg.gameCloseArt{display:block;pointer-events:none;overflow:visible;width:100%;height:100%;margin:auto}
 body button:has(> .gameCloseArt):focus-visible{outline:3px solid #3083dc;outline-offset:2px;border-radius:50%}
 /* Brass clip, ruled paper and the same gum artwork as the compact counter. */
@@ -246,6 +247,18 @@ body :is(#wardrobe,.mfPanel,#tasksPanel,#gameTools,#p2Choice){max-height:var(--u
 #ui button{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:0;padding:0;background:none;touch-action:none;user-select:none;cursor:pointer}
 #ui button svg{display:block;width:100%;height:100%;pointer-events:none}
 #ui button:active svg circle{fill-opacity:.8}
+/* Run follows the actual Jump box. The painted Jump disc is 66/68 of it. */
+#ui .jumpCluster{position:relative;display:block;flex:none;align-self:flex-start}
+html.stickMode #ui .jumpCluster{margin-bottom:var(--jump-gap)}
+#ui .jumpCluster button[data-k=J]{display:block}
+html.stickMode #ui .jumpCluster button[data-k=J]{margin-bottom:0}
+#ui #shoeRun{display:block;position:absolute;left:-60%;top:-52.7%;width:68.3%;height:68.3%;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .16s ease-out,visibility 0s .16s}
+#ui #shoeRun.visible{opacity:1;visibility:visible;transition-delay:0s}
+#ui #shoeRun.visible:enabled{pointer-events:auto}
+#ui #shoeRun:before{content:"";position:absolute;inset:min(0px,50% - 22px);border-radius:50%}
+#ui #shoeRun[aria-pressed=true] circle{fill-opacity:.8}
+#ui #shoeRun:disabled circle{fill-opacity:.28}
+@media(prefers-reduced-motion:reduce){#ui #shoeRun{transition:none}}
 #count{position:fixed;top:var(--ui-top);left:var(--ui-side);display:none;font-size:15px;padding:4px 10px;border:2px solid #1a1a1a;background:rgba(243,238,228,.85);pointer-events:none}
 #count.flash{animation:countFlash .5s ease-out}
 @keyframes countFlash{0%{background:#1a1a1a;color:#f3eee4}100%{background:rgba(243,238,228,.85);color:#1a1a1a}}
@@ -297,9 +310,17 @@ body.storyLoading::after{content:"Loading Laces…";display:grid;place-items:cen
 <path stroke-width="2" d="M104 -36h6 M104 -28h6 M104 -20h6 M104 -12h6"/>
 <rect x="-109" y="-98" width="208" height="208" rx="55" fill="#231f1b"/>
 <rect x="-109" y="-104" width="208" height="208" rx="55" stroke-width="9.22"/>
-</svg><canvas id="map" width="1056" height="1056"></canvas><button id="mapClose" aria-label="Close map"><svg class="gameCloseArt" aria-hidden="true" viewBox="0 0 48 48"><path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6" stroke-linejoin="round"/><path d="M16.2 16.6 C19.4 19.2 28.6 28.4 32.2 31.8 M31.8 16.2 C28.4 19.6 19.8 28.2 16 32" fill="none" stroke="#2a2118" stroke-width="4.2" stroke-linecap="round"/></svg></button></div>
+</svg><canvas id="map" width="1056" height="1056"></canvas><button id="mapClose" aria-label="Close map"><svg class="gameCloseArt" data-dismiss aria-hidden="true" viewBox="0 0 48 48"><path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6" stroke-linejoin="round"/><path d="M16.2 16.6 C19.4 19.2 28.6 28.4 32.2 31.8 M31.8 16.2 C28.4 19.6 19.8 28.2 16 32" fill="none" stroke="#2a2118" stroke-width="4.2" stroke-linecap="round"/></svg></button></div>
 <div id="where"></div>
-<button id="homeBtn" aria-label="Go home to the treehouse"><svg viewBox="0 0 68 68"><defs><mask id="uiMH"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 33 L34 19 L50 33"/><path d="M23 31 L23 48 L45 48 L45 31"/></g><rect x="30" y="37" width="8" height="11" fill="#fff"/></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMH)"/></svg></button><div id="ui"><div><button data-k="L" aria-label="Turn left"><svg viewBox="0 0 68 68"><defs><mask id="uiML"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34 L41 23.5 L41 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiML)"/></svg></button><button data-k="R" aria-label="Turn right"><svg viewBox="0 0 68 68"><defs><mask id="uiMR"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 34 L27 23.5 L27 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMR)"/></svg></button></div><div><button data-k="F" aria-label="Walk"><svg viewBox="0 0 68 68"><defs><mask id="uiMF"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 23 L45 41 L23 41 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMF)"/></svg></button><button data-k="J" aria-label="Jump"><svg viewBox="0 0 68 68"><defs><mask id="uiMJ"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 27 L43.5 40 L37 40 L37 48 L31 48 L31 40 L24.5 40 Z"/><path d="M24 21 L44 21" fill="none"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMJ)"/></svg></button></div></div>
+<button id="homeBtn" aria-label="Go home to the treehouse"><svg viewBox="0 0 68 68"><defs><mask id="uiMH"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 33 L34 19 L50 33"/><path d="M23 31 L23 48 L45 48 L45 31"/></g><rect x="30" y="37" width="8" height="11" fill="#fff"/></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMH)"/></svg></button><div id="ui"><div><button data-k="L" aria-label="Turn left"><svg viewBox="0 0 68 68"><defs><mask id="uiML"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34 L41 23.5 L41 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiML)"/></svg></button><button data-k="R" aria-label="Turn right"><svg viewBox="0 0 68 68"><defs><mask id="uiMR"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 34 L27 23.5 L27 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMR)"/></svg></button></div><div><button data-k="F" aria-label="Walk"><svg viewBox="0 0 68 68"><defs><mask id="uiMF"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 23 L45 41 L23 41 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMF)"/></svg></button><span class="jumpCluster"><button data-k="J" aria-label="Jump"><svg viewBox="0 0 68 68"><defs><mask id="uiMJ"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 20 L43.5 33 L37 33 L37 41 L31 41 L31 33 L24.5 33 Z"/><path d="M24 48 L44 48" fill="none"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMJ)"/></svg></button>
+<button id="shoeRun" type="button" aria-label="Hold to run" aria-pressed="false" disabled><svg viewBox="0 0 100 100" aria-hidden="true" overflow="visible">
+<defs><mask id="uiMRun"><rect width="100" height="100" fill="#fff"/>
+<path d="M59 20 30 54H48L41 80 71 45H53Z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/></mask></defs>
+<circle cx="50" cy="50" r="50" fill="#1a1a1a" fill-opacity=".50" mask="url(#uiMRun)"/>
+<g fill="none" stroke-width="16.4" stroke-linecap="round">
+<path d="M-11.8 85.7 A71.35 71.35 0 0 1 50 -21.35" stroke="#1a1a1a" stroke-opacity=".48"/>
+<path class="stamina" d="M-11.8 85.7 A71.35 71.35 0 0 1 50 -21.35" stroke="#7bef76" pathLength="100" stroke-dasharray="100 100"/>
+</g></svg></button></span></div></div>
 <div id="count"></div>
 <div id="ropeCount" style="position:fixed;display:none;transform:translateY(-100%);align-items:center;gap:10px;padding:3px 12px;border:3px solid #241f1c;border-radius:18px;box-shadow:0 3px #241f1c;background:#fff6df;white-space:nowrap;font:bold 46px/1 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;color:#241f1c;pointer-events:none;z-index:5"><span></span><span style="font-size:17px;line-height:1.15"></span></div><div id="prompt"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bubBoil" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence id="bubBoilN" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="bubble"><svg id="bubbleBody" aria-hidden="true"><path id="bubblePath" d=""/></svg><svg id="tkIdle" class="tk" viewBox="0 0 30 30" preserveAspectRatio="none"><path d="M16 27 L5 19 M22 19 L15 8 M28 13 L27 3"/></svg><svg id="tkOpen" class="tk" viewBox="0 0 48 28" preserveAspectRatio="none"><path d="M8 27 L4 12 M24 27 L24 4 M40 27 L44 12"/></svg><svg id="tkSide" class="tk" viewBox="0 0 26 48" preserveAspectRatio="none"><path d="M3 10 L24 4 M3 24 L25 24 M3 38 L24 44"/></svg><span id="bubbleLabel"><img id="boardShoe" class="boardShoe" alt=""><span class="chatDots">•••</span><svg class="bedIcon" viewBox="0 0 48 32" aria-hidden="true" fill="currentColor">
@@ -584,7 +605,14 @@ const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.an
 }
 const roadTex=roadTexture(), stippleTex=penTexture('dense');
 stippleTex.repeat.set(16,16);   // finer dots, so the grass reads as stipple rather than grey smudges
-const roadMat=()=>new THREE.MeshBasicMaterial({map:roadTex});
+// A sloping street can span several metres vertically. Identify its surface
+// by material so shared paving and cloned editor tiles also stay solid.
+function groundMaterial(options){
+  const m=new THREE.MeshBasicMaterial(options);
+  m.userData.groundSurface=true;
+  return m;
+}
+const roadMat=()=>groundMaterial({map:roadTex});
 const stippleMat=()=>new THREE.MeshBasicMaterial({map:stippleTex});
 // every lifted road and ground sheet registers its extent here, so things can stand on the top surface
 const groundLifts=[];
@@ -705,7 +733,7 @@ function grainTexture(){
   for(let i=0;i<1400;i++){x.fillStyle='rgba(26,26,26,'+(rnd()*0.06).toFixed(3)+')';x.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1+rnd()*2)}
   const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(30,30);return tx;
 }
-scene.add(new THREE.Mesh(gGeo,new THREE.MeshBasicMaterial({map:grainTexture()})));
+scene.add(new THREE.Mesh(gGeo,groundMaterial({map:grainTexture()})));
 // One tiled grass surface shared by the park, cemetery and outer verges.
 function grassTexture(){
   const c=labDesign.paint("grass");
@@ -713,7 +741,7 @@ const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.an
 }
 // grass that tiles in world units: every grass ground reads the same 4-unit tile, whatever its own size
 const GRASS_TILE=4;
-function grassWorldMat(){const m=new THREE.MeshBasicMaterial({ map:grassTex });
+function grassWorldMat(){const m=groundMaterial({ map:grassTex });
   m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n  vUv=(modelMatrix*vec4(position,1.0)).xz*'+(1/GRASS_TILE).toFixed(4)+';')};return m}
 const grassTex=grassTexture();
 // Prospect Park: a greener strip on the east side
@@ -765,7 +793,7 @@ const swTex=(()=>{
 const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter;
   return t;
 })();
-const sidewalkMat=new THREE.MeshBasicMaterial({map:swTex,color:0xffffff,side:THREE.DoubleSide});
+const sidewalkMat=groundMaterial({map:swTex,color:0xffffff,side:THREE.DoubleSide});
 const swPos=[], swUV=[], swIdx=[], swJoints=[];
 // Only the faint expansion joints are drawn across the sidewalk.
 const swJoint=(x1,z1,x2,z2)=>{
@@ -1359,7 +1387,7 @@ function signTex(text){
   x.fillStyle='#f3eee4';x.fillRect(0,0,256,64);
   x.strokeStyle='#1a1a1a';x.lineWidth=4;x.strokeRect(2,2,252,60);
   x.fillStyle='#1a1a1a';x.font='28px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(text,128,34);
+  x.fillText(text,128,34,234);
   return new THREE.CanvasTexture(c);
 }
 const signs=[];
@@ -1408,7 +1436,7 @@ for(const o of parkRowTrees){
 // ---- Prospect Park's features: a walk down the west side, a playground and two ballfields ----
 // The walk runs just inside the trees, with spurs to the playgrounds and the fields. Everything sits on the park ground.
 const dirtMat=new THREE.MeshBasicMaterial({color:0xd9cdb0,side:THREE.DoubleSide});
-const walkMat=new THREE.MeshBasicMaterial({color:0xe9dfc8,side:THREE.DoubleSide});
+const walkMat=groundMaterial({color:0xe9dfc8,side:THREE.DoubleSide});
 const PARK_LIFT=0.06;
 const parkY=(x,z)=>H(x,z)+PARK_LIFT;
 // points along a polyline, no more than `step` apart, so the lines follow the terrain
@@ -1434,6 +1462,10 @@ function parkLine(pts,closed=false,lift=PARK_LIFT+0.015){
   scene.add(new THREE.LineSegments(g,fieldChalk));
 }
 // Subdivide the dirt so the diamond follows the slope under the chalk.
+function onInfield(x,z,hx,hz){
+  const f=13/Math.SQRT2;
+  return Math.abs(x-hx)+Math.abs(z-hz+f)<=f+2.5;
+}
 function infield(hx,hz,f,mat){
   const side=(f+2.5)*Math.SQRT2;
   const g=new THREE.PlaneGeometry(side,side,20,20).rotateX(-Math.PI/2).rotateY(Math.PI/4);
@@ -1511,7 +1543,7 @@ function playground(x0,z0,x1,z1,gateZ){
   const pad=new THREE.PlaneGeometry(x1-x0-.5,z1-z0-.5,12,16).rotateX(-Math.PI/2)
   const pos=pad.attributes.position
   for(let i=0;i<pos.count;i++)pos.setY(i,parkY(cx+pos.getX(i),cz+pos.getZ(i))+.008)
-  const mat=new THREE.MeshBasicMaterial({color:0x63817b})
+  const mat=groundMaterial({color:0x63817b})
   playFloors.push(mat)
   const floor=new THREE.Mesh(pad,mat);floor.position.set(cx,0,cz);scene.add(floor)
   groundLifts.push({x0,x1,z0,z1,lift:PARK_LIFT})
@@ -1520,7 +1552,7 @@ function playground(x0,z0,x1,z1,gateZ){
 // ---- PARK FIELDS (fix_parkfields): sand infields, bases, mounds, dugouts, backstops; a soccer field ----
 const infieldSandMat=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#e2c38f';g.fillRect(0,0,128,128);
   let sd=31;const rr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};for(let i=0;i<1400;i++){g.fillStyle=rr()<0.6?'rgba(120,80,40,'+(0.08+rr()*0.18).toFixed(2)+')':'rgba(255,245,220,'+(0.2+rr()*0.3).toFixed(2)+')';g.fillRect(rr()*128,rr()*128,1.5,1.5)}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})})();
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return groundMaterial({map:t,side:THREE.DoubleSide})})();
 // a flat-colour box , sitting on the park ground
 function fieldBox(w,h,d,x,z,y0,rot,col){const m=(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:col})));m.position.set(x,y0+h/2,z);m.rotation.y=rot||0;scene.add(m);return m}
 function ballField3D(hx,hz,first,second,third,f){
@@ -1531,8 +1563,18 @@ function ballField3D(hx,hz,first,second,third,f){
    m.rotation.y=Math.PI;m.position.set(hx,parkY(hx,hz)+0.065,hz+0.35);scene.add(m)}
   // the mound: a low sand dome with the white rubber on top
   const mx=hx, mz=hz-f*0.95, my=parkY(mx,mz);
-  {const g=new THREE.CylinderGeometry(0.7,2.4,0.3,28,1);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xdcb985}));m.position.set(mx,my+0.15,mz);scene.add(m)}
-  fieldBox(0.7,0.06,0.18,mx,mz,my+0.3,0,W);
+  const cap=.7,base=2.4,rise=.3;
+  {const g=new THREE.CylinderGeometry(cap,base,rise,28,1);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xdcb985}));m.position.set(mx,my+rise/2,mz);scene.add(m)}
+  fieldBox(.7,.06,.18,mx,mz,my+rise,0,W);
+  // The infield follows the slope, but the mound is one level-based mesh.
+  // Measure its top in world space or a shoe disappears inside the dirt.
+  groundLifts.push({mound:true,x0:mx-base,x1:mx+base,z0:mz-base,z1:mz+base,lift:PARK_LIFT,
+    liftAt(x,z){
+      const u=Math.abs(x-mx),v=Math.abs(z-mz),r=Math.hypot(u,v);
+      if(r>=base)return PARK_LIFT;
+      const rubber=.06*Math.max(0,Math.min(1,(.43-u)/.08,(.17-v)/.08));
+      return Math.max(PARK_LIFT,my-H(x,z)+rise*Math.min(1,(base-r)/(base-cap))+rubber);
+    }});
   // a dugout along each foul line, outside it, behind first and third base
   for(const sg of [1,-1]){
     const al=[sg*Math.SQRT1_2,-Math.SQRT1_2], out=[sg*Math.SQRT1_2,Math.SQRT1_2], c=[hx+al[0]*7+out[0]*3.2,hz+al[1]*7+out[1]*3.2], rot=Math.atan2(-al[1],al[0]), y=parkY(c[0],c[1]);
@@ -1725,7 +1767,8 @@ function ballField(hx,hz){
    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,transparent:true,opacity:0.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.userData.seeFlat=true;scene.add(m)}
   /* the foul lines and the outfield arc: removed (owner) */
   /* the plate's ink outline: the plate is 3D now */
-  groundLifts.push({x0:hx-R-1,x1:hx+R+1,z0:hz-R-1,z1:hz+1,lift:PARK_LIFT});
+  groundLifts.push({x0:hx-R-1,x1:hx+R+1,z0:hz-R-1,z1:hz+1,lift:PARK_LIFT,
+    liftAt:(x,z)=>PARK_LIFT+(onInfield(x,z,hx,hz)?.012:0)});
   ballField3D(hx,hz,first,second,third,f);
 }
 // the Third Street playground on the park's west side
@@ -1807,7 +1850,7 @@ function courtPaint(half=false,style={},parkCourt=false){
   const tex=new THREE.CanvasTexture(c);tex.anisotropy=8;
   tex.streetCourt=parkCourt;return tex
 }
-scene.add(new THREE.Mesh(bbSurf,new THREE.MeshBasicMaterial({map:courtPaint(false,{},true)})))
+scene.add(new THREE.Mesh(bbSurf,groundMaterial({map:courtPaint(false,{},true)})))
 function bbHoopSetup(ex,dir,z=0){
   const fx=ex+dir*BB_POLE_A;
   parkEquipment.push({id:'tubing',x:fx,z,dir});
@@ -1825,7 +1868,7 @@ const halfCourtZ=-17
     const x=BBC.cx+BBC.hl/2+position.getX(i),z=halfCourtZ+position.getZ(i)
     position.setXYZ(i,x,parkY(x,z),z)
   }
-  const court=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:courtPaint(true,{},true)}))
+  const court=new THREE.Mesh(geo,groundMaterial({map:courtPaint(true,{},true)}))
   court.name='Practice half-court';scene.add(court)
   bbHoopSetup(BBX1,-1,halfCourtZ)
   groundLifts.push({x0:BBC.cx-1,x1:BBX1+1,z0:halfCourtZ-BBC.hw-1,z1:halfCourtZ+BBC.hw+1,lift:PARK_LIFT})
@@ -2316,7 +2359,7 @@ function plazaSurface(x,z){
   return r<16.5?1:0;
 }
 {
-  const asphalt=roadMat(),paint=new THREE.MeshBasicMaterial({color:0xfff8e3,side:THREE.DoubleSide});
+  const asphalt=roadMat(),paint=groundMaterial({color:0xfff8e3,side:THREE.DoubleSide});
   asphalt.side=THREE.DoubleSide;
   const batches=new Map();
   function strip(mat,lift,rows){
@@ -2413,7 +2456,7 @@ const openingWireX=(()=>{
 const START={x:(AVE[0]+AVE[1])/2,z:SW_OFF_S};   // on the sidewalk of Montgomery Pl, mid-way between 7th and 8th Ave
 const P={x:START.x,z:START.z,y:0,vy:0,grounded:true,yaw:0};
 const inp={L:false,R:false,F:false,B:false,J:false};
-// looking around: the view turns and tilts without turning the heading; walking brings the view back to forward
+// Free look turns the shoes. Scripted views can offset the camera separately.
 let lookYaw=0, lookPitch=0;
 let state='title',now=0,last=performance.now();
 // ---- PLAYER SHOES: the player is a pair of his walking shoes (fix_player/patch_player.py; frames cut from his sneaker sheets) ----
@@ -2989,8 +3032,8 @@ function shoesFrame(moved,dt,pxPerUnit){
     const sc=k*(o.scale||1)*cardScale;
     const g=S.card, pv=g.userData.pv;
     let sole=P.y,contact=gy;
-    if(!air&&poolInset(P.x,P.z)>-.65){
-      // A straddling step leaves one sole on the deck and one in the water.
+    if(!air&&(stairGait.mound||poolInset(P.x,P.z)>-.65)){
+      // Each foot can be at a different height on a mound or at the pool lip.
       sole=contact=playerGround(S.wx,S.wz)+BALL_R;
     }else if(stairs){
       contact=playerGround(S.wx,S.wz)+BALL_R;
@@ -3424,7 +3467,10 @@ function bridgeY(x,z){
 function surfaceY(x,z,skipStairs=false,gait=null){
   const sector=plazaSurface(x,z);
   let lift=sector===1 ? .12:sector===2?plaza.lift:0;
-  for(const r of groundLifts)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)lift=Math.max(lift,r.lift);
+  for(const r of groundLifts)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1){
+    if(gait&&r.mound)gait.mound=true;
+    lift=Math.max(lift,r.liftAt?r.liftAt(x,z):r.lift);
+  }
   if(!skipStairs&&globalThis.BLOCK_STORY){const step=BLOCK_STORY.stepAt(x,z);if(step!=null)return step}
   if(!skipStairs&&globalThis.STOOP_FIELD){const st=STOOP_FIELD(x,z,gait);if(st!==null)return Math.max(st,H(x,z)+lift)}   // STOOP 3D: standing on a step
   if(onPier(x,z))return pierY(x,z);   /* BOARDWALK: each deck its own height */
@@ -6310,10 +6356,38 @@ function boardTrick(dir,turn,upPressed=false){
 // before the next frame. Commit it in physics, after wall and slide checks.
 function rememberSkateDirection(upPressed=false){
   const v=globalThis.WARDROBE?.ride,s=v?.motion;
-  if(v?.kind!=='skate'||!s||s.rail||s.grind||s.trick||s.tapTrick)return;
+  if(v?.kind!=='skate'||!s||s.rail||s.grind||s.trick||s.tapTrick||s.swipe||s.buttonAir)return;
   if(P.grounded ? !(inp.J||s.charge) : !s.freeOllie)return;
   const held=k=>inp[k]?shoeStick.weight(k):0;
   s.tapTrick=boardTrick(held('F')-held('B'),held('L')-held('R'),upPressed);
+}
+// The captured Jump pointer chooses the trick. Test the painted circle,
+// not pointerleave (which capture suppresses), using the current HUD scale.
+const swipeTricks=['Tre Flip','Heelflip','Kickflip','360 Shove-it','Frontside 360'];
+function beginRideSwipe(b,e,v){
+  const s=v?.motion;
+  if(!s||s.swipe||(!P.grounded&&!s.rail)||(v.kind==='scooter'&&globalThis.P2?.blockJump))return;
+  const r=b.getBoundingClientRect();
+  s.swipe={id:e.pointerId,x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,
+    radius:Math.min(r.width,r.height)*33/68,trick:''};
+}
+function checkRideSwipe(e){
+  const v=globalThis.WARDROBE?.ride,g=v?.motion?.swipe;
+  if(!g||e.pointerId!==g.id||!jumpSources.has(g.id))return;
+  const dx=e.clientX-g.x,up=g.y-e.clientY;
+  // Ignore thumb jitter at the rim. Use the swipe vector so off-center
+  // presses still get a straight-up flip.
+  if(Math.hypot(dx,up)<6||Math.hypot(e.clientX-g.cx,e.clientY-g.cy)<g.radius)return;
+  const sector=Math.round(Math.atan2(up,dx)*4/Math.PI);
+  const index=sector===-4?4:sector;
+  if(index<0)return;
+  g.trick=v.kind==='bike'?'Tuck':v.kind==='scooter'?'Tailwhip':
+    globalThis.SKATE_LESSONS?.active()?(index===2?'Kickflip':'Spin'):swipeTricks[index];
+  // Commit once, even if the entire flick occurs between physics ticks.
+  // Keep capture until lift so the same finger cannot move the camera.
+  jumpSources.delete(g.id);
+  g.id=null;
+  rideMeter.hidden=true;
 }
 function pressJump(source){
   const v=globalThis.WARDROBE?.ride,s=v?.motion;
@@ -6328,7 +6402,7 @@ function pressJump(source){
 function cancelRideJump(){
   const motion=globalThis.WARDROBE?.ride?.motion;
   if(!motion)return;
-  motion.charge=0;motion.quickTap=false;motion.tapTrick='';
+  motion.charge=0;motion.quickTap=false;motion.tapTrick='';motion.swipe=null;
   inp.J=false;jumpSources.clear();
   rideMeter.hidden=true;
 }
@@ -6429,22 +6503,35 @@ function basePitch(){
 }
 const PITCH_LIM=Math.PI/2-0.03;           // about 88 degrees either way; lookPitch is an offset from REST_PITCH
 let tiltKey=0;                            // +1 while Shift + up arrow is held, -1 for Shift + down arrow
-// Keep the chosen pitch at rest. Walking starts the ease, even for a short step.
+// The view finger owns tilt even when it stops moving. Only travel without
+// that finger levels the shoes' view. Stopping cancels any unfinished ease.
 const shoeView={returning:false,pointer:null,ballPitch:0};
 function walkingView(){return !!(inp.F||inp.B)&&(state==='play'||state==='near')}
+function freeShoeView(){
+  return !wearerStance()&&!globalThis.WARDROBE?.ride&&!globalThis.WARDROBE?.ballBalance?.ball
+    &&!globalThis.INTRO?.allow&&!globalThis.INTRO?.lockInput;
+}
 function followShoes(dt,d,h,framing=0){
   const v=shoeView;
   if(talk!==null||(state!=='play'&&state!=='near')){v.returning=false;return}
-  if(!v.returning&&!walkingView())return;
-  // Allow for the trailing foot and a small margin above the bottom of the screen.
-  const footAngle=Math.atan2(-h,d-SHOE_R);
-  const safePitch=footAngle+Math.atan(.90*Math.tan(cam.fov*Math.PI/360));
-  if(!v.returning){
-    if(basePitch()+lookPitch+framing<=safePitch)return;
-    v.returning=true;v.start=lookPitch;v.elapsed=0;
-    v.duration=.30+Math.min(.25,lookPitch*.15);
+  const free=freeShoeView();
+  if(free){
+    if(dragging||tiltKey||!!inp.F===!!inp.B||!lookPitch){v.returning=false;return}
+  }else{
+    // Rides and wearers keep their existing trailing-foot safety margin.
+    if(lookPitch<=0){v.returning=false;return}
+    if(!v.returning){
+      if(!walkingView())return;
+      const footAngle=Math.atan2(-h,d-SHOE_R);
+      const safePitch=footAngle+Math.atan(.90*Math.tan(cam.fov*Math.PI/360));
+      if(basePitch()+lookPitch+framing<=safePitch)return;
+    }
   }
-  if(lookPitch<=0){v.returning=false;return}
+  if(!v.returning){
+    v.returning=true;v.start=lookPitch;v.elapsed=0;
+    const tilt=Math.abs(lookPitch);
+    v.duration=free ? .16+Math.min(.11,tilt*.075) : .30+Math.min(.25,tilt*.15);
+  }
   v.elapsed+=dt;
   const t=Math.min(1,v.elapsed/v.duration);
   lookPitch=v.start*(1-t)*(1-t)*(1+2*t);
@@ -6455,10 +6542,10 @@ function lookAround(dyaw,dpitch){
   if(globalThis.BLOCK_STORY?.locked||globalThis.beachStudio?.washing||globalThis.beachStudio?.talking||globalThis.BLOOM?.locksInput()||globalThis.LEND?.locksInput())return;
   if(globalThis.INTRO?.inConversation?.()||(globalThis.INTRO?.allow&&!INTRO.allow.look))return;
   if(talk!==null)return;                  // TALK: no looking around while talking
-  P.yaw-=dyaw*(LOOK_FLIP_X?-1:1);         // also during a dialogue: the view can turn while the talk box is open
+  P.yaw-=dyaw*(LOOK_FLIP_X?-1:1);         // Keep this heading when the view levels.
   let tilt=dpitch*(LOOK_FLIP_Y?-1:1);
   if(tilt){
-    if(walkingView()&&tilt>0){
+    if(walkingView()&&tilt>0&&!freeShoeView()){
       if(shoeView.returning||lookPitch>=.28)return;
       tilt=Math.min(tilt,.28-lookPitch);
     }
@@ -6467,6 +6554,7 @@ function lookAround(dyaw,dpitch){
   lookPitch=clamp(lookPitch+tilt,-PITCH_LIM-basePitch(),PITCH_LIM-basePitch());
 }
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();lookAround(-e.deltaX*0.004,-e.deltaY*0.002)},{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearShoeLook()});
 renderer.domElement.addEventListener('pointerdown',e=>{
   if(state==='title'||state==='end'){begin();return}
   if(globalThis.INTRO?.hold){
@@ -6495,17 +6583,31 @@ addEventListener('pointermove',e=>{
   lastX=e.clientX;lastY=e.clientY;
   lookAround(dx*0.008,dy*0.004);
 });
-addEventListener('pointercancel',e=>{if(e.pointerId===shoeView.pointer)dragging=false});
-addEventListener('blur',()=>{dragging=false;tiltKey=0;});
+function releaseShoeLook(e){
+  if(e.pointerId!==shoeView.pointer)return;
+  dragging=false;shoeView.pointer=null;
+}
+function clearShoeLook(){dragging=false;shoeView.pointer=null;tiltKey=0}
+addEventListener('pointercancel',releaseShoeLook);
+renderer.domElement.addEventListener('lostpointercapture',releaseShoeLook);
+for(const event of ['blur','resize','pagehide'])addEventListener(event,clearShoeLook);
 addEventListener('pointerup',e=>{
   if(e.pointerId!==shoeView.pointer)return;
-  if(dragging&&!dragMoved&&state==='near'&&talk===null)sit();dragging=false});
+  if(dragging&&!dragMoved&&state==='near'&&talk===null)sit();
+  releaseShoeLook(e);
+});
 document.querySelectorAll('#ui button').forEach(b=>{
+  if(b.id==='shoeRun')return;
   const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{
     e.preventDefault();
     if(state==='title'||state==='end'){begin();return}
-    if(k==='J'){pressJump(e.pointerId);b.setPointerCapture(e.pointerId)}
+    if(k==='J'){
+      const ride=globalThis.WARDROBE?.ride;
+      if(ride?.motion&&jumpSources.size)return;
+      beginRideSwipe(b,e,ride);
+      pressJump(e.pointerId);b.setPointerCapture(e.pointerId);
+    }
     else{
       const upPressed=k==='F'&&!inp.F;
       inp[k]=true;rememberSkateDirection(upPressed);
@@ -6513,14 +6615,78 @@ document.querySelectorAll('#ui button').forEach(b=>{
   });
   const off=e=>{
     if(k!=='J'){inp[k]=false;return}
+    // WebKit can coalesce the last move into the lift.
+    if(e.type==='pointerup')checkRideSwipe(e);
     // Normal pointerup also sends lostpointercapture. Only a still-held
     // pointer represents a cancellation, never a jump on release.
     if(jumpSources.delete(e.pointerId)&&!jumpSources.size&&e.type!=='pointerup')cancelRideJump();
   };
-  if(k==='J')b.addEventListener('lostpointercapture',off);
+  if(k==='J'){
+    b.addEventListener('pointermove',checkRideSwipe);
+    b.addEventListener('lostpointercapture',off);
+  }
   b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);
 });
 // ---- on-screen prompts, the pickup counter, and talking to people ----
+// Run has its own pointer. Never convert a held finger into a Jump or
+// restart a sprint when an exhausted gauge fills under that same finger.
+const shoeRun=(()=>{
+  const button=document.getElementById('shoeRun'),arc=button.querySelector('.stamina');
+  const seconds=3, recovery=4, delay=.65;
+  let owner=null, charge=1, cooldown=0, exhausted=false, linger=0;
+  function release(){
+    if(owner===null)return;
+    const id=owner;
+    owner=null;button.setAttribute('aria-pressed','false');
+    if(button.hasPointerCapture(id))button.releasePointerCapture(id);
+  }
+  function show(on){
+    button.classList.toggle('visible',on);
+    const disabled=!on||exhausted;
+    if(button.disabled!==disabled)button.disabled=disabled;
+  }
+  function hide(){release();linger=0;show(false)}
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(button.disabled||owner!==null||e.button!==0)return;
+    button.setPointerCapture(e.pointerId);
+    owner=e.pointerId;button.setAttribute('aria-pressed','true');
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])
+    button.addEventListener(event,e=>{if(e.pointerId===owner)release()});
+  addEventListener('blur',hide);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
+  return {
+    hide,
+    get held(){return owner!==null},
+    // Each step opts into ordinary foot travel. Scripted and vehicle
+    // steps can return early without leaving an active boost behind.
+    eligible:false,walking:false,speed:1.5,
+    update(dt){
+      if(!this.eligible)hide();
+      else{
+        linger=this.walking ? .32 : Math.max(0,linger-dt);
+        if(!linger)release();
+        show(linger>0);
+      }
+      const before=charge;
+      if(this.walking&&owner!==null){
+        charge=Math.max(0,charge-dt/seconds);
+        cooldown=delay;
+        if(charge<1e-6){charge=0;exhausted=true;release();show(true)}
+      }else if(cooldown>0)cooldown=Math.max(0,cooldown-dt);
+      else if(charge<1){
+        charge=Math.min(1,charge+dt/recovery);
+        if(charge>1-1e-6){charge=1;exhausted=false;show(linger>0)}
+      }
+      if(before!==charge){
+        arc.style.strokeDashoffset=String(100*(1-charge));
+        arc.style.visibility=charge?'':'hidden';
+      }
+    }
+  };
+})();
+
 const countEl=document.getElementById('count'), promptEl=document.getElementById('prompt');
 const bubbleEl=document.getElementById('bubble'), bubbleTextEl=document.getElementById('bubbleText');
 // the bubble's outline: a soft cloud with a tail at the bottom centre (the tip sits on the head); redrawn when its size changes
@@ -6933,7 +7099,7 @@ function subwaySteps(x,z){
   }
 }
 function playerGround(x,z,gait=null){
-  if(gait)gait.run=gait.rise=0;
+  if(gait){gait.run=gait.rise=0;gait.mound=false}
   if(INTERIOR.on){
     const I=INTERIOR;
     return I.O.y+(I.room?.floorAt?.(x-I.O.x,z-I.O.z,gait)??0);
@@ -7028,6 +7194,7 @@ function fitRoomDoor(R,key){
    const shape=new T.PlaneGeometry(span,height),uv=shape.attributes.uv;
    const left=double&&edge>0?0:-width/2;
    for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(left+span*uv.getX(i))/w,(sill+height*uv.getY(i))/h);
+   if(wall.material.vertexColors)shape.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(12).fill(1),3));
    const panel=new T.Mesh(shape,wall.material);
    panel.position.set(-edge*span/2,height/2,.01);pivot.add(panel);
    const lip=new T.Mesh(new T.BoxGeometry(.033,height,.045),new T.MeshBasicMaterial({color:0x302522}));
@@ -7106,13 +7273,14 @@ const ROOM_DEFS={
   // Draw the solid boards before the translucent sun patch from every camera angle.
   const floor=plane(w,d,tex(w,d,o=>roomArt.floor(o,FLOOR)),[0,0,0],0,-Math.PI/2);
   floor.material.transparent=false;
-  plane(w,d,tex(w,d,roomArt.ceiling),[0,h,0],0,Math.PI/2);                   // ceiling
+  const shell=R.shell={floor};
+  shell.ceiling=plane(w,d,tex(w,d,roomArt.ceiling),[0,h,0],0,Math.PI/2);                   // ceiling
   // The missing poster belongs to a later chapter. Leave this wall bare for now.
-  plane(w,h,tex(w,h,o=>{roomArt.cabinWall(o,'back');roomArt.view(o,w)}),[0,h/2,-d/2],0);
-  plane(d,h,tex(d,h,o=>roomArt.cabinWall(o,'left')),[-w/2,h/2,0],Math.PI/2);                      // left wall: salvaged sashes
+  shell.back=plane(w,h,tex(w,h,o=>{roomArt.cabinWall(o,'back');roomArt.view(o,w)}),[0,h/2,-d/2],0);
+  shell.left=plane(d,h,tex(d,h,o=>roomArt.cabinWall(o,'left')),[-w/2,h/2,0],Math.PI/2);                      // left wall: salvaged sashes
   const doorT=tex(d,h,o=>roomArt.cabinWall(o,'right'));
-  R.doorMesh=plane(d,h,doorT,[w/2,h/2,0],-Math.PI/2);
-  plane(w,h,tex(w,h,o=>roomArt.cabinWall(o,'front')),[0,h/2,d/2],Math.PI);      // front wall (+z)
+  shell.right=R.doorMesh=plane(d,h,doorT,[w/2,h/2,0],-Math.PI/2);
+  shell.front=plane(w,h,tex(w,h,o=>roomArt.cabinWall(o,'front')),[0,h/2,d/2],Math.PI);      // front wall (+z)
   roomArt.home(R,api);
   R.api=api;if(globalThis.P2&&P2.decorate)P2.decorate(R);   // what you've bought for the place
   }},
@@ -7800,7 +7968,7 @@ const _fpM=new THREE.Matrix4(),_fpQ=new THREE.Quaternion(),_fpC=new THREE.Color(
 function stampPrint(x,z,yaw,side){
   const F=PIER_V.prints, off=.069*side,lead=SHOE_R-SHOE_L*.5;
   const px=x+Math.cos(yaw)*off-Math.sin(yaw)*lead,pz=z-Math.sin(yaw)*off-Math.cos(yaw)*lead;
-  if(!inBeach(px,pz)||gravelWeight(px,pz)>.25||sandDepth(px,pz)<.28||onPier(px,pz)||Math.abs(surfaceY(px,pz)-sandY(px,pz))>.02)return;
+  if(!sandPrintSurface(px,pz))return;
   _fpQ.setFromAxisAngle(_fpY,yaw-side*.086);
   _fpM.compose(new THREE.Vector3(px,sandY(px,pz)+.017,pz),_fpQ,new THREE.Vector3(.133,1,SHOE_L*PLAYER_SHOE_SCALE*1.1));
   const e=_fpM.elements,gx=(sandY(px+.1,pz)-sandY(px-.1,pz))*5,gz=(sandY(px,pz+.1)-sandY(px,pz-.1))*5;
@@ -7808,9 +7976,15 @@ function stampPrint(x,z,yaw,side){
   const i=F.next;F.next=(F.next+1)%F.n;F.mesh.setMatrixAt(i,_fpM);F.age[i]=0;F.mesh.setColorAt(i,_fpE);
   F.mesh.instanceMatrix.needsUpdate=true;F.mesh.instanceColor.needsUpdate=true;
 }
+function sandPrintSurface(x,z){
+  return inBeach(x,z)&&gravelWeight(x,z)<=.25&&sandDepth(x,z)>=.28&&!onPier(x,z)&&Math.abs(surfaceY(x,z)-sandY(x,z))<=.02;
+}
+function onBeachSand(x,z){
+  return inBeach(x,z)&&!onPier(x,z)&&!groundLifts.some(r=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1);
+}
 function footprintFrame(dt){
   const F=PIER_V.prints;if(!F||INTERIOR.on)return;
-  const onSand=inBeach(P.x,P.z)&&!onPier(P.x,P.z)&&!groundLifts.some(r=>P.x>=r.x0&&P.x<=r.x1&&P.z>=r.z0&&P.z<=r.z1);
+  const onSand=onBeachSand(P.x,P.z);
   if(P.grounded&&onSand&&!globalThis.WARDROBE?.ride&&!globalThis.WARDROBE?.ballBalance?.ball){
     const contact=Math.floor(shoePh*2);
     if(F.air){stampPrint(P.x,P.z,P.yaw,1);stampPrint(P.x,P.z,P.yaw,-1)}
@@ -8268,7 +8442,7 @@ function tasksRender(){
       const sm=document.createElement('small');sm.textContent=(m.progressText&&!m.planned?m.progressText(MH)+' · ':'')+(m.desc||'');sp.appendChild(sm);r.appendChild(sp);
       const st=m.planned?'planned':(MH.load('done.'+m.id)&&m.state!=='active'?'done':m.state);
       const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';ch.textContent=st;ch.style.background=st==='active'?'#9fd18a':st==='done'?'#8fc9ea':st==='planned'?'#eee':'#fcfaf4';r.appendChild(ch);
-      if(!m.planned){const b=document.createElement('button');b.className='go';b.textContent=m.state==='active'?'Stop':'Start';
+      if(!m.planned){const b=document.createElement('button');b.className='go';b.textContent=m.state==='active'?'Stop':'Start';if(m.state==='active')b.className+=' stopTask';
         b.onclick=()=>{if(m.state==='active')missionStop();else{missionStart(m.id);tasksPanel.style.display='none'}};r.appendChild(b)}
       tasksPanel.appendChild(r)}}
 }
@@ -8306,6 +8480,7 @@ function flexAttentionArrow(m,dt){
   }
   pos.needsUpdate=true;
 }
+/*CONSTRUCTION_KIT*/
 const MH={
   get P(){return P}, scene, cam, H, surfaceY,
   hud(text){if(MISSIONS.active){const t=mHud.querySelector('.t');if(t)t.textContent=text}},
@@ -8355,7 +8530,7 @@ globalThis.MH=MH;
 addEventListener('pointerup',e=>{
   if(globalThis.INTRO?.inConversation?.()||e.target!==renderer.domElement||dragMoved||(state!=='play'&&state!=='near')||!MISSIONS.tapHooks.length)return;
   const r=renderer.domElement.getBoundingClientRect();_mN.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_mRay.setFromCamera(_mN,cam);
-  for(const f of MISSIONS.tapHooks){try{if(f(_mRay,e)){dragging=false;e.stopImmediatePropagation();return}}catch(err){console.warn(err)}}   // a consumed tap still ends the drag
+  for(const f of MISSIONS.tapHooks){try{if(f(_mRay,e)){releaseShoeLook(e);e.stopImmediatePropagation();return}}catch(err){console.warn(err)}}   // a consumed tap still ends the drag
 },true);
 // ---- review pass (owner: "take another pass across all missions and judge them for gameplay fun and quality") ----
 // 1) a compass under the mission box: it points to the current goal and says how many steps away it is. The goal is the mission's own
@@ -8726,7 +8901,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   function rideMotion(v){
     const bike=v.kind==='bike',scooter=v.kind==='scooter',board=v.kind==='skate';
     const s={speed:0,lean:0,push:0,air:0,land:0,pitch:0,flip:0,spin:0,rail:null,
-      slide:0,slideHeld:false,whip:0,lockout:0,trick:'',trickTime:0,grind:false,view:0,charge:0,fullOllie:false,freeOllie:false,tapTrick:'',shove:0,lift:0};
+      slide:0,slideHeld:false,whip:0,lockout:0,trick:'',trickTime:0,grind:false,view:0,charge:0,fullOllie:false,freeOllie:false,tapTrick:'',swipe:null,buttonAir:false,shove:0,lift:0};
     if(bike)s.balance=bikeBalance(s);
     let clearTime=1;
     s.bump=(speed,dt)=>{
@@ -8751,7 +8926,11 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       trickDuration=.33;
       s.freeOllie=board&&!s.grind&&!globalThis.SKATE_LESSONS?.active();
       s.fullOllie=s.freeOllie&&power>=1-1e-6;
-      if(s.freeOllie&&!s.quickTap&&s.tapTrick){
+      s.buttonAir=!!s.swipe;
+      if(s.swipe){
+        s.trick=s.swipe.trick;s.trickTime=0;
+        s.swipe=null;
+      }else if(s.freeOllie&&!s.quickTap&&s.tapTrick){
         s.trick=s.tapTrick;s.trickTime=0;
       }
       s.charge=0;
@@ -8777,19 +8956,20 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       s.land=Math.max(0,s.land-dt/.24);
       s.lean+=((s.rail?0:turn)-s.lean)*(1-Math.exp(-(bike?9:scooter?15:12)*dt));
       if(!s.lockout)s.departed=null;
-      if(!P.grounded&&!s.rail)s.charge=0;
-      // A slide consumes this press. Centering the steering restores grip
-      // immediately without recharging an ollie under the same finger.
+      if(!P.grounded&&!s.rail){s.charge=0;s.swipe=null}
+      // A keyboard skid consumes Space. On the button, steering can still
+      // skid while the other finger holds a jump or slides out for a trick.
       if(!jumpSources.size||inp.J)s.slideHeld=false;
       // Timed scooter routes disable takeoff but still allow braking.
       const timed=scooter&&globalThis.P2?.blockJump;
-      if(timed)s.charge=0;
+      if(timed){s.charge=0;s.swipe=null}
       s.brakeHold=timed&&jumpSources.size?(s.brakeHold||0)+dt:0;
       const canSlide=P.grounded&&!s.rail&&!s.quickTap&&jumpSources.size&&
         (s.slideHeld||s.charge>=.08||s.brakeHold>=.08)&&Math.abs(turn)>.22;
       const sliding=canSlide&&(Math.abs(s.speed)>.65||s.slideHeld);
       if(sliding){
-        s.slideHeld=true;s.charge=0;s.push=0;
+        if(!s.swipe){s.slideHeld=true;s.charge=0}
+        s.push=0;
       }
       if(s.slideHeld){inp.J=false;s.tapTrick=''}
       const skid=sliding?Math.sign(s.speed)*turn*THREE.MathUtils.smoothstep(Math.abs(s.speed),0,1.6):0;
@@ -8799,7 +8979,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
           s.charge=Math.min(.55,s.charge+dt);inp.J=false;
         }else{
           inp.J=true;
-          if(board&&!s.tapTrick)s.tapTrick=boardTrick(dir,turn);
+          if(board&&!s.swipe&&!s.tapTrick)s.tapTrick=boardTrick(dir,turn);
         }
       }
       if(s.rail&&inp.J){
@@ -8848,7 +9028,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
           if(s.push&&(s.push+=dt/.38)>=1)s.push=0;
           s.speed=Math.sign(s.speed)*Math.max(0,speed-dt*(braking?8:.88/surface));
         }
-      }else if(!s.trick){
+      }else if(!s.trick&&!s.buttonAir){
         if(s.freeOllie){
           s.trick=s.tapTrick||boardTrick(dir,turn)||(inp.J&&dir<=.2?'Kickflip':'');
         }else if(inp.J&&P.vy>-.4){
@@ -8876,7 +9056,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         if(s.lockout||Math.abs(s.speed)<1||Math.abs(along)<.78||P.vy>.82||
            P.y>y+.29||P.y<y-.14-Math.abs(P.vy)*dt)return false;
         if(r.stoop&&(!P.jumping||(pitch&&along*s.speed<0)))return false;
-        s.rail=r;s.trick='';s.grind=true;s.land=1;
+        s.rail=r;s.trick='';s.buttonAir=false;s.grind=true;s.land=1;
         s.speed=Math.sign(s.speed)*Math.max(2.6,Math.abs(s.speed));
         P.yaw=Math.atan2(-r.dx*Math.sign(along),-r.dz*Math.sign(along));
         globalThis.gameSound?.hit('land');
@@ -8939,7 +9119,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         if(board)globalThis.SKATE_LESSONS?.land(s.trick);
         s.landingName=s.grind?'Rail grind':s.trick;
         if(s.landingName)MH.toast(s.landingName+'!');
-        s.grind=s.fullOllie=s.freeOllie=false;s.trick=s.tapTrick='';s.air=s.flip=s.spin=s.whip=s.shove=s.lift=0;
+        s.grind=s.fullOllie=s.freeOllie=s.buttonAir=false;s.trick=s.tapTrick='';s.air=s.flip=s.spin=s.whip=s.shove=s.lift=0;
       }
       const wheel=(board?.235:scooter?.4:.34*v.w)*v.editScale;
       const slope=playerGround(P.x+fx*wheel,P.z+fz*wheel)-playerGround(P.x-fx*wheel,P.z-fz*wheel);
@@ -9053,10 +9233,10 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
   v.m.rotation.x=0;
   if(v.kind==='skate'){
     v.skating=v.motion;if(lesson?.issuing)return;
-    MH.toast('Tap Jump to ollie · Hold for height · Exit below the watch');
+    MH.toast('Release Jump to ollie · Swipe off for a trick · Hold for height');
     return;
   }
-  if(!globalThis.P2?.running)MH.toast(v.kind==='bike'?'Tap Back to wheelie · Forward and Back to balance':'Tap Jump in the air to tailwhip · Exit below the watch');
+  if(!globalThis.P2?.running)MH.toast(v.kind==='bike'?'Tap Back to wheelie · Forward and Back to balance':'Swipe off Jump to tailwhip · Exit below the watch');
   }
   /*RIDE_EXIT*/
   function dismount(hop=false){
@@ -9796,7 +9976,7 @@ MH.addItem({id:'spraycan',name:'Spray can',desc:'A spare spray can.',draw:x=>{x.
 // Keep previously collected views accessible. New drawings live in Tools.
 function pagesLoad(){return MH.load('art.sketchpages',[])}
 // the sketchbook viewer: a button appears once there's a page
-const skBtn=document.createElement('button');skBtn.textContent='VIEWS';skBtn.style.cssText='position:fixed;top:144px;left:16px;width:56px;height:56px;border-radius:50%;border:none;background:#4a4440;color:#fcfaf4;font:bold 10px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;z-index:9;opacity:.92;display:none';document.body.appendChild(skBtn);
+const skBtn=document.createElement('button');skBtn.textContent='VIEWS';skBtn.id='viewSketches';skBtn.style.cssText='position:fixed;top:144px;left:16px;width:56px;height:56px;border-radius:50%;border:none;background:#4a4440;color:#fcfaf4;font:bold 10px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer;z-index:9;opacity:.92;display:none';document.body.appendChild(skBtn);
 const skPanel=document.createElement('div');skPanel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(560px,92vw);max-height:84vh;overflow:auto;padding:16px 24px;border:2px solid #1a1a1a;border-radius:16px;background:#f6f1e4;font:15px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:30';document.body.appendChild(skPanel);
 function sketchShow(){skBtn.style.display=pagesLoad().length?'block':'none'}
 skBtn.addEventListener('pointerdown',e=>e.stopPropagation());skPanel.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -10518,6 +10698,11 @@ function streetWet(x,z,wade=false){
 // a cutscene, a jump, a turn or the iris as the shoes come back outside.
 let forwardStride=0;
 function step(dt){
+  shoeRun.eligible=shoeRun.walking=false;
+  stepPlayer(dt);
+  shoeRun.update(dt);
+}
+function stepPlayer(dt){
   forwardStride=0;
   if(globalThis.compactRide?.step(dt))return;
   if(INTERIOR.busy&&INTERIOR.approach?.entering)return;
@@ -10559,7 +10744,11 @@ function step(dt){
   // Just the first fifth of travel past neutral eases into a walk.
   // Steering, riding and gesture detection still use the raw stick axes.
   const walkDir=clamp(dir*5,-1,1);
-  let stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*walkDir*dt;
+  shoeRun.eligible=freeShoeView()&&!climb&&!shoeCrawl&&!INTERIOR.busy&&talk===null&&
+    !mapBox.classList.contains('big')&&tasksPanel.style.display!=='block'&&
+    !(globalThis.INTRO?.firstGum&&INTRO.stage==='first');
+  const running=shoeRun.eligible&&walkDir>0&&shoeRun.held;
+  let stride=motion?roll*dt:WALK*(running?shoeRun.speed:1)*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*walkDir*dt;
   if(!motion&&globalThis.INTRO?.firstGum&&INTRO.stage==='first')
     stride=INTRO.lessonStride(stride,dt);
   if(P.grounded&&!inp.J&&dir>0)forwardStride=motion?Math.max(stride,.001):stride;
@@ -10630,6 +10819,8 @@ function step(dt){
       impactSpeed=Math.max(impactSpeed,roll*((ax-P.x)*fx+(az-P.z)*fz)/correction);
     }
   }
+  // Charge only for steps that actually got past the collision solver.
+  shoeRun.walking=shoeRun.eligible&&walkDir>0&&((P.x-rampX)*fx+(P.z-rampZ)*fz)>1e-5;
   // walking into a blocker: one short squash on first contact, and a prompt; the collision itself is unchanged
   if(motion)motion.bump(impactSpeed,dt);
   if(motion&&pushed){motion.speed*=Math.exp(-9*dt);motion.balance?.stop()}
@@ -10828,14 +11019,14 @@ function makeInstFade(base){
 }
 // ---- SEE-THROUGH: what stands between the camera and the player is greyed out and see-through, around the player on screen ----
 const SEE={R:0,            // no circle: whole objects are greyed by the occlusion test (OCC); this shader only handles the camera inside a wall
-  near:0.9,                // and anything this close to the camera, anywhere on screen (the camera inside a wall or a tree; the ground is never this close)
+  near:0.9,                // and anything this close to the camera, anywhere on screen (the camera inside a wall or a tree; terrain is excluded separately)
   foot:24,                 // in the circle, only what is above the player's feet on screen (less this many pixels): the ground in front is never greyed
   margin:0.35,             // only what is at least this much nearer the camera than the player (units)
   grey:0.62,               // how far the colour goes to grey
   U:{c:{value:new THREE.Vector2()},r:{value:100},d:{value:1},nf:{value:new THREE.Vector2(0.1,400)},on:{value:1},foot:{value:0}}};
 const _seeV=new THREE.Vector3();
 function seeMat(m){
-  if(!m||m.userData.see||m.userData.zoneInk||m.isShaderMaterial||m.isLineBasicMaterial||m.isPointsMaterial)return;
+  if(!m||m.userData.groundSurface||m.userData.see||m.userData.zoneInk||m.isShaderMaterial||m.isLineBasicMaterial||m.isPointsMaterial)return;
   m.userData.see=true;
   const prev=m.onBeforeCompile, key=m.customProgramCacheKey();
   m.onBeforeCompile=function(sh,r){
@@ -10896,7 +11087,7 @@ function initOcclusion(){
   const skip=new Set([player,shoeRoot,PIER_V.beachBall?.m,couple,...pieces,...signs,...(typeof people!=='undefined'?people.map(q=>q&&q.m).filter(Boolean):[])]);   /* NO GREY: characters never fade */   // PLAYER SHOES: the shoes never fade
   const objs=[], cObj=[], cIdx=[], boxes=[];   // objs: one entry per mesh with candidates; cObj/cIdx: each candidate's mesh and instance; boxes: 6 numbers each
   scene.traverse(o=>{
-    if(!(o.isMesh||o.isLineSegments)||occSkipped(o,skip))return;
+    if(!(o.isMesh||o.isLineSegments)||o.material?.userData?.groundSurface||occSkipped(o,skip))return;
     if(o.isInstancedMesh){
       if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
       if(!o.geometry.boundingBox||o.geometry.boundingBox.isEmpty())return;   // no box to test against: this mesh does not occlude
@@ -11056,14 +11247,14 @@ let playFrameSeconds=0,skipHuntDelta=false;
 document.addEventListener('visibilitychange',()=>{skipHuntDelta=true});
 function frame(t){
   guardRideJump();
-  if(globalThis.playtestDashboard?.isOpen()){last=t;requestAnimationFrame(frame);return}
-  if(window.preparingStreet){last=t;requestAnimationFrame(frame);return}
+  if(globalThis.playtestDashboard?.isOpen()||window.preparingStreet){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   globalThis.gameSound?.tick()
-  if(invBigEl.open||globalThis.beachStudio?.open){last=t;requestAnimationFrame(frame);return}
+  if(invBigEl.open||globalThis.beachStudio?.open){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   if(speechFit!==1||cam.projectionMatrix.elements[9]!==0)cam.updateProjectionMatrix();
-  if(window.labEditing){last=t;window.renderEdits();requestAnimationFrame(frame);return}
+  if(window.labEditing){shoeRun.hide();last=t;window.renderEdits();requestAnimationFrame(frame);return}
   const activity=globalThis.parkChess.active?globalThis.parkChess:globalThis.arcadePlay;
   if(activity?.active){
+    shoeRun.hide();
     activity.frame(Math.min(.05,Math.max(0,(t-last)/1000)));
     last=t;renderGameView();requestAnimationFrame(frame);return;
   }
@@ -11084,7 +11275,7 @@ function frame(t){
   blob.rotation.y+=dt*0.6;
   animScribble(moved,dt,kBall);
   shoesFrame(globalThis.compactRide?.active?0:moved,dt,pxPerUnit);   // PLAYER SHOES
-  WEATHER.contactFrame(dt);
+  WEATHER.contactFrame(dt,moved);
   for(const m of pieces){
     const u=m.userData;
     if(u.got){   // a piece just taken pops up (scale 1 to 1.6 and back), then is hidden
@@ -11197,7 +11388,7 @@ function landingCircle(x,z,arrivalRadius=.8){
 const INTRO=(()=>{
   const I={stage:'none',got:[],first:false,gum:[],line:null,task:null,timers:[]};
   const N_GUM=10, INK='#1a1a1a';
-  const save=()=>MH.save('intro',{stage:I.stage,got:I.got,first:I.first,sawChase:I.sawChase,offeredHelp:I.offeredHelp});
+  const save=()=>MH.save('intro',{stage:I.stage,got:I.got,first:I.first,sawChase:I.sawChase,offeredHelp:I.offeredHelp,nestInvited:I.nestInvited});
   const css=document.createElement('style');css.textContent=`
 #homeBtn{display:none!important}
 #introBox{position:fixed;left:50%;top:var(--ui-top);transform:translateX(-50%);display:none;width:min(520px,calc(100vw - 448px));min-width:300px;box-sizing:border-box;padding:16px 16px 16px 24px;border-radius:16px;background:rgba(26,26,26,.92);font:17px/1.45 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:20;color:#f5efe0}
@@ -11315,7 +11506,6 @@ html body #introBox:is(.wireTalk,.streetLesson)>:is(.cloud,.in){translate:0 var(
 html body #introBox .in{min-height:48px;position:relative}
 html body #introBox .in:has(button:not(.word)[style*="flex"]){padding-right:60px}
 html body #introBox .in>button:not(.word){position:absolute;bottom:0;right:0}
-html body #introBox .in>button svg{animation:none!important}
 html body #introBox .tx{max-height:26vh}
 body:has(#introBox.streetLesson) .previewDock{display:none!important}
 body:has(#introBox.huntLesson .declineHelp[style*="flex"]) #gumCount{visibility:hidden}
@@ -11361,8 +11551,11 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
    translate:0 min(var(--card-rise,0px),var(--cloud-bottom) - 56px)
  }
 }
-#introBox button[aria-label="Next"] svg{animation:arrowNudge 1.6s ease-in-out infinite}
-@keyframes arrowNudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}`;
+/* Shared Next motion */
+@media (prefers-reduced-motion:no-preference){
+ button[aria-label="Next"]:enabled > svg.speechNext{animation:arrowNudge 1.6s ease-in-out infinite}
+ @keyframes arrowNudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}
+}`;
   document.head.appendChild(css);
   const box=document.createElement('div');box.id='introBox';box.innerHTML='<div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div><div class="try"></div></div><button aria-label="Next"></button></div>';document.body.appendChild(box);
   const boxT=box.querySelector('.t'), boxTry=box.querySelector('.try'), boxBtn=box.querySelector('button');
@@ -11488,7 +11681,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     const n=gumN();cnt.style.display=n<N_GUM?'flex':'none';setGumCount(n);
   };
   const gumN=()=>I.got.length+(I.first?1:0);
-  const ICON_ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const ICON_ARROW='<svg class="speechNext" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   // ---- the line box: one line at a time, typed out; Next (or Enter) moves on ----
   let typeT=null,autoT=null,full='',onNext=null,waitForAction=false,finishTyping=null;
   function say(text,advance,opts={}){
@@ -11560,7 +11753,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       const wait=c.button==='wait',offer=id==='gumHelp'&&index===cards.length;
       say(dialogueText(c.text.trim()||'…',values),step,{
         name:c.speaker.trim()||dialogueBook[id].cards[0].speaker,
-        streetLesson:['walk','jump','hunt','gumHelp'].includes(id),huntLesson:id==='hunt'||id==='gumHelp',
+        streetLesson:['walk','jump','hunt','gumHelp','nestReturn'].includes(id),huntLesson:['hunt','gumHelp','nestReturn'].includes(id),
         cue:cardReaction(id,cards,index-1).icon,
         wireCard:id==='wire'?index:0,tryText:shoeStick.hint(id,c),check:offer||c.button==='check',offer,label:offer?'':dialogueLabel(c),
         onExit,noBtn:wait,seconds:!offer&&c.button==='auto'?c.seconds:0
@@ -11785,15 +11978,6 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   const NEST={tree:nestTree,x:nestTree.x+.49,z:nestTree.z-1.27,y:surfaceY(nestTree.x,nestTree.z)+2,fixed:false};
   /*COFFEE_COP*/
   /*NEST_REPAIR*/
-  function nestCard(){
-    for(const layer of [NEST.m,NEST.rim]){
-      if(!layer)continue;
-      MH.remove(layer);layer.geometry.dispose();layer.material.map.dispose();layer.material.dispose();
-    }
-    const layer=front=>MH.card(rebuild.drawNest(NEST.fixed,front),1.3,.6,NEST.x,NEST.z,{y:NEST.y,px:400});
-    NEST.m=layer(false);NEST.rim=layer(true);
-    nestFront();
-  }
   // ---- gum: the pink blobs from the gum cleanup task, stepped on to pick up; at ground level on the sidewalks near the wire and the nest ----
   const drawGum=(g,W2,H2)=>{g.fillStyle='#f29cc0';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();
     for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=(0.34+0.08*Math.sin(i*2.3))*W2;g.lineTo(W2/2+Math.cos(a)*r,H2/2+Math.sin(a)*r)}g.closePath();g.fill();g.stroke();
@@ -12074,7 +12258,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     W.laces.forEach(l=>l.m.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;B.grip=null;
     for(const e of BIRD_EMO.pool)if(e.b===B){e.b=null;e.m.visible=false}I.lockInput=false;I.allow=null}
   function startHang(){
-    clearAll();coffeeCorner.reserve();startRopeDemo();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;nestCard();
+    clearAll();coffeeCorner.reserve();startRopeDemo();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;rebuild.syncNest();
     B.guide=true;place(W.x+5,W.zc-8,W.y(W.zc)+2.2);   // off to the side, up high
     I.hold=true;I.swing=0;P.x=W.x;P.z=W.zc;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=0;inp.F=inp.B=inp.L=inp.R=inp.J=false;
     I.kick=0;I.cam={mode:'intro',t:0,moves:0,reveal:null,idle:0,peck:null,kicks:[],feet:[0,0]};
@@ -12205,8 +12389,9 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   let tug=null;
   function collectGum(m){
     searchTime=quietTime=0;
-    if(escort)sendHome();
     const count=gumN();
+    if(count===N_GUM)escort=null;
+    else if(escort)sendHome();
     if(!gumFlights.size){
       // A successful first stomp introduces the task at 1, never at 0.
       setGumCount(Math.max(1,count-1));
@@ -12390,8 +12575,6 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     I.got.push(g.i);save();collectGum(g.m);
     if(gumN()===N_GUM){
       clearMounds();
-
-      markNestCircle();
     }
   };
   // A passing ball belongs to this little sidewalk scene. The playable court
@@ -12517,7 +12700,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   // side activity pauses it. The invitation itself is saved only when seen.
   let searchTime=0,quietTime=0,escort=null;
   function resetEscort(){
-    escort=null;searchTime=quietTime=0;I.offeredHelp=false;
+    escort=null;searchTime=quietTime=0;I.offeredHelp=false;I.nestInvited=false;
   }
   function sendHome(){
     escort=null;quietTime=0;
@@ -12531,11 +12714,17 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       MISSIONS.posterOpen?.()||ROPE.mode!=='idle';
   }
   function guideSearch(dt){
-    if(!I.gum.length||gumN()>=N_GUM)return;
+    const returning=gumN()>=N_GUM;
+    if(returning?(landing||fullGumTimer!==null):!I.gum.length)return;
     if(huntBusy()||trailPan||tug||gumFlights.size){quietTime=0;return}
+    // Keep the arrival marker local to the nest. A player who runs ahead
+    // can still finish without retracing the route to fetch Pigeon.
+    if(returning&&I.nestInvited&&(escort?.arrived||Math.hypot(P.x-NEST.x-2.15,P.z-NEST.z)<2.4)){
+      markNestCircle();sendHome();return;
+    }
     if(escort?.leading){
       const a=escort;
-      if(a.arrived||!I.gum.includes(a.target))return;
+      if(a.arrived||(!returning&&!I.gum.includes(a.target)))return;
       // Look back when the shoes fall behind, then turn before stepping off.
       const gap=Math.hypot(G.x-P.x,G.z-P.z);
       const [x,z]=a.path[a.index],dx=x-G.x,dz=z-G.z,d=Math.hypot(dx,dz);
@@ -12552,17 +12741,43 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       if(f===1&&++a.index===a.path.length)a.arrived=true;
       return;
     }
-    if(I.offeredHelp)return;
+    if(!returning&&I.offeredHelp)return;
     searchTime+=dt;
     // A steady walk is a quiet moment too. Don't require a release of the stick.
     const clear=P.grounded&&!inp.J&&!dragging&&(!chase||chase.runner.userData.catchAge!=null);
     quietTime=clear?quietTime+dt:0;
     // The original trip to the nest may still be in flight on slow devices.
-    if(searchTime<45)return;
+    if(!returning&&searchTime<45)return;
     const view=P.yaw+lookYaw;
     const ahead=(P.x-G.x)*Math.sin(view)+(P.z-G.z)*Math.cos(view);
     if(escort&&!G.fly&&G.y<surfaceY(G.x,G.z)+.45&&ahead>.35&&Math.hypot(G.x-P.x,G.z-P.z)<2.6){
       if(quietTime<.3)return;
+      if(returning){
+        const lead=()=>{
+          if(!escort||I.stage!=='gum')return;
+          I.nestInvited=true;save();
+          const x=NEST.x+2.15,z=NEST.z;
+          // The card timer can finish between frames, outside the street index.
+          // Cross at the open end of Montgomery before turning along the fence.
+          if(indexedSolids!==solids.length)indexStreet();
+          const gateX=PARK_X0+2.8,gateZ=W.zc+(G.z<W.zc?-2:2);
+          const path=G.x<PARK_X0&&Math.abs(G.z-W.zc)<9
+            ?[...route(G.x,G.z,gateX,gateZ).slice(0,-1),[gateX,gateZ],...route(gateX,gateZ,x,z)]
+            :route(G.x,G.z,x,z);
+          path.splice(Math.max(0,path.length-1),1,[x,z]);
+          Object.assign(escort,{leading:true,path,index:0});
+          G.hop=0;
+          const [tx,tz]=path[0],from=P.yaw+lookYaw,delta=Math.atan2(P.x-tx,P.z-tz)-from;
+          const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+          if(Math.abs(turn)>.02){
+            trailPan={from,pitch:lookPitch,turn,t:0,yaw:from,lastPitch:lookPitch};
+            lookYaw=0;P.yaw=from;
+          }
+        };
+        if(I.nestInvited)lead();
+        else play('nestReturn',lead);
+        return;
+      }
       I.offeredHelp=true;save();
       play('gumHelp',()=>{
         if(!escort)return;
@@ -12595,7 +12810,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       if(!escort){
         const score=g=>gumGap(g)+(Math.abs(P.z-g.z)>SWALK_W?6:0)+
           ((P.x-g.x)*Math.sin(view)+(P.z-g.z)*Math.cos(view)<0?9:0);
-        const target=I.gum.reduce((a,b)=>score(a)<=score(b)?a:b);
+        const target=returning?null:I.gum.reduce((a,b)=>score(a)<=score(b)?a:b);
         escort={target,leading:false,waiting:false,approach:Math.max(7,Math.hypot(G.x-x,G.z-z)/1.65)};
       }
       const d=Math.hypot(G.x-x,G.z-z),y=surfaceY(x,z);
@@ -12649,7 +12864,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     }
     if(tug||gumFlights.size||I.inConversation())return;
     if(gumN()>=N_GUM){
-      if(!G.fly&&landing?.contains())handoff();
+      if(!G.fly&&landing?.contains()&&!huntBusy())handoff();
       return;
     }
     const d=Math.hypot(P.x-NEST.x,P.z-NEST.z);
@@ -12768,13 +12983,6 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     }
   }
   // ---- once a frame ----
-  function nestFront(){
-    if(!NEST.m)return;
-    const {x,z}=NEST,ux=cam.position.x-x,uz=cam.position.z-z,ul=Math.hypot(ux,uz)||1;
-    // Sandwich the guide between the hollow and the near twigs from every approach.
-    NEST.m.position.set(x-.045*ux/ul,NEST.y,z-.045*uz/ul);
-    NEST.rim.position.set(x+.045*ux/ul,NEST.y,z+.045*uz/ul);
-  }
   I.frame=dt=>{
     if(B.nestTime!=null&&DAY.day!==1)finishNestRest();
     if(landing){
@@ -12784,7 +12992,6 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     }
     if(rebuild.active){rebuild.step(dt);return}
     if(I.arrived&&P.grounded&&!I.cam){endShot();controls()}
-    nestFront();
     if(I.task&&I.task.done(dt)){const f=I.task.fn;hush();f()}
     if(I.stage==='gum')gumFrame(dt);
     if(I.stage==='follow')followFrame();
@@ -12898,7 +13105,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   };
   function restoreIntro(s){
     if(!s||!s.stage||['none','hang','controls','problem','first'].includes(s.stage)){startHang();return}
-    clearAll();I.first=!!s.first;I.stage=s.stage;I.sawChase=!!s.sawChase;I.offeredHelp=!!s.offeredHelp;
+    clearAll();I.first=!!s.first;I.stage=s.stage;I.sawChase=!!s.sawChase;I.offeredHelp=!!s.offeredHelp;I.nestInvited=!!s.nestInvited;
     // Preserve credit for pickups from the longer hunt, even if their old spots are gone.
     const collected=new Set(s.got||[]);
     I.got=trailIds.filter(id=>collected.has(id));
@@ -12907,17 +13114,17 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       if(!collected.has(id))I.got.push(id);
     }
     I.got.length=Math.min(I.got.length,N_GUM-(I.first?1:0));
-    if(s.stage==='done'){NEST.fixed=true;nestCard();return}
+    if(s.stage==='done'){NEST.fixed=true;rebuild.syncNest();return}
     if(s.stage==='ladder'){
       const top=ladderPerch();
-      NEST.fixed=true;nestCard();B.guide=true;place(top.x,top.z,top.y);
+      NEST.fixed=true;rebuild.syncNest();B.guide=true;place(top.x,top.z,top.y);
       P.x=top.x+1.65;P.z=top.z;P.y=surfaceY(P.x,P.z)+BALL_R;
       P.yaw=Math.PI/2;P.vy=lookYaw=lookPitch=0;P.grounded=true;
       return;
     }
     B.guide=true;
-    if(s.stage==='gum'){NEST.fixed=false;nestCard();layGum();showCnt();place(NEST.x,NEST.z,NEST.y+.305);if(gumN()>=N_GUM)markNestCircle();return}
-    NEST.fixed=true;nestCard();place(NEST.x,NEST.z,NEST.y+.305);P.x=NEST.x+1.5;P.z=NEST.z+0.5;P.y=surfaceY(P.x,P.z)+BALL_R;follow();   // handoff or follow: pick up from the nest
+    if(s.stage==='gum'){NEST.fixed=false;rebuild.syncNest();layGum();showCnt();place(NEST.x,NEST.z,NEST.y+.305);return}
+    NEST.fixed=true;rebuild.syncNest();place(NEST.x,NEST.z,NEST.y+.305);P.x=NEST.x+1.5;P.z=NEST.z+0.5;P.y=surfaceY(P.x,P.z)+BALL_R;follow();   // handoff or follow: pick up from the nest
   };
   // ---- the opening shot: close on the hanging shoes, then a slow pull back to the street under the wire; the pigeon flies in once it's framed ----
   const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
@@ -12998,7 +13205,9 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       const pull=pair*(I.ending?1.34:.97)/back;
       cam.position.x+=(cam.position.x-P.x)*pull;
       cam.position.z+=(cam.position.z-P.z)*pull;
-      cam.position.y+=pair*.49;
+      cam.position.y+=pair*(I.ending?.49:.87);
+      // Rise with the repair push to see over the solid front rim.
+      cam.position.y+=(NEST.y+.98-cam.position.y)*push;
       const distance=Math.hypot(cam.position.x-target.x,cam.position.z-target.z);
       const height=rebuild.active?NEST.y+.55:G.y+.24;
       let pitch=Math.atan2(height-cam.position.y,distance)-cam.fov*Math.PI/180*.12*(1-push);
@@ -13043,14 +13252,15 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   I.ui={say,play,hush,task,box};
   I.pauseForTest=()=>{clearAll();I.stage="done"};
   I.restart=()=>{MH.save('intro',null);startHang()};
-  I.skip=()=>{clearAll();I.stage='done';finishTestHunt();NEST.fixed=true;nestCard()};
+  I.skip=()=>{clearAll();I.stage='done';finishTestHunt();NEST.fixed=true;rebuild.syncNest()};
   I.watchSteps=add=>{
-    const collected='Collect '+N_GUM+' pieces of gum',give='Take gum to Pigeon';
+    const collected='Collect '+N_GUM+' pieces of gum',give='Follow Pigeon to his nest';
     const task=(next,done,short,gum=false)=>add('Pigeon’s nest',next,done,short,true,gum);
     if(I.stage==='gum'||(I.stage==='first'&&I.first)){
       const n=gumN();
       if(n<N_GUM)task(collected+' · '+n+'/'+N_GUM,[],'Collect gum',true);
-      else task(give,[collected],'Take gum\nto Pigeon',gumFlights.size>0||fullGumTimer!==null);
+      // Let Pigeon lead. Use the watch for recovery if you separate.
+      else task(give,[collected],'Follow\nPigeon',!I.nestInvited||Math.hypot(G.x-P.x,G.z-P.z)<6);
     }
     if(I.stage==='ladder')task('Walk forward to climb the ladder',[],'Climb the ladder');
     if(I.stage==='follow'&&!I.ending&&!I.inCircle)task('Follow Pigeon to the treehouse',[collected,give],'Follow\nPigeon');
@@ -13118,7 +13328,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       I.releasePerch();INTERIOR.room?.resetService?.();INTERIOR.on=false;
       interiorCarryPlayer(scene);
     }
-    P2.reset();reset();state='play';hide();I.restart();
+    P2.resetCabin?.();P2.reset();reset();state='play';hide();I.restart();
   };
   if(false)missionRegister({id:'ftue.restart',group:'FTUE',title:'First-time experience',desc:'From the telephone wire to the treehouse',btn:'Restart',
     chip:()=>I.stage==='done'?'done':I.stage==='none'?'not started':'in progress',start(){I.restartGame()}});
@@ -13152,11 +13362,11 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   // Test helper: enough gum for the nest; from earlier in the opening it skips ahead to the gum errand with the pigeon at its nest
   I.collectAll=()=>{
     if(I.stage==='gum')clearGumFlights();
-    else{const hanging=I.hold;clearAll();NEST.fixed=false;nestCard();B.guide=true;place(NEST.x,NEST.z,NEST.y+.305);
+    else{const hanging=I.hold;clearAll();NEST.fixed=false;rebuild.syncNest();B.guide=true;place(NEST.x,NEST.z,NEST.y+.305);
       if(hanging){P.x=W.x+1;P.z=W.zc+RD_HALF_S+1;P.y=surfaceY(P.x,P.z)+BALL_R;P.vy=0;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=0}
       I.stage='gum'}
     finishTestHunt();showCnt();
-    markNestCircle();I.atNest=false;
+    resetEscort();clearLanding();I.atNest=false;save();
 
   };
   MISSIONS.stepHooks.push(dt=>I.frame(dt));
@@ -13770,6 +13980,7 @@ const P2=(()=>{
     const R=INTERIOR.room;
     return !!R?.floorSocks&&ray.intersectObject(R.floorSocks,true).length>0&&collectSocks(R);
   });
+  /*CABIN_REPAIRS*/
   // Occasional sidewalk coins during free play.
   const COIN_GEO=(()=>{const g=new THREE.CylinderGeometry(0.15,0.15,0.035,24).rotateX(Math.PI/2),p=g.attributes.position,n=g.attributes.normal,col=new Float32Array(p.count*3),c=new THREE.Color();
     for(let i=0;i<p.count;i++){c.set(Math.abs(n.getZ(i))>0.9?(n.getZ(i)>0?'#f7d65a':'#e8bd38'):'#c99a1f');col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -14241,6 +14452,45 @@ const WEATHER=(()=>{
     }
     return null
   }
+  // Loose material belongs to the planted foot, never to an inventory item.
+  // The three amounts are mud, water and sand. W selects the splatter pattern.
+  const finishFeet=SHOES.map((_,j)=>({value:new THREE.Vector4(0,0,0,j?-1:1)}));
+  const liftedFeet=[false,false];
+  function clearFinish(){
+    liftedFeet.fill(false);
+    for(const {value:v} of finishFeet)v.set(0,0,0,v.w);
+  }
+  function wetSoil(x,z){
+    // Same rotated dirt plane as infield(), including its chalk margin.
+    for(const [hx,hz] of mapDiamonds)if(onInfield(x,z,hx,hz))return true;
+    for(const g of GAPS)if(g.kind==='garden'&&g.grp?.visible&&x>=g.x0&&x<=g.x1&&z>=g.z0&&z<=g.z1)return true;
+    return false;
+  }
+  function trackSoles(dt,active,wet,moving,landed){
+    if(INTERIOR.on||INTRO.hold||DAY.WR?.on||!shoeRoot.visible){clearFinish();return}
+    if(!active)return;
+    const grounded=P.grounded&&!globalThis.WARDROBE?.ride&&!globalThis.WARDROBE?.ballBalance?.ball&&!homeClimb;
+    for(let j=0;j<2;j++){
+      const s=SHOES[j],v=finishFeet[j].value;
+      // Jump recovery may already have resumed one foot's swing.
+      const lift=(s.q?.lift||0)*shoeWalk*shoeWalk*(3-2*shoeWalk)*SHOE_PU*Math.abs(s.card.scale.y);
+      // A last raised foot still comes down after the player releases Walk.
+      const settling=liftedFeet[j]&&lift<.002;
+      liftedFeet[j]=grounded&&lift>=.002;
+      if(grounded&&(moving||landed||settling)&&lift<.002){
+        const x=s.wx,z=s.wz;
+        if(Math.hypot(x-P.x,z-P.z)<.65){
+          let rinse=wetHeight(x,z,wet)!=null;
+          if(!rinse)for(const w of WATER)if(w.what==='fountain'&&Math.hypot(x-w.x,z-w.z)<w.r){rinse=true;break}
+          if(rinse){v.set(0,1,0,v.w);continue}
+          if(wet>.02&&wetSoil(x,z)){v.set(1,0,0,v.w);continue}
+          if(onBeachSand(x,z)&&sandPrintSurface(x,z)){v.set(0,0,1,v.w);continue}
+        }
+      }
+      // Keep washing out in the air and at rest. Never sample ground while riding.
+      v.x=Math.max(0,v.x-dt/12);v.y=Math.max(0,v.y-dt/3);v.z=Math.max(0,v.z-dt/6);
+    }
+  }
   let waterX,waterZ,lastPlant,inWet=false
   function waterStep(dt,active,wet,landed){
     const plant=Math.floor(shoePh*2),dist=Math.hypot(P.x-waterX,P.z-waterZ)
@@ -14367,8 +14617,10 @@ const WEATHER=(()=>{
   ];
   const drops=spray.map(()=>{const m=puff(dropMap);m.visible=false;scene.add(m);return m});
   let hit=null,airborne=false,landed=false;
-  W.contactFrame=dt=>{
+  W.contactFrame=(dt,moved)=>{
     landed=airborne&&P.grounded;airborne=!P.grounded&&P.jumping;
+    // Only sample after shoesFrame has resolved both contacts for THIS step.
+    trackSoles(dt,state==='play',W.wet(),moved>.0001&&moved<1.2,landed);
     if(!hit)return;
     if(dirty<0||INTERIOR.on||state!=='play')hit.t=3;
     const {x,y,z,size,heavy,j,angle}=hit,t=hit.t+=dt,u=Math.min(1,t/(heavy?.105:.14));
@@ -14421,10 +14673,71 @@ const WEATHER=(()=>{
   const shoeFlies=[mkFly(),mkFly(),mkFly()];shoeFlies.forEach(f=>f.visible=false);
   // both shoes go brown on the bottom quarter only (owner, 21 Dec 2026): a small shader tweak on each shoe card
   const DIRT_U={value:0},GUM_U={value:0};   /* gum stuck under your shoe: pink on the bottom eighth (owner, 21 Dec 2026) */
-  function shoeColor(){DIRT_U.value=dirty>=0?1:0;GUM_U.value=(globalThis.GUM_STATE&&GUM_STATE.stuck)||(globalThis.INTRO&&['gum','handoff'].includes(INTRO.stage))?1:0;   /* also while you carry the pigeon's gum in the FTUE */for(let j=0;j<2;j++){const S=SHOES[j];if(!S||!S.card)continue;const mat=S.card.userData.card.material;
-    if(!mat.userData.dirtPatched){mat.userData.dirtPatched=true;mat.onBeforeCompile=sh=>{sh.uniforms.uDirt=DIRT_U;sh.uniforms.uGum=GUM_U;
-      sh.fragmentShader='uniform float uDirt;\nuniform float uGum;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(uDirt>0.5){float k=1.0-smoothstep(0.21,0.27,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(0.62,0.44,0.26),k);}\n  if(uGum>0.5){float k2=1.0-smoothstep(0.1,0.135,vUv.y);diffuseColor.rgb*=mix(vec3(1.0),vec3(1.0,0.45,0.7),k2);}')};
-      mat.customProgramCacheKey=()=>'shoeDirt';mat.needsUpdate=true}}}
+  // The high-tops supply undeformed shoe coordinates. The separate wardrobe
+  // drawings use the same finish on their UVs. Leave all outline IDs intact.
+  const soleFinishGLSL=`
+    uniform float uDirt,uGum;
+    float fleck(vec2 p,vec2 center,vec2 r){
+      return 1.-smoothstep(.86,1.10,length((p-center)/r));
+    }
+    vec3 streetFinish(vec3 c,vec3 pt,vec4 coat,float h){
+      if(uDirt>.5)c*=mix(vec3(.62,.44,.26),vec3(1.),smoothstep(.21,.27,h));
+      if(uGum>.5)c*=mix(vec3(1.,.45,.7),vec3(1.),smoothstep(.10,.135,h));
+      // Mission colors take priority over the loose street material.
+      if(uDirt>.5||uGum>.5||pt.y>84.||max(max(coat.x,coat.y),coat.z)<=0.)return c;
+      vec2 p=pt.xy;
+      p.x+=.36*pt.z+coat.w*11.;
+      float x=p.x,y=p.y;
+      float paper=smoothstep(.18,.35,max(c.r,max(c.g,c.b)));
+      float edge=sin(.058*x)+.64*sin(.13*x+.3*coat.w);
+      if(coat.x>0.){
+        float ridge=26.+6.*edge+5.*coat.w;
+        float mud=1.-smoothstep(ridge-1.,ridge+1.,y);
+        mud=max(mud,fleck(p,vec2(-74.,33.),vec2(19.,18.)));
+        mud=max(mud,fleck(p,vec2(-52.,54.),vec2(6.,7.)));
+        mud=max(mud,fleck(p,vec2(82.,28.),vec2(21.,18.)));
+        mud=max(mud,fleck(p,vec2(56.,48.),vec2(8.,9.)));
+        mud=max(mud,fleck(p,vec2(111.,54.),vec2(5.,5.)));
+        mud=max(mud,fleck(p,vec2(134.,31.),vec2(14.,11.)));
+        vec3 clay=mix(vec3(.63,.38,.23),vec3(.45,.26,.17),1.-smoothstep(13.,16.,y-3.*edge));
+        return mix(c,clay,paper*mud*smoothstep(0.,.65,coat.x));
+      }
+      if(coat.y>0.){
+        float line=28.+6.*edge;
+        float damp=1.-smoothstep(line-1.,line+1.,y);
+        float glint=max(fleck(p,vec2(-53.,22.),vec2(18.,3.7)),fleck(p,vec2(109.,24.),vec2(12.,3.)));
+        float bead=max(fleck(p,vec2(73.,48.),vec2(5.,7.)),fleck(p,vec2(58.,43.),vec2(3.,4.)));
+        vec3 blue=mix(vec3(.42,.65,.74),vec3(.66,.83,.88),smoothstep(10.,25.,y));
+        blue=mix(blue,vec3(.98,1.,1.),glint);
+        return mix(c,blue,paper*max(damp,bead)*.86*smoothstep(0.,.85,coat.y));
+      }
+      float grain=1.-smoothstep(21.,23.,y-4.*edge);
+      grain=max(grain,fleck(p,vec2(-86.,24.),vec2(29.,11.)));
+      grain=max(grain,fleck(p,vec2(-94.,44.),vec2(5.,4.)));
+      grain=max(grain,fleck(p,vec2(-64.,39.),vec2(5.,5.)));
+      grain=max(grain,fleck(p,vec2(105.,30.),vec2(6.,5.)));
+      grain=max(grain,fleck(p,vec2(121.,34.),vec2(3.,3.)));
+      grain=max(grain,fleck(p,vec2(-40.,29.),vec2(5.,4.)));
+      float grit=fleck(mod(p+vec2(0.,sin(x*.13)*3.),vec2(23.,19.)),vec2(11.,10.),vec2(3.5,3.5));
+      return mix(c,mix(vec3(.91,.73,.47),vec3(.64,.42,.24),grit),grain*paper*smoothstep(0.,.7,coat.z));
+    }
+  `;
+  W.shoeFinish={glsl:soleFinishGLSL,uniforms:{uDirt:DIRT_U,uGum:GUM_U,uRight:finishFeet[0],uLeft:finishFeet[1]},clear:clearFinish};
+  function shoeColor(){
+    DIRT_U.value=dirty>=0?1:0;
+    GUM_U.value=globalThis.GUM_STATE?.stuck||['gum','handoff'].includes(globalThis.INTRO?.stage)?1:0;
+    for(let j=0;j<2;j++){
+      const mat=SHOES[j]?.card?.userData.card.material;
+      if(!mat||mat.userData.dirtPatched)continue;
+      mat.userData.dirtPatched=true;
+      mat.onBeforeCompile=sh=>{
+        Object.assign(sh.uniforms,{uDirt:DIRT_U,uGum:GUM_U,uCoat:finishFeet[j]});
+        sh.fragmentShader=soleFinishGLSL+'uniform vec4 uCoat;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          diffuseColor.rgb=streetFinish(diffuseColor.rgb,vec3(vUv.x*260.-110.,vUv.y*215.,0.),uCoat,vUv.y);`);
+      };
+      mat.customProgramCacheKey=()=>'shoeStreetFinish';mat.needsUpdate=true;
+    }
+  }
   function setDirty(j){
     if(j<0){
       hit=null;stain.visible=splat.visible=false;
@@ -14564,7 +14877,7 @@ const WEATHER=(()=>{
     for(const G of GOALS){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=G.name;const sm=document.createElement('small');
       sm.textContent=G.desc+' · '+Math.min(RG[G.k]||0,G.n)+' of '+G.n+' · reward $'+G.pay;sp.appendChild(sm);r.appendChild(sp);
       const ch=document.createElement('span');ch.className='chip';ch.style.flex='none';const done=(RG[G.k]||0)>=G.n;ch.textContent=done?'done':'rain';ch.style.background=done?'#9fd18a':'#fcfaf4';r.appendChild(ch);panel.appendChild(r)}}}
-  W.reset=()=>{RG.splash=0;RG.worms=0;RG.snails=0;RG.rainbow=0;RG.paid={};saveRG();W.force=null;setDirty(-1);pv.day=-1;pv.gone=[];MH.save('poopDay',pv);pileDay=-1;toldFirst=false;MH.save('poopTold',false)};
+  W.reset=()=>{clearFinish();RG.splash=0;RG.worms=0;RG.snails=0;RG.rainbow=0;RG.paid={};saveRG();W.force=null;setDirty(-1);pv.day=-1;pv.gone=[];MH.save('poopDay',pv);pileDay=-1;toldFirst=false;MH.save('poopTold',false)};
   W.testButtons=mk=>{if(!DAY.started)return;
     mk(W.raining()?'Stop the rain':'Make it rain',()=>{W.after=false;W.force=!W.raining()});
     mk(W.after?'Dry the streets':'Morning after rain',()=>{W.after=!W.after;W.force=null});

@@ -27,7 +27,9 @@ assert.equal(furniture.items.length,200)
  const {rooms,icons,chair}=vm.runInNewContext(script('decor-scenes')+'\n;({rooms:decorScenes(items),icons:decorCategoryIcons,chair:decorateChairArt})',{items:furniture.items})
  // Keep the entry artwork independent of the Living room filter.
  assert.match(chair, /fill="#fff9e9"/)
- assert.doesNotMatch(chair, /stroke-dasharray|#ffd34e|#ef5948/)
+ assert.match(chair, /stroke-dasharray=/)
+ assert.match(chair, /stroke="#967d5e"/)
+ assert.doesNotMatch(chair, /#ffd34e|#ef5948/)
  assert.match(icons['Living room'], /fill="#ef5948"/)
  assert.doesNotMatch(icons['Living room'], /M32 30C29 27/)
  const categories=['All',...rooms.map(room=>room.name)]
@@ -57,6 +59,29 @@ const district=vm.runInNewContext(script('street-art')+';streetKit')
 furniture.palette=()=>district.colors(3)
 const decor=script('treehouse-decor')
 assert.match(decor,/chair\.innerHTML=decorateChairArt\b/)
+// Exercise the generated buttons together. Duplicate SVG mask IDs can
+// leave one rotation control blank when the editor is opened in WebKit.
+{
+ const panel={},checkmark={querySelector:()=>({outerHTML:'<path id="tick"/>'})}
+ vm.runInNewContext(extract(decor,' const controls=',' document.body.append(chair,panel)'),{panel,checkmark,face:'M0 0Z'})
+ const buttons=panel.innerHTML.split('</style>')[1]
+ const done=extract(buttons,'aria-label="Done">','</button>')
+ assert.match(done,/class="gameCloseArt"/)
+ assert.match(done,/id="tick"/)
+ assert.doesNotMatch(done.split('<g ')[0],/stroke=/)
+ const ids=new Set()
+ for(const direction of ['left','right']){
+  const svg=extract(buttons,'aria-label="Rotate '+direction+'">','</button>')
+  const id=svg.match(/<mask id="([^"]+)"/)?.[1]
+  assert(id && svg.includes('mask="url(#'+id+')"'))
+  assert.doesNotMatch(svg.split('</defs>')[1],/stroke=|<path\b/)
+  ids.add(id)
+ }
+ assert.equal(ids.size,2)
+ const can=extract(buttons,'aria-label="Remove furniture">','</button>')
+ assert.match(can,/<svg\b/)
+ assert.doesNotMatch(can,/<circle\b|gameCloseArt/)
+}
 // A gap stays scroll-only when a touch browser redirects pointerdown to
 // a neighboring button. Check both tray orientations and pointer release.
 assert.doesNotMatch(decor,/aria-label="Zoom (in|out)"/)

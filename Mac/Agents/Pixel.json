@@ -1,24 +1,24 @@
 {
-  "build": "2.18.841",
-  "date": "2026-12-31T21:07:21-05:00",
-  "finding": "2.18.840 signed package and 1513 ZIP files verified. Native isolated Vinyl with copied removals shows 100 active, 56 new. Loupe checked 43 Likes and wall counts.",
-  "next": "Live Studio window timed out. Recheck after concurrent update.",
+  "build": "2.18.914",
+  "date": "2027-01-01T11:18:30-05:00",
+  "finding": "In the packaged game and isolated iOS export, lifting the view leveled the camera without losing heading. Letting go of the stick held the tilt. Street paint and pavement stayed solid. Phone at 150% and Tablet at 100% passed all five Jump swipes, steering, plain release and keyboard checks.",
+  "next": "Test real thumb reach and pointer capture on iPhone and iPad. Hold a turn while charging, then slide off Jump toward the screen edge. Verify one launch and a clean landing.",
   "read": {
-    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "6836d84fd31e1f6c45d520e8fe4d3dcaad3b113a105f643dca1aaed3048dfb06",
-    "FEEDBACK_LOG.md": "47372a661757c996bece103368ae951c7131cbc8d8dbb6a528ab40ab1e171fbe",
-    "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873",
-    "Laces/SKATEBOARD.md": "16d1419d10509fb8f64a701a2491bbb01ca338a2fbca7ece0a1e02f81e6f9234",
-    "UX_STANDARDS.md": "d4eae61aa7cd38a28d1948b4cec28714ace8241b9d0dcf6d3624a909e6bf947a"
+    "QA_CHECKLIST.md": "9e026721dca1578480203c68e318cfc9533cfd3176743712a4915f99e3185e8d",
+    "FEEDBACK_LOG.md": "bd5faf960b19042461ad99a3403c56152d86c08da4d58ad0e9baacd1494649ad",
+    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
+    "Laces/SKATEBOARD.md": "541102c70a00ad2e752ea98c0f695085d48af4f0966a033aa5b235fcceeb220a",
+    "UX_STANDARDS.md": "400ba28c7d8360dea99922c9de1545adf962789ba12b77e01b7b66ae3a91e942"
   },
   "watch": {
-    "Laces/Mac/navigation.js": "c066a3ceecc198b7db8806932464e27bd878499a74c9f24e93a1da02057e5bb5",
-    "Laces/Mac/editor.js": "e11e3704be4a5d1e3087e0fcb026d6f3c9e28a940b20c1d9e5285824dc63a255",
-    "Laces/Mac/design.js": "f2d503d8c9b59465e1dd667e551a2b4497859e4470160077c179666377d9c126",
-    "Laces/Mac/design-editor.js": "21f5f77b8261419796a99401e727653c19eaea4d9a03d1e7ff9136a2519c2ea0",
-    "Laces/Mac/joystick.js": "78c58f966c679f6ca22a38526726466283f31e3e2685b7500969ea96f0201f6f",
-    "Laces/Mac/agents.js": "1da0082eaa8490df3bf4770cd7885a41c40993aa0a3703917775b7224eb40d4b",
+    "Laces/Mac/navigation.js": "04b1926125cedf90bf21d0b1a2a4b41cd2abf723fd1bb3110efab37d58116944",
+    "Laces/Mac/editor.js": "aebebae905ce0efcc72b92ed914ab9bbb45de2a62c88546f9e1b63092cd551c6",
+    "Laces/Mac/design.js": "002b2603e5f4b2b0018dc7a73e6d4f9b927a317a48b168cd5bbd6a2ab77d3e33",
+    "Laces/Mac/design-editor.js": "d37590f4fc38e7562e4311ae4a306fd92ec1597421be88075218949f06b083c7",
+    "Laces/Mac/joystick.js": "6c9bb2bcaf33e561299d77a0f52d1dbba1f00c2b1e09b32a9edd327f16a93f3a",
+    "Laces/Mac/agents.js": "266758dc7adbbc3946464a58512d16137e9642f14ca9fd9795e65bfd4138151c",
     "Laces/Mac/agents.css": "d57da8e56641738a11acfb8891a8dc36f855f83152a6323ffde0e40aa9e283f2"
   }
 }

@@ -340,7 +340,7 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
   const tv=role==='r21',r=w*.5,m=h*.5
   depth=tv?35:29
   const square=([y,s],a)=>V(r*pow(sin(a),.24)*s,y,depth*pow(cos(a),.24)*s)
-  ring(node,tag,skin,[[-m,0],[-m,.85],[-m+1,.93],[-m+4,.98],[-m+9,1],[m-9,1],[m-4,.98],[m-1,.93],[m,.85],[m,0]],square,72)
+  const shell=ring(node,tag,tv?0xa9b0b3:skin,[[-m,0],[-m,.85],[-m+1,.93],[-m+4,.98],[-m+9,1],[m-9,1],[m-4,.98],[m-1,.93],[m,.85],[m,0]],square,72)
   const panel=(x,y,z=0)=>V(x,y,surface(x,y)+z)
   surface=x=>depth*max(0,1-abs(x/r)**(2/.24))**.12
   // The inset screen is part of the front wall, with a separate
@@ -353,7 +353,29 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
    a.push(a[0]);dye(path(parent,col,2,a,80),tag)
   }
   if(tv){
-   display(node,black,10,51,34,.4)
+   // Graphite B. Mask the cream glass on the curved shell itself so it
+   // stays under the bezel on turns and keeps the cabinet's ink ID.
+   const screen=new T.Vector3(10,51,34)
+   shell.material=new T.ShaderMaterial({
+    side:T.DoubleSide,uniforms:{screenRect:{value:screen}},
+    vertexShader:`
+     attribute vec4 pigment;
+     varying vec4 tint; varying vec3 localPoint;
+     void main(){
+      tint=pigment; localPoint=position;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+     }`,
+    fragmentShader:`
+     uniform vec3 screenRect;
+     varying vec4 tint; varying vec3 localPoint;
+     void main(){
+      vec2 delta=(localPoint.xy-vec2(0.,screenRect.x))/screenRect.yz;
+      vec2 q=pow(abs(delta),vec2(2./.35));
+      bool glass=localPoint.z>0. && q.x+q.y<1.;
+      gl_FragColor=vec4(glass?vec3(255.,249.,234.)/255.:tint.rgb,tint.a);
+     }`
+   })
+   display(node,black,screen.x,screen.y,screen.z,.4)
    // The face belongs to the cabinet. Both eyes remain a rigid pair
    // even while walking or hopping.
    for(const side of [-1,1])dot(black,side*8,10,depth+.5,3.65,9.25,1.25)

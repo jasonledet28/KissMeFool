@@ -47,6 +47,7 @@ function storySample(score,t){
 const savedJoints=new WeakMap()
 let priorStory=null
 function restoreStory(){
+ clearFright()
  if(activeVisitor){activeVisitor.visible=false;activeVisitor=null}
  if(!priorStory)return
  for(const {joint,position,rotation,scale} of priorStory){

@@ -33,6 +33,8 @@ const api=Function('DOMMatrix','window','Path2D','data',[
  section(game,'function liveActor(','async function loadLiveImages('),
  `window.labRig={actionBlendMs,sameStride,clips,defaults,rig,orbitCycles}
  const library=data||{cast:structuredClone(templates),custom:{}},viewsFor=k=>library.cast[k],motions={}
+ // A raw, read-only Parts snapshot goes through receiveCast on launch.
+ if(data){upgradeParts(library);fitCastPass(library)}
  separateAccessories(library)
  const revision='Graffiti Kid · Cast revision'
  if(!library.cast[revision])library.cast[revision]=Object.fromEntries(rigViewKeys.map((v,i)=>[v,artistView(i)]))
@@ -406,19 +408,7 @@ async function checkReplay(){
    args=launch
    assert.deepEqual(api.project,before)
    assert.deepEqual(Object.values(play.neighborhoodCast),six)
-   const more=['Jo','Sal','Spritz','Gus','Rat King','TV','Planet Head',
-    'Bea','Kit','Pip','Nico','Ace','Ollie','Inspector','Curator',
-    'Dee','Fry Guys','Rabbit','Windy Hat','Stoop Cat','Robot','Princess','Flower Dress',
-    'Flower Face','One Eye','Rain Cloud','Fish Head','Horned Monster','High Five','Dinosaur','House Head'].map(n=>n+' · Ink')
-   const mice=[
-    'Overalls Mouse', 'Flower Mouse', 'Bookworm Mouse', 'Hoodie Mouse', 'King Mouse',
-    'Chef Mouse', 'Musician Mouse', 'Explorer Mouse', 'Athlete Mouse', 'DJ Mouse',
-    'Student Mouse', 'Teacher Mouse', 'Doctor Mouse', 'Nurse Mouse', 'Officer Mouse',
-    'Firefighter Mouse', 'Builder Mouse', 'Shopkeeper Mouse', 'Barista Mouse', 'Librarian Mouse',
-    'Artist Mouse', 'Skater Mouse', 'Scientist Mouse', 'Gardener Mouse', 'Mail Carrier Mouse',
-    'Band Leader Mouse', 'Pastry Chef Mouse', 'Ranger Mouse', 'Space Mouse', 'Ghost Mouse'
-   ].map(n=>n+' · Ink')
-   more.push(...mice)
+   const more=api.rigBatches.flat().filter(k=>!six.includes(k)&&k!=='Graffiti Kid · Ink')
    const birds=['Crown Goose','Fluff Ball','Flock Cap Bird','Stripe Block','Spike Crest',
     'Spotted Egg','Glasses Chick','Toucan','Scallop Egg','Tall Antenna','Square Chick',
     'Owl','Flamingo','Broccoli Top','Dot Triangle','Flower Wing','Bowtie Bird','Fan Crest',
@@ -427,7 +417,7 @@ async function checkReplay(){
    if(mode!=='six'){
     for(const [slot,name] of birds.entries())if(reviewed.includes(name))
      assert.equal(play.reviewCast['b'+slot],name)
-    more.push(...reviewed.filter(part=>birds.includes(part)))
+    assert(more.includes("Duck · Ink")&&more.includes("Basketball Mouse · Ink"))
     assert.deepEqual(Object.values(play.reviewCast),more)
    }
    assert.deepEqual(Object.keys(play.liveRigs),mode==='six'?six:[...six,...more])
@@ -454,6 +444,27 @@ async function checkReplay(){
  assert.equal(reopened.actors[1].part,legacy.part)
  assert.deepEqual(legacy.drawings,{0:['stale']})
  assert.equal(legacy.part,'Graffiti Kid · Ink')
+ // Old placements and a new placement share the current saved 3D input.
+ // Simulate the next launch after an edit without mutating the scene.
+ const id='Bea · Ink',old='Bea · Previous rig'
+ api.project.actors=[{...legacy,part:old,originalRig:true},{...legacy,id:'new',part:id}]
+ const saved=structuredClone(api.project),hat=api.library.cast[id].front.find(l=>l.id==='hat')
+ const prior=hat.scale
+ try{
+  const first=structuredClone(await api.launch('scene'))
+  hat.scale=1.37
+  const next=await api.launch('scene')
+  for(const {play} of [first,next]){
+   assert.deepEqual(play.actors.map(a=>a.part),[id,id])
+   assert(!play.actors.some(a=>a.drawings))
+   assert(!play.liveRigs[old])
+  }
+  const scale=r=>r.play.liveRigs[id].views.front.find(l=>l.id==='hat').scale
+  assert.equal(scale(first),prior)
+  assert.equal(scale(next),1.37)
+  // The native bridge serializes each Playtest on dispatch.
+  assert.deepEqual(api.project,saved)
+ }finally{hat.scale=prior}
  api.project.actors=before.actors
  const roster=api.rigBatches.flat()
  assert.equal(roster.length,new Set(roster).size,'Duplicate review character')
