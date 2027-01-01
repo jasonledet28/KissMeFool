@@ -1,0 +1,60 @@
+[hidden]{display:none!important}
+.switch,.walk-tools,.walk-actions,.playback,.stride,.split,.look-track{display:flex;align-items:center;gap:8px}
+.switch{padding:4px;background:#e9e6d9;border-radius:13px;gap:3px}
+.switch button{background:transparent;border-color:transparent;padding-inline:20px}
+.switch button:hover,.walk-actions button:hover{border-color:var(--green)}
+.switch button[aria-pressed=true]{background:var(--green);color:white}
+.walk-tools,.playback{justify-content:space-between;gap:16px;padding:12px 0}
+#looks button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:115px;padding:6px 14px;min-height:35px}
+#looks strong{font:700 19px Georgia,serif}
+#looks button[aria-pressed=true] strong{color:var(--gold)}
+#looks span{font-size:14px}
+#walkReset{background:none;border-color:transparent}
+#walkReset:hover{text-decoration:underline}
+#block{position:relative;height:clamp(290px,min(100svh - 345px,39vw),710px);isolation:isolate;overflow:hidden;border-radius:19px;background:#e1ecdc;border:1px solid #28261c1f}
+#block canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#block #walker{pointer-events:auto;touch-action:none;cursor:grab;outline-offset:-5px}
+#walker:active{cursor:grabbing}
+#scenery{filter:saturate(.8) blur(.65px);opacity:.71}
+#walkHint{font-size:14px;color:#505549;text-align:right}
+#automatic{background:var(--gold);color:var(--ink);border-color:#bda14f;min-width:98px}
+#automatic[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.stride{flex:1;max-width:525px;gap:12px}
+.stride button{padding:0;width:38px;font-size:23px;line-height:1.1}
+#phase{accent-color:var(--green);min-width:0;flex:1;cursor:ew-resize;height:26px}
+#frameReadout{width:63px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:#54584e;text-align:center}
+#lookEdit{position:relative;border-block:1px solid var(--line);padding:0 186px}
+#lookEdit .scale{border:0;gap:clamp(10px,1.6vw,27px)}
+#lookEdit .scale strong{font-size:clamp(17px,1.72vw,26px);flex:1 0 7.7em}
+#shoeRow{padding-top:1px}
+.look-track{position:relative;flex:1 1 600px;min-width:292px;justify-content:space-between;isolation:isolate;touch-action:none}
+.look-track:before{content:"";position:absolute;left:16px;right:16px;height:3px;background:#bbbbaa;z-index:-1}
+.look-track button{width:42px;height:42px;min-height:0;border:2px solid #838371;border-radius:50%;padding:0;font-size:18px;font-weight:750;background:#fffdf7;box-shadow:0 0 0 5px #f8f4e9}
+.look-track button:hover{border-color:var(--green)}
+.look-track button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--ink);box-shadow:0 3px var(--ink),0 0 0 5px #f8f4e9;transform:translateY(-2px)}
+.split{position:absolute;top:0;right:0;height:74px;cursor:pointer;font-weight:600;font-size:14px;gap:7px}
+.split input{width:17px;height:17px;accent-color:var(--green);margin:0}
+nav{padding-top:10px;justify-content:center}
+@media(max-width:1180px){#lookEdit{padding:0 181px 0 0}.stride{max-width:380px}#walkHint{max-width:265px;font-size:13px}}
+@media(max-width:930px){
+ #lookEdit{padding:0}#lookEdit .scale{padding-block:10px}
+ .split{position:static;height:32px;justify-content:center}
+ #walkHint{display:none}.stride{max-width:none}
+ #looks button{min-width:0;gap:6px;padding:5px 8px}#looks span{font-size:12px}
+ .walk-actions{gap:5px}
+ .look-track{min-width:256px}
+ .look-track button{width:36px;height:36px;font-size:16px}
+}
+@media(max-width:680px){
+ #tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #sidewalk .scale{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .look-track{grid-column:1/-1;grid-row:2}
+ .walk-tools,.playback{padding:9px 0;gap:6px;flex-wrap:wrap}
+ .walk-tools .switch{width:100%}.walk-tools .switch button{flex:1}
+ .walk-actions{width:100%}.walk-actions button{flex:1;white-space:nowrap}
+ .switch button{padding:7px}
+ .stride{min-width:100%}
+ #block{height:clamp(215px,61vw,335px);border-radius:12px}
+ #looks strong{font-size:16px}.switch button{min-height:32px}
+ .lab header{padding-left:0}
+}

@@ -87,7 +87,7 @@ function addDistrict(data,texture){
   else{
    const distant=blockStyle&&hasDistantShop(id)?group():null
    if(distant)shopFronts.set(id,distant)
-   windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true,distant))
+   windows.set(blockStyle?id+':montgomery':id,makeCornerFront(b,{artId:id,tone,blockStyle,kit:kits[id],w:W,d:D,x:0,z:0},texture,0,frame,true,distant,instance))
    if(kit.escape!=='off'){
     const opt=escapeOptions(kit,tone),rails=streetModel3(T,'escape',opt)
     rails.scale.setScalar(k)
@@ -560,7 +560,6 @@ function addDistrict(data,texture){
   part(tower,roof,{vertexColors:true,side:T.DoubleSide},0,0,0).name='Chapel roof'
   part(tower,new T.CylinderGeometry(.105,.23,.52,8),{color:ink},0,peak+.16,0)
   part(tower,new T.SphereGeometry(.24,12,8),{color:yellow},0,peak+.56,0)
-  part(tower,new T.SphereGeometry(.29,12,8),{color:ink,side:T.BackSide},0,peak+.56,0)
  }
  function school(){
   const b=group(),w=SCH_L,d=SCH_W,u=SCH_CX-ENV_SCH_DOOR_X
@@ -1136,7 +1135,8 @@ function addDistrict(data,texture){
   const id=districtProps[v],scale=v.startsWith('lamp')?(h||3.6)/streetKit.defs[id].h:({wheeled:.012,trash:.012,recycle:.012,wire:.012,hydrant:.014,subway:.015,bike:.013})[v]||.0148
   const style=Math.abs(Math.round(x*17+z*23))%4
   const paper=v==='news'||v==='free'
-  const m=prop(id,x,z,(paper||id==='subway')?ry:furnFacing(x,z,ry),scale,surfaceY(x,z)-(paper?0:.01),id==='bike'?{bikeStyle:style}:{},id==='bike'?id+style:id)
+  const assembly=playProps.get(fi)?.o.fixtureKit
+  const m=prop(id,x,z,(paper||id==='subway')?ry:furnFacing(x,z,ry),scale,surfaceY(x,z)-(paper?0:.01),id==='bike'?{bikeStyle:style}:assembly?{fixtureKit:assembly}:{},id==='bike'?id+style:id)
   if(id==='subway')subwayOpening(m,{tone},x,z,m)
   if(playProps.has(fi)){
    const {o,solid}=playProps.get(fi)
@@ -1199,9 +1199,15 @@ function addDistrict(data,texture){
    return
   }
   const y=o.x===x&&o.z===z?grade(x,z):surfaceY(o.x,o.z)
+  // Stable corner addresses keep decals in place across saves and camera changes.
+  // Each decorated sign shares one extra master with its matching siblings.
+  if((id==='stop'||id==='yield'||id==='cycle')&&slot%5===1){
+   opts={...opts,signSticker:true}
+   key+=':sticker'
+  }
   prop(id,o.x,o.z,angle,.016,y,o.fixtureKit?{...opts,fixtureKit:o.fixtureKit}:opts,key)
   solid.r=id==='traffic'?.205:id==='post'||id==='signal'?.11:.095
-  registerEditable(o,solid,[items.at(-1)])
+  registerEditable(id==='post'?{...o,street:opts.street,avenue:opts.avenue}:o,solid,[items.at(-1)])
  }
  for(const [key,list] of Object.entries(ENV_SIGN_I))for(const sign of list){
   const {x,z,dx,dz}=sign

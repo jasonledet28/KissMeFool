@@ -74,7 +74,7 @@ const streetKit=(()=>{
   ['pay','Parking kiosk',40,110,.23],['steam','Steam vent',37,134,.2],['crownBox','Crown paper box',45,48,.2],['postbox','Arched post box',37,69,.23],
   ['stop','Stop sign',50,161,.08],['yield','Yield sign',57,168,.08],['cycle','Bike lane sign',50,157,.08],['oneway','Do not enter',48,160,.08],['noPark','No parking',39,163,.08],
   ['lamp','Shepherd lamp',82,214,.11],['bench','Slatted bench',118,54,.38],['hydrant','Fire hydrant',40,56,.2],['mail','Mail collection',58,82,.32],['news','News box',52,75,.27],['litter','Mesh litter bin',48,62,.23],['recycle','Recycling bin',44,64,.25],['pot','Terracotta pot',62,60,.22],['tub','Flower barrel',82,78,.32],['planter','Planter box',116,65,.38],['guard','Tree guard',154,41,.18],['fence','Iron fence',144,70,.14],
-  ['board','Chalk menu',67,79,.23],['crate','Orange crate',70,47,.24],['fruit','Fruit stand',137,127,.45],['table','Cafe table',105,80,.36],['chair','Folding chair',49,66,.18],['parasol','Patio umbrella',152,156,.2],['bike','City bicycle',125,82,.28],['rack','Bike hoop',57,58,.15],['post','Street sign',111,176,.13],['cone','Traffic cone',44,49,.16],['signal','Walk signal',70,172,.15],['subway','Subway entrance',199,151,.62],['roof','Water tower',120,168,.44],['puddle','Rain puddle',100,24,0],['cover','Manhole',71,21,0],['chalk','Hopscotch',81,48,0],['ball','Basketball',33,33,.13],['pigeon','Pigeon',47,36,0],['cat','Window cat',58,42,0],['shrub','Low hedge',135,66,.29],['box','Book exchange',67,114,.24],['cart','Hot dog cart',167,158,.6],['pretzelCart','Pretzel cart',167,158,.6],['iceCreamCart','Ice cream cart',167,158,.6],['tubing','Playground hoop',106,186,.17],
+  ['board','Chalk menu',67,79,.23],['crate','Orange crate',70,47,.24],['fruit','Fruit stand',137,127,.45],['table','Cafe table',105,80,.36],['chair','Folding chair',49,66,.18],['parasol','Patio umbrella',152,156,.2],['bike','City bicycle',125,82,.28],['rack','Bike hoop',57,58,.15],['post','Street sign',111,176,.13],['cone','Traffic cone',44,49,.16],['trafficBarrel','Traffic barrel',53,77,.35],['signal','Walk signal',70,172,.15],['subway','Subway entrance',199,151,.62],['roof','Water tower',120,168,.44],['puddle','Rain puddle',100,24,0],['cover','Manhole',71,21,0],['chalk','Hopscotch',81,48,0],['ball','Basketball',33,33,.13],['pigeon','Pigeon',47,36,0],['cat','Window cat',58,42,0],['shrub','Low hedge',135,66,.29],['box','Book exchange',67,114,.24],['cart','Hot dog cart',167,158,.6],['pretzelCart','Pretzel cart',167,158,.6],['iceCreamCart','Ice cream cart',167,158,.6],['tubing','Playground hoop',106,186,.17],
   ['meter','Parking meter',38,114,.17],['bollard','Bollard',28,74,.23],['phone','Charging station',56,153,.35],
   ['bus','Bus stop',50,202,.16],['traffic','Mast arm traffic light',328,378,.22],['pump','Bike pump',47,84,.19],
   ...fleet.map(({id,name,L,H})=>[id,name[0].toUpperCase()+name.slice(1),Math.ceil(L*50+10),Math.ceil(H*50+24),L/2.8]),
@@ -145,11 +145,65 @@ const streetKit=(()=>{
   socksShop:{x:22,r:86,top:57,width:1,depth:1},
   antiqueShop:{x:24,r:94,top:48,width:.85,depth:.855}
  }
- function building(id,choices={},style='brick'){
+ // Stock assemblies are shared master recipes. Only edits need a saved copy.
+ const fixturePresets=Object.create(null)
+ for(const id of ['can','recycle','litter','trolley','blueCart']){
+  const cart=id==='trolley'||id==='blueCart',blue=id==='recycle'||id==='blueCart'
+  fixturePresets[id]={kind:'bins',body:cart?'cart':id==='litter'?'wire':'steel',
+   lid:blue?'blue':id==='litter'?'pine':'dark',liner:'open',label:blue?'recycle':cart?'number':id==='litter'?'clean':'landfill'}
+ }
+ fixturePresets.bench={kind:'benches',frame:'iron',seat:'wood',back:'wood',arms:'both',plaque:'gold'}
+ // Live signals use dedicated supports. Their lamps keep independent
+ // materials for the intersection controller and never join static batches.
+ fixturePresets.signal={kind:'signals',head:'walk',pole:'crossing'}
+ fixturePresets.traffic={kind:'signals',head:'traffic',pole:'mast',shortPole:'curb'}
+ function signPreset(id,pole,first,second={face:'off',angle:0,y:77,text:'7 AV'}){
+  fixturePresets[id]={kind:'signs',pole,profile:id,faces:[first,second,{face:'off',angle:180,y:135,text:'PARK SLOPE'}]}
+ }
+ for(const face of ['stop','yield','oneway','noPark','cycle','bus']){
+  signPreset(face,face==='bus'?'transit':'standard',{face,angle:0,y:face==='bus'?176:135,text:''})
+ }
+ signPreset('post','street',{face:'street',angle:0,y:154,text:'UNION ST'},{face:'street',angle:0,y:126,text:'7 AV'})
+ signPreset('streetPair','street',{face:'street',angle:90,y:163,text:'6 AV'},{face:'street',angle:0,y:133,text:'PRESIDENT ST'})
+ for(const head of ['lamp','parkLight','globe','lantern']){
+  const bell=head==='lamp',park=head==='parkLight'
+  fixturePresets[head]={kind:'lights',profile:head,head,base:bell?'stepped':park?'park':'turned',
+   pole:bell?'iron':park?'park':'green',height:bell?179:park?175:164,arm:bell?'curve':park?'straight':'off',banner:'off',angle:0}
+ }
+ for(const [id,panel] of Object.entries({fence:'iron',woodFence:'wood',chainFence:'wire',chainGap:'torn',stoneFence:'stone'})){
+  fixturePresets[id]={kind:'fences',profile:id,panel,post:panel==='torn'?'wire':panel,
+   cap:panel==='iron'||panel==='stone'?'ball':panel==='wood'?'off':'flat',gate:'off',ends:'both'}
+ }
+ // One layout drives both the painted facade and the recessed 3D front.
+ // Bespoke entrances keep their own geometry and their original artwork.
+ const storefrontPresets=Object.create(null)
+ for(const [id,def] of Object.entries(defs)){
+  if(def.layer!=='Buildings'||['bay','stoop','tile','flats','movies','library','canalCondo'].includes(id))continue
+  const left=['records','deli','studio'].includes(id)
+  storefrontPresets[id]={kind:'shops',profile:id,display:id,doorX:left?15:183,windowX:left?84:18,
+   title:shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id],
+   door:id==='deli'?'red':'pine',shopTrim:shopFronts[id]?.[2],pane:'original',shelves:'original',
+   awning:!shopDoors[id]&&id!=='instrumentShop'&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?'striped':'off'}
+ }
+ // The same dimensions drive the facade, recessed openings, stoop and editor.
+ const entries={left:{doorX:28,windows:[113,181]},right:{doorX:163,windows:[26,94]}}
+ const architecturePresets=Object.create(null)
+ for(const [id,def] of Object.entries(defs)){
+  if(def.layer!=='Buildings')continue
   const home=['stoop','bay','tile','flats'].includes(id)
+  architecturePresets[id]={kind:'architecture',home,
+   entry:home?(['bay','tile'].includes(id)?'right':'left'):null,
+   frame:'auto',lintel:['stoop','library'].includes(id)?'arch':'flat',
+   roof:id==='stoop'?'tank':'plain',masonry:'brick',cornice:'original',
+   door:storefrontPresets[id]?.door||(id==='bay'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
+   rail:'iron',treads:'sand',hardware:'knob',sash:'original'}
+ }
+ function building(id,choices={},style='brick'){
+  const preset=architecturePresets[id],home=preset.home
+  const front=storefrontPresets[id]
   const shop=!home&&!['movies','library','canalCondo'].includes(id)
   const pick=(key,values,fallback)=>values.includes(choices?.[key])?choices[key]:fallback
-  const entry=home?pick('entry',['left','right'],['bay','tile'].includes(id)?'right':'left'):null
+  const entry=home?pick('entry',['left','right'],preset.entry):null
   const rows=home?3:2,ground=defs[id].h-(home?159:166)
   const top=id==='studio'?54:30
   // These upper windows also define the masonry anchors for every landing.
@@ -164,15 +218,19 @@ const streetKit=(()=>{
    penthouse:pick('penthouse',['denim','pine','brown'],'denim'),
    canopy:pick('canopy',['pine','red','off'],'pine')
   }:{}),roofY,home,shop,entry,rows,bays,escape,escapePlan:choices?.escapePlan?.levels?.length?choices.escapePlan:null,railX:({left:30,center:68,right:102})[escape],pitch:(ground-top)/rows,top,
-   shopTrim:pick('shopTrim',['pine','denim','red','yellow','sand','clay','brown'],shopFronts[id]?.[2]),
+   doorway:entries[entry],masonry:pick('masonry',['brick','light','plain'],preset.masonry),
+   cornice:pick('cornice',['original','plain','stepped'],preset.cornice),
+   rail:pick('rail',['iron','pine','brass'],preset.rail),treads:pick('treads',['sand','stone','clay'],preset.treads),
+   hardware:pick('hardware',['knob','plate','buzzer'],preset.hardware),sash:pick('sash',['original','split','shutters'],preset.sash),
+   front,shopTrim:pick('shopTrim',['pine','denim','red','yellow','sand','clay','brown'],front?.shopTrim),
    shopName:typeof choices?.shopName==='string'?choices.shopName.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,16).trim():'',
-   shelves:pick('shelves',['books','fruit','pots','empty'],'original'),pane:pick('pane',['split','three'],'original'),
+   shelves:pick('shelves',['books','fruit','pots','empty'],front?.shelves||'original'),pane:pick('pane',['split','three'],front?.pane||'original'),
    wall:pick('wall',[defs[id].wall,'brown','red','denim','mint','sand','green'],defs[id].wall),
-   door:pick('door',['pine','red','yellow','denim','brown'],id==='bay'||id==='deli'||id==='movies'?'red':id==='tile'?'yellow':id==='library'?'brown':'pine'),
-   arch:id!=='studio'&&pick('lintel',['arch','flat'],['stoop','library'].includes(id)?'arch':'flat')==='arch',
+   door:pick('door',['pine','red','yellow','denim','brown'],preset.door),
+   arch:id!=='studio'&&pick('lintel',['arch','flat'],preset.lintel)==='arch',
    frame:pick('frame',['brick','stone','sage','none'],style),
-   awning:shop&&!shopDoors[id]&&id!=='instrumentShop'&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?pick('awning',['striped','solid','off'],'striped'):'off',
-   tank:pick('roof',['tank','plain'],id==='stoop'?'tank':'plain')==='tank'}
+   awning:front&&front.awning!=='off'?pick('awning',['striped','solid','off'],front.awning):'off',
+   tank:pick('roof',['tank','plain'],preset.roof)==='tank'}
  }
  function canalNumber(t){
   const {rect,line,pine,paper,ink,label}=pen(t)
@@ -792,7 +850,7 @@ const streetKit=(()=>{
   let a=box(7,capH-2,242,h-capH,color,4)
   const seed=list.findIndex(o=>o.id===id)+1
   // Broken brick courses only where they add texture.
-  for(let j=0;j<Math.floor((h-capH)/12);j++){
+  for(let j=0;kit.masonry!=='plain'&&j<Math.floor((h-capH)/12);j+=kit.masonry==='light'?2:1){
    const y=capH+6+j*12,x=11+(j*73+seed*59)%188
    if(j%3)a+=wrap(g(line('M0 0h19v6m-9 -6v-6m9 6h15M4 6h23',1.45,ink),x,y),.45)
    if(j%5===2)a+=wrap(rect(12+(j*27)%190,y,22,6,trim,0),.56)
@@ -824,7 +882,10 @@ const streetKit=(()=>{
     z+=g(pane,-5*sx,6-11*sy,sx,0,sy)+line('M0 '+Math.round(b*.49)+'h'+w,2.6)
    }else z+=pane+rect(4,Math.round(b*.49),w-8,4,frame,brick?0:1.9)
    z+=box(-4,b-3,w+8,7,stoneTrim,2.7)
-   if(w>=59)z+=line('M'+w*.5+' 11v'+(b-17),3,brick?frame:ink)
+   if(kit.sash==='shutters'){
+    for(const u of [-3,w-2])z+=box(u,10,5,b-15,pine,1.2)+times(5,i=>line('M'+u+' '+(16+i*(b-23)/5)+'h5',1,paper))
+   }
+   if(w>=59||kit.sash==='split')z+=line('M'+w*.5+' 11v'+(b-17),3,brick?frame:ink)
    if(!kit.arch)z+=box(-3,2,w+6,6,stoneTrim,2.6)
    else if(!depthPass)z+=p('M-3 5 Q'+w/2+' -11 '+(w+3)+' 5 V8H-3Z',stoneTrim,2.8)
    if(v%5===1)z+=g(flowerBox(),w/2,b,.88)
@@ -836,10 +897,14 @@ const streetKit=(()=>{
   function door(x,y,w,b,fill,number){
    let z=box(0,0,w,b,paper,3.5)+box(4,5,w-8,b-5,fill,2.8)+glassPane(10,12,w-20,b*.39,t===2)
    z+=line('M'+w/2+' 13v'+b*.38,2.1)+box(10,b*.66,w-20,b*.27,fill,2.1)+e(w-11,b*.59,3.6,3.6,yellow,1.7)
+   if(home&&kit.hardware==='plate')z+=box(w-16,b*.53,10,16,umber,1.5)+line('M'+(w-11)+' '+(b*.55)+'v9',3,yellow)
+   if(home&&kit.hardware==='buzzer')z+=box(5,b*.49,7,16,umber,1.3)+times(3,i=>e(8.5,b*.53+4*i,1,1,paper,.3))
    if(number)z+=label(number,w*.45,b*.55,6.5,t===3&&number==='OPEN'?'#ffe154':paper,1.35)
    return g(z,x,y)
   }
   function cornice(y){
+   if(kit.cornice==='plain')return g(box(4,4,248,18,trim,3)+line('M9 7H242',2,paper),0,y)
+   if(kit.cornice==='stepped')return g(box(4,8,248,15,trim,3)+box(2,2,252,9,paper,3)+box(7,14,242,5,trim,2),0,y)
    let z=box(4,8,248,15,trim,3.2)+times(17,i=>box(10+i*14,11,7,10,home?paper:trim,1.8))
    z+=box(1.9,2,252,9,trim,3.4)+line('M7 5H196m9 0h27',2,paper)+hatch(236,9,3)
    return g(z,0,y)
@@ -936,17 +1001,17 @@ const streetKit=(()=>{
   if(home){
    const left=kit.entry==='left'
    a+=box(6,ground,244,8,trim,3)+box(7,h-39,242,37,shade,3)
-   const x=left?28:163
-   a+=windowBay(left?113:26,ground+23,47,76,3)+windowBay(left?181:94,ground+23,47,76,6)
+   const {doorX:x,windows}=kit.doorway
+   a+=windowBay(windows[0],ground+23,47,76,3)+windowBay(windows[1],ground+23,47,76,6)
    a+=box(x-6,ground+19,72,89,trim,3)
    a+=g(p('M-6 0Q30 -26 66 0V6H-6Z',trim,3)+line('M0 0Q30 -17 60 0',1.8),x,ground+21)
    a+=door(x,ground+29,60,78,c[kit.door],['124','81','36','92'][['stoop','bay','tile','flats'].indexOf(id)])
    a+=g(e(0,0,8,9,yellow,2.2)+line('M-5 -8H5L0 -13Z M0 9v3',2.3),left?104:148,ground+43)
    a+=times(2,k=>g(box(0,0,40,21,denim,2.8)+times(4,i=>line('M'+(6+9*i)+' 1v18',2.3)),(left?117:28)+k*61,h-30))
    if(depthPass)return a
-   a+=g(box(-7,0,74,9,stone,3)+times(5,i=>box(-9-i*2,9+i*9,78+4*i,9.5,sand,2.7))+times(2,i=>{
-    const b=i?69:-9,d=i?1:-1
-    return g(line('M0 1v-30q0 -7 '+(6*d)+' -1l'+(12*d)+' 43v35',4)+times(3,j=>line('M'+(d*(5+4*j))+' '+(-22+14*j)+'v30',2.2))+e(0,-32,4.5,4.5),b,1)
+   a+=g(box(-7,0,74,9,stone,3)+times(5,i=>box(-9-i*2,9+i*9,78+4*i,9.5,c[kit.treads],2.7))+times(2,i=>{
+    const b=i?69:-9,d=i?1:-1,rail=kit.rail==='pine'?pine:kit.rail==='brass'?yellow:ink
+    return g(line('M0 1v-30q0 -7 '+(6*d)+' -1l'+(12*d)+' 43v35',4,rail)+times(3,j=>line('M'+(d*(5+4*j))+' '+(-22+14*j)+'v30',2.2,rail))+e(0,-32,4.5,4.5),b,1)
    }),x,h-56)
    a+=pot(left?222:30,h-2,.83,clay,true)+pot(left?193:66,h-2,.53,green)
    return a
@@ -1022,7 +1087,7 @@ const streetKit=(()=>{
   if(id==='puppetStage')return a+g(puppetFront(c),0,ground)
   if(id==='lateCup')return a+g(blankShop(c),0,ground)
   if(id==='midCup')return a+g(crankyFront(c),0,ground)
-  const title=kit.shopName||shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id]
+  const title=kit.shopName||kit.front?.title||(cinema?'PROSPECT':'LIBRARY')
   let z=box(7,0,242,h-ground-2,trim,3.6)
   if(cinema)return a+g(prospectLobby(c,title),0,ground)
   if(library){
@@ -1031,21 +1096,21 @@ const streetKit=(()=>{
    z+=times(2,i=>g(box(0,0,43,77,paper,3)+box(4,5,35,66,i?pink:blue,2)+e(22,30,14,14,i?yellow:paper,2)+star(22,30,.83,i?red:clay)+label(i?'MOON':'STAR',22,53,7),17+i*179,y+9))
    z+=box(3,0,250,41,paper,3)+label(title,128,10,19)+times(2,i=>box(10+i*217,40,19,111,sand,3)+rect(5+i*217,41,29,11,paper))
   }else{
-   const left=['records','deli','studio'].includes(id),x=left?84:18
-   z+=door(left?15:183,54,58,110,c[kit.door],'OPEN')+glassPane(x,51,154,92,t===2)
-   let display=windowDisplay(id,c)
-   if(id==='electronics')display=times(2,i=>g(box(0,0,62,44,ink,2)+rect(4,4,54,33,i?mint:blue,2,5)+line('M10 20l11 -10M19 22l8 -8',2,paper)+box(23,44,15,5,umber,1),8+74*i,38))
-   if(id==='pizza')display=box(0,78,153,10,paper)+times(3,i=>g(p('M-20 0Q0 -10 20 0L0 37Z',yellow,2)+line('M-19 0Q0 -9 19 0',5,brown)+e(1,18,4,4,red)+e(-7,7,4,4,red)+e(7,6,4,4,red),26+50*i,39,1,i*9-8))
-   if(id==='books')display=times(2,j=>times(13,i=>g(box(0,0,10,19+i%4*2,[red,sand,mint,denim][(i+j)%4],1.4)+line('M2 5h6',1,paper),5+11*i,38+27*j-i%4*2,1,i%4===1?6:0))+box(0,57+j*27,153,4,brown,2))
-   if(id==='bodega')display=times(3,j=>g(times(4,i=>e(8+10*i,2-i%2*3,7,8,[red,green,yellow][j],1.5))+box(0,8,46,19,brown,2)+line('M1 17h44',1.3),6+j*49,61))
-   if(id==='gallery')display=times(2,i=>g(box(0,0,57,56,paper)+e(32,19,12,12,i?mint:clay)+p('M5 48L21 18L34 39L43 27L52 48Z',i?red:denim,1.6),13+i*70,26))
-   if(id==='barber')display=times(2,i=>g(rect(0,0,21,54,paper,2,9)+times(3,j=>g(line('M3 11L18 2',5,j%2?denim:red),0,4+15*j))+rect(-3,-3,27,8,sand)+rect(-3,50,27,8,sand),18+i*96,28))
-   if(id==='firehouse')display=box(-2,-2,158,114,red)+times(7,j=>line('M0 '+(8+14*j)+'h154',1.6,umber))+times(4,i=>rect(6+i*37,19,31,22,sky))+label('FDNY',77,57,20,paper,2)
-   if(id==='laundry')display=times(3,i=>g(box(0,0,45,51,paper)+e(22,29,17,17,blue,3)+line('M8 28q9 -7 16 0t13 0',4,paper)+e(36,7,3,3,red)+line('M6 7h12',3),5+i*48,37))
-   if(id==='records')display=times(3,i=>g(box(0,0,45,45,[red,mint,pink][i])+e(22,22,19,19)+e(22,22,6,6,yellow)+shine(9,8,.52),4+i*49,37,1,i-1))
-   if(id==='bagel'||id==='deli')display=times(2,j=>times(5,i=>g(e(0,0,11,10,id==='bagel'?sand:[clay,lime,red][(i+j)%3],2.4)+(id==='bagel'?e(0,0,3.5,3.5,glass,2)+hatch(-5,-5,2):line('M0 -8l3 -6',3,pine)),17+30*i,50+j*26))+box(1,60+j*26,153,5,brown,2))
-   if(id==='flowers')display=times(4,i=>pot(21+i*37,88,i%2?.67:1,i%2?yellow:pink,true))
-   if(factory)display=times(3,i=>g(box(0,0,37,49,paper,2)+label('INK'[i],19,12,24,[red,pine,denim][i],2.8),9+48*i,36,1,i*4-4))
+   const {windowX:x,doorX,display:goods}=kit.front
+   z+=door(doorX,54,58,110,c[kit.door],'OPEN')+glassPane(x,51,154,92,t===2)
+   let display=windowDisplay(goods,c)
+   if(goods==='electronics')display=times(2,i=>g(box(0,0,62,44,ink,2)+rect(4,4,54,33,i?mint:blue,2,5)+line('M10 20l11 -10M19 22l8 -8',2,paper)+box(23,44,15,5,umber,1),8+74*i,38))
+   if(goods==='pizza')display=box(0,78,153,10,paper)+times(3,i=>g(p('M-20 0Q0 -10 20 0L0 37Z',yellow,2)+line('M-19 0Q0 -9 19 0',5,brown)+e(1,18,4,4,red)+e(-7,7,4,4,red)+e(7,6,4,4,red),26+50*i,39,1,i*9-8))
+   if(goods==='books')display=times(2,j=>times(13,i=>g(box(0,0,10,19+i%4*2,[red,sand,mint,denim][(i+j)%4],1.4)+line('M2 5h6',1,paper),5+11*i,38+27*j-i%4*2,1,i%4===1?6:0))+box(0,57+j*27,153,4,brown,2))
+   if(goods==='bodega')display=times(3,j=>g(times(4,i=>e(8+10*i,2-i%2*3,7,8,[red,green,yellow][j],1.5))+box(0,8,46,19,brown,2)+line('M1 17h44',1.3),6+j*49,61))
+   if(goods==='gallery')display=times(2,i=>g(box(0,0,57,56,paper)+e(32,19,12,12,i?mint:clay)+p('M5 48L21 18L34 39L43 27L52 48Z',i?red:denim,1.6),13+i*70,26))
+   if(goods==='barber')display=times(2,i=>g(rect(0,0,21,54,paper,2,9)+times(3,j=>g(line('M3 11L18 2',5,j%2?denim:red),0,4+15*j))+rect(-3,-3,27,8,sand)+rect(-3,50,27,8,sand),18+i*96,28))
+   if(goods==='firehouse')display=box(-2,-2,158,114,red)+times(7,j=>line('M0 '+(8+14*j)+'h154',1.6,umber))+times(4,i=>rect(6+i*37,19,31,22,sky))+label('FDNY',77,57,20,paper,2)
+   if(goods==='laundry')display=times(3,i=>g(box(0,0,45,51,paper)+e(22,29,17,17,blue,3)+line('M8 28q9 -7 16 0t13 0',4,paper)+e(36,7,3,3,red)+line('M6 7h12',3),5+i*48,37))
+   if(goods==='records')display=times(3,i=>g(box(0,0,45,45,[red,mint,pink][i])+e(22,22,19,19)+e(22,22,6,6,yellow)+shine(9,8,.52),4+i*49,37,1,i-1))
+   if(goods==='bagel'||goods==='deli')display=times(2,j=>times(5,i=>g(e(0,0,11,10,goods==='bagel'?sand:[clay,lime,red][(i+j)%3],2.4)+(goods==='bagel'?e(0,0,3.5,3.5,glass,2)+hatch(-5,-5,2):line('M0 -8l3 -6',3,pine)),17+30*i,50+j*26))+box(1,60+j*26,153,5,brown,2))
+   if(goods==='flowers')display=times(4,i=>pot(21+i*37,88,i%2?.67:1,i%2?yellow:pink,true))
+   if(goods==='studio')display=times(3,i=>g(box(0,0,37,49,paper,2)+label('INK'[i],19,12,24,[red,pine,denim][i],2.8),9+48*i,36,1,i*4-4))
    if(kit.shelves!=='original'){
     display=kit.shelves==='empty'?'':times(2,j=>{
      const y=45+41*j
@@ -1281,6 +1346,6 @@ const streetKit=(()=>{
   playTower:[[0,0,131,49],[81,115,30,70],[-81,73,28,30]],
   climber:[[0,0,72,72]]
  }
- return {blockLetters,shopDoors,antiques,antiqueDisplays,gnarlyBoard,sodaLights,blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
+ return {architecturePresets,fixturePresets,storefrontPresets,blockLetters,shopDoors,antiques,antiqueDisplays,gnarlyBoard,sodaLights,blankShop,skateParts,cedarBoards,playgrounds,playFeet,shelfGroup,canalNumber,canalPlant,canalFace,fleet,building,rides,groundArt,propScale,facade,streets,scene,list,defs,colors,pen,g,wrap,times,doc,art,asset,chainGap,chainGapRatio}
 })()
 

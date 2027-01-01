@@ -1,14 +1,20 @@
 // Asset votes, drafts and rounds live alongside the other reviews. A vote
 // alone never launches a job. The native host verifies the file and base ID.
-function createReviewRounds({profiles,refresh}){
- const development=!!profiles
- const key=development?'developmentReview':'assetReview'
- const channel=development?'developmentRound':'assetRound'
- const folder=development?'Character Development Rounds':'Asset Rounds'
- const available=id=>development?profiles.some(p=>p.id===id):assetAvailable(id)
+function createReviewRounds({profiles,refresh,shop}){
+ const development=!!profiles&&!shop
+ const scope=shop||(development?'development':'asset')
+ const key=(shop==='board'?'skateboard':scope)+'Review'
+ const channel=scope+'Round'
+ const folder=({board:'Skateboard',collection:'Collection',development:'Character Development',asset:'Asset'})[scope]+' Rounds'
+ const catalog=profiles&&new Map(profiles.map(p=>[p.id,p]))
+ const available=id=>catalog?catalog.has(id):assetAvailable(id)
  const record=reviews[key]?.record||{},uploads=new Set()
- const queueKey=development?'scribble.development-review.follow.v1':'scribble.asset-review.follow.v1'
- let info,waiting=false,submitting=false,saving=false,warning='',message='',follow,saveTimer,replyTimer
+ const queueKey='scribble.'+scope+'-review.follow.v1'
+ const stale=(id,v)=>shop&&v&&(v.name!==catalog.get(id)?.name||(v.edition||1)!==(catalog.get(id)?.edition||1))
+ // Shop feedback saved before rounds existed is history. Never enqueue it
+ // (or a previous edition's draft) as part of a new assignment.
+ const skip=id=>!available(id)||!!shop&&(!record[id].draftId||stale(id,record[id]))
+ let info,waiting=false,submitting=false,saving=false,warning='',message='',follow,saveTimer,replyTimer,refreshInbox
  try{follow=JSON.parse(localStorage.getItem(queueKey)||'null')}catch{}
  const last=()=>info?.rounds.at(-1)
  const submitted=(id,v)=>{
@@ -17,12 +23,19 @@ function createReviewRounds({profiles,refresh}){
  }
  function get(id){
   const row=record[id]
-  if(!row)return development?{}:{vote:({keep:'Keep',revise:'Revise'})[reviewStatus(id)]||''}
+  if(!row)return profiles?{}:{vote:({keep:'Keep',revise:'Revise'})[reviewStatus(id)]||''}
+  if(stale(id,row))return {vote:'',revised:true}
+  if(shop&&!row.draftId)return {vote:row.vote}
   return submitted(id,row)?{vote:row.vote}:row
  }
  function history(id){
   const rows=(info?.rounds||[]).flatMap((r,i)=>r.changes[id]?[{...r.changes[id],label:'Round '+(i+1)}]:[]).reverse()
-  const prior=!development&&reviews.items[id]
+  if(shop){
+   const v=record[id]
+   if(v?.previous)rows.push(...v.previous)
+   if((v?.note||v?.reference)&&skip(id)&&!submitted(id,v))rows.unshift(snapshot(v))
+  }
+  const prior=!profiles&&reviews.items[id]
   if(prior?.notes?.trim())rows.push({label:'3D Object Study',note:prior.notes})
   return rows
  }
@@ -30,7 +43,7 @@ function createReviewRounds({profiles,refresh}){
   const ids=[]
   let missing
   for(const id of Object.keys(record)){
-   if(!available(id))continue
+   if(skip(id))continue
    const v=get(id)
    if(v.reference&&!v.note?.trim())missing??=record[id].name
    if(v.note?.trim()||info?.retry&&last()?.changes[id]&&record[id].note?.trim())ids.push(id)
@@ -49,7 +62,9 @@ function createReviewRounds({profiles,refresh}){
  }
  function save(id){
   const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
-  reviews[key]={type:development?'laces-development-v1':'laces-assets-v1',record,updated}
+  const type=shop==='board'?'skateboard':shop||(development?'development':'assets')
+  reviews[key]={...reviews[key],type:'laces-'+type+'-v1',record,updated}
+  if(shop&&record[id])Object.assign(record[id],{version:labBuild,updated})
   reviews.updated=updated
   let local=false
   try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
@@ -65,9 +80,20 @@ function createReviewRounds({profiles,refresh}){
   saveTimer=setTimeout(()=>finish(false),4500)
   try{send({reviews})}catch{finish(false)}
  }
- function edit({id,name,group},patch){
+ function snapshot({name,vote,note,reference,edition=1}){
+  return {label:name+' · Edition '+edition,vote,note:note||'',...(reference?{reference}:{})}
+ }
+ function edit({id,name,group,edition,number},patch){
   const before=get(id)
-  const row={note:'',vote:'',...('vote' in patch?record[id]:before),id,name,group,build:labBuild,...patch}
+  const prior=record[id]
+  const row={note:'',vote:'',...('vote' in patch&&prior&&!skip(id)?prior:before),id,name,group,build:labBuild,...patch}
+  if(shop){
+   delete row.revised
+   row.edition=edition||1;row.number=number
+   if(prior?.previous)row.previous=prior.previous
+   if((prior?.note||prior?.reference)&&skip(id)&&!submitted(id,prior))
+    row.previous=[snapshot(prior),...(row.previous||[])]
+  }
   if('vote' in patch)delete row.voteBeforeNote
   else{
    if('note' in patch){
@@ -75,9 +101,9 @@ function createReviewRounds({profiles,refresh}){
      row.note=''
      row.vote=before.voteBeforeNote??row.vote
      delete row.voteBeforeNote
-    }else if(!before.note?.trim()){
+    }else if(!before.note?.trim()&&(!shop||!before.vote)){
      row.voteBeforeNote=before.vote||''
-     row.vote='Revise'
+     row.vote=shop?'redo':'Revise'
     }
    }
    // A second request can deliberately repeat a note from a previous round.
@@ -85,7 +111,7 @@ function createReviewRounds({profiles,refresh}){
    if(!row.note&&!row.reference)delete row.draftId
    else if(!row.draftId||waiting)row.draftId=crypto.randomUUID()
   }
-  if(row.vote||row.note||row.reference||(!development&&reviews.items[id]))record[id]=row
+  if(row.vote||row.note||row.reference||row.previous?.length||(!profiles&&reviews.items[id]))record[id]=row
   else delete record[id]
   save(id)
  }
@@ -119,8 +145,7 @@ function createReviewRounds({profiles,refresh}){
   }
   replyTimer=setTimeout(missing,4500)
   try{
-   const skip=Object.keys(record).filter(id=>!available(id))
-   send({[channel]:action,...(submitting?{base:last()?.id||'',record,skip}:{})})
+   send({[channel]:action,...(submitting?{base:last()?.id||'',record,skip:Object.keys(record).filter(skip)}:{})})
   }catch{clearTimeout(replyTimer);missing()}
  }
  function submit(){
@@ -136,15 +161,24 @@ function createReviewRounds({profiles,refresh}){
  window[channel+'State']=next=>{
   clearTimeout(replyTimer);waiting=submitting=false;info=next;message=''
   checkQueue();refresh()
+  refreshInbox?.()
  }
  function inbox(select){
   const dialog=document.createElement('dialog')
   dialog.id='arInboxDialog';dialog.setAttribute('aria-labelledby','arInboxTitle')
-  dialog.innerHTML='<div class="line"><h2 id="arInboxTitle">'+(development?'Character Development notes':'Asset notes')+'</h2><button>Close</button></div>'
+  const fill=()=>fillInbox(dialog,select)
+  refreshInbox=()=>{if(dialog.open)fill()}
+  dialog.onclose=()=>{refreshInbox=null;dialog.remove()}
+  fill()
+  area.append(dialog);dialog.showModal()
+  if(!info)request('load')
+ }
+ function fillInbox(dialog,select){
+  dialog.innerHTML='<div class="line"><h2 id="arInboxTitle">'+folder.replace(/ Rounds$/,' notes')+'</h2><button>Close</button></div>'
   dialog.querySelector('button').onclick=()=>dialog.close()
-  dialog.onclose=()=>dialog.remove()
   const groups={Drafts:[],Submitted:[],Votes:[]}
-  for(const {id,name} of profiles||objectItems()){
+  const prints=typeof wallCatalogs==='undefined'?[]:Object.values(wallCatalogs).flat()
+  for(const {id,name,artist} of profiles||[...objectItems(),...prints]){
    if(!available(id))continue
    const {note,vote,reference}=get(id),earlier=history(id)
    if(!note&&!vote&&!reference&&!earlier.length)continue
@@ -152,7 +186,7 @@ function createReviewRounds({profiles,refresh}){
    const button=document.createElement('button')
    button.className='ar-entry'
    const title=document.createElement('strong')
-   title.textContent=[name,vote].filter(Boolean).join(' · ')
+   title.textContent=[name,artist,vote].filter(Boolean).join(' · ')
    button.append(title,note||(reference?'Image attached':earlier[0]?.note||''))
    button.onclick=()=>{dialog.close();select(id)}
    groups[group].push(button)
@@ -164,9 +198,10 @@ function createReviewRounds({profiles,refresh}){
    dialog.append(label,...rows)
   }
   if(dialog.children.length===1)dialog.append('Your feedback and votes will appear here.')
-  area.append(dialog);dialog.showModal()
  }
  return {get,history,state,edit,inbox,submit,cancel,jpg:rigReview.jpg,
+  openNotes:()=>inbox(assetReviewUI.select),
+  needsNote:id=>get(id).vote==='Revise'&&!record[id]?.note?.trim(),
   saveRules(value){reviews.rules=value;save();refresh()},
   get busy(){return submitting||saving||uploads.size>0},
   load(){if(!info)request('load');else checkQueue()},

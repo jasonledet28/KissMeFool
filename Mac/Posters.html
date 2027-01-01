@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treehouse prints · Laces</title>
+<link rel="stylesheet" href="Posters/fonts.css">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#29241f;--mint:#94e5ba;--sun:#ffcf59;--paper:#fffaf0}
+body{margin:0;background:#f4eee0;color:var(--ink);font:700 16px/1.25 Nunito,system-ui,sans-serif}
+main{width:min(1540px,96%);margin:auto;padding:2vh 0}
+header,.row,.tools,.controls{display:flex;gap:10px;align-items:center}
+header,.row{justify-content:space-between}
+header{margin-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,40px);letter-spacing:-.045em;font-weight:900}
+small{color:#665c50;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);align-items:start;gap:20px}
+button,a,input,select{font:inherit;color:inherit}
+button,a{cursor:pointer;touch-action:manipulation}
+button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:42px;padding:5px 14px;border:2px solid var(--ink);background:var(--paper);border-radius:30px;box-shadow:0 2px var(--ink);text-decoration:none}
+button:active,.button:active{box-shadow:none;transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #1762b6;outline-offset:2px}
+#wall{position:relative;aspect-ratio:7/4;overflow:hidden;border-radius:18px;background:#b3b18b url(Posters/room.png) center/100% 100%;box-shadow:0 0 0 2px var(--ink);isolation:isolate}
+.print{position:absolute;aspect-ratio:3/4;min-height:0;min-width:0;border:0;border-radius:0;padding:0;background:none;box-shadow:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(1px 2px 1px #35271350)}
+.print:active{cursor:grabbing;transform:none}
+.print img{width:100%;height:100%;pointer-events:none}
+.print[aria-pressed=true]{outline:2px dashed white;outline-offset:3px}
+.tools{margin:16px 0 12px;flex-wrap:wrap;justify-content:space-between}
+.controls{gap:7px}
+#add{background:var(--mint)}
+#active{font-size:19px;overflow-wrap:anywhere}
+#smaller,#larger{font-size:21px;padding:0}
+#download{padding:10px}
+aside{display:flex;flex-direction:column;min-height:0;height: min(84dvh,calc(37vw + 116px));background:var(--paper);border:2px solid;border-radius:18px;padding:15px;gap:10px}
+h2{font-size:21px;letter-spacing:-.03em}
+input,select{min-width:0;flex:1;width:100%;background:white;border:1.5px solid #ae9f88;border-radius:12px;padding:9px 12px}
+#picker{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 8px;overflow:auto;align-content:start;padding:5px;overscroll-behavior:contain}
+.tile{display:block;height:max-content;min-height:max-content;box-shadow:none;border-radius:9px;border:2px solid transparent;background:none;padding:5px;min-width:0;font-size:14px;line-height:1.14;overflow-wrap:anywhere;align-self:start}
+.tile img{display:block;width:100%;aspect-ratio:3/4;margin-bottom:6px;object-fit:contain}
+.tile:hover{background:#f2e9d6}
+.tile[aria-pressed=true]{border-color:var(--ink);background:var(--sun)}
+dialog{background:var(--paper);color:inherit;border:2px solid;border-radius:16px;padding:12px;max-width:96vw;max-height:96dvh}
+dialog::backdrop{background:#1d160fc9}
+dialog img{display:block;width:min(85vw,57dvh);aspect-ratio:3/4;margin:12px auto}
+dialog .row{flex-wrap:wrap}
+#tip{font-size:15px;color:#665c50}
+@media(min-width:740px) and (max-width:1120px){
+ .grid{grid-template-columns:minmax(0,1.75fr) minmax(315px,1fr);gap:15px}
+ .tools{font-size:14px}.controls{gap:5px}button{padding:5px 10px}
+ #active{font-size:16px}aside{padding:10px}
+ #picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+}
+@media(max-width:739px){
+main{width:94%;padding:12px 0}
+.grid{display:block}
+aside{height:55dvh;margin-top:13px;padding:10px}
+#picker{grid-template-columns:repeat(auto-fill,minmax(85px,1fr))}
+.tools{margin:11px 0;gap:9px;font-size:14px}
+#active{font-size:16px}
+button,.button{padding:5px 10px}
+header{margin-bottom:10px}
+#tip,small{font-size:13px}
+}
+@media(max-width:510px){
+aside{height:46dvh}
+.controls{width:100%;justify-content:space-between;gap:4px}
+#picker{gap:6px}
+}
+header,.row{flex-wrap:wrap}
+#apply,.row button[aria-pressed=true]{background:var(--mint)}
+#sleeve.lp{display:flex;align-items:center;isolation:isolate}
+#sleeve.lp:after{content:'';width:min(47vw,49dvh);aspect-ratio:1;margin-left:max(-25vw,-26dvh);border-radius:100%;background:radial-gradient(circle,#fff 1%,#e85441 1.3% 22%,#16151e 22.5% 25%,transparent 26%),repeating-radial-gradient(#16151e 0 2px,#33323a 2.5px 3px);z-index:-1}
+#sleeve.lp img{width:min(56vw,57dvh);aspect-ratio:1;margin:12px 0;box-shadow:2px 2px 6px #21142d55}
+#info{text-align:center;margin:0 0 10px}
+#info:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:460px){header{gap:6px}#count{font-size:12px}}
+</style>
+<main>
+<header><div><h1>Treehouse prints</h1><small>Laces &nbsp; / &nbsp; Wall art preview &nbsp; · &nbsp; <span id="save">Preview only</span></small></div><div class="row"><button id="apply">Apply to treehouse</button><button id="reset">Reset</button></div></header>
+<div class="grid">
+<section>
+<div id="wall" aria-label="Treehouse back wall"></div>
+<div class="tools">
+<div class="row"><strong id="active" aria-live="polite"></strong><button id="view">Enlarge</button></div>
+<div class="controls">
+<button id="smaller" aria-label="Shrink print">−</button><button id="larger" aria-label="Grow print">+</button>
+<button id="remove">Remove</button><button id="add">Add print</button>
+</div>
+</div>
+<p id="tip">Drag a print on either side of the window. Pick a thumbnail to change the selected print.</p>
+</section>
+<aside><div class="row"><div class="row"><button id="prints">Posters</button><button id="albums">Vinyl</button></div><small id="count"></small></div>
+<div class="row"><select id="theme" aria-label="Theme"><option value="">All themes</option></select><input id="search" type="search" aria-label="Search prints" placeholder="Search prints"></div>
+<div id="picker"></div>
+</aside>
+</div>
+</main>
+<dialog id="preview">
+<div class="row"><h2 id="name"></h2><button id="close">Close</button></div>
+<div id="sleeve"><img id="art" alt=""></div><p id="info"></p>
+<div class="row"><a id="full" class="button" target="_blank" rel="noopener">Full size ↗</a><a id="download" download>Download SVG</a></div>
+</dialog>
+<script src="Posters/posters.js"></script>
+<script src="Posters/vinyl.js"></script>
+<script>
+const $=id=>document.getElementById(id), data=[...window.posters,...window.vinyl],wall=$('wall'),picker=$('picker');
+let vinyl=location.hash==='#Vinyl'
+const native=window.parent!==window && location.pathname.endsWith('/Posters.html')
+// Preserve original indices for saved placements, even when a print leaves the picker.
+const hiddenArt=new Set(native?new URLSearchParams(location.search).getAll('hidden'):[])
+const availableArt=item=>!hiddenArt.has(item.src)
+const url=item=>'Posters/'+item.src
+const layout=()=>pieces.map(({i,x,y,w})=>({src:data[i].src,x,y,w}))
+let pieces=[],selected=null,index=0,drag=null;
+
+const key='laces.nib.treehouse.wall-layout.v1';
+if(native)$('download').parentElement.style.display='none';
+function save(){
+ try{
+  localStorage.setItem(key,JSON.stringify(layout()));
+  $('save').textContent='Layout saved locally';
+ }catch{$('save').textContent='Session only'}
+}
+function restore(){
+ let a;
+ try{a=JSON.parse(localStorage.getItem(key))}catch{}
+ if(!Array.isArray(a)||a.length>8)return reset(false);
+ for(const item of a){
+  if(!item||![item.x,item.y,item.w].every(Number.isFinite))continue;
+  let i=data.findIndex(p=>p.src===item.src);
+  // An old placement remains editable but cannot be added again from the picker.
+  if(i<0&&typeof item.src==='string'&&/^[a-z0-9-]{1,96}\.svg$/.test(item.src)){
+   hiddenArt.add(item.src)
+   i=data.push({src:item.src,name:'Archived print',artist:item.src.startsWith('lp-')?'Archived sleeve':''})-1
+  }
+  if(i>=0)add(i,item.x,item.y,clamp(item.w,112,320));
+ }
+ if(a.length&&!pieces.length)return reset(false);
+ choose(pieces[0]||null);filter();$('save').textContent='Layout saved locally';
+}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function paint(p){
+ const ratio=data[p.i].artist?1:4/3
+ const h=p.w*ratio;
+ p.el.style.aspectRatio=ratio===1?'1':'3/4';
+ p.x=p.x<875?clamp(p.x,365+p.w/2,729-p.w/2):clamp(p.x,1021+p.w/2,1385-p.w/2);
+ p.y=clamp(p.y,51+h/2,499-h/2);
+ Object.assign(p.el.style,{width:p.w/17.5+'%',left:(p.x-p.w/2)/17.5+'%',top:(p.y-h/2)/10+'%'});
+}
+function sync(){
+ $('active').textContent=data[index].name;
+ for(const p of pieces)p.el.setAttribute('aria-pressed',p===selected);
+ for(const b of picker.children)b.setAttribute('aria-pressed',+b.dataset.i===index);
+ $('smaller').disabled=!selected||selected.w<=112;
+ $('larger').disabled=!selected||selected.w>=320;
+ $('remove').disabled=!selected;
+ $('add').disabled=pieces.length>=8||!availableArt(data[index]);
+}
+function choose(p){
+ selected=p;
+ if(p){index=p.i;p.el.style.zIndex=1;for(const other of pieces)if(other!==p)other.el.style.zIndex=0}
+ sync();
+}
+function install(p,i){
+ p.i=i;p.el.firstChild.src=url(data[i]);paint(p);p.el.setAttribute('aria-label',data[i].name+' · drag or use arrow keys to move');
+}
+function add(i,x,y=264,w=220){
+ const el=document.createElement('button'),img=new Image();
+ img.draggable=false;img.alt='';el.className='print';el.append(img);wall.append(el);
+ const p={el,x,y,w};pieces.push(p);install(p,i);paint(p);choose(p);
+ el.onpointerdown=e=>{
+  if(drag||e.button!==0)return;
+  choose(p);el.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:p.x,py:p.y};
+ };
+ el.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const scale=1750/wall.clientWidth;
+  p.x=drag.px+(e.clientX-drag.x)*scale;p.y=drag.py+(e.clientY-drag.y)*scale;paint(p);
+ };
+ el.onlostpointercapture=()=>{drag=null;save()};
+ el.onclick=()=>choose(p);
+ el.onkeydown=e=>{
+  const delta={ArrowUp:[0,-12],ArrowDown:[0,12],ArrowRight:[12,0],ArrowLeft:[-12,0]}[e.key];
+  if(!delta)return;e.preventDefault();choose(p);
+  if(delta[0]&&e.shiftKey)p.x=delta[0]<0?547:1203;
+  else p.x+=delta[0];p.y+=delta[1];paint(p);save();
+ };
+}
+function place(){
+ if(!availableArt(data[index]))return;
+ const positions=[[547,264],[1203,264],[452,155],[642,155],[1108,155],[1298,155],[452,390],[642,390],[1108,390],[1298,390]];
+ const distance=([x,y])=>Math.min(...pieces.map(p=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y)*.75)-p.w/2));
+ const [x,y]=positions.sort((a,b)=>distance(b)-distance(a))[0];
+ add(index,x,y,pieces.length>=2?152:220);save();
+}
+function reset(persist=true){
+ wall.replaceChildren();pieces=[];drag=null;const defaults=(vinyl?window.vinyl:window.posters).filter(availableArt).slice(0,2);
+ defaults.forEach((item,j)=>add(data.indexOf(item),j?1203:547));choose(pieces[0]);$('search').value='';$('theme').value='';filter();picker.scrollTop=0;if(persist)save();
+}
+$('reset').onclick=reset;
+$('add').onclick=place;
+$('remove').onclick=()=>{
+ selected.el.remove();pieces=pieces.filter(p=>p!==selected);choose(null);save();
+};
+wall.onclick=e=>{if(e.target===wall)choose(null)};
+for(const [id,step] of [['smaller',-24],['larger',24]])$(id).onclick=()=>{
+ selected.w=clamp(selected.w+step,112,320);paint(selected);sync();save();
+};
+$('view').onclick=()=>{
+ const item=data[index],{name}=item,src=url(item);
+ $('sleeve').classList.toggle('lp',!!item.artist);
+ $('info').textContent=item.original?'A parody of '+item.original:item.artist?item.artist+' · '+item.theme:'';
+ $('name').textContent=name;$('art').src=src;$('art').alt=name;
+ $('full').href=src;$('download').href=src;$('preview').showModal();
+};
+$('close').onclick=()=>$('preview').close();
+function populate(){
+ picker.replaceChildren()
+ $('theme').length=1
+ $('search').value=''
+ const start=vinyl?window.posters.length:0,collection=vinyl?window.vinyl:window.posters
+ $('prints').setAttribute('aria-pressed',!vinyl)
+ $('albums').setAttribute('aria-pressed',vinyl)
+ collection.forEach((item,j)=>{
+ if(!availableArt(item))return;
+ const i=j+start,src=url(item),name=item.name;
+ const b=document.createElement('button'),img=new Image();
+ b.className='tile';b.dataset.i=i;img.loading='lazy';img.alt='';img.src=src;if(vinyl)img.style.aspectRatio="1";b.append(img,name);
+ b.onclick=()=>{index=i;if(selected){install(selected,i);save()}sync()};
+ picker.append(b);
+});
+for(const theme of new Set(collection.filter(availableArt).map(p=>p.theme).filter(Boolean)))$('theme').add(new Option(theme,theme));
+ filter();sync()
+}
+$('prints').onclick=()=>{vinyl=false;populate()}
+$('albums').onclick=()=>{vinyl=true;populate()}
+$('apply').hidden=!native
+$('apply').onclick=()=>{save();parent.postMessage({treehouseLayout:layout()},'*')}
+window.addEventListener('message',e=>{
+ if(e.source===parent&&e.data?.wallStatus)$('save').textContent=e.data.wallStatus
+})
+$('theme').onchange=filter;
+function filter(){
+ picker.scrollTop=0;
+ const term=$('search').value.trim().toLowerCase();let n=0;
+ for(const b of picker.children){const item=data[b.dataset.i];const visible=(!$('theme').value||item.theme===$('theme').value)&&(item.name+' '+(item.theme||'')+' '+(item.original?'parody '+item.original:'')+' '+(item.artist||'')).toLowerCase().includes(term);b.style.display=visible?'':'none';if(visible)n++}
+ $('count').textContent=n+' of '+picker.childElementCount;
+}
+$('search').oninput=filter;
+populate();restore();
+const requestedArt=new URLSearchParams(location.search).get('art')
+if(native&&requestedArt){
+ const i=data.findIndex(item=>item.src===requestedArt&&availableArt(item))
+ if(i>=0){
+  index=i;choose(pieces.find(p=>p.i===i)||null)
+  const tile=picker.querySelector('[data-i="'+i+'"]')
+  if(tile)picker.scrollTop=tile.getBoundingClientRect().top-picker.getBoundingClientRect().top-5
+ }
+}
+</script>
+</html>

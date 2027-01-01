@@ -1,21 +1,55 @@
 // Static posts and panels share the same reversible triangle stream as fire
 // escapes. Live signal lamps, hinged gates and independently anchored details
 // must keep their own materials and transforms.
-const packedFixtureIds=new Set(['stop','yield','oneway','noPark','cycle','post','streetPair','bus',
- 'fence','chainFence','chainGap','woodFence','stoneFence'])
+const packedFixtureIds=new Set(['board','stop','yield','oneway','noPark','cycle','post','streetPair','bus',
+ 'fence','chainFence','chainGap','woodFence','stoneFence','roof'])
 const fixtureLightIds=new Set(['lamp','globe','lantern','parkLight'])
-const lightCurveRanges=new WeakMap()
+const furnitureIds=new Set(['bench','litter','can','recycle','trolley','blueCart','cone','trafficBarrel','news','postbox',
+ 'crate','fruit','table','parasol'])
+const fixtureCurveRanges=new WeakMap()
+// Match the grade fitter in addStreetArt. Any material reaching the ground
+// needs its own position buffer for each placement, even on a level street.
+function atGrade3(geometry){
+ const p=geometry.attributes.position
+ for(let i=0;i<p.count;i++)if(p.getY(i)<21)return true
+ return false
+}
+function shareFurniture3(cache,model,o){
+ if(!furnitureIds.has(o.artId)||o.edition!=null||!model.userData.blockFixture)return
+ const key='furniture:'+JSON.stringify([o.artId,o.tone,o.fixtureKit])
+ let fixed=cache.get(key)
+ if(!fixed)cache.set(key,fixed=[])
+ for(const [i,part] of model.children.entries()){
+  if(!part.isMesh||atGrade3(part.geometry))continue
+  // Share only the immutable geometry. Selection, tint, transforms and
+  // collision data belong to this placement, including editor duplicates.
+  if(!fixed[i])fixed[i]=part.geometry
+  else if(fixed[i]!==part.geometry){
+   part.geometry.dispose()
+   part.geometry=fixed[i]
+  }
+ }
+}
+// Placed rails outside district instancing lean with a per-placement matrix.
+// Keep those matrices and pick targets local, sharing the underlying buffers
+// only within this scene. Only the iron drawing scales its feet and finials.
+function railMaster3(T,cache,id,opt){
+ const key='rail:'+JSON.stringify([id,opt.tone,opt.fixtureKit,
+  id==='fence'?opt.footScale:null,id==='fence'?opt.capScale:null])
+ if(!cache.has(key))cache.set(key,streetModel3(T,id,opt))
+ return cache.get(key).clone()
+}
 function batchFixture3(T,group,batches,id,opt){
- // Lamps get a directional palette from blockFixture. Keep only the curve
- // ranges until it has shaded the original, non-indexed triangle stream.
- if(fixtureLightIds.has(id)){
+ // Wait for blockFixture to shade the original, non-indexed triangles.
+ // Keep the curve ranges so the detail control can still simplify them.
+ if(fixtureLightIds.has(id)||furnitureIds.has(id)){
   if(!opt.studyOutlines&&batches.size){
    const ranges=[]
    for(const b of batches.values()){
     if(b.anchor||b.back)return false
     ranges.push(b.curves||[])
    }
-   lightCurveRanges.set(group,ranges)
+   fixtureCurveRanges.set(group,ranges)
   }
   return false
  }
@@ -37,15 +71,32 @@ function batchFixture3(T,group,batches,id,opt){
  return true
 }
 
-// Called on one fresh lamp before adding its independently tinted pen marks.
+// Called after shading and before adding the independently tinted pen marks.
 // Weld only corners that share the same material and flat shadow. Copy the two
 // endpoint colors so World shadow can still interpolate without rebuilding.
-function packLight3(T,group,id){
- const ranges=lightCurveRanges.get(group)
+function packLight3(T,group,id,shadows=globalThis.worldShadows){
+ const ranges=fixtureCurveRanges.get(group)
  if(!ranges)return
- lightCurveRanges.delete(group)
+ fixtureCurveRanges.delete(group)
  const children=group.children.slice()
  if(children.length!==ranges.length||children.some(m=>!m.isMesh||m.material.map||m.material.transparent))return
+ // Keep the original triangle order. On furniture, separate the rigid top
+ // from any groups the grade fitter may deform after a move or rotation.
+ for(let start=0;start<children.length;){
+  let end=children.length
+  // Keep individual pick extents on carts and steel cans. Their wheels,
+  // lettering and lids otherwise expand the box at diagonal angles.
+  if(group.userData.binBody==='cart'||group.userData.binBody==='steel')end=start+1
+  else if(furnitureIds.has(id)){
+   const graded=atGrade3(children[start].geometry)
+   end=start+1
+   while(end<children.length&&atGrade3(children[end].geometry)===graded)end++
+  }
+  packShadedRun3(T,group,children.slice(start,end),ranges.slice(start,end),shadows)
+  start=end
+ }
+}
+function packShadedRun3(T,group,children,ranges,shadows){
  const positions=[],colors=[],base=[],indices=[],curves=[]
  for(const [i,m] of children.entries()){
   const {position,color,unshaded}=m.geometry.attributes
@@ -77,7 +128,7 @@ function packLight3(T,group,id){
  geo.setIndex(indices)
  if(curves.length&&typeof detailControl!=='undefined')detailControl.bind(geo,curves)
  const mat=new T.MeshBasicMaterial({vertexColors:true})
- globalThis.worldShadows?.bind(mat,'faces')
+ shadows?.bind(mat,'faces')
  for(const m of children){
   group.remove(m)
   m.geometry.dispose()

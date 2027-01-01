@@ -6,7 +6,7 @@ const start=editor.indexOf('const teamPanel=(()=>{'),end=editor.indexOf('\n})()'
 assert(start>=0&&end>start)
 assert(editor.includes("if(page==='Agents')"))
 assert(editor.includes('href="agents.css"')&&file('agents.css').includes('.agent-layout'))
-const people=['Lace','Lady','Scout','Swatch','Poppy','Riggs','Flip','Thread','Brick','Quill','Joy','Pixel','Echo','Patch','Loupe','Folio']
+const people=['Lace','Pace','Lady','Scout','Swatch','Nib','Poppy','Riggs','Flip','Thread','Brick','Quill','Joy','Pixel','Echo','Patch','Loupe','Folio']
 const manifest=JSON.parse(file('team.json'))
 assert.deepEqual(Object.keys(manifest),people)
 const elements={},get=id=>elements[id]??={dataset:{},setAttribute(){},querySelector(){},querySelectorAll(){return []},getBoundingClientRect(){return {top:100}}}
@@ -31,10 +31,27 @@ for(const name of people){
  assert(manifest[name].read['AGENTS.md']&&Object.keys(manifest[name].watch).length)
  click('agent-copy')
  assert(copy.includes('team.py check '+name))
+ if(name==='Pace'||name==='Lace')assert(copy.includes('Jason has final say.'))
+ if(name==='Nib'){
+  assert(card.includes('Illustrator')&&card.includes('data-partner="Swatch"')&&card.includes('data-partner="Thread"'))
+  assert(copy.includes('Nib as illustrator')&&copy.includes('Preserve approved designs'))
+ }
+ if(['Swatch','Thread'].includes(name))assert(card.includes('data-partner="Nib"'))
+ if(name==='Folio'){
+  assert(card.includes('Web &amp; Portfolio Design')||card.includes('Web & Portfolio Design'))
+  assert(card.includes('data-partner="Pixel"')&&copy.includes('PORTFOLIO_WEBSITE.md'))
+  assert(copy.includes('desktop and mobile')&&copy.includes('accessibility')&&!copy.includes('playtest'))
+ }
+ if(name==='Pace'){
+  assert(card.includes('Lead Game Designer'))
+  for(const peer of ['Pixel','Quill','Lace','Patch','Echo','Loupe'])assert(card.includes('data-partner="'+peer+'"'))
+ }
+ if(['Pixel','Quill','Lace'].includes(name))assert(card.includes('data-partner="Pace"'))
 }
-for(const [query,name] of Object.entries({UI:'Pixel',QA:'Loupe',performance:'Patch',FPS:'Patch',memory:'Patch','polygon budgets':'Patch',iOS:'Patch',iPhone:'Patch',iPad:'Patch',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/navigation.js':'Pixel',Lace:'Lace'})){
- search(query);assert.equal(count(),1);assert.equal(get('agent-person').dataset.name,name)
+for(const [query,name] of Object.entries({illustrator:'Nib',skateboard:'Nib','grip tape':'Nib',posters:'Nib','deck-prints.js':'Nib',web:'Folio',portfolio:'Folio',website:'Folio',responsive:'Folio','game designer':'Pace','Lead Game Designer':'Pace',mechanics:'Pace','Scribble Studio Lead':'Lace',UI:'Pixel',QA:'Loupe',performance:'Patch',FPS:'Patch',memory:'Patch','polygon budgets':'Patch',iOS:'Patch',iPhone:'Patch',iPad:'Patch',minigames:'Joy',audio:'Echo',clothes:'Thread',expression:'Poppy','Laces/Mac/design-editor.js':'Pixel',Lace:'Lace'})){
+ search(query);assert.equal(count(),1,query);assert.equal(get('agent-person').dataset.name,name)
 }
+search('Laces/Mac/navigation.js');assert.equal(count(),2);assert.match(get('agent-list').innerHTML,/data-member="Lace".*data-member="Pixel"/s)
 search('Business strategy');assert.equal(count(),1);assert.equal(get('agent-person').dataset.name,'Lady')
 click('',{partner:'Scout'});assert.equal(get('agent-person').dataset.name,'Scout')
 search('no-role-will-match');assert.equal(count(),0);assert(get('agent-person').hidden)
@@ -56,13 +73,13 @@ panel.leave();assert(cleared)
 const nav=file('navigation.js'),messages=[],shadow={querySelectorAll:()=>[]}
 vm.runInNewContext(nav,{location:{pathname:'/Character%20Parts.html'},document:{createElement:()=>({attachShadow:()=>shadow}),body:{prepend(){},style:{}}},
  window:Object.assign(windowStub,{webkit:{messageHandlers:{studio:{postMessage:m=>messages.push(m)}}},flushPartsForUpdate:async()=>false,publishCast(){}}),msg(){}})
-assert(shadow.innerHTML.indexOf('>Agents</button>')>shadow.innerHTML.indexOf('>Home</button>'))
-assert(shadow.innerHTML.indexOf('>Agents</button>')<shadow.innerHTML.indexOf('<small>BUILD</small>'))
+assert(shadow.innerHTML.indexOf('>Team</button>')>shadow.innerHTML.indexOf('>Home</button>'))
+assert(shadow.innerHTML.indexOf('>Team</button>')<shadow.innerHTML.indexOf('<small>CREATE</small>'))
 ;(async()=>{
  await windowStub.navigateLab('Agents')
  assert.equal(messages.length,0)
  windowStub.flushPartsForUpdate=async()=>true
  await windowStub.navigateLab('Agents')
  assert.equal(messages[0].page,'Agents')
- console.log('Agents · 16 check-ins, partners, search, prompt, freshness filters and safe Parts navigation passed')
+ console.log('Agents · '+people.length+' check-ins, partners, search, prompt, freshness filters and safe Parts navigation passed')
 })().catch(e=>{console.error(e);process.exitCode=1})

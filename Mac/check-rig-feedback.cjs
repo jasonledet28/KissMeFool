@@ -28,9 +28,10 @@ class El{
  get textContent(){return this.text+this.children.map(c=>c.textContent).join('')}
  set innerHTML(v){this.replaceChildren();this._html=v;this.value=v.match(/value="([^"]+)" selected/)?.[1]||''}
  click(){if(!this.disabled)this.onclick?.({target:this})}
+ focus(){this.focused=true}
  showModal(){this.open=true}
  close(){this.open=false}
- getContext(){return {fillRect(){},drawImage(){}}}
+ getContext(){return {canvas:this,clearRect(){},fillRect(){},drawImage(){}}}
  toDataURL(){return 'data:image/jpeg;base64,/9j/2Q=='}
  querySelectorAll(s){return this.all().filter(i=>i.dataset.key)}
  all(){return [this,...this.children.flatMap(c=>c.all())]}
@@ -40,7 +41,7 @@ class Img extends El{
  constructor(){super('img');this.naturalWidth=160;this.naturalHeight=120}
  decode(){return Promise.resolve()}
 }
-function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,waitingForParts=false,library={}}={}){
+function app({animation=false,rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false,delayed=false,waitingForParts=false,library={}}={}){
  let api,animate,timer=0,held=[],saved=true,events={},sent=[],timers=new Map()
  const painted=[];const window={rigTuning,matchMedia:()=>({matches:false}),characterPose:(c,t)=>{painted.push({c,t});return {sampled:{mats:{paths:new Map()}}}},addEventListener:(e,f)=>events[e]=f,removeEventListener:e=>delete events[e]}
  const area=new El('div'),els={}
@@ -64,7 +65,7 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
    const latest=rounds.at(-1),busy=latest?.status==='running',retry=latest?.status==='failed'
    return {rounds:clone(rounds),references:true,busy,retry,report:!!latest&&!busy,notice:busy?'Running':retry?'Retry':'Ready'}
  }
- const reply=(v=state())=>window.rigRoundState(v)
+ const reply=(v=state())=>animation?window.animationRoundState(v):window.rigRoundState(v)
  const send=raw=>{
    const m=clone(raw);assert.deepEqual(raw,m,"non-JSON payload");sent.push(m)
    const respond=fn=>delayed?held.push(fn):queueMicrotask(fn)
@@ -82,13 +83,14 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
     return
    }
    if(m.view)return
-   assert.equal(m.rig,true)
+   if(animation)assert(m.animationRound)
+   else assert.equal(m.rig,true)
    if(legacy)return
-   if(m.castRound==='submit'){
+   if((animation?m.animationRound:m.castRound)==='submit'){
     assert(!state().busy,'native host refuses overlapping submissions')
     const prior=rounds.at(-1)
     assert.equal(m.base,prior?.id||'')
-    assert.deepEqual(m.record,disk.rigReview.record)
+    assert.deepEqual(m.record,(animation?disk.animationReview:disk.rigReview).record)
     const changes={}
     for(const [key,row] of Object.entries(m.record)){
      const old=prior?.record[key]
@@ -104,7 +106,12 @@ function app({rigTuning,disk=initial(),prefs={},rounds=[],images={},legacy=false
  const ctx={setTimeout,clearTimeout,window,Image:Img,get,root:{},library,cast:[],castIndex,rigActions,rigActionsFor,poseForRig,viewKeys,reviews,options,esc:String,localStorage,send,reviewKey:'notes',area,receivedRigLibrary:!waitingForParts,labBuild:'test',motions:{},document:{createElement:t=>new El(t)},viewsFor:()=>({front:[]}),artworkKeys:()=>[],motionId:()=>'',clipSeconds:()=>1,factory:()=>({fps:12,speed:100,bounce:100,tilt:100}),requestAnimationFrame:f=>{animate=f;return 1},cancelAnimationFrame(){animate=null},originalLikes:{},sameStride:()=>false,courtClip:()=>false,actionBlendMs:170,orbitCycles:()=>2,crypto,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}}}
  const notices=[]
  ctx.note=message=>notices.push(message)
- api=Function(...Object.keys(ctx),source+`;return {...rigReview,receiveParts(next){
+ ctx.packLiveRig=()=>({})
+ ctx.openFittings=(_,canvas)=>({
+  load:async()=>()=>{},dispose(){},
+  draw(act,t,angle){painted.push({act,t,angle});return canvas}
+ })
+ api=Function(...Object.keys(ctx),source+`;return {...${animation?'animationReview':'rigReview'},receiveParts(next){
   library=next;receivedRigLibrary=true;rigReview.refresh()
  }}`)(...Object.values(ctx))
  const el=k=>els['rr'+k]
@@ -446,6 +453,8 @@ async function likeShortcut(){
  const button=el('Votes').children[1],key='r27|Run|side'
  assert.equal(button['aria-keyshortcuts'],'L')
  for(const focus of ['input','textarea','select','editable'])assert(!keydown({},focus))
+ for(const focus of ['button','summary','a','[role=button]'])assert(!keydown({key:' ',code:'Space'},focus))
+ assert(!keydown({key:' ',code:'Space',composedPath:()=>[{matches:s=>s.includes('button')}]}))
  for(const flag of ['ctrlKey','altKey','metaKey','isComposing','defaultPrevented'])assert(!keydown({[flag]:true}))
  el('Dialog').showModal()
  assert(!keydown())
@@ -779,4 +788,82 @@ async function followUp(){
  console.log('pass: queue four saved drafts, cancel, reload, leave, send once on success, edit, save failure and retry')
 }
 
-check().then(followUp).then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).catch(err=>{console.error(err);process.exitCode=1})
+async function animationFeedback(){
+ // Keep the review workflow together. Guard pending Parts edits.
+ const sent=[],shadow={querySelectorAll:()=>[]},window={publishCast(){},flushPartsForUpdate:async()=>false,
+  webkit:{messageHandlers:{studio:{postMessage:m=>sent.push(m)}}}}
+ require('node:vm').runInNewContext(fs.readFileSync('Mac/navigation.js','utf8'),{
+  window,location:{pathname:'/Character%20Parts.html'},msg(){},
+  document:{body:{prepend(){},style:{}},createElement:()=>({attachShadow:()=>shadow})}
+ })
+ const rail=[...shadow.innerHTML.matchAll(/<\/svg>([^<]+)<\/button>/g)].map(m=>m[1])
+ assert.match(shadow.innerHTML,/<small>CREATE<\/small>.*>Characters<\/button>.*>Asset Library<\/button>/)
+ assert.match(shadow.innerHTML,/<small>REVIEW<\/small>.*>Animation Review<\/button>.*>Feedback Inbox<\/button>.*<small>STORY<\/small>/)
+ assert(!rail.some(name=>['Rig Review','Cast Review','Hands & Feet'].includes(name)))
+ await window.navigateLab('Animation Review')
+ assert.equal(sent.length,0)
+ window.flushPartsForUpdate=async()=>true
+ await window.navigateLab('Animation Review')
+ assert.equal(sent[0].page,'Animation Review')
+
+ // Deliberately use the exact same clip key in both reviewers.
+ const clip='mountain|Walk|side',part='Mountain · Ink'
+ const prefs={'scribble.animation-review.v1':JSON.stringify({id:'mountain',act:'Walk',dir:2})}
+ const rig=app({prefs})
+ await rig.open()
+ rig.change('Who','mountain');await pause()
+ rig.press('Actions',rigActions.indexOf('Walk'));await pause()
+ rig.change('Note','Saved 2D note');await pause()
+ rig.api.leave()
+ const saved=clone(rig.disk.rigReview),settings=prefs['scribble.rig-review.v1']
+ assert.equal(saved.record[clip].note,'Saved 2D note')
+ const a=app({animation:true,disk:rig.disk,prefs})
+ a.api.select(part)
+ await a.open()
+ assert.equal(a.el('Name').textContent,'Mountain Guy')
+ assert.equal(a.el('Context').textContent,'Walk · Right')
+ assert.equal(a.el('Note').value,'')
+ a.change('Group','Opening cast');await pause()
+ assert.equal(a.el('Remaining').textContent,'Next unrated · 24')
+ a.press('Votes',2);await pause()
+ assert(a.el('Note').focused&&!a.el('Hint').hidden)
+ assert(a.el('Submit').disabled)
+ assert.equal(a.el('Remaining').textContent,'Next unrated · 23')
+ a.press('Remaining');await pause()
+ assert.equal(a.el('Context').textContent,'Walk · Rear R')
+ a.press('Views',2);await pause()
+ a.press('Votes',2);await pause()
+ assert.equal(a.el('Loading').textContent,'')
+ assert(a.painted.some(frame=>frame.act==='Walk'&&frame.angle===Math.PI/2))
+ a.change('Scrub',2)
+ a.change('Note','3D foot should land here');await pause()
+ const entry=a.disk.animationReview.record[clip]
+ assert.equal(entry.vote,'Revise')
+ assert(a.el('Hint').hidden)
+ assert.equal(entry.frame,3)
+ a.paste();await pause()
+ assert(a.images[a.disk.animationReview.record[clip].reference])
+ a.press('Views',0);await pause()
+ assert.equal(a.el('Note').value,'')
+ assert(a.keydown());await pause()
+ assert.equal(a.disk.animationReview.record['mountain|Walk|front'].vote,'Like')
+ a.press('Views',2);await pause()
+ assert.equal(a.el('Note').value,'3D foot should land here')
+ a.press('Submit');await pause()
+ assert.equal(a.sent.filter(m=>m.animationRound==='submit').length,1)
+ assert(!a.sent.some(m=>m.rig||m.castRound==='submit'))
+ assert.equal(a.rounds[0].changes[clip].note,entry.note)
+ assert(a.images[a.rounds[0].changes[clip].reference])
+ assert.equal(a.el('Note').value,'')
+ assert(a.el('Previous').textContent.includes(entry.note))
+ a.api.leave()
+ assert.deepEqual(a.disk.rigReview,saved)
+ assert.equal(prefs['scribble.rig-review.v1'],settings)
+ const again=app({disk:a.disk,prefs})
+ await again.open()
+ assert.equal(again.el('Note').value,'Saved 2D note')
+ again.api.leave()
+ console.log('pass: Animation Review navigation, Parts save guard, pinned feedback, Like, submit, 2D notes and preferences isolated')
+}
+
+check().then(followUp).then(pins).then(versioncheck).then(reviewFilter).then(likeShortcut).then(thumbnailVotes).then(loadReviewParts).then(previewSettings).then(applyToAllPoses).then(animationFeedback).catch(err=>{console.error(err);process.exitCode=1})

@@ -317,27 +317,44 @@ globalThis.LEND=(()=>{
  }
  // Eight rising dots and a smiling release target, anchored beside the shooter.
  const shotMeter=el('canvas','','')
- shotMeter.width=240;shotMeter.height=618;shotMeter.hidden=true
- shotMeter.id='shotMeter';shotMeter.setAttribute('aria-label','Release Jump when the smiley fills with gold')
+ shotMeter.width=240;shotMeter.height=678;shotMeter.hidden=true
+ shotMeter.id='shotMeter';shotMeter.setAttribute('aria-label','Release Jump when the smiley is full and three lines appear')
  shotMeter.style.cssText='position:fixed;pointer-events:none;z-index:22;transform:translate(-100%,-50%)'
  const shotAnchor=new THREE.Vector3()
- // Yellow height in circles, from the smallest dot through the smile.
+ // Fill height in circles, from the smallest dot through the smile.
  const shotDots=[[52,195,4],[43,183,5],[35,169,6],[28,153,7],[23,135,8],[20,115,9],[20,93,10],[23,68,12],[40,31,25]]
  const smileIndex=shotDots.length-1
- // Combine the old upper two dots into one, retaining the release timing.
+ // Lock the pace at takeoff. Distance affects timing alone, including in Jo's season.
+ function shotRise(base,distance){
+  const far=clamp((distance-2)/(8.705-2),0,1)
+  return mix(base,Math.max(.32,base*.8),far)
+ }
+ function shotPower(elapsed,rise){
+  // One rise and fall per jump. Hold the peak long enough to release on a rendered frame.
+  return clamp(Math.min(elapsed,2*rise+.09-elapsed)/rise,0,1)
+ }
  function shotFill(power){
-  const rise=power/.64*(smileIndex+1)
-  const fill=power>.64?smileIndex+(power-.64)/.36:
-   rise<=smileIndex-1?rise:(smileIndex-1)+(rise-(smileIndex-1))/2
+  // Leave a readable all-yellow step between the last dot and the first green frame.
+  const fill=power<=.5?smileIndex*power/.5:smileIndex+Math.max(0,(power-.66)/.34)
   return Math.round(fill*1e6)/1e6
  }
- const dotOdds=[1,2,4,5,10,20]
+ const dotOdds=[1,2,4,5,10,20,35,55,75]
  function shotOdds(fill){
-  if(fill<=6)return dotOdds[Math.max(0,Math.ceil(fill)-1)]
-  if(fill<=7)return 30+10*(fill-6)
-  if(fill<=7.5)return 40+50*(fill-7)
-  if(fill<=smileIndex)return 65+40*(fill-7.5)
-  return 85+15*(fill-smileIndex)
+  if(fill<=smileIndex)return dotOdds[Math.floor(fill)]
+  if(fill<smileIndex+.5)return 90
+  return fill<smileIndex+1?95:100
+ }
+ const shotGreen='#53df83'
+ function perfectAccent(g,age){
+  // The ink pops outward while the target itself stays still.
+  const t=clamp(age/.075,0,1),pop=1-(1-t)**3
+  g.save();g.translate(40,31);g.scale(.88+.12*pop,.88+.12*pop)
+  g.lineCap='round';g.beginPath()
+  g.moveTo(-19,-29);g.lineTo(-26,-37)
+  g.moveTo(-1,-33);g.lineTo(0,-46)
+  g.moveTo(18,-29);g.lineTo(26,-38)
+  g.strokeStyle=shotGreen;g.lineWidth=5;g.stroke()
+  g.restore()
  }
  function drawShot(r){
   const show=(r.charging||r.shot?.time<.18)&&!locksInput()&&!r.warning
@@ -352,20 +369,23 @@ globalThis.LEND=(()=>{
   Object.assign(shotMeter.style,{height:h+'px',width:w+'px',left:clamp(edge,w+5,innerWidth-5)+'px',top:clamp(y,h*.55,innerHeight-h*.55)+'px'})
   const g=shotMeter.getContext('2d')
   g.setTransform(3,0,0,3,0,0);g.clearRect(0,0,80,shotMeter.height/3)
+  g.translate(0,20)
+  const color=r.fill>smileIndex?shotGreen:'#ffce38'
+  if(r.fill===smileIndex+1&&r.rise)perfectAccent(g,r.elapsed-r.rise+(r.shot?.time||0))
   for(const [i,[cx,cy,d]] of shotDots.entries()){
    const face=i===smileIndex,fill=clamp(r.fill-i,0,1)
    const top=cy+d-2*d*fill
    g.save();g.beginPath();g.arc(cx,cy,d,0,TAU);g.clip()
    g.fillStyle='rgba(0,0,0,.52)';g.fillRect(cx-d,cy-d,2*d,2*d)
-   g.fillStyle='#ffce38';g.fillRect(cx-d,top,2*d,2*d*fill)
+   g.fillStyle=color;g.fillRect(cx-d,top,2*d,2*d*fill)
    if(face){
-    const smile=ink=>{
-     g.strokeStyle=ink;g.lineCap='round';g.lineWidth=4
-     for(const a of [-7,7]){g.beginPath();g.moveTo(cx+a,cy-8);g.lineTo(cx+a,cy-5);g.stroke()}
-     g.beginPath();g.arc(cx,cy,13,.36,Math.PI-.36);g.stroke()
-    }
-    smile('#fff9e9')
-    g.beginPath();g.rect(cx-d,top,2*d,2*d*fill);g.clip();smile('#251e19')
+    // Cut the expression out of both the empty target and its fill.
+    g.globalCompositeOperation='destination-out'
+    g.strokeStyle='#000';g.lineCap='round';g.lineWidth=4
+    for(const a of [-7,7]){g.beginPath();g.moveTo(cx+a,cy-8);g.lineTo(cx+a,cy-5);g.stroke()}
+    const corner=cy+7-3*fill,chin=cy+7+9*fill
+    g.beginPath();g.moveTo(cx-12,corner)
+    g.bezierCurveTo(cx-8,chin,cx+8,chin,cx+12,corner);g.stroke()
    }
    g.restore()
   }
@@ -545,7 +565,11 @@ globalThis.LEND=(()=>{
    flight(r,dt)
   }else{
    // Start charging on takeoff even when the ball is still on its way back.
-   if(r.tap&&!P.grounded){r.charging=true;r.pendingRelease=false;r.odds=1;r.fill=r.elapsed=0;if(!r.loose)hush()}
+   if(r.tap&&!P.grounded){
+    const rim=rimAt(P.x,r.loose&&r.ball===window.halfCourtBall)
+    r.rise=shotRise(r.chargeTime||.45,Math.hypot(P.x-rim.x,P.z-rim.z))
+    r.charging=true;r.pendingRelease=false;r.odds=1;r.fill=r.elapsed=0;if(!r.loose)hush()
+   }
    if(r.charging&&P.grounded){
     r.charging=false;r.pendingRelease=false;r.odds=1;if(!r.loose)say('Let go before we land!','guide')
    }
@@ -554,7 +578,7 @@ globalThis.LEND=(()=>{
     if(jumpSources.size&&!r.tap&&!r.pendingRelease){
      r.elapsed+=dt
      // The charge rises and falls once during a jump.
-     const power=1-Math.abs(1-(r.elapsed/(r.chargeTime||.45))%2)
+     const power=shotPower(r.elapsed,r.rise)
      r.fill=shotFill(power)
      r.odds=shotOdds(r.fill)
     }

@@ -1,0 +1,41 @@
+<dialog id="fit" aria-label="Compare the drawings and 3D models">
+ <div class="fitbody">
+  <header><div><div class="eyebrow">LACES　 /　 3D STUDY</div><h1>Drawing to 3D</h1></div><button id="fitClose">Back to pause</button></header>
+  <div class="fittools">
+  <div class="fitbar" id="castTabs" role="group" aria-label="Subject">
+   <button data-cast="0">Mountain Guy</button><button data-cast="1">Pigeon</button><button data-cast="2">Mrs. Bloom</button><button data-cast="3">Shoes</button>
+  </div>
+  <div class="fitbar" id="views" role="group" aria-label="View">
+   <button data-view="pair" aria-pressed="true">Side by side</button><button data-view="blend" aria-pressed="false">Overlay</button><button data-view="steps" aria-pressed="false" hidden>Game angles</button><button data-view="action" aria-pressed="false">In motion</button>
+  </div>
+  </div>
+  <div class="fitstage" id="fitstage">
+   <figure id="drawing"><canvas width="600" height="600" aria-label="Original drawing"></canvas><figcaption>Original</figcaption></figure>
+   <figure id="model"><canvas width="600" height="600" aria-label="3D model"></canvas><figcaption>3D model</figcaption></figure>
+   <figure id="motion" hidden><canvas width="896" height="462" tabindex="0" aria-label="Drag or use the arrow keys to turn the shoes"></canvas><figcaption>Drag to turn</figcaption></figure>
+  </div>
+  <div class="fitbar" id="castAngles" role="group" aria-label="View direction"></div>
+  <div id="stepControls" class="fitbar" hidden>
+   <button id="stepPlay">Pause</button>
+   <button id="stepPrev" aria-label="Previous pose">‹</button>
+   <input id="stepSeek" type="range" aria-label="Shoe pose" min="0" max="13" value="0">
+   <button id="stepNext" aria-label="Next pose">›</button>
+   <output id="stepNumber" for="stepSeek"></output>
+   <select id="stepRate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+  </div>
+  <div class="fitbar" id="soleFit" role="group" aria-label="Shoe style" hidden>
+   <span>Wear in demo</span><button data-fit="0">Blended high-top</button><button data-fit="1">Sketch fit</button>
+  </div>
+  <div id="fitCompare" class="fitbar">
+    <div id="fitFade" hidden><button id="drawOnly">Original</button><input id="mix3d" aria-label="3D opacity" type="range" min="0" max="100" value="50"><button id="meshOnly">3D</button></div>
+    <span id="measures">Matching heel and ground</span>
+    <button aria-pressed="false" id="oneToOne">Actual size</button>
+  </div>
+  <div id="fitMotion" class="fitbar" hidden><button data-move="0">Idle</button><button data-move="1">Walk</button><button data-move="2">Run</button><button data-move="3">Jump</button><button id="stepWire" data-move="4" hidden>Wire</button>
+  <span id="stepSide" class="fitbar" hidden>
+   <button data-dir="-1" aria-pressed="false">Left</button><button data-dir="1" aria-pressed="true">Right</button>
+   <button id="stepSolo" aria-pressed="false">One shoe</button>
+  </span><button id="freeze">Pause</button><button id="turnBack">Reset view</button></div>
+  <!--reviewLinks-->
+ </div>
+</dialog>

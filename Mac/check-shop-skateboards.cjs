@@ -11,10 +11,10 @@ function open(blocked=false,overrides){
  const [preview,catalog]=el('section').children
  const [, ,hero,labels,swatches,equip,status]=preview.children
  const [tools,review,grid]=catalog.children,[tabs,search,filter,count]=tools.children
- const [subject,actions,result]=review.children,[like,redo,replace]=actions.children
+ const [subject,actions,result,progress,note,images,commands]=review.children,[like,redo,replace]=actions.children
  const show=value=>{filter.value=value;filter.onchange()}
  const find=term=>{search.value=term;search.oninput()}
- return {kit:vm.runInContext('skateDesigns',scope),el,storage,labels,hero,swatches,equip,status,grid,tabs,find,count,subject,result,like,redo,replace,show}
+ return {kit:vm.runInContext('skateDesigns',scope),el,storage,labels,hero,swatches,equip,status,grid,tabs,find,count,subject,result,like,redo,replace,show,progress,note,images,commands}
 }
 const first=shop(),preserved={bike:[2,3],scooter:[1,1],skate:[2,1],more:{color:'original'}}
 first.storage.set(key,JSON.stringify(preserved))
@@ -98,14 +98,23 @@ const events=[],send=fn=>events.push(fn),flush=()=>{while(events.length)events.s
 const child={postMessage:data=>send(()=>receive({source:parent,data}))}
 const parent={postMessage:data=>send(()=>editor({source:child,data}))}
 let editor,receive,disk,ok=true
-const lab={page:'Accessories Shop',labBuild:'check',reviews:structuredClone(existing),reviewKey:'mock-review',skateDesigns:kit,
+let submitted
+const lab={rigReview:{jpg(){}},setTimeout,clearTimeout,crypto:require('node:crypto'),page:'Accessories Shop',labBuild:'check',reviews:structuredClone(existing),reviewKey:'mock-review',skateDesigns:kit,
  area:{querySelector:()=>({contentWindow:child})},window:{addEventListener:(type,fn)=>{editor=fn}},
- localStorage:{setItem:(k,v)=>storage.set(k,v)},send:({reviews})=>{
+ localStorage:{setItem:(k,v)=>storage.set(k,v)},send:({reviews,boardRound,record,skip})=>{
+  if(boardRound){
+   if(boardRound==='submit')submitted={record,skip}
+   send(()=>lab.window.boardRoundState({rounds:[],busy:false}))
+   return
+  }
   const time=reviews.updated
   if(ok)disk=structuredClone(reviews)
   send(()=>lab.window.reviewSaved(time,ok))
  }}
-vm.runInNewContext(src.slice(start,src.indexOf('window.labPage=',start)),lab)
+const moduleText=file=>process.argv[2]?src:fs.readFileSync(path.join(__dirname,file+'.js'),'utf8')
+const rounds=moduleText('asset-rounds'),adapter=moduleText('collection-shop')
+vm.runInNewContext(rounds.slice(rounds.indexOf('function createReviewRounds('),rounds.indexOf('const assetReviews='))+
+ adapter.slice(adapter.indexOf('const shopReviews='),adapter.indexOf('const openCollectionShop=')),lab)
 const host=()=>{const app=open(false,{parent,addEventListener:(type,fn)=>{if(type==='message')receive=fn}});flush();return app}
 const frame=host()
 assert.equal(mark(frame,0).hidden,true,'Use editor data instead of browser votes')
@@ -120,7 +129,7 @@ const reopened=host()
 assert.equal(mark(reopened,0).textContent,'✓')
 reopened.replace.click();flush();assert.equal(disk.skateboardReview.record['deck:1'].vote,'replace')
 reopened.replace.click();flush();assert.equal(disk.skateboardReview.record['deck:1'],undefined)
-const data={boardReview:'vote',face:'deck',number:1,name:'Crown',vote:'like'}
+const data={boardReview2:'vote',id:'deck:1',name:kit.decks[0],edition:kit.edition('deck',0),vote:'like'}
 editor({source:{},data});editor({source:child,data:{...data,name:'wrong'}});flush()
 assert.equal(disk.skateboardReview.record['deck:1'],undefined)
 ok=false;reopened.like.click();flush()
@@ -166,5 +175,15 @@ assert.equal(fourth.count.textContent,'1 / 200')
 assert.equal(disk.skateboardReview.record['deck:52'].edition,5)
 assert.equal(disk.skateboardReview.record['deck:52'].name,'Crosswalk')
 assert.equal(disk.skateboardReview.record['deck:23'].edition,3)
+fourth.note.value='Keep this silhouette.';fourth.note.oninput();flush()
+assert.equal(disk.skateboardReview.record['deck:52'].note,'Keep this silhouette.')
+assert(disk.skateboardReview.record['deck:52'].draftId)
+fourth.commands.children[0].click();flush()
+assert.equal(fourth.note.value,'')
+assert(!submitted)
+fourth.commands.children[4].click();flush()
+assert(submitted&&submitted.record['deck:52'].note==='Keep this silhouette.')
+assert(!submitted.skip.includes('deck:52')&&submitted.skip.includes('deck:7'))
+assert.equal(storage.get(key),'invalid')
 console.log('Skateboard reviews • Like, Redo, Replace, clear, filters, separate faces, native bridge, fallback and preservation passed.')
 console.log('Accessories • 200 decks, 100 grips, 4 wheel colors, search, old saves, equip, restore, other rides and save failures passed.')

@@ -1,18 +1,39 @@
+// Both reviews share controls, never votes. Only the active page owns the
+// review DOM, keyboard handlers and (for the game models) one WebGL stage.
 function createMotionReview(animation){
+ const scope=animation?'animation':'rig'
+ const section=scope+'Review'
+ const kind=animation?'Animation':'Rig'
+ const actions=animation?[...rigActions,'Dribble']:rigActions
+ const opening=['b0','mountain','ghost','bloom','cop','artist']
+ const availableFor=part=>{
+  const base=rigActionsFor(part)
+  if(!animation)return base
+  const id=part===revision?'artist':castIndex[part]?.castId
+  if(id==='ballmouse')return [...base,'Dribble']
+  if(!opening.includes(id)||id==='bloom')return base
+  return base.filter(a=>a!=='Hop'&&(id!=='ghost'||a!=='Wave'))
+ }
+ const validPose=(part,pose)=>availableFor(part).includes(pose)?pose:'Walk'
+ let projection=null
 
  // Read the published Parts project. Review never changes the motion bank,
  // Parts selection, Cast Review votes or any of the underlying rigs.
  const directions=['Front','¾ R','Right','Rear R','Back','Rear L','Left','¾ L']
  const label=act=>act==='Rest'?'Stand':act
- const prefKey='scribble.rig-review.v1'
+ const prefKey='scribble.'+scope+'-review.v1'
  const rows=Object.entries(castIndex).filter(([,meta])=>meta.castId).map(([part,meta])=>{
   const id=meta.castId,name=meta.label||part.replace(/ · Ink$/,'')
   const group=meta.family==='mice'?'Mice':meta.family==='birds'||meta.resident===12?'Birds':
    /^(hoops|pizza|mail|kid|dance|spritz|gus|bloom|skater|king|surveyor|buyer|cop|artist|curator|pip|nico|ace)$/.test(id)?'Story':'Town'
-  return {part,id,name,group}
+  return {part,id,name:animation&&id==='b0'?'Pigeon':name,group}
  }).sort((a,b)=>a.name.localeCompare(b.name))
  const reviewing='In review'
  const batches=new Map((typeof rigBatches==='undefined'?[]:rigBatches).map((parts,i)=>['Round '+(i+1),parts]))
+ if(animation){
+  batches.clear()
+  batches.set('Opening cast',opening.map(id=>rows.find(r=>r.id===id)?.part).filter(Boolean))
+ }
  const groups=['All',reviewing,...batches.keys(),'Story','Town','Mice','Birds'],modes=['Solo','All views','All poses','Compare']
  const queue=new Map()
  let pref={}
@@ -35,22 +56,22 @@ function createMotionReview(animation){
    if(Number.isInteger(value)&&value>=min&&value<=max)(previews[clip]??={})[key]=value
   }
  }
- let row=rows.find(r=>r.id===(pref.id||'r27'))||rows[0],dir=directions[pref.dir]?+pref.dir:2
- let act=rigActions.includes(pref.act)?pref.act:'Run',group=groups.includes(pref.group)?pref.group:'All'
+ let row=rows.find(r=>r.id===(pref.id||(animation?'mountain':'r27')))||rows[0],dir=directions[pref.dir]?+pref.dir:(animation?1:2)
+ let act=actions.includes(pref.act)?pref.act:(animation?'Walk':'Run'),group=groups.includes(pref.group)?pref.group:'All'
  let layout=modes.includes(pref.layout)?pref.layout:'Solo'
  let cadence=animation?12:0, exposure=0
  let speed=[.25,.5,1,1.5].includes(pref.speed)?pref.speed:1
  let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,last=0
  let active=false,serial=0,raf,artwork,tiles=[],solo,subset,ready=false
  let info=null,resumeReview=false,submitting=false,timeout,localOnly=false,saving=false,warning='',saveTimer
- let pendingDrafts={},loadNotice='Loading rig rounds…'
+ let pendingDrafts={},loadNotice='Loading '+scope+' rounds…'
  // The native editor runs one task at a time. Keep the review filter
  // (queue) independent of an explicit request to send a follow-up.
- const followKey='scribble.rig-review.follow-up.v1'
+ const followKey='scribble.'+scope+'-review.follow-up.v1'
  let follow=null,followNotice=''
  try{follow=JSON.parse(localStorage.getItem(followKey)||'null')}catch{}
  const requests=new Map(),attaching=new Set()
- const record=reviews.rigReview?.record||{}
+ const record=reviews[section]?.record||{}
  let useRevision=pref.useRevision!==false
  // Round history and Parts arrive independently. Keep the revision's
  // note key while loading, then let the saved library decide availability.
@@ -83,14 +104,14 @@ function createMotionReview(animation){
  const chip=(name,i)=>`<button data-index="${i}">${esc(name)}</button>`
  function markup(){
   return `<div class="rr${animation?' rr-animation':''}">
-   <div class="rr-head"><h1>Rig Review</h1>
+   <div class="rr-head"><h1>${kind} Review</h1>
     <select id="rrGroup" aria-label="Cast group"></select>
     <select id="rrWho" aria-label="Character"></select>
     <div class="rr-nav"><button aria-label="Previous character" id="rrPrev" title="Previous character (←)">←</button><span id="rrCount"></span><button aria-label="Next character" id="rrNext" title="Next character (→)">→</button></div>
     <div class="rr-tools">${animation?'<button id="rrParts3D" aria-haspopup="dialog">3D parts</button>':''}<button id="rrInbox">Notes</button><button id="rrSubmit" class="primary" disabled>Submit round</button></div>
    </div>
    <div class="rr-grid"><div class="rr-player">
-    <div id="rrActions" role="group" aria-label="Pose">${rigActions.map((a,i)=>chip(label(a),i)).join('')}</div>
+    <div id="rrActions" role="group" aria-label="Pose">${actions.map((a,i)=>chip(label(a),i)).join('')}</div>
     <div class="rr-screen">
      <div class="rr-toolbar"><div id="rrModes">${modes.map(chip).join('')}</div>
       <div id="rrQueue" hidden>
@@ -134,15 +155,17 @@ function createMotionReview(animation){
     <div class="kicker" id="rrEyebrow"></div><h2 id="rrName"></h2>
     <select id="rrVersion" aria-label="Rig version" hidden><option value="new">Cast revision</option><option value="saved">Original rig with edits</option></select>
     <div id="rrContext"></div>
+    <button id="rrRemaining"></button>
     <div class="rr-votes" id="rrVotes">${['Keep current','Like it','Revise'].map(chip).join('')}</div>
     <div id="rrPrevious"></div>
     <label for="rrNote">New feedback</label>
-    <textarea id="rrNote" rows="4" placeholder="What would you change?"></textarea>
+    <div id="rrHint" role="status" hidden>Add a note to include this revision in a round.</div>
+    <textarea id="rrNote" rows="4" aria-describedby="rrHint" placeholder="What would you change?"></textarea>
     <div id="rrPin"></div><div id="rrImage"></div>
     <div class="rr-attach"><button id="rrChoose">＋ Image</button><span>or paste with ⌘V</span><input type="file" id="rrFile" hidden accept="image/png,image/jpeg,image/webp"></div>
     <div id="rrSave" role="status"></div>
     <div id="rrRelated"></div>
-    <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrCancelQueue" hidden>Cancel queue</button> <button id="rrReport" hidden>Open Rig Rounds</button></div>
+    <div class="rr-round"><span id="rrNotice" role="status"></span> <button id="rrCancelQueue" hidden>Cancel queue</button> <button id="rrReport" hidden>Open ${kind} Rounds</button></div>
    </aside></div>
    ${animation?`<dialog id="rrPartsPanel" aria-labelledby="partsTitle"></dialog><dialog id="rrRulerDialog" aria-labelledby="rrRulerTitle">
     <div class="line"><h2 id="rrRulerTitle">Cast Height Ruler</h2><button id="rrRulerClose" autofocus>Back to review</button></div>
@@ -158,7 +181,7 @@ function createMotionReview(animation){
   row=found;group='All';resumeReview=false;phase=0
   const saved=library.editing?.[part]
   if(viewKeys.includes(saved?.view))dir=viewKeys.indexOf(saved.view)
-  if(rigActions.includes(saved?.pose))act=saved.pose
+  if(!animation&&actions.includes(saved?.pose))act=saved.pose
  }
  // The round snapshot contains all earlier notes. Only changes belong to
  // this pass. Keep new drafts and explicit Revise requests alongside them.
@@ -170,13 +193,13 @@ function createMotionReview(animation){
    const accepted=['Like','Keep'].includes(value.vote)&&value.vote!==prior?.vote
    if(!local.note?.trim()&&!local.reference&&value.vote!=='Revise'&&(!prior||accepted))continue
    const who=rows.find(r=>r.id===value.id)
-   if(!who||!viewKeys.includes(value.view)||!rigActionsFor(who.part).includes(value.pose))continue
+   if(!who||!viewKeys.includes(value.view)||!availableFor(who.part).includes(value.pose))continue
    if(value.part===revision&&!hasRevision(who))continue
    if(!queue.has(who))queue.set(who,[])
    queue.get(who).push({key,item:value})
   }
   for(const list of queue.values())list.sort(({item:a},{item:b})=>
-   rigActions.indexOf(a.pose)-rigActions.indexOf(b.pose)||viewKeys.indexOf(a.view)-viewKeys.indexOf(b.view))
+   actions.indexOf(a.pose)-actions.indexOf(b.pose)||viewKeys.indexOf(a.view)-viewKeys.indexOf(b.view))
  }
  const inGroup=(who,g)=>batches.has(g)?batches.get(g).includes(who.part):g===reviewing?queue.has(who):g==='All'||who.group===g
  function reviewClips(){
@@ -207,10 +230,10 @@ function createMotionReview(animation){
   subset=rows.filter(r=>inGroup(r,group))
   const round=batches.get(group)
   if(round)subset.sort((a,b)=>round.indexOf(a.part)-round.indexOf(b.part))
-  by('Lineup').hidden=!round
+  by('Lineup').hidden=animation||!round
   by('Lineup').disabled=!receivedRigLibrary
   if(!subset.includes(row))row=subset[0]
-  act=poseForRig(row.part,act)
+  act=validPose(row.part,act)
   const select=by('Group')
   select.innerHTML=options(groups.map(n=>[n,n+' · '+rows.filter(r=>inGroup(r,n)).length]),group)
   if(select.options)select.options[groups.indexOf(reviewing)].disabled=!queue.size
@@ -234,7 +257,7 @@ function createMotionReview(animation){
  }
  function change(who,pose,angle,frame,lap=0){
   resumeReview=false
-  pose=poseForRig(who.part,pose)
+  pose=validPose(who.part,pose)
   const changed=who!==row,newAct=pose!==act
   const outgoing=!changed&&newAct&&playing&&angle===dir&&frame==null&&act!=='Rest'?solo?.shown:null
   const target=tiles.find(t=>t.c.part===currentPart(who)&&t.c.act===pose&&t.c.dir===angle)
@@ -254,6 +277,35 @@ function createMotionReview(animation){
  function step(delta){
   chooseCharacter(subset[(subset.indexOf(row)+delta+subset.length)%subset.length])
  }
+ // Hold the selected action while stepping through headings and then the
+ // filtered cast. In review must never pick a clip outside the queue.
+ function updateRemaining(){
+  const remaining=by('Remaining')
+  let count=0,next=null
+  if(group===reviewing){
+   const list=subset.flatMap(who=>queue.get(who)||[]).filter(v=>v.item.pose===act)
+   const start=list.findIndex(v=>v.key===keyFor())+1
+   for(const {key,item} of [...list.slice(start),...list.slice(0,start)]){
+    if(record[key]?.vote)continue
+    count++
+    if(key!==keyFor())next??=()=>jump(item)
+   }
+  }else{
+   const eligible=subset.filter(who=>availableFor(who.part).includes(act))
+   const total=eligible.length*directions.length
+   const start=eligible.indexOf(row)*directions.length+dir
+   for(let step=1;step<=total;step++){
+    const i=(start+step)%total,who=eligible[Math.floor(i/directions.length)],angle=i%directions.length
+    if(record[keyFor(who,act,angle)]?.vote)continue
+    count++
+    if(step<total)next??=()=>change(who,act,angle)
+   }
+  }
+  remaining.textContent=count?'Next unrated · '+count:'All rated'
+  remaining.title=label(act)+' · '+group+' · '+count+' unrated views'
+  remaining.disabled=!next
+  remaining.onclick=next
+ }
  function configFor(pose,index,subject=row,part=currentPart(subject)){
   const who=castIndex[subject.part].who??2
   const cfg={part,who,dir:index,act:pose}
@@ -261,7 +313,10 @@ function createMotionReview(animation){
   const prior=part===cast[who]+' · Ink'?individual?.[who]:null
   const c={...factory(cfg),...bank?.base,...window.rigTuning?.(part,pose,index),...(individual?.[motionId(cfg)]||prior),...cfg}
   if(pose!=='Rest')Object.assign(c,previews[keyFor(subject,pose,index)])
-  const seconds=pose==='Rest'?1:clipSeconds(c)
+  // Keep the 2D reference on its original exposures. Give the game
+  // renderer enough samples for smooth motion and accurate frame pins.
+  if(animation)c.fps=pose==='Dribble'?30:Math.max(24,c.fps)
+  const seconds=pose==='Rest'?1:pose==='Dribble'?0.6:clipSeconds(c)
   return {c,seconds,frames:pose==='Rest'?1:Math.max(1,Math.round(seconds*c.fps))}
  }
 
@@ -374,7 +429,7 @@ function createMotionReview(animation){
   if(act==='Rest'&&layout!=='All poses'||!ready)return
   if(playing){
    playing=false
-   if(solo.blend||solo.orbitOffset)seek(frameAtPhase(phase,solo.frames))
+   if(animation||solo.blend||solo.orbitOffset)seek(frameAtPhase(phase,solo.frames))
   }else{playing=true;last=0}
   transport();pinUI();schedule()
  }
@@ -408,9 +463,19 @@ function createMotionReview(animation){
  function paint(dt){
   if(!ready)return
   for(const tile of tiles){
+   // The strip gives a contact sheet. Refresh it on seek, pause, turn and
+   // tuning rather than drawing another eight 3D models on every tick.
+   if(animation&&tile.thumb&&playing&&tile.last!=null&&dt>0)continue
    const {c,frames,phase:u}=tile
    const n=frameAtPhase(u,frames)
-   const time=c.act==='Rest'?null:cadence&&playing?u:n/frames+(c.part==='Mountain · Ink'?Math.floor(u)%orbitCycles(c):0)
+   const time=c.act==='Rest'?null:cadence&&playing?u:n/frames+(animation?Math.floor(u):c.part==='Mountain · Ink'?Math.floor(u)%orbitCycles(c):0)
+   if(animation){
+    if(tile.last!==time){
+     projection.render(tile,time)
+     tile.last=time
+    }
+    continue
+   }
    if(tile.last===time&&!tile.blend)continue
    if(tile.blend)tile.blend.progress+=dt/actionBlendMs
    const result=window.characterPose(c,time,false,time===null,tile.blend,tile)
@@ -437,7 +502,7 @@ function createMotionReview(animation){
    target.onclick=()=>change(row,pose,index)
   }
   parent.append(target)
-  const item={...configFor(pose,index),phase,ctx:canvas.getContext('2d'),images:artwork.images}
+  const item={...configFor(pose,index),thumb:side===216,phase,ctx:canvas.getContext('2d'),images:artwork.images}
   tiles.push(item)
   return item
  }
@@ -489,10 +554,11 @@ function createMotionReview(animation){
   }).catch(()=>ref.textContent='Reference unavailable')
  }
  function markNotes(){
+  updateRemaining()
   const all=Object.keys(record).filter(k=>record[k].vote||record[k].note?.trim()||record[k].reference)
   const keys=group===reviewing?queue.get(row).map(v=>v.key):all
   for(const b of by('Actions').children){
-   const pose=rigActions[+b.dataset.index]
+   const pose=actions[+b.dataset.index]
    b.classList.toggle('marked',keys.some(k=>k.startsWith(reviewId(row)+'|'+pose+'|')))
   }
   // A Like belongs to the exact rig, pose and view, even after it leaves In review.
@@ -516,33 +582,44 @@ function createMotionReview(animation){
   stage.replaceChildren();views.replaceChildren()
   stage.className=layout.startsWith('All')?'rr-multi':layout==='Compare'?'rr-compare':'rr-single'
   for(const b of by('Modes').children)pressed(b,modes[+b.dataset.index]===layout)
-  const available=rigActionsFor(currentPart())
+  const available=availableFor(currentPart())
   for(const b of by('Actions').children){
-   const pose=rigActions[+b.dataset.index]
+   const pose=actions[+b.dataset.index]
    b.hidden=!available.includes(pose)
    pressed(b,pose===act)
   }
   by('Name').textContent=row.name
   by('Version').hidden=!hasRevision(row)
   by('Version').value=useRevision?'new':'saved'
-  by('Eyebrow').textContent=row.group+'  /  '+(act==='Rest'?'Rig':'Motion')
+  by('Eyebrow').textContent=row.group+'  /  '+(animation?'3D animation':act==='Rest'?'Rig':'Motion')
   by('Context').textContent=label(act)+' · '+directions[dir]
-  by('Loading').textContent='Loading saved rig…'
+  by('Loading').textContent=animation?'Loading 3D model…':'Loading saved rig…'
   by('Lineup').disabled=by('Edit').disabled=!receivedRigLibrary
   solo=configFor(act,dir)
   transport();feedback();persistPrefs()
   if(!receivedRigLibrary)return
   if(!viewsFor(currentPart())){by('Loading').textContent='This rig is missing from Character Parts.';return}
   try{
-   if(!artwork)artwork={pending:decode(currentPart())}
+   if(!artwork){
+    if(animation){
+     projection??=motionProjection()
+     artwork={pending:projection.load(currentPart(),row.id)}
+    }else artwork={pending:decode(currentPart())}
+   }
    const loaded=await artwork.pending
    if(token!==serial||!active)return
-   artwork.images=loaded
+   if(animation){
+    if(!artwork.installed){loaded();artwork.installed=true}
+    projection.compare=null
+   }else artwork.images=loaded
    if(layout==='All poses')available.forEach(a=>tile(stage,a,dir,480,label(a)))
    else if(layout==='All views')directions.forEach((name,i)=>tile(stage,act,i,480,name))
    else{
     tile(stage,act,dir,960)
-    if(layout==='Compare')compare(stage,token)
+    if(layout==='Compare'){
+     if(animation)projection.pair(stage,act)
+     else compare(stage,token)
+    }
    }
    const grid=layout==='All views'
    views.hidden=grid
@@ -560,7 +637,7 @@ function createMotionReview(animation){
   }catch(err){
    if(token!==serial)return
    ready=false;artwork=null;transport()
-   by('Loading').textContent='Couldn’t load this view. Check the layers in Parts.'
+   by('Loading').textContent=animation?'Couldn’t open this 3D model. Choose another character or reopen Studio.':'Couldn’t load this view. Check the layers in Parts.'
    console.error(err)
   }
  }
@@ -573,10 +650,11 @@ function createMotionReview(animation){
  function framePin(){
   if(playing||act==='Rest')return {}
   return {frame:frameAtPhase(phase,solo.frames)+1,fps:solo.c.fps,
-   lap:row.part==='Mountain · Ink'?Math.floor(phase)%orbitCycles(solo.c):0}
+   lap:animation?Math.floor(phase):row.part==='Mountain · Ink'?Math.floor(phase)%orbitCycles(solo.c):0}
  }
  function details(){
-  return {id:row.id,name:currentPart()===revision?revision:row.name,part:currentPart(),pose:act,view:viewKeys[dir],build:labBuild}
+  return {id:row.id,name:currentPart()===revision?revision:row.name,part:currentPart(),pose:act,view:viewKeys[dir],build:labBuild,
+   ...(animation?{preview:{speed:solo.c.speed,bounce:solo.c.bounce,tilt:solo.c.tilt}}:{})}
  }
  function edit(patch,context=details(),pin=framePin()){
   const key=[context.part===revision?'artist-revision':context.id,context.pose,context.view].join('|')
@@ -623,13 +701,13 @@ function createMotionReview(animation){
  }
  function saveNotes(){
   const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
-  reviews.rigReview={type:'laces-rig-v1',record,updated}
+  reviews[section]={type:'laces-'+scope+'-v1',record,updated}
   reviews.updated=updated
   let local=false
   try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
   saving=true;warning='';clearTimeout(saveTimer)
   const finish=ok=>{
-   if(reviews.rigReview.updated!==updated)return
+   if(reviews[section].updated!==updated)return
    clearTimeout(saveTimer)
    saving=false;localOnly=!ok
    if(follow)checkFollow()
@@ -700,13 +778,14 @@ function createMotionReview(animation){
   button.textContent=submitting?'Starting…':label+(info&&pending.length?' · '+pending.length:'')
   by('CancelQueue').hidden=!follow
   by('Report').hidden=!info?.report
-  by('Save').textContent=warning||(saving?'Saving…':reviews.rigReview?'Saved to Object Reviews.json':'Notes save automatically')
+  by('Save').textContent=warning||(saving?'Saving…':reviews[section]?'Saved to Object Reviews.json':'Notes save automatically')
   by('Save').classList.toggle('rr-error',!!warning)
   by('Notice').textContent=missing?'Describe the image for '+title(record[missing])+' before submitting.':
    follow?'Queued for the end of this round. Editing drafts cancels the queue.':
    followNotice||(busy&&pending.length?'A round is running. Queue these drafts to submit when it finishes.':info?.notice||loadNotice)
  }
  function voteUI(){
+  by('Hint').hidden=current().vote!=='Revise'||!!current().note?.trim()
   for(const b of by('Votes').children)pressed(b,current().vote===votes[+b.dataset.index])
  }
  function pinUI(){
@@ -729,7 +808,7 @@ function createMotionReview(animation){
  }
  function jump(item){
   const who=rows.find(r=>r.id===item.id)
-  if(!who||!rigActions.includes(item.pose)||!viewKeys.includes(item.view))return
+  if(!who||!actions.includes(item.pose)||!viewKeys.includes(item.view))return
   by('Dialog').close()
   if(hasRevision(who)&&item.part){
    useRevision=item.part===revision
@@ -740,7 +819,7 @@ function createMotionReview(animation){
  function entry(item,tag){
   const line=document.createElement('div')
   line.className='rr-entry'
-  const archived=item.pose==='Float'&&!rigActionsFor(item.part).includes('Float')
+  const archived=!availableFor(item.part).includes(item.pose)
   const jumpHere=button(title(item)+(archived?' · Archived':''),()=>jump(item))
   jumpHere.disabled=archived
   const body=document.createElement('p');body.textContent=item.note||item.vote||'Image'
@@ -785,7 +864,7 @@ function createMotionReview(animation){
   const items=Object.entries(record).filter(([,r])=>r.note||r.vote||r.reference)
   const panel=document.createElement('div')
   const exportBtn=button('Export notes ↓',()=>{
-   window.download(new Blob([JSON.stringify({type:'laces-rig-v1',record,rounds:info?.rounds||[]},null,2)],{type:'application/json'}),'Laces-rig-notes.json')
+   window.download(new Blob([JSON.stringify({type:'laces-'+scope+'-v1',record,rounds:info?.rounds||[]},null,2)],{type:'application/json'}),'Laces-'+scope+'-notes.json')
   })
   if(items.length)panel.append(exportBtn)
   if(localOnly)panel.append(button('Retry save',()=>{saveNotes();by('Dialog').close();roundUI()}))
@@ -796,9 +875,9 @@ function createMotionReview(animation){
    for(const [,value] of list)panel.append(entry(value,value.vote||label(value.pose)))
   }
   if(!items.length)panel.textContent='Your notes and votes will appear here. Each one links back to its pose and direction.'
-  dialog('Rig notes',panel)
+  dialog(kind+' notes',panel)
  }
- window.rigRoundState=state=>{
+ window[scope+'RoundState']=state=>{
   clearTimeout(timeout)
   const was=lastRound()?.id
   info=state;submitting=false;pendingDrafts={}
@@ -808,6 +887,7 @@ function createMotionReview(animation){
    if(resumeReview)group=reviewing
    resumeReview=false
    syncReview();feedback()
+   if(by('Dialog').open&&by('DialogTitle').textContent===kind+' notes')inbox()
   }
   roundUI()
  }
@@ -822,11 +902,12 @@ function createMotionReview(animation){
   // Edits replace rows. Retain the outgoing tokens until the reply so that
   // a quick edit, including an unpin or image removal, stays a fresh draft.
   if(submit||action==='load')pendingDrafts={...record}
-  send({castRound:action,rig:true,...(submit?{record,base:lastRound()?.id||''}:{})})
+  const request=animation?{animationRound:action}:{castRound:action,rig:true}
+  send({...request,...(submit?{record,base:lastRound()?.id||''}:{})})
   timeout=setTimeout(()=>{
    submitting=false
-   if(!info)loadNotice='Reopen Scribble Animator to enable Rig Rounds. Your notes still autosave.'
-   else info.notice='No confirmation received. Check Rig Rounds before retrying.'
+   if(!info)loadNotice='Reopen Scribble Studio to enable '+kind+' Rounds. Your notes still autosave.'
+   else info.notice='No confirmation received. Check '+kind+' Rounds before retrying.'
    if(active)roundUI()
   },4500)
  }
@@ -898,23 +979,26 @@ function createMotionReview(animation){
   }
  }
  function paste(e){
-  if(!active||by('Dialog').open)return
+  if(!active||by('Dialog').open||root.querySelector?.('dialog[open]')||e.defaultPrevented||root.activeElement?.matches('input,select'))return
   const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))||
    Array.from(e.clipboardData?.items||[]).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile()
   if(file){e.preventDefault();attach(file)}
  }
  function keyboard(e){
+  // The sidebar is in another shadow root. Let Space activate whichever
+  // control has keyboard focus, including a navigation button.
+  const focus=e.composedPath?.()[0]||root.activeElement
   if(!active||e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||by('Dialog').open||
-    root.activeElement?.isContentEditable||
-    root.activeElement?.matches('input,textarea,select')||
-    (e.code==='Space'&&root.activeElement?.matches('.rr-tune-actions button')))return
+    root.querySelector?.('dialog[open]')||focus?.isContentEditable||
+    focus?.matches?.('input,textarea,select')||
+    (e.code==='Space'&&focus?.matches?.('button,summary,a,[role=button]')))return
   if(e.key==='l'||e.key==='L'||(!e.key&&e.code==='KeyL')){
    e.preventDefault()
    if(!e.repeat)likeButton().click()
    return
   }
   const op={ArrowLeft:'Prev',ArrowRight:'Next',Comma:'Back',Period:'Forward',Space:'Play'}[e.code]
-  if(op){e.preventDefault();by(op).click()}
+  if(op){e.preventDefault();if(op!=='Play'||!e.repeat)by(op).click()}
  }
  function rulerMessage(e){
   const dialog=by('RulerDialog')
@@ -998,13 +1082,18 @@ function createMotionReview(animation){
    }
   }
   by('Speed').onchange=e=>{speed=+e.target.value;persistPrefs()}
-  for(const b of by('Actions').children)b.onclick=()=>change(row,rigActions[+b.dataset.index],dir)
+  for(const b of by('Actions').children)b.onclick=()=>change(row,actions[+b.dataset.index],dir)
   for(const b of by('Modes').children)b.onclick=()=>{layout=modes[+b.dataset.index];refresh()}
   likeButton().title='Like it (L)'
   likeButton().setAttribute('aria-keyshortcuts','L')
   for(const b of by('Votes').children)b.onclick=()=>{
    const vote=votes[+b.dataset.index]
-   edit({vote:current().vote===vote?'':vote})
+   const next=current().vote===vote?'':vote
+   edit({vote:next})
+   if(next==='Revise'&&!by('Note').value.trim()){
+    by('Hint').hidden=false
+    by('Note').focus()
+   }
   }
   by('Note').oninput=e=>edit({note:e.target.value})
   by('Choose').onclick=()=>by('File').click()
@@ -1021,7 +1110,7 @@ function createMotionReview(animation){
   }
   by('Edit').onclick=()=>{
    leave()
-   send({view:'Character Parts.html',index:-1,character:'rig:'+JSON.stringify({name:currentPart(),pose:act,view:viewKeys[dir]})})
+   send({view:'Character Parts.html',index:-1,character:'rig:'+JSON.stringify({name:currentPart(),pose:act==='Dribble'?'Idle':act,view:viewKeys[dir]})})
   }
   window.addEventListener('keydown',keyboard)
   window.addEventListener('paste',paste)
@@ -1036,10 +1125,11 @@ function createMotionReview(animation){
   window.removeEventListener('keydown',keyboard)
   window.removeEventListener('paste',paste)
   tiles=[];artwork=null;solo=null
+  projection?.dispose();projection=null
  }
  // Hot reload can return to another tool while the submitted round runs.
  if(follow)requestRounds('load')
- return {open,leave,reference,jpg,select,portrait,clearPortraits:()=>portraits.clear(),refresh(){
+ return {open,openNotes:inbox,leave,reference,jpg,select,portrait,supports:part=>rows.some(r=>r.part===part||part===revision&&hasRevision(r)),clearPortraits:()=>portraits.clear(),refresh(){
   artwork=null
   if(active){syncReview();refresh()}
  },get busy(){return saving||attaching.size>0||submitting||!!(active&&animation&&by('PartsPanel')?.open)}}
@@ -1047,3 +1137,63 @@ function createMotionReview(animation){
 }
 
 const rigReview=createMotionReview(false)
+const animationReview=createMotionReview(true)
+
+// The fitting room already binds the production meshes to the published
+// Parts project. Only one model is installed at a time. Each cell copies
+// that model at its own heading before the next cell turns it.
+function motionProjection(){
+ const stage=document.createElement('canvas'),engine=openFittings(null,stage)
+ let zoom=1
+ function copy(ctx,source){
+  const size=ctx.canvas.width
+  ctx.clearRect(0,0,size,size)
+  ctx.drawImage(source,(1-zoom)*size/2,(.85-zoom*397/480)*size,zoom*size,zoom*size)
+ }
+ return {
+  compare:null,
+  async load(part,id){
+   const install=await engine.load(part,packLiveRig(part),id)
+   // Install only after the review verifies the selection is still current.
+   return ()=>{
+    install()
+    zoom=1
+    const sheet=engine.draw('Rest',0,0)
+    // Keep the same 2D/3D framing at every point of the stride, allowing
+    // for each character's silhouette and the extra headroom on a hop.
+    try{
+     const {width,height}=sheet
+     const pixels=sheet.getContext('2d').getImageData(0,0,width,height).data
+     let half=0,tall=0
+     for(let i=3;i<pixels.length;i+=4)if(pixels[i]>100){
+      half=Math.max(half,Math.abs((i>>2)%width-width/2))
+      tall=Math.max(tall,height*397/480-Math.floor((i>>2)/width))
+     }
+     if(tall>0)zoom=Math.min(.72*height/(tall+55),.4*width/(half+32),2.15)
+    }catch{} // Local file policy can restrict pixel reads in WebKit.
+   }
+  },
+  pair(parent,act){
+   const flat=document.createElement('div'),canvas=document.createElement('canvas')
+   flat.className='rr-cell'
+   canvas.width=canvas.height=960
+   flat.append(canvas)
+   const caption=(box,label)=>{
+    const text=document.createElement('span')
+    text.textContent=label;text.className='rr-caption';box.append(text)
+   }
+   caption(parent.firstElementChild,'3D · Game model')
+   caption(flat,act==='Dribble'?'Saved 2D · Idle':'Saved 2D')
+   parent.prepend(flat)
+   this.compare=canvas.getContext('2d')
+  },
+  render({c,ctx,seconds,thumb},phase){
+   const {speed,bounce,tilt}=c
+   const t=(phase??0)*seconds*100/speed
+   const original=engine.draw(c.act,t,c.dir*Math.PI/4,{speed,bounce,tilt})
+   copy(ctx,stage)
+   if(this.compare&&!thumb)copy(this.compare,original)
+  },
+  dispose:()=>engine.dispose()
+ }
+}

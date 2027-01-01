@@ -26,6 +26,8 @@ assert.deepEqual(Array.from(furniture.items.slice(0,12),a=>a.id),[
  'stoop-table','milk-crate','tube-tv','tram-locker','sunny-stool','record-player',
  'cable-spool','mushroom','dice-cube','barber-stand','tool-chest','book-stack'
 ])
+const district=vm.runInNewContext(script('street-art')+';streetKit')
+furniture.palette=()=>district.colors(3)
 for(const catalog of [figures,furniture]){
  const shapes=new Set()
  assert.equal(new Set(catalog.items.map(a=>a.id)).size,catalog.items.length)
@@ -41,6 +43,11 @@ for(const catalog of [figures,furniture]){
   const points=Array.from({length:50},(_,i)=>sample.getY(Math.floor(sample.count*i/50)))
   shapes.add([sample.count,...size.toArray(),...points].join(','))
   if(catalog===furniture){
+   const {penPoint,penSize,color}=geom.attributes
+   assert.equal(penPoint.count,sample.count,a.id)
+   assert.equal(penSize.count,sample.count,a.id)
+   assert(color.normalized&&color.array instanceof Uint8Array,a.id)
+   assert(penSize.data.array.some((v,i)=>i%5===4&&v>0),a.id+' pen coverage')
    // Cover the largest footprints of all figures, including both
    // outer feet. An overall bounding box misses holes in a seat or lid.
    assert(Math.abs(bounds.max.y-a.height)<.0001&&size.z<=.831,a.name)
@@ -106,12 +113,45 @@ const shop=script('collection-shop')
 const reviews={items:{existing:true}}
 const editorTest=vm.createContext({
  catalog:[figures,furniture],states:[{index:0},{index:0}],tab:0,visible:[0],
- status:{},reviews,window:{},reviewKey:'test-reviews',localStorage,labBuild:'test',
+ status:{},reviews,window:{addEventListener(){}},crypto:require('node:crypto'),
+ ScribbleFurniture:furniture,ScribbleToys:figures,rigReview:{jpg(){}},setTimeout,clearTimeout,reviewKey:'test-reviews',localStorage,labBuild:'test',
  mark(){},showVote(){},populate(){},send({reviews}){editorTest.window.reviewSaved(reviews.updated,true)}
 })
-vm.runInContext(extract(shop,'const item=i=>','const pairing=')+
- extract(shop,'const entry=it=>','let selectedVote=')+
+vm.runInContext(extract(script('asset-rounds'),'function createReviewRounds(','const assetReviews=')+
+ extract(shop,'const shopReviews=','const openCollectionShop=')+
+ extract(shop,'const item=i=>','const pairing=')+
+ extract(shop,'const entry=it=>',"const text=get('fcNote')")+
+ `function saveReview(vote,note){edit({note});edit({vote})}
+ function savedHistory(id){return rounds.history(id)}`+
  extract(shop,'function matchesReview(it)','function populate()'),editorTest)
+// The category bar owns section changes. Jump from Notes to either
+// catalog without replacing the other catalog's saved place or filters.
+assert(shop.includes('banner()+assetCategoryBar()'))
+assert(!shop.includes('data-category='))
+const navigation={page:'Asset Library',catalogState:{objects:{section:'Furniture'}},draws:0,window:{addEventListener(){}},
+ ScribbleFurniture:furniture,ScribbleToys:figures,createReviewRounds:()=>({}),mode(i){navigation.tab=i},
+ draw(){navigation.draws++;navigation.tab=navigation.sections.indexOf(navigation.catalogState.objects.section)},
+ tab:1,sections:['Collectibles','Furniture'],states:[{index:0,query:'claw'},{index:1,filter:'new'}]}
+vm.runInNewContext(extract(shop,'const shopReviews=','const openCollectionShop=')+
+ 'const {rows}=shopReviews.store("collection");'+extract(shop,'function openRow(id)','function unrated()')+
+ 'shopReviews.bind({select:openRow})',navigation)
+const link=id=>navigation.window.openShopItem('collection',id)
+link()
+link('toy:unknown-id')
+assert.equal(navigation.catalogState.objects.section,'Furniture')
+assert.equal(navigation.states[1].filter,'new')
+link('toy:'+ids[4])
+assert.equal(navigation.catalogState.objects.section,'Collectibles')
+assert.equal(navigation.states[0].index,4)
+assert.equal(navigation.states[0].query,'')
+assert.equal(navigation.states[1].filter,'new')
+link('toy:'+ids[9])
+assert.equal(navigation.draws,1)
+link('furniture:'+furniture.items[8].id)
+assert.equal(navigation.catalogState.objects.section,'Furniture')
+assert.equal(navigation.states[1].index,8)
+assert.equal(navigation.states[0].index,9)
+assert.equal(navigation.draws,2)
 const {saveReview,vote,decision,matchesReview}=editorTest
 saveReview('like','Keep the shoes.')
 editorTest.tab=1
@@ -152,7 +192,9 @@ for(const [id,oldVote,edition] of [
  vote('like')
  assert(!matchesReview(it))
  assert.equal(decision(it),'like')
- assert.equal(reviews.collectionReview.record[key].note,'Earlier feedback')
+ assert.equal(editorTest.savedHistory(key)[0].note,'Earlier feedback')
+ assert.equal(reviews.collectionReview.record[key].note,'')
+ assert(!reviews.collectionReview.record[key].draftId,'Do not submit historical requests')
  assert.equal(decision(figures.items[0]),'like')
 }
 editorTest.states[0].filter=''
@@ -182,10 +224,20 @@ if(process.argv[2]){
  const document={createElement:()=>({getContext:()=>brush})}
  const preview=Function('document','Path2D','ScribbleCollection',
   extract(editor,'function buildPreviewHome(','function collectionStudio(')+';return treehousePreview')(document,class{},collection)
+ const checked=new WeakSet()
  const canvas={width:660,height:660},renderer={domElement:canvas,
   setSize(width,height){Object.assign(canvas,{width,height})},setViewport(){},
   render(scene,camera){
    scene.updateMatrixWorld(true);camera.updateMatrixWorld(true)
+   scene.traverse(mesh=>{
+    const g=mesh.geometry
+    if(!g||checked.has(g))return
+    checked.add(g)
+    const label=mesh.name||g.type
+    assert(g.attributes.position.array.every(Number.isFinite),label+' has invalid vertices')
+    g.computeBoundingSphere()
+    assert(Number.isFinite(g.boundingSphere.radius),label+' has invalid bounds')
+   })
    const handle=scene.getObjectByName('Treehouse door fittings')
    assert(handle.getWorldPosition(new T.Vector3()).x>3)
    assert(scene.getObjectByName('Shoebox bed'))
@@ -202,7 +254,8 @@ if(process.argv[2]){
  assert.deepEqual(Array.from(map),before)
 
  assert.equal(read('collection-shop.css'),source('collection-shop.css'))
- assert(read('navigation.js').includes('Furniture & Collectibles'))
+ assert(read('navigation.js').includes('Asset Library'))
+ assert(!read('navigation.js').includes('Furniture & Collectibles'))
  assert(runtime.includes('ScribbleCollection.stand(THREE,globalThis.homeDisplay)'))
  new vm.Script(editor);new vm.Script(runtime)
 }

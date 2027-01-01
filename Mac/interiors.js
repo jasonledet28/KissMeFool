@@ -304,7 +304,7 @@ function cabinFrames(R){
    for(const s of [-1,1]){
     trim(s*(w/2+.03),0,.086,h+.16,paint)
     trim(0,s*(h/2+.035),w+.28,.084,paint,.046,s*.009)
-    disk(s*w*.5,h/2+.032,.016,.026,'#664933')
+    disk(s*w*.5,h/2+.032,.108,.016,.026,'#664933')
    }
    box(0,.07,0,w,.047,.044,'#805c43')
    // Brass catches and chipped paint along the hand-rest.
@@ -372,6 +372,52 @@ function treehouseView({g,X,Y},w){
   g.fillStyle=c;g.beginPath();g.arc(x,y,26,0,7);g.fill();g.stroke()
  }
  g.restore()
+}
+// The live room is cached across visits. Only an explicitly published layout
+// belongs here. Drafts and the furniture shop's temporary room stay separate.
+function treehousePosters(R,api){
+ const prints=R.posters=[]
+ function refresh(){
+  const layout=window.lacesTreehousePosters
+  if(!Array.isArray(layout))return
+  for(const mesh of prints){
+   R.group.remove(mesh)
+   mesh.geometry.dispose()
+   mesh.material.map.dispose()
+   mesh.material.dispose()
+  }
+  prints.length=0
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
+  for(const item of layout.slice(0,8)){
+   if(!item||typeof item.src!=='string'||!/^[-a-z0-9_]{1,96}\.svg$/i.test(item.src))continue
+   if(![item.x,item.y,item.w].every(Number.isFinite))continue
+   // The 1750 × 1000 reference is a perspective view. Fit its two bays
+   // outside the .765 half-sill, below the lowest bulb and above the trim.
+   const width=clamp(item.w,112,320),half=width/2
+   const dx=clamp(Math.abs(item.x-875),146+half,510-half)
+   const x=(item.x<875?-1:1)*dx/180
+   const square=item.src.startsWith('lp-')
+   const height=square?width:width*4/3
+   const y=1.43+(275-clamp(item.y,51+height/2,499-height/2))/190
+   const w=width/190,index=prints.length
+   const image=new Image()
+   const map=api.tex(384/api.PX,(square?384:512)/api.PX,()=>{})
+   const mesh=api.plane(w,height/190,map,[x,y,-R.d/2+.009+index*.002])
+   mesh.name='Wall print · '+item.src
+   mesh.visible=false
+   prints.push(mesh)
+   image.onload=()=>{
+    if(!mesh.parent)return
+    const canvas=map.image
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+    map.needsUpdate=true
+    mesh.visible=true
+   }
+   image.src='Posters/'+item.src
+  }
+ }
+ refresh()
+ window.addEventListener('laces-treehouse-posters',refresh)
 }
 function treehouseRewards(R,count){
  const wall=-R.d/2
@@ -1136,6 +1182,7 @@ window.roomArt={
  home(R,api){
   const wall=-R.d/2
   const frames=cabinFrames(R),sunlight=cabinSunlight(R,api)
+  if(!api.previewStand)treehousePosters(R,api)
   R.sill=roomPart(R.group,'Round window',0,2,wall+.035,(box,disk,add)=>{
    add(new THREE.TorusGeometry(.627,.079,8,64),'#49362a')
    add(new THREE.TorusGeometry(.627,.058,8,64).translate(0,0,.04),'#fff0cd')
@@ -1237,14 +1284,57 @@ window.roomArt={
    // door shut, so the hardware shares its fixed sash instead.
    frames[cabinViews.findIndex(view=>view.door)].frame.add(R.doorFittings)
   }
-  const display=api.previewStand||(globalThis.homeDisplay&&ScribbleCollection.stand(THREE,globalThis.homeDisplay))
-  let standBox
-  if(display){
-   display.position.set(2.74,0,wall+.59)
-   display.rotation.y=-.14
-   R.group.add(display)
-   standBox=bounds(2.18,wall+.06,3.3,wall+1.12,1.5)
-   R.blocks.push([2.1,wall,3.38,wall+1.2])
+  let stands=[]
+  if(api.previewStand){
+   api.previewStand.position.set(2.74,0,wall+.59)
+   api.previewStand.rotation.y=-.14
+   R.group.add(api.previewStand)
+  }else{
+   // Reserve the two earned fixtures even before they appear. Keep placement
+   // constraints separate from walk collisions, which change with story state.
+   R.decorBounds=[...R.blocks,[-.75,wall+.25,-.1,wall+.89],[1.12,wall,2.08,wall+.81],
+    [-.77,wall,.77,wall+.32]]
+   R.furnitureGroup=new THREE.Group()
+   R.group.add(R.furnitureGroup)
+   R.getFurniture=()=>stands.map(s=>({...s.entry}))
+   R.setFurniture=layout=>{
+    const legacy=layout==null&&globalThis.homeDisplay
+    const rows=legacy?[{...legacy,x:2.74,z:wall+.59,a:0}]:(layout??[])
+    if(!Array.isArray(rows))return false
+    const next=[]
+    for(const row of rows){
+     const pair=ScribbleCollection.selection(row)
+     if(!pair||!Number.isFinite(row.x)||!Number.isFinite(row.z)||!Number.isInteger(row.a))return false
+     next.push({entry:{...pair,x:row.x,z:row.z,a:row.a}})
+    }
+    const spare=stands.slice()
+    for(const s of next){
+     const e=s.entry
+     const i=spare.findIndex(({entry:t})=>t.furniture===e.furniture&&t.toy===e.toy)
+     s.mesh=i>=0?spare.splice(i,1)[0].mesh:legacy?ScribbleCollection.stand(THREE,globalThis.homeDisplay):ScribbleCollection.stand(THREE,e)
+    }
+    const old=new Set(stands.map(s=>s.block))
+    R.blocks=R.blocks.filter(b=>!old.has(b))
+    R.furnitureGroup.clear()
+    for(const s of spare)s.mesh.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
+    stands=next
+    for(const s of stands){
+     const {mesh,entry:e}=s
+     mesh.visible=true
+     mesh.position.set(e.x,0,e.z)
+     mesh.rotation.y=e.a*Math.PI/2
+     // Measure before parenting, so the world offset never enters local
+     // collision data. Only the camera test needs the prize on top.
+     s.box=new THREE.Box3().setFromObject(mesh)
+     const {min,max}=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrix)
+     s.block=[min.x-.12,min.z-.12,max.x+.12,max.z+.12]
+     R.blocks.push(s.block)
+     R.furnitureGroup.add(mesh)
+    }
+    R.furnitureGroup.updateWorldMatrix(true,true)
+    return true
+   }
+   if(!R.setFurniture(window.treehouseFurniture))R.setFurniture(null)
   }
   const sight=new THREE.Ray(),cross=new THREE.Vector3()
   R.cutaway=()=>{
@@ -1253,16 +1343,18 @@ window.roomArt={
    sight.direction.set(P.x,P.y+.095,P.z).sub(cam.position)
    const length=sight.direction.lengthSq()
    sight.direction.normalize()
-   const blocks=b=>b.containsPoint(eye)||(sight.intersectBox(b,cross)&&cross.distanceToSquared(eye)<length)
-   const z=eye.z,x=eye.x
+   const blocks=b=>!R.decorating&&(b.containsPoint(eye)||(sight.intersectBox(b,cross)&&cross.distanceToSquared(eye)<length))
+   const {x,z}=R.decorEye||eye
    R.box.visible=!blocks(bed)
    if(R.tag)R.tag.visible=R.box.visible&&globalThis.STORY?.step!=='locked'
-   for(const {frame,side} of frames)frame.visible=side?side*x>-R.w/2:z<R.d/2
-   R.sill.visible=z>wall
+   // Projecting sills cross the lens before it reaches the wall plane.
+   const trim=R.decorEye ? .36 : 0
+   for(const {frame,side} of frames)frame.visible=side?side*x>-R.w/2+trim:z<R.d/2-trim
+   R.sill.visible=z>wall+trim
    if(R.guide)R.guide.visible=R.sill.visible
    if(R.lights)R.lights.visible=R.earned>=5&&z>wall+.38
    if(R.sprout)R.sprout.visible=R.earned>=3&&z>wall&&!blocks(tin)
-   if(display)display.visible=z>wall&&x<R.w/2&&!blocks(standBox)
+   for(const s of stands)s.mesh.visible=!blocks(s.box)
    if(R.fridge)R.fridge.visible=R.blocks.includes(R.fridgeBlock)&&z>wall&&!blocks(fridge)
   }
  },

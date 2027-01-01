@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Laces · Storybook 3D</title><style>
+/*intro-css*/
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+:root{--cream:#fff9e9;--dark:#29231d;--sun:#ffcf43;--leaf:#205948;font:800 17px Nunito,system-ui,sans-serif;color:var(--dark)}
+html,body,#play,#effects,#cover{margin:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+body{background:#000} #effects{pointer-events:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent}button:focus-visible,a:focus-visible{outline:4px solid #fcb126;outline-offset:5px}button:hover{filter:brightness(1.07)}button:active{transform:translateY(2px)}
+[hidden]{display:none!important}
+#storyIris{cursor:pointer}
+#cover{pointer-events:none;z-index:3}
+#cover>*{pointer-events:auto}
+#top{position:absolute;right:40px;top:40px;display:flex;gap:12px}
+.circle,#task,#talk{border:3.5px solid var(--dark);box-shadow:0 3px 0 #271f1a;background:var(--cream);border-radius:60px;display:flex;justify-content:center;align-items:center;gap:9px;line-height:1}
+.circle{width:48px;height:48px;padding:10px}
+.circle svg{width:100%;height:100%}
+#pause{background:var(--sun)}
+#task{position:absolute;top:40px;left:50%;transform:translateX(-50%);height:54px;padding:0 18px;white-space:nowrap;background:#2b2823;color:#fffbee;font-weight:900}
+#task small{font-size:.63em}#task b{font-size:1.45em}#task i{display:block;background:var(--gum-art) no-repeat center/contain;width:42px;height:42px}
+#talk{position:absolute;padding:4px 14px;font-size:17px;line-height:26px;white-space:nowrap;transform:translate(-50%,-100%);background:var(--sun)}
+#talk:after{position:absolute;content:"";bottom:-9px;width:10px;height:10px;border:solid var(--dark);border-width:0 3px 3px 0;transform:rotate(45deg);background:var(--sun)}
+#voice{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);width:min(600px,72vw);min-height:92px;padding:25px 82px 25px 36px;display:flex;align-items:center;justify-content:center;border:4px solid var(--dark);border-radius:62px 56px 50px 58px/54px 45px 54px 44px;background:var(--cream);box-shadow:0 5px var(--dark);font-weight:900;font-size:clamp(17px,3.2vh,27px);line-height:1.22;text-wrap:balance;white-space:pre-line}
+#voice em{position:absolute;right:16px;bottom:17px;border:3px solid var(--dark);background:var(--sun);font:900 28px/1 system-ui;border-radius:50%;height:44px;width:44px;display:grid;place-items:center;box-shadow:0 2px var(--dark)}
+#voice.hint{width:auto;max-width:calc(100vw - 360px);font-size:clamp(15px,2.8vh,21px);min-height:0;padding:13px 23px;pointer-events:none}
+#voice.hint em{display:none}
+#pad,#jump{position:absolute;bottom:40px;display:grid;place-items:center;color:#fffbe7;box-shadow:inset 0 0 0 2px #fffbe73a;background:#2d302889;border-radius:50%}
+#pad{width:clamp(96px,19vh,151px);aspect-ratio:1;left:40px;cursor:grab}
+#nub{background:#fff9ed37;border:2px solid #fffaeb88;position:absolute;border-radius:50%;width:39%;height:39%}
+#pad svg{width:88%;height:88%;opacity:.72}
+#jump{right:40px;width:clamp(70px,12vh,101px);aspect-ratio:1;opacity:.94}
+#jump svg{width:54%;height:54%}#jump:active{background:var(--leaf)}
+#menu{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#211a1659;backdrop-filter:blur(4px)}
+section.card{background:var(--cream);border:4px solid var(--dark);box-shadow:0 7px var(--dark);padding:26px 32px 30px;width:min(500px,90vw);max-height:calc(100dvh - 80px);overflow:auto;touch-action:pan-y;border-radius:30px;text-align:center}
+.card *{touch-action:pan-y}
+h1{font:bold clamp(31px,6vh,48px)/1.1 Georgia,serif;margin:6px 0 12px;letter-spacing:-.045em}
+.eyebrow{font-weight:900;font-size:.75rem;letter-spacing:.18em;color:var(--leaf)}
+p{margin:10px 0 18px;text-wrap:balance;line-height:1.4}
+.choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:13px}
+.choices button{padding:10px 15px;border:2.5px solid var(--dark);border-radius:12px;box-shadow:0 2px var(--dark);flex:auto}
+#resume{background:var(--sun);flex-basis:100%}
+#minimap{width:100%;display:block}
+nav{flex-wrap:wrap;display:flex;justify-content:center;gap:15px;margin-top:17px;font-size:.82rem}a{color:var(--leaf)}
+@media(max-height:550px),(max-width:850px){#task{font-size:13px;height:40px;gap:5px;padding:0 10px}#task i{width:29px;height:29px}.circle{width:40px;height:40px;padding:8px}#top{gap:7px}#voice{padding:10px 57px 10px 21px;min-height:58px;bottom:42px}#voice em{width:34px;height:34px;right:10px;bottom:9px;font-size:21px}#voice.hint{max-width:calc(100vw - 294px);padding:9px 14px}section.card{padding:11px 24px 17px}p{font-size:14px;margin:5px 0}.choices button{padding:6px;font-size:14px}.eyebrow{font-size:11px}nav{margin-top:10px}h1{margin:1px 0 4px}}
+</style></head>
+<body><canvas id="play" aria-label="Laces in Brooklyn, playable 3D opening"></canvas><canvas id="effects"></canvas>
+<div id="cover" hidden>
+<div id="top"><button id="map" class="circle" aria-label="Block map" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M1 5L8 2L16 5L23 2V19L16 22L8 19L1 22ZM8 2V19M16 5V22"/></svg></button>
+<button class="circle" id="pause" aria-label="Pause and controls"><svg viewBox="0 0 22 22" fill="currentColor"><rect x="3" y="2" width="6" height="18" rx="2"/><rect x="13" y="2" width="6" height="18" rx="2"/></svg></button></div>
+<div id="task" role="status" hidden><i></i><span>Collect gum</span><b>0<small> / 10</small></b></div>
+<button id="talk" hidden>Talk</button>
+<button id="voice" hidden><span></span><em>›</em></button>
+<div id="pad" role="group" aria-label="Move joystick" hidden><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 13L50 5L58 13M42 87L50 95L58 87M13 42L5 50L13 58M87 42L95 50L87 58"/></svg><div id="nub"></div></div>
+<button id="jump" aria-label="Jump" hidden><svg viewBox="0 0 40 40" fill="currentColor"><path d="M6 4Q6 2 9 2H31Q34 2 34 4T31 6H9Q6 6 6 4M17 11Q20 8 23 11L34 23Q36 26 33 26H25V35Q25 38 22 38H18Q15 38 15 35V26H7Q4 26 6 23Z"/></svg></button></div>
+<div id="menu" hidden><section class="card"><div class="eyebrow">LACES　/　STORYBOOK 3D</div><h1>Brooklyn</h1>
+<canvas id="minimap" width="810" height="222" hidden></canvas><p id="info"></p>
+<div class="choices"><button id="resume">Resume</button><button id="restart">Play from wire</button><button id="ground">Start on sidewalk</button><button id="intro">Replay intro</button><button id="mute">Sound on</button></div>
+<!--more--></section></div>
+<!--scripts-->
+</body></html>

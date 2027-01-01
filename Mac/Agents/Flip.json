@@ -1,19 +1,24 @@
 {
-  "build": "2.18.685",
-  "date": "2026-12-30T10:51:46-05:00",
-  "finding": "All seven revised rigs matched between Parts and Rig Review over full cycles in eight directions. Fish Head’s neckline stayed visible on high arm swings. All 502 checks respected custom art, pivots, scaling, visibility and stacking.",
-  "next": "Confirm One Eye’s raised wrist and House Head’s cuff during a turn at phone size in Playtest.",
+  "build": "2.18.844",
+  "date": "2026-12-31T21:48:08-05:00",
+  "finding": "Bea candidate C vs 843. Across 3,856 placed and simulated street poses the shoes, satchel and strap retained their motion. Rear Left Talk showed at least 38 px of reach beyond the body at 220 px per world unit, up from 8. Nine edit fixtures passed 1,458 poses. Moved cap keeps its brim.",
+  "next": "Verify the packaged candidate and native persistence after integration. Playtest, distant sprites and a live mission conversation remain untested. Earlier Sal, Inspector and Fry Guys ear review remains separate.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "Laces/docs/ANIMATION_REVIEW.md": "916068cef8063584b059a732e3aef4940be5d1eb5eaa6d3da8c48f0e0835493f",
-    "QA_CHECKLIST.md": "043fd06664cf40f66d7827caa9568462a97c9fe4a70df8eb7c3a5f4d5584234a",
-    "FEEDBACK_LOG.md": "7ad6bc72a74b4020b14c408e5059102184c522e71ab1c87a71e15b7f5907ffab"
+    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
+    "FEEDBACK_LOG.md": "70135fac8af0da425c694ce952ee01c15f56fde7afb01ba6fe42478d9f902b4d",
+    "QA_CHECKLIST.md": "6836d84fd31e1f6c45d520e8fe4d3dcaad3b113a105f643dca1aaed3048dfb06",
+    "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
+    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
+    "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
+    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5"
   },
   "watch": {
-    "Laces/Animation-Lab.html": "d04684e162c8f1d5bd91e50f6f11fa549435776e7867ea8b669a64347ff8ab12",
-    "Laces/Character Parts.html": "18c08609058ff4f3cc00a26cb549a2cebc25528e64f841da5cac58e6d24a102f",
-    "Laces/Mac/live-motion.js": "e8e56ce645480a7fa188daabee180b6b7e0cfccff053e110ea532de3715886b1",
-    "Laces/Mac/rig-review.js": "e8f5b2607baf3bcc617c6b0151a3a259523f191406377744de28861fe4667253",
+    "Laces/Animation-Lab.html": "5f8c81d5369698cb95e13f51b85c6feda56e9800a882f8cf13db51eb1d4b3580",
+    "Laces/Character Parts.html": "5f0a391aaab4c294f1d262a0944adea8657b5f434263726101a9c7cf6b26c68d",
+    "Laces/Mac/live-motion.js": "c81e66c97bc342dd60555049fc9bdee964ad01afb9b3eaf9ab3e8b7db326408f",
+    "Laces/Mac/rig-review.js": "eda4ad963195834c5b67acbcf7186d7f59addb307c03d3aab76222e6a6c39a66",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1"
   }
 }

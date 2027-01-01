@@ -14,6 +14,15 @@
 #history summary{cursor:pointer;font-weight:600}
 #history small{font-size:11px}
 #notes{margin-top:6px}
+#remaining{font-size:13px;padding:6px;color:#206450}
+#remaining:disabled{opacity:.65;cursor:default}
+#votes button:first-child{flex:1.4}
+#votes button:last-child[aria-pressed=true]{background:#ffda77;color:#372b16;border-color:#b68039}
+#hint{font-size:12px;color:#694808}
+#inbox{width:min(710px,90vw);max-height:84vh;padding:20px;color:#232c26}
+#inbox h2{margin:0;font:700 26px Georgia}
+#inboxList button{display:block;width:100%;text-align:left;margin:7px 0;overflow-wrap:anywhere}
+#inboxList p{font-weight:400;margin:5px 0 0;white-space:pre-wrap}
 #referenceBox{border:1px dashed #96a99b;border-radius:12px;background:#fdfbf2;padding:10px;display:grid;gap:7px;font-size:13px;color:#415e52}
 #referenceBox:focus-within{outline:2px solid #206450}
 #referenceBox button{font-size:13px;padding:6px 9px}
@@ -28,12 +37,15 @@
 .held{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #art.carrying .panel:only-child{max-width:min(44vh,88%)}
 </style>
-<header><b class=logo>Laces</b> <span> &nbsp; / &nbsp; Cast review</span><div class=spacer></div><span id=count></span><button id=transfer>Transfer notes</button><button id=save>Export notes ↓</button></header>
+<header><b class=logo>Laces</b> <span> &nbsp; / &nbsp; Cast Review</span><div class=spacer></div><span id=count></span><button id=openNotes>Notes</button><button id=transfer>Transfer notes</button><button id=save>Export notes ↓</button></header>
 <main><div id=roundbar hidden><span id=roundStatus role=status>Loading rounds…</span><button id=report hidden>Open Cast Rounds</button><button id=submitRound disabled>Submit round</button></div><nav id=filters></nav><div id=empty hidden>No matches. Try a different name or group.</div>
 <section id=focus><figure><div id=art></div><figcaption><label id="holdingLabel">Holding<select id="holding" aria-label="Holding"><option value="-1">None</option></select></label><button id=compare>Compare with cast</button><button id=zoom>Enlarge ↗</button><a id=raw target=_blank>Full PNG</a></figcaption></figure>
 <aside><div class=row><small id=position></small><div class=spacer></div><button id=prev aria-label=Previous>←</button><button id=next aria-label=Next>→</button></div>
 <h1 id=who></h1><small id=role></small><p id=description></p>
-<div class=actions id=votes></div><div id=history hidden></div><label for=notes><strong>New feedback</strong></label><textarea id=notes placeholder="What would you change?" aria-label="Review notes"></textarea>
+<button id=remaining title="Next unrated character in this search and group"></button>
+<div class=actions id=votes role=group aria-label="Review this character"></div><div id=history hidden></div><label for=notes><strong>New feedback</strong></label>
+<div id=hint role=status hidden>Add a note to include this revision in a round.</div>
+<textarea id=notes placeholder="What would you change?" aria-describedby=hint aria-label="Review notes"></textarea>
 <div id=referenceBox>
 <strong>Image reference · Optional</strong>
 <div class=row><button id=pasteRef>Paste here ⌘V</button><button id=chooseRef>Choose image…</button><input hidden type=file id=refFile accept="image/*"></div>
@@ -41,9 +53,10 @@
 <div id=refStatus role=status></div>
 </div><div style="font-size:13px;margin-top:8px">Like it with no notes removes a sheet from Revised. Find it again in All.</div><div id=local>Notes stay in this browser. The game stays unchanged.</div></aside></section>
 <hr><small id=heading></small><div id=grid></div></main>
-<dialog id=copybox><h2>Transfer review notes</h2><p>Copy this text in the browser. In Cast Review in Scribble Animator, paste it here and choose Import.</p>
+<dialog id=copybox><h2>Transfer review notes</h2><p>Copy this text in the browser. In Cast Review in Scribble Studio, paste it here and choose Import.</p>
 <textarea id=transferText aria-label="Transfer data" style="height:140px"></textarea><p id=message role=status></p><div class=row><button id=selectAll>Select all</button><button id=importNotes>Import</button><button id=cancel>Close</button></div></dialog>
 <dialog id=large><form method=dialog><button style="float:right">Close ×</button></form><div id=big></div></dialog>
+<dialog id=inbox aria-labelledby=inboxTitle><form method=dialog class=row><h2 id=inboxTitle>Cast notes</h2><div class=spacer></div><button>Close</button></form><div id=inboxList></div></dialog>
 <script>
 const references=/*REFERENCES*/{};
 const sheets=/*CAST*/[], cast=sheets.filter(c=>c.kind!=='reader'&&!c.aliasOf), $=id=>document.getElementById(id), key='laces-review-509';
@@ -134,7 +147,7 @@ function setReference(id,reference){
 async function attach(file){
  if(!file||!items.length)return
  if(embedded&&!roundState?.references){
-  $('refStatus').textContent='Quit and reopen Scribble Animator to enable image references.'
+  $('refStatus').textContent='Quit and reopen Scribble Studio to enable image references.'
   return
  }
  const id=selected.id
@@ -171,7 +184,7 @@ $('chooseRef').onclick=()=>$('refFile').click()
 $('refFile').onchange=e=>{attach(e.target.files[0]);e.target.value=''}
 $('removeRef').onclick=()=>setReference(selected.id,'')
 document.addEventListener('paste',e=>{
- if($('large').open||$('copybox').open||e.target===search||!items.length)return
+ if($('large').open||$('copybox').open||$('inbox').open||e.target===search||!items.length)return
  const image=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))||
   Array.from(e.clipboardData?.items||[]).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile()
  if(image){e.preventDefault();attach(image)}
@@ -209,7 +222,36 @@ function renderHistory(){
  }
  box.hidden=!seen.size
 }
+function openNotes(){
+ const list=$('inboxList')
+ list.replaceChildren()
+ const groups={Drafts:[],Submitted:[],Votes:[]}
+ for(const c of cast){
+  const id=c.id,draft=newNote(id).trim(),ref=draftRef(id),vote=record[id]?.vote
+  const earlier=[...(roundState?.rounds||[])].reverse().find(r=>r.record[id]?.note?.trim())?.record[id]
+  if(!draft&&!ref&&!vote&&!earlier)continue
+  const button=btn([c.name,vote].filter(Boolean).join(' · '),()=>{
+   $('inbox').close()
+   if(!items.includes(c)){group='All';search.value='';nav()}
+   selected=c;filter();window.scrollTo(0,0)
+  })
+  const description=draft||(ref?'Image attached':earlier?.note)
+  if(description){
+   const p=document.createElement('p');p.textContent=description;button.append(p)
+  }
+  groups[draft||ref?'Drafts':earlier?'Submitted':'Votes'].push(button)
+ }
+ for(const [name,buttons] of Object.entries(groups))if(buttons.length){
+  const h=document.createElement('h3')
+  h.textContent=name+' · '+buttons.length
+  list.append(h,...buttons)
+ }
+ if(!list.children.length)list.textContent='Your notes and votes will appear here.'
+ if(!$('inbox').open)$('inbox').showModal()
+}
+$('openNotes').onclick=openNotes
 function updateSubmit(){
+ $('hint').hidden=data().vote!=='Revise'||!!data().note?.trim()
  if(!embedded||!roundState)return
  const last=roundState.rounds.at(-1)
  const changes=cast.filter(({id})=>newNote(id).trim()||
@@ -218,7 +260,10 @@ function updateSubmit(){
  const missing=cast.filter(({id})=>draftRef(id)&&!newNote(id).trim())
  button.disabled=missing.length>0||attaching.size>0||!changes.length||savedSerial!==saveSerial||submitting||roundState.busy
  button.textContent=submitting?'Starting…':roundState.busy?'In progress':(roundState.retry?'Retry':'Submit round')+(changes.length?' · '+changes.length:'')
- $('roundStatus').textContent=missing.length?'Add feedback for the image attached to '+missing.map(c=>c.name).join(', ')+'.':roundState.notice+(changes.length?'  '+changes.map(c=>c.name).join(', '):'')
+ $('roundStatus').textContent=missing.length?'Add feedback for the image attached to '+missing.map(c=>c.name).join(', ')+'.':
+  attaching.size?'Saving image…':savedSerial!==saveSerial?'Waiting for feedback to save.':
+  !changes.length&&!roundState.busy?'Votes save automatically. Add a note to submit a round. '+(roundState.notice||''):
+  (roundState.notice||'')+(changes.length?'  '+changes.map(c=>c.name).join(', '):'')
  $('report').hidden=!roundState.report
 }
 $('submitRound').onclick=()=>{
@@ -229,17 +274,19 @@ $('submitRound').onclick=()=>{
 $('report').onclick=()=>window.parent.postMessage({castAction:'report'},'*')
 if(embedded){
  $('roundbar').hidden=false
- $('roundStatus').textContent='Reopen Scribble Animator if Submit stays unavailable after updating.'
+ $('roundStatus').textContent='Reopen Scribble Studio if Submit stays unavailable after updating.'
  $('local').textContent='Loading saved reviews…'
  window.addEventListener('message',e=>{
   if(e.source!==window.parent)return
   const msg=e.data
+  if(msg?.castAction==='openNotes')openNotes()
   if(msg?.castAction==='reference')refRequests.get(msg.id)?.finish(msg.image)
   if(msg?.castAction==='loaded'){
    const local=record
    record={...local,...msg.record}
    if(saveSerial)record={...record,...local}
    nav();filter()
+   if($('inbox').open)openNotes()
    $('local').textContent='Autosave · Object Reviews.json'
    if(saveSerial||Object.keys(local).some(id=>!Object.hasOwn(msg.record,id)))persist()
   }
@@ -249,6 +296,7 @@ if(embedded){
    if(!msg.references)$('pasteRef').textContent='Restart app to enable image paste'
    renderHistory();renderReference();updateSubmit()
    if($('notes').value===oldDraft)$('notes').value=newNote(selected.id)
+   if($('inbox').open)openNotes()
   }
   if(msg?.castAction==='saved'&&msg.serial===saveSerial){
    if(msg.ok)savedSerial=msg.serial
@@ -265,17 +313,28 @@ function persist(){
  }
  progress()
 }
+function vote(v){
+ if(!items.length)return
+ const before=pending(selected),id=selected.id,next=data().vote===v?'':v
+ record[id]={...data(),reference:draftRef(id)||undefined,note:$('notes').value,vote:next}
+ delete record[id].voteBeforeNote
+ if(!record[id].reference)delete record[id].reference
+ persist()
+ if(before!==pending(selected))refreshQueue()
+ if(next==='Revise'&&!record[id].note.trim())$('notes').focus()
+}
+const voteButtons=['Keep','Like','Revise'].map((v,i)=>btn(['Keep current','Like it','Revise'][i],()=>vote(v)))
+voteButtons[1].title='Like it (L)'
+voteButtons[1].setAttribute('aria-keyshortcuts','L')
+$('votes').replaceChildren(...voteButtons)
 function progress(){
  updateSubmit()
+ const remaining=items.filter(c=>!record[c.id]?.vote)
+ $('remaining').textContent=remaining.length?'Next unrated · '+remaining.length:'All rated'
+ $('remaining').disabled=!remaining.some(c=>c!==selected)
  $('count').textContent=cast.filter(c=>record[c.id]?.vote).length+' / '+cast.length+' reviewed'
  for(let c of items){let b=$('card-'+c.id);b.classList.toggle('active',c===selected);let tag=b.lastChild;tag.textContent=record[c.id]?.vote||(record[c.id]?.note?'Note':record[c.id]?.reference?'Image':'');tag.hidden=!tag.textContent}
- $('votes').replaceChildren(...['Keep','Like','Revise'].map((v,i)=>btn(['Keep current','Like it','Revise'][i],()=>{
-  const before=pending(selected)
-  record[selected.id]={...data(),reference:draftRef(selected.id)||undefined,note:$('notes').value,vote:data().vote===v?'':v}
-  if(!record[selected.id].reference)delete record[selected.id].reference
-  persist()
-  if(before!==pending(selected))refreshQueue()
- },data().vote===v)))
+ voteButtons.forEach((button,i)=>button.setAttribute('aria-pressed',data().vote===['Keep','Like','Revise'][i]))
 }
 /*PROP_ART*/
 // Attach to the native 550 × 720 sheet in quarter-size coordinates.
@@ -348,7 +407,15 @@ function renderPoses(){
 }
 $('notes').oninput=()=>{
  const before=pending(selected)
- record[selected.id]={...data(),reference:draftRef(selected.id)||undefined,note:$('notes').value}
+ const current=data(),note=$('notes').value,updated={...current,reference:draftRef(selected.id)||undefined,note}
+ if(note.trim()&&!newNote(selected.id).trim()){
+  updated.voteBeforeNote=current.vote||''
+  updated.vote='Revise'
+ }else if(!note.trim()&&'voteBeforeNote' in current){
+  updated.vote=current.voteBeforeNote
+  delete updated.voteBeforeNote
+ }
+ record[selected.id]=updated
  if(!record[selected.id].reference)delete record[selected.id].reference
  if(!attaching.has(selected.id))$('refStatus').textContent=draftRef(selected.id)&&!$('notes').value.trim()?'Describe the reference in your feedback before submitting.':''
  persist()
@@ -369,7 +436,17 @@ $('art').onclick=$('zoom').onclick=()=>{let d=$('art').cloneNode(true);d.removeA
 $('large').onclick=e=>{if(e.target===$('large'))$('large').close()}
 function step(n){if(items.length){selected=items[(items.indexOf(selected)+n+items.length)%items.length];show()}}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
-document.onkeydown=e=>{if($('large').open||$('copybox').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}
+$('remaining').onclick=()=>{
+ const i=items.indexOf(selected)+1
+ const next=[...items.slice(i),...items.slice(0,i)].find(c=>!record[c.id]?.vote)
+ if(next){selected=next;show()}
+}
+document.onkeydown=e=>{
+ if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.isContentEditable||
+   $('large').open||$('copybox').open||$('inbox').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return
+ if(e.key==='l'||e.key==='L'){e.preventDefault();if(!e.repeat)vote('Like')}
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+}
 
 $('transfer').onclick=()=>{
  $('transferText').value=JSON.stringify({type:'laces-cast-v1',record})
@@ -425,7 +502,8 @@ $('save').onclick=()=>{
  a.download=name;a.href=URL.createObjectURL(blob);a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-let last=location.hash.slice(1)
+const openWithNotes=location.hash==='#notes'
+let last=openWithNotes?'':location.hash.slice(1)
 try{if(!last)last=localStorage.getItem(key+'-last')}catch{}
 // Old Reader bookmarks open the original character with its activity selected.
 last=sheets.find(c=>c.id===last)?.aliasOf||last
@@ -434,5 +512,6 @@ if(legacy)holding.value=String(readerParts(legacy.i).prop)
 selected=cast.find(c=>c.id===last)||cast.find(c=>c.id==='r'+readerHeads[legacy?.i])||cast[1]
 if(legacy||!pending(selected))group='All'
 nav();filter()
+if(openWithNotes)openNotes()
 if(embedded)window.parent.postMessage({castAction:'load'},'*')
 </script></html>

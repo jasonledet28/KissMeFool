@@ -1,6 +1,9 @@
 // A street prop and an inspection camera share the same open-topped model.
-function dumpsterDive(){
- const T=THREE,ink='#261f1c',paper='#fff4d9'
+function dumpsterPreset(){
+ return {kind:'dumpsters',body:'green',lid:'ribbed',wheels:'steel',handle:'bar',seal:'both'}
+}
+function dumpsterParts(T,surfaceY){
+ const ink='#261f1c',paper='#fff4d9'
  const cube=new T.BoxGeometry(),plane=new T.PlaneGeometry(),paints=new Map()
  function paint(color){
   if(!paints.has(color))paints.set(color,new T.MeshBasicMaterial({color,side:T.DoubleSide}))
@@ -64,9 +67,35 @@ function dumpsterDive(){
   g.restore()
   draw('M-12 -83 C-40 -106 -4 -109 -18 -134 M18 -82 C2 -95 31 -101 21 -121',null,10,paper)
  }
- const label=panel(sanitationSeal)
+ const label=panel(sanitationSeal),stock=dumpsterPreset()
+ const tire=new T.CylinderGeometry(.113,.113,.13,16),hubShape=new T.CylinderGeometry(.047,.047,.135,12)
+ const steamShape=new T.TubeGeometry(new T.CatmullRomCurve3([0,1,2,3,4].map(j=>new T.Vector3(.04*Math.sin(j*1.8),j*.073,0))),14,.021,6,false)
+ const panels=new Map(),solid=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ // Pack each rigid set in local space. The hinge, wheels, labels and
+ // moving steam keep independent transforms in both cameras.
+ function pack(parent,key){
+  const boxes=parent.children.filter(m=>m.geometry===cube&&!m.userData.leg)
+  if(!panels.has(key)){
+   const positions=[],colors=[],indices=[],p=cube.attributes.position
+   for(const m of boxes){
+    const start=positions.length/3,c=m.material.color
+    for(let i=0;i<p.count;i++){
+     positions.push(p.getX(i)*m.scale.x+m.position.x,p.getY(i)*m.scale.y+m.position.y,p.getZ(i)*m.scale.z+m.position.z)
+     colors.push(c.r,c.g,c.b)
+    }
+    for(const j of cube.index.array)indices.push(start+j)
+   }
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   g.setIndex(indices);panels.set(key,g)
+  }
+  parent.remove(...boxes)
+  mesh(parent,panels.get(key),solid,0,0,0)
+ }
  function build(site){
-  const b=new T.Group(),color='#39705a'
+  const q=site.fixtureKit?.kind==='dumpsters'?site.fixtureKit:stock
+  const b=new T.Group(),color=q.body==='denim'?'#526878':q.body==='clay'?'#bd7857':'#39705a'
   const wheels=[]
   b.name=site.tag+' dumpster'
   const dark='#363735',inner='#45453b'
@@ -80,33 +109,38 @@ function dumpsterDive(){
    slab(b,ink,s*.95,1.15,0,.1,.09,1.1)
    slab(b,ink,s*.99,.91,0,.08,.105,.47)
    slab(b,color,s*1.025,.925,0,.03,.055,.43)
-   const sign=mesh(b,plane,label,0,.695,s*.557)
-   sign.scale.set(.735,.735,1);sign.rotation.y=s<0?Math.PI:0
+   if(q.seal!=='off'&&(s>0||q.seal!=='front')){
+    const sign=mesh(b,plane,label,0,.695,s*.557)
+    sign.scale.set(.735,.735,1);sign.rotation.y=s<0?Math.PI:0
+   }
    for(const t of [-1,1]){
     slab(b,ink,s*.922,.68,t*.536,.061,.94,.058)
     slab(b,ink,s*.747,.68,t*.555,.045,.82,.025)
     const x=s*.75,z=t*.38
     const leg=slab(b,ink,x,.16,z,.11,.14,.12)
-    const wheel=mesh(b,new T.CylinderGeometry(.113,.113,.13,16),ink,x,.11,z)
-    const hub=mesh(b,new T.CylinderGeometry(.047,.047,.135,12),'#968776',x,.11,z)
+    leg.userData.leg=true
+    const wheel=mesh(b,tire,ink,x,.11,z)
+    const hub=mesh(b,hubShape,q.wheels==='black'?dark:'#968776',x,.11,z)
     wheel.rotation.z=hub.rotation.z=Math.PI/2
     wheels.push({x,z,leg,wheel,hub})
    }
   }
+  pack(b,'body:'+color)
   const lid=new T.Group();lid.name='Hinge';lid.position.set(0,1.2,-.57);b.add(lid)
   slab(lid,ink,0,.035,.57,2.08,.095,1.23)
   slab(lid,dark,0,.085,.57,2,.055,1.16)
-  for(let i=-4;i<=4;i++){
+  if(q.lid!=='smooth')for(let i=-4;i<=4;i++){
    slab(lid,ink,i*.21,.119,.57,.083,.04,1)
    slab(lid,'#65665a',i*.21,.14,.57,.055,.015,.956)
    slab(lid,dark,i*.21,-.02,.57,.071,.028,1)
   }
   slab(lid,ink,0,.02,1.2,.53,.09,.13)
-  slab(lid,'#928979',0,.033,1.267,.41,.031,.01)
+  if(q.handle==='inset')slab(lid,dark,0,.033,1.267,.32,.047,.01)
+  else slab(lid,'#928979',0,.033,1.267,.41,.031,.01)
+  pack(lid,'lid:'+q.lid+':'+q.handle)
   const steam=new T.Group();steam.name='Scent';b.add(steam)
   for(let i=-1;i<=1;i++){
-   const line=new T.CatmullRomCurve3([0,1,2,3,4].map(j=>new T.Vector3(.04*Math.sin(j*1.8),j*.073,0)))
-   mesh(steam,new T.TubeGeometry(line,14,.021,6,false),'#add457',i*.165,1.39,0)
+   mesh(steam,steamShape,'#add457',i*.165,1.39,0)
   }
   b.userData.fitGrade=(X,Z,a,k)=>{
    const c=Math.cos(a),s=Math.sin(a),y=surfaceY(X,Z)
@@ -127,6 +161,10 @@ function dumpsterDive(){
   b.userData.fitGrade(...site.pt,site.yaw,1)
   return b
  }
+ return {build,slab,mesh,plane,ink,paper}
+}
+function dumpsterDive(){
+ const T=THREE,{build,slab,mesh,plane,ink,paper}=dumpsterParts(T,surfaceY)
  function wisp(b,t){
   const g=b.getObjectByName('Scent')
   g.rotation.y=cam.rotation.y-b.rotation.y
@@ -189,7 +227,7 @@ function dumpsterDive(){
   bin.traverse(o=>{
    if(!o.isMesh)return
    const m=o.material
-   if(!inspectionPaint.has(m))inspectionPaint.set(m,new T.MeshBasicMaterial({color:m.color,map:m.map,side:T.DoubleSide,alphaTest:m.alphaTest}))
+   if(!inspectionPaint.has(m))inspectionPaint.set(m,new T.MeshBasicMaterial({color:m.color,map:m.map,vertexColors:m.vertexColors,side:T.DoubleSide,alphaTest:m.alphaTest}))
    o.material=inspectionPaint.get(m)
   })
   // The lid, cheese targets and reaching laces share model-space coordinates.

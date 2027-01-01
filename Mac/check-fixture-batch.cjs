@@ -1,4 +1,4 @@
-// node Mac/check-fixture-batch.cjs [packaged Resources directory or runtime.js]
+// node Mac/check-fixture-batch.cjs [Resources directory or runtime.js] [original Resources directory]
 // Compare the same pen with and without packing, point-for-point, including
 // the two world shadow endpoints and the reversible model detail control.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
@@ -18,13 +18,14 @@ const bundle=process.argv[2]&&(fs.statSync(process.argv[2]).isDirectory()?proces
 if(bundle){
  const packaged=fs.readFileSync(path.join(bundle,'runtime.js'),'utf8')
  assert(packaged.includes(read('corner')),'Stale storefront geometry')
+ assert(packaged.includes('railMaster3(THREE,cache,artId,opt)'),'Missing placed rail sharing')
  for(const part of [...shared,controls,instance,feet,pack,model])assert(packaged.includes(part),'Stale '+part.slice(0,45))
 }
 const stamps=Function('T','scene','items',instance)
 const fit=Function('model','group','surfaceY',feet)
 function make(packed){
  const scene=new T.Scene()
- return Function('scene',[controls,...shared,packed?pack:'',model,'return {streetModel3,streetKit,detailControl,blockFixture,scene,fixtureDefault}'].join('\n'))(scene)
+ return Function('scene',[controls,...shared,packed?pack:'',model,'return {streetModel3,streetKit,detailControl,blockFixture,scene,fixtureDefault,rail:typeof railMaster3==="function"&&railMaster3}'].join('\n'))(scene)
 }
 const plain=make(false),compact=make(true)
 function sample(api,id,opt,count,shade,grade){
@@ -90,7 +91,9 @@ function check(id,opt={},count=1,shade=false,grade=false,active=true){
   assert.equal(y.saved,(full-y.triangles)*count,id)
   assert.deepEqual(x.faces,y.faces,id+' at '+pct+'%')
   if(active){
-   assert(y.calls<=1+Number(!!opt.studyOutlines)+Number(shade),id+' calls '+y.calls)
+   // At-grade boards and feet stay editable separately from fixed surfaces.
+   const gradeRun=['crate','fruit','table','parasol'].includes(id)
+   assert(y.calls<=1+Number(!!opt.studyOutlines)+Number(shade)+Number(gradeRun),id+' calls '+y.calls)
    assert(y.bytes<x.bytes,id+' bytes '+y.bytes+' vs '+x.bytes)
   }else assert.equal(y.calls,x.calls,id)
   summary??={id,triangles:x.triangles,draws:x.calls,packedDraws:y.calls,bytes:x.bytes,packedBytes:y.bytes}
@@ -105,22 +108,41 @@ function measure(label,ids,shade=false){
   check(id,{tone:3},4,shade)
   if(!shade)check(id,{tone:1,studyOutlines:true})
   const fixtureKit=compact.fixtureDefault(id)
-  if(fixtureKit)check(id,{tone:2,fixtureKit},1,shade,true)
+  if(fixtureKit){
+   check(id,{tone:2,fixtureKit},1,shade,true)
+   const draw=options=>sample(compact,id,{tone:2,...options},1,shade)(100)
+   assert.deepEqual(draw({fixtureKit}),draw({}),id+' explicit preset must match its stock placement')
+  }
  }
  console.log(label,ids.length,'types,',totals.triangles,'triangles,',totals.draws,'→',totals.packedDraws,'draws,',totals.bytes,'→',totals.packedBytes,'geometry bytes')
 }
 measure('Signs',['stop','yield','noPark','oneway','cycle','post','streetPair','bus'])
+measure('Chalk menu',['board'])
+// Both faces of the menu and the entire transit badge should survive
+// batching on sloping sidewalks, including the saved kit's custom mount.
+for(const tone of [0,1,2,3]){
+ for(const id of ['board','bus']){
+  const {packedDraws,triangles}=check(id,{tone},1,false,true)
+  assert.equal(packedDraws,1)
+  assert(triangles<=(id==='board'?650:1050),id+' triangle budget')
+ }
+ const kit=compact.fixtureDefault('stop')
+ kit.faces[0]={face:'bus',angle:90,y:162,text:''}
+ check('stop',{tone,fixtureKit:kit},4)
+}
 for(const id of ['traffic','signal'])check(id,{tone:0,live:true},1,false,false,false)
 
 const sign=compact.fixtureDefault('post')
 sign.faces[2]={face:'parking',angle:180,y:78,text:'2 HR'}
 check('post',{tone:1,fixtureKit:sign},4)
+measure('Market',['crate','fruit','table','parasol'],true)
 measure('Lights',['lamp','globe','lantern','parkLight'],true)
 for(const pole of ['green','park','iron']){
  const lamp={...compact.fixtureDefault('globe'),pole,arm:'curve',banner:'left',angle:90,head:'parkLight'}
  check('globe',{tone:0,fixtureKit:lamp},4,true)
 }
 measure('Fences',['fence','chainFence','chainGap','woodFence','stoneFence'])
+measure('Rooftop tanks',['roof'])
 check('fence',{tone:0,capScale:[.9,.8,1.3],footScale:.82},4)
 for(const panel of ['iron','wood','stone','wire']){
  const gates=new Set()
@@ -190,3 +212,86 @@ function storefronts(){
  console.log(Object.keys(api.fixtureParts).length,'part cards and',api.fixtureGroups.shops.length,'shops passed all four displays',totals.length?'with up to '+Math.max(...totals.map(o=>o.added))+' extra triangles per stocked shop':'(source art)')
 }
 storefronts()
+
+
+// The same cached master must tolerate independent live edits and changing
+// detail levels. Check these against fresh panel drawings, not just counts.
+function placedRails(){
+ const cache=new Map(),{scene,detailControl,rail,fixtureDefault,streetModel3}=compact
+ for(const id of ['fence','chainFence','chainGap','woodFence','stoneFence']){
+  const opt={tone:0,footScale:.81,capScale:id==='fence'?[1,.75,1.2]:undefined}
+  const a=rail(T,cache,id,opt)
+  a.position.set(5,8,1)
+  a.scale.setScalar(.2)
+  a.visible=false
+  a.userData.selected=true
+  const b=rail(T,cache,id,{...opt})
+  assert.notEqual(a,b)
+  assert.notEqual(a.children[0],b.children[0])
+  assert.equal(b.position.x,0)
+  assert.equal(b.scale.y,1)
+  assert(b.visible&&!b.userData.selected)
+  const g=b.children[0].geometry
+  assert.equal(g,a.children[0].geometry)
+  const resized={...opt,footScale:1.36}
+  const draw=rail(T,cache,id,resized),fresh=streetModel3(T,id,resized)
+  assert.equal(g===draw.children[0].geometry,id!=='fence',id)
+  assert.deepEqual(draw.children[0].geometry.attributes.position.array,fresh.children[0].geometry.attributes.position.array)
+  const changed=rail(T,cache,id,{...opt,fixtureKit:{...fixtureDefault(id),ends:'right'}})
+  assert.notEqual(g,changed.children[0].geometry)
+  assert.notEqual(g,rail(T,new Map(),id,opt).children[0].geometry)
+  scene.clear();scene.add(a,b,fresh,draw)
+  const full=g.index.count
+  for(const pct of [35,70,100]){
+   detailControl.set(pct)
+   assert.deepEqual(draw.children[0].geometry.index.array,fresh.children[0].geometry.index.array)
+   detailControl.reset()
+   a.children[0].onBeforeRender()
+   b.children[0].onBeforeRender()
+   assert.equal(detailControl.saved,2*((full-g.index.count)/3))
+  }
+ }
+ console.log('Five placed rail families share geometry across independent transforms and restore full detail')
+}
+placedRails()
+
+// Optional comparison with an earlier package. Keep all four palettes, both
+// shadow endpoints, district lettering and reversible triangle order intact.
+function compareOriginal(folder){
+ const source=fs.readFileSync(path.join(folder,'runtime.js'),'utf8')
+ const street=section(source,'const districtDefaults=','// Reader slots are separate')
+ const original=Function('scene','THREE',[controls,street,
+  'return {streetModel3,streetKit,detailControl,blockFixture,scene,fixtureDefault}'].join('\n'))(new T.Scene(),T)
+ const families={signs:['stop','yield','oneway','noPark','cycle','post','streetPair','bus','signal','traffic'],lights:['lamp','globe','lantern','parkLight'],fences:['fence','chainFence','chainGap','woodFence','stoneFence'],tanks:['roof']}
+ for(const [which,ids] of Object.entries(families)){
+  for(const id of ids)for(const tone of [0,1,2,3]){
+   const opt={tone,live:true,street:'PRESIDENT ST',avenue:'6 AV',footScale:.84,capScale:[1.2,.8,1.05]}
+   const legacy=original.fixtureDefault(id)
+   const options=[opt]
+   if(legacy&&tone===0)options.push({...opt,fixtureKit:legacy})
+   if(id==='traffic')options.push({...opt,mast:false},{...opt,mast:true,avenue:'PPW'})
+   if(id==='signal')options.push({...opt,live:false,stop:true},{...opt,live:false,stop:false})
+   for(const q of options){
+    const draw=api=>sample(api,id,q,1,which==='lights')
+    const a=draw(original),b=draw(compact)
+    for(const percent of [100,35,100]){
+     const x=a(percent),y=b(percent),label=id+(q.fixtureKit?' saved assembly':'')+' palette '+tone+' at '+percent+'%'
+     assert.equal(x.triangles,y.triangles,label)
+     if(id==='roof')assert(y.calls<=x.calls,label)
+    else assert.equal(x.calls,y.calls,label)
+     assert(y.bytes<=x.bytes,label)
+     assert.deepEqual(x.faces,y.faces,label)
+    }
+   }
+  }
+  console.log('Original',which,'match at full and reduced detail in all palettes')
+ }
+ for(const id of ['pizza','barber','books','gallery','bagel','deli','records','laundry','flowers','studio']){
+  for(const tone of [0,1,2,3])for(const side of [false,'rear'])for(const depth of [false,true]){
+   const art=api=>api.streetKit.facade(id,tone,side,true,3,depth)
+   assert(art(original)===art(compact),id+' stock shop drawing')
+  }
+ }
+ console.log('Ten shop drawings match original front and rear across all palettes')
+}
+if(process.argv[3])compareOriginal(process.argv[3])

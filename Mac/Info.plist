@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Scribble Lab</string>
+	<string>Scribble Studio</string>
 	<key>CFBundleExecutable</key>
 	<string>ScribbleAnimator</string>
 	<key>CFBundleIconFile</key>
@@ -11,13 +11,13 @@
 	<key>CFBundleIdentifier</key>
 	<string>com.jasonledet.scribble.animator</string>
 	<key>CFBundleName</key>
-	<string>Scribble Lab</string>
+	<string>Scribble Studio</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.18.824</string>
+	<string>2.18.852</string>
 	<key>CFBundleVersion</key>
-	<string>882</string>
+	<string>910</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSHighResolutionCapable</key>

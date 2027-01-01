@@ -1,33 +1,20 @@
 {
-  "build": "2.18.681",
-  "date": "2026-12-30T10:15:54-05:00",
-  "finding": "The installed dog beach reused two identical drawings. In the revised source four distinct dogs paddle, sniff, bow and bound. A 45-second route check kept the west walk clear and the three land dogs dry. Rechecked terrier ears in 600 frames.",
-  "next": "Approach the beach from the track. Watch the corgi bow and the swimmer return with a ball. Check paws and shadows at shoe height on both banks.",
+  "build": "2.18.850",
+  "date": "2026-12-31T22:21:40-05:00",
+  "finding": "850 Bea has a solid folded flap, gold clasp and rivets. Both strap tips follow the pouch in both profile Walk and Run cycles. The saved art remains the custom fallback. Signed package and 1514 archived files verified.",
+  "next": "Review with Jason which area he meant by missing color. Small jagged arm overlap remains on enlarged Front Right Walk. Live session left alone per F1229.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
-    "FEEDBACK_LOG.md": "40cb003bf1b8195feb4c3ad34386886628af41701cfd7e44937b0e5f206011f6",
-    "QA_CHECKLIST.md": "37608dd66919d446b09484fb427f81b97cd0171942d1ee5061d43d395a53ffb4",
-    "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "Laces/README.md": "f1d65be03aef81bd2fb36b755e4bd1bb00eec8a7d0d94ab8ba74f10d931a09b3",
-    "Laces/docs/CHARACTER_PARTS.md": "13f3161aa8e7a4e871f0bb24625e7ea4f19b832a0f052883d59a16215fcf5508",
-    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a",
-    "Laces/docs/ANIMATION_REVIEW.md": "a739f60fe24f000e58f22e970d80067b6f6aa1c450b2d50bc54868c56f7151f5",
-    "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "Laces/docs/RIG_SPEC.md": "b4b6346ebd51e08a402867ab897a8e9ab9f43a1d66e619f66fb73361b8d92146",
-    "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
-    "Laces/docs/ANIMATION_LIST.md": "cec0ccb61427422595a9576dac78a1ae0002b25d558d66fe428c7c5a336e3746",
-    "Laces/docs/personalities.md": "1dd3078e884817273f71bbebdff45e0562286b412f9592cfe2e62f98136303b7",
-    "Laces/docs/BIRD_PERSONALITIES.md": "fd06712c7f16612fc67159447d77e73ec78c6fea44c4ad5e66ce7cb050302253",
-    "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4"
+    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
+    "FEEDBACK_LOG.md": "60d71b6bd5819740f84c7dff3bd2af9a3892dab2acb4d640bbd50c9976ce7973",
+    "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
+    "QA_CHECKLIST.md": "ffba15f2b2e5e3d99a56b4b6dfa39344f5926c34ba0943fba0e87f3c3abf1030",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },
   "watch": {
     "Laces/Mac/character-creator.js": "50d1b048fe3efe5a08b6b0fbdeef6397a79a8210291d86eadb5e50fad7d7b4f5",
     "Laces/Mac/creator-model.js": "ad07b5f2b7013374f33c2a73cca2e3dafb0e22a4e5b73fb19a32d3460ead4ba1",
     "Laces/Mac/human-fittings.js": "5b192201e6274f5b94c8e168620f780ffe1759a22e165e3a700e874b31b8af59",
-    "Laces/Mac/residents.js": "09d44f3f0fe9727b819caf307ad7d43c9755f798f743bc8026666eeeebb2c502"
+    "Laces/Mac/residents.js": "8a58cb493d0deb0cf54ab44868657b975f3c295699959d2669629d653755b107"
   }
 }

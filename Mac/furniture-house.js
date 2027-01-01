@@ -102,7 +102,7 @@
   const L=(c,x,y,z,u,v,w,r,top=r)=>rod([x/100,y/100,z/100],[u/100,v/100,w/100],r/100,c,top/100)
   const E=(c,x,y,z,w,t,d,a=0)=>add(new T.SphereGeometry(.01,12,8).scale(w,t,d).rotateZ(a).translate(x/100,y/100,z/100),c)
   const ring=(c,x,y,z,r,t,angle=0,arc=tau)=>add(new T.TorusGeometry(r/100,t/100,6,24,arc).rotateZ(angle).translate(x/100,y/100,z/100),c)
-  const oval=(c,y,w,t,d)=>add(new T.CylinderGeometry(.005,.005,t/100,32).scale(w,1,d).translate(0,y/100,0),c)
+  const oval=(c,y,w,t,d)=>add(new T.CylinderGeometry(.005,.005,t/100,32).scale(w,1,d).translate(0,y/100,0),c,{ovalRadius:Math.sqrt(w*d)/200})
   function turned(c,x,y,z,profile){
    let [last,r]=profile[0]
    for(const [v,u] of profile.slice(1)){

@@ -13,6 +13,6 @@ for(const [i,p] of palettes.entries()){
  assert.deepEqual(Object.keys(uses).sort(),Object.keys(p).filter(k=>k!=='name').sort())
 }
 assert(!/localStorage|sessionStorage|postMessage/.test(script))
-assert(read('navigation.js',dir).includes("name==='Color Palette'?'<small>STYLE GUIDE</small>'"))
+assert.match(read('navigation.js',dir),/\['DESIGN',[\s\S]*?\['Color Palette',/)
 assert(read('editor.js',dir).includes('Color-Palette.html?tone=${encodeURIComponent(street.tone)}'))
 console.log('Style Guide · all 76 street colors, swatch labels and district palette link match.')

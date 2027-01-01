@@ -86,7 +86,7 @@ function cornerPen(parent,palette,styled=false,distant=null,home=false){
  return {box,oval,rod,stroke,lintel,finish,mark:lines?.mark}
 }
 
-function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWall=null){
+function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWall=null,parts=null){
  const id=o.artId,home=['stoop','tile','bay','flats'].includes(id)
  const kit=streetKit.building(id,o.kit,windowFrame),right=kit.entry==='right',shop=kit.shop
  const turn=(o.turn||0)*Math.PI/2,cs=Math.round(Math.cos(turn)),sn=Math.round(Math.sin(turn))
@@ -148,7 +148,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   const entry=streetKit.shopDoors[id]
   shopDoor(entry.x,ground+entry.top,entry.r,ground+164,6)
  }
- const doorX=right?163:28
+ const doorX=kit.doorway?.doorX??28
  const ground=h-166
  const trim=c[kit.shopTrim]||({electronics:c.denim,sole:sand,soda209:'#343936',unionMarket:'#ab493b',pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
  if(home){
@@ -360,7 +360,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   box(128,ground+15,2,245,29,6,brown,1,0,true)
   box(102,ground+39,9,192,13,20,trim,1)
  }else if(shop){
-  const left=['records','deli','studio'].includes(id),x=left?84:18,u=left?15:183
+  const {windowX:x,doorX:u}=kit.front
   if(id==='gallery'){
    shopDoor(u+4,ground+59,u+54,ground+164,9)
    box(212,ground+103,-62,29,36,3,umber,.6)
@@ -446,7 +446,8 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
  if(!['studio','library','movies','earlyCup'].includes(id)){
   const top=home?(right?paper:sand):trim
   box(128,7,4,250,8,16,top,1.2)
-  box(128,21,2,246,3,8,top,1,0)
+  if(kit.cornice!=='plain')box(128,21,2,246,3,8,top,1,0)
+  if(kit.cornice==='stepped')box(128,14,5,248,4,13,paper,.8)
  }
  box(128,h+5,-4,242,14,8,umber,.5)
  if(home){
@@ -457,7 +458,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
    const lo=j===5?0:30+(4-j)*11,hi=j===5?30:lo+11,top=9*(j+1)
    // The riser ends inside the cap so only the cream face covers the tread.
    box(mid,h-top/2+6.2,(lo+hi)/2,76,top+7.6,hi-lo,brown,.3)
-   box(mid,h-top+1.6,(lo+hi)/2,80,3.2,hi-lo+1,sand,.84)
+   box(mid,h-top+1.6,(lo+hi)/2,80,3.2,hi-lo+1,c[kit.treads],.84)
    levels.push({lo:z+lo*k,hi:z+hi*k,y:baseY+top*k})
    // The stair surface carries the shoes. Only the rails block lateral motion.
   }
@@ -475,18 +476,19 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
    }
    return prior?prior(px,pz,gait):null
   }
+  const rail=kit.rail==='pine'?pine:kit.rail==='brass'?yellow:ink
   for(const u of [mid-38,mid+38]){
    solid((u-128)*k,z+42*k,1.4*k,42*k)
-   stroke([[u,h-83,0],[u,h-83,30],[u,h-39,83],[u,h-10,83]],1.85)
-   for(let i=0;i<6;i++)rod([u,h-83+8.8*i,30+i*10.6],[u,h-54+9*i,30+i*10.6],1.03)
-   rod([u,h-83,13],[u,h-54,13],1.1)
+   stroke([[u,h-83,0],[u,h-83,30],[u,h-39,83],[u,h-10,83]],1.85,rail)
+   for(let i=0;i<6;i++)rod([u,h-83+8.8*i,30+i*10.6],[u,h-54+9*i,30+i*10.6],1.03,rail)
+   rod([u,h-83,13],[u,h-54,13],1.1,rail)
    oval(u,h-41,83,3.6,paper,1.2)
   }
   box(mid,h-55,12,40,1,18,pine,.45)
   for(let i=0;i<4;i++)rod([mid-14+9*i,h-56,5],[mid-14+9*i,h-56,19],.65,sand)
  }
  if(kit.tank){
-  const tank=streetModel3(T,'roof',{tone:o.tone})
+  const tank=parts?parts('roof:'+o.tone,()=>streetModel3(T,'roof',{tone:o.tone})):streetModel3(T,'roof',{tone:o.tone})
   tank.position.set(156,kit.roofY,-70);tank.scale.set(1,-.9,1);wall.add(tank)
  }
  if(kit.awning!=='off'){

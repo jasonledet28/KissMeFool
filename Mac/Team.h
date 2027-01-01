@@ -43,6 +43,8 @@ static NSDictionary *TeamStatus(NSURL *workspace,NSDictionary *profiles) {
   }
   if(valid&&[saved[@"date"] compare:base[@"date"]]!=NSOrderedAscending){
    for(NSString *key in @[@"date",@"finding",@"next",@"build"])entry[key]=saved[key];
+   id decision=saved[@"decision"];
+   entry[@"decision"]=[decision isKindOfClass:NSString.class]&&[decision length]<=320?decision:@"";
    base=saved;
   }else if(!valid)entry[@"pending"]=@YES;
   NSMutableArray *changed=[NSMutableArray array], *missing=[NSMutableArray array];

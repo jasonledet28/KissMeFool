@@ -80,3 +80,32 @@ for(const stage of ['done','gum']){
  P.z=0;tick();assert(!lace.visible&&!ball.userData.dribbling)
 }
 console.log('Loose basketball · fresh Playtest, gum hunt, sideline pickup, bounce, drop and drag passed')
+
+// Exercise the timing and reward functions actually shipped in the game.
+{
+ const meter=Function('mix','clamp',section('const shotDots=', 'function drawShot(r)')+
+  'return {shotRise,shotPower,shotFill,shotOdds}')(
+  (a,b,t)=>a+(b-a)*t,(x,a,b)=>Math.max(a,Math.min(b,x)))
+ const {shotRise,shotPower,shotFill,shotOdds}=meter
+ assert.deepEqual([0,1,2,3,4,5,5.99,6,7,8,8.001,8.499,8.5,8.999,9].map(shotOdds),
+  [1,2,4,5,10,20,20,35,55,75,90,90,95,95,100])
+ for(const base of [.45,.41,.37,.39]){
+  assert(shotRise(base,1)>shotRise(base,5)&&shotRise(base,5)>shotRise(base,10))
+  for(const d of [1,5,10]){
+   const rise=shotRise(base,d),end=2*rise+.09
+   const at=t=>shotOdds(shotFill(shotPower(t,rise)))
+   for(let i=0;i<=100;i++){
+    const t=rise*i/100
+    assert.equal(at(t),at(end-t),'same fill on rise and fall')
+   }
+   assert.equal(at(end+.1),1,'no second charge')
+   for(const hz of [20,24,30,60,120]){
+    const values=Array.from({length:Math.ceil(end*hz)+1},(_,i)=>at(i/hz))
+    const peak=values.indexOf(100)
+    assert(peak>0&&values.slice(0,peak).includes(75)&&values.slice(peak).includes(75),
+     'all-yellow and perfect releases must be reachable at '+hz+'Hz')
+   }
+  }
+ }
+ console.log('Basketball · distance, release bands and full-face timing passed')
+}

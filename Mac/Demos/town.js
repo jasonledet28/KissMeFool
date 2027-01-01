@@ -43,7 +43,12 @@ function makeTown3(key,bundle,images,solver=liveActor){
  // A replacement shoe carries its own surface. It must not switch
  // the wearer's face, hands, jacket and accessories to generic art.
  const sharedWearer=['pizza','surveyor','buyer'].includes(role)
- const stock=[...parts.values()].every(p=>(sharedWearer&&/^(shoe|hand)_(left|right)$/.test(p.l.id))||
+ // Replace only the edited ear or frames. Keep the opposite fold and the
+ // independent wrist, watch and hand fittings on the original skeleton.
+ const mail=role==='mail'
+ const independentFeature=id=>mail&&/^(satchel(_strap)?|hand_left|hand_right|hat|postal_patch|earring_left|earring_right)$/.test(id)||
+   (mail||role==='surveyor')&&id==='glasses'||(mail||role==='pizza'||role==='surveyor')&&/^ear_(left|right)$/.test(id)
+ const stock=[...parts.values()].every(p=>independentFeature(p.l.id)||(sharedWearer&&/^(shoe|hand)_(left|right)$/.test(p.l.id))||
     !bundle.custom[p.l.k]&&bundle.stock[p.l.k]&&
     (!source.has(p.l.id)||source.get(p.l.id)===p.l.k))
  const complete=names=>names.every(k=>parts.has(k))
@@ -61,6 +66,31 @@ function makeTown3(key,bundle,images,solver=liveActor){
      complete(['headband_patch','hair','hat','freckles','jersey_number','jersey_tag']))
    return makeCourt3(root,parts,key,bundle)
  }
+ const torso=parts.get('body'),skull=parts.get('head')||torso
+ const stockHead=stock&&skull!==torso&&[...parts.values()].every(({l})=>{
+  if(independentFeature(l.id)||l.id!=='head'&&l.parent!=='head')return true
+  const saved=bundle.original?.front?.find(p=>p.id===l.id)
+  // The pilot's entire saved head is offset. Match each feature in
+  // head space, while retaining the actual saved skull transform.
+  if(role==='r18'&&saved){
+   const base=bundle.original.front.find(p=>p.id==='head')
+   return base&&['k','scale','r','flip','px','py','w','h'].every(k=>saved[k]===l[k])&&
+    ['x','y'].every(k=>abs(l[k]-skull.l[k]-saved[k]+base[k])<.001)
+  }
+  return saved&&['k','x','y','scale','r','flip','px','py','w','h'].every(k=>saved[k]===l[k])
+ })
+ const inspector=role==='surveyor'&&stockHead&&complete(['head','eye_left','eye_right','hat','mouth'])
+ const unchanged=id=>{
+  const l=parts.get(id)?.l,ref=bundle.original?.front?.find(p=>p.id===id)
+  return l&&ref&&!bundle.custom[l.k]&&['parent','k','x','y','r','scale','scaleX','scaleY','w','h','px','py','flip'].every(k=>l[k]===ref[k])
+ }
+ const courier=mail&&stockHead&&complete(['head','eye_left','eye_right','mouth'])
+ const postalHat=courier&&parts.get('hat')?.l
+ const hatRef=postalHat&&bundle.original?.front?.find(p=>p.id==='hat')
+ const postCap=hatRef&&postalHat.k===hatRef.k&&postalHat.parent===hatRef.parent&&
+   !bundle.custom[postalHat.k]&&unchanged('postal_patch')
+ const postFit=postCap&&!unchanged('hat')?{l:postalHat,ref:hatRef}:null
+ const satchel=mail&&['body','satchel_strap','satchel'].every(unchanged)
  // Paint the saved rear costume onto the opposite half of each solid.
  // Keep heads separate from shirts so the neck can rotate independently.
  const fittedHair=stock&&townSculptedHair.includes(role)&&['head','eye_left','eye_right'].every(id=>parts.has(id))&&
@@ -73,7 +103,8 @@ function makeTown3(key,bundle,images,solver=liveActor){
    const c=document.createElement('canvas'),ctx=c.getContext('2d')
    c.width=c.height=768
    for(const l of rear.ls){
-    if(type==='head'&&fittedHair)continue
+    if(type==='head'&&(fittedHair||inspector||courier))continue
+    if(satchel&&l.id.startsWith('satchel'))continue
     if(l.hide||!rear.mats.has(l))continue
     // The back of an unadorned skull is already filled by the
     // shell. Its flat drawing would project a second contour across it.
@@ -89,7 +120,6 @@ function makeTown3(key,bundle,images,solver=liveActor){
    back[type]=new T.Texture(c);back[type].needsUpdate=true
   }
  }
- const torso=parts.get('body'),skull=parts.get('head')||torso
  const hip=torso.origin,body=group(root,hip.x,hip.y,0),neck=skull.origin.clone().sub(hip)
  const head=group(body,neck.x,neck.y,0)
  const legs=makeTownLegs(root,body,parts,key,bundle,fit)
@@ -270,6 +300,20 @@ function makeTown3(key,bundle,images,solver=liveActor){
    uniforms:{rear:{value:back[id==='body'?'body':'head']||color},closed:{value:loft||(solid&&/^(pony|hair_front|hair_back|hair|head|petals|saucer|shoulder_left|shoulder_right)$/.test(id))},drawing:{value:texture},fill:{value:color},padding:{value:new T.Vector2(1/n,1/(h+2))},tag:{value:(p.tag+24)/255}},
    vertexShader:'attribute float rim; varying float border; varying vec2 st; varying vec2 reverseUV;void main(){border=rim;reverseUV=vec2(240.-position.x,83.+position.y)/480.;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'varying float border; varying vec2 st; varying vec2 reverseUV; uniform vec2 padding; uniform sampler2D rear;uniform sampler2D fill;uniform sampler2D drawing;uniform float tag;uniform bool closed;void main(){vec4 col=texture2D(drawing,st);if(col.a<.47&&!closed)discard;vec4 tint=texture2D(fill,padding+(1.-2.*padding)*st);vec3 wall=tint.a<.05?vec3(.99,.96,.89):tint.rgb;if(col.a<.65)col.rgb=wall;vec4 back=texture2D(rear,reverseUV);vec3 base=mix(col.rgb,wall,step(.71,border));gl_FragColor=vec4(mix(base,back.rgb,step(.52,back.a)*step(1.5,border)),tag);}'})
+  // Carry the saved double hem continuously through the side panels.
+  // reverseUV stores drawing coordinates even on the back of the shirt.
+  if(mail&&loft&&id==='body'&&unchanged('body')){
+   material.fragmentShader=material.fragmentShader.replace('gl_FragColor=',`
+    float across=(reverseUV.x*480.-240.)/55.;
+    float hem=reverseUV.y*480.-185.-3.5*across*across;
+    float aa=max(.24,.5*fwidth(hem));
+    if(hem<14.){
+     float cloth=smoothstep(4.-aa,4.+aa,hem)*smoothstep(1.-aa,1.+aa,abs(hem-10.));
+     gl_FragColor=vec4(mix(vec3(36.,29.,23.),vec3(255.,249.,234.),cloth)/255.,tag);
+     return;
+    }
+    gl_FragColor=`)
+  }
   const mesh=new T.Mesh(g,material);mesh.name=id;p.mesh=mesh
   return p
  }
@@ -291,19 +335,112 @@ function makeTown3(key,bundle,images,solver=liveActor){
  })
  if(!(cabinet&&sculptTownHead(role,torso,0,skip)))fit(torso,.88)
  mount(torso,body)
- const lead=skull===torso?0:max(8,torso.radius*.47)
- const stockHead=stock&&skull!==torso&&[...parts.values()].every(({l})=>{
-  if(l.id!=='head'&&l.parent!=='head')return true
-  const saved=bundle.original?.front?.find(p=>p.id===l.id)
-  // The pilot's entire saved head is offset. Match each feature in
-  // head space, while retaining the actual saved skull transform.
-  if(role==='r18'&&saved){
-   const base=bundle.original.front.find(p=>p.id==='head')
-   return base&&['k','scale','r','flip','px','py','w','h'].every(k=>saved[k]===l[k])&&
-    ['x','y'].every(k=>abs(l[k]-skull.l[k]-saved[k]+base[k])<.001)
+ // The stock satchel is a single moving assembly. Keep edited drawings
+ // and their own layer transforms on the saved surface path.
+ let delivery
+ if(satchel){
+  const sling=group(body,-34,83,0)
+  sling.name='satchel_strap'
+  const pouch=group(sling,78,-83,38)
+  pouch.name='satchel'
+  const {ring,dye}=townFabric
+  const leather=0xc98e54,brass=0xffc43b,thread=0x241d17
+  const panels=group(pouch)
+  panels.rotation.z=.14
+  // One continuous rounded gusset under the flap. All surfaces share the
+  // same axes, including the curved seam and the inset row of stitches.
+  const square=x=>Math.sign(x)*abs(x)**.15
+  const section=([z,w,h],a)=>V(w*square(cos(a)),h*square(sin(a)),z)
+  ring(panels,228,0xb77947,[
+   [-8,0,0],[-8,26,20],[-6,29,22],[5,29,22]
+  ],section,56).name='Leather gusset'
+  ring(panels,227,leather,[
+   [5,29,22],[7,29,22],[7.5,28,21],[7.5,0,0]
+  ],section,56).name='Satchel front'
+  // Loft the folded lid across the full width. Its bottom edge sweeps
+  // down gently toward the clasp and the back tucks into the gusset.
+  const outline=[[-8,19],[-8,21],[-7,23],[7,23],[9,22],[10,20],
+   [10,-2],[9,-3],[7,-3],[7,19]]
+  const flap=ring(panels,225,leather,[-29,-28,-24,-18,-12,-6,0,6,12,18,24,28,29],
+   (x,a)=>{
+    const [z,y]=outline[Math.round(a*outline.length/TAU)%outline.length]
+    return V(x,y+(y<0?3.2*(x/29)**2:0),z)
+   },outline.length)
+  flap.name='Leather flap'
+  for(const side of [-1,1]){
+   const fold=new T.Shape(outline.map(([z,y])=>new T.Vector2(z,y+(y<0?3.2:0))))
+   const wall=add(panels,new T.Mesh(new T.ShapeGeometry(fold),mat(leather)),side*29,0,0)
+   wall.rotation.y=-PI/2
+   dye(wall,225)
   }
-  return saved&&['k','x','y','scale','r','flip','px','py','w','h'].every(k=>saved[k]===l[k])
- })
+  const clasp=box(panels,brass,0,-3,9.5,11,13,4.6)
+  clasp.name='Brass clasp'
+  dye(clasp,223)
+  for(const x of [-18,-8,2,12]){
+   dye(rod(panels,thread,.85,V(x-3.4,-16,7.55),V(x+3.4,-16,7.55),.85,8),227)
+  }
+  // The strap goes over her left shoulder. Each end follows a brass
+  // fastener on the pouch, while the middle stays seated on her shirt.
+  const anchors=[-1,1].map(side=>{
+   const seat=V(side*27.7,10,-1.2)
+   dye(egg(panels,thread,side*30.8,10,1.75,3.1,6.2,6.2,22),224)
+   dye(egg(panels,brass,side*33.4,9.3,1.75,1.8,4.15,4.15,22),224)
+   return seat.applyQuaternion(panels.quaternion)
+  })
+  function strap(front){
+   const points=[]
+   for(let i=0;i<=24;i++){
+    const t=i/24,x=mix(-34,front?14:42,t),y=mix(80,front?23:12,t)+(front?0:6*ease((t-.72)/.28))
+    points.push(V(x+34,y-83,(front?1:-1)*(torso.zAt(x+hip.x,y+hip.y)+2.8)))
+   }
+   if(front)points.push(V(48,-66,49),V(50,-70,56))
+   else points.push(V(83,-65,-22),V(89,-66,-2),V(93,-69,9))
+   return points
+  }
+  pouch.rotation.set(-.055,.63,.015)
+  const ends=anchors.map(a=>a.clone().applyQuaternion(pouch.quaternion).add(pouch.position))
+  const route=[ends[0],...strap(true).reverse(),V(-2,-1,13),V(-3,1,0),V(-2,-1,-13),...strap(false),ends[1]]
+  const curve=new T.CatmullRomCurve3(route)
+  const band=add(sling,new T.Mesh(new T.TubeGeometry(curve,96,5.2,16,false),mat(leather)))
+  band.name='Leather shoulder strap'
+  paintMesh(band,226)
+  const pos=band.geometry.attributes.position
+  // Flatten the last few rings against the side of the satchel, under
+  // each rivet. Keep the shoulder section of the strap at its full width.
+  const axis=V(1,0,0).applyQuaternion(panels.quaternion).applyQuaternion(pouch.quaternion)
+  for(const side of [-1,1]){
+   for(let row=0;row<4;row++){
+    const start=(side<0?row:96-row)*17
+    for(let j=start;j<start+17;j++){
+     const p=V().fromBufferAttribute(pos,j)
+     const depth=side*axis.dot(p.clone().sub(pouch.position))
+     if(depth>31)p.addScaledVector(axis,side*(31-depth))
+     pos.setXYZ(j,p.x,p.y,p.z)
+    }
+   }
+  }
+  const rest=pos.array.slice()
+  const offsets=ends.map(()=>V())
+  skip.add('satchel_strap');skip.add('satchel')
+  delivery=(g,hop)=>{
+   const swing=g.weight*sin(TAU*g.phase-.84)
+   const bounce=g.weight*sin(2*TAU*g.phase-.66)
+   pouch.position.set(78+1.1*swing,-83-1.75*bounce+hop*.055,38+2.4*swing+.05*hop)
+   pouch.rotation.set(-.055-.067*swing,.63+.042*swing,.015+.07*swing-.05*bounce)
+   for(let i=0;i<2;i++){
+    const delta=offsets[i].copy(anchors[i]).applyQuaternion(pouch.quaternion).add(pouch.position).sub(ends[i])
+    for(let row=0;row<11;row++){
+     const weight=ease(1-row/11),start=(i?96-row:row)*17
+     for(let j=start;j<start+17;j++){
+      pos.setXYZ(j,rest[3*j]+weight*delta.x,rest[3*j+1]+weight*delta.y,rest[3*j+2]+weight*delta.z)
+     }
+    }
+   }
+   pos.needsUpdate=true
+  }
+ }
+
+ const lead=skull===torso?0:max(8,torso.radius*.47)
  const roundFace=stockHead&&(
   role==='king'&&parts.size===23&&skull.l.k==='pose-34d37d837db8e59da9231b8d'&&
     complete(['hat','ear_left','ear_right','eye_left','eye_right','whiskers','nose','mouth'])||
@@ -311,8 +448,39 @@ function makeTown3(key,bundle,images,solver=liveActor){
   role==='r24'&&parts.size===18&&skull.l.k==='pose-c3306110ae1e325a50bd3bef'&&complete(['lashes','eyes'])||
   role==='r12'&&parts.size===20&&skull.l.k==='pose-994a26a2be359ca6a28dbaeb'&&complete(['tuft','eye_left','eye_right','mouth']))
  if(skull!==torso&&!roundFace){
-  if(!(stockHead&&sculptTownHead(role,skull,lead,skip)))fit(skull,.91,null,lead)
+  if(!(stockHead&&(!mail||courier)&&(role!=='surveyor'||inspector)&&sculptTownHead(role,skull,lead,skip,postCap?parts.get('postal_patch').image:null,postFit)))fit(skull,.91,null,lead)
   mount(skull,head)
+  const fittings=['ear_left','ear_right']
+  if(inspector||courier)fittings.push('glasses')
+  if(courier)fittings.push('earring_left','earring_right')
+  if(stockHead&&(inspector||courier||role==='pizza'))for(const id of fittings){
+   const seat=skull.mesh.getObjectByName(id)
+   if(!seat)continue
+   const part=parts.get(id),ref=bundle.original.front.find(l=>l.id===id)
+   if(!part||!ref){seat.visible=false;continue}
+   const l=part.l
+   if(l.parent!==ref.parent){seat.visible=false;skip.delete(id);continue}
+   // A duplicate of the original frame drawing has opaque paper inside
+   // its lenses. Keep the open model for that exact drawing only.
+   const glasses=id==='glasses'
+   const sameFrames=glasses&&part.item.url&&part.item.url===bundle.stock[ref.k]?.url
+   if(!sameFrames&&(l.k!==ref.k||bundle.custom[l.k])){
+    // Fit the saved artwork at the temple, bypassing the loose accents.
+    seat.visible=false
+    if(glasses)fit(part,.1,skull,.35)
+    else{
+     fit(part,.96,null,lead+(id.startsWith('earring_')?18:seat.position.z))
+     part.mesh.material.uniforms.closed.value=true
+    }
+    mount(part,head)
+    continue
+   }
+   seat.position.x+=l.x-ref.x+(ref.px-l.px)*l.w*l.scale
+   seat.position.y+=ref.y-l.y+(l.py-ref.py)*l.h*l.scale
+   const ratio=l.scale/ref.scale
+   seat.scale.set((l.flip===ref.flip?1:-1)*ratio*(l.scaleX||1)*l.w/ref.w,ratio*(l.scaleY||1)*l.h/ref.h,ratio)
+   seat.rotation.z=(ref.r-l.r)*Math.PI/180
+  }
  }
  if(name==='Alien'){
   for(const sign of [-1,1]){
@@ -357,12 +525,16 @@ function makeTown3(key,bundle,images,solver=liveActor){
    eye.rotation.y=id==='eye_left'?-.28:.28
    eye.position.z+=.16
   }
+  if(inspector||courier){
+   eye.rotation.y=id==='eye_left'?-.31:.31
+   eye.position.z+=courier?.03:.29
+  }
   if(role==='buyer'||role==='r10')eye.position.z+=1.6
   if(role==='r10'&&id==='eye_left')eye.position.z+=1
   if(dino)eye.rotation.y=id==='eye_left'?-.66:.66
   if(role==='r16'||role==='buyer'||role==='r10')eye.rotation.y=id==='eye_left'?-.47:.47
   const spot=role==='r10'&&id==='eye_left'
-  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='pizza'?1.38:role==='spritz'?2.25:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
+  paintMesh(egg(eye,spot?paper:0x241d17,0,0,0,r,l.h*l.scale*.475,dino?2.7:role==='pizza'?1.38:role==='surveyor'||courier?1.8:role==='spritz'?2.25:role==='r16'?4.8:role==='buyer'?5.1:role==='r10'?5.6:r*1.06,24),skull.tag)
   eyes.push(eye);skip.add(id)
  }
  const pony=stock&&role==='r17'&&parts.get('pony')?.l.parent==='forearm_left'
@@ -554,6 +726,7 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(/^(eye|nose|mouth|whisker)/.test(id)&&parts.has('muzzle'))z+=parts.get('muzzle').radius||0
   }
   if(name==='Gus'&&/^eye_/.test(id)){anchor=skull;z=9;thick=.06}
+  if((inspector||courier)&&id==='mouth')z=.18
   if(stock&&role==='r10'&&id==='mouth')z=1.3
   if(id==='paint_spots'&&parts.get('apron')?.mesh){anchor=parts.get('apron');z=.84}
   if(id==='flower_clip'){anchor=skull;z=16;thick=.17}
@@ -642,6 +815,12 @@ function makeTown3(key,bundle,images,solver=liveActor){
   const g=streetGait(u,t,root.scale.x,116,182)
   const phase=gesture(g,u,t,placed)
   const still=u.act==='Rest',talk=u.act==='Talk',hop=u.act==='Hop'?max(0,1-((phase-.47)/.29)**2)*46:0
+  // Bea takes a light, brisk step. Keep the common pavement clock
+  // and contact trajectory so her feet still plant on the route.
+  if(mail){
+   g.rise*=1.14
+   g.sway*=1.32
+  }
   const breath=still?0:sin(t*2.55)*(1-g.weight),chat=talk?sin(12*t):0
   const listen=still?0:(1-g.weight)*(.5+.5*sin(2.4*t-.55))**5
   body.position.set(hip.x+g.sway*2,hip.y+hop+g.rise*3+breath*1.15,0)
@@ -677,7 +856,24 @@ function makeTown3(key,bundle,images,solver=liveActor){
     head.rotation.y+=g.weight*.145*sin(g.phase*TAU-.6)+g.voice*.31*sin(t*2.7)
    }
    const beat=listen*(1-g.weight)
-   if(name==='Bea'){head.rotation.x+=beat*.24;head.rotation.y+=beat*.26}
+   if(mail){
+    // Check the delivery, then lift her gaze and greet the next door.
+    const routePhase=placed?t*(u.castMotion?.speed??100)/300%1:phase
+    const glance=u.act==='Idle'?ease((routePhase-.19)/.14)*(1-ease((routePhase-.46)/.16)):0
+    const nod=u.act==='Idle'?sin(PI*clamp((routePhase-.61)/.24))**2:0
+    head.rotation.x+=.31*glance-.075*nod-.06*g.wave
+    head.rotation.y+=.41*glance-.125*g.wave
+    head.rotation.z+=.09*nod+.105*g.wave-.042*g.sway
+    // Give her greeting a small turn at the waist and keep her gaze
+    // on the street as she passes, without changing the foot path.
+    const bearing=cam.isOrthographicCamera?0:Math.atan2(cam.position.x-root.position.x,cam.position.z-root.position.z)
+    const turn=bearing-root.rotation.y
+    head.rotation.y+=.36*sin(turn)**3*ease((cos(turn)+.83)/.83)
+    body.rotation.y+=.23*sin(2*turn)*(g.wave+.78*g.voice)-.055*g.drive
+    // Offer the palm past the shoulder at an oblique greeting.
+    g.offer=sin(2*turn)**2
+    body.rotation.z+=.021*g.sway+.035*g.wave
+   }
    if(name==='Inspector')head.rotation.z-=beat*.17
    if(name==='Sal')head.rotation.x-=beat*(.17+.052*sin(13*t))
    if(name==='Windy Hat')body.rotation.z+=.033*sin(3*t)
@@ -686,6 +882,11 @@ function makeTown3(key,bundle,images,solver=liveActor){
    if(name==='Alien')body.position.y+=3.6*sin(2*t)
    if(name==='Gus')head.rotation.x+=.12*beat
   }
+  if(stock&&sharedWearer){
+   head.position.z=neck.z-7*g.wave
+   head.rotation.x-=.07*g.wave
+  }
+  if(delivery)delivery(g,hop)
   legs(g,t,hop)
   if(moveArms&&(role==='r9'||role==='r15'||role==='kid')){
    // Let the head counterbalance the reach, opening a little space
@@ -728,8 +929,15 @@ function makeTown3(key,bundle,images,solver=liveActor){
    elbow.rotation.set(-g.runBlend*.86-.16*g.weight,0,side*(wave*(1.35+.21*sin(t*11))+.15*chat))
    wrist.rotation.z=wave*.32*sin(t*11)
    if(stock&&role==='buyer'){
+    shoulder.position.z=shoulder.userData.bind.z+wave*19
+    if(wave){
+     shoulder.rotation.z+=.28*wave
+     elbow.rotation.z-=.44*wave
+     wrist.rotation.z+=.13*wave
+     shoulder.rotateOnWorldAxis(V(0,1,0),-1.08*wave)
+    }
     wrist.rotation.order='ZXY'
-    wrist.rotation.y=side*2.43*ease(clamp(wave/.72))
+    wrist.rotation.y=side*2.59*ease(clamp(wave/.72))
    }
   }
   if(followCord)followCord()

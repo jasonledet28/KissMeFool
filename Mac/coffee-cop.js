@@ -554,6 +554,12 @@ const coffeeCorner=(()=>{
     kid.visible=streetPresence(kid,ramp(t,-.76,-.23)*(1-ramp(route.x,31,40)));
     if(!kid.visible)return;
     placeOnStreet(kid,route.x,route.z);
+    // Share the car vignette's exact path and spray timing with the 3D pass.
+    kid.userData.corner3={yaw:route.angle-Math.PI/2,run:t>leave,
+      phase:(t>leave?route.travel/.56:-route.walk/.405)*Math.PI,
+      weight:ease((route.walk+route.travel)/.25),
+      dip:ramp(t,3.78,tagStart)-ramp(t,tagEnd,leave),
+      spray:t>tagStart&&t<tagEnd,sweep:sprayProgress(t)};
     const tick=Math.floor(t*24);
     if(tick===kid.userData.drawTick)return;
     redraw(kid,time=>local(0,25,0,()=>drawKid(time)),t);
@@ -598,6 +604,7 @@ const coffeeCorner=(()=>{
     cop.position.x-=.25;
     cop.position.z+=design.W/2.8-.39+1.24*out;
     cop.position.y=surfaceY(cop.position.x,cop.position.z)+.008;
+    if(cop.visible)cop.userData.corner3={out,look:ramp(t,2.75,3.64)*(1-ramp(t,4.92,5.32)),turn:ramp(t,4.96,5.54)};
     runKid(t);
     const tick=Math.floor(t*24);
     if(tick===lastFrame)return;
@@ -621,5 +628,6 @@ const coffeeCorner=(()=>{
   }
   // Release the reserved traffic gap as soon as the cruiser has passed.
   I.wireTraffic=()=>I.hold&&I.cam.t<openAt+1.28+8;
+  I.cornerCast=()=>[cop,kid];
   return {frame,stop,reset,reserve,review};
 })();

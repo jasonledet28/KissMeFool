@@ -4,6 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(f,'utf8'),res=process.argv[2]
 const lab=read('Animation-Lab.html'),parts=read('Character Parts.html')
 const game=read(res+'/runtime.js'),editor=read(res+'/editor.js')
+require('./check-opening-motion.cjs')(game)
 // The preview canvas has a private solver. The game handoff is outside
 // that closure, so its template lookup must live at editor scope.
 assert(editor.indexOf('function referenceLayers(')>=0&&

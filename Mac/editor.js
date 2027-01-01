@@ -4,13 +4,14 @@ const labBuild='__APP_VERSION__'
 const host=document.createElement('div')
 document.body.appendChild(host)
 const root=host.attachShadow({mode:'open'})
-root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="collection-shop.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="asset-review.css"><link rel="stylesheet" href="asset-rounds.css"><section></section>'
+root.innerHTML='<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="rig-review.css"><link rel="stylesheet" href="mission-ideas.css"><link rel="stylesheet" href="game-plan.css"><link rel="stylesheet" href="collection-shop.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="asset-review.css"><link rel="stylesheet" href="asset-rounds.css"><link rel="stylesheet" href="studio.css"><div id="sceneAlert" role="alert" hidden></div><section></section>'
 const area=root.querySelector('section'),get=id=>root.getElementById(id)
 // Keep thousands of nested layers out of WebKit's native object conversion.
 // The launch copy travels as one string. No changes to saved editor objects.
 const send=body=>{
  if(body.play?.liveRigs)body={...body,play:{...body.play,liveRigs:JSON.stringify(body.play.liveRigs)}}
  window.webkit.messageHandlers.studio.postMessage(body)
+ if(body.reviews||body.assetRound||body.rigRound||body.castRound||body.animationRound||body.collectionRound||body.boardRound||body.developmentRound)studioHome.changed()
 }
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const key='scribble.world.877b679',start={x:(catalog.ave[0]+catalog.ave[1])/2,z:3.825}
@@ -24,7 +25,20 @@ let project=fresh(),library={cast:structuredClone(templates),custom:{}},page='Ho
 fitCastPass(library);separateAccessories(library)
 try{project=upgradeProjectName(JSON.parse(localStorage.getItem(key)||'null')||fresh());lots=JSON.parse(localStorage.getItem('lab.lots.877b679')||'[]')}catch{locked=true}
 const activeActor=()=>project.actors.find(a=>a.id===selected)
-let sceneDirty=false,timer
+let sceneDirty=false,timer,saveFailed=false
+function showSceneState(failed){
+ saveFailed=failed
+ const warning=get('sceneAlert'),badge=get('savedWorld')
+ if(warning){
+  warning.hidden=!failed
+  warning.innerHTML=!failed?'':locked?'World storage unavailable. Restore a backup from Project before making changes.':
+    'World edits are only in memory. '+btn('Try saving again','save-world')+btn('Export scene','backup')
+ }
+ if(badge&&page!=='Missions'){
+  badge.textContent=locked?'Check storage':failed?'Unsaved':'Saved locally'
+  badge.classList.toggle('is-error',failed)
+ }
+}
 function note(text){
  root.querySelector('.toast')?.remove()
  const n=document.createElement('div');n.className='toast';n.textContent=text;root.append(n);clearTimeout(timer);timer=setTimeout(()=>n.remove(),3300)
@@ -33,12 +47,16 @@ function snapshot(){return JSON.stringify(project)}
 function checkpoint(){history.push(snapshot());if(history.length>80)history.shift();future=[]}
 function save(){
  sceneDirty=true
- try{if(locked)throw Error();localStorage.setItem(key,snapshot());remember();if(get('savedWorld'))get('savedWorld').textContent='Saved locally'}
- catch{note('Could not autosave. Back up the scene in Project.');if(get('savedWorld'))get('savedWorld').textContent='Unsaved'}
+ try{if(locked)throw Error();localStorage.setItem(key,snapshot());remember();showSceneState(false)}
+ catch{showSceneState(true)}
 }
 window.savePlayEdits=edits=>{
  // Playtest runs in a disposable WebView. Keep tool preferences in this
  // editor, separate from projects, map transactions and undo history.
+ if(edits?.treehouseFurniture!==undefined){
+  try{return ScribbleCollection.saveFurniture(edits.treehouseFurniture)}
+  catch{window.editFailure='Could not save your treehouse. Keep decorating or retry.';return false}
+ }
  if(edits?.clawPrizes){
   try{return ScribbleCollection.addWins(edits.clawPrizes)}
   catch{window.editFailure='Could not save your claw prizes.';return false}
@@ -53,6 +71,20 @@ window.savePlayEdits=edits=>{
 
  try{
   if(locked||!Array.isArray(edits)||!edits.length)return false
+  // Both windows can edit the scene. Merge unrelated changes, but never
+  // overwrite a placement that changed in Studio after this run began.
+  const base=window.playWorldBaseline
+  if(base){
+   const equal=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null)
+   for(const {id,model,scale,after} of edits){
+    const current=model!=null?project.placementScales?.[model]??1:project.world?.[id]
+    const original=model!=null?base.placementScales?.[model]??1:base.world?.[id]
+    if(!equal(current,original)&&!equal(current,model!=null?scale:after)){
+     window.editFailure='This placement changed in Studio. Undo the conflicting Playtest edit or revert the Studio change and retry.'
+     return false
+    }
+   }
+  }
   const next=structuredClone(project)
   next.world??={}
   for(const {id,after,model,scale} of edits){
@@ -73,7 +105,12 @@ window.savePlayEdits=edits=>{
   validateWorld(next)
   window.editFailure='Local storage unavailable. Your edits are still in this preview.'
   localStorage.setItem(key,JSON.stringify(next))
-  checkpoint();project=next;sceneDirty=true;remember();selected=''
+  if(base)for(const {id,model} of edits){
+   if(model!=null)(base.placementScales??={})[model]=structuredClone(next.placementScales[model])
+   else (base.world??={})[id]=structuredClone(next.world[id])
+  }
+  checkpoint();project=next;sceneDirty=true;remember();showSceneState(false);selected=''
+  if(window.playWindowOpen&&page==='World Editor')draw()
   return true
  }catch{return false}
 }
@@ -143,30 +180,116 @@ window.receiveCast=text=>{
  if(context)openAnimation(context.name,context)
  else if(page==='Character Development')characterDevelopment.portrait()
  else if(page==='Rig Review')rigReview.refresh()
+ else if(page==='Animation Review')animationReview.refresh()
  else if(page==='Animation Lab'&&C.part&&viewsFor(C.part))sync()
  if(page==='Characters'||page==='World Editor')draw()
 }
 window.labLots=data=>{lots=data;try{localStorage.setItem('lab.lots.877b679',JSON.stringify(data))}catch{};if(page==='World Editor')draw()}
 function banner(){
- return `<header><div><div class=kicker>The Scribble　 /　${esc(project.name)}</div><h1>${page}</h1></div><div class=line><span class=badge id=savedWorld>${locked?'Check storage':'Saved locally'}</span>${btn('▶　Playtest','Playtest','primary')}</div></header>`
+ return `<header><div><div class=kicker>The Scribble　 /　${esc(project.name)}</div><h1>${page}</h1></div><div class=line><span class="badge${saveFailed&&page!=='Missions'?' is-error':''}" id=savedWorld role=status>${locked?'Check storage':saveFailed&&page!=='Missions'?'Unsaved':'Saved locally'}</span>${btn('▶　Playtest','Playtest','primary')}</div></header>`
 }
-function home(){
- const group=[1,2,0,3,4].map((who,i)=>G(rig(config({who,act:['Idle','Wave','Run','Happy','Idle'][i],dir:[1,1,2,7,7][i]}),.42).art,104+186*i,290,0,1)).join('')
- return `<div class=line style="margin-bottom:20px"><h2 style="margin:0">The Scribble</h2><span class=badge>Local project　·　v__APP_VERSION__</span></div><div class=hero><div><div class=kicker>Brooklyn　 /　World 01</div><h1>${project.name==='Laces'?'<img class="lacesLogo" src="laces-logo.png" alt="Laces" width="2157" height="729">':esc(project.name)}</h1><p>${project.actors.length} placed characters　·　${project.actors.filter(a=>a.target).length} missions</p>${btn('Edit world','World Editor','primary')}${btn('▶ Playtest','Playtest')}</div>${svg(P('M12 294Q387 301 932 293',3)+group,'0 0 950 335',950,335)}</div>
- <div class=kicker>Workspace</div><div class=grid>${[['World Editor','Edit buildings, trees, props and characters on one map.'],['Characters','Browse the cast, animate and edit parts.'],['Rig Review','Play the saved rigs from eight angles and leave feedback on individual frames.'],['Cast Review','Compare poses with Mountain Guy and Mrs. Bloom and save your notes.'],['Asset Library','Review objects in 3D, export art and place it on the map.'],['Accessories Shop','Try on hats and preview socks in 3D.'],['UI Editor','Edit game controls, dialogue and HUD elements.'],['Texture Editor','Tune surfaces and review their patterns.'],['Sound Studio','Mix music, game sounds and UI feedback.'],['Dialogue','Edit story cards, speakers and buttons.'],['Missions','Plan tasks and rewards by theme or set up a character delivery.']].map(([name,body])=>`<button class=card data-do="${name}"><h2>${name} ↗</h2><p>${body}</p></button>`).join('')}</div><div class="line card"><div><h3>Game preview　·　v${labBuild}</h3><p>Shared street art · Wire opening, waterfront and scene tests.</p></div>${btn('Scene backup','Project')}</div>`
+// Pass a disposable wire scene into the sandbox, never the editor bridge.
+const hasOpeningDemo=/*HAS_OPENING_DEMO*/false
+function openOpeningDemo(){
+ if(!hasOpeningDemo||testing||root.querySelector('dialog[open]'))return
+ return playtest('wire',null,null,null,showOpeningDemo)
 }
+function showStyleScale(storybook=false){
+ if(!hasOpeningDemo||testing||root.querySelector('dialog[open]'))return
+ const d=document.createElement('dialog')
+ d.className='openingDemo'
+ const title=storybook?'Storybook 3D':'Character style scale'
+ d.setAttribute('aria-label',title)
+ d.innerHTML=`<button type="button" style="top:20px;left:24px">← Back to Home</button>
+ <iframe title="${title}" sandbox="allow-scripts" src="${storybook?'Storybook-3D':'Style-Scale'}.html#lab"></iframe>`
+ d.querySelector('button').onclick=()=>d.close()
+ d.onclose=()=>d.remove()
+ root.append(d)
+ d.showModal()
+ d.querySelector('iframe').focus()
+}
+function showOpeningDemo(data){
+ if(root.querySelector('dialog[open]'))return
+ const d=document.createElement('dialog')
+ d.className='openingDemo'
+ d.setAttribute('aria-label','Brooklyn · 3D demo')
+ d.innerHTML=`<button type="button">← Back to Home</button>
+ <iframe title="Brooklyn · 3D demo" sandbox="allow-scripts" src="Brooklyn-3D.html#lab"></iframe>`
+ const frame=d.querySelector('iframe')
+ frame.onload=()=>{
+  if(!d.open)return
+  frame.onload=null
+  frame.contentWindow.postMessage({studyWire:data},'*')
+  frame.focus()
+ }
+ d.querySelector('button').onclick=()=>d.close()
+ d.onclose=()=>d.remove()
+ root.append(d)
+ d.showModal()
+}
+/*STUDIO_HOME*/
 /*STUDY*/
 /*STREET*/
 // Saved world upgrades read the dialogue defaults during startup.
 /*DIALOGUE_EDITOR*/
 /*MISSION_IDEAS*/
+/*GAME_PLAN*/
 /*COLLECTION_SHOP*/
+ScribbleFurniture.palette=()=>streetKit.colors(street.tone)
 /*WORLD*/
 /*DESIGN*/
 /*SOUND_EDITOR*/
 /*RIG_REVIEW*/
 /*TEAM*/
 /*CHARACTER_DEVELOPMENT*/
+function openBusinessPlans(){
+ const tasks=[
+  ['ownership','Confirm who owns Laces','Review the LLC agreement, past employment terms and contributor contracts with an IP lawyer.'],
+  ['name','Check the LACES name','Search for similar trademarks, games and brands before filing.'],
+  ['archive','Archive a dated build','Keep the playable game, source code, original art and editable rigs together.'],
+  ['inventory','Document where each asset came from','List original work, licensed and third-party material, and AI-generated contributions. Keep permissions and drafts.'],
+  ['registration','Prepare the copyright registration','Confirm ownership and publication status. If still unpublished, prepare the current version as an unpublished game.'],
+  ['license','Discuss a written publishing agreement','Agree with your co-owner on rights, revenue and responsibilities before using the shared LLC.'],
+  ['notice','Add the copyright notice','Once ownership is confirmed, name the correct owner in the game and private pitch materials.']
+ ]
+ area.innerHTML=`<div id="business-plans">
+  <header><div><div class="kicker">Laces · Studio</div><h1>Business Plans</h1></div>
+  <span class="plan-status" role="status"></span></header>
+  <div class="card"><div class="plan-title"><h2>Protect the IP</h2><strong aria-live="polite"></strong></div>
+  <progress max="${tasks.length}" value="0" aria-label="IP checklist progress"></progress>
+  ${tasks.map(([id,title,detail])=>`<label><input type="checkbox" value="${id}"><span>${title}<small>${detail}</small></span></label>`).join('')}
+  </div></div>`
+ const panel=get('business-plans'),checks=[...panel.querySelectorAll('input')]
+ const storageId=box=>'lab.laces.ip.v1.'+box.value
+ const status=panel.querySelector('.plan-status')
+ function update(){
+  const count=checks.filter(box=>box.checked).length
+  panel.querySelector('progress').value=count
+  panel.querySelector('strong').textContent=count+' of '+tasks.length+' complete'
+ }
+ try{
+  for(const box of checks)box.checked=localStorage.getItem(storageId(box))==='1'
+  status.textContent='Progress saves on this Mac'
+ }catch{
+  for(const box of checks)box.disabled=true
+  status.textContent='Couldn’t load local progress'
+ }
+ update()
+ panel.onchange=event=>{
+  const box=event.target
+  if(!checks.includes(box))return
+  try{
+   if(box.checked)localStorage.setItem(storageId(box),'1')
+   else localStorage.removeItem(storageId(box))
+   status.textContent='Saved on this Mac'
+  }catch{
+   box.checked=!box.checked
+   status.textContent='Couldn’t save. Change undone.'
+  }
+  update()
+ }
+}
+
 function actorPanel(a){
  const views=a?.part?Object.keys(viewsFor(a.part)||{}):[]
  const choices=a.part?rigActionsFor(a.part):inkActions
@@ -190,18 +313,26 @@ function story(a){
  <p>Enabled when you choose a recipient. Progress resets each time you play.</p>`}</div><div class="card stack"><h3>Characters</h3>${project.actors.map(p=>btn(p.name,'pick:'+p.id,p===a?'active':'')).join('')}${btn('+ Add','Characters')}</div></div>`
 }
 function draw(){
+ area.dataset.workspace=page
  teamPanel.leave()
  rigReview.leave()
+ animationReview.leave()
  soundStudio.stop()
  dialogueStudio.stop()
  stopDesign()
- clearInterval(castTimer)
+ stopCatalogTiles();clearInterval(castTimer)
  dispose3()
  sizeObserver.disconnect();if(page==='Animation Lab')return
  lazy.disconnect()
  const shop=page==='Accessories Shop'
- area.classList.toggle('rig-page',page==='Rig Review')
+ const review=page==='Animation Review'?animationReview:page==='Rig Review'?rigReview:null
+ area.classList.toggle('rig-page',!!review)
  area.classList.toggle('reviewing',shop||page==='Cast Review'||page==='Color Palette'||page==='Cast Height Ruler')
+ if(page==='Feedback Inbox'){area.classList.remove('editing');studioHome.inbox();return}
+ if(page==='Business Plans'){
+  area.classList.remove('editing')
+  return openBusinessPlans()
+ }
  if(page==='Character Development'){
   area.classList.remove('editing')
   return characterDevelopment.open()
@@ -221,12 +352,12 @@ function draw(){
   teamPanel.open()
   return
  }
- if(page==='Rig Review'){
+ if(review){
   area.classList.remove('editing')
-  rigReview.open()
+  review.open()
   return
  }
- if(page==='Furniture & Collectibles'){
+ if(page==='Asset Library'&&collectionSection(catalogState.objects.section)){
   area.classList.remove('editing')
   openCollectionShop()
   return
@@ -245,6 +376,7 @@ function draw(){
  const a=activeActor()
  if(page==='Sound Studio'){soundStudio.draw();return}
  if(page==='Dialogue'){dialogueStudio.draw(a);return}
+ if(page==='Game Plan'){gamePlan.draw();return}
  if(page==='Missions'){missionIdeas.open(a);return}
  if(page==='UI Editor'||page==='Texture Editor'){designPage();return}
  if(page==='3D Object Study'){objectPage();return}
@@ -252,11 +384,12 @@ function draw(){
  if(page==='Hands & Feet'){partsReview.draw();return}
  if(page==='Cast Study'){area.innerHTML=btn('‹ Characters','Characters')+(viewingTown?townSheet():studyPage());if(viewingTown)runTown();return}
  area.innerHTML=(page==='Home'?'':banner())+({
- 'Home':home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),
+ 'Home':studioHome.home,'Asset Library':browseCatalog,'Characters':browseCatalog,'World Editor':()=>world(a),
  'Effects':()=>`<div class=card><h2>Rain</h2><p>Set the amount of rain over the game camera.</p><canvas style="background:#ded9c9;width:100%;height:300px;border-radius:12px;margin-top:18px" id=rain width=920 height=300></canvas>${field('Intensity','rain',project.rain,'range','min=0 max=100')}<b id=amount>${project.rain}%</b></div>`,
- 'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Lab v${labBuild} · Local playtest based on 877b679. Edit building designs and the palette in Asset Library. Story, My scene and Waterfront use your map edits.</p></div>`
+ 'Project':()=>`<div class=card><h2>Scene settings</h2>${field('Project name','name',project.name,'text','maxlength=48')}<hr><h2>Scene backup</h2><p>Includes environment changes, collision zones, placements, start, dialogue, missions and rain. Drawings and motion settings stay in their own tools. Use Character Parts backups and Animation Lab presets to move those separately.</p><br>${btn('Export scene','backup','primary')} ${btn('Restore scene','restore')}<input hidden type=file accept=".json" id=restore><hr><h3>Saved versions</h3>${versionsUI()}<hr><h3>Preview source</h3><p>Scribble Studio v${labBuild} · Local playtest based on 877b679. Edit building designs and the palette in Asset Library. Story, My scene and Waterfront use your map edits.</p></div>`
  })[page]()
  root.querySelectorAll('[data-art]').forEach(img=>lazy.observe(img))
+ if(page==='Home')studioHome.activate()
  if(page==='Characters'||page==='Asset Library')bindCatalog()
  if(get('map'))bindMap()
  if(get('restore'))get('restore').onchange=restore
@@ -350,6 +483,12 @@ async function restore(e){
 root.addEventListener('click',e=>{
  const op=e.target.closest('button')?.dataset.do;if(!op)return
  const value=op.slice(op.indexOf(':')+1)
+ if(op==='plan-next')return gamePlan.reviewNext()
+ if(op==='save-world')return save()
+ if(op.startsWith('hub-'))return studioHome.action(op.split(':')[0],value)
+ if(op==='style-scale')return showStyleScale()
+ if(op==='storybook-demo')return showStyleScale(true)
+ if(op==='opening-demo')return openOpeningDemo()
  if(op==='placed-missions'){window.labPage('Missions',true);return}
  if(op==='placed-dialogue'){window.labPage('Dialogue',true);return}
  if(op.startsWith('catalog-')){catalogAction(op.split(':')[0],value);return}
@@ -417,7 +556,12 @@ function readRemovedAssets(){
 }
 let removedAssets=new Set()
 try{removedAssets=readRemovedAssets()}catch{}
-const assetAvailable=id=>!removedAssets.has(id)
+// Keep retired print reviews on disk, outside the current inbox and submit queue.
+const assetAvailable=id=>{
+ if(removedAssets.has(id))return false
+ const shelf=id.startsWith('poster-')?'Posters':id.startsWith('vinyl-')?'Vinyl':null
+ return !shelf||typeof wallCatalogs==='undefined'||wallCatalogs[shelf].some(row=>row.id===id)
+}
 const gameToolsKey='scribble.game-tools.v1'
 // Resolve the former default on preview and on a disposable Playtest
 // copy. Leave explicit Custom placements and the original save intact.
@@ -489,7 +633,8 @@ function lineupActors({parts,dir,act,six}){
   return {id:'lineup-'+i,name,part,view:viewKeys[dir],canFloat,act:act==='Float'&&!canFloat?'Idle':act,height:part==='Graffiti Kid · Cast revision'||part==='Graffiti Kid · Ink'?480/(1.35*1.4*213.25):1.85,lines:six?Object.values(sixLines)[i]:lines[name]||'Hello!',target:'',reward:1}
  })
 }
-async function playtest(mode,point,focus,readerPreview){
+async function playtest(mode,point,focus,readerPreview,study){
+ if(!study&&window.playWindowOpen)return send({focusPlaytest:true})
  if(testing)return
  // A native refresh replays the original choice, before six or an activity
  // is translated into a generic scene and its temporary actors.
@@ -499,6 +644,7 @@ async function playtest(mode,point,focus,readerPreview){
   soundStudio.pause()
   const data=structuredClone(project)
   prepareCastHeights(data)
+  try{data.treehousePosters=JSON.parse(localStorage.getItem('laces.treehouse.posters.v1')||'[]')}catch{data.treehousePosters=[]}
   if(mode==='six'){
    point={parts:Object.values(neighborhoodCast()),six:true,act:'Idle',dir:0}
    mode='lineup'
@@ -601,12 +747,16 @@ async function playtest(mode,point,focus,readerPreview){
     if(!Object.keys(a.drawings).length)throw Error('No drawings for '+a.name)
    }
   }
-  // Playtest uses a temporary store. Restore only the display and won IDs.
+  // The disposable Playtest store gets a snapshot of Studio's saved room.
   try{data.clawPrizes=ScribbleCollection.wins()}catch{}
   try{data.homeDisplay=ScribbleCollection.read()}catch{}
+  try{data.treehouseFurniture=ScribbleCollection.readFurniture()}
+  catch{data.treehouseFurniture=null;data.treehouseFurnitureUnreadable=true}
   data.editorBuild=labBuild
   data.removedAssets=[...removedAssets]
   try{data.gameTools=JSON.parse(localStorage.getItem(gameToolsKey)||'{}')}catch{data.gameTools={}}
+  if(typeof study==='function')return study(data)
+  window.playWorldBaseline=structuredClone({world:data.world,placementScales:data.placementScales})
   note('Loading '+project.name+'…');send({play:data,back:page,launch})
  }catch(e){note('Preview unavailable. '+e.message)}finally{testing=false}
 }
@@ -639,6 +789,7 @@ const playTabs=[
  {title:'Mini Tasks',groups:[]},
  {title:'Scenes',groups:[['Quick starts',[
   ['scene','My scene','Start at the green pin.'],
+  ['treehouse','Treehouse','Go inside and tap the yellow chair to decorate.'],
   ['bodega','Bodega','Walk around the storefront at 7th Avenue and Montgomery Place.'],
   ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
   ...rigBatches.map((parts,i)=>['rigs-'+i,'Rig Review · Round '+(i+1),parts.map(p=>p.split(' ·')[0]).join(', ')]),
@@ -673,7 +824,7 @@ function showPlaytest(){
  const d=document.createElement('dialog')
  d.className='card playPicker'
  d.setAttribute('aria-labelledby','playTitle')
- d.innerHTML=`<header><div><h2 id="playTitle">Playtest</h2><small>${esc(project.name)} · Scribble Lab v${labBuild}</small></div>
+ d.innerHTML=`<header><div><h2 id="playTitle">Playtest</h2><small>${esc(project.name)} · Scribble Studio v${labBuild}</small></div>
  <button aria-label="Close" data-close>×</button></header>
  <div role="tablist" aria-label="Playtest categories">${playTabs.map((tab,i)=>`<button role="tab" id="playTab${i}" data-tab="${i}" aria-controls="playList">${tab.title}</button>`).join('')}</div>
  <div role="tabpanel" id="playList"></div>`
@@ -702,7 +853,7 @@ function showPlaytest(){
   d.close()
   const id=btn.dataset.start
   if(id?.startsWith('rigs-'))return playtest('lineup',{parts:rigBatches[Number(id.slice(5))],act:'Idle',dir:0,round:true})
-  if(id)playtest(['wire','scene','water','example','six','soda209','cinema','arcade','tricks','bodega'].includes(id)?id:'activity:'+id)
+  if(id)playtest(['wire','scene','water','example','six','soda209','cinema','arcade','tricks','bodega','treehouse'].includes(id)?id:'activity:'+id)
  }
  d.onkeydown=e=>{
   if(e.target.getAttribute('role')!=='tab')return
@@ -717,7 +868,8 @@ const oldKey=document.onkeydown
 document.onkeydown=e=>{if(page==='Animation Lab'&&!root.querySelector('dialog[open]'))oldKey(e)}
 // Keep the task launch behind the same main-frame boundary as review saves.
 window.castReference=(id,image)=>{
- if(rigReview.reference(id,image))return
+ const rig=rigReview.reference(id,image)
+ if(animationReview.reference(id,image)||rig)return
  if(page==='Cast Review')area.querySelector('iframe')?.contentWindow?.postMessage({castAction:'reference',id,image},'*')
 }
 window.castRoundState=info=>{
@@ -776,7 +928,8 @@ window.addEventListener('message',event=>{
     !['like','redo','replace',''].includes(vote))return reply({boardReview:'invalid',serial})
  const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
  const id=face+':'+number
- if(vote)record[id]={name,vote,edition,version:labBuild,updated}
+ const prev=record[id]
+ if(vote||prev?.note||prev?.reference)record[id]={...(prev?.edition===edition?prev:{}),name,vote,edition,version:labBuild,updated}
  else delete record[id]
  reviews.skateboardReview={type:'laces-skateboard-v1',record,updated}
  reviews.updated=updated
@@ -787,16 +940,20 @@ window.addEventListener('message',event=>{
  try{send({reviews})}catch{saved(false)}
 })
 window.labPage=(name,placed=false)=>{
- if(name==='Street Study')name='Asset Library'
+ if(name==='Playtest'&&window.playWindowOpen)return send({focusPlaytest:true})
+ root.querySelector('dialog.openingDemo[open]')?.close()
+ if(name==='Street Study'){setAssetSection('World');name='Asset Library'}
+ if(name==='Furniture & Collectibles'){setAssetSection('Collectibles');name='Asset Library'}
+ if(name!=='Playtest')studioHome.rememberPage(name)
  if(name==='Playtest')soundStudio.pause()
  else soundStudio.stop()
  if(name==='Missions')missionIdeas.deliveries=!!placed
  if(name==='Dialogue')dialogueStudio.enter(placed)
  if(name!=='Playtest')dialogueStudio.stop()
  if(name==='Playtest')return showPlaytest()
- clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
+ stopCatalogTiles();clearInterval(castTimer);dispose3();send({title:name});page=name;pendingTool=null;placing=false;root.querySelector('.toast')?.remove();window.setSection?.(name)
  const animate=page==='Animation Lab'
- if(animate){rigReview.leave();teamPanel.leave()}
+ if(animate){rigReview.leave();animationReview.leave();teamPanel.leave()}
  else window.animationClock.leave()
  window.markerLab.invalidate()
  host.hidden=animate;document.querySelectorAll('body>header,body>main,body>footer').forEach(el=>el.hidden=!animate)
@@ -804,10 +961,21 @@ window.labPage=(name,placed=false)=>{
  window.scrollTo(0,0)
 }
 
+if(locked)showSceneState(true)
+window.addEventListener('message',event=>{
+ if(page!=='Asset Library'||!['Posters','Vinyl'].includes(catalogState.objects.section)||!event.source||event.source!==area.querySelector('iframe')?.contentWindow)return
+ const layout=event.data?.treehouseLayout
+ if(!Array.isArray(layout)||layout.length>8||!layout.every(p=>p&&/^[a-z0-9-]{1,96}\.svg$/.test(p.src)&&[p.x,p.y,p.w].every(Number.isFinite)))return
+ let wallStatus='Applied for next playtest'
+ try{localStorage.setItem('laces.treehouse.posters.v1',JSON.stringify(layout.map(({src,x,y,w})=>({src,x,y,w}))))}
+ catch{wallStatus='Storage unavailable. Layout was not applied.'}
+ event.source.postMessage({wallStatus},'*')
+})
 window.replayLaunch=args=>playtest(...args)
 window.labNotice=note
 window.labRefreshState=()=>{
- if(rigReview.busy||assetReviews.busy||characterDevelopment.busy||missionIdeas.unsaved)return null
+ if(rigReview.busy||animationReview.busy||assetReviews.busy||characterDevelopment.busy||missionIdeas.unsaved||gamePlan.unsaved)return null
+ if(saveFailed||window.shopReviewState?.('collection')?.busy||window.shopReviewState?.('board')?.busy)return null
  if(soundStudio.busy||testing||locked||!kitSaved||!studySaved||window.motionSaveFailed||window.presetSaveFailed||root.querySelector('dialog[open]')||document.querySelector('dialog[open]')||!document.getElementById('export')||document.getElementById('export').disabled)return null
  if(sceneDirty&&localStorage.getItem(key)!==snapshot())return null
  if(reviews.updated&&reviews.updated!==initialReviewTime&&localStorage.getItem(reviewKey)!==JSON.stringify(reviews))return null

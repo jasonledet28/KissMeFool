@@ -20,6 +20,8 @@ const b=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8'))[0]:{
 // Explicit heights still describe a Parts canvas, including its margins.
 function standHeight(actorHeight){
  actor.userData={neighborRole:'artist',act:'Rest',hx:0,hz:1,actorHeight}
+ // A changed placement needs a fresh 12 Hz exposure in the game renderer.
+ context.now+=1/12
  pass.sync()
  const root=worlds.map(scene=>scene.getObjectByName('Graffiti Kid')).find(Boolean)
  assert(root?.visible)
@@ -34,6 +36,8 @@ function standHeight(actorHeight){
 }
 assert(Math.abs(standHeight()-1)<1e-5,'Street Stand must be one world unit')
 assert(Math.abs(standHeight(1.85)-1.85*1.35*1.4*213.25/480)<1e-5,'Saved height overridden')
+// Inspect every authored pose below, including phases between game exposures.
+context.review=true
 const samples=120
 const lengths=new Map()
 const axis=new T.Vector3(),local=new T.Vector3()

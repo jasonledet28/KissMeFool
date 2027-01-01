@@ -22,6 +22,50 @@ function dialogueLabel(card){
  return card.button==='custom'?card.label.trim()||'Continue':card.button==='continue'?'Continue':''
 }
 
+// Only the approved takes move into the archive. A different word, cue,
+// speaker or control is an authored variant and remains playable.
+function upgradeOpening(scene){
+ const d=scene.dialogue
+ // A saved no-hint lesson can outlive the defaults. Preserve its control,
+ // hint and any authored variants. Run independently of earlier archives.
+ if(d&&!scene.dealArchive){
+  const old={}
+  const j=d.jump?.[0]
+  if(d.jump?.length===1&&j?.speaker==='Pigeon'&&j.button==='wait'&&j.text==='Now jump on it!'){
+   old.jump=d.jump
+   d.jump=[{...j,text:dialogueBook.jump.cards[0].text}]
+  }
+  const prior=['Hey! I’m trying to nap over here!',"What's your problem? You stuck?…..",'I can help you down...', "but you'll owe me one…deal?"]
+  if(validDialogue('wire',d.wire)&&d.wire.length===4&&d.wire.every((c,i)=>
+    c.speaker==='Pigeon'&&c.text===prior[i]&&c.button===(i===3?'custom':'next')&&(i!==3||c.label==='Deal!'))){
+   old.wire=d.wire
+   d.wire=d.wire.map((c,i)=>({...c,text:dialogueBook.wire.cards[i].text}))
+  }
+  if(Object.keys(old).length)scene.dealArchive=old
+ }
+ if(!d||scene.openingArchive)return
+ const takes={
+  wire:[['Hey! I’m trying to nap over here!'],["What's your problem? You stuck?…..",'next','question'],['I can help you down...','next','exclaim'],["but you'll owe me one…deal?",'check','question']],
+  hunt:[['Great! I need gum for my nest.'],['It keeps falling apart...','next','bolt'],['Find 9 more pieces of gum...','next','exclaim'],['and bring them to my nest. See ya!','check']],
+  follow:[['I have a gift for you...Follow me!','check']],
+  tree:[['This is your new place.'],['Take the ladder up. I’ll meet you inside!','check']],
+  home:[['Beat ya!'],['The place needs work...'],['But it will be a home in no time...']],
+  coins:[['Anyone with a “!" above their head needs your help...','next','exclaim'],['You’ll find “!” on the map as well as your home..','next','question'],['Tap the picture of a house to be taken directly home.','check','star']],
+  giftInvite:[['Those socks there are for you!','next','star'],['And, have one more gift outside! See you there...','check','exclaim']]
+ }
+ for(const [id,lines] of Object.entries(takes)){
+  const cards=d[id]
+  if(!Array.isArray(cards)||cards.length!==lines.length)continue
+  if(!lines.every(([text,button='next',icon],i)=>{
+   const c=cards[i]
+   return c?.speaker==='Pigeon'&&c.text===text&&c.button===button&&c.icon===icon&&Object.keys(c).length===(icon?4:3)
+  }))continue
+  scene.openingArchive??={}
+  scene.openingArchive[id]=cards
+  delete d[id]
+ }
+}
+
 // The original movement drill and the gum lesson reuse three script IDs.
 // Match only the superseded cards. Preserve the wire scene and any later writing.
 function upgradeGumLesson(scene){

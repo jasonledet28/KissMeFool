@@ -1,24 +1,24 @@
 {
-  "build": "2.18.710",
-  "date": "2026-12-30T15:50:26-05:00",
-  "finding": "The installed library had 3D notes only. In the new panel a browser fixture verified Like, Revise, next and previous, paste, file choice, enlargement and removal. A delayed upload kept its original asset after switching tiles. The native image store was simulated.",
-  "next": "In the signed app, verify a pasted reference and a chosen file after reopening the library, then submit a saved draft. Keep the earlier narrow-window check of independent deck and grip votes open.",
+  "build": "2.18.841",
+  "date": "2026-12-31T21:07:21-05:00",
+  "finding": "2.18.840 signed package and 1513 ZIP files verified. Native isolated Vinyl with copied removals shows 100 active, 56 new. Loupe checked 43 Likes and wall counts.",
+  "next": "Live Studio window timed out. Recheck after concurrent update.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "QA_CHECKLIST.md": "1703b4f8477c3e5be5b2d97c972348070ac06bd19e497e461adc1fc75ebfe385",
-    "FEEDBACK_LOG.md": "8d6db12fcc40c8a62edb6cf87a0e02d331575f93c255f2d3b52377a1a542429c",
+    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
+    "QA_CHECKLIST.md": "6836d84fd31e1f6c45d520e8fe4d3dcaad3b113a105f643dca1aaed3048dfb06",
+    "FEEDBACK_LOG.md": "47372a661757c996bece103368ae951c7131cbc8d8dbb6a528ab40ab1e171fbe",
+    "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873",
     "Laces/SKATEBOARD.md": "16d1419d10509fb8f64a701a2491bbb01ca338a2fbca7ece0a1e02f81e6f9234",
-    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
+    "UX_STANDARDS.md": "d4eae61aa7cd38a28d1948b4cec28714ace8241b9d0dcf6d3624a909e6bf947a"
   },
   "watch": {
-    "Laces/Mac/navigation.js": "7263353722c28775a017aa1b81cd695ee3f36b4b30f9c1161de8f00cefe6bfc8",
-    "Laces/Mac/editor.js": "d80f877fcfb1d881df60394bca2fe130b97b789b6d09e308b480b95f6f0a163d",
+    "Laces/Mac/navigation.js": "c066a3ceecc198b7db8806932464e27bd878499a74c9f24e93a1da02057e5bb5",
+    "Laces/Mac/editor.js": "e11e3704be4a5d1e3087e0fcb026d6f3c9e28a940b20c1d9e5285824dc63a255",
     "Laces/Mac/design.js": "f2d503d8c9b59465e1dd667e551a2b4497859e4470160077c179666377d9c126",
-    "Laces/Mac/design-editor.js": "f179136a4245a0d4b7ebd83d54f6bbd960e9548b7c9932c2fb6793cde660a078",
+    "Laces/Mac/design-editor.js": "21f5f77b8261419796a99401e727653c19eaea4d9a03d1e7ff9136a2519c2ea0",
     "Laces/Mac/joystick.js": "78c58f966c679f6ca22a38526726466283f31e3e2685b7500969ea96f0201f6f",
-    "Laces/Mac/agents.js": "944d1ef3604cc4019364931e465c8d7cd881bf3bceab1201f779e376bb4883fa",
+    "Laces/Mac/agents.js": "1da0082eaa8490df3bf4770cd7885a41c40993aa0a3703917775b7224eb40d4b",
     "Laces/Mac/agents.css": "d57da8e56641738a11acfb8891a8dc36f855f83152a6323ffde0e40aa9e283f2"
   }
 }

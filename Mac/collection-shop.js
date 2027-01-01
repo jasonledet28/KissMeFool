@@ -5,20 +5,21 @@ function collectionStudio(canvas){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
  renderer.setSize(660,660,false)
  const target=new T.Vector3(),bounds=new T.Box3(),center=new T.Vector3()
- let model,yaw=-.24,pitch=.22
+ const homeYaw=-.24,homePitch=.22
+ let model,yaw=homeYaw,pitch=homePitch
  function release(mesh){
   scene.remove(mesh)
   mesh.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
  }
- function paint(mesh,out,angle,tilt,small=false){
+ function paint(mesh,out,angle,tilt,small=false,furniture=false){
   bounds.setFromObject(mesh)
   bounds.getCenter(center)
   target.set(center.x,center.y,center.z)
   camera.position.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt)).multiplyScalar(5).add(target)
   camera.lookAt(target)
   const extents=bounds.getSize(new T.Vector3())
-  let span=Math.max(extents.x,extents.y,extents.z)*(small?.63:.66)
-  if(!small){
+  let span=Math.max(extents.x,extents.y,extents.z)*(small&&!furniture?.63:.66)
+  if(!small||furniture){
    // Include the diagonal of a deep piece when the turntable is tilted.
    camera.updateMatrixWorld()
    const m=camera.matrixWorld.elements
@@ -38,7 +39,7 @@ function collectionStudio(canvas){
   ctx.drawImage(renderer.domElement,0,renderer.domElement.height-pixels,pixels,pixels,0,0,out.width,out.height)
  }
  const draw=()=>paint(model,canvas,yaw,pitch)
- const reset=()=>{yaw=-.24;pitch=.22;draw()}
+ const reset=()=>{yaw=homeYaw;pitch=homePitch;draw()}
  let x,y,pointer
  canvas.onpointerdown=e=>{
   if(pointer!=null)return
@@ -54,9 +55,9 @@ function collectionStudio(canvas){
  return {
   show(mesh){if(model)release(model);model=mesh;scene.add(model);draw()},
   turn(d){yaw+=d;draw()},reset,
-  thumbnail(mesh,out){
+  thumbnail(mesh,out,furniture){
    model.visible=false;scene.add(mesh)
-   try{paint(mesh,out,-.25,.22,true)}
+   try{paint(mesh,out,furniture?homeYaw:-.25,homePitch,true,furniture)}
    finally{release(mesh);model.visible=true}
   },
   room(out){return treehousePreview(T,renderer,out)},
@@ -64,14 +65,139 @@ function collectionStudio(canvas){
  }
 }
 
+// Resolve the host's own design IDs. Neither a shop frame nor a draft
+// can replace the editor's review document or change an equipped item.
+const shopReviews=(()=>{
+ const stores={},uploads=new Set()
+ let boardFrame,serial=0,collectionUI,pendingBoard
+ function profiles(shop){
+  if(shop==='board')return ['deck','grip'].flatMap((face,k)=>
+   (k?skateDesigns.grips:skateDesigns.decks).map((name,i)=>({
+    id:face+':'+(i+1),name,group:k?'Grip tape':'Deck',number:i+1,edition:skateDesigns.edition(face,i)
+   })))
+  return [ScribbleToys,ScribbleFurniture].flatMap((catalog,k)=>catalog.items.map((it,i)=>({
+   id:(k?'furniture:':'toy:')+it.id,name:it.name,group:k?'Furniture':'Collectibles',number:i+1,edition:it.edition||1
+  })))
+ }
+ function store(shop){
+  if(!stores[shop]){
+   const list=profiles(shop),rows=new Map(list.map(r=>[r.id,r]))
+   const rounds=createReviewRounds({shop,profiles:list,refresh:()=>refresh(shop)})
+   stores[shop]={rows,rounds}
+  }
+  return stores[shop]
+ }
+ function reply(data){
+  if(page==='Accessories Shop'&&boardFrame&&boardFrame===area.querySelector('iframe')?.contentWindow)
+   boardFrame.postMessage({boardReview2:'state',serial,...data},'*')
+ }
+ function refresh(shop){
+  if(shop==='collection')return collectionUI?.refresh()
+  if(!boardFrame||page!=='Accessories Shop')return
+  const {rounds,rows}=store('board'),record={}
+  for(const [id,row] of rows){
+   const value=rounds.get(id)
+   if(value.revised||value.vote||value.note||value.reference||uploads.has(id))
+    record[id]={name:row.name,edition:row.edition,...value,busy:uploads.has(id)}
+  }
+  reply({record,state:rounds.state()})
+ }
+ function openItem(shop,id){
+  if(shop==='collection'){
+   // The inbox can link to either collection. Re-enter the Asset Library
+   // only when its category changes, leaving both filter sets independent.
+   if(!id||page!=='Asset Library')return
+   const target=store(shop).rows.get(id)
+   if(!target)return
+   if(catalogState.objects.section!==target.group){
+    catalogState.objects.section=target.group
+    draw()
+   }
+   return collectionUI?.select(id)
+  }
+  if(page!=='Accessories Shop')return
+  const frame=area.querySelector('iframe')?.contentWindow
+  if(!frame)return
+  if(frame===boardFrame)reply({focus:true,select:id})
+  else pendingBoard={frame,id}
+ }
+ function inbox(shop){
+  const {rounds}=store(shop)
+  rounds.load()
+  if(shop==='board')openItem('board')
+  rounds.inbox(id=>openItem(shop,id))
+ }
+ async function attach(shop,row,file){
+  if(!file||!file.type?.startsWith('image/')||uploads.has(row.id))return
+  const {rounds}=store(shop)
+  uploads.add(row.id);rounds.attaching(row.id,true);refresh(shop)
+  const url=URL.createObjectURL(file)
+  try{
+   const img=new Image();img.src=url;await img.decode()
+   const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight))
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale))
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height)
+   let image=canvas.toDataURL('image/jpeg',.91)
+   if(image.length>4000000)image=canvas.toDataURL('image/jpeg',.72)
+   if(image.length>4000000)throw Error()
+   const reference=crypto.randomUUID()
+   await rounds.jpg(reference,image)
+   rounds.edit(row,{reference})
+  }catch{note('Could not attach an image to '+row.name+'. Try a smaller image.')}
+  finally{URL.revokeObjectURL(url);uploads.delete(row.id);rounds.attaching(row.id,false);refresh(shop)}
+ }
+ window.addEventListener('message',event=>{
+  const msg=event.data,action=msg?.boardReview2
+  if(!action||page!=='Accessories Shop'||!event.source||event.source!==area.querySelector('iframe')?.contentWindow)return
+  if(action==='ready'){
+   boardFrame=event.source;serial=0
+   if(pendingBoard?.frame===boardFrame)reply({focus:true,select:pendingBoard.id})
+   pendingBoard=null
+   return
+  }
+  const {rounds,rows}=store('board')
+  if(action==='load'){
+   boardFrame=event.source;serial=msg.serial;rounds.load();refresh('board');return
+  }
+  if(boardFrame!==event.source)return
+  serial=msg.serial
+  if(action==='notes')return inbox('board')
+  if(['submit','cancel','report'].includes(action))return rounds[action]()
+  const row=rows.get(msg.id)
+  if(!row||row.name!==msg.name||row.edition!==msg.edition)return reply({error:'Design changed. Reopen the shop.'})
+  if(action==='preview'){
+   const ref=rounds.get(row.id).reference
+   if(ref)rounds.jpg(ref).then(image=>reply({ref,image})).catch(()=>reply({error:'Image unavailable.'}))
+   return
+  }
+  if(action==='attach')return attach('board',row,msg.file)
+  if(action==='remove')rounds.edit(row,{reference:undefined})
+  else if(action==='vote'&&['like','redo','replace',''].includes(msg.vote))rounds.edit(row,{vote:msg.vote})
+  else if(action==='note'&&typeof msg.note==='string')rounds.edit(row,{note:msg.note})
+  else return reply({error:'Check the selected design.'})
+  refresh('board')
+ })
+ window.openShopNotes=inbox
+ window.openShopItem=openItem
+ window.shopReviewState=shop=>{
+  const rounds=stores[shop]?.rounds
+  return rounds?{...rounds.state(),busy:rounds.busy}:{busy:false}
+ }
+ return {store,inbox,uploads,attach,bind(ui){collectionUI=ui}}
+})()
+
 const openCollectionShop=(()=>{
  const catalog=[ScribbleToys,ScribbleFurniture]
- const choices=[['like','Like','✓'],['redo','Redo','↻'],['replace','Delete and create new','×']]
+ const choices=[['like','Like it','✓'],['redo','Revise','↻'],['replace','Request replacement','×']]
  const sections=['Collectibles','Furniture']
  const number=i=>'#'+String(i+1).padStart(3,'0')
  const states=catalog.map(()=>({index:0,query:'',series:'',filter:''}))
  let tab=0,together=false,includeToy=true,started=false
  return function(){
+  tab=sections.indexOf(catalogState.objects.section)
+  if(page!=='Asset Library'||tab<0)return
   let saved=null,won=new Set(),saveError=''
   try{saved=ScribbleCollection.read()}catch{saveError='Could not load your treehouse display.'}
   try{won=new Set(ScribbleCollection.wins())}catch{saveError='Could not read claw prizes.'}
@@ -81,12 +207,17 @@ const openCollectionShop=(()=>{
   }
   started=true
   const arrow='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 2 9l5 5M2 9h12a6 6 0 0 1 0 12h-2"/></svg>'
-  area.innerHTML=banner()+`<div class="fc-shop" id="fcShop">
-   <div class="line fc-intro">
-    <nav aria-label="Collection type">${sections.map((name,i)=>`<button data-category="${i}">${name} <span>${catalog[i].items.length}</span></button>`).join('')}</nav>
-    <div id="fcProgress" class="fc-won"><b>${won.size} / ${ScribbleToys.items.length}</b> won at Prize Claw</div>
-   </div>
+  area.innerHTML=banner()+assetCategoryBar()+`<div class="fc-shop" id="fcShop">
    <div class="fc-body">
+    <div class="fc-catalog">
+     <div class="fc-tools">
+      <input id="fcFind" type="search" placeholder="Search by name, detail or #" aria-label="Search by name, detail or number">
+      <select id="fcCollection" aria-label="Filter by series"></select>
+      <select id="fcFilter" aria-label="Filter designs by review or prize status"></select>
+     </div>
+     <div class="line fc-count"><small id="fcCount"></small><span id="fcProgress" class="fc-won"></span><button id="fcAll">Clear filters</button></div>
+     <div id="fcGrid" aria-label="Catalog"></div>
+    </div>
     <article class="card fc-preview">
      <div class="line"><span id="fcSeries" class="kicker"></span><b id="fcNumber"></b></div>
      <div class="fc-stage">
@@ -98,13 +229,22 @@ const openCollectionShop=(()=>{
      <div class="fc-review" role="group" aria-label="Review this design">
       ${choices.map(([id,label])=>`<button data-vote="${id}" title="${id==='redo'?'Improve this concept':id==='replace'?'Try a different concept':'Keep this design'}">${label}</button>`).join('')}
      </div>
-     <div class="fc-response">
-      <button id="fcFeedback" aria-haspopup="dialog">
-       <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 2h14q1 0 1 2v9q0 1-1 1H9l-5 4v-4H3q-1 0-1-1V4q0-2 1-2Z"/><path d="M5 6h10M5 10h6"/></svg>
-       <span id="fcNoteLabel">Add feedback</span>
-      </button>
-      <span id="fcStatus" role="status"></span>
+     <div class="fc-feedback">
+      <label for="fcNote">Feedback</label>
+      <textarea id="fcNote" rows="2" placeholder="What would you keep or change?"></textarea>
+      <div class="fc-actions">
+       <button id="fcAttach">＋ Image</button><input type="file" id="fcFile" accept="image/*" hidden>
+       <span id="fcPaste">or paste with ⌘V</span>
+       <img hidden alt="Feedback reference" id="fcReference"><button id="fcRemove" hidden>Remove image</button>
+       <button id="fcUnrated">Next unrated →</button>
+      </div>
+      <div class="fc-actions">
+       <button id="fcInbox">Notes</button><button id="fcReport">Report</button><button id="fcCancel">Cancel queue</button>
+       <button id="fcSubmit" class="primary">Submit round</button>
+      </div>
+      <div id="fcSaved" role="status"></div>
      </div>
+     <div id="fcStatus" role="status"></div>
      <div class="fc-pair">
       <label><input type="checkbox" id="fcPair"> Preview together</label>
       <select id="fcMatch"></select>
@@ -115,15 +255,6 @@ const openCollectionShop=(()=>{
      </div>
      <div class="fc-current"><small id="fcCurrent"></small> <button id="fcClear">Clear display</button></div>
     </article>
-    <div class="fc-catalog">
-     <div class="fc-tools">
-      <input id="fcFind" type="search" placeholder="Search by name, detail or #" aria-label="Search by name, detail or number">
-      <select id="fcCollection" aria-label="Filter by series"></select>
-      <select id="fcFilter" aria-label="Filter designs by review or prize status"></select>
-     </div>
-     <div class="line fc-count"><small id="fcCount"></small><button id="fcAll">Clear filters</button></div>
-     <div id="fcGrid" aria-label="Catalog"></div>
-    </div>
    </div>
    <dialog id="fcHome" aria-labelledby="fcRoomTitle">
     <div class="fc-home-head">
@@ -143,31 +274,12 @@ const openCollectionShop=(()=>{
     </div>
     <small>Preview only. Display in treehouse saves the piece in its usual spot.</small>
    </dialog>
-   <dialog id="fcDialog" aria-labelledby="fcNoteTitle">
-    <div class="fc-subject">
-     <canvas id="fcSnapshot" width="180" height="180" aria-hidden="true"></canvas>
-     <div><div class="kicker" id="fcNoteNumber"></div><h2 id="fcNoteTitle"></h2></div>
-    </div>
-    <div class="fc-review" role="group" aria-label="Vote">
-     ${choices.map(([id,label])=>`<button data-choice="${id}">${label}</button>`).join('')}
-    </div>
-    <p id="fcMeaning"></p>
-    <label for="fcNote">Feedback</label>
-    <textarea id="fcNote" rows="5" autofocus placeholder="What would you keep or change?"></textarea>
-    <div class="fc-actions">
-     <button id="fcCancelNote">Cancel</button>
-     <button id="fcSaveNote" class="primary">Save feedback</button>
-    </div>
-   </dialog>
   </div>`
   const grid=get('fcGrid'),hero=get('fcFigure'),status=get('fcStatus'),match=get('fcMatch')
   const find=get('fcFind'),filter=get('fcFilter'),series=get('fcCollection'),panel=get('fcShop')
   let studio,room
-  try{studio=collectionStudio(hero)}catch{panel.textContent='3D preview unavailable. Reopen Furniture & Collectibles to try again.';return}
-  const dialog=get('fcDialog'),note=get('fcNote'),feedback=get('fcFeedback')
-  const options=[...dialog.querySelectorAll('[data-choice]')]
+  try{studio=collectionStudio(hero)}catch{panel.textContent='3D preview unavailable. Reopen this category in the Asset Library to try again.';return}
   const buttons=[...panel.querySelectorAll('[data-vote]')]
-  const tabs=[...panel.querySelectorAll('[data-category]')]
   const cache=new Map(),queue=new Set()
   let frame=0,visible=[],closed=false
   const observer=new IntersectionObserver(entries=>{
@@ -180,6 +292,7 @@ const openCollectionShop=(()=>{
   dispose3=()=>{
    if(closed)return
    leaveRoom()
+   window.removeEventListener('paste',paste);shopReviews.bind(null)
    closed=true;observer.disconnect();cancelAnimationFrame(frame);queue.clear();cache.clear();studio.close()
    dispose3=()=>{}
   }
@@ -194,7 +307,7 @@ const openCollectionShop=(()=>{
     queue.delete(out);observer.unobserve(out)
     if(!out.isConnected)continue
     const i=Number(out.dataset.cat),it=catalog[i].items[Number(out.dataset.idx)]
-    studio.thumbnail(catalog[i].make(THREE,it),out)
+    studio.thumbnail(catalog[i].make(THREE,it),out,i===1)
     cache.set(nameKey(i,it),out)
     if(!--budget)break
    }
@@ -204,82 +317,87 @@ const openCollectionShop=(()=>{
   function decision(it){
    const row=entry(it)
    if(!row)return 'new'
-   if(row.name!==it.name||row.edition!==(it.edition||1))return 'revised'
+   if(row.name!==it.name||(row.edition||1)!==(it.edition||1))return 'revised'
    return row.vote||'new'
   }
-  // A vote is a request for a future revision. It never removes a model
-  // from the room, consumes a prize, or clears an artist's written notes.
+  const {rows,rounds}=shopReviews.store('collection')
+  const row=()=>rows.get(nameKey(tab,item(tab)))
+  function edit(patch){
+   if(!visible.length)return
+   rounds.edit(row(),patch)
+   if('vote' in patch&&state().filter)populate()
+   else{showVote();mark()}
+  }
   function vote(value){
-   if(!visible.length)return
-   const it=item(tab)
-   saveReview(decision(it)===value?'':value,entry(it)?.note||'')
+   edit({vote:decision(item(tab))===value?'':value})
   }
-  function saveReview(value,text){
-   const it=item(tab),id=nameKey(tab,it)
-   const updated=new Date(Math.max(Date.now(),(Date.parse(reviews.updated)||0)+1)).toISOString()
-   const record={...reviews.collectionReview?.record}
-   if(!value&&!text)delete record[id]
-   else record[id]={name:it.name,number:state().index+1,edition:it.edition||1,vote:value,note:text,version:labBuild,updated}
-   reviews.collectionReview={...reviews.collectionReview,type:'laces-collection-v1',record,updated}
-   reviews.updated=updated
-   let local=false
-   try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
-   const result=ok=>{status.textContent=ok?'Saved in Object Reviews.json':local?'Saved in app only. Check Object Reviews.json.':'Could not save this review.'}
-   window.reviewSaved=(time,ok)=>{if(time===updated)result(ok)}
-   if(state().filter&&visible.length>1){
-    const i=visible.indexOf(state().index)
-    if(!matchesReview(it))state().index=visible[(i+1)%visible.length]
-   }
-   if(state().filter)populate()
-   else{mark();showVote()}
-   status.textContent='Saving…'
-   try{send({reviews})}catch{result(false)}
+  const text=get('fcNote'),ref=get('fcReference'),file=get('fcFile')
+  text.oninput=()=>edit({note:text.value})
+  let fileRow
+  get('fcAttach').onclick=()=>{fileRow=row();file.click()}
+  file.onchange=()=>{shopReviews.attach('collection',fileRow,file.files[0]);file.value=''}
+  get('fcRemove').onclick=()=>edit({reference:undefined})
+  function paste(event){
+   if(closed||!visible.length||home.open||area.querySelector('dialog[open]'))return
+   const image=[...event.clipboardData.files].find(f=>f.type.startsWith('image/'))
+   if(image){event.preventDefault();shopReviews.attach('collection',row(),image)}
   }
-  let selectedVote=''
-  function setChoice(value){
-   selectedVote=value
-   for(const opt of options)opt.setAttribute('aria-pressed',opt.dataset.choice===value)
-   get('fcMeaning').textContent=({
-    like:'Keep this design.',
-    redo:'Improve this design and keep its original idea.',
-    replace:'Request a different design for this spot. The current one stays until it’s replaced.'
-   })[value]||'You can leave a note without voting.'
+  window.addEventListener('paste',paste)
+  get('fcSubmit').onclick=()=>rounds.submit()
+  get('fcReport').onclick=()=>rounds.report()
+  get('fcCancel').onclick=()=>rounds.cancel()
+  get('fcInbox').onclick=()=>shopReviews.inbox('collection')
+  function openRow(id){
+   const target=rows.get(id)
+   if(!target)return
+   const i=sections.indexOf(target.group)
+   if(i!==tab)return
+   Object.assign(states[i],{index:target.number-1,series:'',filter:'',query:''})
+   mode(i)
   }
-  for(const opt of options)opt.onclick=()=>setChoice(opt.dataset.choice===selectedVote?'':opt.dataset.choice)
-  feedback.onclick=()=>{
-   if(!visible.length)return
-   const it=item(tab),row=entry(it)
-   get('fcNoteNumber').textContent=sections[tab]+' · '+number(state().index)
-   get('fcNoteTitle').textContent=it.name
-   const ctx=get('fcSnapshot').getContext('2d')
-   ctx.clearRect(0,0,180,180)
-   ctx.drawImage(hero,0,0,180,180)
-   note.value=row?.note||''
-   setChoice(decision(it)==='revised'?'':row?.vote||'')
-   dialog.showModal()
-   note.focus()
-   note.setSelectionRange(note.value.length,note.value.length)
-  }
-  get('fcCancelNote').onclick=()=>dialog.close()
-  get('fcSaveNote').onclick=()=>{
-   dialog.close()
-   saveReview(selectedVote,note.value.trim())
-  }
-  dialog.onkeydown=e=>{
-   e.stopPropagation()
-   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();get('fcSaveNote').click()}
-  }
-  function showVote(){
-   feedback.disabled=!visible.length
-   get('fcNoteLabel').textContent=entry(item(tab))?.note?'Edit feedback':'Add feedback'
+  function unrated(){
    const list=catalog[tab].items
-   const count=tab?list.filter(it=>['like','redo','replace'].includes(decision(it))).length:won.size
-   get('fcProgress').innerHTML=`<b>${count} / ${list.length}</b> ${tab?'reviewed':'won at Prize Claw'}`
+   for(let k=1;k<=list.length;k++){
+    const i=(state().index+k)%list.length
+    if(!['new','revised'].includes(decision(list[i])))continue
+    if(visible.includes(i))choose(i)
+    else openRow(nameKey(tab,list[i]))
+    return
+   }
+  }
+  get('fcUnrated').onclick=unrated
+  function showVote(){
+   const id=row().id,value=rounds.get(id),s=rounds.state(),upload=shopReviews.uploads.has(id)
+   if(text.dataset.subject!==id||text.value!==(value.note||'')){
+    text.value=value.note||''
+    text.dataset.subject=id
+   }
+   text.disabled=!visible.length
+   get('fcAttach').disabled=!visible.length||upload
+   get('fcAttach').textContent=upload?'Saving image…':value.reference?'Change image':'＋ Image'
+   get('fcRemove').hidden=!value.reference
+   get('fcRemove').disabled=!visible.length||upload
+   get('fcPaste').hidden=!!value.reference
+   if(ref.dataset.id!==(value.reference||'')){
+    ref.dataset.id=value.reference||'';ref.hidden=true
+    if(value.reference)rounds.jpg(value.reference).then(src=>{
+     if(ref.dataset.id===value.reference){ref.src=src;ref.hidden=false}
+    }).catch(()=>{if(ref.dataset.id===value.reference)status.textContent='Image unavailable.'})
+   }
+   get('fcSubmit').disabled=s.disabled
+   get('fcSubmit').textContent=s.submitLabel
+   get('fcReport').hidden=!s.report
+   get('fcCancel').hidden=!s.queued
+   get('fcSaved').textContent=[s.save,s.notice].filter(Boolean).join(' · ')
+   const list=catalog[tab].items,count=list.filter(it=>['like','redo','replace'].includes(decision(it))).length
+   get('fcUnrated').disabled=count===list.length
+   get('fcProgress').innerHTML='<b>'+count+' / '+list.length+'</b> rated'+(tab?'':' · '+won.size+' won at Prize Claw')
    for(const b of buttons){
     b.disabled=!visible.length
     b.setAttribute('aria-pressed',decision(item(tab))===b.dataset.vote)
    }
   }
+  shopReviews.bind({refresh(){if(!closed){showVote();mark()}},select:openRow})
   function mark(){
    for(const b of grid.querySelectorAll('button')){
     const index=Number(b.dataset.idx),it=catalog[tab].items[index],vote=decision(it)
@@ -288,7 +406,7 @@ const openCollectionShop=(()=>{
     sign.dataset.choice=vote
     sign.textContent=vote==='revised'?'✦':choices.find(v=>v[0]===vote)?.[2]||''
     const badge=vote==='revised'?'Revised':choices.find(v=>v[0]===vote)?.[1]
-    const noted=!!entry(it)?.note
+    const noted=!!(entry(it)?.note||entry(it)?.reference||entry(it)?.previous?.length)
     b.classList.toggle('fc-noted',noted)
     b.setAttribute('aria-label',[number(index),it.name,badge,noted?'Feedback':'',!tab&&won.has(it.id)?'Won':''].filter(Boolean).join(' · '))
    }
@@ -377,7 +495,7 @@ const openCollectionShop=(()=>{
   }
   function matchesReview(it){
    const f=state().filter
-   if(f==='feedback')return !!entry(it)?.note
+   if(f==='feedback')return !!(entry(it)?.note||entry(it)?.reference||entry(it)?.previous?.length)
    if(f==='won'||f==='missing')return won.has(it.id)===(f==='won')
    return !f||decision(it)===f
   }
@@ -420,7 +538,6 @@ const openCollectionShop=(()=>{
   function mode(i){
    tab=i
    if(!tab)includeToy=true
-   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===tab))
    const other=1-tab
    match.replaceChildren()
    if(tab)match.add(new Option('No figure',''))
@@ -430,12 +547,11 @@ const openCollectionShop=(()=>{
    series.replaceChildren(new Option('All series',''))
    for(const name of new Set(catalog[i].items.map(it=>it.series)))series.add(new Option(name,name))
    filter.replaceChildren(new Option('All designs',''))
-   for(const [value,label] of [['new','Unreviewed'],['revised','Revised'],['like','Liked'],['redo','Redo'],['replace','Delete and create new'],['feedback','With feedback'],...(!tab?[['won','Won at claw'],['missing','Still to win']]:[])])filter.add(new Option(label,value))
+   for(const [value,label] of [['new','Unrated'],['revised','Revised'],['like','Liked'],['redo','Revise'],['replace','Request replacement'],['feedback','With feedback'],...(!tab?[['won','Won at claw'],['missing','Still to win']]:[])])filter.add(new Option(label,value))
    const s=state()
    find.value=s.query;series.value=s.series;filter.value=s.filter
    populate()
   }
-  tabs.forEach((b,i)=>b.onclick=()=>mode(i))
   buttons.forEach(b=>b.onclick=()=>vote(b.dataset.vote))
   find.oninput=()=>{state().query=find.value;populate()}
   series.onchange=()=>{state().series=series.value;populate()}
@@ -454,16 +570,19 @@ const openCollectionShop=(()=>{
    together=true;preview()
   }
   function display(value){
-   try{ScribbleCollection.apply(value);saved=value;current();status.textContent=value?'Ready for your next Playtest.':'Display cleared.'}
+   try{ScribbleCollection.apply(value);saved=value;current();status.textContent=ScribbleCollection.readFurniture()?'Single display updated. Decorate controls your current room.':value?'Ready for your next Playtest.':'Display cleared.'}
    catch{status.textContent='Could not save the treehouse display.'}
   }
   get('fcApply').onclick=()=>{const pair=pairing();display(pair);if(!tab&&!together){together=true;preview()}}
   get('fcClear').onclick=()=>display(null)
   panel.onkeydown=e=>{
-   if(dialog.open||home.open||e.target.matches('input, select, textarea')||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
+   if(home.open||e.target.matches('input, select, textarea')||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();skip(e.key==='ArrowRight'?1:-1)}
-   if(e.key.toLowerCase()==='l'&&!e.repeat)vote('like')
+   if(e.repeat)return
+   const k=e.key.toLowerCase()
+   if(k==='n')unrated()
+   if(k==='l'||k==='r')vote(k==='l'?'like':'redo')
   }
-  mode(tab)
+  mode(tab);rounds.load()
  }
 })()

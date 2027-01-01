@@ -16,7 +16,8 @@ function createReviewUI(assetReviews,development=false){
   if(b)catalogAction('catalog-pick',id)
   else{
    // A link from Notes may refer to a different category.
-   Object.assign(browsing(),{group:'All',q:'',id})
+   if(typeof focusAsset==='function')focusAsset(id)
+   else Object.assign(browsing(),{group:'All',q:'',id})
    draw()
   }
   get('shelfGrid').querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
@@ -27,6 +28,19 @@ function createReviewUI(assetReviews,development=false){
   if(i<0||list.length<2)return
   select(idOf(list[(i+delta+list.length)%list.length]))
   by(delta<0?'Prev':'Next').focus({preventScroll:true})
+ }
+ function remaining(){
+  // The live 3D study supplies its own queue. The shelf follows visible
+  // category and search order, including after removing a tile.
+  const list=tiles().map(idOf),i=list.indexOf(selected())+1
+  return [...list.slice(i),...list.slice(0,i)].filter(id=>!assetReviews.get(id).vote)
+ }
+ function nextUnrated(){
+  const [id]=remaining()
+  if(id&&id!==selected()){
+   select(id)
+   by('Remaining').focus({preventScroll:true})
+  }
  }
  function mark(b){
   const {vote,note,reference}=assetReviews.get(idOf(b))||{}
@@ -135,13 +149,19 @@ function createReviewUI(assetReviews,development=false){
   if(!active())return
   roundUI()
   if(study)study.refresh()
-  else if(!id)tiles().forEach(mark)
   else{
-   const tile=tiles().find(b=>idOf(b)===id)
-   if(tile)mark(tile)
+   if(!id)tiles().forEach(mark)
+   else{
+    const tile=tiles().find(b=>idOf(b)===id)
+    if(tile)mark(tile)
+   }
+   const list=remaining()
+   by('Remaining').textContent=list.length?'Next unrated · '+list.length:'All rated'
+   by('Remaining').disabled=!list.length||list[0]===selected()
   }
   if(id&&id!==selected())return
   const row=current(),value=assetReviews.get(row.id)||{}
+  by('Hint').hidden=!assetReviews.needsNote(row.id)
   for(const b of by('Votes').children)b.setAttribute('aria-pressed',b.dataset.vote===value.vote)
   // Updating a vote or receiving a save acknowledgement must not move the
   // caret. A successful submission clears only the draft that was sent.
@@ -163,6 +183,7 @@ function createReviewUI(assetReviews,development=false){
      <button id="arNext" aria-label="Next asset" aria-keyshortcuts="ArrowRight" title="Next asset (→)">→</button>
     </div>
    </div>
+   <button id="arRemaining" title="Next unrated asset in this search and category"></button>
    <div class="shelfHero">${catalogArt(row)}</div>
    <h2>${esc(row.name)}</h2>
    ${controls()}
@@ -170,6 +191,7 @@ function createReviewUI(assetReviews,development=false){
   panel.scrollTop=0
   by('Next').disabled=by('Prev').disabled=list.length<2
   by('Next').onclick=()=>step(1);by('Prev').onclick=()=>step(-1)
+  by('Remaining').onclick=nextUnrated
   connect(row)
  }
  function controls(){
@@ -177,7 +199,8 @@ function createReviewUI(assetReviews,development=false){
     <div id="arVotes" role="group" aria-label="Review this ${development?'character profile':'asset'}">${votes.map(([vote,label])=>'<button data-vote="'+vote+'">'+label+'</button>').join('')}</div>
     <div id="arPrevious"></div>
     <label for="arNote">New feedback</label>
-    <textarea id="arNote" placeholder="What would you change?" rows="4"></textarea>
+    <div id="arHint" role="status" hidden>Add a note to include this revision in a round.</div>
+    <textarea id="arNote" aria-describedby="arHint" placeholder="What would you change?" rows="4"></textarea>
     <div id="arImage"></div>
     <div class="ar-attach"><button id="arChoose">＋ Image</button><span>or paste with ⌘V</span><input type="file" id="arFile" hidden accept="image/png,image/jpeg,image/webp"></div>
     ${tools()}
@@ -197,7 +220,14 @@ function createReviewUI(assetReviews,development=false){
   for(const b of by('Votes').children){
    const vote=b.dataset.vote
    if(vote==='Like'){b.title='Like it (L)';b.setAttribute('aria-keyshortcuts','L')}
-   b.onclick=()=>edit(row,{vote:assetReviews.get(row.id)?.vote===vote?'':vote})
+   b.onclick=()=>{
+    const next=assetReviews.get(row.id)?.vote===vote?'':vote
+    edit(row,{vote:next})
+    if(next==='Revise'&&!by('Note').value.trim()){
+     by('Hint').hidden=false
+     by('Note').focus()
+    }
+   }
   }
   refresh(row.id)
  }

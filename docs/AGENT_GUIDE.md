@@ -1,6 +1,32 @@
 # Working with the Laces team
 
-Jason directs the game. Lace coordinates the specialists. The **Agents** tab in Scribble Animator is the directory. Search by name, responsibility or file. Select a person to see their partners, latest evidence, next check, reviewed documents and game files. **Copy chat prompt** prepares text for a chat in this project. Paste it there and add your question. It does not send anything.
+Jason directs the project and makes final decisions. Lace leads Scribble Studio and coordinates the specialists. Pace leads game design. The **Team** tab in Scribble Studio is the directory. Search by name, responsibility or file. Select a person to see their partners, latest evidence, next check, reviewed documents and game files. **Copy chat prompt** prepares text for a chat in this project. Paste it there and add your question. It does not send anything.
+
+## How to route work
+
+- **Lace · Scribble Studio Lead** owns the editor, navigation, reviews, saving and handoffs. Coordinate priorities, integration, testing and build readiness with the team. Keep Jason’s decisions distinct from proposals.
+- **Pace · Lead Game Designer** directs gameplay design under Jason. Lead rules, systems, mechanics, progression, balance, difficulty and the overall player experience. Ask Pixel to check what the player sees, understands and controls. Ask Quill to check motivation, story and quest consequences.
+- **Nib · Illustrator** draws original artwork for skateboards, grip tape, posters, stickers and clothing. Work with Swatch on visual direction and Thread on print placement. Check deck graphics with trucks fitted. Preserve approved designs and item IDs.
+- **Folio · Web & Portfolio Design** owns websites, navigation, responsive layouts, accessibility and portfolio case studies. Work with Pixel on usability, Swatch on visual direction and Lace on what the work demonstrates. Follow the [portfolio brief](../../PORTFOLIO_WEBSITE.md) for the Laces case study. Jason approves publication.
+- For a new mechanic, Pace states the player goal, the action, what changes, the reward and what happens on failure or retry. Name the values to tune and one observable playtest question. Preserve approved behavior unless Jason redirects it.
+- Pace coordinates implementation with Patch and Joy, world layout with Brick, presentation with the art and animation leads, sound cues with Echo and independent playtests with Loupe. Specialists own their final art and implementation. Pace reviews how it plays and brings the tradeoffs to Jason.
+
+Jason handles all Git work. Skip routine Git checks, staging, commits, pushes and remote verification. Only perform a specific Git action when Jason asks for it. Use the working files, the running build and relevant tests for evidence. Keep the handoff about the assigned work.
+
+## When to notify Jason
+
+Keep alerts in **ChatGPT only**. The chat lead handles each handoff once, even on short assignments. Delegates report to the lead. Return results through Scribble, Jason’s ChatGPT dot, when Scribble assigned the work. For independent tasks use the originating project chat. Identify the agent and task. Keep alerts silent unless headphones are confirmed.
+
+| Event | Example alert |
+| --- | --- |
+| Done | Flip · Done · Pigeon’s walk is ready to review in Playtest. |
+| Blocked | Brick · Blocked · I need the new storefront drawing to finish the sign. |
+| Question | Quill · Question · Should Ghost or Mountain Guy say the first line? |
+| Permission | Patch · Permission · May I restart Studio? It would end the current playtest. |
+
+When done, finish the chat turn with the verified result, where to review it and any gaps. Report blockers promptly. Use the interactive question control for decisions and the applicable approval control for permission. Wait for approval on the affected action and keep working on anything independent.
+
+Saving a team check-in updates local Studio records. ChatGPT controls turn-completion, question and permission notifications. A progress message is not a completed turn. Never create a question just to trigger a banner or assume Jason received one.
 
 ## QA and performance
 
@@ -29,6 +55,8 @@ Prepare a small local JSON file. Start with the role’s existing reading list, 
       "finding": "Write one specific observation and how you checked it.",
       "next": "Name the next test or decision."
     }
+
+The optional `decision` string in a `team.py record` check-in appears on Home. Include it only for a concrete project decision explicitly raised for Jason. Use one public-safe line of up to 320 characters. Keep routine next steps in `next`. Omit `decision` on the next full check-in once resolved. The field grants no permission, sends no notification and gives Studio no access to other ChatGPT conversations.
 
 Use the following commands after a complete check.
 

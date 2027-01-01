@@ -18,10 +18,10 @@ const partsReview=(()=>{
  }
  function artBar(){
   const art=window.castArt
-  if(!art)return '<p>Reopen Scribble Animator to enable Illustrator editing.</p>'
+  if(!art)return '<p>Reopen Scribble Studio to enable Illustrator editing.</p>'
   const preview=art.svg(art.names[selectedArt])
   const unavailable=art.missing?.includes(art.names[selectedArt])
-  const guide=art.missing?.length?'Preview only for '+art.missing.map(n=>labels[art.names.indexOf(n)]||n).join(', ')+'. Save your work and reopen Scribble Animator to reconnect the SVGs.':''
+  const guide=art.missing?.length?'Preview only for '+art.missing.map(n=>labels[art.names.indexOf(n)]||n).join(', ')+'. Save your work and reopen Scribble Studio to reconnect the SVGs.':''
   const help=art.names[selectedArt]==='Shoes/Rear-heel-up'?'The thumbnail shows Coffee Cop’s lifted heel. The grid shows planted feet.':'Save as SVG with the same artboard, then refresh. Mice keep solid hands and their own feet.'
   return `<div class="artLibrary">
    ${preview?svg(preview,selectedArt<handLabels.length?'-20 -18 40 40':'-28 -52 80 60',68,52):''}

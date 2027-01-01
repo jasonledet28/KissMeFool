@@ -1,10 +1,19 @@
+// Stock library models that use the district's surface shading and pen.
+const fixtureTrees=new Set(['blossom','pear','sycamore','plane','ginkgo','winter','spruce'])
+const fixtureProps=new Set(['worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant',
+ 'lamp','globe','lantern','mail','postbox','pay','meter','rack','cone','trafficBarrel','pot','tub','planter',
+ 'crate','fruit','table','parasol'])
+function hasBlockFixture(id){
+ return fixtureTrees.has(id)||fixtureProps.has(id)
+}
 // Dress a fresh streetModel3 master before cloning or batching. Coordinates
 // are in the original drawing units, so every mark moves with its fixture.
-function blockFixture(T,model,id,palette){
- const tree=['blossom','pear','sycamore','plane','ginkgo','winter','spruce'].includes(id)
- if(!tree&&!['worksite','newsBox','news','can','recycle','litter','trolley','blueCart','bench','hydrant',
-  'lamp','globe','lantern','parkLight','mail','postbox','pay','meter','rack','cone','pot','tub','planter'].includes(id))return model
+function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
+ // The park light and edition-specific paper box are gameplay variants.
+ const tree=fixtureTrees.has(id)
+ if(!hasBlockFixture(id)&&id!=='newsBox'&&id!=='parkLight')return model
  if(model.userData.blockFixture)return model
+ if(model.userData.binBody)id=({wire:'litter',steel:'can',cart:'trolley'})[model.userData.binBody]||id
  model.userData.blockFixture=true
  const strokes=bodegaStrokes(T,model,palette)
  // Keep the original geometry and reversible detail indices. A pair of
@@ -15,7 +24,9 @@ function blockFixture(T,model,id,palette){
   const mat=part.material,hex=mat.color.getHexString(),p=part.geometry.attributes.position
   if(id==='worksite'&&['254e85','ffcf42'].includes(hex))continue // Protect the IDEA badge.
   if(tree&&!['977456','ac8554','cdb58b'].includes(hex))continue
-  if(['302d29','fff4da',palette.ink.slice(1),palette.paper.slice(1)].includes(hex))continue
+  // Fold the light fabric into shade so it stays visible against the sky.
+  if(['302d29','fff4da',palette.ink.slice(1)].includes(hex))continue
+  if(hex===palette.paper.slice(1)&&id!=='fruit'&&id!=='parasol')continue
   const fill=new Uint8Array(3*p.count),base=new Uint8Array(3*p.count)
   const color=mat.color.toArray().map(c=>Math.round(c*255))
   for(let i=0;i<p.count;i+=3){
@@ -30,17 +41,19 @@ function blockFixture(T,model,id,palette){
   part.geometry.setAttribute('unshaded',new T.BufferAttribute(base,3,true))
   part.geometry.setAttribute('color',new T.BufferAttribute(fill,3,true))
   mat.color.set(0xffffff);mat.vertexColors=true
-  globalThis.worldShadows?.bind(mat,'faces')
+  shadows?.bind(mat,'faces')
  }
  // Short tapering ribbons hug the front surface. Leave breaks between
  // strokes, well clear of headlines and moving parts.
  function mark(x,y,X,Y,z,width,color){
   const c=new T.Color(color),dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)
+  // The nail heads and short grain marks only need a tapered quad.
+  const steps=(id==='crate'||id==='fruit')&&L<19?1:3
   let previous
-  for(let i=0;i<=3;i++){
-   const t=i/3,a=x+dx*t,b=y+dy*t,h=typeof z==='function'?z(a,b):z
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,a=x+dx*t,b=y+dy*t,h=typeof z==='function'?z(a,b):z
    const line=[-1,1].map(side=>{
-    const q=width*(side*[.37,.53,.41,.18][i]+[0,.16,-.08,0][i])/L
+    const q=width*(steps===1?side*(i?.32:.55):side*[.37,.53,.41,.18][i]+[0,.16,-.08,0][i])/L
     return [a-dy*q,b+dx*q,h,a,b,h,c]
    })
    if(previous)for(const v of [previous[0],line[0],previous[1],previous[1],line[0],line[1]])strokes.vertex(...v)
@@ -52,7 +65,57 @@ function blockFixture(T,model,id,palette){
   mark(x+w*.72,y+.03,x+w*.97,y-.11,z,t*.69,color)
  }
  const {pine,denim,red,clay,brown,green}=palette
- if(id==='worksite'){
+ // Follow the actual facets, including the mug and scalloped canopy.
+ // Each strip tapers at its ends and shares the district ink draw.
+ function rim(cx,cz,r,n,start,count,y,width,tint){
+  const color=new T.Color(tint)
+  let last
+  for(let i=0;i<=count;i++){
+   const angle=(start+i)*2*Math.PI/n
+   const x=cx+(r+.09)*Math.sin(angle),z=cz+(r+.09)*Math.cos(angle)
+   const h=y(start+i),w=width*(i===count?.13:i===0?.32:.48+.08*Math.sin(4*i))
+   const row=[-w,w].map(d=>[x,h+d,z,x,h,z,color])
+   if(last)for(const v of [last[0],row[0],last[1],last[1],row[0],row[1]])strokes.vertex(...v)
+   last=row
+  }
+ }
+ function crateInk(x,y,w,h){
+  const left=x-w/2+2
+  for(const s of [1,-1]){
+   // Turn the brush over for the back boards so the stroke faces out.
+   const edge=(u,v,X,Y,t,c)=>mark(s>0?u:X,s>0?v:Y,s>0?X:u,s>0?Y:v,s*17.1,t,c)
+   for(let j=0;j<3;j++){
+    const v=y+(j+1)*h/3-1.08
+    edge(left,v,left+w*(j===1?.36:.67),v+.07,1.05,j===1?palette.sand:palette.yellow)
+    edge(left+w*.74,v,left+w-4.5,v-.12,.74,brown)
+    for(const u of [left+1,left+w-5])edge(u,v-2,u+1.1,v-2.2,1.46,brown)
+   }
+   edge(left+w*.48,y+h*.48,left+w*.57,y+h*.44,.8,brown)
+  }
+ }
+ if(id==='crate')crateInk(0,0,65,28)
+ else if(id==='fruit'){
+  for(const y of [9,51])for(const x of [-30,30])crateInk(x,y,57,23)
+  for(let i=0;i<6;i++){
+   const x=(i-2.5)*22
+   const cloth=i%2?palette.paper:red
+   mark(x-10,112.1,x+10,112,26.64,1.28,cloth)
+   mark(x-10.5,111.7,x-10.42,102,26.64,.88,cloth)
+  }
+  for(const x of [-58,58])mark(x,82,x+.12,95,19.07,1.03,pine)
+ }else if(id==='table'){
+  for(let i=0;i<4;i++){
+   rim(0,0,49,20,5*i,4,j=>56.9+.15*Math.sin(j*3),1.36,palette.yellow)
+   rim(0,0,49,20,5*i+2,2,()=>52,.88,brown)
+  }
+  rim(17,8,7,12,0,12,()=>72.7,1.45,pine)
+  rim(17,8,7,12,-3,2,()=>61.2,.85,brown)
+ }else if(id==='parasol'){
+  for(let i=0;i<12;i++){
+   const start=i*8+(i%2?1:2)
+   rim(0,0,74,96,start,4,j=>107-6*Math.sin((j%8)*Math.PI/8),.84,i%2?palette.paper:red)
+  }
+ }else if(id==='worksite'){
   // A few chips on the covered walkway and a broken edge on the concrete.
   seam(-261,134,137,193.2,pine,2.4)
   mark(64,141,98,142,193.2,1.8,pine)
@@ -72,8 +135,8 @@ function blockFixture(T,model,id,palette){
   mark(-18.55,48,-18.45,74,20.14,1.05,denim)
   seam(-10,21.65,21,17.72,brown)
  }else if(id==='news'){
-  seam(-18,30.8,37,18.64,denim)
-  mark(-20,35,-20,56,16.62,1.2,clay)
+  seam(-14,30.8,28,17.84,denim)
+  mark(-17.4,35,-17.4,56,16.08,1.2,clay)
  }else if(id==='bench'){
   for(const [i,x] of [-54,10,-23].entries()){
    const y=33.4+11*i
@@ -85,8 +148,8 @@ function blockFixture(T,model,id,palette){
   mark(5,30,5.4,35,(x,y)=>Math.sqrt((10.8+(y-5)/66)**2-x*x)+.08,1,red)
  }else if(id==='mail'||id==='postbox'){
   const mail=id==='mail'
-  seam(mail?-22:-14,mail?24:22,mail?44:28,mail?16.64:12.14,denim)
-  mark(-10,mail?50:43,-6,mail?51:44,mail?16.64:12.14,.77,denim)
+  seam(mail?-22:-14,mail?24:22,mail?44:28,mail?16.64:12.82,denim)
+  mark(-10,mail?50:43,-6,mail?51:44,mail?16.64:12.82,.77,denim)
  }else if(id==='trolley'||id==='blueCart'){
   seam(-6,27,12,12.64,pine)
   mark(-4,30,-2,31,12.62,.85,pine)
@@ -98,7 +161,8 @@ function blockFixture(T,model,id,palette){
   seam(-12,id==='pot'?28:38,24,x=>Math.sqrt(r*r-x*x)+.09,clay,1.2)
  }else if(id==='planter')seam(-42,27,82,19.12,clay,1.55)
  else if(id==='pay')seam(-9,45,18,11.64,denim)
- else if(id==='cone')mark(-1,34,-.6,40,(_,y)=>7-(y-32)*4/13+.08,.8,clay)
+ else if(id==='cone')mark(-1,8,-.6,14,(_,y)=>15-(y-4)*3.8/13+.05,.8,clay)
+ else if(id==='trafficBarrel')mark(-1,38,-.6,45,(_,y)=>19.5-(y-35)*.5/13+.08,1,clay)
  else if(id==='rack'){
   for(const x of [-23,23])mark(x,22,x+.1,28,3.07,.86,denim)
  }else{
@@ -109,7 +173,7 @@ function blockFixture(T,model,id,palette){
   mark(-1.1,52,-1.15,60,z,.86,green)
   if(id!=='meter')mark(-1.15,63,-1.2,83,z,1.1,pine)
  }
- if(typeof packLight3==='function')packLight3(T,model,id)
+ if(typeof packLight3==='function')packLight3(T,model,id,shadows)
  strokes.finish()
  return model
 }

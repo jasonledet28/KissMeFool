@@ -40,7 +40,7 @@ function test(doc,draw,displacement){
     // Edited cards also slide as the camera makes room.
     box.style.setProperty('--card-rise',n===1?'0px':'80px')
     if(type==='wireTalk'&&n===1){
-     for(const line of ['Hey! I’m trying to nap over here!', 'What’s your problem? You stuck?']){
+     for(const line of ['Hey! I’m trying to nap over here!', 'What’s the matter with you? You stuck?', 'I could get you down…', 'But you’re gonna owe me one. Deal?']){
       text.textContent=line
       const tx=box.querySelector('.tx')
       if(tx.scrollHeight>tx.clientHeight)throw Error([w,h,line,tx.scrollHeight,tx.clientHeight].join(' '))

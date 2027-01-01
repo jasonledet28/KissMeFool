@@ -37,47 +37,51 @@ try{
 }catch{}
 const reviewStatus=id=>reviews.items[id]?.status||'new'
 const reviewOrder=['meter','bollard','phone','bus','traffic','pump','dolly','bag','barrier','weekly',
- 'lamp','mail','news','litter','recycle','post','signal','board','box','cone',
+ 'lamp','mail','news','litter','recycle','post','signal','board','box','cone','trafficBarrel',
  'bike','rack','bench','hydrant','subway','guard','fence','tubing','ball','pot','tub','planter',
  'shrub','plane','ginkgo','pear','blossom','spruce','table','chair','parasol','cart','crate','fruit',
  'roof','escape','cat','pigeon']
 for(const id of Object.keys(subjects3))if(!reviewOrder.includes(id))reviewOrder.push(id)
 const recentModels=reviewOrder.slice(0,10)
 if(!recentModels.includes(obj3.id))obj3.batch=false
+// Library votes are authoritative. assetReviews.get also reads older
+// object-study decisions when an asset has no newer feedback.
+function studyStatus(id){
+ const vote=assetReviews.get(id).vote
+ return vote==='Revise'?'revise':vote?'keep':'new'
+}
 function reviewPanel(id){
- const item=reviews.items[id]
  return `<div class="review3"><div class=line><h2>Review</h2><small id=count3></small></div>
- <select id=decision3 aria-label="Review status">${options(reviewStates,reviewStatus(id))}</select>
+ <div id="studyFeedback"></div>
  ${priorNotes[id]?'<p>'+esc(priorNotes[id])+'</p>':''}
- <label>Notes for this object<textarea id=notes3 rows=3 placeholder="What should change?">${esc(item?.notes||'')}</textarea></label>
- <small id=saved3>Notes save on this Mac.</small>
  <button id=flagged3>Next needs work ›</button>
- <button id=unseen3 class=primary>Next unreviewed ›</button>
+ <button id=unseen3>Next unreviewed ›</button>
  <details><summary>Shared art direction</summary>
  <label>For future objects<textarea id=rules3 rows=8>${esc(reviews.rules)}</textarea></label></details>
  </div><hr>`
 }
 function bindReview(id,pick,queue,available){
- const status=get('decision3'),notes=get('notes3'),rules=get('rules3'),saved=get('saved3'),next=get('unseen3')
+ const rules=get('rules3'),next=get('unseen3')
  const refresh=()=>{
-  const flagged=get('flagged3'),count=available.filter(key=>reviewStatus(key)==='revise').length
+  const flagged=get('flagged3'),count=available.filter(key=>studyStatus(key)==='revise').length
   flagged.disabled=!count
   flagged.textContent='Next needs work ('+count+') ›'
-  const left=queue.filter(key=>reviewStatus(key)==='new').length
+  const left=queue.filter(key=>studyStatus(key)==='new').length
   get('count3').textContent=(queue.length-left)+' of '+queue.length+' reviewed'
-  next.disabled=left===0||(left===1&&reviewStatus(id)==='new')
+  next.disabled=left===0||(left===1&&studyStatus(id)==='new')
   next.textContent=left===0?'All reviewed':'Next unreviewed ›'
   for(const el of get('pickModel').options){
-   const mark={keep:'✓ ',revise:'↺ ',new:''}[reviewStatus(el.value)]
-   el.textContent=mark+subjects3[el.value]
+   const mark={keep:'✓ ',revise:'↺ ',new:''}[studyStatus(el.value)]
+   const label=mark+subjects3[el.value]
+   if(el.textContent!==label)el.textContent=label
   }
  }
  get('flagged3').onclick=()=>{
   const i=available.indexOf(id)
-  const target=available.slice(i+1).concat(available.slice(0,i+1)).find(key=>reviewStatus(key)==='revise')
+  const target=available.slice(i+1).concat(available.slice(0,i+1)).find(key=>studyStatus(key)==='revise')
   if(!target)return
   obj3.batch=false
-  const view=reviews.items[target].view
+  const view=reviews.assetReview?.record?.[target]?.view||reviews.items[target]?.view
   if(view&&Number.isFinite(view.angle)&&Number.isFinite(view.elevation)){
    obj3.angle=view.angle;obj3.elevation=view.elevation
   }
@@ -85,28 +89,25 @@ function bindReview(id,pick,queue,available){
  }
  next.onclick=()=>{
   const i=queue.indexOf(id)
-  const other=queue.slice(i+1).concat(queue.slice(0,i)).find(key=>reviewStatus(key)==='new')
+  const other=queue.slice(i+1).concat(queue.slice(0,i)).find(key=>studyStatus(key)==='new')
   if(other)pick(other)
  }
- const save=()=>{
-  const before=reviews.items[id]
-  const view=rules===root.activeElement?before?.view:{angle:Math.round(obj3.angle),elevation:obj3.elevation}
-  reviews.items[id]={name:subjects3[id],status:status.value,notes:notes.value,view:view||null,version:labBuild}
-  reviews.rules=rules.value
-  reviews.updated=new Date().toISOString()
-  refresh()
-  let local=false
-  try{localStorage.setItem(reviewKey,JSON.stringify(reviews));local=true}catch{}
-  saved.textContent=local?'Saved locally':'Could not save notes'
-  if(window.webkit?.messageHandlers?.studio){
-   window.reviewSaved=(time,ok)=>{
-    if(time===reviews.updated)saved.textContent=ok?'Saved in Object Reviews.json':local?'Saved in app only · Check review file':'Could not save notes'
+ rules.oninput=()=>assetReviews.saveRules(rules.value)
+ const row=objectItems().find(item=>item.id===id)||{id,name:subjects3[id],group:'Props'}
+ return assetReviewUI.bindStudy({
+  row,refresh,
+  view:()=>({angle:Math.round(obj3.angle),elevation:obj3.elevation}),
+  step(delta){if(queue.length>1)pick(queue[(queue.indexOf(id)+delta+queue.length)%queue.length])},
+  select(target){
+   if(!assetAvailable(target))return
+   if(!available.includes(target)){
+    focusAsset(target)
+    return window.labPage('Asset Library')
    }
-   window.webkit.messageHandlers.studio.postMessage({reviews})
+   if(!queue.includes(target))obj3.batch=false
+   pick(target)
   }
- }
- status.onchange=notes.oninput=rules.oninput=save
- refresh()
+ })
 }
 
 function objectPage(){
@@ -116,14 +117,15 @@ function objectPage(){
  const queue=s.batch?recent:available
  if(!queue.includes(s.id))s.id=queue[0]
  const fire=s.id==='escape',ref=fire?'flats':s.id
+ const lighting=s.match?reviewLighting(window.THREE):null
  const row=(name,key,min,max,m=1,suffix='')=>`<label>${name}<output id="o-${key}">${Math.round(s[key]*m)}${suffix}</output><input type=range data-k="${key}" data-m="${m}" data-s="${suffix}" min="${min}" max="${max}" value="${Math.round(s[key]*m)}"></label>`
  const check=(name,key)=>`<label class=check3><input type=checkbox data-k="${key}" ${s[key]?'checked':''}> ${name}</label>`
  area.innerHTML=`<header><div><div class=kicker>Asset Library　 /　 3D review</div><h1>${esc(subjects3[s.id])}</h1></div><div class=line>${btn("‹ Asset Library","Asset Library")}<button id=batch3 ${recent.length?'':'disabled'} class="${s.batch?'active':''}" aria-pressed="${s.batch}">New ${recent.length}</button><button id=prevModel aria-label="Previous model">‹</button><select id=pickModel aria-label="3D object">${options(queue.map(key=>[key,subjects3[key]]),s.id)}</select><button id=nextModel aria-label="Next model">›</button></div></header>
- <div class=work3><div class=left3><div class=stage3><canvas id=orbit3></canvas><div class=tag3>${subjects3[s.id]}　 /　 <span id=angle3></span></div><div class=ref3>${fire?'Building':'Street view'}${streetKit.asset(ref,street.tone,false,false,street.frame)}</div></div>
+ <div class=work3><div class=left3><div class="stage3 ${['crate','fruit','table','parasol'].includes(s.id)?'dock3':''}"><canvas id=orbit3></canvas><div class=tag3>${subjects3[s.id]}　 /　 <span id=angle3></span></div><div class=ref3>${fire?'Building':'Street view'}${catalogArt({id:ref})}</div></div>
  <div class=line><div class=line><button id=spin3>▶ Rotate</button><button id=front3>Front</button><button id=side3>Side</button><button id=back3>Back</button></div><small>Drag to orbit · Scroll to zoom</small></div></div>
- <aside class=card><div class="stack objectActions">${btn(fire?'Place with flats':'Place in World Editor','catalog-place:'+s.id,'primary')}${s.id==='fence'&&window.castArt?`<button id="ironEdit">Edit in Illustrator</button><button id="ironRefresh">Refresh SVG</button><small>${esc(window.castArt.errors.find(e=>e.startsWith('Fences/'))||'Shared by all iron fence panels. Start a new playtest after saving.')}</small>`:''}<button id="saveRender" disabled>Export view · PNG</button></div><hr>${reviewPanel(s.id)}<div class=line><h2>Drawing</h2><button id=reset3>Reset</button></div>
+ <aside class=card>${reviewPanel(s.id)}<div class="stack objectActions">${btn(fire?'Place with flats':'Place in World Editor','catalog-place:'+s.id,'primary')}${s.id==='fence'&&window.castArt?`<button id="ironEdit">Edit in Illustrator</button><button id="ironRefresh">Refresh SVG</button><small>${esc(window.castArt.errors.find(e=>e.startsWith('Fences/'))||'Shared by all iron fence panels. Start a new playtest after saving.')}</small>`:''}<button id="saveRender" disabled>Export view · PNG</button></div><hr><div class=line><h2>Drawing</h2><button id=reset3>Reset</button></div>
  <label class=check3><input id=matchStreet type=checkbox ${s.match?'checked':''}>Match world palette</label>
- <small>${s.match?esc(streetKit.colors(street.tone).name)+' palette · Shared model':'Preview only · Changes stay here'}</small>
+ <small>${s.match?esc(streetKit.colors(street.tone).name)+' palette · '+(lighting?'World shadow '+(lighting.prefs.worldShadow??50)+'%':'Shared model'):'Preview only · Changes stay here'}</small>
  ${s.match?'':`<div>${row('Ink weight','weight',30,140,100,'%')}
  ${check('Saturated accents','accent')}${check('Brighter base colors','bright')}</div>`}
  ${fire&&s.match?check('Show building','wall'):''}
@@ -136,12 +138,14 @@ function objectPage(){
  }
  get('matchStreet').onchange=e=>{s.match=e.target.checked;draw()}
  const picker=get('pickModel')
- const pickModel=id=>{catalogState.objects.id=id;obj3.id=id;obj3.match=true;obj3.zoom=100;draw()}
+ const pickModel=id=>{focusAsset(id);obj3.id=id;obj3.match=true;obj3.zoom=100;draw()}
  get('batch3').onclick=()=>{
   s.batch=!s.batch
-  pickModel(s.batch?(recent.find(key=>reviewStatus(key)==='new')||recent[0]):s.id)
+  pickModel(s.batch?(recent.find(key=>studyStatus(key)==='new')||recent[0]):s.id)
  }
- bindReview(s.id,pickModel,queue,available)
+ const stopTiles=startBuildingTiles(area)
+ const stopReview=bindReview(s.id,pickModel,queue,available)
+ dispose3=()=>{stopTiles();stopReview();dispose3=()=>{}}
  picker.onchange=()=>pickModel(picker.value)
  for(const [button,step] of [['prevModel',-1],['nextModel',1]]){
   get(button).onclick=()=>pickModel(picker.options[(picker.selectedIndex+step+picker.length)%picker.length].value)
@@ -175,7 +179,7 @@ function objectPage(){
  }
  function build(){
   clear()
-  const settings=s.match?streetLook(s.id,street.tone):{...s,tone:street.tone,pitch:120}
+  const settings=s.match?matchedStreetOptions(T,s.id):{...s,tone:street.tone,pitch:120}
   let centerX=0
   if(fire&&s.wall){
    const flat=streetKit.building('flats',{escape:'center'})
@@ -188,7 +192,7 @@ function objectPage(){
    settings.pitch=(streetKit.defs.flats.h+120*(settings.floors-3)-189)/settings.floors
    if(!s.match)get('o-width').textContent=settings.width+' · fitted'
   }else if(fire&&!s.match)syncRange('width')
-  const model=streetModel3(T,s.id,{...settings,studyOutlines:true})
+  const model=lighting?reviewFixture(T,s.id,settings,lighting):streetModel3(T,s.id,{...settings,studyOutlines:true})
   scene3.add(model)
   const bounds=new T.Box3().setFromObject(model),dims=bounds.getSize(new T.Vector3())
   bounds.getCenter(focus);extent=Math.max(dims.x,dims.y,dims.z)
@@ -203,7 +207,7 @@ function objectPage(){
    panel.position.set(centerX,Y,-.5)
    scene3.add(panel)
    extent=Math.max(342,extent*1.09)
-  }else if(!fire){
+  }else if(!fire&&!lighting){
    const shadow=new T.Mesh(new T.CircleGeometry(1,60),new T.MeshBasicMaterial({color:0x53472e,opacity:.12,transparent:true,side:T.DoubleSide}))
    shadow.rotation.x=-Math.PI/2;shadow.scale.set(dims.x*.49,dims.z*.49,1);shadow.position.y=bounds.min.y-.4
    scene3.add(shadow)
@@ -248,7 +252,7 @@ function objectPage(){
  })
  const resize=new ResizeObserver(()=>{renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);render()})
  resize.observe(canvas)
- dispose3=()=>{closed=true;save3();resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(pending);clear();renderer.dispose();renderer.forceContextLoss();dispose3=()=>{}}
+ dispose3=()=>{stopTiles();stopReview();closed=true;save3();resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(pending);clear();renderer.dispose();renderer.forceContextLoss();dispose3=()=>{}}
  build();save3()
  get('saveRender').disabled=false
  get('saveRender').onclick=()=>{

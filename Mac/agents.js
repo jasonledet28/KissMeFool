@@ -4,9 +4,11 @@ const teamPanel=(()=>{
  const bundled=null/*TEAM_DATA*/
  const emblems={
   Lace:['#ffce58','M11 13Q0 14 3 7Q6 2 11 11M13 11Q19 1 22 8Q24 14 13 13M10 14L5 20M14 14L18 19M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0'],
+  Pace:['#9bddbf','M4 21V3M4 4Q8 1 13 4Q18 7 21 3L21 14Q18 18 13 14Q9 11 4 14M2 21H8M10 4V12M16 6V15M5 9L10 8L16 10L21 9'],
   Lady:['#f4ad97','M3 8Q2 5 6 5L17 3 18 7M3 7H19Q21 7 21 9V18Q21 20 18 20H5Q3 20 3 17ZM21 11H16Q12 14 16 16H21M17 13.5h.1'],
   Scout:['#bcdcca','M9 16A7 7 0 1 0 9 2A7 7 0 1 0 9 16M14 14L21 21M6 9Q6 6 9 6'],
   Swatch:['#b6d5e8','M4 19L3 4L10 3L11 17A3.5 3.5 0 0 1 4 19ZM4 9L10 8M7 17v.2M11 11L16 5L21 10L10 20M15 16H22V21H9'],
+  Nib:['#f7ce6c','M3 21L6 10L15 5L19 9L14 18ZM15 5L18 2L22 6L19 9M3 21L10 14M10 14A2 2 0 1 0 10 10A2 2 0 1 0 10 14'],
   Poppy:['#f4b7c1','M9 7C4 0 19 0 15 7C22 3 25 15 18 14C23 22 11 24 12 18C8 26 1 17 6 14C-2 14 2 4 9 7ZM9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12'],
   Riggs:['#b4d9ca','M7 19A3 3 0 1 1 1 19A3 3 0 1 1 7 19M11 8A3 3 0 1 1 11 2A3 3 0 1 1 11 8M22 15A3 3 0 1 1 16 15A3 3 0 1 1 22 15M5 16L10 8M13 7L17 13'],
   Flip:['#ffc871','M3 8L20 4L19 1L2 5ZM3 9H21V20H3ZM10 12L15 14.5L10 17ZM7 4L9 6M13 3L15 5'],
@@ -27,10 +29,10 @@ const teamPanel=(()=>{
  let list=bundled,current='Lace',filter=false,query='',refresh,live=false,signature=''
  const needs=p=>p.pending||p.changed.length+p.missing.length>0
  const tags={
-  Lace:'product team coordination',Lady:'business pricing partnerships',Scout:'independent research evidence sources',
-  Swatch:'art direction feedback log',Poppy:'expression faces',Riggs:'rigging shared parts',Flip:'motion review',
+  Lace:'product team coordination studio editor',Pace:'game designer gameplay mechanics tuning systems balance progression difficulty pacing rules player experience',Lady:'business pricing partnerships',Scout:'independent research evidence sources',
+  Swatch:'art direction feedback log',Nib:'illustration drawing deck art skateboards decals graphics',Poppy:'expression faces',Riggs:'rigging shared parts',Flip:'motion review',
   Thread:'clothes clothing fashion',Brick:'buildings environment',Quill:'writing narrative missions',Joy:'minigames pinball',
-  Pixel:'UI UX interaction',Echo:'audio music',Patch:'programming developer engineering performance fps memory loading polygons optimization stability iOS iPhone iPad',Loupe:'QA playtesting testing quality review',Folio:'website'
+  Pixel:'UI UX interaction',Echo:'audio music',Patch:'programming developer engineering performance fps memory loading polygons optimization stability iOS iPhone iPad',Loupe:'QA playtesting testing quality review',Folio:'web website portfolio websites responsive accessibility case studies HTML CSS Ledet'
  }
  function matches(){
   const allowed=list.filter(p=>!filter||needs(p)),q=query.trim().toLowerCase().replace(/^laces\//,'')
@@ -42,7 +44,10 @@ const teamPanel=(()=>{
  }
  const person=()=>list.find(p=>p.name===current)
  function prompt(p){
-  return `Bring in ${p.name} for ${p.role.toLowerCase()} on Laces. Read AGENTS.md and run python3 Mac/team.py check ${p.name}. Read the relevant documents and feedback and compare the latest working files, saved edits and installed game before answering. Tell me what changed, what you verified and what still needs a playtest. My request is `
+  if(p.name==='Nib')return `Bring in Nib as illustrator. Read AGENTS.md and run python3 Mac/team.py check Nib. Review my references and existing approvals. Work with Swatch on art direction and Thread on print placement. Preserve approved designs. Check the artwork at the size players see it. My request is `
+  if(p.name==='Folio')return `Bring in Folio for web and portfolio design. Read AGENTS.md and PORTFOLIO_WEBSITE.md and run python3 Mac/team.py check Folio. Review the current site and stay within the requested pages. Work with Pixel on usability and Swatch on visual direction. Check desktop and mobile layouts, keyboard access and accessibility. Verify game details only when relevant to a case study. Jason approves publication. My request is `
+  const scope=p.name==='Pace'?'Jason has final say. Lead the gameplay design with Pixel and Quill. Define the player goal, rules, feedback, success, failure and retry. Coordinate implementation with the specialists and ask Loupe to test the intended experience. ':p.name==='Lace'?'Jason has final say. Lead Scribble Studio and coordinate the team. Bring in Pace for game design decisions. ':''
+  return `Bring in ${p.name} for ${p.role.toLowerCase()} on Laces. ${scope}Read AGENTS.md and run python3 Mac/team.py check ${p.name}. Read the relevant documents and feedback and compare the latest working files, saved edits and installed game before answering. Tell me what changed, what you verified and what still needs a playtest. My request is `
  }
  function sourceRow(p,path){
   const state=p.missing.includes(path)?'Unavailable':p.changed.includes(path)?'Changed':''
@@ -69,6 +74,7 @@ const teamPanel=(()=>{
   panel.innerHTML=`<div class="agent-head">${icon(p.name)}<div><div class="kicker">${esc(p.role)}</div><h2>${p.name}</h2></div>
    <button class="primary" id="agent-copy" title="Copy a starter prompt to paste into a project chat">Copy chat prompt</button></div>
    <p class="agent-brief">${esc(p.brief)}</p>
+   ${p.decision?`<div class="agent-decision"><b>Needs your decision</b><p>${esc(p.decision)}</p></div>`:''}
    <div class="agent-links">Works with ${p.partners.map(n=>`<button data-partner="${n}">${n} ↗</button>`).join('')}</div>
    <div class="agent-note"><div class="agent-stamp"><h3>Last check-in</h3><span>${esc(date)} · ${p.build?'v'+esc(p.build):'Source only'}</span></div>
     <p>${esc(p.finding)}</p><h3>Next check</h3><p>${esc(p.next)}</p></div>
@@ -100,6 +106,11 @@ const teamPanel=(()=>{
   if(page==='Agents'&&!document.hidden)send({teamStatus:true})
  }
  window.teamStatus=updates=>{
+  if(page==='Home'||page==='Feedback Inbox'){
+   if(updates&&bundled.every(p=>updates[p.name]))list=bundled.map(p=>({...p,...updates[p.name]}))
+   studioHome.refresh()
+   return
+  }
   if(page!=='Agents'||!get('agent-list'))return
   const available=updates&&bundled.every(p=>updates[p.name])
   const next=available?bundled.map(p=>({...p,pending:false,...updates[p.name]})):bundled
@@ -111,7 +122,7 @@ const teamPanel=(()=>{
  }
  function open(){
   area.innerHTML=`<div id="agent-page">
-   <header><div><div class="kicker">${esc(project.name)}　/　Studio</div><h1>Agents</h1></div>
+   <header><div><div class="kicker">${esc(project.name)}　/　Studio</div><h1>Team</h1></div>
    <div class="agent-build"><b>Jason · Creative director</b><span id="agent-source">${live?'Workspace files':'Build snapshot'}</span> · v${esc(labBuild)}</div></header>
    <div class="agent-layout"><div class="agent-directory">
     <input type="search" id="agent-find" aria-label="Find an agent, role or file" placeholder="Search agents, roles or files…" value="${esc(query)}">
@@ -135,5 +146,5 @@ const teamPanel=(()=>{
   refresh=setInterval(update,15000)
  }
  function leave(){clearInterval(refresh);window.removeEventListener('focus',update)}
- return {open,leave}
+ return {open,leave,get decisions(){return list.filter(p=>p.decision)},icon,show(name){if(list.some(p=>p.name===name))choose(name,true)}}
 })()

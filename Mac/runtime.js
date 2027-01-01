@@ -248,7 +248,7 @@ function neighborhoodWalkers(data,actors){
  }
  return {update,line}
 }
-// Restore before any street textures or contours are created. In a browser
+// Restore before any street textures are created. In a browser
 // MH holds the preferences. In the Mac app the editor carries them across
 // nonpersistent Playtest windows, including checkpoints and live updates.
 function gameToolPreferences(saved){
@@ -257,18 +257,15 @@ function gameToolPreferences(saved){
   return valid(v)?v:fallback
  }
  const toggle=v=>typeof v==='boolean'
- const range=(lo,hi,step=1)=>v=>Number.isInteger(v)&&v>=lo&&v<=hi&&(v-lo)%step===0
+ const range=(lo,hi,step=1)=>v=>Number.isFinite(v)&&v>=lo&&v<=hi&&(v-lo)%step===0
  const settings={
-  worldTexture:read('worldTexture',false,toggle),
-  worldOutlines:read('worldOutlines',true,toggle),
-  blackInk:read('blackInk',68,range(0,100)),
-  inkRange:read('inkRange',40,range(4,60)),
+  bodegaColor:read('bodegaColor','material',v=>v==='material'||v==='dark'),
+  scaleCastInk:read('scaleCastInk',true,toggle),
   walkPercent:read('walkPercent',DEFAULT_WALK_PERCENT,range(75,200,5)),
   modelDetail:read('modelDetail',100,range(20,100,5)),
-  'shoeStance.v2':read('shoeStance.v2',160,range(50,200,5)),
   joystick:read('joystick','B',v=>['auto','A','B','C'].includes(v))
  }
- for(const [key,control] of Object.entries(shadowControls)){
+ for(const [key,control] of Object.entries({...shoeControls,...castControls,...bodegaControls,...shadowControls})){
   settings[key]=read(key,control.initial,range(control.min,control.max,control.step))
  }
  function remember(changes){
@@ -283,8 +280,25 @@ function gameToolPreferences(saved){
  }
  return {settings,remember}
 }
+// Share the same limits between storage validation, the sliders and Reset.
+const shoeControls={
+ 'shoeStance.v2':{label:'Shoe stance',initial:160,min:50,max:200,step:5,unit:'%'},
+ shoeScalePercent:{label:'Scale',initial:100,min:70,max:150,step:5,unit:'%'},
+ shoeForwardAngle:{label:'Forward angle',initial:32.5,min:-90,max:90,step:.5,unit:'°'},
+ shoeToeOut:{label:'Toe-out',initial:0,min:-20,max:20,step:1,unit:'°'},
+ shoeLineWeight:{label:'Line weight',initial:100,min:40,max:200,step:5,unit:'%'}
+}
 const shadowControls={
  worldShadow:{label:'Strength',min:0,max:100,step:1,initial:50,unit:'%'}
+}
+const bodegaControls={
+   bodegaOpacity:{label:'Opacity',min:0,max:100,step:1,initial:65,unit:'%'},
+   bodegaWeight:{label:'Line weight',min:0,max:150,step:1,initial:100,unit:'%'}
+  }
+const castControls={
+ castInkFar:{label:'Far',initial:.75,min:.25,max:3,step:.25,unit:' px'},
+ castInkMid:{label:'Middle',initial:2,min:.5,max:5,step:.25,unit:' px'},
+ castInkNear:{label:'Close',initial:3.5,min:1,max:8,step:.25,unit:' px'}
 }
 // Once the first world pass has populated matrices and uploaded visible
 // textures, prepare nearby canvas art behind the camera one map per frame.
@@ -327,14 +341,44 @@ function warmWorldCanvases(){
 }
 
 window.runLab=async data=>{
+ window.lacesTreehousePosters=Array.isArray(data.treehousePosters)?data.treehousePosters:[]
+ window.dispatchEvent(new Event('laces-treehouse-posters'))
  globalThis.labCastUnits=data.castUnits||{}
  // Also protect a running Mac process that predates automatic launch replay.
  if(window.labEditBridge&&data.editorBuild!=='__APP_VERSION__'){
   window.webkit.messageHandlers.studio.postMessage({exit:true})
   return
  }
- window.lacesPlaytest?.start(data)
  window.homeDisplay=ScribbleCollection.selection(data.homeDisplay)
+ let furnitureRequest=-2,pendingFurniture
+ let unreadable=!!data.treehouseFurnitureUnreadable
+ try{
+  window.treehouseFurniture=data.treehouseFurniture!=null?ScribbleCollection.layout(data.treehouseFurniture):
+   window.labEditBridge?null:ScribbleCollection.readFurniture()
+ }catch{window.treehouseFurniture=null;unreadable=true}
+ window.saveTreehouseFurniture=async rows=>{
+  if(unreadable)throw Error('The saved treehouse could not be read. It has been kept unchanged.')
+  if(pendingFurniture)throw Error('Still saving your treehouse.')
+  const treehouseFurniture=ScribbleCollection.layout(rows)
+  if(window.labEditBridge){
+   await new Promise((resolve,reject)=>{
+    const request=--furnitureRequest
+    const timer=setTimeout(()=>finish(false,'Save not confirmed. Retry to keep your arrangement.'),15000)
+    function finish(ok,reason){
+     clearTimeout(timer)
+     pendingFurniture=null
+     if(ok)resolve()
+     else reject(Error(reason||'Could not save your treehouse.'))
+    }
+    pendingFurniture={request,finish}
+    try{window.webkit.messageHandlers.studio.postMessage({worldEdit:{treehouseFurniture},request})}
+    catch{finish(false)}
+   })
+  }else ScribbleCollection.saveFurniture(treehouseFurniture)
+  window.treehouseFurniture=treehouseFurniture
+  return true
+ }
+ window.lacesPlaytest?.start(data)
  if(window.labEditBridge){
   if(Array.isArray(data.clawPrizes))MH.save('arcade.claw.won',data.clawPrizes)
   window.saveClawPrizes=clawPrizes=>{
@@ -342,13 +386,28 @@ window.runLab=async data=>{
    catch{MH.toast('Could not save your claw prizes.')}
   }
  }
+ // The high-tops and street cast follow every playable start. Ghost
+ // and Mrs. Bloom still use their special rigs only in the opening.
+ const opening=data.mode==='wire'||/^(wire|bloom1)(?:\.|$)/.test(data.activity||'')
+ window.openingCast?.sync(false)
+ if(!window.studySync&&window.makeOpeningCast){
+  try{
+   window.openingCast??=window.makeOpeningCast()
+   window.openingCast.includeCast=opening&&!data.lineup&&!data.streetPreview
+  }catch(error){
+   console.warn('Opening models unavailable, keeping drawn actors.',error)
+   window.openingCast=null
+  }
+ }else window.openingCast=null
  window.gameSound.configure(data)
  if(!data.lineup&&!window.labEditBridge&&window.labWorld&&!Object.keys(data.world||{}).length)data.world=window.labWorld
- const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive}
+ const story={dialogue:{...data.dialogue},gumLessonArchive:data.gumLessonArchive,treehouseWelcomeArchive:data.treehouseWelcomeArchive,dealArchive:data.dealArchive}
  upgradeGumLesson(story)
  upgradeTreehouseWelcome(story)
+ upgradeOpening(story)
  INTRO.dialogue=story.dialogue
  window.roomTone=data.district?.tone??3
+ ScribbleFurniture.palette=()=>streetKit.colors(window.roomTone)
  labDesign.apply(data.appearance)
  const {svg,rig,clips}=window.labRig
  if(typeof data.liveRigs==='string')data.liveRigs=JSON.parse(data.liveRigs)
@@ -380,92 +439,13 @@ window.runLab=async data=>{
  const images=new Map()
  const prefix='data:image/svg+xml;charset=utf-8,'
  const {settings,remember}=gameToolPreferences(data.gameTools)
- let inkOn=settings.worldOutlines,blackInk=settings.blackInk
- const contours=new Map(),flatMaps=new Map(),distanceStyled=new WeakSet()
- const inkCenter={value:new THREE.Vector2(P.x,P.z)},inkRange={value:settings.inkRange}
- // Use ground distance from the shoes, independent of camera zoom or building height.
- // Apply instance transforms before measuring, even when one batch spans several blocks.
- function fadeInk(m,flat){
-  if(distanceStyled.has(m))return
-  distanceStyled.add(m)
-  const previous=m.onBeforeCompile,cache=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>cache+(flat?'|inkFace':'|inkShell')
-  m.onBeforeCompile=function(shader,renderer){
-   previous.call(this,shader,renderer)
-   shader.uniforms.inkCenter=inkCenter
- // The high-tops and street cast follow every playable start. Ghost
- // and Mrs. Bloom still use their special rigs only in the opening.
- const opening=data.mode==='wire'||/^(wire|bloom1)(?:\.|$)/.test(data.activity||'')
- window.openingCast?.sync(false)
- if(!window.studySync&&window.makeOpeningCast){
-  try{
-   window.openingCast??=window.makeOpeningCast()
-   window.openingCast.includeCast=opening&&!data.lineup&&!data.streetPreview
-  }catch(error){
-   console.warn('Opening models unavailable, keeping drawn actors.',error)
-   window.openingCast=null
-  }
- }else window.openingCast=null
-   shader.uniforms.inkRange=inkRange
-   if(flat)shader.uniforms.flatInkMap={value:flat}
-   shader.vertexShader='varying vec2 inkWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-    #include <project_vertex>
-    vec4 inkPoint=vec4(transformed,1.);
-    #ifdef USE_INSTANCING
-     inkPoint=instanceMatrix*inkPoint;
-    #endif
-    inkWorld=(modelMatrix*inkPoint).xz;
-   `)
-   shader.fragmentShader=`
-    varying vec2 inkWorld;
-    uniform vec2 inkCenter;
-    uniform float inkRange;
-    ${flat?'uniform sampler2D flatInkMap;':''}
-   `+shader.fragmentShader.replace('#include <map_fragment>',`
-    float inkWeight=1.-smoothstep(inkRange*.666667,inkRange,distance(inkWorld,inkCenter));
-    ${flat? `
-     vec4 inkPixel=mix(texture2D(flatInkMap,vUv),texture2D(map,vUv),inkWeight);
-     diffuseColor*=mapTexelToLinear(inkPixel);
-    ` : `
-     // Screen-door coverage keeps opaque depth ordering on overlapping shells.
-     if(inkWeight<=0.)discard;
-     if(inkWeight<1. && fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=inkWeight)discard;
-     #include <map_fragment>
-    `}
-   `)
-  }
-  m.needsUpdate=true
- }
- function bindFacade(m){
-  const flat=flatMaps.get(m?.map)
-  if(flat)fadeInk(m,flat)
- }
- // Black over the local fill. Keep the shell opaque so overlapping layers never darken twice.
- function styleContour(m,fill){
-  if(!m||!(m.userData?.wallInk||m===inkMat||m.side===THREE.BackSide&&m.color&&!m.map&&!m.isShaderMaterial))return
-  if(!contours.has(m)){
-   if(!m.visible)return
-   fadeInk(m)
-   contours.set(m,m.vertexColors?new THREE.Color(0xffffff):fill?.clone()||new THREE.Color(0x988c79))
-  }
-  m.visible=inkOn
-  m.color.copy(contours.get(m)).multiplyScalar(1-blackInk/100)
- }
- window.styleWorldContour=styleContour
- function tintedSource(svg){
-  const shades=new Map()
-  return prefix+encodeURIComponent(svg.replace(/( fill="(#[a-fA-F0-9]{3,6})" stroke=")(?!none")[^"]+"/g,(_,start,fill)=>{
-   if(!inkOn)return start+'none"'
-   if(!shades.has(fill))shades.set(fill,'#'+new THREE.Color(fill).multiplyScalar(1-blackInk/100).getHexString())
-   return start+shades.get(fill)+'"'
-  }))
- }
+ // Use one texture per facade. Retain lettering and open strokes while
+ // leaving solid shapes borderless, including newly placed storefronts.
  function streetSource(src){
   if(!src.startsWith(prefix))return src
   const svg=decodeURIComponent(src.slice(prefix.length))
-  if(!/ fill="#[a-fA-F0-9]{3,6}" stroke="(?!none")/.test(svg))return src
-  facadeSources.set(src,svg)
-  return tintedSource(svg)
+  const flat=svg.replace(/( fill="#[a-fA-F0-9]{3,6}" stroke=")(?!none")[^"]+"/g,'$1none"')
+  return flat===svg?src:prefix+encodeURIComponent(flat)
  }
  let streetQueue=[]
  function texture(src){
@@ -473,21 +453,13 @@ window.runLab=async data=>{
    const image=new Image(),tex=new THREE.Texture(image)
    tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false
    image.onload=()=>tex.needsUpdate=true
-   const drawing=streetSource(src)
-   if(streetQueue&&drawing.startsWith(prefix))streetQueue.push([tex,drawing])
-   else loadInkTexture(tex,drawing)
+   if(streetQueue&&src.startsWith(prefix))streetQueue.push([tex,src])
+   else loadInkTexture(tex,src)
    images.set(src,tex)
-   if(facadeSources.has(src)){
-    const clean=new Image(),flat=new THREE.Texture(clean)
-    flat.minFilter=THREE.LinearFilter;flat.generateMipmaps=false
-    clean.onload=()=>flat.needsUpdate=true
-    clean.src=prefix+encodeURIComponent(facadeSources.get(src).replace(/( fill="(?!none")[^"]+" stroke=")[^"]+"/g,'$1none"'))
-    flatMaps.set(tex,flat)
-   }
   }
   return images.get(src)
  }
- installRideShops(data,contours,inkCenter)
+ installRideShops(data)
  for(const [id,x,z] of [['greenWood',CEM_CX,CEM_Z],['plazaArch',ARCH.x,ARCH.z]]){
   const monument=streetModel3(THREE,id,{tone:window.roomTone})
   if(id==='greenWood'){
@@ -569,11 +541,12 @@ window.runLab=async data=>{
   m.userData.waterPose=fitFountain(m,o.x,o.z,water)
   registerEditable(o,solid,[{m}])
  }
- const updateStreet=addStreetArt(data,texture)
- const updateDistrict=addDistrict(data,texture)
+ const facadeTexture=src=>texture(streetSource(src))
+ const updateStreet=addStreetArt(data,facadeTexture,texture)
+ const updateDistrict=addDistrict(data,facadeTexture)
  const updateHarbor=installWaterfront(THREE)
  const updatePool=installCityPool(THREE)
- const updateSoda=sodaStations(texture)
+ const updateSoda=sodaStations(facadeTexture)
  // Complete initial uploads before the simulation and its clocks start.
  const pending=streetQueue
  streetQueue=null
@@ -618,10 +591,11 @@ window.runLab=async data=>{
  for(const o of Object.values(data.world||{}))if(o.layer==='Ground'&&!o.deleted)addGroundPatch(o)
  if(!data.streetPreview)registerRides(data)
  const missionBins=data.streetPreview?[]:registerMissionBins(data)
- const edit=!data.streetPreview&&!data.noWorldEdit?installLiveEdit(data,updateDistrict,updateStreet,inkCenter,missionBins):null
+ const edit=!data.streetPreview&&!data.noWorldEdit?installLiveEdit(data,updateDistrict,updateStreet,missionBins):null
  if(window.labEditBridge){
   const worldSaved=window.playEditSaved
   window.playEditSaved=(ok,id,reason)=>{
+   if(pendingFurniture&&id===pendingFurniture.request){pendingFurniture.finish(ok,reason);return}
    if(id===-2){if(!ok)MH.toast('Could not save your claw prizes.');return}
    if(id!==-1)return worldSaved?.(ok,id,reason)
    if(!ok)MH.toast('Game tools could not be saved on this device.')
@@ -630,42 +604,6 @@ window.runLab=async data=>{
  if(!data.streetPreview)refreshMuralSides()
  const readers=addReaders(data)
  window.startPizzaPigeons=startPizzaPigeons
- // Keep the original inks on residents, lettering and the player.
- const inkPanel=document.createElement('div'),outlines=document.createElement('button')
- const amount=document.createElement('input'),readout=document.createElement('span')
- amount.type='range';amount.min=0;amount.max=100;amount.value=blackInk
- amount.setAttribute('aria-label','Black ink opacity')
- const radius=document.createElement('input'),rangeText=document.createElement('span')
- radius.type='range';radius.min=4;radius.max=60;radius.value=inkRange.value
- radius.setAttribute('aria-label','Outline distance from shoes')
- radius.oninput=()=>{
-  inkRange.value=Number(radius.value)
-  rangeText.textContent=radius.value
-  remember({inkRange:inkRange.value})
- }
- rangeText.textContent=radius.value
- scene.traverse(o=>{styleContour(o.material,o.parent?.material?.color);bindFacade(o.material)})
- for(const q of occ?.objs||[]){bindFacade(q.base);bindFacade(q.fade);styleContour(q.base);styleContour(q.fade,contours.get(q.base))}
- function showInk(on){
-  inkOn=on
-  outlines.textContent=on?'On':'Off'
-  outlines.title=on?'Hide world outlines':'Show world outlines'
-  outlines.setAttribute('aria-pressed',String(on))
-  readout.textContent=blackInk+'%'
-  for(const m of contours.keys())styleContour(m)
- }
- function refreshFacades(){
-  for(const [src,svg] of facadeSources)images.get(src).image.src=tintedSource(svg)
- }
- let pendingInk
- amount.oninput=()=>{
-  blackInk=Number(amount.value);showInk(true)
-  remember({worldOutlines:inkOn,blackInk})
-  clearTimeout(pendingInk);pendingInk=setTimeout(refreshFacades,85)
- }
- amount.onchange=()=>{clearTimeout(pendingInk);refreshFacades()}
- outlines.onclick=()=>{showInk(!inkOn);remember({worldOutlines:inkOn});refreshFacades()}
- showInk(inkOn)
  const meter=document.createElement('div'),meterButton=document.createElement('button'),metrics=document.createElement('div')
  const detail=document.createElement('input'),level=document.createElement('label'),restore=document.createElement('button'),readings=document.createElement('div')
  meter.classList.add('previewTool','stickMeter')
@@ -696,27 +634,6 @@ window.runLab=async data=>{
  }
  audioLabel.append(pauseSound,' Pause audio for testing')
  metrics.append(readings,audioLabel,soundMode,restore,level,detail)
- const spacing=document.createElement('input'),stanceLabel=document.createElement('label')
- const original=document.createElement('button'),ticks=document.createElement('div')
- spacing.type='range';spacing.min=50;spacing.max=200;spacing.step=5
- spacing.id='shoeStance';stanceLabel.htmlFor=spacing.id
- spacing.style.cssText=detail.style.cssText
- spacing.setAttribute('aria-label','Standing shoe spacing')
- original.style.cssText=restore.style.cssText;original.textContent='Original'
- ticks.style='display:flex;justify-content:space-between;font-size:11px;color:#efd38d'
- for(const n of [50,100,150,200]){
-  const label=document.createElement('span');label.textContent=n+'%';ticks.append(label)
- }
- spacing.oninput=()=>{
-  globalThis.shoeStanceScale=spacing.valueAsNumber/100
-  stanceLabel.textContent='Shoe stance '+spacing.value+'%'
-  spacing.setAttribute('aria-valuetext',spacing.value+' percent of original spacing')
-  remember({'shoeStance.v2':spacing.valueAsNumber})
- }
- spacing.onchange=()=>spacing.blur()
- original.onclick=()=>{spacing.value=100;spacing.oninput();spacing.onchange();original.blur()}
- spacing.value=settings['shoeStance.v2'];spacing.oninput()
- metrics.append(original,stanceLabel,spacing,ticks)
  const stickLabel=document.createElement('label'),stickChoice=document.createElement('select')
  stickLabel.textContent='Joystick '
  for(const [value,text] of [['auto','Auto'],['A','A · Outline'],['B','B · Arrows'],['C','C · Smiley']])stickChoice.add(new Option(text,value))
@@ -758,8 +675,7 @@ window.runLab=async data=>{
  more.innerHTML='<svg viewBox="0 0 26 10" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="5" r="2.5"/><circle cx="13" cy="4.7" r="2.7"/><circle cx="22" cy="5" r="2.5"/></g></svg>'
  menu.innerHTML=`<header><h2 id="gameToolsTitle">Game tools</h2><button type="button" class="close" aria-label="Close game tools">${document.getElementById('mapClose').innerHTML}</button></header>
  <h3>Quick actions</h3>
- <div class="launchers"><button class="go">Performance</button></div>
- <h3 class="outlineHeading">World outlines</h3>`
+ <div class="launchers"><button class="go">Performance</button></div>`
  const close=menu.querySelector('.close'),launch=menu.querySelector('.launchers'),performanceButton=launch.firstElementChild
  style.textContent=`
  .previewDock :is(#gameToolsButton,#tasksBtn,.devicePreview){position:static;display:grid;place-items:center;width:44px;height:auto;border:0;border-radius:9px;background:#242b26;color:white;cursor:pointer;padding:0;touch-action:manipulation;opacity:1;font:bold 16px Nunito,system-ui,sans-serif}
@@ -775,54 +691,15 @@ window.runLab=async data=>{
  #gameTools .close::after{content:"";position:absolute;inset:-7px}
  #gameTools .launchers{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 2px}
  #gameTools button.go{min-height:34px}
- #gameTools .outlineHeading{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
- #gameTools .outlineHeading button{border:1.5px solid #1a1a1a;border-radius:8px;background:#fcfaf4;min-width:50px;cursor:pointer;padding:3px 9px;font:700 12px Nunito,sans-serif}
- #gameTools .outlineHeading button[aria-pressed=true]{background:#a8d489}
  #gameTools button:hover{filter:brightness(.95)}
  #gameTools :focus-visible{outline:2px solid #27634e;outline-offset:3px}
- #gameTools .sliders{display:grid;grid-template-columns:max-content minmax(0,1fr) 4ch;align-items:center;gap:4px 18px;padding-top:4px}
- #gameTools .sliders span{text-align:right;font-weight:700}
- #gameTools input[type=range]{appearance:none;-webkit-appearance:none;display:block;min-width:0;width:100%;height:40px;margin:0;cursor:pointer;background:transparent;touch-action:none}
- #gameTools input::-webkit-slider-runnable-track{height:10px;border:2px solid #1a1a1a;border-radius:10px;background:linear-gradient(to right,#f2d35c var(--value),#ece9df var(--value))}
- #gameTools input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid #1a1a1a;background:#fcfaf4;margin-top:-7px}
- #gameTools input:active::-webkit-slider-thumb{background:#f2d35c}
- @media(max-width:480px){#gameTools{padding-inline:16px}#gameTools .sliders{column-gap:10px}}
- @media(max-height:390px){#gameTools{max-height:96vh;padding-block:10px}#gameTools .close{top:10px}#gameTools h3{margin-top:6px}#gameTools .sliders{gap:0 12px}}
+ @media(max-width:480px){#gameTools{padding-inline:16px}}
+ @media(max-height:390px){#gameTools{max-height:96vh;padding-block:10px}#gameTools .close{top:10px}#gameTools h3{margin-top:6px}}
  `
- inkPanel.className='sliders'
- outlines.setAttribute('aria-label','World outlines')
- const outlineHeading=menu.querySelector('.outlineHeading')
- outlineHeading.append(outlines)
- const textureHeading=document.createElement('h3'),textureToggle=document.createElement('button')
- textureHeading.className='outlineHeading'
- textureHeading.append('World texture',textureToggle)
- outlineHeading.before(textureHeading)
- textureToggle.type='button'
- textureToggle.setAttribute('aria-label','World texture')
- function showTexture(on){
-  sketchMat.uniforms.worldTexture.value=on
-  textureToggle.textContent=on?'On':'Off'
-  textureToggle.setAttribute('aria-pressed',String(on))
- }
- showTexture(settings.worldTexture)
- textureToggle.onclick=()=>{
-  const on=!sketchMat.uniforms.worldTexture.value
-  showTexture(on)
-  remember({worldTexture:on})
- }
- function sliderRow(label,id,input,value){
-  const name=document.createElement('label')
-  name.textContent=label;name.htmlFor=input.id=id
-  const fill=()=>input.style.setProperty('--value',100*(input.valueAsNumber-Number(input.min))/(Number(input.max)-Number(input.min))+'%')
-  input.addEventListener('input',fill);fill()
-  inkPanel.append(name,input,value)
- }
- sliderRow('Black ink','worldInkAmount',amount,readout)
- sliderRow('Range','worldInkRange',radius,rangeText)
  if(edit){edit.classList.add('go');launch.prepend(edit);edit.addEventListener('click',()=>menu.close(),true)}
  tasksBtn.textContent='T';tasksBtn.title='Tasks';tasksBtn.setAttribute('aria-label','Tasks')
  tasksBtn.setAttribute('aria-controls','tasksPanel')
- menu.append(inkPanel);dock.append(more,tasksBtn);document.body.append(style,menu)
+ dock.append(more,tasksBtn);document.body.append(style,menu)
  // A small live meter so the player can keep walking while comparing speeds.
  const walkButton=document.createElement('button'),paceMeter=document.createElement('div')
  walkButton.className='go';walkButton.textContent='Walk speed'
@@ -882,6 +759,11 @@ window.runLab=async data=>{
  .liveTuning output{color:#ffcf3f;margin-left:auto}
  .liveTuning input{display:block;width:100%;height:29px;accent-color:#ffcf3f;margin:0 0 3px;cursor:pointer;touch-action:none}
  .liveTuning :focus-visible{outline:2px solid #ffcf3f;outline-offset:2px}
+ #castInkSettings{width:min(286px,var(--ui-width,90vw))}
+ #castInkSettings .compareInk{width:100%;margin-bottom:9px}
+ #castInkSettings .compareInk[aria-pressed=true]{color:#242b26;background:#ffcf3f}
+ #castInkSettings .compareInk[aria-pressed=false]+.tuningRows{opacity:.55}
+ body.opening:has(#storyIris[hidden]) #castInkSettings:not([hidden]){display:block!important;top:var(--ui-top,40px);right:var(--ui-side,40px)}
  @media(max-height:560px){
   .liveTuning:not([hidden]){top:var(--ui-top,40px);right:calc(var(--ui-side,40px) + var(--watch-width,96px) + 10px);max-height:var(--ui-height,calc(100vh - 80px));padding:8px 12px;width:240px;font-size:13px}
   .liveTuning header{margin-bottom:5px;padding-bottom:4px}
@@ -946,8 +828,70 @@ window.runLab=async data=>{
   apply();show(false)
   return {panel,rows,apply,show,button}
  }
+ {
+  const colors=document.createElement('div')
+  colors.className='inkColors'
+  colors.setAttribute('role','group')
+  colors.setAttribute('aria-label','Outline color')
+  colors.innerHTML='<button type="button" data-ink="material">Material</button><button type="button" data-ink="dark">Dark</button>'
+  const tools=tuningPanel('environmentInk','Environment Ink',bodegaControls,()=>{
+   for(const button of colors.children)button.setAttribute('aria-pressed',String(button.dataset.ink===settings.bodegaColor))
+   updateBodegaInk(settings)
+  })
+  const name=document.createElement('div')
+  name.className='inkScope';name.textContent='Neighborhood · Outline color'
+  tools.rows.before(name,colors)
+  for(const button of colors.children)button.onclick=()=>tools.apply({bodegaColor:button.dataset.ink})
+  // extraDefaults on tuningPanel would switch color on every slider move.
+  tools.panel.querySelector('.reset').onclick=()=>tools.apply({bodegaColor:'material',bodegaOpacity:65,bodegaWeight:100})
+  style.textContent+=`
+   #environmentInk{width:min(280px,var(--ui-width,90vw))}
+   #environmentInk .inkScope{margin-bottom:5px}
+   #environmentInk .inkColors{display:flex;gap:6px;margin-bottom:8px}
+   #environmentInk .inkColors button{flex:1}
+   #environmentInk .inkColors [aria-pressed=true]{color:#242b26;background:#ffcf3f}
+   @media(max-height:560px){
+    #environmentInk{width:min(248px,var(--ui-width,90vw));font-size:13px}
+    #environmentInk h2{font-size:15px}
+    #environmentInk .inkColors{margin-bottom:4px}
+   }
+  `
+ }
  tuningPanel('worldShadowSettings','World shadow',shadowControls,()=>{
   globalThis.worldShadows?.set(settings.worldShadow)
+ })
+ const shoeTools=tuningPanel('shoeSettings','Shoe settings',shoeControls,()=>{
+  globalThis.shoeStanceScale=settings['shoeStance.v2']/100
+  globalThis.shoeScalePercent=settings.shoeScalePercent
+  globalThis.shoeForwardAngle=settings.shoeForwardAngle
+  globalThis.shoeToeOut=settings.shoeToeOut
+  globalThis.shoeLineWeight=settings.shoeLineWeight
+ })
+ const presets=document.createElement('footer')
+ presets.innerHTML='<button type="button">Original stance</button><button type="button">Straight ahead</button>'
+ presets.firstElementChild.onclick=()=>shoeTools.apply({'shoeStance.v2':100})
+ presets.lastElementChild.onclick=()=>shoeTools.apply({shoeForwardAngle:0,shoeToeOut:0})
+ shoeTools.panel.append(presets)
+ const compareInk=document.createElement('button')
+ compareInk.className='compareInk'
+ compareInk.setAttribute('aria-label','Scale character outlines with distance')
+ const castTools=tuningPanel('castInkSettings','Character outlines',castControls,()=>{
+  const on=settings.scaleCastInk
+  globalThis.scaleCastInk=on
+  globalThis.castInkFar=settings.castInkFar
+  globalThis.castInkMid=settings.castInkMid
+  globalThis.castInkNear=settings.castInkNear
+  compareInk.setAttribute('aria-pressed',String(on))
+  compareInk.textContent=on?'Scale with distance · On':'Scale with distance · Off'
+ },{scaleCastInk:true})
+ castTools.rows.before(compareInk)
+ compareInk.onclick=()=>castTools.apply({scaleCastInk:!settings.scaleCastInk})
+ castTools.button.setAttribute('aria-keyshortcuts','O')
+ // The normal tools dock is hidden during the opening wire shot.
+ addEventListener('keydown',e=>{
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.key.toLowerCase()!=='o'||menu.open||window.labEditing||
+     e.target.closest?.('input,textarea,select,[contenteditable]')||!window.openingCast?.inGame())return
+  castTools.show(castTools.panel.hidden)
  })
  let previousDevice='iphone',currentDevice='desktop'
  const devices=[
@@ -990,7 +934,7 @@ window.runLab=async data=>{
  playtest.type='button';playtest.className='go';playtest.textContent='Playtest'
  playtest.onclick=()=>{menu.close();activePanel?.(false);window.openPlaytestDashboard?.()}
  launch.append(playtest)
- performanceButton.onclick=()=>{menu.close();toggleMeter(metrics.hidden)}
+ performanceButton.onclick=()=>{menu.close();activePanel?.(false);toggleMeter(metrics.hidden)}
 
  const countLabel=n=>Math.round(n).toLocaleString('en-US')
  window.labStats=info=>{
@@ -1098,7 +1042,6 @@ window.runLab=async data=>{
   window.updateEditButton?.()
   neighbors?.update()
 
-  inkCenter.value.set(P.x,P.z)
   updateStreet(elapsed);updateDistrict();updateSoda(dt,elapsed);updateHarbor(dt,elapsed);updatePool(dt,elapsed)
   elapsed+=dt
   for(const pose of perches)pose(elapsed)
@@ -1293,6 +1236,7 @@ window.runLab=async data=>{
  else if(!data.surfaceTest&&data.mode==='scene'&&first&&distance(first)<12)P.yaw=Math.atan2(P.x-first.x,P.z-first.z)
  // Start at the same rail as the five-air mission, without a score limit.
  if(data.mode==='tricks')RIDE_API.startSkatepark()
+ if(data.mode==='treehouse')enterHome()
  if(data.activity)launchActivity(data.activity)
  if(typeof debugLabel!=='undefined')debugLabel.style.display='none'
  if(data.streetPreview){lookPitch=-REST_PITCH+.045;return null}

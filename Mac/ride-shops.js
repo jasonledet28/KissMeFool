@@ -1,6 +1,6 @@
 
 // The shop preview and street ride use the same mesh, paint and moving parts.
-function installRideShops(data,contours,inkCenter){
+function installRideShops(data){
  const rides=Object.fromEntries(RIDES.map(v=>[v.kind,v]))
  const palette=['#56bcb1','#99bcdc','#ffbf24','#364c50','#e65a50']
  const schemes={
@@ -22,7 +22,6 @@ function installRideShops(data,contours,inkCenter){
   m.parent?.remove(m)
   m.traverse(o=>{
    if(!o.isMesh)return
-   contours.delete(o.material)
    o.geometry.dispose();o.material.map?.dispose();o.material.dispose()
   })
  }
@@ -127,11 +126,11 @@ function installRideShops(data,contours,inkCenter){
   camera.top=span*canvas.height/640;camera.bottom=-camera.top
   camera.position.copy(center).add(kind==='skate'?new THREE.Vector3(0,0,3):new THREE.Vector3(.49,.55,2.9))
   camera.lookAt(center);camera.updateProjectionMatrix()
-  const prior=renderer.getRenderTarget(),origin=inkCenter.value.clone()
+  const prior=renderer.getRenderTarget()
   try{
-   inkCenter.value.set(0,0);renderer.setRenderTarget(target);renderer.render(preview,camera)
+   renderer.setRenderTarget(target);renderer.render(preview,camera)
    renderer.readRenderTargetPixels(target,0,0,canvas.width,canvas.height,pixels)
-  }finally{renderer.setRenderTarget(prior);inkCenter.value.copy(origin)}
+  }finally{renderer.setRenderTarget(prior)}
   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),canvas.width,canvas.height),0,0)
  }
  // Ten prints at a time keeps the rack thumb-sized, even on a phone.

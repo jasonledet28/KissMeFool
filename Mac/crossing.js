@@ -335,6 +335,9 @@ const BLOOM=(()=>{
     return true;
   }
   const {body,shade,ctx,texture,ankles,beginInk}=shoeWearer('Mrs. Bloom');
+  // The street model needs the actual pavement mark, before the drawing
+  // is shifted behind the player's shoes to match their perspective.
+  const streetPose={};
   const cue={key:'bloom.invite',obj:body,off:1.38,onSelect(){
     if(!callout())return;
     if(WARDROBE.ride)RIDE_API.dismount();
@@ -432,6 +435,13 @@ const BLOOM=(()=>{
     if(on||off)body.scale.x*=1-.35*Math.exp(-Math.pow((t-(on?.67:.26))/.125,2));
     body.visible=residentInRange(body,d);
     Object.assign(shade,{x,z:zz,join,jump});
+    body.userData.openingBloom=track||exitSpot?null:streetPose;
+    if(body.visible&&body.userData.openingBloom){
+      const askYaw=approach??-Math.PI/2;
+      Object.assign(streetPose,{x,z:zz,height,phase,age,clock,curbAct,join,jump,askYaw,curbTimeInShot,
+        thanksYaw:Math.atan2(stop-goodbyeX,z-goodbyeZ),departWalking,travel:goodbyeZ-departZ,
+        tip:phase==='toss'?tip:null,windup,flight,release});
+    }
     if(!body.visible||(phase!=='toss'&&!walking&&!on&&!off&&clock-paintTime<1/15))return;
     paintTime=clock;
     const feet=join>.96?ankles(nx,nz,depth).map(([a,b])=>[a/scale,b/scale]):null;
@@ -667,5 +677,7 @@ const BLOOM=(()=>{
     if(crossing()&&!running)add('Help Mrs. Bloom','Cross the street to the green circle',[],
       'Follow the green crosswalk',target);
   }
-  return {watchSteps,test,callout,get waitingBody(){return phase==='waiting'&&shown()?body:null},get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
+  return {watchSteps,test,callout,get waitingBody(){return phase==='waiting'&&shown()?body:null},
+    get openingBody(){return body.visible&&body.userData.openingBloom&&!running&&!trackExit&&!waitingAtTrack()?body:null},
+    get testing(){return !!preview},get helped(){return done},active,crossing,atTrack,runGoal,stance,hold,locksInput,camera,gap,reset,testRows,available,target,get phase(){return phase}};
 })();

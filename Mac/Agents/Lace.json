@@ -1,24 +1,24 @@
 {
-  "build": "2.18.711",
-  "date": "2026-12-30T16:03:17-05:00",
-  "finding": "Build 2.18.711 matches its 540-file archive. All 136 checked Stand views agree across Parts, Review and thumbnails. The treehouse drew 200 pieces in three spots. The separate 3D study passed 144 clipping checks. Verified the running workspace window at 2.18.711.",
-  "next": "Check Asset Rounds after a fresh launch. Drafts, attachments and submission were tested with fixtures. No real round sent. Review Rat King and Ollie standing before motion. Test the cabinet joysticks on an iPhone or iPad.",
+  "build": "2.18.843",
+  "date": "2026-12-31T21:37:01-05:00",
+  "finding": "Bea 843 signed and 1513 archive files verified. Chrome plays seven actions in eight views with frame-preserving direction switches. Wave clears the stud and strap follows satchel. Native inspection timed out.",
+  "next": "Check active editor and street with saved rigs. Rear-left Talk hand foreshortened. Moved cap override can show a small profile notch.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
-    "QA_CHECKLIST.md": "7bd0e76fbccdfe704779e1f85c29a2f63b65fd0c6f5cc01b4d9756d89adeed97",
-    "FEEDBACK_LOG.md": "416af42f96a002a84d0f9e619ea1f3fc15356021fa783c1263ba110382387156",
-    "Laces/docs/ANIMATION_REVIEW.md": "ee899e623a1d1a32b6c018dbfc887d6f47ce4ce360a5583766668734786d20fc",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
-    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868"
+    "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
+    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
+    "FEEDBACK_LOG.md": "4e336093f1f837f531f4a2e446947f1f587c34d70b6ff3b2f8d95229737c0dd0",
+    "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
+    "QA_CHECKLIST.md": "6836d84fd31e1f6c45d520e8fe4d3dcaad3b113a105f643dca1aaed3048dfb06",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "97d7ca875643afb41c34508ac773e54d26932138c55eb8319630ec483e9d5beb",
-    "Laces/Mac/editor.js": "d80f877fcfb1d881df60394bca2fe130b97b789b6d09e308b480b95f6f0a163d",
-    "Laces/Mac/shoe-store.js": "0beead5a2f224c045dcb406bd9f4816e2343557b6d3e988874139620d20677db",
+    "Laces/Mac/editor.js": "e11e3704be4a5d1e3087e0fcb026d6f3c9e28a940b20c1d9e5285824dc63a255",
+    "Laces/Mac/navigation.js": "c066a3ceecc198b7db8806932464e27bd878499a74c9f24e93a1da02057e5bb5",
+    "Laces/Mac/studio-home.js": "2abb7df8cc4bfcad17138e1b03777928b16c52e2eb54dc921fe00d5f0d9fbff2",
+    "Laces/Mac/agents.js": "1da0082eaa8490df3bf4770cd7885a41c40993aa0a3703917775b7224eb40d4b",
+    "Laces/Mac/catalog.js": "4fcefeb6ee86b599c82481730a766599271a77d9f7a7491d4875fc633679afc7",
+    "Laces/Mac/runtime.js": "1bf6618c54ae6c565cf998a4dd8341e9dfac79377a95f35ae42e1832c9c828f9",
+    "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"
   }
 }

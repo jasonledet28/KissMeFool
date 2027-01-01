@@ -29,6 +29,9 @@ assert.equal(items.length,12) // five species, including two pear sizes, at two 
 for(const item of items){
  const bounds=[new THREE.Box3(),new THREE.Box3()]
  for(const {batch,matrix,far} of item.parts){
+  // Neither tier should bring back the ink waves on the canopy.
+  assert.notEqual(batch.mesh.material.color.getHex(),0x302d29,
+   `Tree ${item.x} has a dark ink mesh in its ${far?'distant':'near'} model`)
   const box=new THREE.Box3().setFromBufferAttribute(batch.mesh.geometry.attributes.position)
   bounds[+far].union(box.applyMatrix4(matrix))
  }

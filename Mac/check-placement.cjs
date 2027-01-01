@@ -19,6 +19,7 @@ const run=Function('assert','catalog','crypto',[
  const localStorage={getItem(){return raw},setItem(k,v){if(blocked)throw Error();raw=v}}
  const page='Asset Library',confirm=()=>confirmed,draw=()=>{},note=()=>{}
  const catalogRows=[...streetKit.list,{id:'escape',name:'Fire escape'}]`,
+ section('catalog','const wallGroups=','function assetCategoryBar('),
  section('catalog','function changeAssetMembership(','function catalogAction('),
  section('live-edit','function editableArt(','// Stable slots'),
  'function livePicker(data){',

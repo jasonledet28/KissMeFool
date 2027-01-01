@@ -63,7 +63,10 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
 .rr-notes .kicker{letter-spacing:1.7px;margin-bottom:8px;font-size:11px}
 .rr-notes h2{font:700 clamp(26px,2.4vw,36px)/1 Georgia;letter-spacing:-.95px;margin:0 0 7px}
 #rrContext{font-weight:600;color:#526556;font-size:14px}
+#rrHint{font-size:12px;color:#694808;margin-block:3px 5px}
+#rrRemaining{margin-top:7px;color:var(--green);width:100%}
 .rr-votes{display:grid;grid-template-columns:1.4fr .87fr 1fr;gap:5px;margin:18px 0 14px}
+#rrRemaining+.rr-votes{margin-top:8px}
 .rr-votes button{font-size:12px;padding:9px 3px}
 .rr-votes button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
 .rr-votes button:last-child[aria-pressed=true]{background:#ffda77;color:#372b16;border-color:#b68039}
@@ -124,6 +127,38 @@ section.rig-page{max-width:1600px;padding:clamp(12px,1.75vw,28px);background:#f7
 @media(max-width:600px){
  .rr-control{grid-template-columns:1fr}
  .rr-control label{margin-bottom:3px}
+}
+
+/* The 3D cast has different actions for each role. */
+.rr-animation #rrActions,.rr-animation #rrActions:has(button[hidden]){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.rr-animation .rr-compare .rr-cell:first-child{border-right:1px solid var(--rule)}
+.rr-animation .rr-caption{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#205743;font-size:12px;font-weight:650}
+.rr-animation #rrStage.rr-single .rr-cell:before{bottom:15%}
+.rr-animation #rrActions button{font-size:clamp(11px,1vw,13px)}
+@media(min-width:1001px) and (max-width:1480px){
+ .rr-animation #rrTune{gap:10px}
+ .rr-animation .rr-control{flex-basis:105px}
+ .rr-animation .rr-tune-actions button{font-size:12px;padding:7px}
+ .rr-animation .rr-apply{width:128px}
+ .rr-animation .rr-control input[type=number]{width:49px}
+}
+@media(min-width:1001px) and (max-height:900px){
+ section.rig-page:has(.rr-animation){padding-block:12px}
+ .rr-animation .rr-head{margin-bottom:10px}
+ .rr-animation .rr-player{gap:8px}
+ .rr-animation .rr-toolbar{padding:8px 10px 0}
+ .rr-animation .rr-transport{padding:7px 10px}
+ .rr-animation #rrStage{height:clamp(240px,calc(100vh - 385px),525px)}
+ .rr-animation #rrViews .rr-cell{height:clamp(72px,10.8vh,98px)}
+ .rr-animation .rr-player:has(#rrViews[hidden]) #rrStage.rr-multi{height:clamp(310px,calc(100vh - 288px),645px)}
+}
+/* Reserve room for both counts before the first note is entered. */
+@media(min-width:1001px) and (max-width:1370px){
+ .rr-animation .rr-head{gap:8px}
+ .rr-animation .rr-head h1{font-size:clamp(25px,2.1vw,29px);margin-right:0}
+ .rr-animation .rr-head :is(button,select){padding:8px;font-size:12px}
+ .rr-animation .rr-head #rrWho{width:15vw;min-width:142px}
+ .rr-animation .rr-nav{gap:4px}
 }
 
 #rrRuler{color:#155d50;background:#e3f0e8}

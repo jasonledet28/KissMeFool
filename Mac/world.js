@@ -88,10 +88,12 @@ installLotCourt(project)
 upgradeGumGoal(project)
 upgradeGumLesson(project)
 upgradeTreehouseWelcome(project)
+upgradeOpening(project)
 function validateWorld(p){
  upgradeGumGoal(p)
  upgradeGumLesson(p)
  upgradeTreehouseWelcome(p)
+ upgradeOpening(p)
  upgradeBlocks(p)
  if(p.dialogue!=null&&(typeof p.dialogue!=='object'||Array.isArray(p.dialogue)||Object.entries(p.dialogue).some(([id,cards])=>!validDialogue(id,cards))))throw Error('Invalid dialogue')
  if(p.placementScales!=null){
@@ -193,6 +195,10 @@ function world(a){
 }
 const num=(label,k,v,min,max)=>`<label>${label}<input type=number data-prop="${k}" min="${min}" max="${max}" step="0.01" value="${+v.toFixed(3)}"></label>`
 const xy=o=>'<div class=pair>'+num('X','x',o.x,-185,137)+num('Z','z',o.z,-125,218)+'</div>'
+function editableFixtureId(o){
+ if(o?.extra&&fixtureFamily(o.artId))return o.artId
+ if(o?.layer==='Props'&&!o.artId&&['lights','benches','bins'].includes(fixtureFamily(districtProps[o.v])))return districtProps[o.v]
+}
 function inspector(o){
  if(streetKit.defs[o.artId]?.rideSlot!=null)return `<h2>${esc(titleOf(o))}</h2>${xy(o)}
   <div class=pair>${num('Scale','editScale',o.editScale??1,.5,2)}${num('Angle','editAngle',o.editAngle??0,0,360)}</div>
@@ -205,7 +211,8 @@ function inspector(o){
  ${['Props','Trees','Buildings'].includes(o.layer)?num('Scale','editScale',o.editScale??1,.5,2):''}
  ${worldSizeKey(o)?btn('Resize all','resizeMatching'):''}
  <label>Notes<textarea data-prop=note maxlength=500>${esc(o.note||'')}</textarea></label>
- ${o.extra&&fixtureFamily(o.artId)?btn('Edit assembly','edit-fixture'):''}
+ ${o.extra&&fixtureFamily(o.artId)==='shops'?btn('Edit architecture','edit-architecture'):''}
+ ${editableFixtureId(o)?btn('Edit assembly','edit-fixture'):''}
  ${o.artId==='canalCondo'?btn('Apply current condo parts','apply-condo'):''}
  ${o.id===meetingHomeId||landmarks.has(o.id)||o.yardIndex!=null?'':btn('Duplicate','duplicate')} ${btn('Remove','erase','danger')} ${baseMap.has(o.id)&&project.world?.[o.id]?btn('Revert','revert'):''}`
 }
@@ -245,7 +252,8 @@ function worldAction(op,v){
   return true
  }
  if(page!=='World Editor')return false
- if(op==='edit-fixture'){const o=current();if(o?.extra)openFixtureKit(o.artId,o);return true}
+ if(op==='edit-architecture'){const o=current();if(o?.extra)openFixtureKit(o.artId,o,'architecture');return true}
+ if(op==='edit-fixture'){const o=current(),asset=editableFixtureId(o);if(asset)openFixtureKit(asset,{...o,artId:asset});return true}
  if(op==='resizeMatching'){resizeMatching();return true}
  if(op.startsWith('place:')){pendingTool=+v;placing=false}
  else if(op==='spawn'){placing=!placing;pendingTool=null}
@@ -477,6 +485,7 @@ function bindMap(){
     delete o.editFacing
     o.editAngle=0
    }
+   if(k==='v'&&o.v!==el.value&&o.layer==='Props')delete o.fixtureKit
    o[k]=['tone','turn'].includes(k)?+el.value:el.type==='number'?limit(+el.value,+el.min,+el.max):k==='v'&&o.layer==='Trees'?+el.value:el.value
    lastPoint=null;save();paintMap()
   }

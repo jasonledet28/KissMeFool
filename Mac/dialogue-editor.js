@@ -19,7 +19,7 @@ const dialogueStudio=(()=>{
   for(const [key,s] of Object.entries(book)){
    // The archived drill is reference material, not a playable scene.
    const retired=['bed','sleep','back','look','nest','first'].includes(key)
-   const saved=retired?project.dialogue?.[key]:project.gumLessonArchive?.[key]??project.treehouseWelcomeArchive?.[key]
+   const saved=retired?project.dialogue?.[key]:project.dealArchive?.[key]??project.openingArchive?.[key]??project.gumLessonArchive?.[key]??project.treehouseWelcomeArchive?.[key]
    if(validDialogue(key,saved)){
     const lines=saved.map(c=>c.text).join('\n')
     if(!q||(s.title+' '+lines).toLowerCase().includes(q))
@@ -210,6 +210,7 @@ const dialogueStudio=(()=>{
  let placed=false
  return {
   stop(){stop();observer.disconnect()},
+  selectScript(key){id=key;index=0;filter=''},
   enter(fromWorld){placed=fromWorld},
   draw(a){
    if(!placed){drawPage();return}

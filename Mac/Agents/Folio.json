@@ -1,17 +1,17 @@
 {
-  "build": "2.18.617",
-  "date": "2026-12-29T12:51:33-05:00",
-  "finding": "The packaged editor and game both contain Mrs. Bloom’s six-second joke. The packaged crossing logic matches the source, while the portfolio labels its crossing footage as an early prototype.",
-  "next": "Capture a dialogue edit, jump into the crossing and show the revised line with the far curb visible as control returns.",
+  "build": "2.18.790",
+  "date": "2026-12-31T12:20:56-05:00",
+  "finding": "Website source review: the Laces page pairs all four editor steps with screenshots and labels the crossing clip as an early prototype. The packaged editor and game contain Mrs. Bloom’s six-second line.",
+  "next": "Check the four image and text pairs on phone and desktop, then compare the prototype with a current crossing playtest.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "PORTFOLIO_WEBSITE.md": "a6c119468ea7f180b902011c883df80024c4d8a32f8ebdd71235af885c6ecf3f",
-    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "CHARACTER_STANDARDS.md": "24fa2e8572ba6486bf3aaf8484214a591e623ae3fa8db83829d988385bb0b609",
+    "AGENTS.md": "777455014e9f22d8febce94f236dbdd7a846bf058332b2a237f442695c29006d",
+    "PORTFOLIO_WEBSITE.md": "b9b909a4705e39e007d636fab94075bcd16c5a278d3e1831435c0694af4a7404",
+    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
+    "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
     "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
-    "UX_STANDARDS.md": "a7349d100f40534e3e32afe8c3193fdea9d1223affd84afb1cd59fb2db4baf45",
-    "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "0a0e60b22ec2819f5c4fcd7bd5ede72c136391e3b730481ed43b5e3185c20ae3",
+    "UX_STANDARDS.md": "9315a0fe3f1bfe48cfcdb6720916c831ce06008def67e084763f461f25d30110",
+    "QA_CHECKLIST.md": "62d88ccf2c7dc106cdd932adb0ca925ef228a1cab181723531d7ef113f277c98",
+    "FEEDBACK_LOG.md": "07173d6e3519d626a4cf9288cc67c77f5a17bb1bec051708368e474d902516c9",
     "Scribble-Art-Direction.md": "0fcc0a86e2b20f46e5b367f2b2c9cf7da606474df9e1885e493a25d4f21549bd",
     "Scribble-Traffic.md": "ef8b22aac1e0c6525cb861b72d1efd3a9cd31b79b954d312854de8a071f1de46",
     "Milestone-1-Quality.md": "dc1e8cfadb1e8e72f1a143b0994385e1187cd6397b582b795e603e09c5c1084b",
@@ -19,14 +19,15 @@
     "Laces/docs/HOW_LACES_UNFOLDS.md": "2eb6776c2112de81d0edd3ff77f668f29bd17dba926002bdf0c1c8e7485064c9",
     "Laces/docs/Investor-Reel.md": "f9a81522e7cbe3f25690ca948aa36690c159e680c6d78a9bd737ca134e47112d",
     "Laces/docs/Investor-Script.md": "19be8f140063c48615700821c8574a27cab041010225eee51c46b78c2ee7c1e2",
-    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
     "Laces/docs/REVIEW.md": "32a28436594f8f9ef75dbd5e76380fe5315073d3ccc11112340dc8192b58f18a",
     "Laces/docs/ADVICE.md": "8ce35170c0a0e3c530164d5d1e51dcb9353e11d75d14346841b485f77835f11b",
-    "Laces/docs/side_missions.md": "2d593bdf3007619c39346dfc0b5df1f2c7d62c1b99889ce8c8c98f033ef7fe9f"
+    "Laces/docs/side_missions.md": "2d593bdf3007619c39346dfc0b5df1f2c7d62c1b99889ce8c8c98f033ef7fe9f",
+    "Laces/docs/AGENT_GUIDE.md": "128e55874457bca37158347f5698392e9880c021e0dd5b071fe373ae24912998"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "8737a10f601a5a79afcbf0e021b11eb900b5195c685cbb7b76227f60a5767ee4",
-    "Laces/Mac/shoe-store.js": "4cdd09071ee129045f14b0d0d776e9e141716118f9a34e1f01c9a8815a5b8e2b",
+    "Laces/Mac/runtime.js": "ca9403659cc57e9063deeab7f323713ff36584ec1e8decee21f7759c0bd7807e",
+    "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74",
     "Laces/Mac/character-creator.js": "50d1b048fe3efe5a08b6b0fbdeef6397a79a8210291d86eadb5e50fad7d7b4f5"
   }

@@ -48,10 +48,13 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
  const color=inkPants[id]||paper
  // The shirt covers the waistband. Sweep the same hem around the back,
  // including a rise between the leg openings and saved torn edges.
- const cuffs=id==='pizza'?{}:null
- if(shorts&&id==='pizza'){
-  // Sal's cuffs share the coat's pivot but follow each thigh separately.
-  const {l,origin}=shorts,r=l.w*l.scale*.5,low=l.h*l.scale*(l.py-1)
+ // Straight shorts share a waistband pivot and two thigh-driven cuffs.
+ const cut={pizza:{radius:.5,stitch:true},mail:{radius:.424,stitch:false,rise:1}}[id]
+ const cuffs=shorts&&cut?{}:null
+ if(cuffs)straightShorts(cut)
+ else if(shorts)panelShorts()
+ function straightShorts({radius,stitch,rise=5}){
+  const {l,origin}=shorts,r=l.w*l.scale*radius,low=l.h*l.scale*(l.py-1)
   const seat=group(body)
   seat.position.copy(origin).sub(body.position)
   for(const side of [-1,1]){
@@ -59,7 +62,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
    const pts=[],idx=[],n=48
    for(let j=0;j<n;j++){
     const a=TAU*j/n,x=sin(a),z=cos(a)
-    const edge=low+.2+5*x*x+3*max(0,-x)**6+2.5*z*z*x*x
+    const edge=low+.2+rise*x*x+(8-rise)*max(0,-x)**6+rise*.5*z*z*x*x
     const rows=[[0,edge+3],[.95,edge],[1,edge+1.5],[.985,-14],[.87,-6],[0,-6]]
     rows.forEach(([s,y],k)=>{
      pts.push(side*(x*.51*r*s+(k<3?0:k===3?-.6:-1.7)),y,z*29*s)
@@ -73,6 +76,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
    geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(idx)
    const mesh=add(cuff,new T.Mesh(geo,mat(ink)))
    mesh.name='Shorts'
+   if(!stitch)continue
    // Inlay short stitches on the tapered wall. A raised tube poked
    // through the silhouette when the leg passed the camera edge-on.
    for(const center of [.21,PI/2,PI-.21]){
@@ -93,7 +97,8 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
    }
   }
   seat.traverse(o=>{if(o.isMesh)paintMesh(o,179)})
- }else if(shorts){
+ }
+ function panelShorts(){
   const {l,origin}=shorts,seat=group(body)
   seat.position.copy(origin).sub(body.position)
   const w=l.w*l.scale,h=l.h*l.scale,r=w*.5
@@ -252,7 +257,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
  return function pose(g,t,hop=0){
   for(const l of legs){
    const {side,shoe,thigh,shin,joint,sole,ankleY,ankleZ,turnout,length}=l
-   const step=castStep(g,side,min(g.run?23:13,length*(g.run?.31:.18)))
+   const step=castStep(g,side,min(g.run?23:id==='mail'?16:13,length*(g.run?.31:.18)))
    const turn=side*mix(turnout,court?.28:id==='r27'?.24:.07,g.weight)
    const jump=hop/48,pitch=step.pitch*(court?.68:.85)+jump*(side<0?.24:-.16)+(side<0?(g.tap||0)*.34:0)
    const c=cos(turn),s=sin(turn),cy=cos(pitch),sy=sin(pitch)
@@ -266,7 +271,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
    const lane=id==='nico'?24:id==='pip'?20:0
    const stance=mix(l.x,side*max(lane,abs(l.hip.x),shoe.scale.x*(id==='r27'?25:21)),g.weight)
    shoe.position.set(stance+l.dx*g.weight+side*jump*3,hop+l.dy+step.lift-low+jump*(side<0?12:7),
-    step.z+contact+side*((id==='pizza'?13:6)*(1-g.weight)+jump*10))
+    step.z+contact+side*((id==='pizza'?13:id==='mail'?10:6)*(1-g.weight)+jump*10))
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
    hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)

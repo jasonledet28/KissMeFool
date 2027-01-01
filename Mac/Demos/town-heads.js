@@ -1,6 +1,6 @@
 // Stock fittings whose outer contours cannot be turned as a single
 // stack of horizontal ellipses. All surfaces use the saved bind space.
-function sculptTownHead(role,p,lead,skip){
+function sculptTownHead(role,p,lead,skip,stamp,postFit){
  const {ring,seam,dye}=townFabric
  const skin=0xfff9ea,black=0x241d17,tag=role==='r21'?221:224
  const {origin,l}=p,h=l.h*l.scale,w=l.w*l.scale
@@ -18,7 +18,115 @@ function sculptTownHead(role,p,lead,skip){
  let depth,surface
  // The original ink landmarks stay in the saved head frame. Raised
  // eyes and attachments share its turn and never change with the camera.
- if(role==='pizza'){
+ const mail=role==='mail',roundEars=mail||role==='surveyor'
+ function openEar(seat,s){
+  const pin=(x,y,z)=>V(s*x,y,z)
+  const stroke=(r,points)=>dye(path(seat,black,r,points,32),tag)
+  const ear=dye(add(seat,new T.Mesh(new T.SphereGeometry(1,48,32),mat(skin))),tag)
+  ear.scale.set(15.8,16.8,13.6)
+  // The front lip sinks into the cheek. Keep the helix open.
+  const bowl=(y,z)=>z+2.8*ease((z+1)/9)*ease((16-abs(y))/8)
+  const vertices=ear.geometry.attributes.position
+  for(let i=0;i<vertices.count;i++)vertices.setZ(i,bowl(16.8*vertices.getY(i),13.6*vertices.getZ(i))/13.6)
+  const rim=Array.from({length:48},(_,i)=>{
+   const a=.64+(TAU-1.24)*i/47
+   // Roll the rim around the tilted ear so the arc carries through the turn.
+   const roll=roundEars?1.65*ease(-cos(a)):0
+   return pin(-.45+roll,(roundEars?16:15.6)*sin(a),13.85*cos(a)-2.6*ease(cos(a)))
+  })
+  // Sink both ends into the ear instead of exposing the tube caps.
+  const curl=new T.CatmullRomCurve3(rim)
+  const tube=new T.TubeGeometry(curl,56,roundEars?2.94:2.7,10,false)
+  const pos=tube.attributes.position
+  for(let k=0;k<=56;k++){
+   const center=curl.getPointAt(k/56)
+   const back=roundEars?ease((-center.z-6)/7):0
+   const weight=ease(min(k,56-k)/8)*(1-.19*back)
+   for(let j=k*11;j<k*11+11;j++){
+    const v=new T.Vector3().fromBufferAttribute(pos,j).lerp(center,1-weight)
+    pos.setXYZ(j,v.x,v.y,v.z)
+   }
+  }
+  dye(add(seat,new T.Mesh(tube,mat(black))),tag)
+  // Follow the round side wall so the fold carries through the turn.
+  stroke(1.58,Array.from({length:25},(_,i)=>{
+   const a=.18+2.96*i/24,y=5.4*sin(a)-1.35,z=6.3*cos(a)+(roundEars?1.6:.2)
+   return pin(15.15*inside(1-(y/16.8)**2-(z/13.6)**2),y,z)
+  }))
+ }
+ if(roundEars){
+  depth=mail?52:57
+  const rx=mail?55.5:63,ry=mail?51.5:61
+  surface=(x,y)=>depth*inside(1-(x/rx)**2-(y/ry)**2)
+  dot(skin,0,0,0,rx,ry,depth)
+  const frames=group(node)
+  frames.name='glasses'
+  const wire=(r,points)=>dye(path(frames,black,r,points,40),tag)
+  for(const side of [-1,1]){
+   // A single ear per side. The bowl opens toward the cheek.
+   const seat=group(node,(mail?54:61)*side,mail?-6.5:-4.5,5)
+   seat.name=side<0?'ear_left':'ear_right'
+   const form=group(seat)
+   if(mail)form.scale.set(.85,.86,.88)
+   else form.scale.set(.966,.92,.98)
+   form.rotation.y=-side*.33
+   openEar(form,side)
+   if(mail){
+    // Keep a small stud on the lobe as it turns with the ear.
+    const stud=group(seat,side*5.4,-14,4.6)
+    stud.name=side<0?'earring_left':'earring_right'
+    dye(egg(stud,0xffc43b,0,0,0,7,7.3,7,32),225)
+   }
+   // The temples run outside the skull and sit on top of each ear.
+   // Tilt each hoop gently around the face. The bridge and hinges
+   // share the same depth as the rims at their attachment points.
+   wire(2.15,Array.from({length:65},(_,i)=>{
+    const a=TAU*i/64,x=(mail?20.25:21)+15.5*sin(a)
+    return V(side*x,15.5*cos(a),surface(x,(mail?10:15.5)*cos(a))+(mail?3.3:4.15))
+   }))
+   const hinges=mail?[[35.2,2.8,43.2],[41,3.7,37],[50,5.1,26.2],[55,5.9,13],[55,6,7],[55,5,4]]:[[35.2,2.8,51.2],[42,3.7,44.1],[53,5.4,32.6],[61,7.6,20],[63,9.3,12],[64,9.5,7],[64,8,4]]
+   const temple=new T.CatmullRomCurve3(hinges.map(([x,y,z])=>V(side*x,y,z)))
+   wire(1.42,temple.getPoints(32))
+  }
+  wire(1.5,Array.from({length:17},(_,i)=>{
+   const x=(i-8)*.72
+   return V(x,1.5-.046*x*x,depth+(mail?3:3.85)+.48*(1-(x/5.76)**2))
+  }))
+  for(const id of ['ear_left','ear_right','glasses'])skip.add(id)
+  if(mail){skip.add('earring_left');skip.add('earring_right')}
+  if(mail&&stamp){
+   // Slouch the crown over the right temple. The visor is an independent
+   // dark crescent under the band, with the stamp on the curved crown.
+   // Keep the band, brim and print together around the saved Parts pivot.
+   const seat=group(node)
+   seat.name='hat'
+   const hat=group(seat,4,39,0)
+   if(postFit){
+    const {l:h,ref}=postFit
+    const x=ref.x-l.x,y=l.y-ref.y-(mid-origin.y)
+    const ratio=h.scale/ref.scale
+    seat.position.set(x+h.x-ref.x,y+ref.y-h.y,0)
+    seat.rotation.z=(ref.r-h.r)*Math.PI/180
+    seat.scale.set((h.flip===ref.flip?1:-1)*ratio*(h.scaleX||1)/(ref.scaleX||1)*h.w/ref.w,
+                   ratio*(h.scaleY||1)/(ref.scaleY||1)*h.h/ref.h,ratio)
+    hat.position.x+=-x+(ref.px-h.px)*ref.w*ref.scale
+    hat.position.y+=-y+(h.py-ref.py)*ref.h*ref.scale
+   }
+   hat.rotation.z=-.118
+   const shell=[[0,0,0],[0,54,52],[1,59,55],[6,61,57],[13,61,57],[20,59,55],[26,54,51],[31,47,45],[35,39,38],[38,30,30],[40,19,20],[41,8,9],[41.25,0,0]]
+   ring(hat,227,0x668f8c,shell,shape,88)
+   ring(hat,227,black,[[-7,0,0],[-7,47,47],[-5,54,53],[2,58,55],[4,58,55],[4,0,0]],shape,80)
+   const bill=add(hat,new T.Mesh(new T.SphereGeometry(1,64,18),mat(black)),3,-2,38)
+   bill.scale.set(56,6.3,31)
+   dye(bill,227)
+   townFabric.print(hat,227,'postal_patch',stamp,(u,v)=>{
+    const x=30*u,y=20+30*v,j=shell.findIndex(r=>r[0]>y)
+    const [a,b,c]=shell[j-1],[e,f,g]=shell[j],t=(y-a)/(e-a)
+    return V(x,y,mix(c,g,t)*inside(1-(x/mix(b,f,t))**2)+.48)
+   })
+   for(const id of ['hat','postal_patch'])skip.add(id)
+  }
+ }else if(role==='pizza'){
   // Sal's temples wrap beneath a side part. The fringe sweeps back
   // into the sideburns and leaves an open crescent around each ear.
   depth=59
@@ -81,27 +189,9 @@ function sculptTownHead(role,p,lead,skip){
    // The temple runs behind the ear. The rim opens toward the cheek
    // and the smaller fold follows the skin independently of view.
    const cy=-5,cz=4
-   // Hollow the bowl under the fold, keeping the outside edge full.
-   const bowl=(y,z)=>z-5*ease((z+8)/15)*ease((14-abs(y))/8)
-   const ear=dot(skin,s*68,cy,cz,13,15.5,14)
-   const vertices=ear.geometry.attributes.position
-   for(let i=0;i<vertices.count;i++){
-    vertices.setZ(i,bowl(15.5*vertices.getY(i),14*vertices.getZ(i))/14)
-   }
-   const rim=Array.from({length:37},(_,i)=>{
-    const a=.595+(TAU-1.15)*i/36
-    const x=3.8-1.53*sin(a)**2
-    const r=inside(1-(x/13)**2)
-    return V(s*(68+x),cy+15.1*r*sin(a),cz+14.7*r*cos(a))
-   })
-   line(2.5,rim.slice(0,11))
-   line(2.5,rim.slice(24))
-   for(const p of [rim[0],rim[rim.length-1]])dot(black,p.x,p.y,p.z,2.5,2.5,2.5)
-   line(1.63,Array.from({length:23},(_,i)=>{
-    const a=.96+2.72*i/22,dy=4.45*sin(a)-1.64,dz=6.4*cos(a)+1.05
-    const dx=inside(1-(dy/15.5)**2-(dz/14)**2)
-    return V(s*(68+13*(dx*.63-dz*.7766/14)),cy+dy,cz+bowl(dy,dz*.63+14*dx*.7766))
-   }))
+   const seat=group(node,s*69,cy,cz)
+   seat.name=s<0?'ear_left':'ear_right'
+   openEar(seat,s)
    const tuft=dot(black,15*s,-23,51,19,10,9.5)
    tuft.rotation.set(0,s*.36,-s*.23,'YXZ')
    line(2.15,Array.from({length:11},(_,i)=>{
@@ -150,10 +240,22 @@ function sculptTownHead(role,p,lead,skip){
    dye(add(node,new T.Mesh(new T.ExtrudeGeometry(nose,{depth:10,bevelEnabled:false}),mat(black)),0,-19,38),tag)
    skip.add('mouth');skip.add('nose')
   }else{
-   dot(black,0,14,-26,65,55,39)
+   // A close nape and swept temples leave a small uninked skin notch.
+   ring(node,tag,black,Array.from({length:32},(_,i)=>i/31),(t,a)=>{
+    const edge=mix(-60,11,ease((cos(a)+.154)/.42))
+    const cap=ease((cos(a)-.23)/.3)
+    const y=mix(edge,55,t)
+    const radius=inside(1-(y/64)**2)
+    return V((66.5-6*cap)*radius*sin(a),y,(59-7*cap)*radius*cos(a)-3)
+   },96)
    for(const s of [-1,1]){
-    dot(black,57*s,16,-3,10,29,26)
-    dot(skin,61*s,-5,10,9,13,10,225)
+    dot(black,60.7*s,12,17,4.2,14,7)
+    const seat=group(node,59*s,-1.5,2.2)
+    seat.name=s<0?'ear_left':'ear_right'
+    const ear=add(seat,new T.Mesh(new T.SphereGeometry(1,40,28),mat(skin)))
+    ear.scale.set(9.4,11.7,11.3)
+    ear.rotation.x=-.22
+    dye(ear,tag)
    }
    // Two swept halves meet under the nose. Anchor each to the cheek.
    for(const side of [-1,1]){
@@ -398,7 +500,7 @@ function sculptTownHead(role,p,lead,skip){
   ring(orbit,229,0xffc340,[[0,68,68],[-3.6,75,75],[0,80,80],[3.6,75,75],[0,68,68]],shape,96)
   skip.add('ring');skip.add('ring_back')
  }else return false
- p.solidEyes=['pizza','r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
+ p.solidEyes=['mail','surveyor','pizza','r10','buyer','r16','kid','r9','r15','r0','r26','r28','r32','r14','r20','r25','r29','r31'].includes(role)
  p.radius=depth
  p.zAt=(x,y)=>lead+surface(x-origin.x,y-mid)
  p.tag=tag

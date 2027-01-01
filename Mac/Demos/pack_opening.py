@@ -45,6 +45,8 @@ def preview_cast(src):
         body=body.replace(pixel,'gl_FragColor=vec4('+color+',1.);')
     body=body.replace('renderer.setRenderTarget(rt)','renderer.setRenderTarget(null)')
     body=body.replace('return range.x*range.y/(range.y-z*(range.y-range.x));','return mix(range.x,range.y,z);')
+    # Keep the same physical ink width at the sidebar's smaller render
+    # target. Calibrate detail at the original 1920px fitting resolution.
     # The fixed orthographic view has no distance falloff. Keep the
     # small species on their own nib even at a very small review zoom.
     body=body.replace('min(height*shoeNib.w,520.)/z','max(400.,height*shoeNib.w*960.*shoeNib.y)')
@@ -52,10 +54,58 @@ def preview_cast(src):
     # margins. A mouse spans only 224 of those units. Calibrate against
     # the saved front contour before the viewer's shared zoom.
     body=body.replace('float r=max(1.,floor(width));','width*=((tag>=134. && tag<=139.)?1.12:1.65)/(1920.*shoeNib.y);float r=max(1.,floor(width));')
+    # Expose the existing opening performances inside this private scene only.
+    # The review clock can jump to any frame, even before the first gesture.
+    def hook(old,new):
+        nonlocal body
+        assert body.count(old)==1, old
+        body=body.replace(old,new)
+    hook('return function syncCast(t,dt,active=true,story=true){',
+         'review.guide=guide;return function syncCast(t,dt,active=true,story=true){')
+    hook('return syncPeople3\n', """review.person=(src,id,t)=>{
+      syncPeople3(t,false)
+      pose(src,id,t)
+      return pool[id][0]
+    }
+    return syncPeople3
+""")
+    hook('const chat=ease(clock.chat),phase=clock.waveTime/2%1',
+         'clock.waveTime=clock.talkTime=t;const chat=ease(clock.chat),phase=clock.waveTime/2%1')
+    hook('const beat=TAU*(u.actorHeight?orbit.gesture:(u.phase??t/duration))',
+         'orbit.laps=t/period;const beat=TAU*u.phase')
     return """function fittingModels(THREE,renderer,cam,rt,practice){
     const scene=new THREE.Scene(),INTERIOR={on:false},sidewalkPeople=[],people=[]
-    const window={labBasketball:practice,labRig:rigEngine}
+    const review={},window={labBasketball:practice,labRig:rigEngine}
     """+body+"""
     shoes.visible=false
-    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3}
+    // Reuse one instance per role. Hide it between subjects and let the
+    // scene own its shared materials until the review closes.
+    function openingActor(id,unit){
+     // Pigeon's approved front silhouette spans 185 Parts units.
+     if(id==='b0')unit*=185/211
+     const src=new T.Group()
+     scene.add(src)
+     const person=id==='cop'||id==='artist'
+     const actor=person?review.person(src,id,0):({mountain:mt,ghost,b0:bird,bloom:gran})[id]
+     const {root}=actor
+     root.visible=true
+     return {root,detach(){
+      root.visible=false
+      if(person)syncPeople3(0,false)
+      scene.remove(src)
+     },pose(u,t){
+      src.userData=u
+      if(person){review.person(src,id,t);return}
+      root.position.set(0,0,0)
+      root.scale.setScalar(unit/actor.body.scale.y)
+      if(id==='mountain')strideMountain(u,t)
+      if(id==='ghost')ghostPose(src,t)
+      if(id==='bloom')bloomPose(src,t)
+      if(id==='b0'){
+       const gait=streetGait(u,t,unit,86,141)
+       review.guide({dir:root.rotation.y,openingPose:{gait,act:u.act,dip:.075*sin(t*4)}},t,{})
+      }
+     }}
+    }
+    return {world,target,paint,drawActorLayer,syncRope3,syncBasket3,syncFlock3,makeTown3,openingActor}
     }"""

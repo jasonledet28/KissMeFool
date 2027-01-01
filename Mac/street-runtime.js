@@ -43,32 +43,12 @@ function plainSides(group,width,depth,height,color){
  buildingFooting(group,width-.012,depth)
  const surface=new THREE.PlaneGeometry(depth,height)
  const material=new THREE.MeshBasicMaterial({color})
- // Draw inside the visible perimeter, above the concrete.
- // Four strips share one mesh so they batch with repeated house designs.
- const edge=new THREE.BufferGeometry(),points=[]
- const half=depth/2,t=Math.min(.045,width*.01,height*.1,depth*.1)
- function strip(x,y,u,v){
-  points.push(x,y,0,u,y,0,u,v,0,x,y,0,u,v,0,x,v,0)
- }
- strip(-half,height-t,half,height)
- strip(-half,0,half,t)
- strip(-half,t,-half+t,height-t)
- strip(half-t,t,half,height-t)
- edge.setAttribute('position',new THREE.Float32BufferAttribute(points,3))
- const pen=new THREE.MeshBasicMaterial({color,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
- pen.userData.wallInk=true
- globalThis.styleWorldContour?.(pen,material.color)
  for(const sign of [-1,1]){
   const wall=new THREE.Mesh(surface,material)
   wall.position.set(sign*(width/2-.006),height/2,0)
   wall.rotation.y=sign*Math.PI/2
   wall.name='Blank side wall'
   group.add(wall)
-  const border=new THREE.Mesh(edge,pen)
-  border.name='Side wall perimeter'
-  border.rotation.y=wall.rotation.y
-  border.position.set(sign*(width/2-.003),0,0)
-  group.add(border)
  }
 }
 // Glazing wraps around the canal corner. Fold the facade at each mullion,
@@ -377,10 +357,14 @@ function fitSkatePiece(group,model,id){
   }
  }
 }
-function addStreetArt(data,texture){
+function addStreetArt(data,texture,actorTexture=texture){
  const corner=data.streetPreview&&data.cornerStudy
  const startSolid=solids.length
  const animateCorner=corner?cornerWalk(corner.x,corner.tone,texture,Object.values(data.world).filter(o=>o.artId&&!o.deleted),corner.block,data.world[corner.guard]):null
+ function buildingPart(key,create){
+  if(!cache.has(key))cache.set(key,create())
+  return cache.get(key).clone()
+ }
  const cache=new Map(),drawn=[],screens=new WeakMap(),originals=new WeakMap()
  function map(o,side=false){
   const key=o.artId+':'+o.tone+':'+side+JSON.stringify(o.kit||{})
@@ -395,7 +379,8 @@ function addStreetArt(data,texture){
   if(streetKit.shelfGroup(o)==='Fences'){
    const {x,z,artId}=o,art=railSize(artId)
    const panel={railWidth:art.w/56,railHeight:art.h/56,railDepth:1/56,railLift:.018,...o}
-   const m=streetModel3(THREE,artId,{tone:o.tone,fixtureKit:o.fixtureKit,footScale:railFootScale(panel),capScale:artId==='fence'?railCapScale(panel):undefined})
+   const opt={tone:o.tone,fixtureKit:o.fixtureKit,footScale:railFootScale(panel),capScale:artId==='fence'?railCapScale(panel):undefined}
+   const m=typeof railMaster3==='function'?railMaster3(THREE,cache,artId,opt):streetModel3(THREE,artId,opt)
    const solid={x,z},item={group:m,m,x,z,o:panel}
    m.position.set(x,H(x,z)+panel.railLift,z)
    scene.add(m);drawn.push(item);solids.push(solid)
@@ -404,7 +389,7 @@ function addStreetArt(data,texture){
   }
   if(o.artId==='dumpster'){
    if(missionBinIndex(o.id)>=0)return
-   const {x,z}=o,bin=BLOCK_STORY.buildDumpster({tag:'TRASH',pt:[x,z],yaw:0})
+   const {x,z}=o,bin=BLOCK_STORY.buildDumpster({tag:'TRASH',pt:[x,z],yaw:0,fixtureKit:o.fixtureKit})
    bin.getObjectByName('Scent').visible=false
    bin.position.set(x,surfaceY(x,z),z);scene.add(bin)
    const solid=o.r?{x,z,hx:.98*o.r,hz:.56*o.r}:null
@@ -426,7 +411,7 @@ function addStreetArt(data,texture){
    const kit=streetKit.building(o.artId,o.kit,data.windowFrame),detail=(corner&&!o.turn)||!!o.kit||o.artId==='soda209'
    if(detail){
     if(corner)group.position.y=H(x,z+d/2)+SWALK_LIFT+.026
-    makeCornerFront(group,(kit.home||hasDistantShop(o.artId)||o.artId==='bodega')?{...o,blockStyle:true}:o,texture,group.position.y,data.windowFrame)
+    makeCornerFront(group,(kit.home||hasDistantShop(o.artId)||o.artId==='bodega')?{...o,blockStyle:true}:o,texture,group.position.y,data.windowFrame,false,null,buildingPart)
    }
    group.rotation.y=o.turn*Math.PI/2
    const body=new THREE.Mesh(new THREE.BoxGeometry(w-.035,h*.91,d-.04),new THREE.MeshBasicMaterial({color:streetKit.colors(o.tone)[kit.wall]}))
@@ -447,7 +432,7 @@ function addStreetArt(data,texture){
    }
    if(o.artId!=='soda209')globalThis.registerStreetVisit?.(o.artId,group,o,{placed:true,w,d,h:a.h,home:kit.home,right:kit.entry==='right'})
    if(kit.tank&&!detail){
-    const tank=streetModel3(THREE,'roof',{tone:o.tone})
+    const tank=buildingPart('roof:'+o.tone,()=>streetModel3(THREE,'roof',{tone:o.tone}))
     tank.scale.set(w/242,.9*w/242,w/242)
     tank.position.set(28*w/242,h-kit.roofY*w/242,d/2-70*w/242)
     group.add(tank)
@@ -471,13 +456,14 @@ function addStreetArt(data,texture){
    const dominoes=o.artId==='dominoTable'&&o.id==='2b822f9a-6800-4b6a-afbf-5eab03a68880'
    const model=streetModel3(THREE,o.edition!=null?'newsBox':o.artId,{tone:o.tone,fixtureKit:o.fixtureKit,edition:o.edition,dominoes,skateTexture:globalThis.skatePlaza?.texture})
    blockFixture(THREE,model,o.edition!=null?'newsBox':o.artId,streetKit.colors(o.tone))
+   if(typeof shareFurniture3==='function')shareFurniture3(cache,model,o)
    const vehicle=streetKit.fleet.find(v=>v.id===o.artId)
    const gate=['greenWood','plazaArch'].includes(o.artId)
    model.scale.multiplyScalar(o.fixtureScale??(gate?.05:vehicle?1/70:o.artId==='subway' ? .015 : o.artId==='hydrant'?.014:o.artId==='fountain'?1/60:1/56))
    group.add(model)
    if(o.artId==='chessTable'||o.artId==='dominoTable'){
     const roster=pairs[o.artId]
-    group.userData.playTurn=seatTablePlayers(model,o.artId==='chessTable',texture,dominoes?[17,2]:roster[seats[o.artId]++%roster.length])
+    group.userData.playTurn=seatTablePlayers(model,o.artId==='chessTable',actorTexture,dominoes?[17,2]:roster[seats[o.artId]++%roster.length])
     globalThis.parkChess.register(group,model,dominoes?'dominoes':o.artId==='chessTable'?'chess':'checkers')
     group.userData.playTurn(0)
    }
@@ -504,6 +490,7 @@ function addStreetArt(data,texture){
      const c=Math.cos(a),s=Math.sin(a),{x:sx,y:sy,z:sz}=model.scale
      const u=(gx*c-gz*s)*sx,v=(gx*s+gz*c)*sz
      for(const {geometry,p,feet} of bases){
+      if(!feet.length)continue
       for(let j=0;j<feet.length;j+=2){
        const i=feet[j],y=feet[j+1],blend=Math.min(1,(21-y)/17)
        p.setY(i,y+blend*(u*p.getX(i)+v*p.getZ(i)-.018)/sy)

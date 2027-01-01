@@ -1,8 +1,8 @@
 // A private 3D stage. Load actual saved drawings for the left frame and
 // never modify the library, the current selection or the live game scene.
-function modelReview(T,canvas){
+function modelReview(T,canvas,size=1920){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
- const size=1920,rt={width:size,height:size},unit=.79/224
+ const rt={width:size,height:size},unit=.79/224
  renderer.setSize(size,size,false)
  const cam=new T.OrthographicCamera(-240*unit,240*unit,397*unit,-83*unit,.1,30)
  cam.position.z=12
@@ -40,11 +40,17 @@ function modelReview(T,canvas){
    cam.zoom=fit
    cam.position.y=157*unit*(1/fit-1)
    cam.updateProjectionMatrix()
-   release(active?.root)
-   rig=liveActor(key,b);images=pool;prior=null
+   if(active?.detach)active.detach()
+   else release(active?.root)
+   if(id==='artist-revision')id='artist'
+   const opening=['artist','cop','ghost','mountain','b0','bloom'].includes(id)
+   // The private sampler reads this shallow overlay. Never edit the saved
+   // settings or the shared template while auditioning a different motion.
+   const local={...b,byView:{...b.byView}}
+   rig=liveActor(key,local);images=pool;prior=null
    const mouse=/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(id)||id==='ballmouse'
    const bird=/^b\d+$/.test(id)||id==='capbird'
-   active=mouse?engine.syncRope3.makeMouse(id==='ballmouse'?id:Number(id.slice(1))):
+   active=opening?engine.openingActor(id,unit):mouse?engine.syncRope3.makeMouse(id==='ballmouse'?id:Number(id.slice(1))):
     bird?engine.syncFlock3.make(id):engine.makeTown3(key,b,pool)
    active.root.visible=true;active.root.scale.setScalar(unit)
    // Orthographic review portraits share a drawing canvas. Compensate
@@ -54,15 +60,20 @@ function modelReview(T,canvas){
    const ref=mouse?.00353:bird?.00225:.00465
    engine.paint.uniforms.inkFit.value=height>0&&pixels?
     Math.max(.88,Math.min(1.10,Math.pow(ref*pixels/(3*height),.38))):1
-   player={id,b,mouse,bird}
+   player={id,b,mouse,bird,opening,local}
   }
  }
- function draw(action,t,yaw=0){
-  const {id,b,mouse,bird}=player
+ function draw(action,t,yaw=0,override){
+  const {id,b,mouse,bird,opening,local}=player
+  if(action==='Rest')t=0
   const act=action==='Dribble'?'Idle':action
   const dir=(8+Math.round(yaw*4/Math.PI))%8
   const view=rig.available.includes(dir)?dir:rig.available[0]
-  if(!prior||t<prior.t||action!==prior.action||view!==prior.dir){
+  const base=b.byView?.[act]?.[view]??b.settings?.[act]??{}
+  const motion=override?{...base,...override}:base
+  const signature=[motion.speed,motion.bounce,motion.tilt].join('/')
+  if(!prior||t<prior.t||action!==prior.action||view!==prior.dir||signature!==prior.signature){
+   local.byView[act]={...b.byView?.[act],[view]:motion}
    rig.reset();u={neighborRole:id,actorHeight:unit*480/1.35}
   }
   const frame=rig.sample(view,act,t)
@@ -71,15 +82,16 @@ function modelReview(T,canvas){
     .translate(240,397).scale(cam.zoom).translate(-240,-397):undefined
    rig.draw(ctx,images,frame,base)
   }
-  prior={dir:view,t,action}
-  const motion=b.byView?.[act]?.[view]??b.settings?.[act]??{}
+  prior={dir:view,t,action,signature}
   const phase=(t*(motion.speed??100)/100/(b.durations?.[act]||rigEngine.clips[act]||1))%1
   Object.assign(u,{act,phase,castMotion:motion,hx:Math.sin(yaw),hz:Math.cos(yaw),dribble:action==='Dribble'})
   active.root.rotation.y=yaw
   active.root.position.y=bird?-2*unit:0
-  if(mouse)engine.syncBasket3.pose(active,u,t,unit)
+  const clock=t*(motion.speed??100)/100
+  if(opening)active.pose(u,clock)
+  else if(mouse)engine.syncBasket3.pose(active,u,override?clock:t,unit)
   else if(bird)engine.syncFlock3.pose(active,u,t,unit)
-  else active.pose(u,t)
+  else active.pose(u,override?clock:t)
   renderer.setRenderTarget(null);renderer.setClearColor(0,0);renderer.clear()
   engine.drawActorLayer()
   return sheet

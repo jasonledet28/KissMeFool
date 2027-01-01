@@ -57,6 +57,72 @@ const fixtureParts=(()=>{
   kitShopShelves:card('deli','shelves','Display shelves',({box,line,e,brown,sand,green,red,yellow,denim,paper})=>
    times(2,i=>box(18+i*69,17,7,82,brown,2.6))+times(2,i=>box(10,44+i*39,92,9,sand,3.5))+
    times(3,i=>box(31+i*17,20,14,24,[red,denim,yellow][i],2.4)+line('M'+(34+i*17)+' 32h8',4,paper))+
-   times(4,i=>e(35+i*14,75,7.5,8.2,i%2?green:red,2.2)))
+   times(4,i=>e(35+i*14,75,7.5,8.2,i%2?green:red,2.2))),
+  kitBenchFrame:card('bench','frame','Bench frame',({box,line,pine,ink})=>{
+   const frame='M14 17L24 62L17 92M24 59H87L95 92'
+   return line(frame,12,ink)+line(frame,5,pine)+times(2,i=>box(9+78*i,91,16,6,pine))
+  }),
+  kitBenchSeat:card('bench','seat','Bench seat',({p,line,brown,clay,sand,umber})=>
+   p('M9 76H84V83H9Z',umber)+times(4,i=>g(p('M0 0H75L70 11H-5Z',i===2?brown:clay,3.3),29-i*5,32+i*11))+
+   line('M31 36H66M19 69H33M39 69H43',2,sand)),
+  kitBenchBack:card('bench','back','Bench backrest',({box,e,line,clay,sand,brown})=>
+   times(3,i=>box(9,26+i*21,94,18,i===1?brown:clay,3.8)+e(17,35+i*21,2,2)+e(95,35+i*21,2,2))+
+   line('M29 31H50M57 31H63M69 80L72 75M76 80L79 75',2,sand)),
+  kitBenchArms:card('bench','arms','Bench armrests',({line,ink,pine,box})=>
+   times(2,i=>g(line('M0 0H43Q56 0 56 14V37',13,ink)+line('M0 0H43Q56 0 56 14V37',6,pine)+
+   box(-4,-10,8,20,pine),17+i*22,27+i*21))),
+  kitBenchPlaque:card('bench','plaque','Bench plaque',({box,e,line,yellow,umber,paper})=>
+   box(12,39,88,40,umber)+box(12,34,88,40,yellow,4)+e(20,54,2,2)+e(92,54,2,2)+
+   line('M32 49H80M40 59H72',3)+line('M22 40H42M46 40H50',2,paper)),
+  kitDumpsterBody:card('dumpster','body','Dumpster body',({p,line,pine,mint,green})=>
+   p('M8 30H104L99 87H13Z',pine,4.5)+p('M8 30L19 21H95L104 30Z',green,3.8)+
+   line('M24 31L27 86M88 31L85 86',4)+line('M30 37H67M72 37H77M19 59L20 76',2.6,mint)),
+  kitDumpsterLid:card('dumpster','lid','Dumpster lid',({p,line,denim,pine,glass})=>
+   p('M10 65L25 34H90L102 65V78H10Z',denim,4)+p('M10 65H102V78H10Z',pine,3.5)+
+   times(5,i=>line('M'+(33+12*i)+' 40L'+(25+16*i)+' 59',3.6))+line('M16 70H39M45 70H51',1.8,glass)),
+  kitDumpsterWheels:card('dumpster','wheels','Dumpster wheels',({box,e,line,denim,ink,stone,pine})=>
+   times(2,i=>g(box(-12,25,24,20,pine)+box(-19,21,38,9,denim)+e(0,65,20,21,ink)+e(0,65,11,11,stone)+
+   box(-5,39,10,30,denim)+line('M-10 51L-13 55',2,stone),31+i*50,0))),
+  kitDumpsterSeal:card('dumpster','seal','Dumpster decal',({p,line,e,pine,paper})=>
+   e(56,56,44,44,paper,4)+e(56,56,35,35,pine)+
+   p('M51 55Q38 40 27 45Q31 61 51 65M61 55Q74 40 85 45Q81 61 61 65',paper,2)+
+   p('M42 54H70L67 79H45Z',paper,2)+line('M40 49L72 48',4,paper)+line('M52 60V73M60 60V73',2)),
+  kitDumpsterHandle:card('dumpster','handle','Dumpster handles',({box,line,pine,ink,denim})=>
+   times(2,i=>g(box(0,0,83,15,pine)+line('M9 7V24H74V7',11,ink)+line('M9 7V24H74V7',5,denim),14,22+i*41))),
+  kitCanBody:card('can','body','Trash can body',({p,line,e,denim,blue})=>
+   p('M23 20H89L83 91Q56 101 29 91Z',blue,4.3)+e(56,20,33,7,denim,3.5)+
+   times(7,i=>line('M'+(33+i*7.6)+' 34L'+(38+i*6)+' 85',2.3,denim))+line('M29 88Q56 97 83 88',3.3)),
+  kitCanLid:card('can','lid','Trash can lid',({e,p,line,denim,ink,blue})=>
+   p('M14 44H98L95 69Q56 89 17 69Z',denim,4)+e(56,44,42,12,blue,4)+e(56,45,34,7,ink)+line('M27 60L28 67',2.7,blue)),
+  kitCanLabel:card('can','label','Trash can label',({box,label,pine,paper,denim})=>
+   box(13,38,86,42,denim)+box(13,32,86,42,pine,4)+label('NYC',56,43,20,paper,1.9)),
+  kitCanLiner:card('litter','liner','Litter bin liner',({p,line,e,pine,denim,ink})=>
+   p('M22 26Q31 58 30 89Q56 102 82 89Q80 63 90 26Z',denim,4)+
+   p('M17 24H95V43L78 41L64 48L41 41L18 44Z',pine,4)+e(56,24,39,9,ink,3.5)+
+   line('M34 47L43 79M77 61L72 82M69 55L65 66',2.7,pine)),
+  kitBuildingFrame:card('stoop','frame','Window frame',({box,p,shine,line,sand,brown,blue,glass})=>
+   p('M20 94V20Q55 3 92 20V94Z',brown,4.2)+box(29,27,54,61,blue)+
+   shine(36,31,1,glass)+shine(59,61,1.25,glass)+line('M29 55H83M56 28V87',4,brown)+
+   p('M16 26V17Q56 0 96 17V26Q55 10 16 26Z',sand,3.4)+box(16,89,80,10,sand)),
+  kitBuildingEntry:card('stoop','entry','Front stoop',({box,p,line,brown,sand,umber})=>
+   p('M9 93L40 19H72L103 93Z',umber,4)+times(4,i=>g(box(0,0,40+i*16,16,brown)+
+   box(-2,-2,44+i*16,6,sand),36-8*i,28+i*17))+line('M36 32L17 88M76 32L95 88',1.6,umber)),
+  kitBuildingDoor:card('stoop','door','Entry door',({box,e,shine,pine,blue,paper,yellow,brown})=>
+   box(26,8,60,96,brown,4)+box(32,14,48,90,pine)+times(2,i=>box(37+21*i,20,17,37,blue)+shine(40+21*i,26,.81,paper)+
+   box(37+21*i,69,17,28,pine,2.5))+e(74,63,3,3,yellow,1.6)),
+  kitBuildingRoof:card('stoop','roof','Roof and water tower',({box,p,line,brown,denim,clay})=>
+   line('M37 69L33 92M75 69L79 92M37 69L78 91M75 69L34 91',4)+box(32,32,48,39,brown,4)+
+   times(4,i=>line('M'+(40+i*10)+' 34V69',1.7,clay))+line('M30 42H82M30 63H82',3)+
+   p('M25 32L56 12L87 32Z',denim,4)+box(8,91,96,10,brown,4)),
+  kitBuildingMasonry:card('stoop','masonry','Masonry',({box,red,brown,sand,line})=>
+   box(12,22,88,68,sand,3.8)+times(3,i=>g((i===1?
+   box(0,0,18,18,brown,0)+box(22,0,40,18,red,0)+box(66,0,18,18,red,0):
+   box(0,0,40,18,red,0)+box(44,0,40,18,i?brown:red,0)),14,25+i*22))+line('M24 30H38M19 75H26M68 53H72',2,sand)),
+  kitBuildingRail:card('stoop','rail','Stoop railing',({line,e,pine,ink})=>
+   times(5,i=>line('M'+(17+i*19)+' '+(60-11*i)+'v34',4.4))+
+   line('M16 58L94 13M16 89L94 44',9,ink)+line('M16 58L94 13M16 89L94 44',4,pine)+e(17,56,5,5,pine,3)),
+  kitBuildingCornice:card('stoop','cornice','Cornice',({box,line,sand,brown,umber,stone})=>
+   box(17,33,78,51,brown,4)+box(13,32,86,33,umber)+times(7,i=>box(17+11.6*i,45,8,14,sand,2.2))+
+   box(10,25,92,11,sand,4)+box(13,36,86,8,stone)+box(12,63,88,8,sand)+line('M20 30H56M61 30H69',2,stone))
  }
 })()

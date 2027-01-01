@@ -113,6 +113,16 @@ body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
   font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none
 }
 #mapBox.big #map{cursor:default}
+#mapLegendKey{display:none}
+#mapBox.big:has(#mapLegendKey:not([hidden])){
+  --map-size:min(80vmin,560px,var(--ui-height) - 84px,100vw - 2 * var(--rail-space));
+  top:max(var(--ui-center) - var(--map-size) / 2 - 16px,var(--clock-top) + 44px)
+}
+#mapBox.big:not(:has(.sectionPreview:not([hidden]))) #mapLegendKey:not([hidden]){
+  display:block;position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  padding:4px 10px;border:2px solid #231f1b;border-radius:16px;background:#fff9e9;color:#231f1b;
+  font-size:clamp(11px,2.6vmin,15px);font-weight:800;white-space:nowrap;pointer-events:none
+}
 #mapClose{display:none}
 #mapClose,#pocketClose,.soleClose{position:fixed;right:var(--ui-side);bottom:var(--ui-bottom);width:var(--close-size);height:var(--close-size);border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none}
 #mapClose svg,#pocketClose svg,.soleClose svg{display:block;margin:auto;width:var(--close-art);height:var(--close-art);overflow:visible;pointer-events:none}
@@ -423,34 +433,13 @@ const rt=new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,{samples:4});
 const postScene=new THREE.Scene();
 const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const sketchMat=new THREE.ShaderMaterial({
-  uniforms:{worldTexture:{value:false},royalShade:{value:0},tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(innerWidth*pr,innerHeight*pr)},time:{value:0}},
+  uniforms:{royalShade:{value:0},tDiffuse:{value:rt.texture}},
   vertexShader:`varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.0,1.0);}`,
   fragmentShader:`
-    uniform sampler2D tDiffuse; uniform bool worldTexture; uniform float royalShade; uniform vec2 res; uniform float time; varying vec2 vUv;
-    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
-      return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+    uniform sampler2D tDiffuse; uniform float royalShade; varying vec2 vUv;
     void main(){
-      vec2 px=1.0/res;
-      // line boil: the whole drawing wobbles a little and unevenly, like a hand on paper
-      // the line boils about nine times a second, as a drawing does when it is handled
-      float tt=floor(time*9.0)/9.0;
-      vec2 n=vec2(noise(gl_FragCoord.xy*0.05+tt*3.0),noise(gl_FragCoord.xy*0.05-tt*2.0+7.0))-0.5;
-      vec2 uv=vUv;   /* NO BOIL (owner 20 Dec): the line boil is off */   // half the wave (was 5.0), owner 19 Dec
+      vec2 uv=vUv;
       vec3 c=texture2D(tDiffuse,uv).rgb;
-      // pen swell: the darkest neighbour pulls the edge out, so every ink line gets a little heavier
-      vec3 a=texture2D(tDiffuse,uv+vec2(px.x,0.0)).rgb;
-      vec3 b=texture2D(tDiffuse,uv-vec2(px.x,0.0)).rgb;
-      vec3 d=texture2D(tDiffuse,uv+vec2(0.0,px.y)).rgb;
-      vec3 e=texture2D(tDiffuse,uv-vec2(0.0,px.y)).rgb;
-      c=mix(c,min(c,min(min(a,b),min(d,e))),0.75);
-      // uneven pen pressure and paper tooth
-      if(worldTexture){
-        float pressure=0.85+0.15*noise(gl_FragCoord.xy*0.12);
-        float tooth=hash(floor(gl_FragCoord.xy*0.7))*0.05;
-        c=mix(c,c*pressure,step(c.r,0.5));
-        c*=1.0-tooth;
-      }
       if(royalShade>0.0){
         vec2 spot=(uv-vec2(.5,.46))*vec2(1.5,1.);
         float edge=smoothstep(.12,.72,length(spot));
@@ -466,7 +455,6 @@ scene.fog=new THREE.Fog(PAPER,45,150);
 scene.add(new THREE.HemisphereLight(0xfffdf6,0xb9ad93,0.55));
 const sun=new THREE.DirectionalLight(0xfff1d6,0.5);sun.position.set(-40,60,30);scene.add(sun);
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,400);
-const inkMat=new THREE.LineBasicMaterial({color:INK});
 const PAPER_SOLID=0xfcfaf4;
 const paper=c=>new THREE.MeshBasicMaterial({color:c<0x505050?c:PAPER_SOLID});
 // ---- hand-drawn ink ----
@@ -490,25 +478,6 @@ function pushStroke(out,a,b){
     last=q;
   }
 }
-const strokeCache=new Map();
-function strokesOf(geo){
-  if(!strokeCache.has(geo)){
-    const ep=new THREE.EdgesGeometry(geo,25).attributes.position.array;
-    const out=[];
-    for(let i=0;i<ep.length;i+=6)pushStroke(out,[ep[i],ep[i+1],ep[i+2]],[ep[i+3],ep[i+4],ep[i+5]]);
-    const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(out,3));
-    strokeCache.set(geo,g);
-  }
-  return strokeCache.get(geo);
-}
-const hullMat=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});
-// a mesh with a pen outline: its strokes, plus a thin ink hull behind it
-const inkLine=m=>{
-  m.add(new THREE.LineSegments(strokesOf(m.geometry),inkMat));
-  const hull=new THREE.Mesh(m.geometry,hullMat);hull.scale.setScalar(1.03);m.add(hull);
-  return m;
-};
 // a blob pushed in and out by position, so shared corners stay joined
 function lumpy(geo,amt){
   const p=geo.attributes.position;
@@ -1557,7 +1526,7 @@ function ballField3D(hx,hz,first,second,third,f){
    m.rotation.y=Math.PI;m.position.set(hx,parkY(hx,hz)+0.065,hz+0.35);scene.add(m)}
   // the mound: a low sand dome with the white rubber on top
   const mx=hx, mz=hz-f*0.95, my=parkY(mx,mz);
-  {const g=new THREE.CylinderGeometry(0.7,2.4,0.3,28,1);const m=inkLine(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xdcb985})));m.position.set(mx,my+0.15,mz);scene.add(m)}
+  {const g=new THREE.CylinderGeometry(0.7,2.4,0.3,28,1);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xdcb985}));m.position.set(mx,my+0.15,mz);scene.add(m)}
   fieldBox(0.7,0.06,0.18,mx,mz,my+0.3,0,W);
   // a dugout along each foul line, outside it, behind first and third base
   for(const sg of [1,-1]){
@@ -2089,7 +2058,7 @@ const gtLoad=(uri,m,mesh)=>new THREE.TextureLoader().load(uri,t=>{t.minFilter=TH
   globalThis.graffitiFloatCheck=()=>{
     const T=GRAFFITI_TOWN, t0=performance.now(), ex=new Set([T.mesh,...T.walls,globalThis.GRAFFITI].filter(Boolean)), tg=[];
     scene.updateMatrixWorld(true);
-    scene.traverse(o=>{if(!o.isMesh||ex.has(o))return;for(let p=o;p;p=p.parent)if(p===player||p===shoeRoot||p.userData.isPerson)return;
+    scene.traverse(o=>{if(!o.isMesh||ex.has(o))return;for(let p=o;p;p=p.parent)if(p===player||p===shoeRoot||p.userData.isPerson||p.userData.playableCompact)return;
       const g=o.geometry;if(!g||!g.attributes.position)return;const tri=(g.index?g.index.count:g.attributes.position.count)/3;
       if(!o.isInstancedMesh&&tri>6000)return;   /* the ground and other big merged sheets: not walls, and too costly to test */
       if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox||g.boundingBox.isEmpty())return;tg.push(o)});
@@ -2414,7 +2383,7 @@ couple.visible=false;
 // ---- the four map pieces, one in each quarter of the map ----
 const pieceSpots=[[AVE[0],zOf('Carroll'),'7th Ave & Carroll St'],[AVE[1],zOf('Carroll'),'8th Ave & Carroll St'],[AVE[1],zOf('2nd'),'8th Ave & 2nd St'],[AVE[2],zOf('Montgomery'),'Prospect Park W & Montgomery Pl']];
 const pieces=pieceSpots.map((s,i)=>{
-  const m=inkLine(new THREE.Mesh(new THREE.PlaneGeometry(3,3),paper(0xfffdf6)));
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(3,3),paper(0xfffdf6));
   m.userData={x:s[0],z:s[1],name:s[2],got:false,i};
   scene.add(m);return m;
 });
@@ -2555,21 +2524,21 @@ function shoePose(u){
   let a,lift=0,t=0;
   if(u<PS.stance)a=SHOE_R-u*SHOE_CYCLE*SHOE_SLIDE;
   else{t=(u-PS.stance)/(1-PS.stance);const e=t*t*(3-2*t);a=-SHOE_R+2*SHOE_R*e;lift=SHOE_LIFT*Math.sin(Math.PI*t)}
-  return {n:c.frame,heel:c.pivot==='heel',a,lift,tip,t,dashes:c.dashes===true?'toe':(c.dashes||'')};
+  return {n:c.frame,heel:c.pivot==='heel',a,lift,tip,t};
 }
 for(const n in SHOE_IMG)shoeTex(n);                                  // load every picture now, so no frame is blank the first time it shows
 const shoeRoot=new THREE.Group();scene.add(shoeRoot);
 // two shoes side by side (near = the right foot, far = the left), each with his ground scribble and his two kinds of step dashes
 const SHOES=[PS.near,PS.far].map((o,i)=>{
-  const card=shoeCard(), shadow=shoeCard(), dash=shoeCard(), hdash=shoeCard();
-  shoeShow(shadow,'shadow',0,0);shoeShow(dash,'dashes',0,0);shoeShow(hdash,'dashes_heel',0,0);dash.visible=false;hdash.visible=false;
-  shoeRoot.add(shadow,dash,hdash,card);
+  const card=shoeCard(), shadow=shoeCard();
+  shoeShow(shadow,'shadow',0,0);
+  shoeRoot.add(shadow,card);
   // Both hatch sprites draw before either sneaker, even when the stride overlaps.
   const ink=shadow.userData.card;
   ink.renderOrder=-1;
   ink.material.depthWrite=false;
   ink.material.alphaTest=0.01;
-  return {o,card,shadow,dash,hdash,off:i*0.5,dashT:0,hdashT:0,dashP:new THREE.Vector3(),hdashP:new THREE.Vector3(),dist:0};
+  return {o,card,shadow,off:i*0.5,dist:0};
 });
 // Pixel landmarks on the original art, measured from the upper left.
 // Follow the painted end as the foot rolls, including when the card flips.
@@ -2718,8 +2687,9 @@ function laceStrip(material,count,parent){
   m.frustumCulled=false;m.visible=false;m.userData.seeFlat=true;parent.add(m);
   const pts=Array.from({length:count},()=>new THREE.Vector3());
   const side=new THREE.Vector3(),view=new THREE.Vector3(),prev=new THREE.Vector3();
-  function draw(radius){
+  function draw(radius,plainCotton){
     globalThis.DESIGNER_LACES?.dressCord(material);
+    m.material=plainCotton&&!globalThis.DESIGNER_LACES?.equipped?.()?plainCotton:material;
     prev.set(1,0,0).applyQuaternion(cam.quaternion);
     for(let i=0;i<count;i++){
       const p=pts[i];
@@ -2771,6 +2741,18 @@ function tappedWireShoe(e){
 function wireReaction(C){
   const pose=C.feet;
   let sway=0,open=0,left=0,right=0,arcL=0,arcR=0;
+  // Keep the breeze in hangShoes. One toe curls toward the other, then
+  // flicks back against the lace. This motion never counts as player input.
+  const first=C.kicks[0];
+  const fade=first?1-birdSS(0,.18,C.t-first.at):1;
+  if(fade>0){
+    const t=(first?first.idle:C.idle)%10.8;
+    const curl=birdSS(1.7,4.3,t)*(1-birdSS(5.1,6.7,t));
+    const age=Math.max(0,t-7.4);
+    const twitch=Math.sin(age*26)*Math.exp(-age*6)*(1-birdSS(.5,.9,age));
+    left+=fade*(.105*curl-.16*twitch);
+    sway+=fade*(.045*curl+.12*twitch);
+  }
   for(const tap of C.kicks){
     const age=C.t-tap.at;
     if(age>3.2)continue;
@@ -2817,12 +2799,41 @@ function wireReaction(C){
   pose.spread=Math.max(-.017,Math.min(.20,.55*open+(a+b)/2));
   return Math.tanh(.28*room*sway+(b-a)/.46);
 }
+// Silent replies pivot around the existing lace anchors. Ease toward each
+// gesture so rapidly advancing Dialogue never snaps to a different pose.
+function wireReply(C,card,dt){
+  const pose=C.feet;
+  if(!C.reply&&!card&&C.deal==null)return 1;
+  const r=C.reply??={card:0,t:0,left:0,right:0,lift:0,spread:0,breeze:1};
+  if(card!==r.card){r.card=card;r.t=0}
+  r.t+=dt;
+  let left=0,right=0,lift=0,spread=0;
+  const pulse=(t,a,b,c)=>birdSS(a,b,t)*(1-birdSS(b,c,t));
+  if(C.deal!=null){
+    const yes=pulse(C.deal,0,.16,.41)-.22*pulse(C.deal,.31,.43,.56);
+    left=-.36*yes;right=.31*yes;lift=.059*yes;spread=.045*yes;
+  }else if(card===2){
+    const shy=Math.max(0,r.t-.26);
+    left=.24*Math.sin(17*shy)*Math.exp(-3.4*shy);
+    right=-.30*left;
+  }else if(card===3||card===4){
+    const perk=card===3?birdSS(.16,.36,r.t)*(1-.66*birdSS(.42,.95,r.t)):.34;
+    left=-.19*perk;right=.19*perk;lift=.039*perk;spread=.019*perk;
+  }
+  const blend=1-Math.exp(-22*dt);
+  r.left+=blend*(left-r.left);r.right+=blend*(right-r.right);
+  r.lift+=blend*(lift-r.lift);r.spread+=blend*(spread-r.spread);
+  const breeze=card===1 ? 0 : (card||C.deal!=null) ? .28 : 1;
+  r.breeze+=blend*(breeze-r.breeze);
+  pose[0]+=r.left;pose[1]+=r.right;pose.spread+=r.spread;pose.lift=r.lift;
+  return r.breeze;
+}
 function hangShoes(wire,time,k,face,kick=0,feet=null){
   const right=new THREE.Vector3(Math.cos(face),0,-Math.sin(face));
   const eye=new THREE.Vector3(),target=new THREE.Vector3(),knot=wire.knot;
   for(let j=0;j<2;j++){
     const S=SHOES[j],g=S.card,side=j?1:-1,cord=wire.laces[j];
-    const swing=Math.sin(time*2.35+j*.8),spread=.083+.035*Math.abs(kick)+.012*Math.sin(time*1.75)+(feet?.spread||0);
+    const swing=Math.sin(time*2.35+j*.8),spread=.083+.06*Math.max(0,k/PLAYER_SHOE_SCALE-1)+.035*Math.abs(kick)+.012*Math.sin(time*1.75)+(feet?.spread||0);
     // Hang each sneaker about its own eyelet, toes down and bows facing in.
     g.scale.set(-side*k,k,k);
     g.userData.pv.rotation.z=side*(.21+.22*kick)+.075*swing+(feet?.[j]||0);
@@ -2830,11 +2841,11 @@ function hangShoes(wire,time,k,face,kick=0,feet=null){
     // Let each eyelet rise along its own arc as its lace goes taut.
     if(feet){
       const arm=.68-j*.055,offset=target.z-knot.z-side*.039;
-      target.y+=arm-Math.sqrt(Math.max(.01,arm*arm-offset*offset))-.05*kick*kick;
+      target.y+=arm-Math.sqrt(Math.max(.01,arm*arm-offset*offset))-.05*kick*kick+(feet.lift||0);
     }
     g.position.add(target.sub(laceAnchor(S,eye,true)));
     S.wx=g.position.x;S.wz=g.position.z;
-    S.shadow.visible=S.dash.visible=S.hdash.visible=false;
+    S.shadow.visible=false;
     laceAnchor(S,eye,true);
     // Start both halves beneath the wire. An extra full turn in the
     // drape leaves the two tails tangent to opposite sides of the cable.
@@ -2846,7 +2857,7 @@ function hangShoes(wire,time,k,face,kick=0,feet=null){
       const t=i/dropSteps;
       cord.pts[wrapSteps+i].lerpVectors(cord.pts[wrapSteps],eye,t).addScaledVector(right,Math.sin(Math.PI*t)*(side*.012+.006*swing));
     }
-    cord.draw(.0085);
+    cord.draw(.0085,globalThis.openingCast?.wireCotton);
   }
 }
 let shoePh=0, shoeWalk=0, shoeFace=1, shoeYaw0=null;
@@ -2871,6 +2882,7 @@ function fitSole(S,rx,rz,length){
   }
 }
 function shoesFrame(moved,dt,pxPerUnit){
+  for(const S of SHOES)S.stepYaw=null;
   if(homeClimb?.phase>0){for(const S of SHOES)S.card.userData.card.geometry=_shoePlane;return ladderShoes()}
   if(homeClimb)shoeFace=-1;
   blob.visible=false;
@@ -2895,7 +2907,10 @@ function shoesFrame(moved,dt,pxPerUnit){
   if(moved>1e-5){const side=(hx*rx+hz*rz)*(inp.B?-1:1);if(Math.abs(side)>0.35)shoeFace=side>0?1:-1}
   if(shoeYaw0!==null){const dy=P.yaw-shoeYaw0;if(Math.abs(dy)>0.4*dt)shoeFace=dy>0?-1:1}
   shoeYaw0=P.yaw;
-  const k=PLAYER_SHOE_SCALE*Math.max(1,PS.minPx/(PS.size*pxPerUnit));                  // drawn at least PS.minPx tall
+  // Scale the high-tops and their contact points together, keeping the
+  // original step distance, gait clock and equipped wardrobe unchanged.
+  const highTops=globalThis.openingCast?.inGame()&&globalThis.openingCast.ordinaryPair();
+  const k=PLAYER_SHOE_SCALE*(highTops?(globalThis.shoeScalePercent??100)/100:1)*Math.max(1,PS.minPx/(PS.size*pxPerUnit));
   const bump=bumpT>0?0.08*Math.sin(Math.PI*bumpT/BUMP_T):0;          // after walking into a blocker: the same short squash the dot had
   const gy=P.grounded?P.y:playerGround(P.x,P.z)+BALL_R, W=shoeWalk*shoeWalk*(3-2*shoeWalk), face=Math.atan2(cam.position.x-P.x,cam.position.z-P.z);
   const lx=-hz, lz=hx;                                                 // to the right of the way it walks
@@ -2912,13 +2927,16 @@ function shoesFrame(moved,dt,pxPerUnit){
   // which foot stands nearer the camera while standing: the one on the camera's side of the way it walks
   const nearFoot=(lx*cfx+lz*cfz)<0?0:1;                               // near = right foot when the camera is on its right
   const air=!P.grounded;                                               // jumping: both shoes show his in-the-air drawing (owner's ShoeJump)
+  const stride=!homeClimb&&!globalThis.INTRO?.hold&&!globalThis.DAY?.WR?.on&&
+    !globalThis.WARDROBE?.ride&&!globalThis.WARDROBE?.ballBalance?.ball&&
+    highTops?globalThis.openingCast.streetStride:null;
   for(let j=0;j<2;j++){const S=SHOES[j];
     const o=S.o;let q=shoePose(shoePh+S.off);
     if(stairs){
-      q.a*=shuffle;q.tip*=.5;q.dashes='';
+      q.a*=shuffle;q.tip*=.5;
     }
     if(duck){
-      q.a*=shuffle;q.lift*=1-.8*duck;q.tip*=1-.8*duck;q.dashes='';
+      q.a*=shuffle;q.lift*=1-.8*duck;q.tip*=1-.8*duck;
     }
     // Ease the drawing toward flat without resetting stride position mid-blend.
     if(W<1){
@@ -2926,7 +2944,7 @@ function shoesFrame(moved,dt,pxPerUnit){
       q.n=roll?(q.heel?'s1_f':'s3_f')+(5-roll):PS.idleFrame;
       q.heel=q.heel&&roll>0;
     }
-    if(air)q={n:PS.jumpFrame||'jump',a:0,lift:0,tip:0,t:0,heel:false,dashes:''};
+    if(air)q={n:PS.jumpFrame||'jump',a:0,lift:0,tip:0,t:0,heel:false};
     S.q=q;
     const side=o.side*walkWidth, wx=P.x+hx*q.a+lx*side, wz=P.z+hz*q.a+lz*side;           // walking spot
     const isNear=j===nearFoot, back=isNear?0:-stag, dd=isNear?-dep/2:dep/2;
@@ -2945,8 +2963,11 @@ function shoesFrame(moved,dt,pxPerUnit){
       S.wx+=(P.x+crx*across+cfx*stride-S.wx)*stance;
       S.wz+=(P.z+crz*across+cfz*stride-S.wz)*stance;
     }
-    if(!air&&!stance&&!duck&&!INTERIOR.on&&!globalThis.WARDROBE?.ride&&!globalThis.INTRO?.hold)
-      fitSole(S,Math.cos(face)*shoeFace,-Math.sin(face)*shoeFace,Math.min(.32,SHOE_L*k));
+    if(stride&&!stance)S.stepYaw=stride(S,W,k,P.y-gy);
+    if(!air&&!stance&&!duck&&!INTERIOR.on&&!globalThis.WARDROBE?.ride&&!globalThis.INTRO?.hold){
+      const yaw=S.stepYaw??face,sign=S.stepYaw==null?shoeFace:1;
+      fitSole(S,Math.cos(yaw)*sign,-Math.sin(yaw)*sign,Math.min(.32,SHOE_L*k));
+    }
     S.dist=Math.hypot(cam.position.x-S.wx,cam.position.z-S.wz);
   }
   const near=SHOES[0].dist<=SHOES[1].dist?SHOES[0]:SHOES[1], dd=Math.abs(SHOES[0].dist-SHOES[1].dist);
@@ -2954,7 +2975,10 @@ function shoesFrame(moved,dt,pxPerUnit){
   for(const S of SHOES){
     const o=S.o, q=S.q, F=PSF[q.n]||{dx:0,dy:0,toe:SHOE_META[q.n].front,heel:SHOE_META[q.n].heel};
     const far=S===near?0:farK;
-    const sc=k*(o.scale||1)*(1-(1-PS.farScale)*far)*(1+PS.liftScale*Math.sin(Math.PI*q.t)*W);
+    // A physical pair gets its size difference from camera distance.
+    const forward=S.stepYaw!=null,heading=S.stepYaw??face,sign=forward?1:shoeFace;
+    const cardScale=forward?1:(1-(1-PS.farScale)*far)*(1+PS.liftScale*Math.sin(Math.PI*q.t)*W);
+    const sc=k*(o.scale||1)*cardScale;
     const g=S.card, pv=g.userData.pv;
     let sole=P.y,contact=gy;
     if(!air&&poolInset(P.x,P.z)>-.65){
@@ -2967,7 +2991,8 @@ function shoesFrame(moved,dt,pxPerUnit){
       const ramp=playerGround(S.wx,S.wz,{})+BALL_R;
       sole=contact+(ramp-contact+stairGait.rise*.55)*swing;
     }
-    g.position.set(S.wx,sole+(q.lift*W*SHOE_PU+o.y*PS.size+(air?PS.farLift*far*PS.size:0))*k,S.wz);
+    const airLift=air?PS.farLift*far*PS.size*(forward?S.flight:1):0;
+    g.position.set(S.wx,sole+(q.lift*W*SHOE_PU+o.y*PS.size+airLift)*k,S.wz);
     // The stairwell is projected over continuous pavement. Keep the soles
     // and contact hatching visible as they sink below that surface.
     const well=!INTERIOR.on&&subwaySteps(S.wx,S.wz);
@@ -2982,8 +3007,8 @@ function shoesFrame(moved,dt,pxPerUnit){
     g.userData.card.material.depthTest=S.shadow.userData.card.material.depthTest=!below;
     g.userData.card.renderOrder=below?12:0;
     S.shadow.userData.card.renderOrder=below?11:-1;
-    g.rotation.set(0,face,0);
-    g.scale.set(shoeFace*sc*(1+bump),sc*(1-2*bump)*(1-.28*duck),sc);
+    g.rotation.set(0,heading,0);
+    g.scale.set(sign*sc*(1+bump),sc*(1-2*bump)*(1-.28*duck),sc);
     if(q.heel){shoeShow(g,q.n,F.heel[0]-F.dx,F.heel[1]-F.dy);pv.position.set(-SHOE_L,0,0)}   // turns about its heel, a shoe length behind the toe point
     else{shoeShow(g,q.n,F.toe[0]-F.dx,F.toe[1]-F.dy);pv.position.set(0,0,0)}                // stands on its toe front
     pv.rotation.z=q.tip||0;
@@ -2994,22 +3019,24 @@ function shoesFrame(moved,dt,pxPerUnit){
     const shr=1-PS.shadow.shrinkWhenLifted*lift;
     S.shadow.visible=PS.shadow.show&&!globalThis.WARDROBE?.ballBalance?.ball;
     S.shadow.position.set(S.wx,contact,S.wz);
-    S.shadow.rotation.set(0,face,0);
-    S.shadow.scale.set(shoeFace*sc,sc,sc);
+    S.shadow.rotation.set(0,face,0,'YXZ');
+    S.shadow.scale.set(sign*sc,sc,sc);
     ink.scale.set(SH.w*SHOE_PU*shr,SH.h*SHOE_PU*shr,1);
     ink.position.set((SH.at[0]+PS.shadow.dx+SH.w*(1-shr)/2)*SHOE_PU,
       (PS.shadow.dy-SH.at[1]-SH.h*(1+shr)/2)*SHOE_PU,0);
-    ink.material.opacity=0.68-0.36*lift;
-    // his dashes: by the heel as the toe pushes off (sheet 3 frame 1), behind the heel as it steps down (sheet 1 frame 1);
-    // each stays a moment on the ground where it appeared
-    if(PS.dashes.show&&walking&&W>0.5&&q.dashes==='toe'&&S.dashT<=0){S.dashT=PS.dashes.seconds;S.dashP.set(S.wx,gy,S.wz)}
-    if(PS.heelDashes.show&&walking&&W>0.5&&q.dashes==='heel'&&S.hdashT<=0){S.hdashT=PS.heelDashes.seconds;S.hdashP.set(S.wx,gy,S.wz)}
-    S.dashT-=dt;S.dash.visible=S.dashT>0;S.hdashT-=dt;S.hdash.visible=S.hdashT>0;
-    for(const [d,P0,M,C,heel] of [[S.dash,S.dashP,SHOE_META.dashes,PS.dashes,false],[S.hdash,S.hdashP,SHOE_META.dashes_heel,PS.heelDashes,true]]){
-      if(!d.visible)continue;
-      d.position.copy(P0);d.rotation.set(0,face,0);d.scale.set(shoeFace*sc,sc,sc);
-      d.userData.card.position.set((M.at[0]+C.dx)*SHOE_PU-(heel?SHOE_LPX*SHOE_PU:0),-(M.at[1]+M.h-C.dy)*SHOE_PU,0.002);
+    if(forward){
+      // Keep the drawn hatch readable at street level. Anchor it under
+      // the middle of the sole and foreshorten only its width as we turn.
+      const mid=SHOE_L*sc*.5;
+      S.shadow.position.x-=Math.cos(heading)*mid;
+      S.shadow.position.z+=Math.sin(heading)*mid;
+      S.shadow.scale.x*=.55+.55*Math.abs(Math.cos(heading-face));
+      ink.position.x+=SHOE_L*.5;
     }
+    // Keep the hand-drawn hatch visible beyond the sole. Fade on lift.
+    ink.scale.y*=1.42;
+    ink.position.y-=SH.h*SHOE_PU*shr*.28;
+    ink.material.opacity=.92-.57*lift;
   }
   globalThis.INTRO?.pullGum(near,dt);
   if(globalThis.INTRO?.hold)hangShoes(INTRO.wire,INTRO.swing,k,face,INTRO.kick,INTRO.cam?.feet);
@@ -3028,7 +3055,6 @@ solids.push({x:ARCH.x-6.15,z:ARCH.z,hx:2.35,hz:5.35},{x:ARCH.x+6.15,z:ARCH.z,hx:
 for(const o of cemObs)solids.push(o);
 // ---- life on the street: pigeons, people, cars and bikers ----
 // Everything here stays on the sidewalks, the roads, or in the air. Nothing walks through a building.
-function inked(geo,color){return inkLine(new THREE.Mesh(geo,paper(color)))}
 // Shared shapes, in the scene's units (see BALL_R above).
 const G={
   pBody:new THREE.SphereGeometry(0.1,6,4), pHead:new THREE.SphereGeometry(0.05,6,4),
@@ -3041,18 +3067,6 @@ const G={
   wheel:(()=>{const g=new THREE.CylinderGeometry(0.23,0.23,0.2,12);g.rotateX(Math.PI/2);return g})(),
   lamp:new THREE.SphereGeometry(0.06,6,4)
 };
-const inkOnly=m=>{m.add(new THREE.LineSegments(strokesOf(m.geometry),inkMat));return m};
-// rotoscope outline: a black copy of the shape grown about its own centre, so thin limbs keep their place and the line reads thick
-const outlineCache=new WeakMap();
-function outlineGeo(geo,s){
-  let byS=outlineCache.get(geo);if(!byS){byS=new Map();outlineCache.set(geo,byS)}
-  if(!byS.has(s)){
-    const g=geo.clone();g.computeBoundingBox();const c=new THREE.Vector3();g.boundingBox.getCenter(c);
-    g.translate(-c.x,-c.y,-c.z);g.scale(s,s,s);g.translate(c.x,c.y,c.z);byS.set(s,g);
-  }
-  return byS.get(s);
-}
-const rotoLine=(m,s=1.3)=>{m.add(new THREE.Mesh(outlineGeo(m.geometry,s),hullMat));return m};
 const blackMat=()=>new THREE.MeshBasicMaterial({color:INK});
 // ---- the figures: flat ink drawings on transparent textures, in the style of the reference drawing ----
 // People always face the camera. Cars and pigeons face the way they travel: their drawing is flipped to match.
@@ -4346,6 +4360,11 @@ function birdRigAnim(b,g,dt){
     const flutter=.055*(1+breath)+.4*b.mouth+.18*reach;
     pose.wingL=pose.wingR=Math.max(wingK,flutter);
     if(b.wireCard)wireGesture(pose,b.wireCard,b.cardTime);
+    if(b.dealNod){
+      pose.tilt=.27*b.dealNod;
+      pose.dip+=.32*b.dealNod;
+      pose.headY+=4*b.dealNod;
+    }
     if(b.striking){
       Object.assign(pose,{tip:b.tip,grip:b.grip,flight:0,liftL:0,liftR:0,step:0,
         peck:b.peck,tilt:.87*b.peck,knotX:35/size,knotY:1.4/size});
@@ -4406,6 +4425,7 @@ function birdRigAnim(b,g,dt){
     pose.crownTilt=clamp((g.crownAngle-turn)*.75,-.19,.19);
     pose.crownLift=clamp((height-g.crownHeight)*.55,0,3.4);
   }
+  if(window.openingCast&&(b.guide||b.k===0))b.openingPose=pose;
   if(!b.guide&&!inkInView(b.x,m.position.y,b.z)){g.posed=false;return}
   const canvas=birdCanvases[b.k];
   const res=window.labRig.inkResolution(m.userData,2*size,Math.hypot(cam.position.x-b.x,cam.position.z-b.z),256,1536);
@@ -5219,11 +5239,11 @@ function walkGap(c){
 }
 // the gap to a standing scribble in this car's lane ahead, or Infinity. The car stops 1.5 units short of the scribble's edge (IDM stops s0 = 0.9 behind an obstacle; 0.6 is added here)
 function scribbleGap(c){
+  const carGap=globalThis.compactRide?.gap(c)??Infinity;
   const lat=c.alongX?P.z:P.x, along=c.alongX?P.x:P.z;
-  if(Math.abs(lat-c.fixed)>c.hC+0.3)return Infinity;
+  if(Math.abs(lat-c.fixed)>c.hC+0.3)return carGap;
   const d=(along-c.s)*c.dir;
-  if(d<=0)return Infinity;
-  return d-c.hA-0.3-0.6;
+  return d<=0?carGap:Math.min(carGap,d-c.hA-0.3-0.6);
 }
 function updateCar(c,dt){
   const C0=c.alongX?XC:GZM, LIM=c.alongX?XH:GZH+2;
@@ -5373,7 +5393,7 @@ function updateBike(b,dt){
   b.vNow=Math.min(b.vNow,cap);
   b.s+=b.dir*b.vNow*dt;
   if(cap===Infinity&&(b.s-GZM)*b.dir+b.hA>LIM){b.away=true;b.awayT=FOLLOW.ends;b.m.visible=false;b.col.z=1e6;return}   // leaves when its front reaches the end
-  const x=b.fixed+(globalThis.GUM_BUSTERS?.bikeOffset(b)||0), z=b.s;
+  const x=b.fixed+(globalThis.GUM_BUSTERS?.bikeOffset(b)||globalThis.compactRide?.bikeOffset(b,dt)||0), z=b.s;
   b.m.position.set(x,surfaceY(x,z),z);
   b.col.x=x;b.col.z=b.s;
   window.paintResident?.(b.m.userData.rider,dt,0,b.dir,'Bicycle',b.vNow/3.6);
@@ -5685,6 +5705,9 @@ window.addEventListener('keydown',e=>{
 });
 mapBox.addEventListener('click',e=>{if(!mapBox.classList.contains('big')&&!e.target.closest('#mapClose')){mapBox.classList.add('big');globalThis.gameSound?.ui('map')}});
 document.getElementById('mapClose').addEventListener('click',e=>{e.stopPropagation();mapBox.classList.remove('big');globalThis.gameSound?.ui('mapClose')});
+const mapLegendKey=document.createElement('div');
+mapLegendKey.id='mapLegendKey';mapLegendKey.hidden=true;mapLegendKey.textContent='!  Help a neighbor   ·   Tap the treehouse to go home';
+mapBox.appendChild(mapLegendKey);
 const where=document.getElementById('where');
 // A single north-up projection for the watch, expanded map and tap targets.
 // Leave room for the heading marker at the ends of the piers and in the park.
@@ -6087,6 +6110,7 @@ function drawMap(){
   }
   // Both explicit help markers and untyped mission pins draw an exclamation.
   const showHelp=globalThis.P2&&P2.mapHelpReady();
+  if(mapLegendKey.hidden!==!(expanded&&showHelp))mapLegendKey.hidden=!(expanded&&showHelp);
   if(showHelp&&!expanded)streetHelp.update();
   for(const [x,z,kind] of helpPins){
     if(kind!=='lesson'&&!showHelp)continue;
@@ -6165,6 +6189,7 @@ function show(a,b,c){if(c===undefined){c=b;b=''}   // show(text, hint) or show(t
   document.getElementById('txt').textContent=b?a+'\n\n'+b:a;document.getElementById('hint').textContent=c||'';document.getElementById('msg').style.display='flex'}
 function hide(){document.getElementById('msg').style.display='none'}
 function reset(){
+  globalThis.compactRide?.reset();
   P.x=START.x;P.z=START.z;P.y=H(START.x,START.z)+BALL_R;P.vy=0;P.grounded=true;P.yaw=0;lookYaw=0;lookPitch=0;tiltKey=0;shoeView.returning=false;   // the view goes back to the start heading and the start tilt
   pieces.forEach(m=>{m.userData.got=false;m.visible=true;m.scale.set(1,1,1)});
   closeTalk();bumpT=0;bumpMsgT=0;bumpHeld=false;talkNear=null;
@@ -6345,6 +6370,7 @@ function followShoes(dt,d,h){
   if(t===1)v.returning=false;
 }
 function lookAround(dyaw,dpitch){
+  if(globalThis.compactRide?.active)return globalThis.compactRide.look(dyaw,dpitch);
   if(globalThis.BLOCK_STORY?.locked||globalThis.beachStudio?.washing||globalThis.beachStudio?.talking||globalThis.BLOOM?.locksInput()||globalThis.LEND?.locksInput())return;
   if(globalThis.INTRO?.inConversation?.()||(globalThis.INTRO?.allow&&!INTRO.allow.look))return;
   if(talk!==null)return;                  // TALK: no looking around while talking
@@ -7177,7 +7203,7 @@ function ladderShoes(){
     g.scale.set(-k,k*(1+.035*arc),k);
     S.wx=b.x+(c.x-b.x)*u+.036+.115*arc;S.wz=b.z+(j?-.095:.095);
     g.position.set(S.wx,b.y+(c.y-b.y)*u+.055*arc+.009,S.wz);
-    S.shadow.visible=S.dash.visible=S.hdash.visible=false;
+    S.shadow.visible=false;
   }
 }
 function enterHome(){if(TREEHOUSE.pit&&(!homeClimb||homeClimb.closing))enterRoom('treehouse',TH_EXIT())}
@@ -7595,11 +7621,11 @@ const PIER_V={t:0};
     }
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:gravT}));
     m.name='West gravel bank';m.userData.seeFlat=true;scene.add(m)}
-   // boulders: flat-coloured stones, lighter on top, darker on the sides, each with an ink outline (a slightly bigger dark shell)
+   // boulders: flat-coloured stones, lighter on top, darker on the sides
    const geo=new THREE.DodecahedronGeometry(1,0),pn=geo.attributes.normal,cols=[];
    for(let i=0;i<pn.count;i++){const ny=pn.getY(i),nx=pn.getX(i),k=0.72+0.3*Math.max(0,ny)+0.08*nx;cols.push(k,k,k)}
    geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
-   const N=520, chips=48, count=N+chips+9, rock=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}),count), ink=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0x675f54,side:THREE.BackSide}),count);
+   const N=520, chips=48, count=N+chips+9, rock=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}),count);
    const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new THREE.Vector3(),V=new THREE.Vector3(),C=new THREE.Color(),tones=[0x9c968b,0x8d877c,0xa8a294,0x857a6c,0x96907f];
    // A few low clusters break up the edge. Keep the main path clear.
    let seed=481;
@@ -7614,9 +7640,8 @@ const PIER_V={t:0};
      // Leave the next random draw and every other rock in place.
      if(westPierGate(z)<WEST_PIER.neck+1.35*s)S.setScalar(0);
      V.set(x,(z>=BEACH_Z0-.28?sandY(x,z):bankY(x,z))+S.y*(chip?.04:.28),z);M.compose(V,Q,S);rock.setMatrixAt(i,M);
-     S.multiplyScalar(1.026);M.compose(V,Q,S);ink.setMatrixAt(i,M);
      C.setHex(tones[Math.floor(r()*tones.length)]);rock.setColorAt(i,C)}
-   for(const m of [ink,rock]){m.frustumCulled=false;m.userData.seeFlat=true;scene.add(m)}
+   rock.frustumCulled=false;rock.userData.seeFlat=true;scene.add(rock);
   }
   // One-way curb lanes along the avenues and a divided two-way park path.
   {
@@ -7822,6 +7847,7 @@ document.getElementById('bubbleClose').addEventListener('pointerdown',e=>{e.prev
 bubbleEl.addEventListener('pointerdown',()=>{if(talk!==null&&typeBusy())typeFinish()},true);   // a tap on the bubble while it types shows the whole line
 // once a frame: the nearest talker, the bubble above their head, and the prompt line
 function updateTalkUI(){
+  if(globalThis.compactRide?.active){talkNear=null;bubbleEl.style.display="none";promptEl.style.display="none";return}
   if(talk!==null){const tt=talkers.find(q=>q.key===talk);let far=false;   /* TALK WALK: walking away ends the talk */
     if(tt){tt.obj.getWorldPosition(_tp);far=Math.hypot(_tp.x-P.x,_tp.z-P.z)>TALK_R+1}
     if(far||inp.F||inp.B){const y=TALK_CAM.yaw;closeTalk();P.yaw=y;lookYaw=0}}
@@ -8859,7 +8885,8 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       const face=Math.abs(side)>.35?-Math.sign(side):Math.sign(along)||1;
       const tip=back?ease(push,.45,.65)-ease(push,.70,.86):0;
       const frame=tip>.1?'s3_f'+(5-Math.round(tip*4)):PS.idleFrame,F=PSF[frame];
-      const scale=PLAYER_SHOE_SCALE*Math.min(1.25,Math.max(.78,k));
+      const size=globalThis.openingCast?.ordinaryPair()?(globalThis.shoeScalePercent??100)/100:1;
+      const scale=PLAYER_SHOE_SCALE*size*Math.min(1.25,Math.max(.78,k));
       g.rotation.set(0,view,0);
       // The steep stair camera looks down onto the shoes. Keep their cuffs readable.
       if(s.clearance)g.rotateX(-.72*s.clearance.y);
@@ -8871,7 +8898,6 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       pv.rotation.z=(nose*along+bank*side)*(1-(back?press:0))-face*.1*kick;
       shoeShow(g,frame,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
       impactShoe(v,j);S.wx=g.position.x;S.wz=g.position.z;
-      S.dash.visible=S.hdash.visible=false;
       const shadow=S.shadow,ink=shadow.userData.card;
       shadow.visible=PS.shadow.show;
       shadow.position.set(S.wx,playerGround(S.wx,S.wz)+BALL_R,S.wz);
@@ -9031,7 +9057,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
       g.userData.pv.position.set(0,0,0);g.userData.pv.rotation.z=0;
       shoeShow(g,frame,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
       impactShoe(v,j);S.wx=g.position.x;S.wz=g.position.z;
-      S.shadow.visible=S.dash.visible=S.hdash.visible=false;
+      S.shadow.visible=false;
       // Helix around the slanted rubber grip, with a soft drape to the eyelet.
       for(let i=0;i<=wrapSteps;i++){
         const t=i/wrapSteps,a=t*TAU*1.55,r=3.15*Math.cos(a);
@@ -9115,7 +9141,6 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
         pv.rotation.z+=face*(back?-.10:.07)*(clear+load+spring);
         shoeShow(g,frame,(F.toe[0]+F.heel[0])*.5-F.dx,F.toe[1]-F.dy);
         impactShoe(v,j);S.wx=g.position.x;S.wz=g.position.z;
-        S.dash.visible=S.hdash.visible=false;
       }
       if(hinge)scooterCords(hinge.parent,k);
       sockFrame();
@@ -9220,6 +9245,7 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     return wagon.on?'Get out of wagon':W.ride?'Get off '+W.ride.K.name:''
   }
   function refreshExit(){
+    if(exitRide.dataset.compact)return
     const label=exitLabel()
     if(exitRide.title===label)return
     exitRide.hidden=!label;exitRide.title=label;exitRide.setAttribute('aria-label',label)
@@ -10179,10 +10205,8 @@ function soccerBall(radius){
     g.putImageData(pixels,0,0);
     footballSkin=new THREE.CanvasTexture(canvas);footballSkin.wrapS=THREE.RepeatWrapping;
   }
-  // The outside of the ink outline is the physical contact radius.
-  const geo=new THREE.SphereGeometry(radius/1.04,32,24);
+  const geo=new THREE.SphereGeometry(radius,32,24);
   const ball=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:footballSkin}));
-  const outline=new THREE.Mesh(geo,hullMat);outline.scale.setScalar(1.04);ball.add(outline);
   ball.rotation.set(.18,.4,-.14);ball.userData.seeFlat=true;
   return ball;
 }
@@ -10380,6 +10404,7 @@ function streetWet(x,z,wade=false){
 let forwardStride=0;
 function step(dt){
   forwardStride=0;
+  if(globalThis.compactRide?.step(dt))return;
   if(INTERIOR.busy&&INTERIOR.approach?.entering)return;
   if(globalThis.rideShopOpen||globalThis.STORY?.modal())return;
   if(homeClimb)return climbStep(dt);
@@ -10416,7 +10441,9 @@ function step(dt){
   const climb=P.grounded&&stairGait.run&&!globalThis.WARDROBE?.ride;
   const pace=climb?clamp(stairGait.run/SHOE_STEP,.62,.9):1;
   const luckyPace=!motion&&dir>0&&!climb&&globalThis.LUCKY_LACES?.equipped()?1.20:1;
-  const stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*dir*dt;
+  let stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*dir*dt;
+  if(!motion&&globalThis.INTRO?.firstGum&&INTRO.stage==='first')
+    stride=INTRO.lessonStride(stride,dt);
   if(P.grounded&&!inp.J&&dir>0)forwardStride=motion?Math.max(stride,.001):stride;
   if(!INTERIOR.on&&!INTERIOR.busy&&dir>0&&fx<-.55&&P.grounded&&!inp.J&&INTRO.canClimb()&&TREEHOUSE.pit&&
      Math.abs(P.z-(TREEHOUSE.pit[1]-.528))<.32&&Math.abs(P.x-(TREEHOUSE.pit[0]+1.65))<.19){
@@ -10556,6 +10583,7 @@ function stoopCamera(s,dt,fx,fz){
   cam.quaternion.slerp(aim,1-ease(length,0,.85));
 }
 function updateCam(dt){
+  if(globalThis.compactRide?.active)return globalThis.compactRide.camera(dt);
   if(homeClimb)return climbCamera();
   if(globalThis.INTRO&&INTRO.camFrame(dt)){return}   /* INTRO: the opening shot */
   // the camera turns with the look offset; the scribble still walks in its heading P.yaw
@@ -10721,7 +10749,7 @@ function seeApply(){
   if(typeof people!=='undefined')for(const q of people)if(q&&q.m)q.m.userData.isPerson=true;   /* NO GREY: characters stay in full colour */
   scene.traverse(o=>{
     if(!o.isMesh)return;
-    for(let p=o;p;p=p.parent)if(p===player||p===shoeRoot||p.userData.isPerson)return;
+    for(let p=o;p;p=p.parent)if(p===player||p===shoeRoot||p.userData.isPerson||p.userData.playableCompact)return;
     if(o.userData.seeFlat===undefined){
       const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
       const h=g.boundingBox&&!g.boundingBox.isEmpty()?(g.boundingBox.max.y-g.boundingBox.min.y)*Math.abs(o.scale.y||1):0;
@@ -10877,7 +10905,8 @@ function frameSpeech(dt){
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 }
 function renderGameView(){
-  renderer.setRenderTarget(rt);renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);/* INTERIOR: its own scene */renderer.setRenderTarget(null);
+  window.openingCast?.sync();
+  renderer.setRenderTarget(rt);renderer.render(INTERIOR.on?INTERIOR.scene:scene,cam);window.openingCast?.draw();/* INTERIOR: its own scene */renderer.setRenderTarget(null);
   sketchMat.uniforms.royalShade.value=INTERIOR.on?(INTERIOR.room?.royalShade||0):0;
   renderer.render(postScene,postCam);
   globalThis.lacesPlaytest?.frame();
@@ -10898,7 +10927,6 @@ function monitorRenderScale(ms){
   pr=Math.max(1,pr-.25);
   renderer.setPixelRatio(pr);
   rt.setSize(Math.floor(innerWidth*pr),Math.floor(innerHeight*pr));
-  sketchMat.uniforms.res.value.set(rt.width,rt.height);
 }
 function frame(t){
   guardRideJump();
@@ -10927,7 +10955,7 @@ function frame(t){
   player.position.set(P.x,P.y+(kBall-1)*BALL_R,P.z);
   blob.rotation.y+=dt*0.6;
   animScribble(moved,dt,kBall);
-  shoesFrame(moved,dt,pxPerUnit);   // PLAYER SHOES
+  shoesFrame(globalThis.compactRide?.active?0:moved,dt,pxPerUnit);   // PLAYER SHOES
   WEATHER.contactFrame(dt);
   for(const m of pieces){
     const u=m.userData;
@@ -10950,6 +10978,7 @@ function frame(t){
   indexedSolids=-1;
   if(tiltKey&&talk===null)lookAround(0,-tiltKey*1.2*dt);   // Shift + arrow tilt, 1.2 rad a second
   updateCam(dt);
+  globalThis.compactRide?.clearWalkingView();
   if(globalThis.WARDROBE?.ballBalance?.ball)WARDROBE.ballBalance.pose();
   applyOcclusion(dt);
   if(globalThis.hopFrame)hopFrame(dt);   // HOPSCOTCH
@@ -10967,9 +10996,9 @@ function frame(t){
   }
   frameSpeech(dt);
   characterShadows();
+  globalThis.compactRide?.pose(dt);
   seeFrame(dt);   // SEE-THROUGH
   if(INTERIOR.on)INTERIOR.room?.cutaway?.(dt);
-  sketchMat.uniforms.time.value=now;
   drawMap();
   renderGameView();
   const here=pieces.find(m=>m.userData.got===false&&Math.hypot(P.x-m.userData.x,P.z-m.userData.z)<14);
@@ -10985,7 +11014,7 @@ function frame(t){
 }
 addEventListener('resize',()=>{
   renderer.setSize(innerWidth,innerHeight);
-  rt.setSize(innerWidth*pr,innerHeight*pr);sketchMat.uniforms.res.value.set(innerWidth*pr,innerHeight*pr);
+  rt.setSize(innerWidth*pr,innerHeight*pr);
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   // Resizing clears the canvas. Paint once without advancing the paused simulation.
   if(invBigEl.open||globalThis.beachStudio?.open)renderGameView();
@@ -11154,7 +11183,7 @@ html body #introBox .in>button:not(.word){position:absolute;bottom:0;right:0}
 html body #introBox .in>button svg{animation:none!important}
 html body #introBox .tx{max-height:26vh}
 body:has(#introBox.streetLesson) .previewDock{display:none!important}
-body:has(#introBox.huntLesson) #ui{display:none!important}
+body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.previewDock){display:none!important}
 @media(max-height:620px){
  html body #introBox{padding:19px 20px 10px!important;font-size:14px!important}
  html body #introBox:is(.wireTalk,.streetLesson) b{margin-bottom:3px}
@@ -11392,12 +11421,11 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     const x=openingWireX;
     W.x=x;W.zc=zc;W.zn=zn;W.zs=zs;W.top=4.6;
     W.y=z=>{const t=(z-zn)/(zs-zn);return H(x,z)*0+Math.max(H(x,zn),H(x,zs))+W.top-0.55*4*t*(1-t)};   // sags 0.55 in the middle
-    const poleM=new THREE.MeshBasicMaterial({color:0x7a5638}), inkM=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    const poleM=new THREE.MeshBasicMaterial({color:0x7a5638});
     for(const z of [zn,zs]){const h=W.top+0.5, y0=surfaceY(x,z);
       const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,h,10).translate(0,h/2,0),poleM);p.position.set(x,y0,z);
-      const o=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,h+0.04,10).translate(0,h/2,0),inkM);o.position.copy(p.position);
       const arm=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.07),poleM);arm.position.set(x,Math.max(H(x,zn),H(x,zs))+W.top+0.02,z);
-      for(const m of [p,o,arm]){m.userData.seeFlat=true;scene.add(m)}}
+      for(const m of [p,arm]){m.userData.seeFlat=true;scene.add(m)}}
     const pts=[];for(let i=0;i<=24;i++){const z=zn+(zs-zn)*i/24;pts.push(new THREE.Vector3(x,W.y(z),z))}
     const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,0.016,5),new THREE.MeshBasicMaterial({color:0x1a1a1a}));wire.userData.seeFlat=true;scene.add(wire);
     W.laces=wireLaces(scene);
@@ -11515,6 +11543,12 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
       hx=Math.sin(turn);hz=Math.cos(turn);
     }
     b.strut=null;
+    b.dealNod=0;
+    if(I.hold&&I.cam?.deal!=null){
+      const t=I.cam.deal+=dt;
+      b.dealNod=birdSS(.14,.32,t)*(1-birdSS(.32,.55,t));
+      if(t>=.56){I.cam.deal=null;G.strut=0}
+    }
     if(G.strut!=null){
       // Four short steps along the same sag as the hanging shoes.
       G.strut=Math.min(1,G.strut+dt/.88);
@@ -11606,7 +11640,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
   const drawGum=(g,W2,H2)=>{g.fillStyle='#f29cc0';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();
     for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,r=(0.34+0.08*Math.sin(i*2.3))*W2;g.lineTo(W2/2+Math.cos(a)*r,H2/2+Math.sin(a)*r)}g.closePath();g.fill();g.stroke();
     g.fillStyle='#fbd3e4';g.beginPath();g.ellipse(W2*0.42,H2*0.4,W2*0.1,W2*0.06,-0.5,0,7);g.fill()};
-  // the gum as a small lumpy mound (rock treatment): pink, three shades from the light, a dark outline on the outer edge only, thick and thin
+  // the gum as a small lumpy mound (rock treatment): pink, three shades from the light
   const GUM_GEO=(()=>{
     const g=new THREE.SphereGeometry(1,22,8,0,Math.PI*2,0,Math.PI/2),p=g.attributes.position,v=new THREE.Vector3();
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.atan2(v.z,v.x),r=1+0.14*Math.sin(a*3+0.7)+0.08*Math.sin(a*5+2.1);
@@ -11615,13 +11649,9 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     const n=g.attributes.normal,col=new Float32Array(p.count*3),L=new THREE.Vector3(0.35,0.85,0.4).normalize(),c=new THREE.Color();
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(n,i);const d=v.dot(L);c.set(d>0.82?'#f8bdd8':d>0.45?'#f29cc0':'#d97ba6');col.set([c.r,c.g,c.b],i*3)}
     g.setAttribute('color',new THREE.BufferAttribute(col,3));
-    const o=g.clone(),q=o.attributes.position;
-    for(let i=0;i<q.count;i++){v.fromBufferAttribute(n,i);const x=q.getX(i),y=q.getY(i),z=q.getZ(i),a=Math.atan2(z,x),w=0.02*(0.6+0.8*(0.5+0.5*Math.sin(a*4+1.1)));
-      q.setXYZ(i,x+v.x*w,y+v.y*w*0.5,z+v.z*w)}
-    o.deleteAttribute('color');
-    return {fill:g,ink:o,fillM:new THREE.MeshBasicMaterial({vertexColors:true}),inkM:new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide})};
+    return {fill:g,fillM:new THREE.MeshBasicMaterial({vertexColors:true})};
   })();
-  function gumMound(x,z,rot){const G2=new THREE.Group();G2.add(new THREE.Mesh(GUM_GEO.fill,GUM_GEO.fillM));G2.add(new THREE.Mesh(GUM_GEO.ink,GUM_GEO.inkM));
+  function gumMound(x,z,rot){const G2=new THREE.Group();G2.add(new THREE.Mesh(GUM_GEO.fill,GUM_GEO.fillM));
     const k=0.9+0.25*Math.abs(Math.sin(rot*7.1));G2.scale.set(k,k,k);G2.rotation.y=rot;G2.position.set(x,surfaceY(x,z)-0.005,z);G2.userData.seeFlat=true;scene.add(G2);return G2}
   // The lesson plus nine eastbound pickups on Montgomery. The third
   // value is the original save ID, independent of the shorter route.
@@ -11632,7 +11662,10 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     [-11,oppositeZ+.03,3],[13,oppositeZ-.22,4],[35,oppositeZ+.07,6],
     [52,oppositeZ-.18,7],[76.5,laneZ+.12,9],[PARK_X0-1.1,laneZ,12],
     // Alternate pickups stay on the same street, ahead of the lesson.
-    [-52,oppositeZ+.13,24],[3,laneZ-.19,25],[43,laneZ+.31,26]
+    [-52,oppositeZ+.13,24],[3,laneZ-.19,25],[43,laneZ+.31,26],
+    // Either sidewalk can finish the hunt. Never recycle an older save ID.
+    [-33,laneZ+.24,27],[22,laneZ-.15,28],[57,laneZ+.09,29],
+    [-62,oppositeZ-.12,30],[61,oppositeZ+.11,31],[85,oppositeZ-.08,32]
   ];
   const trailIds=SPOTS.map(([, ,id])=>id);
   I.spots=SPOTS;I.nest=NEST;
@@ -11862,6 +11895,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
         actor.userData.castIndex=castIndex;
         actor.position.set(x,surfaceY(x,W.zc+z),W.zc+z);
         if(!actor.parent)scene.add(actor);
+        actor.userData.openingRole=castIndex===1?'ghost':'mountain';
         sidewalkPair.push(actor);
       }
     }
@@ -11877,7 +11911,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     clearAll();coffeeCorner.reserve();startRopeDemo();I.stage='hang';I.got=[];I.first=false;save();NEST.fixed=false;nestCard();
     B.guide=true;place(W.x+5,W.zc-8,W.y(W.zc)+2.2);   // off to the side, up high
     I.hold=true;I.swing=0;P.x=W.x;P.z=W.zc;P.yaw=-Math.PI/2;lookYaw=0;lookPitch=0;inp.F=inp.B=inp.L=inp.R=inp.J=false;
-    I.kick=0;I.cam={mode:'intro',t:0,moves:0,reveal:null,kickAt:null,peck:null,kicks:[],feet:[0,0]};
+    I.kick=0;I.cam={mode:'intro',t:0,moves:0,reveal:null,idle:0,peck:null,kicks:[],feet:[0,0]};
     boarders.find(r=>r.ch===4).g.visible=false;
     // On a restart a car may already be in the shot. Use its normal lane re-entry.
     for(const c of cars)if(openingLane(c)&&Math.abs(c.s-W.x-.5)<wireClearance(c)+c.hA){
@@ -11888,24 +11922,32 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     globalThis.gameSound?.startIntro?.(openAt+zoomDuration);
     I.lockInput=true;
   }
-  I.wiggle=key=>{
-    const C=I.cam;
-    if(!I.hold||C?.mode!=='intro'||!iris.hidden||C.reveal!=null||(key!=='L'&&key!=='R'))return;
-    if(C.kickAt==null||C.t-C.kickAt>.21)globalThis.gameSound?.hit('wiggle');
-    C.kickAt=C.t;
-    if(!C.moves)globalThis.lacesPlaytest?.milestone('shoes');
-    C.moves++;
-    C.direction=key==='L'?-1:1;
-    C.kicks.push({n:C.moves,at:C.t,dir:C.direction});
-    if(C.moves<5)return;
+  // Both routes use the same concluding kick, wing cue and conversation.
+  function wireKick(C,n,dir){
+    C.kicks.push({n,at:C.t,dir,idle:C.idle});
+    C.idle=0;
+    globalThis.gameSound?.wireKick?.(n);
+    if(n<5)return;
     C.reveal=C.t;anticipateCard('wire');globalThis.gameSound?.hit('wings');
     flyTo(W.x,W.zc-.75,W.y(W.zc-.75),6,()=>{
       G.hop=.3;
       play('wire',()=>{
-        G.hop=0;G.strut=0;
+        G.hop=0;C.deal=0;
       });
     });
+  }
+  I.wiggle=key=>{
+    const C=I.cam;
+    if(!I.hold||C?.mode!=='intro'||!iris.hidden||C.reveal!=null||(key!=='L'&&key!=='R'))return;
+    if(!C.moves)globalThis.lacesPlaytest?.milestone('shoes');
+    wireKick(C,++C.moves,key==='L'?-1:1);
   };
+  function waitOnWire(C,dt){
+    if(!iris.hidden||C.reveal!=null||document.hidden)return;
+    C.idle+=dt;
+    // Give the street scene room to play. Never synthesize a tap or milestone.
+    if(C.idle>=30)wireKick(C,5,1);
+  }
   // the drop: you land facing the spot where the pigeon lands, straight ahead on the sidewalk, and can't do anything until it talks
   function drop(){globalThis.gameSound?.hit('cut');I.wireFalling=true;hush();leaveWire();I.hold=false;W.laces.forEach(l=>l.m.visible=false);P.grounded=false;P.vy=0;I.stage='controls';save();
     const post=globalThis.lessonFencePost?.(W.x+1.52,laneZ+1.07);
@@ -11952,14 +11994,28 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     I.stage='controls';B.guide=true;I.lockInput=false;
     if(!I.mark)I.mark=attentionArrow(I.firstGum.x,I.firstGum.z,.16,false);
     I.allow={F:true};
-    // Stop within the landing radius even if the player keeps holding forward.
-    task('walk',()=>P.grounded&&gumDistance()<.23,()=>{
+    // Give the player time to read the cue without dropping the held direction.
+    task('walk',()=>P.grounded&&gumDistance()<=2.05,()=>{
       I.stage='first';
-      I.mark.visible=false;
-      I.allow={};
-      play('jump',null,{},()=>{I.allow={J:true}});
+      play('jump',null,{},()=>{I.allow={F:true,J:true}});
     });
   }
+  // The first lesson is a straight, guided approach. A forward jump keeps
+  // its momentum to the target even if the thumb leaves the joystick.
+  // Spend the remaining distance over the arc, never skip collision checks.
+  I.lessonStride=(stride,dt)=>{
+    const gum=I.firstGum,remaining=Math.max(0,gumDistance()-.12);
+    if(P.grounded){
+      gum.flight=inp.J&&stride>0?2*JUMP_V/GRAVITY:0;
+      if(inp.J||remaining<.03)I.mark.visible=false;
+    }
+    if(gum.flight>0){
+      const step=remaining*Math.min(1,dt/gum.flight);
+      gum.flight=Math.max(0,gum.flight-dt);
+      return step;
+    }
+    return Math.min(remaining,stride);
+  };
   // Save the pickup immediately, but credit it visually when the piece reaches the HUD.
   const gumFlights=new Set();
   let gumFrameId=null,fullGumTimer=null;
@@ -11971,13 +12027,13 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     for(const fx of gumFlights)fx.layer.remove();
     gumFlights.clear();
   }
-  // One reusable, ink-edged strand. The foot lifts visually without changing
+  // One reusable strand. The foot lifts visually without changing
   // player physics, consuming another jump, or moving the ground shadow.
   const strand=new THREE.Group(),up=new THREE.Vector3(0,1,0),end=new THREE.Vector3();
-  for(const border of [true,false]){
+  {
     const profile=[[.092,0],[.064,.07],[.033,.22],[.019,.49],[.018,.64],[.03,.85],[.058,1]];
-    const geo=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r+(border ? .005 : 0),y)),20);
-    const mat=border?GUM_GEO.inkM:new THREE.MeshBasicMaterial({color:'#f492bd'});
+    const geo=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),20);
+    const mat=new THREE.MeshBasicMaterial({color:'#f492bd'});
     strand.add(new THREE.Mesh(geo,mat));
   }
   let tug=null;
@@ -12105,7 +12161,16 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     // The pickup is banked even if the app closes during the pigeon’s explanation.
     MH.save('intro',{stage:'gum',got:I.got,first:true});
     collectGum(mound);
-    I.allow={};   /* locked and facing the pigeon while it explains the gum hunt */
+    hush();
+    I.allow={};
+    // Retain lesson chrome while the speech bubble is hidden. hush() clears it on reset.
+    box.classList.add('streetLesson','huntLesson');
+    // Keep the camera on the shoe through the last bit and the 480 ms badge bounce.
+    // The normal lesson task is cancelled by hush() on restart.
+    let settle=.54; // Includes one frame of margin if the flight finishes before step().
+    I.task={done:dt=>!tug&&!gumFlights.size&&(settle-=dt)<=0,fn:explainHunt};
+  }
+  function explainHunt(){
     play('hunt',()=>{
       I.allow=null;I.stage='gum';save();layGum();
       const from=P.yaw+lookYaw;
@@ -12130,7 +12195,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     launchGum=null;
     if(I.stage==='first'&&I.allow?.J&&I.firstGum){
       if(gumDistance()<.45)gotFirst();
-      else {I.mark.visible=true;controls()}
+      else {I.mark.visible=true;I.firstGum.flight=0}
       return;
     }
     if(I.stage!=='gum'||gumN()>=N_GUM||globalThis.BLOOM?.active())return;
@@ -12339,7 +12404,7 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
       if(!A.look){lookYaw=0;lookPitch=0}
       if(!A.map&&mapBox.classList.contains('big'))mapBox.classList.remove('big')
       if(A.F&&I.firstGum)P.yaw=Math.atan2(P.x-I.firstGum.x,P.z-I.firstGum.z);
-      else if(I.stage==='first'&&I.first&&!G.tx){
+      else if(I.stage==='first'&&I.first&&!I.task&&!G.tx){
         const delta=Math.atan2(P.x-G.x,P.z-G.z)-P.yaw;
         P.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*6);
       }
@@ -12356,11 +12421,13 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
       C.t=music;
       if(C.stall>.55)C.freeClock=true;
     }else{C.freeClock=true;C.t+=dt}
-    I.swing+=dt;P.yaw=-Math.PI/2;
+    P.yaw=-Math.PI/2;
     if(!iris.hidden)titleFrame(C.t);
     for(const [at,key] of openingSounds)if(previous<at&&at<=C.t&&C.t-at<.2)globalThis.gameSound?.hit(key);
     coffeeCorner.frame(C.t);
+    waitOnWire(C,dt);
     I.kick=wireReaction(C);
+    I.swing+=dt*wireReply(C,B.wireCard,dt);
     C.tug=0;C.cut=0;
     if(C.peck!=null){
       const wait=Math.min(dt,C.peckDelay||0);
@@ -12484,9 +12551,9 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
     closeup=0;
   }
   function sidewalkCloseup(dt){
-    const active=I.stage==='first'&&I.first;
+    const active=I.stage==='first'&&I.first&&!I.task;
     // Finish the landing on the gum, then widen naturally over the first steps.
-    const approaching=I.stage==='controls'&&I.firstGum&&I.spot?.y!=null;
+    const approaching=(I.stage==='controls'||I.stage==='first')&&I.firstGum&&I.spot?.y!=null;
     const focus=approaching?ease((gumDistance()-.5)/3.45):0;
     const enter=I.cam?.mode==='blend'?ease((I.cam.t-.65)/.72):1;
     const push=focus*enter;
@@ -12661,14 +12728,13 @@ body:has(#introBox.huntLesson) #ui{display:none!important}
 globalThis.INTRO=INTRO;
 // ======== FIX_LOTS: what fills the gaps in the avenue fronts (owner, 22 Dec 2026) ========
 // The future IDEA furniture store (under construction), a playground, an empty lot and a community garden.
-// PLACEHOLDER art throughout, built in the game's 3D look (flat colour, an ink outline on the outer edge): ground, fences, the
+// PLACEHOLDER art throughout, built in the game's 3D look (flat colour): ground, fences, the
 // sign, the digger, scaffolding, swings, slide, beds, weeds and so on. Swap in his drawings later.
 const LOTFILL=(()=>{
   const INK=0x1a1a1a, F={};
-  const inkM=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});
   const mats={};const M=c=>mats[c]||(mats[c]=new THREE.MeshBasicMaterial({color:c}));
   const tex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
-  const add=(grp,m,outline,k)=>{m.userData.seeFlat=true;grp.add(m);if(outline){const o=new THREE.Mesh(m.geometry,inkM);o.position.copy(m.position);o.rotation.copy(m.rotation);o.scale.copy(m.scale).multiplyScalar(k||1.06);o.userData.seeFlat=true;grp.add(o)}return m};
+  const add=(grp,m)=>{m.userData.seeFlat=true;grp.add(m);return m};
   const seeded=s=>()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
   // one gap's own frame: u runs along the front (z), v runs from the front back into the lot
   function frame(G){const depth=G.x1-G.x0, w=G.z1-G.z0;
@@ -12689,9 +12755,9 @@ const LOTFILL=(()=>{
     if(!postsEnabled)return;
     // posts at the ends and the gate
     const posts=gate?[0.3,fr.w/2-gate/2,fr.w/2+gate/2,fr.w-0.3]:[0.3,fr.w-0.3];
-    for(const u of posts){const [x,z]=fr.W(u,v);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,h+0.15,8),M(0x6d6d6d));p.position.set(x,fr.y(u,v)+(h+0.15)/2,z);add(grp,p,true,1.5)}}
-  const boxAt=(grp,fr,u,v,w,h,d,c,lift,ryExtra)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),M(c));const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+(lift||0)+h/2,z);if(ryExtra)m.rotation.y=ryExtra;return add(grp,m,true,1.04)};
-  const cylAt=(grp,fr,u,v,r,h,c,lift,horiz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),M(c));const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+(lift||0)+(horiz?r:h/2),z);if(horiz){m.rotation.x=Math.PI/2}return add(grp,m,true,1.08)};
+    for(const u of posts){const [x,z]=fr.W(u,v);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,h+0.15,8),M(0x6d6d6d));p.position.set(x,fr.y(u,v)+(h+0.15)/2,z);add(grp,p)}}
+  const boxAt=(grp,fr,u,v,w,h,d,c,lift,ryExtra)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),M(c));const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+(lift||0)+h/2,z);if(ryExtra)m.rotation.y=ryExtra;return add(grp,m)};
+  const cylAt=(grp,fr,u,v,r,h,c,lift,horiz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),M(c));const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+(lift||0)+(horiz?r:h/2),z);if(horiz){m.rotation.x=Math.PI/2}return add(grp,m)};
   const solidAt=(fr,u,v,hu,hv)=>{const [x,z]=fr.W(u,v);solids.push({x,z,hx:hv,hz:hu})};
   const sign=(grp,fr,u,v,w,h,lift,draw)=>{const t=tex(Math.round(w*160),Math.round(h*160),draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));
     const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+lift+h/2,z);m.rotation.y=fr.ry;add(grp,m);return m};
@@ -12818,7 +12884,7 @@ const LOTFILL=(()=>{
     fence(grp,G,fr,chainT,2.0,1.0,1.4,true);
     // Both illustrated fence signs are mounted together in addDistrict.
     // tires, a mattress, weeds
-    for(const [u,v] of [[fr.w*0.3,fr.depth*0.5],[fr.w*0.36,fr.depth*0.55]]){const m=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.13,8,16),M(0x2c2c2c));const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+0.13,z);m.rotation.x=Math.PI/2;add(grp,m,true,1.05)}
+    for(const [u,v] of [[fr.w*0.3,fr.depth*0.5],[fr.w*0.36,fr.depth*0.55]]){const m=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.13,8,16),M(0x2c2c2c));const [x,z]=fr.W(u,v);m.position.set(x,fr.y(u,v)+0.13,z);m.rotation.x=Math.PI/2;add(grp,m)}
     {const m=boxAt(grp,fr,fr.w*0.7,fr.depth*0.65,1.0,0.2,1.9,0xe9dcc6,0);m.rotation.z=0.12}
     const weed=tex(64,64,(g)=>{g.strokeStyle='#5f7a3a';g.lineWidth=4;g.lineCap='round';for(const [a,l] of [[-0.5,40],[-0.15,52],[0.2,46],[0.5,36]]){g.beginPath();g.moveTo(32,62);g.quadraticCurveTo(32+Math.sin(a)*20,40,32+Math.sin(a)*30,62-l);g.stroke()}});
     const wm=new THREE.MeshBasicMaterial({map:weed,transparent:true,alphaTest:0.3,side:THREE.DoubleSide});const r=seeded(5);
@@ -12832,7 +12898,7 @@ const LOTFILL=(()=>{
     const r=seeded(9);
     for(let row=0;row<2;row++)for(let k=0;k<2;k++){const u=fr.w*(0.28+0.44*k),v=fr.depth*(0.35+0.32*row);
       boxAt(grp,fr,u,v,2.4,0.4,1.2,0x9b6a3f,0);boxAt(grp,fr,u,v,2.2,0.08,1.0,0x5e4a33,0.36);
-      for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.16+r()*0.08,8,6),M([0x7d9459,0x9fd18a,0x6f8f3a][i%3]));const [x,z]=fr.W(u-0.9+i*0.36,v+(r()-0.5)*0.5);m.position.set(x,fr.y(u,v)+0.5,z);add(grp,m,true,1.1)}
+      for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.16+r()*0.08,8,6),M([0x7d9459,0x9fd18a,0x6f8f3a][i%3]));const [x,z]=fr.W(u-0.9+i*0.36,v+(r()-0.5)*0.5);m.position.set(x,fr.y(u,v)+0.5,z);add(grp,m)}
       solidAt(fr,u,v,1.2,0.6)}
     // sunflowers along the back
     const flower=tex(64,64,(g)=>{g.fillStyle='#f2c23a';g.strokeStyle='#1a1a1a';g.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*6.28;g.beginPath();g.ellipse(32+Math.cos(a)*16,32+Math.sin(a)*16,9,5,a,0,7);g.fill();g.stroke()}g.fillStyle='#6b4a2a';g.beginPath();g.arc(32,32,11,0,7);g.fill();g.stroke()});
@@ -12931,7 +12997,12 @@ const P2=(()=>{
     const invite=()=>beat('invite','giftInvite',()=>{
       ST.stage='invited';welcoming=ST.running=false;save();
     });
-    const tips=()=>{ST.coinsOn=true;beat('tips','coins',invite)};
+    const tips=()=>{
+      ST.coinsOn=true;
+      // Keep custom welcome scripts. Standard directions live on the expanded watch.
+      if(INTRO.dialogue?.coins)beat('tips','coins',invite);
+      else invite();
+    };
     if(ST.stage==='invite')invite();
     else if(['tips','gift'].includes(ST.stage))tips();
     else beat('home','home',tips);
@@ -12978,17 +13049,16 @@ const P2=(()=>{
     const pts=[[PZ.x-0.8,PZ.z]].concat(LAP),spots=[];
     for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1],L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,nx=-uz,nz=ux;
       for(let d=1.5;d<L-1.0;d+=4.5)for(const sd of [-0.95,0.95]){const x=x0+ux*d+nx*sd,z=z0+uz*d+nz*sd;if(!blocked(x,z,0.18))spots.push([x,z])}}
-    // a cone: orange, a white band, a dark base plate; three shades and a dark outer edge, like the rocks
+    // a cone: orange, a white band, a dark base plate; three flat shades
     const g=new THREE.ConeGeometry(0.11,0.34,14,3,true).translate(0,0.19,0),pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new THREE.Color();
     for(let i=0;i<pos.count;i++){const y=pos.getY(i),x=pos.getX(i),z=pos.getZ(i),lit=(x*0.5+z*0.6)/Math.max(0.001,Math.hypot(x,z));
       c.set(y>0.17&&y<0.25?(lit>0.2?'#ffffff':'#d9d4c7'):(lit>0.3?'#ff9d45':lit>-0.3?'#f07a1f':'#c85a10'));col.set([c.r,c.g,c.b],i*3)}
     g.setAttribute('color',new THREE.BufferAttribute(col,3));
     const base=new THREE.BoxGeometry(0.26,0.03,0.26).translate(0,0.015,0);
-    const ink=new THREE.ConeGeometry(0.135,0.39,14,1,true).translate(0,0.18,0);
     const n=spots.length,mk=(geo,mat)=>{const m=new THREE.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.visible=false;m.userData.seeFlat=true;scene.add(m);return m};
-    const mc=mk(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})),mb=mk(base,new THREE.MeshBasicMaterial({color:0x2a2a2a})),mi=mk(ink,new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide}));
-    const M=new THREE.Matrix4();spots.forEach(([x,z],i)=>{M.makeTranslation(x,surfaceY(x,z)-0.005,z);mc.setMatrixAt(i,M);mb.setMatrixAt(i,M);mi.setMatrixAt(i,M)});
-    return {show(on){mc.visible=mb.visible=mi.visible=on},n};
+    const mc=mk(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})),mb=mk(base,new THREE.MeshBasicMaterial({color:0x2a2a2a}));
+    const M=new THREE.Matrix4();spots.forEach(([x,z],i)=>{M.makeTranslation(x,surfaceY(x,z)-0.005,z);mc.setMatrixAt(i,M);mb.setMatrixAt(i,M)});
+    return {show(on){mc.visible=mb.visible=on},n};
   })();
   ST.cones=CONES;
   const hud=document.createElement('div');hud.id='p2Timer';
@@ -13266,9 +13336,9 @@ const P2=(()=>{
   // Occasional sidewalk coins during free play.
   const COIN_GEO=(()=>{const g=new THREE.CylinderGeometry(0.15,0.15,0.035,24).rotateX(Math.PI/2),p=g.attributes.position,n=g.attributes.normal,col=new Float32Array(p.count*3),c=new THREE.Color();
     for(let i=0;i<p.count;i++){c.set(Math.abs(n.getZ(i))>0.9?(n.getZ(i)>0?'#f7d65a':'#e8bd38'):'#c99a1f');col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));
-    return {fill:g,ink:new THREE.CylinderGeometry(0.172,0.172,0.06,24).rotateX(Math.PI/2),fm:new THREE.MeshBasicMaterial({vertexColors:true}),im:new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide})}})();
+    return {fill:g,fm:new THREE.MeshBasicMaterial({vertexColors:true})}})();
   const COINS=[];
-  ST.coinModel=()=>{const g=new THREE.Group();g.add(new THREE.Mesh(COIN_GEO.fill,COIN_GEO.fm));g.add(new THREE.Mesh(COIN_GEO.ink,COIN_GEO.im));g.userData.seeFlat=true;
+  ST.coinModel=()=>{const g=new THREE.Group();g.add(new THREE.Mesh(COIN_GEO.fill,COIN_GEO.fm));g.userData.seeFlat=true;
     return g};
   function coinAt(x,z,pathCoin=false){const g=ST.coinModel();g.position.set(x,surfaceY(x,z)+0.28,z);scene.add(g);COINS.push({x,z,m:g,pathCoin,t:Math.random()*6})}
   const coinSpots=MH.sidewalkSpots(300,4242);let coinT=40;
@@ -13513,11 +13583,10 @@ const DAY=(()=>{
     const top=4.6,base=Math.max(H_(x,zn),H_(x,zs));
     const y=z=>{const t=(z-zn)/(zs-zn);return base+top-0.55*4*t*(1-t)};
     const grp=new THREE.Group();
-    const poleM=new THREE.MeshBasicMaterial({color:0x7a5638}),inkM=new THREE.MeshBasicMaterial({color:0x1a1a1a,side:THREE.BackSide});
+    const poleM=new THREE.MeshBasicMaterial({color:0x7a5638});
     for(const z of [zn,zs]){const h=top+0.5,y0=surfaceY(x,z);
       const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,h,10).translate(0,h/2,0),poleM);p.position.set(x,y0,z);
-      const o=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,h+0.04,10).translate(0,h/2,0),inkM);o.position.copy(p.position);
-      const arm=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.07),poleM);arm.position.set(x,base+top+0.02,z);grp.add(p,o,arm)}
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.07),poleM);arm.position.set(x,base+top+0.02,z);grp.add(p,arm)}
     const pts=[];for(let i=0;i<=24;i++){const z=zn+(zs-zn)*i/24;pts.push(new THREE.Vector3(x,y(z),z))}
     grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,0.016,5),new THREE.MeshBasicMaterial({color:0x1a1a1a})));
     WR.laces=wireLaces(grp);
@@ -14356,7 +14425,9 @@ const SIDEWALK_PUP=(()=>{
   });
   return {reset(){clear();day=-1}};
 })();
+/*PLAYABLE_COMPACT*/
 initOcclusion();
+globalThis.compactRide=createCompactRide();
 reset();
 // The editor starts the selected Playtest mode after the world is ready.
 requestAnimationFrame(frame);

@@ -83,8 +83,12 @@ node Mac/bake-collectibles.cjs --check
 node Mac/check-collection.cjs "$res"
 node Mac/check-asset-rounds.cjs "$res"
 node Mac/check-asset-review-ui.cjs "$res"
+node Mac/check-asset-categories.cjs "$res"
 node Mac/check-agents.cjs "$res"
+node Mac/check-studio-home.cjs
+node Mac/check-cast-feedback.cjs
 node Mac/check-character-development.cjs "$res"
+node Mac/check-playtest-window.cjs "$res/editor.js"
 node Mac/check-game-start.cjs
 node Mac/check-ghost-mouse-float.cjs "$res/runtime.js"
 node Mac/check-live-motion.cjs "$res"

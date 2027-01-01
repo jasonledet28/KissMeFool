@@ -27,13 +27,18 @@ globalThis.gameSound=(()=>{
   if(voices.size<8)return
   const oldest=voices.values().next().value;voices.delete(oldest);oldest.pause()
  }
- function playBuffer(buffer,volume,rate){
+ function playBuffer(buffer,volume,rate,tug){
   const src=context.createBufferSource(),level=context.createGain()
   src.buffer=buffer;src.playbackRate.value=rate;level.gain.value=volume
+  const at=context.currentTime+(tug?.delay??0)
+  if(tug){
+   src.playbackRate.setValueAtTime(rate,at)
+   src.playbackRate.exponentialRampToValueAtTime(tug.end,at+tug.slide)
+  }
   src.connect(level);level.connect(context.destination)
   const voice={pause(){src.stop()}}
   src.onended=()=>{voices.delete(voice);src.disconnect();level.disconnect()}
-  roomForVoice();src.start();voices.add(voice)
+  roomForVoice();src.start(at);voices.add(voice)
  }
  function quietEffects(){
   generation++
@@ -70,6 +75,8 @@ globalThis.gameSound=(()=>{
   }
   const gum=cue(mix,'gum').id
   warm(gum)
+  // Avoid losing the first kick to the cold decoder's late-cue cutoff.
+  for(const k of ['wiggle','wings'])if(gain(mix,k))warm(cue(mix,k).id)
   const lists=[markersFor(mix,knifeTrack),...Object.values(mix?.markers||{})]
   for(const list of lists)for(const m of list)for(const id of m.ids){
    warm(id)
@@ -186,7 +193,26 @@ globalThis.gameSound=(()=>{
  function knife(previous,current){
   markers(knifeTrack,(previous+knifeStartOffset)*24,(current+knifeStartOffset)*24)
  }
- function hit(k,{id}=cue(mix,k),volume=gain(mix,k),rate=1){
+ // Shape the baked lace rub and rubber squeak to each kick. The answering
+ // pulls follow wireReaction's second toe at 185 ms and trailing foot at 150 ms.
+ const tugs=[
+  [{level:.57,rate:1.27,end:1.05,slide:.08}],
+  [{level:.62,rate:1.45,end:1.18,slide:.07},{level:.48,rate:1.18,end:1.55,slide:.08,delay:.185}],
+  [{level:.71,rate:1.02,end:1.42,slide:.09},{level:.63,rate:1.36,end:.88,slide:.12,delay:.15}],
+  [{level:.91,rate:.72,end:1.61,slide:.23}],
+  [{level:1,rate:1.62,end:.74,slide:.13}]
+ ]
+ function wireKick(n){
+  if(!tugs[n-1])return
+  const route=cue(mix,'wiggle'),volume=gain(mix,'wiggle')
+  // Sound Studio replacements play once at their own speed and level.
+  if(route.id!=='fx_wiggle')return hit(null,route,volume)
+  for(const tug of tugs[n-1]){
+   if(tug.delay&&context?.state!=='running')continue
+   hit(null,route,volume*tug.level,tug.rate,tug)
+  }
+ }
+ function hit(k,{id}=cue(mix,k),volume=gain(mix,k),rate=1,tug){
   if(!ready||effectsPaused||document.hidden||window.labEditing)return
   if(!volume||!source(id))return
   if(k==='step'){
@@ -204,8 +230,9 @@ globalThis.gameSound=(()=>{
    loading.then(buffer=>{
     if(epoch!==generation||effectsPaused||document.hidden||window.labEditing||performance.now()-requested>150)return
     if(buffer&&context.state==='running'){
-     try{playBuffer(buffer,volume,rate);return}catch{}
+     try{playBuffer(buffer,volume,rate,tug);return}catch{}
     }
+    if(tug?.delay)return
     playMedia(id,volume,rate)
    })
   }else playMedia(id,volume,rate)
@@ -315,6 +342,6 @@ globalThis.gameSound=(()=>{
    o.start(t);o.stop(t+.4)
   }
  }
- return {ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
+ return {ring,stopRing,configure,expressTime,startIntro,introTime,tick,hit,wireKick,ui,knife,markers,show,showTime,stopShow,setBypass,streetFinished,
   status:()=>[bypass?'Music paused':bed?.token?'Mac music':'WebKit music',effectsPaused?'effects paused':context?.state==='running'?'buffered effects':'media effects'].join(' · ')}
 })()

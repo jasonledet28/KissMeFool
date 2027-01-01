@@ -6,6 +6,43 @@ function fixtureChoices(q,id){
  const heights=(a,b)=>Object.fromEntries(Array.from({length:1+(b-a)/5},(_,i)=>[a+i*5,a+i*5]))
  const sides={off:'None',left:'Left',right:'Right'}
  switch(q.kind){
+ case 'architecture':
+  field('frame','Window frames',{auto:'Street setting',brick:'Brick',sage:'Sage',stone:'Stone',none:'Open'})
+  if(id!=='studio')field('lintel','Window tops',{flat:'Flat',arch:'Arched'})
+  field('sash','Window detail',{original:'Original',split:'Split sash',shutters:'Shutters'})
+  if(q.home){
+   field('entry','Door and stoop',{left:'Left',right:'Right'})
+   field('door','Door',{pine:'Pine',red:'Red',yellow:'Yellow',denim:'Denim',brown:'Brown'})
+   field('hardware','Door hardware',{knob:'Knob',plate:'Pull plate',buzzer:'Knob and buzzer'})
+   field('treads','Stair caps',{sand:'Sand',stone:'Stone',clay:'Clay'})
+   field('rail','Railings',{iron:'Iron',pine:'Pine',brass:'Brass'})
+  }
+  field('roof','Roof',{plain:'Plain',tank:'Water tower'})
+  if(id!=='studio')field('cornice','Cornice',{original:'Original',plain:'Plain',stepped:'Stepped'})
+  field('masonry','Brick marks',{brick:'Original',light:'Sparse',plain:'None'})
+  break
+ case 'bins':
+  field('body','Body',{steel:'Perforated steel',wire:'Wire basket',cart:'Wheeled cart'})
+  field('lid',q.body==='wire'?'Rim':'Lid',{dark:'Charcoal',blue:'Recycling blue',pine:'Pine'})
+  if(q.body!=='cart')field('liner','Liner',{open:'Open',bag:'Folded bag'})
+  field('label','Label',{landfill:'Landfill',recycle:'Recycle',number:'32',clean:'Keep NYC clean',off:'None'})
+  break
+ case 'dumpsters':
+  field('body','Body',{green:'Sanitation green',denim:'Denim',clay:'Clay'})
+  field('lid','Lid',{ribbed:'Ribbed',smooth:'Smooth'})
+  field('wheels','Wheels',{steel:'Steel hubs',black:'Black hubs'})
+  field('handle','Handle',{bar:'Metal grip',inset:'Recessed grip'})
+  field('seal','City seal',{both:'Both sides',front:'Front only',off:'None'})
+  break
+ case 'benches':{
+  const finish={wood:'Original wood',pine:'Pine',denim:'Denim',red:'Red'}
+  field('frame','Legs and frame',{iron:'Iron',pine:'Pine',denim:'Denim'})
+  field('seat','Seat slats',finish)
+  field('back','Back slats',finish)
+  field('arms','Armrests',{both:'Both',left:'Left',right:'Right',off:'None'})
+  field('plaque','Plaque',{gold:'Original',paper:'Cream',off:'None'})
+  break
+ }
  case 'signs':
   field('pole','Pole',{standard:'Standard',tall:'Tall',street:'Street name',decorative:'Decorative',transit:'Transit'})
   q.faces.forEach((f,i)=>{
@@ -58,11 +95,26 @@ function fixtureShopChoice(base,q,original){
  }
  return next
 }
-function openFixtureKit(asset,placed=null){
- const part=fixtureParts[asset],kind=fixtureFamily(part?.base||asset)
+function architectureKeys(id){
+ const keys=['frame','sash','roof','masonry']
+ if(id!=='studio')keys.push('lintel','cornice')
+ if(streetKit.architecturePresets[id].home)keys.push('entry','door','hardware','treads','rail')
+ return keys
+}
+function architectureChoice(id,base,q,original){
+ const next={...base}
+ for(const k of architectureKeys(id)){
+  delete next[k]
+  if(!original&&q[k]!==streetKit.architecturePresets[id][k])next[k]=q[k]
+ }
+ return next
+}
+function openFixtureKit(asset,placed=null,override){
+ const part=fixtureParts[asset],kind=override||fixtureFamily(part?.base||asset)
  if(!kind)return
- const shop=kind==='shops',T=window.THREE
- const available=fixtureGroups[kind].filter(id=>streetKit.defs[id]&&(assetAvailable(id)||placed?.artId===id))
+ const arch=kind==='architecture',shop=kind==='shops'||arch,T=window.THREE
+ const group=arch?[...fixtureGroups.architecture,...fixtureGroups.shops]:fixtureGroups[kind]
+ const available=group.filter(id=>streetKit.defs[id]&&(assetAvailable(id)||placed?.artId===id))
  let id=part?.base||asset
  if(!available.includes(id))id=available[0]
  if(!id)return note('Restore a matching asset first.')
@@ -100,6 +152,7 @@ function openFixtureKit(asset,placed=null){
  button('place').hidden=!!placed
  button('apply').hidden=!placed&&!shop
  const tone=placed?.tone??street.tone
+ const lighting=reviewLighting(T)
  let renderer
  try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})}
  catch{status.textContent='3D unavailable. Reopen Studio to retry.';dialog.onclose=()=>dialog.remove();return}
@@ -145,9 +198,26 @@ function openFixtureKit(asset,placed=null){
  const base=()=>placed?.kit||street.kits[id]||{}
  function load(current){
   const b=base()
-  q=fixtureDefault(id);original=true;preset='stock'
+  q=arch?structuredClone(streetKit.architecturePresets[id]):fixtureDefault(id);original=true;preset='stock'
+  if(arch&&current){
+   for(const key of architectureKeys(id))if(b[key]!=null){
+    q[key]=b[key];original=false
+   }
+  }
+  if(id==='post'&&placed){
+   // Older saved posts predate label fields. Decode the same stable
+   // intersection address assigned in neighborhood.html's place().
+   const slot=placed.fixtureSlot-19000
+   if(slot>=0&&slot<300){
+    const names=['CARROLL ST','MONTGOMERY PL','1ST ST','2ND ST','3RD ST']
+    q.faces[0].text=names[Math.floor(slot%100/4)]||q.faces[0].text
+    q.faces[1].text=['7 AV','8 AV','PPW'][Math.floor(slot/100)]
+   }
+   q.faces[0].text=placed.street||q.faces[0].text
+   q.faces[1].text=placed.avenue||q.faces[1].text
+  }
   if(current&&placed?.fixtureKit){q=structuredClone(placed.fixtureKit);original=false}
-  if(current&&shop&&['door','awning','shopTrim','shopName','shelves','pane'].some(k=>k in b)){
+  if(current&&shop&&!arch&&['door','awning','shopTrim','shopName','shelves','pane'].some(k=>k in b)){
    const shopKit=streetKit.building(id,b)
    Object.assign(q,{door:shopKit.door,awning:shopKit.awning,trim:b.shopTrim||'original',name:shopKit.shopName,pane:shopKit.pane,shelves:shopKit.shelves})
    original=false
@@ -158,14 +228,19 @@ function openFixtureKit(asset,placed=null){
   if(!textures.has(src))textures.set(src,new T.TextureLoader().load(src,render))
   return textures.get(src)
  }
+ function buildingChoice(){return arch?architectureChoice(id,base(),q,original):fixtureShopChoice(base(),q,original)}
  function preview(){
   clear()
-  if(shop){
-   const kit=fixtureShopChoice(base(),q,original)
+  if(kind==='dumpsters'){
+   model=dumpsterParts(T,()=>0).build({tag:'TRASH',pt:[0,0],yaw:0,fixtureKit:q})
+   model.getObjectByName('Scent').visible=false
+  }else if(shop){
+   const kit=buildingChoice()
    model=libraryBuilding(T,id,{tone,frame:street.frame,kits:{[id]:kit}},texture)
+   lightBuilding(model,lighting.shadows)
   }else{
-   model=streetModel3(T,id,{tone,fixtureKit:original?null:q})
-   if(kind==='lights')blockFixture(T,model,id,streetKit.colors(tone))
+   const settings={tone,fixtureKit:original&&id!=='post'?null:q}
+   model=reviewFixture(T,id,settings,lighting)
   }
   scene.add(model)
   const box=new T.Box3().setFromObject(scene)
@@ -173,7 +248,7 @@ function openFixtureKit(asset,placed=null){
   render()
   const error=original?'':fixtureFit(q)
   for(const key of ['save','place','apply'])button(key).disabled=!!error
-  status.textContent=error||(original?'Original preset':shop?'Existing entrance and upper floors stay in place.':kind==='fences'?'The panel keeps its footprint.':'Custom assembly')
+  status.textContent=error||(original?'Original preset':arch?'Fire escape and storefront choices stay in place.':shop?'Existing entrance and upper floors stay in place.':kind==='fences'?'The panel keeps its footprint.':'Custom assembly')
  }
  function control({key,label,values,value}){
   const attrs=' data-key="'+key+'"'
@@ -182,7 +257,7 @@ function openFixtureKit(asset,placed=null){
  function update(){
   const options={stock:'Original preset',edit:'Custom'}
   saved.forEach((row,i)=>{
-   if(row.q.kind===kind&&available.includes(row.id)&&(kind!=='fences'||(id==='chainGap')===(row.id==='chainGap')))options['p'+i]=row.name
+   if(row.q.kind===kind&&available.includes(row.id)&&(!arch||row.q.home===q.home)&&(!arch||id!=='studio'&&row.id!=='studio'||id===row.id)&&(kind!=='fences'||(id==='chainGap')===(row.id==='chainGap')))options['p'+i]=row.name
   })
   const list=Object.fromEntries(available.map(k=>[k,streetKit.defs[k].name]))
   const scroll=el('aside').scrollTop
@@ -229,7 +304,7 @@ function openFixtureKit(asset,placed=null){
   }catch{status.textContent='Could not save this preset.'}
  }
  function assign(target){
-  if(shop)target.kit=fixtureShopChoice(base(),q,original)
+  if(shop)target.kit=buildingChoice()
   else if(original)delete target.fixtureKit
   else target.fixtureKit=structuredClone(q)
  }
@@ -246,11 +321,63 @@ function openFixtureKit(asset,placed=null){
    dialog.close();change(()=>assign(editable()));return
   }
   if(!shop)return
-  const kits={...street.kits,[id]:fixtureShopChoice(base(),q,original)}
+  const kits={...street.kits,[id]:buildingChoice()}
   try{localStorage.setItem(streetKey,JSON.stringify({...street,kits}))}
   catch{status.textContent='Storage unavailable. No changes applied.';return}
   street.kits=kits;kitSaved=true;dialog.close();draw();note('Applied to '+streetKit.defs[id].name)
  }
  load(true);update()
  if(part)el('[data-key="'+part.key+'"]')?.focus()
+}
+
+// Canvas-based game materials cannot be baked by the offline icon renderer.
+function matchedStreetOptions(T,id){
+ const settings=streetLook(id,street.tone)
+ if(id==='traffic'||id==='signal')Object.assign(settings,{live:true,mast:true})
+ if(streetKit.skateParts[id]&&streetKit.skateParts[id].kind!=='rail'){
+  const map=new T.CanvasTexture(labDesign.paint('sidewalk',labDesign.read('sidewalk',reviews.appearance||{})))
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  settings.skateTexture=map
+ }
+ return settings
+}
+
+// Focus the camera on a component of its stock assembly, in model units.
+// Entries give the focus point, vertical span, yaw and elevation in degrees.
+const partCameras={
+ kitLampBase:[0,21,0,54,18,11],kitLampPole:[0,94,0,130,14,4],kitLampArm:[21,189,0,72,15,6],
+ kitLampHead:[45,187,0,44,10,1],kitLampBanner:[23,107,0,72,10,5],
+ kitFencePost:[-66,32,0,78,15,9],kitFencePanel:[0,32,0,100,12,8],
+ kitFenceGate:[0,31,0,80,14,9],kitFenceCap:[-66,59,0,26,14,10],
+ kitBenchFrame:[62,16,0,56,65,4],kitBenchSeat:[0,27,0,125,20,42],
+ kitBenchBack:[0,48,-13,119,8,5],kitBenchArms:[64,36,0,53,64,14],kitBenchPlaque:[0,58,-12,32,7,4],
+ kitCanBody:[0,28,0,60,19,8],kitCanLid:[0,58,0,50,15,41],kitCanLabel:[0,51,19,27,0,3],kitCanLiner:[0,57,0,50,20,50],
+ kitDumpsterBody:[0,.7,0,2.45,29,9],kitDumpsterLid:[0,1.27,0,2.4,14,46],
+ kitDumpsterWheels:[.75,.13,.38,.50,54,2],kitDumpsterSeal:[0,.69,.56,.9,0,0],kitDumpsterHandle:[0,1.24,.68,.68,10,12]
+}
+function libraryPartTile(T,key,lighting){
+ const part=fixtureParts[key],id=part?.base||key
+ const q=part?fixtureDefault(id):null
+ if(part?.base==='stop')q.part=part.key
+ if(key==='kitLampBanner')q.banner='right'
+ if(key==='kitFenceGate')q.gate='left'
+ if(key==='kitCanLiner')q.liner='bag'
+ let model
+ if(id==='dumpster'){
+  model=dumpsterParts(T,()=>0).build({tag:'TRASH',pt:[0,0],yaw:0,fixtureKit:q||dumpsterPreset()})
+  model.getObjectByName('Scent').visible=false
+ }else{
+  model=reviewFixture(T,id,{...matchedStreetOptions(T,id),fixtureKit:q},lighting)
+ }
+ if(partCameras[key]){
+  const [x,y,z,span,yaw,pitch]=partCameras[key]
+  model.updateMatrixWorld(true)
+  return {model,center:model.localToWorld(new T.Vector3(x,y,z)),span:span*model.scale.x,yaw,pitch}
+ }
+ if(id==='lotCourt')return {model,pitch:55}
+ if(id==='iceCream')return {model,yaw:-24}
+ if(streetKit.skateParts[id])return {model,pitch:26,yaw:32}
+ return {model}
 }

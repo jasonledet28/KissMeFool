@@ -300,8 +300,15 @@ function editGuides(ui){
 // each mission's original pickup bit, label, collider and lid interaction.
 function registerMissionBins(data){
  return (globalThis.BLOCK_STORY?.dumpsters||[]).map((site,i)=>{
-  const id=missionBinIds[i],saved=data.world?.[id],m=site.m
+  const id=missionBinIds[i],saved=data.world?.[id]
+  if(saved?.fixtureKit?.kind==='dumpsters'){
+   const before=site.m,next=BLOCK_STORY.buildDumpster({...site,fixtureKit:saved.fixtureKit})
+   next.position.copy(before.position);next.rotation.copy(before.rotation);next.visible=before.visible
+   before.parent?.add(next);before.parent?.remove(before);site.m=next;site.cue.obj=next
+  }
+  const m=site.m
   const o={id,extra:true,layer:'Props',artId:'dumpster',tone:3,r:1,x:site.home[0],z:site.home[1]}
+  if(saved?.fixtureKit)o.fixtureKit=saved.fixtureKit
   registerEditable(o,site.collider,[{m}])
   const r=editableObjects.get(id)
   r.missionBin=true;r.label='Dumpster · '+site.tag
@@ -348,7 +355,7 @@ function registerRides(data){
   r.bounds.setFromObject(v.m)
  }
 }
-function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
+function installLiveEdit(data,updateDistrict,updateStreet,bins){
  const T=THREE,ray=new T.Raycaster(),point=new T.Vector3(),keys=new Set(),history=[]
  const open=document.createElement('button'),ui=document.createElement('div'),css=document.createElement('style')
  open.textContent='Edit';open.id='editWorld'
@@ -837,7 +844,7 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
  open.onclick=()=>{
   if(INTERIOR.on||INTERIOR.busy)return
   if(!window.labEditBridge&&window.webkit?.messageHandlers?.studio&&location.protocol==='file:'){
-   alert('Reopen Scribble Animator to enable 3D editing and saving.');return
+   alert('Reopen Scribble Studio to enable 3D editing and saving.');return
   }
   shoeStick.release()
   if(globalThis.WARDROBE?.ride)RIDE_API.dismount()
@@ -876,7 +883,6 @@ function installLiveEdit(data,updateDistrict,updateStreet,inkCenter,bins){
   p.x+=speed*(s*Math.cos(a)-f*Math.sin(a));p.z-=speed*(s*Math.sin(a)+f*Math.cos(a))
   p.x=Math.min(299,Math.max(-299,p.x));p.z=Math.min(299,Math.max(-299,p.z))
   p.y=Math.max(surfaceY(p.x,p.z)+.45,p.y+speed*(key('KeyE')-key('KeyQ')))
-  inkCenter.value.set(p.x,p.z)
   updateDistrict();updateStreet(0)
   guides.show(selected,showCollision)
   ring.hidden=true

@@ -23,6 +23,7 @@ function buildingPage(items){
  <div class=kitlist>${list}</div>
  <div class="card kithero"><div class=kicker>Front elevation</div><h2>${a.name}</h2>${preview(id)}
  <div class=line>${btn('Walk this block','street-walkkit','primary')}${btn('Export SVG','street-export')}</div>
+ ${['architecture','shops'].includes(fixtureFamily(id))?btn('Open architecture kit','street-architecture'):''}
  ${fixtureFamily(id)==='shops'?btn('Open storefront kit','street-fixture'):''}
  ${btn('Place in World Editor','street-place')}</div>
  <aside class="card stack"><div class=line><h2>Parts</h2>${btn('Reset building','street-resetkit')}</div>
@@ -55,6 +56,7 @@ function buildingEditor(){
 }
 function streetAction(op,value){
  const {block,tone,id,tab}=street
+ if(op==='street-architecture')return openFixtureKit(id,null,'architecture')
  if(op==='street-fixture')return openFixtureKit(id)
  if(op==='street-escape')return openEscapeKit('escape',id)
  if(op==='street-walkkit'){playtest('street');return}

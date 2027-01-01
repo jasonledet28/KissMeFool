@@ -1,0 +1,502 @@
+[
+ {
+  "artist": "Delay Park",
+  "name": "Spare Frequencies",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Pale Sails",
+  "name": "Every Shore",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Mara Bellhorn Trio",
+  "name": "Third Rail",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Stoop Atlas",
+  "name": "A Soft Landing",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Soft Packet",
+  "name": "Lint Trap",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "New Orchard",
+  "name": "Bloom Delay",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Nico Tin and the Six",
+  "name": "Blue Steam",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Sink Teeth",
+  "name": "No Loose Change",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Twelve Volt",
+  "name": "Glass Current",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Atlas Picnic",
+  "name": "Borrowed Sun",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Clove Street Four",
+  "name": "Short Fuse",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Parcel Parade",
+  "name": "Open Late",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Bass Fabric",
+  "name": "Sun Fader",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Holly Bow",
+  "name": "Warm Windows",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Juniper Brass Unit",
+  "name": "Window Seat",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Pocket Weather",
+  "name": "Static Spring",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Side B Society",
+  "name": "Inner Ring",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Juniper Steps",
+  "name": "Fruit Season",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Sammy Reedless",
+  "name": "Side B",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Kettle Riot",
+  "name": "Boil Over",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Data Fern",
+  "name": "Local Memory",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Muted Cinema",
+  "name": "Still Life",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Velma Bluefin",
+  "name": "Low Tide",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Slant Union",
+  "name": "Crate Expectations",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Field Moth",
+  "name": "Violet Hour",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Garden Motel",
+  "name": "Early Checkout",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Late Cabs",
+  "name": "Red Eye",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "The Unplugs",
+  "name": "Pull Hard",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Laser Laces",
+  "name": "Hover Mode",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Water Glass",
+  "name": "Sundial",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Duke Fennel Quintet",
+  "name": "Horn Plenty",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "Wax Junction",
+  "name": "Sideways Sun",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Signal Aunt",
+  "name": "Repeat After Me",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Daylight Dept",
+  "name": "Trip Home",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Lois and the Loops",
+  "name": "Half Past",
+  "theme": "Jazz"
+ },
+ {
+  "artist": "April Spokes",
+  "name": "Slow Roads",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Copper Sleep",
+  "name": "Darkroom",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Anna Tides",
+  "name": "Ten Summers",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "June Marigold",
+  "name": "Sun Honey",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Crosswalk Club",
+  "name": "Skip The Beat",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Track Lamp",
+  "name": "Left Turn",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Paper Meadow",
+  "name": "Between Waves",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Orchard Ends",
+  "name": "Sweet Pair",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Paper Echoes",
+  "name": "Tin Roof Quiet",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Downsample Kids",
+  "name": "Low Battery",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Sad Satellites",
+  "name": "Pink River",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Ruby Pin and the Needles",
+  "name": "Seam to Seam",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Feral Staple",
+  "name": "Office Hours",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Club Azimuth",
+  "name": "Arcade Rain",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Ocean Bell",
+  "name": "Deep End",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Velvet Turnstiles",
+  "name": "Last Train",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Velvet Celsius",
+  "name": "Sugar Crash",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Relay Eyes",
+  "name": "Full Beam",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Moon Tomato",
+  "name": "Slow Parade",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Nellie Nightjar",
+  "name": "Songbird",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Ladder Lane",
+  "name": "Window Seats",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Byte Birds",
+  "name": "Second Light",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Hi June",
+  "name": "Lost Week",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Lola Letterbox",
+  "name": "Signed Twice",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Rotten Racket",
+  "name": "Love All",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Voltage Hill",
+  "name": "Measure Zero",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Glass Sweater",
+  "name": "High Country",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Miss Clementine Row",
+  "name": "Peel Slowly",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Mint Motel",
+  "name": "Do Not Disturb",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Wave Arcade",
+  "name": "Manual Override",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Harbor Kites",
+  "name": "Northwind",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Sugar Bows",
+  "name": "Golden Hour",
+  "theme": "Soul"
+ },
+ {
+  "artist": "Day Old News",
+  "name": "Fold Here",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Ghost Bus",
+  "name": "Underground",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Little Tunnels",
+  "name": "Fogbank",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Squeak Machine",
+  "name": "Rubber Sole",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Static Limes",
+  "name": "Slice Of Summer",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Flora Disk",
+  "name": "Stem Cells",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "The Meltaways",
+  "name": "Sweet Teeth",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Perry Pickle Band",
+  "name": "In a Jam",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Platform Nine B",
+  "name": "Last Local",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Metro Loom",
+  "name": "Rush Hour",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Quiet Tourist",
+  "name": "Cloud Atlas",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Drumstick Disco",
+  "name": "Flip Side",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Safety Orange",
+  "name": "Under Repair",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Yellow Cable",
+  "name": "Line Test",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Telegraph Club",
+  "name": "Long Distance",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Turnip Tops",
+  "name": "Root Down",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Sunday Plume",
+  "name": "High Fidelity Fog",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "Arc Twins",
+  "name": "Drum Machine",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Kindred Buildings",
+  "name": "Roofline",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Bodega Bump Unit",
+  "name": "Hot Change",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Knuckle Duster",
+  "name": "Empty Pockets",
+  "theme": "Punk"
+ },
+ {
+  "artist": "Tunnel Maps",
+  "name": "Exit Signs",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Rain Lobby",
+  "name": "Hello Again",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Sixth Ave Shuffle",
+  "name": "Crosswalk",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Lunar Laundromat",
+  "name": "Rinse Repeat",
+  "theme": "Indie Pop"
+ },
+ {
+  "artist": "Type Pool",
+  "name": "Gridlock",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Satin Bike",
+  "name": "Moving Day",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "The Pepper Clicks",
+  "name": "Red Alert",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Cable Bloom",
+  "name": "Garden State Of Mind",
+  "theme": "Indie Rock"
+ },
+ {
+  "artist": "North Shift",
+  "name": "Window Seat",
+  "theme": "Electronic"
+ },
+ {
+  "artist": "Cedar County",
+  "name": "Sunday Morning",
+  "theme": "Dream pop"
+ },
+ {
+  "artist": "Funky Fax Club",
+  "name": "Call Back",
+  "theme": "Funk"
+ },
+ {
+  "artist": "Gutter Glitter",
+  "name": "Spare Parts",
+  "theme": "Punk"
+ }
+]

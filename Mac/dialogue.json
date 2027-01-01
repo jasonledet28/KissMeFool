@@ -567,19 +567,27 @@
     "event": "Pigeon releases the shoes",
     "cards": [
       {
-        "text": "Hey! I was napping on that wire.",
+        "text": "Hey! I’m trying to nap over here!",
         "speaker": "Pigeon",
         "button": "next"
       },
       {
-        "text": "Tell you what. I get you down, you help me patch my nest.",
+        "text": "What’s the matter with you? You stuck?",
         "speaker": "Pigeon",
-        "button": "next"
+        "button": "next",
+        "icon": "question"
       },
       {
-        "text": "Pinky promise?\nOh. Right. No pinkies.",
+        "text": "I could get you down…",
+        "speaker": "Pigeon",
+        "button": "next",
+        "icon": "exclaim"
+      },
+      {
+        "text": "But you’re gonna owe me one. Deal?",
         "speaker": "Pigeon",
         "button": "custom",
+        "icon": "question",
         "label": "Deal!"
       }
     ]
@@ -603,7 +611,7 @@
     "event": "Land on the first piece",
     "cards": [
       {
-        "text": "Now jump on it!",
+        "text": "Now jump on the gum!",
         "speaker": "Pigeon",
         "button": "wait",
         "hint": "Press Space to jump."
@@ -616,29 +624,15 @@
     "event": "Gum hunt begins",
     "cards": [
       {
-        "text": "Great! I need gum for my nest.",
+        "text": "Perfect! Maybe now I can sit in my nest without falling through.",
         "speaker": "Pigeon",
         "button": "next"
       },
       {
-        "text": "I can’t get the sticks to stay together.",
+        "text": "Bring me nine more. I’ll be at the nest!",
         "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "Find me 9 more and bring them to my nest.",
-        "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "If you need help finding me, tap your map.",
-        "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "Good luck!",
-        "speaker": "Pigeon",
-        "button": "check"
+        "button": "check",
+        "icon": "exclaim"
       }
     ]
   },
@@ -716,7 +710,7 @@
     "event": "Nest is repaired",
     "cards": [
       {
-        "text": "You got all 10! Pass them up.",
+        "text": "I knew you were a good egg! Throw me the gum.",
         "speaker": "Pigeon",
         "button": "next"
       }
@@ -728,12 +722,7 @@
     "event": "Pigeon flies to the treehouse",
     "cards": [
       {
-        "text": "Look! I’m sitting down and I’m still here!",
-        "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "Now I want to show you something. Follow me!",
+        "text": "C’mon. I wanna show you something.",
         "speaker": "Pigeon",
         "button": "check"
       }
@@ -745,7 +734,7 @@
     "event": "Enter the treehouse",
     "cards": [
       {
-        "text": "See that round window? That’s your new place.",
+        "text": "You fixed my place. Figured you could use one, too.",
         "speaker": "Pigeon",
         "button": "next"
       },
@@ -765,31 +754,16 @@
         "text": "Beat ya!",
         "speaker": "Pigeon",
         "button": "next"
-      },
-      {
-        "text": "You helped me build my nest. Figured you could use one, too.",
-        "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "That shoebox is your bed. Should be just your size.",
-        "speaker": "Pigeon",
-        "button": "check"
       }
     ]
   },
   "coins": {
     "group": "FTUE",
     "title": "Finding your way home",
-    "event": "",
+    "event": "Optional custom directions after the welcome",
     "cards": [
       {
-        "text": "Those socks on the floor? Try ’em on.",
-        "speaker": "Pigeon",
-        "button": "next"
-      },
-      {
-        "text": "See a yellow ! on your map? That’s a neighbor who could use a hand.",
+        "text": "See a yellow ! on your map? Someone needs a hand.",
         "speaker": "Pigeon",
         "button": "next"
       },
@@ -806,7 +780,7 @@
     "event": "Pigeon waits for you to leave the treehouse",
     "cards": [
       {
-        "text": "Meet me outside for one more gift!",
+        "text": "I’ll be outside when you’re ready.",
         "speaker": "Pigeon",
         "button": "check"
       }

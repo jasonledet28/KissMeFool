@@ -56,9 +56,9 @@ const characterDevelopment=(()=>{
  function mark(){
   get('devIndex').textContent=(matches.indexOf(current)+1)+' / '+matches.length
   get('devPrev').disabled=get('devNext').disabled=matches.length<2
-  const remaining=profiles.filter(p=>!feedback.get(p.id).vote).length
-  get('devRemaining').textContent=remaining?'Next unrated · '+remaining:'All rated'
-  get('devRemaining').disabled=!remaining
+  const remaining=matches.filter(p=>!feedback.get(p.id).vote).length
+  get('devRemaining').textContent=!matches.length?'No matches':remaining?'Next unrated · '+remaining:'All rated'
+  get('devRemaining').disabled=!remaining||remaining===1&&!feedback.get(current.id).vote
   for(const button of get('development').querySelectorAll('nav button')){
    const id=button.dataset.profile
    button.setAttribute('aria-pressed',id===current.id)
@@ -114,7 +114,7 @@ const characterDevelopment=(()=>{
     <select id="devGroup" aria-label="Cast group"><option value="">All cast</option>${groups.map(group=>`<option>${esc(group)}</option>`).join('')}</select>
     <div class="devSteps"><button id="devPrev" aria-label="Previous character" title="Previous character (←)">←</button>
     <span id="devIndex"></span><button id="devNext" aria-label="Next character" title="Next character (→)">→</button></div>
-    <button id="devRemaining" title="Find the next character without a vote across the whole cast"></button>
+    <button id="devRemaining" title="Next unrated character in this search and group"></button>
    </div>
    <div id="devEmpty" hidden>No matching characters. Try another name or choose All cast.</div>
    <nav aria-label="Character profiles">${profiles.map(p=>`<button data-profile="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</nav>
@@ -126,8 +126,8 @@ const characterDevelopment=(()=>{
   get('devPrev').onclick=()=>step(-1)
   get('devNext').onclick=()=>step(1)
   get('devRemaining').onclick=()=>{
-   const i=profiles.indexOf(current)+1
-   select([...profiles.slice(i),...profiles.slice(0,i)].find(p=>!feedback.get(p.id).vote)?.id)
+   const i=matches.indexOf(current)+1
+   select([...matches.slice(i),...matches.slice(0,i)].find(p=>!feedback.get(p.id).vote)?.id)
   }
   const rail=get('development').querySelector('nav')
   // Restoring a late profile can precede the stylesheet or a window resize.
@@ -137,5 +137,5 @@ const characterDevelopment=(()=>{
   }
   show()
  }
- return {open,portrait,get busy(){return feedback.busy}}
+ return {open,portrait,openNotes:()=>feedback.inbox(select),get busy(){return feedback.busy}}
 })()

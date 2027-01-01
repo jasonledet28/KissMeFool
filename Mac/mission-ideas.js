@@ -359,6 +359,7 @@ const missionIdeas=(()=>{
   if(focus)get('miPanel').querySelector(focus).focus()
   else if((op==='pick'||op==='section')&&get('miPanel').getBoundingClientRect().top<0)get('miPanel').scrollIntoView({block:'start'})
  }
+ let requestedSection
  function open(a){
   area.innerHTML=banner()+`<div id="miPanelWrap">
    ${deliveries?'<div class="line mi-delivery"><button data-mi="ideas">← Back to missions</button><strong>Message delivery</strong></div>':''}
@@ -375,6 +376,7 @@ const missionIdeas=(()=>{
    pane.innerHTML='<div class="card" role="alert">Could not read saved ideas. Your data has been left alone. <button data-mi="reload">Try again</button></div>'
    return
   }
+  if(requestedSection){selectSection(requestedSection);requestedSection=null}
   taskDragging(wrap)
   pane.onchange=e=>{
    const id=e.target.value
@@ -405,5 +407,5 @@ const missionIdeas=(()=>{
   })
   observer.observe(pane)
  }
- return {open,get deliveries(){return deliveries},set deliveries(v){deliveries=v},get unsaved(){return unsaved}}
+ return {open,showOpening(){requestedSection="opening";window.labPage("Missions")},get deliveries(){return deliveries},set deliveries(v){deliveries=v},get unsaved(){return unsaved}}
 })()

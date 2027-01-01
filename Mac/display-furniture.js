@@ -29,11 +29,144 @@ globalThis.ScribbleFurniture=(()=>{
    makers.set(id,draw)
   }
  }
+ // Match the district wood, enamel and metal families. Use the same finish in play
+ // and on the turntable. Mixed shades keep adjacent strips distinguishable.
+ const finishCache=new Map()
+ function finishes(T,p){
+  if(finishCache.has(p.name))return finishCache.get(p.name)
+  const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t)
+  const iron=mix(p.denim,p.ink,.56),brick=mix(p.red,'#b5634c',.64)
+  const dark=mix(p.umber,p.ink,.52),map=new Map()
+  function coat(tint,...paints){
+   for(const key of paints)map.set(key,new T.Color(tint))
+  }
+  // Accent paints on the original twelve, including the TV test bars,
+  // locker vents, spool windings and the ribbon on the stack of books.
+  coat(dark,'#47372b')
+  coat(mix(p.pine,p.ink,.46),'#1d4944','#164f52')
+  coat(mix(p.pine,p.ink,.74),'#163f43')
+  coat(p.glass,'#d9e9ba')
+  coat(mix(brick,dark,.42),'#a03829','#aa3433','#963934','#a02d31')
+  coat(mix(p.sand,p.brown,.35),'#e6b274','#e7af7a','#cba879')
+  coat(p.denim,'#596874')
+  coat(p.pink,'#df7091','#f49a76')
+  coat(iron,'#232f35','#34383e','#205269')
+  coat(p.brown,'#845031')
+  coat(p.blue,'#74b9b2')
+  coat(mix(p.blue,p.denim,.55),'#4085a4')
+  coat(mix(iron,brick,.36),'#653957')
+  coat(p.ink,ink)
+  coat(p.brown,oak)
+  coat('#d79b70',wood)
+  coat(p.umber,walnut,'#924532')
+  coat(p.paper,cream)
+  coat(p.yellow,gold,'#ec9f31')
+  coat(p.pine,jade,'#638462')
+  coat(p.mint,mint)
+  coat(brick,red,'#af4738','#b84b38')
+  coat(p.blue,steel,'#87bec6')
+  coat(p.denim,blue)
+  coat(p.green,'#7a893f','#72a748')
+  coat(p.lime,'#c3ed89','#cdd846')
+  coat(p.pink,'#ed8f7f','#e48d91','#ee8497')
+  coat(p.sand,'#edb772','#ebbc73')
+  coat(p.stone,'#cec8ae')
+  coat(p.glass,'#d6e4ce')
+  coat('#fff4da','#fff8e6','#fff9dc','#fff9e8')
+  coat(iron,'#243855','#263d50','#38404a','#394355')
+  coat(dark,'#432c29')
+  coat(p.clay,'#eb913d','#ecaa53','#c75c38')
+  coat(mix(p.yellow,p.brown,.48),'#c28a32')
+  coat(mix(p.sand,p.yellow,.46),'#ffda6c','#f6c679')
+  coat(mix(p.pine,p.ink,.46),'#174a41','#194644','#21584b')
+  coat(mix(p.pine,iron,.36),'#255560')
+  coat(mix(p.blue,p.pine,.48),'#53b9b9')
+  coat(mix(p.blue,p.denim,.27),'#72bed1')
+  coat(mix(brick,dark,.42),'#9d3931','#962f39')
+  coat(mix(brick,p.pink,.24),'#bd5251')
+  coat(mix(p.pink,iron,.68),'#8771a1')
+  coat(mix(iron,brick,.36),'#693856','#763a55')
+  finishCache.set(p.name,map)
+  return map
+ }
+
+ // Inset strokes share the surface triangles. No shell, depth offset or
+ // extra draw. Distances stay in local room units when a stand is turned.
+ function furniturePen(shader){
+  shader.vertexShader='attribute vec3 penPoint; attribute vec2 penSize; varying vec3 vPen; varying vec2 vSize;\n'+
+   shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPen=penPoint/4096.; vSize=penSize/4096.;')
+  shader.fragmentShader='varying vec3 vPen; varying vec2 vSize;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 q=abs(vPen.xy)-vSize;
+   float corner=vPen.z;
+   float edge=corner-length(max(q+corner,0.))-min(max(q.x,q.y)+corner,0.);
+   float aa=max(.0006,fwidth(edge)*.56);
+   if(vSize.y>0.){
+    float along=q.x>q.y?vPen.y:vPen.x;
+    float phase=along+vSize.x*.68+vSize.y*.46;
+    float wave=abs(fract(phase*4.3)-.5);
+    float pressure=.005+.006*wave+.002*abs(fract(phase*13.)-.5);
+    float gap=smoothstep(.09,.13,abs(fract(phase*2.65)-.5));
+    float weight=pressure*mix(.24,1.,gap);
+    float line=1.-smoothstep(weight-aa,weight+aa,edge);
+    // Let narrow strokes disappear cleanly in distant and tray views.
+    line*=min(1.,weight/aa);
+    diffuseColor.rgb*=1.-line*.61;
+    // A short second brush stroke tucked against the lip of broad panels.
+    if(min(vSize.x,vSize.y)>.105 && q.y>q.x && vPen.y>0.){
+     float mark=abs(edge-.021-wave*.004);
+     float fleck=1.-smoothstep(.003-aa,.003+aa,mark);
+     float end=abs(phase-vSize.x*.3-vSize.y*.46);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,.92,.8),.40*fleck*min(1.,.004/aa)*(1.-smoothstep(.044,.056,end)));
+    }
+   }`)
+ }
+ function panelWriter(g,plate,buffer){
+  const pos=g.attributes.position,uv=g.attributes.uv,p=g.parameters
+  const push=(u,v,w,h,r=0)=>buffer.push(u*4096,v*4096,r*4096,w*4096,h*4096)
+  const skip=()=>buffer.push(0,0,0,0,0)
+  if(plate && !plate.ovalRadius){
+   const {x,y,z,a,b,r,front,length}=plate
+   if(Math.min(a,b)<.042)return skip
+   const end=g.groups[0].count
+   return i=>{
+    const u=pos.getX(i)-x,v=front?pos.getY(i)-y:z-pos.getZ(i)
+    if(i<end)push(u,v,a,b,r)
+    else if(length>.04)push((u+v)*.5,front?pos.getZ(i)-z:pos.getY(i)-y,1,length/2)
+    else skip()
+   }
+  }
+  if(g.type==='BoxGeometry'){
+   const {width:w,height:h,depth:d}=p
+   return i=>{
+    const a=(i<8?d:w)/2,b=(i>=8&&i<16?d:h)/2
+    if(Math.min(a,b)<.021||Math.max(a,b)<.086)skip()
+    else push((uv.getX(i)*2-1)*a,(uv.getY(i)*2-1)*b,a,b)
+   }
+  }
+  if(g.type==='CylinderGeometry'&&(plate?.ovalRadius||Math.max(p.radiusTop,p.radiusBottom))>.105){
+   const end=g.groups[0].count,top=end+(p.radiusTop?3*p.radialSegments:0)
+   return (i,j)=>{
+    const u=uv.getX(i)-.5,v=uv.getY(i)-.5
+    if(j<end){
+     if(p.height>.035)push(u,v*p.height,1,p.height/2)
+     else skip()
+    }else{
+     const r=plate?.ovalRadius||(j<top?p.radiusTop:p.radiusBottom)
+     if(r>.105)push(u*2*r,v*2*r,r,r,r)
+     else skip()
+    }
+   }
+  }
+  return skip
+ }
  function make(T,item){
   const {id}=item
-  const points=[],colors=[]
-  function add(g,color){
-   const pos=g.attributes.position,tint=new T.Color(color)
+  const points=[],colors=[],pen=[]
+  const palette=globalThis.ScribbleFurniture.palette?.()
+  const paints=palette&&finishes(T,palette)
+  function add(g,color,plateInfo){
+   const pos=g.attributes.position,tint=paints?.get(color)||new T.Color(color)
+   const stroke=panelWriter(g,plateInfo,pen)
    const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
    const read=(v,i)=>v.fromBufferAttribute(pos,g.index?g.index.getX(i):i)
    // Keep each facet a solid shade even around round profiles. The editor
@@ -42,7 +175,9 @@ globalThis.ScribbleFurniture=(()=>{
     read(a,i);read(b,i+1);read(c,i+2)
     points.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)
     const n=b.sub(a).cross(c.sub(a)).normalize()
-    const s=Math.min(1,.86+.14*n.y+.085*n.z-.10*n.x)
+    for(let k=i;k<i+3;k++)stroke(g.index?g.index.getX(k):k,k)
+    const light=-.76*n.x+.64*n.y+.32*n.z
+    const s=light<-.08?.795:light<.14?.90:1
     for(let j=0;j<3;j++)colors.push(tint.r*s,tint.g*s,tint.b*s)
    }
   }
@@ -64,7 +199,7 @@ globalThis.ScribbleFurniture=(()=>{
    s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b)
    const shape=new T.ExtrudeGeometry(s,{depth:length,curveSegments:3,bevelEnabled:false}).translate(0,0,-length/2)
    if(!front)shape.rotateX(-Math.PI/2)
-   add(shape.translate(x,y,z),color)
+   add(shape.translate(x,y,z),color,{x,y,z,a,b,r,front,length})
   }
   const face=(...args)=>plate(...args,true)
   function legs(w,d,top){
@@ -259,7 +394,7 @@ globalThis.ScribbleFurniture=(()=>{
     // A real helical enamel print, wrapped continuously around the shaft.
     const vertices=[],tints=[]
     for(let j=0;j<8;j++)for(let i=0;i<8;i++){
-     const col=new T.Color([red,cream,blue,cream][j%4])
+     const paint=[red,cream,blue,cream][j%4],col=paints?.get(paint)||new T.Color(paint)
      function point(a,f){
       const q=(j+a)*tau/8+f*tau*.335
       return [.152*Math.sin(q),.256+f*.486,.152*Math.cos(q)]
@@ -267,10 +402,13 @@ globalThis.ScribbleFurniture=(()=>{
      const a=point(0,i/8),b=point(1,i/8),c=point(0,(i+1)/8),d=point(1,(i+1)/8)
      vertices.push(...a,...b,...c,...c,...b,...d)
      const mid=(j+.5)*tau/8+(i+.5)/8*tau*.335
-     const s=.87+.075*Math.cos(mid)-.095*Math.sin(mid)
+     const light=.32*Math.cos(mid)-.76*Math.sin(mid)
+     const s=light<-.08?.795:light<.14?.90:1
      for(let k=0;k<6;k++)tints.push(col.r*s,col.g*s,col.b*s)
     }
     points.push(...vertices);colors.push(...tints)
+    // Keep the painted spiral seamless between the inked brass collars.
+    for(let i=0;i<vertices.length;i+=3)pen.push(0,0,0,0,0)
     round(.758,.204,.06,gold)
     round(.796,.184,.024,wood)
     round(.848,.17,.081,ink,.312)
@@ -335,11 +473,17 @@ globalThis.ScribbleFurniture=(()=>{
   }
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geometry.setAttribute('color',new T.Uint8BufferAttribute(colors.map(c=>Math.round(c*255)),3,true))
+  const packed=new T.InterleavedBuffer(new Int16Array(pen),5)
+  geometry.setAttribute('penPoint',new T.InterleavedBufferAttribute(packed,3,0))
+  geometry.setAttribute('penSize',new T.InterleavedBufferAttribute(packed,2,3))
   geometry.computeBoundingBox()
   const centre=geometry.boundingBox.getCenter(new T.Vector3())
   geometry.translate(-centre.x,0,-centre.z)
   const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true}))
+  mesh.material.customProgramCacheKey=()=>"furniturePen"
+  mesh.material.onBeforeCompile=furniturePen
+  mesh.material.extensions={derivatives:true}
   mesh.name=item.name
   return mesh
  }

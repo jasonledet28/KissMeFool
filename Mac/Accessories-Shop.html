@@ -54,7 +54,7 @@ section.skateFitting{display:grid;grid-template-columns:minmax(288px,.89fr) minm
 .boardReview nav{gap:6px}
 .boardReview button{font-size:14px;padding:9px 11px}
 .boardReview span{color:#596054;font-size:12px;flex-basis:100%;min-height:16px}
-.boardReview span:empty::before{content:'Redo keeps the concept. Remove and replace asks for a new one.'}
+.boardReview span:empty::before{content:'Revise keeps the concept. Replacement requests a new design.'}
 .boardReview [data-vote=redo][aria-pressed=true],.reviewMark[data-vote=redo]{background:#ffcf4e;color:#241d17}
 .boardReview [data-vote=replace][aria-pressed=true],.reviewMark[data-vote=replace]{background:#9a4032;color:white}
 .skateFitting .laceGrid{grid-template-columns:repeat(auto-fit,minmax(min(106px,100%),1fr));max-height:clamp(300px,calc(100vh - 331px),930px);gap:10px;overscroll-behavior:contain;align-content:start}
@@ -77,6 +77,23 @@ section.skateFitting{display:grid;grid-template-columns:minmax(288px,.89fr) minm
 #hatBrowse nav{gap:6px}
 #hatEmpty{grid-column:1/-1;padding:26px 0}
 @media(max-width:560px){#hatBrowse input{width:100%}#hatBrowse button{font-size:13px}}
+
+.boardReview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px}
+.boardReview strong{grid-column:1;grid-row:1;overflow-wrap:anywhere}
+.boardReview .boardProgress{grid-column:2;grid-row:1;font-size:12px;color:#215c4b;font-weight:700}
+.boardReview :is(nav,textarea,.boardActions,.boardImages,span){grid-column:1/-1}
+.boardReview nav{grid-row:2;justify-content:start;flex-wrap:wrap}
+.boardReview textarea{grid-row:3;width:100%;background:white;border:1px solid #cfc6b4;border-radius:10px;font:14px/1.4 system-ui;resize:vertical;min-height:55px;max-height:23vh;padding:8px 10px}
+.boardReview span{grid-row:6;line-height:1.35;letter-spacing:normal}
+.boardReview .boardImages,.boardActions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.boardReview .boardImages small{font-size:11px;letter-spacing:normal;text-transform:none}
+.boardImages img{width:44px;height:38px;object-fit:contain}
+.boardReview button{font-size:13px;border-radius:9px;padding:7px 10px}
+.boardReview button:disabled{opacity:.55;cursor:default}
+.boardReview .boardSubmit{margin-left:auto;background:#215c4b;color:white}
+.boardReview [data-vote=like][aria-pressed=true]{background:#215c4b;color:white}
+.boardReview :focus-visible{outline:2px solid #215c4b;outline-offset:1px}
+.skateFitting .laceGrid{max-height:max(252px,calc(100vh - 515px))}
 </style><main><small>LACES &nbsp; / &nbsp; PARK SLOPE &nbsp; / &nbsp; <span id="category">HATS</span></small>
 <header><h1>Accessories <i>Shop</i></h1><nav class="categories" aria-label="Category"><button id="hats" aria-pressed="true">Hats</button><button id="socks" aria-pressed="false">Socks</button><button id="laces" aria-pressed="false">Laces</button><button id="shoes" aria-pressed="false">Shoes</button><button id="skateboards" aria-pressed="false">Skateboards</button></nav><nav id="sockControls" hidden><button id="fit" aria-pressed="false">Try on</button><button id="recent" aria-pressed="false">New 50</button><button id="flat">Wardrobe view</button><button id="rotate">Pause spin</button></nav><nav id="tryOn" aria-label="Try on"><button>Hats only</button><button>Cap Boy</button><button>Duck</button><button>Dog</button></nav><nav id="hatControls"><button id="zoom">Full body</button><button id="chat">Talking</button></nav></header><nav id="fitTools" hidden><label>Pattern <select id="fitPattern"></select></label><nav id="fitMotion" aria-label="Preview movement"><button>Stand</button><button>Walk</button><button>Jump</button></nav><button id="fitPause" hidden>Pause</button></nav><nav id="laceCollections" aria-label="Lace collection" hidden></nav><nav id="shoeCollections" aria-label="Shoe collection" hidden></nav><nav id="hatBrowse" aria-label="Hat collection">
 <input type="search" id="hatSearch" aria-label="Search hats" placeholder="Name, number or style">
@@ -211,5 +228,6 @@ function render(){
  }).join('') || '<p id=hatEmpty>Try another name or number, or choose All styles.</p>'
 }
 document.querySelectorAll('#tryOn button').forEach((el,j)=>el.onclick=()=>{model=j;render()})
-zoom.onclick=()=>{wide=!wide;render()};chat.onclick=()=>{talking=!talking;render()};render()
+zoom.onclick=()=>{wide=!wide;render()};chat.onclick=()=>{talking=!talking;render() };render()
+if(window.parent&&window.parent!==window)window.parent.postMessage({boardReview2:'ready'},'*')
 </script>

@@ -1,0 +1,106 @@
+/* Studio controls and review layouts. Keep canvas and game UI independent. */
+:host{
+ --studio-paper:#f7f3e9;--studio-surface:#fffdf7;--studio-ink:#252d26;
+ --studio-muted:#5f675f;--studio-rule:#d8d6c8;--studio-forest:#215e4b;
+ --studio-mint:#d9ede1;--studio-yellow:#ffd461;--studio-red:#913727;
+ --studio-gap:16px;--studio-pad:20px;--control-radius:8px;--panel-radius:15px;
+ --green:var(--studio-forest);--edge:var(--studio-rule);--white:var(--studio-surface);
+ background:var(--studio-paper);color:var(--studio-ink);min-height:100vh;
+ font:14px/1.45 -apple-system,system-ui,sans-serif
+}
+[hidden]{display:none!important}
+:where(button,input,textarea,select){font-family:-apple-system,system-ui,sans-serif}
+button,select,textarea,input:not([type=range],[type=radio],[type=checkbox],[type=color]){border-radius:var(--control-radius)}
+button:not(:disabled):active{filter:brightness(.96)}
+button:disabled{cursor:default}
+button.primary{background-color:var(--green);color:white}
+button.danger{color:var(--studio-red)}
+:focus-visible,.rr :focus-visible{outline:3px solid #558cc5;outline-offset:2px}
+button:focus-visible{position:relative;z-index:2}
+.card{background-color:var(--white);border-color:var(--edge);border-radius:var(--panel-radius)}
+section>header h1,section>div>header h1,.rr-head h1{
+ font:bold clamp(28px,2.65vw,36px)/1.08 Georgia,serif;letter-spacing:-1.25px
+}
+section>header .kicker,section>div>header .kicker,.hub .kicker,.rr .kicker{
+ font:700 11px/1.4 -apple-system,system-ui,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:var(--green);margin-bottom:4px
+}
+section>header,section>div>header{gap:12px;flex-wrap:wrap}
+section:not(.editing,.rig-page,.reviewing)>header{margin-bottom:var(--studio-pad)}
+section:not(.editing,.rig-page,.reviewing){padding:clamp(18px,2.3vw,32px)}
+section[data-workspace="Home"],section[data-workspace="Feedback Inbox"]{max-width:1300px}
+section[data-workspace="World Editor"]>header{flex-wrap:nowrap}
+#sceneAlert:not([hidden]){background:#ffe3be;border-bottom:1px solid #af6033;color:#6c2d16;font-weight:650;padding:10px;text-align:center;position:sticky;top:0;z-index:12}
+#sceneAlert button{margin-inline:4px}
+.badge.is-error{color:var(--studio-red);background:#ffded5}
+.agent-decision{background:#fff1c4;color:#5a430c;border-radius:10px;margin:12px 0;padding:14px}
+.agent-decision p{margin-top:5px;overflow-wrap:anywhere}
+.hub header{margin-bottom:18px}
+.hub header .line{gap:12px}
+.hub header .badge{background:#e8e5d9;color:#525b50;font-variant-numeric:tabular-nums}
+.hub .hero{min-height:clamp(176px,23vh,238px);gap:16px;padding:20px 4%;background:#ffda73;flex-wrap:nowrap;margin-bottom:20px}
+.hub .hero>div{flex:0 1 auto;min-width:180px}
+.hub .hero .kicker{color:#4c421f;letter-spacing:1.7px}
+.hub .hero h2{font:bold italic 37px/1.04 Georgia;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 0 15px}
+.hub .hero .lacesLogo{width:clamp(152px,17vw,238px);height:auto;margin:8px 0 4px -2%}
+.hub .hero>svg{width:56%;height:clamp(140px,20vh,193px);margin:0;flex:1}
+.hub .hero button{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hub-layout{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(280px,1fr);gap:18px}
+.hub-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hub-side .card{flex:1}
+.hub .line{flex-wrap:wrap;gap:8px}
+.hub .line h2{margin:0}
+.hub h2{font:bold 23px/1.15 Georgia;letter-spacing:-.5px}
+.hub .card>.line:first-child{margin-bottom:6px}
+.hub .card>.line:first-child button{color:var(--green);padding:6px 8px;font-weight:650}
+.hub .card button{text-align:left}
+.hub-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--edge)}
+.hub-row:last-child{border:0;padding-bottom:0}
+.hub-subject{flex:1;min-width:0;overflow-wrap:anywhere}
+.hub-subject small,.hub-work small{display:block;color:var(--studio-muted);font-size:12px;line-height:1.4;margin-top:3px}
+.hub-row>button{min-width:72px;text-align:center!important;padding:7px 9px}
+.hub-row svg,.hub-question svg,.hub-work svg{width:34px;height:34px;flex:none}
+.hub-flags{display:flex;align-items:flex-end;flex-direction:column;gap:4px;max-width:38%}
+.hub-flag{display:inline-flex;background:#eeeee6;color:#505b50;font-size:12px;font-weight:600;border-radius:12px;padding:3px 9px;align-items:center;text-align:center}
+.hub-flag.attention{background:#ffedb7;color:#694910}
+.hub-flag.new{background:#d8ede0;color:#19513d}
+.hub-flag.error{background:#ffded5;color:#7f251c}
+.hub-flag.progress{background:#daeaf8;color:#275378}
+.hub-clear{display:flex;gap:10px;align-items:center;padding:15px 0 4px;font-size:14px}
+.hub-clear span{display:grid;place-items:center;background:var(--studio-mint);border-radius:50%;width:28px;height:28px;flex:none;font-weight:bold;color:var(--green)}
+.hub-question,.hub-work{display:flex;gap:10px;align-items:center;width:100%;text-align:left}
+.hub-question span,.hub-work span{flex:1;overflow-wrap:anywhere;font-weight:400}
+.hub-question{margin-top:8px;background:#fff4cc}
+.hub-question b{display:block}
+.hub>article,.hub-extras{margin-top:18px}
+.hub-extras summary{cursor:pointer;padding:12px 0;color:var(--green);font-weight:650}
+.hub-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.hub-tabs button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.hub-hint{margin-top:16px;font-size:13px;color:var(--studio-muted)}
+#hubArt{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.hub-work{padding:12px 14px;background:#f7f5ec}
+.hub-work small{margin:0 0 2px}
+.hub-work:hover{background:var(--studio-mint)}
+@media(max-width:1060px){
+ .hub-layout{grid-template-columns:1fr}
+ .hub-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hub .hero>svg{width:45%}
+ .hub-row{gap:9px}
+ .hub .card{padding:15px}
+}
+@media(max-width:875px){
+ .hub-side{display:flex}
+ .hub header .line{gap:5px}
+ .hub .hero .kicker{font-size:10px}
+ .hub .hero{padding-inline:18px}
+ .hub .hero button{font-size:12px}
+ .hub .hero h2{max-width:180px}
+ section>header h1,section>div>header h1,.rr-head h1{font-size:26px}
+}
+/* Asset Library. The section bar stays in the same place for every catalog. */
+.asset-categories{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--studio-rule);margin:0 0 16px;padding:0 0 13px}
+.asset-categories button{display:flex;align-items:center;gap:7px;padding:8px 11px;line-height:1.25;font-size:13px;background:transparent;border:1px solid transparent;color:#35483c}
+.asset-categories button span{font-size:11px;font-weight:650;padding:2px 6px;background:#eae8dc;border-radius:12px;font-variant-numeric:tabular-nums}
+.asset-categories button:hover{background:#e6eee4}
+.asset-categories button[aria-pressed=true]{background:var(--studio-forest);color:#fff}
+.asset-categories button[aria-pressed=true] span{background:#ffffff26}
+.shelfbar+.shelf{margin-top:16px}

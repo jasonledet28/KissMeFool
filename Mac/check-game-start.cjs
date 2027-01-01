@@ -7,6 +7,21 @@ function cut(src,start,end){
  assert(i>=0&&j>i)
  return src.slice(i,j)
 }
+// A checkpoint or quick start changes the cast, never the default shoes.
+const launch=Function('window','data',cut(runtime," const opening=data.mode==='wire'",' window.gameSound.configure(data)'))
+const game={makeOpeningCast:()=>({sync(active){assert.equal(active,false)}})}
+for(const [data,story] of [
+ [{mode:'wire'},true],[{mode:'scene',activity:'wire.collect'},true],
+ [{mode:'scene',activity:'bloom1.cross'},true],[{mode:'scene',activity:'rat1'},false],
+ [{mode:'scene',streetPreview:true},false],[{mode:'scene',lineup:{}},false],
+ ...['scene','tricks','water','cinema','arcade','soda209','example'].map(mode=>[{mode},false])
+]){
+ launch(game,data)
+ assert.equal(game.openingCast?.includeCast,story,JSON.stringify(data))
+}
+game.studySync=()=>{}
+launch(game,{mode:'wire'})
+assert.equal(game.openingCast,null)
 let active=0,peak=0,count=0
 class FakeImage{
  async decode(){

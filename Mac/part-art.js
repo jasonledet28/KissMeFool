@@ -361,7 +361,7 @@ function openPart(editor){
   const text=new XMLSerializer().serializeToString(root)
   if(!partBridge)return download(new Blob([text],{type:'image/svg+xml'}),name+'.svg')
   if(!window.partEditors){
-   $('partNote').textContent='Quit and reopen Scribble Animator to activate the updated Mac editor controls.'
+   $('partNote').textContent='Quit and reopen Scribble Studio to activate the updated Mac editor controls.'
    return
   }
   const session={token,k:a.k,editor,message:'Opening '+editor+'…'}
@@ -369,7 +369,7 @@ function openPart(editor){
   partBridge.postMessage({editPart:{name,svg:text,token,editor}})
   setTimeout(()=>{
    if(!session.responded&&partSessions.get(key)===session){
-    session.message='No response from the Mac app. Reopen Scribble Animator and try again.'
+    session.message='No response from the Mac app. Reopen Scribble Studio and try again.'
     showPartActions()
    }
   },8000)

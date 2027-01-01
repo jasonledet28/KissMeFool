@@ -8,9 +8,9 @@ function harborLiberty(THREE){
  const stone='#b7926d',sand='#d7b58a',trim='#edd2a2',brick='#81604a'
  // Build in local frames so the cover, fingers and tilted can stay registered.
  function model(root){
-  const sets=[[],[],[]]
+  const sets=[[],[]]
   function draw(x,y,z,tilt=0,turn=0,pitch=0){
-   const tile=new T.Group(),pen=cornerPen(tile,{ink},root===monument?undefined:'#365362')
+   const tile=new T.Group(),pen=cornerPen(tile,{ink})
    const pose=new T.Matrix4().makeRotationFromEuler(new T.Euler(pitch,turn,tilt,'YXZ'))
    pose.setPosition(x,y,z)
    const points=[],colors=[]
@@ -32,12 +32,12 @@ function harborLiberty(THREE){
    }
    function done(){
     pen.finish()
-    for(const m of tile.children)sets[m.material.side===T.BackSide?1:0].push(m.geometry.applyMatrix4(pose))
+    for(const m of tile.children)sets[0].push(m.geometry.applyMatrix4(pose))
     if(points.length){
      const geo=new T.BufferGeometry()
      geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
      geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-     sets[2].push(geo.applyMatrix4(pose))
+     sets[1].push(geo.applyMatrix4(pose))
     }
    }
    return {...pen,face,dot,done}
@@ -55,7 +55,7 @@ function harborLiberty(THREE){
      }
      geo.setAttribute(key,new T.BufferAttribute(array,3))
     }
-    const side=[T.FrontSide,T.BackSide,T.DoubleSide][k]
+    const side=k?T.DoubleSide:T.FrontSide
     root.add(new T.Mesh(geo,new T.MeshBasicMaterial({side,vertexColors:true})))
    })
   }

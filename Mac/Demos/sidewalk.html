@@ -1,0 +1,47 @@
+<section id="sidewalk" aria-label="Try the characters and shoes together">
+ <div class="walk-tools">
+  <div id="looks" class="switch" role="group" aria-label="Compare two looks">
+   <button aria-pressed="true" aria-keyshortcuts="Q"><strong>A</strong><span>Style 3.5</span></button>
+   <button aria-pressed="false" aria-keyshortcuts="Q"><strong>B</strong><span>Style 4</span></button>
+  </div>
+  <div class="walk-actions">
+   <button id="turnCast">Turn cast</button>
+   <button id="plain" aria-pressed="false">Plain background</button>
+   <button id="walkReset">Reset</button>
+  </div>
+ </div>
+ <div id="block">
+  <canvas id="scenery" aria-hidden="true"></canvas>
+  <canvas id="residents" role="img" aria-label="Mountain Guy, Pigeon and Mrs. Bloom"></canvas>
+  <canvas id="walker" tabindex="0" aria-label="Playable sneakers. Arrows move, Shift runs, Space jumps and Q compares."></canvas>
+ </div>
+ <div class="playback">
+  <div class="walk-actions">
+   <strong>Shoes</strong>
+   <button id="idleShoes">Idle</button>
+   <button id="automatic" aria-pressed="false">▶ Walk</button>
+   <button id="rideShoes" aria-pressed="false">Skateboard</button>
+   <button id="jumpShoes">Jump</button>
+  </div>
+  <div class="stride">
+   <button id="prevPose" aria-label="Previous step">‹</button>
+   <input id="phase" type="range" value="1" min="1" max="14" aria-label="Walk pose">
+   <button id="nextPose" aria-label="Next step">›</button>
+   <output id="frameReadout" for="phase">Idle</output>
+  </div>
+  <span id="walkHint">Arrows to move · Shift to run · Space to jump · Q to compare</span>
+ </div>
+ <div id="lookEdit">
+  <div class="scale">
+   <strong>Closer to sketch</strong>
+   <div class="look-track" id="castStyle" role="group" aria-label="Character and shoe style"></div>
+   <strong>Simple 3D</strong>
+  </div>
+  <label class="split"><input type="checkbox" id="split">Set shoes separately</label>
+  <div class="scale" id="shoeRow" hidden>
+   <strong>Shoes</strong>
+   <div class="look-track" id="shoeStyle" role="group" aria-label="Shoe style"></div>
+   <strong></strong>
+  </div>
+ </div>
+</section>

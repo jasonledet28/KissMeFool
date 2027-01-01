@@ -26,13 +26,13 @@ const boardShop=(()=>{
  let active=false,face=0,draft,current,shown=[]
  const entries=[{id:'deck',name:'Decks',title:'Deck',items:decks,index:0},{id:'grip',name:'Grip tape',title:'Grip tape',items:grips,index:2}]
  const choices=[
-  ['like','I like','✓','Keep this design.'],
-  ['redo','Redo','↻','Improve the artwork while keeping this concept.'],
-  ['replace','Remove and replace','×','Replace this design with a different concept.']
+  ['like','Like it','✓','Keep this design.'],
+  ['redo','Revise','↻','Improve the artwork while keeping this concept.'],
+  ['replace','Request replacement','×','Replace this design with a different concept.']
  ]
  const filter=elem('select'),review=elem('div','boardReview'),subject=elem('strong'),decisions=elem('nav'),result=elem('span')
  filter.setAttribute('aria-label','Filter designs by review')
- for(const [value,label] of [['','All designs'],['revised','Revised'],['new','Unreviewed'],['like','Liked'],['redo','Redo'],['replace','Replace']])filter.add(new Option(label,value))
+ for(const [value,label] of [['','All designs'],['revised','Revised'],['new','Unrated'],['like','Liked'],['redo','Revise'],['replace','Replacement requested'],['feedback','With feedback']])filter.add(new Option(label,value))
  filter.value=''
  filter.onchange=()=>populate(true)
  result.setAttribute('role','status')
@@ -43,7 +43,28 @@ const boardShop=(()=>{
   decisions.append(el)
   return el
  })
- review.append(subject,decisions,result)
+ const actions=elem('div','boardActions'),note=elem('textarea'),attach=elem('input')
+ function action(label,run){
+  const b=button(label,run);b.textContent=label;actions.append(b);return b
+ }
+ const progress=elem('small','boardProgress')
+ const next=action('Next unrated →',()=>step(1,true))
+ const notes=action('Notes',()=>send('notes')),report=action('Report',()=>send('report'))
+ const cancel=action('Cancel queue',()=>send('cancel')),submit=action('Submit round',()=>send('submit'))
+ submit.className='boardSubmit'
+ note.rows=2;note.placeholder='What would you keep or change?';note.setAttribute('aria-label','Feedback')
+ note.oninput=()=>edit('note',note.value)
+ const image=elem('img'),images=elem('div','boardImages')
+ image.alt='Feedback reference';image.hidden=true
+ let fileTarget,reference
+ const addImage=button('Attach image',()=>{fileTarget=target();attach.click()})
+ addImage.textContent='＋ Image'
+ const remove=button('Remove image',()=>send('remove'))
+ remove.textContent='Remove image';remove.hidden=true
+ attach.type='file';attach.accept='image/*';attach.hidden=true
+ attach.onchange=()=>{if(attach.files[0])send('attach',{file:attach.files[0]},fileTarget);attach.value=''}
+ images.append(addImage,elem('small','','or paste with ⌘V'),attach,image,remove)
+ review.append(subject,decisions,result,progress,note,images,actions)
  const wheelsName=elem('b')
  swatches.append(wheelsName)
  const wheelButtons=wheels.map((name,i)=>{
@@ -63,19 +84,36 @@ const boardShop=(()=>{
  preview.append(elem('small','','GNARLY SKATES'),elem('h2','','Your board'),hero,labels,swatches,apply,status)
  search.oninput=()=>{entries[face].query=search.value;populate(false)}
 
- // The shop in Scribble Animator writes through the editor. A standalone
+ // The shop in Scribble Studio writes through the editor. A standalone
  // preview has its own private record, separate from the equipped ride.
  const embedded=window.parent&&window.parent!==window,reviewKey='scribble.skateboard-reviews.v1'
  let record={},ready=false,serial=0
  function decision(part,i){
   const item=record[part.id+':'+(i+1)]
-  if(item&&(item.edition??1)<edition(part.id,i))return 'revised'
-  return item?.name===part.items[i]?item.vote:''
+  if(item?.revised||item&&(item.edition??1)<edition(part.id,i))return 'revised'
+  return item?.name===part.items[i]?item.vote||'':''
  }
  function reviewPanel(){
   const part=entries[face],i=draft[part.index],value=decision(part,i)
   subject.textContent=part.title+' #'+(i+1)+' · '+part.items[i]+(value==='revised'?' · Revised':'')
   decisions.setAttribute('aria-label','Review '+subject.textContent)
+  const row=target(),data=record[row.id]||{}
+  const rated=part.items.filter((_,n)=>['like','redo','replace'].includes(decision(part,n))).length
+  progress.textContent=rated+' / '+part.items.length+' rated'
+  next.disabled=!ready||rated===part.items.length
+  note.disabled=!ready
+  if(note.value!==(data.note||''))note.value=data.note||''
+  notes.hidden=images.hidden=submit.hidden=!embedded
+  if(!embedded||!ready)cancel.hidden=report.hidden=true
+  if(!ready)submit.disabled=notes.disabled=true
+  else notes.disabled=false
+  addImage.disabled=remove.disabled=!ready||!!data.busy
+  addImage.textContent=data.busy?'Saving…':data.reference?'Change image':'＋ Image'
+  remove.hidden=!data.reference
+  if(reference!==data.reference){
+   reference=data.reference;image.hidden=true
+   if(reference)send('preview')
+  }
   votes.forEach((el,j)=>{
    el.disabled=!ready
    el.setAttribute('aria-pressed',value===choices[j][0])
@@ -94,54 +132,107 @@ const boardShop=(()=>{
   const part=entries[face],value=decision(part,i),choice=value==='revised'
    ?['revised','Revised','✦','New artwork ready for review.']
    :choices.find(row=>row[0]===value)
-  badge.hidden=!choice
+  const row=record[part.id+':'+(i+1)]
+  badge.hidden=!choice&&!row?.note&&!row?.reference
   badge.setAttribute('data-vote',value)
-  badge.textContent=choice?.[2]||''
+  badge.textContent=choice?.[2]||'•'
   el.title=choice?.[3]||''
   el.setAttribute('aria-label',part.title+' '+(i+1)+' · '+part.items[i]+(choice?' · '+choice[1]:''))
  }
+ function target(){
+  const part=entries[face],i=draft[part.index]
+  return {id:part.id+':'+(i+1),name:part.items[i],edition:edition(part.id,i)}
+ }
+ function send(action,extra={},row=target()){
+  if(!embedded)return
+  window.parent.postMessage({boardReview2:action,serial:action==='preview'?serial:++serial,...row,...extra},'*')
+ }
  function vote(choice){
+  edit('vote',decision(entries[face],draft[entries[face].index])===choice?'':choice)
+ }
+ function edit(field,value){
   if(!ready)return
-  const part=entries[face],i=draft[part.index],number=i+1,name=part.items[i]
-  const vote=decision(part,i)===choice?'':choice
-  const id=part.id+':'+number,next={...record}
-  const revision=edition(part.id,i)
-  if(vote)next[id]={name,vote,edition:revision}
-  else delete next[id]
+  const row=target(),old=record[row.id],item={...old,...row,[field]:value,revised:false}
+  const next={...record}
+  if(item.vote||item.note||item.reference)next[row.id]=item
+  else delete next[row.id]
   if(embedded){
-   result.textContent='Saving…'
-   window.parent.postMessage({boardReview:'vote',face:part.id,number,name,vote,edition:revision,serial:++serial},'*')
+   send(field,{[field]:value},row);result.textContent='Saving…'
   }else{
    try{localStorage.setItem(reviewKey,JSON.stringify(next));result.textContent='Saved in this browser.'}
    catch{result.textContent='Couldn’t save this review.';return}
   }
-  record=next;refreshReview()
+  record=next
+  if(field==='vote')refreshReview()
+  else{for(const card of shown)if(card.i===draft[entries[face].index])mark(card);reviewPanel()}
  }
+ function step(delta,unrated=false){
+  const part=entries[face],id=part.index
+  const list=unrated?part.items.map((_,i)=>i):shown.map(r=>r.i)
+  let start=list.indexOf(draft[id])
+  if(start<0&&delta<0)start=0
+  for(let j=1;j<=list.length;j++){
+   const i=list[(start+j*delta+list.length)%list.length]
+   if(unrated&&!['','revised'].includes(decision(part,i)))continue
+   if(!shown.some(r=>r.i===i)){search.value=part.query=filter.value=part.filter='';populate(false)}
+   choose(id,i);shown.find(r=>r.i===i)?.el.scrollIntoView?.({block:'nearest'})
+   return
+  }
+ }
+ function showEntry(id){
+  const [type,n]=id.split(':'),i=entries.findIndex(e=>e.id===type)
+  if(i<0||!entries[i].items[n-1])return
+  if(!active)document.getElementById('skateboards').click()
+  switchTo(i);filter.value=search.value=entries[i].query=entries[i].filter=''
+  choose(entries[i].index,n-1);populate(true)
+  note.focus()
+ }
+ section.addEventListener?.('keydown',e=>{
+  if(!active||!ready||e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+  if(e.repeat)return
+  const k=e.key.toLowerCase()
+  if(k==='n')step(1,true)
+  if(k==='l'||k==='r')vote(k==='l'?'like':'redo')
+ })
+ if(embedded)window.addEventListener('paste',e=>{
+  if(!active||!ready)return
+  const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))
+  if(file){e.preventDefault();send('attach',{file})}
+ })
  if(embedded)window.addEventListener('message',event=>{
   const msg=event.data
-  if(event.source!==window.parent||!msg?.boardReview)return
-  if(msg.boardReview==='loaded'){
-   record=msg.record;ready=true
-   result.textContent=''
-   if(active)refreshReview()
-  }else if(msg.serial===serial){
-   if(msg.boardReview==='invalid')result.textContent='Design changed. Reopen the shop before reviewing.'
-   if(msg.boardReview==='saved')result.textContent=msg.ok?'Saved in Object Reviews.json':msg.local?'Saved in app only. Check Object Reviews.json.':'Couldn’t save this review.'
+  if(event.source!==window.parent||!msg?.boardReview2)return
+  if(msg.focus&&!active)document.getElementById('skateboards').click()
+  if(msg.select)return showEntry(msg.select)
+  if(msg.image){
+   if(reference===msg.ref){image.src=msg.image;image.hidden=false}
+   return
+  }
+  if(msg.error){result.textContent=msg.error;return}
+  if(msg.serial<serial||!msg.record)return
+  const initial=!ready
+  record=msg.record;ready=true
+  const state=msg.state
+  result.textContent=[state.save,state.notice].filter(Boolean).join(' · ')
+  submit.textContent=state.submitLabel;submit.disabled=state.disabled
+  report.hidden=!state.report;cancel.hidden=!state.queued
+  if(active){
+   if(initial)refreshReview()
+   else{for(const card of shown)mark(card);reviewPanel()}
   }
  })
  function loadReviews(){
-  if(ready)return
   if(embedded){
    result.textContent='Loading reviews…'
-   window.parent.postMessage({boardReview:'load'},'*')
-   window.setTimeout?.(()=>{if(!ready)result.textContent='Reopen Scribble Animator to enable skateboard reviews.'},3500)
+   send('load')
+   window.setTimeout?.(()=>{if(!ready)result.textContent='Reopen Scribble Studio to enable skateboard reviews.'},3500)
   }else try{
    const data=JSON.parse(localStorage.getItem(reviewKey)??'{}')
    if(!data||typeof data!=='object'||Array.isArray(data))throw Error()
    record=data;ready=true
   }catch{result.textContent='Couldn’t load saved reviews.'}
  }
-
  // Draw the same portrait artwork as the game, with grip bolts and the
  // underside's two trucks in their actual positions. Swatches show bare art.
  function draw(ctx,i,under,wheel){
@@ -212,7 +303,10 @@ const boardShop=(()=>{
   for(const [i,name] of items.entries()){
    if(needle&&!name.toLowerCase().includes(needle)&&String(i+1)!==needle)continue
    const value=decision(entries[face],i)
-   if(filter.value&&filter.value!==(value||'new'))continue
+   if(filter.value==='feedback'){
+    const row=record[entries[face].id+':'+(i+1)]
+    if(!row?.note&&!row?.reference)continue
+   }else if(filter.value&&filter.value!==(value||'new'))continue
    const el=button(name,()=>choose(index,i))
    const art=elem('canvas')
    art.width=124;art.height=416
@@ -268,7 +362,7 @@ const boardShop=(()=>{
   show(){
    active=true;sync();loadReviews()
    section.classList.add('skateFitting');section.replaceChildren(preview,catalog)
-   footer.textContent='Click a review choice again to clear it. Only Equip skateboard changes your ride.'
+   footer.textContent='← → Browse · L Like · R Revise · N Next unrated · Equip skateboard changes your ride.'
    switchTo(face)
   },
   hide(){
