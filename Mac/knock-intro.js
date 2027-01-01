@@ -75,18 +75,20 @@ function playKnockIntro(){
  card.globalCompositeOperation='destination-out'
  knockMark(card)
  // Paint both the cutouts and the face of the card. Only the face travels away.
+ const blank=layer(1600,1200)
+ blank.drawImage(card.canvas,0,0)
  const mist=layer(280,280)
  const fog=mist.createRadialGradient(140,140,0,140,140,140)
- fog.addColorStop(0,'#100f0eee');fog.addColorStop(.56,'#100f0e98');fog.addColorStop(1,'#100f0e00')
+ fog.addColorStop(0,'#100f0eaf');fog.addColorStop(.55,'#100f0e38');fog.addColorStop(1,'#100f0e00')
  mist.fillStyle=fog;mist.fillRect(0,0,280,280)
- const passes=[[1.14,.56,-14,603,70,120],[1.74,.55,603,-14,230,120],[2.36,.32,-6,211,357,72]]
+ const passes=[[1.14,.56,-14,603,70,126],[1.74,.55,603,-14,230,126],[2.36,.32,-6,211,357,72]]
  let stamps=0
  function spray(t){
   while(stamps<passes.length*101){
    const [start,duration,from,to,y,r]=passes[Math.floor(stamps/101)]
    const u=stamps%101/100
    if(t<start+duration*u)break
-   const x=from+(to-from)*u,h=y+6*Math.sin(7*u)+Math.random()*5
+   const x=from+(to-from)*u,h=y+10*Math.sin(8*u)+Math.random()*5
    paint.drawImage(mist.canvas,x-r,h-r,r*2,r*2)
    paint.fillStyle=ink
    for(let i=0;i<95;i++){
@@ -95,8 +97,12 @@ function playKnockIntro(){
    }
    stamps++
   }
+  card.globalCompositeOperation='copy'
+  card.drawImage(blank.canvas,-105,-104,800,600)
   card.globalCompositeOperation='source-atop'
+  card.globalAlpha=.93
   card.drawImage(paint.canvas,-105,-104,800,600)
+  card.globalAlpha=1
  }
  let tick=-1,zero
  function draw(now){
@@ -132,7 +138,7 @@ function playKnockIntro(){
    c.save()
    c.translate(-295,-196)
    c.strokeStyle=c.fillStyle=ink
-   if(still||t>=2.68)knockMark(c)
+   if(still||t>=2.84)knockMark(c)
    else{
     // The moving paint front is seen through the stencil.
     c.beginPath();c.rect(-95,-95,780,580);c.clip()
