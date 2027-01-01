@@ -8,6 +8,8 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  #lacesDebug{position:fixed;z-index:2147483646;top:max(6px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));pointer-events:auto;font:700 14px Nunito,system-ui;color:#fff9e9;touch-action:manipulation}
  #lacesDebug [hidden]{display:none!important}
  #lacesDebug button{appearance:none;cursor:pointer;border:0;border-radius:12px;background:#414941;color:inherit;font:inherit;min-height:44px;padding:0 12px;touch-action:manipulation}
+ #lacesDebug .makeDefault{background:#fff9e9;color:#242b26;flex:1}
+ #lacesDebug .makeDefault.saved{background:#bee7bf}
  #lacesDebug .flag{background:#ffcf3f;color:#211f1a;border:2px solid #211f1a}
  /* Pocket's stitched outline runs from y=5 to 56 on its 64-unit artboard.
     Keep its existing size and leave the entire 44pt debug hit area clear. */
@@ -41,7 +43,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   <path d="M16 16v8" stroke="black" stroke-width="1.6" stroke-linecap="round"/>
  </svg></button>
  <section id="debugPanel" aria-label="Debug" hidden>
- <header><strong>Debug · ${version}</strong><button class="done">Done</button></header>
+ <header><strong>Debug · ${version}</strong><button class="makeDefault" hidden>Make Default</button><button class="done">Done</button></header>
  <nav aria-label="Debug settings"><button aria-pressed="true">Camera &amp; shoes</button><button aria-pressed="false">Controls</button></nav>
  <div class="viewSliders"></div><div class="controlSliders" hidden></div>
  <footer><button class="reset">Reset</button><button class="flag">Mark bug</button></footer>
@@ -52,6 +54,26 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  for(const type of ['pointerdown','pointermove','pointerup','click','touchstart','touchmove','touchend','keydown','keyup','wheel'])
   root.addEventListener(type,e=>{if(e.key==='Escape')show(false);e.stopPropagation()})
  const saved=window.lacesDeviceSettings.normalize(profiles)
+ // The dedicated record survives the rolling event log and clearing playtest
+ // totals. Keep only the last explicit choice for this installation.
+ const family=/^iPad/.test(window.lacesDeviceFamily)?'tablet':'phone'
+ const defaultsKey='laces.defaults.v1',base={...saved[family]}
+ const makeDefault=get('.makeDefault')
+ if(mobile){
+  get('header strong').hidden=true
+  makeDefault.hidden=false
+  try{
+   const record=JSON.parse(localStorage.getItem(defaultsKey))
+   if(record?.device===family){
+    const clean=window.lacesDeviceSettings.normalize({[family]:record.settings})[family]
+    if(Object.keys(clean).every(k=>clean[k]===record.settings?.[k]))saved[family]=clean
+   }
+  }catch{} // Unavailable device storage still allows temporary adjustments.
+ }
+ function restoreLabel(){
+  makeDefault.classList.remove('saved')
+  makeDefault.textContent='Make Default'
+ }
  let profile=null
  const values={},fields={}
  const tabs=root.querySelectorAll('nav button')
@@ -61,7 +83,8 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   get('.controlSliders').hidden=!controls
   tabs[0].setAttribute('aria-pressed',String(!controls))
   tabs[1].setAttribute('aria-pressed',String(controls))
-  get('.status').textContent=controls?'Reset restores both control sizes.':'Follow camera only · Marks stay on device.'
+  restoreLabel()
+  get('.status').textContent=mobile?'Make Default saves all five settings.':controls?'Reset restores both control sizes.':'Follow camera only · Marks stay on device.'
   panel.scrollTop=0
  }
  tabs[0].onclick=()=>selectGroup(false)
@@ -72,7 +95,10 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   row.htmlFor=input.id;row.append(title,out);get(group).append(row,input)
   function set(v){values[name]=v;input.value=v;out.value=v+'%';input.setAttribute('aria-valuetext',out.value)}
   set(value)
-  input.oninput=()=>{set(input.valueAsNumber);apply(values[name])}
+  input.oninput=()=>{
+   restoreLabel();set(input.valueAsNumber);apply(values[name])
+   if(mobile)get('.status').textContent='Make Default saves all five settings.'
+  }
   input.onchange=()=>capture('adjust')
   fields[name]=v=>{set(v);apply(v)}
   return set
@@ -92,7 +118,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   setDeviceShoes(profile?.shoes)
   syncShoes(window.shoeScalePercent)
  }
- if(mobile)switchDevice(/^iPad/.test(window.lacesDeviceFamily)?'ipad':'iphone')
+ if(mobile)switchDevice(family==='tablet'?'ipad':'iphone')
  let events=[],last='',lastSave=0,lastError=-Infinity
  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))events=saved.slice(-80)}catch{}
  const round=v=>Math.round(v*100)/100
@@ -111,7 +137,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
    dashboard:!!window.playtestDashboard?.isOpen(),ride:window.WARDROBE?.ride?.kind||null,
    zoom:round(cam.zoom),fov:round(cam.fov),pageZoom:round(window.visualViewport?.scale||1)}
   const sig=JSON.stringify(mode),now=Date.now()
-  if(!panel.hidden)get('.detail').textContent=[mode.stage,mode.hud?'HUD visible':'HUD hidden',mode.zoom+'× camera',mode.pageZoom+'× page'].join(' · ')
+  if(!panel.hidden)get('.detail').textContent=[mobile?version:null,mode.stage,mode.hud?'HUD visible':'HUD hidden',mode.zoom+'× camera',mode.pageZoom+'× page'].filter(Boolean).join(' · ')
   if(event==='state'&&(sig===last||now-lastSave<1000))return
   last=sig;lastSave=now
   const {jump:jumpScale,joystick:joystickScale,...view}=values
@@ -128,7 +154,7 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
  function show(on){
   panel.hidden=!on;toggle.hidden=on||!mobile
   if(!on)selectGroup(false)
-  if(on){syncShoes(window.shoeScalePercent);get('.status').textContent='Follow camera only · Marks stay on device.';capture('open')}
+  if(on){syncShoes(window.shoeScalePercent);get('.status').textContent=mobile?'Make Default saves all five settings.':'Follow camera only · Marks stay on device.';capture('open')}
  }
  if(!mobile){
   toggle.hidden=true
@@ -137,7 +163,25 @@ window.installPlaytestDebug = function({menu,launch,shoeTools,profiles,setDevice
   launch.append(button)
  }
  toggle.onclick=()=>show(true);get('.done').onclick=()=>show(false)
+ if(mobile)makeDefault.onclick=()=>{
+  const settings={...values,shoes:window.shoeScalePercent}
+  const record={at:Date.now(),version,device:family,base,settings}
+  try{
+   localStorage.setItem(defaultsKey,JSON.stringify(record))
+  }catch{
+   restoreLabel()
+   makeDefault.textContent='Save failed · Retry'
+   get('.status').textContent='Could not save. Previous defaults kept.'
+   return
+  }
+  profile=saved[family]=settings
+  capture('makeDefault')
+  makeDefault.classList.add('saved')
+  makeDefault.textContent='Saved ✓'
+  get('.status').textContent='All five saved for the next playtest read.'
+ }
  get('.reset').onclick=()=>{
+  restoreLabel()
   const controls=root.classList.contains('tuningControls')
   for(const name of controls?['joystick','jump']:['distance','height','shoes'])fields[name](profile?.[name]??100)
   if(!controls&&(state==='play'||state==='near')&&talk===null&&!window.INTRO?.lockInput&&!window.INTRO?.hold){

@@ -2,7 +2,7 @@
 ;window.lacesDeviceSettings=(()=>{
  const key='scribble.deviceSettings.v1'
  const defaults=Object.freeze({
-  phone:Object.freeze({distance:70,height:110,shoes:150,joystick:100,jump:100}),
+  phone:Object.freeze({distance:70,height:110,shoes:150,joystick:150,jump:150}),
   tablet:Object.freeze({distance:100,height:100,shoes:100,joystick:100,jump:100})
  })
  const limits={distance:170,height:140,shoes:150,joystick:150,jump:150}

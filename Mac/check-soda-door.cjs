@@ -122,7 +122,8 @@ assert(door.rotation.y===0&&!I.busy)
 r.hidden=false
 Object.assign(r.o,{x:15,z:-12,editScale:1.45});root.rotation.y+=.72
 Object.assign(wall,{x:r.o.x,z:r.o.z,editRotation:.72,hx:wall.hx*1.45,hz:wall.hz*1.45})
-start();world.shoeStick.weight=()=>.5;inp.F=true;tick(130)
+// Half walking speed is now 10% of the usable stick range.
+start();world.shoeStick.weight=()=>.1;inp.F=true;tick(130)
 assert(!I.busy&&door.rotation.y>0,'Slow thumbstick approach to resized, rotated site')
 tick(130);finish()
 assert(I.on&&I.roomKey==='soda209')

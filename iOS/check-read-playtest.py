@@ -1,0 +1,75 @@
+"""Offline checks for read-playtest.py. No connected device required."""
+import io
+import json
+import runpy
+import sqlite3
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+reader = runpy.run_path(str(Path(__file__).with_name("read-playtest.py")))
+base = dict(distance=70, height=110, shoes=150, joystick=100, jump=100)
+settings = dict(distance=170, height=140, shoes=70, joystick=75, jump=150)
+row = dict(at=1800000000000, version="2.18.913", device="phone", settings=settings, base=base)
+
+
+class ReaderTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "localstorage.sqlite3"
+        self.db = sqlite3.connect(self.path)
+        self.addCleanup(self.db.close)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("CREATE TABLE ItemTable(key TEXT PRIMARY KEY, value BLOB)")
+
+    def save(self, key, value):
+        payload = value if isinstance(value, bytes) else json.dumps(value).encode("utf-16le")
+        self.db.execute("INSERT OR REPLACE INTO ItemTable VALUES (?,?)", (key, payload))
+        self.db.commit()
+
+    def snapshot(self):
+        return reader["read_snapshot"](self.path)
+
+    def test_legacy_and_invalid(self):
+        self.save("laces.playtest.v1", {"plays": 1})
+        self.save("laces.debug.v1", [{"kind": "zoom"}])
+        legacy = dict(totals={"plays": 1}, events=[{"kind": "zoom"}], defaults=None)
+        self.assertEqual(self.snapshot(), legacy)
+        for invalid in [b"\xff", b"{", [], {}, dict(row, device="desktop"), dict(row, at=True),
+                        dict(row, at=0), dict(row, version=913), dict(row, version="oops"),
+                        dict(row, settings=None), dict(row, base={})]:
+            self.save("laces.defaults.v1", invalid)
+            self.assertEqual(self.snapshot(), legacy)
+        for field, (low, high) in reader["LIMITS"].items():
+            for value in (low-5, high+5, low+1, low+0.5, str(low), True):
+                for key in ("settings", "base"):
+                    self.save("laces.defaults.v1", dict(row, **{key: dict(base, **{field: value})}))
+                    self.assertEqual(self.snapshot(), legacy)
+
+    def test_output(self):
+        self.save("other", {"secret": "omitted"})
+        self.save("laces.defaults.v1", dict(row, extra=True, settings=dict(settings, extra=True)))
+        first = self.snapshot()
+        self.assertEqual(first, dict(totals=None, events=None, defaults=row))
+        self.save("laces.defaults.v1", dict(row, device="tablet", at=row["at"]+1))
+        latest = self.snapshot()
+        self.assertEqual(latest["defaults"]["device"], "tablet")
+        for watch in (False, True):
+            output = io.StringIO()
+            argv = ["reader", "--device", "mock"] + (["--watch"] if watch else [])
+            with redirect_stdout(output), patch("sys.argv", argv), patch("time.sleep"), \
+                    patch.dict(reader["main"].__globals__, fetch=unittest.mock.Mock(
+                        side_effect=[first, first, latest, KeyboardInterrupt])):
+                if watch:
+                    self.assertRaises(KeyboardInterrupt, reader["main"])
+                    self.assertEqual([json.loads(s) for s in output.getvalue().splitlines()], [first, latest])
+                else:
+                    self.assertEqual(reader["main"](), 0)
+                    self.assertEqual(json.loads(output.getvalue()), first)
+
+
+if __name__ == "__main__":
+    unittest.main()

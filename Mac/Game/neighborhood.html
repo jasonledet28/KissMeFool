@@ -10556,7 +10556,10 @@ function step(dt){
   const climb=P.grounded&&stairGait.run&&!globalThis.WARDROBE?.ride;
   const pace=climb?clamp(stairGait.run/SHOE_STEP,.62,.9):1;
   const luckyPace=!motion&&dir>0&&!climb&&globalThis.LUCKY_LACES?.equipped()?1.20:1;
-  let stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*dir*dt;
+  // Just the first fifth of travel past neutral eases into a walk.
+  // Steering, riding and gesture detection still use the raw stick axes.
+  const walkDir=clamp(dir*5,-1,1);
+  let stride=motion?roll*dt:WALK*(walkPercent/100)*luckyPace*(globalThis.WALK_MUL||1)*(1-.51*shoeCrawl)*pace*walkDir*dt;
   if(!motion&&globalThis.INTRO?.firstGum&&INTRO.stage==='first')
     stride=INTRO.lessonStride(stride,dt);
   if(P.grounded&&!inp.J&&dir>0)forwardStride=motion?Math.max(stride,.001):stride;

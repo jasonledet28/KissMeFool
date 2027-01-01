@@ -1,4 +1,4 @@
-"""Read saved Laces playtest totals and recent events from a paired development device."""
+"""Read Laces totals, recent events and the latest device defaults (percent) from a paired device."""
 import argparse
 import json
 import re
@@ -9,6 +9,31 @@ import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
+
+
+# Match Mac/device-settings.js. Never silently substitute a different setting.
+LIMITS = {"distance": (70, 170), "height": (70, 140), "shoes": (70, 150),
+          "joystick": (75, 150), "jump": (75, 150)}
+
+
+def read_defaults(row):
+    if not isinstance(row, dict):
+        return None
+    at, version, device = row.get("at"), row.get("version"), row.get("device")
+    if (type(at) is not int or not 0 < at < 2**53 or device not in ("phone", "tablet")
+            or not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)):
+        return None
+    result = {"at": at, "version": version, "device": device}
+    for name in ("settings", "base"):
+        profile = row.get(name)
+        if not isinstance(profile, dict):
+            return None
+        for field, (low, high) in LIMITS.items():
+            n = profile.get(field)
+            if type(n) is not int or not low <= n <= high or n % 5:
+                return None
+        result[name] = {field: profile[field] for field in LIMITS}
+    return result
 
 
 def device_command(device, *args):
@@ -25,11 +50,18 @@ def device_command(device, *args):
 def read_snapshot(path):
     # Open only the temporary copy. SQLite reads pending commits from the adjacent WAL.
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        rows = db.execute("SELECT key,value FROM ItemTable WHERE key IN (?,?)",
-                          ("laces.playtest.v1", "laces.debug.v1"))
-        values = {key: json.loads(value) for key, value in rows}
-    if values:
-        return {"totals": values.get("laces.playtest.v1"), "events": values.get("laces.debug.v1")}
+        rows = db.execute("SELECT key,value FROM ItemTable WHERE key IN (?,?,?)",
+                          ("laces.playtest.v1", "laces.debug.v1", "laces.defaults.v1"))
+        values = {}
+        for key, value in rows:
+            try:
+                values[key] = json.loads(value)
+            except (ValueError, TypeError, RecursionError):
+                continue  # One damaged entry must not hide the other reports.
+    report = {"totals": values.get("laces.playtest.v1"), "events": values.get("laces.debug.v1"),
+              "defaults": read_defaults(values.get("laces.defaults.v1"))}
+    if any(value is not None for value in report.values()):
+        return report
 
 
 def fetch(device):
