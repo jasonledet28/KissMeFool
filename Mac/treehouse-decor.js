@@ -6,11 +6,11 @@ const treehouseDecor=(()=>{
  chair.id='decorateHome'
  chair.hidden=true
  chair.setAttribute('aria-label','Decorate treehouse')
- // Reuse the watch's hand-inked rim, keeping its X specific to dismissals.
+ chair.innerHTML=decorateChairArt
+ // Done and the selection controls keep the shared round rim.
  const rim=document.querySelector('#mapClose svg path').outerHTML
  const round=icon=>'<svg class="roundArt" aria-hidden="true" viewBox="0 0 48 48">'+rim+
   '<g transform="translate(10 10)"><svg width="28" height="28">'+icon+'</svg></g></svg>'
- chair.innerHTML=round(decorCategoryIcons['Living room'])
  panel.id='decorateRoom'
  panel.setAttribute('aria-label','Decorate treehouse')
  const controls=(()=>{
@@ -36,6 +36,7 @@ const treehouseDecor=(()=>{
  #decorateHome{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:max(40px,var(--ui-top,40px));width:var(--ui-button-primary);height:var(--ui-button-primary);cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
  body:has(#watchTask:not([hidden]),.taskAlert:not([hidden]),#gumCount[style*="display: flex"],#mHud[style*="display: block"],#p2Timer[style*="display: block"]) #decorateHome{top:calc(var(--task-top,var(--ui-top,12px)) + 72px)}
  #decorateHome>svg,#decorateRoom button>svg.roundArt{display:block;width:100%;height:100%;pointer-events:none}
+ #decorateHome>svg{filter:drop-shadow(0 3px 1px #2c231744)}
  #decorateHome:active>svg{scale:.96}
  #decorateRoom{--paper:#fcfaf4;--ink:#1a1a1a;--gold:#ffda68;--mint:#97e4aa;--side:max(40px,var(--ui-side,40px));--top:max(40px,var(--ui-top,40px));--bottom:max(40px,var(--ui-bottom,40px));--tray:clamp(222px,32vw,386px);margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;background:var(--paper);color:var(--ink);border:0;padding:0;font:900 clamp(14px,1.6vw,17px)/1.12 Nunito,ui-rounded,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}
  #decorateRoom[open]{display:grid;grid-template-columns:minmax(0,1fr) var(--tray)}

@@ -24,7 +24,12 @@ assert(figures.items.slice(-2).every(t=>t.series==='Kiss Me You Fool'))
 assert.equal(furniture.items.length,200)
 // Each piece must appear under exactly one room icon as well as All.
 {
- const {rooms,icons}=vm.runInNewContext(script('decor-scenes')+'\n;({rooms:decorScenes(items),icons:decorCategoryIcons})',{items:furniture.items})
+ const {rooms,icons,chair}=vm.runInNewContext(script('decor-scenes')+'\n;({rooms:decorScenes(items),icons:decorCategoryIcons,chair:decorateChairArt})',{items:furniture.items})
+ // Keep the entry artwork independent of the Living room filter.
+ assert.match(chair, /fill="#fff9e9"/)
+ assert.doesNotMatch(chair, /stroke-dasharray|#ffd34e|#ef5948/)
+ assert.match(icons['Living room'], /fill="#ef5948"/)
+ assert.doesNotMatch(icons['Living room'], /M32 30C29 27/)
  const categories=['All',...rooms.map(room=>room.name)]
  assert.deepEqual(Object.keys(icons).sort(),categories.slice().sort())
  assert.equal(new Set(Object.values(icons)).size,categories.length)
@@ -51,6 +56,7 @@ assert.deepEqual(Array.from(furniture.items.slice(0,12),a=>a.id),[
 const district=vm.runInNewContext(script('street-art')+';streetKit')
 furniture.palette=()=>district.colors(3)
 const decor=script('treehouse-decor')
+assert.match(decor,/chair\.innerHTML=decorateChairArt\b/)
 // A gap stays scroll-only when a touch browser redirects pointerdown to
 // a neighboring button. Check both tray orientations and pointer release.
 assert.doesNotMatch(decor,/aria-label="Zoom (in|out)"/)

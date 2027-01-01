@@ -855,7 +855,7 @@ const playTabs=[
  {title:'Mini Tasks',groups:[]},
  {title:'Scenes',groups:[['Quick starts',[
   ['scene','My scene','Start at the green pin.'],
-  ['treehouse','Treehouse','Go inside and tap the yellow chair to decorate.'],
+  ['treehouse','Treehouse','Tap the cream chair at the top of the screen to decorate.'],
   ['bodega','Bodega','Walk around the storefront at 7th Avenue and Montgomery Place.'],
   ['six','Meet the six','Mountain Guy, Ghost, Graffiti Kid, Mrs. Bloom, Coffee Cop and Broccoli. Walk around them or try an action together.'],
   ...rigBatches.map((parts,i)=>['rigs-'+i,'Rig Review · Round '+(i+1),parts.map(p=>p.split(' ·')[0]).join(', ')]),

@@ -1,3 +1,14 @@
+// The cream armchair opens Decorate. The coral chair filters the drawer.
+const decorateChairArt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="#261f1b" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#b96c47" d="M16.5 61 15 73.5l7.6.5 4.2-12.5m26.7.5 4.4 12 7.4-.9-2.1-12Z"/>
+  <path fill="#fff9e9" d="M12 39C11.4 11.5 13.3 6.2 37.4 5.7 63 5 67.7 8 67.4 38L62 56H17Z"/>
+  <path stroke="none" fill="#efdfbf" d="M15 31Q23.4 28 26.6 38.7C34 36.7 45 37.2 53.6 38.3Q57 28.2 65 30.3L60.6 47H18Z"/>
+  <path fill="#fff9e9" d="M9 49.1C-3.2 38 11.8 24.2 20 34.3 22.7 37.5 22.8 46 23.3 52.6L56.8 52C57.1 44.5 57 36 61.4 33.1 71.7 26.4 82.5 40.1 71.4 49.5L70.6 59.1Q70 65.8 63.6 66C48 67 32 67.2 16.6 66Q9.6 65.8 9.5 58.6Z"/>
+  <path stroke="none" fill="#efdfbf" d="M11.4 49.4Q16 51.2 18.6 47.2Q18.2 54 11.4 53ZM69 49.4Q64 51.2 61.8 47.2Q62.2 53.8 69 53ZM20.5 51Q19.3 59.4 28 59.5L52 59Q60 58.9 59.6 51Z"/>
+  <path fill="#fff9e9" stroke-width="3.3" d="M23.3 54.4C21.7 46.5 22.3 43 29 42.7Q40 42 50.8 42.5C57.4 42.6 58.3 46.8 56.7 54.2Q41.1 56 23.3 54.4Z"/>
+  <path stroke-width="2" d="M9 49q2 1.7 5.3 1.4M71.3 49.3q-2.2 1.6-5.4 1.4"/>
+</svg>`
+
 // The category icons are independent of the furniture models and the room filters.
 // One silhouette per tab, drawn for the small size of the treehouse tray.
 const decorCategoryIcons=(()=>{
@@ -19,7 +30,6 @@ const decorCategoryIcons=(()=>{
   'Living room':icon(
    p(wood,'M14 49L13 57H19L22 49M42 49L45 57H51L50 49')+
    p(salmon,'M11 34C10 13 12 8 31 8S54 11 53 34L48 47H14Z')+
-   spot(red,'M32 30C29 27 22 23 25 19Q28 15 32 20C39 11 45 23 32 30Z')+
    p(red,'M9 39C-2 29 16 19 19 33L20 41H44L45 33C47 20 66 28 55 39L54 47Q54 52 49 52Q34 54 14 52Q9 52 9 47Z')+
    p(salmon,'M20 42Q17 33 25 33L40 33Q47 33 44 42Q32 44 20 42Z')),
   Bedroom:icon(
