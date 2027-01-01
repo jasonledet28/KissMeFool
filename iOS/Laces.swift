@@ -120,7 +120,7 @@ final class GameController: UIViewController, WKNavigationDelegate,
         hold.delegate = self
         game.addGestureRecognizer(hold)
         view = game
-        start(game)
+        start(game, coldLaunch: true)
     }
 
     override func viewDidLoad() {
@@ -168,12 +168,14 @@ final class GameController: UIViewController, WKNavigationDelegate,
         diagnostics.record(.memoryWarning)
     }
 
-    private func start(_ game: WKWebView) {
+    private func start(_ game: WKWebView, coldLaunch: Bool = false) {
         pageReady = false
         guard let entry = Bundle.main.url(forResource: "Menu", withExtension: "html", subdirectory: "Game") else {
             preconditionFailure("Run iOS/prepare.py before building Laces")
         }
-        game.loadFileURL(entry, allowingReadAccessTo: entry.deletingLastPathComponent())
+        var menu = URLComponents(url: entry, resolvingAgainstBaseURL: false)
+        if !coldLaunch { menu?.fragment = "return" }
+        game.loadFileURL(menu?.url ?? entry, allowingReadAccessTo: entry.deletingLastPathComponent())
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {

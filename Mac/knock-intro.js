@@ -79,11 +79,6 @@ function playKnockIntro(){
  const fog=mist.createRadialGradient(140,140,0,140,140,140)
  fog.addColorStop(0,'#100f0eee');fog.addColorStop(.56,'#100f0e98');fog.addColorStop(1,'#100f0e00')
  mist.fillStyle=fog;mist.fillRect(0,0,280,280)
- const print=layer(1600,1200)
- print.scale(2,2);print.translate(105,104)
- print.strokeStyle=ink
- knockMark(print)
- print.globalCompositeOperation='source-atop'
  const passes=[[1.14,.56,-14,603,70,120],[1.74,.55,603,-14,230,120],[2.36,.32,-6,211,357,72]]
  let stamps=0
  function spray(t){
@@ -107,7 +102,7 @@ function playKnockIntro(){
  function draw(now){
   zero??=now
   const elapsed=(now-zero)/1000,t=still?3.6:elapsed
-  if(elapsed>=(still?.85:4.35))return finish()
+  if(elapsed>=(still ? .85 : 4.35))return finish()
   const ratio=Math.min(2,devicePixelRatio,2048/screen.clientWidth)
   const w=Math.round(screen.clientWidth*ratio),h=Math.round(screen.clientHeight*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -133,13 +128,14 @@ function playKnockIntro(){
   c.save()
   c.translate(w/2,h/2);c.scale(scale,scale)
   if(t>=1.14){
-   if(!still&&stamps<303)spray(t)
+   if(!still&&stamps<passes.length*101)spray(t)
    c.save()
    c.translate(-295,-196)
    c.strokeStyle=c.fillStyle=ink
    if(still||t>=2.68)knockMark(c)
    else{
     // The moving paint front is seen through the stencil.
+    c.beginPath();c.rect(-95,-95,780,580);c.clip()
     c.drawImage(paint.canvas,-105,-104,800,600)
    }
    c.restore()

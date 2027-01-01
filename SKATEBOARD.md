@@ -21,11 +21,11 @@ After earning the board, start **Physical Activity → Skatepark** to mount the 
 | Forward | Push to accelerate. Release to coast. |
 | Back | Brake, then roll backward. From rest, reverse immediately. |
 | Left or Right | Carve. Steering reverses with travel direction, including while coasting backward. |
-| Hold Jump and turn while rolling | Wheel slide. Let go of the turn to ride normally. Release Jump and press again for an ollie. |
+| Hold Jump and turn while rolling | Wheel slide. Straighten out to restore grip. On the touchscreen, Jump keeps charging. A keyboard skid uses the current Space press. |
 | Tap Jump again beside a solid object such as a tree, bench, fence or step | Hold the second press to stay planted and steer. Release to spring in the new direction. The plant releases automatically at 0.75 seconds. Works on foot too. |
 | Tap Jump | Small ollie. |
 | Hold Jump, then release | The yellow meter fills below the board. Release for a higher ollie. The shoe tops dip slightly while the soles and deck stay down. |
-| Tap Jump again in the air with the stick centered | Kickflip. During lessons, hold a turn on this second tap for a spin. |
+| Slide off Jump on a ride | Launch immediately with one trick. Steering stays on the other thumb. |
 | Jump along a rail or stoop | Catch automatically when close and aligned. Jump off or ride to the end. |
 | Tap the board or the exit under the watch | Hop off. The board keeps rolling until it stops. |
 
@@ -33,18 +33,21 @@ On a keyboard, use W/S or Up/Down, A/D or Left/Right, and Space for Jump.
 
 ## Free skating tricks
 
-Keep holding Up or W through takeoff to ride forward into a plain ollie. To kickflip, release the key and press it again in the air. On a touch screen, recenter the stick and push it up again. If you started with the stick centered, tap Up after Jump.
+On touch, press Jump and lift inside the circle for a plain ollie. Hold for more height. To choose a trick, slide the same finger across the top or side of Jump. The board launches when the finger crosses the edge. Steering with the other thumb doesn’t select a trick. You can lift or slide back inside without triggering another jump.
 
-Pick one trick per jump, at any charge level. You can choose Down, Left or Right at takeoff or in the air. The stronger axis wins on a diagonal. Left or right wins a tie.
+| Slide off Jump | Keyboard | Trick | What to look for |
+| --- | --- | --- | --- |
+| ← Left | Left | Frontside 360 | Both shoes stay planted and turn with the board. |
+| ↖ Up-left | Down | 360 Shove-it | The deck spins flat under the shoes. |
+| ↑ Up | Fresh Up | Kickflip | The deck rolls under both shoes. |
+| ↗ Up-right | — | Heelflip | The deck rolls the other way. |
+| → Right | Right | Tre Flip | The deck spins and flips at the same time. |
 
-| Direction | Trick | What to look for |
-| --- | --- | --- |
-| Fresh Up or a second Jump with the stick centered | Kickflip | The deck rolls under both shoes. |
-| Down | 360 Shove-it | The deck spins flat under the shoes. |
-| Left | Frontside 360 | Both shoes stay planted and turn with the board. |
-| Right | Tre Flip | The deck spins and flips at the same time. |
+On the keyboard, hold Up or W through takeoff for a plain ollie. Release and press it again in the air for a Kickflip, or tap Space a second time with the direction keys released. Choose Down, Left or Right at takeoff or in the air. The first trick stays selected through landing.
 
-Ollie's lessons keep the original kickflip and spin controls at every height. Near a wall, the second press still plants a foot. A rail catch ends the trick.
+In Ollie’s park lesson, swipe up for the Kickflip and left for the Spin. On a keyboard, press Space again in the air, adding a turn for the Spin. A second press near a wall still plants a foot. A rail catch ends the trick.
+
+The bike and scooter use the same five swipe directions. Each triggers that ride’s signature move, a Tuck on the bike or a Tailwhip on the scooter. Timed scooter routes still block jumps.
 
 ## Timing and contact
 
@@ -67,7 +70,7 @@ Use rounded upturned ends, dark grip tape, exposed honey-colored ply, orange whe
 1. Test pushes, braking, reverse steering, coasting and dismount at 20, 30 and 60 frames per second.
 2. Compare the idle, charged, airborne and landing poses from the side and from the chase camera. Check both quick taps and long holds.
 3. Ride the park rail and both stoop approaches. Repeat without jumping. Move or rotate a stair owner in the editor and check the contact again.
-4. Check the meter on a board, bike and scooter at partial and full charge. On a short screen, the bar can sit beside the wheels to clear the editor dock. Check that releasing, sliding, opening a menu, losing focus and getting off clear it. A canceled charge must never launch. Basketball keeps its own shot meter. Check touch controls on a device before signing off on mobile feel.
-5. Hold Up through two ollies. On the third, release and press Up in the air. Only that jump should flip. Repeat on W and the touch stick, then check that Tony Pigeon still does a heelflip on Up.
+4. Check the meter on a board, bike and scooter at partial and full charge. On a short screen, the bar can sit beside the wheels to clear the editor dock. Check that launching, opening a menu, losing focus and getting off clear it. A canceled charge must never launch. Basketball keeps its own shot meter. Check touch controls on a device before signing off on mobile feel.
+5. Hold Up through two ollies. On the third, release and press Up in the air. Only that jump should flip. Repeat on W. On touch, steer throughout the jump and verify only a Jump swipe adds a trick. Check that Tony Pigeon still does a heelflip on Up.
 
 Movement and poses live in `Mac/Game/neighborhood.html`. Look in `Mac/ink3d.js` for the board, `Mac/street-runtime.js` for editable park pieces, and `Mac/district-runtime.js` for neighborhood stairs.

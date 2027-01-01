@@ -6543,8 +6543,12 @@ function flightDrawing(mats,l,item,frame,draw){
   draw(m,'M-10 21L-11 2Q-12 -9 -1 -10Q10 -11 10 1L13 20Z',3.7,cream,ink)
   draw(m,'M-8 16L11 15',1.8,'none','#457973')
  }else if(l.id==='saucer'){
-  const ground=local(f.ground).translate(0,96).scale(1+f.lift*.008,1)
-  draw(ground,'M-40 0a40 4 0 1 0 80 0a40 4 0 1 0 -80 0Z',0,'#dfd9c8','none')
+  // Keep the oval on the drawing board. The street already draws
+  // one hatched shadow on the ground beneath this exact pose.
+  if(!mats.streetShadow){
+   const ground=local(f.ground).translate(0,96).scale(1+f.lift*.008,1)
+   draw(ground,'M-40 0a40 4 0 1 0 80 0a40 4 0 1 0 -80 0Z',0,'#dfd9c8','none')
+  }
   draw(base.translate(0,95),'M-61 -34l-7 10M-54 -32l-3 6M56 -35l6 9',2,'none',ink)
   const m=base.translate(0,82)
   draw(m,'M-62 -75C-55 -46 52 -46 62 -75Z',4,'#afd4c9',ink)

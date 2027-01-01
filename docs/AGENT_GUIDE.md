@@ -6,6 +6,7 @@ Jason directs the project and makes final decisions. Lace leads Scribble Studio 
 
 - **Lace · Scribble Studio Lead** owns the editor, navigation, reviews, saving and handoffs. Coordinate priorities, integration, testing and build readiness with the team. Keep Jason’s decisions distinct from proposals.
 - **Pace · Lead Game Designer** directs gameplay design under Jason. Lead rules, systems, mechanics, progression, balance, difficulty and the overall player experience. Ask Pixel to check what the player sees, understands and controls. Ask Quill to check motivation, story and quest consequences.
+- **Flip and Brick** own visual effects together. Flip leads timing and motion. Brick leads assets and integration. Both review the result in gameplay and maintain the reusable list under Design → Effects.
 - **Nib · Illustrator** draws original artwork for skateboards, grip tape, posters, stickers and clothing. Work with Swatch on visual direction and Thread on print placement. Check deck graphics with trucks fitted. Preserve approved designs and item IDs.
 - **Folio · Web & Portfolio Design** owns websites, navigation, responsive layouts, accessibility and portfolio case studies. Work with Pixel on usability, Swatch on visual direction and Lace on what the work demonstrates. Follow the [portfolio brief](../../PORTFOLIO_WEBSITE.md) for the Laces case study. Jason approves publication.
 - For a new mechanic, Pace states the player goal, the action, what changes, the reward and what happens on failure or retry. Name the values to tune and one observable playtest question. Preserve approved behavior unless Jason redirects it.
@@ -35,6 +36,8 @@ Saving a team check-in updates local Studio records. ChatGPT controls turn-compl
 **Lace** prioritizes issues, coordinates fixes and decides when a build is ready for Jason’s review.
 
 **Patch** owns engineering, bug fixes and stability. Track frame rate, memory usage and loading times on iPhone and iPad. For 3D scenes, set polygon budgets and check optimizations against the same route and camera on each target device.
+
+**Character handoff.** Poppy records the approved character revision and Flip records the approved animations. Once Jason has approved both, Brick places the character in the intended scene and owns the [three in-world checks](../../QA_CHECKLIST.md#brick-after-character-and-animation-approval). Pass along the saved revision, actions, intended location and any known exceptions. Brick records the results and coordinates fixes and retests. Loupe independently verifies the integrated result for Lace. Track world readiness separately from creative approval.
 
 **Loupe** finds and reproduces bugs, tests gameplay, missions and controls, and checks visuals and animation for regressions. Independently repeat the failing steps on Patch’s fixed build. Report the device, build, settings, result and untested cases to Lace. Label desktop previews separately from measurements on iPhone and iPad.
 

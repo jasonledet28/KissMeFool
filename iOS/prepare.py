@@ -65,6 +65,7 @@ if 'rigBatches' in choices:
     raise ValueError('Build Studio with the cleaned Playtest menu before exporting')
 (out/'sample.js').write_text('window.sampleMouse='+sample)
 (out/'starts.js').write_text(choices)
+shutil.copyfile(here.parent/'Mac/knock-intro.js',out/'knock-intro.js')
 for name in ['PlaytestMenu.css','menu.js','route.js']:
     shutil.copyfile(here/name,out/name)
 font=html[html.index('<style>/* fix_font: Nunito'):html.index('</style>')+8]
