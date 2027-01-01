@@ -132,8 +132,8 @@ for(const item of [...streetKit.list,{id:'escape',w:170,h:370}]){
  const {id,w,h}=item
  if(item.wall||id==='lotCourt'||streetKit.groundArt.has(id))continue
  const W=Math.round(w*3),H=Math.round(h*3)
- const angle=({streetPair:.79,bike:.12,lamp:.22,subway:.08,board:.32,chair:-.37,guard:.07,fence:0,cat:0,pigeon:.27})[id]??.24
- const elevation=streetKit.skateParts[id]?.kind==='bowl'?.65:streetKit.skateParts[id]?.38:id==='subway'?.24:['guard','fence'].includes(id)?.08:.11
+ const angle=({streetPair:.79,dolly:.53,barrier:.33,weekly:.32,box:.39,pump:.22,climber:.54,swings:.34,playTower:.49,soccerGoal:.47,bike:.12,lamp:.22,subway:.08,board:.32,chair:-.37,guard:.07,fence:0,cat:0,pigeon:.27})[id]??.24
+ const elevation=['climber','playTower','swings','soccerGoal'].includes(id)?.24:['chessTable','dominoTable'].includes(id)?.39:id==='fountain'?.23:streetKit.skateParts[id]?.kind==='bowl'?.65:streetKit.skateParts[id]?.38:id==='subway'?.24:['guard','fence'].includes(id)?.08:.11
  views[id]=[]
  for(let tone=0;tone<4;tone++){
   const shared=hasBlockFixture(id)

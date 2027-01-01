@@ -71,3 +71,94 @@ for(const stage of ['none','home','tips','invite']){
  assert.deepEqual(seen,['none','home'].includes(stage)?['home','giftInvite']:['giftInvite'])
 }
 console.log('Opening passed. Script syntax, saved lines, both sidewalks, mixed route, single return and welcome resumes.',Object.keys(scene.openingArchive||{}))
+// Early visits use the real proximity gate. Standing in the circle is not
+// a new visit each frame, and the handoff waits for the final pickup.
+for(let n=1;n<=10;n++){
+ const seen=[],I={inConversation:()=>false}
+ const sim={I,P:{x:0,z:0},NEST:{x:0,z:0},G:{fly:false},N_GUM:10,gumN:()=>n,
+  playFrameSeconds:1/30,chaseFrame(){},guideSearch(){},offerGumHelp(){},escort:null,missPulse:null,
+  trailPan:null,tug:null,gumFlights:new Set(),landing:{contains:()=>true},
+  play:id=>seen.push(id),handoff:()=>seen.push('repair')}
+ const tick=vm.runInNewContext(slice('function gumFrame(dt)','function handoff()')+';gumFrame',sim)
+ sim.gumFlights.add(1);tick(.03);assert.equal(seen.length,0)
+ sim.gumFlights.clear();tick(.03)
+ if(n<10)tick(.03)
+ assert.deepEqual(seen,[n<5?'count':n<9?'countMid':n===9?'countLast':'repair'])
+}
+assert.equal(cards('gumHelp').at(-1).button,'check')
+assert.equal(cards('gumHelp').at(-1).label,undefined)
+const priorOffer={gumHelp:[{speaker:'Pigeon',text:'My edited offer',button:'custom',label:'Show me!',icon:'question'}]}
+const offer=logic.dialogueCards('gumHelp',priorOffer).at(-1)
+assert.equal(offer.text,'My edited offer')
+assert.equal(offer.button,'check')
+assert.equal(offer.label,undefined)
+assert.equal(priorOffer.gumHelp[0].button,'custom')
+assert.match(cards('countLast')[0].text,/one more/i)
+const gate=vm.runInNewContext(slice('function openingJobLocked(id)','function missionStart(id)')+';openingJobLocked',{INTRO:{stage:'gum'}})
+assert(gate('jobs.delivery')&&gate('ride.scooter')&&!gate('phys.rope')&&!gate('jobs.cross'))
+// Trigger a real invitation, then simulate either choice. No synthetic pickup.
+for(const accept of [false,true]){
+ const target={x:12,z:4},P={x:0,z:4,yaw:-Math.PI/2,grounded:true}
+ const I={gum:[target]},G={fly:false,x:30,z:4,y:1},calls=[],inp={}
+ const env={P,I,G,inp,NEST:{x:30,z:4,y:1},W:{zc:0},N_GUM:10,gumN:()=>1,
+  SWALK_W:2.15,RD_HALF_S:2.75,document:{hidden:false},state:'play',INTERIOR:{},
+  MISSIONS:{},talk:null,box:{style:{}},mapBox:{classList:{contains:()=>false}},
+  tasksPanel:{style:{}},invBigEl:{},ROPE:{mode:'idle'},tug:null,trailPan:null,
+  gumFlights:new Set(),dragging:false,chase:null,lookYaw:0,blocked:()=>false,
+  inWater:()=>false,surfaceY:()=>0,save(){},play:(id,yes,values,onWait,no)=>calls.push({id,yes,no}),
+  flyTo(x,z,y,speed,done){Object.assign(G,{x,z,y,tx:[x,z,y],fly:false});done?.()}}
+ const tick=vm.runInNewContext(slice('let searchTime=0','function offerGumHelp(dt)')+';guideSearch',env)
+ function advance(n){for(let i=0;i<n*32;i++)tick(1/32)}
+ env.BLOOM={active:()=>true};advance(60);env.BLOOM.active=()=>false
+ advance(44);assert.equal(calls.length,0)
+ inp.F=true;advance(.9);assert.equal(calls.length,0)
+ advance(1);assert.equal(calls.length,1)
+ inp.F=false;advance(1);assert.equal(calls[0].id,'gumHelp')
+ if(accept){
+  calls[0].yes();advance(1)
+  assert(G.x<target.x-3)
+  for(let i=0;i<4;i++){P.x=G.x;P.z=G.z;advance(1)}
+  assert(Math.abs(Math.hypot(G.x-target.x,G.z-target.z)-.68)<.001)
+ }else{calls[0].no();assert.equal(G.x,30)}
+ advance(90);assert.equal(calls.length,1);assert.equal(I.gum.length,1)
+}
+console.log('Nine More Pieces passed. Job gating, nest responses, paused clock, single invitation, decline and short flights.')
+// Check motion relative to the walking shoes, including a late approach
+// beyond the old trigger window. Projection here is only the visibility gate.
+for(const side of [-1,1])for(const walkPercent of [75,110,200]){
+ class Vector3{
+  set(x,y,z){Object.assign(this,{x,y,z});return this}
+  normalize(){return this}
+  copy(){return this}
+  project(){return this.set(0,0,0)}
+ }
+ class Group{
+  position=new Vector3()
+  scale={setScalar(){}}
+  add(){}
+  rotateOnWorldAxis(){}
+ }
+ const I={},P={x:20,z:side*4,grounded:true,yaw:-Math.PI/2},saves=[]
+ const env={I,P,INTERIOR:{},state:'play',mapBox:{classList:{contains:()=>false}},
+  laneZ:4,oppositeZ:-4,escort:null,huntBusy:()=>false,trailPan:null,tug:null,gumFlights:new Set(),
+  gumN:()=>1,N_GUM:10,W:{x:0},PARK_X0:96,inp:{F:true},lookYaw:0,cam:{},
+  window:{openingCast:{},labBasketball:{children:[{clone(){}}],userData:{radius:.3}}},
+  THREE:{Group,Vector3},surfaceY:()=>0,scene:{add(){}},now:0,WALK:1.5,walkPercent,
+  shoeStick:{weight:()=>1},ease:t=>t*t*(3-2*t),save:()=>saves.push(env.now)}
+ I.inConversation=()=>false
+ if(side<0)env.labCastUnits={ballmouse:.004}
+ const step=vm.runInNewContext(slice('let chase=null;','let searchTime=0')+';dt=>{chaseFrame(dt);return chase}',env)
+ let c,crossed=false
+ for(let j=0;j<110;j++){
+  env.now+=1/30;P.x+=env.WALK*walkPercent/3000;c=step(1/30)
+  if(!j)assert((c.ball.position.z-P.z)*side<0&&!I.sawChase)
+  if(!crossed&&(c.ball.position.z-P.z)*side>=0){
+   assert(c.ball.position.x>P.x&&c.mouse.position.x<c.ball.position.x)
+   crossed=true
+  }
+ }
+ assert(crossed&&I.sawChase&&saves.length===1&&saves[0]>=.45)
+ assert.equal(c.mouse.userData.size,side<0?.004:.79/224)
+ assert.equal(c.mouse.userData.act,'Dribble')
+}
+console.log('Basketball crossed ahead on both sidewalks at 75%, 110% and 200%, including a saved height.')

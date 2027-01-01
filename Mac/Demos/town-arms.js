@@ -30,12 +30,12 @@ function makeLinkedHand(wrist,tag,side,role,bundle,hand,fit){
 // anchors and link lengths come from the saved front, in Parts units.
 function makeTownArms(key,body,parts,bundle,joints,fit){
  const id=castRoles[key]||key
- const bea=id==='mail'
- const linked=bea||['pizza','surveyor','buyer'].includes(id)
+ const bea=id==='mail',kit=id==='kid'
+ const linked=bea||kit||['pizza','surveyor','buyer'].includes(id)
  const ollie=id==='skater',nico=id==='nico',ace=id==='ace',jo=id==='hoops',pip=id==='pip'
  const court=nico||ace||jo||pip
  const full=['pizza','kid','spritz','surveyor','curator','mail'].includes(id)
- const greeting=['kid','r9','r15'].includes(id)
+ const greeting=['r9','r15'].includes(id)
  const bare=id==='r28'||id==='r32'
  const regular=['curly','r0','r1','r3','r6','r7','r8','r9','r10','r11','r12','r13','r14','r15','r16','r19','r22','r24','r26'].includes(id)
  if(!(court||ollie||full||bare||regular))return null
@@ -50,10 +50,11 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
    if(linked&&id!=='buyer'&&/^ear_(left|right)$/.test(name))continue
    if(linked&&/^shoe_(left|right)$/.test(name))continue
    if(linked&&/^hand_(left|right)$/.test(name)&&p.l.parent===saved.find(l=>l.id===name)?.parent)continue
-   if(bea&&!/^(arm|forearm|hand|shoulder)_/.test(name)&&!/^(arm|forearm|hand|shoulder)_/.test(p.l.parent))continue
+   if((bea||kit)&&!/^(arm|forearm|hand|shoulder)_/.test(name)&&!/^(arm|forearm|hand|shoulder)_/.test(p.l.parent))continue
    if(bundle.custom[p.l.k])return null
    if(/^(arm|forearm|hand|shoulder)_/.test(name)){
     const base=saved.find(l=>l.id===name)
+    if(kit&&base&&['scaleX','scaleY','w','h'].some(k=>p.l[k]!==base[k]))return null
     if(!base||['k','x','y','r','flip','scale','parent','px','py'].some(k=>p.l[k]!==base[k]))return null
    }else if(/^(arm|forearm|hand|shoulder)_/.test(p.l.parent)&&!(id==='pizza'&&name==='prop_right'&&saved.some(l=>l.id===name&&l.k===p.l.k)))return null
   }
@@ -75,7 +76,7 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
   arms.push({side,end,pieces})
  }
  function paint(m,tag){paintMesh(m,tag);return m}
- const cream=0xfff9ea
+ const cream=0xfff9ea,freeWristZ=4
  for(const arm of arms){
   const {side:s,end,pieces}=arm,tag=s<0?211:212
   const [a,b,c]=pieces.map(p=>p.origin.clone().sub(hip))
@@ -89,7 +90,19 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
    a.y-=22;b.y-=14;c.y-=9
   }
   b.z=ace?(s<0?35:48):onHip?6:0
-  c.z=ace?b.z+4:onHip?(ollie?31:bent?34:21):nico?18:4
+  c.z=ace?b.z+4:onHip?(ollie?31:bent?34:21):nico?18:freeWristZ
+  if(kit&&onHip){
+   // The bent drawing exaggerates the elbow. Fit the bend in depth
+   // using the relaxed arm's two lengths, then keep them for every pose.
+   const [top,mid,tip]=arms.find(other=>other.side>0).pieces
+   const upper=top.origin.distanceTo(mid.origin)
+   const lower=hypot(mid.origin.distanceTo(tip.origin),freeWristZ)
+   b.x=mix(a.x,b.x,.70)
+   b.z=14
+   c.z=22.5
+   b.y=a.y-Math.sqrt(max(0,upper**2-(b.x-a.x)**2-b.z**2))
+   c.y=b.y-Math.sqrt(max(0,lower**2-(c.x-b.x)**2-(c.z-b.z)**2))
+  }
   if(id==='pizza'&&onHip){c.x-=4;c.z=22}
   if(id==='spritz'&&onHip){
    c.x-=3;c.z=21
@@ -141,7 +154,15 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
    const seam=cuff-(full||ollie?6:4.7),cap=radius*.81
    const trim=id==='r13'?0xd3583e:id==='r19'?0x54895f:fabric
    paint(egg(shoulder,fabric,0,-5,0,cap,cap*1.26,cap,22),209)
-   paint(rod(shoulder,fabric,cap,V(0,-5),V(0,-seam),radius*.97,26),209)
+   if(kit){
+    // Carry the shirt stripe around the sleeve, with no ink seam.
+    const bands=[5,seam*.58-2.25,seam*.58+2.25,seam]
+    const width=y=>mix(cap,radius*.97,(y-5)/(seam-5))
+    for(let i=1;i<bands.length;i++){
+     const u=bands[i-1],v=bands[i]
+     paint(rod(shoulder,i===2?0xccc8c1:fabric,width(u),V(0,-u),V(0,-v),width(v),26),209)
+    }
+   }else paint(rod(shoulder,fabric,cap,V(0,-5),V(0,-seam),radius*.97,26),209)
    if(bea){
     // Fold Bea's hem back inside the sleeve. Leave the arm free to
     // pass through the opening and keep the lining behind the lip.
@@ -161,15 +182,15 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
    }else paint(rod(shoulder,trim,radius*.97,V(0,-seam),V(0,-cuff),radius,26),210)
   }
   const scale=bea?1.08:id==='pizza'?1.06:ollie||full?1.25:small?.8:jo?1.03:.96
-  const size=greeting?scale*1.13:scale
-  wrist.scale.set(-s*size,size,(greeting?.99:id==='pizza'?1:1.56)*scale)
+  const size=kit?1.29:greeting?scale*1.13:scale
+  wrist.scale.set(-s*size,size,(kit?1.51:greeting?.99:id==='pizza'?1:1.56)*scale)
   if(linked)makeLinkedHand(wrist,tag,s,id,bundle,pieces[2],fit)
   else syncPeople3.openHand(wrist,tag)
   wrist.name=(linked?'Wrist ':'Open hand ')+end
   const angles=(start,end)=>ace?
    [Math.atan2((end.x-start.x)*s,start.y-end.y),-Math.atan2(end.z-start.z,hypot(end.x-start.x,start.y-end.y))]:
    [Math.atan2((end.x-start.x)*s,hypot(start.y-end.y,end.z-start.z)),-Math.atan2(end.z-start.z,start.y-end.y)]
-  Object.assign(arm,{shoulder,elbow,wrist,onHip,upper,lower,
+  Object.assign(arm,{shoulder,elbow,wrist,onHip,upper,lower,shoulderY:a.y,
    top:angles(a,b),bottom:angles(b,c),spread:Math.asin(clamp(((generic?max(abs(b.x),standWidth+2):ollie?69:jo?55:51)+(nico?5*s:0)-abs(a.x))/upper,.16,.8))})
  }
  // Each segment rotates from a down axis. Cancel the parent's rotation,
@@ -188,7 +209,7 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
   const breathe=u.act==='Rest'?0:sin(.44*beat)*(1-weight)
   for(const arm of arms){
    const {side:s,shoulder,elbow,wrist,onHip,top,bottom,spread}=arm
-   const wave=s<0?g.wave:0,speak=(bea?s<0:ollie||full?s>0:s<0)?chat:0
+   const wave=(kit?s>0:s<0)?g.wave:0,speak=(bea?s<0:ollie||full?s>0:s<0)?chat:0
    const flutter=wave*sin(beat*2-.6)
    const swing=s*g.drive*(.5+.31*run)
    let a=top[0],b=bottom[0],x=top[1],y=bottom[1]
@@ -246,7 +267,7 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
      roll=mix(roll,-s*2.84,wave)
     }
    }
-   if(linked&&s<0)shoulder.position.z=wave*(id==='pizza'?23:20)
+   if(linked&&!kit&&s<0)shoulder.position.z=wave*(id==='pizza'?23:20)
    if(weight>0){
     // During the pass keep the fingers outside the shorts. Only open
     // the elbow while the wrist is beside the hip, never at full reach.
@@ -264,6 +285,11 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
     const stride=ease(weight*2.2)
     a=mix(a,.79+.04*run+.20*stride,reach)
     b=mix(b,.48-.19*stride,reach)
+    // Lead with the forearm, then arc slightly out on the return
+    // so the wrist clears the strap in both halves of the walk.
+    const walk=weight*(1-run)
+    y-=.08*ease(-2*y)*walk
+    if(walk>0)b+=.07*ease(-sin(TAU*g.phase))*walk
     roll-=.28*reach
    }
    if(bea&&s<0&&speak){
@@ -302,13 +328,62 @@ function makeTownArms(key,body,parts,bundle,joints,fit){
     wristPitch=mix(wristPitch,.13,wave)
     roll=mix(roll,3.51+.055*flutter,wave)
    }
+   if(kit){
+    const phase=g.phaseCheck??0,diagonal=g.offer??0
+    shoulder.position.y=arm.shoulderY
+    shoulder.position.z=0
+    if(s<0)roll+=.36-.12*weight
+    if(s<0&&(u.act==='Idle'||u.act==='Talk')){
+     // Open the elbow before carrying the palm around the outside of
+     // the waistband. Two quick strokes, then return over the same arc.
+     const reach=ease((phase-.21)/.19)*ease((.86-phase)/.21)
+     const taps=t=>Math.max(0,1-((phase-t)/.056)**2)**2
+     const beat=taps(.455)+.90*taps(.595)
+     const around=sin(PI*reach)
+     // Tuck the shoulder slightly back. The wrist circles the side
+     // seam and the fingers land just below the hem.
+     shoulder.position.z=-8*reach
+     shoulder.position.y-=(6+1.5*beat)*reach
+     a=mix(a,.35-.115*beat,reach)+.23*around
+     x=mix(x,.475-.035*beat,reach)
+     b=mix(b,-.64+.145*beat,reach)+.51*around
+     y=mix(y,.232+.045*beat,reach)+.31*around
+     hand=mix(hand,-.46+.209*beat,reach)+.39*around
+     roll=mix(roll,-.17,reach)
+     wristPitch=mix(wristPitch,-.045+.024*beat,reach)+.12*around
+    }
+    if(weight>0){
+     // Let the fingers follow the elbow with a small lag on the pass.
+     wristPitch=y+.12-weight*(.14*y+.05*s*g.drive)
+     roll-=s*.52*weight
+     hand+=.08*weight
+    }
+    if(s>0){
+     const lift=ease((wave-.12)/.88)
+     shoulder.position.z=(18*wave+15*speak)*(1-.63*diagonal)
+     a=mix(a,.77-.07*flutter+.095*diagonal,lift)-.32*ease((speak-.70)/.2)+.19*speak*diagonal
+     b=mix(b,2.28+.14*flutter,lift)
+     x=mix(x,-.18,lift)-.56*speak
+     y=mix(y,.19,lift)+.81*speak
+     hand=mix(hand,2.52+.29*flutter,lift)
+     wristPitch=mix(wristPitch,.14,lift)
+     // Turn the fingers out before the lift and open the palm to speak.
+     const offer=ease(speak/.79)
+     hand=mix(hand,2.10+.16*sin(beat*2),offer)
+     wristPitch=mix(wristPitch,.06,offer)
+     roll-=.38*(1-weight)*(1-wave)*(1-offer)
+     roll=mix(roll,-3.42-.13*sin(beat*2),offer)
+     roll=mix(roll,-3.37-.05*flutter,lift)
+    }
+   }
    aim(shoulder,null,s*a,x)
    const fore=aim(elbow,shoulder.quaternion,s*b,y)
    wrist.quaternion.copy(fore).invert()
    direction.setFromEuler(euler.set(greeting?mix(y+.12,.45,wave):wristPitch,roll,s*hand,ace?'ZXY':'XZY'))
    wrist.quaternion.multiply(direction)
    if(bea&&speak)shoulder.quaternion.premultiply(direction.setFromEuler(euler.set(0,(.83-.87*(g.offer||0))*speak,0)))
-   if(linked&&wave){
+   if(kit&&s>0)shoulder.quaternion.premultiply(direction.setFromEuler(euler.set(0,-(.89-.235*ease(wave)-.62*(g.offer||0))*wave-(.82-.90*(g.offer||0))*speak,0)))
+   if(linked&&!kit&&wave){
     // Turn the whole gesture forward without lengthening either link.
     shoulder.quaternion.premultiply(direction.setFromEuler(euler.set(0,(id==='pizza'?.98:bea?.76-.58*(g.offer||0):1.01)*wave,0)))
    }

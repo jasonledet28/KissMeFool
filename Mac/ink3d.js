@@ -184,9 +184,17 @@ function lotCourtModel(T,opt){
 function skateModel(THREE,id,opt){
   const {kind,length,width:w}=streetKit.skateParts[id],TAU=2*Math.PI
   const point=(x,z,y)=>[x,y,z],at=(u,v,y)=>point(u-length/2,v,y)
-  const faces=[],pipes=[],concrete='#d8cdc0',slate='#576869',steel='#879697',blue='#468b99'
+  const paintKit=streetKit.colors(opt.tone??3)
+  const {stone:concrete,pine:slate,denim:steel,blue,umber,clay,paper}=paintKit
+  const faces=[],pipes=[]
   const quad=(a,b,c,d,color)=>faces.push([[a,b,c,d],color])
   const pipe=(a,b,r=.032)=>pipes.push([a,b,r])
+  // Chipped paint sits on the same graded surface as its host. No decals
+  // or extra materials. The edge tapers out like the street pen.
+  function swipe(a,b,axis,size,c){
+    const at=(p,r)=>p.map((v,i)=>v+(axis===i?r*size:0))
+    quad(at(a,-.5),at(a,.5),at(b,.13),at(b,-.13),c)
+  }
   let height
   if(kind==='bowl'){
   const bx=0,bz=0,rx=length/2,rz=w/2
@@ -206,7 +214,14 @@ function skateModel(THREE,id,opt){
       const prev=rings[i-1],next=rings[i];
       const shade=prev[0]<.69?'#d8c1af':prev[0]<.71?slate:prev[0]<.789?concrete:prev[0]<.815?blue:'#c7856c';
       const light=.93+.07*Math.cos(a)*Math.min(1,Math.abs(next[1]-prev[1])*13);
-      quad(ringPoint(prev,a),ringPoint(next,a),ringPoint(next,b),ringPoint(prev,b),new THREE.Color(shade).multiplyScalar(light));
+      const from=ringPoint(prev,a),to=ringPoint(next,a),end=ringPoint(next,b),last=ringPoint(prev,b)
+      quad(from,to,end,last,new THREE.Color(shade).multiplyScalar(light))
+      // Loose broken coping line and chalk ticks across the level rim.
+      if(prev[0]===.71&&j%13!==0){
+        const tick=j%17<2,lo=tick?.74:.714,hi=tick?.776:.721+(j%5)*.0008
+        const q=(r,t)=>ringPoint([r,.945],t)
+        quad(q(lo,a),q(hi,a),q(hi-.002,b),q(lo,b),tick?paper:umber)
+      }
     }
   }
   function bowlHeight(x,z){
@@ -262,8 +277,29 @@ function skateModel(THREE,id,opt){
         if(kind==='qp'&&i===18||kind==='kicker'&&i===1||kind==='stairs'&&rise&&h>0||(kind==='ledge'||kind==='hubba')&&i===1)
           pipe(at(b,l,h+.012),at(b,r,h+.012),kind==='stairs'?.016:.04);
       }
+      if(h>.1&&b-a>.28){
+        // Edge wear follows each slope; break the longer strokes near the end.
+        const top=(u,z)=>at(a+(b-a)*u,z,y+(h-y)*u+.005)
+        for(const s of [-1,1]){
+          const z=s*(w*.5-.068)
+          swipe(top(.09,z),top(.71,z),2,.035,slate)
+          swipe(top(.77,z),top(.96,z),2,.019,slate)
+        }
+      }
       if(!rise)for(const v of [-w/2,w/2]){
         quad(at(a,v,-.012),at(a,v,y),at(b,v,h),at(b,v,-.012),kind==='qp'?'#a65b48':'#ac8a7a');
+        // Roll a short bone-colored stripe and two worn flecks onto the
+        // painted side, below the coping. Never change the ride profile.
+        if(Math.min(y,h)>.2&&b-a>.35){
+          const z=v+Math.sign(v)*.004
+          const side=(t,d)=>at(a+(b-a)*t,z,y+(h-y)*t-d)
+          swipe(side(.03,.085),side(.64,.089),1,.039,umber)
+          swipe(side(.71,.09),side(.93,.086),1,.024,umber)
+          if(i===1||kind==='qp'||kind==='stairs'||kind==='bank'||kind==='hubba'||(kind==='ledge'&&i===3)){
+            swipe(side(.16,.145),side(.31,.147),1,.048,paper)
+            swipe(side(.25,.18),side(.35,.178),1,.024,paper)
+          }
+        }
         if(kind!=='qp'||i>18)pipe(at(a,v,y),at(b,v,h),.023);
       }
     }
@@ -283,24 +319,43 @@ function skateModel(THREE,id,opt){
     const side=new THREE.Vector3().crossVectors(axis,Math.abs(axis.y)>.99*axis.length()?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)).normalize();
     const up=new THREE.Vector3().crossVectors(side,axis).normalize();
     const edge=(p,i)=>p.clone().addScaledVector(side,r*Math.cos(i*TAU/8)).addScaledVector(up,r*Math.sin(i*TAU/8)).toArray();
-    for(let i=0;i<8;i++)metal.push([[edge(from,i),edge(to,i),edge(to,i+1),edge(from,i+1)],i===1?'#d8e1d9':i<4?steel:'#354549']);
+    for(let i=0;i<8;i++){
+      const strip=(u,v,c)=>metal.push([[edge(u,i),edge(v,i),edge(v,i+1),edge(u,i+1)],c])
+      const tint=i===1?paper:i<4?steel:'#354549'
+      // Short enamel collars at the rail uprights.
+      if(kind==='rail'&&a[1]===0){
+        const low=from.clone().lerp(to,.15),high=from.clone().lerp(to,.23)
+        strip(from,low,tint);strip(low,high,i<4?paintKit.yellow:clay);strip(high,to,tint)
+      }else strip(from,to,tint)
+    }
   }
 
   const model=new THREE.Group()
   for(const surface of [faces,metal]){
     if(!surface.length)continue
-    const positions=[],colors=[],uv=[]
+    // Reuse corners on adjoining faces of the same color. The editor
+    // still owns the positions for this individual ramp's grade changes.
+    const positions=[],colors=[],uv=[],indices=[],corners=new Map()
     for(const [points,color] of surface){
       const c=new THREE.Color(color)
-      for(const j of [0,1,2,0,2,3]){
-        const [x,y,z]=points[j]
-        positions.push(x*56,y*56,z*56);colors.push(c.r,c.g,c.b);uv.push(x/3,z/3)
-      }
+      const face=points.map(([x,y,z])=>{
+        const key=[x,y,z,c.r,c.g,c.b].join('/')
+        if(corners.has(key))return corners.get(key)
+        const index=positions.length/3
+        corners.set(key,index)
+        positions.push(x*56,y*56,z*56)
+        colors.push(Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255))
+        if(surface===faces)uv.push(x/3,z/3)
+        return index
+      })
+      indices.push(face[0],face[1],face[2])
+      if(face[0]!==face[3])indices.push(face[0],face[2],face[3])
     }
     const geo=new THREE.BufferGeometry()
     geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
-    geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
+    geo.setIndex(indices)
+    geo.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(colors),3,true))
+    if(uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
     const material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,map:surface===faces?opt.skateTexture||null:null})
     const mesh=new THREE.Mesh(geo,material)
     mesh.userData.seeFlat=true;model.add(mesh)
@@ -968,19 +1023,24 @@ function streetModel3(T,id,opt={}){
   }
  }else if(id==='swings'||id==='climber'){
   const teal='#537772',ochre='#d2a05b'
-  const pipe=(a,b,c,r=2.6)=>bar(a,b,r,c,r,.72,10)
+  const pipe=(a,b,c,r=2.6)=>bar(a,b,r,c,r,.72,r>3?8:6)
+  const joint=(x,y,z,r,h=r)=>shape(d=>new T.SphereGeometry(1,8,6).scale(r+d,h+d,r+d).translate(x,y,z),ochre)
+  function bolt(x,y,z){
+   add(new T.CircleGeometry(1.45,6).rotateY(x<0?-Math.PI/2:Math.PI/2).translate(x,y,z),iron)
+  }
   if(id==='swings'){
    for(const x of [-132,132]){
     for(const z of [-53,53])pipe([x,-9,z],[x,135,0],teal,3.5)
     pipe([x,56,-29],[x,56,29],teal,2)
-    oval(x,135,0,6,6,6,ochre)
+    joint(x,135,0,6)
+    bolt(Math.sign(x)*139.1,135,0)
    }
    pipe([-139,135,0],[139,135,0],teal,3.7)
    for(const x of [-63,63]){
     for(const side of [-1,1]){
      const u=x+side*19
      bar([u,135,0],[u,27,0],1,iron)
-     oval(u,130,0,3,4,3,ochre)
+     joint(u,130,0,3,4)
     }
     rounded(x,26,0,43,5,17,2,red)
    }
@@ -988,7 +1048,8 @@ function streetModel3(T,id,opt={}){
    for(const side of [-68,68]){
     for(const z of [-62,62]){
      pipe([side,-10,z],[side,113,z],teal,3.6)
-     oval(side,114,z,4.6,4.6,4.6,ochre)
+     joint(side,114,z,4.6)
+     for(const y of [16,48,80,112])bolt(side+Math.sign(side)*3.7,y,z)
     }
     for(let y=16;y<=112;y+=16)pipe([side,y,-62],[side,y,62],y===112?teal:ochre,2.2)
     pipe([-68,112,side*.91],[68,112,side*.91],teal,3)
@@ -1088,6 +1149,20 @@ function streetModel3(T,id,opt={}){
   const disc=(x,y,z,r,c,d=2,b=.8)=>bar([x,y,z-d/2],[x,y,z+d/2],r,c,r,b,20)
   const dot=(x,y,z,r,c,b=.65)=>shape(a=>new T.SphereGeometry(r+a,10,7).translate(x,y,z),c,b)
   const hoop=(x,y,z,r,t,c,flat=false)=>shape(a=>new T.TorusGeometry(r,t+a,8,32).rotateX(flat?pi/2:0).translate(x,y,z),c,.72)
+  // Keep wrapped pen strokes on the same facets at every detail setting.
+  function sleeve(y,h,r,color,open=false){
+   shape(a=>new T.CylinderGeometry(r+a,r+a,h+2*a,16,1,open).translate(0,y+h/2,0).toNonIndexed(),color,.45)
+  }
+  // Buried ends need no caps. Preserve the contact surfaces of exposed parts.
+  function brace(a,b,r,c,n,edge=.84){
+   const axis=V(...b).sub(V(...a)),len=axis.length()
+   const rot=new T.Quaternion().setFromUnitVectors(V(0,1,0),axis.normalize())
+   const mid=V(...a).lerp(V(...b),.5)
+   shape(d=>new T.CylinderGeometry(r+d,r+d,len+2*d,n,1,true).applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(rot)).translate(...mid.toArray()),c,edge)
+  }
+  function fastener(x,y,z,r,color){
+   add(new T.CircleGeometry(r,6).rotateX(-pi/2).translate(x,y,z),color)
+  }
   function arc(x,y,z,r,start,end,width,c){
    const points=[]
    for(let i=0;i<=14;i++){
@@ -1399,16 +1474,52 @@ function streetModel3(T,id,opt={}){
    const r=rig||bus?27:18
    const sill=tractor?42:Math.max(r*2.04,H*(rig?.39:sedan?.51:.49))
    const top=H-(light?7:id==='taxi'?7:2)
+   const stock=id==='compact'
+   // Painted details are flush against the panel. Emit the two outward
+   // triangles only, including the reversed winding on the driver side.
+   function paint(s,z,points,c){
+    const g=new T.BufferGeometry(),p=[]
+    for(const i of (s>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]))p.push(...points[i],s*z)
+    add(g.setAttribute('position',new T.Float32BufferAttribute(p,3)),c)
+   }
+   function swipe(s,z,x,y,u,v,w,c){
+    const f=w/Math.hypot(u-x,v-y),a=(y-v)*f,b=(u-x)*f
+    paint(s,z,[[x-.59*a,y-.59*b],[u-.28*a,v-.28*b],[u+.28*a,v+.28*b],[x+.59*a,y+.59*b]],c)
+   }
+   // A sign uses the same letter paths on both sides. The square-ended
+   // strokes replace the little cylinders used for dimensional lettering.
+   function lettering(s,text,x,y,z,h,c,aspect=1,weight=.69){
+    const pen=flatPen(c,y,z),scale=h/6
+    Array.from(text).forEach((ch,i)=>{
+     for(const code of glyph[ch]||[]){
+      const line=[]
+      for(let j=0;j<code.length;j+=2)line.push([x+((i-(text.length-1)/2)*6.6+Number(code[j])-2)*scale*aspect,(3-Number(code[j+1]))*scale])
+      pen.line(line,2*weight*scale*k)
+     }
+    })
+    if(s<0)mountMatrix=new T.Matrix4().makeRotationY(pi).setPosition(2*x,0,0)
+    pen.finish()
+    mountMatrix=null
+   }
    // One tire profile, including a single off-center glint that turns with the hub.
    const axle=(x,R)=>{
     anchor=new T.Group();anchor.name='Axle '+x;anchor.userData.radius=R/70
     anchor.position.set(x,R,0);group.add(anchor)
     for(const s of sides){
      const z=s*(B-5)
-     disc(x,R,z,R,black,12,0)
-     disc(x,R,z+s*6.6,R*.52,rim,2,0)
-     disc(x,R,z+s*7.8,R*.19,'#656862',.8,0)
-     board(x,R*1.32,z+s*7.8,R*.23,R*.09,1,stone,0,0)
+     if(stock){
+      disc(x,R,z,R,black,12,0)
+      disc(x,R,z+s*6.6,R*.52,rim,2,0)
+      disc(x,R,z+s*7.8,R*.19,'#656862',.8,0)
+      board(x,R*1.32,z+s*7.8,R*.23,R*.09,1,stone,0,0)
+     }else{
+      // Hold the contact circle round at low detail. Printed hub rings
+      // ride on the outward face and turn with the original axle.
+      add(new T.CylinderGeometry(R,R,12,16).rotateX(pi/2).translate(x,R,z).toNonIndexed(),black)
+      add(new T.CircleGeometry(R*.53,12).rotateY(s>0?0:pi).translate(x,R,z+s*6.35),rim)
+      bar([x,R,z+s*6.24],[x,R,z+s*8.3],R*.19,frame,R*.19,0,8)
+      swipe(s,B+1.72,x-R*.19,R*1.32,x+R*.11,R*1.35,R*.127,stone)
+     }
     }
     anchor=null
    }
@@ -1442,6 +1553,26 @@ function streetModel3(T,id,opt={}){
     const angle=-Math.atan2(x1-x0,y1-y0)
     shape(t=>new T.BoxGeometry(d+t*2,Math.hypot(x1-x0,y1-y0)+t*2,w+t*2).rotateZ(angle).translate((x0+x1)/2,(y0+y1)/2,0),c,b)
    }
+   if(!stock)for(const s of sides){
+    const z=B-3.73,left=-A+(tractor?72:2*r+inset+4),right=A-2*r-inset-4
+    // A pressed metal rocker panel with broken enamel along its lower seam.
+    if(right>left+8){
+     const split=left+(right-left)*.69
+     swipe(s,z,left,base+5,split,base+4.75,2.4,trim)
+     swipe(s,z,split+4,base+4.73,right,base+5.1,1.68,trim)
+     swipe(s,z,left+1,base+7.35,left+Math.min(16,(right-left)*.42),base+7.48,1.24,lid)
+    }
+    // Preserve door emblems and stripes. Stop the pen at the wheel well.
+    if(!bus&&id!=='police'&&id!=='taxi'&&!race){
+     const x=rig?rear+4:mid
+     const y=x>left&&x<right?base+8:r*2+3
+     if(sill-y>5){
+      swipe(s,z,x,sill-1.1,x+.27,y,1.53,trim)
+      swipe(s,z,x+.4,y,x+6,y+.2,1.22,trim)
+     }
+    }
+    swipe(s,z,front+1,sill-1.55,Math.min(A-5,front+16),sill-1.82,1.28,trim)
+   }
    if(!open){
     flat([[rear,sill-1],[front,sill-1],[frontTop,roof-2],[backTop,roof-2]],0,width,color,1.1)
     if(bug){
@@ -1453,10 +1584,19 @@ function streetModel3(T,id,opt={}){
      const z=s*(width/2+.55)
      const a=rear+4,b=front-4,t=roof-5
      flat([[a,sill+2],[b,sill+2],[b-rake,t],[a+tail,t]],z,1.5,frame)
-     flat([[a+2,sill+4],[b-2,sill+4],[b-rake-1,t-2],[a+tail+1,t-2]],z+s*.85,1,'#77979c')
+     const windowFill=[[a+2,sill+4],[b-2,sill+4],[b-rake-1,t-2],[a+tail+1,t-2]]
+     if(stock)flat(windowFill,z+s*.85,1,'#77979c')
+     else paint(s,s*z+1.35,windowFill,'#77979c')
      // A single reflected sky shape across the side windows, behind the pillars.
      const cut=t-2-(sill+4),u=a+2+tail*.38,v=b-2-rake*.38
-     flat([[u,sill+4+cut*.38],[v,sill+4+cut*.38],[b-rake-1,t-2],[a+tail+1,t-2]],z+s*1.4,.24,'#94b4b8')
+     const sky=[[u,sill+4+cut*.38],[v,sill+4+cut*.38],[b-rake-1,t-2],[a+tail+1,t-2]]
+     if(stock)flat(sky,z+s*1.4,.24,'#94b4b8')
+     else{
+      paint(s,s*z+1.61,sky,'#94b4b8')
+      const stripe=(frontTop+backTop)*.5+(frontTop-backTop)*.24
+      swipe(s,s*z+1.86,stripe-6,sill+5,stripe+1,t-3,3.8,'#d1e2da')
+      swipe(s,s*z+1.86,stripe-.5,sill+6,stripe+2,t-7,1.32,ivory)
+     }
      for(let i=1;i<n;i++){
       const x=backTop+i*(frontTop-backTop)/n
       board(x,(t+sill)/2,z+s*1.6,bus?4:3,t-sill,1,frame,0,0)
@@ -1506,7 +1646,15 @@ function streetModel3(T,id,opt={}){
    for(const s of sides){
     const lamp=rig||bus?12:sport||race?6:8
     board(s*(A-3),base+2,0,6,5,W-6,'#888b82',0,.85)
-    board(s*A,base+3,0,1,5,15,paper,0,.4)
+    board(s*(stock?A:A-.18),base+3,0,1,5,15,paper,0,.4)
+    if(!stock){
+     // Rubbed bumper corners and a short plate mark, facing both roads.
+     mountMatrix=new T.Matrix4().makeRotationY(s*pi/2)
+     swipe(1,A+.5,-5,base+3,3.5,base+3.04,1.37,frame)
+     swipe(1,A+.14,-B+6,base+3.42,-B+17,base+3.3,1.4,stone)
+     swipe(1,A+.14,-B+19,base+3.28,-B+23,base+3.19,.94,stone)
+     mountMatrix=null
+    }
     for(const t of sides){
      const y=sill-lamp/2-(s>0?nose+2:5),z=t*W*.32
      if(bug||id==='jeep'||tractor){
@@ -1526,9 +1674,11 @@ function streetModel3(T,id,opt={}){
     if(!wheel.userData.radius)continue
     const {x,y:R}=wheel.position
     for(const s of sides){
-     const arc=new T.Shape()
-     arc.absarc(x,R,R+2,0,pi,false);arc.closePath()
-     outline(arc,0,0,s*(B-3.2),1.2,trim,0)
+     if(stock){
+      const arc=new T.Shape()
+      arc.absarc(x,R,R+2,0,pi,false);arc.closePath()
+      outline(arc,0,0,s*(B-3.2),1.2,trim,0)
+     }else add(new T.CircleGeometry(R+2,10,0,pi).rotateY(s>0?0:pi).translate(x,R,s*(B-2.6)),trim)
     }
    }
    function discRear(x,y,z,r,c){
@@ -1546,6 +1696,14 @@ function streetModel3(T,id,opt={}){
      const boxTop=id==='fireEngine'?top-32:top
      board(cx,(sill+boxTop)/2-3,0,len,boxTop-sill+6,W-6,id==='delivery'||id==='iceCream'?paper:color,0,1.5)
      const cy=(sill+boxTop)/2
+     if(id!=='iceCream')for(const s of sides){
+      const z=B-2.69
+      const edge=id==='delivery'?brown:trim
+      swipe(s,z,back+3,boxTop-3.4,cx+11,boxTop-3.13,2.32,edge)
+      swipe(s,z,cx+18,boxTop-3.21,end-3,boxTop-3.5,1.45,edge)
+      swipe(s,z,end-3,boxTop-4,end-3.4,sill+3,1.78,edge)
+      swipe(s,z,back+3,sill+1,back+3.1,boxTop-4,1.6,edge)
+     }
      if(id==='ambulance'){
       for(const s of sides){
        board(back-1,cy,s*W*.211,3,boxTop-sill-8,W*.414,stone,0,.6)
@@ -1625,14 +1783,14 @@ function streetModel3(T,id,opt={}){
    if(light)for(const s of sides)board(mid,roof+4,s*15,14,7,29,s>0?'#de5548':'#437aa7')
    if(id==='taxi'){
     board(mid,roof+5,0,26,10,29,paper,0,.8)
-    for(const s of sides)word('TAXI',mid,roof+5,s*15.5,6,ink,.91,.83,([x,y,z])=>[mid+s*(x-mid),y,z])
+    for(const s of sides)lettering(s,'TAXI',mid,roof+5,15.5,6,ink,.91,.83)
    }
    if(bus){
     for(const s of sides){
      board(rear-1,roof-12,s*39,4,8,11,red)
      for(let i=0;i<2;i++)board(0,sill-15-i*21,s*(B-4),L-18,3,2,black,0,0)
     }
-    word('SCHOOL BUS',0,sill-25,B-2,10,black)
+    lettering(1,'SCHOOL BUS',0,sill-25,B-2,10,black)
    }
    // Keep the old asset ID so saved placements also get the new station wagon.
    if(wagon)for(const s of sides)board(0,sill-3,s*(B-4),L-24,3,1.5,ivory,0,0)
@@ -1654,7 +1812,10 @@ function streetModel3(T,id,opt={}){
    if(race||id==='sports'){board(-A+14,sill+9,0,16,4,W,trim);for(const s of sides)board(-A+14,sill+4,s*B*.6,4,10,3,iron)}
    for(const s of sides){
     const z=s*(B-4)
-    if(id==='taxi')for(let i=-4;i<=4;i++)board(i*6,sill-9+Math.abs(i%2)*5,z,5,5,2,ink,0,0)
+    if(id==='taxi')for(let i=-4;i<=4;i++){
+     const x=i*6,y=sill-9+Math.abs(i%2)*5
+     paint(s,B-3,[[x-2.5,y-2.5],[x+2.5,y-2.5],[x+2.5,y+2.5],[x-2.5,y+2.5]],ink)
+    }
     if(van)board(0,sill-6,z,L-18,5,2,bus?ink:paper,0,0)
     if(id==='police'){
      if(s<0){anchor=new T.Group();anchor.name='Patrol door paint';group.add(anchor)}
@@ -1667,7 +1828,7 @@ function streetModel3(T,id,opt={}){
     }
     if(race){
      disc(0,sill-9,z+s*2,9,paper)
-     word('7',0,sill-9,z+s*4,9,ink,1,.69,([x,y,z])=>[s*x,y,z])
+     lettering(s,'7',0,sill-9,s*z+4,9,ink)
     }
    }
   }else switch(id){
@@ -1681,16 +1842,33 @@ function streetModel3(T,id,opt={}){
     board(-1,57,13,17,3,1,ink)
     for(let i=0;i<3;i++)disc(-7+i*7,68,14,2,i===0?red:sun)
     break
-   case 'steam':
-    board(0,3,0,34,5,34,iron)
-    for(let i=0;i<6;i++)drum(0,0,5+14*i,14,11,i%2?paper:clay,11,.45)
-    drum(0,0,88,5,13,iron);drum(0,0,93,1,10,ink)
+   case 'steam':{
+    board(0,2.75,0,34,5.5,34,iron)
+    for(const x of sides)for(const z of sides)fastener(x*13,5.58,z*13,1.44,ink)
+    // Adjacent bands share a circumference. No internal disks at the joins.
+    for(let i=0;i<6;i++)sleeve(5+14*i,14,11,i%2?paper:clay,true)
+    drum(0,0,88,5,13,iron,13,1,16)
+    drum(0,0,93,1,10,ink,10,1,12)
     for(let i=0;i<3;i++){
      const pts=[]
      for(let j=0;j<18;j++)pts.push(V((i-1)*8+Math.sin(j*.43+i)*4,95+2*j+(i%2)*4,4*Math.cos(i*2+j*.25)))
-     shape(a=>new T.TubeGeometry(new T.CatmullRomCurve3(pts),22,1.65+a,7),paper,.45)
+     const path=new T.CatmullRomCurve3(pts)
+     shape(a=>{
+      const wisp=new T.TubeGeometry(path,14,1,5),p=wisp.attributes.position
+      for(let j=0;j<=14;j++){
+       const t=j/14,center=path.getPointAt(t)
+       const width=(1.62+a)*(.055+.945*Math.pow(Math.sin(pi*t),.62))*(1.25-.75*t)
+       for(let k=0;k<=5;k++){
+        const idx=6*j+k
+        const v=V().fromBufferAttribute(p,idx).sub(center).multiplyScalar(width).add(center)
+        p.setXYZ(idx,v.x,v.y,v.z)
+       }
+      }
+      return wisp
+     },blue,.45)
     }
     break
+   }
    case 'crownBox':
     board(0,22,0,39,42,30,clay);board(0,44,0,43,5,33,red)
     board(0,38,16,28,4,3,ink)
@@ -1816,6 +1994,14 @@ function streetModel3(T,id,opt={}){
    case 'chessTable':
    case 'dominoTable':{
     const chess=id==='chessTable',pine='#345b52',cream='#fff6df',slate='#454944'
+    // The board paint and pips sit entirely on solid surfaces. Keep the
+    // markings with their original idle/move group when play begins.
+    function inlay(x,z,color){
+     add(new T.PlaneGeometry(7.5,7.5).rotateX(-pi/2).translate(x,49.7,z),color)
+    }
+    function spot(x,y,z,r,color,n){
+     add(new T.CircleGeometry(r,n).rotateX(-pi/2).translate(x,y,z),color)
+    }
     // Cast pedestal, stone lip and two short park benches. The board runs along X.
     bar([0,0,0],[0,5,0],17,iron,12,1,12)
     bar([0,5,0],[0,43,0],6,iron,6,1,10)
@@ -1828,27 +2014,39 @@ function streetModel3(T,id,opt={}){
       bar([s*68,25,z],[s*74,54,z],1.6,iron,1.6,.7)
       bar([s*46,24,z],[s*70,24,z],1.7,iron)
      }
-     for(let j=0;j<3;j++)board(s*(49+j*9),27,0,8,3,47,wood,0,.7)
-     for(let j=0;j<2;j++)board(s*(69+j*2),40+j*9,0,3,8,47,wood,0,.7)
+     // Leave a short rubbed edge on each plank, clear of the seated player.
+     for(let j=0;j<3;j++){
+      const x=s*(49+j*9)
+      board(x,27,0,8,3,47,wood,0,.7)
+      for(const z of sides)spot(x,28.57,z*17,.84,iron,6)
+      add(new T.PlaneGeometry(.78,14+j*2).rotateX(-pi/2).translate(x-2.9*s,28.57,6-j*5),sand)
+     }
+     for(let j=0;j<2;j++){
+      const x=s*(69+j*2),y=40+j*9
+      board(x,y,0,3,8,47,wood,0,.7)
+      for(const z of sides)add(new T.CircleGeometry(.92,6).rotateY(s*pi/2).translate(x+1.57*s,y,z*17),iron)
+      add(new T.PlaneGeometry(19+j*7,.83).rotateY(s*pi/2).translate(x+1.57*s,y+2.9,j?4:-8),sand)
+     }
     }
     function joint(s,x,y,z){
      anchor=new T.Group();anchor.name='Move '+s;anchor.position.set(x,y,z);group.add(anchor)
     }
     if(chess){
      for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)
-      board((i-3.5)*7.5,49.6,(j-3.5)*7.5,7.5,.2,7.5,pine,0,0)
+      inlay((i-3.5)*7.5,(j-3.5)*7.5,pine)
      for(const s of [-1,1]){
       const idle=new T.Group();idle.name='Idle chess '+s;group.add(idle)
-      const c=s<0?cream:ink
+      // Echo the warm carved foot and charcoal body of the seated chess art.
+      const c=s<0?cream:slate
       for(const [rank,file,type] of [[0,4,'king'],[1,2,'bishop'],[1,6],[2,4],[2,1],[3,5],[1,0],[0,7,'rook']]){
        const x=s*(3.5-rank)*7.5,z=s*(file-3.5)*7.5,h=type?8:5
        if(type==='rook')joint(s,x,49.8,z)
        else anchor=idle
-       bar([x,49.8,z],[x,51,z],2.8,c,2.5,.35,10)
-       bar([x,51,z],[x,49+h,z],2.1,c,1.1,.4,10)
+       bar([x,49.8,z],[x,51,z],2.8,s<0?sand:ink,2.5,.35,8)
+       bar([x,51,z],[x,49+h,z],2.1,c,1.1,.4,8)
        if(type==='rook')board(x,57,z,5,2,5,c,0,.4)
        else{
-        shape(d=>new T.SphereGeometry(1,9,6).scale(1.9+d,2+d,1.9+d).translate(x,49+h,z),c,.35)
+        shape(d=>new T.SphereGeometry(1,8,5).scale(1.9+d,2+d,1.9+d).translate(x,49+h,z),c,.35)
         if(type==='king'){board(x,60,z,1,4,1,c,0,.25);board(x,61,z,3.5,1,1,c,0,.25)}
        }
        anchor=null
@@ -1861,7 +2059,7 @@ function streetModel3(T,id,opt={}){
       for(const [n,side] of [[a,-1],[b,1]]){
        for(const [u,v] of [[0,0],[1,1],[-1,-1],[-1,1],[1,-1],[0,1],[0,-1]].slice(n%2?0:1,n%2?n:n+1)){
         const i=3*side+u*1.55,j=v*1.55
-        bar([x+(cross?j:i),51.6,z+(cross?i:j)],[x+(cross?j:i),51.84,z+(cross?i:j)],.55,ink)
+        spot(x+(cross?j:i),51.76,z+(cross?i:j),.55,ink,7)
        }
       }
      }
@@ -1878,12 +2076,12 @@ function streetModel3(T,id,opt={}){
      for(let i=0;i<8;i++)for(let j=0;j<8;j++){
       const x=(i-3.5)*7.5,z=(j-3.5)*7.5,s=i<4?-1:1
       anchor=idle
-      board(x,49.6,z,7.5,.2,7.5,(i+j)%2?cream:pine,0,0)
+      inlay(x,z,(i+j)%2?cream:pine)
       if((i+j)%2||i===3||i===4)continue
       if(i===2&&j===4||i===5&&j===3)joint(s,x,49.8,z)
-      bar([x,49.8,z],[x,51,z],3.08,s<0?'#a7352c':'#231f1c',3.08,.23,16)
-      bar([x,51,z],[x,51.22,z],2.82,s<0?'#eb5c40':'#49474a',2.82,0,16)
-      bar([x,51.22,z],[x,51.32,z],1.94,s<0?'#ca4133':'#323236',1.94,0,16)
+      shape(a=>new T.CylinderGeometry(3.08+a,3.08+a,1.37+2*a,12).translate(x,50.485,z).toNonIndexed(),s<0?'#a7352c':'#231f1c',.23)
+      spot(x,51.24,z,2.75,s<0?'#eb5c40':'#49474a',12)
+      spot(x,51.32,z,1.94,s<0?'#ca4133':'#323236',12)
      }
      anchor=null
     }
@@ -2097,10 +2295,11 @@ function streetModel3(T,id,opt={}){
     const top=[-13,v===0?46:54,0],head=[23,56,0],hub=[0,24,0]
     for(const x of [-36,36]){
      const t=road?1.8:v===0?3.1:2.35
-     hoop(x,24,0,24-t,t,tyre)
-     shape(a=>new T.TorusGeometry(24-2*t,.92+a,6,32).translate(x,24,0),ivory,0)
-     for(let i=0;i<14;i++)bar([x,24,(i%2?1:-1)*1.7],[x+(24-2*t)*Math.cos(i*pi/7),24+(24-2*t)*Math.sin(i*pi/7),0],.31,iron)
-     disc(x,24,0,2.6,tyre,10,.32)
+     shape(a=>new T.TorusGeometry(24-t,t+a,6,20).toNonIndexed().translate(x,24,0),tyre,.72)
+     shape(a=>new T.TorusGeometry(24-2*t,.92+a,4,20).toNonIndexed().translate(x,24,0),ivory,0)
+     for(let i=0;i<14;i++)brace([x,24,(i%2?1:-1)*1.7],[x+(24-2*t)*Math.cos(i*pi/7),24+(24-2*t)*Math.sin(i*pi/7),0],.31,iron,4)
+     bar([x,24,-5],[x,24,5],2.6,tyre,2.6,.32,8)
+     for(const side of sides)add(new T.CircleGeometry(1.14,6).rotateY(side<0?pi:0).translate(x,24,5.1*side),steel)
     }
     for(const s of sides){
      const rear=[-36,24,4*s]
@@ -2112,7 +2311,7 @@ function streetModel3(T,id,opt={}){
     else tube(top,head,1.94,paint,.48)
     tube(hub,head,2.1,paint,.51);tube([9.2,36.8,0],[13.8,43.2,0],2.23,trim,0)
     tube(hub,top,1.82,paint,.4);tube(top,[-17,62,0],1.26,steel,.35)
-    oval(-17,63,0,9,2.25,4.7,city?leather:tyre,.6)
+    shape(a=>new T.SphereGeometry(1,12,6).scale(9+a,2.25+a,4.7+a).translate(-17,63,0),city?leather:tyre,.6)
     tube(head,[20,68,0],1.32,steel,.3)
     for(const s of sides){
      const grip=[city?14:23,road?69:74,s*14]
@@ -2135,7 +2334,8 @@ function streetModel3(T,id,opt={}){
       board(s*7,24+s*6,s*9,6,1.8,6,tyre,0,.28)
      }
     }
-    hoop(0,24,5,5.7,1,iron);disc(0,24,0,2.5,steel,13,.4)
+    shape(a=>new T.TorusGeometry(5.7,1+a,4,12).translate(0,24,5),iron,.72)
+    bar([0,24,-6.5],[0,24,6.5],2.5,steel,2.5,.4,8)
     dot(-29,37,0,2,red);dot(24,62,0,2.25,ivory)
     if(road||v===2){
      tube([-1,34,0],[-5,45,0],3,trim,.43)
@@ -2156,9 +2356,9 @@ function streetModel3(T,id,opt={}){
      for(let i=-1;i<=1;i++){
       const x=37+i*7,y=77-Math.abs(i)*4
       bar([37+i*4,53,0],[x,y,0],.54,pine)
-      oval(x+2,y-6,0,2.5,1.3,1,green,0)
-      for(let j=0;j<5;j++)dot(x+2*Math.cos(j*1.257),y+2*Math.sin(j*1.257),0,1.75,i?pink:red,0)
-      dot(x,y,0,1.8,gold,0)
+      add(new T.SphereGeometry(1,6,4).scale(2.5,1.3,1).translate(x+2,y-6,0),green)
+      for(let j=0;j<5;j++)add(new T.SphereGeometry(1.75,6,4).translate(x+2*Math.cos(j*1.257),y+2*Math.sin(j*1.257),0),i?pink:red)
+      add(new T.SphereGeometry(1.8,6,4).translate(x,y,0),gold)
      }
     }
     break
@@ -2232,29 +2432,40 @@ function streetModel3(T,id,opt={}){
    }
    case 'fountain':{
     const navy='#354e60',steel='#547184',brass='#cf9e4a',silver='#acc7cd'
-    drum(12,0,0,3,13,navy,12)
-    drum(12,0,3,5,12,steel,9)
-    drum(12,0,8,31,9,navy,4.6)
-    for(const [y,r] of [[3,12],[8,9],[36,5.4],[47,6]])hoop(12,y,0,r,.83,steel,true)
-    for(let j=0;j<20;j++){
-     const a=j*pi/10
-     tube([12+9.5*Math.sin(a),5,9.5*Math.cos(a)],[12+8.5*Math.sin(a),8,8.5*Math.cos(a)],.46,steel,0)
+    // Fixed cast-metal collars stay concentric with the basin and column.
+    function collar(x,y,z,r,t,c,n=16){
+     shape(a=>new T.TorusGeometry(r,t+a,4,n).rotateX(pi/2).translate(x,y,z).toNonIndexed(),c,.72)
     }
-    oval(12,43,0,6.6,7,6.6,steel)
-    oval(12,49,0,5,2.8,5,navy)
+    function knob(x,y,w,h,d,c){
+     shape(a=>new T.SphereGeometry(1,12,8).scale(w+a,h+a,d+a).translate(x,y,0),c)
+    }
+    drum(12,0,0,3,13,navy,12,1,16)
+    drum(12,0,3,5,12,steel,9,1,16)
+    shape(a=>new T.CylinderGeometry(4.6+a,9+a,31+2*a,16).translate(12,23.5,0).toNonIndexed(),navy)
+    for(const [y,r] of [[3,12],[8,9],[36,5.4],[47,6]])collar(12,y,0,r,.83,steel)
+    // Short raised flutes on the sloping foot, with four mounting heads.
+    for(let j=0;j<12;j++){
+     const a=j*pi/6,u=Math.sin(a),v=Math.cos(a)
+     bar([12+10.98*u,4.6,10.98*v],[12+9.26*u,7.45,9.26*v],.46,steel,.46,0,4)
+     if(j%3===0)bar([12+11.8*u,1.5,11.8*v],[12+13*u,1.5,13*v],.84,brass,.84,0,6)
+    }
+    knob(12,43,6.6,7,6.6,steel)
+    knob(12,49,5,2.8,5,navy)
     const arm=new T.Shape()
     arm.moveTo(13,34);arm.bezierCurveTo(6,42,0,42,-13,40);arm.lineTo(-13,47)
     arm.quadraticCurveTo(0,49,13,46);arm.closePath()
     outline(arm,0,0,0,6,navy,.88)
     rounded(-13,42,0,13,8,11,2,navy)
+    shape(a=>new T.TorusGeometry(2.88,.52+a,5,14).translate(-13,42,5.74),brass,.35)
     disc(-13,42,6,2.75,steel,1.4)
     disc(-13,42,7,1.8,silver,1)
     const profile=[[0,45],[6,45],[13,48],[15,51],[14,51],[10,49],[4,48],[0,48]]
-    add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),36).translate(-13,0,0),brass)
-    hoop(-13,51,0,14.5,1,'#f1c66e',true)
-    drum(-13,0,48,1,2.4,navy)
+    add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),24).translate(-13,0,0),brass)
+    collar(-13,51,0,14.5,1,'#f1c66e',24)
+    drum(-13,0,48,1,2.4,navy,2.4,1,12)
+    for(const z of sides)add(new T.PlaneGeometry(3,.46).rotateX(-pi/2).translate(-13,49.08,z*.89),silver)
     drum(-22,0,48,5,2.1,silver)
-    oval(-22,53,0,2.2,1.8,2.1,silver)
+    knob(-22,53,2.2,1.8,2.1,silver)
     for(const s of sides)tube([-22,49,s*2.6],[-22,55,s*2.6],.52,steel,.45)
     const path=Array.from({length:21},(_,i)=>V(...fountainJet(i/20)))
     add(new T.TubeGeometry(new T.CatmullRomCurve3(path),20,.66,6,false),'#85c7d7')
@@ -2475,15 +2686,29 @@ function streetModel3(T,id,opt={}){
     }
     break
    }
-   case 'box':
-    board(0,25,0,8,50,9,brown);board(0,67,0,55,44,32,sun)
-    board(0,66,17,45,34,3,paper)
-    for(let i=0;i<6;i++){
-     const h=16+(i*7)%12
-     board(-17+7*i,50+h/2,20,6,h,4,[pine,clay,blue][i%3],0,.55)
+   case 'box':{
+    board(0,25,0,8,50,9,brown)
+    board(0,67,0,55,44,32,sun)
+    // The window and spines sink into the case. Omit only their hidden backs.
+    function inset(x,y,z,w,h,d,c,b){
+     shape(a=>{
+      const g=new T.BoxGeometry(w+2*a,h+2*a,d+2*a)
+      return g.setIndex(Array.from(g.index.array).slice(0,30)).translate(x,y,z)
+     },c,b)
     }
+    inset(0,66,17,45,34,3,paper,1)
+    for(let i=0;i<6;i++){
+     const h=16+(i*7)%12,x=-17+7*i
+     inset(x,50+h/2,20,6,h,4,[pine,clay,blue][i%3],.55)
+     if(i%2)add(new T.PlaneGeometry(4.8,1.3).translate(x,50+h-3,22.08),paper)
+    }
+    // Close the gable all the way to the overhang from either approach.
+    const gable=new T.Shape()
+    gable.moveTo(-29,88.7);gable.lineTo(0,106);gable.lineTo(29,88.7);gable.closePath()
+    outline(gable,0,0,0,31.8,sun,0)
     for(const s of sides)shape(a=>new T.BoxGeometry(40+a*2,5+a*2,41+a*2).rotateZ(-s*.5).translate(s*17,98,0),red,1)
     break
+   }
    case 'iceCreamCart':
    case 'pretzelCart':{
     const ice=id==='iceCreamCart',stripe=ice?pink:sun
@@ -2562,15 +2787,21 @@ function streetModel3(T,id,opt={}){
     board(-4,74,10,11,2,2,ink,0,.4);disc(7,74,11,3.4,sun)
     board(0,81,-10,19,20,2,iron)
     break
-   case 'bollard':
-    drum(0,0,0,5,13,iron);drum(0,0,5,8,10,pine,8)
-    drum(0,0,12,38,7,pine);drum(0,0,48,7,7.3,sun);drum(0,0,55,6,8,pine,10)
-    drum(0,0,60,4,11,iron);oval(0,65,0,9,7,9,pine)
+   case 'bollard':{
+    drum(0,0,0,5,13,iron,13,1,16)
+    drum(0,0,5,8,10,pine,8,1,12)
+    sleeve(12,38,7,pine,true)
+    sleeve(48,7,7.3,sun)
+    drum(0,0,55,6,8,pine,10,1,12)
+    sleeve(60,4,11,iron)
+    shape(a=>new T.SphereGeometry(1,12,5,0,2*pi,0,pi*.58).scale(9+a,7+a,9+a).translate(0,65,0),pine)
     for(let i=0;i<8;i++){
      const u=i*pi/4
-     bar([7*Math.cos(u),15,7*Math.sin(u)],[7*Math.cos(u),43,7*Math.sin(u)],.72,iron)
+     bar([7*Math.cos(u),15,7*Math.sin(u)],[7*Math.cos(u),43,7*Math.sin(u)],.72,iron,.72,0,3)
+     if(i%2)fastener(11.3*Math.cos(u),5.08,11.3*Math.sin(u),.95,ink)
     }
     break
+   }
    case 'phone':
     // Keep the old map key so existing lots get the new station.
     board(0,3,0,41,5,29,iron)
@@ -2589,29 +2820,43 @@ function streetModel3(T,id,opt={}){
     board(0,48,13,42,4,21,denim)
     board(0,51,23,42,4,2,iron)
     break
-   case 'pump':
-    board(0,2,0,39,4,17,iron);drum(0,0,4,52,6,red);drum(0,0,55,5,8,iron)
-    drum(0,0,60,19,2.2,denim);tube([-19,79,0],[19,79,0],2.7,iron)
+   case 'pump':{
+    board(0,2,0,39,4,17,iron);sleeve(4,52,6,red,true)
+    for(const x of sides)for(const z of sides)fastener(15*x,4.08,5*z,1.2,denim)
+    drum(0,0,55,5,8,iron,8,1,12)
+    drum(0,0,60,19,2.2,denim,2.2,1,8);brace([-19,79,0],[19,79,0],2.7,iron,8)
     for(const s of sides)tube([6*s,79,0],[20*s,79,0],3.4,pine)
-    disc(0,23,7,9,iron,5);disc(0,23,10,7,paper)
+    bar([0,23,4.5],[0,23,9.5],9,iron,9,.8,16)
+    bar([0,23,9],[0,23,11],7,paper,7,.8,16)
+    const gauge=flatPen(iron,23,11.12)
+    for(let i=-3;i<=3;i++){
+     const a=i*pi/6
+     gauge.line([[4.7*Math.sin(a),4.7*Math.cos(a)],[5.8*Math.sin(a),5.8*Math.cos(a)]],.68,i===3?red:iron)
+    }
+    gauge.finish()
     stroke([[0,22,11.5],[4,26,11.5]],1,red)
     const hose=new T.CubicBezierCurve3(V(4,7,0),V(41,2,0),V(15,80,0),V(7,47,0))
-    add(new T.TubeGeometry(hose,36,1.7,8,false),ink)
+    add(new T.TubeGeometry(hose,20,1.7,6,false),ink)
     tube([7,47,0],[7,40,0],2.5,iron)
     break
-   case 'dolly':
+   }
+   case 'dolly':{
     for(const s of sides){
      const x=s*17
-     tube([x,5,0],[x,91,-13],2.2,red);tube([x,91,-13],[x,94,-26],2.6,iron)
-     bar([x-s*2,11,-7],[x+s*6,11,-7],10,ink,10,0,20)
-     bar([x,11,-7],[x+s*7,11,-7],4,red)
+     bar([x,5,0],[x,91,-13],2.2,red,2.2,.84,6)
+     bar([x,91,-13],[x,94,-26],2.6,iron,2.6,.84,8)
+     add(new T.CylinderGeometry(10,10,8,12).rotateZ(pi/2).translate(x+s*2,10,-7).toNonIndexed(),ink)
+     bar([x,10,-7],[x+s*7,10,-7],4,red,4,0,8)
+     add(new T.CircleGeometry(1.65,6).rotateY(s*pi/2).translate(s*24.08,10,-7),iron)
     }
-    for(const y of [16,44,73,90])tube([-17,y,-y*.14],[17,y,-y*.14],2,red)
-    board(0,3,14,42,4,31,iron)
-    board(0,22,15,38,34,29,wood);board(0,40,15,7,1,30,sand)
+    for(const y of [16,44,73,90])brace([-17,y,-y*.14],[17,y,-y*.14],2,red,6)
+    board(0,2.5,14,42,5,31,iron)
+    board(0,22,15,38,34,29,wood)
+    board(0,39.5,15,7,1,30,sand)
     board(0,31,30,7,17,1,sand,0,.4);board(-10,16,30,12,9,1,paper,0,.6)
-    stroke([[-14,17,31],[-7,17,31]],.7);stroke([[-14,14,31],[-9,14,31]],.7)
+    for(const [y,w] of [[17,7],[14,5]])add(new T.PlaneGeometry(w,1.05).translate(-14+w/2,y,30.62),ink)
     break
+   }
    case 'bag':{
     const fabric=bright?'#374658':'#434848'
     shape(a=>{
@@ -2808,7 +3053,9 @@ function streetModel3(T,id,opt={}){
     // The opening faces +Z. Diamond cords follow a bowed net, closing down
     // both sides without an opaque panel behind the ball.
     const cord='#f2e7c7',trim='#46746e',half=108,high=72
-    const tie=(a,b)=>bar(a,b,.6,cord,.6,0,5)
+    // Keep the entire diamond pattern. Each cord meets another cord or
+    // the frame, so a triangular profile needs no disks at either end.
+    const tie=(a,b)=>brace(a,b,.6,cord,3,0)
     function weave(cols,rows,point){
      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
       const flip=(i+j)%2
@@ -2834,10 +3081,11 @@ function streetModel3(T,id,opt={}){
      dot(x,high,0,3.65,ivory,.9)
      tube([x,2,0],[x,2,-60],1.65,trim,.42)
      tube([x,high,0],[x,high,-18],1.7,trim,.42)
-     for(let j=0;j<10;j++)bar(back((s+1)/2,j/10),back((s+1)/2,(j+1)/10),1.1,cord)
+     for(let j=0;j<10;j++)bar(back((s+1)/2,j/10),back((s+1)/2,(j+1)/10),1.1,cord,1.1,0,4)
      weave(6,10,(i,j)=>[x,2+7*j,back((s+1)/2,j/10)[2]*i/6])
-     drum(x,0,0,9,4.3,trim,4.3,.7)
-     for(const y of [58,64])drum(x,0,y,3,3.85,red,3.85,0)
+     drum(x,0,0,9,4.3,trim,4.3,.7,12)
+     for(const y of [58,64])drum(x,0,y,3,3.85,red,3.85,0,12)
+     add(new T.CircleGeometry(1.32,6).translate(x,5,4.38),ivory)
      for(const dx of [8,14])tube([x-s*dx,high,0],[x-s*(dx+3),high,0],3.65,red,0)
     }
     break
@@ -2848,22 +3096,22 @@ function streetModel3(T,id,opt={}){
      const x=s*81
      for(const dx of [-46,46])for(const z of [-46,46]){
       tube([x+dx,-7,z],[x+dx,185,z],4,post)
-      dot(x+dx,185,z,5,sun)
+      shape(a=>new T.SphereGeometry(5+a,8,5).translate(x+dx,185,z),sun,.65)
      }
      board(x,98,0,98,8,98,aqua)
      shape(b=>new T.CylinderGeometry(6,81+b,42,4).rotateY(pi/4).translate(x,205,0),s===1?aqua:denim,1.5)
      for(const z of [-46,46]){
       if(z>0)continue
-      for(let j=-36;j<=36;j+=12)tube([x+j,102,z],[x+j,151,z],1.8,sun,.4)
+      for(let j=-36;j<=36;j+=12)brace([x+j,101,z],[x+j,151,z],1.8,sun,6,.4)
       tube([x-46,151,z],[x+46,151,z],3,sun)
      }
-     for(let j=-34;j<=34;j+=11)tube([s*127,102,j],[s*127,151,j],1.8,sun,.4)
+     for(let j=-34;j<=34;j+=11)brace([s*127,101,j],[s*127,151,j],1.8,sun,6,.4)
      tube([s*127,151,-46],[s*127,151,46],3,sun)
     }
     board(0,98,0,69,7,70,brown)
     for(const z of [-35,35]){
      tube([-36,150,z],[36,150,z],3,red)
-     for(let x=-30;x<=30;x+=12)tube([x,99,z],[x,150,z],1.8,red)
+     for(let x=-30;x<=30;x+=12)brace([x,99,z],[x,150,z],1.8,red,6)
     }
     // Open chute with rolled lips following the same profile as the bed.
     const curve=new T.CatmullRomCurve3([[81,102,44],[81,97,70],[81,36,127],[81,17,153],[81,16,184]].map(a=>V(...a)))
@@ -2874,12 +3122,15 @@ function streetModel3(T,id,opt={}){
     }
     for(const s of sides){
      const pts=line.map(v=>V(81+25*s,v.y+2,v.z))
-     shape(d=>new T.TubeGeometry(new T.CatmullRomCurve3(pts),20,4+d,8,false),paper,1)
+     shape(d=>new T.TubeGeometry(new T.CatmullRomCurve3(pts),18,4+d,6,false),paper,1)
      tube([81+s*25,103,46],[81+s*25,142,46],3,sun)
      tube([81+s*25,142,46],[81+s*46,142,46],3,sun)
      tube([-81+s*25,0,100],[-81+s*25,120,35],3.2,post)
     }
-    for(let i=1;i<=8;i++)board(-81,i*12,100-i*6.5,49,4,12,red)
+    for(let i=1;i<=8;i++){
+     board(-81,i*12,100-i*6.5,49,4,12,red)
+     for(const side of sides)fastener(-81+side*21,i*12+2.1,100-i*6.5,1.21,post)
+    }
     break
    }
    case 'worksite':{
@@ -2976,7 +3227,7 @@ function streetModel3(T,id,opt={}){
    }
    case 'barrier':
     for(const x of [-42,42])for(const s of sides){
-     tube([x,1,25*s],[x,66,0],2.7,wood)
+     brace([x,1,24*s],[x,67,0],2.3,wood,6)
      board(x,2,25*s,12,4,8,iron)
     }
     for(const s of sides)for(const y of [25,54]){
@@ -2985,30 +3236,42 @@ function streetModel3(T,id,opt={}){
      for(let i=-3;i<=3;i++){
       const q=new T.Shape()
       q.moveTo(-8,-8);q.lineTo(-1,-8);q.lineTo(8,8);q.lineTo(1,8);q.closePath()
-      add(new T.ShapeGeometry(q).rotateY(s<0?pi:0).rotateX(-s*.36).translate(i*14,y,z+s*2.1),clay)
+      add(new T.ShapeGeometry(q).rotateY(s<0?pi:0).translate(i*14,0,s*1.59).rotateX(-s*.36).translate(0,y,z),clay)
+     }
+     for(const x of [-42,42]){
+      add(new T.CircleGeometry(1.42,6).rotateY(s<0?pi:0).translate(x,0,s*1.73).rotateX(-s*.36).translate(0,y,z),iron)
      }
     }
-    for(const x of [-42,42]){drum(x,0,66,5,5,iron);disc(x,76,0,7,sun,6)}
-    break
-   case 'weekly':
-    for(const s of sides){
-     tube([s*23,0,-11],[s*23,93,-11],1.5,pine)
-     tube([s*23,0,16],[s*23,81,-11],1.5,pine)
+    for(const x of [-42,42]){
+     drum(x,0,66,5,5,iron,5,1,8)
+     bar([x,76,-3],[x,76,3],7,sun,7,.8,12)
     }
-    board(0,87,-10,49,15,4,pine);word('FREE',0,87,-7,8,paper)
+    break
+   case 'weekly':{
+    for(const s of sides){
+     bar([s*23,0,-11],[s*23,93,-11],1.5,pine,1.5,.84,6)
+     bar([s*23,0,16],[s*23,81,-11],1.5,pine,1.5,.84,6)
+    }
+    board(0,87,-10,49,15,4,pine)
+    const header=flatPen(paper,87,-7.88)
+    header.label('FREE',0,8.8,8,1.46);header.finish()
+    for(const x of sides)add(new T.CircleGeometry(.95,6).translate(21*x,87,-7.88),iron)
     for(let j=0;j<3;j++){
      const y=8+j*23,z=13-j*7
      board(0,y,z,46,3,12,iron)
      for(const s of sides){
       const x=s*11
       board(x,y+12,z-2,20,23,5,[paper,sand,mint][(j+(s+1)/2)%3],-.13,.65)
-      board(x,y+19,z+1,15,2,1,ink,0,0)
-      board(x-4,y+13,z+2,7,7,1,[blue,red,green][j],0,0)
-      for(let i=0;i<3;i++)bar([x+2,y+15-i*3,z+2],[x+8,y+15-i*3,z+2],.53,ink)
+      // Print on the same slope as each folded paper.
+      const print=(u,v,w,h,c)=>add(new T.PlaneGeometry(w,h).translate(u,v,2.62).rotateX(-.13).translate(x,y+12,z-2),c)
+      print(0,7,15,2,ink)
+      print(-4,1,7,7,[blue,red,green][j])
+      for(let i=0;i<3;i++)print(5-i*.35,3-i*2.55,6-i*.7,.95,ink)
      }
-     tube([-23,y+6,z+5],[23,y+6,z+5],1,iron)
+     bar([-23,y+6,z+5],[23,y+6,z+5],1,iron,1,.84,6)
     }
     break
+   }
    default:throw Error('No volume for '+id)
   }
  }else{
@@ -3409,6 +3672,9 @@ function streetModel3(T,id,opt={}){
   if(typeof detailControl!=='undefined')detailControl.bind(geo,curves)
   ;(joint||group).add(new T.Mesh(geo,mat))
  }
+ // Apply the same finish to shop and rider variants with articulated pedals.
+ if(id==='bike'&&opt.ridePedals&&!opt.studyOutlines&&typeof blockFixture==='function'&&typeof bodegaStrokes==='function')
+  blockFixture(T,group,id,streetKit.colors(opt.tone),opt.worldShadows)
  if(id==='pigeon')group.getObjectByName('Eyes').position.sub(group.getObjectByName('Head').position)
  return group
 }

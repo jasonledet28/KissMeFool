@@ -33,9 +33,9 @@ function shoeWearer(name,bodyScale=1){
   }
   return {body,shade,ctx,texture,ankles,beginInk,bodyScale};
 }
-// A neighbour on the park side of Prospect Park West.
+// Mrs. Bloom starts at the church on the northeast corner of Montgomery and Eighth.
 const BLOOM=(()=>{
-  const band=walkBands.find(b=>!b.alongX&&b.road===AVE[2]&&Math.abs(b.center-(zOf('1st')-SW_OFF_S))<.2);
+  const band=walkBands.find(b=>!b.alongX&&b.road===AVE[1]&&Math.abs(b.center-(zOf('Montgomery')-SW_OFF_S))<.2);
   if(!band)return null;
   const z=band.center,east=band.road+SW_OFF_A,west=band.road-SW_OFF_A;
   const start=east+1.26,stop=west+.08,curb=band.road+band.half;

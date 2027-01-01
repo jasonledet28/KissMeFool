@@ -1,7 +1,7 @@
 // Independent fittings for the stock town heads. All coordinates are
 // relative to the character, never to the current view or camera.
 const townSculptedHair=['curator','r6','kid','r9','r1','r15','curly','r4']
-function townHeadAccents(role,parts,skull,head,lead,eyes){
+function townHeadAccents(role,parts,skull,head,lead,eyes,original){
  const used=new Set()
  if(!townSculptedHair.includes(role))return used
  const left=parts.get('eye_left'),right=parts.get('eye_right')
@@ -20,15 +20,17 @@ function townHeadAccents(role,parts,skull,head,lead,eyes){
  const kit=role==='kid',curator=role==='curator'
 
  const bob=role==='r15'
- const high=kit?.72:curator?.84:bob?.847:princess?.93:1
+ const high=curator?.84:bob?.847:princess?.93:1
  const h=w*high
  // Nape, side locks and crown overlap in depth rather than mounting
  // the rear hair on a flat plane a second head-width behind the face.
  if(kit||princess||role==='r1')used.add('hair')
  if(curator||role==='curly')used.add('hair_back')
- tuft(0,.41*h,-.34*w,1.007*w,.98*h,.73*w)
- tuft(0,.72*h,0,1.012*w,.40*h,.81*w)
- for(const s of [-1,1])tuft(s*.94*w,.43*h,.12*w,.129*w,.31*h,.42*w,-s*.16)
+ if(!kit){
+  tuft(0,.41*h,-.34*w,1.007*w,.98*h,.73*w)
+  tuft(0,.72*h,0,1.012*w,.40*h,.81*w)
+  for(const s of [-1,1])tuft(s*.94*w,.43*h,.12*w,.129*w,.31*h,.42*w,-s*.16)
+ }
  if(bob){
   used.add('hair_front')
   tuft(0,.656*w,.18*w,.93*w,.522*w,.69*w)
@@ -47,7 +49,7 @@ function townHeadAccents(role,parts,skull,head,lead,eyes){
    for(const s of [-1,1])for(let i=0;i<4;i++)tuft(s*.93*w,(.56-.49*i)*h,-.47*w,.32*w,.37*w,.46*w)
    tuft(0,-.25*h,-.67*w,w,1.12*h,.37*w)
   }
- }else{
+ }else if(!kit){
   // Separately parted locks preserve the clearance above both eyes.
   for(const s of [-1,1]){
    const sweep=kit||curator
@@ -130,30 +132,101 @@ function townHeadAccents(role,parts,skull,head,lead,eyes){
   }
  }
  if(kit){
-  tuft(0,-.068*w,-.535*w,.94*w,.91*w,.51*w)
-  for(const side of [-1,1])tuft(.91*w*side,.095*w,-.08*w,.117*w,.48*w,.42*w)
-  tuft(-.18*w,.38*w,.804*w,.71*w,.179*w,.241*w,.14)
-  tuft(.62*w,.46*w,.622*w,.43*w,.215*w,.23*w,.25)
-  tuft(.77*w,.61*w,.31*w,.31*w,.27*w,.46*w,.2)
-  tuft(0,.535*w,.24*w,1.04*w,.29*w,.82*w,.15)
-  used.add('hat');used.add('cap_patch')
-  const cap=group(g,0,.683*w,0)
-  cap.rotation.set(0,.61,.246,'ZXY')
-  const sea=0x367876
-  const hat=inked(egg(cap,sea,0,0,0,1.13*w,.81*w,1.12*w,44),227)
-  const p=hat.geometry.attributes.position
-  for(let i=0;i<p.count;i++)p.setY(i,max(0,p.getY(i)))
-  const bill=inked(egg(cap,sea,-.22*w,0,-1.24*w,.96*w,6.5,.86*w,36),228)
-  bill.rotation.x=.08
-  inked(egg(cap,sea,0,.82*w,0,6,5,6,18),228)
-  for(const side of [-1,1]){
-   const points=Array.from({length:17},(_,i)=>V(side*.69*w*cos(i*.098),w*.818*sin(i*.098),.891*w*cos(i*.098)))
-   inked(path(cap,black,1.5,points),227)
+  // Keep a whole head of hair under the removable backwards cap. The
+  // hairline sweeps upward at the ear and drops to a round nape.
+  const {ring}=townFabric
+  const rows=Array.from({length:25},(_,i)=>i/24)
+  ring(g,226,black,rows,(t,a)=>{
+   const start=-.79+.72*cos(a)+.34*max(0,cos(a))-.085*max(0,cos(a+.29))**12
+   const b=mix(start,PI/2,t),r=cos(b)
+   return V(w*1.04*r*sin(a),w*(.31+1.025*sin(b)),w*(1.016*r*cos(a)-.063))
+  },72).name='hair'
+  tuft(-.13*w,.428*w,.792*w,.52*w,.166*w,.19*w,.32)
+  tuft(.475*w,.445*w,.68*w,.329*w,.132*w,.23*w,.43)
+  for(const s of [-1,1])tuft(s*.935*w,.29*w,.18*w,.09*w,.327*w,.25*w,s*.22)
+  if(!parts.has('hat')){used.add('cap_patch');return used}
+  used.add('hat')
+  // Apply only the saved adjustment about each Parts pivot. A moved
+  // strap still rides the turned cap, and the cap never moves the hair.
+  function adjustment(id){
+   const l=parts.get(id).l,ref=original.find(p=>p.id===id)
+   return ['x','y','r','scale','scaleX','scaleY','w','h','px','py','flip'].some(k=>l[k]!==ref[k])?{l,ref}:null
   }
-  const snap=group(cap);snap.rotation.y=-.78
-  inked(egg(snap,black,0,1,1.058*w,.39*w,.245*w,.132*w),227)
-  inked(box(snap,cream,0,3,1.209*w,.695*w,11,4),228)
-  for(let i=-2;i<=2;i++)inked(egg(snap,black,i*8,3,1.249*w,2.1),228)
+  function adjust(node,parent,{l,ref}){
+   const ratio=l.scale/ref.scale
+   const pivot=group(parent,l.x-240,397-l.y-y,0)
+   pivot.rotation.z=(ref.r-l.r)*PI/180
+   pivot.scale.set((ref.flip===l.flip?1:-1)*ratio*(l.scaleX||1)/(ref.scaleX||1)*l.w/ref.w,
+                   ratio*(l.scaleY||1)/(ref.scaleY||1)*l.h/ref.h,ratio)
+   node.position.x+=240-ref.x+(ref.px-l.px)*ref.w*ref.scale
+   node.position.y+=ref.y+y-397+(l.py-ref.py)*ref.h*ref.scale
+   pivot.add(node)
+  }
+  const cap=group(g,-.045*w,.574*w,0)
+  cap.name='hat'
+  cap.rotation.set(0,.72,.247,'ZXY')
+  const sea=0x397a78,rx=w*1.149,rz=w*1.10,h=w*.872
+  const panel=(v,a,over=0)=>{
+   const r=cos(v)*1.002+over/w
+   return V(rx*r*sin(a),h*sin(v),rz*r*cos(a))
+  }
+  // An actual cut-out in the crown exposes the hair above the curved
+  // adjustment strap. Its ends are tucked just inside the lower band.
+  const seamAngle=-.743
+  const opening=a=>{
+   const u=Math.atan2(sin(a-seamAngle),cos(a-seamAngle))/.39
+   return Math.sqrt(max(0,1-u*u))*.54
+  }
+  ring(cap,227,sea,rows,(t,a)=>panel(mix(opening(a),PI/2,t),a),112).name='Crown'
+  ring(cap,227,sea,[0,1],(t,a)=>panel(opening(a),a,-t*11),112)
+  // A sweatband inside the edge keeps the silhouette closed over
+  // the temples while leaving the opening visible from the front.
+  ring(cap,226,black,[[-3,.883],[1,.98],[6,.954],[13,.91],[30,.788],[38,.65],[40,0]],
+   ([y,r],a)=>V(rx*r*sin(a),y,rz*r*cos(a)),80)
+  for(let i=0;i<6;i++){
+   const a=seamAngle+PI*(i+.5)/3
+   inked(path(cap,black,1.04,rows.map(t=>panel(t*PI*.49,a,.34)),28),227)
+  }
+  inked(egg(cap,sea,0,h+1.2,0,7.8,5.7,7.8,32),228).name='Button'
+  townFabric.seam(cap,228,black,1.08,a=>V(7.1*sin(a),h+.14,7.1*cos(a)))
+  // Bias the bill low at the sides. A rolled outer edge holds its
+  // thickness when seen straight on or through either profile.
+  const bill=ring(cap,228,sea,[[0,-6.3],[.94,-6.3],[1,-4.6],[1,.7],[.96,2.5],[0,2.5]],
+   ([r,lift],a)=>{
+    const x=w*.845*r*sin(a),z=w*(.502*r*cos(a)-1.39)
+    return V(x,lift+4-.00135*x*x+.025*(-z-70),z)
+   },72)
+  bill.name='Bill'
+  if(parts.has('cap_patch')){
+   used.add('cap_patch')
+   const band=group(cap)
+   band.name='cap_patch'
+   // The child pivot uses the flat drawing axes before the cap turn.
+   const patch=adjustment('cap_patch')
+   if(patch){
+    const axes=group(cap)
+    axes.quaternion.copy(cap.quaternion).invert()
+    axes.position.copy(cap.position).negate().applyQuaternion(axes.quaternion)
+    band.position.copy(cap.position)
+    band.quaternion.copy(cap.quaternion)
+    adjust(band,axes,patch)
+   }
+   const curve=(a,y,dr=0)=>V((rx+dr)*sin(a+seamAngle),y,(rz+dr)*cos(a+seamAngle))
+   // Sweep a rectangular cross-section on the same arc as the band.
+   const section=[[0,0],[2,0],[2,9.5],[0,9.5],[-4,9.5],[-4,0]]
+   const lengths=Array.from({length:29},(_,i)=>(i-14)*.027)
+   ring(band,228,cream,lengths,(a,t)=>{
+    const [d,y]=section[Math.round(t*section.length/TAU)]
+    return curve(a,y,d-2.48)
+   },section.length)
+   for(let i=-2;i<=2;i++){
+    const a=i*.111
+    const p=curve(a,4.8,-.19)
+    inked(egg(band,black,p.x,p.y,p.z,2.46,1.58,.78,16),228).rotation.y=a+seamAngle
+   }
+  }
+  const fit=adjustment('hat')
+  if(fit)adjust(cap,g,fit)
  }
  return used
 }

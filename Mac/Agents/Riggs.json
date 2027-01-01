@@ -1,20 +1,21 @@
 {
-  "build": "2.18.843",
-  "date": "2026-12-31T21:46:20-05:00",
-  "finding": "Isolated WebKit review of the Bea candidate against the moved-cap fixture (+2, −3, scale 1.10, turn 7°) showed a continuous visor and no black crown notch in eight Stand views. The prior fallback showed a notch in Left and ¾ L. Tested an isolated copy, not the installed app.",
-  "next": "Recheck the integrated cap in native playback, including custom stamp or hat replacements. Confirm Wave clearance in ¾ R and check the satchel through Run in gameplay.",
+  "build": "2.18.863",
+  "date": "2027-01-01T00:27:44-05:00",
+  "finding": "Dee C isolated playback samples show the listening palm on the earcup in Front and Right, naturally hidden in Left. The wrist player follows the other arm through Talk. Each link remains 41 or 42 units. Reviewed staged renders against saved art, not a live or packaged build.",
+  "next": "Check the cable loop at Rear Left during Run and the hand edge in both profiles, then verify personalized arms still use saved artwork in the editor.",
   "read": {
     "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
     "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
-    "FEEDBACK_LOG.md": "70135fac8af0da425c694ce952ee01c15f56fde7afb01ba6fe42478d9f902b4d",
     "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
     "Laces/docs/RIG_SPEC.md": "b4b6346ebd51e08a402867ab897a8e9ab9f43a1d66e619f66fb73361b8d92146",
-    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
     "Laces/docs/AGENT_GUIDE.md": "b2d730b5f23c3512ad0c6378908af89f003964dfc269fb0d20270917b80fc873",
-    "Laces/Mac/Shared-Art/README.md": "a72a7b84c69edcdc600eb39f27bb2f530cf9214f243ee2ae0fafb83c6a7c2498",
+    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1",
+    "Laces/docs/ANIMATION_GUIDE.md": "8a1e068a7dcb12a119937d5cd28c89e5dc3fcd4c580456ce2052132f7dbe80fa",
+    "Laces/Mac/Original-Likes/INDEX.md": "70e7ce4e8af1f9c396219982d51b1f4247e269ffe84deac9b85b3deeacc3c15a",
     "Laces/Mac/References/Walk-and-run.md": "3c70dc10568da5fdefaa23bdfb5c82428214edc2b945a302d4a21f91c0fa31b5",
-    "QA_CHECKLIST.md": "6836d84fd31e1f6c45d520e8fe4d3dcaad3b113a105f643dca1aaed3048dfb06"
+    "FEEDBACK_LOG.md": "adc3158e2d0baea2375345572b01d587cec1d103f0a76902ef48f3358468f808",
+    "QA_CHECKLIST.md": "d6b130ce062de359ae4df194890fbc097ce7c66ac03ec4074f02e51c133b18d2"
   },
   "watch": {
     "Laces/Character Parts.html": "5f0a391aaab4c294f1d262a0944adea8657b5f434263726101a9c7cf6b26c68d",

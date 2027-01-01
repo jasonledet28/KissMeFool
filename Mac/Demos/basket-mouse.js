@@ -132,6 +132,8 @@ const syncBasket3=(()=>{
    h.root.rotation.y=Math.atan2(u.hx??0,u.hz??1)
    if(!holdCastPose(h.root,src,t,u.dribble?'Dribble:'+u.act:u.act))pose(h,u,t,size)
   }
+  const runner=globalThis.INTRO?.chaseMouse
+  if(runner)show(runner,'ballmouse',runner.userData.size)
   for(const src of placed3){
    const u=src.userData,role=u.neighborRole
    if(role==='ballmouse'||/^r(?:3[3-9]|[45]\d|6[0-2])$/.test(role))

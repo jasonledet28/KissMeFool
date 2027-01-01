@@ -8065,7 +8065,13 @@ function missionRegister(m){
   if(m.setup)try{m.setup(MH)}catch(e){console.warn('mission setup',m.id,e)}
   return m;
 }
+// The block stays walkable. Save jobs, gear and story objectives for home.
+function openingJobLocked(id){
+  return ['gum','handoff','follow','ladder'].includes(globalThis.INTRO?.stage)&&
+    !['phys.rope','hunt.butterfly','sports.soccer','jobs.cross'].includes(id);
+}
 function missionStart(id){
+  if(openingJobLocked(id))return;
   if(globalThis.SKATE_LESSONS?.active())return;
   if((id==='phys.skatepark'||id==='ride.skate')&&globalThis.SKATE_LESSONS&&!SKATE_LESSONS.canRide())id='skate.lessons';
   if((globalThis.BLOOM?.active()||globalThis.LEND?.active())){MH.toast('Finish helping your neighbour first.');return}
@@ -8151,7 +8157,7 @@ function tasksRender(){
        sel.onchange=()=>{W.equipSocks(sel.value)};r.appendChild(sel);tasksPanel.appendChild(r)}
      if(!found.length){const r=document.createElement('div');r.className='row';r.innerHTML='<span><small>Shoe decorations you find show up here.</small></span>';tasksPanel.appendChild(r)}}
   }
-  for(const gname of MISSION_GROUPS){const ms=MISSIONS.list.filter(m=>m.group===gname&&m.id!=='custom.villager'&&(m.id!=='cleanup.tag'||m.available?.()));if(!ms.length)continue;
+  for(const gname of MISSION_GROUPS){const ms=MISSIONS.list.filter(m=>m.group===gname&&!openingJobLocked(m.id)&&m.id!=='custom.villager'&&(m.id!=='cleanup.tag'||m.available?.()));if(!ms.length)continue;
     const g=document.createElement('h3');g.textContent=gname;tasksPanel.appendChild(g);
     for(const m of ms){const r=document.createElement('div');r.className='row';const sp=document.createElement('span');sp.textContent=m.title;
       const sm=document.createElement('small');sm.textContent=(m.progressText&&!m.planned?m.progressText(MH)+' · ':'')+(m.desc||'');sp.appendChild(sm);r.appendChild(sp);
@@ -9526,8 +9532,12 @@ posterView.innerHTML='<div style="position:relative;display:flex;flex-direction:
 document.body.appendChild(posterView);
 for(const ev of ['pointerdown','pointerup','click'])posterView.addEventListener(ev,e=>e.stopPropagation());
 let posterCur=null;
+MISSIONS.posterOpen=()=>!!posterCur;
 function posterClose(){posterView.style.display='none';posterCur=null}
 function posterOpen(m){
+  const take=posterView.querySelector('.take');
+  take.disabled=openingJobLocked(m.userData.job);
+  take.textContent=take.disabled?'After the treehouse':'Take the job';
   posterCur=m;const id=m.userData.job,J=JOB_POSTERS.find(j=>j[0]===id),cv=posterView.querySelector('canvas'),g=cv.getContext('2d');
   g.clearRect(0,0,cv.width,cv.height);jobPrint(g,cv.width,cv.height,J,MISSIONS.byId[id]?.desc);
   posterView.style.display='flex';
@@ -10928,6 +10938,9 @@ function monitorRenderScale(ms){
   renderer.setPixelRatio(pr);
   rt.setSize(Math.floor(innerWidth*pr),Math.floor(innerHeight*pr));
 }
+// Help uses elapsed foreground play time. Keep physics capped on slow frames.
+let playFrameSeconds=0,skipHuntDelta=false;
+document.addEventListener('visibilitychange',()=>{skipHuntDelta=true});
 function frame(t){
   guardRideJump();
   if(globalThis.playtestDashboard?.isOpen()){last=t;requestAnimationFrame(frame);return}
@@ -10941,6 +10954,8 @@ function frame(t){
     activity.frame(Math.min(.05,Math.max(0,(t-last)/1000)));
     last=t;renderGameView();requestAnimationFrame(frame);return;
   }
+  playFrameSeconds=skipHuntDelta?0:Math.max(0,(t-last)/1000);
+  skipHuntDelta=false;
   monitorRenderScale(t-last);
   const dt=Math.min(0.05,Math.max(0,(t-last)/1000));last=t;now+=dt;
   const px0=P.x,pz0=P.z;
@@ -11070,7 +11085,7 @@ function landingCircle(x,z,arrivalRadius=.8){
 const INTRO=(()=>{
   const I={stage:'none',got:[],first:false,gum:[],line:null,task:null,timers:[]};
   const N_GUM=10, INK='#1a1a1a';
-  const save=()=>MH.save('intro',{stage:I.stage,got:I.got,first:I.first});
+  const save=()=>MH.save('intro',{stage:I.stage,got:I.got,first:I.first,sawChase:I.sawChase,offeredHelp:I.offeredHelp});
   const css=document.createElement('style');css.textContent=`
 #homeBtn{display:none!important}
 #introBox{position:fixed;left:50%;top:var(--ui-top);transform:translateX(-50%);display:none;width:min(520px,calc(100vw - 448px));min-width:300px;box-sizing:border-box;padding:16px 16px 16px 24px;border-radius:16px;background:rgba(26,26,26,.92);font:17px/1.45 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:20;color:#f5efe0}
@@ -11113,6 +11128,14 @@ const INTRO=(()=>{
   border-radius:60% 40% 52% 48% / 64% 54% 46% 36%;box-shadow:0 1px 1px #46213533;
   background:radial-gradient(ellipse at 32% 26%,#fff1f4 0 10%,transparent 15%),var(--pink);will-change:transform}
 #gumCount.flash :is(.gumIcon,strong){animation:gumBounce .48s ease-in-out}
+#gumCount.flash.milestone :is(.gumIcon,strong){animation-name:gumMilestone}
+#gumCount.flash.complete :is(.gumIcon,strong){animation-duration:.68s}
+@keyframes gumMilestone{
+  0%,100%{transform:scale(1)}
+  22%{transform:translateY(-10%) rotate(-7deg) scale(1.39)}
+  48%{transform:scale(.89,.82)}
+  72%{transform:rotate(4deg) scale(1.16)}
+}
 @keyframes gumBounce{
   0%,100%{transform:scale(1)}
   22%{transform:scale(1.27,1.19)}
@@ -11183,6 +11206,10 @@ html body #introBox .in>button:not(.word){position:absolute;bottom:0;right:0}
 html body #introBox .in>button svg{animation:none!important}
 html body #introBox .tx{max-height:26vh}
 body:has(#introBox.streetLesson) .previewDock{display:none!important}
+body:has(#introBox.huntLesson .declineHelp[style*="flex"]) #gumCount{visibility:hidden}
+html body #introBox.streetLesson.huntLesson:has(.declineHelp[style*="flex"]){width:min(480px,var(--ui-width),100vw - 112px)!important}
+html body #introBox.huntLesson .in:has(.declineHelp[style*="flex"]){padding-right:0}
+html body #introBox.huntLesson .in:has(.declineHelp[style*="flex"])>button{position:static}
 body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.previewDock){display:none!important}
 @media(max-height:620px){
  html body #introBox{padding:19px 20px 10px!important;font-size:14px!important}
@@ -11228,6 +11255,13 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   const box=document.createElement('div');box.id='introBox';box.innerHTML='<div class="in"><div class="tx"><b>Pigeon</b><div class="t"></div><div class="try"></div></div><button aria-label="Next"></button></div>';document.body.appendChild(box);
   const boxT=box.querySelector('.t'), boxTry=box.querySelector('.try'), boxBtn=box.querySelector('button');
   boxBtn.dataset.sound='next';
+  const decline=document.createElement('button');
+  decline.style.display='none';
+  decline.className='declineHelp';
+  decline.setAttribute('aria-label','No thanks');
+
+  decline.addEventListener('click',dismiss);
+  boxBtn.after(decline);
   let onExit=null;
   function dismiss(){
     if(!onExit)return;
@@ -11263,6 +11297,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   // the Yes / No under "Wanna play?": a check and an X
   {const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
     const y=document.querySelector('#ropeAsk button[data-a="yes"]'),n=document.querySelector('#ropeAsk button[data-a="no"]');
+    decline.innerHTML=icon('M6.5 6.5l11 11M17.5 6.5l-11 11');
     if(y){y.innerHTML=icon('M5 12.5l4.5 4.5L19 7');y.setAttribute('aria-label','Yes')}if(n){n.innerHTML=icon('M6.5 6.5l11 11M17.5 6.5l-11 11');n.setAttribute('aria-label','No')}}
   // Keep the action in the visible part of the frame above a bottom card.
   let cardRoom=1,frameRoom=1,roomStart=1,roomTarget=1,roomTime=0;
@@ -11318,7 +11353,13 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   cnt.append(gumIcon,gumLabel,fraction);
   cnt.addEventListener('click',e=>{
     e.stopPropagation();
-    if(!I.allow&&!mapBox.classList.contains('big'))watchTask.click();
+    if(I.allow||I.inConversation()||mapBox.classList.contains('big'))return;
+    if(I.stage!=='gum'||gumN()>=N_GUM){watchTask.click();return}
+    // Use the watch's normal map entry. Its Jobs tab still opens the checklist.
+    I.resetGumGuidance();
+    gumGuide.offered=true;
+    gumGuide.until=performance.now()+2400;
+    mapBox.click();
   });
   const gumValue=document.createElement('strong'),gumGoal=document.createElement('small');
   gumGoal.textContent='/'+N_GUM;fraction.append(gumValue,gumGoal);
@@ -11348,6 +11389,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     box.classList.toggle('huntLesson',!!opts.huntLesson);
     box.style.visibility='hidden';
     onExit=opts.onExit||null;
+    decline.style.display=opts.offer?'flex':'none';
     full=text;const reveal=typeLine(full);onNext=advance;waitForAction=!!opts.noBtn;
     box.querySelector('b').textContent=opts.name||'Pigeon';
     G.speaking=B.guide&&(opts.name||'Pigeon')==='Pigeon';
@@ -11361,7 +11403,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(opts.label)boxBtn.textContent=opts.label;
     else boxBtn.innerHTML=opts.check?ICON_CHECK:ICON_ARROW;
     boxBtn.classList.toggle('word',!!opts.label);
-    boxBtn.setAttribute('aria-label',opts.label||(opts.check?'Done':'Next'));
+    boxBtn.setAttribute('aria-label',opts.offer?'Yes':opts.label||(opts.check?'Done':'Next'));
     boxBtn.style.display=waitForAction||opts.seconds?'none':'flex';
     box.style.display='block';
     boxT.parentElement.scrollTop=0;
@@ -11381,7 +11423,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   function hush(){
     clearInterval(typeT);clearTimeout(autoT);typeT=autoT=null;
     clearGuideReaction();
-    onExit=null;box.classList.remove('streetLesson','huntLesson','wireTalk');
+    decline.style.display='none';onExit=null;box.classList.remove('streetLesson','huntLesson','wireTalk');
     cardRoom=1;G.speaking=false;box.style.display='none';onNext=finishTyping=null;I.task=null;
   }
   function next(){
@@ -11403,13 +11445,13 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     function step(){
       const c=cards[index++];
       if(!c){done?.();return}
-      const wait=c.button==='wait';
+      const wait=c.button==='wait',offer=id==='gumHelp'&&index===cards.length;
       say(dialogueText(c.text.trim()||'…',values),step,{
         name:c.speaker.trim()||dialogueBook[id].cards[0].speaker,
-        streetLesson:['walk','jump','hunt'].includes(id),huntLesson:id==='hunt',
+        streetLesson:['walk','jump','hunt','gumHelp'].includes(id),huntLesson:id==='hunt'||id==='gumHelp',
         cue:cardReaction(id,cards,index-1).icon,
-        wireCard:id==='wire'?index:0,tryText:shoeStick.hint(id,c),check:c.button==='check',label:dialogueLabel(c),
-        onExit,noBtn:wait,seconds:c.button==='auto'?c.seconds:0
+        wireCard:id==='wire'?index:0,tryText:shoeStick.hint(id,c),check:offer||c.button==='check',offer,label:offer?'':dialogueLabel(c),
+        onExit,noBtn:wait,seconds:!offer&&c.button==='auto'?c.seconds:0
       });
       if(wait)onWait?.();
     }
@@ -11583,7 +11625,8 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       if(u===1){G.glide=null;G.fly=false;I.arrived=true}
     }else if(G.tx){const [tx,tz,ty]=G.tx,dx=tx-G.x,dz=tz-G.z,dy=ty-G.y,d=Math.hypot(dx,dz,dy);
       if(d<0.05){G.x=tx;G.z=tz;G.y=ty;G.tx=null;G.fly=false;const f=G.onArrive;G.onArrive=null;if(f)f()}
-      else{const st=Math.min(d,G.speed*dt);G.x+=dx/d*st;G.z+=dz/d*st;G.y+=dy/d*st;if(Math.hypot(dx,dz)>0.01){hx=dx;hz=dz}}}
+      else{const flightDt=escort&&!escort.leading?Math.min(.15,playFrameSeconds):dt;
+        const st=Math.min(d,G.speed*flightDt);G.x+=dx/d*st;G.z+=dz/d*st;G.y+=dy/d*st;if(Math.hypot(dx,dz)>0.01){hx=dx;hz=dz}}}
     if(G.hop){G.hop-=dt;if(G.hop<0)G.hop=0}
     const hopY=G.hop?Math.abs(Math.sin(G.hop*Math.PI*3.3))*0.12:0;
     b.x=G.x;b.z=G.z;b.flee=G.fly?1:0;b.h=G.fly?1:0;
@@ -11658,7 +11701,8 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   const laneZ=W.zc+SW_OFF_S+.105,parkLane=PARK_X0+.92;
   const oppositeZ=W.zc-SW_OFF_S;
   const SPOTS=[
-    [W.x+9,laneZ+.12,0],[-48,laneZ-.1,1],[AVE[1]-SW_OFF_A,oppositeZ-.15,2],
+    // Keep #2 clear of the landing circle across from the church.
+    [W.x+9,laneZ+.12,0],[-48,laneZ-.1,1],[AVE[1]-SW_OFF_A-3,oppositeZ-.15,2],
     [-11,oppositeZ+.03,3],[13,oppositeZ-.22,4],[35,oppositeZ+.07,6],
     [52,oppositeZ-.18,7],[76.5,laneZ+.12,9],[PARK_X0-1.1,laneZ,12],
     // Alternate pickups stay on the same street, ahead of the lesson.
@@ -11687,7 +11731,14 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     B.x=NEST.x;B.z=NEST.z;B.h=B.flee=0;G.fly=false;
   }
   let launchGum=null,missPulse=null;
+  // Keep help local to the current pickup. Never persist guesses about a player's intent.
+  let gumGuide;
+  I.resetGumGuidance=()=>{
+    gumGuide?.cue?.cancel();
+    gumGuide={count:gumN(),until:0,offered:false,seconds:0,misses:0,turns:0,x:P.x,dir:0};
+  };
   function clearMounds(){
+    I.resetGumGuidance();
     launchGum=missPulse=null;
     for(const g of I.gum)MH.remove(g.m);
     I.gum=[];
@@ -11904,7 +11955,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     window.paintResident(sidewalkPair[0],dt,-.35,1,ghostTurn?'Talk':'Idle');
     window.paintResident(sidewalkPair[1],dt,.35,-1,mountainTurn?'Talk':'Idle');
   }
-  function clearAll(){finishNestRest();homeClimb=null;I.ending=false;G.lastCue=null;clearLanding();trip=null;I.inCircle=I.followWait=false;nestFocus=0;if(frameRoom!==1)cam.clearViewOffset();frameRoom=cardRoom=roomStart=roomTarget=1;box.style.setProperty("--card-rise","0px");I.wireFalling=false;I.releasePerch();coffeeCorner.reset();clearRopeDemo();rebuild.stop();trailPan=null;clearGumFlights();clearPair();resetCloseup();P.jumping=false;endShot();G.hop=0;G.strut=null;G.onArrive=null;G.tx=null;G.glide=null;I.spot=null;I.kick=0;I.atNest=I.ending=false;hush();clearMounds();if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
+  function clearAll(){resetEscort();resetChase();finishNestRest();homeClimb=null;I.ending=false;G.lastCue=null;clearLanding();trip=null;I.inCircle=I.followWait=false;nestFocus=0;if(frameRoom!==1)cam.clearViewOffset();frameRoom=cardRoom=roomStart=roomTarget=1;box.style.setProperty("--card-rise","0px");I.wireFalling=false;I.releasePerch();coffeeCorner.reset();clearRopeDemo();rebuild.stop();trailPan=null;clearGumFlights();clearPair();resetCloseup();P.jumping=false;endShot();G.hop=0;G.strut=null;G.onArrive=null;G.tx=null;G.glide=null;I.spot=null;I.kick=0;I.atNest=I.ending=false;hush();clearMounds();if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
     W.laces.forEach(l=>l.m.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;B.grip=null;
     for(const e of BIRD_EMO.pool)if(e.b===B){e.b=null;e.m.visible=false}I.lockInput=false;I.allow=null}
   function startHang(){
@@ -12038,6 +12089,8 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   }
   let tug=null;
   function collectGum(m){
+    searchTime=quietTime=0;
+    if(escort)sendHome();
     const count=gumN();
     if(!gumFlights.size){
       // A successful first stomp introduces the task at 1, never at 0.
@@ -12045,8 +12098,9 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       cnt.style.display='flex';watchTask.hidden=true;watchLast=-Infinity;
     }
     if(tug)detachGum();
-    globalThis.gameSound?.hit('stretch');
-    tug={m,t:0};
+    const stretch=count>=6&&count<=8?[.91,1.12,.96][count-6]:1;
+    globalThis.gameSound?.hit('stretch',undefined,undefined,1/stretch);
+    tug={m,t:0,stretch};
     flyGum(m,count);
     m.scale.y=.32;
     strand.position.copy(m.position);strand.position.y+=.018;
@@ -12059,7 +12113,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   I.pullGum=(near,dt)=>{
     if(tug){
       const f=tug,shoe=near.card;
-      f.t+=dt;
+      f.t+=dt/f.stretch;
       const pull=ease((f.t-.035)/.17);
       const lift=pull*(1-ease((f.t-.205)/.145));
       if(P.grounded)shoe.position.y+=.11*lift;
@@ -12077,7 +12131,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
         f.m.scale.set(1-.51*pull,.32+.13*pull,1-.51*pull);
         if(f.t>=.205||length>.72){
           scene.remove(f.m,strand);
-          globalThis.gameSound?.hit('gum');
+          globalThis.gameSound?.hit('gum',undefined,undefined,1/f.stretch);
         }
       }
       if(f.t>=.35)detachGum();
@@ -12102,7 +12156,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       layer.appendChild(el);
       bits.push({el,side,delay:i*18+(side>0?12:0),duration:720+i*36+(side>0?28:0),
         reach:size*([3.35,2.2,4.15,2.8,3.75][i]+Math.random()*.3),
-        lift:size*([1.55,2.65,.94,1.95,2.3][i]+Math.random()*.25),
+        lift:size*(count===N_GUM?1.36:count===5?1.16:1)*([1.55,2.65,.94,1.95,2.3][i]+Math.random()*.25),
         spin:side*(120+i*57)});
     }
     document.body.appendChild(layer);
@@ -12147,7 +12201,10 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       if(done){
         fx.layer.remove();gumFlights.delete(fx);
         if(cnt.style.display==='none')continue;
-        globalThis.gameSound?.hit(fx.count===N_GUM?'full':'counter');
+        const pitch=fx.count===5?1.16:fx.count===9?1.27:1;
+        globalThis.gameSound?.hit(fx.count===N_GUM?'full':'counter',undefined,undefined,pitch);
+        cnt.classList.toggle('milestone',fx.count===5||fx.count===N_GUM);
+        cnt.classList.toggle('complete',fx.count===N_GUM);
         setGumCount(fx.count);
         cnt.classList.remove('flash');void cnt.offsetWidth;cnt.classList.add('flash');
       }
@@ -12222,7 +12279,178 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       markNestCircle();
     }
   };
+  // A passing ball belongs to this little sidewalk scene. The playable court
+  // balls keep their physics, ownership and position throughout the chase.
+  let chase=null;
+  function resetChase(){
+    if(chase)scene.remove(chase.ball,chase.mouse);
+    chase=I.chaseMouse=null;
+    I.sawChase=false;
+  }
+  function chaseFrame(dt){
+    if(INTERIOR.on||INTERIOR.busy||I.inConversation()||globalThis.BLOOM?.active()||
+       (state!=='play'&&state!=='near')||mapBox.classList.contains('big'))return;
+    if(!chase){
+      const side=Math.abs(P.z-laneZ)<Math.abs(P.z-oppositeZ)?1:-1;
+      const z=side===1?laneZ:oppositeZ;
+      if(I.sawChase||escort||huntBusy()||trailPan||tug||gumFlights.size||gumN()>=N_GUM||
+         P.x<W.x+3||P.x>PARK_X0-10||Math.abs(P.z-z)>1.35||!inp.F||!P.grounded||
+         Math.sin(P.yaw)>-.65||Math.sin(P.yaw+lookYaw)>-.82||
+         !window.openingCast||!window.labBasketball?.children.length)return;
+      // Start in front of the shoes, crossing in from the curb. Wait for
+      // a clear view instead of consuming the encounter during a camera turn.
+      const x=P.x+2.35;
+      const view=new THREE.Vector3(x,surfaceY(x,z)+.1,z).project(cam);
+      if(view.z>1||view.z< -1||Math.abs(view.x)>.63||Math.abs(view.y)>.66)return;
+      const mouse=I.chaseMouse=new THREE.Group(),ball=new THREE.Group();
+      const size=globalThis.labCastUnits?.ballmouse??.79/224,r=17*size;
+      for(const mesh of window.labBasketball.children)ball.add(mesh.clone());
+      ball.scale.setScalar(r/window.labBasketball.userData.radius);
+      mouse.userData={size,act:'Run',hx:1,hz:0};
+      scene.add(mouse,ball);
+      // Keep the catch ahead at the selected walking pace and line it up
+      // with the first grounded frame of the actor's dribble.
+      const duration=2.45+(.6-(now+2.45)%.6)%.6;
+      const pace=WALK*(walkPercent/100)*shoeStick.weight('F');
+      chase={mouse,ball,t:0,r,x,z,side,duration,travel:Math.max(3,pace*duration+.35),
+        visibleTime:0,view,axis:new THREE.Vector3()};
+    }
+    const c=chase,{mouse,ball,x,z,side,r,travel}=c,u=mouse.userData;
+    if(u.act==='Dribble')return;
+    c.t+=dt;
+    const t=Math.min(c.t/c.duration,1);
+    const roll=t*(1.7-.7*t);
+    const run=t<.86?t/.93:1-(1-t)**2/(.28*.93);
+    const endZ=z+side*.55;
+    const bx=x+(travel+22*u.size)*roll;
+    const bz=z-side*1.95+(side*2.5-48*u.size)*ease(Math.min(1,roll*1.7));
+    if(c.t>dt){
+      const dx=bx-ball.position.x,dz=bz-ball.position.z;
+      ball.rotateOnWorldAxis(c.axis.set(dz,0,-dx).normalize(),Math.hypot(dx,dz)/r);
+    }
+    ball.position.set(bx,surfaceY(bx,bz)+r,bz);
+    u.x=x-2.8+(travel+2.8)*run;
+    u.z=endZ-side*2.5*(1-ease(Math.min(1,run*1.27)));
+    u.hz=side*.63*Math.sin(Math.PI*Math.min(1,run*1.27));
+    mouse.position.set(u.x,surfaceY(u.x,u.z),u.z);
+    if(!I.sawChase){
+      const v=c.view.copy(ball.position).project(cam);
+      if(v.z>=-1&&v.z<=1&&Math.abs(v.x)<.88&&Math.abs(v.y)<.78)c.visibleTime+=dt;
+      if(c.visibleTime>=.45){I.sawChase=true;save()}
+    }
+    if(t===1){
+      ball.visible=false;
+      u.act='Dribble';
+      if(!I.sawChase){scene.remove(ball,mouse);chase=I.chaseMouse=null}
+    }
+  }
+  // A real pickup restarts the clock. Looking at the map or accepting a
+  // side activity pauses it. The invitation itself is saved only when seen.
+  let searchTime=0,quietTime=0,escort=null;
+  function resetEscort(){
+    escort=null;searchTime=quietTime=0;I.offeredHelp=false;
+  }
+  function sendHome(){
+    escort=null;quietTime=0;
+    flyTo(NEST.x,NEST.z,NEST.y+.305,Math.max(6,Math.hypot(NEST.x-G.x,NEST.z-G.z)/5));
+  }
+  function huntBusy(){
+    return document.hidden||(state!=='play'&&state!=='near')||INTERIOR.on||INTERIOR.busy||MISSIONS.active||
+      talk!==null||box.style.display==='block'||mapBox.classList.contains('big')||
+      tasksPanel.style.display==='block'||invBigEl.open||globalThis.BLOOM?.active()||
+      globalThis.LEND?.dribbling?.()||globalThis.WARDROBE?.ballBalance?.ball||
+      MISSIONS.posterOpen?.()||ROPE.mode!=='idle';
+  }
+  function guideSearch(dt){
+    if(!I.gum.length||gumN()>=N_GUM)return;
+    if(huntBusy()||trailPan||tug||gumFlights.size){quietTime=0;return}
+    if(escort?.leading){
+      const target=escort.target;
+      if(G.fly||!I.gum.includes(target))return;
+      const gap=Math.hypot(G.x-P.x,G.z-P.z);
+      if(gap>12){sendHome();return}
+      if(gap>2.8||escort.waiting)return;
+      const dx=target.x-G.x,dz=target.z-G.z,d=Math.hypot(dx,dz);
+      if(d<=.95){escort.waiting=true;G.hop=.32;return}
+      // Fly ahead in short arcs, then wait. Stay beside the pink spot.
+      const last=d<=4.2,step=last?d-.68:3.4;
+      const x=G.x+dx*step/d,z=G.z+dz*step/d;
+      const y=surfaceY(x,z),midX=(G.x+x)/2,midZ=(G.z+z)/2;
+      const high=Math.max(y,G.y)+.78;
+      flyTo(midX,midZ,high,3.8,()=>flyTo(x,z,y+(last?0:.32),3.4,()=>{
+        if(escort){escort.waiting=last;G.hop=.3}
+      }));
+      return;
+    }
+    if(I.offeredHelp)return;
+    searchTime+=dt;
+    // A steady walk is a quiet moment too. Don't require a release of the stick.
+    const clear=P.grounded&&!inp.J&&!dragging&&(!chase||chase.mouse.userData.act==='Dribble');
+    quietTime=clear?quietTime+dt:0;
+    // The original trip to the nest may still be in flight on slow devices.
+    if(searchTime<45)return;
+    const view=P.yaw+lookYaw;
+    const ahead=(P.x-G.x)*Math.sin(view)+(P.z-G.z)*Math.cos(view);
+    if(escort&&!G.fly&&G.y<surfaceY(G.x,G.z)+.45&&ahead>.35&&Math.hypot(G.x-P.x,G.z-P.z)<2.6){
+      if(quietTime<.3)return;
+      I.offeredHelp=true;save();
+      play('gumHelp',()=>{
+        if(!escort)return;
+        escort.leading=true;G.hop=.32;
+        // Reuse the lesson's interruptible pan if the next flight goes out of view.
+        const {x,z}=escort.target,from=P.yaw+lookYaw;
+        const delta=Math.atan2(P.x-x,P.z-z)-from;
+        const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+        if(Math.abs(turn)>.52){
+          trailPan={from,pitch:lookPitch,turn,t:0,yaw:from,lastPitch:lookPitch};
+          lookYaw=0;P.yaw=from;
+        }
+      },{},null,sendHome);
+      return;
+    }
+    // Steer toward the current view during the approach so the shoes can't
+    // walk past the original landing spot while Pigeon crosses the block.
+    for(const offset of [.25,-.25,.6,-.6,0,1,-1]){
+      const x=P.x-1.65*Math.sin(view+offset),z=P.z-1.65*Math.cos(view+offset);
+      if(blocked(x,z,.22)||inWater(x,z))continue;
+      if(!escort){
+        const score=g=>gumGap(g)+(Math.abs(P.z-g.z)>SWALK_W?6:0)+
+          ((P.x-g.x)*Math.sin(view)+(P.z-g.z)*Math.cos(view)<0?9:0);
+        const target=I.gum.reduce((a,b)=>score(a)<=score(b)?a:b);
+        escort={target,leading:false,waiting:false,approach:Math.max(7,Math.hypot(G.x-x,G.z-z)/1.65)};
+      }
+      const d=Math.hypot(G.x-x,G.z-z),y=surfaceY(x,z);
+      // Descend on approach. Keep the final destination fixed for touchdown.
+      if(d>.85)flyTo(x,z,y+1.45,Math.min(escort.approach,7+3*d));
+      else if(!G.fly||G.tx[2]>y+.5)flyTo(x,z,y,4.5);
+      break;
+    }
+  }
+  function offerGumHelp(dt){
+    if(!gumGuide||gumGuide.count!==gumN())I.resetGumGuidance();
+    const h=gumGuide;
+    if(h.offered||!I.gum.length||gumN()>=N_GUM||trailPan||tug||gumFlights.size||
+       huntBusy()||I.offeredHelp)return;
+    // Time alone is not evidence of trouble. Ignore thumb jitter and a single change of direction.
+    if(missPulse?.t===0)h.misses++;
+    const dx=P.x-h.x;
+    if(Math.abs(dx)>=5){
+      const dir=Math.sign(dx);
+      if(h.dir&&dir!==h.dir)h.turns++;
+      h.dir=dir;h.x=P.x;
+    }else if(dx*h.dir>0)h.x=P.x;
+    h.seconds+=dt;
+    if(h.seconds<20||(h.misses<2&&h.turns<2)||missPulse||!P.grounded||!cnt.offsetWidth)return;
+    h.offered=true;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      h.cue=gumIcon.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],
+        {duration:660,easing:'ease-in-out',iterations:2});
+    }
+  }
   function gumFrame(dt){
+    chaseFrame(dt);
+    guideSearch(playFrameSeconds);
+    if(!escort)offerGumHelp(dt);
     if(missPulse){
       const f=missPulse;
       f.t=Math.min(1,f.t+dt/.36);
@@ -12242,15 +12470,15 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     }
     if(tug||gumFlights.size||I.inConversation())return;
     if(gumN()>=N_GUM){
-      if(landing?.contains())handoff();
+      if(!G.fly&&landing?.contains())handoff();
       return;
     }
     const d=Math.hypot(P.x-NEST.x,P.z-NEST.z);
-    if(d<3.2&&!I.atNest){I.atNest=true;play('count',null,{count:gumN()})}
+    if(d<3.2&&!I.atNest&&!G.fly&&!escort){I.atNest=true;play(gumN()===9?'countLast':gumN()>=5?'countMid':'count',null,{count:gumN()})}
     if(d>4.5)I.atNest=false;
   }
   function handoff(){
-    clearLanding();
+    resetChase();clearLanding();
     I.stage='handoff';cnt.style.display='none';save();if(I.mark){MH.remove(I.mark);I.mark=null}
     play('pass',()=>{rebuild.start(()=>{G.hop=0.9;play('follow',follow)})});
   }
@@ -12491,7 +12719,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   };
   function restoreIntro(s){
     if(!s||!s.stage||['none','hang','controls','problem','first'].includes(s.stage)){startHang();return}
-    clearAll();I.first=!!s.first;I.stage=s.stage;
+    clearAll();I.first=!!s.first;I.stage=s.stage;I.sawChase=!!s.sawChase;I.offeredHelp=!!s.offeredHelp;
     // Preserve credit for pickups from the longer hunt, even if their old spots are gone.
     const collected=new Set(s.got||[]);
     I.got=trailIds.filter(id=>collected.has(id));
@@ -12649,18 +12877,48 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(I.stage==='follow'&&!I.ending&&!I.inCircle)task('Follow Pigeon to the treehouse',[collected,give],'Follow\nPigeon');
   };
   I.homeKnown=()=>I.stage==='done';
-  I.canClimb=()=>!I.hold&&!I.lockInput||I.stage==='ladder';
+  I.canClimb=()=>I.stage==='ladder'||(!I.hold&&!I.lockInput&&!['gum','handoff','follow'].includes(I.stage));
   // Keep him on the upper perch until the iris closes. Releasing him here
   // lets the ambient bird update put him on the ground during the climb.
   I.finishLadder=()=>{I.stage='done';save();globalThis.lacesPlaytest?.milestone('tutorial')};
+  function drawGumHints(){
+    if(!gumGuide?.until)return;
+    const left=(gumGuide.until-performance.now())/2400;
+    if(left<=0||!mapBox.classList.contains('big')){gumGuide.until=0;return}
+    // Select by actual sidewalk, independent of saved pickup IDs or route order.
+    const nearest=[null,null];
+    for(const g of I.gum){
+      const side=Math.abs(g.z-laneZ)<Math.abs(g.z-oppositeZ)?0:1;
+      if(!nearest[side]||gumGap(g)<gumGap(nearest[side]))nearest[side]=g;
+    }
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Adjacent sidewalks can be just five map pixels apart, under the player.
+    // Keep the true dots in place and lift the two callouts in opposite directions.
+    const pulse=still ? .5 : Math.sin(left*Math.PI*3)**2;
+    hc.save();
+    hc.lineJoin='round';
+    for(const g of nearest)if(g){
+      const x=hudX(g.x),y=hudZ(g.z),side=nearest[0]===g?1:-1;
+      const pin=y+side*(23+3*pulse)*HS;
+      hc.beginPath();hc.moveTo(x-3.6*HS,pin);hc.lineTo(x,y);hc.lineTo(x+3.6*HS,pin);
+      hc.closePath();hc.fillStyle=INK;hc.fill();
+      hc.beginPath();hc.arc(x,pin,(5+2*pulse)*HS,0,TAU);
+      hc.fillStyle='#ff4fa3';hc.fill();
+      hc.strokeStyle=INK;hc.lineWidth=1.7*HS;hc.stroke();
+      hc.beginPath();hc.arc(x,pin,(7+2*pulse)*HS,0,TAU);
+      hc.strokeStyle='#fff9ea';hc.lineWidth=1.5*HS;hc.stroke();
+    }
+    hc.restore();
+  }
   I.drawMap=()=>{
     if(globalThis.P2&&P2.drawMap)P2.drawMap();
     if(['gum','handoff','follow','first','controls'].includes(I.stage)&&B.guide){
-      const target=I.stage==='gum'?NEST:G;
+      const target=I.stage==='gum'&&!escort?NEST:G;
       drawMapMark({x:target.x,z:target.z,label:'Pigeon',icon:'pigeon'});
     }
     // Keep the last Montgomery pickup visible at the edge of Pigeon’s pin.
     if(['gum','first'].includes(I.stage)){hc.fillStyle='#ff4fa3';hc.strokeStyle=INK;hc.lineWidth=1.2*HS;
+      drawGumHints();
       for(const g of I.gum){hc.beginPath();hc.arc(hudX(g.x),hudZ(g.z),3*HS,0,TAU);hc.fill();hc.stroke()}
       if(I.firstGum){hc.beginPath();hc.arc(hudX(I.firstGum.x),hudZ(I.firstGum.z),3*HS,0,TAU);hc.fill();hc.stroke()}}   /* the first piece shows too */
   };
@@ -13407,7 +13665,7 @@ const P2=(()=>{
   ST.tasksTop=panel=>{
     if(globalThis.BLOOM?.available()){
       const row=document.createElement('div');row.className='row';
-      row.innerHTML='<span>Mrs. Bloom<small>'+(BLOOM.crossing()?'Walk to the green circle.':'At 1st Street and Prospect Park West.')+'</small></span>';
+      row.innerHTML='<span>Mrs. Bloom<small>'+(BLOOM.crossing()?'Walk to the green circle.':'By the church at Montgomery Pl and 8th Ave.')+'</small></span>';
       const b=document.createElement('button');b.className='go';b.textContent='Show on map';
       b.onclick=()=>{tasksPanel.style.display='none';mapBox.classList.add('big')};
       row.appendChild(b);panel.appendChild(row);

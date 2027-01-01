@@ -2,7 +2,7 @@
 const fixtureTrees=new Set(['blossom','pear','sycamore','plane','ginkgo','winter','spruce'])
 const fixtureProps=new Set(['worksite','news','can','recycle','litter','trolley','blueCart','bench','hydrant',
  'lamp','globe','lantern','mail','postbox','pay','meter','rack','cone','trafficBarrel','pot','tub','planter',
- 'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])
+ 'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale','chessTable','dominoTable','fountain','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
 function hasBlockFixture(id){
  return fixtureTrees.has(id)||fixtureProps.has(id)
 }
@@ -19,14 +19,16 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
  // Keep the original geometry and reversible detail indices. A pair of
  // packed RGB attributes carries the two lighting states without new draws.
  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3()
- for(const part of model.children){
+ // Include the carved pieces at rest, before street actors are attached.
+ const faces=id==='chessTable'?model.children.flatMap(m=>m.isGroup?m.children:[m]):model.children
+ for(const part of faces){
   if(!part.isMesh||part.material.side!==T.FrontSide||part.material.map)continue
   const mat=part.material,hex=mat.color.getHexString(),p=part.geometry.attributes.position
   if(id==='worksite'&&['254e85','ffcf42'].includes(hex))continue // Protect the IDEA badge.
   if(tree&&!['977456','ac8554','cdb58b'].includes(hex))continue
   // Fold the light fabric into shade so it stays visible against the sky.
   if(['302d29','fff4da',palette.ink.slice(1)].includes(hex))continue
-  if(hex===palette.paper.slice(1)&&id!=='fruit'&&id!=='parasol'&&!foodCart)continue
+  if(hex===palette.paper.slice(1)&&id!=='fruit'&&id!=='parasol'&&!foodCart&&id!=='barrier'&&id!=='steam')continue
   const fill=new Uint8Array(3*p.count),base=new Uint8Array(3*p.count)
   const color=mat.color.toArray().map(c=>Math.round(c*255))
   for(let i=0;i<p.count;i+=3){
@@ -48,7 +50,8 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
  function mark(x,y,X,Y,z,width,color){
   const c=new T.Color(color),dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)
   // The nail heads and short grain marks only need a tapered quad.
-  const steps=(id==='crate'||id==='fruit'||foodCart||id==='stoopSale')&&L<19?1:3
+  const short=L<19&&(id==='crate'||id==='fruit'||foodCart||id==='stoopSale')
+  const steps=short||id==='barrier'||id==='dolly'?1:3
   let previous
   for(let i=0;i<=steps;i++){
    const t=i/steps,a=x+dx*t,b=y+dy*t,h=typeof z==='function'?z(a,b):z
@@ -141,6 +144,35 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
    for(const y of [40,44,48])mark(-32,y,-50,y-.1,-21.64,1.72,body)
    for(const x of [-9,9])mark(x,51,x+.08,42,-21.64,2.2,body)
   }
+ }else if(id==='chessTable'||id==='dominoTable'){
+  // The grid and the live pieces own the playing surface. Wrap the pen
+  // around the stone fascia and the short ends of the wood slats only.
+  for(const sign of [-1,1]){
+   const edge=(u,v,X,Y,z,w,color)=>mark(sign*u,v,sign*X,Y,sign*z,w,color)
+   edge(-34,47.95,9,48.06,35.6,1.08,denim)
+   edge(14,48.04,35,47.87,35.6,.72,denim)
+   edge(-31,44.1,-13,44.22,35.6,.84,denim)
+   for(const side of [-1,1]){
+    for(let i=0;i<3;i++){
+     const x=side*(49+9*i)
+     edge(x-3.8,26.2,x+3.3,26.1,23.6,.77,brown)
+    }
+    for(let i=0;i<2;i++){
+     const x=side*(69+2*i)
+     edge(x-.93,37+9*i,x-.82,43+9*i,23.6,.72,brown)
+    }
+   }
+  }
+ }else if(id==='fountain'){
+  // Short broken arcs follow the cast brass lip, clear of the animated jet.
+  for(const start of [-3,9]){
+   rim(-13,0,15.5,24,start,4,()=>51,.84,palette.yellow)
+   rim(-13,0,15.5,24,start+5,2,()=>51,.58,palette.yellow)
+  }
+  const stem=(x,y)=>Math.sqrt((9-4.4*(y-8)/31)**2-(x-12)**2)+.14
+  mark(9,13,9.5,27,stem,1.07,denim)
+  mark(9.6,29,9.73,32,stem,.79,denim)
+  seam(-17,38.7,8,5.63,denim,.78)
  }else if(id==='stoopSale'){
   // Trace the paper edges under the tape, outside the original lettering.
   seam(-26,65.4,53,-10.94,palette.paper,.78)
@@ -155,6 +187,99 @@ function blockFixture(T,model,id,palette,shadows=globalThis.worldShadows){
   mark(-45.1,1,-45,31,14.61,.94,brown)
   seam(-45,31,25,14.61,brown,.87)
   mark(-44,1,-21,1.12,14.61,.89,brown)
+ }else if(id==='weekly'){
+  // Keep the masthead clear. Trace the folded edges and the three shelf lips.
+  seam(-23,80.36,46,-7.88,pine,1.12)
+  mark(-19,93.68,12,93.59,-7.88,.77,pine)
+  for(let row=0;row<3;row++){
+   const y=8+23*row,z=13-7*row
+   seam(-22,y-.73,44,z+6.1,denim,.95)
+   for(const x of [-11,11]){
+    const front=(_,v)=>z-2+2.64/Math.cos(.13)-(v-y-12)*Math.tan(.13)
+    mark(x-9,y+1.97,x+7,y+2.06,front,.84,brown)
+   }
+  }
+ }else if(id==='box'){
+  // The window sits proud of the gable. Follow each roof board separately.
+  for(const sign of [-1,1]){
+   mark(1*sign,105.03,32*sign,88.12,20.62,1.11,red)
+   mark(sign*26.7,46,sign*26.53,84,16.1,1.03,brown)
+   mark(sign*22,50,sign*21.93,81,18.62,.78,brown)
+  }
+  seam(-22,49.52,44,18.62,brown,1.06)
+  seam(-20,82.16,40,18.62,brown,.8)
+  mark(-12,87.1,16,87.18,-16.11,.93,brown)
+  mark(-2.6,25,-2.42,37,4.62,.82,brown)
+ }else if(id==='bike'){
+  // Keep the small axle slots clear of the moving pedals.
+  for(const side of [-1,1]){
+   for(const x of [-36,36])mark(x-.71*side,23.73,x+.71*side,24.27,side*5.18,.54,denim)
+  }
+ }else if(id==='pump'){
+  rim(0,0,6,16,-3,5,()=>53.4,1.14,red)
+  rim(0,0,6,16,5,6,()=>53.3,1.02,red)
+  seam(-18,1,36,8.61,pine,.91)
+ }else if(id==='swings'){
+  for(const x of [-63,63]){
+   seam(x-18,24.52,36,8.61,red,1.12)
+   mark(x+14,24.6,x-16,24.51,-8.61,.93,red)
+  }
+ }else if(id==='playTower'){
+  for(const x of [-81,81]){
+   seam(x-46,95.54,92,49.12,denim,1.46)
+   mark(x+39,95.58,x-4,95.49,-49.12,1.32,denim)
+  }
+  seam(-32,96.15,64,35.12,brown,1.23)
+  for(const i of [2,4,7])seam(-103,12*i-1,44,106.12-i*6.5,red,1.06)
+ }else if(id==='climber'){
+  for(const x of [-68,68]){
+   mark(x-.32,75,x-.58,93,65.61,1.09,pine)
+   mark(x-.51,95,x-.49,99,65.61,.83,pine)
+  }
+ }else if(id==='soccerGoal'){
+  for(const x of [-108,108]){
+   mark(x+.26,12,x+.56,28,3.57,1.22,denim)
+   mark(x+.56,31,x+.52,36,3.57,.9,denim)
+  }
+ }else if(id==='dolly'){
+  // Break the cardboard edge at the packing tape. Keep the label readable.
+  for(const s of [-1,1]){
+   mark(s*18.4,6,s*18.58,31,29.61,1.02,brown)
+   mark(s*18.5,33,s*18.4,38,29.61,.68,brown)
+   mark(s*18,38.3,s*4,38.17,29.61,1,brown)
+   mark(s*3,39,s*3.09,23,30.61,.71,palette.sand)
+  }
+  seam(-17,5.88,35,29.61,brown,1.19)
+  mark(9,12,14,12.22,29.61,.92,clay)
+  mark(11,10,14,10.1,29.61,.72,clay)
+  mark(-15.6,12,-5,11.96,30.61,.66,palette.paper)
+  mark(17,38.3,-15,38.15,.39,.94,brown)
+ }else if(id==='barrier'){
+  // Follow each tilted plank in both directions. Stay outside the diagonal paint.
+  for(const s of [-1,1])for(const cy of [25,54]){
+   const face=(_,v)=>s*((68-cy)*.4+1.61/Math.cos(.36)-(v-cy)*Math.tan(.36))
+   const top=cy+8.43,bottom=cy-7.34
+   mark(-50*s,top,12*s,top+.04,face,.75,clay)
+   mark(17*s,top,49*s,top-.06,face,.54,clay)
+   mark(-49*s,bottom,-27*s,bottom+.05,face,.61,brown)
+   mark(-23*s,bottom,50*s,bottom-.06,face,.86,brown)
+  }
+ }else if(id==='steam'||id==='bollard'){
+  // Both posts use the same sixteen-sided sleeve. Match the facets even
+  // at low detail so the broken rings never drift off their surface.
+  const vent=id==='steam'
+  for(const start of [-3,5]){
+   if(vent){
+    for(const y of [19,47,75]){
+     rim(0,0,11,16,start,4,()=>y+.14,.96,clay)
+     rim(0,0,11,16,start+5,2,()=>y-.08,.69,clay)
+    }
+   }else{
+    rim(0,0,11,16,start,5,()=>60.68,1.12,pine)
+    rim(0,0,7.3,16,start,3,()=>54.42,.82,palette.yellow)
+    rim(0,0,7.3,16,start+4,3,()=>48.6,.74,palette.yellow)
+   }
+  }
  }else if(id==='worksite'){
   // A few chips on the covered walkway and a broken edge on the concrete.
   seam(-261,134,137,193.2,pine,2.4)

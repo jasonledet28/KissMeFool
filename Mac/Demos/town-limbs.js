@@ -39,17 +39,18 @@ function makeCastSlipOn(root,side,style={}){
 
 // Saved Stand origins are in drawing units. Only the outer actor converts
 // them to sidewalk coordinates. A shoe always rolls about the actual sole.
-function makeTownLegs(root,body,parts,key,bundle,fit){
- const id=castRoles[key]||key,legs=[],shorts=parts.get('shorts')
+function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
+ const id=castRoles[key]||key,legs=[],shorts=!savedShorts&&parts.get('shorts')
  const inkPants={gus:0x494541,r10:0x7998a1,r15:0x7998a1}
  const colors={...inkPants,curly:0x314852,r2:0x455968,r4:0x72ada4,r11:0x72ada4,r16:0x7998a1,r28:0x7496a1,r32:0x7496a1}
  const alien=id==='r18',court=['hoops','pip','nico','ace'].includes(id)
  const suit=['pizza','surveyor','buyer'].includes(id)
+ const kit=id==='kid'
  const color=inkPants[id]||paper
  // The shirt covers the waistband. Sweep the same hem around the back,
  // including a rise between the leg openings and saved torn edges.
  // Straight shorts share a waistband pivot and two thigh-driven cuffs.
- const cut={pizza:{radius:.5,stitch:true},mail:{radius:.424,stitch:false,rise:1}}[id]
+ const cut={kid:{radius:.48,stitch:false,rise:3.8},pizza:{radius:.5,stitch:true},mail:{radius:.424,stitch:false,rise:1}}[id]
  const cuffs=shorts&&cut?{}:null
  if(cuffs)straightShorts(cut)
  else if(shorts)panelShorts()
@@ -57,6 +58,10 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
   const {l,origin}=shorts,r=l.w*l.scale*radius,low=l.h*l.scale*(l.py-1)
   const seat=group(body)
   seat.position.copy(origin).sub(body.position)
+  if(kit){
+   townFabric.ring(seat,179,ink,[[1,0,0],[1,43,26],[-12,49,31],[-20,49,31],[-23,0,0]],
+    ([y,w,z],a)=>V(w*sin(a),y,z*cos(a)),48)
+  }
   for(const side of [-1,1]){
    const cuff=cuffs[side]=group(seat,side*r*.49,0,0)
    const pts=[],idx=[],n=48
@@ -96,7 +101,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
     add(cuff,new T.Mesh(ribbon,mat(paper)))
    }
   }
-  seat.traverse(o=>{if(o.isMesh)paintMesh(o,179)})
+  seat.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.pigment)paintMesh(o,179)})
  }
  function panelShorts(){
   const {l,origin}=shorts,seat=group(body)
@@ -179,16 +184,16 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
   const suffix=side<0?'left':'right'
   const leg=parts.get('leg_'+suffix),foot=parts.get('shoe_'+suffix)
   if(!leg||!foot)continue
-  const base=suit&&original(foot.l.id)
-  const drawn=suit&&fit&&foot.image&&replaced(foot.l)&&drawnShoe(foot,side)
-  const slip=suit?(drawn||makeCastSlipOn(root,side,style)):null
+  const base=(suit||kit)&&original(foot.l.id)
+  const drawn=(suit||kit)&&fit&&foot.image&&replaced(foot.l)&&drawnShoe(foot,side)
+  const slip=drawn||(suit?makeCastSlipOn(root,side,style):null)
   const shoe=slip?.shoe||add(root,makeCastSneaker(side,true,true))
   shoe.name=key+' '+suffix+' shoe'
   const h=foot.l.h*foot.l.scale,w=foot.l.w*foot.l.scale
-  const sx=drawn?1:slip?w*size*(foot.l.scaleX??1)/slip.width:w/53
-  const sy=drawn?1:slip?h*size*(foot.l.scaleY??1)/slip.height:h/41
+  const sx=drawn?1:slip?w*size*(foot.l.scaleX??1)/slip.width:w/53*(kit?foot.l.scaleX??1:1)
+  const sy=drawn?1:slip?h*size*(foot.l.scaleY??1)/slip.height:h/41*(kit?foot.l.scaleY??1:1)
   shoe.scale.set(sx,sy,sx)
-  if(!suit){
+  if(!slip){
    shoe.userData.turnBow(-side*(id==='r27'?.44:.22))
    const bow=shoe.children.find(o=>o.isGroup&&o.position.y>30)
    bow.rotation.y=-side*.57;bow.position.x=-side*7.2
@@ -257,8 +262,9 @@ function makeTownLegs(root,body,parts,key,bundle,fit){
  return function pose(g,t,hop=0){
   for(const l of legs){
    const {side,shoe,thigh,shin,joint,sole,ankleY,ankleZ,turnout,length}=l
-   const step=castStep(g,side,min(g.run?23:id==='mail'?16:13,length*(g.run?.31:.18)))
-   const turn=side*mix(turnout,court?.28:id==='r27'?.24:.07,g.weight)
+   // Kit picks his knee up early. Only the airborne part gains height.
+   const step=castStep(g,side,min(g.run?23:kit?17:id==='mail'?16:13,length*(g.run?.31:kit?.26:.18)))
+   const turn=side*mix(turnout,kit?.16:court?.28:id==='r27'?.24:.07,g.weight)
    const jump=hop/48,pitch=step.pitch*(court?.68:.85)+jump*(side<0?.24:-.16)+(side<0?(g.tap||0)*.34:0)
    const c=cos(turn),s=sin(turn),cy=cos(pitch),sy=sin(pitch)
    // Find the true supporting point as heel strike turns into toe-off.

@@ -90,10 +90,15 @@ function check(id,opt={},count=1,shade=false,grade=false,active=true){
   assert.equal(x.saved,y.saved,id)
   assert.equal(y.saved,(full-y.triangles)*count,id)
   assert.deepEqual(x.faces,y.faces,id+' at '+pct+'%')
-  if(active){
+  if(opt.fleetTest){
+   const limit=1+opt.wheels+Number(id==='police')
+   assert.equal(y.calls,limit,id+' body and moving groups')
+   assert(y.bytes<x.bytes,id+' fleet storage')
+  }else if(active){
    // At-grade boards and feet stay editable separately from fixed surfaces.
    const gradeRun=['crate','fruit','table','parasol','pretzelCart','iceCreamCart'].includes(id)
-   assert(y.calls<=1+Number(!!opt.studyOutlines)+Number(shade)+Number(gradeRun),id+' calls '+y.calls)
+   const joints=id==='chessTable'?4:id==='dominoTable'?3:0
+   assert(y.calls<=1+joints+Number(!!opt.studyOutlines)+Number(shade)+Number(gradeRun),id+' calls '+y.calls)
    assert(y.bytes<x.bytes,id+' bytes '+y.bytes+' vs '+x.bytes)
   }else assert.equal(y.calls,x.calls,id)
   summary??={id,triangles:x.triangles,draws:x.calls,packedDraws:y.calls,bytes:x.bytes,packedBytes:y.bytes}
@@ -136,6 +141,22 @@ const sign=compact.fixtureDefault('post')
 sign.faces[2]={face:'parking',angle:180,y:78,text:'2 HR'}
 check('post',{tone:1,fixtureKit:sign},4)
 measure('Market',['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'],true)
+for(const [id,dominoes] of [['chessTable',false],['dominoTable',false],['dominoTable',true],['fountain',false]]){
+ const stats=check(id,{tone:3,dominoes},1,true,true)
+ console.log(dominoes?'Dominoes':id,stats.triangles,'triangles',stats.draws,'→',stats.packedDraws,'draws')
+ if(id==='fountain')continue
+ const m=compact.streetModel3(T,id,{tone:3,dominoes})
+ const groups=['Move -1','Move 1',...(dominoes?['Idle dominoes']:id==='chessTable'?['Idle chess -1','Idle chess 1']:['Idle checkers'])]
+ const anchors=groups.map(name=>m.getObjectByName(name))
+ const origins=anchors.map(a=>a.position.clone())
+ compact.blockFixture(T,m,id,compact.streetKit.colors(3))
+ anchors.forEach((a,i)=>{
+  assert.equal(m.getObjectByName(groups[i]),a)
+  assert(a.position.equals(origins[i])&&a.children.length===1&&a.children[0].isMesh,groups[i])
+ })
+}
+measure('Community',['weekly','box','bike','pump','swings','playTower','climber','soccerGoal'],true)
+measure('Sidewalk',['dolly','barrier','bollard','steam'],true)
 measure('Lights',['lamp','globe','lantern','parkLight'],true)
 for(const pole of ['green','park','iron']){
  const lamp={...compact.fixtureDefault('globe'),pole,arm:'curve',banner:'left',angle:90,head:'parkLight'}
@@ -295,3 +316,19 @@ function compareOriginal(folder){
  console.log('Ten shop drawings match original front and rear across all palettes')
 }
 if(process.argv[3])compareOriginal(process.argv[3])
+
+// Compare every vehicle's painted faces in local space through detail
+// changes. Wheels and the patrol door still move as individual groups.
+{
+ let full=0,calls=0
+ for(const {id} of compact.streetKit.fleet){
+  if(id==='compact')continue
+  const model=compact.streetModel3(T,id,{tone:3})
+  const wheels=model.children.filter(m=>m.userData.radius)
+  assert(wheels.length>=2&&wheels.every(m=>m.children.length===1),id)
+  if(id==='police')assert(model.getObjectByName('Patrol door paint')?.children.length===1)
+  const stats=check(id,{tone:3,fleetTest:true,wheels:wheels.length})
+  full+=stats.triangles;calls+=stats.packedDraws
+ }
+ console.log('Fleet',full,'triangles',calls,'draws without canvas panels')
+}

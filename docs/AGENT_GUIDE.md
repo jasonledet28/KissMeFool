@@ -11,7 +11,9 @@ Jason directs the project and makes final decisions. Lace leads Scribble Studio 
 - For a new mechanic, Pace states the player goal, the action, what changes, the reward and what happens on failure or retry. Name the values to tune and one observable playtest question. Preserve approved behavior unless Jason redirects it.
 - Pace coordinates implementation with Patch and Joy, world layout with Brick, presentation with the art and animation leads, sound cues with Echo and independent playtests with Loupe. Specialists own their final art and implementation. Pace reviews how it plays and brings the tradeoffs to Jason.
 
-Jason handles all Git work. Skip routine Git checks, staging, commits, pushes and remote verification. Only perform a specific Git action when Jason asks for it. Use the working files, the running build and relevant tests for evidence. Keep the handoff about the assigned work.
+Lace alone handles local Git commits in the Laces checkout. Jason pushes from Fork. After a completed handoff, Lace reviews the changes, runs relevant checks, stages only verified work, writes a descriptive title and summary, commits locally and confirms what is ready to push. Preserve existing staged work, unfinished edits and local backups. Never push, pull or rewrite history unless Jason specifically requests it.
+
+Other agents focus on their assignments. Skip Git commands and give Lace a brief handoff with the files changed, checks run and any open issues. Recheck files before editing to protect concurrent work.
 
 ## When to notify Jason
 

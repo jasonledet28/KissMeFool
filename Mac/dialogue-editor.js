@@ -2,7 +2,7 @@
 const dialogueStudio=(()=>{
  let id='wire',index=0,filter='',timer,libraryY=0
  const book=dialogueBook
- const examples={count:12,limit:90,penalty:3,time:'1:24',reason:'Time ran out.',address:'82 Carroll Street',tip:3}
+ const examples={count:3,limit:90,penalty:3,time:'1:24',reason:'Time ran out.',address:'82 Carroll Street',tip:3}
  const cards=()=>dialogueCards(id,project.dialogue)
  const title=()=>book[id].title
  const number=i=>String(i+1).padStart(2,'0')
@@ -60,7 +60,8 @@ const dialogueStudio=(()=>{
  function cardHTML(c,i,list){
   const locked=c.button==='wait',active=i===index
   const end=list.length-1-(list.at(-1).button==='wait'?1:0)
-  const label=locked?'Gameplay action':dialogueLabel(c)||dialogueButtons.find(([v])=>v===c.button)[1]
+  const choice=id==='gumHelp'&&i===list.length-1
+  const label=choice?'✓ / ×':locked?'Gameplay action':dialogueLabel(c)||dialogueButtons.find(([v])=>v===c.button)[1]
   if(!active)return `<button class=dlRow data-index="${i}"><small>${number(i)}</small><span><b>${esc(c.speaker||book[id].cards[0].speaker)}</b>${esc(c.text||'…')}</span><small><span class=dlRowIcon>${badge(cardReaction(id,list,i))}</span>${esc(label)}</small></button>`
   const op=(act,text,disabled=false)=>`<button data-edit="${act}" ${act==='up'||act==='down'?'aria-label="Move card '+act+'"':''} ${disabled?'disabled':''}>${text}</button>`
   return `<article class=dlActive>
@@ -69,7 +70,7 @@ const dialogueStudio=(()=>{
   <label>Dialogue<textarea data-dl=text rows=3 maxlength=240 placeholder="Write a line…">${esc(c.text)}</textarea></label>
   <div id=dlPicker>${picker(cardReaction(id,list,i))}</div>
   <button class=dlSplit data-edit=split>Split at cursor</button>
-  ${locked?`<label>Control hint<input data-dl=hint maxlength=140 value="${esc(c.hint)}"></label><small>No button · waits for the player</small>`:
+  ${choice?'<small>✓ Follow Pigeon　 × Keep exploring</small>':locked?`<label>Control hint<input data-dl=hint maxlength=140 value="${esc(c.hint)}"></label><small>No button · waits for the player</small>`:
    `<div class=dlFields><label>Button<select data-dl=button>${options(dialogueButtons,c.button)}</select></label>
    ${c.button==='custom'?`<label>Button text<input data-dl=label maxlength=18 placeholder="Continue" value="${esc(c.label||'')}"></label>`:c.button==='auto'?`<label>Seconds after typing<select data-dl=seconds>${options([.5,1,1.5,2,3,4,5,8,10,15].map(n=>[String(n),n+' s']),String(c.seconds))}</select></label>`:''}</div>`}
   </article>`
@@ -77,6 +78,7 @@ const dialogueStudio=(()=>{
  function sequence(){
   const s=book[id],list=cards()
   const tags=[...new Set(s.cards.flatMap(c=>c.text.match(/\{\w+\}/g)||[]))]
+  if(['count','countMid','countLast'].includes(id)&&!tags.includes('{count}'))tags.push('{count}')
   index=Math.min(index,list.length-1)
   return `<div class=dlHead><div class=kicker>${esc(s.group)}　/　${list.length} cards</div><h2>${esc(title())}</h2>
    ${tags.length?'<p>Live values　'+tags.map(esc).join('　')+'</p>':''}</div>
@@ -89,15 +91,16 @@ const dialogueStudio=(()=>{
   const el=get('dlPreview')
   if(!el)return
   const list=cards(),c=list[index],wait=c.button==='wait',auto=c.button==='auto'
-  const text=dialogueText(c.text.trim()||'…',examples)
+  const text=dialogueText(c.text.trim()||'…',{...examples,count:id==='countLast'?9:id==='countMid'?6:examples.count})
+  const choice=id==='gumHelp'&&index===list.length-1
   const label=dialogueLabel(c)
-  el.innerHTML=`<style>#dlNext[aria-label="Next"]:enabled svg{${nudgeStyle}</style>
+  el.innerHTML=`<style>#dlNo{display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:#f5efe0;padding:8px}#dlNo svg{width:24px;height:24px}#dlNext[aria-label="Next"]:enabled svg{${nudgeStyle}</style>
   <div class="line dlHead"><h2>Preview</h2><small>${index+1} / ${list.length}</small></div>
   ${badge(cardReaction(id,list,index))}
   <div class=dlStage><div class=dlCloud><svg aria-hidden="true"><path/></svg>
     <div><b>${esc(c.speaker.trim()||book[id].cards[0].speaker)}</b><span id=dlWords></span><span id=dlRest></span>${c.hint?'<small>'+esc(c.hint)+'</small>':''}</div>
-    ${wait||auto?'':`<button id=dlNext aria-label="${esc(label||(c.button==='check'?'Done':'Next'))}">${label?esc(label):c.button==='check'?checkIcon:nextIcon}</button>`}</div></div>
-  <p id=dlStatus>${wait?'Waiting for the player to act':auto?'Automatic · '+c.seconds+' s after typing':index===list.length-1?'Last card · finishes this sequence':'Press the bubble button to advance'}</p>
+    ${wait||auto?'':`<button id=dlNext aria-label="${choice?'Yes':esc(label||(c.button==='check'?'Done':'Next'))}">${label?esc(label):c.button==='check'?checkIcon:nextIcon}</button>`}${choice?`<button id=dlNo aria-label="No thanks"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>`:''}</div></div>
+  <p id=dlStatus>${wait?'Waiting for the player to act':auto?'Automatic · '+c.seconds+' s after typing':id==='gumHelp'&&index===list.length-1?'In play, accept the guide or decline to keep exploring.':index===list.length-1?'Last card · finishes this sequence':'Press the bubble button to advance'}</p>
   <div class=dlTools><button data-edit=replay>▶ From start</button><button data-edit=read>Replay card</button></div>
   <hr><button data-edit=reset ${changed(id)?'':'disabled'}>Reset sequence</button>
   <p>Reset restores the original dialogue and icons for this sequence.</p>`
@@ -109,6 +112,7 @@ const dialogueStudio=(()=>{
   function advance(){
    stop()
    if(index+1<list.length){index++;refresh(true)}
+   else if(choice){finishChoice('Follow Pigeon')}
    else{get('dlStatus').textContent='Sequence complete';if(get('dlNext'))get('dlNext').disabled=true}
   }
   function type(){
@@ -117,6 +121,12 @@ const dialogueStudio=(()=>{
    else if(auto&&animate)timer=setTimeout(advance,c.seconds*1000)
   }
   type();observer.disconnect();observer.observe(cloud)
+  function finishChoice(message){
+   stop();n=text.length;type()
+   get('dlStatus').textContent=message
+   get('dlNext').disabled=get('dlNo').disabled=true
+  }
+  if(choice)get('dlNo').onclick=()=>finishChoice('Keep exploring')
   if(get('dlNext'))get('dlNext').onclick=()=>{
    if(n<text.length){stop();n=text.length;type()}else advance()
   }

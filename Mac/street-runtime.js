@@ -504,7 +504,7 @@ function addStreetArt(data,texture,actorTexture=texture){
     subwayOpening(model,o,x,z,group)
    }
    if(o.artId==='fountain')group.userData.waterPose=fitFountain(model,x,z,WEATHER.addWater(x-.22,z,.9,'fountain'))
-   const footprint=vehicle?[vehicle.L*25,vehicle.W*25]:({chessTable:[75,36],dominoTable:[75,36],stoopSale:[47,23],glassTower:[38,38],worksite:[285,190],playTower:[130,51],climber:[70,65],swings:[132,53],barrier:[53,26],dolly:[24,27],weekly:[24,16],phone:[25,18],bench:[73,24],cart:[77,26],pretzelCart:[77,26],iceCreamCart:[77,26],bike:[60,8],guard:[73,35],fence:[67,6],
+   const footprint=vehicle?[vehicle.L*25,vehicle.W*25]:({chessTable:[75,36],dominoTable:[75,36],stoopSale:[47,23],glassTower:[38,38],worksite:[285,190],playTower:[130,51],climber:[70,65],swings:[132,53],barrier:[51.5,29],dolly:[24,29.5],steam:[17,17],weekly:[24,16],phone:[25,18],bench:[73,24],cart:[77,26],pretzelCart:[77,26],iceCreamCart:[77,26],bike:[60,8],guard:[73,35],fence:[67,6],
     planter:[56,21],crate:[33,17],fruit:[62,22],subway:[93,10],chair:[22,27],
     rack:[26,6],board:[24,24],news:[23,17],mail:[26,17],shrub:[65,35]})[o.artId]
    if(gate&&o.r){

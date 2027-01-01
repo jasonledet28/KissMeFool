@@ -17,8 +17,8 @@ const api=Function('localStorage','gameToolsKey',shared+'\n'+lighting+
  '\nreturn {reviewLighting,reviewFixture,streetKit,streetModel3,streetLook,blockFixture,hasBlockFixture}')(
  {getItem:()=>JSON.stringify(settings)},'test')
 const ids=api.streetKit.list.map(row=>row.id).filter(api.hasBlockFixture)
-assert.equal(ids.length,36)
-for(const id of ['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])assert(ids.includes(id),id)
+assert.equal(ids.length,51)
+for(const id of ['crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale','chessTable','dominoTable','fountain','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])assert(ids.includes(id),id)
 const light=api.reviewLighting(T)
 const bindings=new Set()
 function snapshot(model){
@@ -26,6 +26,7 @@ function snapshot(model){
  model.traverse(m=>{
   if(!m.isMesh)return
   const {geometry:g,material:mat}=m
+  assert(g.attributes.position.array.every(Number.isFinite),'Non-finite fixture position')
   assert.notEqual(mat.side,T.BackSide,'Study shell in matched view')
   const shader={uniforms:{},vertexShader:'#include <color_vertex>',fragmentShader:'#include <color_fragment>'}
   mat.onBeforeCompile(shader)
@@ -79,3 +80,24 @@ for(const id of ['iceCream','lotCourt','fence',...Object.keys(api.streetKit.skat
  }
 }
 console.log('Textured vehicle, court, fence and skate preview camera bounds passed')
+
+// The library uses live canvases for the ice cream truck and concrete.
+// Compare the mounted parts, including pivots, separate from DOM pixels.
+const assets=Function('document','Path2D','localStorage','gameToolsKey',shared+'\n'+lighting+
+ '\nreturn {streetModel3,reviewFixture,reviewLighting}')({createElement:()=>canvas},class {},{getItem:()=>JSON.stringify(settings)},'test')
+const fixtureLight=assets.reviewLighting(T)
+for(const id of [...Object.keys(api.streetKit.skateParts),...api.streetKit.fleet.map(v=>v.id).filter(k=>k!=='compact')]){
+ for(let tone=0;tone<4;tone++){
+  const options={tone,skateTexture:new T.Texture()}
+  const preview=assets.reviewFixture(T,id,options,fixtureLight),world=assets.streetModel3(T,id,options)
+  function layout(m){
+   const parts=[]
+   m.traverse(node=>parts.push([node.name,node.position.toArray(),node.quaternion.toArray(),!!node.material?.map]))
+   return parts
+  }
+  assert.deepEqual(layout(preview),layout(world),id+' anchors')
+  if(id==='iceCream')assert.equal(layout(preview).filter(x=>x[3]).length,3)
+  assert.deepEqual(snapshot(preview),snapshot(world),id+' tone '+tone)
+ }
+}
+console.log('Skatepark and fleet materials, anchors and geometry passed across four palettes')

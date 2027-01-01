@@ -955,7 +955,7 @@ function addDistrict(data,texture){
  landmark('arcade')
  for(const [lot,r] of buildings)registerBuilding(lot,r)
  function driveProp(id,x,z,scale,angle=0){
-  const m=instance(id,()=>streetModel3(T,id,{tone}))
+  const m=instance(id,()=>blockFixture(T,streetModel3(T,id,{tone}),id,c))
   m.name=id;m.scale.setScalar(scale)
   put(m,x,surfaceY(x,z),z,angle,id==='parkPier'?155:90,.4)
  }
@@ -979,14 +979,17 @@ function addDistrict(data,texture){
    return blockFixture(T,model,id,c)
   })
   m.scale.multiplyScalar(scale)
-  // Fit the rigid cart to the four wheel contacts after any saved move, turn or resize.
-  if(id==='pretzelCart'||id==='iceCreamCart'){
+  // Fit rigid fixtures at their wheels, feet or base after any move, turn or resize.
+  const contacts=id==='bike'?[36,0,0]:id==='weekly'?[23,13.5,0]:id==='barrier'?[42,25,0]:id==='steam'?[17,17,0]:
+   id==='pretzelCart'||id==='iceCreamCart'?[54,23,.8]:null
+  if(contacts){
+   const [halfWidth,halfDepth,bottom]=contacts
    m.userData.fitGrade=(px,pz,yaw)=>{
-    const sx=54*m.scale.x,sz=23*m.scale.z,cos=Math.cos(yaw),sin=Math.sin(yaw)
+    const sx=halfWidth*m.scale.x,sz=halfDepth*m.scale.z,cos=Math.cos(yaw),sin=Math.sin(yaw)
     const height=(u,v)=>surfaceY(px+u*cos+v*sin,pz+v*cos-u*sin,true)
     const a=height(-sx,-sz),b=height(sx,-sz),d=height(-sx,sz),e=height(sx,sz)
-    m.rotation.set(Math.atan2(a+b-d-e,4*sz),yaw,Math.atan2(b+e-a-d,4*sx),'YXZ')
-    m.position.y=(a+b+d+e)/4-.8*m.scale.y
+    m.rotation.set(sz?Math.atan2(a+b-d-e,4*sz):0,yaw,Math.atan2(b+e-a-d,4*sx),'YXZ')
+    m.position.y=(a+b+d+e)/4-bottom*m.scale.y
    }
   }
   return put(m,x,y,z,angle,id==='plane'||streetKit.defs[id].layer==='Trees'?63:44,streetKit.defs[id].layer==='Trees'?.72:id==='guard'?.86:.21)
@@ -1150,6 +1153,14 @@ function addDistrict(data,texture){
   if(id==='subway')subwayOpening(m,{tone},x,z,m)
   if(playProps.has(fi)){
    const {o,solid}=playProps.get(fi)
+   // Legacy street records describe only the flat sign or pipe. Include
+   // the splayed feet and square plate when testing shoe contact.
+   if(solid&&(id==='barrier'||id==='steam')){
+    delete solid.r
+    solid.hx=(id==='barrier'?51.5:17)*scale
+    solid.hz=(id==='barrier'?29:17)*scale
+    solid.baseAngle=o.editFacing?.[0]??m.rotation.y
+   }
    registerEditable(o,solid,[items.at(-1)],fi)
   }
  }
@@ -1178,7 +1189,7 @@ function addDistrict(data,texture){
  }
  for(const {id,x,z,dir,halfWidth,beach} of parkEquipment){
   if(id==='soccerGoal'){
-   const m=instance(id,()=>streetModel3(T,id,{tone}))
+   const m=instance(id,()=>blockFixture(T,streetModel3(T,id,{tone}),id,c))
    const angle=dir*Math.PI/2,scale=halfWidth/108
    m.name=id;m.scale.setScalar(scale)
    put(m,x,surfaceY(x,z),z,angle,62,halfWidth)

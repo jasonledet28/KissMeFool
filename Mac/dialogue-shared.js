@@ -13,7 +13,13 @@ function validDialogue(id,cards){
 }
 function dialogueCards(id,edits){
  const cards=edits?.[id]
- return validDialogue(id,cards)?cards:dialogueBook[id].cards
+ if(!validDialogue(id,cards))return dialogueBook[id].cards
+ // The final invitation always needs an explicit yes or no, also in older saves.
+ if(id==='gumHelp'&&cards.at(-1).button!=='check'){
+  const {label,seconds,...last}=cards.at(-1)
+  return [...cards.slice(0,-1),{...last,button:'check'}]
+ }
+ return cards
 }
 function dialogueText(text,values){
  return text.replace(/\{(\w+)\}/g,(tag,key)=>Object.hasOwn(values,key)?values[key]:tag)
@@ -46,6 +52,15 @@ function upgradeOpening(scene){
    }
   }
   if(Object.keys(old).length)scene.nestLessonArchive=old
+ }
+ // Earlier scenes may already have a walk or hunt archive.
+ const count=d?.count
+ if(!scene.nestLessonArchive?.count&&Array.isArray(count)&&count.length===1&&
+   count[0]?.text==='Only {count} so far. I need 10 to make it stick.'&&
+   count[0].speaker==='Pigeon'&&count[0].button==='check'&&Object.keys(count[0]).length===3){
+  scene.nestLessonArchive??={}
+  scene.nestLessonArchive.count=count
+  delete d.count
  }
  // A saved no-hint lesson can outlive the defaults. Preserve its control,
  // hint and any authored variants. Run independently of earlier archives.
@@ -179,7 +194,7 @@ const pigeonCues={
   wire:['exclaim','star','question'],walk:['exclaim'],jump:['bolt'],
   hunt:['star','worry','exclaim','idea','heart'],
   back:['exclaim'],look:['star'],nest:['worry','idea'],first:['question'],
-  count:['worry'],pass:['star'],follow:['heart','exclaim'],
+  count:['worry'],countMid:['sleep'],countLast:['exclaim'],pass:['star'],follow:['heart','exclaim'],
   tree:['heart','idea'],home:['star','heart','sleep'],giftInvite:['idea'],scooterGift:['heart'],coins:['question','idea'],
   bed:['worry','sleep'],sleep:['heart','sleep'],
   wake0:['worry','exclaim'],wake1:['question','exclaim'],wake2:['sleep','exclaim'],

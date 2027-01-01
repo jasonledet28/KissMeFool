@@ -277,7 +277,7 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit){
   // Roll both cheeks into a shallow bridge so the near eye has paper
   // beyond it in profile. Use the identical surface for the face ink.
   const rounded=['kid','r9','r15'].includes(role)
-  const bridge=(x,y)=>rounded?9.8*Math.exp(-((x/9)**2)-((y+2)/21)**2):0
+  const bridge=(x,y)=>rounded?(role==='kid'?2.4:9.8)*Math.exp(-((x/9)**2)-((y+2)/21)**2):0
   surface=(x,y)=>{
    const r=max(0,1-abs(y/ry)**n)**(1/n)
    return jaw(y)+bridge(x-off,y)+depth*r*max(0,1-abs((x-off)/(rx*r||1))**bend)**(1/bend)

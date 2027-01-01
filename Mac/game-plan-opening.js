@@ -41,27 +41,27 @@ const gamePlanOpening=[
  {
   id:'hunt', title:'Nine more pieces',
   question:'Can I choose my own route?',
-  recommendation:'Turn toward the next piece and let either sidewalk carry the hunt.',
-  trigger:'After the 1/10 bounce, hear the request for nine more and the nest joke.',
+  recommendation:'Let players spot the second piece themselves. As you walk, a basketball rolls past with someone chasing it. Keep playing or follow along.',
+  trigger:'After the first pickup and Pigeon’s joke, nearby activities open. Later missions wait until the shoes have a home.',
   objective:'Bring the total to ten for Pigeon’s nest.',
-  action:'Stomp nine more pieces on either side of the street.',
-  reward:'The nest handoff opens at 10/10.',
-  next:'Help Mrs. Bloom during the hunt if you like. Return to the nest at ten.',
-  retry:'Keep collected pieces after a miss, detour or reload.',
-  test:'Reach 10/10 on each sidewalk separately. Try an early return too.',
-  dialogue:['hunt','count']
+  action:'Stomp nine more pieces on either sidewalk of the starting street. Watch a basketball roll across your path with Basketball Mouse chasing it. Mrs. Bloom waits by the church on Montgomery Place.',
+  reward:'Build the pickup feedback at 5, 9 and 10 without stopping movement.',
+  next:'Find your way back to Pigeon at ten. On early visits he responds differently at 1–4, 5–8 and 9.',
+  retry:'Keep progress through detours. After 45 seconds of active searching without a pickup, Pigeon flies back even while you walk, lands ahead and offers help once per hunt. Choose ✓ and he leads in short flights, then waits beside gum for your stomp. Choose × to keep exploring. Tap the gum counter to pulse the nearest gum on each sidewalk on the map. Keep help markers hidden until after the treehouse.',
+  test:'Find 2/10 unaided. Finish on either sidewalk. Try map help and early returns at 4, 5, 8 and 9. See the ball cross ahead on either sidewalk and the mouse catch it without blocking play. Reset the timer with a pickup at 44 seconds. Accept and decline on separate runs. Check that the offer never interrupts Mrs. Bloom or repeats.',
+  dialogue:['hunt','gumHelp','count','countMid','countLast']
  },
  {
   id:'bloom', title:'Mrs. Bloom at the curb',
   question:'Can I stop to help someone?',
   recommendation:'Keep this crossing optional during the hunt. Let players walk past.',
-  trigger:'Mrs. Bloom waits at the curb during the gum hunt.',
+  trigger:'Mrs. Bloom waits by the church at Montgomery Pl and 8th Ave during the gum hunt.',
   objective:'Help her reach the opposite sidewalk.',
   action:'Tap her callout, lend the shoes and steer her across.',
   reward:'She tosses you $5 and invites you to the track tomorrow.',
   next:'Resume the gum hunt with the same count.',
   retry:'Decline and keep hunting. Leave the crossing available.',
-  test:'Skip her on one run. On another, cross and check for one $5 reward.',
+  test:'Approach on both sidewalks of Montgomery Pl. Walk past on one run. On another, meet her at the church, cross 8th Ave and check for one $5 reward.',
   dialogue:['bloomAsk','bloomThanks','bloomInvite']
  },
  {

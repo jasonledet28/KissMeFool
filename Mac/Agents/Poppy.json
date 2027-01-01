@@ -1,15 +1,16 @@
 {
-  "build": "2.18.852",
-  "date": "2026-12-31T22:32:28-05:00",
-  "finding": "852 Bea Walk and Run clear the black spike at the arm and strap in Front right. Reviewed the captured 2D and 3D cycles and 850 comparison. Chrome held frame 4 across three views at the same scale. Verified signed app resources and all 1514 zip files.",
-  "next": "Review the pouch corner at 2× magnification and the short wrist marks in Rear right Walk frame 5. Native editor and active Playtest deferred per F1229.",
+  "build": "2.18.860",
+  "date": "2027-01-01T00:14:25-05:00",
+  "finding": "Kit F1255. Shortened his scratching arm by 27% to within 0.4% of the other arm. Flip and Loupe rechecked contact, both strokes and recovery. Chrome played Back Idle and Talk. Verified 2.18.860 game and editor code and the archive. The concurrent 861 source keeps this arm.",
+  "next": "Compare Kit-Scratch.html in the next native session when gameplay review resumes under F1229. The saved 2D rig and separate sprites are unchanged. Check proportions of both arms through the approach and return on future bent poses.",
   "read": {
     "AGENTS.md": "a7501fa23babf3d6e52002c142892b29cb62fdeeaba66e7e16bd253d53a45b95",
     "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "FEEDBACK_LOG.md": "f8f3c67b62812513ddbfdc1304d6e8da55d4614f975208384ab6267f0f733a3c",
+    "FEEDBACK_LOG.md": "b203eb3f0bdb8b5d907a6b0541434deec991460f879f69e5ac26df893c58c721",
     "CHARACTER_STANDARDS.md": "dd590fe5aba0ff9e37c5adc5c3975d12bda4d061c7f6ce9545bb3ebf64f3592c",
-    "QA_CHECKLIST.md": "eda03808a50a85d53427d0c0a1979ba3cef4b6ad9f4e2d7bf8118faf3a104a28",
-    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac"
+    "QA_CHECKLIST.md": "163aa4a34b892b4fb0cd6309c192775098fb0e88c561b052d43e06417745dffb",
+    "Laces/docs/CHARACTER_PARTS.md": "eb2bc56e6475ee093ef4aa346e626a1fdd8f3ef82ce521b5b3340c5b37f7b5ac",
+    "Laces/docs/ANIMATION_REVIEW.md": "0fea1b2e9e50865cd3ad7a2276c41a5ae06a4e9aaf4f28ebeca275140ecdd5c1"
   },
   "watch": {
     "Laces/Mac/character-creator.js": "50d1b048fe3efe5a08b6b0fbdeef6397a79a8210291d86eadb5e50fad7d7b4f5",

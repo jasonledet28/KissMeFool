@@ -3,7 +3,8 @@
 // must keep their own materials and transforms.
 const packedFixtureIds=new Set(['board','stop','yield','oneway','noPark','cycle','post','streetPair','bus',
  'fence','chainFence','chainGap','woodFence','stoneFence','roof'])
-const fixtureLightIds=new Set(['lamp','globe','lantern','parkLight'])
+// A single shaded solid draw plus a separate adjustable ink pass.
+const singleFixtureIds=new Set(['lamp','globe','lantern','parkLight','dolly','barrier','bollard','steam','weekly','box','bike','pump','swings','playTower','climber','soccerGoal'])
 const furnitureIds=new Set(['bench','litter','can','recycle','trolley','blueCart','cone','trafficBarrel','news','postbox',
  'crate','fruit','table','parasol','pretzelCart','iceCreamCart','stoopSale'])
 const fixtureCurveRanges=new WeakMap()
@@ -42,7 +43,18 @@ function railMaster3(T,cache,id,opt){
 function batchFixture3(T,group,batches,id,opt){
  // Wait for blockFixture to shade the original, non-indexed triangles.
  // Keep the curve ranges so the detail control can still simplify them.
- if(fixtureLightIds.has(id)||furnitureIds.has(id)){
+ // Table pieces hide or move by named parent. Pack each local coordinate
+ // space separately so the player can sit down and leave mid-turn.
+ if(id==='chessTable'||id==='dominoTable'||id==='fountain'||(id==='bike'&&opt.ridePedals)){
+  if(opt.studyOutlines)return false
+  for(const b of batches.values()){
+   const owner=b.anchor||group
+   if(!fixtureCurveRanges.has(owner))fixtureCurveRanges.set(owner,[])
+   fixtureCurveRanges.get(owner).push(b.curves||[])
+  }
+  return false
+ }
+ if(singleFixtureIds.has(id)||furnitureIds.has(id)){
   if(!opt.studyOutlines&&batches.size){
    const ranges=[]
    for(const b of batches.values()){
@@ -52,6 +64,24 @@ function batchFixture3(T,group,batches,id,opt){
    fixtureCurveRanges.set(group,ranges)
   }
   return false
+ }
+ // Each vehicle body, axle and hinged door owns one local mesh. Keep
+ // the canvas signs already attached to the ice cream truck separate.
+ if(id!=='compact'&&streetKit.fleet.some(v=>v.id===id)&&typeof batchEscape3==='function'&&!opt.studyOutlines){
+  const owners=new Map()
+  for(const part of batches.values()){
+   const owner=part.anchor||group
+   if(!owners.has(owner))owners.set(owner,[])
+   owners.get(owner).push(part)
+  }
+  for(const [owner,parts] of owners){
+   batchEscape3(T,owner,parts)
+   if(owner!==group){
+    const {x,y,z}=owner.position
+    owner.children.at(-1).geometry.translate(-x,-y,-z)
+   }
+  }
+  return true
  }
  if(!packedFixtureIds.has(id)||typeof batchEscape3!=='function'||!batches.size)return false
  for(const b of batches.values())if(b.anchor||b.leafBase)return false
@@ -78,7 +108,10 @@ function packLight3(T,group,id,shadows=globalThis.worldShadows){
  const ranges=fixtureCurveRanges.get(group)
  if(!ranges)return
  fixtureCurveRanges.delete(group)
- const children=group.children.slice()
+ const children=group.children.filter(m=>m.isMesh)
+ for(const child of group.children){
+  if(fixtureCurveRanges.has(child))packLight3(T,child,id,shadows)
+ }
  if(children.length!==ranges.length||children.some(m=>!m.isMesh||m.material.map||m.material.transparent))return
  // Keep the original triangle order. On furniture, separate the rigid top
  // from any groups the grade fitter may deform after a move or rotation.

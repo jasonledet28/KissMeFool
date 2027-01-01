@@ -697,13 +697,50 @@
       }
     ]
   },
-  "count": {
+  "gumHelp": {
     "group": "FTUE",
-    "title": "Back at the nest",
-    "event": "",
+    "title": "Pigeon offers to help",
+    "event": "After 45 seconds of active searching without a pickup, Pigeon returns even while you walk. He offers once per hunt. Choose ✓ to follow Pigeon or × to keep exploring.",
     "cards": [
       {
-        "text": "Only {count} so far. I need 10 to make it stick.",
+        "text": "Still looking? I spotted a piece. Want me to show you?",
+        "speaker": "Pigeon",
+        "button": "check",
+        "icon": "question"
+      }
+    ]
+  },
+  "count": {
+    "group": "FTUE",
+    "title": "Back at the nest · 1–4 pieces",
+    "event": "Return to Pigeon with 1–4 pieces",
+    "cards": [
+      {
+        "text": "You found some! Keep looking around the block. I need ten altogether.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "countMid": {
+    "group": "FTUE",
+    "title": "Back at the nest · 5–8 pieces",
+    "event": "Return to Pigeon with 5–8 pieces",
+    "cards": [
+      {
+        "text": "Now we're getting somewhere! A few more and I might actually get some sleep.",
+        "speaker": "Pigeon",
+        "button": "check"
+      }
+    ]
+  },
+  "countLast": {
+    "group": "FTUE",
+    "title": "Back at the nest · 9 pieces",
+    "event": "Return to Pigeon with 9 pieces",
+    "cards": [
+      {
+        "text": "One more piece and I can sit down!",
         "speaker": "Pigeon",
         "button": "check"
       }
@@ -806,7 +843,7 @@
   "bloomAsk": {
     "group": "FTUE",
     "title": "Mrs. Bloom at the curb",
-    "event": "Jump into the sneakers",
+    "event": "Meet her by the church at Montgomery Pl and 8th Ave. Lend her the shoes to cross.",
     "cards": [
       {
         "text": "Sweetheart, could you help me across?",

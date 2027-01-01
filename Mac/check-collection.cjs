@@ -22,6 +22,30 @@ assert.equal(ids.length,102)
 assert.deepEqual(Array.from(ids.slice(-2)),['kiss-me-rabbit','kiss-me-dog'])
 assert(figures.items.slice(-2).every(t=>t.series==='Kiss Me You Fool'))
 assert.equal(furniture.items.length,200)
+// Every furniture series must be reachable through exactly one drawing.
+{
+ const {rooms,icons}=vm.runInNewContext(script('decor-scenes')+'\n;({rooms:decorScenes(items),icons:decorCategoryIcons})',{items:furniture.items})
+ const categories=['All',...rooms.map(room=>room.name)]
+ assert.deepEqual(Object.keys(icons).sort(),categories.slice().sort())
+ assert.equal(new Set(Object.values(icons)).size,categories.length)
+ for(const name of categories){
+  assert.match(icons[name],/<svg\b/,name)
+  assert.doesNotMatch(icons[name],/<image\b|data:image/,name)
+ }
+ const art=vm.runInNewContext(script('decor-illustrations')+'\n;decorRoomArt')
+ const seen=new Set()
+ for(const {name,items} of rooms){
+  if(name==='Prizes')continue
+  assert(art[name],name)
+  const filters=Array.from(art[name].html.matchAll(/data-series="([^"]+)"/g),m=>m[1])
+  assert.deepEqual(filters.sort(),Array.from(new Set(items.map(item=>item.series))).sort(),name)
+  for(const item of items){
+   assert(!seen.has(item.id),item.id)
+   seen.add(item.id)
+  }
+ }
+ assert.equal(seen.size,furniture.items.length)
+}
 assert.deepEqual(Array.from(furniture.items.slice(0,12),a=>a.id),[
  'stoop-table','milk-crate','tube-tv','tram-locker','sunny-stool','record-player',
  'cable-spool','mushroom','dice-cube','barber-stand','tool-chest','book-stack'
@@ -212,6 +236,8 @@ for(const i of [100,101]){
 assert.equal(collection.wins().length,ids.length)
 if(process.argv[2]){
  const editor=read('editor.js'),runtime=read('runtime.js')
+ const treehouse=read('Park.html')
+ for(const file of ['decor-scenes','decor-illustrations','treehouse-decor'])assert(treehouse.includes(script(file)),file)
  for(const f of files){
   assert(editor.includes(script(f)),f)
   assert(runtime.includes(script(f)),f)
