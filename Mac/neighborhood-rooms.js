@@ -6,8 +6,8 @@ function neighborhoodRoom(id){
   bagel:['SUNUP BAGELS','clay','bagel','bagel','cafe'],
   bagBakery:['CRUMB BAKERY','pink','bun','cake','cafe'],
   barber:['BARBER SHOP','denim','bottle','mirror','chair'],
-  books:['BOOKSHOP','red','books','books','reading'],
-  cycleFix:['BIKE REPAIR','denim','wheel','bike','bench'],
+  books:['Balcony Books','pine','books','books','reading'],
+  cycleFix:['Pumped Up Bicycle','pine','wheel','bike','cycles'],
   tireShop:['TIRE SHOP','yellow','wheel','wheel','bench'],
   deli:['CORNER DELI','red','bottle','sandwich','cafe'],
   firehouse:['ENGINE HOUSE','red','helmet','hose','bench'],
@@ -44,7 +44,8 @@ function neighborhoodRoom(id){
   const T=THREE,c=streetKit.colors(window.roomTone??3)
   const {ink,paper,sand,green,pine,blue,denim,brown,umber,pink,red,yellow,mint,glass,stone}=c
   const accent=c[paint],light=['mint','yellow','pink','sand','blue'].includes(paint)
-  const {w,d,h}=R,wood=['reading','lounge','meeting','stage','school','shop'].includes(layout)
+  const {w,d,h}=R,cycles=layout==='cycles',wood=cycles||['reading','lounge','meeting','stage','school','shop'].includes(layout)
+  const balcony=id==='books',dedicated=cycles||balcony
   const sw=[red,yellow,denim,mint,pink,pine]
   // Opaque, single-sided walls let the chase camera look in from outside.
   function panel(a,b,pos,angle,pitch,draw,res=.72){
@@ -66,6 +67,16 @@ function neighborhoodRoom(id){
    return wall
   }
   panel(w,d,[0,0,0],0,-Math.PI/2,(g,rect,line)=>{
+   if(balcony){
+    const boards=['#b68050','#a56f45','#ba8456','#a87247','#b1794d']
+    rect(0,0,680,740,umber)
+    for(let x=0;x<680;x+=24)for(let y=-(x*13%161);y<740;y+=169){
+     rect(x+1,y+1,23,168,boards[(x/24+Math.abs(y))%boards.length])
+     line(x+7,y+16,x+6,y+44,umber,1.3);line(x+17,y+72,x+17,y+112,'#ca9665',1.5)
+    }
+    rect(234,616,212,78,pine);rect(242,620,3,70,sand);rect(435,620,3,70,sand)
+    return
+   }
    rect(0,0,680,740,wood?sand:paper)
    const step=wood?30:62
    for(let y=0;y<740;y+=step)for(let x=wood&&y%60?-88:0;x<680;x+=wood?176:62){
@@ -79,6 +90,32 @@ function neighborhoodRoom(id){
    for(const z of [623,677])rect(250,z,179,3,paper)
   },.48)
   function wallArt(g,rect,line){
+   if(balcony){
+    rect(0,0,740,360,'#214c41')
+    // A fern repeat on the wall texture keeps the greenery out of the mesh batch.
+    for(let y=21;y<400;y+=75)for(let x=(y%2)*26;x<790;x+=52){
+     g.save();g.translate(x,y);g.rotate(x%3*.19-.2)
+     line(0,0,-6,52,mint,1.3)
+     for(let j=0;j<4;j++)for(const s of [-1,1]){
+      g.beginPath();g.ellipse(-1.3*j+8*s,4+11*j,3+j*.5,11+j*.6,.97*s,0,2*Math.PI)
+      g.fillStyle=j===0?mint:green;g.fill()
+     }
+     g.restore()
+    }
+    rect(0,0,740,9,brown);rect(0,349,740,11,umber)
+    return
+   }
+   if(cycles){
+    rect(0,0,740,360,sand)
+    for(let y=13;y<348;y+=15){
+     rect(0,y,740,1.7,brown);rect(0,y+2,740,1.5,paper)
+    }
+    for(let x=31;x<740;x+=169){
+     rect(x,0,7,360,umber);rect(x+2,0,6,360,brown)
+    }
+    rect(0,0,740,13,paper);rect(0,348,740,12,umber)
+    return
+   }
    rect(0,0,740,360,paper);rect(0,247,740,113,accent)
    for(let x=0;x<740;x+=24)line(x,249,x+1,353,light?brown:ink,1.2)
    rect(0,243,740,8,umber);rect(0,244,740,3,sand);rect(0,349,740,11,umber)
@@ -114,6 +151,26 @@ function neighborhoodRoom(id){
   panel(w,h,[0,h/2,-d/2],0,0,(g,rect,line,label)=>{
    wallArt(g,rect,line)
    if(!title)return
+   if(balcony){
+    rect(208,98,264,98,'#214c41')
+    for(const y of [101,193])line(214,y,466,y,yellow,2)
+    label('BALCONY',340,146,43,paper,240);label('BOOKS',340,185,40,sand,201)
+    return
+   }
+   if(cycles){
+    rect(191,80,304,108,umber);rect(188,76,304,107,paper)
+    rect(188,178,304,6,yellow)
+    for(const [word,y,width] of [['PUMPED UP',88,269],['BICYCLE',133,228]]){
+     const run=streetKit.blockLetters(word)
+     g.save();g.translate(340-width/2,y);g.scale(width/run.width,.36);g.fillStyle=ink
+     for(const glyph of run.letters){
+      g.save();g.translate(glyph.x,glyph.y);g.rotate(glyph.angle*Math.PI/180)
+      g.fill(new Path2D(glyph.d),'evenodd');g.restore()
+     }
+     g.restore()
+    }
+    return
+   }
    const bg=layout==='school'?pine:accent,fg=light?ink:paper
    rect(110,28,462,63,umber);rect(107,23,462,62,bg)
    line(110,25,545,25,sand,2)
@@ -122,6 +179,7 @@ function neighborhoodRoom(id){
   })
   const side=panel(d,h,[-w/2,h/2,0],Math.PI/2,0,(g,rect,line,label)=>{
    wallArt(g,rect,line)
+   if(dedicated)return
    for(let i=0;i<3;i++){
     const x=90+i*211
     rect(x,62,147,161,umber);rect(x+4,66,139,153,glass)
@@ -244,11 +302,6 @@ function neighborhoodRoom(id){
     if(kind==='press'){B(0,.42,.44,.29,stone);B(0,.38,.38,.04,ink,0,.02,.107)}
     if(kind==='basket')for(let j=0;j<4;j++)B(.03*j,.31+j*.054,.42,.05,sw[j])
     break
-   case 'bike':
-    for(const s of [-1,1])add(new T.TorusGeometry(.225,.035,5,12).translate(x+s*.38,y+.26,z),ink)
-    for(const s of [-1,1])B(s*.19,.41,.49,.042,red,-s*.71,.05)
-    B(0,.56,.32,.052,red,0,.04);B(.18,.66,.054,.31,ink,.24,.05);B(-.19,.66,.19,.064,umber)
-    break
    case 'mirror':
     B(0,.53,.72,1.06,umber);B(0,.55,.64,.92,glass,0,.02,.11);B(0,.61,.48,.072,paper,.75,.02,.125)
    }
@@ -267,7 +320,211 @@ function neighborhoodRoom(id){
    box(x,.92,z-.25,width*.75,.028,.02,sand)
   }
   box(0,h+.04,0,w,.08,d,paper)
-  for(const x of [-1.58,1.58]){
+  if(balcony){
+   // One sheet shared by the picture books and six different rows
+   // of spines. Reuse the neighborhood illustrations at the centers of
+   // Nib's deck prints, with the same titles in the children's section.
+   const honey='#c88c54',shade='#805338',binding=[pine,red,denim,yellow,blue,ink,pink,paper,green]
+   const art=[3,91,68,7,4,53,12,66,21,87,14,24]
+   const atlas=tex(512/110,1152/110,({g})=>{
+    function paint(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+    for(let j=0;j<art.length;j++){
+     const x=j%4*128,y=Math.floor(j/4)*160
+     if(globalThis.balconyBooks)g.drawImage(balconyBooks.page(j),x,y+672,128,160)
+     paint(x,y,128,160,paper)
+     if(typeof deckPrints!=='undefined'){
+      g.save();g.beginPath();g.rect(x,y+31,128,129);g.clip()
+      g.translate(x+64,y+96);g.scale(4.2,4.2);g.translate(0,-50)
+      deckPrints.paint(g,art[j]);g.restore()
+      g.font='900 19px Nunito,sans-serif';g.fillStyle=ink;g.textAlign='center'
+      g.fillText(deckPrints.names[art[j]],x+65,y+24,112)
+     }
+     paint(x,y,7,160,binding[j%binding.length])
+    }
+    for(let j=0;j<6;j++){
+     const u=j%2*256,v=480+64*Math.floor(j/2)
+     paint(u,v,256,64,shade)
+     for(let x=2,n=0;x<252;n++){
+      const k=n*17+j*31,width=Math.min(254-x,7+k%9),height=38+(n*n+j*11+n*3)%22
+      const color=binding[(n*n+j*7+n*2)%binding.length],stripe=color===paper||color===yellow?ink:sand
+      paint(u+x,v+63-height,width-1,height,color)
+      paint(u+x+1,v+67-height,width-3,2,stripe)
+      paint(u+x+1,v+56,width-3,2,stripe)
+      if(n%3)paint(u+x+width/2-1,v+73-height,2,height*.36,stripe)
+      x+=width
+     }
+    }
+   })
+   const points=[],uv=[],faces=[]
+   function print(x,y,z,w,h,u,v,a,b,side=0){
+    const offset=points.length/3,dx=side?0:w/2,dz=side*w/2
+    points.push(x-dx,y,z-dz,x+dx,y,z+dz,x+dx,y+h,z+dz,x-dx,y+h,z-dz)
+    const left=(u+1)/512,right=(u+a-1)/512,top=1-(v+1)/1152,bottom=1-(v+b-1)/1152
+    uv.push(left,bottom,right,bottom,right,top,left,top)
+    faces.push(offset,offset+1,offset+2,offset,offset+2,offset+3)
+   }
+   function book(x,y,z,height,j){
+    const width=height*.8
+    box(x,y+height/2,z,width,height,.065,binding[j%binding.length])
+    print(x,y,z+.047,width,height,j%4*128,j>=12?672+Math.floor((j-12)/4)*160:Math.floor(j/4)*160,128,160)
+   }
+   let picture=0
+   function casework(x,z,width,rows,seed,side=0){
+    const top=.16+rows*.49
+    const board=(u,y,f,a,b,d,color)=>side?box(x-side*f,y,z+side*u,d,b,a,color):box(x+u,y,z+f,a,b,d,color)
+    block(x,z,side?.52:width,side?width:.52)
+    board(0,top/2,-.224,width,top,.065,shade)
+    for(const s of [-1,1])board(s*(width/2-.035),top/2,0,.07,top,.49,honey)
+    for(let j=0;j<=rows;j++){
+     const y=.16+.49*j,k=(seed+5*j)%6
+     board(0,y-.035,0,width,.07,.5,honey)
+     board(0,y-.015,.252,width,.016,.01,sand)
+     if(j===rows)continue
+     if(!side&&j>0&&k%2){
+      for(let i=-1;i<=1;i++){
+       const u=i*.425
+       board(u,y+.027,.04,.368,.054,.307,brown)
+       book(x+u,y+.054,z+.123,.367,picture++%12)
+      }
+     }else{
+      board(0,y+.203,-.038,width-.14,.406,.273,shade)
+      print(x-side*.114,y,z+(side?0:.114),width-.14,.408,k%2*256,480+64*Math.floor(k/2),256,64,side)
+     }
+    }
+    if(rows>3)for(let i=0;i<4;i++)board(-.22+i*.018,top+.035+i*.07,.01,.52,.068,.34,binding[(seed+i)%9])
+   }
+   for(const side of [-1,1]){
+    casework(side*2.17,-3.4,1.55,5,side+3)
+    casework(side*.7,-3.4,1.4,2,side+5)
+    for(let j=0;j<4;j++)casework(side*3.106,-2.22+1.43*j,1.43,j<2?5:3,j+side+1,side)
+    // Low stepped browsing bins leave an open route from the front door.
+    const x=side*1.86
+    block(x,-.15,1.68,1.07)
+    for(let j=0;j<2;j++){
+     const z=.1-j*.5,y=.24+j*.43
+     box(x,y/2,z,1.65,y,.5,honey)
+     box(x,y-.055,z+.252,1.65,.051,.02,shade)
+     for(let i=-1;i<=1;i++){
+      const u=x+i*.521
+      for(let n=1;n<=3;n++)box(u,y+.23,z-n*.08,.41,.462,.074,binding[(n+i+j*3)%9])
+      book(u,y,z,.536,13+i+3*j+(side>0?6:0))
+      box(u,y+.037,z+.078,.48,.074,.065,brown)
+     }
+    }
+    for(const s of [-1,1])box(x+s*.825,.42,-.4,.061,.84,.54,honey)
+    for(let i=0;i<3;i++)book(side*.7+(i-1)*.417,1.14,-3.36,.462,(i+(side>0?3:0))%8)
+    item('pot',side*3.08,1.63,1.97,1)
+   }
+   const sheet=new T.BufferGeometry()
+   sheet.setAttribute('position',new T.Float32BufferAttribute(points,3))
+   sheet.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   sheet.setIndex(faces)
+   // Prevent z-fighting with the hardbacks when viewed down the aisle.
+   const jackets=new T.Mesh(sheet,new T.MeshBasicMaterial({map:atlas,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}))
+   jackets.name='Balcony Books · stock';R.group.add(jackets)
+   const aisle=new T.Object3D()
+   aisle.position.set(0,1.18,-.24);R.group.add(aisle)
+   R.guestCue=()=>globalThis.classicBookCue?.(aisle)
+  }
+  if(cycles){
+   // Freeze the real ride models on their rails. Bake each joint's neutral
+   // transform before indexing all the stock together for a single draw.
+   const stockParts=[]
+   function display(kind,paint,x,y,z,scale,yaw=0,variant={}){
+    const m=streetModel3(T,kind,{tone:window.roomTone??3,paint,...variant})
+    m.scale.setScalar(scale);m.rotation.y=yaw;m.position.set(x,y,z);m.updateMatrixWorld(true)
+    m.traverse(part=>{
+     if(!part.isMesh)return
+     const geo=part.geometry.applyMatrix4(part.matrixWorld)
+     stockParts.push({color:part.material.color,back:false,p:geo.attributes.position.array})
+     geo.dispose();part.material.dispose()
+    })
+   }
+   const coral='#e65a50',sky='#99bcdc',gold='#ffbf24',teal='#56bcb1'
+   // Two rows of ceiling strips and suspended wall stock above a low run of shelves.
+   for(const s of [-1,1]){
+    for(const z of [-2.33,0,2.33]){
+     box(s*1.11,3.47,z,.34,.14,1.92,stone)
+     box(s*1.11,3.39,z,.29,.05,1.83,paper)
+    }
+    const x=s*2.8
+    box(x,3.43,0,.07,.08,5.2,ink)
+    for(let j=0;j<2;j++){
+     const z=-1.46+j*1.96,angle=-s*1.08
+     display('bike',s<0?[gold,sky][j]:[teal,coral][j],x,1.72,z,.013,angle,{bikeStyle:j})
+     for(const hub of [-.468,.468]){
+      const dx=Math.cos(angle)*hub,dz=-Math.sin(angle)*hub
+      box(x+dx,2.74,z+dz,.03,1.4,.03,ink)
+      box(x+dx/2,3.43,z+dz,Math.abs(dx)+.05,.06,.06,ink)
+     }
+    }
+    block(s*3.13,0,.54,5.6)
+    for(let j=0;j<2;j++){
+     const y=.28+j*.69
+     box(s*3.14,y,0,.5,.075,5.58,brown)
+     box(s*2.884,y,0,.025,.047,5.58,umber)
+     for(let n=0;n<13;n++){
+      const z=-2.51+n*.415,tint=sw[(n+j*3)%6]
+      if(j&&n%3===1){
+       bulb(s*3.13,y+.222,z,.188,tint)
+       box(s*3.13,y+.132,z,.38,.058,.36,ink)
+      }else{
+       const height=.34+.07*(n%3)
+       box(s*3.12,y+.04+height/2,z,.38,height,.36,tint)
+       box(s*2.922,y+.25,z,.02,.116,.28,paper)
+       box(s*2.909,y+.25,z,.01,.026,.19,denim)
+      }
+     }
+    }
+   }
+   // Two labeled islands leave the route between the door and service desk open.
+   for(const s of [-1,1]){
+    const x=1.9*s,z=-.12
+    block(x,z,1.96,.81)
+    box(x,.177,z,1.9,.354,.74,ink)
+    box(x,.376,z,1.96,.064,.81,brown)
+    panel(1.84,.279,[x,.18,z+.38],0,0,(g,rect,line,label)=>{
+     rect(0,0,184,28,ink);label(s<0?'BIKES':'SCOOTERS',92,23,24,paper,163)
+    },1.65)
+   }
+   display('bike',coral,-1.9,.408,-.12,.015)
+   display('scooter',teal,1.435,.398,-.12,.0093)
+   display('scooter',gold,2.366,.398,-.12,.0093,0,{scooterModel:'comet'})
+   table(-1.76,-3.08,2.4,.84,.48)
+   display('bike',sky,-1.76,.48,-3.08,.016,0,{bikeStyle:2})
+   batchEscape3(T,R.group,stockParts).children.at(-1).name='Pumped Up Bicycle · rides'
+   // Tool wall, parts drawers and a walnut-topped fitting counter.
+   block(1.61,-3.38,2.42,.61)
+   box(1.61,.47,-3.38,2.42,.94,.61,umber)
+   for(let i=0;i<6;i++){
+    const x=.615+i*.4
+    box(x,1.39,-3.61,.135,.49,.1,denim)
+    box(x,1.225,-3.61,.135,.23,.125,sw[i])
+    for(let j=0;j<3;j++){
+     box(x,.18+j*.29,-3.057,.372,.26,.08,brown)
+     box(x,.22+j*.29,-3,.153,.029,.072,ink)
+    }
+   }
+   const x=1.6,z=-2.15
+   block(x,z,2.46,.84)
+   box(x,.48,z,2.34,.96,.76,pine)
+   box(x,.1,z,2.4,.14,.79,ink)
+   box(x,.984,z,2.46,.09,.84,brown)
+   box(x,1.044,z,2.46,.03,.84,sand)
+   // Keep the badge directly below the till, clear of the scooter deck at entry.
+   panel(1.18,.43,[1.1,.646,z+.39],0,0,(g,rect,line,label)=>{
+    rect(0,0,118,43,ink);rect(2,2,114,39,yellow)
+    label('SERVICE',59,29,23,ink,103)
+   },1.3)
+   box(1.104,1.139,z,.55,.16,.39,ink)
+   box(1.104,1.302,z,.5,.24,.128,denim)
+   box(1.104,1.302,z+.07,.415,.162,.021,pine)
+   item('bottle',2.298,1.059,z,0)
+   R.bikeCounter=new T.Object3D()
+   R.bikeCounter.position.set(x,1.22,-1.72);R.group.add(R.bikeCounter)
+   R.guestCue=()=>globalThis.rideShopCue?.()
+  }
+  if(!cycles)for(const x of [-1.58,1.58]){
    box(x,3.35,-.58,.042,.5,.042,ink)
    pot(x,3.02,-.58,.47,.3,accent);pot(x,2.854,-.58,.448,.032,yellow)
    pot(x,2.83,-.58,.36,.028,paper)
@@ -380,7 +637,7 @@ function neighborhoodRoom(id){
     pot(x,.35,-3.04,.36,.7,stone);item('pot',x,.7,-3.04,1);block(x,-3.04,.74,.74)
    }
   }
-  const count=pizzeria||grocery||id==='meetingHome'||id==='canalCondo'?0:layout==='school'?1:stage?2:3
+  const count=dedicated||pizzeria||grocery||id==='meetingHome'||id==='canalCondo'?0:layout==='school'?1:stage?2:3
   for(let j=0;j<count;j++){
    const x=(j-(count-1)/2)*(stage?4.42:2.14)
    block(x,-3.31,2,.76)
@@ -406,7 +663,7 @@ function neighborhoodRoom(id){
    box(0,1.06,-3.125,2.45,.095,1.14,yellow)
    for(const x of [-.96,.96])for(let i=-1;i<=1;i++)box(x+.12*i,1.85,-2.8,.124,1.63,.2, i===0?red:umber)
    for(let i=-1;i<=1;i++)item(feature,.52*i,1.11,-2.86,i+3)
-  }else if(!lounge&&layout!=='school'){
+  }else if(!dedicated&&!lounge&&layout!=='school'){
    const z=-2.15
    block(1.83,z,2.45,.84)
    box(1.83,.48,z,2.34,.96,.76,accent)
@@ -433,12 +690,12 @@ function neighborhoodRoom(id){
    seat(0,-1.83,2.61,accent);table(-2.24,-1.78,.83,.82,.59)
    item(feature,-2.24,.59,-1.78,1)
    table(2.24,-1.78,.83,.82,.59);item('flower',2.24,.59,-1.78,3)
-  }else if(!stage){
+  }else if(!stage&&!dedicated){
    table(-1.89,-1.65,2.06,.86)
-   if(['bike','mirror','globe'].includes(feature))item(feature,-1.89,.85,-1.65,1)
+   if(['mirror','globe'].includes(feature))item(feature,-1.89,.85,-1.65,1)
    else for(let i=0;i<2;i++)item(feature,-2.36+.94*i,.85,-1.65,i+1)
   }
-  for(const s of [-1,1]){
+  if(!dedicated)for(const s of [-1,1]){
    const x=s*2.23
    if(layout==='chair'||layout==='reading'||lounge||stage)seat(x,.44,stage?1.9:1.39,accent)
    else if(layout==='cafe'){

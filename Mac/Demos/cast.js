@@ -43,9 +43,11 @@ const syncCast=(()=>{
   const pool=doubles.get(actor)
   function duplicate(src){
    const dst=src.isMesh?new T.Mesh(src.geometry,src.material):new T.Group()
-   // Only the coating varies per pair in this frozen copy. Reuse the
-   // approved pattern and all other material uniforms.
-   if(src.material?.uniforms?.uCastCoat){
+   // A frozen Ghost owns its cloth uniforms. Keep its mouth, stream
+   // and blinking independent of the next resident using this model.
+   if(actor===ghost&&src.name==='Drape'){
+    dst.material=src.material.clone()
+   }else if(src.material?.uniforms?.uCastCoat){
     dst.material=src.material.clone()
     dst.material.uniforms={...src.material.uniforms,uCastCoat:{value:src.material.uniforms.uCastCoat.value.clone()}}
    }
@@ -56,6 +58,13 @@ const syncCast=(()=>{
   function copy(src,dst){
    dst.position.copy(src.position);dst.scale.copy(src.scale);dst.quaternion.copy(src.quaternion)
    dst.visible=src.visible;dst.renderOrder=src.renderOrder
+   if(actor===ghost&&src.name==='Drape'){
+    const from=src.material.uniforms,to=dst.material.uniforms
+    to.beat.value.copy(from.beat.value)
+    to.trail.value=from.trail.value
+    to.speaking.value=from.speaking.value
+    to.gaze.value.copy(from.gaze.value)
+   }
    if(src.material?.uniforms?.uCastCoat)dst.material.uniforms.uCastCoat.value.copy(src.material.uniforms.uCastCoat.value)
    const p=src.geometry?.attributes.position
    if(p?.version){
@@ -197,7 +206,10 @@ const syncCast=(()=>{
   crest.rotation.x=(a.crownTilt||0)-.052*nod
   crest.position.y=crownY+(a.crownLift||0)
   const blink=a.blink?1:still?0:max(0,1-Math.abs((t%3.55)-.09)/.09)
-  eyes.forEach((o,i)=>o.scale.y=eyeY[i]*(1-.88*blink))
+  eyes.forEach((o,i)=>{
+   const lid=a.nestTest?a.nestTest.closed*(1-(i===0?a.nestTest.peek:0)):blink
+   o.scale.y=eyeY[i]*(1-(a.nestTest ? .76 : .88)*lid)
+  })
   feet.forEach((foot,i)=>{
    const side=i?1:-1,lift=i?a.liftR:a.liftL
    if(openingGame){
@@ -292,7 +304,7 @@ const syncCast=(()=>{
     globalThis.WEATHER?.shoeFinish?.cast?.(m,mt.root)
    }else if(role==='ghost'&&standIn(m,ghost,size)){
     ghost.root.rotation.y=atan2(u.hx??0,u.hz??1)
-    if(!holdCastPose(ghost.root,m,t))ghostPose(m,t)
+    if(u.wear3||!holdCastPose(ghost.root,m,t))ghostPose(m,t)
    }else if(role==='bloom'&&standIn(m,gran,size)){
     bloomPose(m,t)
     globalThis.WEATHER?.shoeFinish?.cast?.(m,gran.root)

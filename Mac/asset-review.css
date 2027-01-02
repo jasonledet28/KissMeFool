@@ -87,3 +87,8 @@
  .effectReviewCard{position:static;max-height:none}
  .effectReviewCard .ar-head{justify-content:flex-start;gap:15px}
 }
+.bikeShelf .shelfTiles button span{height:auto;aspect-ratio:1.55}
+.bikeShelf .shelfTiles button img.bikePaint{display:block;width:100%;height:auto;aspect-ratio:7;object-fit:cover;object-position:top;margin:4px 0 8px}
+.wallDialog img.bikeInspect{width:min(106vh,86vw);height:68vh}
+.wallDialog button[aria-pressed=true]{background:#183b36;color:white}
+.bikeShelf .shelfTiles button img.bikePaint[src^="Scooter-Skins/"]{aspect-ratio:4}

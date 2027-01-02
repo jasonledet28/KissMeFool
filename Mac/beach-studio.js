@@ -59,7 +59,7 @@ globalThis.beachStudio=(()=>{
  body.spritzTalk :is(#mCompass,#mHud,.previewDock,#ui,#mapBox,#pocketButton,#coinCount,#gumCount){visibility:hidden!important}
  html body.spritzTalk #introBox{width:min(510px,var(--ui-width) - 20px)!important}
  @media(max-height:520px){
- html body.spritzTalk #introBox{padding:9px 20px 21px!important;font-size:15px!important}
+ html body.spritzTalk #introBox{padding-inline:20px!important;padding-bottom:21px!important;font-size:15px!important}
  html body.spritzTalk #introBox .in{min-height:68px}
  html body.spritzTalk #introBox .tx{min-height:0}
  }

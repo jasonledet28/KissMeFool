@@ -24,8 +24,10 @@ const document={createElement(tag){
 const I={scene:new T.Scene(),rooms:{},O:{x:4,y:50,z:-12},on:true,busy:false}
 const P={grounded:true,yaw:Math.PI}
 const host={roomTone:3}
-const modules=['blocks.js','district.js','street-art.js','neighborhood-rooms.js'].map(read).join('\n')
+const modules=['blocks.js','district.js','street-art.js','escape-batch.js','ink3d.js','neighborhood-rooms.js'].map(read).join('\n')
 const test=Function('THREE','document','globalThis','window','INTERIOR','P','catalog',modules+'\n'+`
+ class Path2D{constructor(d){assertValidPath(d)}}
+ function assertValidPath(d){if(!d.startsWith('M'))throw Error('Invalid sign lettering')}
  const ROOM_DEFS={},state='play',talk=null,cam={position:new THREE.Vector3().copy(INTERIOR.O)}
  const clamp=THREE.MathUtils.clamp,forwardStride=1
  let exits=0
@@ -43,7 +45,7 @@ const test=Function('THREE','document','globalThis','window','INTERIOR','P','cat
   ${section('const SHOPS=','SHOPS.lemonade=')}
   return SHOPS
  })(rows.map(l=>({...l,fc:{shop:l.shop}})))
- return {rows,roomPanels,defs:ROOM_DEFS,roomGet,tickRoomDoors,interiorStep,exits:()=>exits,
+ return {rows,roomPanels,sites:streetVisits.sites,defs:ROOM_DEFS,roomGet,tickRoomDoors,interiorStep,exits:()=>exits,
    atShop(){${section('const till=INTERIOR.on','const counter=atShop')}return !!atShop}}
 `)(T,document,host,host,I,P,JSON.parse(read('Game/catalog.json')))
 const stock=test.rows.filter(l=>expected.includes(l.id))
@@ -84,6 +86,29 @@ function checkFloor(R,id){
  for(const [x,z,u,v] of R.blocks)assert(x<u&&z<v&&[x,z,u,v].every(Number.isFinite),id)
  line(sx,sz,0,-1.1)
  assert.equal(test.atShop(),false,id+' counter catches center aisle')
+ if(id==='books'){
+  assert.equal(R.playtestLabel,'Balcony Books')
+  const stock=R.group.getObjectByName('Balcony Books · stock')
+  assert(stock?.isMesh&&stock.geometry.index&&stock.material.map,'Shared book jacket and spine atlas')
+  const shops=test.sites.filter(site=>site.id==='books')
+  assert.equal(shops.length,2)
+  for(const shop of shops)assert.equal(shop.shape[0],0,'Door must open between both display bays')
+  line(0,-1.1,0,-2)
+  line(0,-2,0,-1.1)
+ }
+ if(id==='cycleFix'){
+  assert.equal(R.playtestLabel,'Pumped Up Bicycle')
+  const rides=R.group.getObjectByName('Pumped Up Bicycle · rides')
+  assert(rides?.isMesh&&rides.geometry.index,'Static bicycles and scooters share one indexed draw')
+  assert(R.bikeCounter.parent===R.group)
+  const {x,z}=R.bikeCounter.position
+  line(0,-1.1,x,-1.1)
+  assert(Math.abs(z+1.1)<1.95,'Bike/scooter service desk out of reach')
+  host.rideShopCue=()=>R.bikeCounter
+  assert.equal(R.guestCue(),R.bikeCounter)
+  delete host.rideShopCue
+  line(x,-1.1,0,-1.1)
+ }
  if(['bodega','electronics'].includes(id)){
   assert(R.till,id+' missing till')
   const {x,z}=R.till

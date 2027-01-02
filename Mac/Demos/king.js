@@ -16,7 +16,6 @@ function makeKingHead(head,lead,eyes,accents,skip){
   ear.rotation.y=s*.94
   accents.push({target:ear,id:'ear_'+side})
   oval(ear,225,pink,0,0,0,36,33,15)
-  line(ear,1.18,[[-s*23,-6,11.7],[-s*16,5,13.55],[-s*6,10,14.35]],225)
   const socket=group(face,s*26,54,31.25)
   socket.rotation.order="YXZ"
   socket.rotation.y=s*.67

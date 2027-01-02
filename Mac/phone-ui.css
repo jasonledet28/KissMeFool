@@ -60,7 +60,7 @@
 /* Expanded watch map on landscape phones. Put the clock and help key
    beside the square so revealing the key never moves a destination. */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1000px){
- #mapBox.big:has(#map ~ .sectionPreview[hidden]){
+ #mapBox.big:has(#mapViewport ~ .sectionPreview[hidden]){
   /* Leave each side 106px for a two-digit clock or hint, plus a 10px gap. */
   --map-gutter:116px;
   --map-size:min(var(--ui-height) - 6px,var(--ui-width) - 2 * var(--map-gutter));

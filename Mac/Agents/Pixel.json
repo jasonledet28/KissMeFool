@@ -1,14 +1,14 @@
 {
-  "build": "2.18.946",
-  "date": "2027-01-01T15:47:54-05:00",
-  "finding": "946 · Found objects in Watch & Pocket opens the game viewer in isolated WebKit. The full grey cover and Inspect sketchbook fit after the clipping fix. Loupe confirmed tap and walk pickup, seven pages, Pocket reopen, two reloads, and one lemonade at 209.",
-  "next": "Check swipes, safe areas and first image decode on a phone. Walk from the Playground to 209 without transferring between test locations. Keep the owner clue inside the cover.",
+  "build": "2.18.950",
+  "date": "2027-01-01T16:19:45-05:00",
+  "finding": "950 · F1449–50. Direct taps on both pages, the blank endpaper, grey back cover, Close and Pocket reopen passed in isolated packaged WebKit. All art loaded. Flip verified the sticker mask at each tilt and no cue during reduced motion. The packaged Guide matched gameplay.",
+  "next": "Watch a first-time player find the lemon cue, turn back and tap the blank endpaper. Check thumb reach and hint timing on hardware. Keep page size fixed and the entire cover tappable.",
   "read": {
     "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
     "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
-    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
-    "FEEDBACK_LOG.md": "fb703e3c30fb11f19a5d6d06532d7663560347159d85ce5c3fa154037379a882",
-    "UX_STANDARDS.md": "8119ae3a9cd98b4d005de031743c030cce7bc893af00241bb1eefb856aee638a",
+    "QA_CHECKLIST.md": "838cd72db8d50cce1b077500cdd6dafe02a0258546e8ae472bc921acad44c777",
+    "FEEDBACK_LOG.md": "390d2f95476c10ccab664caaafcd3ffb5ddf733ab9c544014c80ba225b65135c",
+    "UX_STANDARDS.md": "07c092b779fdb1a3e2e906200ff123e94525fdce28e9c84c3c48016146027e5e",
     "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224"
   },
   "watch": {

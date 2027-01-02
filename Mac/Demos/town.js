@@ -221,10 +221,15 @@ function makeTown3(key,bundle,images,solver=liveActor,catie=false){
  // drawing stays on its own saved surface in the general fitter.
  const role=castRoles[key]
  const source=new Map((bundle.original?.front||[]).map(l=>[l.id,l.k]))
+ // The fitted lobes already receive an outside contour from the ink pass.
+ // Keep the old pencilled folds in the 2D references only. Striped Kid's
+ // right stud is part of the drawing, so leave that surface intact.
+ const plainEar=l=>/^ear_(left|right)$/.test(l.id)&&!bundle.custom[l.k]&&
+  (['curator','curly','r1','r2','r6','r9','r17'].includes(role)||role==='r4'&&l.id==='ear_left')
  // A replacement shoe carries its own surface. It must not switch
  // the wearer's face, hands, jacket and accessories to generic art.
  const sharedWearer=['pizza','surveyor','buyer'].includes(role)
- // Replace only the edited ear or frames. Keep the opposite fold and the
+ // Replace only the edited ear or frames. Keep the opposite ear and the
  // independent wrist, watch and hand fittings on the original skeleton.
  const mail=role==='mail'
  const kit=role==='kid'
@@ -302,6 +307,7 @@ function makeTown3(key,bundle,images,solver=liveActor,catie=false){
     if(type==='head'&&stockHead&&(role==='r8'||role==='r11')&&/^(head|hat)$/.test(l.id))continue
     if(satchel&&l.id.startsWith('satchel'))continue
     if(l.hide||!rear.mats.has(l))continue
+    if(plainEar(l))continue
     // The back of an unadorned skull is already filled by the
     // shell. Its flat drawing would project a second contour across it.
     if(l.id==='head'&&['Alien','Gus','Astronaut','Broccoli','Flower Face','One Eye','Robot','Rain Cloud','Star Head','Fish Head','High Five','Windy Hat','Rat King','Horned Monster','Planet Head','Dinosaur'].includes(name))continue
@@ -385,13 +391,6 @@ function makeTown3(key,bundle,images,solver=liveActor,catie=false){
    const [num,r,g,b]=[...count.values()].sort((a,b)=>b[0]-a[0])[0]||[1,255,248,230]
    paint.fillStyle=id==='head'&&name==='Astronaut'?'#fff8e6':'rgb('+[r,g,b].map(x=>Math.round(x/num)).join(',')+')'
    paint.fillRect(0,0,n,h+2)
-   if(stock&&role==='king'&&id==='body'){
-    // The king's belly and shirt are a single drawing. Continue the
-    // hem over the flank instead of filling both with the shirt colour.
-    const y=Math.round((.568*h)+1)
-    paint.fillStyle='#ffedcf';paint.fillRect(0,y,n,h+2-y)
-    paint.fillStyle='#291f1a';paint.fillRect(0,y-1,n,3)
-   }
   }
   const zMap=new Float32Array(d.length),inv=m.inverse()
   const zMax=stamp?0:lobes?min(30,radius*.59):max(.55,radius*depth*hypot(m.a,m.b))
@@ -501,6 +500,35 @@ function makeTown3(key,bundle,images,solver=liveActor,catie=false){
    uniforms:{rear:{value:back[id==='body'?'body':'head']||color},closed:{value:loft||(solid&&/^(pony|hair_front|hair_back|hair|head|petals|saucer|shoulder_left|shoulder_right)$/.test(id))},drawing:{value:texture},fill:{value:color},padding:{value:new T.Vector2(1/n,1/(h+2))},tag:{value:(p.tag+24)/255}},
    vertexShader:'attribute float rim; varying float border; varying vec2 st; varying vec2 reverseUV;void main(){border=rim;reverseUV=vec2(240.-position.x,83.+position.y)/480.;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'varying float border; varying vec2 st; varying vec2 reverseUV; uniform vec2 padding; uniform sampler2D rear;uniform sampler2D fill;uniform sampler2D drawing;uniform float tag;uniform bool closed;void main(){vec4 col=texture2D(drawing,st);if(col.a<.47&&!closed)discard;vec4 tint=texture2D(fill,padding+(1.-2.*padding)*st);vec3 wall=tint.a<.05?vec3(.99,.96,.89):tint.rgb;if(col.a<.65)col.rgb=wall;vec4 back=texture2D(rear,reverseUV);vec3 base=mix(col.rgb,wall,step(.71,border));gl_FragColor=vec4(mix(base,back.rgb,step(.52,back.a)*step(1.5,border)),tag);}'})
+  if(plainEar(l)&&source.get(id)===l.k){
+   material.fragmentShader=`
+    varying vec2 st;
+    uniform sampler2D drawing;
+    uniform float tag;
+    void main(){
+     if(texture2D(drawing,st).a<.47)discard;
+     gl_FragColor=vec4(vec3(255.,249.,234.)/255.,tag);
+    }`
+  }
+  // Trace the king's scooped hem in the stock drawing's 344 × 349 space.
+  // Finish the curve around the flanks before it levels out on the back.
+  // Its weight must not depend on the number of rows in the fitted mesh.
+  if(loft&&role==='king'&&id==='body'&&l.k==='pose-5e7a2a90865fafdf74ebedab'&&!bundle.custom[l.k]){
+   material.fragmentShader=material.fragmentShader.replace('gl_FragColor=',`
+    float across=2.*st.x-1.;
+    float frontHem=222.5-29.*across*across;
+    float hem=mix(frontHem,198.,smoothstep(.15,1.,border));
+    float offset=349.*(1.-st.y)-hem;
+    float aa=max(.5,.5*fwidth(offset));
+    vec3 seam=vec3(41.,31.,26.)/255.;
+    vec3 belly=vec3(255.,237.,207.)/255.;
+    if(offset> -11. && (border>.15 || offset<12.)){
+     vec3 cloth=offset>0.?belly:wall;
+     gl_FragColor=vec4(mix(seam,cloth,smoothstep(3.9-aa,3.9+aa,abs(offset))),tag);
+     return;
+    }
+    gl_FragColor=`)
+  }
   // Carry the saved double hem continuously through the side panels.
   // reverseUV stores drawing coordinates even on the back of the shirt.
   if(mail&&loft&&id==='body'&&unchanged('body')){
@@ -1029,6 +1057,21 @@ function makeTown3(key,bundle,images,solver=liveActor,catie=false){
   if(id==='hat'&&['Jo','Pip','Nico','Ace'].includes(name)){
    anchor=parts.get('hair')||skull;z=4;thick=.06
   }
+  // Robot's original 41 × 78 drawing has a round light on a leaning stem.
+  // Give it a round section in depth, keeping the saved base and bounce.
+  if(role==='r7'&&id==='antenna'&&p.l.k==='pose-13e8498e23013266422d7596'&&!bundle.custom[p.l.k]){
+   const seat=pivot(target,p.origin)
+   seat.name=id
+   const {m,f}=p
+   const x=f.x+f.w*.5,y=f.y+f.h*20.5/78
+   // Clear the front corners of the case even at the diagonal views.
+   const tip=V(m.a*x+m.c*y,-m.b*x-m.d*y+.14*f.h,z)
+   const radius=.47*f.w*hypot(m.a,m.b)
+   townFabric.dye(rod(seat,0x241d17,radius*.24,V(0,0,z),tip),228)
+   townFabric.dye(egg(seat,0xd66045,tip.x,tip.y,tip.z,radius,radius,radius,20),228)
+   accents.push({id,target:seat})
+   continue
+  }
   fit(p,thick,anchor,z)
   if(plaid&&id==='waist_shirt'){
    // Both saved sides use this same plaid. Bend the whole fitted volume
@@ -1317,13 +1360,27 @@ function makeTown3(key,bundle,images,solver=liveActor,catie=false){
 function fitBorrower3(h,u){
  const {root,performance:rig}=h,wear=u.wear3
  if(!rig?.legs?.rideLegs)return
- const collars=wear?.feet?(h.collars??=[V(),V()]):null
+ const join=wear?.join??(wear?.feet?1:0)
+ const collars=cuffBlend(join)?(h.collars??=[V(),V()]):null
  if(collars){
-  root.updateWorldMatrix(true,false)
   for(let i=0;i<2;i++)gran.shoeOpening(i,collars[i],root)
  }
  root.userData.borrowedShoes=collars
- for(const l of rig.legs.rideLegs)l.shoe.visible=!collars
+ root.userData.shoeJoin=join
+ // Restore the full-scale shoe before solving the next stride, including
+ // the frame when this model is returned to the neighborhood pool.
+ for(const l of rig.legs.rideLegs){
+  if(l.freeScale)l.shoe.scale.copy(l.freeScale)
+  if(join)l.freeScale??=l.shoe.scale.clone()
+  else l.freeScale=null
+  l.shoe.visible=personalShoeSize(join)>.12
+  // One pair of socks at a time. The player's fitted cuff takes over
+  // at contact and the departing character gets their own print back.
+  if(l.sockPieces){
+   const equipped=join&&globalThis.WARDROBE?.socks
+   for(const piece of l.sockPieces)piece.visible=l.shoe.visible||!equipped||equipped==='none'
+  }
+ }
  if(wear?.pack&&!h.pack){
   h.pack=group(rig.body,0,32,-36)
   paintMesh(egg(h.pack,0xefb640,0,0,0,30,38,16),174)

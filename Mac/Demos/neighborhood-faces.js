@@ -31,10 +31,6 @@ function makeKidFace(head,id){
   ear.rotation.y=s*.28
   const w=lottie?14:cass?12:10
   dot(ear,skin,0,0,0,w,w*.96,9)
-  line(ear,1.14,Array.from({length:13},(_,j)=>{
-   const a=-1.15+j*2.9/12,z=4+4*cos(a),y=4*sin(a)
-   return V(s*w*Math.sqrt(1-(z/9)**2-(y/(w*.96))**2),y,z)
-  }))
   const x=lottie?s*19+3:giz?s*20-2:frankie?s*12+3:nell?s*12-4:s*14+1
   const pivot=named(head,'eye_'+side,x,-8,front(x,-8)+(lottie||giz?0:.45))
   pivot.rotation.y=x/58
@@ -85,11 +81,22 @@ function makeKidFace(head,id){
   })
  }
 
- let rotor,glasses
+ let rotor,glasses,reflect
  if(lottie){
   // One piece of folded card. Rotate about the ear rests so an adjustment
   // lifts the lenses without dragging the rear tips off the ears.
   glasses=named(head,'glasses',0,-1,4)
+  // The flat white ticks recede toward the hinges as Lottie turns.
+  // Use the current head direction, including her own turn during Idle.
+  const glints=[],forward=V(),view=V()
+  reflect=()=>{
+   const facing=-head.getWorldDirection(forward).dot(cam.getWorldDirection(view))
+   const amount=ease((facing-.57)/.31)
+   for(const tick of glints){
+    tick.visible=amount>0
+    tick.scale.setScalar(amount)
+   }
+  }
   const lens=(x,y,z=0)=>V(x,y+1,46-.0078*x*x+z)
   const pos=[],idx=[],edge=new Map()
   function quad(a,b,c,d){
@@ -129,12 +136,18 @@ function makeKidFace(head,id){
    paperBack.material.depthWrite=false
    paperBack.renderOrder=1
    pane.material=toon.clone()
+   // Tint through the outward face only. At pure profile the two
+   // panes overlap in projection and a second multiply muddies the blue.
+   pane.material.side=s<0?T.BackSide:T.FrontSide
    Object.assign(pane.material,{transparent:true,depthWrite:true,blending:T.CustomBlending,
     blendSrc:T.DstColorFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.ZeroFactor})
    for(const [x,y,n] of [[30,-1,5],[30,-6,2.3]]){
     const a=lens(s*x,y),b=lens(s*(x+n),y-1.15*n)
-    line(glasses,.88,[a,b],skin,173)
-    for(const p of [a,b])dot(glasses,skin,p.x,p.y,p.z,.88,.88,.88,173)
+    const tick=group(glasses,b.x,b.y,b.z)
+    glints.push(tick)
+    const ends=[a.sub(b),V()]
+    line(tick,.88,ends,skin,173)
+    for(const p of ends)dot(tick,skin,p.x,p.y,p.z,.88,.88,.88,173)
    }
    // Narrow ink just inside each window, including the return at the corner.
    const rim=[]
@@ -188,6 +201,7 @@ function makeKidFace(head,id){
   if(prior!==talk){lips.shape(talk);prior=talk}
   eyes[0].scale.y=1-.88*blink
   eyes[1].scale.y=1-.88*other
+  if(reflect)reflect()
   if(rotor)rotor.rotation.z=turns-.21
  }
  if(glasses)express.glasses=glasses

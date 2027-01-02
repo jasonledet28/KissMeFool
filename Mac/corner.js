@@ -153,6 +153,34 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
  const trim=c[kit.shopTrim]||({electronics:c.denim,sole:sand,soda209:'#343936',unionMarket:'#ab493b',pizza:red,barber:c.blue,books:pine,bodega:yellow,gallery:paper,firehouse:red,deli:pine,flowers:pine,laundry:c.denim,studio:sand,records:yellow,bagel:clay})[id]
  if(home){
   inset(doorX,h-130,doorX+60,h-52,9,false)
+ }else if(id==='books'){
+  const door=kit.front.doorX
+  inset(door,ground+54,door+58,h-2,9,false,false,pine,trim)
+  holes.push({x:6,y:ground,r:250,b:ground+37})
+  panel(6,ground,250,ground+37,7)
+  box(128,ground+18.5,2,244,37,7,c.mint,.8,0,true)
+  box(128,ground+1,6,248,4,15,trim,.9)
+  box(128,ground+4,7,246,2,11,c.mint,.4)
+  if(kit.awning==='solid'){
+   box(128,ground+41,11,239,7,24,trim,.85)
+   box(128,ground+43,22,238,9,4,c.mint,.8)
+   box(128,ground+47,22,238,2,5,trim,.4)
+  }
+  for(const x of [12,95,161,244])box(x,ground+105,2,6,118,7,trim,.8)
+  for(const x of [17,165]){
+   inset(x,ground+52,x+74,ground+136,11,true,false,trim,trim)
+   box(x+37,ground+137,4,80,2,11,c.mint,.5)
+   box(x+37,h-2,2,80,4,7,trim,.6)
+   if(kit.shelves!=='empty'){
+    const easel=x===17&&kit.shelves==='original'
+    for(const y of easel?[132]:[106,132])box(x+37,ground+y+1,-6,73,2,9,brown,.45)
+    if(easel){
+     for(const u of [29,58])box(u,ground+130,-5,2,7,4,brown,.4)
+    }
+   }
+   for(const dx of kit.pane==='split'?[37]:kit.pane==='three'?[25,49]:[])box(x+dx,ground+94,-3,3,84,13,trim,.5)
+  }
+  box(128,h-1,0,59,2,18,c.stone,.5)
  }else if(id==='antiqueShop'){
   const steel='#303437',oak='#a86439',gold='#e5ad54',blue='#628e98',wine='#913e3d',cream='#ffe8a4'
   retailDoor()
@@ -375,9 +403,29 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   if(kit.pane&&kit.pane!=='original'){
    for(const dx of kit.pane==='split'?[77]:[51,103])box(x+dx,ground+96,-2,4,90,9,trim,.7)
   }
-  holes.push({x:5,y:ground,r:251,b:ground+42})
-  panel(5,ground,251,ground+42,7)
-  box(128,ground+21,1.8,245,42,5,trim,1,0,true)
+  if(id==='cycleFix'){
+   // Return the stacked sign above the same operating door used by saved lots.
+   holes.push({x:7,y:ground-96,r:249,b:ground+24})
+   panel(7,ground-96,249,ground+24,6)
+   box(128,ground-36,2,242,120,7,paper,.7,0,true)
+   box(128,ground+32,6,244,15,18,sand,1)
+   box(128,ground+39,6,245,2,19,brown,.5)
+   for(const edge of [16,175,243])box(edge,ground+102,1,4,121,7,c.stone,.75)
+   // Pavement pump at the workstand cue and a bent steel lock-up hoop.
+   box(130,h-3,21,23,4,13,ink,0)
+   rod([130,h-5,21],[130,h-39,21],3,red)
+   rod([130,h-39,21],[130,h-52,21],1.3,ink)
+   rod([121,h-52,21],[139,h-52,21],2,ink)
+   stroke([[132,h-8,21],[141,h-8,21],[146,h-14,21],[146,h-28,21],[141,h-35,21],[133,h-35,21]],1,ink)
+   oval(130,h-36,24,4,ink,0,4,1)
+   oval(130,h-36,25,3,paper,0,3,.5)
+   stroke([[33,h,21],[33,h-33,21],[36,h-40,21],[42,h-43,21],[50,h-43,21],[56,h-40,21],[59,h-33,21],[59,h,21]],1.8,ink)
+   for(const x of [33,59])box(x,h-1,21,8,2,8,ink,0)
+  }else{
+   holes.push({x:5,y:ground,r:251,b:ground+42})
+   panel(5,ground,251,ground+42,7)
+   box(128,ground+21,1.8,245,42,5,trim,1,0,true)
+  }
  }else{
   if(id!=='movies')inset(70,h-104,186,h-2,8,false)
   else{
@@ -491,7 +539,7 @@ function makeCornerFront(parent,o,texture,baseY,windowFrame,template=false,farWa
   const tank=parts?parts('roof:'+o.tone,()=>streetModel3(T,'roof',{tone:o.tone})):streetModel3(T,'roof',{tone:o.tone})
   tank.position.set(156,kit.roofY,-70);tank.scale.set(1,-.9,1);wall.add(tank)
  }
- if(kit.awning!=='off'){
+ if(kit.awning!=='off'&&!(id==='books'&&kit.awning==='solid')){
   const offset=h-390
   // Slanted fabric, scalloped valance and exposed support arms.
   for(let i=0;i<12;i++){

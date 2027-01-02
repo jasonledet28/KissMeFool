@@ -40,6 +40,24 @@ function test(doc,draw,displacement){
     throw Error('Next arrow or button moved out of position')
   }
  }
+ // The flipped cloud dips into the card. Check the ink behind the name,
+ // independently of how far the whole cloud sits from the screen edge.
+ const name=doc.querySelector('#introBox b'),baseline=doc.createElement('span')
+ baseline.style.display='inline-block'
+ name.append(baseline)
+ function checkSpeaker(box,curve,type){
+  const style=doc.defaultView.getComputedStyle(name)
+  const pen=doc.createElement('canvas').getContext('2d')
+  pen.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily
+  const top=baseline.getBoundingClientRect().top-pen.measureText('PIGEON').actualBoundingBoxAscent
+  const inverse=curve.getScreenCTM().inverse()
+  for(let x=name.getBoundingClientRect().left;x<baseline.getBoundingClientRect().left;x++){
+   const p=new DOMPoint(x,top-9-displacement/2).matrixTransform(inverse)
+   if(!curve.isPointInFill(p))throw Error([w,h,type,'speaker too close to cloud'].join(' '))
+  }
+  const t=doc.defaultView.getComputedStyle(box.querySelector('.t'))
+  if(Math.abs(parseFloat(t.lineHeight)/parseFloat(t.fontSize)-1.30)>.01)throw Error('Unexpected line spacing')
+ }
  let margin=Infinity
  for(const type of ['wireTalk','streetLesson','nestTalk','open']){
   const open=type==='open',box=doc.getElementById(open?'bubble':'introBox')
@@ -64,6 +82,7 @@ function test(doc,draw,displacement){
     if(!open&&doc.defaultView.matchMedia('(prefers-reduced-motion:no-preference)').matches)checkNext()
     svg.setAttribute('viewBox','0 0 '+box.offsetWidth+' '+box.offsetHeight)
     curve.setAttribute('d',draw(box.offsetWidth,box.offsetHeight,true,false))
+    if(!open)checkSpeaker(box,curve,type)
     const animation=box.getAnimations()[0]
     for(const t of animation?[0,130,180,320]:[0]){
      if(animation){animation.pause();animation.currentTime=t}

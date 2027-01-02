@@ -26,7 +26,10 @@ function makeKidHair(head,id){
   const i=line.findIndex(([end],j)=>j>0&&x<=end)
   const [x0,y0]=line[i-1],[x1,y1]=line[i]
   const y=mix(y0,y1,(x-x0)/(x1-x0))
-  const start=Math.asin(mix(y,-41,ease(-cos(a)*1.35))/height)
+  // Carry the hairline behind Lottie’s lobes so the ear reads in
+  // profile from its outer edge alone.
+  const wrap=id==='lottie'?(.385-cos(a))*1.77:-cos(a)*1.35
+  const start=Math.asin(mix(y,-41,ease(wrap))/height)
   const b=mix(start,PI/2,max(0,t)),r=cos(b)*(t<0?.76:1)
   return V(55*r*sin(a),height*sin(b),50*r*cos(a))
  },96).name='hairline'

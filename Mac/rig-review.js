@@ -14,7 +14,7 @@ function createMotionReview(animation){
   if(!animation)return base
   const id=part===revision?'artist':castIndex[part]?.castId
   const ordinary=id==='ballmouse'?[...base,'Dribble']:
-   opening.includes(id)&&id!=='bloom'?base.filter(a=>a!=='Hop'&&(id!=='ghost'||a!=='Wave')):base
+   opening.includes(id)&&id!=='bloom'&&id!=='ghost'?base.filter(a=>a!=='Hop'):base
   return castStories[id]?[...ordinary,...stories]:ordinary
  }
  const validPose=(part,pose)=>availableFor(part).includes(pose)?pose:'Walk'
@@ -1227,7 +1227,8 @@ function motionProjection(){
       half=Math.max(half,Math.abs((i>>2)%width-width/2))
       tall=Math.max(tall,height*397/480-Math.floor((i>>2)/width))
      }
-     if(tall>0)zoom=Math.min(.72*height/(tall+55),.4*width/(half+32),2.15)
+     if(id==='ghost')zoom=1 // One aperture, including the airborne crown.
+     else if(tall>0)zoom=Math.min(.72*height/(tall+55),.4*width/(half+32),2.15)
     }catch{} // Local file policy can restrict pixel reads in WebKit.
    }
   },
@@ -1241,7 +1242,7 @@ function motionProjection(){
     text.textContent=label;text.className='rr-caption';box.append(text)
    }
    caption(parent.firstElementChild,character.startsWith('kids09-')?'3D · Art study':'3D · Game model')
-   caption(flat,/^Story[1-5]$/.test(act)?'Saved 2D · Stand':act==='Dribble'?'Saved 2D · Idle':'Saved 2D')
+   caption(flat,/^Story[1-5]$/.test(act)?(character==='ghost'?'Saved 2D · Adapted motion':'Saved 2D · Stand'):act==='Dribble'?'Saved 2D · Idle':'Saved 2D')
    parent.prepend(flat)
    this.compare=canvas.getContext('2d')
   },
@@ -1249,11 +1250,8 @@ function motionProjection(){
    const {speed,bounce,tilt}=c
    const t=(phase??0)*seconds*100/speed
    const original=engine.draw(c.act,t,c.dir*Math.PI/4,{speed,bounce,tilt})
-   // The crown springs above Ghost’s usual silhouette. Hold one
-   // framing for the whole startle, shared by both sides of Compare.
-   const scale=character==='ghost'&&c.act==='Story2'?zoom*.94:zoom
-   copy(ctx,stage,scale)
-   if(this.compare&&!thumb)copy(this.compare,original,scale)
+   copy(ctx,stage,zoom)
+   if(this.compare&&!thumb)copy(this.compare,original,zoom)
   },
   dispose:()=>engine.dispose()
  }

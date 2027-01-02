@@ -38,7 +38,6 @@ function makeOllie3(root,parts,key,bundle){
   eye.rotation.y=s*.15;eyes.push([eye,eye.scale.y])
   const ear=group(head,s*59,4,2)
   dye(egg(ear,cream,0,0,0,13,15.5,10.8,26),216)
-  stroke(ear,216,1.3,[V(-3*s,1,10.4),V(s,4,10.4),V(s*6,1,9.4),V(s*9,-2,7.6)])
  }
  const expression=group(head,0,at('mouth').y-center,47)
  stroke(expression,217,1.79,[V(-9,-1,-1),V(-3,.5,.4),V(4,1.1,.4),V(9,1,-.5)])

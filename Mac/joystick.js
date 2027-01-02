@@ -51,10 +51,10 @@ const shoeStick=(()=>{
  }
  #shoeStick[data-art=C] .smile{display:block;fill:none;stroke:#241d18;stroke-width:3;stroke-opacity:.9}
  @media(max-width:600px){
-  html.stickMode #introBox{width:var(--ui-width)!important;min-width:0;padding:14px 21px 26px!important}
+  html.stickMode #introBox{width:var(--ui-width)!important;min-width:0;padding-inline:21px!important;padding-bottom:26px!important}
  }
  @media(max-height:520px){
-  html.stickMode #introBox{width:min(430px,calc(100vw - 332px))!important;padding:10px 22px 22px!important}
+  html.stickMode #introBox{width:min(430px,calc(100vw - 332px))!important;padding-inline:22px!important;padding-bottom:15px!important}
  }
  html.stickMode body.opening #introBox{width:min(480px,var(--ui-width))!important}
  `

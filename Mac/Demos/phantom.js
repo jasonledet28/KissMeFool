@@ -158,13 +158,17 @@ const ghost=resident(function(){
  const profile=new T.CatmullRomCurve3(rows.map(r=>V(...r)))
  // Join the front and rear scallops around one continuous rim.
  // Taller outer curls frame the two longer, uneven center folds.
- const hem=[5,-7,10,-5,6,-4,10,-6,5,-6,10,-5,7,-5,10,-8]
+ const hem=[4,-9,8,-3,4,-4,8,-9,4,-9,8,-4,5,-3,8,-9]
  function rim(a){
   const u=a*hem.length/TAU,i=Math.floor(u)
-  return mix(hem[i],hem[(i+1)%hem.length],.5-.5*cos(PI*(u-i)))
+  const t=.5-.5*cos(PI*(u-i))
+  return mix(hem[i],hem[(i+1)%hem.length],mix(t,ease(t),.36))
  }
  const pts=[],folds=[],faces=[],n=128
- profile.getPoints(54).forEach(({x:y,y:left,z:right},j)=>{
+ // Cluster the first rows around the tight radius of the turned edge.
+ const sections=profile.getPoints(54)
+ sections.splice(1,0,profile.getPoint(1/540),profile.getPoint(1/162))
+ sections.forEach(({x:y,y:left,z:right},j)=>{
   for(let i=0;i<n;i++){
    const a=TAU*i/n,k=j*n+i,next=j*n+(i+1)%n
    const x=(right+left)/2+sin(a)*(right-left)/2
@@ -176,12 +180,14 @@ const ghost=resident(function(){
    const side=sin(a),front=cos(a)
    const trail=10*Math.exp(-((y-29)**2)/1600)
    // Round out the forehead so ink follows the turn into profile.
-   const brow=13*Math.exp(-((x-21)**2)/145-((y-114)**2)/1720)
+   const brow=15*Math.exp(-((x-18)**2)/200-((y-120)**2)/1920)
    // A round rim aligns the near and far folds on diagonal views.
-   const depth=.415+.085*max(0,1-y/56)**2
+   const depth=.432+.068*max(0,1-y/56)**2
    const z=front*(right-left)*depth-trail+8*(y/164)+max(0,front)**2*brow
    // Roll the bottom edge inward instead of cutting a sharp corner.
-   const roll=9-Math.sqrt(max(0,81-max(0,9-y)**2))
+   // Let the outer corners curl under. Ease the tangent back into
+   // the wall over several rows so the hem never ends in a point.
+   const roll=8*(1-Math.sqrt(max(0,1-max(0,1-y/12)**2)))
    pts.push(x-roll*side,y+rim(a)*fade,z-roll*front)
    if(j)faces.push(k-n,next-n,k,next-n,next,k)
   }
@@ -199,22 +205,24 @@ const ghost=resident(function(){
  crown.name='Tilted crown'
  // The saved three-point outline has a high central ornament and
  // lower tips at either edge. Carry the same silhouette around the back.
- const gold=0xffc83d,cap=group(crown,0,3.5,0)
+ const gold=0xffc83d,cap=group(crown,0,5,0)
  cap.name='Crown face'
  cap.rotation.y=-.23;cap.rotation.x=.21
  const band=new T.CylinderGeometry(26,22,17,36)
- band.scale(1,1,.91)
+ band.scale(1,1,.80)
  add(cap,new T.Mesh(band,mat(gold)),0,5.5,0)
  const tip=(x,y,z,r)=>{
   const foot=V(x*.55,10,z*.55),top=V(x,y,z)
   rod(cap,gold,r,foot,top,1.85,24)
-  egg(cap,gold,x,y,z,5.6,5.6,5.6,20)
+  egg(cap,gold,x,y,z,6.1,6.1,6.1,20)
  }
  for(const side of [-1,1]){tip(30*side,29,0,9);tip(0,29,29*side,9)}
- tip(2,39,0,14)
+ tip(2,38,0,14)
  crown.traverse(m=>{if(m.isMesh)m.userData.pen=1})
  for(const side of [-1,1]){
-  const shin=rod(p,0x241d17,1.99,V(side*19,26),V(side*19,91))
+  // Extra rings let the depth inset ease in above each shoe cuff.
+  const shin=add(p,new T.Mesh(new T.CylinderGeometry(1.99,1.99,1,9,8),mat(0x241d17)))
+  between(shin,V(side*19,26),V(side*19,91))
   shin.name='Shin';shin.userData.pen=4
  }
  return p
@@ -247,7 +255,7 @@ const ghostPose=(()=>{
  const drape=sheet.getObjectByName('Drape')
  drape.frustumCulled=false
  drape.material=new T.ShaderMaterial({
-  side:T.DoubleSide,extensions:{derivatives:true},uniforms:{beat:{value:beat},trail:{value:0},speaking:{value:0}},
+  side:T.DoubleSide,extensions:{derivatives:true},uniforms:{beat:{value:beat},trail:{value:0},speaking:{value:0},gaze:{value:new T.Vector2()}},
   vertexShader:`
    uniform vec4 beat;
    uniform float trail;
@@ -264,6 +272,7 @@ const ghostPose=(()=>{
    uniform vec4 beat;
    varying vec3 sheetPoint;
    uniform float speaking;
+   uniform vec2 gaze;
    float coverage(float d){float a=max(.08,.56*fwidth(d));return 1.-smoothstep(-a,a,d);}
    float line(vec2 p, vec2 a,vec2 b){
     vec2 ba=b-a;
@@ -281,7 +290,7 @@ const ghostPose=(()=>{
     // Keep derivatives defined on both sides of the material seam.
     vec3 plain=c;
     {
-     vec2 q=mat2(.988,.156,-.156,.988)*vec2(p.x-40.,p.y-54.);
+     vec2 q=mat2(.988,.156,-.156,.988)*vec2(p.x-32.,p.y-54.);
      float w=9.5+.044*q.y;
      float d=max(abs(q.x)-w,abs(q.y)-11.5+.05*q.x);
      c=mix(c,vec3(189.,199.,181.)/255.,coverage(d));
@@ -289,20 +298,20 @@ const ghostPose=(()=>{
      a=min(a,min(line(q,vec2(-6.,-9.),vec2(-6.,-15.)),line(q,vec2(5.,-8.),vec2(5.,-14.))));
      a=min(a,min(line(q,vec2(-13.,-1.),vec2(-7.,-1.)),line(q,vec2(7.,0.),vec2(13.,0.))));
      c=mix(c,ink,coverage(min(abs(d)-.85,a-.78)));
-     vec2 e=p-vec2(21.,119.);
-     float gap=14.;
+     vec2 e=p-vec2(18.,123.)-gaze;
+     float gap=16.;
      float eye=length(vec2(abs(e.x)-gap,e.y*5.7/beat.w))-5.7;
      c=mix(c,ink,coverage(eye));
      if(speaking>.5){
-      float u=clamp(e.x,-6.,6.);
-      c=mix(c,ink,coverage(length(vec2(e.x-u,e.y+21.-.075*u*u))-1.2));
+      float u=clamp(e.x,-7.,7.);
+      c=mix(c,ink,coverage(length(vec2(e.x-u,e.y+21.-.058*u*u))-1.2));
      }
     }
     gl_FragColor=vec4(sheetPoint.z>0.?c:plain,174./255.);
    }`
  })
  // Keep the hidden upper ends of both shins behind the far folds.
- // Shift only depth, never the shape or the actual cuff connection.
+ // Limit the inset to the depth of the hem. The cuff keeps its true depth.
  const legInk=toon.clone()
  legInk.vertexShader=`
   attribute vec4 pigment;
@@ -313,7 +322,9 @@ const ghostPose=(()=>{
    vec4 pt=modelViewMatrix*vec4(position,1.);
    vP=pt.xyz;
    gl_Position=projectionMatrix*pt;
-   float inset=188.*length(modelViewMatrix[0].xyz)*max(0.,position.y+.5);
+   // Keep ink close to the physical ankle, then pass the shin
+   // behind the lining even when both shoes spring out sideways.
+   float inset=139.*length(modelViewMatrix[0].xyz)*smoothstep(.065,.405,position.y+.5);
    vec4 back=projectionMatrix*(pt-vec4(0.,0.,inset,0.));
    gl_Position.z=back.z*gl_Position.w/back.w;
   }`
@@ -321,9 +332,9 @@ const ghostPose=(()=>{
   shin.material=legInk
   const side=i?1:-1,shoe=makeCastSneaker(side,false,false,'ghost')
   ghost.body.add(shoe)
-  return {side,shoe,shin}
+  return {side,shoe,shin,scale:shoe.scale.clone()}
  })
- const ankle=V(),hip=V()
+ const ankle=V(),hip=V(),collars=[V(),V()]
  // Only continuous play has a previous velocity. Keep the pose picker and
  // frame seeks deterministic, including when orbiting a frozen frame.
  let flight
@@ -335,11 +346,11 @@ const ghostPose=(()=>{
   egg(f,0xffcb45,0,0,-3,5)
   return f
  }):[]
- ghost.beatRig={sheet,crown,feet}
+ ghost.beatRig={sheet,crown,feet,cloth:drape.material.uniforms}
  return function ghostPose(source,t){
   const u=source.userData,raw=u.phase??t*.55
   const talk=u.act==='Talk',run=u.act==='Run',moving=run||u.act==='Walk'
-  const rest=u.act==='Rest',float=u.act==='Float'
+  const rest=u.act==='Rest',float=u.act==='Float',hop=u.act==='Hop',wave=u.act==='Wave'
   const b=Math.min(1.5,(u.castMotion?.bounce??100)/100),tilt=(u.castMotion?.tilt??100)/100
   let cycle=rest?0:raw,mix=1,coast=0,catchUp=0
   const live=!u.actorHeight
@@ -375,13 +386,41 @@ const ghostPose=(()=>{
   const trailing=run?38:moving?18:float?9:3
   const pose={lift,pitch,roll,drift:rest?0:2*s,
    stream:run?16+3*lag:moving?6+2*lag:0,
-   crownY:rest?0:4*sin(phase-1.2)+2*nod,
+   crownY:rest?0:4*sin(phase-1.2)+2*nod+2,
    crownZ:rest?0:-pitch*.8+2*lag,
    crownTilt:rest?0:4*sin(phase-1.65)+5*nod,
    z:coast,trail:rest?0:-trailing+(moving?10:6)*swing,
    drop:rest?0:3*(lag-s),toe:rest?0:(run?14.5:moving?13:8)+3*swing,
-   spread:rest?4:float?34:moving?17:14,
-   flutter:rest?0:sin(phase-.65),rock:rest?0:cos(phase-.65)}
+   spread:rest?7:float?34:moving?17:12,
+   flutter:rest?0:sin(phase-.65),rock:rest?0:cos(phase-.65),
+   spring:0,hello:0,wag:0}
+  if(hop){
+   // A breath in, a buoyant hop and one soft rebound. Even the low
+   // point hangs above the pavement. The crown peaks two frames late.
+   // Take off on the first exposure with the saved Hop. The dip
+   // at the end of the cycle anticipates the next takeoff.
+   const arc=(at,len)=>{const x=clamp((cycle-at)/len);return 4*x*(1-x)}
+   const air=pose.spring=arc(0,.52)
+   const dip=arc(.83,.17)+.68*arc(.52,.16)
+   pose.lift=24+min(1.15,b)*(43*air-7*dip+5*arc(.63,.20))
+   pose.crownY+=13*arc(.15,.52)-3*dip
+   pose.crownTilt+=8*sin(phase-.95)*air
+   pose.pitch+=6*(dip-air)
+   pose.spread+=6*air
+   pose.toe-=17*air
+   pose.drop-=5*air
+  }
+  if(wave){
+   // His greeting is a wave of the sneaker. The hem leans away to
+   // leave room for the raised toe. Keep one foot still enough to read.
+   const hello=pose.hello=ease((cycle-.03)/.15)*ease((.93-cycle)/.21)
+   const wag=pose.wag=hello*sin(phase*3)
+   pose.lift+=8*hello
+   pose.roll+=tilt*(-9*hello+3*wag)
+   pose.drift-=5*hello
+   pose.crownTilt+=8*sin(phase*3-.95)*hello
+   pose.crownY+=3*hello
+  }
   if(live){
    if(mix<1)for(const key in pose)pose[key]+=(flight.from[key]-pose[key])*(1-mix)
    pose.trail+=catchUp
@@ -394,24 +433,38 @@ const ghostPose=(()=>{
   sheet.rotation.set(pose.pitch*PI/180,0,-pose.roll*PI/180)
   beat.set(3*sin(phase+.4),4*sin(phase-1.2),5*sin(phase-2.3),moving?12:12-11*max(0,1-abs(cycle-.68)/.05))
   drape.material.uniforms.trail.value=pose.stream
-  drape.material.uniforms.speaking.value=talk?1:0
+  drape.material.uniforms.speaking.value=talk||pose.hello>.3?1:0
+  drape.material.uniforms.gaze.value.set(0,talk?1.7*nod:0)
   crown.position.set(-16,181+pose.crownY,4+pose.crownZ)
   crown.rotation.z=(23+pose.crownTilt)*PI/180
   crown.rotation.y=.23
   flowers.forEach((f,i)=>f.visible=i<u.wear3?.flowers)
-  if(u.wear3?.feet)ghost.root.position.set(P.x,P.y+.105,P.z)
-  for(const {side,shoe,shin} of feet){
-   shoe.visible=!u.wear3?.feet
+  if(u.wear3?.anchor)ghost.root.position.copy(u.wear3.anchor)
+  const join=u.wear3?.join??(u.wear3?.feet?1:0)
+  const size=personalShoeSize(join),borrow=cuffBlend(join)
+  if(borrow)for(let i=0;i<2;i++)gran.shoeOpening(i,collars[i],ghost.body)
+  for(const {side,shoe,shin,scale} of feet){
+   shoe.visible=size>.12
+   shoe.scale.copy(scale).multiplyScalar(max(size,.001))
    // Both shoes trail the same current with staggered height and depth.
    // The legs remain single ink strokes ending inside the sneaker cuffs.
-   const toe=(pose.toe+side*2*pose.rock)*PI/180
-   shoe.rotation.set(toe,0,0,'ZXY')
+   const hello=side>0?pose.hello:0,wag=side>0?pose.wag:0
+   const toe=(pose.toe+side*2*pose.rock-27*hello+10*wag)*PI/180
+   shoe.rotation.set(toe,.24*hello,side*.14*pose.spring+.27*hello-.19*wag,'ZXY')
    shoe.userData.turnBow(0)
    ankle.set(side*(rest?20:22)+pose.drift*.5,27.9+pose.lift+pose.drop+side*3*pose.flutter,
     pose.z+pose.trail+side*(pose.spread+3*pose.rock))
+   ankle.x+=side*11*pose.spring+31*hello+7*wag
+   ankle.y+=10*hello+3*wag
+   ankle.z+=21*hello
    shoe.position.set(0,-27.9,0).applyQuaternion(shoe.quaternion).add(ankle)
    hip.set(side*19,34,side*4).applyQuaternion(sheet.quaternion).add(sheet.position)
-   if(u.wear3?.feet)gran.shoeOpening(side<0?0:1,ankle,ghost.body)
+   shoe.position.sub(ankle)
+   if(borrow){
+    const left=collars[0].x<collars[1].x
+    ankle.lerp(collars[left===(side<0)?0:1],borrow)
+   }
+   shoe.position.multiplyScalar(size).add(ankle)
    between(shin,ankle,hip)
   }
  }

@@ -26,6 +26,13 @@ assert.match(area.innerHTML,/0 \/ 8 approved/)
 assert.equal(raw,null)
 for(const step of ['wire','deal','stomp','hunt','bloom','repair','home','scooter']){
  click({step});act('play')
+ if(step==='repair'){
+  const book=JSON.parse(src('dialogue.json'))
+  for(const key of ['pass','toss','nestSigh','nestAsk','follow']){
+   assert(area.innerHTML.includes('data-script="'+key+'"'))
+   assert(area.innerHTML.includes(book[key].cards[0].text))
+  }
+ }
  if(step==='hunt'){
   assert.match(area.innerHTML,/data-script="nestReturn"/)
   assert(area.innerHTML.includes(JSON.parse(src('dialogue.json')).nestReturn.cards[0].text))

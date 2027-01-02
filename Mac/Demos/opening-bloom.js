@@ -215,17 +215,23 @@ const bloomPose=(()=>{
  lip.sort((a,b)=>a-b)
  function opening(index,out,space=rig){
   const f=pair[index],shoe=SHOES[index]
-  if(shoes.visible&&f.m.visible&&lip.length>8){
+  const street=shoe.stepYaw!=null
+  if(street)streetFoot(shoe,f)
+  if((street||shoes.visible&&f.m.visible)&&lip.length>8){
    out.set(0,0,0)
    for(let i=0;i<8;i++)out.add(sample.fromBufferAttribute(f.attr,lip[Math.floor((lip.length-1)*i/8)]))
    f.m.updateWorldMatrix(true,false)
    f.m.localToWorld(out.multiplyScalar(.125))
-   out.y-=.014
+   if(street)projectStreetLip(f.m,out)
+   else out.y-=.014
   }else{
    shoe.card.userData.card.updateWorldMatrix(true,false)
    WARDROBE.shoeOpening(shoe,out)
+   // The flat shoe and its sock must cover the end of the leg too.
+   out.addScaledVector(lipRay.subVectors(out,cam.position).normalize(),.085)
   }
-  space.worldToLocal(out)
+  if(space){space.updateWorldMatrix(true,false);space.worldToLocal(out)}
+  return out
  }
  gran.shoeOpening=opening
  function link(mesh,a,b){
@@ -274,7 +280,7 @@ const bloomPose=(()=>{
   bag.visible=!story?.track
   // While riding or tipping, the ankles and palm must track live external
   // objects. Re-solve those constraints on every render of the handoff.
-  const contact=story&&(story.join>.86||story.tip?.visible)
+  const contact=story&&(story.join>0||story.tip?.visible)
   if(!contact&&holdCastPose(root,body,t,story?.phase??u.act)){
    if(story){
     root.position.set(story.x,story.height,story.z)
@@ -347,15 +353,14 @@ const bloomPose=(()=>{
   speaking.visible=chatting;speaking.scale.y=1.9+1.57*abs(sin(clock*15))
   // Lift and turn the bag clear of her stride as she picks up speed.
   armsAt(walk,jump,worry,c?.swing||0,wave,toss,clock,local?.runBlend??0,explain)
-  const borrow=ease((join-.86)/.14)
+  const borrow=cuffBlend(join)
   if(borrow){
-   rig.updateWorldMatrix(true,false)
    opening(0,collars[0]);opening(1,collars[1])
   }
   for(const {shoe,shin,thigh,joint,side,scale} of legs){
    const lead=side<0,step=lead?c?.step||0:0,raise=lead?c?.lift||0:0
    const foot=gait&&gait.weight?castStep(gait,side,gait.run?24:13):null
-   const size=1-ease((join-.44)/.24)
+   const size=personalShoeSize(join)
    shoe.visible=size>.12
    shoe.userData.treadLift=raise*17+jump*(lead?22:11)+(foot?.lift||0)
    shoe.scale.copy(scale).multiplyScalar(max(.001,size))
@@ -381,7 +386,9 @@ const bloomPose=(()=>{
    ankle.multiplyScalar(size).add(shoe.position)
    if(borrow){
     const collar=collars[(collars[0].x<collars[1].x)===lead?0:1]
+    shoe.position.sub(ankle)
     ankle.lerp(collar,borrow)
+    shoe.position.add(ankle)
    }
    hip.set(side*20,3,0).applyQuaternion(torso.quaternion).add(torso.position)
    joint.position.lerpVectors(hip,ankle,.5)

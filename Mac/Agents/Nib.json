@@ -1,15 +1,15 @@
 {
-  "build": "2.18.945",
-  "date": "2027-01-01T15:32:18-05:00",
-  "finding": "F1441 · Catie’s notebook study uses an illustrated cover, elastic, cream page edges and a taped lemonade stand portrait. All spreads use the approved simplified paintings. Checked the page controls and cover in Chrome.",
-  "next": "Check the 3D prop at shoe height and on device. Compare Catie at 209 against the portrait before using the picture as a clue.",
+  "build": "2.18.961",
+  "date": "2027-01-01T20:31:31-05:00",
+  "finding": "F1469 · 100 scooter designs, 50 paired with BMX. Original 20 renders unchanged. Corrected stem end clipping and rechecked both views of Frog Pond. Isolated packaged Studio showed 100 each and retained independent Mix Tape review drafts across category switches.",
+  "next": "Review approved choices on a moving scooter and check deck coverage under the rider’s shoes before enabling shop selection. Live Playtest left untouched.",
   "read": {
-    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
     "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
-    "FEEDBACK_LOG.md": "56f3f1b5f041227a1dd9b9ed5bdbe00e7382301f3fb60ab5de00485e74101342",
-    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
+    "FEEDBACK_LOG.md": "02c566044decce0e8c7aeac9f9860ad2acd714b1848646dc380d4be90317ef9d",
+    "QA_CHECKLIST.md": "930a19fe0a934d1462472a6fb53471e470ec7cc00d03f5d28cda252eb2a7c7f8",
     "Laces/docs/CHARACTER_PARTS.md": "b617004d78868cd55e59fd01e27ccba4954ec3cb13ea73f8665079f9706a0229",
-    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8"
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224"
   },
   "watch": {
     "Laces/Mac/deck-prints.js": "3d718114b32ab0fa656f889896a5f2e8393ce899ccd53513927245aa0c588533",

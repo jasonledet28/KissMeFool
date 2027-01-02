@@ -1,21 +1,19 @@
 {
-  "build": "2.18.944",
-  "date": "2027-01-01T15:26:04-05:00",
-  "finding": "F1436. Signed 944 and matching ZIP. Larger rounded cloud lobes, bridge and final dip. 24–28% more visible area on strikes, same five draws. Loupe checked 26 Design and 21 gameplay frames. Flip verified face clearance.",
-  "next": "Physical devices and full tutorial handoff untested. Existing POW briefly overlaps right eye during flight.",
+  "build": "2.18.964",
+  "date": "2027-01-01T20:52:35-05:00",
+  "finding": "Loupe walked both Balcony Books entries and exits in packaged 964 with copied map edits. The jacket atlas stayed clear from both oblique approaches after depth correction. Room and storefront distance checks passed.",
+  "next": "Check the shop on a physical phone, particularly book legibility at shelf height.",
   "read": {
-    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
     "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
-    "FEEDBACK_LOG.md": "d0bc5e2e5d176e739e59b0affffc52946bba19db0a96f679d4b2f434e4479bf2",
-    "QA_CHECKLIST.md": "740e57126959af204b95b0bc7e82393368569efbfce6128fa8248fd623c3704c",
-    "Laces/docs/AGENT_GUIDE.md": "099efa802cdf5ba0f0aa5334c30599d43113991caf9ea745398f7b97db87c5f8",
-    "Laces/docs/CHARACTER_PARTS.md": "b617004d78868cd55e59fd01e27ccba4954ec3cb13ea73f8665079f9706a0229",
-    "Laces/docs/ANIMATION_REVIEW.md": "61830d702eda12b039d9bee6341e322106dc102bb25986ea070ee4b26786c892"
+    "FEEDBACK_LOG.md": "93e8e5a3d1d8964deca49885f757cb0d49d4314b826fa36030ae0b6296d26e7c",
+    "QA_CHECKLIST.md": "f77d4e5285047389e7d6a27e6fe0549df4b1cea691c90594d6ba336155b708d1",
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224"
   },
   "watch": {
     "Laces/Mac/world.js": "d33fa72aa27a4c39b01554ead425a1d12630e0c7eac3e3462746d3cb3433bdfa",
     "Laces/Mac/district.js": "e2e795b281ef65feaa04089571d9517e063f50eec48056d6cade7fda96353ba5",
-    "Laces/Mac/street-runtime.js": "4117d9bcd8e8d7cf7ad22787a5419a7bfadaff3e846850266e98764bcae8d669",
+    "Laces/Mac/street-runtime.js": "a9633b79185ea4366efda5ef742f0f430b7d31539dd4e43f349f3898035dbe5b",
     "Laces/Mac/interiors.js": "150fe53b05010ed539c13ad7313ec91855cce64549f5cd6a034be0e2081d5f90",
     "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d",
     "Laces/Mac/construction-meshes.js": "d699ab1bf7eda0b25bd7b1855d61e7c151b7215e84c7ca450dbf23429c4f1f96",

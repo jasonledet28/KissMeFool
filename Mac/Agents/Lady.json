@@ -1,26 +1,26 @@
 {
-  "build": "2.18.638",
-  "date": "2026-12-29T17:27:45-05:00",
-  "finding": "Packaged checks covered Gnarly Skates, the arcade, west pier and the Foot Rocker reveal. The flower in Finds comes from track lap three. A separate city finish equips Lucky Laces. Preview shortcuts skip both grants.",
-  "next": "Rehearse a timed guest demo with normal rewards. Save the flower beside the pigeon, then enter Foot Rocker without tapping through the first memory.",
+  "build": "2.18.957",
+  "date": "2027-01-01T19:55:14-05:00",
+  "finding": "In 2.18.957 the packaged store, collection, Playtest window, Game Plan and Team checks passed. The last-lap preview shows the invitation but skips the saved flower. The rack start skips the memory.",
+  "next": "Rehearse last lap, treehouse and first fitting on the presentation Mac, then compare the saved 2D run and 3D game model in Animation Review.",
   "read": {
-    "AGENTS.md": "cdf21cbe78bea9a5630c6fb033b1b25fb7bee1e0634c4f9831f5af050eb38f4d",
-    "BUSINESS.md": "6951aa48bfabcb0352bf6321402619b5ba98c80a3aad9ccda148db9066e9521c",
-    "GAMEPLAY_STANDARDS.md": "6dba8f462c961184e05631219cb6c3ff231fc852d857aea6510c7c1656df8868",
-    "ART_DIRECTION.md": "37deab0cfbac3ee0d0b1e1dfccd8d37272c60d4bab23acd553235a1ff514b87e",
-    "QA_CHECKLIST.md": "213cb37b4b04785b2923c0287cd11639afd74d0cf2db2f7b0b85fcd6f66b64f8",
-    "FEEDBACK_LOG.md": "ee2ef0486776f278dc517458f7c49067010dedb0dfe4397520ce1270655152e6",
-    "Laces/docs/CHARACTER_PARTS.md": "3cc976190869fa949a2756a3a80766113d2106bc23556acfeeb594b8cf939f90",
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
+    "BUSINESS.md": "327cc75f056f6dbd651d41c032242fd7e349669fb2d168a9749451f3ac817686",
+    "GAMEPLAY_STANDARDS.md": "a5972fbdcacca493326c6baedc8c087c72c657ef6d93826422a85a088e6c61b1",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
+    "QA_CHECKLIST.md": "dea40639582be30fba6b443ab312b2a448364f9967fee65e2c21376cfe48eb4c",
+    "FEEDBACK_LOG.md": "87764d7135295ac7218f5c90e0e5045a305ab2dcc8995203419d2e4fb7e1d9e6",
+    "Laces/docs/CHARACTER_PARTS.md": "b617004d78868cd55e59fd01e27ccba4954ec3cb13ea73f8665079f9706a0229",
     "Laces/docs/HOW_LACES_UNFOLDS.md": "2eb6776c2112de81d0edd3ff77f668f29bd17dba926002bdf0c1c8e7485064c9",
     "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4",
     "Laces/docs/Investor-Reel.md": "f9a81522e7cbe3f25690ca948aa36690c159e680c6d78a9bd737ca134e47112d",
     "Laces/docs/Investor-Script.md": "19be8f140063c48615700821c8574a27cab041010225eee51c46b78c2ee7c1e2",
-    "Laces/docs/AGENT_GUIDE.md": "7bef506604e9bae11e6425fbe60c166fc67e56666612b65d8e02d2c20be9272a"
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224"
   },
   "watch": {
-    "Laces/Mac/shoe-store.js": "457cc6e37cc3b234e38f0706111a598459f8e58b395eb8f4120d7997d7a761c8",
+    "Laces/Mac/shoe-store.js": "15c057735ee94ea0f295806ac47ffc8bbf27b4bebc181aed0a96bdc52a31db2d",
     "Laces/Mac/shop-laces.js": "0df5e772b18ac2786a76d6e62f97cc694d59456a97c01de69acb919ea4e95f12",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74",
-    "Laces/Mac/crossing.js": "6c3b6f0f80dae53ca8fd0e1a8373166c0382ded38df6e96d39107e0da3aa1a72"
+    "Laces/Mac/crossing.js": "f523805b65fe3b3897bc3d1ea082a231c3d75f63ad3cd794797b0ff0ebbf0cf6"
   }
 }

@@ -86,7 +86,16 @@ for(let n=1;n<=10;n++){
  assert.deepEqual(seen,[n<5?'count':n<9?'countMid':n===9?'countLast':'repair'])
 }
 const invitation=logic.dialogueCards('nestReturn',{})[0]
-assert.equal(invitation.text,'Ya did it! Follow me to my nest...')
+assert.equal(invitation.text,'Ten pieces! You actually did it!')
+assert.equal(cards('nestReturn')[1].text,'C’mon, I’ll show ya my nest.')
+assert.equal(cards('toss').at(-1).button,'wait')
+const priorNest={dialogue:{pass:[{speaker:'Pigeon',text:'I knew you were a good egg! Throw me the gum.',button:'next'}]}}
+logic.upgradeOpening(priorNest)
+assert.equal(priorNest.nestLessonArchive.pass.length,1)
+assert.equal(logic.dialogueCards('pass',priorNest.dialogue)[0].text,'See what I’m workin’ with here?')
+const custom={dialogue:{pass:[{speaker:'Pigeon',text:'My take',button:'next'}]}}
+logic.upgradeOpening(custom)
+assert.equal(custom.dialogue.pass[0].text,'My take')
 assert.equal(invitation.button,'auto')
 assert.equal(invitation.speaker,'Pigeon')
 {

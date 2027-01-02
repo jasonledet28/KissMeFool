@@ -59,9 +59,9 @@ const groundLeaves=(()=>{
   batch.name='Loose leaves';batch.frustumCulled=false;
   batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
  }
- function clear(room,x,z){
+ function clear(room,x,z,pad=.15){
   if(room)return Math.abs(x)<room.w/2-.18&&Math.abs(z)<room.d/2-.18&&
-   !room.blocks.some(([l,b,r,t])=>x+.15>l&&x-.15<r&&z+.15>b&&z-.15<t);
+   !room.blocks.some(([l,b,r,t])=>x+pad>l&&x-pad<r&&z+pad>b&&z-pad<t);
   return !isRoad(x,z)&&!blocked(x,z,.115)&&!dogPond.wet(x,z)&&!inWater(x,z);
  }
  function place(f,room,x,z){
@@ -82,7 +82,12 @@ const groundLeaves=(()=>{
    f.x=air.x+air.dx*q;f.z=air.z+air.dz*q;
    f.y=air.y+air.dy*q;
    flutter=4*t*(1-t)*air.height;
-   tilt=.98*Math.sin(t*pi*3);spin=t*air.spin;
+   tilt=(air.tilt??.98)*Math.sin(t*pi*(air.beats??3));spin=t*air.spin;
+   // A kicked leaf drifts as it turns. The arc dies away at either end.
+   if(air.drift){
+    const curl=air.drift*Math.sin(pi*t)*Math.sin(pi*(t+air.phase));
+    f.x+=air.dz*curl;f.z-=air.dx*curl;
+   }
    if(t===1){f.yaw+=spin;spin=0;f.flight=null}
   }else if(wind){
    f.wind=Math.max(0,wind-dt/.5);
@@ -111,6 +116,38 @@ const groundLeaves=(()=>{
    }
   }
  }
+ // Mix the leaf identity and contact number without touching city randomness.
+ function kick(f,room,hx,hz,side,speed){
+  const x=f.x,z=f.z,y=f.y;
+  f.kicks=(f.kicks||0)+1;
+  let seed=Math.imul(f.n+1,0x9e3779b1)^Math.imul(f.kicks,0x85ebca6b);
+  function sample(){
+   seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+   return (seed>>>0)/4294967296;
+  }
+  const angle=Math.atan2(hx,hz)+side*2.1+(sample()-.5)*2.72;
+  const reach=.33+sample()*.64+Math.min(.35,speed*.07);
+  const drift=(sample()-.5)*.42,phase=sample();
+  // Test the curved flight as well as its destination. Try a glancing
+  // direction or shorter hop when beside a wall, chair or street edge.
+  for(let r=reach;r>.11;r*=.52){
+   for(const turn of [0,1.16,-1.16,2.6]){
+    const u=Math.sin(angle+turn)*r,v=Math.cos(angle+turn)*r;
+    let fits=true;
+    for(let i=1;i<6;i++){
+     const t=i/6,q=t*(2-t),curl=drift*Math.sin(pi*t)*Math.sin(pi*(t+phase));
+     if(!clear(room,x+u*q+v*curl,z+v*q-u*curl,.16)){fits=false;break}
+    }
+    if(!fits||!place(f,room,x+u,z+v))continue;
+    f.flight={x,y,z,dx:u,dz:v,dy:f.y-y,t:0,drift,phase,
+     height:.085+sample()*.23,duration:.33+sample()*.32,spin:(sample()-.5)*8,
+     tilt:.36+sample()*.51,beats:2+Math.floor(sample()*3)};
+    f.x=x;f.y=y;f.z=z;f.wind=f.press=f.stack=0;f.kicked=true;
+    return true;
+   }
+  }
+  return false;
+ }
  function planted(s,x,z){
   const lift=(s.q?.lift||0)*shoeWalk*shoeWalk*(3-2*shoeWalk)*SHOE_PU*Math.abs(s.card.scale.y);
   return lift<.002&&Math.hypot(s.wx-x,s.wz-z)<.175;
@@ -134,6 +171,7 @@ const groundLeaves=(()=>{
    !globalThis.INTRO?.hold&&!globalThis.INTRO?.inConversation?.()&&(!home||repairs.active());
   const move=active&&P.grounded&&moved>.0001&&moved<1.2&&step>.0001,land=active&&wasAir&&P.grounded;
   wasAir=active&&!P.grounded&&P.jumping;
+  const raking=!!globalThis.leafRake?.equipped;
   let refresh=changed||anchorX==null||Math.hypot(x-anchorX,z-anchorZ)>4;
   if(home||refresh){
    // Check furniture clearance without re-uploading an unchanged room.
@@ -156,6 +194,7 @@ const groundLeaves=(()=>{
   for(const f of picks){
    if(f.flight)continue;
    const dx=f.x-x,dz=f.z-z,d=Math.hypot(dx,dz);
+   if(d>.68)f.kicked=false;
    if(d>1.04){f.near=f.pressed=false;continue}
    if(land&&d<.96){
     scatterJump(f,room,dx,dz);crunch=true;continue;
@@ -168,9 +207,13 @@ const groundLeaves=(()=>{
     f.near=true;f.breeze=1-d*.8;
     if(!f.pressed)f.wind=1;
    }
-   // Rake loose leaves with the toes. A gathered mound stays put so
-   // another pass can add more, or the player can step onto it.
+   // Only the rake can steer loose leaves together.
    const along=dx*hx+dz*hz,side=dx*hz-dz*hx;
+   if(!raking){
+    if(!f.kicked&&along>-.06&&along<.34&&Math.abs(side)<.29&&
+       kick(f,room,hx,hz,side,step/Math.max(.001,dt)))crunch=true;
+    continue;
+   }
    if(!f.piled&&along>-.06&&along<.45&&Math.abs(side)<.37){
     const push=Math.min(step*1.35,.48-along);
     const pull=side*Math.min(.35,step*2.8);
@@ -191,7 +234,8 @@ const groundLeaves=(()=>{
      count++;if(g.n<f.n)lower++;
     }
     if(!move||f.piled)f.piled=count>=2;
-    f.stack=Math.min(.235,lower*.046);
+    if(!move)f.raked=false;
+    f.stack=f.piled||f.raked?Math.min(.235,lower*.046):0;
    }
    if(refresh||f.flight||f.wind||f.press||f.dirty||f.lift!==f.stack){
     animate(f.mesh||matrix,f,dt);f.dirty=!!(f.press||f.wind);

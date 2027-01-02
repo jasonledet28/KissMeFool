@@ -207,6 +207,7 @@ function startResidents(data,liveImages){
  window.followCast3=(body,role,act,seconds,yaw=body.rotation.y,wear=null,unit,dir=0)=>{
   const part=data.neighborhoodCast?.[role]||data.reviewCast?.[role],bundle=data.liveRigs?.[part]
   const scale=unit||data.castUnits?.[role]||.00465*(wearerScale[role]??.88)
+  yaw=wear?.heading??yaw
   Object.assign(body.userData,{act,wear3:wear,phase:seconds%1,hx:Math.sin(yaw),hz:Math.cos(yaw),
    castMotion:bundle?.byView?.[act]?.[dir]??bundle?.settings?.[act]})
   window.openingCast?.follow?.(body,role,scale)

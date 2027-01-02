@@ -24,7 +24,7 @@ const streetVisits=(()=>{
    roomPanels[room]=[1.58,2.5,'pair']
   }
   const school=id==='school',meeting=id==='meetingHome',tower=id==='canalCondo',market=id==='bodega'&&!placed
-  const u=right?163:28,v=['deli','records','studio'].includes(id)?15:183
+  const u=right?163:28,v=id==='books'?99:['deli','records','studio'].includes(id)?15:183
   const cut=home?[u,h-130,u+60,h-52,9]:cuts[id]||
    (id==='library'?[70,h-104,186,h-2,8]:[v,h-112,v+58,h-2,9])
   const [l,t,r,b,inset]=cut

@@ -1,22 +1,22 @@
 {
-  "build": "2.18.899",
-  "date": "2027-01-01T09:53:54-05:00",
-  "finding": "F1317. In the packaged first visit, boards flex under shoes and seat on a jump, leaves scatter, and the shutter pair and stool respond to taps. Loupe checked persistence in an empty room and a saved layout in isolated WebKit. See Previews/Treehouse-Repairs-899.html.",
-  "next": "Review how readily players discover a stomp and the two tap targets. The degree of wear and interaction choices remain a trial. Verify physical touch and the next foreground run.",
+  "build": "2.18.959",
+  "date": "2027-01-01T20:17:21-05:00",
+  "finding": "Pumped Up Bicycle in working source. Comet is an optional $10 scooter. In-memory checks verified exact funds, no purchase with $9, repeat swaps, same ride bounds, counter range and canceled preview. Existing skate, antique and sock shop behavior passed. Build pending.",
+  "next": "Verify the purchase at the interior counter in packaged WebKit and check the outside pump, visible balance, saved ride and whip on a phone.",
   "read": {
-    "AGENTS.md": "256dab725fa39dfe6f1b6a8ef2b720a5299b11c01a2d8ce9eafb9ad66e74798a",
-    "Laces/docs/AGENT_GUIDE.md": "4777fecf4cb8122cace945bc0f304f515c0b50d3d9a7ce70fc58b7c4ac3acee2",
+    "AGENTS.md": "3305138367bd5477c3f86b3fcc34df4d354af72645117c722f7584d911fa6412",
+    "ART_DIRECTION.md": "85fd6f3a20110d6352e099443734ccd427b47c767e2a5ef5a0b8d7a3063b75e0",
     "GAMEPLAY_STANDARDS.md": "a5972fbdcacca493326c6baedc8c087c72c657ef6d93826422a85a088e6c61b1",
-    "ART_DIRECTION.md": "aa1602c3f71578bb3f7e5c7e220114b5b987649e243a9166dd17d4cf395fe3cb",
-    "QA_CHECKLIST.md": "804527aa1bb5767680c12f831764b206320503acd3419078d315c1c3812c1bde",
-    "UX_STANDARDS.md": "2bda8d4cb3f80782cd690399bf61523f93ea799bb0504606f543836df0b1119c",
-    "FEEDBACK_LOG.md": "eb92be648252e11c153734fd4433e78788ea5800d4630594684afabd6a545dc8",
-    "Laces/docs/BIGGER_GAME_STORY.md": "d46ecf30e1811746a0e422ca1d226bfef918c69fc52ba9e7dcf14ab325e98bc4"
+    "QA_CHECKLIST.md": "dea40639582be30fba6b443ab312b2a448364f9967fee65e2c21376cfe48eb4c",
+    "UX_STANDARDS.md": "07c092b779fdb1a3e2e906200ff123e94525fdce28e9c84c3c48016146027e5e",
+    "Laces/docs/AGENT_GUIDE.md": "3a5744a08cce5497ddb9ac099567941388733648b24ad13b69ac7cb91f3fe224",
+    "Laces/docs/CHARACTER_PARTS.md": "b617004d78868cd55e59fd01e27ccba4954ec3cb13ea73f8665079f9706a0229",
+    "FEEDBACK_LOG.md": "a396c282d87b20bc8965fd107fcffa82d9fc39343e2fbd7d0fcbd394fd4b9eec"
   },
   "watch": {
-    "Laces/Mac/runtime.js": "d5b382291154c98d4b00c17a6eae261f820a915106861053fda95c2a4b263bbc",
-    "Laces/Mac/block-story.js": "5537b772dd861b23a1f3ae519c4117b3dda58ce2faba6a892c0bd9e91cfe8df6",
-    "Laces/Mac/joystick.js": "78c58f966c679f6ca22a38526726466283f31e3e2685b7500969ea96f0201f6f",
+    "Laces/Mac/runtime.js": "5d1032d92c6e2caff15c4e9e1ad0eab128d27f4dc142669a60002fb7098ec2ed",
+    "Laces/Mac/block-story.js": "3b6df983cf4f843f888160385524fb0dc9d0134eb082769fa7de8a52e4b1fa44",
+    "Laces/Mac/joystick.js": "428dd049e1199478252f352652ec39fb995cbec8a123e72c6940540f1b546a18",
     "Laces/Mac/arcade-play.js": "422f3fb9c1c306b00dec307270f6f16241178a95345445975c6f7391831ffb1d",
     "Laces/Mac/lucky-laces.js": "cc60940396d5e07e707bfa1787085d81d23ff177a99cc7d695abc46a1f7a3a74"
   }

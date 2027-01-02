@@ -1,3 +1,26 @@
+// Leave room for the player's full-size high-tops below a borrowed body.
+// Use the standing cuff height, so lifting one foot never lifts the torso.
+function wearerLift(){
+  const foot=SHOES[0];
+  const unit=SHOE_PU*foot.card.scale.z;
+  // The painted cuff sits higher than the angled 3D one. Use the fixed
+  // standing drawings instead of sampling a raised toe in mid-stride.
+  const lift=foot.stepYaw==null ? 238*unit-.018 : 180*unit-.068;
+  return Math.max(.105,lift);
+}
+// The painted pairs pivot around a toe. Center the wearer between the
+// two openings instead of moving those shoes sideways to meet the hips.
+const wornMidpoint=new THREE.Vector3(),wornLip=new THREE.Vector3();
+function wearerTarget(join){
+  if(!join||SHOES[0].stepYaw!=null||!window.WARDROBE?.shoeOpening)return P;
+  wornMidpoint.set(0,0,0);
+  for(const shoe of SHOES){
+    shoe.card.userData.card.updateWorldMatrix(true,false);
+    WARDROBE.shoeOpening(shoe,wornLip);
+    wornMidpoint.addScaledVector(wornLip,.5);
+  }
+  return wornMidpoint;
+}
 function shoeWearer(name,bodyScale=1){
   const canvas=document.createElement('canvas');canvas.width=384;canvas.height=512;
   const ctx=canvas.getContext('2d'),texture=new THREE.CanvasTexture(canvas);
@@ -11,11 +34,15 @@ function shoeWearer(name,bodyScale=1){
   // Project both real shoe collars onto her drawing plane, behind the high-tops.
   const ankle=new THREE.Vector3();
   function ankles(nx,nz,depth){
-    return SHOES.map(s=>{
-      const m=s.card.userData.card;
-      m.updateWorldMatrix(true,false);
-      const jumping=m.userData.n===(PS.jumpFrame||'jump');
-      m.localToWorld(jumping?ankle.set(JUMP_COLLAR.u,JUMP_COLLAR.v,0):ankle.set(.38,.62,0));
+    return SHOES.map((s,i)=>{
+      if(window.openingCast&&s.stepYaw!=null)openingCast.shoeOpening(i,ankle,null);
+      else if(window.WARDROBE?.shoeOpening)WARDROBE.shoeOpening(s,ankle);
+      else{
+        const m=s.card.userData.card;
+        m.updateWorldMatrix(true,false);
+        const jumping=m.userData.n===(PS.jumpFrame||'jump');
+        m.localToWorld(jumping?ankle.set(JUMP_COLLAR.u,JUMP_COLLAR.v,0):ankle.set(.38,.62,0));
+      }
       ankle.sub(cam.position);
       const ratio=depth/Math.max(.1,-ankle.x*nx-ankle.z*nz);
       ankle.multiplyScalar(ratio).add(cam.position).sub(body.position);
@@ -96,8 +123,7 @@ const BLOOM=(()=>{
     goal=key;
     mark=key==='Other side'?crossingArrow(landing):dest?MH.marker(dest[0],dest[1],key==='Mrs. Bloom'?.9:0):null;
   }
-  // Centre each high-top's collar under a hip as she lands. The player
-  // keeps the same painted frames, foot roll, lift and stride.
+  // Blend the follow camera and sock cuffs independently of the stride.
   function stance(){
     if(crossing())return 1;
     if(phase==='hop')return ease((age-.42)/.34);
@@ -406,7 +432,8 @@ const BLOOM=(()=>{
   function tossFrame(){
     const u=clamp((age-windup)/flight,0,1);
     if(age<=windup)body.localToWorld(release.copy(palm));
-    WARDROBE.shoeOpening(SHOES[0],opening);
+    if(SHOES[0].stepYaw!=null&&window.openingCast)openingCast.shoeOpening(0,opening,null);
+    else WARDROBE.shoeOpening(SHOES[0],opening);
     tip.visible=u<1;
     tip.position.lerpVectors(release,opening,u);
     tip.position.y+=4*u*(1-u)*.79;
@@ -432,12 +459,13 @@ const BLOOM=(()=>{
     const curbAct=checking?curbPose():null;
     const advance=curbAct ? Math.min(.39,east-curb-.54)+curbAct.weight*.23 : 0;
     const baseX=exitSpot?exitSpot.x:track?meetX:far?goodbyeX:checking?east-advance:curbX,baseZ=exitSpot?exitSpot.z:leaving?departZ:track?lineZ:far?goodbyeZ:z;
-    let x=mix(baseX,P.x,join),zz=mix(baseZ,P.z,join);
+    const landing=wearerTarget(join);
+    let x=mix(baseX,landing.x,join),zz=mix(baseZ,landing.z,join);
     // Keep the painted sole stroke and both toes above the sloping pavement.
     // Blend the clearance away as the ankles attach to the player’s shoes.
     const ground=surfaceY(baseX,baseZ)+.021;
     const jump=on||off?arc:0;
-    const height=mix(ground,P.y+.105,join)+jump*.53;
+    const height=mix(ground,P.y+wearerLift(),join)+jump*.53;
     const dx=cam.position.x-x,dz=cam.position.z-zz,d=Math.max(.01,Math.hypot(dx,dz)),nx=dx/d,nz=dz/d;
     // Compensate for the depth offset so both the soles and head stay in scale.
     const depth=d+.5*join,scale=depth/d;
@@ -622,7 +650,9 @@ const BLOOM=(()=>{
       else{
         // Fast accepts continue the orbit without moving the player.
         curbTimeInShot+=dt;
-        if(age>=.48)P.yaw=Math.PI/2;
+        // Face the crosswalk while she is still in the air. Finish the
+        // shortest turn before contact instead of snapping both soles.
+        P.yaw=fromYaw+shortest(Math.PI/2-fromYaw)*ease((age-.17)/.45);
       }
       follow=ease((age-.48)/.85);
       if(age>=1.34){

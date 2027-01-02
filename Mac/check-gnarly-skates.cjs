@@ -51,14 +51,14 @@ function tick(n=1){
 }
 function finish(){assert(I.busy);world.swapRoom();tick(30);I.busy=false}
 function stand(depth,across=0,l=lot){
- const {nx,nz}=l,d=l.dep/2+depth,u=(l===lot?-74:84)*l.fw/242+across
+ const {nx,nz}=l,d=l.dep/2+depth,u=(l===lot?-74:2)*l.fw/242+across
  Object.assign(P,{x:l.x+nx*d+nz*u,z:l.z+nz*d-nx*u,yaw:Math.atan2(nx,nz)})
 }
 stand(1,0,bike.lot)
 const repair=world.rideShopCue()
 assert.deepEqual([...repair.kinds],['bike','scooter'])
 repair.onSelect()
-assert.equal(dialog['aria-label'],'Bike Repair')
+assert.equal(dialog['aria-label'],'Pumped Up Bicycle')
 controls['footer button'].onclick()
 stand(.38);tick(24)
 assert(!world.rideShopCue()&&!I.busy&&leaf.rotation.y===.47,'Pause at door without outdoor customization or entry')
@@ -142,4 +142,43 @@ const ray=new THREE.Raycaster(new THREE.Vector3(P.x,1,P.z),new THREE.Vector3(-lo
 shop.items[0].m.updateMatrixWorld(true)
 assert(taps[0](ray));finish();assert.equal(I.roomKey,'skateShop')
 world.leaveRoom();finish()
-console.log('Gnarly Skates passed: walk in and out, gate, stop, turn, retreat, move, resize, hide, counter, 200 decks, 100 grips, legacy saves, cancel, live sync and Bike Repair.')
+// Both the outdoor pump and the indoor register point at the same inventory.
+Object.assign(world.P2,{coins:7,addCoins(n){this.coins+=n}})
+const anchor=new THREE.Object3D()
+Object.assign(I,{on:true,roomKey:'cycleFix',room:{bikeCounter:anchor}})
+Object.assign(P,{x:0,z:2.1,grounded:true})
+assert(!world.rideShopCue())
+P.z=1
+function scooter(){
+ const cue=world.rideShopCue()
+ assert.deepEqual([...cue.kinds],['bike','scooter'])
+ cue.onSelect()
+ controls.header.children.find(b=>b.dataset.kind==='scooter').onclick()
+}
+const toggle=()=>controls.section.children[0].children[2].onclick()
+const pay=controls['.save']
+scooter();toggle()
+assert(pay.disabled&&pay.textContent.includes('$3'))
+pay.onclick();assert.equal(world.P2.coins,7)
+controls['footer button'].onclick()
+assert.equal(storage.scootersOwned,undefined)
+world.P2.coins=15
+scooter();toggle()
+assert.equal(pay.textContent,'Buy & equip · $10')
+controls.header.children.find(b=>b.dataset.kind==='bike').onclick()
+pay.onclick()
+assert.equal(storage.scootersOwned,undefined)
+assert.equal(world.RIDES[1].shopModel,before[1])
+scooter();toggle();pay.onclick();pay.onclick()
+assert.equal(world.P2.coins,5)
+assert.deepEqual(storage.scootersOwned,['comet'])
+assert.equal(storage.scooterModel,'comet')
+assert.notEqual(world.RIDES[1].shopModel,before[1])
+for(const model of ['classic','comet']){
+ scooter();toggle();assert.equal(pay.textContent,'Equip');pay.onclick()
+ assert.equal(storage.scooterModel,model)
+ assert.equal(world.P2.coins,5)
+}
+assert.deepEqual(storage.rideStyles.scooter,[1,1])
+assert.deepEqual(storage.rideStyles.bike,[2,4])
+console.log('Gnarly Skates and Pumped Up Bicycle passed: shop entry, 200 decks, 100 grips, cancel, live sync, pump, counter, funds, ownership and re-equip.')

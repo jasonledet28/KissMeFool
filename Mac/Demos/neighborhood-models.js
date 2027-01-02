@@ -202,7 +202,10 @@ function makeNeighborhoodKid(id){
     }
     dye(path(shoe,ink,.94,toe,48),shoeTag)
    }else shoe.userData.turnBow(-s*.44)
-   dressHighTop(shoe,{print:pattern.print,smile:L?(left?scarlet:0x278dae):C?pine:gold},printMap,s,shoe.userData.badge)
+   // Echo the lenses on the canvas only. Keep the original saturated badges.
+   const look=L?{upper:0xffc9bd,other:0xbce1ed,smile:left?scarlet:0x278dae,roundCap:true}
+               :{print:pattern.print,smile:C?pine:gold}
+   dressHighTop(shoe,look,printMap,s,shoe.userData.badge)
   }
   const thigh=tube(figure,tag,jeans,r,V(),V(0,1)),shin=tube(figure,tag,jeans,r,V(),V(0,1))
   const knee=dot(figure,tag,jeans,0,0,0,r)

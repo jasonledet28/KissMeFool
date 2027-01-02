@@ -106,7 +106,7 @@ function distantShop(T,far,wall,palette,id){
   far.add(new T.Mesh(g,m))
   ink.finish()
  }
- return {box,finish,ink,minStroke:id==='deli'?55:38}
+ return {box,finish,ink,minStroke:id==='books'?100:id==='deli'?55:38}
 }
 
 // Build details into the existing face and ink batches. Leave the sign art,
@@ -146,6 +146,8 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
   return
  }
  const top=h-166
+ if(id==='books')return // Both display bays have their own sills and pilasters.
+ if(id==='cycleFix')return // The tall sign and brass trim share the pump's facade batch.
  if(id==='earlyCup'){
   // One storey. Follow the two planted bays below the existing frieze.
   for(const x of [10,159]){
@@ -290,10 +292,9 @@ function blockFront(pen,c,id,h,home,doorX,trim,openings){
    bar(0,0,17,14,paper);dot(1,0,5,denim);bar(-6,-3,1,3,pine)
   }
   if(id==='barber')for(let j=-2;j<=2;j++)bar(j*3,0,3,7,j%2?paper:j?red:denim)
-  if(id==='bagel'||id==='cycleFix'||id==='tireShop'){
+  if(id==='bagel'||id==='tireShop'){
    oval(u+side,ay,23,1, id==='bagel'?sand:ink,0,9,9)
    oval(u+side*2,ay,23,1,id==='bagel'?brown:paper,0,id==='bagel'?3:6,id==='bagel'?3:6)
-   if(id==='cycleFix')rod([u+side*3,ay-5,18],[u+side*3,ay+5,28],1,red)
   }
   if(id==='bagBakery'){
    oval(u+side,ay,23,1,clay,0,6,10)

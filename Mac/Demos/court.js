@@ -85,14 +85,7 @@ function makeCourt3(root,parts,key,bundle){
   const x=at(k).distanceTo(at('eye_'+(s>0?'left':'right')))*.485*s
   const eye=dye(egg(head,pen,x,0,front(x,0)+.08,r.w*r.scale*.46,r.h*r.scale*.478,1.7,22),217)
   eye.rotation.y=.52*x/radius;eye.name=k;eyes.push([eye,eye.scale.y])
-  dye(egg(head,cream,s*(radius+.65),1.3,0,11,11.3,9.7,24),217)
-  const ear=group(head,s*(radius+.65),1.3,0)
-  const curl=Array.from({length:18},(_,i)=>{
-   const a=i/17*PI*.83-PI*.8
-   return V(s*(.4+8*cos(a)),8.4*sin(a),7.14)
-  })
-  dye(path(ear,pen,1.28,curl),217)
-  dye(egg(ear,pen,curl[0].x,curl[0].y,curl[0].z,1.25),217)
+  dye(egg(head,cream,s*(radius+.65),1.3,0,11,11.3,9.7,24),217).name=s<0?'ear_left':'ear_right'
   for(const [dx,y] of [[-3,-10],[2.5,-9],[.2,-14.6]]){
    const xx=s*(radius*.61+dx)
    dye(egg(head,pen,xx,y,front(xx,y)+.34,1.48,1.47,1.34,14),217)

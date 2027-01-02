@@ -21,7 +21,6 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
  const mail=role==='mail',roundEars=mail||role==='surveyor'
  function openEar(seat,s){
   const pin=(x,y,z)=>V(s*x,y,z)
-  const stroke=(r,points)=>dye(path(seat,black,r,points,32),tag)
   const ear=dye(add(seat,new T.Mesh(new T.SphereGeometry(1,48,32),mat(skin))),tag)
   ear.scale.set(15.8,16.8,13.6)
   // The front lip sinks into the cheek. Keep the helix open.
@@ -35,11 +34,11 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
    return pin(-.45+roll,(roundEars?16:15.6)*sin(a),13.85*cos(a)-2.6*ease(cos(a)))
   })
   // Sink both ends into the ear instead of exposing the tube caps.
-  const curl=new T.CatmullRomCurve3(rim)
-  const tube=new T.TubeGeometry(curl,56,roundEars?2.94:2.7,10,false)
+  const arc=new T.CatmullRomCurve3(rim)
+  const tube=new T.TubeGeometry(arc,56,roundEars?2.94:2.7,10,false)
   const pos=tube.attributes.position
   for(let k=0;k<=56;k++){
-   const center=curl.getPointAt(k/56)
+   const center=arc.getPointAt(k/56)
    const back=roundEars?ease((-center.z-6)/7):0
    const weight=ease(min(k,56-k)/8)*(1-.19*back)
    for(let j=k*11;j<k*11+11;j++){
@@ -48,11 +47,6 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
    }
   }
   dye(add(seat,new T.Mesh(tube,mat(black))),tag)
-  // Follow the round side wall so the fold carries through the turn.
-  stroke(1.58,Array.from({length:25},(_,i)=>{
-   const a=.18+2.96*i/24,y=5.4*sin(a)-1.35,z=6.3*cos(a)+(roundEars?1.6:.2)
-   return pin(15.15*inside(1-(y/16.8)**2-(z/13.6)**2),y,z)
-  }))
  }
  if(roundEars){
   depth=mail?52:57
@@ -186,8 +180,7 @@ function sculptTownHead(role,p,lead,skip,stamp,postFit,parts,accents){
   for(const s of [-1,1]){
    streak(t=>[5.12+.87*sin(PI*t)-1.5*t*t,s*(1.21+.95*t)])
    streak(t=>[2.67+.75*t,s*(2.01+.1*sin(PI*t))])
-   // The temple runs behind the ear. The rim opens toward the cheek
-   // and the smaller fold follows the skin independently of view.
+   // The temple runs behind the ear. The rim opens toward the cheek.
    const cy=-5,cz=4
    const seat=group(node,s*69,cy,cz)
    seat.name=s<0?'ear_left':'ear_right'

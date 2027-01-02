@@ -164,8 +164,9 @@ window.labRig.drawBird=function drawBird(canvas,k,dir,a){
     layer('eyes','face',x,y,'head')
     for(const side of profile?[0]:[-1,1]){
      const ex=r*((profile?.36:0)+side*.38)
-     if(a.blink)at(ex,0,0,1,1,()=>path('M-3 1Q0 -2 3 1',null,2.9))
-     else oval(ex,0,2.15+alert*.68,2.85+alert,ink,0)
+     const lid=a.nestTest?a.nestTest.closed*(1-(side<=0?a.nestTest.peek:0)):+!!a.blink
+     if(lid>.85)at(ex,0,0,1,1,()=>path('M-3 1Q0 -2 3 1',null,2.9))
+     else oval(ex,0,2.15+alert*.68,(2.85+alert)*(1-lid),ink,0)
     }
     // Short ink strokes move with the head and mirror with the beak.
     if(a.syllable!=null){

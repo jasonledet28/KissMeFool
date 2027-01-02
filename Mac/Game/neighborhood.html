@@ -44,7 +44,7 @@ canvas{display:block;touch-action:none}
 #rideExit:active{transform:translate(-50%,2px) scale(.95)}
 #rideExit:active circle{fill-opacity:.76}
 /* Inspect the object against the street, with gameplay controls out of the way. */
-body:has(>#objectInspector[open]) > :not(canvas,dialog,#dayTint){visibility:hidden!important}
+body:has(>#classicShelf[open]) > :not(canvas,dialog,#dayTint),body:has(>#objectInspector[open]) > :not(canvas,dialog,#dayTint){visibility:hidden!important}
 #rideExit[hidden],#mapBox:is(.big,.incoming) #rideExit,body:has(#invBig[open]) #rideExit{display:none}
 #answerPigeon{display:none}
 #mapBox.incoming:not(.big){animation:watchBuzz 2.7s 3}
@@ -72,7 +72,23 @@ body:has(>#objectInspector[open]) > :not(canvas,dialog,#dayTint){visibility:hidd
 #mapBox:not(.big) #map{position:absolute;left:10.1%;top:19.28%;width:75.44%;height:auto;aspect-ratio:1;border-radius:22%;outline:clamp(1.5px,.18vw,3px) solid #231f1b}
 body:has(#mapBox.big) :is(.previewDock,#ui){display:none!important}
 #mapBox.big #watchFrame{display:none}
-#mapBox.big #map{border-radius:6%;outline:3px solid #231f1b}
+#mapViewport{display:contents}
+#mapBox.big #mapViewport{display:block;width:100%;height:100%;overflow:hidden;border-radius:6%;outline:3px solid #231f1b}
+#mapZoom{display:none}
+#mapBox.big:has(.sectionPreview[hidden]) #mapZoom{
+ display:grid;place-items:center;position:absolute;top:50%;right:calc(100% + 12px);transform:translateY(-50%);
+ width:var(--ui-button-secondary);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:#fff9e9;
+ color:#231f1b;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 #261f1b
+}
+#mapZoom svg{width:54%;height:54%;pointer-events:none}
+#mapZoom:active svg{transform:scale(.9)}
+#mapViewport.zoomed + #mapZoom .plusStem{display:none}
+#mapBox.big #mapViewport.zoomed #map{cursor:grab;transform-origin:0 0}
+#mapBox.big #mapViewport.zoomed #map:active{cursor:grabbing}
+/* On narrow tablets the app columns leave no space beside the frame. */
+@media (max-aspect-ratio:5/4),(min-height:501px) and (max-width:920px){
+ #mapBox.big:has(.sectionPreview[hidden]) #mapZoom{right:12px;top:12px;transform:none}
+}
 /* Center without a transform so the fixed close button follows the viewport. */
 #mapBox.big{
   --clock-top:var(--ui-top);
@@ -225,7 +241,7 @@ body:has(.taskAlert:not([hidden])) #mHud .missionAction{top:0;right:0}
  font:800 clamp(19px,4.4vmin,36px)/1.1 Nunito,ui-rounded,sans-serif;text-align:center;
 }
 .sectionPreview[hidden],#mapBox:not(.big) .sectionPreview{display:none}
-#mapBox.big:has(.sectionPreview:not([hidden])) #map{visibility:hidden}
+#mapBox.big:has(.sectionPreview:not([hidden])) #mapViewport{visibility:hidden}
 .sectionPreview svg{width:62%;height:46%;flex:none;display:block}
 .sectionPreview small{font-size:clamp(12px,2.2vmin,18px);font-weight:700;line-height:1.2;margin-top:.45em;color:#624f3e}
 /*POCKET_CSS*/
@@ -273,6 +289,8 @@ html.stickMode #ui .jumpCluster button[data-k=J]{margin-bottom:0}
 .tk path{fill:none;stroke:#1a1a1a;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
 #tkIdle{left:-33px;top:-39px;width:45px;height:45px}
 #bubbleBody,.tk,#bubbleLabel{filter:url(#bubBoil)}
+#bubble.bookCue .chatDots{display:none}
+#bubble.bookCue #bubbleLabel:after{content:"Books";font:900 18px Nunito,sans-serif;letter-spacing:0}
 #bubble .boardShoe,#bubble.boardCue .chatDots{display:none}
 #bubble.boardCue{padding:10px 18px 29px;text-align:center}
 #bubble.boardCue .boardShoe{display:inline-block;width:1.85em;height:1.64em;object-fit:contain;vertical-align:middle}
@@ -311,7 +329,8 @@ body.storyLoading::after{content:"Loading Laces…";display:grid;place-items:cen
 <path stroke-width="2" d="M104 -36h6 M104 -28h6 M104 -20h6 M104 -12h6"/>
 <rect x="-109" y="-98" width="208" height="208" rx="55" fill="#231f1b"/>
 <rect x="-109" y="-104" width="208" height="208" rx="55" stroke-width="9.22"/>
-</svg><canvas id="map" width="1056" height="1056"></canvas><button id="mapClose" aria-label="Close map"><svg class="gameCloseArt" data-dismiss aria-hidden="true" viewBox="0 0 48 48"><path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6" stroke-linejoin="round"/><path d="M16.2 16.6 C19.4 19.2 28.6 28.4 32.2 31.8 M31.8 16.2 C28.4 19.6 19.8 28.2 16 32" fill="none" stroke="#2a2118" stroke-width="4.2" stroke-linecap="round"/></svg></button></div>
+</svg><div id="mapViewport"><canvas id="map" width="1056" height="1056"></canvas></div>
+<button id="mapZoom" type="button" aria-label="Zoom in" aria-controls="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/><path class="plusStem" d="M12 4v16"/></svg></button><button id="mapClose" aria-label="Close map"><svg class="gameCloseArt" data-dismiss aria-hidden="true" viewBox="0 0 48 48"><path d="M24 4.5 C35 3.6 44.2 12 43.6 24.4 C43.2 35.6 34.6 43.8 23.4 43.4 C12.2 43 4 34.2 4.6 23.2 C5.2 12.6 13.4 5.2 24 4.5 Z" fill="#fcfaf4" stroke="#2a2118" stroke-width="3.6" stroke-linejoin="round"/><path d="M16.2 16.6 C19.4 19.2 28.6 28.4 32.2 31.8 M31.8 16.2 C28.4 19.6 19.8 28.2 16 32" fill="none" stroke="#2a2118" stroke-width="4.2" stroke-linecap="round"/></svg></button></div>
 <div id="where"></div>
 <button id="homeBtn" aria-label="Go home to the treehouse"><svg viewBox="0 0 68 68"><defs><mask id="uiMH"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 33 L34 19 L50 33"/><path d="M23 31 L23 48 L45 48 L45 31"/></g><rect x="30" y="37" width="8" height="11" fill="#fff"/></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMH)"/></svg></button><div id="ui"><div><button data-k="L" aria-label="Turn left"><svg viewBox="0 0 68 68"><defs><mask id="uiML"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 34 L41 23.5 L41 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiML)"/></svg></button><button data-k="R" aria-label="Turn right"><svg viewBox="0 0 68 68"><defs><mask id="uiMR"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 34 L27 23.5 L27 44.5 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMR)"/></svg></button></div><div><button data-k="F" aria-label="Walk"><svg viewBox="0 0 68 68"><defs><mask id="uiMF"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 23 L45 41 L23 41 Z"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMF)"/></svg></button><span class="jumpCluster"><button data-k="J" aria-label="Jump"><svg viewBox="0 0 68 68"><defs><mask id="uiMJ"><rect width="68" height="68" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 20 L43.5 33 L37 33 L37 41 L31 41 L31 33 L24.5 33 Z"/><path d="M24 48 L44 48" fill="none"/></g></mask></defs><circle cx="34" cy="34" r="33" fill="#1a1a1a" fill-opacity=".58" mask="url(#uiMJ)"/></svg></button>
 <button id="shoeRun" type="button" aria-label="Hold to run" aria-pressed="false" disabled><svg viewBox="0 0 100 100" aria-hidden="true" overflow="visible">
@@ -3004,18 +3023,10 @@ function shoesFrame(moved,dt,pxPerUnit){
     if(duck){
       S.wx+=(P.x-S.wx)*.38*duck;S.wz+=(P.z-S.wz)*.38*duck;
     }
-    const stance=globalThis.BLOOM?.stance()||globalThis.LEND?.stance()||0;
-    if(stance){
-      // The airborne toe is almost under the ankle. Keep the collar over the leg.
-      const pivot=PSF[q.n];
-      const offset=air?((pivot?pivot.toe[0]-pivot.dx:SHOE_META[q.n].front[0])-SHOE_META[q.n].w*JUMP_COLLAR.u)*SHOE_PU*k*(o.scale||1)*(1+bump):SHOE_L*.83;
-      const across=shoeFace*offset+(j===0?-1:1)*.112;
-      const stride=air?0:q.a*W*.67;
-      S.wx+=(P.x+crx*across+cfx*stride-S.wx)*stance;
-      S.wz+=(P.z+crz*across+cfz*stride-S.wz)*stance;
-    }
-    if(stride&&!stance)S.stepYaw=stride(S,W,k,P.y-gy);
-    if(!air&&!stance&&!duck&&!INTERIOR.on&&!globalThis.WARDROBE?.ride&&!globalThis.INTRO?.hold){
+    // A borrower lands in the existing pair. Keep both the street stride and
+    // the equipped drawing's own pivots, scale and obstacle clearance.
+    if(stride)S.stepYaw=stride(S,W,k,P.y-gy);
+    if(!air&&!duck&&!INTERIOR.on&&!globalThis.WARDROBE?.ride&&!globalThis.INTRO?.hold){
       const yaw=S.stepYaw??face,sign=S.stepYaw==null?shoeFace:1;
       fitSole(S,Math.cos(yaw)*sign,-Math.sin(yaw)*sign,Math.min(.32,SHOE_L*k));
     }
@@ -4537,6 +4548,33 @@ function birdRigAnim(b,g,dt){
       pose.proud=.85*stretch;
       pose.wingL+=.32*stretch;pose.wingR+=.43*stretch;
     }
+    if(b.guide&&!flying&&!b.striking){
+      // Keep the feet planted. The wire strike has its own bill target.
+      const peck=b.escortPeck||0,down=b.nestLookDown||0,joy=b.escortHop||0;
+      if(peck||down){
+        pose.dip+=.96*peck+.68*down;
+        pose.inspect=Math.max(pose.inspect||0,peck,.68*down);
+        pose.headY+=20*peck+6*down;
+        pose.bodyY+=8*peck;
+        pose.tilt=(pose.tilt||0)+.48*peck+.26*down;
+      }
+      if(joy){
+        pose.wingL+=.52*joy;pose.wingR+=.52*joy;
+        pose.proud=Math.max(pose.proud||0,.68*joy);
+      }
+    }
+    if(b.guide&&!flying&&b.nestTestPose){
+      // Pose only the existing head, wings, belly and eyes. G owns perch height.
+      const test=b.nestTestPose;
+      pose.nestTest=test;
+      pose.squash=test.squash;
+      pose.proud=test.fluff;
+      pose.inspect=test.down;
+      pose.dip=.72*test.down;
+      pose.headY+=5*test.down-3*test.fluff;
+      pose.tilt=.34*test.down;
+      pose.wingL=pose.wingR=.05+.66*test.wing+.22*test.fluff;
+    }
     if(b.repair)Object.assign(pose,b.repair);
     // Follow the head with a slight delay. Limit the bounce to the crown's seat.
     const turn=(pose.tilt||0)+pose.dip*.55;
@@ -5774,6 +5812,58 @@ function installAppButtons(host,apps,renderPage){
   new MutationObserver(reset).observe(host,{attributes:true,attributeFilter:[host===mapBox?'class':'open']});
 }
 
+// Keep one map drawing and one coordinate system. Moving the whole canvas
+// preserves landmark, home and subway taps via its transformed client rect.
+{
+  const frame=document.getElementById('mapViewport'),button=document.getElementById('mapZoom');
+  let zoomed=false,x=0,y=0,drag=null,blockTap=false;
+  function pan(left,top){
+    x=clamp(left,0,1);y=clamp(top,0,1);
+    hud.style.transform=zoomed?'translate('+(-100*x)+'%,'+(-100*y)+'%) scale(2)':'';
+  }
+  function zoom(on){
+    zoomed=on;drag=null;blockTap=false;
+    frame.classList.toggle('zoomed',on);
+    button.setAttribute('aria-label',on?'Zoom out':'Zoom in');
+    if(!on){pan(0,0);return}
+    // Ordinary interiors pin the player to the door. Local floor plans
+    // use a different projection, so start them at the center.
+    const at=INTERIOR.on?(INTERIOR.exit||START):P;
+    if(localMap)pan(.5,.5);
+    else pan(2*hudX(at.x)/hud.width-.5,2*hudZ(at.z)/hud.height-.5);
+  }
+  button.addEventListener('click',e=>{e.stopPropagation();zoom(!zoomed)});
+  new MutationObserver(()=>{
+    if(zoomed&&!mapBox.classList.contains('big'))zoom(false);
+  }).observe(mapBox,{attributes:true,attributeFilter:['class']});
+  hud.addEventListener('pointerdown',e=>{
+    if(!zoomed||e.button!==0||drag)return;
+    blockTap=false;
+    drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x,y,size:frame.getBoundingClientRect().width};
+    if(e.isTrusted)hud.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+  });
+  function move(e){
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+    if(!blockTap&&Math.hypot(dx,dy)<6)return;
+    blockTap=true;
+    pan(drag.x-dx/drag.size,drag.y-dy/drag.size);
+    e.stopPropagation();
+  }
+  hud.addEventListener('pointermove',move);
+  hud.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    move(e);drag=null;
+  });
+  for(const type of ['lostpointercapture','pointercancel'])hud.addEventListener(type,e=>{
+    if(drag?.id===e.pointerId){drag=null;blockTap=true}
+  });
+  // Capture on the frame before any destination listeners on the canvas.
+  frame.addEventListener('click',e=>{
+    if(blockTap){blockTap=false;e.stopImmediatePropagation()}
+  },true);
+}
 // Subway travel uses the street collision map even while the room is active.
 function subwayLanding(x,z){
   const r=SHOE_CLEARANCE+.05;
@@ -6198,11 +6288,13 @@ function drawMapMark(mk,zoom=mapBox.classList.contains('big')?1:WATCH_ZOOM){
   }
   g.restore();
 }
+let localMap=false;
 function drawMap(){
   streetHelp.clear();
   syncWatchTasks();
   updateTaskArrow();
-  if(globalThis.ART_LINE?.map(hc,hud.width))return;
+  localMap=globalThis.ART_LINE?.map(hc,hud.width);
+  if(localMap)return;
   if(!hudBase)hudBase=bakeHud();
   mapDiscs.length=0;
   const S=hud.width,expanded=mapBox.classList.contains('big');
@@ -7412,7 +7504,7 @@ function enterRoom(key,exit,variant){
     // Settle on the centerline of the royal doors before the iris opens.
     const [sx,sz,facing]=express?[2.5,0,0]:RR.spawn;
     if(express){RR.resetService();shoeView.returning=false;tiltKey=0;P.jumping=false}
-    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='gallery'?.34:key==='cinema'?.16:(key==='sole'||key==='skateShop'||key==='antiqueShop'||key==='socksShop')?.2:.1;
+    P.x=I.O.x+sx;P.z=I.O.z+sz;P.y=I.O.y+BALL_R;P.vy=0;P.grounded=true;P.yaw=facing;lookYaw=0;lookPitch=express?.29:key==='books'?.30:key==='cycleFix'?.31:key==='gallery'?.34:key==='cinema'?.16:(key==='sole'||key==='skateShop'||key==='antiqueShop'||key==='socksShop')?.2:.1;
     I.firstTreehouseVisit=!I.exploringHome&&key==='treehouse'&&(P2.welcomePending()||P2.stage==='invited');
     if(key==='treehouse'&&!I.exploringHome)P2.welcomeBird();
   });
@@ -8116,7 +8208,7 @@ function talkKey(k,e){
   }
   return false;   // TALK: talking starts only with a click or tap on the character or its bubble
 }
-let sleepCue=false,boardCue=false,arcadeCue='',tableCue='';
+let sleepCue=false,boardCue=false,arcadeCue='',tableCue='',bookCue=false;
 function parkedBoard(v){
   return ['bike','scooter','skate'].includes(v.kind)&&v.available()&&!v.free&&!v.ridden&&v.m.visible&&!v.m.userData.editHidden&&
     Math.hypot(v.x-P.x,v.z-P.z)<=3+v.w*.5*(v.editScale-1);
@@ -8164,7 +8256,7 @@ function tapSleep(){
   DAY.askRest();
 }
 bubbleEl.addEventListener('keydown',e=>{
-  if((sleepCue||boardCue||arcadeCue||tableCue)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(!e.repeat)(sleepCue?tapSleep():talkNear?.onSelect?.())}
+  if((sleepCue||boardCue||arcadeCue||tableCue||bookCue)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();if(!e.repeat)(sleepCue?tapSleep():talkNear?.onSelect?.())}
 });
 bubbleEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(sleepCue)tapSleep();else if(talk===null)openTalk(talkNear)});   // TALK: a tap on the bubble
 document.getElementById('bubbleClose').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();closeTalk()});
@@ -8195,9 +8287,10 @@ function updateTalkUI(){
   if(rest)bubbleTarget={obj:INTERIOR.room.sleepAnchor,off:0,key:null};
   const board=bubbleTarget?.key==='skateboard';
   const machine=bubbleTarget?.key==='arcadePlay'?bubbleTarget.obj.name:'';
-  const table=bubbleTarget?.tableGame||'';
+  const table=bubbleTarget?.tableGame||'',books=bubbleTarget?.key==='books';
   if(board)bubbleEl.setAttribute('aria-label','Ride '+bubbleTarget.rideName);
-  if(board!==boardCue||rest!==sleepCue||machine!==arcadeCue||table!==tableCue){
+  if(board!==boardCue||rest!==sleepCue||machine!==arcadeCue||table!==tableCue||books!==bookCue){
+    bookCue=books;bubbleEl.classList.toggle('bookCue',books);
     tableCue=table;
     if(table)bubbleEl.setAttribute('data-table',table);
     else bubbleEl.removeAttribute('data-table');
@@ -8208,8 +8301,8 @@ function updateTalkUI(){
     if(board)document.getElementById('boardShoe').src=SHOE_IMG[PS.idleFrame];
     sleepCue=rest;
     bubbleEl.classList.toggle('sleep',rest);
-    if(rest||board||machine||table){
-      bubbleEl.setAttribute('role','button');bubbleEl.setAttribute('aria-label',machine||table?'Play '+(machine||table):board?'Ride '+bubbleTarget.rideName:'Sleep in shoebox');bubbleEl.tabIndex=0;
+    if(rest||board||machine||table||books){
+      bubbleEl.setAttribute('role','button');bubbleEl.setAttribute('aria-label',books?'Browse books':machine||table?'Play '+(machine||table):board?'Ride '+bubbleTarget.rideName:'Sleep in shoebox');bubbleEl.tabIndex=0;
     }else{
       bubbleEl.removeAttribute('role');bubbleEl.removeAttribute('aria-label');bubbleEl.removeAttribute('tabindex');
     }
@@ -9750,7 +9843,11 @@ missionRegister({id:'find.tooth',group:'Find',title:'Missing Tooth',desc:'A neig
     MH.save('p2floorSocks',null);
   }
   W.shoeOpening=(shoe,out)=>{
-    const card=shoe.card.userData.card,collar=COLLAR[card.userData.n];
+    const card=shoe.card.userData.card,n=card.userData.n,collar=COLLAR[n];
+    // Use the same photographed opening as the sock art, including the
+    // heel roll and jump drawing. The ankle sits just below the lip.
+    const lip=shoeOpenings[n];
+    if(lip)return card.localToWorld(out.set(lip[0]/SHOE_META[n].w,1-(lip[1]+10)/SHOE_META[n].h,0));
     return card.localToWorld(collar?out.set(collar[0]+.05,collar[1]-.235,0):out.set(.38,.62,0));
   };
   const sockMeshes=SHOES.map(S=>{const m=sockKit.model('none',true);
@@ -11336,7 +11433,7 @@ function frameSpeech(dt){
   if(story&&(box.classList.contains('wireTalk')||box.classList.contains('streetLesson'))){
     speechFit=1;speechShift=0;return;
   }
-  if(story&&box.classList.contains('nestTalk')&&box.offsetHeight){
+  if(story&&box.classList.contains('nestTalk')&&!INTRO.B.nestTestPose&&box.offsetHeight){
     // Fit both actors into the space above the fully laid out dialogue.
     cam.updateMatrixWorld(true);
     const bird=INTRO.bird;
@@ -11393,7 +11490,7 @@ function frame(t){
   guardRideJump();
   if(globalThis.playtestDashboard?.isOpen()||window.preparingStreet){globalThis.gameSound?.stopAmbience?.();shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   globalThis.gameSound?.tick()
-  if(invBigEl.open||globalThis.beachStudio?.open||globalThis.objectInspectionOpen?.()){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
+  if(invBigEl.open||globalThis.beachStudio?.open||globalThis.objectInspectionOpen?.()||document.getElementById("classicShelf")?.open){shoeRun.hide();last=t;requestAnimationFrame(frame);return}
   if(speechFit!==1||cam.projectionMatrix.elements[9]!==0)cam.updateProjectionMatrix();
   if(window.labEditing){shoeRun.hide();last=t;window.renderEdits();requestAnimationFrame(frame);return}
   const activity=globalThis.parkChess.active?globalThis.parkChess:globalThis.arcadePlay;
@@ -11420,6 +11517,7 @@ function frame(t){
   animScribble(moved,dt,kBall);
   shoesFrame(globalThis.compactRide?.active?0:moved,dt,pxPerUnit);   // PLAYER SHOES
   WEATHER.contactFrame(dt,moved);
+  globalThis.leafRake?.frame(dt,moved);
   groundLeaves.frame(dt,moved);
   for(const m of pieces){
     const u=m.userData;
@@ -11542,7 +11640,7 @@ const INTRO=(()=>{
  html body.opening #introBox.wireTalk,html body #introBox.streetLesson{
 
    width:min(400px,45vw - var(--ui-side))!important;min-width:0;font-size:clamp(14px,2vw,17px)!important;
-   padding:12px 17px 21px!important
+   padding-inline:17px!important;padding-bottom:21px!important
  }
  #introBox.wireTalk .in,#introBox.streetLesson .in{gap:8px}
 
@@ -11559,7 +11657,7 @@ const INTRO=(()=>{
 #introBox .tx{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;max-height:52vh;overflow:auto}
 #introBox button.word{width:auto;max-width:43%;height:auto;min-height:44px;border-radius:24px;padding:8px 14px;color:#1f1d1b;font:700 15px Nunito,sans-serif;overflow-wrap:anywhere}
 #introBox button.word[aria-label]{white-space:normal}
-#introBox b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;color:#f2d35c}
+#introBox b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:var(--dialogue-gap,4px);color:#f2d35c}
 #introBox button{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #f5efe0;background:#f2d35c;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 #introBox button svg{width:24px;height:24px}
 #introBox .try{font-size:14px;color:#f5efe0;opacity:.7;margin-top:8px}
@@ -11614,7 +11712,7 @@ const INTRO=(()=>{
 #bubble.open{transform-origin:bottom center}
 #bubble.open #bubbleText{max-height:max(48px,48vh - 115px)}
 @media(orientation:landscape) and (max-height:540px){
-  #introBox:not(.wireTalk):not(.streetLesson):not(.nestTalk){padding:10px 21px 22px!important;font-size:15px}
+  #introBox:not(.wireTalk):not(.streetLesson):not(.nestTalk){padding-inline:21px!important;padding-bottom:15px!important;font-size:15px}
   #introBox:not(.wireTalk):not(.streetLesson) .tx{max-height:34vh}
   #bubble.open{font-size:16px;line-height:1.3;padding:12px 20px 64px!important}
   #bubble.open #bubbleText{max-height:26vh}
@@ -11622,11 +11720,11 @@ const INTRO=(()=>{
 }
 #inv{display:none!important}   /* the little list of things you have (medals and so on) under the counters: not needed (owner, 22 Dec 2026) */
 body.opening #introBox .cloud{filter:none}
-body.opening #introBox .t{min-height:2.9em}
+body.opening #introBox .t{min-height:calc(2em * var(--dialogue-line,1.3))}
 #introBox button{background:#f5efe0!important;border-color:#f5efe0!important}
 body.opening :is(#mapBox,#ui,#where,#tasksBtn,#bubble,.previewTool,#shoeStick,.previewDock,#pocketButton,#gumCount,#coinCount,#mHud,#mCompass,.mfBtn){display:none!important}
 body.opening #introBox{width:min(480px,var(--ui-width))!important;box-sizing:border-box}
-@media(max-height:520px){body.opening #introBox{padding:10px 22px!important;font-size:16px!important}}
+@media(max-height:520px){body.opening #introBox{padding-inline:22px!important;padding-bottom:15px!important;font-size:16px!important}}
 /* Spoken lines sit below. Route alerts must never inherit dialogue positioning. */
 html body :is(#introBox,#bubble.open,#p2Choice,#shoeSpeech:not(.taskAlert),#ewSpeech){
  top:auto!important;left:50%!important;right:auto!important;bottom:var(--ui-bottom);
@@ -11644,9 +11742,15 @@ body:has(#shoeSpeech:not([hidden])) #ewSpeech{display:none!important}
 
 html body #introBox{
   top:auto!important;bottom:var(--ui-bottom);left:50%;right:auto;transform:translateX(-50%);
-  width:min(480px,var(--ui-width))!important;min-width:0;padding:25px 26px 15px!important
+  width:min(480px,var(--ui-width))!important;min-width:0;padding:var(--dialogue-top,25px) 26px 15px!important
 }
+/* The flipped cloud scallops dip 14px into the card. Keep all speaker
+   names below them, independently of the saved text and name sizes. */
 html body #introBox .cloud{transform:scaleY(-1)}
+#introBox .t,#bubble.open #bubbleText{line-height:var(--dialogue-line,1.3)}
+/* WebKit rounds fractional line boxes. Leave room for the last baseline
+   before the scroll container decides whether to reserve a scrollbar. */
+#introBox .t{padding-bottom:2px}
 html body #introBox:is(.wireTalk,.streetLesson)>:is(.cloud,.in){translate:0 var(--card-rise,0px)}
 html body #introBox .in{min-height:48px;position:relative}
 html body #introBox .in:has(button:not(.word)[style*="flex"]){padding-right:60px}
@@ -11659,8 +11763,7 @@ html body #introBox.huntLesson .in:has(.declineHelp[style*="flex"]){padding-righ
 html body #introBox.huntLesson .in:has(.declineHelp[style*="flex"])>button{position:static}
 body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.previewDock){display:none!important}
 @media(max-height:620px){
- html body #introBox{padding:19px 20px 10px!important;font-size:14px!important}
- html body #introBox:is(.wireTalk,.streetLesson) b{margin-bottom:3px}
+ html body #introBox{padding:var(--dialogue-top,26px) 20px 14px!important;font-size:14px!important}
  html body #introBox .t{min-height:0}
 }
 @media(min-width:680px){
@@ -12062,10 +12165,36 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       if(d<0.05){G.x=tx;G.z=tz;G.y=ty;G.tx=null;G.fly=false;const f=G.onArrive;G.onArrive=null;if(f)f()}
       else{const flightDt=escort&&!escort.leading?Math.min(.15,playFrameSeconds):dt;
         const st=Math.min(d,G.speed*flightDt);G.x+=dx/d*st;G.z+=dz/d*st;G.y+=dy/d*st;if(Math.hypot(dx,dz)>0.01){hx=dx;hz=dz}}}
+    b.escortHop=b.escortPeck=0;
+    if(escort?.toNest&&!G.fly&&!escort.arrived){
+      const a=escort;
+      // One delighted bounce just after touchdown, independent of card timing.
+      if(a.joyTime==null&&!a.leading)a.joyTime=0;
+      if(a.joyTime!=null&&a.joyTime<.52){
+        a.joyTime+=dt;
+        const u=clamp((a.joyTime-.13)/.36,0,1);
+        b.escortHop=4*u*(1-u);
+      }
+      if(a.leading){
+        if(a.waiting){
+          a.checkTime=0;
+          a.waitTime=(a.waitTime||0)+dt;
+          const t=a.waitTime%5.6;
+          a.peckWeight=birdSS(1.55,1.75,t)*(1-birdSS(1.81,2.14,t));
+        }else{
+          a.waitTime=0;
+          a.peckWeight=Math.max(0,(a.peckWeight||0)-dt*5);
+          a.checkTime=((a.checkTime||0)+dt)%6.4;
+          // The existing turn-before-step guard plants the feet during a check.
+          if(a.checkTime>5.72){hx=P.x-G.x;hz=P.z-G.z}
+        }
+        b.escortPeck=a.peckWeight;
+      }
+    }
     if(G.hop){G.hop-=dt;if(G.hop<0)G.hop=0}
     const hopY=G.hop?Math.abs(Math.sin(G.hop*Math.PI*3.3))*0.12:0;
     b.x=G.x;b.z=G.z;b.flee=G.fly?1:0;b.h=G.fly?1:0;
-    b.m.position.set(G.x,G.y+hopY,G.z);
+    b.m.position.set(G.x,G.y+hopY+.185*b.escortHop,G.z);
     if(Math.hypot(hx,hz)>.001){
       const theta=Math.atan2(hx,hz);
       if((trip?.phase==='walk'||escort?.leading)&&Number.isFinite(b.dir)){
@@ -12381,7 +12510,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     window.paintResident(sidewalkPair[0],dt,-.35,1,ghostTurn?'Talk':'Idle');
     window.paintResident(sidewalkPair[1],dt,.35,-1,mountainTurn?'Talk':'Idle');
   }
-  function clearAll(){resetEscort();resetChase();finishNestRest();homeClimb=null;I.ending=false;G.lastCue=null;clearLanding();trip=null;I.inCircle=I.followWait=false;nestFocus=0;if(frameRoom!==1)cam.clearViewOffset();frameRoom=cardRoom=roomStart=roomTarget=1;box.style.setProperty("--card-rise","0px");I.wireFalling=false;I.releasePerch();coffeeCorner.reset();clearRopeDemo();rebuild.stop();trailPan=null;clearGumFlights();clearPair();resetCloseup();P.jumping=false;endShot();G.hop=0;G.strut=null;G.onArrive=null;G.tx=null;G.glide=null;I.spot=null;I.kick=0;I.atNest=I.ending=false;hush();clearMounds();if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
+  function clearAll(){clearNestTest();clearNestBeat();resetEscort();resetChase();finishNestRest();homeClimb=null;I.ending=false;G.lastCue=null;clearLanding();trip=null;I.inCircle=I.followWait=false;nestFocus=0;if(frameRoom!==1)cam.clearViewOffset();frameRoom=cardRoom=roomStart=roomTarget=1;box.style.setProperty("--card-rise","0px");I.wireFalling=false;I.releasePerch();coffeeCorner.reset();clearRopeDemo();rebuild.stop();trailPan=null;clearGumFlights();clearPair();resetCloseup();P.jumping=false;endShot();G.hop=0;G.strut=null;G.onArrive=null;G.tx=null;G.glide=null;I.spot=null;I.kick=0;I.atNest=I.ending=false;hush();clearMounds();if(I.firstGum){MH.remove(I.firstGum.m);I.firstGum=null}if(I.mark){MH.remove(I.mark);I.mark=null}
     W.laces.forEach(l=>l.m.visible=false);cnt.style.display='none';I.hold=false;B.guide=false;I.cam=null;B.grip=null;
     for(const e of BIRD_EMO.pool)if(e.b===B){e.b=null;e.m.visible=false}I.lockInput=false;I.allow=null}
   function startHang(){
@@ -12938,7 +13067,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
         const score=g=>gumGap(g)+(Math.abs(P.z-g.z)>SWALK_W?6:0)+
           ((P.x-g.x)*Math.sin(view)+(P.z-g.z)*Math.cos(view)<0?9:0);
         const target=returning?null:I.gum.reduce((a,b)=>score(a)<=score(b)?a:b);
-        escort={target,leading:false,waiting:false,approach:Math.max(7,Math.hypot(G.x-x,G.z-z)/1.65)};
+        escort={target,toNest:returning,leading:false,waiting:false,approach:Math.max(7,Math.hypot(G.x-x,G.z-z)/1.65)};
       }
       const d=Math.hypot(G.x-x,G.z-z),y=surfaceY(x,z);
       // Descend on approach. Keep the final destination fixed for touchdown.
@@ -12998,10 +13127,52 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(d<3.2&&!I.atNest&&!G.fly&&!escort){I.atNest=true;play(gumN()===9?'countLast':gumN()>=5?'countMid':'count',null,{count:gumN()})}
     if(d>4.5)I.atNest=false;
   }
+  // Keep the ten-piece save until the actual toss, so leaving during
+  // the joke or the request cannot silently finish the repair.
+  let nestBeat=null;
+  function clearNestBeat(){
+    B.nestLookDown=0;
+    if(!nestBeat)return;
+    setZoom(1);
+    const {twig}=nestBeat;
+    scene.remove(twig);
+    for(const branch of twig.children)branch.geometry.dispose();
+    twig.children[0].material.dispose();
+    nestBeat=null;
+  }
   function handoff(){
     resetChase();clearLanding();
-    I.stage='handoff';cnt.style.display='none';save();if(I.mark){MH.remove(I.mark);I.mark=null}
-    play('pass',()=>{rebuild.start(()=>{G.hop=0.9;play('follow',follow)})});
+    I.stage='handoff';cnt.style.display='none';I.allow={};
+    const twig=new THREE.Group(),wood=new THREE.MeshBasicMaterial({color:0x4a271b});
+    twig.name='Loose nest twig';
+    function stick(length,r,x,y,angle){
+      const branch=new THREE.Mesh(new THREE.CylinderGeometry(r*.63,r,length,6),wood);
+      branch.rotation.z=angle;branch.position.set(x,y,0);twig.add(branch);
+    }
+    stick(.51,.039,0,0,1.42);
+    stick(.21,.026,.096,.05,-.74);
+    const yaw=Math.atan2(P.x-NEST.x,P.z-NEST.z);
+    twig.position.set(NEST.x+.36*Math.sin(yaw),NEST.y+.09,NEST.z+.36*Math.cos(yaw));
+    twig.rotation.y=yaw;
+    scene.add(twig);
+    nestBeat={twig,t:0};
+  }
+  function stepNestBeat(dt){
+    const {twig}=nestBeat,t=nestBeat.t+=dt;
+    const u=clamp((t-.32)/.78,0,1);
+    twig.position.y=NEST.y+.09-2.24*u*u;
+    twig.rotation.z=.14*Math.sin(t*22)*(1-u)+4.45*u;
+    twig.visible=u<1;
+    B.nestLookDown=birdSS(.48,.84,t)*(1-birdSS(1.15,1.49,t));
+    if(t<1.7)return;
+    clearNestBeat();
+    play('pass',()=>play('toss',null,{},()=>{
+      inp.J=false;I.allow={J:true};
+      I.task={done:()=>P.jumping&&!P.grounded,fn:()=>{
+        I.allow=null;save();
+        rebuild.start(testNest);
+      }};
+    }));
   }
   // Guide route to the treehouse.
   // a walkable route on a 1-unit grid (8 neighbours), then trimmed to the corners that need turning
@@ -13026,7 +13197,51 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     return top?T.m.localToWorld(new THREE.Vector3(...top)):
       new THREE.Vector3(T.pit[0]+1.0744,T.y0+1.9008,T.pit[1]-.528);
   }
-  function follow(){
+  // All beats use the same guide, repaired mesh and street camera.
+  let nestTest=null;
+  function clearNestTest(){
+    if(!nestTest)return;
+    nestTest=B.nestTestPose=null;
+    setZoom(1);
+  }
+  function testNest(){
+    I.stage='handoff';
+    clearGuideReaction();
+    nestTest={t:0,phase:'bounce',age:0,close:0};
+    B.nestTestPose={wing:0,squash:0,fluff:0,closed:0,peek:0,down:0};
+  }
+  function stepNestTest(dt){
+    const a=nestTest,p=B.nestTestPose;
+    const phase=id=>{if(nestTest===a){a.phase=id;a.age=0}};
+    a.t+=dt;a.age+=dt;
+    const t=a.t,age=a.age;
+    a.close=birdSS(0,.59,t);
+    let height=0,wing=0,squash=0;
+    for(const [start,duration,lift] of [[.69,.34,.12],[1.39,.49,.36],[2.24,.82,1.04]]){
+      const u=clamp((t-start)/duration,0,1),air=4*u*(1-u);
+      height+=lift*air;wing+=Math.sqrt(lift)*air;
+      const press=(at,width)=>Math.max(0,1-Math.abs(t-at)/width);
+      squash+=.68*press(start-.09,.10)+(.36+.56*lift)*press(start+duration+.06,.13);
+    }
+    const rest=birdSS(3.25,3.68,t);
+    const wake=a.phase==='peek'?birdSS(0,.45,age):a.phase==='ask'||a.phase==='leave'?1:0;
+    const rise=a.phase==='leave'?birdSS(0,.35,age):0;
+    G.y=NEST.y+.305+height-.055*rest*(1-wake);
+    Object.assign(p,{wing,squash,fluff:rest*(1-wake)*(.72+.28*Math.sin((t-3.25)*19)*Math.exp(-4*Math.max(0,t-3.25))),
+      closed:rest*(1-rise),peek:wake*(1-rise),down:wake*(1-rise)});
+    if(a.phase==='bounce'&&t>=3.76){
+      phase('rest');play('nestSigh',()=>phase('peek'));
+    }else if(a.phase==='peek'&&age>=.65){
+      phase('ask');play('nestAsk',()=>phase('leave'));
+    }else if(a.phase==='leave'){
+      a.close=1-birdSS(0,.55,age);
+      if(age>=.55){
+        clearNestTest();
+        follow(true);
+      }
+    }
+  }
+  function follow(invite=false){
     I.stage='follow';save();B.guide=true;
     const perch=ladderPerch();
     const x=perch.x+1.65,z=perch.z;
@@ -13036,7 +13251,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     path.push([x,z]); // The last grid cell can be half a step off the circle.
     I.path=path;
     const [bx,bz]=path[0],lead=Math.min(1,1.1/(Math.hypot(bx-ax,bz-az)||1));
-    trip={perch,path,index:0,phase:'down',time:0,waiting:false,from:[G.x,G.y,G.z],
+    trip={perch,path,index:0,invite,phase:'down',time:0,waiting:false,from:[G.x,G.y,G.z],
       touchdown:[ax+(bx-ax)*lead,az+(bz-az)*lead]};
     I.inCircle=I.followWait=false;
     G.fly=true;G.tx=G.glide=G.onArrive=null;G.hop=0;
@@ -13044,12 +13259,16 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   function advanceTrip(dt){
     const a=trip,{perch,path}=a;
     a.time+=dt;
+    if(a.phase==='invite')return;
     if(a.phase==='down'){
       const [x,y,z]=a.from,[tx,tz]=a.touchdown;
       const u=Math.min(1,a.time/1.05);
       G.x=x+(tx-x)*u;G.z=z+(tz-z)*u;
-      G.y=y+(surfaceY(tx,tz)-y)*ease(u)+.18*Math.sin(Math.PI*u);
-      if(u===1){a.phase='walk';a.time=0;G.fly=false}
+      G.y=y+(surfaceY(tx,tz)-y)*ease(u)+(a.invite?.64:.18)*Math.sin(Math.PI*u);
+      if(u===1){
+        a.phase=a.invite?'invite':'walk';a.time=0;G.fly=false;
+        if(a.invite)play('follow',()=>{a.phase='walk'});
+      }
       return;
     }
     const near=Math.hypot(G.x-perch.x,G.z-perch.z)<2.35;
@@ -13090,7 +13309,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     if(f===1)a.index++;
   }
   function followFrame(){
-    if(I.ending)return;
+    if(I.ending||trip?.phase==='invite')return;
     const inside=!!landing?.contains();
     if(inside!==I.inCircle){
       I.inCircle=inside;I.mark.visible=!inside&&landing.mesh.visible;
@@ -13117,6 +13336,8 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       I.mark.visible=landing.mesh.visible&&!I.inCircle;
       if(landing.mesh.visible)I.mark.material.color.copy(landing.pulse());
     }
+    if(nestTest){stepNestTest(dt);return}
+    if(nestBeat){stepNestBeat(dt);return}
     if(rebuild.active){rebuild.step(dt);return}
     if(I.arrived&&P.grounded&&!I.cam){endShot();controls()}
     if(I.task&&I.task.done(dt)){const f=I.task.fn;hush();f()}
@@ -13127,7 +13348,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   const openingSounds=[[5.23,'underline'],[7.22,'crown'],[openAt+1.28+1.55,'carDoor'],
     [openAt+1.28+4.22,'spray'],[openAt+1.28+6.09,'carDoor']];
   // Action prompts must still accept their requested walk or jump.
-  I.inConversation=()=>rebuild.active||(!I.hold&&!waitForAction&&G.speaking&&box.style.display==='block');
+  I.inConversation=()=>!!nestTest||!!nestBeat||rebuild.active||(!I.hold&&!waitForAction&&G.speaking&&box.style.display==='block');
   I.holdStep=dt=>{
     if(I.inConversation()&&(state==='play'||state==='near')){
       shoeStick.release();dragging=false;
@@ -13212,7 +13433,7 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
     restoreIntro({stage:followBird?'follow':'gum',first:true,got});
     const [x,z]=collect?SPOTS[0]:[NEST.x,NEST.z];
     if(!followBird){
-      const distance=collect?3.8:5.5;
+      const distance=collect?3.8:14;
       const angle=collect?Math.PI:0;
       for(const turn of [0,.35,-.35,.8,-.8,1.57,-1.57,Math.PI]){
         const px=x+Math.cos(angle+turn)*distance,pz=z+Math.sin(angle+turn)*distance;
@@ -13323,10 +13544,12 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
   let nestFocus=0;
   I.camBlend=dt=>{
     sidewalkCloseup(dt);
-    const focus=I.inConversation()&&['gum','handoff','follow'].includes(I.stage);
+    const rising=I.stage==='gum'&&landing&&G.fly&&MH.near(NEST.x,NEST.z,5);
+    const focus=rising||I.stage==='handoff'||(I.inConversation()&&['gum','follow'].includes(I.stage));
     nestFocus+=((focus?1:0)-nestFocus)*(1-Math.exp(-6*dt));
     if(nestFocus>.001&&!I.cam){
-      const push=rebuild.focus,target=rebuild.active?NEST:G;
+      const twigShot=nestBeat?birdSS(0,.39,nestBeat.t)*(1-birdSS(1.15,1.69,nestBeat.t)):0;
+      const push=nestTest?.close??(twigShot||rebuild.focus),target=rebuild.active||nestTest?NEST:G;
       const pair=(I.stage==='handoff'||I.ending)?nestFocus*(1-push):0;
       const back=Math.hypot(cam.position.x-P.x,cam.position.z-P.z)||1;
       const pull=pair*(I.ending?1.34:.97)/back;
@@ -13336,17 +13559,22 @@ body:has(#introBox.huntLesson) :is(#ui,#mapBox,#pocketButton,#shoeStick,.preview
       // Rise with the repair push to see over the solid front rim.
       cam.position.y+=(NEST.y+.98-cam.position.y)*push;
       const distance=Math.hypot(cam.position.x-target.x,cam.position.z-target.z);
-      const height=rebuild.active?NEST.y+.55:G.y+.24;
+      // Keep the perch steady throughout the bounces, then favor the face.
+      const height=nestBeat?NEST.y-.25:
+        nestTest?NEST.y+1.02-.66*birdSS(3.11,3.71,nestTest.t):
+        rebuild.active?NEST.y+.55:G.y+.24;
       let pitch=Math.atan2(height-cam.position.y,distance)-cam.fov*Math.PI/180*.12*(1-push);
       if(pair){
         const low=Math.atan2(P.y-BALL_R-.1-cam.position.y,back*(1+pull));
         const high=Math.atan2(G.y+(I.ending?1.16:.58)-cam.position.y,distance);
         pitch+=((low+high)*.5-pitch)*pair;
       }
-      if(rebuild.active){
+      if(rebuild.active||nestTest||nestBeat){
         // Leave enough width for the outermost hammer even in portrait.
         const span=Math.min(1,cam.aspect)*2*distance*Math.tan(cam.fov*Math.PI/360);
-        setZoom(1+push*(clamp(span/2.95,.65,2.35)-1));
+        const close=nestTest?birdSS(3.1,3.8,nestTest.t):0;
+        const zoom=nestTest?clamp(span/(2.58-1.18*close),.65,3.2+2*close):clamp(span/2.95,.65,2.35);
+        setZoom(1+push*(zoom-1));
       }
       cam.getWorldDirection(_t);
       cam.rotateX((pitch-Math.asin(clamp(_t.y,-1,1)))*nestFocus);
@@ -13702,7 +13930,7 @@ const P2=(()=>{
   // ---- Show early earnings without starting the clock, shops or jobs. ----
   const css=document.createElement('style');css.textContent=`
 #p2Choice{position:fixed;left:50%;bottom:var(--ui-bottom);transform:translateX(-50%);display:none;width:min(520px,var(--ui-width));box-sizing:border-box;padding:16px 24px 24px;border-radius:16px;background:rgba(26,26,26,.94);font:17px/1.45 Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;z-index:21;color:#f5efe0}
-#p2Choice b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;color:#f2d35c}
+#p2Choice b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:var(--dialogue-gap,4px);color:#f2d35c}
 #p2Choice .opts{display:flex;gap:16px;margin-top:16px}
 #p2Choice button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:2px solid #f5efe0;border-radius:12px;background:#2e2e2e;color:#f5efe0;font:16px Nunito,Arial Rounded MT Bold,ui-rounded,sans-serif;cursor:pointer}
 #p2Choice button:hover{background:#3a3a3a}
@@ -13796,7 +14024,7 @@ const P2=(()=>{
     // Other stories also use ST.running, even before the first visit in a playtest.
     if(welcoming&&!inHome()){welcoming=ST.running=false;ui().hush();closeSockChoice()}
   });
-  ST.reset=()=>{giftPreview=false;welcoming=false;HYDRANT_MOMENT.reset();SIDEWALK_PUP.reset();globalThis.SKATE_LESSONS?.reset();globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();globalThis.catieQuest?.reset();for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;
+  ST.reset=()=>{giftPreview=false;welcoming=false;HYDRANT_MOMENT.reset();SIDEWALK_PUP.reset();globalThis.SKATE_LESSONS?.reset();globalThis.BLOCK_STORY?.reset();globalThis.LEND?.reset();globalThis.BLOOM?.reset(true);if(globalThis.DAY)DAY.reset();if(globalThis.WEATHER)WEATHER.reset();if(globalThis.STORY)STORY.reset();if(globalThis.LOST)LOST.reset();globalThis.catieQuest?.reset();globalThis.leafRake?.reset();for(const c of COINS)MH.remove(c.m);COINS.length=0;OWN.fridge=false;
   const home=INTERIOR.rooms.treehouse;
   if(home)floorSocksMesh(home);
   if(home?.fridge){home.fridge.visible=false;home.blocks=home.blocks.filter(b=>b!==home.fridgeBlock)}

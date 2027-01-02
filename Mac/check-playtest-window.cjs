@@ -9,7 +9,7 @@ function extract(start,end){
 const scenes=vm.runInNewContext(extract('const playTabs=', 'function playCard(')+
  "\nplayTabs.find(tab=>tab.title==='Scenes').groups.flatMap(([,rows])=>rows.map(([id])=>id))",
  {rigBatches:[['Test · Ink']]})
-assert.deepEqual([...scenes],['scene','treehouse','playground','bodega','tricks','cinema','arcade','soda209','water','example'])
+assert.deepEqual([...scenes],['scene','treehouse','hardware','playground','bodega','tricks','cinema','arcade','soda209','water','example'])
 const item=x=>({artId:'bench',layer:'Props',x})
 const messages=[],writes=[]
 const c=vm.createContext({project:{world:{P1:item(1),P2:item(2)}},page:'Home',testing:false,locked:false,

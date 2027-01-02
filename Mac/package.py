@@ -4,6 +4,8 @@ import shutil,base64
 out=Path(sys.argv[1])
 shutil.copytree('Mac/Catie',out/'Catie',dirs_exist_ok=True)
 inspector=Path('Mac/object-inspector.js').read_text()
+for folder in ['Bike-Skins','Scooter-Skins']:
+    shutil.copytree('Mac/'+folder,out/folder,dirs_exist_ok=True)
 shutil.copyfile('Mac/Posters.html',out/'Posters.html')
 shutil.copytree('Mac/Posters',out/'Posters',dirs_exist_ok=True)
 # Existing placements keep their art. Only the new press writes the active catalog.
@@ -39,7 +41,7 @@ def patch(a,b):
  global game
  assert game.count(a)==1,a
  game=game.replace(a,b)
-patch('/*FALLEN_LEAVES*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ('fallen-leaves','shore-finds','stone-skipping')))
+patch('/*FALLEN_LEAVES*/','\n'.join(Path('Mac/'+name+'.js').read_text() for name in ('fallen-leaves','leaf-rake','shore-finds','stone-skipping')))
 patch('/*CABIN_REPAIRS*/',Path('Mac/cabin-repairs.js').read_text())
 patch('/*NEIGHBORHOOD_DOORS*/',Path('Mac/neighborhood-doors.js').read_text())
 patch('/*SCHOOL_PAINT*/',Path('Mac/school-paint.js').read_text())
@@ -158,7 +160,7 @@ catalog=json.loads(Path('Mac/Game/catalog.json').read_text())
 patch('/*MAP_DATA*/',json.dumps({k:catalog[k] for k in ['lots','trees','props','edge','reach']},separators=(',',':')))
 for marker, block in zip(['/*LOT_EDITS*/','/*TREE_EDITS*/','/*PROP_EDITS*/'],Path('Mac/environment.js').read_text().split('// NEXT STAGE')):
  patch(marker,block)
-patch('globalThis.LOST=LOST;', 'globalThis.LOST=LOST;\n'+inspector+'\n'+Path('Mac/catie-book.js').read_text()+'\n'+Path('Mac/catie-quest.js').read_text().replace('Catie/Cover.webp','data:image/webp;base64,'+base64.b64encode((out/'Catie/Cover.webp').read_bytes()).decode())+'\n')
+patch('globalThis.LOST=LOST;', 'globalThis.LOST=LOST;\n'+inspector+'\n'+Path('Mac/classic-prints.js').read_text()+'\n'+Path('Mac/classic-books.js').read_text()+'\n'+Path('Mac/catie-book.js').read_text()+'\n'+Path('Mac/catie-quest.js').read_text().replace('Catie/Cover.webp','data:image/webp;base64,'+base64.b64encode((out/'Catie/Cover.webp').read_bytes()).decode())+'\n')
 patch('</body>', '<script src="runtime.js"></script></body>')
 (out/'Park.html').write_text(game)
 rig=Path('Mac/residents.js').read_text()+'\n'+Path('Mac/study-art.js').read_text()+'\n'+lab.split('<script>')[1].split('</script>')[0]
@@ -271,6 +273,13 @@ import os
 if os.environ.get('SCRIBBLE_HEIGHT_EDIT'):
     request=json.loads(Path(os.environ['SCRIBBLE_HEIGHT_EDIT']).read_text())
     editor=editor.replace('null/*APPROVED_HEIGHT_EDIT*/',json.dumps(request,allow_nan=False))
+for vehicle in ['Bike','Scooter']:
+    folder=out/(vehicle+'-Skins')
+    rides=[dict(r,group=vehicle+' skins') for r in json.loads((folder/'skins.json').read_text())]
+    for ride in rides:
+        for part in ['thumb','sample','front','reverse','strip']:
+            if not (folder/ride[part]).is_file(): raise FileNotFoundError(ride[part])
+    editor=editor.replace('const catalogState=', 'const '+vehicle.lower()+'SkinRows='+json.dumps(rides)+'\nconst catalogState=',1)
 wallCatalogs={}
 for section,prefix in [('Posters','poster'),('Vinyl','vinyl')]:
     entries=json.loads((out/'Posters'/(section.lower()+'.js')).read_text().split('=',1)[1])

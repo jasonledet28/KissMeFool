@@ -9,6 +9,10 @@ function ordinaryPair(){
   !globalThis.LUCKY_LACES?.equipped?.()&&!globalThis.DESIGNER_LACES?.equipped?.()&&
   !globalThis.DESIGNER_SHOES?.equipped?.()&&!SHOES.some(s=>s.card.userData.card.userData.wearingSock)
 }
+// During a loan, the wearer's own shoes shrink around their ankles just
+// as the legs settle into the player's pair. Run it in reverse on exit.
+function personalShoeSize(join){return 1-ease((join-.813)/.182)}
+function cuffBlend(join){return ease((join-.785)/.215)}
 // A forward step follows the street, even as the player looks around.
 // Lay out the two tracks before ground tests, shadows and gum attachment
 // so all three use the same toe point as the mesh.
@@ -96,6 +100,28 @@ function walkFoot(S,m,attr){
  footOffset.set(-SHOE_L*.5-21*SHOE_PU,0,0).multiply(S.card.scale)
  m.position.copy(S.card.position).add(footOffset.applyQuaternion(m.quaternion))
 }
+// The drawing and the 3D actor ask for the same foot at different points
+// in the frame. Deform it once per fresh shoePose, before reading the lip.
+function streetFoot(S,f){
+ if(f.step===S.q)return
+ walkFoot(S,f.m,f.attr)
+ f.step=S.q
+}
+const lipCenter=V(),lipRight=V(),lipUp=V(),lipRay=V()
+function projectStreetLip(foot,out){
+ // Match streetInk's level view around the sole, including its two-degree
+ // roll. A normal perspective projection puts the ankle through the vamp.
+ const center=foot.localToWorld(lipCenter.set(21,0,0))
+ const right=lipRight.set(1,0,0).applyQuaternion(cam.quaternion)
+ const up=lipUp.set(0,1,0).applyQuaternion(cam.quaternion)
+ out.sub(center)
+ const x=out.dot(right),z=out.z*right.x-out.x*right.z
+ const y=.99939*out.y+.03490*z-.014
+ out.copy(center).addScaledVector(right,x).addScaledVector(up,y)
+ // Sink the joint behind the rim along the sightline, without shifting
+ // the projected endpoint. The shoe should hide the end of the sock.
+ out.addScaledVector(lipRay.subVectors(out,cam.position).normalize(),.042)
+}
 const soleUp=V(),gripUp=V(),deckTilt=new T.Quaternion()
 function skateFoot(ride,j,m,attr,plane){
  const s=ride.skating
@@ -152,8 +178,9 @@ function syncFeet(active=true){
   if(n!=='jump'&&!/^s(?:[12]_f[1-4]|3_f[1-5])$/.test(n))continue
   if(S.stepYaw!=null&&!wire&&!skating){
    m.material=streetInk
-   walkFoot(S,m,attr)
+   streetFoot(S,pair[j])
   }else{
+   pair[j].step=null
    m.material=boarding?streetInk:shoeToon
    const bow=!wire&&!skating&&S.bow?.active===n?S.bow:null
    // Airborne cards share the jump drawing. On the wire the whole high-top

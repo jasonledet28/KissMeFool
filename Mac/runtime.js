@@ -1283,7 +1283,7 @@ window.runLab=async data=>{
   const shop=data.mode==='soda209'&&Array.from(editableObjects.values()).find(r=>
    (r.modelId||r.o.artId)==='soda209'&&!r.hidden&&!r.o.deleted)
   const venue=data.mode==='cinema'||data.mode==='arcade'
-  const approach=data.mode==='playground'?globalThis.catieQuest.approach:data.mode==='bodega'?bodegaApproach():venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
+  const approach=data.mode==='hardware'?globalThis.leafRake.approach():data.mode==='playground'?globalThis.catieQuest.approach:data.mode==='bodega'?bodegaApproach():venue?window.venueApproach(data.mode):shop&&sodaApproach(shop)
   const start=approach?{x:approach.x,z:approach.z}:preview==='grass'?{x:TREEHOUSE.pit[0]+5,z:TREEHOUSE.pit[1]}:preview&&preview!=='water'?{...START}:data.mode==='water'?{x:PIER.x,z:PIER.z0+5}:data.start
   const subject=readers[data.readerPreview]
   if(subject){
@@ -1318,6 +1318,7 @@ window.runLab=async data=>{
    P.yaw=approach.yaw
    if(data.mode==='bodega')lookPitch=approach.pitch
   }
+  else if(data.mode==='hardware')console.warn('Hardware is missing. Starting at your scene pin.')
   else if(data.mode==='bodega')console.warn('No clear Bodega approach. Starting at your scene pin.')
   else if(venue)console.warn('This entrance is missing from the scene.')
   else if(data.mode==='soda209')console.warn('209 Soda Station is missing from this scene.')

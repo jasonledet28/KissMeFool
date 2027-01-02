@@ -752,35 +752,87 @@
     "event": "After the last pickup, Pigeon lands in front of the shoes and leads them back on foot.",
     "cards": [
       {
-        "text": "Ya did it! Follow me to my nest...",
+        "text": "Ten pieces! You actually did it!",
         "speaker": "Pigeon",
         "button": "auto",
-        "seconds": 3,
+        "seconds": 1.6,
         "icon": "star"
+      },
+      {
+        "text": "C’mon, I’ll show ya my nest.",
+        "speaker": "Pigeon",
+        "button": "auto",
+        "seconds": 2
       }
     ]
   },
   "pass": {
     "group": "FTUE",
     "title": "Hand over the gum",
-    "event": "Nest is repaired",
+    "event": "A twig drops through the nest. Pigeon looks down, then back at the shoes.",
     "cards": [
       {
-        "text": "I knew you were a good egg! Throw me the gum.",
+        "text": "See what I’m workin’ with here?",
         "speaker": "Pigeon",
-        "button": "next"
+        "button": "auto",
+        "seconds": 1.8,
+        "icon": "worry"
+      }
+    ]
+  },
+  "toss": {
+    "group": "FTUE",
+    "title": "Jump to toss the gum",
+    "event": "Jump once to send the gum to Pigeon. No aiming needed.",
+    "cards": [
+      {
+        "text": "Toss me the gum!",
+        "speaker": "Pigeon",
+        "button": "wait",
+        "hint": "",
+        "icon": "none"
+      }
+    ]
+  },
+  "nestSigh": {
+    "group": "FTUE",
+    "title": "The nest holds",
+    "event": "Pigeon settles with both eyes closed after three bounces.",
+    "cards": [
+      {
+        "text": "Ahhhhh.",
+        "speaker": "Pigeon",
+        "button": "auto",
+        "seconds": 1.45,
+        "icon": "none"
+      }
+    ]
+  },
+  "nestAsk": {
+    "group": "FTUE",
+    "title": "One eye open",
+    "event": "Pigeon looks down at the shoes.",
+    "cards": [
+      {
+        "text": "Hey... where do you live?",
+        "speaker": "Pigeon",
+        "button": "auto",
+        "seconds": 2.25,
+        "icon": "none"
       }
     ]
   },
   "follow": {
     "group": "FTUE",
-    "title": "A fixed nest",
-    "event": "Pigeon flies to the treehouse",
+    "title": "Come along",
+    "event": "Pigeon jumps out of the nest and invites the shoes along.",
     "cards": [
       {
-        "text": "C’mon. I wanna show you something.",
+        "text": "C’mon!",
         "speaker": "Pigeon",
-        "button": "check"
+        "button": "auto",
+        "seconds": 1.15,
+        "icon": "none"
       }
     ]
   },

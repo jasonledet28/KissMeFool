@@ -149,7 +149,7 @@ function dressHighTop(shoe,look,map,side,badge){
  const upper=shoe.children[0],finish=globalThis.WEATHER?.shoeFinish
  upper.material=new T.ShaderMaterial({
   side:T.DoubleSide,defines:map?{SHOP_PRINT:1,TEAM_NUMBER:look.print==='home-team'?1:0,
-   PINE_PANEL:look.print==='evergreen'?1:0}:look.mud?{MUD:1}:{},
+   PINE_PANEL:look.print==='evergreen'?1:0}:look.mud?{MUD:1}:look.roundCap?{ROUND_CAP:1}:{},
   uniforms:{canvasColor:{value:rgb(ground??0xfff9ea)},smileColor:{value:rgb(look.smile)},
    badge:{value:badge},printMap:{value:map},
    uDirt:{value:0},uGum:{value:0},uCastCoat:{value:new T.Vector4(0,0,0,side)}},
@@ -196,6 +196,11 @@ function dressHighTop(shoe,look,map,side,badge){
       #endif
      #else
       color=canvasColor;
+      #ifdef ROUND_CAP
+       // Same parabola as the piping on the small cinema high-tops.
+       float side=pt.x/16.1;
+       if(pt.z>13.2 && pt.y<8.1+14.*(1.-side*side))color=tint.rgb;
+      #endif
      #endif
      vec2 d=(pt.zy-vec2(badge.y,23.4))/vec2(5.52,6.6);
      if((badge.x==2. || pt.x*badge.x>0.) && dot(d,d)<1.)color=smileColor;
@@ -214,11 +219,12 @@ function dressHighTop(shoe,look,map,side,badge){
 
 function dressShin(shin,r,tag,sock,map){
  // Local Y ranges from -.5 at the ankle to .5 at the knee.
- const {top,cloth,bands}=sock
+ const {top,cloth,bands}=sock,pieces=[]
  if(sock.print&&!map)return
  const sleeve=(color,a,b,width)=>{
   const piece=rod(shin,color,r+width,V(0,a,0),V(0,b,0),r+width,32)
   paintMesh(piece,tag)
+  pieces.push(piece)
   return piece
  }
  const cuff=sleeve(cloth??paper,-.49,top,2.2)
@@ -249,6 +255,7 @@ function dressShin(shin,r,tag,sock,map){
   sleeve(bands[0],top-.135,top-.065,2.5)
   sleeve(bands[1],top-.235,top-.165,2.5)
  }
+ return pieces
 }
 
 function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
@@ -457,9 +464,10 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const joint=egg(root,color,0,0,0,r)
   const tag=(id==='r27'||court)?(side<0?215:216):side<0?165:166
   for(const mesh of [thigh,shin,joint])paintMesh(mesh,tag)
+  let sockPieces
   if(look?.sock&&!edited&&!replaced(leg.l)){
    if(look.sock.print)sockMap??=townFabricMap(look.sock.print,true)
-   dressShin(shin,r,tag,look.sock,sockMap)
+   sockPieces=dressShin(shin,r,tag,look.sock,sockMap)
   }
   if(id==='r15'){
    // Keep the denim over the sneaker collar through knee flexion.
@@ -492,7 +500,7 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
   const turnout=id==='pip'?1.1:id==='r21'?.42:suit?1.19:id==='king'?1.20:.94
   const x=foot.origin.x-ankleZ*sin(turnout)*side*(suit?.44:1)
   const length=max(18,leg.origin.y-ankleY)
-  legs.push({side,dx,dy,hip,shoe,shin,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
+  legs.push({side,dx,dy,hip,shoe,shin,sockPieces,thigh,joint,x,sole,ankleY,ankleZ,turnout,length})
  }
  // Fit the print to both outer toes in Stand, using the actual soles
  // (including custom shoes). Keep it stable through a stride or turn.
@@ -549,10 +557,18 @@ function makeTownLegs(root,body,parts,key,bundle,fit,savedShorts=false){
    root.userData.soleLift=min(root.userData.soleLift,shoe.position.y+low)
    shoe.rotation.set(pitch,turn,0)
    pivot.set(0,ankleY,ankleZ).applyQuaternion(shoe.quaternion).add(shoe.position)
-   const collars=root.userData.borrowedShoes
-   if(collars){
-    const left=collars[0].x<collars[1].x
-    pivot.copy(collars[left===(side<0)?0:1])
+   // Fold the departing shoe into its own ankle in midair. On the way
+   // out use the same motion in reverse and restore the custom scale.
+   const {shoeJoin:join,borrowedShoes:collars}=root.userData
+   if(join){
+    shoe.position.sub(pivot)
+    if(collars){
+     const left=collars[0].x<collars[1].x
+     pivot.lerp(collars[left===(side<0)?0:1],cuffBlend(join))
+    }
+    const size=personalShoeSize(join)
+    shoe.scale.multiplyScalar(max(size,.001))
+    shoe.position.multiplyScalar(size).add(pivot)
    }
    hip.copy(l.hip).applyQuaternion(body.quaternion).add(body.position)
    // Bend in the plane through the hip and ankle. Preserve the saved

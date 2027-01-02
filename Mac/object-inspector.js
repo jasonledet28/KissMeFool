@@ -17,22 +17,34 @@
  #objectInspector .bound>.left:after{transform:scaleX(-1)}
  #objectInspector .bound>.old{pointer-events:none}
  #objectInspector .bound:before{position:absolute;content:'';height:22px;width:2%;bottom:-22px;left:12%;background:#2b231e;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
- #objectInspector .bound:has(>.right):before{left:62%}
+ #objectInspector .bound:has(>.right):not(:has(>.inspectBack)):before{left:62%}
  #objectInspector .sheet img{position:absolute;max-width:none;max-height:none;display:block;pointer-events:none}
- #objectInspector .inspectBar{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding-inline:50px}
- #objectInspector .inspectBar button{border-radius:50%;background:#fff8e5;color:#291f19;border:2.5px solid #291f19;width:46px;height:46px}
- #objectInspector button:disabled{opacity:.45;cursor:default}
- #objectInspector .inspectBar svg{width:26px;height:26px;pointer-events:none}
- #objectInspector .inspectBar .inspectClose{position:absolute;right:0;bottom:0;border:none;background:none;width:48px;height:48px}
- #objectInspector .inspectClose svg{width:100%;height:100%;overflow:visible}
- #objectInspector .inspectCount{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
- #objectInspector .inspectBar:has(.inspectCount[hidden]){min-height:44px}
+ /* Reuse the unmarked cloth above the sticker. The elastic runs down the left on the back. */
+ #objectInspector .inspectBack .cloth{position:absolute;inset:0;background:var(--cloth) center/100% 100%;transform:scaleX(-1);pointer-events:none}
+ #objectInspector .inspectBack .cloth:after{content:'';position:absolute;inset:54% 0 0;background:var(--cloth) 0 22%/100% 217.3913%}
+ /* Lift just the sticker from the approved cover. Use its bare grey cloth
+    underneath, leaving the elastic, scuffs and little emphasis lines still. */
+ #objectInspector .lemon{position:absolute;inset:0;pointer-events:none}
+ #objectInspector .lemon:before,#objectInspector .lemon:after{content:'';position:absolute;inset:0;background:var(--cloth) center/100% 100%}
+ #objectInspector .lemon:before{transform:translateY(48%);clip-path:polygon(62% 36%,66% 25%,73% 21%,75% 16%,83% 14%,88.4% 17%,88.4% 24%,86% 27%,87.5% 35%,86.1% 42%,82.4% 47%,78% 50.7%,72% 51.3%,67% 49%,62% 45%)}
+ #objectInspector .lemon:after{transform-origin:75% 81%;clip-path:polygon(62% 84%,66% 73%,73% 69%,75% 64%,83% 62%,88.4% 65%,88.4% 72%,86% 75%,87.5% 83%,86.1% 90%,82.4% 95%,78% 98.7%,72% 99.3%,67% 97%,62% 93%)}
+ @media (prefers-reduced-motion:no-preference){
+  #objectInspector .inspectCover:not(.old) .lemon:after{animation:lemonHint 5s 1.4s ease-in-out infinite}
+ }
+ @keyframes lemonHint{
+  0%,12%,100%{transform:none}
+  3%{transform:translateY(-1%) rotate(-6deg)}
+  6%{transform:translateY(-1.4%) rotate(3deg)}
+  9%{transform:translateY(-.5%) rotate(-3deg)}
+ }
+ #objectInspector .inspectBar{display:flex;justify-content:flex-end;min-height:48px}
+ #objectInspector .inspectClose{border:none;background:none;width:48px;height:48px}
+ #objectInspector .inspectClose svg{width:100%;height:100%;overflow:visible;pointer-events:none}
  `
- const art=(d)=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>'
  function create(){
   const style=document.createElement('style');style.textContent=css;document.head.append(style)
   const el=document.createElement('dialog');el.id='objectInspector'
-  el.innerHTML='<div class="inspectStage"></div><div class="inspectBar"><button aria-label="Previous page">'+art('M15 4L7 12L15 20')+'</button><span class="inspectCount" aria-live="polite"></span><button aria-label="Next page">'+art('M9 4L17 12L9 20')+'</button><button class="inspectClose" aria-label="Close inspection">'+(document.getElementById('mapClose')?.innerHTML||'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#fff8e5" stroke="#291f19" stroke-width="3"/><path d="M16 16L32 32M16 32L32 16" stroke="#291f19" stroke-width="4" stroke-linecap="round"/></svg>')+'</button></div>'
+  el.innerHTML='<div class="inspectStage"></div><div class="inspectBar"><button class="inspectClose" aria-label="Close inspection">'+(document.getElementById('mapClose')?.innerHTML||'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#fff8e5" stroke="#291f19" stroke-width="3"/><path d="M16 16L32 32M16 32L32 16" stroke="#291f19" stroke-width="4" stroke-linecap="round"/></svg>')+'</button></div>'
   for(const type of ['pointerdown','pointerup','click','touchstart','keyup','keydown','wheel'])el.addEventListener(type,e=>e.stopPropagation())
   document.body.append(el)
   return el
@@ -42,10 +54,9 @@
  globalThis.objectInspectionOpen=()=>!!document.getElementById('objectInspector')?.open
  globalThis.inspectObject=({name,pages,bound=false,ratio=1.5,openLabel='Open',onClose})=>{
   if(!pages?.length||dialog?.open)return false
-  const el=dialog??=create(),stage=el.firstChild,count=el.querySelector('.inspectCount')
-  const [prev,next,close]=el.lastChild.querySelectorAll('button')
+  const el=dialog??=create(),stage=el.firstChild,close=el.querySelector('.inspectClose')
   el.setAttribute('aria-label',name)
-  let index=0,down=null,swiped=false,finishTurn=null
+  let index=0,finishTurn=null
   const book=bound&&pages.length>1
   // One spread defines the footprint, even when only the front or back is visible.
   const item=document.createElement('div')
@@ -53,21 +64,36 @@
   item.style.setProperty('--ratio',ratio*(book?2:1))
   stage.replaceChildren(item)
   // Start decoding the inside art while the reader is looking at the cover.
-  const preload=book?[...new Set(pages.map(p=>p.src))].map(src=>{
+  const preload=book?[...new Set(pages.map(p=>p.src).filter(Boolean))].map(src=>{
    const img=new Image();img.src=src;return img
   }):[]
   function leaf(page,side,cover){
-   const sheet=document.createElement(cover?'button':'span')
-   const img=preload.find(i=>!i.parentNode&&i.getAttribute('src')===page.src)||new Image()
+   const sheet=document.createElement(pages.length>1?'button':'span')
    sheet.className='sheet '+side
-   if(cover){
-    sheet.classList.add('inspectCover');sheet.setAttribute('aria-label',openLabel)
-    sheet.onclick=()=>{if(!swiped)show(1)}
+   if(cover)sheet.classList.add('inspectCover')
+   if(pages.length>1){
+    const action=cover?openLabel:!book?'Turn over':side==='left'?'Previous page':'Next page'
+    sheet.setAttribute('aria-label',cover?openLabel:action+' · '+page.label)
+    sheet.onclick=()=>book?turn(side==='left'?-1:1):show((index+1)%pages.length)
    }
+   if(page.back){
+    sheet.classList.add('inspectBack')
+    const cloth=document.createElement('span')
+    cloth.className='cloth';cloth.style.setProperty('--cloth','url("'+page.src+'")')
+    sheet.append(cloth)
+    return sheet
+   }
+   if(!page.src)return sheet
+   const img=preload.find(i=>!i.parentNode&&i.getAttribute('src')===page.src)||new Image()
    const {col=0,row=0,cols=1,rows=1}=page
    img.alt=page.label;img.draggable=false;if(!img.src)img.src=page.src
    img.style.cssText='width:'+cols*100+'%;height:'+rows*100+'%;left:'+(-col*100)+'%;top:'+(-row*100)+'%'
    sheet.append(img)
+   if(cover&&page.lemon){
+    const sticker=document.createElement('span')
+    sticker.className='lemon';sticker.style.setProperty('--cloth','url("'+page.src+'")')
+    sheet.append(sticker)
+   }
    return sheet
   }
   function flip(old,forward){
@@ -112,33 +138,26 @@
    item.replaceChildren(leaf(pages[index],cover?'right':'left',cover))
    if(pair)item.append(leaf(pages[index+1],'right',false))
    if(book&&old.length)flip(old,index>before)
-   prev.hidden=next.hidden=count.hidden=pages.length===1
-   prev.disabled=index===0;next.disabled=index+(pair?2:1)>=pages.length
-   count.textContent=cover?'Cover':(index+(book?0:1))+(pair?'–'+(index+1):'')+' / '+(pages.length-(book?1:0))
-   if(cover&&el.open)item.firstChild.focus({preventScroll:true})
+   // Keep keyboard navigation inside the dialog after replacing a focused leaf.
+   const focus=pair&&index>before?item.children[1]:item.firstChild
+   if(el.open&&pages.length>1)focus.focus({preventScroll:true})
   }
   const turn=step=>show(index+(book&&index>0?2:1)*step)
-  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);close.onclick=()=>el.close()
+  close.onclick=()=>el.close()
   el.onkeydown=e=>{
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
    if(e.key==='Escape'){e.preventDefault();el.close()}
   }
-  stage.onpointerdown=e=>{if(e.isPrimary){down=e;swiped=false}}
-  stage.onpointercancel=()=>{down=null}
-  stage.onpointerup=e=>{
-   if(!down||e.pointerId!==down.pointerId)return
-   const dx=e.clientX-down.clientX,dy=e.clientY-down.clientY;down=null
-   if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)){swiped=true;turn(dx<0?1:-1)}
-  }
-  stage.onclick=e=>{if(swiped){e.preventDefault();swiped=false}}
   el.onclose=()=>{finishTurn?.();stage.replaceChildren();onClose?.()}
   el.showModal();show(0)
   return true
  }
  globalThis.inspectCatieBook=onClose=>globalThis.inspectObject({
   name:'Catie’s sketchbook',bound:true,openLabel:'Open sketchbook',onClose,
-  pages:[{src:'Catie/Cover.webp',label:'Grey book with a smiling lemon sticker'},
+  pages:[{src:'Catie/Cover.webp',lemon:true,label:'Grey book with a smiling lemon sticker'},
    {src:'Catie/Inside.webp',label:'If lost, please return to Catie. Reward for return, one lemonade. Catie has golden pigtails and a striped shirt at the lemonade stand.'},
-   ...['The crown','Wind','Sparks','Sunshine','Flowers','The blue sleeve'].map((label,i)=>({src:'Catie/Pages.webp',label,cols:2,rows:3,col:i%2,row:Math.floor(i/2)}))]
+   ...['The crown','Wind','Sparks','Sunshine','Flowers','The blue sleeve'].map((label,i)=>({src:'Catie/Pages.webp',label,cols:2,rows:3,col:i%2,row:Math.floor(i/2)})),
+   {label:'Inside back cover'},
+   {src:'Catie/Cover.webp',back:true,label:'Grey back cover'}]
  })
 })()

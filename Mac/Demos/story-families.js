@@ -64,6 +64,7 @@ function butterflyWatch(r,t){
 // The Fright Is Mutual. Bend the canvas and its two pen strokes together
 // from the ball of the foot. Keep the laces and ankle behind the bend.
 let activeFright=null
+const frightLines=[[60,33,74,52],[68,17,96,26],[68,1,89,-3]]
 function ghostFright(h,r,t){
  const frame=12*t
  const spread=ease((frame-10)/3)*ease((23-frame)/5)
@@ -76,7 +77,7 @@ function ghostFright(h,r,t){
  if(!r.fright){
   const marks=group(h.body),toes=[]
   marks.name='Three startle marks'
-  for(const [x,y,u,v] of [[60,33,74,52],[68,17,96,26],[68,1,89,-3]]){
+  for(const [x,y,u,v] of frightLines){
    const a=V(x,y,0),b=V(u,v,0)
    paintMesh(rod(marks,0x241d17,2.35,a,b,1.94),217)
    paintMesh(egg(marks,0x241d17,x,y,0,2.35),217)
@@ -92,7 +93,7 @@ function ghostFright(h,r,t){
    }
    toes.push({pos,base,points})
   }
-  r.fright={marks,toes}
+  r.fright={marks,toes,lines:frightLines}
  }
  const {marks,toes}=activeFright=r.fright
  const curl=ease((frame-11)/3)*ease((22-frame)/4)
@@ -116,6 +117,37 @@ function clearFright(){
  activeFright.marks.visible=false
  for(const {pos,base} of activeFright.toes){pos.array.set(base);pos.needsUpdate=true}
  activeFright=null
+}
+// The same blue, five-petalled flowers Ghost carries in the street.
+// Root them beside his shoes, independent of his rise on the last beat.
+function forgetMeNots(h,r,f){
+ const open=ease((f-2)/9)*ease((43-f)/8)
+ if(!open)return
+ if(!r.sprig){
+  const plant=group(h.body),flowers=[]
+  plant.name='Forget-me-nots'
+  for(const [x,y,z] of [[-18,38,10],[3,57,-16],[19,29,6]]){
+   const blossom=group(plant,x,y,z)
+   paintMesh(rod(plant,0x50785a,1.8,V(),V(x,y,z)),217)
+   for(let i=0;i<5;i++){
+    const a=TAU*i/5
+    paintMesh(egg(blossom,0x89bada,8*cos(a),8*sin(a),0,5.8),218)
+   }
+   for(const side of [-1,1])paintMesh(egg(blossom,0xffcb45,0,0,side*3.6,4.6),218)
+   flowers.push(blossom)
+  }
+  r.sprig={plant,flowers}
+ }
+ const {plant,flowers}=r.sprig
+ activeVisitor=plant
+ plant.visible=true
+ plant.position.set(82,-h.root.position.y/(h.root.scale.y*h.body.scale.y)+2,195)
+ plant.scale.setScalar(open)
+ plant.rotation.z=.055*sin(f*.34)
+ for(const [i,flower] of flowers.entries()){
+  flower.rotation.y=[-.42,1.18,.32][i]
+  flower.scale.setScalar(.55+.45*ease((f-5-2*i)/5))
+ }
 }
 function familyBeat(id,h,p,t,index=-1){
  const r=h.beatRig
@@ -231,29 +263,53 @@ function familyBeat(id,h,p,t,index=-1){
   tip(r.fir,.07*p.k,0,.33*p.k)
   r.settleHem()
  }else if(id==='ghost'){
-  hop(59)
-  tip(r.sheet,.155*p.p+.14*p.b,.55*p.y+.25*p.t,.16*p.z+.125*p.s)
+  const f=t*12
+  const hold=(a,b,c,d)=>ease((f-a)/(b-a))*ease((d-f)/(d-c))
+  const ask=index===0?hold(4,8,19,23):0
+  const bow=index===1?hold(24,28,34,39):0
+  const meet=index===2?hold(27,32,38,43):0
+  const stop=index===3?hold(4,8,14,19):0
+  const smell=index===4?hold(6,13,22,27):0
+  const lookUp=index===4?hold(22,27,32,36):0
+  // Float through the loop seam. The pace and holds belong to the score.
+  h.root.position.y+=(15+48*p.h)*h.root.scale.y*h.body.scale.y
+  tip(r.sheet,.145*p.p+.14*p.b+.10*bow,.26*p.y+.12*p.t,.16*p.z+.125*p.s)
   r.sheet.position.x+=17*p.s
   r.sheet.position.y+=7*(abs(p.s)+abs(p.z))+5*abs(p.b)
-  tip(r.crown,.12*p.k,0,.28*p.k)
+  r.sheet.position.z+=9*ask+15*stop+12*smell
+  tip(r.crown,.12*p.k,0,.28*p.k+.21*ask-.22*lookUp)
+  r.crown.position.y+=8+4*p.k+8*ask+16*lookUp+7*meet+15*abs(p.p)
+  const {beat,gaze,speaking}=r.cloth
+  gaze.value.set(1.6*p.y,-4*smell+6*lookUp-2*ask-5*stop-2*p.p)
+  speaking.value=ask>.65||meet>.58||bow>.7||smell>.7?1:0
+  const blink=hold(16,17,18,19)*ask+hold(13,15,21,23)*smell+bow
+  beat.value.set(4*p.z,5*p.b,-7*p.s,12-10.8*blink)
+  if(index===4)forgetMeNots(h,r,f)
   const startle=index===1?ghostFright(h,r,t):0
   for(const {side,shoe,shin} of r.feet){
-   // Let the trailing sneaker catch up late. Both soles are back at
-   // their own rest positions as soon as the float reaches the ground.
    const drift=p.h*(side*p.s-.55*p.b)
-   shoe.rotation.x+=.32*drift
-   shoe.position.z+=11*drift
-   shoe.position.y+=7*max(0,-drift)
    const ankle=V(0,27.9,0).applyQuaternion(shoe.quaternion).add(shoe.position)
    const hip=V(side*19,34,side*4).applyQuaternion(r.sheet.quaternion).add(r.sheet.position)
-   if(startle){
-    // Swing out at the hip. Splay in depth too, so the sneakers
-    // separate even in profile, and rotate each foot at its cuff.
-    const kick=V(side*58,-78+side*3,side*24)
-    ankle.lerp(hip.clone().add(kick),startle)
-    shoe.quaternion.slerp(rotate(-.49,side*1.14,side*.06),startle)
-    shoe.position.copy(V(0,-27.9,0).applyQuaternion(shoe.quaternion)).add(ankle)
+   // Let the shoes trail the sheet, with one shoe leading in profile.
+   ankle.z+=side*7+11*drift
+   ankle.y+=7*max(0,-drift)+side*3*p.h
+   shoe.rotation.x+=.13+.26*drift
+   if(index===3){
+    // The toes reach forward, brake on frame eight and stay there for
+    // the overshoot. The body swings back before the cuffs let go.
+    const kick=hold(3,8,14,21),rebound=hold(14,17,18,23)
+    ankle.x+=side*9*kick
+    ankle.z+=kick*(24+side*9)-13*rebound
+    ankle.y+=kick*(8+side*4-48*p.h)+5*rebound
+    shoe.rotation.x-=.54*kick-.1*rebound
+    shoe.rotation.z=side*.14*kick
    }
+   if(startle){
+    const kick=V(side*56,-78+side*4,side*31)
+    ankle.lerp(hip.clone().add(kick),startle)
+    shoe.quaternion.slerp(rotate(-.49,side*1.04,side*.06),startle)
+   }
+   shoe.position.copy(V(0,-27.9,0).applyQuaternion(shoe.quaternion)).add(ankle)
    between(shin,ankle,hip)
   }
  }else if(id==='b0'){

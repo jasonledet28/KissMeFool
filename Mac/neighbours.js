@@ -518,7 +518,7 @@ globalThis.LEND=(()=>{
   const dribble=Math.abs(Math.sin(r.t*6)),wrist=joWrist(lift,dribble)
   const radius=r.ball.userData.radius
   const side=wrist.x*.00465+(radius+.022)*Math.cos(.14+lift*.89)
-  const hand=.105-wrist.y*.00465
+  const hand=(actor===jo?wearerLift():.105)-wrist.y*.00465
   const height=mix(radius,hand+(radius+.022)*Math.sin(-.14+lift*1.17),mix(dribble,1,lift))
   r.ball.position.set(P.x+Math.cos(yaw)*side,P.y+height,P.z-Math.sin(yaw)*side)
  }
@@ -726,10 +726,14 @@ globalThis.LEND=(()=>{
   const t=clamp((age-.22)/.57,0,1),join=play?1:on?smooth(t):off?1-smooth(t):0
   const away=departing?.a===a
   const pt=live?base:away?[departing.x,departing.z]:a.home
-  const x=mix(pt[0],P.x,join),z=mix(pt[1],P.z,join)
+  const landing=wearerTarget(join)
+  const x=mix(pt[0],landing.x,join),z=mix(pt[1],landing.z,join)
   const demo=live&&phase==='demo'
   const jump=on||off?4*t*(1-t):demo?Math.sin(Math.PI*clamp((age-.26)/.69,0,1))*.5:0
-  const y=mix(a.floorY??playerGround(...pt),P.y+.105,join)+jump*.53
+  // Rat King's round belly otherwise covers the swinging shoe. Give
+  // his short legs clearance without changing the planted pose or gait.
+  const rise=a.key==='king'?.083*shoeWalk:0
+  const y=mix(a.floorY??playerGround(...pt),P.y+wearerLift()+rise,join)+jump*.53
   const dx=cam.position.x-x,dz=cam.position.z-z,d=Math.max(.01,Math.hypot(dx,dz)),nx=dx/d,nz=dz/d
   // Preserve the foot pivot when moving behind the shoes. Only the art changes size.
   const depth=d+.50*join,projection=depth/d,scale=projection*(a.rig.bodyScale??1)
@@ -752,6 +756,13 @@ globalThis.LEND=(()=>{
   Object.assign(shade,{x,z,join,jump})
   if(!live&&clock-a.paint<.10)return
   a.paint=clock
+  // Keep the 3D figure on the actual jump arc. Only the flat fallback
+  // sits half a metre behind the shoes for drawing order.
+  const anchor=join?(a.anchor??=new THREE.Vector3()).set(x,y,z):null
+  // Turn the model in flight, then keep its hips aligned to travel even
+  // when the camera looks sideways. Dee performs facing the audience.
+  const turn=play?1:on?smooth((t-.18)/.58):off?smooth((.78-t)/.58):0
+  const heading=join&&a.key!=='dance'?P.yaw+mix(wrap(body.rotation.y-P.yaw),Math.PI,turn):null
   const feet=join>.96?ankles(nx,nz,depth).map(([u,v])=>[u/scale,v/scale]):null
   beginInk(depth)
   // The mission keeps all input, landing, heading and timing decisions.
@@ -762,7 +773,7 @@ globalThis.LEND=(()=>{
     dance?'Wave':play&&shoeWalk>.1?'Walk':'Idle'
    // Compensate for the existing x squash when turning into and out of the shoes.
    const collars=feet&&a.key!=='dance'&&(on||off)?feet.map(([x,y])=>[x*(scale/body.scale.x),y]):feet
-   const wear={feet:collars,parcels:play&&a.key==='mail'?round.load:0,transfer:on?t:off?1-t:null,
+   const wear={anchor,heading,join,feet:collars,parcels:play&&a.key==='mail'?round.load:0,transfer:on?t:off?1-t:null,
     step:dance?Math.sin(age*6):play?shoeWalk*Math.sin(shoePh*TAU):0,
     jump:play&&!P.grounded?1:jump}
    if(a.key==='kid'&&back)wear.pack=carryPack
@@ -795,7 +806,7 @@ globalThis.LEND=(()=>{
   const talk=a.speaking||live&&(phase==='ask'||phase==='thanks')&&(a.key!=='king'||INTRO.ui.box.querySelector('b').textContent==='Rat King')
   const mic=a.key==='king'&&INTERIOR.on&&INTERIOR.roomKey==='royalCar'
   const load=play?round.load:0,dribble=play?Math.abs(Math.sin(round.t*6)):1,raise=live&&round?round.lift:0
-  const wear={feet,mic,downbeat:mic?INTERIOR.room.downbeat:0,flowers:a.key==='ghost'?load:0,pizzas:a.key==='pizza'?load:0}
+  const wear={anchor,heading,join,feet,mic,downbeat:mic?INTERIOR.room.downbeat:0,flowers:a.key==='ghost'?load:0,pizzas:a.key==='pizza'?load:0}
   const yaw=demo?Math.PI-.367:body.rotation.y+(back?Math.PI:0)
   if(a.key==='hoops'&&(play||demo||on||live&&phase==='ask')){
    wear.anchor=(a.anchor??=new THREE.Vector3()).set(x,y,z)

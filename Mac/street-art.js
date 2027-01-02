@@ -48,7 +48,7 @@ const streetKit=(()=>{
   return {...c,p,line,e,rect,box,hatch,label,shine,star,flower,leaves,pot,cloud}
  }
  const blocks=[
-  ['pizza','Pizza shop',256,390,'sand'],['barber','Barber shop',256,376,'brown'],['books','Bookshop',256,425,'red'],
+  ['pizza','Pizza shop',256,390,'sand'],['barber','Barber shop',256,376,'brown'],['books','Balcony Books',256,425,'red'],
   ['bodega','Bodega',256,365,'mint'],['gallery','Gallery',256,395,'denim'],['firehouse','Engine house',256,410,'red'],
   ['stoop','Union brownstone',256,468,'brown'],['bagel','Sunup Bagels',256,366,'sand'],['deli','Corner deli',256,390,'red'],['bay','Mint bay house',256,458,'mint'],['records','Side B Records',256,350,'blue'],['laundry','Spin Cycle',256,374,'pink'],['flats','Fire escape flats',256,550,'red'],['flowers','Two Stems',256,360,'clay'],['movies','Prospect Cinema',256,350,'sand'],['library','Branch library',256,405,'sand'],['studio','Print workshop',256,335,'green'],['tile','Cobalt townhouse',256,475,'denim'],['canalCondo','Canal high-rise',240,530,'stone'],
   ['unionMarket','Smith Union Market',256,390,'brown'],
@@ -106,7 +106,7 @@ const streetKit=(()=>{
  const shopFronts={
   earlyCup:['EARLY CUP COFFEE','sand','pine',158],
   bagBakery:['CRUMB BAKERY','mint','pink',360],
-  cycleFix:['BIKE REPAIR','red','denim',399],
+  cycleFix:['Pumped Up Bicycle','stone','denim',399],
   tireShop:['TIRE SHOP','denim','yellow',370],
   toolsShop:['HARDWARE','sand','pine',391],
   socksShop:['SOCK HOLE','mint','yellow',375],
@@ -180,10 +180,10 @@ const streetKit=(()=>{
  for(const [id,def] of Object.entries(defs)){
   if(def.layer!=='Buildings'||['bay','stoop','tile','flats','movies','library','canalCondo'].includes(id))continue
   const left=['records','deli','studio'].includes(id)
-  storefrontPresets[id]={kind:'shops',profile:id,display:id,doorX:left?15:183,windowX:left?84:18,
-   title:shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id],
+  storefrontPresets[id]={kind:'shops',profile:id,display:id,doorX:id==='books'?99:left?15:183,windowX:left?84:18,
+   title:shopFronts[id]?.[0]||({electronics:'ELECTRONICS',pizza:'PIZZA',barber:'BARBER',books:'BALCONY BOOKS',gallery:'GALLERY',bodega:'BODEGA',firehouse:'ENGINE  3',bagel:'SUNUP BAGELS',deli:'DELI',movies:'PROSPECT',library:'LIBRARY',studio:'PRINT SHOP',flowers:'TWO STEMS',records:'SIDE B',laundry:'SPIN CYCLE'})[id],
    door:id==='deli'?'red':'pine',shopTrim:shopFronts[id]?.[2],pane:'original',shelves:'original',
-   awning:!shopDoors[id]&&id!=='instrumentShop'&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?'striped':'off'}
+   awning:id==='books'?'solid':!shopDoors[id]&&id!=='cycleFix'&&id!=='instrumentShop'&&id!=='puppetStage'&&id!=='lateCup'&&id!=='midCup'&&id!=='earlyCup'&&id!=='firehouse'&&id!=='unionMarket'&&id!=='soda209'&&id!=='sole'?'striped':'off'}
  }
  // The same dimensions drive the facade, recessed openings, stoop and editor.
  const entries={left:{doorX:28,windows:[113,181]},right:{doorX:163,windows:[26,94]}}
@@ -304,7 +304,7 @@ const streetKit=(()=>{
   const {box,rect,p,e,line,label,star,ink,paper,red,pine,mint,denim,yellow,clay,blue,pink,brown,umber,sand,green}=c
   const trio=f=>times(3,i=>g(f([red,yellow,pine][i],i),29+47*i,56,1,(i-1)*4))
   const shelf=box(3,81,148,7,brown,2)
-  const wheel=x=>e(x,62,23,23,'none',5)+e(x,62,3,3,ink)
+  const wheel=x=>g(times(4,i=>g(line('M0 -22V22',1.1,denim),0,0,1,i*45)),x,62)+e(x,62,23,23,'none',5)+e(x,62,3,3,ink)
   switch(id){
    case 'bagBakery':return times(2,j=>times(3,i=>g(rect(-20,-10,40,20,j?clay:yellow,2,10)+line('M-11 0l4 -7M-2 1l4 -7M7 2l5 -8',2.5,paper),29+i*47,38+j*31,1,-7))+box(3,50+31*j,148,5,brown,2))
    case 'cycleFix':return wheel(32)+wheel(119)+line('M32 62L59 34L77 62H32M77 62L101 31L59 34M119 62L96 20H108M77 62L55 25',4,red)+line('M44 24H62M96 20h14v6',4)+e(77,62,6,6,yellow,2)
@@ -322,6 +322,7 @@ const streetKit=(()=>{
  }
  // 100-unit sign lettering shared by the courtyard wall and Music Shop.
  const caps={
+   B:[85,'M2 2L42 1C81 0 90 30 68 47C98 63 84 99 46 99H2ZM30 23V39H43C56 39 56 23 43 23ZM30 59V77H45C59 77 59 59 45 59Z'],
    A:[92,'M0 99L29 2H64L92 99H62L58 81H33L29 99ZM37 60H54L46 26Z'],
    G:[91,'M86 15L69 35C48 14 29 28 29 51Q30 79 62 73V62H45V43H89V87C68 111 0 110 1 50Q2 4 43 0Q70 -3 86 15Z'],
    L:[70,'M2 1H31V73L68 72L69 99H2Z'],
@@ -474,6 +475,78 @@ const streetKit=(()=>{
    +p('M8 21L29 18L30 23L8 26Z',coral,1,paper)
    +line('M15 14l-1 5m6-6v5m4-3l1 2M9 40l4 4m11 0l4-5',1,paper)
    +star(7,33,.21,paper)+star(31,15,.22,paper)
+ }
+ function balconyFront(c,kit,depthPass){
+  const {box,rect,line,label,p,e,pot,mint,pine,ink,paper,sand,brown,yellow,red,pink,denim,blue}=c
+  const trim=c[kit.shopTrim]||pine,title=kit.shopName||kit.front.title
+  const size=Math.min(15,205/title.length)
+  let a=rect(7,0,242,166,trim,2)+box(6,1,244,37,mint,2)
+  a+=label(title,128,19-size/2,size,ink,1.65)+line('M12 5h63m6 0h16m71 28h66',1,paper)
+  a+=box(9,38,238,10,trim,2)+line('M13 39h141m4 0h38',1.5,mint)
+  // The painted door doubles as the texture on the moving leaf.
+  a+=rect(99,54,58,110,c[kit.door],2)+box(105,61,46,77,ink,1.3)
+  a+=line('M110 65v67m4 -61l7 -7',1.6,denim)+box(149,107,3,14,yellow,1)
+  a+=line('M116 95l11 -10 12 10',1,sand)+box(113,95,30,13,paper,1)+label('OPEN',128,98,6,ink)
+  a+=rect(105,144,46,14,'none',1,0,mint)
+  for(const x of [17,165]){
+   let w=rect(0,0,74,84,ink,1)+rect(3,3,68,78,c.umber,0)
+   w+=rect(4,4,66,28,ink,0)+line('M38 1v10',1.5,sand)+p('M27 11Q38 6 49 11L46 17Q38 23 30 17Z',sand,1)
+   if(kit.shelves==='original'){
+    if(x===17){
+     w+=pot(57,82,.62,c.clay)
+     w+=g(box(0,0,36,44,brown,1.6)+rect(3,3,30,38,pine,0)+label('STAFF',18,8,5,paper)+label('PICKS',18,16,5,paper)
+      +p('M7 27Q12 25 18 29Q24 25 29 27V34Q23 33 18 37Q12 33 7 34Z',paper,1)+line('M18 29v7',1,pine),6,37,1,-4)
+    }else{
+     for(let j=0;j<2;j++)for(let i=0;i<3;i++){
+      const n=i+3*j,color=[blue,red,sand,pink,yellow,denim][n]
+      w+=g(box(0,0,18,22,color,1.2)+line('M3 4h12m-10 3h8',1.3,ink)+e(9,14,5,5,n%2?paper:pine)
+       +line('M3 19l5 -5 3 2 4 -4',1.5,n%2?red:sand),6+22*i,31+26*j,1,[1,-4,2][i])
+     }
+    }
+   }else if(kit.shelves!=='empty'){
+    for(const y of [54,80])w+=times(5,i=>kit.shelves==='pots'?pot(10+i*13,y,.23,red):
+     kit.shelves==='fruit'?e(10+i*13,y-7,6,6,i%2?yellow:red,1):
+     box(5+i*13,y-17-i,10,17+i,[red,blue,pink][i%3],1))
+   }
+   if(kit.shelves!=='empty')for(const y of x===17&&kit.shelves==='original'?[80]:[54,80])w+=box(1,y,72,3,brown,1)
+   w+=line('M6 19L17 7M14 17l5 -5',1.5,blue)
+   for(const dx of kit.pane==='split'?[37]:kit.pane==='three'?[25,49]:[])w+=rect(dx-1,0,2,84,trim,1)
+   a+=g(w,x,52)+rect(x,143,74,17,'none',1,1,mint)
+  }
+  if(!depthPass)a+=rect(5,0,246,4,trim,1)+rect(8,39,240,9,mint,1)
+  return a
+ }
+ function pumpedFront(c,kit){
+  const {paper,ink,denim,stone,sand,yellow,red,pine,mint,sky,box,rect,e,p,label,line}=c
+  // The lower storey carries the sign. Leave a narrow office light to its right.
+  let a=rect(7,-97,242,263,paper,2,0)
+  function word(text,y){
+   const {width,letters}=blockLetters(text)
+   const face=color=>'<g fill-rule="evenodd">'+letters.map(l=>g(p(l.d,color,0),l.x,l.y,1,l.angle)).join('')+'</g>'
+   return g(face(stone),23,y+3,168/width,0,.385)+g(face(ink),21,y,168/width,0,.38)
+  }
+  a+=kit.shopName?label(kit.shopName,106,-40,Math.min(20,167/kit.shopName.length),ink,2.4):
+   word('PUMPED UP',-77)+word('BICYCLE',-30)
+  a+=box(202,-65,32,63,ink,1)+rect(206,-61,24,55,denim,0)+line('M210 -41l11 -13m-6 19l12 -13',2,sky)
+  a+=rect(7,24,242,16,sand,2)+line('M11 27h81m9 0h46m35 0h44',2,paper)
+  a+=box(14,44,228,119,denim,2)+rect(18,51,154,91,sky,2,0)
+  // The window reads from across Seventh as well as at the workstand.
+  if(kit.shelves!=='empty'){
+   a+=g(windowDisplay(kit.shelves==='original'?'cycleFix':kit.shelves,c),19,76,.71)
+   a+=line('M26 72h84',2,ink)+times(4,i=>g(e(0,0,7,7,'none',2.3,ink)+line('M0 -11v4',1.4)+e(0,0,5,5,'none',1.3,[red,pine,yellow,denim][i]),36+i*20,82))
+   for(let j=0;j<2;j++){
+    const paint=j?red:yellow
+    a+=g(line('M0 0h16l4 -37m-6 0h12',4,ink)+line('M0 0h16l4 -37',2,paint)+e(0,1,3,3)+e(18,1,3,3),111+9*j,104+j*15)
+   }
+  }
+  a+=wrap(p('M20 54h20L19 85ZM84 53h9l-28 42H56Z',paper,0),.43)
+  a+=box(16,143,158,21,stone,1.6)+rect(18,51,154,16,pine,1,0)+label('BIKES + SCOOTERS',95,54,8.5,paper,1.8)
+  a+=box(183,54,58,110,paper,2)+rect(187,58,50,98,c[kit.door],2,0)
+  a+=line('M211 59v96M187 129h50',2,paper)
+  for(const [x,y,col] of [[190,83,yellow],[197,96,red],[190,111,mint]]){
+   a+=box(x,y,11,13,col,1)+line('M'+(x+2)+' '+(y+4)+'h7m-7 3h5',1,paper)
+  }
+  return a+box(214,85,22,11,red,1)+label('OPEN',225,88,4.8,paper,1.6)+line('M216 108v14',2.5,yellow)
  }
  function gnarlyFront(c,depthPass){
   const {rect,box,line,ink,paper,e,p,label,star}=c
@@ -967,6 +1040,7 @@ const streetKit=(()=>{
   if(id==='bay')a+=p('M65 35L86 22H181L204 35V'+ground+'H65Z',green,3)+box(86,28,95,ground-28,mint,2.5)
   for(let j=0;j<rows;j++){
    const y=first+j*pitch+7,b=Math.floor(pitch-23)
+   if(id==='cycleFix'&&j===1)continue
    if(library){
     for(let k=0;k<4;k++)a+=windowBay(21+k*58,y,41,b-12,k+2)
    }else if(cinema){
@@ -1079,6 +1153,8 @@ const streetKit=(()=>{
    z+=line('M13 4h6m178 18h11m9 0h4M12 118v12m0 3v4',1.5,sand)
    return a+g(z,0,ground)
   }
+  if(id==='books')return a+g(balconyFront(c,kit,depthPass),0,ground)
+  if(id==='cycleFix')return a+g(pumpedFront(c,kit),0,ground)
   if(id==='sole')return a+g(rockerFront(c,depthPass),0,ground)
   if(id==='antiqueShop')return a+g(antiques(c),7,ground)
   if(id==='socksShop')return a+g(sockHoleFront(c,depthPass),7,ground)

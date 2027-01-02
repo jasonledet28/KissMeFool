@@ -55,6 +55,11 @@ const assetSections={
  Nature:['Trees','Plants'],Vehicles:['Vehicles'],Props:['Props'],Effects:[]
 }
 const collectionSection=s=>s==='Furniture'||s==='Collectibles'
+const rideShelves={}
+if(typeof bikeSkinRows!=='undefined')rideShelves['Bike skins']=bikeSkinRows
+if(typeof scooterSkinRows!=='undefined')rideShelves['Scooter skins']=scooterSkinRows
+for(const section of Object.keys(rideShelves))assetSections[section]=[]
+const rideFolder=row=>row.group==='Scooter skins'?'Scooter-Skins':'Bike-Skins'
 const wallGroups=['Posters','Vinyl']
 const wallEntries=()=>typeof wallCatalogs==='undefined'?[]:wallGroups.flatMap(group=>wallCatalogs[group])
 const removedPrints=()=>wallEntries().filter(r=>!assetAvailable(r.id))
@@ -65,6 +70,7 @@ function assetCategoryBar(items=objectItems()){
   for(const group of wallGroups)counts[group]=wallCatalogs[group].filter(r=>assetAvailable(r.id)).length
   counts.Removed+=removedPrints().length
  }
+ for(const [key,rows] of Object.entries(rideShelves))counts[key]=rows.length
  for(const [key,groups] of Object.entries(assetSections)){
   if(!Object.hasOwn(counts,key))counts[key]=active.filter(r=>groups.includes(r.group)).length
  }
@@ -81,6 +87,7 @@ function setAssetSection(section,id){
  state.id=id||''
 }
 function focusAsset(id){
+ for(const [key,rows] of Object.entries(rideShelves))if(rows.some(r=>r.id===id))return setAssetSection(key,id)
  if(typeof wallCatalogs!=='undefined')for(const [section,items] of Object.entries(wallCatalogs)){
   if(items.some(r=>r.id===id))return setAssetSection(section,id)
  }
@@ -89,15 +96,16 @@ function focusAsset(id){
  setAssetSection(section||'World',id)
 }
 function wallShelf(state){
- catalogRows=wallCatalogs[state.section].filter(r=>assetAvailable(r.id))
+ const rides=rideShelves[state.section]
+ catalogRows=rides||wallCatalogs[state.section].filter(r=>assetAvailable(r.id))
  const themes=[...new Set(catalogRows.map(r=>r.theme).filter(Boolean))].sort()
  return assetCategoryBar()+`<div class="line shelfbar wallBar">
-  <input type="search" aria-label="Search library" placeholder="${state.section==='Vinyl'?'Find an artist, album or parody':'Find a poster or film'}…" id="catalogSearch" value="${esc(state.q)}">
+  <input type="search" aria-label="Search library" placeholder="${rides?'Find a skin':state.section==='Vinyl' ?'Find an artist, album or parody':'Find a poster or film'}…" id="catalogSearch" value="${esc(state.q)}">
   <select id="wallTheme" aria-label="Theme"><option value="">All ${state.section==='Vinyl'?'genres':'themes'}</option>${themes.map(t=>'<option>'+esc(t)+'</option>').join('')}</select>
   <select id="wallFilter" aria-label="Review status"><option value="">All reviews</option><option>Unrated</option><option value="Keep">Keep current</option><option value="Like">Like it</option><option>Revise</option></select>
-  ${btn('Arrange in treehouse','catalog-wall')}
+  ${rides?'':btn('Arrange in treehouse','catalog-wall')}
  </div>
- <div class="shelf wallShelf"><div id="shelfGrid"></div><aside class="card shelfDetail" id="shelfDetail"></aside></div>
+ <div class="shelf wallShelf${rides?' bikeShelf':''}"><div id="shelfGrid"></div><aside class="card shelfDetail" id="shelfDetail"></aside></div>
  <dialog class="wallDialog" id="wallDialog"><div class="line"><strong></strong><button>Close</button></div></dialog>`
 }
 function bindWallShelf(state,q){
@@ -118,7 +126,9 @@ function bindWallShelf(state,q){
   return
  }
  state.id=row.id
- grid.innerHTML='<div class="shelfTiles">'+rows.map(r=>`<div class="shelfAsset"><button data-do="catalog-pick:${esc(r.id)}" data-name="${esc(r.name)}" aria-pressed="${r===row}"><span><img loading="lazy" src="Posters/${esc(r.src)}" alt=""></span>${esc(r.name)}${r.artist?'<small>'+esc(r.artist)+'</small>':''}<em class="ar-mark" aria-hidden="true"></em></button><button class="assetAction danger" data-do="catalog-remove:${esc(r.id)}" aria-label="Delete ${esc(r.name)}">Delete</button></div>`).join('')+'</div>'
+ if(rideShelves[state.section]){
+  grid.innerHTML='<div class="shelfTiles">'+rows.map(r=>`<button data-do="catalog-pick:${esc(r.id)}" data-name="${esc(r.name)}" aria-pressed="${r===row}"><span><img src="${rideFolder(r)}/${esc(r.thumb||r.front)}" alt=""></span><img class="bikePaint" src="${rideFolder(r)}/${esc(r.sample||r.strip)}" alt="">${esc(r.name)}<em class="ar-mark" aria-hidden="true"></em></button>`).join('')+'</div>'
+ }else grid.innerHTML='<div class="shelfTiles">' +rows.map(r=>`<div class="shelfAsset"><button data-do="catalog-pick:${esc(r.id)}" data-name="${esc(r.name)}" aria-pressed="${r===row}"><span><img loading="lazy" src="Posters/${esc(r.src)}" alt=""></span>${esc(r.name)}${r.artist?'<small>'+esc(r.artist)+'</small>':''}<em class="ar-mark" aria-hidden="true"></em></button><button class="assetAction danger" data-do="catalog-remove:${esc(r.id)}" aria-label="Delete ${esc(r.name)}">Delete</button></div>`).join('')+'</div>'
  assetReviewUI.bind()
  showItem(row)
 }
@@ -126,6 +136,28 @@ function openWallDialog(state,room){
  const row=catalogRows.find(r=>r.id===state.id)
  const dialog=get('wallDialog'),view=document.createElement(room?'iframe':'img')
  dialog.querySelector('strong').textContent=room?'Arrange in treehouse':[row.artist,row.name].filter(Boolean).join(' · ')
+ if(rideShelves[row.group]){
+  const controls=document.createElement('div')
+  controls.className='line'
+  const caption=document.createElement('small')
+  for(const [key,label] of [['front','Side A'],['reverse','Side B'],['strip','Paint details']]){
+   const b=document.createElement('button')
+   b.textContent=label
+   b.onclick=()=>{
+    for(const el of controls.children)el.setAttribute('aria-pressed',String(el===b))
+    view.src=rideFolder(row)+'/'+row[key]
+    view.alt=row.name+' · '+label
+    caption.textContent=key==='strip'?(row.group==='Scooter skins'?'Deck · Sidewall · Steering tube':'Top tube · Down tube · Seat tube · Fork · Rear stays'):''
+   }
+   controls.append(b)
+  }
+  controls.firstChild.click()
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  dialog.onclose=()=>{controls.remove();caption.remove();view.remove()}
+  view.className='bikeInspect'
+  dialog.append(controls,caption,view);dialog.showModal()
+  return
+ }
  if(room){
   view.title='Treehouse wall'
   const params=new URLSearchParams({art:row?.src||''})
@@ -141,7 +173,7 @@ function openWallDialog(state,room){
 function browseCatalog(){
  if(!isPeople()&&browsing().section==='Effects')return assetCategoryBar()+constructionShelf()
  const state=browsing(),people=isPeople()
- if(!people&&['Posters','Vinyl'].includes(state.section))return wallShelf(state)
+ if(!people&&(wallGroups.includes(state.section)||rideShelves[state.section]))return wallShelf(state)
  if(people&&state.group==='Custom'&&!Object.keys(library.cast).some(k=>!castIndex[k]))state.group='All'
  const items=people?characterItems():objectItems()
  const removed=people?[]:items.filter(r=>!assetAvailable(r.id)).concat(removedPrints())
@@ -173,6 +205,7 @@ function castPortrait(row){
  return isPeople()&&!row.reviewed&&row.meta?.castId&&isOriginal(row.id)
 }
 function catalogArt(row){
+ if(rideShelves[row.group])return `<button data-do="catalog-enlarge"><img src="${rideFolder(row)}/${esc(row.front)}" alt="${esc(row.name)}"><small>Inspect frame</small></button>`
  if(row.src&&wallGroups.includes(row.group)&&!assetAvailable(row.id))return '<img loading="lazy" src="Posters/'+esc(row.src)+'" alt="">'
  if(row.src&&wallGroups.includes(row.group))return '<button data-do="catalog-enlarge" aria-label="Enlarge artwork"><img src="Posters/'+esc(row.src)+'" alt=""><small>Enlarge</small></button>' 
  if(isPeople()&&row.reviewed)return '<img data-catalog data-reviewed data-art="'+esc(row.id)+'" alt="">'
@@ -204,7 +237,7 @@ function bindCatalog(){
   else if(op)window.navigateLab(op)
  }
  const state=browsing(),q=state.q.trim().toLowerCase()
- if(!isPeople()&&['Posters','Vinyl'].includes(state.section))return bindWallShelf(state,q)
+ if(!isPeople()&&(wallGroups.includes(state.section)||rideShelves[state.section]))return bindWallShelf(state,q)
  const restoring=!isPeople()&&state.group==='Removed'
  const rows=catalogRows.filter(r=>(restoring||(state.group==='All'?!r.backup:r.group===state.group))&&[r.name,r.group,r.artist||'',r.original||'',...Object.keys(castAliases).filter(k=>castAliases[k]===r.id)].join(' ').toLowerCase().includes(q))
  const order=isPeople()?peopleGroups:restoring?[...objectGroups,...wallGroups]:assetSections[state.section]||objectGroups
@@ -236,6 +269,7 @@ function bindCatalog(){
 /*BUILDING_REVIEW*/
 function showItem(row){
  const {id,name,group}=row,detail=get('shelfDetail'),people=isPeople()
+ if(!people&&rideShelves[group])return assetReviewUI.show(row,btn('Inspect frame','catalog-enlarge','primary'))
  if(!people&&wallGroups.includes(group)){
   if(!assetAvailable(id)){
    detail.innerHTML='<div class="kicker">'+group+'</div><div class="shelfHero">'+catalogArt(row)+'</div><h2>'+esc(name)+'</h2>'+btn('Restore to library','catalog-restore:'+id,'primary')

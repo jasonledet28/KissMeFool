@@ -30,7 +30,7 @@ function extent(boot,sign){
 }
 const heels=boots.map(()=>new T.Vector3()),forward=new T.Vector3()
 let samples=0,minGap=Infinity
-for(const act of ['Idle','Walk','Run','Talk'])for(let i=0;i<48;i++){
+for(const act of ['Idle','Walk','Run','Talk','Float','Hop','Wave'])for(let i=0;i<48;i++){
  const reference=boots.map(()=>new T.Vector3())
  for(let deg=0;deg<360;deg+=3){
   const yaw=deg*Math.PI/180
@@ -45,7 +45,9 @@ for(const act of ['Idle','Walk','Run','Talk'])for(let i=0;i<48;i++){
    // follow the character's heading, even at rear quarters (F1102).
    heels[j].set(0,4,-14.4).applyMatrix4(boot.matrixWorld)
    point.set(0,0,1).transformDirection(boot.matrixWorld)
-   assert(point.dot(forward)>.94,'Toe turned away from heading at '+pose)
+   // Only the greeting sneaker waves off axis.
+   const waving=act==='Wave'&&j===1
+   assert(point.dot(forward)>(waving ? .72 : .94),'Toe turned away from heading at '+pose)
    if(!deg)reference[j].copy(heels[j]).sub(ghost.root.position)
    point.copy(reference[j]).applyAxisAngle(up,yaw).add(ghost.root.position)
    assert(point.distanceTo(heels[j])<1e-6,'Heel shifted with view at '+pose)
@@ -57,12 +59,12 @@ for(const act of ['Idle','Walk','Run','Talk'])for(let i=0;i<48;i++){
   samples++
  }
 }
-assert.equal(samples,23040)
+assert.equal(samples,7*48*120)
 console.log('Ghost high-tops clear and follow heading in',samples,'poses. Minimum separating gap',minGap)
 
 // The opening used to float while the editor planted the same sneakers.
 // Exercise the review signature independently, including zero gait tilt.
-for(const act of ['Idle','Walk','Run','Float','Talk']){
+for(const act of ['Idle','Walk','Run','Float','Talk','Hop','Wave']){
  const sheet=ghost.body.getObjectByName('Patched sheet')
  for(let i=0;i<48;i++){
   ghostPose({userData:{actorHeight:1.85,act,phase:i/48,castMotion:{tilt:0}}},i/24)
@@ -83,7 +85,7 @@ console.log('Ghost stays airborne in every moving review pose.')
 const socket=ghost.beatRig.crown,cap=socket.getObjectByName('Crown face')
 for(const camera of [new T.PerspectiveCamera(),new T.OrthographicCamera()]){
  ctx.cam=camera
- for(const act of ['Idle','Walk','Run','Talk']){
+ for(const act of ['Idle','Walk','Run','Talk','Float','Hop','Wave']){
   ghostPose({userData:{actorHeight:1.85,act,phase:.35,castMotion:{tilt:0}}},.35)
   const anchor=socket.getWorldPosition(new T.Vector3())
   const pose=socket.getWorldQuaternion(new T.Quaternion())

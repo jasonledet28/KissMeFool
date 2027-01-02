@@ -13,7 +13,8 @@ function room(){
  const R={w:7,d:7,group:new T.Group(),blocks:[],sill:{visible:true},furnitureGroup:new T.Group()}
  const P={x:0,z:1.2,yaw:0,grounded:true},ST={}
  const shoe={wx:0,wz:0,q:{lift:0},card:{scale:{y:1}}}
- const env={THREE:T,ST,P,SHOES:[shoe],homeClimb:null,shoeWalk:1,SHOE_PU:.003,INTERIOR:{on:true,roomKey:'treehouse',O:{x:0,z:0},room:R,rooms:{treehouse:R}},inHome:()=>true,state:'play',now:1,
+ const leafRake={equipped:false}
+ const env={THREE:T,leafRake,ST,P,SHOES:[shoe],homeClimb:null,shoeWalk:1,SHOE_PU:.003,INTERIOR:{on:true,roomKey:'treehouse',O:{x:0,z:0},room:R,rooms:{treehouse:R}},inHome:()=>true,state:'play',now:1,
   TREEHOUSE:{m:{userData:{updateShutters(t,done){exterior=done}}}},
   MH:{onStep:f=>step=f,onTap:f=>tap=f,load:()=>structuredClone(saved),save:(key,v)=>{assert.equal(key,'home.repairs.v1');saved=structuredClone(v)}}}
  const part=art.slice(art.indexOf('function roomPart('),art.indexOf('\n}\n')+2)
@@ -37,9 +38,9 @@ function room(){
   x=P.x;z=P.z
  }
  step(.04)
- return {R,P,ST,a:R.repairs}
+ return {R,P,ST,a:R.repairs,leafRake}
 }
-const {R,P,a}=room()
+const {R,P,a,leafRake}=room()
 const advance=()=>{for(let i=0;i<30;i++)step(.04)}
 function stand(m){
  P.x=m.position.x;P.z=m.userData.z;advance()
@@ -63,7 +64,19 @@ for(const [i,b] of a.boards.entries()){
  P.grounded=true;P.jumping=false;advance()
  assert(a.fixed.boards&(1<<i));assert(Math.abs(b.rotation.x)<1e-6)
 }
-// A close pass gathers a reusable pile. A real landing scatters it once.
+// Shoes alone scatter. Put the same leaves back and repeat with the rake.
+const before=a.loose.map(f=>({...f}))
+P.x=-.28;P.z=1.94;advance()
+const angles=new Set()
+for(let i=0;i<22;i++){
+ P.x-=.066;step(.033)
+ for(const f of a.loose)if(f.flight?.drift!=null)angles.add(Math.round(Math.atan2(f.flight.dx,f.flight.dz)*10))
+}
+advance()
+assert(angles.size>=3,'Independent kick directions')
+assert(!a.loose.some(f=>f.raked||f.piled||f.flight))
+for(const [i,f] of a.loose.entries())Object.assign(f,before[i],{kicked:false,flight:null,dirty:true})
+leafRake.equipped=true
 P.x=-.28;P.z=1.94;advance()
 for(let i=0;i<22;i++){P.x-=.066;step(.033)}
 advance()

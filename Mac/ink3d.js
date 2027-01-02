@@ -2213,15 +2213,21 @@ function streetModel3(T,id,opt={}){
     break
    case 'parasol':parasol(0,108,0,74);break
    case 'scooter':{
-    const frameColor=opt.paint??pine
+    const frameColor=opt.paint??pine,comet=opt.scooterModel==='comet'
     const wheel=x=>{
      disc(x,10,0,9,iron,6)
-     for(const side of sides)disc(x,10,side*3,4,paper,1,.5)
+     for(const side of sides)disc(x,10,side*3,comet?5.5:4,comet?sun:paper,1,.5)
     }
     // Only the deck and rear wheel swing around the steering tube.
     anchor=new T.Group();anchor.name='whipDeck';anchor.position.set(37,32,0);group.add(anchor)
     wheel(-40)
     board(-5,12,0,68,5,17,frameColor)
+    if(comet){
+     // The rear mudguard moves with the deck. Keep the soles at y=14.5.
+     board(-40,21,0,17,3,10,frameColor)
+     board(-32,17,0,3,7,10,frameColor)
+     for(const side of sides)board(-5,12,side*8.55,40,1.6,.25,paper,0,.18)
+    }
     for(const z of [-4,4])tube([25,12,z],[37,32,z],2.4,frameColor)
     anchor=null
     wheel(40)
@@ -2230,6 +2236,19 @@ function streetModel3(T,id,opt={}){
     tube([29,85,-19],[29,85,19],1.85,iron)
     for(const side of sides)tube([29,85,side*10],[29,85,side*20],2.65,opt.grip??wood)
     drum(36,0,35,4,3.4,wood)
+    if(comet){
+     // A sloped leg shield and round headlamp give Comet a vintage profile.
+     const shield=new T.Shape()
+     shield.moveTo(-6,-18);shield.lineTo(2,-18);shield.lineTo(5,11)
+     shield.quadraticCurveTo(5,18,-3,18);shield.lineTo(-6,-18)
+     outline(shield,33,44,0,18,frameColor,.72)
+     for(const side of sides){
+      board(33,50,side*9.1,8,3,.35,paper,0,.22)
+      board(32,45,side*9.1,6,2,.35,sun,0,.22)
+     }
+     tube([30,74,0],[39,74,0],5,frameColor,.65,6.5)
+     tube([39,74,0],[41,74,0],5.4,paper,.45,4.8)
+    }
     break
    }
    case 'skate':{
@@ -2333,33 +2352,65 @@ function streetModel3(T,id,opt={}){
     break
    }
    case 'bike':{
-    const v=opt.bikeStyle??0,road=v===1,city=v===3,paint=opt.paint||['#56bcb1','#99bcdc','#ffbf24','#364c50'][v]
+    const skin=opt.bikeSkin, v=skin?0:opt.bikeStyle??0,road=v===1,city=v===3,paint=opt.paint||['#56bcb1','#99bcdc','#ffbf24','#364c50'][v]
     const tyre='#302e2c',steel='#acb6ad',leather='#744634',trim=v===2?'#4dc2c0':'#ed6252'
     const top=[-13,v===0?46:54,0],head=[23,56,0],hub=[0,24,0]
+    // A wrapped tube has the same radius, axis, ends and outline as the stock BMX.
+    // The five paint regions share one atlas. Circumference repeats at the seam.
+    const wraps=[],uv=[]
+    function painted(part,a,b,r,edge){
+     if(!skin)return tube(a,b,r,paint,edge)
+     const start=V(...a),axis=V(...b).sub(start),length=axis.length(),mid=start.addScaledVector(axis,.5)
+     const q=new T.Quaternion().setFromUnitVectors(V(0,1,0),axis.normalize())
+     // Carry each stay outside the tire until it clears the tread, then taper to the joint.
+     const cylinder=d=>{
+      const g=new T.CylinderGeometry(r+d,r+d,length+2*d,10,part>=3?12:1).rotateY(-pi/2)
+      const pos=g.attributes.position
+      if(part>=3)for(let i=0;i<pos.count;i++){
+       const t=pos.getY(i)/(length+2*d)+.5
+       pos.setZ(i,pos.getZ(i)+a[2]*(t-Math.max(0,4*t-3)))
+      }
+      return g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(q)).translate(...mid.toArray())
+     }
+     const geo=cylinder(0),pos=geo.attributes.position,tex=geo.attributes.uv
+     for(const index of geo.index.array){
+      wraps.push(pos.getX(index),pos.getY(index),pos.getZ(index))
+      uv.push(tex.getY(index),1-(part+tex.getX(index))/5)
+     }
+     geo.dispose()
+     if(shell)add(cylinder(edge*shell),ink,true)
+    }
     for(const x of [-36,36]){
      const t=road?1.8:v===0?3.1:2.35
      shape(a=>new T.TorusGeometry(24-t,t+a,6,20).toNonIndexed().translate(x,24,0),tyre,.72)
-     shape(a=>new T.TorusGeometry(24-2*t,.92+a,4,20).toNonIndexed().translate(x,24,0),ivory,0)
+     shape(a=>new T.TorusGeometry(24-2*t,.92+a,4,20).toNonIndexed().translate(x,24,0),skin?.rim||ivory,0)
      for(let i=0;i<14;i++)brace([x,24,(i%2?1:-1)*1.7],[x+(24-2*t)*Math.cos(i*pi/7),24+(24-2*t)*Math.sin(i*pi/7),0],.31,iron,4)
      bar([x,24,-5],[x,24,5],2.6,tyre,2.6,.32,8)
      for(const side of sides)add(new T.CircleGeometry(1.14,6).rotateY(side<0?pi:0).translate(x,24,5.1*side),steel)
     }
     for(const s of sides){
      const rear=[-36,24,4*s]
-     tube(rear,top,1.13,paint,.35);tube(rear,hub,1.22,paint,.35)
-     tube([36,24,4*s],head,1.39,paint,.38)
+     painted(4,rear,top,1.13,.35);painted(4,rear,hub,1.22,.35)
+     painted(3,[36,24,4*s],head,1.39,.38)
      bar([-36,24+3*s,5],[0,24+6*s,5],.48,tyre)
     }
     if(city)stroke([[-5,35,0],[4,36,0],[12,40,0],[19,48,0],head],2.16,paint)
-    else tube(top,head,1.94,paint,.48)
-    tube(hub,head,2.1,paint,.51);tube([9.2,36.8,0],[13.8,43.2,0],2.23,trim,0)
-    tube(hub,top,1.82,paint,.4);tube(top,[-17,62,0],1.26,steel,.35)
-    shape(a=>new T.SphereGeometry(1,12,6).scale(9+a,2.25+a,4.7+a).translate(-17,63,0),city?leather:tyre,.6)
+    else painted(0,top,head,1.94,.48)
+    painted(1,hub,head,2.1,.51);if(!skin)tube([9.2,36.8,0],[13.8,43.2,0],2.23,trim,0)
+    painted(2,hub,top,1.82,.4)
+    if(skin){
+     const geo=new T.BufferGeometry()
+     geo.setAttribute('position',new T.Float32BufferAttribute(wraps,3))
+     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+     group.add(new T.Mesh(geo,new T.MeshBasicMaterial({map:skin.map})))
+    }
+    tube(top,[-17,62,0],1.26,steel,.35)
+    shape(a=>new T.SphereGeometry(1,12,6).scale(9+a,2.25+a,4.7+a).translate(-17,63,0),city?leather:skin?.seat||tyre,.6)
     tube(head,[20,68,0],1.32,steel,.3)
     for(const s of sides){
      const grip=[city?14:23,road?69:74,s*14]
      tube([20,68,0],grip,1.15,steel,.32)
-     stroke([grip,[grip[0]-6,grip[1],s*16]],2.4,city?leather:tyre)
+     stroke([grip,[grip[0]-6,grip[1],s*16]],2.4,city?leather:skin?.grip||tyre)
      if(road)stroke([grip,[27,68,s*14],[28,64,s*14],[25,61,s*14],[20,61,s*14]],2.05,tyre)
      if(opt.ridePedals){
       const arm=new T.Group(),pad=new T.Group()
@@ -2370,7 +2421,7 @@ function streetModel3(T,id,opt={}){
       bar([0,24,s*6],[s*7,24+s*6,s*6],1.1,tyre)
       bar([s*7,24+s*6,s*6],[s*7,24+s*6,s*11],1,tyre)
       anchor=pad
-      board(s*7,24+s*6,s*11,8,1.8,7,tyre,0,.28)
+      board(s*7,24+s*6,s*11,8,1.8,7,skin?.pedal||tyre,0,.28)
       anchor=null
      }else{
       bar([0,24,s*6],[s*7,24+s*6,s*6],1.1,tyre)

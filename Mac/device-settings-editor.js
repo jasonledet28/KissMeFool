@@ -2,27 +2,7 @@
 function deviceSettingsPage(area){
  const store=window.lacesDeviceSettings
  const devices=[['phone','Phone','iPhone'],['tablet','Tablet','iPad']]
- const controls=[
-  ['distance','Camera distance',70,170],
-  ['height','Camera height',70,140],
-  ['shoes','High-top scale',70,150],
-  ['joystick','Joystick scale',75,150],
-  ['joystickX','Joystick horizontal',-100,100],
-  ['joystickY','Joystick vertical',-100,100],
-  ['jump','Jump scale',75,150],
-  ['jumpX','Jump horizontal',-100,100],
-  ['jumpY','Jump vertical',-100,100],
-  ['runSpeed','Run speed (% of walk)',100,250],
-  ['runOpacity','Inactive Run opacity',5,100],
-  ['runX','Run horizontal',-100,100],
-  ['runY','Run vertical',-100,100],
-  ['pocket','Pocket size',75,150],
-  ['pocketTop','Pocket top',0,200],
-  ['pocketEdge','Pocket left',-100,200],
-  ['watch','Watch size',75,150],
-  ['watchTop','Watch top',0,200],
-  ['watchEdge','Watch right',-100,200]
- ]
+ const controls=store.controls
  const card=([id,title,platform])=>`
   <article class="card" aria-labelledby="device-${id}">
    <header>
@@ -32,12 +12,12 @@ function deviceSettingsPage(area){
     </svg>${title}</h2>
     <button type="button" aria-label="Reset ${title} defaults" title="Restore ${platform} defaults" data-reset="${id}">Reset</button>
    </header>
-   ${controls.map(([key,label,min,max])=>{
+   ${controls.map(({key,label,min,max,step,unit})=>{
     const field='device-'+id+'-'+key
     return `<div class="deviceRow" data-setting="${key}">
      <div class="line"><label for="${field}">${label}</label><output for="${field}"></output></div>
-     <input id="${field}" type="range" aria-label="${title} ${label.toLowerCase()}" min="${min}" max="${max}" step="5"${min<=0?' aria-describedby="device-placement"':''}>
-     <div class="line" aria-hidden="true"><span>${min}%</span><span>${max}%</span></div>
+     <input id="${field}" type="range" aria-label="${title} ${label.toLowerCase()}" min="${min}" max="${max}" step="${step}"${min<=0&&unit==='%'?' aria-describedby="device-placement"':''}>
+     <div class="line" aria-hidden="true"><span>${min}${unit}</span><span>${max}${unit}</span></div>
     </div>`
    }).join('')}
   </article>`
@@ -47,7 +27,7 @@ function deviceSettingsPage(area){
    .deviceSettings h2{display:flex;gap:12px;align-items:center;margin:0}
    .deviceSettings h2 svg{width:36px;color:var(--green)}
    .deviceSettings .deviceRow{padding:10px 0;border-top:1px solid var(--edge)}
-   .deviceSettings .deviceRow:is([data-setting=joystick],[data-setting=jump],[data-setting=runSpeed],[data-setting=pocket],[data-setting=watch]){border-top:2px solid #90ac9d}
+   .deviceSettings .deviceRow:is([data-setting=joystick],[data-setting=jump],[data-setting=runSpeed],[data-setting=pocket],[data-setting=watch],[data-setting=dialogueTop]){border-top:2px solid #90ac9d}
    .deviceSettings article header{margin-bottom:16px}
    .deviceSettings label{font-size:15px;margin:0}
    .deviceSettings output{color:var(--green);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -84,10 +64,10 @@ function deviceSettingsPage(area){
  </div>`
  const status=area.querySelector('[role=status]')
  function refresh(data){
-  for(const [id] of devices)for(const [key] of controls){
+  for(const [id] of devices)for(const {key,unit} of controls){
    const input=area.querySelector('#device-'+id+'-'+key)
    input.value=data[id][key]
-   const text=input.value+'%'
+   const text=input.value+unit
    input.setAttribute('aria-valuetext',text)
    area.querySelector('output[for="'+input.id+'"]').value=text
   }
@@ -100,7 +80,7 @@ function deviceSettingsPage(area){
   status.textContent=ok?'Saved on this Mac':'Couldn’t save. Restored the last saved values.'
  }
  for(const [id] of devices){
-  for(const [key] of controls){
+  for(const {key} of controls){
    const input=area.querySelector('#device-'+id+'-'+key)
    input.oninput=()=>save(id,{[key]:input.valueAsNumber})
   }

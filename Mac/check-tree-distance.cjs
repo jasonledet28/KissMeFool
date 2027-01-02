@@ -48,7 +48,10 @@ console.log('Street and park trees keep their dimensions and ground contact thro
 // its baked socket with the original inverted wall, including plain roofs.
 {
  const corner=source('corner')
- const mount=corner.slice(corner.indexOf(' if(kit.tank){'),corner.indexOf(" if(kit.awning!=='off'){"))
+ const start=corner.indexOf(' if(kit.tank){')
+ const end=corner.indexOf(' if(kit.awning',start)
+ assert(start>=0&&end>start,'Could not isolate the roof tank mount')
+ const mount=corner.slice(start,end)
  const tanks=vm.runInNewContext(`(()=>{
   const W=4.3125,D=10.7,k=W/242,h=467,o={tone},parts=instance
   return [true,false].map(enabled=>{

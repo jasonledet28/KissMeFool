@@ -102,8 +102,8 @@ assert.match(apply(values('introBox','button')),/\[aria-label="Next"\]:not\(\.wo
 assert.match(apply(values('bubble','buttonInk')),/bubbleClose.*aria-label="Done"/)
 assert.equal(apply({introBox:{notes:'Feedback only'}}),'')
 assert.equal(uiGuide.get('foundObjects').group,'Watch and Pocket')
-assert.match(apply(values('pageArrows','base')),/#objectInspector.*Previous /)
-assert.match(apply(values('foundObjects','edge')),/#objectInspector \.inspectCover:focus-visible/)
+assert.doesNotMatch(apply(values('pageArrows','base')),/#objectInspector/)
+assert.match(apply(values('foundObjects','edge')),/#objectInspector \.bound>\.sheet:focus-visible/)
 const sample=guide.slice(guide.indexOf('function designSample('))
 const target={},host={attachShadow:()=>({querySelector:()=>target})}
 let previews=0

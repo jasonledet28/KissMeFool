@@ -907,7 +907,7 @@ async function characterPerformances(){
  a.press('Actions',rigActions.indexOf('Walk'));await pause()
  assert(!a.el('Edit').hidden)
  assert(!a.el('Tune').hidden)
- assert.equal(a.el('Stage').children.length,rigActionsFor('Ghost · Ink').filter(a=>!['Hop','Wave'].includes(a)).length)
+ assert.equal(a.el('Stage').children.length,rigActionsFor('Ghost · Ink').length)
  a.api.leave()
  console.log('pass: five named performances, changing cast, classic poses and tuning isolation')
 }

@@ -347,7 +347,7 @@ globalThis.BLOCK_STORY=(()=>{
   ['the pizza place',1,2.3,'PIZZA','Moldy mozzarella','pizza'],
   ['the bodega',2,5.1,'BODEGA','Funky cheddar','can'],
   ['the deli',3,-5.1,'DELI','Smelly Swiss','bagel'],
-  ['the bookshop',0,2.3,'BOOKS','Fuzzy string cheese','bag'],
+  ['Balcony Books',0,2.3,'BOOKS','Fuzzy string cheese','bag'],
   ['the record store',1,-2.3,'RECORDS','Ripe nacho cheese','cup'],
   ['the gallery',3,2.3,'GALLERY','Briny feta','paper'],
   ['the barbershop',0,-2.3,'BARBER','Sweaty Gouda','bag']

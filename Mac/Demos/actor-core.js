@@ -134,7 +134,7 @@ const paint=new T.ShaderMaterial({
     // The same inward corners appear when Kid crosses his knees
     // and the back shin disappears behind the leading high-top.
     bool kidLeg=abs(id*255.-210.5)<2.;
-    if(r>4. && pen<1. && (kidLeg || (abs(id*255.-180.)<.5 && all(greaterThanEqual(st,hemBox.xy-r*shoeNib.xy)) && all(lessThanEqual(st,hemBox.zw+r*shoeNib.xy))))){
+    if(r>4. && pen<1. && (kidLeg || abs(id*255.-174.)<.5 || (abs(id*255.-180.)<.5 && all(greaterThanEqual(st,hemBox.xy-r*shoeNib.xy)) && all(lessThanEqual(st,hemBox.zw+r*shoeNib.xy))))){
      vec2 a=.92388*dx+.38268*dy,b=.92388*dx-.38268*dy;
      vec2 c=.38268*dx+.92388*dy,e=.38268*dx-.92388*dy;
      pen=max(pen,max(max(castEdge(st+a,id,z,detail),castEdge(st-a,id,z,detail)),
@@ -180,7 +180,8 @@ const paint=new T.ShaderMaterial({
     if(tag==156. || tag==150.)nib*=1.1;
     if(tag==228.)nib*=.71; // small freestanding details including tails
     if(tag==225.)nib*=.87;
-    if(tag==151. || tag==159. || tag==173. || tag==213. || tag==214.)nib*=.61;
+    if(tag==151.)nib*=.81; // Ghost's crown
+    if(tag==159. || tag==173. || tag==213. || tag==214.)nib*=.61;
     if(tag==187. || tag==188. || tag==189. || tag==152. || tag==153. || tag==154.)nib*=.80;
     if(tag==211. || tag==212. || tag==222. || tag==223.)nib*=.76;
     width*=nib*inkFit;

@@ -53,6 +53,17 @@ function upgradeOpening(scene){
   }
   if(Object.keys(old).length)scene.nestLessonArchive=old
  }
+ // Migrate only untouched copies. Retain each earlier take with the lesson.
+ for(const [id,text] of [['pass','I knew you were a good egg! Throw me the gum.'],['nestReturn','Ya did it! Follow me to my nest...']]){
+  const cards=d?.[id],c=cards?.[0]
+  if(scene.nestLessonArchive?.[id]||!Array.isArray(cards)||cards.length!==1||
+     c?.text!==text||c.speaker!=='Pigeon')continue
+  if(id==='pass'?c.button!=='next'||Object.keys(c).length!==3:
+     c.button!=='auto'||c.seconds!==3||c.icon!=='star'||Object.keys(c).length!==5)continue
+  scene.nestLessonArchive??={}
+  scene.nestLessonArchive[id]=cards
+  delete d[id]
+ }
  // Earlier scenes may already have a walk or hunt archive.
  const count=d?.count
  if(!scene.nestLessonArchive?.count&&Array.isArray(count)&&count.length===1&&
